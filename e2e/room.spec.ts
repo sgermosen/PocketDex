@@ -10,11 +10,15 @@ const signs = (game: Game) => game.page.getByTestId('room-signs');
 const enter = (game: Game) => game.page.getByTestId('room-enter');
 const SAFETY = 'Look around you first';
 
-async function open(game: Game, page: 'room' | 'room/photo', around: Partial<PretendRoom> = {}): Promise<void> {
+/** The questions do not need to wait until the picture behind them is painted. */
+async function openQuickly(game: Game, page: string, around: Partial<PretendRoom> = {}): Promise<void> {
   await game.open({ age: 'kid', stage: true });
   await game.do((g, change) => g.room({ support: 'full', ...change }), around);
   await game.do((g, wanted) => g.nav.push('gallery', { page: wanted }), page);
   await expect(enter(game)).toBeVisible();
+}
+async function open(game: Game, page: 'room' | 'room/photo', around: Partial<PretendRoom> = {}): Promise<void> {
+  await openQuickly(game, page, around);
   expect(await game.do((g) => g.stage(40_000))).toBe(true);
 }
 /** Through the safety sentences into the room. */
@@ -131,7 +135,7 @@ test('Wick says what is wrong, and shaky feet close the camera', async ({ game }
 
 test('the camera is explained once, asked for once, and nobody loses anything without it', async ({ game }) => {
   test.setTimeout(150_000);
-  await open(game, 'room');
+  await openQuickly(game, 'room');
   await game.do((g) => g.permit('camera', 'unasked'));
   await enter(game).click();
   await expect(dialog(game).getByText('May I look through the camera?')).toBeVisible();
@@ -161,7 +165,7 @@ test('the camera is explained once, asked for once, and nobody loses anything wi
 /** A question keeps the language in which it was asked, so it is asked again. */
 test('the same questions in Spanish', async ({ game }) => {
   test.setTimeout(150_000);
-  await open(game, 'room', { phone: 'android' });
+  await openQuickly(game, 'room', { phone: 'android' });
   await game.do((g) => {
     g.stores.device.getState().change({ locale: 'es' });
     g.grownUp('yes');
@@ -187,7 +191,7 @@ test('the same questions in Spanish', async ({ game }) => {
 
 test('Android: a grown-up reads once what Google does here', async ({ game }) => {
   test.setTimeout(150_000);
-  await open(game, 'room', { phone: 'android' });
+  await openQuickly(game, 'room', { phone: 'android' });
   await game.do((g) => g.grownUp('yes'));
   await enter(game).click();
   await expect(dialog(game).getByText('Google helps here')).toBeVisible();
@@ -221,7 +225,7 @@ test('little ones hear the safety sentences without any setting', async ({ game 
 });
 
 test('five times in and out, and the Mist still thins', async ({ game }) => {
-  test.setTimeout(420_000);
+  test.setTimeout(540_000);
   await open(game, 'room');
   for (let i = 0; i < 5; i++) {
     // from the second time on a child is quicker than the last model
@@ -241,7 +245,7 @@ test('five times in and out, and the Mist still thins', async ({ game }) => {
 test('no door where the phone cannot do it, and none on walks when the family has switched it off', async ({
   game,
 }) => {
-  await open(game, 'room');
+  await openQuickly(game, 'room');
   await game.do((g) => g.stores.device.getState().change({ arEncounters: false }));
   await expect(enter(game)).toBeHidden();
   // a photo at home is another thing

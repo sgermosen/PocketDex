@@ -245,7 +245,8 @@ export const glassFragment: ShaderPiece = {
     'highp float stage_window = (1.0 - smoothstep(0.72, 1.12, pow(pow(stage_frame.x, 5.0) + pow(stage_frame.y, 5.0), 0.2))) * step(0.0, dot(stage_mirror, stage_window_at));',
     'stage_window *= smoothstep(0.012, 0.045, abs(stage_pane.x)) * smoothstep(0.012, 0.045, abs(stage_pane.y - 0.04)) * (0.65 + 0.35 * smoothstep(-0.4, 0.4, stage_pane.y));',
     '_output_color.rgb = stage_glass.rgb * (0.7 + 0.8 * stage_edge) + vec3(0.9) * stage_window;',
-    '_output_color.a = clamp((0.05 + 0.66 * stage_edge + 0.42 * stage_window) * stage_glass.a, 0.0, 1.0);',
+    // coloured glass is denser, but the window in it stays a reflection: it must not cover the streets
+    '_output_color.a = clamp((0.05 + 0.66 * stage_edge) * stage_glass.a + 0.42 * stage_window * min(stage_glass.a, 1.4), 0.0, 1.0);',
   ),
 };
 

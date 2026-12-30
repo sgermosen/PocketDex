@@ -95,6 +95,8 @@ export function intoPacks(files: ReadonlyArray<{ name: string; bytes: Buffer }>,
 export function boot(template: string, packs: ReadonlyArray<{ name: string; bytes: number }>, game: string): string {
   return template.replace("['{{packs}}']", () => JSON.stringify(packs)).replace('{{game}}', () => game);
 }
+/** The page around the phone is dark and the game is not, so a browser would paint a white sheet until the first picture. */
+const NIGHT = '<style>html{background:#262a5c}</style>';
 const WAIT =
   '<div style="position:fixed;inset:auto 25% 50%;height:10px;border-radius:5px;background:#ffffff33;overflow:hidden"><div id="bar" style="width:0;height:100%;border-radius:5px;background:#ffc857"></div></div>';
 
@@ -178,7 +180,7 @@ async function build(folder: string): Promise<void> {
     .toString()
     .replace(
       /<script src="[^"]*" defer><\/script>/,
-      `<link rel="preload" as="script" href="${game}"><script type="module">\n${start}</script>`,
+      `${NIGHT}<link rel="preload" as="script" href="${game}"><script type="module">\n${start}</script>`,
     )
     .replace('<div id="root"></div>', `<div id="root">${WAIT}</div>`);
   if (!html.includes(game) || !html.includes('id="bar"')) throw new Error('The page of Expo looks different now');

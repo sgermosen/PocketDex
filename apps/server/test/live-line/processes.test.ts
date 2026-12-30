@@ -109,6 +109,17 @@ describe('news for everybody', () => {
   });
 });
 
+describe('the clock', () => {
+  it('is looked at by the server itself, about once a second', async () => {
+    world = await startLineWorld();
+    const other = await another(world);
+    const talk = await call(world, await world.parent(), other.url);
+    world.clock.advance(76 * SECOND);
+    expect(await talk.end()).toBe(1006);
+    await other.app.close();
+  });
+});
+
 describe('after a gap', () => {
   it('looks once who is still welcome', async () => {
     world = await startLineWorld();

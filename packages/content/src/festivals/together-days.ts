@@ -14,7 +14,7 @@ export const species = inFestival('together-days', 337, [
       trick: ['sparks', 'Flash!'],
     },
     {
-      id: 'allofuss', name: 'Allofuss', tint: ['#cf9a3f', '#8e3b62'], rarity: 'epic', mood: 'sleepy', seal: 'infinity',
+      id: 'allofuss', name: 'Allofuss', tint: ['#2fb9ae', '#8e3b62'], rarity: 'epic', mood: 'sleepy', seal: 'infinity',
       moment: 'Born from the crooked photo with a thumb in the corner. It is the only one with all of us.',
       mischief: 'Hangs itself crooked again as soon as somebody has put it straight.',
       gift: 'Keeps one small frame empty, for whoever comes next.',

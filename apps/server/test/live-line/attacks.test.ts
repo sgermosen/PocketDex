@@ -27,7 +27,8 @@ function holdQuestions() {
   return {
     /** Waits until so many questions have been asked in all. */
     asked: (count: number) => expect.poll(() => asked).toBe(count),
-    answer: () => waiting.shift()!(),
+    /** Lets the oldest one go, or another one first. */
+    answer: (at = 0) => waiting.splice(at, 1)[0]!(),
     end() {
       friends.familiesMayMeet = real;
       for (const go of waiting.splice(0)) go();
@@ -123,6 +124,30 @@ describe('somebody who has gone over to another table', () => {
     const update = await move(host, start);
     expect(update!.match.lanes.map((l) => l.phase === 'out')).toEqual([false, true, false]);
     await Promise.all([host, mover, third, next].map((t) => t.hangUp()));
+  });
+});
+
+describe('somebody on the way to a chair', () => {
+  it('does not sit down at a table that everybody has left meanwhile', async () => {
+    const parent = await world.parent();
+    const phones = [parent, await world.kid(parent), await world.kid(parent)];
+    const talks = await Promise.all(phones.map((phone) => call(world, phone)));
+    const [mum, sister, late] = talks as [Talk, Talk, Talk];
+    const before = tables();
+    const [old, next] = [await sitDown(mum), await sitDown(sister)];
+    const questions = holdQuestions();
+    late.say({ t: 'party.join', code: old });
+    await questions.asked(1);
+    mum.say({ t: 'party.join', code: next });
+    await questions.asked(2);
+    questions.answer(1);
+    await mum.next('party', (p) => p.members.length === 2);
+    questions.end();
+    expect(await late.no()).toBe('code');
+    expect(seen(late)).toBeNull();
+    expect(world.services.parties.needs(phones[2]!.id)).toBe(false);
+    expect(tables()).toBe(before + 1);
+    await Promise.all(talks.map((t) => t.hangUp()));
   });
 });
 

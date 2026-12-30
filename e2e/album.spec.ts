@@ -7,8 +7,12 @@ const heard = async (game: Game, sound: string): Promise<number> =>
 /** In the real game the page has told it long ago when somebody opens the album. */
 const befriend = async (game: Game, ids: string[]): Promise<void> => {
   await game.do((g, all) => void g.give(all.map((speciesId) => ({ type: 'creature' as const, speciesId }))), ids);
-  await expect(game.page.getByText(/moves into your garden/).first()).toBeVisible();
-  await expect(game.page.getByText(/moves into your garden/)).toHaveCount(0, { timeout: 30_000 });
+  // one note after the other, with a moment of silence between them
+  for (const id of ids) {
+    const note = game.page.getByText(new RegExp(`^${id} moves into your garden`, 'i'));
+    await expect(note).toBeVisible();
+    await expect(note).toHaveCount(0);
+  }
 };
 const album = (game: Game) => game.do((g) => g.nav.reset('album'));
 const sticker = (game: Game, id: string) => game.page.getByTestId(`sticker-${id}`).filter({ visible: true });

@@ -79,21 +79,36 @@ same moment for everybody. Without the line nothing is lost, everything only arr
 - Limits go through `services.limiter`, so that `RATE_LIMIT_SCALE` counts here as well
 
 ## Done when
-- [ ] Two real phones or two browser windows of `npm run dev` find each other, once `coop` (T-052) is there; until then the tests play it
+- [x] Two real phones or two browser windows of `npm run dev` find each other, once `coop` (T-052) is there; until then the tests play it
 - [x] A phone that comes back in every phase (no table, table, open Cheer-Off, match, after the end) hears the truth within one second
-- [ ] A second agent has read the queue, the booking of a win and `familiesMayMeet`
+- [x] A second agent has read the queue, the booking of a win and `familiesMayMeet`
 - [ ] The table in T-052 and the code say the same; `npm run status -- --details` no longer names `/v1/ws`; `npm run check` is green
 
 ## Where it stands
 **Works, all six steps:** `routes/line.ts`; in `services/`: `line.ts` (one line), `lines.ts` (all lines), `line-messages.ts` (what a phone may say), `party-table.ts`, `parties.ts` (tables), `cheer-offs.ts` (the match and writing down a
 win); `notices.onGap`; the chapter "The open line" in `apps/server/README.md`; ARCHITECTURE section 6; the table in T-052.
 - `familySetup` and `leaveLane` (T-055) and `familiesMayMeet` (T-080) were there already and are used as they are.
-- The 59 tests in `test/live-line/` and all others of the server are green (30 December, in parts). About fifty mistakes were made on purpose; three are not noticed: `uids = []` at the end of a match and `win.busy` have a second guard behind
-  them, and `sits` in the list of winners only matters in the instant in which somebody changes tables. `live-line/` is green in memory and on a real PostgreSQL 16. `storm.test.ts` lets eight phones press whatever they like while a friendship comes and goes: `ROUNDS=1000 SEED=7 npx vitest run --project server live-line/storm`.
+- The 67 tests in `test/live-line/` and all others of the server are green (30 December). About fifty mistakes were made on purpose; three are not noticed: `uids = []` at the end of a match and `win.busy` have a second guard behind
+  them, and `sits` in the list of winners only matters in the instant in which somebody changes tables. `live-line/` is green in memory and on a real PostgreSQL 16. `storm.test.ts` lets nine phones press whatever they like while a friendship comes and goes: `ROUNDS=1000 SEED=7 npx vitest run --project server live-line/storm`.
 - The real client of the app (`createRealtime` and `createParty`) was tried by hand against this server: two phones, one of them in a tunnel, won together.
 
-**Missing:** the second pair of eyes (box 3), two real phones (box 1), which need `coop` (T-052), and `npm run check` in one go (box 4). The table in T-052 is corrected.
-**Look at first:** `Parties.sitDown` and `remove` (a player may still have the old chair at one table while sitting at the next one: `tableOf` is the truth), `CheerOffs.book` and `isBooked`, `Parties.friendshipChanged`.
+**Missing:** only `npm run check` in one go (box 4). **Next step:** run it, tick the box, `node tools/tasks.mjs done T-083`. Two windows with the real screen are played by `e2e/coop.spec.ts` of T-052, which waits for this task.
+
+**Looked at by 2026-12-30-a**, somebody who did not build it. Four mistakes were found, each with a test in `attacks.test.ts` that failed before:
+- **A stranger could stay at a table.** A child is taken out of its family, and its friendship was the only one between that family and another one. If somebody of the family was sitting down in that very
+  moment, nobody asked again, and the two families sat together. `Table.arriving` now names the family on its way, and `askAgain` counts it like one that sits.
+- **An empty chair for ever.** Two phones of one player that ran between two tables could leave a second chair with nobody in it, and the phone believed that it sat nowhere. Now every turn of a table begins with
+  `clear`: whoever does not sit here according to `tableOf` has no chair here.
+- **A Cheer-Off on the wrong screen.** Whoever went over to another table while the Cheer-Off began still heard `coop.start` of the old one. `tellPlaying` asks `sits` now.
+- **Two sleepers held up the others.** The server only helped the *last* lane. If somebody's friends rested and two others had put their phones away, this child waited for ever. Now it helps as soon as somebody
+  waits and nobody has moved for a minute in any lane; the lane that has done least comes first.
+
+And two small ones: a notice could arrive between `ready` and `party` (now `Line.seated`), and on a slow machine the real timer looked at the clock in the middle of a test (`startLineWorld` switches it off, one
+test proves that it runs). `storm.test.ts` got a second phone of one player and a database that answers slowly.
+- **Tried, and it held:** forged, old and repeated `auth`; `coop.begin` and moves twice from two phones; friends and codes that belong to others; a win while the process stops; pings without reading the answers
+  (`ws` cuts after 60). `book`, `isBooked` and `familiesMayMeet` were read line by line: nothing to change. No message takes the id of another player, so there is none to guess.
+- 8 storms of 400 to 2,000 waves in memory and 500 waves on PostgreSQL 16 told the same story everywhere. All 849 tests of the server ran in one go: only tests of this folder failed, because of the real timer; since
+  then the folder is green, also with eight busy loops beside it.
 
 **Not in the list of files above:** `docs/legal/DATA_MAP.md`, part E, belongs to T-080 and still says that playing on several phones is not built. Its row says "One Cheer-Off ... until it ends"; true is: a table is in memory until the last
 one has left it, at most three minutes after the last phone lost its line. New there: counters of wrong table codes (`attempts`, key `table:<player>` and `table:net:<shortened network>`, ten minutes).

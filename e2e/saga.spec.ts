@@ -10,6 +10,11 @@ const big = (game: Game) => game.page.getByTestId('big-step');
 const has = (game: Game, screen: 'match' | 'garden' | 'coop') =>
   game.do((g, id) => (g.nav as typeof g.nav & { has(id: string): boolean }).has(id), screen);
 const player = async (game: Game) => (await game.state()).player;
+/** 0 = the beginning of the way, 1 = its end. */
+const scrollWay = (game: Game, share: number) =>
+  game.page.getByTestId('way').evaluate((way, to) => {
+    way.scrollTop = way.scrollHeight * to;
+  }, share);
 /** Notes about new friends lie over the way for a moment. */
 const notesAreGone = (game: Game) =>
   expect(game.page.getByText(/moves into your garden|^Done: /)).toHaveCount(0, { timeout: 40_000 });
@@ -85,14 +90,14 @@ test('in the middle of a globe: a finished way above, friends beside it, a prese
     'Something for the Heart. Done. 3 stars. A present waits here.',
   );
   await game.picture('middle', { also: ['small', 'tablet'] });
-  await game.page.getByTestId('way').evaluate((way) => way.scrollTo({ top: 0 }));
+  await scrollWay(game, 0);
   await game.picture('middle-above', { also: ['small'] });
   // the phone has just got its old size back, and the way lies at its stop again
   await expect(game.page.getByTestId('stop-ch-06')).toBeInViewport({ ratio: 1 });
-  await game.page.getByTestId('way').evaluate((way) => way.scrollTo({ top: way.scrollHeight }));
+  await scrollWay(game, 1);
   await expect(game.page.getByTestId('stop-ch-08')).toBeInViewport({ ratio: 1 });
   await game.picture('mist', { languages: ['en'] });
-  await game.page.getByTestId('way').evaluate((way) => way.scrollTo({ top: 0 }));
+  await scrollWay(game, 0);
 
   // a friend beside the way opens its page
   await game.page.getByTestId('friend-fortling').click();
@@ -274,32 +279,4 @@ test('a stage that this version does not know has a way back', async ({ game }) 
   await game.picture('unknown', { also: ['small'] });
   await game.tap('Back');
   await game.at('globe');
-});
-
-test('zz where the way goes', async ({ game }) => {
-  await game.open({ age: 'kid' });
-  await goToStage(game, 'ch-06');
-  await game.tap('Journey');
-  await game.settled();
-  const way = game.page.getByTestId('way');
-  await way.evaluate((node) => {
-    const log: string[] = [];
-    (globalThis as unknown as { log: string[] }).log = log;
-    const real = node.scrollTo.bind(node);
-    node.scrollTo = ((...a: unknown[]) => {
-      log.push(`scrollTo ${JSON.stringify(a)}`);
-      (real as (...b: unknown[]) => void)(...a);
-    }) as typeof node.scrollTo;
-    const real2 = node.scroll.bind(node);
-    node.scroll = ((...a: unknown[]) => {
-      log.push(`scroll ${JSON.stringify(a)} ${new Error('x').stack?.slice(0, 600)}`);
-      (real2 as (...b: unknown[]) => void)(...a);
-    }) as typeof node.scroll;
-    node.addEventListener('scroll', () => log.push(`at ${node.scrollTop} of ${node.scrollHeight}/${node.clientHeight}`));
-  });
-  await way.evaluate((node) => node.scrollTo({ top: node.scrollHeight }));
-  await game.page.waitForTimeout(1500);
-  await way.evaluate((node) => node.scrollTo({ top: 200 }));
-  await game.page.waitForTimeout(1500);
-  console.log((await game.page.evaluate(() => (globalThis as unknown as { log: string[] }).log)).join('\n'));
 });

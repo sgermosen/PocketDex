@@ -102,7 +102,8 @@ as a table in [T-052](../../tasks/T-052-the-family-cheer-off-on-up-to-four-phone
   Without a line nothing is lost, because a phone hears `notify state` after every sign-in and its screens load again.
 - **A new topic** needs one name in `ServerMessage` and nothing else. One for everybody goes out spread over half a minute.
 - **Who may sit together** is asked for every two families when somebody sits down, and again after every notice `friend` and `family`.
-- **After every `await` a table may look different**, so whatever changes one runs through `inTurn`. Never wait there for a second table.
+- **After every `await` a table may look different**, so whatever changes one runs through `inTurn`. Never wait there for a second table. Where a player
+  sits is only in `tableOf`: whoever goes over to another table is there at once, and the old one takes the chair away when its next turn begins.
 - **Won** is written in one transaction. If the database is away, again every second for a minute. If its answer got lost after the commit, the server asks
   PostgreSQL what became of the transaction (`pg_xact_status`), so nobody is thanked twice.
 - **Time** is only compared in `lines.tick()`, which a timer calls every second. The log knows how many lines and tables there are, and nothing else.
@@ -119,7 +120,8 @@ await pass(world, 3 * MINUTE);                                // moves the clock
 await kid.answered(world);                                    // everything said before has been answered
 ```
 
-`ROUNDS=1000 SEED=7 npx vitest run --project server live-line/storm` lets eight phones press whatever they like at the same moment.
+`ROUNDS=1000 SEED=7 npx vitest run --project server live-line/storm` lets nine phones press whatever they like at the same moment while
+the database answers slowly. `attacks.test.ts` has what somebody else tried; `holdQuestions` there stops the server exactly between two steps.
 
 ## Database
 
