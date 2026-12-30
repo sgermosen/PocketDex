@@ -5,13 +5,25 @@
  *   --all-files       also read globe and festival files that are not listed in an index.ts yet
  *   --only=<word>     show only problems whose place contains this word
  *   --language=es     check the texts of another language: nothing missing, lengths, words
+ *   --freeze          write down the ids of this version. From then on none of them may change: do it for every version that people get
+ *   --frozen          an id that was not written down yet is an error
  */
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import type { FestivalModule, RealmModule } from '@game/content';
-import { assemble, missingTexts, rawContent, translateContent, translations, validateContent } from '@game/content';
+import type { FestivalModule, Ids, RealmModule } from '@game/content';
+import {
+  assemble,
+  goneIds,
+  idsOf,
+  missingTexts,
+  rawContent,
+  translateContent,
+  translations,
+  validateContent,
+} from '@game/content';
 
 const root = fileURLToPath(new URL('../packages/content/', import.meta.url));
+const RELEASED = `${root}released-ids.json`;
 const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7);
 
 async function load<T>(folder: string): Promise<T[]> {
@@ -36,6 +48,16 @@ const problems = validateContent(raw, language);
 if (texts)
   for (const where of missingTexts(authored, texts))
     problems.push({ level: 'error', where: `${language} ${where}`, message: 'has no translation' });
+const released = JSON.parse(readFileSync(RELEASED, 'utf8')) as Ids;
+problems.push(...goneIds(raw, released));
+if (process.argv.includes('--freeze') && !problems.some((p) => p.level === 'error'))
+  writeFileSync(RELEASED, `${JSON.stringify(idsOf(raw), null, 2)}\n`);
+else if (process.argv.includes('--frozen') && JSON.stringify(idsOf(raw)) !== JSON.stringify(released))
+  problems.push({
+    level: 'error',
+    where: 'released-ids.json',
+    message: 'does not know this version yet: npm run content:check -- --freeze',
+  });
 const level = process.argv.includes('--complete') ? 'error' : 'warning';
 const missing = (kind: string, ids: string[]): void => {
   for (const id of ids)
