@@ -32,7 +32,7 @@ jobs:
         run: node tools/last-release.mjs
         env: { GH_TOKEN: "${{ github.token }}" }
       - run: npx playwright install chromium
-      - run: sudo apt-get install -y ffmpeg
+      - uses: ./.github/actions/ffmpeg
       # without the secret a key is made up for this run
       - run: npm run assets
         env: { ASSET_SIGNING_KEY: "${{ secrets.ASSET_SIGNING_KEY }}" }

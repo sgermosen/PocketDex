@@ -19,6 +19,8 @@ const ENOUGH: Record<Detail, number> = { 0: 17_000, 1: 3_800, 2: 560 };
 const LEAST: Record<Detail, number> = { 0: 6_000, 1: 2_300, 2: 0 };
 /** A dense town still looks complete from far away. */
 const FAR_GOOD = 330;
+/** The last chunk that gets details leaves this many: otherwise it is drawn again as soon as a closer one needs ten triangles more. */
+const SPARE = 250;
 /** Farther away than this nobody notices that a simple chunk could get more details: it is not drawn again. */
 const SIMPLE_IS_FINE_M = 300;
 /** So many chunks lie around a player at most, and so many more should follow in the middle distance. */
@@ -123,7 +125,7 @@ export class Budget {
       };
     }
     for (const detail of [0, 1] as const) {
-      const limit = Math.min(this.limits[detail], free);
+      const limit = Math.min(this.limits[detail], free - (detail ? SPARE : 0));
       if (detail >= wished && limit >= LEAST[detail]) return { ...cell, detail, limit, keep: false };
     }
     return { ...cell, detail: 2, limit: Math.min(this.limits[2], free), keep: shown?.detail === 2 };

@@ -72,7 +72,7 @@ jobs:
       # one stays quick, unless its commit says [whole charter], too
       - run: npx playwright install chromium
         if: inputs.mode == 'send' || contains(join(github.event.commits.*.message), '[whole charter]')
-      - run: sudo apt-get install -y --no-install-recommends ffmpeg
+      - uses: ./.github/actions/ffmpeg
         if: inputs.mode == 'send' || contains(join(github.event.commits.*.message), '[whole charter]')
       - run: npm test
         if: inputs.mode == 'send' || contains(join(github.event.commits.*.message), '[whole charter]')
@@ -94,7 +94,7 @@ jobs:
         if: inputs.mode == 'send' || contains(join(github.event.commits.*.message), '[whole charter]')
       - run: npx playwright install chromium
         if: inputs.mode == 'send' || contains(join(github.event.commits.*.message), '[whole charter]')
-      - run: sudo apt-get install -y --no-install-recommends ffmpeg
+      - uses: ./.github/actions/ffmpeg
         if: inputs.mode == 'send' || contains(join(github.event.commits.*.message), '[whole charter]')
       - run: npm run e2e -- ${{ matrix.part }}
         if: inputs.mode == 'send' || contains(join(github.event.commits.*.message), '[whole charter]')

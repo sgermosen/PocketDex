@@ -178,7 +178,7 @@ function Friend({ species, look, onOpen }: BodyProps) {
         <Then species={species} look="misted" title={t('album.species.before')} text={species.mischief} />
         <Then species={species} look={look} title={t('album.species.today')} text={species.gift} />
       </View>
-      <View style={styles.group}>
+      <View style={styles.group} testID="soft-spots">
         <Words kind="strong" align="center">
           {t('album.species.softSpots')}
         </Words>

@@ -221,6 +221,18 @@ describe('decoration', () => {
     }
   });
 
+  it('two of a kind rarely stand side by side beside the first ways', () => {
+    const meadow = emptyGlobeMap();
+    let [all, twins] = [0, 0];
+    for (const { props } of rawContent.realms) {
+      const close = propPlacements(meadow, props).filter((p) => distance(p.pos, { x: 0, y: 0 }) < 110);
+      all += close.length;
+      for (const [i, p] of close.entries())
+        twins += close.slice(i + 1).filter((q) => q.id === p.id && distance(p.pos, q.pos) < 14).length;
+    }
+    expect(twins / all).toBeLessThan(0.18);
+  });
+
   it('whoever stands on the first ways sees it, wherever they look: along the way and across it', () => {
     const meadow = emptyGlobeMap();
     const spots: Array<Vec2 & { ux: number; uy: number }> = [];
