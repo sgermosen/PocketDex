@@ -34,7 +34,7 @@ test('try: does the flicker go away', async ({ game }) => {
     await g.walk(5, 0);
     g.scene({ kind: 'globe', view: 'follow' });
   });
-  await game.everythingOnStage({ seconds: 60 });
+  await game.do((g) => g.stage(100_000, 0.3));
   await game.picture('water-0', { languages: ['en'] });
   for (const i of [1, 2, 3]) {
     await game.do((g) => g.stage(60_000, 6));
