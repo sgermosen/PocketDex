@@ -81,7 +81,8 @@ A phone takes an older list when its version is the one that it knows (`service.
 Both documents are written: `docs/DEPLOYMENT.md` 1.1, 2.3, 3.5, 3.6, ways B and C, 6.2, 6.3 and 7; `infra/README.md` "New version, and the way back", "Keys", "Alarms", "More players", "When something is wrong".
 
 Seen on this machine: `npm run dev:server` with an empty `ASSETS_DIR` fails with `--packs` and passes without; the built server, with the folders of the image and all 19 packs at the default place, passes with `--packs`; 26 mistakes put into a copy
-on purpose (gate, smoke test, alarm, both workflows, app) are all noticed by the tests.
+on purpose (gate, smoke test, alarm, both workflows, app) are all noticed by the tests. Green on 30 December: all 266 tests of the project `tools`, those of the packs in the app and in the console, the linter on every file of this task, the types of
+`tools`, `apps/mobile` and `apps/admin`. `npm run check` as a whole was not run: twenty others were in the middle of their files.
 
 **Missing:** step 6. Nobody has seen the job `publish` run yet: there is no Docker here, and only the owner may push a tag.
 

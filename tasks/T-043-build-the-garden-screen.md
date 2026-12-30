@@ -29,8 +29,11 @@ there is always one kind thing to do and nothing that has to be done.
   themselves, and the tab gets its quiet dot (`src/nav/ShellBars.tsx`)
 - `creature.release { uids }`: `forbidden` as soon as one of them is favourite, buddy or in the team, or nobody would stay. Thread per friend: `BALANCE.creature.releaseThread[rarity] + (level - 1) * BALANCE.creature.releasePerLevel`
 - `glowUpCheck(player, creature, content, clock, true)?.ready` (the `true` stands for "with somebody": it can be started). `heartsOf(love)`
-- Scene `{ kind: 'garden', focus? }`, `focus` = a uid or `pot-<id>`. Taps: `{ on: 'creature', key }`, `{ on: 'pot', id }`, `{ on: 'ground' }` and `{ on: 'door', to: 'shop' | 'wardrobe' | 'photo' }`. The last one is not in `StageTap` yet: whoever
-  is first, T-042 or you, adds this one line. The scene picks who is seen (7 to 25), the list below shows everybody
+- Scene `{ kind: 'garden', focus? }` (T-042, built): `focus` = a uid or `pot-<id>`. Taps: `{ on: 'creature', key }`, `{ on: 'pot', id }`, `{ on: 'ground' }` and `{ on: 'door', to: 'shop' | 'wardrobe' | 'photo' }`. The scene picks who is seen
+  (7 to 16), the list below shows everybody. By day and at night: it looks at the real clock by itself
+- `potsOnScreen(count, screen, covers)` from `apps/mobile/src/stage/scenes/garden-view.ts`: the lower edge of every pot on the screen, `{ x, y }` in points. The chips belong right below, 56 points fit on the grass on every screen. Only with four
+  pots on the smallest phone they stand 63 points apart
+- For the browser tests with `stage: true`: `g.stage(80_000, true)` waits for everybody, `g.touchables()` tells where friends, pots and doors are at this moment, `g.touched()` what was reported. `e2e/stage.spec.ts`, `garden`, shows how
 - `nav.has(id)`: `shop` is T-049, `wardrobe` T-045, `photo` T-046, `creature` T-041
 
 ## Steps

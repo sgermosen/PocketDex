@@ -369,6 +369,8 @@ describe('what only the server knows about an account', () => {
     expect(all.map((me) => me.email)).toEqual(['rose.garden@example.com', partner.email, undefined]);
     for (const me of all.slice(1)) expect(JSON.stringify(me)).not.toContain('rose.garden');
     expect(JSON.stringify(all[2])).not.toContain('@');
+    // or the system of the phone would write the answer down by itself
+    expect((await parent.call('GET /v1/me')).headers['cache-control']).toBe('no-store');
     expect(world.log.filter((line) => line.includes('/v1/me')).length).toBeGreaterThanOrEqual(3);
     expect(world.log.join('\n')).not.toMatch(/rose\.garden/i);
   });

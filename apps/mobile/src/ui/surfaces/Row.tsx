@@ -109,6 +109,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
+    // a single line stands in the middle of the touch target, not at its top
+    alignContent: 'center',
     gap: SPACE.medium,
     minHeight: TOUCH + 8,
     paddingVertical: SPACE.small,

@@ -7,8 +7,8 @@
  */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const at = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
@@ -31,6 +31,23 @@ window.fetch = async (what, how) => {
   return new Response(Uint8Array.from(atob(base64), (letter) => letter.charCodeAt(0)));
 };
 </script>`;
+
+/** Every picture, model and letter with a short name in one folder: "./assets/assets/generated/images/snoozle.0c5e….webp" becomes "./files/0c5e1b2a.webp". */
+export function shorter(code: string, files: readonly string[]): { code: string; names: Map<string, string> } {
+  const names = new Map<string, string>();
+  for (const file of files) {
+    const sum = file.match(/\.([0-9a-f]{32})\.\w+$/)?.[1];
+    if (!sum) throw new Error(`${file} has no sum in its name`);
+    names.set(file, `files/${sum.slice(0, 8)}${extname(file)}`);
+  }
+  if (new Set(names.values()).size < names.size) throw new Error('Two files would get the same name');
+  return {
+    code: code.replaceAll(/\.\/(assets\/[^"'`]+)/g, (all, file: string) =>
+      names.has(file) ? `./${names.get(file)}` : all,
+    ),
+    names,
+  };
+}
 
 /** The page around the phone. It speaks the language of the browser. */
 export function page(template: string, words: Record<string, Record<string, string>>): string {
@@ -57,13 +74,28 @@ function build(folder: string): void {
   // browser would go on with the old game after an update: ours carries a sum of what is inside.
   const [script, ...more] = readdirSync(join(folder, '_expo/static/js/web'));
   if (!script || more.length) throw new Error('Expo has written another number of scripts than one');
-  const code = beside(readFileSync(join(folder, '_expo/static/js/web', script), 'utf8'));
+  const all = (inside: string): string[] =>
+    readdirSync(join(folder, inside), { recursive: true, encoding: 'utf8', withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) =>
+        join(entry.parentPath, entry.name)
+          .slice(folder.length + 1)
+          .split(sep)
+          .join('/'),
+      );
+  const { code, names } = shorter(
+    beside(readFileSync(join(folder, '_expo/static/js/web', script), 'utf8')),
+    all('assets'),
+  );
+  mkdirSync(join(folder, 'files'));
+  for (const [file, short] of names) renameSync(join(folder, file), join(folder, short));
+  rmSync(join(folder, 'assets'), { recursive: true });
   const name = `game-${createHash('sha256').update(code).digest('hex').slice(0, 10)}.js`;
   writeFileSync(join(folder, name), code);
   const html = readFileSync(join(folder, 'index.html'), 'utf8').replace(`/_expo/static/js/web/${script}`, name);
   writeFileSync(join(folder, 'game.html'), html.replace('</head>', `${UNPACK}\n</head>`));
   rmSync(join(folder, '_expo'), { recursive: true });
-  for (const file of readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((path) => REFUSED.test(path))) {
+  for (const file of all('').filter((path) => REFUSED.test(path))) {
     const base64 = readFileSync(join(folder, file)).toString('base64');
     writeFileSync(join(folder, `${file}.json`), JSON.stringify({ base64 }));
     rmSync(join(folder, file));

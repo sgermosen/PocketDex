@@ -108,7 +108,7 @@ export const FORBIDDEN_WORDS: Record<string, Record<Why, readonly string[]>> = {
     pressure: [
       '(date|dense|dese) prisa', '(ap[úu]r|apres[úu]r)[ae](te|nse|se)', 'últimas? oportunidad(es)?', 'ahora o nunca', 'antes de que sea demasiado tarde', 'se (te |nos )?(acaba|agota|termina) el tiempo',
       'no (te|se) l[ao]s? pierd(as|an?)', 'no te pierdas (est[aeo]s?|el|la|los|las|nuestr*|nada)', 'te l[ao]s? (vas a perder|estás perdiendo)', `${NOT_KINDLY_ES}te perdiste (ayer|${DAYS_ES})`,
-      `${notAfter('la|tu|su|una|esta|cada')}(compra|descarga) (ya|ahora)`, '(cómpra|descárga|recláma|consígue|lléva(te)?)l[ao]s? (ya|ahora|hoy)', `${notAfter('a|de|para|que|sin')}comprar (ya|ahora)`, 'no esper(es|en) más',
+      `${notAfter('la|tu|su|una|esta|cada')}(compra|descarga) (ya|ahora)`, '(cómpra|descárga|recláma|consígue|llévate)l[ao]s? (ya|ahora|hoy)', `${notAfter('a|de|para|que|sin')}comprar (ya|ahora)`, 'no esper(es|en) más',
       '(tiempo|ofertas?|edición|ediciones) limitad[ao]s?', 's[oó]lo (hoy|esta noche|esta semana|este fin de semana|este mes)', '¡s[oó]lo por hoy',
       '(oferta|promoción|promocione|rebaja|descuento)s? (se )?(termina|acaba|vence|caduca)n?', 'ofertas? del? (día|hoy|la semana)', 'aprovech(a|e|en) (la|las|esta|estas|nuestr*) (ofertas?|promoción|promociones|oportunidad)', 'hasta agotar (existencias|stock|unidades)',
       `${notAfter('se')}quedan? (s[oó]lo |solamente |apenas )?${LEFT_ES}`, `(termina|acaba)n? en ${LEFT_ES}`, `${START}últim[ao]s? (días?|horas?|minutos?)${END}`, `s[oó]lo quedan? ${NUMBER}${END}`, `antes de que se (acaben?|agoten?)${END}`,

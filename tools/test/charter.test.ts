@@ -15,6 +15,8 @@ const RULES = 14;
 /** `file`: "a test", "another one in the same file", T-110 */
 const PROOF = /(?:`([^`]+)`: )?"([^"]+)"|\b(T-\d+)\b/g;
 const HOW = 'Write `path/of/the.test.ts`: "name of the test", or the task that will bring it';
+/** What vitest.config.ts and e2e/playwright.config.ts look for. A test in another place is never run. */
+const RUN = /^((apps|packages)\/[^/]+|tools)\/test\/.+\.test\.ts$|^e2e\/.+\.spec\.ts$/;
 const SWITCHED_OFF = /\.(skip|only|todo|fixme|fails|skipIf|runIf)\b/;
 
 type Files = Record<string, string>;
@@ -65,7 +67,7 @@ function faultsOfProof(proof: string, read: Read, tasks: readonly Task[]): strin
     }
     file = path ?? file;
     if (!file) return [`in which file is "${name}"? ${HOW}`];
-    if (!/\.(test|spec)\.tsx?$/.test(file)) return [`${file} is no file with tests. ${HOW}`];
+    if (!RUN.test(file)) return [`nobody runs ${file}. Tests are in the folder "test" of a package or in e2e`];
     const source = read(file);
     if (source === undefined) return [`there is no ${file}`];
     const { names, off } = testsIn(file, source);
@@ -92,9 +94,12 @@ describe('every rule of the charter', () => {
 });
 
 describe('the gate', () => {
-  const good = '`walk.test.ts`: "ends at the campfire"';
+  const WALK = 'packages/core/test/walk.test.ts';
+  const HOME = 'e2e/home.spec.ts';
+  const proof = (file: string, ...names: string[]): string => `\`${file}\`: "${names.join('", "')}"`;
+  const good = proof(WALK, 'ends at the campfire');
   const files: Files = {
-    'walk.test.ts': `
+    [WALK]: `
       import { describe, it } from 'vitest';
       // it('never ends', () => {});
       const SHELVES = [['nothing is sold', 1], ['nothing is lost', 2]];
@@ -103,8 +108,7 @@ describe('the gate', () => {
         it.each<[string, number]>([['a short one', 1], ['a long one', 2]])('is counted: %s', () => {});
         it.each(SHELVES)('%s', () => {});
       });`,
-    'home.spec.ts': `test('home is the biggest button', async ({ game }) => { await game.tap('Home'); });`,
-    'walk.ts': `it('ends at the campfire', () => {});`,
+    [HOME]: `test('home is the biggest button', async ({ game }) => { await game.tap('Home'); });`,
   };
   const tasks = [
     { id: 'T-101', status: 'taken' },
@@ -120,27 +124,36 @@ describe('the gate', () => {
 
   it.each([
     ['a test', good],
-    ['several of one file', '`walk.test.ts`: "ends at the campfire", "a walk"'],
-    ['tests of several files', `${good}, \`home.spec.ts\`: "home is the biggest button"`],
-    ['examples, one by one or all together', '`walk.test.ts`: "a long one", "nothing is sold", "is counted: %s"'],
+    ['several of one file', proof(WALK, 'ends at the campfire', 'a walk')],
+    ['tests of several files', `${good}, ${proof(HOME, 'home is the biggest button')}`],
+    ['examples, one by one or all together', proof(WALK, 'a long one', 'nothing is sold', 'is counted: %s')],
     ['an open task', 'T-101'],
     ['a test for one half and a task for the other', `${good}, T-101`],
-  ])('is content with %s', (_, proof) => expect(faults(table(proof))).toEqual([]));
+  ])('is content with %s', (_, last) => expect(faults(table(last))).toEqual([]));
 
   it.each([
     ['mere words', 'Engine tests', '"Engine tests" is no proof'],
     ['words beside a test', `${good}, a look at the pictures`, '"a look at the pictures" is no proof'],
     ['an empty place', '', 'nothing proves it'],
     ['a test without its file', '"ends at the campfire"', 'in which file is "ends at the campfire"?'],
-    ['a file that nobody runs', '`walk.ts`: "ends at the campfire"', 'walk.ts is no file with tests'],
-    ['a file that is gone', '`talk.test.ts`: "ends"', 'there is no talk.test.ts'],
-    ['a test with another name', '`walk.test.ts`: "ends at the fire"', 'walk.test.ts has no test "ends at the fire"'],
-    ['a test in a comment', '`walk.test.ts`: "never ends"', 'walk.test.ts has no test "never ends"'],
+    ['a file that is gone', proof('tools/test/talk.test.ts', 'ends'), 'there is no tools/test/talk.test.ts'],
+    ['a test with another name', proof(WALK, 'ends at the fire'), `${WALK} has no test "ends at the fire"`],
+    ['a test in a comment', proof(WALK, 'never ends'), `${WALK} has no test "never ends"`],
     ['a task that nobody knows', 'T-999', 'there is no task T-999'],
     ['a finished task', `${good}, T-102`, 'T-102 is done, so its test belongs here'],
-  ])('refuses %s', (_, proof, fault) => {
-    expect(faults(table(proof))).toEqual([expect.stringContaining(`E14: ${fault}`)]);
+  ])('refuses %s', (_, last, fault) => {
+    expect(faults(table(last))).toEqual([expect.stringContaining(`E14: ${fault}`)]);
   });
+
+  it.each(['packages/core/src/walk.test.ts', 'packages/core/test/support/walk.ts', 'e2e/walk.test.ts'])(
+    'refuses a test in %s, where nobody runs it',
+    (file) => {
+      const elsewhere = { [file]: files[WALK]! };
+      expect(faults(table(proof(file, 'a walk')), elsewhere)).toEqual([
+        expect.stringContaining(`E14: nobody runs ${file}`),
+      ]);
+    },
+  );
 
   it.each([
     ['it.skip', `it.skip('takes nothing', () => {});`],
@@ -150,9 +163,10 @@ describe('the gate', () => {
     ['it.todo', `it.todo('is quiet');`],
     ['test.fixme', `test('the lamp goes out', async () => { test.fixme(true, 'too slow'); });`],
   ])('refuses a file with %s: a proof has to run', (off, test) => {
-    const fault = `E14: home.spec.ts switches a test off with ${off}. All of them have to run`;
-    const proof = '`home.spec.ts`: "home is the biggest button"';
-    expect(faults(table(proof), { 'home.spec.ts': `${files['home.spec.ts']}\n${test}` })).toEqual([fault]);
+    const more = { [HOME]: `${files[HOME]}\n${test}` };
+    expect(faults(table(proof(HOME, 'home is the biggest button')), more)).toEqual([
+      `E14: ${HOME} switches a test off with ${off}. All of them have to run`,
+    ]);
   });
 
   it('notices a rule that is gone, at the end and in the middle, and asks new ones for a proof as well', () => {

@@ -174,6 +174,8 @@ describe('a family at one table', () => {
         expect(JSON.stringify(middle)).toBe(before);
         expect(events).toEqual([]);
         expect(match).toMatchObject({ status: 'running', foe: middle.foe, log: middle.log + 1 });
+        // in the middle of a game the numbers are uneven, and courage stays a whole number all the same
+        for (const { courage, courageMax } of match.foes) expect([courage % 1, courageMax % 1]).toEqual([0, 0]);
         expect(match.lanes[gone]).toEqual({ ...middle.lanes[gone]!, phase: 'out', incoming: null });
         expect(legalActions(match, gone)).toEqual([]);
         expect(match.lanes.filter((_, i) => i !== gone)).toEqual(middle.lanes.filter((_, i) => i !== gone));

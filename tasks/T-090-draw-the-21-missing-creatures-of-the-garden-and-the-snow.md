@@ -121,6 +121,9 @@ Just started.
   flowers; the round leaves keep their dark ring. Everything that is glued to the rim (brows, plaster) hangs on `head`, otherwise it sinks in when the pot nods. Thirstle's folded arms are two dry leaves. Of
   Swoonflower's petals the two lowest are missing on purpose, they would lie in the cushion. Geraniumph has two short trouser legs, so that the pot is seen as shorts; `wise` eyes look tired and kind,
   `brave` ones looked angry under the flowers.
+- **floppool, patchlantic, poolligator: finished** (lane garden). What stays: the yellow valve as nose, crisp stripes across fat glossy tubes, blue water. The pools are closed `tube`s and no lathes, because
+  only a tube can be fat on one side and flat on the other; both ends lie in each other under a yellow stripe. Floppool's back is higher than its front, so that one looks into the pool; the frog sits where
+  the rim is flat. Patchlantic has exactly eleven patches, six in front and five behind. Poolligator has no painted mouth, because it holds its tail: its feelings are only in the eyes and brows.
 - **snowkay, snowrious, stubberg: finished** (lane snow). What stays: twig arms, carrot or cone, stubbornness. Snowkay has exactly three handfuls of snow (face, head, shoulder) and grass where the
   second arm belongs; the button is a thing, only the eye on the leaf lives. Snowrious keeps its ruler of a mouth even when it is grumpy (`"sad": "flat"`); the warning *carrot covers 14 % of the mouth*
   is only the empty edge of the picture. Stubberg shrinks in its trick, but the puddle and the dandelion stay: that is the joke, so they hang on `ground`.

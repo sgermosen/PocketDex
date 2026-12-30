@@ -26,7 +26,7 @@ export const shell = {
   scan: {
     why: 'Para leer el código, este teléfono usa la cámara. No guarda ninguna imagen, y ninguna sale del teléfono.',
     open: 'Abrir la cámara',
-    tip: 'Sostenlo a un palmo de distancia. La buena luz ayuda.',
+    tip: 'Sostenlo a un palmo de distancia.\nLa buena luz ayuda.',
     locked: 'La cámara está bloqueada para esta aplicación.',
     settings: 'Abrir los ajustes',
     stuck: 'La cámara no se abre en este momento.',

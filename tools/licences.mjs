@@ -47,10 +47,11 @@ export const ALLOWED = new Set([
   'libpng-2.0',
   'dtoa',
   'blessing',
-  // A finished program only has to carry one sentence of these three. Their texts are that sentence and the way to the rest.
+  // A finished program only has to carry one sentence of these four. Their texts are that sentence and the way to the rest.
   'FTL',
   'IJG',
   'DNG SDK License Agreement',
+  'CC-BY-3.0-US',
   // Not open source, but free of charge inside an app. There is no other way to the shop, the messages and the AR of Android.
   'Android Software Development Kit License',
   'Play Integrity API Terms of Service',
@@ -117,7 +118,9 @@ export function notice(file) {
     .replace(/\n[\s/*]*(?=all rights reserved\.?$)/gim, ' ')
     .split('\n')
     // the whole file is a comment
-    .map((line) => line.trim().replace(/^\/\/ ?/, ''));
+    .map((line) => line.trim().replace(/^\/\/ ?/, ''))
+    // a line drawn under a heading
+    .filter((line) => !/^[-=*]{3,}$/.test(line));
   const names = lines.filter((line) => OWNER.test(line)).map((line) => line.replace(/^\* /, ''));
   const paragraphs = lines
     .filter((line) => !OWNER.test(line))

@@ -91,5 +91,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  words: { flex: 1 },
+  words: { flex: 1, minWidth: 0 },
 });

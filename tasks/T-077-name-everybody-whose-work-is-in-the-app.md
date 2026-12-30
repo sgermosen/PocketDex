@@ -53,9 +53,8 @@ enough to be carried along (gap G6 in `docs/COMPLIANCE.md`).
 - [ ] A new dependency without a licence file still gets an entry, and one with a forbidden licence still fails as before.
 
 ## Where it stands
-**Works (30 December 2026):** `npm run licences` writes `docs/THIRD_PARTY.md` and `apps/mobile/assets/licences.data` (110 KB, 291 parts, 44 texts), `--check` compares both. `readLicences()` gives them to the app. Tests: `tools/test/licences.test.ts`, `apps/mobile/test/licences.test.ts`.
-**Missing:** a fresh `npm ci` for a Mac gives exactly the same two files (seen at 00:55 UTC). A second look at the sources inside the packages found authors who are not named yet, all of them really compiled in: Pika, Kolibri and Expo Modules v2 (`expo-modules-core`), bezier-easing, xxhashct and react-native-windows (`react-native`), web-streams-polyfill (`expo`),
-the path module of Node.js (`expo-file-system`), BlurHash and ThumbHash (`expo-image`), the CSS colour parser (`@shopify/react-native-skia`), PerformanceBezier and Alastair J. Houghton (`react-native-svg`), ThreadSafeQueue (`react-native-worklets`), DeviceUtil and the Open Dynamics Engine (`@reactvision/react-viro`). Next step: put them into `tools/licences/by-hand.json`.
+**Works (30 December 2026):** `npm run licences` writes `docs/THIRD_PARTY.md` and `apps/mobile/assets/licences.data` (116 KB, 318 parts, 47 texts), `--check` compares both. `readLicences()` gives them to the app. Tests: `tools/test/licences.test.ts`, `apps/mobile/test/licences.test.ts`. A fresh `npm ci` for a Mac gave exactly the same two files.
+**Missing:** read all texts once as a player sees them, tests for the last changes, the types of the whole repository. Next step: `npx vitest run --project tools licences`.
 
 **Decisions and their reasons**
 

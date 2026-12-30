@@ -80,7 +80,7 @@ export function FirstPage({ species, beside, onTalk }: FirstPageProps) {
             <Stuck after={STICK_MS} size={sticker}>
               <Portrait species={species} size={sticker} element />
             </Stuck>
-            <Words kind="story" style={styles.words} onPress={read}>
+            <Words kind={narrow ? 'strong' : 'story'} style={styles.words} onPress={read}>
               {species.moment}
             </Words>
           </View>

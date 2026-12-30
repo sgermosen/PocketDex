@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { LANGUAGES } from '@game/i18n';
 import { expect, it } from 'vitest';
-import { beside, page, REFUSED, UNPACK } from '../playable/build.ts';
+import { beside, page, REFUSED, shorter, UNPACK } from '../playable/build.ts';
 
 const read = (name: string): string =>
   readFileSync(fileURLToPath(new URL(`../playable/${name}`, import.meta.url)), 'utf8');
@@ -13,6 +13,14 @@ it('works in any folder: no address begins at the root of the server', () => {
   expect(beside('locateFile: (file) => `/$' + '{file}`')).toBe('locateFile: (file) => `./$' + '{file}`');
   // an address of our server and a path in a comment stay as they are
   expect(beside('get("/v1/live") // see docs/assets/x')).toBe('get("/v1/live") // see docs/assets/x');
+});
+
+it('gives every file a short name', () => {
+  const file = 'assets/assets/generated/images/snoozle.0c5e1b2a3c4d5e6f0c5e1b2a3c4d5e6f.webp';
+  const { code, names } = shorter(`module.exports = "./${file}"; const other = "./assets/unknown.webp";`, [file]);
+  expect(code).toBe('module.exports = "./files/0c5e1b2a.webp"; const other = "./assets/unknown.webp";');
+  expect([...names]).toEqual([[file, 'files/0c5e1b2a.webp']]);
+  expect(() => shorter('', ['assets/without-a-sum.webp'])).toThrow('has no sum in its name');
 });
 
 it('gives the game a model that travelled as text', async () => {

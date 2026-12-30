@@ -120,6 +120,7 @@ export const controls = {
   time: localTime,
   /** Local time of the pretend phone: '16:30' (the next one) or '2026-10-31T17:00'. Not playing time. */
   setTime,
+  now: (): number => clock.now(),
   /** Playing time passes. 600000 = ten minutes. */
   passTime,
   /** Jumps to the first day of a festival. */

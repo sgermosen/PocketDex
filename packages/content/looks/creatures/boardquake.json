@@ -1,0 +1,23 @@
+{
+  "id": "boardquake",
+  "name": "Boardquake",
+  "memory": "Somebody was losing. Then there was a small earthquake, and nobody at the table had felt it but one.",
+  "pal": {"a": "#2f8f83", "b": "#e2503f", "c": "#fff0d6", "r": "#d93a3a"},
+  "mat": "satin",
+  "yaw": -20,
+  "spine": [0.12, 0.5],
+  "parts": [
+    {"id": "body", "shape": "slab", "out": "rect", "radius": 0.13, "size": [1.24, 0.8], "depth": 0.37, "bevel": 0.06, "at": [-0.07, 0.858, -0.112], "rot": [-57.29, -162.382, 159.323], "c": ["a-4", "a+6"], "side": "a+4", "nu": 44, "nv": 13, "paint": [{"p": "border", "c": "c", "w": 0.022, "inset": 0.1, "radius": 0.07}]},
+    {"shape": "slab", "out": "rect", "radius": 0.05, "size": [1.11, 0.68], "depth": 0.03, "bevel": 0.01, "at": [-0.038, 0.697, -0.014], "rot": [57.29, 17.618, 20.677], "c": "a+16", "side": "c", "mat": "satin", "glow": 0.14, "nu": 26, "nv": 7, "paint": [{"p": "checks", "c": "b+4", "nu": 4, "nv": 4}]},
+    {"id": "lower", "bone": "body", "shape": "slab", "out": "rect", "radius": 0.13, "size": [1.24, 0.8], "depth": 0.2, "bevel": 0.06, "at": [0.038, 0.303, 0], "rot": [-71.474, -35.455, 36.908], "c": "a-4", "side": "a-2", "nu": 40, "nv": 9},
+    {"shape": "slab", "out": "rect", "radius": 0.05, "size": [1.11, 0.68], "depth": 0.03, "bevel": 0.01, "at": [0.019, 0.404, 0.028], "rot": [-71.474, -35.455, 36.908], "c": "a+16", "side": "c", "mat": "satin", "glow": 0.14, "nu": 26, "nv": 7, "paint": [{"p": "checks", "c": "b+4", "nu": 4, "nv": 4}], "bone": "body"},
+    {"shape": "tube", "path": [[-0.481, 0.406, -0.37], [0.481, 0.593, -0.37]], "r": 0.07, "c": "b-10", "mat": "cloth", "nu": 14, "nv": 4},
+    {"at": [-0.409, 0.244, 0.287], "rot": [16.678, 3.339, 14.49], "scale": 0.86, "id": "tooth1", "move": ["sway", 5, 3.2, 0], "parts": [{"shape": "lathe", "prof": [[0, 0], [0.146, 0], [0.164, 0.026], [0.146, 0.055], [0.102, 0.12, 0], [0.069, 0.2, 0], [0.058, 0.27]], "round": 0.012, "c": "c", "mat": "vinyl", "nu": 16, "nv": 8}, {"shape": "ball", "r": [0.094, 0.094, 0.094], "at": [0, 0.3, 0], "c": "c", "mat": "vinyl", "nu": 16, "nv": 11}]},
+    {"at": [-0.163, 0.291, 0.287], "rot": [16.678, 3.339, 8.49], "scale": 0.86, "id": "tooth2", "move": ["sway", 5, 3.2, 0.4], "parts": [{"shape": "lathe", "prof": [[0, 0], [0.146, 0], [0.164, 0.026], [0.146, 0.055], [0.102, 0.12, 0], [0.069, 0.2, 0], [0.058, 0.27]], "round": 0.012, "c": "c", "mat": "vinyl", "nu": 16, "nv": 8}, {"shape": "ball", "r": [0.094, 0.094, 0.094], "at": [0, 0.3, 0], "c": "c", "mat": "vinyl", "nu": 16, "nv": 11}]},
+    {"at": [0.082, 0.339, 0.287], "rot": [16.678, 3.339, 15.49], "scale": 0.86, "id": "tooth3", "move": ["sway", 5, 3.2, 0.7], "parts": [{"shape": "lathe", "prof": [[0, 0], [0.146, 0], [0.164, 0.026], [0.146, 0.055], [0.102, 0.12, 0], [0.069, 0.2, 0], [0.058, 0.27]], "round": 0.012, "c": "c", "mat": "vinyl", "nu": 16, "nv": 8}, {"shape": "ball", "r": [0.094, 0.094, 0.094], "at": [0, 0.3, 0], "c": "c", "mat": "vinyl", "nu": 16, "nv": 11}]},
+    {"at": [0.328, 0.387, 0.287], "rot": [16.678, 3.339, 9.49], "scale": 0.86, "id": "tooth4", "move": ["sway", 5, 3.2, 0.2], "parts": [{"shape": "lathe", "prof": [[0, 0], [0.146, 0], [0.164, 0.026], [0.146, 0.055], [0.102, 0.12, 0], [0.069, 0.2, 0], [0.058, 0.27]], "round": 0.012, "c": "c", "mat": "vinyl", "nu": 16, "nv": 8}, {"shape": "ball", "r": [0.094, 0.094, 0.094], "at": [0, 0.3, 0], "c": "c", "mat": "vinyl", "nu": 16, "nv": 11}]},
+    {"at": [0.85, 0.44, 0.36], "rot": [6, 0, -34], "scale": 0.8, "id": "pawn", "bone": "ground", "loose": true, "move": ["bob", 0.05, 1.6], "parts": [{"shape": "lathe", "prof": [[0, 0], [0.118, 0], [0.132, 0.026], [0.118, 0.055], [0.082, 0.12, 0], [0.056, 0.2, 0], [0.047, 0.27]], "round": 0.012, "c": "r", "mat": "gloss", "nu": 18, "nv": 8}, {"shape": "ball", "r": [0.094, 0.094, 0.094], "at": [0, 0.3, 0], "c": "r", "mat": "gloss", "nu": 18, "nv": 11}]}
+  ],
+  "face": {"x": -0.082, "y": 0.918, "yaw": -6.54, "pitch": 30.37, "roll": 12.777, "gap": 0.52, "eye": {"kind": "wide", "size": 0.285, "iris": "#5a3a24", "ink": "#2a1a14", "shape": {"look": [-0.5, -0.1], "lid": 0.2, "tilt": -0.12, "arch": 0.06, "brow": true}}, "mouth": false, "blush": "#f07a5c", "blushX": 0.46, "blushY": -0.08, "blushSize": 0.08},
+  "life": {"speed": 1.7}
+}

@@ -64,18 +64,27 @@ confirmed, and that a payment was cancelled. Without this the screens of T-061, 
 - The address must not appear in any log. `apps/server/test/http/privacy.test.ts` checks requests, not replies: look at the log line of the route yourself.
 
 ## Done when
-- [ ] The new tests are green, and the old ones were not changed to get there.
+- [x] The new tests are green, and the old ones were not changed to get there.
 - [ ] In the app a paused family is told so within one refresh.
 - [ ] `npm run check` is green.
 
 ## Where it stands
-**Works:** server and app, all steps but the part below, each with tests on the embedded and on a real PostgreSQL; 47 broken variants were tried, all are noticed. `DATA_MAP.md`, the guide for screens, the server README and `SECURITY.md` 3
-know it. **Next step:** play a pause, a closed payment sheet and a fourth place in the real app, then read everything once more.
+**Works:** server and app, all steps but one part of step 2, each with tests on the embedded and on a real PostgreSQL; 47 broken variants were tried, all are noticed. `DATA_MAP.md`, the guide for screens, the server README and `SECURITY.md` 3
+know it.
 
-**One part of step 2 is not done and needs a decision:** `emailVerified` still says only whether the link was opened. The step wants `families.isVerified`, but `apps/server/test/accounts/register.test.ts:39` expects `false` right after the
-registration on a lenient server (`EMAIL_VERIFICATION=optional`, what development and tests use), and *Done when* forbids to change an old test. Both cannot be true. A public server is always `required` (`config.ts`), there the two answers are the
-same, so only developers notice it. Whoever decides for the step changes two lines: `emailVerified: !account || (await families.isVerified(db, session.playerId))` in `routes/family.ts` and `emailVerified: true` in that test. It was tried: nothing else
-of `accounts/` and `shop/` minds. The sentence about `npm run dev` in T-064 is wrong from then on.
+**Played on 30 December** in the real app against the real server, on three phones: a pause is in `problem` after one refresh, and by itself when the app comes to the front; it is gone after the next refresh; only the grown-ups see the mark on a paused
+child; the export works during a pause, and a login on a new phone says why nothing else does. With a limit of 10 the second offer is refused with `monthlyCap` while the store decides, and delivered after a closed sheet. The fourth place of a day is
+refused, the globe stays where it was. The address is nowhere in what the browser has written down.
+
+**Missing, so the task is still taken:**
+1. **A decision about `emailVerified`.** It still says only whether the link was opened. Step 2 wants `families.isVerified`, but `apps/server/test/accounts/register.test.ts:39` expects `false` right after the registration on a lenient server
+   (`EMAIL_VERIFICATION=optional`, what development and tests use), and *Done when* forbids to change an old test. Both cannot be true. A public server is always `required` (`config.ts`), there the two answers are the same, so only developers notice
+   it. For the step: `emailVerified: !account || (await families.isVerified(db, session.playerId))` in `routes/family.ts` and `emailVerified: true` in that test. Tried in a copy: the 313 tests of `accounts/`, `shop/`, `http/`, `friends/`, `play/`
+   and the jobs are green with these two lines. The sentence about `npm run dev` in T-064 is wrong from then on. Against the step: that very sentence, somebody who builds the pages sees the state "not confirmed" without a strict server.
+2. **The second box.** The app knows about a pause, but no page says it yet: `useSession().problem` is shown by T-060, T-070 and T-072, and all three are open.
+3. **`npm run check`** was not run as a whole.
+
+**Next step:** decide about 1, run `npm run check`.
 
 **Decisions** (each with its reason):
 - `families.info(db, familyId, reader = 'kid')`: who asks decides whether `MemberInfo.suspended` is filled. The default is the careful one, so that a forgotten argument never tells a child about somebody else.
