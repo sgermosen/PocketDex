@@ -91,4 +91,16 @@ or be shown one and given another. The screens are T-063.
 `privacy-gate.test.ts`, `BALANCE.limits.tradesOpen` and `tradeDays`, and `tradesWith` in `creature.ts` with a test in `core/test/friends.test.ts`. `stillAsShown` is not there yet. The screens treat a trade that comes back as `cancelled` from any call as normal.
 
 ## Where it stands
-Just started.
+**Works:** nothing yet. Everything under "Read first" has been read, and so have the services that this one stands on.
+
+**The very next step:** step 1 (`stillAsShown`), then `012_trades.sql`, `services/trades-table.ts` (the row and its picture), `services/trades.ts` (the rules), `routes/trades.ts`, tests in `apps/server/test/trades/`.
+Create `routes/trades.ts` only when the routes work: `e2e/trades.spec.ts` begins to run by itself as soon as that file exists.
+
+**Decided** (2026-12-29-a):
+- **`dailyCap` is counted in `trades`, not in `player_days`.** `services/day-book.ts` books a trade on `state.day.dayKey`, the last day on which somebody *played*, because a command of the server never begins a day; and it books nothing for
+  somebody who has never played. Whoever does not sync today could trade without an end. So `trades` keeps the local day of both sides (`from_day`, `to_day`), by the same clock as gifts: the later one of "today" and `guard.day`
+- **A `uid` never means two different Brumigos on one table.** A nod names only a `uid`. After a Glow-Up it is still the same `uid`, so somebody could lay it down again as another species while the nod for the first picture is on its way.
+  So the row remembers which species every `uid` was when it was shown there (`to_shown`), and the same one with another face is a `conflict`: a new table is needed
+- **The second nod asks first whether it is still possible.** If not, the trade is `cancelled` at once, and no grown-up gets a question about something that cannot happen any more
+- **All have said yes** means: for every family with a child in the trade there is a yes in `approvals`. "No question is open" would also be true for a question that has gone
+- **Whole indexes on `from_id` and `to_id`** instead of partial ones: the list and the foreign keys look for ended trades, too

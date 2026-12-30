@@ -1,0 +1,148 @@
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { deflateSync } from 'node:zlib';
+import { afterAll, describe, expect, it } from 'vitest';
+import { colours } from '../../apps/mobile/src/ui/theme/colours.ts';
+import { PAPER, readPng, whatLiesThere } from '../question-in-picture.mjs';
+
+type Colour = readonly number[];
+type Paint = (x: number, y: number) => Colour;
+const WIDTH = 100;
+const HEIGHT = 216;
+
+/** In the words of the standard: "whichever of the three is nearest to left + above - above left, in this order". */
+function nearest(left: number, above: number, corner: number): number {
+  const all = [left, above, corner];
+  const far = all.map((one) => Math.abs(left + above - corner - one));
+  return all[far.indexOf(Math.min(...far))]!;
+}
+const WAYS: Array<(left: number, above: number, corner: number) => number> = [
+  () => 0,
+  (left) => left,
+  (_, above) => above,
+  (left, above) => Math.floor((left + above) / 2),
+  nearest,
+];
+
+interface Writing {
+  bits?: number;
+  /** With a fourth number for each point: how much of it can be seen through. */
+  clear?: boolean;
+  /** How each line is written, all five in turn if nobody says otherwise. */
+  ways?: number[];
+  kind?: number;
+}
+/** A picture as a phone writes it. */
+function png(paint: Paint, { bits = 8, clear, ways = [0, 1, 2, 3, 4], kind }: Writing = {}): Buffer {
+  const line = (y: number): number[] =>
+    Array.from({ length: WIDTH }, (_, x) => [...paint(x, y), ...(clear ? [255] : [])])
+      .flat()
+      .flatMap((byte) => (bits === 16 ? [byte, 77] : [byte]));
+  const size = ((clear ? 4 : 3) * bits) / 8;
+  const lines = Array.from({ length: HEIGHT }, (_, y) => {
+    const [here, above, way] = [line(y), y ? line(y - 1) : [], ways[y % ways.length]!];
+    const from = (i: number) => WAYS[way]!(here[i - size] ?? 0, above[i] ?? 0, (i >= size && above[i - size]) || 0);
+    return Buffer.from([way, ...here.map((byte, i) => (byte - from(i)) & 255)]);
+  });
+  const part = (name: string, content: Buffer): Buffer => {
+    const long = Buffer.alloc(4);
+    long.writeUInt32BE(content.length);
+    // nobody looks at the four bytes of the sum
+    return Buffer.concat([long, Buffer.from(name), content, Buffer.alloc(4)]);
+  };
+  const head = Buffer.alloc(13);
+  head.writeUInt32BE(WIDTH, 0);
+  head.writeUInt32BE(HEIGHT, 4);
+  head.set([bits, kind ?? (clear ? 6 : 2)], 8);
+  const packed = deflateSync(Buffer.concat(lines));
+  return Buffer.concat([
+    Buffer.from('\x89PNG\r\n\x1a\n', 'latin1'),
+    part('IHDR', head),
+    part('iCCP', Buffer.from('a profile of colours')),
+    // big pictures come in many pieces
+    part('IDAT', packed.subarray(0, 40)),
+    part('IDAT', packed.subarray(40)),
+    part('IEND', Buffer.alloc(0)),
+  ]);
+}
+
+const NIGHT = [74, 68, 84];
+const inside = (left: number, top: number, right: number, bottom: number, colour: Colour): Paint => {
+  return (x, y) => (x >= left && x < right && y >= top && y < bottom ? colour : NIGHT);
+};
+/** The card with its twelve keys, which are a little lighter than paper. */
+const question: Paint = (x, y) => {
+  const card = inside(4, 30, 96, 186, PAPER)(x, y);
+  return card === PAPER && y > 100 && y < 165 && x % 31 > 5 && y % 17 > 3 ? [255, 253, 246] : card;
+};
+const button = inside(18, 128, 82, 139, PAPER);
+const page = inside(0, 14, 100, 216, PAPER);
+/** As good as noise: every byte is different from its neighbours. */
+const colourful: Paint = (x, y) => [(x * 37 + y * 11) & 255, (x * y * 7) & 255, (255 - x * 2 + y * y) & 255];
+
+describe('the question for a grown-up in a picture of a phone', () => {
+  it('is found by the paper of the app', () => {
+    expect(`#${Buffer.from(PAPER).toString('hex')}`).toBe(colours.paper);
+  });
+
+  it('reads every point, however the picture was written', () => {
+    const all = (at: Paint) =>
+      Array.from({ length: HEIGHT * WIDTH }, (_, i) => at(i % WIDTH, Math.floor(i / WIDTH))).join(' ');
+    const painted = all(colourful);
+    for (const bits of [8, 16])
+      for (const clear of [false, true])
+        for (const ways of [[0], [1], [2], [3], [4], [4, 3, 2, 1, 0]]) {
+          const picture = readPng(png(colourful, { bits, clear, ways }));
+          const how = `${bits} bit, ${clear ? 'with' : 'without'} transparency, ways ${ways}`;
+          expect([picture.width, picture.height], how).toEqual([WIDTH, HEIGHT]);
+          expect(all(picture.at) === painted, how).toBe(true);
+        }
+  });
+
+  it('is there when its card lies over something else, also on a screen with slightly different colours', () => {
+    expect(whatLiesThere(readPng(png(question)))).toBe('card');
+    const other: Paint = (x, y) => question(x, y).map((colour) => Math.max(0, colour - 5));
+    expect(whatLiesThere(readPng(png(other)))).toBe('card');
+  });
+
+  it('is not there on a page with a button, nor when the system asks something itself', () => {
+    expect(whatLiesThere(readPng(png(button)))).toBe('nothing');
+    const ofTheSystem = inside(8, 60, 92, 160, [255, 255, 255]);
+    expect(whatLiesThere(readPng(png(ofTheSystem)))).toBe('nothing');
+  });
+
+  it('is not mistaken for a page of the family that has opened without a question', () => {
+    expect(whatLiesThere(readPng(png(page)))).toBe('page');
+  });
+
+  it('is not guessed in any other kind of picture', () => {
+    expect(() => readPng(png(question, { kind: 3 }))).toThrow('no picture of a phone');
+  });
+});
+
+describe('the command for the scripts', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'question-'));
+  afterAll(() => rmSync(folder, { recursive: true, force: true }));
+
+  function saysYes(picture: Buffer): boolean {
+    const file = join(folder, 'picture.png');
+    writeFileSync(file, picture);
+    try {
+      execFileSync(process.execPath, [fileURLToPath(new URL('../question-in-picture.mjs', import.meta.url)), file], {
+        stdio: 'pipe',
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  it('says yes to the question only, and no to a picture that was never finished', () => {
+    expect(saysYes(png(question))).toBe(true);
+    for (const other of [png(button), png(page), Buffer.alloc(0), png(question).subarray(0, 200)])
+      expect(saysYes(other)).toBe(false);
+  });
+});

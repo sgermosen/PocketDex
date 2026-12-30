@@ -15,6 +15,8 @@ import { expect } from './game.ts';
 async function places(game: Game): Promise<(p: Vec2) => Vec2> {
   const glass = game.page.getByTestId('ribbon-glass').filter({ visible: true });
   await expect(glass).toBeVisible();
+  // a tap waits for that by itself, a hand that draws has to be told: what has just come does not hear anybody for a blink
+  await expect(game.page.getByTestId('first-moments')).toHaveCount(0);
   let box = await glass.boundingBox();
   await expect
     .poll(async () => {
@@ -54,7 +56,6 @@ export const drawRibbon = (game: Game, seal: SealId): Promise<void> => drawLine(
 /** Two people draw it together: each has one finger on the glass, and both move at the same time. Touches the button for two before. */
 export async function drawDuet(game: Game, seal: SealId): Promise<void> {
   await game.page.getByTestId('ribbon-hands').filter({ visible: true }).click();
-  await game.page.waitForTimeout(400);
   const place = await places(game);
   const fingers = strandsOf(seal, true).map((line) => steps(line).map(place));
   const at = (step: number) => fingers.map((line, id) => ({ ...line[Math.min(step, line.length - 1)]!, id }));

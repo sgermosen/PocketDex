@@ -28,7 +28,8 @@ It is a `human` task because it needs a rented machine and real phones. An agent
 
 ## Steps
 1. **Malta first, on any computer with Docker, in an hour** (`europe/malta`, `--edge`): it is small, and an island. Is everything right that was written from memory? The addresses of the extract and of the outline, the words "Overpass container ready", a start
-   without `MAPS_UPDATES_URL`, the time for one question. Correct 2.5 and `compose.maps.yml` at once, and put a first row into the table. This does not wait for step 2.
+   without `MAPS_UPDATES_URL`, whether the image also runs on a computer with an Apple processor, the time for one question. Correct 2.5 and `compose.maps.yml` at once, and put a first row into the table. This does not wait for step 2.
+   Nobody has such a computer at hand? A machine of GitHub has Docker and gets through to Geofabrik: a workflow that somebody starts by hand could do this step, if the owner says yes to it.
 2. **Not before [T-263](T-263-write-the-names-of-the-streets-on-the-map-of-the-globe.md) is done, or somebody has decided to leave it.** It puts the names of the streets into the squares. Whatever is made earlier has to be made again.
 3. **Ireland** (`europe/ireland-and-northern-ireland`, `--edge`). Then **Spain** (`europe/spain`, **without** `--edge`, it has borders on land) and the **Canary Islands** (`africa/canary-islands`, `--edge`): at Geofabrik they are not a part of Spain, and two million people live there.
    For each one: open the links that the command prints at the end, write the numbers into the table in 2.5, keep the `.tar`.

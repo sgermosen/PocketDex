@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs the app on the running emulator, starts it, takes pictures, opens an invitation and fails when it stumbles or crashes.
+# Installs the app on the running emulator, starts it, takes pictures, opens an invitation and fails when it stumbles, crashes or asks no grown-up.
 set -euo pipefail
 mkdir -p smoke
 apk=$(ls apps/mobile/android/app/build/outputs/apk/release/*.apk | head -1)
@@ -17,16 +17,36 @@ if [ -n "${APP_DRIVER:-}" ]; then
 fi
 # another app of the emulator that hangs would put its question over our picture
 adb shell settings put global hide_error_dialogs 1
+# the small memory of the log would have forgotten the start before the end
+adb logcat -G 16M || true
 adb logcat -c
 adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1
 sleep 25 && adb exec-out screencap -p > smoke/1-start.png
 adb shell input tap 540 1400 && sleep 8 && adb exec-out screencap -p > smoke/2-after-tap.png
 # the emulator draws 3D on the processor and translates every ARM instruction: give the first 3D picture a minute more
 sleep 45 && adb exec-out screencap -p > smoke/3-later.png
-# an invitation into a family, as the camera of the phone opens it. A question for a grown-up has to lie over the picture then
-adb shell am start -W -a android.intent.action.VIEW -d "'$scheme://join?code=BCDFGHJK'" "$package" | tee smoke/link.txt || true
-sleep 8 && adb exec-out screencap -p > smoke/4-invitation.png
+# An invitation into a family, as the camera of the phone opens it. Anybody can send one, so a question for a grown-up has to lie over the picture then.
+# This machine needs its time for that, so it is waited for.
+asked=yes
+invitation() {
+  local start=$SECONDS
+  adb shell am start -W -a android.intent.action.VIEW -d "'$scheme://join?code=BCDFGHJK'" "$package" | tee -a smoke/link.txt || true
+  while [ $((SECONDS - start)) -lt 180 ]; do
+    sleep 5
+    adb exec-out screencap -p > "smoke/$1.png" || true
+    if node tools/question-in-picture.mjs "smoke/$1.png"; then
+      echo "--- $1: a grown-up was asked after $((SECONDS - start)) seconds"
+      return
+    fi
+  done
+  echo "--- $1: nobody was asked in $((SECONDS - start)) seconds"
+  asked=no
+}
+invitation 4-invitation
 pid=$(adb shell pidof "$package" | tr -d '\r' || true)
+# the same with a game that is closed: another way through the app (startedWith in apps/mobile/src/nav/invite.ts)
+adb shell am force-stop "$package"
+invitation 5-invitation-starts-the-game
 adb logcat -d > smoke/logcat.txt
 adb logcat -d -b crash > smoke/crash.txt
 adb shell dumpsys activity top > smoke/views.txt || true
@@ -41,7 +61,9 @@ if [ -s smoke/crash.txt ] || grep -qE "ReactNativeJS.*(Error|Invariant|Stumble )
   tail -150 smoke/crash.txt
   exit 1
 fi
-adb shell pidof "$package" || { echo "--- the app is no longer running"; exit 1; }
+# neither in the first game, which was closed for the second invitation, nor now
+{ [ -n "$pid" ] && adb shell pidof "$package"; } || { echo "--- the app is no longer running"; exit 1; }
 # a painted sky is not enough: the app hides a broken 3D engine kindly (apps/mobile/src/nav/Backdrop.tsx)
 grep -q "Acquired sRGB framebuffer" smoke/logcat.txt || { echo "--- the 3D view got no surface"; exit 1; }
 grep -q "Status: ok" smoke/link.txt || { echo "--- the app does not open its own links: scheme in apps/mobile/app.config.ts"; exit 1; }
+[ "$asked" = yes ] || { echo "--- an invitation came in and no grown-up was asked: useInvitations in apps/mobile/src/nav/Screens.tsx"; exit 1; }

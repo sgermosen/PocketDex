@@ -267,7 +267,7 @@ mkdir -p infra/maps/ireland && tar -C infra/maps/ireland -xf ireland.tar
 ```
 
 **Nobody has done this with a real country yet.** The way itself is rehearsed after every push with an invented island (`infra/test-maps.sh`), but these numbers are missing. Whoever makes a country writes them down
-(`docker stats --no-stream` while it works, `docker system df -v`, `ls -lh ireland.tar`):
+(`logs -t maps` shows the time of every line, `docker stats --no-stream` while it works, `docker system df -v`, `ls -lh ireland.tar`), and [T-213](../tasks/T-213-make-the-maps-of-ireland-and-spain.md) is the task for it:
 
 | Country | Squares             | Hours for reading | Hours for the squares | Memory | Disk | Size of the `.tar` | Day |
 | ------- | ------------------- | ----------------- | --------------------- | ------ | ---- | ------------------ | --- |

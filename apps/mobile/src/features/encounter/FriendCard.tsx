@@ -10,6 +10,7 @@ import {
   Button,
   Card,
   colours,
+  FirstMoments,
   Icon,
   RibbonTitle,
   ROUND,
@@ -123,6 +124,8 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
           />
         ) : null}
         {isNew ? <PageShine run={1} delay={700} round={ROUND.large} /> : null}
+        {/* where the button was, the words lie now, and a touch on them reads everything once more */}
+        {talked ? <FirstMoments /> : null}
       </Card>
     </Animated.View>
   );

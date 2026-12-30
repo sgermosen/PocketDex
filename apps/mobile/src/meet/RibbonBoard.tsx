@@ -1,6 +1,6 @@
 import type { SealId } from '@game/core';
 import { useState } from 'react';
-import { useTheme } from '../ui/index.ts';
+import { FirstMoments, useTheme } from '../ui/index.ts';
 import { DrawnRibbon } from './DrawnRibbon.tsx';
 import { HeldRibbon } from './HeldRibbon.tsx';
 
@@ -29,6 +29,12 @@ export function RibbonBoard(props: RibbonBoardProps) {
   const { bigButtons } = useTheme();
   const [duet, setDuet] = useState(false);
   const Way = bigButtons ? HeldRibbon : DrawnRibbon;
-  // one hand more or less begins a new ribbon
-  return <Way key={duet ? 'two' : 'one'} {...props} duet={duet} onHands={() => setDuet(!duet)} />;
+  const hands = duet ? 'two' : 'one';
+  // one hand more or less begins a new ribbon. Whoever touches the button twice has not changed their mind
+  return (
+    <>
+      <Way key={hands} {...props} duet={duet} onHands={() => setDuet(!duet)} />
+      <FirstMoments key={`first ${hands}`} />
+    </>
+  );
 }

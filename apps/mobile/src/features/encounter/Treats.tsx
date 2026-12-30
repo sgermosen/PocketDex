@@ -2,7 +2,18 @@ import type { ItemId } from '@game/core';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { useGame } from '../../state/index.ts';
-import { alpha, colours, Icon, IconButton, iconOr, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
+import {
+  alpha,
+  colours,
+  FirstMoments,
+  Icon,
+  IconButton,
+  iconOr,
+  SPACE,
+  useText,
+  useTheme,
+  Words,
+} from '../../ui/index.ts';
 
 export interface TreatsProps {
   chosen: ItemId | null;
@@ -54,6 +65,8 @@ export function Treats({ chosen, closed, onTreat }: TreatsProps) {
         <View style={[styles.edge, styles.start]} />
         <View style={[styles.edge, styles.end]} />
       </View>
+      {/* a quick finger touches twice, and has not changed its mind */}
+      <FirstMoments key={chosen} />
     </View>
   );
 }

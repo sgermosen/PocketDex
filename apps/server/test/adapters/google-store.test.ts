@@ -86,6 +86,16 @@ describe('Google Play receipts', () => {
     expect(google.calls).toHaveLength(0);
   });
 
+  it('are refused without asking when no address can carry them', async () => {
+    known();
+    const halfAnEmoji = { ...receipt, purchaseToken: 'purchase\ud83d' };
+    expect(await store().verify(halfAnEmoji, expected)).toEqual({
+      ok: false,
+      reason: 'Google does not know this purchase',
+    });
+    expect(google.calls).toHaveLength(0);
+  });
+
   it('are refused when Google does not know them', async () => {
     for (const status of [400, 404, 410]) {
       google.answer = () => Response.json({ error: { message: 'The purchase token is no longer valid.' } }, { status });
