@@ -64,12 +64,15 @@ export async function temporary(name: string, bytes: Uint8Array): Promise<AssetS
   return { uri: file.uri };
 }
 
-/** All versions of it. */
-export async function discard(name: string): Promise<void> {
+/** All versions of it. It never waits in between: whoever writes a file at the same time finds it afterwards. */
+export async function discard(name: string, keep: readonly string[] = []): Promise<void> {
   const folder = made();
   if (!folder.exists) return;
-  const { safe } = partsOf(name);
-  for (const old of folder.list()) if (old instanceof File && old.name.startsWith(`${safe}.`)) old.delete();
+  const start = name.endsWith('*') ? name.slice(0, -1) : `${partsOf(name).safe}.`;
+  for (const old of folder.list()) {
+    if (!(old instanceof File) || !old.name.startsWith(start)) continue;
+    if (!keep.some((one) => old.name.startsWith(one))) old.delete();
+  }
 }
 
 /** Pictures of the stage are JPEG, drawn ones PNG. */

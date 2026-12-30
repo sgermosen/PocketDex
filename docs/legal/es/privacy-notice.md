@@ -1,13 +1,13 @@
 ---
 document: privacy-notice
-version: 2026-12-24
+version: 2026-12-30
 language: es
 status: BORRADOR. No lo ha aprobado ningún abogado. No publicar.
 ---
 
 # Aviso de privacidad para personas adultas
 
-Versión 2026-12-24 · válida desde {{EFFECTIVE_DATE}} · [English](../en/privacy-notice.md) · [Versión con dibujos](privacy-for-children.md)
+Versión 2026-12-30 · válida desde {{EFFECTIVE_DATE}} · [English](../en/privacy-notice.md) · [Versión con dibujos](privacy-for-children.md)
 
 ## En pocas palabras
 
@@ -71,8 +71,8 @@ Nunca recibimos estas cosas y no podemos verlas:
 La aplicación nunca usa el micrófono, tus contactos, tu calendario ni un identificador de publicidad.
 
 **Qué pide el teléfono a nuestro servidor, también sin cuenta:** las novedades del juego, las figuras en 3D y el mapa. Para el mapa nombra un cuadrado grande, con lados
-de unos 5 a 10 kilómetros, o hasta cuatro si vives cerca del borde entre dos cuadrados. Eso dice qué ciudad es, no qué calle. La petición no lleva nombre ni cuenta, y no
-la anotamos.
+de unos 5 a 10 kilómetros, o hasta cuatro si vives cerca del borde entre dos cuadrados. En la página donde una persona adulta busca el lugar del globo, nombra los
+cuadrados que se ven ahí. Eso dice qué ciudad es, no qué calle. La petición no lleva nombre ni cuenta, y no la anotamos.
 
 **Qué hace tu teléfono por sí mismo:** el sistema de tu teléfono calcula la posición y cuenta los pasos. En Android, la vista en tu propia habitación funciona con los
 Servicios de Google Play para RA (ARCore), que ofrece Google y que se rigen por la [Política de Privacidad de Google](https://policies.google.com/privacy). En el iPhone

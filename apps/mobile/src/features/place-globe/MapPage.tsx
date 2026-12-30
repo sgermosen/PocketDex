@@ -1,25 +1,20 @@
 /** The page with the map: look for the place, choose the size, and put the globe down. Or, when it stands already, what else can be done with it. */
 import type { LatLng } from '@game/core';
-import { BALANCE } from '@game/core';
-import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { useStore } from 'zustand';
 import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useDevice, useGame } from '../../state/index.ts';
-import type { IconName } from '../../ui/index.ts';
 import {
   Button,
+  Card,
   colours,
   Icon,
   IconButton,
   Page,
-  READING_WIDTH,
-  ROUND,
   Row,
   Rows,
-  SHADOW,
-  Slider,
   SPACE,
   useText,
   useTheme,
@@ -27,15 +22,16 @@ import {
 } from '../../ui/index.ts';
 import type { GlassProps } from './Glass.tsx';
 import { LANDS_MS } from './Glass.tsx';
-import { MapView } from './MapView.tsx';
+import { HowFar } from './HowFar.tsx';
+import { MapCard } from './MapCard.tsx';
 import { useRoomFor } from './parts.tsx';
-import { isFarAway, isSameGlobe, minutesToEdge, ownEdge, sizeNear, stepOfSize } from './placing.ts';
+import { isFarAway, isSameGlobe, ownEdge } from './placing.ts';
 import type { Place } from './put.ts';
 import type { Squares } from './squares.ts';
 
-const { minGlobeM, maxGlobeM } = BALANCE.reach;
-/** A tablet shows more of the town, but nobody needs a map as wide as a table. */
-const WIDEST = 860;
+/** Points that everything above and below the map takes. The map gets the rest, and it never moves when the words around it change. */
+const AROUND = { low: 280, high: 385, wayBack: 64 } as const;
+const [LEAST, MOST] = [240, 700];
 
 export interface MapPageProps extends Place {
   squares: Squares;
@@ -43,86 +39,74 @@ export interface MapPageProps extends Place {
   stands: GlassProps['stands'];
   /** The other phones of the family have to be told. */
   moved: boolean;
-  /** false = it does not stand there. The page has been told why. */
-  onPlace(place: Place): Promise<boolean>;
+  onPlace(place: Place): Promise<void>;
   /** Back to where the globe stands now. */
   onLeave(): void;
   onElsewhere(): void;
   onShow(): void;
+  onCopy(): void;
   onAway(): void;
 }
 
-export function MapPage({
-  squares,
-  stands,
-  moved,
-  onPlace,
-  onLeave,
-  onElsewhere,
-  onShow,
-  onAway,
-  ...start
-}: MapPageProps) {
+export function MapPage({ squares, stands, moved, onPlace, onLeave, ...page }: MapPageProps) {
   const t = useText();
   const { calm } = useTheme();
-  const { low } = useRoomFor();
-  const { width } = useWindowDimensions();
-  const [ground, setGround] = useState(start.center);
-  const [center, setCenter] = useState(start.center);
-  const [radiusM, setRadiusM] = useState(start.radiusM);
+  const { height, low } = useRoomFor();
+  const [ground, setGround] = useState(page.center);
+  const [center, setCenter] = useState<LatLng>(page.center);
+  const [radiusM, setRadiusM] = useState(page.radiusM);
   const [busy, setBusy] = useState(false);
   const globe = useDevice((d) => d.globe);
-  const allowedM = useGame((g) => g.player.safety.radiusM);
-  const name = useGame((g) => g.player.profile.nickname);
-  const streets = useStore(squares.store, (s) => s.streets);
-  const credit = useStore(squares.store, (s) => s.here[0]?.attribution ?? null);
+  const [hadOne] = useState(globe !== null);
   const region = useDevice((d) => d.region);
-
+  const streets = useStore(squares.store, (s) => s.streets);
+  const endsAt = ownEdge(
+    radiusM,
+    useGame((g) => g.player.safety.radiusM),
+  );
   const put = stands !== 'no';
   const same = globe !== null && isSameGlobe(globe, { center, radiusM });
-  const endsAt = ownEdge(radiusM, allowedM);
-  /** On a low phone the sentence lies on the map until somebody does what it says. */
-  const [touched, setTouched] = useState(false);
-  const hold = useCallback((): void => setTouched(true), []);
-  const rest = useCallback((to: LatLng): void => {
-    setTouched(true);
-    setCenter(to);
-  }, []);
+
   // the flat ground is only flat for a while
   useEffect(() => {
     if (isFarAway(ground, center)) setGround(center);
   }, [ground, center]);
 
+  const title = t(put ? 'placeGlobe.stands.title' : 'placeGlobe.title');
+  /** Once: not again for another language, or for somebody who comes back from another screen. */
+  const heard = useRef(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only the globe that comes down calls for this
   useEffect(() => {
-    if (stands !== 'now') return;
+    if (stands !== 'now' || heard.current) return;
     const timer = setTimeout(
       () => {
+        heard.current = true;
         services.audio.play('wind-chime');
         services.haptics.play('success');
+        AccessibilityInfo.announceForAccessibility(title);
       },
       calm ? 0 : LANDS_MS,
     );
     return () => clearTimeout(timer);
-  }, [stands, calm]);
+  }, [stands]);
 
   const place = async (): Promise<void> => {
     setBusy(true);
     await onPlace({ center, radiusM });
     setBusy(false);
   };
-  const extra = Math.max(0, Math.min(width - 2 * SPACE.large, WIDEST) - READING_WIDTH);
-  const say = t(same ? 'placeGlobe.map.stands' : 'placeGlobe.map.find');
-  const waiting = streets === 'here' ? null : t(`placeGlobe.map.${streets}`);
-  const below =
-    region === 'missing'
+  const say = put
+    ? region === 'missing'
       ? t(streets === 'none' ? 'placeGlobe.stands.none' : 'placeGlobe.stands.meadow')
-      : t(region === 'ready' ? 'placeGlobe.stands.text' : 'placeGlobe.map.coming');
+      : t(region === 'ready' ? 'placeGlobe.stands.text' : 'placeGlobe.map.coming')
+    : t(same ? 'placeGlobe.map.stands' : 'placeGlobe.map.find');
+  const others = put && moved;
+  const wayBack = { label: t('placeGlobe.map.leave'), icon: 'sign-undo', disabled: busy, onPress: onLeave } as const;
 
   return (
     <Page
-      title={put && low ? undefined : t('placeGlobe.title')}
+      title={title}
       ground="paper"
-      scroll={false}
       onBack={nav.back}
       footer={
         put ? (
@@ -140,197 +124,90 @@ export function MapPage({
               icon="sign-code"
               kind={moved ? 'secondary' : 'quiet'}
               wide
-              onPress={onShow}
+              onPress={page.onShow}
               testID="place-show"
             />
           </>
-        ) : same ? (
-          <View style={styles.actions}>
-            <Action icon="sign-code" label={t('placeGlobe.map.show')} onPress={onShow} testID="place-show" />
-            <Action
-              icon="sign-place"
-              label={t('placeGlobe.map.elsewhere')}
-              onPress={onElsewhere}
-              testID="place-elsewhere"
-            />
-            <Action icon="sign-trash" label={t('placeGlobe.away.button')} onPress={onAway} testID="place-away" />
-          </View>
-        ) : (
+        ) : same ? null : (
           <>
-            <Button
-              label={t('placeGlobe.map.place')}
-              icon="place-globe"
-              size={low ? 'normal' : 'big'}
-              wide
-              busy={busy}
-              onPress={() => void place()}
-              testID="place-it"
-            />
-            {globe ? (
+            <View style={styles.put}>
+              {low && globe ? <IconButton {...wayBack} testID="place-leave" /> : null}
               <Button
-                label={t('placeGlobe.map.leave')}
-                icon="sign-undo"
-                kind="quiet"
+                label={t('placeGlobe.map.place')}
+                icon="place-globe"
+                size={low ? 'normal' : 'big'}
                 wide
-                disabled={busy}
-                onPress={onLeave}
-                testID="place-leave"
+                busy={busy}
+                onPress={() => void place()}
+                style={styles.grow}
+                testID="place-it"
               />
-            ) : null}
+            </View>
+            {!low && globe ? <Button {...wayBack} kind="quiet" wide testID="place-leave" /> : null}
           </>
         )
       }
       testID="place-page"
     >
-      <View style={[styles.page, low && styles.tight]}>
-        {put || low ? null : (
+      <View style={styles.page}>
+        {low ? null : (
+          <View style={styles.say}>
+            <Words align="center" color="soft" accessibilityLiveRegion="polite" testID="place-say">
+              {say}
+            </Words>
+          </View>
+        )}
+        <MapCard
+          key={`${ground.lat} ${ground.lng}`}
+          height={Math.min(
+            MOST,
+            Math.max(LEAST, height - (low ? AROUND.low : AROUND.high + (hadOne ? AROUND.wayBack : 0))),
+          )}
+          note={low && !put ? say : null}
+          ground={ground}
+          radiusM={radiusM}
+          squares={squares}
+          old={put || same ? null : globe}
+          own={endsAt === null ? null : endsAt / radiusM}
+          stands={stands}
+          onRest={setCenter}
+          onRadius={setRadiusM}
+        />
+        {put ? null : <HowFar radiusM={radiusM} onRadius={setRadiusM} />}
+        {low && put && !(others && region === 'ready') ? (
           <Words align="center" color="soft" testID="place-say">
             {say}
           </Words>
-        )}
-        <View style={[styles.frame, { marginHorizontal: -extra / 2 }]}>
-          <MapView
-            key={`${ground.lat} ${ground.lng}`}
-            ground={ground}
-            radiusM={radiusM}
-            squares={squares}
-            old={put || same ? null : globe}
-            own={endsAt === null ? null : endsAt / radiusM}
-            stands={stands}
-            onHeld={hold}
-            onRest={rest}
-            onRadius={setRadiusM}
-          />
-          {low && !put && !touched ? (
-            <View style={styles.note}>
-              <Icon name="pointing-hand" size={30} />
-              <Words kind="label" style={styles.grow} testID="place-say">
-                {say}
-              </Words>
-            </View>
-          ) : null}
-          {waiting || credit ? (
-            <View style={styles.strip}>
-              {waiting && !put ? (
-                <Words kind="label" color="soft" style={styles.small} testID="place-streets">
-                  {waiting}
-                </Words>
-              ) : null}
-              {credit ? (
-                <Words
-                  kind="label"
-                  color="soft"
-                  style={[styles.small, styles.credit]}
-                  onPress={() => (nav.has('credits') ? nav.push('credits') : undefined)}
-                  testID="place-credit"
-                >
-                  {credit}
-                </Words>
-              ) : null}
-            </View>
-          ) : null}
-        </View>
-        {put ? (
-          <View style={styles.words} accessibilityLiveRegion="polite">
-            <Words kind="title" align="center" testID="place-stands">
-              {t('placeGlobe.stands.title')}
-            </Words>
-            <Words align="center" color="soft">
-              {below}
-            </Words>
-            {moved ? (
-              <Words align="center" color="soft" testID="place-others">
-                {t('placeGlobe.stands.others')}
-              </Words>
-            ) : null}
-          </View>
-        ) : (
-          <View style={styles.size}>
-            <Words kind={low ? 'label' : 'strong'} align="center" testID="place-reach">
-              {t('placeGlobe.map.reach', { distance: t.distance(radiusM), count: minutesToEdge(radiusM) })}
-            </Words>
-            <Slider
-              value={radiusM}
-              min={minGlobeM}
-              max={maxGlobeM}
-              step={stepOfSize(radiusM)}
-              label={t('placeGlobe.map.size')}
-              spoken={(metres) =>
-                t('placeGlobe.map.reach', { distance: t.distance(metres), count: minutesToEdge(metres) })
-              }
-              less="sign-minus"
-              more="sign-plus"
-              onChange={(metres) => setRadiusM(sizeNear(metres))}
-              testID="place-size"
+        ) : null}
+        {others ? (
+          <Card look="felt" colour={colours.navy} style={styles.others} testID="place-others">
+            <Icon name="phone-pair" size={34} />
+            <Words style={styles.grow}>{t('placeGlobe.stands.others')}</Words>
+          </Card>
+        ) : null}
+        {same && !put ? (
+          <Rows>
+            <Row title={t('placeGlobe.map.show')} icon="sign-code" onPress={page.onShow} testID="place-show" />
+            <Row title={t('placeGlobe.first.copy')} icon="phone-pair" onPress={page.onCopy} testID="place-copy" />
+            <Row
+              title={t('placeGlobe.map.elsewhere')}
+              icon="sign-place"
+              onPress={page.onElsewhere}
+              testID="place-elsewhere"
             />
-            {endsAt === null ? null : (
-              <Rows>
-                <Row
-                  title={t('placeGlobe.map.own', { name: t.nickname(name), distance: t.distance(endsAt) })}
-                  icon="safety"
-                  {...(nav.has('safety') ? { onPress: () => nav.push('safety') } : {})}
-                  testID="place-own"
-                />
-              </Rows>
-            )}
-          </View>
-        )}
+            <Row title={t('placeGlobe.away.button')} icon="sign-trash" onPress={page.onAway} testID="place-away" />
+          </Rows>
+        ) : null}
       </View>
     </Page>
   );
 }
 
-interface ActionProps {
-  icon: IconName;
-  label: string;
-  onPress(): void;
-  testID: string;
-}
-const Action = (props: ActionProps) => <IconButton {...props} caption style={styles.action} />;
-
 const styles = StyleSheet.create({
-  page: { flex: 1, gap: SPACE.medium },
-  tight: { gap: SPACE.small },
-  frame: {
-    flex: 1,
-    minHeight: 140,
-    borderRadius: ROUND.large,
-    borderWidth: 3,
-    borderBottomWidth: 6,
-    borderColor: colours.paperEdge,
-    backgroundColor: colours.paperLight,
-    boxShadow: SHADOW.toy,
-    overflow: 'hidden',
-  },
-  note: {
-    // the finger goes through it to the map
-    pointerEvents: 'none',
-    position: 'absolute',
-    left: SPACE.small,
-    right: SPACE.small,
-    bottom: 30,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACE.small,
-    paddingVertical: 6,
-    paddingHorizontal: SPACE.small,
-    borderRadius: ROUND.small,
-    backgroundColor: colours.paperLight,
-    boxShadow: SHADOW.float,
-  },
+  page: { gap: SPACE.medium },
+  /** Three lines, also when it is only one: the map below it stays where it is. */
+  say: { minHeight: 69, justifyContent: 'center' },
+  others: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   grow: { flex: 1 },
-  strip: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    columnGap: SPACE.medium,
-    paddingHorizontal: SPACE.small,
-    paddingVertical: 3,
-  },
-  small: { fontSize: 12, lineHeight: 16 },
-  credit: { marginLeft: 'auto', textAlign: 'right' },
-  size: { gap: SPACE.tiny },
-  words: { gap: SPACE.tiny },
-  actions: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'flex-start' },
-  action: { flex: 1 },
+  put: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small },
 });

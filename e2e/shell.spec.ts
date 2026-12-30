@@ -72,6 +72,29 @@ test('the second touch of a quick finger never reaches what has just come', asyn
   await expect(game.page.getByTestId('ask')).toBeVisible();
 });
 
+test('a slow phone counts from the first picture of what is new: before that nobody can have seen it', async ({
+  game,
+}) => {
+  await game.open({ age: 'little' });
+  await game.page
+    .getByTestId('hud-light')
+    .filter({ visible: true })
+    .last()
+    .evaluate(async (light: HTMLElement) => {
+      const { x, y, width, height } = light.getBoundingClientRect();
+      light.click();
+      // so long it draws the first picture. The second touch has been waiting since then
+      const drawn = performance.now() + 900;
+      while (performance.now() < drawn);
+      for (let picture = 0; picture < 3; picture++) await new Promise(requestAnimationFrame);
+      (document.elementFromPoint(x + width / 2, y + height / 2) as HTMLElement).click();
+    });
+  await game.settled();
+  await expect(game.page.getByTestId('screen-bag')).toBeVisible();
+  // and it does not stay in the way
+  await expect(game.page.getByTestId('first-moments')).toHaveCount(0);
+});
+
 test('two touches in one moment are one: they come before the glass has changed', async ({ game }) => {
   const twice = (id: string): Promise<void> =>
     game.page

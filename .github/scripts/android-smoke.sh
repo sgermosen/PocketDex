@@ -4,7 +4,9 @@ set -euo pipefail
 mkdir -p smoke
 apk=$(ls apps/mobile/android/app/build/outputs/apk/release/*.apk | head -1)
 adb install -r "$apk"
-package=$(adb shell pm list packages -3 | tr -d '\r' | sed 's/package://' | grep -i mirabrilla | head -1)
+package=$(node -p "require('./brand.json').android.package")
+# the same name as `scheme` in apps/mobile/app.config.ts
+scheme=$(node -p "require('./brand.json').game.toLowerCase().replace(/[^a-z0-9]+/g, '')")
 echo "--- graphics of the emulator"
 adb shell getprop | grep -iE "egl|angle|vulkan" || true
 adb shell ls /vendor/lib64/egl /system/lib64/egl 2>/dev/null | head -20 || true
@@ -22,7 +24,7 @@ adb shell input tap 540 1400 && sleep 8 && adb exec-out screencap -p > smoke/2-a
 # the emulator draws 3D on the processor and translates every ARM instruction: give the first 3D picture a minute more
 sleep 45 && adb exec-out screencap -p > smoke/3-later.png
 # an invitation into a family, as the camera of the phone opens it. A question for a grown-up has to lie over the picture then
-adb shell am start -W -a android.intent.action.VIEW -d "'mirabrilla://join?code=BCDFGHJK'" "$package" | tee smoke/link.txt || true
+adb shell am start -W -a android.intent.action.VIEW -d "'$scheme://join?code=BCDFGHJK'" "$package" | tee smoke/link.txt || true
 sleep 8 && adb exec-out screencap -p > smoke/4-invitation.png
 pid=$(adb shell pidof "$package" | tr -d '\r' || true)
 adb logcat -d > smoke/logcat.txt

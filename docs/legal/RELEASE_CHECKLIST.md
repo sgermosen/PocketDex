@@ -13,14 +13,18 @@ Release: ________ Reviewer: ________ Date: ________
 
 ## 1. The build
 
-- [ ] **1.1 Only permissions with a reason.** `node tools/native-privacy.mjs --apk=…` and `--app=…` find nothing. They also refuse trackers, cloud backups, and an AR library that
-      reports to its maker. (G5)
+_Checked by every build_ = a machine has read the finished app (`tools/native-privacy.mjs`, called by _Native apps_ and by _Release to test tracks_) and would have stopped. You look at the run: it is green, and it belongs to exactly this commit.
+
+- [ ] **1.1 Only permissions with a reason.** _Checked by every build._ It also refuses trackers, cloud backups, an AR library that reports to its maker, a privacy manifest that says something else than our forms, and a question of the
+      iPhone without its Spanish text. By hand: `node tools/native-privacy.mjs --apk=…` and `--app=…` find nothing. (G5)
 - [ ] **1.2 No hidden collectors.** No `google-services.json` in the project. `npm ls` shows no library that is not explained in [COMPLIANCE.md, section 5](../COMPLIANCE.md#5-the-stores).
 - [ ] **1.3 The app talks to nobody else.** iPhone: switch on *Settings → Privacy & Security → App Privacy Report*, play 15 minutes with AR, look at the network activity: only our
       server and Apple. Android: read the names of the servers in your router or with a recorder: only ours and Google.
-- [ ] **1.4 Google's code scanner is out, or declared.** `tools/native-privacy.mjs` searches the finished Android app for `com.google.mlkit`. It found it in the first one, although the settings were right.
-- [ ] **1.5 No version for programmers.** `EXPO_PUBLIC_HARNESS` was empty: no test panel, no pretend store, no pretend sensors.
-- [ ] **1.6 The build with `LOCATION=off`** asks for no location, and the game is complete.
+- [ ] **1.4 Google's code scanner is out, or declared.** _Checked by every build:_ it searches the finished Android app for `com.google.mlkit`. It found it in the first one, although the settings were right.
+- [ ] **1.5 No version for programmers.** _Checked by every build:_ `EXPO_PUBLIC_HARNESS` was empty, so neither app holds a test panel, a pretend store or pretend sensors.
+- [ ] **1.6 The build with `LOCATION=off`** asks for no location: _checked by every build_ of _Native apps_, for Android. And the game is complete: that needs a person with a phone (line M5 of [the sheet](../../apps/mobile/README.md#the-sheet)).
+- [ ] **1.7 The server has every model.** `node infra/smoke.mjs https://ADDRESS --packs KEY` names all packs and finds our signature under the list. `KEY` is the public key of this build, `ASSET_PUBLIC_KEY`.
+      Then a new phone without the game's memory: at the first meeting stands a Brumigo, not the soft stand-in for one that never came.
 
 ## 2. First start as a guest
 

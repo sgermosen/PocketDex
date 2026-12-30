@@ -6,6 +6,8 @@ import { FAR, useRoomFor } from './parts.tsx';
 
 export interface FigureCardProps {
   looks: readonly AvatarLook[];
+  /** Room for so many figures. Two cards with the same room have their words below each other. */
+  places?: 1 | 2;
   colour: string;
   title: string;
   text: string;
@@ -13,7 +15,7 @@ export interface FigureCardProps {
   onPress: (() => void) | undefined;
   testID: string;
 }
-export function FigureCard({ looks, colour, title, text, onPress, testID }: FigureCardProps) {
+export function FigureCard({ looks, places = 1, colour, title, text, onPress, testID }: FigureCardProps) {
   const { low, high } = useRoomFor();
   const size = low ? 60 : high ? 148 : 108;
   return (
@@ -24,7 +26,7 @@ export function FigureCard({ looks, colour, title, text, onPress, testID }: Figu
       testID={testID}
       {...(onPress ? { onPress, label: `${title}. ${text}` } : {})}
     >
-      <View style={{ width: size * (looks.length > 1 ? 1.3 : 1), height: size }}>
+      <View style={{ width: size * (places === 2 ? 1.3 : 1), height: size }}>
         {looks.map((look, i) => (
           <View key={i} style={[styles.one, i > 0 ? styles.right : looks.length > 1 ? styles.left : styles.alone]}>
             <Drawn drawing={keeperDrawing(look)} size={size * (look.body === 'small' ? 0.74 : 1)} />
@@ -48,16 +50,20 @@ interface Answer {
 /** Who will play? Both phones ask it with the same two pictures, so that people find on the second one what they have seen on the first one. */
 export function ChildOrGrownUp({ child, grownUp }: { child: Answer; grownUp: Answer }) {
   const t = useText();
+  const { low } = useRoomFor();
   return (
     <>
       <FigureCard
         looks={[FIGURES.kid.look, FIGURES.little.look]}
+        places={2}
         colour={FIGURES.little.colour}
         title={t('pairing.join.child')}
         {...child}
       />
       <FigureCard
         looks={[FIGURES.adult.look]}
+        // the smallest phones need every point for the words
+        places={low ? 1 : 2}
         colour={FIGURES.adult.colour}
         title={t('pairing.join.grownUp')}
         {...grownUp}

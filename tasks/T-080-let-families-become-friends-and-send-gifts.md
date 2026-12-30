@@ -98,10 +98,14 @@ grown-ups are built here so that trades (T-081) only add a second kind. The scre
 - [ ] `npm run check` is green and the documents of step 10 say what the code does
 
 ## Where it stands
-**Works:** all ten steps. On 30 December the 137 tests of `friends/ leaving jobs http` were green in memory and on a real PostgreSQL, there with `ROUNDS=300` for `friends/storm`: 3,000 requests at random, ten at the same moment, and no two waited for each other.
-**What the tests hold:** in a copy, 73 guards were taken away one at a time (in `friends.ts`, `friends-table.ts`, `approvals.ts`, `gifts.ts`, the routes and the cleaning). Five did not turn a test red at first, so the tests are sharper now. Without any effect is only `access: 'proof'` for gifts, because the frame demands the proof for all `PROOF_ROUTES` anyway. Not tried this way: the order of the locks, which `friends/storm` watches on a real PostgreSQL.
-**Missing:** somebody else who attacks it (box 3), and `npm run check` in one go (box 5). At a load of 30 on 4 processors types and lint were green and 4,309 of 4,311 tests; two of others reached their limit of 5 seconds (`packages/core/test/match-table.test.ts`, `apps/admin/test/check.test.ts`). Alone both are green, and so are `looks:check`, `content:check` and `tasks -- check`.
-**Next step:** only the last runs are missing: the `verify` command on both databases, the whole server project, `npm run check`. Everything is read, attacked and repaired: see *Found by the second pair of eyes*.
+**There:** all ten steps. Nine routes for friends, gifts and questions, their cleaning, their part of the export and of a deletion. On 30 December the `verify` command was green in memory and on a real PostgreSQL (104 tests, there with `ROUNDS=300` for `friends/storm`), and once
+the whole server (980 tests) and the whole core (452).
+**Looked at by 2026-12-29-a** (30 December, not the builder). What was tried and what held: all nine routes for nobody, a wrong or foreign key, a forged signature, a changed body, a request from ten minutes ago or sent twice, strangers, the friend and its grown-up, and
+people who are removed, deleted, paused or logged out · 300 requests of rubbish, none became an error of the server · about 40,000 steps at random on PostgreSQL, up to 20 at the same moment, with cleaning, pauses, deletions and logins in between: no half friendship, no treat twice or
+lost, and no two requests of this area waited for each other in a circle · midnight in eight time zones and the last millisecond of every limit · what stays here when a family has left (a keyed hash for up to 7 days, a counter with a random number for an hour). Four holes were open, they are closed: see below.
+**What the tests hold:** in a copy, a guard was taken away 93 times, one at a time, the four repairs among them, and a test turned red. Seven of them needed sharper tests first. Only `access: 'proof'` for gifts has no effect, because the frame demands the proof for all `PROOF_ROUTES` anyway.
+**Missing:** `npm run check` in one go (box 5). It runs now.
+**Next step:** read its result, then `done`.
 
 **Found by the second pair of eyes** (own attacks in `test/friends/attacks.test.ts`, and two scripts that play at random):
 - **The order of a list told a secret.** `around` sorted by `created_at`, the moment in which the *first* of the two had asked. Whoever asked C and then B, and saw B before C, knew that B had asked before, although B's grown-ups had not agreed. Lists go by `seenSince` now: since my own yes, or since the other side agrees.
@@ -129,8 +133,8 @@ grown-ups are built here so that trades (T-081) only add a second kind. The scre
 - Not in the list of files above, but changed by one line each: `services/export.ts` (`iso` for everybody), `docs/DEPLOYMENT.md` (switch for friends), `docs/COMPLIANCE.md` (G4).
 
 **Seen elsewhere, not repaired here:**
-- `services/families.ts`, `lock`: `FOR UPDATE` makes circles with `players.load` for everybody who uses it (above). `FOR NO KEY UPDATE` would be enough.
+- Circles in the database that others make (`families.lock` with the seeds of a new day, `farewell.ts` with logins), and a restored backup that brings an ended friendship back: T-222.
 - A friend code never changes, and a no is not for ever: whoever has the code of a child may ask again three times in every week. Now a task of its own: T-145.
-- When a player is deleted, the phones of the friends hear nothing and see it with the next `GET /v1/friends`. After a restored backup (`infra/backup/forget.sql`) a friendship that was ended since then is back.
-- Words: `docs/legal/en/community-rules.md` and `es`, line 23, say *one small gift a day*; it is one a day **for each friend**, five in all. `docs/store/AGE_RATING.md` says that friends can be switched off: there is the yes or no to each friend and the end of a friendship, no switch.
+- When a player is deleted, the phones of the friends hear nothing and see it with the next `GET /v1/friends`.
+- An id of more than 100 letters gets the answer 414 of the frame instead of ours (`apps/server/src/app.ts` has no `frameworkErrors`). It stands before all our checks and does no harm.
 - For the owner: should the question to the grown-up say whether a child or a grown-up asks? Today it does not (reason above).

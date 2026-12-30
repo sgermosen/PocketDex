@@ -4,6 +4,7 @@ import { ADMIN_ACCESS, ADMIN_ROLES, adminMay } from '@game/core';
 import type { FastifyInstance } from 'fastify';
 import Fastify from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { sendError } from '../../src/http/errors.ts';
 import { Limiter } from '../../src/http/limits.ts';
 import type { Router } from '../../src/http/route.ts';
@@ -239,7 +240,8 @@ describe('a guard of another area', () => {
       expect(() =>
         router.route('GET /admin/api/me', { access: 'public', limits: [{ by, max: 1, windowS: 1 }], handler: me }),
       ).toThrow(`has no ${by}`);
-    expect(() => router.route('POST /v1/trades/:id/confirm', { access, handler: () => Promise.reject() })).toThrow(
+    const body = z.strictObject({ password: z.string() });
+    expect(() => router.route('DELETE /v1/account', { access, body, handler: () => Promise.reject() })).toThrow(
       'needs the session of a player',
     );
     expect(router.registered.size).toBe(0);

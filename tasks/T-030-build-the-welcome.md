@@ -94,7 +94,8 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 - `:128`: "Eso le gusta. Mira, uno de ellos brilla." is never there (45 seconds). `:333`: the ribbon is drawn, but "Plumpo comes with you!" never comes (30 seconds). The encounter had the same two and repaired them: its helpers in `e2e/support/meet.ts` wait
   for the faces and for the board instead of racing with the clock
 - `:381`, with the 3D picture: three touches on the lantern, and `welcome-next` does not come within 20 seconds. The machines there draw 3D on the processor
-- The emulator of Android (run 52657292233, a tall screen of 1080 x 2400): the attic with the lantern stands there in 3D, but the label *Wake the light* covers the foot of the lantern
+- The emulator of Android (run 52657292233, a tall screen of 1080 x 2400): the attic with the lantern stands there in 3D, but the label *Wake the light* covered the foot of the lantern. Repaired at 03:55 UTC
+  and looked at in the browser in six shapes of screen with the 3D picture, 411 x 914 among them. Nobody has looked at it on the emulator since
 - **Run 52661397443** (commit `a2a0556`, 02:16 UTC): `:381` with the 3D picture is green now. Still red, both for the third time: `:139` "Eso le gusta. Mira, uno de ellos brilla." is never there, `:344` "Plumpo comes with you!" never comes
 - **Found and repaired (03:09 UTC):** the game is right, the tests were faster than it. `:139` counted the charms in the same instant in which their table appeared; they come one after the other from nothing, so it found none and touched none. `:344` measured the glass right
   after the last picture, when the window had not taken its size back yet, and drew beside the ribbon. `picture()` waits now until everything is back in its place (`e2e/support/game.ts`), and so does `places()` in `meet.ts`
@@ -106,7 +107,7 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 Beat 1 `Lantern.tsx`, 2 `WhoPlays.tsx`, 3 `TheKeeper.tsx`, 4 `ShelfStory.tsx`, 5 `FriendsToChoose.tsx`, 6 `FirstMeeting.tsx`, 7 `Door.tsx`. What is decided without a picture has tests (`nav/first.ts`, `beats.ts`,
 `keeper.ts`, `meeting.ts`, `rehearsal.ts`, `ui/game/look.ts`).
 
-`e2e/welcome.spec.ts` (15 tests): a small child by day, a child in the evening, a grown-up in Spanish, closed in every beat, another age, every hand, big buttons with calm motion and the left hand on the smallest phone, the pictures of
+`e2e/welcome.spec.ts` (15 tests): a small child by day, a child in the evening, a grown-up in Spanish, closed in every beat, another age, every hand (rubbing, touching beside the lantern, a screen reader), big buttons with calm motion and the left hand on the smallest phone, the pictures of
 all beats without the 3D picture, and lantern, keeper, friend in the Mist and door with it. Every one of them has passed, the pictures were looked at in both languages and three sizes. The celebration and the page above it were looked at
 in 3D with a scratch test: a whole meeting with the 3D picture takes three minutes on a computer without a graphics card, that is no test for every day.
 

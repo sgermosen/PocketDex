@@ -7,7 +7,7 @@ export const placeGlobe = {
 
   first: {
     title: 'Un globo sobre tus calles',
-    text: 'Desde entonces, las calles de afuera son las calles del juego. En el borde del cristal termina el juego.',
+    text: 'Las calles de afuera se vuelven las calles del juego. En el borde del cristal termina.',
     promise: 'El lugar se queda en este teléfono. Nosotros nunca lo sabremos.',
     here: 'Aquí, donde estamos',
     town: 'Buscar mi ciudad',
@@ -31,7 +31,7 @@ export const placeGlobe = {
   town: {
     title: 'Buscar mi ciudad',
     denied: 'No pasa nada',
-    deniedText: 'Con tu ciudad basta. Búscala en esta lista.',
+    deniedText: 'Con tu ciudad basta. Escribe su nombre.',
     lost: 'Esta vez no',
     lostText: 'Este teléfono no sabe ahora mismo dónde está. Con tu ciudad basta.',
     settings: 'Permitirlo en los ajustes',
@@ -58,10 +58,11 @@ export const placeGlobe = {
       one: '{distance}, más o menos {count} minuto hasta el borde',
       other: '{distance}, unos {count} minutos hasta el borde',
     },
-    own: 'Para {name}, el globo termina a {distance}. Puedes cambiarlo en las reglas.',
+    own: '{name}: hasta {distance}',
+    ownText: 'Puedes cambiarlo en las reglas.',
     place: 'Ponerlo aquí',
     leave: 'Dejarlo donde estaba',
-    elsewhere: 'En otro lugar',
+    elsewhere: 'Ponerlo en otro lugar',
     show: 'Mostrar el código',
   },
 

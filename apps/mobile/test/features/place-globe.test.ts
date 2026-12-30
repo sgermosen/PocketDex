@@ -5,11 +5,14 @@ import { describe, expect, it } from 'vitest';
 import { NetError } from '../../src/contracts/services.ts';
 import type { Bunch } from '../../src/features/place-globe/cells.ts';
 import { cut, lying } from '../../src/features/place-globe/cells.ts';
+import { marksOf, withRoom } from '../../src/features/place-globe/marks.ts';
 import type { Direction, Frame } from '../../src/features/place-globe/placing.ts';
 import {
   covers,
-  GLASS_SHARE,
+  glassOf,
+  isFarAway,
   isFresh,
+  isSameGlobe,
   MOST_SQUARES,
   minutesToEdge,
   moved,
@@ -20,6 +23,7 @@ import {
   sizeNear,
   squaresFor,
   step,
+  stepOfSize,
 } from '../../src/features/place-globe/placing.ts';
 import { createSquares } from '../../src/features/place-globe/squares.ts';
 
@@ -30,8 +34,13 @@ const { minGlobeM, defaultGlobeM, maxGlobeM } = BALANCE.reach;
 describe('the glass on the map', () => {
   it('always has the same size on the screen, however large the globe is', () => {
     for (const radiusM of [minGlobeM, defaultGlobeM, maxGlobeM])
-      expect(2 * radiusM * scaleFor(radiusM, 358)).toBeCloseTo(358 * GLASS_SHARE);
+      expect(2 * radiusM * scaleFor(radiusM, 358)).toBeCloseTo(glassOf(358));
     expect(radiusAt(scaleFor(defaultGlobeM, 358), 358)).toBeCloseTo(defaultGlobeM);
+  });
+
+  it('leaves room for the arrows beside it, and is never small', () => {
+    for (const side of [270, 340, 358, 700]) expect((side - glassOf(side)) / 2).toBeGreaterThanOrEqual(53);
+    for (const side of [180, 240, 340, 700]) expect(glassOf(side)).toBeGreaterThanOrEqual(side * 0.6);
   });
 
   it('only has sizes that can be told apart when somebody reads them', () => {
@@ -43,6 +52,15 @@ describe('the glass on the map', () => {
     for (const size of sizes) expect(sizeNear(size)).toBe(size);
   });
 
+  it('moves the slider by steps that lead back the same way', () => {
+    for (let size: number = minGlobeM; size < maxGlobeM; ) {
+      const larger = sizeNear(size + stepOfSize(size));
+      expect(larger).toBeGreaterThan(size);
+      expect(sizeNear(larger - stepOfSize(larger))).toBeLessThan(larger);
+      size = larger;
+    }
+  });
+
   it('says how long a family walks to the edge', () => {
     expect([minGlobeM, defaultGlobeM, maxGlobeM].map(minutesToEdge)).toEqual([4, 16, 40]);
   });
@@ -51,6 +69,26 @@ describe('the glass on the map', () => {
     expect(ownEdge(800, 400)).toBe(400);
     expect(ownEdge(800, 800)).toBeNull();
     expect(ownEdge(400, 800)).toBeNull();
+  });
+});
+
+describe('the globe that stands already', () => {
+  const globe = { center: MUNICH, radiusM: 800 };
+
+  it('is recognised after a way there and back', () => {
+    const back = step(step(MUNICH, 'north', 800), 'south', 800);
+    expect(isSameGlobe(globe, { center: back, radiusM: 800 })).toBe(true);
+    expect(isSameGlobe(globe, { center: back, radiusM: 850 })).toBe(false);
+    expect(isSameGlobe(globe, { center: placeAt(MUNICH, { x: 2, y: 0 }), radiusM: 800 })).toBe(false);
+  });
+
+  it('gets new flat ground before the round Earth shows', () => {
+    expect(isFarAway(MUNICH, placeAt(MUNICH, { x: 15_000, y: 5_000 }))).toBe(false);
+    expect(isFarAway(MUNICH, placeAt(MUNICH, { x: 0, y: 25_000 }))).toBe(true);
+    // until then an arrow and the ground agree to within a few metres
+    const far = placeAt(MUNICH, { x: 14_000, y: 14_000 });
+    const north = step(far, 'north', maxGlobeM);
+    expect(project(MUNICH, north).y - project(MUNICH, far).y).toBeCloseTo(maxGlobeM / 4, 0);
   });
 });
 
@@ -225,6 +263,27 @@ describe('a square, sorted for painting', () => {
       expect(below!.y).toBeCloseTo(above!.y, 0);
       expect(below!.x).toBeCloseTo(project(ground, corner).x, 0);
     }
+  });
+});
+
+describe('places that everybody knows', () => {
+  const spots: AtlasPack['spots'] = [
+    { k: 'fountain', x: 100, y: 100 },
+    { k: 'plaza', x: 300, y: 300 },
+    { k: 'library', x: 110, y: 100 },
+    { k: 'playground', x: 900, y: 900 },
+    { k: 'zoo' as 'park', x: 1, y: 1 },
+  ];
+
+  it('are those that somebody recognises by a picture', () => {
+    expect(cut(packOf('12/1/1', { spots })).marks.map(({ k }) => k)).toEqual(['fountain', 'library', 'playground']);
+  });
+
+  it('never cover each other: the library stays, and the fountain in front of it gives way', () => {
+    expect(withRoom(marksOf(spots)).map(({ k }) => k)).toEqual(['library', 'playground']);
+    // the same ones seen from closer
+    const closer = marksOf(spots).map((mark) => ({ ...mark, x: mark.x * 4, y: mark.y * 4 }));
+    expect(withRoom(closer).map(({ k }) => k)).toEqual(['library', 'playground', 'fountain']);
   });
 });
 

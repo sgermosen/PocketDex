@@ -3,7 +3,7 @@ import { hillsWidth } from '@game/globe';
 import type { Margins, Screen, Shot } from '../camera/shots.ts';
 import { fitDistance, focalLength, freeArea } from '../camera/shots.ts';
 import type { V3 } from '../math.ts';
-import { clamp, mix, mix3, smooth } from '../math.ts';
+import { clamp, mix } from '../math.ts';
 
 export const FOLLOW_M = 27;
 export const FOLLOW_ZOOM: [near: number, far: number] = [0.42, 2.25];
@@ -42,22 +42,12 @@ export const glassOf = (radiusM: number): number => (radiusM + hillsWidth(radius
 
 export function overviewShot(radiusM: number, yaw: number, screen: Screen, margins: Margins): Shot {
   const glass = glassOf(radiusM);
+  // the foot is wider than the glass, and it reaches further down than the glass reaches up
   return {
-    target: [0, glass * 0.06, 0],
+    target: [0, glass * -0.1, 0],
     yaw,
-    pitch: 34,
-    distance: fitDistance({ width: glass * 2.5, height: glass * 2.2 }, OVERVIEW_FOV, screen, margins, 0.94),
+    pitch: 32,
+    distance: fitDistance({ width: glass * 2.36, height: glass * 2.2 }, OVERVIEW_FOV, screen, margins, 0.94),
     fov: OVERVIEW_FOV,
   };
-}
-
-/** On the way between both the picture glides evenly: the closer the camera is, the slower it may move sideways. */
-export function wayBetween(close: Shot, wide: Shot, distance: number, wantsWide: boolean): Shot {
-  const t = smooth(
-    0,
-    1,
-    (distance - close.distance * FOLLOW_ZOOM[1]) / (wide.distance * 0.8 - close.distance * FOLLOW_ZOOM[1]),
-  );
-  const aim = wantsWide ? wide : close;
-  return { ...aim, target: mix3(close.target, wide.target, t) };
 }

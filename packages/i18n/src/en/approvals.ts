@@ -7,8 +7,8 @@ export const approvals = {
   trade: '{kid} would like to trade with {other}.',
   /** A question of a newer game: only the server knows what it is about. */
   newer: 'After an update this phone can show what {kid} would like.',
-  /** Above the two of a trade. */
-  moves: { out: 'Moves to {name}', in: 'Moves to {name}' },
+  /** Beside each of the two in a trade. */
+  moves: 'Moves to {name}',
   know: 'Only say yes when you know this family.',
   yes: 'Yes',
   no: 'No',

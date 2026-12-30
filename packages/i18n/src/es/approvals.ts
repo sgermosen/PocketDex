@@ -5,7 +5,7 @@ export const approvals = {
   friend: '{kid} quiere hacer amistad con {other}.',
   trade: '{kid} quiere intercambiar con {other}.',
   newer: 'Después de una actualización, este teléfono puede mostrar lo que quiere {kid}.',
-  moves: { out: 'Se muda con {name}', in: 'Se muda con {name}' },
+  moves: 'Se muda con {name}',
   know: 'Di que sí solo si conoces a esta familia.',
   yes: 'Sí',
   no: 'No',
@@ -15,6 +15,6 @@ export const approvals = {
   answered: 'Alguien ya respondió.',
 
   nobody: 'No espera ninguna pregunta.',
-  nobodyText: 'Cuando un niño pide algo, aparece aquí.',
+  nobodyText: 'Cuando los niños piden algo, aparece aquí.',
   onPhone: 'Esto funciona en el teléfono de un adulto.',
 } as const satisfies Translation<typeof source>;

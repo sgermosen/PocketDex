@@ -120,6 +120,6 @@ function Licence({ licences: { parts, texts }, names }: { licences: Licences; na
 
 const styles = StyleSheet.create({
   owners: { gap: SPACE.small, paddingBottom: SPACE.small },
-  part: { gap: SPACE.tiny, alignItems: 'flex-start' },
+  part: { gap: SPACE.tiny },
   paragraphs: { gap: SPACE.medium },
 });

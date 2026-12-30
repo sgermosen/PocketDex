@@ -85,6 +85,7 @@ const BODIES: { [R in WithBody]: RouteBody<R> } = {
   'POST /v1/gifts': { to: uuid, emote: 'hug', item: 'marshmallow' },
   'POST /v1/trades': { to: uuid, giveUid: 'c12', wants: 'fortling' },
   'POST /v1/trades/:id/answer': { giveUid: 'c12' },
+  'POST /v1/trades/:id/confirm': { getUid: 'c7' },
   'POST /v1/approvals/:id': { approve: true },
   'POST /v1/shop/orders': { offerId: 'keeper-pass-30', forPlayerId: uuid, provider: 'google' },
   'POST /v1/shop/orders/:id/confirm': {

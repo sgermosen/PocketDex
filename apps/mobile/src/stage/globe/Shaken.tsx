@@ -2,6 +2,7 @@
 import { ViroNode } from '@reactvision/react-viro';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
+import { services } from '../../services/index.ts';
 import { cameraNow } from '../camera/now.ts';
 import { Particles } from '../effects/Effects.tsx';
 import type { Layer } from '../effects/recipes.ts';
@@ -55,9 +56,11 @@ interface ShakenProps {
   colors?: readonly [string, string] | undefined;
   /** How many specks always float in it, on a good phone. */
   floating: number;
+  /** A finger has touched the glass. Without it the glass gives no answer. */
+  onTouch?: (() => void) | undefined;
   children: ReactNode;
 }
-export function Shaken({ glass, air, colors, floating, children }: ShakenProps) {
+export function Shaken({ glass, air, colors, floating, onTouch, children }: ShakenProps) {
   const calm = useCalm();
   const { level } = useQuality();
   const node = useRef<ViroNode>(null);
@@ -78,9 +81,15 @@ export function Shaken({ glass, air, colors, floating, children }: ShakenProps) 
     if (cue.cue === 'shake') push(cue.strength);
   });
   useTarget(() => {
-    if (cameraNow.scale >= 1) return null;
+    if (!onTouch || cameraNow.scale >= 1) return null;
     const unit = glass * cameraNow.scale;
-    return { at: [0, 0.3 * unit, 0], radius: unit, tap: { on: 'home' }, onTap: () => push(0.7) };
+    const answer = (): void => {
+      services.audio.play('wind-chime');
+      services.haptics.play('soft');
+      onTouch();
+      push(0.7);
+    };
+    return { at: [0, 0.3 * unit, 0], radius: unit, tap: { on: 'home' }, onTap: answer };
   });
   useEffect(
     () =>

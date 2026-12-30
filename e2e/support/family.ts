@@ -8,8 +8,9 @@
  *     await pair(kid, await addKid(mum));
  */
 import { randomInt, randomUUID } from 'node:crypto';
-import type { AgeBand } from '@game/core';
-import { DEFAULT_AVATAR, nickname } from '@game/core';
+import { content } from '@game/content';
+import type { AgeBand, Command, Creature } from '@game/core';
+import { charmEffect, DEFAULT_AVATAR, nickname } from '@game/core';
 import { LEGAL } from '../../apps/mobile/src/generated/legal.ts';
 import type { Game } from './game.ts';
 
@@ -95,4 +96,32 @@ export async function becomeFriends(first: Game, second: Game): Promise<void> {
   await second.do((g, code) => g.services.net.call('POST /v1/friends', { body: { code } }), code);
   const id = await second.do((g) => g.state().session.playerId!);
   await first.do((g, id) => g.services.net.call('POST /v1/friends/:id/accept', { params: { id } }), id);
+}
+
+/**
+ * Somebody who may move to another family. Friends from the time as a guest never may, so the free cloud of the week brings a visitor to a phone
+ * with an account, and the whole encounter is played by the rules. Needs the real time.
+ */
+export async function befriendOnServer(game: Game): Promise<Creature> {
+  const run = (command: Command) =>
+    game.do((g, command) => {
+      const result = g.run(command);
+      if (!result.ok) throw new Error(`${command.type}: ${result.error} (${result.message})`);
+      return g.state().player;
+    }, command);
+  await run({ type: 'outing.start', together: true });
+  const { personal, creatures: before } = await run({ type: 'item.use', item: 'cloud-ride' });
+  const visitor = personal.at(-1)!;
+  const { mood, element } = content.speciesById.get(visitor.speciesId)!;
+  await run({ type: 'purify.start', from: { kind: 'personal', id: visitor.id }, mode: 'steps' });
+  let { encounter } = await run({ type: 'purify.feeling', guess: mood });
+  while (encounter?.phase === 'soothe') {
+    const charm = encounter.charms.find((one) => charmEffect(one, element) === 'soft') ?? encounter.charms[0]!;
+    ({ encounter } = await run({ type: 'purify.round', charm, score: 1 }));
+  }
+  const { creatures } = await run({ type: 'purify.seal', quality: 1 });
+  // a new friend sits down in the team by itself, and nobody from the team can be traded
+  await run({ type: 'creature.team', uids: [] });
+  await game.do((g) => g.stores.game.getState().syncNow());
+  return Object.values(creatures).find(({ uid }) => !before[uid])!;
 }

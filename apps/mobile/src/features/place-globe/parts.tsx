@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { nav } from '../../nav/index.ts';
 import type { IconName } from '../../ui/index.ts';
 import { colours, glide, Icon, mix, Page, READING_WIDTH, SPACE, useTheme, Words } from '../../ui/index.ts';
@@ -10,10 +11,13 @@ import { colours, glide, Icon, mix, Page, READING_WIDTH, SPACE, useTheme, Words 
 const LOW = 700;
 /** More than this: a tablet, and nobody has to come close to it. */
 const HIGH = 1_000;
-export function useRoomFor(): { width: number; low: boolean; high: boolean } {
+export function useRoomFor(): { width: number; height: number; low: boolean; high: boolean } {
   const { width, height } = useWindowDimensions();
+  const { top, bottom } = useSafeAreaInsets();
   return {
     width: Math.min(width, READING_WIDTH + 2 * SPACE.normal) - 2 * SPACE.normal,
+    /** Without the clock at the top and the line at the bottom. */
+    height: height - top - bottom,
     low: height < LOW,
     high: height >= HIGH && width > READING_WIDTH,
   };

@@ -349,6 +349,7 @@ export interface GiftInfo {
   from: { playerId: string; nickname: string };
   emote: EmoteId;
   grants: Grant[];
+  /** Noon (UTC) of the day on which it was given: at what time another child plays is nobody's business. */
   createdAt: number;
 }
 

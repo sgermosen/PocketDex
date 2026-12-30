@@ -1,0 +1,137 @@
+import type { ApprovalInfo } from '@game/core';
+import { DEFAULT_AVATAR } from '@game/core';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { NetError } from '../../contracts/services.ts';
+import { nav } from '../../nav/index.ts';
+import { services } from '../../services/index.ts';
+import { useGame, useSession } from '../../state/index.ts';
+import {
+  ask,
+  Button,
+  Card,
+  feel,
+  Icon,
+  KeeperMedallion,
+  Note,
+  problemText,
+  SPACE,
+  useText,
+  Words,
+} from '../../ui/index.ts';
+import { Moves } from './Moves.tsx';
+import type { Said } from './questions.ts';
+import { isStranger } from './questions.ts';
+
+export interface QuestionProps {
+  question: ApprovalInfo;
+  onSaid(said: Said): void;
+}
+
+/** Everything that a grown-up needs for one answer: who asks, what for, and with whom. Both answers weigh the same. */
+export function Question({ question, onSaid }: QuestionProps) {
+  const t = useText();
+  const family = useSession((s) => s.family);
+  const { id, kind, kid, other, trade } = question;
+  const child = family?.members.find(({ playerId }) => playerId === kid.playerId)?.avatar ?? DEFAULT_AVATAR;
+  const names = { kid: t.nickname(kid.nickname), other: other ? t.nickname(other.nickname) : '' };
+  // nobody can agree to somebody whom this phone cannot show
+  const known = useGame(
+    (g) => !trade || [trade.give, trade.get].every(({ speciesId }) => g.content.speciesById.has(speciesId)),
+  );
+  const own = other && (kind === 'friend' || (kind === 'trade' && trade)) ? kind : null;
+  const [doing, setDoing] = useState<'yes' | 'no' | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+
+  async function answer(yes: boolean): Promise<void> {
+    setDoing(yes ? 'yes' : 'no');
+    setNote(null);
+    try {
+      await services.net.call('POST /v1/approvals/:id', { params: { id }, body: { approve: yes } });
+      feel.success();
+      onSaid(yes ? 'yes' : 'no');
+    } catch (error) {
+      setDoing(null);
+      const problem = error instanceof NetError ? error.code : '';
+      if (problem === 'notFound' || problem === 'conflict') return onSaid('gone');
+      feel.softNo();
+      if (problem === 'emailUnverified') return letter(error);
+      setNote(problemText(t, error));
+    }
+  }
+  /** A yes counts from a confirmed address on. The way there is one touch away. */
+  async function letter(error: unknown): Promise<void> {
+    const go = await ask({
+      title: problemText(t, error),
+      icon: 'envelope',
+      yes: { label: t('friends.letter') },
+      no: true,
+      grownUp: true,
+    });
+    if (go) nav.push('account', { step: 'manage' });
+  }
+
+  return (
+    <Card style={styles.card} testID={`question-${id}`}>
+      <View style={styles.faces} aria-hidden>
+        <KeeperMedallion avatar={child} size={76} label="" />
+        {other ? (
+          <>
+            <Icon name={kind === 'trade' ? 'trade' : 'hand-in-hand'} size={44} />
+            <KeeperMedallion avatar={other.avatar} size={76} label="" />
+          </>
+        ) : null}
+      </View>
+      <Words kind="heading" align="center">
+        {own ? t(`approvals.${own}`, names) : t('approvals.newer', names)}
+      </Words>
+      {own ? null : (
+        <Words align="center" color="soft">
+          {question.title}
+        </Words>
+      )}
+      {trade && other ? (
+        <Moves
+          moves={[
+            { offer: trade.give, to: other.avatar, text: t('approvals.moves', { name: names.other }) },
+            { offer: trade.get, to: child, text: t('approvals.moves', { name: names.kid }) },
+          ]}
+        />
+      ) : null}
+      {known ? null : (
+        <Words kind="strong" align="center">
+          {t('trade.newer')}
+        </Words>
+      )}
+      {isStranger(question, family) ? (
+        <Words align="center" testID="know">
+          {t('approvals.know')}
+        </Words>
+      ) : null}
+      {note ? <Note text={note} /> : null}
+      <View style={styles.answers}>
+        {(['yes', 'no'] as const).map((which) => (
+          <Button
+            key={which}
+            label={t(`approvals.${which}`)}
+            hint={names.kid}
+            icon={which === 'yes' ? 'sign-check' : 'sign-close'}
+            kind="secondary"
+            busy={doing === which}
+            disabled={doing !== null || (which === 'yes' && !(known && own))}
+            onPress={() => void answer(which === 'yes')}
+            style={styles.half}
+            testID={`${which}-${id}`}
+          />
+        ))}
+      </View>
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { gap: SPACE.medium },
+  faces: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.medium },
+  answers: { flexDirection: 'row', gap: SPACE.medium },
+  half: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
+});

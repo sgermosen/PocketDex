@@ -18,7 +18,8 @@ jobs:
   check:
     name: Types, lint, tests, content
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # five minutes are normal. On 30 December the servers of Ubuntu were so slow that 20 were not enough, and nobody saw the result
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7

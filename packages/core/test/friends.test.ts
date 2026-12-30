@@ -11,6 +11,7 @@ import {
   maxLove,
   offeredCreature,
   statsOf,
+  tradesWith,
 } from '../src/index.ts';
 import { only, Play } from './support/play.ts';
 import { toy } from './support/toy-content.ts';
@@ -328,6 +329,13 @@ describe('a trade', () => {
     expect(canTrade(p.state, helper)).toBe(true);
     expect(canTrade(p.state, { ...helper, favourite: true })).toBe(false);
     expect(canTrade(p.state, { ...helper, bound: true })).toBe(false);
+  });
+
+  it('happens only with whom the rules of the family allow', () => {
+    const allowed = (['off', 'family', 'approved'] as const).map((trading) =>
+      (['family', 'friend'] as const).filter((relation) => tradesWith({ trading }, relation)),
+    );
+    expect(allowed).toEqual([[], ['family'], ['family', 'friend']]);
   });
 });
 

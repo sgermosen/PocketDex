@@ -1,7 +1,8 @@
 import type { ComponentRef } from 'react';
 import { useCallback, useRef } from 'react';
 import type { ScrollView, View } from 'react-native';
-import { SPACE, useTheme } from '../../ui/index.ts';
+import { useTheme } from '../theme/theme.tsx';
+import { SPACE } from '../theme/tokens.ts';
 
 type Place = ComponentRef<typeof View>;
 

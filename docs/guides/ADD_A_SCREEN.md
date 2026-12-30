@@ -159,7 +159,7 @@ With parameters: `export function SpeciesScreen({ params }: { params: Screens['s
 
 - **What nobody can see goes to sleep:** state and scrolling stay, effects are cleaned up and run again when it wakes. So an effect can run many times. Work that must happen once belongs into a handler.
   A screen under a sheet stays awake: `useInFront()` is false then.
-- **What has just come to the front takes no touch for 0.4 seconds**, a page as well as a sheet or a question: children touch everything twice, and the second one would hit what nobody has seen yet. You do nothing for it. Inside of your
+- **What has just come to the front takes no touch in the first 0.4 seconds after its first picture**, a page as well as a sheet or a question: children touch everything twice, and the second one would hit what nobody has seen yet. You do nothing for it. Inside of your
   own page it is your matter: a big step must not turn into another one under the same finger.
 - **A full screen glides in from 20 points below.** Whoever measures a place in the window (`measureInWindow`) before it stands still gets a wrong one: wait for `useArrived()`.
 - **A small sheet that only your screen needs** (one pot, a choice, a password) is a tray: a component with a `<Page onBack={nav.back} backSign="close">` that gets `{ params }`. It is a screen without a name: "back", music, sleep and
@@ -202,7 +202,7 @@ In a component `const light = useGame((g) => g.player.light.current)`, one small
 | Store | Holds | Does |
 |---|---|---|
 | `useGame` | `player`, `content`, `phase`, `sync` 'guest' 'synced' 'waiting' 'offline' | `run(command)`, `wouldRefuse(command)`, `onEvents(listener)`, `onServer(call)`, `syncNow()`, `startGuest(profile)`, `forget()` |
-| `useDevice` | `settings` {locale music sounds haptics calmMotion bigButtons readAloud leftHanded arEncounters batterySaver reminder}, `locale`, `globe`, `region`, `parentUntil`, `quietPlaces` (how many places a grown-up has called "not safe") | `change(patch)`, `placeGlobe(globe)`, `removeGlobe()`, `keepQuiet(pos)`, `forgetQuiet()`, `askGrownUp(reason)`, `closeParentArea()` |
+| `useDevice` | `settings` {locale music sounds haptics calmMotion bigButtons readAloud leftHanded arEncounters batterySaver reminder}, `locale`, `globe`, `region`, `parentUntil`, `quietPlaces` (how many places a grown-up has called "not safe") | `change(patch)`, `placeGlobe({ center, radiusM, salt? }, seen?)`, `removeGlobe()`, `lookAround(square)` (one square of the map, for looking only), `keepQuiet(pos)`, `forgetQuiet()`, `askGrownUp(reason)`, `closeParentArea()` |
 | `useSession` | `status` 'guest' 'signedIn', `role` 'adult' 'kid', `playerId`, `family`, `approvals`, `friendCode`, `emailVerified`, `problem` null 'expired' 'suspended' 'importRefused', `deleteAfter`, and only for grown-ups `email` (never write it anywhere), `nextCap` {cents at} | `register`, `login`, `pair(code)`, `refresh()`, `logout()` |
 | `useWorld` | `near`, `wells`, `calm`, `tooFast`, `outside`, `moving`, `mode`, `sensors`, `pos`, `headingDeg`, `route`, `map` | `start(mode)`, `stop()`, `strollTo(pos)`. Changes often: select single fields |
 | `useParty` | `code`, `members`, `emotes`, `coop`, `problem` | `create join leave emote openCoop ready begin act closeCoop` |
@@ -329,7 +329,8 @@ const room = useRealRoom({ mode: 'encounter', creature, mist }); // or { mode: '
 - `enter()` belongs behind a touch, never into an effect. It asks everything that has to be asked, in its order, and the safety sentences every time. `false` = somebody said no: do nothing, the hook has said what there is to say.
 - It closes by itself when the screen goes or lies below another one, when `mode` is `null`, when the app goes to the background, and when somebody walks or drives.
 - A new `mist`, `clip` or friend changes the picture, the camera stays open. The cues are the same as in the scene; `shake` does nothing there. Taps on friends arrive in `stage.onTap`, a tap on the floor calls them over.
-- The scanner needs the same camera: never both. To see it: `__game.room({ support: 'full' })`, then `__game.nav.push('gallery', { page: 'room' })`. A debug build of a phone has *Real room* in the menu that comes when it is shaken.
+- The scanner needs the same camera: never both. To see it: `__game.room({ support: 'full' })`, then `__game.nav.push('gallery', { page: 'room' })`. On a phone, a debug build has *Real room*
+  and *Gallery* in the menu that comes when it is shaken ([the app on a real phone](../../apps/mobile/README.md)).
 
 ## 9. The toy box
 
@@ -353,7 +354,7 @@ Everything from `../../ui/index.ts`. Buttons are toys, panels are paper: no own 
 | `Slider`, `Stepper` | About, exactly | `value onChange min max step label`, `onDone`, `spoken(value)` · `lessLabel moreLabel format(value)` |
 | `TextField` | For grown-ups. In a screen for children it appears only after the question for the grown-up. `Page`, sheets and `ask()` move the field, its note and the next step above the keyboard by themselves (gallery page `form`) | `label hint problem value onChangeText` and the usual ones of a `TextInput`. To the next field: `returnKeyType="next" onSubmitEditing={() => second.current?.focus()}`, and `ref={second}` there |
 | `Words`, `Countless` | Every text · a number that runs | `kind` (section 10), `color` 'ink' 'soft' 'cream' 'accent' 'good' 'careful' 'stop', `align`, `lines` · `value`, `format={t.number}` |
-| `Icon`, `Drawn` | A picture by name (`apps/mobile/src/ui/icons/names.ts`), a drawing made of data | `name size label`. A name from the content: `iconOr(item.icon)` · `drawing={keeperDrawing(avatar)} size` |
+| `Icon`, `Drawn` | A picture by name (`apps/mobile/src/ui/icons/names.ts`), a drawing made of data | `name size label`. A name from the content: `iconOr(item.icon)` · `drawing={keeperDrawing(avatar)} size`. Somebody of an age, the same one everywhere: `FIGURES[ageBand]` {look, colour} |
 | `Portrait`, `KeeperMedallion` | A Brumigo as a sticker · a player | `species size`, `look` 'friend' 'misted' 'shape' (not met), `prismatic named nickname element rarity bare` · `avatar level share size label` |
 | `CosmeticPicture`, `CosmeticMedallion` | Something to wear or to hold: hat, outfit, backpack, lantern, ribbon, footprints, glass. The parent has the name for the ear · the same in a round window over the 3D picture, for what cannot be seen on the keeper | `cosmetic` = one of `content.cosmetics`, `size` (64) |
 | `PeoplePicker` | Faces to choose from: the family, friends. Whoever is the only one is chosen at once | `people` = everything with `playerId nickname avatar`, so `family.members` as well as `peopleOf(...)`, `value` (null = nobody yet), `onChange(playerId)`, `label` = the question, spoken |

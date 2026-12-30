@@ -25,6 +25,18 @@ Fill this in first and let somebody read it. Section 6 of the [story bible](../S
   `npm run content:check`.
 - About 10 creatures per element, about 5 per mood; half the creatures at home in ring 0, the rest further out.
 - `realm.theme`: colours of sky, ground, path, water; particles; music id.
+- `realm.props`: the things of this globe, in the streets **and in the little world under its glass**, which is built from this list without a line of code
+  (`stage/globe/miniature.ts`). Somebody who looks for one second must know which globe it is, so give every place at least one thing:
+
+  | `on` | In the streets | Under the glass |
+  |---|---|---|
+  | `edge` | far away, at the edge | the first one is **the landmark**: large, in the middle at the back. A second one gets one of the best places, too |
+  | `green` | in parks and gardens | the most frequent one is its tree. **The rarest one gets a place where nothing hides it**: a carousel says "fair", a bush does not |
+  | `pavement` | along the streets | next to the path, the tallest one of them |
+  | `water` | on lakes and rivers | on the pond. A globe with a lot of water gets a larger pond with two of them |
+  | `roof` | on houses | on the roof of the house |
+
+  A thing that is wider than its place becomes smaller by itself. Until its model is on the phone, clay in the colours of the globe stands there.
 - `realm.stages`: 12, in the rhythm easy, easy, a bit harder, easy again. The fourth, the eighth and the last are special. Every stage needs a walking goal somewhere
   close to it: 2 km at most at one gate, 8 km at most for all twelve together. Goals wait: a family may take as many outings as it likes.
 - A stage that asks for new pages stands late, when almost everybody of the globe has been met and only Glow-Ups are left: ask for 4 or fewer, from
@@ -50,6 +62,8 @@ npm run content:check
 npm run simulate -- --globe=<globe>     # only yours, in seconds: outings per stage, Cheer-Offs won at the first try, most tries
 npm run simulate                        # the judge, about a minute: all habits, all globes, every target must stay green
 npm run assets && npm run dev           # then walk through it in the harness
+npx vitest run --project mobile stage/miniature   # nothing in the little world touches the glass, the path or something else
+npm run e2e -- stage -g "little world"  # pictures of all globes from outside in .shots/stage: is it clear in one second what this one is about?
 ```
 
 Read the table of your globe from top to bottom. A stage that takes more than three outings, or a Cheer-Off that needs more than five tries, is a wall:

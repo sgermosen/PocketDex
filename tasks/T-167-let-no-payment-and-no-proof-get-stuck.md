@@ -41,17 +41,18 @@ Three small holes, all found by reading the code. A family that has paid must ke
 - [x] A test in which the service of the phone maker is silent once: first answer `busy`, second try with the same challenge works
 - [x] A test in which only Google's message arrives: granted, and acknowledged at the pretended Google. When that fails the first time, the job does it
 - [x] The production settings without `APPLE_APP_ID` are refused with the sentence, `infra/production.env.example` says so beside the line
-- [ ] The verify command is green, and both tests of step 4 are green three times in a row while something else uses all processors
+- [x] The verify command is green, and both tests of step 4 are green three times in a row while something else uses all processors
 
 ## Where it stands
-A builder works on it since 03:50 UTC, before T-085 changes the same `settlement.ts`. Then somebody else attacks it.
-- **Steps 1, 2, 3** work and are tested. `shop`, `adapters`, `config` and `accounts/login` are green on a real PostgreSQL (414 tests, 04:20 UTC)
-- **Step 4**: `test/db` and `test/build` were green three times in a row at 04:29 UTC, while the others kept all processors busy (load 14 to 20 on 4 processors). Before and after on a processor that eight others want as well: being measured
-- **Step 5** and the other documents are written: `apps/server/README.md` ("What the app has to know"), `docs/SECURITY.md` 3, `docs/DEPLOYMENT.md` 3.2 to 3.4 (the messages of the stores are not only about refunds any more), `infra/README.md` ("When something is wrong": what a red job `orders` or `refunds` means), `.env.example`, `infra/production.env.example`
+**Built and tested by 2026-12-29-a. Missing: somebody else who attacks it.**
+- **Steps 1, 2, 3 and 5** work. 04:50 UTC: `adapters shop config accounts/login` 416 tests green in memory, `shop accounts/login config test/db.test` 117 green on a real PostgreSQL. `npm run typecheck`: `apps/server` is fine, only `apps/mobile` was red, from the posters of the festivals and `place-globe.test.ts`, on which others work
+- **Step 4**: `test/db` and `test/build` were green three times in a row at 04:29 UTC, while the others kept all processors busy (load 14 to 20 on 4 processors). On one processor that eight other programs wanted as well, the old test of the database gave up after 20 seconds and the new one passed after 21.
+  The one with Ctrl+C passed three times there (24 to 37 seconds); its old version passed, too, so nobody has seen again why it was red. The second signal now follows the line in the log within 20 ms, the server deals with it after 115 ms at most, and it has a second for that. Both tests may take three minutes
+- **Broken on purpose**, 17 places one after the other in a copy, and at least one test turned red each time: receipt and environment of the message, the receipt of somebody who has left, the second payment, one broken order, the red job, the silent store, the refunded order, the store that is switched off (three places), the second look of `finish`, the questions to Google's message, the challenge that comes back, its end, that it is used up before the call, `APPLE_APP_ID`
 
-**Next:** the verify command, once more on both databases, because `finish()` has changed since (a store that is switched off). Then somebody else attacks it.
+**Next:** attack it. Look at first: a purchase whose message, phone and job arrive at the same moment on a real PostgreSQL; a family that leaves while Google's message is on its way; what an operator reads when the job `orders` is red.
 
-**Broken on purpose**, one place after the other in a copy: the receipt, the environment, the receipt of somebody who has left, the second payment, one broken order, the red job, the silent store, the refunded order, the store that is switched off, the second look of `finish`, the questions to Google's message, the challenge that comes back, its end, `APPLE_APP_ID`. At least one test turned red each time.
+**What only the real Google can show:** that it sends the message "bought" for our products at all. That needs the choice "Subscriptions, voided purchases, and all one-time products" in the Play Console (`docs/DEPLOYMENT.md` 3.4, step 6), and nobody has tried it with a real account yet.
 
 **Decided, with the reason:**
 - The challenge is given back with its old end, so a silent service never makes one live longer. `busy` in every `INTEGRITY_MODE`: `attest` has no "only write it down", and the app goes on with the work challenge anyway

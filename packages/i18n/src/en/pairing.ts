@@ -18,7 +18,12 @@ export const pairing = {
   },
 
   /** Our first letter has not been opened. Its other words are those of the account. */
-  letter: { title: 'Please open our letter first' },
+  letter: {
+    title: 'Please open our letter first',
+    /** Somebody comes back from the mails, and the rooms of the grown-ups have closed meanwhile. */
+    onTitle: 'Go on with the other phone?',
+    onText: 'Your address is confirmed. Now you can add a child, or invite another grown-up.',
+  },
 
   who: {
     title: 'Who will play on the other phone?',

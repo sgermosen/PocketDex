@@ -91,11 +91,15 @@ interface SnowGlobeProps {
   air: AirKind;
   /** Turns it on its table. */
   globe: RefObject<ViroNode | null>;
-  /** What stands under the glass. Unit: its radius. */
+  /** Somebody holds the globe and has touched its glass. Without it the glass gives no answer. */
+  onTouch?: (() => void) | undefined;
+  /** What can be seen of the room behind the table. Unit: the radius of the glass, like everything here. */
+  room: ReactNode;
+  /** What stands under the glass. */
   children: ReactNode;
 }
 /** The whole snow globe on its table. Unit of its parts: the radius of the glass. */
-export function SnowGlobe({ radiusM, accent, look, air, globe, children }: SnowGlobeProps) {
+export function SnowGlobe({ radiusM, accent, look, air, globe, onTouch, room, children }: SnowGlobeProps) {
   const glass = glassOf(radiusM);
   const far = useFar();
   useEffect(() => materialInUse('glass'), []);
@@ -114,8 +118,19 @@ export function SnowGlobe({ radiusM, accent, look, air, globe, children }: SnowG
         />
       ) : null}
       <ViroNode visible={far} scale={[glass, glass, glass]}>
-        <Made name="globe-table" build={() => writeGlb(globeTable('#8a5a44').document('table'))} shadow={false} />
-        <Shaken glass={glass} air={inside?.kind ?? air} colors={inside?.colors} floating={inside ? 0 : FLOATING}>
+        <Made
+          name={`globe-table-${accent.slice(1)}`}
+          build={() => writeGlb(globeTable('#8a5a44', accent).document('table'))}
+          shadow={false}
+        />
+        {room}
+        <Shaken
+          glass={glass}
+          air={inside?.kind ?? air}
+          colors={inside?.colors}
+          floating={inside ? 0 : FLOATING}
+          onTouch={onTouch}
+        >
           <ViroNode ref={globe}>
             <Made name={`globe-foot-${accent.slice(1)}`} build={() => writeGlb(globeFoot(accent).document('foot'))} />
             {children}

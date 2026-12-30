@@ -177,8 +177,8 @@
     { "use": "beak", "size": 0.17, "long": 0.12, "c": "#ffb52e" }
   ],
   "face": {
-    "on": "ball", "y": 1.13, "gap": 0.4, "wink": 1,
-    "eye": { "kind": "oval", "size": 0.2, "ink": "k", "glow": "#ff8a4c" }, "mouth": false, "blush": "#ff9d9d",
+    "on": "ball", "y": 1.13, "gap": 0.43, "wink": 1,
+    "eye": { "kind": "oval", "size": 0.235, "ink": "k", "glow": "#ff8a4c" }, "mouth": false, "blush": "#ff9d9d",
     "blushX": 0.31, "blushY": -0.15, "blushSize": 0.075
   },
   "pose": { "head": [-4, 0, 7], "body": [-3, 0, -4] },

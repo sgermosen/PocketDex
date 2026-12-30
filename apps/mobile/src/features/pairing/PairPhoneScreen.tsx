@@ -1,20 +1,36 @@
-import type { DeviceSession, FamilyInfo, MemberInfo } from '@game/core';
-import { FAMILY_CHAIRS } from '@game/core';
+import { createTranslator } from '@game/i18n';
 import { useCallback, useEffect, useState } from 'react';
 import type { Screens } from '../../contracts/nav.ts';
 import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
-import { useSession } from '../../state/index.ts';
-import { createLoaded } from '../../state/loaded.ts';
-import { useLoaded } from '../../state/use-loaded.ts';
-import { Button, colours, Icon, KeeperMedallion, Loading, problemText, Row, Rows, useText } from '../../ui/index.ts';
+import { useDevice, useSession } from '../../state/index.ts';
+import { ask, Button, Loading, problemText, useText } from '../../ui/index.ts';
 import { AddChild } from './AddChild.tsx';
-import { ChildOrGrownUp } from './Answers.tsx';
 import { CodePage } from './CodePage.tsx';
 import { Letter } from './Letter.tsx';
 import type { Guest } from './pairing.ts';
-import { childrenOf, freeChairs, pairStep, phonesOf } from './pairing.ts';
-import { Leaf, Note, useRoomFor, wayToPhones } from './parts.tsx';
+import { childrenOf, pairStep } from './pairing.ts';
+import { Leaf, Note, wayToPhones } from './parts.tsx';
+import { WhoIsNext } from './WhoIsNext.tsx';
+import { createWayBack } from './way-back.ts';
+
+const wayBack = createWayBack({
+  follow: useSession.subscribe,
+  now: () => services.clock.now(),
+  areRoomsOpen: () => services.clock.now() < useDevice.getState().parentUntil,
+  async lead() {
+    const t = createTranslator(useDevice.getState().locale);
+    const goesOn = await ask({
+      icon: 'phone-pair',
+      title: t('pairing.letter.onTitle'),
+      text: t('pairing.letter.onText'),
+      yes: { label: t('common.button.continue') },
+      no: true,
+      grownUp: true,
+    });
+    if (goesOn) nav.push('pairPhone');
+  },
+});
 
 /** The phone of the grown-up. It asks the same question as the other phone, and shows a code for the answer. */
 export function PairPhoneScreen({ params }: { params: Screens['pairPhone'] }) {
@@ -28,6 +44,10 @@ export function PairPhoneScreen({ params }: { params: Screens['pairPhone'] }) {
   const guest = chosen ?? named;
 
   const step = pairStep({ status, role, problem, emailVerified, family }, guest);
+  const needsLetter = step === 'letter' || (step === 'account' && status === 'guest');
+  useEffect(() => {
+    if (needsLetter) wayBack.wait();
+  }, [needsLetter]);
   if (step === 'account') return <NeedsAccount expired={status === 'signedIn'} />;
   if (step === 'notHere') return <NotHere />;
   if (step === 'letter') return <Letter />;
@@ -63,93 +83,6 @@ export function PairPhoneScreen({ params }: { params: Screens['pairPhone'] }) {
         setAdding(true);
       }}
     />
-  );
-}
-
-const phones = createLoaded<readonly DeviceSession[]>([], () => services.net.call('GET /v1/sessions'));
-
-interface WhoIsNextProps {
-  family: FamilyInfo;
-  without: boolean;
-  onChosen(guest: Guest): void;
-  onAdd(): void;
-}
-/** The answers to one question: every child of this family, a new one, or another grown-up. */
-function WhoIsNext({ family, without, onChosen, onAdd }: WhoIsNextProps) {
-  const t = useText();
-  const { high } = useRoomFor();
-  const known = useLoaded(phones, 'family');
-  const paused = useSession((s) => s.problem === 'suspended');
-  const chairs = freeChairs(family);
-  const children = childrenOf(family);
-  // somebody may have come or gone while this phone was asleep. The list that we have is good enough until then
-  useEffect(
-    () =>
-      void useSession
-        .getState()
-        .refresh()
-        .catch(() => undefined),
-    [],
-  );
-
-  const phonesText = (child: MemberInfo): string | undefined => {
-    if (known.state !== 'ready') return undefined;
-    const count = phonesOf(known.value, child.playerId);
-    return count ? t('pairing.who.phones', { count }) : t('pairing.who.noPhone');
-  };
-  const add = {
-    text: chairs.kids > 0 ? t('pairing.who.addText') : t('pairing.who.addFull', { count: FAMILY_CHAIRS.kid }),
-    onPress: chairs.kids > 0 ? onAdd : undefined,
-    testID: 'pairing-add',
-  };
-  const invite = {
-    text: chairs.adults > 0 ? t('pairing.who.inviteText') : t('pairing.who.inviteFull', { count: FAMILY_CHAIRS.adult }),
-    onPress: chairs.adults > 0 ? () => onChosen('grownUp') : undefined,
-    testID: 'pairing-invite',
-  };
-  if (paused)
-    return (
-      <Leaf title={t('pairing.title')} back={null} icon="phone-pair" testID="pairing-paused">
-        <Note icon="sign-info" text={problemText(t, 'suspended')} />
-      </Leaf>
-    );
-  return (
-    <Leaf
-      title={t('pairing.title')}
-      back={null}
-      icon="phone-pair"
-      heading={t('pairing.who.title')}
-      text={t('pairing.who.text')}
-      testID="pairing-who"
-    >
-      {without ? <Note icon="lantern" text={t('pairing.who.without')} important /> : null}
-      {children.length === 0 ? (
-        <ChildOrGrownUp child={add} grownUp={invite} />
-      ) : (
-        <>
-          <Rows>
-            {children.map((child) => {
-              const name = t.nickname(child.nickname);
-              return (
-                <Row
-                  key={child.playerId}
-                  picture={<KeeperMedallion avatar={child.avatar} size={high ? 72 : 56} label={name} />}
-                  title={name}
-                  text={phonesText(child)}
-                  end={<Icon name="sign-code" size={30} color={colours.navy} />}
-                  onPress={() => onChosen(child)}
-                  testID="pairing-child"
-                />
-              );
-            })}
-          </Rows>
-          <Rows>
-            <Row icon="sofa" title={t('pairing.who.add')} {...add} />
-            <Row icon="parents" title={t('pairing.who.invite')} {...invite} />
-          </Rows>
-        </>
-      )}
-    </Leaf>
   );
 }
 

@@ -6,7 +6,7 @@ tier: sonnet
 size: M
 area: app
 status: taken
-since: 2026-12-29 23:40
+since: 2026-12-30 04:47
 by: 2026-12-29-a
 needs: []
 files: [apps/mobile/src/state/packs.ts (new), apps/mobile/src/state/start.ts, apps/mobile/src/services/assemble.ts, apps/mobile/test/packs.test.ts (new), apps/mobile/src/state/hear.ts (new), apps/mobile/test/hear.test.ts (new), apps/server/src/routes/public.ts, apps/server/test/public.test.ts, apps/server/README.md]

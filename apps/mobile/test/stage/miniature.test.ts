@@ -9,8 +9,9 @@ const worlds = content.realms.map((realm) => ({ realm, world: miniatureOf(realm)
 const only = ({ pieces }: Miniature, role: Piece['role']): Piece[] => pieces.filter((piece) => piece.role === role);
 const between = (a: Stand, b: Stand): number => Math.hypot(a.at[0] - b.at[0], a.at[2] - b.at[2]);
 /** These stand on the ground side by side. The boats swim, one thing sits on the roof, and the lantern hangs next to the door. */
-const standing = ({ home, pieces }: Miniature): Array<Stand & { name: string }> => [
+const standing = ({ home, friend, pieces }: Miniature): Array<Stand & { name: string }> => [
   { ...home, name: 'home' },
+  { ...friend, name: 'friend' },
   ...pieces
     .filter(({ role }) => !['boat', 'roof', 'lantern'].includes(role))
     .map((piece) => ({ ...piece, name: `${piece.role} ${piece.model}` })),
@@ -47,7 +48,7 @@ describe('the little world under the glass', () => {
 
   it('touches neither the glass nor itself, whatever shape its things have', () => {
     for (const { realm, world } of worlds) {
-      for (const stand of [world.home, ...world.pieces])
+      for (const stand of [world.home, world.friend, ...world.pieces])
         for (const bounds of SHAPES) {
           const tall = heightOf(stand, bounds);
           expect(tall).toBeGreaterThan(0.04);
@@ -90,6 +91,9 @@ describe('the little world under the glass', () => {
         for (const [x, , z] of line) {
           expect(Math.hypot(x - world.pond.x, z - world.pond.z), realm.id).toBeGreaterThan(
             world.pond.radius + wide / 2,
+          );
+          expect(Math.hypot(x - world.friend.at[0], z - world.friend.at[2]), realm.id).toBeGreaterThan(
+            wide / 2 + world.friend.room,
           );
           for (const piece of world.pieces)
             if (!['gate', 'boat', 'roof', 'landmark'].includes(piece.role))

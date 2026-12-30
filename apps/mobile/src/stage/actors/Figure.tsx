@@ -2,6 +2,7 @@
 import { ViroNode } from '@reactvision/react-viro';
 import { useEffect, useRef, useState } from 'react';
 import type { KeeperLook, StageCreature, StageTap } from '../../contracts/stage.ts';
+import { cameraNow } from '../camera/now.ts';
 import type { MaterialName } from '../look/materials.ts';
 import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
@@ -107,7 +108,8 @@ export function Figure({
 
   const touch: StageTap | null = tap === undefined ? (creature ? { on: 'creature', key } : { on: 'keeper' }) : tap;
   useTarget(() => {
-    if (!touch) return null;
+    // whoever holds the whole globe touches its glass, and not the people in its streets
+    if (!touch || cameraNow.scale < 1) return null;
     const [fx, fy, fz] = feet();
     return { at: [fx, fy + height * 0.5, fz], radius: height * 0.55, tap: touch, onTap: () => actor.current?.hop() };
   });

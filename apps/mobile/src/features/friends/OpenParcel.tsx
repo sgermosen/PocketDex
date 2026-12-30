@@ -7,11 +7,9 @@ import { nav } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
 import {
   Button,
-  colours,
   Drawn,
-  Icon,
   inSentences,
-  mix,
+  Note,
   Page,
   problemText,
   SPACE,
@@ -108,12 +106,7 @@ export function OpenParcel({ parcel, sender, hands, behind, onShake, onDone, onG
           <View style={styles.words}>
             {error && state === 'closed' ? (
               // it asks for the same thing as the line whose place it takes
-              <View style={styles.trouble} testID="trouble">
-                <Icon name="postman" size={40} />
-                <Words kind="strong" style={styles.problem}>
-                  {problemText(t, error)}
-                </Words>
-              </View>
+              <Note text={problemText(t, error)} testID="trouble" />
             ) : (
               <Words kind="title" align="center">
                 {line}
@@ -183,17 +176,4 @@ const styles = StyleSheet.create({
   stage: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: SPACE.small, paddingTop: SPACE.small },
   words: { alignItems: 'center', gap: SPACE.tiny, alignSelf: 'stretch' },
   behind: { position: 'absolute' },
-  trouble: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACE.small,
-    marginVertical: SPACE.tiny,
-    paddingVertical: SPACE.small,
-    paddingHorizontal: SPACE.medium,
-    borderRadius: 18,
-    borderWidth: 2,
-    borderColor: mix(colours.sky, colours.paper, 0.45),
-    backgroundColor: mix(colours.sky, colours.paperLight, 0.8),
-  },
-  problem: { flexShrink: 1 },
 });

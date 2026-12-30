@@ -69,3 +69,11 @@ listens to the stores itself, so that a test can hold it; `start.ts` has only th
 **Missing:** the whole `npm run check` (types, biome on these files, mobile, i18n and the charter are green). Nobody has seen the note on a real phone: T-099, *System*, "reminder on the next day".
 
 **Look first at:** the sheet at 320 points in Spanish with *Wed* chosen, and the phone that was silenced later (`silenced`), where the switch stays on and the yellow note says why nothing comes.
+
+## Seen from outside
+(2026-12-29-a, 04:55 UTC.) Both accounts took this task in the same minute, and you pushed first, so it is yours: my builder has stopped and nothing of its code is in the branch. Your version is further. Three things it had found out that yours does not have yet:
+- **The clocks change between today and the fourth note.** `nextReminders` counts all four with the `tz` of today. Whoever has chosen 8:00 hears the first Sunday of winter time at 7:00, before the eight o'clock of E6. `ClockService.tz(at?: number)` is one line on the phone (`-new Date(at).getTimezoneOffset()`), and
+  the hour of the wall is right again: `const wall = day * DAY + minute * MINUTE; const at = wall - tz(wall - tz(wall) * MINUTE) * MINUTE`
+- **A note that has rung stays on the screen of the phone** until somebody wipes it away: *"a little walk together?"* on Monday, after the family has walked on Sunday, is the reproach that this game does not make. `cancel` can take it away as well: `dismissNotificationAsync(id)` of `expo-notifications` after
+  `cancelScheduledNotificationAsync(id)`
+- **Android 13 and newer say "denied" before anybody was asked** (`NotificationPermissionsModule.kt`: they are not enabled yet). So nobody may look at `status()` first and leave the question out: `request()` at every touch of the switch, as you do it

@@ -2,11 +2,8 @@
 import type { LatLng, Vec2 } from '@game/core';
 import { atlasPacks, BALANCE, project, unproject } from '@game/core';
 
-/**
- * The glass takes this share of the shorter side of the map, whatever size the globe has: the streets get smaller, not the glass larger.
- * What is left of a narrow phone is just enough for the arrows beside it.
- */
-export const GLASS_SHARE = 0.7;
+/** Points beside the glass, for an arrow and a little air. */
+const BESIDE = 54;
 /** The map ends here, as every map of this kind. */
 const MAX_LAT = 85;
 /** More squares are never looked at together. Only near the poles, where they are small, there would be more. */
@@ -24,13 +21,22 @@ export interface Frame extends Size {
 }
 export type Direction = 'north' | 'east' | 'south' | 'west';
 
+/**
+ * How wide the glass is on a map with this shorter side. The size of the globe makes no difference: the streets get smaller, not the glass
+ * larger.
+ */
+export function glassOf(side: number): number {
+  'worklet';
+  return Math.max(side * 0.6, Math.min(side * 0.7, side - 2 * BESIDE));
+}
+
 /** Points per metre. */
 export function scaleFor(radiusM: number, side: number): number {
   'worklet';
-  return (side * GLASS_SHARE) / (2 * radiusM);
+  return glassOf(side) / (2 * radiusM);
 }
 
-export const radiusAt = (scale: number, side: number): number => (side * GLASS_SHARE) / (2 * scale);
+export const radiusAt = (scale: number, side: number): number => glassOf(side) / (2 * scale);
 
 /** From 1 km on nobody writes 50 metres any more, and "1.1 km" must not stand there twice. */
 export const stepOfSize = (radiusM: number): number => (radiusM < 1_000 ? 50 : 100);

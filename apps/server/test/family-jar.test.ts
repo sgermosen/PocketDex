@@ -286,29 +286,32 @@ describe('at the same moment', () => {
   });
 
   it('a family that is just being deleted is left in peace', async () => {
-    const phones = await family(3);
-    const [mum] = phones as [Phone];
     const { base, familyNews, farewell } = world.services;
-    const { family: home } = await mum.ok('GET /v1/me');
-    await silently(() => walk(mum, 900));
-    // the order on the disk, which is the one of a DELETE, begins with somebody else than the order of the ids
-    const [first] = idsOf(phones).sort();
-    const onDisk = async (): Promise<string> =>
-      (await base.db.query<{ id: string }>('SELECT id FROM players WHERE family_id = $1 ORDER BY ctid', [home.id]))[0]!
-        .id;
-    while ((await onDisk()) === first) await base.db.query('UPDATE players SET rev = rev WHERE id = $1', [first]);
-    const held = await onDisk();
+    /** A DELETE takes the rows as they lie on the disk. */
+    const onDisk = (phones: readonly Phone[]) =>
+      base.db.query<{ id: string; family_id: string }>(
+        'SELECT id, family_id FROM players WHERE id = ANY($1::UUID[]) ORDER BY ctid',
+        [idsOf(phones)],
+      );
+    // a family with news in which this order begins with somebody else than the order of the ids: three out of four
+    let phones: Phone[];
+    let held: Awaited<ReturnType<typeof onDisk>>[number] | undefined;
+    do {
+      phones = await family(3);
+      await silently(() => walk(phones[0]!, 900));
+      [held] = await onDisk(phones);
+    } while (held!.id === idsOf(phones).sort()[0]);
     const { circles } = await transactionsOf(() =>
       // a phone syncs, so both have to wait: first the deletion, then the look
-      duringChange(base.db, ['SELECT 1 FROM players WHERE id = $1 FOR UPDATE', [held]], async () => {
-        const gone = base.db.tx((t) => farewell.eraseFamily(t, home.id));
+      duringChange(base.db, ['SELECT 1 FROM players WHERE id = $1 FOR UPDATE', [held!.id]], async () => {
+        const gone = base.db.tx((t) => farewell.eraseFamily(t, held!.family_id));
         await new Promise((resolve) => setTimeout(resolve, 100));
-        familyNews.look(home.id);
+        familyNews.look(held!.family_id);
         await gone;
         await world.settled();
       }),
     );
-    expect(await base.db.query('SELECT 1 FROM players WHERE family_id = $1', [home.id])).toHaveLength(0);
+    expect(await onDisk(phones)).toHaveLength(0);
     expect(circles).toBe(0);
   });
 });

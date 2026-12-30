@@ -28,9 +28,9 @@ export interface ScanWindowProps {
   paused?: boolean;
 }
 
-/** As wide as this, on a tablet half of the screen, and never more than this share of the height: the other way in stands below it. */
+/** As wide as this, on a tablet half of the screen, and never more than this share of the height: a sentence and the other way in stand below it. */
 const SIDE = 320;
-const SHARE = 0.45;
+const share = (height: number): number => (height < 640 ? 0.38 : 0.45);
 /** Without a code for this long, a tip comes. */
 const PATIENCE_MS = 20_000;
 /** A new try has to be seen, even when it ends like the last one. */
@@ -91,7 +91,7 @@ export function ScanWindow({ hint, onCode, paused = false }: ScanWindowProps) {
   }
 
   const wide = Math.floor(Math.min(Math.max(SIDE, width / 2), width - 2 * SPACE.normal));
-  const side = Math.floor(Math.min(wide, height * SHARE));
+  const side = Math.floor(Math.min(wide, height * share(height)));
   return (
     <View style={styles.all}>
       {open ? (

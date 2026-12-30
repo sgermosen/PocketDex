@@ -22,9 +22,11 @@ function testTools(): Tools {
       (require('./debug/HarnessPanel.tsx') as typeof import('./debug/HarnessPanel.tsx')).HarnessPanel,
     );
   }
-  // the menu that appears when a phone with a debug build is shaken. Nothing else opens the gallery there
-  if (__DEV__ && Platform.OS !== 'web')
+  // the menu that appears when a phone with a debug build is shaken. Nothing else opens the gallery there (apps/mobile/README.md)
+  if (__DEV__ && Platform.OS !== 'web') {
+    DevSettings.addMenuItem('Gallery', () => nav.push('gallery'));
     DevSettings.addMenuItem('Real room', () => nav.push('gallery', { page: 'room' }));
+  }
   return tools;
 }
 const tools = testTools();

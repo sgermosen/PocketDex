@@ -6,7 +6,7 @@ import type { GameControls } from '../apps/mobile/src/debug/controls.ts';
 import { LEGAL } from '../apps/mobile/src/generated/legal.ts';
 import { addKid, inRealTime, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
-import { expect, test } from './support/game.ts';
+import { expect, SIZES, test } from './support/game.ts';
 import { makeFriends } from './support/journey.ts';
 
 const at = (game: Game, id: string): Locator => game.page.getByTestId(id).filter({ visible: true });
@@ -38,14 +38,26 @@ async function readAloud(game: Game): Promise<string> {
   return letters!.replace(/[^A-Z0-9]/g, '');
 }
 const link = (code: string): string => `mirabrilla://join?code=${code}`;
-/** The phone shows another app, for example the mails, and then the game again. */
-const lookAway = async (game: Game): Promise<void> => {
-  for (const state of ['hidden', 'visible'])
-    await game.page.evaluate((now) => {
+/** The phone shows another app for so long, for example the mails, and then the game again. */
+async function lookAway(game: Game, ms = 0): Promise<void> {
+  const show = (state: 'hidden' | 'visible'): Promise<void> =>
+    game.page.evaluate((now) => {
       Object.defineProperty(document, 'visibilityState', { configurable: true, value: now });
       document.dispatchEvent(new Event('visibilitychange'));
     }, state);
-};
+  await show('hidden');
+  if (ms > 0) await game.do((g, time) => g.passTime(time), ms);
+  await show('visible');
+}
+/** The link opens in a browser. */
+async function openLetter(game: Game, email: string): Promise<void> {
+  const letter = /https?:\/\/\S+#\S+/.exec(game.mail(email))![0];
+  const browser = await game.page.context().newPage();
+  const confirmed = browser.waitForResponse((reply) => reply.url().endsWith('/v1/auth/verify-email') && reply.ok());
+  await browser.goto(letter);
+  await confirmed;
+  await browser.close();
+}
 /** Everything that this phone asks the server about children, from now on. */
 function listen(game: Game): CreateKidRequest[] {
   const asked: CreateKidRequest[] = [];
@@ -80,17 +92,29 @@ test('first an account, then an opened letter, then the question who plays', asy
   await isSeen(game, 'A new letter is on its way.');
   await game.picture('letter-sent', { also: ['small'] });
 
-  // the link opens in a browser. Whoever comes back does not have to touch anything
-  const letter = /https?:\/\/\S+#\S+/.exec(game.mail(email))![0];
-  const browser = await game.page.context().newPage();
-  const confirmed = browser.waitForResponse((reply) => reply.url().endsWith('/v1/auth/verify-email') && reply.ok());
-  await browser.goto(letter);
-  await confirmed;
-  await browser.close();
+  // whoever comes back does not have to touch anything
+  await openLetter(game, email);
   await lookAway(game);
   await isSeen(game, 'Who will play on the other phone?');
   await expect(at(game, 'pairing-child')).toHaveCount(0);
   await game.picture('who-first', { also: ['small', 'tablet'] });
+});
+
+test('whoever looks for our letter longer than the rooms of the grown-ups stay open is led back', async ({ game }) => {
+  test.setTimeout(120_000);
+  await game.open();
+  await inRealTime(game);
+  await openPairing(game);
+  await touch(game, 'pairing-account');
+  await game.at('account');
+  const { email } = await signUp(game, { confirmed: false });
+  await openLetter(game, email);
+  await lookAway(game, 2 * 60_000);
+  await isSeen(game, 'Go on with the other phone?');
+  await game.at('globe');
+  await game.picture('go-on', { also: ['small'] });
+  await game.tap('Continue');
+  await isSeen(game, 'Who will play on the other phone?');
 });
 
 test('nothing leaves the phone before a real yes', async ({ game }) => {
@@ -132,7 +156,7 @@ test('nothing leaves the phone before a real yes', async ({ game }) => {
 
   // the text of the lawyers is one touch away
   await game.tap('Read the whole privacy notice');
-  await isSeen(game, 'Privacy notice for grown-ups');
+  await expect(at(game, 'text-privacy-notice')).toBeVisible();
   await game.do((g) => g.nav.back());
 
   // no is as good an answer as yes, and it leads somewhere
@@ -245,7 +269,23 @@ test('somebody types the code, and the game of this phone comes along', async ({
   await isSeen(kid, 'Or type the letters');
   await kid.picture('read-locked', { also: ['small'] });
 
+  // on the smallest phones the field lies below the window of the camera: a button leads there
   const field = at(kid, 'pairing-typed');
+  const { width, height } = kid.page.viewportSize()!;
+  await kid.page.setViewportSize(SIZES.small);
+  await touch(kid, 'pairing-type');
+  await expect(field).toBeFocused();
+  const keys = 216;
+  await kid.do((g, points) => g.keyboard(points), keys);
+  await expect(at(kid, 'pairing-type')).toHaveCount(0);
+  const lowerEdge = async (): Promise<number> => {
+    const box = (await field.boundingBox())!;
+    return box.y + box.height;
+  };
+  await expect.poll(lowerEdge).toBeLessThanOrEqual(SIZES.small.height - keys);
+  await kid.do((g) => g.keyboard(0));
+  await kid.page.setViewportSize({ width, height });
+
   await field.fill('BC0');
   await isSeen(kid, 'There is no 0 in our codes.');
   await kid.picture('read-stray', { also: ['small'] });

@@ -12,18 +12,17 @@ import type { Person } from '../../state/people.ts';
 import { peopleOf, useFriends } from '../../state/people.ts';
 import {
   Button,
-  colours,
   Drawn,
   EmptyState,
   feel,
-  Icon,
   iconOr,
   Loading,
+  Note,
   Page,
   PeoplePicker,
   problemText,
-  SHADOW,
   SPACE,
+  Trouble,
   useSaid,
   useText,
   Words,
@@ -34,7 +33,6 @@ import { giveTo, hadEnough, limitPerDay, NOTHING_GIVEN } from './gifts.ts';
 import { OpenBox } from './OpenBox.tsx';
 import { Pictures, Treats } from './Packing.tsx';
 import { parcelArt } from './parcel-art.ts';
-import { Trouble } from './parts.tsx';
 import { UnderWay } from './Way.tsx';
 
 const useGiven = create<Given>(() => NOTHING_GIVEN);
@@ -273,17 +271,6 @@ function Pages({
   );
 }
 
-function Note({ text }: { text: string }) {
-  return (
-    <View style={styles.note} accessibilityLiveRegion="polite" testID="note">
-      <Icon name="postman" size={40} />
-      <Words kind="strong" style={styles.noteWords}>
-        {text}
-      </Words>
-    </View>
-  );
-}
-
 function Sent({ person, onDone, onAnother }: { person: Person; onDone(): void; onAnother?: (() => void) | undefined }) {
   const t = useText();
   const own = useGame((g) => g.player.profile.avatar);
@@ -316,17 +303,4 @@ function Sent({ person, onDone, onAnother }: { person: Person; onDone(): void; o
 const styles = StyleSheet.create({
   packed: { alignItems: 'center', gap: SPACE.tiny },
   word: { alignSelf: 'stretch' },
-  note: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACE.small,
-    paddingVertical: SPACE.small,
-    paddingHorizontal: SPACE.medium,
-    borderRadius: 18,
-    borderWidth: 2,
-    borderColor: colours.paperEdge,
-    backgroundColor: colours.paperLight,
-    boxShadow: SHADOW.low,
-  },
-  noteWords: { flexGrow: 1, flexShrink: 1 },
 });

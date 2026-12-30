@@ -13,13 +13,13 @@ import {
   Page,
   Row,
   Rows,
+  Trouble,
   toast,
   useText,
   Words,
 } from '../../ui/index.ts';
 import { endFriendship } from './FriendTray.tsx';
 import { sorted, whyNot } from './friends.ts';
-import { Trouble } from './parts.tsx';
 
 export interface Kid {
   playerId: string;

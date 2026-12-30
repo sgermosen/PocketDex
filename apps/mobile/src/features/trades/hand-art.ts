@@ -12,7 +12,8 @@ function finger([x, y]: Point, [x2, y2]: Point, thick: number): string {
   return `M${at(x - dx, y - dy)}L${at(x2 - dx, y2 - dy)}A${thick} ${thick} 0 0 1 ${at(x2 + dx, y2 + dy)}L${at(x + dx, y + dy)}A${thick} ${thick} 0 0 1 ${at(x - dx, y - dy)}Z`;
 }
 
-/** Whoever stands on the palm stands at (24, 35). */
+/** Where somebody stands on the palm, as a share of the drawing. */
+export const STANDS = { x: 24 / 48, y: 35 / 48 };
 const PALM = oval(21, 37, 14, 7);
 const HAND = [
   finger([17, 34], [21.6, 26.8], 2.9),

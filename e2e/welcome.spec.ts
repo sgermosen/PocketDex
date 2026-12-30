@@ -244,6 +244,11 @@ test('somebody who said another age goes back, and loses nothing', async ({ game
 });
 
 test('the light wakes up for every hand', async ({ game }) => {
+  const asleep = async (): Promise<void> => {
+    await game.do((g) => g.stores.game.getState().forget());
+    await game.page.reload();
+    await expect(part(game, 'wake')).toBeVisible();
+  };
   await game.open({ as: 'new' });
   await expect(game.text('Wake the light')).toBeVisible({ timeout: 8_000 });
   const box = (await part(game, 'wake').boundingBox())!;
@@ -255,9 +260,16 @@ test('the light wakes up for every hand', async ({ game }) => {
   await mouse.up();
   await expect(part(game, 'welcome-next')).toBeVisible();
 
+  // a small child does not aim: the dark beside the lantern makes sparks as well
+  await asleep();
+  const [left, right, top, bottom] = [box.x + 24, box.x + box.width - 24, box.y + 24, box.y + box.height - 24];
+  await mouse.click(left, top);
+  await mouse.click(right, top);
+  await mouse.click(left, bottom);
+  await expect(part(game, 'welcome-next')).toBeVisible();
+
   // a screen reader activates it, without any finger on it. One time is enough
-  await game.do((g) => g.stores.game.getState().forget());
-  await game.page.reload();
+  await asleep();
   await part(game, 'wake').dispatchEvent('click');
   await expect(part(game, 'welcome-next')).toBeVisible();
 });

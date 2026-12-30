@@ -8,10 +8,11 @@
  * wait for somebody who is in the middle of a sentence, and even half a sentence is safe.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { alone } from './alone.mjs';
 import { catchUp } from './catch-up.mjs';
 import { cleanCopy } from './clean-copy.mjs';
 import { gitIn } from './git.mjs';
@@ -86,31 +87,6 @@ async function publish(copy, commit, branch, patience) {
     }
   }
   throw new Error(`Committed here, but not on GitHub. The next save tries again. ${refused.trim()}`);
-}
-
-/** Two saves at the same moment in one folder would mix up their lists of files: the second one waits for the first. */
-export async function alone(root, work) {
-  const lock = join(gitIn(root)('rev-parse', '--absolute-git-dir'), 'save-lock');
-  for (;;) {
-    try {
-      writeFileSync(lock, String(process.pid), { flag: 'wx' });
-      break;
-    } catch (problem) {
-      if (problem.code !== 'EEXIST') throw problem;
-    }
-    try {
-      process.kill(Number(readFileSync(lock, 'utf8')) || process.pid, 0);
-      await sleep(200);
-    } catch (problem) {
-      // whoever held it was cut off
-      if (problem.code === 'ESRCH') rmSync(lock, { force: true });
-    }
-  }
-  try {
-    return await work();
-  } finally {
-    rmSync(lock, { force: true });
-  }
 }
 
 /** Saves once and says what is on GitHub now. */

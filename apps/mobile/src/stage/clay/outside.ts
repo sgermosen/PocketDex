@@ -1,6 +1,6 @@
 /** Things that stand on the big map: a wishing well, the lantern of home, the gate, a heap of snow, the edge and the foot of the globe. */
 import type { V3 } from '../math.ts';
-import { clamp, mix, seeded, smooth } from '../math.ts';
+import { clamp, mix, mix3, seeded, smooth } from '../math.ts';
 import type { Modeller } from './kit.ts';
 import { blend, modeller, soften } from './kit.ts';
 import { addLantern } from './lantern.ts';
@@ -368,26 +368,61 @@ export function globeFoot(accent: string): Modeller {
   return kit.ball([0.03, 0.036, 0.012], { at: [0, -0.254, 1.076], color: accent, finish: 'gloss' }, 10);
 }
 
-/** Round table under the globe, its top at y = -0.62 of the globe. */
-export function globeTable(color: string): Modeller {
-  return modeller().lathe(
+/** Round table under the globe, its top at y = -0.62 of the globe, with a mat that Nana has crocheted. */
+export function globeTable(color: string, mat: string): Modeller {
+  const wood = (x: number, z: number): V3 => {
+    const grain = 0.5 + 0.5 * Math.sin(x * 9 + Math.sin(z * 3.1) * 1.6 + Math.sin(x * 31) * 0.3);
+    return blend(color, '#3b2438', 0.25 + 0.2 * grain);
+  };
+  const kit = modeller().lathe(
     soften([
       [2.9, -0.78],
       [2.94, -0.7],
       [2.86, -0.625],
       [0, -0.62],
     ]),
-    {
-      finish: 'gloss',
-      shade: 0,
-      color: ([x, , z]) => {
-        const d = Math.hypot(x, z);
-        const grain = 0.5 + 0.5 * Math.sin(x * 9 + Math.sin(z * 3.1) * 1.6 + Math.sin(x * 31) * 0.3);
-        const [r, g, b] = blend(color, '#3b2438', 0.25 + 0.2 * grain);
-        const dark = mix(0.42, 1, clamp((d - 1.05) / 0.75, 0, 1));
-        return [r * dark, g * dark, b * dark];
-      },
-    },
+    { finish: 'clay', shade: 0, color: ([x, , z]) => wood(x, z) },
     72,
   );
+  // darker where the foot of the globe stands
+  const wool = (x: number, z: number, thin = 0): V3 => {
+    const dim = mix(0.5, 1, clamp((Math.hypot(x, z) - 1.12) / 0.3, 0, 1));
+    const [r, g, b] = mix3(blend(mat, '#fff1dc', 0.72), wood(x, z), thin);
+    return [r * dim, g * dim, b * dim];
+  };
+  const [rim, bows] = [1.47, 30];
+  kit.lathe(
+    [
+      [rim + 0.02, -0.6195],
+      [rim, -0.609],
+      [1.36, -0.607],
+      [1.05, -0.607],
+    ],
+    { finish: 'cloth', shade: 0, color: ([x, , z]) => wool(x, z) },
+    90,
+  );
+  /** A ring of small round pieces, one beside the other. */
+  const ring = (away: number, half: number, wide: number, up: number, thin: number, corners: number): void => {
+    for (let i = 0; i < bows; i++) {
+      const a = ((i + half) / bows) * Math.PI * 2;
+      const [x, z] = [Math.sin(a) * away, Math.cos(a) * away];
+      kit.lathe(
+        [
+          [wide, -0.6195],
+          [wide * 0.9, -0.609 + up],
+          [0, -0.6085 + up],
+        ],
+        { at: [x, 0, z], finish: 'cloth', shade: 0, color: wool(x, z, thin) },
+        corners,
+      );
+    }
+  };
+  ring(rim, 0, 0.158, 0, 0, 18);
+  // one looks through its stitches at the wood
+  ring(rim + 0.07, 0, 0.034, 0.002, 0.62, 10);
+  ring(rim - 0.01, 0.5, 0.026, 0.004, 0.62, 9);
+  ring(rim - 0.01, 0, 0.026, 0.004, 0.62, 9);
+  ring(rim - 0.1, 0.5, 0.03, 0.004, 0.62, 9);
+  ring(rim - 0.17, 0, 0.022, 0.004, 0.62, 8);
+  return kit;
 }

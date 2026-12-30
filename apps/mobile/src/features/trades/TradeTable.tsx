@@ -1,0 +1,268 @@
+import type { AvatarLook, OfferedCreature, TradeInfo } from '@game/core';
+import { DEFAULT_AVATAR } from '@game/core';
+import { useEffect, useRef, useState } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { NetError } from '../../contracts/services.ts';
+import { playFx } from '../../fx/index.ts';
+import { nav, useAwake } from '../../nav/index.ts';
+import { services } from '../../services/index.ts';
+import { useGame } from '../../state/index.ts';
+import { ask, Button, feel, Note, Page, Portrait, SPACE, toast, useSaid, useText, Words } from '../../ui/index.ts';
+import { Lights } from './Lights.tsx';
+import { Moves } from './Moves.tsx';
+import { refusal } from './refusal.ts';
+import { useFacts } from './Somebody.tsx';
+import { HOPS_MS, TwoHands } from './TwoHands.tsx';
+import { lineOf, movedIn, myTurn, sidesOf } from './trades.ts';
+import { trading } from './use-trades.ts';
+
+export interface TradeTableProps {
+  trade: TradeInfo;
+  me: string;
+  /** null = somebody whose face this phone does not know any more. */
+  face: AvatarLook | null;
+  onChoose(): void;
+  onBack(): void;
+}
+
+const isConflict = (error: unknown): boolean => error instanceof NetError && error.code === 'conflict';
+
+/** One table on two phones: who lies there, how far the two have come, and one step. Whoever has had enough leaves at any time. */
+export function TradeTable({ trade, me, face, onChoose, onBack }: TradeTableProps) {
+  const t = useText();
+  const { width, height } = useWindowDimensions();
+  const own = useGame((g) => g.player.profile.avatar);
+  const { mine, other } = sidesOf(trade, me);
+  const avatar = face ?? DEFAULT_AVATAR;
+  const name = t.nickname(other.nickname);
+  const theirs = useFacts(other.offer);
+  const ours = useFacts(mine.offer);
+  const turn = myTurn(trade, me);
+  const feast = useFeast(trade, me);
+  const [note, setNote] = useNote(trade, me);
+  const [doing, setDoing] = useState<'nod' | 'leave' | null>(null);
+  useAwake(turn === 'answer' || turn === 'nod' || turn === 'wait');
+
+  /** give and get = the two that are drawn in this moment. A newer answer may already know somebody whom nobody here has looked at. */
+  async function nod(give: OfferedCreature, get: OfferedCreature): Promise<void> {
+    const yes = await ask({
+      title: t('trade.honest.title'),
+      text: t('trade.honest.text', { mine: ours.name, theirs: theirs.name, name }),
+      picture: (
+        <Moves
+          size={64}
+          moves={[
+            { offer: give, to: avatar },
+            { offer: get, to: own },
+          ]}
+        />
+      ),
+      yes: { label: t('trade.nod'), icon: 'thumbs' },
+      no: { label: t('trade.honest.notYet'), icon: 'sign-close', kind: 'secondary' },
+    });
+    if (!yes) return;
+    setDoing('nod');
+    setNote(null);
+    try {
+      const now = await trading.nod(trade.id, get.uid);
+      if (myTurn(now, me) !== 'over') feel.success();
+    } catch (error) {
+      feel.softNo();
+      setNote(isConflict(error) ? t('trade.changed') : refusal(t, error, name));
+    } finally {
+      setDoing(null);
+    }
+  }
+  async function leave(): Promise<void> {
+    setDoing('leave');
+    setNote(null);
+    try {
+      await trading.leave(trade);
+      toast({ text: t('trade.line.cancelled'), icon: 'trade', key: 'trade' });
+      onBack();
+    } catch (error) {
+      feel.softNo();
+      // both have moved a moment ago. The table shows it by now
+      if (!isConflict(error)) setNote(refusal(t, error, name));
+      setDoing(null);
+    }
+  }
+
+  const sentence = feast.on
+    ? t('trade.arrived', { species: theirs.name })
+    : t(`trade.line.${lineOf(trade, me)}`, { name, species: theirs.name });
+  useSaid(sentence);
+  const acts = turn === 'answer' || turn === 'nod';
+  // on a very small phone the hands and two buttons need all the room, and the big button says the same
+  const quiet = acts && height < 640;
+  const button = width < 360 ? styles.whole : styles.half;
+  const { offer } = other;
+  return (
+    <Page
+      title={t('trade.title')}
+      icon="trade"
+      ground="paper"
+      onBack={onBack}
+      testID={`table-${turn}`}
+      footer={
+        feast.on ? (
+          <Arrived uid={feast.uid} onBack={onBack} />
+        ) : turn === 'over' ? (
+          <Button label={t('common.button.ok')} icon="sign-check" size="big" wide onPress={onBack} testID="ok" />
+        ) : (
+          <>
+            {note ? <Note text={note} /> : null}
+            {/* the way out is as large as the way on, and it is always there */}
+            <View style={width < 360 ? styles.stacked : styles.beside}>
+              <Button
+                label={t('trade.notThisTime')}
+                icon="sign-close"
+                kind="secondary"
+                size="big"
+                busy={doing === 'leave'}
+                disabled={doing === 'nod'}
+                onPress={() => void leave()}
+                style={button}
+                testID="not-this-time"
+              />
+              {turn === 'answer' ? (
+                <Button
+                  label={t('trade.answer')}
+                  icon="sign-plus"
+                  size="big"
+                  disabled={doing !== null}
+                  onPress={onChoose}
+                  style={button}
+                  testID="choose"
+                />
+              ) : turn === 'nod' ? (
+                <Button
+                  label={t('trade.nod')}
+                  icon="thumbs"
+                  size="big"
+                  busy={doing === 'nod'}
+                  disabled={doing === 'leave' || !theirs.known || !ours.known}
+                  onPress={() => mine.offer && offer && void nod(mine.offer, offer)}
+                  style={button}
+                  testID="nod"
+                />
+              ) : null}
+            </View>
+          </>
+        )
+      }
+    >
+      <Lights trade={trade} />
+      {quiet ? null : (
+        <Words kind="heading" align="center" accessibilityLiveRegion="polite" testID="sentence">
+          {sentence}
+        </Words>
+      )}
+      <TwoHands
+        other={{ name, avatar, offer, nodded: other.confirmed }}
+        mine={{ name: t('family.you'), avatar: own, offer: mine.offer, nodded: mine.confirmed }}
+        swapped={feast.on}
+        onChoose={turn === 'answer' && !doing ? onChoose : undefined}
+      />
+      {turn === 'over' ? null : (
+        <View style={styles.below}>
+          {offer && !theirs.known ? (
+            <Words kind="strong" align="center" testID="newer">
+              {t('trade.newer')}
+            </Words>
+          ) : null}
+          {turn === 'answer' && trade.wants ? <Wish speciesId={trade.wants} name={name} /> : null}
+          <Words kind="label" color="soft" align="center" testID="until">
+            {t('trade.until', { day: t.date(trade.expiresAt) })}
+          </Words>
+        </View>
+      )}
+    </Page>
+  );
+}
+
+/** Whom the other one would like. It is a wish and nothing else: anybody may be the answer. */
+function Wish({ speciesId, name }: { speciesId: string; name: string }) {
+  const t = useText();
+  const species = useGame((g) => g.content.speciesById.get(speciesId));
+  if (!species) return null;
+  return (
+    <View style={styles.wish} testID="wish">
+      <Portrait species={species} size={44} />
+      <Words style={styles.words}>{t('trade.wish', { name, species: species.name })}</Words>
+    </View>
+  );
+}
+
+/** Whoever has moved in can be looked at, as soon as this phone knows it. */
+function Arrived({ uid, onBack }: { uid: string | null; onBack(): void }) {
+  const t = useText();
+  if (!uid) return <Button label={t('trade.lovely')} icon="heart" size="big" wide onPress={onBack} testID="lovely" />;
+  return (
+    <>
+      <Button
+        label={t('trade.look')}
+        icon="sign-search"
+        size="big"
+        wide
+        onPress={() => {
+          onBack();
+          nav.push('creature', { uid });
+        }}
+        testID="look"
+      />
+      <Button label={t('trade.lovely')} icon="heart" kind="quiet" wide onPress={onBack} testID="lovely" />
+    </>
+  );
+}
+
+/** A note belongs to the table as it was. Whoever is exchanged for somebody else while this player looks is never exchanged in silence. */
+function useNote(trade: TradeInfo, me: string) {
+  const t = useText();
+  const [note, setNote] = useState<string | null>(null);
+  const there = sidesOf(trade, me).other.offer?.uid;
+  const changed = t('trade.changed');
+  const last = useRef({ status: trade.status, there });
+  useEffect(() => {
+    const before = last.current;
+    last.current = { status: trade.status, there };
+    if (before.there && there && before.there !== there) {
+      feel.softNo();
+      setNote(changed);
+    } else if (before.status !== trade.status) setNote(null);
+  }, [trade.status, there, changed]);
+  return [note, setNote] as const;
+}
+
+/**
+ * Both have changed hands while this player looks: they hop over, and somebody has moved in. Whoever opens the page later finds one line
+ * in the list instead, and no feast that is over already.
+ */
+function useFeast(trade: TradeInfo, me: string): { on: boolean; uid: string | null } {
+  const [watched] = useState(() => myTurn(trade, me) !== 'over');
+  const [before] = useState(() => new Set(Object.keys(useGame.getState().player.creatures)));
+  const on = watched && trade.status === 'done';
+  const speciesId = sidesOf(trade, me).other.offer?.speciesId ?? '';
+  const uid = useGame((g) => (on ? movedIn(g.player.creatures, before, speciesId) : null));
+  useEffect(() => {
+    if (!on) return;
+    const timer = setTimeout(() => {
+      services.audio.play('trade-done');
+      services.haptics.play('success');
+      playFx('confetti');
+    }, HOPS_MS);
+    return () => clearTimeout(timer);
+  }, [on]);
+  return { on, uid };
+}
+
+const styles = StyleSheet.create({
+  beside: { flexDirection: 'row', gap: SPACE.medium },
+  // the big step stays on top
+  stacked: { flexDirection: 'column-reverse', gap: SPACE.small },
+  half: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
+  whole: { alignSelf: 'stretch' },
+  below: { gap: SPACE.small, alignItems: 'center' },
+  wish: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
+  words: { flexShrink: 1 },
+});

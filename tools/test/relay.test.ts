@@ -2,7 +2,7 @@
  * Two accounts, one after the other and at the same time, with the real tools and a real git.
  * This is what has to work on the day when somebody is cut off in the middle of a sentence.
  */
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFile, execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -77,6 +77,13 @@ function account(name: string) {
     folder,
     put,
     read: (file: string) => (existsSync(join(folder, file)) ? readFileSync(join(folder, file), 'utf8') : null),
+    /** Begins a command and goes on, as two people in two places do. */
+    start: (tool: string, ...args: string[]) =>
+      new Promise<{ ok: boolean; says: string }>((resolve) => {
+        execFile(process.execPath, [`tools/${tool}.mjs`, ...args], { cwd: folder, env }, (problem, stdout, stderr) =>
+          resolve({ ok: !problem, says: `${stdout}${stderr}` }),
+        );
+      }),
     /** The commands of the real tools: what they say and whether they worked. */
     run: (tool: string, ...args: string[]) => {
       const { status, stdout, stderr } = spawnSync(process.execPath, [`tools/${tool}.mjs`, ...args], {
@@ -125,8 +132,13 @@ describe('when an account is cut off', () => {
     'the next one finds everything, even half a sentence, and goes on',
     () => {
       const first = account('a');
-      expect(first.run('tasks', 'take', 'T-001', '--by', '2026-12-29-a').says).toMatch(/is your page now/);
-      expect(first.run('save').says).toMatch(/is on GitHub, 2 files/);
+      expect(first.run('tasks', 'take', 'T-001', '--by', '2026-12-29-a').says).toMatch(
+        /is your page now[\s\S]*T-001 is yours, and everybody can see it/,
+      );
+      expect(onGitHub('tasks/T-001-dig.md')).toMatch(/^status: taken\nsince: .*\nby: 2026-12-29-a$/m);
+      expect(onGitHub('docs/journal/2026-12-29-a.md'), 'the new page').not.toBeNull();
+      expect(first.run('save').says, 'nothing is left to say').toMatch(/no news/);
+      expect(git(first.folder, 'status', '--porcelain')).toBe('');
       expect(checks(), 'a task and a page need no compiler').toBe(0);
 
       first.put('docs/journal/2026-12-29-a.md', '# The well\n\n## Next\n1. T-001: the rope.\n');
@@ -184,14 +196,82 @@ describe('when an account is cut off', () => {
 
 describe('when two accounts work at the same time', () => {
   it(
-    'only one of them gets a task',
+    'only one of them gets a task, also when they ask in the same second',
+    async () => {
+      const all = ['a', 'b', 'c'].map((letter) => ({ letter, of: account(letter) }));
+      const asked = await Promise.all(
+        all.map(({ letter, of }) => of.start('tasks', 'take', 'T-001', '--by', `2026-12-29-${letter}`)),
+      );
+      expect(asked.filter(({ ok }) => ok)).toHaveLength(1);
+      const winner = all[asked.findIndex(({ ok }) => ok)]!.letter;
+      expect(onGitHub('tasks/T-001-dig.md')).toContain(`by: 2026-12-29-${winner}`);
+      for (const [i, { ok, says }] of asked.entries()) {
+        if (ok) continue;
+        expect(says).toMatch(new RegExp(`T-001 is taken by 2026-12-29-${winner}, last sign 0 minutes ago`));
+        // nothing is left of the attempt, neither here nor there
+        expect(git(all[i]!.of.folder, 'status', '--porcelain')).toBe('');
+        expect(onGitHub(`docs/journal/2026-12-29-${all[i]!.letter}.md`)).toBeNull();
+      }
+    },
+    SLOW,
+  );
+
+  it(
+    'one of them can take a task while the folder is full of other things, and keeps all of them',
+    () => {
+      const [one, other] = [account('a'), account('b')];
+      one.put('src/one.ts', '1\n');
+      one.put('src/user.ts', 'one says\n');
+      one.run('save');
+      // the same line in both hands: this folder cannot be saved, and nobody else has its commit
+      other.put('src/user.ts', 'other says\n');
+      expect(other.run('save')).toMatchObject({ ok: false });
+      other.put('tasks/T-001-dig.md', `${task('T-001', '', 'live//v1/ws')}\n## Seen from outside\nStones.\n`);
+      const taken = other.run('tasks', 'take', 'T-001', '--by', '2026-12-29-b', '--trailer', 'Signed-off-by: b');
+      expect(taken.says).toMatch(/T-001 is yours, and everybody can see it/);
+      expect(git(GITHUB, 'log', '-1', '--format=%s|%(trailers:key=Signed-off-by,valueonly)', 'shared').trim()).toBe(
+        'T-001: 2026-12-29-b begins|b',
+      );
+      expect(git(GITHUB, 'show', '--name-only', '--format=', 'shared').trim().split('\n')).toEqual([
+        'docs/journal/2026-12-29-b.md',
+        'tasks/T-001-dig.md',
+      ]);
+      expect(other.read('src/user.ts')).toBe('other says\n');
+      expect(other.read('tasks/T-001-dig.md')).toMatch(/by: 2026-12-29-b[\s\S]*Stones\.[\s\S]*Just started\./);
+    },
+    SLOW,
+  );
+
+  it(
+    'nobody writes into the page of somebody else, or begins what is finished',
     () => {
       const [one, other] = [account('a'), account('b')];
       one.run('tasks', 'take', 'T-001', '--by', '2026-12-29-a');
+      expect(other.run('tasks', 'take', 'T-001', '--by', '2026-12-29-a').says).toMatch(
+        /docs\/journal\/2026-12-29-a\.md is on GitHub already: take the next letter/,
+      );
+      one.put('apps/server/src/live.ts', "router.live('/v1/ws');\n");
+      one.run('tasks', 'done', 'T-001');
       one.run('save');
-      const late = other.run('tasks', 'take', 'T-001', '--by', '2026-12-29-b');
-      expect(late).toMatchObject({ ok: false });
-      expect(late.says).toMatch(/Somebody has just changed T-001: git pull/);
+      expect(other.run('tasks', 'take', 'T-001', '--by', '2026-12-29-b')).toMatchObject({ ok: false });
+      expect(onGitHub('tasks/T-001-dig.md')).toContain('status: done');
+    },
+    SLOW,
+  );
+
+  it(
+    'without a network a task is taken here, and says so',
+    () => {
+      const one = account('a');
+      git(one.folder, 'remote', 'set-url', 'origin', join(world, 'nowhere'));
+      const alone = one.run('tasks', 'take', 'T-001', '--by', '2026-12-29-a');
+      expect(alone).toMatchObject({ ok: true });
+      expect(alone.says).toMatch(/GitHub did not answer[\s\S]*Before you begin: npm run save/);
+      expect(one.read('tasks/T-001-dig.md')).toMatch(/by: 2026-12-29-a[\s\S]*Just started\./);
+      expect(one.read('docs/journal/2026-12-29-a.md')).not.toBeNull();
+
+      git(one.folder, 'switch', '--quiet', '-c', 'my-own');
+      expect(one.run('tasks', 'take', 'T-001', '--by', '2026-12-29-a').says).toMatch(/You are on "my-own"/);
     },
     SLOW,
   );

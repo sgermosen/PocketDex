@@ -21,7 +21,7 @@ const run = promisify(execFile);
 
 /** Addresses that begin at the root of a web server become addresses beside the page, so that the files can lie in any folder. */
 export const beside = (text: string): string =>
-  text.replaceAll(/(["'`])\/(assets|viro)\//g, '$1./$2/').replaceAll(/`\/(\$\{file\}`)/g, '`./$1');
+  text.replaceAll(/(["'`])\/(assets|viro)\//g, '$1./$2/').replaceAll(/(=>\s*`)\/(\$\{\w+\}`)/g, '$1./$2');
 
 /** These travel in packs and are asked for by name: "./assets/…/snoozle.0c5e….webp" becomes window.files["0c5e1b2a.webp"]. Letters stay files. */
 const PACKED = /\.(webp|png|glb|data)$/;
@@ -127,7 +127,7 @@ async function sounds(pairs: ReadonlyArray<readonly string[]>): Promise<void> {
 
 async function build(folder: string): Promise<void> {
   rmSync(folder, { recursive: true, force: true });
-  const { status } = spawnSync(process.execPath, ['scripts/harness.mjs', 'export', '--output-dir', folder], {
+  const { status } = spawnSync(process.execPath, ['scripts/harness.mjs', 'play', '--output-dir', folder], {
     cwd: at('../../apps/mobile'),
     stdio: 'inherit',
     env: { ...process.env, EXPO_PUBLIC_API_URL: 'https://offline.invalid' },
@@ -166,7 +166,7 @@ async function build(folder: string): Promise<void> {
   for (const file of noises) rmSync(join(folder, names.get(file)!));
   for (const [file, name] of names)
     if (!PACKED.test(name) && extname(file) === extname(name)) renameSync(join(folder, file), join(folder, name));
-  // the version for tests is written for people who look for a mistake: three times as long
+  // Expo has made it short already, this takes away the rest of what only people read
   const { code } = await transform(long, { minify: true, legalComments: 'eof', target: 'es2022' });
   const game = `game-${sum(code)}.js`;
   writeFileSync(join(folder, game), code);

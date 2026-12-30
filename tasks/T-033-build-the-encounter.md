@@ -81,10 +81,10 @@ should talk while they do it. Nothing depends on luck, and nothing can be lost.
 
 ## Done when
 - [x] Unit tests: every way through `beats.ts`, including wrong face, slip, ready in round 1, restart in each phase; the ten shapes drawn perfectly, shaky and as another shape; both halves of all ten duets
-- [ ] e2e, starting with `outing.start`, `const id = g.call('snoozle')`, `purify.start` with `{ from: { kind: 'personal', id }, mode: 'steps' }`, `g.nav.push('encounter')`: win; wrong face; prickly charm; slip (last round on the screen); later; reopened in each phase; duet; big buttons
+- [x] e2e, starting with `outing.start`, `const id = g.call('snoozle')`, `purify.start` with `{ from: { kind: 'personal', id }, mode: 'steps' }`, `g.nav.push('encounter')`: win; wrong face; prickly charm; slip (last round on the screen); later; reopened in each phase; duet; big buttons
 - [x] `e2e/support/meet.ts` has `drawRibbon(game, seal)` (mouse along `SEAL_PATHS`) and `drawDuet(game, seal)` (two fingers with `Input.dispatchTouchEvent`, as `game.hold` in `e2e/support/game.ts` does it). T-030 and T-038 use them
-- [ ] Pictures of every beat, `little` and `explorer`, also `small` and `tablet`, in both languages; meet, colours and card with `stage: true`; looked at
-- [ ] The encounter asks people to stand still like the globe does (`calm` of the world store): then the mark (G24) goes from row 9.2 of `docs/legal/RELEASE_CHECKLIST.md`, and G24 in `docs/COMPLIANCE.md` is done
+- [x] Pictures of every beat, `little` and `explorer`, also `small` and `tablet`, in both languages; meet, colours and card with `stage: true`; looked at
+- [x] The encounter asks people to stand still like the globe does (`calm` of the world store): then the mark (G24) goes from row 9.2 of `docs/legal/RELEASE_CHECKLIST.md`, and G24 in `docs/COMPLIANCE.md` is done
 - [ ] `npm run check` is green
 
 ## Seen from outside
@@ -118,7 +118,8 @@ The meeting waits while somebody walks on (`StandStill.tsx`), G24 is written int
 
 **Missing:** `npm run check` at the end.
 
-**Next step:** look at `stand-still.small` in `.shots/encounter/` once more (the sign has moved above the friend's head there), play the tests of the ribbon again because its pieces changed, then `npm run check`.
+**Next step:** play the five tests again that were green before the last change of the card and of `Covered` (04:00 UTC): a new friend, a face that does not fit, the little walk, closed and opened again, somebody who is known. All others are green since
+then. Then `npm run check`.
 
 **From T-048:** `RibbonStroke` now knows the ribbons of the wardrobe (`look={ribbonLook(style)}`). The board does not hand it on yet: that is [T-175](T-175-tie-the-own-ribbon-around-a-friend.md), after this task, so that nobody writes in your files.
 

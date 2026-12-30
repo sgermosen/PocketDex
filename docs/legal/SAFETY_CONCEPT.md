@@ -58,12 +58,12 @@ What can go wrong when families walk with our game, what we do about it, and who
 
 | Way | Protection | State |
 |---|---|---|
-| Look for a child in the game | No search, no list, no map of others. A friend needs a code **and the yes of a grown-up on both sides**. Until the grown-ups of whoever asks have agreed, the other family does not even see that somebody asked. Everybody can end it at any time, also the grown-up for the child, and then nothing arrives any more | Built, without screens |
-| Pretend to be a child, or ask again and again | The question to the grown-up shows no age, because anybody can lie about it. It says: *"Please say yes only if you know this family."* The same person can be asked at most three times a week, and no message tells a child that somebody waits | Built, without screens |
+| Look for a child in the game | No search, no list, no map of others. A friend needs a code **and the yes of a grown-up on both sides**. Until the grown-ups of whoever asks have agreed, the other family does not even see that somebody asked. Everybody can end it at any time, also the grown-up for the child, and then nothing arrives any more | Built |
+| Pretend to be a child, or ask again and again | The question to the grown-up shows no age, because anybody can lie about it. It says: *"Please say yes only if you know this family."* The same person can be asked at most three times a week, and no message tells a child that somebody waits | Built |
 | Wait where children play | Every family has other places, made with a secret number. We do not know them either | Built |
-| Write to a child | No text. Twelve fixed pictures, only between approved friends | Built, without screens |
+| Write to a child | No text. Twelve fixed pictures, only between approved friends | Built |
 | Learn a real name | Names come from lists. Names of creatures are free text and **must never leave the family** | **G23** |
-| Learn where home is | The code for a second phone contains the place of the globe. It is only shown in the grown-ups' area. Next to it: *"This code knows where your globe is. Only let phones of your family scan it, and take no photo of it."* | Designed. Sentence missing |
+| Learn where home is | The code for a second phone contains the place of the globe. It is only shown in the grown-ups' area. Next to it: *"This code knows where your globe is. Only let phones of your family scan it, and take no photo of it."* It covers itself as soon as another page or another app is in front | Built |
 | A family member who must not know where the child is | The report shows **how far and how long, never where**. One grown-up cannot put the other one out of the family; today only our support can stop an access (*Players → Suspend*). Letters from courts go to the lawyer | Built |
 | Push a child into a trade or a purchase | Children trade inside the family only, unless a grown-up allows friends. A grown-up says yes to each trade. Purchases are off and never visible to a child | Trades: designed |
 

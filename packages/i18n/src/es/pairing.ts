@@ -14,7 +14,11 @@ export const pairing = {
     text: 'Allí está en {family}, {grownUps}, {phones}.',
   },
 
-  letter: { title: 'Primero abre nuestra carta' },
+  letter: {
+    title: 'Primero abre nuestra carta',
+    onTitle: '¿Seguimos con el otro teléfono?',
+    onText: 'Tu dirección está confirmada. Ahora puedes añadir a un menor o invitar a otro adulto.',
+  },
 
   who: {
     title: '¿Quién va a jugar en el otro teléfono?',

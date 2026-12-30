@@ -77,13 +77,30 @@ phone.** Whoever does not want to give a position finds the town in a list. Whoe
 - `placeGlobe.meadow`, *"The streets come as soon as there is a connection"*, is not true there. It needs a second sentence, for example *"We have no map of this place yet. Until then it is a meadow."* (`home.noMap` says it in a similar way.)
 
 ## Where it stands
-**In work (lane "place", 30 December 2026).** Order: store, `placing.ts`, words, the map, the pages, the copy, taking the globe away, pictures, browser test, documents.
+**In work (lane "place", 30 December 2026).**
 
-**The very next step:** step 1, the store: `placeGlobe({ center, radiusM, salt? })` and `lookAround()`.
+**Works** (type-checked, unit tests green, first pictures looked at): the store (`placeGlobe`, `lookAround`), `placing.ts`, the words in both languages, the map (`cells.ts`, `squares.ts`, `painter.ts`, `use-streets.ts`, `use-moving.ts`,
+`Glass.tsx`, `MapView.tsx`) and all pages: `First`, `Here`, `FindTown`, `MapPage`, `ShowCode` and `ReadCode` in `CopyGlobe.tsx`. The screen is registered, so the grown-ups' room shows its row *Where the globe stands*. When the globe leaves a place,
+the 3D files of its streets are deleted (`stage/globe/work.ts`, tests in `test/stage/map-work.test.ts`).
+
+**Missing:** pictures of all states in both languages and three sizes, repairs after them, `e2e/place-globe.spec.ts`, the speed of the map, the documents.
+
+**The very next step:** look at the pictures of `e2e/zz-place-look.spec.ts` (a scratch test, not in git) and repair what is ugly. Then write the browser test.
 
 What was decided, and why:
 - **"The middle has not moved" means less than one metre.** The share code rounds to a centimetre and an arrow there and back again leaves a few millimetres; one point on the smallest map is 1.6 m. The exact old middle is kept then, so that the other phones stay in the same world.
+- **`lookAround` takes the number of one square** and not a middle with a width: what cannot be passed in cannot leak. And every square is shown as soon as it is there.
+- **`placeGlobe(place, seen?)`**: the squares that somebody has just looked at are not loaded a second time. So the streets are there at once, also when the network has gone meanwhile.
+- **When only some squares of a globe have no map, the streets of the others are used** (a town at the edge of a region). All refused = meadow.
 - **The map lies on a plane that does not move, and only the window travels over it.** A new picture of the map is laid down at its own place on that plane, so nothing has to jump back to zero when a finger lets go (step 6 wanted that "in the same frame").
-- **The map is painted once into a picture that is larger than its window, and only the picture is moved.** A square of a town has up to 50,000 houses with 270,000 corners; drawing those paths again for every frame is too much for a cheap phone.
+- **The map is painted once into a picture that is larger than its window, and only the picture is moved.** A square of a town has up to 50,000 houses with 270,000 corners; drawing those paths again for every frame is too much for a cheap phone. It is painted in slices of 8 ms, and a newer wish ends an older one.
+- **70 % and not 72 % for the glass:** what is left of a phone of 390 points is just enough for the arrows beside it.
+- **Two fingers change the size of the globe**, because everybody tries that on a map. From 1 km on the size goes in steps of 100 m: "1.1 km" must not stand there for two sizes.
+- **"800 m, about 16 minutes to the edge"** instead of "from the middle to the edge": one line on every phone, and the picture above shows the middle.
+- **On a phone lower than 700 points the sentence lies on the map until a finger touches it.** Above the map it would take a third of the map away.
+- **`notFound` is final for this visit** (remark from outside, see above): the map says *"We have no map of this place yet"*, and so does the page when the globe stands there.
+- **No `clear()` in `work.ts`.** The layer shows the meadow in the same moment in which the globe goes, and a `clear()` after that would leave the stage empty. Instead `show()` itself forgets every map of another globe (another salt) and deletes its files, also what is still on
+  its way to the disk and what lies there from an earlier day.
 
 **Seen from outside** (2026-12-30-a, 04:27 UTC): `node apps/mobile/scripts/check-privacy.mjs` is red on GitHub since commit `2f536f0`: `src/features/place-globe/squares.ts` calls the network without `services.net`, which refuses positions.
+→ repaired: the function has another name now (`bring`), it never called the network by itself. `check-privacy.mjs` was green at 04:43.

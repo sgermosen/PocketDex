@@ -3,7 +3,7 @@
  * apps. Whatever comes first, at the end every account is exactly what the log says, nobody who is switched off is still
  * in, an owner is left, and no two requests have waited for each other. On a real PostgreSQL they overlap:
  *
- *   ROUNDS=300 TEST_DATABASE_URL=... npx vitest run --project server console/storm
+ *   ROUNDS=300 SEED=7 TEST_DATABASE_URL=... npx vitest run --project server console/storm
  */
 import { ADMIN_ROLES, MINUTE, Rng } from '@game/core';
 import { afterAll, beforeAll, expect, it } from 'vitest';
@@ -16,6 +16,7 @@ import type { Change } from './support.ts';
 import { change, signIn } from './support.ts';
 
 const ROUNDS = Number(process.env['ROUNDS'] ?? 25);
+const SEED = Number(process.env['SEED'] ?? 20270310);
 const AT_ONCE = 12;
 
 interface Person extends Colleague {
@@ -32,7 +33,7 @@ beforeAll(async () => {
 afterAll(() => world?.close());
 
 it('leaves every account as the log says after a storm of requests', async () => {
-  const rng = new Rng(20270310);
+  const rng = new Rng(SEED);
   const pick = <T>(list: readonly T[]): T => list[rng.int(0, list.length - 1)]!;
   const people: Person[] = [];
   for (const role of ['owner', 'owner', 'owner', 'editor', 'support', 'viewer'] as const) {
@@ -139,7 +140,8 @@ it('leaves every account as the log says after a storm of requests', async () =>
   }
   expect(team.filter(({ role, disabled }) => role === 'owner' && !disabled).length).toBeGreaterThan(0);
 
-  // it was a storm: everything has worked, and everything was refused
-  for (const what of ['login', 'password', 'app', 'change'])
-    expect([...heard.keys()].filter((key) => key.startsWith(what)).length, what).toBeGreaterThan(1);
+  // it was a storm: each of these has worked, and many others came too late
+  const answers = [...heard.keys()];
+  for (const what of ['login', 'logout', 'password', 'app', 'change']) expect(answers).toContain(`${what} 200`);
+  expect(answers.filter((answer) => !answer.endsWith(' 200')).length).toBeGreaterThan(3);
 });

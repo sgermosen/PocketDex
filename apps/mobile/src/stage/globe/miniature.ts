@@ -31,6 +31,8 @@ export interface Hill extends Pond {
 }
 export interface Miniature {
   home: Stand;
+  /** In front of the door: here the friend of the family waits for the next walk. */
+  friend: Stand;
   pieces: Piece[];
   pond: Pond;
   hills: Hill[];
@@ -47,7 +49,8 @@ const INSIDE = 0.93;
 
 type Spot = readonly [x: number, z: number, tall: number, room: number, turn: number];
 const HOME: Spot = [-0.42, -0.06, 0.47, 0.25, 24];
-const LANDMARK: Spot = [0.09, -0.5, 0.68, 0.3, 0];
+const FRIEND: Spot = [-0.41, 0.36, 0.17, 0.1, 12];
+const LANDMARK: Spot = [0.09, -0.5, 0.7, 0.34, 0];
 /** On the hill at the right, below it, and at the front. */
 const THINGS: readonly Spot[] = [
   [0.61, -0.4, 0.36, 0.17, -30],
@@ -76,7 +79,7 @@ const LANTERN: V3 = [-0.52, 0, 0.5];
 const ROOF: V3 = [0, 0.84, -0.02];
 
 const HILLS: readonly Hill[] = [
-  { x: 0.12, z: -0.5, radius: 0.37, high: 0.085 },
+  { x: 0.12, z: -0.5, radius: 0.39, high: 0.085 },
   { x: 0.63, z: -0.4, radius: 0.185, high: 0.05 },
   { x: -0.55, z: -0.55, radius: 0.15, high: 0.06 },
 ];
@@ -218,7 +221,7 @@ export function miniatureOf(realm: Pick<RealmDef, 'id' | 'props'>): Miniature {
     { wide: 0.1, line: main.map(onGround) },
     { wide: 0.06, line: lane.map(onGround) },
   ];
-  return { home, pieces, pond, hills, paths, ground };
+  return { home, friend: stand(FRIEND), pieces, pond, hills, paths, ground };
 }
 
 /** Box around a model that is one unit high. */

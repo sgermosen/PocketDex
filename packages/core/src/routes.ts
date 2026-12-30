@@ -151,7 +151,8 @@ export interface ApiRoutes {
   'GET /v1/trades': { reply: TradeInfo[] };
   'POST /v1/trades': { body: CreateTradeRequest; reply: TradeInfo };
   'POST /v1/trades/:id/answer': { body: { giveUid: string }; reply: TradeInfo };
-  'POST /v1/trades/:id/confirm': { reply: TradeInfo };
+  /** getUid: who lay on the other side when this player nodded. Somebody else lies there now: conflict. */
+  'POST /v1/trades/:id/confirm': { body: { getUid: string }; reply: TradeInfo };
   'DELETE /v1/trades/:id': { reply: Ok };
   'GET /v1/approvals': { reply: ApprovalInfo[] };
   'POST /v1/approvals/:id': { body: { approve: boolean }; reply: Ok };

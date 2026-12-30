@@ -14,7 +14,7 @@ import Animated, {
 import Svg, { Circle, Defs, Ellipse, G, Path, RadialGradient, Stop } from 'react-native-svg';
 import { colours, Icon, mix, SPRING, useTheme } from '../../ui/index.ts';
 import type { Size } from './placing.ts';
-import { GLASS_SHARE } from './placing.ts';
+import { glassOf } from './placing.ts';
 
 export interface GlassProps extends Size {
   /** Share of the way to the edge at which the globe ends already for a player with rules of its own. */
@@ -34,7 +34,7 @@ export const LANDS_MS = LIFT_MS + 210;
 
 export function Glass({ width, height, own, held, stands }: GlassProps) {
   const { calm } = useTheme();
-  const r = (Math.min(width, height) * GLASS_SHARE) / 2;
+  const r = glassOf(Math.min(width, height)) / 2;
   /** 0 = held over the map, 1 = it stands. */
   const there = useSharedValue(stands === 'already' ? 1 : 0);
   const lift = useSharedValue(0);
@@ -44,7 +44,8 @@ export function Glass({ width, height, own, held, stands }: GlassProps) {
       there.value = 0;
       return;
     }
-    if (stands === 'already') return;
+    // whoever comes back from another screen does not see it come down once more
+    if (stands === 'already' || there.value === 1) return;
     there.value = withDelay(calm ? 0 : LIFT_MS, withTiming(1, { duration: 320 }));
     if (calm) return;
     lift.value = withSequence(

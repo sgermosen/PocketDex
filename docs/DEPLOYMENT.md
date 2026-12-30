@@ -48,10 +48,19 @@ docker compose -f infra/compose.test.yml down
 
 **1.3 On your own phone**
 
-You need a Mac with Xcode (iPhone) or Android Studio (Android), a cable, and the server from 1.1 running. Phone and laptop are in the same Wi-Fi.
+_An Android phone without a computer, five minutes._ GitHub builds the real app and keeps it for 90 days:
+
+1. Open this project on github.com in the browser of the phone and sign in. Without an account at GitHub there is nothing to download.
+2. _Actions → Native apps_, then the newest run with a **green** tick (the grey ones have built nothing), and at its end _Artifacts → mirabrilla-android_.
+3. Unpack the file on the phone and open the `.apk` that lies in it. The phone asks whether the browser may install apps: allow it, and take that back afterwards. It may also warn because it does not know who made this app.
+4. This app has no server. Everybody plays as a guest, with what lies inside of it: the first globe with its friends, _Steps_ and _From the sofa_, but no family, no shop and no real streets.
+5. A newer one from GitHub goes over it, and what was played stays. The app from a store cannot be installed over it, because it has another signature: remove this one first. What was played in it is gone then.
+
+_An iPhone, or an app with a server._ You need a cable and a Mac with Xcode (iPhone) or Android Studio (Android), and phone and laptop in the same Wi-Fi.
 
 ```bash
 node tools/bundle-assets.mjs                            # puts the first models and all sounds into the app
+npm run dev -- server                                   # stays open. The rest in a second window
 cd apps/mobile
 export APP_VARIANT=development                          # own name and icon place, next to the app from the store
 export EXPO_PUBLIC_API_URL=http://192.168.0.10:8787     # the address of your laptop
@@ -59,6 +68,8 @@ npx expo run:ios --device        # or: npx expo run:android --device
 ```
 
 **Do not walk with the _live map_ yet.** This server draws an invented town, and its paths lead across real streets. _Steps_ and _From the sofa_ are fine. Real maps: 2.5.
+
+Which app is good for what, and what to look at with a phone in the hand: [the app on a real phone](../apps/mobile/README.md).
 
 ## 2. Staging in one evening
 
@@ -237,7 +248,8 @@ own computer. It holds no secret and needs none.
 **Every half year** the same with a new extract: step 6, then 2 to 5 with `--older 150` at the end of the long line in step 3. It makes every square again that is older than 150 days. Did the notes of a version say
 that the maps have to be made again? Then `--older 0`.
 
-**Nobody has done this with a real country yet.** The way itself is rehearsed after every push with an invented island (`infra/test-maps.sh`), but these numbers are missing. Whoever makes a country writes them down:
+**Nobody has done this with a real country yet.** The way itself is rehearsed after every push with an invented island (`infra/test-maps.sh`), but these numbers are missing. Whoever makes a country writes them down
+(`docker stats --no-stream` while it works, `docker system df -v`, `ls -lh ireland.tar`):
 
 | Country | Squares             | Hours for reading | Hours for the squares | Memory | Disk | Size of the `.tar` | Day |
 | ------- | ------------------- | ----------------- | --------------------- | ------ | ---- | ------------------ | --- |
@@ -437,6 +449,7 @@ The profile `preview` makes an app for staging that you can install without a st
 ### If a store refuses the live map
 
 Build the same version with `LOCATION=off` (way B: `export LOCATION=off`, way C: profile `production-without-location`). This app never asks for the position. Everything else stays.
+Each run of _Native apps_ proves for Android that no library brings the question back (job _Android without the position_).
 
 ### What the stores ask while you upload
 
@@ -599,6 +612,7 @@ For the first launch. What has to be true for **every** version is in the [relea
 | --------------- | ----------------------------------------------- | ------------------------------------------------------------------------ |
 | Now             | Uploads need Xcode 26 and the iOS 26 SDK        | [Apple][apple-upcoming]                                                  |
 | Now             | Uploads need target API level 36                | [Google][play-target]                                                    |
+| Now             | Android libraries fit memory pages of 16 KB     | [Google][play-pages]. Every build checks it                              |
 | 1 January 2027  | California: age signals of the operating system | [Research 02](research/02-child-privacy-and-store-policy.md). **Lawyer** |
 | 12 January 2027 | Apple asks "Shared location". Answer: no        | [Age rating](store/AGE_RATING.md)                                        |
 | 27 January 2027 | Google wants a declaration for precise location | [Research 02](research/02-child-privacy-and-store-policy.md)             |
@@ -660,7 +674,8 @@ They never stand in this repository.
 - The help pages of Google (`support.google.com`, `developers.google.com`) could not be opened from this computer. What stands here about them comes from search results and
   needs one look by a person.
 - No map of a real country was made: `download.geofabrik.de` could not be opened from this computer. What 2.5 says about its pages and addresses needs one look, and the numbers in the table are missing.
-- No app was built or sent here, and nothing was uploaded to Expo. Sections 1.3, 2.3 and 4 follow the files of the app and the documentation.
+- Both apps are built and started on machines of GitHub, on an emulator and on a simulator. Nobody has held one on a real phone yet, nothing was sent to a store and nothing was uploaded to Expo. What
+  sections 1.3, 2.3 and 4 say about phones, cables and consoles follows the files of the app and the documentation. The clicks on the phone in 1.3 and the page about 16 KB come from memory.
 
 [enroll]: https://developer.apple.com/programs/enroll/
 [apple-agreements]: https://developer.apple.com/help/app-store-connect/manage-agreements/sign-and-update-agreements/
@@ -686,6 +701,7 @@ They never stand in this repository.
 [play-users]: https://support.google.com/googleplay/android-developer/answer/9844686
 [play-products]: https://support.google.com/googleplay/android-developer/answer/1153481
 [play-target]: https://support.google.com/googleplay/android-developer/answer/11926878
+[play-pages]: https://developer.android.com/guide/practices/page-sizes
 [play-staged]: https://support.google.com/googleplay/android-developer/answer/6346149
 [apple-phased]: https://developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases/
 [eas-monorepo]: https://docs.expo.dev/build-reference/build-with-monorepos/

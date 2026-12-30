@@ -8,7 +8,8 @@ Ready answers for the privacy forms of Apple and Google, and for the small forms
 | **Where the answers come from** | [DATA_MAP.md](DATA_MAP.md). If the form and the app disagree, stop and correct the wrong one |
 | **When again** | New data, library, permission, product or country. And once a year |
 
-**A form describes the build that you upload, not our plans.** Friends, gifts and trades were not built on 24 December 2026. If the build does not have them, leave them out.
+**A form describes the build that you upload, not our plans.** Friends and gifts are in it since 30 December 2026. Trades are in it as soon as [T-063](../../tasks/T-063-build-trades-and-the-answers-of-the-grown-ups.md) and
+[T-081](../../tasks/T-081-let-friends-trade-with-a-yes-of-their-grown-ups.md) are done. If the build does not have something, leave it out.
 
 ## 1. These answers are true only if
 
@@ -63,9 +64,9 @@ Ready answers for the privacy forms of Apple and Google, and for the small forms
 
 | Step | How |
 |---|---|
-| Our own manifest | `ios.privacyManifests` in `apps/mobile/app.config.ts`: tracking `false`, the same data as above. **Change both together** |
-| Check it | Xcode → *Product → Archive* → Control-click → [*Generate Privacy Report*](https://developer.apple.com/documentation/bundleresources/describing-data-use-in-privacy-manifests) |
-| **Three lines that we did not write** | The AR library declares *Device ID*, *Product Interaction* and *Other Diagnostic Data* for analytics. They stay in the report even when its ping is off. The form still says what the app really does. Keep the network recording of checklist 1.3 as proof |
+| Our own manifest | `ios.privacyManifests` in `apps/mobile/app.config.ts`: tracking `false`, the same data as above. The list stands once more in `apps/mobile/privacy-rules.json`, each kind with its reason. **Change all three together** |
+| Check it | Every build compares the finished app with that list (`tools/native-privacy.mjs`). By hand: Xcode → *Product → Archive* → Control-click → [*Generate Privacy Report*](https://developer.apple.com/documentation/bundleresources/describing-data-use-in-privacy-manifests) |
+| **Three lines that we did not write** | The AR library declares *Device ID*, *Product Interaction* and *Other Diagnostic Data* for analytics. They stay in the report even when its ping is off, and every build lets exactly these three pass. The form still says what the app really does. Keep the network recording of checklist 1.3 as proof |
 
 ## 3. Google: Data safety
 
@@ -172,7 +173,7 @@ The answers are in [AGE_RATING.md](../store/AGE_RATING.md). Google's form gives 
 
 | Change | Change here |
 |---|---|
-| Friends, gifts or trades are switched on | *Other messages*, *Gameplay Content*: check the lines |
+| Friends, gifts or trades are switched off for a country or for good | *Other messages*, *Gameplay Content*, *User ID* (friend code): take them out of the lines |
 | Crash reports, statistics or push from any company | Both forms, privacy notice, `privacy-rules.json`, and ask the lawyer first |
 | Reading Apple Health or Health Connect | *Health*, new consent, new review. [Decided against it](../research/01-references-and-ip.md) |
 | Sign in with Apple or Google | *User IDs*, how an account is created |

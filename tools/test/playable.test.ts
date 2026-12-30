@@ -13,7 +13,10 @@ it('works in any folder: no address begins at the root of the server', () => {
   expect(beside(`uri: "/assets/assets/model.glb"`)).toBe(`uri: "./assets/assets/model.glb"`);
   expect(beside("assetBaseUrl: '/viro/'")).toBe("assetBaseUrl: './viro/'");
   expect(beside('locateFile: (file) => `/$' + '{file}`')).toBe('locateFile: (file) => `./$' + '{file}`');
-  // an address of our server and a path in a comment stay as they are
+  // the version for people has short names
+  expect(beside('locateFile:v=>`/$' + '{v}`')).toBe('locateFile:v=>`./$' + '{v}`');
+  // an address of our server, a path in a comment and a longer path stay as they are
+  expect(beside('go(`/$' + '{a}/$' + '{b}`)')).toBe('go(`/$' + '{a}/$' + '{b}`)');
   expect(beside('get("/v1/live") // see docs/assets/x')).toBe('get("/v1/live") // see docs/assets/x');
 });
 

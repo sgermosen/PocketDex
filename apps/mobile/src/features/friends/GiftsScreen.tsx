@@ -10,10 +10,10 @@ import { peopleOf, useFriends } from '../../state/people.ts';
 import { useLoaded } from '../../state/use-loaded.ts';
 import { EmptyState, Loading, Page, problemText, useText } from '../../ui/index.ts';
 import { GiveGift } from './GiveGift.tsx';
+import { GuestLetter } from './GuestLetter.tsx';
 import { lyingThere } from './gifts.ts';
 import { createHands, handsOf } from './hands.ts';
 import { OpenParcel } from './OpenParcel.tsx';
-import { GuestLetter } from './parts.tsx';
 
 const parcels = createLoaded<readonly GiftInfo[]>([], () => services.net.call('GET /v1/gifts'));
 const hands = createHands((id) =>

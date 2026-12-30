@@ -116,9 +116,9 @@ function NameAndFace({ name, avatar, onOtherName, onOtherFace, onBack, onNext }:
       }
       testID="pairing-face"
     >
-      <View style={styles.child}>
+      <View style={[styles.child, low && styles.close]}>
         <Hop when={avatar}>
-          <KeeperMedallion avatar={avatar} size={low ? 116 : high ? 200 : 140} label={shown} />
+          <KeeperMedallion avatar={avatar} size={low ? 92 : high ? 200 : 140} label={shown} />
         </Hop>
         <Hop when={name}>
           <Words kind="title" align="center" accessibilityLiveRegion="polite" testID="pairing-name">
@@ -167,5 +167,7 @@ function Hop({ when, children }: { when: unknown; children: React.ReactNode }) {
 
 const styles = StyleSheet.create({
   child: { alignItems: 'center', gap: SPACE.medium, paddingVertical: SPACE.small },
+  /** Both dice stand on the smallest screen as well. */
+  close: { gap: SPACE.tiny, paddingVertical: 0 },
   dice: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: SPACE.medium },
 });

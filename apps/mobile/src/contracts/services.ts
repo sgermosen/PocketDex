@@ -155,8 +155,11 @@ export interface AssetService {
   onChange(listener: () => void): Unsubscribe;
   /** Writes bytes made on the phone (map chunks, dressed keeper) to a file that the 3D view can open. */
   temporary(name: string, bytes: Uint8Array): Promise<AssetSource>;
-  /** Throws away what was written under this name: pictures of a room that nobody wants to keep. */
-  discard(name: string): Promise<void>;
+  /**
+   * Throws away what was written under this name: pictures of a room that nobody wants to keep. 'map-*' = everything that begins with "map-",
+   * except what begins with one of `keep`.
+   */
+  discard(name: string, keep?: readonly string[]): Promise<void>;
 }
 
 export type CallOptions<R extends RouteId> = (RouteBody<R> extends undefined

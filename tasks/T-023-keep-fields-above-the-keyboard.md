@@ -69,7 +69,7 @@ the password field and the button below it cannot be seen. In the browser there 
 - [x] `npm run check` is green (on GitHub, commit `d0b84dd`: types, privacy and 3,858 of 3,863 tests; the red ones were of T-046, of T-109 and of three tests that are repaired now)
 
 ## Where it stands
-**Built and tested in the browser and in the layout engine of React Native. No real phone was there: step 4 of T-005 says what to try on an iPhone and on Android before and after version 15.**
+**Built and tested in the browser and in the layout engine of React Native. No real phone was there: line S3 of the sheet in `apps/mobile/README.md` (T-005) says what to try on an iPhone and on Android before and after version 15.**
 A builder needs nothing but `TextField`. The page, the sheet or the question in which somebody types ends at the keyboard, the next step stands right above it, and the field is seen with its label and its note, also when the note
 appears later. To try it: gallery page `form`, `g.keyboard(336)` after a touch on a field.
 

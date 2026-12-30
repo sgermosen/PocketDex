@@ -1,6 +1,6 @@
 /** Three ice lollies march through the summer, faster than they melt. */
 import type { Drawing, Point } from '../../../ui/icons/draw.ts';
-import { box, curve, inside, line as straight, oval, poly } from '../../../ui/icons/draw.ts';
+import { box, curve, inside, oval, poly, line as straight } from '../../../ui/icons/draw.ts';
 import { field, grain, hatch, press, rays, ridges, screen, worn } from './press.ts';
 import type { Print } from './print.ts';
 
@@ -27,25 +27,35 @@ const ROPE: readonly Point[] = [
   [318, 18],
 ];
 
+interface Lolly {
+  /** Between its feet, on the street. */
+  x: number;
+  y: number;
+  /** How high the ice is. */
+  h: number;
+  /** One above the other. */
+  flavours: readonly [string, string];
+  /** How far it lifts its feet. */
+  step: number;
+  /** Somebody has tasted it. */
+  bitten?: boolean;
+}
+
 export function icePopParade(): Print {
   const { flat, line, piece, dark, shade, limb, smile } = press(INK);
-  /** Ice on two legs: x = its middle, y = the street, h = how high the ice is. */
-  const lolly = (
-    x: number,
-    y: number,
-    h: number,
-    [top, bottom]: readonly [string, string],
-    step: number,
-    arms: Drawing,
-  ): Drawing => {
+  /** Ice on two legs. */
+  const lolly = ({ x, y, h, flavours: [above, below], step, bitten = false }: Lolly, arms: Drawing): Drawing => {
     const [w, foot] = [h * 0.62, y - 40];
-    const ice = `M${x - w / 2} ${foot - 5}V${foot - h + w / 2}A${w / 2} ${w / 2} 0 0 1 ${x + w / 2} ${foot - h + w / 2}V${foot - 5}Q${x + w / 2} ${foot} ${x + w / 2 - 6} ${foot}H${x - w / 2 + 6}Q${x - w / 2} ${foot} ${x - w / 2} ${foot - 5}Z`;
-    const bite = `M${x + w * 0.62} ${foot - h * 1.08}C${x + w * 0.1} ${foot - h * 1.1} ${x + w * 0.04} ${foot - h * 0.92} ${x + w * 0.17} ${foot - h * 0.9}C${x + w * 0.14} ${foot - h * 0.78} ${x + w * 0.32} ${foot - h * 0.76} ${x + w * 0.36} ${foot - h * 0.81}C${x + w * 0.42} ${foot - h * 0.7} ${x + w * 0.56} ${foot - h * 0.72} ${x + w * 0.66} ${foot - h * 0.76}Z`;
+    const top = foot - h;
+    const round = bitten
+      ? `A${w / 2} ${w / 2} 0 0 1 ${x + w * 0.08} ${top + 0.6}a${w * 0.14} ${w * 0.14} 0 0 0 ${w * 0.1} ${w * 0.22}a${w * 0.13} ${w * 0.13} 0 0 0 ${w * 0.18} ${w * 0.14}a${w * 0.12} ${w * 0.12} 0 0 0 ${w * 0.14} ${w * 0.16}`
+      : `A${w / 2} ${w / 2} 0 0 1 ${x + w / 2} ${top + w / 2}`;
+    const ice = `M${x - w / 2} ${foot - 5}V${top + w / 2}${round}V${foot - 5}Q${x + w / 2} ${foot} ${x + w / 2 - 6} ${foot}H${x - w / 2 + 6}Q${x - w / 2} ${foot} ${x - w / 2} ${foot - 5}Z`;
     const melt = `M${x - w / 2 - 4} ${foot - h * 0.42}C${x - w * 0.36} ${foot - h * 0.5} ${x - w * 0.3} ${foot - h * 0.26} ${x - w * 0.16} ${foot - h * 0.3}C${x} ${foot - h * 0.34} ${x + w * 0.04} ${foot - h * 0.14} ${x + w * 0.18} ${foot - h * 0.2}C${x + w * 0.3} ${foot - h * 0.24} ${x + w * 0.34} ${foot - h * 0.44} ${x + w / 2 + 4} ${foot - h * 0.4}V${foot + 8}H${x - w / 2 - 4}Z`;
     const boot = (bx: number, by: number): Drawing =>
       piece(
         `M${bx - 6} ${by - 15}H${bx + 6}V${by - 6}C${bx + 14} ${by - 6} ${bx + 16} ${by} ${bx + 14} ${by}H${bx - 6}Z`,
-        INK === bottom ? RED : '#7a4a34',
+        '#7a4a34',
         2.4,
       );
     return [
@@ -53,9 +63,14 @@ export function icePopParade(): Print {
       ...boot(x - 11 - step, y - (step > 0 ? 3 : 0)),
       ...limb(straight([x + 9, foot - 2], [x + 12 + step, y - 14 - step * 0.5]), STICK, 6),
       ...boot(x + 12 + step, y - step * 0.7),
-      ...piece(ice, top, 3),
-      ...inside(ice, [...flat(melt, bottom), ...line(melt, 2.4)]),
-      ...shade(ice, hatch(x + w * 0.44, foot - h * 0.4, w * 0.36, h * 1.1, { gap: 6, belly: 1.2, seed: x })),
+      ...piece(ice, above, 3),
+      ...inside(ice, [
+        ...flat(melt, below),
+        ...line(melt, 2.4),
+        // the two grooves that every mould leaves
+        ...line(`M${x - w * 0.16} ${foot - h * 0.12}v${h * 0.08}M${x + w * 0.16} ${foot - h * 0.12}v${h * 0.08}`, 2.2),
+      ]),
+      ...shade(ice, hatch(x + w * 0.48, foot - h * 0.36, w * 0.3, h * 0.7, { gap: 6, belly: 1.2, seed: x })),
       { d: oval(x - w * 0.27, foot - h * 0.76, w * 0.06, h * 0.13, 12), fill: CREAM },
       ...line(ice, 3),
       ...smile(x, foot - h * 0.58, h * 0.115, { cheeks: CREAM, open: true, look: 0.5 }),
@@ -103,7 +118,7 @@ export function icePopParade(): Print {
       {
         life: 'hop',
         after: 0,
-        marks: lolly(62, 240, 92, [LEMON, GREEN], 5, [
+        marks: lolly({ x: 62, y: 240, h: 92, flavours: [LEMON, GREEN], step: 5 }, [
           // the trumpet
           ...limb('M36 158Q28 142 48 134', LEMON, 7),
           ...limb('M86 158Q100 150 88 138', LEMON, 7),
@@ -114,7 +129,7 @@ export function icePopParade(): Print {
       {
         life: 'hop',
         after: 0.33,
-        marks: lolly(156, 244, 104, [RED, CREAM], 6, [
+        marks: lolly({ x: 156, y: 244, h: 104, flavours: [RED, CREAM], step: 6, bitten: true }, [
           // the drum
           ...piece(box(130, 178, 54, 34, 4), CREAM, 2.8),
           ...line('M130 182L144 208L157 182L170 208L184 182', 2.2),
@@ -128,7 +143,7 @@ export function icePopParade(): Print {
       {
         life: 'hop',
         after: 0.66,
-        marks: lolly(252, 240, 92, [VIOLET, '#ff9fb4'], 5, [
+        marks: lolly({ x: 252, y: 240, h: 92, flavours: [VIOLET, '#ff9fb4'], step: 5 }, [
           ...line(straight([282, 196], [280, 104]), 4.4),
           ...piece(flag, RED, 2.6),
           ...dark(oval(280, 103, 4)),

@@ -6,7 +6,7 @@ tier: sonnet
 size: S
 area: app
 status: taken
-since: 2026-12-29 23:02
+since: 2026-12-30 04:47
 by: 2026-12-29-a
 needs: [T-021, T-032]
 files: [apps/mobile/src/features/story/* (new), apps/mobile/src/features/index.ts, apps/mobile/src/state/stories.ts (new), apps/mobile/src/features/outing/Campfire.tsx, apps/mobile/src/features/outing/Cards.tsx, packages/i18n/src/en/story.ts, packages/i18n/src/es/story.ts, packages/i18n/src/en/outing.ts, packages/i18n/src/es/outing.ts, apps/mobile/test/features/story.test.ts (new), e2e/story.spec.ts (new)]
@@ -85,7 +85,7 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 `docs/guides/ADD_A_SCREEN.md` section 4 says how to open a story: the screen sets the marker by itself, so the journey (T-050) does not have to.
 
 **Missing:** the review. All steps of `npm run check` were run one by one on 30 December at 04:19: looks, content and backlog were green; types, lint and 3 of 5088 unit tests were red in files that others were writing at that minute (T-025, T-042, T-053, T-061, T-071, T-073, `creature-factory`), nothing of this task.
-All nine tests of `e2e/story.spec.ts` were green after the last change (04:15). Nobody has seen the cards scroll on a real phone yet, only in the browser.
+All ten tests of `e2e/story.spec.ts` were green here after the last change (03:52 to 04:45), in five runs. Nobody has seen the cards scroll on a real phone yet, only in the browser.
 
 **Next step:** look at the pictures of `e2e/story.spec.ts`, `npm run check`, then `done`.
 

@@ -200,7 +200,8 @@ export function kindMasks(): Print {
       },
       { life: 'bob', marks: tiger },
       {
-        life: 'rise',
+        life: 'pass',
+        by: [0, -12],
         after: 0.3,
         marks: [148, 164].flatMap((x, i) => [
           ...line(`M${x} ${208 - i * 4}c-7 -7 7 -13 0 -20s7 -13 0 -20`, 7.6),

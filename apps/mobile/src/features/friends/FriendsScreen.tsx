@@ -20,6 +20,7 @@ import {
   Row,
   Rows,
   SPACE,
+  Trouble,
   useSaid,
   useText,
   useTheme,
@@ -31,10 +32,10 @@ import { ChildFriends } from './ChildFriends.tsx';
 import { FindFriend } from './FindFriend.tsx';
 import { FriendTray } from './FriendTray.tsx';
 import { BETWEEN_SEATS, inRows, isLarge, seatsIn, sorted } from './friends.ts';
+import { GuestLetter } from './GuestLetter.tsx';
 import { LetterTray } from './LetterTray.tsx';
 import { NobodyYet } from './NobodyYet.tsx';
 import { OwnCard } from './OwnCard.tsx';
-import { GuestLetter, Trouble } from './parts.tsx';
 
 const GLIDE = LinearTransition.duration(DURATION.normal);
 
