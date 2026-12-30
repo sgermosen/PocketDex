@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 04:14
 by: 2026-12-30-a
 needs: [T-021, T-054, T-064]
-files: [apps/mobile/src/features/family/index.ts (new), apps/mobile/src/features/family/FamilyScreen.tsx (new), apps/mobile/src/features/family/Table.tsx (new), apps/mobile/src/features/family/Jar.tsx (new), apps/mobile/src/features/family/table.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/family.ts, packages/i18n/src/es/family.ts, apps/mobile/test/features/family.test.ts (new), e2e/family.spec.ts (new)]
+files: [apps/mobile/src/features/family/index.ts (new), apps/mobile/src/features/family/FamilyScreen.tsx (new), apps/mobile/src/features/family/Table.tsx (new), apps/mobile/src/features/family/Jar.tsx (new), apps/mobile/src/features/family/felt.ts (new), apps/mobile/src/features/family/Cards.tsx (new), apps/mobile/src/features/family/Doors.tsx (new), apps/mobile/src/features/family/table.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/family.ts, packages/i18n/src/es/family.ts, apps/mobile/test/features/family.test.ts (new), e2e/family.spec.ts (new)]
 verify: npx vitest run --project mobile features/family && npm run e2e -- family
 parts: [screens/family, texts/family]
 ---
@@ -72,4 +72,6 @@ finds the teacup, the only way into the grown-ups' room. It answers one question
 - [ ] `npm run check` is green.
 
 ## Where it stands
-Just started.
+All steps are built and the unit tests are green. `table.ts` lays the table (seats, size of the names, jar, state), `Table.tsx` draws wood, cloth, chairs and faces, `Jar.tsx` with `felt.ts` the glass, `Cards.tsx` everything below, `Doors.tsx`
+the four doors, `FamilyScreen.tsx` puts it together. Trade and *Cheer together* appear by themselves as soon as `trades` (T-063) and `coop` (T-052) exist.
+Next step: the first pictures of `e2e/family.spec.ts` are being looked at.
