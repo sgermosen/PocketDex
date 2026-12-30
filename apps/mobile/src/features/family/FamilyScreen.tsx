@@ -112,7 +112,11 @@ export function FamilyScreen() {
     ) : (
       <Doors />
     );
-  const ways = <View pointerEvents={drumming ? 'none' : 'auto'}>{under}</View>;
+  const ways = (
+    <View pointerEvents={drumming ? 'none' : 'auto'} style={full && height < LOW && styles.later}>
+      {under}
+    </View>
+  );
   // the letter is long, and the jar is more important to a child than a letter to somebody else
   const crowded = (full && height < LOW) || (state === 'guest' && height < LOWEST);
   const big = full ? (
@@ -173,6 +177,8 @@ export function FamilyScreen() {
 const styles = StyleSheet.create({
   // behind the name of the family, so that the light can shine up to it
   kitchen: { alignSelf: 'center', marginTop: -SPACE.medium, zIndex: -1 },
+  /** Below the edge of most phones, where no half of a door looks out above the big button. */
+  later: { marginTop: SPACE.large },
   /** The light of the kitchen lamp on the wall. */
   lamp: {
     position: 'absolute',

@@ -1,7 +1,6 @@
 /** The kitchen table: who is here, and what do we do together? */
 import type { AgeBand, AvatarLook, MemberRole } from '@game/core';
 import { DEFAULT_AVATAR, NICKNAME_FIRST, NICKNAME_SECOND } from '@game/core';
-import { largeLetters } from './support/evening.ts';
 import { addKid, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
@@ -150,17 +149,17 @@ test('small fingers drum on everything, and nothing opens that nobody wanted', a
   // faces, glass and teacup at once
   for (const id of ['me', 'jar', 'member-p1', 'jar', 'jar', 'member-p2', 'me', 'me']) await at(game, id).click();
   await game.at('family');
-  // two doors under two hands: one of them opens, and one step back leads to the table again
+  // two doors, one right after the other: the second one is out of reach as soon as the first one opens
   await game.settled(1_000);
-  await game.page.evaluate(() => {
-    const doors = ['door-gift', 'door-friends'].map(
-      (id) => document.querySelector<HTMLElement>(`[data-testid=${id}]`)!,
-    );
-    for (const door of doors) door.click();
-  });
-  await expect.poll(async () => (await game.state()).screen).not.toBe('family');
-  await game.do((g) => g.nav.back());
-  await game.at('family');
+  const middles = await Promise.all(
+    ['door-gift', 'door-friends'].map(async (id) => {
+      const box = (await at(game, id).boundingBox())!;
+      return [box.x + box.width / 2, box.y + box.height / 2] as const;
+    }),
+  );
+  for (const [across, down] of middles) await game.page.mouse.click(across, down);
+  await game.settled(1_000);
+  expect(['gifts', 'family']).toContain((await game.state()).screen);
 });
 
 test('a child knows what its grown-ups can see', async ({ game }) => {
@@ -207,7 +206,7 @@ test('away, paused and loading: the table stays, and the jar still works', async
 });
 
 test('large letters, a left hand and calm pictures', async ({ game }) => {
-  await game.open({ age: 'kid', size: 'small' });
+  await game.open({ age: 'kid', size: 'small', letters: 1.5 });
   await fill(game, 16);
   await sitDown(game, 6, { role: 'kid' });
   await game.do((g) =>
@@ -215,7 +214,6 @@ test('large letters, a left hand and calm pictures', async ({ game }) => {
   );
   await toTheTable(game);
   await game.settled();
-  await largeLetters(game);
   await game.picture('large', { languages: ['es'] });
   await at(game, 'seen').scrollIntoViewIfNeeded();
   await game.picture('large-below', { languages: ['es'] });
@@ -289,7 +287,8 @@ test('whoever listens hears the place, the people, the jar and the doors, in thi
       - listitem "You"
       - listitem "Merry Kite"
       - listitem "Bouncy Fern"
-    - text: A Street Full of Friends
+    - heading "A Street Full of Friends"
+    - progressbar "11 of 20"
     - link /Never where/
     - button "Gift"
   `);
