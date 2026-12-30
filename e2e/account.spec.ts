@@ -2,7 +2,7 @@
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Locator } from '@playwright/test';
+import type { Locator, Route } from '@playwright/test';
 import { largeLetters } from './support/evening.ts';
 import { front } from './support/everybody.ts';
 import { addKid, inRealTime, invite, joinAsGrownUp, pair, signUp } from './support/family.ts';
@@ -296,6 +296,7 @@ test('signing in: what happens to the game of a guest, a wrong password, and a n
   game,
   anotherPhone,
 }) => {
+  test.setTimeout(180_000);
   const other = await anotherPhone();
   const { email, password } = await signUp(other);
 
@@ -324,27 +325,28 @@ test('signing in: what happens to the game of a guest, a wrong password, and a n
   await game.do((g) => g.offline(false));
 
   // on a slow network it takes a while until the phone knows who that was. They may have come from our letter: nobody writes to them again
-  let reply = (): void => undefined;
-  const thinking = new Promise<void>((done) => {
-    reply = done;
-  });
-  const me = '**/v1/me';
-  await game.page.route(me, async (route) => {
-    await thinking;
-    await route.abort();
-  });
+  let network: 'slow' | 'gone' | 'back' = 'slow';
+  const waiting: Route[] = [];
+  const go = (route: Route): Promise<void> => (network === 'gone' ? route.abort() : route.continue());
+  const becomes = async (next: 'gone' | 'back'): Promise<void> => {
+    network = next;
+    await Promise.all(waiting.splice(0).map(go));
+  };
+  await game.page.route('**/v1/me', (route) => (network === 'slow' ? void waiting.push(route) : go(route)));
   await write(game, 'account-password', password);
   await touch(game, 'account-login');
   await isSeen(game, 'One moment...');
   await expect(game.text('A letter for you')).toBeHidden();
   await game.picture('arriving', { also: ['small', 'tablet'] });
-  reply();
+  await becomes('gone');
   await isSeen(game, /Welcome back/);
   await answer(game, true);
   await isSeen(game, 'The postman is asleep.');
   await game.picture('arriving-offline', { also: ['small', 'tablet'] });
-  await game.page.unroute(me);
+  network = 'slow';
   await game.tap('Try again');
+  await isSeen(game, 'One moment...');
+  await becomes('back');
   expect((await game.state()).player.creatures).toEqual({});
   expect(await session(game)).toMatchObject({ status: 'signedIn', role: 'adult' });
   await expect(at(game, 'account-export')).toBeVisible();

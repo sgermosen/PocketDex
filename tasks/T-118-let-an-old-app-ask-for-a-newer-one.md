@@ -76,4 +76,6 @@ without network arrive (a rarer creature) or 29 of 32 (a resting one). `purify.s
 Leave such an offer out of the shelf, and say nothing about it.
 
 ## Where it stands
-Just started.
+Begun 30 December, 16:00 UTC. Read so far: everything under *Read first*, the queue and the store of the app, the router, the live settings (T-086 has built `live-check.ts` and `live-schema.ts` already, so nothing in them is "new"), `migrate`, `strange-input`.
+Order of work: core (`version.ts`, `LiveConfig.apps`), the check and the form, the server, the app, the console, the frozen requests, the release, the documents.
+**Next:** `packages/core/src/version.ts` with its test.

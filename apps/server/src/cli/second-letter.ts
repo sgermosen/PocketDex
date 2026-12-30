@@ -14,7 +14,9 @@ export const secondLetter: CliCommand = {
     const address = readEmail(args);
     const letters = await withServer(config(), { complain }, ({ consents }) => consents.writeAgain(address));
     if (!letters) {
-      complain('No grown-up with this address has said yes for a child that is still here, or it was never confirmed');
+      complain(
+        'Nobody with this address can be asked about a child: none is there, somebody else has said yes for it, the address was never confirmed, or this grown-up is paused for a danger',
+      );
       return 1;
     }
     say(`Letters: ${letters}. They leave within ten minutes, but never earlier than a day after the yes`);

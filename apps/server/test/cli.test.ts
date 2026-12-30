@@ -37,7 +37,16 @@ describe('the command line', () => {
   it('lists its commands and refuses unknown ones', async () => {
     const good = terminal();
     expect(await runCli([], good)).toBe(0);
-    for (const name of ['keys', 'migrate', 'reconcile', 'create-admin', 'second-letter', 'maps', 'seed-demo'])
+    for (const name of [
+      'keys',
+      'migrate',
+      'reconcile',
+      'create-admin',
+      'second-letter',
+      'consent-proof',
+      'maps',
+      'seed-demo',
+    ])
       expect(good.out).toContain(name);
     const bad = terminal();
     expect(await runCli(['drop-everything'], bad)).toBe(2);
@@ -96,6 +105,18 @@ describe('the command line', () => {
       });
       expect(await run('second-letter', 'nobody@example.com')).toMatchObject({ code: 1, out: '' });
       expect(await run('second-letter')).toMatchObject({ code: 2, err: expect.stringContaining('<email>') });
+      // and says that they have never agreed: who is it about stands nowhere
+      const proof = await run('consent-proof', DEMO_EMAIL);
+      expect(proof).toMatchObject({ code: 0, err: '' });
+      expect(proof.out).toMatch(
+        /^(Text \d{4}-\d\d-\d\d: yes on \d{4}-\d\d-\d\d, stands until today\n){2}\nDays are in UTC/,
+      );
+      expect(await run('consent-proof', 'nobody@example.com')).toEqual({
+        code: 0,
+        out: expect.stringContaining('Nothing is known'),
+        err: '',
+      });
+      expect(await run('consent-proof')).toMatchObject({ code: 2, err: expect.stringContaining('<email>') });
 
       const db = await openDb(loadConfig(env));
       const [kid] = await db.query<{ id: string }>("SELECT id FROM players WHERE role = 'kid' LIMIT 1");

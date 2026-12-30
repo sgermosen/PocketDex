@@ -5,6 +5,7 @@ import type { FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import type { Visitor } from '../services/accounts.ts';
 import { avatarSchema } from '../services/command-schema.ts';
+import { CONSENT_VERSIONS } from '../services/consent-versions.ts';
 import type { Area } from './index.ts';
 import { deviceId, email, givenPassword, locale, newPassword, token, typedCode, work } from './schemas.ts';
 
@@ -98,6 +99,15 @@ export const authRoutes: Area = ({ router, services: { accounts, consents, farew
     handler: ({ body }) => consents.look(body.token),
   });
 
+  router.route('POST /v1/auth/consent/renew', {
+    access: 'public',
+    body: z.strictObject({ token, version: z.enum(CONSENT_VERSIONS) }),
+    limits: [{ by: 'network', max: 30, windowS: 3_600 }],
+    async handler({ body }) {
+      await consents.renew(body.token, body.version);
+      return { ok: true };
+    },
+  });
   router.route('POST /v1/auth/consent/take-back', {
     access: 'public',
     body: z.strictObject({ token }),

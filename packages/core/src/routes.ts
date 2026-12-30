@@ -113,10 +113,16 @@ export interface ApiRoutes {
   'POST /v1/auth/reset': { body: { token: string; password: string }; reply: Ok };
   'POST /v1/auth/verify-email': { body: { token: string }; reply: Ok };
   /**
-   * The next four are for the pages behind the links in our letters, without the app. This one only looks: which child the
-   * second letter speaks of, and since when we have a yes. yours: this grown-up said it, and nobody who has left since.
+   * The next five are for the pages behind the links in our letters, without the app. This one only looks: which child the
+   * second letter speaks of, since when we have a yes, and who stands behind it. Nobody does when that grown-up has left:
+   * then the page asks for a new one, to the text of this `version`.
    */
-  'POST /v1/auth/consent': { body: { token: string }; reply: { nickname: string; at: number; yours: boolean } };
+  'POST /v1/auth/consent': {
+    body: { token: string };
+    reply: { nickname: string; at: number; from: 'you' | 'somebody' | 'nobody'; version: string };
+  };
+  /** The new yes. Changes nothing when somebody stands behind the last one. */
+  'POST /v1/auth/consent/renew': { body: { token: string; version: string }; reply: Ok };
   /** Deletes the profile of this child at once. */
   'POST /v1/auth/consent/take-back': { body: { token: string }; reply: Ok };
   /** Always answers ok, whether the address is known or not. */

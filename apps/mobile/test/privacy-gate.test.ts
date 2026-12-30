@@ -66,6 +66,7 @@ const BODIES: { [R in WithBody]: RouteBody<R> } = {
   'POST /v1/auth/reset': { token: 't', password: 'a long password' },
   'POST /v1/auth/verify-email': { token: 't' },
   'POST /v1/auth/consent': { token: 't' },
+  'POST /v1/auth/consent/renew': { token: 't', version: '2026-01' },
   'POST /v1/auth/consent/take-back': { token: 't' },
   'POST /v1/auth/leave-link': { email: 'a@example.com' },
   'POST /v1/auth/leave': { token: 't' },

@@ -79,4 +79,17 @@ Decided so far, with the reason:
   Slower than 0.42 m/s it makes no step, as in the 3D picture (`STARTS` in `stage/globe/follow.ts`): satellites wander a little while a family stands
 - **By steps nobody comes closer to the glass than about 40 m**, because the figure turns round by itself (`SHORE_M` in `packages/globe/src/walk/steps.ts`). So the wind is heard for about a minute at the edge of a large globe, and hardly ever in the smallest one. That is meant so: a small globe would be nothing but edge
 - **In the browser of an iPhone the faint sounds are left out** (`knowsOnlyFull` in `services/phone/audio.ts`). It is only about the page to try the game out (`npm run playable`): there an iPhone plays every sound with its full voice, whatever the page says, and crickets would be thirty times as loud as meant. Everything below a tenth of the full voice stays silent there.
-  The app is never like that, and never asks. Taps are still louder there than they should be, see the answer of this task
+  The app is never like that, and never asks. Taps are still louder there than they should be: T-324
+
+**Seen from outside** (2026-12-29-a, 15:51 UTC, T-181). Four lines for `apps/mobile/src/features/globe/GlobeScreen.tsx`, which is yours (T-037 names it as well: whoever has it open). The screen stays there below the bag, so whom a child has touched on the map **before** it called a visitor stays chosen.
+The panel goes on with "about 70 m away. A few steps closer." and has no button, while the visitor of the Cloud Ride stands right beside the keeper, and on a rainy day nobody can take those steps. Since today `around.ts` gives a visitor the first word, but a touch counts more, and it has to: only the screen knows which of the two came first. Below `const [chosen, setChosen] = ...`:
+
+```tsx
+  /** Whoever was called just now is the newest wish: what was touched before is forgotten. */
+  const visitor = player.personal.findLast(({ atHome }) => atHome)?.id;
+  useEffect(() => {
+    if (visitor) setChosen(null);
+  }, [visitor]);
+```
+
+Played with exactly these lines in the exported app of my own port: "right beside you", and *Say hello*. There is no lasting test for it yet. It needs somebody far away on the map, and who lives there is chosen by chance: on two of four starts nobody stood there.

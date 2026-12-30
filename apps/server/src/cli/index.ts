@@ -7,6 +7,7 @@
 import { explain } from '../environment.ts';
 import type { CliCommand, Setting } from './command.ts';
 import { UsageError } from './command.ts';
+import { consentProof } from './consent-proof.ts';
 import { createAdmin } from './create-admin.ts';
 import { keys } from './keys.ts';
 import { maps } from './maps.ts';
@@ -22,6 +23,7 @@ export const COMMANDS: readonly CliCommand[] = [
   reconcile,
   createAdmin,
   secondLetter,
+  consentProof,
   maps,
   seedDemoFamily,
   quietPlaces,
