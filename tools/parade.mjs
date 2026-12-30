@@ -50,7 +50,8 @@ export function troubles(log) {
   return [...count].sort((a, b) => b[1] - a[1]).map(([said, times]) => `${times} × ${said}`);
 }
 
-const run = (command, args, options = {}) => execFileSync(command, args, { stdio: 'inherit', ...options });
+const run = (command, args) =>
+  execFileSync(command, args, { stdio: 'inherit', env: { ...process.env, EXPO_NO_TELEMETRY: '1' } });
 
 function pack(apk, wanted) {
   const mobile = join(ROOT, 'apps/mobile');
@@ -134,6 +135,8 @@ const FATE =
   /\b(Killing|Force (stopping|finishing|removing)|has died|ANR in|FATAL EXCEPTION|Fatal signal|Process: |START u\d|lowmemorykiller|Displayed)\b/;
 /** Its own fault, and not the wish of the phone. */
 const CRASH = /FATAL EXCEPTION|Fatal signal|ANR in/;
+/** What the phone writes down when the engine itself has crashed: why, and in which function. */
+const DUMP = / F DEBUG +: +(signal \d.*|Abort message.*|#\d\d pc .*)$/;
 export const fate = (line, app, pid) =>
   FATE.test(line) && (line.includes(app) || (!!pid && new RegExp(`\\b${pid}\\b`).test(line)) || /START u\d/.test(line))
     ? line.trim().slice(0, 300)
@@ -148,6 +151,8 @@ async function play(apk) {
   adb('shell', 'wm', 'size', SMALL.size);
   adb('shell', 'wm', 'density', SMALL.density);
   adb('shell', 'svc', 'power', 'stayon', 'true');
+  // the emulator has apps of its own, and "isn't responding" of one of them once lay over every picture
+  adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1');
   adb('logcat', '-G', '16M');
   adb('logcat', '-c');
   /** With a name it goes on there: src/debug/parade.ts reads the link that the app was opened with. */
@@ -165,7 +170,7 @@ async function play(apk) {
   let tries = 0;
   let stuck = '';
   let heardAt = Date.now();
-  const [said, whole, ends] = [[], [], []];
+  const [said, whole, ends, dump] = [[], [], [], []];
   // one stream for everything: the memory of the phone holds only some minutes
   const log = spawn('adb', ['logcat', '-v', 'threadtime'], { stdio: ['ignore', 'pipe', 'inherit'] });
   const stop = (why) => {
@@ -189,7 +194,9 @@ async function play(apk) {
     photo(`gone-${tries + 1}`);
     said.push(
       `${ends.some((one) => CRASH.test(one)) ? '✘ The app has crashed' : '· The phone has closed the app'}${next ? ` at ${next}` : ''}: ${ends.slice(-4).join(' | ') || 'nobody says why'}`,
+      ...dump.slice(0, 12).map((one) => `    ${one}`),
     );
+    ends.length = dump.length = 0;
     pid = '';
     if (++tries > TRIES) return stop('It is gone too often');
     // twice at the same place: the others get their turn
@@ -203,6 +210,8 @@ async function play(apk) {
     whole.push(line);
     const end = fate(line, app, pid);
     if (end) ends.push(end);
+    const where = line.match(DUMP)?.[1];
+    if (where) dump.push(where);
     const news = heard(line);
     if (!news) continue;
     heardAt = Date.now();
@@ -230,7 +239,9 @@ async function play(apk) {
   const own = new Set(
     whole.map((line) => line.match(/ (\d+) +\d+ I ReactNativeJS: '?PARADE begins/)?.[1]).filter(Boolean),
   );
-  const lines = whole.filter((line) => own.has(line.match(/^\S+ \S+ +(\d+) /)?.[1]) || fate(line, app));
+  const lines = whole.filter(
+    (line) => own.has(line.match(/^\S+ \S+ +(\d+) /)?.[1]) || fate(line, app) || DUMP.test(line),
+  );
   writeFileSync(
     join(SHOTS, 'log.txt'),
     `${lines

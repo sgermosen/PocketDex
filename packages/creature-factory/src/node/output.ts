@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type { ModelInfo } from '../export/info.ts';
 import { KINDS, type Kind } from '../look/types.ts';
@@ -57,9 +57,11 @@ export function readIndex(): Map<string, AssetEntry> {
 
 export const nameOf = ({ id, kind }: { id: string; kind: Kind }): string => `${kind}/${id}`;
 
+/** In one step: whoever stops a build in the middle leaves the old file behind, and never half a new one. */
 export function writeOutput(file: string, data: string | Uint8Array): FileEntry {
   mkdirSync(dirname(OUTPUT + file), { recursive: true });
-  writeFileSync(OUTPUT + file, data);
+  writeFileSync(`${OUTPUT}${file}.new`, data);
+  renameSync(`${OUTPUT}${file}.new`, OUTPUT + file);
   return { file, sha256: sha256(data), bytes: Buffer.byteLength(data) };
 }
 
