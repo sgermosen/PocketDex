@@ -345,9 +345,9 @@ test('somebody always stays', async ({ game }) => {
   await expect(id(game, 'send-home')).toBeVisible();
 });
 
-test('the round buttons lead to the stall and to the photo spot', async ({ game }) => {
+test('the round buttons lead to the stall, the wardrobe and the photo spot', async ({ game }) => {
   await game.open({ age: 'kid', at: MAY });
-  for (const door of ['shop', 'photo'] as const) {
+  for (const door of ['shop', 'wardrobe', 'photo'] as const) {
     await garden(game);
     await id(game, `door-${door}`).click();
     await game.at(door);

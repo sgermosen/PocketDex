@@ -213,6 +213,7 @@ test('a grown-up says that a place is not safe: nobody waits there any more, at 
     g.run({ type: 'safety.update', patch: { modes: { steps: true, stroll: true, gps: true } } }, { parent: true });
     g.run({ type: 'outing.start', together: true });
     g.call('snoozle');
+    g.well();
   });
   await game.tap('How shall we walk?');
   await expect(game.control(/^Live map/)).toBeVisible();
@@ -226,6 +227,7 @@ test('a grown-up says that a place is not safe: nobody waits there any more, at 
   await game.tap('How shall we walk?');
   await expect(game.control(/Is a place here not safe/)).toBeVisible();
   await expect(game.control(/Forget my quiet places/)).toBeHidden();
+  await game.settled();
   await game.picture('ways-live', { also: ['small'] });
 
   // a child who holds this phone does not get further
@@ -235,6 +237,8 @@ test('a grown-up says that a place is not safe: nobody waits there any more, at 
   await game.do((g) => g.grownUp('yes'));
   await game.tap(/Is a place here not safe/);
   await expect(game.text('Who waits there?')).toBeVisible();
+  await expect(game.text('Wishing well').last()).toBeVisible();
+  await game.settled();
   await game.picture('not-here', { also: ['small', 'tablet'] });
   const before = await game.do((g) => {
     const { near, wells, pos } = g.stores.world.getState();
@@ -271,6 +275,9 @@ test('a grown-up says that a place is not safe: nobody waits there any more, at 
   await game.do((g) => g.grownUp('yes'));
   await game.at('globe');
   await game.tap('How shall we walk?');
+  await expect(game.control(/Forget my quiet places/)).toBeVisible();
+  await game.settled();
+  await game.picture('ways-forget', { also: ['small'] });
   await game.tap(/Forget my quiet places/);
   await expect(game.control(/Forget my quiet places/)).toBeHidden();
   expect(await game.do((g) => g.stores.world.getState().map?.quiet)).toEqual([]);
