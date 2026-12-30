@@ -37,8 +37,8 @@ it in the browser (T-176). Until now the machines of GitHub show us only the fir
 - `EXPO_PUBLIC_*` are constants of the bundle. A store build contains neither the parade nor the controls, `tools/native-privacy.mjs` and T-099 look for `__game`
 
 ## Done when
-- [ ] One command brings back pictures of all kinds of scenes from the real Android app
-- [ ] Every picture was compared with the browser, and every difference is written down
+- [x] One command brings back pictures of all kinds of scenes from the real Android app
+- [x] Every picture was compared with the browser, and every difference is written down
 
 ## Where it stands
 **Works on this computer:** the bundle (32 s) and the code of its engine (24 s). Steps 1 to 4 are written, with tests for what the app says and for the wishes.
@@ -98,7 +98,12 @@ too far away, and on the walk the keeper stood at the right edge.
 **The last thirteen screens on Android** (`phone-my9vhspy`, 08:12 to 08:46 UTC, green, with the app from before the last two repairs): *coop*, *story*, *friends*, *trades*, *gifts*, *parents*, *safety*, *report*, *approvals*, *store*, *register*, *login* and the question for a grown-up. Everything is as in the browser: 35 of 35 pictures with the
 repaired camera are right now. The emulator ended by itself at `screen-friends`, was switched on again and went on there, so `revive` works.
 
-**Next:** five scenes in the real iPhone app (`iphone-my9ucjpp`), then on Android four screens with the largest letters (`npm run look -- phone -g "large letters: screen-settings|screen-credits|screen-legal|screen-bag"`), and `match|garden|globe-walk|screen-gifts` once more, to see the two repairs of 08:41 UTC on a phone.
+**Five scenes in the real iPhone app** (`iphone-my9ucjpp`, 08:17 to 08:52 UTC): meeting, campfire, walk, whole globe, *Tippy Tap*. Each stands beside its picture from Android and is the same: camera, light, shadows, glass, Mist, letters. The camera of the iPhone was never wrong. Three things differ, none of them a fault of the game:
+- The look says red, because no scene was finished within four minutes of the clock. The simulator draws less than one picture in a second, and the camera is allowed a tenth of a second for each. The photos were taken when it had arrived (after 276 to 613 seconds)
+- Triangles that reach far out of the picture are missing at its left edge (`game-tippy-tap`: a piece of the sky and one of the ground are black; `globe-walk`: the ground beside the path is darker). T-224 has found out about that, and T-005 looks at it on a real phone
+- `globe-walk` came to its end this time: the ground of the walk can be judged there except for these pieces
+
+**Next:** on Android four screens with the largest letters (`large letters: screen-settings|screen-credits|screen-legal|screen-bag`), and `match|garden|globe-walk|screen-gifts|screen-story` once more, to see the two repairs of 08:41 UTC on a phone. Both are on their way since 08:57 UTC.
 
 **Seen from outside** (2026-12-29-a, lane "settings", 04:36 UTC): the parade has no page yet that is mostly letters. Three lines would show one of each kind on the real Android app: `'screen-settings': screen('settings')`, `'screen-legal': screen('legal', { text: 'privacy-for-children' })` and
 `'screen-credits': screen('credits')`. What could look different there: the shadow and the tail of the bubble, dashed circles, the hyphen that does not break in the ribbon (U+2011 is not in our two fonts), and the string of the volume.

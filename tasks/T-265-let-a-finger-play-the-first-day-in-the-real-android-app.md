@@ -74,4 +74,15 @@ not seen stay longer the next time. A walk that counts nothing after 120 steps s
 
 **Since then (08:15 UTC):** `Finger.java` asks for fifty things with one question (Android 13 and later) and forgets what it saw before, so that nothing is old. Each chapter says how many looks it took, how long one takes and who keeps the processor busy. The day may last 75 minutes, the machine stays for 95 (`look.yml`).
 
-**Next step:** read the seventh try, the first one with the repaired camera. The name of the look stands in the journal, page 2026-12-30-a, under *Next*. If a look still takes seconds, touch what is known without looking for it first.
+7. **(08:17 to 08:40 UTC, `finger-my9v1dnx`, the first one with the repaired camera)** The whole attic in 647 seconds (118 looks of 5.1 seconds), then the first friend up to its game, 622 seconds with 23 looks of 26.6 seconds. No crash, no question of the system, every picture right. It got stuck in *Lullaby*: *"Rock the moon, very slowly."*, and
+   the finger only knew how to draw circles. The 3D engine had left 12 copies of models, none of them for too long. `busy()` named three idle programs, because `top` sorts by a column that it was not told
+
+**Since then (08:52 UTC):** `games.ts` plays by what a screen reader hears. It knows the toy of six games by its label and what to do with it, tries again with twice the patience (a phone counts at most a tenth of a second for each picture), watches the two games that want eyes (lanterns, a dance) until *That is enough* is there, and gives up after
+that. `finger.test.ts` rocks the moon to sleep on phones with a picture every 16 ms, 100 ms, half a second and second. It looks less often (what was seen once is used for the picture and the next touch), a meeting may last 20 minutes, the screen has a third of the points in each direction, and the emulator gets all four processors
+of its machine (`cores: 4` in `look.yml`, two are usual). `busy()` asks `top` for threads and sorts them.
+
+**In the log of the seventh try: commands for nodes that are gone.** 31 lines `Unable to find viewState for tag … for commandId setScale|setRotationEuler|setPosition`, at three moments. Each time a scene had just been closed: the flame of Wick and its glow (scale and turn of one node, scale of another) and once a node that only moves. React Native tries
+such a command a second time and then drops it. Nobody sees it, the nodes are leaving. The other way round it would matter: `stage/place.ts` remembers what it has sent and never says it twice, so a command that is dropped for a node that is still *coming* would leave it in a wrong place for ever. That can only happen when the command is
+sent in the same moment in which React makes the node. All callers of `place`, `turn` and `size` run in the frame loop, one picture later at the earliest; whoever calls them from a layout effect breaks that
+
+**Next step:** read the eighth try, `npm run look -- --answer finger-my9wd9iz`. The first line of a game says which threads keep the phone busy: if it is the 3D engine, a smaller window for the picture helps; if it is JavaScript, look there.
