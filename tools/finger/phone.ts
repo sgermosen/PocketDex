@@ -87,6 +87,9 @@ export function phone(apk: string): Phone {
   answers();
   if (!turnTheClock(wakingPlace(new Date()))) console.log('  this phone keeps its own time');
   const app = install(apk);
+  // A touch that waits for five seconds means "not responding", and then Android takes the app away. An emulator needs longer than that for one
+  // picture of a new scene. The app of a developer may take its time
+  adb('shell', 'am', 'set-debug-app', '--persistent', app);
   console.log(`  on the phone it is ${ask('date')}, and we are ${ask('id -un')}`);
   const [width, height] = SMALL.size.split('x').map(Number) as [number, number];
   return {

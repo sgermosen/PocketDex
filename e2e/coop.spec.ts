@@ -328,6 +328,48 @@ test('four chairs with long names', async ({ game }) => {
   await game.picture('four-ring', { also: ['small'] });
 });
 
+/** The last word of the server, as this phone hears it. */
+const endsWith = (game: Game, won: boolean) =>
+  game.do((g, won) => {
+    const { party } = g.stores;
+    const coop = party.getState().coop!;
+    const match = structuredClone(coop.match!);
+    match.log++;
+    match.status = won ? 'won' : 'lost';
+    if (won) {
+      match.foe = match.foes.length - 1;
+      for (const one of match.foes) Object.assign(one, { resting: true, courage: 0 });
+    }
+    party.setState({ coop: { ...coop, match, events: [{ type: 'end', won }] } });
+  }, won);
+
+test('they are not tired yet, and an end that nobody has seen', async ({ game }) => {
+  test.setTimeout(240_000);
+  await grownUp(game, [...THREE, 'flaplet'], { level: 9, hearts: 1 });
+  await layTable(game);
+  await expect(mark(game, 'coop-ready')).toBeVisible();
+  const uids = await game.do((g) => Object.keys(g.state().player.creatures));
+  const me = await game.do((g) => g.state().session.playerId!);
+  const { foes } = content.realms[0]!.stages.find(({ id }) => id === 'ch-04')!.match!;
+  const match = createMatch({ seed: 7, foes, lanes: lanes(me, uids) }, content);
+  await fourChairs(game, { match, emotes: false });
+  await expect(mark(game, 'coop-play')).toBeVisible();
+  await endsWith(game, false);
+  await expect(mark(game, 'coop-lost')).toBeVisible({ timeout: 20_000 });
+  await game.picture('lost', { also: ['small', 'tablet'] });
+
+  await mark(game, 'coop-again').click();
+  await expect(mark(game, 'coop-ready')).toBeVisible();
+  await fourChairs(game, { match, emotes: false });
+  await expect(mark(game, 'coop-play')).toBeVisible();
+  // the tunnel has swallowed the end: the server only says that nothing is open any more
+  await game.do((g) => g.stores.party.setState({ coop: null }));
+  await expect(mark(game, 'coop-over')).toBeVisible();
+  await game.picture('over', { also: ['small'] });
+  await mark(game, 'coop-done').click();
+  await expect.poll(() => game.do((g) => g.state().screen)).not.toBe('coop');
+});
+
 test('four friends on their rugs and cushions', async ({ game }) => {
   test.setTimeout(300_000);
   await grownUp(game, THREE, { level: 9, hearts: 1 });
@@ -344,6 +386,10 @@ test('four friends on their rugs and cushions', async ({ game }) => {
   await expect(mark(game, 'coop-play')).toBeVisible();
   await game.everythingOnStage();
   await game.picture('stage', { also: ['small'], languages: ['en'] });
+  await endsWith(game, true);
+  await expect(mark(game, 'coop-won')).toBeVisible({ timeout: 20_000 });
+  await game.everythingOnStage();
+  await game.picture('stage-won', { also: ['small'], languages: ['en'] });
 });
 
 test('the own friends rest, and the postman is asleep', async ({ game }) => {

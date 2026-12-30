@@ -96,6 +96,10 @@ library is off; no cloud backup, no open connections, not debuggable; the app st
 if not, `SKY_RADIUS` in `src/stage/look/Weather.tsx`, the walls of the attic and the ground of the globe need smaller pieces. *Done, 06:38 UTC: lines V1 and S2 of the sheet and of the table below it.*
 
 ## Where it stands
+**Seen from outside (2026-12-30-a, 06:41 UTC), please take it along before your next native build: one permission is missing, and without it many phones count no steps.** From Android 12 on, an app without `android.permission.HIGH_SAMPLING_RATE_SENSORS` gets the accelerometer every 200 ms at the most, whatever it asks for
+(`SensorSubscription.kt` of `expo-sensors`; its CHANGELOG says so too). `AccelerationSteps` needs 40 ms: at 200 ms it counts 0 % of the steps of grown-ups and of children. That meets every phone and tablet without a step counter, and the emulator. The system grants it without a question. Two lines:
+`permissions: ['android.permission.HIGH_SAMPLING_RATE_SENSORS']` under `android` in `app.config.ts`, and `"android.permission.HIGH_SAMPLING_RATE_SENSORS": "steps"` in `privacy-rules.json`, because `native-privacy.mjs` would stop the build otherwise. We leave both files alone as long as this task is yours: when you do not want to, write it here.
+
 **30 December, 06:38 UTC.** Steps 1, 2, 3, 5, 7, 8, 9 and 10 are done: `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 38 tests, the page for real phones and the documents.
 **Run 52682720824 is green in all jobs with all new steps** (05:26 UTC). The check has read both real apps: Android 26 to 36, OpenGL ES 3.0, everything else optional, all 46 libraries on pages of 16 KB or more; iPhone from 16.4, SDK 26.5, nine
 kinds of data and the three known ones of the AR library, seven questions in both languages. Without the position: three merged manifests, none asks for it.

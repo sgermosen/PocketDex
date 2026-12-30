@@ -9,6 +9,7 @@ import { useEmotes } from './Bubble.tsx';
 import { SignPad } from './CodePictures.tsx';
 import { Door, Guest } from './Door.tsx';
 import { End } from './End.tsx';
+import type { Smiles } from './Play.tsx';
 import { Play } from './Play.tsx';
 import { seated } from './people.ts';
 import { refusalText } from './refusal.ts';
@@ -25,7 +26,7 @@ interface Round {
   start: Truth;
   /** This player before it: what is new afterwards came from here. */
   before: PlayerState;
-  over: null | { won: boolean | null };
+  over: null | { won: boolean | null; smiles: Smiles | null };
 }
 
 /** One table for up to four phones: who sits there, for whom they cheer, and the Cheer-Off itself. The rules run on the server. */
@@ -64,7 +65,7 @@ export function CoopScreen({ params }: { params: Screens['coop'] }) {
   }
   // it has ended while this phone was in a tunnel, or somebody has got up from the table on another phone of the same player
   if (round && !round.over && !coop?.match && !ended.current && !fresh && line === 'open')
-    setRound(code ? { ...round, over: { won: null } } : null);
+    setRound(code ? { ...round, over: { won: null, smiles: null } } : null);
 
   const phase = phaseOf(
     { status, problem: account },
@@ -190,6 +191,7 @@ export function CoopScreen({ params }: { params: Screens['coop'] }) {
       <End
         stage={round.stage}
         won={round.over.won}
+        smiles={round.over.smiles}
         before={round.before}
         people={people}
         team={round.start.match.lanes[round.start.lane]?.team.map(({ key }) => key) ?? team}
@@ -215,7 +217,7 @@ export function CoopScreen({ params }: { params: Screens['coop'] }) {
         emotes={emotes}
         line={line}
         asking={asking}
-        onOver={(won) => setRound({ ...round, over: { won } })}
+        onOver={(won, smiles) => setRound({ ...round, over: { won, smiles } })}
       />
     ) : (
       <TablePage

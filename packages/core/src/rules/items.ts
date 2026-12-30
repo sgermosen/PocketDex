@@ -118,7 +118,8 @@ function memory(g: Engine): void {
   const missing = friends.filter((x) => !g.s.album[x.id]?.purified);
   const pool = missing.length ? missing : friends;
   if (!pool.length) fail('notReady', 'No festival memories yet');
-  invite(g, g.rng('memory').pick(pool).id, 1);
+  const { id } = g.rng('memory').choose(pool, (x) => x.id);
+  invite(g, id, 1);
 }
 
 /** Opens the walking goals of the current stage. */

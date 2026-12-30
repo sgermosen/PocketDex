@@ -54,6 +54,7 @@ export class Rng {
     return this.next() < p;
   }
 
+  /** For lists that never change. Whoever can come and go with an update or from the console is chosen with choose(). */
   pick<T>(list: readonly T[]): T {
     if (!list.length) throw new Error('Rng.pick: empty list');
     return list[Math.floor(this.next() * list.length)]!;
@@ -70,6 +71,27 @@ export class Rng {
       if (roll < 0) return value;
     }
     return list[list.length - 1]![0];
+  }
+
+  /**
+   * The list in a random order, a bigger weight sooner. Everybody in it has their own dice: somebody new, or somebody who
+   * rests, moves nobody else. Otherwise one changed creature would exchange all the others, and an older app, or a phone
+   * without a network, would meet somebody else than the server.
+   */
+  order<T>(list: readonly T[], idOf: (entry: T) => string, weightOf: (entry: T) => number = () => 1): T[] {
+    const seed = this.int(0, 0xffffffff);
+    return list
+      .filter((entry) => weightOf(entry) > 0)
+      .map((entry) => ({ entry, waits: -Math.log(1 - hash01(seed, idOf(entry))) / weightOf(entry) }))
+      .sort((a, b) => a.waits - b.waits)
+      .map(({ entry }) => entry);
+  }
+
+  /** The first one of order(). */
+  choose<T>(list: readonly T[], idOf: (entry: T) => string, weightOf?: (entry: T) => number): T {
+    const order = this.order(list, idOf, weightOf);
+    if (!order.length) throw new Error('Rng.choose: nobody to choose from');
+    return order[0]!;
   }
 
   /** New shuffled array. */

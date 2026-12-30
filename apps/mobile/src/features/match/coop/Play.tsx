@@ -11,7 +11,7 @@ import { useStage, useStageApi, useStageMissing } from '../../../stage/index.ts'
 import { useGame, useWorld } from '../../../state/index.ts';
 import { Button, Card, Icon, READING_WIDTH, SPACE, say, useText, useTheme, Words } from '../../../ui/index.ts';
 import { useNotesBelow } from '../../../ui/shell/toasts.ts';
-import type { Beat } from '../beats.ts';
+import type { Beat, View as Sight } from '../beats.ts';
 import { Duo } from '../Duo.tsx';
 import { measuresOf } from '../measures.ts';
 import { belowOf, PlayTable, plateOf } from '../PlayTable.tsx';
@@ -35,6 +35,14 @@ const RING_TIP = 'tip:match.ring';
 /** So wide a phone is that six pictures lie side by side. */
 const SIX = 400;
 
+/** Who sits where when the last beat is over: the last card lies in front of them. */
+export interface Smiles {
+  scene: StageScene;
+  team: readonly Friend[];
+  guests: ReadonlyArray<Friend['species']>;
+  view: Sight;
+}
+
 export interface PlayProps {
   start: Truth;
   stage: CheerOffOf;
@@ -47,7 +55,7 @@ export interface PlayProps {
   /** The question whether to leave is open. */
   asking: boolean;
   /** The last beat has been seen. */
-  onOver(won: boolean): void;
+  onOver(won: boolean, smiles: Smiles): void;
 }
 
 /** Two rugs, the own toys, and everybody else beside: all of them cheer at the same moment, and nobody waits for a turn. */
@@ -107,13 +115,6 @@ export function Play({ start, stage: here, content, others, me, emotes, line, as
   const sitting = new Set(others.map(({ playerId }) => playerId));
   const crowd = beside(match, own, content).filter(({ playerId }) => sitting.has(playerId));
 
-  const over = !running && !plays;
-  const latest = useRef(onOver);
-  latest.current = onOver;
-  const won = match.status === 'won';
-  useEffect(() => {
-    if (over) latest.current(won);
-  }, [over, won]);
   useMusic(def.guardian ? 'guardian' : 'cheer-off');
 
   const [turns, setTurns] = useState(0);
@@ -162,6 +163,16 @@ export function Play({ start, stage: here, content, others, me, emotes, line, as
     resting: naps,
   };
   useStage(scene, { covers: { top: free, bottom: below } });
+  const rugs = active ? [active, ...friends] : friends;
+  const seen = { ...view, active: 0, resting: naps };
+
+  const over = !running && !plays;
+  const won = match.status === 'won';
+  const latest = useRef((): void => {});
+  latest.current = () => onOver(won, { scene, team: rugs, guests, view: seen });
+  useEffect(() => {
+    if (over) latest.current();
+  }, [over]);
 
   const looking = line === 'looking' ? { text: t('together.line.looking'), icon: 'wick' as const } : null;
   useAloud(looking?.text ?? null);
@@ -174,16 +185,7 @@ export function Play({ start, stage: here, content, others, me, emotes, line, as
     ) : null;
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none" testID="coop-play">
-      {missing ? (
-        <Duo
-          team={active ? [active, ...friends] : friends}
-          guests={guests}
-          view={{ ...view, active: 0, resting: naps }}
-          moves={duo}
-          top={free}
-          bottom={height - below}
-        />
-      ) : null}
+      {missing ? <Duo team={rugs} guests={guests} view={seen} moves={duo} top={free} bottom={height - below} /> : null}
       <PlayTable
         view={view}
         lane={lane}

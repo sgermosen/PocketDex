@@ -7,10 +7,12 @@ import type { Player } from './player.ts';
 
 const AGE = 'kid';
 const FRIEND = 'snoozle';
-/** Three heartbeats and some, on a phone that is slow to see the second thumb. */
-const HOLD_MS = 9_000;
+/** Three heartbeats and some. A phone that is still painting sees both thumbs only when they are gone, so they stay longer the next time. */
+const HOLD_MS = [9_000, 25_000, 60_000];
 /** Somebody has to come within so many steps. */
 const MOST_STEPS = 1_500;
+/** After so many the app has to show the first metres. */
+const FIRST_STEPS = 120;
 
 /** "310 m", "1.2 km", "1,2 km" */
 export function metres(words: string): number {
@@ -53,15 +55,21 @@ async function firstFriend(p: Player, { density }: Phone): Promise<void> {
 async function thumbs(p: Player): Promise<void> {
   await p.tap('door-lets-go', 'thumb-big');
   await p.picture('two-thumbs');
-  await p.hold(HOLD_MS, 'thumb-big', 'thumb-small');
+  for (const ms of HOLD_MS) {
+    await p.hold(ms, 'thumb-big', 'thumb-small');
+    if (await p.within(20_000, 'metres')) break;
+  }
   await p.see('metres');
   await p.picture('globe');
 }
 
 async function walk(p: Player): Promise<void> {
   p.legs.walk();
-  while (!(await p.within(5_000, 'say-hello')))
-    if (p.legs.steps() > MOST_STEPS) p.stuck(`nobody has come within ${MOST_STEPS} steps`);
+  while (!(await p.within(5_000, 'say-hello'))) {
+    const steps = p.legs.steps();
+    if (steps > MOST_STEPS) p.stuck(`nobody has come within ${MOST_STEPS} steps`);
+    if (steps > FIRST_STEPS && !metres(await p.words('metres'))) p.stuck(`it has not counted one of ${steps} steps`);
+  }
   await p.picture('somebody');
   await p.legs.stand();
   const counted = metres(await p.words('metres'));

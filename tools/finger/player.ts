@@ -13,6 +13,8 @@ import { canBeMet, find, listed, middle, nameless, spoken } from './reading.ts';
 const PATIENCE_MS = 150_000;
 /** Whoever has touched something and sees nothing happen touches it again. */
 const AGAIN_MS = 20_000;
+/** The machine of GitHub is taken away after 50 minutes, and with it everything that was not written down yet. */
+const DAY_MS = 34 * 60_000;
 /** A quick finger. */
 const TOUCH_MS = 70;
 const LOOK_MS = 400;
@@ -26,6 +28,7 @@ export class Player {
   /** What a screen reader has no words for: name of the thing, and the pictures on which it was seen. */
   readonly mute = new Map<string, string[]>();
   private pictures = 0;
+  private readonly bedtime = Date.now() + DAY_MS;
 
   constructor(
     private readonly app: string,
@@ -59,6 +62,7 @@ export class Player {
 
   /** The first of the wanted things that is there now. */
   async there(...wanted: Wanted[]): Promise<Thing | undefined> {
+    if (Date.now() > this.bedtime) this.stuck(`${DAY_MS / 60_000} minutes were not enough for the whole day`);
     const things = await this.things();
     for (const one of wanted) {
       const found = things.findLast((thing) => matches(thing.id, one) && canBeMet(thing));

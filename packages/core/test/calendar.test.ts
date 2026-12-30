@@ -19,9 +19,10 @@ import {
   questDone,
   weekKey,
   weekOf,
+  wellAt,
 } from '../src/index.ts';
 import { only, Play, WEDNESDAY } from './support/play.ts';
-import { toy, toyWith } from './support/toy-content.ts';
+import { toy, toyRaw, toyWith } from './support/toy-content.ts';
 
 const at = (iso: string, tz = 0) => ({ now: Date.parse(iso), tz });
 /** Kiritimati, Kathmandu, London, Newfoundland, New York in winter, Baker Island. */
@@ -188,6 +189,31 @@ describe('travelling', () => {
     p.tick();
     expect(p.state.day.dayKey).toBe('2026-10-14');
     expect(p.state.quests.weekKey).toBe('2026-W42');
+  });
+
+  it('nothing sleeps or helps until a wrong date has really come, when a guest puts the clock right', () => {
+    const real = Date.parse('2026-10-14T10:00:00Z');
+    const p = new Play({ now: real + 200 * DAY }).has('chime').has('blanket').has('glass').outside();
+    for (const item of ['chime', 'blanket', 'glass']) p.run({ type: 'item.use', item });
+    const slot = Array.from({ length: 50 }, (_, i) => i).find(wellAt)!;
+    p.run({ type: 'well.open', at: { kind: 'map', slot } });
+    p.walk(900);
+    p.meet('kite');
+    p.run({ type: 'purify.leave' });
+    const { personal, claims } = p.state;
+    expect(personal.length).toBeGreaterThan(3);
+    const left = claims[`w:${slot}`]! - p.now;
+
+    p.now = real;
+    p.tick();
+    expect(p.state.personal.map((x) => x.id)).toEqual(personal.map((x) => x.id));
+    expect(p.state.claims[`w:${slot}`]! - real).toBe(left);
+    p.wait(40 * MINUTE).tick();
+    // whoever was left alone waits as long as always, all others have moved on
+    expect(p.state.personal.map((x) => x.speciesId)).toEqual(['kite']);
+    expect(p.state).toMatchObject({ boosts: [], chime: null, finder: null, walkWell: null });
+    p.wait(BALANCE.well.cooldownMin * MINUTE).tick();
+    expect(p.state.claims).toEqual({});
   });
 
   it('a broken clock is refused', () => {
@@ -397,6 +423,22 @@ describe('a month without the game', () => {
     for (const [id, n] of Object.entries(before.bag)) expect(after.bag[id]).toBeGreaterThanOrEqual(n);
     // passers-by have gone, those who wait are still there
     expect(after.personal.map((x) => x.speciesId)).toContain('comet');
+  });
+});
+
+describe('a look that comes with an update', () => {
+  const hat = toy.cosmeticById.get('hat-level')!;
+  const news = [3, 9].map((unlockLevel) => ({ ...hat, id: `hat-${unlockLevel}`, unlockLevel }));
+  const more = toyWith({}, { cosmetics: [...toyRaw.cosmetics, ...news] });
+  it('is there for everybody who is past its level already, once', () => {
+    const p = new Play();
+    p.run({ type: 'sys.grant', grants: [{ type: 'xp', amount: 2_000 }], reason: 'x' });
+    expect(p.state.level).toBeGreaterThan(3);
+    expect(p.state.level).toBeLessThan(9);
+    p.content = more;
+    expect(only(p.run({ type: 'tick', activeMs: 0 }), 'cosmetic')).toEqual([{ type: 'cosmetic', id: 'hat-3' }]);
+    expect(p.state.wardrobe.owned).toEqual(['hat-first', 'hat-level', 'hat-3']);
+    expect(p.run({ type: 'tick', activeMs: 0 })).toEqual([]);
   });
 });
 

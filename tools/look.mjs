@@ -145,7 +145,8 @@ async function job(name, since, minutes) {
 }
 
 async function look({ files, titles }, trailers) {
-  const name = `${files.split(' ')[0].slice(0, 20)}-${Date.now().toString(36)}`;
+  const kind = process.env.LOOK_ON === 'arm' && !PHONES[files] ? 'arm-' : '';
+  const name = `${kind}${files.split(' ')[0].slice(0, 20)}-${Date.now().toString(36)}`;
   await send(wish({ name, files, titles }), trailers);
   const start = Date.now();
   console.log(`On its way to GitHub: ${name}`);
