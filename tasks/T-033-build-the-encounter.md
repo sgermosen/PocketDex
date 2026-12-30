@@ -116,12 +116,10 @@ and midnight: all of that holds. Found, and being repaired in this order:
 - [x] A wrong face, then a few steps, then the right face: the screen closes and opens again, because the faces forgot what was touched while the sign "stand still" lay there
 - [x] A phone that lay in a pocket for more than three hours in the middle of a meeting: whatever is touched closes the screen, and the globe opens it again, until the next tick of the clock. "Later" does the same
 - [x] A mere tap beside the light throws half a ribbon away, and a thumb that rests on the edge of the glass takes the only line, so that the finger draws nothing
-- [ ] "Read aloud" never says who it is: the name of the new friend is only seen
-- [ ] 320 x 568 with five charms (every grown-up has five): from letters of 1.5 on they lie over what Wick says, and with 1.3 the treats hang below the edge. The glass shrinks to a dot with large letters and big buttons. "Página nueva en tu álbum" is cut
-- [ ] An answer goes away by itself faster than the notes of the game say that a second-grader reads. Hearts and burst start in the middle of the screen and not at the painted friend
-
-**Seen from outside** (2026-12-29-a, 11:38 UTC, by the second pair of eyes of the welcome): in the great moment a touch leads on after 3.0 seconds (`COLOURS.touch`, `Onward` in `Colours.tsx`), but the name only comes after 3.5. A child who does not stop touching never sees who it is.
-In the welcome a test that touches every 140 ms from the ribbon on proved it; there a touch counts 1.2 seconds after the name now (`JoinsUs.tsx`). Thank you for the hint about the reason: it was right, and it is repaired in the same way.
+- [x] "Read aloud" never says who it is: the name of the new friend is only seen
+- [x] 320 x 568 with five charms (every grown-up has five): from letters of 1.5 on they lie over what Wick says, and with 1.3 the treats hang below the edge. The glass shrinks to a dot with large letters and big buttons. "Página nueva en tu álbum" is cut
+- [x] An answer goes away by itself faster than the notes of the game say that a second-grader reads. Hearts and burst start in the middle of the screen and not at the painted friend
+- [x] Whoever does not stop touching after the ribbon never sees its name: a touch counted half a second before the name came
 
 **Seen from outside** (2026-12-29-a, 09:21 UTC, by the builder of the games): without the 3D picture the painted friend did not answer the cues of a game. **Repaired (10:10 UTC):** `usePainted()` hears by itself whatever is asked of the
 stage (`useCue`), also `clip`: it hops for every good touch, waves when the shy one looks out, and its head sinks at the end of the lullaby. The Mist that it loses lies behind the toys now (`Painted.tsx`), with `playFx` it lay over them. The
@@ -204,6 +202,16 @@ trick, which is the best moment of this screen. The finished change with its pro
   gets thinner for it. The Mist at the beginning, the answer and the true colours have one button for whoever cannot wait (`Onward.tsx`). In the true colours the name stands beside it and not inside of it, where VoiceOver would not have said it
 - **With "read aloud" the card also says that it heard every word** after "We talked about it": who cannot read would only see that the button is gone
 - **The answer to "Later" is only "See you soon" / "Ahora vuelvo"**: with "Yes," before it the button had two lines
+- **The faces that were touched live in the `Scene`**, not in `FeelingQuestion`: the question comes and goes with the sign "stand still"
+- **The meeting closes itself as soon as its walk is over or forgotten** (`isForgotten` of the rules), and the globe opens it only when the rules have not forgotten the walk. No tick of the clock after a refusal: the steps of a pocket
+  arrive up to twelve seconds later, and a tick before them would lose the whole walk
+- **A finger that comes down near a light has its line at once and keeps it. Any other has to move first** (`meet/hands.ts`), ten points, and an eighth of the pane when that would throw half a ribbon away. So a thumb that holds the phone takes
+  nothing, and whoever only rests on a line gives it to the finger that draws
+- **"Read aloud" says the name and "A new page in your album" when the card opens**, not in the true colours: there the music is everything, and the card comes two seconds later. A touch on the words repeats only the story and the question
+- **85 milliseconds for each letter, for everybody**: the same as the notes of the game (`ui/shell/toasts.ts`). Only who listens had that time before, and a second-grader reads slower than a voice. Whoever is quicker touches
+- **A touch leads on 1.2 seconds after the name**, as after an answer and as in the welcome
+- **Five charms on a low phone leave a gap in their second row, and the treats lie in it** (`beside` of `CharmTable`), without their question: a row of its own had pushed the charms over the words from letters of 1.3 on
+- **With large letters on a narrow phone the button that is held has no word below it** (`HoldButton`): Wick says "Keep your finger on the button.", and the ribbon needs the room. A screen reader still hears it
 
 **Seen from outside** (2026-12-29-a, T-099, 07:36 UTC), small, and only in a browser: `encounter-friend` (`styles.friend` in `Meeting.tsx`) has no height there, so without a 3D picture nobody can touch the friend with a finger (`npm run playable` on an old computer, the browser tests). A box that floats from edge to edge
 and has `alignSelf: 'center'` hugs its content in a browser, and it is empty; a phone gives it the whole height. Right in both is a rail around it: `<View style={{ ...StyleSheet.absoluteFill, flexDirection: 'row', justifyContent: 'center' }} pointerEvents="box-none">` with `width: '50%', maxWidth: 300` left for the friend

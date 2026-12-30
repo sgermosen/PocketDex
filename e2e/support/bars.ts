@@ -5,6 +5,7 @@ import type { Game } from './game.ts';
 /** Width and height, and what the clock and the camera take at the top and the line for the thumb or three buttons at the bottom. */
 const PHONES = [
   [320, 568, 0, 0],
+  [360, 640, 24, 48],
   [360, 740, 24, 24],
   [360, 780, 28, 48],
   [390, 844, 47, 34],

@@ -179,8 +179,7 @@ const HANDS: Record<MiniGameId, Hand> = {
   /** Rests. With big buttons it does not even do that. */
   async *statue(game, { big, reader }) {
     const hand = game.control('Rest a finger here');
-    if (reader) await doubleTap(hand);
-    else if (!big) await layOn(game, hand);
+    if (!big) await (reader ? doubleTap(hand) : layOn(game, hand));
     await pass(game, 2);
     yield 'plays';
     while (await plays(game)) await pass(game, 0.5);

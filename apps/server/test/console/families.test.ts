@@ -521,8 +521,8 @@ describe('the family', () => {
     expect(theirs).toEqual({
       waiting: [{ at, grants: [{ type: 'pot' }], reason: 'Lost a pot' }],
       done: [
-        { at, action: 'player.grant', reason: 'Lost five buttons' },
-        { at, action: 'player.grant', reason: 'Lost a pot' },
+        { at, action: 'player.grant', reason: 'Lost five buttons', status: 'granted' },
+        { at, action: 'player.grant', reason: 'Lost a pot', status: 'pending' },
         { at, action: 'risk.clear', reason: 'Shared phone' },
         { at, action: 'order.refund', reason: 'Bought by mistake' },
       ],

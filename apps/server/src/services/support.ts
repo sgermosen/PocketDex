@@ -242,23 +242,26 @@ export class Support {
   // ---------------------------------------------------------------- for the export
 
   /**
-   * What the team has done for this player and why, without a word about who it was. A family may also know on which
-   * days somebody has only looked, and what for (European Court of Justice, C-579/21).
+   * What the team has done for this player and why, without a word about who it was. A gift that a second person has
+   * to look at says so: it has not arrived. A family may also know on which days somebody has only looked, and what
+   * for (European Court of Justice, C-579/21).
    */
   async stored(db: Queryable, playerId: string): Promise<object> {
     const waiting = await db.query<Pick<GrantRow, 'created_at' | 'grants' | 'reason'>>(
       'SELECT created_at, grants, reason FROM pending_grants WHERE player_id = $1 ORDER BY created_at, id',
       [playerId],
     );
-    const lines = await db.query<{ at: number; action: string; reason: string | null }>(
-      `SELECT at, action, COALESCE(detail ->> 'reason', detail ->> 'note') AS reason FROM audit
+    const lines = await db.query<{ at: number; action: string; reason: string | null; status: string | null }>(
+      `SELECT at, action, COALESCE(detail ->> 'reason', detail ->> 'note') AS reason, detail ->> 'status' AS status FROM audit
        WHERE target = ANY ($1::TEXT || ARRAY(SELECT id::TEXT FROM orders WHERE player_id = $1::UUID)) ORDER BY id`,
       [playerId],
     );
     const days = new Set(lines.filter(isLook).map(({ at }) => utcDay(at)));
     return {
       waiting: waiting.map(({ created_at, ...request }) => ({ at: iso(created_at), ...request })),
-      done: lines.filter((line) => !isLook(line)).map((line) => ({ ...line, at: iso(line.at) })),
+      done: lines
+        .filter((line) => !isLook(line))
+        .map(({ at, status, ...line }) => ({ at: iso(at), ...line, ...(status === null ? {} : { status }) })),
       looked: [...days].map((day) => ({ day, why: LOOKED })),
     };
   }
