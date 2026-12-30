@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { Made } from '../actors/Model.tsx';
 import type { Pose2 } from '../actors/pilot.ts';
-import { dreamStar, seedling } from '../clay/garden.ts';
+import { dreamStar, seedBed, seedling } from '../clay/garden.ts';
 import { burst } from '../effects/Effects.tsx';
 import { POOF } from '../effects/recipes.ts';
 import { loop } from '../loop.ts';
@@ -126,6 +126,11 @@ function DreamPot({ pot, at }: { pot: Pot; at: Pose2 }) {
           </Pops>
         ) : (
           <Thing id="dream-pot-empty" at={[0, 0, 0]} height={0.61} />
+        )}
+        {state === 'ready' ? null : (
+          <ViroNode position={[0, POT.earth, 0]}>
+            <Made name="garden-seed-bed" build={() => writeGlb(seedBed().document('bed'))} shadow={false} />
+          </ViroNode>
         )}
         {state === 'growing' ? (
           <Seedling share={clamp(pot.seed!.walked / pot.seed!.meters, 0, 1)} appears={changed} />

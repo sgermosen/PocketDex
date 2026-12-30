@@ -131,3 +131,7 @@ fields today: on the map, behind every meeting and in every match. You write one
 - *The boot is teal and carries the ticket*: yellow vanished between the brass posts, and a ticket on the ground cannot be seen from a child's height.
 - *The slide consists of two tubes*, a flat floor and a standing rim: one flat band is a thin line from the side. It ends 0.3 above the ground, in the cushions.
 - *A `smooth` lathe with few points instead of rounded corners* wherever a round thing is big: `nv` hardly limits the rows of rounded corners, and then everything else gets corners.
+- **The two wells are finished** (well-crumb-kingdom, well-hullabaloo-fair): four looks passed, no warnings, tidy.
+- *A biscuit lies with its pole towards the viewer* (`ball`, flat in y, `rot` [77, angle, 0]): the round rim then costs few triangles, and the jam is simply one `bands`.
+- *The lid of the biscuit barrel is lined with red checks*: plain and with a red rim it was a hand mirror.
+- *The ice cubes are pale blue `slab`s with edges*: in `glass` they were invisible, as white `ball`s they were snowballs.

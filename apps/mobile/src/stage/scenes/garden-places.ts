@@ -27,7 +27,7 @@ const luck = (...words: Array<string | number>): number => hash01('garden', ...w
 export const away = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.z - b.z);
 
 /** `earth` = height of the earth in the pot, `rim` = height of its edge, `foot` = half of its width on the ground. */
-export const POT = { z: 1.95, half: 0.31, earth: 0.4, rim: 0.43, foot: 0.21 } as const;
+export const POT = { z: 1.95, half: 0.31, earth: 0.36, rim: 0.43, foot: 0.21 } as const;
 const MOST_POTS = 4;
 
 /** The ways to other things stand behind everybody. `half` of the width. */

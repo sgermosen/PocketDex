@@ -173,6 +173,8 @@ test('something else instead: at once, or after a question when it was begun', a
   expect(purify).not.toBe('clear-shy');
   expect(others).toEqual(['care-feed-three', 'together-twice']);
 
+  // a fast computer would touch again while the board still takes every touch for the second half of the last one
+  await game.page.waitForTimeout(500);
   await game.tap('Something else instead of Thirsty Shoes');
   await expect(game.text('Something else instead?')).toBeVisible();
   await game.picture('ask', { also: ['small'], languages: ['en'] });

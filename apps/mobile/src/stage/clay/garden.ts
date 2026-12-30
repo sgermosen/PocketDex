@@ -276,6 +276,31 @@ export function photoSpot(main: string): Modeller {
   return kit.ball([0.018, 0.018, 0.01], { at: [0.025, y + 0.155, 0.152], color: '#ffffff', shade: 0 }, 4);
 }
 
+/** A heap of earth with a hollow in the middle: something belongs in here. y = 0 at the earth of the pot. */
+export function seedBed(): Modeller {
+  return modeller().lathe(
+    soften(
+      [
+        [0, -0.05],
+        [0.13, -0.05],
+        [0.1, 0.012],
+        [0.062, 0.03],
+        [0.036, 0.012],
+        [0, -0.006],
+      ],
+      1,
+    ),
+    {
+      at: [0, 0, 0],
+      scale: [1, 1, 0.92],
+      color: ([x, , z]) => blend('#4d3126', '#8a5f49', Math.hypot(x, z) / 0.06),
+      finish: 'cloth',
+      shade: 0,
+    },
+    14,
+  );
+}
+
 const LEAF = '#8bcf62';
 const LEAF_DARK = '#5fae52';
 function leaf(kit: Modeller, at: V3, long: number, yaw: number, lift: number): void {

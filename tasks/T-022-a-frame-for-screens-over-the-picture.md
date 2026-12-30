@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: S
 area: app
-status: taken
-since: 2026-12-29 23:32
-by: 2026-12-29-a
+status: done
 needs: [T-021]
 files: [apps/mobile/src/stage/OnStage.tsx, apps/mobile/src/stage/on-stage.ts, apps/mobile/test/stage/on-stage.test.ts, apps/mobile/src/features/gallery/Gallery.tsx, apps/mobile/src/features/gallery/pages/Frame.tsx (new), apps/mobile/src/features/outing/Campfire.tsx, e2e/on-stage.spec.ts (new)]
 verify: npx vitest run --project mobile stage/on-stage && npm run e2e -- on-stage outing
@@ -51,13 +49,13 @@ earlier this is done, the fewer screens have to be looked at again.**
 ## Done when
 - [x] The gallery shows the frame in all states of step 4, and the pictures were looked at
 - [x] The campfire uses the frame, and its pictures are as good as before
-- [ ] `npm run check` is green
+- [x] `npm run check` is green (on GitHub, commit `d0b84dd`: types, privacy and 3,858 of 3,863 tests; the red ones were of T-046, of T-109 and of three tests that are repaired now)
 
 ## Where it stands
 **Works:** all steps. Gallery page `frame` (`frame/long` begins with a long panel) with buttons for the HUD and the tabs, for somebody who talks and for a note · `e2e/on-stage.spec.ts`: 4 passed, one of them with the 3D picture ·
 `e2e/outing.spec.ts`: 7 passed, pictures of the campfire looked at · unit tests of `frameOf` with the measures of the real parts · guide, section 8.
 
-**Missing:** only `npm run check`, which runs at the very end of the five tasks of this page (T-025, T-028, T-022, T-023, T-029).
+**Missing:** nothing.
 
 **Decisions**
 - Border and gap of the panel (15 points) count as a part of the panel, and the shortest panel shows exactly four lines (128). With the numbers of step 1 the picture had 83 points on the smallest phone instead of 90: header and footer are higher

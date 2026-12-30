@@ -10,7 +10,7 @@ npm run tasks -- take T-030 --by 2026-12-29-a  # it is yours; the name is your p
 npm run tasks -- leave T-030                   # you stop before it is finished
 npm run tasks -- done T-030
 npm run tasks -- stopped 2026-12-29-a          # an account has stopped: its tasks are free again
-npm run tasks -- check                         # validates the files
+npm run tasks -- check                         # validates the files, and warns when two people change the same one
 npm run save                                   # brings everything to GitHub
 ```
 

@@ -12,6 +12,7 @@ import {
   dressingScreen,
   mushrooms,
   photoSpot,
+  seedBed,
   seedling,
   stall,
 } from '../../src/stage/clay/garden.ts';
@@ -506,6 +507,7 @@ describe('furniture of the garden', () => {
     'dressing screen': [dressingScreen(THEME.accent), 4_000],
     blanket: [blanket(THEME.accent), 2_000],
     mushrooms: [mushrooms(), 1_500],
+    'seed bed': [seedBed(), 400],
     sprout: [seedling(false), 1_000],
     bud: [seedling(true), 2_500],
     star: [dreamStar(), 100],

@@ -172,7 +172,7 @@ From `../../ui/index.ts`, if nothing else is said:
 
 | You want | Write |
 |---|---|
-| A question | `if (await ask({ title, text, icon, yes: { label, icon, kind: 'danger' }, no: true })) ...` `no: true` = "Not now"; touching the background = no. `picture` takes a `<Portrait>`, `field` a `<TextField>` for grown-ups, `grownUp: true` = calm paper |
+| A question | `if (await ask({ title, text, icon, yes: { label, icon, kind: 'danger' }, no: true })) ...` `no: true` = "Not now"; touching the background = no. `picture` takes a `<Portrait>`, `field` a `<TextField>` for grown-ups, `grownUp: true` = calm paper. Title and text are read aloud when the family wants it, never what grown-ups are asked |
 | Something to confirm | `await tell({ title, text, icon })` |
 | A small note | `toast({ text, icon?, species?, key?, onPress? })`: 2 to 6 seconds, the same `key` replaces the older one. Never for something that needs an answer |
 | An answer to a touch | Buttons and rows have it. Own gestures: `feel.tap()`; also `back open close tab on off step success softNo page` |
@@ -439,6 +439,8 @@ More phones: `test('...', async ({ game: mum, anotherPhone }) => { const kid = a
 because the server refuses what is older than a week. So a real festival may be on, and `setTime` back to May would throw away in silence what the phone does. Every error in the console fails the test. Test every state of section 13 that your screen can have.
 
 Weeks of walking in one line, for guests, from `e2e/support/journey.ts`: `await makeFriends(game, ['fortling', 'plumpo'])`, `await goToStage(game, 'ch-04', { ready: true })` stands in front of its Cheer-Off, `await winCheerOff(game, 'ch-04')`.
+
+What was read aloud, from `e2e/support/voice.ts`: `const spoken = await listen(game)` before `open()`, then `await spoken()`, the oldest line first, `null` = silence.
 
 A ribbon on the glass, from `e2e/support/meet.ts`: `await drawRibbon(game, 'wave')`, `await drawDuet(game, 'heart')`. A moment that ends by itself: `await stopTime(game)`, the picture, `await goOn(game)`.
 

@@ -185,8 +185,14 @@ describe('E6: nothing calls the child back', () => {
   const APP = 'apps/mobile/src';
   const SERVICE = `${APP}/services/phone/notifications.ts`;
   const LIBRARY = 'expo-notifications';
-  /** Where the service is made, described and played with in tests. */
-  const WORKSHOP = new RegExp(`^${APP}/(services|contracts|debug)/`);
+  /** Where the service is made and described. Everybody else who speaks about it wants to ring. */
+  const WORKSHOP = [
+    SERVICE,
+    `${APP}/contracts/services.ts`,
+    `${APP}/services/create.ts`,
+    `${APP}/services/create.native.ts`,
+    `${APP}/services/harness/browser.ts`,
+  ];
 
   const filesIn = (folder: string): Files =>
     Object.fromEntries(
@@ -203,7 +209,7 @@ describe('E6: nothing calls the child back', () => {
     );
 
   function faultsOfApp(app: Files): string[] {
-    const planners = saying(app, 'notifications').filter((file) => !WORKSHOP.test(file));
+    const planners = saying(app, 'notifications').filter((file) => !WORKSHOP.includes(file));
     return [
       ...saying(app, LIBRARY)
         .filter((file) => file !== SERVICE)
@@ -245,9 +251,10 @@ describe('E6: nothing calls the child back', () => {
     const faults = (file: string, source: string) => faultsOfApp({ ...quiet, [`${APP}/${file}`]: source });
     const { [`${APP}/state/reminder.ts`]: _, ...without } = quiet;
     expect(faultsOfApp(quiet)).toEqual([]);
-    expect(
-      faultsOfApp({ ...without, [`${APP}/features/garden/Pot.tsx`]: 'void services.notifications.schedule(ready);' }),
-    ).toEqual([`${APP}/features/garden/Pot.tsx plans notes. Only one file in ${APP}/state may`]);
+    for (const file of [`${APP}/features/garden/Pot.tsx`, `${APP}/services/bell.ts`])
+      expect(
+        faultsOfApp({ ...without, [file]: 'export const ring = () => services.notifications.schedule(ready);' }),
+      ).toEqual([`${file} plans notes. Only one file in ${APP}/state may`]);
     expect(faults('state/gifts.ts', 'const { notifications: bell } = services;')).toEqual([
       `${APP}/state/reminder.ts and ${APP}/state/gifts.ts plan notes. One file has to be enough`,
     ]);

@@ -88,6 +88,9 @@ every globe by day and at night.
 **Written, but not yet seen:** the four browser tests in `e2e/stage.spec.ts` (`-g garden`), somebody who is let go, `quality('low')`, dusk, other globes, the night after its last change (darker sky, greener lawn).
 **Next step:** play the four browser tests one after the other (each needs up to 170 s without a graphics card) and look at their twelve pictures. `e2e/zz-garden-scene-look.spec.ts` is a scratch file for the other looks: delete it at the end.
 
+**Seen on GitHub** (01:13 UTC, commit `d0b84dd`): "garden by day" does everything right until its very last line. `mouse.click(195, 630)` met a friend instead of the ground, because friends stroll. Look for a place where
+nobody is, for example with `touchables()`, or go on until the ground answers.
+
 How it is put together: `garden-places.ts` (where), `garden-ways.ts` (how to get there), `garden-guests.ts` (who), `garden-life.ts` (what they do), `garden-view.ts` (where the camera stands), `garden-mood.ts` (light),
 `garden-butterflies.ts` are pure; `GardenScene.tsx`,
 `GardenFriends.tsx`, `GardenFriend.tsx`, `GardenPots.tsx`, `GardenLights.tsx`, `Butterflies.tsx` only carry out.

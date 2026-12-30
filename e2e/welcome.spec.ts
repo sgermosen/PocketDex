@@ -237,7 +237,7 @@ test('somebody who said another age goes back, and loses nothing', async ({ game
   await expect(part(game, 'feeling-question')).toBeVisible();
   await part(game, 'welcome-back').click();
   await expect(beat(game, 5)).toBeVisible();
-  // it is still the chosen one
+  await expect(part(game, 'friend-fortling')).toHaveAttribute('aria-checked', 'true');
   await expect(part(game, 'friends-come')).toBeVisible();
   await expect(game.text(known('fortling').moment)).toBeVisible();
 });

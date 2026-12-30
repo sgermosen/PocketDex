@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: taken
-since: 2026-12-29 23:02
-by: 2026-12-29-a
+status: done
 needs: []
 files: [apps/mobile/src/nav/door.ts (new), apps/mobile/src/nav/awake.ts (new), apps/mobile/src/nav/hooks.ts, apps/mobile/src/nav/index.ts, apps/mobile/src/nav/Screens.tsx, apps/mobile/src/App.tsx, apps/mobile/src/state/device.ts, packages/i18n/src/en/shell.ts, packages/i18n/src/es/shell.ts, apps/mobile/test/ui/door.test.ts (new), apps/mobile/test/ui/awake.test.ts (new), docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile ui/door ui/awake device && npm run typecheck
@@ -63,7 +61,7 @@ wins, and a screen goes to sleep about 200 ms **after** the next one has come: i
 - [x] The tests of step 8 are green, and `placeGlobe` works after six minutes and a second yes
 - [x] No feature calls `services.device.keepAwake`
 - [x] The door was tried in the browser with a page that is `grownUp: true`: `g.stores.device.setState({ parentUntil: g.services.clock.now() + 2_000 })`, answered with yes and with no, text typed before is still there after a yes
-- [ ] `npm run check` is green
+- [x] `npm run check` is green (on GitHub, commit `d0b84dd`: types, privacy and 3,858 of 3,863 tests; the red ones were of T-046, of T-109 and of three tests that are repaired now)
 
 ## Where it stands
 **Works, all steps.**

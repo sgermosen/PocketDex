@@ -113,7 +113,7 @@ export function Cushion({ species, turn, width, inwards, colour, peeks, known, h
       <Pressable
         accessibilityRole="radio"
         accessibilityLabel={known ? species.name : `${t('onboarding.friends.somebody')} ${turn + 1}`}
-        accessibilityState={{ selected: held, checked: held }}
+        aria-checked={held}
         onPress={touch}
         style={styles.touch}
         testID={`friend-${species.id}`}

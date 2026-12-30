@@ -196,6 +196,7 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
   // ---------------------------------------------------------------- items, offers, quests
   for (const i of raw.items) {
     text(`item ${i.id} name`, i.name, 28);
+    text(`item ${i.id} plural`, i.plural, 28);
     text(`item ${i.id} description`, i.description, 120);
     if ((i.effect.type === 'ride' || i.effect.type === 'gate') && !i.dailyCap) error(`item ${i.id}`, 'replaces walking and therefore needs a dailyCap');
   }
@@ -235,7 +236,10 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
     if (c.source === 'stage' && !fromStages.has(c.id)) error(`cosmetic ${c.id}`, 'is a stage present but no stage gives it');
     if (c.source === 'event' && !fromFestivals.has(c.id)) error(`cosmetic ${c.id}`, 'is a festival present but no festival quest gives it');
   }
-  for (const pool of raw.seedPools) if (!pool.species.length) error(`seed pool ${pool.id}`, 'is empty');
+  for (const pool of raw.seedPools) {
+    text(`seed pool ${pool.id} name`, pool.name, 20);
+    if (!pool.species.length) error(`seed pool ${pool.id}`, 'is empty');
+  }
   for (const id of raw.starters) if (species.get(id)?.stage !== 1) error(`starter ${id}`, 'must be the first form of a family');
   return problems;
 }

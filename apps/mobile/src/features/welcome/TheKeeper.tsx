@@ -7,6 +7,7 @@ import { OnStage } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
 import {
   Button,
+  Card,
   colours,
   Drawn,
   IconButton,
@@ -87,9 +88,9 @@ export function TheKeeper({ draft, onChange, onDone }: TheKeeperProps) {
             />
           </View>
           {/* six tabs need a little more than the usual column of the smallest phones */}
-          <View style={narrow && styles.wider}>
+          <Card stitched={false} style={[styles.card, narrow && styles.wider]}>
             <LookPicker look={look} onChange={(next) => onChange(withLook(draft, look, next))} />
-          </View>
+          </Card>
           <Button
             label={t('onboarding.keeper.done')}
             icon="heart"
@@ -144,5 +145,6 @@ const styles = StyleSheet.create({
   mirrored: { alignItems: 'flex-start' },
   name: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
   ribbon: { flexShrink: 1 },
-  wider: { marginHorizontal: -SPACE.small },
+  card: { paddingVertical: SPACE.small },
+  wider: { marginHorizontal: -SPACE.small, paddingHorizontal: SPACE.small },
 });

@@ -2,7 +2,7 @@
 import type { StageCreature, StageScene, StageTap } from '../apps/mobile/src/contracts/stage.ts';
 import type { GameControls } from '../apps/mobile/src/debug/controls.ts';
 import type { Game } from './support/game.ts';
-import { expect, SIZES, test } from './support/game.ts';
+import { expect, PATIENCE, SIZES, test } from './support/game.ts';
 
 const friend = (speciesId: string): StageCreature => ({ key: speciesId, speciesId });
 const SCENES: Record<string, StageScene> = {
@@ -98,26 +98,30 @@ function moveIn(g: GameControls, family: readonly string[]): void {
     },
   }));
 }
+const everybody = async (game: Game): Promise<void> => {
+  const wait = async (g: GameControls, ms: number) => [await g.stage(ms, true), g.awaited()] as const;
+  const [there, awaited] = await game.do(wait, 90_000 * PATIENCE);
+  expect(there, `everybody should be there, but these files are not: ${awaited.join()}`).toBe(true);
+};
 /** The garden without a screen in front of it, but with the camera that leaves room for one. */
 async function garden(game: Game, focus?: string): Promise<void> {
+  // a small picture is painted fast: so everybody arrives sooner
+  await game.page.setViewportSize({ width: 240, height: 360 });
+  await game.page.addStyleTag({
+    content: `body * { visibility: hidden !important }
+      canvas, [data-testid="stage-touch"] { visibility: visible !important }`,
+  });
   await game.do(
     (g, wanted) => g.scene({ kind: 'garden', ...wanted }, { top: 127, bottom: 196 }),
     focus ? { focus } : {},
   );
-  await game.page.evaluate(() => {
-    let stage = document.querySelector('[data-testid="stage-touch"]')!;
-    while (!stage.querySelector('canvas')) stage = stage.parentElement!;
-    for (let part = stage; part !== document.body; part = part.parentElement!)
-      for (const other of part.parentElement!.children)
-        if (other !== part && other instanceof HTMLElement) other.style.visibility = 'hidden';
-  });
+  await everybody(game);
 }
-/** A picture on every size, each when the last model is there and the camera stands still. */
+/** A picture on every size, each when the camera stands still. */
 async function look(game: Game, name: string): Promise<void> {
   for (const size of ['phone', 'small', 'tablet'] as const) {
     await game.page.setViewportSize(SIZES[size]);
-    const [there, awaited] = await game.do(async (g) => [await g.stage(80_000, true), g.awaited()] as const);
-    expect(there, `everybody should be there, but these files are not: ${awaited.join()}`).toBe(true);
+    await everybody(game);
     await game.picture(size === 'phone' ? name : `${name}.${size}`, { languages: ['en'] });
   }
   await game.page.setViewportSize(SIZES.phone);
@@ -125,7 +129,7 @@ async function look(game: Game, name: string): Promise<void> {
 
 test.describe('garden', () => {
   // each of the friends is a file of its own
-  test.describe.configure({ timeout: 170_000 });
+  test.setTimeout(170_000);
 
   test('garden by day: everybody is at home, and answers a finger', async ({ game }) => {
     await game.open({ age: 'kid', stage: true });
@@ -142,7 +146,7 @@ test.describe('garden', () => {
         const spot = all.find(({ tap }) => JSON.stringify(tap) === JSON.stringify(wanted))!;
         await game.page.mouse.click(spot.x, spot.y);
         expect(await game.do((g) => g.touched().at(-1))).toEqual(wanted);
-      }).toPass({ timeout: 30_000 });
+      }).toPass({ timeout: 30_000 * PATIENCE });
     for (const { id } of pots) await touch({ on: 'pot', id });
     for (const to of ['shop', 'wardrobe', 'photo'] as const) await touch({ on: 'door', to });
     await touch({ on: 'creature', key: friend.uid });

@@ -23,6 +23,7 @@ import { rig } from '../stage/camera/rig.ts';
 import type { Margins } from '../stage/camera/shots.ts';
 import { NO_MARGINS } from '../stage/camera/shots.ts';
 import { director } from '../stage/director.ts';
+import { loop } from '../stage/loop.ts';
 import type { QualityLevel } from '../stage/quality.ts';
 import { touchables } from '../stage/targets.ts';
 import { measured } from '../stage/use-quality.ts';
@@ -37,6 +38,8 @@ let rehearsal: ReturnType<typeof director.wish> | null = null;
 const touched: StageTap[] = [];
 
 const pause = (ms = 0): Promise<void> => new Promise((done) => setTimeout(done, ms));
+/** Seconds on stage until everybody has begun to do something, and the first letters rise from those who sleep. */
+const WARM_UP_S = 3;
 const clock = simulation.clock;
 const localTime = (): string => new Date(clock.now() + clock.tz() * MINUTE).toISOString().slice(0, 16);
 
@@ -301,16 +304,18 @@ export const controls = {
     return debugTargets.nav;
   },
   /**
-   * Waits until the curtain is open. Without a 3D picture there is nothing to wait for. whole = until the last file is there and the camera
-   * stands still: on a slow computer the curtain opens long before that.
+   * Waits until the curtain is open. Without a 3D picture there is nothing to wait for. whole = until the last file is there, the camera
+   * stands still and life has begun: on a slow computer the curtain opens long before that, and time passes slowly behind it.
    */
   async stage(timeoutMs = 30_000, whole = false): Promise<boolean> {
-    let calm = 0;
+    /** When the last piece had arrived, on the clock of the stage. */
+    let since: number | null = null;
     for (const end = Date.now() + timeoutMs; Date.now() < end; await pause(50)) {
-      const settled = director.awaited().length === 0 && rig.arrived();
-      calm = director.ready() && (settled || !whole) ? calm + 1 : 0;
-      // what may come later is asked for when the curtain opens, a moment after it is ready
-      if (calm > (whole ? 8 : 0)) return true;
+      const ready = director.ready();
+      if (ready && !whole) return true;
+      const { time } = loop.frame;
+      since = ready && director.awaited().length === 0 && rig.arrived() ? (since ?? time) : null;
+      if (since !== null && time - since > WARM_UP_S) return true;
     }
     return false;
   },

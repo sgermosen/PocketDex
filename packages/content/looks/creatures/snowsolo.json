@@ -175,7 +175,7 @@
     "y": 1.155, "gap": 0.41,
     "eye": {
       "kind": "brave", "size": 0.205, "ink": "k", "iris": "#e8930f", "glow": "#e8930f",
-      "shape": { "brow": false, "worry": true, "tilt": -0.12, "lid": 0.05 }
+      "shape": { "brow": false, "worry": true, "tilt": -0.2, "lid": 0.07 }
     },
     "skin": "#f4efd9", "mouth": "wobble", "mouthY": -0.15, "mouthSize": 0.15, "happy": "open", "sad": "pout",
     "blush": "#ff9f9a"

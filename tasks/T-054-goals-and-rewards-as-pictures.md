@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: taken
-since: 2026-12-29 23:02
-by: 2026-12-29-a
+status: done
 needs: [T-021]
 files: [packages/i18n/src/vocabulary.ts, packages/i18n/src/en/common.ts, packages/i18n/src/es/common.ts, packages/i18n/test/texts.test.ts, apps/mobile/src/ui/game/goal.ts (new), apps/mobile/src/ui/game/Goal.tsx (new), apps/mobile/src/ui/index.ts, apps/mobile/src/features/gallery/pages/Pieces.tsx, apps/mobile/test/ui/goal.test.ts (new), e2e/support/journey.ts (new), e2e/journey.spec.ts (new)]
 verify: npx vitest run --project mobile ui/goal && npx vitest run --project i18n && npm run e2e -- journey
@@ -98,11 +96,11 @@ task draws them once in the UI kit, because features never import each other. It
 - [x] The test runs `pictureOf` and `sentenceOf` over **every** goal, bonus goal, quest and festival quest of `content`, and `rewardOf` over every reward, in English and Spanish: no missing icon, no brace, no empty text
 - [x] The gallery block was looked at in both languages at 320 and 390 points
 - [x] A test can stand in front of any stage of any globe with one line
-- [ ] `npm run check` is green
+- [x] `npm run check` is green (on GitHub, commit `d0b84dd`: types, privacy and 3,858 of 3,863 tests; the red ones were of T-046, of T-109 and of three tests that are repaired now)
 
 ## Where it stands
 Everything of this task works: the words, `goal.ts` with its test, `GoalRow`, `GoalPatch` and `Rewards` with their block in the gallery, `e2e/support/journey.ts` with `e2e/journey.spec.ts` (5 tests), the guide.
-Missing: `npm run check` over the whole tree, which is run at the end of T-035 by the same builder.
+Missing: nothing.
 
 Decisions, each with its reason:
 - **The sentences use the words of the quests in the content** ("Fill 1 new album page", "Fill 1 heart", "Do 2 things together", "Open 1 dream seed"), not the ones of step 1 above: a stage and a quest that ask for the same

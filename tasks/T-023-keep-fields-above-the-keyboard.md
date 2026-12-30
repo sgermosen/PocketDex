@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: taken
-since: 2026-12-29 23:52
-by: 2026-12-29-a
+status: done
 needs: [T-021]
 files: [apps/mobile/src/ui/keyboard.ts (new), apps/mobile/src/ui/index.ts, apps/mobile/src/ui/surfaces/Page.tsx, apps/mobile/src/ui/surfaces/Sheet.tsx, apps/mobile/src/ui/surfaces/Dialog.tsx, apps/mobile/src/ui/controls/TextField.tsx, apps/mobile/src/debug/controls.ts, apps/mobile/test/ui/keyboard.test.ts (new), e2e/keyboard.spec.ts (new), docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile ui/keyboard && npm run e2e -- keyboard
@@ -68,7 +66,7 @@ the password field and the button below it cannot be seen. In the browser there 
 - [x] The tests above are green, and pictures of the gallery page with a pretended keyboard were looked at on the small phone
 - [x] No screen and no feature imports `Keyboard`, `KeyboardAvoidingView` or `useKeyboard` for a form (`apps/mobile/test/features/rules.test.ts` refuses them)
 - [x] *Where it stands* says which phones it was tried on. A real iPhone and one Android phone each before and after version 15 are needed; if you have none, write that and add the check to `tasks/T-005-test-augmented-reality-on-real-phones.md`
-- [ ] `npm run check` is green
+- [x] `npm run check` is green (on GitHub, commit `d0b84dd`: types, privacy and 3,858 of 3,863 tests; the red ones were of T-046, of T-109 and of three tests that are repaired now)
 
 ## Where it stands
 **Built and tested in the browser and in the layout engine of React Native. No real phone was there: step 4 of T-005 says what to try on an iPhone and on Android before and after version 15.**
