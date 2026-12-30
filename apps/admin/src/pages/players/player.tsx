@@ -14,7 +14,7 @@ import { RiskMark } from '../../ui/risk-mark.tsx';
 import { Empty, LoadView, Note } from '../../ui/states.tsx';
 import { Tabs } from '../../ui/tabs.tsx';
 import { CreatureList } from './creatures.tsx';
-import { GiveDialog, PauseDialog } from './dialogs.tsx';
+import { GiveDialog, PauseDialog, WorseDialog } from './dialogs.tsx';
 import { DeviceList, FriendList, LedgerList, SignalList } from './lists.tsx';
 import { Profile } from './profile.tsx';
 import { t } from './texts.ts';
@@ -54,7 +54,7 @@ function PlayerView({
 }) {
   const may = useMay();
   const { query } = usePlace();
-  const [dialog, setDialog] = useState<'give' | 'pause' | 'pauseFamily' | null>(null);
+  const [dialog, setDialog] = useState<'give' | 'pause' | 'pauseFamily' | 'worse' | null>(null);
   const tab = (query.tab && query.tab in t.tabs ? query.tab : 'profile') as TabName;
   const counts: Partial<Record<TabName, number>> = {
     creatures: Object.keys(player.state.creatures).length,
@@ -105,7 +105,17 @@ function PlayerView({
       </PageHead>
       {player.suspended && (
         <div style={{ marginBottom: 20 }}>
-          <Note tone="bad" title={t.pausedNote}>
+          <Note
+            tone="bad"
+            title={t.pausedNote}
+            action={
+              may('POST /admin/api/players/:id/suspend') && (
+                <Button small onClick={() => setDialog('worse')}>
+                  {t.changeReason}
+                </Button>
+              )
+            }
+          >
             {player.pause && (
               <p>
                 {t.pausedSince(
@@ -150,6 +160,7 @@ function PlayerView({
         </div>
       </Tabs>
       {dialog === 'give' && <GiveDialog player={player} onClose={close} onDone={onChanged} />}
+      {dialog === 'worse' && <WorseDialog player={player} onClose={close} onDone={onChanged} />}
       {(dialog === 'pause' || dialog === 'pauseFamily') && (
         <PauseDialog player={player} whole={dialog === 'pauseFamily'} onClose={close} onDone={onChanged} />
       )}

@@ -404,6 +404,8 @@ describe('data', () => {
     await send(kid.state.id, { suspended: false, reason });
     expect(everybody.filter((p) => p.suspended)).toEqual([alone]);
     expect((await send(alone.state.id, { suspended: true, reason, why: 'danger' })).letters).toBe(0);
+    expect(alone.pause!.why).toBe('robot');
+    expect((await send(alone.state.id, { suspended: true, reason, why: 'danger' }, false)).letters).toBe(0);
     expect(alone.pause!.why).toBe('danger');
     expect((await send(alone.state.id, { suspended: true, reason, why: 'takenOver' }, false)).letters).toBe(0);
     expect(alone.pause!.why).toBe('danger');

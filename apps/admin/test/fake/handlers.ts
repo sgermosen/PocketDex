@@ -79,22 +79,21 @@ function changePause(
 ): { letters: number; why?: PauseReason } {
   if (request.suspended && !PAUSE_REASONS.includes(request.why))
     throw new Refusal(400, 'invalid', 'why: choose one of the reasons');
-  if (request.suspended && isWorse(request.why)) {
-    const worse = players.filter((p) => p.pause && p.pause.why !== request.why);
-    // a danger stays one
-    const renamed = worse.filter((p) => p.pause?.why !== 'danger');
-    for (const p of renamed) p.pause = { ...p.pause!, why: request.why };
-    if (worse.length && !renamed.length) return { letters: 0, why: 'danger' };
-    if (renamed.length) return { letters: request.why === 'danger' ? 0 : adultsOf(store, renamed), why: request.why };
-  }
   const those = players.filter((p) => p.suspended !== request.suspended);
+  const worse =
+    request.suspended && isWorse(request.why) ? players.filter((p) => p.pause && p.pause.why !== request.why) : [];
+  // a danger stays one
+  const renamed = worse.filter((p) => p.pause?.why !== 'danger');
+  if (worse.length && !renamed.length && !those.length) return { letters: 0, why: 'danger' };
   const why = request.suspended ? request.why : those.find((p) => p.pause?.why)?.pause?.why;
+  if (request.suspended) for (const p of renamed) p.pause = { ...p.pause!, why: request.why };
   for (const p of those) {
     p.suspended = request.suspended;
     delete p.pause;
     if (request.suspended) p.pause = { at: store.now(), why: request.why, ...(family ? { family } : {}) };
   }
-  return { letters: why && why !== 'danger' ? adultsOf(store, those) : 0, ...(why ? { why } : {}) };
+  const told = why !== undefined && why !== 'danger' ? [...those, ...renamed] : [];
+  return { letters: adultsOf(store, told), ...(why ? { why } : {}) };
 }
 const adultsOf = (store: Store, [one]: FakePlayer[]): number =>
   store.players.filter((p) => p.role === 'adult' && p.familyId === one?.familyId).length;
