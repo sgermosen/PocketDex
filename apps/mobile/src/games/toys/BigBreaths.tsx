@@ -15,7 +15,7 @@ import { useStore } from 'zustand';
 import { services } from '../../services/index.ts';
 import { useStageApi } from '../../stage/index.ts';
 import { colours, Icon, Ink, SHADOW, useText, useTheme, Words } from '../../ui/index.ts';
-import { breathing } from '../breathing.ts';
+import { breathing, WORD } from '../breathing.ts';
 import { PaperLantern } from '../drawings/PaperLantern.tsx';
 import type { BreathInput, Breaths } from '../models/big-breaths.ts';
 import { breathAt } from '../models/big-breaths.ts';
@@ -154,7 +154,12 @@ export function BigBreaths({ round, clock, room }: ToysProps<Breaths, BreathInpu
           <View style={[styles.tag, { height: tag, paddingHorizontal: 14 * more }]}>
             <Icon name={inhaling ? 'sign-up' : 'sign-down'} size={20 * more} color={colours.honeyDeep} />
             <Ink value={colours.ink}>
-              <Words kind="strong" lines={1} style={{ fontSize: 17 * more, lineHeight: 23 * more }}>
+              <Words
+                kind="strong"
+                lines={1}
+                maxFontSizeMultiplier={WORD.grows}
+                style={{ fontSize: WORD.letters * more, lineHeight: WORD.line * more }}
+              >
                 {t(inhaling ? 'games.big-breaths.in' : 'games.big-breaths.out')}
               </Words>
             </Ink>
@@ -281,7 +286,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     borderRadius: 14,
-    borderWidth: 2.5,
+    borderWidth: WORD.edge,
     borderColor: '#a3590f',
     backgroundColor: colours.paperLight,
     boxShadow: SHADOW.toy,

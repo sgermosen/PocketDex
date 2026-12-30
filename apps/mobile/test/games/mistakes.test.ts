@@ -269,11 +269,12 @@ describe('lullaby', () => {
     expect(swipe(swipe(start, 130, 1.2), -130, 1.2).swings).toBe(2);
     expect(swipe(start, 80, 1.2)).toMatchObject({ swings: 0, hasty: 0 });
   });
-  it('whispers when somebody is in a hurry, but not every time', () => {
-    const once = swipe(start, 200, 0.2);
+  it('asks for more calm when somebody is in a hurry, but not every time, and lets Wick finish what he says', () => {
+    expect(swipe(start, 200, 0.2)).toMatchObject({ swings: 0, hasty: 0 });
+    const once = swipe(lullaby.advance(start, 2_500), 200, 0.2);
     expect(once).toMatchObject({ swings: 0, hasty: 1 });
-    expect(swipe(once, -200, 0.2).hasty).toBe(1);
-    expect(swipe(lullaby.advance(once, 3_000), 200, 0.2).hasty).toBe(2);
+    expect(swipe(lullaby.advance(once, 4_500), -200, 0.2).hasty).toBe(1);
+    expect(swipe(lullaby.advance(once, 5_000), -200, 0.2).hasty).toBe(2);
   });
   it('a hand that trembles still rocks', () => {
     let state = lullaby.touch(start, { move: 0 });
@@ -286,7 +287,9 @@ describe('lullaby', () => {
     expect(state.swings).toBe(0);
     state = lullaby.touch(state, { cushion: 0 });
     expect(state).toMatchObject({ swings: 1, cushion: 1 });
-    expect(lullaby.touch(state, { cushion: 1 })).toMatchObject({ swings: 1, hasty: 1 });
+    expect(lullaby.touch(state, { cushion: 1 }).swings).toBe(1);
+    const later = lullaby.touch(lullaby.advance(state, 3_000), { cushion: 1 });
+    expect(lullaby.touch(later, { cushion: 0 })).toMatchObject({ swings: 2, hasty: 1 });
     expect(lullaby.touch(lullaby.advance(state, 1_100), { cushion: 1 }).swings).toBe(2);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { breathing } from '../../src/games/breathing.ts';
+import { breathing, WORD } from '../../src/games/breathing.ts';
 import { ROOMS } from './rooms.ts';
 
 describe.each(ROOMS)('the lantern that breathes on %s', (_, room) => {
@@ -16,6 +16,11 @@ describe.each(ROOMS)('the lantern that breathes on %s', (_, room) => {
     const word = { top: middle.y + large + out - tag, bottom: middle.y + large + out };
     expect(word.bottom).toBeLessThan(pad.y - lights.radius - lights.size / 2);
     expect(word.top).toBeGreaterThan(middle.y + large * 0.5);
+  });
+
+  it('has room on its tag for the word, also with the largest letters of a phone', () => {
+    const line = WORD.line * Math.max(1, room.scale) * WORD.grows;
+    expect(line).toBeLessThanOrEqual(tag - WORD.edge * 2);
   });
 
   it('has a pad for a whole hand at the lower edge', () => {

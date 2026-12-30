@@ -130,6 +130,14 @@ Nobody has held a game in the hand on a real phone yet: whether the frames are s
 **Next step:** somebody else plays all eight from the gallery (`games/<id>/<helper>/<rarity>`), best on an old phone, and looks at the pictures of the iPhone (`npm run look -- iphone -g "game-warm-heart|game-statue|game-tippy-tap|game-copycat"`, then the
 other four).
 
+### The second pair of eyes (30 December, from 08:30 UTC)
+Plays all eight in a real meeting, in the ways of the task and at the worst moments. Repaired so far, each with a test:
+- **tickle-bubbles with big buttons:** the glove pointed at the bubble with a cold for a sixth of the time, and jumped with every bubble. It points at one that laughs, for the whole life of this bubble (`asks` in the model)
+- **One touch in the hand every 80 ms at most** (`parts/nudge.ts`): the last step and the joy came in the same moment in seven games, and two fingers in the bubbles as well
+- **Nothing flies or dances behind "That is enough"** (`HEAD` in `room.ts`): a finger that chased a bubble there ended the game, and the arrow that dances up could not be seen on the smallest phone
+- **A window that changes in the middle of a game** gave lanterns and cradle a size below nothing for one picture: hands always keep 144 points (`roomOf`)
+- **big-breaths with the largest letters:** the word on the lantern was a dot on a phone, its line was higher than its tag (`WORD` in `breathing.ts`)
+
 ### Decisions
 - **One clock for the picture and for the rules.** It runs on the UI thread, counts frames of at most 100 ms and tells the same milliseconds to the model. What moves is drawn as a function of this clock
   (`breathAt`, `ringAt` are worklets that model and picture share), so the ring that a child sees is exactly the ring that is judged, on a slow phone, too. React only renders when something happens, never per frame

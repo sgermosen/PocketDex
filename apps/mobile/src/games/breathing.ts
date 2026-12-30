@@ -17,6 +17,8 @@ export interface Breathing {
 
 const PAD = 124;
 const TAG = 42;
+/** The word on the tag. A phone makes a line that is higher than its tag so small that nobody can read it, so it only grows so far with large letters. */
+export const WORD = { letters: 17, line: 23, grows: 1.5, edge: 2.5 };
 const AIR = 4;
 const EDGE = 14;
 /** A friend fits into it when it is large, also on the smallest phone. */

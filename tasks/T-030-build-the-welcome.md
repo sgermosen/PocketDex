@@ -103,9 +103,6 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
   began at the door, in the light of the afternoon, and looks at the clock only every 30 seconds. `open()` forgets the phone before now
 
 ## Where it stands
-**Seen from outside** (2026-12-29-a, 09:21 UTC, by the builder of the games): in `FirstMeeting.tsx` (about line 231) the `<SoothingGame>` lies in a `View` of its own **after** `</OnStage>`. So the Mist of the statue covers the way back, and the evening of a game dims it. As a child of `OnStage`, as in `encounter/Meeting.tsx`, both are right.
-It is also mounted only while `inFront`; a covered game begins anew then, and nothing needs that any more (`fx/forget-pictures.ts`).
-
 **The second pair of eyes is at it (2026-12-29-a, 30 December, from 05:55 UTC).** Repaired so far, each with a test in `e2e/welcome.spec.ts`:
 - **The second touch of a quick finger was dangerous.** Touching everything twice opened the page about privacy (it lies where *Next* was), jumped over the reason why something helped, and jumped over the first page of the album, with no way back to it. Every beat and
   every step of the first meeting now brings `<FirstMoments>` of the kit: what has just come hears nobody for a blink. The game itself has none, because there somebody is drumming on purpose
@@ -126,6 +123,8 @@ It is also mounted only while `inFront`; a covered game begins anew then, and no
 - **With letters a third larger the first friend was 75 points small on the smallest phone**, below four lines of question. On low screens the question comes without its first sentence (`LOW` in `FirstMeeting.tsx`)
 - **In the real Android app the name of the game stood in a row of brown boxes:** a phone cuts the glow of a letter at the edge of its text (seen in the pictures of the finger, T-265, 08:15 UTC). `GlowingName.tsx` gives each letter a larger box, which is all that an iPhone needs, and
   `Words.tsx` lets every text with a shadow draw over its edge on Android. Read in the sources of React Native 0.88; nobody has looked at it on a phone since
+- **With the shy friend the way back was gone while the game was played:** the Mist of its game fills the whole screen and lay over the button (hint of the builder of the games). The game lies in the free middle of `OnStage` now, as in the encounter: the way back stays bright, and
+  the toys stand exactly below the friend. The test for the way back plays the shy one
 - **Nobody who only hears the game knew where they were:** each of the seven scenes has a heading for screen readers now (`onboarding.scene.*`)
 - **On the day of an eclipse the door invited to a walk, and the first of its rules was "Eyes up"**, the worst sentence of all for that day (hint of the builder of T-039). `question.ts` knows a fourth answer, *covered*: no rules, no invitation, but the sentence of the
   safety concept with the picture of the glasses, and the way to the garden. When it is over, the door asks as always
