@@ -85,7 +85,8 @@ await base.db.tx(async (t) => {
 hears it. `{ ended: { session } }` means that open lines of this session have to be closed. A notice says only *that* something changed.
 
 `services.live` holds the live configuration. `live.content` is the content with all changes, `live.contentIn('es')` the same with the texts
-of a language, `live.save(config, by)` checks it, gives it the next version and tells everybody. Never import `@game/content` directly for a decision.
+of a language, `live.save(config, by, also?)` asks `checkLive` of `@game/content`, the check that the console shows, gives it the next version and tells everybody.
+`also(t, version)` belongs to the same transaction, for example the line in the log. Never import `@game/content` directly for a decision.
 
 ## The open line
 
@@ -139,7 +140,8 @@ the database answers slowly. `attacks.test.ts` has what somebody else tried; `ho
 |---|---|
 | Export | `services.exporter.exporters.set('friends', (db, playerId) => ...)`: a family may see all that we store |
 | Sealed columns | Their name ends with `_enc`, and `services.sealedColumns.push({ table, id, column, context })`: otherwise a new `DATA_KEYS` entry never reaches them. `test/jobs.test.ts` finds one that was forgotten |
-| Background work | `services.jobs.add({ name, everyMs, run })`; only one process runs it. It can be cut off at any time |
+| Background work | `services.jobs.add({ name, everyMs, run })`; only one process runs it. It can be cut off at any time. What `run` returns or throws stands on the health page of the console, for every role: no address, no name. There a job is late when it should have run more than 15 minutes ago and nobody is doing it |
+| Numbers for the team | `services.numbers` (`AdminNumbers`): sums over everybody, never about one family. They come from `metrics_days`, which the job `metrics` writes every ten minutes for the last days, and `old metrics` once a day for older ones. What has been counted once stays when a family leaves; only money that was paid back goes down |
 | Letters | `outbox.add(t, mail)` in the transaction of the change. One that an account can cause again and again asks `accounts.mayWrite` first: the address may be a stranger's. One that anybody can ask for who only knows an address goes through `writeTo` in `accounts.ts`: it looks behind the answer, and an address that nobody has confirmed gets at most four of them a day, so that its owner can always ask for a new first letter. A day in a letter is the one where its reader lives: `day(at)` in `services/letters.ts`, `mailDay` in `src/mail` |
 | Links in letters | `accounts.link(t, purpose, playerId, lifetime)` makes one, `accounts.holderOf(db, purpose, token)` says whose it is. The page behind it is in `routes/links.ts`: opening it changes nothing, because mail filters open every link, only a button does. `test/support/page.ts` plays it without a browser, `e2e/letters.spec.ts` in one |
 | Yes of a grown-up | `approvals.desks.set('trade', { describe, lock, decide })`, then in one transaction `approvals.hold(t, familyId)`, `players.lock`, `approvals.ask(t, { kid, kind, subject })`. The list, the number in `GET /v1/me` and the mail come by themselves |

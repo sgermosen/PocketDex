@@ -28,6 +28,21 @@ describe('what is shipped', () => {
   it.each(rawContent.events.map((e) => e.id))('may do without %s for a year', (id) => {
     expect(check({ disabledEvents: [id] })).toEqual({ errors: [], warnings: [] });
   });
+
+  // docs/DEPLOYMENT.md, "Emergency switches": whoever needs one of them has no time to argue
+  it('can be switched off in an emergency: every product at once, any creature, and a festival with all its creatures', () => {
+    expect(check({ hiddenOffers: rawContent.offers.map((o) => o.id) })).toEqual({ errors: [], warnings: [] });
+    const homes = [...rawContent.realms, ...rawContent.events];
+    for (const { id } of homes) {
+      const someone = first(rawContent.species, (s) => (s.eventId ?? s.realm) === id);
+      expect(check({ disabledSpecies: [someone.id] }), someone.id).toEqual({ errors: [], warnings: [] });
+    }
+    const { id, species } = rawContent.events[0]!;
+    expect(check({ disabledEvents: [id], disabledSpecies: species })).toEqual({ errors: [], warnings: [] });
+    expect(errors({ disabledSpecies: species })).toEqual([
+      `festival ${id}: has no creatures that may appear, so its share of wild creatures must be 0`,
+    ]);
+  });
 });
 
 describe('an offer', () => {

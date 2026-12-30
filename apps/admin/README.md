@@ -27,7 +27,7 @@ They stand in the shell or in `apps/admin/.env`. Everybody can read them in the 
 | Folder | What |
 |---|---|
 | `src/api/` | The only place that talks to the server. `client.ts` calls routes of `packages/core/src/routes.ts`, `sign.ts` signs them, `session.ts` keeps token and secret, `failure.ts` sorts everything that can go wrong |
-| `src/live/` | The running game: the unpublished changes, their check, the difference, the calendar. Pure functions, no React except `draft-context.tsx` |
+| `src/live/` | The running game: the unpublished changes, the difference, the calendar. Pure functions, no React except `draft-context.tsx`. Their check is `checkLive` in `packages/content/src/live-check.ts`, because the server asks the same one |
 | `src/lib/` | Ids and codes in words, numbers, money, dates |
 | `src/ui/` | The design system: buttons, fields, dialogs, tables, badges, empty and failed states |
 | `src/charts/` | Our own small SVG charts, each with a table of the same numbers |
@@ -44,8 +44,8 @@ They stand in the shell or in `apps/admin/.env`. Everybody can read them in the 
   allowed is not shown; the server decides again.
 - **Loading** is `useLoad(key, (signal) => client.call(route, { signal }))`, shown by `<LoadView>`: skeleton, error with "Try again", data.
 - **Every change** goes through `<ConfirmDialog>`: a title with the name, the effects one by one, a reason if the audit log wants one.
-- **Live changes** are first a draft in this tab (`useDraft()`). _Publish_ shows the difference and the content check. When somebody else
-  was faster, their version is loaded and the own changes go on top.
+- **Live changes** are first a draft in this tab (`useDraft()`). _Publish_ shows the difference and the check, and the server asks the same check once
+  more, so both refuse a mistake in the same words. When somebody else was faster, their version is loaded and the own changes go on top.
 - **Addresses** are `#/page/part?filter`, so every view can be sent to a colleague: `hrefOf('players', [id], { tab: 'ledger' })`.
 - **Token and secret** live in memory and in `sessionStorage`. Closing the tab signs out.
 - **The names of creatures that children have invented** are never shown, only that there is one.
@@ -55,6 +55,8 @@ They stand in the shell or in `apps/admin/.env`. Everybody can read them in the 
 - **A route:** first in `ApiRoutes` and `ADMIN_ACCESS` in the core, then in `test/fake/handlers.ts`. The compiler asks for it.
 - **A page:** a folder in `src/pages/`, its name in `PageName` (`src/hooks/use-route.ts`), a line in `src/shell/nav.ts` and in `src/app.tsx`,
   a stop in `test/walk/tour.cjs`.
+- **A rule for live changes:** in `packages/content/src/live-check.ts`, or in `live-gifts.ts` when it is about what may be sold or given away. The page and the
+  server have it at once. A new field of `LiveConfig` needs its form in `apps/server/src/services/live-schema.ts` as well: the compiler names it.
 - **An action in the audit log:** its words and icon in `src/lib/audit.ts`. Unknown actions are still shown, as they were stored.
 - **A colour:** in both designs in `tokens.css`. `test/tokens.test.ts` checks the contrast.
 

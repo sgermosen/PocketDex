@@ -84,6 +84,22 @@ async function fillIn(game: Game): Promise<void> {
   await boxes(game).first().click();
   await touch(game, 'account-create');
 }
+/** Whoever invites another grown-up says the own password first. */
+async function tellPassword(game: Game, password = 'three little lanterns'): Promise<void> {
+  await at(game, 'account-password').fill(password);
+  await touch(game, 'pairing-show-code');
+}
+/** The letter for whoever has forgotten the password. Its link opens in a browser, too. */
+async function chooseAnother(game: Game, email: string, password: string): Promise<void> {
+  const find = (): string | undefined => /https?:\/\/\S+\/link\/reset#\S+/.exec(game.mail(email))?.[0];
+  await expect.poll(find).toBeDefined();
+  const browser = await game.page.context().newPage();
+  await browser.goto(find()!);
+  await browser.getByLabel('New password').fill(password);
+  await browser.getByRole('button', { name: 'Save password' }).click();
+  await expect(browser.getByText('Your new password is saved.')).toBeVisible();
+  await browser.close();
+}
 /** The link opens in a browser. */
 async function openLetter(game: Game, email: string): Promise<void> {
   const letter = /https?:\/\/\S+#\S+/.exec(game.mail(email))![0];
@@ -451,6 +467,7 @@ test('a second grown-up needs another code, and an address of their own', async 
   await signUp(mum);
   await openPairing(mum);
   await touch(mum, 'pairing-invite');
+  await tellPassword(mum);
   await isSeen(mum, 'A code for a grown-up');
   const code = await readAloud(mum);
   await mum.picture('code-grown-up', { also: ['small'] });
@@ -507,6 +524,93 @@ test('a second grown-up needs another code, and an address of their own', async 
   // whoever opens it again holds the wrong one of two phones
   await openJoining(dad);
   await isSeen(dad, /^This phone sits at the table of/);
+});
+
+test('a phone that lies around invites nobody: another grown-up may do everything, so the password comes first', async ({
+  game: mum,
+  anotherPhone,
+}) => {
+  test.setTimeout(150_000);
+  await mum.open();
+  await signUp(mum);
+  let asked = 0;
+  mum.page.on('request', (request) => {
+    if (request.url().endsWith('/v1/family/invite')) asked += 1;
+  });
+  await openPairing(mum);
+  await touch(mum, 'pairing-invite');
+  await isSeen(mum, 'First your password');
+  await mum.picture('password', { also: ['small', 'tablet'] });
+  // the button shows what it waits for
+  await touch(mum, 'pairing-show-code');
+  await expect(at(mum, 'account-password')).toBeFocused();
+  expect(asked).toBe(0);
+  await tellPassword(mum, 'whoever finds this phone');
+  await isSeen(mum, 'That is not the password of this account.');
+  await expect(at(mum, 'account-password')).toHaveValue('');
+  await expect(at(mum, 'pairing-letters')).toHaveCount(0);
+  await mum.picture('password-wrong', { also: ['small', 'tablet'] });
+  // now somebody needs the way to a new one, so nobody has to look for it
+  await expect(at(mum, 'pairing-forgot')).toBeVisible();
+  expect(await belowTheEdge(mum)).toEqual([]);
+
+  // after a broken connection nobody types it all again
+  await mum.do((g) => g.offline(true));
+  await tellPassword(mum);
+  await isSeen(mum, 'The postman is asleep.');
+  await expect(at(mum, 'account-password')).toHaveValue('three little lanterns');
+  await mum.do((g) => g.offline(false));
+  await at(mum, 'account-password').press('Enter');
+  const old = await readAloud(mum);
+
+  await mum.do((g) => g.passTime(11 * 60_000));
+  await isSeen(mum, 'For a new one we ask for your password once more.');
+  await mum.picture('over-grown-up', { also: ['small'] });
+  await inRealTime(mum);
+  await touch(mum, 'pairing-new-code');
+  await isSeen(mum, 'First your password');
+  await expect(at(mum, 'account-password')).toHaveValue('');
+  // the clock of the server decides, and somebody still comes in with the first code while this one types
+  const aunt = await anotherPhone();
+  await inRealTime(aunt);
+  await aunt.do((g, me) => g.stores.session.getState().register({ ...me, birthYear: 1983 }), {
+    email: `${randomUUID()}@family.test`,
+    password: 'three little lanterns',
+    familyCode: old,
+  });
+  await expect(at(mum, 'pairing-here')).toBeVisible();
+});
+
+test('whoever has forgotten the password gets a letter, and comes back to the code with a new one', async ({
+  game: mum,
+}) => {
+  test.setTimeout(150_000);
+  await mum.open();
+  const { email } = await signUp(mum);
+  await openPairing(mum);
+  await touch(mum, 'pairing-invite');
+  await touch(mum, 'pairing-forgot');
+  await isSeen(mum, 'A letter is on its way to the address of your account.');
+  await mum.picture('password-letter', { also: ['small'] });
+  await at(mum, 'dialog-yes').click();
+  const password = 'a new pair of boots';
+  await chooseAnother(mum, email, password);
+
+  // a new password ends every session, also this one. The page says so, and leads straight to the fields
+  await tellPassword(mum, password);
+  await isSeen(mum, 'Come back to the table');
+  await mum.picture('come-back', { also: ['small'] });
+  await touch(mum, 'pairing-account');
+  await at(mum, 'account-email').fill(email);
+  await at(mum, 'account-password').fill(password);
+  await touch(mum, 'account-login');
+  await isSeen(mum, /Welcome back/);
+  await at(mum, 'dialog-yes').click();
+  await expect(at(mum, 'account-export')).toBeVisible();
+  await mum.do((g) => g.nav.back());
+  await isSeen(mum, 'First your password');
+  await tellPassword(mum, password);
+  await expect(at(mum, 'pairing-letters')).toBeVisible();
 });
 
 test('a finger that touches everything twice decides nothing on the next page', async ({ game: mum, anotherPhone }) => {

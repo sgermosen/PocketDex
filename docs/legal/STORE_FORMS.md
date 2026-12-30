@@ -124,7 +124,7 @@ Who: only an adult who opens the parents' area and switches it on. It is off for
 
 When: once when an adult places the globe, and during a walk while the app is open on the screen. No background location.
 
-What happens to the data: the place of the globe stays in the secure storage of the phone and in no backup. Every other position is used on the device and thrown away. Nothing of it is sent to us or to anybody else, and nothing is used for advertising.
+What happens to the data: the place of the globe stays in the secure storage of the phone and in no backup. Every other position is used on the device and thrown away. No position is sent to us or to anybody else, and none is used for advertising. To send the map, our server hears the number of a square that is 5 to 10 km wide, without a name, and forgets it.
 
 Without the permission: the game counts steps instead, and the adult chooses the town from a list. Every feature stays available.
 ```

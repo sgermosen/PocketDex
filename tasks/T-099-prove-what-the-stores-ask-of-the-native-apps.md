@@ -105,23 +105,29 @@ The most children by far hang below `<ViroNode ref={streets} visible={standing}>
 With the app from before (run 52688954238, look of 08:29) the same second scene was `NSRangeException … index 74 beyond bounds [0 .. 71]`. A second look at the new app, ordered by T-053, says the same (`iphone-my9zu4yk`, 11:03 UTC): both festivals, no end. `still waits for the camera` has another reason, and the cure changes nothing about it: the globe said the same two sentences word for word before and after. The simulator reckons the light of a scene for minutes and draws a frame a minute meanwhile.
 
 ## Where it stands
-**Under attack since 11:55 UTC by somebody who did not build it. Found and repaired, each with a test that was red before:**
+**30 December, 13:05 UTC. Built, all ten steps, then attacked by somebody who did not build it.** What is there: `tools/native-privacy.mjs` with its parts in `tools/native-privacy/` and the rules, called by both workflows before anybody gets an app; two smoke scripts that ask for the question of a grown-up;
+the page for real phones with its sheet; the second layout of `e2e/phone-layout.spec.ts`; the documents.
+
+**What the attack found. All repaired, each with a test that was red before:**
 - **Both smoke scripts were green although the app had died** before the first invitation: they opened the link first and asked afterwards whether the app runs, and a link starts a dead app again. (Before this task that was red.) Now they keep the number of the process from before the link, and it has to be the same after it.
   A report of a crash is red on the iPhone, too. And a card that lies there before anybody has sent a link is red, because then its picture proves nothing. `tools/test/native-smoke.test.ts` runs both scripts with a pretend phone: 1 good way and 10 bad ones for each system
 - **An app without the word `allowBackup` was called clean,** and then Android copies everything into a cloud. The same with `dataExtractionRules` (from phone to phone since Android 12) and with `networkSecurityConfig`, which wins against `usesCleartextTraffic`. Tried with real packages of `aapt2`
 - **Not every way to hide the game from a phone was seen:** `uses-feature-sdk-23`, a library, a processor for pictures, a keyboard, a screen size, a last version of Android. One rule now for all filters that Google names
 - **iPhone:** a question about NFC or about the exact position for a moment was not seen, because their names begin or end in another way. Of the ways around the encryption only one was
 - **`--apk` without `--mapping` said "no known tracker"** although it could not know: R8 has given all classes short names. RELEASE_CHECKLIST 1.1 told people to call it like that. Now the command refuses, and DEPLOYMENT, 4, way B has the two commands for an app from the own computer, where nobody had looked into it at all
+- **A picture without a single point was "card",** so it would have been a yes. Now it is no picture of a phone
+- **Whoever follows DEPLOYMENT 1.3 found no app:** the newest green run lay below more than a hundred grey ones. The way begins with the filter *Status → success* now. And it says who sees _App not installed_: this package is only for phones with 64 bit
 
-**30 December, 11:49 UTC. Built, all ten steps, and all four boxes are true.** `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 41 tests, both workflows, both smoke scripts, the page for real phones and the documents.
-**Proven:** the native runs **52707348363** (08:47 UTC) and **52723400509** (10:35 UTC) are green in all four jobs with everything in them. Logs and pictures of both systems were read.
-**`npm run check` (box 4) is green in one go,** 10:06 UTC: types, lint (2,356 files), 6,307 unit tests in 348 files (one skipped, it needs a real database), 456 recipes, content and backlog.
-Once more at 11:37 UTC, after the last change of the second layout: types, recipes, content and backlog green, 6,614 unit tests passed, all of this task among them. Red and not from here: three of `tools/test/parade.test.ts`, only on a machine whose kernel log holds an old line about full memory (T-265 knows the one line that is missing),
-and the format of `apps/server/src/services/players.ts`, which somebody was writing. Three more were in the middle of a change and green at 11:48.
+Attacked without result: the second layout (question and sheet with small and large letters, the fault is found each time the rule of the toys is taken away), every reference of the sheet against the code, broken and forged pictures and packages.
+Left out on purpose: `NSPrivacyAccessedAPITypes` are not compared in the finished iPhone app (`pod install` adds the reasons of the libraries by itself), and a link that is only looked for and not opened (`<queries>`) is the business of the smoke test.
+
+**Not proven yet:**
+- **The lines of the sheet** in `apps/mobile/README.md` need a hand with a phone: T-005
+- **The step in the job for the App Store:** GitHub had no Mac for it in the third rehearsal of T-173 (52705246393, cancelled at 08:23 UTC), while the one for Google Play has read the real app between *Build* and *Check the signature* and is green. It is the same command as in the native run, only with the archive for real phones and its file of entitlements.
+  The one thing that is another in there, the AR engine for real iPhones (`ViroKit.xcframework/ios-arm64`), was searched by hand for all 24 forbidden names (12:31 UTC): none of them is a false alarm. The next rehearsal of T-173 shows it. What to do on a day without a Mac stands in DEPLOYMENT, 4, way A
+
+**`npm run check` (box 4):** green in one go at 10:06 UTC. After the attack: see the end of this paragraph.
 **The engine of the iPhone has its cure and lives** (10:55 UTC, the last remark under *Seen from outside*): before, a festival that changed behind its poster ended the app.
-**Next step:** somebody else attacks this task. Whoever has a phone in the hand begins with the sheet.
-**The release reads its app, too:** in the third rehearsal of T-173 (52705246393) the step has read the real app for Google Play between *Build* and *Check the signature*, and is green (08:26 UTC). **Not proven yet: the one for the App Store,** GitHub had no Mac for that job (cancelled at 08:23 UTC). It is the same command as in the native run, only with the archive for real phones and its file of entitlements. The one thing that is another in there, the AR engine for real iPhones (`ViroKit.xcframework/ios-arm64`), was searched by hand for all 24 forbidden names (12:31 UTC): none of them is a false alarm there. What to do on such a day stands in DEPLOYMENT, 4, way A.
-**Nobody has seen yet:** the lines of the sheet in `apps/mobile/README.md`. They need a hand with a phone.
 
 **What the native runs have shown**
 | Run | Result |
@@ -131,6 +137,7 @@ and the format of `apps/server/src/services/players.ts`, which somebody was writ
 | 52695952648, 07:05 UTC | Android green (22 and 23 seconds, the card is whole). **No answer for the iPhone:** GitHub had no Mac ("not acquired by Runner"), so it counts as red |
 | **52707348363**, 07:57 UTC | **Green in all four jobs, with the new toy.** A grown-up is asked after 25 and 13 seconds on Android, 127 and 41 on the iPhone (the script waits for up to 600). The whole card is there each time: title, reason, sum, keys, *Cancel* |
 | **52723400509**, 09:41 UTC (commit `692b2707`) | **Green in all four jobs, with the cure for the engine of the iPhone and our first own module** (`hidden-window`, T-205: it asks for nothing). Asked after 24 and 36 seconds on Android, 83 and 16 on the iPhone, the whole card each time. The attic stands turned in its pictures: that is where every camera begins, and the simulator draws one frame a minute while it reckons its light. The run before shows the same at 8:42 |
+| **52746772567**, 12:08 UTC (commit `ebe18ed1`, the build of T-295) | **Green in all four jobs with the repaired smoke scripts.** The game keeps its process with the first link, nothing lies there before it, and no report of a crash. Asked after 31 and 58 seconds on Android, 93 and 18 on the iPhone |
 
 **A phone does not lay out like the browser in which we build** ([ADD_A_SCREEN, 15](../docs/guides/ADD_A_SCREEN.md#15-the-flow-in-the-browser)). Four habits of React Native, each held by a test now:
 1. *A box without a height of its own takes all the room as soon as something in it may grow.* The face of every toy does. So a `Button` that hugs its word took the whole page in *settings, stage, species, quests, match, placeGlobe, coop* and *glowUp*, in every question and in *Where the globe stands*, on the very first day. Since 07:12 UTC the box of a toy keeps to the rules of the

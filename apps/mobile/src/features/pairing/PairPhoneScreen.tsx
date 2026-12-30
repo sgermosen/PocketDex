@@ -126,7 +126,7 @@ function NeedsAccount({ expired }: { expired: boolean }) {
           icon="tab-family"
           size="big"
           wide
-          onPress={() => (expired ? nav.push('account') : nav.push('account', { step: 'register' }))}
+          onPress={() => nav.push('account', { step: expired ? 'login' : 'register' })}
           testID="pairing-account"
         />
       }
