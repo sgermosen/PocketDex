@@ -75,6 +75,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       # Java and C++ rarely change, so the last app gets a new bundle. Its pictures and models are resources of the package and stay.
+      # GitHub does not sort its list by time, so the newest one is looked for.
       - name: Fetch the last Android app
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
