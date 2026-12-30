@@ -62,6 +62,9 @@ that is ours and says nothing about your module: we read this log anyway and rep
 
 **(12:46 UTC, the lead)** The first native build with the module is green on Android (run 52746772567, code of 12:08, before the repairs of the Kotlin), and `native-privacy` found no new permission in the finished app: fourteen as before, none for sensors. The thirteenth try of the finger plays with it and with the repaired TypeScript. The iPhone half ended green at 12:56 UTC. The next `[native]`, sent at 12:58 UTC, brings the repaired Kotlin.
 
+**(14:09 UTC, the lead)** The thirteenth try of the finger walked with this module, still with the Kotlin from before the repairs: **167 steps are 92 m, and the app says 91 m; 32 steps are 18 m, and it says 16 m.** The library counted nothing for 20 steps in the eleventh try. The newer Kotlin is in the native builds of 12:57 and 13:26 UTC (run 52759565744, green in all four
+jobs, fourteen permissions as before), and the tries fourteen and fifteen play with them. What `pushes()` writes was not in the log of the thirteenth try, so point 2 below is still open.
+
 **(12:09 UTC, the lead)** The native build is on its way. `pushes()` in `tools/finger/phone.ts` looks for `package=game.` and `package=expo.` as well now, so the log of the finger will say how often we listen. The finger follows as soon as the build is there.
 
 **What is there**

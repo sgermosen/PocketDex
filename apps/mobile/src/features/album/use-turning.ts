@@ -6,12 +6,14 @@ import { Easing, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import type { Course } from '../../ui/index.ts';
 import { feel, follow, glide, useTheme } from '../../ui/index.ts';
-import type { Now } from './turning.ts';
-import { fallBack, goalOf, goesOver, goOver, land, lift } from './turning.ts';
+import type { Finger, Now } from './turning.ts';
+import { fallBack, goalOf, goesOver, goOver, land, leader, lift, pulledBy, START, stepOf } from './turning.ts';
 
 const TURN_MS = 480;
 /** Calm mode: one page fades into the other. */
 const FADE_MS = 160;
+/** A finger that has rested so long is not quick any more. A browser goes on telling the speed of its last move. */
+const REST_MS = 250;
 
 export interface Turn {
   /** The page that is being turned. All others lie flat, also in the moment when the next one takes over. */
@@ -20,6 +22,13 @@ export interface Turn {
   amount: SharedValue<number>;
   /** 1 = forwards, around the left edge; -1 = backwards, around the right one. */
   way: SharedValue<number>;
+}
+
+/** The page that a finger has in its hand. */
+interface Held {
+  finger: number;
+  step: 1 | -1;
+  course: Course;
 }
 
 export function useTurning(first: number, count: number, width: number) {
@@ -39,11 +48,16 @@ export function useTurning(first: number, count: number, width: number) {
    * phone the next finger is there before it, and its touch was lost.
    */
   const aim = useSharedValue(first);
-  /** The direction in which a finger pulls: 0 = nothing that turns a page. */
-  const pull = useSharedValue(0);
-  const course = useSharedValue<Course>({ way: 1, edge: 0 });
-  /** A finger pulls sideways, but nobody knows yet which way. */
-  const asked = useSharedValue(false);
+  const held = useSharedValue<Held | null>(null);
+  /** All that touch the book. There may be a thumb that holds the phone, or the other hand that is already pulling the next page. */
+  const fingers = useSharedValue<Finger[]>([]);
+  /** It is a pull, and no tap. */
+  const pulls = useSharedValue(false);
+  /** An arrow has taken the page out of the hand, and turns it. The finger that held it has had its page. */
+  const hadIts = useSharedValue(false);
+  /** How quick the last move was, and when. */
+  const speed = useSharedValue(0);
+  const moved = useSharedValue(0);
   /** So many times an arrow or a bookmark has turned a page, and of so many the thread of the fingers knows. */
   const arrows = useRef(0);
   const heard = useSharedValue(0);
@@ -51,8 +65,8 @@ export function useTurning(first: number, count: number, width: number) {
   // `known` = the arrows that the finger knew of. One that was touched just before is heard of only now, and it has taken the page out of the hand
   const lifted = (known: number, step: number): void => {
     if (known === arrows.current) return put(lift(latest.current, step, count));
-    // a finger that still pulls takes the page that is there now. One that has gone already says so in a moment
-    asked.value = true;
+    // a finger that still pulls takes the page that is there then. One that has gone already says so in a moment
+    hadIts.value = false;
   };
   const wentOver = (step: number): void => {
     const change = goOver(latest.current);
@@ -70,7 +84,8 @@ export function useTurning(first: number, count: number, width: number) {
     feel.page();
     // a page that is half way there, in the hand or on its way back, goes on from where it is
     if (latest.current.next !== to || latest.current.at !== from) amount.value = 0;
-    pull.value = 0;
+    held.value = null;
+    hadIts.value = true;
     page.value = from;
     way.value = to > from ? 1 : -1;
     aim.value = to;
@@ -97,56 +112,105 @@ export function useTurning(first: number, count: number, width: number) {
   }, [now, calm, amount]);
 
   const { at, next } = now;
+  const take = (finger: number, step: 1 | -1): void => {
+    'worklet';
+    const goal = aim.value;
+    if (goal + step < 0 || goal + step >= count) return;
+    held.value = { finger, step, course: { way: 1, edge: 0 } };
+    page.value = goal;
+    way.value = step;
+    amount.value = 0;
+    scheduleOnRN(lifted, heard.value, step);
+  };
+  const follows = (): void => {
+    'worklet';
+    if (!pulls.value || hadIts.value) return;
+    const mine = held.value?.finger;
+    const finger = mine === undefined ? leader(fingers.value) : fingers.value.find(({ id }) => id === mine);
+    if (!finger) return;
+    // whoever comes back beyond the place where it began wants the page on the other side
+    const step = stepOf(finger);
+    if (step && step !== held.value?.step) take(finger.id, step);
+    if (!held.value) return;
+    const pulled = pulledBy(finger, held.value.step);
+    held.value = { ...held.value, course: follow(held.value.course, pulled) };
+    amount.value = Math.min(0.98, Math.max(0, pulled / (width * 0.85)));
+  };
+  /** The page goes over, or lies down again. */
+  const letGo = (quick: number, takenAway: boolean): void => {
+    'worklet';
+    if (!held.value) return;
+    const { step, course } = held.value;
+    held.value = null;
+    const rests = performance.now() - moved.value > REST_MS;
+    // whoever comes back quickly has changed their mind, however far the page has come
+    if (takenAway || !goesOver(course, rests ? 0 : quick, amount.value)) {
+      amount.value = glide(0, calm, 'settle', fellBack);
+      return;
+    }
+    aim.value = aim.value + step;
+    scheduleOnRN(wentOver, step);
+    const rest = Math.max(0.35, 1 - amount.value);
+    amount.value = withTiming(
+      1,
+      { duration: calm ? FADE_MS : TURN_MS * rest, easing: Easing.out(Easing.quad) },
+      (finished) => {
+        'worklet';
+        if (finished) scheduleOnRN(landed);
+      },
+    );
+  };
   const drag = usePanGesture({
-    activeOffsetX: [-14, 14],
+    activeOffsetX: [-START, START],
     failOffsetY: [-20, 20],
-    // the way of the finger is counted from here: which direction it takes is only known at the next move
-    onActivate: () => {
+    // where each finger is. The gesture itself only knows the middle of all of them, and not what they did before it began
+    onTouchesDown: ({ changedTouches }) => {
       'worklet';
-      pull.value = 0;
-      asked.value = true;
+      const fresh = changedTouches.map(({ id, x }) => ({ id, from: x, at: x }));
+      hadIts.value = false;
+      fingers.value = [...fingers.value.filter(({ id }) => !fresh.some((one) => one.id === id)), ...fresh];
     },
-    onUpdate: ({ translationX }) => {
+    onTouchesMove: ({ changedTouches }) => {
       'worklet';
-      if (asked.value && translationX !== 0) {
-        asked.value = false;
-        const step = translationX < 0 ? 1 : -1;
-        const goal = aim.value;
-        if (goal + step < 0 || goal + step >= count) return;
-        pull.value = step;
-        page.value = goal;
-        way.value = step;
-        amount.value = 0;
-        course.value = { way: 1, edge: 0 };
-        scheduleOnRN(lifted, heard.value, step);
-      }
-      if (!pull.value) return;
-      const pulled = -translationX * pull.value;
-      course.value = follow(course.value, pulled);
-      amount.value = Math.min(0.98, Math.max(0, pulled / (width * 0.85)));
+      fingers.value = fingers.value.map((one) => ({
+        ...one,
+        at: changedTouches.find(({ id }) => id === one.id)?.x ?? one.at,
+      }));
+      moved.value = performance.now();
+      follows();
     },
-    onDeactivate: (event) => {
+    onTouchesUp: ({ changedTouches }) => {
       'worklet';
-      const step = pull.value;
-      asked.value = false;
-      if (!step) return;
-      pull.value = 0;
-      // whoever comes back quickly has changed their mind, however far the page has come
-      if (!goesOver(course.value, event.velocityX, amount.value)) {
-        amount.value = glide(0, calm, 'settle', fellBack);
+      follows();
+      const stay = fingers.value.filter(({ id }) => !changedTouches.some((one) => one.id === id));
+      const mine = held.value?.finger;
+      if (!stay.length || mine === undefined || stay.some(({ id }) => id === mine)) {
+        fingers.value = stay;
         return;
       }
-      aim.value = aim.value + step;
-      scheduleOnRN(wentOver, step);
-      const rest = Math.max(0.35, 1 - amount.value);
-      amount.value = withTiming(
-        1,
-        { duration: calm ? FADE_MS : TURN_MS * rest, easing: Easing.out(Easing.quad) },
-        (finished) => {
-          'worklet';
-          if (finished) scheduleOnRN(landed);
-        },
-      );
+      // the others go on. They begin here: two fingers that have pulled together have pulled one page
+      letGo(speed.value, false);
+      fingers.value = stay.map(({ id, at }) => ({ id, from: at, at }));
+    },
+    onActivate: () => {
+      'worklet';
+      pulls.value = true;
+      hadIts.value = false;
+      follows();
+    },
+    onUpdate: ({ velocityX }) => {
+      'worklet';
+      speed.value = velocityX;
+    },
+    onDeactivate: ({ velocityX, canceled }) => {
+      'worklet';
+      // also a phone that goes back from its edge, or shows something else, takes the finger away. Nobody has let go then
+      letGo(velocityX, canceled);
+    },
+    onFinalize: () => {
+      'worklet';
+      pulls.value = false;
+      fingers.value = [];
     },
   });
 

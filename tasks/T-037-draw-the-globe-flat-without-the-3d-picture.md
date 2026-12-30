@@ -104,3 +104,7 @@ the night of the sleeping globe has a light around the lantern instead of one ev
 - @PHONE@
 
 **What to look at first:** `.shots/flat-globe/meadow.en.png`, `town.en.png`, `asleep.en.png`, `snow.tablet.en.png`. Then attack: walk fast from the sofa for a kilometre on a slow phone, move the globe while the ground is being painted, turn a tablet, and switch the profile.
+
+**Seen by the lead, 14:41 UTC,** in the pictures of 14:30: lovely, and at once the same globe as in 3D: felt, seams, houses, the way in dots, the glass on its foot. Two small things for whoever plays it next:
+- `ground-dreamlight-library.en.png`: the round picture of *Somebody is there* is an empty pale disc, on the card and on the map, while the other globes show the figure with the question mark. Is that only the moment before a picture has come? Then the figure should stand there from the first moment, and the picture takes its place when it is there
+- On 320 × 568 the three round buttons lie over the one who waits 30 m away. The card says who and where, so nobody is lost. If the keeper stood a little further up and to the left, both would be seen

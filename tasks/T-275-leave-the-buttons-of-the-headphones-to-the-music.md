@@ -68,6 +68,9 @@ the podcast that Papa has paused could not be started again.
 - **Changed:** the script also counts who else makes a session (two places for the lock screen, a third one stops the build: before, it would have gone through in silence). It writes each file in one move, so no other build ever reads half an archive. The finger says in plain words whether the app is too old or somebody new opens sessions, no longer takes the silence of a
   busy phone for a zero, stops asking when the phone has ended, and `log.txt` keeps the lines of `MediaSessionStack`. Its tests read what the code of Android 15 has written
 
+**(14:00 UTC, the lead)** Point 1 is true: the log of *Build* in run 52759565744 (code of 13:26 UTC, green) says *"expo-audio: no player opens a media session, the buttons of the headphones stay with the music of the family"*. The fifteenth try of the finger plays with that app (sent 14:10 UTC, two hours): point 3. Since 13:32 UTC `tools/native-privacy/android.mjs` refuses an app without the repair
+(`forbiddenTexts`, T-099), so the wish at the end of this page has come true, and the next native build is the first that is measured by it: point 2.
+
 **What the lead has to look at in the next native build**
 1. In the log of *Build*: *"expo-audio: no player opens a media session, the buttons of the headphones stay with the music of the family"*. If it stops there instead, its sentence says why
 2. In the finished app, a second later and without a phone: `unzip -p app-release.apk 'classes*.dex' | grep -ac ExpoAudioBasicMediaSession_` says 0
