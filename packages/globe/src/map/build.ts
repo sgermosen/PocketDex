@@ -1,10 +1,12 @@
 /** From region packs to the map of one globe. */
 import type { AtlasPack, Vec2 } from '@game/core';
 import { atlasPacks, BALANCE } from '@game/core';
-import { uniteRings } from '../geometry/union.ts';
+import { uniteSteps } from '../geometry/union.ts';
 import { settle } from '../placement.ts';
+import type { Steps } from '../steps.ts';
+import { finish } from '../steps.ts';
 import type { GlobeMap, PlacedGlobe } from '../types.ts';
-import { groundOf, WATER_CLEAR_M } from './ground.ts';
+import { groundOf, groundSteps, WATER_CLEAR_M } from './ground.ts';
 import type { Joined } from './join.ts';
 import { joinPacks } from './join.ts';
 import { inventMeadow } from './meadow.ts';
@@ -20,33 +22,38 @@ const NOWHERE: PlacedGlobe = {
 /** With fewer places than this nobody would ever meet somebody: open sea, desert, or a pack without roads. */
 const MIN_PLACES = 8;
 
-function finish(globe: PlacedGlobe, joined: Joined, openLand = false): GlobeMap {
+function* settleIn(globe: PlacedGlobe, joined: Joined, openLand = false): Steps<GlobeMap> {
   const { spots, ...shapes } = joined;
   const map: GlobeMap = { globe, radiusM: globe.radiusM, ...shapes, places: [] };
-  map.places = findPlaces(groundOf(map), spots, openLand);
+  map.places = yield* findPlaces(yield* groundSteps(map), spots, openLand);
   return map;
 }
 
 /** Cuts the region packs around the globe. Same globe and same packs = exactly the same map on every phone. */
-export function buildGlobeMap(globe: PlacedGlobe, packs: AtlasPack[]): GlobeMap {
+export const buildGlobeMap = (globe: PlacedGlobe, packs: readonly AtlasPack[]): GlobeMap =>
+  finish(globeMapSteps(globe, packs));
+
+/** The same with pauses: a globe of two kilometres takes an old phone several seconds. */
+export function* globeMapSteps(globe: PlacedGlobe, packs: readonly AtlasPack[]): Steps<GlobeMap> {
   const settled = settle(globe);
   // the order in which the packs were downloaded must not matter
   const sorted = [...packs].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  const joined = joinPacks(settled, sorted);
-  const map = finish(settled, joined);
-  return map.places.length >= MIN_PLACES ? map : emptyGlobeMap(settled);
+  const joined = yield* joinPacks(settled, sorted);
+  const map = yield* settleIn(settled, joined);
+  return map.places.length >= MIN_PLACES ? map : yield* meadowSteps(settled);
 }
 
 /** No map: a calm meadow with paths, a pond and little woods. Without a globe it is the same one for everybody. */
-export function emptyGlobeMap(globe: PlacedGlobe = NOWHERE): GlobeMap {
+export const emptyGlobeMap = (globe: PlacedGlobe = NOWHERE): GlobeMap => finish(meadowSteps(globe));
+
+function* meadowSteps(globe: PlacedGlobe): Steps<GlobeMap> {
   const settled = settle(globe);
   const joined = inventMeadow(settled);
+  yield;
   const unite = { radiusM: settled.radiusM, stepM: 2, closeM: 0, minAreaM2: 40 };
-  return finish(
-    settled,
-    { ...joined, parks: uniteRings(joined.parks, unite), water: uniteRings(joined.water, unite) },
-    true,
-  );
+  const parks = yield* uniteSteps(joined.parks, unite);
+  const water = yield* uniteSteps(joined.water, unite);
+  return yield* settleIn(settled, { ...joined, parks, water }, true);
 }
 
 /** Ids of the region packs that this globe needs. */

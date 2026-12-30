@@ -3,6 +3,8 @@ import type { RoadClass, Vec2 } from '@game/core';
 import { Buckets } from '../geometry/buckets.ts';
 import { distanceToSegment, hypot, shareOnSegment } from '../geometry/lines.ts';
 import { contains } from '../geometry/rings.ts';
+import type { Steps } from '../steps.ts';
+import { finish } from '../steps.ts';
 import type { GlobeMap } from '../types.ts';
 
 /** Half the width of the carriageway or path as the map shows it. */
@@ -162,6 +164,61 @@ export class Areas {
   }
 }
 
+interface GroundParts {
+  pieces: RoadPieces;
+  roads: Buckets;
+  parks: Areas;
+  water: Areas;
+  houseBoxes: Float64Array;
+  houses: Buckets;
+  quiet: Buckets;
+}
+
+/** One list after the other, with a pause behind each. */
+function* partsOf(map: GlobeMap): Steps<GroundParts> {
+  const half = map.radiusM + BUCKET_M;
+  const p = piecesOf(map);
+  yield;
+  const roads = new Buckets(half, BUCKET_M, p.count, (i, box) => {
+    box.x0 = Math.min(p.ax[i]!, p.bx[i]!);
+    box.x1 = Math.max(p.ax[i]!, p.bx[i]!);
+    box.y0 = Math.min(p.ay[i]!, p.by[i]!);
+    box.y1 = Math.max(p.ay[i]!, p.by[i]!);
+  });
+  yield;
+  const parks = new Areas(map.parks, half);
+  yield;
+  const water = new Areas(map.water, half);
+  yield;
+  const boxes = new Float64Array(map.buildings.length * 4);
+  map.buildings.forEach(({ p: ring }, i) => {
+    let [x0, y0, x1, y1] = [ring[0]!, ring[1]!, ring[0]!, ring[1]!];
+    for (let k = 2; k < ring.length; k += 2) {
+      x0 = Math.min(x0, ring[k]!);
+      x1 = Math.max(x1, ring[k]!);
+      y0 = Math.min(y0, ring[k + 1]!);
+      y1 = Math.max(y1, ring[k + 1]!);
+    }
+    boxes.set([x0, y0, x1, y1], i * 4);
+  });
+  yield;
+  const houses = new Buckets(half, BUCKET_M, map.buildings.length, (i, box) => {
+    box.x0 = boxes[i * 4]!;
+    box.y0 = boxes[i * 4 + 1]!;
+    box.x1 = boxes[i * 4 + 2]!;
+    box.y1 = boxes[i * 4 + 3]!;
+  });
+  yield;
+  const quiet = new Buckets(half, BUCKET_M, map.quiet.length, (i, box) => {
+    const { x, y, r } = map.quiet[i]!;
+    box.x0 = x - r;
+    box.y0 = y - r;
+    box.x1 = x + r;
+    box.y1 = y + r;
+  });
+  return { pieces: p, roads, parks, water, houseBoxes: boxes, houses, quiet };
+}
+
 export class Ground {
   readonly map: GlobeMap;
   readonly radiusM: number;
@@ -176,45 +233,16 @@ export class Ground {
   private readonly quiet: Buckets;
   private wellsOfMap?: Vec2[];
 
-  constructor(map: GlobeMap) {
+  constructor(map: GlobeMap, parts: GroundParts = finish(partsOf(map))) {
     this.map = map;
     this.radiusM = map.radiusM;
-    const half = map.radiusM + BUCKET_M;
-    const p = piecesOf(map);
-    this.pieces = p;
-    this.roads = new Buckets(half, BUCKET_M, p.count, (i, box) => {
-      box.x0 = Math.min(p.ax[i]!, p.bx[i]!);
-      box.x1 = Math.max(p.ax[i]!, p.bx[i]!);
-      box.y0 = Math.min(p.ay[i]!, p.by[i]!);
-      box.y1 = Math.max(p.ay[i]!, p.by[i]!);
-    });
-    this.parks = new Areas(map.parks, half);
-    this.water = new Areas(map.water, half);
-    const boxes = new Float64Array(map.buildings.length * 4);
-    map.buildings.forEach(({ p: ring }, i) => {
-      let [x0, y0, x1, y1] = [ring[0]!, ring[1]!, ring[0]!, ring[1]!];
-      for (let k = 2; k < ring.length; k += 2) {
-        x0 = Math.min(x0, ring[k]!);
-        x1 = Math.max(x1, ring[k]!);
-        y0 = Math.min(y0, ring[k + 1]!);
-        y1 = Math.max(y1, ring[k + 1]!);
-      }
-      boxes.set([x0, y0, x1, y1], i * 4);
-    });
-    this.houseBoxes = boxes;
-    this.houses = new Buckets(half, BUCKET_M, map.buildings.length, (i, box) => {
-      box.x0 = boxes[i * 4]!;
-      box.y0 = boxes[i * 4 + 1]!;
-      box.x1 = boxes[i * 4 + 2]!;
-      box.y1 = boxes[i * 4 + 3]!;
-    });
-    this.quiet = new Buckets(half, BUCKET_M, map.quiet.length, (i, box) => {
-      const { x, y, r } = map.quiet[i]!;
-      box.x0 = x - r;
-      box.y0 = y - r;
-      box.x1 = x + r;
-      box.y1 = y + r;
-    });
+    this.pieces = parts.pieces;
+    this.roads = parts.roads;
+    this.parks = parts.parks;
+    this.water = parts.water;
+    this.houseBoxes = parts.houseBoxes;
+    this.houses = parts.houses;
+    this.quiet = parts.quiet;
   }
 
   /** The invented meadow: nobody owns the ground, everybody may walk everywhere. */
@@ -345,6 +373,13 @@ export class Ground {
 }
 
 const known = new WeakMap<GlobeMap, Ground>();
+
+/** The same for a map that is being made: with pauses, and kept for everybody who asks later. */
+export function* groundSteps(map: GlobeMap): Steps<Ground> {
+  const ground = new Ground(map, yield* partsOf(map));
+  known.set(map, ground);
+  return ground;
+}
 
 export function groundOf(map: GlobeMap): Ground {
   let ground = known.get(map);

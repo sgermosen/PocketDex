@@ -4,7 +4,8 @@ import { project } from '@game/core';
 import type { Box } from '../geometry/lines.ts';
 import { cutLineToBox, cutLineToDisc, exact, hypot, lengthOf } from '../geometry/lines.ts';
 import { centreOf, convexHull, isSimple, reversed, signedArea, tidyRing } from '../geometry/rings.ts';
-import { uniteRings } from '../geometry/union.ts';
+import { uniteSteps } from '../geometry/union.ts';
+import type { Steps } from '../steps.ts';
 import type { PlacedGlobe } from '../types.ts';
 
 export interface Joined {
@@ -25,6 +26,8 @@ const WATER_STEP_M = 1.5;
 const MIN_ROAD_M = 3;
 const MIN_HOUSE_M2 = 14;
 const RAD = Math.PI / 180;
+/** So many roads or houses between two pauses. */
+const PAUSE = 32;
 
 /** Moves a list of coordinates from the plane of a pack to the plane of the globe. */
 const mover = (globe: PlacedGlobe, origin: AtlasPack['origin']): ((p: readonly number[]) => number[]) => {
@@ -72,7 +75,7 @@ interface CutRoad {
 }
 
 /** Connects roads that two packs have cut at their common border. */
-function stitch(roads: CutRoad[], boxes: ReadonlyArray<Box | null>): CutRoad[] {
+function* stitch(roads: CutRoad[], boxes: ReadonlyArray<Box | null>): Steps<CutRoad[]> {
   const onBorder = (x: number, y: number): boolean =>
     boxes.some(
       (b) =>
@@ -88,7 +91,9 @@ function stitch(roads: CutRoad[], boxes: ReadonlyArray<Box | null>): CutRoad[] {
       loose.push({ road, last: true, x: p[p.length - 2]!, y: p[p.length - 1]! });
   }
   const pairs: Array<{ a: (typeof loose)[number]; b: (typeof loose)[number]; d: number }> = [];
+  yield;
   for (let i = 0; i < loose.length; i++) {
+    if (i % PAUSE === 0) yield;
     for (let k = i + 1; k < loose.length; k++) {
       const a = loose[i]!;
       const b = loose[k]!;
@@ -100,7 +105,9 @@ function stitch(roads: CutRoad[], boxes: ReadonlyArray<Box | null>): CutRoad[] {
   pairs.sort((p, q) => p.d - q.d);
   const used = new Set<object>();
   const gone = new Set<CutRoad>();
-  for (const { a, b } of pairs) {
+  yield;
+  for (const [i, { a, b }] of pairs.entries()) {
+    if (i % PAUSE === 0) yield;
     if (used.has(a) || used.has(b) || a.road === b.road) continue;
     used.add(a);
     used.add(b);
@@ -121,17 +128,18 @@ function stitch(roads: CutRoad[], boxes: ReadonlyArray<Box | null>): CutRoad[] {
   return roads.filter((r) => !gone.has(r));
 }
 
-function joinBuildings(
+function* joinBuildings(
   globe: PlacedGlobe,
   packs: readonly AtlasPack[],
   boxes: ReadonlyArray<Box | null>,
-): Joined['buildings'] {
+): Steps<Joined['buildings']> {
   const out: Joined['buildings'] = [];
   const seen = new Map<string, Array<{ x: number; y: number; area: number }>>();
-  packs.forEach((pack, k) => {
+  for (const [k, pack] of packs.entries()) {
     const move = mover(globe, pack.origin);
     const box = packs.length > 1 ? boxes[k] : null;
-    for (const b of pack.buildings ?? []) {
+    for (const [n, b] of (pack.buildings ?? []).entries()) {
+      if (n % PAUSE === 0) yield;
       if (!usable(b.p, 3)) continue;
       let ring = tidyRing(move(b.p), 0.2);
       if (ring.length >= 6 && !isSimple(ring)) ring = tidyRing(convexHull(ring), 0.2);
@@ -161,7 +169,7 @@ function joinBuildings(
         p: area > 0 ? ring : reversed(ring),
       });
     }
-  });
+  }
   return out;
 }
 
@@ -169,7 +177,7 @@ function joinBuildings(
 const isAtSeam = ({ x0, y0, x1, y1 }: Box, x: number, y: number, r: number): boolean =>
   Math.min(x - x0, y - y0, x1 - x, y1 - y) < r + SEAM_M;
 
-export function joinPacks(globe: PlacedGlobe, packs: readonly AtlasPack[]): Joined {
+export function* joinPacks(globe: PlacedGlobe, packs: readonly AtlasPack[]): Steps<Joined> {
   const { radiusM } = globe;
   const boxes = packs.map((p) => tileBox(globe, p));
   const several = packs.length > 1;
@@ -178,16 +186,23 @@ export function joinPacks(globe: PlacedGlobe, packs: readonly AtlasPack[]): Join
   const water: number[][] = [];
   const spots: Joined['spots'] = [];
   const quiet: QuietCircle[] = [];
-  packs.forEach((pack, k) => {
+  for (const [k, pack] of packs.entries()) {
     const move = mover(globe, pack.origin);
     const box = several ? boxes[k] : null;
-    for (const r of pack.roads ?? []) {
+    for (const [n, r] of (pack.roads ?? []).entries()) {
+      if (n % PAUSE === 0) yield;
       if (!ROAD_CLASSES.includes(r.c) || !usable(r.p, 2)) continue;
       const p = move(r.p);
       for (const part of box ? cutLineToBox(p, box) : [p]) roads.push({ c: r.c, p: part, pack: k });
     }
-    for (const ring of pack.parks ?? []) if (usable(ring, 3)) parks.push(move(ring));
-    for (const ring of pack.water ?? []) if (usable(ring, 3)) water.push(move(ring));
+    for (const [n, ring] of (pack.parks ?? []).entries()) {
+      if (n % PAUSE === 0) yield;
+      if (usable(ring, 3)) parks.push(move(ring));
+    }
+    for (const [n, ring] of (pack.water ?? []).entries()) {
+      if (n % PAUSE === 0) yield;
+      if (usable(ring, 3)) water.push(move(ring));
+    }
     for (const s of pack.spots ?? []) {
       if (!Number.isFinite(s.x) || !Number.isFinite(s.y)) continue;
       const [x, y] = move([s.x, s.y]) as [number, number];
@@ -202,18 +217,20 @@ export function joinPacks(globe: PlacedGlobe, packs: readonly AtlasPack[]): Join
       const known = box && isAtSeam(box, x, y, r) && quiet.some((o) => o.r >= r && hypot(o.x - x, o.y - y) < SEAM_M);
       if (!known && hypot(x, y) < radiusM + r) quiet.push({ x, y, r });
     }
-  });
-  if (several) roads = stitch(roads, boxes);
+    yield;
+  }
+  if (several) roads = yield* stitch(roads, boxes);
+  const inside: Joined['roads'] = [];
+  for (const [n, { c, p }] of roads.entries()) {
+    if (n % PAUSE === 0) yield;
+    for (const part of cutLineToDisc(p, radiusM)) if (lengthOf(part) >= MIN_ROAD_M) inside.push({ c, p: part });
+  }
   const unite = { radiusM, closeM: SEAM_M, minAreaM2: 40 };
   return {
-    roads: roads.flatMap((r) =>
-      cutLineToDisc(r.p, radiusM)
-        .filter((p) => lengthOf(p) >= MIN_ROAD_M)
-        .map((p) => ({ c: r.c, p })),
-    ),
-    parks: uniteRings(parks, { ...unite, stepM: radiusM > 1400 ? 3 : 2 }),
-    water: uniteRings(water, { ...unite, stepM: WATER_STEP_M }),
-    buildings: joinBuildings(globe, packs, boxes),
+    roads: inside,
+    parks: yield* uniteSteps(parks, { ...unite, stepM: radiusM > 1400 ? 3 : 2 }),
+    water: yield* uniteSteps(water, { ...unite, stepM: WATER_STEP_M }),
+    buildings: yield* joinBuildings(globe, packs, boxes),
     spots,
     quiet,
     attribution: [...new Set(packs.map((p) => p.attribution).filter(Boolean))].join(' · '),

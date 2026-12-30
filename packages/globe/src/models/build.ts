@@ -4,6 +4,7 @@ import { distance, hash32 } from '@game/core';
 import type { GlbDocument } from '@game/glb';
 import { emptyDocument } from '@game/glb';
 import { groundOf } from '../map/ground.ts';
+import { finish } from '../steps.ts';
 import type { GlobeMap, MapChunk, MapModels, PropPlacement } from '../types.ts';
 import type { ModelLook } from './chunk.ts';
 import { chunkSteps, documentOf } from './chunk.ts';
@@ -40,13 +41,6 @@ export function islandModel(map: GlobeMap, theme: RealmTheme, look: ModelLook = 
   const mesh = new Mesh(look.unlit);
   drawIsland(mesh, groundOf(map), paletteOf(theme), hash32(map.globe.salt, 'look'));
   return documentOf('island', mesh.part(0), null, look);
-}
-
-function finish<T>(steps: Generator<unknown, T>): T {
-  for (;;) {
-    const { done, value } = steps.next();
-    if (done) return value as T;
-  }
 }
 
 /** One chunk without pauses. */
