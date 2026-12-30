@@ -17,6 +17,8 @@ private const val TURNED = "turned"
 
 /** One event carries the pushes of about half a second. A little less than what Android keeps back, so that nothing waits for the next half. */
 private const val BUNDLE_MS = 440.0
+/** Never more than this in one event, whatever the clock of a sensor says: some stand still, and some jump back. */
+private const val BUNDLE_MAX = 200
 /** Some phones tell more often than they were asked. Nobody can see more than 25 pictures of a compass in a second. */
 private const val CALM_MS = 38.0
 
@@ -30,7 +32,7 @@ class MotionModule : Module() {
 
   private val sensors by lazy { appContext.reactContext?.getSystemService(Context.SENSOR_SERVICE) as? SensorManager }
 
-  /** Only our own thread reads and writes this. */
+  @Volatile
   private var isAway = false
 
   /** These two belong to whoever holds the lock of the module. */
@@ -49,16 +51,21 @@ class MotionModule : Module() {
     OnStartObserving(TURNED) { onOurThread { turns.want(true) } }
     OnStopObserving(TURNED) { onOurThread { turns.want(false) } }
 
-    OnActivityEntersBackground { onOurThread { away(true) } }
-    OnActivityEntersForeground { onOurThread { away(false) } }
+    OnActivityEntersBackground { away(true) }
+    OnActivityEntersForeground { away(false) }
 
     OnDestroy { end() }
   }
 
+  /** Without a thread nobody has wished for anything yet, and this alone is no reason to begin one. */
+  @Synchronized
   private fun away(isAway: Boolean) {
     this.isAway = isAway
-    pushes.follow()
-    turns.follow()
+    if (thread == null) return
+    onOurThread {
+      pushes.follow()
+      turns.follow()
+    }
   }
 
   /** The thread begins with the first wish: a phone with a step counter whose compass nobody looks at needs none. */
@@ -107,6 +114,7 @@ class MotionModule : Module() {
       follow()
     }
 
+    /** Switches on or off what has to be. Only on our own thread. */
     fun follow() {
       val shallBeOn = isWanted && !isAway
       if (shallBeOn == isOn) return
@@ -142,10 +150,11 @@ class MotionModule : Module() {
 
     override fun onSensorChanged(event: SensorEvent) {
       val at = event.timestamp / 1_000_000.0
+      if (bundle.isNotEmpty() && at < bundle[0]) rest()
       val (x, y, z) = event.values
       bundle.add(at)
       bundle.add((sqrt(x * x + y * y + z * z) / SensorManager.GRAVITY_EARTH).toDouble())
-      if (at - bundle[0] >= BUNDLE_MS) rest()
+      if (at - bundle[0] >= BUNDLE_MS || bundle.size >= BUNDLE_MAX) rest()
     }
 
     override fun rest() {
@@ -164,7 +173,8 @@ class MotionModule : Module() {
 
     override fun onSensorChanged(event: SensorEvent) {
       val at = event.timestamp / 1_000_000.0
-      if (at - toldAt < CALM_MS) return
+      // earlier than the last one = its clock has jumped back, and waiting for the old time could take for ever
+      if (at >= toldAt && at - toldAt < CALM_MS) return
       toldAt = at
       SensorManager.getRotationMatrixFromVector(matrix, event.values)
       SensorManager.getOrientation(matrix, angles)
