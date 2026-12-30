@@ -37,7 +37,7 @@ const LAST = 'invitation';
  * again, weeks later, too: nobody may be asked for a grown-up because of a code that has died long ago. null = nothing to ask.
  */
 export async function startedWith(
-  url: string | null,
+  url: string | null | undefined,
   local: Pick<LocalStorage, 'get' | 'set'>,
   now: number,
 ): Promise<string | null> {

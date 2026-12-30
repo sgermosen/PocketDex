@@ -5,7 +5,7 @@ import type { Stumble } from '../../nav/index.ts';
 import { openOutside, STUMBLES } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { Button, Row, Rows, SPACE, useText, Words } from '../../ui/index.ts';
-import { dayText, mishapsOf } from './settings.ts';
+import { dayText, mishapsOf } from './mishaps.ts';
 
 /** What went wrong lately. The list is a help and no must: a phone that cannot read it shows the button alone. */
 function useStumbles(): readonly Stumble[] {

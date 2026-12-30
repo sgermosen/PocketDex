@@ -11,7 +11,7 @@ import { dismissGrownUpQuestions, dismissQuestion } from '../ui/surfaces/Dialog.
 import { FirstMoments } from '../ui/surfaces/FirstMoments.tsx';
 import { awake } from './bright.ts';
 import { createDoor } from './door.ts';
-import { codeFromLink } from './invite.ts';
+import { codeFromLink, startedWith } from './invite.ts';
 import { Layer } from './Layer.tsx';
 import { askGrownUp, grownUpsInside, moves, nav, navStore } from './nav.ts';
 import { front, isShown, leftTheRoom } from './stack.ts';
@@ -105,23 +105,22 @@ export function useGrownUpDoor(): void {
 }
 
 /**
- * Invitations into a family. A link can come from anybody, so a grown-up is asked first and the page shows what is about to
- * happen. ready = the first screen is there.
+ * Invitations into a family. A link can come from anybody, so a grown-up is asked first and the page shows what is about to happen. They are heard
+ * during the welcome, too: that is where a new phone stands when somebody holds its camera in front of the code.
  */
-export function useInvitations(ready: boolean): void {
+export function useInvitations(): void {
   useEffect(() => {
-    if (!ready) return;
     let on = true;
-    const open = async (url: string | null | undefined): Promise<void> => {
-      const code = url && codeFromLink(url);
-      if (!code) return;
-      if ((await askGrownUp()) && on) nav.push('joinFamily', { code });
+    const open = async (code: string | null): Promise<void> => {
+      if (code && (await askGrownUp()) && on) nav.push('joinFamily', { code });
     };
-    void Linking.getInitialURL().then(open);
-    const listener = Linking.addEventListener('url', ({ url }) => void open(url));
+    void Linking.getInitialURL()
+      .then((url) => startedWith(url, services.local, services.clock.now()))
+      .then(open);
+    const listener = Linking.addEventListener('url', ({ url }) => void open(codeFromLink(url)));
     return () => {
       on = false;
       listener.remove();
     };
-  }, [ready]);
+  }, []);
 }

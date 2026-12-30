@@ -123,17 +123,17 @@ function Looking({ busy, note, letter, onType }: LookingProps) {
       backSign="close"
       testID="looking"
       footer={
-        <>
-          {note?.again ? (
-            <Button
-              label={t('common.button.tryAgain')}
-              icon="sign-again"
-              kind="secondary"
-              wide
-              onPress={() => letter(note.again!)}
-              testID="again"
-            />
-          ) : null}
+        // the code was read already, and typing it finds no answer either
+        note?.again ? (
+          <Button
+            label={t('common.button.tryAgain')}
+            icon="sign-again"
+            kind="secondary"
+            wide
+            onPress={() => letter(note.again!)}
+            testID="again"
+          />
+        ) : (
           <Button
             label={t('friends.find.grownUpTypes')}
             icon="parents"
@@ -142,7 +142,7 @@ function Looking({ busy, note, letter, onType }: LookingProps) {
             onPress={onType}
             testID="type"
           />
-        </>
+        )
       }
     >
       <ScanWindow hint={words} onCode={letter} paused={busy} />

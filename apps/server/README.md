@@ -5,7 +5,7 @@ operations console. Everything important runs through the rules in `packages/cor
 
 ```bash
 npm run dev -w @game/server       # http://localhost:8787, embedded database in .data/, nothing to configure
-npm run cli -w @game/server       # keys, migrate, reconcile, create-admin <email>, quiet, seed-demo
+npm run cli -w @game/server       # keys, migrate, reconcile, create-admin <email>, maps, quiet, seed-demo
 npx vitest run --project server   # tests; add a word to run only matching files
 npm run build -w @game/server     # dist/main.js and dist/cli.js with everything inside
 node infra/smoke.mjs http://localhost:8787 --register   # a whole visit against a running server

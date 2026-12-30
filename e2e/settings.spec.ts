@@ -1,9 +1,9 @@
 /** The page of everybody: louder, calmer, bigger, read to me. Behind it the texts with our promises, and a thank you. */
+import type { Locale } from '@game/i18n';
 import { createTranslator } from '@game/i18n';
 import type { Locator } from '@playwright/test';
-import type { LegalId } from '../apps/mobile/src/contracts/legal.ts';
+import type { LegalId, LegalWords } from '../apps/mobile/src/contracts/legal.ts';
 import type { DeviceSettings } from '../apps/mobile/src/contracts/state.ts';
-import { picturesOf, titleIn, unbroken } from '../apps/mobile/src/features/settings/settings.ts';
 import { LEGAL } from '../apps/mobile/src/generated/legal.ts';
 import brand from '../brand.json' with { type: 'json' };
 import { largeLetters } from './support/evening.ts';
@@ -17,6 +17,18 @@ const touch = (game: Game, id: string | RegExp): Promise<void> => at(game, id).c
 const settingsOf = async (game: Game): Promise<DeviceSettings> => (await game.state()).device.settings;
 const profileOf = async (game: Game) => (await game.state()).player.profile;
 const opened = (game: Game): Promise<string[]> => game.do((g) => g.diary().opened);
+
+const plain = (words: LegalWords = []): string => words.map((word) => word.text).join('');
+/** What the ribbon of a text says: its first line, for any child, and "grown-ups" in one piece. */
+function titleOf(id: LegalId, language: Locale): string {
+  const [first] = LEGAL[language][id].blocks;
+  const title = first && 'words' in first ? plain(first.words) : '';
+  return title.replace('{nickname}', createTranslator(language)('settings.legal.child')).replaceAll('-', '\u2011');
+}
+/** The eight sentences for children, without their quotation marks. */
+const SENTENCES = LEGAL.en['privacy-for-children'].blocks.flatMap((block) =>
+  block.kind === 'table' ? block.rows.map(([, sentence]) => plain(sentence).replace(/["“”]/g, '')) : [],
+);
 
 async function openSettings(game: Game): Promise<void> {
   await touch(game, 'hud-keeper');
@@ -251,10 +263,7 @@ test('every text is there in both languages, and whoever comes back finds the li
     await openText(game, id);
     for (const language of ['es', 'en'] as const) {
       await touch(game, `read-in-${language}`);
-      const child = createTranslator(language)('settings.legal.child');
-      await expect(at(game, `text-${id}`).getByRole('heading').first()).toHaveText(
-        unbroken(titleIn(LEGAL[language][id].blocks, { nickname: child })),
-      );
+      await expect(at(game, `text-${id}`).getByRole('heading').first()).toHaveText(titleOf(id, language));
     }
     await touch(game, 'back');
     await game.at('globe');
@@ -302,13 +311,12 @@ test('eight pictures: a voice says one sentence for each of them, and it waits f
   const last = async () => (await spoken()).filter(Boolean).at(-1);
   await game.open({ age: 'little' });
   await openSettings(game);
-  const told = picturesOf(LEGAL.en['privacy-for-children'].blocks);
   await touch(game, 'read-privacy-for-children');
   await game.at('legal');
   await game.settled();
   expect(await spoken(), 'without "Read to me" nobody talks').toEqual([]);
   await touch(game, 'hear-0');
-  expect(await last()).toBe(told[0]!.sentence);
+  expect(await last()).toBe(SENTENCES[0]);
   const { nickname } = await profileOf(game);
   await expect(game.page.getByLabel(`“${nickname}”`)).toBeVisible();
   await game.picture('what-we-know', { also: ['small', 'tablet'] });
@@ -316,7 +324,8 @@ test('eight pictures: a voice says one sentence for each of them, and it waits f
   await touch(game, 'back');
   await touch(game, 'switch-readAloud');
   await touch(game, 'read-privacy-for-children');
-  for (const [i, { sentence }] of told.entries()) {
+  expect(SENTENCES).toHaveLength(8);
+  for (const [i, sentence] of SENTENCES.entries()) {
     if (i > 0) await touch(game, 'card-next');
     await expect.poll(last).toBe(sentence);
   }

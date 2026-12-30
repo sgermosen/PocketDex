@@ -80,7 +80,7 @@ the guide (sections 3, 9, 17, 18).
 **Missing:** nothing.
 
 **Decisions**
-- A tray may close with its screen when the pile gets too deep (12 places): a tray without its screen would be a tray of another one.
+- A tray may close with its screen when the pile gets too deep (`DEEPEST` in `nav/stack.ts`): a tray without its screen would be a tray of another one.
 - `LongList` is new in the UI kit: a `FlatList` for a `Page scroll={false}` that runs out at the edges of the screen, also under the tab bar. Without it every list ended with a strip of empty paper above the tab bar.
 - **The layout was measured with the layout engine of React Native itself** (its C++ source is in `node_modules/react-native/ReactCommon/yoga`), because Chromium is kinder than a phone. A list in a tall tray gets its whole height there, too.
 - "I tripped" was too high for a sheet on a phone of 568 points with a status bar: the last words would have lain under the button. A scrolling `Page` is now at least as high as its screen (`flexGrow: 1` inside it takes the rest), so the

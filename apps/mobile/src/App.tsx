@@ -3,6 +3,7 @@ import { ONBOARDED_FLAG } from '@game/core';
 import { reloadAppAsync } from 'expo';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
+import type { GestureResponderEvent } from 'react-native';
 import { Platform, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { debugTargets } from './debug/registry.ts';
@@ -32,6 +33,7 @@ import { useDevice, useGame } from './state/index.ts';
 import { startStores } from './state/start.ts';
 import { connectUi } from './ui/bridge.ts';
 import { measureFloor } from './ui/keyboard.ts';
+import { fingerAt } from './ui/shell/flights.ts';
 import { RewardFlights } from './ui/shell/RewardFlight.tsx';
 import { Dialogs, useAsking } from './ui/surfaces/Dialog.tsx';
 import { luminance } from './ui/theme/colour-math.ts';
@@ -50,7 +52,7 @@ export function App() {
   const tripped = useStart();
   const ready = letters && phase !== 'loading';
   return (
-    <GestureHandlerRootView style={styles.app} onTouchStart={awake.touched} onLayout={measureFloor}>
+    <GestureHandlerRootView style={styles.app} onTouchStart={touched} onLayout={measureFloor}>
       <Look>
         <Careful where="app">
           <Backdrop />
@@ -61,6 +63,13 @@ export function App() {
       </Look>
     </GestureHandlerRootView>
   );
+}
+
+/** Hears of every finger before anybody else: the phone stays bright, and a present knows where it comes from. */
+function touched({ nativeEvent }: GestureResponderEvent): void {
+  awake.touched();
+  const finger = nativeEvent.changedTouches[0];
+  if (finger) fingerAt({ x: finger.pageX, y: finger.pageY });
 }
 
 /** The stores read the phone first. When that fails, nobody shall look at the opening picture for ever. */
@@ -96,22 +105,21 @@ function Look({ children }: { children: React.ReactNode }) {
 }
 
 /** The first screen. The welcome ends with a flag, so whoever closed the app in the middle of it sees it again. */
-function useFirstScreen(): boolean {
+function useFirstScreen(): void {
   const met = useGame((g) => g.phase === 'playing' && (g.player.flags[ONBOARDED_FLAG] ?? 0) > 0);
   useEffect(() => {
     const next = firstScreen({ met, stack: navStore.getState().stack, hasWelcome: nav.has('welcome') });
     if (next) nav.reset(next);
   }, [met]);
-  return met;
 }
 
 function Game() {
-  const met = useFirstScreen();
+  useFirstScreen();
   useSystemBack();
   useSignsOfLife();
   useEndOfTyping();
   useGrownUpDoor();
-  useInvitations(met);
+  useInvitations();
   useReactions();
   return (
     <>
