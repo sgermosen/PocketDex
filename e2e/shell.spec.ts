@@ -303,7 +303,8 @@ test('nobody misses a note because of a question or a meeting: it waits, and the
   game,
 }) => {
   const { page } = game;
-  const note = page.getByTestId('toast');
+  // the page has a button of that name, too
+  const note = page.getByTestId('toast').filter({ hasText: /moves into your garden/ });
   const friend = (...who: string[]): Promise<unknown> =>
     game.do((g, all) => g.give(all.map((speciesId) => ({ type: 'creature' as const, speciesId }))), who);
   await game.open({ age: 'kid' });

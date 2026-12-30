@@ -18,9 +18,13 @@ export const rules = {
     text: 'The usual rules and the walking goals follow from it.',
     /** The phone of a guest who plays as a grown-up. */
     adult: 'A grown-up plays on this phone. Is it a child? Then choose the age here.',
-    ask: 'Change the age group?',
+    /** The question shows the figure of this age. */
+    ask: '{age}?',
     askText:
       'The rules and the walking goals follow the new age. What you have set yourself stays when it is stricter.',
+    /** For a child that is older than we thought. */
+    askOlder:
+      'The walking goals follow the new age. The rules stay as they are now, because nothing gets looser by itself. You can change each of them below.',
     /** There is no way back on this page: a child could take it as well. */
     askChild:
       'From then on a child plays on this phone, with the rules of this age. Only a family account makes it the phone of a grown-up again.',

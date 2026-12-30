@@ -345,10 +345,12 @@ export const controls = {
     let since: number | null = null;
     for (const end = Date.now() + timeoutMs; Date.now() < end; await pause(50)) {
       const ready = director.ready();
-      const { absent, covered } = director.store.getState();
+      const { absent, covered, engine } = director.store.getState();
       if (ready && (whole === false || absent || covered)) return true;
       const { time } = loop.frame;
-      since = ready && director.awaited().length === 0 && rig.arrived() ? (since ?? time) : null;
+      // in the real room the camera is in somebody's hand, and ours sleeps wherever it was
+      const still = engine === 'room' || rig.arrived();
+      since = ready && director.awaited().length === 0 && still ? (since ?? time) : null;
       if (since !== null && time - since > longer) return true;
     }
     return false;

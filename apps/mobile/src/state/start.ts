@@ -105,7 +105,8 @@ async function start(): Promise<void> {
     line();
     if (!next) {
       game.beat(true);
-      leftAt = now;
+      // on Android the sheet of the store counts as leaving, and whoever looks for a card needs more than a minute. The door has its own clock
+      leftAt = payments.paying() ? Number.POSITIVE_INFINITY : now;
       world.pause();
       quietly(game.settle());
       return;

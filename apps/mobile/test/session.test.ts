@@ -318,6 +318,38 @@ describe('the family account', () => {
       expect(phone.player.guest).toBe(false);
     });
 
+    it('is finished with the same button when the app was closed in the middle of it', async () => {
+      await goneAfterAWalk();
+      secure.remove = async () => {
+        throw new Error('The app was closed');
+      };
+      await expect(session.store.getState().playOn()).rejects.toThrow('The app was closed');
+      Reflect.deleteProperty(secure, 'remove');
+      await phone.restart();
+      await open();
+      // the game goes on already, and the next answer of the server brings the button back
+      expect(phone.player).toMatchObject({ guest: true });
+      expect(phone.player.stats.meters).toBeCloseTo(200, 5);
+      session.expired();
+      await session.store.getState().playOn();
+      expect(session.store.getState()).toMatchObject({ status: 'guest', problem: null, family: null });
+      expect(secure.items.size).toBe(0);
+      expect(phone.player.stats.meters).toBeCloseTo(200, 5);
+    });
+
+    it('leaves no name of the family behind, also when the app was closed right before the last step', async () => {
+      await goneAfterAWalk();
+      phone.local.remove = async () => {
+        throw new Error('The app was closed');
+      };
+      await expect(session.store.getState().playOn()).rejects.toThrow('The app was closed');
+      Reflect.deleteProperty(phone.local, 'remove');
+      expect(phone.local.items.get('me')).toContain('Our family');
+      await open();
+      expect(session.store.getState().status).toBe('guest');
+      expect(phone.local.items.has('me')).toBe(false);
+    });
+
     it('stays possible when the phone could not write it down', async () => {
       await goneAfterAWalk();
       phone.local.set = async () => {

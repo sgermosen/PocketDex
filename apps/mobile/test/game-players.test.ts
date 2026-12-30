@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { NetError } from '../src/contracts/services.ts';
 import { GAME_KEY, LEFT_KEY } from '../src/state/game/saved.ts';
 import { Phone } from './support/phone.ts';
+import { PretendServer } from './support/server.ts';
 
 const guest = async (): Promise<Phone> => {
   const phone = new Phone();
@@ -127,9 +128,24 @@ describe('a guest who gets an account', () => {
     phone.walk(500);
     phone.server.imported = true;
     phone.server.change((state) => ({ ...state, wallet: { ...state.wallet, buttons: 321 } }));
-    expect(await phone.game.join('player-1', 'import', keep(phone))).toEqual({ refused: false });
+    // and says so, because the walk of this phone stays outside
+    expect(await phone.game.join('player-1', 'import', keep(phone))).toEqual({ refused: true });
     expect(phone.player.wallet.buttons).toBe(321);
     expect(phone.player.stats.meters).toBe(0);
+    phone.session = null;
+    await phone.store.forget();
+    expect(phone.player.stats.meters).toBeCloseTo(500, 5);
+  });
+
+  it('says nothing about two games when only the answer to the move got lost', async () => {
+    const phone = await guest();
+    phone.walk(500);
+    phone.server.loseReplies = 1;
+    await expect(phone.game.join('player-1', 'import', keep(phone))).rejects.toMatchObject({ code: 'timeout' });
+    expect(await phone.game.join('player-1', 'import', keep(phone))).toEqual({ refused: false });
+    expect(phone.player).toMatchObject({ id: 'player-1', guest: false });
+    expect(phone.player.stats.meters).toBeCloseTo(500, 5);
+    expect(phone.local.items.has(LEFT_KEY)).toBe(false);
   });
 
   // the last one would otherwise be tried for ever, and the family never gets into its account
@@ -358,6 +374,75 @@ describe('a phone whose account is gone', () => {
     expect(await phone.game.join('player-1', 'import', keep(phone, 'kid'))).toEqual({ refused: false });
     expect(phone.player).toMatchObject({ id: 'player-1', guest: false });
     expect(phone.server.state.stats.meters).toBeCloseTo(600, 5);
+  });
+
+  describe('and that gets another chair at once', () => {
+    const members = (...ids: string[]) => ({ family: { members: ids.map((playerId) => ({ playerId })) } });
+    /** Another player at the table, who has not played yet. */
+    function newChair(phone: Phone, ...others: string[]): void {
+      const { before, routes } = phone.server;
+      phone.server.state = new PretendServer('player-2').state;
+      phone.server.imported = false;
+      routes['GET /v1/me'] = () => members('player-2', ...others);
+      phone.server.before = (route) => (phone.session?.playerId === 'player-2' ? undefined : before(route, null));
+    }
+
+    it('brings everything along when the old player is gone', async () => {
+      const phone = await gone();
+      newChair(phone, 'somebody');
+      expect(await phone.game.join('player-2', 'import', keep(phone, 'kid'))).toEqual({ refused: false });
+      expect(phone.player).toMatchObject({ id: 'player-2', guest: false });
+      expect(phone.player.stats.meters).toBeCloseTo(500, 5);
+      expect(phone.server.state.stats.meters).toBeCloseTo(500, 5);
+      phone.walk(50);
+      await phone.time.pass(HOUR);
+      expect(phone.agrees).toBe(true);
+    });
+
+    it('does not give the friends of a sister away: her game is with the family', async () => {
+      const phone = await gone();
+      newChair(phone, 'player-1');
+      expect(await phone.game.join('player-2', 'import', keep(phone, 'kid'))).toEqual({ refused: false });
+      expect(phone.player.id).toBe('player-2');
+      expect(phone.player.stats.meters).toBe(0);
+      expect(phone.server.count('POST /v1/player/import')).toBe(0);
+      expect(phone.local.items.has(LEFT_KEY)).toBe(false);
+    });
+
+    it('does it after the next start as well, when the network broke in between', async () => {
+      const phone = await gone();
+      newChair(phone);
+      const joining = phone.game.join('player-2', 'import', async () => {
+        await keep(phone, 'kid')();
+        phone.server.online = false;
+      });
+      await expect(joining).rejects.toMatchObject({ code: 'offline' });
+      await phone.restart();
+      // the game is there meanwhile
+      expect(phone.store.phase).toBe('playing');
+      phone.walk(100);
+      await phone.game.settle();
+      phone.server.online = true;
+      phone.game.sendSoon(0);
+      await phone.time.pass(10);
+      expect(phone.player.id).toBe('player-2');
+      expect(phone.player.stats.meters).toBeCloseTo(600, 5);
+      expect(phone.server.state.stats.meters).toBeCloseTo(600, 5);
+    });
+
+    it('waits on the phone when a grown-up signs in with another address instead', async () => {
+      const phone = await gone();
+      newChair(phone);
+      expect(await phone.game.join('player-2', 'load', keep(phone))).toEqual({ refused: true });
+      expect(phone.player.stats.meters).toBe(0);
+      phone.session = null;
+      await phone.store.forget();
+      expect(phone.store).toMatchObject({ phase: 'playing', sync: 'guest' });
+      expect(phone.player.guest).toBe(true);
+      expect(phone.player.stats.meters).toBeCloseTo(500, 5);
+      // it makes its own days again
+      expect(phone.player.seeds[today(phone)]).toBeDefined();
+    });
   });
 });
 

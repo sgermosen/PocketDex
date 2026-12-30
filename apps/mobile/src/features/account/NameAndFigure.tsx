@@ -13,8 +13,11 @@ export function NameAndFigure({ kid, back }: { kid: MemberInfo; back(): void }) 
   const t = useText();
   const low = useLow();
   const members = useSession((s) => s.family?.members);
-  const [name, setName] = useState(kid.nickname);
-  const [look, setLook] = useState<AvatarLook>(kid.avatar);
+  // only what was touched here: the other grown-up or the child may choose something at the same time, and that stays
+  const [thrown, setName] = useState<string | null>(null);
+  const [dressed, setLook] = useState<AvatarLook | null>(null);
+  const name = thrown ?? kid.nickname;
+  const look = dressed ?? kid.avatar;
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<{ error: unknown } | null>(null);
   const shown = t.nickname(name);

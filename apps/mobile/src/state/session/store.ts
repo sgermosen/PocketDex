@@ -165,7 +165,8 @@ export function createSession({ net, local, deviceId, vault, attestation, game, 
     refreshApprovals,
     async open() {
       const info = vault.current();
-      if (!info) return;
+      // the app may have been closed between the two halves of signing out, and no name of a family stays behind
+      if (!info) return local().remove(ME);
       show(info);
       const known = await local().get<Known>(ME);
       if (known) store.setState(known);

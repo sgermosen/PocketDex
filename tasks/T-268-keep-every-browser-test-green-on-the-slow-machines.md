@@ -68,7 +68,8 @@ at the very end one commit with `[whole game]` in its message.
 
 **Seen from outside** (08:18 UTC, two reports of other builders), red by chance and not from their work:
 - `e2e/encounter.spec.ts:285` (*it needs a little walk when the last round was not enough*), found by the review of the rules. Play it ten times in a row before you believe that it is green
-- `e2e/match.spec.ts:262` expects two chairs that are taken and gets three: after the touch on the first friend everybody moves up, and for 0.4 seconds no chair answers (`rests` in `features/match/TeamTable.tsx`). It is being played on its own at the moment, the result comes here
+- `e2e/match.spec.ts:262` expects two chairs that are taken and gets three: after the touch on the first friend everybody moves up, and for 0.4 seconds no chair answers (`rests` in `features/match/TeamTable.tsx`). **Played five times in a row here at 08:22 and 08:29 UTC: green each time**, so it needs a machine that is much slower. What it means: one of the two touches
+  at the beginning (`seat-plumpo`, `seat-snoozle`) was lost, because the helper comes as number three. Make the test say which one: after each of them expect one chair less (`match-seat-(?!free)`, 2 and then 1). When it is red again, the line tells whether the screen had just come or the chair was still resting
 
 ## Where it stands
 **Seen from outside (07:05 UTC), two things for `e2e/support/game.ts`:**

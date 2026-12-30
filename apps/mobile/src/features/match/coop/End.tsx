@@ -1,5 +1,5 @@
 import type { GameContent, PartyMember, PlayerState } from '@game/core';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -102,13 +102,11 @@ export function End({ stage, won: seen, smiles, before, people, team, content, o
         ? [{ type: 'buttons' as const, amount: thanks.buttons }]
         : [];
   const face = low ? 58 : 76;
-  const [since] = useState(() => performance.now());
-  const seenIt = useRef(false);
-  const once = (go: () => void) => () => {
-    if (seenIt.current || performance.now() - since < DRUMS_MS) return;
-    seenIt.current = true;
-    go();
-  };
+  const [drums, setDrums] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setDrums(false), DRUMS_MS);
+    return () => clearTimeout(timer);
+  }, []);
   const page = (
     <Page
       testID={won === null ? 'coop-over' : won ? 'coop-won' : 'coop-lost'}
@@ -120,14 +118,16 @@ export function End({ stage, won: seen, smiles, before, people, team, content, o
             size="big"
             wide
             feeling="back"
-            onPress={once(onDone)}
+            disabled={drums}
+            onPress={onDone}
             testID="coop-done"
           />
           <Button
             label={t('together.end.again')}
             icon="stage-together"
             kind="secondary"
-            onPress={once(onAgain)}
+            disabled={drums}
+            onPress={onAgain}
             style={styles.small}
             testID="coop-again"
           />

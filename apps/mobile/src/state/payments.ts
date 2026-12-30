@@ -40,6 +40,8 @@ export interface Payments {
    * second one is 'cancelled' at once, whatever page it comes from.
    */
   buy(offer: OfferId, forPlayerId: string, reason: string): Promise<PurchaseResult>;
+  /** Is the payment sheet of the store open? */
+  paying(): boolean;
   /** Delivers what was paid earlier. Called at the start, when the network is back and when the store says so. */
   settle(): Promise<void>;
   /**
@@ -115,6 +117,8 @@ export function createPayments({
   let givingBack: Promise<unknown> = Promise.resolve();
   const later = createSoon(settle, () => AGAIN_MS, timers);
   let buying = false;
+  /** The order whose sheet is open. One that never answers makes room for the next one. */
+  let sheet: string | null = null;
 
   interface Note {
     is: OnItsWay;
@@ -216,6 +220,7 @@ export function createPayments({
       });
       return order ? pay(order) : { status: 'cancelled' };
     },
+    paying: () => sheet !== null,
     settle,
     async onItsWay() {
       await givingBack;
@@ -238,7 +243,12 @@ export function createPayments({
     return net().call('POST /v1/shop/orders', { body: { offerId, forPlayerId, provider: store().provider } });
   }
   async function pay(order: CreateOrderResponse): Promise<PurchaseResult> {
-    const outcome = await store().buy(order);
+    sheet = order.orderId;
+    const outcome = await store()
+      .buy(order)
+      .finally(() => {
+        if (sheet === order.orderId) sheet = null;
+      });
     // never after pending, nor when the sheet for paying was open: the money may still be on its way
     if (outcome.status === 'cancelled' || (outcome.status === 'failed' && outcome.before)) {
       // nobody has to wait for this. If it gets lost, the order stops counting after an hour

@@ -64,6 +64,9 @@ jobs:
       - run: npm run store:check -- --release
       # every creature and every piece of scenery has its model
       - run: npm run content:check -- --complete
+      # saves of families name creatures and things by these ids, for ever: before a version leaves, its ids are written down
+      - run: npm run content:check -- --frozen
+        if: inputs.mode == 'send'
       # docs/ENGAGEMENT.md is a release gate: whatever leaves has passed every test that it names, on exactly this commit.
       # tools/test/charter.test.ts compares these lines and those of "charter" with its table. Nothing leaves in a rehearsal, so that
       # one stays quick, unless its commit says [whole charter], too

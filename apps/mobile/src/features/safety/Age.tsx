@@ -1,15 +1,28 @@
-import { StyleSheet, View } from 'react-native';
-import { Card, Drawn, FIGURES, feel, keeperDrawing, ROUND, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
+import { useState } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import {
+  Card,
+  Drawn,
+  FIGURES,
+  feel,
+  KeeperMedallion,
+  keeperDrawing,
+  ROUND,
+  SPACE,
+  useText,
+  useTheme,
+  Words,
+} from '../../ui/index.ts';
 import { askOnce } from './ask-once.ts';
 import type { Player } from './PlayerRules.tsx';
 import { Group, Rule } from './Rule.tsx';
 import type { KidBand } from './rules.ts';
-import { CHILD_AGES, isChild } from './rules.ts';
+import { CHILD_AGES, isChild, isOlder } from './rules.ts';
 
 export interface AgeProps {
   player: Player;
   /** Left out: only to read. */
-  onChange?: ((ageBand: KidBand) => void) | undefined;
+  onChange?: ((ageBand: KidBand) => Promise<void>) | undefined;
 }
 
 /** The age is a wish of the grown-up like every other rule, and all the usual rules follow from it. So it stands first and asks once. */
@@ -17,13 +30,32 @@ export function Age({ player, onChange }: AgeProps) {
   const t = useText();
   const { bigButtons } = useTheme();
   const child = isChild(player.ageBand);
+  /** On its way to the server. It stands there at once, like every other rule, and goes back when the answer is no. */
+  const [wished, setWished] = useState<KidBand | null>(null);
+  const shown = wished ?? player.ageBand;
+  const { height, fontScale } = useWindowDimensions();
+  // where the words need all the room, as in every other question
+  const crowded = height < LOW && fontScale > 1.15;
   const change = async (ageBand: KidBand): Promise<void> => {
-    if (ageBand === player.ageBand) return;
-    const text = [t('rules.age.askText'), ...(child ? [] : [t('rules.age.askChild')])].join('\n\n');
-    const yes = { label: t('rules.age.yes'), icon: 'sign-check' } as const;
-    if (!(await askOnce({ title: t('rules.age.ask'), text, icon: 'safety', yes, no: true, grownUp: true }))) return;
+    if (ageBand === shown) return;
+    const age = t(`common.ageBand.${ageBand}`);
+    // nothing gets looser by itself: whoever makes a child older reads that before looking for the longer way
+    const rules = t(isOlder(ageBand, player.ageBand) ? 'rules.age.askOlder' : 'rules.age.askText');
+    const yes = await askOnce({
+      title: t('rules.age.ask', { age }),
+      text: [rules, ...(child ? [] : [t('rules.age.askChild')])].join('\n\n'),
+      ...(crowded
+        ? {}
+        : { picture: <KeeperMedallion avatar={FIGURES[ageBand].look} size={height < LOW ? 72 : 104} label={age} /> }),
+      yes: { label: t('rules.age.yes'), icon: 'sign-check' },
+      no: true,
+      grownUp: true,
+    });
+    if (!yes) return;
     feel.success();
-    onChange?.(ageBand);
+    setWished(ageBand);
+    await onChange?.(ageBand);
+    setWished((now) => (now === ageBand ? null : now));
   };
   if (!onChange)
     return child ? (
@@ -47,7 +79,7 @@ export function Age({ player, onChange }: AgeProps) {
               look="felt"
               colour={FIGURES[band].colour}
               round={ROUND.medium}
-              selected={band === player.ageBand}
+              selected={band === shown}
               label={t(`common.ageBand.${band}`)}
               onPress={() => void change(band)}
               style={styles.card}
@@ -69,6 +101,7 @@ export function Age({ player, onChange }: AgeProps) {
   );
 }
 
+const LOW = 640;
 const TALL: Record<KidBand, number> = { little: 0.74, kid: 0.88, tween: 1 };
 
 const styles = StyleSheet.create({

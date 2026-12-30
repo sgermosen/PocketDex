@@ -20,7 +20,7 @@ import type { GameStore } from '../../contracts/state.ts';
 import { createListeners } from '../../services/shared/listeners.ts';
 import { backoff } from '../../services/shared/timing.ts';
 import { CommandQueue } from './queue.ts';
-import { NO_IMPORT, playerIn, UNREADABLE } from './replies.ts';
+import { hasAll, NO_IMPORT, playerIn, UNREADABLE } from './replies.ts';
 import { samePlayer } from './same.ts';
 import type { SavedGame } from './saved.ts';
 import { GAME_KEY, GUEST, LEFT_KEY, readSaved } from './saved.ts';
@@ -198,21 +198,50 @@ export function createGame(deps: GameDeps): Game {
     saver.within(0);
   }
 
+  /**
+   * The game of this phone as one of a guest, when the account that is coming does not have it. A guest has no other copy. Neither has a phone
+   * whose old account is gone: a deleted child gets a new chair, and everybody comes along. As long as the former player sits at the same
+   * table, the server has that game, and nobody gets the friends of a sister. null = nothing here can get lost.
+   */
+  async function onlyHere(): Promise<(() => SavedGame) | null> {
+    if (store.getState().phase !== 'playing') return null;
+    if (owner === GUEST) return everything;
+    const former = owner;
+    const { family } = await deps.net().call('GET /v1/me');
+    if (family.members.some((one) => one.playerId === former)) return null;
+    return () => ({
+      ...everything(),
+      owner: GUEST,
+      state: leaveAccount(store.getState().player, deps.id()),
+      rev: 0,
+      queue: [],
+    });
+  }
+
   async function arrive(): Promise<void> {
     const mine = epoch;
     const net = deps.net();
+    const comesBack = owner !== GUEST;
+    const here = await onlyHere();
+    if (mine !== epoch) return;
     let reply: PlayerResponse;
     let left = false;
-    if (joining === 'import' && owner === GUEST && store.getState().phase === 'playing') {
+    if (joining === 'import' && here) {
       reply = await net
-        .call('POST /v1/player/import', { body: { state: store.getState().player } })
-        .catch((error: unknown) => {
+        .call('POST /v1/player/import', { body: { state: here().state } })
+        .catch(async (error: unknown) => {
           if (!(error instanceof NetError && NO_IMPORT.has(error.code))) throw error;
-          left = error.code !== 'alreadyImported';
-          return net.call('GET /v1/player');
+          const own = await net.call('GET /v1/player');
+          // it may have moved in before, and only the answer got lost
+          left = error.code !== 'alreadyImported' || !hasAll(own.state, store.getState().player);
+          return own;
         });
-    } else reply = await net.call('GET /v1/player');
-    if (left && mine === epoch) await deps.local().set(LEFT_KEY, everything());
+    } else {
+      reply = await net.call('GET /v1/player');
+      // a guest has read that the account counts before signing in. Whoever had an account was only asked for the same address
+      left = comesBack && here !== null && !hasAll(reply.state, store.getState().player);
+    }
+    if (left && here && mine === epoch) await deps.local().set(LEFT_KEY, here());
     if (mine !== epoch) return;
     refusedImport = left;
     take(reply);
@@ -343,7 +372,9 @@ export function createGame(deps: GameDeps): Game {
       const content = contentWith(saved?.live ?? DEFAULT_LIVE, language);
       store.setState({ content });
       const session = deps.session();
-      if (saved && (saved.owner === GUEST || saved.owner === session?.playerId)) restore(saved, content);
+      // on the way from one account to another: whether the game comes along is not decided yet
+      const between = !!session && !!saved?.joining;
+      if (saved && (saved.owner === GUEST || saved.owner === session?.playerId || between)) restore(saved, content);
       else {
         shelf = saved;
         store.setState({ phase: 'new', sync: syncState() });
@@ -363,9 +394,9 @@ export function createGame(deps: GameDeps): Game {
       if (shelf?.owner === playerId) restore(shelf, store.getState().content);
       if (owner !== playerId) {
         epoch++;
-        joining = owner === GUEST ? how : 'load';
+        joining = how;
         await write();
-      }
+      } else joining = undefined;
       await keep();
       failures = 0;
       refusedImport = false;

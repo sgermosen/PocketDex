@@ -89,11 +89,7 @@ export function SafetyScreen({ params }: { params: Screens['safety'] }) {
         <>
           {/* the server knows that a grown-up is one. A guest may have said it by mistake */}
           {isChild(player.ageBand) || role === null ? (
-            <Age
-              key={`age-${player.playerId}`}
-              player={player}
-              {...(mayChange ? { onChange: (ageBand) => void changeAge(ageBand) } : {})}
-            />
+            <Age key={`age-${player.playerId}`} player={player} {...(mayChange ? { onChange: changeAge } : {})} />
           ) : null}
           <PlayerRules
             key={player.playerId}

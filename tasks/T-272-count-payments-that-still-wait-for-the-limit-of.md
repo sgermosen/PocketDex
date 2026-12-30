@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: S
 area: server
-status: taken
-since: 2026-12-30 08:05
-by: 2026-12-30-a
+status: done
 needs: []
 files: [apps/server/src/services/orders.ts, apps/server/src/routes/shop.ts, apps/server/src/db/migrations/007_waiting_orders.sql (new), apps/server/test/shop/waiting.test.ts (new), apps/mobile/src/state/payments.ts, apps/mobile/test/payments.test.ts, apps/mobile/src/features/store/store.ts, apps/mobile/test/features/store.test.ts, packages/core/src/routes.ts, docs/SECURITY.md, apps/server/README.md]
 verify: npx vitest run --project server shop && npx vitest run --project mobile payments features/store
@@ -35,10 +33,15 @@ something for the whole limit, choose cash, and buy as much again an hour later.
 - A guest has no orders on a server: nothing may be sent for one
 
 ## Done when
-- [ ] Two days after a payment in cash was begun, the limit of the month still knows it, and four days after it does not (`waiting.test.ts`, also on the real PostgreSQL)
-- [ ] Without a network the phone tells it later, and only once (`payments.test.ts`)
-- [ ] The family store shows the same number as the server (`store.test.ts`), and was looked at in the browser with a payment that waits
-- [ ] `docs/SECURITY.md` and `apps/server/README.md` say it, `npm run check` is green
+- [x] Two days after a payment in cash was begun, the limit of the month still knows it, and four days after it does not (`waiting.test.ts`, also on the real PostgreSQL)
+- [x] Without a network the phone tells it later, and only once (`payments.test.ts`)
+- [x] The family store shows the same number as the server (`store.test.ts`), and was looked at in the browser with a payment that waits
+- [x] `docs/SECURITY.md` and `apps/server/README.md` say it, `npm run check` is green
 
 ## Where it stands
-Written and tried by the review of the purchases, not put in yet: the files belonged to somebody.
+**Finished (30 December, 08:30 UTC).** The phone says once that a payment waits (`tellWhatWaits` in `state/payments.ts`, also later when there was no network), the server keeps such an order in the limit of the month for three days (`waits_until`, migration 007), and the family store counts the same.
+
+Checked: `waiting.test.ts` on both databases, `payments.test.ts` and `store.test.ts`, the whole fast check on GitHub for commit `b112c48` (red there are only three files of T-085, which is being built), and five tests of `e2e/store.spec.ts` with a payment that waits. Pictures looked at: `later`, `later-story`,
+`again`, `on-its-way`, `father-limit`.
+
+A payment in cash can take longer than three days. Then it no longer counts for the limit, but it is still delivered when it is paid.

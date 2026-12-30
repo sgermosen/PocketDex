@@ -15,6 +15,9 @@ const METRES_A_MINUTE = 50;
 export type KidBand = Exclude<AgeBand, 'adult'>;
 /** What this page offers. Nobody becomes a grown-up by it: that would take every rule away, and children find the page as well. */
 export const CHILD_AGES: readonly KidBand[] = ['little', 'kid', 'tween'];
+/** A grown-up is older than every child. */
+export const isOlder = (next: KidBand, now: AgeBand): boolean =>
+  isChild(now) && CHILD_AGES.indexOf(next) > CHILD_AGES.indexOf(now as KidBand);
 export const isChild = (ageBand: AgeBand): boolean => KID_BANDS.includes(ageBand);
 
 const range = (from: number, to: number, step: number): number[] =>

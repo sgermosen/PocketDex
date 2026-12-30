@@ -286,6 +286,52 @@ describe('the profile of a child', () => {
     expect((await patch(parent, kid.id, { nickname: 'Swift Otter', ageBand: 'little' })).status).toBe(200);
     expect(await looks()).toEqual(seen);
   });
+
+  it('is changed by both grown-ups of the family, and by nobody without a session', async () => {
+    const mum = await world.parent();
+    const kid = await world.kid(mum, { nickname: 'Brave Lantern', ageBand: 'kid' });
+    const dad = await world.parent({ familyCode: (await mum.ok('POST /v1/family/invite')).code });
+    const stranger = await world.parent();
+    const before = await kid.ok('GET /v1/player');
+    expect(await patch(world.phone(), kid.id, { ageBand: 'tween' })).toMatchObject({ status: 401 });
+    expect(await patch(stranger, kid.id, { ageBand: 'tween' })).toMatchObject({ status: 404, error: 'notFound' });
+    expect((await patch(stranger, 'nobody', { ageBand: 'tween' })).status).toBeGreaterThanOrEqual(400);
+    expect(await kid.ok('GET /v1/player')).toEqual(before);
+    // the same second on two phones: neither change takes the other one back
+    const answers = await Promise.all([
+      patch(mum, kid.id, { nickname: 'Swift Otter' }),
+      patch(dad, kid.id, { ageBand: 'little' }),
+      patch(mum, kid.id, { avatar: { ...DEFAULT_AVATAR, hair: 'braids' } }),
+      kid.play({ type: 'flag', key: 'ui:meanwhile', value: 1 }),
+    ]);
+    expect(answers.slice(0, 3)).toMatchObject([{ status: 200 }, { status: 200 }, { status: 200 }]);
+    expect((await kid.ok('GET /v1/player')).state).toMatchObject({
+      profile: { nickname: 'Swift Otter', ageBand: 'little', avatar: { hair: 'braids' } },
+      safety: { requireHandshake: true },
+      flags: { 'ui:meanwhile': 1 },
+    });
+  });
+
+  it('opens nothing for an older child by itself: not the live map, not trades, not the purse', async () => {
+    const parent = await world.parent();
+    const kid = await world.kid(parent, { ageBand: 'little' });
+    const { safety: before } = (await kid.ok('GET /v1/player')).state;
+    await patch(parent, kid.id, { ageBand: 'tween' });
+    expect((await kid.ok('GET /v1/player')).state.safety).toEqual(before);
+  });
+
+  it('of somebody who is deleted in the same second is not there any more, and nothing breaks', async () => {
+    const parent = await world.parent();
+    const { playerId: id } = await parent.ok('POST /v1/family/kids', { body: child() });
+    await world.settled();
+    const erase = `WITH home AS (
+        SELECT f.id FROM families f JOIN players p ON p.family_id = f.id WHERE p.id = $1 FOR UPDATE OF f
+      ) DELETE FROM players WHERE id = $1 AND family_id IN (SELECT id FROM home) AND set_config('game.erase', 'on', TRUE) = 'on'`;
+    await duringChange(world.db, [erase, [id]], async () => {
+      expect(await patch(parent, id, { ageBand: 'tween' })).toMatchObject({ status: 404, error: 'notFound' });
+    });
+    expect((await parent.ok('GET /v1/me')).family.members).toHaveLength(1);
+  });
 });
 
 describe('safety settings', () => {

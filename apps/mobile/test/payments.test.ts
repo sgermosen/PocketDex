@@ -136,6 +136,36 @@ describe('the family store', () => {
     expect(store.paid.has(ORDER.orderId)).toBe(false);
   });
 
+  it('knows whether the sheet of the store is open, also when it breaks', async () => {
+    const seen: boolean[] = [];
+    const buy = store.buy;
+    store.buy = async (order) => {
+      seen.push(payments.paying());
+      return buy(order);
+    };
+    expect(payments.paying()).toBe(false);
+    await payments.buy('keeper-pass-30', 'player-1', 'Buying');
+    seen.push(payments.paying());
+    store.buy = async () => {
+      throw new Error('The store of this phone is not available');
+    };
+    await expect(payments.buy('keeper-pass-30', 'player-1', 'Buying')).rejects.toThrow('not available');
+    expect([...seen, payments.paying()]).toEqual([true, false, false]);
+  });
+
+  it('forgets a sheet that never answers as soon as the next one opens', async () => {
+    let orders = 0;
+    phone.server.routes['POST /v1/shop/orders'] = () => ({ ...ORDER, orderId: `order-${++orders}` });
+    const buy = store.buy;
+    store.buy = () => new Promise(() => undefined);
+    void payments.buy('keeper-pass-30', 'player-1', 'Buying');
+    await phone.settled();
+    expect(payments.paying()).toBe(true);
+    store.buy = buy;
+    await payments.buy('keeper-pass-30', 'player-1', 'Buying');
+    expect(payments.paying()).toBe(false);
+  });
+
   it('says nothing when somebody changes their mind', async () => {
     store.outcome = 'cancelled';
     expect(await payments.buy('keeper-pass-30', 'player-1', 'Buying')).toEqual({ status: 'cancelled' });

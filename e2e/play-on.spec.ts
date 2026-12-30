@@ -139,6 +139,36 @@ test('a grown-up deletes a child, and its phone plays on with everybody until it
   expect(await friendsOf(kid)).toEqual(friends);
 });
 
+test('a child gets a new chair in place of the deleted one, and everybody comes along without another question', async ({
+  game: mum,
+  anotherPhone,
+}) => {
+  await mum.open();
+  const { password } = await signUp(mum);
+  const child = await addKid(mum);
+  const kid = await anotherPhone({ age: 'kid' });
+  await pair(kid, child);
+  await befriendOnServer(kid);
+  const friends = await friendsOf(kid);
+  await mum.do(
+    (g, [id, password]) => g.services.net.call('DELETE /v1/family/players/:id', { params: { id }, body: { password } }),
+    [child.id, password] as const,
+  );
+  await hears(kid);
+  // the large button on the table, not the quiet one below it
+  await toTheTable(kid);
+  await touch(kid, 'back-to-the-table');
+  await kid.at('joinFamily');
+  const again = await addKid(mum);
+  await pair(kid, again);
+  await expect
+    .poll(async () => (await kid.state()).session)
+    .toMatchObject({ status: 'signedIn', playerId: again.id, problem: null });
+  expect(await friendsOf(kid)).toEqual(friends);
+  await kid.reopen();
+  expect(await friendsOf(kid)).toEqual(friends);
+});
+
 test('the globe speaks about the thread only on the first day without anybody who lives there', async ({
   game: mum,
   anotherPhone,
@@ -248,6 +278,19 @@ test('a grown-up corrects name, figure and age, and the phone of the child follo
   await mum.picture('figure-kept', { languages: ['en'] });
   await isSeen(mum, name);
   await expect.poll(profile).toMatchObject({ nickname: name, avatar: { ...DEFAULT_AVATAR, hair: 'braids' } });
+
+  // while she looks for other hair, the other grown-up changes the name: it stays
+  await touch(mum, 'account-child-figure');
+  await touch(mum, 'look-hair');
+  await touch(mum, 'look-hair-bun');
+  await mum.do(async (g, id) => {
+    await g.services.net.call('PATCH /v1/family/players/:id', { params: { id }, body: { nickname: 'Swift Otter' } });
+    await g.stores.session.getState().refresh();
+  }, child.id);
+  await expect(at(mum, 'account-look-name')).toHaveText('Swift Otter');
+  await touch(mum, 'account-look-keep');
+  await expect(at(mum, 'account-child-figure')).toBeVisible();
+  await expect.poll(profile).toMatchObject({ nickname: 'Swift Otter', avatar: { hair: 'bun' } });
   await mum.do((g) => g.nav.back());
   await mum.do((g) => g.nav.back());
 
@@ -268,6 +311,12 @@ test('a grown-up corrects name, figure and age, and the phone of the child follo
   await isSeen(mum, /ends after 400.m/);
   expect((await kid.state()).player.safety).toMatchObject({ radiusM: 400, requireHandshake: true });
   await expect(at(mum, 'rule-age-little')).toHaveAttribute('aria-selected', 'true');
+
+  // the way back is longer, and she reads that before she takes it
+  await touch(mum, 'rule-age-kid');
+  await isSeen(mum, 'nothing gets looser by itself');
+  await mum.picture('age-older', { also: ['small'] });
+  await answer(mum, false);
 
   // the child reads it, and has nothing to touch
   await kid.do((g) => {
@@ -300,7 +349,7 @@ test('large letters on the smallest phone', async ({ game }) => {
   await openRules(game);
   await game.picture('large-letters-age');
   await touch(game, 'rule-age-little');
-  await isSeen(game, 'Change the age group?');
+  await isSeen(game, '4 to 6 years?');
   await game.picture('large-letters-question');
   await answer(game, false);
   await game.do((g) => g.nav.back());
@@ -314,4 +363,27 @@ test('large letters on the smallest phone', async ({ game }) => {
   await game.picture('large-letters-table');
   await openAccount(game);
   await game.picture('large-letters-account');
+  await touch(game, 'account-play-on');
+  await isSeen(game, 'Play on without the account?');
+  await game.picture('large-letters-play-on');
+  await answer(game, false);
+  await game.do((g) => g.nav.back());
+
+  // the figure of a grandchild, on the phone of a grandmother
+  await game.do((g) => {
+    const { nickname, avatar } = g.state().player.profile;
+    const kid = { playerId: 'k', role: 'kid' as const, nickname, avatar, ageBand: 'kid' as const, level: 1 };
+    g.stores.session.setState({
+      role: 'adult',
+      problem: null,
+      emailVerified: true,
+      family: { id: 'f', name: 'Raindrop', members: [kid] },
+    });
+  });
+  await openAccount(game);
+  await touch(game, 'account-child-k');
+  await touch(game, 'account-child-figure');
+  await game.picture('large-letters-figure');
+  await touch(game, 'look-hair');
+  await game.picture('large-letters-hair');
 });

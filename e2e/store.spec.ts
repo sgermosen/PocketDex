@@ -448,6 +448,38 @@ test('no connection, and a store that does not answer', async ({ game: mum }) =>
   await expect(at(mum, 'buy-keeper-pass-30')).toBeVisible();
 });
 
+test('whoever looks for the card for minutes comes back into the open store, and sees what was bought', async ({
+  game: mum,
+}) => {
+  await mum.open();
+  await signUp(mum);
+  await openShelves(mum);
+  /** The sheet of the store lies in front of the game like another app: Android calls that leaving. */
+  const inFront = (yes: boolean): Promise<void> =>
+    mum.page.evaluate(
+      (state) => {
+        Object.defineProperty(document, 'visibilityState', { configurable: true, value: state });
+        document.dispatchEvent(new Event('visibilitychange'));
+      },
+      yes ? 'visible' : 'hidden',
+    );
+  await touch(mum, 'buy-family-outfit-bee');
+  await expect(mum.page.getByTestId('sandbox-approve')).toBeVisible();
+  await inFront(false);
+  await mum.do((g) => g.passTime(150_000));
+  await mum.do((g) => g.pay('approve'));
+  await inFront(true);
+  await isSeen(mum, 'It is there');
+  await mum.at('familyStore');
+  // somebody else has had the phone for that long: then the rooms of the grown-ups are closed
+  await mum.do((g) => g.pay(null));
+  await touch(mum, 'dialog-yes');
+  await inFront(false);
+  await mum.do((g) => g.passTime(90_000));
+  await inFront(true);
+  await expect.poll(async () => (await mum.state()).device.parentOpen).toBe(false);
+});
+
 test('a tired mother presses twice, closes the app, and pays once', async ({ game: mum }) => {
   test.setTimeout(150_000);
   await mum.open();

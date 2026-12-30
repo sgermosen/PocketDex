@@ -12,10 +12,22 @@ import { services } from '../../services/index.ts';
 import { OnStage, RoomSigns, useRealRoom, useStageApi } from '../../stage/index.ts';
 import { useSleepyBattery } from '../../state/battery.ts';
 import { useGame, useSession, useWorld } from '../../state/index.ts';
-import { ask, Button, Card, Icon, Portrait, SPACE, Speaker, useText, useTheme, Words } from '../../ui/index.ts';
+import {
+  ask,
+  Button,
+  Card,
+  Icon,
+  Portrait,
+  SPACE,
+  Speaker,
+  useCrowded,
+  useText,
+  useTheme,
+  Words,
+} from '../../ui/index.ts';
 import type { Close } from './around.ts';
 import { aroundOf, focusOf, wander } from './around.ts';
-import { Asleep, Sunset, useWhyNot } from './Edges.tsx';
+import { Asleep, Sunset, useEclipse, useWhyNot } from './Edges.tsx';
 import { duskOf, isCutOff, momentOf, troubleOf } from './now.ts';
 import { OutingRibbon } from './OutingRibbon.tsx';
 import { Found, Nobody, Other, Somebody, WellLine } from './Panel.tsx';
@@ -42,6 +54,10 @@ export function GlobeScreen() {
   const { leftHanded } = useTheme();
   const inFront = useInFront();
   const low = useWindowDimensions().height < LOW;
+  const crowded = useCrowded();
+  /** Large letters on a low screen: there is room for one sentence and one button. */
+  const tight = crowded && low;
+  const eclipse = useEclipse();
   const stage = useStageApi();
   const player = useGame((g) => g.player);
   const content = useGame((g) => g.content);
@@ -193,16 +209,17 @@ export function GlobeScreen() {
     // before they put on their shoes, not half an hour later
     footer = (
       <Asleep
+        tight={tight}
         first={cutOff ? <TroubleNote trouble="thread" mode={mode} onPress={() => nav.reset('family')} /> : null}
       />
     );
   else if (trouble === 'tooFast') footer = <TooFast />;
-  else if (moment === 'sunset') footer = <Sunset extended={outing?.extended ?? false} />;
+  else if (moment === 'sunset') footer = <Sunset extended={outing?.extended ?? false} tight={tight} />;
   else if (said && 'found' in said) panel = <Found grants={said.found} />;
   else if (trouble && stuck) {
     panel = <TroubleLine trouble={trouble} mode={mode} />;
     footer = <WaysOut trouble={trouble} mode={mode} askable={askable} modes={modes} onMode={choose} />;
-  } else if (explains && !(focus === 'creature' && creature?.reach))
+  } else if (explains && !(tight && (saysBattery || saysDusk)) && !(focus === 'creature' && creature?.reach))
     footer = <Speaker who="wick" face="happy" text={t('home.tip')} />;
   else if (focus === 'creature' && creature && species) {
     const { spawn } = creature.item;
@@ -265,6 +282,10 @@ export function GlobeScreen() {
     });
   }
 
+  // the note is read first, and "Say hello" says by itself that somebody is there. What a button has answered comes before both
+  const noted = trouble !== null && moment === 'walking' && !stuck && !hushed && !(tight && said);
+  if (tight && noted && (saysBattery || saysDusk || footer)) panel = null;
+
   return (
     <View style={styles.screen} pointerEvents="box-none">
       {outing ? <SunsetWash amount={duskOf(outing)} /> : null}
@@ -279,7 +300,8 @@ export function GlobeScreen() {
           ...(creature?.reach && moment === 'walking' ? { lookAt: creature.item.key } : {}),
         }}
         under={
-          table.open ? null : outing ? (
+          // the metres are told again at the campfire, the words about the sun are not
+          table.open || (tight && eclipse) ? null : outing ? (
             <>
               <OutingRibbon
                 outing={outing}
@@ -288,7 +310,7 @@ export function GlobeScreen() {
                 sleepyBattery={sleepyBattery && !(forCalling.waits && moment === 'walking')}
                 onHome={goHome}
               />
-              {moment !== 'walking' || stuck || trouble === 'tooFast' ? null : trouble && !hushed ? (
+              {moment !== 'walking' || stuck || trouble === 'tooFast' ? null : noted ? (
                 <TroubleNote
                   trouble={trouble}
                   mode={mode}
