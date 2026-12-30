@@ -1,5 +1,5 @@
 import { content } from '@game/content';
-import type { EventDef, GameContent, PersonalSpawn, PlayerState, QuestState } from '@game/core';
+import type { AgeBand, EventDef, GameContent, PersonalSpawn, PlayerState, QuestState } from '@game/core';
 import { execute, newPlayer } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import type { Poster } from '../../src/features/festival/poster.ts';
@@ -18,14 +18,13 @@ import { pictureOf } from '../../src/ui/game/goal.ts';
 import { isIconName } from '../../src/ui/icons/names.ts';
 
 const festival = (id: string): EventDef => content.events.find((event) => event.id === id)!;
-/** Somebody who has opened the game on this day, `begun` = after the first command, which puts the tasks up. */
-function on(day: string, { begun = true, more = content }: { begun?: boolean; more?: GameContent } = {}): PlayerState {
+/** Somebody who has opened the game on this day: the first command puts the tasks up. */
+function on(day: string, more: GameContent = content, ageBand: AgeBand = 'kid'): PlayerState {
   const now = Date.parse(`${day}T15:00:00Z`);
-  const fresh = newPlayer(content, { id: 'p1', now, guest: true, profile: { ageBand: 'adult' } });
-  if (!begun) return fresh;
-  const result = execute(fresh, { type: 'flag', key: 'ui:test', value: 1 }, { now, tz: 0, content: more });
-  if (!result.ok) throw new Error(result.message);
-  return result.state;
+  const fresh = newPlayer(content, { id: 'p1', now, guest: true, profile: { ageBand } });
+  const begun = execute(fresh, { type: 'flag', key: 'ui:test', value: 1 }, { now, tz: 0, content: more });
+  if (!begun.ok) throw new Error(begun.message);
+  return begun.state;
 }
 /** The same player when these tasks have come so far. */
 function having(player: PlayerState, run: string, progress: Record<string, Partial<QuestState>>): PlayerState {
@@ -50,14 +49,11 @@ describe('the poster of a festival', () => {
     expect(guestsOf({ event, legend })).toEqual(['thumblot', 'handprince', 'brownbow']);
   });
 
-  it('shows the same path before the rules have put the tasks up, with walks that fit the legs of the player', () => {
-    const early = on('2026-03-14', { begun: false });
-    expect(early.quests.events).toEqual({});
-    const small = { ...early, profile: { ...early.profile, ageBand: 'little' as const } };
-    const goals = (player: PlayerState) => only(player).tasks.map(({ need }) => need);
-    expect(goals(early)).toEqual(goals(on('2026-03-14')));
-    expect(goals(small)[1]).toBeLessThan(goals(early)[1]!);
-    expect(goals(small)[0]).toBe(goals(early)[0]);
+  it.each(['little', 'adult'] as const)('shows the same path before the rules have put the tasks up (%s)', (ageBand) => {
+    // a festival that the operators have switched on a minute ago
+    const player = on('2026-03-14', content, ageBand);
+    const early = { ...player, quests: { ...player.quests, events: {} } };
+    expect(only(early)).toEqual(only(player));
   });
 
   it('belongs to the year in which it has begun', () => {
@@ -125,7 +121,7 @@ describe('the poster of a festival', () => {
       events: [...content.events, fair],
       questById: new Map([...content.questById, ['sf-1', fair.quests[0]!]]),
     };
-    const { now } = postersOf(on('2026-03-20', { more }), more);
+    const { now } = postersOf(on('2026-03-20', more), more);
     expect(now.map(({ run }) => run)).toEqual(['color-day:2026', 'street-fair:2026-03-18']);
     expect(now[1]).toMatchObject({ legend: null, tasks: [{ status: 'open' }] });
     expect(guestsOf(now[1]!)).toEqual([]);

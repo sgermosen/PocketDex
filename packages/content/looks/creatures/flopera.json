@@ -12,7 +12,7 @@
   "parts": [
     {
       "id": "body", "shape": "ball", "r": [0.4, 0.38, 0.35], "at": [0, 1.25, 0.15], "c": ["c-4", "c+2"],
-      "mat": "vinyl", "paint": [{ "p": "icons", "c": "k", "shape": "circle", "at": [[0.59, 0.4, 0.035, 0]] }]
+      "mat": "vinyl", "paint": [{ "p": "oval", "c": "k", "at": [0.598, 0.333], "r": [0.007, 0.013] }]
     },
     {
       "id": "torso", "bone": "body", "shape": "lathe", "c": ["a-16", "a+4", 0, 0.8], "smooth": true,
