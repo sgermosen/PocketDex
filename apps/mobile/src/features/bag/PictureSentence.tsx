@@ -47,9 +47,9 @@ function Item({ item }: { item: ItemDef }) {
     case 'finder':
       return (
         <>
-          <Together icons={['glasses']} />
+          <Icon name="sign-eye" size={SIZE} color={colours.ink} />
           <Then />
-          <Together icons={['brumigo', 'brumigo']} />
+          <Together icons={['brumigo']} />
         </>
       );
     case 'ride':
