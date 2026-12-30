@@ -36,7 +36,8 @@ export function sysSeeds(g: Engine, cmd: CommandOf<'sys.seeds'>): void {
     .filter(([day]) => !last || daysBetween(last, day) >= -2)
     .sort(byDay)
     .slice(0, BALANCE.limits.seedDays + 1);
-  s.seeds = Object.fromEntries([...held, ...seeds].sort(byDay));
+  // adding zero turns -0 into 0
+  s.seeds = Object.fromEntries([...held, ...seeds].map(([day, seed]): [string, number] => [day, seed + 0]).sort(byDay));
 }
 
 /** Both families have agreed. The new friend starts a new friendship: one heart at most, and no name. */

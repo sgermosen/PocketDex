@@ -79,6 +79,11 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 - The same code was green there in the two runs after it (52661397443, 02:16 UTC, and 52667083190, 02:58 UTC), as are all other tests of the story, both with the 3D picture included. So it was a race: *Skip* left the voice to the screen, which stops it when it has faded away, and that took longer than the 0.9 seconds of the test.
 - **Repaired (03:50 UTC):** *Skip* stops the voice in the same moment, like the arrow after the last bubble. *Home* at the fire does so too; before, a story went on talking while Wick was asleep already. The test asks right after the touch and does not wait for luck any more. Not seen on GitHub yet.
 
+**Seen from outside** (2026-12-30-a, 06:20 UTC), run 52688011950, code of 05:36: two of your tests were red on a slow machine, and both are the test, not the app.
+- `story.spec.ts:103` (*who is still in the Mist*): after *Skip* and `game.at('globe')` the old story is still fading away when the next one is pushed, so there are two elements `story` for a moment, and `unwritten` finds two. `await expect(game.page.getByTestId('story')).toHaveCount(0)` before the second push repairs it.
+- `story.spec.ts:127` (*very large letters*): the loop looks 500 ms after a touch whether something is still hidden. There the bubble was still on its way then, so the loop touched once more, the page was turned, and `hidden()` waited for a text that was gone. Let it wait until `scrollTop` stands still. Worth a thought for the app, too:
+  whoever touches again while the text is still moving turns the page, although nobody has seen its end (`FirstMoments` protects for 0.4 seconds only).
+
 ## Where it stands
 **Works:** all of it. `state/stories.ts`; the screen `features/story`; the fifth card at the campfire (`StoryCard` in `outing/Cards.tsx`), chosen once in `useRecap`; every line is spoken once and only when it is its turn. Tests: `test/features/story.test.ts`,
 `test/ui/voice.test.ts`, `test/stage/hills.test.ts`, `e2e/story.spec.ts` (13 tests; two of them show the 3D picture and take more than a minute each). The helpers for tests at the fire are in `e2e/support/campfire.ts`.

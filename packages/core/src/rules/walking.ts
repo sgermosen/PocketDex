@@ -9,7 +9,7 @@ import { WALK_MODES } from '../ids.ts';
 import { lightCap } from '../player.ts';
 import { hash32 } from '../rng.ts';
 import { rollCreature } from '../spawn.ts';
-import { MINUTE } from '../time.ts';
+import { daysBetween, MINUTE } from '../time.ts';
 import { finite, ringOf } from './guards.ts';
 import { showWaitingTrails } from './trails.ts';
 
@@ -103,6 +103,19 @@ function walkGoals(g: Engine, m: number): void {
   }
 }
 
+/**
+ * Everybody who comes along begins a new hundred of numbers. So the tenth visitor of a day is the same one for the phone
+ * and for the server, also when only one of them has accepted what the child did after the ninth.
+ */
+function newHundred(g: Engine): void {
+  const { s } = g;
+  const { day } = s;
+  day.uses['walkby'] = (day.uses['walkby'] ?? 0) + 1;
+  const first = (daysBetween('1970-01-01', day.dayKey) * 1000 + day.uses['walkby']) * 100;
+  s.nextUid = Math.max(s.nextUid, first);
+  s.rng = Math.max(s.rng, first);
+}
+
 /** Creatures, wells, trails and chime calls that appear because somebody walked. */
 function surprises(g: Engine, m: number, ring: Ring): void {
   const { s } = g;
@@ -114,6 +127,7 @@ function surprises(g: Engine, m: number, ring: Ring): void {
   };
   s.nextWalkBy -= m;
   if (s.nextWalkBy <= 0) {
+    newHundred(g);
     s.nextWalkBy += BALANCE.spawn.walkByEveryM * g.rng('gap').range(0.85, 1.15);
     passBy('walkby', 'walkby');
   }

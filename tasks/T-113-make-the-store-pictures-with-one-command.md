@@ -5,8 +5,10 @@ phase: 4
 tier: sonnet
 size: M
 area: tools
-status: open
-needs: [T-033, T-053, T-074, T-075]
+status: taken
+since: 2026-12-30 06:16
+by: 2026-12-30-a
+needs: [T-074, T-075]
 files: [e2e/store/playwright.config.ts (new), e2e/store/eight.pictures.ts (new), e2e/store/shoot.ts (new), e2e/store/frame.ts (new), docs/store/boxes.ts (new), docs/store/check.ts, docs/store/PICTURES.md, docs/store/README.md, docs/ROADMAP.md, apps/mobile/assets/draw/store.mjs (new), .github/workflows/release.yml, tools/test/store-pictures.test.ts (new), package.json]
 verify: npx vitest run --project tools store-pictures && npm run store:check && npm run typecheck
 parts: []
@@ -57,6 +59,7 @@ Both stores want eight pictures per language and size, and they must show **the 
 9. Bring PICTURES.md up to date: how it is done, the iPad, which two things a person still makes (picture 6, the video). In `docs/ROADMAP.md` 5 the row about folding phones keeps what is left: Android 17 as target in August, and one look at a real one. That is T-170.
 
 ## Easy to get wrong
+- **Snoozle gets its new name first** (Dozibel, in Spanish Despertarde): sleeping plush animals have the old one. The command is in [T-001](T-001-search-and-register-the-names.md), step 4. Otherwise every picture with the album, the garden or the wardrobe is made twice
 - Rules of the stores that a script cannot smell: no price in a picture (picture 8 has none, look at 7), no word that names children in the line, no debug panel, no letters of another language. The picture for the testers does show prices, it is never public
 - Picture 1 is the joke. Soxolo's moment must be readable at the size of a thumbnail (about 130 points wide): look at all of them once in that size, side by side
 - The 3D picture takes ten seconds and more per scene without a graphics card, at three pixels per point much more: one worker, no short timeouts
@@ -69,3 +72,7 @@ Both stores want eight pictures per language and size, and they must show **the 
 - [ ] You looked at every one of them, in full size and as a thumbnail, and at the graphic at 200 points of width
 - [ ] A wrong button name in REVIEW_NOTES.md makes `npm run store:check -- --release` fail (test it by hand once)
 - [ ] `docs/store/README.md` 7, step 5 names the command. `npm run check` is green
+
+## Where it stands
+Not begun. **Changed by the lead (30 December, 06:17 UTC):** this task waited for T-033 (the meeting) and T-053 (the poster of a festival). Both are built and only being looked at, so everything here can begin; nobody may change their files from here. Picture 7 (the poster) comes last. `release.yml` belongs to T-173 at the moment: write
+the job of step 8 down here, in the exact lines, and it is put in when T-173 is done.

@@ -49,9 +49,32 @@ export class Engine {
 
   // -------------------------------------------------------------- randomness and lookups
 
-  /** A new generator for one decision. Both sides draw the same numbers in the same order. */
-  rng(label: string): Rng {
-    return new Rng(hash32(this.s.id, this.s.rng++, label));
+  /**
+   * A new generator for one decision. Both sides draw the same numbers in the same order. With `of` the dice belong to
+   * one thing or one meeting, whatever has happened before it.
+   */
+  rng(label: string, of?: string): Rng {
+    return new Rng(hash32(this.s.id, of ?? this.s.rng++, label));
+  }
+
+  /**
+   * Phone and server count names and dice for themselves and have to come to the same ones. What only one of them knows
+   * yet must not take a number from everybody who comes after it: it counts from `first` on.
+   */
+  as<T>(first: number, run: () => T): T {
+    const { nextUid, rng } = this.s;
+    this.s.nextUid = this.s.rng = first;
+    const result = run();
+    Object.assign(this.s, { nextUid, rng });
+    return result;
+  }
+
+  /**
+   * The number behind the letter of an id. A Brumigo keeps it as a visitor, in the meeting, on a trail and as a friend, so
+   * a meeting that one side refuses changes nobody else's name.
+   */
+  numberOf(id: string): number {
+    return /^[a-z][0-9a-z]{1,10}$/.test(id) ? Number.parseInt(id.slice(1), 36) : this.s.nextUid++;
   }
 
   species(id: SpeciesId): Species {
@@ -340,6 +363,8 @@ export class Engine {
     mistShare?: number;
     stageId?: string;
     atHome?: true;
+    /** For somebody who was here before. */
+    number?: number;
   }): PersonalSpawn | null {
     const s = this.s;
     const waits = spec.stay === 'waiting';
@@ -353,7 +378,7 @@ export class Engine {
         s.personal = s.personal.filter((p) => p.id !== oldest.id);
       }
     }
-    const n = s.nextUid++;
+    const n = spec.number ?? s.nextUid++;
     const spawn: PersonalSpawn = {
       id: `p${n.toString(36)}`,
       speciesId: spec.speciesId,
