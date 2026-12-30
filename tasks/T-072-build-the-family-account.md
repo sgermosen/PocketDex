@@ -73,8 +73,8 @@ as easy as coming: what we have as a file, one child gone, everything gone, each
 - [ ] `npm run check` is green.
 
 ## Where it stands
-Everything in *Steps* is built and was played by a second person. **One box is open: "Open Family, touch the teacup"**, the first line of the legal text. The kitchen table (T-060) brings that teacup; the grown-ups' room behind it already leads to *Account*. As soon as
-the table is there: open *Family*, touch the teacup, *Account*, *Delete*, in both languages, tick the box and mark the task `done`. Nothing else is missing here.
+Everything in *Steps* is built and was played by a second person. The kitchen table (T-060) has brought the teacup, so the way of the legal text can be walked. A test does it since 05:05 UTC, in both languages: *the way out has the names that the legal text promises*
+in `e2e/account.spec.ts` reads the names in bold out of `docs/legal/<language>/delete-your-account.md` and touches the buttons that are called like that, up to *Keep my account* on another phone. **Next step:** when it is green on GitHub, tick the box and say `done`.
 
 - **How it is made:** `AccountScreen` keeps the trail of steps, `account.ts` says which page is right (`page`), where a step leads (`onward`) and what "back" shows (`backward`). Every page is a `Leaf` (`parts.tsx`), which also owns "back". `leaving.ts` holds what empties this phone.
 - **Doors to others are open now:** *Join a family with a code*, *Read a new code*, *Add a child* and *Show a code* lead to T-061 (`joinFamily`, `pairPhone`), the rules to T-075, the legal texts to the screen `legal` of T-073.

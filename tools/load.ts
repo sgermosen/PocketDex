@@ -76,7 +76,7 @@ const say = (text: string): void =>
     `${new Date().toISOString().slice(11, 19)}  ${kind}, minute ${Math.floor((Date.now() - began) / 60_000)}: ${text}`,
   );
 
-async function play(): Promise<{ title: string; phones: number }> {
+async function play(): Promise<Pick<Result, 'title' | 'phones' | 'isRush'>> {
   const known = kind === 'walk' || kind === 'line' || kind === 'release' ? readFamilies(file, server) : null;
   const families = known?.families.slice(0, count) ?? [];
   if (known) await proveRehearsal({ server, network: networkOf(0), book: new Book() }, known.families[0]!.grownUp);
@@ -87,7 +87,7 @@ async function play(): Promise<{ title: string; phones: number }> {
   switch (kind) {
     case 'doors':
       await doors(playing);
-      return { title: 'Two hundred wrong passwords', phones: 200 };
+      return { title: 'Two hundred wrong passwords', phones: 200, isRush: true };
     case 'morning': {
       const pace = whole('pace', options.pace);
       const all = await morning({ server, book, families: count, pace, say, ...(mail ? { mail } : {}) });

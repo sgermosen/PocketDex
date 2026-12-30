@@ -86,4 +86,4 @@ The note of T-167 is done: a payment that our server has closed at Google first 
 - On a phone lower than 600 points the purse on the first page is gone, so that *From tomorrow ...* stands above the button.
 
 **To know:** when the store of the phone fails after its sheet was open, the order counts for the limit for up to an hour, because money may be on its way. Nobody else's phone knows what one phone has noted as waiting.
-The branch for a failure before the sheet in `services/phone/store.ts` has no test of its own; `payments.test.ts` plays it with a pretend store.
+The door to App Store and Google Play itself has its test since 05:06 UTC: `apps/mobile/test/phone-store.test.ts` plays it with a pretended library.
