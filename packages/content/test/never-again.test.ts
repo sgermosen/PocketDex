@@ -37,10 +37,7 @@ const NEVER_AGAIN: Array<[why: string, lines: Record<string, Line>]> = [
       es: ['Espera en la tostadora, sin hacer ruido, hasta que asomas la nariz.', /\btostadora\b[^.]*\bnariz\b/i],
     },
   ],
-  [
-    'a bicycle needs both hands',
-    { en: ['No Hands!', /\bno hands\b/i], es: ['¡Mira, sin manos!', /\bsin manos\b/i] },
-  ],
+  ['a bicycle needs both hands', { en: ['No Hands!', /\bno hands\b/i], es: ['¡Mira, sin manos!', /\bsin manos\b/i] }],
   [
     'a lunch that is swapped at school is a danger for a child with an allergy',
     {

@@ -84,7 +84,10 @@ describe('a forbidden word', () => {
 
 /** Two words become one name, and the rude one hides in the middle, where nobody looks for a whole word. */
 describe.each(languages)('a name in %s', (language) => {
-  const bad = NAMES[language]!.map(([name]) => ({ name: name.replace(/[[\]]/g, ''), part: /\[(.+)\]/.exec(name)![1]! }));
+  const bad = NAMES[language]!.map(([name]) => ({
+    name: name.replace(/[[\]]/g, ''),
+    part: /\[(.+)\]/.exec(name)![1]!,
+  }));
 
   it('is refused for a part that everybody hears', () => {
     for (const { name, part } of bad) expect(heardInName(name, language), name).toBe(part);

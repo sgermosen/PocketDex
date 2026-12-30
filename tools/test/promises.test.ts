@@ -10,7 +10,8 @@ import { daysBetween } from '@game/core';
 import { createTranslator, LANGUAGES } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
 
-const read = (file: string): string => readFileSync(fileURLToPath(new URL(`../../docs/${file}`, import.meta.url)), 'utf8');
+const read = (file: string): string =>
+  readFileSync(fileURLToPath(new URL(`../../docs/${file}`, import.meta.url)), 'utf8');
 /** The part of a document that says something. It has to be there, and only once. */
 function part(file: string, pattern: RegExp): string {
   const found = [...read(file).matchAll(new RegExp(pattern, 'gmu'))];
@@ -34,7 +35,9 @@ describe.each(languages)('what costs money, in %s', (language) => {
   it('comes back when the game ends', () => {
     const terms = part(`legal/${language}/terms-of-use.md`, /^## 9\.[^#]*/);
     const things = (grant: Grant) =>
-      grant.type === 'item' ? items.filter((item) => item.id === grant.id).map((item) => item.plural.toLowerCase()) : [];
+      grant.type === 'item'
+        ? items.filter((item) => item.id === grant.id).map((item) => item.plural.toLowerCase())
+        : [];
     const sold = forSale.flatMap((offer) => offer.grants.flatMap(things));
     expect(sold.length).toBeGreaterThan(0);
     expect(sold.filter((plural) => !terms.replace(/\s+/g, ' ').includes(plural))).toEqual([]);
@@ -44,7 +47,8 @@ describe.each(languages)('what costs money, in %s', (language) => {
     const [glass] = cosmetics.filter((look) => look.id === 'globe-starry').map((look) => look.name.toLowerCase());
     const [pack] = forSale.filter((offer) => offer.id === 'supporter-pack');
     const refunds = part(`legal/${language}/refunds.md`, new RegExp(`^\\| \\*\\*${pack!.name}\\*\\*.*$`));
-    for (const text of [pack!.description.toLowerCase(), listing('supporter_pack'), refunds]) expect(text).toContain(glass);
+    for (const text of [pack!.description.toLowerCase(), listing('supporter_pack'), refunds])
+      expect(text).toContain(glass);
   });
 
   it('gives room for Light, never Light itself', () => {
