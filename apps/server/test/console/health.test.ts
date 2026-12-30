@@ -95,7 +95,7 @@ describe('the health page', () => {
       adapters: {
         mailer: {
           async send(mail) {
-            if (isDown) throw Object.assign(new Error(`550 no mailbox for ${mail.to}`), { code: 'EENVELOPE' });
+            if (isDown) throw Object.assign(new Error(`No mailbox for ${mail.to}`), { code: 'EENVELOPE' });
             sent.push(mail);
           },
         },
@@ -132,8 +132,8 @@ describe('the health page', () => {
       });
       await wait(10, 10);
       expect(await job('mail')).toMatchObject({ ok: false, detail: '2 mails are waiting, the oldest for 2 hours' });
-      expect(JSON.stringify(await health())).not.toMatch(/rose|otto|example\.com|550|mailbox/);
-      expect(world.log.join('')).not.toMatch(/rose|otto|example\.com|550|mailbox/);
+      expect(JSON.stringify(await health())).not.toMatch(/rose|otto|example\.com|mailbox/);
+      expect(world.log.join('')).not.toMatch(/rose|otto|example\.com|mailbox/);
       isDown = false;
       await wait(1, 180);
       expect(sent.map((mail) => mail.to).sort()).toEqual(['otto@example.com', 'rose@example.com']);

@@ -148,6 +148,17 @@ export const PARADE: Record<string, Step> = {
     await goForAWalk(g);
     g.scene({ kind: 'globe', view: 'overview' });
   },
+  /** For calm eyes mist comes and goes instead of the flight (stage/globe/Veil.tsx). What paints it runs nowhere else, and an app whose phone refuses it is gone. */
+  'globe-calm': async (g) => {
+    const { change } = g.stores.device.getState();
+    change({ calmMotion: true });
+    await goForAWalk(g);
+    g.scene({ kind: 'globe', view: 'overview' });
+    await g.stage(PATIENCE, 1);
+    g.scene(null);
+    await g.stage(PATIENCE, 1);
+    change({ calmMotion: false });
+  },
   'globe-evening': async (g) => {
     await g.setTime('20:15');
     await goForAWalk(g);
