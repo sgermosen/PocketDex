@@ -200,6 +200,9 @@ export interface FamilyInfo {
   members: MemberInfo[];
 }
 
+/** How many of each have room at the table of one family. */
+export const FAMILY_CHAIRS = { adult: 4, kid: 8 } as const satisfies Record<MemberRole, number>;
+
 export interface SessionInfo {
   token: string;
   /** Key for request signatures. Sent once, kept in the device's secure storage. */

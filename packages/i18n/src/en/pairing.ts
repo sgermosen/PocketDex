@@ -1,0 +1,109 @@
+/**
+ * Texts for bringing one more phone into the family. Same keys in src/es/pairing.ts. Grown-ups read them late in the evening with a phone in each
+ * hand: one sentence, one thing to do. The consent itself stands in docs/legal/en/parental-consent.md and nowhere else; the names of its two
+ * buttons come from there.
+ */
+export const pairing = {
+  /** Over all pages of the grown-up's phone, and the word on the door that leads there. */
+  title: 'Phones',
+
+  account: {
+    title: 'First you need a family account',
+    text: 'Everybody gets a chair at its table, and plays on a phone of their own.',
+  },
+  /** Somebody has opened it on the phone of a child. */
+  notHere: {
+    title: 'This works on the phone of a grown-up',
+    text: 'You find it there under {family}, {grownUps}, {phones}.',
+  },
+
+  who: {
+    title: 'Who will play on the other phone?',
+    text: 'We show you a code for it.',
+    noPhone: 'No phone yet',
+    phones: { one: 'Has {count} phone already', other: 'Has {count} phones already' },
+    add: 'Add a child',
+    addText: 'A new chair at the table.',
+    addFull: 'All {count} chairs for children are taken.',
+    invite: 'Invite another grown-up',
+    inviteText: 'With an email address of their own.',
+    inviteFull: 'All {count} chairs for grown-ups are taken.',
+  },
+
+  child: {
+    age: 'How old is your child?',
+    ageText: 'The first rules follow from this. You can change them at any time.',
+    little: 'A voice reads everything aloud, and the globe is small.',
+    kid: 'Every outing starts together with a grown-up.',
+    tween: 'An outing can also start alone. You set the times.',
+    name: 'Name and face in the game',
+    nameText: 'Nobody uses a real name here.',
+    otherName: 'Another name',
+    otherFace: 'Another face',
+    later: '{name} can change both later, on their own phone.',
+    agree: 'I agree',
+    notNow: 'Not now, play without it',
+    /** Why the first button sleeps. */
+    both: 'First tick both boxes.',
+    changed: 'This text has changed. Please update the game first.',
+    /** Never in a store build. */
+    draft: 'A draft. No lawyer has read it yet.',
+  },
+
+  code: {
+    child: 'A code for {name}',
+    grownUp: 'A code for a grown-up',
+    /** For the ear. */
+    picture: 'The code as a picture, for the camera of the other phone',
+    until: 'Works until {time}',
+    other: 'On the other phone',
+    open: 'Open the game.',
+    already: 'Touch “{button}”.',
+    /** For a phone on which somebody plays already. */
+    inside: 'Somebody plays there already? Then {family}, {grownUps}, “{join}”.',
+    hold: 'Hold it in front of this picture, or type the letters.',
+    over: 'This code is asleep',
+    overText: 'A code works for ten minutes. A new one is here at once.',
+    again: 'New code',
+    here: '{name} sits at the table',
+    hereText: 'The other phone is connected. What is found on it is safe from now on.',
+  },
+
+  /** The phone that joins. The call to dinner stands over all of its pages. */
+  join: {
+    title: 'To the table!',
+    who: 'Who will play on this phone?',
+    child: 'A child',
+    childText: 'With the code from the phone of a grown-up.',
+    grownUp: 'A grown-up',
+    grownUpText: 'With an email address of their own.',
+
+    look: 'Now look at the other phone',
+    where: 'The code is there under {family}, {grownUps}, {phones}.',
+    /** A child whose session has ended. */
+    again: 'Everything on this phone is still there. A new code brings it back to the table.',
+    hint: 'Hold it in front of the picture with the code',
+    different: 'This is a different picture. Look for the one under “{phones}”.',
+    type: 'Or type the letters',
+    stray: 'There is no {letter} in our codes. Have another look.',
+    have: 'I have an account already',
+
+    check: 'Is this the code on the other phone?',
+    comes: 'What was found here comes along.',
+    /** The only case in which something stays behind, so it is said before and not afterwards. */
+    unless: 'Only when this child already plays on another phone, that game goes on here instead.',
+    yes: 'Join the family',
+    other: 'Another code',
+    wrong: 'This code does not fit. Perhaps it is older than ten minutes, or it is one for a grown-up.',
+
+    atTable: 'This phone sits at the table of {family}',
+    atTableText: 'The code is for the other phone.',
+    account: 'To the account',
+
+    face: 'Who do you want to be?',
+    mine: 'From this phone',
+    theirs: 'From the table',
+    hello: 'Hello, {name}!',
+    helloText: 'You sit at the table now. What you find is safe.',
+  },
+} as const;

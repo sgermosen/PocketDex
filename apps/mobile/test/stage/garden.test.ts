@@ -442,6 +442,16 @@ describe('what they do all day', () => {
     expect(new Set(log.map((idea) => idea.do))).toEqual(new Set(['look']));
   });
 
+  it('waits in peace as long as nobody lives there, and welcomes the first friend', () => {
+    const garden = gardenWith(1);
+    expect(guestsOf({ creatures: {}, buddy: null, team: [] }, MOST_FRIENDS, '2026-05-30')).toEqual([]);
+    const { life, log, play } = open({ garden, people: [] });
+    play(60);
+    expect(log).toEqual([]);
+    life.people(awake(1), placesFor(garden, family(1)), null);
+    expect(life.where('friend-0')).toEqual({ x: garden.spots[FRONT]!.x, z: garden.spots[FRONT]!.z });
+  });
+
   it('lets sleepers sleep', () => {
     const people = awake(9).map((who, i) => ({ ...who, sleepy: i > 1 }));
     const { life, log, play } = open({ garden: gardenWith(3), people });

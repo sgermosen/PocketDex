@@ -87,6 +87,38 @@ async function firstVisit(browser, options) {
   await visitor.stop();
 }
 
+/** The app moves to another phone, but only for somebody who knows the password. */
+async function anotherPhone(browser, options) {
+  const visitor = await Visitor.start(browser, { ...options, role: 'support' });
+  const { page } = visitor;
+  await visitor.open('account');
+  await page.getByRole('button', { name: 'Link another phone' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('img', { name: 'QR code for your authenticator app' }).waitFor();
+  const password = dialog.getByLabel('Current password', { exact: true });
+  const button = dialog.getByRole('button', { name: 'Link the app' });
+  await dialog.getByLabel('Code that the app shows now').fill('123456');
+  assert.equal(await button.isDisabled(), true, 'The password is missing');
+  await visitor.picture('account-another-phone');
+  await visitor.inspect();
+  await password.fill('not my password');
+  await visitor.expecting([401], async () => {
+    await button.click();
+    await visitor.sees('This is not your current password.');
+  });
+  await visitor.picture('account-another-phone-wrong');
+  await visitor.inspect();
+  await password.fill(PASSWORD);
+  await button.click();
+  await visitor.sees('New recovery codes');
+  await visitor.picture('account-another-phone-codes');
+  await visitor.inspect();
+  await dialog.getByRole('checkbox').check();
+  await dialog.getByRole('button', { name: 'Done' }).click();
+  await dialog.waitFor({ state: 'detached' });
+  await visitor.stop();
+}
+
 /** A session belongs to one tab, survives a reload and ends when the server says so. */
 async function sessions(browser, options) {
   const visitor = await Visitor.start(browser, { ...options, role: 'viewer' });
@@ -239,6 +271,6 @@ async function smallScreen(browser, options) {
 }
 
 module.exports = {
-  flows: { roles, firstVisit, sessions, withoutConnection, keyboardOnly, smallScreen },
+  flows: { roles, firstVisit, anotherPhone, sessions, withoutConnection, keyboardOnly, smallScreen },
   PASSWORD,
 };

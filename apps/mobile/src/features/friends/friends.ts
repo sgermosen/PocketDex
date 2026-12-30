@@ -38,6 +38,13 @@ export const BETWEEN_SEATS = 8;
 export const seatsIn = (width: number, letters: number): number =>
   Math.max(1, Math.floor((width + BETWEEN_SEATS) / (SEAT * letters + BETWEEN_SEATS)));
 
+/** A list draws whole rows. */
+export function inRows<T>(all: readonly T[], seats: number): T[][] {
+  const rows: T[][] = [];
+  for (let i = 0; i < all.length; i += seats) rows.push(all.slice(i, i + seats));
+  return rows;
+}
+
 /** What somebody held in front of the camera, or typed. null = not one of ours. */
 export type Read = { code: string } | { family: true } | null;
 export function readCode(text: string): Read {
@@ -49,15 +56,23 @@ export function readCode(text: string): Read {
 /** Four and four, as people say it to each other. */
 export const inHalves = (code: string): string => `${code.slice(0, 4)} ${code.slice(4)}`;
 
-/** What has become of a letter: the answer of the server, and whether they were friends before it. */
-export type Outcome = 'relative' | 'already' | 'made' | 'sent';
+/**
+ * What has become of a letter: the answer of the server, together with what was known before it.
+ * both = a grown-up on each side decides; mine, other = only the one on this side, only somebody over there.
+ */
+export type Outcome = 'relative' | 'already' | 'made' | 'both' | 'mine' | 'other';
 export function outcomeOf(answer: FriendInfo, before: readonly FriendInfo[]): Outcome {
   if (answer.family) return 'relative';
-  if (answer.status !== 'friend') return 'sent';
-  return before.some(({ playerId, status }) => playerId === answer.playerId && status === 'friend')
-    ? 'already'
-    : 'made';
+  const old = before.find(({ playerId }) => playerId === answer.playerId)?.status;
+  if (answer.status === 'friend') return old === 'friend' ? 'already' : 'made';
+  if (answer.status === 'outgoing') return 'other';
+  // they have asked before, so over there everybody has said yes
+  return old === 'incoming' ? 'mine' : 'both';
 }
+
+/** Nobody has answered, so the same question may be asked once more. A no stays a no. */
+export const mayTryAgain = (error: unknown): boolean =>
+  error instanceof NetError && (error.code === 'offline' || error.code === 'timeout' || error.status >= 500);
 
 const { friendsMax, friendRequestsOpen } = BALANCE.limits;
 /** Some codes of the server mean something else here than on other pages. */

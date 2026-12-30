@@ -206,6 +206,7 @@ export class Game {
           marks: [...document.querySelectorAll('[data-testid]')]
             .filter((one) => one.checkVisibility())
             .map((one) => one.getAttribute('data-testid')),
+          // biome-ignore lint/performance/useDomNodeTextContent: only what somebody could read, not what is hidden
           words: document.body.innerText,
         }))
         .catch((error: Error) => error.message),

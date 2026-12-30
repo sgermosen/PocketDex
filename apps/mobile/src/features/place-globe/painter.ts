@@ -2,9 +2,10 @@
  * Paints streets, parks, water and houses into one picture, a little larger than the window through which it is seen. Whoever pushes the map
  * moves this picture and nothing else, so it glides on every phone, however many houses a town has.
  */
+
+import type { LatLng, Vec2 } from '@game/core';
 import type { SkCanvas, SkImage, SkPaint, SkPath } from '@shopify/react-native-skia';
 import { PaintStyle, Skia, StrokeCap, StrokeJoin } from '@shopify/react-native-skia';
-import type { LatLng, Vec2 } from '@game/core';
 import type { Area, Box, Bunch, CutSquare } from './cells.ts';
 import { lying } from './cells.ts';
 
@@ -24,10 +25,11 @@ const COLOURS = {
   majorEdge: '#cf9f4a',
 } as const;
 
-/** Fewer points per metre than this: a house is a dot, and a footpath a scratch. */
+/** Fewer points per metre than this: a house is a dot, a footpath a scratch, and the edges of a thousand streets are only grey. */
 const HOUSES_FROM = 0.1;
 const PATHS_FROM = 0.12;
-const EDGES_FROM = 0.3;
+const STREET_EDGES_FROM = 0.09;
+const HOUSE_EDGES_FROM = 0.3;
 /** Pixels. A tablet gets a picture that is a little softer before a phone runs out of memory. */
 const MOST_PIXELS = 8_000_000;
 
@@ -124,12 +126,13 @@ export function createPainter() {
     area(({ water }) => water, COLOURS.water, COLOURS.waterEdge);
     if (scale >= PATHS_FROM) layer(({ roads }) => roads.path, line(COLOURS.path, wide(1, 2.5)), false);
     const [street, major] = [wide(1.7, 7), wide(3.2, 12)];
-    layer(({ roads }) => roads.street, line(COLOURS.streetEdge, street + 1.4 / scale), false);
+    if (scale >= STREET_EDGES_FROM)
+      layer(({ roads }) => roads.street, line(COLOURS.streetEdge, street + 1.4 / scale), false);
     layer(({ roads }) => roads.major, line(COLOURS.majorEdge, major + 1.6 / scale), false);
     layer(({ roads }) => roads.street, line(COLOURS.street, street), false);
     layer(({ roads }) => roads.major, line(COLOURS.major, major), false);
     if (scale >= HOUSES_FROM) {
-      if (scale >= EDGES_FROM) layer(({ houses }) => houses, line(COLOURS.houseEdge, 1.6 / scale), true);
+      if (scale >= HOUSE_EDGES_FROM) layer(({ houses }) => houses, line(COLOURS.houseEdge, 1.6 / scale), true);
       layer(({ houses }) => houses, fill(COLOURS.house), true);
     }
     canvas.restore();

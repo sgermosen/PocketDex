@@ -356,11 +356,10 @@ describe('who comes', () => {
     let dad!: Phone;
     await silently(async () => {
       dad = await world.parent({ familyCode: (await mum.ok('POST /v1/family/invite')).code });
-      await send(dad, [{ type: 'tick', activeMs: 0 }]);
     });
-    const alone = await questsOf(dad);
+    const { quests: alone } = await send(dad, [{ type: 'tick', activeMs: 0 }]);
     expect(alone.familyNumber).toBe(0);
-    await walk(dad, 300);
+    await world.settled();
     expect(await jars(mum, dad)).toEqual([
       [1200, 0],
       [0, 1200],

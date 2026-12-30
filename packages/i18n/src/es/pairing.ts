@@ -1,0 +1,99 @@
+/** Spanish texts for bringing one more phone into the family. The names of the two buttons below the consent stand in docs/legal/es/parental-consent.md. */
+import type { pairing as source } from '../en/pairing.ts';
+import type { Translation } from '../types.ts';
+
+export const pairing = {
+  title: 'Teléfonos',
+
+  account: {
+    title: 'Primero hace falta una cuenta familiar',
+    text: 'En su mesa hay una silla para cada quien, y cada quien juega en su propio teléfono.',
+  },
+  notHere: {
+    title: 'Esto funciona en el teléfono de un adulto',
+    text: 'Allí está en {family}, {grownUps}, {phones}.',
+  },
+
+  who: {
+    title: '¿Quién va a jugar en el otro teléfono?',
+    text: 'Te mostramos un código para ese teléfono.',
+    noPhone: 'Todavía sin teléfono',
+    phones: { one: 'Ya tiene {count} teléfono', other: 'Ya tiene {count} teléfonos' },
+    add: 'Añadir a un menor',
+    addText: 'Una silla nueva en la mesa.',
+    addFull: 'Las {count} sillas para menores están ocupadas.',
+    invite: 'Invitar a otro adulto',
+    inviteText: 'Con su propia dirección de correo.',
+    inviteFull: 'Las {count} sillas para adultos están ocupadas.',
+  },
+
+  child: {
+    age: '¿Cuántos años tiene?',
+    ageText: 'De aquí salen las primeras reglas. Puedes cambiarlas cuando quieras.',
+    little: 'Una voz lo lee todo, y el globo es pequeño.',
+    kid: 'Cada paseo empieza junto con un adulto.',
+    tween: 'Un paseo también puede empezar sin compañía. Tú pones los horarios.',
+    name: 'Nombre y cara en el juego',
+    nameText: 'Aquí nadie usa su nombre real.',
+    otherName: 'Otro nombre',
+    otherFace: 'Otra cara',
+    later: '{name} puede cambiar las dos cosas después, en su propio teléfono.',
+    agree: 'Acepto',
+    notNow: 'Ahora no, jugar sin esto',
+    both: 'Primero marca las dos casillas.',
+    changed: 'Este texto cambió. Por favor, actualiza primero el juego.',
+    draft: 'Es un borrador. Todavía no lo leyó ningún abogado.',
+  },
+
+  code: {
+    child: 'Un código para {name}',
+    grownUp: 'Un código para un adulto',
+    picture: 'El código como dibujo, para la cámara del otro teléfono',
+    until: 'Sirve hasta: {time}',
+    other: 'En el otro teléfono',
+    open: 'Abre el juego.',
+    already: 'Toca “{button}”.',
+    inside: '¿Alguien ya juega ahí? Entonces {family}, {grownUps}, “{join}”.',
+    hold: 'Ponlo frente a este dibujo, o escribe las letras.',
+    over: 'Este código se durmió',
+    overText: 'Un código sirve durante diez minutos. Aquí tienes otro enseguida.',
+    again: 'Código nuevo',
+    here: '{name} ya está en la mesa',
+    hereText: 'El otro teléfono está conectado. Lo que se encuentre en él queda guardado desde ahora.',
+  },
+
+  join: {
+    title: '¡A la mesa!',
+    who: '¿Quién va a jugar en este teléfono?',
+    child: 'Un menor',
+    childText: 'Con el código del teléfono de un adulto.',
+    grownUp: 'Un adulto',
+    grownUpText: 'Con su propia dirección de correo.',
+
+    look: 'Ahora mira el otro teléfono',
+    where: 'El código está allí en {family}, {grownUps}, {phones}.',
+    again: 'Todo lo de este teléfono sigue aquí. Un código nuevo lo trae de vuelta a la mesa.',
+    hint: 'Ponlo frente al dibujo con el código',
+    different: 'Este dibujo es otro. Busca el que está en “{phones}”.',
+    type: 'O escribe las letras',
+    stray: 'En nuestros códigos no hay {letter}. Mira otra vez.',
+    have: 'Ya tengo una cuenta',
+
+    check: '¿Es este el código del otro teléfono?',
+    comes: 'Lo que se encontró aquí también viene.',
+    unless: 'Solo si este menor ya juega en otro teléfono, aquí sigue esa partida en vez de esta.',
+    yes: 'Unirse a la mesa',
+    other: 'Otro código',
+    wrong: 'Este código no sirve. Quizá tiene más de diez minutos, o es uno para un adulto.',
+
+    atTable: 'Este teléfono está en la mesa de {family}',
+    atTableText: 'El código es para el otro teléfono.',
+    account: 'A la cuenta',
+
+    face: '¿Quién quieres ser?',
+    mine: 'De este teléfono',
+    theirs: 'De la mesa',
+    hello: '¡Hola, {name}!',
+    helloText: 'Ya estás en la mesa. Lo que encuentres queda guardado.',
+  },
+} as const satisfies Translation<typeof source>;

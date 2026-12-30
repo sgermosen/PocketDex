@@ -11,6 +11,8 @@ permissions:
 env:
   EXPO_NO_TELEMETRY: 1
   CI: 1
+  # scratch tests (e2e/try-*.spec.ts) are played here and nowhere else
+  LOOK: 1
 
 jobs:
   wishes:

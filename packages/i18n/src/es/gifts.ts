@@ -12,13 +12,11 @@ export const gifts = {
   bag: '{treat}: a tu bolsa',
   lovely: '¡Qué lindo!',
   give: 'Regalar algo',
-  parcels: 'Tus paquetes',
 
   whom: '¿Para quién?',
   picture: '¿Qué dibujo?',
   treat: '¿Y algo rico?',
   noTreats: 'Ahora no hay golosinas en tu bolsa. Un dibujo solo también alegra.',
-  change: '{thing}. Cambiar',
   treatCount: '{treat}, {count} en tu bolsa',
   onlyPicture: 'Solo el dibujo',
   send: '¡Allá va!',

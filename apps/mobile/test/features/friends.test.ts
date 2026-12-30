@@ -4,7 +4,16 @@ import { BALANCE, DEFAULT_AVATAR } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
 import { NetError } from '../../src/contracts/services.ts';
-import { inHalves, outcomeOf, readCode, seatsIn, sorted, whyNot } from '../../src/features/friends/friends.ts';
+import {
+  inHalves,
+  inRows,
+  mayTryAgain,
+  outcomeOf,
+  readCode,
+  seatsIn,
+  sorted,
+  whyNot,
+} from '../../src/features/friends/friends.ts';
 import type { Opening, Shake } from '../../src/features/friends/gifts.ts';
 import {
   giveTo,
@@ -78,6 +87,11 @@ describe('the table of the friends', () => {
     expect([288, 358, 560].map((width) => seatsIn(width, 1))).toEqual([3, 3, 5]);
     expect(seatsIn(288, 1.4)).toBe(2);
     expect(seatsIn(40, 1.7)).toBe(1);
+    expect(inRows([1, 2, 3, 4, 5], 3)).toEqual([
+      [1, 2, 3],
+      [4, 5],
+    ]);
+    expect(inRows([], 3)).toEqual([]);
   });
 });
 
@@ -102,9 +116,13 @@ describe('what the camera has seen', () => {
 });
 
 describe('what has become of a letter', () => {
-  it('is on its way, whoever decides next', () => {
-    expect(outcomeOf(info('Kind Kite', { status: 'waitingParent' }), [])).toBe('sent');
-    expect(outcomeOf(info('Kind Kite', { status: 'outgoing' }), [])).toBe('sent');
+  it('says whose yes is missing', () => {
+    const child = info('Kind Kite', { status: 'waitingParent' });
+    expect(outcomeOf(child, [])).toBe('both');
+    expect(outcomeOf(child, [child])).toBe('both');
+    // they were quicker, and a grown-up over there has agreed already
+    expect(outcomeOf(child, [info('Kind Kite', { status: 'incoming' })])).toBe('mine');
+    expect(outcomeOf(info('Kind Kite', { status: 'outgoing' }), [])).toBe('other');
   });
   it('is a friendship at once when the others have said yes before', () => {
     expect(outcomeOf(info('Kind Kite'), [info('Kind Kite', { status: 'incoming' })])).toBe('made');
@@ -127,6 +145,12 @@ describe('a no of the server', () => {
   });
   it('is a tired server, not five letters, when everything there is busy', () => {
     expect(said('busy', 503)).not.toContain('letters');
+  });
+  it('can only be asked once more when nobody has answered', () => {
+    const again = (code: string, status = 0): boolean => mayTryAgain(new NetError(code, 'For developers', status));
+    expect(again('offline') && again('timeout') && again('http502', 502) && again('busy', 503)).toBe(true);
+    expect(again('code', 404) || again('invalid', 400) || again('slowDown', 429) || again('busy', 409)).toBe(false);
+    expect(mayTryAgain(new Error('something else'))).toBe(false);
   });
   it('has the words of all pages for everything else', () => {
     expect(said('offline', 0)).toBe(en('problems.offline'));

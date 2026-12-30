@@ -15,6 +15,7 @@ import { home } from './home.ts';
 import { match } from './match.ts';
 import { onboarding } from './onboarding.ts';
 import { outing } from './outing.ts';
+import { pairing } from './pairing.ts';
 import { parents } from './parents.ts';
 import { photo } from './photo.ts';
 import { problems } from './problems.ts';
@@ -46,6 +47,7 @@ export const en = {
   match,
   onboarding,
   outing,
+  pairing,
   parents,
   photo,
   problems,
