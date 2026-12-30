@@ -6,7 +6,7 @@ tier: sonnet
 size: S
 area: app
 status: taken
-since: 2026-12-30 14:00
+since: 2026-12-30 14:01
 by: 2026-12-30-a
 needs: []
 files: [apps/mobile/src/features/album/use-turning.ts, apps/mobile/src/features/album/turning.ts, apps/mobile/test/features/album-turning.test.ts, e2e/album.spec.ts]
