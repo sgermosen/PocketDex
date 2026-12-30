@@ -21,6 +21,7 @@ const lookAway = (game: Game, away: boolean): Promise<void> =>
 test('the window of the scanner knows everything that can happen to a camera', async ({ game }) => {
   await game.open();
   const scanner = game.page.getByTestId('code-scanner');
+  const hint = game.text('Hold a code in front of it');
 
   // nobody has been asked yet: only a finger opens the camera
   await game.do((g) => g.permit('camera', 'unasked'));
@@ -48,14 +49,31 @@ test('the window of the scanner knows everything that can happen to a camera', a
   await expect(scanner).toHaveCount(0);
   await game.do((g) => g.nav.back());
   await expect(scanner).toBeVisible();
+  await expect(hint).toHaveCSS('opacity', '1');
   await game.do((g) => g.nav.back());
 
   // the camera is locked, and somebody opens the lock in the settings of the phone
   await game.do((g) => g.permit('camera', 'denied'));
   await openPage(game, 'pieces/scanner');
   await expect(game.control('Open the settings')).toBeVisible();
+  await expect(hint, 'there is nothing to point').toHaveCSS('opacity', '0');
   await game.picture('locked', { also: ['small'] });
+  // a child goes there with its grown-up, everybody else at once
+  const visits = () => game.do((g) => g.diary().opened.length);
+  await game.do((g) => {
+    g.stores.session.setState({ role: 'kid' });
+    g.grownUp('no');
+  });
   await game.tap('Open the settings');
+  await game.do((g) => g.grownUp('yes'));
+  await game.tap('Open the settings');
+  await expect.poll(visits).toBe(1);
+  await game.do((g) => {
+    g.stores.session.setState({ role: null });
+    g.grownUp('ask');
+  });
+  await game.tap('Open the settings');
+  await expect.poll(visits).toBe(2);
   await lookAway(game, true);
   await game.do((g) => g.permit('camera', 'granted'));
   await expect(scanner).toHaveCount(0);
@@ -67,6 +85,7 @@ test('the window of the scanner knows everything that can happen to a camera', a
   await game.do((g) => g.permit('camera', 'unavailable'));
   await openPage(game, 'pieces/scanner');
   await expect(game.text('The camera does not open right now.')).toBeVisible();
+  await expect(hint).toHaveCSS('opacity', '0');
   await game.picture('stuck', { also: ['small'] });
   await game.tap('Try again');
   await expect(game.control('Try again')).toHaveCount(0);

@@ -33,4 +33,6 @@ export const PACE = {
   found: 1_100,
   /** The charm is lifted, then its game begins. */
   chosen: 650,
+  /** From here on a touch leads on from the reason why it helped. A game ends in the middle of its touches, and fingers go on for a while. */
+  seen: 1_200,
 } as const;

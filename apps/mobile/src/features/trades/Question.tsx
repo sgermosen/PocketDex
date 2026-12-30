@@ -138,9 +138,10 @@ export function Question({ question, onSaid }: QuestionProps) {
           {t('trade.newer')}
         </Words>
       )}
+      {about === 'friend' ? <Words align="center">{t('approvals.cheer')}</Words> : null}
       {isStranger(question, family) ? (
         <Words align="center" testID="know">
-          {t('approvals.know')}
+          {about === 'friend' ? t('approvals.knowFirst', { other: names.other }) : t('approvals.know')}
         </Words>
       ) : null}
       {note ? <Note text={note} icon="approvals" /> : null}

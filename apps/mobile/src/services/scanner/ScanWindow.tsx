@@ -10,8 +10,9 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import type { Permission } from '../../contracts/services.ts';
-import { useAwake, useInFront } from '../../nav/index.ts';
+import { askOnce, useAwake, useInFront } from '../../nav/index.ts';
 import { watchForeground } from '../../state/foreground.ts';
+import { useSession } from '../../state/index.ts';
 import type { ButtonProps } from '../../ui/index.ts';
 import { Button, colours, Icon, ROUND, SHADOW, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
 import { services } from '../index.ts';
@@ -20,8 +21,10 @@ import { sleep } from '../shared/timing.ts';
 import { CodeScanner } from './CodeScanner';
 
 export interface ScanWindowProps {
-  /** Where to point it, below the window: "At the code on the other phone". */
+  /** Where to point it, below the window: "At the code on the other phone". It goes while the camera does not open: then there is nothing to point. */
   hint: string;
+  /** What came of the last code. It takes the place of the hint, and stays whatever happens to the camera. */
+  said?: string | undefined;
   /** The text of a code. It can be anything, also the address of a stranger: look whether it is ours, never open or show it. */
   onCode(text: string): void;
   /** Stops looking, for example while the answer is on the screen. */
@@ -41,7 +44,7 @@ const BREATH_MS = 350;
  * only after a finger has touched the button, and closes it while another screen lies above. Offer a second way beside
  * it that needs no camera.
  */
-export function ScanWindow({ hint, onCode, paused = false }: ScanWindowProps) {
+export function ScanWindow({ hint, said, onCode, paused = false }: ScanWindowProps) {
   const t = useText();
   const inFront = useInFront();
   const { width, height } = useWindowDimensions();
@@ -89,6 +92,12 @@ export function ScanWindow({ hint, onCode, paused = false }: ScanWindowProps) {
     await sleep(BREATH_MS);
     look();
   }
+  /** Out of the game and into the settings of the phone: a child goes there with its grown-up. */
+  async function unlock(): Promise<void> {
+    if (useSession.getState().role === 'kid' && !(await askOnce())) return;
+    services.device.openSettings();
+  }
+  const useful = said !== undefined || camera === 'granted' || camera === 'unasked';
 
   const wide = Math.floor(Math.min(Math.max(SIDE, width / 2), width - 2 * SPACE.normal));
   const side = Math.floor(Math.min(wide, height * share(height)));
@@ -121,7 +130,7 @@ export function ScanWindow({ hint, onCode, paused = false }: ScanWindowProps) {
               button={{
                 label: t('shell.scan.settings'),
                 icon: 'sign-unlock',
-                onPress: () => void services.device.openSettings(),
+                onPress: () => void unlock(),
               }}
             />
           ) : camera === 'unavailable' || camera === 'stuck' ? (
@@ -135,10 +144,10 @@ export function ScanWindow({ hint, onCode, paused = false }: ScanWindowProps) {
         </View>
       )}
       <View style={styles.below}>
-        <Words kind="strong" align="center">
-          {hint}
+        {/* both have their place from the beginning, so nothing jumps under a finger */}
+        <Words kind="strong" align="center" style={{ opacity: useful ? 1 : 0 }} aria-hidden={!useful}>
+          {said ?? hint}
         </Words>
-        {/* its place is there from the beginning, so nothing jumps under a finger */}
         <Words align="center" color="soft" style={{ opacity: slow ? 1 : 0 }} aria-hidden={!slow}>
           {tip}
         </Words>

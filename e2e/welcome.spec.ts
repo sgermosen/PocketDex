@@ -134,6 +134,7 @@ test('a small child and a grown-up, from the dark attic to the two thumbs', asyn
     expect.arrayContaining([
       profile.nickname,
       expect.stringContaining('How does it feel?'),
+      'Plumpo comes with you!',
       `${moment} ${askTogether}`,
       'Plumpo heard every word.',
       'Eyes up. Hand in hand at the street. Stand still to play.',
@@ -375,7 +376,10 @@ test('a finger that touches everything twice opens nothing and misses nothing', 
   await expect(part(game, 'meeting-because')).toBeVisible();
   await expect(part(game, 'ribbon-glass')).toBeVisible({ timeout: 20_000 });
   await drawRibbon(game, known('plumpo').seal);
-  await expect(game.text('Plumpo comes with you!')).toBeVisible({ timeout: 20_000 });
+  const joined = game.text('Plumpo comes with you!');
+  await expect(joined).toBeVisible({ timeout: 20_000 });
+  // a screen reader says only the label of a button, not what stands inside of it
+  expect(await joined.evaluate((words) => words.closest('[role=button], button') === null)).toBe(true);
   const { width, height } = game.page.viewportSize()!;
   for (let touches = 0; touches < 2; touches++) {
     await game.page.mouse.click(width / 2, height - 60);

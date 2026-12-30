@@ -19,9 +19,9 @@ comes out of it) or a pot, more than 10 items, or more than 500 buttons, thread,
 24 hours is added to it, so two halves are as large as the whole, also at the same moment. It waits until **another** colleague says yes; a no is possible for everybody,
 that is how somebody takes a request back. Every gift, every decision, every pause and every refund stands in the audit log with a reason that a person can read. One hole
 is known: an owner of bad will can invite a second account of their own and say yes with it. Only the log shows that, so somebody else reads it from time to time.
-The support team sees no address, no name of a family and no name that a child has given to a creature, and no words that a changed app has sent. With a stolen session
-somebody can turn the pages of the list (invented names, levels, days), but opens only a few hundred players an hour, so nobody copies all games in one working day. And
-every family reads in its export on which days one of its pages was opened.
+The support team sees no address, no name of a family, no name that a child has given to a creature and no words that a changed app has sent. With a stolen session
+somebody can turn the pages of the list (invented names, levels, days), but opens at most 300 players an hour, and each of them leaves a line in the log. Every family reads
+in its export on which days somebody of the team has opened one of its players.
 
 ## 2. Anti-automation, in layers
 

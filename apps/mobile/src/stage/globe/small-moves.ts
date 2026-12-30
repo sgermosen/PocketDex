@@ -5,8 +5,16 @@ import type { Drift } from '../look/Air.tsx';
 import type { V3 } from '../math.ts';
 import { mix, smooth } from '../math.ts';
 
+const SWELLS_S = 0.6;
 /** After a touch the light in the windows swells and calms down again: 0 to 1 and back. */
-export const swellAt = (seconds: number): number => smooth(0, 0.6, seconds) * smooth(3, 1, seconds);
+export const swellAt = (seconds: number): number => smooth(0, SWELLS_S, seconds) * smooth(3, 1, seconds);
+
+/** The touches that the light still answers. One that comes while it swells changes nothing, and for each other one it keeps what it has. */
+export const touchedAt = (touches: readonly number[], now: number): readonly number[] =>
+  now - (touches.at(-1) ?? Number.NEGATIVE_INFINITY) < SWELLS_S ? touches : [...touches.slice(-1), now];
+/** How far the light has swollen, 0 to 1. It never flickers, however wildly somebody drums on the glass. */
+export const swellOf = (touches: readonly number[], now: number): number =>
+  touches.reduce((most, touch) => Math.max(most, swellAt(now - touch)), 0);
 
 /** Where a ball of wool is on its way out of the chimney, 0 to 1. `inward` = 1 or -1, towards the middle of the glass. Unit: the height of the house. */
 export function puffAt(way: number, inward: number): { at: V3; width: number } {

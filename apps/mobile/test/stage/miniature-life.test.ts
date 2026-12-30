@@ -3,7 +3,16 @@ import { describe, expect, it } from 'vitest';
 import { CHIMNEY } from '../../src/stage/clay/little-world.ts';
 import { miniatureOf } from '../../src/stage/globe/miniature.ts';
 import type { Cloud } from '../../src/stage/globe/small-moves.ts';
-import { inTheAir, puffAt, pushed, swellAt, turnedBy, whirlOf } from '../../src/stage/globe/small-moves.ts';
+import {
+  inTheAir,
+  puffAt,
+  pushed,
+  swellAt,
+  swellOf,
+  touchedAt,
+  turnedBy,
+  whirlOf,
+} from '../../src/stage/globe/small-moves.ts';
 
 const steps = (from: number, to: number, n: number): number[] =>
   Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n);
@@ -23,6 +32,27 @@ describe('what moves in the little world', () => {
     // no flicker: it takes a third of a second or more to become bright
     const each = steps(0, 4, 240).map(swellAt);
     for (let i = 1; i < each.length; i++) expect(Math.abs(each[i]! - each[i - 1]!)).toBeLessThan(0.06);
+  });
+
+  it('never lets the light flicker when somebody drums on the glass, and keeps it on as long as that lasts', () => {
+    for (const every of [0.1, 0.25, 0.7, 1.4, 2.5]) {
+      let touches: readonly number[] = [];
+      let last = 0;
+      let next = 0;
+      const lights = steps(0, 12, 720).map((now) => {
+        if (now < 8 && now >= next) {
+          touches = touchedAt(touches, now);
+          next += every;
+        }
+        const light = swellOf(touches, now);
+        expect(Math.abs(light - last), `every ${every} s, after ${now} s`).toBeLessThan(0.06);
+        last = light;
+        return light;
+      });
+      expect(touches.length).toBeLessThanOrEqual(2);
+      if (every < 1) expect(Math.min(...lights.slice(60, 480))).toBeGreaterThan(0.9);
+      expect(lights.at(-1)).toBe(0);
+    }
   });
 
   it('lets wool rise out of the chimney, from nothing to nothing, and never through the glass', () => {

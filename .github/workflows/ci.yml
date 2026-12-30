@@ -72,8 +72,7 @@ jobs:
       - run: npm run licences -- --check
         if: ${{ !cancelled() }}
 
-  # The database of the other tests has one connection. Only here two requests can really meet: a test that is red here alone has found a forgotten lock,
-  # or two that wait for each other
+  # The other tests have a database with one connection. Only here two requests can really meet.
   database:
     name: Server tests on a real PostgreSQL
     concurrency:

@@ -14,7 +14,12 @@ export const approvals = {
   movesToYou: 'Moves to you',
   /** Below it, when somebody loses a part of its level there. */
   begins: 'Begins at level {level}',
+  /** Somebody of another family who is a friend already. */
   know: 'Only say yes when you know this\u00a0family.',
+  /** Somebody new. The name is an invented one, so nobody can see from it who it is. The letter of the server says the same. */
+  knowFirst: 'Only say yes when you know this family. Ask them first: is {other}\u00a0yours?',
+  /** What this yes opens for everybody at both tables. */
+  cheer: 'Then both families can also cheer together,\u00a0live.',
   yes: 'Yes',
   no: 'No',
 

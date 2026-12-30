@@ -57,7 +57,15 @@ door to the edge, two or three things that exist only in this globe. A child wan
 5. *The shadow of the foot does not begin at the foot*: pale strips on the mat at its lower left, best seen on a tablet in the evening
 6. To be filmed: what the glass does when a grown-up changes the size of the globe while everybody looks at it from outside
 
-**The very next step of the fresh eyes:** scratch tests `e2e/zz-little-world-eyes-*.spec.ts` for every state, then the repairs with a test each.
+**Repaired by the fresh eyes** (11:28 UTC, unit tests green, pictures on their way): 1 to 4, each with a test (`stage/rig`, `stage/miniature-view`, `stage/miniature-life`). Decisions:
+- *The nearest distance is a number of metres in the limits of the camera* (`nearest` in `camera/rig.ts`, `atTheTable` in `globe/view.ts`) and no larger factor: a phone may still come as close as before, a tablet stops where the little world stands whole. A factor of
+  its own for every screen would have to know the panels, too
+- *Closeness and tilt come back after 20 seconds*, not after 5 like the turning and not after 8 like in the garden: whoever has pulled the globe close wants to look at something, and nothing on the screen has to fit to the picture here
+- *A push makes a cloud of its own, at most three at once* (`pushed`, `inTheAir`): there is always something in the air for somebody who drums, and a slow phone never paints more than 630 flakes
+- *No finger moves the camera during the flight* (`STILL` in `use-globe-view.ts`): two fingers pulled it out of the mist in the moment in which it turns, and then everybody sees the turn
+- *When the map of the family arrives, the camera is there at once* (`exchange`): the first picture of every day shows the invented meadow of 800 m, and a globe of 400 m stood there half as large for a second
+
+**The very next step of the fresh eyes:** the shadow (point 5), then the scratch tests `e2e/zz-little-world-eyes-*.spec.ts` for every state.
 
 **In work** since 03:33 UTC, 30 December (page 2026-12-29-a, lane "little-world").
 **Works in the real engine:** the little world of all eight globes (`globe/miniature.ts` = who stands where, pure; `clay/little-world.ts` = land, hills, paths, pond, house; `globe/Miniature.tsx`), windows and light in front of the door when it is

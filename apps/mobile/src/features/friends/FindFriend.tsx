@@ -33,7 +33,7 @@ export function FindFriend() {
   const [found, setFound] = useState<Found | null>(null);
   const [typing, setTyping] = useState(false);
   const { friends, again } = useFriends();
-  const { busy, note, letter, clear } = useLetter(friends, (one) => {
+  const { step, note, letter, clear } = useLetter(friends, (one) => {
     setFound(one);
     again();
   });
@@ -66,9 +66,10 @@ export function FindFriend() {
         <Result {...found} />
       ) : typing ? (
         <TypeCode
-          busy={busy}
+          busy={step === 'sending'}
           note={note?.text ?? null}
-          letter={letter}
+          // a grown-up has opened this page
+          letter={(text) => letter(text, true)}
           clear={clear}
           onBack={() => {
             clear();
@@ -76,7 +77,7 @@ export function FindFriend() {
           }}
         />
       ) : (
-        <Looking busy={busy} note={note} letter={letter} onType={type} />
+        <Looking step={step} note={note} letter={letter} onType={type} />
       )}
       {/* these pages take each other's place, and each has a button at the bottom */}
       <FirstMoments key={at} />
@@ -84,29 +85,44 @@ export function FindFriend() {
   );
 }
 
+type Step = 'asking' | 'sending' | null;
+
 /** Sends the question to whoever has this code. */
 function useLetter(friends: readonly FriendInfo[], onFound: (found: Found) => void) {
   const t = useText();
-  const [busy, setBusy] = useState(false);
+  const signs = useSession((s) => s.role === 'adult');
+  const [step, setStep] = useState<Step>(null);
   const [note, setNote] = useState<Note | null>(null);
   const running = useRef(false);
+  /** The code to which a grown-up has said yes here: nobody answers twice because the postman was asleep. */
+  const agreed = useRef<string | null>(null);
 
-  async function letter(text: string): Promise<void> {
+  /** The letter of a grown-up is its yes already, and a child often has that phone in its hands. The one of a child waits for its grown-up anyway. */
+  async function mayGo(code: string): Promise<boolean> {
+    if (!signs || agreed.current === code) return true;
+    setStep('asking');
+    if (!(await askOnce())) return false;
+    agreed.current = code;
+    return true;
+  }
+  async function letter(text: string, allowed = false): Promise<void> {
     if (running.current) return;
     const read = readCode(text);
     if (!read || 'family' in read)
       return refuse({ text: t(read ? 'friends.find.familyKey' : 'friends.find.stranger') });
+    const { code } = read;
     running.current = true;
-    setBusy(true);
     setNote(null);
     try {
-      const friend = await services.net.call('POST /v1/friends', { body: { code: read.code } });
+      if (!allowed && !(await mayGo(code))) return setNote({ text: t('common.error.parentOnly'), again: code });
+      setStep('sending');
+      const friend = await services.net.call('POST /v1/friends', { body: { code } });
       onFound({ friend, outcome: outcomeOf(friend, friends) });
     } catch (error) {
-      refuse({ text: whyNot(t, error), ...(mayTryAgain(error) ? { again: read.code } : {}) });
+      refuse({ text: whyNot(t, error), ...(mayTryAgain(error) ? { again: code } : {}) });
     } finally {
       running.current = false;
-      setBusy(false);
+      setStep(null);
     }
   }
   function refuse(why: Note): void {
@@ -114,19 +130,26 @@ function useLetter(friends: readonly FriendInfo[], onFound: (found: Found) => vo
     AccessibilityInfo.announceForAccessibility(why.text);
     setNote(why);
   }
-  return { busy, note, letter: (text: string) => void letter(text), clear: () => setNote(null) };
+  return {
+    step,
+    note,
+    /** allowed = a grown-up was asked before. */
+    letter: (text: string, allowed?: boolean) => void letter(text, allowed),
+    clear: () => setNote(null),
+  };
 }
 
 interface LookingProps {
-  busy: boolean;
+  step: Step;
   note: Note | null;
   letter(text: string): void;
   onType(): void;
 }
-function Looking({ busy, note, letter, onType }: LookingProps) {
+function Looking({ step, note, letter, onType }: LookingProps) {
   const t = useText();
-  const words = busy ? t('common.network.loading') : (note?.text ?? t('friends.find.hint'));
-  useSaid(words);
+  const hint = t('friends.find.hint');
+  const said = step === 'sending' ? t('common.network.loading') : note?.text;
+  useSaid(said ?? hint);
   return (
     <Page
       title={t('friends.find.title')}
@@ -157,7 +180,7 @@ function Looking({ busy, note, letter, onType }: LookingProps) {
         )
       }
     >
-      <ScanWindow hint={words} onCode={letter} paused={busy} />
+      <ScanWindow hint={hint} said={said} onCode={(text) => letter(text)} paused={step !== null} />
       <OtherPhone />
     </Page>
   );

@@ -4,21 +4,28 @@ import { useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { NetError } from '../../contracts/services.ts';
 import { playFx } from '../../fx/index.ts';
-import { nav } from '../../nav/index.ts';
+import { askOnce, nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
+import { useSession } from '../../state/index.ts';
 import { ask, Button, Card, colours, feel, KeeperMedallion, SPACE, toast, useText, Words } from '../../ui/index.ts';
 import { whyNot } from './friends.ts';
+
+/** So wide is the card at least, counted in the letters of its owner, when both answers stand side by side. */
+const SIDE_BY_SIDE = 360;
 
 /** Both answers weigh the same: a no is as fine as a yes. Over there the letter is gone then, and no word says why. */
 export function Asking({ friend, again }: { friend: FriendInfo; again(): void }) {
   const t = useText();
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
+  const signs = useSession((s) => s.role === 'adult');
   const [said, setSaid] = useState<'yes' | 'no' | null>(null);
   const place = useRef<ComponentRef<typeof View>>(null);
   const params = { id: friend.playerId };
   const name = t.nickname(friend.nickname);
 
   async function answer(yes: boolean): Promise<void> {
+    // the yes of a grown-up counts at once, and a child often has this phone in its hands. The yes of a child is asked about later anyway
+    if (yes && signs && !(await askOnce())) return;
     setSaid(yes ? 'yes' : 'no');
     try {
       if (yes) agreed((await services.net.call('POST /v1/friends/:id/accept', { params })).status === 'friend');
@@ -56,7 +63,7 @@ export function Asking({ friend, again }: { friend: FriendInfo; again(): void })
     if (go) nav.push('account', { step: 'manage' });
   }
 
-  const under = width < 360;
+  const under = width / fontScale < SIDE_BY_SIDE;
   return (
     <View ref={place} collapsable={false}>
       <Card look="felt" colour={colours.honey} style={styles.card} testID={`asks-${friend.playerId}`}>
