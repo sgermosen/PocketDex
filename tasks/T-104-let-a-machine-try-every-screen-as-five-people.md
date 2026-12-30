@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-30 05:08
+by: 2026-12-30-a
 needs: []
 files: [e2e/everybody.spec.ts (new), e2e/support/everybody.ts (new), e2e/support/game.ts, e2e/support/friendly.ts, apps/mobile/src/ui/text/letters.ts (new), apps/mobile/src/ui/text/letters.native.ts (new), apps/mobile/src/ui/text/Words.tsx, apps/mobile/src/ui/surfaces/Row.tsx, apps/mobile/src/stage/use-quality.ts, apps/mobile/src/debug/controls.ts, apps/mobile/test/ui/flashes.test.ts (new), docs/guides/ADD_A_SCREEN.md, docs/legal/RELEASE_CHECKLIST.md]
 verify: npx vitest run --project mobile ui stage && npm run e2e -- everybody
@@ -72,3 +74,6 @@ no difference. `Toggle`, `Segmented`, `TabBar` and `LookPicker` show how it is d
 - [ ] The pictures of large letters in both languages, the grey ones and the texts for the ears were gone through one by one; the journal says what was repaired
 - [ ] With "reduce motion" switched on in the phone (`emulateMedia`), the 3D stage is as calm as with the switch of the game
 - [ ] The guide and the checklist say how it works, `npm run check` is green
+
+## Where it stands
+Just started.
