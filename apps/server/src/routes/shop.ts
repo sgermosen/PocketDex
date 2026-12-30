@@ -43,6 +43,15 @@ export const shopRoutes: Area = ({ router, services }) => {
     },
   });
 
+  router.route('POST /v1/shop/orders/:id/waits', {
+    access: 'adult',
+    limits: [{ by: 'family', max: 60, windowS: 3_600 }],
+    async handler({ session, params }) {
+      await orders.wait(session, params.id);
+      return { ok: true };
+    },
+  });
+
   router.route('POST /v1/shop/orders/:id/confirm', {
     access: 'adult',
     body: z.strictObject({ receipt }),

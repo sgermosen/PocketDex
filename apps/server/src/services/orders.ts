@@ -11,7 +11,7 @@ import type {
   PlayerState,
   StoreProvider,
 } from '@game/core';
-import { HOUR, storeProductId } from '@game/core';
+import { DAY, HOUR, storeProductId } from '@game/core';
 import type { StoreVerdict, StoreVerifier } from '../adapters.ts';
 import type { Queryable, Tx } from '../db/index.ts';
 import { json } from '../db/index.ts';
@@ -55,6 +55,8 @@ export const orderInfo = (r: OrderRow): OrderInfo => ({
 
 /** An order that nobody paid stops counting after this time. A late receipt is still honoured. */
 export const ORDER_OPEN_MS = HOUR;
+/** Google gives up a payment in cash after three days, Apple a question to the family after one. */
+const ORDER_WAITS_MS = 3 * DAY;
 /** Bought today or ever, or about to be bought. */
 const COUNTS = "(status IN ('paid', 'granted') OR (status = 'created' AND created_at > $OPEN))";
 
@@ -113,8 +115,9 @@ export class Orders {
       );
       const { offer, cents } = await this.findOffer(t, request.offerId, target, now);
       const [spent] = await t.query<{ cents: number }>(
-        `SELECT COALESCE(sum(price_cents), 0) AS cents FROM orders WHERE family_id = $1 AND created_at >= $2 AND ${COUNTS.replace('$OPEN', '$3')}`,
-        [session.familyId, monthStart(now), now - ORDER_OPEN_MS],
+        `SELECT COALESCE(sum(price_cents), 0) AS cents FROM orders WHERE family_id = $1 AND created_at >= $2
+         AND (${COUNTS.replace('$OPEN', '$3')} OR (status IN ('created', 'expired') AND waits_until > $4))`,
+        [session.familyId, monthStart(now), now - ORDER_OPEN_MS, now],
       );
       if (spent!.cents + cents > family.monthlyCapCents) throw refuse('monthlyCap');
       const id = newId();
@@ -133,8 +136,18 @@ export class Orders {
    */
   async cancel(session: PlayerSession, orderId: string): Promise<void> {
     const { count } = await this.base.db.query(
-      "UPDATE orders SET status = CASE status WHEN 'created' THEN 'expired' ELSE status END WHERE id = $1 AND family_id = $2",
+      `UPDATE orders SET status = CASE status WHEN 'created' THEN 'expired' ELSE status END, waits_until = NULL
+       WHERE id = $1 AND family_id = $2`,
       [orderId, session.familyId],
+    );
+    if (!count) throw refuse('notFound');
+  }
+
+  /** Cash, or the yes of somebody else. That takes days, and as long as it may still cost money it counts for the month. */
+  async wait(session: PlayerSession, orderId: string): Promise<void> {
+    const { count } = await this.base.db.query(
+      'UPDATE orders SET waits_until = created_at + $3 WHERE id = $1 AND family_id = $2',
+      [orderId, session.familyId, ORDER_WAITS_MS],
     );
     if (!count) throw refuse('notFound');
   }

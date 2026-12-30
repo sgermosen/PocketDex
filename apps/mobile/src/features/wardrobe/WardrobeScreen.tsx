@@ -251,7 +251,11 @@ export function WardrobeScreen() {
         </>
       }
       footer={
-        <Card stitched={!narrow} style={[styles.paper, low && styles.low, narrow && styles.wider]} testID="drawers">
+        <Card
+          stitched={!narrow}
+          style={[styles.paper, low && styles.low, narrow && styles.wider, width >= WIDE && styles.broad]}
+          testID="drawers"
+        >
           {open !== 'me' ? (
             <View style={narrow && styles.inset}>
               <About thing={shown} drawer={open} something={things.some(({ state }) => state !== 'asleep')} low={low} />
@@ -328,6 +332,8 @@ const styles = StyleSheet.create({
   low: { paddingVertical: SPACE.medium, gap: SPACE.tiny },
   // the shelves run out right at the edge here, and its round corners stay round
   wider: { marginHorizontal: -SPACE.small, paddingHorizontal: SPACE.small, overflow: 'hidden' },
+  // all eight drawers side by side, each as large as a thumb
+  broad: { marginHorizontal: -SPACE.large },
   inset: { paddingHorizontal: SPACE.tiny },
   instead: { alignItems: 'center', gap: SPACE.medium },
   line: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
