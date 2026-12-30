@@ -34,6 +34,11 @@ export interface Game {
    * refused = the server does not believe the guest's progress. Rejects without network; the player arrives later.
    */
   join(playerId: string, how: 'import' | 'load', keep: () => Promise<void>): Promise<{ refused: boolean }>;
+  /**
+   * Goes on without the account that this phone belonged to: everything stays, and the days are made here again. keep() forgets the session
+   * after the game was written down, so that a crash in between loses nothing: the next call only does the rest.
+   */
+  playOn(keep: () => Promise<void>): Promise<void>;
   /** Tells the rules how late it is, and every screen that asks them. playing = the time since the last call was spent in front of the screen. */
   beat(playing: boolean): void;
   refreshLive(): Promise<void>;

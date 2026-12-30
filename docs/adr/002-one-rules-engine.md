@@ -7,3 +7,5 @@ The app runs it at once and queues the command; the server runs the same functio
 
 **Consequences.** Clients send intentions, never results. Every random draw comes from a seed in the state; creatures in the world come from the server's seed of
 the day. App and server must run compatible versions: `SCHEMA_VERSION` and `migrate()` handle old states. A rule change needs a test, not two implementations.
+
+Everybody on a list of the content has their own dice: `Rng.choose()` and `Rng.order()`, never `pick()` or `shuffle()`. So one more creature, or one that rests, moves nobody else, and an older app or a phone without a network still draws nearly the same as the server.

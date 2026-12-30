@@ -33,7 +33,7 @@ export interface Session {
 
 /** What the phone keeps for a start without network. The address is not among it: whoever finds the phone finds none. */
 type Known = Pick<SessionStore, 'family' | 'friendCode' | 'emailVerified' | 'deleteAfter'>;
-const NOBODY: Omit<SessionStore, 'register' | 'login' | 'pair' | 'refresh' | 'logout'> = {
+const NOBODY: Omit<SessionStore, 'register' | 'login' | 'pair' | 'refresh' | 'logout' | 'playOn'> = {
   status: 'guest',
   problem: null,
   role: null,
@@ -148,6 +148,15 @@ export function createSession({ net, local, deviceId, vault, attestation, game, 
       await local().remove(ME);
       store.setState(NOBODY);
       await game.store.getState().forget();
+    },
+    async playOn() {
+      // as long as the family still knows this phone, only signing out leads away from it
+      if (store.getState().problem !== 'expired') throw new Error('This phone still belongs to an account');
+      await game.playOn(async () => {
+        await vault.clear();
+        await local().remove(ME);
+        store.setState(NOBODY);
+      });
     },
   }));
 

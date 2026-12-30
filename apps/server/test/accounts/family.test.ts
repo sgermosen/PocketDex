@@ -277,9 +277,14 @@ describe('the profile of a child', () => {
     expect(await patch(parent, parent.id, { ageBand: 'little' })).toMatchObject({ status: 400, error: 'invalid' });
     expect((await parent.ok('GET /v1/me')).me.ageBand).toBe('adult');
     expect(await kid.ok('GET /v1/player')).toEqual(before);
-    const seen = await other.ok('GET /v1/player');
-    await patch(parent, kid.id, { nickname: 'Swift Otter' });
-    expect(await other.ok('GET /v1/player')).toEqual(seen);
+    // the jar of the family may fill meanwhile, but who somebody is stays
+    const looks = async () => {
+      const { profile, safety } = (await other.ok('GET /v1/player')).state;
+      return { profile, safety };
+    };
+    const seen = await looks();
+    expect((await patch(parent, kid.id, { nickname: 'Swift Otter', ageBand: 'little' })).status).toBe(200);
+    expect(await looks()).toEqual(seen);
   });
 });
 

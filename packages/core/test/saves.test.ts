@@ -1,7 +1,18 @@
 /** Saves from other places: a guest's phone, and older versions of the game. */
 import { describe, expect, it } from 'vitest';
 import type { PlayerState } from '../src/index.ts';
-import { adoptGuest, BALANCE, DAY, execute, migrate, newPlayer, SCHEMA_VERSION, xpToNext } from '../src/index.ts';
+import {
+  adoptGuest,
+  BALANCE,
+  DAY,
+  dayKey,
+  execute,
+  leaveAccount,
+  migrate,
+  newPlayer,
+  SCHEMA_VERSION,
+  xpToNext,
+} from '../src/index.ts';
 import { Play, WEDNESDAY } from './support/play.ts';
 import { toy, toyRaw, toyWith } from './support/toy-content.ts';
 import { brokenPromises } from './support/valid.ts';
@@ -284,6 +295,72 @@ const stageGift = (speciesId: string) => ({
   placeSeed: 1,
   bornAt: 0,
   expiresAt: 1e15,
+});
+
+describe('a phone that goes on without its account', () => {
+  /** A child of a family, as the server knows it: with seeds until the day after tomorrow, and with what a family can have. */
+  function member(): Play {
+    const p = played();
+    p.state = adopt(p.state, p.now);
+    const day = (n: number): string => dayKey({ now: p.now + n * DAY, tz: 0 });
+    p.run({ type: 'sys.seeds', seeds: { [day(-1)]: 1, [day(0)]: 2, [day(1)]: 3, [day(2)]: 4 } });
+    p.run({ type: 'sys.grant', grants: [{ type: 'item', id: 'apple', qty: 2 }], reason: 'gift' });
+    p.set((s) => void (s.safety = { ...s.safety, purchases: 'on', radiusM: 450, trading: 'off' }));
+    return p;
+  }
+
+  it('keeps everybody and everything, and only what needs the account ends', () => {
+    const { state } = member();
+    const before = JSON.stringify(state);
+    const next = leaveAccount(state, 'phone-2');
+    const { id: _, guest: __, seeds: ___, safety, ...rest } = state;
+    expect(next).toEqual({
+      ...rest,
+      id: 'phone-2',
+      guest: true,
+      seeds: {},
+      safety: { ...safety, purchases: 'off' },
+    });
+    expect(Object.keys(next.creatures).length).toBeGreaterThan(2);
+    expect(JSON.stringify(state)).toBe(before);
+  });
+
+  it('has somebody to meet from the first moment on, and on every day after it', () => {
+    const p = member();
+    p.state = migrate(leaveAccount(p.state, 'phone-2'), toy);
+    p.tick();
+    const today = dayKey(p.ctx);
+    expect(p.state.seeds[today]).toBeDefined();
+    // not those of the family any more
+    expect(p.state.seeds[today]).not.toBe(2);
+    for (let day = 0; day < 5; day++) {
+      p.toNextDay().tick();
+      expect(p.state.seeds[dayKey(p.ctx)], dayKey(p.ctx)).toBeDefined();
+    }
+    expect(brokenPromises(p.state, toy, p.now)).toEqual([]);
+  });
+
+  it('walks by its steps when the live map was the only way that was left', () => {
+    const p = member();
+    const ways = (modes: PlayerState['safety']['modes']) =>
+      leaveAccount({ ...p.state, safety: { ...p.state.safety, modes } }, 'x').safety.modes;
+    expect(ways({ gps: true, steps: false, stroll: false })).toEqual({ gps: false, steps: true, stroll: false });
+    expect(ways({ gps: true, steps: false, stroll: true })).toEqual({ gps: false, steps: false, stroll: true });
+    expect(ways({ gps: true, steps: true, stroll: false })).toEqual({ gps: false, steps: true, stroll: false });
+  });
+
+  it('can move into an account again with all of it', () => {
+    const p = member();
+    const names = (s: PlayerState): string[] => Object.values(s.creatures).map((c) => c.speciesId);
+    p.state = leaveAccount(p.state, 'phone-2');
+    p.tick();
+    const back = adoptGuest(p.state, 'child-2', toy, p.now);
+    expect(back).toMatchObject({ id: 'child-2', guest: false, level: p.state.level, bag: p.state.bag });
+    expect(names(back)).toEqual(names(p.state));
+    expect(Object.values(back.creatures).every((c) => c.bound)).toBe(true);
+    expect(back.stats).toEqual(p.state.stats);
+    expect(brokenPromises(back, toy, p.now)).toEqual([]);
+  });
 });
 
 describe('an older save', () => {

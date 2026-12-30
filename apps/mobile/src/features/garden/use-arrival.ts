@@ -14,7 +14,7 @@ export interface Arrival {
 }
 
 /** The small celebration when a dream pot opens. It ends with a touch, and by itself when the garden is left. */
-export function useArrival(painted: boolean, inFront: boolean) {
+export function useArrival(painted: boolean, left: boolean) {
   const [arrival, setArrival] = useState<Arrival | null>(null);
   const beat = arrival?.beat;
   /** Known at once and not with the next picture: two fingers can touch two pots in the same moment. */
@@ -35,12 +35,13 @@ export function useArrival(painted: boolean, inFront: boolean) {
     setArrival(null);
   }, []);
   useEffect(() => end, [end]);
-  // a garden that is left falls asleep a moment later. Whoever turns round before that has said hello as well
+  // a garden that is left falls asleep a moment later. Whoever turns round before that has said hello as well.
+  // A sheet is not a way out: the pot is opened in one, and settings may lie over the celebration
   const wasLeft = useRef(false);
   useEffect(() => {
-    if (inFront && wasLeft.current) end();
-    wasLeft.current = !inFront;
-  }, [inFront, end]);
+    if (!left && wasLeft.current) end();
+    wasLeft.current = left;
+  }, [left, end]);
 
   const begin = (uid: string, isNew: boolean, tints: [string, string] | undefined): void => {
     moving.current = true;
