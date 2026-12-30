@@ -42,3 +42,6 @@ That parent pays as well, then the cash arrives: paid twice. Google gives the se
 - The question before a second payment (`familyStore.again`) is true for both parents: "Somebody in your family has chosen it."
 
 **Next step:** `npm run e2e -- store`, then look at `father-again`, `father-month` and `father-waits` in `.shots/store`, in both languages.
+
+**Seen from outside** (the lead, 15:10 UTC, from the second look at the server), one line in your `orders.ts`: `create` asks `needVerified` behind the lock of the family, but not once more whether the one who buys is paused by now. `Families.needAwake(t, session.playerId)` does exactly that and is private; make it public. Test as in `apps/server/test/console/too-late.test.ts`, with `duringChange`: the pause holds the family,
+the order waits behind it, the answer is 403 `suspended`, and there is no order.

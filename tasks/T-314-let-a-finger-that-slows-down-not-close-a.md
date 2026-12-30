@@ -35,15 +35,16 @@ Nothing goes the other way than the finger. Today a sheet may close although it 
 3. `Sheet.tsx` and `Toasts.tsx` are used by every screen: change nothing for a finger that is quick and does not slow down
 
 ## Done when
-- [ ] A sheet that is pushed up stays, a note that is pulled down stays, and the globe never spins against the finger, each with a test that was red before
-- [ ] A quick finger still closes a sheet, sends a note away and spins the globe
+- [x] A sheet that is pushed up stays, a note that is pulled down stays, and the globe never spins against the finger, each with a test that was red before
+- [x] A quick finger still closes a sheet, sends a note away and spins the globe
 - [ ] `npm run check` is green
 
 ## Where it stands
 Just started.
 
 ## Where it stands
-**Built, 14:50 UTC on 30 December. Waits for its last run in the browser and then for a second pair of eyes.**
+**Built, 15:10 UTC on 30 December. Waits for a second pair of eyes.** All seven tests of `tray` are green on GitHub after the last change, and so are all of `album` and `shell` and those of `stage` and `on-stage` in which a finger touches the picture (after the repair, before the last corrections of the new tests).
+Unit tests of `ui/`, `stage/` and `features/album` are green. The box about `npm run check` is open because nobody ran the whole of it here: several others were writing in the same folder.
 
 **All three could happen**, each was seen in the browser before the repair, with a finger that runs 210 points in 40 ms and then slows down for 24 ms: a sheet that was pushed up closed, a note that was pulled down left, and the globe came back by 101 degrees after the finger had turned it the other way.
 

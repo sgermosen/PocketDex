@@ -56,22 +56,24 @@ export function MapCard({ height, note, onRest, ...map }: MapCardProps) {
         ) : null}
       </View>
       <View style={[styles.strip, { minHeight: width < ONE_LINE ? 38 : 26 }, !waiting && !credit && styles.empty]}>
-        {waiting ? (
-          <Words kind="label" color="soft" style={small} testID="place-streets">
-            {waiting}
-          </Words>
-        ) : null}
-        {credit ? (
-          <Words
-            kind="label"
-            color="soft"
-            style={[small, styles.credit]}
-            onPress={() => (nav.has('credits') ? nav.push('credits') : undefined)}
-            testID="place-credit"
-          >
-            {credit}
-          </Words>
-        ) : null}
+        <View style={styles.lines}>
+          {waiting ? (
+            <Words kind="label" color="soft" style={small} testID="place-streets">
+              {waiting}
+            </Words>
+          ) : null}
+          {credit ? (
+            <Words
+              kind="label"
+              color="soft"
+              style={[small, styles.credit]}
+              onPress={() => (nav.has('credits') ? nav.push('credits') : undefined)}
+              testID="place-credit"
+            >
+              {credit}
+            </Words>
+          ) : null}
+        </View>
       </View>
     </View>
   );
@@ -105,15 +107,9 @@ const styles = StyleSheet.create({
     boxShadow: SHADOW.float,
   },
   grow: { flex: 1 },
-  strip: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    alignContent: 'center',
-    columnGap: SPACE.medium,
-    paddingHorizontal: SPACE.small,
-    paddingVertical: 3,
-  },
+  // a phone puts lines that wrap into the middle of a height that is given, never of a smallest one
+  strip: { justifyContent: 'center', paddingHorizontal: SPACE.small, paddingVertical: 3 },
+  lines: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: SPACE.medium },
   /** Nothing to say: one sheet of paper with the ground above it. */
   empty: { backgroundColor: mix(GROUND, colours.paperLight, PALER) },
   small: { fontSize: 12, lineHeight: 16 },

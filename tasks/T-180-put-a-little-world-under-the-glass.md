@@ -162,3 +162,6 @@ The eight little worlds are lovely, and one recognises each of them at once. Two
 
 **Done** (06:58 UTC): the camera always looks at the table from the same side, so the window lies on the shoulder of the glass in all eight globes, above or beside the roof and never on the door; in the evening it is half as bright. The way in and the way
 back were looked at with held time, 0.3 seconds from picture to picture.
+
+**Seen from outside** (2026-12-30-a, 15:08 UTC): in one of 24 photos of the globe for the stores (12:22 UTC, T-113, a browser on a machine of GitHub) the whole scene was black for a moment, and in the next one everything was there. Nobody has looked for the cause. `useLights` in `stage/look/Weather.tsx` describes the same thing: a browser puts the light out while one of its lights comes or goes.
+A phone changes its light by itself, so no family should meet it. If your tests ever have a black picture, this is where to look.

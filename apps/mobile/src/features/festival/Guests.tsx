@@ -81,7 +81,14 @@ function Guest({ species, met, size, place, medal, ink }: GuestProps) {
         </Animated.View>
       </View>
       {met ? (
-        <Words kind="label" align="center" color={ink} lines={/\s/.test(name) ? 2 : 1} style={{ width: size + GAP }}>
+        // the browser stops a single line at the edge of its box, a phone lets it use the gap
+        <Words
+          kind="label"
+          align="center"
+          color={ink}
+          lines={/\s/.test(name) ? 2 : 1}
+          style={{ width: size + GAP, maxWidth: size + GAP }}
+        >
           {name}
         </Words>
       ) : null}

@@ -10,7 +10,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { heard } from './parade.mjs';
@@ -131,10 +131,16 @@ async function play(app, way) {
   if (kind === '.large') simctl('ui', phone.udid, 'content_size', 'accessibility-extra-extra-extra-large');
 
   mkdirSync(SHOTS, { recursive: true });
-  const photo = (picture) => simctl('io', phone.udid, 'screenshot', join(SHOTS, `${picture}${kind}.png`));
-  // the very first photo of a simulator comes so late that the app has gone on: it would show the next scene
-  simctl('io', phone.udid, 'screenshot', join(mkdtempSync(join(tmpdir(), 'parade-')), 'first.png'));
-  const { said, missing, text } = await watch({ phone: phone.udid, id: about('CFBundleIdentifier'), name, photo });
+  const id = about('CFBundleIdentifier');
+  // the scene waits until its name stands here (apps/mobile/src/debug/taken.ts): the first photos of a simulator take half a minute
+  const note = join(simctl('get_app_container', phone.udid, id, 'data').trim(), 'Documents', 'parade.txt');
+  mkdirSync(dirname(note), { recursive: true });
+  writeFileSync(note, '');
+  const photo = (picture) => {
+    simctl('io', phone.udid, 'screenshot', join(SHOTS, `${picture}${kind}.png`));
+    writeFileSync(note, picture);
+  };
+  const { said, missing, text } = await watch({ phone: phone.udid, id, name, photo });
   // where the app is when it never got to its first scene
   if (!missing || missing.size) photo('at-the-end');
   if (!missing) said.push('✘ The app never began. See the picture "at-the-end".');

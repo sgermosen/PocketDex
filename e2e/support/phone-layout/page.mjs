@@ -17,7 +17,8 @@ const SIDES = ['Left', 'Right', 'Top', 'Bottom'];
 function fibreOf(element) {
   const kept = (start) => element[Object.keys(element).find((key) => key.startsWith(start)) ?? ''];
   const [fibre, newest] = [kept('__reactFiber$'), kept('__reactProps$')];
-  return fibre?.alternate?.memoizedProps === newest ? fibre.alternate : fibre;
+  // whoever is just leaving has lost its fibre already
+  return fibre?.alternate && fibre.alternate.memoizedProps === newest ? fibre.alternate : fibre;
 }
 function nameOf(type) {
   if (!type || typeof type === 'string') return '';
