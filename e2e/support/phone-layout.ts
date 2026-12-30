@@ -1,5 +1,6 @@
 /**
- * What a phone would lay out in another way than this browser, one sentence for each. Nothing when both agree.
+ * What a phone would lay out in another way than this browser, and every line of words that would be a dot there: one sentence for each, nothing when all
+ * is well.
  * React Native has habits that browsers do not have (docs/ARCHITECTURE.md, section 3): a page that is perfect in its picture can be empty on a phone.
  *
  *   expect(await unlikeOnAPhone(game.page)).toEqual([]);

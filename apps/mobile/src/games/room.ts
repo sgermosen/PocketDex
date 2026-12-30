@@ -35,8 +35,7 @@ const EDGE = 12;
 const LEAST = 144;
 /** The room that all measures of the games are made for. */
 const USUAL = { width: 390, height: 690 };
-/** Two lines of Wick need so much below the corners, and so much together with "That is enough" under them. Both lie above everything that plays. */
-export const WORDS = 88;
+/** Two lines of Wick and "That is enough" under them need so much below the corners. They lie above everything that plays. */
 export const HEAD = 156;
 
 export const clamp = (value: number, least: number, most: number): number => Math.min(most, Math.max(least, value));
