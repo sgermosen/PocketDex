@@ -58,7 +58,8 @@ at the very end one commit with `[whole game]` in its message.
 - `outing:160` and `shell:51` are green. `album:138` is red again, at *Page 3 of 5*: two of the three pulls counted, so one is lost, twice out of twice
 - `cosmetics`, four times red: **nothing hangs there.** `g.awaited()` every eight seconds, on my computer: 35, 24, 15, 0, then the scene is ready, after 33 s here. Since T-093 and T-094 the whole globe has all its scenery, and there it takes longer than 40 s. A real wait for more files, so `40_000 * PATIENCE` is honest
 - `ci.yml` has twelve parts since 05:40, and each ends by itself after 54 minutes, so it also says *why* something was red. Before, a part that was cut off told nothing
-- `garden creature photo store match pairing` play there since 05:42 (`garden-my9ph3wr`), I write the result here
+- The other six, 06:09 UTC (`garden-my9ph3wr`, code of 05:42): **green** are `match:234`, `pairing:120`, `photo:526` and `store:537` (the father in Mexico, 30 s). **Red** are `garden:159` and `:225` (the newcomer and *"Hello, Grandoze!"* stay after the touch on it, for 45 s), `garden:443` with the 3D picture (*Open the pot* is still there after twelve minutes, `back-to-garden` never comes)
+  and `creature:262` (picture `left-handed`: something is cut or covered at the end, T-041 is being played by somebody else at the moment)
 
 ## Where it stands
 What each of them was, and what was done. Green twice on GitHub is still missing for all of them: its machines had a long queue.
