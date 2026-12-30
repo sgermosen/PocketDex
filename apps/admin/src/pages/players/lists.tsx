@@ -83,7 +83,7 @@ export function LedgerList({ player }: { player: AdminPlayerDetail }) {
           {t.noLedgerText}
         </Empty>
       )}
-      <Pager paged={pager} />
+      <Pager paged={pager} note={rows.length ? t.ledgerNewest : undefined} />
     </Card>
   );
 }

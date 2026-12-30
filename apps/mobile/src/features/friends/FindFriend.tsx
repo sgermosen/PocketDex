@@ -23,6 +23,8 @@ interface Note {
   text: string;
   /** Nobody has answered. The camera does not report a picture twice that stays in front of it, so a button asks again. */
   again?: string;
+  /** It is a grown-up who has not answered, and not the postman. */
+  grownUp?: boolean;
 }
 
 /** Two families stand side by side, and one phone looks at the other. A code is the only way: there is no search. */
@@ -114,7 +116,8 @@ function useLetter(friends: readonly FriendInfo[], onFound: (found: Found) => vo
     running.current = true;
     setNote(null);
     try {
-      if (!allowed && !(await mayGo(code))) return setNote({ text: t('common.error.parentOnly'), again: code });
+      if (!allowed && !(await mayGo(code)))
+        return tell({ text: t('common.error.parentOnly'), again: code, grownUp: true });
       setStep('sending');
       const friend = await services.net.call('POST /v1/friends', { body: { code } });
       onFound({ friend, outcome: outcomeOf(friend, friends) });
@@ -127,6 +130,9 @@ function useLetter(friends: readonly FriendInfo[], onFound: (found: Found) => vo
   }
   function refuse(why: Note): void {
     feel.softNo();
+    tell(why);
+  }
+  function tell(why: Note): void {
     AccessibilityInfo.announceForAccessibility(why.text);
     setNote(why);
   }
@@ -161,8 +167,8 @@ function Looking({ step, note, letter, onType }: LookingProps) {
         // the code was read already, and typing it finds no answer either
         note?.again ? (
           <Button
-            label={t('common.button.tryAgain')}
-            icon="sign-again"
+            label={t(note.grownUp ? 'common.button.askGrownUp' : 'common.button.tryAgain')}
+            icon={note.grownUp ? 'parents' : 'sign-again'}
             kind="secondary"
             wide
             onPress={() => letter(note.again!)}

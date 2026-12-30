@@ -35,7 +35,7 @@ export const t = {
     mark: 'The order is marked as refunded and leaves the revenue.',
     money: {
       apple: 'This does not move money. Apple pays back only what the family asks for at reportaproblem.apple.com.',
-      google: 'Check in the Google Play Console that the money has been paid back.',
+      google: 'This does not move money. Pay it back in the Google Play Console as well.',
       sandbox: 'This was a test purchase. No money is moved.',
     },
   },

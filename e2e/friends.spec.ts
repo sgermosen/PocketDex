@@ -182,6 +182,7 @@ test('a yes on the phone of a grown-up needs the grown-up, because a child often
     g.grownUp('yes');
     g.offline(true);
   });
+  await expect(at(mum, 'again')).toHaveAccessibleName(/^Ask your grown.up$/);
   await at(mum, 'again').click();
   await expect(at(mum, 'looking')).toContainText('The postman is asleep.');
   await mum.do((g) => {
