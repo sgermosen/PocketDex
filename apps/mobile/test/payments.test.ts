@@ -15,6 +15,8 @@ const giveBack = 'DELETE /v1/shop/orders/:id';
 class PretendStore implements StoreService {
   readonly provider = 'google' as const;
   readonly paid = new Map<string, PaidReceipt>();
+  /** Orders that our server has closed at Google before the phone could. */
+  readonly alreadyClosed = new Set<string>();
   outcome: 'paid' | 'cancelled' | 'pending' | 'failed' = 'paid';
   /** What the store charges, by offer id. */
   charges: Record<string, StorePrice> = {};
@@ -28,7 +30,10 @@ class PretendStore implements StoreService {
   pay(orderId: string): PaidReceipt {
     const receipt: PaidReceipt = {
       receipt: { provider: 'google', productId: ORDER.productId, purchaseToken: `token-${orderId}` },
-      finish: async () => void this.paid.delete(orderId),
+      finish: async () => {
+        if (this.alreadyClosed.has(orderId)) throw new Error('item-not-owned');
+        this.paid.delete(orderId);
+      },
     };
     this.paid.set(orderId, receipt);
     return receipt;
@@ -108,6 +113,20 @@ describe('the family store', () => {
       forPlayerId: 'player-1',
       provider: 'google',
     });
+  });
+
+  it('is delivered all the same when our server was faster at closing the payment', async () => {
+    store.alreadyClosed.add(ORDER.orderId);
+    expect(await payments.buy('keeper-pass-30', 'player-1', 'Buying')).toMatchObject({ status: 'delivered' });
+  });
+
+  it('lets no payment wait behind one that is closed already', async () => {
+    store.pay('order-0');
+    store.pay(ORDER.orderId);
+    store.alreadyClosed.add('order-0');
+    await payments.settle();
+    expect(phone.server.count(confirm)).toBe(2);
+    expect(store.paid.has(ORDER.orderId)).toBe(false);
   });
 
   it('says nothing when somebody changes their mind', async () => {

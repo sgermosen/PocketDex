@@ -1,0 +1,164 @@
+import type { ComponentRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { playFx } from '../../fx/index.ts';
+import { nav, useInFront } from '../../nav/index.ts';
+import { useGame, useSession } from '../../state/index.ts';
+import {
+  Button,
+  feel,
+  IconButton,
+  inSentences,
+  Loading,
+  Page,
+  progressOf,
+  READING_WIDTH,
+  rewardOf,
+  SPACE,
+  say,
+  useText,
+  useTheme,
+} from '../../ui/index.ts';
+import { JarCard, Letter, SeenLine, Unplugged } from './Cards.tsx';
+import { Doors } from './Doors.tsx';
+import { Jar } from './Jar.tsx';
+import { Table } from './Table.tsx';
+import { emptyChairs, jarOf, jarSize, layTable, nameCards, piecesIn, sittingAt, tableState } from './table.ts';
+
+/** On a lower phone the doors make room for the one big step. */
+const LOW = 640;
+/** So close to the edge of the phone the table may come: names need the width more than the paper does. */
+const EDGE = 4;
+
+/** Who is here, and what do we do together? A kitchen table with everybody around it, and a jar that all of them fill. */
+export function FamilyScreen() {
+  const t = useText();
+  const { language } = useTheme();
+  const { width: screen, height, fontScale } = useWindowDimensions();
+  const status = useSession((s) => s.status);
+  const problem = useSession((s) => s.problem);
+  const family = useSession((s) => s.family);
+  const role = useSession((s) => s.role);
+  const playerId = useSession((s) => s.playerId);
+  const approvals = useSession((s) => s.approvals.length);
+  const avatar = useGame((g) => g.player.profile.avatar);
+  const quests = useGame((g) => g.player.quests);
+  const content = useGame((g) => g.content);
+  const state = tableState({ status, problem, family });
+
+  const inFront = useInFront();
+  useEffect(() => {
+    // without a connection the table is as it was the last time, and nobody has to know
+    if (inFront)
+      void useSession
+        .getState()
+        .refresh()
+        .catch(() => undefined);
+  }, [inFront]);
+
+  const people = useMemo(() => sittingAt(family, playerId, avatar), [family, playerId, avatar]);
+  const width = Math.min(READING_WIDTH, screen - 2 * EDGE);
+  const count = people.length + emptyChairs(state);
+  const names = useMemo(() => {
+    const shown = people.map(({ nickname }) => (nickname === null ? t('family.you') : t.nickname(nickname)));
+    return nameCards(shown, count, width, fontScale);
+  }, [people, count, width, fontScale, t]);
+  const layout = useMemo(() => layTable(count, width, names), [count, width, names]);
+
+  const jar = useMemo(() => jarOf({ quests }, content), [quests, content]);
+  const full = jar?.full ?? false;
+  const glass = useRef<ComponentRef<typeof View>>(null);
+  function open(): void {
+    if (!jar?.full) return;
+    const result = useGame.getState().run({ type: 'quest.claim', id: jar.quest.id });
+    if (!result.ok) return feel.softNo();
+    // sound, note and flying rewards come by themselves
+    glass.current?.measureInWindow((x, y, w, h) => playFx('confetti', { at: { x: x + w / 2, y: y + h / 4 } }));
+    AccessibilityInfo.announceForAccessibility(
+      inSentences([t('family.jar.opened'), t.list(jar.quest.rewards.map((one) => rewardOf(one, content, t).label))]),
+    );
+  }
+  function touchJar(): void {
+    if (full) return open();
+    feel.tap();
+    const words =
+      jar && !jar.state.claimed
+        ? [jar.quest.text, t('family.jar.ours'), progressOf(jar.state.objective, jar.have, t).text]
+        : [t('family.jar.next')];
+    say({ text: inSentences(words), language });
+  }
+
+  const together = state === 'family' || state === 'loading';
+  const doors = together ? <Doors /> : null;
+  const crowded = full && height < LOW;
+  const big = full ? (
+    <Button label={t('family.jar.open')} icon="jar" size="big" wide onPress={open} feeling={null} testID="open-jar" />
+  ) : null;
+  return (
+    <Page
+      ground="paper"
+      title={family ? t.nickname(family.name) : t('family.title')}
+      action={
+        <IconButton
+          icon="parents"
+          label={t('family.grownUps')}
+          kind="quiet"
+          {...(approvals ? { badge: approvals } : {})}
+          onPress={() => nav.push('parents')}
+          testID="teacup"
+        />
+      }
+      footer={
+        big || (doors && !crowded) ? (
+          <>
+            {big}
+            {crowded ? null : doors}
+          </>
+        ) : undefined
+      }
+      testID="family"
+    >
+      <View style={[styles.kitchen, { width }]}>
+        <View style={styles.lamp} />
+        <Table
+          people={people}
+          layout={layout}
+          names={names}
+          width={width}
+          jar={
+            <View ref={glass} collapsable={false}>
+              <Jar
+                height={jarSize(width).height}
+                pieces={piecesIn(jar)}
+                full={full}
+                open={!jar || jar.state.claimed}
+                onPress={touchJar}
+              />
+            </View>
+          }
+        />
+      </View>
+      {state === 'loading' ? <Loading size={52} text={t('family.setting')} /> : null}
+      {state === 'away' || state === 'paused' ? <Unplugged state={state} role={role} /> : null}
+      <JarCard jar={jar} />
+      {crowded ? doors : null}
+      {state === 'guest' ? <Letter /> : null}
+      {role === 'kid' && status === 'signedIn' ? <SeenLine /> : null}
+    </Page>
+  );
+}
+
+const styles = StyleSheet.create({
+  kitchen: { alignSelf: 'center', marginTop: -SPACE.small },
+  /** The light of the kitchen lamp on the wall. */
+  lamp: {
+    position: 'absolute',
+    top: -90,
+    left: '-6%',
+    right: '-6%',
+    bottom: -40,
+    pointerEvents: 'none',
+    backgroundImage:
+      'radial-gradient(circle at 50% 40%, rgba(255,214,130,0.9) 0%, rgba(255,226,165,0.55) 45%, rgba(255,247,230,0) 72%)',
+  },
+});

@@ -97,7 +97,9 @@ export function createPayments({ net, store, game, write, mayBuy, confirm, timer
       );
       if (order.status !== 'granted' && order.status !== 'refunded') return { status: 'checking' };
       // only now: a payment that is not finished comes back by itself, and after three days Google returns the money
-      await paid.finish();
+      // our server also tells Google, and is often faster: then there is nothing left to finish, and the phone hears a no.
+      // A payment that is really still open comes back through unfinished()
+      await paid.finish().catch(() => undefined);
       return { status: 'delivered', order };
     } catch (error) {
       if (!(error instanceof NetError)) throw error;

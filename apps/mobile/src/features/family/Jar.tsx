@@ -110,7 +110,7 @@ export function Jar({ height, pieces, full, open, onPress }: JarProps) {
               strokeLinejoin="round"
             />
             <Path d="M20 4H72Q77 4 77 9V11Q77 15 72 15H20Q15 15 15 11V9Q15 4 20 4Z" fill="#ef7d6c" />
-            <Path d="M21 7.500H60" stroke="#ffc9bd" strokeWidth={2.6} strokeLinecap="round" />
+            <Path d="M21 7.5H60" stroke="#ffc9bd" strokeWidth={2.6} strokeLinecap="round" />
             <Path
               d="M20 4H72Q77 4 77 9V11Q77 15 72 15H20Q15 15 15 11V9Q15 4 20 4Z"
               fill="none"
