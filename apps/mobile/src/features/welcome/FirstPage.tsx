@@ -95,7 +95,7 @@ export function FirstPage({ species, onTalk }: FirstPageProps) {
               <Stuck after={STICK_MS} size={sticker}>
                 <Portrait species={species} size={sticker} element />
               </Stuck>
-              <Words kind={narrow ? 'strong' : 'story'} style={[!crowded && styles.words]} onPress={read}>
+              <Words kind={narrow ? 'strong' : 'story'} style={crowded ? undefined : styles.words} onPress={read}>
                 {species.moment}
               </Words>
             </View>

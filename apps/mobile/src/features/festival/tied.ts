@@ -1,7 +1,7 @@
 /** Does not break a line where it stands. */
 const HELD = '\u00a0';
-/** With the largest letters on a narrow phone a longer piece would not fit into a line, and all letters would have to become smaller for it. */
-const LONGEST = 11;
+/** With the largest letters on a narrow phone a longer piece might not fit into a line, and all letters would have to become smaller for it. */
+const LONGEST = 12;
 
 /** The short first word of a new sentence or a word of one letter, and the word behind it. Before the very first word nothing can stand. */
 const SMALL = /(?<=[.:!?…] )[¡¿]?\p{L}{1,3} (?:\p{L} )*\S+|(?<= )(?:\p{L} )+\S+/gu;

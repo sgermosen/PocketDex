@@ -125,8 +125,9 @@ file per festival), `life.ts` says how their parts move. A new festival: `docs/g
 - *`use-guide.ts` has moved from the board of quests into the kit* (`useGuide`): both screens lead the eye in the same way. It looks once more after 0.65 s: when a phone was folded before, the list holds its place against every change of size for half a second
   (`same-place.ts`, T-104), and the next present stayed half under the button. It leads again only when nothing has moved the list since, so it never works against a finger.
 - *The words in the middle of the paper are set as a printer does it* (`Printed`): lines of about the same length, and none ends with a word of one letter or with the short first word of a sentence ("Eso | sí", "igual. Y | donde").
-- *Ties are short, eleven characters at the most, and never stand before the first word of a text* (`tied.ts`): a longer piece does not fit into a line for whoever needs large letters, and then all letters of the text shrink for it. "Los Guardafaroles"
-  did that on the smallest phone in Spanish. Found by the tool that lays a screen out as a phone does (T-099). The last two short words stay together, too, also on the card: no "hat." alone in a line.
+- *Ties are short, twelve characters at the most, and never stand before the first word of a text* (`tied.ts`): a longer piece does not fit into a line for whoever needs large letters, and then all letters of the text shrink for it. "Los Guardafaroles"
+  did that on the smallest phone in Spanish. Found by the tool that lays a screen out as a phone does (T-099). Twelve was measured with the real typefaces: the widest piece of all 288 texts fills 93 % of its line there. As many of the last words as fit into twelve
+  stay together, too, also on the card: no "hat." or "snail." alone in a line.
 - *With large letters the ticket has its picture above the words* and tears across: "Guardafaroles" needs the whole line then.
 - *The road keeps 16 points from the side where it turns:* before, up to four points of its outline were cut off, everywhere. Found by taking every poster twice, once with nothing cut (`svg { overflow: visible }`), and comparing.
 - *What comes in from outside of a picture ends at the ragged edge of the print, never a little before or behind it.* Two arms and a stick did. A test looks at every line of all twelve.

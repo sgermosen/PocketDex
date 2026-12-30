@@ -10,6 +10,7 @@ import { isRefused, useJoining } from './joining.tsx';
 import type { Answer, Face } from './pairing.ts';
 import { hasFound, joinStep, seated } from './pairing.ts';
 import { Leaf, Letters, Note, useRoomFor, wait } from './parts.tsx';
+import type { LastCode } from './ReadCode.tsx';
 import { ReadCode } from './ReadCode.tsx';
 
 /** The phone that comes to the table. A code does not say for whom it is, so the first question saves one of the few tries. */
@@ -21,7 +22,8 @@ export function JoinFamilyScreen({ params }: { params: Screens['joinFamily'] }) 
   const [code, setCode] = useState<string | null>(params?.code ?? null);
   const [byHand, setByHand] = useState(false);
   const [typed, setTyped] = useState('');
-  const [refused, setRefused] = useState<string | null>(null);
+  /** The same code can be wrong for a child and right for a grown-up. */
+  const [last, setLast] = useState<(LastCode & { step: Answer }) | null>(null);
   const { now, join, choose, forget } = useJoining();
 
   if (now.at === 'faces')
@@ -32,7 +34,10 @@ export function JoinFamilyScreen({ params }: { params: Screens['joinFamily'] }) 
   if (step === 'seated') return <Seated />;
 
   /** To the page of the account: that is where an address and a password belong. */
-  const asGrownUp = (invitation: string): void => nav.push('account', { step: 'register', code: invitation });
+  const asGrownUp = (invitation: string): void => {
+    setLast({ step: 'grownUp', code: invitation, refused: false });
+    nav.push('account', { step: 'register', code: invitation });
+  };
   if (step === 'who')
     return (
       <WhoPlaysHere
@@ -48,6 +53,7 @@ export function JoinFamilyScreen({ params }: { params: Screens['joinFamily'] }) 
     onByHand: setByHand,
     typed,
     onTyped: setTyped,
+    last: last?.step === step ? last : null,
   };
   if (step === 'grownUp')
     return (
@@ -61,7 +67,7 @@ export function JoinFamilyScreen({ params }: { params: Screens['joinFamily'] }) 
         />
       </ReadCode>
     );
-  if (!code) return <ReadCode {...reading} refused={refused} onCode={setCode} again={status !== 'guest'} />;
+  if (!code) return <ReadCode {...reading} onCode={setCode} again={status !== 'guest'} />;
   return (
     <IsItRight
       code={code}
@@ -69,7 +75,7 @@ export function JoinFamilyScreen({ params }: { params: Screens['joinFamily'] }) 
       now={now}
       onJoin={() => void join(code)}
       onOther={() => {
-        if (isRefused(now)) setRefused(code);
+        setLast({ step: 'child', code, refused: isRefused(now) });
         forget();
         setCode(null);
       }}

@@ -77,6 +77,20 @@ async function open(game: Game): Promise<void> {
     .toBe(false);
   await game.settled();
 }
+/** The eye was led to a present: the whole card can be seen, and it ends above the button that takes it. */
+async function inSight(game: Game, card: string): Promise<void> {
+  await expect
+    .poll(
+      async () => {
+        const [it, button] = await Promise.all(
+          [card, 'collect'].map((id) => game.page.getByTestId(id).last().boundingBox()),
+        );
+        return it && button ? it.y >= 0 && it.y + it.height < button.y : null;
+      },
+      { message: `${card} ends above the button` },
+    )
+    .toBe(true);
+}
 const player = async (game: Game) => (await game.state()).player;
 const sounds = (game: Game) => game.do((g) => g.diary().sounds);
 const COLLECT = /^Collect$/;
@@ -146,9 +160,13 @@ test('every full task has its present, and one touch takes one of them', async (
   await game.do((g) => g.festival('ice-pop-parade'));
   await seenBefore(game, 'ice-pop-parade');
   await walked(game, ['collected', 'full', 1, 'full', 'collected']);
-  await open(game);
-  // the eye is led to the present, also on the smallest phone
-  await expect(game.page.getByTestId('card-pp-2')).toBeInViewport({ ratio: 0.99 });
+  // the eye is led to the present, also on the smallest phone. Spanish needs more lines, so its card is higher
+  for (const locale of ['es', 'en'] as const) {
+    await game.do((g, language) => g.stores.device.getState().change({ locale: language }), locale);
+    await open(game);
+    await inSight(game, 'card-pp-2');
+    if (locale === 'es') await game.do((g) => g.nav.back());
+  }
   await game.picture('present', { also: ['phone', 'tablet'] });
 
   const { buttons } = (await player(game)).wallet;
@@ -157,7 +175,7 @@ test('every full task has its present, and one touch takes one of them', async (
   expect((await player(game)).wallet.buttons).toBe(buttons + 80);
   await expect(game.text(/^Done$/)).toBeVisible();
   // then the next one shows itself, and the card is as good as the button
-  await expect(game.page.getByTestId('card-pp-4')).toBeInViewport({ ratio: 0.99 });
+  await inSight(game, 'card-pp-4');
   await game.picture('present-to-wear', { also: ['phone', 'tablet'] });
   await game.page.getByTestId('card-pp-4').click();
   expect((await player(game)).wallet.buttons).toBe(buttons + 80 + 120);

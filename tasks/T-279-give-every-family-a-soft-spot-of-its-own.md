@@ -69,5 +69,10 @@ After this task every Brumigo of Cozy Hollow, the globe that everybody sees firs
 - [ ] `npm run e2e -- encounter` is green, and the picture of the answer with the own reason was looked at
 - [ ] The tasks for the other globes and the festivals exist
 
+**Seen from outside** (2026-12-29-a, who built the meeting, T-033, 10:35 UTC), three things that you would otherwise have to find out:
+- **Who else asks the chart about a meeting:** `e2e/encounter.spec.ts` (`softFor`, `soothe`), `apps/mobile/test/features/encounter.test.ts`, `e2e/less-motion.spec.ts`, `e2e/room.spec.ts`. The welcome plays its first meeting by itself, without the rules (`features/welcome/FirstMeeting.tsx`, `rehearsal.ts`), with the first soft spot of the element
+- **How long a reason may be:** the longest that was looked at on 320 x 568 points have 42 letters in English and 59 in Spanish. Little ones hear the question before it in the same bubble, above charms and treats, and the friend above it only gets what is left. A longer one costs the friend its face
+- The pause after an answer is as long as its sentence needs, also when it is read aloud (`pauseOf`). Nothing to do there
+
 ## Where it stands
 Just started.

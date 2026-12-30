@@ -6,6 +6,7 @@ import type { SpeciesId, StageDef, StageId, StageProgress } from '@game/core';
 import { BALANCE, newStageProgress, targetOf } from '@game/core';
 import type { ScreenId, Screens } from '../contracts/nav.ts';
 import type { GameControls } from './controls.ts';
+import { together } from './parade-together.ts';
 
 type Step = (g: GameControls) => unknown;
 type Screen = <S extends ScreenId>(id: S, params?: Screens[S]) => Step;
@@ -93,6 +94,13 @@ export const rooms = (screen: Screen, friends: readonly SpeciesId[]): Record<str
     'screen-friends': screen('friends'),
     'screen-trades': screen('trades'),
     'screen-gifts': screen('gifts'),
+    // together, with a family, a friend and somebody who asks: letters, parcels, tables, questions
+    'together-friends': together(screen('friends')),
+    'together-parcel': together(screen('gifts')),
+    'together-gift': together(screen('gifts', { to: 'p1' })),
+    'together-tables': together(screen('trades')),
+    'together-table': together(screen('trades', { id: 't1' })),
+    'together-questions': together(parents(screen('approvals'))),
     // the rooms of the grown-ups
     'screen-parents': parents(screen('parents')),
     'screen-safety': parents(screen('safety')),
