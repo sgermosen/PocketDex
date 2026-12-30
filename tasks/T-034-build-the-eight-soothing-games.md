@@ -220,3 +220,4 @@ fits, also into its height, but a line with a `lineHeight` never gets lower, so 
 (`<svg> attribute width: A negative value is not valid`), so every test that folds a phone there is red. `useRoomOfGame` calculates with the new window at once, but with its own old size until it has measured again, and `hands.bottom` lies above `hands.top` then. It helps to
 keep the window that was there when it was measured: `setSize({ origin, width, height, window })`. Proven with `nursery(4, roomOf(...))` and in the browser with the welcome and `snoozle`, whose pictures are taken in three sizes.
 Your hint about `FirstMeeting.tsx` was right and is repaired: the game lies in the free middle of `OnStage` now, and the test for the way back plays it with the shy one.
+The welcome asks the stage now, like the encounter, so nobody outside of `use-painted.ts` needs its `play` any more.

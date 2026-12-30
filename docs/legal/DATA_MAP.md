@@ -120,7 +120,7 @@ Friends, questions, gifts and trades are built, playing on several phones not ye
 | Data | Field | Why | Basis | Kept | Sees |
 |---|---|---|---|---|---|
 | Purchases on or off, monthly limit | `families.purchases`, `cap_cents`, `next_cap_*` | Protection | C | Profile | Parents |
-| Order: product, price, times, state, who ordered, for whom | `orders` | Deliver, refund, taxes | C, L | 10 years in the code. Must be the same as `{{RECEIPT_YEARS}}` | Parents, support |
+| Order: product, price, times, state with a note of our server (why nothing was delivered, who has paid it back), who ordered, for whom | `orders` | Deliver, refund, taxes | C, L | 10 years in the code. Must be the same as `{{RECEIPT_YEARS}}` | Parents, support |
 | Receipt of the store. No card, no name | `orders.receipt_enc` (encrypted) | Proof, refund | C, L | Deleted with the family, or with the grown-up who has paid | Nobody |
 | Number of the payment | `orders.transaction_id` | A receipt works only once, taxes | I, L | Like the order. Stays without a link when the family is deleted | Own export |
 
