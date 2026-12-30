@@ -128,8 +128,9 @@ Apps that you build yourself have no proof of Apple or Google that belongs to th
 sh infra/stack.sh staging exec server game create-admin you@example.com          # production: exec server-1
 ```
 
-It prints a password that works once. Log in at `/admin/`, choose a new password and scan the code with an authenticator app. Everybody else is invited in the console,
-page _Staff_, each with the smallest role that is enough. The same command lets you in again when nobody can log in any more.
+It prints a one-time password that is good for seven days. Log in at `/admin/`, choose your own password, scan the code with an authenticator app and keep the ten recovery
+codes on paper. Everybody else is invited in the console, page _Staff_, each with the smallest role that is enough; their one-time passwords also wait for seven days.
+Nobody can log in any more? The same command makes a new one-time password, unlinks the old app and makes you an owner.
 
 **2.5 Real maps**
 

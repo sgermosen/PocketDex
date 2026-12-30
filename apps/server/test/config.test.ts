@@ -1,6 +1,8 @@
 /** The server starts on a laptop with nothing at all, and nowhere else with anything less than a real configuration. */
+import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseEnv } from 'node:util';
 import { describe, expect, it } from 'vitest';
@@ -98,6 +100,7 @@ describe('on a laptop', () => {
 });
 
 describe('who runs the game', () => {
+  const names = ['OPERATOR_NAME', 'OPERATOR_ADDRESS', 'OPERATOR_PHONE', 'PRIVACY_EMAIL'];
   const file = (address: string): string =>
     `OPERATOR_NAME=Ada Otter\nOPERATOR_ADDRESS=${address}\nOPERATOR_PHONE=+1 555 0100\nPRIVACY_EMAIL=privacy@mirabrilla.test\n`;
 
@@ -107,17 +110,40 @@ describe('who runs the game', () => {
     );
   });
 
-  it.each(['OPERATOR_NAME', 'OPERATOR_ADDRESS', 'OPERATOR_PHONE', 'PRIVACY_EMAIL'])(
-    'is not told by halves: %s',
-    (name) => {
-      expect(loadConfig({ ...parseEnv(file('Lantern Lane 5')), [name]: '' }).operator).toBeNull();
-    },
-  );
+  it.each(names)('is not told by halves: %s', (name) => {
+    expect(loadConfig({ ...parseEnv(file('Lantern Lane 5')), [name]: '' }).operator).toBeNull();
+  });
 
   it('cannot be anything else than one line and an address for letters', () => {
     expect(
       problems({ OPERATOR_NAME: 'Ada\nOtter', PRIVACY_EMAIL: 'write to Ada' }).map((p) => p.split(':')[0]),
     ).toEqual(['OPERATOR_NAME', 'PRIVACY_EMAIL']);
+  });
+
+  it('reaches the production server one by one, because MAIL_PROVIDER of the same file is a company', () => {
+    const compose = readFileSync(join(projectRoot(), 'infra/compose.production.yml'), 'utf8');
+    for (const name of names) expect(compose).toContain(`    ${name}: \${${name}:-}\n`);
+    expect(compose).toContain('    MAIL_PROVIDER: smtp\n');
+    expect(compose).not.toMatch(/env_file:.*operator/);
+  });
+
+  it('is read before the settings of the stage, and only when the file is there', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'stack-'));
+    try {
+      cpSync(join(projectRoot(), 'infra/stack.sh'), join(folder, 'stack.sh'));
+      writeFileSync(join(folder, 'docker'), '#!/bin/sh\necho "$@"\n', { mode: 0o755 });
+      writeFileSync(join(folder, 'production.env'), '');
+      const run = (): string =>
+        execFileSync('sh', [join(folder, 'stack.sh'), 'production', 'ps'], {
+          env: { PATH: `${folder}:${process.env.PATH}` },
+          encoding: 'utf8',
+        }).trim();
+      expect(run()).toBe('compose --env-file production.env -f compose.production.yml ps');
+      writeFileSync(join(folder, 'operator.env'), file('Lantern Lane 5'));
+      expect(run()).toBe('compose --env-file operator.env --env-file production.env -f compose.production.yml ps');
+    } finally {
+      rmSync(folder, { recursive: true });
+    }
   });
 });
 

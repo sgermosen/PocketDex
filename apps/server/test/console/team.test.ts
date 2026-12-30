@@ -313,6 +313,13 @@ describe('the command line', () => {
       });
     }));
 
+  it('can also change somebody who is no owner before there is one', () =>
+    office(async (world) => {
+      const { email } = await colleague(world, 'editor');
+      await world.services.staff.add({ email, role: 'viewer' }, 'server command');
+      expect(await world.db.query('SELECT role FROM staff')).toEqual([{ role: 'viewer' }]);
+    }));
+
   it('makes one account, also when it is started twice at the same moment', () =>
     office(async (world) => {
       const { staff } = world.services;

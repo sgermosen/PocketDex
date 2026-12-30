@@ -54,7 +54,10 @@ route, the privacy guard, the schemas and, for all `PROOF_ROUTES`, the integrity
 - Use `z.strictObject`, and a maximum for every text, list and number. Without a `params` schema `:id` must be a UUID.
 - **Whatever can be guessed**, such as a code or a password, runs inside `attempts.guess([[key, { max, windowS }]], attempt)`: wrong
   guesses are counted in the database for all processes, and a hundred at the same moment count as a hundred.
-- **The console** brings its own session: `access` may be a function `(signed, network) => Promise<YourSession>`.
+- **The console** brings its own session: `access: services.staff.guard`, and `session` is `{ id, staffId, email, role }`. Which role a route
+  needs stands only in `ADMIN_ACCESS` in core; `test/console/access.test.ts` tries every new route with every role by itself.
+  Any `access` may be such a function: `(signed, network, route) => Promise<{ id, ... }>`. Beside it limits count by `session` (this `id`) or by
+  `network`; one that would count nothing is refused when the server starts.
 - `reply` is there for headers and streams; return it when you have sent something yourself. `app` is there for WebSockets.
 
 ## Change a player
@@ -100,7 +103,8 @@ gives it the next version and tells everybody. Never import `@game/content` dire
 | Sealed columns | `services.sealedColumns.push({ table, id, column, context })`: otherwise a new `DATA_KEYS` entry never reaches them |
 | Background work | `services.jobs.add({ name, everyMs, run })`; only one process runs it. It can be cut off at any time |
 | Yes of a grown-up | `approvals.desks.set('trade', { describe, lock, decide })`, then `approvals.ask(t, { kid, kind, subject })` while you hold the family and the players. The list, the number in `GET /v1/me` and the mail come by themselves |
-| Console accounts | set `services.staff`: `create-admin` uses it |
+| Console accounts | `services.staff`. What remembers a colleague keeps the id, never the address: `addressesOf` in `services/staff-table.ts` puts it in while somebody reads |
+| What a colleague does | `services.audit.write(t, { staff: session.staffId }, 'player.suspend', playerId, { reason })` in the transaction of the change: an error takes both back. Ids only. The words for a new action go into `ACTIONS` in `apps/admin/src/lib/audit.ts` |
 | Suspicion | `signal(t, playerId, rule, detail, now)`; rules and points in `services/signals.ts`. It never blocks anybody |
 
 ## Decided for everything between families
@@ -126,6 +130,8 @@ const kid = await world.kid(parent);
 await kid.ok('POST /v1/player/sync', { body: { rev, commands: kid.queue([{ type: 'tick', activeMs: 0 }]) } });
 const answer = await kid.call('GET /v1/shop/orders');   // answer.status, answer.error
 await parent.call('GET /v1/me', { nonce: 'used-before' });   // everything about a request can be forged
+const mia = await colleague(world, 'support');               // test/support/staff.ts: signed in to the console, with an authenticator app
+await mia.phone.ok('GET /admin/api/players');
 ```
 
 `TEST_DATABASE_URL=postgres://user@localhost/postgres npx vitest run --project server --maxWorkers=2` runs the same tests on a real

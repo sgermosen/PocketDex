@@ -35,7 +35,7 @@ export const familyRoutes: Area = ({ router, services }) => {
         family,
         // a higher limit counts from the first second; the copy in the state follows a few minutes later
         safety: { ...row.state.safety, purchases, monthlyCapCents },
-        emailVerified: !account || (await families.isVerified(db, session.playerId)),
+        emailVerified: account?.verified ?? true,
         friendCode: row.friendCode,
         pendingApprovals: await services.pendingApprovals(session),
         ...(account ? { email: account.email } : {}),

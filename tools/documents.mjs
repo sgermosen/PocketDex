@@ -12,34 +12,38 @@ const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
 /** `src/x.ts` may be in any package. Only what begins at the root says exactly which file is meant. */
 const FROM_THE_ROOT = /^(?:apps|packages|docs|infra|tools|tasks|e2e|\.github)\//;
-/** Stands for many files, or for a word that somebody fills in later: `docs/guides/*.md`, `<globe>.ts`, {{WEBSITE}}. */
+/** Stands for many files, or for a word that somebody fills in: `docs/guides/*.md`, `<globe>.ts`, {{WEBSITE}}. */
 const PLACEHOLDER = /[*<{…]/;
 /** A task may bring a new command or file. A page of the journal tells what was true on its day. */
 const TASK_OR_PAGE = /^tasks\/T-|^docs\/journal\/\d/;
 
 const FENCE = /^\s*(`{3,}|~{3,})/;
-const CODE = /(?<!`)(`+)(?!`)((?:(?!\n\s*\n)[^])+?)(?<!`)\1(?!`)/g;
-const LINK = /\]\(\s*<?([^)\s>]+)|^\[[^\]]+\]:\s+<?([^\s>]+)/gm;
+/** Between backticks, also over the end of a line, but never over an empty one. */
+const CODE = /(?<!`)(`+)(?!`)((?:(?!\n\s*\n)[\s\S])+?)(?<!`)\1(?!`)/g;
+const LINK = /\]\(\s*([^)\s]+)|^\[[^\]]+\]:\s+(\S+)/gm;
 const COMMAND = /\bnpm run\s([^\n`|;&]*)/g;
 
-/** Empties a part without moving what comes after it: the numbers of the lines stay right. */
+/** Empties a part without moving what comes after it, so that the numbers of the lines stay right. */
 const blank = (text) => text.replace(/[^\n]/g, ' ');
 
 function withoutFences(text) {
   let open = '';
-  return text
-    .split('\n')
-    .map((line) => {
-      const mark = FENCE.exec(line)?.[1] ?? '';
-      if (open) {
-        if (mark.startsWith(open)) open = '';
-        return '';
-      }
+  const lines = text.split('\n').map((line) => {
+    const mark = FENCE.exec(line)?.[1] ?? '';
+    if (!open) {
       open = mark;
-      return open ? '' : line;
-    })
-    .join('\n');
+      return mark ? blank(line) : line;
+    }
+    if (mark.startsWith(open)) open = '';
+    return blank(line);
+  });
+  return lines.join('\n');
 }
+
+const linksIn = (visible) =>
+  [...visible.replace(CODE, blank).matchAll(LINK)]
+    .map(({ index, 1: inside, 2: below }) => ({ at: index, link: inside ?? below }))
+    .filter(({ link }) => !/^[a-z][\w+.-]*:/i.test(link) && !PLACEHOLDER.test(link));
 
 /** The name that GitHub gives to a heading. */
 const nameOf = (heading) =>
@@ -50,29 +54,45 @@ const nameOf = (heading) =>
     .replace(/[^\p{L}\p{M}\p{Nd}\p{Pc} -]/gu, '')
     .replaceAll(' ', '-');
 
-/** Everything in a document that a link can point to. */
-function goals(text) {
-  const names = new Set([...text.matchAll(/<a (?:id|name)="([^"]+)"/g)].map(([, id]) => id));
+/** Every place in a document that a link can name. */
+function placesIn(text) {
+  const names = new Set();
   for (const [, heading] of withoutFences(text).matchAll(/^#{1,6} (.+)$/gm)) {
     const name = nameOf(heading);
     let own = name;
     for (let n = 1; names.has(own); n++) own = `${name}-${n}`;
     names.add(own);
   }
+  for (const [, id] of text.matchAll(/<a id="([^"]+)"/g)) names.add(id);
   return names;
 }
 
-/** What stands behind `npm run`: the name of the script, and the package when one is named. */
+/** What stands behind `npm run`: the name of a script, and its package when one is named. */
 function commandOf(words) {
-  let name;
-  let place;
+  let name = '';
+  let owner = '';
   for (let i = 0; i < words.length && words[i] !== '--' && words[i] !== '#'; i++) {
     const [option, value] = words[i].split('=');
-    if (option === '-w' || option === '--workspace') place = value ?? words[++i];
-    else if (!option.startsWith('-')) name ??= words[i].replace(/[.,:!?)]+$/, '');
+    if (option === '-w' || option === '--workspace') owner = value ?? words[++i];
+    else if (!option.startsWith('-')) name ||= words[i].replace(/[.,:!?)]+$/, '');
   }
-  return { name, place };
+  return { name, owner };
 }
+
+const commandsIn = (text) =>
+  [...text.matchAll(COMMAND)]
+    .map(({ index, 1: words }) => ({ at: index, ...commandOf(words.trim().split(/\s+/)) }))
+    .filter(({ name }) => name && !PLACEHOLDER.test(name));
+
+const pathsIn = (visible) =>
+  [...visible.matchAll(CODE)].flatMap(({ index, 1: mark, 2: code }) =>
+    [...code.matchAll(/\S+/g)]
+      .filter(([word]) => FROM_THE_ROOT.test(word) && !PLACEHOLDER.test(word))
+      .map(({ index: at, 0: word }) => ({
+        at: index + mark.length + at,
+        path: word.replace(/[:#].*$/, '').replace(/[.,;)/]+$/, ''),
+      })),
+  );
 
 /** Keeps every answer: a document is read once, however many links lead to it. */
 function once(ask) {
@@ -84,63 +104,52 @@ function once(ask) {
 }
 
 /**
- * files: the documents, seen from the root. read(file), exists(path): their text, and whether something is there.
- * ignored(paths): those of them that git ignores, such as settings and built things. They are missing in a fresh copy.
- * scripts: the names of the scripts of the root (''), and of each package by its name and by its folder.
+ * files: the documents, seen from the root. read(file) and exists(path): their text, and whether something is there.
+ * ignored(paths): those that git ignores, such as settings and built things. A fresh copy does not have them.
+ * scripts: the names of all scripts of the root (''), and of every package under its name and under its folder.
  */
 export function documentProblems({ files, read, exists, ignored, scripts }) {
   const textOf = once(read);
-  const goalsOf = once((file) => goals(textOf(file)));
+  const placesOf = once((file) => placesIn(textOf(file)));
   const found = [];
 
   for (const file of files) {
     const text = textOf(file);
     const visible = withoutFences(text);
-    const prose = visible.replace(CODE, blank);
-    const bad = (at, message, path) =>
-      found.push({ file, line: text.slice(0, at).split('\n').length, message, path });
+    const bad = (at, message, path) => found.push({ file, line: text.slice(0, at).split('\n').length, message, path });
 
-    for (const { index, 1: inline, 2: below } of prose.matchAll(LINK)) {
-      const link = inline ?? below;
-      if (/^[a-z][a-z\d+.-]*:/i.test(link) || PLACEHOLDER.test(link)) continue;
-      const [to, goal] = link.split('#');
-      const path = to ? join(to.startsWith('/') ? '' : dirname(file), decodeURI(to)) : file;
-      if (!exists(path)) bad(index, `the link to "${to}" leads nowhere`);
-      else if (goal && path.endsWith('.md') && !goalsOf(path).has(goal)) bad(index, `"${path}" has no heading "#${goal}"`);
+    for (const { at, link } of linksIn(visible)) {
+      const [to, place] = decodeURI(link).split('#');
+      const path = to.startsWith('/') ? to.slice(1) : to ? join(dirname(file), to) : file;
+      if (!exists(path)) bad(at, `the link to "${to}" leads nowhere`);
+      else if (place && path.endsWith('.md') && !placesOf(path).has(place))
+        bad(at, `${path} has no heading "#${place}"`);
     }
     if (TASK_OR_PAGE.test(file)) continue;
 
-    const home = file.split('/').slice(0, 2).join('/');
-    for (const { index, 1: words } of text.matchAll(COMMAND)) {
-      const { name, place = '' } = commandOf(words.trim().split(/\s+/));
-      if (!name || PLACEHOLDER.test(name)) continue;
-      if (!scripts[place]) bad(index, `there is no package "${place}"`);
-      else if (![...scripts[place], ...(place ? [] : (scripts[home] ?? []))].includes(name))
-        bad(index, `there is no script "${name}"${place && ` in ${place}`}`);
+    const folder = file.split('/').slice(0, 2).join('/');
+    for (const { at, name, owner } of commandsIn(text)) {
+      const owners = owner ? [owner] : ['', folder];
+      if (owner && !scripts[owner]) bad(at, `there is no package "${owner}"`);
+      else if (!owners.some((one) => scripts[one]?.includes(name)))
+        bad(at, `there is no script "${name}"${owner && ` in ${owner}`}`);
     }
-
-    for (const { index, 2: code } of visible.matchAll(CODE)) {
-      for (const { index: at, 0: word } of code.matchAll(/\S+/g)) {
-        const path = word.replace(/[.,:;)]+$/, '').replace(/:\d+(?:-\d+)?$/, '');
-        if (FROM_THE_ROOT.test(path) && !PLACEHOLDER.test(path) && !exists(path))
-          bad(index + at, `there is no "${path}"`, path.replace(/\/$/, ''));
-      }
-    }
+    for (const { at, path } of pathsIn(visible)) if (!exists(path)) bad(at, `there is no "${path}"`, path);
   }
 
-  const fine = new Set(ignored(found.filter(({ path }) => path).map(({ path }) => path)));
+  const fine = new Set(ignored(found.flatMap(({ path }) => path ?? [])));
   return found
-    .filter(({ path }) => !path || !fine.has(path))
+    .filter(({ path }) => !fine.has(path))
     .sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line)
     .map(({ file, line, message }) => `${file}:${line} ${message}`);
 }
 
-/** This repository, as `documentProblems` wants to know it. */
+/** This repository, in the form that `documentProblems` asks for. */
 export function repository(root = ROOT) {
   const git = gitIn(root);
   const exists = (path) => existsSync(join(root, path));
   const read = (path) => readFileSync(join(root, path), 'utf8');
-  // also what is new: whoever writes a document hears about a mistake before it is pushed
+  // with the new ones: whoever writes a document hears about a mistake before it is pushed
   const files = git('ls-files', '--cached', '--others', '--exclude-standard', '*.md', '*package.json')
     .split('\n')
     .filter(exists);
@@ -149,16 +158,15 @@ export function repository(root = ROOT) {
   for (const file of files.filter((path) => path.endsWith('package.json'))) {
     const { name, scripts: own = {} } = JSON.parse(read(file));
     const folder = dirname(file);
-    scripts[folder === '.' ? '' : folder] = Object.keys(own);
-    if (folder !== '.') scripts[name] = Object.keys(own);
+    for (const owner of folder === '.' ? [''] : [name, folder]) scripts[owner] = Object.keys(own);
   }
 
   function ignored(paths) {
     if (!paths.length) return [];
     try {
-      // a folder that is not there is only recognised with a stroke at its end
-      const named = git('check-ignore', '--', ...paths.flatMap((path) => [path, `${path}/`]));
-      return named.split('\n').map((path) => path.replace(/\/$/, ''));
+      // git recognises an ignored folder that is not there only by a stroke at its end
+      const answer = git('check-ignore', '--', ...paths.flatMap((path) => [path, `${path}/`]));
+      return answer.split('\n').map((path) => path.replace(/\/$/, ''));
     } catch {
       return []; // this is how git says "none of them"
     }

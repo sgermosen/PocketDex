@@ -94,7 +94,7 @@ export function QuestsScreen() {
           <Animated.View layout={GLIDE}>
             <ButtonCard stitches={board.stitches} full={moment === 'full'} />
           </Animated.View>
-          {next ? (
+          {next && moment !== 'full' ? (
             <Button
               label={t('quests.collect')}
               hint={next.quest.title}
@@ -105,7 +105,7 @@ export function QuestsScreen() {
               testID="collect"
             />
           ) : moment ? (
-            // keeps the place for as long as a button is sewn on: nothing slides away under the eyes
+            // as high as the button: nothing slides away while a button is sewn on, and a full card gets its feast
             <View style={styles.did}>
               <Icon name="sign-check" size={34} color={colours.good} />
               <Words kind="buttonBig" color="good">

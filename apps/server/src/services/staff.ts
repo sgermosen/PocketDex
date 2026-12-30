@@ -270,6 +270,6 @@ export class Staff {
 /** Without an owner nobody could invite or help anybody any more. `owners` are locked. */
 function needOwner(owners: readonly string[], person: StaffRow, change: Change): void {
   const { role = person.role, disabled = person.disabled } = change;
-  const stays = role === 'owner' && !disabled;
-  if (!stays && owners.every((id) => id === person.id)) throw refuse('conflict', 'The last owner has to stay');
+  const leaves = owners.includes(person.id) && (role !== 'owner' || disabled);
+  if (leaves && owners.length === 1) throw refuse('conflict', 'The last owner has to stay');
 }

@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: M
 area: ops
-status: open
+status: taken
+since: 2026-12-30 00:08
+by: 2026-12-29-a
 needs: [T-019]
 files: [.github/workflows/containers.yml, infra/packs.mjs (new), infra/smoke.mjs, infra/check.sh, tools/test/packs.test.ts (new), docs/DEPLOYMENT.md, infra/README.md]
 verify: npx vitest run --project tools packs && node --check infra/smoke.mjs && sh -n infra/check.sh
@@ -67,3 +69,6 @@ every check calls an empty shelf "well". A family that wakes its second globe in
 - [ ] A run for a tag is green, and `docker run --rm --entrypoint ls IMAGE build/assets` shows `manifest.json`, `creatures` and `props`
 - [ ] `docs/DEPLOYMENT.md` and `infra/README.md` say where the packs come from and what happens on the way back
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.

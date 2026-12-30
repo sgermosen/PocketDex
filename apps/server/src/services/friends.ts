@@ -233,18 +233,24 @@ export class Friends {
       if (!relative) throw refuse('code');
       return relative;
     }
+    const write = () =>
+      db.tx(async (t) => {
+        const pair = await this.hold(t, session, other.id);
+        if (!pair || pair[OTHER[pair.side]].suspended) throw refuse('code');
+        return { isNew: !pair.friendship, view: await this.say(t, pair, { asking: true }) };
+      });
     const [known] = await db.query('SELECT 1 FROM friendships WHERE a_id = $1 AND b_id = $2', inOrder(me, other.id));
-    if (!known) {
-      // before the ask is counted: trying three times with a full list must not lock out a friend for a week
-      await this.needRoom(db, me, { asking: true });
-      // who asked whom would otherwise stay readable for a week after both have been deleted
-      await this.attempts.take(`friend:ask:${lookup.hash('friend', `${me} ${other.id}`)}`, LIMITS.samePerson);
-    }
-    return db.tx(async (t) => {
-      const pair = await this.hold(t, session, other.id);
-      if (!pair || pair[OTHER[pair.side]].suspended) throw refuse('code');
-      return this.say(t, pair, { asking: true });
+    if (known) return (await write()).view;
+    // null stays counted, everything else is taken off again: a second tap at the same moment or a full list must not
+    // lock out a friend for a week. A hash, because the counter outlives both players when they are deleted
+    const key = `friend:ask:${lookup.hash('friend', `${me} ${other.id}`)}`;
+    let view: FriendInfo | undefined;
+    await this.attempts.guess([[key, LIMITS.samePerson]], async () => {
+      const result = await write();
+      view = result.view;
+      return result.isNew ? null : view;
     });
+    return view!;
   }
 
   private async byCode(me: string, code: string, network: string): Promise<{ id: string; familyId: string }> {

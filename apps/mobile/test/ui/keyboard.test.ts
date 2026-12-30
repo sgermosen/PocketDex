@@ -49,6 +49,14 @@ describe('the way to a field', () => {
     expect(scrollNeeded({ top: 40, height: 90 }, free)).toBe(-60);
   });
 
+  it('leaves some air around the field, and only as much as there is room for', () => {
+    expect(scrollNeeded({ top: 120, height: 300 }, free, 24)).toBe(-4);
+    expect(scrollNeeded({ top: 400, height: 90 }, free, 24)).toBe(14);
+    // 380 points of field in a room of 400: 10 above and 10 below
+    expect(scrollNeeded({ top: 300, height: 380 }, free, 24)).toBe(190);
+    expect(scrollNeeded({ top: 110, height: 380 }, free, 24)).toBe(0);
+  });
+
   it('shows the beginning of a field that is higher than the room', () => {
     expect(scrollNeeded({ top: 300, height: 700 }, free)).toBe(200);
     expect(scrollNeeded({ top: 100, height: 700 }, free)).toBe(0);

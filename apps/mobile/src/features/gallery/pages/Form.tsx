@@ -55,7 +55,7 @@ const inQuestion = (): Promise<boolean> =>
   ask({
     title: 'What does the letter say?',
     text: 'The code is in the e-mail that we have just sent.',
-    picture: <CodeField />,
+    field: <CodeField />,
     yes: { label: 'That is it', icon: 'sign-check' },
     no: true,
     grownUp: true,

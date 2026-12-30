@@ -200,7 +200,8 @@ export function Lullaby({ round, room, creature }: ToysProps<State, LullabyInput
                 ms: 3600,
               }
         }
-        at={big ? place.cushions[0] : { x: middle.x - 65, y: middle.y + cradle * 0.12 }}
+        at={big ? place.cushions[0] : { x: middle.x - 65, y: middle.y - cradle * 0.1 }}
+        size={80}
         label={t('games.lullaby.cradle')}
       />
     </View>

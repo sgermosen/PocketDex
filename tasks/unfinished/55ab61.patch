@@ -1,0 +1,155 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
+
+diff --git a/tools/test/documents.test.ts b/tools/test/documents.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..0cc1e5d1b2d7a1fc849ec9fae5e24e2d32ad7b46
+--- /dev/null
++++ b/tools/test/documents.test.ts
+@@ -0,0 +1,146 @@
++/** Whoever continues here knows the project only from its documents. What they promise has to be there. */
++import { describe, expect, it } from 'vitest';
++import { documentProblems, repository } from '../documents.mjs';
++
++/** A small repository: some documents, some other files, one package, and settings that git does not know. */
++const problemsOf = (documents: Record<string, string>) => {
++  const there = [...Object.keys(documents), 'docs', 'docs/images/well.webp', 'tools', 'tools/dig.mjs', 'apps/server'];
++  return documentProblems({
++    files: Object.keys(documents),
++    read: (file: string) => documents[file] ?? '',
++    exists: (path: string) => there.includes(path),
++    ignored: (paths: string[]) => paths.filter((path) => path.startsWith('infra/secrets')),
++    scripts: { '': ['check', 'dev:app'], '@game/server': ['cli'], 'apps/server': ['cli'] },
++  });
++};
++/** One document in the folder docs. */
++const inA = (text: string) => problemsOf({ 'docs/A.md': text, 'docs/B.md': '# Well\n' });
++
++describe('a link', () => {
++  it('may lead to a file, a folder, a heading or another website', () => {
++    expect(
++      inA(
++        '# Water\n[b](B.md), [b](/docs/B.md "a title"), [heading](B.md#well), [here](#water), [folder](../tools)\n' +
++          '![picture](images/well.webp) [web](https://example.com/none.md) [mail](mailto:a@example.com) [below][b]\n\n[b]: B.md',
++      ),
++    ).toEqual([]);
++  });
++
++  it('that leads nowhere is named with its file and line, however it is written', () => {
++    expect(inA('One\n\n[c](C.md)')).toEqual(['docs/A.md:3 the link to "C.md" leads nowhere']);
++    expect(inA('[a long\ntext](../C.md#x) and ![](images/none.webp)\n\n[c]: C.md')).toEqual([
++      'docs/A.md:2 the link to "../C.md" leads nowhere',
++      'docs/A.md:2 the link to "images/none.webp" leads nowhere',
++      'docs/A.md:4 the link to "C.md" leads nowhere',
++    ]);
++  });
++
++  it('counts in a task and in the journal as well', () => {
++    const text = '[c](C.md)';
++    expect(problemsOf({ 'tasks/T-101-dig.md': text, 'docs/journal/2026-12-29-a.md': text })).toHaveLength(2);
++  });
++
++  it('is only an example in backticks and in a code fence, and {{WEBSITE}} is filled in later', () => {
++    expect(inA('`[c](C.md)`, `` `[c](C.md) ``, `over\ntwo [c](C.md)`, [web]({{WEBSITE}}/privacy)')).toEqual([]);
++    expect(inA('1. A list\n\n   ```md\n   [c](C.md)\n   ```')).toEqual([]);
++    expect(inA('````md\n```\n[c](C.md)\n```\n````\n[c](C.md)')).toEqual([
++      'docs/A.md:6 the link to "C.md" leads nowhere',
++    ]);
++  });
++});
++
++describe('a heading', () => {
++  it.each([
++    ['3.5 Keys that you make yourself', '35-keys-that-you-make-yourself'],
++    ['1 · Cozy Hollow (`cozy-hollow`) · play', '1--cozy-hollow-cozy-hollow--play'],
++    ['¿Qué pasa? **¡Mañana!**', 'qué-pasa-mañana'],
++    ['Read [the guide](B.md) & `__game`', 'read-the-guide--__game'],
++  ])('"%s" is called #%s', (heading, name) => {
++    expect(inA(`## ${heading}\n[there](#${name})`)).toEqual([]);
++    expect(inA(`## ${heading}\n[there](#${name}-1)`)).toEqual([`docs/A.md:2 docs/A.md has no heading "#${name}-1"`]);
++  });
++
++  it('that stands there twice gets a number, and a place can have a name of its own', () => {
++    expect(inA('## Rope\n## Rope\n<a id="knot"></a>\n[1](#rope) [2](#rope-1) [3](#knot)')).toEqual([]);
++    expect(inA('## Rope\n[2](#rope-1)')).toEqual(['docs/A.md:2 docs/A.md has no heading "#rope-1"']);
++  });
++
++  it('is looked up in the other document, and a comment in a code fence is none', () => {
++    expect(inA('[b](B.md#bucket)')).toEqual(['docs/A.md:1 docs/B.md has no heading "#bucket"']);
++    expect(inA('```bash\n# Rope\n```\n[1](#rope)')).toHaveLength(1);
++  });
++});
++
++describe('a command', () => {
++  it('needs a script of the root, or of the package that it names', () => {
++    expect(inA('`npm run check`, `npm run dev:app -- --port 1`. Or npm run check, then `npm run\ncheck`.')).toEqual([]);
++    expect(inA('`npm run cli -w @game/server -- keys`, `npm run -s --workspace=apps/server cli`')).toEqual([]);
++    expect(inA('Text\n`npm run simulat && npm run check`')).toEqual(['docs/A.md:2 there is no script "simulat"']);
++    expect(inA('`npm run cli`, `npm run check -w @game/server`, `npm run cli -w @game/serve`')).toEqual([
++      'docs/A.md:1 there is no script "cli"',
++      'docs/A.md:1 there is no script "check" in @game/server',
++      'docs/A.md:1 there is no package "@game/serve"',
++    ]);
++  });
++
++  it('counts in a code fence too, and what stands behind # is only a remark', () => {
++    expect(inA('```bash\nnpm run check   # npm run it often\nnpm run chek    # all\n```')).toEqual([
++      'docs/A.md:2 there is no script "it"',
++      'docs/A.md:3 there is no script "chek"',
++    ]);
++  });
++
++  it('may be one of its own in the README of a package', () => {
++    expect(problemsOf({ 'apps/server/README.md': '`npm run cli`, `npm run check`' })).toEqual([]);
++  });
++
++  it('may be new in a task or old in the journal, and <name> stands for any', () => {
++    const text = '`npm run draw`';
++    expect(problemsOf({ 'tasks/T-101-dig.md': text, 'docs/journal/2026-12-29-a.md': text })).toEqual([]);
++    expect(problemsOf({ 'tasks/README.md': text, 'docs/journal/README.md': text })).toHaveLength(2);
++    expect(inA('`npm run <name>`, `npm run …`')).toEqual([]);
++  });
++});
++
++describe('a path in backticks', () => {
++  it('that begins at the root has to be there, also inside of a command', () => {
++    expect(inA('`tools/dig.mjs`, `node tools/dig.mjs --deep`, `tools/dig.mjs:12`, `tools/`, `apps/server/`')).toEqual(
++      [],
++    );
++    expect(inA('In `src/dig.ts` and in tools/none.mjs')).toEqual([]);
++    expect(inA('Text\n`node tools/dog.mjs --deep` and `docs/C.md`')).toEqual([
++      'docs/A.md:2 there is no "tools/dog.mjs"',
++      'docs/A.md:2 there is no "docs/C.md"',
++    ]);
++  });
++
++  it('may be something that git ignores: settings and built things', () => {
++    expect(inA('`infra/secrets/production/`, `infra/secrets`')).toEqual([]);
++  });
++
++  it('may stand for many files, or for an example in a code fence', () => {
++    expect(inA('`tools/*.mjs`, `tools/<name>.mjs`, `tools/{a,b}.mjs`, `tools/…`')).toEqual([]);
++    expect(inA('```ts\n// `tools/none.mjs`\n```')).toEqual([]);
++  });
++
++  it('may be new in a task and gone in the journal', () => {
++    const text = '`tools/none.mjs`';
++    expect(problemsOf({ 'tasks/T-101-dig.md': text, 'docs/journal/2026-12-29-a.md': text })).toEqual([]);
++  });
++});
++
++describe('this repository', () => {
++  it('promises nothing that is not there', () => expect(documentProblems(repository())).toEqual([]));
++
++  it('has documents, commands and settings that this test can see', () => {
++    const { files, scripts, ignored } = repository();
++    expect(files).toContain('AGENTS.md');
++    expect(scripts['']).toContain('check');
++    expect(scripts['@game/server']).toEqual(scripts['apps/server']);
++    // a folder that is not there is recognised as well, otherwise only a fresh copy would find a problem
++    expect(ignored(['infra/secrets/none', 'infra/none.env', 'infra/none'])).toEqual([
++      'infra/secrets/none',
++      'infra/none.env',
++    ]);
++  });
++});

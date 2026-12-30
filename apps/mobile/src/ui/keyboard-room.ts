@@ -26,10 +26,18 @@ export function coveredBy(keyboard: KeyboardFrame | null, { floor, width }: { fl
   return Math.max(0, Math.round(floor - keyboard.screenY));
 }
 
-/** How far to scroll so that a field can be seen: positive = down the page, 0 = it can be seen already. What is too high shows its beginning. */
-export function scrollNeeded(field: { top: number; height: number }, free: { top: number; bottom: number }): number {
-  const above = field.top - free.top;
-  const below = field.top + field.height - free.bottom;
+/**
+ * How far to scroll so that a field can be seen: positive = down the page, 0 = it can be seen already. It gets some air around it as
+ * long as there is room for that. What is higher than the room shows its beginning.
+ */
+export function scrollNeeded(
+  field: { top: number; height: number },
+  free: { top: number; bottom: number },
+  air = 0,
+): number {
+  const around = Math.max(0, Math.min(air, (free.bottom - free.top - field.height) / 2));
+  const above = field.top - around - free.top;
+  const below = field.top + field.height + around - free.bottom;
   if (above < 0) return above;
   return below > 0 ? Math.min(above, below) : 0;
 }

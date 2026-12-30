@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mirabrilla</title>
+<style>
+  @font-face { font-family: 'Baloo 2'; font-weight: 800; src: local('Baloo 2 ExtraBold'), local('Baloo2-ExtraBold'); }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { height: 100%; }
+  body { margin: 0; color: #fff6e6; font: 17px/1.5 Nunito, 'Segoe UI', system-ui, sans-serif; background: #262a5c radial-gradient(120% 90% at 78% 108%, #f0a35e 0, #9a5f7d 34%, #434389 66%, #262a5c 100%) fixed; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(24px, 5vw, 88px); max-width: 1120px; min-height: 100%; margin: auto; padding: 24px clamp(20px, 4vw, 56px); }
+  h1 { margin: 0; font: 800 clamp(40px, 5vw, 60px)/1.05 'Baloo 2', Nunito, system-ui, sans-serif; text-shadow: 0 0 34px #ffc46b99; }
+  p { max-width: 34em; margin: 14px 0 0; }
+  ol { max-width: 34em; margin: 22px 0 0; padding: 0; list-style: none; counter-reset: step; }
+  li { counter-increment: step; position: relative; margin: 0 0 12px; padding-left: 46px; min-height: 34px; }
+  li::before { content: counter(step); position: absolute; left: 0; top: -2px; width: 32px; height: 32px; border-radius: 50%; background: #ffc857; color: #4a2a12; font-weight: 800; text-align: center; line-height: 32px; }
+  kbd { padding: 1px 8px; border-radius: 7px; background: #0000004d; font: inherit; font-weight: 700; }
+  small { display: block; max-width: 38em; margin-top: 22px; font-size: 14px; color: #f6e3cf; }
+  .phone { height: min(calc(100vh - 48px), 844px); aspect-ratio: 390 / 844; padding: 10px; border-radius: 44px; background: #15172f; box-shadow: 0 30px 70px #0008, inset 0 0 0 2px #ffffff24; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: 34px; background: #2c2f63; }
+  @media (max-width: 760px) {
+    main { display: block; height: 100%; padding: 0; }
+    section { display: none; }
+    .phone { width: 100%; height: 100%; aspect-ratio: auto; padding: 0; border-radius: 0; box-shadow: none; }
+    iframe { border-radius: 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h1>Mirabrilla</h1>
+    <p data-en="A family walking game. Little friends are hiding in the Mist all over your neighbourhood. Notice how they feel, and they will remember.">Un juego para caminar en familia. En tu barrio hay pequeños amigos escondidos en la Bruma. Fíjate en cómo se sienten y se acordarán de todo.</p>
+    <ol>
+      <li data-en="Touch the lantern and follow the light.">Toca el farol y sigue la luz.</li>
+      <li data-en="Here nobody has to go outside: the tab with three dots at the left edge walks for you, lets time pass and calls friends. The arrow keys walk, too.">Aquí no hace falta salir de casa: la pestaña de tres puntos, a la izquierda, camina por ti, deja pasar el tiempo y llama a los amigos. También caminas con las flechas del teclado.</li>
+      <li data-en="A press on H puts a second thumb down when the game asks for two.">Cuando el juego pide dos pulgares, toca primero uno y después el otro.</li>
+    </ol>
+    <small data-en="A test version in a browser, without sound, camera or real streets. The game is made for phones. What you play stays in this browser.">Es una versión de prueba para el navegador, sin sonido, sin cámara y sin calles reales: el juego está hecho para el teléfono. Lo que juegues se queda en este navegador.</small>
+  </section>
+  <div class="phone"><iframe src="game.html" title="Mirabrilla"></iframe></div>
+</main>
+<script>
+  if (!navigator.language.startsWith('es')) {
+    document.documentElement.lang = 'en';
+    for (const one of document.querySelectorAll('[data-en]')) one.textContent = one.dataset.en;
+  }
+</script>
+</body>
+</html>

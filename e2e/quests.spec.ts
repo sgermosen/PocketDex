@@ -40,6 +40,9 @@ const board = async (game: Game) => (await game.state()).player.quests;
 const wallet = async (game: Game) => (await game.state()).player.wallet;
 const ids = async (game: Game): Promise<string[]> => (await board(game)).walk.map((quest) => quest.id);
 
+/** Sounds since the start. */
+const heard = (game: Game) => game.do((g) => g.diary().sounds);
+
 const COLLECT = /^Collect$/;
 const ARROWS = /^Something else instead of/;
 
@@ -103,10 +106,12 @@ test('one touch collects one present, and every third button brings one more', a
   expect(await wallet(game)).toMatchObject({ buttons: start.buttons + 45, thread: start.thread });
   expect(await board(game)).toMatchObject({ stitches: 2, walk: [{ claimed: true }, {}, { claimed: false }, {}] });
   await expect(game.page.getByLabel('2 of 3 buttons on the card')).toBeVisible();
+  await expect.poll(() => heard(game), { message: 'the button is sewn on' }).toContain('sticker-press');
   await game.picture('collected', { also: ['small', 'tablet'] });
 
   await game.tap(COLLECT);
   await expect(game.page.getByLabel('3 of 3 buttons on the card')).toBeVisible();
+  await expect(game.control(COLLECT), 'a full card has its moment').toHaveCount(0);
   expect(await wallet(game)).toMatchObject({ buttons: start.buttons + 45 + 60 + 40, thread: start.thread + 40 + 40 });
   expect((await board(game)).stitches).toBe(0);
   await expect(game.page.getByLabel('0 of 3 buttons on the card')).toBeVisible();
@@ -163,12 +168,15 @@ test('something else instead: at once, or after a question when it was begun', a
 
   await game.tap('Something else instead of Thirsty Shoes');
   await expect(game.text('Something else instead?')).toBeVisible();
-  await game.picture('ask', { also: ['small'] });
+  await game.picture('ask', { also: ['small'], languages: ['en'] });
   await game.tap('Not now');
   expect((await ids(game))[0]).toBe('walk-two-wells');
-  await game.tap('Something else instead of Thirsty Shoes');
-  await game.tap(/^Something else$/);
+  await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
+  await game.tap('Otra cosa en lugar de Zapatos con sed');
+  await game.picture('ask', { also: ['small'], languages: ['es'] });
+  await game.tap(/^Otra cosa$/);
   await expect.poll(async () => (await ids(game))[0]).not.toBe('walk-two-wells');
+  await game.do((g) => g.stores.device.getState().change({ locale: 'en' }));
 
   // the third one was the last one. The arrows are gone, and nobody says a word about it
   await game.control(ARROWS).last().click();

@@ -1,6 +1,10 @@
 /** Who may buy what: always decided by the server, never by the phone. */
+import { randomUUID } from 'node:crypto';
+import type { OrderInfo } from '@game/core';
 import { DAY, HOUR, storeProductId } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { duringChange } from '../support/during.ts';
+import type { Phone } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
 import { buy, buyer, confirm, order, outfit, pack, pass, realOffer, sellShortcuts } from './support.ts';
@@ -179,6 +183,79 @@ describe('the monthly limit', () => {
     expect(await order(parent, offer.id)).toMatchObject({ error: 'monthlyCap' });
     await world.services.settlement.refund(id, 'asked by the family');
     expect((await order(parent, offer.id)).status).toBe(200);
+  });
+});
+
+describe('an order whose payment sheet was closed', () => {
+  const cancel = (phone: Phone, id: string) => phone.call('DELETE /v1/shop/orders/:id', { params: { id } });
+  const statusOf = async (phone: Phone, id: string): Promise<OrderInfo['status'] | undefined> =>
+    (await phone.ok('GET /v1/shop/orders')).find((o) => o.id === id)?.status;
+  const done = { status: 200, body: { ok: true } };
+
+  it('gives its money back to the month at once', async () => {
+    const parent = await buyer(world);
+    const kid = await world.kid(parent);
+    const offer = pass(world);
+    await parent.ok('PUT /v1/family/players/:id/safety', {
+      params: { id: parent.id },
+      body: { monthlyCapCents: offer.cents },
+    });
+    const { body } = await order(parent, offer.id);
+    expect(await order(parent, offer.id, kid.id)).toMatchObject({ error: 'monthlyCap' });
+    expect(await cancel(parent, body.orderId)).toMatchObject(done);
+    expect(await statusOf(parent, body.orderId)).toBe('expired');
+    expect((await order(parent, offer.id, kid.id)).status).toBe(200);
+    // twice is not worse than once
+    expect(await cancel(parent, body.orderId)).toMatchObject(done);
+  });
+
+  it('is delivered all the same when the store sends a receipt later', async () => {
+    const parent = await buyer(world);
+    const { body } = await order(parent, outfit(world).id);
+    const receipt = world.store.pay(body);
+    expect(await cancel(parent, body.orderId)).toMatchObject(done);
+    expect(await confirm(parent, body.orderId, receipt)).toMatchObject({
+      status: 200,
+      body: { order: { status: 'granted' }, player: {} },
+    });
+    expect(await order(parent, outfit(world).id)).toMatchObject({ error: 'offerUnavailable' });
+  });
+
+  it('stays what it is once the store has decided', async () => {
+    const parent = await buyer(world);
+    const { id } = await buy(world, parent, outfit(world).id);
+    expect(await statusOf(parent, id)).toBe('granted');
+    expect(await cancel(parent, id)).toMatchObject(done);
+    expect(await statusOf(parent, id)).toBe('granted');
+    for (const status of ['paid', 'failed', 'refunded'] as const) {
+      await world.db.query('UPDATE orders SET status = $2 WHERE id = $1', [id, status]);
+      expect(await cancel(parent, id)).toMatchObject(done);
+      expect(await statusOf(parent, id)).toBe(status);
+    }
+  });
+
+  it('loses against a payment that arrives in the same moment', async () => {
+    const parent = await buyer(world);
+    const { body } = await order(parent, outfit(world).id);
+    const payment = "UPDATE orders SET status = 'paid', transaction_id = 'same-moment' WHERE id = $1";
+    await duringChange(world.db, [payment, [body.orderId]], async () =>
+      expect(await cancel(parent, body.orderId)).toMatchObject(done),
+    );
+    expect(await statusOf(parent, body.orderId)).toBe('paid');
+  });
+
+  it('is an affair of the grown-ups in this family', async () => {
+    const parent = await buyer(world);
+    const kid = await world.kid(parent);
+    const { body } = await order(parent, outfit(world).id, kid.id);
+    const unknown = { status: 404, error: 'notFound' };
+    expect(await cancel(kid, body.orderId)).toMatchObject({ status: 403, error: 'parentOnly' });
+    expect(await cancel(await buyer(world), body.orderId)).toMatchObject(unknown);
+    expect(await cancel(parent, randomUUID())).toMatchObject(unknown);
+    expect(await statusOf(parent, body.orderId)).toBe('created');
+    const { code } = await parent.ok('POST /v1/family/invite');
+    expect(await cancel(await world.parent({ familyCode: code }), body.orderId)).toMatchObject(done);
+    expect(await statusOf(parent, body.orderId)).toBe('expired');
   });
 });
 

@@ -128,8 +128,7 @@ export function useFieldInView(at: () => number, hidden: number): InView {
     if (!box) return;
     frame.current?.measureInWindow((_x, top, _width, height) =>
       box.measureInWindow((_left, y, _wide, own) => {
-        const free = { top: top + hidden + AIR, bottom: top + height - AIR };
-        const way = scrollNeeded({ top: y, height: own }, free);
+        const way = scrollNeeded({ top: y, height: own }, { top: top + hidden, bottom: top + height }, AIR);
         if (way !== 0) list.current?.scrollTo({ y: Math.max(0, at() + way), animated: !calm });
       }),
     );

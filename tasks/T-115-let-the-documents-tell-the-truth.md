@@ -74,11 +74,11 @@ Everybody who continues here knows the project only from its documents. A comman
 - [x] `git grep -n "ASSET_PRIVATE_KEY\|Argon2\|--globe <\|--festival <"` finds nothing outside of `tasks/` and `docs/journal/`
 
 ## Where it stands
-**Works:** every row of the table is written, after each fact was looked up in the code.
+**Works:** every row of the table is written, after each fact was looked up in the code. `node tools/documents.mjs` looks at 193 documents in a quarter of a second and finds nothing wrong.
 
-**Missing:** `tools/documents.mjs`, its test, and what the test finds.
+**Missing:** its test `tools/test/documents.test.ts`, a try in a fresh copy (where nothing is built), and the line about it in ARCHITECTURE 9.
 
-**Next step:** `tools/documents.mjs` (step 2).
+**Next step:** the test (step 3).
 
 **Decisions**
 - *ADR 003 also names the creature:* the part of the globe (`ring`) travels with a walk and with `purify.start` of a wild creature. "Anything more needs a new decision here" only works when the list is complete.
@@ -87,3 +87,8 @@ Everybody who continues here knows the project only from its documents. A comman
 - *ADD_A_FESTIVAL says "every yearly festival" instead of "all festivals of 60 days".* Every family plays 60 days, but they begin on different days of the year. Counted: all 12 festivals are played.
 - *The last line of ADD_A_GLOBE* said that a pack comes when a globe is unlocked. Since T-024 it comes while the family is at the last stage of the globe before.
 - *STORY_BIBLE says "about 150 files" and leaves `tasks/` and the journal out of the command.* That is what the command counts today (148); a new name does not change what a page of the journal has said.
+- *Only `tasks/T-*` and the dated pages of the journal are left out*, not their `README.md` and `TEMPLATE.md`: these describe commands that have to exist.
+- *Pages of the journal are also left out for `npm run`*, for the same reason as for paths: whoever renames a script must not rewrite an old page.
+- *Paths count anywhere in backticks*, also behind a command (`node infra/pages.mjs --draft`), because a wrong file there costs the same hour. A line number or a heading behind a path is taken off.
+- *New documents that are not in git yet are looked at too*, so that their writer hears about a mistake first.
+- *`[text][name]` without an address below is not reported*: the pages in `docs/research` write their sources as `[42][43]`.

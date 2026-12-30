@@ -1,0 +1,412 @@
+/**
+ * The first five minutes, from the dark attic to the door. Nobody types a word, and the phone asks for nothing. Everything is done
+ * without the 3D picture; the last two tests look at it.
+ */
+import { content } from '@game/content';
+import type { AgeBand, SpeciesId } from '@game/core';
+import { charmEffect, ELEMENTS, SOFT_SPOTS } from '@game/core';
+import type { Locator } from '@playwright/test';
+import type { Game } from './support/game.ts';
+import { expect, test } from './support/game.ts';
+import { drawRibbon, takeTime } from './support/meet.ts';
+
+const known = (id: SpeciesId) => content.speciesById.get(id)!;
+const part = (game: Game, id: string): Locator => game.page.getByTestId(id).filter({ visible: true });
+const beat = (game: Game, number: number): Locator => part(game, `beat-${number}`);
+const player = async (game: Game) => (await game.state()).player;
+/** The charm that this one needs. It glows. */
+const softCharm = (id: SpeciesId) => SOFT_SPOTS[known(id).element][0].needs;
+
+/** Beat 1: spark, spark, flame. */
+async function wake(game: Game): Promise<void> {
+  for (let touches = 0; touches < 3; touches++) await part(game, 'wake').click();
+  await part(game, 'welcome-next').click();
+}
+/** Beats 2 and 3, without changing anything about the keeper. */
+async function become(game: Game, age: AgeBand): Promise<void> {
+  await part(game, `age-${age}`).click();
+  await part(game, 'keeper-done').click();
+}
+/** Beat 4. Its arrow never holds still. */
+async function listen(game: Game): Promise<void> {
+  await expect(beat(game, 4)).toBeVisible();
+  while (await beat(game, 4).isVisible()) {
+    await part(game, 'story-next').click({ force: true });
+    await game.page.waitForTimeout(200);
+  }
+}
+/** Beat 5. */
+async function choose(game: Game, id: SpeciesId): Promise<void> {
+  await part(game, `friend-${id}`).click();
+  await part(game, 'friends-come').click();
+}
+/** Beat 6, up to the ribbon. */
+async function comfort(game: Game, id: SpeciesId): Promise<void> {
+  await part(game, `feeling-${known(id).mood}`).click();
+  await part(game, `charm-${softCharm(id)}`).click({ force: true });
+  await part(game, 'game-enough').click({ timeout: 30_000 });
+  await expect(part(game, 'ribbon-glass')).toBeVisible({ timeout: 20_000 });
+}
+/** Beat 6, from the ribbon to the first page of the album. */
+async function tie(game: Game, id: SpeciesId): Promise<void> {
+  await drawRibbon(game, known(id).seal);
+  await expect(part(game, 'first-page')).toBeVisible({ timeout: 20_000 });
+}
+/** Where somebody is who does not go for a walk: in the garden, as soon as this build has one. */
+const atHome = (game: Game): Promise<void> =>
+  expect.poll(async () => (await game.state()).screen).toMatch(/^(garden|globe)$/);
+
+test('a small child and a grown-up, from the dark attic to the two thumbs', async ({ game }) => {
+  test.setTimeout(120_000);
+  await game.open({ as: 'new' });
+  await expect(beat(game, 1)).toBeVisible();
+  expect((await game.do((g) => g.diary())).music.filter(Boolean)).toEqual([]);
+  await wake(game);
+  await part(game, 'age-little').click();
+  // whoever cannot read hears everything from now on
+  expect((await game.state()).device.settings.readAloud).toBe(true);
+
+  await part(game, 'keeper-surprise').click();
+  await part(game, 'keeper-rename').click();
+  const name = (await part(game, 'keeper-name').getAttribute('aria-label'))!;
+  await part(game, 'keeper-done').click();
+  const { profile } = await player(game);
+  expect(name).toBe(`Your name in the game: ${profile.nickname}`);
+  expect(profile.avatar).toMatchObject({ body: 'small', aid: 'none' });
+
+  await listen(game);
+  await choose(game, 'plumpo');
+  await comfort(game, 'plumpo');
+  // so far it was only a rehearsal
+  expect((await player(game)).creatures).toEqual({});
+  await tie(game, 'plumpo');
+  await part(game, 'meeting-talked').click();
+  await expect(game.text('Plumpo heard every word.')).toBeVisible();
+  await part(game, 'meeting-go-on').click();
+
+  await part(game, 'door-lets-go').click({ timeout: 20_000 });
+  await game.at('handshake');
+  await expect(game.text(/Two thumbs, please/)).toBeVisible();
+  const { player: now, world } = await game.state();
+  expect(now.creatures[now.buddy!]).toMatchObject({ speciesId: 'plumpo', origin: 'starter' });
+  expect(now.album.plumpo).toMatchObject({ talked: true });
+  expect(now.flags).toMatchObject({ onboarded: 1 });
+  // no step was counted, and nobody was asked whether that is allowed
+  expect(world.sensors).toBe('idle');
+
+  const { sounds } = await game.do((g) => g.diary());
+  const heard = ['wick-wakes', 'feeling-right', 'soft-spot', 'mist-thins', 'mist-clears', 'true-colours', 'new-page'];
+  expect(sounds.filter((one) => heard.includes(one))).toEqual(heard);
+  // the way back leads home, and never into the attic again
+  await game.do((g) => g.nav.back());
+  await game.at('globe');
+});
+
+test('late in the evening nobody is asked for a walk', async ({ game }) => {
+  test.setTimeout(120_000);
+  await game.open({ as: 'new', at: '2026-05-30T21:00' });
+  await wake(game);
+  await become(game, 'kid');
+  await listen(game);
+  await choose(game, 'snoozle');
+  await comfort(game, 'snoozle');
+  await tie(game, 'snoozle');
+  // nobody has to talk about it
+  await part(game, 'meeting-go-on').click();
+  await expect(part(game, 'door-good-night')).toBeVisible();
+  await expect(part(game, 'door-lets-go')).toHaveCount(0);
+  await expect(part(game, 'door-not-today')).toHaveCount(0);
+  await part(game, 'door-good-night').click();
+  await atHome(game);
+  const now = await player(game);
+  expect(now.album.snoozle).toMatchObject({ purified: 1, talked: false });
+  expect(now.flags).toMatchObject({ onboarded: 1 });
+});
+
+test('a grown-up plays in Spanish, tries the other answers first and stays at home today', async ({ game }) => {
+  test.setTimeout(120_000);
+  await game.open({ as: 'new' });
+  await part(game, 'welcome-language').click();
+  await game.tap('Español');
+  await expect(part(game, 'wake')).toHaveAttribute('aria-label', 'Despierta la luz');
+  await wake(game);
+  await expect(game.text('Soy Wick. ¿Y quién juega?')).toBeVisible();
+  await become(game, 'adult');
+  await listen(game);
+  await choose(game, 'fortling');
+
+  const { mood, element } = known('fortling');
+  await expect(part(game, 'feeling-question')).toBeVisible();
+  for (const face of await part(game, 'feeling-question').getByRole('button').all()) {
+    if ((await face.getAttribute('data-testid')) === `feeling-${mood}`) continue;
+    await face.click();
+    break;
+  }
+  // Wick says what the body does, and nobody says "wrong"
+  await expect(game.text(/Mírale/)).toBeVisible();
+  await part(game, `feeling-${mood}`).click();
+
+  await expect(part(game, 'charm-table')).toBeVisible();
+  for (const charm of ELEMENTS.filter((one) => charmEffect(one, element) === 'plain')) {
+    if (!(await part(game, `charm-${charm}`).count())) continue;
+    await part(game, `charm-${charm}`).click();
+    break;
+  }
+  await expect(game.text('Eso le gusta. Mira, uno de ellos brilla.')).toBeVisible();
+  await part(game, `charm-${softCharm('fortling')}`).click({ force: true });
+  await part(game, 'game-enough').click({ timeout: 30_000 });
+  await expect(part(game, 'ribbon-glass')).toBeVisible({ timeout: 20_000 });
+  await tie(game, 'fortling');
+  await part(game, 'meeting-go-on').click();
+
+  await expect(game.text('¿Damos un paseo?')).toBeVisible({ timeout: 15_000 });
+  await game.tap('Hoy no');
+  await atHome(game);
+  const { player: now, device } = await game.state();
+  expect(device.settings).toMatchObject({ locale: 'es', readAloud: false });
+  expect(now.profile).toMatchObject({ ageBand: 'adult', avatar: { body: 'tall' } });
+  expect(now.outing).toBeNull();
+});
+
+test('whoever closes the game goes on where it was', async ({ game }) => {
+  test.setTimeout(150_000);
+  await game.open({ as: 'new' });
+  await wake(game);
+  await part(game, 'age-adult').click();
+  await expect(beat(game, 3)).toBeVisible();
+  await game.reopen();
+  await expect(beat(game, 3)).toBeVisible();
+  await part(game, 'keeper-done').click();
+  await expect(beat(game, 4)).toBeVisible();
+  await game.reopen();
+  await listen(game);
+  await expect(beat(game, 5)).toBeVisible();
+  await game.reopen();
+  await choose(game, 'plumpo');
+  await expect(beat(game, 6)).toBeVisible();
+  // nothing has really happened yet, so somebody may choose again
+  await game.reopen();
+  await expect(beat(game, 5)).toBeVisible();
+  await choose(game, 'snoozle');
+  await comfort(game, 'snoozle');
+  await drawRibbon(game, known('snoozle').seal);
+  // in the middle of the big moment: the friend is there, whatever happens
+  await expect.poll(async () => Object.keys((await player(game)).creatures)).toHaveLength(1);
+  await game.reopen();
+  await expect(beat(game, 7)).toBeVisible();
+  await game.reopen();
+  await part(game, 'door-lets-go').click({ timeout: 15_000 });
+  await game.at('handshake');
+  await game.reopen();
+  await game.at('globe');
+});
+
+test('somebody who said another age goes back, and loses nothing', async ({ game }) => {
+  await game.open({ as: 'new' });
+  await wake(game);
+  await part(game, 'age-little').click();
+  await part(game, 'look-hair').click();
+  await part(game, 'look-hair-puffs').click();
+  await part(game, 'keeper-rename').click();
+  const name = (await part(game, 'keeper-name').getAttribute('aria-label'))!;
+  const { id } = await player(game);
+
+  await part(game, 'welcome-back').click();
+  await expect(part(game, 'age-little')).toHaveAttribute('aria-selected', 'true');
+  // the gesture of the phone does the same as the button
+  await game.do((g) => g.nav.back());
+  await expect(beat(game, 1)).toBeVisible();
+  await expect(part(game, 'wake')).toHaveCount(0);
+  await part(game, 'welcome-next').click();
+  await part(game, 'age-tween').click();
+  const { player: now, device } = await game.state();
+  expect(now).toMatchObject({ id, profile: { ageBand: 'tween' } });
+  expect(device.settings.readAloud).toBe(false);
+
+  await expect(part(game, 'keeper-name')).toHaveAttribute('aria-label', name);
+  await part(game, 'keeper-done').click();
+  expect((await player(game)).profile.avatar).toMatchObject({ hair: 'puffs', body: 'medium' });
+  await listen(game);
+  await part(game, 'friend-snoozle').click();
+  await part(game, 'welcome-back').click();
+  // a story that was heard once can be left at any time
+  await part(game, 'story-skip').click();
+  await choose(game, 'fortling');
+  await expect(part(game, 'feeling-question')).toBeVisible();
+  await part(game, 'welcome-back').click();
+  await expect(beat(game, 5)).toBeVisible();
+  await expect(part(game, 'friend-fortling')).toHaveAttribute('aria-checked', 'true');
+});
+
+test('the light wakes up for every hand', async ({ game }) => {
+  await game.open({ as: 'new' });
+  await expect(game.text('Wake the light')).toBeVisible({ timeout: 8_000 });
+  const box = (await part(game, 'wake').boundingBox())!;
+  const { mouse } = game.page;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await mouse.move(x, y);
+  await mouse.down();
+  for (let i = 1; i <= 16; i++) await mouse.move(x + (i % 2 ? 50 : -50), y, { steps: 4 });
+  await mouse.up();
+  await expect(part(game, 'welcome-next')).toBeVisible();
+
+  // a screen reader activates it, without any finger on it. One time is enough
+  await game.do((g) => g.stores.game.getState().forget());
+  await game.page.reload();
+  await part(game, 'wake').dispatchEvent('click');
+  await expect(part(game, 'welcome-next')).toBeVisible();
+});
+
+test('with big buttons, calm motion and the left hand, on the smallest phone', async ({ game }) => {
+  test.setTimeout(150_000);
+  await game.open({ as: 'new', size: 'small' });
+  await game.do((g) =>
+    g.stores.device.getState().change({ bigButtons: true, calmMotion: true, leftHanded: true, readAloud: true }),
+  );
+  await wake(game);
+  await part(game, 'age-kid').click();
+  await game.picture('hands-keeper');
+  await part(game, 'keeper-done').click();
+  await listen(game);
+  await choose(game, 'plumpo');
+  await expect(part(game, 'feeling-question')).toBeVisible();
+  // the longest question of all: whoever cannot read has to hear the three words
+  await game.picture('hands-feeling');
+  await part(game, 'feeling-jumpy').click();
+  await expect(part(game, 'charm-table')).toBeVisible();
+  await game.picture('hands-need');
+  await part(game, `charm-${softCharm('plumpo')}`).click({ force: true });
+  await part(game, 'game-enough').click({ timeout: 30_000 });
+  await expect(part(game, 'ribbon-hold-1')).toBeVisible({ timeout: 20_000 });
+  await game.picture('hands-ribbon');
+  await game.hold(['Hold'], 3_600);
+  await expect(part(game, 'first-page')).toBeVisible({ timeout: 20_000 });
+  await part(game, 'meeting-go-on').click();
+  await expect(part(game, 'door-not-today')).toBeVisible({ timeout: 20_000 });
+  await game.picture('hands-door');
+  await part(game, 'door-not-today').click();
+  await atHome(game);
+});
+
+test('pictures: the attic', async ({ game }) => {
+  test.setTimeout(120_000);
+  await game.open({ as: 'new' });
+  await expect(game.text('Wake the light')).toBeVisible({ timeout: 8_000 });
+  await game.picture('1-asleep', { also: ['small', 'tablet'] });
+  for (let touches = 0; touches < 3; touches++) await part(game, 'wake').click();
+  await expect(part(game, 'welcome-next')).toBeVisible();
+  await game.picture('1-awake', { also: ['small', 'tablet'] });
+  await part(game, 'welcome-next').click();
+  await game.picture('2-who', { also: ['small', 'tablet'] });
+  await part(game, 'age-kid').click();
+  await game.picture('3-keeper', { also: ['small', 'tablet'] });
+  await part(game, 'look-hair').click();
+  await part(game, 'keeper-surprise').click();
+  await game.picture('3-surprise', { also: ['small'] });
+});
+
+test('pictures: the globe on the shelf, and three friends', async ({ game }) => {
+  test.setTimeout(120_000);
+  await game.open({ as: 'new' });
+  await wake(game);
+  await become(game, 'kid');
+  await expect(part(game, 'story-next')).toBeVisible();
+  await game.picture('4-story', { also: ['small', 'tablet'] });
+  const { intro } = content.realms[0]!;
+  while (!(await game.page.getByText(intro.at(-1)!.text).isVisible())) {
+    await part(game, 'story-next').click({ force: true });
+    await game.page.waitForTimeout(200);
+  }
+  // somebody who has no time has lost his watch
+  await game.picture('4-watch', { also: ['small', 'tablet'] });
+  await listen(game);
+  await game.picture('5-three', { also: ['small', 'tablet'] });
+  await takeTime(game, 12);
+  await part(game, 'friend-snoozle').click();
+  await game.picture('5-peeks', { also: ['small', 'tablet'] });
+});
+
+test('pictures: the first meeting', async ({ game }) => {
+  test.setTimeout(170_000);
+  await game.open({ as: 'new' });
+  await wake(game);
+  await become(game, 'kid');
+  await listen(game);
+  await takeTime(game, 5);
+  await choose(game, 'plumpo');
+  await game.picture('6-cloud');
+  await expect(part(game, 'feeling-question')).toBeVisible({ timeout: 20_000 });
+  await game.picture('6-feel', { also: ['small', 'tablet'] });
+  await takeTime(game, 1);
+  await part(game, 'feeling-jumpy').click();
+  await expect(part(game, 'charm-table')).toBeVisible();
+  await game.picture('6-need', { also: ['small', 'tablet'] });
+  await part(game, `charm-${softCharm('plumpo')}`).click({ force: true });
+  await part(game, 'game-enough').click({ timeout: 30_000 });
+  await expect(part(game, 'ribbon-glass')).toBeVisible({ timeout: 20_000 });
+  await game.picture('6-ribbon', { also: ['small', 'tablet'] });
+  await takeTime(game, 3);
+  await drawRibbon(game, known('plumpo').seal);
+  await expect(game.text('Plumpo comes with you!')).toBeVisible({ timeout: 30_000 });
+  await game.picture('6-joined', { also: ['small'] });
+  await takeTime(game, 1);
+  await expect(part(game, 'first-page')).toBeVisible({ timeout: 30_000 });
+  await game.page.waitForTimeout(2_500);
+  await game.picture('6-page', { also: ['small', 'tablet'] });
+});
+
+test('pictures: the door', async ({ game }) => {
+  test.setTimeout(120_000);
+  for (const [name, at, ready] of [
+    ['7-day', '2026-05-30T15:00', 'door-not-today'],
+    ['7-night', '2026-05-30T21:30', 'door-good-night'],
+  ] as const) {
+    await game.open({ as: 'new', at });
+    await game.do((g, time) => {
+      const start = g.stores.game.getState();
+      start.startGuest({ ageBand: 'kid' });
+      g.run({ type: 'starter.choose', speciesId: 'plumpo' });
+      g.nav.reset('welcome');
+      return g.setTime(time);
+    }, at);
+    await expect(part(game, ready)).toBeVisible({ timeout: 15_000 });
+    await game.picture(name, { also: ['small', 'tablet'] });
+  }
+});
+
+test('with the 3D picture: the lantern and the keeper', async ({ game }) => {
+  test.setTimeout(170_000);
+  await game.open({ as: 'new', stage: true });
+  await game.settled(3_000);
+  await game.picture('stage-1-asleep', { languages: ['en'] });
+  for (let touches = 0; touches < 3; touches++) await part(game, 'wake').click();
+  await expect(part(game, 'welcome-next')).toBeVisible({ timeout: 20_000 });
+  await game.settled(2_000);
+  await game.picture('stage-1-awake');
+  await part(game, 'welcome-next').click();
+  await part(game, 'age-little').click();
+  await game.settled(5_000);
+  await game.picture('stage-3-keeper');
+});
+
+test('with the 3D picture: the first friend and the door', async ({ game }) => {
+  test.setTimeout(170_000);
+  await game.open({ as: 'new', stage: true });
+  await game.do((g) => {
+    g.stores.game.getState().startGuest({ ageBand: 'kid' });
+    g.run({ type: 'flag', key: 'ui:welcome', value: 5 });
+    g.nav.reset('welcome');
+  });
+  await choose(game, 'snoozle');
+  await expect(part(game, 'feeling-question')).toBeVisible({ timeout: 30_000 });
+  await game.settled(4_000);
+  await game.picture('stage-6-feel');
+  await comfort(game, 'snoozle');
+  await tie(game, 'snoozle');
+  await game.settled(4_000);
+  await game.picture('stage-6-page');
+  await part(game, 'meeting-go-on').click();
+  await expect(part(game, 'door-not-today')).toBeVisible({ timeout: 30_000 });
+  await game.settled(5_000);
+  await game.picture('stage-7-door');
+});

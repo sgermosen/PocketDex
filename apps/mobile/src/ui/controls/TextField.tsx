@@ -1,7 +1,7 @@
 import type { ComponentRef, Ref } from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { TextInputProps } from 'react-native';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { Platform, StyleSheet, TextInput, View } from 'react-native';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
 import { useTyping } from '../keyboard.ts';
@@ -73,7 +73,7 @@ export function TextField({ label, hint, problem, icon, ref, ...input }: TextFie
           onBlur={() => setFocused(false)}
           placeholderTextColor={colours.inkFaint}
           selectionColor={colours.navy}
-          style={styles.input}
+          style={[styles.input, NO_RING]}
         />
       </View>
       {note ? (
@@ -93,6 +93,8 @@ export function TextField({ label, hint, problem, icon, ref, ...input }: TextFie
   );
 }
 
+/** A browser would draw a ring of its own into our box. */
+const NO_RING = Platform.OS === 'web' ? { outlineStyle: 'none' as 'solid' } : null;
 const styles = StyleSheet.create({
   field: { gap: 6, alignSelf: 'stretch' },
   box: {
@@ -117,7 +119,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     paddingVertical: 0,
     outlineWidth: 0,
-    outlineColor: 'transparent',
   },
   note: { flexDirection: 'row', gap: 6, alignItems: 'center' },
   grow: { flex: 1 },

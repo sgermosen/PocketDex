@@ -1,6 +1,7 @@
 import type { Command } from '@game/core';
 import { DAY } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { Phone } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
 import { child, person, startWorld } from '../support/world.ts';
 
@@ -301,5 +302,91 @@ describe('family report', () => {
     expect(days[2]).toMatchObject({ meters: 400, minutes: 1 });
     expect(days[0]).toMatchObject({ meters: 0, minutes: 0, purified: 0, talks: 0 });
     expect(Object.keys(days[2]!).sort()).toEqual(['dayKey', 'meters', 'minutes', 'purified', 'talks']);
+  });
+});
+
+describe('what only the server knows about an account', () => {
+  const pause = (phone: Phone, suspended = true) =>
+    world.db.query('UPDATE players SET suspended = $2 WHERE id = $1', [phone.id, suspended]);
+
+  it('is told to a paused grown-up, who can still take everything along and leave', async () => {
+    const parent = await world.parent();
+    expect(await parent.ok('GET /v1/me')).not.toHaveProperty('suspended');
+    await pause(parent);
+    expect(await parent.ok('GET /v1/me')).toMatchObject({ suspended: true, email: parent.email });
+    // everything else goes on saying no
+    for (const answer of await Promise.all([parent.call('GET /v1/player'), parent.call('GET /v1/approvals')]))
+      expect(answer).toMatchObject({ status: 403, error: 'suspended' });
+    expect(await parent.ok('GET /v1/account/export')).toMatchObject({ account: { email: parent.email } });
+    await parent.ok('DELETE /v1/account', { body: { password: parent.password } });
+    await parent.ok('POST /v1/account/keep');
+
+    await pause(parent, false);
+    expect(await parent.ok('GET /v1/me')).not.toHaveProperty('suspended');
+  });
+
+  it('is told about a paused child to the grown-ups, and to no other child', async () => {
+    const parent = await world.parent();
+    const [paused, sibling] = [await world.kid(parent), await world.kid(parent)];
+    await pause(paused);
+
+    const forParent = await parent.ok('GET /v1/me');
+    expect(forParent).not.toHaveProperty('suspended');
+    const marked = (members: Array<{ playerId: string; suspended?: true }>) =>
+      members.filter((m) => m.suspended).map((m) => m.playerId);
+    expect(marked(forParent.family.members)).toEqual([paused.id]);
+    // the answer to a new name replaces the family on the phone: the mark must not get lost
+    expect(marked((await parent.ok('PATCH /v1/family', { body: { name: 'The Lanterns' } })).members)).toEqual([
+      paused.id,
+    ]);
+
+    expect((await paused.ok('GET /v1/me')).suspended).toBe(true);
+    const forSibling = await sibling.ok('GET /v1/me');
+    expect(forSibling.family.members).toHaveLength(3);
+    expect(JSON.stringify([forSibling, await sibling.ok('GET /v1/friends')])).not.toContain('suspended');
+  });
+
+  it('is the address, for its owner only', async () => {
+    const parent = await world.parent({ email: 'Rose.Garden@Example.com' });
+    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
+    const kid = await world.kid(parent);
+    const all = await Promise.all([parent, partner, kid].map((phone) => phone.ok('GET /v1/me')));
+    expect(all.map((me) => me.email)).toEqual(['rose.garden@example.com', partner.email, undefined]);
+    for (const me of all.slice(1)) expect(JSON.stringify(me)).not.toContain('rose.garden');
+    expect(JSON.stringify(all[2])).not.toContain('@');
+    expect(world.log.filter((line) => line.includes('/v1/me')).length).toBeGreaterThanOrEqual(3);
+    expect(world.log.join('\n')).not.toMatch(/rose\.garden/i);
+  });
+
+  it('is a higher limit that waits, for every grown-up and until it counts', async () => {
+    const parent = await world.parent();
+    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
+    const kid = await world.kid(parent);
+    const limitOf = async (phone: Phone) => {
+      const { safety, nextCap } = await phone.ok('GET /v1/me');
+      return { now: safety.monthlyCapCents, next: nextCap };
+    };
+    const change = (monthlyCapCents: number) =>
+      parent.ok('PUT /v1/family/players/:id/safety', { params: { id: parent.id }, body: { monthlyCapCents } });
+    const { now, next } = await limitOf(parent);
+    expect(next).toBeUndefined();
+
+    await change(now + 500);
+    const waiting = { now, next: { cents: now + 500, at: world.clock.now() + DAY } };
+    expect(await Promise.all([parent, partner].map(limitOf))).toEqual([waiting, waiting]);
+    expect(await limitOf(kid)).toEqual({ now, next: undefined });
+    world.clock.advance(DAY - 1);
+    expect(await limitOf(partner)).toEqual(waiting);
+    // it counts from this moment, whether the job has already run or not
+    world.clock.advance(1);
+    const counts = { now: now + 500, next: undefined };
+    expect(await Promise.all([parent, kid].map(limitOf))).toEqual([counts, counts]);
+    await world.services.families.applyDueRaises();
+    expect(await Promise.all([parent, kid].map(limitOf))).toEqual([counts, counts]);
+
+    // somebody changes their mind before the day is over
+    await change(now + 900);
+    await change(now);
+    expect(await limitOf(parent)).toEqual({ now, next: undefined });
   });
 });

@@ -42,8 +42,8 @@ export const COLD: Drawing = [
   ...stroke('M27.6 36.6L39.6 33', '#7f7597', 4.6),
   ...stroke('M27.6 36.6L39.6 33', '#ffffff', 2.8),
   ...stroke('M28 36.5L33.4 34.9', '#ea4b45', 1.4),
-  ...stroke('M17.6 37Q20.6 34.4 23.6 36.8Q26 38.6 28 36.6', INK, 2.2),
+  ...stroke('M16 38.6Q19 36 22 38.2Q25 40 28 36.8', INK, 2.2),
   ...solid(oval(24, 27, 5, 4.7), T.red, { rim: 1.7, depth: 1.3 }),
   ...fill(oval(22.2, 25.2, 1.4, 1), '#ffffff', 0.8),
-  ...solid(drop(27.4, 30, 1.9, 36), T.aqua, { rim: 1.2, depth: 0.5 }),
+  ...solid(drop(20.4, 29.6, 1.9, 35.6), T.aqua, { rim: 1.2, depth: 0.5 }),
 ];

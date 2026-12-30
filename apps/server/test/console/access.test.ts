@@ -192,6 +192,13 @@ describe('a guard of another area', () => {
     expect(seen).toEqual(['/admin/api/me', '127.0.0.0/24', 'GET /admin/api/me', 1]);
   });
 
+  it('of the console lets nobody pass where no role is written down', async () => {
+    const { app, router } = small();
+    router.route('GET /v1/me', { access: world.services.staff.guard, handler: () => Promise.reject() });
+    const reply = await app.inject({ url: '/v1/me', headers: { authorization: `Bearer ${'a'.repeat(30)}` } });
+    expect(reply.json()).toMatchObject({ error: 'internal', message: 'Something went wrong on the server' });
+  });
+
   it('gets the general limit for each session', async () => {
     const { app, router } = small();
     router.route('GET /admin/api/me', { access: async ({ token }) => ({ id: token }), handler: me });

@@ -30,6 +30,8 @@ export interface Question {
   icon?: IconName;
   /** Own picture instead of an icon, for example a <Portrait>. */
   picture?: React.ReactNode;
+  /** A <TextField> for grown-ups. Lies between the text and the answers. */
+  field?: React.ReactNode;
   /** Default: "OK" with a tick. */
   yes?: Answer;
   /** Left out: there is only one answer. */
@@ -91,11 +93,15 @@ export function Dialogs() {
   );
 }
 
+/** Points above the keyboard in which a question with a field and two answers has room. */
+const ROOMY = 440;
+
 function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGone: () => void }) {
   const { calm, grownUp, accent } = useTheme();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { covered, typing } = useRoomToType();
+  const tight = covered > 0 && height - insets.top - covered < ROOMY;
   const t = useText();
   const here = useSharedValue(0);
   useEffect(() => {
@@ -133,11 +139,12 @@ function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGon
       <View
         style={[
           styles.middle,
-          covered > 0 && { paddingTop: insets.top + SPACE.small, paddingBottom: covered + SPACE.medium },
+          covered > 0 && { paddingTop: insets.top + SPACE.small, paddingBottom: covered + SPACE.small },
+          tight && styles.middleTight,
         ]}
         pointerEvents="box-none"
       >
-        <Animated.View style={[styles.card, { maxHeight: height * 0.86 }, card]}>
+        <Animated.View style={[styles.card, tight && styles.cardTight, { maxHeight: height * 0.86 }, card]}>
           {grownUp ? null : <View style={seam(colours.stitch, 7, ROUND.huge)} />}
           <Ink value={colours.ink}>
             <TypingProvider value={typing}>
@@ -164,15 +171,17 @@ function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGon
                     {asked.text}
                   </Words>
                 ) : null}
+                {asked.field}
               </ScrollWindow>
             </TypingProvider>
-            <View style={styles.answers}>
+            <View style={[styles.answers, tight && styles.beside]}>
               <Button
                 label={yes.label}
                 {...(yes.icon ? { icon: yes.icon } : {})}
                 kind={yes.kind ?? 'primary'}
-                size={grownUp ? 'normal' : 'big'}
+                size={grownUp || tight ? 'normal' : 'big'}
                 wide
+                style={tight && styles.grow}
                 onPress={() => answer(asked, true)}
                 testID="dialog-yes"
               />
@@ -223,4 +232,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   answers: { gap: SPACE.small },
+  // there are three lines of text left above the keyboard of a small phone: they belong to the field
+  middleTight: { paddingHorizontal: SPACE.medium },
+  cardTight: { padding: SPACE.normal, gap: SPACE.small },
+  beside: { flexDirection: 'row-reverse' },
+  grow: { flexGrow: 1, flexShrink: 1 },
 });

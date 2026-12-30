@@ -461,6 +461,18 @@ describe('limits', () => {
       // it says nothing about others
       expect((await ask(two.kid, one.kid)).body.status).toBe('waitingParent');
       await end(two.kid, one.kid);
+      // a finger that taps twice at the same moment asks once
+      const [impatient, other] = [await family(strict), await codeOf(two.kid)];
+      const tap = () => impatient.kid.call('POST /v1/friends', { body: { code: other } });
+      for (let i = 1; i < BALANCE.limits.friendAsksPerWeek; i++) {
+        expect((await Promise.all([tap(), tap()])).map((r) => r.status)).toEqual([200, 200]);
+        await end(impatient.kid, two.kid);
+      }
+      expect((await tap()).body.status).toBe('waitingParent');
+      // and as long as it waits, asking again only shows how far it is
+      expect((await tap()).body.status).toBe('waitingParent');
+      await end(impatient.kid, two.kid);
+      expect(await tap()).toMatchObject({ status: 429, error: 'slowDown' });
       strict.clock.advance(7 * DAY);
       expect((await ask(one.kid, two.kid)).body.status).toBe('waitingParent');
       // who asked whom is nobody's business, also not in the counters

@@ -4,6 +4,7 @@ import { bigBreaths } from './models/big-breaths.ts';
 import { lullaby } from './models/lullaby.ts';
 import { copycat, nightLights } from './models/row.ts';
 import { statue } from './models/statue.ts';
+import { tickleBubbles } from './models/tickle-bubbles.ts';
 import { tippyTap } from './models/tippy-tap.ts';
 import { warmHeart } from './models/warm-heart.ts';
 import { LULLABY } from './numbers.ts';
@@ -13,6 +14,7 @@ import { Copycat } from './toys/Copycat.tsx';
 import { Lullaby } from './toys/Lullaby.tsx';
 import { NightLights } from './toys/NightLights.tsx';
 import { Statue } from './toys/Statue.tsx';
+import { TickleBubbles } from './toys/TickleBubbles.tsx';
 import { TippyTap } from './toys/TippyTap.tsx';
 import { WarmHeart } from './toys/WarmHeart.tsx';
 
@@ -30,13 +32,11 @@ export interface SoothingGameProps {
   onDone(score: number): void;
 }
 
-const breathe = (props: SoothingGameProps) => (
-  <Play {...props} model={bigBreaths} Toys={BigBreaths} say={() => 'games.big-breaths.say'} />
-);
-
 /** Every game with its rules and its picture. */
 const GAMES: Record<MiniGameId, (props: SoothingGameProps) => React.ReactElement> = {
-  'big-breaths': breathe,
+  'big-breaths': (props) => (
+    <Play {...props} model={bigBreaths} Toys={BigBreaths} say={() => 'games.big-breaths.say'} />
+  ),
   'warm-heart': (props) => <Play {...props} model={warmHeart} Toys={WarmHeart} say={() => 'games.warm-heart.say'} />,
   statue: (props) => (
     <Play {...props} model={statue} Toys={Statue} say={(_, big) => (big ? 'games.statue.look' : 'games.statue.say')} />
@@ -49,7 +49,9 @@ const GAMES: Record<MiniGameId, (props: SoothingGameProps) => React.ReactElement
       say={({ showing }) => (showing === null ? 'games.night-lights.turn' : 'games.night-lights.say')}
     />
   ),
-  'tickle-bubbles': breathe,
+  'tickle-bubbles': (props) => (
+    <Play {...props} model={tickleBubbles} Toys={TickleBubbles} say={() => 'games.tickle-bubbles.say'} />
+  ),
   'tippy-tap': (props) => (
     <Play
       {...props}

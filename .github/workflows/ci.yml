@@ -52,7 +52,11 @@ jobs:
         if: ${{ !cancelled() }}
 
   e2e:
-    name: The real app against a real server
+    # four machines, each with a quarter of the files: one alone needs more than a quarter of an hour, and more screens are coming
+    name: The real app against a real server, part ${{ matrix.part }} of 4
+    strategy:
+      fail-fast: false
+      matrix: { part: [1, 2, 3, 4] }
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -70,12 +74,12 @@ jobs:
           key: assets-${{ hashFiles('packages/creature-factory/src/**', 'packages/sound-factory/src/**', 'packages/glb/src/**', 'packages/content/looks/**') }}
           restore-keys: assets-
       - run: test ! -f build/assets/manifest.json || node tools/bundle-assets.mjs
-      - run: npm run e2e
+      - run: npm run e2e -- --shard=${{ matrix.part }}/4
       # pictures of every state, for people: look at them before you say that a screen is finished
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: pictures
+          name: pictures-${{ matrix.part }}
           path: |
             .shots
             playwright-report

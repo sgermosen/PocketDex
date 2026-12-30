@@ -69,7 +69,13 @@ confirmed, and that a payment was cancelled. Without this the screens of T-061, 
 - [ ] `npm run check` is green.
 
 ## Where it stands
-**Works:** nothing yet. **Next step:** the contract (`api.ts`, `routes.ts`), then `families.ts` and `GET /v1/me`.
+**Works:** the contract, `GET /v1/me` (address, waiting limit, pause), `MemberInfo.suspended` for grown-ups, `DELETE /v1/shop/orders/:id`. **Next step:** their tests, then the app: `contracts/state.ts`, `session/store.ts`, `payments.ts`,
+`device.ts`, each with its test, then `DATA_MAP.md`.
+
+**One part of step 2 is not done and needs a decision:** `emailVerified` still says only whether the link was opened. The step wants `families.isVerified`, but `apps/server/test/accounts/register.test.ts:39` expects `false` right after the
+registration on a lenient server (`EMAIL_VERIFICATION=optional`, what development and tests use), and *Done when* forbids to change an old test. Both cannot be true. A public server is always `required` (`config.ts`), there the two answers are the
+same, so only developers notice it. Whoever decides for the step changes two lines: `emailVerified: !account || (await families.isVerified(db, session.playerId))` in `routes/family.ts` and `emailVerified: true` in that test. It was tried: nothing else
+of `accounts/` and `shop/` minds. The sentence about `npm run dev` in T-064 is wrong from then on.
 
 **Decisions** (each with its reason):
 - `families.info(db, familyId, reader = 'kid')`: who asks decides whether `MemberInfo.suspended` is filled. The default is the careful one, so that a forgotten argument never tells a child about somebody else.

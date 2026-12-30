@@ -141,8 +141,9 @@ Friends, questions and gifts are built, trades and playing on several phones not
 
 | Data | Why | Basis | Kept | Sees |
 |---|---|---|---|---|
-| Staff account: email, role, password hash, one-time code | Safe console | C, I | While somebody works with us | Owner |
-| Who did what in the console, and why | Proof, abuse | I, L | 24 months (proposal) | Owner |
+| Staff account (`staff`): email (encrypted, and as a keyed hash to find it), role, hash of the password, secret of the authenticator app (encrypted), hashes of the recovery codes | Safe console | C, I | While somebody works with us. Whoever is switched off goes with the last line about them in the next row, so after 24 months | Owner: the email, the role and whether an app is linked |
+| Login of a colleague (`staff_sessions`) | Stay logged in for a working day | C, I | Until the logout, 8 hours at most | Nobody |
+| Who did what in the console, and why (`audit`). With the id of the colleague, never with the address | Proof, abuse | I, L | 24 months (proposal) | Owner |
 | Letters to `{{SUPPORT_EMAIL}}`, `{{PRIVACY_EMAIL}}`, `{{SAFETY_EMAIL}}` | Answer | C, I, L | 12 months after the last letter. Safety incidents: 3 years (proposal, L17) | Support, owner |
 
 ## 4. Requests without an account
@@ -183,6 +184,7 @@ above the 3 km² which [Google calls "approximate"](https://developer.android.co
 | Phones without a login: 60 days | `DEVICE_DAYS` | Yes |
 | Moves: 8 days, seeds: 30 days, codes: minutes to 72 hours, counters: up to 7 days | `removeExpired`, `removeOld` | Yes |
 | Orders: 10 years | `settlement.forgetOld` | Yes, if the tax adviser agrees |
+| Logins of colleagues: 8 hours. What they did: 24 months, and then who has left | `removeExpired`, `AUDIT_DAYS` in `jobs/cleaning.ts` | Yes |
 | Opened gifts, answered questions, requests that nobody has finished: 90 days | `CONTACT_DAYS` | Yes. Trades are not built yet |
 | Logs: 7 days | The weekly line in the `crontab`, [DEPLOYMENT 6.3](../DEPLOYMENT.md#63-the-first-start): fresh containers, so the old lines are gone | Only if somebody has added this line. The checklist asks for it |
 

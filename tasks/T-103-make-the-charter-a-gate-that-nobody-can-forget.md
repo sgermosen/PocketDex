@@ -61,4 +61,13 @@ and the reasons for permissions are checked by none of them. Many people and age
 - [ ] All 14 rows of the charter have a proof or an open task, `npm run check` is green
 
 ## Where it stands
-Just started.
+Begun 30 December, 00:02 UTC. Order of work: the list of words with its test, then the three places that use it, then the texts outside of the game, then the table of the charter with E6 and E12.
+
+- Works: nothing yet
+- Missing: everything
+- Next step: `packages/content/src/words.ts`
+
+Found while reading, and decided:
+- **Spanish creatures and stories were never checked by `npm run check`** (3,253 texts): `content:check` looks at English only, `--language=es` had to be typed by hand. A test in `packages/content` does it from now on, for every language in `translations`.
+- **The seven places are eight already**: `apps/server/src/services/approval-texts.ts` came today. So the test also finds new files by itself: a sentence with Spanish letters in a program file that is not on the list is red.
+- String literals are read with `parseSync` of `vite` (it is installed at the root), not with a pattern: a quote inside of a comment or a regular expression, as in `infra/pages.mjs`, would turn inside and outside around for the rest of the file.

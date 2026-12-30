@@ -249,7 +249,6 @@ export interface MeResponse {
   me: MemberInfo;
   family: FamilyInfo;
   safety: SafetySettings;
-  /** false: whatever needs a confirmed address answers 'emailUnverified'. Children have none and get true. */
   emailVerified: boolean;
   /** Own address, only for grown-ups. The phone shows it and never stores it. */
   email?: string;
