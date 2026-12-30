@@ -45,7 +45,13 @@ export const letGo = ({ velocityX, canceled }: { velocityX: number; canceled: bo
   // also a phone that shows something else takes the finger away. Nobody has given it a swing then
   if (!canceled && !together) rig.fling(-swing(course, speedNow(velocityX, moved)) * TURN);
 };
-export const pinch = (event: { scaleChange: number }): void =>
+// while two fingers only come closer, the drag has not even begun: it begins when one of them leaves
+export const pinch = (event: { scaleChange: number }): void => {
+  together = true;
   rig.zoom(1 / Math.max(0.5, Math.min(2, event.scaleChange || 1)));
-export const twist = (event: { rotationChange: number }): void => rig.turn((event.rotationChange * 180) / Math.PI, 0);
+};
+export const twist = (event: { rotationChange: number }): void => {
+  together = true;
+  rig.turn((event.rotationChange * 180) / Math.PI, 0);
+};
 export const tap = (event: { x: number; y: number }): void => tapAt(event.x, event.y);

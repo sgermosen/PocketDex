@@ -45,8 +45,9 @@ const MEMBERS: Record<Where, [least: number, most: number]> = {
 const TURN: Record<Where, number> = { edge: 0, water: 0, roof: 0, pavement: 0.4, green: 1 };
 /** Free space between two groups, in addition to the size of their things. */
 const APART_M = 6;
-/** From a thing to the next one of its kind, where another one could stand instead. */
-const TWINS_APART_M = +(globalThis as any).process.env.TW;
+/** So close to one of its kind a thing is chosen this much more rarely. Never at all would make whatever is meant to be common as rare as the rest. */
+const TWINS_APART_M = 24;
+const TWIN_SHARE = +(globalThis as any).process.env.TW;
 const TREE_FREE_M = 1.2;
 const WATER_CELL_M = 34;
 /** Boats stay so far away from the shore. */
@@ -137,8 +138,8 @@ function groupAt(ground: Ground, c: Candidate, specs: readonly PropSpec[], crowd
   const choose = (at: Vec2): PropSpec => {
     const others = specs.filter((s) => !group.some((o) => o.id === s.id));
     const pool = others.length ? others : specs;
-    const rare = pool.filter((s) => !crowd.some(at, TWINS_APART_M, (o) => o.id === s.id));
-    return rng.weighted((rare.length ? rare : pool).map((s) => [s, s.weight] as const));
+    const twin = ({ id }: PropSpec): boolean => crowd.some(at, TWINS_APART_M, (o) => o.id === id);
+    return rng.weighted(pool.map((s) => [s, twin(s) ? s.weight * TWIN_SHARE : s.weight] as const));
   };
   const put = (spec: PropSpec, size: number, pos: Vec2, z: number, yaw: number): void => {
     group.push({ id: spec.id, pos, y: z, yaw: Math.round(yaw) % 360, size: Math.round(size * 100) / 100 });

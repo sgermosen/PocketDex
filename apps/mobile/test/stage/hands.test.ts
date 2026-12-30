@@ -68,6 +68,21 @@ it('stays where a finger has left it that rested, was taken away, or was not alo
   expect(after(quick, -3_750), 'the next finger is alone again').toBeGreaterThan(50);
 });
 
+it('gets no swing from the finger that stays a moment longer than the other one', () => {
+  for (const both of [() => hands.pinch({ scaleChange: 1.2 }), () => hands.twist({ rotationChange: 0.1 })]) {
+    hands.begin({ absoluteX: MIDDLE });
+    both();
+    // the drag begins only now
+    hands.down({ absoluteX: MIDDLE - 10 });
+    hands.drag({ changeX: -12, changeY: 0, translationX: -12, numberOfPointers: 1 });
+    hands.letGo({ velocityX: -3_750, canceled: false });
+    hands.up();
+    const gone = rig.yaw;
+    for (let i = 0; i < 60; i++) rig.step(1 / 60);
+    expect(rig.yaw).toBeCloseTo(gone);
+  }
+});
+
 it('stops as soon as a finger touches it, before that finger has moved', () => {
   finger([-30, -60, -90, -120], -3_750);
   rig.step(1 / 60);
