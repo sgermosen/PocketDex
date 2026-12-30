@@ -212,15 +212,13 @@ const styles = StyleSheet.create({
   threads: { width: 96, height: THREAD + 8, flexDirection: 'row', justifyContent: 'space-between' },
   thread: { width: 3, borderRadius: 2, backgroundColor: '#8f5730' },
   board: { marginTop: -4, paddingVertical: 4, paddingHorizontal: SPACE.large, maxWidth: '100%' },
+  // without left and right: on a phone they are stronger than the middle, and on a tablet the button would lie at the edge
   footer: {
     position: 'absolute',
-    left: 0,
-    right: 0,
     width: '100%',
     // as wide as the button of every other screen, also on a tablet
     maxWidth: READING_WIDTH + 2 * SPACE.normal,
     alignSelf: 'center',
-    marginHorizontal: 'auto',
     paddingHorizontal: SPACE.normal,
   },
 });

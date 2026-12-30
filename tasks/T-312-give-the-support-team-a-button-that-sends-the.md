@@ -29,3 +29,5 @@ A parent whose link is lost or older than 30 days writes "delete the profile of 
 ## Done when
 - [ ] A colleague sends the letter, the log has a line, and nobody sees an address
 - [ ] Tests: twice in an hour, a child without a grown-up who has an address, a paused grown-up, the role `viewer`
+
+**Seen from outside** (2026-12-30-a, 15:10 UTC): step 5 needs no question of its own any more. `mayHear` in `services/letters.ts` says who gets a letter, for every letter, and `families.needSay` who decides about a child.

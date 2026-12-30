@@ -24,7 +24,7 @@ T-105 set limits for a cheap phone and built a page that measures them, but no r
    - 30 pictures save no battery beside the level `low` itself: take `fps` out of `quality.ts`
    - streets and grass come late after *Start our walk*: try 25 or 30 % for `sliceMs` in `apps/mobile/src/stage/globe/work.ts`
    - the statue among the soothing games stutters: two sheets of Mist lie above each other there (`games/toys/Statue.tsx`), and one of them could wait
-5. **The first start after installing.** Two of two looks at the Android app on an emulator without a graphics card (30 December, 13:36 and 14:13 UTC) met *Input dispatching timed out* while the globe was opened for the very first time: 251 pictures were missing in a row, over four seconds. The second start was always quick. Install the app anew on the cheap phone, open it, and touch the picture all the time:
+5. **The first start after installing.** Three of three looks at the Android app on an emulator without a graphics card (30 December, 13:36, 14:13 and 14:34 UTC) met *Input dispatching timed out* while the globe was opened for the very first time: 251 pictures were missing in a row, over four seconds. The second start was always quick. Install the app anew on the cheap phone, open it, and touch the picture all the time:
    does it ever stand still for more than a second, or does Android ask whether to wait? If so, write down what was on the screen, and read `adb logcat -d | grep -E "Skipped|ANR"`.
 6. *Eight friends at the fire* decides whether the rounder models of T-166 (12,000 triangles in place of 7,000) are possible: write one sentence into that task.
 

@@ -152,3 +152,5 @@ On 320 x 568 with letters of 1.3 and more a grown-up scrolls to the answers and 
 
 **Seen from outside** (2026-12-30-a, 13:24 UTC): **your next step is done for Android.** `phone -g "together-"` took all six pictures in the real Android app (native build of 12:57 UTC, look `phone-mya5ntxd`, every one looked at): the two tables, the open table with both hands and their Brumigos, the two questions to the grown-ups with who moves to whom. Everything stands as in the browser, nothing is cut, no complaint of the app.
 The same for the iPhone needs a free Mac of GitHub, and they are rare today (one was free from 12:51 to 13:12 UTC). It is not worth waiting for: whoever plays it next can begin.
+
+**Seen from outside** (2026-12-30-a, 15:10 UTC): since 14:58 UTC the server wants a confirmed address for **every** answer to a question of a child, a no as well (it is the last word, and the parent who is really there could not take it back; journal of 2026-12-30-a). `features/trades/Question.tsx:99` shows the way to the letter already. Only the comment in line 103 speaks of the yes alone.
