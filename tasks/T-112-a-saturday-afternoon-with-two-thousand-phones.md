@@ -80,3 +80,6 @@ All families go out when the sun shines: on Saturday between three and six. `doc
 the letters with `syncSchema` of the real one now. What it did show: with the word in turns, 1,000 phones that came back after the restart waited 0.5 s instead of 8 s (slowest 1 %).
 
 **On its way since 10:56 UTC:** the same once more, `release,line,walk,crowd`. Its tables belong into `infra/README.md`.
+
+**Seen from outside (2026-12-30-a, 11:44 UTC), for the last round:** since 11:20 UTC all bodies above 16 KB share a room, 16 MB for one network and 128 MB for one process (`apps/server/src/http/bodies.ts`), and whoever finds it full hears *busy, again in 5 seconds*, which the app understands. Are these the right sizes for a container of 768 MB? Let 30 phones from 8 networks bring a
+whole game of 2.5 MB at the same moment, and look at the memory and at the answers 503. If it is too tight or too generous, change the two numbers there and say why.

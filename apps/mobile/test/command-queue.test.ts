@@ -1,6 +1,6 @@
 import { content } from '@game/content';
 import type { Command, PlayerState, QueuedCommand } from '@game/core';
-import { execute, MINUTE, newPlayer } from '@game/core';
+import { DAY, execute, MINUTE, newPlayer } from '@game/core';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CommandQueue, joined } from '../src/state/game/queue.ts';
 import { samePlayer } from '../src/state/game/same.ts';
@@ -176,6 +176,34 @@ describe('the queue', () => {
       // before the clock was changed, and after an answer had corrected it
       expect(putRight([0, 5, 190, 191, 200], 30)).toEqual([0, 5, 20, 21, 30]);
       expect(putRight([190, 195, 16, 17], 18)).toEqual([11, 16, 16, 17]);
+    });
+
+    it('goes back to the hour in which it was, when the server has said by how much the clock was wrong', () => {
+      // three hours ahead, and the network came back an hour after the walk
+      const queue = queueOf([5, 190, 191, 200]);
+      queue.noLaterThan(WEDNESDAY + 80 * MINUTE, 180 * MINUTE);
+      const minute = (time?: number) => time && (time - WEDNESDAY) / MINUTE;
+      expect(queue.plain().map((e) => [minute(e.at), minute(e.shownAt)])).toEqual([
+        [5, undefined],
+        [10, 190],
+        [11, 191],
+        [20, 200],
+      ]);
+      // asked again, everything stays, and so does what the clock showed
+      const moved = queue.plain();
+      expect(queue.noLaterThan(WEDNESDAY + 80 * MINUTE, 180 * MINUTE)).toBe(false);
+      expect(queue.plain()).toEqual(moved);
+      queue.noLaterThan(WEDNESDAY + 15 * MINUTE);
+      expect(minute(queue.last!.shownAt)).toBe(200);
+      expect(minute(queue.last!.at)).toBe(15);
+    });
+
+    it('does not become one with a walk of the right time', () => {
+      phone.run(walk(10));
+      phone.queue.noLaterThan(phone.now - DAY);
+      phone.run(walk(10));
+      const walks = phone.queue.plain().filter((c) => c.cmd.type === 'walk');
+      expect(walks.map((c) => c.shownAt === undefined)).toEqual([false, true]);
     });
   });
 
