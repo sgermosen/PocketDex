@@ -27,7 +27,7 @@ lost.
 - **The first step is done** (30 December, 08:30 UTC, by the soothing games): `useSize` is in `ui/surfaces/use-size.ts` and in the kit, and `src/fx` uses it (`MistVeil`, `Particles`, `PageShine`). Without its size the shy one stood in the open, with two painted eyes on
   it. `onLayout` asks as well there, so there is only one answer
 - **The ribbon and the welcome ask as well** (30 December, 08:30 UTC, T-030): `meet/glass.ts` with `Board.tsx`, `welcome/Lantern.tsx`, `welcome/TheKeeper.tsx`. Without its sizes the pane of the ribbon never came, neither in the welcome nor in any encounter: a child stood in
-  front of its friend for ever. `e2e/welcome.spec.ts` plays that. Still missing there: what `OnStage` draws in the middle instead of the 3D picture (no lantern, no keeper), and the shelves of `LookPicker`
+  front of its friend for ever. `e2e/welcome.spec.ts` plays that. With them: `Shelf.tsx` (its card was empty) and `Instead` in `OnStage.tsx` (nothing was drawn in the middle on phones without the 3D picture)
 - About 60 places in 47 files wait for `onLayout`: `grep -rn onLayout apps/mobile/src --include=*.tsx`
 
 ## Steps

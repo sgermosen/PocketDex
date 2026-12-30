@@ -41,7 +41,7 @@ keeper medallion, top left ─► settings (sheet) ─► wardrobe · legal · c
 | 4 | Nana Mira takes a snow globe from the shelf | Three lines of story, Count Hurry rushes through the picture and loses a watch |
 | 5 | Three misted little creatures on cushions: *Who comes with you?* | Fortling, Plumpo, Dozibel. Tap: it shows itself for a second and its moment is told |
 | 6 | First encounter, guided | The soft spot glows softly. Ends with true colours and the first sticker |
-| 7 | The door opens, light from outside: *"Shall we go for a walk?"* | Three pictures: eyes up, hand in hand at the street, stand still to play. Then `handshake`. "Not today" leads to the garden. While the globe of a child sleeps nobody is asked: in the evening one button *Good night*, before breakfast *To the garden* |
+| 7 | The door opens, light from outside: *"Shall we go for a walk?"* | Three pictures: eyes up, hand in hand at the street, stand still to play. Then `handshake`. "Not today" leads to the garden. While the globe of a child sleeps nobody is asked: in the evening one button *Good night*, before breakfast *To the garden*. While the moon covers the sun nobody says "eyes up": only the sentence about the glasses and *To the garden* |
 
 After the first outing a small envelope for the grown-up appears: place the globe, protect the progress with a family account, daily minutes. Everything works
 without it.

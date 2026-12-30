@@ -103,9 +103,6 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
   began at the door, in the light of the afternoon, and looks at the clock only every 30 seconds. `open()` forgets the phone before now
 
 ## Where it stands
-**Seen from outside** (2026-12-30-a, 08:28 UTC, from the builder of T-039): `questionNow` in `features/welcome/Door.tsx` asks only for `quietHours`. On the day of an eclipse the welcome therefore still invites to a walk, and the handshake behind it refuses kindly. The refusal is called `eclipse`;
-which question the door asks then is yours to decide (*early* fits, because it is over after some hours).
-
 **The second pair of eyes is at it (2026-12-29-a, 30 December, from 05:55 UTC).** Repaired so far, each with a test in `e2e/welcome.spec.ts`:
 - **The second touch of a quick finger was dangerous.** Touching everything twice opened the page about privacy (it lies where *Next* was), jumped over the reason why something helped, and jumped over the first page of the album, with no way back to it. Every beat and
   every step of the first meeting now brings `<FirstMoments>` of the kit: what has just come hears nobody for a blink. The game itself has none, because there somebody is drumming on purpose
@@ -121,10 +118,13 @@ which question the door asks then is yours to decide (*early* fits, because it i
 - **On the most common phones the skins ended exactly at the edge**, five whole faces: nobody saw that there are three more, the darkest of all. A good part of the next face looks in at both ends now, on every phone from 320 to 440 points (the numbers in
   `LookPicker.tsx` were computed for all of them), and all six tabs lie side by side from 390 points on. The soft edges of a `Shelf` follow when a phone is turned or unfolded
 - **On an Android phone the first meeting could end in front of an empty meadow.** Such a phone loses the size of a view that has just come when something moves in the same moment (T-274, seen twice in the real app). Tried in the browser with nobody telling any size: the
-  pane of the ribbon never came, and nobody can go on without it, in no encounter either; in the first picture nobody said *Wake the light*. `meet/glass.ts`, `Lantern.tsx` and `TheKeeper.tsx` ask for their sizes now (`useSize`)
+  pane of the ribbon never came, and nobody can go on without it, in no encounter either; in the first picture nobody said *Wake the light*. `meet/glass.ts`, `Lantern.tsx` and `TheKeeper.tsx` ask for their sizes now (`useSize`), and so do two that
+  belong to everybody: `Shelf.tsx` (an empty card below the keeper) and `Instead` in `OnStage.tsx` (no lantern and no keeper on phones without the 3D picture)
 - **With letters a third larger the first friend was 75 points small on the smallest phone**, below four lines of question. On low screens the question comes without its first sentence (`LOW` in `FirstMeeting.tsx`)
 - **Nobody who only hears the game knew where they were:** each of the seven scenes has a heading for screen readers now (`onboarding.scene.*`)
-- **A child who was awake before the globe (05:00 to 07:00) heard "The moon is up" and could only say "Good night".** `question.ts` knows three answers now: walk, late, early. And whoever touches *Let's go* in the minute in which it strikes eight hears it at the door, not after two thumbs were
+- **On the day of an eclipse the door invited to a walk, and the first of its rules was "Eyes up"**, the worst sentence of all for that day (hint of the builder of T-039). `question.ts` knows a fourth answer, *covered*: no rules, no invitation, but the sentence of the
+  safety concept with the picture of the glasses, and the way to the garden. When it is over, the door asks as always
+- **A child who was awake before the globe (05:00 to 07:00) heard "The moon is up" and could only say "Good night".** `question.ts` knows them apart now: walk, late, early. And whoever touches *Let's go* in the minute in which it strikes eight hears it at the door, not after two thumbs were
   held for three heartbeats
 
 **Works:** the whole welcome can be played, from the dark attic to the door, with and without the 3D picture: `features/welcome/` is registered in `features/index.ts`.
