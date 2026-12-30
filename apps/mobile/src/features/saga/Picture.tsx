@@ -19,6 +19,9 @@ export function storyOn(def: StageDef, cleared: boolean): { beats: StoryRef['bea
   return null;
 }
 
+/** Just as high as the space below the buttons in the corners. */
+const THING = 70;
+
 export interface PictureProps {
   realm: RealmDef;
   def: StageDef;
@@ -42,10 +45,9 @@ export function Picture({ realm, def, progress }: PictureProps) {
   const height = match ? (low && crowd ? 140 : low ? 116 : 176) : low ? 116 : 164;
   // a tired guest has its colours back
   const look = wonMatch(def, progress) ? 'friend' : 'misted';
-  // every card shows another corner of the globe. Beside a crowd there is no room for it
+  // every card shows another corner of the globe. Beside a crowd and on a low phone there is no room for it
   const things = thingsOf(realm);
   const place = realm.stages.indexOf(def) * 2;
-  const thing = low ? 56 : 80;
   const guests = (match?.foes ?? []).flatMap(({ speciesId }) => content.speciesById.get(speciesId) ?? []);
   const guest = Math.min(
     crowd ? (low ? 62 : 78) : low ? 74 : 100,
@@ -55,9 +57,9 @@ export function Picture({ realm, def, progress }: PictureProps) {
     <View style={[styles.paper, { height }]}>
       <View style={styles.print} onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}>
         {width ? <Landscape theme={realm.theme} width={width} height={height} sky={height * 0.62} /> : null}
-        {width && things.length > 1 && !crowd
-          ? [SPACE.medium, width - thing - SPACE.medium].map((x, i) => (
-              <Thing key={x} id={things[(place + i) % things.length]!} size={thing} x={x} y={height - thing - 40} />
+        {width && things.length > 1 && !crowd && !low
+          ? [SPACE.medium, width - THING - SPACE.medium].map((x, i) => (
+              <Thing key={x} id={things[(place + i) % things.length]!} size={THING} x={x} y={height - THING - 38} />
             ))
           : null}
         {match ? (

@@ -43,12 +43,12 @@ test('drumming: a stop stays open, and the present is not swept away by the next
   await game.at('saga');
   await game.settled();
   // two taps on a stop open its postcard once and do not close it again, however fast they come
-  for (const pause of [60, 140, 240]) {
+  for (const pause of [0, 40, 80]) {
     await drum(game, 'stop-ch-05', 2, pause);
     await game.settled();
     await game.at('stage');
     await expect(openScreens(game)).toHaveCount(2);
-    if (pause === 240) break;
+    if (pause === 80) break;
     await game.page.getByTestId('back').click();
     await expect(openScreens(game)).toHaveCount(1);
     await game.settled();
