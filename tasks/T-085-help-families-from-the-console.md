@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 07:28
 by: 2026-12-29-a
 needs: [T-084]
-files: [packages/core/src/four-eyes.ts (new), packages/core/src/index.ts, packages/core/src/balance.ts, packages/core/test/four-eyes.test.ts (new), apps/server/src/db/migrations/021_support.sql (new), apps/server/src/services/support.ts (new), apps/server/src/services/grant-schema.ts (new), apps/server/src/services/signals.ts, apps/server/src/services/settlement.ts, apps/server/src/adapters.ts, apps/server/src/store/apple.ts, apps/server/src/routes/console-families.ts (new), apps/server/src/routes/index.ts, apps/server/src/jobs/cleaning.ts, apps/server/test/console/families.test.ts (new), apps/server/test/shop/settlement.test.ts, apps/server/test/adapters/apple-store.test.ts, apps/admin/test/fake/handlers.ts, apps/admin/test/fake-server.test.ts, infra/caddy/Caddyfile, apps/server/README.md, docs/SECURITY.md, docs/legal/DATA_MAP.md]
+files: [packages/core/src/four-eyes.ts (new), packages/core/src/index.ts, packages/core/src/balance.ts, packages/core/test/four-eyes.test.ts (new), apps/server/src/db/migrations/021_support.sql (new), apps/server/src/services/support.ts (new), apps/server/src/services/support-table.ts (new), apps/server/src/services/index.ts, apps/server/src/services/grant-schema.ts (new), apps/server/src/services/signals.ts, apps/server/src/services/settlement.ts, apps/server/src/adapters.ts, apps/server/src/store/apple.ts, apps/server/src/routes/console-families.ts (new), apps/server/src/routes/index.ts, apps/server/src/jobs/cleaning.ts, apps/server/test/console/families.test.ts (new), apps/server/test/shop/settlement.test.ts, apps/server/test/adapters/apple-store.test.ts, apps/admin/test/fake/handlers.ts, apps/admin/test/fake-server.test.ts, infra/caddy/Caddyfile, apps/server/README.md, docs/SECURITY.md, docs/legal/DATA_MAP.md]
 verify: npx vitest run --project core four-eyes && npx vitest run --project server console/ shop/ apple-store && npx vitest run --project admin
 parts: [routes/GET /admin/api/players, routes/GET /admin/api/players/:id, routes/POST /admin/api/players/:id/grant, routes/POST /admin/api/players/:id/suspend, routes/GET /admin/api/grants, routes/POST /admin/api/grants/:id, routes/GET /admin/api/risk, routes/POST /admin/api/risk/:id, routes/GET /admin/api/orders, routes/POST /admin/api/orders/:id/refund]
 ---
@@ -84,11 +84,20 @@ A family writes to us because a reward got lost, something was bought twice, or 
 - [ ] `npm run check` is green and the ten routes are gone from `npm run status -- --details`
 
 ## Where it stands
-Read everything, building starts with steps 1 to 3. **Next step:** `packages/core/src/four-eyes.ts` with its test, then `021_support.sql`, then `services/grant-schema.ts`.
+**Works, but without a test so far:** steps 1 to 8 and the export of step 10 are written (`four-eyes.ts` has its test). **Missing:** cleaning, `families.test.ts`, the two old tests of step 8, the Caddyfile, documents, the pages in a real browser. **Next step:** `apps/server/test/console/families.test.ts`.
 
 ### Decided on the way
 - **What nobody knows is large.** `needsSecondPerson` says yes to every kind of gift that it does not name, and to a number that is no whole number above zero: a new kind in core can never slip through as small, and a minus can never make a sum smaller
 - **The 24 hours are a number of the rule** (`BALANCE.support.hours`), like the ten items and the 500
+- **`support-table.ts` beside `support.ts`:** what the pages only show and what changes something are two files, like `staff-table.ts` and `staff.ts`
+- **A name is searched with `strpos(lower(name))` instead of `ILIKE`:** the same answer, and no sign of the text means anything, so nothing has to be escaped and forgotten
+- **A whole id goes over the index.** The grants page asks once for every line that it shows
+- **A reason with an email address is refused** (`invalid`, the page shows the sentence): the log keeps it for 24 months, longer than an account that ends, and lines of the log hold no addresses. Signs that nobody can see become a space: a NUL or half an emoji would end in an error of the database
+- **At most 100 requests and 100 suspicions at once,** newest or worst first. The others come up as soon as somebody has decided. Of one player in the queue the newest 50 signals: eight rules and 180 days would be a page without an end
+- **After "harmless" a signal of the same rule counts again at once.** `signal()` writes one per rule and day, so without this the page would promise "new signals can bring it back" and be wrong for a day
+- **`POST risk/:id` has the limit of `suspend`** (60 an hour): it can pause as well, so without one it would be the way around the other
+- **`player.view` twice at the same moment is one line:** the own row in `staff` is the queue
+- **Export:** also `order.refund` lines about orders of this player, although their target is the order
 
 ### Seen from outside
 - From 2026-12-30-a, 30 December 03:40 UTC: `state.passUntil` is gone (T-223). `Belongings` in `pages/players/profile.tsx` says `t.passDays(state.passDays)` now, and `texts.ts` has the words. Both lines are changed on the branch already, nothing is left to do

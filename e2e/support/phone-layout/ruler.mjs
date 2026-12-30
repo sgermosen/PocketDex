@@ -21,11 +21,11 @@ const BARE = {
 };
 
 /** Asks a twin beside the text. Nobody ever sees it: it is gone again before the browser paints. */
-export function ruler(text) {
+function twinOf(text) {
   const twin = text.cloneNode(true);
   Object.assign(twin.style, BARE);
   const known = new Map();
-  const ask = (width) => {
+  return (width) => {
     if (!known.has(width)) {
       twin.style.width = width;
       text.parentNode.appendChild(twin);
@@ -36,6 +36,10 @@ export function ruler(text) {
     }
     return known.get(width);
   };
+}
+
+export function ruler(text) {
+  const ask = twinOf(text);
   return (width, how) => {
     const free = ask('max-content');
     const fits = how === MeasureMode.Undefined || free.width <= width + 0.01;
@@ -43,3 +47,5 @@ export function ruler(text) {
     return { width: how === MeasureMode.Exactly || !fits ? width : free.width, height };
   };
 }
+/** As wide as this it has to be, so that no word is torn apart. */
+export const longestWord = (text) => twinOf(text)('min-content').width;

@@ -39,6 +39,7 @@ import type { PlayerSession } from './sessions.ts';
 import { Sessions } from './sessions.ts';
 import { Settlement } from './settlement.ts';
 import { Staff } from './staff.ts';
+import { Support } from './support.ts';
 import { Sync } from './sync.ts';
 import { Trades } from './trades.ts';
 
@@ -100,6 +101,8 @@ export interface Services {
   audit: AuditLog;
   /** The people behind it. `staff.guard` stands behind `access` of all its routes. */
   staff: Staff;
+  /** What they can do for one family. */
+  support: Support;
 }
 
 export function createServices(
@@ -187,6 +190,7 @@ export function createServices(
     sealedColumns: [...SEALED_COLUMNS],
     audit,
     staff: new Staff({ base, attempts, background, audit }),
+    support: new Support({ base, players, settlement, audit, notices }),
     approvals,
     friends,
     gifts: new Gifts(base, live, players, friends, notices),

@@ -8,6 +8,7 @@ import type { Router } from '../http/route.ts';
 import type { Services } from '../services/index.ts';
 import { accountRoutes } from './account.ts';
 import { authRoutes } from './auth.ts';
+import { consoleFamilyRoutes } from './console-families.ts';
 import { consoleTeamRoutes } from './console-team.ts';
 import { deviceRoutes } from './device.ts';
 import { familyRoutes } from './family.ts';
@@ -39,6 +40,7 @@ const AREAS: readonly Area[] = [
   friendRoutes,
   tradeRoutes,
   consoleTeamRoutes,
+  consoleFamilyRoutes,
   // last: the plugin for open lines writes the path of an upgrade into the log for every route that comes after it
   lineRoutes,
 ];

@@ -70,6 +70,8 @@ export interface StoreNotice {
   /** Needed for 'purchase': without it the notice is not enough to grant anything. */
   productId?: string;
   environment?: 'production' | 'sandbox';
+  /** A 'purchase' whose refund the store has taken back (Apple). Any other one is only a late or a repeated message. */
+  again?: boolean;
   /** What finish() needs, when the message brings it along (Google): the phone may never come back with its own. */
   receipt?: StoreReceipt;
 }

@@ -139,8 +139,10 @@ export function createAppleStore(options: AppleStoreOptions, tools: AppleStoreTo
       {
         kind,
         transactionId: t.transactionId,
+        environment,
         ...(t.appAccountToken ? { orderId: t.appAccountToken.toLowerCase() } : {}),
         ...(t.productId ? { productId: t.productId } : {}),
+        ...(type === NotificationTypeV2.REFUND_REVERSED ? { again: true } : {}),
       },
     ];
   }

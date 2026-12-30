@@ -54,8 +54,9 @@ Dependencies point downwards only: apps → globe/i18n → content → core. `co
 
 Decisions with alternatives: [`docs/adr`](adr). The web target of the app is **only a test harness**: it runs the same screens and the
 same C++ 3D engine (compiled to WebAssembly) in headless Chromium, so that every change can be checked without a phone.
-One thing no picture of a browser shows: React Native lays out by a habit of its own. A box without a height of its own takes **all the room there is** as soon as something in it may grow (`flexGrow: 1`, `flex: 1`).
-A question lost its words that way, and the page on which a family puts its globe. All toys are safe (`Layout` in `src/ui/controls/Toy.tsx`); in other boxes nothing may grow that has no height given.
+Two things no picture of a browser shows, because React Native lays out by habits of its own. A box without a height of its own takes **all the room there is** as soon as something in it may grow (`flexGrow: 1`, `flex: 1`): a question lost its words that way, and the page on which a family puts its globe.
+And a row that should wrap **never wraps** when exactly one thing in it may both grow and shrink: with large letters the words beside a switch were left a column of a few letters. All toys are safe from the first (`Layout` in `src/ui/controls/Toy.tsx`); what your own boxes and rows need stands in [ADD_A_SCREEN, 15](guides/ADD_A_SCREEN.md#15-the-flow-in-the-browser).
+`e2e/phone-layout.spec.ts` lays every screen out a second time with Yoga, the engine of the phones, and says what comes out in another way.
 
 ## 4. The app
 

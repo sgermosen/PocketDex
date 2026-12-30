@@ -75,7 +75,7 @@ What works, tried in a small folder: `e2e/playwright.config.ts` still knows the 
 
 **Seen from outside** (2026-12-29-a, T-053): after a fold a list that is led by `useGuide` is pulled back, until a finger has scrolled it once. `ui/surfaces/same-place.ts` stays `folded` for as long as nobody scrolls. When something in the list gets higher minutes later (another card opens on the
 poster of a festival, a present was collected on the board of quests), `look` answers with the old place and begins its 500 ms anew, and in these 500 ms every step of `guide.show()` is taken back. Tried with `createSamePlace` alone: fold at 1 s, 40 points more at 11 s, then `look(20)`, `look(60)`, `look(120)`
-all answer 0. A change of the length alone, long after the fold (same width, more than `HANDS_BUSY_MS` since the last change), could end `folded`; or `useGuide` says that it leads.
+all answer 0. A change of the length alone, long after the fold (same width, more than `HANDS_BUSY_MS` since the last change), could end `folded`; or `useGuide` says that it leads. Until then `useGuide` helps itself (since 07:42 UTC): it looks once more after 0.65 s and leads again when the list is still where it was.
 
 ## Easy to get wrong
 - Letters of the phone up to 200 % are normal in families with grandparents. A text that is cut is worse than a page that scrolls. Never lower `grow` to make a test green
@@ -109,3 +109,8 @@ all answer 0. A change of the length alone, long after the fold (same width, mor
 - `npm run check` as a whole
 
 **Next step:** `npm run e2e -- everybody`, then the list `WAITS`.
+
+**Seen from outside** (2026-12-29-a, T-099, 07:53 UTC): **with large letters no switch and no button moves below the words on a real phone, only in the browser.** `Row` (`ui/surfaces/Row.tsx`, `wraps`) is right by all rules, but Yoga has a shortcut: when exactly one child of a row may both grow and shrink, it counts as nothing wide
+(`singleFlexChild` in `node_modules/react-native/ReactCommon/yoga/yoga/algorithm/CalculateLayout.cpp`), so the row always fits and never wraps. Calculated with Yoga and measured in Chromium, small phone, letters 2, a switch: words 208 points wide here, 128 there; a wide button on a phone of 390: 278 here, **20 there, one letter below the other**. Also with
+usual letters, when the button is wide. The repair is one word, because with two such children the shortcut is off: `end: { flexDirection: 'row', alignItems: 'center', marginLeft: 'auto', flexShrink: 1 }`. With it both engines agree to the point in all four cases that I tried, and the browser shows what it shows today.
+`e2e/phone-layout.spec.ts` (from 08:00 UTC on) finds it in *settings* and has it in its list `WAITS`: whoever repairs it deletes that line. Your wish for a long word with the largest letters is line H7 of the sheet in `apps/mobile/README.md` now.

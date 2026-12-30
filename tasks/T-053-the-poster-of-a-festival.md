@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:48
 by: 2026-12-29-a
 needs: [T-021, T-054]
-files: [apps/mobile/src/features/festival/index.ts (new), apps/mobile/src/features/festival/FestivalScreen.tsx (new), apps/mobile/src/features/festival/Poster.tsx (new), apps/mobile/src/features/festival/poster.ts (new), apps/mobile/src/features/festival/* (new), apps/mobile/src/features/festival/prints/* (new), apps/mobile/src/features/festival/type/* (new), tools/letters.mjs (new), apps/mobile/src/features/index.ts, apps/mobile/src/fx/reactions.ts, packages/i18n/src/en/festival.ts (new), packages/i18n/src/es/festival.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/festival.test.ts (new), apps/mobile/test/features/festival-print.test.ts (new), apps/mobile/test/ui/reactions.test.ts, apps/mobile/src/ui/surfaces/use-guide.ts (new), apps/mobile/src/features/quests/QuestsScreen.tsx, e2e/festival.spec.ts (new), e2e/quests.spec.ts, apps/mobile/src/debug/parade.ts, docs/guides/ADD_A_FESTIVAL.md, docs/guides/ADD_A_SCREEN.md, docs/UX_BLUEPRINT.md]
+files: [apps/mobile/src/features/festival/index.ts (new), apps/mobile/src/features/festival/FestivalScreen.tsx (new), apps/mobile/src/features/festival/Poster.tsx (new), apps/mobile/src/features/festival/poster.ts (new), apps/mobile/src/features/festival/* (new), apps/mobile/src/features/festival/prints/* (new), apps/mobile/src/features/festival/type/* (new), tools/letters.mjs (new), apps/mobile/src/features/index.ts, apps/mobile/src/fx/reactions.ts, packages/i18n/src/en/festival.ts (new), packages/i18n/src/es/festival.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/festival.test.ts (new), apps/mobile/test/features/festival-print.test.ts (new), apps/mobile/test/ui/reactions.test.ts, apps/mobile/src/ui/surfaces/use-guide.ts (new), apps/mobile/src/features/quests/QuestsScreen.tsx, e2e/festival.spec.ts (new), e2e/quests.spec.ts, apps/mobile/src/debug/parade.ts, apps/mobile/src/features/gallery/Gallery.tsx, apps/mobile/src/features/gallery/pages/Posters.tsx (new), docs/guides/ADD_A_FESTIVAL.md, docs/guides/ADD_A_SCREEN.md, docs/UX_BLUEPRINT.md]
 verify: npx vitest run --project mobile features/festival ui/reactions && npx vitest run --project i18n && npm run e2e -- festival
 parts: [screens/festival]
 ---
@@ -84,12 +84,11 @@ people look forward and never afraid to miss something: whatever is not done com
 A builder works on it since 03:48 UTC (30 December), then somebody else plays it.
 
 **Works:** the whole screen: wall, sheet, name, moving picture, ribbon, dates with the stamp, story by ear, path, card with its presents, gate, guests, ticket, footer, the first visit, two festivals at once, the poster between two
-festivals. The row of a festival on the board of quests leads here (T-035). `festival.test.ts` (model) and `festival-print.test.ts` (prints, names, movement, path) are green. Ten of the 11 stories of
-`e2e/festival.spec.ts` have passed, among them the twelve posters in both languages; "two festivals at once" stopped at a fault of the test itself and is played again. Everybody's visit has passed, too (large letters, calm, left hand,
-ears, grey, a quick finger, a folded phone).
+festivals. The row of a festival on the board of quests leads here (T-035). `festival.test.ts` (model) and `festival-print.test.ts` (prints, names, movement, path, lines) are green. All 11 stories of `e2e/festival.spec.ts` have
+passed, among them the twelve posters in both languages, and everybody's visit, too (large letters, calm, left hand, ears, grey, a quick finger, a folded phone). The real Android app shows the poster and a present as the browser does.
 
-**Missing:** the same runs once more with the version of 07:05 (larger on tablets, dates line by line, whoever waits steps out of the gate), and a look at every picture of it, also in the real Android and iPhone apps
-(`npm run look -- phone -g screen-festival`, the scenes are in `parade.ts`).
+**Missing:** one more complete run with the version of 07:58 (it is out, together with `quests` and everybody's visit), and a look at its pictures. The twelve posters, the gates and the guests in the real Android app and the iPhone app are out as well
+(`npm run look -- phone -g "posters|screen-festival"`).
 
 **Next step:** read what these runs say, repair, look at every picture.
 
@@ -119,7 +118,11 @@ file per festival), `life.ts` says how their parts move. A new festival: `docs/g
 - *The poster unrolls once in every year,* then a flag with the year is set: one flag for each festival, and not one more every year. In calm mode it simply hangs there, without confetti.
 - *Several festivals at once:* the screen opens with the first one that has a present waiting. `festival` has no parameters on purpose, a note cannot name one.
 - *What lies on the paper wears the colour of the festival, but the moon has that of paper itself:* `colourOf` takes the second ink then, or its path and its card would be cream on cream.
-- *`use-guide.ts` has moved from the board of quests into the kit* (`useGuide`): both screens lead the eye in the same way.
+- *`use-guide.ts` has moved from the board of quests into the kit* (`useGuide`): both screens lead the eye in the same way. It looks once more after 0.65 s: when a phone was folded before, the list holds its place against every change of size for half a second
+  (`same-place.ts`, T-104), and the next present stayed half under the button. It leads again only when nothing has moved the list since, so it never works against a finger.
+- *The words in the middle of the paper are set as a printer does it* (`Printed`): lines of about the same length, and none ends with a word of one letter or with the short first word of a sentence ("Eso | sí", "igual. Y | donde").
+- *The paper that flies on the first visit is a part of the poster,* not one of the effects over all screens: it leaves together with it.
+- *The gallery has the wall of a whole year* (`gallery`, page `posters`): whether twelve posters differ enough can only be seen when they hang side by side, and it is the way to look at every print in the real apps (scenes `posters-1` to `posters-4`).
 
 **Seen from outside** (2026-12-30-a, 05:56 UTC): `check-privacy` is red because of a name: `useFetching()` gives back a function called `fetch`, and `fetch(id)` in `FestivalScreen.tsx:109` and `use-fetching.ts:38` looks like a call of the network past `services.net`. Another name, for example `bring`, and
 `npx vitest run --project mobile check-privacy` is green. It is one of two red tests of the whole app (the other one is ours), and five finished tasks wait for a green check.
@@ -127,3 +130,4 @@ file per festival), `life.ts` says how their parts move. A new festival: `docs/g
 
 **Seen from outside** (2026-12-29-a, T-099, 07:30 UTC): on phones the two bites of a ticket sit 8 points too high, and at the upper edge as long as its height is not given. React Native takes `top: '50%'` of another height than a browser does. Without `top` and `marginTop` in `styles.notch` (`Ticket.tsx`) they are right in
 both: a row with `alignItems: 'center'` centres what floats in it, too. Tried with Yoga, by its habits and by the rules (39 of 96 points), and in Chromium (39). In the browser nothing changes.
+*Answer:* repaired at 07:36 UTC as you say, thank you.

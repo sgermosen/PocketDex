@@ -36,7 +36,8 @@ The app hangs up a poster that was printed for exactly this festival. A child of
 - Two small ornaments for the edge in `prints/edge.ts`, and one line in `prints/index.ts`. `festival-print.test.ts` is red until both are there.
 - The name is set in wooden letters by itself (`type/headline.ts`). A letter that was never cut comes from `node tools/letters.mjs`; without it the name is written like any other title.
 
-`npm run e2e -- festival -g "all twelve"` puts a picture of every poster into `.shots/festival`. Look at them in both languages.
+`npm run e2e -- festival -g "all twelve"` puts a picture of every poster into `.shots/festival`. Look at them in both languages. Beside all the others of the year it hangs in the gallery, where you see at once whether it looks like one of
+them: `__game.nav.push('gallery', { page: 'posters' })`. `npm run look -- phone -g posters` shows that wall in the real Android app, `iphone` in the other one.
 
 ## Without a release
 

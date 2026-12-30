@@ -261,10 +261,13 @@ test('somebody who said another age goes back, and loses nothing', async ({ game
   await game.open({ as: 'new' });
   await wake(game);
   await part(game, 'age-little').click();
-  // whoever cannot read sees at once what can be changed
+  // whoever cannot read sees at once what can be changed, and that there are more faces than these: the next one looks in at the edge
   const tabs = game.page.getByTestId('look-picker').getByRole('tab');
   await expect(tabs).toHaveCount(6);
   for (const tab of await tabs.all()) await expect(tab).toBeInViewport({ ratio: 1 });
+  const next = game.page.getByTestId('look-picker').getByRole('radio').nth(4);
+  await expect(next).toBeInViewport({ ratio: 0.4 });
+  await expect(next).not.toBeInViewport({ ratio: 0.95 });
   await part(game, 'look-hair').click();
   await part(game, 'look-hair-puffs').click();
   await part(game, 'keeper-rename').click();

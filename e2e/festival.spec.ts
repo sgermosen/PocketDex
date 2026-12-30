@@ -93,7 +93,8 @@ test('the poster unrolls once. From then on it simply hangs there', async ({ gam
   await expect(game.page.getByRole('heading', { name: 'Festival of Home Lights' })).toBeVisible();
   await expect(game.page.getByLabel('From December 15 to January 7')).toBeVisible();
   await expect(game.page.getByLabel('Comes back every year')).toBeVisible();
-  await game.page.waitForTimeout(2_500);
+  await game.picture('first-visit', { languages: ['en'] });
+  await expect(game.page.getByTestId('screen-festival').locator('canvas'), 'the paper has landed').toHaveCount(0);
   await game.picture('home-lights', { also: ['small', 'tablet'] });
 
   const pages = async () => (await sounds(game)).filter((sound) => sound === 'page-turn').length;

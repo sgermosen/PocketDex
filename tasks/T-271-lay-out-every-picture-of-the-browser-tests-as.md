@@ -6,17 +6,44 @@ tier: sonnet
 size: M
 area: app
 status: open
-needs: []
-files: []
-verify: npm run check
+needs: [T-099]
+files: [e2e/support/game.ts, e2e/support/phone-layout.ts, e2e/support/phone-layout/*, docs/guides/ADD_A_SCREEN.md]
+verify: npm run e2e -- phone-layout dialog
 parts: []
 ---
 
 ## Goal
-Somebody is writing this task right now.
+Every screen was built and judged in a browser. A phone lays out by habits of its own, and two real faults of the finished apps came from them: an empty page on the first day, and words of a few letters beside a button. `e2e/phone-layout.spec.ts` finds both, but only in the
+first moment of each screen, 38 of them. The browser tests photograph about 800 states in 59 files: trays, questions, errors, empty lists, Spanish, tablets. Each of these pictures should be laid out as a phone does it, too, so that nobody is surprised by a real one.
+
+## Read first
+- `docs/guides/ADD_A_SCREEN.md`, section 15: the two exceptions and how they are repaired
+- `e2e/support/phone-layout.ts` and `e2e/support/phone-layout/`: `page.mjs` reads the styles that the app has written out of React and lays them out with Yoga, the engine of the phones; `ruler.mjs` lets the browser measure the letters
+- `picture()` in `e2e/support/game.ts`, and *Where it stands* of `T-099`
+
+## What is there already
+- `unlikeOnAPhone(page)` answers with one sentence for each difference, `[]` when both agree. It costs about a tenth of a second for each picture on a busy machine
+- With `{ toys: false }` it lays out as if the toys had no rules of their own (`Layout` in `ui/controls/Toy.tsx`): there you see how it looks when it finds something
+- Every row of the app that wraps was looked through on 30 December. Four of 47 never wrap on a phone: the bottom of an offer is repaired, `Row` stands in T-104, `Trouble` in T-062, the row `who` of the garden in T-268. A new one can come every day
 
 ## Steps
-1. Concrete steps with file names.
+1. **Look before anything can be red.** In `picture()`, right after `complaints(this.page)`, ask `unlikeOnAPhone(this.page)` as well and only write what it says into `.shots/<file>/unlike-on-a-phone.txt`, with the name of the picture. Play all files: here one after the other, or with `npm run look -- <files>` on the machines of GitHub,
+   which brings `.shots` home.
+2. Go through the sentences, the most frequent first (`cat .shots/*/unlike-on-a-phone.txt | sort | uniq -c | sort -rn`). Each one is one of three things:
+   - **a fault of the app**: something grows in a box without a height, or a row does not wrap. Both repairs are one word, see the guide. In a file that somebody holds it goes into their task
+   - **right on a phone and wrong in the browser**, like the place to touch a friend in `Meeting.tsx` (T-033): repair it as well, because the page to try the game out (`npm run playable`) is a browser. Otherwise it goes into `fine` with its reason
+   - **a mistake of the tool**: it knows nothing about something new. Repair it in `page.mjs`, never by an exception. Three were found that way: what React keeps twice (`fibreOf`), what nobody sees (`checkVisibility`), and the longest word that sticks out of its box
+3. When the list is empty: hand the sentences to the same `expect` as `complaints`, so that a picture is red like for a button without a name. `fine` of a picture counts for both.
+4. Say it in the guide, section 15, in the row of `picture(name, …)`.
+
+## Easy to get wrong
+- A finding that comes and goes is something that moves: `settled()` waits for it, `picture()` calls that already. What flies on its own (notes, sparks) says so with `position: 'absolute'` and changes nobody's place
+- The numbers of a phone differ by a point or two, because letters are rounded in another way. `TOLERANCE` in `page.mjs` is 6 points: nothing on our screens is closer together than 8
+- `unlikeOnAPhone` throws when it could read fewer than 20 elements. That is right: whoever reads nothing finds nothing wrong, and that must not look like a yes. A page with fewer needs its own number, not a `catch`
+- `npm ci` first: the engine is a package of its own (`yoga-layout`, only for tests)
 
 ## Done when
-- [ ] Things that can be checked.
+- [ ] Every picture of every browser test is laid out both ways, and a difference is red
+- [ ] Each fault that came out is repaired, or stands in the task of whoever holds the file
+- [ ] One picture was spoilt on purpose in both ways (a growing face without `Layout`, a row that does not wrap), and it was red
+- [ ] The guide says it
