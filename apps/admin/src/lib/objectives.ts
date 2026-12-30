@@ -37,7 +37,7 @@ export function describeObjective(o: Objective): string {
     case 'hearts':
       return `Fill ${plural(o.count, 'heart')}`;
     case 'levelup':
-      return `Raise a level ${plural(o.count, 'time')}`;
+      return `Let Brumigos grow ${plural(o.count, 'level')}`;
     case 'glowup':
       return `See ${plural(o.count, 'Glow-Up')}`;
     case 'hatch':
@@ -59,7 +59,7 @@ export const OBJECTIVE_KINDS: ReadonlyArray<{ value: ObjectiveKind; label: strin
   { value: 'well', label: 'Visit wishing wells' },
   { value: 'feed', label: 'Give treats' },
   { value: 'hearts', label: 'Fill hearts' },
-  { value: 'levelup', label: 'Raise levels' },
+  { value: 'levelup', label: 'Let Brumigos grow' },
   { value: 'glowup', label: 'See Glow-Ups' },
   { value: 'hatch', label: 'Open dream seeds' },
   { value: 'match', label: 'Win Cheer-Offs' },
