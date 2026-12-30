@@ -94,7 +94,7 @@ describe('the targets of the simulator', () => {
     [LITTLE, report({ little: (d) => void (d.tries['h'] = 4) })],
     ['A free player finishes all 2 globes', report({ roads: (d) => void delete d.globes['two'] })],
     [WALL, report({ roads: (d) => void (d.stages = { a: 1, b: 5, c: 6 }) })],
-    [WALL, report({ roads: (d) => void (d.tries['h'] = 7) })],
+    [WALL, report({ roads: (d) => void (d.tries['h'] = 6) })],
     ['Album pages that need money', report({}, { lostPages: ['somebody'] })],
     ['Paying family after 30 days, encounters: same days and weather', report({ 'rainy-rides': helped(7) })],
     ['Paying family after 30 days, team: same days, dry weather', report({ pass: (d) => void (d.strength[30] = 220) })],
@@ -232,7 +232,7 @@ describe('the workflow that plays it on GitHub', () => {
         string,
         string,
       ];
-      writeFileSync(npm, `#!/bin/sh\necho "$@: 12 targets"\nexit ${ends}\n`);
+      writeFileSync(npm, `#!/bin/sh\necho "$@: all targets"\nexit ${ends}\n`);
       chmodSync(npm, 0o755);
       writeFileSync(step, script);
       const env = { ...process.env, PATH: `${dir}:${process.env['PATH']}`, GITHUB_STEP_SUMMARY: summary };
@@ -246,7 +246,7 @@ describe('the workflow that plays it on GitHub', () => {
   it.each([0, 1])('ends as the run ends (%i), and the summary shows the whole table either way', (ends) => {
     expect(lastStep(ends)).toEqual({
       status: ends,
-      summary: '```\nrun --silent simulate: 12 targets\n```\n',
+      summary: '```\nrun --silent simulate: all targets\n```\n',
     });
   });
 

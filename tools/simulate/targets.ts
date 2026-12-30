@@ -41,7 +41,7 @@ const GENTLE_LONGER = 4 / 3;
 /** A child of four hears "not yet" twice at the same Cheer-Off, not more often. */
 const LITTLE_TRIES = 3;
 /** A wall is something that no average shows: a week at the same stage, or a guest that never listens. */
-const WALL = { outings: 3, tries: 6 } as const;
+const WALL = { outings: 3, tries: 5 } as const;
 
 const within = (n: number, low: number, high: number): boolean => n >= low && n <= high;
 
