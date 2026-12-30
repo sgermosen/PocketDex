@@ -18,6 +18,7 @@ import type { KnownWord } from './privacy.ts';
 import { refusePlaces } from './privacy.ts';
 import type { SignedRequest } from './signature.ts';
 import { readSignature } from './signature.ts';
+import { refuseBrokenTexts } from './texts.ts';
 
 /**
  * public: no session. player: signed session of anybody. adult: signed session of a grown-up.
@@ -161,6 +162,8 @@ export function createRouter(app: FastifyInstance, { sessions, devices, limiter,
 
           refusePlaces(sent, isOurWord);
           refusePlaces(request.query, isOurWord);
+          // in the console a colleague pastes texts from anywhere: there the schemas clean them
+          if (kind !== 'guard') refuseBrokenTexts(sent, request.query, request.params);
           const body = options.body?.parse(sent);
           const query = options.query?.parse(request.query);
           const params = (options.params ?? UUID_PARAMS).parse(request.params);

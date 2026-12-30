@@ -22,6 +22,13 @@ import type {
 } from '@game/core';
 import { autoAction, BALANCE, createMatch, newStageProgress, playMatch, soloSetup, targetOf } from '@game/core';
 import type { Game } from './game.ts';
+import { expect, PATIENCE } from './game.ts';
+
+/** Notes about new friends and finished quests lie over every page for a moment, one after the other. Without a graphics card a moment is long. */
+export const notesAreGone = (game: Game): Promise<void> =>
+  expect(game.page.getByText(/moves into your garden|se muda a tu jardín|^Done: /)).toHaveCount(0, {
+    timeout: 40_000 * PATIENCE,
+  });
 
 /** They win every Cheer-Off of the game: makeFriends(game, STRONG_TEAM, STRONG). */
 export const STRONG_TEAM = ['soxolo', 'mallowink', 'cushtellan'];
