@@ -4,7 +4,7 @@
  * same is done with one touch only: the game has to look the same after both.
  */
 import type { ScreenId } from '../../apps/mobile/src/contracts/nav.ts';
-import { enter } from './everybody.ts';
+import { enterAgain } from './everybody.ts';
 import type { Game } from './game.ts';
 
 const BETWEEN_MS = 120;
@@ -84,7 +84,7 @@ export async function quickFinger(game: Game, screen: ScreenId): Promise<string[
       await page.mouse.click(4, 4);
       await page.waitForTimeout(REST_MS);
     }
-    await enter(game, screen);
+    await enterAgain(game, screen);
     await page.waitForTimeout(200);
   };
   await page.waitForTimeout(300);

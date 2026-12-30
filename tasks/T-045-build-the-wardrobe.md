@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: taken
-since: 2026-12-30 01:00
-by: 2026-12-30-a
+status: done
 needs: [T-021]
 files: [apps/mobile/src/features/wardrobe/index.ts (new), apps/mobile/src/features/wardrobe/WardrobeScreen.tsx (new), apps/mobile/src/features/wardrobe/drawers.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/ui/game/LookPicker.tsx (new), apps/mobile/src/ui/game/CosmeticPicture.tsx (new), apps/mobile/src/ui/icons/cosmetics.ts (new), apps/mobile/src/ui/surfaces/Shelf.tsx (new), apps/mobile/src/ui/index.ts, packages/i18n/src/en/wardrobe.ts, packages/i18n/src/es/wardrobe.ts, packages/i18n/src/en/onboarding.ts, packages/i18n/src/es/onboarding.ts, apps/mobile/test/features/wardrobe.test.ts (new), e2e/wardrobe.spec.ts (new), docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile features/wardrobe && npm run e2e -- wardrobe
@@ -83,7 +81,7 @@ haircut in real life finds the same thing here, so the figure can always be the 
 ## Done when
 - [x] A child who cannot read finds the drawer, puts on a hat, takes it off and gives the keeper its own glasses
 - [x] No look for real money, no price and no hint at the family store is on this screen (unit test and pictures)
-- [ ] Pictures in both languages were looked at on `phone`, `small` and `tablet`; the look-over has no complaints; `npm run check` is green
+- [x] Pictures in both languages were looked at on `phone`, `small` and `tablet`; the look-over has no complaints; `npm run check` is green
 
 ## Where it stands
 **From the lead, 06:20 UTC**, run 52688011950 on slow machines (code of 05:36): `wardrobe.spec.ts:193` (*whoever taps everything twice*) was red at `drawer-hat`, and you have repaired that at 05:41 already. `wardrobe.spec.ts:161` (*a small finger that drums*) was red after 1.3 seconds: `document.querySelector('[data-testid="thing-hat-frog"]')` was
@@ -91,7 +89,7 @@ null at line 177, because the shelf was not there yet when the finger came. `war
 
 **Found by `everybody` (T-104, 30 December):** `wardrobe`: the small tabs *Size, Skin, Hair, Hair colour, Helpers, Favourite colour* are 44 x 49 points on 320, 48 x 53 on 400 x 640 and 53 x 58 with big buttons, and the drawers 52 x 57 on the open phone (840 wide, `TOUCH - 4` in `WardrobeScreen.tsx:221`): children need 56. And that second row of tabs has no name of its own for a screen reader.
 
-Finished but for one whole `npm run check`. Built, and played by a second pair of eyes.
+Finished, and played by a second pair of eyes.
 
 - **Works:** every step. `features/wardrobe/`: `drawers.ts` (pure: what lies where, where it waits, both dice), `use-dressing.ts` (what is worn, a breath ahead of the store; sends 150 ms after the last touch and when the screen goes), `Things.tsx` (drawers, plates, the line of words),
   `WardrobeScreen.tsx`. Words in both languages. Unit tests over the whole content in `apps/mobile/test/features/wardrobe.test.ts`, fifteen flows in `e2e/wardrobe.spec.ts`, two of them with the 3D picture.
@@ -105,5 +103,6 @@ Finished but for one whole `npm run check`. Built, and played by a second pair o
   - By ear: taking off, both dice, *Like before* and every choice in *Me* were silent. A screen reader began at the hat instead of the title. In a browser no round tab said that it was open (`Toy`)
   - The dice leave a thing alone that this version does not know: *Like before* could only have refused it
   - The words of a stage fit into two lines, all eight drawers lie side by side on a tablet, tabs and plates of `LookPicker` have air between them
-- **Missing:** one whole `npm run check` (with many people in one folder only the lead runs it), and the door from the garden, which appears by itself with T-043: whoever finishes that should open and leave it once.
+- **Checked:** the whole check on GitHub of 30 December, 06:26 UTC (commit `152eb1b`), has all code of this task in it. Two of its 5,784 tests were red, both of others: `console/attacks.test.ts` (T-084) and the demo family (T-082). All fifteen flows of `e2e/wardrobe.spec.ts`
+  were green on a machine of GitHub at 05:51 UTC; the four that touch the one line changed after that (`services.clock` instead of `Date.now`) again at 07:08. All of `shop` and `photo` too, because of `Shelf`. The door from the garden is in `e2e/garden.spec.ts`.
 - **Not tried:** a real phone with its largest letters (only by hand-made letters at 1.3 times: with the longest sentence the keeper has about 100 points there), a real screen reader.

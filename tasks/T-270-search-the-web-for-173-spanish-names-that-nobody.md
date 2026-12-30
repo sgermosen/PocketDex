@@ -44,8 +44,8 @@ Every name of a Brumigo should be ours. The English names and the names of the g
 ## Where it stands
 Finished on 30 December 2026. Four quick readers looked up all 173 names, an editor judged the 19 finds and went through the whole list for a second meaning in seven countries.
 
-- **No name was given up.** Nobody sells a toy, a game or a book under one of these names as far as the search shows, and none is rude.
-- **One new row for the lawyer:** *Cortorrisa*, one letter away from a comedy podcast with black humour. The second name, *Chisporrisa*, was searched: nothing. *Hoyudini* stood in the table of real people already.
+- **172 names stay.** Nobody sells a toy, a game or a book under one of them as far as the search shows, and none is rude.
+- **One name changed:** *Cortorrisa*, one letter away from a comedy podcast with black humour, is *Chisporrisa* now. The new one was searched: nothing. *Hoyudini* stood in the table of real people already.
 - **The other 17 finds need nothing:** they share a syllable or two with something in another trade (a cereal, a medicine, a supplier of electricity), or are the ordinary word inside the pun (impostor, matrioska).
 - *Pantafrío*: one reader remembered a haulier with this name. Four searches did not show one. It would be another trade, so the name stays.
 - *Sombrachís* stays although *Deseachís* went: there the whole name was a sentence about a drug, here everybody hears the sneeze.

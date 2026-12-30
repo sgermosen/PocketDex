@@ -290,6 +290,10 @@ function productionProblems(e: Env): string[] {
     out.push(
       'GOOGLE_PUBSUB_AUDIENCE or GOOGLE_PUBSUB_ACCOUNT is missing: nobody would tell us what was paid when the phone is gone',
     );
+  if (e.STORE_PROVIDERS.includes('apple') && !(e.APPLE_API_ISSUER_ID && e.APPLE_API_KEY_ID && e.APPLE_API_PRIVATE_KEY))
+    out.push(
+      'APPLE_API_ISSUER_ID, APPLE_API_KEY_ID or APPLE_API_PRIVATE_KEY is missing: nobody could ask Apple which money went back',
+    );
   if (e.MAIL_PROVIDER !== 'smtp')
     out.push('MAIL_PROVIDER must be smtp: nobody could confirm an address or reset a password');
   for (const name of OPERATOR) {

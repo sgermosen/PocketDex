@@ -222,6 +222,21 @@ describe('the family store', () => {
     expect(hidden.refused({ type: 'sys.purchase', offer: 'nothing', orderId: 'o' })).toBe('notFound');
   });
 
+  it('refuses a look that is there already, and delivers whatever is new for somebody', () => {
+    const gold: Grant = { type: 'cosmetic', id: 'lantern-gold' };
+    const golden = { ...toy.offerById.get('pass')!, grants: [{ type: 'pass', days: 30 } as const, gold] };
+    const p = new Play({ content: toyWith({ offers: [golden] }) });
+    p.run({ type: 'sys.purchase', offer: 'gold', orderId: 'mum' });
+    expect(p.refused({ type: 'sys.purchase', offer: 'gold', orderId: 'dad' })).toBe('lifetimeCap');
+    p.run({ type: 'sys.purchase', offer: 'pass', orderId: 'mum' });
+    p.run({ type: 'sys.purchase', offer: 'pass', orderId: 'dad' });
+    expect(p.state.passDays).toBe(60);
+    // once the money of the first one went back, it can be bought again
+    p.run({ type: 'sys.revoke', grants: [gold], reason: 'refund' });
+    p.run({ type: 'sys.purchase', offer: 'gold', orderId: 'dad' });
+    expect(p.state.wardrobe.owned).toContain('lantern-gold');
+  });
+
   it('a pass adds up and gives room for ten more Light, nothing else', () => {
     const p = new Play();
     const cap = lightCap(p.state);
@@ -244,7 +259,8 @@ describe('the family store', () => {
     p.run({ type: 'sys.purchase', offer: 'comet-seed', orderId: 'd' });
     const grants = ['rides', 'gold', 'pass', 'comet-seed'].flatMap((id) => toy.offerById.get(id)!.grants);
     p.run({ type: 'sys.revoke', grants, reason: 'refund' });
-    expect(p.state.bag).toEqual({});
+    // one of the two was the free ride of this week, and nobody has paid for that
+    expect(p.state.bag).toEqual({ ride: 1 });
     expect(p.state.wardrobe.owned).not.toContain('lantern-gold');
     expect(p.state.wardrobe.equipped).toEqual({});
     expect(p.state.passDays).toBe(0);
@@ -255,6 +271,12 @@ describe('the family store', () => {
       reason: 'again',
     });
     expect(p.state.passDays).toBe(0);
+    expect(p.state.bag).toEqual({ ride: 1 });
+    // that one is used, so the next ones are all bought
+    p.outside().run(use('ride'));
+    p.run({ type: 'sys.purchase', offer: 'rides', orderId: 'e' });
+    p.run({ type: 'sys.revoke', grants, reason: 'refund' });
+    expect(p.state.bag).toEqual({});
   });
 });
 

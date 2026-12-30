@@ -43,7 +43,6 @@ Our own web search found no conflict for *Mirabrilla* and *Brumigos*, but only a
    | Hushabye | [HUSHABYE BABY](https://trademarks.justia.com/category/toys-and-sporting-goods/2008/june/12/), toys, 2008. The word is an old lullaby | Keep |
    | *Reino de las Buenas Migas*, Spanish name of globe 4 | [Buenas Migas](https://trademarks.justia.com/790/21/buenas-79021832.html), restaurants in Barcelona | Keep |
    | Encora | [Software companies](https://trademark.justia.com/902/56/encora-90256795.html) | Keep |
-   | *Cortorrisa*, Spanish only (cortocircuito + risa) | [La Cotorrisa](https://www.unotv.com/entretenimiento/la-cotorrisa-de-ricardo-perez-y-slobotzky-llenan-el-auditorio-nacional-que-es-podcast-comedia/), a very well-known comedy podcast from Mexico with black humour. One letter less | Chisporrisa (chisporrotear + risa) |
 
    Weak, we would keep all of them: Nibblin ([NIBBLEKIN](https://trademark.justia.com/879/31/nibblekin-87931850.html)), Mallowink ([Mellowkins](https://www.karkkainen.com/en/wild-republic-mellowkins-eco-sloth-sloth)),
    Memorabelle ([MEMORABELL](https://markinton.com/trademark/memorabell-86065416)), Flipjack ([Flipjacks](https://thegamecrafter.com/games/flipjacks)), Rebanana ([Barnana](https://well.ca/brand/barnana.html)),
@@ -71,11 +70,12 @@ Our own web search found no conflict for *Mirabrilla* and *Brumigos*, but only a
    | es | Elefamano | Manofante | "Lefa" is vulgar in Spain |
    | es | Canguqueque | Pancanguro | "Queque" is a behind in Chile |
    | es | Deseachís | Soplideseo | One sound away from "desea hachís" |
+   | es | Cortorrisa | Chisporrisa | One letter more than [La Cotorrisa](https://www.unotv.com/entretenimiento/la-cotorrisa-de-ricardo-perez-y-slobotzky-llenan-el-auditorio-nacional-que-es-podcast-comedia/), a very well-known comedy podcast from Mexico with black humour, for adults |
 
    **Dozibel** (doze + decibel) has its name only since 30 December, 07:00 UTC: ask about [DOZIEES](https://trademark.justia.com/792/24/doziees-79224578.html). It is one of the three first friends and will be on many pictures. The lawyer should look at this one first.
 
    **Not searched yet:** no name. Every English name was searched on the web once, most of them by whoever wrote them, and so were the Spanish names of the globes and festivals. The other 173 Spanish names of creatures followed on 30 December 2026 (T-270): four quick readers looked up
-   each of them with a web search, and an editor judged their 19 finds, searched the doubtful ones again and went through all 173 for a second meaning in any country. No name had to go, and one is new in the table above (*Cortorrisa*). The search engine also shows what is only similar and does not promise to find an exact word,
+   each of them with a web search, and an editor judged their 19 finds, searched the doubtful ones again and went through all 173 for a second meaning in any country. One name went (*Cortorrisa*, in the table above). The search engine also shows what is only similar and does not promise to find an exact word,
    so "nothing found" is a good sign and no proof. It finds a registered trademark only by chance.
 
    Only about fifteen names were looked up in the registers, which is how the registrations above were found: one name for each search, only in trademarks.justia.com, trademark.justia.com, markinton.com and trademarkelite.com. A machine can

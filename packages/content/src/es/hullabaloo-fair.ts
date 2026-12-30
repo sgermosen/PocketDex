@@ -391,8 +391,8 @@ export const globe: GlobeText = {
       trick: 'Aprieta otra vez',
     },
     gigglitch: {
-      // cortocircuito + risa
-      name: 'Cortorrisa',
+      // chisporrotear + risa
+      name: 'Chisporrisa',
       moment: 'Nació una noche, cuando un juguete cantó desde el fondo de la caja: "¡Vamos, la, la, la!". Nadie lo había tocado.',
       mischief: 'A oscuras dice "giiire a la izquieeerdaaa", porque ya casi no le queda batería.',
       gift: 'Por la noche va cada vez más despacio, hasta estacionarse contigo en la almohada.',

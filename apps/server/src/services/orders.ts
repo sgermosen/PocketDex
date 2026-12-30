@@ -8,6 +8,7 @@ import type {
   CreateOrderResponse,
   OfferDef,
   OrderInfo,
+  PlayerState,
   StoreProvider,
 } from '@game/core';
 import { HOUR, storeProductId } from '@game/core';
@@ -56,6 +57,10 @@ export const orderInfo = (r: OrderRow): OrderInfo => ({
 export const ORDER_OPEN_MS = HOUR;
 /** Bought today or ever, or about to be bought. */
 const COUNTS = "(status IN ('paid', 'granted') OR (status = 'created' AND created_at > $OPEN))";
+
+/** Nothing but looks, and all of them hang in this wardrobe already. */
+const ownsAll = ({ wardrobe }: PlayerState, { grants }: OfferDef): boolean =>
+  grants.every((g) => g.type === 'cosmetic' && wardrobe.owned.includes(g.id));
 
 export class Orders {
   private readonly base: Base;
@@ -152,9 +157,7 @@ export class Orders {
     if (offer.minLevel && state.level < offer.minLevel)
       throw refuse('offerUnavailable', `From keeper level ${offer.minLevel}`);
     if (offer.shortcut && !config.flags.sellShortcuts) throw refuse('offerUnavailable');
-    const cosmetics = offer.grants.filter((g) => g.type === 'cosmetic');
-    if (cosmetics.length === offer.grants.length && cosmetics.every((g) => state.wardrobe.owned.includes(g.id)))
-      throw refuse('offerUnavailable', 'Already owned');
+    if (ownsAll(state, offer)) throw refuse('offerUnavailable', 'Already owned');
 
     const [bought] = await t.query<{ today: number; ever: number }>(
       `SELECT count(*) AS ever, count(*) FILTER (WHERE created_at >= $4) AS today FROM orders
@@ -163,9 +166,8 @@ export class Orders {
     );
     if (offer.dailyCap !== undefined && bought!.today >= offer.dailyCap)
       throw refuse('offerUnavailable', 'Bought often enough today');
-    // the flag also knows purchases of a save that was imported
-    const ever = Math.max(bought!.ever, state.flags[`bought:${offer.id}`] ?? 0);
-    if (offer.lifetimeCap !== undefined && ever >= offer.lifetimeCap)
+    // not the flag of the rules: it stays when the money went back, and then a look could never be bought again
+    if (offer.lifetimeCap !== undefined && bought!.ever >= offer.lifetimeCap)
       throw refuse('offerUnavailable', 'Bought often enough');
     return { offer, cents };
   }
@@ -215,12 +217,21 @@ export class Orders {
       if (receipt.provider !== 'sandbox') await signal(db, session.playerId, 'receipt', verdict.reason, clock.now());
       throw refuse('receiptRefused', `The store does not confirm this receipt: ${verdict.reason}`);
     }
-    return this.settlement.paid(order.id, {
+    const result = await this.settlement.paid(order.id, {
       transactionId: verdict.transactionId,
       environment: verdict.environment,
       receipt,
       by: session.playerId,
     });
+    // whatever a mistake of ours holds up comes later by itself, but this never does. The phone says so and leaves the
+    // payment open: Google gives its money back then, and for Apple a person has to look at it
+    if (result.status === 'paid' && (await this.isInVain(result, order.offer)))
+      throw refuse('receiptUsed', 'Paid for somebody who has it already, or who is not here any more');
+    return result;
+  }
+
+  private async isInVain({ forPlayerId }: OrderInfo, offer: OfferDef): Promise<boolean> {
+    return !forPlayerId || ownsAll((await this.players.read(this.base.db, forPlayerId)).state, offer);
   }
 
   /** A settled order keeps the note that says why its money went back. */
