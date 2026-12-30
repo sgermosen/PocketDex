@@ -1,5 +1,7 @@
 /** Reading and changing a LiveConfig. Every function returns a new object; the original is never touched. */
-import type { EventDef, LiveConfig, OfferDef, RawContent } from '@game/core';
+import type { EventDef, LiveConfig, RawContent } from '@game/core';
+
+export { contentWithDraft, festivalsOf, offersOf } from '@game/content';
 
 type ById = { id: string };
 
@@ -24,21 +26,6 @@ export function sameData(a: unknown, b: unknown): boolean {
   const keys = new Set([...Object.keys(x), ...Object.keys(y)]);
   return [...keys].every((k) => sameData(x[k], y[k]));
 }
-
-const merged = <T extends ById>(shipped: readonly T[], changed: readonly T[]): T[] =>
-  changed.reduce<T[]>((list, entry) => putById(list, entry), [...shipped]);
-
-/** All festivals with the live changes, also the ones that are switched off. */
-export const festivalsOf = (raw: RawContent, live: LiveConfig): EventDef[] => merged(raw.events, live.events);
-/** All offers with the live changes, also the hidden ones. */
-export const offersOf = (raw: RawContent, live: LiveConfig): OfferDef[] => merged(raw.offers, live.offers);
-
-/** What the content check looks at: everything, nothing switched off. */
-export const contentWithDraft = (raw: RawContent, live: LiveConfig): RawContent => ({
-  ...raw,
-  events: festivalsOf(raw, live),
-  offers: offersOf(raw, live),
-});
 
 /** Saves a festival. A copy that equals the shipped one is not kept, so that later app versions can improve it. */
 export function putFestival(live: LiveConfig, festival: EventDef, raw: RawContent): LiveConfig {
