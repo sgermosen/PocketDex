@@ -52,4 +52,4 @@ Built on 30 December, 13:50 UTC. The very next step: photos of the real iPhone a
 `node tools/look.mjs --answer <name>` brings them.
 
 **(30 December, 14:20 UTC)** `iphone-mya680pm` is back with 28 of 60 screens, all looked at: apart from the words that stand too high in titles, buttons and pills they are right, *grown-ups* stays whole, and U+2060 leaves neither box nor gap on an iPhone. It had no time for the rest, because `parade.ts` waited 75 seconds for a 3D picture that "without 3D" does not have. Repaired.
-The other 38 screens are asked for with the new letters (`iphone-mya81xlz` or what the first line of `npm run look` said). The very first photo of a simulator came so late that it showed the next screen; it takes one for nobody first now.
+The other 38 screens are asked for with the new letters (`iphone-mya81cak`). The very first photo of a simulator came so late that it showed the next screen; it takes one for nobody first now.

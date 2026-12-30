@@ -1,6 +1,7 @@
 #!/bin/sh
 # Rehearsal with the real containers and invented data: start staging, register a family, receive its mail, back up,
-# restore, put the restored database in place. Works in a copy, so your own settings and data are safe.
+# restore, put the restored database in place. Then the same for production: infra/test-production.sh.
+# Works in a copy, so your own settings and data are safe.
 #
 #   docker build -f infra/docker/server.Dockerfile -t mirabrilla-server .
 #   sh infra/test.sh
@@ -88,4 +89,6 @@ compose logs --no-color db >db.log
 grep -q 'duplicate key' db.log || { echo 'The database has not written about its trouble' >&2; exit 1; }
 if grep -E 'DETAIL:|CONTEXT:' db.log; then echo 'The database writes down whose row it was' >&2; exit 1; fi
 
-step 'All well'
+step 'Staging is well. Now production'
+compose stop
+sh "$source/test-production.sh"

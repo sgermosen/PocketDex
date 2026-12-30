@@ -8,6 +8,7 @@ set -eu
 source=$(cd "$(dirname "$0")" && pwd)
 work=$(mktemp -d)
 image=${SERVER_IMAGE:-mirabrilla-server}
+unset SERVER_IMAGE # it would count more than the settings file
 site=http://localhost:28080
 # nobody answers there: the image of this machine has to do, as after a lost connection
 versions=localhost:1/rehearsal/server
@@ -108,7 +109,7 @@ if SERVER_IMAGE=$versions:0.9.0 sh infra/stack.sh production create server-1; th
 step 'The first start: check.sh misses the maps and the models, and nothing else'
 compose up --detach --wait
 compose ps --format 'table {{.Service}}\t{{.Status}}'
-if sh infra/check.sh | tee check.txt; then :; fi
+sh infra/check.sh | tee check.txt
 [ "$(grep -c '^PROBLEM' check.txt)" = 2 ] || fail 'It should have named two things'
 grep -q 'the server has no models' check.txt
 grep -q 'the folder with the maps is empty' check.txt

@@ -1,4 +1,5 @@
-# Builds the server image and rehearses a server's life with it: start, register a family, mail, backup, restore.
+# Builds the server image and rehearses a server's life with it: start, register a family, mail, backup, restore. Then production: first start,
+# a new version, two broken ones.
 # Needs no secret and no account. A tag such as v1.2.0 also publishes ghcr.io/OWNER/REPO/server:1.2.0 for Intel and ARM, with
 # all models inside. This part waits for your "yes", because it signs them with the key of the environment "stores".
 # How to bring it into production: docs/DEPLOYMENT.md, section 6.
@@ -64,7 +65,7 @@ jobs:
           docker compose -f infra/compose.test.yml up --detach --no-build --wait
           node infra/smoke.mjs http://localhost:8787 --register
           docker compose -f infra/compose.test.yml down
-      - name: Staging, backup, restore
+      - name: Staging, backup, restore. Production, a new version, broken ones
         run: sh infra/test.sh
       - name: Maps of a whole country
         run: sh infra/test-maps.sh

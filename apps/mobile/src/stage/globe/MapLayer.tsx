@@ -19,7 +19,7 @@ import { mapOf } from '../quality.ts';
 import { realmOf, themeOf } from '../scenes/colours.ts';
 import { useQuality } from '../use-quality.ts';
 import { useRising } from './rising.ts';
-import { useMap } from './use-map.ts';
+import { BARE, useMap } from './use-map.ts';
 import type { MapPiece } from './work.ts';
 import { createMapWork, ISLAND, sliceMs } from './work.ts';
 
@@ -79,6 +79,7 @@ export function useShownMap(map: GlobeMap): void {
   const { detailM, maxTriangles } = mapOf(useQuality());
   // biome-ignore lint/correctness/useExhaustiveDependencies: new content may bring new colours and things
   useEffect(() => {
+    if (map === BARE) return;
     const { pos } = useWorld.getState();
     const props = (realm && realmOf(realm)?.props) || NO_PROPS;
     mapWork.show({ map, theme: themeOf(realm), props, plan: { detailM, maxTriangles } }, pos);
