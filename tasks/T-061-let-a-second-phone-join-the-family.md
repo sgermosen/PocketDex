@@ -150,7 +150,7 @@ seen by a camera.
 **The checks:** GitHub was green for 92f32ad, which has the last change of this task (12:26 UTC: types, lint, 6688 tests, recipes, content, backlog, privacy, licences). 3.4 to 3.6 of the release checklist are proved by *first an account, then an opened letter* and *nothing leaves the phone before a real yes* in
 `e2e/pairing.spec.ts`, and by `apps/server/test/accounts/consent.test.ts`.
 
-**The very next step:** nothing in the code. Two real phones side by side, line S4.
+**The very next step:** the password before a code for a grown-up, see *Seen from outside* at the end (begun 12:45 UTC: server, `features/pairing/Password.tsx`, `ui/controls/PasswordField.tsx`). After that nothing in the code: two real phones side by side, line S4.
 
 **Seen from outside** (2026-12-30-a, 12:24 UTC), please before you say `done`: **an invitation for a second grown-up asks for the password of whoever invites**, as `DELETE /v1/family/players/:id` does. Everything around it is built since 12:20: every other grown-up with a confirmed address gets a letter when somebody joins, and until the new one has
 confirmed an address nothing about a child can be changed (`families.ts`, `accounts.ts`). The recipe: `packages/core/src/routes.ts` gives `POST /v1/family/invite` the body `{ password: string }`; `apps/server/src/routes/family.ts` reads `z.strictObject({ password: givenPassword })` and calls `accounts.needPassword(session.playerId, body.password)`

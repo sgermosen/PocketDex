@@ -25,16 +25,21 @@ const colour = z.string().regex(/^#[0-9a-f]{6}$/i, 'must be a colour like #ffb64
 
 /**
  * Signs that nobody sees: half a character breaks the database, another one turns a line around, and in the middle of a
- * word they hide it from the list of those that we do not write. Only between two pictures U+200D makes one emoji.
+ * word they hide it from the list of those that we do not write. Only inside of an emoji they have a meaning.
  */
-const UNSEEN =
-  /\u034f|[\p{Cs}\p{Bidi_Control}\u00ad\u200b\u200c\u2060-\u206f\ufeff]|(?<![\p{Extended_Pictographic}\p{Emoji_Modifier}]\ufe0f?)\u200d/gu;
+// biome-ignore lint/complexity/useRegexLiterals: Node knows this flag, and TypeScript refuses to read it before ES2024
+const UNSEEN = new RegExp(
+  '(\\p{RGI_Emoji})|[\\p{Default_Ignorable_Code_Point}\\p{Cs}\\p{Co}\\u2800\\ufff9-\\ufffb]',
+  'gv',
+);
 const readable = (typed: string): string =>
   typed
     .replace(/\r\n?|[\u2028\u2029]/g, '\n')
-    .replace(UNSEEN, '')
+    .replace(UNSEEN, (_, emoji?: string) => emoji ?? '')
     .replace(/(?!\n)\p{Cc}/gu, ' ');
 const text = z.string().max(500).transform(readable);
+/** Has its place in a single line of the app. */
+const line = text.transform((typed) => typed.replaceAll('\n', ' '));
 
 const amount = z.number().int().min(0).max(1_000_000);
 const times = z.number().int().min(1).max(1_000);
@@ -70,7 +75,7 @@ const objective = z.discriminatedUnion('kind', [
 
 const quest = z.strictObject({
   id,
-  title: text,
+  title: line,
   text,
   objective,
   rewards: z.array(grantSchema).max(20),
@@ -119,8 +124,8 @@ const day = z.string().max(10);
 const factor = z.number();
 const festival = z.strictObject({
   id,
-  name: text,
-  tagline: text,
+  name: line,
+  tagline: line,
   description: text,
   window: z.union([z.strictObject({ start: day, end: day }), z.strictObject({ from: day, to: day })]),
   theme,
@@ -142,7 +147,7 @@ const price = z.number().max(1_000_000);
 const offer = z.strictObject({
   id,
   section: keysOf({ supplies: 0, seeds: 0, wardrobe: 0, family: 0 } satisfies Record<OfferDef['section'], 0>),
-  name: text,
+  name: line,
   description: text,
   icon: picture,
   price: z.discriminatedUnion('currency', [
@@ -163,7 +168,7 @@ const moment = z
   .int()
   .min(0)
   .max(Date.UTC(2100, 0, 1));
-const announcement = z.strictObject({ id, title: text, body: text, from: moment, to: moment });
+const announcement = z.strictObject({ id, title: line, body: text, from: moment, to: moment });
 
 export const liveSchema = z.strictObject({
   /** One more has to fit into the column as well. */

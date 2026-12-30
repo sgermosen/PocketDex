@@ -1,0 +1,933 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
+
+diff --git a/apps/mobile/src/features/account/Leave.tsx b/apps/mobile/src/features/account/Leave.tsx
+index 48d1dcf0741e4f106059deed19b623fa49d7fe39..34ab18938b53f7885947a7a705668243056f658b 100644
+--- a/apps/mobile/src/features/account/Leave.tsx
++++ b/apps/mobile/src/features/account/Leave.tsx
+@@ -5,9 +5,9 @@ import { NetError } from '../../contracts/services.ts';
+ import { services } from '../../services/index.ts';
+ import { useSession } from '../../state/index.ts';
+ import type { TextFieldHandle } from '../../ui/index.ts';
+-import { Button, problemText, toast, useText, Words } from '../../ui/index.ts';
++import { Button, PasswordField, problemText, toast, useText, Words } from '../../ui/index.ts';
+ import { farewellText, lastDayFrom } from './account.ts';
+-import { Leaf, Lines, Paper, PasswordField } from './parts.tsx';
++import { Leaf, Lines, Paper } from './parts.tsx';
+ 
+ const whyNot = (t: Translator, error: unknown): string =>
+   error instanceof NetError && error.code === 'credentials' ? t('account.field.passwordWrong') : problemText(t, error);
+diff --git a/apps/mobile/src/features/account/Login.tsx b/apps/mobile/src/features/account/Login.tsx
+index ea8eed2d4c5109220a088c60ec462cab5c6614e3..a661f9d2ef022ce7b45b9cf9e81232bf9e29d870 100644
+--- a/apps/mobile/src/features/account/Login.tsx
++++ b/apps/mobile/src/features/account/Login.tsx
+@@ -4,10 +4,10 @@ import { NetError } from '../../contracts/services.ts';
+ import { services } from '../../services/index.ts';
+ import { useGame, useSession } from '../../state/index.ts';
+ import type { TextFieldHandle } from '../../ui/index.ts';
+-import { Button, Card, Icon, problemText, SPACE, tell, useText, Words } from '../../ui/index.ts';
++import { Button, Card, Icon, PasswordField, problemText, SPACE, tell, useText, Words } from '../../ui/index.ts';
+ import { emailLooksRight } from './account.ts';
+ import { Host } from './Doors.tsx';
+-import { AddressField, Leaf, Note, Paper, PasswordField } from './parts.tsx';
++import { AddressField, Leaf, Note, Paper } from './parts.tsx';
+ 
+ type Say = 'account.field.emailWrong' | 'account.login.forgotFirst';
+ /** `say` and no words: the language may change while they stand there. */
+diff --git a/apps/mobile/src/features/account/parts.tsx b/apps/mobile/src/features/account/parts.tsx
+index b688a57f80c9713f01bded4f772a7714b70a44cb..0062b85f7eb615a41a07df915ff277c78ad589be 100644
+--- a/apps/mobile/src/features/account/parts.tsx
++++ b/apps/mobile/src/features/account/parts.tsx
+@@ -1,23 +1,20 @@
+ /** What the pages of the account share: one frame, one kind of note, and the two fields in which a grown-up types. */
+ 
+-import { PASSWORD_LENGTH } from '@game/core';
+ import type { Ref } from 'react';
+-import { useEffect, useState } from 'react';
+-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
++import { useEffect } from 'react';
++import { StyleSheet, useWindowDimensions, View } from 'react-native';
+ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+ import { nav, useLeaveGuard } from '../../nav/index.ts';
+ import type { IconName, TextFieldHandle } from '../../ui/index.ts';
+ import {
+   Card,
+   colours,
+-  feel,
+   glide,
+   Icon,
+   mix,
+   Page,
+   SPACE,
+   TextField,
+-  TOUCH,
+   useText,
+   useTheme,
+   Words,
+@@ -204,51 +201,6 @@ export function AddressField({ value, onChange, problem, onSubmit, autoFocus = f
+   );
+ }
+ 
+-export interface PasswordFieldProps extends FieldProps {
+-  label?: string;
+-  hint?: string;
+-  /** new = the phone offers to make one and to remember it. */
+-  kind: 'new' | 'current';
+-}
+-/** Whoever types a long password on a small phone may look at it. */
+-export function PasswordField({ value, onChange, problem, onSubmit, label, hint, kind, ref }: PasswordFieldProps) {
+-  const t = useText();
+-  const [open, setOpen] = useState(false);
+-  return (
+-    <TextField
+-      {...(ref ? { ref } : {})}
+-      label={label ?? t('account.field.password')}
+-      value={value}
+-      onChangeText={onChange}
+-      problem={problem}
+-      {...(hint ? { hint } : {})}
+-      icon="sign-lock"
+-      secureTextEntry={!open}
+-      autoCapitalize="none"
+-      autoComplete={kind === 'new' ? 'new-password' : 'current-password'}
+-      textContentType={kind === 'new' ? 'newPassword' : 'password'}
+-      maxLength={PASSWORD_LENGTH.max}
+-      returnKeyType="done"
+-      {...(onSubmit ? { onSubmitEditing: onSubmit } : {})}
+-      end={
+-        <Pressable
+-          accessibilityRole="button"
+-          accessibilityLabel={t(open ? 'account.field.hide' : 'account.field.show')}
+-          onPress={() => {
+-            feel.tap();
+-            setOpen(!open);
+-          }}
+-          style={styles.eye}
+-          testID="account-eye"
+-        >
+-          <Icon name={open ? 'sign-eye-off' : 'sign-eye'} size={28} color={colours.inkSoft} />
+-        </Pressable>
+-      }
+-      testID="account-password"
+-    />
+-  );
+-}
+-
+ const styles = StyleSheet.create({
+   leaf: { alignItems: 'stretch', gap: SPACE.normal, flexGrow: 1 },
+   middle: { justifyContent: 'center' },
+@@ -266,11 +218,4 @@ const styles = StyleSheet.create({
+   sign: { width: 44, alignItems: 'center' },
+   smallSign: { width: 34, alignItems: 'center' },
+   grow: { flex: 1, minWidth: 0 },
+-  eye: {
+-    width: TOUCH - 8,
+-    height: TOUCH - 8,
+-    marginRight: -SPACE.small,
+-    alignItems: 'center',
+-    justifyContent: 'center',
+-  },
+ });
+diff --git a/apps/mobile/src/ui/controls/PasswordField.tsx b/apps/mobile/src/ui/controls/PasswordField.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..09e995c43a4f45129caf35e64c04fe01a9c08689
+--- /dev/null
++++ b/apps/mobile/src/ui/controls/PasswordField.tsx
+@@ -0,0 +1,73 @@
++import { PASSWORD_LENGTH } from '@game/core';
++import type { Ref } from 'react';
++import { useState } from 'react';
++import { Pressable, StyleSheet } from 'react-native';
++import { feel } from '../feel.ts';
++import { Icon } from '../icons/Icon.tsx';
++import { useText } from '../text/useText.ts';
++import { colours } from '../theme/colours.ts';
++import { TOUCH } from '../theme/tokens.ts';
++import type { TextFieldHandle } from './TextField.tsx';
++import { TextField } from './TextField.tsx';
++
++export interface PasswordFieldProps {
++  value: string;
++  onChange(value: string): void;
++  /** Left out: *Password*. */
++  label?: string;
++  hint?: string;
++  problem?: string | undefined;
++  /** new = the phone offers to make one and to remember it. */
++  kind: 'new' | 'current';
++  /** The way of the keyboard: it tries to go on. */
++  onSubmit?: (() => void) | undefined;
++  ref?: Ref<TextFieldHandle>;
++}
++/** The password of the account. Whoever types a long one on a small phone may look at it. */
++export function PasswordField({ value, onChange, label, hint, problem, kind, onSubmit, ref }: PasswordFieldProps) {
++  const t = useText();
++  const [open, setOpen] = useState(false);
++  return (
++    <TextField
++      {...(ref ? { ref } : {})}
++      label={label ?? t('account.field.password')}
++      value={value}
++      onChangeText={onChange}
++      problem={problem}
++      {...(hint ? { hint } : {})}
++      icon="sign-lock"
++      secureTextEntry={!open}
++      autoCapitalize="none"
++      autoComplete={kind === 'new' ? 'new-password' : 'current-password'}
++      textContentType={kind === 'new' ? 'newPassword' : 'password'}
++      maxLength={PASSWORD_LENGTH.max}
++      returnKeyType="done"
++      {...(onSubmit ? { onSubmitEditing: onSubmit } : {})}
++      end={
++        <Pressable
++          accessibilityRole="button"
++          accessibilityLabel={t(open ? 'account.field.hide' : 'account.field.show')}
++          onPress={() => {
++            feel.tap();
++            setOpen(!open);
++          }}
++          style={styles.eye}
++          testID="account-eye"
++        >
++          <Icon name={open ? 'sign-eye-off' : 'sign-eye'} size={28} color={colours.inkSoft} />
++        </Pressable>
++      }
++      testID="account-password"
++    />
++  );
++}
++
++const styles = StyleSheet.create({
++  eye: {
++    width: TOUCH - 8,
++    height: TOUCH - 8,
++    marginRight: -SPACE.small,
++    alignItems: 'center',
++    justifyContent: 'center',
++  },
++});
+diff --git a/apps/mobile/src/ui/index.ts b/apps/mobile/src/ui/index.ts
+index aa6480d58da855704657eb8dffebfb243d01ef47..df1c647056578e34e60992ea84094413ddbb616f 100644
+--- a/apps/mobile/src/ui/index.ts
++++ b/apps/mobile/src/ui/index.ts
+@@ -5,6 +5,8 @@ export type { ButtonKind, ButtonProps } from './controls/Button.tsx';
+ export { Button, toyColour } from './controls/Button.tsx';
+ export type { IconButtonProps } from './controls/IconButton.tsx';
+ export { IconButton } from './controls/IconButton.tsx';
++export type { PasswordFieldProps } from './controls/PasswordField.tsx';
++export { PasswordField } from './controls/PasswordField.tsx';
+ export { Segmented } from './controls/Segmented.tsx';
+ export { Slider } from './controls/Slider.tsx';
+ export { Stepper } from './controls/Stepper.tsx';
+diff --git a/apps/server/src/routes/family.ts b/apps/server/src/routes/family.ts
+index beba125255473dfaef887aeb2b7c1eaf2cd41a5b..0722be676fafeb1d047e62da8bb0fd67cc83a5de 100644
+--- a/apps/server/src/routes/family.ts
++++ b/apps/server/src/routes/family.ts
+@@ -97,8 +97,12 @@ export const familyRoutes: Area = ({ router, services }) => {
+ 
+   router.route('POST /v1/family/invite', {
+     access: 'adult',
++    body: z.strictObject({ password: givenPassword }),
+     limits: [{ by: 'family', max: 20, windowS: 3_600 }],
+-    handler: ({ session }) => families.invite(session),
++    async handler({ session, body }) {
++      await accounts.needPassword(session.playerId, body.password);
++      return families.invite(session);
++    },
+   });
+ 
+   router.route('GET /v1/family/players/:id/safety', {
+diff --git a/apps/server/test/accounts/family.test.ts b/apps/server/test/accounts/family.test.ts
+index 5fdc07d6506d8baf4e520d2921711f62a026d69e..081906db1fb4d9e443f5a74bb75d9e470692e1a1 100644
+--- a/apps/server/test/accounts/family.test.ts
++++ b/apps/server/test/accounts/family.test.ts
+@@ -73,7 +73,7 @@ describe("children's phones", () => {
+     const kid = await world.kid(parent);
+     const refusals = await Promise.all([
+       kid.call('POST /v1/family/kids', { body: child() }),
+-      kid.call('POST /v1/family/invite'),
++      kid.call('POST /v1/family/invite', { body: { password: parent.password } }),
+       kid.call('PATCH /v1/family', { body: { name: 'Mine' } }),
+       kid.call('PUT /v1/family/players/:id/safety', { params: { id: kid.id }, body: { radiusM: 2000 } }),
+       kid.call('PATCH /v1/family/players/:id', { params: { id: kid.id }, body: { ageBand: 'tween' } }),
+@@ -109,7 +109,7 @@ describe('second grown-up', () => {
+   it('joins the family with an invitation and an own account', async () => {
+     const parent = await world.parent();
+     await parent.ok('PATCH /v1/family', { body: { name: 'The Lanterns' } });
+-    const { code } = await parent.ok('POST /v1/family/invite');
++    const code = await parent.invite();
+     const partner = await world.parent({ familyCode: code, nickname: 'Quiet Teapot' });
+     const { family, me } = await partner.ok('GET /v1/me');
+     expect(family.name).toBe('The Lanterns');
+@@ -135,7 +135,7 @@ describe('second grown-up', () => {
+       return { wallet, bag, wardrobe, xp };
+     };
+     const before = await things(parent);
+-    const { code } = await parent.ok('POST /v1/family/invite');
++    const code = await parent.invite();
+     const partner = await world.parent({ familyCode: code });
+     expect(await things(parent)).toEqual(before);
+     expect(await things(partner)).toEqual(before);
+@@ -155,9 +155,9 @@ describe('second grown-up', () => {
+       familyCode: forKid.code,
+     };
+     expect(await phone.call('POST /v1/auth/register', { body })).toMatchObject({ status: 403, error: 'code' });
+-    const forAdult = await parent.ok('POST /v1/family/invite');
++    const forAdult = await parent.invite();
+     expect(
+-      await phone.call('POST /v1/auth/pair', { body: { code: forAdult.code, deviceId: phone.deviceId } }),
++      await phone.call('POST /v1/auth/pair', { body: { code: forAdult, deviceId: phone.deviceId } }),
+     ).toMatchObject({ status: 403, error: 'code' });
+   });
+ });
+@@ -170,7 +170,7 @@ describe('a grown-up who has just come in', () => {
+   });
+   afterAll(() => strict?.close());
+ 
+-  const invitedBy = async (parent: Phone) => ({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
++  const invitedBy = async (parent: Phone) => ({ familyCode: await parent.invite() });
+   async function confirmed(more: Parameters<World['parent']>[0] = {}): Promise<Phone> {
+     const parent = await strict.parent(more);
+     await confirmAddress(strict, parent);
+@@ -265,7 +265,10 @@ describe('families', () => {
+         status: 403,
+         error: 'emailUnverified',
+       });
+-      expect(await parent.call('POST /v1/family/invite')).toMatchObject({ status: 403, error: 'emailUnverified' });
++      expect(await parent.call('POST /v1/family/invite', { body: { password: parent.password } })).toMatchObject({
++        status: 403,
++        error: 'emailUnverified',
++      });
+       await strict.settled();
+       await parent.ok('POST /v1/auth/verify-email', { body: { token: strict.token('verify', parent.email) } });
+       expect((await strict.kid(parent)).role).toBe('kid');
+@@ -357,7 +360,7 @@ describe('the profile of a child', () => {
+   it('is changed by both grown-ups of the family, and by nobody without a session', async () => {
+     const mum = await world.parent();
+     const kid = await world.kid(mum, { nickname: 'Brave Lantern', ageBand: 'kid' });
+-    const dad = await world.parent({ familyCode: (await mum.ok('POST /v1/family/invite')).code });
++    const dad = await world.parent({ familyCode: await mum.invite() });
+     const stranger = await world.parent();
+     const before = await kid.ok('GET /v1/player');
+     expect(await patch(world.phone(), kid.id, { ageBand: 'tween' })).toMatchObject({ status: 401 });
+@@ -426,7 +429,7 @@ describe('safety settings', () => {
+   it('about money are the same for the whole family, and more money needs a night', async () => {
+     const parent = await world.parent();
+     const kid = await world.kid(parent);
+-    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
++    const partner = await world.parent({ familyCode: await parent.invite() });
+     const money = async () =>
+       Promise.all([parent, kid, partner].map(async (p) => (await p.ok('GET /v1/player')).state.safety)).then((all) =>
+         all.map((s) => `${s.purchases} ${s.monthlyCapCents}`),
+@@ -606,7 +609,7 @@ describe('what only the server knows about an account', () => {
+ 
+   it('is the address, for its owner only', async () => {
+     const parent = await world.parent({ email: 'Rose.Garden@Example.com' });
+-    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
++    const partner = await world.parent({ familyCode: await parent.invite() });
+     const kid = await world.kid(parent);
+     const all = await Promise.all([parent, partner, kid].map((phone) => phone.ok('GET /v1/me')));
+     expect(all.map((me) => me.email)).toEqual(['rose.garden@example.com', partner.email, undefined]);
+@@ -620,7 +623,7 @@ describe('what only the server knows about an account', () => {
+ 
+   it('is a higher limit that waits, for every grown-up and until it counts', async () => {
+     const parent = await world.parent();
+-    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
++    const partner = await world.parent({ familyCode: await parent.invite() });
+     const kid = await world.kid(parent);
+     const limitOf = async (phone: Phone) => {
+       const { safety, nextCap } = await phone.ok('GET /v1/me');
+diff --git a/apps/server/test/accounts/leaving.test.ts b/apps/server/test/accounts/leaving.test.ts
+index 21ac7c1d5bb2d17cb12b00954bc2b042c9798079..b946168f6364b101fcebb77c1c22ef4db68b52e9 100644
+--- a/apps/server/test/accounts/leaving.test.ts
++++ b/apps/server/test/accounts/leaving.test.ts
+@@ -27,7 +27,7 @@ describe('export', () => {
+     await world.settled();
+     await parent.ok('POST /v1/auth/verify-email', { body: { token: world.token('verify', parent.email) } });
+     const kid = await world.kid(parent);
+-    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
++    const partner = await world.parent({ familyCode: await parent.invite() });
+     world.clock.advance(5 * 60_000);
+     await kid.play({ type: 'outing.start', together: true }, { type: 'tick', activeMs: 60_000 });
+     world.services.exporter.exporters.set('pen friends', async (_, id) => [`friend of ${id}`]);
+@@ -172,7 +172,7 @@ describe('what was between families', () => {
+ 
+   it('stays when one of two grown-ups leaves: the yes counts, but nobody knows any more whose it was', async () => {
+     const [one, two] = [await family(world), await family(world)];
+-    const partner = await world.parent({ familyCode: (await one.parent.ok('POST /v1/family/invite')).code });
++    const partner = await world.parent({ familyCode: await one.parent.invite() });
+     await ask(one.kid, two.kid);
+     const [question] = await partner.ok('GET /v1/approvals');
+     await partner.ok('POST /v1/approvals/:id', { params: { id: question!.id }, body: { approve: true } });
+@@ -256,7 +256,7 @@ describe('deleting an account', () => {
+ 
+   it('of one of two grown-ups leaves the others alone', async () => {
+     const parent = await world.parent();
+-    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
++    const partner = await world.parent({ familyCode: await parent.invite() });
+     await partner.ok('DELETE /v1/account', { body: { password: partner.password } });
+     world.clock.advance(14 * DAY);
+     await world.services.farewell.deleteDue();
+@@ -267,7 +267,7 @@ describe('deleting an account', () => {
+   it('of one of two grown-ups leaves a child what they have bought, but keeps no receipt of theirs', async () => {
+     const parent = await world.parent();
+     const kid = await world.kid(parent);
+-    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
++    const partner = await world.parent({ familyCode: await parent.invite() });
+     await parent.ok('PUT /v1/family/players/:id/safety', { params: { id: parent.id }, body: { purchases: 'on' } });
+     const { id } = await buy(world, partner, pass(world).id, kid.id);
+     const bill = async () =>
+@@ -293,7 +293,7 @@ describe('a letter that names a day', () => {
+     const dayOf = (at: number, zone = timeZone) =>
+       new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: zone }).format(at);
+     const parent = await world.parent({ locale });
+-    const partner = await world.parent({ locale, familyCode: (await parent.ok('POST /v1/family/invite')).code });
++    const partner = await world.parent({ locale, familyCode: await parent.invite() });
+     for (const [who, subject] of [
+       [partner, /^(Tu acceso|Your access)/],
+       [parent, /^(Tu cuenta familiar|Your family account)/],
+@@ -370,7 +370,7 @@ describe('the letter that a deletion is done', () => {
+     ],
+   ])('says to one of two that the others keep everything: %s', async (locale, subject, words) => {
+     const parent = await world.parent();
+-    const partner = await world.parent({ locale, familyCode: (await parent.ok('POST /v1/family/invite')).code });
++    const partner = await world.parent({ locale, familyCode: await parent.invite() });
+     await world.settled();
+     const before = letters(parent).length;
+     await leave(partner);
+@@ -383,7 +383,7 @@ describe('the letter that a deletion is done', () => {
+ 
+   it('promises nothing about the others when they leave together, and nobody hears the opposite of the first letter', async () => {
+     const parent = await world.parent();
+-    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
++    const partner = await world.parent({ familyCode: await parent.invite() });
+     await leave(partner);
+     world.clock.advance(HOUR);
+     await leave(parent);
+diff --git a/apps/server/test/accounts/letters.test.ts b/apps/server/test/accounts/letters.test.ts
+index 53aefc901429413ebb6827e24577d36092cf7d88..ae5ef8d02c8c0e2cda5b5396d172442c2aa71a0f 100644
+--- a/apps/server/test/accounts/letters.test.ts
++++ b/apps/server/test/accounts/letters.test.ts
+@@ -50,7 +50,7 @@ async function family(locale = 'en'): Promise<{ parent: Phone; kid: Phone }> {
+   const parent = await reader({ locale });
+   return { parent, kid: await world.kid(parent) };
+ }
+-const invitedBy = async (parent: Phone) => ({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
++const invitedBy = async (parent: Phone) => ({ familyCode: await parent.invite() });
+ const familyOf = async (who: Phone): Promise<string> => (await who.ok('GET /v1/me')).family.id;
+ const playersOf = async (who: Phone) => (await who.ok('GET /v1/me')).family.members.map((m) => m.playerId);
+ 
+diff --git a/apps/server/test/accounts/unconfirmed.test.ts b/apps/server/test/accounts/unconfirmed.test.ts
+index 12b9787f9f9608aca64e70281d1f6d845ac0dbd6..0d26f20b4e217bdacc9696f49a008f567a036413 100644
+--- a/apps/server/test/accounts/unconfirmed.test.ts
++++ b/apps/server/test/accounts/unconfirmed.test.ts
+@@ -133,7 +133,7 @@ describe('an address that nobody confirms', () => {
+     const parent = await world.parent();
+     await confirm(parent);
+     const kid = await world.kid(parent);
+-    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
++    const partner = await world.parent({ familyCode: await parent.invite() });
+     world.clock.advance(14 * DAY);
+     await job();
+     expect(await account(partner)).toBeUndefined();
+@@ -386,7 +386,7 @@ describe('a parent who leaves', () => {
+   it('is told that the others keep everything only when one of them will still be there', async () => {
+     const parent = await world.parent();
+     await confirm(parent);
+-    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
++    const partner = await world.parent({ familyCode: await parent.invite() });
+     const ask = async (): Promise<string> => {
+       await parent.ok('DELETE /v1/account', { body: { password: parent.password } });
+       await world.settled();
+@@ -404,7 +404,7 @@ describe('a parent who leaves', () => {
+     const kid = await world.kid(parent);
+     await parent.ok('DELETE /v1/account', { body: { password: parent.password } });
+     world.clock.advance(10 * DAY);
+-    const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
++    const partner = await world.parent({ familyCode: await parent.invite() });
+     world.clock.advance(4 * DAY);
+     await world.services.farewell.deleteDue();
+     await world.settled();
+diff --git a/apps/server/test/console/families.test.ts b/apps/server/test/console/families.test.ts
+index 316797e1501ad98a35ea8655996414f886b56313..8430fc4aa52fbbbcc81e5ffc91309f57adefca90 100644
+--- a/apps/server/test/console/families.test.ts
++++ b/apps/server/test/console/families.test.ts
+@@ -76,7 +76,7 @@ describe('somebody is found', () => {
+     const parent = await world.parent({ email: "Rose.O'Garden@Example.com" });
+     const kid = await world.kid(parent);
+     const partner = await world.parent({
+-      familyCode: (await parent.ok('POST /v1/family/invite')).code,
++      familyCode: await parent.invite(),
+       email: 'partner@example.com',
+     });
+     const everybody = [parent.id, kid.id, partner.id].sort();
+diff --git a/apps/server/test/console/pause.test.ts b/apps/server/test/console/pause.test.ts
+index 7554b18cd97a971d4853fe26b6c0c3010e716d1b..a920b72a66a8dfcf8f3be798e12d50887134a212 100644
+--- a/apps/server/test/console/pause.test.ts
++++ b/apps/server/test/console/pause.test.ts
+@@ -58,7 +58,7 @@ const confirmed = async (more = {}): Promise<Phone> => {
+ };
+ /** A second grown-up in the family of the first one. */
+ async function partnerOf(parent: Phone, isConfirmed = true, more = {}): Promise<Phone> {
+-  const { code } = await parent.ok('POST /v1/family/invite');
++  const code = await parent.invite();
+   const partner = await world.parent({ ...more, familyCode: code });
+   if (isConfirmed) await confirmAddress(world, partner);
+   await world.settled();
+@@ -172,7 +172,7 @@ describe('when somebody else got into an account', () => {
+     const kid = await world.kid(parent);
+     const stranger = await secondPhone(world, parent);
+     const { code } = await stranger.ok('POST /v1/family/players/:id/pair-code', params(kid));
+-    const { code: invitation } = await stranger.ok('POST /v1/family/invite');
++    const invitation = await stranger.invite();
+ 
+     expect((await pause(parent, 'takenOver')).letters).toBe(2);
+     expect(lettersTo(parent)[0]!.text).toContain('"New password"');
+@@ -249,7 +249,7 @@ describe('a pause for a whole family', () => {
+     const partner = await partnerOf(parent, true, { locale: 'es' });
+     const [kid, sibling] = [await world.kid(parent), await world.kid(parent)];
+     const everybody = [parent, partner, kid, sibling];
+-    const { code } = await parent.ok('POST /v1/family/invite');
++    const code = await parent.invite();
+     world.mails.length = 0;
+ 
+     expect(await pause(kid, 'contact', true)).toEqual({ ok: true, letters: 2 });
+diff --git a/apps/server/test/family-jar.test.ts b/apps/server/test/family-jar.test.ts
+index 2f6b8e1a9cbf7293729c971d667809444dd40a29..2c5925791f097b284568765a83968d0bd82594e5 100644
+--- a/apps/server/test/family-jar.test.ts
++++ b/apps/server/test/family-jar.test.ts
+@@ -399,7 +399,7 @@ describe('who comes', () => {
+     await walk(mum, 1200);
+     await walk(kid, 500);
+     const baby = await world.kid(mum);
+-    const dad = await world.parent({ familyCode: (await mum.ok('POST /v1/family/invite')).code });
++    const dad = await world.parent({ familyCode: await mum.invite() });
+     await world.settled();
+     expect(await jars(baby, dad)).toEqual([
+       [0, 1700],
+@@ -423,7 +423,7 @@ describe('who comes', () => {
+     await walk(mum, 1200);
+     let dad!: Phone;
+     await silently(async () => {
+-      dad = await world.parent({ familyCode: (await mum.ok('POST /v1/family/invite')).code });
++      dad = await world.parent({ familyCode: await mum.invite() });
+     });
+     const { quests: alone } = await send(dad, [{ type: 'tick', activeMs: 0 }]);
+     expect(alone.familyNumber).toBe(0);
+@@ -536,7 +536,7 @@ describe('who is away', () => {
+ describe('who leaves', () => {
+   it('takes the own share out of an open jar', async () => {
+     const [mum, kid, other] = (await family(2)) as [Phone, Phone, Phone];
+-    const dad = await world.parent({ familyCode: (await mum.ok('POST /v1/family/invite')).code });
++    const dad = await world.parent({ familyCode: await mum.invite() });
+     await walk(mum, 1000);
+     await walk(kid, 800);
+     await walk(other, 700);
+diff --git a/apps/server/test/friends/approvals.test.ts b/apps/server/test/friends/approvals.test.ts
+index 805070f93fd8e9f573d742e165da1e67a5b417eb..f7f14096e915d2e8bc479fc1f6a0f756704f54ee 100644
+--- a/apps/server/test/friends/approvals.test.ts
++++ b/apps/server/test/friends/approvals.test.ts
+@@ -14,8 +14,7 @@ afterAll(() => world?.close());
+ 
+ const answer = (grownUp: Phone, id: string, approve: boolean, more: { proof?: null } = {}) =>
+   grownUp.call('POST /v1/approvals/:id', { params: { id }, body: { approve }, ...more });
+-const partnerOf = async (w: World, parent: Phone): Promise<Phone> =>
+-  w.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
++const partnerOf = async (w: World, parent: Phone): Promise<Phone> => w.parent({ familyCode: await parent.invite() });
+ 
+ describe('what a grown-up reads', () => {
+   it('says who asks and for whom, in the own language, with invented names only', async () => {
+@@ -201,7 +200,7 @@ describe('mails about questions', () => {
+     await confirmAddress(world, parent);
+     const spanish = await world.parent({
+       locale: 'es',
+-      familyCode: (await parent.ok('POST /v1/family/invite')).code,
++      familyCode: await parent.invite(),
+     });
+     await confirmAddress(world, spanish);
+     const unconfirmed = await partnerOf(world, parent);
+diff --git a/apps/server/test/friends/attacks.test.ts b/apps/server/test/friends/attacks.test.ts
+index 07c5665511f8513e4961f7b9f40bcfb2da391c31..399d00b85cb92060b2a8bfc2de9657c0821a19aa 100644
+--- a/apps/server/test/friends/attacks.test.ts
++++ b/apps/server/test/friends/attacks.test.ts
+@@ -117,7 +117,7 @@ describe('a child who is asked, while the grown-ups on the other side have not a
+ 
+ it('a grown-up who is deleted while the answer is on its way changes nothing any more', async () => {
+   const [{ parent, kid }, other] = [await family(world), await world.parent()];
+-  const partner = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
++  const partner = await world.parent({ familyCode: await parent.invite() });
+   await ask(kid, other);
+   const { id, familyId } = (await questionsOf(world, kid))[0]!;
+   await world.db.query('UPDATE accounts SET delete_after = 0 WHERE player_id = $1', [partner.id]);
+diff --git a/apps/server/test/friends/codes.test.ts b/apps/server/test/friends/codes.test.ts
+index da3c71e59fd19b46e84432e2ff6ec7f9e8ebb6eb..2a0f220b7324c708db4c9100fb7809d98aab84ac 100644
+--- a/apps/server/test/friends/codes.test.ts
++++ b/apps/server/test/friends/codes.test.ts
+@@ -303,7 +303,7 @@ describe('a grown-up without a confirmed address', () => {
+       expect(await seenBy(stranger, friend)).toBe('incoming');
+       expect(await accept(stranger, friend)).toMatchObject({ status: 403, error: 'emailUnverified' });
+ 
+-      const partner = await strict.parent({ familyCode: (await friend.ok('POST /v1/family/invite')).code });
++      const partner = await strict.parent({ familyCode: await friend.invite() });
+       const other = await strict.parent();
+       await ask(kid, other);
+       const [question] = await partner.ok('GET /v1/approvals');
+diff --git a/apps/server/test/friends/friends.test.ts b/apps/server/test/friends/friends.test.ts
+index bb9c948d88fcfc197d1fc2d66fedcc8808f4307b..b4ceb701bdc1fccf596ce8a5f7c626300811cb73 100644
+--- a/apps/server/test/friends/friends.test.ts
++++ b/apps/server/test/friends/friends.test.ts
+@@ -253,7 +253,7 @@ describe('who sees a list', () => {
+ 
+   it('lets a grown-up look at an own child and end a friendship there, but nowhere else', async () => {
+     const [one, two] = [await family(world), await family(world)];
+-    const partner = await world.parent({ familyCode: (await one.parent.ok('POST /v1/family/invite')).code });
++    const partner = await world.parent({ familyCode: await one.parent.invite() });
+     await befriend(world, one.kid, two.kid);
+     const player = one.kid.id;
+     expect(await one.parent.ok('GET /v1/friends', { query: { player } })).toEqual(await one.kid.ok('GET /v1/friends'));
+diff --git a/apps/server/test/jobs.test.ts b/apps/server/test/jobs.test.ts
+index 48db86c1bf36542b0afddda4012f6d52a18c7485..c901552374e8fa95915b7c7ea0c1e433651c1ede 100644
+--- a/apps/server/test/jobs.test.ts
++++ b/apps/server/test/jobs.test.ts
+@@ -140,7 +140,7 @@ describe('cleaning up', () => {
+   it('removes everything whose time is over', async () => {
+     const parent = await world.parent();
+     await world.phone().work();
+-    await parent.ok('POST /v1/family/invite');
++    await parent.invite();
+     await parent.play({ type: 'tick', activeMs: 0 });
+     for (const table of ['challenges', 'nonces', 'pair_codes', 'command_ids'])
+       expect(await count(table), table).toBeGreaterThan(0);
+diff --git a/apps/server/test/shop/in-vain.test.ts b/apps/server/test/shop/in-vain.test.ts
+index 46eaf84ae01cedf3dde5f473ab2b87f142069061..a9c41a71fffaa869e1937d62f769ebbf4e23fdc5 100644
+--- a/apps/server/test/shop/in-vain.test.ts
++++ b/apps/server/test/shop/in-vain.test.ts
+@@ -33,7 +33,7 @@ const complaints = (id: string) => world.log.filter((l) => l.includes('could not
+ /** Two grown-ups with a phone each, and a child. */
+ async function family() {
+   const mum = await buyer(world);
+-  const dad = await world.parent({ familyCode: (await mum.ok('POST /v1/family/invite')).code });
++  const dad = await world.parent({ familyCode: await mum.invite() });
+   await world.settled();
+   await world.phone().ok('POST /v1/auth/verify-email', { body: { token: world.token('verify', dad.email) } });
+   const kid = await world.kid(mum);
+diff --git a/apps/server/test/shop/orders.test.ts b/apps/server/test/shop/orders.test.ts
+index 5b858e60df3b27bb69cbc80902a02f0fb897e478..99292b6e90d17741bbe7d78208156f8320efa7fa 100644
+--- a/apps/server/test/shop/orders.test.ts
++++ b/apps/server/test/shop/orders.test.ts
+@@ -271,7 +271,7 @@ describe('an order whose payment sheet was closed', () => {
+     expect(await cancel(await buyer(world), body.orderId)).toMatchObject(unknown);
+     expect(await cancel(parent, randomUUID())).toMatchObject(unknown);
+     expect(await statusOf(parent, body.orderId)).toBe('created');
+-    const { code } = await parent.ok('POST /v1/family/invite');
++    const code = await parent.invite();
+     expect(await cancel(await world.parent({ familyCode: code }), body.orderId)).toMatchObject(done);
+     expect(await statusOf(parent, body.orderId)).toBe('expired');
+   });
+diff --git a/apps/server/test/support/phone.ts b/apps/server/test/support/phone.ts
+index e705d5dc22b4a8836c111e1e713d385de30eff52..931183bdb743f61a69fcd4b6c46391e8fa72f4f2 100644
+--- a/apps/server/test/support/phone.ts
++++ b/apps/server/test/support/phone.ts
+@@ -157,6 +157,11 @@ export class Phone {
+     return answer.body;
+   }
+ 
++  /** The code with which one more grown-up joins the family of this one. */
++  async invite(): Promise<string> {
++    return (await this.ok('POST /v1/family/invite', { body: { password: this.password } })).code;
++  }
++
+   async work(): Promise<WorkAnswer> {
+     return solve(await this.ok('POST /v1/device/challenge', { body: { deviceId: this.deviceId } }));
+   }
+diff --git a/apps/server/test/trades/changes.test.ts b/apps/server/test/trades/changes.test.ts
+index 525b7ad5ae4af2d260e86bed88c802a9b641a5a3..5ffc970230d949641ffa37024f8f335ed4ca7677 100644
+--- a/apps/server/test/trades/changes.test.ts
++++ b/apps/server/test/trades/changes.test.ts
+@@ -317,7 +317,7 @@ describe('a few trades a day', () => {
+     const { parent, kid } = await family(world);
+     const waiting = await nodded(world, kid, parent);
+     const [question] = await questionsOf(world, kid);
+-    const aunt = await world.parent({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
++    const aunt = await world.parent({ familyCode: await parent.invite() });
+     for (let i = 0; i < tradesPerDay; i++) {
+       const { id } = await nodded(world, kid, aunt);
+       const [newest] = (await questionsOf(world, kid)).filter((q) => q.id !== question!.id);
+diff --git a/apps/server/test/trades/crowd.test.ts b/apps/server/test/trades/crowd.test.ts
+index a10ee882bc1b1f0635c8e45a6797eb1114fe9770..53e0cf6214c153b90b16830a5b397f238e506382 100644
+--- a/apps/server/test/trades/crowd.test.ts
++++ b/apps/server/test/trades/crowd.test.ts
+@@ -105,7 +105,7 @@ describe('two grown-ups of one family', () => {
+     SLOW,
+     async (agree) => {
+       const { one, two } = await neighbours(world);
+-      const dad = await world.parent({ familyCode: (await one.parent.ok('POST /v1/family/invite')).code });
++      const dad = await world.parent({ familyCode: await one.parent.invite() });
+       const [ada, ben] = [one.kid, two.kid];
+       await everyDay(world, ROUNDS, [one.parent, dad, ada, ben, two.parent], async (round) => {
+         const table = await nodded(world, ada, ben);
+@@ -155,7 +155,7 @@ describe('while the last grown-up says yes', () => {
+   it('this grown-up is deleted: either it still counts, or somebody else has to say it', SLOW, async () => {
+     const { one, two } = await neighbours(world);
+     for (let round = 0; round < ROUNDS; round++) {
+-      const dad = await world.parent({ familyCode: (await one.parent.ok('POST /v1/family/invite')).code });
++      const dad = await world.parent({ familyCode: await one.parent.invite() });
+       const table = await nodded(world, one.kid, two.kid);
+       await sign(world, two.kid);
+       await world.db.query('UPDATE accounts SET delete_after = 0 WHERE player_id = $1', [dad.id]);
+diff --git a/apps/server/test/trades/questions.test.ts b/apps/server/test/trades/questions.test.ts
+index e1c52d6f30df19ff4981129ce6512aaa7a6e92b8..a4618eec01d307703eb33aaac5f1cd500736cffa 100644
+--- a/apps/server/test/trades/questions.test.ts
++++ b/apps/server/test/trades/questions.test.ts
+@@ -19,7 +19,7 @@ const decide = (grownUp: Phone, id: string, approve: boolean) =>
+ describe('the question', () => {
+   it('says in the own language who moves where, with invented names and both pictures', async () => {
+     const mama = await world.parent({ locale: 'es-MX' });
+-    const dad = await world.parent({ familyCode: (await mama.ok('POST /v1/family/invite')).code, locale: 'en-US' });
++    const dad = await world.parent({ familyCode: await mama.invite(), locale: 'en-US' });
+     const kid = await world.kid(mama, { nickname: 'Golden Otter' });
+     const uncle = await world.parent({ nickname: 'Brave Lantern' });
+     const { avatar } = (await uncle.ok('GET /v1/me')).me;
+diff --git a/packages/content/src/live-check.ts b/packages/content/src/live-check.ts
+index 83fbd1f6efaab4c9b17235ba4c7aaa9fa3116476..274fe653222ea20a80bd74e2a5eea019ab27061b 100644
+--- a/packages/content/src/live-check.ts
++++ b/packages/content/src/live-check.ts
+@@ -189,7 +189,7 @@ function announcementProblems(live: LiveConfig, now: number): ContentProblem[] {
+   });
+ }
+ 
+-// ---------------------------------------------------------------- numbers and creatures
++// ---------------------------------------------------------------- numbers, creatures and ids
+ 
+ function multiplierProblems(live: LiveConfig): ContentProblem[] {
+   const { min, max, calm } = MULTIPLIER_LIMITS;
+@@ -229,10 +229,19 @@ function unknownIds(live: LiveConfig, raw: RawContent): ContentProblem[] {
+   ];
+ }
+ 
++/** The page shows the first of two with the same id, and the game would play the second one. */
++const twice = (what: string, list: readonly ById[]): ContentProblem[] => {
++  const again = new Set(list.filter((x, i) => list.findIndex((other) => other.id === x.id) < i).map((x) => x.id));
++  return [...again].map((id) => ({ level: 'error', where: `${what} ${id}`, message: 'exists twice' }));
++};
++
+ /** `raw` is the shipped content in English, `now` decides which announcements are over. */
+ export function checkLive(live: LiveConfig, raw: RawContent, now: number): LiveCheck {
+   const changed = contentWithDraft(raw, live);
+   const problems = [
++    ...twice('festival', live.events),
++    ...twice('offer', live.offers),
++    ...twice('announcement', live.announcements),
+     ...multiplierProblems(live),
+     ...newProblems(raw, changed),
+     ...typedTexts(live),
+diff --git a/packages/content/src/live-gifts.ts b/packages/content/src/live-gifts.ts
+index e0c35c9ce448e2c224e5984e5868409f77299c62..61d64b35233562ee09c3d2ddea3ce70e928f370f 100644
+--- a/packages/content/src/live-gifts.ts
++++ b/packages/content/src/live-gifts.ts
+@@ -10,6 +10,8 @@ import type { ContentProblem } from './validate.ts';
+ 
+ const { items: MOST_ITEMS, amount: MOST_AMOUNT } = BALANCE.support;
+ const AGREE = 'for something that large, two people of the team have to agree';
++const AMOUNTS = ['buttons', 'thread', 'light', 'xp'] as const;
++const TOO_MUCH = `more than one person may give alone: at most ${MOST_ITEMS} items, and ${MOST_AMOUNT} each of buttons, thread, Light and experience`;
+ 
+ const KINDS: Record<Grant['type'], string> = {
+   item: 'items',
+@@ -31,6 +33,8 @@ const isCounted = (g: Grant): boolean => g.type === 'item' || 'amount' in g;
+ /** Everything of one kind together: ten small presents are one large one. */
+ const sumOf = (grants: readonly Grant[], type: Grant['type']): number =>
+   grants.reduce((sum, g) => sum + (g.type !== type ? 0 : 'qty' in g ? g.qty : 'amount' in g ? g.amount : 1), 0);
++const isTooMuch = (grants: readonly Grant[]): boolean =>
++  sumOf(grants, 'item') > MOST_ITEMS || AMOUNTS.some((type) => sumOf(grants, type) > MOST_AMOUNT);
+ 
+ const effectOf = (g: Grant, raw: RawContent): ItemEffect['type'] | undefined =>
+   g.type === 'item' ? raw.items.find((item) => item.id === g.id)?.effect.type : undefined;
+@@ -49,6 +53,10 @@ export function offerProblems(offer: OfferDef, raw: RawContent): ContentProblem[
+   else if (shipped?.currency === 'real' && !(isReal && price.cents === shipped.cents)) error('has another price than in the stores');
+   if (isReal && shipped?.currency !== 'real') problems.push({ level: 'warning', where, message: 'has to exist in both stores first' });
+ 
++  if (!grants.length) error('gives nothing');
++  // for one button it would be a present
++  if (isTooMuch(grants)) error(`gives ${TOO_MUCH}`);
++
+   for (const g of grants) {
+     const effect = effectOf(g, raw);
+     const name = g.type === 'item' ? `"${g.id}"` : KINDS[g.type];
+@@ -64,24 +72,22 @@ export function offerProblems(offer: OfferDef, raw: RawContent): ContentProblem[
+   return problems;
+ }
+ 
+-/** The rewards of a festival: what one person may give alone, looks, and its own creatures. */
++/** The rewards of a festival: all quests together what one person may give alone, looks, and its own creatures. */
+ export function questProblems(festival: EventDef, raw: RawContent): ContentProblem[] {
+-  return festival.quests.flatMap(({ id, tier, eventId, rewards }) => {
++  const problems: ContentProblem[] = [];
++  const error = (where: string, message: string): void => void problems.push({ level: 'error', where, message });
++  for (const { id, tier, eventId, rewards } of festival.quests) {
+     const where = `quest ${id}`;
+-    const problems: ContentProblem[] = [];
+-    const error = (message: string): void => void problems.push({ level: 'error', where, message });
+-    if (tier !== 'event' || eventId !== festival.id) error(`is not marked as a quest of ${festival.id}`);
++    if (tier !== 'event' || eventId !== festival.id) error(where, `is not marked as a quest of ${festival.id}`);
+     for (const g of rewards) {
+       if (isCounted(g) || g.type === 'cosmetic') continue;
+-      if (g.type !== 'meet' && g.type !== 'seed') error(`gives ${KINDS[g.type]}: ${AGREE}`);
++      if (g.type !== 'meet' && g.type !== 'seed') error(where, `gives ${KINDS[g.type]}: ${AGREE}`);
+       else {
+         const creature = raw.species.find((s) => s.id === g.speciesId);
+-        if (creature && creature.eventId !== festival.id) error(`gives "${g.speciesId}", which does not belong to ${festival.id}`);
++        if (creature && creature.eventId !== festival.id) error(where, `gives "${g.speciesId}", which does not belong to ${festival.id}`);
+       }
+     }
+-    const tooMuch = (['buttons', 'thread', 'light', 'xp'] as const).some((type) => sumOf(rewards, type) > MOST_AMOUNT);
+-    if (tooMuch || sumOf(rewards, 'item') > MOST_ITEMS)
+-      error(`gives more than one person may give alone: at most ${MOST_ITEMS} items, and ${MOST_AMOUNT} each of buttons, thread, Light and experience`);
+-    return problems;
+-  });
++  }
++  if (isTooMuch(festival.quests.flatMap((q) => q.rewards))) error(`festival ${festival.id}`, `gives ${TOO_MUCH}`);
++  return problems;
+ }
+diff --git a/packages/content/test/live-check.test.ts b/packages/content/test/live-check.test.ts
+index 0a1b8447829bd44b053900df49fe3086d47c5df5..38e28b9fab6e8f5125f95f76b78868995943c05f 100644
+--- a/packages/content/test/live-check.test.ts
++++ b/packages/content/test/live-check.test.ts
+@@ -59,12 +59,43 @@ describe('an offer', () => {
+     const grants: Grant[] = [
+       { type: 'cosmetic', id: look.type === 'cosmetic' ? look.id : '' },
+       { type: 'pot' },
+-      { type: 'item', id: itemWith('treat'), qty: 12 },
+-      { type: 'thread', amount: 50 },
++      { type: 'item', id: itemWith('treat'), qty: BALANCE.support.items },
++      { type: 'thread', amount: BALANCE.support.amount },
+     ];
+     expect(errors(offer(forButtons, { grants }))).toEqual([]);
+   });
+ 
++  it('never gives so much at once that it would be a present', () => {
++    const { items, amount } = BALANCE.support;
++    const message = `gives more than one person may give alone: at most ${items} items, and ${amount} each of buttons, thread, Light and experience`;
++    const treat = itemWith('treat');
++    const large: Grant[][] = [
++      [{ type: 'item', id: treat, qty: items + 1 }],
++      [
++        { type: 'item', id: treat, qty: items },
++        { type: 'item', id: itemWith('ride'), qty: 1 },
++      ],
++      [{ type: 'thread', amount: amount + 1 }],
++      [
++        { type: 'light', amount },
++        { type: 'light', amount: 1 },
++      ],
++      [{ type: 'xp', amount: 1_000_000 }],
++    ];
++    for (const grants of large)
++      expect(errors(offer(forButtons, { grants, price: { currency: 'buttons', amount: 1 } }))).toEqual([
++        at(forButtons) + message,
++      ]);
++    expect(errors(offer(shortcut, { grants: [{ type: 'item', id: itemWith('ride'), qty: items + 1 }] }))).toEqual([
++      at(shortcut) + message,
++    ]);
++  });
++
++  it('gives something', () => {
++    expect(errors(offer(forButtons, { grants: [] }))).toEqual([`${at(forButtons)}gives nothing`]);
++    expect(errors(offer(shortcut, { grants: [] }))).toEqual([`${at(shortcut)}gives nothing`]);
++  });
++
+   it('never leaves anything to luck, also not for buttons', () => {
+     for (const effect of ['seed', 'memory']) {
+       const id = itemWith(effect);
+@@ -174,27 +205,46 @@ describe('the quests of a festival', () => {
+     }
+   });
+ 
+-  it('give as much as one person of the team may give alone, and not a button more', () => {
++  it('give together as much as one person of the team may give alone, and not a button more', () => {
+     const treat = itemWith('treat');
+-    const seed = itemWith('seed');
++    const [last] = [...festival.quests].sort((a, b) => b.order! - a.order!);
++    const legend = first(last!.rewards, (g) => g.type === 'meet');
++    /** The first quest gives `rewards`, all others nothing but the way to the legend. */
++    const giving = (rewards: Grant[], more: Grant[] = []) => ({
++      events: [
++        {
++          ...festival,
++          quests: festival.quests.map((q) => ({
++            ...q,
++            rewards: q.id === quest.id ? rewards : q === last ? [legend, ...more] : [],
++          })),
++        },
++      ],
++    });
+     const most: Grant[] = [
+       { type: 'buttons', amount },
+       { type: 'thread', amount },
+       { type: 'light', amount },
+       { type: 'xp', amount },
+       { type: 'item', id: treat, qty: items - 1 },
+-      { type: 'item', id: seed, qty: 1 },
++      { type: 'item', id: itemWith('seed'), qty: 1 },
+     ];
+-    expect(errors(changed({ rewards: most }))).toEqual([]);
+-    const message = `${at}gives more than one person may give alone: at most ${items} items, and ${amount} each of buttons, thread, Light and experience`;
+-    const more: Grant[] = [
++    // the looks of this festival are missing now, and the content check says so
++    const isAboutMuch = (text: string): boolean => text.includes('more than one person');
++    expect(errors(giving(most)).filter(isAboutMuch)).toEqual([]);
++    const message = `festival ${festival.id}: gives more than one person may give alone: at most ${items} items, and ${amount} each of buttons, thread, Light and experience`;
++    const oneMore: Grant[] = [
+       { type: 'buttons', amount: 1 },
+       { type: 'thread', amount: 1 },
+       { type: 'light', amount: 1 },
+       { type: 'xp', amount: 1 },
+       { type: 'item', id: treat, qty: 1 },
+     ];
+-    for (const grant of more) expect(errors(changed({ rewards: [...most, grant] })), grant.type).toEqual([message]);
++    for (const grant of oneMore) {
++      expect(errors(giving([...most, grant])).filter(isAboutMuch), grant.type).toEqual([message]);
++      // nor in another quest of the same festival
++      expect(errors(giving(most, [grant])).filter(isAboutMuch), grant.type).toEqual([message]);
++    }
+   });
+ 
+   it('belong to it, so that none of them fills the button card or counts for another one', () => {
+@@ -205,6 +255,21 @@ describe('the quests of a festival', () => {
+   });
+ });
+ 
++describe('an id', () => {
++  it('belongs to one festival, one offer and one piece of news', () => {
++    const [festival, offer] = [rawContent.events[0]!, rawContent.offers[0]!];
++    const news: Announcement = { id: 'hello', title: 'Hello!', body: 'A new page.', from: NOW, to: NOW + DAY };
++    expect(errors({ events: [festival, { ...festival }, festival] })).toEqual([
++      `festival ${festival.id}: exists twice`,
++    ]);
++    expect(errors({ offers: [offer, rawContent.offers[1]!, { ...offer }] })).toEqual([
++      `offer ${offer.id}: exists twice`,
++    ]);
++    expect(errors({ announcements: [news, { ...news, title: 'Bye!' }] })).toEqual(['announcement hello: exists twice']);
++    expect(errors({ announcements: [news, { ...news, id: 'bye' }] })).toEqual([]);
++  });
++});
++
+ describe('words', () => {
+   const festival = rawContent.events[0]!;
+   const offer = rawContent.offers[0]!;
+diff --git a/packages/core/src/routes.ts b/packages/core/src/routes.ts
+index efb80a0b41929749920eb50d20e9682af4a4ca41..0ddf5dc342b8d12df1b5e76a50071b99980912cd 100644
+--- a/packages/core/src/routes.ts
++++ b/packages/core/src/routes.ts
+@@ -139,8 +139,8 @@ export interface ApiRoutes {
+   'DELETE /v1/family/players/:id': { body: { password: string }; reply: Ok };
+   /** For a child's phone. */
+   'POST /v1/family/players/:id/pair-code': { reply: PairCode };
+-  /** For a second grown-up. */
+-  'POST /v1/family/invite': { reply: PairCode };
++  /** For a second grown-up, who then may do everything. So a phone that lies around is not enough: whoever invites says the own password. */
++  'POST /v1/family/invite': { body: { password: string }; reply: PairCode };
+   'PUT /v1/family/players/:id/safety': { body: Partial<SafetySettings>; reply: SafetySettings };
+   'GET /v1/family/players/:id/safety': { reply: SafetySettings };
+   'GET /v1/family/report': { query: { days?: string }; reply: FamilyReport };

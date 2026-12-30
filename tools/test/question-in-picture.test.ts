@@ -135,6 +135,12 @@ describe('the question for a grown-up in a picture of a phone', () => {
 
   it('is not guessed in any other kind of picture', () => {
     expect(() => readPng(png(question, { kind: 3 }))).toThrow('no picture of a phone');
+    // without a single point there is nothing that is not paper
+    for (const side of [16, 20]) {
+      const empty = png(question);
+      empty.writeUInt32BE(0, side);
+      expect(() => readPng(empty)).toThrow('no picture of a phone');
+    }
   });
 });
 

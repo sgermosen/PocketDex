@@ -38,7 +38,8 @@ export function readPng(file) {
   const [width, height] = [file.readUInt32BE(16), file.readUInt32BE(20)];
   const [bits, kind, , , woven] = file.subarray(24, 29);
   const colours = { 2: 3, 6: 4 }[kind];
-  if (!colours || woven) throw new Error(`This is no picture of a phone (kind ${kind})`);
+  if (!colours || woven || !width || !height)
+    throw new Error(`This is no picture of a phone (kind ${kind}, ${width} x ${height})`);
   const packed = [];
   for (let at = 8; at < file.length; at += 12 + file.readUInt32BE(at))
     if (file.toString('latin1', at + 4, at + 8) === 'IDAT')
