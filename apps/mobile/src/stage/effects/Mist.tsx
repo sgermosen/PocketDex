@@ -10,6 +10,7 @@ import { ease, mix } from '../math.ts';
 import { place, size } from '../place.ts';
 import { Particles } from './Effects.tsx';
 import type { Layer } from './recipes.ts';
+import { veilOf } from './veil.ts';
 
 export interface MistState {
   /** 0-1, how much of the creature is covered. */
@@ -69,7 +70,7 @@ export function Mist({ state, height, shell, hero, covered, floor = 0 }: MistPro
       const { amount, colours, burst } = state.current;
       shown = mix(shown, amount, ease(0.22, dt));
       paint(hero, 'stage_mist', [shown, floor, height, colours]);
-      const air = Math.max(0, shown * (1 - burst));
+      const air = Math.max(0, veilOf(shown) * (1 - burst));
       paint(shell, 'stage_mist', [air, floor, height, colours]);
       const wide = (1 + burst * 1.6) * mix(0.8, 1, Math.min(1, shown * 1.6));
       const breath = 1 + Math.sin(time * 1.1) * 0.025;
