@@ -12,9 +12,6 @@ import { glide } from '../theme/motion.ts';
 import { Ink, useTheme } from '../theme/theme.tsx';
 import { ROUND, SHADOW, SPACE } from '../theme/tokens.ts';
 
-/** A small finger drums: the second tap on the button that opened the sheet falls on the veil, and must not close it again. */
-const COMING_MS = 450;
-
 export interface SheetProps {
   /** false plays the way out and then calls onGone. */
   open: boolean;
@@ -62,17 +59,6 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
       if (latest.current) away.value = glide(0, calm, 'settle');
     }, 120);
   };
-  const there = useRef(false);
-  useEffect(() => {
-    if (!open) return;
-    const timer = setTimeout(() => {
-      there.current = true;
-    }, COMING_MS);
-    return () => {
-      clearTimeout(timer);
-      there.current = false;
-    };
-  }, [open]);
   const drag = usePanGesture({
     activeOffsetY: [-8, 8],
     onUpdate: (event) => {

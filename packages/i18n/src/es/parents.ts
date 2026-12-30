@@ -36,6 +36,7 @@ export const parents = {
     phones: { title: 'Teléfonos', text: 'Trae otro teléfono a la familia.' },
     store: { title: 'Tienda familiar', text: 'Precios reales y tu límite del mes.' },
     account: { title: 'Cuenta', text: 'Niños, teléfonos, cerrar sesión.' },
+    accountOfChild: { title: 'Cuenta', text: 'Quitar este teléfono de la mesa.' },
     make: { title: 'Crear una cuenta familiar', text: 'La partida vuelve aunque se rompa un teléfono.' },
     join: { title: 'Unirse a una familia con un código', text: 'Alguien de tu familia te lo muestra.' },
     privacy: { title: 'Privacidad', text: 'Lo que sabemos, y lo que nadie sabe.' },
@@ -56,7 +57,7 @@ export const parents = {
     talks: { one: 'charla', other: 'charlas' },
     measure: { meters: 'Camino', minutes: 'Minutos', talks: 'Charlas' },
     day: '{day}: {numbers}',
-    noOuting: 'sin paseo',
+    noOuting: 'Sin paseo',
     hint: {
       restWeek: 'Una semana tranquila. Descansar también cuenta.',
       restMonth: 'Un mes tranquilo. Descansar también cuenta.',

@@ -2,7 +2,10 @@
   "id": "zipsqueak",
   "name": "Zipsqueak",
   "memory": "Zipped up to the chin at last. And then a small voice from inside: my nose itches.",
-  "pal": { "a": "#1fa6a0", "b": "#ffd23f", "r": "#e8574a", "d": "#ffcba4", "w": "#f4faff", "e": "#fff1d8" },
+  "pal": {
+    "a": "#1fa6a0", "b": "#ffd23f", "r": "#ee6f7f", "d": "#b9a7a6", "w": "#f4faff", "e": "#fff1d8", "f": "#f7ece2",
+    "q": "#f6a5a8"
+  },
   "mat": "satin",
   "yaw": -14,
   "spine": [0.35, 1.1],
@@ -31,14 +34,14 @@
     },
     {
       "id": "hole", "shape": "slab", "out": "circle", "size": [0.66, 0.6], "depth": 0.1, "bevel": 0.04,
-      "puff": [0.05, 0], "half": true, "at": [0, 1.28, 0.36], "c": ["d-4", "d+8"], "mat": "vinyl"
+      "puff": [0.05, 0], "half": true, "at": [0, 1.28, 0.36], "c": ["d-4", "d+8"], "mat": "flock"
     },
     {
       "id": "hoodrim", "shape": "loop", "out": "circle", "size": [0.7, 0.64], "r": 0.062, "at": [0, 1.28, 0.38],
       "c": "b", "mat": "satin", "nu": 44
     },
     {
-      "id": "nose", "at": [0, 1.225, 0.47], "move": ["pulse", 0.06, 1.1],
+      "id": "nose", "at": [0, 1.235, 0.515], "move": ["pulse", 0.06, 1.1],
       "parts": [
         { "shape": "ball", "r": [0.062, 0.056, 0.056], "c": ["r-4", "r+10"], "mat": "gloss", "nu": 14, "nv": 9 },
         {
@@ -122,7 +125,7 @@
     },
     {
       "id": "teeth", "shape": "row", "host": "tape", "n": 9, "path": [[0.5, 0.06], [0.5, 0.92]], "sink": 0.004,
-      "item": { "shape": "ball", "r": [0.034, 0.014, 0.012], "sq": 3, "c": "b-24", "mat": "metal", "nu": 8, "nv": 6 }
+      "item": { "shape": "ball", "r": [0.034, 0.014, 0.012], "sq": 3, "c": "b-24", "mat": "metal", "nu": 6, "nv": 4 }
     },
     {
       "id": "slider", "at": [0, 0.955, 0.375], "rot": [-10, 0, 0], "move": ["dangle", 9, 0.9],
@@ -133,13 +136,30 @@
           "c": "b-10", "mat": "metal", "nu": 18, "nv": 6
         }
       ]
+    },
+    {
+      "id": "muzzle", "bone": "head", "shape": "ball", "sq": 2.2, "r": [0.15, 0.1, 0.09], "at": [0, 1.165, 0.43],
+      "c": "f", "mat": "flock", "nu": 20, "nv": 13
+    },
+    {
+      "id": "mouseEar", "mirror": true, "at": [0.32, 1.56, 0.12], "rot": [0, -12, -34], "move": ["sway", 6, 0.9],
+      "parts": [
+        {
+          "shape": "slab", "out": "circle", "size": [0.36, 0.36], "depth": 0.13, "bevel": 0.055, "at": [0, 0.12, 0],
+          "c": ["a-2", "a+8"], "nu": 28
+        },
+        {
+          "shape": "slab", "out": "circle", "half": true, "size": [0.23, 0.23], "depth": 0.05, "bevel": 0.02,
+          "at": [0, 0.12, 0.055], "c": "q", "mat": "flock", "nu": 24
+        }
+      ]
     }
   ],
   "face": {
-    "on": "hole", "y": 1.34, "gap": 0.31,
-    "eye": { "kind": "wide", "size": 0.125, "iris": "#7a4a2a", "shape": { "look": [0, -0.35] } }, "mouth": "wobble",
-    "mouthSize": 0.075, "mouthY": -0.22, "happy": "laugh", "blush": "#ff7a6a", "blushX": 0.2, "blushY": -0.13,
-    "blushSize": 0.07
+    "on": ["hole", "muzzle"], "y": 1.36, "gap": 0.31,
+    "eye": { "kind": "round", "size": 0.13, "ink": "#33202a", "glow": "#9ed8ff", "shape": { "look": [0, -0.3] } },
+    "mouth": "tiny", "mouthSize": 0.06, "mouthY": -0.235, "happy": "laugh", "blush": "#ff7a6a", "blushX": 0.2,
+    "blushY": -0.13, "blushSize": 0.07
   },
   "pose": { "head": [0, 0, 4] }
 }

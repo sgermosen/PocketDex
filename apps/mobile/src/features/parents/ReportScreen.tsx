@@ -22,7 +22,7 @@ import { Bars } from './Bars.tsx';
 import { newsOf, reasonOf } from './doors.ts';
 import { NewsCard, NoNumbers } from './News.tsx';
 import type { Measure, Span } from './report.ts';
-import { hint, SPAN, sums } from './report.ts';
+import { hint, isEmpty, SPAN, sums } from './report.ts';
 import type { Person } from './use-days.ts';
 import { choose, useChosen, useFamily } from './use-days.ts';
 
@@ -98,6 +98,10 @@ function Days({ days: all, span, onSpan }: { days: readonly ReportDay[]; span: S
   const [measure, setMeasure] = useState<Measure>('meters');
   const days = all.slice(-SPAN[span]);
   const idea = hint(days);
+  const words =
+    idea === 'rest'
+      ? t(span === 'week' ? 'parents.report.hint.restWeek' : 'parents.report.hint.restMonth')
+      : t(`parents.report.hint.${idea}`);
   return (
     <>
       <Segmented
@@ -109,26 +113,34 @@ function Days({ days: all, span, onSpan }: { days: readonly ReportDay[]; span: S
         value={span}
         onChange={onSpan}
       />
-      <Card style={styles.card}>
-        <Numbers days={days} />
-      </Card>
-      <Card style={styles.card}>
-        <Segmented
-          label={t('parents.report.show')}
-          choices={MEASURES.map((id) => ({ id, label: t(`parents.report.measure.${id}`) }))}
-          value={measure}
-          onChange={setMeasure}
-        />
-        <Bars days={days} measure={measure} />
-      </Card>
-      <View style={styles.hint} testID="hint">
-        <Icon name="parents" size={40} />
-        <Words style={styles.grow}>
-          {idea === 'rest'
-            ? t(span === 'week' ? 'parents.report.hint.restWeek' : 'parents.report.hint.restMonth')
-            : t(`parents.report.hint.${idea}`)}
-        </Words>
-      </View>
+      {days.every(isEmpty) ? (
+        // four zeros and a picture without bars would look like a reproach
+        <Card style={styles.quiet} testID="hint">
+          <Icon name="parents" size={92} />
+          <Words kind="heading" align="center">
+            {words}
+          </Words>
+        </Card>
+      ) : (
+        <>
+          <Card style={styles.card}>
+            <Numbers days={days} />
+          </Card>
+          <Card style={styles.card}>
+            <Segmented
+              label={t('parents.report.show')}
+              choices={MEASURES.map((id) => ({ id, label: t(`parents.report.measure.${id}`) }))}
+              value={measure}
+              onChange={setMeasure}
+            />
+            <Bars days={days} measure={measure} />
+          </Card>
+          <View style={styles.hint} testID="hint">
+            <Icon name="parents" size={40} />
+            <Words style={styles.grow}>{words}</Words>
+          </View>
+        </>
+      )}
     </>
   );
 }
@@ -191,6 +203,7 @@ const styles = StyleSheet.create({
   close: { gap: 6 },
   big: { fontSize: 23, lineHeight: 28 },
   grow: { flex: 1, minWidth: 0 },
+  quiet: { alignItems: 'center', gap: SPACE.medium, paddingVertical: SPACE.large },
   hint: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium, paddingHorizontal: SPACE.small },
   nobody: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
   alone: { alignItems: 'center', gap: SPACE.small },

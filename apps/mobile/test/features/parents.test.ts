@@ -12,6 +12,7 @@ import {
   daysOf,
   dayText,
   hint,
+  isEmpty,
   lastWalk,
   lastWalkText,
   measureText,
@@ -110,7 +111,7 @@ describe('one day', () => {
       'Domingo, 27 de diciembre',
     ]);
     expect(plain(dayText(en, day({ meters: 1200, minutes: 34, talks: 1 })))).toBe('1.2 km, 34 min, 1 talk together');
-    expect(dayText(en, day())).toBe('no outing');
+    expect(dayText(en, day())).toBe('No outing');
   });
 
   it('is measured in three ways', () => {
@@ -131,6 +132,12 @@ describe('many days', () => {
       talks: 1,
     });
     expect(sums([])).toEqual({ meters: 0, minutes: 0, purified: 0, talks: 0 });
+  });
+
+  it('are quiet when nothing happened at all', () => {
+    expect(week().every(isEmpty)).toBe(true);
+    for (const some of [{ meters: 1 }, { minutes: 1 }, { purified: 1 }, { talks: 1 }])
+      expect(isEmpty(day(some))).toBe(false);
   });
 
   it('are bars against the largest day of this child', () => {

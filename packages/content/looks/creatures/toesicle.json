@@ -3,8 +3,8 @@
   "name": "Toesicle",
   "memory": "Two ice-cold feet found your warm legs in the middle of the night. You screamed. They giggled.",
   "pal": {
-    "a": "#7ccf4f", "b": "#ffd84a", "r": "#e2466a", "c": "#fff3e2", "s": "#e3b77c", "w": "#fbffe8", "k": "#2c4a22",
-    "d": "#3d6a2c"
+    "a": "#e8527f", "b": "#ffb545", "r": "#2f9fa0", "c": "#fff3e2", "s": "#e3b77c", "w": "#fbffe8", "k": "#5a1f33",
+    "d": "#fff3e2", "e": "#fff6df"
   },
   "mat": "gloss",
   "yaw": -16,
@@ -20,11 +20,7 @@
         [0.38, 0.5, 0.2], [0, 0.46, 0.3], [-0.38, 0.36, 0.22], [-0.5, 0.14, 0.28], [-0.41, -0.16, 0.3],
         [-0.33, -0.43, 0.26]
       ],
-      "c": ["b-4", "b+6"],
-      "paint": [
-        { "p": "layers", "cs": ["b", "a"], "at": [0.6], "wave": [3, 0.025] },
-        { "p": "speckle", "c": "d", "n": 26, "r": [0.01, 0.018], "v": [0.68, 0.9], "a": 0.9 }
-      ]
+      "c": ["b-4", "b+6"], "paint": [{ "p": "layers", "cs": ["b", "a"], "at": [0.6], "wave": [3, 0.025] }]
     },
     {
       "id": "stick", "mirror": true, "bone": "root", "shape": "slab", "out": "rect", "radius": 0.07,
@@ -50,25 +46,49 @@
       ]
     },
     {
-      "id": "toeB", "at": [0.055, 1.47, 0], "rot": [-4, 0, -2], "move": ["sway", 9, 0.7, 0.14], "shape": "ball",
-      "r": [0.12, 0.18, 0.14], "c": ["a", "a+10"], "pivot": [0, -0.12, 0]
+      "id": "toeB", "at": [0.055, 1.47, 0], "rot": [-4, 0, -2], "move": ["sway", 9, 0.7, 0.14],
+      "parts": [
+        { "shape": "ball", "r": [0.12, 0.18, 0.14], "c": ["a", "a+10"] },
+        {
+          "shape": "ball", "sq": 2.4, "r": [0.065, 0.065, 0.022], "at": [0, 0.05, 0.125], "rot": [-14, 0, 0], "c": "e",
+          "mat": "gloss", "nu": 14, "nv": 9
+        }
+      ]
     },
     {
-      "id": "toeC", "at": [-0.135, 1.43, 0], "rot": [-4, 0, 6], "move": ["sway", 9, 0.7, 0.28], "shape": "ball",
-      "r": [0.112, 0.168, 0.132], "c": ["a", "a+10"], "pivot": [0, -0.12, 0]
+      "id": "toeC", "at": [-0.135, 1.43, 0], "rot": [-4, 0, 6], "move": ["sway", 9, 0.7, 0.28],
+      "parts": [
+        { "shape": "ball", "r": [0.112, 0.168, 0.132], "c": ["a", "a+10"] },
+        {
+          "shape": "ball", "sq": 2.4, "r": [0.06, 0.06, 0.022], "at": [0, 0.045, 0.118], "rot": [-14, 0, 0], "c": "e",
+          "mat": "gloss", "nu": 14, "nv": 9
+        }
+      ]
     },
     {
-      "id": "toeD", "at": [-0.3, 1.35, 0], "rot": [-4, 0, 13], "move": ["sway", 9, 0.7, 0.42], "shape": "ball",
-      "r": [0.104, 0.15, 0.124], "c": ["a", "a+10"], "pivot": [0, -0.12, 0]
+      "id": "toeD", "at": [-0.3, 1.35, 0], "rot": [-4, 0, 13], "move": ["sway", 9, 0.7, 0.42],
+      "parts": [
+        { "shape": "ball", "r": [0.104, 0.15, 0.124], "c": ["a", "a+10"] },
+        {
+          "shape": "ball", "sq": 2.4, "r": [0.055, 0.055, 0.022], "at": [0, 0.04, 0.11], "rot": [-14, 0, 0], "c": "e",
+          "mat": "gloss", "nu": 14, "nv": 9
+        }
+      ]
     },
     {
-      "id": "toeE", "at": [-0.435, 1.24, 0], "rot": [-4, 0, 26], "move": ["sway", 9, 0.7, 0.56], "shape": "ball",
-      "r": [0.096, 0.135, 0.118], "c": ["a", "a+10"], "pivot": [0, -0.1, 0]
+      "id": "toeE", "at": [-0.435, 1.24, 0], "rot": [-4, 0, 26], "move": ["sway", 9, 0.7, 0.56],
+      "parts": [
+        { "shape": "ball", "r": [0.096, 0.135, 0.118], "c": ["a", "a+10"] },
+        {
+          "shape": "ball", "sq": 2.4, "r": [0.05, 0.05, 0.022], "at": [0, 0.035, 0.104], "rot": [-14, 0, 0], "c": "e",
+          "mat": "gloss", "nu": 14, "nv": 9
+        }
+      ]
     }
   ],
   "face": {
-    "x": -0.1, "y": 0.93, "gap": 0.4, "eye": { "kind": "bean", "size": 0.155, "ink": "k", "glow": "#8fdc6a" },
-    "mouth": "teeth", "mouthSize": 0.13, "mouthY": -0.21, "happy": "laugh", "blush": "#ff8a5a", "blushY": -0.13,
+    "x": -0.1, "y": 0.93, "gap": 0.4, "eye": { "kind": "bean", "size": 0.155, "ink": "k", "glow": "#ffb45c" },
+    "mouth": "laugh", "mouthSize": 0.13, "mouthY": -0.21, "happy": "laugh", "blush": "#ff8a5a", "blushY": -0.13,
     "blushX": 0.27, "blushSize": 0.08
   },
   "pose": { "head": [0, 0, -5] }

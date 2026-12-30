@@ -41,6 +41,9 @@ const SHORT_MINUTES = 10;
 /** Metres are only counted on foot. Whoever played from the sofa was on an outing as well. */
 const wasOut = ({ meters, minutes }: Sums): boolean => meters > 0 || minutes > 0;
 
+/** Nothing at all, not even a talk about the album. */
+export const isEmpty = (day: ReportDay): boolean => !wasOut(day) && day.purified === 0 && day.talks === 0;
+
 export function sums(days: readonly ReportDay[]): Sums {
   const all: Sums = { meters: 0, minutes: 0, purified: 0, talks: 0 };
   for (const day of days) for (const key of Object.keys(all) as (keyof Sums)[]) all[key] += day[key];

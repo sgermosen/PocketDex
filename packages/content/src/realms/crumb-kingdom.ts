@@ -62,7 +62,7 @@ export const species = inRealm('crumb-kingdom', 121, [
   // ------------------------------------------------------------ from "noodles with nothing" to "just a little more"
   ...family({ element: 'cozy', mood: 'grumpy', seal: 'circle', treat: 'rice-ball', ring: 0, build: 'sturdy' }, [
     {
-      id: 'nothinoodle', name: 'Nothinoodle', tint: ['#f6edd6', '#8fa9d6'], seal: 'spiral',
+      id: 'nothinoodle', name: 'Nothinoodle', tint: ['#f7d77c', '#8fa9d6'], seal: 'spiral',
       moment: 'Born from the words: "Noodles with nothing, please. No, not even that."',
       mischief: 'Picks every tiny green thing out of everything, even out of the salad.',
       gift: 'Is completely happy with nothing. On Sundays, with a little butter.',

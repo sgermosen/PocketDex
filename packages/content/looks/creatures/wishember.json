@@ -2,27 +2,99 @@
   "id": "wishember",
   "name": "Wishember",
   "memory": "It knows what you wished for. It will never tell.",
-  "pal": {"a": "#ff8fa8", "b": "#ffd95a", "c": "#fff4e8", "d": "#ff9a3a", "f": "#8fd6d2", "k": "#5a2438"},
+  "pal": { "a": "#ff8fa8", "b": "#ffd95a", "c": "#fff4e8", "d": "#ff9a3a", "f": "#8fd6d2", "k": "#5a2438" },
   "mat": "satin",
   "yaw": -12,
   "spine": [0.5, 1.1],
   "parts": [
-    {"id": "body", "shape": "lathe", "c": ["a-4", "a+6"], "nu": 50, "nv": 20, "prof": [[0, 0.3], [0.36, 0.3, 0.04], [0.36, 0.9, 0.1], [0.37, 1.36, 0.12], [0.26, 1.45, 0.06], [0, 1.46]], "paint": [{"p": "stripes", "c": "b", "n": 5, "w": 0.42, "slant": 0.55}, {"p": "oval", "c": "a+22", "at": [0.5, 0.66], "r": [0.27, 0.2], "blur": 0.04}]},
-    {"id": "cake", "bone": "root", "shape": "lathe", "c": "a+26", "mat": "matte", "prof": [[0, 0], [0.66, 0, 0.05], [0.68, 0.3, 0.08], [0, 0.34]], "bands": [[0.44, 0.52, "b"]]},
-    {"id": "icing", "bone": "root", "shape": "lathe", "c": "c", "mat": "cream", "nu": 60, "prof": [[0, 0.2], [0.69, 0.16, 0.03], [0.72, 0.28, 0.06], [0.6, 0.39, 0.07], [0.4, 0.4, 0.03], [0, 0.38]], "deform": [["drip", 0.12, 9, 3]]},
-    {"id": "rose", "bone": "root", "shape": "ring", "R": 0.4, "r": 0.075, "at": [0, 0.4, 0], "c": "c", "mat": "cream", "flute": {"n": 16, "a": 0.16}},
-    {"id": "wick", "shape": "tube", "path": [[0, 1.42, 0], [0.01, 1.52, 0], [-0.01, 1.6, 0]], "r": 0.026, "c": "k", "mat": "matte"},
-    {"use": "flame", "id": "flame", "at": [-0.01, 1.54, 0], "size": 0.36, "w": 0.56, "curl": 0.4, "c": "d", "tip": "b", "glow": 0.6, "core": "#fff3c0"},
-    {"id": "wish", "at": [0, 0.66, 0.46], "move": ["pulse", 0.06, 0.5], "parts": [{"use": "star", "size": 0.34, "points": 5, "inner": 0.62, "at": [0, 0, 0], "c": "#ffe27a", "mat": "glow"}]},
-    {"id": "holdR", "at": [0.33, 0.78, 0.06], "joint": true, "move": ["sway", 2, 0.7, 0], "cheer": [0, 0, -6], "droop": [0, 0, 4], "parts": [{"shape": "tube", "path": [[-0.03, 0.02, 0], [0.13, -0.08, 0.14], [0.03, -0.2, 0.32], [-0.15, -0.2, 0.42]], "r": [0.075, 0.07, 0.066, 0.09], "c": "a+8"}]},
-    {"id": "holdL", "at": [-0.33, 0.78, 0.06], "joint": true, "move": ["sway", 2, 0.7, 0.3], "cheer": [0, 0, 6], "droop": [0, 0, -4], "parts": [{"shape": "tube", "path": [[0.03, 0.02, 0], [-0.13, -0.08, 0.14], [-0.03, -0.2, 0.32], [0.15, -0.2, 0.42]], "r": [0.075, 0.07, 0.066, 0.09], "c": "a+8"}]},
-    {"id": "spr0", "bone": "root", "shape": "tube", "path": [[-0.42, 0.4, 0.4], [-0.36, 0.405, 0.43]], "r": 0.024, "c": "f", "mat": "gloss"},
-    {"id": "spr1", "bone": "root", "shape": "tube", "path": [[-0.14, 0.4, 0.55], [-0.08, 0.405, 0.53]], "r": 0.024, "c": "b", "mat": "gloss"},
-    {"id": "spr2", "bone": "root", "shape": "tube", "path": [[0.16, 0.4, 0.54], [0.21, 0.405, 0.58]], "r": 0.024, "c": "a-6", "mat": "gloss"},
-    {"id": "spr3", "bone": "root", "shape": "tube", "path": [[0.44, 0.4, 0.36], [0.47, 0.405, 0.3]], "r": 0.024, "c": "f", "mat": "gloss"},
-    {"id": "spr4", "bone": "root", "shape": "tube", "path": [[-0.58, 0.39, 0.12], [-0.57, 0.395, 0.18]], "r": 0.024, "c": "a-6", "mat": "gloss"},
-    {"id": "spr5", "bone": "root", "shape": "tube", "path": [[0.58, 0.39, 0.1], [0.56, 0.395, 0.16]], "r": 0.024, "c": "b", "mat": "gloss"}
+    {
+      "id": "body", "shape": "lathe", "c": ["a-4", "a+6"], "nu": 60, "nv": 26,
+      "prof": [[0, 0.3], [0.4, 0.3, 0.04], [0.4, 0.9, 0.1], [0.39, 1.3, 0.08], [0.3, 1.36, 0.05], [0, 1.37]],
+      "paint": [{ "p": "stripes", "c": "b", "n": 5, "w": 0.44, "slant": 0.55 }],
+      "flute": { "n": 5, "a": 0.05, "twist": -198, "to": 0.96 }
+    },
+    {
+      "id": "cake", "bone": "root", "shape": "lathe", "c": "a+26", "mat": "matte",
+      "prof": [[0, 0], [0.84, 0, 0.05], [0.86, 0.3, 0.06], [0, 0.34]], "bands": [[0.44, 0.52, "b"]]
+    },
+    {
+      "id": "icing", "bone": "root", "shape": "lathe", "c": "c", "mat": "cream", "nu": 60,
+      "prof": [[0, 0.2], [0.87, 0.18, 0.03], [0.9, 0.3, 0.06], [0.8, 0.38, 0.05], [0.4, 0.39, 0.03], [0, 0.38]],
+      "deform": [["drip", 0.12, 9, 3]]
+    },
+    {
+      "id": "wick", "shape": "tube", "path": [[0, 1.42, 0], [0.01, 1.52, 0], [-0.01, 1.6, 0]], "r": 0.026, "c": "k",
+      "mat": "matte"
+    },
+    {
+      "use": "flame", "id": "flame", "at": [-0.01, 1.54, 0], "size": 0.36, "w": 0.56, "curl": 0.4, "c": "d",
+      "tip": "b", "glow": 0.6, "core": "#fff3c0"
+    },
+    {
+      "id": "wish", "at": [0, 0.61, 0.48], "move": ["pulse", 0.06, 0.5],
+      "parts": [
+        { "use": "star", "size": 0.34, "points": 5, "inner": 0.62, "at": [0, 0, 0], "c": "#ffe27a", "mat": "glow" }
+      ]
+    },
+    {
+      "id": "holdR", "at": [0.33, 0.74, 0.06], "joint": true, "move": ["sway", 2, 0.7, 0], "cheer": [0, 0, -6],
+      "droop": [0, 0, 4],
+      "parts": [
+        {
+          "shape": "tube", "path": [[-0.03, 0.02, 0], [0.13, -0.08, 0.14], [0.03, -0.2, 0.32], [-0.15, -0.2, 0.42]],
+          "r": [0.075, 0.07, 0.066, 0.09], "c": "a+8"
+        }
+      ]
+    },
+    {
+      "id": "holdL", "at": [-0.33, 0.74, 0.06], "joint": true, "move": ["sway", 2, 0.7, 0.3], "cheer": [0, 0, 6],
+      "droop": [0, 0, -4],
+      "parts": [
+        {
+          "shape": "tube", "path": [[0.03, 0.02, 0], [-0.13, -0.08, 0.14], [-0.03, -0.2, 0.32], [0.15, -0.2, 0.42]],
+          "r": [0.075, 0.07, 0.066, 0.09], "c": "a+8"
+        }
+      ]
+    },
+    {
+      "id": "spr0", "bone": "root", "shape": "tube", "path": [[-0.538, 0.4, 0.512], [-0.461, 0.405, 0.55]], "r": 0.024,
+      "c": "f", "mat": "gloss"
+    },
+    {
+      "id": "spr1", "bone": "root", "shape": "tube", "path": [[-0.179, 0.4, 0.704], [-0.102, 0.405, 0.678]],
+      "r": 0.024, "c": "b", "mat": "gloss"
+    },
+    {
+      "id": "spr2", "bone": "root", "shape": "tube", "path": [[0.205, 0.4, 0.691], [0.269, 0.405, 0.742]], "r": 0.024,
+      "c": "a-6", "mat": "gloss"
+    },
+    {
+      "id": "spr3", "bone": "root", "shape": "tube", "path": [[0.563, 0.4, 0.461], [0.602, 0.405, 0.384]], "r": 0.024,
+      "c": "f", "mat": "gloss"
+    },
+    {
+      "id": "spr4", "bone": "root", "shape": "tube", "path": [[-0.742, 0.39, 0.154], [-0.73, 0.395, 0.23]], "r": 0.024,
+      "c": "a-6", "mat": "gloss"
+    },
+    {
+      "id": "spr5", "bone": "root", "shape": "tube", "path": [[0.742, 0.39, 0.128], [0.717, 0.395, 0.205]], "r": 0.024,
+      "c": "b", "mat": "gloss"
+    },
+    {
+      "id": "wax", "shape": "lathe", "c": ["c", "c"], "mat": "cream", "nu": 40,
+      "prof": [[0.3, 1.2], [0.43, 1.2, 0.04], [0.42, 1.33, 0.06], [0.3, 1.41, 0.05], [0, 1.42]],
+      "deform": [["drip", 0.12, 7, 5]], "bone": "head"
+    },
+    {
+      "id": "holder", "bone": "root", "at": [0, 0.4, 0], "rot": [-90, 0, 0], "shape": "slab", "out": "flower",
+      "petals": 7, "notch": 0.24, "size": [1.16, 1.16], "depth": 0.08, "bevel": 0.03, "c": "f", "mat": "gloss",
+      "nu": 56
+    }
   ],
-  "face": {"y": 1.12, "gap": 0.36, "eye": {"kind": "bean", "size": 0.165, "ink": "#5a2438", "glow": "#ffc84a"}, "mouth": "smile", "happy": "grin", "sad": "wobble", "mouthY": -0.15, "mouthSize": 0.1, "blush": "#ff5f7d", "blushX": 0.27, "blushY": -0.12, "blushSize": 0.08},
-  "life": {"speed": 1, "hop": 0.22}
+  "face": {
+    "y": 1.02, "gap": 0.36, "eye": { "kind": "bean", "size": 0.165, "ink": "#5a2438", "glow": "#ffc84a" },
+    "mouth": "smile", "happy": "grin", "sad": "wobble", "mouthY": -0.14, "mouthSize": 0.1, "blush": "#ff5f7d",
+    "blushX": 0.27, "blushY": -0.12, "blushSize": 0.08
+  },
+  "life": { "speed": 1, "hop": 0.22 }
 }
