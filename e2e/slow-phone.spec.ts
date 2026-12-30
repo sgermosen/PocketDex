@@ -127,3 +127,17 @@ test('a phone that saves power gets fewer lights and shadows, and the page says 
   await expect(line).not.toContainText('Your phone asks for this.');
   expect((await game.state()).device.settings.batterySaver, 'nothing of it is written down').toBe(false);
 });
+
+test('the page that measures a phone plays every scene and builds three maps', async ({ game }) => {
+  test.setTimeout(280_000);
+  await game.open({ stage: true });
+  await game.do((g) => g.nav.push('gallery', { page: 'speed/2' }));
+  await part(game, 'speed-start').click();
+  const lines = part(game, 'speed-lines');
+  await expect(lines).toContainText('Level afterwards', { timeout: 250_000 });
+  for (const what of ['Encounter', 'Garden', 'Cheer-Off', 'Eight friends', 'Globe, walking', 'Map of 2000 m'])
+    await expect(lines).toContainText(what);
+  await expect(lines).not.toContainText('of 0 above');
+  console.log(await lines.innerText());
+  await game.picture('speed', { languages: ['en'] });
+});

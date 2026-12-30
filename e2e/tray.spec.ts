@@ -1,7 +1,8 @@
 /** Trays: sheets that belong to one screen. The workshop has one with three hundred rows in it. */
-import { slide } from './support/slide.ts';
+
 import type { Game } from './support/game.ts';
 import { expect, PATIENCE, test } from './support/game.ts';
+import { slide } from './support/slide.ts';
 
 const open = async (game: Game): Promise<void> => {
   await game.do((g) => g.nav.push('gallery', { page: 'sheets' }));
@@ -80,10 +81,11 @@ test('a sheet stays when it is pushed up, and closes when it is pulled down, als
   const handle = tray.getByRole('button', { name: 'Close' }).first();
   await game.settled();
   const before = (await handle.boundingBox())!;
-  await slide(handle, 'y', back(LAZY));
-  await slide(handle, 'y', back(QUICK));
-  await game.settled();
-  await expect(tray).toBeVisible();
+  for (const path of [LAZY, QUICK]) {
+    await slide(handle, 'y', back(path));
+    await game.settled();
+    expect(await tray.count(), 'whoever pushes it up wants to keep it').toBe(1);
+  }
   expect((await handle.boundingBox())!.y).toBeCloseTo(before.y, 0);
 
   // not even a third of the way: only the quick finger closes it
@@ -109,7 +111,7 @@ test('a note that is pulled down stays, and one that is pushed up goes', async (
     await slide(note, 'y', path);
     // on its way out it takes 190 ms
     await game.page.waitForTimeout(500);
-    await expect(note).toHaveCount(1, { timeout: 1 });
+    expect(await note.count(), 'whoever pulls it down wants to read it').toBe(1);
   }
   // so little that only its speed says what the finger wants
   await slide(note, 'y', [0, -4, -9, -14, -20]);
@@ -120,7 +122,7 @@ test('the globe goes on turning the way of the finger, or rests, but never spins
   test.setTimeout(180_000);
   await game.open({ age: 'kid', stage: true, size: 'small' });
   await game.do((g) => g.quality('low'));
-  await game.do((g) => g.scene({ kind: 'globe', view: 'overview' }, { top: 20, bottom: 40 }));
+  await game.do((g) => g.scene({ kind: 'globe', view: 'follow' }));
   await game.everythingOnStage({ seconds: 80 });
   const glass = game.page.getByTestId('stage-touch');
   /** How far the globe turns while the finger is there, and how far after it. */

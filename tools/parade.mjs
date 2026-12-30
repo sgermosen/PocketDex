@@ -6,7 +6,7 @@
  * What the app shows and in which order: apps/mobile/src/debug/parade.ts
  */
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -35,6 +35,10 @@ const LIST_MS = Number(process.env.PARADE_LIST_MS ?? 10_000);
 const LEAVES_S = 90;
 /** An emulator of GitHub needs half a minute until it is awake. */
 const BOOT_S = 300;
+/** Whoever is not in the list of the computer after so many seconds has ended before it was awake. */
+const APPEARS_S = Number(process.env.PARADE_APPEARS_S ?? 20);
+/** So often it is started for one new life. */
+const STARTS = 3;
 
 /** What the app says in its log. null = something else. */
 export function heard(line) {
@@ -177,16 +181,26 @@ export function switchedOn() {
     .find((one) => /qemu-system\S* .*-avd /.test(one));
   return line ? line.trim().split(/ +/).slice(1) : null;
 }
+const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 /**
  * An emulator that draws on the processor now and then ends by itself, in the middle of a scene and with everything on it (30 December: after 18
  * minutes). It is switched on again with the same words. true = it is awake, and what it had installed is still there.
+ * What it says itself goes into `emulator.txt` in the folder `shots`.
  */
-export function revive(how) {
+export async function revive(how, shots) {
   if (!how || !process.env.ANDROID_HOME || switchedOn()) return false;
-  spawn(join(process.env.ANDROID_HOME, 'emulator', 'emulator'), how, { detached: true, stdio: 'ignore' }).unref();
-  for (let second = 0; second < BOOT_S; second++) {
-    if (ask('getprop sys.boot_completed') === '1') return true;
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1_000);
+  const words = openSync(join(shots, 'emulator.txt'), 'a');
+  for (let start = 1; start <= STARTS; start++) {
+    // The one before was a child of this program. It keeps its place in the list of the computer until we have heard of its end, and nobody hears
+    // anything while a program waits without a pause: then the new one finds its phone taken and ends at once (the second time none ever came back)
+    await pause(1_000);
+    const emulator = join(process.env.ANDROID_HOME, 'emulator', 'emulator');
+    spawn(emulator, how, { detached: true, stdio: ['ignore', words, words] }).unref();
+    for (let second = 0; second < BOOT_S; second++) {
+      if (ask('getprop sys.boot_completed') === '1') return true;
+      if (second >= APPEARS_S && !switchedOn()) break;
+      await pause(1_000);
+    }
   }
   return false;
 }
@@ -277,6 +291,8 @@ async function play(apk, way) {
   let heardAt = Date.now();
   /** The list of open apps is wanted now, and nobody calls the app back. */
   let listing = false;
+  /** The phone is being switched on again. */
+  let asleep = false;
   const [said, whole, ends, dump] = [[], [], [], []];
   let over = false;
   let log = null;
@@ -287,6 +303,7 @@ async function play(apk, way) {
   };
   const late = setTimeout(() => stop(`Not finished after ${MINUTES} minutes`), MINUTES * 60_000);
   const guard = setInterval(() => {
+    if (asleep) return;
     if (Date.now() - heardAt > SILENCE * 60_000) return stop(`The app has said nothing for ${SILENCE} minutes`);
     // the whole phone is gone, and that is no news about the app: its log ends in the same moment
     if (ask('echo here') !== 'here') return;
@@ -336,9 +353,8 @@ async function play(apk, way) {
         if (news.name === LIST) {
           listing = true;
           ask('input keyevent KEYCODE_APP_SWITCH');
-          for (let second = 0; second < LEAVES_S && frontOf(app); second++)
-            await new Promise((done) => setTimeout(done, 1_000));
-          await new Promise((done) => setTimeout(done, LIST_MS));
+          for (let second = 0; second < LEAVES_S && frontOf(app); second++) await pause(1_000);
+          await pause(LIST_MS);
           if (frontOf(app)) said.push(`✘ ${LIST}: the app did not go away, so this is no picture of the list`);
         }
         const taken = photo(news.name);
@@ -370,7 +386,7 @@ async function play(apk, way) {
         let white = clock();
         if (white) {
           // the app has asked, but the phone paints its clock a moment later
-          await new Promise((done) => setTimeout(done, 3_000));
+          await pause(3_000);
           photo(news.name);
           white = clock();
         }
@@ -397,10 +413,12 @@ async function play(apk, way) {
     const next = missing ? [...missing][0] : '';
     const why = obituary();
     said.push(`· The phone itself has ended${next ? ` at ${next}` : ''}${why && `: ${why}`}`);
-    if (life === LIVES || !revive(how)) {
+    asleep = true;
+    if (life === LIVES || !(await revive(how, SHOTS))) {
       stop('The phone did not come back');
       break;
     }
+    asleep = false;
     // twice at the same place: the others get their turn
     if (next && next === stuck) missing.delete(next) && said.push(`✘ ${next}: the phone ends here every time`);
     stuck = next;

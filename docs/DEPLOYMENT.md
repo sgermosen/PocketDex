@@ -504,7 +504,7 @@ A line with `::error::` says what a store would refuse, or which promise to the 
    export EAS_PROJECT_ID=the-project-id                    # "eas submit" reads it from here
    ```
 
-2. Fill in `apps/mobile/eas.json`: the same ID in `base`, both addresses, the number of the Google Cloud project. `BUILD_NUMBER` goes up with every build.
+2. Fill in `apps/mobile/eas.json`: the same ID in `base`, both addresses, the number of the Google Cloud project. `BUILD_NUMBER` as in [way B](#way-b-your-computer).
 3. EAS uploads what Git knows, and Git does not know our models and sounds. A file `.easignore` changes that. **It replaces every `.gitignore`: without the last lines
    your secrets would be uploaded, too** ([Expo's explanation][eas-archive]). In the root of the project:
 
@@ -677,7 +677,7 @@ Eight families from outside your team ([T-004](../tasks/T-004-walk-with-eight-fa
    The parents need the app TestFlight and no account of ours.
 3. **Android** ([Google's page][play-tests], seen in a search result): Play Console → Testing → Closed testing → the track _Alpha_ → _Testers_: a list with the addresses that the parents use in the Play Store, and an address for answers. Copy the link and send it yourself, Google does not.
    Put the same addresses under _Settings → License testing_: otherwise a family that tries the store pays with real money.
-   The first version on this track may stop as a draft (reported, the log of _send_ says so): then a person rolls it out there.
+   The first version on this track may stop as a draft ([reported](https://github.com/fastlane/fastlane/pull/29999), the log of _send_ says so): then a person rolls it out there.
 4. **Try both links yourself**, with a phone and an address that do not belong to the team. Register a family, confirm the letter, walk around the block.
 5. **Into your calendar:** a build in TestFlight ends [after 90 days][apple-testflight], so _send_ a new one after 75. Did you open a **personal** account at Google after 13 November 2023? The 14 days with 12 testers begin here, and eight families are not enough for them.
 

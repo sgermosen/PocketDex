@@ -116,6 +116,23 @@ apps/mobile/
 4. Other phones of the family receive centre, radius and salt by QR code from phone to phone, never through the server.
 5. The walking filter turns GPS fixes or steps + compass into accepted metres → `walk` commands.
 
+**What works in the pocket.** With the screen off, or with another app in front, only the step counter of the phone counts. It is a chip of its own, needs next to nothing, and hands its steps over when the game is open again.
+
+| What | In front | In the background |
+|---|---|---|
+| Step counter (`services/phone/steps.ts`) | while the way *Steps* is on | the chip goes on counting, our code sleeps |
+| Pushes of the ground, for phones without that chip (`motion.ts`) | the same | off, so steps in the pocket are lost there |
+| Compass (`compass.ts`) | while somebody walks | off: our Kotlin module stops the sensor, and `compass.ts` its listener |
+| Position (`location.ts`) | while the *Live map* is on | off: Android stops it with the page (`expo-location`), and we ask an iPhone for "while using" only. No build has the permission for the background |
+| World: a look at the surroundings every second, metres every 5 s (`state/world/store.ts`) | always | `pause()` writes down the last metres and ends the timer |
+| Playing time, news, sync, live settings (`state/start.ts`) | every 15 s to some minutes | `game.beat(true)` and one last sync when the app leaves, then nothing |
+| 3D picture, curtain, meter of the quality (`stage/`) | every picture of the screen | the engine is paused, and `keepGoing` moves nothing |
+| Battery, daylight, old pictures (`battery.ts`, `dusk.ts`, `leftovers.ts`) | once a minute or less | nothing: they are timers of JavaScript |
+| The screen stays bright (`useSignsOfLife`, `nav/bright.ts`) | while somebody plays or walks | listeners only, no timer |
+
+No timer of ours runs in the background, also where nothing stops it by name: React Native for Android halts them all together with the page, and an iPhone puts the whole app to sleep after some seconds.
+Whoever adds a sensor or a timer that is not one of JavaScript adds a line here and stops it by itself.
+
 ## 6. Server
 
 - **Layers:** `routes/` (HTTP, validation) → `services/` (use cases, transactions) → `db/` (SQL). No ORM. SQL is written once and runs
@@ -170,3 +187,21 @@ documents (`node tools/documents.mjs`). `npm run e2e` = the real app in the harn
 the main branch, and on others when the message of the commit says `[native]`. It starts them, opens an invitation and waits for the question for a grown-up, and `tools/native-privacy.mjs` reads in the finished packages what the stores will
 read: permissions, hardware, versions, memory pages, texts, privacy manifest, trackers. What is allowed stands with its reason in `apps/mobile/privacy-rules.json`. What only a hand with a
 phone can find out: [the sheet](../apps/mobile/README.md#the-sheet). A change is done when all are green and the matching document is updated.
+
+### Fast enough
+
+*Weak* is Android 8 to 10 with 3 GB of memory, sold about 2019. *Middle* is three years old. These numbers were set before any real phone was measured
+([T-105](../tasks/T-105-run-smoothly-on-a-cheap-phone.md)): the first measurement may correct them, with its reason beside them.
+
+| What | Weak | Middle | Who says it |
+|---|---|---|---|
+| From the touch on the sign of the app to the first button that answers | 5 s | 3 s | V8 of [the sheet](../apps/mobile/README.md#the-sheet) |
+| Slowest tenth of the frames: globe, encounter, garden, Cheer-Off | 40 ms | 20 ms | the page *Speed* |
+| Longest moment without an answer to a finger, while a scene opens | 300 ms | 150 ms | the page *Speed*, `stuck` |
+| A scene opens (curtain) | 4 s | 2 s | the page *Speed*, `opens` |
+| Ten minutes of globe on a warm day: the level falls at most | one step | not at all | the page *Speed*, before and afterwards |
+| Battery for an outing of 25 minutes | 10 % | 7 % | H2 of the sheet |
+| Download from the store / pack of one globe | 120 MB / 20 MB | the same | `native.yml` stops above it / the last line of the creature factory, which stops nobody |
+
+The page *Speed* belongs to the gallery and shows its numbers to nobody but the person who holds the phone. The game itself measures too (`stage/quality.ts`): it finds one of three levels, looks again every three minutes and then only goes down, and remembers
+the level on the phone until the next version. Saving power, by our own switch or by the phone, means the level `low`. No number of it ever reaches us.

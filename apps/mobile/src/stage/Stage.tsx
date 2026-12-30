@@ -22,6 +22,7 @@ import { setPictureRefs } from './picture';
 import type { Quality } from './quality.ts';
 import { viewOf } from './quality.ts';
 import { Root } from './Root.tsx';
+import { curtainColor } from './scenes/colours.ts';
 import { screenStore } from './screen.ts';
 import { measured, recallLevel, useCalm, useQuality } from './use-quality.ts';
 
@@ -71,6 +72,7 @@ export function Stage({ covered = false }: StageProps) {
 
   return (
     <View style={StyleSheet.absoluteFill}>
+      {engine === 'stage' ? <BeforeThePicture /> : null}
       <View {...picture} collapsable={false} style={StyleSheet.absoluteFill}>
         {engine === 'stage' && painted && recalled ? <View3D navigator={navigator} quality={quality} /> : null}
         {engine === 'room' ? <RealRoom navigator={navigator} /> : null}
@@ -79,6 +81,17 @@ export function Stage({ covered = false }: StageProps) {
       <Curtain />
     </View>
   );
+}
+
+/**
+ * The curtain opens at last even when the engine has not drawn yet, and until then its view is a window: a slow phone showed the sand of the pages
+ * between the dark opening and the dark attic. So what is behind has the colour of the scene.
+ */
+function BeforeThePicture() {
+  const backgroundColor = useStore(director.store, ({ absent, scene }) =>
+    absent ? 'transparent' : curtainColor(scene),
+  );
+  return <View style={[StyleSheet.absoluteFill, { backgroundColor }]} pointerEvents="none" />;
 }
 
 function View3D({ navigator, quality }: { navigator: RefObject<unknown>; quality: Quality }) {

@@ -19,6 +19,7 @@ import { Posters } from './pages/Posters.tsx';
 import { Room } from './pages/Room.tsx';
 import { Sheets } from './pages/Sheets.tsx';
 import { Shell } from './pages/Shell.tsx';
+import { Speed } from './pages/Speed.tsx';
 import { Story } from './pages/Story.tsx';
 import { Surfaces } from './pages/Surfaces.tsx';
 import { Type } from './pages/Type.tsx';
@@ -45,6 +46,7 @@ export const PAGES = {
   posters: { title: 'Festivals', icon: 'ribbon-star', component: Posters, whole: true },
   code: { title: 'The place as a code', icon: 'sign-code', component: Code, whole: true },
   shell: { title: 'Shell', icon: 'tab-globe', component: Shell, whole: true },
+  speed: { title: 'Speed', icon: 'walk', component: Speed, whole: true },
   icons: { title: 'Icons', icon: 'spark', component: Icons },
   type: { title: 'Letters', icon: 'sign-text-size', component: Type },
 } as const satisfies Record<string, GalleryPage>;

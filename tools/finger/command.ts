@@ -31,7 +31,7 @@ async function days(apk: string): Promise<boolean> {
       if (switchedOn()) throw problem;
       const why = obituary();
       console.log(`· The phone itself has ended (${(problem as Error).message.split('\n')[0]})${why && `: ${why}`}`);
-      if (life === LIVES || !revive(how)) throw problem;
+      if (life === LIVES || !(await revive(how, SHOTS))) throw problem;
     }
   }
 }

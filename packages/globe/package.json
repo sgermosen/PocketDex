@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Everything about the map that must stay on the device: placement, slots, walkable places, movement filter, map meshes.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./pretend-town": "./test/town.ts"
   },
   "main": "./src/index.ts",
   "types": "./src/index.ts",
