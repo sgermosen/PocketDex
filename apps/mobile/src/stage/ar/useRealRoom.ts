@@ -118,6 +118,8 @@ export interface RealRoom {
   /** Show the button that leads there. A phone that cannot do it never hears about it. */
   can: boolean;
   open: boolean;
+  /** Everybody has found a place in it. Until then the phone still looks for a floor. */
+  there: boolean;
   /** What Wick says now. <RoomSigns> shows it. */
   hint: RoomHint | null;
   /** Belongs behind a touch, always. Asks everything that has to be asked; false = it stays with the picture. */
@@ -139,6 +141,7 @@ export function useRealRoom(mode: ArMode | null): RealRoom {
   const closed = useStore(roomStore, (view) => view.state === 'closed');
   const open = mine && !closed;
   const hint = useStore(roomStore, (view) => view.hint);
+  const found = useStore(roomStore, (view) => view.spot !== null);
 
   const latest = useRef({ mode, may: can && inFront, alive: true });
   latest.current = { mode, may: can && inFront, alive: latest.current.alive };
@@ -205,5 +208,5 @@ export function useRealRoom(mode: ArMode | null): RealRoom {
     if (closedBy) noteWhy(closedBy);
   }, [mine, closed, closedBy]);
 
-  return { can, open, hint: open ? hint : null, enter, leave };
+  return { can, open, there: open && found, hint: open ? hint : null, enter, leave };
 }

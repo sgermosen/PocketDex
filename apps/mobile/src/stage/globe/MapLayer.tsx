@@ -50,8 +50,14 @@ export function useMap(): GlobeMap {
   return meadow;
 }
 
-/** The old version stays until the new one can be seen. */
-function Piece({ piece, visible, unseen }: { piece: MapPiece; visible: boolean; unseen: boolean }) {
+interface PieceProps {
+  piece: MapPiece;
+  visible: boolean;
+  unseen?: boolean;
+  onReady?: () => void;
+}
+/** In true metres around the middle of the globe. The old version stays until the new one can be seen. */
+export function Piece({ piece, visible, unseen = false, onReady }: PieceProps) {
   const [shown, setShown] = useState<AssetSource | null>(null);
   const uriOf = (file: AssetSource): string => (typeof file === 'number' ? String(file) : file.uri);
   const files = shown && uriOf(shown) !== uriOf(piece.file) ? [shown, piece.file] : [piece.file];
@@ -65,11 +71,26 @@ function Piece({ piece, visible, unseen }: { piece: MapPiece; visible: boolean; 
           shadow={!piece.glow && piece.id !== ISLAND}
           waits={false}
           unseen={unseen}
-          onReady={() => file === piece.file && setShown(file)}
+          onReady={() => {
+            if (file !== piece.file) return;
+            setShown(file);
+            onReady?.();
+          }}
         />
       ))}
     </ViroNode>
   );
+}
+
+/** Puts this map on the table of whoever builds it, in the dress of the globe of today. */
+export function useShownMap(map: GlobeMap): void {
+  const realm = useGame((state) => state.player?.realm);
+  const content = useGame((state) => state.content);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: new content may bring new colours and things
+  useEffect(() => {
+    const { pos } = useWorld.getState();
+    mapWork.show({ map, theme: themeOf(realm), props: (realm && realmOf(realm)?.props) || NO_PROPS }, pos);
+  }, [map, realm, content]);
 }
 
 export function GlobeMapLayer({ visible }: { visible: boolean }) {
@@ -83,17 +104,11 @@ export function GlobeMapLayer({ visible }: { visible: boolean }) {
 function Layer({ visible }: { visible: boolean }) {
   const node = useWorldNode();
   const map = useMap();
-  const realm = useGame((state) => state.player?.realm);
-  const content = useGame((state) => state.content);
   const pieces = useStore(mapWork.store, (state) => state.pieces);
   const key = useStore(mapWork.store, (state) => state.key);
   const [streets, standing] = useRising('streets');
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: new content may bring new colours and things
-  useEffect(() => {
-    const { pos } = useWorld.getState();
-    mapWork.show({ map, theme: themeOf(realm), props: (realm && realmOf(realm)?.props) || NO_PROPS }, pos);
-  }, [map, realm, content]);
+  useShownMap(map);
 
   const [far, setFar] = useState('');
   const [loaded] = useState(() => new Set<string>());

@@ -158,6 +158,38 @@ export const CONFETTI: Recipe = inAllColours({
   fall: 0.75,
   spin: 700,
 });
+/** Three seconds of snow in the globe on the table: 0.3 m tall, its glass 0.2 m wide around a middle at 0.124 m. Nothing falls through it. */
+export const SNOW: Recipe = [
+  {
+    sprite: 'flake',
+    colors: ['#ffffff', '#e6f3ff'],
+    count: 46,
+    over: 1.7,
+    life: [1.2, 1.4],
+    size: [0.034, 0.034],
+    room: [0.24, 0.05, 0.24],
+    height: 0.84,
+    speed: [
+      [-0.13, -0.34, -0.13],
+      [0.13, -0.22, 0.13],
+    ],
+    spin: 200,
+  },
+  {
+    sprite: 'dot',
+    colors: ['#ffffff', '#dcecff'],
+    count: 64,
+    over: 1.9,
+    life: [0.9, 1.1],
+    size: [0.016, 0.016],
+    room: [0.38, 0.04, 0.38],
+    height: 0.66,
+    speed: [
+      [-0.05, -0.24, -0.05],
+      [0.05, -0.16, 0.05],
+    ],
+  },
+];
 export const GLOW_UP: Recipe = [
   {
     sprite: 'glow',

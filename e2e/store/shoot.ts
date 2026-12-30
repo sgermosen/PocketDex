@@ -83,10 +83,12 @@ async function frame(
   }, words);
   const { above, below, ink } = bandOf(edge as unknown as Colour);
   await page.evaluate(
-    ({ words, size, ground, ink }) => {
+    ({ words, size, ground, ink, paper }) => {
       const line = document.querySelector<HTMLElement>('#line')!;
       line.style.cssText += `;font-size:${size}px;color:${ink}`;
       document.body.style.background = ground;
+      // paper goes on without an edge
+      if (paper) document.querySelector<HTMLElement>('#app')!.style.cssText += ';box-shadow:none;border-radius:0';
       line.replaceChildren(...words.map((one) => Object.assign(document.createElement('div'), { textContent: one })));
     },
     {
@@ -94,6 +96,7 @@ async function frame(
       size: letterSize(shape, words.length, widest),
       ground: `linear-gradient(${css(above)}, ${css(below)} ${partsOf(shape).band}px)`,
       ink: css(ink),
+      paper: ink[0] < 128,
     },
   );
   return page.screenshot({ scale: 'device' });
