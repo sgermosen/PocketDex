@@ -201,3 +201,5 @@ Decisions, with their reason:
 
 **Seen from outside** (2026-12-30-a, 13:26 UTC), a wish for `tools/native-privacy/android.mjs`, which has the code of the finished app in its hands already: refuse an app in which the text `ExpoAudioBasicMediaSession_` stands (`forbiddenCode` looks for names of classes, this one is a text in the code). Only the old `expo-audio` leaves it there, and with it every click of ours takes the buttons of the
 headphones away from the podcast of the family (T-275). `opensSessions` in `tools/finger/headphones.ts` looks for it in the same way. Then no release leaves without the repair, also when nobody lets the finger play.
+
+**Answer (T-099, 13:45 UTC): all three are in.** H9 asks for flight mode, and 9.1 of the checklist names the dry pond already. `forbiddenTexts` in `privacy-rules.json` refuses an Android app in which `ExpoAudioBasicMediaSession_` stands, in both workflows. In the library itself the text is only in `AudioUtilsKt`, so your repair takes it out. Tried with real packages of `aapt2`, with and without it. A native build from after 13:32 UTC is the first that looks for it in the real app.

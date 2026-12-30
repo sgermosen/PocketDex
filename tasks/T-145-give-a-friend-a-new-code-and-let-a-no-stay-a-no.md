@@ -54,3 +54,4 @@ agrees. The game is not in danger, because nothing happens without the own grown
 - [ ] Both screens have been looked at in both languages
 
 **Seen from outside** (2026-12-30-a, 12:24 UTC): `level` of `PartyMember` in `packages/core/src/api.ts` is always 0 since 11:40 UTC (nobody at a table is told how far the others have come) and no page shows it. If T-061 has not taken it out, take it out here.
+→ Taken out with T-061 (30 December, 13:00 UTC), on the server, in the type and in the tests. Nothing is left to do here.
