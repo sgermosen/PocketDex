@@ -142,6 +142,9 @@ export function BigBreaths({ round, clock, room }: ToysProps<Breaths, BreathInpu
         <Animated.View style={[styles.lantern, around, globe]}>
           <PaperLantern size={lantern} />
         </Animated.View>
+        {BEADS.map((i) => (
+          <Bead key={i} turn={i} finger={finger} held={held} right={right} to={middle} calm={calm} clock={clock} />
+        ))}
         <Animated.View style={[styles.tagPlace, hangs]}>
           <View style={[styles.tag, { height: tag, paddingHorizontal: 14 * more }]}>
             <Icon name={inhaling ? 'sign-up' : 'sign-down'} size={20 * more} color={colours.honeyDeep} />
@@ -177,9 +180,6 @@ export function BigBreaths({ round, clock, room }: ToysProps<Breaths, BreathInpu
       <Pad at={pad} size={padSize} glow={held} down={held}>
         {waits ? null : <Glove press={press} size={padSize * 0.62} />}
       </Pad>
-      {BEADS.map((i) => (
-        <Bead key={i} turn={i} finger={finger} held={held} right={right} to={middle} calm={calm} clock={clock} />
-      ))}
       <Coach round={round} room={room} gesture={{ kind: 'hold' }} at={pad} label={t('games.big-breaths.pad')} />
       <Glass room={room} gesture={pan} />
     </View>

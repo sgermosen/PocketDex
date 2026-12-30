@@ -29,6 +29,13 @@ export async function seenBy(me: Phone, other: Phone): Promise<FriendInfo['statu
   return (await me.ok('GET /v1/friends')).find((f) => f.playerId === other.id)?.status ?? null;
 }
 
+/** What stands in the database between two players. */
+export const rowsOf = (world: World, a: Phone, b: Phone) =>
+  world.db.query<{ id: string; since: number | null }>(
+    'SELECT id, since FROM friendships WHERE a_id = LEAST($1::UUID, $2::UUID) AND b_id = GREATEST($1::UUID, $2::UUID)',
+    [a.id, b.id],
+  );
+
 /** Open questions about this child, each with a grown-up who may answer it. */
 export const questionsOf = (world: World, kid: Phone) =>
   world.db.query<{ id: string; familyId: string; playerId: string }>(

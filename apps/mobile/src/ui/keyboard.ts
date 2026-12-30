@@ -115,6 +115,8 @@ export interface InView {
   list: RefObject<ComponentRef<typeof ScrollView> | null>;
   /** The window or what lies in it has another size now: the field shall still be seen. */
   keep: () => void;
+  /** The field needs every line of the window: nothing may lie over its edges. */
+  crowded: boolean;
 }
 /** For what scrolls in a frame. hidden = points at the top that belong to the clock of the phone or to the HUD. */
 export function useFieldInView(hidden: number): InView {
@@ -123,12 +125,14 @@ export function useFieldInView(hidden: number): InView {
   const field = useRef<Box | null>(null);
   const frame = useRef<Box | null>(null);
   const list = useRef<ComponentRef<typeof ScrollView> | null>(null);
+  const [crowded, setCrowded] = useState(false);
   const keep = useCallback((): void => {
     // all at the same moment: the page may still be on its way to the last field
     const own = field.current?.getBoundingClientRect();
     const window = frame.current?.getBoundingClientRect();
     const paper = list.current?.getInnerViewRef()?.getBoundingClientRect();
     if (!own || !window || !paper) return;
+    setCrowded(own.height + 2 * AIR > window.height - hidden);
     const way = scrollNeeded(own, { top: window.top + hidden, bottom: window.bottom }, AIR);
     // a browser breaks the movement off with the next letter
     const animated = !calm && Platform.OS !== 'web';
@@ -145,10 +149,11 @@ export function useFieldInView(hidden: number): InView {
       },
       over(box) {
         if (field.current === box) field.current = null;
+        setCrowded(false);
         around?.over(box);
       },
     }),
     [around],
   );
-  return { typing, frame, list, keep };
+  return { typing, frame, list, keep, crowded };
 }

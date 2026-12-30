@@ -8,13 +8,13 @@
   },
   "mat": "satin",
   "yaw": -14,
-  "spine": [0.5, 0.62],
+  "spine": [0.605, 0.725],
   "life": { "hop": 0.4, "speed": 0.95 },
   "parts": [
     {
-      "id": "body", "shape": "lathe", "at": [0, 0.1, 0],
+      "id": "body", "shape": "lathe", "at": [0, 0.205, 0],
       "prof": [
-        [0.244, 0, 0], [0.289, 0.022, 0.037], [0.37, 0.289, 0], [0.433, 0.292, 0.015], [0.453, 0.363, 0.044],
+        [0.244, 0, 0], [0.289, 0.022, 0.037], [0.37, 0.289, 0], [0.433, 0.292, 0], [0.453, 0.363, 0.044],
         [0.437, 0.444, 0.022], [0.37, 0.444, 0], [0, 0.407, 0]
       ],
       "c": ["t-10", "t+6"], "mat": "matte", "nu": 34, "nv": 8, "bands": [[0.623, 1, "#6b4a3a"]],
@@ -25,106 +25,106 @@
       "deform": [["dent", [-0.19, 0.125], [0.1, 0.095], 0.08]]
     },
     {
-      "id": "trunk", "shape": "lathe", "smooth": true, "soft": true,
+      "id": "trunk", "shape": "lathe", "at": [0, 0.105, 0], "smooth": true, "soft": true,
       "prof": [[0.31, 0.42], [0.36, 0.54], [0.395, 0.74], [0.375, 0.94], [0.27, 1.12], [0, 1.18]], "nu": 32, "nv": 10,
       "c": ["g-8", "g+12"], "mat": "satin"
     },
     {
-      "id": "hair", "shape": "ball", "bone": "head", "at": [0, 1.32, -0.05], "r": [0.59, 0.48, 0.52], "sq": [2.1, 2.2],
-      "nu": 24, "nv": 13, "c": ["a-24", "a-12"], "mat": "satin"
+      "id": "hair", "shape": "ball", "bone": "head", "at": [0, 1.425, -0.05], "r": [0.59, 0.48, 0.52],
+      "sq": [2.1, 2.2], "nu": 24, "nv": 13, "c": ["a-24", "a-12"], "mat": "satin"
     },
     {
-      "id": "flo0", "at": [-0.03, 1.452, 0.449], "rot": [-16, -3, 0], "bone": "head", "shape": "slab", "out": "flower",
-      "petals": 5, "notch": 0.3, "size": [0.46, 0.46], "depth": 0.09, "bevel": 0.014, "half": true, "nu": 25,
+      "id": "flo0", "at": [-0.03, 1.557, 0.449], "rot": [-16, -3, 0], "bone": "head", "shape": "slab", "out": "flower",
+      "petals": 5, "notch": 0.3, "size": [0.46, 0.46], "depth": 0.09, "bevel": 0.014, "half": true, "nu": 30,
       "c": "a+2", "mat": "satin", "deform": [["curl", -0.5], ["wrap", 0.5]],
       "paint": [{ "p": "icons", "shape": "circle", "c": "#ffdca6", "at": [[0.5, 0.5, 0.075]] }]
     },
     {
-      "id": "flo1", "at": [0.401, 1.353, 0.329], "rot": [-4, 43, 29], "bone": "head", "shape": "slab", "out": "flower",
-      "petals": 5, "notch": 0.3, "size": [0.44, 0.44], "depth": 0.09, "bevel": 0.014, "half": true, "nu": 25,
+      "id": "flo1", "at": [0.401, 1.458, 0.329], "rot": [-4, 43, 29], "bone": "head", "shape": "slab", "out": "flower",
+      "petals": 5, "notch": 0.3, "size": [0.44, 0.44], "depth": 0.09, "bevel": 0.014, "half": true, "nu": 30,
       "c": "a+14", "mat": "satin", "deform": [["curl", -0.5], ["wrap", 0.5]],
       "paint": [{ "p": "icons", "shape": "circle", "c": "#ffdca6", "at": [[0.5, 0.5, 0.075]] }]
     },
     {
-      "id": "flo2", "at": [-0.429, 1.37, 0.303], "rot": [-6, -47, 58], "bone": "head", "shape": "slab",
+      "id": "flo2", "at": [-0.429, 1.475, 0.303], "rot": [-6, -47, 58], "bone": "head", "shape": "slab",
       "out": "flower", "petals": 5, "notch": 0.3, "size": [0.45, 0.45], "depth": 0.09, "bevel": 0.014, "half": true,
-      "nu": 25, "c": "a+8", "mat": "satin", "deform": [["curl", -0.5], ["wrap", 0.5]],
+      "nu": 30, "c": "a+8", "mat": "satin", "deform": [["curl", -0.5], ["wrap", 0.5]],
       "paint": [{ "p": "icons", "shape": "circle", "c": "#ffdca6", "at": [[0.5, 0.5, 0.075]] }]
     },
     {
-      "id": "flo3", "at": [0.148, 1.698, 0.242], "rot": [-52, 24, 15], "bone": "head", "shape": "slab",
+      "id": "flo3", "at": [0.148, 1.803, 0.242], "rot": [-52, 24, 15], "bone": "head", "shape": "slab",
       "out": "flower", "petals": 5, "notch": 0.3, "size": [0.44, 0.44], "depth": 0.09, "bevel": 0.014, "half": true,
-      "nu": 25, "c": "a+2", "mat": "satin", "deform": [["curl", -0.5], ["wrap", 0.5]],
+      "nu": 30, "c": "a+2", "mat": "satin", "deform": [["curl", -0.5], ["wrap", 0.5]],
       "paint": [{ "p": "icons", "shape": "circle", "c": "#ffdca6", "at": [[0.5, 0.5, 0.075]] }]
     },
     {
-      "id": "flo4", "at": [-0.194, 1.708, 0.203], "rot": [-54, -34, 44], "bone": "head", "shape": "slab",
+      "id": "flo4", "at": [-0.194, 1.813, 0.203], "rot": [-54, -34, 44], "bone": "head", "shape": "slab",
       "out": "flower", "petals": 5, "notch": 0.3, "size": [0.43, 0.43], "depth": 0.09, "bevel": 0.014, "half": true,
-      "nu": 25, "c": "a+14", "mat": "satin", "deform": [["curl", -0.5], ["wrap", 0.5]],
+      "nu": 30, "c": "a+14", "mat": "satin", "deform": [["curl", -0.5], ["wrap", 0.5]],
       "paint": [{ "p": "icons", "shape": "circle", "c": "#ffdca6", "at": [[0.5, 0.5, 0.075]] }]
     },
     {
-      "id": "flo5", "at": [-0.576, 1.42, -0.085], "rot": [-12, -94, 1], "bone": "head", "shape": "slab",
+      "id": "flo5", "at": [-0.576, 1.525, -0.085], "rot": [-12, -94, 1], "bone": "head", "shape": "slab",
       "out": "flower", "petals": 5, "notch": 0.3, "size": [0.42, 0.42], "depth": 0.09, "bevel": 0.014, "half": true,
-      "nu": 25, "c": "a+8", "mat": "satin", "deform": [["curl", -0.5], ["wrap", 0.5]],
+      "nu": 30, "c": "a+8", "mat": "satin", "deform": [["curl", -0.5], ["wrap", 0.5]],
       "paint": [{ "p": "icons", "shape": "circle", "c": "#ffdca6", "at": [[0.5, 0.5, 0.075]] }]
     },
     {
-      "id": "flo6", "at": [0.584, 1.387, -0.05], "rot": [-8, 90, 30], "bone": "head", "shape": "slab", "out": "flower",
-      "petals": 5, "notch": 0.3, "size": [0.42, 0.42], "depth": 0.09, "bevel": 0.014, "half": true, "nu": 25,
+      "id": "flo6", "at": [0.584, 1.492, -0.05], "rot": [-8, 90, 30], "bone": "head", "shape": "slab", "out": "flower",
+      "petals": 5, "notch": 0.3, "size": [0.42, 0.42], "depth": 0.09, "bevel": 0.014, "half": true, "nu": 30,
       "c": "a+2", "mat": "satin", "deform": [["curl", -0.5], ["wrap", 0.5]],
       "paint": [{ "p": "icons", "shape": "circle", "c": "#ffdca6", "at": [[0.5, 0.5, 0.075]] }]
     },
     {
-      "id": "flo7", "at": [0.363, 1.698, -0.039], "rot": [-52, 88, 59], "bone": "head", "shape": "slab",
+      "id": "flo7", "at": [0.363, 1.803, -0.039], "rot": [-52, 88, 59], "bone": "head", "shape": "slab",
       "out": "flower", "petals": 5, "notch": 0.3, "size": [0.4, 0.4], "depth": 0.09, "bevel": 0.014, "half": true,
-      "nu": 25, "c": "a+14", "mat": "satin", "deform": [["curl", -0.5], ["wrap", 0.5]],
+      "nu": 30, "c": "a+14", "mat": "satin", "deform": [["curl", -0.5], ["wrap", 0.5]],
       "paint": [{ "p": "icons", "shape": "circle", "c": "#ffdca6", "at": [[0.5, 0.5, 0.075]] }]
     },
     {
-      "id": "flo8", "at": [-0.314, 1.718, -0.14], "rot": [-56, -108, 16], "bone": "head", "shape": "slab",
+      "id": "flo8", "at": [-0.314, 1.823, -0.14], "rot": [-56, -108, 16], "bone": "head", "shape": "slab",
       "out": "flower", "petals": 5, "notch": 0.3, "size": [0.38, 0.38], "depth": 0.09, "bevel": 0.014, "half": true,
-      "nu": 25, "c": "a+8", "mat": "satin", "deform": [["curl", -0.5], ["wrap", 0.5]],
+      "nu": 30, "c": "a+8", "mat": "satin", "deform": [["curl", -0.5], ["wrap", 0.5]],
       "paint": [{ "p": "icons", "shape": "circle", "c": "#ffdca6", "at": [[0.5, 0.5, 0.075]] }]
     },
     {
-      "id": "flo9", "at": [0.36, 1.387, -0.456], "rot": [-8, 142, 45], "bone": "head", "shape": "slab",
+      "id": "flo9", "at": [0.36, 1.492, -0.456], "rot": [-8, 142, 45], "bone": "head", "shape": "slab",
       "out": "flower", "petals": 5, "notch": 0.3, "size": [0.46, 0.46], "depth": 0.09, "bevel": 0.014, "half": true,
-      "nu": 25, "c": "a+2", "mat": "satin", "deform": [["curl", -0.5], ["wrap", 0.5]],
+      "nu": 30, "c": "a+2", "mat": "satin", "deform": [["curl", -0.5], ["wrap", 0.5]],
       "paint": [{ "p": "icons", "shape": "circle", "c": "#ffdca6", "at": [[0.5, 0.5, 0.075]] }]
     },
     {
-      "id": "flo10", "at": [-0.345, 1.37, -0.468], "rot": [-6, -144, 2], "bone": "head", "shape": "slab",
+      "id": "flo10", "at": [-0.345, 1.475, -0.468], "rot": [-6, -144, 2], "bone": "head", "shape": "slab",
       "out": "flower", "petals": 5, "notch": 0.3, "size": [0.46, 0.46], "depth": 0.09, "bevel": 0.014, "half": true,
-      "nu": 25, "c": "a+14", "mat": "satin", "deform": [["curl", -0.5], ["wrap", 0.5]],
+      "nu": 30, "c": "a+14", "mat": "satin", "deform": [["curl", -0.5], ["wrap", 0.5]],
       "paint": [{ "p": "icons", "shape": "circle", "c": "#ffdca6", "at": [[0.5, 0.5, 0.075]] }]
     },
     {
-      "id": "flo11", "at": [0, 1.602, -0.471], "rot": [-36, 180, 31], "bone": "head", "shape": "slab", "out": "flower",
-      "petals": 5, "notch": 0.3, "size": [0.46, 0.46], "depth": 0.09, "bevel": 0.014, "half": true, "nu": 25,
+      "id": "flo11", "at": [0, 1.707, -0.471], "rot": [-36, 180, 31], "bone": "head", "shape": "slab", "out": "flower",
+      "petals": 5, "notch": 0.3, "size": [0.46, 0.46], "depth": 0.09, "bevel": 0.014, "half": true, "nu": 30,
       "c": "a+8", "mat": "satin", "deform": [["curl", -0.5], ["wrap", 0.5]],
       "paint": [{ "p": "icons", "shape": "circle", "c": "#ffdca6", "at": [[0.5, 0.5, 0.075]] }]
     },
     {
-      "id": "flo12", "at": [0, 1.237, -0.562], "rot": [10, 180, 60], "bone": "head", "shape": "slab", "out": "flower",
-      "petals": 5, "notch": 0.3, "size": [0.44, 0.44], "depth": 0.09, "bevel": 0.014, "half": true, "nu": 25,
+      "id": "flo12", "at": [0, 1.342, -0.562], "rot": [10, 180, 60], "bone": "head", "shape": "slab", "out": "flower",
+      "petals": 5, "notch": 0.3, "size": [0.44, 0.44], "depth": 0.09, "bevel": 0.014, "half": true, "nu": 30,
       "c": "a+2", "mat": "satin", "deform": [["curl", -0.5], ["wrap", 0.5]],
       "paint": [{ "p": "icons", "shape": "circle", "c": "#ffdca6", "at": [[0.5, 0.5, 0.075]] }]
     },
     {
-      "id": "flo13", "at": [-0.209, 1.164, 0.406], "rot": [19, -22, 17], "bone": "head", "shape": "slab",
+      "id": "flo13", "at": [-0.209, 1.269, 0.406], "rot": [19, -22, 17], "bone": "head", "shape": "slab",
       "out": "flower", "petals": 5, "notch": 0.3, "size": [0.34, 0.34], "depth": 0.09, "bevel": 0.014, "half": true,
-      "nu": 25, "c": "a+14", "mat": "satin", "deform": [["curl", -0.5], ["wrap", 0.5]],
+      "nu": 30, "c": "a+14", "mat": "satin", "deform": [["curl", -0.5], ["wrap", 0.5]],
       "paint": [{ "p": "icons", "shape": "circle", "c": "#ffdca6", "at": [[0.5, 0.5, 0.075]] }]
     },
     {
-      "id": "flo14", "at": [0.19, 1.156, 0.409], "rot": [20, 20, 46], "bone": "head", "shape": "slab", "out": "flower",
-      "petals": 5, "notch": 0.3, "size": [0.34, 0.34], "depth": 0.09, "bevel": 0.014, "half": true, "nu": 25,
+      "id": "flo14", "at": [0.19, 1.261, 0.409], "rot": [20, 20, 46], "bone": "head", "shape": "slab", "out": "flower",
+      "petals": 5, "notch": 0.3, "size": [0.34, 0.34], "depth": 0.09, "bevel": 0.014, "half": true, "nu": 30,
       "c": "a+8", "mat": "satin", "deform": [["curl", -0.5], ["wrap", 0.5]],
       "paint": [{ "p": "icons", "shape": "circle", "c": "#ffdca6", "at": [[0.5, 0.5, 0.075]] }]
     },
     {
-      "id": "armR", "joint": true, "at": [0.33, 0.66, 0.04], "move": ["sway", 4, 0.5, 0], "cheer": [0, 0, 8],
+      "id": "armR", "joint": true, "at": [0.33, 0.765, 0.04], "move": ["sway", 4, 0.5, 0], "cheer": [0, 0, 8],
       "droop": [0, 0, -40],
       "parts": [
         {
@@ -158,7 +158,7 @@
       ]
     },
     {
-      "id": "armL", "joint": true, "at": [-0.33, 0.66, 0.04], "move": ["sway", 4, 0.5, 0.4], "cheer": [0, 0, -8],
+      "id": "armL", "joint": true, "at": [-0.33, 0.765, 0.04], "move": ["sway", 4, 0.5, 0.4], "cheer": [0, 0, -8],
       "droop": [0, 0, 40],
       "parts": [
         {
@@ -194,11 +194,11 @@
       ]
     },
     {
-      "id": "string", "bone": "body", "shape": "ring", "R": 0.372, "r": 0.024, "asp": [1, 1.3], "at": [0, 0.362, 0],
+      "id": "string", "bone": "body", "shape": "ring", "R": 0.372, "r": 0.024, "asp": [1, 1.3], "at": [0, 0.467, 0],
       "rot": [2, 0, 3], "nu": 26, "nv": 7, "c": "s", "mat": "cloth", "relief": 1.4
     },
     {
-      "id": "knot", "bone": "body", "at": [0.03, 0.362, 0.384], "rot": [-6, 4, -8],
+      "id": "knot", "bone": "body", "at": [0.03, 0.467, 0.384], "rot": [-6, 4, -8],
       "parts": [
         {
           "mirror": true, "shape": "ring", "R": [0.075, 0.05], "r": 0.02, "at": [0.085, 0.012, 0.012],
@@ -217,17 +217,18 @@
       "id": "leg", "mirror": true, "bone": "root",
       "parts": [
         {
-          "shape": "tube", "path": [[0.15, 0.2, 0], [0.155, 0.06, 0.02]], "r": 0.085, "nu": 10, "nv": 2, "c": "g-14",
-          "mat": "satin"
+          "id": "trouser", "shape": "lathe", "at": [0.128, 0.085, 0],
+          "prof": [[0, 0.005, 0], [0.13, 0, 0], [0.138, 0.035, 0.014], [0.122, 0.04, 0], [0.122, 0.17, 0]], "nu": 18,
+          "nv": 2, "c": ["t-4", "t-12"], "mat": "matte"
         },
         {
-          "shape": "ball", "at": [0.165, 0.07, 0.06], "rot": [0, 12, 0], "r": [0.125, 0.08, 0.17],
+          "shape": "ball", "at": [0.15, 0.056, 0.05], "rot": [0, 12, 0], "r": [0.125, 0.064, 0.175],
           "deform": [["sit", 0.2]], "nu": 14, "nv": 8, "c": "g-22", "mat": "satin"
         }
       ]
     },
     {
-      "id": "crown", "bone": "head", "at": [0.08, 1.83, -0.03], "rot": [8, 0, -11], "move": ["hopper", 0.5],
+      "id": "crown", "bone": "head", "at": [0.08, 1.935, -0.03], "rot": [8, 0, -11], "move": ["hopper", 0.5],
       "parts": [
         {
           "id": "wreath", "shape": "ring", "R": 0.2, "r": 0.05, "asp": [0.6, 1.15], "nu": 20, "nv": 8, "c": "g-26",
@@ -247,7 +248,7 @@
       ]
     },
     {
-      "id": "plaster", "at": [0.296, 0.466, 0.353], "rot": [2, 40, 14], "scale": 0.86,
+      "id": "plaster", "at": [0.296, 0.571, 0.353], "rot": [2, 40, 14], "scale": 0.86,
       "parts": [
         {
           "shape": "slab", "out": "rect", "radius": 0.06, "size": [0.32, 0.125], "depth": 0.034, "bevel": 0.014,
@@ -263,7 +264,7 @@
     }
   ],
   "face": {
-    "on": "trunk", "y": 0.8, "gap": 0.42,
+    "on": "trunk", "y": 0.905, "gap": 0.42,
     "eye": { "kind": "wise", "size": 0.18, "ink": "k", "glow": "#ffb14a", "shape": { "brow": true, "bag": true } },
     "mouth": "smile", "happy": "laugh", "sad": "wobble", "mouthY": -0.125, "mouthSize": 0.1, "blush": "#ff8f7a",
     "blushX": 0.29, "blushY": -0.1

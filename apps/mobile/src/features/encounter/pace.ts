@@ -1,11 +1,28 @@
 /** Milliseconds of the meeting. Whoever cannot wait touches the picture, and nobody else is ever hurried. */
+import { pauseFor } from '../../meet/pace.ts';
+import type { Scene } from './beats.ts';
 
 /** Somebody giggles in the Mist. */
-export const MEET_MS = 1_600;
+const MEET_MS = 1_600;
 /** The right face was found. */
-export const FOUND_MS = 900;
+const FOUND_MS = 900;
 /** The charm is lifted, then its game begins. */
-export const CHOSEN_MS = 650;
+const CHOSEN_MS = 650;
+
+/** How long a beat lasts when nobody touches anything. null = it waits for somebody. */
+export function pauseOf(
+  { beat, found, charm }: Pick<Scene, 'beat' | 'found' | 'charm'>,
+  words: string | null,
+  aloud: boolean,
+): number | null {
+  // a sentence that is read to somebody is never cut off
+  const heard = aloud && words ? pauseFor(words, true) : 0;
+  if (beat === 'meet') return Math.max(MEET_MS, heard);
+  if (beat === 'feel' && found) return Math.max(FOUND_MS, heard);
+  if (beat === 'soothe' && charm) return CHOSEN_MS;
+  if (beat === 'answer' && words) return pauseFor(words, aloud);
+  return null;
+}
 
 /** The first hint: how long somebody may think before Wick helps. null = only when somebody asks. */
 export const HELP_MS = { little: 0, classic: 6_000, explorer: null } as const;

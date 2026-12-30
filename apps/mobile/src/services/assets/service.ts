@@ -20,8 +20,9 @@ export interface AssetServiceWithSounds extends AssetService {
 
 /** The list changes a few times a year. */
 const FRESH_MS = 6 * 60 * 60_000;
-/** Creation time of the newest list that was ever accepted: an old signed list must not bring old files back. */
+/** The newest list that was ever accepted: an old signed list must not bring old files back. */
 const NEWEST = 'packs.newest';
+type Newest = Pick<AssetManifest, 'version' | 'createdAt'>;
 
 /** A pack is part of the app when all its creatures are. The core pack always is. */
 function isBuiltIn(pack: string): boolean {
@@ -37,10 +38,12 @@ export function createAssets({ files, local, addressOf, net, now, temporary }: A
     if (list && now() - list.at < FRESH_MS) return list.manifest;
     if (!builtIn.ASSET_KEY) throw new AssetError('signature', 'This build has no key for asset packs');
     const fresh = openManifest(await net().call('GET /v1/assets/manifest'), builtIn.ASSET_KEY);
-    const newest = (await local.get<number>(NEWEST)) ?? 0;
-    if (fresh.createdAt < newest)
+    const { version, createdAt = 0 } = (await local.get<Partial<Newest>>(NEWEST)) ?? {};
+    // the same version has the same files: a server that goes back to an earlier program may show its older list
+    if (fresh.createdAt < createdAt && fresh.version !== version)
       throw new AssetError('manifest', 'The list of asset packs is older than the last one');
-    if (fresh.createdAt > newest) await local.set(NEWEST, fresh.createdAt);
+    if (fresh.createdAt > createdAt)
+      await local.set(NEWEST, { version: fresh.version, createdAt: fresh.createdAt } satisfies Newest);
     list = { at: now(), manifest: fresh };
     return fresh;
   }

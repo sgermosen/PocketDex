@@ -240,19 +240,20 @@ test('leads the eye to what rings, also on the smallest phone', async ({ game })
   await expect(game.page.getByTestId('quest-together-once')).toBeInViewport({ ratio: 1 });
 });
 
-test('everything is done: a good end, and no reason to hurry out again', async ({ game }) => {
-  await game.open({ age: 'kid' });
-  await putUp(game, [
-    ['walk-two-wells', 2, true],
-    ['clear-shy', 1, true],
-    ['care-hatch', 1, true],
-    ['together-once', 1, true],
-  ]);
-  await game.do((g) => g.nav.push('quests'));
-  await expect(game.text(/^All done\./)).toBeInViewport();
-  await expect(game.control(ARROWS)).toHaveCount(0);
-  await game.picture('all-done', { also: ['small', 'tablet'] });
-});
+for (const size of ['phone', 'small'] as const)
+  test(`everything is done, ${size}: a good end, and no reason to hurry out again`, async ({ game }) => {
+    await game.open({ age: 'kid', size });
+    await putUp(game, [
+      ['walk-two-wells', 2, true],
+      ['clear-shy', 1, true],
+      ['care-hatch', 1, true],
+      ['together-once', 1, true],
+    ]);
+    await game.do((g) => g.nav.push('quests'));
+    await expect(game.text(/^All done\./)).toBeInViewport({ ratio: 1 });
+    await expect(game.control(ARROWS)).toHaveCount(0);
+    await game.picture(`all-done-${size}`, { also: size === 'phone' ? ['tablet'] : [] });
+  });
 
 test('in calm mode a present waits without moving', async ({ game }) => {
   await game.open({ age: 'kid' });

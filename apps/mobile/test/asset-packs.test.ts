@@ -1,10 +1,15 @@
 import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 import type { AssetFile, AssetManifest, SignedManifest } from '@game/core';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { NetService } from '../src/contracts/services.ts';
 import { openManifest } from '../src/services/assets/manifest.ts';
 import type { PackFiles, Packs } from '../src/services/assets/packs.ts';
 import { createPacks, describePath } from '../src/services/assets/packs.ts';
+import type { AssetServiceWithSounds } from '../src/services/assets/service.ts';
 import { MemoryLocal } from './support/memory.ts';
+
+// an app without anything built in
+vi.mock('../src/generated/assets.ts', () => ({ ASSET_KEY: KEY, MODELS: {}, IMAGES: {}, SOUNDS: {}, MODEL_INFO: {} }));
 
 // keys and signatures come from OpenSSL, as in the build; the app checks them with its own library
 const { publicKey, privateKey } = generateKeyPairSync('ed25519');
@@ -222,5 +227,58 @@ describe('asset packs', () => {
 
   it('say when there is no such pack', async () => {
     await expect(packs.ensure('atlantis')).rejects.toMatchObject({ code: 'unknownPack' });
+  });
+});
+
+describe('the age of the list', () => {
+  let disk: Disk;
+  let local: MemoryLocal;
+  beforeEach(() => {
+    disk = new Disk();
+    local = new MemoryLocal();
+  });
+
+  /** The app is opened while the server hands out two globes that look like this. */
+  async function open(look: string, createdAt: number): Promise<AssetServiceWithSounds> {
+    const { createAssets } = await import('../src/services/assets/service.ts');
+    const packs = ['puddle-harbor', 'echo-attic'].map((id) => {
+      const model = file(`creatures/${id}.glb`, `${look} ${id}`);
+      disk.web.set(model.sha256, `${look} ${id}`);
+      return { id, bytes: model.bytes, files: [model] };
+    });
+    // as in the factory: the same files have the same version
+    const list: AssetManifest = { version: sha256(look), createdAt, packs };
+    const assets = createAssets({
+      files: disk,
+      local,
+      addressOf: (f) => f.sha256,
+      net: () => ({ call: async () => seal(JSON.stringify(list)) }) as unknown as NetService,
+      now: () => 0,
+      temporary: async () => 0,
+    });
+    await assets.open();
+    return assets;
+  }
+  const modelOf = (look: string, id: string) => ({ uri: `file:///packs/${sha256(`${look} ${id}`)}.glb` });
+
+  it('must not be higher than the newest one that this phone has seen: nobody brings old files back', async () => {
+    await (await open('repaired', 2_000)).ensure('puddle-harbor');
+    const later = await open('broken', 1_999);
+    await expect(later.ensure('echo-attic')).rejects.toMatchObject({ code: 'manifest' });
+    expect(later.pack('echo-attic').state).toBe('missing');
+    // what is on the phone stays there
+    await later.ensure('puddle-harbor');
+    expect(later.model('puddle-harbor')).toEqual(modelOf('repaired', 'puddle-harbor'));
+  });
+
+  it('does not matter when the files are the same: our server may go back to the version before', async () => {
+    await (await open('pretty', 2_000)).ensure('puddle-harbor');
+    const later = await open('pretty', 1_000);
+    await later.ensure('echo-attic');
+    expect(later.model('echo-attic')).toEqual(modelOf('pretty', 'echo-attic'));
+    // and that has not opened the door for other old files
+    const last = await open('broken', 1_500);
+    await last.ensure('echo-attic');
+    expect(last.model('echo-attic')).toEqual(modelOf('pretty', 'echo-attic'));
   });
 });

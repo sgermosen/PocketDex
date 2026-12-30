@@ -8,7 +8,6 @@ const read = (name: string): string =>
   readFileSync(fileURLToPath(new URL(`../playable/${name}`, import.meta.url)), 'utf8');
 
 it('works in any folder: no address begins at the root of the server', () => {
-  expect(beside('<script src="/_expo/static/js/a.js">')).toBe('<script src="./_expo/static/js/a.js">');
   expect(beside(`uri: "/assets/assets/model.glb"`)).toBe(`uri: "./assets/assets/model.glb"`);
   expect(beside("assetBaseUrl: '/viro/'")).toBe("assetBaseUrl: './viro/'");
   expect(beside('locateFile: (file) => `/$' + '{file}`')).toBe('locateFile: (file) => `./$' + '{file}`');

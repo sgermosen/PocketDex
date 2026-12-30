@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-29 23:02
 by: 2026-12-29-a
 needs: [T-021]
-files: [apps/mobile/src/contracts/stage.ts, apps/mobile/src/stage/Root.tsx, apps/mobile/src/stage/scenes/GardenScene.tsx (new), apps/mobile/src/stage/scenes/GardenFriends.tsx (new), apps/mobile/src/stage/scenes/GardenFriend.tsx (new), apps/mobile/src/stage/scenes/GardenPots.tsx (new), apps/mobile/src/stage/scenes/GardenLights.tsx (new), apps/mobile/src/stage/scenes/garden-places.ts (new), apps/mobile/src/stage/scenes/garden-guests.ts (new), apps/mobile/src/stage/scenes/garden-life.ts (new), apps/mobile/src/stage/scenes/garden-view.ts (new), apps/mobile/src/stage/scenes/use-garden-view.ts (new), apps/mobile/src/stage/scenes/use-daytime.ts (new), apps/mobile/src/stage/clay/garden.ts (new), apps/mobile/src/stage/clay/meadow.ts (new), apps/mobile/src/stage/clay/camp.ts, apps/mobile/src/stage/look/sprites.ts, apps/mobile/src/stage/use-bounce.ts (new), apps/mobile/src/debug/controls.ts, apps/mobile/test/stage/garden.test.ts (new), e2e/stage.spec.ts, docs/guides/ADD_A_SCREEN.md]
+files: [apps/mobile/src/contracts/stage.ts, apps/mobile/src/stage/Root.tsx, apps/mobile/src/stage/scenes/GardenScene.tsx (new), apps/mobile/src/stage/scenes/GardenFriends.tsx (new), apps/mobile/src/stage/scenes/GardenFriend.tsx (new), apps/mobile/src/stage/scenes/GardenPots.tsx (new), apps/mobile/src/stage/scenes/GardenLights.tsx (new), apps/mobile/src/stage/scenes/garden-places.ts (new), apps/mobile/src/stage/scenes/garden-guests.ts (new), apps/mobile/src/stage/scenes/garden-life.ts (new), apps/mobile/src/stage/scenes/garden-ways.ts (new), apps/mobile/src/stage/scenes/garden-mood.ts (new), apps/mobile/src/stage/scenes/garden-butterflies.ts (new), apps/mobile/src/stage/scenes/Butterflies.tsx (new), apps/mobile/src/stage/scenes/colours.ts, apps/mobile/src/stage/scenes/garden-view.ts (new), apps/mobile/src/stage/scenes/use-garden-view.ts (new), apps/mobile/src/stage/scenes/use-daytime.ts (new), apps/mobile/src/stage/clay/garden.ts (new), apps/mobile/src/stage/clay/meadow.ts (new), apps/mobile/src/stage/clay/camp.ts, apps/mobile/src/stage/clay/hills.ts, apps/mobile/src/stage/look/sprites.ts, apps/mobile/src/stage/director.ts, apps/mobile/src/stage/targets.ts, apps/mobile/src/stage/camera/rig.ts, apps/mobile/src/stage/effects/Effects.tsx, apps/mobile/src/stage/actors/Model.tsx, apps/mobile/src/stage/use-bounce.ts (new), apps/mobile/src/debug/controls.ts, apps/mobile/test/stage/garden.test.ts (new), apps/mobile/test/stage/solid.ts (new), apps/mobile/test/stage/kit.test.ts, apps/mobile/test/stage/director.test.ts, e2e/stage.spec.ts, docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile stage/garden && npm run e2e -- stage -g garden
 parts: [scenes/garden]
 ---
@@ -81,13 +81,14 @@ stand and the photo spot. The scene only shows and tells what was touched. All b
 
 ## Where it stands
 **Works, seen in pictures** (phone, small, tablet, day and night, one friend and twelve): the whole scene. Meadow, fence, hills, things of the globe, stall, wardrobe, photo spot, string of lights, mushrooms that shine in the evening, picnic
-quilt, butterflies; pots empty, growing, ready; planting and hatching while somebody looks; close-up of a friend; friends that stroll, chat, wave, nap; night with sleepers; a camera that puts everything into the free part of every screen.
-**Works in unit tests** (`test/stage/garden.test.ts`, 31 tests): places, guests, five minutes of daily life for four families, camera on four screens, furniture closed and small, lawn green in every globe.
-**Written, but not yet seen:** somebody new from the side, letting go, `quality('low')`, calm mode, 300 friends, other globes.
-**Missing:** one test in `e2e/stage.spec.ts`, row in the guide.
-**Next step:** see the things of the third list in pictures (`e2e/zz-garden-scene-look.spec.ts` is a scratch file for that, delete it at the end), then the browser test.
+quilt, butterflies; pots empty, growing, ready; planting and hatching while somebody looks; close-up of a friend; friends that stroll, chat, wave, nap; night with sleepers; a new friend who walks in from the side; 300 friends with four
+pots; a camera that puts everything into the free part of every screen. In calm mode nobody moved a single point in 8 seconds (measured with `__game.touchables()`).
+**Works in unit tests** (`test/stage/garden.test.ts`, 32 tests): places, guests, five minutes of daily life for four families, camera on four screens, furniture closed and small, lawn green in every globe by day and at night.
+**Written, but not yet seen:** the four browser tests in `e2e/stage.spec.ts` (`-g garden`), somebody who is let go, `quality('low')`, dusk, other globes, the night after its last change (darker sky, greener lawn).
+**Next step:** play the four browser tests one after the other (each needs up to 170 s without a graphics card) and look at their twelve pictures. `e2e/zz-garden-scene-look.spec.ts` is a scratch file for the other looks: delete it at the end.
 
-How it is put together: `garden-places.ts` (where), `garden-ways.ts` (how to get there), `garden-guests.ts` (who), `garden-life.ts` (what they do), `garden-view.ts` (where the camera stands), `garden-butterflies.ts` are pure; `GardenScene.tsx`,
+How it is put together: `garden-places.ts` (where), `garden-ways.ts` (how to get there), `garden-guests.ts` (who), `garden-life.ts` (what they do), `garden-view.ts` (where the camera stands), `garden-mood.ts` (light),
+`garden-butterflies.ts` are pure; `GardenScene.tsx`,
 `GardenFriends.tsx`, `GardenFriend.tsx`, `GardenPots.tsx`, `GardenLights.tsx`, `Butterflies.tsx` only carry out.
 
 Decisions, each with its reason:
@@ -107,3 +108,11 @@ Decisions, each with its reason:
 - *Walkers take one bend around others, and never cross the way of another walker*. With straight lines two friends walked through each other every few minutes
 - *Butterflies*: also a garden with one single friend has something that moves
 - *`director.complete()` and `__game.stage(ms, true)`*: the curtain opens after 3.5 s, on a computer without a graphics card half of the models are still on their way then. Pictures for people wait until the last file is there
+- *When a pot is added, whoever stood in front stays in front*, and the others walk to one of the nearest new places: nobody crosses the whole meadow because of a purchase
+- *At night the lawn and the hills wear blue themselves* (`nightDress`): sand in the light of a blue moon looks like mud. It is chosen once per visit, so that nobody carries the lawn away when night falls while somebody watches
+- *Lamps do not shine on lawn and hills* (`lamps={false}` in `Made`): orange light on grass made a khaki stain, just where T-043 lays its buttons. A painted pool of light in the middle does it instead
+- *The curtain has the colour of the garden's own haze at this time of the day*: no bright flash before the night
+- *Slow particle streams drip* (`Effects.tsx`): the engine emits nothing at all below about two particles per second, so letters over sleepers never appeared. One burst of a single particle per round works
+- *`__game.touchables()` and `__game.touched()`*: friends walk about, so a test asks where they are on the screen, and what the stage told about the last touch. T-043 can use both
+- *Four browser tests instead of one*: together they need more time than one test may take
+- *The very newest friend comes before all favourites* in `guestsOf`: with more favourites than places, a friend that has just hatched would never have been seen

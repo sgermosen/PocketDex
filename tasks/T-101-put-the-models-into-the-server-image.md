@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 00:08
 by: 2026-12-29-a
 needs: [T-019]
-files: [.github/workflows/containers.yml, .github/workflows/assets.yml, infra/packs.mjs (new), infra/smoke.mjs, infra/check.sh, tools/test/packs.test.ts (new), tools/test/packs-alarm.test.ts (new), docs/DEPLOYMENT.md, infra/README.md]
+files: [.github/workflows/containers.yml, .github/workflows/assets.yml, infra/packs.mjs (new), infra/smoke.mjs, infra/check.sh, tools/test/packs.test.ts (new), tools/test/packs-alarm.test.ts (new), apps/mobile/src/services/assets/service.ts, apps/mobile/test/asset-packs.test.ts, docs/DEPLOYMENT.md, infra/README.md]
 verify: npx vitest run --project tools packs && node --check infra/smoke.mjs && sh -n infra/check.sh
 parts: []
 ---
@@ -76,9 +76,11 @@ Tried with two real servers and PostgreSQL, one with the 19 packs of this machin
 
 `containers.yml` is written: `actionlint` 1.7.12 finds nothing, and the shell parts were run here with a right, a wrong and a missing key. `.dockerignore` lets all 985 files through (compared by a small script).
 
-**Missing:** the documents, step 6.
+`docs/DEPLOYMENT.md` has its new sentences (2.3, 3.5, 3.6, 6.2, 6.3, 7).
 
-**Next step:** `docs/DEPLOYMENT.md` 6.2, 6.3, 3.6, then `infra/README.md`.
+**Missing:** `service.ts` of the app (last decision below), `infra/README.md`, step 6.
+
+**Next step:** a test in `apps/mobile/test/asset-packs.test.ts`: a phone takes an older list when its `version` is the one that it knows, and still refuses every other older list.
 
 **Decisions**
 - *A list with nothing but the pack `core` counts as empty.* The app brings `core` along, so such a server gives families as little as an empty one.
@@ -90,3 +92,6 @@ Tried with two real servers and PostgreSQL, one with the 19 packs of this machin
 - *The build arguments are made once* (`steps.name.outputs.arguments`) and used for the image that is tried and for the one that is published, so nobody can change only one of them.
 - *A real release throws the cached list away before it builds* (`assets.yml`). Played through with the real code: a look is changed, released, and taken back later; the cache then returns the list of the first day with its old time, and every phone that has seen
   the version between refuses it, while the server looks well. Now each release has a younger list than all before it.
+- *`packProblems` also knows which names, kinds and sizes of files a phone takes* (the same patterns as `manifest.ts` of the app, compared by a test). One file of a new kind, and every phone refuses the whole list: exactly what has to be found before a version is published.
+- *A phone takes an older list when its version is the one that it knows* (`service.ts`, not in the steps). The version is made from the files, so nothing old can come back with it. Since every release has a younger list, each way back would otherwise be refused, although
+  most versions do not change a single model.

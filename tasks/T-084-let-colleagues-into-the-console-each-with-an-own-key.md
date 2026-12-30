@@ -89,7 +89,9 @@ log that you build here, so both have to be right the first time.
 - [ ] `npm run check` is green, and the ten routes are gone from `npm run status -- --details`
 
 ## Where it stands
-**Works:** contract, guard in `http/route.ts`, `020_staff.sql`, `AuditLog`, `Staff`, the ten routes, sealed columns, cleaning; `test/console/` (three files) and `jobs.test.ts`. Console page "Forgot the password?" and its pretend server are written. Documents are written. **Missing:** pictures of the page, a first visit in a real browser in front of the real server, `npm run check`. **Next step:** `npm run walk -w @game/admin -- --only team` and look at `.shots/`.
+**Works:** all steps. Seen on 30 December: `test/console/`, `jobs`, `cli` on the database in memory and on PostgreSQL; the page tests; a whole first visit in a real browser in front of the real server (`create-admin`, own password, the QR code read from the screen, codes from an independent program, recovery codes, invite, forgotten password, a used code, a recovery code), and the pictures of it. **Missing:** somebody else who attacks it (third box below) and one visit with a real phone in the hand. **Next step:** attack `services/staff-door.ts` and the locks in `services/staff.ts`: get in without a code.
+
+What to know when you attack: with a **stolen session** somebody can link another app without the password, because the contract of `otp/confirm` does not ask for one; the log says `otp.linked`, and without the password nobody gets in later. With a **stolen password** somebody can try 20 codes in an hour from many networks, of which three are right at any moment: about one chance in 700 for each day, and each try stands in the log.
 
 The service has three files, because one had 500 lines: `staff-door.ts` (guard, log-in: read this one when you attack), `staff.ts` (own account, team), `staff-table.ts` (rows, and how their sealed parts are opened). `audit.ts` asks the last one for addresses, so nobody waits in a circle.
 
@@ -103,6 +105,7 @@ Decisions, each with its reason:
 - **Switched off, one-time password too old:** the log says `password` as the reason. The page only knows the words password, code and locked
 - **The general limit per session counts after the guard, in the route helper (step 1),** so requests that the guard refuses only count for the network. They cost no more than a request without any session
 - **The helper also refuses limits that count nothing for `public` routes,** and a guard in front of a route that needs a proof: the same trap as in step 1
+- **An invitation takes the same lock as a change and asks once more whether the asker is an owner:** the slow hash of the one-time password lies between the guard and the insert, so an owner who is losing the role could otherwise still make another owner
 - **`must_change` and `password_until` belong together (CHECK):** a one-time password without an end cannot be written
 - **`locked` is written once per lock and per address,** not once per network: a crowd of networks could otherwise fill the log. A counter `staff:locked:<hash>` that lives as long as the rest of the lock remembers it
 - **A new hash for an outdated password is made after the answer:** the code of this log-in is already used up, so nothing may go wrong any more
@@ -111,3 +114,4 @@ Decisions, each with its reason:
 - **The log-in has an own test file, `door.test.ts`:** together with the team it would have had 900 lines
 - **`Phone` in the tests now really has a network of its own.** Its comment said so, but 256 phones shared one `/24`, so limits by network met the wrong ones
 - **The button "New password" is off for somebody who is switched off:** the person could not use the password, and would only read that it is wrong
+- **The first-visit page shows only the steps that are needed:** after a forgotten password that is one of three, and "only worked for this first visit" was not true any more

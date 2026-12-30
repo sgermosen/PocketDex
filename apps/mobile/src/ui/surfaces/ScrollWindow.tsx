@@ -19,7 +19,7 @@ export interface ScrollWindowProps {
 /** What scrolls on a page and in a question: soft where something is hidden, and the field somebody types in stays in view. */
 export function ScrollWindow({ style, contentStyle, soft, clock = 0, hidden = clock, children }: ScrollWindowProps) {
   const { above, below, scrolls } = useEdges();
-  const { typing, frame, list, keep } = useFieldInView(hidden);
+  const { typing, frame, list, keep, crowded } = useFieldInView(hidden);
   return (
     <View ref={frame} style={style}>
       <ScrollView
@@ -42,7 +42,7 @@ export function ScrollWindow({ style, contentStyle, soft, clock = 0, hidden = cl
       >
         <TypingProvider value={typing}>{children}</TypingProvider>
       </ScrollView>
-      {soft ? <SoftEdges above={above && soft.above} below={below && soft.below} clock={clock} /> : null}
+      {soft && !crowded ? <SoftEdges above={above && soft.above} below={below && soft.below} clock={clock} /> : null}
     </View>
   );
 }

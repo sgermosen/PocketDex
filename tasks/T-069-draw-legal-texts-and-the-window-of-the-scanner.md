@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-30 00:37
+by: 2026-12-29-a
 needs: [T-021]
 files: [apps/mobile/src/ui/text/LegalText.tsx (new), apps/mobile/src/ui/text/legal.ts (new), apps/mobile/src/ui/index.ts, apps/mobile/src/services/scanner/ScanWindow.tsx (new), apps/mobile/src/services/scanner/index.ts, apps/mobile/src/features/gallery/pages/Type.tsx, apps/mobile/src/features/gallery/pages/Pieces.tsx, packages/i18n/src/en/shell.ts, packages/i18n/src/es/shell.ts, apps/mobile/test/ui/legal.test.ts (new), e2e/scanner.spec.ts (new)]
 verify: npx vitest run --project mobile ui/legal && npm run e2e -- scanner
@@ -75,3 +77,6 @@ looks for a code is needed to join a family (T-061), to find a friend (T-062) an
 - [ ] Every block of all seven texts in both languages is drawn; a test walks through all of them and finds no empty text and no goal without a button.
 - [ ] The four states of the camera were played in the browser test.
 - [ ] `npm run check` is green.
+
+## Where it stands
+Just started.

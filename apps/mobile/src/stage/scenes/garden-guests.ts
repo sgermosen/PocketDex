@@ -15,7 +15,8 @@ export function guestsOf({ creatures, buddy, team }: Home, count: number, day: s
   const turn = new Map(all.map(({ uid }) => [uid, hash32(day, uid)]));
   const others = [...all].sort((a, b) => turn.get(a.uid)! - turn.get(b.uid)!);
   const wanted = new Set<string>();
-  for (const uid of [focus, buddy, ...team]) if (uid && creatures[uid]) wanted.add(uid);
+  // the very newest one before all favourites: perhaps it is just climbing out of its pot
+  for (const uid of [focus, buddy, ...team, newest[0]?.uid]) if (uid && creatures[uid]) wanted.add(uid);
   for (const friend of all) if (friend.favourite) wanted.add(friend.uid);
   for (const friend of [...newest, ...others]) wanted.add(friend.uid);
   return [...wanted]

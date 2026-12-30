@@ -23,6 +23,18 @@ import type { Approvals, Desk } from './approvals.ts';
 import type { Base } from './base.ts';
 import { iso } from './export.ts';
 import type { Families } from './families.ts';
+import type { Friendship, FriendshipRow, Side, Voice } from './friends-table.ts';
+import {
+  complete,
+  FRIENDSHIP_COLUMNS,
+  inOrder,
+  lockFriendship,
+  OTHER,
+  readFriendship,
+  saveFriendship,
+  silent,
+  statusFor,
+} from './friends-table.ts';
 import type { Notices } from './notices.ts';
 import type { PlayerRow, Players } from './players.ts';
 import type { PlayerSession } from './sessions.ts';
@@ -36,68 +48,11 @@ const LIMITS = {
   samePerson: { max: friendAsksPerWeek, windowS: 7 * 24 * 60 * 60 },
 } as const;
 
-type Side = 'a' | 'b';
-const OTHER = { a: 'b', b: 'a' } as const satisfies Record<Side, Side>;
-
-/** What one side has said. A grown-up is the own grown-up, so there both come together. */
-interface Voice {
-  playerId: string;
-  saidAt: number | null;
-  okAt: number | null;
-  okBy: string | null;
-}
-interface Friendship {
-  id: string;
-  createdAt: number;
-  since: number | null;
-  a: Voice;
-  b: Voice;
-}
 /** Two players whom we hold until the transaction ends, and what is between them. */
 interface Pair {
   a: PlayerRow;
   b: PlayerRow;
   friendship: Friendship | null;
-}
-
-interface Stored {
-  id: string;
-  a_id: string;
-  a_said_at: number | null;
-  a_ok_at: number | null;
-  a_ok_by: string | null;
-  b_id: string;
-  b_said_at: number | null;
-  b_ok_at: number | null;
-  b_ok_by: string | null;
-  created_at: number;
-  since: number | null;
-}
-const COLUMNS =
-  'f.id, f.a_id, f.a_said_at, f.a_ok_at, f.a_ok_by, f.b_id, f.b_said_at, f.b_ok_at, f.b_ok_by, f.created_at, f.since';
-
-const read = (r: Stored): Friendship => ({
-  id: r.id,
-  createdAt: r.created_at,
-  since: r.since,
-  a: { playerId: r.a_id, saidAt: r.a_said_at, okAt: r.a_ok_at, okBy: r.a_ok_by },
-  b: { playerId: r.b_id, saidAt: r.b_said_at, okAt: r.b_ok_at, okBy: r.b_ok_by },
-});
-const silent = (playerId: string): Voice => ({ playerId, saidAt: null, okAt: null, okBy: null });
-const complete = (v: Voice): boolean => v.saidAt !== null && v.okAt !== null;
-
-/** a_id, b_id. The order of the texts is the order of PostgreSQL, because all ids here are in lower case. */
-const inOrder = (one: string, two: string): [string, string] => (one < two ? [one, two] : [two, one]);
-
-/**
- * What one side sees. null is nothing at all: the other side does not agree among itself yet, or the support team has
- * paused who asks. No answer of the server may tell the difference to "there is nobody".
- */
-function statusFor(f: Friendship | null, side: Side, othersPaused: boolean): FriendInfo['status'] | null {
-  if (!f) return null;
-  if (f.since !== null) return 'friend';
-  if (f[side].saidAt !== null) return f[side].okAt === null ? 'waitingParent' : 'outgoing';
-  return complete(f[OTHER[side]]) && !othersPaused ? 'incoming' : null;
 }
 
 interface Person {
@@ -202,8 +157,8 @@ export class Friends {
     db: Queryable,
     playerId: string,
   ): Promise<Array<{ other: Person; status: FriendInfo['status']; own: Voice; since: number | null }>> {
-    const rows = await db.query<Stored & Omit<Person, 'playerId'> & { suspended: boolean }>(
-      `SELECT ${COLUMNS}, o.nickname, o.avatar, o.level, o.suspended
+    const rows = await db.query<FriendshipRow & Omit<Person, 'playerId'> & { suspended: boolean }>(
+      `SELECT ${FRIENDSHIP_COLUMNS}, o.nickname, o.avatar, o.level, o.suspended
        FROM friendships f JOIN players o ON o.id = CASE WHEN f.a_id = $1 THEN f.b_id ELSE f.a_id END
        WHERE f.a_id = $1 OR f.b_id = $1
        ORDER BY (CASE WHEN f.a_id = $1 THEN f.a_said_at ELSE f.b_said_at END) IS NULL, f.created_at, f.id LIMIT $2`,
@@ -212,7 +167,7 @@ export class Friends {
     return rows
       .sort((x, y) => x.created_at - y.created_at)
       .flatMap((row) => {
-        const f = read(row);
+        const f = readFriendship(row);
         const side = f.a.playerId === playerId ? 'a' : 'b';
         const status = statusFor(f, side, row.suspended);
         const other = { ...row, playerId: f[OTHER[side]].playerId };
@@ -233,24 +188,24 @@ export class Friends {
       if (!relative) throw refuse('code');
       return relative;
     }
-    const write = () =>
+    /** null: there is nothing between the two yet, and this call must not begin it. */
+    const attempt = (mayBegin: boolean) =>
       db.tx(async (t) => {
         const pair = await this.hold(t, session, other.id);
         if (!pair || pair[OTHER[pair.side]].suspended) throw refuse('code');
+        if (!pair.friendship && !mayBegin) return null;
         return { isNew: !pair.friendship, view: await this.say(t, pair, { asking: true }) };
       });
-    const [known] = await db.query('SELECT 1 FROM friendships WHERE a_id = $1 AND b_id = $2', inOrder(me, other.id));
-    if (known) return (await write()).view;
+    let answer = await attempt(false);
+    if (answer) return answer.view;
     // null stays counted, everything else is taken off again: a second tap at the same moment or a full list must not
     // lock out a friend for a week. A hash, because the counter outlives both players when they are deleted
     const key = `friend:ask:${lookup.hash('friend', `${me} ${other.id}`)}`;
-    let view: FriendInfo | undefined;
     await this.attempts.guess([[key, LIMITS.samePerson]], async () => {
-      const result = await write();
-      view = result.view;
-      return result.isNew ? null : view;
+      answer = await attempt(true);
+      return answer!.isNew ? null : answer;
     });
-    return view!;
+    return answer!.view;
   }
 
   private async byCode(me: string, code: string, network: string): Promise<{ id: string; familyId: string }> {
@@ -310,12 +265,7 @@ export class Friends {
     const ids = inOrder(one, two);
     const rows = await this.players.lock(t, [...ids, ...by]);
     const [a, b] = ids.map((id) => rows.get(id));
-    if (!a || !b) return null;
-    const [row] = await t.query<Stored>(
-      `SELECT ${COLUMNS} FROM friendships f WHERE f.a_id = $1 AND f.b_id = $2 FOR UPDATE`,
-      ids,
-    );
-    return { a, b, friendship: row ? read(row) : null };
+    return a && b ? { a, b, friendship: await lockFriendship(t, ids) } : null;
   }
 
   private seen(pair: Pair, side: Side): FriendInfo['status'] | null {
@@ -354,20 +304,7 @@ export class Friends {
     };
     const after: Friendship = { ...before, [side]: { ...before[side], ...voice } };
     after.since = complete(after.a) && complete(after.b) ? now : null;
-    const { a, b } = after;
-    await t.query(
-      `INSERT INTO friendships (id, created_at, since, a_id, a_said_at, a_ok_at, a_ok_by, b_id, b_said_at, b_ok_at, b_ok_by)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
-       ON CONFLICT (id) DO UPDATE SET since = EXCLUDED.since,
-         a_said_at = EXCLUDED.a_said_at, a_ok_at = EXCLUDED.a_ok_at, a_ok_by = EXCLUDED.a_ok_by,
-         b_said_at = EXCLUDED.b_said_at, b_ok_at = EXCLUDED.b_ok_at, b_ok_by = EXCLUDED.b_ok_by`,
-      [
-        after.id,
-        after.createdAt,
-        after.since,
-        ...[a, b].flatMap(({ playerId, saidAt, okAt, okBy }) => [playerId, saidAt, okAt, okBy]),
-      ],
-    );
+    await saveFriendship(t, after);
     await this.tell(t, pair, after);
     return after;
   }
@@ -411,19 +348,18 @@ export class Friends {
     };
     return {
       describe: async (db, { kidId, subject }, language) => {
-        const [row] = await db.query<Person & { kid: string }>(
-          `SELECT o.id AS "playerId", o.nickname, o.avatar, o.level, k.nickname AS kid
+        const [row] = await db.query<Omit<Person, 'level'> & { kid: string }>(
+          `SELECT o.id AS "playerId", o.nickname, o.avatar, k.nickname AS kid
            FROM friendships f JOIN players k ON k.id = $2
            JOIN players o ON o.id = CASE WHEN f.a_id = k.id THEN f.b_id ELSE f.a_id END
            WHERE f.id = $1 AND NOT o.suspended`,
           [subject, kidId],
         );
         if (!row) return null;
-        const { playerId, nickname, avatar } = row;
-        const { nickname: shown } = createTranslator(language);
-        const title = shown(nickname);
-        const detail = APPROVAL_TEXTS[language].friend({ kid: shown(row.kid), other: title });
-        return { title, detail, other: { playerId, nickname, avatar } };
+        const { kid, ...other } = row;
+        const { nickname } = createTranslator(language);
+        const title = nickname(other.nickname);
+        return { title, detail: APPROVAL_TEXTS[language].friend({ kid: nickname(kid), other: title }), other };
       },
       lock: async (t, { kidId, subject }, by) => {
         const pair = await lock(t, subject, by);

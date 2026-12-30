@@ -166,7 +166,7 @@
       ]
     },
     {
-      "id": "saucer", "bone": "ground", "loose": true, "shape": "lathe", "at": [0.53, 0, 0.56],
+      "id": "saucer", "bone": "ground", "loose": true, "shape": "lathe", "at": [0.6, 0, 0.4],
       "prof": [[0, 0, 0], [0.14, 0, 0], [0.205, 0.055, 0.012], [0.185, 0.066, 0.01], [0.13, 0.024, 0], [0, 0.022, 0]],
       "nu": 26, "nv": 2, "c": "#dda679", "mat": "matte",
       "paint": [

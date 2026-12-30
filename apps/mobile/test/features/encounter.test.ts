@@ -4,6 +4,7 @@ import { charmEffect, DAY, ELEMENTS, execute, newPlayer, SOFT_SPOTS } from '@gam
 import { describe, expect, it } from 'vitest';
 import type { Scene, Step } from '../../src/features/encounter/beats.ts';
 import { begin, canWait, FACE_MIST, helpFor, LAST_MIST, mistShown, next } from '../../src/features/encounter/beats.ts';
+import { pauseOf } from '../../src/features/encounter/pace.ts';
 import { pauseFor } from '../../src/meet/pace.ts';
 
 const WEDNESDAY = Date.parse('2026-10-14T14:00:00Z');
@@ -250,4 +251,20 @@ it('leaves time to read, and more to listen', () => {
   const long = 'Con un gorro de musgo, cualquier piedra se siente elegante.';
   expect(pauseFor(long, false)).toBeGreaterThan(3_000);
   expect(pauseFor(long, true)).toBeGreaterThan(pauseFor(long, false) + 1_500);
+});
+
+it('waits for somebody in every beat in which there is something to do', () => {
+  const idle = { found: false, charm: null };
+  for (const beat of ['feel', 'soothe', 'game', 'ribbon', 'colours', 'card', 'walk'] as const)
+    expect(pauseOf({ beat, ...idle }, 'What does it need?', true), beat).toBeNull();
+  // the Mist parts by itself, a found face and a chosen charm lead on
+  expect(pauseOf({ beat: 'meet', ...idle }, 'Somebody is in there.', false)).toBe(1_600);
+  expect(pauseOf({ beat: 'feel', ...idle, found: true }, 'Yes! Sleepy.', false)).toBe(900);
+  expect(pauseOf({ beat: 'soothe', ...idle, charm: 'cozy' }, 'What does it need?', true)).toBe(650);
+});
+
+it('never cuts off a sentence that is read to somebody', () => {
+  const words = 'Dreams come easily under a blanket.';
+  for (const beat of ['meet', 'feel', 'answer'] as const)
+    expect(pauseOf({ beat, found: true, charm: null }, words, true), beat).toBe(pauseFor(words, true));
 });

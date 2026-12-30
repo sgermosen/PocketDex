@@ -41,6 +41,8 @@ function Pops({
 }) {
   const node = useRef<ViroNode>(null);
   const [spring] = useState(() => createSpring(120, 11, appears ? 0 : to));
+  // from then on the loop decides: React must not make it jump when the plant has grown
+  const [first] = useState(() => Math.max(0.001, appears ? 0 : to));
   useEffect(() => {
     spring.pull(to);
     return loop.onFrame(({ dt }) => {
@@ -48,7 +50,6 @@ function Pops({
       size(node, [now, now, now]);
     });
   }, [spring, to]);
-  const first = Math.max(0.001, appears ? 0 : to);
   return (
     <ViroNode ref={node} position={at} scale={[first, first, first]}>
       {children}

@@ -202,6 +202,8 @@ describe('who is at home', () => {
     for (const uid of ['c40', 'c10', 'c11', 'c12', 'c77', 'c299', 'c298', 'c297']) expect(seen(DAY)).toContain(uid);
     expect(seen('2026-05-31')).not.toEqual(seen(DAY));
     expect(seen(DAY, 'c150')).toContain('c150');
+    const loved = home(many.map((one) => ({ ...one, favourite: true })));
+    expect(guestsOf(loved, 14, DAY).map(({ uid }) => uid)).toContain('c299');
     const month = new Set(Array.from({ length: 60 }, (_, i) => seen(`day-${i}`)).flat());
     expect(month.size).toBeGreaterThan(180);
   });

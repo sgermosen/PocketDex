@@ -41,10 +41,16 @@ function withoutFences(text) {
   return lines.join('\n');
 }
 
+/** Whoever copies a link from the browser gets %C3%A9 for é. */
+const readable = (link) => link.replace(/(?:%[\da-f]{2})+/gi, decodeURI);
+
 const linksIn = (visible) =>
   [...visible.replace(CODE, blank).matchAll(LINK)]
-    .map(({ index, 1: inside, 2: below }) => ({ at: index, link: inside ?? below }))
+    .map(({ index, 1: inside, 2: below }) => ({ at: index, link: readable(inside ?? below) }))
     .filter(({ link }) => !/^[a-z][\w+.-]*:/i.test(link) && !PLACEHOLDER.test(link));
+
+/** The file or folder that a link means, seen from the root. */
+const targetOf = (file, to) => (to.startsWith('/') ? to.slice(1) : join(dirname(file), to)).replace(/\/$/, '');
 
 /** The name that GitHub gives to a heading. */
 const nameOf = (heading) =>
@@ -57,14 +63,15 @@ const nameOf = (heading) =>
 
 /** Every place in a document that a link can name. */
 function placesIn(text) {
+  const visible = withoutFences(text);
   const names = new Set();
-  for (const [, heading] of withoutFences(text).matchAll(/^#{1,6} (.+)$/gm)) {
+  for (const [, heading] of visible.matchAll(/^#{1,6} (.+)$/gm)) {
     const name = nameOf(heading);
     let own = name;
     for (let n = 1; names.has(own); n++) own = `${name}-${n}`;
     names.add(own);
   }
-  for (const [, id] of text.matchAll(/<a id="([^"]+)"/g)) names.add(id);
+  for (const [, id] of visible.matchAll(/<a id="([^"]+)"/g)) names.add(id);
   return names;
 }
 
@@ -120,8 +127,8 @@ export function documentProblems({ files, read, exists, ignored, scripts }) {
     const bad = (at, message, path) => found.push({ file, line: text.slice(0, at).split('\n').length, message, path });
 
     for (const { at, link } of linksIn(visible)) {
-      const [to, place] = decodeURI(link).split('#');
-      const path = to.startsWith('/') ? to.slice(1) : to ? join(dirname(file), to) : file;
+      const [to, place] = link.split('#');
+      const path = to ? targetOf(file, to) : file;
       if (!exists(path)) bad(at, `the link to "${to}" leads nowhere`);
       else if (place && path.endsWith('.md') && !placesOf(path).has(place))
         bad(at, `${path} has no heading "#${place}"`);
@@ -145,15 +152,19 @@ export function documentProblems({ files, read, exists, ignored, scripts }) {
     .map(({ file, line, message }) => `${file}:${line} ${message}`);
 }
 
-/** This repository, in the form that `documentProblems` asks for. */
+/**
+ * This repository, in the form that `documentProblems` asks for. Git says what is there, not the disk: a link to
+ * something that is only built on this machine leads nowhere for everybody else.
+ */
 export function repository(root = ROOT) {
   const git = gitIn(root);
-  const exists = (path) => existsSync(join(root, path));
   const read = (path) => readFileSync(join(root, path), 'utf8');
   // with the new ones: whoever writes a document hears about a mistake before it is pushed
-  const files = git('ls-files', '--cached', '--others', '--exclude-standard', '*.md', '*package.json')
+  const files = git('ls-files', '--cached', '--others', '--exclude-standard')
     .split('\n')
-    .filter(exists);
+    .filter((path) => existsSync(join(root, path)));
+  const there = new Set(['.']);
+  for (const file of files) for (let path = file; path !== '.'; path = dirname(path)) there.add(path);
 
   const scripts = Object.fromEntries(
     files
@@ -168,14 +179,15 @@ export function repository(root = ROOT) {
   function ignored(paths) {
     if (!paths.length) return [];
     try {
-      // git recognises an ignored folder that is not there only by a stroke at its end
+      // git recognises an ignored folder that is not there only with a slash at its end
       const answer = git('check-ignore', '--', ...paths.flatMap((path) => [path, `${path}/`]));
       return answer.split('\n').map((path) => path.replace(/\/$/, ''));
     } catch {
       return []; // this is how git says "none of them"
     }
   }
-  return { files: files.filter((path) => path.endsWith('.md')), read, exists, ignored, scripts };
+  const documents = files.filter((path) => path.endsWith('.md'));
+  return { files: documents, read, exists: (path) => there.has(path), ignored, scripts };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

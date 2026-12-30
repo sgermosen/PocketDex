@@ -20,7 +20,7 @@ describe('a link', () => {
   it('may lead to a file, a folder, a heading or another website', () => {
     expect(
       inA(
-        '# Water\n[b](B.md), [b](/docs/B.md "a title"), [heading](B.md#well), [here](#water), [folder](../tools)\n' +
+        '# Water\n[b](B.md), [b](/docs/B.md "a title"), [heading](B.md#well), [here](#water), [folder](../tools/)\n' +
           '![picture](images/well.webp) [web](https://example.com/none.md) [mail](mailto:a@example.com) [below][b]\n\n[b]: B.md',
       ),
     ).toEqual([]);
@@ -65,9 +65,14 @@ describe('a heading', () => {
     expect(inA('## Rope\n[2](#rope-1)')).toEqual(['docs/A.md:2 docs/A.md has no heading "#rope-1"']);
   });
 
-  it('is looked up in the other document, and a comment in a code fence is none', () => {
+  it('is looked up in the other document, and what a code fence shows is none', () => {
     expect(inA('[b](B.md#bucket)')).toEqual(['docs/A.md:1 docs/B.md has no heading "#bucket"']);
-    expect(inA('```bash\n# Rope\n```\n[1](#rope)')).toHaveLength(1);
+    expect(inA('```bash\n# Rope\n<a id="knot"></a>\n```\n[1](#rope) [2](#knot)')).toHaveLength(2);
+  });
+
+  it('may be written as the browser copies it, and a lone % is only a sign', () => {
+    expect(inA('## Qué\n[there](#qu%C3%A9)')).toEqual([]);
+    expect(inA('[half](50%.md)')).toEqual(['docs/A.md:1 the link to "50%.md" leads nowhere']);
   });
 });
 
@@ -132,9 +137,16 @@ describe('a path in backticks', () => {
 describe('this repository', () => {
   it('promises nothing that is not there', () => expect(documentProblems(repository())).toEqual([]));
 
-  it('has documents, commands and settings that this test can see', () => {
-    const { files, scripts, ignored } = repository();
+  it('looks the same on every machine, whatever is built there', () => {
+    const { files, exists, scripts, ignored } = repository();
     expect(files).toContain('AGENTS.md');
+    expect(['.', 'docs/adr', 'tools/documents.mjs', 'node_modules', 'tools/none'].map((path) => exists(path))).toEqual([
+      true,
+      true,
+      true,
+      false,
+      false,
+    ]);
     expect(scripts['']).toContain('check');
     expect(scripts['@game/server']).toEqual(scripts['apps/server']);
     // recognised although they are not there: otherwise only a fresh copy would find a problem

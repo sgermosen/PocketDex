@@ -19,13 +19,13 @@ export const games = {
   },
   /** Shy: it peeks out as long as nothing moves. */
   statue: {
-    say: 'Rest a finger here. Be very still...',
+    say: 'Rest a finger here. Now be very still...',
     look: 'Hands off... Who is peeking?',
     hand: 'Rest a finger here and keep still',
   },
   /** Scared: lanterns light up, one after the other. */
   'night-lights': {
-    say: 'Watch which lantern lights up...',
+    say: 'Watch which one lights up...',
     turn: 'Now you! In the same order.',
     lantern: {
       round: 'Round lantern',
@@ -60,7 +60,7 @@ export const games = {
   },
   /** Sleepy: rock the moon. */
   lullaby: {
-    say: 'Rock the moon, nice and slow...',
+    say: 'Rock the moon, very slowly.',
     cradle: 'A moon that wants to be rocked',
     moon: 'Rock to the moon',
     star: 'Rock to the star',

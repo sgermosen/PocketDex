@@ -77,7 +77,8 @@ export function readTowns(text: string): TownList {
 
   return {
     search(typed, locale, max = 8) {
-      const words = fold(typed);
+      // Behind a comma stands the country, if anything: *Dublin, Ireland*.
+      const words = fold(typed.replace(/,.*/s, ''));
       if (words.length < 2) return [];
       const home = cleanTag(locale).slice(3);
       const language = LANGUAGES.findIndex(({ id }) => id === languageOf(locale));

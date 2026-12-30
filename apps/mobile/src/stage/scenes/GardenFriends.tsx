@@ -150,6 +150,7 @@ export function GardenFriends({ friends, buddy, pots, garden, time, watched }: P
     });
   }, [life, opened]);
 
+  const forget = (uid: string): void => setGuests((all) => all.filter(({ friend }) => friend.uid !== uid));
   return guests
     .filter(({ waits }) => waits || opened)
     .map((guest) => {
@@ -160,7 +161,7 @@ export function GardenFriends({ friends, buddy, pots, garden, time, watched }: P
           guest={guest}
           sleeps={!guest.leaves && asleep.includes(uid) ? (life.where(uid) ?? guest.home) : null}
           letter={letter}
-          onGone={(gone) => setGuests((all) => all.filter(({ friend }) => friend.uid !== gone))}
+          onGone={forget}
         />
       );
     });
