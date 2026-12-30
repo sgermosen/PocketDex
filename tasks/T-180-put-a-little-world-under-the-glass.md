@@ -53,10 +53,10 @@ door to the edge, two or three things that exist only in this globe. A child wan
 **Works in the real engine:** the little world of all eight globes (`globe/miniature.ts` = who stands where, pure; `clay/little-world.ts` = land, hills, paths, pond, house; `globe/Miniature.tsx`), windows and light in front of the door when it is
 dark, smoke and "z" (`globe/SmallLife.tsx`), the shaking (`globe/Shaken.tsx`), the way through the glass (`globe/flight.ts`, `rising.ts`, `use-globe-view.ts`). Unit tests: `stage/miniature*.test.ts` (18).
 **Looked at on machines of GitHub:** all eight globes in the evening, turned by a quarter and by a half, and by day (phone, small, tablet), the globe screen with all its panels in both languages, the story page, shaking with and without the pack of the
-globe, a film of the way in and back out with held time, the calm way (06:39 to 07:32 UTC). No two worlds, no flash, no gap. Then every glass of the wardrobe, the story and the first evening with it: 13 tests, all green (08:03). In the real Android app
-the globe is as beautiful as in the browser (07:48), but it stood too low there, its foot behind Wick.
-**On its way (08:05 UTC):** the repair of that (`useHeight` in `stage/OnStage.tsx`: the height of the panels is asked for, because Android does not always tell it) in the real Android app, and the tests of everything that shares this frame.
-**The very next step:** look at `.shots/phone/screen-globe.png` of the look `phone-my9uecux`: the top of the glass belongs to about 256 of 1200 pixels, it was at 390.
+globe, a film of the way in and back out with held time, the calm way (06:39 to 07:32 UTC). No two worlds, no flash, no gap. Then every glass of the wardrobe, the story and the first evening with it: 13 tests, all green (08:03), and the seven tests of the globe on the
+stage with the land that throws no shadow (08:21). In the real Android app the globe is as beautiful as in the browser and stands above Wick with its whole foot (08:08, look `phone-my9uecux`: globe, garden, first page and encounter).
+**On its way (08:42 UTC):** the last look at everything together on two machines of GitHub, with the heart of the plate and the closed horizon: `stage -g globe`, and the screens that share the frame with the globe (`encounter wardrobe shop globe on-stage outing less-motion`).
+**The very next step:** read what they say, look at their pictures, delete `e2e/zz-little-world-*`. Then somebody who did not build it looks at the pictures (last box).
 
 What the globe from outside costs, before and after (browser without a graphics card, 390 x 844, measured twice, 07:55 UTC). The time is that of the processor for painting one picture, so it does not matter what else the machine does; pictures per second
 said something else on every machine of GitHub (before 4.42 on `low` and 2.96 on `normal`, after 3.18 and 1.41 on a slower one):

@@ -93,12 +93,14 @@ export function PlaceGlobeScreen() {
       }
       // behind these words the map shows already where it stays
       if (old) setWay(start());
-      await tell({
+      const read = tell({
         icon: 'place-globe',
         title: t(old ? 'placeGlobe.enough.title' : 'placeGlobe.enough.none'),
         text: t('placeGlobe.enough.text'),
         grownUp: true,
       });
+      // a camera looks on only after that. On the map no wheel turns behind these words
+      if (here.on === 'read') await read;
     } catch (error) {
       toast({ text: problemText(t, error) });
     }
