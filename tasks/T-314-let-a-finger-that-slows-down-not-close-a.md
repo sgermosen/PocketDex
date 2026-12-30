@@ -58,3 +58,6 @@ Unit tests of `ui/`, `stage/` and `features/album` are green. The box about `npm
 **For the second pair of eyes:** two fingers on the globe where one leaves earlier; a finger that goes to and fro on the handle; calm mode; a finger on a real phone (the speeds are those of the browser part of the library, Android is known only from its code).
 
 **Left alone on purpose:** a sheet that was pulled down by more than a third closes, also when the finger is on its way back up by then. That is a finger that does not slow down, and it was so before.
+
+**Seen from outside** (2026-12-30-a, T-271, 15:50 UTC), one word for `ui/shell/Toasts.tsx`: `press` needs `maxWidth: '100%'`. On every phone a note with two lines is wider than the screen, up to 29 points on each side, and its first and last letters lie outside. The reason: a row in a box that stands in the middle is as wide as
+its picture and its words together, and the words alone were asked how wide they are (tried with the engine of React Native 0.88 itself, compiled here). Eleven browser tests see it. Whoever repairs it deletes the line of T-314 in `e2e/support/phone-layout/waits.ts`; then every picture with a note proves it.

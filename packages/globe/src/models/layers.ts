@@ -93,6 +93,9 @@ const LOOKS: Record<Detail, Look> = {
 /** So far the slopes of streets, paths, cushions and shores are higher than the land beside them. */
 const HEM_M = 0.35;
 
+/** Where several ways meet, a piece of ground between them that is no longer than this becomes way. */
+const HOLE_M = 8;
+
 /** So far the pattern goes on below the edge of a park. */
 const UNDER_M = 1;
 
@@ -119,7 +122,7 @@ export function* layersOf(
   yield;
   const ways = grid.roads(ground, [0, 0, look.trail], SOFT_PATH_M);
   if (detail < 2) grid.addDiscs(ways, ground.wells, WELL_PLAZA_M);
-  const trail = grid.dropScraps(least(ways, move(rim, -RIM_M - 1.5), outside(street)));
+  const trail = grid.dropScraps(least(grid.closeHoles(ways, HOLE_M), move(rim, -RIM_M - 1.5), outside(street)));
   yield;
   // a footpath crosses the water on a little dam, a street on a bridge
   const water = least(soft(grid.areas(ground.water)), move(rim, -RIM_M - 1), outside(trail, 0.9));

@@ -540,7 +540,7 @@ test('a tired mother presses twice, closes the app, and pays once', async ({ gam
   // the same once more: the page knows about the first one, and waiting is the easy answer
   await touch(mum, 'buy-keeper-pass-30');
   await isSeen(mum, 'Ya está en camino');
-  await isSeen(mum, 'A Farol Valiente le llega solo en cuanto esté pagado.');
+  await isSeen(mum, 'A Farol Valiente le llega solo en cuanto termine el pago.');
   await mum.picture('again', { also: ['small', 'tablet'], languages: ['es'] });
   await touch(mum, 'dialog-no');
   await expect(mum.page.getByTestId('dialog')).toHaveCount(0);
@@ -707,6 +707,55 @@ test('a father does not pay for what the mother has chosen to pay with cash', as
   await touch(dad, 'buy-family-outfit-bee');
   await expect(at(dad, 'offer-family-outfit-bee')).toContainText('Brave Lantern has this already.');
   expect(await orders(dad)).toHaveLength(2);
+});
+
+test('a father is still being asked who he is while the mother chooses cash, and pays nothing either', async ({
+  game: mum,
+  anotherPhone,
+}) => {
+  test.setTimeout(150_000);
+  await mum.open();
+  await signUp(mum);
+  const leo = await addKid(mum, { name: 'Brave Lantern' });
+  const dad = await anotherPhone();
+  await confirm(dad, (await joinAsGrownUp(mum, dad)).email);
+  await openShelves(mum);
+  await openStore(dad);
+  for (const phone of [mum, dad]) await touch(phone, `store-who-${leo.id}`);
+  // his store has looked already, and saw nothing
+  await dad.do((g) => {
+    g.pay('approve');
+    g.grownUp('ask');
+  });
+  await touch(dad, 'buy-family-outfit-bee');
+  await expect(dad.page.getByTestId('grown-up-question')).toBeVisible();
+  await mum.do((g) => g.pay('later'));
+  await touch(mum, 'buy-family-outfit-bee');
+  await isSeen(mum, 'Somebody else has to agree first');
+  await touch(mum, 'dialog-yes');
+  await answer(dad);
+  await isSeen(dad, 'It is already on its way');
+  await isSeen(dad, 'If you pay now as well, your family pays twice.');
+  await touch(dad, 'dialog-no');
+  await expect(dad.page.getByTestId('dialog')).toHaveCount(0);
+  expect(await orders(dad)).toHaveLength(1);
+  await isSeen(dad, 'This month: about €3 of €10');
+
+  // the limit leaves no room for a second pass. He has to hear that the first one comes, or he would make room for it
+  await touch(mum, 'buy-keeper-pass-30');
+  await isSeen(mum, 'Somebody else has to agree first');
+  await touch(mum, 'dialog-yes');
+  await touch(dad, 'buy-keeper-pass-30');
+  await isSeen(dad, 'It is already on its way');
+  await isSeen(dad, 'A second one would be more than your limit for this month.');
+  await expect(at(dad, 'dialog-no')).toHaveCount(0);
+  await dad.picture('father-full', { also: ['small', 'tablet'] });
+  await touch(dad, 'dialog-yes');
+  await expect(dad.page.getByTestId('dialog')).toHaveCount(0);
+  await expect(at(dad, 'store-refusal')).toHaveCount(0);
+  await expect(dad.page.getByTestId('grown-up-question')).toHaveCount(0);
+  expect(await orders(dad)).toHaveLength(2);
+  await isSeen(dad, 'This month: about €8 of €10');
 });
 
 test('something that is taken off the shelf while somebody decides says so', async ({ game: mum }) => {

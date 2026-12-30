@@ -391,7 +391,11 @@ test('large letters, a left hand and a voice', async ({ game }) => {
   await expect(chosen(game)).not.toContainText('Someone new hears it');
   await expect(game.page.getByTestId('why')).toBeVisible();
   await game.settled();
-  await game.picture('no-room', { languages: ['en'] });
+  await game.picture('no-room', {
+    languages: ['en'],
+    // behind the bag, on the globe: no phone is as low as this, it only stands for one with larger letters
+    fine: [/ in Asleep in OnStage.* is \d+ points (lower|further up) on a phone/],
+  });
   const pockets = (await game.page.getByTestId('chosen').boundingBox())!.y;
   expect(pockets).toBeGreaterThan(200);
 });

@@ -89,3 +89,6 @@ phone: first the page behind this one (`useWayBack`, new in `nav/hooks.ts`), the
 - `gestures.test.ts` finds every box that calls itself a button and answers to no double tap; it named three files before.
 
 Still only for a real phone (H8): what TalkBack and VoiceOver make of it.
+
+**Seen from outside** (2026-12-30-a, T-271, 15:50 UTC), for whoever has `ui/text/Words.tsx` open: `minWidth: 0` for every text in the browser, `FLAT = Platform.select({ android: {…}, web: { minWidth: 0 }, default: {} })`. Beside a picture a browser never makes a text narrower than its longest word and pushes the picture aside; a phone makes the
+letters smaller. `Button.tsx`, `Toasts.tsx` and `Tag.tsx` say it for themselves. On a phone nothing changes.

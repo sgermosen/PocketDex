@@ -220,16 +220,13 @@ export class Grid {
     return from;
   }
 
-  /**
-   * Fills up islands of only a few nodes: scraps between two streets that would only look like dirt. The margin is
-   * wider than `most` nodes, also after smoothing, so that neighbouring chunks agree about every scrap at their border.
-   */
-  dropScraps(f: Field, most = MARGIN - 2): Field {
+  /** All groups of neighbouring nodes that belong together. */
+  private *groups(isOne: (k: number) => boolean): Generator<readonly number[]> {
     const { n } = this;
-    const seen = new Uint8Array(f.length);
+    const seen = new Uint8Array(n * n);
     const group: number[] = [];
-    for (let start = 0; start < f.length; start++) {
-      if (seen[start] || f[start]! <= 0) continue;
+    for (let start = 0; start < seen.length; start++) {
+      if (seen[start] || !isOne(start)) continue;
       group.length = 0;
       group.push(start);
       seen[start] = 1;
@@ -237,12 +234,39 @@ export class Grid {
         const k = group[at]!;
         const i = k % n;
         for (const next of [i > 0 ? k - 1 : -1, i < n - 1 ? k + 1 : -1, k - n, k + n]) {
-          if (next < 0 || next >= f.length || seen[next] || f[next]! <= 0) continue;
+          if (next < 0 || next >= seen.length || seen[next] || !isOne(next)) continue;
           seen[next] = 1;
           group.push(next);
         }
       }
-      if (group.length <= most) for (const k of group) f[k] = -0.5;
+      yield group;
+    }
+  }
+
+  /**
+   * Fills up islands of only a few nodes: scraps between two streets that would only look like dirt. The margin is
+   * wider than `most` nodes, also after smoothing, so that neighbouring chunks agree about every scrap at their border.
+   */
+  dropScraps(f: Field, most = MARGIN - 2): Field {
+    for (const group of this.groups((k) => f[k]! > 0)) if (group.length <= most) for (const k of group) f[k] = -0.5;
+    return f;
+  }
+
+  /**
+   * Closes holes that are at most so many metres long and wide. Where several ways meet, slivers of bare ground are left between them. Such a
+   * hole ends before the margin does, so neighbouring chunks agree about every one at their border.
+   */
+  closeHoles(f: Field, longestM: number): Field {
+    const { n } = this;
+    const most = Math.min(MARGIN - 2, Math.floor(longestM / this.step));
+    for (const group of this.groups((k) => f[k]! <= 0)) {
+      if (group.length > most * most) continue;
+      const columns = group.map((k) => k % n);
+      const rows = group.map((k) => Math.floor(k / n));
+      const [i0, i1, j0, j1] = [Math.min(...columns), Math.max(...columns), Math.min(...rows), Math.max(...rows)];
+      // whatever touches the end of the grid may go on behind it
+      if (i0 === 0 || j0 === 0 || i1 === n - 1 || j1 === n - 1 || i1 - i0 >= most || j1 - j0 >= most) continue;
+      for (const k of group) f[k] = 0.5;
     }
     return f;
   }

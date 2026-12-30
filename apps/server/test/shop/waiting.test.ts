@@ -148,8 +148,14 @@ describe('the same thing for the same child, wanted by a second grown-up', () =>
     expect(await dad.ok('GET /v1/shop/orders')).toMatchObject([{ id: first.orderId, waits: true }]);
     // another child and another thing are no second time
     const brother = await world.kid(mum);
-    expect((await order(dad, outfit(world).id, brother.id)).status).toBe(200);
-    expect((await order(dad, outfit(world).id, kid.id)).status).toBe(200);
+    for (const [thing, child] of [
+      [outfit(world), kid],
+      [offer, brother],
+    ] as const) {
+      const { status, body } = await order(dad, thing.id, child.id);
+      expect(status).toBe(200);
+      await dad.ok('DELETE /v1/shop/orders/:id', { params: { id: body.orderId } });
+    }
     expect((await orderAgain(dad, offer.id, kid.id)).status).toBe(200);
   });
 

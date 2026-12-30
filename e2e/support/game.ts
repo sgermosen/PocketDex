@@ -19,6 +19,7 @@ import type { BrowserContext, JSHandle, Locator, Page } from '@playwright/test';
 import { test as base, expect } from '@playwright/test';
 import type { GameControls } from '../../apps/mobile/src/debug/controls.ts';
 import { complaints } from './friendly.ts';
+import { waits } from './phone-layout/waits.ts';
 import { unlikeOnAPhone } from './phone-layout.ts';
 import { folders, root } from './ports.mjs';
 
@@ -201,7 +202,7 @@ export class Game {
         });
         for (const complaint of await complaints(this.page))
           if (!fine.some((f) => f.test(complaint))) wrong.push(`${size ?? 'phone'}, ${tongue}: ${complaint}`);
-        await this.#unlike(`${name}, ${size ?? 'phone'}, ${tongue}`);
+        await this.#unlike(`${name}, ${size ?? 'phone'}, ${tongue}`, fine);
       }
     }
     await this.do((g, locale) => g.stores.device.getState().change({ locale }), language);
@@ -212,8 +213,9 @@ export class Game {
     expect(wrong, `picture "${name}"`).toEqual([]);
   }
   /** What a phone would lay out in another way is only written down as long as the list is not empty (T-271). */
-  async #unlike(picture: string): Promise<void> {
-    const found = await unlikeOnAPhone(this.page).catch((error: Error) => [`the tool gave up: ${error.message}`]);
+  async #unlike(picture: string, fine: RegExp[]): Promise<void> {
+    const all = await unlikeOnAPhone(this.page).catch((error: Error) => [`the tool gave up: ${error.message}`]);
+    const found = all.filter((what) => !fine.some((f) => f.test(what)) && !waits(what));
     for (const what of found) {
       appendFileSync(join(this.#folder, 'unlike-on-a-phone.txt'), `${what} | ${picture}\n`);
       // the complete run brings no files home, only its log
