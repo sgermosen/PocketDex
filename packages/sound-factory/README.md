@@ -6,7 +6,7 @@ no audio files in git. You need ffmpeg (`apt install ffmpeg`, `brew install ffmp
 | Command, always with `-w @game/sound-factory` | What it does |
 |---|---|
 | `npm run build` | Makes whatever has changed, checks it and writes `build/assets/audio`. `-- --threads 2` leaves room for others, `-- --fresh` forgets the cache |
-| `npm run listen -- cozy-hollow ui-tap` | Makes some sounds, with numbers and a picture of each, into `packages/sound-factory/out/listen` |
+| `npm run listen -- cozy-hollow ui-tap` | Makes some sounds, with numbers and a picture of each, into `packages/sound-factory/out` |
 | `npm run notes` | Reads all scores and complains about wrong notes. Takes a second, use it while composing |
 | `npm run score -- main-theme` | Prints a piece as text |
 | `npm run midi -- main-theme theme.mid` | Writes a piece for any music program |
@@ -34,8 +34,9 @@ import { SOUND_GROUPS, STEP_SOUND_IDS, wonderOf } from '@game/sound-factory/ids'
   silent, and fade it in when a creature is found.
 - **Pitch.** Change the playback rate without correcting the pitch. Creature voices are made for 0.75 (big and slow) to 1.4 (tiny);
   `ribbon-draw` is exactly a D, so `2 ** (semitones / 12)` stays in tune. Do not change the rate of music.
-- **Keys.** All music is in C, G, F or D major or their minor relatives. Everything that rings in an effect uses notes that these keys
-  share, so no sound can clash with the music.
+- **Keys.** All music is in C, G, F or D major or their minor relatives. Whatever rings in an effect uses only D, E, G and A, which belong
+  to all of these keys, so it fits over any music. The two exceptions are fanfares with full chords, `level-up` and `match-won`: lower
+  the music while they play.
 
 ## Where things are
 

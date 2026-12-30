@@ -41,16 +41,25 @@ function strengthOfTeam(content: GameContent, state: PlayerState): number {
     .reduce((n, x) => n + x, 0);
 }
 
+export interface FamilyOptions {
+  /** Stop early, as soon as this is true for every child. */
+  until?: (p: Pick<FamilyResult, 'state'>) => boolean;
+  /** 'YYYY-MM-DD' in or after October 2026. */
+  firstDay?: string;
+}
+
 export function playFamily(
   content: GameContent,
   habit: Habit,
   number: number,
   days: number,
-  until?: (p: ModelPlayer) => boolean,
+  options: FamilyOptions = {},
 ): FamilyResult[] {
   const luck = new Rng(number * 7919 + 1);
   const tz = luck.pick(ZONES);
-  const firstDay = FIRST_DAY + ((number * 37) % 364) * DAY;
+  const firstDay = options.firstDay
+    ? Date.parse(`${options.firstDay}T00:00:00Z`)
+    : FIRST_DAY + ((number * 37) % 364) * DAY;
   const guest = habit.children === 1;
   const children = Array.from({ length: habit.children }, (_, i) => {
     const differs = (average: number): number => average + luck.range(-SPREAD, SPREAD);
@@ -88,7 +97,7 @@ export function playFamily(
       p.diary.pages[day + 1] = Object.values(p.state.album).filter((x) => x.purified).length;
       if ((day + 1) % 10 === 0) p.diary.strength[day + 1] = strengthOfTeam(content, p.state);
     }
-    if (until && children.every(until)) break;
+    if (options.until && children.every(options.until)) break;
   }
   return children.map((p) => ({ habit: habit.id, number, diary: p.diary, state: p.state }));
 }

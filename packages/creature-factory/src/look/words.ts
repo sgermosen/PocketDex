@@ -26,6 +26,7 @@ const outlineOptions: Arguments = {
   mid: maybe.number('diamond: height of the wide part'),
   puffs: maybe.number('cloud: number of puffs'),
   seed: maybe.number('cloud, scrap, fluff: another number gives another form'),
+  knobs: maybe.numbers('puzzle: [top, right, bottom, left], 1 = knob, -1 = hole for one, 0 = straight'),
 };
 
 export const SHAPE_WORDS: Record<string, Word> = {
@@ -128,6 +129,20 @@ export const SHAPE_WORDS: Record<string, Word> = {
       ...detail,
     },
     example: { shape: 'slab', out: 'heart', size: [0.6, 0.55], depth: 0.2, bevel: 0.08, puff: 0.05 },
+  },
+  cutout: {
+    about:
+      'A slab for outlines with necks and undercuts, which a slab would fill up: puzzle pieces, keys, hooks. The point [0, 0] must lie inside.',
+    args: {
+      out: maybe.data('name of an outline, or your own corners [[x, y], ...] between -0.5 and 0.5'),
+      size: arg.numbers([1, 1], '[width, height]'),
+      depth: arg.number(0.2, 'thickness'),
+      bevel: arg.number(0.04, 'rounding of the edge; less than the radius of the narrowest hole'),
+      half: maybe.flag('without a back: for plates that lie on something'),
+      ...outlineOptions,
+      ...detail,
+    },
+    example: { shape: 'cutout', out: 'puzzle', knobs: [1, 1, -1, -1], size: [0.9, 0.9], depth: 0.2 },
   },
   loop: {
     about: 'Tube along an outline: piping, picture frames, rims of windows, hoops, seams of pillows.',
@@ -345,6 +360,11 @@ export const DEFORMER_WORDS: Record<string, { about: string; args: string; examp
     args: 'height, how many, seed, roundness of the folds',
     example: ['crumple', 0.06, 14, 3, 0.05],
   },
+  crinkle: {
+    about: 'flat facets with sharp folds between them: a ball of crumpled paper, a cut stone',
+    args: 'height of the folds, how many corners, seed, share 0..1',
+    example: ['crinkle', 0.14, 70, 3],
+  },
   sit: {
     about: 'flattens the underside so that it sits on the ground',
     args: 'height 0..1, softness',
@@ -408,6 +428,7 @@ export const OUTLINE_WORDS: Record<string, string> = {
   bat: 'right wing of a bat or dragon, root on the left',
   house: 'house with a gable',
   scrap: 'torn piece of paper, pebble, puddle ("seed")',
+  puzzle: 'jigsaw piece ("knobs"), for "cutout"; pieces of one size fit together 0.6 of it apart',
   moon: 'crescent, only as a paint icon; use the kit part "moon" for a solid one',
 };
 

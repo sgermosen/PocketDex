@@ -204,7 +204,7 @@
   }
  ],
  "face": {
-  "y": 1.05,
+  "y": 1.1,
   "gap": 0.62,
   "eye": {
    "kind": "round",
@@ -220,8 +220,8 @@
   },
   "mouth": "teeth",
   "happy": "laugh",
-  "mouthY": -0.19,
-  "mouthSize": 0.3,
+  "mouthY": -0.18,
+  "mouthSize": 0.27,
   "blush": "#ff9a7a",
   "roll": 12
  }

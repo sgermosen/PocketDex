@@ -36,7 +36,7 @@ export const festival: FestivalText = {
       // nada (nothing) at three, todo (everything) at bedtime
       name: 'Todopack',
       moment: 'Nació diez segundos después de apagar la luz, de un "¿te cuento todo lo que hice hoy?".',
-      mischief: 'Empieza por el desayuno. Cuando llega al recreo, la persona adulta ya ronca.',
+      mischief: 'Empieza por el desayuno. Cuando llega al recreo, quien escucha ya ronca.',
       gift: 'Te lo cuenta todo, pero todo. Solo hay que quedarse ahí, a oscuras, y preguntar: "¿Y luego?".',
       askTogether: '¿Qué te pasó hoy que todavía nadie te preguntó?',
       trick: '¿Y luego? ¿Y luego?',

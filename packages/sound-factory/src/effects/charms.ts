@@ -79,7 +79,7 @@ export const charmSounds = {
   'charm-bloom': effect(1, LEVEL, (random) =>
     new Canvas(3)
       .play(harp, 'G3@0:2 D4@.09:2 G4@.18:2 A4@.27:2 D5@.36:2 E5@.45:2 G5@.54:2', random, -2)
-      .play(flute, 'A5@.4:.16 B5@.56:.12 D6@.68:.9', random, -1)
+      .play(flute, 'G5@.4:.16 A5@.56:.12 D6@.68:.9', random, -1)
       .put(rustle(0.7, random, 0.6), -17, 0.05)
       .room('cosy', 0.28)
       .done(120),

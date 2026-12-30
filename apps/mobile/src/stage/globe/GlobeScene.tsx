@@ -179,7 +179,7 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
       .slice(0, quality.lively);
   }, [near, quality.lively]);
   const shadowed = quality.shadowMap > 0 && !wide;
-  const gateLit = useGateLamps();
+  const opened = useGate();
 
   return (
     <>
@@ -203,7 +203,7 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
           {wells.map((well) => (
             <Well key={well.key} well={well} realm={realm} accent={theme.accent} ground={ground} />
           ))}
-          <Home map={map} ground={ground} accent={theme.accent} gateLit={gateLit} dark={dark} />
+          <Home map={map} ground={ground} accent={theme.accent} opened={opened} dark={dark} />
           <Props props={props} walker={walker} most={Math.round(quality.lively * 1.2)} />
           <Edge radiusM={map.radiusM} walker={walker} />
         </ViroNode>
@@ -218,15 +218,15 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
   );
 }
 
-/** One lantern of the gate for each fifth of the way to the next chapter. */
-function useGateLamps(): number {
+/** How far the way to the next chapter is done, 0 to 1. */
+function useGate(): number {
   return useGame((state) => {
     const player = state.player;
     const progress = player?.realm ? player.realms?.[player.realm] : undefined;
     const stage = progress && state.content.realms.find((one) => one.id === player?.realm)?.stages[progress.stage];
-    if (!stage) return progress?.cleared ? 5 : 0;
+    if (!stage) return progress?.cleared ? 1 : 0;
     const done = progress.stages[stage.id];
     const parts = stage.goals.map((goal, i) => clamp((done?.goals[i] ?? 0) / Math.max(1, targetOf(goal)), 0, 1));
-    return parts.length ? Math.round((parts.reduce((sum, part) => sum + part, 0) / parts.length) * 5) : 0;
+    return parts.length ? Math.round((parts.reduce((sum, part) => sum + part, 0) / parts.length) * 15) / 15 : 0;
   });
 }

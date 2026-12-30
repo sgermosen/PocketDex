@@ -1,4 +1,4 @@
-import { applyDirection, applyPoint, type Frame, type Vec3 } from './math.ts';
+import { applyDirection, applyPoint, type Frame, normalize, type Vec3 } from './math.ts';
 
 export interface PatchOptions {
   wrapU?: boolean;
@@ -43,6 +43,11 @@ export class Patch {
   edge?: [from: number, to: number];
   /** Opacity per point, used by stickers that hang over an edge. */
   alpha?: Float32Array;
+  /**
+   * Last row of the front face and first row of the back face of a flat part whose inner points fall together
+   * in the corners of its outline; such points take their normals from the triangles around them.
+   */
+  fans?: [front: number, back: number];
 
   constructor(us: number[], vs: number[], options: PatchOptions = {}) {
     this.us = us;
@@ -71,6 +76,11 @@ export class Patch {
 
   /** Number of triangles after dropping the degenerate ones at the poles. */
   get triangles(): number {
+    if (this.fans) {
+      let count = 0;
+      this.eachTriangle(() => count++);
+      return count;
+    }
     return (this.columns - 1) * ((this.rows - 1) * 2 - (this.poleA ? 1 : 0) - (this.poleB ? 1 : 0));
   }
 
@@ -157,7 +167,48 @@ export class Patch {
     }
     if (this.poleA) this.#poleNormal(0, 1);
     if (this.poleB) this.#poleNormal(rows - 1, rows - 2);
+    if (this.fans) {
+      this.#fanNormals(0, this.fans[0]);
+      this.#fanNormals(this.fans[1], rows - 1);
+    }
     return this;
+  }
+
+  /** Normals of the rows from..to as the sum of the triangles of the face that meet in the same place. */
+  #fanNormals(from: number, to: number): void {
+    const { columns, positions: pos, normals: nor } = this;
+    const key = (k: number) => `${pos[k * 3]} ${pos[k * 3 + 1]} ${pos[k * 3 + 2]}`;
+    const face: { corners: number[]; area: Vec3 }[] = [];
+    const whole: Vec3 = [0, 0, 0];
+    this.eachTriangle((...corners) => {
+      const rows = corners.map((k) => Math.floor(k / columns));
+      if (Math.min(...rows) < from - 1 || Math.max(...rows) > to + 1) return;
+      if (!rows.some((j) => j >= from && j <= to)) return;
+      const [a, b, c] = corners.map((k) => pos.subarray(k * 3, k * 3 + 3));
+      const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      const area: Vec3 = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      area.forEach((x, axis) => (whole[axis] += x));
+      face.push({ corners, area });
+    });
+    const places = new Map<string, Vec3>();
+    for (const { corners, area } of face) {
+      // slivers around a rounded corner may lie upside down
+      const sign = area[0] * whole[0] + area[1] * whole[1] + area[2] * whole[2] < 0 ? -1 : 1;
+      for (const k of corners) {
+        const sum = places.get(key(k)) ?? [0, 0, 0];
+        places.set(key(k), [sum[0] + area[0] * sign, sum[1] + area[1] * sign, sum[2] + area[2] * sign]);
+      }
+    }
+    for (const [place, sum] of places) places.set(place, normalize(sum));
+    const first = Math.max(0, from - 1) * columns;
+    const last = Math.min(this.rows, to + 2) * columns;
+    for (let k = first; k < last; k++) {
+      const row = Math.floor(k / columns);
+      const missing = !nor[k * 3] && !nor[k * 3 + 1] && !nor[k * 3 + 2];
+      const normal = missing || (row >= from && row <= to) ? places.get(key(k)) : undefined;
+      if (normal) nor.set(normal, k * 3);
+    }
   }
 
   /** Rows are duplicated on purpose where a colour band needs a crisp edge. */
@@ -243,8 +294,16 @@ export class Patch {
   }
 
   /** Visit triangles as vertex indices with outward winding. */
-  eachTriangle(fn: (a: number, b: number, c: number) => void): void {
-    const { columns, rows } = this;
+  eachTriangle(visit: (a: number, b: number, c: number) => void): void {
+    const { columns, rows, positions: pos } = this;
+    const same = (a: number, b: number) =>
+      pos[a * 3] === pos[b * 3] && pos[a * 3 + 1] === pos[b * 3 + 1] && pos[a * 3 + 2] === pos[b * 3 + 2];
+    // the grid of a flat part with fans has many triangles without a surface
+    const fn = !this.fans
+      ? visit
+      : (a: number, b: number, c: number) => {
+          if (!same(a, b) && !same(b, c) && !same(c, a)) visit(a, b, c);
+        };
     for (let j = 0; j < rows - 1; j++) {
       const skipA = this.poleA && j === 0;
       const skipB = this.poleB && j === rows - 2;
@@ -276,6 +335,7 @@ export class Patch {
     copy.backFrom = this.backFrom;
     copy.edge = this.edge;
     copy.alpha = this.alpha;
+    copy.fans = this.fans;
     return copy;
   }
 

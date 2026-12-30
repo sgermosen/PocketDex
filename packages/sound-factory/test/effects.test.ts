@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { decibels, FRAME, peakOf, SAMPLE_RATE, samples } from '../src/dsp/basics.ts';
 import { loudestMoment, truePeakOf } from '../src/dsp/loudness.ts';
 import { Random } from '../src/dsp/random.ts';
@@ -8,6 +8,8 @@ import { clicksIn, seamOf } from '../src/files/measure.ts';
 import { render } from '../src/files/render.ts';
 import type { SoundId } from '../src/ids.ts';
 import { SOUND_IDS } from '../src/ids.ts';
+import { hasPitch } from '../src/instruments/names.ts';
+import { nameOf } from '../src/score/notes.ts';
 
 /** At least one of every kind. The build listens to all of them, this is for quick feedback. */
 const SAMPLE: readonly SoundId[] = [
@@ -57,6 +59,26 @@ describe('sound effects', () => {
       }
     },
   );
+
+  // plays all of them without their instruments, which takes a while on a busy machine
+  it('ring in the four notes that every piece of music shares', { timeout: 180_000 }, () => {
+    const heard = new Map<SoundId, Set<string>>(SOUND_IDS.map((id) => [id, new Set()]));
+    let now: SoundId = 'ui-tap';
+    const desk = Canvas.prototype;
+    vi.spyOn(desk, 'play').mockImplementation(function (this: Canvas, instrument, notes) {
+      if (hasPitch(instrument)) for (const { midi } of readNotes(notes)) heard.get(now)!.add(nameOf(midi).slice(0, -1));
+      return this;
+    });
+    vi.spyOn(desk, 'put').mockReturnThis();
+    vi.spyOn(desk, 'room').mockReturnThis();
+    for (now of SOUND_IDS.filter((id) => !id.startsWith('weather-')))
+      for (let v = 0; v < EFFECTS[now].variations; v++) EFFECTS[now].render(new Random(`${now}/${v}`), v);
+    vi.restoreAllMocks();
+    // D, E, G and A belong to C, G, F and D major. The app lowers the music for the two fanfares with full chords.
+    const strangers = [...heard].filter(([, names]) => [...names].some((name) => !'DEGA'.includes(name)));
+    expect(strangers.map(([id]) => id)).toEqual(['level-up', 'match-won']);
+    expect([...heard.values()].filter((names) => names.size > 0).length).toBeGreaterThan(60);
+  });
 
   it('have a place in the mix: small things are quiet, big moments are loud, nothing shouts', () => {
     for (const id of SOUND_IDS) {

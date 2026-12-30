@@ -32,7 +32,7 @@ export const festival: FestivalText = {
       moment: 'Nació el día en que la planta llegó al balcón de arriba, y del balcón de arriba bajó un plato de sopa.',
       mischief: 'Se asoma a cada cocina por la que pasa y pregunta: "¿Qué hay de cenar?".',
       gift: 'Sube sal, baja azúcar y, cuando cuenta un chisme, se va por las ramas.',
-      askTogether: '¿Quién vive más cerca de nosotros, y qué le podríamos llevar?',
+      askTogether: '¿Quién vive más cerca de nuestra casa, y qué le podríamos llevar?',
       trick: '¿Sube? ¡Sube!',
     },
     // ------------------------------------------------------------ mending

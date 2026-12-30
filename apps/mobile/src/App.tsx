@@ -1,7 +1,6 @@
 /** Puts the layers of the app on top of each other. Root.tsx starts the stores and adds the question for grown-ups. */
 import { ONBOARDED_FLAG } from '@game/core';
 import { reloadAppAsync } from 'expo';
-import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
@@ -38,19 +37,19 @@ import { Toasts } from './ui/shell/Toasts.tsx';
 import { Dialogs, useAsking } from './ui/surfaces/Dialog.tsx';
 import { luminance } from './ui/theme/colour-math.ts';
 import { realmColours } from './ui/theme/colours.ts';
+// a phone has another file for this, so the import has no ending
+import { useLetters } from './ui/theme/letters';
 import { ThemeProvider, useTheme } from './ui/theme/theme.tsx';
-import { FONTS } from './ui/theme/type.ts';
 
 connectUi(services);
 connectScreens(screens);
 debugTargets.nav = nav;
 
 export function App() {
-  // without our letters the game is still better than without the game
-  const [loaded, problem] = useFonts(FONTS);
+  const letters = useLetters();
   const phase = useGame((g) => g.phase);
   const tripped = useStart();
-  const ready = (loaded || problem !== null) && phase !== 'loading';
+  const ready = letters && phase !== 'loading';
   return (
     <GestureHandlerRootView style={styles.app} onTouchStart={awake.touched} onLayout={measureFloor}>
       <Look>

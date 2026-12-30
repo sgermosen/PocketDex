@@ -2,155 +2,160 @@
   "id": "gimmestar",
   "name": "Gimmestar",
   "memory": "Four presents already. And what is that over there?",
-  "pal": { "a": "#ff8a5c", "b": "#7a4fb0", "w": "#fff4e2", "y": "#ffd05c", "t": "#5fb7ae", "k": "#4a2560" },
+  "pal": { "a": "#ff8a5c", "b": "#7a4fb0", "w": "#fff4e2", "y": "#ffd05c", "t": "#5fb7ae", "g": "#c08a4c" },
   "mat": "gloss",
   "yaw": -15,
   "parts": [
     {
-      "id": "body", "shape": "slab", "out": "star", "points": 5, "inner": 0.6, "blunt": 0.5, "size": [1.5, 1.44],
-      "depth": 0.5, "bevel": 0.2, "puff": 0.08, "at": [0, 0.62, 0], "c": ["a-8", "a+8"], "nu": 60
+      "id": "body", "shape": "slab", "out": "star", "points": 5, "inner": 0.62, "blunt": 0.5, "size": [1.76, 1.66],
+      "depth": 0.52, "bevel": 0.21, "puff": 0.1, "at": [0, 0.67, 0], "c": ["a-8", "a+8"], "nu": 60
     },
     {
-      "id": "cheeks", "mirror": true, "shape": "ball", "half": true, "r": [0.135, 0.12, 0.09],
-      "at": [0.235, 0.6, 0.28], "c": "a+6", "mat": "gloss"
+      "id": "cheeks", "mirror": true, "shape": "ball", "half": true, "r": [0.16, 0.135, 0.11], "at": [0.27, 0.66, 0.3],
+      "c": "a+6", "mat": "gloss"
     },
     {
-      "at": [-0.437, 0.762, 0.255], "rot": [0, -14.875, 8],
+      "at": [-0.571, 0.855, 0.2], "rot": [0, -23.967, 14],
       "parts": [
         {
           "shape": "slab", "half": true,
           "out": [[-0.5, 0.5, 0.05], [0.5, 0.5, 0.05], [0.46, -0.2, 0.2], [0, -0.5, 0.3], [-0.46, -0.2, 0.2]],
-          "size": [0.22, 0.2], "depth": 0.05, "bevel": 0.02, "c": "a-14", "mat": "cloth",
-          "paint": [{ "p": "hem", "c": "w", "inset": 0.12, "w": 0.012, "dash": 0.03, "gap": 0.028 }]
+          "size": [0.23, 0.2], "depth": 0.05, "bevel": 0.02, "c": "a-16", "mat": "cloth", "nu": 18
         },
         {
-          "shape": "tube", "path": [[-0.11, 0.09, 0.025], [0.11, 0.09, 0.025]], "r": 0.022, "c": "a-24",
-          "mat": "cloth"
+          "shape": "tube", "path": [[-0.115, 0.09, 0.025], [0.115, 0.09, 0.025]], "r": 0.024, "c": "a-26",
+          "mat": "cloth", "nu": 8, "nv": 4
         }
       ]
     },
     {
-      "at": [0.437, 0.762, 0.255], "rot": [0, 14.875, -8],
+      "at": [0.571, 0.855, 0.2], "rot": [0, 23.967, -14],
       "parts": [
         {
           "shape": "slab", "half": true,
           "out": [[-0.5, 0.5, 0.05], [0.5, 0.5, 0.05], [0.46, -0.2, 0.2], [0, -0.5, 0.3], [-0.46, -0.2, 0.2]],
-          "size": [0.22, 0.2], "depth": 0.05, "bevel": 0.02, "c": "a-14", "mat": "cloth",
-          "paint": [{ "p": "hem", "c": "w", "inset": 0.12, "w": 0.012, "dash": 0.03, "gap": 0.028 }]
+          "size": [0.23, 0.2], "depth": 0.05, "bevel": 0.02, "c": "a-16", "mat": "cloth", "nu": 18
         },
         {
-          "shape": "tube", "path": [[-0.11, 0.09, 0.025], [0.11, 0.09, 0.025]], "r": 0.022, "c": "a-24",
-          "mat": "cloth"
+          "shape": "tube", "path": [[-0.115, 0.09, 0.025], [0.115, 0.09, 0.025]], "r": 0.024, "c": "a-26",
+          "mat": "cloth", "nu": 8, "nv": 4
         }
       ]
     },
     {
-      "at": [-0.27, 0.248, 0.255], "rot": [0, -9.193, 20],
+      "at": [-0.317, 0.233, 0.2], "rot": [0, -13.331, 26],
       "parts": [
         {
           "shape": "slab", "half": true,
           "out": [[-0.5, 0.5, 0.05], [0.5, 0.5, 0.05], [0.46, -0.2, 0.2], [0, -0.5, 0.3], [-0.46, -0.2, 0.2]],
-          "size": [0.22, 0.2], "depth": 0.05, "bevel": 0.02, "c": "a-14", "mat": "cloth",
-          "paint": [{ "p": "hem", "c": "w", "inset": 0.12, "w": 0.012, "dash": 0.03, "gap": 0.028 }]
+          "size": [0.23, 0.2], "depth": 0.05, "bevel": 0.02, "c": "a-16", "mat": "cloth", "nu": 18
         },
         {
-          "shape": "tube", "path": [[-0.11, 0.09, 0.025], [0.11, 0.09, 0.025]], "r": 0.022, "c": "a-24",
-          "mat": "cloth"
+          "shape": "tube", "path": [[-0.115, 0.09, 0.025], [0.115, 0.09, 0.025]], "r": 0.024, "c": "a-26",
+          "mat": "cloth", "nu": 8, "nv": 4
         }
       ]
     },
     {
-      "at": [0.27, 0.248, 0.255], "rot": [0, 9.193, -20],
+      "at": [0.317, 0.233, 0.2], "rot": [0, 13.331, -26],
       "parts": [
         {
           "shape": "slab", "half": true,
           "out": [[-0.5, 0.5, 0.05], [0.5, 0.5, 0.05], [0.46, -0.2, 0.2], [0, -0.5, 0.3], [-0.46, -0.2, 0.2]],
-          "size": [0.22, 0.2], "depth": 0.05, "bevel": 0.02, "c": "a-14", "mat": "cloth",
-          "paint": [{ "p": "hem", "c": "w", "inset": 0.12, "w": 0.012, "dash": 0.03, "gap": 0.028 }]
+          "size": [0.23, 0.2], "depth": 0.05, "bevel": 0.02, "c": "a-16", "mat": "cloth", "nu": 18
         },
         {
-          "shape": "tube", "path": [[-0.11, 0.09, 0.025], [0.11, 0.09, 0.025]], "r": 0.022, "c": "a-24",
-          "mat": "cloth"
+          "shape": "tube", "path": [[-0.115, 0.09, 0.025], [0.115, 0.09, 0.025]], "r": 0.024, "c": "a-26",
+          "mat": "cloth", "nu": 8, "nv": 4
         }
       ]
     },
     {
-      "id": "tower", "at": [0, 1.12, -0.02], "joint": true, "move": ["sway", 4, 0.6], "droop": [0, 0, 8],
+      "id": "tower", "at": [0, 1.2, -0.02], "joint": true, "move": ["sway", 4, 0.6], "droop": [0, 0, 8],
       "parts": [
         {
           "at": [-0.02, 0.15, 0], "rot": [0, 12, 3],
           "parts": [
             {
-              "shape": "slab", "out": "rect", "radius": 0.04, "size": [0.72, 0.32], "depth": 0.56, "bevel": 0.03,
+              "shape": "slab", "out": "rect", "radius": 0.04, "size": [0.78, 0.31], "depth": 0.58, "bevel": 0.03,
               "puff": 0.01, "c": "b", "mat": "paper"
             },
             {
-              "shape": "slab", "out": "rect", "radius": 0.02, "size": [0.144, 0.344], "depth": 0.584, "bevel": 0.012,
+              "shape": "slab", "out": "rect", "radius": 0.02, "size": [0.156, 0.334], "depth": 0.604, "bevel": 0.012,
               "c": "y", "mat": "satin"
             }
           ]
         },
         {
-          "at": [0.06, 0.48, 0], "rot": [0, -14, -6],
+          "at": [0.07, 0.46, 0], "rot": [0, -14, -7],
           "parts": [
             {
-              "shape": "slab", "out": "rect", "radius": 0.04, "size": [0.5, 0.36], "depth": 0.44, "bevel": 0.03,
+              "shape": "slab", "out": "rect", "radius": 0.04, "size": [0.54, 0.34], "depth": 0.46, "bevel": 0.03,
               "puff": 0.01, "c": "w", "mat": "paper"
             },
             {
-              "shape": "slab", "out": "rect", "radius": 0.02, "size": [0.1, 0.384], "depth": 0.464, "bevel": 0.012,
+              "shape": "slab", "out": "rect", "radius": 0.02, "size": [0.108, 0.364], "depth": 0.484, "bevel": 0.012,
               "c": "a-6", "mat": "satin"
             }
           ]
         },
         {
-          "at": [-0.05, 0.77, 0], "rot": [0, 20, 6],
+          "at": [-0.05, 0.74, 0], "rot": [0, 20, 6],
           "parts": [
             {
-              "shape": "slab", "out": "rect", "radius": 0.04, "size": [0.56, 0.22], "depth": 0.46, "bevel": 0.03,
+              "shape": "slab", "out": "rect", "radius": 0.04, "size": [0.6, 0.21], "depth": 0.48, "bevel": 0.03,
               "puff": 0.01, "c": "t", "mat": "paper"
             },
             {
-              "shape": "slab", "out": "rect", "radius": 0.02, "size": [0.112, 0.244], "depth": 0.484, "bevel": 0.012,
+              "shape": "slab", "out": "rect", "radius": 0.02, "size": [0.12, 0.234], "depth": 0.504, "bevel": 0.012,
               "c": "w", "mat": "satin"
             }
           ]
         },
         {
-          "at": [0.05, 1.01, 0], "rot": [0, -10, -11],
+          "at": [0.05, 0.97, 0], "rot": [0, -10, -11],
           "parts": [
             {
-              "shape": "slab", "out": "rect", "radius": 0.04, "size": [0.3, 0.26], "depth": 0.28, "bevel": 0.03,
+              "shape": "slab", "out": "rect", "radius": 0.04, "size": [0.32, 0.26], "depth": 0.3, "bevel": 0.03,
               "puff": 0.01, "c": "y", "mat": "paper"
             },
             {
-              "shape": "slab", "out": "rect", "radius": 0.02, "size": [0.06, 0.284], "depth": 0.304, "bevel": 0.012,
+              "shape": "slab", "out": "rect", "radius": 0.02, "size": [0.064, 0.284], "depth": 0.324, "bevel": 0.012,
               "c": "b", "mat": "satin"
             },
             { "use": "bow", "at": [0, 0.2, 0], "size": 0.17, "c": "b", "tails": 0 }
           ]
+        },
+        {
+          "shape": "tube",
+          "path": [
+            [-0.36, 0, 0.2], [-0.34, 0.22, 0.3], [-0.2, 0.5, 0.29], [-0.3, 0.78, 0.25], [-0.12, 1, 0.18],
+            [0.06, 1.12, 0.1], [0.22, 0.98, 0.17], [0.26, 0.76, 0.26], [0.36, 0.5, 0.24], [0.38, 0.2, 0.3],
+            [0.38, 0, 0.2]
+          ],
+          "r": 0.02, "c": "g", "mat": "cloth", "nu": 6, "nv": 34
         }
       ]
     },
     {
       "id": "bellyPocket", "shape": "slab", "half": true,
       "out": [[-0.5, 0.5, 0.05], [0.5, 0.5, 0.05], [0.46, -0.2, 0.2], [0, -0.5, 0.3], [-0.46, -0.2, 0.2]],
-      "size": [0.32, 0.22], "depth": 0.07, "bevel": 0.025, "at": [0, 0.33, 0.29], "c": "a-14", "mat": "cloth"
+      "size": [0.36, 0.24], "depth": 0.07, "bevel": 0.025, "at": [0, 0.32, 0.31], "c": "a-16", "mat": "cloth"
     },
     {
-      "id": "list", "shape": "tube", "asp": [1, 0.07], "sec": 6, "caps": [0, 0], "up": [0, 0.4, 1], "r": 0.125,
-      "c": "w", "mat": "paper", "nv": 30, "nu": 8,
+      "id": "list", "bone": "root", "shape": "tube", "asp": [1, 0.07], "sec": 6, "caps": [0, 0], "up": [0, 0.4, 1],
+      "r": 0.13, "c": "w", "mat": "paper", "nv": 30, "nu": 8,
       "path": [
-        [0, 0.38, 0.32], [0, 0.46, 0.38], [0, 0.42, 0.45], [0.01, 0.22, 0.47], [0.04, 0.06, 0.54], [0.12, 0.03, 0.72],
-        [0.3, 0.05, 0.84], [0.5, 0.025, 0.86], [0.7, 0.05, 0.8], [0.8, 0.13, 0.78], [0.76, 0.18, 0.79]
+        [0, 0.38, 0.33], [0, 0.47, 0.4], [0, 0.42, 0.48], [0.01, 0.24, 0.5], [0.05, 0.07, 0.57], [0.16, 0.03, 0.74],
+        [0.36, 0.05, 0.86], [0.58, 0.025, 0.86], [0.78, 0.05, 0.78], [0.88, 0.12, 0.74], [0.83, 0.17, 0.76]
       ]
     }
   ],
   "face": {
-    "on": ["body", "cheeksR", "cheeksL"], "y": 0.82, "gap": 0.42,
-    "eye": { "kind": "round", "size": 0.21, "ink": "#3c1a45", "glow": "#ffd05c", "shape": { "look": [0.44, -0.2] } },
-    "mouth": "pout", "mouthSize": 0.06, "mouthY": -0.2, "happy": "open", "blush": "#ff5f5f", "blushX": 0.26,
-    "blushY": -0.2, "blushSize": 0.08
+    "on": ["body", "cheeksR", "cheeksL"], "y": 0.9, "gap": 0.46,
+    "eye": { "kind": "round", "size": 0.235, "ink": "#3c1a45", "glow": "#ffd05c", "shape": { "look": [0.46, -0.2] } },
+    "mouth": "pout", "mouthSize": 0.075, "mouthY": -0.23, "happy": "open", "blush": "#ff5f5f", "blushX": 0.29,
+    "blushY": -0.22, "blushSize": 0.09
   },
   "pose": { "body": [-5, 0, 0] },
   "life": { "hop": 0.18, "speed": 0.95 }

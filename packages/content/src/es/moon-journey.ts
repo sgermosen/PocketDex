@@ -28,7 +28,7 @@ export const festival: FestivalText = {
     cartonaut: {
       moment: 'Nació en el "tres, dos, uno... ¡cero!", cuando el colador era un casco y el sofá quedaba lejos, lejísimos, allá abajo.',
       mischief: 'Llama a la Tierra cada dos minutos. No pide la luna: pide galletas.',
-      gift: 'Tiene un segundo asiento para una persona adulta. Las rodillas van junto a las orejas.',
+      gift: 'Tiene un segundo asiento para tu adulto. Las rodillas van junto a las orejas.',
       askTogether: '¿Dónde aterriza primero nuestro cohete?',
       trick: 'Del sofá a la luna',
     },

@@ -4,7 +4,7 @@ import type { GlobeMap, PropPlacement, WellPlace } from '@game/globe';
 import { ViroNode, ViroQuad } from '@reactvision/react-viro';
 import type { RefObject } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Made, Model } from '../actors/Model.tsx';
+import { Made } from '../actors/Model.tsx';
 import { modeller, SOLID } from '../clay/kit.ts';
 import { addLantern, wick } from '../clay/lantern.ts';
 import { GATE, HOME_LANTERN, homeLantern, lampSpot, lanternGate, paperLantern, wishingWell } from '../clay/outside.ts';
@@ -23,7 +23,8 @@ import type { Walk } from './follow.ts';
 import { gatePlace, homePlace } from './places.ts';
 
 type Ground = (x: number, z: number) => number;
-const WELL_M = 3.6;
+const WELL_M = 3.8;
+const ORIGIN: V3 = [0, 0, 0];
 const WATER: Layer = {
   sprite: 'spark',
   colors: ['#d8fff6', '#8ff2ea'],
@@ -95,50 +96,47 @@ export function Well({
   realm,
   accent,
   ground,
-  onTop,
 }: {
   well: WellPlace;
   realm: string;
   accent: string;
   ground: Ground;
-  onTop?: boolean;
 }) {
   const { key, pos, restsUntil } = well;
   const [x, z] = [pos.x, -pos.y];
   const y = ground(x, z);
-  const own = useModel(`well-${realm}`);
-  const plain = useModel('wishing-well');
-  const found = own ?? plain;
   const awake = restsUntil === undefined;
+  const own = useModel(`well-${realm}`);
   const { node, bounce } = useBounce();
   const sprites = useSprites(['spark']);
   useTarget(() => ({ at: [x, y + WELL_M * 0.45, z], radius: WELL_M * 0.6, tap: { on: 'well', key }, onTap: bounce }));
   return (
     <ViroNode position={[x, y, z]}>
       <ViroNode ref={node}>
-        {found ? (
-          <ViroNode scale={[WELL_M, WELL_M, WELL_M]}>
-            <Model source={found.source} waits={false} />
-          </ViroNode>
-        ) : (
-          <>
-            <Made
-              name={`well-${accent.slice(1)}`}
-              build={() => writeGlb(wishingWell(accent).document('well', SOLID))}
-            />
-            <Made
-              name="well-water"
-              build={() => writeGlb(wishingWell(accent).document('water', ['glow']))}
-              material="lamp"
-              shadow={false}
-            />
-          </>
-        )}
+        <Thing
+          id={awake ? (own ? `well-${realm}` : 'wishing-well') : 'sleeping-well'}
+          at={ORIGIN}
+          height={WELL_M}
+          waits={false}
+        >
+          <Made
+            name={`well-${accent.slice(1)}`}
+            build={() => writeGlb(wishingWell(accent).document('well', SOLID))}
+            waits={false}
+          />
+          <Made
+            name="well-water"
+            build={() => writeGlb(wishingWell(accent).document('water', ['glow']))}
+            material="lamp"
+            shadow={false}
+            waits={false}
+          />
+        </Thing>
       </ViroNode>
       {awake ? (
         <>
           <GroundRing color="#5fe6dc" width={6.4} at={[0, 0.06, 0]} opacity={0.85} />
-          <Beam color="#7ff0e6" height={17} width={5.5} opacity={onTop ? 0.75 : 0.42} />
+          <Beam color="#7ff0e6" height={17} width={5.5} opacity={0.42} />
           {sprites ? <Particles layer={WATER} file={sprites.spark!} height={1} grow={1} endless /> : null}
         </>
       ) : null}
@@ -146,76 +144,109 @@ export function Well({
   );
 }
 
-/** Home: a lantern that is taller than the keeper, with Wick's big brother in it, and the gate to the next chapter. */
+/** Lamps of the gate from the factory, one unit high. */
+const GATE_LAMPS: readonly V3[] = [
+  [-0.165, 0.475, 0.02],
+  [0, 0.4, 0.02],
+  [0.165, 0.475, 0.02],
+];
+const HOME_M = 5.4;
+const GATE_M = 5;
+
+/** Home: the lantern that shows the way back, and the gate to the next chapter. `opened` = 0 to 1, how far the way there is done. */
 export function Home({
   map,
   ground,
   accent,
-  gateLit,
+  opened,
   dark,
 }: {
   map: GlobeMap;
   ground: Ground;
   accent: string;
-  gateLit: number;
+  opened: number;
   dark: boolean;
 }) {
-  const places = useMemo(() => {
-    const home = homePlace(map);
-    return { home, gate: gatePlace(map, home) };
+  const { home, gate } = useMemo(() => {
+    const spot = homePlace(map);
+    return { home: spot, gate: gatePlace(map, spot) };
   }, [map]);
-  const { home, gate } = places;
   const y = ground(home.x, -home.y);
   const gateY = ground(gate.pos.x, -gate.pos.y);
-  const { node, bounce } = useBounce();
+  const lantern = useBounce();
   const arch = useBounce();
+  const found = useModel('home-lantern');
+  const gateFound = useModel('lantern-gate');
   const sprites = useSprites(['glow']);
-  useTarget(() => ({ at: [home.x, y + 2.2, -home.y], radius: 2.2, tap: { on: 'home' }, onTap: bounce }));
+  useTarget(() => ({ at: [home.x, y + 2.2, -home.y], radius: 2.4, tap: { on: 'home' }, onTap: lantern.bounce }));
   useTarget(() => ({
-    at: [gate.pos.x, gateY + 2.4, -gate.pos.y],
+    at: [gate.pos.x, gateY + 2.2, -gate.pos.y],
     radius: 2.4,
     tap: { on: 'gate' },
     onTap: arch.bounce,
   }));
   const { foot, scale } = HOME_LANTERN;
   const flame = scale * 0.98;
+  // the house of the lantern hangs to the side of its post
+  const light: V3 = found ? [HOME_M * 0.25, HOME_M * 0.66, 0] : [0, foot + 1.3, 0];
+  const lamps = gateFound
+    ? GATE_LAMPS.map(([a, b, c]): V3 => [a * GATE_M, b * GATE_M, c * GATE_M])
+    : Array.from({ length: GATE.lamps }, (_, i) => lampSpot(i));
+  const lit = Math.round(opened * lamps.length);
   return (
     <>
       <ViroNode position={[home.x, y, -home.y]}>
-        <ViroNode ref={node}>
-          <Made name="home-lantern" build={() => writeGlb(homeLantern().document('home', SOLID))} />
-          <ViroNode position={[0, foot + 0.104 * scale, 0]} scale={[flame, flame, flame]}>
+        <ViroNode ref={lantern.node}>
+          <Thing id="home-lantern" at={ORIGIN} yaw={24} height={HOME_M} waits={false}>
+            <Made name="home-lantern" build={() => writeGlb(homeLantern().document('home', SOLID))} waits={false} />
+            <ViroNode position={[0, foot + 0.104 * scale, 0]} scale={[flame, flame, flame]}>
+              <Made
+                name="wick-awake"
+                build={() => writeGlb(wick(true).document('wick'))}
+                material="lamp"
+                shadow={false}
+                waits={false}
+              />
+            </ViroNode>
             <Made
-              name="wick-awake"
-              build={() => writeGlb(wick(true).document('wick'))}
-              material="lamp"
+              name="home-glass"
+              build={() => writeGlb(addLantern(modeller(), [0, foot, 0], scale).document('glass', ['glass']))}
+              material="glass"
               shadow={false}
+              waits={false}
             />
-          </ViroNode>
-          <Made
-            name="home-glass"
-            build={() => writeGlb(addLantern(modeller(), [0, foot, 0], scale).document('glass', ['glass']))}
-            material="glass"
-            shadow={false}
-          />
+          </Thing>
         </ViroNode>
         <GroundRing color="#ffb45a" width={dark ? 11 : 7} at={[0, 0.06, 0]} opacity={dark ? 0.85 : 0.5} />
-        <Halo color="#ff9d42" at={[0, foot + 1.3, 0]} width={dark ? 9 : 5} opacity={dark ? 0.7 : 0.35} />
-        {sprites ? <Particles layer={GOLD} file={sprites.glow!} height={1} grow={1} endless /> : null}
+        <Halo color="#ff9d42" at={light} width={dark ? 9 : 5} opacity={dark ? 0.7 : 0.35} />
+        {sprites ? (
+          <ViroNode position={[light[0], light[1] - 2.6, 0]}>
+            <Particles layer={GOLD} file={sprites.glow!} height={1} grow={1} endless />
+          </ViroNode>
+        ) : null}
       </ViroNode>
       <ViroNode position={[gate.pos.x, gateY, -gate.pos.y]} rotation={[0, gate.yaw, 0]}>
         <ViroNode ref={arch.node}>
-          <Made name={`gate-${accent.slice(1)}`} build={() => writeGlb(lanternGate(accent).document('gate'))} />
-          {Array.from({ length: GATE.lamps }, (_, i) => (
-            <ViroNode key={i} position={lampSpot(i)}>
-              <Made
-                name={i < gateLit ? 'lantern-lit' : 'lantern-out'}
-                build={() => writeGlb(paperLantern(i < gateLit ? '#ff9a3d' : '#a49bb8').document('lantern'))}
-                material={i < gateLit ? 'lamp' : 'world'}
-                shadow={false}
-              />
-              {i < gateLit ? <Halo color="#ff9d42" at={[0, 0, 0]} width={dark ? 3 : 2} opacity={0.6} /> : null}
-            </ViroNode>
+          <Thing id="lantern-gate" at={ORIGIN} height={GATE_M} waits={false}>
+            <Made
+              name={`gate-${accent.slice(1)}`}
+              build={() => writeGlb(lanternGate(accent).document('gate'))}
+              waits={false}
+            />
+            {lamps.map((at, i) => (
+              <ViroNode key={i} position={at}>
+                <Made
+                  name={i < lit ? 'lantern-lit' : 'lantern-out'}
+                  build={() => writeGlb(paperLantern(i < lit ? '#ff9a3d' : '#a49bb8').document('lantern'))}
+                  material={i < lit ? 'lamp' : 'world'}
+                  shadow={false}
+                  waits={false}
+                />
+              </ViroNode>
+            ))}
+          </Thing>
+          {lamps.slice(0, lit).map((at, i) => (
+            <Halo key={i} color="#ffa94d" at={[at[0], at[1], at[2] + 0.1]} width={dark ? 3.4 : 2.4} opacity={0.75} />
           ))}
         </ViroNode>
       </ViroNode>
@@ -273,7 +304,14 @@ export function Props({
     ? near.split(',').map((i) => {
         const prop = props[Number(i)];
         return prop ? (
-          <Thing key={i} id={prop.id} at={[prop.pos.x, prop.y, -prop.pos.y]} yaw={prop.yaw} height={prop.size} />
+          <Thing
+            key={i}
+            id={prop.id}
+            at={[prop.pos.x, prop.y, -prop.pos.y]}
+            yaw={prop.yaw}
+            height={prop.size}
+            waits={false}
+          />
         ) : null;
       })
     : null;

@@ -141,11 +141,11 @@ export class Players {
     return { rev: row.rev, state: row.state, live: this.live.config };
   }
 
-  /** State of one player with the seeds of the next days. */
+  /** State of one player with the seeds of the days around today. */
   async load(playerId: string): Promise<PlayerResponse> {
     return this.base.db.tx(async (t) => {
       const row = await this.lockOne(t, playerId);
-      await this.refreshSeeds(t, row, Math.max(this.base.clock.now(), row.guard.at));
+      await this.refreshSeeds(t, row);
       if (row.changed || row.liveVersion !== this.live.version) {
         row.liveVersion = this.live.version;
         await this.save(t, row);
@@ -232,8 +232,9 @@ export class Players {
     return result.events;
   }
 
-  /** `day`: the moment whose neighbouring days the phone needs. Changes the state only when seeds are missing. */
-  async refreshSeeds(t: Tx, row: PlayerRow, now: number): Promise<void> {
+  /** Changes the state only when the seed of a day is missing. */
+  async refreshSeeds(t: Tx, row: PlayerRow): Promise<void> {
+    const now = Math.max(this.base.clock.now(), row.guard.at);
     const days = seedDays(dayKey({ now, tz: row.guard.tz }));
     if (days.every((d) => row.state.seeds[d] !== undefined)) return;
     this.give(row, { type: 'sys.seeds', seeds: await familySeeds(t, row.familyId, days) });

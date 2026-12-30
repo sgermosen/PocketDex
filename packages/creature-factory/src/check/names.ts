@@ -239,8 +239,10 @@ export class NameCheck {
       else this.#options(where, rest, part.shape ? SHAPE_WORDS[part.shape].args : {}, SURFACE, PLACE);
     }
     if (typeof part.out === 'string' && part.shape) this.#outline(where, part.out);
-    if (part.shape === 'slab' && part.out === 'moon')
+    if ((part.shape === 'slab' || part.shape === 'cutout') && part.out === 'moon')
       this.#error(`${where}: "moon" only works as paint; use the kit part "moon"`);
+    if (part.shape === 'slab' && part.out === 'puzzle')
+      this.#error(`${where}: a slab would fill the holes of a puzzle piece, take "shape": "cutout"`);
     this.#socket(where, part.on);
     if (top && kit?.ahead && part.at) {
       const turned = Array.isArray(part.rot) ? Number(part.rot[0]) : 0;

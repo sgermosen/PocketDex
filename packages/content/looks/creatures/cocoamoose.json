@@ -673,7 +673,7 @@
    "bone": "body"
   },
   {
-   "id": "ear",
+   "id": "handle",
    "mirror": true,
    "bone": "root",
    "shape": "loop",
