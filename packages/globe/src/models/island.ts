@@ -87,13 +87,20 @@ function profile(p: Palette, wide: number): Ring[] {
   ];
 }
 
+/** It comes up behind the raised edge. Far away no chunk is drawn, and a low camera would see a line of sky between the two. */
 function floor(mesh: Mesh, R: number, n: number, c: Colour): void {
   const middle = mesh.vertex(0, 0, FLOOR_Z, 0, 0, 1, c);
-  const edge = Array.from({ length: n }, (_, k) => {
-    const a = (k / n) * Math.PI * 2;
-    return mesh.vertex(Math.cos(a) * (R + 2), Math.sin(a) * (R + 2), FLOOR_Z, 0, 0, 1, c);
-  });
-  for (let k = 0; k < n; k++) mesh.triangle(middle, edge[k]!, edge[(k + 1) % n]!);
+  const circle = (r: number, z: number): number[] =>
+    Array.from({ length: n }, (_, k) => {
+      const a = (k / n) * Math.PI * 2;
+      return mesh.vertex(Math.cos(a) * r, Math.sin(a) * r, z, 0, 0, 1, c);
+    });
+  const [flat, high] = [circle(R - RIM_M - 1, FLOOR_Z), circle(R - RIM_M, -0.05)];
+  for (let k = 0; k < n; k++) {
+    const next = (k + 1) % n;
+    mesh.triangle(middle, flat[k]!, flat[next]!);
+    mesh.quad(flat[k]!, high[k]!, high[next]!, flat[next]!);
+  }
 }
 
 interface Slope {

@@ -7,11 +7,11 @@ import { compareLedger } from '../../src/services/ledger.ts';
 import { noticesOf } from '../friends/support.ts';
 import type { Phone } from '../support/phone.ts';
 import type { Colleague } from '../support/staff.ts';
-import { colleague, use } from '../support/staff.ts';
+import { colleague } from '../support/staff.ts';
 import { whileChanging } from '../support/waiting.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
-import { change, office, statuses } from './support.ts';
+import { change, office, signInAgain, statuses } from './support.ts';
 
 const { items, amount } = BALANCE.support;
 const REASON = 'Lost on the way home';
@@ -43,8 +43,6 @@ async function ask(to: Phone, grants: Grant[] = [{ type: 'pot' }], who = mia): P
   expect((await give(to, grants, who)).body).toEqual({ status: 'pending' });
   return (await waitingFor(to))[0]!.id;
 }
-const signInAgain = async ({ phone, email, password, code }: Colleague): Promise<Phone> =>
-  use(phone, await phone.ok('POST /admin/api/login', { body: { email, password, otp: code() } }));
 const linesAbout = (target: string) =>
   world.db.query<{ staff_id: string; action: string; detail: { reason: string; requestedBy?: string } }>(
     'SELECT staff_id, action, detail FROM audit WHERE target = $1 ORDER BY id',

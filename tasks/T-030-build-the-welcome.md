@@ -120,6 +120,9 @@ which question the door asks then is yours to decide (*early* fits, because it i
 - **A child who cannot read did not hear its new name** when the dice brought one, and not the last sentence of the first page (*Plumpo heard every word*). Both are said now, and a touch on the words of the page says what stands there
 - **On the most common phones the skins ended exactly at the edge**, five whole faces: nobody saw that there are three more, the darkest of all. A good part of the next face looks in at both ends now, on every phone from 320 to 440 points (the numbers in
   `LookPicker.tsx` were computed for all of them), and all six tabs lie side by side from 390 points on. The soft edges of a `Shelf` follow when a phone is turned or unfolded
+- **On an Android phone the first meeting could end in front of an empty meadow.** Such a phone loses the size of a view that has just come when something moves in the same moment (T-274, seen twice in the real app). Tried in the browser with nobody telling any size: the
+  pane of the ribbon never came, and nobody can go on without it, in no encounter either; in the first picture nobody said *Wake the light*. `meet/glass.ts`, `Lantern.tsx` and `TheKeeper.tsx` ask for their sizes now (`useSize`)
+- **With letters a third larger the first friend was 75 points small on the smallest phone**, below four lines of question. On low screens the question comes without its first sentence (`LOW` in `FirstMeeting.tsx`)
 - **Nobody who only hears the game knew where they were:** each of the seven scenes has a heading for screen readers now (`onboarding.scene.*`)
 - **A child who was awake before the globe (05:00 to 07:00) heard "The moon is up" and could only say "Good night".** `question.ts` knows three answers now: walk, late, early. And whoever touches *Let's go* in the minute in which it strikes eight hears it at the door, not after two thumbs were
   held for three heartbeats

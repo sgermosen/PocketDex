@@ -1,0 +1,68 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
+
+diff --git a/e2e/pairing.spec.ts b/e2e/pairing.spec.ts
+index ab7f29c05eae3dcef38b6a6cdede20c1ede1db7c..f112013d7d5b4f991f8733ffe90d25187f8d9e87 100644
+--- a/e2e/pairing.spec.ts
++++ b/e2e/pairing.spec.ts
+@@ -4,6 +4,7 @@ import { DEFAULT_AVATAR, FAMILY_CHAIRS, nickname, ONBOARDED_FLAG } from '@game/c
+ import type { Locator } from '@playwright/test';
+ import type { GameControls } from '../apps/mobile/src/debug/controls.ts';
+ import { LEGAL } from '../apps/mobile/src/generated/legal.ts';
++import { codeIn } from '../apps/mobile/src/services/scanner/read-code.ts';
+ import { front } from './support/everybody.ts';
+ import { addKid, inRealTime, pair, signUp } from './support/family.ts';
+ import { complaints, THUMB, torn, unreachable } from './support/friendly.ts';
+@@ -40,6 +41,24 @@ async function readAloud(game: Game): Promise<string> {
+   return letters!.replace(/[^A-Z0-9]/g, '');
+ }
+ const link = (code: string): string => `mirabrilla://join?code=${code}`;
++/** What another phone finds in the picture on this screen. An Android phone looks for it with the same lines (`codeIn`), again and again. */
++async function throughCamera(game: Game): Promise<string> {
++  const picture = game.page.getByRole('img', { name: 'The code as a picture' }).filter({ visible: true });
++  let found: string | null = null;
++  await expect(async () => {
++    const photo = (await picture.screenshot()).toString('base64');
++    const { data, ...size } = await game.page.evaluate(async (png) => {
++      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
++      const { width, height } = image;
++      const pen = new OffscreenCanvas(width, height).getContext('2d')!;
++      pen.drawImage(image, 0, 0);
++      return { data: pen.getImageData(0, 0, width, height).data, width, height };
++    }, photo);
++    found = codeIn({ data: Uint8Array.from(data), ...size });
++    expect(found).not.toBeNull();
++  }).toPass({ timeout: 30_000 });
++  return found!;
++}
+ /** The phone shows another app for so long, for example the mails, and then the game again. */
+ async function lookAway(game: Game, ms = 0): Promise<void> {
+   const show = (state: 'hidden' | 'visible'): Promise<void> =>
+@@ -224,6 +243,7 @@ test('two phones find each other through a picture', async ({ game: mum, another
+   await openPairing(mum);
+   await touch(mum, 'pairing-child');
+   const code = await readAloud(mum);
++  const picture = await throughCamera(mum);
+ 
+   // a phone that has just been unpacked: the second page of the game has a way in
+   const kid = await anotherPhone({ as: 'new' });
+@@ -249,9 +269,9 @@ test('two phones find each other through a picture', async ({ game: mum, another
+   await kid.do((g) => g.scan('https://example.com/cereals'));
+   await isSeen(kid, 'This is a different picture.');
+   await kid.picture('read-different', { also: ['small'] });
+-  await kid.do((g, text) => g.scan(text), link(code));
++  await kid.do((g, text) => g.scan(text), picture);
+ 
+-  // nobody has joined yet: the last touch belongs to a person
++  // nobody has joined yet: the last touch belongs to a person, who sees the letters of the first phone again
+   await isSeen(kid, 'Is this the code on the other phone?');
+   expect(await readAloud(kid)).toBe(code);
+   expect((await kid.state()).session.status).toBe('guest');
+@@ -583,6 +603,7 @@ test('two people with weak eyes find each other: the largest letters and big but
+   await expect(at(mum, 'pairing-letters')).toBeVisible();
+   await fits(mum, 'the code');
+   const code = await readAloud(mum);
++  expect(await throughCamera(mum)).toBe(link(code));
+ 
+   const kid = await anotherPhone({ age: 'kid', ...eyes });
+   await help(kid);

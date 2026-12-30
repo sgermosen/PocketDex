@@ -2,6 +2,7 @@
 import type { AdminRole, AdminSession, AuditRow, RouteBody } from '@game/core';
 import type { Answer, Phone } from '../support/phone.ts';
 import type { Colleague } from '../support/staff.ts';
+import { use } from '../support/staff.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
 
@@ -24,6 +25,9 @@ export const invite = (who: Colleague, email: string, role: AdminRole = 'viewer'
 
 export const signIn = (phone: Phone, email: string, password: string, otp?: string): Promise<Answer<AdminSession>> =>
   phone.call('POST /admin/api/login', { body: { email, password, ...(otp === undefined ? {} : { otp }) } });
+/** A session lasts a working day at most, so whoever is still here tomorrow comes in again. */
+export const signInAgain = async ({ phone, email, password, code }: Colleague): Promise<Phone> =>
+  use(phone, (await signIn(phone, email, password, code())).body);
 export const isIn = async (who: Colleague): Promise<boolean> =>
   (await who.phone.call('GET /admin/api/me')).status === 200;
 

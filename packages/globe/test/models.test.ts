@@ -19,7 +19,7 @@ import { groundOf } from '../src/map/ground.ts';
 import { buildChunk, islandModel } from '../src/models/build.ts';
 import { cellsOf } from '../src/models/plan.ts';
 import { patient, workedMs } from './clock.ts';
-import { partsOf, Surface, trianglesOf } from './surface.ts';
+import { isAnythingAt, partsOf, Surface, trianglesOf } from './surface.ts';
 import { makeTown, packsOf } from './town.ts';
 
 patient();
@@ -272,6 +272,19 @@ describe('the ground', () => {
 });
 
 describe('the hills outside', () => {
+  it.each([150, 800, 2000])('leave no line of sky above the ground, %i m away', (radiusM) => {
+    const island = islandModel(emptyGlobeMap({ ...GLOBE, radiusM }), theme);
+    // as high as the camera is that walks behind the keeper
+    for (const height of [2, 5, 9, 15]) {
+      const sky: number[] = [];
+      for (let depth = 0; depth < 4; depth += 0.05) {
+        const down = Math.atan((height + depth) / radiusM);
+        if (!isAnythingAt(island, { height, towards: 1 + height, down })) sky.push(depth);
+      }
+      expect(sky, `${height} m high`).toEqual([]);
+    }
+  });
+
   it.each([200, 215, 240, 800, 2000])('fit to a globe of %i m, whatever its salt is', (radiusM) => {
     const small = emptyGlobeMap({ ...GLOBE, radiusM });
     const reach = radiusM + hillsWidth(radiusM) * 1.1;

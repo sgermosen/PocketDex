@@ -20,7 +20,7 @@ export const placeGlobe = {
 
   here: {
     title: 'Here, where we are',
-    once: 'This phone looks once where it is, and then not again.',
+    once: 'This phone looks once where it is, and then not\u00a0again.',
     stays: 'What it finds out stays in it. The map opens there, and you choose the exact\u00a0spot.',
     look: 'Look once',
     looking: 'Looking…',

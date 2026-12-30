@@ -1,7 +1,7 @@
 /** Parcels: one of twelve pictures and perhaps a treat. Whoever cannot read sends one, and shakes another one open. */
 import type { EmoteId } from '@game/core';
 import { front } from './support/everybody.ts';
-import { addKid, becomeFriends, pair, signUp } from './support/family.ts';
+import { addKid, becomeFriends, pair, signUp, tremble } from './support/family.ts';
 import { unreachable } from './support/friendly.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
@@ -172,7 +172,9 @@ test('friends of other families: whom, what, and what happens when a friendship 
   await becomeFriends(dad, mum);
   await at(mum, `whom-${dadId}`).click();
   await at(mum, 'next').click();
-  await at(mum, 'next').click();
+  await tremble(at(mum, 'next'), 'give-treat');
+  await mum.page.waitForTimeout(900);
+  await expect(at(mum, 'send'), 'a second touch does not send what nobody has seen').toBeVisible();
   const list = '**/v1/friends';
   await mum.page.route(list, (route) => route.fulfill({ status: 503, json: { error: 'busy', message: 'made up' } }));
   await endFriendship(dad, me);

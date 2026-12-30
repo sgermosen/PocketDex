@@ -1,9 +1,9 @@
 /** Two people trade a Brumigo: both show one, both look, both nod, and for a child a grown-up of its family says yes. */
 import type { FriendInfo, OfferedCreature, TradeInfo } from '@game/core';
 import { DEFAULT_AVATAR } from '@game/core';
-import { addKid, becomeFriends, befriendOnServer, pair, signUp } from './support/family.ts';
+import { addKid, becomeFriends, befriendOnServer, pair, signUp, tremble } from './support/family.ts';
 import type { Game } from './support/game.ts';
-import { expect, test } from './support/game.ts';
+import { expect, SIZES, test } from './support/game.ts';
 
 type Pictures = NonNullable<Parameters<Game['picture']>[1]>;
 const ALL: Pictures = { also: ['small', 'tablet'] };
@@ -199,7 +199,14 @@ test('two grown-ups of two families trade, and no name of a Brumigo travels alon
   await show(dad, taken.uid);
   await nod(dad);
   await expect(at(mum, 'sentence')).toContainText('has nodded.');
+  // on a very small phone "Not this time" lies below "Not yet"
+  await mum.page.setViewportSize(SIZES.small);
+  await at(mum, 'nod').click();
+  await tremble(at(mum, 'dialog-no'));
+  await mum.page.waitForTimeout(500);
+  expect((await tables(mum))[0], 'whoever is not sure yet has not left').toMatchObject({ status: 'answered' });
   await nod(mum);
+  await mum.page.setViewportSize(SIZES.phone);
   // both are grown up: nobody else has to be asked
   await expect(at(mum, 'look')).toBeVisible();
   await expect(at(dad, 'look')).toBeVisible();
@@ -217,9 +224,7 @@ test('two children ask, and each of them gets an own answer', async ({ game: mum
   await pair(kid, await addKid(mum, { name: 'Brave Lantern' }));
   await signUp(dad);
   const [given, taken] = [await befriendOnServer(kid), await befriendOnServer(mum)];
-  // one question about a friend, and one about a trade
-  const code = await dad.do((g) => g.stores.session.getState().friendCode!);
-  await kid.do((g, code) => g.services.net.call('POST /v1/friends', { body: { code } }), code);
+  // one question about a trade, and one about a friend
   const id = await kid.do(
     async (g, [to, giveUid]) => (await g.services.net.call('POST /v1/trades', { body: { to, giveUid } })).id,
     [await mum.do((g) => g.state().session.playerId!), given.uid] as const,
@@ -236,15 +241,19 @@ test('two children ask, and each of them gets an own answer', async ({ game: mum
     [id, taken.uid] as const,
   );
 
+  const code = await dad.do((g) => g.stores.session.getState().friendCode!);
+  await kid.do((g, code) => g.services.net.call('POST /v1/friends', { body: { code } }), code);
+
   await openQuestions(mum);
   const questions = mum.page.getByTestId(/^question-/);
   await expect(questions).toHaveCount(2);
-  await expect(questions.nth(0)).toContainText('would like to be friends with');
-  await expect(questions.nth(0).getByTestId('know')).toBeVisible();
-  await expect(questions.nth(1)).toContainText('would like to trade with\u00a0you');
+  await expect(questions.nth(0)).toContainText('would like to trade with\u00a0you');
+  await expect(questions.nth(1)).toContainText('would like to be friends with');
+  await expect(questions.nth(1).getByTestId('know')).toBeVisible();
   await mum.picture('two-questions', ALL);
-  await questions.nth(1).getByTestId(/^yes-/).click();
-  await expect(mum.page.getByTestId(/^said-yes-/)).toBeVisible();
+  // the card gets lower with its answer, and the other one comes up below the same finger
+  const yes = questions.nth(0).getByTestId(/^yes-/);
+  await tremble(yes, (await yes.getAttribute('data-testid'))!.replace('yes-', 'said-yes-'));
   await expect(questions, 'the other one is not answered along with it').toHaveCount(1);
   await questions.getByTestId(/^no-/).click();
   await expect(mum.page.getByTestId(/^said-no-/)).toBeVisible();

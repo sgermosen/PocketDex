@@ -161,7 +161,7 @@ With parameters: `export function SpeciesScreen({ params }: { params: Screens['s
 - **What nobody can see goes to sleep:** state and scrolling stay, effects are cleaned up and run again when it wakes. So an effect can run many times. Work that must happen once belongs into a handler.
   A screen under a sheet stays awake: `useInFront()` is false then.
 - Only a part of your screen has to wait, for example a game while somebody walks on: put `<Covered on={waits}>` (`src/nav/Covered.tsx`) around it. It keeps what was done, nobody sees or touches it, and `useInFront()` is false in it.
-- **What has just come to the front takes no touch in the first 0.4 seconds after its first picture**, a page as well as a sheet or a question: children touch everything twice, and the second one would hit what nobody has seen yet. You do nothing for it. Inside of your
+- **What has just come to the front takes no touch in the first 0.4 seconds after its first picture**, a page as well as a sheet or a question, and also the page below a question that has just been answered: children touch everything twice, and the second one would hit what nobody has seen yet. You do nothing for it. Inside of your
   own page it is your matter: a big step must not turn into another one under the same finger. `<FirstMoments key={step} />` as the last child does it. After a game fingers play on for a second or two, so what follows it takes a touch only
   when its best part has been seen: 1.2 seconds in the encounter (`Onward.tsx`).
 - **A full screen glides in from 20 points below.** Whoever measures a place in the window (`measureInWindow`) before it stands still gets a wrong one: wait for `useArrived()`.
@@ -493,6 +493,8 @@ counts days or reads `BALANCE` into a second file, as `features/settings/mishaps
 More phones: `test('...', async ({ game: mum, anotherPhone }) => { const kid = await anotherPhone({ age: 'kid' }); ...`. A family with an account: `signUp(mum)`, `await pair(kid, await addKid(mum))`, `joinAsGrownUp(mum, dad)` from
 `e2e/support/family.ts`. `signUp(mum, { confirmed: false })` leaves the letter unopened, `confirm(mum, email)` opens it later: in between there is no child, no code and no purchase. **Phones with an account live in the real time** (`inRealTime`),
 because the server refuses what is older than a week. So a real festival may be on, and `setTime` back to May would throw away in silence what the phone does. Every error in the console fails the test. Test every state of section 13 that your screen can have.
+From the same file: `becomeFriends(mum, dad)` for two families who know each other, `befriendOnServer(game)` for a Brumigo that may be traded, and **`tremble(control, 'mark-of-what-comes')`** touches a button and then the same place again in every picture of the next third of a second. Play it wherever one page of
+yours takes the place of another one.
 
 Weeks of walking in one line, for guests, from `e2e/support/journey.ts`: `await makeFriends(game, ['fortling', 'plumpo'])`, `await goToStage(game, 'ch-04', { ready: true })` stands in front of its Cheer-Off, `await winCheerOff(game, 'ch-04')`.
 

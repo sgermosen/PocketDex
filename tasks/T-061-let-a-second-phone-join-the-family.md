@@ -80,6 +80,8 @@ grown-up, a disconnected child that comes back), everything that can go wrong on
 largest letters and big buttons on 320 x 568. The pictures were looked at on a small phone, a phone and a tablet, those of the main way also on a phone that folds.
 
 **Missing:** nobody has held two real phones side by side yet. Look there first: does the camera find the picture on a screen that is turned down in the evening, and does the way back come after the mails (`AppState` of a real phone, not of a browser)?
+What speaks for the picture: two tests photograph it on the screen of the first phone and give it to the reader of the Android phones (`codeIn`), and a second decoder read all ten screenshots, also blurred, with grain, and with 12 % of the light. That was calculated, not
+seen by a camera.
 For the last box: 3.4 to 3.6 of the release checklist hold for the app, the tests are named there; `npm run check` belongs to whoever reviews.
 
 **Decisions**

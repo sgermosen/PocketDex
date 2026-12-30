@@ -89,6 +89,7 @@ app with accounts. Whoever can read the letters of an address owns the account: 
 **The documents say it:** `delete-your-account.md` in both languages, DATA_MAP, COMPLIANCE (G3 and G7 closed), checklist 3.7 and 10.3, SECURITY section 2, DEPLOYMENT 3.6 and 6.4, `.env.example`, `infra/production.env.example`, `apps/server/README.md`.
 Twenty-six lines were broken on purpose, one after the other (who gets the letter, when, how often, whose child, how long, the limits, the locks, what a page does by itself): a test noticed each of them.
 **Missing:** a look at everything by somebody who has not built it. And one half sentence of text 3 is not true before T-068 is done: *"The child can go on playing on the phone, without an account"* (without it the phone gets no new days).
+**Worth a thought:** text 3 says *"or simply answer this email"*, and that answer goes to `MAIL_FROM`. So `docs/DEPLOYMENT.md` 3.6 and `infra/production.env.example` ask for a mailbox there that somebody reads. A `Reply-To` with `PRIVACY_EMAIL` would make the promise true by itself (`config.ts` joins the four values of the operator into one text today, `overSmtp` in `mail/index.ts` would send it).
 **Next step:** the attack: try to delete somebody else's child or account, and to find out whether an address is known.
 
 **Decided while building:**

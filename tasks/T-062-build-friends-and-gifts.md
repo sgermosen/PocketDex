@@ -118,6 +118,8 @@ touch; all twelve pictures are seen at once on a phone of 360 x 640; the own car
 - A refusal while scanning takes the place of the hint below the window: always visible, and nothing jumps.
 - **Whoever was chosen may leave the table while the parcel is packed.** The first page comes back then, and it stays: `<PeoplePicker>` chooses the only one who is left by itself, and before 07:45 the parcel for dad went on to the aunt without a word. Now everybody sees whose face hangs on it before
   the next step (`choose` in `GiveGift.tsx`, played in `e2e/gifts.spec.ts`, "friends of other families"). What was chosen stays in the box.
+- **A second touch never does something that nobody has seen:** each screen here has pages that take each other's place, and *Only the picture* (which sends the parcel) lies where *Next* was. `<FirstMoments key={page}>` at the end of `GiveGift`, `OpenParcel`, `FindFriend`, `FriendsScreen` and `ChildFriends` catches
+  what a quick or trembling finger does in the first 0.4 seconds. `tremble()` in `e2e/support/family.ts` plays such a hand.
 - **Questions stay in the order in which they came** (`sorted` in `friends.ts`; the server tells them in this order), everybody else sits by name: a new question that pushes the first one down would get a *Yes, please* that was meant for somebody else.
 - **Whoever asks comes first:** while a question waits on the page, *Find somebody you know* is paper-coloured. A page has only one next step.
 - **Phones of 360 points** are the most common ones with Android, and no size of the tests has them. The own card is computed from the width (picture 53 % of it, the name keeps its room beside it), and below 700 points of height the picture is 148 points, so that the friends below it are seen.
