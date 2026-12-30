@@ -112,7 +112,7 @@ Full screen, creature in the middle, everything else at the edges. Music gets it
 
 ## 10. Together · `family`, `friends`, `trades`, `gifts`, `festival`, `quests`
 
-- `family`: the kitchen table with every member's keeper. In the middle the family jar of this week: everybody's metres or helped creatures fill it together. Buttons: gift, trade, Cheer-Off, friends.
+- `family`: the kitchen table with every member's keeper. In the middle the family jar: everybody's metres or helped creatures fill it together, and it waits until it is full. Buttons: gift, trade, Cheer-Off, friends.
   A guest sees the table with empty chairs and an envelope for the grown-up.
 - `gifts`: choose somebody, one picture message, one treat. Opening: a paper parcel that must be shaken twice.
 - `trades`: two hands with a creature each. Both see the same screen. Steps as four lights: show, answer, both nod, grown-up nods. No value, no "good deal" sign.

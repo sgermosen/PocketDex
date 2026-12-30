@@ -75,8 +75,8 @@ jar of the daughter, on every phone, without anybody doing anything for it. The 
 - [ ] `npm run status -- --details` no longer names the route, and `npm run check` is green
 
 ## Where it stands
-In work since 2026-12-30 02:22. **Works:** steps 1 to 6: the rules (`family-quest.ts`, also what the route answers: `familyQuestInfo`), `services/family-news.ts` and all its callers, `LiveStore.contentIn`, the route, `test/family-jar.test.ts` in memory. `npm run simulate` printed the same lines before and after (both runs from one copy of the
-checkout, with and without the change). **Missing:** the run on a real PostgreSQL, the documents (step 7), `FAMILIES=200`. The very next step: `TEST_DATABASE_URL=... npx vitest run --project server family-jar`.
+In work since 2026-12-30 02:22. **Works:** steps 1 to 6: the rules (`family-quest.ts`, also what the route answers: `familyQuestInfo`), `services/family-news.ts` and all its callers, `LiveStore.contentIn`, the route, `test/family-jar.test.ts` in memory and on a real PostgreSQL. `npm run simulate` printed the same lines before and after (both runs from one copy of the
+checkout, with and without the change). **Missing:** the documents (step 7), `FAMILIES=200`, all server tests once more together. The very next step: README, `docs/UX_BLUEPRINT.md` line 115, `docs/legal/DATA_MAP.md`.
 
 **Decisions, each with its reason**
 - **Only the same quest adds up**: the share of a member counts when number *and* id of the quest are the same. `familyQuest` is `pool[number % pool.length]`, so after a release with one more family quest the same number means another quest, and metres would fill a jar of Brumigos for nothing.
@@ -86,4 +86,8 @@ checkout, with and without the change). **Missing:** the run on a real PostgreSQ
   (`packages/core/src/rules/quest-board.ts`, not in the list above, nobody works on it) hands the old one over when the family is one number further: the family only goes on when the jar was full. This follows from the data alone, so it also heals after a crash.
 - **A guest never brings a family quest along when somebody in the family has one.** An honest guest at quest 5, or a forged one at 10,000, would otherwise move the whole family on and wipe the running jar.
 - The rule how full the jar is and who counts lives once, in `family-quest.ts`; `familyNews` and the route both use it.
+- **The deletion of a family locks its players by id first** (`Farewell.eraseFamily`). A `DELETE` takes them as they lie on the disk, and a `look` at the same moment waited in a circle with it: seen on the real PostgreSQL, a test holds it now. The database resolves such a circle after a second, but nobody has to wait for that.
+- **News does not bring back what was deleted.** Every save wrote the numbers of the last day again, also for a child who has been away for months, so `look` would have undone the 90 days of `player_days` with every walk of the mother. `DayBook.record` (`services/day-book.ts`, `players.ts`, not in the list above, nobody works on them) now only writes a day that has changed.
+- **The route shows everybody in the order of the family**, with 0 for whoever did nothing yet, and says nothing else about it: the screen (T-060) must not make a ranking or a gap of it.
+- `contentIn` keeps a language only as long as the version of the live settings lives. A language that we do not have gets English, like in the app.
 - `familyNews(members, content?)`: the content says which quest somebody gets who is moved to another number, because after a release that can be another one than the family has. Without it (simulation, older tests) it is the one of whoever is furthest.

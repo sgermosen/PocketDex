@@ -72,4 +72,11 @@ phone.** Whoever does not want to give a position finds the town in a list. Whoe
 - [ ] All states were looked at in both languages at 320 and 390 points and on a tablet; `npm run check` is green.
 
 ## Where it stands
-Just started.
+**In work (lane "place", 30 December 2026).** Order: store, `placing.ts`, words, the map, the pages, the copy, taking the globe away, pictures, browser test, documents.
+
+**The very next step:** step 1, the store: `placeGlobe({ center, radiusM, salt? })` and `lookAround()`.
+
+What was decided, and why:
+- **"The middle has not moved" means less than one metre.** The share code rounds to a centimetre and an arrow there and back again leaves a few millimetres; one point on the smallest map is 1.6 m. The exact old middle is kept then, so that the other phones stay in the same world.
+- **The map lies on a plane that does not move, and only the window travels over it.** A new picture of the map is laid down at its own place on that plane, so nothing has to jump back to zero when a finger lets go (step 6 wanted that "in the same frame").
+- **The map is painted once into a picture that is larger than its window, and only the picture is moved.** A square of a town has up to 50,000 houses with 270,000 corners; drawing those paths again for every frame is too much for a cheap phone.

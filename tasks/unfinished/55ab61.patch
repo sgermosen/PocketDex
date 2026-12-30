@@ -1,0 +1,170 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
+
+diff --git a/apps/mobile/src/contracts/state.ts b/apps/mobile/src/contracts/state.ts
+index 664c4b7f0532e8b9a3bd48cb6c03d94812c2398d..e840ccf5dff155e2c63fd6e164a43070bc0162fa 100644
+--- a/apps/mobile/src/contracts/state.ts
++++ b/apps/mobile/src/contracts/state.ts
+@@ -1,12 +1,14 @@
+ /** The five stores of the app. Screens read them with selectors and call their actions; they never write them directly. */
+ import type {
+   ApprovalInfo,
++  AtlasPack,
+   Command,
+   EmoteId,
+   FamilyInfo,
+   GameContent,
+   GameErrorCode,
+   GameEvent,
++  LatLng,
+   Match,
+   MatchAction,
+   MatchEvent,
+@@ -76,10 +78,17 @@ export interface DeviceStore {
+   region: 'none' | 'loading' | 'ready' | 'missing';
+   /**
+    * Tells the engine the flavour, saves the place and loads its region packs. Grown-ups only: throws while the parent
+-   * area is closed. Rejects with the refused Result (`dailyCap`) when the globe has moved often enough today: nothing
+-   * has changed then. Rejects with a NetError when the map could not be loaded; the globe is placed all the same.
++   * area is closed. Only the globe of another phone brings its `salt` along; otherwise the old one stays as long as the
++   * middle has not moved, and a new place gets a new one. Rejects with the refused Result (`dailyCap`) when the globe has
++   * moved often enough today: nothing has changed then. Rejects with a NetError when the map could not be loaded; the
++   * globe is placed all the same.
+    */
+-  placeGlobe(globe: PlacedGlobe): Promise<void>;
++  placeGlobe(place: { center: LatLng; radiusM: number; salt?: string }): Promise<void>;
++  /**
++   * The map of one square ('12/x/y', see atlasPacks), for looking around before the globe stands. It comes from the phone
++   * when it is there and otherwise from the server, and nothing is kept. Takes no position, so none can get lost.
++   */
++  lookAround(square: string): Promise<AtlasPack>;
+   removeGlobe(): Promise<void>;
+   /** Until this time the parent area stays open. */
+   parentUntil: number;
+diff --git a/apps/mobile/src/state/device.ts b/apps/mobile/src/state/device.ts
+index 23765ef13963c1de52b3243b83ee73cf5abfc53a..de3777e5eaeca81d95a8bfab7590ae887d3bcb93 100644
+--- a/apps/mobile/src/state/device.ts
++++ b/apps/mobile/src/state/device.ts
+@@ -1,7 +1,8 @@
+ /** What belongs to this phone and never leaves it: settings, the placed globe and the open door to the parent area. */
+-import type { AtlasPack } from '@game/core';
++import type { AtlasPack, LatLng } from '@game/core';
++import { project } from '@game/core';
+ import type { PlacedGlobe } from '@game/globe';
+-import { flavourOf } from '@game/globe';
++import { flavourOf, newSalt } from '@game/globe';
+ import { languageOf, pickLocale } from '@game/i18n';
+ import type { StoreApi } from 'zustand/vanilla';
+ import { createStore } from 'zustand/vanilla';
+@@ -14,6 +15,8 @@ import type { Regions } from './regions.ts';
+ const SETTINGS = 'settings';
+ /** Long enough to look around in the parent area, short enough that a child who gets the phone back is outside. */
+ const PARENT_MS = 5 * 60_000;
++/** Closer than this it is the same middle: the code for the other phones rounds, and so does every way there and back. */
++const SAME_PLACE_M = 1;
+ 
+ export const DEFAULT_SETTINGS: DeviceSettings = {
+   locale: 'auto',
+@@ -33,6 +36,8 @@ export interface DeviceDeps {
+   game: StoreApi<GameStore>;
+   regions: Regions;
+   isKid(): boolean;
++  /** Bytes that nobody can guess. */
++  random(n: number): Uint8Array;
+   /** Tells everything that speaks: services and content. */
+   speak(locale: string): void;
+ }
+@@ -57,7 +62,12 @@ const isGlobe = (v: unknown): v is PlacedGlobe => {
+   );
+ };
+ 
+-export function createDeviceStore({ services, game, regions, isKid, speak }: DeviceDeps): Device {
++const isSamePlace = (a: LatLng, b: LatLng): boolean => {
++  const { x, y } = project(a, b);
++  return Math.hypot(x, y) < SAME_PLACE_M;
++};
++
++export function createDeviceStore({ services, game, regions, isKid, random, speak }: DeviceDeps): Device {
+   const maps = createListeners<[PlacedGlobe | null, AtlasPack[]]>();
+   const now = (): number => services.clock.now();
+ 
+@@ -126,8 +136,13 @@ export function createDeviceStore({ services, game, regions, isKid, speak }: Dev
+         run({ type: 'profile.update', patch: { locale } });
+       }
+     },
+-    async placeGlobe(globe) {
++    async placeGlobe({ center, radiusM, salt }) {
+       if (!isOpen()) throw new Error('Only a grown-up places the globe: call askGrownUp() first');
++      const old = get().globe;
++      const globe: PlacedGlobe =
++        !salt && old && isSamePlace(old.center, center)
++          ? { ...old, radiusM }
++          : { center, radiusM, salt: salt ?? newSalt(random) };
+       // first of all: the map must not move while the creatures stay where they were
+       const moved = game.getState().run({ type: 'globe.place', flavour: flavourOf(globe.center) });
+       if (!moved.ok && moved.error === 'dailyCap') throw moved;
+@@ -137,6 +152,7 @@ export function createDeviceStore({ services, game, regions, isKid, speak }: Dev
+       maps.emit(globe, []);
+       await loadRegions();
+     },
++    lookAround: (square) => regions.look(square),
+     async removeGlobe() {
+       set({ globe: null, region: 'none' });
+       maps.emit(null, []);
+diff --git a/apps/mobile/src/state/index.ts b/apps/mobile/src/state/index.ts
+index a81d86622e0320bc79a2434b57c0e8f258d2405e..c4c6759ccfaa4e5e070de5ef3888afd95b6683d0 100644
+--- a/apps/mobile/src/state/index.ts
++++ b/apps/mobile/src/state/index.ts
+@@ -60,6 +60,7 @@ const device = createDeviceStore({
+   game: game.store,
+   regions,
+   isKid,
++  random: (n) => backstage.random(n),
+   speak(locale) {
+     speak(locale);
+     game.speak(languageOf(locale));
+diff --git a/apps/mobile/src/state/regions.ts b/apps/mobile/src/state/regions.ts
+index f06d01d9ad4475af3499cc6ef58b710cd86953be..353f1f4e1e0e727d585f41958158a054cd849e7d 100644
+--- a/apps/mobile/src/state/regions.ts
++++ b/apps/mobile/src/state/regions.ts
+@@ -11,6 +11,8 @@ import { regionKey, regionListKey } from '../services/shared/keys.ts';
+ export interface Regions {
+   /** Everything that the globe needs, from the phone or from the server. */
+   load(globe: PlacedGlobe): Promise<AtlasPack[]>;
++  /** One square, for looking around before the globe stands. Nothing is kept: the phone does not know later where somebody has looked. */
++  look(id: string): Promise<AtlasPack>;
+   forget(): Promise<void>;
+ }
+ 
+@@ -21,12 +23,20 @@ export function createRegions(local: () => LocalStorage, net: () => NetService):
+     return regionKey(x!, y!);
+   };
+ 
+-  async function pack(id: string): Promise<AtlasPack> {
+-    const kept = await local().get<AtlasPack>(keyOf(id));
+-    if (kept?.id === id) return kept;
++  async function kept(id: string): Promise<AtlasPack | null> {
++    const pack = await local().get<AtlasPack>(keyOf(id));
++    return pack?.id === id ? pack : null;
++  }
++  async function fetched(id: string): Promise<AtlasPack> {
+     const [, x, y] = id.split('/') as [string, string, string];
+     const fresh = await net().call('GET /v1/atlas/12/:x/:y', { params: { x, y } });
+     if (fresh.id !== id) throw new Error('The server has sent another region');
++    return fresh;
++  }
++  async function pack(id: string): Promise<AtlasPack> {
++    const old = await kept(id);
++    if (old) return old;
++    const fresh = await fetched(id);
+     await local().set(regionListKey, [...new Set([...(await known()), id])]);
+     await local().set(keyOf(id), fresh);
+     return fresh;
+@@ -42,6 +52,7 @@ export function createRegions(local: () => LocalStorage, net: () => NetService):
+       if (old.length) await local().set(regionListKey, needed);
+       return packs;
+     },
++    look: async (id) => (await kept(id)) ?? fetched(id),
+     async forget() {
+       for (const id of await known()) await local().remove(keyOf(id));
+       await local().remove(regionListKey);

@@ -8,7 +8,7 @@ import type { Colleague } from '../support/staff.ts';
 import { codeNow, colleague, invited, use } from '../support/staff.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
-import { signIn as enter, statuses } from './support.ts';
+import { change, signIn as enter, statuses } from './support.ts';
 
 let world: World;
 beforeAll(async () => {
@@ -161,7 +161,7 @@ describe('a code', () => {
     const mia = await colleague(world, 'viewer');
     const { secret } = await mia.phone.ok('POST /admin/api/otp/setup');
     const { recoveryCodes } = await mia.phone.ok('POST /admin/api/otp/confirm', {
-      body: { otp: codeNow(world, secret) },
+      body: { otp: codeNow(world, secret), password: mia.password },
     });
     expect(new Set(recoveryCodes).size).toBe(10);
     for (const code of recoveryCodes) expect(code).toMatch(/^[B-Z2-9]{5}-[B-Z2-9]{5}$/);
@@ -180,7 +180,9 @@ describe('a code', () => {
     // new ones replace the old ones
     const phone = use(world.phone(), (await signIn({ ...mia, otp: third })).body);
     const again = await phone.ok('POST /admin/api/otp/setup');
-    await phone.ok('POST /admin/api/otp/confirm', { body: { otp: codeNow(world, again.secret) } });
+    await phone.ok('POST /admin/api/otp/confirm', {
+      body: { otp: codeNow(world, again.secret), password: mia.password },
+    });
     expect(await signIn({ ...mia, otp: recoveryCodes[6] })).toMatchObject(wrong);
     // nothing of them can be read in the database
     const [row] = await world.db.query<{ recovery: string[] }>('SELECT recovery FROM staff WHERE id = $1', [mia.id]);
@@ -190,7 +192,8 @@ describe('a code', () => {
 });
 
 describe('another app', () => {
-  const link = (who: Colleague, otp: string) => who.phone.call('POST /admin/api/otp/confirm', { body: { otp } });
+  const link = (who: Colleague, otp: string) =>
+    who.phone.call('POST /admin/api/otp/confirm', { body: { otp, password: who.password } });
 
   it('counts from its first code on, and until then the old one does', async () => {
     const mia = await colleague(world, 'viewer');
@@ -299,13 +302,12 @@ describe('a session', () => {
 
   it('that an owner is just ending cannot save a password of its own any more', async () => {
     const [boss, mia] = [await colleague(world, 'owner'), await colleague(world, 'viewer')];
-    const { passwords, staff } = world.services;
+    const { passwords } = world.services;
     const hash = passwords.hash.bind(passwords);
-    const by = { id: '', staffId: boss.id, email: boss.email, role: 'owner' } as const;
     let given = '';
     // the current password was right; now the owner is quicker than the slow hash of the next one
     vi.spyOn(passwords, 'hash').mockImplementationOnce(async (next) => {
-      given = (await staff.change(by, mia.id, { newPassword: true })).oneTimePassword ?? '';
+      given = (await change(boss, mia.id, { newPassword: true })).body.oneTimePassword ?? '';
       return hash(next);
     });
     const next = 'another good sentence';
@@ -321,18 +323,17 @@ describe('a session', () => {
 
   it('does not begin when something has changed while the password was checked', async () => {
     const boss = await colleague(world, 'owner');
-    const { passwords, staff } = world.services;
+    const { passwords } = world.services;
     const verify = passwords.verify.bind(passwords);
-    const by = { id: '', staffId: boss.id, email: boss.email, role: 'owner' } as const;
-    for (const change of [{ newPassword: true }, { resetOtp: true }, { disabled: true }]) {
+    for (const quicker of [{ newPassword: true }, { resetOtp: true }, { disabled: true }]) {
       const mia = await colleague(world, 'viewer');
       const otp = mia.code();
       vi.spyOn(passwords, 'verify').mockImplementationOnce(async (...typed) => {
         const right = await verify(...typed);
-        await staff.change(by, mia.id, change);
+        expect((await change(boss, mia.id, quicker)).status).toBe(200);
         return right;
       });
-      expect(await signIn({ ...mia, otp }), Object.keys(change)[0]).toMatchObject(wrong);
+      expect(await signIn({ ...mia, otp }), Object.keys(quicker)[0]).toMatchObject(wrong);
       expect(await sessionsOf(mia.id)).toBe(0);
     }
     vi.restoreAllMocks();

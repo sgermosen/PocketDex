@@ -100,5 +100,8 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 - *The story of the evening is chosen in `useRecap`, after the walk has ended*: the last steps can still clear a stage. It is chosen once, so the card stays while its story is told.
 - *The card is there from the start but silent until it is in the middle* (`Speaker silent`), instead of being mounted late (step 6): otherwise the cards and the camera would jump.
 - *On the card the title stands beside the speaker and the bubble has the whole width* (`Speaker title`): beside the portrait the longest lines were eight rows high on a small phone, and Home would have been pushed away.
+- *When there is not enough room, the cards at the fire give way, and never Home or the arrows.* On the smallest phone with large letters the longest story (`bw-07` in Spanish) pushed half of Home off the screen, with the largest letters all of it: nobody
+  would have found the way home. Now the footer of `OnStage` can shrink, and a card of the `Swiper` scrolls inside with soft edges. `homeIsTheBiggest` in `e2e/support/campfire.ts` also asks that Home is on the screen as a whole.
+- *All cards at the fire stand on the same line*, right above the arrows. In the browser the lower ones hung at the top of their row, with a hole below them.
 - *A voice stops only itself.* `say()` gives back a function that stops its own line. Before, a screen that fell asleep silenced the one that had just come.
 - *No wish for music*: what played before plays on.
