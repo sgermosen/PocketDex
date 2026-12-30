@@ -1,6 +1,6 @@
 import type { EmoteId } from '@game/core';
 import { EMOTES } from '@game/core';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
@@ -35,6 +35,7 @@ const JUST_OPEN_MS = 450;
 export function useTray(): { open: boolean; toggle(): void; close(): void } {
   const [open, setOpen] = useState(false);
   const since = useRef(0);
+  const close = useCallback(() => setOpen(false), []);
   return {
     open,
     toggle() {
@@ -43,7 +44,7 @@ export function useTray(): { open: boolean; toggle(): void; close(): void } {
       since.current = now;
       setOpen(!open);
     },
-    close: () => setOpen(false),
+    close,
   };
 }
 

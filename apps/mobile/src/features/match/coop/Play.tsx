@@ -23,7 +23,7 @@ import { tellListener, useAloud, useForeground, useHint, useSteady } from '../us
 import { heardOf, wordsOf } from '../words.ts';
 import type { Sent } from './Bubble.tsx';
 import { Bubble } from './Bubble.tsx';
-import { EmoteButton, EmoteGrid, EmoteTray, useSending } from './EmoteTray.tsx';
+import { EmoteButton, EmoteGrid, EmoteTray, useSending, useTray } from './EmoteTray.tsx';
 import { Others } from './Others.tsx';
 import { beside, onRugs } from './people.ts';
 import type { CheerOffOf, Line } from './room.ts';
@@ -136,13 +136,13 @@ export function Play({ start, stage: here, content, others, me, emotes, line, as
   const [top, setTop] = useState(0);
   const [under, setUnder] = useState(0);
   const { rests: sendingRests, send } = useSending();
-  const [pictures, setPictures] = useState(false);
+  const { open: pictures, toggle, close } = useTray();
   const face = low ? 32 : 44;
   // on a low phone the pictures lie over the toys, and a wind does not wait for them
   const guards = lane.phase === 'guard' && !waits;
   useEffect(() => {
-    if (low && guards) setPictures(false);
-  }, [low, guards]);
+    if (low && guards) close();
+  }, [low, guards, close]);
   const instead = line === 'away' || rests;
   const below = instead && under ? under : belowOf(insets.bottom) + row + plateOf(low) + SPACE.small;
   // the faces of the others hang below the plate of the guest
@@ -227,7 +227,7 @@ export function Play({ start, stage: here, content, others, me, emotes, line, as
       {instead ? null : (
         <View style={[styles.mine, { bottom: below + 48 }]} pointerEvents="box-none">
           <Bubble sent={me ? emotes[me] : undefined} size={56} style={styles.own} />
-          <EmoteButton open={pictures} rests={sendingRests} onPress={() => setPictures(!pictures)} />
+          <EmoteButton open={pictures} rests={sendingRests} onPress={toggle} />
         </View>
       )}
       {pictures && !instead ? (
@@ -237,7 +237,7 @@ export function Play({ start, stage: here, content, others, me, emotes, line, as
         >
           <EmoteTray
             onSend={(id) => {
-              setPictures(false);
+              close();
               send(id);
             }}
           />
