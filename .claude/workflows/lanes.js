@@ -33,7 +33,7 @@ WORKING TOGETHER
 
 THE MACHINE belongs to all of you: think first, then run once.
 - Heavy commands wait for their turn: node tools/turn.mjs <command> (give your shell tool ten minutes). Never more than one of your own at a time, never "npm run check" or a whole test suite before the very end.
-- Unit tests: npx vitest run --project <mobile|server|core|tools|content> <pattern> --maxWorkers=2. Types: npm run typecheck -- mobile. Lint of your own files: npx biome check --write <your files>.
+- Unit tests: npx vitest run --project <mobile|server|core|tools|content> <pattern> --maxWorkers=2. Types: npm run typecheck -- mobile. Lint of your own files: npx @biomejs/biome check --write <your files>.
 - Browser tests: E2E_PORT=<your port> node tools/turn.mjs npm run e2e -- <file> -g "<words in the title>". Scratch tests are named e2e/zz-<task>-*.spec.ts: they are never saved, and you delete them before you finish.
 - QUICKER when many wait: npm run look -- <file> -g "<words in the titles>", in the background. It plays them on a machine of GitHub within 3 to 15 minutes, says what they said and brings all pictures back. It plays what was saved, so a file with type errors is not in it. Scratch tests travel when they are named e2e/try-*.spec.ts.
 - Pictures are in .shots/<file>/. Write the test for ALL states of a screen, take all pictures in one run, look at every one of them, repair everything in one go, then run again. Read, write and reason while you wait.

@@ -1,6 +1,6 @@
 /**
  * Finds what our documents promise and the repository does not have: links and their headings, `npm run` commands, and
- * paths in backticks. `npm test` does the same.
+ * paths in backticks. And commands that would fetch the program of a stranger. `npm test` does the same.
  *   node tools/documents.mjs      looks at every document and says what is wrong, with file and line
  */
 import { existsSync, readFileSync } from 'node:fs';
@@ -23,6 +23,9 @@ const CODE = /(?<!`)(`+)(?!`)((?:(?!\n\s*\n)[\s\S])+?)(?<!`)\1(?!`)/g;
 const LINK = /\]\(\s*([^)\s]+)|^\[[^\]]+\]:\s+(\S+)/gm;
 /** The words behind it are only looked at, not taken: the same line may hold another command. */
 const COMMAND = /\bnpm run\s(?=([^\n`|;&]*))/g;
+/** Before `npm ci`, npx asks the internet for a package with this name, and under these two lives somebody else. Behind them: what we mean. */
+const STRANGERS = { biome: 'npx @biomejs/biome', tsc: 'npm run typecheck' };
+const FETCHED = /\bnpx (?:-\S+ )*(biome|tsc)\b/g;
 /** What may stand behind a name: the end of a sentence, of a bracket, of a quotation or of a folder. */
 const BEHIND = /[.,:;!?)"'/]+$/;
 
@@ -135,6 +138,8 @@ export function documentProblems({ files, read, exists, ignored, scripts }) {
       else if (place && path.endsWith('.md') && !placesOf(path).has(place))
         bad(at, `${path} has no heading "#${place}"`);
     }
+    for (const { index, 1: name } of text.matchAll(FETCHED))
+      bad(index, `"npx ${name}" fetches the program of a stranger when nothing is installed: ${STRANGERS[name]}`);
     if (TASK_OR_PAGE.test(file)) continue;
 
     const folder = file.split('/').slice(0, 2).join('/');

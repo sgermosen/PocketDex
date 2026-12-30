@@ -101,3 +101,9 @@ const welcome = (g: GameControls): void => {
 // the hand with the label comes after four seconds, and the label has to stand below the foot of the lantern
 'welcome-lantern': async (g) => { await g.stores.game.getState().forget(); await pause(8_000); },
 ```
+
+**Seen from outside** (2026-12-29-a, T-034, 06:35 UTC): the eight pictures of the games in `phone-my9ohntx` were compared with the browser.
+- **Whatever Skia paints is missing on this emulator, and that is no fault of the app:** the heart of `game-warm-heart`, the Mist of `game-statue`, every spark (`src/fx`), the map of `screen-place-globe` (grey). The log says why: the emulator translates the app
+  from arm64, because the AR library exists for nothing else, its translator does not know three functions of ANGLE (`berberis: eglGetProcAddress("glMultiDraw...ANGLE") failed`), and so `GrDirectContexts::MakeGL failed`. ANGLE itself has to stay for the AR library
+  (`native.yml`, `APP_DRIVER`). So these four can only be judged on the simulator of the iPhone (T-224) or on a real phone. A Skia picture that is grey or missing here needs no repair.
+- **The button "That is enough" was as high as everything above it together.** That is the habit of phones that `src/Root.tsx` has switched off since 06:24 UTC (T-099). Every button without `wide` in pictures from before is too high for the same reason.

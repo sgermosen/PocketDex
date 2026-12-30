@@ -1,7 +1,7 @@
 /**
  * Does the question for a grown-up lie over this picture of a phone? .github/scripts/*-smoke.sh ask this after they have opened an invitation in the
  * finished app. Nobody can read the words of an app from outside on both systems, but its paper can be seen.
- *   node tools/question-in-picture.mjs smoke/4-invitation.png     says "card", "page" or "nothing"
+ *   node tools/question-in-picture.mjs smoke/4-invitation.png     says "card", "squeezed", "page" or "nothing"
  */
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -14,6 +14,8 @@ const OFF = 8;
 const CARD = 0.2;
 /** Beside the card one sees the veil. */
 const EDGE = 0.05;
+/** And above and below it: also on the lowest phone (667 points) a twentieth of the picture is free there. */
+const FREE = 0.05;
 /** Every fourth point of every fourth line is enough. */
 const STEP = 4;
 
@@ -59,22 +61,24 @@ export function readPng(file) {
   return { width, height, at };
 }
 
-/** "card" = the question. "page" = paper up to the edge: a page of the family is open, and nobody was asked. */
+/** The first of every few points from here to there. */
+const some = (from, to) => Array.from({ length: Math.ceil((to - from) / STEP) }, (_, i) => from + i * STEP);
+
+/**
+ * "card" = the question. "page" = paper up to the edge: a page of the family is open, and nobody was asked. "squeezed" = the question, but from the upper
+ * to the lower edge of the phone: it has no room for its words then, and its last button hangs out below (LikeTheBrowser in apps/mobile/src/Root.tsx).
+ */
 export function whatLiesThere({ width, height, at }) {
   const isPaper = (x, y) => at(x, y).every((colour, i) => Math.abs(colour - PAPER[i]) <= OFF);
-  const share = (columns) => {
-    let paper = 0;
-    let all = 0;
-    for (let y = 0; y < height; y += STEP)
-      for (const x of columns) {
-        all++;
-        if (isPaper(x, y)) paper++;
-      }
-    return paper / all;
-  };
+  const share = (columns, lines) =>
+    lines.reduce((paper, y) => paper + columns.filter((x) => isPaper(x, y)).length, 0) /
+    (columns.length * lines.length);
+  const [columns, lines] = [some(0, width), some(0, height)];
   const edge = Math.round(width / 100);
-  if (share([edge, width - 1 - edge]) > EDGE) return 'page';
-  return share(Array.from({ length: Math.ceil(width / STEP) }, (_, i) => i * STEP)) > CARD ? 'card' : 'nothing';
+  if (share([edge, width - 1 - edge], lines) > EDGE) return 'page';
+  if (share(columns, lines) <= CARD) return 'nothing';
+  const free = Math.round(height * FREE);
+  return share(columns, [...some(0, free), ...some(height - free, height)]) > EDGE ? 'squeezed' : 'card';
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

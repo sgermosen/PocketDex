@@ -35,7 +35,7 @@ Can your session start many agents at once? [`docs/guides/LEAD_A_TEAM.md`](docs/
 |---|---|
 | **All the time** | `npm run save -- --every 5` in the background. It type-checks what you have in a clean copy, brings in the work of others and pushes. What does not pass yet is kept in `tasks/unfinished/`, so it stops nobody and is not lost. By hand: `npm run save` whenever something works, at the latest after an hour |
 | **You decide something** | Decision and reason go into your page **in the moment you make it**, never "at the end" |
-| **A task is finished** | Its `verify` command, `npx biome check <your files>` and `npm run check` are green and you have looked at the pictures: `npm run tasks -- done T-030`. If only the unfinished task of somebody else is red, name it under *Where it stands* and finish yours |
+| **A task is finished** | Its `verify` command, `npx @biomejs/biome check <your files>` and `npm run check` are green and you have looked at the pictures: `npm run tasks -- done T-030`. If only the unfinished task of somebody else is red, name it under *Where it stands* and finish yours |
 | **You go on to something else** | Fill in *Where it stands*: what works, what is missing, why, the very next step. Then `npm run tasks -- leave T-030` |
 | **You find something new to do** | `npm run tasks -- new "Dig the well"` makes a file in `tasks/` with a number that nobody else has. Write into it what you know: what lives only in your head or your conversation is lost |
 | **A task is taken, but silent for 2 hours** | Its owner was cut off, because whoever works pushes every hour. `take` it over |

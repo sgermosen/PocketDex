@@ -35,10 +35,10 @@ invitation() {
     sleep 5
     adb exec-out screencap -p > "smoke/$1.png" || true
     seen=$(node tools/question-in-picture.mjs "smoke/$1.png" || true)
-    if [ "$seen" = card ]; then
-      echo "--- $1: a grown-up was asked after $((SECONDS - start)) seconds"
-      return
-    fi
+    case "$seen" in
+      card) echo "--- $1: a grown-up was asked after $((SECONDS - start)) seconds" && return ;;
+      squeezed) echo "--- $1: the question goes from the upper to the lower edge, without its words" && asked=badly && return ;;
+    esac
   done
   # "page" would be the worst: a page of the family is open, and nobody was asked
   echo "--- $1: nobody was asked in $((SECONDS - start)) seconds, there is: ${seen:-no picture}"
@@ -73,4 +73,5 @@ fi
 # a painted sky is not enough: the app hides a broken 3D engine kindly (apps/mobile/src/nav/Backdrop.tsx)
 grep -q "Acquired sRGB framebuffer" smoke/logcat.txt || { echo "--- the 3D view got no surface"; exit 1; }
 grep -q "Status: ok" smoke/link.txt || { echo "--- the app does not open its own links: scheme in apps/mobile/app.config.ts"; exit 1; }
+[ "$asked" != badly ] || { echo "--- the app lays out by the habits of the phone and squeezes its questions: LikeTheBrowser in apps/mobile/src/Root.tsx"; exit 1; }
 [ "$asked" = yes ] || { echo "--- an invitation came in and no grown-up was asked: useInvitations in apps/mobile/src/nav/Screens.tsx"; exit 1; }

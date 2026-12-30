@@ -106,6 +106,13 @@ describe('a command', () => {
     expect(problemsOf({ 'apps/server/README.md': '`npm run cli`, `npm run check`' })).toEqual([]);
   });
 
+  it('never fetches the program of a stranger who has the same name, not even in a task', () => {
+    expect(inA('`npx @biomejs/biome check a.ts`, `npx vitest run`')).toEqual([]);
+    expect(problemsOf({ 'tasks/T-101-dig.md': 'First\n`npx --yes biome check a.ts`' })).toEqual([
+      'tasks/T-101-dig.md:2 "npx biome" fetches the program of a stranger when nothing is installed: npx @biomejs/biome',
+    ]);
+  });
+
   it('may be new in a task or old in the journal, and <name> stands for any', () => {
     const text = '`npm run draw`';
     expect(problemsOf({ 'tasks/T-101-dig.md': text, 'docs/journal/2026-12-29-a.md': text })).toEqual([]);

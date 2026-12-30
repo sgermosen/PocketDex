@@ -26,7 +26,7 @@ async function walked(game: Game, path: Path): Promise<void> {
   await game.do((g, wish) => {
     g.stores.game.setState(({ player }) => {
       const { quests } = player;
-      const [run, tasks] = Object.entries(quests.events).at(-1)!;
+      const [run, tasks] = Object.entries(quests.events).findLast(([, path]) => path.length)!;
       const now = tasks.map((task, i) => {
         const { count, meters } = task.objective as { count?: number; meters?: number };
         const done = wish[i] ?? 0;

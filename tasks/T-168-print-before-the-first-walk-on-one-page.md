@@ -36,7 +36,7 @@ The page for families is made for the door of the fridge: read it together, tick
      th, td { padding: 2.5pt 8pt 2.5pt 0; }
    }
    ```
-   Then `npx biome check --write infra/pages.css`.
+   Then `npx @biomejs/biome check --write infra/pages.css`.
 2. `node infra/pages.mjs --draft` writes the pages into `infra/site`. Print both languages with Chromium into a file and count the pages. With `serve` or any small web server, because the pages ask for `/style.css`:
    ```bash
    node --input-type=module -e "import { chromium } from 'playwright'; const b = await chromium.launch(); const p = await b.newPage(); await p.goto(process.argv[1]); await p.pdf({ path: process.argv[2], preferCSSPageSize: true }); await b.close()" http://localhost:4000/first-walk /tmp/walk.pdf

@@ -112,13 +112,17 @@ All eight were looked at on 320, 390 and 820 points, normal, big and calm, in bo
 `e2e/games.spec.ts` plays every game in the browser with a gesture, with big buttons and in calm motion, on three sizes, with the hands and the held time of `e2e/support/games.ts`. All of it was played once more on 30 December,
 after the games had learned to follow the finger that plays (`parts/finger.ts`).
 
+**The real Android app has shown all eight** (run `phone-my9ohntx` of T-261, 30 December, 05:31 to 05:46 UTC, on an emulator of GitHub, pictures and log were read). No crash. Lanterns, string, moon, cradle, stars, arrows, cushions, mat, small lights, Wick,
+letters, the night and the warm light are the same as in the browser. A message of the emulator covered the middle of every picture. Two things were different, and neither is a fault of a game:
+- **"That is enough" was 131 points high instead of 56**, as high as Wick and the button together. Phones stretch a button that is only as wide as its word. Since 06:24 UTC `src/Root.tsx` asks them to lay out like a browser (T-099). Calculated with the
+  layout engine of React Native itself (`node_modules/react-native/ReactCommon/yoga`) for exactly this place: 131 before, 56 now. No picture has shown it yet
+- **Nothing that Skia paints is there:** the felt heart, the Mist of the statue, sparks and the trail of the finger. The emulator translates the app from arm64, because the AR library exists for nothing else, and its translator does not know three functions of
+  the driver ANGLE (`berberis: eglGetProcAddress("glMultiDraw...ANGLE") failed`, then `GrDirectContexts::MakeGL failed`). A real phone translates nothing. The simulator of the iPhone can show them: `npm run look -- iphone -g game`
+
 **Missing:** `npm run check` as a whole, then a second pair of eyes. In calm motion the browser plays each game only to its middle: the rules are the same as in the other two ways, and the unit tests play them to the end.
 Nobody has held a game in the hand on a real phone yet: whether the frames are smooth there and how the touches feel is not known.
 
-**Next step:** `npm run check`; what is red there and belongs to `games` is repaired. Then somebody else plays all eight from the gallery (`games/<id>/<helper>/<rarity>`), best on an old phone.
-The real apps can show the games as soon as `PARADE` in `apps/mobile/src/debug/parade.ts` has a line for each of them (T-261 has that file at the moment): `'game-lullaby': screen('gallery', { page: 'games/lullaby' })`. Then
-`npm run look -- phone -g game` and `npm run look -- iphone -g game` bring the pictures. What to look for: night and warm light (`backgroundImage` with `radial-gradient`), the glow of the small lights (`boxShadow`), and the Mist of
-the statue up to the edges.
+**Next step:** `npm run check`; what is red there and belongs to `games` is repaired. Then somebody else plays all eight from the gallery (`games/<id>/<helper>/<rarity>`), best on an old phone, and looks at the pictures of the iPhone.
 
 ### Decisions
 - **One clock for the picture and for the rules.** It runs on the UI thread, counts frames of at most 100 ms and tells the same milliseconds to the model. What moves is drawn as a function of this clock

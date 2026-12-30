@@ -78,6 +78,11 @@ const question: Paint = (x, y) => {
   const card = inside(4, 30, 96, 186, PAPER)(x, y);
   return card === PAPER && y > 100 && y < 165 && x % 31 > 5 && y % 17 > 3 ? [255, 253, 246] : card;
 };
+/** As the first real phone drew it: laid out by habits that no browser has (apps/mobile/src/Root.tsx). */
+const squeezed: Paint = (x, y) => {
+  const card = inside(4, 4, 96, 212, PAPER)(x, y);
+  return card === PAPER && y > 35 && y < 94 && x % 31 > 5 && y % 17 > 3 ? [255, 253, 246] : card;
+};
 const button = inside(18, 128, 82, 139, PAPER);
 const page = inside(0, 14, 100, 216, PAPER);
 /** As good as noise: every byte is different from its neighbours. */
@@ -118,6 +123,16 @@ describe('the question for a grown-up in a picture of a phone', () => {
     expect(whatLiesThere(readPng(png(page)))).toBe('page');
   });
 
+  it('is not enough when it goes from the upper to the lower edge: nobody can read it then', () => {
+    expect(whatLiesThere(readPng(png(squeezed)))).toBe('squeezed');
+    // one of the two edges says it already
+    for (const [top, bottom] of [
+      [4, 186],
+      [30, 212],
+    ] as const)
+      expect(whatLiesThere(readPng(png(inside(4, top, 96, bottom, PAPER))))).toBe('squeezed');
+  });
+
   it('is not guessed in any other kind of picture', () => {
     expect(() => readPng(png(question, { kind: 3 }))).toThrow('no picture of a phone');
   });
@@ -138,6 +153,7 @@ describe('the command for the scripts', () => {
     expect(says(png(question))).toBe('card');
     expect(says(png(button))).toBe('nothing');
     expect(says(png(page))).toBe('page');
+    expect(says(png(squeezed))).toBe('squeezed');
     for (const half of [Buffer.alloc(0), png(question).subarray(0, 200)]) expect(says(half)).toBe('');
   });
 });
