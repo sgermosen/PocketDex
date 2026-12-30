@@ -43,7 +43,7 @@ right, and nothing has to move. There is no `laterBy`.
 - [ ] `npm run check` is green. (For the lead. The parts of this task are: all types, biome on its files, `mobile` except four texts of the rules page that belong to somebody else, `server play`, `tools wrong-clock load`.)
 
 ## Where it stands
-**Looked at by 2026-12-30-a, 10:32 UTC.** Fifteen meetings each, with the code of the app (network, clock, queue) against the real server and its database: `tools/test/wrong-clock.test.ts`, 18 cases. Friends, buttons, thread, metres and the whole player are the same on both sides afterwards. Four real mistakes found and repaired, each with a test that was red before:
+**Looked at by 2026-12-30-a, 10:32 UTC.** `npm run check` as a whole has not been run by the second pair of eyes, only its parts that touch these files. Fifteen meetings each, with the code of the app (network, clock, queue) against the real server and its database: `tools/test/wrong-clock.test.ts`, 18 cases. Friends, buttons, thread, metres and the whole player are the same on both sides afterwards. Four real mistakes found and repaired, each with a test that was red before:
 - A clock that the phone **knew** to be behind, and that somebody put right by hand on the way: the difference was added twice, the game ran days ahead, and everybody met afterwards was lost. The same happens when Android puts itself right after our first answer.
 - Three requests at once with a wrong clock: only the first was signed again, the others ended with "the clock of this device is wrong" (`services/net/client.ts`).
 - An hour of sleep between question and answer looked like a clock that is an hour ahead, and the phone remembered that. Now such an answer is recognised.
