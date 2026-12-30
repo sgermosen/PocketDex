@@ -47,6 +47,9 @@ export function Path({ realm, height, sign }: PathProps) {
   const way = useMemo(() => wayThrough(stops, width), [stops, width]);
   const cleared = player.realms[realm.id]?.cleared ?? false;
 
+  /** With large letters on a small phone the big button grows until there is no room for the same name beside the stop. */
+  const roomy = height - sign >= STEP;
+
   const seen = stops.filter(({ state }) => state !== 'mist');
   const misty = seen.length < stops.length;
   const last = seen.at(-1)?.y ?? 0;
@@ -128,7 +131,9 @@ export function Path({ realm, height, sign }: PathProps) {
           const beyond = seen[i + 1];
           return (
             <Fragment key={stop.stage.id}>
-              <Title stop={stop} last={i === stops.length - 1} width={width} top={start} />
+              {roomy || stop.state !== 'here' || i === stops.length - 1 ? (
+                <Title stop={stop} last={i === stops.length - 1} width={width} top={start} />
+              ) : null}
               <StopPatch
                 stop={stop}
                 guardian={i === stops.length - 1 ? content.speciesById.get(realm.guardian) : undefined}

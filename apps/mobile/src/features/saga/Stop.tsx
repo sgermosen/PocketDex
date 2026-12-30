@@ -211,6 +211,7 @@ export const Title = memo(function Title({ stop, last, width, top }: Placed & { 
     <View
       style={[styles.title, last ? styles.centred : right ? styles.toRight : styles.toLeft, box]}
       pointerEvents="box-none"
+      testID={`title-${stage.id}`}
     >
       <Pressable
         accessible={false}

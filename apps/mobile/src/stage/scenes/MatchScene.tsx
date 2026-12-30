@@ -8,7 +8,6 @@ import { castMember } from '../actors/cast.ts';
 import type { Clip } from '../actors/clips.ts';
 import { Figure } from '../actors/Figure.tsx';
 import { Made } from '../actors/Model.tsx';
-import type { Pose2 } from '../actors/pilot.ts';
 import { rig } from '../camera/rig.ts';
 import { bunting } from '../clay/camp.ts';
 import { cushion, rug } from '../clay/podium.ts';
@@ -28,6 +27,7 @@ import { useQuality } from '../use-quality.ts';
 import { realmOf, themeOf } from './colours.ts';
 import { GroundRing } from './GroundRing.tsx';
 import { Island } from './Island.tsx';
+import { BENCH, DOOR, FOE, LOOK, OWN } from './match-places.ts';
 import { Scenery } from './Scenery.tsx';
 import { stageHeight } from './sizes.ts';
 import { useCue } from './use-cue.ts';
@@ -35,16 +35,6 @@ import { useFit, useShot } from './use-shot.ts';
 
 type Side = 'own' | 'foe';
 const GROUND = { radius: 10, flat: 2.6 };
-const OWN: Pose2 = { x: -0.66, z: 1.0, yaw: 74 };
-const FOE: Pose2 = { x: 0.78, z: -1.15, yaw: -30 };
-/** Guests come and go here. */
-const DOOR: Pose2 = { x: 3.6, z: -4.6, yaw: -40 };
-/** Friends who watch: behind their team, on cushions. */
-const BENCH: Pose2[] = [
-  { x: -1.12, z: -1.95, yaw: 34 },
-  { x: -1.86, z: -1.1, yaw: 50 },
-  { x: -2.1, z: -2.4, yaw: 36 },
-];
 const SMALL = 0.7;
 const RUG_M = 0.05;
 const CUSHION_M = 0.15;
@@ -65,9 +55,9 @@ export function MatchScene({ scene }: { scene: Extract<StageScene, { kind: 'matc
   const quality = useQuality();
   const theme = themeOf(scene.realm);
   const realm = realmOf(scene.realm);
-  const distance = useFit(2.9, 2.9, 40, 0.96);
+  const distance = useFit(LOOK.width, LOOK.height, LOOK.fov, LOOK.share);
   useShot(
-    { target: [0.02, 0.52, -0.1], yaw: 0, pitch: 17, distance, fov: 40 },
+    { target: LOOK.target, yaw: 0, pitch: LOOK.pitch, distance, fov: LOOK.fov },
     { yaw: 24, pitch: [8, 34], zoom: [0.75, 1.15] },
   );
   const clear = Math.round(distance + 2.5);
