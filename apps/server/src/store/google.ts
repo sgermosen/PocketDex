@@ -111,19 +111,17 @@ export function createGoogleStore(options: GoogleStoreOptions, tools: GoogleStor
       ? [{ kind: 'refund', transactionId: transactionOf(voided.orderId, voided.purchaseToken ?? '') }]
       : [];
 
+  /** The message names only the token. What it stands for has to be as good as a receipt from the phone. */
   async function purchaseNotice(purchaseToken: string): Promise<StoreNotice[]> {
     const purchase = await read(purchaseToken);
+    const orderId = purchase?.obfuscatedExternalAccountId?.toLowerCase();
     const productId = purchase?.productLineItem?.[0]?.productId;
-    if (purchase?.purchaseStateContext?.purchaseState !== 'PURCHASED' || !productId) return [];
-    const orderId = purchase.obfuscatedExternalAccountId?.toLowerCase();
-    return [
-      {
-        kind: 'purchase',
-        transactionId: transactionOf(purchase.orderId, purchaseToken),
-        ...(orderId ? { orderId } : {}),
-        productId,
-      },
-    ];
+    if (!purchase || !orderId || !productId) return [];
+    const verdict = judge(purchase, purchaseToken, orderId, productId);
+    if (!verdict.ok) return [];
+    const { transactionId, environment } = verdict;
+    const receipt: StoreReceipt = { provider: 'google', productId, purchaseToken };
+    return [{ kind: 'purchase', transactionId, orderId, productId, environment, receipt }];
   }
 
   return {
@@ -145,17 +143,22 @@ export function createGoogleStore(options: GoogleStoreOptions, tools: GoogleStor
     async finish(receipt: StoreReceipt) {
       if (receipt.provider !== 'google') return;
       const { productId, purchaseToken } = receipt;
-      const purchase = await read(purchaseToken);
-      const item = purchase?.productLineItem?.find((i) => i.productId === productId);
-      if (!purchase || !item) throw new Error('Google does not know this purchase');
       const owned = options.ownedProducts?.includes(productId) ?? false;
-      const done = owned
-        ? purchase.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED'
-        : item.productOfferDetails?.consumptionState === 'CONSUMPTION_STATE_CONSUMED';
-      if (done) return;
+      const isFinished = async (): Promise<boolean> => {
+        const purchase = await read(purchaseToken);
+        const item = purchase?.productLineItem?.find((i) => i.productId === productId);
+        if (!purchase || !item) throw new Error('Google does not know this purchase');
+        return owned
+          ? purchase.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED'
+          : item.productOfferDetails?.consumptionState === 'CONSUMPTION_STATE_CONSUMED';
+      };
+      if (await isFinished()) return;
       const path = `purchases/products/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}`;
       const { status, body } = await api.call('POST', `${app}/${path}:${owned ? 'acknowledge' : 'consume'}`, {});
-      if (status >= 300) throw new GoogleApiError(`Google did not finish the purchase: ${reasonOf(body)}`, status);
+      // The phone does the same after the delivery, and Google's message can arrive beside its receipt. Whoever is second
+      // hears an error that looks like any other, so ask what became of the purchase
+      if (status >= 300 && !(await isFinished()))
+        throw new GoogleApiError(`Google did not finish the purchase: ${reasonOf(body)}`, status);
     },
 
     async notification({ headers, body }) {

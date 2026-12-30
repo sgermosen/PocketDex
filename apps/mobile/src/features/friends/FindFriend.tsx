@@ -188,7 +188,7 @@ function Unconfirmed() {
             nav.back();
             nav.push('account', { step: 'manage' });
           },
-          testID: 'letter',
+          testID: 'to-letter',
         }}
       />
     </Page>

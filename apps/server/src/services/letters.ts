@@ -85,8 +85,8 @@ export const leavingMail = letter<{ deleteAfter: number }>({
 });
 
 /**
- * The day has come and nothing is left. `family`: the last grown-up has left. `othersStay`: somebody plays on. Neither
- * of them when two leave together and this one goes first.
+ * The day has come and nothing is left. `family`: the last grown-up has left. `othersStay`: somebody plays on for sure.
+ * Neither of them when two leave together and this one goes first, or when we may still forget the other one.
  */
 export const goneMail = letter<{ family: boolean; othersStay: boolean }>({
   en: ({ family, othersStay }) => ({

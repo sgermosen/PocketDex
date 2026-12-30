@@ -52,6 +52,8 @@ export interface PlayerRow {
   guard: Guard;
   /** The state is not the one of the last revision any more. */
   changed: boolean;
+  /** See partOf(), as it was read or saved. */
+  familyPart: string;
   readonly booking: Booking;
   readonly days: DayBook;
 }
@@ -70,10 +72,16 @@ interface Stored {
 }
 const COLUMNS = 'id, family_id, role, friend_code, imported_at, suspended, live_version, state, rev, guard';
 
+/** What somebody did for the quest of the family. When it is another one than before, the others may have to know. */
+const partOf = ({ quests: { family, familyNumber, familyWeek } }: PlayerState): string =>
+  JSON.stringify([familyNumber, familyWeek, family.map((q) => [q.id, q.progress])]);
+
 export class Players {
   private readonly base: Base;
   private readonly live: LiveStore;
   private readonly notices: Notices;
+  /** Somebody did something for the quest of the family, wherever that came from. Called after the commit. */
+  readonly familySteps: Array<(familyId: string) => void> = [];
 
   constructor(base: Base, live: LiveStore, notices: Notices) {
     this.base = base;
@@ -119,6 +127,7 @@ export class Players {
       r.state.schema !== SCHEMA_VERSION ||
       !content.realmById.has(r.state.realm) ||
       content.realms.some((x) => !r.state.realms[x.id]);
+    const state = outdated ? migrate(r.state, content) : r.state;
     return {
       id: r.id,
       familyId: r.family_id,
@@ -127,10 +136,11 @@ export class Players {
       importedAt: r.imported_at,
       suspended: r.suspended,
       liveVersion: r.live_version,
-      state: outdated ? migrate(r.state, content) : r.state,
+      state,
       rev: r.rev,
       guard: r.guard,
       changed: outdated,
+      familyPart: partOf(state),
       booking: new Booking(),
       days: new DayBook(),
     };
@@ -254,6 +264,12 @@ export class Players {
     );
     if (!row.changed) return;
     row.changed = false;
+    const part = partOf(row.state);
+    if (part !== row.familyPart)
+      t.afterCommit(() => {
+        for (const tell of this.familySteps) tell(row.familyId);
+      });
+    row.familyPart = part;
     await writeLedger(t, row.id, this.base.clock.now(), row.booking.take());
     await row.days.write(t, row.id);
     if (tell) await this.notices.send(t, { topic: 'state', players: [row.id] });

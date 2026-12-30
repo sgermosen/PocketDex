@@ -113,10 +113,10 @@ Decisions, each with its reason:
 - *The model of whoever grows in a pot is fetched while it grows* (`fetchModel`): it may come from a globe that is not on this phone yet, and then an egg would climb out in the moment that everybody waited for. Nothing on the screen tells
   that it is on its way
 - *The empty pot waits unseen under the flower*: when the friend climbed out there was no pot for a moment, until its file was loaded, and the friend stood in the air
-- *A focus looks for the free side* (`freeView`): up to 48 degrees around the friend, or a little more from above
-- *In a close-up nobody large stands in front*, even when nothing of the friend is hidden (`IN_FRONT`): in a picture of the marshmallow cup a flower pot filled the corner, in that of the couch somebody's hat. Others take 3 instead of
-  6 % of the picture now with five friends, 4 instead of 10 % with nine (half of 2,240 tried cases have less). Basket and ball count too (`thingsInFront`)
-- *The camera stands in nobody and in front of the fence* (`ROOM`, `FENCE`): with more sides to choose from it once stood in the middle of a flower
+- *A focus looks for the free side* (`freeView`): up to 48 degrees around the friend, or a little more from above. It tries 27 views with the real projection of the camera and takes the cheapest (`COST`): hidden parts of the friend cost most,
+  then others who fill the picture in front of it (a flower pot filled the corner of one picture, somebody's hat that of another), then every degree beside the straight view. About half of all views stay straight
+- *The camera stands in nobody and in front of the fence* (`ROOM`, `FENCE`): with more sides to choose from it once stood in the middle of a flower, and once a picket and the end of the lawn came into the picture
+- *Whoever we look at follows us with its eyes* (`rig.stand`): the camera flies around it, and with the place where the camera was at the beginning the friend looked past us. It also turns to us when a finger turns the picture. All who wave look there, too
 - *Walkers take one bend around others, and never cross the way of another walker*. With straight lines two friends walked through each other every few minutes
 - *Butterflies*: also a garden with one single friend has something that moves
 - *`director.complete()` and `__game.stage(ms, true)`*: the curtain opens after 3.5 s, on a computer without a graphics card half of the models are still on their way then. Pictures for people wait until the last file is there
@@ -130,8 +130,8 @@ Decisions, each with its reason:
 - *Five browser tests instead of one*: together they need more time than one test may take. The touches have a light one of their own with two friends and low quality. Every question to the page waits for the next picture, so the tests ask as little as possible: friends, pots and scene in one go. On a slow or busy computer one size after the other: `E2E_SIZES=tablet npm run e2e -- stage -g garden`.
   Nearly all of the time is the painting without a graphics card (measured with twelve friends: 590 of 600 ms of every frame, and no function of this scene needs more than 0.7 ms of it)
 - *The very newest friend comes before all favourites* in `guestsOf`: with more favourites than places, a friend that has just hatched would never have been seen
-- *The close-up knows how wide a friend is* (`FoundModel.wide`, from the box that the factory measures): a sofa and a candle both fill the picture. `freeView` counts with real perspective and may look from 36 degrees above: in 2,240 tried
-  cases no face is hidden by more than 25 %. While somebody is looked at, nobody strolls closer than 1.45 m, and the buddy does not come to say hello
+- *The close-up knows how wide a friend is* (`FoundModel.wide`, from the box that the factory measures): a sofa and a candle both fill the picture. In 2,240 tried
+  cases (four screens, one to four pots, 5 to 14 friends of every width) no face is hidden by more than 24 %. While somebody is looked at, nobody strolls closer than 1.45 m, and the buddy does not come to say hello
 - *Friends look at each other with half an eye* (`glance`, at most 50 degrees away from us), as on a stage: in the picture of the tablet four of twelve chatted at the same moment, and a slice of toast from the side is a line that nobody recognises
 - *Walkers leave more room around wide friends* (`elbowOf`), but never more than 0.42 m: otherwise nobody would get past
 - *`potsOnScreen(count, screen, covers)`*: T-043 lays its buttons exactly below the pots. Four pots stand 1 m apart for that, so that four buttons have room side by side on the smallest phone

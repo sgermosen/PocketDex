@@ -2,7 +2,7 @@
 
 import { languageOf } from '@game/i18n';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { BackHandler, Keyboard, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { BackHandler, Keyboard, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   FadeIn,
   FadeOut,
@@ -17,6 +17,7 @@ import { Toy } from '../../ui/controls/Toy.tsx';
 import { feel } from '../../ui/feel.ts';
 import { Icon } from '../../ui/icons/Icon.tsx';
 import { FirstMoments } from '../../ui/surfaces/FirstMoments.tsx';
+import { ScrollWindow } from '../../ui/surfaces/ScrollWindow.tsx';
 import { useText } from '../../ui/text/useText.ts';
 import { Words } from '../../ui/text/Words.tsx';
 import { colours, vinyl } from '../../ui/theme/colours.ts';
@@ -29,7 +30,7 @@ import { numberWord } from './number-words.ts';
 /** 29 x 19 = 551: no answer is longer. */
 const DIGITS = 3;
 const ROWS = ['123', '456', '789'];
-/** Below this height the picture stands beside the title, so that "Cancel" can be seen without scrolling. */
+/** Below this height, or with letters so large that it is worth no more, the picture stands beside the title. */
 const ROOMY = 640;
 const PAPER_KEY = { ...vinyl(colours.paperLight), lip: colours.paperEdge, rim: '#b9a27a' };
 
@@ -48,9 +49,9 @@ export function GrownUpQuestion() {
 function Sheet({ question }: { question: OpenQuestion }) {
   const t = useText();
   const { calm, language } = useTheme();
-  const { height } = useWindowDimensions();
+  const { height, fontScale } = useWindowDimensions();
   const [typed, setTyped] = useState('');
-  const tight = height < ROOMY;
+  const tight = height / fontScale < ROOMY;
   const resting = useResting(question.restUntil);
   const nudge = useSharedValue(0);
   const shaken = useAnimatedStyle(() => ({ transform: [{ translateX: nudge.value }] }));
@@ -93,13 +94,12 @@ function Sheet({ question }: { question: OpenQuestion }) {
         style={[StyleSheet.absoluteFill, styles.veil]}
       />
       <View style={styles.middle}>
-        <Animated.View style={[styles.card, { maxHeight: height - 2 * SPACE.normal }, shaken]}>
+        <Animated.View
+          style={[styles.card, tight && styles.cardTight, { maxHeight: height - 2 * SPACE.normal }, shaken]}
+        >
           <Ink value={colours.ink}>
-            <ScrollView
-              contentContainerStyle={[styles.content, tight && styles.contentTight]}
-              showsVerticalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
-            >
+            {/* only the words scroll, on a small phone with large letters: the keys and the way out are always there */}
+            <ScrollWindow style={styles.window} contentStyle={styles.words} soft={{ above: true, below: true }}>
               <View style={[styles.head, tight && styles.headTight]}>
                 <Icon name="grown-up-gate" size={tight ? 28 : 56} />
                 <Words kind="heading" align="center" style={styles.title}>
@@ -111,56 +111,56 @@ function Sheet({ question }: { question: OpenQuestion }) {
                   {question.reason}
                 </Words>
               ) : null}
-              <View style={styles.sum} accessible accessibilityLabel={sum}>
-                <Words kind={tight ? 'heading' : 'title'} align="center" testID="grown-up-sum">
-                  {sum}
-                </Words>
-                <View style={styles.answer} accessibilityLiveRegion="polite">
-                  {typed || resting || question.round === 0 ? (
-                    <Words kind="title" align="center" testID="grown-up-answer">
-                      {typed || ' '}
-                    </Words>
-                  ) : (
-                    <Words align="center" color="soft" testID="grown-up-again">
-                      {t('common.button.tryAgain')}
-                    </Words>
-                  )}
-                </View>
+            </ScrollWindow>
+            <View style={styles.sum} accessible accessibilityLabel={sum}>
+              <Words kind={tight ? 'heading' : 'title'} align="center" testID="grown-up-sum">
+                {sum}
+              </Words>
+              <View style={styles.answer} accessibilityLiveRegion="polite">
+                {typed || resting || question.round === 0 ? (
+                  <Words kind="title" align="center" testID="grown-up-answer">
+                    {typed || ' '}
+                  </Words>
+                ) : (
+                  <Words align="center" color="soft" testID="grown-up-again">
+                    {t('common.button.tryAgain')}
+                  </Words>
+                )}
               </View>
-              <View style={[styles.keys, resting && styles.resting]} pointerEvents={resting ? 'none' : 'auto'}>
-                {ROWS.map((row) => (
-                  <View key={row} style={styles.row}>
-                    {[...row].map((key) => (
-                      <Key key={key} label={key} tight={tight} onPress={() => press(key)} />
-                    ))}
-                  </View>
-                ))}
-                <View style={styles.row}>
-                  <Key
-                    label={t('common.button.remove')}
-                    sign="sign-back"
-                    tight={tight}
-                    onPress={() => setTyped((old) => old.slice(0, -1))}
-                  />
-                  <Key label="0" tight={tight} onPress={() => press('0')} />
-                  <Key
-                    label={t('common.button.ok')}
-                    sign="sign-check"
-                    strong
-                    tight={tight}
-                    disabled={!typed}
-                    onPress={check}
-                  />
+            </View>
+            <View style={[styles.keys, resting && styles.resting]} pointerEvents={resting ? 'none' : 'auto'}>
+              {ROWS.map((row) => (
+                <View key={row} style={styles.row}>
+                  {[...row].map((key) => (
+                    <Key key={key} label={key} tight={tight} onPress={() => press(key)} />
+                  ))}
                 </View>
+              ))}
+              <View style={styles.row}>
+                <Key
+                  label={t('common.button.remove')}
+                  sign="sign-back"
+                  tight={tight}
+                  onPress={() => setTyped((old) => old.slice(0, -1))}
+                />
+                <Key label="0" tight={tight} onPress={() => press('0')} />
+                <Key
+                  label={t('common.button.ok')}
+                  sign="sign-check"
+                  strong
+                  tight={tight}
+                  disabled={!typed}
+                  onPress={check}
+                />
               </View>
-              <Button
-                label={t('common.button.cancel')}
-                kind="quiet"
-                feeling="back"
-                onPress={() => grownUpGate.cancel()}
-                testID="grown-up-cancel"
-              />
-            </ScrollView>
+            </View>
+            <Button
+              label={t('common.button.cancel')}
+              kind="quiet"
+              feeling="back"
+              onPress={() => grownUpGate.cancel()}
+              testID="grown-up-cancel"
+            />
           </Ink>
         </Animated.View>
       </View>
@@ -222,9 +222,12 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: colours.paperEdge,
     boxShadow: SHADOW.float,
+    padding: SPACE.normal,
+    gap: SPACE.small,
   },
-  content: { alignItems: 'center', gap: SPACE.small, padding: SPACE.normal },
-  contentTight: { paddingVertical: SPACE.small },
+  cardTight: { paddingVertical: SPACE.small },
+  window: { flexShrink: 1 },
+  words: { alignItems: 'center', gap: SPACE.small },
   head: { alignItems: 'center', gap: SPACE.small },
   headTight: { flexDirection: 'row' },
   title: { flexShrink: 1 },

@@ -1,6 +1,9 @@
 /**
- * One jar for the whole family. After somebody has played, joined or left, the others hear how full it is now. What is
+ * One jar for the whole family. After somebody has done something for it, the others hear how full it is now. What is
  * news and for whom is decided by familyNews() of the rules; this file asks it and writes the answers down.
+ *
+ * players.save() says by itself when somebody did something, in a sync as well as in a Cheer-Off or a trade. Whoever
+ * lets somebody into a family or out of it says so:
  *
  *   t.afterCommit(() => familyNews.look(familyId));
  *
@@ -31,6 +34,7 @@ export class FamilyNews {
     this.players = players;
     this.live = live;
     this.background = background;
+    players.familySteps.push((familyId) => this.look(familyId));
   }
 
   /** Returns at once. Whoever calls it too often does no harm: nobody is told anything twice. */

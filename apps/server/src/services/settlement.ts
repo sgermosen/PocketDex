@@ -7,7 +7,7 @@ import { DAY, HOUR, MINUTE, storeProductId } from '@game/core';
 import type { StoreNotice, StoreReceipt, StoreVerifier } from '../adapters.ts';
 import type { Tx } from '../db/index.ts';
 import { isUniqueViolation } from '../db/index.ts';
-import { refuse } from '../http/errors.ts';
+import { HttpError, refuse } from '../http/errors.ts';
 import type { Background } from '../lib/background.ts';
 import type { Base } from './base.ts';
 import type { LiveStore } from './live.ts';
@@ -19,7 +19,7 @@ import { signal } from './signals.ts';
 export interface Payment {
   transactionId: string;
   environment?: 'production' | 'sandbox';
-  /** Missing when a notification of the store was faster than the phone. */
+  /** From the phone or from Google's message, for finish(). Apple's messages have none: there is nothing to finish. */
   receipt?: StoreReceipt;
   /** Who sent the receipt. */
   by?: string;
@@ -71,7 +71,8 @@ export class Settlement {
     const now = this.base.clock.now();
     if (order.transaction_id !== null && order.transaction_id !== transactionId)
       throw refuse('receiptUsed', 'This order was paid with another receipt');
-    // a refund that the store took back arrives without a receipt; an old receipt must not undo a refund
+    // a refund that Apple took back arrives without a receipt; an old receipt must not undo a refund, whether the phone
+    // sends it or a late message of Google brings it
     if (order.status === 'granted' || (order.status === 'refunded' && receipt)) {
       if (receipt && order.finished_at === null) await this.keepReceipt(t, order.id, receipt);
       return order;
@@ -119,8 +120,9 @@ export class Settlement {
     return { player, order: order! };
   }
 
+  /** Until the store has heard of the delivery. Never again for somebody who has left: it names their account there. */
   private async keepReceipt(t: Tx, orderId: string, receipt: StoreReceipt): Promise<void> {
-    await t.query('UPDATE orders SET receipt_enc = $2 WHERE id = $1', [
+    await t.query('UPDATE orders SET receipt_enc = $2 WHERE id = $1 AND ordered_by IS NOT NULL', [
       orderId,
       this.base.vault.seal(JSON.stringify(receipt), receiptContext(orderId)),
     ]);
@@ -166,18 +168,28 @@ export class Settlement {
       log.warn({ provider, order: order.id }, 'store notification for another product');
       return;
     }
-    await this.paid(order.id, { transactionId: notice.transactionId });
+    const { transactionId, environment, receipt } = notice;
+    try {
+      await this.paid(order.id, { transactionId, environment, receipt });
+    } catch (error) {
+      if (!(error instanceof HttpError && error.code === 'receiptUsed')) throw error;
+      // nobody finishes this second payment, so Google gives the money back. Apple does not: a person has to look at it
+      log.error({ provider, order: order.id }, 'store notification about a second payment for the same order');
+    }
   }
 
   // ---------------------------------------------------------------- delivery notes and jobs
 
-  /** Without this, Google gives the money back after three days. */
+  /** Without this, Google gives the money back after three days, and the content is gone again. */
   private async finish(order: OrderRow, receipt: StoreReceipt): Promise<void> {
     await this.stores.get(order.provider)?.finish?.(receipt);
     await this.base.db.query('UPDATE orders SET finished_at = $2 WHERE id = $1', [order.id, this.base.clock.now()]);
   }
 
-  /** Orders without payment expire; paid ones without delivery and deliveries without a note to the store go on. */
+  /**
+   * Orders without payment expire; paid ones without delivery and deliveries without a note to the store go on. Each for
+   * itself: Google waits only three days, so one that is broken must not hold up the others.
+   */
   async repair(): Promise<string> {
     const { db, clock, vault, log } = this.base;
     const now = clock.now();
@@ -189,33 +201,54 @@ export class Settlement {
       "SELECT id, transaction_id FROM orders WHERE status = 'paid' AND player_id IS NOT NULL AND paid_at > $1 LIMIT 100",
       [now - 30 * DAY],
     );
-    for (const o of waiting) await this.paid(o.id, { transactionId: o.transaction_id });
+    let delivered = 0;
+    let broken = 0;
+    for (const o of waiting) {
+      try {
+        const { status } = await this.paid(o.id, { transactionId: o.transaction_id });
+        if (status === 'granted') delivered++;
+      } catch (error) {
+        broken++;
+        log.error({ err: error, order: o.id }, 'a paid order could not be delivered');
+      }
+    }
     const open = await db.query<OrderRow & { receipt_enc: string }>(
       `SELECT ${ORDER_COLUMNS}, receipt_enc FROM orders
        WHERE status = 'granted' AND finished_at IS NULL AND receipt_enc IS NOT NULL AND granted_at BETWEEN $1 AND $2 LIMIT 100`,
       [now - 7 * DAY, now - 2 * MINUTE],
     );
-    let failed = 0;
+    let reported = 0;
     for (const o of open) {
-      await this.finish(o, JSON.parse(vault.open(o.receipt_enc, receiptContext(o.id))) as StoreReceipt).catch(
-        (error: unknown) => {
-          failed++;
-          log.warn({ err: error, order: o.id }, 'the store was not told about a delivery');
-        },
-      );
+      try {
+        await this.finish(o, JSON.parse(vault.open(o.receipt_enc, receiptContext(o.id))) as StoreReceipt);
+        reported++;
+      } catch (error) {
+        log.warn({ err: error, order: o.id }, 'the store was not told about a delivery');
+      }
     }
-    return `${expired.count} expired, ${waiting.length} delivered later, ${open.length - failed} of ${open.length} reported to the store`;
+    const done = `${expired.count} expired, ${delivered} of ${waiting.length} delivered later, ${reported} of ${open.length} reported to the store`;
+    if (broken) throw new Error(`${broken} paid orders could not be delivered, the log names them. ${done}`);
+    return done;
   }
 
-  /** Once a day: refunds whose notification was lost. */
+  /** Twice a day: refunds whose notification was lost. A store that is silent does not hide those of the other one. */
   async findRefunds(): Promise<string> {
+    const { clock, log } = this.base;
     let found = 0;
+    const silent: StoreProvider[] = [];
     for (const [provider, store] of this.stores) {
-      const list = (await store.refundsSince?.(this.base.clock.now() - 3 * DAY - HOUR)) ?? [];
-      for (const notice of list) await this.notice(provider, notice);
-      found += list.length;
+      try {
+        const list = (await store.refundsSince?.(clock.now() - 3 * DAY - HOUR)) ?? [];
+        for (const notice of list) await this.notice(provider, notice);
+        found += list.length;
+      } catch (error) {
+        silent.push(provider);
+        log.error({ err: error, provider }, 'the refunds of a store could not be looked up');
+      }
     }
-    return `${found} refunds in the last days`;
+    const done = `${found} refunds in the last days`;
+    if (silent.length) throw new Error(`No answer about refunds from ${silent.join(', ')}. ${done}`);
+    return done;
   }
 
   /** Bills are kept for ten years, orders that were never paid only as long as their family. */

@@ -69,12 +69,18 @@ export interface StoreNotice {
   orderId?: string;
   /** Needed for 'purchase': without it the notice is not enough to grant anything. */
   productId?: string;
+  environment?: 'production' | 'sandbox';
+  /** What finish() needs, when the message brings it along (Google): the phone may never come back with its own. */
+  receipt?: StoreReceipt;
 }
 
 export interface StoreVerifier {
   provider: StoreProvider;
   verify(receipt: StoreReceipt, expected: ExpectedPurchase): Promise<StoreVerdict>;
-  /** Called after the content was granted, for example to acknowledge a Google purchase. May be repeated. */
+  /**
+   * Called after the content was granted, for example to acknowledge a Google purchase. May be repeated, also while the
+   * phone or another call does the same: a purchase that somebody else has finished is no error.
+   */
   finish?(receipt: StoreReceipt): Promise<void>;
   /** Server-to-server message. Throws when the sender cannot be verified; unknown message types give []. */
   notification?(request: { headers: IncomingHttpHeaders; body: unknown }): Promise<StoreNotice[]>;

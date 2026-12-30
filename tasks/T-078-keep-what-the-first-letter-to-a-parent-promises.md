@@ -117,5 +117,7 @@ Decisions, each with its reason:
 - **A letter names the day where its reader lives** *(attack)*, from the time zone of the last command (`guard.tz`, stored anyway). In UTC it named the next day to whoever asked in the evening in America: *"until then you can
   change your mind"*, but everything was gone the evening before, and the app showed the right day. `mailDay` in `mail/texts.ts` is the one place for it.
 - **When two leave together, who asked first goes first, and the last letter to this one says nothing about the others** *(attack)*. Before, the one who was told "your access" read "Everything is deleted", and the one who was told
-  "everything" read "The others in your family keep everything", a minute before the rest was gone, too.
+  "everything" read "The others in your family keep everything", a minute before the rest was gone, too. It also says nothing about them when the only other grown-up has not confirmed the address: we may forget that one, and
+  the children with them, a few days later.
+- **A letter that could not be counted is an error in the log** *(attack)*: a broken database used to look like "enough letters for today", and the link for a new password was missing without a word.
 - **An example such as `privacy@example.com` does not count** in production, as in `infra/pages.mjs`. `setup.sh`, `pages.mjs` and `npm run legal -- --release` also name a value with a `#` and no quotes.

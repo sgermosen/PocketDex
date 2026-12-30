@@ -250,6 +250,8 @@ describe('the picture of the garden', () => {
   });
 
   it('shows whoever we look at from close by: all of it, large, and never behind somebody else', () => {
+    let views = 0;
+    let others = 0;
     for (const [name, screen] of Object.entries(SCREENS))
       for (const pots of POTS)
         for (const [i, wide] of [0.6, 0.8, 1.1, 1.5, 1.85].entries()) {
@@ -260,12 +262,11 @@ describe('the picture of the garden', () => {
           const distance = fitDistance({ width, height }, FOV, screen, MARGINS, CLOSE_SHARE);
           const free = freeArea(screen, MARGINS);
           for (const spot of spots) {
-            const things = thingsInFront(garden, () => true);
-            const others = [
+            const around = [
               ...spots.filter((other) => other !== spot).map(({ x, z }) => ({ x, z, height: 0.74, half: 0.37 })),
-              ...things,
+              ...thingsInFront(garden, () => true),
             ];
-            const view = freeView(spot, { tall, wide }, others, distance, screen, MARGINS);
+            const view = freeView(spot, { tall, wide }, around, distance, screen, MARGINS);
             const shot = { target: [spot.x, tall * FACE, spot.z] as V3, ...view, distance, fov: FOV };
             const pose = poseOf(shot, screen, MARGINS);
             const box = boxOf(spot, [0, tall], wide / 2, pose, screen)!;
@@ -287,15 +288,20 @@ describe('the picture of the garden', () => {
             expect(seenOf(face, inFront), where).toBeGreaterThan(0.7);
             // the picture belongs to this friend, not to the back of somebody else
             const picture = { left: free.x, right: free.x + free.width, top: free.y, bottom: free.y + free.height };
-            expect(seenOf({ ...picture, near: box.near }, inFront), where).toBeGreaterThan(0.5);
+            const ours = seenOf({ ...picture, near: box.near }, inFront);
+            expect(ours, where).toBeGreaterThan(0.5);
+            others += 1 - ours;
+            views++;
             // and the camera stands in nobody, and in front of the fence
             const [x, , z] = pose.position;
-            for (const other of others)
+            for (const other of around)
               if (other.height > pose.position[1] - 0.2)
                 expect(away(other, { x, z }), where).toBeGreaterThan(other.half);
-            expect(Math.abs(x) < 3.2 || z > 0.8, where).toBe(true);
+            expect(Math.abs(x) < 2.7 || z > 0.8, where).toBe(true);
           }
         }
+    // somebody at the edge is cosy, a back that fills the corner is not
+    expect(others / views).toBeLessThan(0.135);
   });
 });
 

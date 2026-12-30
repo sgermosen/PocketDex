@@ -43,8 +43,7 @@ export const placeGlobe = {
   },
 
   map: {
-    find: 'Now move the map until your street is in the middle.',
-    middle: 'The middle is where you usually start. It does not have to be your front door.',
+    find: 'Now move the map until the middle is where you usually start. It does not have to be your front door.',
     stands: 'Here it stands. Move the map if it should stand somewhere else.',
     /** For the ear. */
     picture: 'Map with the glass in the middle',
@@ -54,6 +53,8 @@ export const placeGlobe = {
     west: 'Further west',
     coming: 'The streets are on their way.',
     missing: 'The streets are not here yet. You can place the globe all the same.',
+    /** Not a matter of the connection: nobody has made it. */
+    none: 'We have no map of this place yet. The globe can stand here all the same.',
     size: 'Size of the globe',
     reach: {
       one: '{distance}, about {count} minute from the middle to the edge',
@@ -70,7 +71,8 @@ export const placeGlobe = {
     title: 'Your globe stands.',
     text: 'Now your own streets are waiting for you.',
     meadow: 'The streets come as soon as there is a connection. Until then it is a meadow.',
-    others: 'The other phones of the family still have the old place. Show them the new code.',
+    none: 'We have no map of this place yet. Until then it is a meadow.',
+    others: 'The other phones of the family still have the old globe. Show them the new code.',
     go: 'To the globe',
   },
   /** The fourth move of a day. Nothing has changed. */

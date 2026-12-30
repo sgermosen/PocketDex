@@ -298,6 +298,25 @@ describe('what belongs to this phone', () => {
       });
     });
 
+    it('has the streets that there are when one of its squares has no map', async () => {
+      const [first, ...others] = packsFor(GLOBE);
+      expect(others.length).toBeGreaterThan(0);
+      const answer = phone.server.routes[ATLAS]!;
+      phone.server.routes[ATLAS] = (options) => {
+        if (first === `12/${options.params!.x}/${options.params!.y}`) throw new NetError('notFound', 'No map', 404);
+        return answer(options);
+      };
+      await now().askGrownUp('Place the globe');
+      await now().placeGlobe(GLOBE);
+      expect(now().region).toBe('ready');
+      expect(maps.at(-1)).toEqual({ globe: GLOBE, packs: others.length });
+      // without a connection nobody knows yet what there is
+      phone.local.items.clear();
+      phone.server.online = false;
+      await expect(device.loadRegions()).rejects.toMatchObject({ code: 'offline' });
+      expect(now().region).toBe('missing');
+    });
+
     it('leaves no trace of the old place', async () => {
       await now().askGrownUp('Place the globe');
       await now().placeGlobe(GLOBE);
@@ -440,6 +459,21 @@ describe('what belongs to this phone', () => {
         await device.loadRegions();
         expect(now().region).toBe('ready');
       });
+    });
+
+    it('asks only once for a square that is on its way already', async () => {
+      let arrive = (): void => undefined;
+      phone.server.before = () => new Promise<void>((done) => (arrive = done));
+      const [first] = packsFor(GLOBE) as [string];
+      const looking = now().lookAround(first);
+      await now().askGrownUp('Place the globe');
+      const placing = now().placeGlobe({ ...GLOBE, radiusM: 200 });
+      await settled();
+      expect(phone.server.count(ATLAS)).toBe(1);
+      phone.server.before = () => undefined;
+      arrive();
+      await Promise.all([looking, placing]);
+      expect(phone.server.count(ATLAS)).toBe(packsFor({ ...GLOBE, radiusM: 200 }).length);
     });
 
     it('can be placed again when the saved one cannot be read', async () => {

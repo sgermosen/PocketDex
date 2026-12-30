@@ -6,9 +6,10 @@ import { useStore } from 'zustand';
 import type { ScreenDef } from '../contracts/nav.ts';
 import { useGame, useSession } from '../state/index.ts';
 import { setHudThere } from '../ui/shell/flights.ts';
-import { Hud } from '../ui/shell/Hud.tsx';
+import { HUD_HEIGHT, Hud } from '../ui/shell/Hud.tsx';
 import type { TabId } from '../ui/shell/TabBar.tsx';
 import { TabBar } from '../ui/shell/TabBar.tsx';
+import { Toasts } from '../ui/shell/Toasts.tsx';
 import { useText } from '../ui/text/useText.ts';
 import { glide } from '../ui/theme/motion.ts';
 import { useTheme } from '../ui/theme/theme.tsx';
@@ -101,6 +102,11 @@ export function HudBar() {
       />
     </Animated.View>
   );
+}
+
+/** The small notes, where nobody needs the place. */
+export function Notes() {
+  return <Toasts top={HUD_HEIGHT} sheet={useBehindSheet()} />;
 }
 
 /** Something waits there: a pot that has hatched, a present, a question for the grown-up. */

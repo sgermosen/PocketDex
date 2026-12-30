@@ -6,6 +6,7 @@ import type { AtlasPack } from '@game/core';
 import type { PlacedGlobe } from '@game/globe';
 import { packsFor } from '@game/globe';
 import type { LocalStorage, NetService } from '../contracts/services.ts';
+import { NetError } from '../contracts/services.ts';
 import { regionKey, regionListKey } from '../services/shared/keys.ts';
 
 export interface Regions {
@@ -27,11 +28,20 @@ export function createRegions(local: () => LocalStorage, net: () => NetService):
     const pack = await local().get<AtlasPack>(keyOf(id));
     return pack?.id === id ? pack : null;
   }
-  async function fetched(id: string): Promise<AtlasPack> {
+  async function ask(id: string): Promise<AtlasPack> {
     const [, x, y] = id.split('/') as [string, string, string];
     const fresh = await net().call('GET /v1/atlas/12/:x/:y', { params: { x, y } });
     if (fresh.id !== id) throw new Error('The server has sent another region');
     return fresh;
+  }
+  /** Whoever places the globe while its square is still on its way gets the same one. */
+  const underWay = new Map<string, Promise<AtlasPack>>();
+  function fetched(id: string): Promise<AtlasPack> {
+    const known = underWay.get(id);
+    if (known) return known;
+    const answer = ask(id).finally(() => underWay.delete(id));
+    underWay.set(id, answer);
+    return answer;
   }
   async function pack(id: string, seen: readonly AtlasPack[]): Promise<AtlasPack> {
     const old = await kept(id);
@@ -46,7 +56,17 @@ export function createRegions(local: () => LocalStorage, net: () => NetService):
     async load(globe, seen = []) {
       const needed = packsFor(globe);
       const packs: AtlasPack[] = [];
-      for (const id of needed) packs.push(await pack(id, seen));
+      let refused: unknown;
+      for (const id of needed) {
+        try {
+          packs.push(await pack(id, seen));
+        } catch (error) {
+          // nobody has made a map of this square: the streets of the others are better than a meadow
+          if (!(error instanceof NetError && error.code === 'notFound')) throw error;
+          refused = error;
+        }
+      }
+      if (packs.length === 0) throw refused;
       const old = (await known()).filter((id) => !needed.includes(id));
       for (const id of old) await local().remove(keyOf(id));
       if (old.length) await local().set(regionListKey, needed);

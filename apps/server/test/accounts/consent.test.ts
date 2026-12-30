@@ -1,9 +1,11 @@
 /** A yes counts only for a text that exists in docs/legal, in both languages. */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createTranslator } from '@game/i18n';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { projectRoot } from '../../src/config.ts';
 import { CONSENT_VERSIONS } from '../../src/services/consent-versions.ts';
+import { UNCONFIRMED_DAYS } from '../../src/services/farewell.ts';
 import type { World } from '../support/world.ts';
 import { child, startWorld } from '../support/world.ts';
 
@@ -14,8 +16,8 @@ beforeAll(async () => {
 afterAll(() => world?.close());
 
 describe.each(['en', 'es'])('the consent texts in %s', (language) => {
-  const version = (file: string): string | undefined =>
-    /^version: (.+)$/m.exec(readFileSync(join(projectRoot(), 'docs/legal', language, file), 'utf8'))?.[1];
+  const text = (file: string): string => readFileSync(join(projectRoot(), 'docs/legal', language, file), 'utf8');
+  const version = (file: string): string | undefined => /^version: (.+)$/m.exec(text(file))?.[1];
 
   it('begin with the one that the app shows today', () => {
     expect(version('parental-consent.md')).toBe(CONSENT_VERSIONS[0]);
@@ -23,6 +25,12 @@ describe.each(['en', 'es'])('the consent texts in %s', (language) => {
 
   it('are all there, also the older ones that still count', () => {
     for (const older of CONSENT_VERSIONS.slice(1)) expect(version(`parental-consent-${older}.md`)).toBe(older);
+  });
+
+  it('name the day on which the server forgets an address, like the privacy notice and the app', () => {
+    const day = new RegExp(`(after|a los|después de) ${UNCONFIRMED_DAYS} (days|días)`);
+    for (const file of ['parental-consent.md', 'privacy-notice.md']) expect(text(file), file).toMatch(day);
+    expect(createTranslator(language)('account.letter.forgets')).toMatch(day);
   });
 });
 

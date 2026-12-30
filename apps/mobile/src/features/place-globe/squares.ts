@@ -4,6 +4,7 @@
  */
 import type { AtlasPack } from '@game/core';
 import { createStore } from 'zustand/vanilla';
+import { NetError } from '../../contracts/services.ts';
 import type { Timers } from '../../services/shared/timing.ts';
 import { backoff } from '../../services/shared/timing.ts';
 import type { CutSquare } from './cells.ts';
@@ -18,8 +19,11 @@ const AGAIN_MS = { first: 8_000, longest: 60_000 } as const;
 export interface SquaresState {
   /** All squares that can be painted. */
   here: readonly CutSquare[];
-  /** Of those in the window: are all of them there, are some still on their way, or did some not come? */
-  streets: 'here' | 'coming' | 'missing';
+  /**
+   * Of those in the window: all of them are there, some are still on their way, or did not come and are asked for again.
+   * none = nobody has made a map of the middle yet.
+   */
+  streets: 'here' | 'coming' | 'missing' | 'none';
 }
 export interface SquaresDeps {
   load(id: string): Promise<AtlasPack>;
@@ -33,6 +37,8 @@ export function createSquares({ load, timers }: SquaresDeps) {
   const underWay = new Set<string>();
   /** Did not come the last time. They stay here until they do, so that the words on the map do not change to and fro. */
   const lost = new Set<string>();
+  /** There is no map of these. Asking again does not bring one, and all homes behind the same connection share their questions. */
+  const blank = new Set<string>();
   let wanted: readonly string[] = [];
   let resting: unknown = null;
   let waiting: unknown = null;
@@ -42,10 +48,16 @@ export function createSquares({ load, timers }: SquaresDeps) {
   function tell(): void {
     const { here: before } = store.getState();
     const now = [...known.values()].map(({ square }) => square);
-    const missing = wanted.filter((id) => !known.has(id));
+    const missing = wanted.filter((id) => !known.has(id) && !blank.has(id));
     store.setState({
       here: now.length === before.length && now.every((one) => before.includes(one)) ? before : now,
-      streets: missing.length === 0 ? 'here' : missing.some((id) => !lost.has(id)) ? 'coming' : 'missing',
+      streets: missing.length
+        ? missing.some((id) => !lost.has(id))
+          ? 'coming'
+          : 'missing'
+        : wanted.some((id, i) => i === 0 && blank.has(id))
+          ? 'none'
+          : 'here',
     });
   }
   function drop(): void {
@@ -62,9 +74,12 @@ export function createSquares({ load, timers }: SquaresDeps) {
       lost.delete(id);
       tries = 0;
       drop();
-    } catch {
-      lost.add(id);
-      if (wanted.includes(id)) later();
+    } catch (error) {
+      if (error instanceof NetError && error.code === 'notFound') blank.add(id);
+      else {
+        lost.add(id);
+        if (wanted.includes(id)) later();
+      }
     } finally {
       underWay.delete(id);
       tell();
@@ -72,7 +87,7 @@ export function createSquares({ load, timers }: SquaresDeps) {
   }
   function look(): void {
     stop();
-    for (const id of wanted) if (!known.has(id) && !underWay.has(id)) void fetch(id);
+    for (const id of wanted) if (!known.has(id) && !blank.has(id) && !underWay.has(id)) void fetch(id);
     tell();
   }
   function later(): void {

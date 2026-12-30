@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: S
 area: ops
-status: taken
-since: 2026-12-30 03:55
-by: 2026-12-29-a
+status: done
 needs: []
 files: [packages/creature-factory/README.md]
 verify: npx vitest run --project creature-factory packs
@@ -39,7 +37,15 @@ happen with such a version of the server, although nobody has changed a model: f
 - The key that signs the list does not matter here: the version is made from the files alone
 
 ## Done when
-- [ ] The README of the factory says for which machines the same bytes were seen, or a task for the repair exists
+- [x] The README of the factory says for which machines the same bytes were seen, or a task for the repair exists
 
 ## Where it stands
-Just started.
+**Answered on 30 December, 03:58 UTC: they do not.** A scratch test on a machine of GitHub wrote down the hashes of all models that lay in its cache, and they were compared with those of our container. 74 models had the same `key` on both sides, so they were made from the same recipe, options and program:
+
+| | same bytes | other bytes |
+|---|---|---|
+| Models (`.glb`) | 64 | 10: `ladderador`, `patchlantic`, `birdcage-lamp`, `bulb-garland-post`, `hat-chimney`, `hatbox-tower`, `little-carousel`, `salt-shaker-lamp`, `sugar-cloud-bush`, `well-crumb-kingdom` |
+| Portraits | 0 | 74 |
+| Shapes in the Mist | 46 | 28 |
+
+Step 1 (the commit of 29 December once more, here) is no longer needed: it would have given another number. The likely reason is the drawing without a graphics card, which uses other instructions on another processor. The repair is **T-141**, along the suggestion of step 3.

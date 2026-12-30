@@ -52,7 +52,15 @@ door to the edge, two or three things that exist only in this globe. A child wan
 **In work** since 03:33 UTC, 30 December (page 2026-12-29-a, lane "little-world").
 **Works:** `globe/miniature.ts` (who stands where, pure) and `clay/little-world.ts` (land, hills, paths, pond, house) for all eight globes. Looked at from four sides, asleep and by day, in a small three.js preview outside of the repository, not
 yet in the engine.
-**The very next step:** `Miniature.tsx` and its place in `GlobeScene.tsx`, then the way into the walk.
+**The very next step:** `Miniature.tsx` and its place in `GlobeScene.tsx`, then the way into the walk (`globe/flight.ts`).
+
+What the globe from outside costs (browser without a graphics card on a machine of GitHub, 390 x 844, 12 seconds each):
+
+| | pictures per second | triangles | draw calls |
+|---|---|---|---|
+| before, low | 4.42 | 175,624 | 39 |
+| before, normal | 2.96 | 186,717 | 64 |
+| before, high | 2.94 | 186,717 | 64 |
 
 Decisions, each with its reason:
 - *One plan for all globes, every other one mirrored*, instead of eight arrangements: the way from the door through the gate is always found at once, and a new globe gets its little world without a line of code

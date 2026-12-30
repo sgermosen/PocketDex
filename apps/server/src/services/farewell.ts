@@ -97,17 +97,12 @@ export class Farewell {
   }
 
   /**
-   * Grown-ups of the family besides this one: all of them, who has not asked to leave, and who will still be there.
-   * Somebody whose address is not confirmed may be forgotten before this one leaves, so nobody can count on them.
+   * Grown-ups of the family besides this one: all of them, and those on whom a letter can count. Who has asked to leave
+   * is not one of them, and neither is somebody whose address is not confirmed: we may forget them any day.
    */
-  private async others(
-    t: Queryable,
-    familyId: string,
-    playerId: string,
-  ): Promise<{ all: number; here: number; staying: number }> {
-    const [row] = await t.query<{ all: number; here: number; staying: number }>(
+  private async others(t: Queryable, familyId: string, playerId: string): Promise<{ all: number; staying: number }> {
+    const [row] = await t.query<{ all: number; staying: number }>(
       `SELECT count(*) AS "all",
-              count(*) FILTER (WHERE a.delete_after IS NULL) AS here,
               count(*) FILTER (WHERE a.delete_after IS NULL AND (a.verified_at IS NOT NULL OR NOT $3)) AS staying
        FROM accounts a JOIN players p ON p.id = a.player_id WHERE p.family_id = $1 AND p.id <> $2`,
       [familyId, playerId, this.mustConfirm],
@@ -209,7 +204,7 @@ export class Farewell {
     if (!account) return null;
     // Whoever asked for it hears when it is done. infra/backup/forget.sql marks with 0 who had left before a restore
     const reader = account.delete_after ? readerOf(await this.accounts.account(t, playerId)) : null;
-    const { all, here } = await this.others(t, familyId, playerId);
+    const { all, staying } = await this.others(t, familyId, playerId);
     const last = all === 0;
     if (last) await this.eraseFamily(t, familyId);
     else {
@@ -217,7 +212,7 @@ export class Farewell {
       await this.notices.send(t, { topic: 'family', family: familyId });
       t.afterCommit(() => this.familyNews.look(familyId));
     }
-    if (reader) await this.outbox.add(t, goneMail(reader, { family: last, othersStay: here > 0 }));
+    if (reader) await this.outbox.add(t, goneMail(reader, { family: last, othersStay: staying > 0 }));
     return last ? 'families' : 'members';
   }
 

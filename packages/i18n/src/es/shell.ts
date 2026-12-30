@@ -18,7 +18,7 @@ export const shell = {
     readAloud: 'Léemelo',
   },
   door: {
-    stillHere: 'Pasaron cinco minutos. ¿Sigue aquí un adulto? En esta página no se pierde nada.',
+    stillHere: 'Pasaron cinco minutos. ¿Sigue aquí un adulto? Entonces todo queda como está.',
   },
   outside: {
     title: 'Este teléfono no puede abrirlo. Esta es la dirección:',

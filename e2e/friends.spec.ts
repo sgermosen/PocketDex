@@ -1,0 +1,259 @@
+/** Friends in other families: a code is the only way to each other, and a grown-up on each side says yes. */
+import { addKid, becomeFriends, joinAsGrownUp, pair, signUp } from './support/family.ts';
+import type { Game } from './support/game.ts';
+import { expect, test } from './support/game.ts';
+import { listen } from './support/voice.ts';
+
+const ALL = { also: ['small', 'tablet'] } as const;
+type Pictures = Parameters<Game['picture']>[1];
+const all: Pictures = { also: [...ALL.also] };
+
+const at = (game: Game, id: string) => game.page.getByTestId(id).filter({ visible: true }).last();
+const playerOf = async (game: Game): Promise<string> => (await game.state()).session.playerId!;
+const codeOf = (game: Game): Promise<string> => game.do((g) => g.stores.session.getState().friendCode!);
+async function openFriends(game: Game): Promise<void> {
+  await game.do((g) => g.nav.push('friends'));
+  await game.at('friends');
+}
+/** The first time everybody reads the rules together. */
+async function look(game: Game): Promise<void> {
+  await at(game, 'find').click();
+  const rules = at(game, 'read');
+  await expect(rules.or(at(game, 'looking'))).toBeVisible();
+  if (await rules.isVisible()) await rules.click();
+  await expect(at(game, 'looking')).toBeVisible();
+}
+const scan = (game: Game, text: string) => game.do((g, code) => g.scan(code), text);
+/** What the grown-up of a child says to the oldest question. */
+const decide = (game: Game, approve: boolean): Promise<void> =>
+  game.do(async (g, yes) => {
+    const [question] = await g.services.net.call('GET /v1/approvals');
+    await g.services.net.call('POST /v1/approvals/:id', { params: { id: question!.id }, body: { approve: yes } });
+  }, approve);
+
+test('one phone looks at the other, a grown-up on each side says yes, and then they sit together', async ({
+  game: mum,
+  anotherPhone,
+}) => {
+  test.setTimeout(150_000);
+  await mum.open();
+  await signUp(mum);
+  const kid = await anotherPhone({ age: 'kid' });
+  await pair(kid, await addKid(mum, { name: 'Brave Lantern' }));
+  const dad = await anotherPhone();
+  await signUp(dad);
+  const [kidId, dadId] = [await playerOf(kid), await playerOf(dad)];
+
+  await openFriends(kid);
+  await expect(at(kid, 'own-code')).toHaveText((await codeOf(kid)).replace(/^.{4}/, '$& '));
+  await kid.picture('nobody-yet', all);
+  await at(kid, 'find').click();
+  await expect(at(kid, 'rules')).toBeVisible();
+  await kid.picture('rules', all);
+  await at(kid, 'read').click();
+  await expect(at(kid, 'looking')).toBeVisible();
+  await kid.picture('looking', all);
+  await scan(kid, await codeOf(dad));
+  await expect(at(kid, 'sent-both')).toBeVisible();
+  await kid.picture('letter-sent', all);
+  await at(kid, 'lovely').click();
+
+  // the yes of a child is one half: over there nobody hears of it before the own grown-up has agreed
+  const letter = at(kid, `letter-${dadId}`);
+  await expect(letter).toContainText('Your grown-up still says yes or no.');
+  await openFriends(dad);
+  await expect(at(dad, 'own-card')).toBeVisible();
+  await expect(at(dad, `asks-${kidId}`)).toHaveCount(0);
+  await decide(mum, true);
+  // nobody touches the phones, and both know it
+  await expect(letter).toContainText('Your letter is on its way.');
+  await expect(at(dad, `asks-${kidId}`)).toBeVisible();
+  await dad.picture('asking', all);
+  await at(dad, `yes-${kidId}`).click();
+  await expect(at(dad, `friend-${kidId}`)).toBeVisible();
+  await expect(at(kid, `friend-${dadId}`)).toBeVisible();
+  await expect(letter).toHaveCount(0);
+
+  // three touches end it, and nobody over there gets a message
+  await at(kid, `friend-${dadId}`).click();
+  await kid.picture('friend', all);
+  await at(kid, 'end').click();
+  await kid.picture('ending', { languages: ['en'], also: ['small'] });
+  await at(kid, 'dialog-yes').click();
+  await expect(at(kid, `friend-${dadId}`)).toHaveCount(0);
+  await expect(at(dad, `friend-${kidId}`)).toHaveCount(0);
+  await expect(dad.page.getByRole('alert').filter({ hasText: /\S/ })).toHaveCount(0);
+  await expect(at(dad, 'own-card')).toBeVisible();
+});
+
+test('a wrong picture is nobody’s fault, and the page says which one is right', async ({ game: mum, anotherPhone }) => {
+  test.setTimeout(150_000);
+  await mum.open();
+  await signUp(mum);
+  const kid = await anotherPhone({ age: 'kid' });
+  await pair(kid, await addKid(mum, { name: 'Brave Lantern' }));
+  await openFriends(kid);
+  await look(kid);
+
+  await scan(kid, 'https://example.com/a-stranger');
+  await expect(at(kid, 'looking')).toContainText('That is another kind of picture.');
+  await expect(kid.page.getByText('a-stranger')).toHaveCount(0);
+  await kid.picture('another-picture', all);
+  const key = await mum.do(async (g) => {
+    g.parent(true);
+    return (await g.services.net.call('POST /v1/family/invite')).code;
+  });
+  await scan(kid, `mirabrilla://join/${key}`);
+  await expect(at(kid, 'looking')).toContainText(/joining a family|another kind of picture/);
+  await scan(kid, await codeOf(kid));
+  await expect(at(kid, 'looking')).toContainText('That is your own picture.');
+  await scan(kid, '2345BCDF');
+  await expect(at(kid, 'looking')).toContainText('Nobody has this code.');
+
+  // without a connection the same code can be sent once more, without holding the phones together again
+  const dad = await anotherPhone();
+  await signUp(dad);
+  await kid.do((g) => g.offline(true));
+  await scan(kid, await codeOf(dad));
+  await expect(at(kid, 'again')).toBeVisible();
+  await kid.picture('no-connection', all);
+  await kid.do((g) => g.offline(false));
+  await at(kid, 'again').click();
+  await expect(at(kid, 'sent-both')).toBeVisible();
+  await at(kid, 'lovely').click();
+
+  // somebody of the own family is no stranger
+  await look(kid);
+  await scan(kid, await codeOf(mum));
+  await expect(at(kid, 'sent-relative')).toBeVisible();
+  await kid.picture('relative', all);
+});
+
+test('a grown-up types the code, and the letter can be taken back', async ({ game: mum, anotherPhone }) => {
+  await mum.open();
+  await signUp(mum);
+  const kid = await anotherPhone({ age: 'kid' });
+  await pair(kid, await addKid(mum, { name: 'Brave Lantern' }));
+  const dad = await anotherPhone();
+  await signUp(dad);
+  const dadId = await playerOf(dad);
+  await openFriends(kid);
+  await look(kid);
+
+  await kid.do((g) => g.grownUp('no'));
+  await at(kid, 'type').click();
+  await expect(at(kid, 'typing')).toHaveCount(0);
+  await kid.do((g) => g.grownUp('yes'));
+  await at(kid, 'type').click();
+  await expect(at(kid, 'typing')).toBeVisible();
+  await kid.picture('typing', all);
+  await at(kid, 'code').fill('BCD');
+  await at(kid, 'send').click();
+  await expect(at(kid, 'typing')).toContainText('A code has eight signs');
+  // as people write it: in two halves and in small letters
+  await at(kid, 'code').fill((await codeOf(dad)).replace(/^.{4}/, '$& ').toLowerCase());
+  await at(kid, 'send').click();
+  await expect(at(kid, 'sent-both')).toBeVisible();
+  await at(kid, 'lovely').click();
+
+  await decide(mum, true);
+  await openFriends(dad);
+  await at(dad, `no-${await playerOf(kid)}`).click();
+  await expect(at(dad, `no-${await playerOf(kid)}`)).toHaveCount(0);
+  // a no is never told. The letter lies there until somebody takes it back
+  await expect(at(kid, `letter-${dadId}`)).toContainText('Your letter is on its way.');
+  await at(kid, `letter-${dadId}`).click();
+  await expect(at(kid, 'letter')).toBeVisible();
+  await kid.picture('letter', all);
+  await at(kid, 'take-back').click();
+  await expect(at(kid, `letter-${dadId}`)).toHaveCount(0);
+});
+
+test('a grown-up looks after the friends of a child, and ends one of them', async ({ game: mum, anotherPhone }) => {
+  test.setTimeout(120_000);
+  await mum.open();
+  await signUp(mum);
+  const kid = await anotherPhone({ age: 'kid' });
+  await pair(kid, await addKid(mum, { name: 'Brave Lantern' }));
+  const [aunt, dad] = [await anotherPhone(), await anotherPhone()];
+  await signUp(aunt);
+  await signUp(dad);
+  const [kidId, auntId, dadId] = [await playerOf(kid), await playerOf(aunt), await playerOf(dad)];
+  // the aunt is a friend, the letter to dad still needs a yes, and the grown-up has a friend of her own
+  await kid.do((g, code) => g.services.net.call('POST /v1/friends', { body: { code } }), await codeOf(aunt));
+  await decide(mum, true);
+  await aunt.do((g, id) => g.services.net.call('POST /v1/friends/:id/accept', { params: { id } }), kidId);
+  await kid.do((g, code) => g.services.net.call('POST /v1/friends', { body: { code } }), await codeOf(dad));
+  await becomeFriends(mum, aunt);
+
+  await openFriends(mum);
+  await expect(at(mum, `friend-${auntId}`)).toBeVisible();
+  await mum.picture('with-children', all);
+  await mum.do((g) => {
+    g.parent(false);
+    g.grownUp('no');
+  });
+  await at(mum, `child-${kidId}`).click();
+  await expect(at(mum, 'child-friends')).toHaveCount(0);
+  await mum.do((g) => g.grownUp('yes'));
+  await at(mum, `child-${kidId}`).click();
+  await expect(at(mum, `line-${auntId}`)).toBeVisible();
+  await expect(at(mum, `line-${dadId}`)).toContainText('Needs your yes or no.');
+  await mum.picture('friends-of-a-child', all);
+  await openFriends(kid);
+  await expect(at(kid, `friend-${auntId}`)).toBeVisible();
+  await at(mum, `end-${auntId}`).click();
+  await at(mum, 'dialog-yes').click();
+  await expect(at(mum, `line-${auntId}`)).toHaveCount(0);
+  await expect(at(kid, `friend-${auntId}`), 'the child sees it without touching anything').toHaveCount(0);
+  await at(mum, 'child-friends').getByTestId('back').click();
+  await expect(at(mum, `friend-${auntId}`), 'her own friend stays').toBeVisible();
+});
+
+test('without an account there is one letter for the grown-up, and one without a confirmed address goes back to it', async ({
+  game,
+}) => {
+  await game.open({ age: 'kid' });
+  await openFriends(game);
+  await expect(at(game, 'guest-letter')).toBeVisible();
+  await expect(at(game, 'find')).toHaveCount(0);
+  await game.picture('guest', all);
+  await at(game, 'guest-letter').click();
+  await game.at('account');
+  await game.do((g) => g.nav.reset('globe'));
+
+  await signUp(game, { confirmed: false });
+  await openFriends(game);
+  await at(game, 'find').click();
+  await expect(at(game, 'unconfirmed')).toBeVisible();
+  await game.picture('unconfirmed', all);
+  await at(game, 'to-letter').click();
+  await game.at('account');
+});
+
+test('whoever cannot read hears who asks, and both grown-ups of a family may have friends of their own', async ({
+  game: mum,
+  anotherPhone,
+}) => {
+  const said = await listen(mum);
+  await mum.open();
+  await signUp(mum);
+  await mum.do((g) => g.stores.device.getState().change({ readAloud: true }));
+  const granddad = await anotherPhone();
+  await joinAsGrownUp(mum, granddad);
+  const aunt = await anotherPhone();
+  await signUp(aunt);
+  const auntId = await playerOf(aunt);
+  for (const phone of [mum, granddad])
+    await aunt.do((g, code) => g.services.net.call('POST /v1/friends', { body: { code } }), await codeOf(phone));
+
+  await openFriends(mum);
+  await expect(at(mum, `asks-${auntId}`)).toBeVisible();
+  await expect.poll(async () => (await said()).at(-1)).toMatch(/Would like to be friends\. Do.you know each.other\?$/);
+  await at(mum, `yes-${auntId}`).click();
+  await expect(at(mum, `friend-${auntId}`)).toBeVisible();
+  // the yes of one is not the yes of the other
+  await openFriends(granddad);
+  await expect(at(granddad, `asks-${auntId}`)).toBeVisible();
+  await expect(at(granddad, `friend-${auntId}`)).toHaveCount(0);
+});

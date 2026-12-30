@@ -88,3 +88,11 @@ export async function pair(game: Game, { code }: { code: string }): Promise<void
   await inRealTime(game);
   await game.do((g, word) => g.stores.session.getState().pair(word), code);
 }
+
+/** Two grown-ups of different families, both with an account and a confirmed address: one asks, and the other one says yes. */
+export async function becomeFriends(first: Game, second: Game): Promise<void> {
+  const code = await first.do((g) => g.stores.session.getState().friendCode!);
+  await second.do((g, code) => g.services.net.call('POST /v1/friends', { body: { code } }), code);
+  const id = await second.do((g) => g.state().session.playerId!);
+  await first.do((g, id) => g.services.net.call('POST /v1/friends/:id/accept', { params: { id } }), id);
+}
