@@ -219,9 +219,10 @@ export class Game {
     const there = await this.do((g, [ms, more]) => g.stage(ms, more), [seconds * 1_000 * PATIENCE, longer] as const);
     expect(there, 'the scene should be ready').toBe(true);
   }
-  /** Models are loaded, letters are there, and panels have finished their way. */
+  /** Models are loaded, letters are there, panels have finished their way, and a touch counts: also one that does not wait like tap(). */
   async settled(ms = 700): Promise<void> {
     await this.do((g) => g.stage(20_000));
+    await expect(this.page.getByTestId('first-moments'), 'a touch should count').toHaveCount(0);
     await this.page.evaluate(() => document.fonts.ready.then(() => undefined));
     await this.page.waitForTimeout(ms);
   }

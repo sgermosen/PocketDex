@@ -399,4 +399,22 @@ describe('on the sofa', () => {
     p.asParent({ type: 'safety.update', patch: { gentle: true } });
     p.run(sofa(p));
   });
+
+  it('whoever the joystick has reached is one of the six, also when the child changes over for the hello', () => {
+    const p = outside();
+    const hello = () =>
+      ({ type: 'purify.start', from: { kind: 'personal', id: p.visitor('cozy') }, mode: 'steps' }) as const;
+    for (let i = 0; i < BALANCE.limits.strollPurifyPerDay; i++) {
+      p.set((s) => void (s.light.current = 10));
+      p.walk(50, { mode: 'stroll' });
+      p.run(hello());
+      p.soothe();
+    }
+    p.walk(50, { mode: 'stroll' });
+    expect(p.refused(hello())).toBe('strollCap');
+    // a few real steps, and everybody is there again
+    p.walk(10);
+    p.run(hello());
+    expect(p.state.day.strollPurified).toBe(BALANCE.limits.strollPurifyPerDay);
+  });
 });

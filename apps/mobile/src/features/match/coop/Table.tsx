@@ -16,6 +16,7 @@ import {
   vinyl,
   Words,
 } from '../../../ui/index.ts';
+import { LOW } from '../measures.ts';
 import type { Sent } from './Bubble.tsx';
 import { Bubble } from './Bubble.tsx';
 import { CodePictures } from './CodePictures.tsx';
@@ -30,7 +31,6 @@ export interface TableProps {
   emotes: Readonly<Record<string, Sent>>;
 }
 
-const LOW = 700;
 /** Two at the front and two at the back. Whoever holds this phone sits in front on the left, and the second one opposite. */
 const BACK = [2, 1];
 const FRONT = [0, 3];

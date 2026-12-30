@@ -28,11 +28,11 @@ them, and they remember. **Mirabrilla** is what people say when that happens: *"
 | **Nana Mira** | She made the globes to keep family moments safe. Has a button jar, a sewing box and a very old bicycle | Warm, dry humour, never lectures |
 | **Count Hurry** | Tall, grey, three watches on each arm. Always late. His hurry is what makes the Mist. He is Nana Mira's grown-up grandson who had no time any more | Fast, cut-off sentences: "No time! Must dash!" Ridiculous, never scary |
 | **Rushlings** | Count Hurry's little helpers: paper planners with legs. Secretly want to play | "Next! Next! Next!" |
-| **Tock** | Count Hurry's own first Brumigo, a small clock with a heart for a face, lost since he was seven. The last legendary | Says only "tock", in many moods |
+| **Smalltock** | Count Hurry's own first Brumigo, a small clock with a heart for a face, lost since he was seven. The last legendary | Says only "tock", in many moods |
 
 **Arc.** Eight globes. In each, Count Hurry has covered one place with Mist, and its guardian has forgotten itself. World
 by world we learn that he is not evil: he hurries because he believes there is never enough time. In the eighth globe
-the child gives him Tock back. He sits down. He stays for dinner. Hurry was the villain, not a person.
+the child gives him Smalltock back. He sits down. He stays for dinner. Hurry was the villain, not a person.
 
 **The message for grown-ups, never said aloud:** walk slower, look, answer the question.
 
@@ -200,7 +200,7 @@ run from `(order - 1) * 40 + 1` for globes 1 to 8; 321 to 368 belong to the fest
   little", shadow puppets, the question "why?", the first word you could read, thinking about space in the bath, promises.
 - **Rule:** `moonlight`: rarer creatures after sunset (evening light in the game, never a reason to go out at night). **Ribbons:** all.
 - **Guardian:** *Chronocle*, the great clock of the tower, made of every hour that somebody wished would last.
-- **Legendary:** *Tock*, Count Hurry's first Brumigo.
+- **Legendary:** *Smalltock*, Count Hurry's first Brumigo.
 - **Finale:** the last Cheer-Off is against Count Hurry himself with three Rushlings. He loses, sits down, and hears a small "tock".
 
 ## 7. Twelve festivals

@@ -51,7 +51,7 @@ Finished things in the simple past, as in Latin America: "Me tropecé", not "He 
 | outing, cloud ride | paseo, viaje en nube | Cheer-Off | Duelo de Ánimos |
 | handshake | apretón de manos | stage, festival | etapa, festival |
 | wind chime | campanilla | do something together | con alguien que quieres |
-| Count Hurry, Rushlings | el Conde Prisas, las Prisitas | Wick, Nana Mira, Tock | the same |
+| Count Hurry, Rushlings | el Conde Prisas, las Prisitas | Wick, Nana Mira | the same |
 | your grown-up, a grown-up | tu adulto, un adulto | album, sticker | álbum, sticker |
 | to talk about it | hablar, contarnos (not "conversar") | to stop, to drive | detenerse, manejar |
 

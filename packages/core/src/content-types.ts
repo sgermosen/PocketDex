@@ -253,7 +253,7 @@ export interface FoeDef {
   /** Creature that is misted by Count Hurry, or one of his helpers. */
   speciesId: SpeciesId;
   level: number;
-  /** Multiplies its hearts. Guardians use 2 to 2.8. */
+  /** Multiplies its hearts, and makes it a little brighter. Guardians use 1.5 to 2.5. */
   toughness?: number;
 }
 

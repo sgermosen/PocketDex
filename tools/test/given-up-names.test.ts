@@ -30,16 +30,25 @@ const namesIn = (language: string): string[] => {
 };
 
 const rows = [
-  ...read('tasks/T-001-search-and-register-the-names.md').matchAll(/^ *\| (en|es) \| ([^|]+) \| ([^|]+) \|/gm),
-].map(([, language, old, now]) => ({ language: language!, old: old!, now: now! }));
+  ...read('tasks/T-001-search-and-register-the-names.md').matchAll(
+    /^ *\| (en|es) \| ([^|]+?)( \(the sound stays\))? \| ([^|]+) \|/gm,
+  ),
+].map(([, language, old, sound, now]) => ({
+  language: language!,
+  old: old!,
+  now: now!,
+  // a clock may still say "tock", but in the middle of a sentence it would be the name
+  written: new RegExp(sound ? `[\\p{L},] ${old}\\b` : old!, 'u'),
+}));
 
 it('the table is there', () => {
   expect(rows.length).toBeGreaterThan(10);
 });
 
-describe.each(rows)('$old ($language)', ({ language, old, now }) => {
+describe.each(rows)('$old ($language)', ({ language, old, now, written }) => {
   it(`is ${now} now, everywhere`, () => {
     expect(namesIn(language)).toContain(now);
-    expect(texts[language]).not.toContain(old);
+    expect(namesIn(language)).not.toContain(old);
+    expect(texts[language]).not.toMatch(written);
   });
 });

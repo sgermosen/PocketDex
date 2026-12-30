@@ -1,6 +1,7 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { ButtonProps, IconName } from '../../../ui/index.ts';
 import { Button, Card, colours, Icon, mix, Page, SPACE, useText, Words } from '../../../ui/index.ts';
+import { LOW } from '../measures.ts';
 import { useAloud } from '../use-ease.ts';
 import { Table } from './Table.tsx';
 
@@ -124,6 +125,8 @@ function Way({
   onPress(): void;
   testID: string;
 }) {
+  const low = useWindowDimensions().height < LOW;
+  const patch = low ? 72 : 104;
   return (
     <Card
       look="felt"
@@ -131,11 +134,13 @@ function Way({
       label={`${title}. ${text}`}
       disabled={disabled}
       onPress={onPress}
-      style={styles.way}
+      style={[styles.way, low && styles.lowWay]}
       testID={testID}
     >
-      <View style={[styles.patch, { backgroundColor: mix(colour, colours.paperLight, 0.55) }]}>
-        <Icon name={icon} size={72} />
+      <View
+        style={[styles.patch, { width: patch, height: patch, backgroundColor: mix(colour, colours.paperLight, 0.55) }]}
+      >
+        <Icon name={icon} size={patch * 0.7} />
       </View>
       <View style={styles.beside}>
         <Words kind="heading">{title}</Words>
@@ -149,6 +154,7 @@ const styles = StyleSheet.create({
   words: { alignItems: 'center', gap: SPACE.small },
   small: { alignSelf: 'center' },
   way: { flexDirection: 'row', alignItems: 'center', gap: SPACE.normal, minHeight: 132 },
-  patch: { width: 104, height: 104, borderRadius: 52, alignItems: 'center', justifyContent: 'center' },
+  lowWay: { minHeight: 0, gap: SPACE.medium, padding: SPACE.medium },
+  patch: { borderRadius: 52, alignItems: 'center', justifyContent: 'center' },
   beside: { flex: 1, gap: SPACE.tiny },
 });

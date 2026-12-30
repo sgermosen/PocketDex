@@ -1,6 +1,6 @@
 import type { ElementId, Species } from '@game/core';
 import { BALANCE, softSpotsOf } from '@game/core';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import {
@@ -71,7 +71,6 @@ export function TeamTable({
   return (
     <Page title={title} onBack={onBack} scroll={false} footer={footer} testID="match-team">
       <LongList
-        key={columns}
         numColumns={columns}
         data={friends}
         extraData={chosen}
@@ -168,6 +167,16 @@ function Chairs({
   const t = useText();
   // on a low phone Wick stands beside the question: his long button would push the friends below the edge
   const low = useWindowDimensions().height < LOW;
+  // everybody moves up into an empty chair, and the second touch of a quick finger would send the next one away as well
+  const restless = useRef(false);
+  const stand = (uid: string): void => {
+    if (restless.current) return;
+    restless.current = true;
+    setTimeout(() => {
+      restless.current = false;
+    }, MOVES_UP_MS);
+    onToggle(uid);
+  };
   return (
     <Card style={[styles.table, low && styles.lowTable]}>
       {advice ? (
@@ -187,7 +196,7 @@ function Chairs({
       <View style={styles.chairs}>
         {CHAIRS.map((chair) => {
           const friend = friends.find(({ uid }) => uid === chosen[chair]);
-          return <Chair key={chair} friend={friend} onPress={onToggle} />;
+          return <Chair key={chair} friend={friend} onPress={stand} />;
         })}
       </View>
       {advice || low ? null : (
@@ -204,6 +213,7 @@ function Chairs({
   );
 }
 
+const MOVES_UP_MS = 400;
 const SEAT = 72;
 /** A cushion. Whoever sits on it gets up when it is touched. */
 function Chair({ friend, onPress }: { friend: (Friend & { fit: Fit }) | undefined; onPress(uid: string): void }) {

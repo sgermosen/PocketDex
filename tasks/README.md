@@ -38,6 +38,7 @@ A higher tier may always take a cheaper task. A cheaper tier that gets stuck twi
 2. Read `AGENTS.md`, the task, and only the files that the task names.
 3. Do it. Save every step that works. Keep *Where it stands* true while you work: you may be cut off at any moment.
 4. Run the `verify` command, `npx @biomejs/biome check <your files>` and `npm run check`. Then `done` and save. Is only the unfinished task of somebody else red? Name it under *Where it stands*, and finish yours.
+   GitHub runs the same steps after every push (*Types, lint, tests, content*). When that job was green for a commit with your last change, it counts: `gh api "repos/OWNER/REPO/actions/workflows/ci.yml/runs?per_page=5"`.
 
 **The second pair of eyes.** An `opus` task is only finished when somebody who did not build it has played it (a screen) or attacked it (a route, a rule): another agent with a fresh head, or the next
 account. They repair what they find, write *Looked at by 2026-12-29-a* and what they changed under *Where it stands*, and say `done`. What is too big to repair on the way becomes a new task.

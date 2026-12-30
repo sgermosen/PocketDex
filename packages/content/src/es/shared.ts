@@ -230,7 +230,7 @@ const quests: SharedText['quests'] = {
   'family-talks': { title: 'Cuéntame más', text: 'En familia, hagan 8 cosas de dos en dos.' },
   'family-soft': { title: 'Sabemos lo que necesitas', text: 'En familia, encuentren 15 debilidades.' },
   'family-treats': { title: 'El gran picnic', text: 'En familia, den 20 golosinas a sus Brumigos.' },
-  'family-pages': { title: 'Caras nuevas', text: 'En familia, llenen 6 páginas nuevas del álbum.' },
+  'family-rare': { title: 'Visitas poco comunes', text: 'En familia, ayuden a 6 Brumigos poco comunes, o aún más raros.' },
   'family-ribbons': { title: 'Lazos que unen', text: 'En familia, dibujen 18 lazos.' },
 };
 

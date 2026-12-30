@@ -22,7 +22,7 @@ Our own web search found no conflict for *Mirabrilla* and *Brumigos*, but only a
 
    | Why | Names (Spanish name, where it is the reason) |
    |---|---|
-   | Figure of a book or a film | Tock, Chronocle, Stirlock, Loafenstein (Pankenstein), Kindspector, Lullawolf |
+   | Figure of a book or a film | Chronocle, Stirlock, Loafenstein (Pankenstein), Kindspector, Lullawolf |
    | A real person | Holedini (Hoyudini), Compozart, Blankespeare (Shakespera), Modemoiselle (Modemisela), Escargogo |
    | Close to a toy, a shop, a program or a game | Grumpresso, Crabaret, Zucchinini and Zuccolosso, Bravelly, Sorrito, Cartonaut, Gnomotion, Rerollo, Inkvisible, Stayborg, Readish, Nobodear, Yaybell, Angeloops, Panepal, Bootquet, Zipsqueak, Traytor, Kneezer, Oopsorbet, Sandwish, Sitadel, Wishember, Snowkay, Avalaunt (Avalantía) |
 
@@ -56,6 +56,8 @@ Our own web search found no conflict for *Mirabrilla* and *Brumigos*, but only a
    | en | Stackaroo | Pancaroo | [Stack-a-Roos](https://thetoyinsider.com/toys/stack-a-roos), animals to stack for toddlers |
    | en | Blockle | Blockturnal | [A game of 2017](https://www.gamespot.com/games/blockle/) and [two in the browser](https://playgama.com/game/blockle) |
    | es | Blockle | Tropezoide | The same |
+   | en | Tock (the sound stays) | Smalltock | [Tock the Learning Clock](https://www.abcschoolsupplies.ie/product/tock-the-learning-clock), a clock for children that speaks. And a dog with a clock in it, in a known book |
+   | es | Tock (the sound stays) | Poquitock | The same |
    | en | Dreamlight Library | Moonpage Library | [Disney Dreamlight Valley](https://en.wikipedia.org/wiki/Disney_Dreamlight_Valley), also a world that has forgotten who it is |
    | es | Bamboleta | Bicilante | [Bamboletta](https://madeinca.ca/?p=71690), dolls |
    | es | Mojabundo | Empapabundo | "Mojado" is an insult for people who crossed a border |

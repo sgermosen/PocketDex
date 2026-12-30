@@ -2,7 +2,7 @@
  * Globe 8 in Spanish, the last one. The rules of the voice are in cozy-hollow.ts.
  *
  * - "Duermevela" is the half-sleep of everybody who reads one more page. A child hears "duerme" (sleeps) and "vela" (candle).
- * - Tock says only "tock": it is his sound and his name. He waits for a "tic", and in the last scene somebody says it.
+ * - Poquitock says only "tock", in many moods. He waits for a "tic", and in the last scene somebody says it.
  * - "¡Siguiente!" is the Count's word until the stories take it away from him: "el capítulo siguiente".
  * - His exit line breaks at the foot of the tower: "Me voy, me voy... a caminar un poco". In the end he knows why he was
  *   always leaving: "solo me quedó la prisa".
@@ -26,7 +26,7 @@ export const globe: GlobeText = {
     /* tock */ 'Tock.',
     /* hurry */ '...¿Tic? ¡Eres tú! Salí corriendo a buscarte. Luego se me olvidó por qué, y solo me quedó la prisa.',
     /* nana */ 'Quítate los relojes, mi niño. La sopa está calentita, y tu silla sigue siendo tu silla.',
-    /* wick */ '¡Fuera los seis relojes! Y entonces pidió un segundo... ¡un segundo plato de SOPA! Ahora pasea con Tock. Despacito. Si te los encuentras, ¡salúdalos!',
+    /* wick */ '¡Fuera los seis relojes! Y entonces pidió un segundo... ¡un segundo plato de SOPA! Ahora pasea con Poquitock. Despacito. Si te los encuentras, ¡salúdalos!',
     /* nana */ 'El domingo usamos por fin aquel boleto. "Pasan dos, alguien grande y alguien pequeño". Dimos tres vueltas, y todavía discutimos quién era quién.',
   ],
   stages: {
@@ -509,6 +509,8 @@ export const globe: GlobeText = {
       trick: 'La hora sin fin',
     },
     tock: {
+      // poquito + tock: he is small, he says little, and with him there is a little more time
+      name: 'Poquitock',
       moment: 'Nació el día en que un niño de siete años le pintó un corazón a un reloj roto y dijo: "Ahora siempre es hora de jugar".',
       mischief: 'Dice "tock" y espera a que alguien diga "tic".',
       gift: 'Se sienta en tus rodillas y, de pronto, sí hay tiempo.',

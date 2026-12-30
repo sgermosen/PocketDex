@@ -196,6 +196,15 @@ describe('the check of festivals and things refuses', () => {
       'spawnShare must be between',
     ],
     [
+      'a family quest that nobody can finish with a full album',
+      (raw) =>
+        plant(
+          first(raw.quests, (q) => q.tier === 'family'),
+          { objective: { kind: 'discover', count: 6 } },
+        ),
+      'asks for "discover", which runs out one day',
+    ],
+    [
       'a shortcut without a limit',
       (raw) =>
         plant(

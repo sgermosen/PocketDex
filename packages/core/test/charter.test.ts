@@ -228,6 +228,24 @@ describe('E3 and E7: rest costs nothing, coming back earns nothing', () => {
     expect(twice(DAY)).toEqual(twice(HOUR));
   });
 
+  it('starting and ending again and again without a walk brings nothing, not even fresh quests', () => {
+    const p = new Play().outside(true);
+    const care = () => p.state.quests.walk.find((q) => q.id === 'feed')!;
+    p.has('apple', 9).run({ type: 'creature.feed', uid: p.state.buddy!, item: 'apple' });
+    p.run({ type: 'quest.claim', id: 'feed' });
+    const { wallet, quests } = p.state;
+    for (const pause of [0, 0, HOUR, DAY, 0, 30 * DAY]) {
+      p.run({ type: 'outing.end' });
+      p.wait(pause).outside(true);
+      expect(p.state.wallet).toEqual(wallet);
+      expect(p.state.quests.walk).toEqual(quests.walk);
+    }
+    p.walk(BALANCE.limits.campfireMinMeters);
+    p.run({ type: 'outing.end' });
+    p.outside(true);
+    expect(care()).toMatchObject({ claimed: false, progress: 0 });
+  });
+
   it('after a month away every friend, every heart and every goal is as it was', () => {
     const p = rich();
     p.run({ type: 'purify.leave' });

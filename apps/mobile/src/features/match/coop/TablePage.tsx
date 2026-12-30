@@ -1,6 +1,6 @@
 import type { GameContent, PartyMember, StageId } from '@game/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { services } from '../../../services/index.ts';
 import { useGame, useParty, useWorld } from '../../../state/index.ts';
 import type { IconName } from '../../../ui/index.ts';
@@ -18,6 +18,7 @@ import {
   useText,
   Words,
 } from '../../../ui/index.ts';
+import { LOW } from '../measures.ts';
 import { useAloud } from '../use-ease.ts';
 import type { Sent } from './Bubble.tsx';
 import { spokenSigns } from './CodePictures.tsx';
@@ -210,10 +211,11 @@ export function Note({
   testID?: string;
   children?: React.ReactNode;
 }) {
+  const low = useWindowDimensions().height < LOW;
   useAloud(text);
   return (
     <Card style={styles.note} testID={testID ?? 'note'}>
-      <Icon name={icon} size={40} />
+      {low && children ? null : <Icon name={icon} size={40} />}
       <View style={styles.words}>
         <Words kind="strong" accessibilityLiveRegion="polite">
           {text}

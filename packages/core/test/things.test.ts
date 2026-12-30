@@ -332,6 +332,24 @@ describe('live settings', () => {
     expect(earn(Number.NaN)).toBe(usual);
   });
 
+  it('whoever has to rest comes neither with a Memory Lantern nor by a Glow-Up, and nothing is used up', () => {
+    const p = new Play({ content: toyWith({ disabledSpecies: ['tadpole', 'sapling'] }) }).has('memory').outside();
+    p.friend('snowflake');
+    p.run(use('memory'));
+    // the tadpole is still missing, but it rests
+    expect(p.state.personal.map((x) => x.speciesId)).toEqual(['snowflake']);
+
+    const uid = p.friend('sprout', { love: 2_000 });
+    p.set((s) => void (s.wallet.thread = 500));
+    expect(p.refused({ type: 'creature.glowup', uid })).toBe('notReady');
+    p.content = toyWith({ disabledSpecies: ['tadpole', 'sapling', 'snowflake'] });
+    p.has('memory');
+    expect(p.refused(use('memory'))).toBe('notReady');
+    p.content = toyWith({});
+    p.run({ type: 'creature.glowup', uid });
+    expect(p.state.creatures[uid]!.speciesId).toBe('sapling');
+  });
+
   it('a festival that is switched off still owes its rewards', () => {
     const p = new Play({ now: '2026-12-24T12:00:00Z' }).outside();
     p.walk(500);

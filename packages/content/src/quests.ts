@@ -46,13 +46,13 @@ export const quests: QuestDef[] = [
   q('together-twice', 'together', 'Good Team', 'Do 2 things together.', { kind: 'together', count: 2 }, [thread(45), item('marshmallow', 2)]),
   q('together-three', 'together', 'Best Team', 'Do 3 things together.', { kind: 'together', count: 3 }, [thread(60), item('seed-small')]),
 
-  // --- one jar for the whole family, however long it takes
+  // --- one jar for the whole family, however long it takes. So never something that can run out, like empty pages of an album
   q('family-ten-hellos', 'family', 'A Street Full of Friends', 'As a family, help 20 Brumigos.', { kind: 'purify', count: 20 }, [buttons(150), item('seed-bright'), item('lantern-key')]),
   q('family-six-k', 'family', 'Family Footprints', 'As a family, walk 6 kilometres.', { kind: 'walk', meters: 6000 }, [buttons(150), item('seed-grand'), thread(80)]),
   q('family-wells', 'family', 'Make a Wish', 'As a family, visit 10 wishing wells.', { kind: 'well', count: 10 }, [buttons(140), item('memory-lantern')]),
   q('family-talks', 'family', 'Tell Me More', 'As a family, do 8 things together.', { kind: 'together', count: 8 }, [buttons(140), item('seed-bright'), thread(80)]),
   q('family-soft', 'family', 'We Know What You Need', 'As a family, find 15 soft spots.', { kind: 'softspot', count: 15 }, [buttons(150), item('sun-bottle'), thread(80)]),
   q('family-treats', 'family', 'The Big Picnic', 'As a family, give 20 treats.', { kind: 'feed', count: 20 }, [buttons(140), item('picnic-blanket', 2), item('seed-bright')]),
-  q('family-pages', 'family', 'New Faces', 'As a family, fill 6 new album pages.', { kind: 'discover', count: 6 }, [buttons(160), item('seed-grand')]),
+  q('family-rare', 'family', 'Unusual Guests', 'As a family, help 6 uncommon Brumigos, or rarer ones.', { kind: 'purify', count: 6, rarity: 'uncommon' }, [buttons(160), item('seed-grand')]),
   q('family-ribbons', 'family', 'Tied Together', 'As a family, draw 18 ribbons.', { kind: 'ribbon', count: 18 }, [buttons(150), item('looking-glass', 2), thread(80)]),
 ];
