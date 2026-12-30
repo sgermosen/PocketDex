@@ -77,11 +77,15 @@ export function createRoom(switchTo: (engine: Engine) => void) {
     store.setState({ state, ...change });
   }
   function hintNow(): RoomHint | null {
-    const { state, light } = get();
+    const { state, light, hint } = get();
     if (since.restless >= RESTLESS_MS) return 'stand';
     if (state === 'lost') return 'lost';
     if (state === 'here') return !tapped && since.state < TAP_LINE_MS ? 'tap' : null;
-    const trouble = since.trouble >= REASON_MS ? REASONS[tracking.reason] : undefined;
+    const reason = REASONS[tracking.reason];
+    const sure = since.trouble >= REASON_MS;
+    // from one trouble into the next: the old line holds until the new one is sure
+    if (reason && !sure && since.trouble > 0 && Object.values(REASONS).includes(hint as RoomHint)) return hint;
+    const trouble = sure ? reason : undefined;
     const dark = trouble === 'dark' || light < DARK;
     if (dark) return 'dark';
     if (since.state >= NOTHING_FOUND_MS) return 'nothing';

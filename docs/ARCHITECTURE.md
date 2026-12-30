@@ -74,7 +74,11 @@ apps/mobile/
 ```
 
 - **One stage.** A single Viro view stays mounted behind the UI. Features ask for a scene (`useStage`), the UI floats above it.
-  AR is a second view that replaces the stage while it is open.
+  The real room (AR, `stage/ar/`) is a second engine that **takes the place** of the stage while it is open; two at the same time would melt a
+  phone and share one clock. The curtain closes, the first engine goes, 250 ms nothing, the second one comes. The pause is needed: an engine that
+  goes throws all built materials away, also those of the one after it. The wish of the screen stays all the time, and the director goes on
+  without frames, so that no curtain stays shut. What may open it and what is asked before: only `stage/ar/entrance.ts`. Screens use
+  `useRealRoom`.
 - **Services** are the only code that touches sensors, storage, network, store or audio. Every service has a fake, chosen by
   `EXPO_PUBLIC_HARNESS=1`, so that tests can walk, pay and pass attestation without hardware.
 - **Offline first.** The engine runs locally; commands wait in a queue (SQLite) and are sent in batches. The server answers with

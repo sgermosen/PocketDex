@@ -66,13 +66,18 @@ buying anything.
 - `player.wallet.buttons` changes while the screen is open (a gift arrives): compute the state in every render from `player`
 
 ## Done when
-- [ ] A child who cannot read finds a treat for its friend, tries on three hats and leaves without buying anything
-- [ ] No look for real money and no price in a currency can be found (`page.getByText(/[€$]|\d[.,]\d\d(?!\d)/)` finds nothing on any shelf)
-- [ ] Every line of steps 6 and 7 was read aloud in both languages by you: does it sound like a grandmother, not like a shop?
+- [x] A child who cannot read finds a treat for its friend, tries on three hats and leaves without buying anything
+- [x] No look for real money and no price in a currency can be found (`page.getByText(/[€$]|\d[.,]\d\d(?!\d)/)` finds nothing on any shelf)
+- [x] Every line of steps 6 and 7 was read aloud in both languages by you: does it sound like a grandmother, not like a shop?
 - [ ] Pictures of all states were looked at on `phone`, `small` and `tablet`; `npm run check` is green
 
 ## Where it stands
-- Works: `Shelf` and `Plate` in the UI kit (gallery page `surfaces`), `shelves.ts` with its unit test over the whole content, the screen `shop`, both languages, `e2e/shop.spec.ts`.
-- In work: looking at every picture on `phone`, `small` and `tablet`, and the pictures with the 3D view.
-- The shelves are the **footer** of `OnStage`, not its panel: a shelf never scrolls away and does not move when somebody touches a plate. The card with the chosen thing and the button lie above it.
-- Next: `E2E_PORT=30400 npm run e2e -- shop`, then the pictures in `.shots/shop/`.
+Built. It waits for a fresh head who plays it, then `done`.
+
+- **Works:** every step. `Shelf` and `Plate` in the UI kit (gallery page `surfaces`, row in the guide), `shelves.ts` with a unit test over the whole content, the screen, both languages, nine flows in `e2e/shop.spec.ts`, two of its pictures with the 3D view.
+  All pictures on `phone`, `small` and `tablet` were looked at. The jar in the HUD opens the stall.
+- **Different from the steps, on purpose** (reasons in the journal, 2026-12-30-a): the shelves are the *footer* of `OnStage`, and the chosen thing with its button lies above them, so nothing moves below the finger. Plates are 104 points with names in up to three
+  lines, and 88 without names on low phones (less than 700 points, or large letters). After buying a line stands for 1.8 seconds where the button was. Nana's lines are shorter than here, so that the keeper can be seen on the smallest phone. The Spanish shelf of the treats is called
+  *Comida*: "Golosinas" does not fit into a quarter of 320 points.
+- **Missing:** the whole `npm run check` was not run by the builder (several people worked in one folder), so its box is open. *To the garden* appears by itself with the garden screen (T-043). Nobody has tried it on a phone with very large letters: the browser does not know them.
+- **Look at first:** 320 x 568 with the 3D view (`podium-frog.small`): hat and face can be seen, the feet are behind the button. And whether the jar in the HUD, touched while the stall is open at another shelf (`{ shelf: 'wardrobe' }`), should do nothing: today it opens the stall a second time.

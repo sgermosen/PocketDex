@@ -1,0 +1,435 @@
+import { describe, expect, it } from 'vitest';
+import type { Permission } from '../../src/contracts/services.ts';
+import type { ArMode } from '../../src/contracts/stage.ts';
+import type { EntranceTools } from '../../src/stage/ar/entrance.ts';
+import { createEntrance } from '../../src/stage/ar/entrance.ts';
+import type { Eye, FoundAnchor, Plane } from '../../src/stage/ar/floor.ts';
+import { arcOf, fromPlace, planeOf, spotFor } from '../../src/stage/ar/floor.ts';
+import type { Room } from '../../src/stage/ar/room.ts';
+import { createRoom, NOTHING_FOUND_MS, RESTLESS_MS, WALKED_MS } from '../../src/stage/ar/room.ts';
+
+describe('what is asked before the camera opens', () => {
+  interface Wishes {
+    feet: Array<{ calm: boolean; tooFast: boolean }>;
+    camera: Permission;
+    phoneSays: Permission;
+    settings: boolean;
+    grownUp: boolean;
+    android: boolean;
+    known: boolean;
+    google: boolean;
+    clear: boolean;
+  }
+  const STANDS = { calm: true, tooFast: false };
+
+  function door(wishes: Partial<Wishes> = {}) {
+    const now: Wishes = {
+      feet: [STANDS],
+      camera: 'granted',
+      phoneSays: 'granted',
+      settings: true,
+      grownUp: true,
+      android: false,
+      known: false,
+      google: true,
+      clear: true,
+      ...wishes,
+    };
+    const asked: string[] = [];
+    const answer = async <T>(what: string, value: T): Promise<T> => {
+      asked.push(what);
+      return value;
+    };
+    const tools: EntranceTools = {
+      // the last one stays
+      feet: () => (now.feet.length > 1 ? now.feet.shift()! : now.feet[0]!),
+      note: (why) => void asked.push(`note ${why}`),
+      camera: {
+        status: async () => now.camera,
+        request: async () => {
+          now.camera = now.phoneSays;
+          return answer('phone', now.phoneSays);
+        },
+      },
+      explainCamera: () => answer('camera', undefined),
+      offerSettings: () => answer('settings?', now.settings),
+      openSettings: () => void asked.push('settings'),
+      askGrownUp: () => answer('grown-up', now.grownUp),
+      google: now.android
+        ? {
+            known: async () => now.known,
+            explain: () => answer('google', now.google),
+            remember: async () => {
+              now.known = true;
+            },
+          }
+        : null,
+      safety: () => answer('safety', now.clear),
+    };
+    return { asked, now, enter: createEntrance(tools).enter };
+  }
+
+  it('asks everything once, in this order, and the safety sentences last', async () => {
+    const { asked, enter } = door({ camera: 'unasked', android: true });
+    expect(await enter()).toBe(true);
+    expect(asked).toEqual(['camera', 'phone', 'grown-up', 'google', 'safety']);
+  });
+
+  it('says the safety sentences every time, also when everything else is known', async () => {
+    const { asked, enter } = door({ camera: 'unasked', android: true });
+    await enter();
+    asked.length = 0;
+    expect(await enter()).toBe(true);
+    expect(asked).toEqual(['safety']);
+    expect(await enter()).toBe(true);
+    expect(asked).toEqual(['safety', 'safety']);
+  });
+
+  it('never opens without them, neither the first nor the second time', async () => {
+    const { now, enter } = door({ clear: false });
+    expect(await enter()).toBe(false);
+    now.clear = true;
+    expect(await enter()).toBe(true);
+    now.clear = false;
+    expect(await enter()).toBe(false);
+  });
+
+  it('opens for nobody who walks or drives', async () => {
+    const walks = door({ feet: [{ calm: false, tooFast: false }] });
+    expect(await walks.enter()).toBe(false);
+    expect(walks.asked).toEqual(['note stand']);
+    const drives = door({ feet: [{ calm: false, tooFast: true }] });
+    expect(await drives.enter()).toBe(false);
+    expect(drives.asked).toEqual(['note fast']);
+  });
+
+  it('looks at the feet once more after everything was read', async () => {
+    const { asked, enter } = door({ feet: [STANDS, { calm: false, tooFast: false }] });
+    expect(await enter()).toBe(false);
+    expect(asked).toEqual(['safety', 'note stand']);
+  });
+
+  it('takes the no of the phone, and does not ask again in the same moment', async () => {
+    const { asked, enter } = door({ camera: 'unasked', phoneSays: 'denied' });
+    expect(await enter()).toBe(false);
+    expect(asked).toEqual(['camera', 'phone']);
+  });
+
+  it('shows the way to the settings only to a grown-up', async () => {
+    const child = door({ camera: 'denied', grownUp: false });
+    expect(await child.enter()).toBe(false);
+    expect(child.asked).toEqual(['settings?', 'grown-up']);
+    const parent = door({ camera: 'denied' });
+    expect(await parent.enter()).toBe(false);
+    expect(parent.asked).toEqual(['settings?', 'grown-up', 'settings']);
+    const later = door({ camera: 'denied', settings: false });
+    expect(await later.enter()).toBe(false);
+    expect(later.asked).toEqual(['settings?']);
+  });
+
+  it('shows Google’s sentence again until a grown-up has gone on', async () => {
+    const { asked, now, enter } = door({ android: true, google: false });
+    expect(await enter()).toBe(false);
+    now.grownUp = false;
+    expect(await enter()).toBe(false);
+    expect(asked).toEqual(['grown-up', 'google', 'grown-up']);
+    Object.assign(now, { grownUp: true, google: true });
+    expect(await enter()).toBe(true);
+  });
+
+  it('says it when the phone has no camera for us', async () => {
+    const { asked, enter } = door({ camera: 'unavailable' });
+    expect(await enter()).toBe(false);
+    expect(asked).toEqual(['note broken']);
+  });
+});
+
+const anchor = (change: Partial<FoundAnchor> = {}): FoundAnchor => ({
+  anchorId: 'floor',
+  type: 'plane',
+  position: [0, 0, -1],
+  center: [0, 0, 0],
+  rotation: [0, 0, 0],
+  width: 4,
+  height: 4,
+  alignment: 'HorizontalUpward',
+  ...change,
+});
+const plane = (change?: Partial<FoundAnchor>): Plane => planeOf(anchor(change))!;
+/** 1.1 m above the floor. down = degrees below the horizon. */
+const looking = (down: number, yaw = 0): Eye => {
+  const [a, b] = [(down * Math.PI) / 180, (yaw * Math.PI) / 180];
+  return { position: [0, 1.1, 0], forward: [Math.sin(b) * Math.cos(a), -Math.sin(a), -Math.cos(b) * Math.cos(a)] };
+};
+const WISH = { near: 0.8, far: 2.5, wish: 1.2, space: 0.5 };
+
+describe('where somebody can stand', () => {
+  it('knows floors and tables, but no walls, no ceilings and no pictures', () => {
+    expect(planeOf(anchor({ alignment: 'Horizontal' }))).not.toBeNull();
+    expect(planeOf(anchor({ alignment: 'Vertical' }))).toBeNull();
+    expect(planeOf(anchor({ alignment: 'HorizontalDownward' }))).toBeNull();
+    expect(planeOf(anchor({ type: 'image' }))).toBeNull();
+    expect(planeOf(anchor({ width: 0 }))).toBeNull();
+  });
+
+  it('turns the middle of a surface with it, also when the engine writes the same turn in another way', () => {
+    const quarter = plane({ position: [1, 0, 0], center: [1, 0, 0], rotation: [0, 90, 0] });
+    expect(quarter.middle.map((v) => Math.round(v * 1000) / 1000 + 0)).toEqual([1, 0, -1]);
+    const [plain, twisted] = [
+      plane({ center: [0.3, 0, 0.5], rotation: [0, 150, 0] }),
+      plane({ center: [0.3, 0, 0.5], rotation: [180, 30, 180] }),
+    ];
+    plain.middle.forEach((v, i) => expect(twisted.middle[i]).toBeCloseTo(v, 6));
+  });
+
+  it('takes the place that the middle of the picture meets', () => {
+    const spot = spotFor([plane()], looking(40), WISH)!;
+    expect(spot.position[0]).toBeCloseTo(0);
+    expect(spot.position[2]).toBeCloseTo(-1.1 / Math.tan((40 * Math.PI) / 180));
+    // it looks at the phone
+    expect(spot.yaw).toBeCloseTo(0);
+  });
+
+  it('takes the usual distance when the phone looks at the wall, or at its own feet', () => {
+    expect(spotFor([plane()], looking(0), WISH)!.position[2]).toBeCloseTo(-1.2);
+    expect(spotFor([plane()], looking(80), WISH)!.position[2]).toBeCloseTo(-1.2);
+    expect(spotFor([plane()], looking(0), { ...WISH, wish: 2 })!.position[2]).toBeCloseTo(-2);
+  });
+
+  it('turns to the phone wherever that is', () => {
+    const { yaw, position } = spotFor([plane()], looking(40, 70), WISH)!;
+    const back = [Math.sin((yaw * Math.PI) / 180), Math.cos((yaw * Math.PI) / 180)];
+    const away = Math.hypot(position[0], position[2]);
+    expect(back[0]).toBeCloseTo(-position[0] / away);
+    expect(back[1]).toBeCloseTo(-position[2] / away);
+  });
+
+  it('puts nobody on a surface that is too small, behind us, too far or in front of the nose', () => {
+    expect(spotFor([plane({ width: 0.3 })], looking(40), WISH)).toBeNull();
+    expect(spotFor([plane({ position: [0, 0, 3], height: 1 })], looking(40), WISH)).toBeNull();
+    expect(spotFor([plane({ position: [0, 0, -6], height: 2 })], looking(20), WISH)).toBeNull();
+    expect(spotFor([plane({ position: [0, 1, -1] })], looking(5), WISH)).toBeNull();
+    expect(spotFor([], looking(40), WISH)).toBeNull();
+  });
+
+  it('keeps room up to the edge', () => {
+    const spot = spotFor([plane({ position: [0, 0, -1], width: 1, height: 1 })], looking(38), WISH)!;
+    expect(spot.position[2]).toBeCloseTo(-1.25);
+  });
+
+  it('prefers the table over the floor behind it when somebody looks at the table', () => {
+    const table = plane({ anchorId: 'table', position: [0, 0.45, -1.3], width: 0.8, height: 0.6 });
+    expect(spotFor([plane(), table], looking(27), WISH)!.position[1]).toBe(0.45);
+    // and the floor when one looks past the table
+    expect(spotFor([plane(), table], looking(40, 60), WISH)!.position[1]).toBe(0);
+  });
+
+  it('finds the way back from the room to the place', () => {
+    const spot = { position: [1, 0, 1] as [number, number, number], yaw: 90 };
+    // +z of the place points to +x of the room now
+    const { x, z } = fromPlace(spot, [2, 0, 1]);
+    expect(x).toBeCloseTo(0);
+    expect(z).toBeCloseTo(1);
+  });
+
+  it('lets three friends stand on an arc, all at the same distance, and all looking at the phone', () => {
+    const arc = arcOf([0.6, 0.6, 0.6], 2);
+    expect(arc[1]).toMatchObject({ x: expect.closeTo(0), z: expect.closeTo(0) });
+    for (const { x, z, yaw } of arc) {
+      expect(Math.hypot(x, z - 2)).toBeCloseTo(2);
+      expect(Math.tan((yaw * Math.PI) / 180)).toBeCloseTo(-x / (2 - z));
+    }
+    expect(arc[0]!.x).toBeLessThan(-0.6);
+    expect(arcOf([0.5], 1.5)).toEqual([{ x: 0, z: 0, yaw: expect.closeTo(0) }]);
+  });
+});
+
+describe('a visit in the real room', () => {
+  const MIST: ArMode = { mode: 'encounter', creature: { key: 'a', speciesId: 'snoozle' }, mist: 1 };
+  const CALM = { calm: true, tooFast: false };
+  const RESTLESS = { calm: false, tooFast: false };
+
+  function visit() {
+    const engines: string[] = [];
+    const room = createRoom((engine) => engines.push(engine));
+    const pass = (ms: number, feet = CALM): void => {
+      for (let left = ms; left > 0; left -= 250) room.step(250, feet);
+    };
+    return { room, engines, pass, view: room.store.getState };
+  }
+  /** Somebody stands on the carpet. */
+  function arrived() {
+    const all = visit();
+    const { room, pass } = all;
+    room.open(MIST);
+    room.tracking(3, 1);
+    room.eye(looking(40).position, looking(40).forward);
+    room.found(anchor());
+    pass(1_000);
+    expect(all.view().state).toBe('here');
+    return all;
+  }
+  const lines = (room: Room): string[] => {
+    const heard: string[] = [];
+    room.store.subscribe(({ hint }, { hint: before }) => {
+      if (hint && hint !== before) heard.push(hint);
+    });
+    return heard;
+  };
+
+  it('changes the engines, looks for a floor and puts somebody there', () => {
+    const { room, engines, pass, view } = visit();
+    expect(view()).toMatchObject({ state: 'closed', hint: null });
+    room.open(MIST);
+    expect(engines).toEqual(['room']);
+    expect(view()).toMatchObject({ state: 'searching', hint: 'search', mode: MIST, awake: false });
+    room.tracking(3, 1);
+    room.eye(looking(40).position, looking(40).forward);
+    pass(2_000);
+    expect(view()).toMatchObject({ state: 'searching', spot: null, awake: true });
+    room.found(anchor());
+    pass(250);
+    // the first piece of a floor may be gone in a moment
+    expect(view().state).toBe('searching');
+    pass(750);
+    expect(view()).toMatchObject({ state: 'here', hint: 'tap' });
+  });
+
+  it('never moves the place again', () => {
+    const { room, pass, view } = arrived();
+    const { spot } = view();
+    room.found(anchor({ position: [0.4, 0.1, -1.5] }));
+    room.eye(looking(20, 40).position, looking(20, 40).forward);
+    pass(3_000);
+    expect(view().spot).toBe(spot);
+  });
+
+  it('shows less Mist without closing anything', () => {
+    const { room, engines, view } = arrived();
+    room.change({ ...MIST, mist: 0.4 });
+    expect(view()).toMatchObject({ state: 'here', mode: { mist: 0.4 } });
+    expect(engines).toEqual(['room']);
+  });
+
+  it('is silent about the floor after a while, or as soon as somebody has touched it', () => {
+    const slow = arrived();
+    slow.pass(12_000);
+    expect(slow.view().hint).toBeNull();
+    const quick = arrived();
+    quick.room.touched();
+    quick.pass(250);
+    expect(quick.view().hint).toBeNull();
+  });
+
+  it('says what is wrong with the picture, but not about one shaky moment', () => {
+    const { room, pass, view } = visit();
+    const heard = lines(room);
+    room.open(MIST);
+    room.tracking(2, 2);
+    pass(500);
+    room.tracking(3, 1);
+    pass(4_000);
+    expect(heard).toEqual(['search']);
+    room.tracking(2, 2);
+    pass(4_000);
+    expect(view().hint).toBe('slower');
+    room.tracking(2, 3);
+    pass(4_000);
+    expect(view().hint).toBe('bare');
+    room.tracking(2, 4);
+    pass(4_000);
+    expect(view().hint).toBe('dark');
+  });
+
+  it('notices the dark on phones that say nothing about it', () => {
+    const { room, pass, view } = visit();
+    room.open(MIST);
+    room.tracking(3, 1);
+    room.light(60);
+    pass(4_000);
+    expect(view().hint).toBe('dark');
+  });
+
+  it('offers the picture when there is no floor for a long time, and still goes on looking', () => {
+    const { room, pass, view } = visit();
+    room.open(MIST);
+    room.tracking(3, 1);
+    room.eye(looking(40).position, looking(40).forward);
+    pass(NOTHING_FOUND_MS - 500);
+    expect(view().hint).toBe('search');
+    pass(1_000);
+    expect(view()).toMatchObject({ state: 'searching', hint: 'nothing' });
+    room.found(anchor());
+    pass(1_000);
+    expect(view().state).toBe('here');
+  });
+
+  it('asks for the floor once more when it has lost it', () => {
+    const { room, pass, view } = arrived();
+    room.tracking(2, 3);
+    pass(1_500);
+    expect(view().state).toBe('here');
+    pass(1_000);
+    expect(view().state).toBe('lost');
+    pass(4_000);
+    expect(view().hint).toBe('lost');
+    const { spot } = view();
+    room.tracking(3, 1);
+    pass(500);
+    expect(view()).toMatchObject({ state: 'here', spot });
+  });
+
+  it('waits a moment when somebody walks, and closes when that goes on', () => {
+    const { engines, pass, view } = arrived();
+    pass(RESTLESS_MS - 250, RESTLESS);
+    expect(view().hint).not.toBe('stand');
+    pass(500, RESTLESS);
+    expect(view().hint).toBe('stand');
+    pass(500);
+    expect(view().hint).not.toBe('stand');
+    pass(WALKED_MS + 250, RESTLESS);
+    expect(view()).toMatchObject({ state: 'closed', closedBy: 'walk' });
+    expect(engines).toEqual(['room', 'stage']);
+  });
+
+  it('closes at once in a car', () => {
+    const { room, view } = arrived();
+    room.step(250, { calm: false, tooFast: true });
+    expect(view()).toMatchObject({ state: 'closed', closedBy: 'fast', hint: null });
+  });
+
+  it('keeps everybody in the picture until the curtain has closed, and then forgets the room', () => {
+    const { room, view } = arrived();
+    room.close();
+    expect(view()).toMatchObject({ state: 'closed', mode: MIST, closedBy: 'left' });
+    expect(view().spot).not.toBeNull();
+    room.forget();
+    expect(view()).toMatchObject({ state: 'closed', spot: null, mode: null, awake: false });
+  });
+
+  it('is there at once when it is opened again before the camera was gone', () => {
+    const { room, view } = arrived();
+    const { spot } = view();
+    room.close();
+    room.open(MIST);
+    expect(view()).toMatchObject({ state: 'here', spot });
+  });
+
+  it('begins from nothing when the engine was away in between', () => {
+    const { room, pass, view } = arrived();
+    room.close();
+    room.forget();
+    room.open(MIST);
+    room.tracking(3, 1);
+    pass(2_000);
+    expect(view()).toMatchObject({ state: 'searching', spot: null });
+  });
+
+  it('closes only once', () => {
+    const { room, engines } = arrived();
+    room.close('broken');
+    room.close('left');
+    expect(engines).toEqual(['room', 'stage']);
+    expect(room.store.getState().closedBy).toBe('broken');
+  });
+});

@@ -292,7 +292,8 @@ One picture stays behind all screens: `import { OnStage, useStageApi } from '../
 | play an effect | `const stage = useStageApi(); stage.cue({ cue: 'trick', key: uid, trick })`. During a change of scene it waits up to 4 seconds |
 | hear taps | `useEffect(() => stage.onTap((tap) => { if (tap.on === 'creature') open(tap.key); }), [stage, open])` |
 | know that it can be seen | `stage.ready()` |
-| take a picture | `const uri = await stage.snapshot()`, null = this phone has no 3D view. After `askOnce()`: `services.device.saveImage(uri)` or `shareImage(uri)` |
+| take a picture | `const uri = await stage.snapshot()`, null = this phone has no 3D view. After `askOnce()`: `services.device.saveImage(uri)` or `shareImage(uri)`. There is only ever one; `await stage.forgetPicture()` throws it away |
+| show friends in the real room | `const room = useRealRoom(mode)`, see below |
 
 | Scene | Fields | Its own cues | Taps |
 |---|---|---|---|
@@ -308,6 +309,22 @@ One picture stays behind all screens: `import { OnStage, useStageApi } from '../
 
 All scenes answer `shake confetti trick clip hearts`. A creature is `{ key: uid, speciesId, prismatic, size }`, a keeper `{ avatar: player.profile.avatar, equipped: player.wardrobe.equipped }`. Values such as `mist`,
 `step` or `ownActive` change inside the scene; another kind, creature or globe closes a curtain of mist for about a second.
+
+**The real room** (`stage/ar`) takes the place of the picture for a while. The scene of `OnStage` stays: whoever closes the camera sees the same state again.
+
+```tsx
+const room = useRealRoom({ mode: 'encounter', creature, mist }); // or { mode: 'photo', creatures }, up to three. null = not now
+<OnStage
+  under={<RoomSigns room={room} />} // what Wick says while he looks for the floor, and the way back. Nothing while it is closed
+  footer={room.can && !room.open && <Button icon="room" label={t('ar.button.enter')} onPress={() => void room.enter()} />}
+/>
+```
+
+- `can` = this phone can do it, and on walks the family wants it. Otherwise there is no button and no word about it: the picture is the whole game.
+- `enter()` belongs behind a touch, never into an effect. It asks everything that has to be asked, in its order, and the safety sentences every time. `false` = somebody said no: do nothing, the hook has said what there is to say.
+- It closes by itself when the screen goes or lies below another one, when `mode` is `null`, when the app goes to the background, and when somebody walks or drives.
+- A new `mist`, `clip` or friend changes the picture, the camera stays open. The cues are the same as in the scene; `shake` does nothing there. Taps on friends arrive in `stage.onTap`, a tap on the floor calls them over.
+- The scanner needs the same camera: never both. To see it: `__game.room({ support: 'full' })`, then `__game.nav.push('gallery', { page: 'room' })`. A debug build of a phone has *Real room* in the menu that comes when it is shaken.
 
 ## 9. The toy box
 
@@ -460,7 +477,7 @@ Source with comments: `apps/mobile/src/debug/controls.ts`. In the console of `np
 | Walk | `walk(metres, heading?, { speed?, live? }?)`* counts only after `run({ type: 'outing.start', together: true })` and `await move('steps')` · `stroll(metres, heading?)`* · `strollTo(x, y)`* · `stop()` · `turn(heading)` · `move('steps' \| 'gps' \| 'stroll')`* · `place(radiusM?)`* puts the globe into an invented town |
 | Time | `time()` · `setTime('16:30')` or `setTime('2026-10-31T17:00')`* · `passTime(ms)`* playing time · `festival(id)`* jumps to its first day |
 | Friends | `call(speciesId, details?)` puts somebody in front of the player and returns the id for `purify.start` · `befriend(speciesId, details?)` plays the whole encounter, needs a walk · `well()` a little wishing well beside the player. Guests only |
-| Phone | `offline(on)` · `permit('steps' \| 'location' \| 'camera', permission)` · `scan(text, timeoutMs?)`* holds a code in front of the camera · `keyboard(points)` opens a keyboard of this height, 0 closes it: touch a field first · `diary()` {sounds music haptics notes shared saved opened awake} · `save()`* |
+| Phone | `offline(on)` · `permit('steps' \| 'location' \| 'camera', permission)` · `scan(text, timeoutMs?)`* holds a code in front of the camera · `keyboard(points)` opens a keyboard of this height, 0 closes it: touch a field first · `room({ support, phone, floor, table, light, sight })` what the camera finds in the pretend room: `support: 'full'` makes this a phone with a real room, `phone: 'android'` one that needs Google's service · `diary()` {sounds music haptics notes shared saved opened awake} · `save()`* |
 | Grown-up | `grownUp('ask' \| 'yes' \| 'no')` what the question answers · `ask(reason)`* · `question()` · `parent(open)` opens the area without a question · `pay('approve' \| 'decline' \| 'cancel' \| 'later' \| null)` · `agreeLater()`* |
 | Game | `ready()` · `guest(profile?)` · `run(command, { parent? }?)` · `give(grants)` guests only · `sandbox(on)` no caps and no quiet hours · `state()` {phase sync player time online device session world screen stageReady} |
 | Look | `nav.push(...)`, `nav.reset(...)`, `nav.back()`, `nav.current` · `scene(scene \| null, covers?)` shows a 3D scene without its screen · `cue(cue)` · `stage(timeoutMs?, whole?)`* waits for the picture, `whole` also for the last file and until the camera stands still · `awaited()` names the files that are not there yet · `touchables()` what a finger can touch in the picture now and where on the screen, for `page.mouse.click(x, y)` · `touched()` what the picture has told about touches · `quality(level)` · `weather(air \| null)` |

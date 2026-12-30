@@ -1,7 +1,9 @@
 /** The app plus everything that may stand in front of any screen. */
+import { DevSettings, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { App } from './App.tsx';
 import { config } from './config.ts';
+import { nav } from './nav/index.ts';
 import { GrownUpQuestion } from './services/grown-up/GrownUpQuestion.tsx';
 
 type Tools = Array<React.ComponentType>;
@@ -20,6 +22,9 @@ function testTools(): Tools {
       (require('./debug/HarnessPanel.tsx') as typeof import('./debug/HarnessPanel.tsx')).HarnessPanel,
     );
   }
+  // the menu that appears when a phone with a debug build is shaken. Nothing else opens the gallery there
+  if (__DEV__ && Platform.OS !== 'web')
+    DevSettings.addMenuItem('Real room', () => nav.push('gallery', { page: 'room' }));
   return tools;
 }
 const tools = testTools();

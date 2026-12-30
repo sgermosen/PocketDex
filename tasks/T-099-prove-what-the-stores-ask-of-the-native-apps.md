@@ -69,7 +69,9 @@ library is off; no cloud backup, no open connections, not debuggable; the app st
    - *System*: installing Google's AR service, saving a picture on Android below and from 11 and on an iPhone, reminder on the next day, fingerprint or face, fields above the keyboard, a code read between two phones
    - *Only with the store accounts* (T-003): App Attest, Play Integrity, buying with a test account, network recording of checklist 1.3
 8. `docs/legal/RELEASE_CHECKLIST.md` 1.1, 1.4, 1.5, 1.6: write "checked by every build" behind what a machine proves now, and leave the box for the person who looks at the green run. `docs/DEPLOYMENT.md`: a row for the pages of 16 KB.
-9. `tasks/T-005`: `needs: [T-097, T-098, T-099]`, its goal without the sentence that AR was tested already, its steps = fill in the sheet.
+9. `docs/DEPLOYMENT.md` 1.3 asks for Android Studio and a cable. There is a way without both, and the owner should find it first: GitHub → *Actions* → *Native apps* → the newest green run → *Artifacts* → `mirabrilla-android`, signed in with GitHub.
+   Unpack it on the phone, open the `.apk` and allow the browser to install it. It has no server: everybody plays as a guest, with what lies inside of the app. Say too that a store build cannot be installed over it (another signature).
+10. `tasks/T-005`: `needs: [T-097, T-098, T-099]`, its goal without the sentence that AR was tested already, its steps = fill in the sheet.
 
 ## Easy to get wrong
 - Every check is a pure function over text or bytes with its own test: once accepted, once refused. The sentence in the log says what to do, not only what is wrong

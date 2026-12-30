@@ -100,7 +100,7 @@ export function Chosen({ offer, low }: { offer: OfferDef; low: boolean }) {
         <Words kind="strong" ref={heading}>
           {offer.name}
         </Words>
-        {several ? <Pictures inside={inside} size={28} /> : <Words kind="label">{offer.description}</Words>}
+        {several ? <Pictures inside={inside} size={26} /> : <Words kind="label">{offer.description}</Words>}
       </View>
     );
   return (

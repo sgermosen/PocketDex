@@ -100,6 +100,12 @@ describe('before it begins', () => {
     expect(await host.talk.no()).toBe('notReady');
     a.talk.say({ t: 'coop.begin' });
     expect(await a.talk.no()).toBe('forbidden');
+    // the host opens it once more: everybody chooses again
+    host.talk.say({ t: 'coop.open', stage: STAGE });
+    await host.talk.next('coop.room', (r) => r.ready.length === 0);
+    host.talk.say({ t: 'coop.ready', uids: host.uids });
+    a.talk.say({ t: 'coop.ready', uids: [first] });
+    await host.talk.next('coop.room', (r) => r.ready.length === 2);
     // not ready any more
     a.talk.say({ t: 'coop.ready', uids: [] });
     expect((await host.talk.next('coop.room', (r) => r.ready.length === 1)).ready).toEqual([host.phone.id]);
@@ -140,6 +146,19 @@ describe('before it begins', () => {
     expect(kinds(back.heard).filter((k) => k.startsWith('coop'))).toEqual([]);
     await back.hangUp();
     await hangUp(players);
+  });
+
+  it('is not for one alone: for that there is the other one', async () => {
+    const players = await family(2);
+    const [host, kid] = players as [Player, Player];
+    host.talk.say({ t: 'coop.open', stage: STAGE });
+    await kid.talk.hangUp();
+    await gone(world, kid.phone);
+    host.talk.say({ t: 'coop.ready', uids: host.uids });
+    host.talk.say({ t: 'coop.begin' });
+    expect(await host.talk.no()).toBe('notReady');
+    expect(host.talk.heard.some((m) => m.t === 'coop.start')).toBe(false);
+    await host.talk.hangUp();
   });
 
   it('asks somebody again whose friend has moved out meanwhile', async () => {
@@ -393,6 +412,29 @@ describe('a Cheer-Off', () => {
     await pass(world, 30 * SECOND, 2 * SECOND);
     await kid.talk.answered(world);
     expect(kinds(awake())).toEqual([]);
+    await hangUp(players);
+  });
+
+  it('waits as long as people like while nobody is held up', async () => {
+    const players = await family(2);
+    const [host, kid] = players as [Player, Player];
+    await begin(host.talk, players);
+    const quiet = kid.talk.mark();
+    const wait = async (talks: Talk[]): Promise<void> => {
+      for (let i = 0; i < 4; i++) {
+        await pass(world, MINUTE);
+        for (const talk of talks) await talk.answered(world);
+      }
+    };
+    // both can still cheer, and both look out of the window
+    await wait([host.talk, kid.talk]);
+    expect(kinds(quiet())).toEqual([]);
+    // the host goes home: the child is alone, and nobody waits for it
+    host.talk.say({ t: 'party.leave' });
+    await kid.talk.next('coop.update');
+    const alone = kid.talk.mark();
+    await wait([host.talk, kid.talk]);
+    expect(kinds(alone())).toEqual([]);
     await hangUp(players);
   });
 

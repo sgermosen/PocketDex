@@ -23,7 +23,9 @@ const device: Services['device'] = {
     await secure.set(SECURE.deviceId, fresh);
     return fresh;
   },
-  platform: 'web',
+  get platform() {
+    return pretendRoom.getState().phone;
+  },
   version: '0.0.0',
   locales: () => [...navigator.languages],
   arSupport: async () => pretendRoom.getState().support,
