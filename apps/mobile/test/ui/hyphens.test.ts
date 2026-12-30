@@ -4,7 +4,7 @@ import { jsx, jsxs } from 'react/jsx-runtime';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { LEGAL } from '../../src/generated/legal.ts';
-import { inWords, pieces } from '../../src/ui/text/hyphens.ts';
+import { inWords, pieces, plainText } from '../../src/ui/text/hyphens.ts';
 import { joined, together } from '../../src/ui/text/together.native.ts';
 
 /** The words that are kept in one line. */
@@ -44,6 +44,13 @@ describe('on a phone', () => {
     expect(together(line)).toBe(line);
     expect(inWords('Good night', joined)).toBe('Good night');
   });
+});
+
+it('is said as it is written, also when a text comes in several pieces', () => {
+  // the same words in a new list are the same words: a phone must not try them in large letters again
+  expect(plainText(['Ask a ', 'grown-up', ', ', 2, ' times', null, false])).toBe('Ask a grown-up, 2 times');
+  expect(plainText('Good night')).toBe('Good night');
+  expect(plainText(['Read the ', createElement('a', { key: 'a' }, 'notice')])).toBeNull();
 });
 
 it('has nothing without a key: what was written side by side is a list afterwards', () => {
