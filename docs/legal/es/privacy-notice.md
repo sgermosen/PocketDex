@@ -55,8 +55,9 @@ Esta es la lista completa. Empieza cuando creas una cuenta familiar.
 | **Sumas de todas las familias por día**, por ejemplo los metros de todo el mundo. No llevan ningún nombre ni el número de ninguna persona | Para ver cómo le va al juego con todas las familias | Tú: interés legítimo. Menores: tu consentimiento | Nunca. No dicen nada sobre una persona |
 
 - **¿Nadie de tu familia juega durante 12 meses?** Entonces borramos toda la cuenta. Te escribimos 30 días antes.
-- **¿Borras algo?** Desaparece en un máximo de 30 días, también de nuestras copias de seguridad cifradas. Si borras una cuenta, los primeros 14 días son para que puedas
-  cambiar de idea.
+- **¿Borras algo?** Desaparece en un máximo de 30 días, también de nuestras copias de seguridad cifradas. Solo se queda lo que tiene su propio plazo en la tabla: los
+  recibos, la prueba de tu sí, lo que hizo nuestro equipo de ayuda y los correos que nos escribiste. Si borras una cuenta, los primeros 14 días son para que puedas cambiar
+  de idea.
 
 *Contrato* es el art. 6.1.b del RGPD, *consentimiento* el art. 6.1.a con el art. 8, *obligación legal* el art. 6.1.c e *interés legítimo* el art. 6.1.f: un juego
 seguro en el que nadie engaña a un menor.

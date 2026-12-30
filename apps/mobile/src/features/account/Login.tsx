@@ -168,9 +168,9 @@ export function Login({ back, again, address, onRegister }: LoginProps) {
             onPress={() => void forgot()}
             testID="account-forgot"
           />
+          {again && refusedOnce ? <Note icon="sign-info" text={t('account.login.forgotten')} important flat /> : null}
         </Together>
       </Paper>
-      {again && refusedOnce ? <Note icon="sign-info" text={t('account.login.forgotten')} important /> : null}
     </Leaf>
   );
 }

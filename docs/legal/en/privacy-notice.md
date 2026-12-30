@@ -55,7 +55,8 @@ This is the complete list. It starts when you create a family account.
 | **Sums of all families for each day**, for example the metres of everybody together. No name and no number of a person is in them | To see how the game works for everybody | You: legitimate interest. Children: your consent | Never. They say nothing about a person |
 
 - **Nobody in your family plays for 12 months?** Then we delete the whole account. We write to you 30 days before.
-- **You delete something?** It is gone within 30 days, also from our encrypted safety copies. For an account, the first 14 of these days are there to change your mind.
+- **You delete something?** It is gone within 30 days, also from our encrypted safety copies. Only what has its own time in the table stays until then: receipts, the proof of
+  your yes, what our support team did and your emails to us. For an account, the first 14 of these days are there to change your mind.
 
 *Contract* is Art. 6(1)(b) GDPR, *consent* Art. 6(1)(a) with Art. 8, *legal duty* Art. 6(1)(c), *legitimate interest* Art. 6(1)(f): a safe game in which nobody
 cheats a child.

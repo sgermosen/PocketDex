@@ -126,7 +126,8 @@ function numberIn(text: string, { globe: { center }, numbers }: Here): string | 
 const wordsOf = ({ globe, words }: Here): string[] => [
   globe.salt,
   Buffer.from(globe.salt, 'base64url').toString('hex'),
-  encodeShare(globe).split(':')[1]!,
+  // the code for another phone begins with both numbers
+  encodeShare(globe).split(':')[1]!.slice(0, 10),
   ...packsFor(globe),
   ...words,
 ];
@@ -149,6 +150,8 @@ export function placesIn(letters: readonly Letter[], here: Here): string[] {
       ]),
       ['the body', letter.body],
     ];
+    if (!letter.body && Number(letter.headers['content-length'] ?? 0) > 0)
+      found.push(`the body of ${letter.to.slice(0, 120)}: nobody can read it here`);
     for (const [part, packed] of parts)
       for (const text of unpacked(packed)) {
         // "lat": in a body, lat= in an address, and \"lat\": in a text inside of a text
@@ -172,17 +175,17 @@ const fieldsOf = (value: Record<string, unknown>, above = ''): string[] =>
   );
 
 /**
- * What the game itself has told the server, as the names of everything in it: 'walk meters mode ms ring'. A number that means a place under an
- * innocent name is found by nobody who looks for places. It has a name, and somebody has to have thought about that name.
+ * What the game has told the server about the walk, as the names of everything in it: 'walk meters mode ms ring'. A number that means a place under
+ * an innocent name is found by nobody who looks for places. But it has a name, and somebody has to have thought about that name.
  */
 export function commandsIn(letters: readonly Letter[]): string[] {
   const all = new Set<string>();
   for (const { to, body } of letters) {
     if (!to.endsWith('/v1/player/sync')) continue;
-    const { commands } = JSON.parse(body) as { commands: Array<{ cmd: { type: string } }> };
+    const { commands } = JSON.parse(body) as { commands: Array<{ cmd: { type: string; key?: string } }> };
     for (const { cmd } of commands) {
-      const { type, ...fields } = cmd;
-      all.add([type, ...fieldsOf(fields).sort()].join(' '));
+      const { type, key, ...fields } = cmd;
+      all.add([type, ...(key ? [key] : fieldsOf(fields).sort())].join(' '));
     }
   }
   return [...all].sort();

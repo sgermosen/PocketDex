@@ -78,9 +78,10 @@ Leave such an offer out of the shelf, and say nothing about it.
 ## Where it stands
 Begun 30 December, 16:00 UTC. T-086 had built `live-check.ts` and `live-schema.ts` already, so nothing in them is "new".
 
-**Works:** `packages/core/src/version.ts` (compare, `isOlder`, `clientOf`). `LiveConfig.apps` with form, check, merging and wording in the console, and the tab *Versions* there (played through, pictures looked at), each with tests.
-**Missing:** the server (step 3), the app (4, 5), offers with unknown things, the frozen requests (7), the release and the documents (8, 9), `e2e/newer.spec.ts`.
-**Next:** step 3: `outdated` in `packages/core/src/api.ts` and `apps/server/src/http/errors.ts`, then `openSession` in `http/route.ts` with `apps/server/test/http/versions.test.ts`.
+**Works:** `packages/core/src/version.ts` (compare, `isOlder`, `clientOf`). `LiveConfig.apps` with form, check, merging and wording in the console, and the tab *Versions* there (played through, pictures looked at), each with tests. **The server** (step 3): `services/old-apps.ts` refuses with `outdated` (426) and sends the seeds of the coming days with it, `fromOldApps: true` marks the routes that stay open,
+`apps/server/test/http/versions.test.ts` asks every route of the phone.
+**Missing:** the app (4, 5), offers with unknown things, the frozen requests (7), the release and the documents (8, 9), `e2e/newer.spec.ts`.
+**Next:** step 4: `apps/mobile/src/state/game/age.ts`, then `store.ts`, with the five ways into "too old" in `apps/mobile/test/game-sync.test.ts`.
 
 Decisions so far, each with its reason:
 1. `isOlder(version, limit)` is false when one of the two cannot be read. "Anything else counts as the newest" alone would make a wrong word in `oldest` lock out every phone.
@@ -90,3 +91,7 @@ Decisions so far, each with its reason:
 5. Nothing refuses an `oldest` above the number that was the newest until now. The warning with its tick asks "in both stores for two weeks?", and a mistake is repaired by putting the number back: so a phone that was told "too old" has to recover by itself when the number is right again.
 6. **"Foreign" is only what this app cannot play with:** a newer `schema`, the globe that is placed, a friend, and somebody who grows in a pot. Not items, looks, quests or a globe that is asleep, as step 4 says. Three reasons: the server puts every new globe (asleep) into every player at once (`Players.open`), and new quests within a day, so every app would be "too old" on the morning after a release;
    the rules keep unknown things under their name since then (`Engine.grant(…, earned)`: "an update brings it to light"), so an app would call its own festival present foreign; and the bag, the board and the jar skip what they do not know.
+7. **What stays open for an app that is too old:** what protects a child (its rules, ending a friendship, leaving a trade) and what is paid already (list, cancel, wait, confirm: Google gives the money back after three days when nobody confirms). Everything else is refused, also every route that somebody adds later: a door that was forgotten is closed, and a test compares the list with all routes of the phone.
+8. Register, log in and pair are refused before anything is made, so no code of the family is used up. No right gets lost with that: an account can be deleted with nothing but a letter (`/v1/auth/leave-link`).
+9. The seeds in the answer 426 go by the day in Greenwich, from yesterday to nine days ahead. So nothing has to be looked up about the player, and every time zone is in it.
+10. A pause (`suspended`) is said before `outdated`. The open line (`/v1/ws`) is not checked, it carries no version. And a version is a courtesy, never a lock: whoever writes another number into the header only harms themselves. Nothing about versions goes into the log, because the stores show how many phones use which one.

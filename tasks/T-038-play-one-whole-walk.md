@@ -98,3 +98,7 @@ Small things that nobody owns, from 2026-12-30-a. Look at each of them in the ru
 **hands** (30 December, begun 16:02 UTC). `e2e/support/whole-walk.ts` is there for everybody: the beats of the welcome, two thumbs or alone, `walkToSomebody`, `openAWell`, `collectAPresent`, `meet` with everything that can go another way (`guess: 'wrong'`,
 `charms: ['prickly']`, `ribbon: 'held'`, `talks`, `look` between the phases; it returns `slipped`), `untilSunset`, `toTheFire`, `tellTheDay`, and the checks of step 2 (`remember` before `game.open()`, `everythingIsTold`, `noCountdown`, `lookBack`). It finds
 everything by its mark, so it plays in Spanish as well. `e2e/whole-walk.spec.ts` with the tests 1, 3 and 4 is written and was not played yet. Very next step: play them, look at every picture, repair.
+
+**film** (30 December, begun 16:02 UTC). A scratch test films every seam with the clock of T-269 (`e2e/store/clock.ts`), in which time stands still between two pictures: a picture every 250 ms, a list of every sound, every word that comes or goes, and every step of the camera
+(`debug/controls.ts` has `view()` for it). Seen so far: the door of a guest on a phone. The curtain of Mist has a hard round edge in front of the dark attic; nothing is repaired yet. Very next step: the films of the Mist, the true colours, the campfire and the way back on `phone`, then on
+`tablet` and on a slow phone, then the eight games.

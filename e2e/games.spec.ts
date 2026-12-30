@@ -355,11 +355,20 @@ test('the statue hides in its Mist, also on a phone that does not tell how large
 test('the clock of the phone can be read on the pale Mist, and in the evening behind it', async ({ game }) => {
   const dark = async (): Promise<boolean> => (await game.state()).lightEdge;
   await game.open({ age: 'kid' });
+  await holdTime(game);
   expect(await dark(), 'white letters below the evening sky of this globe').toBe(false);
   await start(game, 'shy');
   expect(await dark(), 'dark letters on the Mist').toBe(true);
-  // nobody touches anything: it dares to look out, and the Mist lies low
-  await expect.poll(dark, { timeout: 20_000 * PATIENCE }).toBe(false);
+  // a hand rests quite still: it dares to look out, and what is left of the Mist lies low
+  const { mouse } = game.page;
+  const { x, y, width, height } = await boxOf(game.page.getByTestId('pad'));
+  await mouse.move(x + width / 2, y + height / 2);
+  await mouse.down();
+  await pass(game, 0.5);
+  expect(await dark(), 'the evening is back').toBe(false);
+  await mouse.up();
+  await pass(game, 0.3);
+  expect(await dark(), 'the hand went away, and so does the shy one').toBe(true);
   await leave(game);
   expect(await dark()).toBe(false);
 });

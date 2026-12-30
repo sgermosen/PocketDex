@@ -89,7 +89,7 @@ Many expressions become visible in motion with this for the first time, so look 
 **Taken into the program on 30 December**, with its test (*one face at every moment*); `write.ts` leaves out `LINEAR`.
 
 ## Where it stands
-**16:10 UTC, 30 December: forms, faces and movement are done and tested. Next: the checker** (`src/check/`), then all warnings with their pictures. On the machine of 2026-12-29-a the program and all recipes as they were at 05:30 are kept in
+**16:10 UTC, 30 December: forms, faces, movement and the checker are done and tested. Next: all 117 warnings with their pictures** (repair the recipe, or write `"meant"`). On the machine of 2026-12-29-a the program and all recipes as they were at 05:30 are kept in
 `/tmp/claude-0/s/282883215684/scratchpad/lanes/T-233/before-repo`; `pair.mts` next to it draws every creature with the old and the new program side by side, `deep.mts` measures every clip.
 
 - **Forms, with tests:** the lost corner of `arch` (points of an outline that lie on each other count once: five more outlines of recipes profit); the closed `row` (its last leg takes the short way over the seam); the baked shadow of open shapes (an open shape is a wall one cell thick, not a filled block; 27 of 456 recipes get
@@ -106,6 +106,12 @@ Many expressions become visible in motion with this for the first time, so look 
   2. The greeting arm goes to a raised position (50 to 62 degrees up, on its own side, a little forwards) from wherever it rests, and the body leans away from it; who has its hand up already only waves. Long arms wave less far. `cartonaut` and `postalgia` have arms that cannot greet and hop now
   3. Wide creatures lean and nod less: rocking on an edge may lift nobody by more than 0.08. Nobody is made of rubber for this
   4. What still touches the ground: a tail or an arm is bent by it (at most 30 degrees), everybody else is lifted. Both begin three frames before the touch, so nobody twitches
+- **The checker, with tests** (`src/check/`, `test/check.test.ts`):
+  1. It plays every movement exactly as the file gets it (`moving.ts`) and says who gets more than 0.05 below the ground, in which clips and by how much. It also looks at the picture in the album (`look/portrait.ts` has its moment): a hand or a strawberry in front of the face is said
+  2. How fine a model gets, which parts take most of its triangles, and how sharp its patterns are (`cost.ts`) stands behind every `ok`, on the sheets of the preview, and is a warning below 30 % and 70 %. All limits of a model are in one file now, `src/budget.ts`
+  3. "Will hover" is only said when somebody who was drawn to stand at zero really hovers because another part reaches deeper. Boats (`on: 'water'`) may lie in the water. What touches the glass around it does not float, nor do the slippers of somebody who hovers
+  4. **`"meant": ["beak covers 40 % of the eye"]`** in a recipe repeats warnings that somebody has looked at, word for word. They come back when a number changes by more than a quarter, are named when they are not true any more, and are not inherited. Reason for the words instead of a plain `true`: a new kind of warning about the same part has to be seen
+  5. A shape that misses what it cannot do without (`slab` without `out`) gets a sentence instead of *Cannot read properties of undefined*
 - **Automatic numbers of segments have a floor** (`geometry/profile.ts`): at a very low quality some shapes had points that are no numbers
 
 **The plan, in this order:** outline `arch`, closed `row`, baked shadow (forms) → brows, one eye alone, wink, `whistle`, shade, white of large eyes, the faces of the clips (faces) → greeting, `float`, nobody below the ground (movement) → the check looks at movements, sharpness, quality, boats, and understands `meant` →

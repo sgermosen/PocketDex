@@ -51,15 +51,24 @@ function Steps({ have, need }: { have: number; need: number }) {
   );
 }
 
-/** One calm sentence with its picture. `important`: a screen reader says it by itself. */
-export function Note({ icon, text, important = false }: { icon: IconName; text: string; important?: boolean }) {
+export interface NoteProps {
+  icon: IconName;
+  text: string;
+  /** A screen reader says it by itself. */
+  important?: boolean;
+  /** It lies on a piece of paper already. */
+  flat?: boolean;
+}
+/** One calm sentence with its picture. */
+export function Note({ icon, text, important = false, flat = false }: NoteProps) {
+  const Around = flat ? View : Card;
   return (
-    <Card style={styles.note}>
+    <Around style={styles.note}>
       <Icon name={icon} size={30} color={colours.navy} />
       <Words style={styles.grow} {...(important ? { accessibilityLiveRegion: 'polite' as const } : {})}>
         {text}
       </Words>
-    </Card>
+    </Around>
   );
 }
 

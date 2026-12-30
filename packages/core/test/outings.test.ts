@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { AGE_BANDS, BALANCE, DAY, ECLIPSES, execute, HOUR, isForgotten, MINUTE, sunIsCovered } from '../src/index.ts';
+import type { Outing } from '../src/index.ts';
+import {
+  AGE_BANDS,
+  BALANCE,
+  DAY,
+  ECLIPSES,
+  execute,
+  HOUR,
+  isForgotten,
+  isRealOuting,
+  MINUTE,
+  sunIsCovered,
+} from '../src/index.ts';
 import { only, Play } from './support/play.ts';
 
 const L = BALANCE.limits;
@@ -245,6 +257,15 @@ describe('the campfire', () => {
     expect(trip(p, 200).grants).toEqual([]);
     expect(p.state.trail).toMatchObject({ outings: 4, thisWeek: 4, lastDay: '2026-10-14' });
     expect(p.refused({ type: 'outing.end' })).toBe('noOuting');
+  });
+
+  it('is for a real outing: 150 metres, or less with somebody who was helped. Our team counts the same ones', () => {
+    const p = new Play();
+    const counted = (outing: Outing) => [isRealOuting(outing), p.state.stats.outings];
+    expect(counted(trip(p, L.campfireMinMeters - 0.1).outing)).toEqual([false, 0]);
+    expect(counted(trip(p, L.campfireMinMeters).outing)).toEqual([true, 1]);
+    p.outside().help('comet');
+    expect(counted(only(p.run({ type: 'outing.end' }), 'outing.ended')[0]!.outing)).toEqual([true, 2]);
   });
 
   it('also burns for an outing that everybody forgot', () => {
