@@ -111,7 +111,7 @@ function watch({ phone, id, name, photo }) {
 }
 
 async function play(app, way) {
-  const large = way === 'large letters';
+  const kind = way === 'large letters' ? '.large' : way === 'without 3D' ? '.2d' : '';
   const about = (key) =>
     execFileSync('/usr/libexec/PlistBuddy', ['-c', `Print ${key}`, join(app, 'Info.plist')], {
       encoding: 'utf8',
@@ -125,11 +125,10 @@ async function play(app, way) {
   if (phone.state !== 'Booted') simctl('boot', phone.udid);
   simctl('bootstatus', phone.udid, '-b');
   simctl('install', phone.udid, app);
-  if (large) simctl('ui', phone.udid, 'content_size', 'accessibility-extra-extra-extra-large');
+  if (kind === '.large') simctl('ui', phone.udid, 'content_size', 'accessibility-extra-extra-extra-large');
 
   mkdirSync(SHOTS, { recursive: true });
-  const photo = (picture) =>
-    simctl('io', phone.udid, 'screenshot', join(SHOTS, `${picture}${large ? '.large' : ''}.png`));
+  const photo = (picture) => simctl('io', phone.udid, 'screenshot', join(SHOTS, `${picture}${kind}.png`));
   const { said, missing, text } = await watch({ phone: phone.udid, id: about('CFBundleIdentifier'), name, photo });
   // where the app is when it never got to its first scene
   if (!missing || missing.size) photo('at-the-end');
@@ -155,7 +154,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const app = folder && resolve(folder);
   if (!app || !existsSync(app)) {
     console.error(
-      'node tools/parade-iphone.mjs --pack <Mirabrilla.app> ["names"]   or   --play <Mirabrilla.app> ["large letters"]',
+      'node tools/parade-iphone.mjs --pack <Mirabrilla.app> ["names"]   or   --play <Mirabrilla.app> ["large letters" or "without 3D"]',
     );
     process.exitCode = 2;
   } else if (what === '--pack') pack(app, wanted);

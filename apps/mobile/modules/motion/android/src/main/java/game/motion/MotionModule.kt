@@ -100,7 +100,7 @@ class MotionModule : Module() {
     private var isWanted = false
     private var isOn = false
 
-    fun sensor(): Sensor? = types.firstNotNullOfOrNull { sensors?.getDefaultSensor(it) }
+    fun sensor(): Sensor? = types.asSequence().mapNotNull { sensors?.getDefaultSensor(it) }.firstOrNull()
 
     fun want(wanted: Boolean) {
       isWanted = wanted

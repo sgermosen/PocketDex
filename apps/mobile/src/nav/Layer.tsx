@@ -11,6 +11,7 @@ import { TAB_BAR_HEIGHT } from '../ui/shell/TabBar.tsx';
 import type { Room } from '../ui/surfaces/room.ts';
 import { RoomProvider } from '../ui/surfaces/room.ts';
 import { Sheet } from '../ui/surfaces/Sheet.tsx';
+import { askAgainSoon } from '../ui/surfaces/use-size.ts';
 import { ThemeProvider, useTheme } from '../ui/theme/theme.tsx';
 import { Careful } from './Careful.tsx';
 import { HOME } from './create.ts';
@@ -122,6 +123,8 @@ export const Layer = memo(function Layer({ entry, shown, front }: LayerProps) {
       pointerEvents={shown ? 'box-none' : 'none'}
       aria-hidden={!front}
       onAccessibilityEscape={nav.back}
+      onTouchEnd={askAgainSoon}
+      onTouchCancel={askAgainSoon}
       testID={`${tray ? 'tray' : 'screen'}-${id}`}
     >
       <Activity mode={asleep ? 'hidden' : 'visible'}>

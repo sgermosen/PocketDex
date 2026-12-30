@@ -47,8 +47,9 @@ export function Swiper({ children, onCard, edge = SPACE.normal }: SwiperProps) {
   const latest = useRef({ onCard, x: 0 });
   latest.current = { onCard, x: index * width };
   useEffect(() => latest.current.onCard?.(index), [index]);
-  // a screen that was asleep comes back to the card that it has left
-  useEffect(() => scroller.current?.scrollTo({ x: latest.current.x, animated: false }), []);
+  // a screen that was asleep comes back to the card that it has left. A phone that was unfolded has wider cards, and stays between two of them
+  // biome-ignore lint/correctness/useExhaustiveDependencies: another width is another place of the same card
+  useEffect(() => scroller.current?.scrollTo({ x: latest.current.x, animated: false }), [width]);
 
   return (
     <View style={styles.box}>

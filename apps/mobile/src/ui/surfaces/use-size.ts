@@ -74,15 +74,24 @@ function everybodyAsks(): void {
   });
 }
 
-/** A phone that turns or unfolds has laid out everything by then. */
-const TURNED_MS = 300;
+/** Until a quick phone has laid out everything, and until a slow one has. */
+const SOON_MS = [300, 1200];
+let timers: Array<ReturnType<typeof setTimeout>> = [];
+/**
+ * Something large has changed, and perhaps nobody who holds a size draws itself anew: the phone was turned or unfolded, or a finger has opened a
+ * card deep inside of a page, and the page around it got longer. nav/Layer.tsx calls it after every touch.
+ */
+export function askAgainSoon(): void {
+  for (const timer of timers) clearTimeout(timer);
+  timers = SOON_MS.map((ms) => setTimeout(everybodyAsks, ms));
+}
+
 let listening = false;
-/** Turned or unfolded: not everything that has another size now draws itself anew. */
 function listen(): void {
   if (listening) return;
   listening = true;
   Dimensions.addEventListener('change', () => {
     everybodyAsks();
-    setTimeout(everybodyAsks, TURNED_MS);
+    askAgainSoon();
   });
 }

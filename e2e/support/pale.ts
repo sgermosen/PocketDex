@@ -1,100 +1,137 @@
 /**
- * Words that are too pale for old eyes, for a phone in the sun, or for anybody. A browser does not know what lies behind a text,
- * so this looks at a picture of the page: the colour that fills most of the place of a line is its ground.
+ * Words that are too pale for old eyes, for a phone in the sun, or for anybody. A browser does not know what lies behind a word, so this takes two
+ * pictures of the page: one without its words, that is the ground, and one with all of them in a colour that is used nowhere else, that is the place
+ * where something of them can really be seen. What is hidden, still sliding or half under a soft edge is not judged.
  */
 import type { Page } from '@playwright/test';
+
+type Look = 'none' | 'loud';
+
+/** Words that are gone, or loud. The attribute keeps every rule away from the page as soon as it is taken off again. */
+const STYLE = `
+[data-words] * { transition: none !important; }
+[data-words="none"] *, [data-words="none"] *::placeholder { -webkit-text-fill-color: transparent !important; }
+[data-words="none"] svg :is(text, tspan) { fill: transparent !important; }
+[data-words="loud"] *, [data-words="loud"] *::placeholder { -webkit-text-fill-color: #f0f !important; }
+[data-words="loud"] svg :is(text, tspan) { fill: #f0f !important; }`;
+
+async function picture(page: Page, look: Look): Promise<string> {
+  await page.evaluate((look) => {
+    document.documentElement.dataset.words = look;
+  }, look);
+  return (await page.screenshot({ scale: 'css' })).toString('base64');
+}
 
 /**
  * WCAG 2, level AA: 4.5 : 1, and 3 : 1 for large letters (24 points, or 18.5 when they are bold). A picture has its colours in whole numbers and light
  * from above on every card, so a colour that was chosen for exactly 4.5 may measure a little less.
  */
 export async function pale(page: Page): Promise<string[]> {
-  const picture = (await page.screenshot({ scale: 'css' })).toString('base64');
-  return page.evaluate(async (picture) => {
-    type Rgb = readonly [number, number, number];
+  const style = await page.addStyleTag({ content: STYLE });
+  let pictures: [string, string];
+  try {
+    pictures = [await picture(page, 'none'), await picture(page, 'loud')];
+  } finally {
+    await page.evaluate(() => {
+      delete document.documentElement.dataset.words;
+    });
+    await style.evaluate((one) => (one as Element).remove());
+  }
+  return page.evaluate(measure, pictures);
+}
+
+/** Runs in the page, so it can use nothing from outside. */
+async function measure([none, loud]: [string, string]): Promise<string[]> {
+  type Rgb = [number, number, number];
+  const LOUD: Rgb = [255, 0, 255];
+  const read = async (picture: string): Promise<ImageData> => {
     const bytes = Uint8Array.from(atob(picture), (letter) => letter.charCodeAt(0));
     const map = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
     const paint = new OffscreenCanvas(map.width, map.height).getContext('2d', { willReadFrequently: true })!;
     paint.drawImage(map, 0, 0);
+    return paint.getImageData(0, 0, map.width, map.height);
+  };
+  const [bare, marked] = [await read(none), await read(loud)];
+  const at = ({ data, width }: ImageData, x: number, y: number): Rgb => {
+    const i = (y * width + x) * 4;
+    return [data[i]!, data[i + 1]!, data[i + 2]!];
+  };
+  const light = (one: Rgb): number => {
+    const [r, g, b] = one.map((v) => {
+      const c = v / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    }) as Rgb;
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: Rgb, b: Rgb): number => {
+    const [high, low] = [light(a), light(b)].sort((x, y) => y - x) as [number, number];
+    return (high + 0.05) / (low + 0.05);
+  };
+  const mix = (from: Rgb, to: Rgb, share: number): Rgb => from.map((v, i) => v + (to[i]! - v) * share) as Rgb;
+  /** How much of a letter lies on this point: 0 nothing, 1 all of it. Something else that has moved meanwhile does not turn into the loud colour. */
+  const covered = (ground: Rgb, now: Rgb): number => {
+    const way = LOUD.map((v, i) => v - ground[i]!);
+    const long = way.reduce((sum, v) => sum + v * v, 0);
+    const share = way.reduce((sum, v, i) => sum + v * (now[i]! - ground[i]!), 0) / long;
+    const off = mix(ground, LOUD, share).reduce((sum, v, i) => sum + Math.abs(v - now[i]!), 0);
+    return off < 45 ? share : 0;
+  };
 
-    const light = ([r, g, b]: Rgb): number => {
-      const [x, y, z] = [r, g, b].map((v) => {
-        const c = v / 255;
-        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-      }) as [number, number, number];
-      return 0.2126 * x + 0.7152 * y + 0.0722 * z;
-    };
-    const contrast = (a: Rgb, b: Rgb): number => {
-      const [high, low] = [light(a), light(b)].sort((x, y) => y - x) as [number, number];
-      return (high + 0.05) / (low + 0.05);
-    };
-    /** What fills most of the place, how much of it, and whether something of this colour is drawn on it at all. */
-    const groundOf = (box: DOMRect, ink: (ground: Rgb) => Rgb): { ground: Rgb; share: number } | null => {
+  const found = new Set<string>();
+  const judge = (text: string, element: Element, boxes: Iterable<DOMRect>, ink: string): void => {
+    const [r, g, b, clear = 1] = (ink.match(/[\d.]+/g) ?? []).map(Number);
+    if (r === undefined || g === undefined || b === undefined) return;
+    let alpha = clear;
+    for (let one: Element | null = element; one; one = one.parentElement)
+      alpha *= Number(getComputedStyle(one).opacity);
+    const drawn: Array<{ is: number; colour: Rgb; ground: Rgb }> = [];
+    for (const box of boxes) {
       const [left, top] = [Math.max(0, Math.floor(box.left)), Math.max(0, Math.floor(box.top))];
-      const [wide, high] = [
-        Math.min(map.width, Math.ceil(box.right)) - left,
-        Math.min(map.height, Math.ceil(box.bottom)) - top,
+      const [right, bottom] = [
+        Math.min(bare.width, Math.ceil(box.right)),
+        Math.min(bare.height, Math.ceil(box.bottom)),
       ];
-      if (wide < 4 || high < 4) return null;
-      const { data } = paint.getImageData(left, top, wide, high);
-      const bins = new Map<number, { count: number; sum: [number, number, number] }>();
-      for (let i = 0; i < data.length; i += 4) {
-        const [r, g, b] = [data[i]!, data[i + 1]!, data[i + 2]!];
-        const key = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
-        const bin = bins.get(key) ?? { count: 0, sum: [0, 0, 0] };
-        bin.count++;
-        bin.sum[0] += r;
-        bin.sum[1] += g;
-        bin.sum[2] += b;
-        bins.set(key, bin);
-      }
-      const most = [...bins.values()].reduce((a, b) => (b.count > a.count ? b : a));
-      const ground = most.sum.map((v) => v / most.count) as [number, number, number];
-      // A page that is still sliding has its words somewhere else, and under a soft edge they are hidden. Then no point goes halfway from the
-      // ground to the ink. When both are nearly the same, nothing can be seen because that is so, and it has to be said
-      const way = ink(ground).map((v, i) => v - ground[i]!);
-      const long = way.reduce((sum, v) => sum + v * v, 0);
-      let far = long < 100 ? 1 : 0;
-      for (let i = 0; i < data.length && far < 0.5; i += 4)
-        far = Math.max(far, way.reduce((sum, v, k) => sum + v * (data[i + k]! - ground[k]!), 0) / long);
-      return far < 0.5 ? null : { ground, share: most.count / (wide * high) };
-    };
-
-    const found = new Set<string>();
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    const part = document.createRange();
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const text = (node.textContent ?? '').trim();
-      const element = node.parentElement;
-      if (!text || !element || ['SCRIPT', 'STYLE'].includes(element.tagName)) continue;
-      if (!element.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
-      if (element.closest('[id^=harness],[data-testid^=harness],[aria-disabled=true]')) continue;
-      const style = getComputedStyle(element);
-      if (style.textShadow !== 'none') continue; // stands on a picture, and has an edge of its own
-      const ink = (element instanceof SVGElement ? style.fill : style.color).match(/[\d.]+/g)?.map(Number);
-      if (!ink || ink.length < 3) continue;
-      part.selectNodeContents(node);
-      const box = [...part.getClientRects()].sort((a, b) => b.width - a.width)[0];
-      if (!box || box.bottom <= 0 || box.top >= innerHeight || box.right <= 0 || box.left >= innerWidth) continue;
-      // what scrolls under an edge is drawn half: only what is there as a whole can be judged
-      const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-      if (top && !top.contains(element) && !element.contains(top)) continue;
-      let alpha = ink[3] ?? 1;
-      for (let one: Element | null = element; one; one = one.parentElement)
-        alpha *= Number(getComputedStyle(one).opacity);
-      const on = (ground: Rgb) => ground.map((v, i) => ink[i]! * alpha + v * (1 - alpha)) as unknown as Rgb;
-      const place = groundOf(box, on);
-      if (!place) continue;
-      const drawn = on(place.ground);
-      const size = Number.parseFloat(style.fontSize);
-      const large = size >= 24 || (size >= 18.5 && Number(style.fontWeight) >= 700);
-      const is = contrast(drawn, place.ground);
-      if (is >= (large ? 2.9 : 4.4)) continue;
-      const hex = (one: Rgb) => `#${one.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
-      found.add(
-        `"${text.slice(0, 40)}" is too pale: ${is.toFixed(1)} : 1 (${hex(drawn)} on ${hex(place.ground)}, ${Math.round(place.share * 100)} % of its place, ${Math.round(size)} px)`,
-      );
+      for (let y = top; y < bottom; y++)
+        for (let x = left; x < right; x++) {
+          const ground = at(bare, x, y);
+          if (covered(ground, at(marked, x, y)) < 0.7 * alpha) continue;
+          const colour = mix(ground, [r, g, b], alpha);
+          drawn.push({ is: contrast(colour, ground), colour, ground });
+        }
     }
-    return [...found];
-  }, picture);
+    // a few points of a word that comes out from under an edge
+    if (drawn.length < 6) return;
+    const { fontSize, fontWeight } = getComputedStyle(element);
+    const size = Number.parseFloat(fontSize);
+    const large = size >= 24 || (size >= 18.5 && Number(fontWeight) >= 700);
+    // a word that lies half on something dark has to be readable there as well
+    const { is, colour, ground } = drawn.sort((a, b) => a.is - b.is)[Math.floor(drawn.length / 4)]!;
+    if (is >= (large ? 2.9 : 4.4)) return;
+    const hex = (one: Rgb) => `#${one.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
+    found.add(
+      `"${text.slice(0, 40)}" is too pale: ${is.toFixed(1)} : 1 (${hex(colour)} on ${hex(ground)}, ${Math.round(size)} px)`,
+    );
+  };
+  const counts = (element: Element): boolean =>
+    element.checkVisibility({ visibilityProperty: true, opacityProperty: true }) &&
+    !element.closest('[id^=harness],[data-testid^=harness],[aria-disabled=true]') &&
+    // stands on a picture, and has an edge of its own
+    getComputedStyle(element).textShadow === 'none';
+
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const part = document.createRange();
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = (node.textContent ?? '').trim();
+    const element = node.parentElement;
+    if (!text || !element || ['SCRIPT', 'STYLE'].includes(element.tagName) || !counts(element)) continue;
+    part.selectNodeContents(node);
+    const style = getComputedStyle(element);
+    judge(text, element, part.getClientRects(), element instanceof SVGElement ? style.fill : style.color);
+  }
+  for (const field of document.querySelectorAll<HTMLInputElement>('input,textarea')) {
+    if (!counts(field) || field.disabled) continue;
+    const { color } = getComputedStyle(field, field.value ? undefined : '::placeholder');
+    judge(field.value || field.placeholder, field, [field.getBoundingClientRect()], color);
+  }
+  return [...found];
 }
