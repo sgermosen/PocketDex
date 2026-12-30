@@ -430,7 +430,7 @@ test('letters twice as large as usual: nothing is cut on the smallest phone', as
       expect(name.x, `${nickname}, ${letters}: beside it is the flame`).toBeGreaterThanOrEqual(felt.x - 0.5);
       expect(name.x + name.width, 'and the loudspeaker').toBeLessThanOrEqual(felt.x + felt.width + 0.5);
       expect(name.y + name.height, 'and below it the sentence').toBeLessThanOrEqual(felt.y + felt.height);
-      expect(await torn(at(game, 'legal'))).toEqual([]);
+      expect(await torn(at(game, 'text-privacy-for-children'))).toEqual([]);
     }
     await game.picture('long-name', { languages: [locale] });
   }

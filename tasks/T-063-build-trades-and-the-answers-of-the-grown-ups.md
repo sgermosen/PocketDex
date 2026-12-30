@@ -72,7 +72,7 @@ sees who asks for what and with whom, and says yes or no. Both are the two sides
 - An unknown species (newer content): `Portrait look="shape"`, and nodding sleeps until the content has arrived.
 
 ## Done when
-- [ ] Two phones trade from the first touch to the arrival, and every light was seen on both.
+- [x] Two phones trade from the first touch to the arrival, and every light was seen on both.
 - [x] A test proves that a favourite, a team member, the buddy, the first friend and a friend from guest times can never be chosen.
 - [x] *Not this time* can be reached in every state before `done`.
 - [ ] All states were looked at in both languages; `npm run check` is green.
@@ -80,17 +80,18 @@ sees who asks for what and with whom, and says yes or no. Both are the two sides
 ## Where it stands
 **Found by `everybody` (T-104, 30 December):** `approvals`: the arrow and the face beside each friend of a trade are pictures without a name (en, es, two of each): `aria-hidden`, the words *Moves to ...* say it already. `trades` is fine. **Repaired** 06:28, `Moves.tsx`.
 
-2026-12-30, 06:10 UTC (lane "friends", after T-062).
+2026-12-30, 06:34 UTC (lane "friends", after T-062).
 
-**Works:** both screens are registered. `trades.ts` and `questions.ts` hold what can be right or wrong, without React, and are tested (24 tests). `use-trades.ts` loads the list, looks every five seconds while a table is open, and makes the four calls.
+**Works:** both screens are registered. `trades.ts` and `questions.ts` hold what can be right or wrong, without React, and are tested (25 tests). `use-trades.ts` loads the list, looks every five seconds while a table is open, and makes the four calls.
 `TradesScreen` chooses between the list, a new table (`BeginTrade`), one table (`TradeTable`) and the own friends (`ChooseFriend`). `TwoHands`, `hand-art.ts` and `table.ts` draw the felt with both hands. `ApprovalsScreen` shows one `Question` after the other. In
 core: `confirm` takes `{ getUid }`, `BALANCE.limits.tradesOpen` and `tradeDays`, `tradesWith()` (agreed with T-081).
-**Looked at** twice, in both languages, on a small phone, a phone and a tablet, with answers that a scratch test makes up: every state of the table from the first hand to the hop, the list, whom, which one, the rules, guests, no connection, and the questions.
-**Played on two real phones** against the first server of T-081 (05:57 to 06:05): two grown-ups of two families trade, and a name that one of them has given stays at home; whoever was asked, whoever has begun and the grown-up of a child say no; what has gone to sleep is one quiet line.
+**Looked at** in both languages, on a small phone, a phone and a tablet, with answers that a scratch test makes up: every state of the table from the first hand to the hop, the list, whom, which one, the rules, guests, no connection, and the questions; also with the longest names there are, and with letters of 1.4 and 2 times the usual size.
+**Played on two real phones** against the server of T-081 (05:57 to 06:32): a child and its mother trade from the first touch to the arrival, every light goes on on both phones, and she says yes right at the table; two grown-ups of two families trade, and a name that one of them has given stays at home; whoever was asked, whoever has begun and
+the grown-up of a child say no; what has gone to sleep is one quiet line.
 
-**Missing:** the trade of a child with its own mother up to the arrival (`every light goes on`: it came to the second page and stopped because a note of the game hung over a picture; the helper waits for that now), and `two children ask`.
+**Missing:** `two children ask, and each of them gets an own answer` was never played. Seen from close, but not since the last repair: the table with the largest letters on a small phone (its seam is left out there now).
 
-**Next step:** `e2e/trades.spec.ts`, these two. `e2e/zz-friends-trades.spec.ts` is a scratch test and is deleted at the end. When T-081 is done, the line about trades in `docs/legal/STORE_FORMS.md` can lose its "as soon as".
+**Next step:** `e2e/trades.spec.ts`, "two children ask". `e2e/zz-friends-*.spec.ts` are scratch tests and are deleted at the end. When T-081 is done, the line about trades in `docs/legal/STORE_FORMS.md` can lose its "as soon as".
 
 **Decisions**
 - The table is a diagonal: the other one's Brumigo above on a hand from the right, the own one below on a hand from the left, each with its words on the free side. Both stay equally large, also on a small phone, where two side by side would become stamps. On a low

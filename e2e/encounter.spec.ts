@@ -291,19 +291,25 @@ test('it needs a little walk when the last round was not enough', async ({ game 
 
 test('it waits for later, and somebody may change their mind', async ({ game }) => {
   await meetAt(game, 'soothe');
+  const speak = (locale: 'en' | 'es') => game.do((g, locale) => g.stores.device.getState().change({ locale }), locale);
+  /** An open question keeps the language in which it was asked, so it is asked twice. */
+  const almostGo = async (picture: string, also: Size[] = []) => {
+    await game.tap('Later');
+    await expect(game.text('Shall it wait here for you?')).toBeVisible();
+    await game.picture(picture, { also, languages: ['en'] });
+    await game.tap('I’ll stay');
+    await speak('es');
+    await game.tap('Más tarde');
+    await game.picture(picture, { also, languages: ['es'] });
+    await game.tap('Me quedo');
+    await speak('en');
+  };
   await expect(part(game, 'charm-table')).toBeVisible();
+  await almostGo('later', ['small']);
   await part(game, `charm-${(await encounter(game))!.charms[0]}`).click();
   await expect(part(game, 'charm-table')).toBeHidden();
-  await game.tap('Later');
-  await expect(game.text('Shall it wait here for you?')).toBeVisible();
-  await game.picture('later', { also: ['small'], languages: ['en'] });
-  await game.tap('I’ll stay');
-  // an open question keeps the language in which it was asked
-  await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
-  await game.tap('Más tarde');
-  await game.picture('later', { also: ['small'], languages: ['es'] });
-  await game.tap('Me quedo');
-  await game.do((g) => g.stores.device.getState().change({ locale: 'en' }));
+  // a game waits behind the question as well
+  await almostGo('later-in-a-game');
   await part(game, 'game-enough').click({ timeout: 30_000 * PATIENCE });
   await expect(part(game, 'answer-soft').or(part(game, 'answer-plain')).or(part(game, 'answer-prickly'))).toBeVisible();
 

@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-29 23:02
 by: 2026-12-29-a
 needs: [T-021]
-files: [apps/mobile/src/games/* (new), apps/mobile/test/games/* (new), apps/mobile/src/features/gallery/Gallery.tsx, apps/mobile/src/features/gallery/pages/Games.tsx (new), packages/i18n/src/en/games.ts, packages/i18n/src/es/games.ts, e2e/games.spec.ts (new)]
+files: [apps/mobile/src/games/* (new), apps/mobile/test/games/* (new), apps/mobile/src/features/gallery/Gallery.tsx, apps/mobile/src/features/gallery/pages/Games.tsx (new), packages/i18n/src/en/games.ts, packages/i18n/src/es/games.ts, e2e/games.spec.ts (new), e2e/support/games.ts (new), apps/mobile/src/ui/double-tap.ts (new), apps/mobile/test/ui/double-tap.test.ts (new), apps/mobile/src/fx/forget-pictures.ts (new), apps/mobile/test/ui/forget-pictures.test.ts (new)]
 verify: npx vitest run --project mobile test/games && npm run e2e -- games
 parts: [texts/games]
 ---

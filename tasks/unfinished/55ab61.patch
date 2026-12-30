@@ -125,6 +125,93 @@ index a9acac35f0ff366bc768fc6765b10d0e404a32f0..22f6d8d0da13f54dc46b7712ccc61076
    rule: { height: 6 },
    over: { borderTopWidth: 3, borderBottomWidth: 1 },
    under: { borderTopWidth: 1, borderBottomWidth: 3 },
+diff --git a/apps/mobile/src/features/festival/Gate.tsx b/apps/mobile/src/features/festival/Gate.tsx
+index 6418e8977679792dda1973a857a905956c36e23b..033ff07850e508d94dd9b0b6a1bc634c3f5cd8c1 100644
+--- a/apps/mobile/src/features/festival/Gate.tsx
++++ b/apps/mobile/src/features/festival/Gate.tsx
+@@ -17,7 +17,9 @@ import type { Inks } from './prints/print.ts';
+ import { Trail } from './Trail.tsx';
+ import { useStanding } from './use-standing.ts';
+ 
+-const VIEW = [0, 0, GATE.width, GATE.height] as const;
++const VIEW = [0, GATE.top, GATE.width, GATE.height] as const;
++/** Larger than this it would be higher than the window that shows it. */
++const WIDEST = 480;
+ 
+ export interface GateProps {
+   poster: Poster;
+@@ -44,6 +46,7 @@ export function Gate({ poster, legend, closed = false, width, inks, accent, sky
+   const print = useMemo(() => gateOf({ inks, accent, sky, sign, open }), [inks, accent, sky, sign, open]);
+   const waits = useStanding({ glad: where === 'waiting' });
+   const swing = useSwing(open);
++  const comes = useAnimatedStyle(() => ({ transform: [{ scale: INSIDE + swing.value * (1 - INSIDE) }] }));
+   if (!species) return null;
+ 
+   const { name } = species;
+@@ -52,9 +55,9 @@ export function Gate({ poster, legend, closed = false, width, inks, accent, sky
+     : met
+       ? t('festival.gate.path', { name })
+       : t('festival.gate.somebody');
+-  const scale = width / GATE.width;
+-  const box = { width, height: GATE.height * scale };
+-  const size = DOORWAY.size * scale;
++  const scale = Math.min(width, WIDEST) / GATE.width;
++  const box = { width: GATE.width * scale, height: GATE.height * scale };
++  const size = DOORWAY.outside * scale;
+   const sheet = (drawing: Drawing) => (
+     <View style={styles.sheet}>
+       <Inked drawing={drawing} view={VIEW} {...box} />
+@@ -65,13 +68,20 @@ export function Gate({ poster, legend, closed = false, width, inks, accent, sky
+       <View style={box} aria-hidden>
+         {sheet(print.ground)}
+         <View style={styles.sheet}>
+-          <Trail line={WAY} {...box} scale={scale} inks={inks} accent={accent} />
++          <Trail line={WAY} {...box} top={GATE.top} scale={scale} inks={inks} accent={accent} />
+         </View>
+         {sheet(print.arch)}
+         <Animated.View
+-          style={[styles.sheet, { left: DOORWAY.x * scale - size / 2, top: DOORWAY.y * scale - size / 2 }, waits]}
++          style={[
++            styles.sheet,
++            styles.somebody,
++            { left: DOORWAY.x * scale - size / 2, top: (DOORWAY.ground - GATE.top) * scale - size },
++            comes,
++          ]}
+         >
+-          <Figure species={species} size={size} met={met} ink={inks.key} />
++          <Animated.View style={waits}>
++            <Figure species={species} size={size} met={met} ink={inks.key} />
++          </Animated.View>
+         </Animated.View>
+         {print.doors.map((door, i) => (
+           <Door key={HINGES[i]} hinge={HINGES[i]! * scale} swing={swing}>
+@@ -120,6 +130,7 @@ function useSwing(open: boolean) {
+   return swing;
+ }
+ 
++const INSIDE = DOORWAY.size / DOORWAY.outside;
+ /** Seen from the front, a door that opens gets narrower. */
+ const EDGE_ON = 0.24;
+ function Door({ hinge, swing, children }: { hinge: number; swing: SharedValue<number>; children: React.ReactNode }) {
+@@ -134,4 +145,5 @@ function Door({ hinge, swing, children }: { hinge: number; swing: SharedValue<nu
+ const styles = StyleSheet.create({
+   whole: { alignItems: 'center', gap: SPACE.small },
+   sheet: { position: 'absolute', left: 0, top: 0 },
++  somebody: { transformOrigin: 'bottom' },
+ });
+diff --git a/apps/mobile/src/features/festival/Guests.tsx b/apps/mobile/src/features/festival/Guests.tsx
+index 5aca07a385b71b826966ba7cd95eb158c9898f73..b554be11af36c87d89e0d44e5a550a92d76166bf 100644
+--- a/apps/mobile/src/features/festival/Guests.tsx
++++ b/apps/mobile/src/features/festival/Guests.tsx
+@@ -12,7 +12,7 @@ import { medalOf } from './prints/medal.ts';
+ import type { Inks } from './prints/print.ts';
+ import { useStanding } from './use-standing.ts';
+ 
+-const SIZE = { most: 104, least: 72 } as const;
++const SIZE = { most: 128, least: 72 } as const;
+ const GAP = SPACE.small;
+ 
+ /** Who can be met on any walk while the festival is on. Whoever was not met yet is a shadow. */
 diff --git a/apps/mobile/src/features/festival/Poster.tsx b/apps/mobile/src/features/festival/Poster.tsx
 index f8dc0058c6301b68a932d2d76d19ac62f4cb2a69..bbb43687d19eaa0eaaa153a03576fc4a920f55df 100644
 --- a/apps/mobile/src/features/festival/Poster.tsx
@@ -303,3 +390,24 @@ index 506f9429ab9279249d837ad23c3582d1f8b9ab16..70b414a7b2898369955bce3c692c26d5
    const plan = useMemo(() => pathOf(tasks.length, { width, size }), [tasks.length, width, size]);
    return (
      <View style={{ width, height: plan.height }}>
+diff --git a/apps/mobile/src/features/festival/prints/gate.ts b/apps/mobile/src/features/festival/prints/gate.ts
+index beaa2dd41a256092bb2931defb38192937101e9b..b53d9a96836009f61ad63e84fdbf79d4d0cb1f73 100644
+--- a/apps/mobile/src/features/festival/prints/gate.ts
++++ b/apps/mobile/src/features/festival/prints/gate.ts
+@@ -5,11 +5,12 @@ import { mix } from '../../../ui/theme/colour-math.ts';
+ import { grain, press, rays, screen } from './press.ts';
+ import type { Inks } from './print.ts';
+ 
+-export const GATE = { width: 320, height: 204 } as const;
+-/** Where somebody stands in it: the middle, and how large. */
+-export const DOORWAY = { x: 160, y: 131, size: 94 } as const;
++/** `top` = air above the sign, so that it does not hang from the card over it. */
++export const GATE = { width: 320, height: 216, top: -12 } as const;
++/** Where somebody stands: the middle, the ground, and how large behind the closed doors. When they open it steps out and gets larger. */
++export const DOORWAY = { x: 160, ground: 179, size: 94, outside: 118 } as const;
+ /** The path comes from above, passes on the left, and ends at the doorstep. */
+-export const WAY = 'M160 -4C158 26 92 26 54 56C18 84 26 134 66 158C88 171 108 177 132 183';
++export const WAY = 'M160 -16C160 22 92 24 54 56C18 84 26 134 66 158C88 171 108 177 132 183';
+ /** Where the two doors hang on their posts. */
+ export const HINGES = [114, 206] as const;
+ 
