@@ -114,7 +114,11 @@ export function SnowGlobe({ radiusM, accent, look, air, globe, children }: SnowG
         />
       ) : null}
       <ViroNode visible={far} scale={[glass, glass, glass]}>
-        <Made name="globe-table" build={() => writeGlb(globeTable('#8a5a44').document('table'))} shadow={false} />
+        <Made
+          name={`globe-table-${accent.slice(1)}`}
+          build={() => writeGlb(globeTable('#8a5a44', accent).document('table'))}
+          shadow={false}
+        />
         <Shaken glass={glass} air={inside?.kind ?? air} colors={inside?.colors} floating={inside ? 0 : FLOATING}>
           <ViroNode ref={globe}>
             <Made name={`globe-foot-${accent.slice(1)}`} build={() => writeGlb(globeFoot(accent).document('foot'))} />

@@ -1,3 +1,4 @@
+import { Rng } from '@game/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ScreenDef, ScreenId, ScreenTable } from '../../src/contracts/nav.ts';
 import type { Moves, Navigator, NavState } from '../../src/nav/create.ts';
@@ -432,5 +433,59 @@ describe('the stage behind the screens', () => {
     nav.push('settings');
     moves.settle(globe);
     expect(state().settled).toBeNull();
+  });
+});
+
+describe('a hand that touches whatever it finds, a hundred thousand times', () => {
+  /** Only these ever become the only one: a big place, or the welcome. */
+  const PLACES: ScreenId[] = ['globe', 'garden', 'album', 'welcome'];
+  const PAGES: ScreenId[] = [...PLACES, 'creature', 'species', 'bag', 'settings', 'parents', 'account'];
+
+  /** What is wrong with the pile, or nothing. */
+  function wrong(): string | undefined {
+    const { stack } = state();
+    const now = pile.alive(stack);
+    if (!now.length || now[0]!.sheet) return 'no page is left at the bottom';
+    if (now.length > pile.DEEPEST) return 'too many are open';
+    if (!pile.isShown(stack, pile.front(stack)!)) return 'the front one cannot be seen';
+    if (new Set(stack.map((one) => one.key)).size < stack.length) return 'one is there twice';
+    const strange = now.some((one, i) => one.tray && now.slice(0, i).findLast((other) => !other.tray)?.id !== one.id);
+    return strange ? 'a tray lies on the page of somebody else' : undefined;
+  }
+
+  it('always finds a page, the way home, and closed rooms behind a grown-up who has gone', async () => {
+    const chance = new Rng(28);
+    const pick = <T>(list: readonly T[]): T => list[chance.int(0, list.length - 1)]!;
+    const hands: Array<() => void> = [
+      () => nav.push(pick(PAGES), { id: `friend-${chance.int(1, 3)}` } as never),
+      () => nav.push(pick(PAGES)),
+      () => nav.tray(PotTray, { pot: chance.int(1, 2) }),
+      () => nav.tray(Everybody),
+      nav.back,
+      nav.systemBack,
+      // some have slid out by now, some have not
+      () => state().stack.forEach((one) => void (one.leaving && chance.chance(0.6) && moves.gone(one.key))),
+      () => chance.chance(0.2) && nav.reset(pick(PLACES)),
+      () => {
+        answer = !answer;
+      },
+    ];
+    for (let i = 0; i < 100_000; i++) {
+      const given = chance.chance(0.05);
+      if (given) moves.dropGrownUp();
+      else pick(hands)();
+      if (given && pile.alive(state().stack).some((one) => one.grownUp))
+        expect.fail(`touch ${i}: a room is still open`);
+      // the question for a grown-up is answered a moment later
+      if (i % 3 === 0) await Promise.resolve();
+      const fault = wrong();
+      if (fault)
+        expect.fail(
+          `touch ${i}: ${fault}: ${pile
+            .alive(state().stack)
+            .map((one) => `${one.tray ? 'tray of ' : ''}${one.id}`)
+            .join(', ')}`,
+        );
+    }
   });
 });

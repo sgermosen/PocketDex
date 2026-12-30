@@ -15,6 +15,6 @@ export const approvals = {
   answered: 'Alguien ya respondió.',
 
   nobody: 'No espera ninguna pregunta.',
-  nobodyText: 'Cuando un niño pide algo, aparece aquí.',
+  nobodyText: 'Cuando los niños piden algo, aparece aquí.',
   onPhone: 'Esto funciona en el teléfono de un adulto.',
 } as const satisfies Translation<typeof source>;

@@ -8,7 +8,8 @@ Ready answers for the privacy forms of Apple and Google, and for the small forms
 | **Where the answers come from** | [DATA_MAP.md](DATA_MAP.md). If the form and the app disagree, stop and correct the wrong one |
 | **When again** | New data, library, permission, product or country. And once a year |
 
-**A form describes the build that you upload, not our plans.** Friends, gifts and trades were not built on 24 December 2026. If the build does not have them, leave them out.
+**A form describes the build that you upload, not our plans.** Friends and gifts are in it since 30 December 2026. Trades are in it as soon as [T-063](../../tasks/T-063-build-trades-and-the-answers-of-the-grown-ups.md) and
+[T-081](../../tasks/T-081-let-friends-trade-with-a-yes-of-their-grown-ups.md) are done. If the build does not have something, leave it out.
 
 ## 1. These answers are true only if
 
@@ -172,7 +173,7 @@ The answers are in [AGE_RATING.md](../store/AGE_RATING.md). Google's form gives 
 
 | Change | Change here |
 |---|---|
-| Friends, gifts or trades are switched on | *Other messages*, *Gameplay Content*: check the lines |
+| Friends, gifts or trades are switched off for a country or for good | *Other messages*, *Gameplay Content*, *User ID* (friend code): take them out of the lines |
 | Crash reports, statistics or push from any company | Both forms, privacy notice, `privacy-rules.json`, and ask the lawyer first |
 | Reading Apple Health or Health Connect | *Health*, new consent, new review. [Decided against it](../research/01-references-and-ip.md) |
 | Sign in with Apple or Google | *User IDs*, how an account is created |
