@@ -6,7 +6,7 @@ import { Icon, mix, SPACE, Words } from '../../ui/index.ts';
 import { useCrowded } from '../../ui/text/crowded.ts';
 import { readableUnder } from '../../ui/theme/colour-math.ts';
 import { EVEN } from './even.ts';
-import { PAPER } from './PosterPaper.tsx';
+import { PAPER } from './on-paper.ts';
 import type { Inks } from './prints/print.ts';
 
 /** The one sentence of a festival, on a printed ribbon below its picture. */

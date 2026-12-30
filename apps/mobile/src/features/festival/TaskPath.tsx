@@ -23,7 +23,7 @@ import {
   useText,
   useTheme,
 } from '../../ui/index.ts';
-import { onPaper, PAPER } from './PosterPaper.tsx';
+import { onPaper, PAPER } from './on-paper.ts';
 import { pathOf } from './path.ts';
 import type { Task } from './poster.ts';
 import type { Inks } from './prints/print.ts';

@@ -79,14 +79,14 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 - The same code was green there in the two runs after it (52661397443, 02:16 UTC, and 52667083190, 02:58 UTC), as are all other tests of the story, both with the 3D picture included. So it was a race: *Skip* left the voice to the screen, which stops it when it has faded away, and that took longer than the 0.9 seconds of the test.
 - **Repaired (03:50 UTC):** *Skip* stops the voice in the same moment, like the arrow after the last bubble. *Home* at the fire does so too; before, a story went on talking while Wick was asleep already. The test asks right after the touch and does not wait for luck any more. Not seen on GitHub yet.
 
-**Seen from outside** (2026-12-30-a, 06:20 UTC), run 52688011950, code of 05:36: two of your tests were red on a slow machine, and both are the test, not the app.
-- `story.spec.ts:103` (*who is still in the Mist*): after *Skip* and `game.at('globe')` the old story is still fading away when the next one is pushed, so there are two elements `story` for a moment, and `unwritten` finds two. `await expect(game.page.getByTestId('story')).toHaveCount(0)` before the second push repairs it.
-- `story.spec.ts:127` (*very large letters*): the loop looks 500 ms after a touch whether something is still hidden. There the bubble was still on its way then, so the loop touched once more, the page was turned, and `hidden()` waited for a text that was gone. Let it wait until `scrollTop` stands still. Worth a thought for the app, too:
-  whoever touches again while the text is still moving turns the page, although nobody has seen its end (`FirstMoments` protects for 0.4 seconds only).
+**Seen from outside** (2026-12-30-a, 06:20 UTC), run 52688011950, code of 05:36: two tests were red on a slow machine. Repaired at 07:20 UTC, and not seen there yet:
+- `story.spec.ts` (*who is still in the Mist*): after *Skip* the old story was still fading away when the next one was pushed, so there were two elements `story` for a moment. The test waits now until the first one is gone.
+- `story.spec.ts` (*very large letters*): the loop touched again after 500 ms, the words were still on their way, and the page was turned although nobody had seen the end of the sentence. That was the app, too: see *A touch while the words are still moving* below. The test waits until
+  the words stand still, and a second test is a phone so slow that the finger is always back before anything has moved.
 
 ## Where it stands
 **Works:** all of it. `state/stories.ts`; the screen `features/story`; the fifth card at the campfire (`StoryCard` in `outing/Cards.tsx`), chosen once in `useRecap`; every line is spoken once and only when it is its turn. Tests: `test/features/story.test.ts`,
-`test/ui/voice.test.ts`, `test/stage/hills.test.ts`, `e2e/story.spec.ts` (13 tests; two of them show the 3D picture and take more than a minute each). The helpers for tests at the fire are in `e2e/support/campfire.ts`.
+`test/ui/voice.test.ts`, `test/stage/hills.test.ts`, `e2e/story.spec.ts` (14 tests; two of them show the 3D picture and take more than a minute each). The helpers for tests at the fire are in `e2e/support/campfire.ts`.
 `docs/guides/ADD_A_SCREEN.md` section 4 says how to open a story: the screen sets the marker by itself, so the journey (T-050) does not have to.
 
 **Missing:** the steps of `npm run check` with the last changes of the second pair of eyes. Nobody has heard a story with the screen reader of a real phone, or moved the cards at the fire with a real thumb yet: rows P1 and H8 of the sheet in `apps/mobile/README.md`.
@@ -94,6 +94,7 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 **Played by a second pair of eyes** (30 December, from 04:47), who found and repaired this:
 - *A touch right after another one does nothing in a story* (`FirstMoments` in `StoryPlayer`, 0.4 s after a new bubble, after the rest of its text and after the next part of a long one). Whoever touches everything twice, or has a trembling hand, saw the end of a
   sentence for a tenth of a second, and a story with one bubble was closed before anybody had read it. There is no way back to a bubble.
+- *A touch while the words are still moving brings them to their place, and never turns the page* (`ReadOn`, for very large letters). The app took them as arrived the moment it had sent them. On a slow machine the next touch closed the bubble before its end was seen.
 - *The buttons of the bubble have the size of the house* (56 instead of 52 and 48): a finger that misses the loudspeaker turned the page.
 - *Nobody talks on in a pocket* (`ui/voice.ts`): Android said the line to its end after the phone was put away. `say({ onStopped })` closes the mouth of whoever was stopped.
 - *A touch on the face of the speaker turns the page* (`StoryPlayer`), and at the fire it says the line (`Speaker`). It did nothing, and small children touch the face first.

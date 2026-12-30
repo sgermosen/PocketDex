@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { curve, poly } from '../../ui/icons/draw.ts';
 import { mix, SPACE, TOUCH, useRoom } from '../../ui/index.ts';
-import { PAPER } from './PosterPaper.tsx';
+import { PAPER } from './on-paper.ts';
 import { rays } from './prints/press.ts';
 import type { Inks } from './prints/print.ts';
 

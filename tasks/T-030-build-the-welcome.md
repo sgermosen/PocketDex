@@ -112,6 +112,9 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 - **With the largest letters on the smallest phone** (320 x 568, twice as large) the way out was missing: *Not today* and *Let's go* lay below the edge of the screen, *What we remember* as well, the friend of the first question was behind its question, and the dice of the
   look behind the bubble. `Talk.tsx` takes at most two fifths of the screen now and its words can be pulled, the answers of beat 2 and the three rules of the door (`Rules.tsx`) give way in the same way, the question of beat 6 comes without its first sentence, and what is
   smaller than a thumb is as large as the glass allows: round buttons 56 points, the six tabs of the look 56 high and on 390 points also 56 wide
+- **With letters a third larger on that phone** (the size that many grandmothers have) *What we remember* was out of reach as well: the answers of beat 2 give way with letters of any size now, not only with very large ones. A bubble that would be a column of single
+  words goes below the face (`Talk.tsx`), and *A new page in your album* takes a second line instead of losing its edges
+- **A child who cannot read did not hear its new name** when the dice brought one, and not the last sentence of the first page (*Plumpo heard every word*). Both are said now, and a touch on the words of the page says what stands there
 - **Nobody who only hears the game knew where they were:** each of the seven scenes has a heading for screen readers now (`onboarding.scene.*`)
 - **A child who was awake before the globe (05:00 to 07:00) heard "The moon is up" and could only say "Good night".** `question.ts` knows three answers now: walk, late, early. And whoever touches *Let's go* in the minute in which it strikes eight hears it at the door, not after two thumbs were
   held for three heartbeats

@@ -56,7 +56,7 @@ export const BASKET: Pose2 & Thing & { tall: number } = { x: -1.22, z: 1.14, yaw
 export const BALL: Pose2 & Thing & { tall: number } = { x: 1.42, z: 1.2, yaw: -20, wide: 0.17, tall: 0.34 };
 /** At the edge of the lawn, and between the doors. */
 const MUSHROOMS: readonly Mushrooms[] = [
-  { x: -2.36, z: -1.02, yaw: 80, wide: 0.18, size: 0.9 },
+  { x: -2.32, z: -1.02, yaw: 80, wide: 0.18, size: 0.9 },
   { x: 2.38, z: -1.08, yaw: 210, wide: 0.2, size: 1 },
   { x: -0.6, z: -2.72, yaw: 10, wide: 0.17, size: 0.85 },
   { x: 0.7, z: -2.74, yaw: 190, wide: 0.16, size: 0.8 },
@@ -85,7 +85,7 @@ const SLOPPY = 0.07;
 const GREETING_Z = 1;
 /** Two groups frame the pots, as far outside as the picture reaches: whoever is cut in half by its edge looks lost. With four pots it is wider. */
 const framing = (pots: number): Mushrooms[] => {
-  const x = pots === MOST_POTS ? 2.12 : 1.92;
+  const x = pots === MOST_POTS ? 2.06 : 1.83;
   return [
     { x: -x, z: 1.68, yaw: 20, wide: 0.2, size: 1 },
     { x, z: 1.64, yaw: 160, wide: 0.18, size: 0.9 },

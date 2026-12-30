@@ -20,6 +20,15 @@ const give = (game: Game, to: string, emote: EmoteId, item?: string) =>
   game.do((g, body) => g.services.net.call('POST /v1/gifts', { body }), { to, emote, ...(item ? { item } : {}) });
 const endFriendship = (game: Game, other: string) =>
   game.do((g, id) => g.services.net.call('DELETE /v1/friends/:id', { params: { id } }), other);
+/** The phone was in a pocket for a moment. */
+const lookAway = (game: Game) =>
+  game.page.evaluate(async () => {
+    for (const state of ['hidden', 'visible']) {
+      Object.defineProperty(document, 'visibilityState', { value: state, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+      await new Promise((done) => setTimeout(done, 100));
+    }
+  });
 
 /** One finger pulls it to and fro, as a child does. */
 async function shake(game: Game): Promise<void> {
@@ -157,13 +166,12 @@ test('friends of other families: whom, what, and what happens when a friendship 
   await at(mum, 'send').click();
   await expect(at(mum, 'gift-sent')).toBeVisible();
 
-  // a friendship ends while its parcel is packed. The phone hears of it when its connection comes back: no button is left that does nothing
+  // a friendship ends while its parcel is packed. The phone finds out when somebody looks at it again: no button is left that does nothing
   await at(mum, 'another').click();
   await at(mum, `whom-${dadId}`).click();
   await at(mum, 'next').click();
   await endFriendship(dad, me);
-  await mum.do((g) => g.offline(true));
-  await mum.do((g) => g.offline(false));
+  await lookAway(mum);
   await expect(at(mum, 'give-whom')).toBeVisible();
   await expect(at(mum, `whom-${dadId}`)).toHaveCount(0);
   await expect(at(mum, 'next')).toBeDisabled();

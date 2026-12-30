@@ -246,7 +246,7 @@ for (const language of LANGUAGES) {
     // on a train
     await page.route('**/v1/auth/consent', (route) => route.abort());
     await reader.open(SECOND_LETTER);
-    await expect(page.getByRole('alert')).toHaveText(/did not work|no funcionó/);
+    await expect(page.locator('#text')).toHaveText(/did not work|no funcionó/);
     await reader.picture('yes-offline');
     await page.unroute('**/v1/auth/consent');
     // and from here on the real server answers: it knows no such link

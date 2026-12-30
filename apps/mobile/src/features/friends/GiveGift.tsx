@@ -239,8 +239,8 @@ function Pages({
         </>
       }
     >
-      {/* nothing looks out of the box yet, so it moves up and leaves more room for the faces */}
-      <View style={[styles.packed, leaf === 'whom' && { marginTop: -size * 0.36 }]}>
+      {/* nothing looks out of the box yet, so it moves up and leaves more room for the faces. The ear hears what is chosen from the faces and pictures */}
+      <View style={[styles.packed, leaf === 'whom' && { marginTop: -size * 0.36 }]} aria-hidden>
         <OpenBox
           colour={own.color}
           to={person?.avatar ?? null}

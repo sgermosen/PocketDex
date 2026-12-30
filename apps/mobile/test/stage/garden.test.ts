@@ -20,7 +20,7 @@ import { fromMiddle, meadow } from '../../src/stage/clay/meadow.ts';
 import type { V3 } from '../../src/stage/math.ts';
 import { seeded, turnBetween } from '../../src/stage/math.ts';
 import { flight, perchesOf, sizeSeenFrom } from '../../src/stage/scenes/garden-butterflies.ts';
-import { atHome, changed, guestsOf, sleepsAt } from '../../src/stage/scenes/garden-guests.ts';
+import { atHome, changed, guestsOf, knownOf, sleepsAt } from '../../src/stage/scenes/garden-guests.ts';
 import type { Dweller, Idea } from '../../src/stage/scenes/garden-life.ts';
 import { createLife, MOST_WALKERS } from '../../src/stage/scenes/garden-life.ts';
 import { GRASS, gardenMood, nightDress } from '../../src/stage/scenes/garden-mood.ts';
@@ -354,6 +354,11 @@ describe('who is at home', () => {
     expect(guestsOf(loved, 14, DAY).map(({ uid }) => uid)).toContain('c299');
     const month = new Set(Array.from({ length: 60 }, (_, i) => seen(`day-${i}`)).flat());
     expect(month.size).toBeGreaterThan(180);
+  });
+
+  it('shows nobody of whom this version of the game has never heard', () => {
+    const { creatures } = home([friend(1), friend(2, { speciesId: 'comes-next-year' }), friend(3)]);
+    expect(Object.keys(knownOf(creatures, content))).toEqual(['c1', 'c3']);
   });
 
   it('knows who climbed out of a pot, who came from the side, and who moves away', () => {

@@ -26,13 +26,13 @@ const ACROSS = 4;
 const GAP = 8;
 /** What title, box, word and button need above and below the pictures. */
 const AROUND = 430;
-/** On a low phone they get smaller, so that all twelve are seen at once: nobody chooses what lies below the edge. */
-function usePlace(): number {
+/** On a low phone many pictures get smaller, so that all of them are seen at once: nobody chooses what lies below the edge. */
+function usePlace(count: number): number {
   const { width, height } = useWindowDimensions();
   const { bigButtons } = useTheme();
   const room = Math.min(READING_WIDTH, width - 2 * SPACE.normal);
   const wide = Math.floor((room - (ACROSS - 1) * GAP) / ACROSS);
-  const high = Math.floor((height - AROUND) / (EMOTES.length / ACROSS));
+  const high = Math.floor((height - AROUND) / Math.ceil(count / ACROSS));
   return bigButtons ? wide : Math.min(wide, Math.max(TOUCH, high));
 }
 
@@ -40,7 +40,7 @@ function usePlace(): number {
 export function Pictures({ value, onChange }: { value: EmoteId | null; onChange(emote: EmoteId): void }) {
   const t = useText();
   const { readAloud, language } = useTheme();
-  const place = usePlace();
+  const place = usePlace(EMOTES.length);
   const choose = (id: EmoteId): void => {
     services.audio.unlock();
     services.audio.play(`emote-${id}`);
@@ -72,10 +72,10 @@ export function Pictures({ value, onChange }: { value: EmoteId | null; onChange(
 export function Treats({ value, onChange }: { value: ItemId | null; onChange(item: ItemId | null): void }) {
   const t = useText();
   const { readAloud, language } = useTheme();
-  const place = usePlace();
   const content = useGame((g) => g.content);
   const bag = useGame((g) => g.player.bag);
   const treats = useMemo(() => treatsOf(content, bag), [content, bag]);
+  const place = usePlace(treats.length);
   if (!treats.length) return <Speaker text={t('gifts.noTreats')} />;
   return (
     <View style={styles.grid} accessibilityLabel={t('gifts.treat')}>

@@ -139,7 +139,8 @@ async function send(path, body) {
 }
 /** Too old or used. A link that a mail program has cut off is not even a token. */
 const isDead = (error) => error === 'token' || error === 'invalid';
-const say = (error, own = {}) => { problem.textContent = own[error] || words[error === 'slowDown' ? 'slow' : 'problem']; };
+const reason = (error, own = {}) => own[error] || words[error === 'slowDown' ? 'slow' : 'problem'];
+const say = (error, own) => { problem.textContent = reason(error, own); };
 const end = (title) => show({ title, text: words.close });
 
 const pages = {
@@ -171,10 +172,7 @@ const pages = {
     const { error, answer } = await send('/v1/auth/consent', { token: secret });
     const gone = () => show({ title: words.old.title, text: old });
     if (isDead(error)) return gone();
-    if (error) {
-      show({ title, text: '', choices: [[words.retry, () => pages.consent(words.consent)]] });
-      return say(error);
-    }
+    if (error) return show({ title, text: reason(error), choices: [[words.retry, () => pages.consent(words.consent)]] });
     const names = { nickname: answer.nickname, date: dayOf(answer.at) };
     const erase = async () => {
       const { error } = await send('/v1/auth/consent/take-back', { token: secret });
