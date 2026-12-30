@@ -42,12 +42,7 @@ export async function convertOsm(
   await letOthersWork();
   const { gates, yards } = found;
   const isTown = townAround(found);
-  const roads = await cleanRoads(
-    found.roads,
-    { closed, parks, gates, yards, isTown },
-    tile,
-    TOLERANCE,
-  );
+  const roads = await cleanRoads(found.roads, { closed, parks, gates, yards, isTown }, tile, TOLERANCE);
   await letOthersWork();
   const lakes = [...found.water.flatMap(visible), ...seaIn(tile, found)];
   const water = new AreaIndex(lakes);

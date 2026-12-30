@@ -2,7 +2,7 @@
 import { decodeShare, encodeShare } from '@game/globe';
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, AppState, StyleSheet, View } from 'react-native';
-import { useAwake, useInFront } from '../../nav/index.ts';
+import { useAwake, useHidden, useInFront } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { ScanWindow } from '../../services/scanner/index.ts';
 import { useDevice } from '../../state/index.ts';
@@ -35,6 +35,7 @@ export function ShowCode() {
   }, [until]);
   const shown = open && inFront && globe !== null;
   useAwake(shown);
+  const hidden = useHidden(shown);
   const side = Math.min(width - 2 * SPACE.large, low ? 216 : high ? 380 : 288);
   return (
     <Leaf title={t('placeGlobe.code.title')} middle testID="place-code">
@@ -44,8 +45,11 @@ export function ShowCode() {
           {t('placeGlobe.code.careful')}
         </Words>
       </Card>
-      {shown ? (
+      {hidden && globe ? (
         <QrCode value={encodeShare(globe)} size={side} label={t('placeGlobe.code.label')} />
+      ) : shown ? (
+        // the phone draws its curtain before the window, that takes less than a blink
+        <View style={{ height: side }} />
       ) : (
         <View style={[styles.covered, { minHeight: side }]}>
           <Patch icon="sign-eye-off" size={low ? 76 : 100} />

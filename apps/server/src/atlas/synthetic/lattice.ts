@@ -29,8 +29,9 @@ export interface Corner {
   line: number;
 }
 
-const wrapped = (c: Corner): number => ((c.column % (TILES * c.n)) + TILES * c.n) % (TILES * c.n);
-export const isRiver = (c: Corner): boolean => wrapped(c) % 6 === 4;
+/** The number of a column is the same one after a way around the globe. */
+export const aroundEarth = (c: Corner): number => ((c.column % (TILES * c.n)) + TILES * c.n) % (TILES * c.n);
+export const isRiver = (c: Corner): boolean => aroundEarth(c) % 6 === 4;
 const isMajor = (index: number): boolean => index % 3 === 0;
 
 /** Further north or south, more or fewer neighbourhoods fit into a tile. There, streets meet at one straight line. */
@@ -44,7 +45,7 @@ function isBreak({ n, line }: Corner): boolean {
 function shift(c: Corner): Vec2 {
   if (isBreak(c)) return { x: 0, y: 0 };
   const swing = (what: string, reach: number): number =>
-    (hash01('town', what, c.n, wrapped(c), c.line) - 0.5) * 2 * reach * CELL;
+    (hash01('town', what, c.n, aroundEarth(c), c.line) - 0.5) * 2 * reach * CELL;
   return { x: swing('x', isRiver(c) ? 0.25 : 0.14), y: swing('y', 0.14) };
 }
 
@@ -76,7 +77,7 @@ export function eastLine(c: Corner): Street {
 
 /** Main street from a corner to the next one in the north. */
 export function northLine(c: Corner): Street {
-  return lattice(isMajor(wrapped(c)) ? 'major' : 'street', northPoints(c));
+  return lattice(isMajor(aroundEarth(c)) ? 'major' : 'street', northPoints(c));
 }
 
 const lattice = (c: 'major' | 'street' | 'path', points: Vec2[]): Street => ({
@@ -100,7 +101,7 @@ export interface River {
   east: Street;
 }
 
-const riverWidth = (c: Corner): number => 22 + 14 * hash01('river', c.n, wrapped(c), c.line);
+const riverWidth = (c: Corner): number => 22 + 14 * hash01('river', c.n, aroundEarth(c), c.line);
 
 /** Distance from the middle of a bridge to the path beside the river, walked on the street that crosses it. */
 export function bridgeReach(c: Corner): number {

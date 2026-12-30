@@ -9,8 +9,8 @@ import { closedRings, keyOf } from './rings.ts';
 import type { Road } from './roads.ts';
 import {
   buildingHeight,
-  isBuilding,
   hasSign,
+  isBuilding,
   isClosedGround,
   isLockedGate,
   isMarsh,

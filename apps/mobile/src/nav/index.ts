@@ -4,6 +4,7 @@ export {
   useArrived,
   useAwake,
   useCurrentScreen,
+  useHidden,
   useInFront,
   useLeaveGuard,
   useLeft,

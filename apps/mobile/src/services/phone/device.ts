@@ -1,5 +1,6 @@
 /** Everything else that the phone can do. */
 import { isARSupportedOnDevice } from '@reactvision/react-viro';
+import { requireOptionalNativeModule } from 'expo';
 import { nativeApplicationVersion } from 'expo-application';
 import { randomUUID } from 'expo-crypto';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
@@ -17,6 +18,9 @@ import { onBattery } from './battery.ts';
 import { copyToChosenFolder, pictureType } from './files.ts';
 
 const AWAKE = 'game';
+
+/** Our own few lines of Kotlin: apps/mobile/modules/hidden-window. null = an iPhone, or an app that was built before they were there. */
+const hiddenWindow = requireOptionalNativeModule<{ hide(on: boolean): Promise<boolean> }>('HiddenWindow');
 
 /** Android asks Google first and may say "not known yet" for a second or two. */
 async function askForAr(): Promise<'full' | 'none'> {
@@ -72,6 +76,7 @@ export function createDevice(secure: SecureStorage): DeviceService {
     keepAwake(on) {
       (on ? activateKeepAwakeAsync(AWAKE) : deactivateKeepAwake(AWAKE)).catch(() => undefined);
     },
+    hidden: async (on) => (await hiddenWindow?.hide(on).catch(() => false)) ?? false,
     onBattery,
     async confirmGrownUp(reason, options) {
       const level = options?.question

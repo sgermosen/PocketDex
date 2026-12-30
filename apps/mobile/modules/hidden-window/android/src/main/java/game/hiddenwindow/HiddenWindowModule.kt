@@ -39,6 +39,6 @@ class HiddenWindowModule : Module() {
   private fun flag(): Boolean {
     val window = appContext.currentActivity?.window ?: return false
     if (wanted) window.addFlags(FLAG_SECURE) else window.clearFlags(FLAG_SECURE)
-    return window.attributes.flags and FLAG_SECURE != 0
+    return (window.attributes.flags and FLAG_SECURE) != 0
   }
 }

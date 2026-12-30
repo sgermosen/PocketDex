@@ -6,21 +6,27 @@ import type { AtlasPack, Vec2 } from '@game/core';
 import { hash32, Rng } from '@game/core';
 import type { Line } from '../geometry.ts';
 import { centroid, clipLine, clipRing, flat, flatRing, simplifyLine, simplifyRing } from '../geometry.ts';
+import type { NamedWay } from '../osm/names.ts';
+import { namesOn } from '../osm/names.ts';
 import type { Tile } from '../tile.ts';
 import { frameOf, TILES } from '../tile.ts';
 import { letOthersWork } from '../turns.ts';
 import { Block, Side } from './block.ts';
 import type { Corner, River } from './lattice.ts';
-import { bridgeReach, CELL, cellsPerTile, eastLine, isRiver, northLine, river } from './lattice.ts';
+import { aroundEarth, bridgeReach, CELL, cellsPerTile, eastLine, isRiver, northLine, river } from './lattice.ts';
+import { signOfLine, signsOf } from './names.ts';
 import type { Street } from './plan.ts';
 import { Plan } from './plan.ts';
 import { furnish, THEMES } from './themes.ts';
 
 export const TOWN_ATTRIBUTION = 'An invented town, not a real map';
 /** When the rules of the town changed last. The same tile is the same pack until then, so phones need it only once. */
-export const TOWN_DATE = Date.UTC(2026, 11, 24);
+export const TOWN_DATE = Date.UTC(2026, 11, 30);
 
 const TOLERANCE = 0.8;
+
+/** So many neighbourhoods further on a long street has another name. */
+const SAME_SIGN = 8;
 
 /** Something that was invented in its own frame, and where that frame stands in the tile. */
 interface Placed<T> {
@@ -33,7 +39,7 @@ export async function inventTown(tile: Tile): Promise<AtlasPack> {
   const west = tile.x * n;
   const north = tile.y * n;
   const net = new Net(n);
-  const plans: Array<Placed<Plan>> = [];
+  const plans: Array<Placed<Plan> & { seed: number }> = [];
   const placeOf = (c: Corner): Vec2 => ({ x: (c.column - west) * CELL, y: (north + n - c.line) * CELL });
 
   // one more row of neighbourhoods on each side, because soft borders reach into the tile
@@ -48,29 +54,41 @@ export async function inventTown(tile: Tile): Promise<AtlasPack> {
       const around = ((column % (TILES * n)) + TILES * n) % (TILES * n);
       const rng = new Rng(hash32('neighbourhood', n, around, line));
       furnish(THEMES[(around + 2 * line) % THEMES.length]!, plan, net.block(corner), rng);
-      plans.push({ at: placeOf(corner), what: plan });
+      plans.push({ at: placeOf(corner), what: plan, seed: hash32('signs', n, around, line) });
     }
   }
 
   const scale = { x: tile.width / (n * CELL), y: tile.height / (n * CELL) };
   const pack = new Packer(tile, scale);
-  for (const { corner, street } of net.streets()) pack.street(placeOf(corner), street);
+  for (const { corner, street, name } of net.streets()) {
+    pack.street(placeOf(corner), street);
+    if (name) pack.sign(placeOf(corner), { c: street.c, name, line: street.curve.points });
+  }
   for (const { corner, river: r } of net.rivers()) {
     pack.water(placeOf(corner), r.water);
     for (const bank of r.banks) pack.park(placeOf(corner), bank);
   }
-  for (const [i, { at, what }] of plans.entries()) {
+  for (const [i, { at, what, seed }] of plans.entries()) {
     if (i % n === 0) await letOthersWork();
     pack.plan(at, what);
+    for (const { name, line } of signsOf(what.streets, seed)) pack.sign(at, { c: 'street', name, line });
   }
-  return { id: tile.id, origin: tile.origin, ...pack.out, attribution: TOWN_ATTRIBUTION, fetchedAt: TOWN_DATE };
+  await letOthersWork();
+  const names = namesOn(pack.signs, tile);
+  return { id: tile.id, origin: tile.origin, ...pack.out, names, attribution: TOWN_ATTRIBUTION, fetchedAt: TOWN_DATE };
+}
+
+interface NamedLine {
+  corner: Corner;
+  street: Street;
+  name: string | null;
 }
 
 /** Main streets and rivers, each made once and shared by the neighbourhoods on both sides. */
 class Net {
   private readonly n: number;
-  private readonly eastLines = new Map<string, { corner: Corner; street: Street }>();
-  private readonly northLines = new Map<string, { corner: Corner; street: Street }>();
+  private readonly eastLines = new Map<string, NamedLine>();
+  private readonly northLines = new Map<string, NamedLine>();
   private readonly riverPieces = new Map<string, { corner: Corner; river: River; bridge: Street }>();
 
   constructor(n: number) {
@@ -101,11 +119,11 @@ class Net {
     );
   }
 
-  *streets(): Generator<{ corner: Corner; street: Street }> {
+  *streets(): Generator<NamedLine> {
     yield* this.eastLines.values();
     yield* this.northLines.values();
     for (const { corner, river: r, bridge } of this.riverPieces.values()) {
-      for (const street of [r.west, r.east, bridge]) yield { corner, street };
+      for (const street of [r.west, r.east, bridge]) yield { corner, street, name: null };
     }
   }
 
@@ -114,10 +132,18 @@ class Net {
   }
 
   private east(c: Corner): Street {
-    return remember(this.eastLines, `${c.column}:${c.line}`, () => ({ corner: c, street: eastLine(c) })).street;
+    return remember(this.eastLines, `${c.column}:${c.line}`, () => {
+      const street = eastLine(c);
+      const name = signOfLine(street.c, 'east', c.n, c.line, Math.floor(aroundEarth(c) / SAME_SIGN));
+      return { corner: c, street, name };
+    }).street;
   }
   private north(c: Corner): Street {
-    return remember(this.northLines, `${c.column}:${c.line}`, () => ({ corner: c, street: northLine(c) })).street;
+    return remember(this.northLines, `${c.column}:${c.line}`, () => {
+      const street = northLine(c);
+      const name = signOfLine(street.c, 'north', c.n, aroundEarth(c), Math.floor(c.line / SAME_SIGN));
+      return { corner: c, street, name };
+    }).street;
   }
   private river(c: Corner): River {
     const { n } = this;
@@ -166,6 +192,7 @@ class Packer {
     buildings: [],
     spots: [],
   };
+  readonly signs: NamedWay[] = [];
   private readonly tile: Tile;
   private readonly scale: Vec2;
 
@@ -194,6 +221,15 @@ class Packer {
       const p = flat(part);
       if (p.length >= 4) this.out.roads.push({ c, p });
     }
+  }
+
+  /** To the centimetre, so that two pieces of a street end at the same place and not next to it. */
+  sign(at: Vec2, { c, name, line }: NamedWay): void {
+    const placed = this.place(at, line).map(({ x, y }) => ({
+      x: Math.round(x * 100) / 100,
+      y: Math.round(y * 100) / 100,
+    }));
+    this.signs.push({ c, name, line: placed });
   }
 
   park(at: Vec2, ring: Line): void {

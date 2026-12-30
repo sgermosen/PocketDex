@@ -10,6 +10,8 @@ export interface Diary {
   opened: string[];
   /** true = the screen was told to stay on, false = it may go dark. */
   awake: boolean[];
+  /** true = nobody can take a picture of the window, and the list of open apps shows an empty page. */
+  hidden: boolean[];
   /** What the phone has asked for with a question of its own. */
   asked: string[];
 }
@@ -22,6 +24,7 @@ export const diary: Diary = {
   saved: [],
   opened: [],
   awake: [],
+  hidden: [],
   asked: [],
 };
 
