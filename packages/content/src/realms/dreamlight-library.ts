@@ -603,7 +603,7 @@ export const realm: RealmDef = {
     { id: 'open-book-bench', on: 'pavement', weight: 6, size: [1.2, 2] },
     { id: 'lidded-telescope', on: 'pavement', weight: 4, size: [1.4, 2.4] },
     { id: 'inkwell-boat', on: 'water', weight: 5, size: [1.6, 2.8] },
-    { id: 'page-corner-moon', on: 'roof', weight: 3, size: [1, 1.8] },
+    { id: 'page-corner-moon', on: 'roof', weight: 3, size: [1.8, 3] },
     { id: 'book-canyon-wall', on: 'edge', weight: 6, size: [3.5, 7] },
   ],
 };

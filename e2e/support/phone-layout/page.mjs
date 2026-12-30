@@ -43,7 +43,7 @@ function nativeOf(element) {
     const style = Object.assign({}, ...[props.style].flat(Number.POSITIVE_INFINITY).filter(Boolean));
     // what moves has written its newest size into the element
     for (const key of ['width', 'height', 'top', 'left', 'right', 'bottom'])
-      if (typeof style[key] === 'number') style[key] = length(element.style[key]) ?? style[key];
+      if (style[key] !== undefined) style[key] = length(element.style[key]) ?? style[key];
     return { kind: name, style, shrinks: !!props.adjustsFontSizeToFit, grown: grownIn(element, props.style) };
   }
   return null;

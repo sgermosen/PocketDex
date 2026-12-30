@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { tooSlow } from '../parade.mjs';
+import { oneWindow, tooSlow } from '../parade.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const work = mkdtempSync(join(tmpdir(), 'parade-test-'));
@@ -27,7 +27,7 @@ case "$*" in
   "logcat -v threadtime")
     life=$(cat life)
     cat "log-$life"
-    grep -q "PARADE ends" "log-$life" && exec sleep 60
+    grep -q "PARADE ends" "log-$life" && { while [ -f on ]; do sleep 0.05; done; exit; }
     # it ends as soon as the last picture was taken
     wanted=$(cat $(seq -f "log-%g" 1 "$life") | grep -c "PARADE photo")
     until [ "$(wc -l < taken)" -ge "$wanted" ]; do sleep 0.05; done
@@ -39,6 +39,14 @@ case "$*" in
   "shell pm list packages -3") echo package:com.example.mirabrilla ;;
   "shell getprop sys.boot_completed") [ -f on ] && echo 1 ;;
   "shell echo here") [ -f on ] && echo here ;;
+  "shell pidof"*) [ -f on ] && cat pid ;;
+  "shell logcat -b events -d"*) cat "events-$(wc -l < moved | tr -d ' ')" 2> /dev/null ;;
+  "shell settings put system font_scale"*)
+    echo "$(tail -1 sized) $*" >> moved
+    # what the app and the phone do then
+    then=then-$(wc -l < moved | tr -d ' ')
+    if [ -f "$then" ]; then . "./$then"; fi ;;
+  "shell wm density"*) echo "$*" >> sized ;;
   "shell am start"* | "shell am force-stop"* | "shell input"*) echo "$*" >> asked ;;
   install*) echo install >> asked ;;
 esac
@@ -67,6 +75,7 @@ const says = (...words: string[]): string =>
 
 let phone = '';
 beforeEach(() => {
+  way = [];
   phone = mkdtempSync(join(work, 'phone-'));
   mkdirSync(join(phone, 'bin'));
   mkdirSync(join(phone, 'sdk', 'emulator'), { recursive: true });
@@ -81,6 +90,9 @@ beforeEach(() => {
     ['on', ''],
     ['asked', ''],
     ['taken', ''],
+    ['moved', ''],
+    ['sized', ''],
+    ['pid', '4420'],
   ] as const)
     writeFileSync(join(phone, name), text);
   writeFileSync(
@@ -127,25 +139,31 @@ const showsNothingIn = (...pictures: number[]): void =>
     writeFileSync(join(phone, `empty-${number}`), '');
   });
 
+let way: string[] = [];
 function parade(...lives: string[]) {
   lives.forEach((text, i) => {
     writeFileSync(join(phone, `log-${i + 1}`), text);
   });
-  const { status, stdout } = spawnSync(process.execPath, ['tools/parade.mjs', '--play', join(phone, 'app.apk')], {
-    cwd: root,
-    encoding: 'utf8',
-    env: {
-      ...process.env,
-      PATH: `${join(phone, 'bin')}:${process.env.PATH}`,
-      ANDROID_HOME: join(phone, 'sdk'),
-      PARADE_SHOTS: join(phone, 'shots'),
-      PARADE_LIST_MS: '1',
-      PARADE_APPEARS_S: '1',
-      PHONE: phone,
-      // an emulator that this computer has really used may have left something behind there
-      TMPDIR: phone,
+  const { status, stdout } = spawnSync(
+    process.execPath,
+    ['tools/parade.mjs', '--play', join(phone, 'app.apk'), ...way],
+    {
+      cwd: root,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        PATH: `${join(phone, 'bin')}:${process.env.PATH}`,
+        ANDROID_HOME: join(phone, 'sdk'),
+        PARADE_SHOTS: join(phone, 'shots'),
+        PARADE_LIST_MS: '1',
+        PARADE_APPEARS_S: '1',
+        PARADE_UNFOLD_MS: '6',
+        PHONE: phone,
+        // an emulator that this computer has really used may have left something behind there
+        TMPDIR: phone,
+      },
     },
-  });
+  );
   const shots = join(phone, 'shots');
   return {
     status,
@@ -290,5 +308,99 @@ describe('an app that is gone before it has shown its first picture', () => {
     expect(tooSlow([fell, killed])).toBe(false);
     expect(tooSlow([waited, fell])).toBe(false);
     expect(tooSlow([killed])).toBe(false);
+  });
+});
+
+describe('a phone that opens at the end', () => {
+  const all = ['unfold-1-wider', 'unfold-2-open', 'unfold-3-large-letters', 'unfold-4-closed', 'unfold-5-as-before'];
+  const moved = (): string[] => readFileSync(join(phone, 'moved'), 'utf8').trim().split('\n').filter(Boolean);
+  const played = says('begins garden', 'photo garden 3 s', 'ends');
+
+  it('does so only when somebody has asked for it', () => {
+    expect(parade(played).pictures).toEqual(['garden.png']);
+    expect(moved()).toEqual([]);
+  });
+
+  it('gets a picture after each move, and says whether the app has noticed anything', () => {
+    way = ['unfold'];
+    writeFileSync(
+      join(phone, 'events-2'),
+      '12-30 15:40:01.100   579   604 I wm_relaunch_resume_activity: [0,123,45,com.example.mirabrilla/.MainActivity]\n',
+    );
+    const { status, said, pictures, asked } = parade(played);
+    expect(status).toBe(0);
+    expect(pictures.sort()).toEqual(['garden.png', ...all.map((name) => `${name}.png`)]);
+    expect(moved()[1]).toBe('shell wm density 180 shell settings put system font_scale 1.0');
+    expect(moved().at(-1)).toBe('shell wm density 210 shell settings put system font_scale 1.0');
+    expect(said.slice(4, 7)).toEqual([
+      '✓ unfold-2-open: 945x1260 points of light, density 180, letters 1.0: the same process, its JavaScript went on',
+      '    Android: wm_relaunch_resume_activity [0,123,45,com.example.mirabrilla/.MainActivity]',
+      '    the app: has heard nothing of another size',
+    ]);
+    // twice somebody goes to the settings and comes back
+    expect(asked.filter((one) => one.includes('android.settings.SETTINGS'))).toHaveLength(2);
+  });
+
+  it('knows when our own app has ended, and goes on with a new one', () => {
+    way = ['unfold'];
+    writeFileSync(join(phone, 'then-2'), 'echo 5555 > pid');
+    const { status, said } = parade(played);
+    expect(status).toBe(1);
+    expect(said.filter((one) => one.startsWith('✘'))).toEqual([
+      '✘ unfold-2-open: 945x1260 points of light, density 180, letters 1.0: the process 4420 is 5555, its JavaScript went on',
+    ]);
+  });
+
+  it('is switched on again when the whole phone has ended, and goes on with the same move', () => {
+    way = ['unfold'];
+    writeFileSync(join(phone, 'then-2'), 'rm on then-2');
+    const { status, said, pictures } = parade(played, played);
+    expect(said).toContain('· The phone itself has ended at unfold-2-open');
+    expect(said.filter((one) => one.startsWith('✓ unfold'))).toHaveLength(5);
+    expect(status).toBe(0);
+    expect(pictures).toHaveLength(6);
+  });
+});
+
+describe('a window that survives the opening of a phone', () => {
+  const word = (...all: number[]): Buffer => {
+    const bytes = Buffer.alloc(all.length * 4);
+    all.forEach((one, i) => {
+      bytes.writeUInt32LE(one >>> 0, i * 4);
+    });
+    return bytes;
+  };
+  const part = (kind: number, ...content: number[]): Buffer =>
+    Buffer.concat([word(kind, 8 + content.length * 4), word(...content)]);
+  /** A tag with two attributes, the way Android writes it: 20 bytes each, the third word says how long it is and what kind of value comes. */
+  const activity = (changes: number): Buffer =>
+    part(
+      0x0102,
+      1,
+      -1,
+      -1,
+      9,
+      20 | (20 << 16),
+      2,
+      0,
+      -1,
+      0,
+      -1,
+      8 | (0x12 << 24),
+      -1,
+      -1,
+      1,
+      -1,
+      8 | (0x11 << 24),
+      changes,
+    );
+  const manifest = (...changes: number[]): Buffer =>
+    Buffer.concat([word(0x00080003, 0), part(0x0180, 0x01010010, 0x0101001f), ...changes.map(activity)]);
+
+  it('is ours, and those of the libraries stay as they are', () => {
+    expect(oneWindow(manifest(0x04a0, 0x80002fb4))).toEqual(manifest(0x04a0, 0xc0003fb4));
+  });
+  it('has to be there once', () => {
+    expect(() => oneWindow(manifest(0x04a0))).toThrow('there are 0');
   });
 });

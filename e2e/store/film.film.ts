@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { content } from '@game/content';
 import type { MoodId, SpeciesId } from '@game/core';
 import { miniGameFor, softSpotsFor, strandsOf } from '@game/core';
+import { personalPlace } from '@game/globe';
 import { EDGE } from '../../apps/mobile/src/meet/edge.ts';
 import type { Game } from '../support/game.ts';
 import { expect, test } from '../support/game.ts';
@@ -85,17 +86,18 @@ test('meeting', async ({ game }) => {
   await film(camera, 'feel', { strokes: [tap(await camera.spot(`feeling-${hero.mood}`), 2_300)] });
 });
 
-/** All rounds but the last one are over. calm = also this one. */
+/** The Mist is half as thick, and one more charm is needed. calm = it has got everything. */
 async function soothe(game: Game, { calm }: { calm: boolean }): Promise<void> {
   await game.do(
     (g, { id, mood, soft, calm }) => {
       g.run({ type: 'purify.start', from: { kind: 'personal', id: g.call(id) }, mode: 'steps' });
       g.run({ type: 'purify.feeling', guess: mood });
       const now = () => g.stores.game.getState().player.encounter;
-      while (now()?.phase === 'soothe' && (calm || now()!.round < now()!.rounds)) {
+      while (now()?.phase === 'soothe' && (calm || now()!.mist > now()!.mistMax * 0.5)) {
         const { charms } = now()!;
-        const charm = charms.find((one) => soft.includes(one)) ?? charms[0]!;
-        const done = g.run({ type: 'purify.round', charm, score: 1 });
+        // before the camera runs nobody plays so well that nothing is left to do
+        const charm = charms.find((one) => soft.includes(one) === calm) ?? charms[0]!;
+        const done = g.run({ type: 'purify.round', charm, score: calm ? 1 : 0 });
         if (!done.ok) throw new Error(`${done.error}: ${done.message}`);
       }
     },
@@ -108,16 +110,13 @@ test('charm', async ({ game }) => {
   await outside(game, AFTERNOON);
   await soothe(game, { calm: false });
   await camera.open(AFTERNOON);
-  console.log('opened');
   await game.at('encounter');
   await camera.everybody(1);
-  console.log('all there');
   const { charms } = (await game.state()).player.encounter!;
   const soft = softSpotsFor(hero).find((one) => charms.includes(one))!;
   await film(camera, 'choose', { strokes: [tap(await camera.spot(`charm-${soft}`), 550)] });
   await camera.pass(0.5);
   const { helper } = (await game.state()).player.profile;
-  console.log('game');
   for await (const _ of play(game, { spec: miniGameFor(hero.mood, helper, hero.rarity) }));
   await film(camera, 'answer');
 });
@@ -152,6 +151,117 @@ test('ribbon', async ({ game }) => {
   await film(camera, 'ribbon', { strokes });
   expect((await game.state()).player.encounter, 'the ribbon should be tied').toBeNull();
 });
+
+/** Every globe has houses in other colours and trees in other places. In this one they leave the street free. */
+const SALT = 'tukcT4K16BtOgbTnGk2Asw';
+/** A town that nobody lives in, and the keeper on its way. `before` = metres until the camera runs. */
+async function town(
+  game: Game,
+  camera: Camera,
+  { x, y, heading, before }: { x: number; y: number; heading: number; before: number },
+): Promise<void> {
+  // until the town has arrived the globe is a meadow
+  for (let i = 0; i < 100 && !(await game.do((g) => Boolean(g.stores.world.getState().map?.attribution))); i++)
+    await camera.pass(0.2);
+  await game.do(
+    (g, pos) => {
+      g.stores.world.setState({ pos });
+      void g.move('steps');
+    },
+    { x, y },
+  );
+  await camera.pass(0.3);
+  await game.do((g, { before, heading }) => void g.walk(before, heading), { before, heading });
+  await camera.pass(1);
+  // whoever sits here by chance has been met already
+  await game.do((g) => {
+    const { near, wells } = g.state().world;
+    const met = near.flatMap(({ from }) => (from.kind === 'wild' ? [`s:${from.slot}:${from.window}`] : []));
+    const { map } = g.stores.world.getState();
+    console.log(
+      'here',
+      JSON.stringify({ near: near.length, wells: wells.length, met: met.length, note: map?.attribution }),
+    );
+    g.stores.game.setState(({ player }) => {
+      const claims = { ...player.claims, ...Object.fromEntries(met.map((key) => [key, Number.MAX_SAFE_INTEGER])) };
+      const quests = { ...player.quests, walk: player.quests.walk.map((quest) => ({ ...quest, claimed: true })) };
+      return { player: { ...player, personal: [], walkWell: null, claims, quests } };
+    });
+  });
+}
+/** "An invented town, not a real map" is for people who test, and it speaks only English. */
+const withoutNote = (game: Game): Promise<void> =>
+  game.page.getByText(/invented town/i).evaluateAll((notes) => {
+    for (const note of notes) (note as HTMLElement).style.visibility = 'hidden';
+  });
+
+test('street', async ({ game }) => {
+  const camera = await cameraOf(game);
+  await outside(game, AFTERNOON);
+  await placeGlobe(game);
+  await camera.open(AFTERNOON);
+  await town(game, camera, { x: -127.1, y: 111.9, heading: 273, before: 6 });
+  await daylight(game, 0.45, 640);
+  const seed = await seedAt(game, 273, { ahead: 17, side: -5.3 });
+  await game.do((g, { id, placeSeed }) => void g.call(id, { placeSeed }), { id: HERO, placeSeed: seed });
+  await camera.everybody(6);
+  await withoutNote(game);
+  await game.do((g) => void g.walk(12, 273, { live: true, speed: 2.4 }));
+  await camera.pass(1.1);
+  await film(camera, 'street');
+});
+
+test('home', async ({ game }) => {
+  const camera = await cameraOf(game);
+  await outside(game, EVENING);
+  await placeGlobe(game);
+  await game.do((g, id) => {
+    const friend = g.befriend(id);
+    g.run({ type: 'creature.buddy', uid: friend.uid });
+  }, HERO);
+  await camera.open(EVENING);
+  await town(game, camera, { x: 0, y: -34, heading: 0, before: 4 });
+  await daylight(game, 0.9, 1_380);
+  await camera.everybody(6);
+  await withoutNote(game);
+  await game.do((g) => void g.walk(12, 0, { live: true, speed: 2.4 }));
+  await camera.pass(1.1);
+  await film(camera, 'home');
+});
+
+async function placeGlobe(game: Game): Promise<void> {
+  await game.do(async (g, salt) => {
+    await g.place(400);
+    await g.services.secure.set('globe', JSON.stringify({ ...g.stores.device.getState().globe!, salt }));
+    g.parent(false);
+  }, SALT);
+}
+/** As far as a family comes in this time. `share` of the day is over. */
+const daylight = (game: Game, share: number, meters: number): Promise<void> =>
+  game.do(
+    (g, { share, meters }) =>
+      g.stores.game.setState(({ player }) => {
+        const outing = { ...player.outing!, activeMs: player.outing!.daylightMs * share, meters };
+        return { player: { ...player, outing } };
+      }),
+    { share, meters },
+  );
+/** The place of a creature comes out of its seed: which one leads to this spot, seen from the keeper? */
+async function seedAt(game: Game, heading: number, { ahead, side }: { ahead: number; side: number }): Promise<number> {
+  const { map, pos } = await game.do((g) => {
+    const { map, pos } = g.stores.world.getState();
+    return { map: map!, pos };
+  });
+  const turn = (heading * Math.PI) / 180;
+  const x = pos.x + ahead * Math.sin(turn) + side * Math.cos(turn);
+  const y = pos.y + ahead * Math.cos(turn) - side * Math.sin(turn);
+  const away = (seed: number): number => {
+    const place = personalPlace(map, pos, seed);
+    return Math.hypot(place.x - x, place.y - y);
+  };
+  const seeds = Array.from({ length: 1200 }, (_, i) => i + 1);
+  return seeds.reduce((best, seed) => (away(seed) < away(best) ? seed : best));
+}
 
 test('campfire', async ({ game }) => {
   const camera = await cameraOf(game);

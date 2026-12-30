@@ -6,7 +6,7 @@ import Animated, { interpolate, useAnimatedStyle, useSharedValue, withTiming } f
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import type { Course } from '../course.ts';
-import { follow, quickWay, setOut } from '../course.ts';
+import { follow, quickWay, setOut, speedNow } from '../course.ts';
 import { feel } from '../feel.ts';
 import { Portrait } from '../game/Portrait.tsx';
 import { Icon } from '../icons/Icon.tsx';
@@ -101,6 +101,15 @@ function Note({ note, others, rests, place, way }: NoteProps) {
   const tint = note.colour ?? realm.accent;
   const here = useSharedValue(0);
   const pulled = useSharedValue(0);
+  /** A finger pulls at it. Its time begins again when that one lets go: whoever pulls a note down wants to read it. */
+  const [held, setHeld] = useState(false);
+  /** In a browser the end of a pull is a touch as well, and comes right after it. */
+  const wasPulled = useRef(false);
+  const hold = (on: boolean): void => {
+    setHeld(on);
+    if (on) wasPulled.current = true;
+    else if (wasPulled.current) setTimeout(() => (wasPulled.current = false), 100);
+  };
   /** How much time there was to read these words. */
   const read = useRef({ text: note.text, ms: 0 });
   const [measured, setMeasured] = useState<{ text: string } & Partial<Record<NoteShape, number>>>({ text: note.text });
@@ -146,17 +155,18 @@ function Note({ note, others, rests, place, way }: NoteProps) {
     return gone;
   }, [over, here, id]);
   useEffect(() => {
-    if (rests || read.current.text !== text) read.current = { text, ms: 0 };
-    if (rests) return;
+    if (rests || held || read.current.text !== text) read.current = { text, ms: 0 };
+    if (rests || held) return;
     const stop = readFor(stayFor(text, others), read.current.ms, () => sendAway(id));
     return () => {
       read.current.ms = stop();
     };
-  }, [rests, text, others, id]);
+  }, [rests, held, text, others, id]);
 
   /** Where the finger has touched the note, and which way it goes: -1 = up. */
   const from = useSharedValue(0);
   const course = useSharedValue<Course>(setOut(0));
+  const moved = useSharedValue(0);
   const swipe = usePanGesture({
     activeOffsetY: [-6, 6],
     runOnJS: false,
@@ -167,16 +177,26 @@ function Note({ note, others, rests, place, way }: NoteProps) {
     onActivate: (event) => {
       'worklet';
       course.value = setOut(event.absoluteY - from.value);
+      moved.value = performance.now();
+      scheduleOnRN(hold, true);
     },
     onUpdate: (event) => {
       'worklet';
       course.value = follow(course.value, event.translationY);
+      moved.value = performance.now();
       pulled.value = event.translationY < 0 ? event.translationY : event.translationY * 0.15;
     },
     onDeactivate: (event) => {
       'worklet';
-      if (event.translationY < -18 || quickWay(course.value, event.velocityY, 400) === -1) scheduleOnRN(leave);
+      const far = event.translationY < -18;
+      // the same as for a sheet: whoever comes back quickly wants to read it, and a finger that was taken away has not let go
+      const way = quickWay(course.value, speedNow(event.velocityY, moved.value), 400) || (far ? -1 : 1);
+      if (way === -1 && !event.canceled) scheduleOnRN(leave);
       else pulled.value = glide(0, calm, 'pop');
+    },
+    onFinalize: () => {
+      'worklet';
+      scheduleOnRN(hold, false);
     },
   });
   const style = useAnimatedStyle(() => ({
@@ -205,7 +225,7 @@ function Note({ note, others, rests, place, way }: NoteProps) {
           accessibilityLabel={note.text}
           testID="toast"
           onPress={() => {
-            if (!sendAway(id)) return;
+            if (wasPulled.current || !sendAway(id)) return;
             feel.tap();
             note.onPress?.();
           }}

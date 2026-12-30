@@ -33,6 +33,14 @@ export function follow({ way, edge }: Course, pulled: number): Course {
   return { way, edge: way === 1 ? Math.max(edge, pulled) : Math.min(edge, pulled) };
 }
 
+/** So long without a move, and a finger is not quick any more. A browser goes on telling the speed of the last one. */
+const REST_MS = 250;
+/** How quick the finger still is when it lets go. `moved` = performance.now() of its last move. */
+export function speedNow(speed: number, moved: number): number {
+  'worklet';
+  return performance.now() - moved > REST_MS ? 0 : speed;
+}
+
 /** The finger lets go. Which way it wants, when it was quicker than that. 0 = it was slow, and its place decides. */
 export function quickWay({ way }: Course, speed: number, quick: number): Course['way'] {
   'worklet';

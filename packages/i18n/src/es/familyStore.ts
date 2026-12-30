@@ -59,7 +59,8 @@ export const familyStore = {
   },
   again: {
     title: 'Ya está en camino',
-    text: 'Alguien de tu familia ya lo eligió. A {name} le llega solo en cuanto esté pagado. Si ahora pagas tú también, tu familia paga dos veces.',
+    text: 'Alguien de tu familia ya lo eligió. A {name} le llega solo en cuanto termine el pago. Si ahora pagas tú también, tu familia paga dos veces.',
+    full: 'Alguien de tu familia ya lo eligió. A {name} le llega solo en cuanto termine el pago. Con otro más pasarías tu límite de este mes.',
     yes: 'Pagar igualmente',
     no: 'Voy a esperar',
   },

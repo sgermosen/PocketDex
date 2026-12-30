@@ -152,7 +152,7 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 | V1 | Welcome, globe (also while you walk), a meeting, garden, album, wardrobe, photo spot: look at every edge | No black or pale holes at the edge of the picture or in the ground of the globe, the way lies whole on the quilt, no grey or white sheets, nobody without colours | – | – | – |
 | V2 | A minute in front of the lamps and wells of the globe | They sway without a stop, and one that was far away goes on where it was | – | – | – |
 | V3 | Leaves, stars and snow around clothes, the Mist, the glass of the wardrobe | Small and soft, in the same size as in the browser | – | – | – |
-| V4 | Album: turn pages with a finger from the edge | The page follows, and the gesture "back" of the system never gets in between | – | – | – |
+| V4 | Album: turn pages with a finger from the edge. Then drum: quick fingers, lazy ones, two hands in turn, and one hand while the thumb of the other rests on the page | The page follows, and the gesture "back" of the system never gets in between. One page for every finger, never two, and none for "back" or for the thumb | – | – | – |
 | V5 | Two thumbs of two people: wake the lantern, the glow-up. Bring a treat to a mouth | Both are felt at the same time, no window of the system opens | – | – | – |
 | V6 | All eight soothing games | The picture follows the finger, and nobody loses because the phone was slow. The felt heart that gets warm, the Mist of the shy one and all sparks are there: over the 3D picture no emulator could draw them | – | – | – |
 | V7 | Cheer-Off: touch when the ring fits | It counts as you have seen it. Otherwise change `lateMs` in `balance.ts` | – | – | – |
@@ -193,5 +193,6 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 | S2 | A card as tall as the phone, without its words: `Layout` in `src/ui/controls/Toy.tsx`. The same for any button that is much too tall |
 | S3 | `src/ui/keyboard-room.ts` and `src/ui/keyboard.ts` |
 | V1 | `src/stage/look/sprite-materials.ts` for sheets. Holes: the simulator of iPhones leaves out large triangles that reach far beyond the picture, one piece of the sky or every other one of the ground of the globe ([T-224](../../tasks/T-224-see-every-scene-in-the-real-iphone-app.md)). A real graphics chip cuts them. If it does not: `SKY_RADIUS` in `src/stage/look/Weather.tsx`, the walls of the attic and the ground of the globe need smaller pieces. The way in stripes, with the quilt above it: the depth of the picture is too coarse, see *Real apps* in [T-280](../../tasks/T-280-put-the-world-of-the-globe-beside-the-path.md); `TRAIL` in `packages/globe/src/map/relief.ts` has its height |
+| V4 | `src/features/album/use-turning.ts`: `onTouchesDown` and its brothers know every finger, `onDeactivate` hears `canceled` when the phone takes one away |
 | V9 | `src/ui/surfaces/FirstMoments.tsx`: a gesture on Android looks for its goal without asking what lies above it |
 | V10 | `src/features/place-globe/use-moving.ts` for the fingers, `use-streets.ts` beside it for a map that stays blurred |

@@ -5,15 +5,13 @@ import type { SharedValue } from 'react-native-reanimated';
 import { Easing, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import type { Course } from '../../ui/index.ts';
-import { feel, follow, glide, useTheme } from '../../ui/index.ts';
+import { feel, follow, glide, speedNow, useTheme } from '../../ui/index.ts';
 import type { Finger, Now } from './turning.ts';
 import { fallBack, goalOf, goesOver, goOver, land, leader, lift, pulledBy, START, stepOf } from './turning.ts';
 
 const TURN_MS = 480;
 /** Calm mode: one page fades into the other. */
 const FADE_MS = 160;
-/** A finger that has rested so long is not quick any more. A browser goes on telling the speed of its last move. */
-const REST_MS = 250;
 
 export interface Turn {
   /** The page that is being turned. All others lie flat, also in the moment when the next one takes over. */
@@ -144,9 +142,8 @@ export function useTurning(first: number, count: number, width: number) {
     if (!held.value) return;
     const { step, course } = held.value;
     held.value = null;
-    const rests = performance.now() - moved.value > REST_MS;
     // whoever comes back quickly has changed their mind, however far the page has come
-    if (takenAway || !goesOver(course, rests ? 0 : quick, amount.value)) {
+    if (takenAway || !goesOver(course, speedNow(quick, moved.value), amount.value)) {
       amount.value = glide(0, calm, 'settle', fellBack);
       return;
     }

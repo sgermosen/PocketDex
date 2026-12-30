@@ -5,7 +5,7 @@ import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import type { Course } from '../course.ts';
-import { follow, quickWay, setOut } from '../course.ts';
+import { follow, quickWay, setOut, speedNow } from '../course.ts';
 import { doubleTap } from '../double-tap.ts';
 import { feel } from '../feel.ts';
 import { TypingProvider, useRoomToType } from '../keyboard.ts';
@@ -64,6 +64,9 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
   /** Where the finger has touched the handle, and which way it goes: 1 = down. */
   const from = useSharedValue(0);
   const course = useSharedValue<Course>(setOut(0));
+  const moved = useSharedValue(0);
+  /** So far down it was when the finger caught it: it may still have been on its way back. */
+  const caught = useSharedValue(0);
   const drag = usePanGesture({
     activeOffsetY: [-8, 8],
     onBegin: (event) => {
@@ -73,17 +76,23 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
     onActivate: (event) => {
       'worklet';
       course.value = setOut(event.absoluteY - from.value);
+      moved.value = performance.now();
+      caught.value = away.value;
     },
     onUpdate: (event) => {
       'worklet';
       course.value = follow(course.value, event.translationY);
+      moved.value = performance.now();
+      const place = caught.value + event.translationY;
       // upwards it only gives a little, like paper that is held at the table's edge
-      away.value = event.translationY > 0 ? event.translationY : event.translationY * 0.12;
+      away.value = place > 0 ? place : place * 0.12;
     },
     onDeactivate: (event) => {
       'worklet';
       const far = event.translationY > Math.min(160, own.value * 0.32);
-      if (far || quickWay(course.value, event.velocityY, 900) === 1) scheduleOnRN(close);
+      // whoever comes back quickly has changed their mind, however far down it is. And when the phone takes the finger away, nobody has let go
+      const way = quickWay(course.value, speedNow(event.velocityY, moved.value), 900) || (far ? 1 : -1);
+      if (way === 1 && !event.canceled) scheduleOnRN(close);
       else away.value = glide(0, calm, 'settle');
     },
   });

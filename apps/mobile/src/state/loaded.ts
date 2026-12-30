@@ -25,7 +25,7 @@ export interface LoadedSource<T> {
   shelf: StoreApi<Shelf<T>>;
   /** What this player may see. A guest has nothing on the server. */
   look(shelf: Shelf<T>, playerId: string | null): Loaded<T>;
-  /** Never rejects. */
+  /** Never rejects. Ends when the shelf has the answer to the newest question, also when somebody else has asked it meanwhile. */
   load(playerId: string | null, how?: { again: boolean }): Promise<void>;
 }
 
@@ -35,6 +35,7 @@ export function createLoaded<T>(nothing: T, ask: () => Promise<T>): LoadedSource
   const shelf = createStore<Shelf<T>>(() => ({ owner: null, seen: empty }));
   /** Answers may overtake each other: only the one to the newest question counts. */
   let newest = 0;
+  let last: Promise<void> = Promise.resolve();
 
   const look: LoadedSource<T>['look'] = ({ owner, seen }, playerId) =>
     playerId === null ? empty : owner === playerId ? seen : unknown;
@@ -42,17 +43,21 @@ export function createLoaded<T>(nothing: T, ask: () => Promise<T>): LoadedSource
   return {
     shelf,
     look,
-    async load(owner, { again } = { again: false }) {
+    load(owner, { again } = { again: false }) {
       const mine = ++newest;
       const before = look(shelf.getState(), owner);
       shelf.setState({ owner, seen: again && before.state === 'problem' ? { ...before, state: 'loading' } : before });
-      if (owner === null) return;
-      const seen = await ask().then(
-        (value): Loaded<T> => ({ value, state: 'ready', error: null }),
-        // a server that is older than this app does not know the list yet
-        (error: unknown): Loaded<T> => (unheardOf(error) ? empty : { value: before.value, state: 'problem', error }),
-      );
-      if (mine === newest) shelf.setState({ seen });
+      const answer = async (): Promise<void> => {
+        const seen = await ask().then(
+          (value): Loaded<T> => ({ value, state: 'ready', error: null }),
+          // a server that is older than this app does not know the list yet
+          (error: unknown): Loaded<T> => (unheardOf(error) ? empty : { value: before.value, state: 'problem', error }),
+        );
+        if (mine !== newest) return last;
+        shelf.setState({ seen });
+      };
+      last = owner === null ? Promise.resolve() : answer();
+      return last;
     },
   };
 }

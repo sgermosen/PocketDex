@@ -1,6 +1,6 @@
 import type { ComponentRef } from 'react';
 import { useEffect, useRef } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedStyle,
@@ -36,6 +36,8 @@ export interface ThumbPadProps {
   testID?: string;
 }
 
+/** A window that has another size needs so long until everything lies at its new place. */
+const MOVED_MS = 100;
 /** So much wider than its pad may a name be. More of it, or larger letters, go into a second line. */
 const BESIDE = 24;
 
@@ -74,10 +76,21 @@ export function ThumbPad({ label, size, held, onHold, onPlace, toggles, turn, te
     };
   }, [calm, held, turn, breath]);
 
+  const tell = (): void => box.current?.measureInWindow((x, y, w, h) => onPlace?.({ x: x + w / 2, y: y + h / 2 }));
   const hold = (on: boolean): void => {
-    if (on && onPlace) box.current?.measureInWindow((x, y, w, h) => onPlace({ x: x + w / 2, y: y + h / 2 }));
+    if (on) tell();
     onHold(on);
   };
+  // a phone that opens under two thumbs moves the pads, and their light comes from where they are now
+  const latest = useRef(tell);
+  latest.current = tell;
+  const { width, height } = useWindowDimensions();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: another window is another place
+  useEffect(() => {
+    if (!held) return;
+    const timer = setTimeout(() => latest.current(), MOVED_MS);
+    return () => clearTimeout(timer);
+  }, [width, height, held]);
   const thumb = usePanGesture({
     runOnJS: true,
     minDistance: 0,

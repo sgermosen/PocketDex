@@ -79,7 +79,7 @@ test('the first five minutes, from the attic to the door', async ({ game }) => {
   await expect(part(game, 'ribbon-glass')).toBeVisible();
   await drawRibbon(game, FRIEND.seal);
   await until(game, `${FRIEND.name} comes with you!`);
-  const page = await until(game, /^A new page in the album/);
+  const page = await until(game, /^A new page in your album/);
   expect(page.at(-1)).toContain(FRIEND.moment);
   await silence(game);
   await touch(game, 'meeting-go-on');

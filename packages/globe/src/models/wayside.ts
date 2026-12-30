@@ -10,8 +10,7 @@ import { ROAD_HALF_M } from '../map/ground.ts';
 import { placesNear } from '../map/places.ts';
 import { heightOn } from '../map/relief.ts';
 import type { PropPlacement } from '../types.ts';
-import { TREE_SHARE } from './garden.ts';
-import { spotsIn } from './scatter.ts';
+import { HALF_WIDTH, isTreeWithin } from './groups.ts';
 
 /** So far from home the ways are decorated. */
 const REACH_M = 200;
@@ -20,8 +19,6 @@ const EVERY_M: [least: number, most: number] = [12, 18];
 const LARGE_M = 3;
 /** Nobody wants a castle in front of the way. */
 const LARGEST_M = 5.2;
-/** Half of the width of a thing, as a share of its height. */
-const HALF_WIDTH = 0.55;
 /** From the border of the way to a thing. */
 const BESIDE_M = 1.3;
 const FARTHEST_M = 9;
@@ -179,9 +176,5 @@ function isFree(ground: Ground, { x, y }: Vec2, half: number): boolean {
   if (parks.borderDistance(x, y, 1.5) < 1.5) return false;
   if (ground.onRoad(x, y, Math.max(0.7, half * 0.8), () => true)) return false;
   if (placesNear(ground.map, { x, y }, PLACE_FREE_M + half * 0.6).length) return false;
-  const reach = TREE_FREE_M + half * 0.6;
-  for (const site of ['green', 'pavement'] as const)
-    for (const s of spotsIn(ground, x - reach, y - reach, reach * 2, site))
-      if (s.roll < TREE_SHARE[site] && hypot(s.x - x, s.y - y) < reach) return false;
-  return true;
+  return !isTreeWithin(ground, { x, y }, TREE_FREE_M + half * 0.6);
 }

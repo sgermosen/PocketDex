@@ -97,8 +97,13 @@ export type MaterialName = keyof typeof TABLE;
 const NAMES = Object.keys(TABLE) as MaterialName[];
 export const engineName = (name: MaterialName): string => `stage-${name}`;
 
-/** Must be drawn after everything that is solid. */
-export const seeThrough = (name: MaterialName): boolean => 'writesToDepthBuffer' in TABLE[name][0] && name !== 'sky';
+/**
+ * Must be drawn after everything that is solid: what lets something through, and what shines. The engine keeps all glow in a picture of its own,
+ * and whatever it draws over a light later covers the light there, but not its glow: every window at the back of a house burned through its roof.
+ * Drawn last, a window that nobody can see leaves nothing behind.
+ */
+export const comesLast = (name: MaterialName): boolean =>
+  name === 'lamp' || ('writesToDepthBuffer' in TABLE[name][0] && name !== 'sky');
 
 /** Any question would do that goes to the phone the same way as a new material does. This one changes nothing. */
 export const heard = createHeard(() => Linking.getInitialURL());

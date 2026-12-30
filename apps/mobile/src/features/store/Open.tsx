@@ -34,6 +34,8 @@ import { Who } from './Who.tsx';
 
 type Refusal = { offer: OfferId; is: 'limit' | 'notOnSale' } | { offer: OfferId; is: 'problem'; error: unknown };
 
+const OVERTAKEN: ReadonlySet<string> = new Set(['conflict', 'monthlyCap']);
+
 /** Purchases are on: what lies here, for whom, and what it costs. */
 export function Open({ books, till, wanted }: { books: Books; till: Till; wanted: OfferId | undefined }) {
   const t = useText();
@@ -68,11 +70,42 @@ export function Open({ books, till, wanted }: { books: Books; till: Till; wanted
     return null;
   }
 
-  /** Is there room in the limit? With the clock and the orders of this moment: the page may lie open since last month. */
-  const hasRoom = (offer: OfferDef, forId: string): boolean => {
-    const { orders, capCents } = booksNow() ?? books;
-    return fits(offer, forId, orders, capCents, services.clock.now());
-  };
+  /**
+   * May this be paid now? With the clock and the orders of this moment: the page may lie open since last month, and another grown-up may have bought
+   * the same a moment ago, or chosen to pay it with cash. null = no, and whoever asked knows why.
+   */
+  async function mayPay(offer: OfferDef, forId: string, name: string): Promise<'once' | 'again' | null> {
+    await till.look();
+    const problem = problemNow();
+    if (problem) throw problem;
+    const { orders, purchases, capCents } = booksNow() ?? books;
+    const [who, at] = [buyer(forId), services.clock.now()];
+    // the page says it by itself
+    if (purchases === 'off' || mine(offer, who, orders, at) || enoughToday(offer, who, orders, at)) return null;
+    const room = fits(offer, forId, orders, capCents, at);
+    const title = t('familyStore.again.title');
+    const picture = <OfferPicture offer={offer} size={112} />;
+    if (!onItsWay(offer, forId, orders, at)) {
+      if (room) return 'once';
+      feel.softNo();
+      setRefusal({ offer: offer.id, is: 'limit' });
+      return null;
+    }
+    if (!room) {
+      // first of all that there is no need to pay: "more than your limit" alone sends somebody to the rules, to make room for the same thing
+      await tell({ title, text: t('familyStore.again.full', { name }), picture, grownUp: true });
+      return null;
+    }
+    const yes = await ask({
+      title,
+      text: t('familyStore.again.text', { name }),
+      picture,
+      yes: { label: t('familyStore.again.yes'), kind: 'secondary' },
+      no: { label: t('familyStore.again.no'), kind: 'primary' },
+      grownUp: true,
+    });
+    return yes ? 'again' : null;
+  }
 
   async function buy(offer: OfferDef, forId: string): Promise<void> {
     const one = people.find(({ playerId: id }) => id === forId);
@@ -82,32 +115,18 @@ export function Open({ books, till, wanted }: { books: Books; till: Till; wanted
     paying.current = true;
     setBusy(offer.id);
     const name = t.nickname(one.nickname);
+    const reason = t('familyStore.reason', { offer: offer.name, name, price: price.text });
+    const pay = async (): Promise<PurchaseResult | null> => {
+      const how = await mayPay(offer, forId, name);
+      return how && payments.buy(offer.id, forId, reason, how === 'again');
+    };
     try {
-      // another grown-up may have bought the same a moment ago, or chosen to pay it with cash, and this page knows nothing of it
-      await till.look();
-      const problem = problemNow();
-      if (problem) throw problem;
-      const { orders, purchases } = booksNow() ?? books;
-      const [who, at] = [buyer(forId), services.clock.now()];
-      // the page says it by itself
-      if (purchases === 'off' || mine(offer, who, orders, at) || enoughToday(offer, who, orders, at)) return;
-      if (!hasRoom(offer, forId)) {
-        feel.softNo();
-        return setRefusal({ offer: offer.id, is: 'limit' });
-      }
-      if (onItsWay(offer, forId, orders, at)) {
-        const again = await ask({
-          title: t('familyStore.again.title'),
-          text: t('familyStore.again.text', { name }),
-          picture: <OfferPicture offer={offer} size={112} />,
-          yes: { label: t('familyStore.again.yes'), kind: 'secondary' },
-          no: { label: t('familyStore.again.no'), kind: 'primary' },
-          grownUp: true,
-        });
-        if (!again) return;
-      }
-      const reason = t('familyStore.reason', { offer: offer.name, name, price: price.text });
-      const result = await payments.buy(offer.id, forId, reason);
+      const result = await pay().catch((error: unknown) => {
+        // while this grown-up was being asked, another one was quicker. The books say with what
+        if (error instanceof NetError && OVERTAKEN.has(error.code)) return pay();
+        throw error;
+      });
+      if (!result) return;
       void till.look();
       say(offer, name, result);
     } catch (error) {

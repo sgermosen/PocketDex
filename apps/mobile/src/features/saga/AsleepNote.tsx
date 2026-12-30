@@ -62,6 +62,13 @@ export function AsleepNote({ realm, at, onGone }: AsleepNoteProps) {
 }
 
 const styles = StyleSheet.create({
-  note: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium, paddingVertical: SPACE.medium },
+  // maxWidth: on a phone a row in the middle is as wide as its picture and its words together, also where that is wider than the screen
+  note: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACE.medium,
+    paddingVertical: SPACE.medium,
+    maxWidth: '100%',
+  },
   words: { flexShrink: 1 },
 });

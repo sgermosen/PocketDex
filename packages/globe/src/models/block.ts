@@ -14,6 +14,8 @@ import { triangulate } from './triangulate.ts';
 const FLOOR_M = 2.7;
 /** Metres around the building. */
 const LARGE_M = 130;
+/** Half of the narrow side: below this it is a small house with an odd outline. */
+const SMALL_M = 7;
 /** The most windows for a building with this many metres around. */
 export const windowsFor = (around: number): number => Math.min(80, Math.round(26 + around / 4.5));
 
@@ -34,28 +36,46 @@ const sidesOf = (ring: readonly number[]): Side[] =>
     return { x, y, ux: dx / length, uy: dy / length, length };
   });
 
+interface BlockRoof {
+  /** The outline as it is drawn. */
+  ring: number[];
+  /** Where the walls end. */
+  top: number;
+  /** Outline of the flat top, or null where the building is too narrow for a sloping edge. */
+  inner: number[] | null;
+  /** Height of the flat top. */
+  high: number;
+}
+
+/** The roof goes up in a steep slope and ends in a light flat top. */
+export function blockRoof(site: Pick<HouseSite, 'p' | 'h' | 'z' | 'box'>, detail: Detail): BlockRoof | null {
+  const ring = simplifyRing(site.p, [0.4, 1.2, 2.5][detail]!);
+  if (ring.length < 6 || signedArea(ring) <= 0) return null;
+  const { halfV } = site.box;
+  const top = site.z + toyHeight(site.h) * (halfV < SMALL_M ? 0.85 : 0.94);
+  if (detail === 2) return { ring, top, inner: null, high: top };
+  let slope = Math.min(3, halfV * 0.34);
+  let inner = inset(ring, slope);
+  while (!inner && slope > 0.7) {
+    slope *= 0.55;
+    inner = inset(ring, slope);
+  }
+  return { ring, top, inner, high: top + (inner ? slope * 0.9 : 0) };
+}
+
 export function drawBlock(to: HouseMeshes, site: HouseSite, c: HouseColours, rng: Rng, detail: Detail): void {
   const { mesh } = to;
   const b = site.box;
-  const ring = simplifyRing(site.p, [0.4, 1.2, 2.5][detail]!);
-  if (ring.length < 6 || signedArea(ring) <= 0) return;
-  const small = b.halfV < 7;
-  const top = site.z + toyHeight(site.h) * (small ? 0.85 : 0.94);
+  const roof = blockRoof(site, detail);
+  if (!roof) return;
+  const { ring, top, inner, high } = roof;
+  const small = b.halfV < SMALL_M;
   const sides = sidesOf(ring);
   walls(mesh, sides, site.z - 0.25, top, tone(c.wall, -0.13), c.wall);
   if (detail === 2) {
     lid(mesh, ring, top, c.roof);
     return;
   }
-
-  // the roof goes up in a steep slope and ends in a light flat top
-  let slope = Math.min(3, b.halfV * 0.34);
-  let inner = inset(ring, slope);
-  while (!inner && slope > 0.7) {
-    slope *= 0.55;
-    inner = inset(ring, slope);
-  }
-  const high = top + (inner ? slope * 0.9 : 0);
   if (inner) roofSlope(mesh, inner, sides, top, high, tone(c.roof, -0.08), tone(c.roof, 0.01));
   lid(mesh, inner ?? ring, high, tone(c.roof, 0.05));
   if (detail) return;

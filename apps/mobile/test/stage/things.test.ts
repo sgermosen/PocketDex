@@ -16,9 +16,20 @@ describe('the things around the player', () => {
   it('shows what is around, and lets only what is near move', () => {
     // the map counts to the north, the stage to the south
     const { seen, moving } = nearby(street, { x: 0, z: -100 }, 30);
-    expect(seen[0]).toBe(0);
-    expect(seen.at(-1)).toBe(22);
+    expect(seen[0]).toBe(1);
+    expect(seen.at(-1)).toBe(19);
     expect(moving).toEqual([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+  });
+  it('shows a castle from far away, and a ball of yarn only as long as it is more than a dot', () => {
+    const sized = (size: number) =>
+      nearby(
+        street.map((lamp) => ({ ...lamp, size })),
+        { x: 0, z: -100 },
+        30,
+      ).seen.map((i) => Math.abs(i - 10) * 10);
+    expect(Math.max(...sized(6))).toBe(120);
+    expect(Math.max(...sized(1))).toBe(40);
+    expect(Math.max(...sized(0.7))).toBe(40);
   });
   it('takes the nearest ones when the phone cannot do more', () => {
     expect(nearby(street, { x: 0, z: -100 }, 5)).toEqual({ seen: [8, 9, 10, 11, 12], moving: [8, 9, 10, 11, 12] });

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { follow, quickWay, setOut, swing } from '../../src/ui/course.ts';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { follow, quickWay, setOut, speedNow, swing } from '../../src/ui/course.ts';
 
 describe('where a finger is going', () => {
   const course = (...path: number[]) => path.reduce(follow, { way: 1, edge: 0 }).way;
@@ -44,5 +44,15 @@ describe('a finger that lets go', () => {
     expect(Math.abs(swing(down, -2_512))).toBe(0);
     expect(Math.abs(swing(up, 2_512))).toBe(0);
     expect(swing(nowhere, -700)).toBe(-700);
+  });
+
+  afterEach(() => vi.useRealTimers());
+  it('is not quick any more when it has rested, whatever the browser remembers', () => {
+    vi.useFakeTimers();
+    const moved = performance.now();
+    vi.advanceTimersByTime(200);
+    expect(speedNow(-1_800, moved)).toBe(-1_800);
+    vi.advanceTimersByTime(100);
+    expect(speedNow(-1_800, moved)).toBe(0);
   });
 });

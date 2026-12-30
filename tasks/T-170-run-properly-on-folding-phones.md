@@ -6,7 +6,7 @@ tier: sonnet
 size: L
 area: app
 status: open
-needs: [T-099, T-113]
+needs: [T-099, T-113, T-322]
 files: [apps/mobile/app.config.ts, apps/mobile/plugins/family-game.ts, apps/mobile/src/ui/*, apps/mobile/src/stage/*, .github/workflows/native.yml, apps/mobile/privacy-rules.json, docs/store/PICTURES.md, docs/ROADMAP.md, docs/DEPLOYMENT.md]
 verify: npm run typecheck -- mobile && npx vitest run --project mobile && npm run e2e -- fold
 parts: []
@@ -25,6 +25,7 @@ From **August 2027** Google takes new versions of a game only if they run proper
 - `native.yml` builds for the current target. `privacy-rules.json` names it after T-099
 
 ## Steps
+0. Steps 1 and 2 are being done earlier, in [T-322](T-322-look-right-on-a-tablet-and-on-a-phone.md): read what it says under *Where it stands*, and look only at what has come since then.
 1. **Sizes in the browser**: `e2e/fold.spec.ts` plays sign-up, globe, encounter, album and settings in 673 × 841 (unfolded), 800 × 1280 (tablet) and 344 × 882 (folded). Look at every picture. A picture that is too wide gets a frame of paper in the middle, never stretched letters.
 2. **Folding in the middle of something**: the size changes while the test draws a ribbon, plays a Cheer-Off and has a half-filled form open. Nothing starts again, nothing typed is lost. On Android this must not restart the activity: `configChanges` in the finished manifest.
 3. **Android 17**: raise the target, read the list "behavior changes: apps targeting" of that version, write down for each point whether it concerns us. New questions of the system or new permissions: `docs/legal/STORE_FORMS.md` and the list of permissions.

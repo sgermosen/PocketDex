@@ -72,7 +72,9 @@ export const familyStore = {
    */
   again: {
     title: 'It is already on its way',
-    text: 'Somebody in your family has chosen it. It comes to {name} by itself as soon as it is paid. If you pay now as well, your family pays twice.',
+    text: 'Somebody in your family has chosen it. It comes to {name} by itself as soon as the payment is finished. If you pay now as well, your family pays twice.',
+    /** The same, and the limit leaves no room for a second one either. Only an OK below it. */
+    full: 'Somebody in your family has chosen it. It comes to {name} by itself as soon as the payment is finished. A second one would be more than your limit for this month.',
     yes: 'Pay anyway',
     no: 'I will wait',
   },

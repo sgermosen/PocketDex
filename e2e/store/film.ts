@@ -168,7 +168,7 @@ export class Camera {
     await this.page.evaluate((run) => window.film!.beats(run), run);
   }
   async box(id: string): Promise<{ x: number; y: number; width: number; height: number }> {
-    const box = await this.page.getByTestId(id).filter({ visible: true }).first().boundingBox();
+    const box = await this.page.getByTestId(id).filter({ visible: true }).first().boundingBox({ timeout: 10_000 });
     if (!box) throw new Error(`${id} is not on the screen`);
     return box;
   }

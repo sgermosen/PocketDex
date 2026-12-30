@@ -73,13 +73,15 @@ export function Asleep({ chapter, content, open, width, height }: AsleepProps) {
       style={styles.evening}
       testID="asleep"
     >
-      {STARS.map(([left, top, size, light]) => (
-        <View key={`${left}`} style={[styles.star, { left: `${left}%`, top: `${top}%`, opacity: light }]} aria-hidden>
-          <Svg width={size} height={size} viewBox="0 0 24 24">
-            <Path d="M12 1Q13.6 10.4 23 12Q13.6 13.6 12 23Q10.4 13.6 1 12Q10.4 10.4 12 1Z" fill={colours.honey} />
-          </Svg>
-        </View>
-      ))}
+      <View style={styles.sky} aria-hidden>
+        {STARS.map(([left, top, size, light]) => (
+          <View key={`${left}`} style={[styles.star, { left: `${left}%`, top: `${top}%`, opacity: light }]}>
+            <Svg width={size} height={size} viewBox="0 0 24 24">
+              <Path d="M12 1Q13.6 10.4 23 12Q13.6 13.6 12 23Q10.4 13.6 1 12Q10.4 10.4 12 1Z" fill={colours.honey} />
+            </Svg>
+          </View>
+        ))}
+      </View>
       {drawing ? (
         <Animated.View style={move}>
           <Drawn drawing={drawing} size={Math.round(Math.max(96, Math.min(300, width * 0.62, height * 0.44)))} />
@@ -114,5 +116,7 @@ const styles = StyleSheet.create({
     // evening above, lamplight below
     backgroundImage: `linear-gradient(180deg, #bfc6f2, #dcd5f3 30%, #f8e3e4 58%, #ffeecb 80%, ${colours.paperLight})`,
   },
+  // a sky of its own, without the padding: a phone counts percent only from inside of that
+  sky: { ...StyleSheet.absoluteFill, pointerEvents: 'none' },
   star: { position: 'absolute' },
 });

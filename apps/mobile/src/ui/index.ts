@@ -15,7 +15,7 @@ export { TextField } from './controls/TextField.tsx';
 export { Toggle } from './controls/Toggle.tsx';
 export { Toy } from './controls/Toy.tsx';
 export type { Course } from './course.ts';
-export { follow } from './course.ts';
+export { follow, speedNow } from './course.ts';
 export { doubleTap } from './double-tap.ts';
 export type { Feeling } from './feel.ts';
 export { feel } from './feel.ts';

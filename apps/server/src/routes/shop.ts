@@ -29,6 +29,7 @@ export const shopRoutes: Area = ({ router, services }) => {
       offerId: z.string().max(80),
       forPlayerId: uuid,
       provider: z.enum(['apple', 'google', 'sandbox']),
+      again: z.literal(true).optional(),
     }),
     limits: [{ by: 'family', max: 30, windowS: 3_600 }],
     handler: ({ session, body }) => orders.create(session, body),
