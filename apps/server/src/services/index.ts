@@ -179,7 +179,7 @@ export function createServices(
     jobs: new JobRunner(base),
     sealedColumns: [...SEALED_COLUMNS],
     audit,
-    staff: new Staff({ base, passwords, attempts, background, audit }),
+    staff: new Staff({ base, attempts, background, audit }),
     approvals,
     friends,
     gifts: new Gifts(base, live, players, friends, notices),

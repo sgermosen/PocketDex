@@ -97,27 +97,30 @@ export function OpenParcel({ parcel, sender, hands, behind, onShake, onDone, onG
             label={inSentences([t('gifts.parcel', { name }), line])}
             hint={state === 'closed' && !steady && (!knows || idle)}
             onShake={shake}
-          />
-          {open ? <Picture parcel={parcel} size={size} /> : null}
+          >
+            {open ? <Picture parcel={parcel} size={size} /> : null}
+          </Parcel>
         </View>
         {open ? (
           <Inside parcel={parcel} name={name} />
         ) : (
           <View style={styles.words}>
-            <Words kind="title" align="center">
-              {line}
-            </Words>
-            <Words align="center" color="soft">
-              {t('gifts.from', { name })}
-            </Words>
             {error && state === 'closed' ? (
+              // it asks for the same thing as the line whose place it takes
               <View style={styles.trouble} testID="trouble">
                 <Icon name="postman" size={40} />
                 <Words kind="strong" style={styles.problem}>
                   {problemText(t, error)}
                 </Words>
               </View>
-            ) : null}
+            ) : (
+              <Words kind="title" align="center">
+                {line}
+              </Words>
+            )}
+            <Words align="center" color="soft">
+              {t('gifts.from', { name })}
+            </Words>
           </View>
         )}
       </View>
@@ -183,7 +186,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACE.small,
-    marginTop: SPACE.small,
+    marginVertical: SPACE.tiny,
     paddingVertical: SPACE.small,
     paddingHorizontal: SPACE.medium,
     borderRadius: 18,

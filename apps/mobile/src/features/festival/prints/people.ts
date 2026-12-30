@@ -50,7 +50,16 @@ export function head(
   x: number,
   y: number,
   r: number,
-  { skin, hair, cut, cheeks, look = 0, open = false, asleep = false, wobbly = false }: Pick<Neighbour, 'skin' | 'hair' | 'cut' | 'cheeks' | 'look' | 'open' | 'asleep' | 'wobbly'>,
+  {
+    skin,
+    hair,
+    cut,
+    cheeks,
+    look = 0,
+    open = false,
+    asleep = false,
+    wobbly = false,
+  }: Pick<Neighbour, 'skin' | 'hair' | 'cut' | 'cheeks' | 'look' | 'open' | 'asleep' | 'wobbly'>,
 ): { behind: Drawing; front: Drawing } {
   const width = Math.max(1.8, r * 0.15);
   const skull = oval(x, y, r, r * 1.04);
@@ -64,14 +73,42 @@ export function head(
       top.push(...piece(cap(0.5), hair, width));
       break;
     case 'bob':
-      behind.push(...piece(blob([[x, y - r * 1.24], [x + r * 1.2, y - r * 0.6], [x + r * 1.34, y + r * 0.5], [x + r * 0.9, y + r * 1.02], [x - r * 0.9, y + r * 1.02], [x - r * 1.34, y + r * 0.5], [x - r * 1.2, y - r * 0.6]]), hair, width));
+      behind.push(
+        ...piece(
+          blob([
+            [x, y - r * 1.24],
+            [x + r * 1.2, y - r * 0.6],
+            [x + r * 1.34, y + r * 0.5],
+            [x + r * 0.9, y + r * 1.02],
+            [x - r * 0.9, y + r * 1.02],
+            [x - r * 1.34, y + r * 0.5],
+            [x - r * 1.2, y - r * 0.6],
+          ]),
+          hair,
+          width,
+        ),
+      );
       top.push(...piece(cap(0.42, 0.24), hair, width));
       break;
     case 'curls':
       behind.push(...piece(scallop(x, y - r * 0.28, r * 1.5, 11, r * 0.16), hair, width));
       top.push(
-        ...flat(`${curve(CURLS.map(([cx, cy]): Point => [x + cx * r, y + cy * r]), false, 1.3)}Z`, hair),
-        ...line(curve(CURLS.map(([cx, cy]): Point => [x + cx * r, y + cy * r]), false, 1.3), width),
+        ...flat(
+          `${curve(
+            CURLS.map(([cx, cy]): Point => [x + cx * r, y + cy * r]),
+            false,
+            1.3,
+          )}Z`,
+          hair,
+        ),
+        ...line(
+          curve(
+            CURLS.map(([cx, cy]): Point => [x + cx * r, y + cy * r]),
+            false,
+            1.3,
+          ),
+          width,
+        ),
       );
       break;
     case 'bun':
@@ -79,18 +116,42 @@ export function head(
       top.push(...piece(cap(0.62), hair, width));
       break;
     case 'tails':
-      behind.push(...piece(oval(x - r * 1.4, y + r * 0.2, r * 0.42, r * 0.66, 18), hair, width), ...piece(oval(x + r * 1.4, y + r * 0.2, r * 0.42, r * 0.66, -18), hair, width));
+      behind.push(
+        ...piece(oval(x - r * 1.4, y + r * 0.2, r * 0.42, r * 0.66, 18), hair, width),
+        ...piece(oval(x + r * 1.4, y + r * 0.2, r * 0.42, r * 0.66, -18), hair, width),
+      );
       top.push(...piece(cap(0.44), hair, width));
       break;
     case 'bald':
-      behind.push(...piece(oval(x - r * 0.98, y + r * 0.06, r * 0.32, r * 0.42), hair, width), ...piece(oval(x + r * 0.98, y + r * 0.06, r * 0.32, r * 0.42), hair, width));
+      behind.push(
+        ...piece(oval(x - r * 0.98, y + r * 0.06, r * 0.32, r * 0.42), hair, width),
+        ...piece(oval(x + r * 0.98, y + r * 0.06, r * 0.32, r * 0.42), hair, width),
+      );
       break;
     case 'scarf':
-      behind.push(...piece(blob([[x, y - r * 1.3], [x + r * 1.26, y - r * 0.5], [x + r * 1.36, y + r * 0.7], [x + r * 1.1, y + r * 1.6], [x - r * 1.1, y + r * 1.6], [x - r * 1.36, y + r * 0.7], [x - r * 1.26, y - r * 0.5]]), hair, width));
+      behind.push(
+        ...piece(
+          blob([
+            [x, y - r * 1.3],
+            [x + r * 1.26, y - r * 0.5],
+            [x + r * 1.36, y + r * 0.7],
+            [x + r * 1.1, y + r * 1.6],
+            [x - r * 1.1, y + r * 1.6],
+            [x - r * 1.36, y + r * 0.7],
+            [x - r * 1.26, y - r * 0.5],
+          ]),
+          hair,
+          width,
+        ),
+      );
       break;
     case 'hat':
       top.push(
-        ...piece(`M${x - r * 1.08} ${y - r * 0.5}C${x - r * 1.05} ${y - r * 1.8} ${x + r * 1.05} ${y - r * 1.8} ${x + r * 1.08} ${y - r * 0.5}Z`, hair, width),
+        ...piece(
+          `M${x - r * 1.08} ${y - r * 0.5}C${x - r * 1.05} ${y - r * 1.8} ${x + r * 1.05} ${y - r * 1.8} ${x + r * 1.08} ${y - r * 0.5}Z`,
+          hair,
+          width,
+        ),
         ...piece(box(x - r * 1.18, y - r * 0.74, r * 2.36, r * 0.42, r * 0.2), hair, width),
         ...piece(oval(x, y - r * 1.62, r * 0.3), '#fff3d9', width),
       );
@@ -104,7 +165,9 @@ export function head(
       ...smile(x, y + r * 0.14, small, { ...(cheeks ? { cheeks } : {}), look, open, asleep, wobbly }),
       ...top,
       // the nose is one small stroke, and only a face that is large enough has one
-      ...(r > 12 ? [{ d: arc(x + look * r * 0.18, y + r * 0.26, r * 0.12, 20, 160), stroke: ink, width: r * 0.07 }] : []),
+      ...(r > 12
+        ? [{ d: arc(x + look * r * 0.18, y + r * 0.26, r * 0.12, 20, 160), stroke: ink, width: r * 0.07 }]
+        : []),
     ],
   };
 }

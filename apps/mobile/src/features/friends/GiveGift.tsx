@@ -27,6 +27,7 @@ import {
   useText,
   Words,
 } from '../../ui/index.ts';
+import { isLarge } from './friends.ts';
 import type { Given } from './gifts.ts';
 import { giveTo, hadEnough, limitPerDay, NOTHING_GIVEN } from './gifts.ts';
 import { OpenBox } from './OpenBox.tsx';
@@ -99,7 +100,7 @@ function Pages({
   friendsAgain,
 }: GiveGiftProps & { people: Person[]; friendsAgain(): void }) {
   const t = useText();
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const own = useGame((g) => g.player.profile.avatar);
   const content = useGame((g) => g.content);
   const given = useGiven();
@@ -201,7 +202,7 @@ function Pages({
     );
   }
 
-  const size = Math.round(Math.max(92, Math.min(170, height * 0.16)));
+  const size = Math.round(isLarge(width) ? Math.min(240, height * 0.21) : Math.max(92, Math.min(170, height * 0.16)));
   const said = enough && leaf === 'whom' ? t('gifts.enough', { count: limitPerDay }) : note;
   return (
     <Page
@@ -237,7 +238,8 @@ function Pages({
         </>
       }
     >
-      <View style={styles.packed}>
+      {/* nothing looks out of the box yet, so it moves up and leaves more room for the faces */}
+      <View style={[styles.packed, leaf === 'whom' && { marginTop: -size * 0.36 }]}>
         <OpenBox
           colour={own.color}
           to={person?.avatar ?? null}

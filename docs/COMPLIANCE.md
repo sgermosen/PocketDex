@@ -119,7 +119,7 @@ disagree. **For our game the number does not matter:** only an adult opens an ac
 | 1 | The child plays as a guest. We store nothing | Built |
 | 2 | "Hand the phone to your grown-up": question, year of birth, email, password | Server built. Screens: G6 |
 | 3 | First email: who we are, what we want to store, how to say no. The link confirms the address | Built |
-| 4 | "Add a child": text, empty box, button. Version and time are stored | Server built. Screen: G6 |
+| 4 | "Add a child": text, two empty boxes, two answers of the same look. Version and time are stored | Built: `pairPhone`, proved by `e2e/pairing.spec.ts` |
 | 5 | Second email a day later: what was agreed, and how to take it back | Missing: G3 |
 | 6 | No answer? After 14 days everything is gone, without another letter | Built |
 | 7 | New data or a new use: we ask every parent again | [Rule](legal/README.md#4-versions-and-dates) |

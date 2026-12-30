@@ -1,5 +1,6 @@
 /** What the second pair of eyes tried: sessions that end while somebody uses them, stolen ones, and the same moment twice. */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { Passwords } from '../../src/lib/passwords.ts';
 import { duringChange } from '../support/during.ts';
 import type { Answer } from '../support/phone.ts';
 import type { Colleague } from '../support/staff.ts';
@@ -39,7 +40,7 @@ describe('a session that an owner is just ending', () => {
 
   it.each(endings)('leaves no other password behind: %o', async (ending) => {
     const mia = await colleague(world, 'viewer');
-    const { passwords } = world.services;
+    const { passwords } = world.services.staff;
     const hash = passwords.hash.bind(passwords);
     let after: unknown;
     // the current password was right; now the owner is quicker than the slow hash of the next one
@@ -96,7 +97,7 @@ describe('a session that an owner is just ending', () => {
 
   it('invites nobody and changes nobody, although the person is still an owner', async () => {
     const [eve, mia] = [await colleague(world, 'owner'), await colleague(world, 'viewer')];
-    const { passwords } = world.services;
+    const { passwords } = world.services.staff;
     const hash = passwords.hash.bind(passwords);
     for (const action of [
       () => invite(eve, 'evil@example.com', 'owner'),
@@ -180,9 +181,50 @@ describe('a one-time password', () => {
   });
 });
 
-describe('leaving in the moment of a change', () => {
-  it('makes nobody wait in a circle', async () => {
+describe('a crowd of strangers in front of the console', () => {
+  it('keeps no family from logging in', async () => {
+    const parent = await world.parent();
+    const { keys } = world.config;
+    const slow = await new Passwords(keys.peppers, { logN: 12, r: 8, p: 1 }).hash('x');
+    const phone = world.phone();
+    const work = await phone.work();
+    const done: string[] = [];
+    const crowd = Array.from({ length: 50 }, () => world.services.staff.passwords.verify('y', slow));
+    await Promise.all([
+      Promise.all(crowd).then(() => done.push('crowd')),
+      phone
+        .ok('POST /v1/auth/login', {
+          body: { email: parent.email, password: parent.password, work, deviceId: phone.deviceId },
+        })
+        .then(() => done.push('family')),
+    ]);
+    // whoever stands in the same queue comes last
+    expect(done).toEqual(['family', 'crowd']);
+  });
+
+  it('hears an answer before anything is written about it, so that its time does not tell who is known', async () => {
     const mia = await colleague(world, 'viewer');
+    const { audit } = world.services;
+    const write = audit.write.bind(audit);
+    let answered = false;
+    let first: string | undefined;
+    vi.spyOn(audit, 'write').mockImplementationOnce(async (...line) => {
+      first = answered ? 'the answer' : 'the line';
+      await write(...line);
+    });
+    const answer = await signIn(world.phone(), mia.email, 'something else').finally(() => {
+      answered = true;
+    });
+    await world.settled();
+    vi.restoreAllMocks();
+    expect(answer).toMatchObject(wrong);
+    expect(first).toBe('the answer');
+  });
+});
+
+describe('leaving in the moment of a change', () => {
+  it.each(['viewer', 'owner'] as const)('makes nobody wait in a circle: %s', async (role) => {
+    const mia = await colleague(world, role);
     const { audit } = world.services;
     const write = audit.write.bind(audit);
     let reached = (): void => {};

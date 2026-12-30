@@ -18,7 +18,9 @@ export interface Headline {
 }
 
 const SMALL_WORDS = new Set(
-  'A AN AND AT BY FOR FROM IN OF ON OR THE TO WITH AL COMO CON DE DEL E EL EN LA LAS LO LOS O PARA POR SU TU UN UNA Y'.split(' '),
+  'A AN AND AT BY FOR FROM IN OF ON OR THE TO WITH AL COMO CON DE DEL E EL EN LA LAS LO LOS O PARA POR SU TU UN UNA Y'.split(
+    ' ',
+  ),
 );
 /** Height of a capital in units of the font. */
 const CAPITAL = 617;
@@ -198,7 +200,14 @@ export function headlineOf(
   { width, room, bend = 'dome' }: { width: number; room: number; bend?: Bend },
 ): Headline {
   const { lines, height } = breaks(piecesOf(name), MOST_LINES)
-    .map((broken) => fit(broken.map((pieces) => lineOf(pieces, bend === 'hop')), width, room, bend))
+    .map((broken) =>
+      fit(
+        broken.map((pieces) => lineOf(pieces, bend === 'hop')),
+        width,
+        room,
+        bend,
+      ),
+    )
     .reduce((a, b) => (b.fault < a.fault ? b : a));
   const wave = bend === 'wave' ? Math.min(...lines.map(({ high }) => high)) * 0.1 : 0;
   const letters: string[] = [];

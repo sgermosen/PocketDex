@@ -123,8 +123,8 @@ const COST = {
   inFront: 0.7,
   never: 10,
 };
-/** So far to each side the camera may go. Beyond it, it would look past the end of the fence and of the lawn. */
-const ASIDE_M = 2.6;
+/** The camera stays so far away from the edge of the lawn that nobody sees it. The lawn grows wider towards us. */
+const ASIDE = { at0: 1.4, wider: 0.7 };
 /** The camera needs room of its own: so far away from everybody, or so far above them. */
 const ROOM = { beside: 0.25, above: 0.4 };
 
@@ -146,7 +146,7 @@ export function freeView(
   const hidden = (yaw: number, pitch: number): number => {
     const pose = poseOf({ target, yaw, pitch, distance, fov: FOV }, screen, margins);
     const [x, eye, z] = pose.position;
-    if (Math.abs(x) > ASIDE_M) return COST.never;
+    if (Math.abs(x) > ASIDE.at0 + z * ASIDE.wider) return COST.never;
     const friend = boxOf({ ...place, height: tall, half: wide / 2 }, pose, screen)!;
     return others.reduce((sum, other) => {
       if (away(other, { x, z }) < other.half + ROOM.beside && other.height > eye - ROOM.above) return sum + COST.never;

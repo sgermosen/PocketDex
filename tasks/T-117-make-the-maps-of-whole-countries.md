@@ -78,9 +78,9 @@ It is also better for privacy. Today the folder of the server shows in which squ
 ## Where it stands
 **In work (lane "maps", 30 December 2026).** Order: the three repairs (A), the command (B), the files of the machines and the documents (C). Step 10 cannot be done from here: the files of Geofabrik are refused.
 
-**What works:** steps 1 to 7, each with tests. The command was also tried through `npm run cli` against a pretended map service that was busy at first.
+**What works:** steps 1 to 8, each with tests. The command was also tried through `npm run cli` against a pretended map service that was busy at first. **Seen with real containers** on GitHub, on Intel and on ARM (30 December, run 52677653497 of _Containers_): the image makes the four squares of an invented island, makes nothing the second time, the `tar` goes into a running server with `ATLAS_PROVIDER=files`, and it answers 200 for a square of the island and 404 for its neighbour.
 
-**What is missing, in this order:** step 8 (`production.env.example`, `setup.sh`, `check.sh` with tests beside those in `tools/test/packs-alarm.test.ts`), step 9 (documents), a look at the run of `containers.yml` on GitHub, step 10.
+**What is missing, in this order:** step 9 (documents), step 10.
 
 What was decided, and why:
 - **The old map wins against an empty answer for one more day, then it is asked again.** Without the day every single request for that square would ask the map service again.
@@ -89,3 +89,5 @@ What was decided, and why:
 - **The command always refuses public map servers, the service only warns on the machine of a developer, as before** (there is a test for it).
 - **The service `maps` is written down in `compose.maps.yml` now, and `compose.base.yml` extends it, not the other way round.** Compose reads the whole file that it extends, and `compose.base.yml` stops without a `DOMAIN`. For staging and production `docker compose config` says exactly the same as before.
 - **`infra/test-maps.sh` is new:** the whole way with the real containers and an invented island, after every push. Without it nobody would know whether the image can do it.
+- **Production does not start with an invented town any more** (`createAtlasService`). `setup.sh` only says so, and nobody has to run it. An empty `ATLAS_PROVIDER` means the invented town as well, and with it the live map leads a family across real streets.
+- **`check.sh` looks into the folder only when a server is healthy.** Otherwise one trouble would ring twice, and the second message would send somebody to the wrong place.

@@ -69,7 +69,7 @@ describe('signing in', () => {
       return (await world.db.query('SELECT 1 FROM audit')).length;
     };
     const before = await lines();
-    const verify = vi.spyOn(world.services.passwords, 'verify');
+    const verify = vi.spyOn(world.services.staff.passwords, 'verify');
     const open = vi.spyOn(world.services.base.vault, 'open');
     const look = async (who: Typed) => {
       verify.mockClear();
@@ -302,7 +302,7 @@ describe('a session', () => {
 
   it('that an owner is just ending cannot save a password of its own any more', async () => {
     const [boss, mia] = [await colleague(world, 'owner'), await colleague(world, 'viewer')];
-    const { passwords } = world.services;
+    const { passwords } = world.services.staff;
     const hash = passwords.hash.bind(passwords);
     let given = '';
     // the current password was right; now the owner is quicker than the slow hash of the next one
@@ -323,7 +323,7 @@ describe('a session', () => {
 
   it('does not begin when something has changed while the password was checked', async () => {
     const boss = await colleague(world, 'owner');
-    const { passwords } = world.services;
+    const { passwords } = world.services.staff;
     const verify = passwords.verify.bind(passwords);
     for (const quicker of [{ newPassword: true }, { resetOtp: true }, { disabled: true }]) {
       const mia = await colleague(world, 'viewer');
@@ -398,7 +398,7 @@ describe('a new pepper', () => {
     const mia = await colleague(world, 'viewer');
     const next = 'another good sentence';
     await renewed(async (second, phone) => {
-      const { passwords } = second.services;
+      const { passwords } = second.services.staff;
       const hash = passwords.hash.bind(passwords);
       // the log-in has its answer; the password changes while the old one is still being hashed again
       vi.spyOn(passwords, 'hash').mockImplementationOnce(async (typed) => {

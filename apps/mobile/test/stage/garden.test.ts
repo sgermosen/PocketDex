@@ -292,12 +292,12 @@ describe('the picture of the garden', () => {
             expect(ours, where).toBeGreaterThan(0.45);
             others += 1 - ours;
             views++;
-            // and the camera stands in nobody, and between the two arms of the fence
+            // and the camera stands in nobody, and where nobody sees the edge of the lawn, which grows wider towards us
             const [x, , z] = pose.position;
             for (const other of around)
               if (other.height > pose.position[1] - 0.2)
                 expect(away(other, { x, z }), where).toBeGreaterThan(other.half);
-            expect(Math.abs(x), where).toBeLessThan(2.7);
+            expect(Math.abs(x), where).toBeLessThan(1.5 + z * 0.7);
           }
         }
     // somebody at the edge is cosy, a back that fills the corner is not

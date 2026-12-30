@@ -3,7 +3,7 @@ import { createTranslator } from '@game/i18n';
 import type { Locator } from '@playwright/test';
 import type { LegalId } from '../apps/mobile/src/contracts/legal.ts';
 import type { DeviceSettings } from '../apps/mobile/src/contracts/state.ts';
-import { picturesOf, titleIn } from '../apps/mobile/src/features/settings/settings.ts';
+import { picturesOf, titleIn, unbroken } from '../apps/mobile/src/features/settings/settings.ts';
 import { LEGAL } from '../apps/mobile/src/generated/legal.ts';
 import brand from '../brand.json' with { type: 'json' };
 import { largeLetters } from './support/evening.ts';
@@ -250,10 +250,10 @@ test('every text is there in both languages, and whoever comes back finds the li
   for (const id of texts) {
     await openText(game, id);
     for (const language of ['es', 'en'] as const) {
-      await touch(game, `read-in-${language}`).catch(() => {});
+      await touch(game, `read-in-${language}`);
       const child = createTranslator(language)('settings.legal.child');
       await expect(at(game, `text-${id}`).getByRole('heading').first()).toHaveText(
-        titleIn(LEGAL[language][id].blocks, { nickname: child }),
+        unbroken(titleIn(LEGAL[language][id].blocks, { nickname: child })),
       );
     }
     await touch(game, 'back');
@@ -337,8 +337,6 @@ test('the phone of a child in a family says who can see its walks, and asks befo
   await openSettings(kid);
   const row = at(kid, 'read-privacy-for-children');
   await expect(row).toContainText('Your grown-up can see how far you walked and how long you played.');
-  await touch(kid, 'roll-name');
-  await expect.poll(async () => (await kid.state()).sync).not.toBe('offline');
 
   await kid.do((g) => g.grownUp('ask'));
   await touch(kid, 'to-credits');

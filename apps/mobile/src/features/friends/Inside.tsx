@@ -2,7 +2,7 @@
 import type { GiftInfo, Grant } from '@game/core';
 import type { ComponentRef } from 'react';
 import { useEffect, useRef } from 'react';
-import { AccessibilityInfo, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { playFx } from '../../fx/index.ts';
 import { services } from '../../services/index.ts';
@@ -56,8 +56,12 @@ export function Picture({ parcel: { emote }, size }: { parcel: GiftInfo; size: n
   );
 }
 
+/** So wide is a letter of the largest kind. */
+const LETTER = 19;
+
 export function Inside({ parcel: { emote, grants }, name }: { parcel: GiftInfo; name: string }) {
   const t = useText();
+  const { width } = useWindowDimensions();
   const { language, readAloud } = useTheme();
   const content = useGame((g) => g.content);
   const word = t(`common.emote.${emote}`);
@@ -72,7 +76,8 @@ export function Inside({ parcel: { emote, grants }, name }: { parcel: GiftInfo; 
   }, []);
   return (
     <Animated.View entering={FadeIn.delay(220).duration(240)} style={styles.words}>
-      <Words kind="display" align="center">
+      {/* in two lines it would push the treat out of a small phone */}
+      <Words kind={word.length * LETTER > width - 2 * SPACE.normal ? 'title' : 'display'} align="center">
         {word}
       </Words>
       <Words align="center" color="soft">

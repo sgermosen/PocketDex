@@ -39,17 +39,17 @@ Three small holes, all found by reading the code. A family that has paid must ke
 
 ## Done when
 - [x] A test in which the service of the phone maker is silent once: first answer `busy`, second try with the same challenge works
-- [ ] A test in which only Google's message arrives: granted, and acknowledged at the pretended Google. When that fails the first time, the job does it
-- [ ] The production settings without `APPLE_APP_ID` are refused with the sentence, `infra/production.env.example` says so beside the line
+- [x] A test in which only Google's message arrives: granted, and acknowledged at the pretended Google. When that fails the first time, the job does it
+- [x] The production settings without `APPLE_APP_ID` are refused with the sentence, `infra/production.env.example` says so beside the line
 - [ ] The verify command is green, and both tests of step 4 are green three times in a row while something else uses all processors
 
 ## Where it stands
 A builder works on it since 03:50 UTC, before T-085 changes the same `settlement.ts`. Then somebody else attacks it.
-- **Step 1** works and is tested (14 tests in `accounts/login`)
-- **Step 2** is written, with its tests in `adapters/google-store` and `shop/settlement`: they have not run yet, neither in memory nor on a real PostgreSQL
-- **Steps 3 and 4** are written, not run yet
+- **Steps 1, 2, 3** work and are tested. `shop`, `adapters`, `config` and `accounts/login` are green on a real PostgreSQL (414 tests, 04:20 UTC)
+- **Step 4** is written, not run yet
+- **Step 5** and the other documents are written: `apps/server/README.md` ("What the app has to know"), `docs/SECURITY.md` 3, `docs/DEPLOYMENT.md` 3.2 to 3.4 (the messages of the stores are not only about refunds any more), `infra/README.md` ("When something is wrong": what a red job `orders` or `refunds` means), `.env.example`, `infra/production.env.example`
 
-**Next:** run these tests, then the documents: `apps/server/README.md`, `docs/SECURITY.md` section 3, `docs/DEPLOYMENT.md` 3.3 and 3.4 (Google's messages are not only about refunds any more), `infra/README.md` (job `orders` is red: which words to look for).
+**Next:** `npx vitest run --project server test/db.test test/build.test` three times while the computer is busy. Then break the new code on purpose, one place after the other, and see that a test turns red each time. Then the verify command.
 
 **Decided, with the reason:**
 - The challenge is given back with its old end, so a silent service never makes one live longer. `busy` in every `INTEGRITY_MODE`: `attest` has no "only write it down", and the app goes on with the work challenge anyway
