@@ -1,10 +1,22 @@
-/** The pages that only show the way: for a guest, for the phone of a child, and for a phone that is not connected any more. */
+/** The pages that only show the way: for a guest, for the phone of a child, and for a phone that is not connected yet or not any more. */
+import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { nav } from '../../nav/index.ts';
 import { useGame, useSession } from '../../state/index.ts';
 import { playOnHere } from '../../state/play-on.ts';
 import type { IconName } from '../../ui/index.ts';
-import { Button, Card, CharacterPortrait, Icon, KeeperMedallion, SPACE, useText, Words } from '../../ui/index.ts';
+import {
+  Button,
+  Card,
+  CharacterPortrait,
+  Icon,
+  KeeperMedallion,
+  Loading,
+  SPACE,
+  Trouble,
+  useText,
+  Words,
+} from '../../ui/index.ts';
 import type { Step } from './account.ts';
 import { forgetGuest, signOut } from './leaving.ts';
 import { Leaf, useLow } from './parts.tsx';
@@ -123,6 +135,22 @@ export function Child() {
         style={styles.last}
         testID="account-sign-out"
       />
+    </Leaf>
+  );
+}
+
+/** Somebody has just signed in, and the server has not said yet who belongs to them. */
+export function Arriving() {
+  const t = useText();
+  const [error, setError] = useState<unknown>(null);
+  const ask = useCallback((): void => {
+    setError(null);
+    useSession.getState().refresh().catch(setError);
+  }, []);
+  useEffect(ask, [ask]);
+  return (
+    <Leaf title={t('account.title')} back={null} middle>
+      {error ? <Trouble error={error} again={ask} /> : <Loading />}
     </Leaf>
   );
 }

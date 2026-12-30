@@ -7,12 +7,12 @@ import type { LegalBlock, LegalWord } from '../../contracts/legal.ts';
 import type { SessionStore } from '../../contracts/state.ts';
 
 export type Step = 'register' | 'login' | 'letter' | 'manage';
-export type AccountPage = 'choose' | 'register' | 'login' | 'letter' | 'manage' | 'child' | 'again';
-export type Who = Pick<SessionStore, 'status' | 'role' | 'problem' | 'emailVerified'> &
+export type AccountPage = 'choose' | 'register' | 'login' | 'arriving' | 'letter' | 'manage' | 'child' | 'again';
+export type Who = Pick<SessionStore, 'status' | 'role' | 'problem' | 'emailVerified' | 'family'> &
   Partial<Pick<SessionStore, 'deleteAfter'>>;
 
 /** Which page is right for whoever holds this phone. `step` is what they have asked for, and it counts only where it is possible. */
-export function page({ status, role, problem, emailVerified, deleteAfter }: Who, step?: Step): AccountPage {
+export function page({ status, role, problem, emailVerified, family, deleteAfter }: Who, step?: Step): AccountPage {
   if (status === 'guest') return step === 'register' || step === 'login' ? step : 'choose';
   // somebody whose session is over signs in again. A child has no password: the code of a grown-up brings it back
   if (problem === 'expired') return role === 'adult' && step === 'login' ? 'login' : 'again';
@@ -20,7 +20,8 @@ export function page({ status, role, problem, emailVerified, deleteAfter }: Who,
   if (step === 'letter' && !emailVerified) return 'letter';
   // whoever is about to leave, or is paused, looks for the account and not for a letter
   if (emailVerified || step === 'manage' || problem === 'suspended' || deleteAfter) return 'manage';
-  return 'letter';
+  // until the server has said who has just signed in, nobody knows whether a letter waits for them. Only a new account always has one
+  return family || step === 'register' ? 'letter' : 'arriving';
 }
 
 /** What somebody has asked for, one after the other. The first one came with the screen. */

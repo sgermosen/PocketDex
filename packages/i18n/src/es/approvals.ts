@@ -4,7 +4,7 @@ import type { Translation } from '../types.ts';
 export const approvals = {
   friend: '{kid} quiere hacer amistad\u00a0con {other}.',
   trade: '{kid} quiere intercambiar\u00a0con {other}.',
-  tradeWithYou: '{kid} quiere intercambiar contigo.',
+  tradeWithYou: '{kid} quiere intercambiar\u00a0contigo.',
   newer: 'Después de una actualización, este teléfono puede mostrar lo que quiere {kid}.',
   moves: 'Se muda con {name}',
   movesToYou: 'Se muda contigo',

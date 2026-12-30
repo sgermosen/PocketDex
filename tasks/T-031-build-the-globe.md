@@ -44,7 +44,7 @@ street. It is also the only place that switches the sensors on, and the hub to e
 ## Steps
 1. `globe: { component: GlobeScreen, presentation: 'full', tab: 'globe' }`. Correct the header comments of `en/home.ts` and `es/home.ts`: this file belongs to the globe, there is no living room.
 2. **`now.ts`**, pure. `momentOf(outing)`: `asleep` (none), `walking`, `sunset`. `noticeOf(world)`: the one thing that is wrong, in the order `tooFast`, `denied`, `asking`, `noMap`, `weak`, `outside`, or null.
-3. **`around.ts`**, pure. `aroundOf({ near, wells, pos }, chosen)` → `{ creature, well }`, each `{ item, metres, reach } | null`: a chosen one while it is still there, else the visitor whom the child has just picked for a Cloud Ride (since T-181), else the nearest in reach, else the nearest at all.
+3. **`around.ts`**, pure. `aroundOf({ near, wells, pos }, chosen)` → `{ creature, well }`, each `{ item, metres, reach } | null`: a chosen one while it is still there, else a visitor whom the family has called with a Cloud Ride or a Memory Lantern and who is within reach (since T-181), else the nearest in reach, else the nearest at all.
    Never `hidden` ones. A `walkby` well is always in reach. `wander(pos, headingDeg, radiusM)`: 100 m ahead, or towards the middle when that would leave the globe.
 4. **No door that is closed.** `wouldRefuse({ type: 'outing.start', together: true })` tells before anybody knocks why no walk can begin: `quietHours`, `sleepy` (the minutes of this day are used up), or null. Ask it
    again whenever the screen comes to the front, and once a minute.

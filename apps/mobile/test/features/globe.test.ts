@@ -50,7 +50,7 @@ describe('who is close', () => {
     expect(around([near[0]!], [], 'b').creature?.item.key).toBe('a');
   });
 
-  it('talks first about the visitor whom the child has just picked, also when somebody else stands closer', () => {
+  it('talks first about the visitor whom the family has called, also when somebody else stands closer', () => {
     const near = [wild('a', 5), own('from the trail', 8), visitor('mine', 28)];
     expect(around(near).creature).toMatchObject({ item: { key: 'mine' }, metres: 28, reach: true });
     expect(focusOf(around(near, [well('w', 5)]), null)).toBe('creature');

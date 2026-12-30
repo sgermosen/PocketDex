@@ -257,7 +257,7 @@ describe('the second letter to a parent', () => {
     expect(flat(letter)).toContain(
       'La persona adulta que nos permitió guardar la partida de Marmota Valiente ya no está en tu familia. Ahora decides tú.',
     );
-    expect(await look(token)).toMatchObject({ body: { nickname: 'Marmota Valiente', at, yours: false } });
+    expect(await look(token)).toMatchObject({ body: { nickname: 'Marmota Valiente', at, from: 'nobody' } });
     // nobody has confirmed this address, and there we have promised to be quiet
     expect(letters(newcomer)).toHaveLength(1);
   });
@@ -331,8 +331,8 @@ describe('taking back a yes', () => {
     const token = await secondLetter(parent);
     for (let i = 0; i < 2; i++) {
       const answer = await look(token);
-      expect(answer).toMatchObject({ status: 200, body: { nickname: 'Marmota Valiente', at, yours: true } });
-      expect(Object.keys(answer.body).sort()).toEqual(['at', 'nickname', 'yours']);
+      expect(answer).toMatchObject({ status: 200 });
+      expect(answer.body).toEqual({ nickname: 'Marmota Valiente', at, from: 'you', version: CONSENT_VERSIONS[0] });
     }
     expect((await kid.call('GET /v1/me')).status).toBe(200);
   });
@@ -694,7 +694,7 @@ describe('the pages behind the letters', () => {
     const t = createTranslator(language);
     const { consent, leave } = LINK_TEXTS[language];
     // the letter says: open the button and choose “Delete”
-    for (const button of [consent.yours.takeBack, consent.theirs.takeBack, consent.sure.erase])
+    for (const button of [...Object.values(consent.from).map(({ takeBack }) => takeBack), consent.sure.erase])
       expect(button.toLowerCase()).toContain(language === 'en' ? 'delete' : 'borrar');
     for (const words of [leave.sure.keep, leave.kept.text, leave.done.text])
       expect(words).toContain(t('account.manage.keep'));

@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 10:26
 by: 2026-12-29-a
 needs: []
-files: [apps/mobile/src/stage/globe/Walkers.tsx, apps/mobile/src/stage/globe/Trail.tsx, apps/mobile/src/features/globe/GlobeScreen.tsx, apps/mobile/src/features/globe/use-walk-sound.ts (new), apps/mobile/src/services/shared/walk-sound.ts (new), apps/mobile/test/walk-sound.test.ts (new), apps/mobile/src/services/shared/mixer.ts, packages/sound-factory/README.md, apps/mobile/test/mixer.test.ts, apps/mobile/src/stage/globe/sound.ts (new), apps/mobile/test/support/voice.ts (new), packages/sound-factory/src/effects/weather.ts, packages/sound-factory/test/effects.test.ts, apps/mobile/src/services/create.ts, apps/mobile/src/services/harness/diary.ts, e2e/globe-sound.spec.ts (new), docs/guides/ADD_A_GLOBE.md]
+files: [apps/mobile/src/stage/globe/Walkers.tsx, apps/mobile/src/stage/globe/Trail.tsx, apps/mobile/src/features/globe/GlobeScreen.tsx, apps/mobile/src/features/globe/use-walk-sound.ts (new), apps/mobile/src/services/shared/walk-sound.ts (new), apps/mobile/test/walk-sound.test.ts (new), apps/mobile/src/services/shared/mixer.ts, packages/sound-factory/README.md, apps/mobile/test/mixer.test.ts, apps/mobile/src/stage/globe/sound.ts (new), apps/mobile/test/support/voice.ts (new), packages/sound-factory/src/effects/weather.ts, packages/sound-factory/test/effects.test.ts, apps/mobile/src/services/create.ts, apps/mobile/src/services/harness/diary.ts, e2e/globe-sound.spec.ts (new), docs/guides/ADD_A_GLOBE.md, apps/mobile/README.md]
 verify: npx vitest run --project mobile walk-sound mixer
 parts: []
 ---
@@ -44,22 +44,24 @@ After this task the way sounds like a way: quiet steps on what lies below, birds
 - What is heard must not say where somebody is: no log, no report
 
 ## Done when
-- [ ] `grep -rn "footstep-\|weather-" apps/mobile/src` finds all ten, and a test fails when one is no longer played
-- [ ] On the globe there is one loop at most, and none after the screen was left (test)
-- [ ] Sounds off in the settings means silence, also for steps
+- [x] `grep -rn "footstep-\|weather-" apps/mobile/src` finds all ten, and a test fails when one is no longer played
+- [x] On the globe there is one loop at most, and none after the screen was left (test)
+- [x] Sounds off in the settings means silence, also for steps
 - [ ] `npm run e2e -- globe` is green
 
 ## Where it stands
-**15:35 UTC, 30 December: built, tuned by measuring, and it plays in the browser; what the browser really plays was recorded and measured, too.** The very next step is number 5.
+**15:50 UTC, 30 December: built, tuned by measuring, and it plays in the browser; what the browser really plays was recorded and measured, too.** The very next step is number 8. Only people can do number 9.
 1. Done: `services/shared/walk-sound.ts` (pure: tables, edge, fader, feet, and a clock for the flat globe), `stage/globe/sound.ts` (the one instance), `features/globe/use-walk-sound.ts` and its line in `GlobeScreen.tsx`, the feet in `Walkers.tsx`, 20 tests in `test/walk-sound.test.ts`
 2. Done: `mixer.ts`: a loop that was opened before the first touch starts with it, and comes back softly after a call; with the sounds switched off no loop runs (before, it went on at volume 0 and cost battery). 5 new tests
 3. Done: **the wind sounded like a car that passes by**: it rose by 19 dB within six seconds and fell again, most of it below 800 Hz. It is a new recipe in `packages/sound-factory/src/effects/weather.ts`, and a test in `effects.test.ts` allows no weather to swell like that (the old wind has 17.7 dB there, the limit is 8, the new one has 3.7).
    The first repair had two narrow voices that howled (13 dB above everything around them, a ghost for a small child); now they are wide bands, and leaves flutter over them
 4. Done: the volumes in `walk-sound.ts`, measured in the whole mix of every globe (music at 0.6 and sounds at 0.85, as on a new phone): music -22.5 LUFS, the loudest moment of a step -40 to -42, a loop over a minute -43 to -46. With both of them the whole is less than 0.15 dB louder than the music alone
-5. In work: `e2e/globe-sound.spec.ts`, six tests, on port 38000: the app opened again in the middle of an outing, one loop, none after leaving, silence at 0, steps in the flat and in the 3D picture. Four of them were green at 15:25 UTC; the fifth found steps of a keeper that stands (its place was told once more), which is repaired and has a test. The diary of the pretend phone has the pages `loops` and `steps` for it (`services/create.ts`, `services/harness/diary.ts`); steps do not stand in `sounds`, because other tests count what is there
+5. Done: `e2e/globe-sound.spec.ts`, six tests, all green here at 15:45 UTC. The browser itself is asked what it plays (`HTMLMediaElement.play` remembers its players), because the diary only knows what was asked for. They found one fault, repaired and with a test: a keeper that stands made steps, because its place was told once more.
+   The diary of the pretend phone has the pages `loops` and `steps` (`services/create.ts`, `services/harness/diary.ts`); steps do not stand in `sounds`, because other tests count what is there
 6. Done: `packages/sound-factory/README.md` and `docs/guides/ADD_A_GLOBE.md` say where the ten sounds are played, and what a new ground or weather needs
 7. Done: "Seen from outside" in T-284 (festival particles) and in T-037 (the times of the glide)
-8. `npm run look -- globe` once on a machine of GitHub, then delete the two scratch tests `e2e/zz-T-281-*`
+8. In work: `npm run look -- globe`, all tests of the globe on a machine of GitHub
+9. Nobody has heard it with ears yet: line H18 of the sheet for real phones in `apps/mobile/README.md` says what to do and what is right. Whether a loop goes on without a gap on a phone can only be heard there, too
 
 Decided so far, with the reason:
 - **The sound of a step comes from `theme.floor.pattern`** (T-280), as a `Record<GroundPattern, ...>`: a new pattern does not compile before somebody has said how it sounds. No list of globes. Lawn = grass, sand = puddles, boards and book pages = wood, drifts = snow, tiles with crumbs and the floor of the tent = path, quilt (and a globe without a floor, which is felt) = grass, lower and quieter

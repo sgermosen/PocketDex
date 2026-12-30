@@ -322,10 +322,29 @@ test('signing in: what happens to the game of a guest, a wrong password, and a n
   await isSeen(game, 'The postman is asleep.');
   await game.picture('login-offline', { also: ['small'] });
   await game.do((g) => g.offline(false));
+
+  // on a slow network it takes a while until the phone knows who that was. They may have come from our letter: nobody writes to them again
+  let reply = (): void => undefined;
+  const thinking = new Promise<void>((done) => {
+    reply = done;
+  });
+  const me = '**/v1/me';
+  await game.page.route(me, async (route) => {
+    await thinking;
+    await route.abort();
+  });
   await write(game, 'account-password', password);
   await touch(game, 'account-login');
+  await isSeen(game, 'One moment...');
+  await expect(game.text('A letter for you')).toBeHidden();
+  await game.picture('arriving', { also: ['small', 'tablet'] });
+  reply();
   await isSeen(game, /Welcome back/);
   await answer(game, true);
+  await isSeen(game, 'The postman is asleep.');
+  await game.picture('arriving-offline', { also: ['small', 'tablet'] });
+  await game.page.unroute(me);
+  await game.tap('Try again');
   expect((await game.state()).player.creatures).toEqual({});
   expect(await session(game)).toMatchObject({ status: 'signedIn', role: 'adult' });
   await expect(at(game, 'account-export')).toBeVisible();

@@ -34,8 +34,8 @@ function best<T extends { key: string; pos: Vec2 }>(
 }
 
 /**
- * Picked by its picture a moment ago, with a Cloud Ride or a Memory Lantern: a child who greets somebody else now has lost its visitor.
- * Whoever walks on without a hello hears about the others again.
+ * Called with a Cloud Ride or a Memory Lantern: a child who greets whoever stands closer has missed its own visitor.
+ * When the family walks on without a hello, the others have their turn until it has come along.
  */
 const isVisitor = ({ spawn, pos }: Neighbour, keeper: Vec2): boolean =>
   'atHome' in spawn && spawn.atHome === true && distance(pos, keeper) <= interactM;

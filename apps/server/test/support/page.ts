@@ -9,6 +9,7 @@ class Element {
   textContent = '';
   className = '';
   value = '';
+  href = '';
   minLength = -1;
   lang = '';
   hidden = false;
@@ -41,6 +42,9 @@ export interface OpenPage {
   /** The address as the history of the browser keeps it. */
   address(): string;
   title(): string;
+  text(): string;
+  /** Words and address of the one link that a page can have. */
+  link(): [string, string] | undefined;
   /** What went wrong, in red. */
   problem(): string;
   buttons(): string[];
@@ -93,6 +97,8 @@ export async function openPage(
     sent,
     address: () => address,
     title: () => find('h1').textContent,
+    text: () => find('#text').textContent,
+    link: () => find('#more').children.map((link): [string, string] => [link.textContent, link.href])[0],
     problem: () => find('#problem').textContent,
     buttons: () => buttons.children.map((button) => button.textContent),
     hasForm: () => withForm && !form.hidden,

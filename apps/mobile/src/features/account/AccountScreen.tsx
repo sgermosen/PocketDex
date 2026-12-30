@@ -5,7 +5,7 @@ import { askForNewPassword } from '../../state/forgotten.ts';
 import { useSession } from '../../state/index.ts';
 import type { Inside, Step, Trail } from './account.ts';
 import { backward, onScreen, onward, page, whose } from './account.ts';
-import { Again, Child, Choose } from './Doors.tsx';
+import { Again, Arriving, Child, Choose } from './Doors.tsx';
 import { Letter } from './Letter.tsx';
 import { Login } from './Login.tsx';
 import { tellRefused } from './leaving.ts';
@@ -65,6 +65,8 @@ export function AccountScreen({ params }: { params: Screens['account'] }) {
           onRegister={() => go('register')}
         />
       );
+    case 'arriving':
+      return <Arriving />;
     case 'letter':
       return <Letter back={back} onManage={() => go('manage')} />;
     case 'manage':

@@ -60,10 +60,10 @@ export const doors = (who: Who): Door[] => ORDER[holderOf(who)].map((id) => ({ i
 
 export type News = 'expired' | 'suspended' | 'ending' | 'questions' | 'letter';
 export type Facts = Who &
-  Pick<SessionStore, 'problem' | 'emailVerified' | 'deleteAfter'> & { approvals: readonly unknown[] };
+  Pick<SessionStore, 'problem' | 'emailVerified' | 'family' | 'deleteAfter'> & { approvals: readonly unknown[] };
 
 /** What a grown-up has to know or to decide, the most important first. Mostly there is nothing, and then nothing is drawn. */
-export function newsOf({ status, role, problem, emailVerified, deleteAfter, approvals }: Facts): News[] {
+export function newsOf({ status, role, problem, emailVerified, family, deleteAfter, approvals }: Facts): News[] {
   if (status === 'guest') return [];
   // nothing else can be done before this one
   if (problem === 'expired') return ['expired'];
@@ -72,7 +72,8 @@ export function newsOf({ status, role, problem, emailVerified, deleteAfter, appr
     ...(problem === 'suspended' ? (['suspended'] as const) : []),
     ...(grownUp && deleteAfter !== null ? (['ending'] as const) : []),
     ...(grownUp && approvals.length > 0 ? (['questions'] as const) : []),
-    ...(grownUp && !emailVerified ? (['letter'] as const) : []),
+    // nobody has said yet who has just signed in: then nobody knows of a letter either
+    ...(grownUp && family && !emailVerified ? (['letter'] as const) : []),
   ];
 }
 

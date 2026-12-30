@@ -240,7 +240,8 @@ describe('the doors', () => {
     expect(names(es)).toEqual(['Personas adultas', 'Informe', 'Reglas', 'Tienda familiar', 'Cuenta']);
   });
 
-  const quiet: Facts = { ...adult, problem: null, emailVerified: true, deleteAfter: null, approvals: [] };
+  const home = { id: 'family', name: 'Lantern', members: [] };
+  const quiet: Facts = { ...adult, problem: null, emailVerified: true, family: home, deleteAfter: null, approvals: [] };
   it.each([
     ['nothing', quiet, []],
     ['a question', { ...quiet, approvals: [1] }, ['questions']],
@@ -254,6 +255,8 @@ describe('the doors', () => {
       { ...quiet, problem: 'expired', deleteAfter: 5 },
       ['expired'],
     ],
+    ['a letter', { ...quiet, emailVerified: false }, ['letter']],
+    ['no letter as long as nobody has said who has signed in', { ...quiet, emailVerified: false, family: null }, []],
     ['a guest', { ...quiet, ...guest, emailVerified: false }, []],
     ['a child, whose letter is no matter of its phone', { ...quiet, ...kid, emailVerified: false, approvals: [1] }, []],
   ] satisfies [string, Facts, string[]][])('news: %s', (_, facts, expected) => expect(newsOf(facts)).toEqual(expected));

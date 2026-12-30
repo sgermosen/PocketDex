@@ -36,10 +36,20 @@ const member = (playerId: string, role: MemberInfo['role'] = 'adult'): MemberInf
 const family = (...members: MemberInfo[]): FamilyInfo => ({ id: 'f', name: 'Lantern', members });
 
 describe('which page is right', () => {
-  const guest: Who = { status: 'guest', role: null, problem: null, emailVerified: false, deleteAfter: null };
-  const adult: Who = { ...guest, status: 'signedIn', role: 'adult', emailVerified: true };
-  const kid: Who = { ...guest, status: 'signedIn', role: 'kid' };
+  const guest: Who = {
+    status: 'guest',
+    role: null,
+    problem: null,
+    emailVerified: false,
+    family: null,
+    deleteAfter: null,
+  };
+  const home = family(member('mum'), member('child', 'kid'));
+  const adult: Who = { ...guest, status: 'signedIn', role: 'adult', emailVerified: true, family: home };
+  const kid: Who = { ...guest, status: 'signedIn', role: 'kid', family: home };
   const fresh: Who = { ...adult, emailVerified: false };
+  /** The answer to "who am I" is still on its way. */
+  const unknown: Who = { ...fresh, family: null };
 
   it.each([
     ['a guest looks around', guest, undefined, 'choose'],
@@ -51,6 +61,11 @@ describe('which page is right', () => {
     ['but the way out does not wait for a letter', fresh, 'manage', 'manage'],
     ['nor does the way back', { ...fresh, deleteAfter: NOW }, undefined, 'manage'],
     ['nor a pause', { ...fresh, problem: 'suspended' }, undefined, 'manage'],
+    ['nobody hears of a letter before the server has said who has signed in', unknown, 'login', 'arriving'],
+    ['not even after a start of the app without a network', unknown, undefined, 'arriving'],
+    ['but whoever has just made an account knows that there is one', unknown, 'register', 'letter'],
+    ['and the pause of an account is known already', { ...unknown, problem: 'suspended' }, 'login', 'manage'],
+    ['a child waits for no letter', { ...kid, family: null }, undefined, 'child'],
     ['a grown-up with an account', adult, undefined, 'manage'],
     ['a grown-up who has just signed in', adult, 'login', 'manage'],
     ['a pause still shows the account', { ...adult, problem: 'suspended' }, undefined, 'manage'],
@@ -123,7 +138,7 @@ describe('the page that lies on the account', () => {
     expect(whose(inside, session)).toBeNull();
   });
 
-  const adult: Who = { status: 'signedIn', role: 'adult', problem: null, emailVerified: true, deleteAfter: null };
+  const adult: Who = { ...mum, status: 'signedIn', role: 'adult', problem: null, emailVerified: true };
   const over: Who = { ...adult, problem: 'expired' };
   /** What stands on the screen, and what "back" shows after that. */
   const seen = (who: Who, trail: Trail, more: Parameters<typeof onScreen>[2]): [string, string | null] => {

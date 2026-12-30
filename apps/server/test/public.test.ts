@@ -6,6 +6,7 @@ import { brotliDecompressSync, gunzipSync } from 'node:zlib';
 import type { AssetManifest, AtlasPack, SignedManifest } from '@game/core';
 import { DEFAULT_LIVE, MINUTE } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import brand from '../../../brand.json' with { type: 'json' };
 import { createAtlasService, packFolder } from '../src/atlas/index.ts';
 import { LINK_TEXTS } from '../src/routes/link-texts.ts';
 import type { OpenPage } from './support/page.ts';
@@ -224,6 +225,9 @@ describe('region packs', () => {
   });
 });
 
+/** What the server answers when the page of the second letter asks what it is about. */
+const YES = { nickname: 'Brave Marmot', at: Date.UTC(2027, 2, 10, 12), version: '2026-12-24' };
+
 describe('web pages', () => {
   const kinds = ['verify', 'reset', 'consent', 'leave'] as const;
   const script = async (): Promise<string> => (await world.app.inject('/link/page.js')).payload;
@@ -248,7 +252,8 @@ describe('web pages', () => {
   it('do nothing by being opened: a mail program and the filter of a company open every link before the reader', async () => {
     const code = await script();
     for (const kind of kinds) {
-      const page = await openPage(code, { kind, hash: `#${'s'.repeat(43)}` });
+      const answer = () => ({ status: 200, body: { ...YES, from: 'nobody' } });
+      const page = await openPage(code, { kind, hash: `#${'s'.repeat(43)}` }, answer);
       // only the second letter asks what it is about, and that changes nothing: accounts/letters.test.ts
       expect(page.sent.map(({ path }) => path)).toEqual(kind === 'consent' ? ['/v1/auth/consent'] : []);
       expect(page.address()).toBe(`/link/${kind}`);
@@ -261,10 +266,7 @@ describe('web pages', () => {
     const { verify, consent, leave } = LINK_TEXTS.en;
     const open = (kind: string, answer?: Parameters<typeof openPage>[2]) =>
       openPage(code, { kind, hash: `#${token}` }, answer);
-    const yours = () => ({
-      status: 200,
-      body: { nickname: 'Brave Marmot', at: Date.UTC(2027, 2, 10, 12), yours: true },
-    });
+    const yours = () => ({ status: 200, body: { ...YES, from: 'you' } });
     const requests = (page: OpenPage) => page.sent.map(({ path }) => path.replace('/v1/auth/', ''));
 
     const address = await open('verify');
@@ -274,11 +276,12 @@ describe('web pages', () => {
 
     const fine = await open('consent', yours);
     expect(fine.title()).toBe('You said yes for Brave Marmot');
-    await fine.press(consent.yours.fine);
+    expect(fine.link()).toBeUndefined();
+    await fine.press(consent.from.you.fine);
     expect([requests(fine), fine.buttons()]).toEqual([['consent'], []]);
 
     const back = await open('consent', yours);
-    await back.press(consent.yours.takeBack);
+    await back.press(consent.from.you.takeBack);
     expect(requests(back)).toEqual(['consent']);
     await back.press(consent.sure.erase);
     expect(back.sent.at(-1)).toEqual({ path: '/v1/auth/consent/take-back', body: { token } });
@@ -290,6 +293,69 @@ describe('web pages', () => {
     await goodbye.press(leave.sure.erase);
     expect(goodbye.sent).toEqual([{ path: '/v1/auth/leave', body: { token } }]);
     expect(goodbye.title()).toBe('We delete it on March 24, 2027.');
+  });
+
+  it.each([
+    ['en-US', 'Now you decide for Brave Marmot', 'Yes, Brave Marmot plays on', '/consent/'],
+    ['es-MX', 'Ahora decides tú por Brave Marmot', 'Sí, Brave Marmot sigue jugando', '/es/consent/'],
+  ])(
+    'ask for a new yes when nobody stands behind the old one, beside the text that it is for: %s',
+    async (language, title, yes, path) => {
+      const code = await script();
+      const { consent } = LINK_TEXTS[language.startsWith('es') ? 'es' : 'en'];
+      const answers = (from: string) => (asked: string) => ({
+        status: 200,
+        body: asked === '/v1/auth/consent' ? { ...YES, from } : { ok: true },
+      });
+      const open = (from: string) =>
+        openPage(code, { kind: 'consent', hash: `#${'s'.repeat(43)}`, language }, answers(from));
+
+      const page = await open('nobody');
+      expect([page.title(), page.link()]).toEqual([title, [consent.read, `${brand.website}${path}${YES.version}`]]);
+      // no answer is a good answer, too
+      expect(page.text()).toMatch(/nothing changes|no cambia nada/);
+      await page.press(yes);
+      expect(page.sent.slice(1)).toEqual([
+        { path: '/v1/auth/consent/renew', body: { token: 's'.repeat(43), version: YES.version } },
+      ]);
+      expect([page.title(), page.buttons(), page.link()]).toEqual([
+        consent.renewed.title.replace('{nickname}', 'Brave Marmot'),
+        [],
+        undefined,
+      ]);
+
+      const no = await open('nobody');
+      await no.press(consent.from.nobody.takeBack);
+      expect([no.sent.length, no.link()]).toEqual([1, undefined]);
+      await no.press(consent.sure.erase);
+      expect(no.sent.at(-1)!.path).toBe('/v1/auth/consent/take-back');
+
+      // somebody else in the family stands behind it: this one can take it back, but nobody asks them for one
+      const other = await open('somebody');
+      await other.press(consent.from.somebody.fine);
+      expect([other.sent.length, other.title()]).toEqual([1, consent.thanks]);
+    },
+  );
+
+  it('send whoever cannot decide right now to us, without a word about the reason', async () => {
+    const [code, hash] = [await script(), `#${'s'.repeat(43)}`];
+    const { consent } = LINK_TEXTS.en;
+    const no = { status: 403, body: { error: 'suspended' } };
+    const page = await openPage(code, { kind: 'consent', hash }, () => no);
+    expect([page.text(), page.buttons()]).toEqual([consent.closed, []]);
+    expect(consent.closed).toContain(brand.supportEmail);
+    // also when it begins between looking and pressing
+    for (const [from, ways] of [
+      ['nobody', ['Yes, Brave Marmot plays on']],
+      ['you', [consent.from.you.takeBack, consent.sure.erase]],
+    ] as const) {
+      const late = await openPage(code, { kind: 'consent', hash }, (path) =>
+        path === '/v1/auth/consent' ? { status: 200, body: { ...YES, from } } : no,
+      );
+      for (const button of ways) await late.press(button);
+      expect(late.problem()).toBe(consent.closed);
+    }
+    for (const { consent } of Object.values(LINK_TEXTS)) expect(consent.closed).not.toMatch(/paus|danger|peligro/i);
   });
 
   it('help on when a link is used up or too old, or was cut off on its way', async () => {
