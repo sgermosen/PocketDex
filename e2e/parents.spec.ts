@@ -5,7 +5,8 @@ import { addKid, confirm, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 
-const at = (game: Game, id: string): Locator => game.page.getByTestId(id).filter({ visible: true });
+/** The newest one: below the report the room is still there. */
+const at = (game: Game, id: string): Locator => game.page.getByTestId(id).filter({ visible: true }).last();
 const isSeen = (game: Game, words: string | RegExp): Promise<void> => expect(game.text(words)).toBeVisible();
 
 async function goIn(game: Game): Promise<void> {
@@ -75,6 +76,9 @@ test('a guest finds today, a question for tonight and the ways on', async ({ gam
   await expect(at(game, 'last-walk')).toBeHidden();
   await game.do((g) => g.nav.back());
   await walk(game, 340);
+  // the first star of a new keeper is celebrated on the globe
+  await expect(game.text(/First Steps|Keeper level 2/)).toBeVisible();
+  await expect(game.text(/First Steps|Keeper level 2/)).toBeHidden({ timeout: 30_000 });
   await goIn(game);
   await isSeen(game, 'A question for tonight');
   await expect(game.control(/Today: 340.m/)).toBeVisible();
@@ -94,7 +98,7 @@ test('a grown-up reads here what the child has walked on its own phone', async (
   await mum.open();
   await signUp(mum);
   const leo = await addKid(mum, { name: 'Brave Lantern' });
-  await addKid(mum, { name: 'Sunny Pocket', ageBand: 'little' });
+  await addKid(mum, { name: 'Sunny Acorn', ageBand: 'little' });
   const kid = await anotherPhone({ age: 'kid' });
   await pair(kid, leo);
   await walk(kid, 200);
@@ -103,12 +107,12 @@ test('a grown-up reads here what the child has walked on its own phone', async (
   await goIn(mum);
   await isSeen(mum, 'Last walk: today');
   await expect(mum.control(/Brave Lantern.*Today: 200.m/)).toBeVisible();
-  await expect(mum.control(/Sunny Pocket.*Not outside today/)).toBeVisible();
+  await expect(mum.control(/Sunny Acorn.*Not outside today/)).toBeVisible();
 
   // the card opens the days of this child, and the faces lead to the others
-  await mum.control(/Sunny Pocket/).click();
+  await mum.control(/Sunny Acorn/).click();
   await mum.at('report');
-  await expect(mum.control('Sunny Pocket')).toHaveAttribute('aria-checked', 'true');
+  await expect(mum.control('Sunny Acorn')).toHaveAttribute('aria-checked', 'true');
   await isSeen(mum, 'A quiet week. Rest counts too.');
   await mum.picture('report-quiet');
   await mum.tap('Brave Lantern');
@@ -127,7 +131,7 @@ test('weeks of walks are plain numbers, bars and one idea', async ({ game }) => 
   await game.open();
   await signUp(game);
   await addKid(game, { name: 'Brave Lantern' });
-  await addKid(game, { name: 'Sunny Pocket', ageBand: 'little' });
+  await addKid(game, { name: 'Sunny Acorn', ageBand: 'little' });
   await pretendDays(game, { 1: MONTH, 2: [day(560, 17, 3, 0), {}, {}] });
   await goIn(game);
   await expect(game.control(/Brave Lantern.*Today: 1\.2.km, 34.min.*2 talks together/)).toBeVisible();
@@ -167,19 +171,19 @@ test('a closed letter, a question and an account that ends stand on top', async 
   await confirm(game, email);
   await expect(at(game, 'news-letter')).toBeHidden();
 
-  const { id } = await addKid(game, { name: 'Sunny Pocket' });
+  const { id } = await addKid(game, { name: 'Sunny Acorn' });
   await game.do(async (g, secret) => {
     await g.services.net.call('DELETE /v1/account', { body: { password: secret } });
     await g.stores.session.getState().refresh();
   }, password);
   await game.do((g, playerId) => {
-    const kid = { playerId, nickname: 'Sunny Pocket' };
+    const kid = { playerId, nickname: 'Sunny Acorn' };
     const one: ApprovalInfo = { id: 'a1', kind: 'friend', kid, title: '', detail: '', createdAt: 0 };
     g.stores.session.setState({ approvals: [one] });
   }, id);
   await isSeen(game, /This account ends on/);
   await isSeen(game, '1 question for you');
-  await isSeen(game, 'From Sunny Pocket');
+  await isSeen(game, 'From Sunny Acorn');
   await game.picture('ending', { also: ['small', 'tablet'] });
   await at(game, 'news-ending').click();
   await game.at('account');

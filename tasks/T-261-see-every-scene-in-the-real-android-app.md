@@ -1,0 +1,43 @@
+---
+id: T-261
+title: See every scene and every screen in the real Android app, on a machine of GitHub
+phase: 2
+tier: opus
+size: M
+area: tools
+status: taken
+since: 2026-12-30 03:15
+by: 2026-12-30-a
+needs: []
+files: [apps/mobile/src/debug/parade.ts (new), apps/mobile/src/debug/controls.ts, tools/parade.mjs (new), tools/look.mjs, tools/test/look.test.ts, .github/workflows/look.yml, docs/TESTING.md]
+verify: npx vitest run --project tools look && npm run typecheck -- mobile
+parts: []
+---
+
+## Goal
+The browser draws with the same 3D engine as the phone, but not through the same door: on a phone every material, picture and text goes through Java or Objective-C. The first native pictures showed grey sheets where light should be, and nobody had noticed
+it in the browser (T-176). Until now the machines of GitHub show us only the first scene of the real app. After this task one command shows all of them:
+
+`npm run look -- phone -g "garden|encounter"`: eight minutes later the pictures lie in `.shots/phone/`.
+
+## How it works
+- The slow part of a native build is Java and C++. They rarely change. So the last app of "Native apps" (`mirabrilla-android`) gets a new JavaScript bundle, is signed again with a key made up on the spot, and starts on the emulator.
+- The bundle has the test controls (`EXPO_PUBLIC_HARNESS=1`) and a list (`EXPO_PUBLIC_PARADE`). The app shows itself: it opens one scene after the other, says in the log `PARADE photo <name>` and waits a few seconds.
+- `tools/parade.mjs` reads the log, takes the pictures, and collects what the engine and the app complained about.
+
+## Steps
+1. `apps/mobile/src/debug/parade.ts`: the scenes of `e2e/stage.spec.ts`, the garden, the glow-up, the photo and the screens that work without a server.
+2. `tools/parade.mjs --pack` (bundle, exchange, sign) and `--play` (install, start, take pictures).
+3. `look.yml`: a wish for the file `phone` goes to a job with an emulator, all others to the browser as before.
+4. One line in `docs/TESTING.md`.
+5. Look at every picture beside the one of the browser. What is different becomes a task or a line in the task of its owner.
+
+## Easy to get wrong
+- Pictures and models of the app are resources of the package, and the exchange leaves them as they are. What was drawn after the last `[native]` build is missing in the parade
+- `EXPO_PUBLIC_*` are constants of the bundle. A store build contains neither the parade nor the controls, `tools/native-privacy.mjs` and T-099 look for `__game`
+
+## Done when
+- [ ] One command brings back pictures of all kinds of scenes from the real Android app
+- [ ] Every picture was compared with the browser, and every difference is written down
+
+## Where it stands
