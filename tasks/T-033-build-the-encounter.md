@@ -218,6 +218,8 @@ trick, which is the best moment of this screen. The finished change with its pro
 - **As long as the model of somebody is not on the phone, the painted friend sits in the 3D scenery** (`useModelMissing` in `src/meet/`, `painted` of the encounter scene). The stage puts an egg there, and nobody can tell how an egg feels.
   It happens on a new phone that is taken for a walk at once: the packs of its friends arrive one after the other. The real one takes over as soon as it is there, but not in the light of the true colours and not when somebody wanders off: a
   cue is given once, and whoever comes later would stand there grey while its name is shown (tried). No door into the real room meanwhile, there only the model could stand
+- **A camera that has lost its way says so after the game or the ribbon, not in the middle of it** (`plays` in `Meeting.tsx`). "Where are we? Show me the floor once more." pushed the glass down under the finger, on 320 x 568 from 304 to
+  195 points, and two Wicks spoke at once. One hand holds the phone and the other one draws, so the camera loses the floor again and again. The test is in `e2e/room.spec.ts`
 - **The tests with the 3D picture walk before it comes** (`meet` in the spec), because it makes every note slow, **and the time stops by itself when the name appears** (`stopTimeAt`): a busy machine answers seconds later. `takeTime(game, 8)`
   would do it too, but then each of them takes half a minute more, and the hearts are gone before the picture
 

@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, {
-  cancelAnimation,
   Easing,
   useAnimatedStyle,
   useSharedValue,
@@ -34,7 +33,9 @@ export function Example({ side }: { side: number }) {
       withSequence(withDelay(SOON_MS, move(1)), withDelay(STAYS_MS, move(0)), withDelay(AWAY_MS, move(0))),
       calm ? 1 : -1,
     );
-    return () => cancelAnimation(here);
+    return () => {
+      here.value = 0;
+    };
   }, [calm, here]);
   const rise = calm ? 0 : side * 0.12;
   const look = useAnimatedStyle(() => ({

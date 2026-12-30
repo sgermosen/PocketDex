@@ -1,9 +1,9 @@
 /** The real room: everything that is asked before it opens, everybody who stands in it, and the way back. The room is painted, the engine is real. */
 import { content } from '@game/content';
-import { effectOn } from '@game/core';
+import { ELEMENTS, effectOn } from '@game/core';
 import type { PretendRoom } from '../apps/mobile/src/services/harness/room.ts';
 import { largeLetters } from './support/evening.ts';
-import type { Game } from './support/game.ts';
+import type { Game, Size } from './support/game.ts';
 import { expect, PATIENCE, test } from './support/game.ts';
 import { drawRibbon, goOn, stopTime } from './support/meet.ts';
 import { listen } from './support/voice.ts';
@@ -569,9 +569,16 @@ test('the own globe stands on the kitchen table, with the real streets in it', a
 });
 
 const WHO = 'snoozle';
+interface Meeting {
+  stage?: boolean;
+  around?: Partial<PretendRoom>;
+  size?: Size;
+  /** It has what it needed already, and only its ribbon is missing. */
+  ribbon?: boolean;
+}
 /** Out together, and somebody sits in the Mist right in front of the family. */
-async function meet(game: Game, { stage = true, around = {} as Partial<PretendRoom> } = {}): Promise<void> {
-  await game.open({ age: 'kid', stage });
+async function meet(game: Game, { stage = true, around = {}, ribbon = false, ...rest }: Meeting = {}): Promise<void> {
+  await game.open({ age: 'kid', stage, ...rest });
   await game.do((g, change) => g.room({ support: 'full', ...change }), around);
   await game.do(async (g) => {
     g.run({ type: 'flag', key: 'tip:map', value: 1 });
@@ -579,9 +586,21 @@ async function meet(game: Game, { stage = true, around = {} as Partial<PretendRo
     await g.move('steps');
   });
   await stopTime(game);
-  await game.do((g, id) => {
-    g.run({ type: 'purify.start', from: { kind: 'personal', id: g.call(id) }, mode: 'steps' });
-  }, WHO);
+  const who = content.speciesById.get(WHO)!;
+  const soft = ELEMENTS.filter((one) => effectOn(one, who) === 'soft');
+  await game.do(
+    (g, { id, mood, soft, ribbon }) => {
+      const now = () => g.stores.game.getState().player.encounter!;
+      g.run({ type: 'purify.start', from: { kind: 'personal', id: g.call(id) }, mode: 'steps' });
+      if (!ribbon) return;
+      g.run({ type: 'purify.feeling', guess: mood });
+      while (now().phase === 'soothe') {
+        const charm = now().charms.find((one) => soft.includes(one)) ?? now().charms[0]!;
+        g.run({ type: 'purify.round', charm, score: 1 });
+      }
+    },
+    { id: WHO, mood: who.mood, soft, ribbon },
+  );
   await game.at('encounter');
 }
 const encounterDoor = (game: Game) => game.page.getByTestId('encounter-room');
@@ -652,6 +671,27 @@ test('a meeting in the own room, from the Mist to the true colours', async ({ ga
   await game.at('globe');
   await expect(leaveRoom(game)).toBeHidden();
   expect((await game.state()).player.album[WHO]).toMatchObject({ purified: 1 });
+});
+
+// one hand holds the phone and the other one draws: the camera loses sight of the floor again and again
+test('a camera that has lost its way moves no glass under a finger, and Wick says it afterwards', async ({ game }) => {
+  test.setTimeout(300_000);
+  await meet(game, { ribbon: true, size: 'small' });
+  await game.do((g) => g.quality('low'));
+  await encounterDoor(game).click();
+  await allClear(game);
+  await goOn(game);
+  await expect(part(game, 'ribbon-glass')).toBeVisible();
+  await expect(signs(game), 'the floor has been explained').toBeHidden({ timeout: 15_000 * PATIENCE });
+  await game.page.waitForTimeout(1_500);
+  const before = await part(game, 'ribbon-glass').boundingBox();
+
+  await game.do((g) => g.room({ sight: 'bare' }));
+  await game.page.waitForTimeout(8_000);
+  await expect(signs(game)).toBeHidden();
+  expect(await part(game, 'ribbon-glass').boundingBox()).toEqual(before);
+  await drawRibbon(game, content.speciesById.get(WHO)!.seal);
+  await says(game, 'Where are we?');
 });
 
 test('without the camera the meeting goes on, and the way back closes the camera first', async ({ game }) => {
