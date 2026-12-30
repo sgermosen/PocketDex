@@ -81,6 +81,7 @@ export function GardenFriend({
   const [show] = useState(createTimeline);
   const [here, setHere] = useState(false);
   const shown = useRef(false);
+  const fades = useRef(false);
 
   const appear = (): void => {
     if (shown.current) return;
@@ -103,8 +104,9 @@ export function GardenFriend({
 
   useEffect(() => {
     let left = PATIENCE_S;
-    let fading = false;
-    if (!leaves && shown.current) seen.go(1, 0.5);
+    // it was nearly gone, and may stay after all
+    if (!leaves && fades.current) seen.go(1, 0.5);
+    fades.current = false;
     return loop.onFrame(({ dt }) => {
       seen.step(dt);
       show.step(dt);
@@ -113,14 +115,14 @@ export function GardenFriend({
         if (left <= 0) latest.current();
       }
       if (!leaves || !gate) return;
-      const at = castMember(uid)?.pilot.at;
-      if (!fading && at && Math.hypot(at.x - gate.x, at.z - gate.z) < 0.7) {
-        fading = true;
-        seen.go(0, 0.8);
-      } else if (fading && seen.value === 0) {
-        fading = false;
-        onGone(uid);
+      if (fades.current) {
+        if (seen.value === 0) onGone(uid);
+        return;
       }
+      const at = castMember(uid)?.pilot.at;
+      if (!at || Math.hypot(at.x - gate.x, at.z - gate.z) > 0.7) return;
+      fades.current = true;
+      seen.go(0, 0.8);
     });
   }, [uid, leaves, gate, seen, show, onGone]);
 

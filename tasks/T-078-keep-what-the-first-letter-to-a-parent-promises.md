@@ -84,6 +84,8 @@ Decisions, each with its reason:
 - **Somebody unconfirmed who has asked for the deletion belongs to `deleteDue`, not to `forgetUnconfirmed`:** the letter of the deletion names a later day and says *"until then you can change your mind"*.
   "Keep my account" then sends a new link with 14 new days, otherwise the answer would be a silent deletion within the hour.
 - **"The others keep everything" counts only grown-ups with a confirmed address** (where that is required): the letter to a parent who leaves must not promise it when the second one is forgotten before.
+- **What stays of that:** when the last confirmed parent goes while a second one still has days left, only the own part is erased, although the first letter said "everything". The children keep their things
+  for the rest of those 14 days, because deleting them under a grown-up who is really there could never be repaired, and the last letter says what has happened. Whether that grown-up counts is question L17.
 - **No letter for `delete_after = 0`:** `infra/backup/forget.sql` marks with it who had left before a backup was restored. They got their letter, or were told that we do not write again.
 - **The receipts of a grown-up who leaves alone are erased, too** (`orders.receipt_enc`): the letter says "without any link to you", and until now only the last one took them along.
 - **Letters that an account can cause again and again are limited** to four an hour and eight a day (first letter, deletion), because its address may be a stranger's who was promised that we do not write

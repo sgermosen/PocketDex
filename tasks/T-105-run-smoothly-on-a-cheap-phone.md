@@ -22,6 +22,7 @@ In most families the child gets the old phone. Everything was built and looked a
 
 ## What is there already
 - Three levels `low`, `normal`, `high`: shadow, bloom, particles, `lively` (figures that move), `fps`. The battery saver lowers them (30 pictures a second). Every start begins with `normal`; `createMeter` looks at 150 frames, takes the slowest tenth, and changes the level **once** (T-029 calls it at last)
+- It counts only while the globe or the garden is open and in front and nothing is being loaded or built (`useMeter(running, undisturbed)`), and warms up again after every model that arrives. Before the handshake nobody is out yet, so the first answer may be a level too high: step 5 repairs that
 - **`viewM` is written down for each level and used by nobody:** `work.ts` calls `mapModelSteps` without `maxTriangles` and `detailM`, so the cheapest phone gets the same 150,000 triangles of houses and trees as the best one
 - **`buildGlobeMap`** runs in one go, on the thread that also answers the fingers, at every start and whenever the globe is placed (`mapOf` in `state/world/store.ts`). The test allows two seconds for the largest globe on a fast computer; the JavaScript of a cheap phone is many times slower
 - `mapModelSteps`: the pattern for work in slices of a few milliseconds

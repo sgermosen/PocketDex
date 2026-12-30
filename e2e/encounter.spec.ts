@@ -1,6 +1,6 @@
 /**
  * A whole meeting, from the Mist to the true colours, and every way out of it. The globe opens the screen by itself as soon as the
- * rules know an encounter. Everything is done without the 3D picture; the last two tests take the pictures with it.
+ * rules know an encounter. Everything is done without the 3D picture; the last tests only take the pictures with it.
  */
 import { content } from '@game/content';
 import type { AgeBand, ElementId, MoodId, PersonalSpawn, Profile, SpeciesId } from '@game/core';
@@ -380,34 +380,42 @@ test('somebody who is known already has a present instead of the question', asyn
   await game.picture('card-again', { also: ['small'] });
 });
 
-test('with the 3D picture: the Mist, and the face in it', async ({ game }) => {
+// one test for each: on a machine without a graphics card the scenery alone needs a minute
+test.describe('with the 3D picture', () => {
   test.setTimeout(160_000);
-  await meet(game, { stage: true, stopped: true });
-  await game.settled(4_000);
-  await game.picture('stage-meet', { languages: ['en'] });
-  await part(game, 'encounter-on').click();
-  await game.settled(4_000);
-  await game.picture('stage-feel', { languages: ['es'] });
-  await part(game, 'feeling-sleepy').click();
-  await goOn(game);
-  await expect(part(game, 'charm-table')).toBeVisible();
-  await game.settled(4_000);
-  await game.picture('stage-soothe', { languages: ['en'] });
-});
 
-test('with the 3D picture: the ribbon, the colours and the card', async ({ game }) => {
-  test.setTimeout(160_000);
-  await meetAt(game, 'ribbon', { stage: true });
-  await expect(part(game, 'ribbon-glass')).toBeVisible();
-  await game.settled(4_000);
-  await game.picture('stage-ribbon', { languages: ['en'] });
-  await drawRibbon(game, known('snoozle').seal);
-  await expect(part(game, 'encounter-name')).toBeVisible({ timeout: 30_000 });
-  await stopTime(game);
-  await game.picture('stage-true-colours', { languages: ['es'] });
-  await goOn(game);
-  await part(game, 'encounter-on').click();
-  await expect(part(game, 'encounter-card')).toBeVisible();
-  await game.settled(4_000);
-  await game.picture('stage-card');
+  test('the Mist, and the face in it', async ({ game }) => {
+    await meet(game, { stage: true, stopped: true });
+    await game.settled(4_000);
+    await game.picture('stage-meet', { languages: ['en'] });
+    await part(game, 'encounter-on').click();
+    await game.settled(4_000);
+    await game.picture('stage-feel', { languages: ['es'] });
+  });
+
+  test('what it needs', async ({ game }) => {
+    await meetAt(game, 'soothe', { stage: true, age: 'little' });
+    await expect(part(game, 'charm-table')).toBeVisible();
+    await game.settled(4_000);
+    await game.picture('stage-soothe', { languages: ['en'] });
+  });
+
+  test('the ribbon, and the colours', async ({ game }) => {
+    await meetAt(game, 'ribbon', { stage: true });
+    await expect(part(game, 'ribbon-glass')).toBeVisible();
+    await game.settled(4_000);
+    await game.picture('stage-ribbon', { languages: ['en'] });
+    await drawRibbon(game, known('snoozle').seal);
+    await expect(part(game, 'encounter-name')).toBeVisible({ timeout: 40_000 });
+    await stopTime(game);
+    await game.picture('stage-true-colours', { languages: ['es'] });
+  });
+
+  test('the card', async ({ game }) => {
+    await meetAt(game, 'ribbon', { stage: true });
+    await drawRibbon(game, known('snoozle').seal);
+    await expect(part(game, 'encounter-card')).toBeVisible({ timeout: 60_000 });
+    await game.settled(4_000);
+    await game.picture('stage-card');
+  });
 });

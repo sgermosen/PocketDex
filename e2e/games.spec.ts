@@ -9,28 +9,24 @@ import { expect, SIZES, test } from './support/game.ts';
 import type { Played } from './support/games.ts';
 import { holdTime, pass, play } from './support/games.ts';
 
-const WAYS = {
-  gesture: {},
-  big: { bigButtons: true },
-  calm: { calmMotion: true },
-} as const;
-type Way = keyof typeof WAYS;
+/** In every way the first size is played to the end. The others are left in the middle, which has to be possible at any time. */
+const WAYS: Record<Way, { title: string; settings: object; sizes: readonly Size[] }> = {
+  gesture: { title: 'with a gesture', settings: {}, sizes: ['phone', 'small', 'tablet'] },
+  big: { title: 'with big buttons', settings: { bigButtons: true }, sizes: ['phone', 'small'] },
+  calm: { title: 'in calm motion', settings: { calmMotion: true }, sizes: ['phone', 'small'] },
+};
+type Way = 'gesture' | 'big' | 'calm';
 const moods = Object.keys(MINI_GAMES) as MoodId[];
 /** In calm motion these are played like with big buttons: nothing flies and nothing closes in. */
 const STILL: readonly MiniGameId[] = ['tippy-tap', 'tickle-bubbles'];
 
 async function start(game: Game, mood: MoodId, way: Way = 'gesture'): Promise<Played> {
-  await game.do((g, change) => g.stores.device.getState().change(change), {
-    bigButtons: false,
-    calmMotion: false,
-    ...WAYS[way],
-  });
+  await game.do((g, settings) => g.stores.device.getState().change(settings), WAYS[way].settings);
   const id = MINI_GAMES[mood];
   await game.do((g, page) => g.nav.push('gallery', { page }), `games/${id}`);
-  await expect(async () => {
-    await pass(game, 0.1);
-    expect(await game.page.getByTestId('game-glass').isVisible()).toBe(true);
-  }).toPass({ intervals: [0] });
+  const glass = game.page.getByTestId('game-glass');
+  for (let i = 0; i < 40 && !(await glass.isVisible()); i++) await pass(game, 0.1);
+  await expect(glass).toBeVisible();
   // everything has come in, and nothing has happened yet
   await pass(game, 0.6);
   return {
@@ -47,38 +43,29 @@ async function score(game: Game): Promise<number> {
   return Number(await game.page.getByTestId('game-score').textContent());
 }
 
-/** Played to the end once with a gesture and once with big buttons. The others are left in the middle, which has to be possible at any time. */
-const ROUNDS: ReadonlyArray<{ size: Size; way: Way; whole?: true }> = [
-  { size: 'phone', way: 'gesture', whole: true },
-  { size: 'phone', way: 'big', whole: true },
-  { size: 'phone', way: 'calm' },
-  { size: 'small', way: 'gesture' },
-  { size: 'small', way: 'big' },
-  { size: 'small', way: 'calm' },
-  { size: 'tablet', way: 'gesture' },
-];
-
-for (const mood of moods) {
-  const id = MINI_GAMES[mood];
-  test(`${id} helps a ${mood} friend, in every way to play`, async ({ game }) => {
-    test.setTimeout(170_000);
-    await game.open({ age: 'kid' });
-    await holdTime(game);
-    for (const { size, way, whole } of ROUNDS) {
-      const name = `${id}-${size}-${way}`;
-      await game.page.setViewportSize(SIZES[size]);
-      const played = await start(game, mood, way);
-      await game.picture(`${name}-begins`, { languages: [size === 'small' ? 'es' : 'en'] });
-      for await (const moment of play(game, played)) {
-        await game.picture(`${name}-${moment}`);
-        if (moment === 'plays' && !whole) break;
+for (const mood of moods)
+  for (const [way, { title, sizes }] of Object.entries(WAYS) as Array<[Way, (typeof WAYS)[Way]]>) {
+    const id = MINI_GAMES[mood];
+    test(`${id} ${title}`, async ({ game }) => {
+      test.setTimeout(120_000);
+      await game.open({ age: 'kid' });
+      await holdTime(game);
+      for (const size of sizes) {
+        const picture = (moment: string, languages?: Array<'en' | 'es'>) =>
+          game.picture([`${id}-${way}-${moment}`, size].filter((part) => part !== 'phone').join('.'), { languages });
+        await game.page.setViewportSize(SIZES[size]);
+        const played = await start(game, mood, way);
+        await picture('begins', [size === 'small' ? 'es' : 'en']);
+        for await (const moment of play(game, played)) {
+          await picture(moment);
+          if (moment === 'plays' && size !== sizes[0]) break;
+        }
+        await game.page.mouse.up();
+        if (size === sizes[0]) expect(await score(game)).toBeGreaterThanOrEqual(0.8);
+        await leave(game);
       }
-      await game.page.mouse.up();
-      if (whole) expect(await score(game), name).toBeGreaterThanOrEqual(0.8);
-      await leave(game);
-    }
-  });
-}
+    });
+  }
 
 test('a child who only looks is not hurried, and the game goes away by itself', async ({ game }) => {
   await game.open({ age: 'kid' });

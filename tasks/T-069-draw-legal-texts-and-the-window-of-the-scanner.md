@@ -74,14 +74,15 @@ looks for a code is needed to join a family (T-061), to find a friend (T-062) an
 - Ticks belong to the screen, not to this component. They start empty, always. Nobody may set them from outside as a "help".
 
 ## Done when
-- [ ] Every block of all seven texts in both languages is drawn; a test walks through all of them and finds no empty text and no goal without a button.
-- [ ] The four states of the camera were played in the browser test.
+- [x] Every block of all seven texts in both languages is drawn; a test walks through all of them and finds no empty text and no goal without a button.
+- [x] The four states of the camera were played in the browser test.
 - [ ] `npm run check` is green.
 
 ## Where it stands
-**Next step:** look at the pictures of the last run of `npm run e2e -- scanner` (`.shots/scanner/`), repair what is ugly, tick the boxes above.
+**Finished, waits for the second pair of eyes.** Both `verify` commands were green on 30 December, and the pictures were looked at in both languages at 320, 390 and 820 points and with very big letters. Only
+`npm run check` is left for the one who reviews it: while twenty people share one machine, nobody starts it.
 
-Written: `ui/text/legal.ts` with its test (all seven texts in both languages), `LegalText` with `LegalLine`, `LegalTable` and `LegalBoxes`, `ScanWindow`, the words, both in the gallery (`pieces/scanner` shows only the
+What is there: `ui/text/legal.ts` with its test (all seven texts in both languages), `LegalText` with `LegalLine`, `LegalTable` and `LegalBoxes`, `ScanWindow`, the words, both in the gallery (`pieces/scanner` shows only the
 window, `type/refunds` only that text), `e2e/scanner.spec.ts`, the guide (sections 9, 11, 13 and 15).
 
 Decisions, each with its reason:

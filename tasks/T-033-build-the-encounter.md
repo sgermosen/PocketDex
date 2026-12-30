@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-29 23:03
 by: 2026-12-29-a
 needs: [T-021, T-047]
-files: [apps/mobile/src/features/encounter/* (new), apps/mobile/src/meet/* (new), apps/mobile/src/features/index.ts, apps/mobile/test/features/encounter.test.ts (new), apps/mobile/test/meet/* (new), packages/i18n/src/en/encounter.ts, packages/i18n/src/es/encounter.ts, apps/mobile/src/games/* (new), e2e/encounter.spec.ts (new), e2e/support/meet.ts (new)]
+files: [apps/mobile/src/features/encounter/* (new), apps/mobile/src/meet/* (new), apps/mobile/src/features/index.ts, apps/mobile/test/features/encounter.test.ts (new), apps/mobile/test/meet/* (new), packages/i18n/src/en/encounter.ts, packages/i18n/src/es/encounter.ts, apps/mobile/src/games/* (new), e2e/encounter.spec.ts (new), e2e/support/meet.ts (new), docs/legal/RELEASE_CHECKLIST.md, docs/COMPLIANCE.md]
 verify: npx vitest run --project mobile features/encounter test/meet && npm run e2e -- encounter
 parts: [screens/encounter, texts/encounter]
 ---
@@ -89,6 +89,8 @@ should talk while they do it. Nothing depends on luck, and nothing can be lost.
 ## Seen from outside
 Looked at by somebody who builds nothing here (30 December, 00:05 UTC). Both are repaired: the label has its own row below the name, was tried with the longest names and texts in both languages on all sizes, and stays inside of the
 seam. The card has soft edges: when it has to scroll, its last line fades out. That only happens on 320 x 568 with the longest texts, and half of the button is still there to be touched.
+
+- [ ] The encounter asks people to stand still like the globe does (`calm` of the world store): then the mark (G24) goes from row 9.2 of `docs/legal/RELEASE_CHECKLIST.md`, and G24 in `docs/COMPLIANCE.md` is done
 
 ## Where it stands
 **Works:** the whole meeting can be played from the Mist to the card, with and without the 3D picture, and the globe opens it by itself. `src/meet/` with all its pieces (the welcome uses them too), all texts in both languages,

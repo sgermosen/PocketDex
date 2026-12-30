@@ -102,10 +102,11 @@ measure in `breathing.ts`, `strings.ts`, `dance-floor.ts`, `nursery.ts`, `sky.ts
 languages. `test/games/` plays every rule with a perfect hand, with nobody and with small mistakes, and measures the layouts on six screens (`rooms.ts`), each alone and inside of a meeting. Toys grow with the room on a tablet.
 All eight were looked at on 320, 390 and 820 points, normal, big and calm, in both languages, in a real meeting and over the 3D stage.
 
-**Missing:** `e2e/games.spec.ts`.
+`e2e/games.spec.ts` plays every game in the browser with a gesture, with big buttons and in calm motion, on three sizes, with the hands and the held time of `e2e/support/games.ts`.
 
-**Next step:** `e2e/support/games.ts` (time that passes only when the test says so, and a hand for every game), then `e2e/games.spec.ts` with all eight, normal and with big buttons, and their pictures.
-`e2e/zz-games-look.spec.ts` only takes pictures while the games are built; it is deleted at the end.
+**Missing:** the last full run of `e2e/games.spec.ts` with a look at every picture, then `npm run check`.
+
+**Next step:** `npm run e2e -- games`, look at `.shots/games/`, repair what is not beautiful. `e2e/zz-games-look.spec.ts` was only for pictures while the games were built: delete it.
 
 ### Decisions
 - **One clock for the picture and for the rules.** It runs on the UI thread, counts frames of at most 100 ms and tells the same milliseconds to the model. What moves is drawn as a function of this clock
@@ -145,3 +146,6 @@ All eight were looked at on 320, 390 and 820 points, normal, big and calm, in bo
 - **big-breaths:** where the room is low the word lies on the paper of the lantern instead of hanging below it, and the light flows behind the word
 - **Calm motion:** feet lift only a quarter, and what bursts lights up and fades instead of flying
 - **A sentence of Wick has at most two lines** on 320 points, in both languages, and no last word stands alone
+- **statue** hides behind a Mist of 1 instead of 0.9: with less the edge of the painted friend shone through, and the two eyes promise that nobody can be seen
+- **The browser test holds the time.** The games count drawn frames, and a busy computer draws few of them, so a hand that plays in real time would sometimes fail. `holdTime` stops the clock of the page, `pass` lets it run in exact
+  portions, and the real mouse plays in between. The hands watch what is shown (`game-shows-<n>`) and repeat it like a child, so they also work in a real meeting, where nobody knows the seed
