@@ -93,9 +93,8 @@ export class Sync {
       if (results.some((r) => !r.ok)) replace = true;
 
       const now = this.base.clock.now();
-      // a phone that sends an old queue in several parts still needs the seeds of the days it is talking about
       const before = row.state;
-      await this.players.refreshSeeds(t, row, request.commands.length ? row.guard.at : Math.max(now, row.guard.at));
+      await this.players.refreshSeeds(t, row);
       if (row.state !== before) replace = true;
       if (fresh.length || row.changed || row.liveVersion !== this.live.version) {
         row.liveVersion = this.live.version;

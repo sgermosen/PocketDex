@@ -61,8 +61,12 @@ They stand in the shell or in `apps/admin/.env`. Everybody can read them in the 
 ## The walk
 
 `npm run walk` opens every page in two designs and three sizes, and then does the work of a day: the first visit, a gift that needs a second
-person, a refund, a new festival. It fails when the browser reports an error, when text is cut off or hard to read, when a field has no
-name, or when something is wider than the window. Pictures of all pages are in `.shots/` afterwards: look at them after every visible change.
+person, a refund, a new festival. It fails when the browser reports an error or a file does not arrive, when text is cut off or hard to read,
+when a field, a column or a link cannot be recognised without seeing it, or when something is wider than the window. Pictures of all pages are
+in `.shots/` afterwards: look at them after every visible change.
+
+A line with `ERR_NETWORK_CHANGED` is not about the console: something else on your computer, such as a container, has changed the network
+in this moment. Run that part again.
 
 ```bash
 npm run walk -w @game/admin -- --only team     # only what has "team" in its name

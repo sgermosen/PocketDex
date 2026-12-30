@@ -24,14 +24,14 @@ export const festival: FestivalText = {
   creatures: {
     // ------------------------------------------------------------ what do we say?
     pleasket: {
-      moment: 'Nació en el mercado, de una cereza de regalo. "¿Cómo se dice?", preguntó una persona adulta. La respuesta fue: "¡Más!".',
+      moment: 'Nació en el mercado, de una cereza de regalo. "¿Cómo se dice?", preguntó alguien. La respuesta fue: "¡Más!".',
       mischief: 'Se planta delante de cada puesto y pone su mejor cara de canasta vacía.',
       gift: 'Pide por ti cuando te da vergüenza pedir. Y hasta dice "por favor".',
       askTogether: '¿Cuáles son las palabras mágicas de nuestra casa?',
       trick: '¡Más, más, más!',
     },
     thanket: {
-      moment: 'Nació el día en que un "gracias" salió solito, sin ningún "¿cómo se dice?", y una persona adulta tuvo que sentarse un momento.',
+      moment: 'Nació el día en que un "gracias" salió solito, sin ningún "¿cómo se dice?", y alguien grande tuvo que sentarse un momento.',
       mischief: 'Le da las gracias a todo: al autobús, a la lluvia, al calcetín y al otro calcetín.',
       gift: 'Encuentra esa cosita buena que hiciste hoy y que nadie vio, y te da las gracias.',
       askTogether: '¿Quién se quedaría con la boca abierta si le diéramos las gracias?',

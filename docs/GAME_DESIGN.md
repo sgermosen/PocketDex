@@ -239,7 +239,8 @@ skipped.
 
 Two hundred model families play for 60 days with the real rules and the real content: three outings a week, every day, weekends only,
 rainy weeks, two children, a four-year-old, gentle mode, and three kinds that pay as much as the usual monthly cap allows. They live in
-`packages/content/test/family`, are not very clever and not very lucky, and start on any day of the year.
+`packages/content/test/family`, are not very clever and not very lucky, and start on any day of the year. With `-- --globe <id>` or
+`-- --festival <id>` the same families look at one globe or one festival, step by step.
 
 | Measure | Target | Who is asked |
 |---|---|---|

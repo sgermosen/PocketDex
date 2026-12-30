@@ -4,13 +4,14 @@
  * - Sayings, some of them bent: "en un abrir y cerrar de ojos", "árbol que nace torcido, jamás su tronco endereza", "le entra
  *   por un oído" (and does not come out of the other one), "manos a la obra". Change the sentence and the joke is gone.
  * - For a photo, America says "queso" and Spain says "patata". This family comes from both sides.
+ * - "Mesa larga" is what a family needs when everybody comes. The name needs no "juntos", which leaves out two girls.
  */
 import type { FestivalText } from '../translate.ts';
 
 export const festival: FestivalText = {
-  name: 'Días de Estar Juntos',
+  name: 'Días de Mesa Larga',
   tagline: 'Aquí cabe toda tu gente',
-  description: 'Mesas largas, historias viejas y la última foto. Bueno, una más. Dos semanas para abuelas, hermanitos, tíos, vecinas y toda la gente a la que llamas familia.',
+  description: 'Sillas prestadas, historias viejas y la última foto. Bueno, una más. Dos semanas para abuelas, hermanitos, tíos, vecinas y toda la gente a la que llamas familia.',
   quests: {
     'td-1': { title: '¡Júntense más, que no caben!', text: 'Haz 2 cosas con alguien que quieres. Siempre hay quien cierra los ojos, y no pasa nada.' },
     'td-2': { title: 'Manda quien va más despacio', text: 'Sal de paseo, bien despacito. Hay tiempo para cada caracol.' },
@@ -28,11 +29,13 @@ export const festival: FestivalText = {
       trick: 'Uno, dos y... ¡flash!',
     },
     allofuss: {
-      moment: 'Nació de la foto torcida, esa que tiene un dedo en la esquina. Es la única en la que salimos todos.',
+      // foto + torcida
+      name: 'Fotorcida',
+      moment: 'Nació de la foto torcida, esa que tiene un dedo en la esquina. Es la única en la que sale toda la familia.',
       mischief: 'Lo enderezan y se vuelve a torcer. Foto que nace torcida, jamás se endereza.',
       gift: 'Guarda un marquito vacío para quien llegue después.',
       askTogether: '¿Quién no puede faltar en nuestra foto?',
-      trick: '¡Cabemos todos!',
+      trick: '¡Cabe todo el mundo!',
     },
     // ------------------------------------------------------------ somebody far away
     grandear: {
@@ -44,6 +47,8 @@ export const festival: FestivalText = {
     },
     // ------------------------------------------------------------ the big hug
     hugloo: {
+      // abrigo + iglú, with an abrazo inside
+      name: 'Abriglú',
       moment: 'Nació en medio de un abrazo de toda la familia, ahí donde la persona más pequeña solo ve suéteres.',
       mischief: 'Se le hacen nudo las mangas y ya no sabe de quién es cada brazo.',
       gift: 'Primero pregunta. Después abraza. Y nunca suelta antes que tú.',

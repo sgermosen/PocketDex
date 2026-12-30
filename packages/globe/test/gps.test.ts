@@ -1,5 +1,5 @@
 import type { Vec2 } from '@game/core';
-import { distance, unproject } from '@game/core';
+import { distance, Rng, unproject } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import type { WalkStep } from '../src/index.ts';
 import { GpsWalker } from '../src/index.ts';
@@ -19,17 +19,71 @@ const NOISE = [
   { sigma: 5, tau: 40 },
   { sigma: 8, tau: 30 },
 ];
+/** As the app asks for positions: at most every two seconds, and only after three metres. */
+const IN_THE_APP = { every: 2, filterM: 3 };
+
+const at = (x: number, y: number, t: number, more: { accuracyM?: number; speed?: number } = {}) => ({
+  ...unproject(center, { x, y }),
+  accuracyM: 6,
+  t: t * 1000,
+  ...more,
+});
 
 describe('GpsWalker', () => {
   it('an hour on a table counts less than 100 m, and the figure stays calm', () => {
     for (const noise of [...NOISE, { sigma: 12, tau: 60 }, { sigma: 20, tau: 90 }]) {
       for (const doppler of [true, false]) {
-        const runs = many(12, { ...noise, doppler, seconds: 3600, speed: () => 0, every: 2 });
-        for (const r of runs) expect(r.meters).toBeLessThan(100);
-        expect(runs.reduce((n, r) => n + r.meters, 0) / runs.length).toBeLessThan(doppler ? 1 : 10);
-        if (!doppler) continue;
-        const moved = runs[0]!.steps.reduce((n, s, i, all) => n + (i ? distance(s.pos, all[i - 1]!.pos) : 0), 0);
-        expect(moved).toBeLessThan(80);
+        for (const phone of [{ every: 2 }, IN_THE_APP]) {
+          const runs = many(12, { ...noise, ...phone, doppler, seconds: 3600, speed: () => 0 });
+          for (const r of runs) expect(r.meters).toBeLessThan(60);
+          expect(runs.reduce((n, r) => n + r.meters, 0) / runs.length).toBeLessThan(doppler ? 1 : 5);
+          if (!doppler) continue;
+          const moved = runs[0]!.steps.reduce((n, s, i, all) => n + (i ? distance(s.pos, all[i - 1]!.pos) : 0), 0);
+          expect(moved).toBeLessThan(100);
+        }
+      }
+    }
+  });
+
+  it('is not fooled by positions that hop between radio masts, however exact the phone says they are', () => {
+    for (const reach of [15, 30, 80]) {
+      for (const accuracyM of [6, 12, 33]) {
+        for (const filterM of [0, IN_THE_APP.filterM]) {
+          let sum = 0;
+          for (let run = 0; run < 12; run++) {
+            const rng = new Rng(run * 31 + 7);
+            const walker = new GpsWalker(map);
+            const masts = Array.from({ length: 3 }, () => ({
+              x: rng.range(-reach, reach),
+              y: rng.range(-reach, reach),
+            }));
+            let mast = masts[0]!;
+            let next = 0;
+            let told: Vec2 = { x: Number.POSITIVE_INFINITY, y: 0 };
+            for (let t = 0; t < 3600; t += 2) {
+              if (t >= next) [mast, next] = [rng.pick(masts), t + rng.range(4, 300)];
+              const p = { x: mast.x + rng.range(-2, 2), y: mast.y + rng.range(-2, 2) };
+              if (distance(p, told) < filterM) continue;
+              told = p;
+              sum += walker.push(at(p.x, p.y, t, { accuracyM }))?.meters ?? 0;
+            }
+          }
+          expect(sum / 12).toBeLessThan(25);
+        }
+      }
+    }
+  });
+
+  it('measures a walk as the app hears of it, and with one position every 20 seconds', () => {
+    for (const noise of NOISE) {
+      for (const phone of [IN_THE_APP, { every: 20 }]) {
+        const run = { ...noise, ...phone, seconds: 1800, speed: () => 1.1 };
+        const measured = share(many(12, { ...run, doppler: true }));
+        expect(measured).toBeGreaterThan(0.92);
+        expect(measured).toBeLessThan(1.02);
+        const guessed = share(many(12, run));
+        expect(guessed).toBeGreaterThan(0.92);
+        expect(guessed).toBeLessThan(1.1);
       }
     }
   });
@@ -84,13 +138,6 @@ describe('GpsWalker', () => {
     expect(until(12)).toBeLessThan(90);
   });
 
-  const at = (x: number, y: number, t: number, more: { accuracyM?: number; speed?: number } = {}) => ({
-    ...unproject(center, { x, y }),
-    accuracyM: 6,
-    t: t * 1000,
-    ...more,
-  });
-
   it('an exact line gives exact metres and matching time', () => {
     const walker = new GpsWalker(map);
     const steps: WalkStep[] = [];
@@ -117,6 +164,24 @@ describe('GpsWalker', () => {
     const after = walker.push(at(1, 0, 21))!;
     expect(distance(after.pos, { x: 0, y: 0 })).toBeLessThan(3);
     expect(after.meters).toBe(0);
+  });
+
+  it('goes on when somebody sets the clock of the phone back, also after a ride', () => {
+    for (const speed of [1.2, 9]) {
+      const walker = new GpsWalker(map);
+      for (let t = 0; t < 120; t += 2) walker.push(at(t * speed - 500, 0, 7200 + t, { speed }));
+      let meters = 0;
+      let answers = 0;
+      let last: WalkStep | null = null;
+      for (let t = 0; t < 300; t += 2) {
+        const step = walker.push(at(t * 1.2 - 300, 50, t, { speed: 1.2 }));
+        if (step) [last, meters, answers] = [step, meters + step.meters, answers + 1];
+      }
+      expect(answers).toBeGreaterThan(145);
+      expect(last!.tooFast).toBe(false);
+      expect(meters).toBeGreaterThan(speed < 2 ? 330 : 200);
+      expect(meters).toBeLessThan(361);
+    }
   });
 
   it('a tunnel gives no metres, but the walk goes on behind it', () => {

@@ -17,7 +17,7 @@ export const festival: FestivalText = {
   quests: {
     'km-1': { title: '¡Pero abrígate!', text: 'Sal de paseo. Sí, el abrigo va encima del disfraz. Sí, con gorro.' },
     'km-2': { title: 'Detrás de la máscara', text: 'Encuentra la debilidad 3 veces. Debajo del disfraz, todo el mundo tiene una.' },
-    'km-3': { title: '¿Te acuerdas de...?', text: 'Haz 3 cosas con alguien que quieres. Empiecen por una vieja historia de una persona muy querida.' },
+    'km-3': { title: '¿Te acuerdas de...?', text: 'Haz 3 cosas con alguien que quieres. Empiecen por una vieja historia de alguien que quieren mucho.' },
     'km-4': { title: 'Aguja, hilo y diez de la noche', text: 'Sube de nivel a tus Brumigos 3 veces. Puntada a puntada, va saliendo un tomate.' },
     'km-5': { title: 'La boina de siempre', text: 'Ayuda a 5 Brumigos del festival. Junto a la puerta cuelga otra vez la boina.' },
   },
@@ -49,6 +49,8 @@ export const festival: FestivalText = {
     },
     // ------------------------------------------------------------ remembering
     rememberet: {
+      // boina + abuelo
+      name: 'Boinabuelo',
       moment: 'Nació cuando la vieja boina del abuelo fue a parar a la cabeza más chiquita de la casa, y hubo risas y alguna lágrima, todo a la vez.',
       mischief: 'Se te resbala hasta los ojos y huele a caramelo de menta y a caja de herramientas.',
       gift: 'Vuelve a contar las historias de siempre, y por un ratito no falta nadie en la mesa.',

@@ -1,7 +1,7 @@
 /** The ordinary life of a queue: commands arrive once, twice, late, from two phones, or after a change of the game. */
 import { randomUUID } from 'node:crypto';
 import type { Command } from '@game/core';
-import { DEFAULT_LIVE, execute, HOUR, MINUTE } from '@game/core';
+import { BALANCE, DEFAULT_LIVE, dayKey, execute, HOUR, MAX_SLOTS, MINUTE, spawnWindow, wildAt } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { compareLedger } from '../../src/services/ledger.ts';
 import type { Phone } from '../support/phone.ts';
@@ -19,12 +19,14 @@ const walk = (meters: number, ms = 10 * MINUTE): Command => ({ type: 'walk', met
 const load = (phone: Phone) => phone.ok('GET /v1/player');
 
 describe('GET /v1/player', () => {
-  it('gives a new player with the seeds of the next days, the same for the whole family', async () => {
+  it('gives a new player with the seeds of the days around today, the same for the whole family', async () => {
     const parent = await world.parent();
     const kid = await world.kid(parent);
     const stranger = await world.parent();
     const [a, b, c] = await Promise.all([load(parent), load(kid), load(stranger)]);
-    expect(Object.keys(a.state.seeds).sort()).toEqual(['2027-03-09', '2027-03-10', '2027-03-11', '2027-03-12']);
+    const days = Object.keys(a.state.seeds).sort();
+    expect([days[0], days.at(-1)]).toEqual(['2027-03-02', '2027-03-12']);
+    expect(days).toHaveLength(BALANCE.limits.seedDays);
     expect(b.state.seeds).toEqual(a.state.seeds);
     expect(Object.values(c.state.seeds)).not.toEqual(Object.values(a.state.seeds));
     expect(a).toMatchObject({ state: { id: parent.id, guest: false }, live: DEFAULT_LIVE });
@@ -143,7 +145,7 @@ describe('POST /v1/player/sync', () => {
     expect(body.results.every((r) => r.ok)).toBe(true);
     const seeds = body.state!.seeds;
     const today = new Date(world.clock.now()).toISOString().slice(0, 10);
-    expect(Object.keys(seeds).sort()[1]).toBe(today);
+    expect(Object.keys(seeds).sort().at(-3)).toBe(today);
     // seeds that were given out once stay the same for ever
     const [day] = Object.keys(state.seeds).sort().slice(-1);
     const [stored] = await world.db.query<{ seed: number }>(
@@ -151,6 +153,38 @@ describe('POST /v1/player/sync', () => {
       [phone.id, day],
     );
     expect(stored!.seed).toBe(state.seeds[day!]);
+  });
+
+  it('still knows who was out there on the days without network when the phone comes back', async () => {
+    const phone = await world.parent();
+    const { rev, state } = await phone.play(starter());
+    const { content } = world.services.live;
+    const start = world.clock.now();
+    // the phone got the seeds of the next two days, so somebody is waiting there as well
+    const met: string[] = [];
+    const commands = [1, 2].flatMap((day) => {
+      const at = start + day * 24 * HOUR;
+      const window = spawnWindow(at);
+      const cells = Array.from({ length: MAX_SLOTS }, (_, slot) => wildAt(content, state, 0, slot, window, 0));
+      const spawn = cells.find((x) => x && content.speciesById.get(x.speciesId)!.rarity === 'common')!;
+      met.push(spawn.speciesId);
+      return phone.queue(
+        [
+          { type: 'outing.start', together: true },
+          { type: 'purify.start', from: { kind: 'wild', slot: spawn.slot, window, ring: 0 }, mode: 'steps' },
+          { type: 'purify.leave' },
+          { type: 'outing.end' },
+        ],
+        at,
+      );
+    });
+    world.clock.advance(6 * 24 * HOUR);
+    // the app says hello before it sends what has waited, and a part of the queue may still wait after the reply
+    const hello = await phone.sync(rev, []);
+    for (const { at } of commands) expect(hello.body.state!.seeds).toHaveProperty([dayKey({ now: at, tz: 0 })]);
+    const { body } = await phone.sync(0, commands);
+    expect(body.results).toEqual(commands.map(({ id }) => ({ id, ok: true })));
+    for (const id of met) expect(body.state!.album[id]?.seen).toBeGreaterThan(0);
   });
 
   it('uses the live settings of the server and tells the phone about a new version', async () => {

@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-30 01:00
+by: 2026-12-30-a
 needs: [T-021]
 files: [apps/mobile/src/ui/game/CosmeticPicture.tsx (new), apps/mobile/src/ui/icons/cosmetics.ts (new), apps/mobile/src/ui/icons/clothes.ts, apps/mobile/src/ui/index.ts, tools/cosmetic-pictures.ts (new), tools/bundle-assets.mjs, package.json, .github/workflows/assets.yml, apps/mobile/src/stage/globe/glass.ts (new), apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/scenes/TitleScene.tsx, apps/mobile/src/fx/ribbon-look.ts (new), apps/mobile/src/fx/RibbonStroke.tsx, apps/mobile/src/fx/star.ts, apps/mobile/src/fx/index.ts, apps/mobile/src/features/gallery/Gallery.tsx, apps/mobile/src/features/gallery/pages/Cosmetics.tsx (new), apps/mobile/src/features/gallery/pages/Effects.tsx, apps/mobile/test/ui/cosmetics.test.ts (new), e2e/cosmetics.spec.ts (new), docs/ARCHITECTURE.md, docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile ui/cosmetics && npm run assets:cosmetics && npm run e2e -- cosmetics
@@ -78,3 +80,6 @@ The game has 71 things to wear and to hold. Today a shelf with five hats would s
 - [ ] The five glasses and the seven ribbons were seen in the real scene and in the hand; calm mode stands still
 - [ ] A fresh copy without `npm run assets` shows the drawn icons and no errors
 - [ ] `npm run check` is green, and `docs/ARCHITECTURE.md` names `assets:cosmetics` where it explains how models and stickers are made
+
+## Where it stands
+Just started.

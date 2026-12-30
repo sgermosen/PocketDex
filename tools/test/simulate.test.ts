@@ -27,6 +27,8 @@ const child = (habit: string, number: number): Played => ({
       kind: 'walk' as const,
     })),
     firstGlowUp: 2,
+    stages: {},
+    quests: {},
     globes: { one: 22, two: 50 },
     tries: { a: 1, b: 1, c: 1, d: 1, e: 1, f: 1, g: 1, h: 2 },
     won: { a: 1, b: 1, c: 1, d: 1, e: 1, f: 1, g: 1, h: 1 },
@@ -119,10 +121,28 @@ describe('the simulator', () => {
     ).toEqual(['Who            How many', '-------------  --------', 'Mira           3', 'Somebody else  12']);
   });
 
-  it('refuses options that make no sense', () => {
-    const cli = fileURLToPath(new URL('../simulate.ts', import.meta.url));
-    const run = spawnSync(process.execPath, [cli, '--families=many'], { encoding: 'utf8' });
-    expect(run.status).toBe(1);
-    expect(run.stderr).toContain('--families must be a whole number from 1');
+  const cli = fileURLToPath(new URL('../simulate.ts', import.meta.url));
+  const run = (...options: string[]) => spawnSync(process.execPath, [cli, ...options], { encoding: 'utf8' });
+
+  it.each([
+    [['--families=many'], '--families must be a whole number from 1'],
+    [['--days', '7'], '--days must be a whole number from 30'],
+    [['--globe', 'atlantis'], '"atlantis" is not in the game. There are: cozy-hollow, backyard-wilds'],
+    [['--festival', 'easter'], '"easter" is not in the game. There are: home-lights'],
+    [['--speed', '9'], "Unknown option '--speed'"],
+  ])('refuses %j', (options, why) => {
+    const { status, stderr } = run(...options);
+    expect(status).toBe(1);
+    expect(stderr).toContain(why);
   });
+
+  it('tells a content author how a festival goes', () => {
+    const { status, stdout } = run('--festival', 'home-lights', '--families', '2', '--threads', '1');
+    expect(stdout).toContain(
+      'Festival of Home Lights: 2 children with three outings a week, new on 2026-12-15, 24 days',
+    );
+    for (const word of ['hl-1', 'walk 800 m', 'hl-5', 'purify 5 festival', 'The whole path takes'])
+      expect(stdout).toContain(word);
+    expect(status).toBe(stdout.includes('Finishable in 3 walks') ? 0 : 1);
+  }, 60_000);
 });

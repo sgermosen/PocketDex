@@ -401,11 +401,15 @@ Pictures of all words: [kit 1](vocabulary/kit-1.webp) (limbs, ears, noses, tails
 `{ "shape": "ring", "R": 0.42, "r": 0.1, "at": [0, 0.3, 0] }`
 
 **`slab`** Cookie cut from an outline, standing up and facing the viewer: badges, wings, books, bread, stars, clock faces.<br>
-`out` name of an outline, or your own corners [[x, y], ...] between -0.5 and 0.5 · `size` = `[1, 1]` [width, height] · `depth` = `0.2` thickness · `bevel` = `0.05` rounding of the edge; generous rounding looks expensive · `puff` how much the faces swell, or [front, back]: pillows, cushions, cookies · `half` without a back: for plates that lie on something · `radius` corner radius of rect and diamond · `pinch` cushion: how far the sides are pulled in · `points` star, gear, burst: number of points · `inner` star, gear, burst, plus: inner radius compared to the outer · `blunt` star, gear, burst: rounding of the points · `belly` leaf: negative = widest at the tip · `petals` flower, shell: number of lobes · `notch` flower: depth between the petals · `mid` diamond: height of the wide part · `puffs` cloud: number of puffs · `seed` cloud, scrap, fluff: another number gives another form<br>
+`out` name of an outline, or your own corners [[x, y], ...] between -0.5 and 0.5 · `size` = `[1, 1]` [width, height] · `depth` = `0.2` thickness · `bevel` = `0.05` rounding of the edge; generous rounding looks expensive · `puff` how much the faces swell, or [front, back]: pillows, cushions, cookies · `half` without a back: for plates that lie on something · `radius` corner radius of rect and diamond · `pinch` cushion: how far the sides are pulled in · `points` star, gear, burst: number of points · `inner` star, gear, burst, plus: inner radius compared to the outer · `blunt` star, gear, burst: rounding of the points · `belly` leaf: negative = widest at the tip · `petals` flower, shell: number of lobes · `notch` flower: depth between the petals · `mid` diamond: height of the wide part · `puffs` cloud: number of puffs · `seed` cloud, scrap, fluff: another number gives another form · `knobs` puzzle: [top, right, bottom, left], 1 = knob, -1 = hole for one, 0 = straight<br>
 `{ "shape": "slab", "out": "heart", "size": [0.6, 0.55], "depth": 0.2, "bevel": 0.08, "puff": 0.05 }`
 
+**`cutout`** A slab for outlines with necks and undercuts, which a slab would fill up: puzzle pieces, keys, hooks. The point [0, 0] must lie inside.<br>
+`out` name of an outline, or your own corners [[x, y], ...] between -0.5 and 0.5 · `size` = `[1, 1]` [width, height] · `depth` = `0.2` thickness · `bevel` = `0.04` rounding of the edge; less than the radius of the narrowest hole · `half` without a back: for plates that lie on something · `radius` corner radius of rect and diamond · `pinch` cushion: how far the sides are pulled in · `points` star, gear, burst: number of points · `inner` star, gear, burst, plus: inner radius compared to the outer · `blunt` star, gear, burst: rounding of the points · `belly` leaf: negative = widest at the tip · `petals` flower, shell: number of lobes · `notch` flower: depth between the petals · `mid` diamond: height of the wide part · `puffs` cloud: number of puffs · `seed` cloud, scrap, fluff: another number gives another form · `knobs` puzzle: [top, right, bottom, left], 1 = knob, -1 = hole for one, 0 = straight<br>
+`{ "shape": "cutout", "out": "puzzle", "knobs": [1, 1, -1, -1], "size": [0.9, 0.9], "depth": 0.2 }`
+
 **`loop`** Tube along an outline: piping, picture frames, rims of windows, hoops, seams of pillows.<br>
-`out` name of an outline or your own corners · `size` = `[1, 1]` [width, height] · `r` = `0.03` thickness · `asp` [outwards, forwards] factors of the thickness · `radius` corner radius of rect and diamond · `pinch` cushion: how far the sides are pulled in · `points` star, gear, burst: number of points · `inner` star, gear, burst, plus: inner radius compared to the outer · `blunt` star, gear, burst: rounding of the points · `belly` leaf: negative = widest at the tip · `petals` flower, shell: number of lobes · `notch` flower: depth between the petals · `mid` diamond: height of the wide part · `puffs` cloud: number of puffs · `seed` cloud, scrap, fluff: another number gives another form<br>
+`out` name of an outline or your own corners · `size` = `[1, 1]` [width, height] · `r` = `0.03` thickness · `asp` [outwards, forwards] factors of the thickness · `radius` corner radius of rect and diamond · `pinch` cushion: how far the sides are pulled in · `points` star, gear, burst: number of points · `inner` star, gear, burst, plus: inner radius compared to the outer · `blunt` star, gear, burst: rounding of the points · `belly` leaf: negative = widest at the tip · `petals` flower, shell: number of lobes · `notch` flower: depth between the petals · `mid` diamond: height of the wide part · `puffs` cloud: number of puffs · `seed` cloud, scrap, fluff: another number gives another form · `knobs` puzzle: [top, right, bottom, left], 1 = knob, -1 = hole for one, 0 = straight<br>
 `{ "shape": "loop", "out": "rect", "radius": 0.1, "size": [0.7, 0.6], "r": 0.035 }`
 
 **`sheet`** Cloth that hangs down from its upper edge: capes, curtains, aprons, blankets, flags, ribbons.<br>
@@ -464,6 +468,7 @@ For `out` of `slab` and `loop` and for several paints. Or write your own corners
 | `bat` | right wing of a bat or dragon, root on the left |
 | `house` | house with a gable |
 | `scrap` | torn piece of paper, pebble, puddle ("seed") |
+| `puzzle` | jigsaw piece ("knobs"), for "cutout"; pieces of one size fit together 0.6 of it apart |
 | `moon` | crescent, only as a paint icon; use the kit part "moon" for a solid one |
 <!-- end -->
 
@@ -480,6 +485,7 @@ For `out` of `slab` and `loop` and for several paints. Or write your own corners
 | `twist` | turns the upper end against the lower one | degrees | `["twist", 30]` |
 | `lump` | makes it organic: stones, dough, hand-made things | amount, frequency, seed | `["lump", 0.04, 2.2, 7]` |
 | `crumple` | straight folds all over: crumpled paper, foil, hewn stone, ice | height, how many, seed, roundness of the folds | `["crumple", 0.06, 14, 3, 0.05]` |
+| `crinkle` | flat facets with sharp folds between them: a ball of crumpled paper, a cut stone | height of the folds, how many corners, seed, share 0..1 | `["crinkle", 0.14, 70, 3]` |
 | `sit` | flattens the underside so that it sits on the ground | height 0..1, softness | `["sit", 0.15]` |
 | `lean` | pushes the upper part sideways and forwards | x, z, power | `["lean", 0.1, 0.05]` |
 | `curl` | curls a flat part along its height towards the viewer; negative = away | radius | `["curl", 0.5]` |

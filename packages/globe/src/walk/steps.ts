@@ -5,7 +5,7 @@ import { BALANCE } from '@game/core';
 import { hypot } from '../geometry/lines.ts';
 import { groundOf } from '../map/ground.ts';
 import type { GlobeMap, WalkStep } from '../types.ts';
-import { kmh, StepMaker, turned, turnTo, vectorOf } from './common.ts';
+import { kmh, Order, StepMaker, turned, turnTo, vectorOf } from './common.ts';
 import { Slider } from './slide.ts';
 
 export interface StepSample {
@@ -44,6 +44,7 @@ export class StepWalker {
   private readonly radiusM: number;
   private readonly strideM: number;
   private readonly total: boolean;
+  private readonly order = new Order();
   private last: { t: number; steps: number } | null = null;
   private compass: Vec2 | null = null;
   /** Difference between compass and figure since the figure has turned round at the edge. */
@@ -65,14 +66,17 @@ export class StepWalker {
 
   push(sample: StepSample): WalkStep | null {
     const { steps, headingDeg, t } = sample;
-    if (![steps, headingDeg, t].every(Number.isFinite) || steps < 0 || (this.last && t <= this.last.t)) return null;
+    if (![steps, headingDeg, t].every(Number.isFinite) || steps < 0) return null;
+    const order = this.last ? this.order.check(t, this.last.t) : 'next';
+    if (order === 'late') return null;
+    if (order === 'clock changed') [this.last, this.recent] = [null, []];
     const before = this.last;
     this.last = { t, steps };
     const seconds = before ? (t - before.t) / 1000 : 0;
     this.turnCompass(headingDeg, seconds);
     if (!before) {
       this.slider.headingDeg = turned(headingDeg);
-      return this.steps.make(this.slider.pos, headingDeg, 0, 0, false);
+      return this.steps.make(this.slider.pos, headingDeg, 0, 0, this.tooFast);
     }
     // a pedometer that starts again from zero after a restart of the phone
     const fresh = this.total ? (steps >= before.steps ? steps - before.steps : steps) : steps;

@@ -21,6 +21,8 @@ export interface OutlineOptions {
   seed?: number;
   puffs?: number;
   teeth?: number;
+  /** Puzzle: top, right, bottom, left; 1 = knob, -1 = hole for one, 0 = straight. */
+  knobs?: number[];
   [option: string]: unknown;
 }
 
@@ -62,6 +64,25 @@ const symmetric = (right: readonly Point2[], radius: number): Point2[] => {
     .reverse();
   return roundPolygon([...right, ...left], radius);
 };
+
+/** Points on a circle, angles in degrees. */
+const arcOf = (x: number, y: number, r: number, from: number, to: number, n: number): Point2[] =>
+  range(n).map((i) => {
+    const a = ((from + ((to - from) * i) / (n - 1)) * Math.PI) / 180;
+    return [x + r * Math.cos(a), y + r * Math.sin(a)];
+  });
+
+/** The right side of a jigsaw piece from bottom to top: a corner and a round head on a narrow neck, or a hole for one. */
+function puzzleSide(knob: number): Point2[] {
+  const corner = arcOf(0.26, -0.26, 0.04, -90, 0, 7);
+  if (!knob) return corner;
+  const head = [
+    ...arcOf(0.026, -0.08, 0.026, 180, 43.6, 9),
+    ...arcOf(0.11, 0, 0.09, -136.4, 136.4, 25).slice(1, -1),
+    ...arcOf(0.026, 0.08, 0.026, -43.6, -180, 9),
+  ];
+  return [...corner, ...head.map(([out, along]) => [0.3 + out * Math.sign(knob), along])];
+}
 
 export const OUTLINES: Record<string, (options: OutlineOptions) => Point2[]> = {
   circle: () => polar((a) => [Math.cos(a) / 2, Math.sin(a) / 2]),
@@ -429,6 +450,11 @@ export const OUTLINES: Record<string, (options: OutlineOptions) => Point2[]> = {
       return [Math.cos(a) * k, Math.sin(a) * k];
     });
   },
+  /** jigsaw piece; its sides without the knobs measure 0.6, so pieces of one size fit together 0.6 of it apart */
+  puzzle: ({ knobs: [top, right, bottom, left] = [1, 1, -1, -1] }) =>
+    [right, top, left, bottom].flatMap((knob, quarter) =>
+      puzzleSide(knob).map((point) => range(quarter).reduce(([x, y]) => [-y, x], point)),
+    ),
   /** moon, paw and note are for paint only: a slab cannot follow them */
   moon: () => {
     const arc = (r: number, x: number, from: number, to: number) =>

@@ -22,6 +22,7 @@ const ARMS: Record<string, [number, (o: Arms) => number]> = {
   flower: [5, (o) => o.petals ?? 5],
   shell: [3, (o) => (o.petals ?? 5) + 2],
   cloud: [4, (o) => o.puffs ?? 5],
+  puzzle: [12, () => 4],
 };
 const DETAILED = new Set(['spark', 'plus', 'bolt', 'fish', 'fluke', 'butterfly', 'bat', 'mitten', 'heart', 'feather']);
 

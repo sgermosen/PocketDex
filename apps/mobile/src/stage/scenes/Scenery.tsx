@@ -1,6 +1,7 @@
 /** Trees, lamps and cushions of a globe around a small stage. What is not on the phone yet is simply not there. */
 import type { RealmDef } from '@game/core';
 import { ViroNode } from '@reactvision/react-viro';
+import type { ReactNode } from 'react';
 import { useMemo } from 'react';
 import { Model } from '../actors/Model.tsx';
 import { useModel } from '../files/models.ts';
@@ -15,17 +16,34 @@ interface ThingProps {
   yaw?: number;
   /** Metres tall. */
   height: number;
+  /** false: may arrive later, the curtain does not wait for it. */
+  waits?: boolean;
   /** So far away that nobody would see it move. */
   still?: boolean;
+  /** Stands here, in real metres, as long as the model of the factory is not on the phone. */
+  children?: ReactNode;
 }
-/** One thing from the box of a globe. */
-export function Thing({ id, at, yaw = 0, height, still = false }: ThingProps) {
+/** One thing that the asset factory has made. Most of them move a little: water, flags, lamps in the wind. */
+export function Thing({ id, at, yaw = 0, height, waits = true, still = false, children }: ThingProps) {
   const found = useModel(id);
   const allStill = useStillThings();
-  if (!found) return null;
+  if (!found && !children) return null;
   return (
-    <ViroNode position={at} rotation={[0, yaw, 0]} scale={[height, height, height]}>
-      <Model name={id} source={found.source} {...ownLife(found.clips, at)} still={still || allStill} />
+    <ViroNode position={at} rotation={[0, yaw, 0]}>
+      {found ? (
+        <ViroNode scale={[height, height, height]}>
+          <Model
+            key={id}
+            name={id}
+            source={found.source}
+            waits={waits}
+            {...ownLife(found.clips, at)}
+            still={still || allStill}
+          />
+        </ViroNode>
+      ) : (
+        children
+      )}
     </ViroNode>
   );
 }

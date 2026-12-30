@@ -17,22 +17,22 @@
     },
     {
       "id": "frame", "shape": "loop", "out": "arch", "size": [0.6, 0.6], "r": 0.062, "asp": [1, 0.9],
-      "at": [0, 0.32, 0.525], "c": "c", "mat": "stone"
+      "at": [0, 0.32, 0.565], "c": "c", "mat": "stone"
     },
     {
-      "id": "inside", "shape": "slab", "out": "arch", "size": [0.58, 0.58], "depth": 0.1, "bevel": 0.02,
-      "at": [0, 0.32, 0.495], "c": ["#ffc46a", "#b8402a", 0.05, 0.95], "mat": "glow", "glow": 0.6
+      "id": "inside", "shape": "slab", "out": "arch", "size": [0.58, 0.58], "depth": 0.08, "bevel": 0.02,
+      "at": [0, 0.32, 0.525], "c": ["#ffc46a", "#b8402a", 0.05, 0.95], "mat": "glow", "glow": 0.6
     },
     {
-      "id": "fire", "use": "flame", "at": [0, 0.12, 0.575], "size": 0.33, "w": 0.62, "c": "#ff9a3c", "tip": "#fff0b0",
+      "id": "fire", "use": "flame", "at": [0, 0.12, 0.6], "size": 0.33, "w": 0.62, "c": "#ff9a3c", "tip": "#fff0b0",
       "licks": [[-0.13, 0, 0, 0.62, 18], [0.13, 0, 0, 0.5, -20]]
     },
     {
-      "id": "log", "shape": "tube", "path": [[-0.19, 0.1, 0.57], [0.19, 0.115, 0.58]], "r": 0.05, "c": "k+16",
+      "id": "log", "shape": "tube", "path": [[-0.19, 0.1, 0.6], [0.19, 0.115, 0.61]], "r": 0.05, "c": "k+16",
       "mat": "wood", "nu": 10
     },
     {
-      "id": "armR", "mirror": true, "at": [0.34, 0.03, 0.53], "rot": [0, -30, 0], "joint": true,
+      "id": "armR", "mirror": true, "at": [0.35, 0.03, 0.56], "rot": [0, -30, 0], "joint": true,
       "move": ["sway", 4, 0.4, 0, 1], "cheer": [0, -26, 0], "droop": [0, 62, 0],
       "parts": [
         {
@@ -124,17 +124,29 @@
       "c": ["b-14", "b+22"], "bands": [[0, 0.3, "g"]], "mat": "gloss", "glow": 0.7, "glowAt": [0.3, 0.7]
     },
     {
-      "id": "chimney", "at": [0.36, 1.46, -0.16],
+      "id": "chimney", "at": [0.36, 1.5, -0.12],
       "parts": [
         {
-          "shape": "lathe", "sec": 5, "prof": [[0, -0.1], [0.1, -0.1], [0.1, 0.3, 0.02], [0, 0.3]], "c": "a+4",
+          "shape": "lathe", "sec": 5, "prof": [[0, -0.16], [0.125, -0.16], [0.125, 0.26, 0.02], [0, 0.26]], "c": "a+4",
           "paint": [{ "p": "bricks", "c": "a-30", "nu": 6, "nv": 4 }]
         },
         {
-          "shape": "lathe", "sec": 5, "prof": [[0, 0.27], [0.13, 0.27, 0.015], [0.13, 0.34, 0.02], [0, 0.34]],
+          "shape": "lathe", "sec": 5, "prof": [[0, 0.24], [0.16, 0.24, 0.015], [0.16, 0.32, 0.02], [0, 0.32]],
           "c": "c", "mat": "stone"
         },
-        { "use": "steam", "at": [0, 0.33, 0], "n": 1, "size": 0.34, "r": 0.055, "c": "#fff7ea" }
+        {
+          "id": "smoke", "move": ["bob", 0.02, 0.35],
+          "parts": [
+            {
+              "shape": "fluff", "at": [0.02, 0.42, 0], "r": 0.1, "bumps": 9, "amp": 0.3, "c": "#fff7ea",
+              "mat": "matte", "nu": 18, "nv": 12
+            },
+            {
+              "shape": "fluff", "at": [0.12, 0.58, 0], "r": 0.075, "bumps": 9, "amp": 0.3, "c": "#fff7ea",
+              "mat": "matte", "nu": 16, "nv": 11, "loose": true
+            }
+          ]
+        }
       ]
     },
     {
@@ -144,11 +156,11 @@
     { "use": "lantern", "at": [-0.9, 0.95, 0.2], "size": 0.27, "c": "k", "light": "#ffd873" },
     {
       "id": "doormat", "bone": "ground", "shape": "slab", "out": "rect", "radius": 0.06, "size": [0.56, 0.36],
-      "depth": 0.045, "bevel": 0.016, "rot": [-90, 0, 0], "at": [0, 0.022, 0.78], "c": "e", "mat": "flock",
+      "depth": 0.045, "bevel": 0.016, "rot": [-90, 0, 0], "at": [0, 0.022, 0.83], "c": "e", "mat": "flock",
       "paint": [{ "p": "border", "c": "c", "w": 0.06 }]
     },
     {
-      "id": "soup", "bone": "ground", "at": [0.02, 0.045, 0.8],
+      "id": "soup", "bone": "ground", "at": [0.02, 0.045, 0.85],
       "parts": [
         {
           "shape": "lathe", "prof": [[0, 0], [0.075, 0, 0.01], [0.15, 0.03, 0.015], [0.145, 0.04, 0.008], [0, 0.02]],
