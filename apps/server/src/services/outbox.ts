@@ -50,6 +50,15 @@ export class Outbox {
     await this.running;
   }
 
+  /** Mails that the mail server did not take, although we have asked more than once. `since`: when the oldest was written. */
+  async waiting(): Promise<{ count: number; since?: number }> {
+    const [row] = await this.base.db.query<{ count: number; since: number | null }>(
+      'SELECT count(*) AS count, min(created_at) AS since FROM mails WHERE attempts > 1',
+    );
+    const { count, since } = row!;
+    return { count, ...(since === null ? {} : { since }) };
+  }
+
   private async sendDue(db: Db): Promise<void> {
     for (;;) {
       const now = this.base.clock.now();

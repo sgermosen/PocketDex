@@ -48,10 +48,11 @@ async function noMoreNotes(game: Game) {
   while (await another());
 }
 
-/** Somebody sits in the Mist right in front of the family. */
-async function meet(game: Game, { who = 'snoozle', age = 'kid', helper, stopped, ...rest }: Meeting = {}) {
+/** Somebody sits in the Mist right in front of the family. Everybody has walked there before the 3D picture comes: it makes every note slow. */
+async function meet(game: Game, { who = 'snoozle', age = 'kid', helper, stopped, stage, ...rest }: Meeting = {}) {
   await game.open({ age, ...rest });
   await walk(game, helper);
+  if (stage) await game.reopen({ stage });
   if (stopped) await stopTime(game);
   await game.do((g, id) => {
     g.run({ type: 'purify.start', from: { kind: 'personal', id: g.call(id) }, mode: 'steps' });

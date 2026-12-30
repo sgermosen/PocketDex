@@ -40,18 +40,21 @@ const CROWDED = 380;
 const BESIDE = 218;
 /** The longest species in letters of the usual size. No name is torn apart. */
 const SPECIES = 95;
-/** The page needs so much height with the words below the pictures, and so much more with letters that are twice as large. */
-const HIGH = 630;
-const HIGHER = 170;
+/** So much height does a page with one question need, and so much more for each further line and for letters that are twice as large. */
+const HIGH = { beside: 510, below: 630 };
+const LINE = 22;
+const LETTERS = 170;
 
+/** Where the words of a move stand. short = the name and the level in one line with the pictures: the arrow and the face say the rest. */
+export type Writing = 'beside' | 'below' | 'short';
 /**
- * How a card writes who moves where, in the free window of this phone. short = the name and the level in one line with the pictures, and the
- * arrow and the face say the rest: on a low phone both answers would slip below the edge otherwise. letters = how much larger than usual they are.
+ * In the free window of this phone. Both answers have to be seen with the question, and on a low phone they would slip below the edge.
+ * letters = how much larger than usual they are, more = lines that only some questions have.
  */
-export function writingIn(width: number, height: number, letters: number): 'beside' | 'below' | 'short' {
-  if (width / letters >= CROWDED) return 'beside';
-  const low = width < 360 || height < HIGH + HIGHER * (letters - 1);
-  return low && (width - BESIDE) / letters >= SPECIES ? 'short' : 'below';
+export function writingIn(width: number, height: number, letters: number, more = 0): Writing {
+  const roomy = width / letters < CROWDED ? 'below' : 'beside';
+  const low = height < HIGH[roomy] + LINE * more + LETTERS * (letters - 1);
+  return low && (width - BESIDE) / letters >= SPECIES ? 'short' : roomy;
 }
 
 /** Somebody from the own table is known. Everybody else has to be known by the grown-up. */
