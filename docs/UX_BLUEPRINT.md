@@ -75,7 +75,7 @@ The neighbourhood as a snow globe: soft hills, toy houses with lit windows, brig
 
 Full screen, creature in the middle, everything else at the edges. Music gets its second layer.
 
-1. **Meet.** Mist rolls in, something giggles. *"Somebody is in there."* Button for the real room (AR) when possible.
+1. **Meet.** Mist rolls in, something giggles. *"Somebody is in there."* Round button in the upper corner for the real room (AR), only when possible, until the ribbon. In front of the camera the same corner closes it, in every beat until the end; no beat goes on before there is a floor.
 2. **Feel.** Three big faces with one word each. The creature acts its feeling. Wrong face: Wick gives a hint, that face lies down. Grown-up line: *"How can you tell?"*
 3. **Soothe.** Three charms as toys (a cocoa mug, a paper boat, a flower...). The hint is about *needs*: *"Hot cocoa needs..."*. A treat may be added from a small tray.
    Then the mini game of its feeling (14 to 20 s, one gesture, one sentence, one picture of the gesture). Result: charm lights circle the creature, Mist rolls away. Its
@@ -105,7 +105,7 @@ and half a ribbon are still there.
 - `bag`: a cloth bag, things sorted by what they do. Each with a picture sentence and **Use** when it makes sense now.
 - `shop`: Nana's market stall. Four shelves, prices in buttons only. Nothing rotates, nothing runs out, no "new!" dots. When there are too few buttons: *"24 more buttons. A walk brings some."*
 - `wardrobe`: keeper on the turntable, seven drawers, locked things tell where they come from.
-- `photo`: up to three friends in the real room or in front of a globe; frame stickers; saving only after the grown-up question.
+- `photo`: up to three friends in the real room or in front of a globe (two tiles at the top, only when the phone can do it; the camera opens only with **Open the camera**); frame stickers; saving only after the grown-up question.
 
 ## 9. Saga · `saga`, `stage`, `match`, `coop`, `story`
 

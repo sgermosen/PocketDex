@@ -71,16 +71,19 @@ on the kitchen table, with the real streets in it. That is the picture a child s
 - Do not open the room by an effect after a restart: `enter()` belongs behind a touch, always
 
 ## Done when
-- [ ] `npm run status -- --details`: `room` 3 of 3
-- [ ] Unit tests: `tableFor` with table and floor, only a floor, a shelf that is too small, nothing
+- [x] `npm run status -- --details`: `room` 3 of 3
+- [x] Unit tests: `tableFor` with table and floor, only a floor, a shelf that is too small, nothing
 - [ ] All tests of step 8 are green
-- [ ] Pictures were looked at: globe on the table and on the carpet, snow, encounter in the room from Mist to true colours, three friends, `small` and `phone`, both languages
-- [ ] G10 and G24 in `docs/COMPLIANCE.md` say what is done and what only a real phone can prove (T-005)
+- [x] Pictures were looked at: globe on the table and on the carpet, snow, encounter in the room from Mist to true colours, three friends, `small` and `phone`, both languages
+- [x] G10 and G24 in `docs/COMPLIANCE.md` say what is done and what only a real phone can prove (T-005)
 - [ ] `npm run check` is green
 
 ## Where it stands
-**In work** (page 2026-12-30-a). Written: the globe on the table (`stage/ar/TableGlobe.tsx`, `tableFor` in `floor.ts`, `SNOW`), its door on the globe (`features/globe`: `useWhyNot`, `Side`, `GlobeScreen`), the detail `room/tabletop` of the gallery.
-**The very next step:** look at its pictures (`npm run e2e -- room -g "kitchen table"`), then the door in the photo, then the one in the encounter, then the rest of step 8.
+**All eight steps are built** (page 2026-12-30-a, 30 December).
+- **Globe on the table:** `stage/ar/TableGlobe.tsx`, `tableFor` in `floor.ts`, waiting times in `room.ts`, `SNOW` in `recipes.ts`. The bars of the shell go away while it is there (`nav/ShellBars.tsx`). Door: `features/globe` (`Side`, `useWhyNot`, `GlobeScreen`). Gallery: `room/tabletop`
+- **Meeting:** `features/encounter/Meeting.tsx`, `TopRow.tsx`, `use-later.ts` (`away()` = the whole screen, "back" = the camera first)
+- **Photo:** `features/photo/PhotoScreen.tsx`. On phones the picture of the room comes from the engine, `stage/picture.native.ts` and `pickUp` in `services/phone/files.ts`
+- **Tests:** the last five in `e2e/room.spec.ts`, `test/stage/room.test.ts`
 
-**Seen from outside** (2026-12-30-a, 08:08 UTC, review of the rules), because `features/photo/PhotoScreen.tsx` is in your hands: `speciesById.get(...)!` (around lines 198 and 210) throws for a friend whom this version of the app does not know, and that will happen: the server gets a new festival, the phone of a sister has not
-been updated, and a friend from there stands in her garden. Leave out friends with `!speciesById.has(speciesId)`, with a test that is red without it.
+**Missing:** the whole `npm run check`, and somebody else who plays it. **Only a real phone can prove (T-005):** `takeScreenshot` with the camera in it and no file left behind, whether 1 mm streets flicker on the table, how smooth the globe grows on a slow phone, how soon a table is told from the carpet.
+**Look first at:** the snow. The browser on a machine without a graphics card shows ten flakes at once, because the engine lets out one portion in each picture; a phone shows about a hundred. If that is too much, change the counts in `SNOW`.
