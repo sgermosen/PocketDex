@@ -40,7 +40,7 @@ import { OwnCard } from './OwnCard.tsx';
 
 const GLIDE = LinearTransition.duration(DURATION.normal);
 /** So high a window is at least, counted in the letters of its owner, when a question and the big button have room in it together. */
-const ROOM_FOR_BOTH = 470;
+const ROOM_FOR_BOTH = 500;
 
 /** Everybody from other families who sits at this player's table. There is no search and no list of strangers. */
 export function FriendsScreen() {
