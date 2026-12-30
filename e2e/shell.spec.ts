@@ -299,6 +299,46 @@ for (const { letters, tongue, words, who } of [
     await game.at('globe');
   });
 
+test('nobody misses a note because of a question or a meeting: it waits, and then it has its whole time', async ({
+  game,
+}) => {
+  const { page } = game;
+  const note = page.getByTestId('toast');
+  const friend = (...who: string[]): Promise<unknown> =>
+    game.do((g, all) => g.give(all.map((speciesId) => ({ type: 'creature' as const, speciesId }))), who);
+  await game.open({ age: 'kid' });
+  await game.do((g) => g.nav.push('gallery', { page: 'surfaces' }));
+  await game.settled();
+  await game.page.getByTestId('ask').click();
+  await expect(page.getByTestId('dialog')).toBeVisible();
+  await friend('drippopotamus');
+  await game.settled();
+  await expect(note, 'below a question nobody can read it').toHaveCount(0);
+  await game.tap('A little longer');
+  await expect(note).toContainText('Drippopotamus');
+  // the next question comes over it, and somebody thinks for longer than a note stays
+  await game.page.getByTestId('ask').click();
+  await expect(page.getByTestId('dialog')).toBeVisible();
+  await page.waitForTimeout(7_000);
+  await expect(note).toHaveCount(1);
+  await game.tap('A little longer');
+  await expect(page.getByTestId('dialog')).toHaveCount(0);
+  await expect(note).toContainText('Drippopotamus');
+  await note.click();
+  await expect(note).toHaveCount(0);
+
+  await game.do((g) => g.nav.back());
+  await game.at('globe');
+  await friend('couchameleon', 'pieceful');
+  await expect(note).toBeVisible();
+  await game.do((g) => g.nav.push('handshake'));
+  await game.at('handshake');
+  await expect(note, 'here the two thumbs are what counts').toHaveCount(0);
+  await game.do((g) => g.nav.back());
+  await game.at('globe');
+  await expect(note).toBeVisible();
+});
+
 test('the phone stays bright from the first thumb to the good night, without a gap between two screens', async ({
   game,
 }) => {
