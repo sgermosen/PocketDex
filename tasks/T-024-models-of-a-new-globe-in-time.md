@@ -64,7 +64,7 @@ that wakes its second globe stands among eggs, and a repaired model never reache
 - [x] A guest with an unlocked second globe has its models: a test with a guest and the real file route, or tried with `npm run dev` after `npm run assets`
 - [x] `apps/mobile/test/packs.test.ts` proves the order and the calm of the keeper, the server test the open route with its limit
 - [x] The sentence in `docs/ARCHITECTURE.md` section 7 and the privacy notice are true
-- [ ] `npm run check` is green
+- [x] `npm run check` is green
 
 ## Where it stands
 **Works:** the server hands the files to everybody and counts by network (`public.test.ts`, also that neither the name of a file nor a complete address is written down); the app asks without saying who it is; `packsFor` and `createPackKeeper` in
@@ -77,6 +77,8 @@ their stories in their own scenery. The egg turns into the figure as soon as its
 files, nothing is loaded twice, no request says who asks, the list is read once. Behind the story of that globe its guardian stands as itself, and as a shape while it is still in the Mist. The code was read from the first to the last line: no fault found.
 
 **Not tried:** `infra/smoke.mjs`, which asks for its file as a guest now, against a server that is out in the world.
+
+**`npm run check`** on 30 December: every step is green, how and when stands in T-036.
 
 **Seen from outside** (30 December, 04:12, by the second pair of eyes of T-064)
 - `hear()` in `apps/mobile/src/state/start.ts`: the topic `state` only sends what waits. But the server says `state` whenever the live line has opened again, so everything that was said on `family` and `approval` while it was closed is lost: a child who joined, a yes of a grown-up. The lists of T-064 load on `state` since

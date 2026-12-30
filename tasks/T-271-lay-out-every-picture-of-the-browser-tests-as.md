@@ -24,7 +24,7 @@ first moment of each screen, 38 of them. The browser tests photograph about 800 
 ## What is there already
 - `unlikeOnAPhone(page)` answers with one sentence for each difference, `[]` when both agree. It costs about a tenth of a second for each picture on a busy machine
 - With `{ toys: false }` it lays out as if the toys had no rules of their own (`Layout` in `ui/controls/Toy.tsx`): there you see how it looks when it finds something
-- Every row of the app that wraps was looked through on 30 December. Four of 47 never wrap on a phone: the bottom of an offer is repaired, `Row` stands in T-104, `Trouble` in T-062, the row `who` of the garden in T-268. A new one can come every day
+- Every row of the app that wraps was looked through on 30 December. Four of 47 never wrap on a phone: the bottom of an offer is repaired, `Row` stands in T-104, `Trouble` in T-062, the row `who` of the garden in T-268. `apps/mobile/test/ui/rows-that-wrap.test.ts` holds that, but it cannot see what a row gets from outside (`{children}`)
 
 ## Steps
 1. **Look before anything can be red.** In `picture()`, right after `complaints(this.page)`, ask `unlikeOnAPhone(this.page)` as well and only write what it says into `.shots/<file>/unlike-on-a-phone.txt`, with the name of the picture. Play all files: here one after the other, or with `npm run look -- <files>` on the machines of GitHub,

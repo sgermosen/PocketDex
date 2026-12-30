@@ -72,7 +72,7 @@ best place for it, at the campfire, when the walk is over and somebody has earne
 - [x] e2e: the intro of the first globe to the last bubble and back to the screen before; skipped in the first bubble; `{ beats: 'outro', stage: 'ch-05' }` comes back at once; a campfire after `ch-03` (one bubble) and one after the
       first globe is finished (four bubbles), with `realms` written into a copy of the player by `g.stores.game.setState(...)`: card, story, and the four other cards and *Home* are still right afterwards; the next campfire has no such card
 - [x] Pictures of a story with Wick, with Count Hurry (other side), with a Brumigo, and of the campfire card with `also: ['small', 'tablet']`, one of them with `stage: true`, looked at in both languages
-- [ ] `npm run check` is green
+- [x] `npm run check` is green
 
 ## Seen on GitHub
 Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else needs the machine: everything of the story is green but `e2e/story.spec.ts:177` ("read to me"), line 205: after the story the last line is still being spoken ("I remember. This patch is the first day of school..."), or somebody says it again.
@@ -89,7 +89,10 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 `test/ui/voice.test.ts`, `test/stage/hills.test.ts`, `e2e/story.spec.ts` (14 tests; two of them show the 3D picture and take more than a minute each). The helpers for tests at the fire are in `e2e/support/campfire.ts`.
 `docs/guides/ADD_A_SCREEN.md` section 4 says how to open a story: the screen sets the marker by itself, so the journey (T-050) does not have to.
 
-**Missing:** the steps of `npm run check` with the last changes of the second pair of eyes. Nobody has heard a story with the screen reader of a real phone, or moved the cards at the fire with a real thumb yet: rows P1 and H8 of the sheet in `apps/mobile/README.md`.
+**Missing:** nobody has heard a story with the screen reader of a real phone, or moved the cards at the fire with a real thumb yet: rows P1 and H8 of the sheet in `apps/mobile/README.md`.
+
+**`npm run check`** on 30 December, step by step, because several others were working on the same machine: recipes and content (06:57), types (07:31), lint (06:37) and the backlog are green. Of the 5,818 unit tests four were red at 06:51, all of them in
+`apps/server/test/accounts/family.test.ts`, which somebody was just writing (T-068); at 07:35 that file was green, too.
 
 **Played by a second pair of eyes** (30 December, from 04:47), who found and repaired this:
 - *A touch right after another one does nothing in a story* (`FirstMoments` in `StoryPlayer`, 0.4 s after a new bubble, after the rest of its text and after the next part of a long one). Whoever touches everything twice, or has a trembling hand, saw the end of a

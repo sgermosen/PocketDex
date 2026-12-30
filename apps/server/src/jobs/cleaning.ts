@@ -12,6 +12,8 @@ const SIGNAL_DAYS = 180;
 const DEVICE_DAYS = 60;
 /** Between families: opened gifts, trades that are over, answered questions, and a yes to a friendship that waits. */
 const CONTACT_DAYS = 90;
+/** A large gift that waits for a second person of our team. Whoever still misses it has written to us again by then. */
+const WAITING_GRANT_DAYS = 90;
 /** 24 months: what somebody of our own team did in the operations console. */
 const AUDIT_DAYS = 730;
 
@@ -59,8 +61,12 @@ export async function removeOld({ db, clock }: Base): Promise<string> {
     [addDays(today, -DEVICE_DAYS)],
   );
   const contacts = await forgetOldContacts(db, now);
+  const { count: grants } = await db.query('DELETE FROM pending_grants WHERE created_at < $1', [
+    now - WAITING_GRANT_DAYS * DAY,
+  ]);
+  // after the requests: they name the colleague who has asked
   const team = await forgetOldTeam(db, now);
-  return `${days} days, ${signals} signals, ${seeds} seeds, ${devices} devices, ${contacts}, ${team.lines} lines of the audit log and ${team.people} former colleagues removed`;
+  return `${days} days, ${signals} signals, ${seeds} seeds, ${devices} devices, ${contacts}, ${grants} large gifts that waited, ${team.lines} lines of the audit log and ${team.people} former colleagues removed`;
 }
 
 /** What is over between families. It happens in silence: nobody has to hear that a request was never answered. */

@@ -450,7 +450,7 @@ as arguments; icon names come from `../../ui/icons/names.ts`.
 The real app in headless Chromium against a real server with an empty database. `npm run e2e -- bag` runs the files with "bag" in their name, `-g "empty"` the tests with that title. Two runs at once: `E2E_PORT=30100 npm run e2e -- bag`.
 **A phone lays out like this browser, with two exceptions.** `e2e/phone-layout.spec.ts` looks for both on every screen as it opens, with large letters on a small phone.
 1. A box without a height of its own takes all the room there is as soon as something in it has `flexGrow` or `flex: 1`. Toys have taken care of that (`Layout` in `ui/controls/Toy.tsx`), in your own boxes nothing may grow that has no height given.
-2. A row with `flexWrap: 'wrap'` never wraps when exactly one thing in it has both `flexGrow` and `flexShrink` (or `flex: 1`): the words get what is left beside the button, with large letters one letter per line. Give the thing beside it `flexShrink: 1` as well, then it wraps as it does here (`price` in `features/store/OfferCard.tsx`).
+2. A row with `flexWrap: 'wrap'` never wraps when exactly one thing in it has both `flexGrow` and `flexShrink` (or `flex: 1`): the words get what is left beside the button, with large letters one letter per line. Give the thing beside it `flexShrink: 1` as well, then it wraps as it does here (`price` in `features/store/OfferCard.tsx`). `apps/mobile/test/ui/rows-that-wrap.test.ts` reads every such row.
 
 The real apps show your page with `npm run look -- phone -g "screen-bag"` and `iphone`, once it has its line in `apps/mobile/src/debug/parade.ts`.
 
