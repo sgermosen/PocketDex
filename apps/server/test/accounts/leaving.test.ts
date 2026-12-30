@@ -1,4 +1,4 @@
-import type { PauseReason } from '@game/core';
+import type { PauseReason, RouteBody } from '@game/core';
 import { DAY, HOUR } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -542,12 +542,12 @@ describe('families who do not play any more', () => {
 
 /** A backup is some hours old. infra/backup/backup.sh asks the live database what has happened since then. */
 describe('a restored backup', () => {
-  type Pause = { suspended: boolean; reason: string; why?: PauseReason };
+  type Pause = RouteBody<'POST /admin/api/players/:id/suspend-family'>;
   const REASON = 'Zebra crossing next door';
   const pause = (mia: Colleague, { id }: Phone, whole: boolean, why?: PauseReason) =>
     mia.phone.ok(whole ? 'POST /admin/api/players/:id/suspend-family' : 'POST /admin/api/players/:id/suspend', {
       params: { id },
-      body: (why ? { suspended: true, reason: REASON, why } : { suspended: false, reason: REASON }) as Pause as never,
+      body: (why ? { suspended: true, reason: REASON, why } : { suspended: false, reason: REASON }) satisfies Pause,
     });
   const logIn = async (where: World, { email }: Phone, password: string) => {
     const phone = where.phone();

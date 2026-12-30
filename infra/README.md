@@ -148,15 +148,21 @@ nano infra/secrets/production/backup_private_key                           # the
 sh infra/stack.sh production run --rm restore list
 sh infra/stack.sh production run --rm restore restore mirabrilla-....dump.age mirabrilla_new
 sh infra/stack.sh production stop server-1 server-2                        # the pause begins
-sh infra/stack.sh production run --rm restore forget mirabrilla_new        # who has left since the backup?
-sh infra/stack.sh production run --rm restore forget mirabrilla_new yes    # they leave the restored database, too
+sh infra/stack.sh production run --rm restore forget mirabrilla_new        # who has left or was paused since the backup?
+sh infra/stack.sh production run --rm restore forget mirabrilla_new yes    # the same happens in the restored database
 sh infra/stack.sh production run --rm restore switch mirabrilla_new
 sh infra/stack.sh production up -d --wait                                  # the pause ends
 : > infra/secrets/production/backup_private_key                            # take the key away again
 ```
 
-- `forget` keeps our promise to people who deleted their account after the backup, and remembers who has confirmed the address since then. Without `yes` it only counts. Is the
-  number far too high? Then the live database is broken: **do not say yes**, and ask the families that write to us.
+- `forget` asks the live database, which is still there, what has happened since the backup, and does the same in the restored one:
+  - Whoever deleted the account leaves here, too: that is our promise. Whoever has confirmed the address since then stays confirmed.
+  - **A pause** begins, changes or ends here as well, with its reason and its lines in the log. Nobody gets a second letter.
+  - **A password** that is new counts, and one that we have forgotten because a stranger knew it stays forgotten. All phones of this grown-up log in again. A child's phone that was logged out, or got a new code, needs a new code.
+  - **Friendships** that have ended and requests that got a no do not come back, and the presents and trades on the way between the two go with them. The support team still sees who ended what.
+- Without `yes` it only counts. Is one of the numbers far too high? Then the live database is broken: **do not say yes**, and ask the families that write to us.
+- **What `forget` does not know yet** ([T-142](../tasks/T-142-let-a-restored-backup-open-no-door-that-was-closed.md)): the team of the console, a new mail address, and a grown-up's phone that was logged out one by one while the password stayed the same.
+  So after a restore open the console first, page *Staff*, and switch off again whoever was switched off since the backup.
 - Everything since the backup is gone, also purchases. Look into the two store consoles and give them again: console → Grants.
 - The former database is still there as `mirabrilla_before_…`. Delete it within 14 days: `DROP DATABASE "mirabrilla_before_…"`.
 
@@ -274,7 +280,7 @@ PostgreSQL as in `compose.base.yml`. A pooler between must work in _session_ mod
 4. Two weeks later delete the old data: `docker volume rm mirabrilla_db-data`.
 
 Our own encrypted backups go on, as a copy that does not belong to the provider. A restore is then done with the provider's tools, and those do not know `forget`: whoever has left
-since that moment would be back, and whoever has confirmed an address since then would lose the account after 14 days. So let the provider restore into a **new** database on the
+since that moment would be back, whoever has confirmed an address since then would lose the account after 14 days, and whoever was paused would play again. So let the provider restore into a **new** database on the
 same server and run `forget` before the switch, as [above](#backups-and-restore). If it can only turn back the whole server, restore our own backup into a new database instead.
 
 ### Models from elsewhere
@@ -372,6 +378,8 @@ Also the plan for the day on which the machine is gone.
 4. [Restore](#backups-and-restore), without `forget`: the empty database does not know who has left. It does not know either who has confirmed the address after the backup. So
    `restore` gives everybody who has not 14 new days before the address is forgotten; these parents need a new link before they can add a child or buy something.
    And it does not know who has changed their mind: a family that chose "Keep my account" after the backup is still deleted on the day in its letter, unless somebody chooses it again.
+   Pauses, forgotten passwords and ends of friendships since the backup are missing, too: write `CLOSED_PATHS=/v1/*` into `infra/production.env` now, so that only the console opens in
+   step 6, and do them again by hand before you open the game: [DEPLOYMENT.md, 8](../docs/DEPLOYMENT.md#after-a-restored-backup).
 5. The maps. They are in no backup, but their `.tar` files lie on the machine with the backups. Fetch them, and for each country:
 
    ```bash

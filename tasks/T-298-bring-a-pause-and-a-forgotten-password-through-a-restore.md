@@ -34,8 +34,8 @@ A restored backup is up to six hours old. Whoever was paused since then plays ag
 - `forget` without `yes` rolls everything back, and has to count the same numbers
 
 ## Done when
-- [ ] A test pauses, ends a pause, locks somebody out and ends a friendship after the "backup", runs `forget.sql`, and finds all four in the restored database
-- [ ] Without the live database nothing breaks, and DEPLOYMENT 8 says what to do by hand
+- [x] A test pauses, ends a pause, locks somebody out and ends a friendship after the "backup", runs `forget.sql`, and finds all four in the restored database
+- [x] Without the live database nothing breaks, and DEPLOYMENT 8 says what to do by hand
 - [ ] `infra/test.sh` is green in the rehearsal on GitHub
 
 ## Where it stands

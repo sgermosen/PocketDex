@@ -81,6 +81,7 @@ expect(circles()).toBe(0);
 4. **`markActive` does not belong into the change of a session:** let it run after the commit, in a transaction of its own (`t.afterCommit`). If it is lost once, the family has the day of its next refresh.
 5. **A restored copy knows which friendships have ended.** `forget` takes along only people. After a restore a friendship that somebody has ended since then is back, and with it gifts and requests. Bring the pairs of the living database along (`COPY` of `a_id, b_id` into a second
    table) and delete those that are missing there. The same for questions that were answered with no. `infra/README.md` says it in one sentence, and `test/backup` (or the check that T-101 left) proves it.
+   **Built by T-298 on 30 December**, by the ids of the friendships, with requests, questions, presents and trades. The test is `a restored backup` in `accounts/leaving.test.ts`: only look whether something is missing.
 6. **The console is not open to the whole world by accident.** `infra/production.env.example` has `ADMIN_NETWORKS=0.0.0.0/0 ::/0`, and nothing says a word when it stays like that. `infra/check.sh production` fails with one sentence that names the line and the document; `staging` only warns.
 7. **Ten seconds more for slow machines:** `core` and `admin` in `vitest.config.ts` still have the 5 seconds that vitest gives by itself. `packages/core/test/match-table.test.ts` (900 whole matches) and `apps/admin/test/check.test.ts` ran out of it twice on a busy machine. 20 seconds, as the server has.
 

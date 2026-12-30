@@ -722,8 +722,20 @@ so never write there who told us something.
 
 The page _Risk queue_ lists below everybody who is paused, the longest pause first. Whoever answers us gets a second look within 14 days. Do we hear later that a
 stranger got in, or that somebody could be in danger? _Change the reason_ on the page of the player: nobody plays in between. Any other wrong reason: end the pause and begin it
-again. After a restored backup, pauses and ends of friendships that came later than the backup are missing: look into the mailbox and
-into your notes, and set the pauses again.
+again.
+
+#### After a restored backup
+
+As long as the former database is there, `forget` brings all of this along: pauses with their reasons, passwords that we have forgotten, friendships that have ended
+([how](../infra/README.md#backups-and-restore)). Only the team of the console, new mail addresses and single phones that a grown-up has logged out are missing there today: look at the page _Staff_ first.
+
+Is the former database lost? Then nobody knows what happened after the backup, at most six hours. Keep the game closed with `CLOSED_PATHS=/v1/*`: the console works, and the phones wait.
+Look into the mailbox and into your notes:
+
+1. **Somebody could be in danger, or bothers a child:** first of all, and with the same reason as before. Without the line about a danger, the export of this family would talk about things that it must not. So set it also when that pause was over, and end it again.
+2. **A stranger was in the account:** pause the family with _Somebody else got into the account_, also when it was already playing again, and end the pause. Its old password would open the door otherwise. The family chooses a new one through its mailbox.
+3. **Any other pause:** set it again, and end those that had ended. Each confirmed grown-up gets the letter a second time, except about a danger. Say so when they ask.
+4. **Friendships that have ended** are back, and we cannot end them from here. Open the game, and ask the family that wrote to us to end it once more in the app.
 
 **A leak of data?** 1. Close the hole with the table above. 2. Do not delete logs. 3. Call the lawyer **today**: in the EU the authority must hear of it
 [within 72 hours](https://eur-lex.europa.eu/eli/reg/2016/679/oj) (Art. 33 GDPR). 4. [Change the keys](../infra/README.md#keys).

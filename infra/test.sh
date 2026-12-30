@@ -34,17 +34,21 @@ step 'Start'
 compose up --detach --no-build --wait
 compose ps --format 'table {{.Service}}\t{{.Status}}'
 
-step 'A family registers'
+step 'Two families register'
 smoke --register --mail http://localhost:18025
+smoke --register
 
 step 'Backup and restore drill'
 compose exec -T backup backup run
 file=$(basename "$(ls backups/staging/*.dump.age | tail -n 1)")
 sh "$source/backup/drill.sh" "backups/staging/$file" secrets/staging/backup_private_key
 
-step 'After the backup the family is gone. The restored database takes over and forgets it as well'
+step 'After the backup one family leaves, and a stranger is locked out of the other one. The restored database takes over'
 sql() { compose exec -T db psql --username=postgres --dbname="$1" --quiet --tuples-only --no-align --command="$2"; }
-sql mirabrilla "SET game.erase = 'on'; DELETE FROM families"
+sql mirabrilla "SET game.erase = 'on'; DELETE FROM families WHERE created_at = (SELECT min(created_at) FROM families)"
+# what the console does with the reason "Somebody else got into the account": apps/server/src/services/pauses.ts
+sql mirabrilla "UPDATE players SET suspended = TRUE, paused_at = 1, paused_why = 'takenOver', paused_with_family = TRUE;
+  UPDATE accounts SET password_hash = ''; DELETE FROM sessions"
 compose run --rm restore restore "$file" mirabrilla_restored
 compose stop server
 # now the front door has something to write about, and none of it may lead to a family
@@ -56,12 +60,16 @@ if grep -E 'parent%40|2200/1343' front-door.log; then echo 'The front door write
 compose run --rm restore forget mirabrilla_restored
 compose run --rm restore forget mirabrilla_restored yes
 sql mirabrilla_restored "UPDATE jobs SET next_run = 0 WHERE name = 'deletions'"
+doors="SELECT count(*) FILTER (WHERE p.suspended AND p.paused_why = 'takenOver' AND a.password_hash = ''),
+  (SELECT count(*) FROM sessions s WHERE s.player_id IN (SELECT id FROM players WHERE suspended))
+  FROM players p JOIN accounts a ON a.player_id = p.id"
+[ "$(sql mirabrilla_restored "$doors")" = '1|0' ] || { echo 'The stranger would be back in the family' >&2; exit 1; }
 compose run --rm restore switch mirabrilla_restored
 compose up --detach --no-build --wait server
 tries=0
-until [ "$(sql mirabrilla 'SELECT count(*) FROM families')" = 0 ]; do
+until [ "$(sql mirabrilla 'SELECT count(*) FROM families')" = 1 ]; do
   tries=$((tries + 1))
-  [ "$tries" -lt 30 ] || { echo 'The family is still there' >&2; exit 1; }
+  [ "$tries" -lt 30 ] || { echo 'The family that has left is still there, or both are gone' >&2; exit 1; }
   sleep 1
 done
 smoke --register
