@@ -8,11 +8,11 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import { useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useStore } from 'zustand';
 import type { IconName } from '../../ui/index.ts';
-import { colours, IconButton, TOUCH, useText, useTheme } from '../../ui/index.ts';
+import { colours, IconButton, TOUCH, useSize, useText, useTheme } from '../../ui/index.ts';
 import type { GlassProps } from './Glass.tsx';
 import { Glass } from './Glass.tsx';
 import { GROUND } from './painter.ts';
-import type { Direction, Size } from './placing.ts';
+import type { Direction } from './placing.ts';
 import { scaleFor, squaresFor } from './placing.ts';
 import type { Squares } from './squares.ts';
 import { useMoving } from './use-moving.ts';
@@ -51,7 +51,7 @@ export const MapView = memo(function MapView(props: MapViewProps) {
   const { ground, radiusM, squares, busy, noted, old, own, stands, meadow, onHeld, onRest, onRadius } = props;
   const t = useText();
   const { bigButtons } = useTheme();
-  const [size, setSize] = useState<Size>({ width: 0, height: 0 });
+  const [size, frame] = useSize();
   const [center, setCenter] = useState(ground);
   const streets = useStreets(ground, squares);
   const { laid, paint } = streets;
@@ -106,11 +106,7 @@ export const MapView = memo(function MapView(props: MapViewProps) {
     south: { bottom: EDGE, left: (width - arrow) / 2 },
   };
   return (
-    <View
-      style={styles.window}
-      onLayout={({ nativeEvent: { layout } }) => setSize({ width: layout.width, height: layout.height })}
-      testID="place-map"
-    >
+    <View {...frame} style={styles.window} testID="place-map">
       <GestureDetector gesture={gesture} touchAction="none">
         <View
           style={StyleSheet.absoluteFill}

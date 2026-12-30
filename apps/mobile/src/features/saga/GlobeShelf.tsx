@@ -2,12 +2,13 @@ import type { RealmDef, RealmId } from '@game/core';
 import { realmShare } from '@game/core';
 import type { ComponentRef } from 'react';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import type { ScrollView } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { useGame } from '../../state/index.ts';
 import { arc } from '../../ui/icons/draw.ts';
-import { colours, Drawn, feel, glide, SPACE, useText, useTheme } from '../../ui/index.ts';
+import { colours, Drawn, feel, glide, Scroller, SPACE, useText, useTheme } from '../../ui/index.ts';
 import { Figure } from './Figure.tsx';
 import { glassOf, globeAsleep, globeBehind } from './snow-globe.ts';
 
@@ -46,7 +47,7 @@ export function GlobeShelf({ size, looked, onLook }: GlobeShelfProps) {
 
   return (
     <View accessibilityRole="tablist" accessibilityLabel={t('saga.shelf')} testID="globe-shelf">
-      <ScrollView
+      <Scroller
         ref={list}
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -63,7 +64,7 @@ export function GlobeShelf({ size, looked, onLook }: GlobeShelfProps) {
             onPress={() => onLook(realm)}
           />
         ))}
-      </ScrollView>
+      </Scroller>
       <View style={styles.board} pointerEvents="none">
         <View style={styles.edge} />
       </View>

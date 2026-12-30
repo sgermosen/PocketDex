@@ -1,7 +1,7 @@
 /** The inside of the bag: helpers at work, and pockets of felt with round things in them. */
 import type { BoostStat, ItemDef } from '@game/core';
 import type { ComponentRef } from 'react';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useGame } from '../../state/index.ts';
 import type { IconName } from '../../ui/index.ts';
@@ -133,16 +133,14 @@ function InView({ wanted, children }: { wanted: boolean; children: React.ReactNo
   const show = useIntoView();
   const box = useRef<ComponentRef<typeof View>>(null);
   const seen = useRef(!wanted);
+  // it lies there before the first picture, and the bag around it as well
+  useEffect(() => {
+    if (seen.current) return;
+    seen.current = true;
+    show(box.current);
+  }, [show]);
   return (
-    <View
-      ref={box}
-      collapsable={false}
-      onLayout={() => {
-        if (seen.current) return;
-        seen.current = true;
-        show(box.current);
-      }}
-    >
+    <View ref={box} collapsable={false}>
       {children}
     </View>
   );

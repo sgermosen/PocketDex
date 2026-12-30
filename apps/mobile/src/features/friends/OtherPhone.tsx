@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing,
@@ -9,7 +9,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
-import { Drawn, SPACE, useTheme } from '../../ui/index.ts';
+import { Drawn, SPACE, useSize, useTheme } from '../../ui/index.ts';
 import { isLarge } from './friends.ts';
 import { OTHER_PHONE } from './other-phone-art.ts';
 
@@ -21,7 +21,7 @@ const LIFT = 14;
 export function OtherPhone() {
   const { calm } = useTheme();
   const { width } = useWindowDimensions();
-  const [room, setRoom] = useState(0);
+  const [{ height: room }, free] = useSize();
   const size = Math.min(isLarge(width) ? 300 : 190, room - LIFT - SPACE.small);
 
   const lift = useSharedValue(0);
@@ -36,7 +36,7 @@ export function OtherPhone() {
   const held = useAnimatedStyle(() => ({ transform: [{ translateY: (0.5 - lift.value) * LIFT }] }));
 
   return (
-    <View style={styles.room} onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout.height)} aria-hidden>
+    <View {...free} style={styles.room} aria-hidden>
       {size >= SMALLEST ? (
         <Animated.View style={[styles.middle, held]}>
           <Drawn drawing={OTHER_PHONE} size={size} />

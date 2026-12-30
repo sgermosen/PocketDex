@@ -3,7 +3,7 @@ import { useCallback, useRef } from 'react';
 import type { LayoutChangeEvent, ScrollViewProps } from 'react-native';
 import { ScrollView } from 'react-native';
 import type { Size } from './use-size.ts';
-import { sizeOf, useAsking } from './use-size.ts';
+import { sizeOf, useAskForSizes } from './use-size.ts';
 
 type List = ComponentRef<typeof ScrollView>;
 export interface ScrollerProps extends ScrollViewProps {
@@ -17,15 +17,17 @@ export interface ScrollerProps extends ScrollViewProps {
 export function Scroller({ ref, onLayout, onContentSizeChange, ...rest }: ScrollerProps) {
   const own = useRef<List | null>(null);
   const told = useRef<{ room: Size; inner: Size }>({ room: NOTHING, inner: NOTHING });
-  const ask = (): void => {
+  useAskForSizes(() => {
     const [room, inner] = [sizeOf(own.current), sizeOf(own.current?.getInnerViewRef?.())];
-    const before = told.current;
-    const [other, longer] = [isNew(room, before.room), isNew(inner, before.inner)];
-    told.current = { room: other ? room : before.room, inner: longer ? inner : before.inner };
-    if (other) onLayout?.({ nativeEvent: { layout: { x: 0, y: 0, ...room } } } as LayoutChangeEvent);
-    if (longer) onContentSizeChange?.(inner.width, inner.height);
-  };
-  useAsking(ask);
+    if (isNew(room, told.current.room)) {
+      told.current.room = room;
+      onLayout?.({ nativeEvent: { layout: { x: 0, y: 0, ...room } } } as LayoutChangeEvent);
+    }
+    if (isNew(inner, told.current.inner)) {
+      told.current.inner = inner;
+      onContentSizeChange?.(inner.width, inner.height);
+    }
+  });
   const hold = useCallback(
     (list: List | null) => {
       own.current = list;
@@ -34,12 +36,28 @@ export function Scroller({ ref, onLayout, onContentSizeChange, ...rest }: Scroll
     },
     [ref],
   );
-  return <ScrollView {...rest} ref={hold} onLayout={ask} onContentSizeChange={ask} />;
+  // who is told has the exact number, and that one stays
+  return (
+    <ScrollView
+      {...rest}
+      ref={hold}
+      onLayout={(event) => {
+        const { width, height } = event.nativeEvent.layout;
+        if (width || height) told.current.room = { width, height };
+        onLayout?.(event);
+      }}
+      onContentSizeChange={(width, height) => {
+        if (width || height) told.current.inner = { width, height };
+        onContentSizeChange?.(width, height);
+      }}
+    />
+  );
 }
 /** For lists: `renderScrollComponent={scroller}`. */
 export const scroller = (props: ScrollViewProps): React.JSX.Element => <Scroller {...props} />;
 
 const NOTHING: Size = { width: 0, height: 0 };
-/** A list that sleeps has no size, and keeps its last one. */
+/** A list that sleeps has no size, and keeps its last one. What is asked for comes in whole points: less than one is no news. */
 const isNew = (now: Size, before: Size): boolean =>
-  (now.width > 0 || now.height > 0) && (now.width !== before.width || now.height !== before.height);
+  (now.width > 0 || now.height > 0) &&
+  (Math.abs(now.width - before.width) >= 1 || Math.abs(now.height - before.height) >= 1);

@@ -1,25 +1,32 @@
 import { Image } from 'expo-image';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 import { services } from '../../services/index.ts';
-import { Button, Card, colours, GrownUpLine, SHADOW, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
+import {
+  Button,
+  Card,
+  colours,
+  GrownUpLine,
+  SHADOW,
+  SPACE,
+  useSize,
+  useText,
+  useTheme,
+  Words,
+} from '../../ui/index.ts';
 
 /** The finished picture as white paper, a little turned, as if somebody had just laid it on the table. */
 export function Print({ uri, tall }: { uri: string; tall: number }) {
   const t = useText();
   const { calm } = useTheme();
-  const [free, setFree] = useState({ width: 0, height: 0 });
+  const [free, table] = useSize();
   // a turned piece of paper needs a little more room than a straight one, and a large one more than a small one
   const lean = Math.sin((TURN * Math.PI) / 180);
   const [wide, high] = [free.width - 2 * SPACE.normal, free.height - 2 * SPACE.medium];
   const width = Math.floor(Math.min(wide / (1 + lean * tall), high / (tall + lean)) - 2 * PAPER);
   return (
-    <View
-      style={styles.table}
-      pointerEvents="none"
-      onLayout={({ nativeEvent: { layout } }) => setFree({ width: layout.width, height: layout.height })}
-    >
+    <View {...table} style={styles.table} pointerEvents="none">
       {width > 0 ? (
         <Animated.View
           entering={calm ? FadeIn.duration(200) : ZoomIn.springify().damping(15).stiffness(190)}
@@ -42,13 +49,11 @@ const TURN = 2.5;
 /** The light of the camera. It is gone at once, and only there when nobody has asked for calm. */
 function Flash() {
   const [on, setOn] = useState(true);
-  return on ? (
-    <Animated.View
-      style={styles.flash}
-      exiting={FadeOut.duration(320)}
-      onLayout={() => setTimeout(() => setOn(false), 60)}
-    />
-  ) : null;
+  useEffect(() => {
+    const timer = setTimeout(() => setOn(false), 60);
+    return () => clearTimeout(timer);
+  }, []);
+  return on ? <Animated.View style={styles.flash} exiting={FadeOut.duration(320)} /> : null;
 }
 
 export interface PrintActionsProps {

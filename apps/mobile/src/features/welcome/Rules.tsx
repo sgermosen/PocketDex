@@ -1,10 +1,11 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import type { IconName } from '../../ui/index.ts';
 import {
   Card,
   colours,
   Icon,
+  Scroller,
   SoftEdges,
   SPACE,
   useCrowded,
@@ -52,7 +53,7 @@ export function Rules({ picture }: { picture: number }) {
   return (
     <Card style={styles.low}>
       <View style={styles.window}>
-        <ScrollView
+        <Scroller
           style={styles.window}
           contentContainerStyle={styles.close}
           alwaysBounceVertical={false}
@@ -60,7 +61,7 @@ export function Rules({ picture }: { picture: number }) {
           {...scrolls}
         >
           {all}
-        </ScrollView>
+        </Scroller>
         <SoftEdges above={above} below={below} />
       </View>
     </Card>

@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { services } from '../../services/index.ts';
-import { colours, glide, mix, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
+import { colours, glide, mix, SPACE, useSize, useText, useTheme, Words } from '../../ui/index.ts';
 import type { Measure } from './report.ts';
 import { bars, dayName, dayText, measureText } from './report.ts';
 
@@ -27,7 +27,7 @@ export interface BarsProps {
 export function Bars({ days, now, measure }: BarsProps) {
   const t = useText();
   const { accent, calm } = useTheme();
-  const [width, setWidth] = useState(0);
+  const [{ width }, glass] = useSize();
   const last = days.length - 1;
   // by its name, not by its place: with 30 days instead of 7 the same day stays chosen
   const [day, setDay] = useState(days[last]!.dayKey);
@@ -88,8 +88,8 @@ export function Bars({ days, now, measure }: BarsProps) {
       </View>
       {/* one place to touch for all days: thirty of them are too thin for a thumb, but a finger can slide over them */}
       <View
+        {...glass}
         testID="bars"
-        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
         onStartShouldSetResponder={() => true}
         onMoveShouldSetResponder={() => true}
         onResponderGrant={touch}

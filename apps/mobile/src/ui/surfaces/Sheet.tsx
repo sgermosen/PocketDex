@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
@@ -11,6 +11,7 @@ import { colours } from '../theme/colours.ts';
 import { glide } from '../theme/motion.ts';
 import { Ink, useTheme } from '../theme/theme.tsx';
 import { ROUND, SHADOW, SPACE } from '../theme/tokens.ts';
+import { useSize } from './use-size.ts';
 
 export interface SheetProps {
   /** false plays the way out and then calls onGone. */
@@ -37,6 +38,10 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
   /** Distance of the upper edge from its open place. */
   const away = useSharedValue(height);
   const own = useSharedValue(most);
+  const [{ height: high }, paper] = useSize();
+  useLayoutEffect(() => {
+    if (high) own.value = high;
+  }, [high, own]);
 
   useEffect(() => {
     const gone = (): void => onGone?.();
@@ -89,15 +94,13 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
         />
       </Animated.View>
       <Animated.View
+        {...paper}
         style={[
           styles.panel,
           { bottom: covered, maxHeight: most, paddingBottom: covered ? 0 : insets.bottom },
           tall && { height: most },
           panel,
         ]}
-        onLayout={(event) => {
-          own.value = event.nativeEvent.layout.height;
-        }}
       >
         <GestureDetector gesture={drag}>
           <View

@@ -1,6 +1,6 @@
 import type { GameErrorCode } from '@game/core';
 import { BALANCE, DAY } from '@game/core';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -26,6 +26,7 @@ import {
   SpokenTitle,
   ThumbPad,
   useCrowded,
+  useSize,
   useText,
   useTheme,
 } from '../../ui/index.ts';
@@ -77,7 +78,14 @@ export function HandshakeScreen() {
     return no === 'busy' ? null : no;
   });
   const [, lookAgain] = useState(0);
-  const [covers, setCovers] = useState({ top: 0, bottom: 0 });
+  const [{ height: above }, talk] = useSize();
+  const [{ height: below }, thumbs] = useSize();
+  const [bottom, setBottom] = useState(0);
+  // the camera stands still while the flame wakes up, although the thumbs are gone
+  useLayoutEffect(() => {
+    if (!awake) setBottom(below);
+  }, [awake, below]);
+  const covers = { top: above, bottom };
   const noPicture = useStageMissing();
 
   useStage({ kind: 'title', lit: awake !== null }, { covers });
@@ -200,9 +208,9 @@ export function HandshakeScreen() {
       {awake ? <Sparkles at={lantern} /> : null}
 
       <View
+        {...talk}
         // large letters on a small phone: the bubble ends where the thumbs begin, and its words can be pulled
         style={[styles.top, { paddingTop: insets.top + SPACE.small, maxHeight: height - covers.bottom }]}
-        onLayout={({ nativeEvent: { layout } }) => setCovers((now) => ({ ...now, top: layout.height }))}
         pointerEvents="box-none"
       >
         <View style={[styles.talk, narrow && styles.talkWide]}>
@@ -216,11 +224,8 @@ export function HandshakeScreen() {
       </View>
 
       <View
+        {...thumbs}
         style={[styles.bottom, { paddingBottom: insets.bottom + SPACE.normal }]}
-        onLayout={({ nativeEvent: { layout } }) => {
-          // the camera stands still while the flame wakes up, although the thumbs are gone
-          if (!awake) setCovers((now) => ({ ...now, bottom: layout.height }));
-        }}
         pointerEvents="box-none"
       >
         {refused ? (

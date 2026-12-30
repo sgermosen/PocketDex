@@ -1,11 +1,11 @@
 import type { RealmDef, StageDef, StageProgress, StoryBeat } from '@game/core';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { nav } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
 import type { StoryRef } from '../../state/stories.ts';
 import { markerOf } from '../../state/stories.ts';
-import { colours, Icon, IconButton, Portrait, ROUND, SHADOW, SPACE, useText } from '../../ui/index.ts';
+import { colours, Icon, IconButton, Portrait, ROUND, SHADOW, SPACE, useSize, useText } from '../../ui/index.ts';
 import { Landscape, Thing, thingsOf } from './Landscape.tsx';
 import { wonMatch } from './next-step.ts';
 import { onlyOn } from './one-touch.ts';
@@ -32,7 +32,7 @@ export interface PictureProps {
 export function Picture({ realm, def, progress }: PictureProps) {
   const t = useText();
   const { height: window } = useWindowDimensions();
-  const [width, setWidth] = useState(0);
+  const [{ width }, print] = useSize();
   const player = useGame((g) => g.player);
   const content = useGame((g) => g.content);
   const story = useMemo(() => storyOn(def, progress.cleared), [def, progress.cleared]);
@@ -55,7 +55,7 @@ export function Picture({ realm, def, progress }: PictureProps) {
   );
   return (
     <View style={[styles.paper, { height }]}>
-      <View style={styles.print} onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}>
+      <View {...print} style={styles.print}>
         {width ? <Landscape theme={realm.theme} width={width} height={height} sky={height * 0.62} /> : null}
         {width && things.length > 1 && !crowd && !low
           ? [SPACE.medium, width - THING - SPACE.medium].map((x, i) => (

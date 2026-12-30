@@ -34,7 +34,7 @@ export function useSize(): [Size, Sized] {
     const { width, height } = sizeOf(ref.current);
     if (width || height) setSize((old) => (old.width === width && old.height === height ? old : { width, height }));
   };
-  useAsking(ask);
+  useAskForSizes(ask);
   // what somebody draws with this size may make the paper around it higher, and the paper hears of it from nobody else
   useLayoutEffect(() => {
     if (size.width || size.height) everybodyAsks();
@@ -49,7 +49,7 @@ export const sizeOf = (view: ComponentRef<typeof View> | null | undefined): Size
 });
 
 /** For what needs more than a size: asks before every picture that its component draws, and when something around it has changed. */
-export function useAsking(ask: () => void): void {
+export function useAskForSizes(ask: () => void): void {
   const latest = useRef(ask);
   latest.current = ask;
   useLayoutEffect(() => latest.current());

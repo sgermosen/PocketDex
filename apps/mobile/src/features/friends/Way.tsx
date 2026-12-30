@@ -1,6 +1,5 @@
 import type { AvatarLook } from '@game/core';
-import type { ComponentRef } from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing,
@@ -14,7 +13,18 @@ import Animated, {
 import Svg, { Path } from 'react-native-svg';
 import { playFx } from '../../fx/index.ts';
 import type { IconName } from '../../ui/index.ts';
-import { colours, glide, Icon, MarkedFace, READING_WIDTH, SPACE, useSaid, useTheme, Words } from '../../ui/index.ts';
+import {
+  colours,
+  glide,
+  Icon,
+  MarkedFace,
+  READING_WIDTH,
+  SPACE,
+  useSaid,
+  useSize,
+  useTheme,
+  Words,
+} from '../../ui/index.ts';
 import { TYPE } from '../../ui/theme/type.ts';
 import { isLarge } from './friends.ts';
 
@@ -57,7 +67,7 @@ export function UnderWay({ words, name, ...way }: WayProps & { words: string; na
 function Way({ from, to, signs = [null, null], together = false, travels }: WayProps) {
   const { calm } = useTheme();
   const large = isLarge(useWindowDimensions().width);
-  const [width, setWidth] = useState(0);
+  const [{ width }, place] = useSize();
   const face = Math.round(Math.min(large ? 156 : 104, width * 0.27));
   const thread = Math.max(0, width - 2 * face);
   const rise = face * RISE;
@@ -86,16 +96,16 @@ function Way({ from, to, signs = [null, null], together = false, travels }: WayP
     };
   });
 
-  const place = useRef<ComponentRef<typeof View>>(null);
   const celebrates = together === 'now';
   useEffect(() => {
     if (!celebrates) return;
     const timer = setTimeout(
-      () => place.current?.measureInWindow((x, y, w, h) => playFx('hearts', { at: { x: x + w / 2, y: y + h / 2 } })),
+      () =>
+        place.ref.current?.measureInWindow((x, y, w, h) => playFx('hearts', { at: { x: x + w / 2, y: y + h / 2 } })),
       MEET_MS,
     );
     return () => clearTimeout(timer);
-  }, [celebrates]);
+  }, [celebrates, place.ref]);
 
   const close = useSharedValue(0);
   useEffect(() => {
@@ -110,13 +120,7 @@ function Way({ from, to, signs = [null, null], together = false, travels }: WayP
   }));
 
   return (
-    <View
-      ref={place}
-      collapsable={false}
-      style={[styles.way, { height: face + rise + 8 }]}
-      onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
-      aria-hidden
-    >
+    <View {...place} collapsable={false} style={[styles.way, { height: face + rise + 8 }]} aria-hidden>
       {width > 0 ? (
         <>
           {together ? null : (

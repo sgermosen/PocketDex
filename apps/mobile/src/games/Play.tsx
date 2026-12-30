@@ -1,7 +1,6 @@
 /** What all eight games share: the room, the clock, Wick's sentence, "That is enough", and a moment of joy at the end. */
 import type { MiniGameId } from '@game/core';
 import { hash32, Rng } from '@game/core';
-import type { ComponentRef } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
@@ -13,7 +12,7 @@ import { useArrived } from '../nav/index.ts';
 import { services } from '../services/index.ts';
 import { useStageApi, useStageMissing } from '../stage/index.ts';
 import { useGame } from '../state/index.ts';
-import { Button, READING_WIDTH, SPACE, Speaker, useText, useTheme } from '../ui/index.ts';
+import { Button, READING_WIDTH, SPACE, Speaker, useSize, useText, useTheme } from '../ui/index.ts';
 import { useClock } from './clock.ts';
 import type { Model, Timed } from './models/model.ts';
 import { FRAME } from './numbers.ts';
@@ -80,7 +79,7 @@ export function Play<State extends Timed, Input>({
       big: bigButtons || little || (calm && model.calmIsBig === true),
     }),
   );
-  const { room, measure } = useRoomOfGame();
+  const { room, view } = useRoomOfGame();
   const clock = useClock(round, room !== null);
   const phase = useStore(round.store, (now) => now.phase);
   const stage = useStageApi();
@@ -115,7 +114,7 @@ export function Play<State extends Timed, Input>({
   const fade = useAnimatedStyle(() => ({ opacity: shown.value }));
   if (phase === 'over') return null;
   return (
-    <View ref={measure.ref} style={StyleSheet.absoluteFill} onLayout={measure.onLayout} pointerEvents="box-none">
+    <View {...view} style={StyleSheet.absoluteFill} pointerEvents="box-none">
       {room ? (
         <Animated.View
           style={[StyleSheet.absoluteFill, fade]}
@@ -160,34 +159,33 @@ function Head<State extends Timed, Input>({
 
 /** The place that the parent leaves for the game. null until it is measured, and that has to wait until the screen stands still. */
 function useRoomOfGame() {
-  const ref = useRef<ComponentRef<typeof View>>(null);
+  const [free, view] = useSize();
+  const { ref } = view;
   const arrived = useArrived();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const [size, setSize] = useState<Pick<Box, 'origin' | 'width' | 'height'> | null>(null);
   const measure = useCallback((): void => {
     ref.current?.measureInWindow((x, y, width, height) => {
-      // no size yet: onLayout asks again
+      // no size yet: it is asked again as soon as there is one
       if (width && height) setSize({ origin: { x, y }, width, height });
     });
-  }, []);
+  }, [ref]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: another size is another place
   useEffect(() => {
+    // when the screen wakes up it glides in a second time, and until then the old place is right
     if (arrived) return measure();
     // whatever happens to its way in: nobody sits in front of an empty picture
     const timer = setTimeout(measure, LONGEST_WAY);
     return () => clearTimeout(timer);
-  }, [arrived, measure]);
-  // also when the screen wakes up again: it glides in a second time, and until then the old place is right
-  const onLayout = (): void => {
-    if (arrived) measure();
-  };
+  }, [arrived, measure, free]);
   const { top, bottom } = insets;
   // the same room as long as nothing has changed: the toys hang on it
   const room = useMemo(
     () => size && roomOf({ ...size, window: { width, height, above: top, below: bottom } }),
     [size, top, bottom, width, height],
   );
-  return { room, measure: { ref, onLayout } };
+  return { room, view };
 }
 
 const styles = StyleSheet.create({

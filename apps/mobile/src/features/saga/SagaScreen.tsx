@@ -21,6 +21,7 @@ import {
   TOUCH_BIG,
   useCoversStage,
   useRoom,
+  useSize,
   useText,
   Words,
 } from '../../ui/index.ts';
@@ -63,7 +64,8 @@ export function SagaScreen({ params }: { params: Screens['saga'] }) {
   const sign = THREAD + SIGN;
   useNotesBelow(shelf + sign);
   // a big button with a long name has two lines on narrow phones
-  const [button, setButton] = useState<number>(TOUCH_BIG);
+  const [{ height: high }, bigStep] = useSize();
+  const button = high || TOUCH_BIG;
   const front = room.bottom + SPACE.normal + button;
   const window = { top: insets.top + shelf - UNDER, height: height - insets.top - shelf + UNDER - front };
   usePictures(realm.id);
@@ -108,7 +110,7 @@ export function SagaScreen({ params }: { params: Screens['saga'] }) {
         </Animated.View>
         <FrontHill theme={realm.theme} height={front} />
         <View style={[styles.footer, { bottom: room.bottom + SPACE.normal }]} pointerEvents="box-none">
-          <View onLayout={({ nativeEvent }) => setButton((old) => Math.ceil(nativeEvent.layout.height) || old)}>
+          <View {...bigStep}>
             <BigStep
               looked={realm.id}
               onTravelled={(there) => {

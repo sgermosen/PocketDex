@@ -1,7 +1,7 @@
 import type { Grant } from '@game/core';
 import { BALANCE } from '@game/core';
 import type { ComponentRef } from 'react';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -19,6 +19,7 @@ import {
   Rewards,
   SHADOW,
   SPACE,
+  useSize,
   useText,
   useTheme,
   vinyl,
@@ -92,7 +93,7 @@ function feast(card: ComponentRef<typeof View> | null): void {
 }
 
 function Thread({ sewn }: { sewn: boolean }) {
-  const [width, setWidth] = useState(0);
+  const [{ width }, line] = useSize();
   const way = useSharedValue(sewn ? 1 : 0);
   useEffect(() => {
     way.value = withTiming(sewn ? 1 : 0, { duration: THREAD_MS });
@@ -100,7 +101,7 @@ function Thread({ sewn }: { sewn: boolean }) {
   // the dashes are pulled through behind a window, like a real thread
   const pulled = useAnimatedStyle(() => ({ transform: [{ translateX: (way.value - 1) * width }] }));
   return (
-    <View style={styles.thread} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+    <View {...line} style={styles.thread}>
       <View style={[styles.dashes, styles.faint]} />
       <View style={styles.window}>
         <Animated.View style={[styles.dashes, styles.strong, pulled]} />

@@ -1,6 +1,6 @@
 /** The cards at the campfire: how far, whom, what to talk about, a story when one was earned, thank you. */
 import { useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { playFx } from '../../fx/index.ts';
 import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
@@ -14,6 +14,7 @@ import {
   Countless,
   Icon,
   Portrait,
+  Scroller,
   SoftEdges,
   SPACE,
   Speaker,
@@ -38,7 +39,7 @@ function RecapCard({ icon, title, children }: { icon?: IconName; title?: string;
   return (
     <Card style={[styles.card, { minHeight: Math.min(252, height * 0.31) }]} testID="campfire-card">
       <View style={styles.window}>
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} {...scrolls}>
+        <Scroller contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} {...scrolls}>
           {icon && title ? (
             <View style={styles.title}>
               <Icon name={icon} size={34} />
@@ -46,7 +47,7 @@ function RecapCard({ icon, title, children }: { icon?: IconName; title?: string;
             </View>
           ) : null}
           <View style={styles.body}>{children}</View>
-        </ScrollView>
+        </Scroller>
         <SoftEdges above={above} below={below} />
       </View>
     </Card>

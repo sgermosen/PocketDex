@@ -47,13 +47,7 @@ export function PeoplePicker({ people, value, onChange, label, testID }: PeopleP
   }, [only, value, onChange]);
 
   return (
-    <View
-      {...row}
-      testID={testID}
-      accessibilityRole="radiogroup"
-      accessibilityLabel={label}
-      style={styles.people}
-    >
+    <View {...row} testID={testID} accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.people}>
       {people.map((person) => (
         <Face
           key={person.playerId}

@@ -1,3 +1,4 @@
+import type { ComponentRef } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
@@ -8,6 +9,7 @@ import { feel } from '../feel.ts';
 import { Portrait } from '../game/Portrait.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import { useKeyboard } from '../keyboard.ts';
+import { sizeOf, useAskForSizes } from '../surfaces/use-size.ts';
 import { Words } from '../text/Words.tsx';
 import { mix } from '../theme/colour-math.ts';
 import { colours } from '../theme/colours.ts';
@@ -80,6 +82,16 @@ function Note({ note, others, rests, place, way }: NoteProps) {
   const read = useRef<{ text: string; since: number } | null>(null);
   const [measured, setMeasured] = useState<{ text: string } & Partial<Record<NoteShape, number>>>({ text: note.text });
   const shape = noteShape(place, measured.text === note.text ? measured : {});
+  const paper = useRef<ComponentRef<typeof View>>(null);
+  const measure = (): void => {
+    const { height } = sizeOf(paper.current);
+    if (!height) return;
+    setMeasured((old) => {
+      if (old.text === note.text && old[shape] === height) return old;
+      return { ...(old.text === note.text ? old : {}), text: note.text, [shape]: height };
+    });
+  };
+  useAskForSizes(measure);
   const small = shape !== 'free';
   const aside = shape === 'toLeft' || shape === 'toRight' ? shape : null;
 
@@ -144,9 +156,8 @@ function Note({ note, others, rests, place, way }: NoteProps) {
         ]}
         // on its way out it lies in nobody's way
         pointerEvents={over ? 'none' : 'auto'}
-        onLayout={({ nativeEvent: { layout } }) =>
-          setMeasured((old) => ({ ...(old.text === note.text ? old : {}), text: note.text, [shape]: layout.height }))
-        }
+        ref={paper}
+        onLayout={measure}
       >
         <View style={seam(mix(tint, colours.paper, 0.5), 5, 24)} />
         <Pressable

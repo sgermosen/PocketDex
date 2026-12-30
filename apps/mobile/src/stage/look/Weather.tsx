@@ -15,6 +15,7 @@ import { engineName, materialInUse, paint, paintAll } from './materials.ts';
 import type { Mood } from './moods.ts';
 import { paintStudio } from './studio.ts';
 import { sceneLight } from './tone.ts';
+import { lightAtTheEdge, upperEdge } from './upper-edge.ts';
 
 const SKY_RADIUS = 420;
 const BLEND_S = 2.5;
@@ -61,9 +62,14 @@ export function Weather({ mood, shadowAt = [0, 0, 0], shadowWidth, shadowMap, fo
   useEffect(() => {
     const [from, to] = [shown.current, valuesOf(mood)];
     let t = from ? 0 : 1;
+    let asked = Number.NEGATIVE_INFINITY;
     const leave = materialInUse('sky');
     const stop = loop.onFrame(({ dt, time }) => {
       place(sky, cameraNow.position);
+      if (time - asked > 0.5) {
+        asked = time;
+        upperEdge.settle(lightAtTheEdge(mood, cameraNow, cameraNow.screen));
+      }
       t = Math.min(1, t + dt / BLEND_S);
       const now: Values =
         !from || t >= 1

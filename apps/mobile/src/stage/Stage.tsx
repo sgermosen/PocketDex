@@ -3,10 +3,11 @@
  * real room its engine makes way for the one with the camera, and comes back afterwards.
  */
 import { Viro3DSceneNavigator, ViroTelemetry } from '@reactvision/react-viro';
-import type { ComponentProps, ComponentRef, RefObject } from 'react';
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import type { ComponentProps, RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import { useStore } from 'zustand';
+import { useSize } from '../ui/surfaces/use-size.ts';
 import { RealRoom } from './ar/RealRoom.tsx';
 import { Curtain } from './Curtain.tsx';
 import { cameraNow } from './camera/now.ts';
@@ -36,7 +37,13 @@ export interface StageProps {
 }
 
 export function Stage({ covered = false }: StageProps) {
-  const view = useRef<ComponentRef<typeof View>>(null);
+  const [screen, picture] = useSize();
+  const { ref: view } = picture;
+  useLayoutEffect(() => {
+    if (screen.width < 1 || screen.height < 1) return;
+    cameraNow.screen = screen;
+    screenStore.setState(screen);
+  }, [screen]);
   const navigator = useRef<unknown>(null);
   const quality = useQuality();
   const calm = useCalm();
@@ -46,7 +53,7 @@ export function Stage({ covered = false }: StageProps) {
   useEffect(() => {
     setPictureRefs({ view, navigator });
     return () => setPictureRefs(null);
-  }, []);
+  }, [view]);
   useEffect(() => {
     const listen = (state: string | null | undefined): void => director.cover(covered || state === 'background');
     listen(AppState.currentState);
@@ -59,16 +66,7 @@ export function Stage({ covered = false }: StageProps) {
 
   return (
     <View style={StyleSheet.absoluteFill}>
-      <View
-        ref={view}
-        collapsable={false}
-        style={StyleSheet.absoluteFill}
-        onLayout={({ nativeEvent: { layout } }) => {
-          if (layout.width < 1 || layout.height < 1) return;
-          cameraNow.screen = { width: layout.width, height: layout.height };
-          screenStore.setState(cameraNow.screen);
-        }}
-      >
+      <View {...picture} collapsable={false} style={StyleSheet.absoluteFill}>
         {engine === 'stage' && painted ? (
           <Viro3DSceneNavigator
             ref={navigator as RefObject<Viro3DSceneNavigator | null>}

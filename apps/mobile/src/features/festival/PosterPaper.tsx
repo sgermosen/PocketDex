@@ -1,8 +1,7 @@
 import type { EventId } from '@game/core';
-import { memo, useMemo, useState } from 'react';
-import type { LayoutChangeEvent } from 'react-native';
+import { memo, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { alpha, colours, mix, SHADOW, seam, vinyl } from '../../ui/index.ts';
+import { alpha, colours, mix, SHADOW, seam, useSize, vinyl } from '../../ui/index.ts';
 import { Inked } from './Inked.tsx';
 import { onPaper, PAPER } from './on-paper.ts';
 import { stripOf } from './prints/edge.ts';
@@ -27,11 +26,10 @@ export interface PosterPaperProps {
 
 /** A sheet of paper on the wall: sewn on with the thread of the festival, printed all around, folded once, held by two pins. */
 export function PosterPaper({ id, inks, accent, width, air, children }: PosterPaperProps) {
-  const [height, setHeight] = useState(0);
+  const [{ height }, paper] = useSize();
   const thread = onPaper(accent);
-  const measure = ({ nativeEvent }: LayoutChangeEvent): void => setHeight(Math.round(nativeEvent.layout.height));
   return (
-    <View style={[styles.paper, { width, padding: EDGE + air }]} onLayout={measure}>
+    <View {...paper} style={[styles.paper, { width, padding: EDGE + air }]}>
       <View style={[styles.fold, { left: width / 2 }]} />
       <View style={seam(thread, THREAD, 10)} />
       {height ? <Frame id={id} inks={inks} width={width} height={height} /> : null}

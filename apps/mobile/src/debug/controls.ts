@@ -31,6 +31,7 @@ import type { Margins } from '../stage/camera/shots.ts';
 import { NO_MARGINS } from '../stage/camera/shots.ts';
 import { director } from '../stage/director.ts';
 import { stageApi } from '../stage/hooks.ts';
+import { upperEdge } from '../stage/look/upper-edge.ts';
 import { loop } from '../stage/loop.ts';
 import type { QualityLevel } from '../stage/quality.ts';
 import { touchables } from '../stage/targets.ts';
@@ -321,6 +322,8 @@ export const controls = {
       stageReady: director.ready(),
       /** A page lies on the whole 3D picture, or the app is away: nothing is drawn, and the clock of the phone is dark. */
       stageRests: director.store.getState().covered,
+      /** The 3D picture is light at its upper edge: the clock of the phone gets dark letters. */
+      lightEdge: upperEdge.isLight(),
     };
   },
   /** Opens screens directly: __game.nav.push('album'). */

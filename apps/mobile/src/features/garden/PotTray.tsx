@@ -18,6 +18,7 @@ import {
   Shelf,
   SPACE,
   toast,
+  useSize,
   useText,
   Words,
 } from '../../ui/index.ts';
@@ -38,7 +39,7 @@ export function PotTray({ params: { pot: id, onOpen } }: { params: { pot: number
   const { height } = useWindowDimensions();
   const player = useGame((g) => g.player);
   const content = useGame((g) => g.content);
-  const [tall, setTall] = useState(0);
+  const [{ height: tall }, sheet] = useSize();
   const [wish, setWish] = useState<string | null>(null);
   const [planted, setPlanted] = useState(false);
   const covered = Math.min(height * 0.72, Math.ceil((tall + GRIP + insets.bottom) / STEP) * STEP);
@@ -107,7 +108,7 @@ export function PotTray({ params: { pot: id, onOpen } }: { params: { pot: number
     );
 
   return (
-    <View style={styles.sheet} onLayout={({ nativeEvent }) => setTall(nativeEvent.layout.height)}>
+    <View {...sheet} style={styles.sheet}>
       <Page title={t('garden.pot.title')} onBack={nav.back} backSign="close" footer={footer} testID="pot">
         {now.state !== 'empty' ? (
           <Growing now={now} sleepers={sleepersIn(pot, content)} isFriend={friends} />

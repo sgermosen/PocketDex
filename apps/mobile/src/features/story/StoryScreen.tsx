@@ -15,6 +15,7 @@ import {
   Tag,
   ThemeProvider,
   useRoom,
+  useSize,
   useText,
 } from '../../ui/index.ts';
 
@@ -39,7 +40,8 @@ export function StoryScreen({ params }: { params: Screens['story'] }) {
   const guardian = place && content.speciesById.get(place.realm.guardian);
   const free = guardianIsFree(params, content);
 
-  const [head, setHead] = useState(FIRST_GUESS.head);
+  const [{ height: high }, title] = useSize();
+  const head = high || FIRST_GUESS.head;
   const [talk, setTalk] = useState(FIRST_GUESS.talk);
   const top = insets.top + SPACE.small + head;
   const bottom = insets.bottom + talk;
@@ -76,7 +78,7 @@ export function StoryScreen({ params }: { params: Screens['story'] }) {
   return (
     <ThemeProvider realm={realmColours(place.realm.theme)}>
       <View style={[styles.screen, { paddingTop: insets.top + SPACE.small, paddingBottom: insets.bottom }]}>
-        <View style={styles.head} onLayout={({ nativeEvent }) => setHead(nativeEvent.layout.height)}>
+        <View {...title} style={styles.head}>
           <RibbonTitle ref={heading} title={place.stage?.title ?? place.realm.name} />
           <View>
             <Tag icon="story" label={t(params.beats === 'intro' ? 'story.before' : 'story.after')} />

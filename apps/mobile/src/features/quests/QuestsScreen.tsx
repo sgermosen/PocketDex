@@ -1,6 +1,6 @@
 import { activeEvents } from '@game/core';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FlipInEasyX, LinearTransition } from 'react-native-reanimated';
 import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
@@ -16,6 +16,7 @@ import {
   READING_WIDTH,
   Row,
   Rows,
+  Scroller,
   SoftEdges,
   SPACE,
   Speaker,
@@ -125,7 +126,7 @@ export function QuestsScreen() {
       }
     >
       <View ref={guide.window} collapsable={false} style={styles.window}>
-        <ScrollView ref={guide.list} {...both(scrolls, same)} showsVerticalScrollIndicator={false}>
+        <Scroller ref={guide.list} {...both(scrolls, same)} showsVerticalScrollIndicator={false}>
           <View ref={guide.content} collapsable={false} style={styles.content}>
             {board.finished || low ? null : (
               <Words color="soft" align="center">
@@ -171,7 +172,7 @@ export function QuestsScreen() {
               </Rows>
             ) : null}
           </View>
-        </ScrollView>
+        </Scroller>
         <SoftEdges above={above} below={below} />
       </View>
     </Page>

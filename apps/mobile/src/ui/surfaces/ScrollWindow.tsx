@@ -1,6 +1,7 @@
 import type { StyleProp, ViewStyle } from 'react-native';
-import { Platform, ScrollView, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { TypingProvider, useFieldInView } from '../keyboard.ts';
+import { Scroller } from './Scroller.tsx';
 import { SoftEdges, useEdges } from './SoftEdges.tsx';
 import { both, useSamePlace } from './use-same-place.ts';
 
@@ -27,7 +28,7 @@ export function ScrollWindow({ style, contentStyle, soft, clock = 0, hidden = cl
   );
   return (
     <View ref={frame} style={style}>
-      <ScrollView
+      <Scroller
         ref={list}
         style={style}
         contentContainerStyle={contentStyle}
@@ -46,7 +47,7 @@ export function ScrollWindow({ style, contentStyle, soft, clock = 0, hidden = cl
         }}
       >
         <TypingProvider value={typing}>{children}</TypingProvider>
-      </ScrollView>
+      </Scroller>
       {soft && !crowded ? <SoftEdges above={above && soft.above} below={below && soft.below} clock={clock} /> : null}
     </View>
   );
