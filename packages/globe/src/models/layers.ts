@@ -151,20 +151,30 @@ export function greenShade(p: Palette, seed: number): (x: number, y: number, c?:
 }
 
 /** The seams between the pieces of a pattern lie a little lower than the pieces, and reach under the borders of streets and parks. */
-const SEAM_Z = -0.05;
+const SEAM_Z = -0.03;
 
 /** Colour of the flat land at a point. */
 export const soilAt = (p: Palette, { pattern }: Layers, x: number, y: number): Colour =>
   p.floor[pattern.colourAt(x, y)] ?? p.ground;
 
-/** Everything flat and soft for the chunks near the player and in the middle distance. */
-export function* drawLayers(mesh: Mesh, l: Layers, p: Palette, detail: 0 | 1, seed: number): Generator<void> {
+/** In a dense town most of a piece lies under houses: then its corners are cut, and the houses get the triangles. */
+const ROUGH_M = 0.6;
+
+/** Everything flat and soft for the chunks near the player and in the middle distance. `fine`: there are triangles for round corners. */
+export function* drawLayers(
+  mesh: Mesh,
+  l: Layers,
+  p: Palette,
+  detail: 0 | 1,
+  seed: number,
+  fine = true,
+): Generator<void> {
   const { grid, land, street, major, pattern } = l;
   const { tolerance } = LOOKS[detail];
   const draw = (field: Field, edges: Edge[], more: Partial<ReliefOptions> = {}): void =>
     relief(mesh, grid, field, edges, { tolerance, ...more });
 
-  draw(move(land, HEM_M), flatAt(0, SEAM_Z, detail ? p.farGround : p.seam));
+  draw(move(land, HEM_M), flatAt(0, SEAM_Z, !pattern.covers ? p.floor[0]! : detail ? p.farGround : p.seam));
   const cloths = p.floor.map((plain) =>
     detail === 0 && pattern.puffy
       ? { plain, rim: tone(plain, -0.045, 1.05), heart: tone(plain, 0.03, 0.97) }
@@ -173,10 +183,10 @@ export function* drawLayers(mesh: Mesh, l: Layers, p: Palette, detail: 0 | 1, se
   const cloth = (x: number, y: number): Cloth => cloths[pattern.colourAt(x, y)] ?? { plain: p.ground };
   for (const [i, piece] of l.pieces.entries()) {
     yield;
-    draw(least(land, piece), flatAt(0, 0, p.ground), {
+    draw(least(move(land, HEM_M), piece), flatAt(0, 0, p.ground), {
       cloth,
       // the grid would cut the corners of a piece
-      ...(detail ? {} : { exact: pattern.pieces[i]! }),
+      ...(detail || !fine ? { tolerance: ROUGH_M } : { exact: pattern.pieces[i]! }),
     });
   }
   yield;

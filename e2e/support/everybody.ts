@@ -2,8 +2,8 @@
  * The way through every screen of the app, for tests that try all of them as somebody: with large letters, in calm mode, by ear.
  * Whoever builds a screen adds its line to WAYS. Without it nothing compiles.
  *
- *   await furnish(game);
- *   for (const screen of await screensOf(game)) { await enter(game, screen); await game.picture(screen); }
+ *   await game.open(openAs());
+ *   await everywhere(game, ALL_SCREENS, async (screen, place) => { await game.picture(place); });
  */
 import { content } from '@game/content';
 import type {
@@ -45,7 +45,12 @@ interface Way<S extends ScreenId> {
   after?: (g: GameControls) => unknown;
   /** The mark of what comes a moment later, when the greeting is over. */
   until?: string;
+  /** Other pages of the same screen that look nothing like the first one, by a short name: somebody writes there, or answers. */
+  more?: Record<string, Screens[S]>;
 }
+/** A screen, or one more page of it: "account", "account-login". The name of its pictures. */
+export type Place = ScreenId | `${ScreenId}-${string}`;
+const screenOf = (place: Place): Screen => place.split('-')[0] as Screen;
 /** Who nobody has built yet is left out by itself. The order is the order of the visit: a walk and an account do not go away again. */
 const WAYS: { [S in Exclude<ScreenId, 'gallery'>]: Way<S> } = {
   welcome: { home: 'new' },
@@ -69,9 +74,9 @@ const WAYS: { [S in Exclude<ScreenId, 'gallery'>]: Way<S> } = {
   festival: { home: 'guest', after: () => new Promise((done) => setTimeout(done, 3_000)) },
   settings: { home: 'guest' },
   credits: { home: 'guest' },
-  legal: { home: 'guest', params: { text: 'privacy-for-children' } },
-  account: { home: 'guest', params: { step: 'register' } },
-  joinFamily: { home: 'guest' },
+  legal: { home: 'guest', params: { text: 'privacy-for-children' }, more: { grownUps: { text: 'privacy-notice' } } },
+  account: { home: 'guest', params: { step: 'register' }, more: { login: { step: 'login' } } },
+  joinFamily: { home: 'guest', more: { code: { code: 'ABCD2345' } } },
   placeGlobe: { home: 'guest' },
   handshake: { home: 'guest' },
   encounter: {
@@ -103,7 +108,7 @@ const WAYS: { [S in Exclude<ScreenId, 'gallery'>]: Way<S> } = {
   report: { home: 'family' },
   approvals: { home: 'family' },
   familyStore: { home: 'family' },
-  pairPhone: { home: 'family' },
+  pairPhone: { home: 'family', more: { code: { kid: 'p1' }, add: { add: true } } },
 };
 
 type Screen = keyof typeof WAYS;
@@ -288,7 +293,7 @@ async function sitDown(game: Game): Promise<void> {
 export async function everywhere(
   game: Game,
   screens: readonly ScreenId[],
-  look: (screen: ScreenId) => Promise<void>,
+  look: (screen: ScreenId, place: Place) => Promise<void>,
 ): Promise<void> {
   const built = await game.do((g) => Object.keys(g.screens()));
   const missing = Object.keys(WAYS).filter((id) => !built.includes(id));
@@ -316,31 +321,35 @@ export async function everywhere(
       home = 'family';
     }
     if (way.before) await game.do(way.before);
-    await enter(game, id);
-    await look(id);
+    for (const place of [id, ...Object.keys(way.more ?? {}).map((page) => `${id}-${page}` as const)]) {
+      await enter(game, place);
+      await look(id, place);
+    }
     if (way.after) await game.do(way.after);
   }
 }
 /** Comes back to a screen that was left. */
-export async function enterAgain(game: Game, id: ScreenId): Promise<void> {
-  const { once, before } = WAYS[id as Screen];
+export async function enterAgain(game: Game, place: Place): Promise<void> {
+  const { once, before } = WAYS[screenOf(place)];
   if (once && before) await game.do(before);
-  await enter(game, id);
+  await enter(game, place);
 }
 /** Alone above the globe. */
-export async function enter(game: Game, id: ScreenId): Promise<void> {
+async function enter(game: Game, place: Place): Promise<void> {
+  const id = screenOf(place);
+  const way: Way<Screen> = WAYS[id];
   await game.do(
     ({ nav }, { id, params }) => {
       if (nav.current === id && id === 'welcome') return;
       nav.reset('globe');
       if (id !== 'globe') (nav.push as (screen: ScreenId, params?: unknown) => void)(id, params);
     },
-    { id, params: WAYS[id as Screen].params },
+    { id, params: place === id ? way.params : way.more?.[place.slice(id.length + 1)] },
   );
   await game.at(id);
   await expect(front(game)).toBeVisible();
   await expect(game.page.getByTestId('first-moments')).toHaveCount(0);
-  const { until } = WAYS[id as Screen];
+  const { until } = way;
   if (until) await expect(game.page.getByTestId(until)).toBeVisible();
   await notesAreGone(game);
 }

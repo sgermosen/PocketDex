@@ -34,6 +34,13 @@ About 85 % of the picture is one plain peach. It is the screen in which a family
 - **Try at least three versions of ground, light and fog, put them side by side and choose with your eyes**, at the size of a phone. Write under *Where it stands* which one won and why. Then the eight globes in one sheet: somebody who sees them for a second has to know which is which
 - `MapLayer.tsx` is in the hands of T-180 (other account). Do without it. If one line there is really needed, write it under *Seen from outside* in T-180
 
+**Seen by the lead at 10:43 UTC** (the eight pictures of 10:40, side by side): this is the right way, one knows every globe at once, and the quilt is a joy. What still disturbs:
+- **Moonpage Library** is one dark blue with a few lost shapes. A library at night could have a ground that everybody knows from school: a page with ruled lines, thin and pale on the night blue, and one warm margin line. Or stars that are really seen. Something, but calm
+- **Backyard Wilds** is far louder than the other seven. Take the green back until it belongs to the same box of crayons (the tree in front of it, too)
+- **Hullabaloo Fair:** stripes of a tent are straight and equally wide. Now they are waves, and one thinks of drifts
+- **A tree close to the camera** hides the lower right quarter in every picture. Nobody who waits, no charm and no well may ever be behind it: let trees near the camera grow lower, stand farther from the way, or fade, whatever costs least. Prove it with one picture of somebody who waits on that side
+- Look at every ground in the evening and in rain, too, and with the largest letters: the names on the map have to stay readable
+
 ## Steps
 1. **A decorated path.** Only in the invented meadow (the map knows that it is one), along the ways within 200 m of home: every 12 to 18 m a small group on alternating sides, two to four things from the `props` of the theme, one of them large (floor lamp, armchair rock), 4 to 9 m beside the way. A pure function with a fixed seed, in `props.ts` or next to it.
 2. **Ground and contrast**, see *Direction*. It has to be seen on a phone in the sun: patches differ in lightness, not only in hue. Cooler and thinner fog, so that the hills behind stand out. Check it in all four times of the day.

@@ -136,7 +136,8 @@ export const rooms = (screen: Screen, friends: readonly SpeciesId[]): Record<str
     /** The names of the streets, in the letters that the phone reads for them. The last one here, because a globe stands after it. */
     'screen-place-map': async (g) => {
       const { device } = g.stores;
-      if (!device.getState().globe) await g.place();
+      // the globe stands, only its own streets do not come: there is no server here
+      if (!device.getState().globe) await g.place().catch(() => undefined);
       const { center } = device.getState().globe!;
       let first: string | null = null;
       device.setState({

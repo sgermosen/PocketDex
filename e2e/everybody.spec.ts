@@ -9,10 +9,12 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { TestInfo } from '@playwright/test';
 import type { ScreenId } from '../apps/mobile/src/contracts/nav.ts';
+import type { Place } from './support/everybody.ts';
 import { ALL_SCREENS, everywhere, front, openAs } from './support/everybody.ts';
 import { complaints, THUMB, torn, unreachable } from './support/friendly.ts';
 import type { Game, OpenOptions } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
+import { hardToHear } from './support/hearing.ts';
 import { root } from './support/ports.mjs';
 import { quickFinger } from './support/quick-finger.ts';
 
@@ -42,8 +44,18 @@ const FINE = [
   /^"[\d.,]+ (buttons|botones)" is only \d+ x 44 points/,
   /^"(What it can grow into|En quién se puede convertir)" is only (44 x 44|50 x 50) points/,
 ];
-const beyond = async (game: Game): Promise<string[]> =>
-  (await complaints(game.page, THUMB)).filter((what) => !FINE.some((fine) => fine.test(what)));
+/** What a person would complain about, from the top of the page to its end: `complaints` sees only what is in the picture. */
+async function beyond(game: Game): Promise<string[]> {
+  const found = new Set<string>();
+  const place = await scrollTo(game);
+  for (let from = 0, last = -1; from !== last && found.size < 40; ) {
+    for (const what of await complaints(game.page, THUMB)) if (!FINE.some((fine) => fine.test(what))) found.add(what);
+    last = from;
+    from = await scrollOn(game);
+  }
+  await scrollBack(game, place);
+  return [...found];
+}
 
 /**
  * Found, but in screens that somebody is building right now. Each one also stands in the "Where it stands" of its task. Whoever repairs it
@@ -57,7 +69,7 @@ const waits = (screen: ScreenId, what: string): boolean =>
 async function goAs(
   game: Game,
   options: OpenOptions,
-  look: (screen: ScreenId) => Promise<string[]>,
+  look: (screen: ScreenId, place: Place) => Promise<string[]>,
   before: () => Promise<unknown> = async () => {},
   among: readonly ScreenId[] = ALL_SCREENS,
 ): Promise<void> {
@@ -68,11 +80,11 @@ async function goAs(
   await before();
   const wrong: string[] = [];
   const screens = wanted(test.info()).filter((id) => among.includes(id));
-  await everywhere(game, screens, async (screen) => {
-    const found = await look(screen);
-    wrong.push(...found.filter((what) => !waits(screen, what)).map((what) => `${screen}: ${what}`));
+  await everywhere(game, screens, async (screen, place) => {
+    const found = await look(screen, place);
+    wrong.push(...found.filter((what) => !waits(screen, what)).map((what) => `${place}: ${what}`));
     const later = [...new Set(found.filter((what) => waits(screen, what)))];
-    if (later.length) console.log(`${screen}, waits for its task: ${later.join('; ')}`);
+    if (later.length) console.log(`${place}, waits for its task: ${later.join('; ')}`);
   });
   expect(wrong).toEqual([]);
 }
@@ -83,9 +95,9 @@ for (const locale of ['en', 'es'] as const)
     await goAs(
       game,
       { size: 'small', letters: 2 },
-      async (screen) => {
+      async (_, place) => {
         await settled(game);
-        await shoot(game, `letters-${locale}`, screen);
+        await shoot(game, `letters-${locale}`, place);
         return [...(await beyond(game)), ...(await torn(front(game))), ...(await unreachable(front(game)))];
       },
       async () => {
@@ -113,13 +125,24 @@ async function atRest(game: Game): Promise<void> {
     before = now;
   }
 }
-/** Two pictures with two seconds between them. What is not the same is named by what lies in the middle of the change. */
-async function whatMoves(game: Game, first: Buffer): Promise<string[]> {
-  await game.page.waitForTimeout(2_000);
-  const second = await game.page.screenshot();
+/**
+ * Pictures from two seconds. Never at the same distance: what comes and goes ten times in two seconds looks the same after two seconds.
+ * What is not the same is named by what lies in the middle of the change.
+ */
+const LOOKS_MS = [130, 270, 430, 510, 660];
+async function whatMoves(game: Game, first: Buffer, may: boolean): Promise<string[]> {
+  for (const ms of LOOKS_MS) {
+    await game.page.waitForTimeout(ms);
+    const wrong = await difference(game, first, await game.page.screenshot(), may);
+    if (wrong.length) return wrong;
+  }
+  return [];
+}
+/** may = something moves here, and is allowed to. A large part of the picture that gets much lighter or darker is a flash all the same. */
+async function difference(game: Game, first: Buffer, second: Buffer, may: boolean): Promise<string[]> {
   if (first.equals(second)) return [];
   return game.page.evaluate(
-    async (pictures) => {
+    async ({ pictures, may, share }) => {
       const [a, b] = (await Promise.all(
         pictures.map(async (data) => {
           const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
@@ -130,14 +153,18 @@ async function whatMoves(game: Game, first: Buffer): Promise<string[]> {
         }),
       )) as [ImageData, ImageData];
       let [left, top, right, bottom] = [a.width, a.height, -1, -1];
+      const light = (from: ImageData, i: number) =>
+        0.3 * from.data[i]! + 0.59 * from.data[i + 1]! + 0.11 * from.data[i + 2]!;
+      let flashed = 0;
       for (let i = 0; i < a.data.length; i += 4) {
         const far = [0, 1, 2].some((c) => Math.abs(a.data[i + c]! - b.data[i + c]!) > 8);
         if (!far) continue;
+        if (Math.abs(light(a, i) - light(b, i)) > 40) flashed++;
         const [x, y] = [(i / 4) % a.width, Math.floor(i / 4 / a.width)];
         [left, right] = [Math.min(left, x), Math.max(right, x)];
         [top, bottom] = [Math.min(top, y), Math.max(bottom, y)];
       }
-      if (right < 0) return [];
+      if (right < 0 || (may && flashed < share * a.width * a.height)) return [];
       const scale = a.width / innerWidth;
       const at = document.elementFromPoint((left + right) / 2 / scale, (top + bottom) / 2 / scale);
       const mark = at?.closest('[data-testid]')?.getAttribute('data-testid');
@@ -146,9 +173,11 @@ async function whatMoves(game: Game, first: Buffer): Promise<string[]> {
         `something moves (${w} x ${h} points at ${Math.round(left / scale)}, ${Math.round(top / scale)}) near "${mark}"`,
       ];
     },
-    [first.toString('base64'), second.toString('base64')],
+    { pictures: [first.toString('base64'), second.toString('base64')], may, share: FLASH },
   );
 }
+/** So much of the picture may change its light where something is allowed to move. The guides against photosensitive epilepsy begin at a quarter. */
+const FLASH = 0.05;
 for (const [who, asks] of [
   ['the switch of the game', 'switch'],
   ['the phone asks for less motion', 'phone'],
@@ -159,11 +188,11 @@ for (const [who, asks] of [
     await goAs(
       game,
       {},
-      async (screen) => {
+      async (screen, place) => {
         await settled(game);
         await atRest(game);
-        const first = await shoot(game, `calm-${asks}`, screen);
-        return MAY_MOVE[screen] ? [] : whatMoves(game, first);
+        const first = await shoot(game, `calm-${asks}`, place);
+        return whatMoves(game, first, !!MAY_MOVE[screen]);
       },
       async () => {
         if (asks === 'switch') await calm(game);
@@ -175,12 +204,12 @@ test('one hand, the left, with big buttons', everyScreen, async ({ game }) => {
   await goAs(
     game,
     { size: 'wide' },
-    async (screen) => {
+    async (_, place) => {
       const wrong: string[] = [];
       for (const locale of ['en', 'es'] as const) {
         await speak(game, locale);
         await settled(game);
-        if (locale === 'es') await shoot(game, 'left', screen);
+        if (locale === 'es') await shoot(game, 'left', place);
         wrong.push(...(await beyond(game)), ...(await torn(front(game))));
       }
       return [...wrong, ...(await unreachable(front(game)))];
@@ -210,36 +239,14 @@ async function heard(game: Game): Promise<string> {
   await chosen('aria-pressed', 'aria-selected');
   return text;
 }
-const CONTROL = /^\s*- '?(button|link|switch|checkbox|radio|tab|slider|menuitem|textbox)\b(?: "((?:[^"\\]|\\.)*)")?/;
-function hardToHear(text: string): string[] {
-  const lines = text.split('\n');
-  const wrong: string[] = [];
-  if (!lines.some((line) => /^\s*- '?heading "/.test(line))) wrong.push('nothing says where I am: there is no heading');
-  let before: string | undefined;
-  /** How far in the last line with a name stands. A phone reads what has a name as a whole, and nothing of what lies inside. */
-  let inside = Number.POSITIVE_INFINITY;
-  for (const line of lines) {
-    const depth = line.search(/\S/);
-    if (depth <= inside)
-      inside = /^\s*- '?(img|button|link|checkbox|radio|tab|switch) "/.test(line) ? depth : Number.POSITIVE_INFINITY;
-    if (depth <= inside && /^\s*- (img|image)\s*:?$/.test(line)) wrong.push('a picture without a name');
-    const control = CONTROL.exec(line);
-    if (!control) continue;
-    const [, role, name] = control;
-    if (!name) wrong.push(`a ${role} without a name`);
-    else if (name === before) wrong.push(`two controls in a row are called "${name}"`);
-    before = name;
-  }
-  return wrong;
-}
 test('ears only', everyScreen, async ({ game }) => {
-  await goAs(game, {}, async (screen) => {
+  await goAs(game, {}, async (_, place) => {
     const wrong: string[] = [];
     for (const locale of ['en', 'es'] as const) {
       await speak(game, locale);
       await settled(game);
       const text = await heard(game);
-      writeFileSync(join(SHOTS, `ears-${locale}.${screen}.txt`), text);
+      writeFileSync(join(SHOTS, `ears-${locale}.${place}.txt`), text);
       wrong.push(...hardToHear(text));
     }
     return wrong;
@@ -249,9 +256,9 @@ test('ears only', everyScreen, async ({ game }) => {
 test('eyes without colours', everyScreen, async ({ game }) => {
   const eyes = await game.page.context().newCDPSession(game.page);
   await eyes.send('Emulation.setEmulatedVisionDeficiency', { type: 'achromatopsia' });
-  await goAs(game, {}, async (screen) => {
+  await goAs(game, {}, async (_, place) => {
     await settled(game);
-    await shoot(game, 'grey', screen);
+    await shoot(game, 'grey', place);
     return [];
   });
 });
@@ -266,7 +273,7 @@ for (let hand = 0; hand < HANDS; hand++) {
     await goAs(
       game,
       {},
-      (screen) => quickFinger(game, screen),
+      (screen, place) => quickFinger(game, screen, place),
       () => calm(game),
       mine,
     );
@@ -277,12 +284,12 @@ test('a phone that is folded while they play', everyScreen, async ({ game }) => 
   await goAs(
     game,
     { size: 'closed' },
-    async (screen) => {
+    async (screen, place) => {
       const wrong: string[] = [];
       const look = async (size: 'closed' | 'book' | 'square'): Promise<void> => {
         await game.page.setViewportSize(SIZES[size]);
         await settled(game);
-        await shoot(game, `fold-${size}`, screen);
+        await shoot(game, `fold-${size}`, place);
         wrong.push(...(await beyond(game)).map((what) => `${size}, ${what}`));
       };
       await look('closed');
@@ -296,7 +303,7 @@ test('a phone that is folded while they play', everyScreen, async ({ game }) => 
         for (const one of layer.querySelectorAll<HTMLElement>('*'))
           if (['auto', 'scroll'].includes(getComputedStyle(one).overflowY)) one.style.overflowAnchor = 'none';
       });
-      const place = await scrollTo(game, 0.6);
+      const stood = await scrollTo(game, 0.6);
       // the finger is gone before anybody folds: in the same picture the app would never hear of the way
       await game.page.waitForTimeout(250);
       await look('book');
@@ -310,20 +317,33 @@ test('a phone that is folded while they play', everyScreen, async ({ game }) => 
       if (left.join() !== written.join())
         wrong.push(`typed was "${written.join()}", and now there is "${left.join()}"`);
       const now = await scrollTo(game);
-      if (Math.abs(now - place) > 60) wrong.push(`the list has jumped from ${place} to ${now}`);
+      if (Math.abs(now - stood) > 60) wrong.push(`the list has jumped from ${stood} to ${now}`);
       return wrong;
     },
     () => calm(game),
   );
 });
-/** Moves the longest list of the page to a share of its way, and says where it is. */
-const scrollTo = (game: Game, share?: number): Promise<number> =>
-  front(game).evaluate((layer, to) => {
+/** Moves the longest list of the page to a share of its way, or on by a part of its window, and says where it is. */
+const scroll = (game: Game, to: { share?: number; by?: number; at?: number }): Promise<number> =>
+  front(game).evaluate((layer, { share, by, at }) => {
     const lists = [...layer.querySelectorAll<HTMLElement>('*')].filter(
       (one) => ['auto', 'scroll'].includes(getComputedStyle(one).overflowY) && one.scrollHeight > one.clientHeight + 1,
     );
     const longest = lists.sort((a, b) => b.scrollHeight - a.scrollHeight)[0];
     if (!longest) return 0;
-    if (to !== undefined) longest.scrollTop = (longest.scrollHeight - longest.clientHeight) * to;
+    if (share !== undefined) longest.scrollTop = (longest.scrollHeight - longest.clientHeight) * share;
+    if (by !== undefined) longest.scrollTop += longest.clientHeight * by;
+    if (at !== undefined) longest.scrollTop = at;
     return Math.round(longest.scrollTop);
-  }, share);
+  }, to);
+const scrollTo = (game: Game, share?: number): Promise<number> => scroll(game, share === undefined ? {} : { share });
+/** What a long list has not drawn yet needs a moment. */
+async function scrollOn(game: Game): Promise<number> {
+  const at = await scroll(game, { by: 0.7 });
+  await game.page.waitForTimeout(120);
+  return at;
+}
+const scrollBack = async (game: Game, at: number): Promise<void> => {
+  await scroll(game, { at });
+  await game.page.waitForTimeout(60);
+};

@@ -58,7 +58,7 @@ export function contour(grid: Grid, field: Field, level: number, tolerance: numb
 }
 
 /** Longer than this no piece of a curve can be wrong by more than a crumb. */
-const SHORT_M = 0.8;
+const SHORT_M = 1;
 /** Farther away from the curve than this a point belongs to another border, such as that of the way. It stays. */
 const OWN_M = 0.9;
 
@@ -96,9 +96,9 @@ export function refined(c: Contour, height: (x: number, y: number) => number, to
     for (let k = closed ? 0 : 2; k < (closed ? p.length : last); k += 2)
       [points[k], points[k + 1]] = moved(p[k]!, p[k + 1]!);
     const out = [points[0]!, points[1]!];
-    for (let k = 2; k < points.length; k += 2) bend(out, points[k]!, points[k + 1]!, 3);
+    for (let k = 2; k < points.length; k += 2) bend(out, points[k]!, points[k + 1]!, 2);
     if (closed) {
-      bend(out, points[0]!, points[1]!, 3);
+      bend(out, points[0]!, points[1]!, 2);
       out.length -= 2;
     }
     return out;

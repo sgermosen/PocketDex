@@ -47,6 +47,8 @@ export function documentOf(name: string, solid: MeshPart | null, glow: MeshPart 
   return doc;
 }
 
+/** With so many triangles the ground is drawn as finely as it can be. */
+const ROOMY = 12_000;
 /** Kept free for flowers and waves. */
 const TRIFLES_SHARE = 0.06;
 
@@ -66,7 +68,7 @@ export function* chunkSteps(
   const blank = (): Mesh => new Mesh(look.unlit);
   const to: HouseMeshes = { mesh: blank(), glow: new Mesh() };
   if (detail === 2) to.mesh = drawFarLayers(blank, layers, p, limit * 0.55);
-  else yield* drawLayers(to.mesh, layers, p, detail, seed);
+  else yield* drawLayers(to.mesh, layers, p, detail, seed, limit > ROOMY);
   yield;
   if (detail === 0) yield* drawSigns(to.mesh, ground, plan, layers, p);
   yield;

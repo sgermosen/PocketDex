@@ -4,6 +4,7 @@
  * same is done with one touch only: the game has to look the same after both.
  */
 import type { ScreenId } from '../../apps/mobile/src/contracts/nav.ts';
+import type { Place } from './everybody.ts';
 import { enterAgain } from './everybody.ts';
 import type { Game } from './game.ts';
 
@@ -70,11 +71,13 @@ const kindOf = (key: string): string => key.replace(/\d+/g, '#').replace(/([a-z]
 interface Under {
   mark: string;
   name: string;
+  /** Still the same button, and not another one that is called the same: "Yes" of the next question. */
+  same: boolean;
 }
 const bare = (name = ''): string => name.replace(/\d+/g, '#');
 
 /** Says for which controls the second touch does something that nobody wanted. */
-export async function quickFinger(game: Game, screen: ScreenId): Promise<string[]> {
+export async function quickFinger(game: Game, screen: ScreenId, place: Place): Promise<string[]> {
   const { page } = game;
   await game.do((g) => {
     const world = globalThis as { __before?: unknown };
@@ -91,7 +94,7 @@ export async function quickFinger(game: Game, screen: ScreenId): Promise<string[
       await page.mouse.click(4, 4);
       await page.waitForTimeout(REST_MS);
     }
-    await enterAgain(game, screen);
+    await enterAgain(game, place);
     await page.waitForTimeout(200);
   };
   await page.waitForTimeout(300);
@@ -114,9 +117,12 @@ export async function quickFinger(game: Game, screen: ScreenId): Promise<string[
         page.evaluate(
           ({ x, y, touchable }) => {
             const hit = document.elementFromPoint(x, y)?.closest<HTMLElement>(touchable);
+            const world = globalThis as { __touched?: HTMLElement | null | undefined };
+            const same = world.__touched === hit;
+            world.__touched = hit;
             if (!hit) return null;
             const name = (hit.getAttribute('aria-label') ?? hit.textContent ?? '').trim();
-            return { mark: hit.dataset.testid ?? name, name };
+            return { mark: hit.dataset.testid ?? name, name, same };
           },
           { ...here, touchable: TOUCHABLE },
         );
@@ -128,8 +134,9 @@ export async function quickFinger(game: Game, screen: ScreenId): Promise<string[
       await page.waitForTimeout(REST_MS);
       const now = await situation(game);
       const same =
-        after?.name === before?.name ||
+        (after?.same && after.name === before?.name) ||
         (after?.mark === before?.mark &&
+          after?.name !== before?.name &&
           // one less in the bag; or a switch that says something else now, and was put back by the second touch
           (bare(after?.name) === bare(before?.name) || (times === 2 && now === fresh)));
       return { other: after && !same ? after.name : null, now };

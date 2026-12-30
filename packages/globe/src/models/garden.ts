@@ -82,7 +82,7 @@ export function* drawTrees(
   focus: Vec2,
 ): Generator<void> {
   const each = PLAIN_TREE[plan.detail];
-  const most = Math.floor(room / each);
+  const most = Math.max(0, Math.floor(room / each));
   // the roll is random: the smallest ones are spread evenly over the chunk
   const kept = most < trees.length ? [...trees].sort((a, b) => a.roll - b.roll).slice(0, most) : trees;
   let left = room - kept.length * each;

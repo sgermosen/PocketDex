@@ -12,9 +12,10 @@ import { CHUNK_M } from './plan.ts';
 export type Pieces = (x: number, y: number) => number;
 
 export interface Pattern {
-  /** Together they cover the ground, except for the seams between them. */
+  /** They lie on the first colour of the floor, or cover all of it with a dark seam between them. */
   pieces: readonly Pieces[];
-  /** Which colour of the theme the piece at this point has: 0, 1, 2... */
+  covers?: boolean;
+  /** Which colour of the floor is seen at this point: 0, 1, 2... */
   colourAt(x: number, y: number): number;
   /** So many kinds of pieces, counted from the first one, are enough where nobody can tell them all apart. */
   far: number;
@@ -100,6 +101,7 @@ function quilt(): Pattern {
   return {
     pieces: [0, 3, 1, 2].map((k) => squares(size, 0.4, 2.2)[k]!),
     far: 2,
+    covers: true,
     puffy: true,
     sewnM: size,
     colourAt(x, y) {
@@ -112,7 +114,7 @@ function quilt(): Pattern {
 
 /** A checked tablecloth: threads of two colours cross, and where both are coloured the square is full. */
 function check(): Pattern {
-  const size = 11;
+  const size = 13;
   return {
     pieces: squares(size, 0, 0.01).slice(1).reverse(),
     far: 1,
@@ -145,6 +147,7 @@ function boards(): Pattern {
         0.01,
       );
     }),
+    covers: true,
     far: 2,
     colourAt(x, y) {
       const [row, column] = place(x, y);

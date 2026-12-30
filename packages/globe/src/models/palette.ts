@@ -68,13 +68,14 @@ export function paletteOf(theme: RealmTheme): Palette {
   const middle = floor.reduce((sum, c, i) => mix(sum, c, 1 / (i + 1)));
   // where snow falls it also lies on parks, trees, roofs and hills
   const snowy = (c: Colour, share: number): Colour => (theme.particles === 'snow' ? mix(c, SNOW, share) : c);
-  const green = apartFrom(snowy(mix(tone(LEAF, dark ? -0.12 : 0.02), ground, 0.24), 0.62), land, 0.085);
-  const wallLight = dark ? 0.84 : 0.93;
+  const green = apartFrom(snowy(mix(tone(LEAF, dark ? -0.12 : 0.02), ground, 0.15), 0.62), land, 0.085);
+  const brightest = Math.max(...land.map(lightness));
+  // a white house in the snow would be lost
+  const wallLight = dark ? 0.84 : brightest > 0.9 ? 0.85 : 0.93;
   const kerb = apartFrom(tone(mix(path, CREAM, 0.5), 0.02), land, 0.14);
   const street = apartFrom(dark ? mix(path, ground, 0.3) : mix(path, alt, 0.34), [...land, kerb], 0.06);
   // lighter than anything beside it: whoever looks at the picture for one second knows where the way goes. Where the ground is as light as
   // snow or a tablecloth, the way has the colour of honey instead
-  const brightest = Math.max(...land.map(lightness));
   const pale = mix(path, CREAM, 0.35);
   const way =
     brightest > 0.89
@@ -88,7 +89,7 @@ export function paletteOf(theme: RealmTheme): Palette {
     seam: tone(middle, -0.07, 1.05),
     thread: tone(mix(middle, CREAM, 0.75), 0.02),
     street,
-    farStreet: mix(street, kerb, 0.5),
+    farStreet: apartFrom(mix(street, kerb, 0.5), [middle], 0.105),
     major: dark ? mix(path, accent, 0.18) : mix(mix(path, alt, 0.3), accent, 0.2),
     kerb,
     kerbSide: mix(path, alt, 0.6),

@@ -16,7 +16,7 @@ const ISLAND_TRIANGLES = 6_300;
 /** More than this never makes a chunk look better. */
 const ENOUGH: Record<Detail, number> = { 0: 17_000, 1: 3_800, 2: 560 };
 /** With less than this the next simpler way of drawing looks better. */
-const LEAST: Record<Detail, number> = { 0: 5_000, 1: 1_500, 2: 0 };
+const LEAST: Record<Detail, number> = { 0: 6_000, 1: 2_300, 2: 0 };
 /** A dense town still looks complete from far away. */
 const FAR_GOOD = 330;
 /** Farther away than this nobody notices that a simple chunk could get more details: it is not drawn again. */
