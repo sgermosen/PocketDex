@@ -22,7 +22,7 @@ import { roughly, waitingAround } from './around.ts';
 const PICTURE = 52;
 const TICK = 26;
 
-function Picture({ creature }: Waiting) {
+function Picture({ creature }: Pick<Waiting, 'creature'>) {
   const species = useGame((g) => (creature ? g.content.speciesById.get(creature.spawn.speciesId) : undefined));
   const isFriend = useGame((g) => (species ? (g.player.album[species.id]?.purified ?? 0) > 0 : false));
   // a heap of snow stays a surprise, also here
@@ -114,25 +114,23 @@ export function NotHere({ onBack }: { onBack: () => void }) {
       }
     >
       <Words color="soft">{t('home.notHere.hint')}</Words>
-      <View accessibilityRole="radiogroup">
-        <Rows>
-          {waiting.map((one) => (
-            <Row
-              key={one.key}
-              picture={<Picture {...one} />}
-              title={nameOf(one)}
-              text={t('home.notHere.where', {
-                distance: t.distance(roughly(one.metres)),
-                side: t(`home.notHere.side.${one.side}`),
-              })}
-              selected={one.key === chosen?.key}
-              end={one.key === chosen?.key ? <Icon name="sign-check" size={TICK} /> : <View style={styles.noTick} />}
-              onPress={() => setChosen(one)}
-              testID={`waits-${one.key}`}
-            />
-          ))}
-        </Rows>
-      </View>
+      <Rows>
+        {waiting.map((one) => (
+          <Row
+            key={one.key}
+            picture={<Picture creature={one.creature} />}
+            title={nameOf(one)}
+            text={t('home.notHere.where', {
+              distance: t.distance(roughly(one.metres)),
+              side: t(`home.notHere.side.${one.side}`),
+            })}
+            selected={one.key === chosen?.key}
+            end={one.key === chosen?.key ? <Icon name="sign-check" size={TICK} /> : <View style={styles.noTick} />}
+            onPress={() => setChosen(one)}
+            testID={`waits-${one.key}`}
+          />
+        ))}
+      </Rows>
     </Page>
   );
 }

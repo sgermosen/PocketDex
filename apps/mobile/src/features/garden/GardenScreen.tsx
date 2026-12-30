@@ -43,12 +43,7 @@ import { useArrival } from './use-arrival.ts';
 /** Nobody touches the phone any more: the whole meadow comes back. */
 const QUIET_MS = 20_000;
 const readClock = (): Clock => ({ now: services.clock.now(), tz: services.clock.tz() });
-/** Its own page. Until that one is built, its page in the album is as close as a visit can get. */
-const visit = (uid: string): void => {
-  if (nav.has('creature')) return nav.push('creature', { uid });
-  const friend = useGame.getState().player.creatures[uid];
-  if (friend) nav.push('species', { id: friend.speciesId });
-};
+const visit = (uid: string): void => nav.push('creature', { uid });
 
 const DOORS = [
   { to: 'shop', icon: 'shop' },
