@@ -50,10 +50,14 @@ describe('the library', () => {
     );
   });
 
-  it('closes its sessions in as many places as the repair looks for', () => {
-    const places = /PLACES = \[made: 1, closed: (\d+), held: (\d+)\]/.exec(script)!;
+  it('makes, closes and holds its sessions in as many places as the repair looks for', () => {
+    const places = /PLACES = \[made: 1, closed: (\d+), held: (\d+), asked: (\d+)\]/.exec(script)!;
     expect(all.match(/\bmediaSession\??\.release\(\)/g)).toHaveLength(Number(places[1]));
     expect(all.match(/override var mediaSession: MediaSession\b/g)).toHaveLength(Number(places[2]));
+    expect(
+      all.match(/\bMediaSession\.Builder\(/g),
+      'one for every player, the others for the lock screen',
+    ).toHaveLength(1 + Number(places[3]));
   });
 
   it('comes as an archive in the folder in which the repair looks for it', () => {

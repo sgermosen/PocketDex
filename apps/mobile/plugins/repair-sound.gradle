@@ -32,12 +32,15 @@ class Sound {
   static final String CLASSES = 'expo/modules/audio/'
   static final String UTILS = CLASSES + 'AudioUtilsKt'
   static final String SESSION = 'androidx/media3/session/MediaSession'
-  /** One place that makes a session, ten that close one, two that refuse to hold none. */
-  static final Map<String, Integer> PLACES = [made: 1, closed: 10, held: 2]
+  /**
+   * One place that makes a session for every player, ten that close one, two that refuse to hold none. And two that make one only for whoever asks for
+   * the lock screen, and we never do: a third one would be news.
+   */
+  static final Map<String, Integer> PLACES = [made: 1, closed: 10, held: 2, asked: 2]
 
   /** The archive for Android, in which no player has a session. */
   static byte[] repaired(byte[] library) {
-    def found = [made: 0, closed: 0, held: 0]
+    def found = [made: 0, closed: 0, held: 0, asked: 0]
     def repaired = changed(library) { name, content ->
       name != 'classes.jar' ? content : changed(content) { inner, code ->
         inner.startsWith(CLASSES) && inner.endsWith('.class') ? withoutSession(code, found) : code
@@ -141,6 +144,12 @@ class NoSessionInMethod extends MethodVisitor {
     super(Opcodes.ASM9, next)
     this.holds = holds
     this.found = found
+  }
+
+  @Override
+  void visitTypeInsn(int kind, String type) {
+    if (kind == Opcodes.NEW && type.tokenize('/').last() in ['MediaSession', 'MediaSession$Builder', 'MediaSessionCompat']) found.asked++
+    super.visitTypeInsn(kind, type)
   }
 
   @Override
