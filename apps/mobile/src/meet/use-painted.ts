@@ -2,19 +2,27 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Easing, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import type { StageCue } from '../contracts/stage.ts';
 import { playFx } from '../fx/index.ts';
+import { useStageMissing } from '../stage/index.ts';
+import { useCue } from '../stage/scenes/use-cue.ts';
 import { useTheme } from '../ui/index.ts';
 
 /** From the cue to the second in which the Mist bursts, as on the stage. */
 const BURST_MS = 1_100;
 
-/** Moves of the painted friend. They understand the same cues as the stage, and take the same time. */
+/** Moves of the painted friend. It hears whatever screens and games ask of the stage, and takes the same time for it. */
 export function usePainted() {
   const { calm } = useTheme();
+  const missing = useStageMissing();
   const jump = useSharedValue(0);
   const shiver = useSharedValue(0);
   const swell = useSharedValue(1);
   const spin = useSharedValue(0);
   const away = useSharedValue(0);
+  const wave = useSharedValue(0);
+  const asleep = useSharedValue(0);
+  /** A little Mist is blown away. One cloud at a time: a finger may be faster than it. */
+  const [puffs, setPuffs] = useState(false);
+  const settled = useCallback(() => setPuffs(false), []);
   const [friend, setFriend] = useState(false);
   const timers = useRef<Array<ReturnType<typeof setTimeout>>>([]);
   useEffect(
@@ -38,13 +46,21 @@ export function usePainted() {
         if (cue.effect === 'soft') later(450, () => hop(46));
         else if (cue.effect === 'plain') later(450, () => hop(18));
         else {
-          playFx('puffs');
+          setPuffs(true);
           const step = { duration: calm ? 240 : 70 };
           shiver.value = withSequence(...[-1, 1, -1, 1, 0].map((to) => withTiming(to, step)));
         }
       } else if (cue.cue === 'mistPuff') {
-        playFx('puffs');
+        setPuffs(true);
         hop(22);
+      } else if (cue.cue === 'clip') {
+        if (cue.clip === 'sleep')
+          asleep.value = withSequence(
+            withTiming(1, { duration: 420, easing: Easing.inOut(Easing.quad) }),
+            withDelay(900, withTiming(0, { duration: 300 })),
+          );
+        else if (cue.clip === 'wave' && !calm)
+          wave.value = withSequence(...[-1, 1, -1, 1, 0].map((to) => withTiming(to, { duration: 150 })));
       } else if (cue.cue === 'trueColours') {
         swell.value = withSequence(
           withTiming(calm ? 1 : 0.86, { duration: BURST_MS - 120, easing: Easing.inOut(Easing.quad) }),
@@ -66,7 +82,10 @@ export function usePainted() {
       } else if (cue.cue === 'leave')
         away.value = withTiming(1, { duration: calm ? 900 : 1_700, easing: Easing.in(Easing.quad) });
     },
-    [calm, jump, shiver, swell, spin, away],
+    [calm, jump, shiver, swell, spin, away, wave, asleep],
   );
-  return { play, friend, jump, shiver, swell, spin, away };
+  useCue((cue) => {
+    if (missing) play(cue);
+  });
+  return { play, friend, puffs, settled, jump, shiver, swell, spin, away, wave, asleep };
 }

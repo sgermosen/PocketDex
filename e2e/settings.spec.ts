@@ -377,6 +377,8 @@ test('eight pictures: a voice says one sentence for each of them, and it waits f
   for (const [i, sentence] of SENTENCES.entries()) {
     if (i > 0) await touch(game, 'card-next');
     await expect.poll(last).toBe(sentence);
+    // the eyes get a hyphen that keeps "grown-up" in one line, the voice gets the one of every other text
+    await expect(at(game, 'text-privacy-for-children')).toContainText(unbroken(sentence));
   }
   await game.picture('what-we-know-last', { also: ['small', 'tablet'] });
   await touch(game, 'card-back');

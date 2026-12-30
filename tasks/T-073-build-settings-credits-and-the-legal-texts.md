@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 08:32
 by: 2026-12-29-a
 needs: [T-021, T-066, T-069, T-077]
-files: [apps/mobile/src/features/settings/index.ts (new), apps/mobile/src/features/settings/SettingsScreen.tsx (new), apps/mobile/src/features/settings/MeCard.tsx (new), apps/mobile/src/features/settings/CreditsScreen.tsx (new), apps/mobile/src/features/settings/LegalScreen.tsx (new), apps/mobile/src/features/settings/ChildrensPrivacy.tsx (new), apps/mobile/src/features/settings/settings.ts (new), apps/mobile/src/features/settings/mishaps.ts (new), apps/mobile/src/features/settings/BrokenCard.tsx (new), apps/mobile/src/features/settings/HelpTray.tsx (new), apps/mobile/src/features/settings/LanguageGroup.tsx (new), apps/mobile/src/features/settings/Licences.tsx (new), apps/mobile/src/features/settings/Line.tsx (new), apps/mobile/src/features/settings/Picture.tsx (new), apps/mobile/src/features/settings/voice.ts (new), apps/mobile/src/ui/game/Heard.tsx (new), apps/mobile/src/ui/surfaces/RibbonTitle.tsx, apps/mobile/src/ui/surfaces/Tag.tsx, apps/mobile/src/ui/surfaces/Swiper.tsx, apps/mobile/src/stage/use-quality.ts, apps/mobile/src/stage/files/bytes.ts, apps/mobile/src/services/harness/browser.ts, apps/mobile/src/features/quests/QuestCard.tsx, apps/mobile/src/features/quests/ButtonCard.tsx, apps/mobile/src/features/index.ts, packages/i18n/src/en/settings.ts, packages/i18n/src/es/settings.ts, apps/mobile/test/features/settings.test.ts (new), e2e/settings.spec.ts (new)]
+files: [apps/mobile/src/features/settings/index.ts (new), apps/mobile/src/features/settings/SettingsScreen.tsx (new), apps/mobile/src/features/settings/MeCard.tsx (new), apps/mobile/src/features/settings/CreditsScreen.tsx (new), apps/mobile/src/features/settings/LegalScreen.tsx (new), apps/mobile/src/features/settings/ChildrensPrivacy.tsx (new), apps/mobile/src/features/settings/settings.ts (new), apps/mobile/src/features/settings/mishaps.ts (new), apps/mobile/src/features/settings/BrokenCard.tsx (new), apps/mobile/src/features/settings/HelpTray.tsx (new), apps/mobile/src/features/settings/LanguageGroup.tsx (new), apps/mobile/src/features/settings/Licences.tsx (new), apps/mobile/src/features/settings/Line.tsx (new), apps/mobile/src/features/settings/Picture.tsx (new), apps/mobile/src/features/settings/voice.ts (new), apps/mobile/src/ui/game/Heard.tsx (new), apps/mobile/src/ui/surfaces/RibbonTitle.tsx, apps/mobile/src/ui/surfaces/Tag.tsx, apps/mobile/src/ui/surfaces/Swiper.tsx, apps/mobile/src/stage/use-quality.ts, apps/mobile/src/stage/files/bytes.ts, apps/mobile/src/services/harness/browser.ts, apps/mobile/src/features/quests/QuestCard.tsx, apps/mobile/src/features/quests/ButtonCard.tsx, apps/mobile/src/features/index.ts, apps/mobile/src/contracts/nav.ts, apps/mobile/src/ui/voice.ts, apps/mobile/test/ui/voice.test.ts, packages/i18n/src/en/settings.ts, packages/i18n/src/es/settings.ts, apps/mobile/test/features/settings.test.ts (new), e2e/settings.spec.ts (new)]
 verify: npx vitest run --project mobile features/settings && npm run e2e -- settings
 parts: [screens/settings, screens/credits, screens/legal, texts/settings]
 ---
@@ -64,10 +64,22 @@ of `docs/legal`, one of them made for children, and `credits` says thank you and
 - [x] Release checklist 5.1 and 5.3 can be ticked for these screens, gaps G6 and G13 (credits) are closed: update both lines in `docs/COMPLIANCE.md` if nobody else is working on it.
 - [x] Every text of `docs/legal` that the app needs can be reached in at most three touches from the globe.
 - [x] A child of five can make the game louder, calmer and read aloud without reading.
-- [ ] All pages were looked at in both languages, at 320 and 390 points, on a tablet and with letters of 200 %. `npm run check` is green.
+- [x] All pages were looked at in both languages, at 320 and 390 points, on a tablet and with letters of 200 %. `npm run check` is green.
 
 ## Where it stands
-**The second pair of eyes (30 December, since 08:32 UTC, page 2026-12-29-a).** It has read every line, played with tests of its own (`e2e/zz-settings-eyes-*.spec.ts`, scratch, deleted at the end) and looked at 110 pictures. Repaired, each with a test in `e2e/settings.spec.ts`:
+**Finished on 30 December (page 2026-12-29-a).** The three pages, their words, `settings.ts` and `mishaps.ts` with their tests, `e2e/settings.spec.ts` and the documents are there. One of us built them, a second pair of eyes read every line, played, attacked and repaired them.
+
+**Seen working, all of it in the last version:**
+- `npm run check`, whole, on GitHub: run 52720136584 (09:21 UTC), 6203 unit tests, types, lint, recipes, content, tasks, privacy, licences.
+- All 15 tests of `e2e/settings.spec.ts` in one run (`web-settings-my9x5oue`, 09:31 UTC).
+- The twelve people of `e2e/everybody.spec.ts` on `settings`, `legal` and `credits` (`web-try-settings-eyes-d-my9x7566`, 09:37 UTC): letters of 200 % in both languages, calm, left hand with big buttons, ears, without colours, a quick finger, a phone that is folded.
+- Pictures of every state in both languages, at 320 and 390 points, on a tablet, folded, and with letters of 200 %.
+- In the real apps, from before the last repairs: Android all three pages (`phone-my9uuzo3`), also with the largest letters of the system (`phone-my9wfq53`, 08:54 UTC: nothing is cut; the number beside the face was a dot, T-104 has repaired that at 09:16). iPhone `legal` and `credits` (07:10 UTC).
+
+**Open, each with its place:** the gaps in the texts (*[privacy email]*, *[effective date]*) and the sign *Draft* stay until a lawyer has read them, and the build for the stores refuses them (`docs/legal/README.md`). The fifth picture for children tells two of the four numbers that a grown-up sees: T-264. On an iPhone the letters in Baloo sit too high,
+everywhere: T-104. Nobody has heard the voice or felt the trembling on a phone in the hand.
+
+**What the second pair of eyes has repaired.** What behaved wrongly has a test now, in `e2e/settings.spec.ts` and `apps/mobile/test/ui/voice.test.ts`:
 - **A card of *What we know about you* speaks again when somebody goes back to it.** With *Read to me* it said its sentence only once (`Speaker`), and a child that goes back with the arrow heard nothing. A page that lay under another one still says nothing twice.
 - **Whoever has chosen another language for a text reads the next one in it, too** (`legal { text, language? }` in `contracts/nav.ts`). A grandmother who follows a link does not have to look for *Español* on every page.
 - **After *No, the old one* nobody touches anything for 400 ms** (`FirstMoments` in `MeCard`): its button goes, the wardrobe comes up to where it was, and a finger that touches twice was in the wardrobe. The button has a picture now, as every action in the kit.
@@ -77,21 +89,7 @@ of `docs/legal`, one of them made for children, and `credits` says thank you and
 - **"grown-up" stays in one line in the bubbles of the eight cards** (*"tell your grown-/up."* on 320 points). The sign that keeps it together is for the eyes only: `say()` gives every voice an ordinary hyphen.
 - **Two sentences in Spanish** are shorter or say the same as the English one: *¿Mucha, un poco o cuando la pidas? Me gustan las tres.* and *Un poco menos fluido, para un paseo más largo.*
 
-**Seen from outside (2026-12-30-a, 07:05 UTC), settled at 07:48:** the privacy page for children had a new text and an old date. The test takes the date from the text now, both languages say *2026-12-30*, and the longer sixth sentence was looked at in every size, in both languages and with the largest letters: all eight cards are as high
-as the longest sentence, and the arrows still stand on the first screenful of a phone of 320 x 568.
-
-**Found by `everybody` (T-104, 30 December):** `settings`, `credits`, `legal`: nothing is cut any more with letters of 2.0 on 320 x 568 in both languages: `Row` gives its words the whole width, and `Words` lets a long word shrink before it is torn (*OpenStreetMap*, *Colaboradores*).
-
-**Built and repaired, 30 December (page 2026-12-29-a, lane "settings"). A second pair of eyes may look now.** All three screens, their words, `settings.ts` and `mishaps.ts` with their tests, `e2e/settings.spec.ts` and the documents are written, and every state was looked at in pictures.
-**Seen working:** all 14 tests of `e2e/settings.spec.ts` in one run on GitHub in their last version, with the legal texts of today (`web-settings-my9uvyiv`, 08:20 UTC, 6.3 minutes). The neighbours that lead here: welcome, globe (two), account, quests.
-All twelve tests of `e2e/everybody.spec.ts` for `settings`, `legal` and `credits` alone (07:42 to 07:45): letters of 200 % in both languages, calm, left hand with big buttons, ears, without colours, a quick finger, a phone that is folded.
-**In the real apps** the pages look as they do in the browser. Android: all three (`phone-my9uuzo3`, 08:17, with the buttons as they are since 07:12; the date on `legal` was old there, T-261 has the reason and the repair). iPhone: `legal` and `credits` (07:10 to 07:13, before 07:12's repair of the buttons). Only the letters in Baloo sit too high there, see below.
-**Laid out by the engine of the phones** (`unlikeOnAPhone`, every state of these pages, small, phone and tablet, both languages): no difference with ordinary letters. With letters of 200 % there is one: the switches stay beside the words on a phone instead of moving below them. The repair is one word in `Row.tsx` and stands in T-104.
-**Missing:** `npm run check` as a whole (this lane may only run its parts, those are green; the last box waits for it alone). A long name on its badge with the largest letters of a real phone: no run of the apps has large letters yet (wish in T-261).
-**The very next step:** `npm run check`, then somebody else plays it: louder, calmer and read aloud as a child that does not read, and every text of `docs/legal` from the globe.
-**In the iPhone app** (05:43) every word in Baloo sits 3 to 5 points too high, everywhere and not only here: measured, explained and handed to T-104, because `Words.tsx` belongs to it.
-
-Decisions, each with its reason (they count from the moment they stand here, also where the code does not exist yet):
+**Decisions,** each with its reason:
 - **`settings` is a `tall` sheet.** Another language or larger letters would change the height of a normal sheet, and the switch under the finger would move away.
 - **The titles come out of the texts themselves** (`titleIn(blocks)`), for the ribbon of the page and for the rows that lead there. The steps wanted `titleOf(id)` with seven words of its own: they would be a second copy, and one day the row would promise another page than the
   one that opens.
