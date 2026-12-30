@@ -284,7 +284,7 @@ export class NameCheck {
         );
       }
       this.#ids.add(id);
-      if (part.mirror || kit?.place?.mirror) for (const side of ['R', 'L']) this.#ids.add(id + side);
+      if (part.mirror ?? kit?.place?.mirror) for (const side of ['R', 'L']) this.#ids.add(id + side);
       if (kit?.place?.id) this.#ids.add(kit.place.id);
     }
   }

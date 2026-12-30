@@ -1,5 +1,6 @@
-import type { Assembly, Piece } from '../assemble.ts';
+import type { Assembly, Bone, Piece } from '../assemble.ts';
 import type { Patch } from '../geometry/patch.ts';
+import { listOf } from '../rig/motion.ts';
 import { nameOf } from './parts.ts';
 import { type Problem, warning } from './problem.ts';
 import { lookAt } from './raster.ts';
@@ -102,10 +103,14 @@ function floating(pieces: readonly Piece[]): Problem[] {
   });
 }
 
+/** Smoke that only rises and a lid that only jumps do so around every point alike. */
+const onlyLifts = ({ move, cheer, droop }: Bone): boolean =>
+  move !== undefined && !cheer && !droop && listOf(move).every(([kind]) => kind === 'bob' || kind === 'hopper');
+
 /** A part that moves has to turn around a point on itself, not around the floor. */
 function pivots({ bones, pieces }: Assembly): Problem[] {
   return bones.flatMap((bone) => {
-    if (bone.link !== undefined || ['root', 'body', 'head', 'ground'].includes(bone.name)) return [];
+    if (bone.link !== undefined || ['root', 'body', 'head', 'ground'].includes(bone.name) || onlyLifts(bone)) return [];
     const own = pieces.filter((p) => p.bone === bone.name);
     if (!own.length || bone.mirrored) return [];
     const far = Math.min(

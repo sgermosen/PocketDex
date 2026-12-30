@@ -96,7 +96,7 @@ export interface RigContext {
   greetings: ReadonlyMap<string, Greeting>;
 }
 
-const listOf = (move: Move | Move[] | undefined): Move[] =>
+export const listOf = (move: Move | Move[] | undefined): Move[] =>
   !move ? [] : typeof move[0] === 'string' ? [move as Move] : (move as Move[]);
 
 /** Fastest motion of a joint in cycles per second: decides how many key frames it needs. */
