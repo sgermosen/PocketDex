@@ -66,6 +66,7 @@ export {
   MULTIPLIER_NAMES,
   newProblems,
   offersOf,
+  PLATFORM_NAMES,
   windowProblem,
 } from './live-check.ts';
 export { RUNS_OUT, validateContent } from './validate.ts';

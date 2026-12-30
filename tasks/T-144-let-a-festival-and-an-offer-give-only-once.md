@@ -49,6 +49,9 @@ The first two stand in `live_config` and in the audit log with the id of the col
 - A second person who says yes, as for gifts of the support team, would allow large festivals as well. It needs a page, and at the beginning there is only one person. Decide it again when there is a team
 - Do not make the limits wider to get a test green: `BALANCE.support` belongs to `needsSecondPerson` too
 
+**Seen from outside** (2026-12-29-a, T-118, 30 December 16:05 UTC): step 4 has its argument already. `checkLive(live, raw, now, published = DEFAULT_LIVE)` asks before the oldest version of the app grows, and `LiveStore.check` and `ReviewDialog` hand in what is on right now. Use the same one. `apps/admin/test/fake/handlers.ts` does not pass it yet, because my question is only a warning
+and that handler reads errors only: an error that needs `published` has to be handed in there as well (`store.live`). `rebase` in `apps/admin/src/live/config.ts` merges `apps`, too.
+
 ## Done when
 - [ ] Off and on again, as often as somebody likes, gives nobody anything twice: seen with a player in front of the real server
 - [ ] Ten versions within an hour, each with a new festival and a new offer, give together at most what one version may give

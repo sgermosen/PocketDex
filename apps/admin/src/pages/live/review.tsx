@@ -28,7 +28,7 @@ const TONES: Record<Change['kind'], BadgeTone> = { added: 'good', removed: 'bad'
 export function ReviewDialog({ onClose }: { onClose: () => void }) {
   const client = useClient();
   const toast = useToast();
-  const { draft, changes, load, accept } = useDraft();
+  const { draft, published, changes, load, accept } = useDraft();
   const [understood, setUnderstood] = useState(false);
   const { busy, failure, run, clear } = useAction();
   const { errors, warnings } = useMemo(() => {
@@ -39,9 +39,9 @@ export function ReviewDialog({ onClose }: { onClose: () => void }) {
         const { festival, where, message } = nameProblem(p, festivals);
         return { where: festival ? `${festival.name || festival.id}: ${where}` : where, message };
       });
-    const all = checkDraft(draft, rawContent, Date.now());
+    const all = checkDraft(draft, rawContent, Date.now(), published);
     return { errors: named(all.errors), warnings: named(all.warnings) };
-  }, [draft]);
+  }, [draft, published]);
   const conflict = failure?.kind === 'conflict';
 
   const publish = async (event: FormEvent): Promise<void> => {

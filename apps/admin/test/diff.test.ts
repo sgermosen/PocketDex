@@ -97,6 +97,38 @@ describe('the difference', () => {
   });
 });
 
+describe('a version of the app', () => {
+  const fields = (apps: LiveConfig['apps'], next: LiveConfig['apps']): Change[] =>
+    describeChanges({ ...before, apps }, { ...before, apps: next }, rawContent);
+  const ios = { newest: '1.2.0', oldest: '1.0.0' };
+
+  it('is named with its store, and only the number that has changed', () => {
+    expect(fields({ ios, android: ios }, { ios, android: { ...ios, newest: '1.3.0' } })).toEqual([
+      {
+        area: 'apps',
+        kind: 'changed',
+        title: 'Android',
+        fields: [{ field: 'Newest in the store', before: '1.2.0', after: '1.3.0' }],
+      },
+    ]);
+  });
+
+  it('appears and disappears', () => {
+    expect(fields({}, { ios })).toEqual([
+      {
+        area: 'apps',
+        kind: 'added',
+        title: 'iPhone and iPad',
+        fields: [
+          { field: 'Newest in the store', before: undefined, after: '1.2.0' },
+          { field: 'Oldest that still saves', before: undefined, after: '1.0.0' },
+        ],
+      },
+    ]);
+    expect(fields({ ios }, {})).toEqual([{ area: 'apps', kind: 'removed', title: 'iPhone and iPad', fields: [] }]);
+  });
+});
+
 describe('a changed festival', () => {
   const quest = (patch: Partial<QuestDef>): EventDef['quests'] => [{ ...named.quests[0]!, ...patch }, named.quests[1]!];
   const edits: Array<[string, Partial<EventDef>]> = [
@@ -166,6 +198,7 @@ it('every kind of change is found, and only real ones', () => {
     ['shop', { offers: [{ ...offer, name: 'Renamed' }] }],
     ['creatures', { disabledSpecies: [creature.id] }],
     ['announcements', { announcements: [announcementWith({ to: NOW + 1 })] }],
+    ['apps', { apps: { web: { newest: '1.0.0', oldest: '1.0.0' } } }],
     ['festivals', { events: [] }],
     ['festivals', { disabledEvents: [rawContent.events[0]!.id] }],
   ];

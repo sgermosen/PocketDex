@@ -1,5 +1,6 @@
 /** Shapes of all authored data. Content lives in @game/content; the engine only knows these types. */
 
+import type { DevicePlatform } from './api.ts';
 import type { SoftSpot } from './chart.ts';
 import type {
   CosmeticId,
@@ -398,6 +399,14 @@ export interface Announcement {
   to: number;
 }
 
+/** The versions of our app in one store. Everybody can read them. */
+export interface AppVersions {
+  /** Is really there, for everybody. */
+  newest: string;
+  /** Older ones play on without our server, see apps/mobile/src/state/game/age.ts. */
+  oldest: string;
+}
+
 /** Changes made from the admin console. Merged over the shipped content by createContent(). */
 export interface LiveConfig {
   version: number;
@@ -409,6 +418,8 @@ export interface LiveConfig {
   offers: OfferDef[];
   hiddenOffers: OfferId[];
   announcements: Announcement[];
+  /** Empty until the first version is in a store. */
+  apps: Partial<Record<DevicePlatform, AppVersions>>;
   flags: Record<string, boolean>;
 }
 
@@ -421,6 +432,7 @@ export const DEFAULT_LIVE: LiveConfig = {
   offers: [],
   hiddenOffers: [],
   announcements: [],
+  apps: {},
   flags: {},
 };
 

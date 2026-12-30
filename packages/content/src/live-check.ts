@@ -3,8 +3,8 @@
  * console. The page asks here with every key, and the server once more before it saves anything, so both say no with the
  * same words. A phone loads this file as well: nothing may run before somebody asks.
  */
-import type { EventDef, LiveConfig, OfferDef, RawContent } from '@game/core';
-import { BALANCE } from '@game/core';
+import type { DevicePlatform, EventDef, LiveConfig, OfferDef, RawContent } from '@game/core';
+import { BALANCE, compareVersions, DEFAULT_LIVE, isVersion, PLATFORMS } from '@game/core';
 import { translations } from './languages.ts';
 import { festivalsTogether, offerProblems, offersTogether, questProblems } from './live-gifts.ts';
 import type { ContentProblem } from './validate.ts';
@@ -24,6 +24,11 @@ export const MULTIPLIER_NAMES: Record<keyof LiveConfig['multipliers'], string> =
   buttons: 'Buttons',
   xp: 'Experience',
   spawn: 'Creatures on the map',
+};
+export const PLATFORM_NAMES: Record<DevicePlatform, string> = {
+  ios: 'iPhone and iPad',
+  android: 'Android',
+  web: 'Browser',
 };
 export const MULTIPLIER_LIMITS = BALANCE.live;
 export const BONUS_LIMITS = BALANCE.live.bonus;
@@ -209,6 +214,34 @@ function announcementProblems(live: LiveConfig, now: number): ContentProblem[] {
   });
 }
 
+// ---------------------------------------------------------------- versions of the app
+
+/** One number too high in `oldest`, and phones that cannot get anything newer yet stop saving. */
+function versionProblems(live: LiveConfig, published: LiveConfig): ContentProblem[] {
+  return PLATFORMS.flatMap((platform): ContentProblem[] => {
+    const app = live.apps[platform];
+    if (!app) return [];
+    const named = [
+      { where: `newest version for ${PLATFORM_NAMES[platform]}`, version: app.newest },
+      { where: `oldest version for ${PLATFORM_NAMES[platform]}`, version: app.oldest },
+    ] as const;
+    const unreadable = named.filter(({ version }) => !isVersion(version));
+    if (unreadable.length) return unreadable.map(({ where }) => ({ level: 'error', where, message: 'needs three numbers, for example 1.2.0' }));
+    const { where } = named[1];
+    if (compareVersions(app.oldest, app.newest) > 0)
+      return [{ level: 'error', where, message: `is above ${app.newest}: nobody could get an app that is new enough` }];
+    const before = published.apps[platform]?.oldest;
+    if (before && compareVersions(app.oldest, before) <= 0) return [];
+    return [
+      {
+        level: 'warning',
+        where,
+        message: `becomes ${app.oldest}. Phones with an older version stop saving to our server. Is the new one in both stores for two weeks?`,
+      },
+    ];
+  });
+}
+
 // ---------------------------------------------------------------- numbers, creatures and ids
 
 function multiplierProblems(live: LiveConfig): ContentProblem[] {
@@ -255,8 +288,8 @@ const twice = (what: string, list: readonly ById[]): ContentProblem[] => {
   return [...again].map((id) => ({ level: 'error', where: `${what} ${id}`, message: 'exists twice' }));
 };
 
-/** `raw` is the shipped content in English, `now` decides which announcements are over. */
-export function checkLive(live: LiveConfig, raw: RawContent, now: number): LiveCheck {
+/** `raw` is the shipped content in English, `now` decides which announcements are over, `published` is what is on right now. */
+export function checkLive(live: LiveConfig, raw: RawContent, now: number, published: LiveConfig = DEFAULT_LIVE): LiveCheck {
   const changed = contentWithDraft(raw, live);
   const problems = [
     ...twice('festival', live.events),
@@ -274,6 +307,7 @@ export function checkLive(live: LiveConfig, raw: RawContent, now: number): LiveC
     ...festivalsTogether(live.events.filter((e) => !live.disabledEvents.includes(e.id) && !windowProblem(e.window)), raw),
     ...offersTogether(live.offers.filter((o) => !live.hiddenOffers.includes(o.id)), raw),
     ...announcementProblems(live, now),
+    ...versionProblems(live, published),
     ...creatureProblems(live, raw),
     ...unknownIds(live, raw),
   ];

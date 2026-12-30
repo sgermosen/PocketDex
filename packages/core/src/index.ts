@@ -34,3 +34,4 @@ export * from './saga.ts';
 export * from './spawn.ts';
 export * from './state.ts';
 export * from './time.ts';
+export * from './version.ts';

@@ -76,6 +76,13 @@ without network arrive (a rarer creature) or 29 of 32 (a resting one). `purify.s
 Leave such an offer out of the shelf, and say nothing about it.
 
 ## Where it stands
-Begun 30 December, 16:00 UTC. Read so far: everything under *Read first*, the queue and the store of the app, the router, the live settings (T-086 has built `live-check.ts` and `live-schema.ts` already, so nothing in them is "new"), `migrate`, `strange-input`.
-Order of work: core (`version.ts`, `LiveConfig.apps`), the check and the form, the server, the app, the console, the frozen requests, the release, the documents.
-**Next:** `packages/core/src/version.ts` with its test.
+Begun 30 December, 16:00 UTC. T-086 had built `live-check.ts` and `live-schema.ts` already, so nothing in them is "new".
+
+**Works:** `packages/core/src/version.ts` (compare, `isOlder`, `clientOf`). `LiveConfig.apps` with form, check, merging and wording in the console, each with tests.
+**Missing:** the tab *Versions* of the console, then everything in the server, the app, the frozen requests, the release and the documents.
+**Next:** `apps/admin/src/pages/live/versions.tsx`.
+
+Decisions so far, each with its reason:
+1. `isOlder(version, limit)` is false when one of the two cannot be read. "Anything else counts as the newest" alone would make a wrong word in `oldest` lock out every phone.
+2. `checkLive` got a fourth argument, the published settings. Without them nobody can say that `oldest` *grows*. T-144 wants the same argument and has been told.
+3. `apps` is a duty in the form of the server. A console that was opened before the update does not send it, and swallowing that would take the numbers away for everybody: it is refused, and the page has to be loaded again. A draft that such a tab has kept gets the new field when it is read (`draft-context.tsx`), otherwise the page would stay white.

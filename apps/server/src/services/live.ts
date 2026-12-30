@@ -89,7 +89,7 @@ export class LiveStore {
   /** What the check of the console finds in this configuration, errors first. One error makes save() refuse it. */
   check(config: LiveConfig): ContentProblem[] {
     try {
-      const { errors, warnings } = checkLive(config, rawContent, this.base.clock.now());
+      const { errors, warnings } = checkLive(config, rawContent, this.base.clock.now(), this.config);
       // what cannot be put together must never be saved: every process of this server would stumble over it
       if (!errors.length) contentWith(config);
       return [...errors, ...warnings];

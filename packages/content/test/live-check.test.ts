@@ -652,6 +652,56 @@ describe('words', () => {
   });
 });
 
+describe('the versions of the app', () => {
+  const on = (apps: LiveConfig['apps']): LiveConfig => ({ ...DEFAULT_LIVE, version: 7, apps });
+  const from = (published: LiveConfig['apps'], apps: LiveConfig['apps']) => {
+    const { errors, warnings } = checkLive(on(apps), rawContent, NOW, on(published));
+    return { errors: say(errors), warnings: say(warnings) };
+  };
+  const ios = (newest: string, oldest: string): LiveConfig['apps'] => ({ ios: { newest, oldest } });
+  const FINE = { errors: [], warnings: [] };
+
+  it('may be missing, and may stay as they are', () => {
+    expect(from({}, {})).toEqual(FINE);
+    expect(from(ios('1.10.0', '1.9.0'), ios('1.10.0', '1.9.0'))).toEqual(FINE);
+    // somebody else has published numbers, and this one takes them away: nobody is too old any more
+    expect(from(ios('1.10.0', '1.9.0'), {})).toEqual(FINE);
+  });
+
+  it('take a newer one that is in the store without a question', () => {
+    expect(from(ios('1.2.0', '1.0.0'), ios('1.3.0', '1.0.0'))).toEqual(FINE);
+  });
+
+  it('ask when phones stop saving because of it, each time that the oldest one grows', () => {
+    const asks = (version: string, phone = 'iPhone and iPad'): string =>
+      `oldest version for ${phone}: becomes ${version}. Phones with an older version stop saving to our server. Is the new one in both stores for two weeks?`;
+    expect(from(ios('1.10.0', '1.9.0'), ios('1.10.0', '1.10.0'))).toEqual({ errors: [], warnings: [asks('1.10.0')] });
+    expect(from({}, ios('1.0.0', '1.0.0')).warnings).toEqual([asks('1.0.0')]);
+    const both = { ...ios('1.3.0', '1.2.0'), android: { newest: '1.2.9', oldest: '1.2.0' } };
+    expect(from(ios('1.3.0', '1.2.0'), both).warnings).toEqual([asks('1.2.0', 'Android')]);
+    // back again is the way out of a mistake
+    expect(from(ios('1.10.0', '1.10.0'), ios('1.10.0', '1.9.0'))).toEqual(FINE);
+  });
+
+  it('never ask for an app that nobody can get', () => {
+    expect(from({}, ios('1.9.0', '1.10.0')).errors).toEqual([
+      'oldest version for iPhone and iPad: is above 1.9.0: nobody could get an app that is new enough',
+    ]);
+  });
+
+  it('are real ones: what a phone cannot compare is refused', () => {
+    const message = 'needs three numbers, for example 1.2.0';
+    for (const wrong of ['', '1.2', 'v1.2.0', '1.2.0 ', '0.0.0', 'newest', '1.2.0-beta']) {
+      expect(from({}, ios('1.2.0', wrong)).errors, wrong).toEqual([`oldest version for iPhone and iPad: ${message}`]);
+      expect(from({}, ios(wrong, '1.2.0')).errors, wrong).toEqual([`newest version for iPhone and iPad: ${message}`]);
+      expect(from({}, { android: { newest: wrong, oldest: wrong } }).errors, wrong).toEqual([
+        `newest version for Android: ${message}`,
+        `oldest version for Android: ${message}`,
+      ]);
+    }
+  });
+});
+
 describe('a phone', () => {
   afterEach(() => vi.unstubAllGlobals());
 

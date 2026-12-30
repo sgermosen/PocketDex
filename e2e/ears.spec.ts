@@ -123,6 +123,8 @@ test('every step of an account begins at its title, and says what is not right y
   await touch(game, 'account-next');
   await until(game, '> A new account');
   await part(game, 'account-year').fill('1785');
+  // nobody types that fast: until then a touch counts as the second half of a double tap on the page before
+  await game.settled();
   await touch(game, 'account-next');
   await until(game, 'That year cannot be right. Have another look.');
   await part(game, 'account-year').fill('1985');
@@ -130,6 +132,7 @@ test('every step of an account begins at its title, and says what is not right y
   await until(game, '> A new account');
   await part(game, 'account-email').fill('teapot@family.test');
   await part(game, 'account-password').fill('teapot');
+  await game.settled();
   await touch(game, 'account-next');
   await until(game, /more signs and it is long enough/);
 });

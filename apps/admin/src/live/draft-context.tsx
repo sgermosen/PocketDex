@@ -5,6 +5,7 @@
 
 import { rawContent } from '@game/content';
 import type { LiveConfig } from '@game/core';
+import { DEFAULT_LIVE } from '@game/core';
 import type { ReactNode } from 'react';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useClient, useSession } from '../api/context.tsx';
@@ -37,9 +38,11 @@ export interface DraftApi {
 
 const DraftContext = createContext<DraftApi | null>(null);
 
+/** A draft may be from before a field was there: the console was updated while the tab stayed open. */
 function readSaved(key: string): Draft | null {
   try {
-    return JSON.parse(sessionStorage.getItem(key) ?? 'null') as Draft | null;
+    const saved = JSON.parse(sessionStorage.getItem(key) ?? 'null') as Draft | null;
+    return saved && { base: { ...DEFAULT_LIVE, ...saved.base }, mine: { ...DEFAULT_LIVE, ...saved.mine } };
   } catch {
     return null;
   }

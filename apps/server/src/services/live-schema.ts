@@ -169,6 +169,8 @@ const moment = z
   .min(0)
   .max(Date.UTC(2100, 0, 1));
 const announcement = z.strictObject({ id, title: line, body: text, from: moment, to: moment });
+const version = z.string().max(20);
+const app = z.strictObject({ newest: version, oldest: version }).optional();
 
 export const liveSchema = z.strictObject({
   /** One more has to fit into the column as well. */
@@ -180,6 +182,7 @@ export const liveSchema = z.strictObject({
   offers: z.array(offer).max(200),
   hiddenOffers: ids,
   announcements: z.array(announcement).max(20),
+  apps: z.strictObject({ ios: app, android: app, web: app }),
   flags: z
     .record(z.string().regex(/^[a-z][A-Za-z0-9]{2,40}$/, 'is not the name of a switch'), z.boolean())
     .refine((flags) => Object.keys(flags).length <= 100, 'has more than 100 switches'),

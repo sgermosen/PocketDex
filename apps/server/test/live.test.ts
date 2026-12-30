@@ -61,6 +61,18 @@ describe('the live configuration', () => {
     expect(live.version).toBe(0);
   });
 
+  it('asks before phones stop saving, and only when that is new', async () => {
+    world = await startWorld();
+    const { live } = world.services;
+    const old = { ...live.config, apps: { ios: { newest: '1.3.0', oldest: '1.2.0' } } };
+    expect(live.check(old)).toEqual([
+      { level: 'warning', where: 'oldest version for iPhone and iPad', message: expect.stringContaining('1.2.0') },
+    ]);
+    // a question is no refusal
+    const saved = await live.save(old, 'editor@example.com');
+    expect(live.check(doubled(saved, 2))).toEqual([]);
+  });
+
   it('reaches the other processes of this server', async () => {
     world = await startWorld();
     const process = () =>

@@ -68,6 +68,7 @@ export function rebase(old: LiveConfig, mine: LiveConfig, theirs: LiveConfig): L
     offers: mergeEntries(old.offers, mine.offers, theirs.offers),
     hiddenOffers: mergeIds(old.hiddenOffers, mine.hiddenOffers, theirs.hiddenOffers),
     announcements: mergeEntries(old.announcements, mine.announcements, theirs.announcements),
+    apps: mergeRecord(old.apps, mine.apps, theirs.apps),
     flags: mergeRecord(old.flags, mine.flags, theirs.flags),
   };
 }

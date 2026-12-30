@@ -86,6 +86,11 @@ const full: LiveConfig = {
   offers: [offer, { ...offer, id: 'gold-spoon', price: { currency: 'real', cents: 199 } }],
   hiddenOffers: ['treat-basket'],
   announcements: [{ id: 'hello', title: 'Hello!', body: 'A new page.\nTurn it.', from: 1, to: 2 }],
+  apps: {
+    ios: { newest: '1.3.0', oldest: '1.1.0' },
+    android: { newest: '1.2.9', oldest: '1.1.0' },
+    web: { newest: '1.3.0', oldest: '1.3.0' },
+  },
   flags: { trades: false },
 };
 
@@ -136,6 +141,8 @@ describe('the form of the live settings', () => {
       'end',
       'from',
       'to',
+      'newest',
+      'oldest',
     ]);
     let tried = 0;
     for (const { path, value } of places(full)) {
@@ -153,7 +160,8 @@ describe('the form of the live settings', () => {
     const optional = new Set(['bonus', 'light', 'thread', 'hearts', 'xp', 'buttons', 'order', 'eventId', 'shortcut']);
     for (const name of ['dailyCap', 'lifetimeCap', 'minLevel', 'element', 'mood', 'rarity', 'ring', 'realm'])
       optional.add(name);
-    for (const name of ['speciesId', 'seal', ...Object.keys(festival.theme)]) optional.add(name);
+    for (const name of ['speciesId', 'seal', ...Object.keys(festival.theme), ...Object.keys(full.apps)])
+      optional.add(name);
     for (const { path, value } of places(full)) {
       const at = path.join('.');
       if (kindOf(value) === 'object') {
@@ -189,6 +197,7 @@ describe('the form of the live settings', () => {
       [500, (n) => live({ announcements: [{ ...news, body: 'x'.repeat(n) }] })],
       [500, (n) => live({ events: [{ ...festival, name: 'x'.repeat(n) }] })],
       [80, (n) => live({ hiddenOffers: ['x'.repeat(n)] })],
+      [20, (n) => live({ apps: { ios: { newest: 'x'.repeat(n), oldest: '1.0.0' } } })],
     ];
     for (const [most, build] of lists) {
       expect(accepts(build(most)), `${most}: ${JSON.stringify(build(most)).slice(0, 80)}`).toBe(true);

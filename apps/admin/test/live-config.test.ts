@@ -124,6 +124,15 @@ describe('when somebody else has published in the meantime', () => {
     expect(both.announcements).toEqual([announcementWith({ id: 'a', title: 'Mine' }), announcementWith({ id: 'c' })]);
   });
 
+  it('keeps the versions of the app of both: one of us looks after iPhones, the other one after Android', () => {
+    const ios = { newest: '1.2.0', oldest: '1.0.0' };
+    const android = { newest: '1.1.0', oldest: '1.0.0' };
+    const start = change({ apps: { ios, android } });
+    const mine = { ...start, apps: { ios: { ...ios, newest: '1.3.0' }, android } };
+    const theirs = { ...start, version: 8, apps: { ios, android: { ...android, newest: '1.3.0' } } };
+    expect(rebase(start, mine, theirs).apps).toEqual({ ...mine.apps, ...{ android: theirs.apps.android } });
+  });
+
   it('my version wins where both changed the same entry, and the difference will show it', () => {
     const mine = change({ events: [festivalWith({ id: 'kites', name: 'Mine' }), old.events[1]!] });
     const theirs = change({ version: 8, events: [festivalWith({ id: 'kites', name: 'Theirs' }), old.events[1]!] });

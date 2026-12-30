@@ -1,13 +1,14 @@
 /** Says in words what a draft changes. Everything that differs shows up, also fields that no form knows. */
-import { MULTIPLIER_NAMES } from '@game/content';
-import type { Announcement, EventDef, LiveConfig, OfferDef, QuestDef, RawContent } from '@game/core';
+import { MULTIPLIER_NAMES, PLATFORM_NAMES } from '@game/content';
+import type { Announcement, AppVersions, EventDef, LiveConfig, OfferDef, QuestDef, RawContent } from '@game/core';
+import { PLATFORMS } from '@game/core';
 import { dateTime, dayOf, decimal, monthDay, percent, price } from '../lib/format.ts';
 import { describeGrants } from '../lib/grants.ts';
 import { festivalName, offerName, speciesName, title } from '../lib/names.ts';
 import { describeObjective } from '../lib/objectives.ts';
 import { byId, sameData } from './config.ts';
 
-export type Area = 'multipliers' | 'flags' | 'shop' | 'creatures' | 'announcements' | 'festivals';
+export type Area = 'multipliers' | 'flags' | 'shop' | 'creatures' | 'announcements' | 'apps' | 'festivals';
 
 export interface FieldChange {
   field: string;
@@ -29,10 +30,11 @@ export const AREA_NAMES: Record<Area, string> = {
   shop: 'Shop',
   creatures: 'Creatures',
   announcements: 'Announcements',
+  apps: 'Versions of the app',
   festivals: 'Festivals',
 };
 
-export { MULTIPLIER_NAMES };
+export { MULTIPLIER_NAMES, PLATFORM_NAMES };
 
 /** Named texts of one entry, in reading order. */
 type Fields = Array<[field: string, text: string]>;
@@ -107,6 +109,14 @@ const announcementFields = (a: Announcement): Fields => [
   ['Shown from', dateTime(a.from)],
   ['Shown until', dateTime(a.to)],
 ];
+
+const versionFields = (app: AppVersions | undefined): Fields =>
+  app
+    ? [
+        ['Newest in the store', app.newest],
+        ['Oldest that still saves', app.oldest],
+      ]
+    : [];
 
 const offerFields = (o: OfferDef): Fields => [
   ['Name', o.name],
@@ -226,6 +236,13 @@ export function describeChanges(before: LiveConfig, after: LiveConfig, raw: RawC
       after.announcements,
       [],
     ),
+    ...PLATFORMS.flatMap((platform): Change[] => {
+      const [old, now] = [before.apps[platform], after.apps[platform]];
+      if (sameData(old, now)) return [];
+      const kind = old && now ? 'changed' : now ? 'added' : 'removed';
+      const fields = now ? compareFields(versionFields(old), versionFields(now)) : [];
+      return [{ area: 'apps', kind, title: PLATFORM_NAMES[platform], fields }];
+    }),
     ...compareIds(
       'festivals',
       before.disabledEvents,
