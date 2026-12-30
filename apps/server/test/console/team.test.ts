@@ -57,6 +57,8 @@ describe('a new colleague', () => {
       await phone.ok('POST /admin/api/logout');
       world.clock.advance(MINUTE);
       expect((await signIn(phone, email, oneTimePassword, codeNow(world, secret))).status).toBe(401);
+      // the line about a wrong one is written behind the answer
+      await world.settled();
       expect((await signIn(phone, email, next, codeNow(world, secret))).status).toBe(200);
 
       expect(await boss.phone.ok('GET /admin/api/staff')).toEqual([

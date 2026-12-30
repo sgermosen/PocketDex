@@ -41,6 +41,8 @@ describe('signing in', () => {
     expect(await signIn({ email, password, otp: '' })).toMatchObject(wrong);
     expect(await signIn({ email, password: 'something else', otp: mia.code() })).toMatchObject(wrong);
     expect(await signIn({ email, password, otp: '000000' })).toMatchObject(wrong);
+    // the line about a wrong one is written behind the answer
+    await world.settled();
     const good = await signIn({ email: ` ${email.toUpperCase()}`.trim(), password, otp: mia.code() });
     expect(good).toMatchObject({
       status: 200,

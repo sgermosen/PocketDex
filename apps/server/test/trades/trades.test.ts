@@ -149,6 +149,8 @@ describe('four ways to trade', () => {
   it('two grown-ups of two families: with the second nod both have moved, and nobody else is asked', async () => {
     const [mia, tom] = [await world.parent(), await world.parent()];
     await befriend(world, mia, tom);
+    // the letters that greet them have left
+    await world.settled();
     world.mails.length = 0;
     const { id, give, get } = await shown(world, mia, tom);
     await good(nod(mia, id, get));
