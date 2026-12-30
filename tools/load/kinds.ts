@@ -205,10 +205,11 @@ const GUESTS = { phones: 30, networks: 8, bytes: 2.5 * 1024 * 1024 };
 export function heavySave(save: PlayerState, bytes: number): PlayerState {
   const friends = Object.values(save.creatures);
   const creatures = { ...save.creatures };
-  const each = JSON.stringify(save.creatures).length / friends.length;
-  for (let i = 0; i < bytes / each; i++) {
+  let size = JSON.stringify(save).length;
+  for (let i = 0; size < bytes; i++) {
     const uid = `again-${i}`;
     creatures[uid] = { ...friends[i % friends.length]!, uid };
+    size += JSON.stringify({ [uid]: creatures[uid] }).length - 1;
   }
   return { ...save, creatures };
 }

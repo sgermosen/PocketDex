@@ -79,7 +79,14 @@ All families go out when the sun shines: on Saturday between three and six. `doc
 **The run of 08:11 UTC (52709375934) was worth nothing for commands:** the plan had times with fractions of a millisecond, and the server refuses a whole letter with one of them. The test did not notice, because the pretended server believed every time; it reads
 the letters with `syncSchema` of the real one now. What it did show: with the word in turns, 1,000 phones that came back after the restart waited 0.5 s instead of 8 s (slowest 1 %).
 
-**On its way since 10:56 UTC:** the same once more, `release,line,walk,crowd`. Its tables belong into `infra/README.md`.
+**The run of 10:56 UTC (52735139604, version 1027830):** walks with 100, 500 and 1,000 families, 25 minutes, one server started anew in the middle: 550,640 commands, 6 refused, **nobody lost anything**, phone and server the same at the end.
+- 100 families: good. 500: nothing failed, but the slowest 5 % waited 1.5 s. 1,000: 5.7 s, and 146 questions `GET /v1/me` found no answer in 15 s. The machine was busy to 31 %: everybody came at the same second. All lines of a server that began anew end after the
+  same ten minutes. Since 13:50 UTC they end and get their first word in turns (`services/lines.ts`: 20 with each tick, 40 a second).
+- The day of an update was still too much (3,304 errors): the squares of the map again. Since 13:50 UTC they are packed faster and twice as many are kept (`services/atlas.ts`).
+- All behind one address: 4 of 2,000 phones missed something, because the tool planned an outing before the phone had got in. It waits for the door now.
+
+**On its way since 13:58 UTC (52764733574):** `guests` (new: thirty phones bring a whole game at once), `release`, `walk` with 500 and 1,000, `crowd`. Expected at about 16:15 UTC. Its tables belong into `infra/README.md`.
 
 **Seen from outside (2026-12-30-a, 11:44 UTC), for the last round:** since 11:20 UTC all bodies above 16 KB share a room, 16 MB for one network and 128 MB for one process (`apps/server/src/http/bodies.ts`), and whoever finds it full hears *busy, again in 5 seconds*, which the app understands. Are these the right sizes for a container of 768 MB? Let 30 phones from 8 networks bring a
 whole game of 2.5 MB at the same moment, and look at the memory and at the answers 503. If it is too tight or too generous, change the two numbers there and say why.
+**Tried at 13:56 UTC** (`npm run load -- guests`, one server with 384 MB for JavaScript): 30 games of 2.6 MB from 8 networks, all taken, none sent away, 130 MB more memory, the last one after 9 s. The two numbers stay; the run above looks at the containers.
