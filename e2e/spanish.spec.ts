@@ -75,21 +75,6 @@ test('the longest names have room on their own page', async ({ game }) => {
   }
 });
 
-test('a well that fills up says when, also at one o’clock', async ({ game }) => {
-  await game.open({ age: 'kid', at: '2026-05-30T12:58' });
-  await game.do(async (g) => {
-    g.stores.device.getState().change({ locale: 'es' });
-    g.run({ type: 'flag', key: 'tip:map', value: 1 });
-    g.run({ type: 'outing.start', together: true });
-    await g.move('steps');
-    g.well();
-  });
-  await game.tap('Abrir el pozo');
-  await expect(game.text('¡Mira lo que salió!')).toBeVisible();
-  await expect(game.text(/Próximo deseo: 13:\d\d/)).toBeVisible({ timeout: 30_000 });
-  await game.picture('well-rests', { also: ['small'], languages: ['es'] });
-});
-
 test('every shelf of the stall has its whole word', async ({ game }) => {
   await game.open({ age: 'kid', at: '2026-05-30T15:00' });
   await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));

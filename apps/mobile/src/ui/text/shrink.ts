@@ -15,8 +15,12 @@ export function useShrink(ref: Ref<Node> | undefined, size: number, least: numbe
     if (least === null || !node) return;
     const fit = (): void => {
       node.style.fontSize = `${size}px`;
-      const share = node.clientWidth / node.scrollWidth;
-      if (node.clientWidth > 0 && share < 1) node.style.fontSize = `${size * Math.max(least, share * 0.98)}px`;
+      // clientWidth and scrollWidth are whole points, and half a letter too much is a cut word
+      const words = document.createRange();
+      words.selectNodeContents(node);
+      const [room, long] = [node.getBoundingClientRect().width, words.getBoundingClientRect().width];
+      const share = Math.min(room / long, node.clientWidth / node.scrollWidth);
+      if (node.clientWidth > 0 && share < 0.999) node.style.fontSize = `${size * Math.max(least, share * 0.98)}px`;
     };
     fit();
     const watch = new ResizeObserver(fit);

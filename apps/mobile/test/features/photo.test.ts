@@ -1,6 +1,9 @@
 import type { Creature, PlayerState } from '@game/core';
+import { DEFAULT_AVATAR } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import { FRAMES, frameMarks } from '../../src/features/photo/frames.ts';
+import type { PaintedFriend } from '../../src/features/photo/painted.ts';
+import { keeperSpot, paintedLayers, spotsOf } from '../../src/features/photo/painted.ts';
 import type { Sticker } from '../../src/features/photo/picture.ts';
 import {
   cornerOf,
@@ -83,7 +86,7 @@ describe('the window', () => {
     expect(box.x * 2 + box.width).toBeLessThanOrEqual(width + 1);
     expect(box.y * 2 + box.height).toBeLessThanOrEqual(height + 1);
     // one of the edges stands in its way
-    expect(Math.min(box.x, box.y)).toBeLessThanOrEqual(9);
+    expect(box.x <= 22 || box.y <= 10).toBe(true);
   });
   it('is nothing as long as there is no room', () => {
     expect(windowOf({ width: 0, height: 0 })).toMatchObject({ width: 0, height: 0 });
@@ -92,25 +95,38 @@ describe('the window', () => {
 
 describe('stickers', () => {
   const TALL = 1.2;
-  const glue = (count: number): Sticker[] => {
+  const glue = (count: number, framed = false, tall = TALL): Sticker[] => {
     let all: Sticker[] = [];
-    for (let i = 0; i < count; i++) all = stick(all, STICKERS[i % STICKERS.length]!, TALL);
+    for (let i = 0; i < count; i++) all = stick(all, STICKERS[i % STICKERS.length]!, tall, framed);
     return all;
   };
-  it('begin in the corners and leave the faces alone', () => {
+  it('begin in the sky, and leave the faces and what lies in front of the feet for last', () => {
     const all = glue(MOST_STICKERS);
-    expect(all.slice(0, 4).map((one) => cornerOf(one, TALL))).toEqual([
+    expect(all.slice(0, 5).map((one) => cornerOf(one, TALL))).toEqual([
       'topLeft',
       'topRight',
-      'bottomRight',
-      'bottomLeft',
+      'top',
+      'middleLeft',
+      'middleRight',
     ]);
     for (const { x, y } of all) expect(Math.hypot(x - 0.5, y - TALL / 2)).toBeGreaterThan(0.33);
   });
-  it('do not lie on each other', () => {
-    const all = glue(MOST_STICKERS);
+  it.each([
+    [false, 1],
+    [false, 1.25],
+    [true, 1],
+    [true, 1.25],
+  ])('do not lie on each other, in a frame: %s, %s high', (framed, tall) => {
+    const all = glue(MOST_STICKERS, framed, tall);
     for (const [i, a] of all.entries())
       for (const b of all.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(SIZES[0]);
+  });
+  it('leave the corners to the frame when there is one', () => {
+    // the hearts in the corners reach 17 hundredths into the picture
+    for (const { x, y, size } of glue(2, true, 1)) {
+      expect(Math.min(x, 1 - x) - size / 2).toBeGreaterThan(0.12);
+      expect(y - size / 2).toBeGreaterThan(0.12);
+    }
   });
   it('a ninth makes the oldest one go, and takes its place', () => {
     const [oldest, ...others] = glue(MOST_STICKERS);
@@ -160,6 +176,44 @@ describe('what is drawn on top', () => {
     const all = marksOf('felt', stick([], 'heart', 1), 1, '#3f9d8a');
     expect(all.length).toBeGreaterThan(only);
     expect(all[only]!.place).toBeDefined();
+  });
+});
+
+describe('the painted hill', () => {
+  const theme = { sky: ['#4f5fae', '#f1b980'], ground: '#e0a060', groundAlt: '#d79a6a', accent: '#e4574c' };
+  const friend = (key: string, more: Partial<PaintedFriend> = {}): PaintedFriend => ({
+    key,
+    picture: { uri: key },
+    height: 1,
+    pose: 'idle',
+    ...more,
+  });
+  const layers = (friends: PaintedFriend[], waves: number | null = null) =>
+    paintedLayers(theme as never, 1.2, friends, waves === null ? null : { avatar: DEFAULT_AVATAR, waves });
+
+  it('shows everybody once, whoever stands in front last', () => {
+    const seen = layers([friend('a'), friend('b'), friend('c')]).flatMap((one) =>
+      one.kind === 'image' ? [one.key] : [],
+    );
+    expect(seen).toEqual(['c', 'a', 'b']);
+  });
+  it('somebody who shimmers has lights around, right above its own picture', () => {
+    const plain = layers([friend('a')]);
+    const shining = layers([friend('a', { prismatic: true })]);
+    expect(shining).toHaveLength(plain.length + 1);
+    expect(shining.at(-2)).toMatchObject({ kind: 'image', key: 'a' });
+    expect(shining.at(-1)).toMatchObject({ kind: 'marks' });
+  });
+  it('the keeper answers every greeting, and can be touched where its face is', () => {
+    const [still, once, twice, thrice] = [0, 1, 2, 3].map((waves) => JSON.stringify(layers([friend('a')], waves)));
+    expect(new Set([still, once, twice]).size).toBe(3);
+    expect(thrice).toBe(still);
+    for (const friends of [0, 1, 2, 3]) {
+      const { x, y, size } = keeperSpot(friends, 1.2);
+      expect(x).toBeGreaterThan(0.1);
+      expect(y - size / 2).toBeGreaterThan(0);
+    }
+    expect(spotsOf([friend('a')], 1.2)[0]).toMatchObject({ x: 0.5 });
   });
 });
 

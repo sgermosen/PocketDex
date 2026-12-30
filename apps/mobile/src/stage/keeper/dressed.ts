@@ -19,10 +19,10 @@ function hash(text: string): string {
   for (let i = 0; i < text.length; i++) state = Math.imul(state ^ text.charCodeAt(i), 16777619);
   return (state >>> 0).toString(36);
 }
-const ribbonOf = ({ equipped }: KeeperLook): readonly [string, string] | undefined => {
+const ribbonOf = ({ equipped }: KeeperLook): readonly string[] | undefined => {
   const style = useGame.getState().content.cosmetics.find((item) => item.id === equipped.ribbon)?.style;
   const colors = style && 'colors' in style ? (style.colors as string[]) : [];
-  return colors.length > 1 ? [colors[0]!, colors[1]!] : undefined;
+  return colors.length > 1 ? colors : undefined;
 };
 
 /** Same name = same looks. */

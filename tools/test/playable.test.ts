@@ -32,6 +32,8 @@ it('gives sounds the kind that every host knows', () => {
   const { code, names } = shorter(`play("./${sound}")`, [sound]);
   expect(code).toBe('play("./1a2b3c4d.mp3")');
   expect(names.get(sound)).toBe('1a2b3c4d.mp3');
+  // music stays a file and comes when it is played, a small noise travels with the pictures
+  expect(shorter(`play("./${sound}")`, [sound], new Set([sound])).code).toBe('play(window.files["1a2b3c4d.mp3"])');
 });
 
 it('begins a new pack when one is full, and never cuts a file in two', () => {
@@ -53,7 +55,8 @@ it('unpacks everything before the game starts, and gives it models as if they la
     const window: Record<string, unknown> = {
       fetch: async (url: string) => {
         if (url === 'files-1.json') return new Response(pack);
-        return new Response(kept.get(url) ?? `the server's ${url}`);
+        if (url.startsWith('blob:')) throw new Error('This host does not let a page fetch blobs');
+        return new Response(`the server's ${url}`);
       },
     };
     const document = {

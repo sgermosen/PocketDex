@@ -1,6 +1,6 @@
 import type { RealmId } from '@game/core';
 import type { ComponentRef } from 'react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { Screens } from '../../contracts/nav.ts';
 import type { StageCreature } from '../../contracts/stage.ts';
@@ -26,9 +26,21 @@ import { compose, throwAway } from './compose.ts';
 import type { FrameId } from './frames.ts';
 import { Print, PrintActions } from './Print.tsx';
 import type { PaintedFriend } from './painted.ts';
-import { paintedLayers, spotsOf } from './painted.ts';
+import { KEEPER, keeperSpot, paintedLayers, spotsOf } from './painted.ts';
 import type { Box, Pose, Sticker } from './picture.ts';
-import { guestsFor, inside, invite, marksOf, move, nextPose, peel, resize, shelfOf, stick } from './picture.ts';
+import {
+  cornerOf,
+  guestsFor,
+  inside,
+  invite,
+  marksOf,
+  move,
+  nextPose,
+  peel,
+  resize,
+  shelfOf,
+  stick,
+} from './picture.ts';
 import { FramesShelf, FriendsShelf, GlobesShelf, StickersShelf, usePlate } from './Shelves.tsx';
 import type { Hill } from './Window.tsx';
 import { Window } from './Window.tsx';
@@ -79,6 +91,8 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
   const [picture, setPicture] = useState<{ uri: string; tall: number } | null>(null);
   const [working, setWorking] = useState<'keep' | 'show' | null>(null);
   const [refused, setRefused] = useState(false);
+  /** How often the keeper has waved. The painted one leans to the other side every time. */
+  const [waves, setWaves] = useState(0);
   const reader = useScreenReader();
   const glass = useRef<ComponentRef<typeof View>>(null);
   useAwake();
@@ -105,7 +119,10 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
   const pose = useCallback((uid: string): void => {
     setPoses((old) => ({ ...old, [uid]: nextPose(old[uid]) }));
   }, []);
-  const wave = useCallback((): void => stage.cue({ cue: 'clip', key: 'keeper', clip: 'wave' }), [stage]);
+  const wave = useCallback((): void => {
+    stage.cue({ cue: 'clip', key: KEEPER, clip: 'wave' });
+    setWaves((old) => old + 1);
+  }, [stage]);
   useEffect(
     () =>
       stage.onTap((tap) => {
@@ -130,19 +147,26 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
   function glue(icon: Sticker['icon']): void {
     services.audio.play('sticker-press');
     services.haptics.play('tick');
-    const next = stick(stickers, icon, tall);
+    const next = stick(stickers, icon, tall, frame !== 'none');
+    const made = next[next.length - 1]!;
     setStickers(next);
     // for those who move it with buttons it is in the hand already
-    setChosen(bigButtons || reader ? next[next.length - 1]!.id : null);
+    setChosen(bigButtons || reader ? made.id : null);
+    AccessibilityInfo.announceForAccessibility(whereIs(made));
   }
+  const whereIs = (one: Sticker): string =>
+    t('photo.stickerAt', { name: t(`photo.sticker.${one.icon}`), place: t(`photo.place.${cornerOf(one, tall)}`) });
 
   // ---------------------------------------------------------------- the picture
 
+  const pictures = usePictures();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `pictures` says that the pack of a friend has arrived
   const hill = useCallback(
     (high: number): Hill => {
       const painted = friends.map(
-        ({ key, speciesId, size = 'normal', clip }): PaintedFriend => ({
+        ({ key, speciesId, size = 'normal', prismatic = false, clip }): PaintedFriend => ({
           key,
+          prismatic,
           picture: services.assets.image(speciesId) ?? creatureDrawing(speciesById.get(speciesId)!, 'friend'),
           height: METRES[size],
           pose: clip,
@@ -150,27 +174,38 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
       );
       return {
         theme: globe!.theme,
-        layers: paintedLayers(globe!.theme, high, painted, keeperOn ? avatar : null),
-        friends: spotsOf(painted, high).map((spot) => ({
-          ...spot,
-          name: creatures[spot.key]?.nickname ?? speciesById.get(creatures[spot.key]!.speciesId)!.name,
-        })),
+        layers: paintedLayers(globe!.theme, high, painted, keeperOn ? { avatar, waves } : null),
+        friends: [
+          ...(keeperOn ? [{ ...keeperSpot(painted.length, high), name: t('photo.me') }] : []),
+          ...spotsOf(painted, high).map((spot) => ({
+            ...spot,
+            name: creatures[spot.key]?.nickname ?? speciesById.get(creatures[spot.key]!.speciesId)!.name,
+          })),
+        ],
       };
     },
-    [friends, speciesById, globe, keeperOn, avatar, creatures],
+    [friends, speciesById, globe, keeperOn, avatar, waves, creatures, t, pictures],
   );
+  /** Small hands go on playing while the picture is made. What is on the screen then is on it. */
+  const now = useRef({ frame, stickers, tall, accent, hill });
+  now.current = { frame, stickers, tall, accent, hill };
+  /** Another screen may have come over this one. Its picture is nobody's business. */
+  const stillHere = (): boolean => mounted.current && nav.current === 'photo';
 
   async function look(): Promise<string | null> {
+    if (!stillHere()) return null;
     const window = await new Promise<Box>((found) =>
       glass.current!.measureInWindow((x, y, width, height) => found({ x, y, width, height })),
     );
+    const { frame, stickers, tall, accent, hill } = now.current;
     const marks = marksOf(frame, stickers, tall, accent);
     if (noPicture) {
       const { theme, layers } = hill(tall);
       return compose({ shot: null, painted: { sky: theme.sky, layers }, marks, tall });
     }
     try {
-      const uri = (await stage.snapshot()) ?? (await stage.snapshot());
+      const uri = (await stage.snapshot()) ?? (stillHere() ? await stage.snapshot() : null);
+      if (!stillHere()) return null;
       return uri && (await compose({ shot: { uri, window, screen }, painted: null, marks, tall }));
     } finally {
       // the whole picture of the stage has done its work
@@ -178,7 +213,9 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
     }
   }
   async function shoot(): Promise<void> {
-    if (busy) return;
+    // two fingers at once are quicker than the next picture of the screen
+    if (shooting.current) return;
+    shooting.current = true;
     setBusy(true);
     setChosen(null);
     for (let waited = 0; !noPicture && !stage.ready() && waited < CURTAIN_MS; waited += 100) await pause(100);
@@ -186,18 +223,20 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
     services.haptics.play('soft');
     // whoever was told to sleep or to wave goes on with it: that is how the child wants the picture
     for (const { key, clip } of friends) if (clip === 'idle') stage.cue({ cue: 'clip', key, clip: 'happy' });
-    if (keeperOn) stage.cue({ cue: 'clip', key: 'keeper', clip: 'happy' });
+    if (keeperOn) stage.cue({ cue: 'clip', key: KEEPER, clip: 'happy' });
     await pause(CHEESE_MS);
     const uri = await look().catch(() => null);
-    if (!mounted.current) return void throwAway();
-    setBusy(false);
+    shooting.current = false;
+    if (mounted.current) setBusy(false);
+    if (!stillHere()) return void throwAway();
     if (!uri) return toast({ text: t('photo.blurry'), icon: 'camera', key: 'photo' });
     made.current = true;
     setRefused(false);
-    setPicture({ uri, tall });
+    setPicture({ uri, tall: now.current.tall });
     AccessibilityInfo.announceForAccessibility(t('photo.print.ready'));
   }
 
+  const shooting = useRef(false);
   const made = useRef(false);
   const forget = useCallback((): void => {
     if (made.current) void throwAway();
@@ -214,27 +253,34 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
       forget();
     };
   }, [forget]);
+  /** While the phone puts it to the others nobody may pull it away. */
+  const goOn = (): void => {
+    if (asked.current !== 'keep') forget();
+  };
   // the way back leads to the friends, not out of the screen
   useLeaveGuard(
     picture
       ? () => {
-          forget();
+          goOn();
           return false;
         }
       : null,
   );
 
+  const asked = useRef<'keep' | 'show' | null>(null);
   /** The question comes every time, before the phone asks its own. No = nothing happens, and nobody says a word about it. */
   async function handOver(how: 'keep' | 'show'): Promise<void> {
-    if (!picture || working) return;
+    if (!picture || asked.current) return;
+    asked.current = how;
     setWorking(how);
     try {
       if (!(await askOnce())) return;
-      if (how === 'show') return await services.device.shareImage(picture.uri);
-      if (!(await services.device.saveImage(picture.uri))) return setRefused(true);
+      if (how === 'show') return await services.device.shareImage(picture.uri).catch(() => feel.softNo());
+      if (!(await services.device.saveImage(picture.uri).catch(() => false))) return setRefused(true);
       forget();
       toast({ text: t('photo.print.kept'), icon: 'photo', key: 'photo' });
     } finally {
+      asked.current = null;
       setWorking(null);
     }
   }
@@ -257,7 +303,7 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
             <PrintActions
               working={working}
               refused={refused}
-              onAnother={forget}
+              onAnother={goOn}
               onKeep={() => void handOver('keep')}
               onShow={() => void handOver('show')}
             />
@@ -270,7 +316,12 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
   }
 
   const push = (x: number, y: number) => () => {
-    if (chosen) setStickers((old) => move(old, chosen, { x: x * PUSH, y: y * PUSH }, tall));
+    const before = stickers.find(({ id }) => id === chosen);
+    if (!before) return;
+    const next = move(stickers, before.id, { x: x * PUSH, y: y * PUSH }, tall);
+    setStickers(next);
+    const after = next.find(({ id }) => id === before.id)!;
+    if (cornerOf(after, tall) !== cornerOf(before, tall)) AccessibilityInfo.announceForAccessibility(whereIs(after));
   };
   const arrows = chosen !== null && (bigButtons || reader);
   return (
@@ -324,7 +375,17 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
       }
       footer={
         <View style={[styles.foot, leftHanded && styles.mirrored]}>
-          <View style={styles.beside} />
+          <View style={styles.beside}>
+            {arrows ? (
+              // the shelf comes back, for the next sticker
+              <IconButton
+                icon="sign-check"
+                label={t('common.button.done')}
+                onPress={() => setChosen(null)}
+                testID="sticker-done"
+              />
+            ) : null}
+          </View>
           <Shutter label={t('photo.take')} busy={busy} onPress={() => void shoot()} />
           <View style={styles.beside}>
             <IconButton icon="emote-hi" label={t('photo.pose')} onPress={everybodyMoves} testID="photo-pose" />
@@ -347,7 +408,7 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
           setStickers((old) => peel(old, id));
           setChosen(null);
         }}
-        onFriend={pose}
+        onFriend={(key) => (key === KEEPER ? wave() : pose(key))}
       />
     </OnStage>
   );
@@ -378,6 +439,19 @@ function Shutter({ label, busy, onPress }: { label: string; busy: boolean; onPre
         <Icon name="sign-camera" size={Math.round(size * 0.55)} />
       )}
     </Toy>
+  );
+}
+
+/** Changes when stickers of friends have arrived on the phone. */
+let arrivals = 0;
+function usePictures(): number {
+  return useSyncExternalStore(
+    (listener) =>
+      services.assets.onChange(() => {
+        arrivals++;
+        listener();
+      }),
+    () => arrivals,
   );
 }
 

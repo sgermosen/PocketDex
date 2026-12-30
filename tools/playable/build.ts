@@ -7,7 +7,7 @@
  */
 import { execFile, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -26,8 +26,15 @@ const PACK_BYTES = 4_000_000;
 /** Hosts that look into every file before a page may be shared know this kind of sound, and not the one of the app. */
 const HEARD: Record<string, string> = { '.m4a': '.mp3' };
 
+/** Voices and small noises are needed at once and there are hundreds of them, so they travel in the packs too. Music comes when it is played. */
+const NOISE_BYTES = 128_000;
+
 /** Short names, so that people can read the list. The old ones have the sum of what is inside in them. */
-export function shorter(code: string, files: readonly string[]): { code: string; names: Map<string, string> } {
+export function shorter(
+  code: string,
+  files: readonly string[],
+  noises: ReadonlySet<string> = new Set(),
+): { code: string; names: Map<string, string> } {
   const names = new Map<string, string>();
   for (const file of files) {
     const sum = file.match(/\.([0-9a-f]{32})\.\w+$/)?.[1];
@@ -38,7 +45,7 @@ export function shorter(code: string, files: readonly string[]): { code: string;
   const call = (literal: string, file: string): string => {
     const name = names.get(file);
     if (!name) return literal;
-    return PACKED.test(name) ? `window.files["${name}"]` : `"./${name}"`;
+    return PACKED.test(name) || noises.has(file) ? `window.files["${name}"]` : `"./${name}"`;
   };
   return { code: code.replaceAll(/["'`]\.\/(assets\/[^"'`]+)["'`]/g, call), names };
 }
@@ -112,22 +119,25 @@ async function build(folder: string): Promise<void> {
         .split(sep)
         .join('/'),
     );
-  const { code, names } = shorter(beside(read(`_expo/static/js/web/${script}`).toString()), all);
+  const noises = new Set(
+    all.filter((file) => extname(file) in HEARD && statSync(join(folder, file)).size < NOISE_BYTES),
+  );
+  const { code, names } = shorter(beside(read(`_expo/static/js/web/${script}`).toString()), all, noises);
   const sum = (text: string): string => createHash('sha256').update(text).digest('hex').slice(0, 8);
 
+  const changed = [...names].filter(([file, name]) => extname(file) !== extname(name));
+  await sounds(changed.map((pair) => pair.map((one) => join(folder, one))));
   const engine = 'viro/viro-web.data';
   const packed = [
     { name: basename(engine), bytes: read(engine) },
     ...[...names].filter(([, name]) => PACKED.test(name)).map(([file, name]) => ({ name, bytes: read(file) })),
+    ...[...noises].map((file) => ({ name: names.get(file)!, bytes: read(names.get(file)!) })),
   ].sort((a, b) => (a.name < b.name ? -1 : 1));
   const packs = intoPacks(packed).map((text) => ({ name: `files-${sum(text)}.json`, bytes: text.length, text }));
   for (const { name, text } of packs) writeFileSync(join(folder, name), text);
-  const alone = [...names].filter(([, name]) => !PACKED.test(name));
-  for (const [file, name] of alone)
-    if (extname(file) === extname(name)) renameSync(join(folder, file), join(folder, name));
-  await sounds(
-    alone.filter(([file, name]) => extname(file) !== extname(name)).map((pair) => pair.map((one) => join(folder, one))),
-  );
+  for (const file of noises) rmSync(join(folder, names.get(file)!));
+  for (const [file, name] of names)
+    if (!PACKED.test(name) && extname(file) === extname(name)) renameSync(join(folder, file), join(folder, name));
   const game = `game-${sum(code)}.js`;
   writeFileSync(join(folder, game), code);
 

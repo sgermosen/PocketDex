@@ -75,4 +75,121 @@ Begun on 30 December by [2026-12-30 a](../docs/journal/2026-12-30-a.md).
 - **Step 5: done.** All 368 faces were looked at in sheets of 230 points, and thirty of them large. Twelve were changed (the list is in the journal, [2026-12-30 a](../docs/journal/2026-12-30-a.md), "Faces"). Six of them had a mouth like an ink blot, because the reference said "1 = normal" for `line`, where
   0.14 is normal. The reference is right now, and the checker refuses such numbers (`packages/creature-factory/src/check/names.ts`).
 - **Step 7: the list stands in the journal** under "Faces" and "Likeness".
-- **Next:** the second pair of eyes that sees the sheets with `--nameless` and is asked "who does this remind you of?".
+- **Now:** the 95 of the list below are redrawn, globe by globe. After that somebody new looks at all of them once more without names.
+
+### The list of the second pair of eyes
+Three people who had never seen a Brumigo looked at the sheets without names on 30 December: one for likeness, one for tone, one for "what is it?". They misread 95 of our own. Whoever redraws one ticks it here and says in a few words
+what is different now. **MUST** comes first; for all others the line names the effect, and a better idea that keeps the joke is welcome. (22 more are being drawn in T-090 to T-092: what was said about them stands there, under *Seen from outside*.)
+
+**The festivals**
+- [ ] zippato: **MUST.** Everybody sees a bare bottom. A shoe from the front: one round toe cap with the whole face on it, the tongue of the shoe up behind it, the bow on top. No two halves, no crease.
+- [ ] bravigate: **MUST.** Everybody sees gravestones. A gate of a school: two wings of pointed pickets in yellow, red and blue with hinges, holding hands where the latch is, a paper garland below the bell. No slab with a round top, no tear.
+- [ ] costumato: **MUST.** No pins near a face. A tomato in a costume that was sewn at home: big buttons, a measuring tape as a scarf, felt leaves, clothes pegs. It smiles.
+- [ ] moondesto: **MUST.** Everybody sees a bottom with a chimney in it. A pale yellow moon with craters (not the colour of skin), its face whole and in the middle; it is too modest to shine and peeps out from behind a small roof with the chimney beside it.
+- [ ] wettermelon: No leaf in front of the body, no two balls: a melon that laughs under its leaf as an umbrella; flat cheeks.
+- [ ] allofuss: All eyes open, everybody laughs and squeezes into one frame in a bright colour. No golden ovals, they look like pictures of the dead.
+- [ ] boxtimist: **MUST.** A brown parcel with a wide smile and light blue tape belongs to a shop. Red and white string or tape with flowers, an open laughing mouth, windows and a sun painted on by children.
+- [ ] bravelly: The strawberry sits high up where the heart is, the legs stand apart, the body in lemon or green.
+- [ ] tomanorak: The anorak is closed with toggles; a bright tomato with a leaf as a fringe looks out of the hood. No laced chest.
+- [ ] crumplet: Unfinished: eyes in the proportion of all others, clear ears, one sees at once what it is made of.
+- [ ] wobbolt: Say at once what it is. No mask, no blades, nothing that is not joined.
+- [ ] shelterella: All drops blue.
+
+**Crumb Kingdom**
+- [ ] falsalarma: **MUST.** Not a white round cat with an ornament at one ear. A smoke alarm that cries over every slice of toast: grey or mint plastic with slits, a red lamp on the forehead, no cat's ears, no flower. The kitchen towels that fan air stay.
+- [ ] ketchuproar: **MUST.** It looks like blood. Ketchup and roar: a laughing lion whose mane is made of golden chips, the body a bottle or sachet with a white label and a green cap; one flat splash with a chip in it, no drops in the air, no spikes.
+- [ ] beaterix: **MUST.** Two dark brown heads on metal hoops. Light dough (vanilla and strawberry), at first sight the two beaters of one mixer, on one body.
+- [ ] scoopberg: No grey patch at the eye and no crumbs at the mouth, it looks beaten. The sauce runs over the top, a biscuit or a cherry sits there.
+- [ ] kneezer: A cool bag of frozen peas for a bruised knee: smooth, tied at the top, peas printed on it, both eyes at one height, clean ice crystals. No warts, no white spots like mould.
+- [ ] bananope: The round blue sticker belongs to a brand: make it a green star, lower down.
+- [ ] scorchibald: Only the rim and one corner are toasted dark, the arms have the colour of bread, no smoke from the head. It is proud of its crust, with a checked scarf.
+- [ ] nothinoodle: The fork is a hairpin with noodles wound around it, or lies in its hand: never rammed into the head. The mouth can be seen.
+- [ ] insomnibat: It hangs by its feet, but its face stands upright for us, because upside down everybody takes it for a mistake. The wings join the body.
+- [ ] wishember: A candle on a birthday: a small friendly flame, a calm smile, both hands around a secret wish; no wax over the face, no hand on an aching forehead.
+- [ ] drippopotamus: Not the colour of raw meat: mint, lilac or water blue; one sees at once what it lies in.
+- [ ] oopsorbet: It says oops and giggles, it does not die: two colours of fruit ice, arms in another colour than the drops.
+
+**Snowdrift Lane**
+- [ ] spoonpillo: Not a white plastic spoon with a worried look. A big old spoon of warm metal or wood, sleepy and content, with a larger pillow.
+- [ ] samovarm: No golden butler with a moustache and a towel: blue and white or red enamel with painted flowers, steam where the moustache was.
+- [ ] frousers: Dungarees: the face sits high up on the bib, far from the zip; frozen stiff, icicles at the hems and no claws; both hands wave in mittens.
+- [ ] bootquet: A rubber boot in yellow or red as a vase full of flowers, the face on the leg of the boot. No brown at all.
+- [ ] toesicle: An ice lolly in the shape of a foot: two colours of fruit ice, the stick is seen, one bite is missing. Never the colour of skin or of frozen skin.
+- [ ] angeloops: A snow child that has just got up out of its own print: rosy cheeks, wide awake, bright cap and mittens. No halo, no closed eyes.
+- [ ] mistacle: Both eyes are seen, one of them through the misted glass where somebody has wiped a heart.
+- [ ] zipsqueak: The face warm (cream or rosy) with red cheeks, the flake small; the suit stays teal. A blue face is a frozen child.
+- [ ] windoodle: Nothing runs from its mouth. What a finger has drawn is a sun or a cat. Awake.
+- [ ] splatrick: Twin of Snowvenir. Orange or green arms and legs, and one sees the trick it is doing.
+- [ ] snowvenir: The legs hang over the rim, one left and one right, never as a knot in the middle.
+- [ ] radiabuela: First of all a radiator: ribs, tap, feet, the face on the ribs; the crocheted shawl over it.
+
+**Puddle Harbor**
+- [ ] castlump: **MUST** (with Moatilda). Too close to a known pair of living sand castles. The sand still has the shape of the bucket: round ribs, a star printed on top, a small flag, the red handle still on it; rosy sand full of bits of shell; nothing stuck in the head, no lump falling off.
+- [ ] moatilda: **MUST.** The lady of the castle: round like a cake with blue roofs of mussel shells, small windows, a drawbridge; the moat is her swinging blue skirt with a paper boat; arms of water or of seaweed ribbon, never of sand; proud and friendly, no angry brows in a wall.
+- [ ] clamute: Not a blue shell with pink inside and a pearl. Another shell (amber, green, violet), its pearl is a bell without a clapper, the eyes sit on the rim and do not float.
+- [ ] chorustacean: Not a red singing crab: violet or sea green, the shell a gong of brass.
+- [ ] muchlonger: Nothing like bowels: a wind sock or hose in clear stripes of yellow, white and blue, a clean ring at the end, awake eyes.
+- [ ] armaduck: No pipe. A ring for soap bubbles or a spyglass.
+- [ ] spadoodle: The face is free: arms down, eyes with their white, the handle in a second colour.
+- [ ] stayfish: It stays because it is so comfortable: it leans on its stone, face twice as large and happy, sunny orange with light spots.
+- [ ] foghankie: **MUST.** Not a covered person of whom one sees only the eyes. A handkerchief with four knotted corners as a cap, the whole face free, the horn in the hand beside the mouth, blue and white.
+- [ ] tidelia: So pale that it disappears. Strong colours from sea green to coral, a clear face.
+- [ ] sandalune: The moon in a sandal: the moon pale yellow, the sandal bright red or blue with a buckle, a larger face.
+- [ ] paragusto: Parasol and gust: one joke only, and one sees a sunshade that the wind has turned inside out.
+
+**Backyard Wilds**
+- [ ] earlyberry: **MUST.** In a dark round face the short thick orange-red beak reads as lips, and that is an old insulting picture of black people. A long, slim, pointed, clearly yellow beak without any red, a thin yellow ring around each eye, night blue instead of black, the wings well visible.
+- [ ] mudumpling: Nobody may think of a toilet: no brown, no shine, no drips, no sausages. A cake that children made of clay: ochre and grey, dull, with pebbles, blades of grass and a daisy pressed into it, in a red cake tin.
+- [ ] mudame: The same: no coils, no brown. A lady at the spa: a pale green mask of clay on her face, slices of cucumber pushed up to the forehead, a rose towel as a turban, in her blue pot with bubbles.
+- [ ] pitooey: Cherry red or leaf green, not the colour of a body; one cheek full, never two equal balls; the stone flies away.
+- [ ] escargogo: Not the colour of skin: lemon or moss green with a racing stripe; the shell sits on its back.
+- [ ] strawbelly: Real berries that one can see and juice in berry violet, no red splash around the mouth.
+- [ ] mossquire: One must see who the creature is: a light face under the acorn, one mount only (the snail), a lance of grass.
+- [ ] compozart: No dark face under white curls, no slits for eyes. Light fresh green or warm yellow, big open eyes, the curls are peel of potatoes and apples in yellow and red.
+- [ ] tentrum: Tent and tantrum: the outline of a small ridge tent at first sight, two flaps, ropes with pegs, a zip as a mouth that one can read. Not low like a crab.
+
+**Echo Attic**
+- [ ] waithare: **MUST.** Rings on its flank look like a target. A red heart or a flower is painted there, no spider; it looks out for somebody, hopeful and not afraid.
+- [ ] pufftridge: The two pink balls read as a bottom: cheeks smaller, higher, apart, in the colour of the cartridge.
+- [ ] mixtapir: A real tapir: dark in front, light saddle, short trunk, in plum or teal with cream. No brown bear with a player in its belly. The tape shines violet or gold and is worn as a scarf, it never hangs out of nose or mouth.
+- [ ] packodile: What hangs out is a flat empty sleeve with buttons, no leg. A suitcase first: cognac leather with corners and stickers, so that it is no twin of Boardquake (globe Hullabaloo Fair).
+- [ ] satchling: What looks out of its zip is a pencil, a ruler or an apple, no roll in the colour of skin.
+- [ ] housewarble: A gable roof with a chimney, no cone (with laughing slits as eyes it can be taken for an insult); open eyes.
+- [ ] anecdodo: Eyes with light in them like everybody else's; the ring becomes a pocket watch or spectacles.
+- [ ] onoffrey: A clear wink with a curved line instead of a hanging lid; the knob in the middle yellow and marked like a switch.
+- [ ] modemoiselle: She stands upright and elegant; the spiral cable is her curls; a small light blinks. One must see a telephone modem or at least a machine with a voice.
+- [ ] toldyousocket: Sockets must not invite small fingers: each one wears the plastic cover for children, in the shape of a flower. So the picture itself teaches it.
+
+**Cozy Hollow**
+- [ ] soxolo: The star of the game: it is on the first picture of every shop page. At first sight a classic sock: toe AND heel in the cobalt blue of its boots instead of cream, the toe flatter and turned to the side, a knitted seam across it. Face, bundle and story stay.
+- [ ] mallowink: Nothing that looks like flesh: the threads are golden caramel, the filling cream. It lifts its top like a hat, and it laughs.
+- [ ] boogentle: A wardrobe at first sight: light wood, two open doors with knobs, a rail with a hanger and a striped shirt. No bow tie. The little tooth may stay.
+- [ ] lampadour: One glance must say lamp: the shade no larger than the body, a warm glow below it, one clear foot, the face lighter.
+- [ ] blankito: Cosy, never tied up: a zip or buttons instead of laces, both hands look out, the eyes awake and cheeky.
+- [ ] hugworn: The most loved rabbit of the house, not the doll of a frightening film: two living eyes, no cross, no loose thread, a soft smile instead of stitches, a heart as a patch instead of the long seam, cloth in faded rose or blue check instead of brown. Worn from being hugged: one thin ear, bald spots, open arms.
+- [ ] yawnder: A yawn, not a mouth that eats: the opening smaller and rosy, a lit night lamp inside, no teeth, both arms stretch.
+- [ ] cinnamonk: Keep the bun and the habit. Take away the disc behind the head and the crossed legs, they belong to a religion: it stands, with a cinnamon stick to lean on, and its eyes are open.
+- [ ] hushabye: Not a blue bear with stars on a moon. Colour first: warm honey or rosy plush, the stars only on a blanket, the moon hangs like a cradle or a hammock.
+- [ ] flaplet: It is the twin of Hoptoast (globe Crumb Kingdom). Another outline and another colour: look what it is meant to be and make exactly that visible.
+- [ ] ouchitect: The small golden pieces at the upper left float in the air: join them or take them away. One glance must say what kind of house it is.
+
+**Dreamlight Library**
+- [ ] justaminnow: It has its own little sea in there: it laughs, the tail looks out at the top, water and bubbles instead of sand that buries it.
+- [ ] prunaut: **MUST.** Nobody may see a dark face with rolling pale eyes and a small red mouth. A violet-blue plum with a leaf and a bloom on its skin, eyes like everybody else's, a mouth in the colour of the plum, the helmet with a golden ring, nothing in the hand but a small flag.
+- [ ] shadoggy: A shadow made by a hand, not a black animal with a red nose: lighter violet, a warm rim of light, the thumb as a floppy ear without a nail.
+- [ ] vocabulorry: Not blue. A lorry full of letters in post yellow or green; the eyes sit in the windscreen, the lamps are lamps, no teeth in the grille.
+- [ ] whyvern: It falls out of the family, because nothing of a house or a book is in it. A dragon of question marks and paper: wings are pages, the tail is a question mark, the back is the spine of a book; no round body in two blues.
+- [ ] promaybe: It cannot decide, it is not angry: one eyebrow up and one down, copper and verdigris of an old weathercock, arrow and letters; not a round green bird.
+- [ ] winkatato: Three sleepy eyes at the most, without lashes, and a smile.
+- [ ] elephands: A lighter violet, warm light around the hands, a larger friendly face; the hands clearly play an elephant.
+- [ ] soapiter: A planet of soap in the bath: the sponge is yellow and worn as a hat, both eyes are free, the ring is foam or a towel, a smile.
+- [ ] skipgoat: The ribbon is a bookmark: blue or green, from the horn or between the pages, never out of the mouth. Awake cheeky eyes, hooves the blue of ink.
+- [ ] somebodear: An invisible friend whom one could hug: more body (soft blue, clearly visible), the coat closed, everything holds together.
+- [ ] lullawolf: What it carries in its paw is a soft blue blanket, nothing red. The little house is a night lamp.
+
+**Hullabaloo Fair**
+- [ ] letgorilla: **MUST.** One forearm up with the other hand in the bend of the arm is an insult in half of Europe and America. It lets go: both arms high, palms open, above it the swing or the strings of the balloons.
+- [ ] hatishoo: The face of the rabbit looks out and sneezes, the lining is light and starry; the hat does not swallow anybody.
+- [ ] cardbeep: With Robstacle: a bare brown box with a box as a head belongs to somebody. Painted cardboard (turquoise, yellow, drawn dials and buttons), a head that is no box (a colander, a round tin, a funnel), eyes like everybody else's without red.
+- [ ] robstacle: See Cardbeep. They are one family, so change both together; it sulks, it is not evil.
+- [ ] boalero: Feathers, not coils: long loose loops hung over a hook, pink with plum tips. No heap.

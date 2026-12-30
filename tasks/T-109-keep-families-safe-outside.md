@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 01:04
 by: 2026-12-30-a
 needs: [T-031, T-032]
-files: [packages/globe/src/map/ground.ts, packages/globe/src/map/places.ts, packages/globe/src/sun.ts (new), packages/globe/src/index.ts, packages/globe/test/map.test.ts, packages/globe/test/around.test.ts, packages/globe/test/sun.test.ts (new), packages/core/src/balance.ts, apps/mobile/src/state/world/store.ts, apps/mobile/src/state/dusk.ts (new), apps/mobile/src/state/way.ts (new), apps/mobile/src/features/globe/now.ts, apps/mobile/src/features/globe/Trouble.tsx, apps/mobile/src/features/globe/GlobeScreen.tsx, apps/mobile/src/features/globe/use-sensors.ts, apps/mobile/src/features/globe/use-dusk-note.ts (new), apps/mobile/src/features/outing/Handshake.tsx, apps/mobile/test/world-loop.test.ts, apps/mobile/test/dusk.test.ts (new), apps/mobile/test/features/globe.test.ts, packages/i18n/src/en/home.ts, packages/i18n/src/es/home.ts, packages/i18n/src/en/outing.ts, packages/i18n/src/es/outing.ts, e2e/globe.spec.ts, e2e/outing.spec.ts, e2e/support/evening.ts (new), docs/COMPLIANCE.md, docs/legal/SAFETY_CONCEPT.md, docs/legal/RELEASE_CHECKLIST.md, docs/ROADMAP.md]
+files: [packages/globe/src/map/ground.ts, packages/globe/src/map/places.ts, packages/globe/src/map/personal.ts, packages/globe/src/map/join.ts, packages/globe/src/map/build.ts, apps/mobile/src/stage/globe/places.ts, apps/mobile/test/stage/landmarks.test.ts (new), packages/globe/src/around.ts, packages/globe/README.md, apps/server/src/atlas/osm/rules.ts, apps/server/test/adapters/atlas-safety.test.ts, packages/globe/src/sun.ts (new), packages/globe/src/index.ts, packages/globe/test/map.test.ts, packages/globe/test/around.test.ts, packages/globe/test/sun.test.ts (new), packages/core/src/balance.ts, apps/mobile/src/state/world/store.ts, apps/mobile/src/state/dusk.ts (new), apps/mobile/src/state/way.ts (new), apps/mobile/src/features/globe/now.ts, apps/mobile/src/features/globe/Trouble.tsx, apps/mobile/src/features/globe/GlobeScreen.tsx, apps/mobile/src/features/globe/use-sensors.ts, apps/mobile/src/features/globe/use-dusk-note.ts (new), apps/mobile/src/features/outing/Handshake.tsx, apps/mobile/test/world-loop.test.ts, apps/mobile/test/dusk.test.ts (new), apps/mobile/test/features/globe.test.ts, packages/i18n/src/en/home.ts, packages/i18n/src/es/home.ts, packages/i18n/src/en/outing.ts, packages/i18n/src/es/outing.ts, e2e/globe.spec.ts, e2e/outing.spec.ts, e2e/support/evening.ts (new), docs/COMPLIANCE.md, docs/legal/SAFETY_CONCEPT.md, docs/legal/RELEASE_CHECKLIST.md, docs/ROADMAP.md]
 verify: npx vitest run --project globe && npx vitest run --project mobile world-loop dusk features/globe && npm run e2e -- globe outing
 parts: []
 ---
@@ -86,21 +86,30 @@ Three gaps have to be closed before the first family from outside walks with us 
 
 ## Where it stands
 **Works:** all three parts, with tests; the `verify` command is green.
-- *Water:* `WATER_CLEAR_M` in `ground.ts`, the second round in `bestIn` (`places.ts`). The town of the tests has 348 places instead of 349, three have moved. Without the second round a town with a canal keeps 70 % of the places beside it, with it more than 80 %.
+- *Water:* `WATER_CLEAR_M` in `ground.ts`, the second round in `bestIn` (`places.ts`). Without the second round a town with a canal keeps 70 % of the places beside it, with it more than 80 %.
 - *Invented map:* `hasStreets` in `state/world/store.ts`. A live walk also stops when the globe is placed somewhere else, until its streets are there. A picture of it: `.shots/globe/no-streets.*`.
 - *Evening:* `sun.ts` → `state/dusk.ts` (`useDusk(minutes)`: the door asks for the whole walk and the way home, the globe for 20 minutes) → `Handshake.tsx`, and `watchDusk` in `now.ts` with `use-dusk-note.ts`. The twelve seconds run only while people see the note.
   Adding `run({ type: 'flag', … })` to it was tried: the test fails.
 
 **Missing:**
-1. *The official tables.* The network of that machine refuses astronomia.ign.es, aa.usno.navy.mil, hidro.gob.ar and gml.noaa.gov. `sun.test.ts` therefore compares with the ephemeris DE421 through Skyfield (at 400 random places and days at most 6 seconds away). Somebody with a browser
-   compares five towns by hand; the addresses are in the comment of the test, 28 numbers to look at. Then the third box can be ticked.
+1. *The official tables.* The network of that machine refuses astronomia.ign.es, aa.usno.navy.mil, hidro.gob.ar and gml.noaa.gov. `sun.test.ts` therefore compares with the ephemeris DE421 through Skyfield (at 400 random places and days at most 6 seconds away). One official town agrees by now (Uccle, below). Somebody with a browser
+   compares four more by hand; the addresses are in the comment of the test. Then the third box can be ticked.
 2. `npm run check` as a whole, when nobody else is in the middle of a sentence. Then the last box.
-3. The review.
 
-**Next step:** play the door and the walk of 18 January 2027 at 16:35 (`winterEvening` in `e2e/support/evening.ts`), and look at the pictures `handshake-*` and `soon-dark*`.
+**Next step:** the tables, then `npm run check`.
 
 **Decisions**
 - *The flag "the weather was asked" is written although the door spoke of the sun*: a flag that is missing would tell the server the same as one that is there. The phone keeps for itself (`outing.weather`) that the question is still open and asks it on the next walk of the week.
 - *The way to walk is read in `state/way.ts`*, because the door has to know it too and features do not import each other.
 - *On narrow phones and with large letters Wick's bubble at the door lies below him over the whole width*: beside him it was up to seven rows high and lay over the hearts.
-- *A phone that is still set to another country:* the sunset of the noon that is closest to the noon of its clock. More than ten hours apart the word may be missing for that evening.
+- *A phone that is still set to another country:* the sunset of the noon that is closest to the noon of its clock. More than ten hours apart the word before sunset may be missing; that it is dark is known everywhere.
+
+**Looked at by 2026-12-30-a:** every invented town of the attack (canal, peninsula, island, harbour, one street, half a lake, no public ground, railway, 40 ditches; Madrid, Tromsø, Quito, the date line; 400 and 2,000 m) was asked
+for every place and for 600 to 3,000 visitors. What was wrong, and is repaired with a test each:
+- *Ditches vanished* (the last paragraph of step 3 had been left out). Not only on large globes: rounded to whole metres, a band of 3 m lost 4 % at 2 m steps too. The phone now draws water with steps of 1.5 m, and the server makes no stream narrower than 5 m. The biggest town stays far below the time limit of its test.
+- *Visitors stood in private gardens* (one in five, when the family was not on a street) *and 5.4 m from the middle of a big road or railway.* Now they wait at the path, in the park or at the street, at first within 28 m, then 45, then 70; `standable` knows the 10 m from big roads. The same for the wind and for creatures beside a well.
+- *A street on the border of two squares had nobody on it.* A village with one street became the invented meadow that way. `atBorderOf` in `places.ts` looks again where a square stayed empty; all other places are where they were. The town of the tests has 10 % more places.
+- *A corner of a lake a hair beside a line of the inner grid* could turn land into water (`Areas`, rounding).
+- *"It is dark outside" was said a minute after sunset* (in Tromsø in January two hours too early) *and never in the morning.* The sentence is now true from sunset to sunrise: "The sun is asleep", "El sol duerme". New `isNight` (six degrees below the horizon) for the way to school in December, for the time after midnight and for a winter without sun. 300 random places and moments agree with DE421.
+- *One official table is compared:* Uccle, Royal Observatory of Belgium, 14 May, 21 September and 16 December 2027: the same minute. The rows were read in the excerpt of a search engine, the page itself is not reachable from that machine.
+- *The lantern of home and the gate* could stand in the grass at the edge of a canal (`stage/globe/places.ts`), because they only asked for `walkable`. Children run to them too: `isDry`.

@@ -118,6 +118,14 @@ You write one recipe (a JSON file) for each. **Begin with Cozy Hollow:** `piecef
 - [ ] No outline is called the same as another one, and nobody can name a character from elsewhere
 - [ ] All files are tidy, have a `memory`, and are pushed
 
+## Seen from outside
+Looked at by three people who had never seen a Brumigo and saw no names (30 December, for T-165; the number of people who said it in brackets). Everybody else of this task was read as it is meant.
+- **Postalgia** (2): nobody could say what it is: blue, cream and red pieces without an outline of their own.
+- **Spaghettooth** and **Danglodon** (1 each): the red dripping thing at the wide mouth and the string around a head with frightened eyes are the bad dream of a child with a loose tooth. Pride instead of fear, and nothing red that drips.
+- **Squintillion** (1): one giant eye without a mouth and long thin red arms frighten in the evening. A small smile would be enough.
+- **Babushkoala** (1): the upper half hovers over the lower one and looks sad: a mother cut in two. **Jigsawyer** (2): four hands in four colours of skin seem to belong to nobody; two would do.
+- **Windnocent** (1): cream on cream, and one piece hangs loose at the lower right. **Napkindly** (1): the green heap has no form. **Monotome** (1): an empty face on an empty cover looks unfinished beside the others.
+
 ## Where it stands
 Two artists work here at the same time: "indoors" (pieceful to tock) and "attic" (danglodon to carrydoor).
 

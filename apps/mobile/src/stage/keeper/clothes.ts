@@ -20,6 +20,8 @@ interface Cut {
   /** Thicker than usual. */
   puffy?: number;
   collar?: 'roll' | 'hood' | 'fur' | 'cape' | 'none';
+  /** Sewn into thick rolls all around: how high one of them is. */
+  quilted?: number;
   buttons?: string;
   extra?(kit: Modeller, b: Build): void;
 }
@@ -67,6 +69,41 @@ function sprinkle(kit: Modeller, b: Build, color: string, rows: number, low = 0.
       );
     }
   }
+}
+/** Sewn-on stars all around, every row between those of the row below. */
+function stars(kit: Modeller, b: Build, color: string, rows: readonly number[], size: number, count = 6): void {
+  rows.forEach((t, row) => {
+    for (let i = 0; i < count; i++) {
+      const a = ((i + (row % 2) * 0.5 + 0.25) / count) * Math.PI * 2;
+      const r = girthBelow(t) + 0.005;
+      const middle: V3 = [Math.sin(a) * r, mix(b.hip, b.neck, t), Math.cos(a) * r * DEPTH];
+      for (let point = 0; point < 5; point++)
+        kit.lathe(
+          [
+            [size * 0.44, 0],
+            [0, size],
+          ],
+          {
+            at: middle,
+            turn: [0, (a * 180) / Math.PI, point * 72 + row * 17],
+            scale: [1, 1, 0.42],
+            color,
+            joint: J.body,
+            finish: 'gloss',
+            shade: 0,
+          },
+          4,
+        );
+    }
+  });
+}
+/** A scarf with a knot in front and two ends. */
+function neckerchief(kit: Modeller, b: Build, color: string, t: number, out: number): void {
+  const cloth: Placed = { color, joint: J.body, finish: 'cloth', shade: 0.1 };
+  const [x, y, z] = onChest(b, 0, t, out);
+  kit.ball([0.02, 0.018, 0.016], { ...cloth, at: [x, y, z + 0.004] }, 9);
+  for (const side of [-1, 1])
+    kit.ball([0.018, 0.042, 0.009], { ...cloth, at: [side * 0.02, y - 0.036, z], turn: [-8, 0, side * 24] }, 9);
 }
 /** Knitted zigzag line all the way round. */
 function zigzag(kit: Modeller, b: Build, color: string, t: number, fat: number): void {
@@ -138,7 +175,7 @@ const CUTS: Record<string, (look: AvatarLook) => Cut> = {
     shoes: '#ffb3c4',
     long: 0.12,
     collar: 'roll',
-    extra: (kit, b) => sprinkle(kit, b, '#ffe27a', 5),
+    extra: (kit, b) => stars(kit, b, '#ffe27a', [0.02, 0.26, 0.5, 0.72], 0.024),
   }),
   'outfit-apron': () => ({
     top: '#fdf3e2',
@@ -168,6 +205,26 @@ const CUTS: Record<string, (look: AvatarLook) => Cut> = {
         28,
       );
       kit.box([0.12, 0.13, 0.028], 0.012, { ...cloth, at: [0, mix(b.hip, b.neck, 0.32), 0.086] });
+      // a pocket with the good spoon in it
+      const front = 0.128 * (DEPTH + 0.02);
+      const wood: Placed = { color: '#c98a55', joint: J.body, shade: 0 };
+      kit.box([0.11, 0.062, 0.02], 0.009, {
+        color: '#fff3df',
+        joint: J.body,
+        finish: 'cloth',
+        at: [0, b.hip - 0.05, front + 0.012],
+        turn: [-7, 0, 0],
+      });
+      kit.tube(
+        [
+          [0.024, b.hip - 0.02, front + 0.012],
+          [0.034, b.hip + 0.05, front + 0.012],
+        ],
+        0.0065,
+        wood,
+        6,
+      );
+      kit.ball([0.019, 0.026, 0.009], { ...wood, at: [0.038, b.hip + 0.072, front + 0.012], turn: [0, 0, -8] }, 9);
       kit.tube(
         curve(
           [
@@ -192,21 +249,7 @@ const CUTS: Record<string, (look: AvatarLook) => Cut> = {
     legs: '#2f4f8f',
     shoes: '#f4f0e8',
     collar: 'cape',
-    extra(kit, b) {
-      for (const side of [-1, 1])
-        kit.ball(
-          [0.034, 0.016, 0.012],
-          {
-            at: add(onChest(b, 0, 0.72, 0.022), [side * 0.028, -0.006, 0]),
-            turn: [0, 0, side * 24],
-            color: '#e4574c',
-            joint: J.body,
-            finish: 'cloth',
-          },
-          8,
-        );
-      tuft(kit, onChest(b, 0, 0.72, 0.03), 0.013, '#c9433a', J.body);
-    },
+    extra: (kit, b) => neckerchief(kit, b, '#e4574c', 0.6, 0.02),
   }),
   'outfit-dragon': () => ({
     top: '#56bd7f',
@@ -320,11 +363,7 @@ const CUTS: Record<string, (look: AvatarLook) => Cut> = {
         { scale: [1, 1, DEPTH + 0.02], color: '#7a4a30', joint: J.body },
         28,
       );
-      kit.ball(
-        [0.05, 0.03, 0.02],
-        { at: onChest(b, 0, 0.84, 0.014), color: '#e4574c', joint: J.body, finish: 'cloth' },
-        10,
-      );
+      neckerchief(kit, b, '#e4574c', 0.84, 0.03);
     },
   }),
   'outfit-keeper': () => ({
@@ -337,28 +376,53 @@ const CUTS: Record<string, (look: AvatarLook) => Cut> = {
     buttons: '#f0c66f',
   }),
   'outfit-snowsuit': (look) => ({
-    top: ([, y]) => blend(look.color, '#ffffff', Math.abs(Math.sin(y * 62)) < 0.22 ? 0.35 : 0.04),
+    top: look.color,
     trim: '#ffffff',
-    legs: '#5a6fae',
-    shoes: '#4a4a66',
-    long: 0.08,
-    puffy: 0.3,
+    legs: look.color,
+    shoes: '#4a5f9a',
+    puffy: 0.34,
+    quilted: 0.052,
     collar: 'fur',
+    extra(kit, b) {
+      // one zip from top to toe, a pocket for a warm bun, and the hood on the back
+      kit.tube(
+        [0.02, 0.2, 0.4, 0.6, 0.78].map((t) => onChest(b, 0, t, 0.012 + 0.046 * (1 - t * t))),
+        0.0065,
+        { color: '#ffd24d', joint: J.body, finish: 'metal', shade: 0 },
+        6,
+      );
+      kit.ball(
+        [0.01, 0.018, 0.007],
+        { color: '#ffd24d', joint: J.body, finish: 'metal', at: onChest(b, 0, 0.7, 0.042) },
+        8,
+      );
+      kit.ball(
+        [0.094, 0.066, 0.06],
+        { at: [0, b.neck + 0.002, -0.082], color: look.color, joint: J.body, finish: 'cloth' },
+        12,
+      );
+    },
   }),
   'outfit-stargazer': () => ({
-    top: '#2f3a7c',
-    sleeves: '#2f3a7c',
+    top: '#5d3f9e',
+    sleeves: '#5d3f9e',
     trim: '#e7c26a',
-    legs: '#262f66',
+    legs: '#43307a',
     shoes: '#c99a4a',
     long: 0.86,
     collar: 'cape',
     extra(kit, b) {
-      sprinkle(kit, b, '#ffd87a', 8, -0.55);
-      kit.ball(
-        [0.024, 0.024, 0.01],
-        { at: onChest(b, 0, 0.8, 0.03), color: '#fff0b8', joint: J.body, finish: 'gloss' },
-        10,
+      stars(kit, b, '#ffd87a', [-0.62, -0.3, 0.44], 0.026);
+      // the moon has the best place
+      const [, y, z] = onChest(b, 0, 0.1, 0.012);
+      kit.tube(
+        Array.from({ length: 15 }, (_, i): V3 => {
+          const a = 0.75 + (i / 14) * (Math.PI * 2 - 1.5);
+          return [0.008 + Math.cos(a) * 0.036, y + Math.sin(a) * 0.04, z - Math.abs(Math.cos(a)) * 0.004];
+        }),
+        (t) => 0.002 + 0.015 * Math.sin(Math.PI * t),
+        { color: '#fff0b8', joint: J.body, finish: 'gloss', shade: 0 },
+        8,
       );
     },
   }),
@@ -397,7 +461,8 @@ function dense(outline: ReadonlyArray<readonly [number, number]>, step: number):
 
 export function addClothes(kit: Modeller, b: Build, look: AvatarLook, outfit: string | undefined): void {
   const cut = (outfit && CUTS[outfit]?.(look)) || usual(look);
-  const { finish = 'cloth', long = 0, puffy = 0, trim } = cut;
+  const { finish = 'cloth', long = 0, puffy = 0, trim, quilted } = cut;
+  const roll = (along: number): number => (quilted ? 0.93 + 0.1 * Math.abs(Math.sin((along / quilted) * Math.PI)) : 1);
   const fat = 1 + puffy;
   const cloth = (color: Tint, joint: number): Placed => ({ color, joint, finish, shade: 0.34 });
   const skin: Placed = { color: SKIN_TONES[look.skin], joint: J.head, shade: 0.1 };
@@ -420,7 +485,11 @@ export function addClothes(kit: Modeller, b: Build, look: AvatarLook, outfit: st
     1,
   );
   kit.lathe(
-    typeof cut.top === 'function' ? dense(outline, 0.0055) : outline,
+    quilted
+      ? dense(outline, 0.0065).map(([r, y]) => [r * roll(y - hem), y] as const)
+      : typeof cut.top === 'function'
+        ? dense(outline, 0.0055)
+        : outline,
     { ...cloth(cut.top, J.body), scale: [1, 1, DEPTH] },
     32,
   );
@@ -452,9 +521,9 @@ export function addClothes(kit: Modeller, b: Build, look: AvatarLook, outfit: st
     kit.tube(
       curve(
         [top, [side * (b.shoulder + 0.014), mix(top[1], wrist[1], 0.5), 0.002], wrist],
-        typeof sleeve.color === 'function' ? 18 : 4,
+        quilted || typeof sleeve.color === 'function' ? 18 : 4,
       ),
-      (t) => b.limb * mix(1.2, 1.14, t) * fat,
+      (t) => b.limb * mix(1.2, 1.14, t) * fat * roll(t * (b.arm - 0.04)),
       sleeve,
       14,
     );
@@ -479,8 +548,8 @@ export function addClothes(kit: Modeller, b: Build, look: AvatarLook, outfit: st
           [side * b.stance, 0.055, 0],
         ];
     kit.tube(
-      curve([[side * b.stance, b.hip + 0.01, 0], knee, foot], 5),
-      (t) => mix(0.058, 0.05, t) * (1 + puffy * 0.6),
+      curve([[side * b.stance, b.hip + 0.01, 0], knee, foot], quilted ? 14 : 5),
+      (t) => mix(0.058, 0.05, t) * (1 + puffy * 0.6) * roll(t * b.hip),
       trousers,
       14,
     );

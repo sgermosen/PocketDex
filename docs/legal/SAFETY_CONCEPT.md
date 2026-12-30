@@ -35,7 +35,7 @@ What can go wrong when families walk with our game, what we do about it, and who
 | **Strangers** | See section 3 | Come to the grown-up. Do not go along, do not show the phone | - |
 | **Dogs, wild animals** | - | Stand still, do not run. Ask the human before you touch | - |
 | **Water** | Built: nothing waits in water, at a ford, on stepping stones, or within 5 m of a river, canal, ditch, pond or the sea. Better nobody in this place than somebody closer | Grown-up within reach of an arm. We do not play at the edge | The map can be wrong: [checklist 9.1](RELEASE_CHECKLIST.md#9-outside) |
-| **Private and closed ground** | Built: nothing waits in private gardens, schools, nurseries, hospitals, cemeteries, building sites, farms, industry, military land, or close to railways. What the map does not call public is left out | Stay outside. A fence is a fence | **G11:** the map can be old. A new building site needs a list of "quiet places" ([roadmap](../ROADMAP.md#5-under-the-hood)) |
+| **Private and closed ground** | Built: nothing waits in private gardens, schools, nurseries, hospitals, cemeteries, building sites, farms, industry, military land, or close to railways. What the map does not call public is left out. Who stands in a garden gets a visitor at the street in front of it. Only when there is no street, path or park within 70 m, somebody comes to where the family already is | Stay outside. A fence is a fence | **G11:** the map can be old. A new building site needs a list of "quiet places" ([roadmap](../ROADMAP.md#5-under-the-hood)) |
 | **Falling, in AR** | Designed: AR is a choice, never needed | Look around first: steps, tables. Then stand still | **G10:** two sentences each time AR opens |
 | **Tired legs** | Built: goals fit the age and wait until next time, so nobody has to finish one today. For children 60 minutes a day are the end. The globe of a small child ends after 400 m | The youngest legs decide | - |
 | **Walking alone too early** | Built: ages 4 to 9 start with the handshake of two people | [Doctors in the USA](../research/05-health-learning-value.md#3-safe-walking) want an adult with most children under ten | **G25:** also switch the handshake on by default for 7 to 9 |
@@ -51,7 +51,7 @@ What can go wrong when families walk with our game, what we do about it, and who
 |---|---|---|
 | Walks little, or not at all | **Gentle mode**, in "Rules": moving on the map counts fully, up to 3 km a day, also from the sofa. Nobody asks why | It is a hint to a person's health: we protect it like one (L3) |
 | Uses a wheelchair | Gentle mode, or the live map of a grown-up. The step counter does not see wheels | Own step counter, [roadmap](../ROADMAP.md#5-under-the-hood) |
-| Cannot enter a place | Say hello from 45 m. Visitors also come to the player, 12 to 28 m away | - |
+| Cannot enter a place | Say hello from 45 m. Visitors also come to the player, 12 to 28 m away, or to the nearest path or street within 70 m | - |
 | Sees, hears, moves or reads differently | Read aloud, big buttons instead of gestures, large text, never only colour, calm mode, left hand | Test with people who need it, before we claim it |
 
 ## 3. People who could bother a child

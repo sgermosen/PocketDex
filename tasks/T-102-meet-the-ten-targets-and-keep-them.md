@@ -56,14 +56,25 @@ parts: []
 - `packages/core/test` and `apps/server/test` have expected numbers in them. Where one fails, read whether it means the number or the rule: only numbers may be adapted, in the same commit
 - Phone and server must have the same numbers. Today nobody has an older app; after the first test families every change here has to wait for a release of the app and the server together. That is why this comes **before** wave 1
 - The model families are "not very clever and not very lucky, on purpose" and play without a map: how long real children need, wave 1 shows (T-004). Do not tune finer than about 10 %
-- There is no `--globe` and no `--festival`, although two guides said so (T-115 corrects them). Do not build them: every run plays all globes, and a number that is right for one globe alone is wrong
+- `npm run simulate -- --globe=<id>` and `-- --festival=<id>` came back on 30 December. They are a quick look for whoever writes a globe or a festival. A number that is right for one globe alone can be wrong for all, so the full run is the judge
 
 ## Done when
-- [ ] `npm run simulate` ends with 0 and shows twelve targets
-- [ ] Section 16 has the measured values with date and commit, and the output is in the journal
+- [x] `npm run simulate` ends with 0 and shows twelve targets
+- [x] Section 16 has the measured values with date and commit, and the output is in the journal
 - [ ] A commit that sets `spawn.walkByEveryM` to 300 turns `balance.yml` red. Take it back
-- [ ] The row E2 of `docs/ENGAGEMENT.md` does not name `T-102` any more, and a sentence above the table says who watches the 10 %. Otherwise `tools/test/charter.test.ts` is red as soon as this task is done
+- [x] The row E2 of `docs/ENGAGEMENT.md` does not name `T-102` any more, and a sentence above the table says who watches the 10 %. Otherwise `tools/test/charter.test.ts` is red as soon as this task is done
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started.
+Everything is built. The second pair of eyes is missing. One open box needs a push by hand, the other one a quiet folder for the whole `npm run check`.
+
+- **Works:** twelve targets, all met; the run prints a second table with what medians hide (`tools/simulate/quiet.ts`). `balance.yml` runs on GitHub in about a minute with all families, so `--families=10` was not needed.
+  Measured values: section 16 and *Measured* in [the journal](../docs/journal/2026-12-30-a.md). Reasons: *Decided* there.
+- **Changed numbers:** walking goals of globes 2 to 8, the album stages `hf-08`, `ea-09`, `sl-07`, `dl-09`, the guests of `sl-12`, `dl-10`, `dl-12`, the patience of five guardians, `BALANCE.match.advice.soft`. `finish.test.ts` keeps a gate at
+  2.1 km and a globe at 8 km. No expected number in the tests of core, server or app had to change.
+- **The open box "turns red":** `spawn.walkByEveryM = 300` does **not** miss a target, see the journal. What does: `levelButtons` with 21 instead of 42 in `balance.ts` (51 % of the buttons left). In a copy of the repository that ended with 1. On GitHub
+  nobody has seen it red yet: that needs a commit of its own, which is taken back at once. The step has `set -o pipefail`, so the `tee` cannot hide the 1.
+- **`npm run check` as a whole** was not run, because several people work in one folder. Green one by one: types, biome on these files, all tests of core, content and tools, `play` and `live-line` of the server, the stages, stories and
+  Cheer-Offs of the app, `content:check`.
+- **Look at this first:** `npm run simulate -- --globe=snowdrift-lane --families=12`. Avalaunt is still the hardest guest: one child in twelve needed five tries. And a four-year-old needs 33 days for globe 1, the usual child 23, because
+  the gates of a stage are the same for all legs (quests know `walkFactor`, stages do not). No target speaks about that; wave 1 (T-004) will show whether it is too long.

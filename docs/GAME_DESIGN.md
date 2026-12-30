@@ -245,7 +245,7 @@ rainy weeks, two children, a four-year-old, gentle mode, and three kinds that pa
 the number, not the target.** With `npm run simulate -- --globe=<id>` or `-- --festival=<id>` the same families look at one globe or one festival, step by step, in
 seconds: that helps while you write one, and the full run judges.
 
-Measured on 30 December 2026 at commit `25bcd37` with `npm run simulate`:
+Measured on 30 December 2026 at commit `ea83d6d` with `npm run simulate`:
 
 | Measure | Target | Measured | Who is asked |
 |---|---|---|---|
@@ -258,10 +258,10 @@ Measured on 30 December 2026 at commit `25bcd37` with `npm run simulate`:
 | Gentle mode, days for globe 1 | at most a third more | 23, the same as on foot | A child who plays with the joystick, against the same child on foot. Whoever cannot walk much plays **fully** |
 | A four-year-old, Cheer-Offs won at the first try | at least 75 %, never more than three tries | 97 %, three tries | A child of four with 700 m an outing |
 | Free player finishes everything that is not a costume | yes | yes, after 93, 105 and 144 daily walks | Three children walk every day until all globes are free, and every album page must have a way without money |
-| Advantage of a paying family after 30 days: encounters | at most 10 % more | 1.7 % | Against a free family with the same luck, days and weather |
-| Advantage of a paying family after 30 days: strength | 0 % | 2.0 % | Against a free family with the same luck and days, in dry weather: money replaces the rain and nothing else. Up to 3 % is chance |
+| Advantage of a paying family after 30 days: encounters | at most 10 % more | 0.1 % fewer | Against a free family with the same luck, days and weather, sixty of each kind |
+| Advantage of a paying family after 30 days: strength | 0 % | 1.4 % | Against a free family with the same luck and days, in dry weather: money replaces the rain and nothing else. Up to 3 % is chance |
 
-**What money does move.** A family that buys its way through weeks of rain has a team about 4 % stronger than a free one in the same rain, because it is a few
+**What money does move.** A family that buys its way through weeks of rain has a team about 3 % stronger than a free one in the same rain, because it is a few
 stages further and has their gifts. It is as far as a free family in dry weather then, never farther. And a Lantern Key saves a walk: families who pay and use one
 whenever it is allowed, rain or not, free globe 2 after 40 to 42 days instead of 50.
 

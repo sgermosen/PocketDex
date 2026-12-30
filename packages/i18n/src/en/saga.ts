@@ -42,7 +42,7 @@ export const saga = {
   },
   key: {
     use: 'Use a Lantern Key',
-    title: 'Open this gate with a Lantern Key?',
+    title: 'Use a Lantern Key?',
     text: 'It opens this gate as if you had walked. The metres count nowhere else.',
     yes: 'Open the gate',
   },
