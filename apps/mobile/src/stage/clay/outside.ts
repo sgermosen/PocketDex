@@ -363,9 +363,14 @@ export function globeFoot(accent: string): Modeller {
     { at: [0, -0.325, 1.055], turn: [-7, 0, 0], color: '#f0c66f', finish: 'metal' },
     3,
   );
+  // two long drops that lean on each other are a heart
   for (const side of [-1, 1])
-    kit.ball([0.03, 0.03, 0.012], { at: [side * 0.02, -0.232, 1.075], color: accent, finish: 'gloss' }, 10);
-  return kit.ball([0.03, 0.036, 0.012], { at: [0, -0.254, 1.076], color: accent, finish: 'gloss' }, 10);
+    kit.ball(
+      [0.028, 0.056, 0.016],
+      { at: [side * 0.0227, -0.25, 1.068], turn: [-7, 0, side * -35], color: accent, finish: 'gloss' },
+      12,
+    );
+  return kit;
 }
 
 /** Round table under the globe, its top at y = -0.62 of the globe, with a mat that Nana has crocheted. */

@@ -4,6 +4,7 @@ import { BALANCE, DAY, dayKey, MINUTE } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Play } from '../../../../packages/core/test/support/play.ts';
 import { compareLedger } from '../../src/services/ledger.ts';
+import { buy, buyer, outfit, pack, pass, sellShortcuts } from '../shop/support.ts';
 import type { Phone } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
@@ -69,6 +70,25 @@ describe('POST /v1/player/import', () => {
       { type: 'walk', meters: 200, ms: 5 * MINUTE, mode: 'steps', ring: 0 },
     );
     expect(results.every((r) => r.ok)).toBe(true);
+  });
+
+  it('keeps what a grown-up has bought before the child came along with its phone', async () => {
+    await sellShortcuts(world, true);
+    const parent = await buyer(world);
+    const kid = await world.kid(parent);
+    const offers = [outfit(world), pass(world), pack(world)];
+    for (const { id } of offers) expect((await buy(world, parent, id, kid.id)).answer.status).toBe(200);
+    const p = guest();
+    const { body } = await bring(kid, copy(p.state));
+    for (const x of offers.flatMap((o) => o.grants)) {
+      if (x.type === 'pass') expect(body.state.passDays).toBe(x.days);
+      if (x.type === 'cosmetic') expect(body.state.wardrobe.owned).toContain(x.id);
+      // the free ride of the week does not come twice
+      if (x.type === 'item') expect(body.state.bag[x.id], x.id).toBe((p.state.bag[x.id] ?? 0) + x.qty);
+    }
+    expect(Object.keys(body.state.creatures)).toHaveLength(Object.keys(p.state.creatures).length);
+    expect(await compareLedger(world.db, kid.id, body.state)).toEqual([]);
+    await sellShortcuts(world, false);
   });
 
   it('has room for everybody whom a guest has met in three years', async () => {
