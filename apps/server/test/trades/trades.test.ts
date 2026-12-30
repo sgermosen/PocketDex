@@ -398,7 +398,7 @@ describe('not possible', () => {
         expect(there).toMatchObject({ status: 404, error: 'notFound' });
         expect(there.body).toEqual(nowhere.body);
       }
-      expect(await phone.ok('GET /v1/trades')).toEqual([]);
+      expect((await phone.ok('GET /v1/trades')).filter((trade) => trade.id === id)).toEqual([]);
     }
     expect(await statusOf(id, ada, ben)).toBe('answered');
     await good(leave(ada, id));

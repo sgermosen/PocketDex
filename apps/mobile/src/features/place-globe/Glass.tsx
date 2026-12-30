@@ -199,7 +199,7 @@ export function Glass({ width, height, own, held, stands, meadow }: GlassProps) 
             <Words
               kind="label"
               align="center"
-              style={[styles.said, { fontSize: 12 * readable, lineHeight: 16 * readable, maxWidth: 2 * r }]}
+              style={[styles.said, { fontSize: 12 * readable, lineHeight: 16 * readable, maxWidth: 1.5 * r }]}
               testID="place-own"
             >
               {own.label}

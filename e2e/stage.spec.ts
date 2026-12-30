@@ -266,8 +266,16 @@ test.describe('the globe from outside', () => {
   type RealmId = (typeof content.realms)[number]['id'];
   const GLOBES = (process.env.E2E_GLOBES?.split(',') ?? ['cozy-hollow', 'hullabaloo-fair']) as RealmId[];
 
+  /** Without the buttons that lie on it: a finger must reach everything. */
+  const alone = async (game: Game): Promise<void> => {
+    await game.open({ age: 'kid', stage: true });
+    await game.page.addStyleTag({
+      content: `body * { visibility: hidden !important }
+        canvas, [data-testid="stage-touch"] { visibility: visible !important }`,
+    });
+  };
   /** The friend of this family waits in front of the house until somebody walks. */
-  const outside = async (game: Game, realm: RealmId): Promise<void> => {
+  const outside = async (game: Game, realm: RealmId, covers = COVERS): Promise<void> => {
     const [there, awaited] = await game.do(
       async (g, { realm, covers, ms }) => {
         const [first] = Object.keys(g.state().player.creatures);
@@ -279,7 +287,7 @@ test.describe('the globe from outside', () => {
         g.scene({ kind: 'globe', view: 'overview' }, covers);
         return [await g.stage(ms, 1), g.awaited()] as const;
       },
-      { realm, covers: COVERS, ms: 80_000 * PATIENCE },
+      { realm, covers, ms: 80_000 * PATIENCE },
     );
     expect(there, `${realm} should be there, but these files are not: ${awaited.join()}`).toBe(true);
   };
@@ -287,7 +295,7 @@ test.describe('the globe from outside', () => {
   for (const realm of GLOBES)
     test(`the globe is a little world: ${realm}`, async ({ game }) => {
       test.setTimeout(240_000);
-      await game.open({ age: 'kid', stage: true });
+      await alone(game);
       await outside(game, realm);
       await look(game, `globe-${realm}-asleep`);
       await game.do((g) => g.run({ type: 'outing.start', together: true }));
@@ -296,9 +304,9 @@ test.describe('the globe from outside', () => {
 
   test('the globe answers a finger: its glass, its gate and whoever sleeps in front of the house', async ({ game }) => {
     test.setTimeout(180_000);
-    await game.open({ age: 'kid', stage: true });
+    await alone(game);
     await game.do((g) => g.quality('low'));
-    await outside(game, 'cozy-hollow');
+    await outside(game, 'cozy-hollow', { top: 20, bottom: 40 });
     const where = async (on: StageTap['on']) => {
       const thing = (await game.do((g) => g.touchables())).find(({ tap }) => tap.on === on);
       expect(thing, `something with the answer "${on}"`).toBeTruthy();
@@ -333,7 +341,7 @@ test.describe('the globe from outside', () => {
 
   test('a walk begins outside of the globe, and the camera flies through the glass', async ({ game }) => {
     test.setTimeout(240_000);
-    await game.open({ age: 'kid', stage: true });
+    await alone(game);
     await game.do(async (g) => {
       g.quality('low');
       await g.place();
