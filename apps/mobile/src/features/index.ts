@@ -12,6 +12,7 @@ import type { ScreenId, ScreenTable } from '../contracts/nav.ts';
 import { screens as account } from './account/index.ts';
 import { screens as album } from './album/index.ts';
 import { screens as bag } from './bag/index.ts';
+import { screens as creature } from './creature/index.ts';
 import { screens as encounter } from './encounter/index.ts';
 import { screens as friends } from './friends/index.ts';
 import { screens as garden } from './garden/index.ts';
@@ -32,6 +33,7 @@ const FEATURES: readonly ScreenTable[] = [
   account,
   album,
   bag,
+  creature,
   encounter,
   friends,
   garden,

@@ -13,6 +13,7 @@ import { AddressField, Leaf, Lines, Note, Paper, PasswordField, useLow } from '.
 import { readLegal } from './ReadLegal.tsx';
 
 const PAGES = 4;
+const DOUBLE_TAP = 500;
 /** Something about one of these belongs under its field. Everything else is said above both. */
 const FIELD_OF: Readonly<Record<string, 'email' | 'password'>> = { emailTaken: 'email', weakPassword: 'password' };
 
@@ -32,17 +33,20 @@ export function Register({ back, code }: { back: (() => void) | null; code: stri
   const [tried, setTried] = useState(false);
   const low = useLow();
   const second = useRef<TextFieldHandle>(null);
+  const cameAt = useRef(0);
   const box = useMemo(() => agreement(t), [t]);
 
   const turnTo = (page: number): void => {
     setTried(false);
     setAt(page);
+    cameAt.current = services.clock.now();
   };
   const goBack = busy ? () => undefined : at > 0 ? () => turnTo(at - 1) : back;
   /** Goes on when this page is complete, otherwise it says what is missing. */
   const next = (complete: boolean): void => {
     if (complete) turnTo(at + 1);
-    else setTried(true);
+    // the second half of a double tap was meant for the page before: nobody has left anything out yet
+    else if (services.clock.now() - cameAt.current > DOUBLE_TAP) setTried(true);
   };
 
   async function make(): Promise<void> {
@@ -152,7 +156,11 @@ export function Register({ back, code }: { back: (() => void) | null; code: stri
             label={t('account.register.year')}
             value={year}
             onChangeText={(text) => setYear(text.replace(/\D/g, ''))}
-            problem={tried && !right ? t('account.register.yearWrong') : undefined}
+            problem={
+              tried && !right
+                ? t(year.length < 4 ? 'account.register.yearWrong' : 'account.register.yearNever')
+                : undefined
+            }
             icon="sign-calendar"
             keyboardType="number-pad"
             autoComplete="off"
@@ -208,9 +216,11 @@ export function Register({ back, code }: { back: (() => void) | null; code: stri
             }
             // while somebody types, the same words are news and no complaint
             hint={
-              password.length > 0 && missing > 0
-                ? t('account.field.passwordShort', { count: missing })
-                : t('account.field.passwordHint', { min: PASSWORD_LENGTH.min })
+              password.length === 0
+                ? t('account.field.passwordHint', { min: PASSWORD_LENGTH.min })
+                : missing > 0
+                  ? t('account.field.passwordShort', { count: missing })
+                  : t('account.field.passwordLong')
             }
             onSubmit={() => next(right)}
           />

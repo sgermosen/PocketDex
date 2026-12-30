@@ -16,6 +16,8 @@ export interface RowProps {
   picture?: React.ReactNode;
   /** Right side: a toggle, a value, a button. */
   end?: React.ReactNode;
+  /** For the ear, when a touch does something else than to open the next page: "Change the name". */
+  hint?: string | undefined;
   onPress?: (() => void) | undefined;
   selected?: boolean;
   disabled?: boolean;
@@ -30,6 +32,7 @@ export function Row({
   icon,
   picture,
   end,
+  hint,
   onPress,
   selected = false,
   disabled = false,
@@ -69,6 +72,7 @@ export function Row({
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={text ? `${title}. ${text}` : title}
+      {...(hint ? { accessibilityHint: hint } : {})}
       accessibilityState={{ selected, disabled }}
       disabled={disabled}
       onPress={() => {

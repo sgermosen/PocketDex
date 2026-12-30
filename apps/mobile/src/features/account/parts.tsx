@@ -149,13 +149,14 @@ export interface Line {
 }
 /** A short list with a picture for every line. */
 export function Lines({ title, lines }: { title: string; lines: readonly Line[] }) {
+  const low = useLow();
   return (
     <Card style={styles.lines}>
       <Words kind="heading">{title}</Words>
       {lines.map(({ icon, text }) => (
         <View key={text} style={styles.line} accessible accessibilityLabel={text}>
-          <View style={styles.sign}>
-            <Icon name={icon} size={30} color={colours.navy} />
+          <View style={low ? styles.smallSign : styles.sign}>
+            <Icon name={icon} size={low ? 30 : 40} color={colours.navy} />
           </View>
           <Words style={styles.grow}>{text}</Words>
         </View>
@@ -262,7 +263,8 @@ const styles = StyleSheet.create({
   sheet: { gap: SPACE.medium, paddingVertical: SPACE.normal },
   lines: { gap: SPACE.medium },
   line: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
-  sign: { width: 34, alignItems: 'center' },
+  sign: { width: 44, alignItems: 'center' },
+  smallSign: { width: 34, alignItems: 'center' },
   grow: { flex: 1, minWidth: 0 },
   eye: {
     width: TOUCH - 8,

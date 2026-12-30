@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:32
 by: 2026-12-30-a
 needs: [T-021, T-028]
-files: [apps/mobile/src/features/garden/index.ts (new), apps/mobile/src/features/garden/GardenScreen.tsx (new), apps/mobile/src/features/garden/PotTray.tsx (new), apps/mobile/src/features/garden/Everybody.tsx (new), apps/mobile/src/features/garden/pots.ts (new), apps/mobile/src/features/garden/friends.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/contracts/stage.ts, packages/i18n/src/en/garden.ts, packages/i18n/src/es/garden.ts, apps/mobile/test/features/garden.test.ts (new), e2e/garden.spec.ts (new)]
+files: [apps/mobile/src/features/garden/index.ts (new), apps/mobile/src/features/garden/GardenScreen.tsx (new), apps/mobile/src/features/garden/PotTray.tsx (new), apps/mobile/src/features/garden/Everybody.tsx (new), apps/mobile/src/features/garden/pots.ts (new), apps/mobile/src/features/garden/friends.ts (new), apps/mobile/src/features/garden/places.ts (new), apps/mobile/src/features/garden/PotChips.tsx (new), apps/mobile/src/features/garden/Painted.tsx (new), apps/mobile/src/features/garden/Newcomer.tsx (new), apps/mobile/src/features/garden/use-arrival.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/contracts/stage.ts, packages/i18n/src/en/garden.ts, packages/i18n/src/es/garden.ts, apps/mobile/test/features/garden.test.ts (new), e2e/garden.spec.ts (new)]
 verify: npx vitest run --project mobile features/garden && npm run e2e -- garden
 parts: [screens/garden, texts/garden]
 ---

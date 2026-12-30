@@ -70,18 +70,20 @@ describe('the steps of the controls', () => {
 
   it('are said as people say them', () => {
     const [en, es] = [createTranslator('en'), createTranslator('es')];
-    expect([15, 60, 75, 120, 225].map((minutes) => saidTime(minutes, en))).toEqual([
+    expect([15, 60, 75, 120, 225].map((minutes) => saidTime(minutes, en).replaceAll('\u00a0', ' '))).toEqual([
       '15 minutes',
       '1 hour',
       '1 hour and 15 minutes',
       '2 hours',
       '3 hours and 45 minutes',
     ]);
-    expect([25, 60, 90].map((minutes) => saidTime(minutes, es))).toEqual([
+    expect([25, 60, 90].map((minutes) => saidTime(minutes, es).replaceAll('\u00a0', ' '))).toEqual([
       '25 minutos',
       '1 hora',
       '1 hora y 30 minutos',
     ]);
+    // the number stays with its word at the end of a line
+    expect(saidTime(75, en)).toBe('1\u00a0hour and 15\u00a0minutes');
   });
 
   it('say how far that is on foot', () => {

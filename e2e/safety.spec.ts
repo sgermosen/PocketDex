@@ -57,13 +57,13 @@ test('a guest sets the rules, and each one says what it does', async ({ game }) 
 
   await isSeen(game, 'As many outings as you like.');
   await slide(game, 'rule-day', 3 / 16);
-  await isSeen(game, 'After 1 hour the sun of the globe sets.');
+  await isSeen(game, /After 1.hour the sun of the globe sets/);
   expect((await ownRules(game)).dailyMinutes).toBe(60);
   await slide(game, 'rule-day', 1);
   await isSeen(game, 'As many outings as you like.');
   expect((await ownRules(game)).dailyMinutes).toBe(0);
   await slide(game, 'rule-outing', 5 / 9);
-  await isSeen(game, /Every new outing: 40 minutes, then the campfire/);
+  await isSeen(game, /Every new outing: 40.minutes, then the campfire/);
   expect((await ownRules(game)).outingMinutes).toBe(40);
 
   // a grown-up has no quiet hours at the beginning. The clocks go round, and never meet
@@ -116,7 +116,7 @@ test('the page of a child has no live map, and no rule without a limit', async (
   await expect(at(game, 'rule-gps')).toHaveCount(0);
   await expect(game.page.getByText(/live map/i)).toHaveCount(0);
   await slide(game, 'rule-day', 1);
-  await isSeen(game, 'After 4 hours the sun of the globe sets.');
+  await isSeen(game, /After 4.hours the sun of the globe sets/);
   await show(game, 'child-ways', 'rule-gentle', ['small']);
 });
 
@@ -147,7 +147,7 @@ test('two children with different rules, and each phone hears about its own', as
   await mum.picture('family', { also: ['small', 'tablet'] });
 
   await slide(mum, 'rule-day', 1 / 15);
-  await isSeen(mum, /After 30 minutes the sun of the globe sets/);
+  await isSeen(mum, /After 30.minutes the sun of the globe sets/);
   await slide(mum, 'rule-size', 0);
   await isSeen(mum, /ends after 200.m, about 4 minutes on foot/);
   const hears = async (): Promise<SafetySettings> => {
@@ -158,7 +158,7 @@ test('two children with different rules, and each phone hears about its own', as
 
   await touch(mum, `rules-player-${big.id}`);
   await isSeen(mum, /The world of Brave Lantern ends after 800.m/);
-  await isSeen(mum, 'After 1 hour the sun of the globe sets.');
+  await isSeen(mum, /After 1.hour the sun of the globe sets/);
   await expect(at(mum, 'rule-gps')).toHaveCount(0);
 
   // the phone of the child: the same page, no question at the door, and nothing to touch
@@ -168,7 +168,7 @@ test('two children with different rules, and each phone hears about its own', as
   });
   await phone.at('safety');
   await isSeen(phone, 'Your grown-ups decide this. You may ask them.');
-  await isSeen(phone, /After 30 minutes the sun of the globe sets/);
+  await isSeen(phone, /After 30.minutes the sun of the globe sets/);
   await expect(phone.page.getByRole('switch')).toHaveCount(0);
   await expect(phone.page.getByRole('slider')).toHaveCount(0);
   await expect(at(phone, 'rule-purchases')).toHaveCount(0);
@@ -181,7 +181,7 @@ test('two children with different rules, and each phone hears about its own', as
     g.offline(true);
     g.nav.push('safety');
   });
-  await isSeen(phone, /After 30 minutes the sun of the globe sets/);
+  await isSeen(phone, /After 30.minutes the sun of the globe sets/);
 });
 
 test('without a connection nothing pretends to be changed', async ({ game: mum }) => {
@@ -287,7 +287,7 @@ test('before the letter is opened, the page says what is missing', async ({ game
   await isSeen(mum, 'Confirm your email address first.');
   await isOn(mum, 'rule-purchases', false);
   await slide(mum, 'rule-outing', 1);
-  await isSeen(mum, /Every new outing: 1 hour, then the campfire/);
+  await isSeen(mum, /Every new outing: 1.hour, then the campfire/);
 });
 
 const wish = (id: string): string => `**/v1/family/players/${id}/safety`;
@@ -304,7 +304,7 @@ test('a no of the server puts the old value back and says why', async ({ game: m
   await slide(mum, 'rule-day', 0);
   await expect(at(mum, 'rule-day-value')).toHaveText(/^1.h$/);
   await isSeen(mum, 'Confirm your email address first.');
-  await isSeen(mum, 'After 1 hour the sun of the globe sets.');
+  await isSeen(mum, /After 1.hour the sun of the globe sets/);
   await touch(mum, 'rule-gentle-switch');
   await isOn(mum, 'rule-gentle', false);
 });
@@ -457,5 +457,5 @@ test('with a screen reader: every control has a name, and the order is that of t
     'From the sofa',
     'Gentle mode',
   ]);
-  await expect(at(mum, 'rule-day-slider')).toHaveAttribute('aria-valuetext', '1 hour');
+  await expect(at(mum, 'rule-day-slider')).toHaveAttribute('aria-valuetext', /^1.hour$/);
 });

@@ -1,905 +1,470 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
 
-diff --git a/apps/mobile/src/features/creature/CreatureScreen.tsx b/apps/mobile/src/features/creature/CreatureScreen.tsx
+diff --git a/e2e/creature.spec.ts b/e2e/creature.spec.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..0bd655de19f381bf1c9290c11c1af67baee30d92
+index 0000000000000000000000000000000000000000..c9c08788fad7cc22241d4f0a800921c12133052c
 --- /dev/null
-+++ b/apps/mobile/src/features/creature/CreatureScreen.tsx
-@@ -0,0 +1,333 @@
-+import type { Creature, GameEvent, ItemDef, Species } from '@game/core';
-+import { FESTIVAL_REALM, heartsOf } from '@game/core';
-+import type { ComponentRef } from 'react';
-+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-+import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
-+import type { Screens } from '../../contracts/nav.ts';
-+import { playFx } from '../../fx/index.ts';
-+import { nav, useInFront, useMusic } from '../../nav/index.ts';
-+import { OnStage, useStageApi, useStageMissing } from '../../stage/index.ts';
-+import { useGame } from '../../state/index.ts';
-+import type { IconName, Spot } from '../../ui/index.ts';
-+import {
-+  Button,
-+  colours,
-+  feel,
-+  Icon,
-+  IconButton,
-+  realmColours,
-+  SPACE,
-+  ThemeProvider,
-+  toast,
-+  useText,
-+  useTheme,
-+  Words,
-+} from '../../ui/index.ts';
-+import { bigStep, eatenToday, glowSteps, levelStep, TREATS_A_DAY, teamWith } from './care.ts';
-+import { Carried, FLIGHT_MS, useCarry } from './carry.tsx';
-+import { Gone } from './Gone.tsx';
-+import { Growing } from './Growing.tsx';
-+import { LevelButton } from './LevelButton.tsx';
-+import type { Move } from './Painted.tsx';
-+import { PaintedFriend } from './Painted.tsx';
-+import { BreakTray, GlowTray, MoreTray } from './Trays.tsx';
-+import { Treats } from './Treats.tsx';
-+import { readClock, useClock } from './use-clock.ts';
++++ b/e2e/creature.spec.ts
+@@ -0,0 +1,461 @@
++/** The page of one friend: treats, levels, its name, buddy and team, saying goodbye, and the Glow-Up. */
++import type { Creature, PlayerState } from '@game/core';
++import { largeLetters } from './support/evening.ts';
++import type { Game, OpenOptions } from './support/game.ts';
++import { expect, test } from './support/game.ts';
++import { listen } from './support/voice.ts';
 +
-+/** Points around the middle of the friend that count as its mouth. Children aim at the whole creature. */
-+const MOUTH = 110;
-+/** Below this the round buttons, the treats and the big step get smaller, so that the friend keeps its room. */
-+const LOW = 640;
-+const BUDDY_TIP = 'tip:buddy';
++const NOON = '2026-05-25T15:00';
++const ALL_SIZES = { also: ['small', 'tablet'] as Array<'small' | 'tablet'> };
++/** Points of friendship for so many full hearts. */
++const HEARTS = [0, 60, 300, 520, 780, 1_100] as const;
 +
-+/** The page of one friend: how it is, what it likes, and what it could need next. */
-+export function CreatureScreen({ params: { uid } }: { params: Screens['creature'] }) {
-+  const inFront = useInFront();
-+  const now = useGame((g) => g.player.creatures[uid]);
-+  // whoever has just been sent home is still seen while the page goes away
-+  const last = useRef(now);
-+  if (now) last.current = now;
-+  const creature = now ?? (inFront ? undefined : last.current);
-+  const species = useGame((g) => (creature ? g.content.speciesById.get(creature.speciesId) : undefined));
-+  const theme = useMemo(
-+    () => realmColours({ accent: species?.tint[0] ?? colours.honey, sky: ['#4d5aa8', '#ffc58f'], ground: '#e9b98a' }),
-+    [species],
-+  );
-+  useMusic('album');
-+  if (!creature || !species) return <Gone />;
-+  return (
-+    <ThemeProvider realm={theme}>
-+      {/* after a Glow-Up it is somebody new: nothing of the picture before may stay */}
-+      <Friend key={uid + species.id} creature={creature} species={species} />
-+    </ThemeProvider>
-+  );
++interface Setting {
++  speciesId: string;
++  creature?: Partial<Creature>;
++  player?: Partial<PlayerState>;
++  /** More friends, in the order in which they came. */
++  others?: string[];
 +}
-+
-+const middleOf = (box: ComponentRef<typeof View> | null): Spot | null => {
-+  if (!box) return null;
-+  const { left, top, width, height } = box.getBoundingClientRect();
-+  return width ? { x: left + width / 2, y: top + height / 2 } : null;
-+};
-+
-+function Friend({ creature, species }: { creature: Creature; species: Species }) {
-+  const t = useText();
-+  const { calm } = useTheme();
-+  const { height, fontScale } = useWindowDimensions();
-+  const low = height < LOW;
-+  const stage = useStageApi();
-+  const noPicture = useStageMissing();
-+  const player = useGame((g) => g.player);
-+  const content = useGame((g) => g.content);
-+  const run = useGame((g) => g.run);
-+  const clock = useClock();
-+  const carry = useCarry();
-+  const { uid } = creature;
-+  const name = creature.nickname ?? species.name;
-+
-+  const free = useRef<ComponentRef<typeof View>>(null);
-+  const painted = useRef<ComponentRef<typeof View>>(null);
-+  const mouth = (): Spot | null => (noPicture ? middleOf(painted.current) : null) ?? middleOf(free.current);
-+
-+  const [move, setMove] = useState<Move>({ times: 0, what: 'hop' });
-+  const act = (what: Move['what']): void => setMove(({ times }) => ({ times: times + 1, what }));
-+  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
-+  useEffect(() => {
-+    const all = timers.current;
-+    return () => {
-+      for (const one of all) clearTimeout(one);
-+      all.clear();
-+    };
-+  }, []);
-+  const later = useCallback((then: () => void, ms: number): void => {
-+    const timer = setTimeout(() => {
-+      timers.current.delete(timer);
-+      then();
-+    }, ms);
-+    timers.current.add(timer);
-+  }, []);
-+
-+  /** It is glad: a jump, and hearts when one of its own is full now. */
-+  function cheer(events: readonly GameEvent[]): void {
-+    const heartUp = events.some((event) => event.type === 'love' && event.uid === uid && event.heartUp);
-+    stage.cue({ cue: 'clip', key: uid, clip: 'happy' });
-+    act('hop');
-+    if (!heartUp) return;
-+    if (noPicture) playFx('hearts', { at: mouth() ?? undefined });
-+    else stage.cue({ cue: 'hearts', key: uid });
-+  }
-+  function refuse(text: string, icon: IconName): void {
-+    feel.softNo();
-+    toast({ text, icon, key: 'creature' });
-+  }
-+
-+  function feed(item: ItemDef, from?: Spot): void {
-+    const at = mouth();
-+    const allHearts = heartsOf(creature.love) >= 5;
-+    const result = run({ type: 'creature.feed', uid, item: item.id });
-+    if (!result.ok) {
-+      if (at) carry.eat(item, at, from);
-+      return refuse(
-+        result.error === 'dailyCap' ? t('creature.treats.full') : t(`common.error.${result.error}`),
-+        'treats',
-+      );
-+    }
-+    if (at) carry.eat(item, at, from);
-+    later(() => cheer(result.events), calm ? 0 : FLIGHT_MS);
-+    // where there is no room for words beside the treats
-+    if (low && allHearts) toast({ text: t('creature.treats.allHearts'), icon: 'heart', key: 'creature' });
-+    const after = useGame.getState().player.creatures[uid];
-+    const have = after ? eatenToday(after, readClock()) : 0;
-+    AccessibilityInfo.announceForAccessibility(
-+      have >= TREATS_A_DAY ? t('creature.treats.full') : t('creature.treats.eaten', { have, need: TREATS_A_DAY }),
-+    );
-+  }
-+  function grow(): void {
-+    const result = run({ type: 'creature.level', uid });
-+    if (!result.ok) return refuse(t(`common.error.${result.error}`), 'medal');
-+    cheer(result.events);
-+    playFx('burst', { at: mouth() ?? undefined, tints: [species.tint[1], '#fff3cf', species.tint[0]] });
-+    AccessibilityInfo.announceForAccessibility(t('common.word.level', { level: creature.level + 1 }));
-+  }
-+  function trick(): void {
-+    stage.cue({ cue: 'trick', key: uid, trick: species.trick.id });
-+    act('trick');
-+  }
-+
-+  const isBuddy = player.buddy === uid;
-+  function buddy(): void {
-+    const result = run({ type: 'creature.buddy', uid: isBuddy ? null : uid });
-+    if (!result.ok) return refuse(t(`common.error.${result.error}`), 'buddy');
-+    let text = t(isBuddy ? 'creature.buddy.off' : 'creature.buddy.on', { name });
-+    if (!isBuddy) {
-+      cheer(result.events);
-+      if (!player.flags[BUDDY_TIP]) {
-+        run({ type: 'flag', key: BUDDY_TIP, value: 1 });
-+        text = t('creature.buddy.tip');
++/** Gives this friend and opens its page. A state that takes weeks is written into the store. */
++async function visit(game: Game, { speciesId, creature = {}, player = {}, others = [] }: Setting): Promise<string> {
++  const uid = await game.do(
++    (g, { speciesId, creature, player, others }) => {
++      const came: string[] = [];
++      for (const id of [speciesId, ...others]) {
++        const before = new Set(Object.keys(g.state().player.creatures));
++        g.give([{ type: 'creature', speciesId: id }]);
++        came.push(Object.keys(g.state().player.creatures).find((one) => !before.has(one))!);
 +      }
-+    }
-+    toast({ text, icon: 'buddy', key: 'creature' });
-+  }
-+  const inTeam = player.team.includes(uid);
-+  function team(): void {
-+    const uids = teamWith(player.team, uid);
-+    if (!uids) return nav.tray(BreakTray, { uid });
-+    const result = run({ type: 'creature.team', uids });
-+    if (!result.ok) return refuse(t(`common.error.${result.error}`), 'team');
-+    if (!inTeam) cheer(result.events);
-+    toast({ text: t(inTeam ? 'creature.team.off' : 'creature.team.on', { name }), icon: 'team', key: 'creature' });
-+  }
-+
-+  const step = useMemo(() => bigStep(player, creature, content, clock), [player, creature, content, clock]);
-+  const level = useMemo(() => levelStep(player, creature, content, clock), [player, creature, content, clock]);
-+  const ready = step === 'glowUp';
-+  const twoThumbs = useMemo(
-+    () => glowSteps(player, creature, content, clock)?.some(({ kind }) => kind === 'together') ?? false,
-+    [player, creature, content, clock],
++      const [uid] = came as [string];
++      g.stores.game.setState((state) => ({
++        player: {
++          ...state.player,
++          team: [],
++          buddy: null,
++          ...player,
++          creatures: { ...state.player.creatures, [uid]: { ...state.player.creatures[uid]!, ...creature } },
++        },
++      }));
++      g.nav.push('creature', { uid });
++      return uid;
++    },
++    { speciesId, creature, player, others },
 +  );
-+  const { missing, keeperLevel, refusal } = level;
-+  const why: { icon: IconName; text: string } | null =
-+    refusal === null
-+      ? null
-+      : refusal === 'lifetimeCap'
-+        ? { icon: 'star', text: t('creature.level.most') }
-+        : keeperLevel !== undefined
-+          ? { icon: 'keeper', text: t('creature.level.keeper', { level: keeperLevel }) }
-+          : missing
-+            ? {
-+                icon: missing.thread > 0 ? 'thread' : 'buttons',
-+                text:
-+                  missing.thread > 0 && missing.buttons > 0
-+                    ? t('creature.level.both', {
-+                        thread: t.number(missing.thread),
-+                        buttons: t.number(missing.buttons),
-+                      })
-+                    : missing.thread > 0
-+                      ? t('creature.level.thread', { thread: t.number(missing.thread) })
-+                      : t('creature.level.buttons', { count: missing.buttons }),
-+              }
-+            : { icon: 'medal', text: t(`common.error.${refusal}`) };
++  await game.at('creature');
++  return uid;
++}
++const friend = (game: Game, uid: string): Promise<Creature | undefined> =>
++  game.do((g, id) => g.state().player.creatures[id], uid);
++const start = async (game: Game, setting: Setting, options: OpenOptions = {}): Promise<string> => {
++  await game.open({ age: 'little', at: NOON, ...options });
++  return visit(game, setting);
++};
++const RICH = { wallet: { thread: 900, buttons: 900 } };
++const BAG = { bag: { marshmallow: 2, 'cheese-moon': 1, popcorn: 12, blueberry: 1, 'warm-milk': 3, 'rice-ball': 2 } };
 +
-+  return (
-+    <View style={styles.screen} pointerEvents="box-none">
-+      <OnStage
-+        testID="creature"
-+        scene={{
-+          kind: 'showcase',
-+          subject: {
-+            creature: { key: uid, speciesId: species.id, prismatic: creature.prismatic, size: creature.size },
++/** Pulls something with one finger from its middle to another place, slowly enough to be a pull. */
++async function drag(game: Game, testId: string, to: { x: number; y: number }): Promise<void> {
++  const box = (await game.page.getByTestId(testId).boundingBox())!;
++  const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
++  await game.page.mouse.move(from.x, from.y);
++  await game.page.mouse.down();
++  await game.page.mouse.move(from.x + 2, from.y - 20, { steps: 4 });
++  await game.page.mouse.move(to.x, to.y, { steps: 8 });
++  await expect(game.page.getByTestId('carried')).toHaveCount(1);
++  await game.page.mouse.up();
++}
++const middle = async (game: Game): Promise<{ x: number; y: number; height: number }> => {
++  const box = (await game.page.getByTestId('creature-middle').boundingBox())!;
++  return { x: box.x + box.width / 2, y: box.y + box.height / 2, height: box.height };
++};
++
++test('three treats: by touch, by hand to its mouth, and then it is full and happy', async ({ game }) => {
++  const uid = await start(game, { speciesId: 'soxolo', creature: { love: 50 }, player: { ...BAG, ...RICH } });
++  await game.picture('hungry-for-nothing', ALL_SIZES);
++  // the favourite lies in front
++  await expect(game.page.getByTestId('treats').getByRole('button').first()).toHaveAccessibleName(
++    /Cheese Moon.*favourite/,
++  );
++
++  await game.tap(/Cheese Moon/);
++  await expect.poll(async () => (await friend(game, uid))!.fedCount).toBe(1);
++  expect((await friend(game, uid))!.love).toBe(75);
++  await expect(game.page.getByRole('image', { name: '1 of 5 hearts' })).toBeVisible();
++
++  // let go beside it: the treat goes back
++  await drag(game, 'treat-popcorn', { x: 20, y: 200 });
++  await game.settled();
++  expect((await friend(game, uid))!.fedCount).toBe(1);
++  await drag(game, 'treat-popcorn', await middle(game));
++  await expect.poll(async () => (await friend(game, uid))!.fedCount).toBe(2);
++  expect((await game.state()).player.bag.popcorn).toBe(11);
++
++  await game.tap(/^Marshmallow/);
++  await expect(game.text('Full and happy.')).toBeVisible();
++  await expect(game.page.getByRole('image', { name: '3 of 3 treats eaten today' })).toBeVisible();
++  await expect(game.control(/^Popcorn/)).toHaveCount(0);
++  await game.settled(3_000);
++  await game.picture('full', ALL_SIZES);
++  // a new day begins while the page is open
++  await game.do((g) => g.setTime('2026-05-26T08:00'));
++  await expect(game.control(/^Popcorn/)).toBeVisible({ timeout: 20_000 });
++});
++
++test('nothing in the bag, and a friend with five full hearts', async ({ game }) => {
++  const uid = await start(game, { speciesId: 'soxolo', player: { bag: {} } });
++  await game.picture('no-treats', ALL_SIZES);
++  await game.do(
++    (g, { uid, love }) =>
++      g.stores.game.setState(({ player }) => ({
++        player: {
++          ...player,
++          bag: { marshmallow: 2 },
++          creatures: { ...player.creatures, [uid]: { ...player.creatures[uid]!, love } },
++        },
++      })),
++    { uid, love: HEARTS[5] },
++  );
++  await game.picture('all-hearts', ALL_SIZES);
++  await game.tap(/^Marshmallow/);
++  await expect.poll(async () => (await friend(game, uid))!.fedCount).toBe(1);
++});
++
++test('the friend keeps its room on the smallest phone, in every state of the page', async ({ game }) => {
++  await start(game, { speciesId: 'pieceful', player: { ...BAG, ...RICH } }, { size: 'small' });
++  await game.settled();
++  expect((await middle(game)).height).toBeGreaterThanOrEqual(160);
++  await game.do((g) =>
++    g.stores.game.setState(({ player }) => ({ player: { ...player, wallet: { thread: 0, buttons: 0 } } })),
++  );
++  await game.settled();
++  expect((await middle(game)).height).toBeGreaterThanOrEqual(160);
++});
++
++test('a level, and every reason why the next one waits', async ({ game }) => {
++  const uid = await start(game, { speciesId: 'yawnder', creature: { level: 5 }, player: RICH });
++  await game.tap(/^To level 6/);
++  await expect(game.page.getByTestId('level')).toHaveText('Level 6');
++  expect((await friend(game, uid))!.level).toBe(6);
++  await game.settled(1_500);
++  await game.picture('level-up', ALL_SIZES);
++
++  const put = (level: number, wallet: { thread: number; buttons: number }, keeper = 1): Promise<void> =>
++    game.do(
++      (g, { uid, level, wallet, keeper }) =>
++        g.stores.game.setState(({ player }) => ({
++          player: {
++            ...player,
++            wallet,
++            level: keeper,
++            creatures: { ...player.creatures, [uid]: { ...player.creatures[uid]!, level } },
 +          },
-+          ...(species.realm === FESTIVAL_REALM ? {} : { realm: species.realm }),
-+        }}
-+        title={name}
-+        onBack={nav.back}
-+        action={
-+          <IconButton
-+            icon="sign-dots"
-+            label={t('common.button.more')}
-+            feeling="open"
-+            onPress={() => nav.tray(MoreTray, { uid })}
-+            testID="more"
-+          />
-+        }
-+        under={
-+          <Growing creature={creature} species={species} ready={ready} onNext={() => nav.tray(GlowTray, { uid })} />
-+        }
-+        side={
-+          <>
-+            <IconButton
-+              icon="spark"
-+              label={t('creature.trick', { name: species.trick.name })}
-+              onPress={trick}
-+              testID="trick"
-+            />
-+            <IconButton
-+              icon="buddy"
-+              label={t(isBuddy ? 'creature.buddy.stop' : 'creature.buddy.make')}
-+              held={isBuddy}
-+              {...(isBuddy ? { kind: 'primary' as const } : {})}
-+              onPress={buddy}
-+              testID="buddy"
-+            />
-+            <IconButton
-+              icon="team"
-+              label={t(inTeam ? 'creature.team.leave' : 'creature.team.join')}
-+              held={inTeam}
-+              {...(inTeam ? { kind: 'primary' as const } : {})}
-+              onPress={team}
-+              testID="team"
-+            />
-+          </>
-+        }
-+        instead={<PaintedFriend creature={creature} species={species} move={move} place={painted} />}
-+        panel={
-+          <>
-+            <Treats
-+              creature={creature}
-+              species={species}
-+              clock={clock}
-+              carry={carry}
-+              low={low && fontScale < 1.3}
-+              reaches={(at) => {
-+                const middle = mouth();
-+                return !!middle && Math.hypot(at.x - middle.x, at.y - middle.y) <= MOUTH;
-+              }}
-+              onFeed={feed}
-+            />
-+            {why && !ready ? (
-+              <View style={styles.why} testID="level-why">
-+                <Icon name={why.icon} size={low ? 30 : 40} />
-+                <Words kind={low ? 'label' : 'body'} style={styles.words}>
-+                  {why.text}
-+                </Words>
-+              </View>
-+            ) : null}
-+          </>
-+        }
-+        footer={
-+          step ? (
-+            <View style={styles.steps}>
-+              {ready ? (
-+                <>
-+                  <Button
-+                    label={t('creature.glow.go')}
-+                    icon={twoThumbs ? 'thumbs' : 'glow-up'}
-+                    size={low ? 'normal' : 'big'}
-+                    colour={species.tint[1]}
-+                    onPress={() => nav.push('glowUp', { uid })}
-+                    style={styles.great}
-+                    testID="glow-up"
-+                  />
-+                  {refusal === null ? (
-+                    <LevelButton level={creature.level} size="small" low={low} onPress={grow} />
-+                  ) : null}
-+                </>
-+              ) : (
-+                <LevelButton level={creature.level} size="big" low={low} onPress={grow} />
-+              )}
-+            </View>
-+          ) : null
-+        }
-+      >
-+        <View ref={free} collapsable={false} style={styles.free} pointerEvents="none" testID="creature-middle" />
-+      </OnStage>
-+      <Carried carry={carry} />
-+    </View>
-+  );
-+}
-+
-+const styles = StyleSheet.create({
-+  screen: { flex: 1 },
-+  free: { ...StyleSheet.absoluteFill },
-+  why: {
-+    flexDirection: 'row',
-+    alignItems: 'center',
-+    gap: SPACE.medium,
-+    paddingTop: SPACE.small,
-+    borderTopWidth: 2,
-+    borderStyle: 'dashed',
-+    borderColor: colours.paperEdge,
-+  },
-+  words: { flex: 1 },
-+  steps: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small },
-+  great: { flex: 1 },
-+});
-diff --git a/apps/mobile/src/features/creature/Trays.tsx b/apps/mobile/src/features/creature/Trays.tsx
-new file mode 100644
-index 0000000000000000000000000000000000000000..990fdccdc47dc0133a174be2a9727d13f894a10a
---- /dev/null
-+++ b/apps/mobile/src/features/creature/Trays.tsx
-@@ -0,0 +1,523 @@
-+/** The four sheets of a friend: what a Glow-Up needs, more about it, its name, and who sits down when the team is full. */
-+import type { Creature, Species } from '@game/core';
-+import { cleanPetName } from '@game/core';
-+import { useEffect, useMemo, useRef, useState } from 'react';
-+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-+import { nav } from '../../nav/index.ts';
-+import { useGame } from '../../state/index.ts';
-+import type { IconName } from '../../ui/index.ts';
-+import {
-+  ask,
-+  Button,
-+  colours,
-+  feel,
-+  Icon,
-+  IconButton,
-+  iconOr,
-+  Page,
-+  Portrait,
-+  ProgressRibbon,
-+  ROUND,
-+  Row,
-+  Rows,
-+  realmColours,
-+  SHADOW,
-+  SPACE,
-+  say,
-+  ThemeProvider,
-+  TOUCH,
-+  Toggle,
-+  toast,
-+  useText,
-+  useTheme,
-+  Words,
-+} from '../../ui/index.ts';
-+import type { GlowStep } from './care.ts';
-+import { glowSteps, letGo, teamInstead } from './care.ts';
-+import { namesOf, surprise } from './names.ts';
-+import { useClock } from './use-clock.ts';
-+
-+interface One {
-+  creature: Creature;
-+  species: Species;
-+  name: string;
-+}
-+/** The friend that this sheet is about. When it is gone (a trade has just been answered) the sheet goes as well. */
-+function useOne(uid: string): One | null {
-+  const creature = useGame((g) => g.player.creatures[uid]);
-+  const species = useGame((g) => (creature ? g.content.speciesById.get(creature.speciesId) : undefined));
-+  const last = useRef<One | null>(null);
-+  if (creature && species) last.current = { creature, species, name: creature.nickname ?? species.name };
-+  const gone = !creature;
-+  const leaving = useRef(false);
-+  useEffect(() => {
-+    if (!gone || leaving.current) return;
-+    leaving.current = true;
-+    nav.back();
-+  }, [gone]);
-+  return last.current;
-+}
-+const Coloured = ({ species, children }: { species: Species; children: React.ReactNode }) => {
-+  const realm = useMemo(
-+    () => realmColours({ accent: species.tint[0], sky: ['#4d5aa8', '#ffc58f'], ground: '#e9b98a' }),
-+    [species],
-+  );
-+  return <ThemeProvider realm={realm}>{children}</ThemeProvider>;
-+};
-+
-+// ---------------------------------------------------------------- the Glow-Up
-+
-+const STEP_ICONS: Record<Exclude<GlowStep['kind'], 'item'>, IconName> = {
-+  hearts: 'heart',
-+  thread: 'thread',
-+  day: 'sun',
-+  night: 'moon',
-+  together: 'thumbs',
-+  walked1km: 'steps',
-+};
-+
-+/** Who it can become, and every single thing that this asks for: a picture, a tick or a ribbon, and one line how to get there. */
-+export function GlowTray({ params: { uid } }: { params: { uid: string } }) {
-+  const t = useText();
-+  const one = useOne(uid);
-+  const player = useGame((g) => g.player);
-+  const content = useGame((g) => g.content);
-+  const clock = useClock();
-+  if (!one) return null;
-+  const { creature, species, name } = one;
-+  const next = species.glowUp ? content.speciesById.get(species.glowUp.to) : undefined;
-+  const steps = glowSteps(player, creature, content, clock);
-+  if (!steps || !next)
-+    return (
-+      <Coloured species={species}>
-+        <Page title={t('common.word.glowUp')} icon="glow-up" onBack={nav.back} backSign="close" testID="glow-card">
-+          <View style={styles.right}>
-+            <Portrait species={species} prismatic={creature.prismatic} size={148} />
-+            <Words kind="title" align="center">
-+              {t('creature.right')}
-+            </Words>
-+            <Words align="center" color="soft">
-+              {t('creature.glow.rightText')}
-+            </Words>
-+          </View>
-+        </Page>
-+      </Coloured>
++        })),
++      { uid, level, wallet, keeper },
 +    );
-+  const met = (player.album[next.id]?.purified ?? 0) > 0;
-+  const ready = steps.every(({ ok }) => ok);
-+  const buddy = player.buddy === uid;
-+  return (
-+    <Coloured species={species}>
-+      <Page
-+        title={t('common.word.glowUp')}
-+        icon="glow-up"
-+        onBack={nav.back}
-+        backSign="close"
-+        testID="glow-card"
-+        footer={
-+          ready ? (
-+            <Button
-+              label={t('creature.glow.go')}
-+              icon="glow-up"
-+              size="big"
-+              wide
-+              colour={species.tint[1]}
-+              onPress={() => {
-+                nav.back();
-+                nav.push('glowUp', { uid });
-+              }}
-+              testID="glow-card-go"
-+            />
-+          ) : null
-+        }
-+      >
-+        <View style={styles.pair}>
-+          <View accessible accessibilityRole="image" accessibilityLabel={name}>
-+            <Portrait species={species} prismatic={creature.prismatic} size={92} />
-+          </View>
-+          <Icon name="sign-next" size={30} color={colours.inkSoft} />
-+          <View
-+            accessible
-+            accessibilityRole="image"
-+            accessibilityLabel={met ? next.name : t('creature.glow.surprise')}
-+            style={styles.halo}
-+          >
-+            <Portrait species={next} look={met ? 'friend' : 'shape'} prismatic={creature.prismatic} size={116} />
-+          </View>
-+        </View>
-+        <Rows>
-+          {steps.map((step) => (
-+            <Need key={step.kind} step={step} />
-+          ))}
-+        </Rows>
-+        {steps.some(({ kind, ok }) => kind === 'walked1km' && !ok) && !buddy ? (
-+          <Button
-+            label={t('creature.buddy.make')}
-+            icon="buddy"
-+            wide
-+            onPress={() => {
-+              const result = useGame.getState().run({ type: 'creature.buddy', uid });
-+              if (result.ok) toast({ text: t('creature.buddy.on', { name }), icon: 'buddy', key: 'creature' });
-+            }}
-+            testID="glow-card-buddy"
-+          />
-+        ) : null}
-+      </Page>
-+    </Coloured>
-+  );
-+}
++  await put(9, RICH.wallet);
++  await expect(game.text('It grows on when you are keeper level 3.')).toBeVisible();
++  await expect(game.page.getByTestId('level-up')).toHaveCount(0);
++  await game.picture('waits-for-keeper', ALL_SIZES);
++  await put(5, { thread: 110, buttons: 900 });
++  await expect(game.text('30 more thread. Every Brumigo you help brings some.')).toBeVisible();
++  await put(5, { thread: 900, buttons: 197 });
++  await expect(game.text(/^1 more button\./)).toBeVisible();
++  await put(5, { thread: 0, buttons: 0 });
++  await game.picture('waits-for-thread', ALL_SIZES);
++  await put(30, RICH.wallet, 40);
++  await expect(game.text('It cannot shine any brighter.')).toBeVisible();
++  await game.picture('top-level', ALL_SIZES);
++});
 +
-+function Need({ step: { kind, have, need, ok, item } }: { step: GlowStep }) {
-+  const t = useText();
-+  const thing = useGame((g) => (item ? g.content.itemById.get(item) : undefined));
-+  const title =
-+    kind === 'item'
-+      ? (thing?.name ?? '')
-+      : kind === 'thread'
-+        ? t('common.count.thread', { count: need })
-+        : kind === 'hearts'
-+          ? t('creature.glow.step.hearts', { count: need })
-+          : kind === 'walked1km'
-+            ? t('creature.glow.step.walked1km', { distance: t.distance(need) })
-+            : t(`creature.glow.step.${kind}`);
-+  const icon = kind === 'item' ? iconOr(thing?.icon, 'gift') : STEP_ICONS[kind];
-+  const walked = kind === 'walked1km';
-+  const progress = t('common.progress', {
-+    have: walked ? t.distance(have) : t.number(have),
-+    need: walked ? t.distance(need) : t.number(need),
-+  });
-+  const counts = kind === 'hearts' || kind === 'thread' || kind === 'item';
-+  return (
-+    <View testID={`need-${kind}`}>
-+      <Row
-+        icon={icon}
-+        title={title}
-+        text={t(`creature.glow.how.${kind}`)}
-+        end={
-+          ok ? (
-+            <View
-+              style={styles.tick}
-+              accessible
-+              accessibilityRole="image"
-+              accessibilityLabel={t('creature.glow.there')}
-+            >
-+              <Icon name="sign-check" size={20} color={colours.cream} />
-+            </View>
-+          ) : counts ? (
-+            <Words kind="number" lines={1}>
-+              {progress}
-+            </Words>
-+          ) : null
-+        }
-+      />
-+      {walked && !ok ? (
-+        <View style={styles.way}>
-+          <ProgressRibbon value={have / need} label={progress} text={progress} />
-+        </View>
-+      ) : null}
-+    </View>
-+  );
-+}
++test('the cards: what every kind of Glow-Up asks for', async ({ game }) => {
++  await start(game, { speciesId: 'soxolo', creature: { love: 70 }, player: { wallet: { thread: 45, buttons: 0 } } });
++  const card = async (name: string): Promise<void> => {
++    await game.page.getByTestId('next-form').last().click();
++    await expect(game.page.getByTestId('glow-card')).toBeVisible();
++    await game.picture(name, ALL_SIZES);
++  };
++  await card('card-hearts-and-thread');
++  await expect(game.text('45 of 120')).toBeVisible();
++  await expect(game.page.getByRole('image', { name: 'Somebody you will meet one day' }).last()).toBeVisible();
 +
-+// ---------------------------------------------------------------- more
-+
-+/** Everything that is needed once in a while. Sending somebody home stands at the very end, by itself, and quietly. */
-+export function MoreTray({ params: { uid } }: { params: { uid: string } }) {
-+  const t = useText();
-+  const one = useOne(uid);
-+  const player = useGame((g) => g.player);
-+  const content = useGame((g) => g.content);
-+  const run = useGame((g) => g.run);
-+  if (!one) return null;
-+  const { creature, species, name } = one;
-+  const { why, thread } = letGo(player, uid, content);
-+
-+  async function sendHome(): Promise<void> {
-+    const sure = await ask({
-+      title: t('creature.more.ask', { name }),
-+      text: t('creature.more.askText', { name, count: t.number(thread) }),
-+      picture: <Portrait species={species} prismatic={creature.prismatic} size={112} />,
-+      yes: { label: t('creature.more.home'), icon: 'home', kind: 'danger' },
-+      no: true,
++  for (const [speciesId, picture, kind] of [
++    ['escargogo', 'card-evening', 'night'],
++    ['mudumpling', 'card-keepsake', 'item'],
++    ['zucchinini', 'card-walk', 'walked1km'],
++    ['pieceful', 'card-for-two', 'together'],
++  ] as const) {
++    await game.do((g) => g.nav.reset('globe'));
++    await visit(game, {
++      speciesId,
++      creature: { love: HEARTS[2], sinceGlowUp: 420 },
++      player: { ...RICH, buddy: null, team: [] },
 +    });
-+    if (!sure) return;
-+    // first the page goes, then the friend: nobody sees an empty podium
-+    nav.back();
-+    nav.back();
-+    const result = run({ type: 'creature.release', uids: [uid] });
-+    toast(
-+      result.ok
-+        ? { text: t('creature.more.gone', { name }), species, key: 'creature' }
-+        : { text: t('creature.more.stays.last'), species, key: 'creature' },
-+    );
++    await card(picture);
++    await expect(game.page.getByTestId(`need-${kind}`)).toBeVisible();
++    if (speciesId === 'zucchinini') {
++      await game.tap('Make it your buddy');
++      await expect(game.page.getByTestId('glow-card-buddy')).toHaveCount(0);
++      expect((await game.state()).player.buddy).toBeTruthy();
++    }
 +  }
-+  /** Another page takes the place of this sheet: the way back leads to the friend. */
-+  const instead = (open: () => void) => () => {
-+    nav.back();
-+    open();
-+  };
-+  return (
-+    <Coloured species={species}>
-+      <Page title={t('creature.more.title', { name })} onBack={nav.back} backSign="close" testID="more-tray">
-+        <Rows>
-+          <Row
-+            icon="talk"
-+            title={t('creature.more.name')}
-+            text={name}
-+            onPress={() => nav.tray(NameTray, { uid }, { tall: true })}
-+            testID="more-name"
-+          />
-+          <Row
-+            icon="heart"
-+            title={t('creature.more.favourite')}
-+            text={t('creature.more.favouriteText')}
-+            end={
-+              <Toggle
-+                label={t('creature.more.favourite')}
-+                value={creature.favourite === true}
-+                onChange={(on) => void run({ type: 'creature.favourite', uid, on })}
-+                testID="more-favourite"
-+              />
-+            }
-+          />
-+          {nav.has('photo') ? (
-+            <Row
-+              icon="photo"
-+              title={t('creature.more.photo')}
-+              onPress={instead(() => nav.push('photo', { uids: [uid] }))}
-+              testID="more-photo"
-+            />
-+          ) : null}
-+          {nav.has('species') ? (
-+            <Row
-+              icon="tab-album"
-+              title={t('creature.more.page')}
-+              text={species.name}
-+              onPress={instead(() => nav.push('species', { id: species.id }))}
-+              testID="more-page"
-+            />
-+          ) : null}
-+        </Rows>
-+        <View style={styles.apart}>
-+          <Rows>
-+            <Row
-+              picture={<Icon name="home" size={32} />}
-+              title={t('creature.more.home')}
-+              text={why ? t(`creature.more.stays.${why}`) : t('creature.more.homeText')}
-+              onPress={why ? undefined : () => void sendHome()}
-+              testID="more-home"
-+            />
-+          </Rows>
-+        </View>
-+      </Page>
-+    </Coloured>
++  // by daylight, seen in the evening
++  await game.do(async (g) => {
++    g.nav.reset('globe');
++    await g.setTime('2026-05-25T18:00');
++  });
++  const early = await game.do(
++    (g) => g.state().player && g.stores.game.getState().content.species.find((one) => one.glowUp?.when === 'day')!.id,
 +  );
-+}
++  await visit(game, { speciesId: early, creature: { love: HEARTS[2] }, player: RICH });
++  await card('card-day');
 +
-+// ---------------------------------------------------------------- its name
-+
-+/** Names to choose from. A touch says each of them aloud, so that whoever cannot read chooses by ear. */
-+export function NameTray({ params: { uid } }: { params: { uid: string } }) {
-+  const t = useText();
-+  const { language } = useTheme();
-+  const one = useOne(uid);
-+  const names = useMemo(() => namesOf(t('creature.names')), [t]);
-+  /** '' = the name of its kind. */
-+  const [chosen, setChosen] = useState(one?.creature.nickname ?? '');
-+  const quiet = useRef<(() => void) | null>(null);
-+  useEffect(() => () => quiet.current?.(), []);
-+  if (!one) return null;
-+  const { creature, species } = one;
-+  const called = (name: string): string => name || species.name;
-+
-+  const choose = (name: string): void => {
-+    feel.tap();
-+    setChosen(name);
-+    quiet.current = say({ text: called(name), language });
-+  };
-+  function keep(): void {
-+    const result = useGame.getState().run({ type: 'creature.rename', uid, nickname: cleanPetName(chosen) ?? '' });
-+    if (result.ok) toast({ text: t('creature.naming.done', { name: called(chosen) }), species, key: 'creature' });
-+    nav.back();
-+  }
-+  // a name in the language that was on before is still its name
-+  const old = creature.nickname && !names.includes(creature.nickname) ? [creature.nickname] : [];
-+  return (
-+    <Coloured species={species}>
-+      <Page
-+        title={t('creature.naming.title')}
-+        onBack={nav.back}
-+        backSign="close"
-+        testID="name-tray"
-+        footer={
-+          <>
-+            <View style={styles.naming}>
-+              <View aria-hidden>
-+                <Portrait species={species} prismatic={creature.prismatic} size={64} />
-+              </View>
-+              <Words kind="title" lines={1} style={styles.called} accessibilityLiveRegion="polite" testID="called">
-+                {called(chosen)}
-+              </Words>
-+              <IconButton
-+                icon="dice"
-+                label={t('creature.naming.dice')}
-+                feeling={null}
-+                // not a rule of the game: any name is as good as the other
-+                onPress={() => choose(surprise(names, chosen, Math.random() * 1e6))}
-+                testID="dice"
-+              />
-+            </View>
-+            <Button
-+              label={t('creature.naming.keep')}
-+              icon="sign-check"
-+              size="big"
-+              wide
-+              feeling="success"
-+              onPress={keep}
-+              testID="keep-name"
-+            />
-+          </>
-+        }
-+      >
-+        <View style={styles.names} accessibilityRole="radiogroup" accessibilityLabel={t('creature.naming.title')}>
-+          {['', ...old, ...names].map((name) => (
-+            <NameChip key={name} name={called(name)} own={!name} on={name === chosen} onPress={() => choose(name)} />
-+          ))}
-+        </View>
-+      </Page>
-+    </Coloured>
-+  );
-+}
-+
-+function NameChip({ name, own, on, onPress }: { name: string; own: boolean; on: boolean; onPress: () => void }) {
-+  const t = useText();
-+  const { accent } = useTheme();
-+  return (
-+    <Pressable
-+      accessibilityRole="radio"
-+      accessibilityLabel={own ? `${name}. ${t('creature.naming.own')}` : name}
-+      aria-checked={on}
-+      onPress={onPress}
-+      style={({ pressed }) => [
-+        styles.chip,
-+        on && { backgroundColor: accent.face, borderColor: accent.rim },
-+        pressed && styles.pressed,
-+      ]}
-+    >
-+      {own ? <Icon name="tab-album" size={26} /> : null}
-+      <Words kind="strong" lines={1} color={on ? accent.on : colours.ink}>
-+        {name}
-+      </Words>
-+    </Pressable>
-+  );
-+}
-+
-+// ---------------------------------------------------------------- the team is full
-+
-+/** Three sit on the bench of the Cheer-Off. Whoever is touched gets up, and the new one takes exactly this place. */
-+export function BreakTray({ params: { uid } }: { params: { uid: string } }) {
-+  const t = useText();
-+  const one = useOne(uid);
-+  const team = useGame((g) => g.player.team);
-+  const creatures = useGame((g) => g.player.creatures);
-+  const speciesById = useGame((g) => g.content.speciesById);
-+  const { width } = useWindowDimensions();
-+  if (!one) return null;
-+  const { species, creature, name } = one;
-+  const size = Math.min(104, Math.floor((width - 2 * SPACE.normal - 2 * SPACE.small) / 3) - 2 * SPACE.small);
-+  function swap(leaves: string): void {
-+    const result = useGame.getState().run({ type: 'creature.team', uids: teamInstead(team, leaves, uid) });
-+    nav.back();
-+    if (result.ok) toast({ text: t('creature.team.on', { name }), icon: 'team', key: 'creature' });
-+  }
-+  return (
-+    <Coloured species={species}>
-+      <Page title={t('creature.team.full')} icon="team" onBack={nav.back} backSign="close" testID="break-tray">
-+        <View style={styles.comes}>
-+          <Portrait species={species} prismatic={creature.prismatic} size={72} />
-+          <Words style={styles.called}>{t('creature.team.fullText', { name })}</Words>
-+        </View>
-+        <View style={styles.bench}>
-+          {team.map((member) => {
-+            const friend = creatures[member];
-+            const kind = friend && speciesById.get(friend.speciesId);
-+            if (!friend || !kind) return null;
-+            const called = friend.nickname ?? kind.name;
-+            return (
-+              <Pressable
-+                key={member}
-+                accessibilityRole="button"
-+                accessibilityLabel={t('creature.team.swap', { name: called })}
-+                onPress={() => {
-+                  feel.tap();
-+                  swap(member);
-+                }}
-+                style={({ pressed }) => [styles.seat, pressed && styles.pressed]}
-+                testID={`swap-${member}`}
-+              >
-+                <View aria-hidden>
-+                  <Portrait species={kind} prismatic={friend.prismatic} size={size} />
-+                </View>
-+                <Words kind="label" align="center" lines={1} style={{ maxWidth: size + SPACE.small }} aria-hidden>
-+                  {called}
-+                </Words>
-+              </Pressable>
-+            );
-+          })}
-+        </View>
-+      </Page>
-+    </Coloured>
-+  );
-+}
-+
-+const styles = StyleSheet.create({
-+  right: { alignItems: 'center', gap: SPACE.medium, paddingVertical: SPACE.normal },
-+  pair: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.medium },
-+  halo: {
-+    borderRadius: 80,
-+    padding: SPACE.small,
-+    backgroundImage: 'radial-gradient(circle, rgba(255,214,120,0.9) 40%, rgba(255,214,120,0) 72%)',
-+  },
-+  tick: {
-+    width: 34,
-+    height: 34,
-+    borderRadius: 17,
-+    alignItems: 'center',
-+    justifyContent: 'center',
-+    backgroundColor: colours.good,
-+  },
-+  way: { paddingHorizontal: SPACE.normal, paddingBottom: SPACE.medium },
-+  apart: { paddingTop: SPACE.normal },
-+  naming: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
-+  called: { flex: 1 },
-+  names: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.small, justifyContent: 'center' },
-+  chip: {
-+    flexDirection: 'row',
-+    alignItems: 'center',
-+    justifyContent: 'center',
-+    gap: SPACE.tiny,
-+    minHeight: TOUCH,
-+    minWidth: 84,
-+    paddingHorizontal: SPACE.normal,
-+    borderRadius: ROUND.large,
-+    borderWidth: 2,
-+    borderBottomWidth: 4,
-+    borderColor: colours.paperEdge,
-+    backgroundColor: colours.paperLight,
-+    boxShadow: SHADOW.low,
-+  },
-+  pressed: { transform: [{ scale: 0.95 }] },
-+  comes: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
-+  bench: { flexDirection: 'row', justifyContent: 'center', gap: SPACE.small },
-+  seat: {
-+    alignItems: 'center',
-+    gap: SPACE.tiny,
-+    padding: SPACE.small,
-+    borderRadius: ROUND.large,
-+    borderWidth: 2,
-+    borderBottomWidth: 4,
-+    borderColor: colours.paperEdge,
-+    backgroundColor: colours.paperLight,
-+    boxShadow: SHADOW.low,
-+  },
++  await game.do((g) => g.nav.reset('globe'));
++  await visit(game, { speciesId: 'yawnder' });
++  await card('card-exactly-right');
++  await expect(game.text('Exactly right as it is')).toBeVisible();
 +});
-diff --git a/apps/mobile/src/features/creature/index.ts b/apps/mobile/src/features/creature/index.ts
-new file mode 100644
-index 0000000000000000000000000000000000000000..3dc6b1aa34d452a1d3290c331f44601979173eb0
---- /dev/null
-+++ b/apps/mobile/src/features/creature/index.ts
-@@ -0,0 +1,8 @@
-+import type { ScreenTable } from '../../contracts/nav.ts';
-+import { CreatureScreen } from './CreatureScreen.tsx';
-+import { GlowUpScreen } from './GlowUpScreen.tsx';
 +
-+export const screens = {
-+  creature: { component: CreatureScreen, presentation: 'full', hud: 'thread' },
-+  glowUp: { component: GlowUpScreen, presentation: 'full' },
-+} satisfies ScreenTable;
-diff --git a/apps/mobile/src/features/index.ts b/apps/mobile/src/features/index.ts
-index 567a7baddf3632b935c618ffe082bb87420f0864..1a8509a6966bc10c519d87cc3281438b52b97774 100644
---- a/apps/mobile/src/features/index.ts
-+++ b/apps/mobile/src/features/index.ts
-@@ -12,6 +12,7 @@ import type { ScreenId, ScreenTable } from '../contracts/nav.ts';
- import { screens as account } from './account/index.ts';
- import { screens as album } from './album/index.ts';
- import { screens as bag } from './bag/index.ts';
-+import { screens as creature } from './creature/index.ts';
- import { screens as encounter } from './encounter/index.ts';
- import { screens as friends } from './friends/index.ts';
- import { screens as garden } from './garden/index.ts';
-@@ -32,6 +33,7 @@ const FEATURES: readonly ScreenTable[] = [
-   account,
-   album,
-   bag,
-+  creature,
-   encounter,
-   friends,
-   garden,
++test('Soxolo grows up, and its page is another one afterwards', async ({ game }) => {
++  const spoken = await listen(game);
++  await game.open({ age: 'little', at: NOON });
++  await game.do((g) => g.stores.device.getState().change({ readAloud: true }));
++  const uid = await visit(game, {
++    speciesId: 'soxolo',
++    creature: { love: HEARTS[2], nickname: 'Biscuit' },
++    player: { ...BAG, wallet: { thread: 300, buttons: 300 } },
++  });
++  await game.picture('ready', ALL_SIZES);
++  await game.page.getByTestId('next-form').click();
++  await game.picture('card-ready', ALL_SIZES);
++  await game.page.getByTestId('glow-card-go').click();
++  await game.at('glowUp');
++  await game.picture('glow-before', ALL_SIZES);
++  // nobody has to
++  await game.tap('Not now');
++  await game.at('creature');
++  expect((await friend(game, uid))!.speciesId).toBe('soxolo');
++
++  await game.page.getByTestId('glow-up').click();
++  await game.at('glowUp');
++  await game.page.getByTestId('glow-start').click();
++  // the light cannot be left, and nothing is lost if the phone goes out now
++  await game.do((g) => g.nav.back());
++  await game.page.waitForTimeout(400);
++  expect((await game.state()).screen).toBe('glowUp');
++  expect((await friend(game, uid))!.speciesId).toBe('sockrates');
++  await expect(game.control('Hello, Biscuit!')).toBeVisible({ timeout: 12_000 });
++  await expect(game.text('A new page')).toBeVisible();
++  expect((await game.state()).player.wallet.thread).toBe(180);
++  await game.picture('glow-hello', ALL_SIZES);
++  expect((await spoken()).some((line) => line?.startsWith('Sockrates.'))).toBe(true);
++  await game.tap('Hello, Biscuit!');
++  await game.at('creature');
++  await game.settled();
++  await expect(game.page.getByTestId('trick')).not.toHaveAccessibleName(/Sock Slide/);
++  await game.picture('grown');
++});
++
++test('Pieceful grows up with two thumbs, and with two touches for big buttons', async ({ game }) => {
++  const setting: Setting = { speciesId: 'pieceful', creature: { love: HEARTS[2] }, player: RICH };
++  const uid = await start(game, setting);
++  await game.page.getByTestId('glow-up').click();
++  await game.at('glowUp');
++  await game.picture('two-thumbs', ALL_SIZES);
++  // too short
++  await game.hold(['One thumb', 'And one more'], 300);
++  await game.page.waitForTimeout(1_200);
++  expect((await friend(game, uid))!.speciesId).toBe('pieceful');
++  await game.hold(['One thumb', 'And one more'], 1_500);
++  await expect.poll(async () => (await friend(game, uid))!.speciesId).toBe('jigsawyer');
++  await game.page.getByTestId('glow-hello').click({ timeout: 12_000 });
++  await game.at('creature');
++
++  await game.do((g) => g.nav.reset('globe'));
++  await game.do((g) => g.stores.device.getState().change({ bigButtons: true, calmMotion: true, leftHanded: true }));
++  const second = await visit(game, setting);
++  await game.picture('left-handed');
++  await game.page.getByTestId('glow-up').click();
++  await game.tap('One thumb');
++  await expect(game.text('One thumb is there. Now the other one!')).toBeVisible();
++  await game.picture('one-thumb', { also: ['small'] });
++  await game.tap('And one more');
++  await expect(game.page.getByTestId('glow-hello')).toBeVisible({ timeout: 12_000 });
++  expect((await friend(game, second))!.speciesId).toBe('jigsawyer');
++  // the page was there already
++  await expect(game.text('A new page')).toHaveCount(0);
++});
++
++test('the clock strikes five while somebody is still thinking', async ({ game }) => {
++  await game.open({ age: 'kid', at: '2026-05-25T16:58' });
++  const early = await game.do(
++    (g) => g.stores.game.getState().content.species.find((one) => one.glowUp?.when === 'day')!.id,
++  );
++  const uid = await visit(game, { speciesId: early, creature: { love: HEARTS[2] }, player: RICH });
++  await game.page.getByTestId('glow-up').click();
++  await game.at('glowUp');
++  await game.do((g) => g.setTime('17:01'));
++  await game.page.getByTestId('glow-start').click();
++  await game.at('creature');
++  await expect(game.text('Not yet. Everything in its own time.')).toBeVisible();
++  expect((await friend(game, uid))!.speciesId).toBe(early);
++  await expect(game.page.getByTestId('glow-up')).toHaveCount(0, { timeout: 20_000 });
++});
++
++test('a name: heard, thrown with the dice, kept, and given back', async ({ game }) => {
++  const spoken = await listen(game);
++  const uid = await start(game, { speciesId: 'soxolo', others: ['snoozle'] });
++  await game.page.getByTestId('more').click();
++  await game.picture('more', ALL_SIZES);
++  await game.page.getByTestId('more-name').click();
++  await game.picture('names', ALL_SIZES);
++  await game.tap('Noodle');
++  await expect(game.page.getByTestId('called')).toHaveText('Noodle');
++  expect((await spoken()).at(-1)).toBe('Noodle');
++  await game.page.getByTestId('dice').click();
++  await expect(game.page.getByTestId('called')).not.toHaveText('Noodle');
++  await game.tap('Biscuit');
++  await game.page.getByTestId('keep-name').click();
++  expect((await friend(game, uid))!.nickname).toBe('Biscuit');
++  await expect(game.page.getByTestId('name-tray')).toHaveCount(0);
++
++  await game.page.getByTestId('more-name').click();
++  await game.tap(/^Soxolo\. Its own name/);
++  await game.page.getByTestId('keep-name').click();
++  expect((await friend(game, uid))!.nickname).toBeUndefined();
++});
++
++test('buddy and team, and somebody takes a break for the fourth', async ({ game }) => {
++  const uid = await start(game, { speciesId: 'soxolo', others: ['snoozle', 'fortling', 'plumpo'] });
++  await game.tap('Make it your buddy');
++  expect((await game.state()).player.buddy).toBe(uid);
++  await expect(game.text(/^A buddy walks beside you/)).toBeVisible();
++  await game.picture('buddy', { also: ['small'] });
++  await game.tap('It is your buddy. Let it stay at home');
++  expect((await game.state()).player.buddy).toBeNull();
++  await game.tap('Make it your buddy');
++  await expect(game.text('Soxolo comes along on your walks.')).toBeVisible();
++
++  await game.tap('Put it on your team');
++  expect((await game.state()).player.team).toEqual([uid]);
++  await game.tap(/^It is on your team/);
++  expect((await game.state()).player.team).toEqual([]);
++
++  const others = await game.do((g, me) => {
++    const team = Object.keys(g.state().player.creatures)
++      .filter((one) => one !== me)
++      .slice(-3);
++    g.stores.game.setState(({ player }) => ({ player: { ...player, team } }));
++    return team;
++  }, uid);
++  await game.tap('Put it on your team');
++  await game.picture('who-takes-a-break', ALL_SIZES);
++  await game.page.getByTestId(`swap-${others[1]}`).click();
++  expect((await game.state()).player.team).toEqual([others[0], uid, others[2]]);
++  await expect(game.page.getByTestId('break-tray')).toHaveCount(0);
++});
++
++test('sending somebody home: every reason to stay, then a kind goodbye', async ({ game }) => {
++  const uid = await start(game, { speciesId: 'soxolo', creature: { level: 4 }, others: ['snoozle'] });
++  await game.page.getByTestId('more').click();
++  await expect(game.text('To the garden of memories')).toBeVisible();
++  await game.control('Close to my heart').click();
++  await expect(game.text('It is close to your heart, so it stays.')).toBeVisible();
++  await game.picture('stays');
++  await game.control('Close to my heart').click();
++  for (const [patch, line] of [
++    [{ buddy: uid }, 'Your buddy stays with you.'],
++    [{ buddy: null, team: [uid] }, 'It is on your team, so it stays.'],
++  ] as const) {
++    await game.do(
++      (g, change) => g.stores.game.setState(({ player }) => ({ player: { ...player, ...change } as typeof player })),
++      patch,
++    );
++    await expect(game.text(line)).toBeVisible();
++    await expect(game.control(/^Send home/)).toHaveCount(0);
++  }
++  await game.do((g) => g.stores.game.setState(({ player }) => ({ player: { ...player, team: [] } })));
++  await game.tap(/^Send home/);
++  await expect(game.text(/You get 24 thread\./)).toBeVisible();
++  await game.picture('goodbye', ALL_SIZES);
++  await game.tap('Not now');
++  expect(await friend(game, uid)).toBeTruthy();
++  await game.tap(/^Send home/);
++  await game.page.getByTestId('dialog-yes').click();
++  await game.at('globe');
++  expect(await friend(game, uid)).toBeUndefined();
++  await expect(game.text('Soxolo has moved into the garden of memories.')).toBeVisible();
++});
++
++test('the last friend stays, and somebody who is gone leads to the garden', async ({ game }) => {
++  await game.open({ age: 'kid', at: NOON });
++  await game.do((g) => {
++    g.give([{ type: 'creature', speciesId: 'soxolo' }]);
++    const { player } = g.state();
++    const one = Object.values(player.creatures).find(({ speciesId }) => speciesId === 'soxolo')!;
++    g.stores.game.setState({ player: { ...player, creatures: { [one.uid]: one }, team: [], buddy: null } });
++    g.nav.push('creature', { uid: one.uid });
++  });
++  await game.page.getByTestId('more').click();
++  await expect(game.text('Somebody has to stay with you.')).toBeVisible();
++  await game.do((g) => g.nav.reset('globe'));
++  for (const screen of ['creature', 'glowUp'] as const) {
++    await game.do((g, id) => g.nav.push(id, { uid: 'nobody' }), screen);
++    await game.at(screen);
++    await expect(game.text('It lives somewhere else now')).toBeVisible();
++  }
++  await game.picture('gone', ALL_SIZES);
++  await game.page.getByTestId('creature-gone').last().getByRole('button').last().click();
++  await expect.poll(async () => (await game.state()).screen).not.toBe('glowUp');
++});
++
++test('a door in the album leads to the friend, and back', async ({ game }) => {
++  const uid = await start(game, { speciesId: 'soxolo', creature: { nickname: 'Biscuit', level: 6 } });
++  await game.do((g) => g.nav.reset('album'));
++  await game.do((g) => g.nav.push('species', { id: 'soxolo' }));
++  const door = game.page.getByTestId(`own-${uid}`);
++  await door.scrollIntoViewIfNeeded();
++  await game.picture('lives-with-you', { also: ['small'] });
++  await door.click();
++  await game.at('creature');
++  await expect(game.text('Biscuit')).toBeVisible();
++  await game.tap('Back');
++  await game.at('species');
++});
++
++test('large letters', async ({ game }) => {
++  await start(
++    game,
++    { speciesId: 'soxolo', creature: { love: HEARTS[2] }, player: { ...BAG, ...RICH } },
++    { size: 'small' },
++  );
++  await game.settled();
++  await largeLetters(game);
++  await game.settled();
++  await game.page.screenshot({ path: '.shots/creature/large-letters.png' });
++});
++
++test.describe('with the 3D picture', () => {
++  test('a friend on its podium, and the great moment', async ({ game }) => {
++    test.setTimeout(300_000);
++    await start(
++      game,
++      { speciesId: 'soxolo', creature: { love: HEARTS[2] }, player: { ...BAG, wallet: { thread: 300, buttons: 300 } } },
++      { stage: true },
++    );
++    await game.picture('stage', { also: ['small', 'tablet'] });
++    await game.page.getByTestId('trick').click();
++    await game.page.waitForTimeout(700);
++    await game.picture('stage-trick', { languages: ['en'] });
++    await game.page.getByTestId('glow-up').click();
++    await game.at('glowUp');
++    await game.picture('stage-glow-before', { also: ['small'] });
++    await game.page.getByTestId('glow-start').click();
++    for (const [i, ms] of [600, 1_400, 1_400].entries()) {
++      await game.page.waitForTimeout(ms);
++      await game.page.screenshot({ path: `.shots/creature/stage-glow-${i}.png` });
++    }
++    await expect(game.page.getByTestId('glow-hello')).toBeVisible({ timeout: 60_000 });
++    await game.picture('stage-glow-hello', { also: ['small', 'tablet'] });
++  });
++});

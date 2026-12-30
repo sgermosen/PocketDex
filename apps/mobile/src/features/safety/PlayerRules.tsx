@@ -1,7 +1,8 @@
 import type { AgeBand, SafetySettings } from '@game/core';
 import { BALANCE } from '@game/core';
+import { StyleSheet, View } from 'react-native';
 import type { PersonToPick } from '../../ui/index.ts';
-import { Segmented, useText } from '../../ui/index.ts';
+import { Segmented, SPACE, useText } from '../../ui/index.ts';
 import { QuietHours } from './QuietHours.tsx';
 import { Group, Rule, SlidingRule, SwitchRule } from './Rule.tsx';
 import type { Patch } from './rule-book.ts';
@@ -116,15 +117,22 @@ function Place({ rules, player, change }: PartProps) {
         testID="rule-trading"
       >
         {change ? (
-          <Segmented
-            label={t('rules.place.trading')}
-            choices={CHOICES.map((id) => ({ id, label: t(`rules.place.${TRADING[id]}`) }))}
-            value={rules.trading}
-            onChange={(chosen) => change({ trading: chosen })}
-            testID="rule-trading-choice"
-          />
+          <View style={styles.choice}>
+            <Segmented
+              label={t('rules.place.trading')}
+              choices={CHOICES.map((id) => ({ id, label: t(`rules.place.${TRADING[id]}`) }))}
+              value={rules.trading}
+              onChange={(chosen) => change({ trading: chosen })}
+              testID="rule-trading-choice"
+            />
+          </View>
         ) : null}
       </Rule>
     </Group>
   );
 }
+
+const styles = StyleSheet.create({
+  // as much air as a slider brings with it
+  choice: { paddingTop: SPACE.tiny, paddingBottom: SPACE.small },
+});

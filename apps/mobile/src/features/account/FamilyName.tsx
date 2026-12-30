@@ -25,11 +25,8 @@ export function FamilyName({ name, fixed }: { name: string; fixed: boolean }) {
         icon="tab-family"
         title={shown || t('account.manage.name')}
         text={shown ? t('account.manage.name') : undefined}
-        end={
-          fixed ? null : (
-            <Icon name="sign-edit" size={26} color={colours.inkSoft} label={t('account.manage.nameChange')} />
-          )
-        }
+        hint={fixed ? undefined : t('account.manage.nameChange')}
+        end={fixed ? null : <Icon name="sign-edit" size={26} color={colours.inkSoft} />}
         onPress={fixed ? undefined : () => setTyped(shown)}
         testID="account-name"
       />
@@ -89,5 +86,5 @@ export function FamilyName({ name, fixed }: { name: string; fixed: boolean }) {
 
 const styles = StyleSheet.create({
   edit: { padding: SPACE.medium, gap: SPACE.small },
-  answers: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: SPACE.small },
+  answers: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap-reverse', gap: SPACE.small },
 });

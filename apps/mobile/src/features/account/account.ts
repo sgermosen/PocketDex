@@ -6,7 +6,7 @@ import { utf8ToBytes } from '@noble/hashes/utils.js';
 import type { LegalBlock, LegalWord } from '../../contracts/legal.ts';
 import type { SessionStore } from '../../contracts/state.ts';
 
-export type Step = 'register' | 'login' | 'manage';
+export type Step = 'register' | 'login' | 'letter' | 'manage';
 export type AccountPage = 'choose' | 'register' | 'login' | 'letter' | 'manage' | 'child' | 'again';
 export type Who = Pick<SessionStore, 'status' | 'role' | 'problem' | 'emailVerified'> &
   Partial<Pick<SessionStore, 'deleteAfter'>>;
@@ -17,16 +17,35 @@ export function page({ status, role, problem, emailVerified, deleteAfter }: Who,
   // somebody whose session is over signs in again. A child has no password: the code of a grown-up brings it back
   if (problem === 'expired') return role === 'adult' && step === 'login' ? 'login' : 'again';
   if (role === 'kid') return 'child';
+  if (step === 'letter' && !emailVerified) return 'letter';
   // whoever is about to leave, or is paused, looks for the account and not for a letter
   if (emailVerified || step === 'manage' || problem === 'suspended' || deleteAfter) return 'manage';
   return 'letter';
+}
+
+/** What somebody has asked for, one after the other. The first one came with the screen. */
+export type Trail = ReadonlyArray<Step | undefined>;
+/** A page lies on the trail only once: whoever goes from the letter to the account and to the letter again is where they were. */
+export function onward(who: Who, trail: Trail, step: Step): Trail {
+  const there = page(who, step);
+  const before = trail.findIndex((one) => page(who, one) === there);
+  return before < 0 ? [...trail, step] : trail.slice(0, before + 1);
+}
+/**
+ * "Back" always shows another page, or leaves (null). Signing in turns several steps into the same page, and a touch on "back" that changes
+ * nothing looks broken.
+ */
+export function backward(who: Who, trail: Trail): Trail | null {
+  const here = page(who, trail.at(-1));
+  const other = trail.findLastIndex((one) => page(who, one) !== here);
+  return other < 0 ? null : trail.slice(0, other + 1);
 }
 
 // ---------------------------------------------------------------- what people type
 
 /** The oldest year that the server takes for a person. */
 const OLDEST = 119;
-/** Only whether it can be a year of birth. Nothing here says which years are the right ones: that would be a hint. */
+/** Only whether it can be a year of birth. Nothing here says which years are welcome: that would be a hint. */
 export function yearOk(text: string, now: number): boolean {
   if (!/^\d{4}$/.test(text.trim())) return false;
   const age = new Date(now).getUTCFullYear() - Number(text);

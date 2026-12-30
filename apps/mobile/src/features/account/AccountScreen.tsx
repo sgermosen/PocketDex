@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { Screens } from '../../contracts/nav.ts';
 import { useSession } from '../../state/index.ts';
-import type { Step } from './account.ts';
-import { page } from './account.ts';
+import type { Step, Trail } from './account.ts';
+import { backward, onward, page } from './account.ts';
 import { Again, Child, Choose } from './Doors.tsx';
 import { Letter } from './Letter.tsx';
 import { Login } from './Login.tsx';
@@ -15,15 +15,17 @@ import { Register } from './Register.tsx';
  * and "back" takes that step away again.
  */
 export function AccountScreen({ params }: { params: Screens['account'] }) {
-  const { status, role, problem, emailVerified, deleteAfter } = useSession();
-  const [steps, setSteps] = useState<ReadonlyArray<Step | undefined>>([params?.step]);
-  const go = (step: Step): void => setSteps((all) => [...all, step]);
-  const back = steps.length > 1 ? () => setSteps((all) => all.slice(0, -1)) : null;
+  const who = useSession();
+  const { problem } = who;
+  const [trail, setTrail] = useState<Trail>([params?.step]);
+  const go = (step: Step): void => setTrail(onward(who, trail, step));
+  const before = backward(who, trail);
+  const back = before && (() => setTrail(before));
   useEffect(() => {
     if (problem === 'importRefused') tellRefused();
   }, [problem]);
 
-  switch (page({ status, role, problem, emailVerified, deleteAfter }, steps.at(-1))) {
+  switch (page(who, trail.at(-1))) {
     case 'choose':
       return <Choose onStep={go} />;
     case 'register':
@@ -33,7 +35,7 @@ export function AccountScreen({ params }: { params: Screens['account'] }) {
     case 'letter':
       return <Letter back={back} onManage={() => go('manage')} />;
     case 'manage':
-      return <Manage back={back} onLetter={() => setSteps([undefined])} />;
+      return <Manage back={back} onLetter={() => go('letter')} />;
     case 'child':
       return <Child />;
     case 'again':

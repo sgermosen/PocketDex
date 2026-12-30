@@ -1,9 +1,10 @@
 import type { MemberInfo } from '@game/core';
 import type { Translator } from '@game/i18n';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { NetError } from '../../contracts/services.ts';
 import { services } from '../../services/index.ts';
 import { useSession } from '../../state/index.ts';
+import type { TextFieldHandle } from '../../ui/index.ts';
 import { Button, problemText, toast, useText, Words } from '../../ui/index.ts';
 import { farewellText, lastDayFrom } from './account.ts';
 import { Leaf, Lines, Paper, PasswordField } from './parts.tsx';
@@ -27,13 +28,16 @@ export function Leave({ kid, back, onGone }: LeaveProps) {
   const [password, setPassword] = useState('');
   const [problem, setProblem] = useState<{ error: unknown } | null>(null);
   const [busy, setBusy] = useState(false);
+  const field = useRef<TextFieldHandle>(null);
   const name = kid ? t.nickname(kid.nickname) : '';
   const tz = services.clock.tz();
   const what = farewellText(family, playerId);
   const fullDay = (day: string): string => t.date(day, 'full');
 
   async function go(): Promise<void> {
-    if (busy || !password) return;
+    if (busy) return;
+    // the field lies below the explanation, on a small phone outside of the screen: a pale button would not say what it waits for
+    if (!password) return field.current?.focus();
     setBusy(true);
     setProblem(null);
     const body = { password };
@@ -54,6 +58,8 @@ export function Leave({ kid, back, onGone }: LeaveProps) {
     } catch (error) {
       setPassword('');
       setProblem({ error });
+      // brings the field with the reason into view
+      field.current?.focus();
     } finally {
       setBusy(false);
     }
@@ -70,7 +76,6 @@ export function Leave({ kid, back, onGone }: LeaveProps) {
           kind="danger"
           size="big"
           wide
-          disabled={!password}
           busy={busy}
           onPress={() => void go()}
           testID="account-delete-now"
@@ -115,6 +120,7 @@ export function Leave({ kid, back, onGone }: LeaveProps) {
       <Paper>
         <Words color="soft">{t('account.leave.type')}</Words>
         <PasswordField
+          ref={field}
           kind="current"
           label={t('account.field.passwordAgain')}
           value={password}

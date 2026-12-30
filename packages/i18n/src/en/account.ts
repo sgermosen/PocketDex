@@ -43,6 +43,7 @@ export const account = {
     yearText: 'We look at it once and do not store it.',
     year: 'Year of birth',
     yearWrong: 'Four digits, please.',
+    yearNever: 'That year cannot be right. Have another look.',
     /** Page 3. */
     addressTitle: 'How do you sign in?',
     /** Page 4. */
@@ -67,6 +68,7 @@ export const account = {
       one: '{count} more sign and it is long enough.',
       other: '{count} more signs and it is long enough.',
     },
+    passwordLong: 'That is long enough.',
     show: 'Show the password',
     hide: 'Hide the password',
     /** Before something that cannot be undone. */
@@ -101,6 +103,7 @@ export const account = {
     go: 'Sign in',
     forgot: 'New password',
     forgotFirst: 'Write your address here first. Then we know where the letter has to go.',
+    forgotTitle: 'Look into your mail',
     /** The same words for every address, known or not. */
     forgotSent: 'If this address has an account, a letter is on its way. Its link works for one hour.',
     doneTitle: 'Welcome back, {name}!',
@@ -120,7 +123,7 @@ export const account = {
     children: 'Children',
     addChild: 'Add a child',
     addChildText: 'It gets its own chair at the table.',
-    noPhone: 'No phone yet',
+    noPhone: 'No phone at the table',
     phones: 'Phones',
     ios: 'iPhone',
     android: 'Android phone',
@@ -199,7 +202,7 @@ export const account = {
     doneText: 'The game waits in the family. A code of a grown-up brings it back.',
   },
   again: {
-    title: 'Not connected any more',
+    title: 'Your game is still here',
     text: 'This phone is not connected any more. Everything on it is still there.',
     adult: 'Sign in with the same address and go on.',
     kid: 'A new code of your grown-up brings it back to the table.',

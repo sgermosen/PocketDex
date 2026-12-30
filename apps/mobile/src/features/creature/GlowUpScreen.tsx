@@ -13,7 +13,6 @@ import { useGame } from '../../state/index.ts';
 import {
   Button,
   Card,
-  hush,
   realmColours,
   SPACE,
   say,
@@ -220,10 +219,7 @@ function Moment({
               size="big"
               wide
               feeling="success"
-              onPress={() => {
-                hush();
-                nav.back();
-              }}
+              onPress={nav.back}
               testID="glow-hello"
             />
           ) : null

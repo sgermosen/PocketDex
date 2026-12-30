@@ -248,26 +248,30 @@ export function Missing({ error, again }: { error: unknown; again(): void }) {
   );
 }
 
+const clearAway = (): void => void services.assets.discard(FILE).catch(() => undefined);
 /** Everything that we know, handed over as a file. It has the address and the days of the children in it, so it goes when this page is left. */
 function useExport(): { busy: boolean; run(): Promise<void> } {
   const t = useText();
   const [busy, setBusy] = useState(false);
-  const made = useRef(false);
-  useEffect(
-    () => () => {
-      if (!made.current) return;
-      made.current = false;
-      void services.assets.discard(FILE).catch(() => undefined);
-    },
-    [],
-  );
+  const open = useRef(true);
+  useEffect(() => {
+    open.current = true;
+    // also when it comes: an app that was closed over an open file could not clean up
+    clearAway();
+    return () => {
+      open.current = false;
+      clearAway();
+    };
+  }, []);
   async function run(): Promise<void> {
     if (busy || !(await askGrownUp())) return;
     setBusy(true);
     try {
       const everything = await services.net.call('GET /v1/account/export');
-      made.current = true;
+      // it takes a while, and somebody has left meanwhile: nobody would clean up behind them
+      if (!open.current) return;
       const file = await services.assets.temporary(FILE, asFile(everything));
+      if (!open.current) return clearAway();
       const shared = typeof file !== 'number' && (await services.device.shareFile(file.uri, 'application/json'));
       if (!shared)
         await tell({

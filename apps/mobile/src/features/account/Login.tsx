@@ -27,14 +27,15 @@ export function Login({ back, again, onRegister }: LoginProps) {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState<'login' | 'forgot' | null>(null);
   const [problem, setProblem] = useState<Problem>(null);
-  const [sent, setSent] = useState(false);
   const second = useRef<TextFieldHandle>(null);
   const replaces = hasFriends && !again;
   const words = problem && (typeof problem.say === 'string' ? t(problem.say) : problemText(t, problem.say.error));
 
+  /** Somebody tries again: what was said about the whole page makes room for the keyboard. */
+  const forgive = (): void => setProblem((now) => (now?.at === 'page' ? null : now));
+
   async function login(): Promise<void> {
     if (busy) return;
-    setSent(false);
     if (!emailLooksRight(email)) return setProblem({ at: 'email', say: 'account.field.emailWrong' });
     if (!password) return second.current?.focus();
     setBusy('login');
@@ -64,13 +65,19 @@ export function Login({ back, again, onRegister }: LoginProps) {
 
   async function forgot(): Promise<void> {
     if (busy) return;
-    setSent(false);
     if (!emailLooksRight(email)) return setProblem({ at: 'email', say: 'account.login.forgotFirst' });
     setBusy('forgot');
     setProblem(null);
     try {
       await services.net.call('POST /v1/auth/forgot', { body: { email: email.trim() } });
-      setSent(true);
+      setBusy(null);
+      // on a small phone everything that this page could say about it would stand outside of the screen
+      await tell({
+        title: t('account.login.forgotTitle'),
+        text: t('account.login.forgotSent'),
+        icon: 'envelope',
+        grownUp: true,
+      });
     } catch (error) {
       setProblem({ at: 'page', say: { error } });
     } finally {
@@ -85,15 +92,19 @@ export function Login({ back, again, onRegister }: LoginProps) {
       {...(replaces ? {} : { picture: <Host who="wick" />, heading: t('account.login.welcome') })}
       {...(again ? { text: t('account.login.sameAddress') } : {})}
       footer={
-        <Button
-          label={t('account.login.go')}
-          icon="lantern"
-          size="big"
-          wide
-          busy={busy === 'login'}
-          onPress={() => void login()}
-          testID="account-login"
-        />
+        <>
+          {/* beside the button that was touched: the upper end of the page may be far away */}
+          {problem?.at === 'page' ? <Note icon="sign-careful" text={words ?? ''} important /> : null}
+          <Button
+            label={t('account.login.go')}
+            icon="lantern"
+            size="big"
+            wide
+            busy={busy === 'login'}
+            onPress={() => void login()}
+            testID="account-login"
+          />
+        </>
       }
     >
       {replaces ? (
@@ -112,12 +123,13 @@ export function Login({ back, again, onRegister }: LoginProps) {
           />
         </Card>
       ) : null}
-      {problem?.at === 'page' ? <Note icon="sign-careful" text={words ?? ''} important /> : null}
-      {sent ? <Note icon="envelope" text={t('account.login.forgotSent')} important /> : null}
       <Paper>
         <AddressField
           value={email}
-          onChange={setEmail}
+          onChange={(text) => {
+            setEmail(text);
+            forgive();
+          }}
           problem={problem?.at === 'email' && !emailLooksRight(email) ? (words ?? undefined) : undefined}
           onSubmit={() => second.current?.focus()}
         />
@@ -125,7 +137,10 @@ export function Login({ back, again, onRegister }: LoginProps) {
           ref={second}
           kind="current"
           value={password}
-          onChange={setPassword}
+          onChange={(text) => {
+            setPassword(text);
+            forgive();
+          }}
           problem={problem?.at === 'password' && !password ? (words ?? undefined) : undefined}
           onSubmit={() => void login()}
         />
