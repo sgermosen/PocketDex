@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 01:42
 by: 2026-12-30-a
 needs: [T-021, T-054]
-files: [apps/mobile/src/features/saga/index.ts (new), apps/mobile/src/features/saga/SagaScreen.tsx (new), apps/mobile/src/features/saga/GlobeShelf.tsx (new), apps/mobile/src/features/saga/Path.tsx (new), apps/mobile/src/features/saga/StageScreen.tsx (new), apps/mobile/src/features/saga/path.ts (new), apps/mobile/src/features/saga/next-step.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/saga.ts, packages/i18n/src/es/saga.ts, apps/mobile/test/features/saga.test.ts (new), e2e/saga.spec.ts (new)]
+files: [apps/mobile/src/features/saga/index.ts (new), apps/mobile/src/features/saga/SagaScreen.tsx (new), apps/mobile/src/features/saga/GlobeShelf.tsx (new), apps/mobile/src/features/saga/Path.tsx (new), apps/mobile/src/features/saga/StageScreen.tsx (new), apps/mobile/src/features/saga/path.ts (new), apps/mobile/src/features/saga/next-step.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/saga.ts, packages/i18n/src/es/saga.ts, apps/mobile/test/features/saga.test.ts (new), apps/mobile/src/features/saga/one-touch.ts (new), e2e/saga.spec.ts (new), e2e/saga-people.spec.ts (new)]
 verify: npx vitest run --project mobile features/saga && npm run e2e -- saga
 parts: [screens/saga, screens/stage, texts/saga]
 ---
@@ -85,12 +85,17 @@ small reason, with an end that can be seen: twelve stops per globe.
 - [ ] `npm run check` is green
 
 ## Where it stands
-All eleven steps are built, both screens are registered, and somebody else can play it now.
-- **Works:** the shelf, the way, the big step, the postcard, the presents, the Lantern Key, all in both languages. `e2e/saga.spec.ts`: 10 of 10. Unit tests, `biome` and the types of the app are green. The pictures were
-  looked at on phone, small phone and tablet.
-- **Missing, because of others:** the garden (T-044) and "Cheer together" (`coop`) do not exist yet. Until then a feeding goal says "Let's go!" and the second button is left out. The test looks with
-  `nav.has` and presses both buttons as soon as the screens are there. Then tick the second line.
-- **Not ticked:** the third line. The stages use 13 of the 14 kinds of goals (`hatch` is in none), and each has its own picture (`.shots/saga/goals-*.png`), but no child has looked at them. The spool of thread for "let a
-  Brumigo grow" is the hardest to guess; it belongs to `ui/game/Goal.tsx`. The whole `npm run check` was not run here.
-- **Look at first:** `Path.tsx` on a phone lower than 640 points, where only one stop fits between shelf and button; and how the way moves on when a stage is cleared while its postcard lies open, which no test shows.
+All eleven steps are built, both screens are registered, and somebody who had not built them has played them.
+- **Works:** the shelf, the way, the big step, the postcard, the presents, the Lantern Key, all in both languages. `e2e/saga.spec.ts` (every state) and `e2e/saga-people.spec.ts` (five people) are the proof.
+- **Looked at by 2026-12-30-a:** played as somebody who drums, somebody in a hurry, a grandmother with large letters, somebody with a screen reader and a Spanish family without network. Repaired, each with a test:
+  - a second quick tap on a stop closed its postcard again (`ui/surfaces/Sheet.tsx`, now true for every sheet)
+  - drumming on "Open the present" closed the card and landed on the tab bar; drumming on "To Backyard Wilds" opened a story there; two fingers opened two screens (`one-touch.ts`)
+  - the reader of the screen heard the whole way first and the name of the globe near the end; now name, shelf, stop by stop with its friends, Mist, big step. It hears how many stars a card has
+  - "Quiltimoth is waiting for you" stood over the button "To the Cheer-Off" when the guardian had gone away again
+  - without letters: every goal, and the paper of a sleeping globe, is said after a touch; a card without a story says what there is to do when the family has everything read aloud
+  - with large letters the name of a stage was cut on the big button; two quick touches on the key asked twice
+  - to look at: things of the globe on every postcard, the glow of the last stop was cut off, the Mist began with a hard line, "let a Brumigo grow" shows a Brumigo and not only a spool
+- **Missing, because of T-043:** the garden. Until then a feeding goal says "Let's go!". "Cheer together" is left out until `coop` exists (T-052). `e2e/saga.spec.ts` looks with `nav.has` and presses the button by itself as soon as the screen is there. **Next step:** when T-043 is
+  done, run `npm run e2e -- saga`, tick the second line, run `npm run check` and say `done`.
+- **Not ticked:** the third line. The stages use 13 of the 14 kinds of goals (`hatch` is in none), and each has its own picture, but only the walks with real families (T-004) can tell whether a child understands them. The whole `npm run check` was not run here.
 - Nobody has seen it on a real phone. The Mist is only drawn while nothing lies above the journey: in the browser its drawing board broke when a story was closed.
