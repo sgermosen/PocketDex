@@ -91,10 +91,11 @@ The scanner for QR codes stays, it is used at the kitchen table. The hours are i
 | Saturday **1 June 2030** | Ring from North Africa to Japan, partial in Europe and Asia | 3:34:39 to 9:21:16 ([E](https://eclipsewise.com/solar/SEprime/2001-2100/SE2030Jun01Aprime.html), [M](https://moonblink.info/Eclipse/eclipse/2030_06_01)) | 3:30 to 9:30 |
 | Monday **25 November 2030** | Total in southern Africa and Australia | 4:16:41 to 9:24:01 ([E](https://eclipsewise.com/solar/SEprime/2001-2100/SE2030Nov25Tprime.html), [M](https://moonblink.info/Eclipse/eclipse/2030_11_25)) | 4:15 to 9:30 |
 
-The seconds are those of E, EclipseWise by Fred Espenak. M (Moonblink) and K (the Korean institute for astronomy, KASI) calculate for themselves and differ by less than half a minute. A calculation of our own found the same ten days
-and the same minutes. The pause is rounded outwards to a quarter of an hour. **Careful with Wikipedia:** its tables say "UTC", but the times are those of the astronomers (TD), 73 seconds later.
+The seconds are those of E, EclipseWise by Fred Espenak. M (Moonblink) and K (the Korean institute for astronomy, KASI) calculate for themselves and differ by less than twenty seconds. A calculation of our own found the same ten days
+and times within 45 seconds. The pause is rounded outwards to a quarter of an hour. **Careful with Wikipedia:** its tables say "UTC", but the times are those of the astronomers (TD), 73 seconds later.
 
-**The list ends with 2030, and an old app does not know a longer one.** Once a year somebody looks at it: [checklist, 9.9](RELEASE_CHECKLIST.md#9-outside). The first public test comes after 6 February 2027: then this day leaves the page for families.
+**The list ends with 2030, and an old app does not know a longer one.** Once a year somebody looks at it: [checklist, 9.9](RELEASE_CHECKLIST.md#9-outside). The first day lies before our first public test. If the app starts later,
+take this day out of the page for families.
 
 Only glasses with the mark ISO 12312-2 are safe ([American Astronomical Society](https://eclipse.aas.org/eye-safety/iso12312-2)). Sunglasses are not.
 

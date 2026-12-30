@@ -1,5 +1,5 @@
 /** A phone that is full keeps nothing any more. Whoever writes hears of it, and so does everybody who can help. */
-import { beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it } from 'vitest';
 import type { LocalStorage } from '../src/contracts/services.ts';
 import { noRoom, watched } from '../src/services/shared/room-left.ts';
 import { MemoryLocal } from './support/memory.ts';
@@ -7,6 +7,7 @@ import { MemoryLocal } from './support/memory.ts';
 let room: boolean;
 let local: LocalStorage;
 let told: number[];
+let stop: () => void;
 
 beforeEach(() => {
   const phone = new MemoryLocal();
@@ -20,8 +21,9 @@ beforeEach(() => {
     },
   });
   told = [];
-  noRoom.add((times) => void told.push(times));
+  stop = noRoom.add((times) => void told.push(times));
 });
+afterEach(() => stop());
 
 it('says how often in a row the same thing was refused, and whoever writes gets the reason', async () => {
   await local.set('game', 'yesterday');
