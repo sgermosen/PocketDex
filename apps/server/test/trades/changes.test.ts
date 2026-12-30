@@ -162,9 +162,21 @@ describe('time', () => {
     // leaving it is fine and changes nothing
     await good(leave(ada, id));
     expect(await statusOf(id, ada, ben)).toBe('expired');
-    // both are free for another table
+    // both are free for another table, and the same one for the same friend is a new table, too
     await good(leave(ben, (await good(offer(ben, ada, get))).id));
-    await good(leave(ada, (await good(offer(ada, ben, give))).id));
+    const again = await good(offer(ada, ben, give));
+    expect([again.id === id, again.status]).toEqual([false, 'open']);
+    await good(leave(ada, again.id));
+  });
+
+  it('tables that have gone to sleep take no room from new ones', async () => {
+    const { tradeDays, tradesOpen } = BALANCE.limits;
+    const many = await guests(world, ada, ...Array.from({ length: tradesOpen + 1 }, () => 'soxolo'));
+    for (const uid of many.slice(0, tradesOpen)) await good(offer(ada, ben, uid));
+    const another = many[tradesOpen]!;
+    expect((await offer(ada, ben, another)).error).toBe('busy');
+    world.clock.advance(tradeDays * DAY);
+    await good(leave(ada, (await good(offer(ada, ben, another))).id));
   });
 
   it('grown-ups have a week of their own, counted from the second nod', async () => {

@@ -17,6 +17,7 @@ import {
   SPACE,
   say,
   Tag,
+  toSay,
   useCrowded,
   useEdges,
   useText,
@@ -52,10 +53,14 @@ export function FirstPage({ species, onTalk }: FirstPageProps) {
   const sticker = narrow ? 72 : 104;
   const gap = narrow ? 6 : SPACE.medium;
 
+  const heard = t('encounter.card.heard', { name: species.name });
+  const closing = talked ? heard : species.askTogether;
+
   const quiet = useRef<() => void>(undefined);
-  const read = (): void => {
-    quiet.current = say({ text: `${species.moment} ${species.askTogether}`, language });
+  const speak = (...lines: string[]): void => {
+    quiet.current = say({ text: toSay(...lines), language });
   };
+  const read = (): void => speak(species.moment, closing);
   const first = useRef({ read, readAloud });
   useEffect(() => {
     const now = first.current;
@@ -83,12 +88,7 @@ export function FirstPage({ species, onTalk }: FirstPageProps) {
             {...scrolls}
           >
             <View style={styles.middle}>
-              <Tag
-                icon="tab-album"
-                label={t('encounter.card.newPage')}
-                colour={colours.honey}
-                lines={crowded ? 2 : 1}
-              />
+              <Tag icon="tab-album" label={t('encounter.card.newPage')} colour={colours.honey} lines={2} />
             </View>
             <View style={[styles.moment, crowded && styles.below, { gap: gap + SPACE.hair }]}>
               <Stuck after={STICK_MS} size={sticker}>
@@ -101,7 +101,7 @@ export function FirstPage({ species, onTalk }: FirstPageProps) {
             <Card look="felt" colour={species.tint[0]} stitched={false} style={styles.talk}>
               <Icon name={talked ? 'heart' : 'talk'} size={40} />
               <Words kind="strong" style={styles.words} onPress={read}>
-                {talked ? t('encounter.card.heard', { name: species.name }) : species.askTogether}
+                {closing}
               </Words>
             </Card>
             {talked ? null : (
@@ -113,6 +113,7 @@ export function FirstPage({ species, onTalk }: FirstPageProps) {
                 feeling={null}
                 onPress={() => {
                   setTalked(true);
+                  if (readAloud) speak(heard);
                   onTalk();
                 }}
                 testID="meeting-talked"

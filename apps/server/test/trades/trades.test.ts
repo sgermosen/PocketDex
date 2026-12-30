@@ -277,6 +277,19 @@ describe('a table', () => {
     await good(leave(ada!, (await good(offer(ada!, ben!, give))).id));
   });
 
+  it('is over with the first no: at that moment the other family is not asked any more', async () => {
+    const { id } = await nodded(world, ada!, ben!);
+    const asked = [...(await questionsOf(world, ada!)), ...(await questionsOf(world, ben!))];
+    const [mine, theirs] = asked.map(({ familyId }) => familyId);
+    expect(await noticesOf(world, () => sign(world, ada!, false))).toEqual([
+      { topic: 'approval', family: theirs },
+      { topic: 'trade', players: [ada!.id, ben!.id] },
+      { topic: 'approval', family: mine },
+    ]);
+    expect(await questionsOf(world, ben!)).toEqual([]);
+    expect(await statusOf(id, ada!, ben!)).toBe('cancelled');
+  });
+
   it('cannot even be written down half done, whatever the code above it does', async () => {
     const { id, get } = await shown(world, ada!, ben!);
     await good(nod(ada!, id, get));

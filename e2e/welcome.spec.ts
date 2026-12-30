@@ -10,6 +10,7 @@ import { complaints, THUMB, torn, unreachable } from './support/friendly.ts';
 import type { Game, Size } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
 import { drawRibbon, takeTime } from './support/meet.ts';
+import { listen as withEars } from './support/voice.ts';
 
 const known = (id: SpeciesId) => content.speciesById.get(id)!;
 const part = (game: Game, id: string): Locator => game.page.getByTestId(id).filter({ visible: true });
@@ -75,6 +76,7 @@ const atHome = (game: Game): Promise<void> =>
 
 test('a small child and a grown-up, from the dark attic to the two thumbs', async ({ game }) => {
   test.setTimeout(120_000);
+  const spoken = await withEars(game);
   await game.open({ as: 'new' });
   await expect(beat(game, 1)).toBeVisible();
   expect((await game.do((g) => g.diary())).music.filter(Boolean)).toEqual([]);
@@ -105,6 +107,17 @@ test('a small child and a grown-up, from the dark attic to the two thumbs', asyn
   await part(game, 'door-lets-go').click({ timeout: 20_000 });
   await game.at('handshake');
   await expect(game.text(/Two thumbs, please/)).toBeVisible();
+  const { moment, askTogether } = known('plumpo');
+  expect(await spoken()).toEqual(
+    expect.arrayContaining([
+      profile.nickname,
+      expect.stringContaining('How does it feel?'),
+      `${moment} ${askTogether}`,
+      'Plumpo heard every word.',
+      'Eyes up. Hand in hand at the street. Stand still to play.',
+      'Shall we go for a walk?',
+    ]),
+  );
   const { player: now, world } = await game.state();
   expect(now.creatures[now.buddy!]).toMatchObject({ speciesId: 'plumpo', origin: 'starter' });
   expect(now.album.plumpo).toMatchObject({ talked: true });

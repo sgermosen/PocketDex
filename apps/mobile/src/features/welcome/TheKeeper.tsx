@@ -1,6 +1,6 @@
 import type { AvatarLook, BodySize } from '@game/core';
 import { nickname } from '@game/core';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, ZoomIn } from 'react-native-reanimated';
 import { services } from '../../services/index.ts';
@@ -19,6 +19,7 @@ import {
   RibbonTitle,
   rollLook,
   SPACE,
+  say,
   TOUCH,
   useCrowded,
   useText,
@@ -48,7 +49,7 @@ export interface TheKeeperProps {
 /** Beat 3. The keeper stands on the table and changes with every touch. */
 export function TheKeeper({ draft, onChange, onDone, onFoot }: TheKeeperProps) {
   const t = useText();
-  const { calm, leftHanded } = useTheme();
+  const { calm, leftHanded, readAloud, language } = useTheme();
   const profile = useGame((g) => g.player.profile);
   const guest = useGame((g) => g.player.guest);
   const look = lookOf(profile, draft);
@@ -76,9 +77,14 @@ export function TheKeeper({ draft, onChange, onDone, onFoot }: TheKeeperProps) {
     change(rollLook(look, Math.random));
     setRolls(rolls + 1);
   };
+  const hush = useRef<() => void>(undefined);
+  useEffect(() => () => hush.current?.(), []);
   const rename = (): void => {
     services.audio.play('sticker-press');
-    onChange({ ...draft, name: nickname(Math.floor(Math.random() * 2 ** 31)) });
+    const next = nickname(Math.floor(Math.random() * 2 ** 31));
+    onChange({ ...draft, name: next });
+    // whoever cannot read wants to know who they are now
+    if (readAloud) hush.current = say({ text: t.nickname(next), language });
   };
   const done = (): void => {
     useGame.getState().run({ type: 'profile.update', patch: { avatar: look, nickname: name } });

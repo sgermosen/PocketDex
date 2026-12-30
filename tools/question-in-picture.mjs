@@ -66,7 +66,7 @@ const some = (from, to) => Array.from({ length: Math.ceil((to - from) / STEP) },
 
 /**
  * "card" = the question. "page" = paper up to the edge: a page of the family is open, and nobody was asked. "squeezed" = the question, but from the upper
- * to the lower edge of the phone: it has no room for its words then, and its last button hangs out below (LikeTheBrowser in apps/mobile/src/Root.tsx).
+ * to the lower edge of the phone: a button in it has taken all the room, and its words are gone (Layout in apps/mobile/src/ui/controls/Toy.tsx).
  */
 export function whatLiesThere({ width, height, at }) {
   const isPaper = (x, y) => at(x, y).every((colour, i) => Math.abs(colour - PAPER[i]) <= OFF);

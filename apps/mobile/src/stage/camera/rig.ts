@@ -11,10 +11,14 @@ export interface Limits {
   zoom: [near: number, far: number];
   /** Fingers turn the thing on the table instead of walking around it: light and background stay where they are. */
   table?: boolean;
+  /** Left alone, the camera goes back to its wish: what the screen has laid on the picture fits again. A thing on the table always turns back. */
+  returns?: boolean;
 }
 export const STILL: Limits = { yaw: 0, pitch: [0, 0], zoom: [1, 1] };
 
 const REST: Shot = { target: [0, 0.5, 0], yaw: 0, pitch: 10, distance: 4, fov: 40 };
+/** Seconds without a finger until somebody counts as gone. */
+const LEFT_ALONE_S = 5;
 
 export function createRig() {
   let goal: Shot = REST;
@@ -137,11 +141,13 @@ export function createRig() {
         bounded();
       }
       const share = ease(touching ? Math.min(halfLife, 0.05) : halfLife, dt);
-      if (limits.table) {
-        // left alone, it slowly shows its face again
-        if (untouched > 5) hand = { ...hand, yaw: hand.yaw - turnBetween(0, hand.yaw) * ease(0.5, dt) };
-        table = mix(table, -hand.yaw, ease(0.05, dt));
+      if (untouched > LEFT_ALONE_S && (limits.table || limits.returns)) {
+        // slowly: it shows its face again, and nobody is startled
+        const back = ease(calm ? 1 : 0.5, dt);
+        hand = { ...hand, yaw: hand.yaw - turnBetween(0, hand.yaw) * back };
+        if (limits.returns) hand = { ...hand, pitch: mix(hand.pitch, 0, back), zoom: hand.zoom ** (1 - back) };
       }
+      if (limits.table) table = mix(table, -hand.yaw, ease(0.05, dt));
       const to = wish();
       now = {
         target: mix3(now.target, to.target, share),

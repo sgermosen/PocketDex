@@ -73,5 +73,5 @@ fi
 # a painted sky is not enough: the app hides a broken 3D engine kindly (apps/mobile/src/nav/Backdrop.tsx)
 grep -q "Acquired sRGB framebuffer" smoke/logcat.txt || { echo "--- the 3D view got no surface"; exit 1; }
 grep -q "Status: ok" smoke/link.txt || { echo "--- the app does not open its own links: scheme in apps/mobile/app.config.ts"; exit 1; }
-[ "$asked" != badly ] || { echo "--- the app lays out by the habits of the phone and squeezes its questions: LikeTheBrowser in apps/mobile/src/Root.tsx"; exit 1; }
+[ "$asked" != badly ] || { echo "--- a button takes all the room there is and squeezes the question: Layout in apps/mobile/src/ui/controls/Toy.tsx"; exit 1; }
 [ "$asked" = yes ] || { echo "--- an invitation came in and no grown-up was asked: useInvitations in apps/mobile/src/nav/Screens.tsx"; exit 1; }

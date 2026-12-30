@@ -446,8 +446,8 @@ as arguments; icon names come from `../../ui/icons/names.ts`.
 ## 15. The flow in the browser
 
 The real app in headless Chromium against a real server with an empty database. `npm run e2e -- bag` runs the files with "bag" in their name, `-g "empty"` the tests with that title. Two runs at once: `E2E_PORT=30100 npm run e2e -- bag`.
-A phone lays out by the rules of this browser (`LikeTheBrowser` in `apps/mobile/src/Root.tsx`), so a page that is right in these pictures is right there, too. The real apps show it with `npm run look -- phone -g "screen-bag"` and `iphone`, once it has
-its line in `apps/mobile/src/debug/parade.ts`.
+A phone lays out like this browser with one exception: a box without a height of its own takes all the room there is as soon as something in it has `flexGrow` or `flex: 1`. Toys have taken care of that (`Layout` in `ui/controls/Toy.tsx`), in your own boxes nothing
+may grow that has no height given. The real apps show your page with `npm run look -- phone -g "screen-bag"` and `iphone`, once it has its line in `apps/mobile/src/debug/parade.ts`.
 
 ```ts
 // e2e/bag.spec.ts

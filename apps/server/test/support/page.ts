@@ -3,11 +3,13 @@
  * and behave in a real one: e2e/letters.spec.ts.
  */
 import { runInNewContext } from 'node:vm';
+import { PASSWORD_LENGTH } from '@game/core';
 
 class Element {
   textContent = '';
   className = '';
   value = '';
+  minLength = -1;
   lang = '';
   hidden = false;
   disabled = false;
@@ -39,6 +41,8 @@ export interface OpenPage {
   /** The address as the history of the browser keeps it. */
   address(): string;
   title(): string;
+  /** What went wrong, in red. */
+  problem(): string;
   buttons(): string[];
   /** Only what can be pressed: a form that is not shown is not there. */
   hasForm(): boolean;
@@ -63,6 +67,7 @@ export async function openPage(
   const find = document.querySelector.bind(document);
   const form = find('form');
   form.hidden = true;
+  if (kind === 'reset') form.querySelector('input').minLength = PASSWORD_LENGTH.min;
   document.querySelector = (selector) => (selector === 'form' && !withForm ? (null as never) : find(selector));
   const sent: OpenPage['sent'] = [];
   let address = `/link/${kind}${hash}`;
@@ -88,6 +93,7 @@ export async function openPage(
     sent,
     address: () => address,
     title: () => find('h1').textContent,
+    problem: () => find('#problem').textContent,
     buttons: () => buttons.children.map((button) => button.textContent),
     hasForm: () => withForm && !form.hidden,
     async press(label) {
