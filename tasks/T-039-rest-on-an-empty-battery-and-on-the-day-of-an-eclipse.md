@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: M
 area: app
-status: taken
-since: 2026-12-30 07:14
-by: 2026-12-30-a
+status: done
 needs: [T-031, T-032]
 files: [packages/core/src/eclipses.ts (new), packages/core/src/index.ts, packages/core/src/commands.ts, packages/core/src/balance.ts, packages/core/src/rules/guards.ts, packages/core/src/rules/outings.ts, packages/core/test/outings.test.ts, apps/mobile/src/contracts/services.ts, apps/mobile/src/services/phone/device.ts, apps/mobile/src/services/phone/battery.ts (new), apps/mobile/src/services/shared/battery.ts (new), apps/mobile/test/battery.test.ts (new), apps/mobile/src/stage/ar/entrance.ts, apps/mobile/src/stage/ar/room.ts, apps/mobile/src/stage/ar/useRealRoom.ts, apps/mobile/src/services/create.ts, apps/mobile/src/services/harness/battery.ts (new), apps/mobile/src/debug/controls.ts, apps/mobile/src/features/globe/*, apps/mobile/src/features/outing/Handshake.tsx, packages/i18n/src/en/common.ts, packages/i18n/src/es/common.ts, packages/i18n/src/en/home.ts, packages/i18n/src/es/home.ts, e2e/rest.spec.ts (new), docs/legal/SAFETY_CONCEPT.md, docs/COMPLIANCE.md, apps/mobile/src/state/battery.ts (new), apps/mobile/src/state/reminder.ts, apps/mobile/src/fx/reactions.ts, apps/mobile/src/services/harness/simulation.ts, apps/mobile/src/ui/icons/household.ts, docs/legal/RELEASE_CHECKLIST.md]
 verify: npx vitest run --project core outings && npx vitest run --project mobile features/globe && npm run e2e -- rest
@@ -65,10 +63,12 @@ eye, and it does not hurt when it happens. The page for families already promise
 - [x] e2e `rest`: `game.open({ at: '2027-08-02T10:00' })`: the globe says the sentence, no button starts a walk, everything else stays open. A walk with `g.battery(0.1)`: the sentence once, then the sign; plugged in: gone. The handshake with 10 percent
 - [x] Pictures of all four states in both languages, at `small` too, looked at
 - [x] The table of the safety concept names its sources, and `npm run legal` was run if a text for families has changed
-- [ ] `npm run check` is green
+- [x] `npm run check` is green
 
 ## Where it stands
 **Built, played by a second pair of eyes and repaired.** All nine browser tests `rest` are green on GitHub with the last version of the code, and so are `outing` and `reminder` there and `globe` on the machine here.
+
+**`npm run check`:** run 52719234825 on GitHub (commit `7c6933a`, with the last code of this task): types, lint, recipes, content and backlog are green, and 6198 tests. One was red and is not of this task: `apps/server/test/console/support-storm.test.ts` (T-079, being built), changed in `fec49bb` two minutes later.
 
 **Looked at by 2026-12-30-a:** what was wrong, and is repaired
 - **The largest letters on the smallest phone:** while the battery (or the evening) was being said, "Say hello" lay behind the shelf, and of the sentence about the sun only two lines could be read, not the one about the glasses. Now the globe says one thing there: `tight` in `GlobeScreen.tsx` and `Edges.tsx`. The test with the largest letters measures both
