@@ -134,7 +134,7 @@ export const species = inRealm('cozy-hollow', 1, [
       trick: ['notes', 'Creaky Song'],
     },
     {
-      id: 'boogentle', name: 'Boogentle', tint: ['#8f78cc', '#e9bd84'],
+      id: 'boogentle', name: 'Boogentle', tint: ['#f0935f', '#e9bd84'],
       moment: 'Born when a child told the thing in the wardrobe: "You can stay, but you have to be nice."',
       mischief: 'Says "Boo", then "Sorry, was that too loud?"',
       gift: 'Sits next to your bed and is afraid with you, until nobody is.',
@@ -353,7 +353,7 @@ export const species = inRealm('cozy-hollow', 1, [
     trick: ['petals', 'Tuck and Fold'],
   }),
   ...single({ element: 'sweet', mood: 'grumpy', seal: 'circle', treat: 'cinnamon-star', ring: 2, daypart: 'dawn', build: 'sturdy' }, {
-    id: 'cinnamonk', name: 'Cinnamonk', tint: ['#b8733a', '#f3d9b0'], rarity: 'rare',
+    id: 'cinnamonk', name: 'Cinnamonk', tint: ['#5b8fb0', '#f3d9b0'], rarity: 'rare',
     moment: 'Born from the smell that wakes up the whole house, one nose after the other.',
     mischief: 'Says "patience" and then eats the middle first.',
     gift: 'Breathes in slowly, breathes out cinnamon.',
@@ -371,7 +371,7 @@ export const species = inRealm('cozy-hollow', 1, [
     trick: ['float', 'Patchwork Wings'],
   }),
   ...legend({ element: 'dream', mood: 'sleepy', seal: 'wave', treat: 'warm-milk', daypart: 'night', build: 'bright' }, {
-    id: 'hushabye', name: 'Hushabye', tint: ['#e79c8c', '#ffe9a8'],
+    id: 'hushabye', name: 'Hushabye', tint: ['#b57f55', '#ffe9a8'],
     moment: 'Born from the very first lullaby. Nobody remembers the words, everybody remembers the voice.',
     mischief: 'Hums half a song and falls asleep before the end.',
     gift: 'Yawns, and new stars come out.',

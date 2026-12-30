@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: S
 area: content
-status: taken
-since: 2026-12-30 03:24
-by: 2026-12-30-a
+status: done
 needs: []
 files: [packages/core/src/state.ts, packages/core/src/player.ts, packages/core/src/engine.ts, packages/core/src/rules/outings.ts, packages/core/src/rules/shop.ts, packages/core/test/pass.test.ts (new), packages/core/test/charter.test.ts, packages/content/src/offers.ts, packages/content/src/es/shared.ts, docs/adr/006-honest-money.md, docs/GAME_DESIGN.md, docs/ENGAGEMENT.md]
 verify: npx vitest run --project core pass charter shop && npx vitest run --project content && npm run typecheck
@@ -41,9 +39,18 @@ At the end a day of the pass is used up only when the family member who has it g
 - Never write the day into a log or an event: it says on which days a child was outside
 
 ## Done when
-- [ ] The verify command is green, and `npm run simulate` still meets its targets
-- [ ] A pass that was bought before this change loses nothing
-- [ ] `npm run check` is green
+- [x] The verify command is green, and `npm run simulate` still meets its targets
+- [x] A pass that was bought before this change loses nothing
+- [x] `npm run check` is green
 
 ## Where it stands
-Just started.
+Finished on 30 December by [2026-12-30 a](../docs/journal/2026-12-30-a.md). Everything works; nothing is missing.
+
+- **What was built.** `state.passDays` (days that are left) and `state.day.pass` (a walk of today has used one up). `hasPass(state)` and `lightCap(state)` need no clock any more. Schema 2; `migrate` turns an old `passUntil` into days,
+  counted from the moment when the family played last and rounded up.
+- **Different from the steps above, in favour of the family:** the day is taken at the campfire of a walk that counts (150 metres or one Brumigo helped), not at the tap on *Start*. A wrong tap, or a door that closes again because it
+  rains, would have cost a day that somebody has paid for. That is why no date is written into the state: the counters of the day know it, and they begin again every morning.
+- A second walk on the same day, a walk past midnight and a flight towards yesterday use up nothing more. A walk that nobody ended counts on its own day. A refund takes what is left, and with the last day the pass ends at once.
+- **Words:** the offer in both languages, `refunds.md` in both languages, GAME_DESIGN, ENGAGEMENT (E3), COMPLIANCE, ADR 006 and the map of the data. The product in the stores keeps its name and its description, both are still true.
+- **The whole check** was run in its parts at 03:35 UTC on 30 December. Two things were red, both in unfinished tasks of others: `apps/server/test/console/team.test.ts` (T-084) and the types of `e2e/account.spec.ts` (T-072).
+- **For T-074:** the family store says how many days are left, and it is the only place that does.

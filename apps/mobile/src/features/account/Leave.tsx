@@ -5,7 +5,7 @@ import { NetError } from '../../contracts/services.ts';
 import { services } from '../../services/index.ts';
 import { useSession } from '../../state/index.ts';
 import { Button, problemText, toast, useText, Words } from '../../ui/index.ts';
-import { dayOf, farewellText, lastDayFrom } from './account.ts';
+import { farewellText, lastDayFrom } from './account.ts';
 import { Leaf, Lines, Paper, PasswordField } from './parts.tsx';
 
 const whyNot = (t: Translator, error: unknown): string =>
@@ -42,12 +42,8 @@ export function Leave({ kid, back, onGone }: LeaveProps) {
         await services.net.call('DELETE /v1/family/players/:id', { params: { id: kid.playerId }, body });
         toast({ text: t('account.leave.goneChild', { name }), icon: 'account', key: 'account' });
       } else {
-        const { deleteAfter } = await services.net.call('DELETE /v1/account', { body });
-        toast({
-          text: t('account.manage.ends', { date: fullDay(dayOf(deleteAfter, tz)) }),
-          icon: 'calendar',
-          key: 'account',
-        });
+        // the date stands on top of the page that comes next
+        await services.net.call('DELETE /v1/account', { body });
       }
       // the server has done it. Without a connection in this moment the page learns it a little later
       await useSession

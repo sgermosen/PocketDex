@@ -2,7 +2,9 @@
   "id": "escargogo",
   "name": "Escargogo",
   "memory": "Somebody shouted Go! And then we had all the time in the world.",
-  "pal": { "a": "#c4d94a", "b": "#3fa7a0", "c": "#fff3dc", "r": "#f0603f", "s": "#dfe8ee", "k": "#2f4a56" },
+  "pal": {
+    "a": "#c4d94a", "b": "#3fa7a0", "c": "#fff3dc", "r": "#f0603f", "s": "#dfe8ee", "k": "#2f4a56", "p": "#ee8a5c"
+  },
   "mat": "satin",
   "yaw": -14,
   "life": { "speed": 0.8 },
@@ -17,11 +19,6 @@
       "r": [0.24, 0.23, 0.22, 0.21, 0.18, 0.1, 0.035]
     },
     {
-      "id": "stripe", "shape": "tube", "nv": 24,
-      "path": [[-0.42, 0.3, 0.4], [-0.16, 0.24, 0.35], [0.2, 0.22, 0.235], [0.6, 0.2, 0.05], [0.94, 0.12, -0.2]],
-      "r": [0.03, 0.055, 0.06, 0.05, 0.02], "asp": [1, 0.4], "up": [0.3, 0.1, 1], "c": "r"
-    },
-    {
       "id": "house", "at": [0.24, 0.77, -0.06], "rot": [0, 8, 10], "move": ["sway", 2, 0.4],
       "parts": [
         {
@@ -30,19 +27,23 @@
           "paint": [{ "p": "stripes", "c": "c", "n": 1, "w": 0.2, "shift": 0.86 }]
         },
         {
-          "id": "flag", "at": [0.12, 0.42, -0.02], "rot": [0, 0, -16],
+          "id": "case", "at": [0, 0.5, 0.02], "rot": [0, 0, -6],
           "parts": [
             {
-              "use": "flag", "at": [0, 0, 0], "size": [0.36, 0.24], "pole": 0.42, "side": 1, "c": "c", "poleC": "k",
-              "paint": [{ "p": "checks", "c": "k", "nu": 5, "nv": 3 }]
+              "shape": "ball", "sq": [5, 4], "r": [0.27, 0.17, 0.13], "at": [0, 0.14, 0], "c": ["r-4", "r+8"],
+              "mat": "gloss"
+            },
+            {
+              "mirror": true, "shape": "ring", "R": [0.175, 0.135], "r": 0.02, "asp": [0.6, 1.5], "rot": [0, 0, 90],
+              "at": [0.14, 0.14, 0], "c": "c", "mat": "cloth", "nu": 16, "nv": 6
+            },
+            {
+              "shape": "tube", "path": [[-0.09, 0.29, 0], [-0.07, 0.38, 0], [0.07, 0.38, 0], [0.09, 0.29, 0]],
+              "r": 0.026, "c": "k", "mat": "gloss", "nu": 8, "nv": 10
             }
           ]
         }
       ]
-    },
-    {
-      "id": "band", "shape": "ring", "at": [-0.68, 0.97, 0.3], "rot": [-8, 0, 3], "R": [0.35, 0.315], "r": 0.05,
-      "asp": [0.6, 1.1], "c": "r", "mat": "cloth", "bone": "head", "nu": 30, "nv": 7
     },
     {
       "id": "feelerGo", "at": [-0.84, 1.05, 0.3], "move": ["sway", 5, 0.6],
@@ -72,15 +73,21 @@
         [0.72, 0.025, 0.56], [0.98, 0.025, 0.62]
       ],
       "r": 0.08
+    },
+    {
+      "id": "scarf", "shape": "ring", "bone": "body", "at": [-0.6, 0.46, 0.24], "rot": [0, 0, 14], "R": [0.29, 0.28],
+      "r": 0.075, "c": ["r", "r+6"], "mat": "knit", "nu": 26, "nv": 8
+    },
+    {
+      "id": "scarfEnd", "bone": "body", "shape": "tube",
+      "path": [[-0.42, 0.44, 0.46], [-0.3, 0.34, 0.5], [-0.24, 0.2, 0.46]], "r": [0.07, 0.08, 0.085], "asp": [1, 0.45],
+      "up": [0, 0, 1], "c": "r", "mat": "knit", "bands": [[0.7, 0.85, "c"]], "nu": 12, "nv": 10
     }
   ],
   "face": {
     "x": -0.68, "y": 0.73, "gap": 0.42,
-    "eye": {
-      "kind": "round", "size": 0.185, "ink": "#2f3a1c", "glow": "#56c7bd",
-      "shape": { "look": [-0.25, 0], "brow": true }
-    },
-    "mouth": "shy", "happy": "laugh", "mouthY": -0.155, "mouthSize": 0.09, "blush": "#f0906a"
+    "eye": { "kind": "round", "size": 0.185, "ink": "#2f3a1c", "glow": "#56c7bd", "shape": { "look": [-0.25, 0] } },
+    "mouth": "smile", "happy": "laugh", "mouthY": -0.155, "mouthSize": 0.12, "blush": "#f0906a"
   },
   "pose": { "head": [0, 0, 5] }
 }

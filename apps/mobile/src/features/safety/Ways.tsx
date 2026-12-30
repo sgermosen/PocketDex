@@ -2,7 +2,8 @@ import type { WalkMode } from '@game/core';
 import { services } from '../../services/index.ts';
 import { useSession } from '../../state/index.ts';
 import type { IconName } from '../../ui/index.ts';
-import { ask, feel, problemText, toast, useText } from '../../ui/index.ts';
+import { feel, problemText, toast, useText } from '../../ui/index.ts';
+import { askOnce } from './ask-once.ts';
 import type { PlayerRulesProps } from './PlayerRules.tsx';
 import { Group, SwitchRule } from './Rule.tsx';
 import { allModes, isChild } from './rules.ts';
@@ -29,7 +30,7 @@ export function Ways({ rules, player, own, change }: PlayerRulesProps) {
   async function setLiveMap(on: boolean): Promise<void> {
     if (on && !confirmed) return no(problemText(t, 'emailUnverified'));
     if (on && own && (await services.location.request()) !== 'granted') {
-      const open = await ask({
+      const open = await askOnce({
         title: t('rules.ways.noPlace'),
         text: t('rules.ways.noPlaceText'),
         icon: 'live-map',

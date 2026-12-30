@@ -304,7 +304,7 @@ export const species = inRealm('backyard-wilds', 41, [
     {
       id: 'pitooey', name: 'Pitooey', tint: ['#d62f49', '#74ad47'], rarity: 'uncommon',
       moment: 'Born the day grandma won the cherry-stone spitting contest by the length of a garden table.',
-      mischief: 'Fills one cheek, looks at you, and waits for you to laugh first.',
+      mischief: 'Puffs up its cheeks, looks at you, and waits for you to laugh first.',
       gift: 'Remembers exactly where it landed. Something is going to grow there.',
       askTogether: 'Which silly contest would you win?',
       trick: ['confetti', 'World Record'],

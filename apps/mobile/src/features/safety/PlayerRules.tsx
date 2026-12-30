@@ -5,7 +5,7 @@ import { Segmented, useText } from '../../ui/index.ts';
 import { QuietHours } from './QuietHours.tsx';
 import { Group, Rule, SlidingRule, SwitchRule } from './Rule.tsx';
 import type { Patch } from './rule-book.ts';
-import { minuteSteps, minutesOnFoot, OUTING_STEPS, placeOf, SIZE_STEPS } from './rules.ts';
+import { minuteSteps, minutesOnFoot, OUTING_STEPS, placeOf, SIZE_STEPS, saidTime } from './rules.ts';
 import { Ways } from './Ways.tsx';
 
 export interface Player extends PersonToPick {
@@ -46,8 +46,9 @@ function Time({ rules, player, change }: PartProps) {
         place={placeOf(days, rules.dailyMinutes)}
         format={(minutes) => (minutes ? t.minutes(minutes) : t('rules.time.dayNone'))}
         sentence={(minutes) =>
-          minutes ? t('rules.time.dayText', { time: t.minutes(minutes) }) : t('rules.time.dayNoneText')
+          minutes ? t('rules.time.dayText', { time: saidTime(minutes, t) }) : t('rules.time.dayNoneText')
         }
+        spoken={(minutes) => (minutes ? saidTime(minutes, t) : t('rules.time.dayNone'))}
         onChange={change && ((dailyMinutes) => change({ dailyMinutes }))}
         testID="rule-day"
       />
@@ -59,8 +60,12 @@ function Time({ rules, player, change }: PartProps) {
         place={placeOf(OUTING_STEPS, rules.outingMinutes)}
         format={t.minutes}
         sentence={(minutes) =>
-          t('rules.time.outingText', { time: t.minutes(minutes), more: t.minutes(BALANCE.limits.outingExtendMinutes) })
+          t('rules.time.outingText', {
+            time: saidTime(minutes, t),
+            more: saidTime(BALANCE.limits.outingExtendMinutes, t),
+          })
         }
+        spoken={(minutes) => saidTime(minutes, t)}
         onChange={change && ((outingMinutes) => change({ outingMinutes }))}
         testID="rule-outing"
       />

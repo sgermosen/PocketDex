@@ -28,7 +28,7 @@ import { readClock, useNow } from './use-now.ts';
  */
 export function Guests({ params: { item } }: { params: { item: ItemDef } }) {
   const t = useText();
-  const low = useWindowDimensions().width < 360;
+  const { width, fontScale } = useWindowDimensions();
   const player = useGame((g) => g.player);
   const content = useGame((g) => g.content);
   const { clock, look } = useNow();
@@ -38,6 +38,8 @@ export function Guests({ params: { item } }: { params: { item: ItemDef } }) {
   if (step.do === 'choose') seen.current = step.guests;
   const guests = seen.current.flatMap((id) => content.speciesById.get(id) ?? []);
   const [wish, setWish] = useState<SpeciesId | null>(null);
+  /** Side by side, or below each other where a long name would have to shrink. */
+  const below = width < 360 || fontScale > 1.15 || guests.some(({ name }) => name.length > 12);
   const chosen = guests.find(({ id }) => id === wish);
   const sent = useRef(false);
 
@@ -78,15 +80,22 @@ export function Guests({ params: { item } }: { params: { item: ItemDef } }) {
               testID="invite"
             />
           ) : (
-            <Words kind="strong" align="center" color="soft">
-              {t('bag.guests.touch')}
-            </Words>
+            <View style={styles.hint}>
+              <Icon name="pointing-hand" size={36} />
+              <Words kind="strong" color="soft" style={styles.shrinks}>
+                {t('bag.guests.touch')}
+              </Words>
+            </View>
           )}
         </View>
       }
       testID="guests"
     >
-      <View style={styles.row} accessibilityRole="radiogroup" accessibilityLabel={t('bag.whoComes')}>
+      <View
+        style={[styles.guests, !below && styles.row]}
+        accessibilityRole="radiogroup"
+        accessibilityLabel={t('bag.whoComes')}
+      >
         {guests.map((species) => {
           const friend = (player.album[species.id]?.purified ?? 0) > 0;
           const note = friend ? t('bag.guests.friend') : t('common.count.pages', { count: 1 });
@@ -96,19 +105,26 @@ export function Guests({ params: { item } }: { params: { item: ItemDef } }) {
               label={`${species.name}, ${note}`}
               selected={species.id === wish}
               round={ROUND.large}
-              style={styles.guest}
+              style={below ? styles.low : styles.high}
               onPress={() => setWish(species.id)}
               testID={`guest-${species.id}`}
             >
-              <Portrait species={species} size={low ? 74 : 92} element />
-              <Words kind="strong" align="center" lines={1} style={styles.name}>
-                {species.name}
-              </Words>
-              <View style={styles.note}>
-                <Icon name={friend ? 'heart' : 'tab-album'} size={24} />
-                <Words kind="label" align="center" lines={2}>
-                  {note}
+              <Portrait species={species} size={below ? 70 : 92} element />
+              <View style={below ? styles.beside : styles.under}>
+                <Words
+                  kind={below ? 'heading' : 'strong'}
+                  align={below ? 'left' : 'center'}
+                  lines={1}
+                  style={styles.name}
+                >
+                  {species.name}
                 </Words>
+                <View style={[styles.note, !below && styles.noteUnder]}>
+                  <Icon name={friend ? 'heart' : 'tab-album'} size={24} />
+                  <Words kind="label" align={below ? 'left' : 'center'} lines={2} style={styles.shrinks}>
+                    {note}
+                  </Words>
+                </View>
               </View>
             </Plate>
           );
@@ -124,17 +140,29 @@ export function Guests({ params: { item } }: { params: { item: ItemDef } }) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: SPACE.small, alignItems: 'stretch', paddingTop: SPACE.small },
-  guest: {
+  guests: { gap: SPACE.small, paddingTop: SPACE.small },
+  row: { flexDirection: 'row', alignItems: 'stretch' },
+  high: {
     flex: 1,
     justifyContent: 'flex-start',
-    gap: SPACE.tiny,
+    gap: SPACE.small,
     paddingVertical: SPACE.medium,
     paddingHorizontal: SPACE.tiny,
   },
+  low: {
+    flexDirection: 'row',
+    gap: SPACE.normal,
+    paddingVertical: SPACE.small,
+    paddingHorizontal: SPACE.medium,
+  },
+  beside: { flex: 1, gap: SPACE.hair },
+  under: { alignSelf: 'stretch', gap: SPACE.tiny },
   name: { alignSelf: 'stretch' },
-  note: { alignItems: 'center', gap: SPACE.hair },
-  free: { alignItems: 'center' },
+  note: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  noteUnder: { flexDirection: 'column', gap: SPACE.hair },
+  shrinks: { flexShrink: 1 },
+  free: { flexDirection: 'row', justifyContent: 'center' },
+  hint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
   // the sheet does not jump when somebody is chosen
   next: { minHeight: TOUCH_BIG, justifyContent: 'center' },
 });

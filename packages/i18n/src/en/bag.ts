@@ -13,7 +13,7 @@ export const bag = {
   /** Helpers at work. Never how long: a ribbon shows it, and nothing is lost when it ends. */
   running: {
     helps: '{name} is helping you',
-    rests: 'Goes on with your next walk',
+    rests: 'It goes on with your next walk.',
   },
   /** The one big button. */
   use: 'Use',

@@ -23,7 +23,7 @@ Está en Familia → Personas adultas → Tienda familiar. Los menores no ven pr
 | | Qué es | Qué no es |
 |---|---|---|
 | **Ropa y accesorios** | Un traje, un farol o una mochila | No cambian nada en el juego |
-| **Pase Guardafarol, 30 días** | En el farol caben diez puntos más de Luz, hay páginas doradas en el álbum y un farol dorado que se queda contigo | Termina solo a los 30 días. La Luz se sigue ganando al caminar |
+| **Pase Guardafarol, 30 días** | En el farol caben diez puntos más de Luz, hay páginas doradas en el álbum y un farol dorado que se queda contigo | Dura 30 días con paseo, y los días en casa no cuentan. Nunca se renueva. La Luz se sigue ganando al caminar |
 | **Paquete para días de lluvia** | Cinco viajes en nube y dos llaves del farol para los días en que no se puede salir | Dos viajes al día como máximo. Un viaje a la semana es gratis para todo el mundo |
 | **Apoyo al proyecto** | Un gorro, un lazo y un globo que dicen gracias | No cambia nada en el juego |
 

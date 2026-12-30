@@ -77,7 +77,7 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 | **Names of creatures**, free text up to 14 characters | `creatures[].nickname` | Fun | C / P | Profile | Own family, support. **Must never reach another family:** G23 |
 | Level, coins, things, clothes, garden | `xp`, `level`, `wallet`, `light`, `bag`, `wardrobe`, `pots`, `seedBox` | The game | C / P | Profile | Own, support. The level: also friends |
 | Album, charms, story, quests, walking goal, Family Trail | `album`, `charms`, `realm`, `realms`, `quests`, `walkGoal`, `trail` | The game | C / P | Profile | Own, support. What everybody did for the running family quest: own family |
-| What is running now | `encounter`, `trails`, `personal`, `walkWell`, `chime`, `boosts`, `finder`, `outing`, `passUntil` | Go on after a break | C / P | Minutes to days | Own, support |
+| What is running now | `encounter`, `trails`, `personal`, `walkWell`, `chime`, `boosts`, `finder`, `outing`, `passDays` | Go on after a break | C / P | Minutes to days | Own, support |
 | Used map numbers | `claims`: opaque numbers with an end time | Nobody meets the same creature twice | C / P | Minutes to hours | Support, as numbers without a place |
 | "How does it feel?" answered, talks, walks together | `stats.feelingsAsked`, `feelingsRight`, `talks`, `together` | Rewards and the family report. Only counts, never an answer | C / P | Profile | Parents, support |
 | Rules of the parents: minutes, quiet hours, **size** of the globe, ways of walking, handshake, trading | `safety` | Protect the child | C | Profile | Family, support |

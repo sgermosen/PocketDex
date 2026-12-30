@@ -5,13 +5,26 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { nav } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
 import type { IconName } from '../../ui/index.ts';
-import { Button, Card, colours, Icon, Portrait, ProgressRibbon, ROUND, SPACE, useText, Words } from '../../ui/index.ts';
+import {
+  Button,
+  Card,
+  colours,
+  Icon,
+  Portrait,
+  ProgressRibbon,
+  ROUND,
+  SPACE,
+  TOUCH,
+  TOUCH_BIG,
+  useText,
+  Words,
+} from '../../ui/index.ts';
 import { PictureSentence } from './PictureSentence.tsx';
 import { Picture, useNameOf } from './Pockets.tsx';
 import type { Thing } from './pockets.ts';
 import type { Step, Why } from './use.ts';
 
-/** On a lower phone the words of the description are smaller, so that the pockets above can still be seen. */
+/** On a lower phone words and pictures are smaller, so that the pockets above can still be seen. */
 const LOW = 640;
 
 const WHY: Record<Why, IconName> = {
@@ -73,14 +86,18 @@ export function Chosen({ thing, step, did, onUse, onDrum }: ChosenProps) {
             <Picture thing={thing} size={low ? 52 : 64} />
           </View>
           <View style={styles.words}>
-            <Words kind="heading">{nameOf(thing)}</Words>
+            <Words kind={low ? 'strong' : 'heading'} accessibilityRole="header">
+              {nameOf(thing)}
+            </Words>
             <View style={styles.does}>
               <PictureSentence thing={thing} />
               {thing.item?.kind === 'light' ? <Lantern /> : null}
             </View>
           </View>
         </View>
-        <Words kind={low ? 'label' : 'body'}>{aboutOf(thing)}</Words>
+        <View style={low ? undefined : styles.about}>
+          <Words kind={low ? 'label' : 'body'}>{aboutOf(thing)}</Words>
+        </View>
       </Card>
       {did ? (
         // who drums on the button meets this line instead, and as long as somebody drums it stays
@@ -173,10 +190,17 @@ function Next({ thing, step, onUse }: Pick<ChosenProps, 'thing' | 'step' | 'onUs
 /** The friendly line that stands where the button would be. Always honey: nothing in here is a warning. */
 function Line({ icon, text, did }: { icon: IconName; text?: string; did?: Did }) {
   const t = useText();
+  const low = useWindowDimensions().height < LOW;
   return (
-    <Card look="felt" colour={colours.honey} stitched={false} style={styles.kind} testID={did ? 'did' : 'why'}>
-      <Icon name={icon} size={34} color={did ? colours.good : colours.ink} />
-      <Words kind="strong" style={styles.words}>
+    <Card
+      look="felt"
+      colour={colours.honey}
+      stitched={false}
+      style={[styles.kind, low && styles.kindLow]}
+      testID={did ? 'did' : 'why'}
+    >
+      <Icon name={icon} size={low ? 28 : 34} color={did ? colours.good : colours.ink} />
+      <Words kind={low ? 'label' : 'strong'} style={styles.words}>
         {did ? t(`bag.did.${did}`) : text}
       </Words>
     </Card>
@@ -205,6 +229,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: SPACE.medium,
     paddingVertical: SPACE.small,
-    minHeight: 56,
+    // as high as the button: nothing moves under the finger when one takes the place of the other
+    minHeight: TOUCH_BIG,
   },
+  kindLow: { minHeight: TOUCH, paddingVertical: 6 },
+  // two lines for everything, so that the pockets stay where they are when another thing is picked up
+  about: { minHeight: 48 },
 });

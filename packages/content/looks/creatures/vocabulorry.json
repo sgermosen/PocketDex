@@ -42,28 +42,19 @@
       ]
     },
     {
-      "id": "screen", "shape": "slab", "out": "rect", "radius": 0.12, "size": [0.78, 0.44], "depth": 0.08,
-      "bevel": 0.03, "at": [0, 0.87, 0.575], "rot": [-7, 0, 0], "c": ["w-6", "w+16"], "side": "c", "mat": "ceramic"
+      "id": "screen", "shape": "slab", "out": "rect", "radius": 0.12, "size": [0.76, 0.33], "depth": 0.08,
+      "bevel": 0.03, "at": [0, 0.95, 0.555], "rot": [-7, 0, 0], "c": ["w-6", "w+16"], "side": "c", "mat": "ceramic"
     },
     {
-      "id": "frame", "shape": "loop", "out": "rect", "radius": 0.12, "size": [0.8, 0.46], "r": 0.028,
-      "at": [0, 0.87, 0.6], "rot": [-7, 0, 0], "c": "c", "mat": "gloss"
-    },
-    { "use": "headlight", "r": 0.085, "x": 0.33, "y": 0.36, "c": "#d5dae2", "light": "#fff0b8" },
-    {
-      "id": "grille", "mirror": false, "bone": "body",
-      "parts": [
-        { "shape": "ball", "r": [0.17, 0.02, 0.02], "sq": 3, "at": [0, 0.4, 0.625], "c": "d", "nu": 18, "nv": 7 },
-        { "shape": "ball", "r": [0.17, 0.02, 0.02], "sq": 3, "at": [0, 0.345, 0.625], "c": "d", "nu": 18, "nv": 7 },
-        { "shape": "ball", "r": [0.17, 0.02, 0.02], "sq": 3, "at": [0, 0.29, 0.625], "c": "d", "nu": 18, "nv": 7 }
-      ]
+      "id": "frame", "shape": "loop", "out": "rect", "radius": 0.12, "size": [0.78, 0.35], "r": 0.028,
+      "at": [0, 0.95, 0.58], "rot": [-7, 0, 0], "c": "c", "mat": "gloss"
     },
     {
       "id": "bumper", "shape": "tube", "path": [[-0.47, 0.17, 0.56], [0, 0.15, 0.66], [0.47, 0.17, 0.56]], "r": 0.055,
       "c": "e", "mat": "wood"
     },
     {
-      "id": "wiperR", "at": [0.09, 0.655, 0.665], "rot": [-7, 0, -72], "move": ["sway", 9, 0.5],
+      "id": "wiperR", "at": [0.09, 0.79, 0.64], "rot": [-7, 0, -72], "move": ["sway", 9, 0.5],
       "parts": [
         {
           "shape": "tube", "path": [[0, 0, 0], [0, 0.2, 0.012]], "r": [0.022, 0.024], "c": "e", "mat": "wood", "nu": 8
@@ -79,7 +70,7 @@
       ]
     },
     {
-      "id": "wiperL", "at": [-0.09, 0.655, 0.665], "rot": [-7, 0, 72], "move": ["sway", 9, 0.5],
+      "id": "wiperL", "at": [-0.09, 0.79, 0.64], "rot": [-7, 0, 72], "move": ["sway", 9, 0.5],
       "parts": [
         {
           "shape": "tube", "path": [[0, 0, 0], [0, 0.2, 0.012]], "r": [0.022, 0.024], "c": "e", "mat": "wood", "nu": 8
@@ -133,12 +124,17 @@
     {
       "use": "boot", "id": "lostBoot", "mirror": false, "at": [-0.27, 1.1, 0.26], "rot": [0, -38, 4], "size": 0.8,
       "c": "r", "sole": "r-26", "lip": "r+14", "bone": "body"
+    },
+    {
+      "id": "lamp", "mirror": true, "shape": "lathe", "at": [0.235, 0.55, 0.55], "rot": [84, 0, 0],
+      "prof": [[0, 0], [0.17, 0, 0.03], [0.185, 0.06, 0.03], [0.15, 0.1, 0.03], [0, 0.115]], "c": "c", "mat": "gloss",
+      "bands": [[0.3, 0.62, "#d5dae2"]], "nu": 26
     }
   ],
   "face": {
-    "on": ["screen", "body"], "y": 0.89, "gap": 0.38,
-    "eye": { "kind": "round", "size": 0.155, "ink": "#3a2a48", "glow": "#ffa93c" }, "mouth": "smile", "happy": "laugh",
-    "sad": "chatter", "mouthY": -0.37, "mouthSize": 0.11, "blush": "#ff9a5c", "blushX": 0.33, "blushY": -0.36,
+    "on": ["lamp", "body"], "y": 0.55, "gap": 0.47,
+    "eye": { "kind": "round", "size": 0.17, "ink": "#3a2a48", "glow": "#ffa93c" }, "mouth": "smile", "happy": "laugh",
+    "sad": "chatter", "mouthY": -0.2, "mouthSize": 0.13, "blush": "#ff9a5c", "blushX": 0.4, "blushY": -0.17,
     "blushSize": 0.07
   },
   "pose": { "body": [0, 0, 5] },

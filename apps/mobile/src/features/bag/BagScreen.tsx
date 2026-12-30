@@ -147,7 +147,6 @@ export function BagScreen({ params }: { params: Screens['bag'] }) {
           />
         ) : null
       }
-      testID="bag"
     >
       <Helpers running={running} />
       {pockets.length > 0 ? (

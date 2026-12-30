@@ -17,6 +17,7 @@ import {
   quarterFrom,
   quietLabel,
   SIZE_STEPS,
+  saidTime,
 } from '../../src/features/safety/rules.ts';
 
 const kid = defaultSafety('kid');
@@ -65,6 +66,22 @@ describe('the steps of the controls', () => {
     expect(placeOf(steps, 0)).toBe(steps.length - 1);
     // a child without a limit, from an older game: the bead stands at the end
     expect(placeOf(minuteSteps('kid'), 0)).toBe(15);
+  });
+
+  it('are said as people say them', () => {
+    const [en, es] = [createTranslator('en'), createTranslator('es')];
+    expect([15, 60, 75, 120, 225].map((minutes) => saidTime(minutes, en))).toEqual([
+      '15 minutes',
+      '1 hour',
+      '1 hour and 15 minutes',
+      '2 hours',
+      '3 hours and 45 minutes',
+    ]);
+    expect([25, 60, 90].map((minutes) => saidTime(minutes, es))).toEqual([
+      '25 minutos',
+      '1 hora',
+      '1 hora y 30 minutos',
+    ]);
   });
 
   it('say how far that is on foot', () => {
