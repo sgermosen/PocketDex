@@ -7,7 +7,7 @@ import { lightString } from '../clay/camp.ts';
 import { mushrooms } from '../clay/garden.ts';
 import { SOLID } from '../clay/kit.ts';
 import { paint } from '../look/materials.ts';
-import { useSpriteMaterial } from '../look/sprite-materials.ts';
+import { spriteMaterial, useSprites } from '../look/sprite-materials.ts';
 import type { V3 } from '../math.ts';
 import { useQuality } from '../use-quality.ts';
 import { MUSHROOMS } from './garden-places.ts';
@@ -29,8 +29,9 @@ const FLAT = { rotation: [-90, 0, 0] as V3, shadowCastingBitMask: 0, ignoreEvent
 /** `evening` 0 = by day the lamps are only pretty, 1 = they are the light of the garden. */
 export function GardenLights({ evening }: { evening: number }) {
   const { level } = useQuality();
-  const halo = useSpriteMaterial('glow', '#ffb45e', 'shine');
-  const pool = useSpriteMaterial('glow', '#ffe09a', 'shine');
+  const sprites = useSprites(['glow']);
+  const halo = sprites && spriteMaterial('glow', '#ffb45e', 'shine');
+  const pool = sprites && spriteMaterial('glow', '#ffe09a', 'shine');
   const lit = evening > 0;
   useEffect(() => paint('lamp', 'stage_lamp', [0.42 + 0.55 * evening, 0.03 * evening, 0, 0]), [evening]);
   return (

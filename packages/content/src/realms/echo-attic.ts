@@ -499,7 +499,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'ea-09', title: 'Faces in the Lake', kind: 'album',
-      goals: [{ kind: 'discover', count: 4 }],
+      goals: [{ kind: 'discover', count: 2 }, { kind: 'purify', count: 3 }],
       bonus: [{ kind: 'purify', count: 1, rarity: 'rare' }, { kind: 'ribbon', count: 2, seal: 'heart' }],
       intro: [
         { speaker: 'wick', face: 'surprised', text: 'The lake is full of photos! Somebody down there laughs exactly like you!' },

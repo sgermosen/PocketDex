@@ -4,7 +4,7 @@
  */
 import { Viro3DSceneNavigator, ViroTelemetry } from '@reactvision/react-viro';
 import type { ComponentProps, ComponentRef, RefObject } from 'react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import { useStore } from 'zustand';
 import { RealRoom } from './ar/RealRoom.tsx';
@@ -14,7 +14,7 @@ import { rig } from './camera/rig.ts';
 import { keepGoing } from './clock.ts';
 import { director } from './director.ts';
 import { Fingers } from './Fingers.tsx';
-import { registerMaterials, useMaterialsKnown } from './look/materials.ts';
+import { engineName, heard, registerMaterials } from './look/materials.ts';
 import { loop } from './loop.ts';
 import { setPictureRefs } from './picture';
 import { Root } from './Root.tsx';
@@ -24,6 +24,7 @@ import { useCalm, useQuality } from './use-quality.ts';
 // both must happen before the first view of the engine is created
 ViroTelemetry.setEnabled(false);
 registerMaterials();
+const knowsOurs = (): boolean => heard.knows(engineName('sky'));
 
 const FIRST_SCENE = { scene: Root } as unknown as ComponentProps<typeof Viro3DSceneNavigator>['initialScene'];
 /** Only the test harness reads this. */
@@ -39,8 +40,8 @@ export function Stage({ covered = false }: StageProps) {
   const navigator = useRef<unknown>(null);
   const quality = useQuality();
   const calm = useCalm();
-  const known = useMaterialsKnown();
-  const engine = useStore(director.store, (state) => (known ? state.engine : 'none'));
+  const engine = useStore(director.store, (state) => state.engine);
+  const painted = useSyncExternalStore(heard.onChange, knowsOurs, knowsOurs);
 
   useEffect(() => {
     setPictureRefs({ view, navigator });
@@ -68,7 +69,7 @@ export function Stage({ covered = false }: StageProps) {
           screenStore.setState(cameraNow.screen);
         }}
       >
-        {engine === 'stage' ? (
+        {engine === 'stage' && painted ? (
           <Viro3DSceneNavigator
             ref={navigator as RefObject<Viro3DSceneNavigator | null>}
             style={styles.fill}

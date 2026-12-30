@@ -4,6 +4,7 @@ import { DEFAULT_AVATAR } from '@game/core';
 import { writeGlb } from '@game/glb';
 import { describe, expect, it } from 'vitest';
 import { keeperFigure } from '../../src/stage/keeper/keeper.ts';
+import { J } from '../../src/stage/keeper/moves.ts';
 
 const bytes = (equipped: Parameters<typeof keeperFigure>[0]['equipped'], avatar = DEFAULT_AVATAR) =>
   Buffer.from(writeGlb(keeperFigure({ avatar, equipped }))).toString('base64');
@@ -23,5 +24,31 @@ describe('the keeper wears', () => {
 
   it('something from every slot that has models', () => {
     expect(new Set(worn.map((c) => c.slot))).toEqual(new Set(['hat', 'outfit', 'pack', 'lantern']));
+  });
+
+  it('a rainbow on the lantern with all of its colours, not only the first two', () => {
+    const rainbow = rawContent.cosmetics.find((c) => c.id === 'ribbon-rainbow')!.style.colors!;
+    const tied = (ribbon: readonly string[]) =>
+      Buffer.from(writeGlb(keeperFigure({ avatar: DEFAULT_AVATAR, equipped: {}, ribbon }))).toString('base64');
+    expect(tied(rainbow)).not.toBe(tied(rainbow.slice(0, 2)));
+  });
+
+  it('nothing that makes it too heavy for a small phone', () => {
+    const triangles = (equipped: Record<string, string>) =>
+      keeperFigure({ avatar: DEFAULT_AVATAR, equipped })
+        .meshes.flatMap((mesh) => mesh.parts)
+        .reduce((sum, part) => sum + part.indices.length / 3, 0);
+    const without = triangles({});
+    for (const { id, slot } of worn) expect(triangles({ [slot]: id }) - without, id).toBeLessThan(12_000);
+  });
+
+  it('clothes that stay above the shoes: nothing sewn on hangs below the hem', () => {
+    // in the air beside the feet there may only be shoes and the lantern
+    for (const outfit of worn.filter((c) => c.slot === 'outfit').map((c) => c.id)) {
+      const figure = keeperFigure({ avatar: DEFAULT_AVATAR, equipped: { outfit } });
+      for (const { positions, joints } of figure.meshes.flatMap((mesh) => mesh.parts))
+        for (let v = 0; v < positions.length / 3; v++)
+          if (joints![v * 4] === J.body) expect(positions[v * 3 + 1]!, outfit).toBeGreaterThan(0.06);
+    }
   });
 });

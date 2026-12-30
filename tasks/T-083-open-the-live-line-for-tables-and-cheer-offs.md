@@ -105,9 +105,9 @@ win); `notices.onGap`; the chapter "The open line" in `apps/server/README.md`; A
 
 And two small ones: a notice could arrive between `ready` and `party` (now `Line.seated`), and on a slow machine the real timer looked at the clock in the middle of a test (`startLineWorld` switches it off, one
 test proves that it runs). `storm.test.ts` got a second phone of one player and a database that answers slowly.
-- **Tried, and it held:** forged, old and repeated `auth`; `coop.begin` and moves twice from two phones; friends and codes that belong to others; a win while the process stops; pings without reading the answers
-  (`ws` cuts after 60). `book`, `isBooked` and `familiesMayMeet` were read line by line: nothing to change. No message takes the id of another player, so there is none to guess.
-- 8 storms of 400 to 2,000 waves in memory and 500 waves on PostgreSQL 16 told the same story everywhere. All 849 tests of the server ran in one go: only tests of this folder failed, because of the real timer; since
+- **Tried, and it held:** forged, old and repeated `auth`; `coop.begin` and moves twice from two phones; friends and codes that belong to others; a win while the process stops. Only read, not tried:
+  somebody who sends pings of the protocol and never reads the answers is cut off by `ws` after 60. `book`, `isBooked` and `familiesMayMeet` were read line by line: nothing to change. No message takes the id of another player, so there is none to guess.
+- A dozen storms of 400 to 2,000 waves in memory and 500 waves on PostgreSQL 16 told the same story everywhere. All 849 tests of the server ran in one go: only tests of this folder failed, because of the real timer; since
   then the folder is green, also with eight busy loops beside it.
 
 **Not in the list of files above:** `docs/legal/DATA_MAP.md`, part E, belongs to T-080 and still says that playing on several phones is not built. Its row says "One Cheer-Off ... until it ends"; true is: a table is in memory until the last

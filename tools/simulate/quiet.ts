@@ -26,11 +26,12 @@ export const weeksWithoutPage = (d: Diary): number =>
     (from) => d.pages[from + 7] !== undefined && d.pages[from + 7] === (d.pages[from] ?? 0),
   ).length;
 
-/** "3 (at most 2)": how many of the families know such a day, and how often the unluckiest one has it. */
+/** "3 of 20, up to 2 times": how many of the families know such a day, and how often the unluckiest one has it. */
 function known(families: readonly Played[], count: (d: Diary) => number): string {
   const times = families.map((f) => count(f.diary));
   const some = times.filter(Boolean).length;
-  return some ? `${some} of ${times.length}, at most ${Math.max(...times)} times` : 'nobody';
+  const most = Math.max(...times);
+  return some ? `${some} of ${times.length}, ${most > 1 ? `up to ${most} times` : 'once'}` : 'nobody';
 }
 
 export const QUIET_HEAD = [

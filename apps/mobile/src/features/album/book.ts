@@ -125,6 +125,18 @@ export function openAt(sides: readonly Side[], realm: RealmId, wished = false): 
   return places.find((at) => at >= 0) ?? 0;
 }
 
+/** A page by its name: page numbers of the whole book change when a globe wakes up. */
+export interface Place {
+  id: RealmId;
+  number: number;
+}
+/** The same page in a book that was bound again. null = there is none. */
+export function placeIn(sides: readonly Side[], place: Place | null): number | null {
+  if (!place) return null;
+  const at = sides.findIndex(({ chapter, number }) => chapter.id === place.id && number === place.number);
+  return at >= 0 ? at : null;
+}
+
 /** The models that this chapter needs. Of the festivals only those that were met or are on: the others would fill the phone for nothing. */
 export function packsOf({ id, readable, leaves }: Chapter, running: readonly EventId[]): string[] {
   if (!readable) return [];

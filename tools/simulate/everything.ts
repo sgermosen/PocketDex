@@ -6,8 +6,10 @@ import {
   buttonsLeft,
   dayOf,
   firstTry,
+  longestStage,
   median,
   metMore,
+  mostTries,
   percent,
   share,
   show,
@@ -31,6 +33,11 @@ const COMPARED_ON = 30;
 const COMPARED_TIMES = 3;
 const COMPARED = new Set<string>([DRY_TWIN, ...Object.entries(FREE_TWIN).flat()]);
 
+/** So many children of each kind go all the way: enough to see a wall that stops one of them. */
+const ON_THE_ROAD = 12;
+
+const dayName = (day: number): string => (Number.isFinite(day) ? `day ${show(day)}` : 'not yet');
+
 function habitTable(families: readonly Played[], twins: readonly Played[], days: number): string {
   const of = (habit: string) => families.filter((f) => f.habit === habit);
   const middle = (own: readonly Played[], value: (d: Played['diary']) => number): string =>
@@ -53,8 +60,8 @@ function habitTable(families: readonly Played[], twins: readonly Played[], days:
       show(median(outside.map((o) => o.minutes))),
       middle(own, (d) => d.pages[7] ?? 0),
       middle(own, (d) => d.pages.at(-1) ?? 0),
-      `day ${show(median(dayOf(own, globes[0]!)))}`,
-      `day ${show(median(dayOf(own, globes[1] ?? '')))}`,
+      dayName(median(dayOf(own, globes[0]!))),
+      dayName(median(dayOf(own, globes[1] ?? ''))),
       `outing ${middle(own, (d) => d.firstGlowUp ?? Number.POSITIVE_INFINITY)}`,
       share(buttonsLeft(own, days)),
       share(firstTry(own)),
@@ -66,22 +73,33 @@ function habitTable(families: readonly Played[], twins: readonly Played[], days:
 }
 
 function roadTable(roads: readonly Played[]): string {
-  const rows = LONG_ROADS.flatMap(({ id, title }) =>
-    roads
-      .filter((f) => f.habit === id)
-      .map((f) => {
-        const [stage = '-', tries = 0] = Object.entries(f.diary.tries).sort((a, b) => b[1] - a[1])[0] ?? [];
-        const days = globes.map((g) => `day ${show(dayOf([f], g)[0]!)}`);
-        return [title, ...days, String(f.diary.pages.at(-1)), `${tries} (${stage})`];
-      }),
-  );
-  return table(['Child', ...globes.map((_, i) => `Globe ${i + 1}`), 'Pages', 'Most tries'], rows);
+  const rows = LONG_ROADS.map(({ id, title }) => {
+    const own = roads.filter((f) => f.habit === id);
+    const [longest, tries] = [longestStage(own), mostTries(own)];
+    return [
+      title,
+      ...globes.map((g) => dayName(median(dayOf(own, g)))),
+      show(median(own.map((f) => f.diary.pages.at(-1) ?? 0))),
+      `${show(longest.value)} (${longest.stage})`,
+      `${tries.value} (${tries.stage})`,
+    ];
+  });
+  const head = [
+    'The middle child',
+    ...globes.map((_, i) => `Globe ${i + 1}`),
+    'Pages',
+    'Longest stage',
+    'Most tries of all',
+  ];
+  return table(head, rows);
 }
 
 /** true when no target is missed. */
 export async function everything(count: number, days: number, threads: number): Promise<boolean> {
   const jobs: Job[] = [
-    ...LONG_ROADS.map((habit) => ({ habit, number: 1, days: 400, untilFree: globes })),
+    ...LONG_ROADS.flatMap((habit) =>
+      Array.from({ length: ON_THE_ROAD }, (_, number) => ({ habit, number, days: 400, untilFree: globes })),
+    ),
     ...HABITS.flatMap((habit) =>
       Array.from({ length: count * (COMPARED.has(habit.id) ? COMPARED_TIMES : 1) }, (_, number) => ({
         habit,
@@ -101,7 +119,7 @@ export async function everything(count: number, days: number, threads: number): 
   console.log(`\nWhat the middle family does not show. How many know such a day:`);
   const quiet = HABITS.map(({ id, title }) => [title, ...quietRow(families.filter((f) => f.habit === id))]);
   console.log(table(['Habit', ...QUIET_HEAD], quiet));
-  console.log('\nEvery day until all globes are free, without paying:');
+  console.log(`\nEvery day until all globes are free, without paying, ${ON_THE_ROAD} children of each kind:`);
   console.log(roadTable(roads));
 
   const results = targets({ families, twins, roads, days, globes, lostPages: pagesWithoutAWay(content) });

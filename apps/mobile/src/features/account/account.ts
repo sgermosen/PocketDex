@@ -1,0 +1,106 @@
+/** What the pages of the family account ask before they show something. Without React, so that a test can go through all of it. */
+import type { DeviceSession, FamilyInfo, MemberInfo } from '@game/core';
+import { DAY, dayKey, PASSWORD_LENGTH } from '@game/core';
+import type { Translator } from '@game/i18n';
+import { utf8ToBytes } from '@noble/hashes/utils.js';
+import type { LegalBlock, LegalWord } from '../../contracts/legal.ts';
+import type { SessionStore } from '../../contracts/state.ts';
+
+export type Step = 'register' | 'login' | 'manage';
+export type AccountPage = 'choose' | 'register' | 'login' | 'letter' | 'manage' | 'child' | 'again';
+export type Who = Pick<SessionStore, 'status' | 'role' | 'problem' | 'emailVerified'> &
+  Partial<Pick<SessionStore, 'deleteAfter'>>;
+
+/** Which page is right for whoever holds this phone. `step` is what they have asked for, and it counts only where it is possible. */
+export function page({ status, role, problem, emailVerified, deleteAfter }: Who, step?: Step): AccountPage {
+  if (status === 'guest') return step === 'register' || step === 'login' ? step : 'choose';
+  // somebody whose session is over signs in again. A child has no password: the code of a grown-up brings it back
+  if (problem === 'expired') return role === 'adult' && step === 'login' ? 'login' : 'again';
+  if (role === 'kid') return 'child';
+  // whoever is about to leave, or is paused, looks for the account and not for a letter
+  if (emailVerified || step === 'manage' || problem === 'suspended' || deleteAfter) return 'manage';
+  return 'letter';
+}
+
+// ---------------------------------------------------------------- what people type
+
+/** The oldest year that the server takes for a person. */
+const OLDEST = 119;
+/** Only whether it can be a year of birth. Nothing here says which years are the right ones: that would be a hint. */
+export function yearOk(text: string, now: number): boolean {
+  if (!/^\d{4}$/.test(text.trim())) return false;
+  const age = new Date(now).getUTCFullYear() - Number(text);
+  return age >= 0 && age <= OLDEST;
+}
+
+/** How many signs are still missing. 0 = long enough. Nobody has to think about capitals and digits: longer is better than complicated. */
+export const passwordNote = (text: string): number => Math.max(0, PASSWORD_LENGTH.min - text.length);
+
+/** Catches a forgotten "@" and a missing end. Whether somebody reads it shows only the letter. */
+export const emailLooksRight = (text: string): boolean => /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(text.trim());
+
+const FAMILY_NAME = /^[\p{L}\p{M}\p{N}\p{Emoji_Presentation} '’.,&!-]+$/u;
+export const FAMILY_NAME_LENGTH = 30;
+/** The name as the server will keep it. null = it would not take this one. */
+export function familyName(typed: string): string | null {
+  const name = typed.normalize('NFC').replace(/\s+/g, ' ').trim();
+  return name.length > 0 && name.length <= FAMILY_NAME_LENGTH && FAMILY_NAME.test(name) ? name : null;
+}
+
+/**
+ * The sentence with the empty box. The names of both texts stand in the middle of it, and every language has its own order.
+ * <LegalText> draws the box and, below it, the two ways to read them.
+ */
+export function agreement(t: Translator): readonly LegalBlock[] {
+  const words: LegalWord[] = t('account.terms.box', { terms: '<terms>', privacy: '<privacy>' })
+    .split(/(<\w+>)/)
+    .filter(Boolean)
+    .map((text) =>
+      text === '<terms>'
+        ? { text: t('account.terms.terms'), document: 'terms-of-use' }
+        : text === '<privacy>'
+          ? { text: t('account.terms.privacy'), document: 'privacy-notice' }
+          : { text },
+    );
+  return [{ kind: 'list', style: 'boxes', items: [words] }];
+}
+
+// ---------------------------------------------------------------- the phones of the family
+
+export interface PhonesOfOne {
+  member: MemberInfo;
+  phones: readonly DeviceSession[];
+}
+/** Person by person. Whoever holds this phone comes first, and this phone is the first of theirs; the others as they sit at the table. */
+export function phonesOf(sessions: readonly DeviceSession[], members: readonly MemberInfo[]): PhonesOfOne[] {
+  const mine = sessions.find((one) => one.current)?.playerId;
+  const newest = (a: DeviceSession, b: DeviceSession): number =>
+    Number(b.current) - Number(a.current) || b.lastDay.localeCompare(a.lastDay) || b.createdAt - a.createdAt;
+  return members
+    .map((member) => ({ member, phones: sessions.filter((one) => one.playerId === member.playerId).sort(newest) }))
+    .filter(({ phones }) => phones.length > 0)
+    .sort((a, b) => Number(b.member.playerId === mine) - Number(a.member.playerId === mine));
+}
+
+// ---------------------------------------------------------------- leaving
+
+/** The last grown-up takes the whole family along. With another one it is only the own part, and the words name the condition for it. */
+export const farewellText = (family: FamilyInfo | null, me: string | null): 'family' | 'me' =>
+  family?.members.some((one) => one.role === 'adult' && one.playerId !== me) ? 'me' : 'family';
+
+/** So long the server waits before it deletes a grown-up: GRACE_MS in apps/server/src/services/farewell.ts. */
+const DAYS_TO_THINK = 14;
+interface Clock {
+  now: number;
+  tz: number;
+}
+/** The day on which everything would be gone. */
+export const lastDayFrom = ({ now, tz }: Clock): string => dayKey({ now: now + DAYS_TO_THINK * DAY, tz });
+export const dayOf = (at: number, tz: number): string => dayKey({ now: at, tz });
+
+// ---------------------------------------------------------------- what we have
+
+/** One name for every export, so that the next one takes the place of the last one. */
+export const FILE = 'family.json';
+/** For people, who will open it in an editor. */
+export const asFile = (everything: object): Uint8Array => utf8ToBytes(`${JSON.stringify(everything, null, 2)}\n`);

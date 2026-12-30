@@ -475,7 +475,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'sl-07', title: 'Behind the Gold Windows', kind: 'album',
-      goals: [{ kind: 'discover', count: 4 }],
+      goals: [{ kind: 'discover', count: 2 }, { kind: 'purify', count: 3 }],
       bonus: [{ kind: 'purify', count: 2, ring: 2 }, { kind: 'ribbon', count: 2, seal: 'infinity' }],
       intro: [{ speaker: 'wick', face: 'happy', text: 'Every gold window is somebody’s kitchen. That one has pancakes. I am not looking. I am only glowing.' }],
       rewards: [{ type: 'item', id: 'looking-glass', qty: 1 }, { type: 'thread', amount: 160 }],

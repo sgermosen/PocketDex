@@ -79,3 +79,10 @@ Steps 1 to 4 are done. Runs so far:
 **What a code means:** `apps/mobile/src/nav/stumbles.ts` makes it from the message. The console of the phone has the line `Stumble DRW6X in start: …`, on GitHub it is in the log of "Start it once".
 
 Next: read the pictures of the iPhone in the run of the next commit with `[native]` (`2-first-page.png`, `3-later.png`): the lantern has to be there. Then the three probes go, the number of the run goes into the journal, and the task is done. If Apple machines stay booked, push again at another time of the day; the owner can also set the repository variable `IOS_RUNNER` to `macos-26-intel`.
+
+**Seen from outside** (2026-12-30-a, 02:45 UTC, pictures of run 52657292233, both jobs green):
+- iPhone: the lantern is there, but its glow and the moonlight are grey sheets over half of the picture. Cause and repair are in T-176 (a sheet overtakes its own material on the main thread), please say `done` only after a run that has it.
+  Worth a line in `ios-smoke.sh`, next to the one with "Stumble": fail when `smoke/game.txt` contains `Unknown Material Name`, because nothing else notices it
+- iPhone: walls and planks have holes, one sees the plain background through them. Only surfaces that reach beyond the edge of the picture are like that. Probably the software renderer of the simulator; T-005 has to look at a real phone
+- Android: beams, glow and dust of the attic are missing in `3-later.png` (compare with `.shots/stage/title-dark.en.png`), and the log cannot say why, because `head -260` ends before the attic is built. Please print what matters separately:
+  `grep -iE "not registered yet|could not draw|could not make|Could not download|unable to load" smoke/logcat.txt | sort | uniq -c | head -40 || true`

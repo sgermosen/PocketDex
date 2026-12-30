@@ -8,7 +8,7 @@ import type { HabitId } from '../../packages/content/test/family/index.ts';
 import { HABITS, LONG_ROADS } from '../../packages/content/test/family/index.ts';
 import type { Played } from '../simulate/family-worker.ts';
 import { play } from '../simulate/family-worker.ts';
-import { quantile } from '../simulate/numbers.ts';
+import { longestStage, mostTries, quantile } from '../simulate/numbers.ts';
 import { lonely, nothingNew, quietRow, weeksWithoutPage } from '../simulate/quiet.ts';
 import { table } from '../simulate/table.ts';
 import type { Report } from '../simulate/targets.ts';
@@ -68,12 +68,13 @@ function report(
 }
 const missed = (r: Report): string[] => targets(r).flatMap((t) => (t.met ? [] : [t.measure]));
 const LITTLE = 'A four-year-old, Cheer-Offs won at the first try';
+const WALL = 'No wall on the way: outings for a stage, tries for a guest';
 const helped = (n: number) => (d: Diary) => void d.outings.forEach((o) => (o.helped = n));
 
 describe('the targets of the simulator', () => {
-  it('are twelve, and met by families as the design wants them', () => {
+  it('are thirteen, and met by families as the design wants them', () => {
     expect(targets(report()).filter((t) => !t.met)).toEqual([]);
-    expect(targets(report())).toHaveLength(12);
+    expect(targets(report())).toHaveLength(13);
   });
 
   it.each<[string, Report]>([
@@ -92,6 +93,8 @@ describe('the targets of the simulator', () => {
     [LITTLE, report({ little: (d) => void (d.tries = { a: 3, b: 2, c: 1 }) })],
     [LITTLE, report({ little: (d) => void (d.tries['h'] = 4) })],
     ['A free player finishes all 2 globes', report({ roads: (d) => void delete d.globes['two'] })],
+    [WALL, report({ roads: (d) => void (d.stages = { a: 1, b: 5, c: 6 }) })],
+    [WALL, report({ roads: (d) => void (d.tries['h'] = 7) })],
     ['Album pages that need money', report({}, { lostPages: ['somebody'] })],
     ['Paying family after 30 days, encounters: same days and weather', report({ 'rainy-rides': helped(7) })],
     ['Paying family after 30 days, team: same days, dry weather', report({ pass: (d) => void (d.strength[30] = 220) })],
@@ -122,7 +125,7 @@ describe('what a median hides', () => {
     const alone = child('three', 1);
     alone.diary.outings[4]!.helped = 0;
     expect(lonely(alone.diary)).toBe(1);
-    expect(quietRow([child('three', 0), alone])[0]).toBe('1 of 2, at most 1 times');
+    expect(quietRow([child('three', 0), alone])[0]).toBe('1 of 2, once');
     // whoever only says good night to a freed guardian was not on an outing
     expect(lonely(diary((d) => Object.assign(d.outings[4]!, { helped: 0, kind: 'visit' })))).toBe(0);
   });
@@ -159,6 +162,17 @@ describe('the simulator', () => {
     expect(quantile([1, 2, 3], 1)).toBe(3);
     expect(quantile([], 0.5)).toBeNaN();
     expect(quantile([1, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY], 0.5)).toBe(Number.POSITIVE_INFINITY);
+  });
+
+  it('knows the stage that keeps the middle child longest, and the guest that somebody asked most often', () => {
+    const slow = child('road-little', 1);
+    const quick = child('road-little', 2);
+    slow.diary.stages = { one: 2, two: 9, three: 10 };
+    quick.diary.stages = { one: 4, two: 5, three: 7 };
+    slow.diary.tries = { one: 4 };
+    expect(longestStage([slow, quick])).toEqual({ stage: 'two', value: 4 });
+    expect(mostTries([slow, quick])).toEqual({ stage: 'one', value: 4 });
+    expect([longestStage([]), mostTries([])]).toEqual(Array(2).fill({ stage: '-', value: 0 }));
   });
 
   it('writes a table that people can read', () => {

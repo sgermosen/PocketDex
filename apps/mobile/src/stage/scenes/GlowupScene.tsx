@@ -17,7 +17,7 @@ import { GATHER_S, gather } from '../effects/ways.ts';
 import { Air } from '../look/Air.tsx';
 import { paint } from '../look/materials.ts';
 import { miniature } from '../look/moods.ts';
-import { useSpriteMaterial } from '../look/sprite-materials.ts';
+import { spriteMaterial, useSprites } from '../look/sprite-materials.ts';
 import { Weather } from '../look/Weather.tsx';
 import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
@@ -170,7 +170,8 @@ export function GlowupScene({ scene }: { scene: Extract<StageScene, { kind: 'glo
     [show, hero, oldSize, newSize, orb, tall],
   );
 
-  const light = useSpriteMaterial('glow', '#fff0c4', 'shine');
+  const sprites = useSprites(['glow']);
+  const light = sprites && spriteMaterial('glow', '#fff0c4', 'shine');
   return (
     <>
       <Weather mood={mood} shadowWidth={6} shadowMap={quality.shadowMap} />

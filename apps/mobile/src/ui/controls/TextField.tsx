@@ -31,6 +31,8 @@ export interface TextFieldProps
   /** What is not right yet, as a friendly sentence. */
   problem?: string | undefined;
   icon?: IconName;
+  /** Something small to touch inside of the box, at its end: the eye that shows a password. */
+  end?: React.ReactNode;
   /** For the way to the next field: returnKeyType="next" on the first one, and its onSubmitEditing calls focus() on the second one. */
   ref?: Ref<ComponentRef<typeof TextInput>>;
 }
@@ -39,7 +41,7 @@ export interface TextFieldProps
  * Only for grown-ups. Children choose names from lists and hold codes in front of the camera; where a code can be typed
  * as well, the question for the grown-up comes first. That is why this field looks like a form and not like a toy.
  */
-export function TextField({ label, hint, problem, icon, ref, ...input }: TextFieldProps) {
+export function TextField({ label, hint, problem, icon, end, ref, ...input }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
   const id = useId();
   const typing = useTyping();
@@ -75,6 +77,7 @@ export function TextField({ label, hint, problem, icon, ref, ...input }: TextFie
           selectionColor={colours.navy}
           style={[styles.input, NO_RING]}
         />
+        {end}
       </View>
       {note ? (
         <View style={styles.note}>

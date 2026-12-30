@@ -37,7 +37,7 @@ export const album = {
     },
     daypart: {
       dawn: 'Su hora favorita es la mañana temprano.',
-      day: 'Su hora favorita es en pleno día.',
+      day: 'Lo que más le gusta es salir en pleno día.',
       dusk: 'Su luz favorita es la del atardecer.',
       night: 'Le encanta la oscuridad. A veces también anda de día.',
     },

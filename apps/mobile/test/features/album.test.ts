@@ -4,7 +4,7 @@ import { createContent, DEFAULT_LIVE, FESTIVAL_REALM, newPlayer } from '@game/co
 import { createTranslator } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
 import type { Chapter, Side } from '../../src/features/album/book.ts';
-import { bookOf, gridFor, lookOf, openAt, packsOf, STICKER, sidesOf } from '../../src/features/album/book.ts';
+import { bookOf, gridFor, lookOf, openAt, packsOf, placeIn, STICKER, sidesOf } from '../../src/features/album/book.ts';
 import { clueOf, homeOf, tellClue } from '../../src/features/album/clues.ts';
 
 const player = (): PlayerState => newPlayer(content, { id: 'p1', now: 0, guest: true });
@@ -105,6 +105,18 @@ describe('where the book opens', () => {
     expect(at(player(), 'puddle-harbor', 0, true)).toEqual({ id: 'puddle-harbor', number: 0 });
     expect(at(player(), 'no-such-globe', 0, true)).toEqual({ id: 'cozy-hollow', number: 0 });
   });
+});
+
+it('finds the same page again when a globe wakes up while the book is open', () => {
+  const asleep = sidesOf(bookOf(player(), content, 0));
+  const last = asleep.length - 1;
+  const place = { id: asleep[last]!.chapter.id, number: asleep[last]!.number };
+  const [friend] = content.species.filter(({ realm }) => realm === 'backyard-wilds');
+  const awake = sidesOf(bookOf(met([friend!.id]), content, 0));
+  expect(awake).toHaveLength(asleep.length + 4);
+  expect(placeIn(awake, place)).toBe(last + 4);
+  expect(placeIn(awake, null)).toBeNull();
+  expect(placeIn(asleep, { id: 'backyard-wilds', number: 3 })).toBeNull();
 });
 
 it('loads a globe that can be read, and of the festivals only those that were met or are on', () => {

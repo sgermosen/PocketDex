@@ -13,7 +13,7 @@ export const shop = {
     clothes: 'Ropa',
   },
   nana: {
-    treats: '¡Adivina quién ama las palomitas!',
+    treats: '¡Adivina a quién le encantan las palomitas!',
     helpers: 'Yo nunca salgo de paseo sin algo de esto.',
     garden: 'Una maceta más es un sueño más.',
     clothes: 'Pruébatelo, mi cielo. Mirar no cuesta nada.',

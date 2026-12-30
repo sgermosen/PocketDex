@@ -4,6 +4,7 @@ import type { CosmeticDef } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import { KNOWN_RIBBONS, ribbonLook, ribbonTint } from '../../src/fx/ribbon-look.ts';
 import { CLEAR_GLASS, edgeLight, glassColour, glassLook, KNOWN_GLASSES, SWING_S } from '../../src/stage/globe/glass.ts';
+import { HATS } from '../../src/stage/keeper/hats.ts';
 import { slotIcons } from '../../src/ui/icons/clothes.ts';
 import { cosmeticDrawing, KNOWN_EFFECTS } from '../../src/ui/icons/cosmetics.ts';
 
@@ -79,6 +80,28 @@ describe('the glass around the globe', () => {
     glassColour(aurora, SWING_S / 2).forEach((v, i) => expect(v).toBeCloseTo(aurora.second![i]!));
     expect(glassColour(aurora, SWING_S)[0]).toBeCloseTo(aurora.rgb[0]);
     expect(glassColour(aurora, null)[0]).toBeCloseTo((aurora.rgb[0] + aurora.second![0]) / 2);
+  });
+});
+
+describe('the heart on the thank-you hat', () => {
+  it('has its tip below: it is wide above and narrow below', () => {
+    const marks: { above: number; middle: number }[] = [];
+    HATS['hat-supporter']!({
+      lathe: () => undefined,
+      box: () => undefined,
+      tube: () => undefined,
+      ball: (size, { at, turn }) => {
+        if (typeof size === 'number' || !turn) return;
+        // the upper end of the long half of the heart
+        const lean = (turn[2] * Math.PI) / 180;
+        marks.push({ above: at![0] - Math.sin(lean) * size[1], middle: at![0] });
+      },
+    });
+    expect(marks).toHaveLength(2);
+    for (const { above, middle } of marks) {
+      expect(Math.sign(above)).toBe(Math.sign(middle));
+      expect(Math.abs(above), 'the halves lean apart above').toBeGreaterThan(Math.abs(middle));
+    }
   });
 });
 

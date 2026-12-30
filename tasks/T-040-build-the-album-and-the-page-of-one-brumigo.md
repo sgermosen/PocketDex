@@ -94,4 +94,4 @@ somebody in the Mist and of nobody yet. `npx vitest run --project mobile feature
 Where to look: `book.ts` and `clues.ts` decide (pure, with unit tests), `use-turning.ts` turns the pages, `Leaf` and `StickerPlace` draw them, `AlbumScreen` puts it together. The reasons stand in the journal, page 2026-12-30 a.
 
 Missing: somebody else has to play it. Nobody has seen it on a real phone yet: look there first at the page while it is being pulled (perspective, and whether the finger ever meets the edge gesture of the system) and at the sound of eight new
-friends in a row. `npm run check` as a whole was not run by the one who built this. The doors to the own friends of a kind on the page of a friend appear as soon as the screen `creature` is there; until then no test has seen them.
+friends in a row. All pictures were looked at and the look-over is silent; the last box is only open because `npm run check` as a whole was not run by the one who built this. The doors to the own friends of a kind on the page of a friend appear as soon as the screen `creature` is there; until then no test has seen them.

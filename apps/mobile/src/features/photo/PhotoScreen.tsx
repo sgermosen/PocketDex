@@ -37,6 +37,7 @@ import {
   move,
   nextPose,
   peel,
+  reframe,
   resize,
   shelfOf,
   stick,
@@ -144,6 +145,11 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
     setTall(next);
     setStickers((old) => old.map((one) => inside(one, next)));
   }, []);
+  function hang(next: FrameId): void {
+    const framed = next !== 'none';
+    if (framed !== (frame !== 'none')) setStickers(reframe(stickers, tall, framed));
+    setFrame(next);
+  }
   function glue(icon: Sticker['icon']): void {
     services.audio.play('sticker-press');
     services.haptics.play('tick');
@@ -227,7 +233,8 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
     await pause(CHEESE_MS);
     const uri = await look().catch(() => null);
     shooting.current = false;
-    if (mounted.current) setBusy(false);
+    // also when another screen has come over this one: it sleeps then, and it will wake up again
+    setBusy(false);
     if (!stillHere()) return void throwAway();
     if (!uri) return toast({ text: t('photo.blurry'), icon: 'camera', key: 'photo' });
     made.current = true;
@@ -368,7 +375,7 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
             ) : tab === 'stickers' ? (
               <StickersShelf onSticker={glue} />
             ) : (
-              <FramesShelf frame={frame} realm={globe} onFrame={setFrame} />
+              <FramesShelf frame={frame} realm={globe} onFrame={hang} />
             )}
           </View>
         </>

@@ -3,7 +3,18 @@ import { BALANCE, charmEffect } from '@game/core';
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
-import { Button, colours, Icon, IconButton, SHADOW, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
+import {
+  Button,
+  CoachMark,
+  colours,
+  Icon,
+  IconButton,
+  SHADOW,
+  SPACE,
+  useText,
+  useTheme,
+  Words,
+} from '../../ui/index.ts';
 import type { View as Sight } from './beats.ts';
 import { ClosingRing } from './ClosingRing.tsx';
 import type { Measures } from './measures.ts';
@@ -31,6 +42,8 @@ export interface CheerTableProps {
   tolerance: number;
   /** What Wick would do: this toy hops once. */
   hint: Move | null;
+  /** The hand shows the first ring of a family. */
+  teaches: boolean;
   measures: Measures;
   /** From the lower edge of the screen to the lower edge of the toys, and where a finger may come down for the ring. */
   below: number;
@@ -45,11 +58,12 @@ type Aim = 'cheer' | 'special';
  * whole screen, because the ring may be touched anywhere in the lower part.
  */
 export function CheerTable(props: CheerTableProps) {
-  const { view, lane, legal, guest, team, waits, on, walks, steady, tolerance, hint, measures, below, reach } = props;
+  const { view, lane, legal, guest, team, waits, on, walks, steady, tolerance, hint, teaches, measures, below, reach } =
+    props;
   const { onMove } = props;
   const t = useText();
   const { leftHanded } = useTheme();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const [aim, setAim] = useState<Aim | null>(null);
   const [tray, setTray] = useState(false);
   const { big, side, row } = measures;
@@ -75,6 +89,11 @@ export function CheerTable(props: CheerTableProps) {
     onMove(move);
   };
 
+  const hand = teaches ? (
+    <View style={styles.hand} pointerEvents="none" aria-hidden>
+      <CoachMark gesture={{ kind: 'tap' }} at={{ x: width / 2 + big * 0.26, y: height - middle + big * 0.22 }} />
+    </View>
+  ) : null;
   const place = { bottom: below, height: row };
 
   if (walks && !waits) return <Still place={place} />;
@@ -115,6 +134,7 @@ export function CheerTable(props: CheerTableProps) {
             onTap={(timing) => onMove({ do: 'guard', timing })}
           />
         ) : null}
+        {guards ? hand : null}
       </>
     );
   }
@@ -138,6 +158,7 @@ export function CheerTable(props: CheerTableProps) {
         {waits ? null : (
           <ClosingRing {...ring} label={t('match.play.now')} onTap={(timing) => onMove({ do: aim, timing })} />
         )}
+        {waits ? null : hand}
       </>
     );
 
@@ -238,6 +259,7 @@ const styles = StyleSheet.create({
   tray: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
   wide: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.normal },
   hug: { flexShrink: 1 },
+  hand: { ...StyleSheet.absoluteFill, zIndex: 5 },
   below: {
     marginTop: SPACE.tiny + 2,
     paddingHorizontal: SPACE.medium,
