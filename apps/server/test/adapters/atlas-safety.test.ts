@@ -179,11 +179,12 @@ describe('traffic', () => {
     // a farm
     houses(v, 2800, 1010, 6);
     v.way({ highway: 'unclassified', sidewalk: 'no' }, [1000, 1140], [1200, 1140]);
+    v.way({ highway: 'unclassified', 'sidewalk:both': 'no' }, [1000, 1145], [1200, 1145]);
     v.way({ highway: 'tertiary' }, [1000, 1150], [1200, 1150]);
     const pack = await convert(v);
     expect(roadsOf(pack, 'street')).toEqual([[1000, 1000, 1200, 1000]]);
     expect(roadsOf(pack, 'major')).toContainEqual([1200, 1000, 3000, 1000]);
-    expect(roadsOf(pack, 'major')).toHaveLength(3);
+    expect(roadsOf(pack, 'major')).toHaveLength(4);
   });
 });
 

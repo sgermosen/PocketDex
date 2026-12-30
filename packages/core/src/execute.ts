@@ -30,7 +30,8 @@ const NUMBERS_OF_THE_SERVER = 1e12;
 const NUMBERS_PER_MESSAGE = 1e4;
 
 export function execute(state: PlayerState, cmd: Command, ctx: Ctx): Result {
-  if (!isClock(ctx)) return { ok: false, error: 'invalid', message: 'This clock cannot be right' };
+  if (!isClock(ctx) || (ctx.shownAt !== undefined && !isClock({ now: ctx.shownAt, tz: ctx.tz })))
+    return { ok: false, error: 'invalid', message: 'This clock cannot be right' };
   let events: GameEvent[] = [];
   try {
     const next = produce(state, (draft) => {

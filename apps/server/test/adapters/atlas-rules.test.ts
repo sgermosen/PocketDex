@@ -218,6 +218,9 @@ describe('the question for the server', () => {
       ['natural', 'wetland'],
       ['natural', 'coastline'],
       ['leisure', 'playground'],
+      ['leisure', 'swimming_pool'],
+      ['leisure', 'swimming_area'],
+      ['amenity', 'fountain'],
       ['building', 'yes'],
     ];
     for (const [key, value] of wanted) expect(isAskedFor(key, value), `${key}=${value}`).toBe(true);

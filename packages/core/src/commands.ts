@@ -244,6 +244,8 @@ export interface Ctx {
   /** Minutes to add to UTC to get the player's local time, for example -240. */
   tz: number;
   content: GameContent;
+  /** What a clock showed that was ahead. It says who stood there and nothing else: see Engine.seen. */
+  shownAt?: number;
   /** The command comes from a verified grown-up (parent gate on the device, adult session on the server). */
   parent?: boolean;
   /** This grown-up has a family account with a confirmed address. Only then the live map can be switched on. */

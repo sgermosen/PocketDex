@@ -44,8 +44,9 @@ interface Met {
 function meetWild(g: Engine, from: Extract<CommandOf<'purify.start'>['from'], { kind: 'wild' }>): Met {
   const { slot, window } = from;
   const ring = ringOf(from.ring);
-  const w = spawnWindow(g.now);
-  const justEnded = window === w - 1 && g.now - windowStart(w) < GRACE;
+  const { now } = g.seen;
+  const w = spawnWindow(now);
+  const justEnded = window === w - 1 && now - windowStart(w) < GRACE;
   if (window !== w && !justEnded) fail('notFound', 'It has moved on');
   const claim = `s:${slot}:${window}`;
   if (g.s.claims[claim]) fail('alreadyClaimed', 'You already met this one');
@@ -233,7 +234,7 @@ function wanderOff(g: Engine, e: Encounter): void {
 
 /** Remembers whom the "echo" globe will repeat. Three windows are enough for this one and for the grace of the last. */
 function rememberEcho(g: Engine, element: ElementId): void {
-  const window = spawnWindow(g.now);
+  const window = spawnWindow(g.seen.now);
   const older = (g.s.echoes ?? []).filter((e) => e.window !== window);
   g.s.echoes = [...older, { window, element }].slice(-3);
   g.s.lastElement = element;

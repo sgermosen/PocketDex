@@ -280,6 +280,8 @@ export interface QueuedCommand {
   at: number;
   tz: number;
   cmd: Command;
+  /** The clock of this phone was ahead and has been put right since: this is what it showed. `at` is when it really was. */
+  shownAt?: number;
 }
 export interface SyncRequest {
   /** Revision the client's queue starts from. */

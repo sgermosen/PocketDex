@@ -51,7 +51,7 @@ export function creatureGlowUp(g: Engine, cmd: CommandOf<'creature.glowup'>): vo
   const { s, c } = g;
   const creature = owned(g, cmd.uid);
   need(g.species(creature.speciesId).glowUp, 'invalid', 'It is already exactly right');
-  const check = glowUpCheck(s, creature, c, g.ctx, !!cmd.together);
+  const check = glowUpCheck(s, creature, c, g.seen, !!cmd.together);
   if (!check?.ready) fail('notReady', 'Not yet');
   const from = creature.speciesId;
   g.wallet('thread', -check.glowUp.thread, 'glowup');
