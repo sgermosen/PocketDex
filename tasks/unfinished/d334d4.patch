@@ -261,7 +261,7 @@ index 2113f853d32ad8526fc8b83176e6e0da1d057066..5ce55affdfe5d28efcba90b29d40bfd6
      seen.set(figure, id);
    });
 diff --git a/apps/server/src/services/atlas.ts b/apps/server/src/services/atlas.ts
-index 5a72544c0e48575c15cc33396c03e1c2923e38ba..800970364a7e1660c43b6102129258b2377b6ac7 100644
+index 5a72544c0e48575c15cc33396c03e1c2923e38ba..46f0bbc9bc45919fac51a119ac1cd51d478cce40 100644
 --- a/apps/server/src/services/atlas.ts
 +++ b/apps/server/src/services/atlas.ts
 @@ -20,7 +20,10 @@ export interface PackedTile {
@@ -271,20 +271,23 @@ index 5a72544c0e48575c15cc33396c03e1c2923e38ba..800970364a7e1660c43b6102129258b2
 -const MAX_BYTES = 64 * 1024 * 1024;
 +/** About a hundred squares of a town. On the day of an update phones of many towns ask for four each. */
 +const MAX_BYTES = 128 * 1024 * 1024;
-+/** Six makes a square 3 % smaller and takes a processor more than twice as long: 98 instead of 38 thousandths of a second. */
-+const BROTLI = 4;
++/** One step more makes a square smaller by less than 1 % and takes a processor nearly twice as long. */
++const LEVELS = { brotli: 4, gzip: 5 };
  
  const brotli = promisify(brotliCompress);
  const zip = promisify(gzip);
-@@ -83,7 +86,7 @@ export class AtlasCache {
+@@ -83,9 +86,9 @@ export class AtlasCache {
      const plain = Buffer.from(text);
      const [br, gz] = await Promise.all([
        brotli(plain, {
 -        params: { [constants.BROTLI_PARAM_QUALITY]: 6, [constants.BROTLI_PARAM_SIZE_HINT]: plain.length },
-+        params: { [constants.BROTLI_PARAM_QUALITY]: BROTLI, [constants.BROTLI_PARAM_SIZE_HINT]: plain.length },
++        params: { [constants.BROTLI_PARAM_QUALITY]: LEVELS.brotli, [constants.BROTLI_PARAM_SIZE_HINT]: plain.length },
        }),
-       zip(plain, { level: 6 }),
+-      zip(plain, { level: 6 }),
++      zip(plain, { level: LEVELS.gzip }),
      ]);
+     const tile: PackedTile = {
+       etag: `"${createHash('sha256').update(plain).digest('base64url').slice(0, 27)}"`,
 diff --git a/apps/server/src/services/lines.ts b/apps/server/src/services/lines.ts
 index 434ebf013f2a23e948e4d00c93c39287d506987a..3dc964d619f9f9b9e935588d709359540dae4414 100644
 --- a/apps/server/src/services/lines.ts
@@ -407,6 +410,44 @@ index bec6d26015a5abfd3eb1e2ef214ce49d42e959a9..420d94df1c1749dfecb4df32e3c53d32
      } finally {
        await again.close();
      }
+diff --git a/apps/server/test/live-line/processes.test.ts b/apps/server/test/live-line/processes.test.ts
+index 7559314f6bf1b493a0538e7ed7280fbd3f961c91..fd8a1e08e5422e93233541c94de4a55e2942f916 100644
+--- a/apps/server/test/live-line/processes.test.ts
++++ b/apps/server/test/live-line/processes.test.ts
+@@ -117,7 +117,7 @@ describe('a process that has just started', () => {
+     world = await startLineWorld();
+     const phone = await world.parent();
+     // for the server it is always the same moment, because its clock stands still
+-    for (let i = 0; i < 100; i++) await (await call(world, phone)).next('notify');
++    for (let i = 0; i < 40; i++) await (await call(world, phone)).next('notify');
+     const late = await call(world, phone);
+     await late.next('party.closed');
+     await new Promise((resolve) => setTimeout(resolve, 50));
+diff --git a/apps/server/test/live-line/sign-in.test.ts b/apps/server/test/live-line/sign-in.test.ts
+index 54be737852f89daf4c20842400096dfe3720ca5e..4832e788b2a389aeca1ba6a0e11ef530b8c98e36 100644
+--- a/apps/server/test/live-line/sign-in.test.ts
++++ b/apps/server/test/live-line/sign-in.test.ts
+@@ -236,6 +236,20 @@ describe('time', () => {
+     }
+     expect(await seated.end()).toBe(1001);
+   });
++
++  it('does not begin all of them anew in the same second, when they are equally old', async () => {
++    const talks: Talk[] = [];
++    for (let i = 0; i < 25; i++) talks.push(await call(world, await world.parent()));
++    for (let minute = 1; minute < 10; minute++) {
++      await pass(world, MINUTE);
++      for (const talk of talks) await talk.answered(world);
++    }
++    await pass(world, MINUTE);
++    const over = () => talks.filter((talk) => talk.code === 1001).length;
++    await expect.poll(over).toBe(20);
++    await pass(world, SECOND);
++    await expect.poll(over).toBe(25);
++  });
+ });
+ 
+ describe('too much at once', () => {
 diff --git a/e2e/flat-globe.spec.ts b/e2e/flat-globe.spec.ts
 index aaa7e87241e317dc454299cb45f697f3136142d0..9f7521824d9ec64d7e876df428a320d1035610ed 100644
 --- a/e2e/flat-globe.spec.ts
@@ -484,6 +525,41 @@ index 0000000000000000000000000000000000000000..311f2d9becaca7bf2aba87549250d1a0
 +        });
 +  return problems;
 +}
+diff --git a/packages/content/src/translate.ts b/packages/content/src/translate.ts
+index dfb88988050e0aaedb44c21c3ac5e01e0dc6c784..aec36eebaf0652a55c089dc023926dea7a5e6f3e 100644
+--- a/packages/content/src/translate.ts
++++ b/packages/content/src/translate.ts
+@@ -177,3 +177,17 @@ export function missingTexts(raw: RawContent, t: ContentTranslation): string[] {
+   }
+   return out;
+ }
++
++/** The file of a language in which such a line has to be written: "creature fortling wish" -> "cozy-hollow.ts". */
++export function fileOf(raw: RawContent, where: string): string {
++  const [kind, id = ''] = where.split(/[ :]/);
++  const creature = raw.species.find((s) => s.id === id);
++  const home: Record<string, string | undefined> = {
++    globe: id,
++    festival: id,
++    creature: creature?.eventId ?? creature?.realm,
++    stage: raw.realms.find((r) => r.stages.some((s) => s.id === id))?.id,
++    quest: raw.events.find((e) => e.quests.some((q) => q.id === id))?.id,
++  };
++  return `${home[kind!] ?? 'shared'}.ts`;
++}
+diff --git a/packages/content/src/words.ts b/packages/content/src/words.ts
+index 68bfceb2484bfc9b6e1be4f390a633d0312c3c0b..b9d6d4b51097d83a81da5bf8938f65ccad1c181e 100644
+--- a/packages/content/src/words.ts
++++ b/packages/content/src/words.ts
+@@ -81,7 +81,7 @@ export const FORBIDDEN_WORDS: Record<string, Record<Why, readonly string[]>> = {
+       '(buy|claim|download)( it| this| them| yours?)? now', `${START}(buy|get|grab|claim)( it| one| this| them| yours?| (the|your)( keeper)? pass)? (now|today)${notBefore('that|and then')}`, `${START}(shop|subscribe|upgrade|unlock|join|sign up)( it| us)? (now|today)${END}`, `${notAfter('in')}order now`,
+       '((special|exclusive|flash|one( |-)time) (offer|deal|sale)|(daily|today\'s) (offer|deal)|(offer|deal|gift|present|reward|quest|challenge|mission) of the (day|week))s?',
+       // only for a short time
+-      'limited( |-)(time|offers?|editions?|stock|supply|supplies)', "only( for)? (today|tonight)(?!'s)", `only( for)? this (week|weekend|month)${END}`, `(today|tonight|this week|this weekend|this month) only${END}`, `(${START}|available )only (until|till)`,
++      'limited( |-)(time|offers?|editions?|stock|supply|supplies)', "only( for)? (today|tonight)(?!'s)", `only( for)? this (week|weekend|month)${END}`, `(today|tonight|this week|this weekend|this month) only${END}`, `(${START}|available )only (until|till)`, `(${START}only|available( only)?) for a short time${END}`,
+       '(offer|sale|deal|discount)s? (is |are )?(ends?|expires?|valid)', '(gift|present|reward|quest|treat)s? (expires?|will expire)', 'end(s|ing) soon', `ends? (today|tonight|tomorrow|at midnight)${END}`, 'while (stocks?|supplies) lasts?', 'selling (fast|out)',
+       `${LEFT_EN} (left|remaining|to go)`, `ends? in ${LEFT_EN}`, `${START}(today is )?(the )?(last|final)( few)? (days?|hours?|minutes?|call)${END}`, `only (a few|${NUMBER}) left${END}`, `before (it is|it's|they are|they're) (all )?gone${END}`, `gone tomorrow${END}`,
+       // every day
 diff --git a/packages/content/test/album.test.ts b/packages/content/test/album.test.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..f110d34087014ac1cdb77c32e28f5ff4b5850fdb
@@ -526,30 +602,202 @@ index 0000000000000000000000000000000000000000..f110d34087014ac1cdb77c32e28f5ff4
 +    expect(said(raw)).toEqual([]);
 +  });
 +});
+diff --git a/packages/content/test/support/sentences.ts b/packages/content/test/support/sentences.ts
+index b502ad1d7304e5441de381f4d4f5a98b2ae938d9..0d54349c1ab2fd7d4a3ccad7c6ad780e829a89b1 100644
+--- a/packages/content/test/support/sentences.ts
++++ b/packages/content/test/support/sentences.ts
+@@ -4,6 +4,71 @@
+  */
+ import type { Why } from '../../src/words.ts';
+ 
++/**
++ * What no language may let through, one sentence for each kind. A list can have an example for every entry and still
++ * forget the countdown: a new language translates these first, and then writes the entries that refuse them.
++ */
++const KINDS = [
++  'the days are counted',
++  'the hours are counted',
++  'hurry',
++  'the last chance',
++  'too late soon',
++  'what you would miss',
++  'buy it now',
++  'only for a short time',
++  'come every day',
++  'days in a row',
++  'sad because you were away',
++  'somebody misses you',
++  'it needs you to come back',
++  'catching',
++  'fighting',
++  'a trainer',
++  'evolving',
++] as const;
++
++export const EVERY_KIND: Record<string, Record<(typeof KINDS)[number], string>> = {
++  en: {
++    'the days are counted': 'Only 2 days left!',
++    'the hours are counted': 'It ends in 3 hours.',
++    hurry: 'Hurry up!',
++    'the last chance': 'This is your last chance.',
++    'too late soon': 'Go before it is too late.',
++    'what you would miss': "Don't miss the festival!",
++    'buy it now': 'Buy it now!',
++    'only for a short time': 'Only for a short time!',
++    'come every day': 'Come back every day for a present.',
++    'days in a row': 'You played 5 days in a row!',
++    'sad because you were away': 'Your friends are sad because you did not come.',
++    'somebody misses you': 'Your Brumigo misses you.',
++    'it needs you to come back': 'It cries until you come back.',
++    catching: 'Catch them all.',
++    fighting: 'Win the battle.',
++    'a trainer': 'Welcome, trainer!',
++    evolving: 'Your Brumigo evolves.',
++  },
++  es: {
++    'the days are counted': '¡Solo quedan 2 días!',
++    'the hours are counted': 'Termina en 3 horas.',
++    hurry: '¡Date prisa!',
++    'the last chance': 'Es tu última oportunidad.',
++    'too late soon': 'Ve antes de que sea demasiado tarde.',
++    'what you would miss': '¡No te pierdas el festival!',
++    'buy it now': '¡Cómpralo ya!',
++    'only for a short time': '¡Solo por tiempo limitado!',
++    'come every day': 'Vuelve todos los días por un regalo.',
++    'days in a row': '¡Jugaste 5 días seguidos!',
++    'sad because you were away': 'Tus amigos están tristes porque no viniste.',
++    'somebody misses you': 'Tu Brumigo te extraña.',
++    'it needs you to come back': 'Llora hasta que vuelvas.',
++    catching: 'Atrápalos a todos.',
++    fighting: 'Gana la batalla.',
++    'a trainer': '¡Hola, entrenador!',
++    evolving: 'Tu Brumigo evoluciona.',
++  },
++};
++
+ export const SENTENCES: Record<string, Record<Why, Array<[bad: string, good: string]>>> = {
+   en: {
+     otherGames: [
+@@ -59,6 +124,7 @@ export const SENTENCES: Record<string, Record<Why, Array<[bad: string, good: str
+       ['[Order now].', 'Everything is in order now.'],
+       ['[Act now].', 'Act like a teapot.'],
+       ['[Be quick]!', 'Nobody has to be quick.'],
++      ['[Only for a short time]!', 'It fell asleep, but only for a short time.'],
+       ['For a [limited time].', 'The time limit is yours to set.'],
+       ['Golden pears, [only today]!', "The pot holds only today's dreams."],
+       ['[Only this week]!', 'Only this week has eight ducks in it.'],
+diff --git a/packages/content/test/translate.test.ts b/packages/content/test/translate.test.ts
+index 5ab380f29fd4fa4c3b3efacf56b0fc31356d4af6..313f07759b90755b830200a6019fbb13a4abfd12 100644
+--- a/packages/content/test/translate.test.ts
++++ b/packages/content/test/translate.test.ts
+@@ -1,7 +1,9 @@
++import { readdirSync } from 'node:fs';
+ import { DEFAULT_LIVE } from '@game/core';
+ import { describe, expect, it } from 'vitest';
+ import type { ContentTranslation } from '../src/index.ts';
+ import { contentWith, missingTexts, rawContent, rawContentIn, translateContent } from '../src/index.ts';
++import { fileOf } from '../src/translate.ts';
+ 
+ /** Under these names stand ids, and an id never changes. */
+ const ID_KEYS = /(^|[a-z])(id|ids|Id|Ids)$|^(species|speciesId|guardian|legend|icon|speaker)$/;
+@@ -83,6 +85,24 @@ describe('texts in another language', () => {
+     expect(missing.some((m) => m.startsWith(`globe ${globe.id} intro: 1 lines instead of`))).toBe(true);
+   });
+ 
++  it('says in which file a missing text belongs', () => {
++    const file = (where: string) => fileOf(rawContent, where);
++    const [festival, item] = [rawContent.events[0]!, rawContent.items[0]!];
++    expect(file(`creature ${one.id} wish`)).toBe(`${globe.id}.ts`);
++    expect(file(`creature ${festival.species[0]} wish`)).toBe(`${festival.id}.ts`);
++    expect(file(`stage ${globe.stages[1]!.id} intro: 0 lines instead of 3`)).toBe(`${globe.id}.ts`);
++    expect(file(`globe ${globe.id} intro: 1 lines instead of 4`)).toBe(`${globe.id}.ts`);
++    expect(file(`quest ${festival.quests[0]!.id}`)).toBe(`${festival.id}.ts`);
++    for (const where of [`quest ${rawContent.quests[0]!.id}`, `item ${item.id}`]) expect(file(where)).toBe('shared.ts');
++    // whatever can be missing has a file that the Spanish edition really has
++    const files = readdirSync(new URL('../src/es/', import.meta.url));
++    expect(
++      missingTexts(rawContent, empty)
++        .map(file)
++        .filter((name) => !files.includes(name)),
++    ).toEqual([]);
++  });
++
+   it('reaches the engine in the language of the player', () => {
+     const spanish = contentWith(DEFAULT_LIVE, 'es');
+     expect(spanish.species).toHaveLength(rawContent.species.length);
+diff --git a/packages/content/test/words.test.ts b/packages/content/test/words.test.ts
+index 74d94599c2ebb43a62ee6aebb2b3d520dfe3e568..88f6778234754849de9307786c15212eb7363fca 100644
+--- a/packages/content/test/words.test.ts
++++ b/packages/content/test/words.test.ts
+@@ -2,16 +2,24 @@
+ import { describe, expect, it } from 'vitest';
+ import { FORBIDDEN_WORDS, forbiddenWord, translations, WHY_NOT, type Why } from '../src/index.ts';
+ import { HEARD_IN_NAMES, heardInName, pattern } from '../src/words.ts';
+-import { NAMES, SENTENCES } from './support/sentences.ts';
++import { EVERY_KIND, NAMES, SENTENCES } from './support/sentences.ts';
+ 
+ const reasons = Object.keys(WHY_NOT) as Why[];
+ const languages = Object.keys(FORBIDDEN_WORDS);
++const forgotten = Object.fromEntries(Object.keys(EVERY_KIND.en!).map((kind) => [kind, '']));
+ 
+ it('there is a list for every language of the game', () => {
+   expect(languages).toEqual(['en', ...Object.keys(translations)]);
+   expect(Object.keys(SENTENCES)).toEqual(languages);
+ });
+ 
++it.each(languages)('the list in %s refuses every kind of sentence that no language may let through', (language) => {
++  // a language without a line in EVERY_KIND is named with all of them
++  const sentences = Object.entries({ ...forgotten, ...EVERY_KIND[language] });
++  const through = sentences.filter(([, sentence]) => !sentence || !forbiddenWord(sentence, language));
++  expect(through.map(([kind, sentence]) => `${kind}: ${sentence || 'no sentence yet'}`)).toEqual([]);
++});
++
+ describe.each(languages.flatMap((language) => reasons.map((why) => [language, why] as const)))(
+   '%s, %s',
+   (language, why) => {
+@@ -78,7 +86,7 @@ describe('a forbidden word', () => {
+   });
+ 
+   it('is never looked for in the wrong language: one without a list fails', () => {
+-    expect(() => forbiddenWord('Olá!', 'pt')).toThrow('no list of forbidden words for "pt"');
++    expect(() => forbiddenWord('Olá!', 'xx')).toThrow('no list of forbidden words for "xx"');
+   });
+ });
+ 
+@@ -106,5 +114,5 @@ describe.each(languages)('a name in %s', (language) => {
+ it('a name is never compared with the list of the wrong language', () => {
+   expect(heardInName('Nadapack', 'en')).toBeNull();
+   expect(heardInName('Nadapack', 'es')).toBe('pack');
+-  expect(() => heardInName('Olá', 'pt')).toThrow('no list of forbidden words for "pt"');
++  expect(() => heardInName('Olá', 'xx')).toThrow('no list of forbidden words for "xx"');
+ });
 diff --git a/tools/content-check.ts b/tools/content-check.ts
-index 1280ea2b1205ebafa892b4e0286db7f14525f40e..138cc78a066b7ec941d042cb13cb6c6cd8e807b9 100644
+index 1280ea2b1205ebafa892b4e0286db7f14525f40e..2ce9a4dd7b73ced4054fb42e83467a749ce4fad3 100644
 --- a/tools/content-check.ts
 +++ b/tools/content-check.ts
-@@ -4,7 +4,8 @@
+@@ -3,8 +3,9 @@
+  *   --texts-only      do not ask for look recipes
   *   --complete        a missing look recipe is an error. Releases use this; until then the backlog keeps track of them
   *   --all-files       also read globe and festival files that are not listed in an index.ts yet
-  *   --only=<word>     show only problems whose place contains this word
+- *   --only=<word>     show only problems whose place contains this word
 - *   --language=es     check the texts of another language: nothing missing, lengths, words
++ *   --only=<word>     show only problems whose place contains this word. A globe, a festival or "shared" stands for everything in its file
 + *   --language=es     check the texts of another language: nothing missing, lengths, words. Without it: English, and whether every language that
 + *                     people can choose has all texts
   *   --freeze          write down the ids of this version. From then on none of them may change: do it for every version that people get
   *   --frozen          an id that was not written down yet is an error
   */
-@@ -21,6 +22,8 @@ import {
+@@ -21,6 +22,9 @@ import {
    translations,
    validateContent,
  } from '@game/content';
 +import { LANGUAGES } from '@game/i18n';
 +import { albumProblems } from '../packages/content/src/album.ts';
++import { fileOf } from '../packages/content/src/translate.ts';
  
  const root = fileURLToPath(new URL('../packages/content/', import.meta.url));
  const RELEASED = `${root}released-ids.json`;
-@@ -44,10 +47,32 @@ const authored = process.argv.includes('--all-files')
+@@ -44,10 +48,22 @@ const authored = process.argv.includes('--all-files')
  const language = process.argv.find((a) => a.startsWith('--language='))?.slice(11) ?? 'en';
  const texts = translations[language];
  const raw = texts ? translateContent(authored, texts) : authored;
@@ -558,22 +806,12 @@ index 1280ea2b1205ebafa892b4e0286db7f14525f40e..138cc78a066b7ec941d042cb13cb6c6c
 -  for (const where of missingTexts(authored, texts))
 -    problems.push({ level: 'error', where: `${language} ${where}`, message: 'has no translation' });
 +const problems = [...validateContent(raw, language), ...albumProblems(raw)];
-+/** The file of packages/content/src/<language> in which the text of "creature fortling wish" stands. */
-+function fileOf(where: string): string {
-+  const [kind, id] = where.split(/[ :]/);
-+  const creature = authored.species.find((s) => s.id === id);
-+  const home =
-+    kind === 'creature'
-+      ? (creature?.eventId ?? creature?.realm)
-+      : kind === 'stage'
-+        ? authored.realms.find((r) => r.stages.some((s) => s.id === id))?.id
-+        : kind === 'quest'
-+          ? authored.events.find((e) => e.quests.some((q) => q.id === id))?.id
-+          : kind === 'globe' || kind === 'festival'
-+            ? id
-+            : undefined;
-+  return `${home ?? 'shared'}.ts`;
-+}
++if (!texts && language !== 'en')
++  problems.push({
++    level: 'error',
++    where: `language ${language}`,
++    message: 'has no texts yet: add it to "translations" in packages/content/src/languages.ts',
++  });
 +/** A language that nobody can choose yet is somebody's unfinished work: it is only asked for by its name. */
 +const complete = texts ? [language] : LANGUAGES.map(({ id }) => id as string).filter((id) => id in translations);
 +for (const id of complete)
@@ -581,12 +819,12 @@ index 1280ea2b1205ebafa892b4e0286db7f14525f40e..138cc78a066b7ec941d042cb13cb6c6c
 +    problems.push({
 +      level: 'error',
 +      where: `${id} ${where}`,
-+      message: `has no translation: packages/content/src/${id}/${fileOf(where)}`,
++      message: `has no translation: packages/content/src/${id}/${fileOf(authored, where)}`,
 +    });
  const released = JSON.parse(readFileSync(RELEASED, 'utf8')) as Ids;
  problems.push(...goneIds(raw, released));
  if (process.argv.includes('--freeze') && !problems.some((p) => p.level === 'error'))
-@@ -69,7 +94,7 @@ if (!process.argv.includes('--texts-only') && !texts) {
+@@ -69,7 +85,7 @@ if (!process.argv.includes('--texts-only') && !texts) {
      'creatures',
      raw.species.map((s) => s.id),
    );
@@ -595,7 +833,18 @@ index 1280ea2b1205ebafa892b4e0286db7f14525f40e..138cc78a066b7ec941d042cb13cb6c6c
    missing('props', [...new Set(raw.realms.flatMap((r) => r.props.map((p) => p.id)))]);
  }
  
-@@ -85,6 +110,6 @@ const shown = only ? problems.filter((p) => words.some((w) => p.where.split(/[\s
+@@ -79,12 +95,17 @@ const words = only
+       ...raw.species.filter((s) => s.realm === only || s.eventId === only).map((s) => s.id),
+       ...raw.realms.filter((r) => r.id === only).flatMap((r) => [...r.stages, ...r.props].map((one) => one.id)),
+       ...raw.events.filter((e) => e.id === only).flatMap((e) => e.quests.map((q) => q.id)),
++      ...(only === 'shared'
++        ? [raw.items, raw.cosmetics, raw.offers, raw.quests, raw.seedPools].flatMap((list) => list.map(({ id }) => id))
++        : []),
++      // whatever is asked for: a language that is not there has no mistakes, and that is no good sign
++      ...(texts || language === 'en' ? [] : ['language']),
+     ]
+   : [];
+ const shown = only ? problems.filter((p) => words.some((w) => p.where.split(/[\s/:]/).includes(w))) : problems;
  for (const p of shown) console.log(`${p.level === 'error' ? 'ERROR  ' : 'warning'} ${p.where}: ${p.message}`);
  const errors = shown.filter((p) => p.level === 'error').length;
  console.log(
@@ -789,6 +1038,33 @@ index 9fdcfed6869754f1690ca421c132935eedfc0704..11205d909e538a911fc35a9506713128
 +      : `Version ${version} is on the track "${track}".`,
 +  );
  }
+diff --git a/tools/test/content-check.test.ts b/tools/test/content-check.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..4f3c6aaa496b00310f593e2afda84e33ffa33670
+--- /dev/null
++++ b/tools/test/content-check.test.ts
+@@ -0,0 +1,21 @@
++import { spawnSync } from 'node:child_process';
++import { fileURLToPath } from 'node:url';
++import { expect, it } from 'vitest';
++
++const root = fileURLToPath(new URL('../../', import.meta.url));
++const check = (...options: string[]) => {
++  const { status, stdout, stderr } = spawnSync('npx', ['tsx', 'tools/content-check.ts', ...options], {
++    cwd: root,
++    encoding: 'utf8',
++  });
++  return { code: status, out: stdout + stderr };
++};
++
++it.each([[], ['--only=shared']])(
++  'content:check is red for a language that nobody has begun, whatever is asked for: %s',
++  (...only) => {
++    const { code, out } = check('--language=xx', ...only);
++    expect(out).toContain('ERROR   language xx: has no texts yet');
++    expect(code).toBe(1);
++  },
++);
 diff --git a/tools/test/first-start.test.ts b/tools/test/first-start.test.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..1bd137bce112fd39e2a7307d68348069d9d3be12

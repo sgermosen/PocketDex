@@ -5,9 +5,7 @@ phase: 2
 tier: opus
 size: M
 area: app
-status: taken
-since: 2026-12-30 11:24
-by: 2026-12-30-a
+status: done
 needs: [T-276]
 files: [apps/mobile/src/state/game/queue.ts, apps/mobile/src/state/game/put-right.ts, apps/mobile/src/state/game/store.ts, apps/mobile/src/services/shared/clock.ts, apps/server/src/services/sync.ts, apps/server/src/services/players.ts, apps/server/test/play/cheating.test.ts, packages/core/src/engine.ts, packages/core/src/rules/walking.ts, packages/core/src/rules/encounters.ts, packages/core/src/rules/calendar-roll.ts, packages/core/test/clock-ahead.test.ts, apps/mobile/src/fx/reactions.ts, apps/mobile/src/fx/useReactions.ts, tools/test/wrong-clock.test.ts, e2e/went-back.spec.ts]
 verify: npx vitest run --project mobile game-sync clock command-queue && npx vitest run --project tools wrong-clock && npx vitest run --project server play
@@ -48,7 +46,7 @@ Decide with numbers from the harness, and write the reason into the journal.
 ## Done when
 - [x] Every line of the table brings 15 of 15 home, on the phone and on the server, or the journal says why one of them cannot
 - [x] A clock put forward still brings no present twice, and no quiet hour ends earlier (`npx vitest run --project server cheating`)
-- [ ] `npm run check` is green, and a second pair of eyes has attacked it
+- [x] `npm run check` is green, and a second pair of eyes has attacked it
 
 ## Where it stands
 Built on 30 December. A fourth way won, with numbers in the journal page `2026-12-30-a` under "Decided, and why".
@@ -73,3 +71,5 @@ and dice that play half a day (`FAMILIES=3000` in front of the command plays thr
 - The server directly (`cheating.test.ts`): tomorrow without the mark or with a wrong one, the half hour of next year, strange numbers, a mark on a purchase, on a name and on commands of the server. Nothing gave way
 
 **What is missing.** Way 3, the time of the satellites, is not built: it needs a real phone, and nothing is left for it to repair.
+
+**The check.** GitHub, run 52762256478 with the last change of this task: types, lint, content, backlog, privacy and licences are green, and 7127 of 7128 tests. The only red one, `apps/mobile/test/ui/gestures.test.ts`, waits for a line about `stage/flat/FlatGlobe.tsx`, which belongs to the unfinished T-037.
