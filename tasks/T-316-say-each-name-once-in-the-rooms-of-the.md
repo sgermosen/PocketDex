@@ -36,20 +36,20 @@ Four small things that the second look at the other phones (T-061) found in room
 - `Leaf` exists three times (account, pairing, place of the globe) and `Note` twice. T-170 has that on its list, do not begin with it here
 
 ## Done when
-- [ ] A parent without the password deletes a child and the account in a browser test, with the letter in between
-- [ ] No row and no card says a name twice (`g.heard()` or the ear texts in `.shots/everybody`)
+- [x] A parent without the password deletes a child and the account in a browser test, with the letter in between
+- [x] No row and no card says a name twice (`g.heard()` or the ear texts in `.shots/everybody`)
 - [ ] The verify command is green
 
 ## Where it stands
-2026-12-30, 15:20 UTC, by 2026-12-29-a.
+2026-12-30, 16:45 UTC, by 2026-12-29-a.
 
-**Works** (types, lint and unit tests are green, the browser tests are written and run for the first time):
+**Works**, all four steps. The whole files `account`, `parents` and `pairing` are green on a machine of GitHub (51 tests, 16:20 UTC), the unit tests as well, and all pictures of the pages that were touched were looked at in both languages and on three sizes:
 - Step 2: the picture is silent (`label=""`, which hides it from the reader) in `ChildPage`, `Manage`, `Phones`, `NameAndFigure`, `ChildCard`, `ReportScreen`, in the question about the age (`safety/Age.tsx`) and on the page of a child (`Doors.tsx`, `Child`). It speaks where it stands alone (`Again`).
 - Step 3: the envelope stands beside *A new letter is on its way*.
 - Step 4: T-278 has made `useReader` in `ui/reader.ts`, and three of the four places took it. `PhotoScreen.tsx` was the last one.
 - Step 1: `Leave.tsx` has the quiet button, the question before the letter, the letter, and the way back to the same page.
 
-**Next step:** the whole files `account`, `parents` and `pairing` once, and every picture of a page with a password again.
+**Next step:** the fresh eyes play it as a tired parent, see *Not there* below.
 
 What really happened until now to a tired parent on *Leave*: `POST /v1/auth/reset` ends **every** session of this grown-up (`sessions.revokeAll`), also the one on this phone; children and other grown-ups stay signed in.
 Back from the mail within a minute they stood on *Come back to the table* and then on the overview; after more than a minute (`AWAY_MS`, the usual case) the rooms are closed and they stood on the globe without a way in sight.
@@ -73,3 +73,7 @@ Decisions, with their reasons:
 **Seen from outside** (2026-12-29-a, 16:15 UTC, from T-106): one thing is missing under *What stays* in `Leave.tsx` (`account.leave.stays`), both when a child goes and when a grown-up goes. Since T-106 the proof that a grown-up had said yes for a child stays for three years (`consent_proofs`), and the notice, the letter and the page in the browser say so already. One more line in both lists, for example with the picture
 of the letter or of the check mark: `account.leave.staysProof`, en *The proof that a grown-up had said yes for a child: for 3 years, without names, with a code instead of the address.*, es *La prueba de que una persona adulta había dicho que sí para un menor: durante 3 años, sin nombres, con un código en lugar de la dirección.* The number is `PROOF_YEARS` on the server; the
 table in `docs/legal/README.md`, section 4, wants a row for this place then. Too late for you? Leave it, and T-106 does it as soon as your task is done.
+
+Not there, and why:
+- **Whoever asks for the letter on the login page itself** (a guest, or somebody whose session is over already) and stays away longer than a minute is not led back: this phone cannot know when the new password is there. They find *Sign in* where they have found it before.
+- **The name of somebody from the story is still said twice** (`ui/game/StoryPlayer.tsx`, `ui/game/Speaker.tsx`, and the big picture in `features/album/SpeciesScreen.tsx`). Those are no rooms of the grown-ups, and `e2e/story.spec.ts` finds the faces by that name.

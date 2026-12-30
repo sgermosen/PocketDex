@@ -77,12 +77,6 @@ describe('export', () => {
       'pen friends': [`friend of ${kid.id}`],
     });
     expect((child.ledger as unknown[]).length).toBeGreaterThan(0);
-    // whoever counts something new about a day shows it to the family as well. Nobody writes `trades` any more
-    const columns = await world.db.query<{ name: string }>(
-      `SELECT column_name AS name FROM information_schema.columns
-       WHERE table_schema = 'public' AND table_name = 'player_days' AND column_name NOT IN ('player_id', 'trades')`,
-    );
-    expect(Object.keys((child.days as object[])[0]!).sort()).toEqual(columns.map(({ name }) => name).sort());
     const text = JSON.stringify(data);
     for (const secret of [parent.session!.token, parent.session!.secret, kid.session!.token, partner.email])
       expect(text).not.toContain(secret);

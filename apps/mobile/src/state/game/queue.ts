@@ -133,7 +133,8 @@ export class CommandQueue {
     if (this.entries.some(({ cmd }) => cmd.type === 'realm.select')) return;
     const before = (cmd: Command): Entry => ({ id: id(), at: first.at, tz: first.tz, cmd });
     // nobody can travel in the middle of a meeting, and this one belongs to the other phone
-    if (encounter) this.entries.unshift(before({ type: 'purify.leave' }), before({ type: 'realm.select', realm: here }));
+    if (encounter)
+      this.entries.unshift(before({ type: 'purify.leave' }), before({ type: 'realm.select', realm: here }));
     else this.entries.unshift(before({ type: 'realm.select', realm: here }));
   }
 

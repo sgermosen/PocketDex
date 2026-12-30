@@ -1,7 +1,7 @@
 import { clamp, cross, lerp, normalize, range, smooth, splineAt, steps, subtract, type Vec3 } from './math.ts';
 import { leastPoints, outline } from './outlines.ts';
 import { Patch } from './patch.ts';
-import { type Row, segments, segmentsAround, tuneQuality } from './profile.ts';
+import { type Row, roundings, segments, segmentsAround, tuneQuality } from './profile.ts';
 
 export interface SlabSpec {
   out: string | number[][];
@@ -38,7 +38,7 @@ export function slab(s: SlabSpec, quality: number): Patch {
   const points = outline(s.out, { ...s, size }, n)
     .map(([x, y]) => [x * size[0], y * size[1]])
     .reverse();
-  const rows = slabRows(h, bevel, front, back, half * 2 < 0.22, s.rings ?? 0, s.half ?? false);
+  const rows = slabRows(h, bevel, [front, back], { small: half * 2 < 0.22, rings: s.rings ?? 0, q }, s.half ?? false);
   // the ellipse in the direction of a point, relative to it
   const oval = (x: number, y: number) => 1 / (Math.hypot(x / size[0], y / size[1]) || 1);
   const inner = Math.min(...points.map(([x, y]) => 1 / oval(x, y)));
@@ -74,20 +74,20 @@ export function slab(s: SlabSpec, quality: number): Patch {
 function slabRows(
   h: number,
   bevel: number,
-  front: number,
-  back: number,
-  small: boolean,
-  wanted: number,
+  [front, back]: number[],
+  { small, rings: wanted, q }: { small: boolean; rings: number; q: number },
   half: boolean,
 ): Row[] {
   const rows: Row[] = [];
-  const rings = Math.max(wanted, Math.abs(front) > 0.001 ? (small ? 2 : 4) : 1);
-  const backRings = Math.max(wanted, Math.abs(back) > 0.001 && !small ? 3 : 1);
+  const domed = (puff: number, full: number) =>
+    Math.abs(puff) > 0.001 ? roundings(full, Math.sqrt(q), Math.min(full, 2)) : 1;
+  const rings = Math.max(wanted, domed(front, small ? 2 : 4));
+  const backRings = Math.max(wanted, domed(back, small ? 1 : 3));
   const swell = (f: number) => (1 - f * f) ** 0.62;
   // rings crowd towards the rim, where a cushion bends most
   const ease = (f: number) => 1 - (1 - f) ** 2;
   for (let k = 0; k < rings; k++) rows.push([bevel, ease(k / rings), h + front * swell(ease(k / rings))]);
-  const arc = bevel > 0.03 ? 4 : small || bevel < 0.015 ? 2 : 3;
+  const arc = roundings(bevel > 0.03 ? 4 : small || bevel < 0.015 ? 2 : 3, q);
   for (let k = 0; k <= arc; k++) {
     const a = (k / arc) * (Math.PI / 2);
     rows.push([bevel * (1 - Math.sin(a)), 1, h - bevel * (1 - Math.cos(a))]);

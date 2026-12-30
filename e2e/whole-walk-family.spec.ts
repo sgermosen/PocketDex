@@ -94,7 +94,7 @@ const MAY_LEAVE = [
   'walk meters mode ms ring',
   // whoever has come along on the way, or two numbers that mean a place only together with the salt of this globe
   ...['purify.start from.id from.kind mode', 'purify.start from.kind from.ring from.slot from.window mode'],
-  ...['purify.feeling guess', 'purify.round charm score', 'purify.seal quality', 'purify.leave', 'talk speciesId'],
+  ...['purify.feeling guess', 'purify.round charm score', 'purify.seal duet quality', 'purify.leave', 'talk speciesId'],
 ];
 
 /**

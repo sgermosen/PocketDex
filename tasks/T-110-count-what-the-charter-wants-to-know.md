@@ -73,8 +73,9 @@ line of a day that the nightly job has already deleted. `metrics.ts` counts trad
 ## Where it stands
 **Works** (16:30 UTC, 30 December): the rule `isRealOuting` in `core`, the contract, `023_charter_numbers.sql`, the day book, both jobs, `AdminNumbers.charter`; 61 tests of the server are green on the embedded database and on PostgreSQL 16. The page: first row `overview/charter.tsx`, three cards day by day `overview/outings.tsx`, `overview/together.tsx`, 15 tests in `apps/admin/test/overview.test.ts`; looked at at 1440, 1024, 768 and 390 points, light and dark, with many, with few and with no families.
 The documents of step 6: DATA_MAP, both privacy notices (row "Activity", and the sums are *for each day and each week*), STORE_FORMS, MARKETING 11, ENGAGEMENT E14, ROADMAP, ARCHITECTURE, README of the server; `npm run legal` and the tests of the texts and of the charter are green (149).
-**Missing:** letters to T-106 and T-087 · a task about the older numbers of a day (last point below) · `npm run check`.
-**Very next step:** the two letters.
+**In work since 16:35 UTC:** the older numbers of the same route (kilometres, helped, talks, trades, the sums since the start, the most befriended) obey the rule as well: `api.ts` (nullable), `services/numbers.ts`, `overview/`, tests, pictures. Until then they are shown for a single family, too.
+**Missing after that:** letters to T-106 and T-087 · `npm run check`.
+**Very next step:** `AdminMetrics` in `packages/core/src/api.ts` together with `byDay`, `totals` and `met` in `services/numbers.ts`.
 
 **Decided, with the reason**
 - **`GREATEST` for the weeks, too** (families, walked, metres), as T-086 decided it for the days. A family of the Monday can leave in its week 4 while week 2 of the family of the Sunday is still open: a plain replacement would lose the metres of week 2. It stays harmless to run twice.
@@ -88,6 +89,9 @@ The documents of step 6: DATA_MAP, both privacy notices (row "Activity", and the
 - Whoever only opens the game, so that a forgotten walk of yesterday ends, has not played today: `active_players` and `playedTogetherShare` do not count a day with nothing else in it.
 - The three new columns are in the family's own copy of its data (`export.ts`), because Art. 15 GDPR asks for it. (T-106 has put them in at 16:30 UTC: that file was still in its hands. `accounts/leaving.test.ts` compares the names with the columns of the table, so the next new number cannot be forgotten. `trades` is out.) "No export" above means the lists of the console. The report of the parents stays as it is.
 - **`playedTogetherShare` is `null`, too, with fewer than five families that played.** It is one of the four numbers of E14, and "0 %" of one family is a number about this family. T-086 said 0 when nobody played.
+- **The older numbers of the route obey the same rule.** T-086 wrote "no number about one family on this page" and the leader "no number may ever be about one person", but with 8 families in wave 1 the page would say "Today so far: 1 family, 2.4 km, 3 Brumigos helped". So everything that says what people DID on a day is `null` when only one to four families were out, and what has been done since
+  the start is `null` until five were out on one and the same day. How many they are, how many are new and the money stay: the first says why the rest is missing, the last is in the books (DATA_MAP: every role sees the sum of money).
+- So the tile *Walked* is the average of a day and no sum any more, and in the 90 days every column of every card is the average of a day in this week. A sum with days missing in it would be wrong, and the number of the card and its columns have the same size now.
 - **Charts of the outings are columns of two parts** (what we want in colour below, everything else in grey above) and not three lines: two of the lines would lie on each other. The minutes stand alone, in the same grey, without an arrow.
 - **In the 90 days each column of these three cards is the average of a day in this week, not a sum.** With few families almost every week has a day about which nothing may be said; as sums all weeks would be empty, or look like quiet ones.
 - The colour `--chart-quiet` was measured, not chosen by eye: 3:1 on the card, and far enough from the blue for people who do not see red or green.

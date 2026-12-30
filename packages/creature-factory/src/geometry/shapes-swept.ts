@@ -7,6 +7,7 @@ import {
   lengthParameters,
   type Row,
   resample,
+  roundings,
   segments,
   segmentsAround,
   squircle,
@@ -49,7 +50,7 @@ export function tube(s: TubeSpec, quality: number): Patch {
   const points = resample(fine, m + 1, s.up === 'out' ? 0 : mean * 2.2);
   const rows = sweepRows(points, radii, s);
   const caps = s.caps ?? [1, 1];
-  const capRows = s.capSeg ?? (mean > 0.12 ? 4 : mean > 0.04 ? 3 : 2);
+  const capRows = s.capSeg ?? roundings(mean > 0.12 ? 4 : mean > 0.04 ? 3 : 2, q, 2);
   const cap = (row: Row, direction: number, amount: number): Row[] =>
     range(capRows).map((i) => {
       const a = ((i + 1) / capRows) * (Math.PI / 2);

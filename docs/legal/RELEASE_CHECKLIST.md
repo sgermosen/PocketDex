@@ -95,7 +95,7 @@ Leave out while friends, gifts and trades are switched off.
 - [ ] **7.4 Every purchase asks a grown-up.** Face or code of the phone, on a child's phone the multiplication. Two purchases within five minutes: two questions. (G29)
 - [ ] **7.5 Money back works.** Buy and refund one product in each store: it disappears, everything earned stays.
 - [ ] **7.6 Terms and "Purchases and refunds"** can be opened from the family store. (G6)
-- [ ] **7.7 The switch *Shortcuts*** in the console takes the Rainy-Day Pack out of the store within a minute.
+- [ ] **7.7 The switch *Sell rainy-day shortcuts*** (Console → Live → Shop, off at the beginning) takes the Rainy-Day Pack out of the store within a minute.
 
 ## 8. The real room (AR)
 

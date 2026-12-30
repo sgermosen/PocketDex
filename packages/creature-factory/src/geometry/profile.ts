@@ -35,6 +35,13 @@ export const tuneQuality = (quality: number, radius: number): number =>
 export const segments = (wanted: number | undefined, automatic: number, quality: number, least = 5): number =>
   Math.max(least, wanted === undefined ? automatic : Math.round(wanted * quality));
 
+/**
+ * Rows of a rounded edge or of the end of a tube. Over budget they go first: a bevel of two rows looks like one of four,
+ * while an outline that loses half of its points has corners.
+ */
+export const roundings = (full: number, quality: number, least = 1): number =>
+  Math.max(least, Math.min(full, Math.ceil(full * quality - 0.25)));
+
 /** Ribs only stay crisp when the grid is a multiple of their number. */
 export const onRibs = (flute: Flute | undefined, n: number): number =>
   flute && flute.n > 5 ? Math.max(2, Math.round(n / flute.n)) * flute.n : n;
@@ -60,7 +67,12 @@ export const squircle = (c: number, s: number, e: number): number =>
   e === 2 ? 1 : (Math.abs(c) ** e + Math.abs(s) ** e) ** (-1 / e);
 
 /** Turns [r, y, fillet?] points into a polyline with rounded corners and short enough segments. */
-export function roundedProfile(points: readonly Row[], round: number, longest: number, fine = 3): Row[] {
+export function roundedProfile(
+  points: readonly Row[],
+  round: number,
+  longest: number,
+  { fine = 3, quality = 1 } = {},
+): Row[] {
   const out: Row[] = [points[0].slice(0, 2)];
   const push = (p: Row): void => {
     const from = out[out.length - 1];
@@ -81,7 +93,7 @@ export function roundedProfile(points: readonly Row[], round: number, longest: n
     const a = [corner[0] + ((before[0] - corner[0]) / la) * d, corner[1] + ((before[1] - corner[1]) / la) * d];
     const b = [corner[0] + ((after[0] - corner[0]) / lb) * d, corner[1] + ((after[1] - corner[1]) / lb) * d];
     push(a);
-    const arc = d > 0.05 ? fine + 2 : fine;
+    const arc = roundings(d > 0.05 ? fine + 2 : fine, quality);
     for (let k = 1; k <= arc; k++) {
       const t = k / arc;
       const w = 1 - t;

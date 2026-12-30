@@ -1,4 +1,4 @@
-import type { QueuedCommand, SyncRequest } from '@game/core';
+import type { Encounter, QueuedCommand, SyncRequest } from '@game/core';
 import { DAY, DEFAULT_LIVE, HOUR, MINUTE } from '@game/core';
 import { describe, expect, it, vi } from 'vitest';
 import { NetError } from '../src/contracts/services.ts';
@@ -489,6 +489,71 @@ describe('when phone and server disagree', () => {
     await phone.time.pass(1);
     expect(phone.server.state.flags.onboarded).toBe(1);
     expect(phone.agrees).toBe(true);
+  });
+
+  describe('a tablet of the same child has travelled to another globe', () => {
+    /** Somebody was just being greeted there when the tablet went to sleep. */
+    const guest = (speciesId: string): Encounter => ({
+      id: 'e1',
+      speciesId,
+      kind: 'called',
+      ring: 0,
+      prismatic: false,
+      size: 'normal',
+      mist: 10,
+      mistMax: 40,
+      round: 1,
+      rounds: 2,
+      phase: 'feel',
+      feelings: ['gloomy', 'grumpy', 'scared'],
+      feeling: null,
+      charms: ['bloom', 'splash', 'zap'],
+      softHits: 0,
+      bestScore: 0,
+      startedAt: 0,
+      mode: 'steps',
+    });
+    const travel = (phone: Phone, encounter: Encounter | null = null): string => {
+      const there = phone.store.content.realms[1]!.id;
+      phone.server.change((state) => ({
+        ...state,
+        realm: there,
+        realms: { ...state.realms, [there]: { ...state.realms[there]!, unlocked: true } },
+        encounter,
+      }));
+      return there;
+    };
+
+    it.each([false, true])(
+      'brings everybody home who was met here, and stays on this globe (meeting: %s)',
+      async (met) => {
+        const phone = await family();
+        const { realm } = phone.player;
+        phone.server.online = false;
+        meetUntil(phone, 4);
+        const friends = friendsOf(phone.player);
+        travel(phone, met ? guest(phone.store.content.species[0]!.id) : null);
+        phone.server.online = true;
+        phone.game.sendSoon(0);
+        await phone.time.pass(1);
+        expect(phone.player.realm).toBe(realm);
+        expect(friendsOf(phone.server.state)).toEqual(expect.arrayContaining(friends));
+        expect(phone.store.wentBack).toBeNull();
+        expect(phone.agrees).toBe(true);
+      },
+    );
+
+    it('follows it there when nobody has walked on this phone meanwhile', async () => {
+      const phone = await family();
+      phone.server.online = false;
+      phone.run({ type: 'flag', key: 'onboarded', value: 1 });
+      const there = travel(phone);
+      phone.server.online = true;
+      phone.game.sendSoon(0);
+      await phone.time.pass(1);
+      expect(phone.player).toMatchObject({ realm: there, flags: { onboarded: 1 } });
+      expect(phone.agrees).toBe(true);
+    });
   });
 
   it('follows new settings of the game', async () => {

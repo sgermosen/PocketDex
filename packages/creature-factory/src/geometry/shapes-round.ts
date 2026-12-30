@@ -212,7 +212,7 @@ function cornerRows(s: LatheSpec, q: number, widest: number): Row[] {
     total += Math.hypot(s.prof[i][0] - s.prof[i - 1][0], s.prof[i][1] - s.prof[i - 1][1]);
   }
   const longest = total / Math.max(3, (s.nv ?? clamp(4 + total * 8, 4, 15)) * q);
-  return roundedProfile(s.prof, s.round ?? 0.04, longest, widest < 0.14 || q < 0.75 ? 2 : 3);
+  return roundedProfile(s.prof, s.round ?? 0.04, longest, { fine: widest < 0.14 ? 2 : 3, quality: q });
 }
 
 export interface RingSpec {

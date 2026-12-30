@@ -1,7 +1,7 @@
 import { clamp, lerp, range, steps } from './math.ts';
 import { leastPoints, outline, type Point2 } from './outlines.ts';
 import { Patch } from './patch.ts';
-import { segments, segmentsAround, tuneQuality } from './profile.ts';
+import { roundings, segments, segmentsAround, tuneQuality } from './profile.ts';
 import type { SlabSpec } from './shapes-flat.ts';
 
 /** Where all ways begin; must lie inside the outline. */
@@ -32,7 +32,7 @@ export function cutout(s: SlabSpec, quality: number): Patch {
   const core = innerRim(rim, bevel);
   const ways = shortestWays(rim, bevel * 0.15);
   const bends = Math.max(...ways.map((way) => way.length));
-  const rows = cutRows(bends, h, bevel, s.half ?? false);
+  const rows = cutRows(bends, h, bevel, roundings(bevel > 0.03 ? 4 : bevel < 0.015 ? 2 : 3, q), s.half ?? false);
   const patch = new Patch(
     steps(n + 1),
     rows.map((_, j) => j / (rows.length - 1)),
@@ -63,8 +63,7 @@ export function cutout(s: SlabSpec, quality: number): Patch {
 }
 
 /** From the middle of the front over the rounded rim to the middle of the back. */
-function cutRows(bends: number, h: number, bevel: number, half: boolean): CutRow[] {
-  const arc = bevel > 0.03 ? 4 : bevel < 0.015 ? 2 : 3;
+function cutRows(bends: number, h: number, bevel: number, arc: number, half: boolean): CutRow[] {
   const angles = range(arc + 1).map((k) => (k / arc) * (Math.PI / 2));
   const front = range(bends + 1).map((bend) => ({ bend, inset: bevel, z: h }));
   const back = range(bends + 1).map((k) => ({ bend: bends - k, inset: bevel, z: -h }));

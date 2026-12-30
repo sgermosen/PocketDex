@@ -1,6 +1,695 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
 
+diff --git a/apps/admin/src/pages/overview/charter.tsx b/apps/admin/src/pages/overview/charter.tsx
+index a46e69670b3777f74f5487eae3ea4d007a072bd9..98e49e24dfbc3815c1b140034284a3ba56345746 100644
+--- a/apps/admin/src/pages/overview/charter.tsx
++++ b/apps/admin/src/pages/overview/charter.tsx
+@@ -7,6 +7,7 @@ import { Meter } from '../../charts/small.tsx';
+ import { percent, plural } from '../../lib/format.ts';
+ import { Icon } from '../../ui/icon.tsx';
+ import { t } from './texts.ts';
++import { TooFew } from './too-few.tsx';
+ 
+ /** From here on they are good: docs/MARKETING.md, section 11. */
+ const GOOD = { together: 0.6, campfire: 0.7, weekSix: 0.5 } as const;
+@@ -59,7 +60,7 @@ function Steer({
+   return (
+     <div>
+       <h3>{name}</h3>
+-      {value === null ? <p className="too-few">{t.tooFew}</p> : <p className="tile-value">{value}</p>}
++      {value === null ? <TooFew /> : <p className="tile-value">{value}</p>}
+       {children}
+       <p className="muted small">{text}</p>
+     </div>
+diff --git a/apps/admin/src/pages/overview/column-card.tsx b/apps/admin/src/pages/overview/column-card.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..4f3db531ea16bbda18bdcccb35a6698dbe483481
+--- /dev/null
++++ b/apps/admin/src/pages/overview/column-card.tsx
+@@ -0,0 +1,63 @@
++/** One number of each day, or several that add up. */
++import { DayChartCard } from '../../charts/chart-card.tsx';
++import type { Series } from '../../charts/day-chart.tsx';
++import { number, short } from '../../lib/format.ts';
++import { Card } from '../../ui/card.tsx';
++import type { Period, Reading } from './numbers.ts';
++import { average, columnsOf } from './numbers.ts';
++import { t } from './texts.ts';
++import { TooFew } from './too-few.tsx';
++
++export type ColumnPart = Omit<Series, 'values'> & { read: Reading };
++
++export const one = (read: Reading, color = 'var(--chart-1)'): ColumnPart[] => [{ label: '', color, read }];
++
++export function ColumnCard({
++  period: { days },
++  title,
++  text,
++  parts,
++  what = t.each,
++  format = number,
++  axis = short,
++}: {
++  period: Period;
++  title: string;
++  text?: string;
++  /** The first one, at the bottom, is the number of the card. */
++  parts: readonly ColumnPart[];
++  what?: string;
++  format?: (value: number) => string;
++  axis?: (value: number) => string;
++}) {
++  const each = average(days, parts[0]!.read);
++  if (each === null)
++    return (
++      <Card title={title}>
++        <TooFew />
++      </Card>
++    );
++  const columns = parts.map(({ read, ...part }) => ({ ...part, ...columnsOf(days, read, t.weekOf) }));
++  const { places, weekly } = columns[0]!;
++  const hasGaps = days.some((day) => parts.some(({ read }) => read(day) === null));
++  return (
++    <DayChartCard
++      title={title}
++      text={[text, hasGaps && t.fewDays].filter(Boolean).join(' ')}
++      label={title}
++      kind="columns"
++      height={168}
++      firstColumn={weekly ? t.week : t.day}
++      figure={
++        <>
++          {format(each)} <small>{what}</small>
++        </>
++      }
++      places={places}
++      series={columns}
++      format={format}
++      formatAxis={axis}
++      empty={t.fewThatDay}
++    />
++  );
++}
+diff --git a/apps/admin/src/pages/overview/numbers.ts b/apps/admin/src/pages/overview/numbers.ts
+index 0bffe53280796b14cc024db29e3fb00614e1924c..ccda897ca47494cad8fe489fbcca6bbe45d34f89 100644
+--- a/apps/admin/src/pages/overview/numbers.ts
++++ b/apps/admin/src/pages/overview/numbers.ts
+@@ -4,10 +4,7 @@ import { change, groupsOf, sum } from '../../charts/scale.ts';
+ import { dayOfShort, dayOfWeek } from '../../lib/format.ts';
+ 
+ export type Day = AdminMetrics['days'][number];
+-/** `null` on a day on which only a few families were out. */
+-type GuardedNumber = 'screenMinutes' | 'ended' | 'campfires' | 'outingsTogether';
+-export type DayNumber = Exclude<keyof Day, 'dayKey' | GuardedNumber>;
+-/** What a chart takes from a day. */
++/** Takes a number from a day. `null`: only a few families were out, so the server does not say what they did. */
+ export type Reading = (day: Day) => number | null;
+ 
+ export interface Period {
+@@ -26,26 +23,33 @@ export function splitDays(all: readonly Day[], length: number, todayKey: string)
+   return { days, before: before.length === length ? before : [], today: all.find((d) => d.dayKey === todayKey) };
+ }
+ 
++const known = (days: readonly Day[], read: Reading): number[] => days.map(read).filter((value) => value !== null);
++
++/** Per day, over all those that say something. `null` when none of them does. */
++export function average(days: readonly Day[], read: Reading): number | null {
++  const values = known(days, read);
++  if (values.length) return sum(values) / values.length;
++  return days.length ? null : 0;
++}
++
+ export interface Figure {
+-  /** Sum of the period, or the daily average for numbers of people, who come again. */
+-  value: number;
+-  /** The same for the period before. Undefined when there are not enough days. */
+-  before: number | undefined;
++  value: number | null;
++  /** The same for the period before. `null` as well when there are not enough days. */
++  before: number | null;
+   change: number | undefined;
+   values: number[];
+ }
+ 
+-export function figureOf(period: Period, key: DayNumber, how: 'sum' | 'average'): Figure {
+-  const values = period.days.map((d) => d[key]);
+-  const old = period.before.map((d) => d[key]);
+-  const of = (list: readonly number[]): number => (list.length ? sum(list) / (how === 'sum' ? 1 : list.length) : 0);
+-  return { value: of(values), before: old.length ? of(old) : undefined, change: change(of(values), of(old)), values };
+-}
+-
+-/** For a day, over all those about which something may be said. */
+-export function average(days: readonly Day[], read: Reading): number | null {
+-  const known = days.map(read).filter((value) => value !== null);
+-  return known.length ? sum(known) / known.length : null;
++/** `sum` only for what every day says: with a day missing in it, it would be wrong. */
++export function figureOf({ days, before }: Period, read: Reading, how: 'sum' | 'average'): Figure {
++  const of = (list: readonly Day[]): number | null => (how === 'sum' ? sum(known(list, read)) : average(list, read));
++  const [now, old] = [of(days), before.length ? of(before) : null];
++  return {
++    value: now,
++    before: old,
++    change: now === null || old === null ? undefined : change(now, old),
++    values: known(days, read),
++  };
+ }
+ 
+ export interface Place {
+@@ -56,11 +60,13 @@ export interface Place {
+ export const dayPlaces = (days: readonly Day[]): Place[] =>
+   days.map((d) => ({ short: dayOfShort(d.dayKey), long: dayOfWeek(d.dayKey) }));
+ 
+-/** Columns for single days, or for whole weeks when there would be too many of them. */
++/**
++ * A column for each day, or for each week when there would be too many of them. The one of a week is as high as a day of it was
++ * on average: as a sum it would look like a quiet week when some of its days say nothing.
++ */
+ export function columnsOf(
+   days: readonly Day[],
+-  /** What adds up, or what else to make of the days of one column. */
+-  read: DayNumber | ((days: readonly Day[]) => number | null),
++  read: Reading,
+   weekText: (from: string, to: string) => string,
+ ): { places: Place[]; values: Array<number | null>; weekly: boolean } {
+   const weekly = days.length > 45;
+@@ -71,7 +77,7 @@ export function columnsOf(
+   };
+   return {
+     places: weekly ? groups.map(placeOf) : dayPlaces(days),
+-    values: groups.map(typeof read === 'string' ? (group) => sum(group.map((d) => d[read])) : read),
++    values: groups.map((group) => average(group, read)),
+     weekly,
+   };
+ }
+diff --git a/apps/admin/src/pages/overview/outings.tsx b/apps/admin/src/pages/overview/outings.tsx
+index 2251b263d713a1cbf35330504796f36cd894a5bb..aff310e1261011b6aeb28a1b30c9a981da76c845 100644
+--- a/apps/admin/src/pages/overview/outings.tsx
++++ b/apps/admin/src/pages/overview/outings.tsx
+@@ -1,10 +1,8 @@
+ /** Day by day what is behind the first row. What we want has a colour; everything else is grey, also the minutes. */
+-import { DayChartCard } from '../../charts/chart-card.tsx';
+-import type { Series } from '../../charts/day-chart.tsx';
+-import { number, short } from '../../lib/format.ts';
+-import { Card } from '../../ui/card.tsx';
+-import type { Day, Period, Reading } from './numbers.ts';
+-import { average, columnsOf } from './numbers.ts';
++import { number } from '../../lib/format.ts';
++import { ColumnCard, one } from './column-card.tsx';
++import type { Period } from './numbers.ts';
++import { average } from './numbers.ts';
+ import { t } from './texts.ts';
+ 
+ const WANTED = 'var(--chart-1)';
+@@ -14,13 +12,19 @@ export const OutingCards = ({ period }: { period: Period }) => (
+   <>
+     <Outings period={period} title={t.endedTitle} kind="campfires" wanted={t.atCampfire} others={t.byThemselves} />
+     <Outings period={period} title={t.begunTitle} kind="outingsTogether" wanted={t.begunAsTwo} others={t.begunAlone} />
+-    <Minutes period={period} />
++    {/* without an arrow, because more of them are nothing to be glad about */}
++    <ColumnCard
++      period={period}
++      title={t.minutesTitle}
++      text={t.minutesText}
++      parts={one((day) => day.screenMinutes, QUIET)}
++    />
+   </>
+ );
+ 
+ /** How many outings of a day were as we want them, below, and how many were not. */
+ function Outings({
+-  period: { days },
++  period,
+   title,
+   kind,
+   wanted,
+@@ -32,82 +36,19 @@ function Outings({
+   wanted: string;
+   others: string;
+ }) {
+-  const read: Reading = (day) => day[kind];
+-  const readOthers = ({ ended, [kind]: some }: Day) => (ended === null || some === null ? null : ended - some);
+-  const [some, all] = [average(days, read), average(days, (day) => day.ended)];
+   return (
+-    <GuardedCard
++    <ColumnCard
++      period={period}
+       title={title}
+-      days={days}
+-      figure={some === null || all === null ? null : [number(some), t.ofEach(number(all))]}
++      what={t.ofEach(number(average(period.days, (day) => day.ended) ?? 0))}
+       parts={[
+-        { label: wanted, color: WANTED, read },
+-        { label: others, color: QUIET, read: readOthers },
++        { label: wanted, color: WANTED, read: (day) => day[kind] },
++        {
++          label: others,
++          color: QUIET,
++          read: ({ ended, [kind]: some }) => (ended === null || some === null ? null : ended - some),
++        },
+       ]}
+     />
+   );
+ }
+-
+-/** Without an arrow, because more of them are nothing to be glad about. */
+-function Minutes({ period: { days } }: { period: Period }) {
+-  const read: Reading = (day) => day.screenMinutes;
+-  const each = average(days, read);
+-  return (
+-    <GuardedCard
+-      title={t.minutesTitle}
+-      text={t.minutesText}
+-      days={days}
+-      figure={each === null ? null : [number(each), t.each]}
+-      parts={[{ label: '', color: QUIET, read }]}
+-    />
+-  );
+-}
+-
+-/** About a day on which only a few families were out the server says nothing. */
+-function GuardedCard({
+-  title,
+-  text,
+-  days,
+-  figure,
+-  parts,
+-}: {
+-  title: string;
+-  text?: string;
+-  days: readonly Day[];
+-  figure: readonly [value: string, what: string] | null;
+-  parts: ReadonlyArray<Omit<Series, 'values'> & { read: Reading }>;
+-}) {
+-  if (!figure)
+-    return (
+-      <Card title={title}>
+-        <p className="too-few">{t.tooFew}</p>
+-      </Card>
+-    );
+-  // a week is an average as well. As a sum it would look like a quiet one when some of its days are not known
+-  const columns = parts.map(({ read, ...part }) => ({
+-    ...part,
+-    ...columnsOf(days, (group) => average(group, read), t.weekEach),
+-  }));
+-  const { places, weekly } = columns[0]!;
+-  const hasGaps = days.some((day) => parts.some(({ read }) => read(day) === null));
+-  return (
+-    <DayChartCard
+-      title={title}
+-      text={[text, hasGaps && t.fewDays].filter(Boolean).join(' ')}
+-      label={title}
+-      kind="columns"
+-      height={168}
+-      firstColumn={weekly ? t.week : t.day}
+-      figure={
+-        <>
+-          {figure[0]} <small>{figure[1]}</small>
+-        </>
+-      }
+-      places={places}
+-      series={columns}
+-      format={number}
+-      formatAxis={short}
+-      empty={t.fewThatDay}
+-    />
+-  );
+-}
+diff --git a/apps/admin/src/pages/overview/overview.tsx b/apps/admin/src/pages/overview/overview.tsx
+index f203e3dc2c8a85fe62e9649029635fdc99460ffc..19334cff2455b74491e80a381d391416c768cd3b 100644
+--- a/apps/admin/src/pages/overview/overview.tsx
++++ b/apps/admin/src/pages/overview/overview.tsx
+@@ -1,24 +1,22 @@
+-import type { AdminMetrics, Rarity } from '@game/core';
+-import { dayKey, RARITIES } from '@game/core';
++import type { AdminMetrics } from '@game/core';
++import { dayKey } from '@game/core';
+ import { useClient } from '../../api/context.tsx';
+-import { ChartCard, DayChartCard } from '../../charts/chart-card.tsx';
+-import { PartsBar, RankedBars, Sparkline } from '../../charts/small.tsx';
++import { DayChartCard } from '../../charts/chart-card.tsx';
+ import { useLoad } from '../../hooks/use-load.ts';
+-import { hrefOf, setQuery, usePlace } from '../../hooks/use-route.ts';
+-import { kilometres, money, moneyShort, number, percent, plural, short } from '../../lib/format.ts';
+-import { RARITY_COLORS, speciesName, title } from '../../lib/names.ts';
++import { setQuery, usePlace } from '../../hooks/use-route.ts';
++import { kilometres, money, moneyShort, number, short } from '../../lib/format.ts';
+ import { IconButton } from '../../ui/button.tsx';
+-import { Card } from '../../ui/card.tsx';
+ import { Segmented } from '../../ui/field.tsx';
+-import { Icon } from '../../ui/icon.tsx';
+ import { PageHead } from '../../ui/page.tsx';
+ import { LoadView, Skeleton } from '../../ui/states.tsx';
+ import { Charter } from './charter.tsx';
++import { ColumnCard, one } from './column-card.tsx';
+ import { HealthCard } from './health.tsx';
+-import type { DayNumber, Figure, Period } from './numbers.ts';
+-import { columnsOf, dayPlaces, figureOf, splitDays } from './numbers.ts';
++import { dayPlaces, splitDays } from './numbers.ts';
+ import { OutingCards } from './outings.tsx';
++import { SinceTheStart } from './since-the-start.tsx';
+ import { t } from './texts.ts';
++import { Tiles, TodayLine } from './tiles.tsx';
+ import { Together } from './together.tsx';
+ 
+ type Length = keyof typeof t.periods;
+@@ -73,33 +71,14 @@ const WaitingGrid = () => (
+   </div>
+ );
+ 
+-function Numbers({ data, length }: { data: AdminMetrics; length: number }) {
++/** Everything that comes from the sums of the days. */
++export function Numbers({ data, length }: { data: AdminMetrics; length: number }) {
+   const period = splitDays(data.days, length, dayKey({ now: Date.now(), tz: 0 }));
+-  const families = figureOf(period, 'activeFamilies', 'average');
+-  const players = figureOf(period, 'activePlayers', 'average');
+-  const places = dayPlaces(period.days);
+   return (
+     <div className="grid">
+       <Charter charter={data.charter} />
+-      <div className="grid tiles">
+-        <Tile label={t.activeFamilies} figure={families} format={number} />
+-        <Tile label={t.newFamilies} figure={figureOf(period, 'newFamilies', 'sum')} format={number} />
+-        <Tile label={t.kilometres} figure={figureOf(period, 'kilometres', 'sum')} format={kilometres} />
+-        <Tile label={t.revenue} figure={figureOf(period, 'revenueCents', 'sum')} format={moneyShort} />
+-      </div>
+-      {period.today && (
+-        <p className="today-line">
+-          <strong>{t.today}</strong>
+-          <span>{plural(period.today.activeFamilies, 'family', 'families')}</span>
+-          <span>{kilometres(period.today.kilometres)}</span>
+-          <span>
+-            {number(period.today.purified)} {t.helpedToday}
+-          </span>
+-          <span>{money(period.today.revenueCents)}</span>
+-          {period.before.length > 0 && <span className="push">{t.against(length)}</span>}
+-        </p>
+-      )}
+-
++      <Tiles period={period} />
++      <TodayLine period={period} length={length} />
+       <div className="grid lead-row">
+         <DayChartCard
+           title={t.activeTitle}
+@@ -108,152 +87,32 @@ function Numbers({ data, length }: { data: AdminMetrics; length: number }) {
+           label={t.activeTitle}
+           firstColumn={t.day}
+           height={262}
+-          places={places}
++          places={dayPlaces(period.days)}
+           format={number}
+           formatAxis={short}
+           series={[
+-            { label: t.players, color: 'var(--chart-1)', values: players.values },
+-            { label: t.families, color: 'var(--chart-2)', values: families.values },
++            { label: t.players, color: 'var(--chart-1)', values: period.days.map((day) => day.activePlayers) },
++            { label: t.families, color: 'var(--chart-2)', values: period.days.map((day) => day.activeFamilies) },
+           ]}
+         />
+         <Together share={data.playedTogetherShare} />
+       </div>
+-
+       <div className="grid columns-3">
+         <OutingCards period={period} />
+-        <ColumnCard period={period} name="kilometres" title={t.walkedTitle} format={kilometres} axis={short} />
+-        <ColumnCard period={period} name="newFamilies" title={t.newTitle} format={number} axis={short} />
+-        <ColumnCard period={period} name="revenueCents" title={t.revenueTitle} format={money} axis={moneyShort} />
+-        <ColumnCard period={period} name="purified" title={t.helpedTitle} format={number} axis={short} />
+-        <ColumnCard period={period} name="talks" title={t.talksTitle} format={number} axis={short} />
+-        <ColumnCard period={period} name="trades" title={t.tradesTitle} format={number} axis={short} />
+-      </div>
+-
+-      <div className="grid columns-2">
+-        <div className="top-species">
+-          <TopSpecies list={data.topSpecies} />
+-        </div>
+-        <div className="stack side-by-side">
+-          <RarityCard rarity={data.rarity} />
+-          <Totals totals={data.totals} />
+-        </div>
++        <ColumnCard period={period} title={t.walkedTitle} parts={one((day) => day.kilometres)} format={kilometres} />
++        <ColumnCard period={period} title={t.newTitle} parts={one((day) => day.newFamilies)} />
++        <ColumnCard
++          period={period}
++          title={t.revenueTitle}
++          parts={one((day) => day.revenueCents)}
++          format={money}
++          axis={moneyShort}
++        />
++        <ColumnCard period={period} title={t.helpedTitle} parts={one((day) => day.purified)} />
++        <ColumnCard period={period} title={t.talksTitle} parts={one((day) => day.talks)} />
++        <ColumnCard period={period} title={t.tradesTitle} parts={one((day) => day.trades)} />
+       </div>
++      <SinceTheStart data={data} />
+     </div>
+   );
+ }
+-
+-function Tile({ label, figure, format }: { label: string; figure: Figure; format: (value: number) => string }) {
+-  const { change, before } = figure;
+-  const rounded = Math.round((change ?? 0) * 100);
+-  return (
+-    <section className="card tile">
+-      <h2>{label}</h2>
+-      <div className="tile-row">
+-        <p className="tile-value">{format(figure.value)}</p>
+-        <Sparkline values={figure.values} />
+-      </div>
+-      <p className="tile-change">
+-        {before === undefined && t.noBefore}
+-        {before !== undefined && rounded === 0 && t.same(format(before))}
+-        {before !== undefined && rounded !== 0 && (
+-          <>
+-            <strong data-up={rounded > 0}>
+-              <Icon name={rounded > 0 ? 'arrowUp' : 'arrowDown'} size={15} weight={2.4} />
+-              {percent(Math.abs(rounded) / 100)} {rounded > 0 ? t.more : t.less}
+-            </strong>{' '}
+-            {t.from(format(before))}
+-          </>
+-        )}
+-      </p>
+-    </section>
+-  );
+-}
+-
+-function ColumnCard({
+-  period,
+-  name,
+-  title: heading,
+-  format,
+-  axis,
+-}: {
+-  period: Period;
+-  name: DayNumber;
+-  title: string;
+-  format: (value: number) => string;
+-  axis: (value: number) => string;
+-}) {
+-  const { places, values, weekly } = columnsOf(period.days, name, t.weekOf);
+-  const average = figureOf(period, name, 'average').value;
+-  return (
+-    <DayChartCard
+-      title={heading}
+-      label={heading}
+-      kind="columns"
+-      height={168}
+-      firstColumn={weekly ? t.week : t.day}
+-      figure={
+-        <>
+-          {format(average)} <small>{t.each}</small>
+-        </>
+-      }
+-      places={places}
+-      series={[{ label: '', color: 'var(--chart-1)', values }]}
+-      format={format}
+-      formatAxis={axis}
+-    />
+-  );
+-}
+-
+-function TopSpecies({ list }: { list: AdminMetrics['topSpecies'] }) {
+-  return (
+-    <Card title={t.topTitle} text={t.topText}>
+-      {list.length ? (
+-        <RankedBars
+-          bars={list.slice(0, 10).map((s) => ({
+-            key: s.speciesId,
+-            label: speciesName(s.speciesId),
+-            href: hrefOf('content', ['creatures', s.speciesId]),
+-            value: s.count,
+-            text: number(s.count),
+-          }))}
+-        />
+-      ) : (
+-        <p className="muted">{t.topEmpty}</p>
+-      )}
+-    </Card>
+-  );
+-}
+-
+-const RarityCard = ({ rarity }: { rarity: Record<Rarity, number> }) => (
+-  <ChartCard title={t.rarityTitle} text={t.rarityText}>
+-    <PartsBar
+-      label={t.rarityTitle}
+-      parts={RARITIES.map((r) => ({ label: title(r), value: rarity[r], color: RARITY_COLORS[r] }))}
+-      digits={1}
+-      format={(value, share) => `${number(value)} · ${share}`}
+-    />
+-  </ChartCard>
+-);
+-
+-const Totals = ({ totals }: { totals: AdminMetrics['totals'] }) => {
+-  const list: Array<[string, string]> = [
+-    [t.totalFamilies, number(totals.families)],
+-    [t.totalPlayers, number(totals.players)],
+-    [t.totalKilometres, kilometres(totals.kilometres)],
+-    [t.totalHelped, number(totals.purified)],
+-    [t.totalRevenue, moneyShort(totals.revenueCents)],
+-  ];
+-  return (
+-    <section className="card totals">
+-      <h2>{t.totals}</h2>
+-      <dl>
+-        {list.map(([name, value]) => (
+-          <div key={name}>
+-            <dt>{name}</dt>
+-            <dd>{value}</dd>
+-          </div>
+-        ))}
+-      </dl>
+-    </section>
+-  );
+-};
+diff --git a/apps/admin/src/pages/overview/texts.ts b/apps/admin/src/pages/overview/texts.ts
+index 128f5c49d722d46343ef6d6437221c72fede5121..4ef29d6375ca86c8218abc365b33c44d8c9c6de0 100644
+--- a/apps/admin/src/pages/overview/texts.ts
++++ b/apps/admin/src/pages/overview/texts.ts
+@@ -25,6 +25,7 @@ export const t = {
+   hideJobs: 'Hide jobs',
+ 
+   today: 'Today so far',
++  fewToday: 'too few to say what they did',
+   more: 'more',
+   less: 'less',
+   from: (before: string): string => `from ${before}`,
+@@ -53,7 +54,7 @@ export const t = {
+ 
+   activeFamilies: 'Active families a day',
+   newFamilies: 'New families',
+-  kilometres: 'Walked',
++  kilometres: 'Walked a day',
+   revenue: 'Revenue',
+ 
+   together: 'Played together',
+@@ -86,8 +87,7 @@ export const t = {
+   each: 'a day on average',
+   day: 'Day',
+   week: 'Week',
+-  weekOf: (from: string, to: string): string => `${from} to ${to}`,
+-  weekEach: (from: string, to: string): string =>
++  weekOf: (from: string, to: string): string =>
+     // in a narrow table the line may only break between the two dates
+     `${from.replace(' ', '\u00a0')} to ${to.replace(' ', '\u00a0')}, a\u00a0day`,
+ 
+diff --git a/apps/admin/src/pages/overview/tiles.tsx b/apps/admin/src/pages/overview/tiles.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..16a20eda67a3f0ac8f6ad7dc4a1f1b158e57e202
+--- /dev/null
++++ b/apps/admin/src/pages/overview/tiles.tsx
+@@ -0,0 +1,74 @@
++/** The period in four numbers, each compared with the one before, and the running day on a line of its own. */
++import { Sparkline } from '../../charts/small.tsx';
++import { kilometres, money, moneyShort, number, percent, plural } from '../../lib/format.ts';
++import { Icon } from '../../ui/icon.tsx';
++import type { Figure, Period } from './numbers.ts';
++import { figureOf } from './numbers.ts';
++import { t } from './texts.ts';
++import { TooFew } from './too-few.tsx';
++
++export const Tiles = ({ period }: { period: Period }) => (
++  <div className="grid tiles">
++    <Tile label={t.activeFamilies} figure={figureOf(period, (day) => day.activeFamilies, 'average')} format={number} />
++    <Tile label={t.newFamilies} figure={figureOf(period, (day) => day.newFamilies, 'sum')} format={number} />
++    <Tile label={t.kilometres} figure={figureOf(period, (day) => day.kilometres, 'average')} format={kilometres} />
++    <Tile label={t.revenue} figure={figureOf(period, (day) => day.revenueCents, 'sum')} format={moneyShort} />
++  </div>
++);
++
++function Tile({ label, figure, format }: { label: string; figure: Figure; format: (value: number) => string }) {
++  const { value, change, before } = figure;
++  const rounded = Math.round((change ?? 0) * 100);
++  if (value === null)
++    return (
++      <section className="card tile">
++        <h2>{label}</h2>
++        <TooFew />
++      </section>
++    );
++  return (
++    <section className="card tile">
++      <h2>{label}</h2>
++      <div className="tile-row">
++        <p className="tile-value">{format(value)}</p>
++        <Sparkline values={figure.values} />
++      </div>
++      <p className="tile-change">
++        {before === null && t.noBefore}
++        {before !== null && rounded === 0 && t.same(format(before))}
++        {before !== null && rounded !== 0 && (
++          <>
++            <strong data-up={rounded > 0}>
++              <Icon name={rounded > 0 ? 'arrowUp' : 'arrowDown'} size={15} weight={2.4} />
++              {percent(Math.abs(rounded) / 100)} {rounded > 0 ? t.more : t.less}
++            </strong>{' '}
++            {t.from(format(before))}
++          </>
++        )}
++      </p>
++    </section>
++  );
++}
++
++export function TodayLine({ period: { today, before }, length }: { period: Period; length: number }) {
++  if (!today) return null;
++  const { activeFamilies, kilometres: far, purified, revenueCents } = today;
++  return (
++    <p className="today-line">
++      <strong>{t.today}</strong>
++      <span>{plural(activeFamilies, 'family', 'families')}</span>
++      {far === null || purified === null ? (
++        <span>{t.fewToday}</span>
++      ) : (
++        <>
++          <span>{kilometres(far)}</span>
++          <span>
++            {number(purified)} {t.helpedToday}
++          </span>
++        </>
++      )}
++      <span>{money(revenueCents)}</span>
++      {before.length > 0 && <span className="push">{t.against(length)}</span>}
++    </p>
++  );
++}
+diff --git a/apps/admin/src/pages/overview/together.tsx b/apps/admin/src/pages/overview/together.tsx
+index 50e8e55bd4a7375db69b81957dc0097dbab208d7..aea121fabfaac6211ea609dd9d0085b14cac2ea9 100644
+--- a/apps/admin/src/pages/overview/together.tsx
++++ b/apps/admin/src/pages/overview/together.tsx
+@@ -1,12 +1,13 @@
+ /** Families in which big and small were out on the same day. */
+ import { percent } from '../../lib/format.ts';
+ import { t } from './texts.ts';
++import { TooFew } from './too-few.tsx';
+ 
+ export const Together = ({ share }: { share: number | null }) => (
+   <section className="card together">
+     <h2>{t.together}</h2>
+     {share === null ? (
+-      <p className="too-few">{t.tooFew}</p>
++      <TooFew />
+     ) : (
+       <>
+         <p className="together-value">{percent(share)}</p>
 diff --git a/apps/mobile/src/contracts/services.ts b/apps/mobile/src/contracts/services.ts
 index 0198fd9d30cede061075e8d88833411f1fcf9952..8c22b88af08b0424e635e6e269f815f7805679cb 100644
 --- a/apps/mobile/src/contracts/services.ts
@@ -433,10 +1122,10 @@ index bae9b5754dcc6287038eb28c1780a071f9b9e37c..8539fdac5e953b7ac765e5b73eccb8e0
      if (signedIn()) {
 diff --git a/apps/mobile/test/game-sync-too-old.test.ts b/apps/mobile/test/game-sync-too-old.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..c7bdf8fa23e30a5e7fff9253f5dcea0e8358c603
+index 0000000000000000000000000000000000000000..32441a161c103ca096d96083db9358316711bffb
 --- /dev/null
 +++ b/apps/mobile/test/game-sync-too-old.test.ts
-@@ -0,0 +1,392 @@
+@@ -0,0 +1,400 @@
 +/** An app that is too old for our server: the five ways to find out, and in none of them a step or a friend gets lost. */
 +import type { Creature, LiveConfig, PlayerState } from '@game/core';
 +import { createContent, DAY, DEFAULT_LIVE, defaultSafety, HOUR, SCHEMA_VERSION } from '@game/core';
@@ -666,7 +1355,7 @@ index 0000000000000000000000000000000000000000..c7bdf8fa23e30a5e7fff9253f5dcea0e
 +
 +  it('follows the rules of the grown-up, who may have changed them on another phone', async () => {
 +    const phone = await tooOld();
-+    const strict = { ...defaultSafety('teen'), radiusM: 300, trading: 'off' as const };
++    const strict = { ...defaultSafety('tween'), radiusM: 300, trading: 'off' as const };
 +    phone.server.outdated = { safety: strict };
 +    phone.game.ask();
 +    await phone.time.pass(1);
@@ -674,20 +1363,19 @@ index 0000000000000000000000000000000000000000..c7bdf8fa23e30a5e7fff9253f5dcea0e
 +    expect(phone.store.sync).toBe('outdated');
 +  });
 +
-+  it.each([
-+    { seeds: { tomorrow: 'x' }, safety: { radiusM: 'far' } },
-+    { seeds: [], safety: null },
-+    'something else',
-+  ])('stays with what it has when it cannot read what comes along: %j', async (alone) => {
-+    const phone = await family();
-+    const { seeds, safety } = phone.player;
-+    phone.server.outdated = alone as never;
-+    phone.run({ type: 'flag', key: 'onboarded', value: 1 });
-+    await phone.time.pass(2_000);
-+    expect(phone.store.sync).toBe('outdated');
-+    expect(phone.player).toMatchObject({ seeds, safety });
-+    expect(phone.player.flags.onboarded).toBe(1);
-+  });
++  it.each([{ seeds: { tomorrow: 'x' }, safety: { radiusM: 'far' } }, { seeds: [], safety: null }, 'something else'])(
++    'stays with what it has when it cannot read what comes along: %j',
++    async (alone) => {
++      const phone = await family();
++      const { seeds, safety } = phone.player;
++      phone.server.outdated = alone as never;
++      phone.run({ type: 'flag', key: 'onboarded', value: 1 });
++      await phone.time.pass(2_000);
++      expect(phone.store.sync).toBe('outdated');
++      expect(phone.player).toMatchObject({ seeds, safety });
++      expect(phone.player.flags.onboarded).toBe(1);
++    },
++  );
 +
 +  it('knows its age without a network, too, also after a new start', async () => {
 +    const phone = await family();
@@ -740,7 +1428,7 @@ index 0000000000000000000000000000000000000000..c7bdf8fa23e30a5e7fff9253f5dcea0e
 +      quests: {
 +        ...state.quests,
 +        walk: [
-+          { id: 'q-of-tomorrow', objective: { type: 'walk', meters: 300 }, progress: 0, claimed: false },
++          { id: 'q-of-tomorrow', objective: { kind: 'walk', meters: 300 }, progress: 0, claimed: false },
 +          ...state.quests.walk.slice(1),
 +        ],
 +      },
@@ -778,11 +1466,20 @@ index 0000000000000000000000000000000000000000..c7bdf8fa23e30a5e7fff9253f5dcea0e
 +    phone.game.sendSoon(0);
 +    await phone.time.pass(1);
 +    expect(phone.store.sync).toBe('synced');
-+    const here = ({ personal, trails, seedBox }: PlayerState) => [personal, trails, seedBox].map((l) => l.map((x) => x.id));
++    const here = ({ personal, trails, seedBox }: PlayerState) =>
++      [personal, trails, seedBox].map((l) => l.map((x) => x.id));
 +    expect(here(phone.player)).toEqual([['p2'], ['t2'], ['s2']]);
-+    expect(here(phone.server.state)).toEqual([['p1', 'p2'], ['t1', 't2'], ['s1', 's2']]);
++    expect(here(phone.server.state)).toEqual([
++      ['p1', 'p2'],
++      ['t1', 't2'],
++      ['s1', 's2'],
++    ]);
 +    await update(phone);
-+    expect(here(phone.player)).toEqual([['p1', 'p2'], ['t1', 't2'], ['s1', 's2']]);
++    expect(here(phone.player)).toEqual([
++      ['p1', 'p2'],
++      ['t1', 't2'],
++      ['s1', 's2'],
++    ]);
 +  });
 +});
 +
@@ -862,6 +1559,44 @@ index 37f352de275dc223e2d81d7997b19846751e5880..fbb4c4eb777e80a259b5b968756aad45
          refresh: async () => void calls.push('refresh'),
          refreshApprovals: async () => void calls.push('approvals'),
          refreshLive: async () => void calls.push('live'),
+diff --git a/apps/mobile/test/payments.test.ts b/apps/mobile/test/payments.test.ts
+index 1928cb5691f3a4b0d8078948818dd6289892b2b1..f39d341634dff65d1f194d9ac465f179bbcfdbab 100644
+--- a/apps/mobile/test/payments.test.ts
++++ b/apps/mobile/test/payments.test.ts
+@@ -531,6 +531,33 @@ describe('the family store', () => {
+     expect(store.paid.size).toBe(0);
+   });
+ 
++  it('hands in what was paid also from an app that is too old for everything else, once', async () => {
++    const { thread } = phone.player.wallet;
++    store.pay(ORDER.orderId);
++    phone.server.outdated = {};
++    phone.run({ type: 'flag', key: 'onboarded', value: 1 });
++    await phone.time.pass(2_000);
++    expect(phone.store.sync).toBe('outdated');
++    await payments.settle();
++    await phone.time.pass(10 * 60_000);
++    expect(phone.server.count(confirm)).toBe(1);
++    expect(store.paid.size).toBe(0);
++    // what was bought waits in the account for the newer app
++    phone.server.outdated = null;
++    await phone.restart();
++    await phone.time.pass(1);
++    expect(phone.player.wallet.thread).toBe(thread + 100);
++    expect(phone.player.flags.onboarded).toBe(1);
++  });
++
++  it('sells nothing that this app could not show', async () => {
++    phone.server.outdated = {};
++    phone.game.ask();
++    await phone.time.pass(1);
++    await expect(payments.buy('keeper-pass-30', 'player-1', 'Buying')).rejects.toMatchObject({ code: 'outdated' });
++    expect([asked, store.sheets, phone.server.count('POST /v1/shop/orders')]).toEqual([[], 0, 0]);
++  });
++
+   it('finishes what an earlier start of the app has left open, but not on the phone of a child', async () => {
+     store.pay('order-7');
+     grownUp = false;
 diff --git a/apps/mobile/test/support/phone.ts b/apps/mobile/test/support/phone.ts
 index 7dcf2fa74c60f662faa8c93ac5f70026c78091f1..c3183c46f4b1be4dafaec0550c7d8ba604fa5729 100644
 --- a/apps/mobile/test/support/phone.ts
@@ -884,7 +1619,7 @@ index 7dcf2fa74c60f662faa8c93ac5f70026c78091f1..c3183c46f4b1be4dafaec0550c7d8ba6
        confirmed: () => this.confirmed,
        paused: () => {
 diff --git a/apps/mobile/test/support/server.ts b/apps/mobile/test/support/server.ts
-index d5ad27240d2a0ffca7fc08c8abe621aefc805f61..88ae436354437d56416c45f6e6c94f72984546d4 100644
+index d5ad27240d2a0ffca7fc08c8abe621aefc805f61..386ff04dae9edff50e264ef432c1fb6488882eb4 100644
 --- a/apps/mobile/test/support/server.ts
 +++ b/apps/mobile/test/support/server.ts
 @@ -4,6 +4,7 @@
@@ -900,7 +1635,7 @@ index d5ad27240d2a0ffca7fc08c8abe621aefc805f61..88ae436354437d56416c45f6e6c94f72
  
  type Outcome = SyncResponse['results'][number];
 +/** What an app may ask that is too old for everything else. */
-+const FROM_OLD_APPS: ReadonlySet<RouteId> = new Set(['GET /v1/live', 'GET /v1/me']);
++const FROM_OLD_APPS: ReadonlySet<RouteId> = new Set(['GET /v1/live', 'GET /v1/me', 'POST /v1/shop/orders/:id/confirm']);
  interface Options {
    body?: unknown;
    params?: Record<string, string>;
@@ -938,6 +1673,187 @@ index 5e4fbdb159ec39b98534189741e26e2486f38778..1be3a2d3b6d63cc60bf18e44a896b1c3
      if (access === 'adult' && session.role !== ('adult' satisfies MemberRole)) throw parentOnly();
      return { session, requestHash };
    }
+diff --git a/apps/server/src/services/numbers.ts b/apps/server/src/services/numbers.ts
+index 735df94204d08f449b61740ef377afa03bacd871..c96c75ef8b104dcbddee468700bfede6613812f1 100644
+--- a/apps/server/src/services/numbers.ts
++++ b/apps/server/src/services/numbers.ts
+@@ -1,6 +1,7 @@
+ /**
+  * The numbers on the overview of the console, which every role may see. They are sums over everybody: nothing here is
+- * about one family, and nobody is compared with anybody else. The job `metrics` adds them up every ten minutes.
++ * about one family, and nobody is compared with anybody else. So what people did is said only when a whole group of
++ * families was out. The job `metrics` adds everything up every ten minutes.
+  */
+ import type { AdminMetrics, MemberRole, Rarity } from '@game/core';
+ import { BALANCE, MINUTE, RARITIES } from '@game/core';
+@@ -37,6 +38,41 @@ const kilometres = (meters: number): number => Math.round(meters / 100) / 10;
+ const isGroup = (families: number): boolean => families >= BALANCE.limits.smallGroup;
+ const ratio = (part: number, whole: number, families: number): number | null =>
+   isGroup(families) && whole > 0 ? part / whole : null;
++/** Hands on what so many families did, or nothing when they are too few. That nobody did anything is no secret. */
++const teller = (families: number, done: readonly number[]) => {
++  const isOpen = isGroup(families) || !done.some(Boolean);
++  return <T>(value: T): T | null => (isOpen ? value : null);
++};
++
++/** A row of metrics_days, as far as it is shown. */
++interface DayRow {
++  active_players: number;
++  active_families: number;
++  new_families: number;
++  revenue_cents: number;
++  meters: number;
++  active_ms: number;
++  ended: number;
++  campfires: number;
++  together: number;
++  purified: number;
++  talks: number;
++  trades: number;
++}
++const NOBODY: DayRow = {
++  active_players: 0,
++  active_families: 0,
++  new_families: 0,
++  revenue_cents: 0,
++  meters: 0,
++  active_ms: 0,
++  ended: 0,
++  campfires: 0,
++  together: 0,
++  purified: 0,
++  talks: 0,
++  trades: 0,
++};
+ 
+ export class AdminNumbers {
+   private readonly base: Base;
+@@ -52,22 +88,30 @@ export class AdminNumbers {
+   /** `days`: so many up to today, in UTC. */
+   async of(days: number): Promise<AdminMetrics> {
+     const today = utcDay(this.base.clock.now());
+-    const [byDay, totals, playedTogetherShare, charter, met] = await Promise.all([
++    const [byDay, since, playedTogetherShare, charter, met] = await Promise.all([
+       this.byDay(addDays(today, 1 - days), today),
+-      this.totals(),
++      this.sinceTheStart(),
+       this.togetherShare(addDays(today, 1 - TOGETHER_DAYS), today),
+       this.charter(today),
+       this.met(),
+     ]);
+     const rarity = Object.fromEntries(RARITIES.map((r) => [r, 0])) as Record<Rarity, number>;
+     for (const { count, species } of met) rarity[species.rarity] += count;
++    const { players, families, most, meters, purified, revenue } = since;
++    const say = teller(most, [meters, purified, met.length]);
+     return {
+       days: byDay,
+-      totals,
++      totals: {
++        players,
++        families,
++        revenueCents: revenue,
++        kilometres: say(kilometres(meters)),
++        purified: say(purified),
++      },
+       playedTogetherShare,
+       charter,
+-      topSpecies: met.slice(0, TOP_SPECIES).map(({ species, count }) => ({ speciesId: species.id, count })),
+-      rarity,
++      topSpecies: say(met.slice(0, TOP_SPECIES).map(({ species, count }) => ({ speciesId: species.id, count }))),
++      rarity: say(rarity),
+     };
+   }
+ 
+@@ -81,21 +125,7 @@ export class AdminNumbers {
+       'SELECT min(day) AS first FROM metrics_days WHERE active_players > 0 OR new_families > 0',
+     );
+     const start = first === null || first > today ? today : first > from ? first : from;
+-    const rows = await db.query<{
+-      day: string;
+-      active_players: number;
+-      active_families: number;
+-      new_families: number;
+-      meters: number;
+-      active_ms: number;
+-      ended: number;
+-      campfires: number;
+-      together: number;
+-      purified: number;
+-      talks: number;
+-      trades: number;
+-      revenue_cents: number;
+-    }>(
++    const rows = await db.query<DayRow & { day: string }>(
+       `SELECT day, active_players, active_families, new_families, meters, active_ms, ended, campfires, together, purified,
+          talks, trades, revenue_cents
+        FROM metrics_days WHERE day BETWEEN $1 AND $2`,
+@@ -104,45 +134,45 @@ export class AdminNumbers {
+     const known = new Map(rows.map((row) => [row.day, row]));
+     const days: Day[] = [];
+     for (let day = start; day <= today; day = addDays(day, 1)) {
+-      const row = known.get(day);
+-      // a day on which nobody was out is no secret
+-      const isOpen = !row || isGroup(row.active_families) || !(row.active_ms || row.ended);
++      const row = known.get(day) ?? NOBODY;
++      const { meters, active_ms, ended, purified, talks, trades } = row;
++      const say = teller(row.active_families, [meters, active_ms, ended, purified, talks, trades]);
+       days.push({
+         dayKey: day,
+-        activePlayers: row?.active_players ?? 0,
+-        activeFamilies: row?.active_families ?? 0,
+-        newFamilies: row?.new_families ?? 0,
+-        kilometres: kilometres(row?.meters ?? 0),
+-        screenMinutes: isOpen ? Math.round((row?.active_ms ?? 0) / MINUTE) : null,
+-        ended: isOpen ? (row?.ended ?? 0) : null,
+-        campfires: isOpen ? (row?.campfires ?? 0) : null,
+-        outingsTogether: isOpen ? (row?.together ?? 0) : null,
+-        purified: row?.purified ?? 0,
+-        talks: row?.talks ?? 0,
+-        trades: row?.trades ?? 0,
+-        revenueCents: row?.revenue_cents ?? 0,
++        activePlayers: row.active_players,
++        activeFamilies: row.active_families,
++        newFamilies: row.new_families,
++        revenueCents: row.revenue_cents,
++        kilometres: say(kilometres(meters)),
++        screenMinutes: say(Math.round(active_ms / MINUTE)),
++        ended: say(ended),
++        campfires: say(row.campfires),
++        outingsTogether: say(row.together),
++        purified: say(purified),
++        talks: say(talks),
++        trades: say(trades),
+       });
+     }
+     return days;
+   }
+ 
+-  /** Who is here now, and what everybody has done since the start, also those who have left. */
+-  private async totals(): Promise<AdminMetrics['totals']> {
++  /** Who is here now, and what everybody has done, also those who have left. `most` families were out on the best day. */
++  private async sinceTheStart() {
+     const [row] = await this.base.db.query<{
+       players: number;
+       families: number;
++      most: number;
+       meters: number;
+       purified: number;
+       revenue: number;
+     }>(
+       `SELECT (SELECT count(*) FROM players WHERE role = ANY($1)) AS players, (SELECT count(*) FROM families) AS families,
+-         COALESCE(sum(meters), 0) AS meters, COALESCE(sum(purified), 0) AS purified,
+-         COALESCE(sum(revenue_cents), 0) AS revenue
++         COALESCE(max(active_families), 0) AS most, COALESCE(sum(meters), 0) AS meters,
++         COALESCE(sum(purified), 0) AS purified, COALESCE(sum(revenue_cents), 0) AS revenue
+        FROM metrics_days`,
+       [this.roles],
+     );
+-    const { players, families, meters, purified, revenue } = row!;
+-    return { players, families, kilometres: kilometres(meters), purified, revenueCents: revenue };
++    return row!;
+   }
+ 
+   /** Of all families that played: the part in which a grown-up and a child did so on the same day. */
 diff --git a/apps/server/src/services/old-apps.ts b/apps/server/src/services/old-apps.ts
 index a5bf4eeb522dcb117404228a268ee015ad0411a8..f4eee57c77a29f0cbfb67a6927df955e1cb7ff07 100644
 --- a/apps/server/src/services/old-apps.ts
@@ -1049,7 +1965,7 @@ index 34e9bd727b8f747a53c72fa9d3059424c3b925aa..08c0913040db163e04c47cf3e7835c3c
  
      // the code still works, and so does the password
 diff --git a/packages/core/src/api.ts b/packages/core/src/api.ts
-index 70f25f51a2971cdc073b5107f2e7e40fff9c7864..18d2e8bdd47de211b2b2fc1d032d2563bc4c4067 100644
+index 70f25f51a2971cdc073b5107f2e7e40fff9c7864..baf34133222941bfcab21e82c870f47b8847603b 100644
 --- a/packages/core/src/api.ts
 +++ b/packages/core/src/api.ts
 @@ -16,8 +16,11 @@ export interface ApiError {
@@ -1066,6 +1982,61 @@ index 70f25f51a2971cdc073b5107f2e7e40fff9c7864..18d2e8bdd47de211b2b2fc1d032d2563
  }
  
  /** Values of ApiError.error that a client can react to. A refused game command carries its GameErrorCode instead. */
+@@ -599,8 +602,8 @@ export interface AdminSession {
+   needsPasswordChange?: boolean;
+ }
+ /**
+- * Sums over everybody. Whatever is `null` would be about fewer than BALANCE.limits.smallGroup families: that says nothing
+- * about the game, only something about people whom we know.
++ * Sums over everybody. How many they are and what was paid is always there. What they did is `null` when it would be about
++ * fewer than BALANCE.limits.smallGroup families: that says nothing about the game, only something about people whom we know.
+  */
+ export interface AdminMetrics {
+   days: Array<{
+@@ -608,19 +611,26 @@ export interface AdminMetrics {
+     activePlayers: number;
+     activeFamilies: number;
+     newFamilies: number;
+-    kilometres: number;
++    revenueCents: number;
++    kilometres: number | null;
+     /** With the game in front, on an outing. More of them and the same metres is a bad day. */
+     screenMinutes: number | null;
+     /** Real outings (isRealOuting) that ended on this day, and how many of them at the campfire and begun by two. */
+     ended: number | null;
+     campfires: number | null;
+     outingsTogether: number | null;
+-    purified: number;
+-    talks: number;
+-    trades: number;
+-    revenueCents: number;
++    purified: number | null;
++    talks: number | null;
++    trades: number | null;
+   }>;
+-  totals: { players: number; families: number; kilometres: number; purified: number; revenueCents: number };
++  /** Since the start. What was done is there as soon as a whole group was out on one and the same day. */
++  totals: {
++    players: number;
++    families: number;
++    revenueCents: number;
++    kilometres: number | null;
++    purified: number | null;
++  };
+   /** Families where a grown-up and a kid were both active the same day, last 7 days. 0-1 of those that played. */
+   playedTogetherShare: number | null;
+   /** What docs/ENGAGEMENT.md steers by, over the last 28 full days. Shares are 0-1. */
+@@ -635,8 +645,8 @@ export interface AdminMetrics {
+     /** Metres in week 6 divided by metres in week 2, of all families that began 6 to 12 weeks ago. Who has left walks 0. */
+     weekSix: { share: number; families: number } | null;
+   };
+-  topSpecies: Array<{ speciesId: SpeciesId; count: number }>;
+-  rarity: Record<Rarity, number>;
++  topSpecies: Array<{ speciesId: SpeciesId; count: number }> | null;
++  rarity: Record<Rarity, number> | null;
+ }
+ /**
+  * Why somebody is paused. It chooses the letter to the family: `danger` sends none, because it could harm somebody.
 diff --git a/packages/core/src/player.ts b/packages/core/src/player.ts
 index def20218f99522c34752a42477a62f60638d269f..97bc5e96377e356deeb60bfcca982a3cf16d4681 100644
 --- a/packages/core/src/player.ts

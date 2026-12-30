@@ -447,6 +447,33 @@ test('after sunset everybody is asleep, and a full doorstep comes first', async 
   await game.picture('sleepy', { also: ['small'] });
 });
 
+test('when the globe sleeps the bag says good night as well, and sends nobody there', async ({ game }) => {
+  const saysOnly = async (words: string, name: string): Promise<void> => {
+    await fill(game, { 'cloud-ride': 1, 'wind-chime': 1 });
+    await open(game, 'cloud-ride');
+    await expect(game.page.getByTestId('why')).toHaveText(words);
+    await expect(button(game)).toHaveCount(0);
+    await game.picture(name, { also: ['small', 'tablet'] });
+    await pick(game, 'wind-chime');
+    await expect(game.page.getByTestId('why')).toHaveText(words);
+    await expect(button(game)).toHaveCount(0);
+  };
+  await game.open({ age: 'kid', at: '2026-05-25T20:30' });
+  await saysOnly('The globe is sleeping now. Good night!', 'night');
+
+  await game.open({ age: 'kid', at: MAY });
+  await game.do((g) =>
+    g.stores.game.setState(({ player: before }) => ({
+      player: { ...before, day: { ...before.day, activeMs: before.safety.dailyMinutes * 60_000 } },
+    })),
+  );
+  await saysOnly('That was a full day. Good night!', 'full-day');
+
+  // Madrid in summer
+  await game.open({ age: 'kid', at: '2027-08-02T10:00+02:00' });
+  await saysOnly('Today the moon covers the sun. Put me away, and look up only with eclipse glasses.', 'eclipse');
+});
+
 test('large letters, a left hand and a voice', async ({ game }) => {
   test.setTimeout(150_000);
   const spoken = await listen(game);

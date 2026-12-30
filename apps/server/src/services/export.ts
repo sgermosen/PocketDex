@@ -87,10 +87,12 @@ export class Export {
         paid_at: number | null;
         granted_at: number | null;
         refunded_at: number | null;
+        finished_at: number | null;
+        waits_until: number | null;
       }
     >(
-      `SELECT id, player_id, ordered_by, offer_id, price_cents, provider, status, transaction_id, note,
-              created_at, paid_at, granted_at, refunded_at
+      `SELECT id, player_id, ordered_by, offer_id, offer, price_cents, provider, environment, status, transaction_id, note,
+              created_at, paid_at, granted_at, refunded_at, finished_at, waits_until
        FROM orders WHERE family_id = $1 AND ($2 OR player_id = $3 OR ordered_by = $3) ORDER BY created_at`,
       [session.familyId, hasAll, session.playerId],
     );
@@ -132,12 +134,14 @@ export class Export {
         nextMonthlyCapFrom: iso(family.next_cap_at),
       },
       devices: (await this.sessions.list(session, hasAll)).map((d) => ({ ...d, createdAt: iso(d.createdAt) })),
-      orders: orders.map(({ created_at, paid_at, granted_at, refunded_at, ...o }) => ({
+      orders: orders.map(({ created_at, paid_at, granted_at, refunded_at, finished_at, waits_until, ...o }) => ({
         ...o,
         created_at: iso(created_at),
         paid_at: iso(paid_at),
         granted_at: iso(granted_at),
         refunded_at: iso(refunded_at),
+        finished_at: iso(finished_at),
+        waits_until: iso(waits_until),
       })),
       players: await Promise.all(members.map((m) => this.player(db, m.id))),
     };
@@ -167,11 +171,12 @@ export class Export {
       id: string;
       platform: DevicePlatform;
       trust: DeviceTrust;
+      attested_at: number | null;
       failures: number;
       created_at: number;
       last_day: string;
     }>(
-      `SELECT d.id, d.platform, d.trust, d.failures, d.created_at, d.last_day
+      `SELECT d.id, d.platform, d.trust, d.attested_at, d.failures, d.created_at, d.last_day
        FROM devices d JOIN sessions s ON s.device_id = d.id WHERE s.player_id = $1 ORDER BY d.created_at`,
       [id],
     );
@@ -211,6 +216,7 @@ export class Export {
         number: d.id,
         platform: d.platform,
         trust: d.trust,
+        provedAt: iso(d.attested_at),
         failedProofs: d.failures,
         createdAt: iso(d.created_at),
         lastDay: d.last_day,

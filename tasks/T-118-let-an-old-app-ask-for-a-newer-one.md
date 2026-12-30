@@ -80,8 +80,9 @@ Begun 30 December, 16:00 UTC. T-086 had built `live-check.ts` and `live-schema.t
 
 **Works:** `packages/core/src/version.ts` (compare, `isOlder`, `clientOf`). `LiveConfig.apps` with form, check, merging and wording in the console, and the tab *Versions* there (played through, pictures looked at), each with tests. **The server** (step 3): `services/old-apps.ts` refuses with `outdated` (426) and sends the seeds of the coming days with it, `fromOldApps: true` marks the routes that stay open,
 `apps/server/test/http/versions.test.ts` asks every route of the phone.
-**Missing:** the app (4, 5), offers with unknown things, the frozen requests (7), the release and the documents (8, 9), `e2e/newer.spec.ts`.
-**Next:** step 4: `apps/mobile/src/state/game/age.ts`, then `store.ts`, with the five ways into "too old" in `apps/mobile/test/game-sync.test.ts`.
+**The game of the app** (step 4): `state/game/age.ts` (`foreign`, `ageOf`), and in `store.ts` the flag `refusesUs`: everything waits on the phone, nothing is sent by itself, `sync` is `outdated`. `apps/mobile/test/game-sync-too-old.test.ts` plays the ways into it with a phone that really lacks the newest globe.
+**Missing:** payments of an app that is too old (`state/payments.ts`), the notice of Wick and the row for grown-ups (5), offers with unknown things, the frozen requests (7), the release and the documents (8, 9), `e2e/newer.spec.ts`.
+**Next:** `handIn` in `apps/mobile/src/state/payments.ts`: hand in what was paid although `onServer` says `outdated`. Then the texts (`problems.outdated`, `shell`, `parents`) and `apps/mobile/src/nav/newer.ts`.
 
 Decisions so far, each with its reason:
 1. `isOlder(version, limit)` is false when one of the two cannot be read. "Anything else counts as the newest" alone would make a wrong word in `oldest` lock out every phone.
@@ -95,3 +96,9 @@ Decisions so far, each with its reason:
 8. Register, log in and pair are refused before anything is made, so no code of the family is used up. No right gets lost with that: an account can be deleted with nothing but a letter (`/v1/auth/leave-link`).
 9. The seeds in the answer 426 go by the day in Greenwich, from yesterday to nine days ahead. So nothing has to be looked up about the player, and every time zone is in it.
 10. A pause (`suspended`) is said before `outdated`. The open line (`/v1/ws`) is not checked, it carries no version. And a version is a courtesy, never a lock: whoever writes another number into the header only harms themselves. Nothing about versions goes into the log, because the stores show how many phones use which one.
+11. **An app that is too old asks the server for a reason, never by a clock** (`Game.ask()`): it comes to the front, the network is back, a grown-up has changed the rules, new live settings were called out, or somebody waits for an answer (sign out, a gift). One empty letter each, never with a move in it. Step 4 says "until the app starts again", but a phone keeps an app in its memory for weeks:
+    then neither the seeds nor a limit that was put back would ever arrive.
+12. **The answer 426 carries `alone: { seeds, safety }`.** The rules of a grown-up are the second thing a phone cannot do without: the page of the grown-up says "saved", so the globe has to get smaller on the phone of the child as well, whatever app is on it. Not in the list of the task, but otherwise a promise about safety would be false for weeks.
+13. **What waits belongs to the globe where it was played** (`CommandQueue.startOn`). With a globe that the app does not know, the phone goes on on its own one, and after the update the server would have looked for those friends on the new globe: four of five were lost in the test. Now the first word is "back to this globe". It is right for two devices of one child in general, so it is no special case.
+    Only when somebody has walked or met somebody: a new day alone calls nobody back.
+14. Whoever only passes by, follows a trail or lies in the seed box and is not known here is left out of the copy of the phone (`withoutStrangers`), and the server keeps them. So a saved game knows which version has written it, and a newer app asks for the whole player once (`SavedGame.app`). Otherwise they would stay away after the update, too.

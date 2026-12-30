@@ -39,8 +39,8 @@ export interface Payments {
   /**
    * Asks for the grown-up again every time, also when the parent area is still open: a child who gets the phone back
    * must not be able to buy. reason = what the phone shows while it asks. Rejects with a NetError when the server does
-   * not take the order: purchasesOff, monthlyCap, offerUnavailable, emailUnverified. While one purchase is going on, a
-   * second one is 'cancelled' at once, whatever page it comes from.
+   * not take the order: purchasesOff, monthlyCap, offerUnavailable, emailUnverified, outdated. While one purchase is going
+   * on, a second one is 'cancelled' at once, whatever page it comes from.
    * again = whoever pays knows that the same thing is on its way already. Without it the server says 'conflict' then.
    */
   buy(offer: OfferId, forPlayerId: string, reason: string, again?: boolean): Promise<PurchaseResult>;
@@ -60,7 +60,7 @@ export interface PaymentDeps {
   local(): LocalStorage;
   now(): number;
   store(): StoreService;
-  game(): Pick<GameStore, 'onServer' | 'content'>;
+  game(): Pick<GameStore, 'onServer' | 'content' | 'sync'>;
   /** Writes an amount in hundredths of this currency, in the language of the phone. */
   write(hundredths: number, currency: string): string;
   /** Orders belong to grown-ups. */
@@ -175,10 +175,16 @@ export function createPayments({
     return result;
   }
   async function handIn(orderId: string, paid: PaidReceipt): Promise<PurchaseResult> {
+    const confirm = () =>
+      net().call('POST /v1/shop/orders/:id/confirm', { params: { id: orderId }, body: { receipt: paid.receipt } });
     try {
-      const { order } = await game().onServer(() =>
-        net().call('POST /v1/shop/orders/:id/confirm', { params: { id: orderId }, body: { receipt: paid.receipt } }),
-      );
+      const { order } = await game()
+        .onServer(confirm)
+        .catch((error: unknown) => {
+          // an app that is too old for everything else may still hand in what was paid. What was bought is there after the update
+          if (error instanceof NetError && error.code === 'outdated') return confirm();
+          throw error;
+        });
       if (order.status !== 'granted' && order.status !== 'refunded') return { status: 'checking' };
       // only now: a payment that is not finished comes back by itself, and after three days Google returns the money
       // our server also tells Google, and is often faster: then there is nothing left to finish, and the phone hears a no.
@@ -258,6 +264,8 @@ export function createPayments({
     reason: string,
     again: boolean,
   ): Promise<CreateOrderResponse | null> {
+    // nobody pays for something that this app could not show
+    if (game().sync === 'outdated') throw new NetError('outdated', 'This needs a newer app', 426);
     if (!(await confirm(reason))) return null;
     // an open order counts for the limit of the month: the next one must not come first
     await givingBack;

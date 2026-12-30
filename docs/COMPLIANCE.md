@@ -85,8 +85,8 @@ The order comes from the [marketing plan](MARKETING.md#6-launch-in-four-waves). 
 | Art. 6 | A legal reason for each use | Grown-up: contract. Child: consent of the parent. Security: legitimate interest | L3 |
 | Art. 7, 8 | A parent says yes for a child. We can prove it. Taking it back is as easy | Only adults open an account. "Add a child" stores the version of the text and the time (`consents`), and takes only a text that exists. Taking it back is one button, in the app or behind the link in our second email, there without app and password. Both delete the child at once. What stays of a yes for three years, without the child: `consent_proofs`, read with `game consent-proof`. Has the grown-up who said yes left the family? Then whoever stayed is asked for a new yes | L2, L17 |
 | Art. 9 | No data about health without a clear yes | We ask nothing about health. *Gentle mode*, or a figure with a hearing aid or wheelchair, could be read as a hint; the skin colour or the headscarf of a figure as one about origin or religion | L3 |
-| Art. 12-14 | Information that people understand, children too | [Notice for grown-ups](legal/en/privacy-notice.md), [eight sentences for children](legal/en/privacy-for-children.md), English and Spanish | G6 |
-| Art. 15-20 | See, correct, take along, delete | Built: export, delete a family, delete one child, a letter when everything is gone. Deleting also works without the app. Questions by letter: answer within one month | G6 |
+| Art. 12-14 | Information that people understand, children too | [Notice for grown-ups](legal/en/privacy-notice.md), [eight sentences for children](legal/en/privacy-for-children.md), English and Spanish, in the app at most three touches away | - |
+| Art. 15-20 | See, correct, take along, delete | Built: export, delete a family, delete one child, a letter when everything is gone. Deleting also works without the app. Questions by letter: answer within one month | - |
 | Art. 22 | No machine decides alone | The risk score blocks nobody. A person decides in the console | - |
 | Art. 27, 37 | Representative in the EU, data protection officer | Placeholders in the notice | L5 |
 | Art. 28, 44 | Contracts with helpers. Data leaves the EU only under conditions | Two helpers: hosting and mail. Choose both in the EU | Owner |
@@ -140,7 +140,7 @@ disagree. **For our game the number does not matter:** only an adult opens an ac
 | 1 | Best interests of the child | [Charter](ENGAGEMENT.md): rest costs nothing, the biggest button is *Home* | - |
 | 2 | Risk assessment | See Art. 35 above | Owner |
 | 3 | Right for the age | Everybody counts as a child until an adult has proved the opposite. Three age groups | G1 |
-| 4 | Clear words | Eight sentences with pictures, read aloud | G6 |
+| 4 | Clear words | Eight sentences with pictures, read aloud | - |
 | 5 | No harmful use of data | Used for the game and for nothing else | - |
 | 6 | Keep your own rules | [Rules](legal/en/community-rules.md), answer times in the safety concept | - |
 | 7 | Strict start values | All off. A child under ten starts each walk with the handshake of two people, until a grown-up allows it to go alone | - |
@@ -151,7 +151,7 @@ disagree. **For our game the number does not matter:** only an adult opens an ac
 | 12 | Profiling off | None. The risk score only looks for robots | - |
 | 13 | No nudging | No countdown, no guilt, no streaks | - |
 | 14 | Connected toys | We have none | - |
-| 15 | Easy tools for the own rights | Export and delete for the parent. A child asks its grown-up | G6 |
+| 15 | Easy tools for the own rights | Export and delete for the parent, in the app. A child asks its grown-up | - |
 
 ### 4.3 United States
 
@@ -206,8 +206,8 @@ Numbers belong to the [App Review Guidelines](https://developer.apple.com/app-st
 | 2.3.6 | Honest age rating | [AGE_RATING](store/AGE_RATING.md) | - |
 | 3.1.1 | Everything digital is bought through Apple | `services/phone/store.ts`. Receipts are checked on the server | - |
 | 4.5.4 | The game works without notifications | Off at first, for grown-ups only, made on the phone | - |
-| 5.1.1(i) | Privacy notice in the store **and in the app**, with time limits | Text ready | G6 |
-| 5.1.1(v) | Play without an account. [Delete the account in the app](https://developer.apple.com/support/offering-account-deletion-in-your-app/), and say when it is done | Guest. Deletion on the server, with a letter when it is done | G6 |
+| 5.1.1(i) | Privacy notice in the store **and in the app**, with time limits | In the app: settings, account, grown-ups' area. For the store: the page `/privacy` | - |
+| 5.1.1(v) | Play without an account. [Delete the account in the app](https://developer.apple.com/support/offering-account-deletion-in-your-app/), and say when it is done | Guest. Deletion in the app (*Account → Delete*), with a letter when it is done | - |
 | 5.1.2(i) | Never force a permission | Without location: steps. Without steps: sofa. Without camera: 3D picture | - |
 | 5.1.2(vi), 5.1.3 | Nothing from camera, AR or motion for advertising | Camera and steps stay on the phone. Metres are used only in the game | - |
 | [App Privacy](https://developer.apple.com/app-store/app-privacy-details/) | Declare what is stored | [STORE_FORMS, section 2](legal/STORE_FORMS.md#2-apple-app-privacy). **Metres per day are "Fitness"** | Owner |
@@ -335,10 +335,10 @@ not be enough: somebody from PEGI also named reasons to come back ["at seasonal 
 | G3 | *Done, with tests.* The first email is the notice and says who we are; an address that nobody confirms is forgotten after 14 days. A day after a yes comes the second email, in the words of [parental-consent.md](legal/en/parental-consent.md), text 3, and its link takes the yes back | - | `apps/server/src/services/consents.ts`, `apps/server/test/accounts/letters.test.ts` | - |
 | G4 | Time limits. *Done, with tests:* numbers of a day, opened gifts, trades that are over, answered questions and unfinished requests go after 90 days, bills after `RECEIPT_YEARS`: the server and the texts read the same line. Missing: the logs of the server | The [weekly line](DEPLOYMENT.md#63-the-first-start) in the `crontab`; an alarm when it is not there: [T-111](../tasks/T-111-hear-about-trouble-before-the-families-do.md) | `jobs/cleaning.ts`, `services/settlement.ts` | B |
 | G5 | *Done:* the build test knows the two texts of [section 5.3](#53-a-reason-for-every-permission) and refuses them when a library puts in its own words, and it refuses Google's scanner. Missing: nobody has watched a real phone | Watch the network of a real phone: [1.3](legal/RELEASE_CHECKLIST.md#1-the-build) | `apps/mobile/privacy-rules.json` | A |
-| G6 | *Done, with tests:* the page `legal` shows all seven texts in both languages, at most three touches from the globe, and *Purchases and refunds* only after the question for a grown-up. The notice for children is eight cards, and a touch lets Wick say what is on them. `credits` names everybody with their licence. Missing: the two places where somebody agrees, account and consent | [T-072](../tasks/T-072-build-the-family-account.md), [T-061](../tasks/T-061-let-a-second-phone-join-the-family.md) | `apps/mobile/src/features/settings`, `e2e/settings.spec.ts` | B |
+| G6 | *Done, with tests:* the page `legal` shows all seven texts in both languages, at most three touches from the globe, and *Purchases and refunds* only after the question for a grown-up. The notice for children is eight cards, and a touch lets Wick say what is on them. `credits` names everybody with their licence. Both places where somebody agrees, the account and the consent for a child, lead to their texts | - | `apps/mobile/src/features/settings`, `e2e/settings.spec.ts`, `e2e/account.spec.ts` | - |
 | G7 | *Done, with tests.* Nobody could delete an account without the app: the server wanted a proof of the app | `/link/leave` sends a link to the address of the account, like "new password". Then the same 14 days and the same letters as in the app | `apps/server/src/routes/links.ts`, `e2e/letters.spec.ts` | - |
 | G8 | *Done:* "15 more minutes" asks the grown-up before the rules hear of it, played by `e2e/globe.spec.ts` | - | `apps/mobile/src/features/globe/Edges.tsx` | - |
-| G9 | *Done:* the content check refuses an offer for money that ends with a festival. The switch *Shortcuts* leaves out the Keeper Pass (10 more Light) | The pass: after L11 | `packages/content/src/validate.ts` | B |
+| G9 | *Done:* the content check refuses an offer for money that ends with a festival. The switch *Sell rainy-day shortcuts* leaves out the Keeper Pass (10 more Light) | The pass: after L11 | `packages/content/src/validate.ts` | B |
 | G10 | *Done in the one door:* the safety sentences come each time the camera opens, and Android shows a grown-up the notice about Google's service once, with its link. No screen can go around it. All doors in the screens go through it: the table on the globe, the encounter, the photo (T-098). Only a real phone can prove (T-005): Google's own question before ARCore is installed, the camera and its light, the floor, and that `takeScreenshot` shows the room and leaves no file behind (after a crash the next start takes it away, `services/phone/leftovers.ts`) | Words word for word as in [STORE_FORMS](legal/STORE_FORMS.md#6-words-that-a-store-wants-to-see-inside-the-app). Every screen uses `useRealRoom` | `stage/ar/entrance.ts`, `stage/ar/useRealRoom.ts`, played by `e2e/room.spec.ts` | A |
 | G12 | *Done in its simple form, with tests:* while the shadow of the moon touches the Earth no walk begins, a running one ends kindly and the camera stays closed, everywhere. Known until the end of 2030 | Once a year somebody makes the list longer: [checklist, 9.9](legal/RELEASE_CHECKLIST.md#9-outside). [Safety concept, section 4](legal/SAFETY_CONCEPT.md#4-the-eclipses) | `packages/core/src/eclipses.ts`, `e2e/rest.spec.ts` | - |
 | G13 | *Done.* The globe shows `attribution` whenever there is a map, and so does the map on which a grown-up places it. A touch leads to `credits`, and there it stands with its link | - | `apps/mobile/src/features/settings/CreditsScreen.tsx`, `apps/mobile/src/features/place-globe/MapCard.tsx` | - |
