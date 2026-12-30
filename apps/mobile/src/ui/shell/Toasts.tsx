@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,14 +7,15 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { feel } from '../feel.ts';
 import { Portrait } from '../game/Portrait.tsx';
 import { Icon } from '../icons/Icon.tsx';
+import { useKeyboard } from '../keyboard.ts';
 import { Words } from '../text/Words.tsx';
 import { mix } from '../theme/colour-math.ts';
 import { colours } from '../theme/colours.ts';
 import { glide } from '../theme/motion.ts';
 import { Ink, useTheme } from '../theme/theme.tsx';
-import { SHADOW, SPACE, seam } from '../theme/tokens.ts';
-import type { WaitingToast } from './toasts.ts';
-import { dropToast, noteLine, stayFor, useNoteLines, useToasts } from './toasts.ts';
+import { SHADOW, SPACE, seam, TOUCH } from '../theme/tokens.ts';
+import type { NoteShape, WaitingToast } from './toasts.ts';
+import { dropToast, noteLine, noteShape, roomAbove, stayFor, useNoteLines, useToasts } from './toasts.ts';
 
 interface ToastsProps {
   /** Space that the HUD needs, for screens that do not say where their own top ends. */
@@ -23,29 +24,58 @@ interface ToastsProps {
   sheet?: boolean;
 }
 
+/** From above the edge of the screen. */
+const FROM_OUTSIDE = 90;
+/** Below something that can be touched a note only takes a small step, so that it never flies over a button. */
+const FROM_BELOW_A_BAR = 14;
+
 /** Mounted once by App.tsx. */
 export function Toasts({ top = 0, sheet = false }: ToastsProps) {
   const insets = useSafeAreaInsets();
   const waiting = useToasts((state) => state.waiting);
   const line = useNoteLines((lines) => (sheet ? 0 : noteLine(lines, top)));
+  const { width, fontScale } = useWindowDimensions();
+  const typing = useKeyboard() > 0;
   const [now] = waiting;
   return (
     <View style={[styles.place, { top: insets.top + line + SPACE.small }]} pointerEvents="box-none">
-      {now ? <Note key={now.id} note={now} others={waiting.length} /> : null}
+      {now ? (
+        <Note
+          key={`${now.id} ${width} ${fontScale}`}
+          note={now}
+          others={waiting.length}
+          room={roomAbove({ sheet, typing, width })}
+          way={line > 0 ? FROM_BELOW_A_BAR : FROM_OUTSIDE}
+        />
+      ) : null}
     </View>
   );
 }
 
-function Note({ note, others }: { note: WaitingToast; others: number }) {
+interface NoteProps {
+  note: WaitingToast;
+  others: number;
+  /** How high it may be before it gives way. */
+  room: number;
+  /** How far it drops in. */
+  way: number;
+}
+function Note({ note, others, room, way }: NoteProps) {
   const { calm, realm } = useTheme();
   const tint = note.colour ?? realm.accent;
   const here = useSharedValue(0);
   const pulled = useSharedValue(0);
+  /** On its way out it lies in nobody's way. */
   const leaving = useRef(false);
+  const [left, setLeft] = useState(false);
+  const [measured, setMeasured] = useState<{ text: string } & Partial<Record<NoteShape, number>>>({ text: note.text });
+  const shape = noteShape(room, measured.text === note.text ? measured : {});
+  const small = shape !== 'free';
 
   const leave = (): void => {
     if (leaving.current) return;
     leaving.current = true;
+    setLeft(true);
     const gone = (): void => dropToast(note.id);
     here.value = withTiming(0, { duration: 190 }, () => {
       'worklet';
@@ -79,15 +109,26 @@ function Note({ note, others }: { note: WaitingToast; others: number }) {
   });
   const style = useAnimatedStyle(() => ({
     opacity: interpolate(here.value, [0, 0.4], [0, 1], 'clamp'),
-    transform: [{ translateY: (1 - here.value) * -90 + pulled.value }, { rotate: `${(1 - here.value) * -3}deg` }],
+    transform: [{ translateY: (1 - here.value) * -way + pulled.value }, { rotate: `${(1 - here.value) * -3}deg` }],
   }));
 
   return (
     <GestureDetector gesture={swipe}>
-      <Animated.View style={[styles.note, { borderColor: mix(tint, colours.paper, 0.35) }, style]}>
+      <Animated.View
+        style={[
+          styles.note,
+          shape === 'beside' && styles.beside,
+          { borderColor: mix(tint, colours.paper, 0.35) },
+          style,
+        ]}
+        pointerEvents={left ? 'none' : 'auto'}
+        onLayout={({ nativeEvent: { layout } }) =>
+          setMeasured((old) => ({ ...(old.text === note.text ? old : {}), text: note.text, [shape]: layout.height }))
+        }
+      >
         <View style={seam(mix(tint, colours.paper, 0.5), 5, 24)} />
         <Pressable
-          style={styles.press}
+          style={[styles.press, small && styles.closer]}
           accessibilityRole="button"
           accessibilityLabel={note.text}
           testID="toast"
@@ -105,7 +146,7 @@ function Note({ note, others }: { note: WaitingToast; others: number }) {
             )}
           </View>
           <Ink value={colours.ink}>
-            <Words kind="strong" lines={4} style={styles.text}>
+            <Words kind={small ? 'label' : 'strong'} lines={shape === 'beside' ? 6 : 4} style={styles.text}>
               {note.text}
             </Words>
           </Ink>
@@ -124,6 +165,8 @@ const styles = StyleSheet.create({
     backgroundColor: colours.paperLight,
     boxShadow: SHADOW.float,
   },
+  // the place begins at the edge of the screen: way back, and a little air
+  beside: { marginLeft: SPACE.normal + TOUCH + SPACE.small - SPACE.medium },
   press: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -133,6 +176,7 @@ const styles = StyleSheet.create({
     paddingLeft: 9,
     paddingRight: SPACE.large,
   },
+  closer: { gap: SPACE.small, paddingRight: SPACE.normal },
   patch: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
   text: { flexShrink: 1 },
 });

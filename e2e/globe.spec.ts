@@ -433,6 +433,22 @@ test('waits for somebody who is riding, and names the source of the map', async 
   await game.picture('too-fast', { also: ['small'] });
 });
 
+/** Watches a note picture by picture until it has gone. Gives the points that it has ever covered of the button to the campfire. */
+const wayOfTheNote = (game: Game): Promise<number> =>
+  game.page.evaluate(async () => {
+    const find = (id: string) => document.querySelector<HTMLElement>(`[data-testid=${id}]`);
+    const picture = () => new Promise(requestAnimationFrame);
+    while (!find('toast')) await picture();
+    let deepest = Number.NEGATIVE_INFINITY;
+    for (let note = find('toast'); note; note = find('toast')) {
+      const button = find('to-campfire')!.getBoundingClientRect();
+      const { opacity } = getComputedStyle(note.parentElement!);
+      if (Number(opacity) > 0.05) deepest = Math.max(deepest, button.bottom - note.getBoundingClientRect().top);
+      await picture();
+    }
+    return deepest;
+  });
+
 test('the evening comes, and a grown-up may give fifteen minutes more', async ({ game }) => {
   await game.open({ age: 'kid' });
   await game.do((g) => {
@@ -440,7 +456,14 @@ test('the evening comes, and a grown-up may give fifteen minutes more', async ({
     g.run({ type: 'outing.start', together: true });
     g.grownUp('yes');
   });
+  await game.page.setViewportSize(SIZES.small);
+  const watched = wayOfTheNote(game);
   await game.do((g, ms) => g.passTime(ms), 22 * MINUTE);
+  await expect(game.text(/The sun is getting low/)).toBeVisible();
+  await game.picture('dusk-note');
+  // the fingertip that lands there hits the button, never the note
+  expect(await watched, 'points of the button that the note has ever covered').toBeLessThan(10);
+  await game.page.setViewportSize(SIZES.phone);
   await game.picture('dusk', { languages: ['en'] });
   await game.do((g, ms) => g.passTime(ms), 4 * MINUTE);
   await expect(game.text(/Time to walk home/)).toBeVisible();
