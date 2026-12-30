@@ -117,7 +117,7 @@ test('a grown-up alone, in Spanish: somebody needs a little walk, and the second
   await everythingIsTold(memory, first.news);
   await afterAllNotes(game);
   const waits = part(game, 'trail');
-  await expect(waits, 'nobody has seen it without its Mist yet').toHaveText(/^Te espera \d+ m más adelante$/);
+  await expect(waits, 'nobody has seen it without its Mist yet').toHaveText(/^Te espera \d+\sm más adelante$/);
   await look('09-it-waits', ALL);
 
   await game.do((g, metres) => g.walk(metres, 45), BALANCE.spawn.trailM + 5);
