@@ -332,7 +332,7 @@ export const globe: GlobeText = {
       trick: 'Sombrero, barco, sombrero',
     },
 
-    // ------------------------------------------------------------ the very deep hole
+    // ------------------------------------------------------------ the hole at the beach, never deeper than the knees
     spadoodle: {
       moment: 'Nació de dos palitas iguales como dos gotas de agua. Solo que una era roja.',
       mischief: 'Cava siempre justo donde alguien acaba de estirar su toalla.',
@@ -345,7 +345,7 @@ export const globe: GlobeText = {
       name: 'Hoyudini',
       moment: 'Nació cuando alguien grande dijo "te ayudo un minuto" y, dos horas después, era la única persona que seguía cavando.',
       mischief: 'Desaparece todas las noches y dice que es magia. Es la marea.',
-      gift: 'Deja de cavar cuando te llega a las rodillas, y el agua sube solita. ¡Tachán!',
+      gift: 'Cuando el hoyo te llega a las rodillas, deja de cavar, y el mar sube solito. ¡Tachán!',
       askTogether: 'Si caváramos hasta el otro lado del mundo, ¿quién nos saludaría?',
       trick: 'Nada por aquí',
     },

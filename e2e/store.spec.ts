@@ -104,6 +104,18 @@ test('a guest, an unopened letter and the phone of a child: the reason, a way on
   await kid.picture('door-child', { also: ['small'] });
 });
 
+test('whoever waits in front of the door and opens the letter on the computer does not have to touch anything', async ({
+  game: mum,
+  anotherPhone: another,
+}) => {
+  await mum.open();
+  const { email } = await signUp(mum, { confirmed: false });
+  await openStore(mum);
+  await isSeen(mum, 'Confirm your email address first.');
+  await confirm(await another(), email);
+  await isSeen(mum, 'The whole game is free');
+});
+
 test('nobody comes in without a grown-up', async ({ game }) => {
   await game.open({ age: 'kid' });
   await game.do((g) => {

@@ -71,7 +71,7 @@ describe('names of places', () => {
       expect(titleLook(name)).toMatchObject({ kind: 'title', lines: 1 });
   });
   it('a sentence gets more lines, and a very long one the room of the picture', () => {
-    expect(titleLook('Dreamlight Library')).toEqual({ kind: 'heading', lines: 3, icon: true });
+    expect(titleLook('Moonpage Library')).toEqual({ kind: 'heading', lines: 3, icon: true });
     expect(titleLook('La hora del cuento en diez segundos')).toEqual({ kind: 'heading', lines: 3, icon: false });
   });
   it('two short words stay big', () => {

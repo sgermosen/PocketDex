@@ -238,7 +238,16 @@ async function play(apk) {
       photo(news.name);
       // white letters on white paper: nobody can read the clock and the battery of the phone
       const white = /on paper/.test(news.words) && whiteClock(ask('dumpsys window displays'));
-      if (white) said.push(`✘ ${news.name}: the clock of the phone is white on paper, ${white}`);
+      if (white) {
+        // "apr=" is what a window has asked for: ours, or one that lies in front of it
+        const asked = ask(
+          `dumpsys window windows | grep -E "^ *Window #|apr=" | grep -o -E "Window\\{[^}]*\\}|apr=[A-Z_ ]*"`,
+        );
+        said.push(
+          `✘ ${news.name}: the clock of the phone is white on paper, ${white}`,
+          `    ${asked.split(/\s*\n/).join(' | ')}`,
+        );
+      }
       missing?.delete(news.name);
       if (!said.some((one) => one.startsWith(`✘ ${news.name}:`))) said.push(`✓ ${news.name} (${news.words})`);
     }

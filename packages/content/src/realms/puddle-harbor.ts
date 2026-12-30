@@ -239,7 +239,7 @@ export const species = inRealm('puddle-harbor', 81, [
     },
   ]),
 
-  // ------------------------------------------------------------ the very deep hole
+  // ------------------------------------------------------------ the hole at the beach, never deeper than the knees
   ...family({ element: 'pebble', mood: 'grumpy', seal: 'circle', treat: 'cocoa-drop', ring: 0, build: 'balanced' }, [
     {
       id: 'spadoodle', name: 'Spadoodle', tint: ['#e4413d', '#ffd968'],
