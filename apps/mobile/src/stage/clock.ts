@@ -24,13 +24,16 @@ export function tick({ dt }: { dt: number }): void {
   if (!director.store.getState().covered) loop.run(dt);
 }
 
-/** Only the director: nothing on stage moves without a picture. */
-export function keepGoing(): Unsubscribe {
+/**
+ * Only the director: nothing on stage moves without a picture. While the app is `away` everything waits for its return. An iPhone gives us
+ * some more seconds in the background, and an engine that is built there knows nothing of that: it would draw, and the phone would end the app.
+ */
+export function keepGoing(away: () => boolean = () => false): Unsubscribe {
   lastStep = performance.now();
   const timer = setInterval(() => {
     const now = performance.now();
     if (now - lastFrame < QUIET_MS) return;
-    director.step(Math.min(now - lastStep, LONGEST_MS), false);
+    if (!away()) director.step(Math.min(now - lastStep, LONGEST_MS), false);
     lastStep = now;
   }, BEAT_MS);
   return () => clearInterval(timer);

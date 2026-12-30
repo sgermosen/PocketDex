@@ -114,12 +114,15 @@ function useSpoken({ title, text }: Asked, open: boolean): (() => void) | undefi
 
 /** Points above the keyboard in which a question with a field and two answers has room. */
 const ROOMY = 440;
+/** On a phone lower than this the words come first: with a large picture on top only half of a safety sentence would be left to read. */
+const LOW = 640;
 
 function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGone: () => void }) {
   const { calm, grownUp, accent } = useTheme();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { covered, typing } = useRoomToType();
+  const low = height < LOW;
   const tight = covered > 0 && height - insets.top - covered < ROOMY;
   const t = useText();
   const read = useSpoken(asked, open);
@@ -160,30 +163,47 @@ function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGon
         style={[
           styles.middle,
           covered > 0 && { paddingTop: insets.top + SPACE.small, paddingBottom: covered + SPACE.small },
-          tight && styles.middleTight,
+          (tight || low) && styles.middleTight,
         ]}
         pointerEvents="box-none"
       >
-        <Animated.View style={[styles.card, tight && styles.cardTight, { maxHeight: height * 0.86 }, card]}>
+        <Animated.View
+          style={[
+            styles.card,
+            (tight || low) && styles.cardTight,
+            { maxHeight: low ? height - insets.top - insets.bottom - SPACE.large : height * 0.86 },
+            card,
+          ]}
+        >
           {grownUp ? null : <View style={seam(colours.stitch, 7, ROUND.huge)} />}
           <Ink value={colours.ink}>
             <TypingProvider value={typing}>
-              <ScrollWindow style={styles.window} contentStyle={styles.content} soft={{ above: true, below: true }}>
+              <ScrollWindow
+                style={styles.window}
+                contentStyle={[styles.content, low && styles.contentLow]}
+                soft={{ above: true, below: true }}
+              >
                 {asked.picture ??
                   (asked.icon ? (
                     <View
                       style={[
                         styles.patch,
+                        low && styles.patchLow,
                         {
                           backgroundColor: mix(accent.face, colours.paperLight, 0.76),
                           borderColor: mix(accent.face, colours.paper, 0.4),
                         },
                       ]}
                     >
-                      <Icon name={asked.icon} size={grownUp ? 44 : 72} />
+                      <Icon name={asked.icon} size={low ? 40 : grownUp ? 44 : 72} />
                     </View>
                   ) : null)}
-                <Pressable style={styles.words} accessible={false} disabled={!read} onPress={read}>
+                <Pressable
+                  style={[styles.words, low && styles.contentLow]}
+                  accessible={false}
+                  disabled={!read}
+                  onPress={read}
+                >
                   <Words kind="title" align="center">
                     {asked.title}
                   </Words>
@@ -268,6 +288,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  patchLow: { width: 64, height: 64, borderRadius: 32 },
+  contentLow: { gap: SPACE.small },
   answers: { gap: SPACE.small },
   // there are three lines of text left above the keyboard of a small phone: they belong to the field
   middleTight: { paddingHorizontal: SPACE.medium },

@@ -149,7 +149,7 @@ what is different now. **MUST** comes first; for all others the line names the e
 - [x] tentrum: Tent and tantrum: the outline of a small ridge tent at first sight, two flaps, ropes with pegs, a zip as a mouth that one can read. Not low like a crab. **Now:** a tall red ridge tent with two open flaps and crossed poles, ropes as arms that shake their pegs, the zip is a big frown of steel teeth; bag and slipper stay.
 
 **Echo Attic**
-- [ ] waithare: **MUST.** Rings on its flank look like a target. A red heart or a flower is painted there, no spider; it looks out for somebody, hopeful and not afraid.
+- [x] waithare: **MUST.** Rings on its flank look like a target. A red heart or a flower is painted there, no spider; it looks out for somebody, hopeful and not afraid. **Now:** a red heart painted on the thigh, no rings, spider or scarf; one paw shades its open eyes, the other holds out its own red cord; it has waited so long that the wood has sprouted two green leaves.
 - [ ] pufftridge: The two pink balls read as a bottom: cheeks smaller, higher, apart, in the colour of the cartridge.
 - [ ] mixtapir: A real tapir: dark in front, light saddle, short trunk, in plum or teal with cream. No brown bear with a player in its belly. The tape shines violet or gold and is worn as a scarf, it never hangs out of nose or mouth.
 - [ ] packodile: What hangs out is a flat empty sleeve with buttons, no leg. A suitcase first: cognac leather with corners and stickers, so that it is no twin of Boardquake (globe Hullabaloo Fair).

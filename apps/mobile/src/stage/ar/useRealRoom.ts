@@ -179,7 +179,11 @@ export function useRealRoom(mode: ArMode | null): RealRoom {
   useEffect(() => {
     if (!open) return;
     const unwatch = watchForeground((there) => {
-      if (!there) room.close();
+      if (there) return;
+      // Google's own question lies above the app like another app, and nobody tells us that it was answered with no. A camera that has never
+      // looked is all we know, so the next time a grown-up is there again
+      if (!roomStore.getState().awake) void forgetGoogle();
+      room.close();
     });
     return () => {
       unwatch();

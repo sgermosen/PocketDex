@@ -368,4 +368,7 @@ export function installControls(): void {
   // a browser without a graphics card would count as a slow phone, in the middle of a test
   if (Platform.OS === 'web') measured.setState({ fixed: true });
   globalThis.__game = controls;
+  // all scenes one after the other, for pictures from an emulator: `npm run look -- phone`
+  if (process.env.EXPO_PUBLIC_PARADE)
+    void (require('./parade.ts') as typeof import('./parade.ts')).parade(controls, process.env.EXPO_PUBLIC_PARADE);
 }

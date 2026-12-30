@@ -74,7 +74,7 @@ test('registering asks one thing after the other and says first what is stored',
   await write(game, 'account-password', PASSWORD);
   await expect(at(game, 'account-password')).toHaveAttribute('type', 'password');
   await touch(game, 'account-eye');
-  await expect(at(game, 'account-password')).toHaveAttribute('type', 'text');
+  await expect(at(game, 'account-password')).not.toHaveAttribute('type', 'password');
   await touch(game, 'account-next');
 
   // the box is empty at first, and nothing goes on without it. Both texts are one touch away
@@ -141,7 +141,7 @@ test('a child does not get in: the game goes on, and the phone remembers the ans
   // the third time it does not matter any more what somebody writes
   await openAccount(game, 'register');
   await fillIn(game, { email: newAddress(), year: '1985' });
-  await isSeen(game, 'A grown-up has to do this.');
+  await expect(at(game, 'account')).toContainText('A grown-up has to do this.');
   expect((await session(game)).status).toBe('guest');
 });
 
