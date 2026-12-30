@@ -68,7 +68,15 @@ eye, and it does not hurt when it happens. The page for families already promise
 - [ ] `npm run check` is green
 
 ## Where it stands
-**Built. All six browser tests `rest` and the evening of `globe` are green since the last change (08:21 UTC, on GitHub), and the pictures were looked at in both languages and at `small`.** Missing: `npm run check` for the whole repository. Whoever plays it next begins with the eclipse on the smallest phone in the middle of a walk, and with the note of the battery there.
+**Built, played by a second pair of eyes and repaired.** All nine browser tests `rest` are green on GitHub since the last change (09:05 UTC), and so are `outing` and `reminder` there and `globe` on the machine here.
+
+**Looked at by 2026-12-30-a:** what was wrong, and is repaired
+- **The largest letters on the smallest phone:** while the battery (or the evening) was being said, "Say hello" lay behind the shelf, and of the sentence about the sun only two lines could be read, not the one about the glasses. Now the globe says one thing there: `tight` in `GlobeScreen.tsx` and `Edges.tsx`. The first part of the test with the largest letters measures both
+- **The door asked the rules only once.** Whoever stood there when the moon reached the sun (or at eight in the evening) held two thumbs for three heartbeats and heard "no" then, and whoever was too early had to go out and come back. Now the answer changes by itself, and a thumb whose place has gone counts as lifted
+- **A reminder could ring a few minutes before an eclipse.** It is left out when a whole walk from then on would run into one
+- Fine as it was: drumming on the big button, the voice (says the sentence about the sun once), left hand, sentence and sign of the battery for a screen reader, the sandbox, a loose cable. By memory of the usual tables the middle of all ten eclipses fits
+
+What is there
 - Rules: ten eclipses from 2027 to 2030 in `packages/core/src/eclipses.ts`. `outing.start`, `outing.extend` and `tick` know them, before quiet hours and a full day. The server needs no list of codes: it takes the type, and `ui/text/problem.ts` says "Something wobbled" for a code that an app does not know
 - The camera: `stage/ar/entrance.ts` asks first of all and once more at the end, `useRealRoom` closes an open one within five seconds. Both say the sentence
 - The battery: `services.device.onBattery`, `g.battery(0.1)`, `g.battery(0.1, true)` = plugged in, `g.battery(-1)` = the phone does not say it. `useSleepyBattery` lives in `state/battery.ts`, because the globe and the door both need it; `useBatteryNote` in the folder of the globe
@@ -78,7 +86,7 @@ eye, and it does not hurt when it happens. The page for families already promise
 - **Tests of an eclipse need a place in the world:** the pretend phone lives where it is the afternoon now, so `'2027-08-02T10:00'` alone was another moment on every machine. `at: '2027-08-02T10:00+02:00'` is Madrid
 
 **Open, for somebody else**
-- **Sources:** the pages could not be opened from here, only read through a search engine; a calculation of our own found the same ten days, less than a minute apart. Whoever has a free network opens the links of the table in `docs/legal/SAFETY_CONCEPT.md` once
-- **The welcome (T-030)**, `questionNow` in `features/welcome/Door.tsx`, still asks "Shall we go?" during an eclipse; the handshake behind it says the sentence. One line there would do it
+- **Sources:** the pages could not be opened from here (eclipsewise.com and eclipse.gsfc.nasa.gov are closed to this machine), only read through a search engine; a calculation of our own found the same ten days, less than a minute apart. Whoever has a free network opens the links of the table in `docs/legal/SAFETY_CONCEPT.md` once
+- **The door with the largest letters on the smallest phone** shows only the first two lines of the word for the grown-up, whatever it is (battery, weather, evening); a finger pulls the rest. In Spanish, for somebody who may also walk alone, only one line of Wick is left beside it
 - **On a real phone (T-005):** `expo-battery` was tried with a pretended one only
 - After 2030 the list is empty: `docs/legal/RELEASE_CHECKLIST.md` 9.9 asks once a year
