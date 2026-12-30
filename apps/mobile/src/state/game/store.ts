@@ -340,8 +340,9 @@ export function createGame(deps: GameDeps): Game {
           : wentBack,
       });
     }
+    // the game that is still saved has a time that has not come yet. Closed now and opened again, the app would believe it
+    saver.within(movedBack ? 0 : SOON.save);
     if (!queue.length) movedBack = false;
-    saver.within(SOON.save);
   }
 
   const store = createStore<GameStore>()(() => ({

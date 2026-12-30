@@ -1,15 +1,23 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 
 type Push = { x: number; y: number; z: number; timestamp: number };
-/** A phone without a step counter, and whoever listens to its accelerometer. */
-const phone = vi.hoisted(() => ({ feels: (_push: Push): void => {}, listening: false }));
+/** An Android phone without a step counter, and whoever listens to its accelerometer. */
+const phone = vi.hoisted(() => ({ feels: (_push: Push): void => {}, listening: false, everyMs: 100 }));
+vi.mock('react-native', () => ({ Platform: { OS: 'android' } }));
 vi.mock('expo-sensors', () => ({
   Pedometer: { isAvailableAsync: async () => false },
   Accelerometer: {
     isAvailableAsync: async () => true,
-    setUpdateInterval: () => {},
+    setUpdateInterval: (ms: number) => void (phone.everyMs = ms),
     addListener: (listener: typeof phone.feels) => {
-      phone.feels = listener;
+      // SensorSubscription.kt: it looks at our clock, in the moment in which it hands a push over
+      let last = 0;
+      phone.feels = (push) => {
+        const now = Date.now();
+        if (now - last <= phone.everyMs) return;
+        last = now;
+        listener(push);
+      };
       phone.listening = true;
       return { remove: () => void (phone.listening = false) };
     },

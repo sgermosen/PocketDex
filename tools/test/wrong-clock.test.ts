@@ -152,8 +152,14 @@ async function emptyBattery(tablet: Tablet, lost: number, away = DAY + 2 * HOUR)
 async function meet(tablet: Tablet, count: number): Promise<void> {
   // the globe does not know how long a walk has lasted when the clock has jumped, so it may have ended it
   tablet.beat();
-  if (!tablet.store.player.outing) play(tablet, { type: 'outing.start', together: true });
-  meetUntil(tablet, count);
+  for (let friends = friendsOf(tablet.store.player).length; friends < count; ) {
+    if (tablet.store.player.outing?.sunset) play(tablet, { type: 'outing.end' });
+    if (!tablet.store.player.outing) play(tablet, { type: 'outing.start', together: true });
+    friends = Math.min(count, friends + 2);
+    meetUntil(tablet, friends);
+    // the sun of this walk goes down as in the app
+    tablet.beat();
+  }
   await tablet.rest();
 }
 
@@ -354,6 +360,7 @@ describe('a clock that is ahead', () => {
     await comeHome(tablet);
     expect(tablet.store.wentBack).toBeNull();
     await expectToday(tablet);
+    await tablet.rest();
     // somebody has put it right meanwhile
     tablet.ahead = 0;
     tablet.time.now += 2 * HOUR;
@@ -382,15 +389,22 @@ describe('a clock that is ahead', () => {
     await expectToday(tablet);
   });
 
-  it('brings everybody home from the way when nobody can be on the map, because it is a month ahead', async () => {
+  it('by a month: nobody is on the map, and whoever comes along comes home, but no guest of a festival that is far away', async () => {
     const tablet = await putForward(30 * DAY);
     tablet.beat();
     if (!tablet.store.player.outing) play(tablet, { type: 'outing.start', together: true });
-    meetUntil(tablet, 6, { map: false });
-    const friends = friendsOf(tablet.store.player);
+    meetUntil(tablet, 12, { map: false });
+    const { content, player } = tablet.store;
+    const isGuest = (id: string): boolean => !!content.speciesById.get(id)!.eventId;
+    const guests = Object.values(player.creatures).filter((one) => isGuest(one.speciesId));
     tablet.online = true;
     await tablet.talk();
-    expect(friendsOf(tablet.store.player)).toEqual(friends);
+    const back = Object.values(tablet.store.player.creatures);
+    expect(back.filter((one) => isGuest(one.speciesId))).toEqual([]);
+    expect(back).toHaveLength(12 - guests.length);
+    expect(friendsOf(player)).toEqual(expect.arrayContaining(friendsOf(tablet.store.player)));
+    // and somebody says so
+    expect(tablet.store.wentBack?.species.sort() ?? []).toEqual(guests.map((one) => one.speciesId).sort());
     await expectToday(tablet);
   });
 

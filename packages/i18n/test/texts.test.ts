@@ -67,7 +67,8 @@ describe('Spanish', () => {
   const spanish = lines(TRANSLATIONS.es!);
 
   it('never puts an hour behind "a las": at one o\'clock it is "a la una"', () => {
-    expect(spanish.filter(([, text]) => /\blas \{/.test(text))).toEqual([]);
+    // "las condiciones" are no hour
+    expect(spanish.filter(([, text]) => /\blas \{(?!terms\})/.test(text))).toEqual([]);
     expect(createTranslator('es')('home.well.rests', { time: '1:05' })).toBe('Se está llenando. Próximo deseo: 1:05');
   });
 

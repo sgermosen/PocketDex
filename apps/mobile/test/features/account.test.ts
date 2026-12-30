@@ -141,7 +141,7 @@ describe('what people type', () => {
     expect(sentence).toBe(
       language === 'en'
         ? 'I have read the terms of use and the privacy notice.'
-        : 'Leí los términos de uso y el aviso de privacidad.',
+        : 'Leí las condiciones de uso y el aviso de privacidad.',
     );
   });
 });

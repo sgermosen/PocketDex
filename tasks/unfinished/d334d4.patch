@@ -1,0 +1,61 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
+
+diff --git a/tools/finger/body.ts b/tools/finger/body.ts
+index 3f073f4e101bf24dabf3178dce73ceefa61df223..21ecf22b30c5b52af679d8a5588babfc3ef05cb0 100644
+--- a/tools/finger/body.ts
++++ b/tools/finger/body.ts
+@@ -39,6 +39,8 @@ export interface Phone {
+   photo(): Promise<Buffer> | Buffer;
+   /** Who keeps it busy at this moment, in a few words. */
+   busy(): string;
++  /** What it felt last of a walk, and who listens to that, for somebody who wonders where the steps have gone. */
++  felt(): string[];
+   /** The phone itself has ended, and that is no news about the app. */
+   gone(): boolean;
+ }
+diff --git a/tools/finger/phone.ts b/tools/finger/phone.ts
+index 4a515dfabd2691a483bde7660b0a31ef1662c238..d58cda2e7efa6cf748947a2af9f7ff3677800dee 100644
+--- a/tools/finger/phone.ts
++++ b/tools/finger/phone.ts
+@@ -102,6 +102,17 @@ export const busiest = (top: string): string =>
+     .join(', ');
+ const busy = (): string => busiest(ask(`top -H -b -q -n 2 -d 3 -m ${BUSIEST} -s 1 -o %CPU,CMD,NAME`));
+ 
++/** From everything that Android knows about its sensors: who listens to the pushes and how often, and the last pushes. */
++export function pushes(sensors: string, app: string): string[] {
++  const lines = sensors.split('\n').map((line) => line.trim());
++  const from = lines.findIndex((line) => /accelerometer.*: last \d+ events/i.test(line));
++  const last = lines.slice(from + 1).findIndex((line) => !/^\d+ \(/.test(line));
++  return [
++    ...lines.filter((line) => line.includes(app) && line.includes('samplingPeriod')).slice(0, 8),
++    ...(from < 0 ? [] : lines.slice(from, from + 1 + Math.max(0, last)).slice(-12)),
++  ];
++}
++
+ export function phone(apk: string): RealPhone {
+   answers();
+   if (!turnTheClock(wakingPlace(new Date()))) console.log('  this phone keeps its own time');
+@@ -124,6 +135,7 @@ export function phone(apk: string): RealPhone {
+     back: () => void adb('shell', 'input', 'keyevent', '4'),
+     photo: () => execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e9 }),
+     busy,
++    felt: () => pushes(ask('dumpsys sensorservice'), app),
+     gone: () => !isThere(5),
+     // whoever listens to this phone at the moment is cut off
+     copies() {
+diff --git a/tools/finger/play.ts b/tools/finger/play.ts
+index 121507ccf81cc7fb96392a78d44e57a7e3a00a50..d659bcae948dd1394d9c955debc5ff75f5fad4ae 100644
+--- a/tools/finger/play.ts
++++ b/tools/finger/play.ts
+@@ -77,7 +77,9 @@ async function walk(p: Player): Promise<void> {
+   const walked = p.legs.steps() * BALANCE.movement.strideM[AGE];
+   p.say(`  · ${p.legs.steps()} steps are ${Math.round(walked)} m, and the app says ${counted} m`);
+   // the first four steps only show that somebody walks
+-  if (counted < walked * 0.85 || counted > walked * 1.1) p.stuck('it has not counted what was walked');
++  if (counted >= walked * 0.85 && counted <= walked * 1.1) return;
++  for (const line of p.phone.felt()) p.say(`    ${line}`);
++  p.stuck('it has not counted what was walked');
+ }
+ 
+ async function meeting(p: Player): Promise<void> {

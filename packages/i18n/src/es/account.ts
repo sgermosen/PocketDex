@@ -48,8 +48,8 @@ export const account = {
     noBack: 'Volver al juego',
   },
   terms: {
-    box: 'Leí los {terms} y el {privacy}.',
-    terms: 'términos de uso',
+    box: 'Leí las {terms} y el {privacy}.',
+    terms: 'condiciones de uso',
     privacy: 'aviso de privacidad',
   },
   field: {
@@ -127,7 +127,7 @@ export const account = {
     exportText: 'Todo lo que sabemos de tu familia, en un archivo.',
     exportNo: 'Este teléfono no puede entregar archivos. Prueba en otro.',
     privacy: 'Aviso de privacidad',
-    terms: 'Términos de uso',
+    terms: 'Condiciones de uso',
     leave: 'Irse',
     signOutHere: 'Salir en este teléfono',
     signOutHereText: 'La partida espera en la cuenta.',
@@ -141,7 +141,7 @@ export const account = {
   },
   child: {
     rules: 'Reglas',
-    rulesText: 'Edad, minutos, horas de descanso, amistades e intercambios.',
+    rulesText: 'Edad, minutos, horas de silencio, amistades e intercambios.',
     figure: 'Nombre y figura',
     figureText: 'Otro nombre, otro pelo u otro color favorito.',
     figureDone: '¡Listo! {name} lo ve también en su teléfono.',

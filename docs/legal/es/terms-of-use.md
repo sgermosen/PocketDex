@@ -61,10 +61,11 @@ Más sobre esto: [cómo nos tratamos](community-rules.md).
 
 Todo sobre precios, límites y devoluciones: [compras y devoluciones](refunds.md). No hay suscripción. Nada se renueva solo.
 
-## 7. Cuándo pausamos una cuenta
+## 7. Cuándo pausamos un perfil
 
-Esto lo decide solo una persona, nunca una máquina sola. Te escribimos y te decimos por qué. Podemos pausar primero los intercambios y las amistades, o toda la cuenta si es
-grave. ¿Crees que nos equivocamos? Contéstanos. Alguien lo mira otra vez y responde en 14 días. También durante una pausa puedes exportar y borrar tus datos.
+Esto lo decide solo una persona, nunca una máquina sola. Te escribimos y te decimos por qué. Pausamos el perfil del que se trata: sus amistades, regalos, intercambios,
+compras y Duelos de Ánimos en grupo tienen que esperar, y no se pierde nada. Si es grave, pausamos todos los perfiles de una familia. ¿Crees que nos equivocamos? Contéstanos.
+Alguien lo mira otra vez y responde en 14 días. También durante una pausa puedes exportar y borrar tus datos.
 
 ## 8. Cuando algo no funciona
 
