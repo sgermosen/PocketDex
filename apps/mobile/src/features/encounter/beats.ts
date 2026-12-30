@@ -2,8 +2,8 @@
  * A meeting as a row of beats. Pure: the screen sends the commands, hands their answers in and shows what comes out. Only ids are
  * kept here, never words, so that somebody can change the language in the middle.
  */
-import type { ElementId, Encounter, GameEvent, ItemId } from '@game/core';
-import { SOFT_SPOTS } from '@game/core';
+import type { ElementId, Encounter, GameEvent, ItemId, MoodId, Species } from '@game/core';
+import { facesOf, softSpotsFor, softSpotsOf } from '@game/core';
 
 export type Beat = 'meet' | 'feel' | 'soothe' | 'game' | 'answer' | 'ribbon' | 'colours' | 'card' | 'walk';
 export type Round = Extract<GameEvent, { type: 'encounter.round' }>;
@@ -45,11 +45,12 @@ export type Step =
   | { step: 'sealed'; events: readonly GameEvent[] };
 
 /** After a restart half a game begins again, but nobody has to name the feeling twice. */
-export function begin(e: Encounter): Scene {
+export function begin(e: Encounter, mood: MoodId): Scene {
   const beat = e.phase === 'feel' ? 'meet' : e.phase;
   return {
     beat,
-    e,
+    // an update of the game may have given it another feeling since then
+    e: { ...e, feelings: facesOf(e, mood) },
     hint: false,
     found: false,
     charm: null,
@@ -95,7 +96,9 @@ export function next(scene: Scene, step: Step): Scene {
     case 'go':
       return onward(scene);
     case 'guessed':
-      return beat === 'feel' ? { ...scene, e: step.now, hint: step.now.feeling === 'helped' } : scene;
+      return beat === 'feel'
+        ? { ...scene, e: { ...step.now, feelings: e.feelings }, hint: step.now.feeling === 'helped' }
+        : scene;
     case 'found':
       return beat === 'feel' ? { ...scene, found: true, hint: false } : scene;
     case 'treat':
@@ -131,14 +134,18 @@ export function mistShown({ beat, e, played }: Scene): number {
   return Math.max(LAST_MIST, leftOf(e) - played);
 }
 
-/** The charm on the table that is a soft spot, and the name of its sentence in common.because. */
-export function helpFor(
-  element: ElementId,
-  charms: readonly ElementId[],
-): { charm: ElementId; why: 'first' | 'second' } | null {
-  const spots = SOFT_SPOTS[element].map(({ needs }) => needs);
-  const charm = spots.find((needs) => charms.includes(needs));
-  return charm ? { charm, why: charm === spots[0] ? 'first' : 'second' } : null;
+type Wishes = Pick<Species, 'element' | 'softSpot'>;
+/** Whose sentence it is: its very own one comes with the creature, the two of its element stand in common.because. */
+export type Why = 'own' | 'first' | 'second';
+
+/** Why a soft charm helps this one. */
+export const whyOf = ({ element, softSpot }: Wishes, charm: ElementId): Why =>
+  softSpot?.needs === charm ? 'own' : softSpotsOf(element)[0] === charm ? 'first' : 'second';
+
+/** The charm on the table that is a soft spot, its own one before all others. */
+export function helpFor(species: Wishes, charms: readonly ElementId[]): { charm: ElementId; why: Why } | null {
+  const charm = softSpotsFor(species).find((needs) => charms.includes(needs));
+  return charm ? { charm, why: whyOf(species, charm) } : null;
 }
 
 /** Beats in which the encounter can still be left for later. Afterwards there is nothing that could wait. */

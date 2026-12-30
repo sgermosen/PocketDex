@@ -80,13 +80,14 @@ function meetPersonal(g: Engine, id: string): Met {
 function offerCharms(g: Engine, species: Species, count: number, id: string, round: number): ElementId[] {
   const rng = g.rng('charms', `${id}:${round}`);
   const [one, other] = rng.shuffle(softSpotsOf(species.element));
-  const own = species.softSpot?.needs;
   const all = softSpotsFor(species);
   const rest = rng.shuffle(ELEMENTS.filter((e) => !all.includes(e)));
-  // one soft spot is always there, every second time the own one; explorers see two, and the own one is always among them
-  const first = own && rng.chance(0.5) ? own : one!;
-  const charms = [first, ...rest.slice(0, count - 1)];
-  if (count > 3) charms[charms.length - 1] = first === own ? one! : (own ?? other!);
+  // the own soft spot stands in for one of the two, so finding one is as easy as with everybody else
+  const own = species.softSpot?.needs;
+  const [first, second] = own ? rng.shuffle([own, one!]) : [one, other];
+  // one soft spot is always there; explorers see two, and the own one is always among them
+  const charms = [first!, ...rest.slice(0, count - 1)];
+  if (count > 3) charms[charms.length - 1] = second!;
   return rng.shuffle(charms);
 }
 

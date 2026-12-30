@@ -182,6 +182,47 @@ describe('the check of the goals and presents refuses', () => {
   ]);
 });
 
+describe('the check of own soft spots refuses', () => {
+  /** The first one and the next form of its family. Cozy needs sweet and frost, and grumbles at splash. */
+  const family = (raw: RawContent) => {
+    const from = first(raw.species, (s) => s.element === 'cozy' && !!s.softSpot && !!s.glowUp);
+    return [from, first(raw.species, (s) => s.id === from.glowUp!.to)] as const;
+  };
+  const wish =
+    (needs: string, because = 'Nobody else says this.'): Break =>
+    (raw) =>
+      plant(family(raw)[0], { softSpot: { needs, because } });
+  check([
+    ['its own element', wish('cozy'), 'is "cozy", its own element'],
+    ['what its element needs anyway', wish('frost'), 'which everybody who is "cozy" needs anyway'],
+    ['what makes it grumble', wish('splash'), 'is "splash", and "cozy" grumbles at that'],
+    ['an unknown one', wish('fire'), 'unknown element fire'],
+    ['one without a reason', wish('shine', ''), 'own soft spot: is empty'],
+    ['a reason that does not fit into a story line', wish('shine', 'x'.repeat(141)), 'at most 140 are allowed'],
+    [
+      'a reason that puts pressure on people',
+      wish('shine', 'Last chance to help it!'),
+      'own soft spot: uses "Last chance"',
+    ],
+    [
+      'the reason of somebody else',
+      (raw) => {
+        const [one, two] = family(raw);
+        two.softSpot!.because = one.softSpot!.because.toUpperCase();
+      },
+      'has the same reason as',
+    ],
+    [
+      'the same one twice in a family',
+      (raw) => {
+        const [one, two] = family(raw);
+        two.softSpot!.needs = one.softSpot!.needs;
+      },
+      'from the same family',
+    ],
+  ]);
+});
+
 describe('the check of festivals and things refuses', () => {
   check([
     [
@@ -245,6 +286,15 @@ describe('the check warns about', () => {
       to.element = first(globe(raw).elements, (e) => e !== from.element);
     };
     expect(warnings(changed)).toContain('changes its element');
+  });
+
+  it('own soft spots that nobody has written yet, one line for each globe', () => {
+    const forgotten: Break = (raw) => {
+      for (const s of raw.species) if (s.realm === globe(raw).id) delete s.softSpot;
+    };
+    const line = 'globe cozy-hollow: 40 of 40 creatures have no soft spot of their own yet';
+    expect(warnings(() => undefined)).not.toContain('globe cozy-hollow');
+    expect(warnings(forgotten).split(line)).toHaveLength(2);
   });
 
   it('a globe with few of a kind', () => {

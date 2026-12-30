@@ -24,6 +24,7 @@ import { Grid, least, shift } from './grid.ts';
 import type { Mesh } from './mesh.ts';
 import { Noise } from './noise.ts';
 import type { Palette } from './palette.ts';
+import type { Pattern } from './pattern.ts';
 import type { Edge, ReliefOptions } from './relief.ts';
 import { relief } from './relief.ts';
 
@@ -39,8 +40,9 @@ export interface Layers {
   water: Field;
   /** Everything that is left. */
   land: Field;
-  /** Positive where the darker felt lies. */
-  patch: Field;
+  pattern: Pattern;
+  /** The pieces of the pattern on the land, positive where one lies. */
+  pieces: Field[];
 }
 
 interface Look {
@@ -100,7 +102,7 @@ export function* layersOf(
   y0: number,
   size: number,
   detail: Detail,
-  seed: number,
+  pattern: Pattern,
 ): Generator<void, Layers> {
   const look = LOOKS[detail];
   const grid = new Grid(x0, y0, size, look.step);
@@ -110,7 +112,8 @@ export function* layersOf(
   yield;
   const major = least(grid.roads(ground, [look.major, 0, 0], SOFT_STREET_M), move(rim, -RIM_M - 1));
   yield;
-  const ways = grid.roads(ground, [0, 0, look.trail], SOFT_PATH_M);
+  const roads = grid.roads(ground, [0, 0, look.trail], SOFT_PATH_M);
+  const ways = detail ? roads : grid.blur(roads, 1);
   if (detail < 2) grid.addDiscs(ways, ground.wells, WELL_PLAZA_M);
   const trail = grid.dropScraps(least(ways, move(rim, -RIM_M - 1.5), outside(street)));
   yield;
@@ -128,11 +131,12 @@ export function* layersOf(
   const green = grid.dropScraps(detail ? cushions : least(grid.blur(cushions, 1), free));
   yield;
   const land = least(move(rim, -1), outside(street, 0.1), outside(trail), outside(green), outside(water, 0.45));
-  const patch = grid.make(-3);
-  new Noise(seed, 88).addTo(patch, grid.n, grid.x(0), grid.y(0), grid.step, 21);
-  new Noise(seed + 1, 40).addTo(patch, grid.n, grid.x(0), grid.y(0), grid.step, 5);
-  yield;
-  return { grid, rim, street, major, trail, green, water, land, patch };
+  const pieces: Field[] = [];
+  for (const piece of detail === 0 ? pattern.pieces : detail === 1 ? pattern.pieces.slice(0, pattern.far) : []) {
+    yield;
+    pieces.push(grid.fill(piece));
+  }
+  return { grid, rim, street, major, trail, green, water, land, pattern, pieces };
 }
 
 const edgesOf = (profile: Profile, colours: readonly Colour[]): Edge[] =>
@@ -146,18 +150,34 @@ export function greenShade(p: Palette, seed: number): (x: number, y: number, c?:
   return (x, y, c = top) => tone(c, 0.018 * sun.at(x, y));
 }
 
+/** The seams between the pieces of a pattern lie a little lower than the pieces, and reach under the borders of streets and parks. */
+const SEAM_Z = -0.05;
+
+/** Colour of the flat land at a point. */
+export const soilAt = (p: Palette, { pattern }: Layers, x: number, y: number): Colour =>
+  p.floor[pattern.colourAt(x, y)] ?? p.ground;
+
 /** Everything flat and soft for the chunks near the player and in the middle distance. */
 export function* drawLayers(mesh: Mesh, l: Layers, p: Palette, detail: 0 | 1, seed: number): Generator<void> {
-  const { grid, land, patch, street, major } = l;
+  const { grid, land, street, major, pattern } = l;
   const { tolerance } = LOOKS[detail];
   const draw = (field: Field, edges: Edge[], more: Partial<ReliefOptions> = {}): void =>
     relief(mesh, grid, field, edges, { tolerance, ...more });
 
-  // the land in two tones, like two pieces of felt; the darker one reaches a little under the other and under the
-  // borders of streets and parks, because the corners of both pieces are cut off by the grid
-  draw(least(land, outside(patch)), flatAt(0, 0, p.ground));
-  yield;
-  draw(least(move(land, HEM_M), move(patch, grid.step * 0.45)), flatAt(0, -0.03, p.patch));
+  draw(move(land, HEM_M), flatAt(0, SEAM_Z, detail ? p.farGround : p.seam));
+  const soft = detail === 0 && pattern.puffy;
+  const [low, high] = [-0.045, 0.03].map((by) => p.floor.map((c) => (soft ? tone(c, by, 1 - by) : c))) as [
+    Colour[],
+    Colour[],
+  ];
+  const tint = (x: number, y: number, c: Colour): Colour => low[pattern.colourAt(x, y)] ?? c;
+  for (const piece of l.pieces) {
+    yield;
+    draw(least(land, piece), flatAt(0, 0, p.ground), {
+      tint,
+      ...(soft ? { middle: (x, y, c) => high[pattern.colourAt(x, y)] ?? c } : {}),
+    });
+  }
   yield;
 
   const [side, top, inner] = [STREET[0]!, STREET[1]!, STREET[2]!];

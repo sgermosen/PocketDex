@@ -146,7 +146,7 @@ function Friend({ species, look, onOpen }: BodyProps) {
   const [shimmer, setShimmer] = useState(false);
   const home = homeOf(species, { realms }, content);
   const [first, second] = SOFT_SPOTS[species.element];
-  const { element, rarity, seal, mood } = species;
+  const { element, rarity, seal, mood, softSpot } = species;
 
   return (
     <Spread
@@ -181,6 +181,7 @@ function Friend({ species, look, onOpen }: BodyProps) {
         <Words kind="strong" align="center">
           {t('album.species.softSpots')}
         </Words>
+        {softSpot ? <OwnSpot species={species} {...softSpot} /> : null}
         <View style={styles.spots}>
           <SoftSpot needs={first.needs} text={t(`common.because.${element}.first`)} />
           <SoftSpot needs={second.needs} text={t(`common.because.${element}.second`)} />
@@ -305,6 +306,31 @@ function SoftSpot({ needs, text }: { needs: ElementId; text: string }) {
   );
 }
 
+/** The one that nobody else has for this reason. It comes before the two that everybody with its element shares. */
+function OwnSpot({ species, needs, because }: { species: Species; needs: ElementId; because: string }) {
+  const t = useText();
+  return (
+    <View
+      style={[styles.own, { borderColor: mix(species.tint[0], colours.paperLight, 0.35) }]}
+      accessible
+      accessibilityLabel={`${t(`common.element.${needs}`)}. ${because} ${t('album.species.ownSpot', { name: species.name })}.`}
+      testID="own-spot"
+    >
+      <Icon name={`element-${needs}`} size={68} />
+      <View style={styles.words}>
+        <Words kind="strong">{t(`common.element.${needs}`)}</Words>
+        <Words kind="body">{because}</Words>
+        <View style={styles.only}>
+          <Icon name="heart" size={20} />
+          <Words kind="label" color="soft" style={styles.words}>
+            {t('album.species.ownSpot', { name: species.name })}
+          </Words>
+        </View>
+      </View>
+    </View>
+  );
+}
+
 /** What it did, and what it does now: the same place in the picture book twice. */
 function Then({ species, look, title, text }: { species: Species; look: Look; title: string; text: string }) {
   return (
@@ -417,6 +443,17 @@ const styles = StyleSheet.create({
     backgroundColor: colours.paperLight,
     boxShadow: SHADOW.low,
   },
+  own: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACE.medium,
+    padding: SPACE.medium,
+    borderRadius: ROUND.large,
+    borderWidth: 3,
+    backgroundColor: colours.paperLight,
+    boxShadow: SHADOW.low,
+  },
+  only: { flexDirection: 'row', alignItems: 'center', gap: SPACE.tiny, marginTop: SPACE.tiny },
   clue: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   talk: { alignItems: 'center', gap: SPACE.medium },
   after: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small, minHeight: 56 },

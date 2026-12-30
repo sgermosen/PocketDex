@@ -7,7 +7,15 @@ import { NetError } from '../../src/contracts/services.ts';
 import type { Bunch } from '../../src/features/place-globe/cells.ts';
 import { cut, lying } from '../../src/features/place-globe/cells.ts';
 import { marksOf, withRoom } from '../../src/features/place-globe/marks.ts';
-import { lengthOf, mayFit, namesOf, touch, WORD, wordsWithRoom } from '../../src/features/place-globe/names.ts';
+import {
+  lengthOf,
+  mayFit,
+  namesOf,
+  PATHS_FROM,
+  touch,
+  WORD,
+  wordsWithRoom,
+} from '../../src/features/place-globe/names.ts';
 import type { Direction, Frame } from '../../src/features/place-globe/placing.ts';
 import {
   covers,
@@ -334,8 +342,16 @@ describe('the names of the streets', () => {
     l: 1_000,
     ...more,
   });
-  const shown = (names: StreetName[], signs: Array<{ x: number; y: number }> = []): string[] =>
-    wordsWithRoom(names, signs, size, latin).map(({ t }) => t);
+  type Signs = Array<{ x: number; y: number }>;
+  /** As the painter does it, without a pause. */
+  const chosen = (names: StreetName[], signs: Signs = []) => {
+    const steps = wordsWithRoom(names, signs, size, latin);
+    for (;;) {
+      const { done, value } = steps.next();
+      if (done) return value;
+    }
+  };
+  const shown = (names: StreetName[], signs: Signs = []): string[] => chosen(names, signs).map(({ t }) => t);
 
   it('only stand on a piece of street that is as long as the word', () => {
     expect(lengthOf('Oak Street', latin)! * size).toBeCloseTo(55);
@@ -378,7 +394,7 @@ describe('the names of the streets', () => {
     expect(before.length).toBeGreaterThan(20);
     expect(shown(many.map((one) => ({ ...one, x: one.x - 300, y: one.y + 40 })))).toEqual(before);
     expect(shown([...many].reverse())).toEqual(before);
-    const placed = wordsWithRoom(many, [], size, latin);
+    const placed = chosen(many);
     for (const [i, one] of placed.entries())
       for (const other of placed.slice(i + 1)) expect(touch(one, other)).toBe(false);
   });
@@ -390,6 +406,21 @@ describe('the names of the streets', () => {
     expect(fits('street', maxGlobeM)).toBe(false);
     expect(fits('path', maxGlobeM)).toBe(false);
     expect(fits('major', maxGlobeM)).toBe(true);
+  });
+
+  it('of a way for walkers wait until the way itself is drawn', () => {
+    // a globe of 2 km on a tablet: quiet streets have names already, footpaths are not there yet
+    const scale = 0.117;
+    expect(mayFit(name('Old Lane', { l: 5_000 }), scale, size)).toBe(true);
+    expect(mayFit(name('Old Lane', { c: 'path', l: 5_000 }), scale, size)).toBe(false);
+    expect(mayFit(name('Old Lane', { c: 'path', l: 5_000 }), PATHS_FROM, size)).toBe(true);
+  });
+
+  it('are chosen in short steps, so that a slow tablet does nothing else for a moment and not for long', () => {
+    const many = Array.from({ length: 3_000 }, (_, i) => name(`Street ${i}`, { x: i * 3, y: (i * 211) % 1_300 }));
+    let steps = 0;
+    for (const _ of wordsWithRoom(many, [], size, latin)) steps++;
+    expect(steps).toBeGreaterThanOrEqual(50);
   });
 
   it('are left out as a whole when one of their letters has no picture', () => {
@@ -430,7 +461,7 @@ describe('the names of the streets', () => {
     const words = town
       .filter((one) => mayFit(one, scale, size))
       .map((one) => ({ ...one, x: one.x * scale, y: one.y * scale, l: one.l * scale }));
-    expect(wordsWithRoom(words, [], size, latin).length).toBeGreaterThan(50);
+    expect(chosen(words).length).toBeGreaterThan(50);
     expect(performance.now() - start).toBeLessThan(500);
   });
 });

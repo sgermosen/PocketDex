@@ -57,6 +57,18 @@ describe('texts in another language', () => {
     });
   });
 
+  it('says the reason of its own soft spot in that language, and never changes what it needs', () => {
+    const own = raw.species.find((s) => s.id === one.id)!.softSpot;
+    // this text has none yet
+    expect(own).toEqual(one.softSpot);
+    expect(missingTexts(rawContent, partial)).toContain(`creature ${one.id} wish`);
+    const [there, here] = [rawContentIn('es').species, rawContent.species];
+    for (const [i, { id, softSpot }] of here.entries()) {
+      expect(there[i]!.softSpot?.needs, id).toBe(softSpot?.needs);
+      if (softSpot) expect(there[i]!.softSpot!.because, id).not.toBe(softSpot.because);
+    }
+  });
+
   it('falls back to English, line by line', () => {
     expect(raw.realms[0]!.intro[0]!.text).toBe('Hola');
     expect(raw.realms[0]!.intro.slice(1)).toEqual(globe.intro.slice(1));

@@ -83,7 +83,7 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
   const runs = inFront && !waits;
   const { help, more } = useHelp(helper, e.round, runs && beat === 'soothe' && !scene.charm);
   const says = wickSays(scene, species, { helper, helped: help > 0, aloud: readAloud }, t);
-  const soft = helpFor(species.element, e.charms);
+  const soft = helpFor(species, e.charms);
   usePause(runs ? pauseOf(scene, says?.text ?? null, readAloud) : null, go);
 
   useAwake();

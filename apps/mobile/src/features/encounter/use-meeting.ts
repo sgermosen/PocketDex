@@ -9,7 +9,7 @@ import { begin, next } from './beats.ts';
 /** What the family does, the command for it, and what the rules answer. `cue` tells the picture. */
 export function useMeeting(first: Encounter, species: Species, cue: (cue: StageCue) => void) {
   const run = useGame((g) => g.run);
-  const [scene, setScene] = useState(() => begin(first));
+  const [scene, setScene] = useState(() => begin(first, species.mood));
   const step = useCallback((one: Step) => setScene((now) => next(now, one)), []);
   const go = useCallback(() => step({ step: 'go' }), [step]);
   /** The rules have moved on without this screen, for example on another phone of the family. */

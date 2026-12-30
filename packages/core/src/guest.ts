@@ -16,10 +16,13 @@ import { targetOf } from './objectives.ts';
 import { clampSafety, lightCap, newPlayer, newRealmProgress, xpToNext } from './player.ts';
 import { OWN_TIERS } from './quests.ts';
 import { hash32 } from './rng.ts';
-import type { AlbumEntry, Creature, PlayerState, QuestState, RealmProgress, SizeClass } from './state.ts';
+import { legendOf } from './spawn.ts';
+import type { AlbumEntry, Creature, PlayerState, QuestState, RealmProgress, SizeClass, Trail } from './state.ts';
 import { DAY, dayKey, isDayKey, weekKey } from './time.ts';
 
 const LIMIT = BALANCE.guestLimits;
+const SIZES: readonly SizeClass[] = ['tiny', 'normal', 'big'];
+const sizeOf = (v: unknown): SizeClass => SIZES.find((s) => s === v) ?? 'normal';
 
 type Loose = Record<string, unknown>;
 const dict = (v: unknown): Loose => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Loose) : {});
@@ -68,14 +71,13 @@ function takeCreature(content: GameContent, c: Loose, keeperLevel: number, now: 
   if (!species) return null;
   const name = cleanPetName(c['nickname']);
   const origins: Array<Creature['origin']> = ['wild', 'walkby', 'trail', 'called', 'stage', 'seed', 'gift', 'starter'];
-  const sizes: SizeClass[] = ['tiny', 'normal', 'big'];
   return {
     uid: '',
     speciesId: species.id,
     level: whole(c['level'], levelLimit(keeperLevel), 1),
     love: whole(c['love'], maxLove()),
     prismatic: c['prismatic'] === true,
-    size: sizes.find((s) => s === c['size']) ?? 'normal',
+    size: sizeOf(c['size']),
     ...(name ? { nickname: name } : {}),
     ...(c['favourite'] === true ? { favourite: true } : {}),
     metAt: whole(c['metAt'], now),
@@ -167,6 +169,35 @@ function takeQuests(content: GameContent, board: unknown, tiers: ReadonlyArray<Q
       { id: def.id, objective, progress: number(q['progress'], targetOf(objective)), claimed: q['claimed'] === true },
     ];
   });
+}
+
+/**
+ * Whoever the player is walking after, one of each kind and the nearest first. Who has come to the end of its trail and
+ * already stands there counts as well.
+ * @param mayCome Asked once for each kind.
+ */
+function takeTrails(from: Loose, mayCome: (speciesId: string) => boolean, now: number): Array<Omit<Trail, 'id'>> {
+  const { maxTrails, trailM, legendTrailM, waitDays } = BALANCE.spawn;
+  const found = list(from['personal']).filter((p) => p['kind'] === 'trail');
+  const metersOf = (t: Loose): number => number(t['metersLeft'], Math.max(trailM, legendTrailM));
+  const nearest = new Map<string, Loose>();
+  for (const t of [...found, ...list(from['trails'])].sort((a, b) => metersOf(a) - metersOf(b))) {
+    const speciesId = String(t['speciesId']);
+    if (!nearest.has(speciesId)) nearest.set(speciesId, t);
+  }
+  return [...nearest]
+    .filter(([speciesId]) => mayCome(speciesId))
+    .slice(0, maxTrails)
+    .map(([speciesId, t]) => ({
+      speciesId,
+      prismatic: false,
+      size: sizeOf(t['size']),
+      ring: whole(t['ring'], 2) as Ring,
+      metersLeft: metersOf(t),
+      mistShare: number(t['mistShare'] ?? 1, 1, BALANCE.purify.leaveMist),
+      expiresAt: now + waitDays * DAY,
+      bound: true,
+    }));
 }
 
 /** @param now Time of the server. Left out = the last time the guest played. */
@@ -310,6 +341,22 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
       },
     ];
   });
+
+  // A legend walks ahead of somebody who has freed its globe and filled a family jar, see legendTrail(). A guardian never
+  // leaves a trail, it stays where it was cheered up
+  const jarWasFull = next.quests.familyNumber > 0 || next.quests.family.some((q) => q.claimed);
+  const legends = new Set(
+    content.realms.flatMap((r) =>
+      jarWasFull && next.realms[r.id]?.cleared ? (legendOf(content, r.id)?.id ?? []) : [],
+    ),
+  );
+  const mayCome = (speciesId: string): boolean => {
+    const species = content.speciesById.get(speciesId);
+    if (!species || species.role === 'guardian') return false;
+    if (species.rarity !== 'legendary' || legends.has(speciesId)) return true;
+    return promised.delete(speciesId) && !next.album[speciesId]?.purified;
+  };
+  next.trails = takeTrails(from, mayCome, time).map((t) => ({ id: `t${(next.nextUid++).toString(36)}`, ...t }));
 
   next.day.dayKey = begunDay(old.day['dayKey'], time);
   for (const key of ['meters', 'activeMs'] as const) next.day[key] = number(old.day[key], 1e8);

@@ -1,6 +1,6 @@
 /** What a family does outside, or on the sofa when it rains: walk, look around, help, visit wells. */
 import type { Command, Ring, Rng, WalkMode } from '@game/core';
-import { BALANCE, charmEffect, rideGuests, spawnWindow, targetOf, wellAt, wildAt } from '@game/core';
+import { BALANCE, effectOn, rideGuests, spawnWindow, targetOf, wellAt, wildAt } from '@game/core';
 import type { ModelPlayer } from './model-player.ts';
 
 type From = Extract<Command, { type: 'purify.start' }>['from'];
@@ -183,7 +183,7 @@ function help(p: ModelPlayer, from: From, mode: WalkMode): boolean {
   p.run({ type: 'purify.feeling', guess: p.chance(insight) ? s.mood : p.dice.pick(e.feelings) });
   while (p.state.encounter?.phase === 'soothe') {
     const { charms } = p.state.encounter;
-    const soft = charms.find((c) => charmEffect(c, s.element) === 'soft')!;
+    const soft = charms.find((c) => effectOn(c, s) === 'soft')!;
     const treat = s.rarity !== 'common' && p.state.bag[s.treat] ? s.treat : undefined;
     p.run({
       type: 'purify.round',

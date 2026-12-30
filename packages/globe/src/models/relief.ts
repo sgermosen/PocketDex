@@ -25,6 +25,8 @@ export interface ReliefOptions {
   height?: (x: number, y: number, z: number, edge: number) => number;
   /** Colours that change slowly over the area. */
   tint?: (x: number, y: number, c: Colour) => Colour;
+  /** Colour of the middle of the inner area, if it has one: its triangles meet there like the folds of a cushion. */
+  middle?: (x: number, y: number, c: Colour) => Colour;
   /** Leaves out the inner area. */
   hollow?: boolean;
 }
@@ -93,7 +95,29 @@ function flat(mesh: Mesh, grid: Grid, field: Field, edge: Edge, line: Contour, i
       const [x, y] = [points[k * 2]!, points[k * 2 + 1]!];
       mesh.vertex(x, y, o.height ? o.height(x, y, edge.z, i) : edge.z, 0, 0, 1, o.tint ? o.tint(x, y, c) : c);
     }
+    const heart = o.middle && !holes.length ? heartOf(points) : null;
+    if (o.middle && heart) {
+      const [x, y] = heart;
+      const top = mesh.vertex(x, y, o.height ? o.height(x, y, edge.z, i) : edge.z, 0, 0, 1, o.middle(x, y, c));
+      for (let k = 0; k < side.length; k++) mesh.triangle(first + k, first + ((k + 1) % side.length), top);
+      continue;
+    }
     const t = triangulate(points, holes);
     for (let k = 0; k < t.length; k += 3) mesh.triangle(first + t[k]!, first + t[k + 1]!, first + t[k + 2]!);
   }
+}
+
+/** A point from which the whole outline can be seen: the middle of its box, or null if that does not see everything. */
+function heartOf(p: readonly number[]): [x: number, y: number] | null {
+  let [x0, y0, x1, y1] = [p[0]!, p[1]!, p[0]!, p[1]!];
+  for (let k = 2; k < p.length; k += 2) {
+    [x0, x1] = [Math.min(x0, p[k]!), Math.max(x1, p[k]!)];
+    [y0, y1] = [Math.min(y0, p[k + 1]!), Math.max(y1, p[k + 1]!)];
+  }
+  const [x, y] = [(x0 + x1) / 2, (y0 + y1) / 2];
+  for (let k = 0; k < p.length; k += 2) {
+    const n = (k + 2) % p.length;
+    if ((p[k]! - x) * (p[n + 1]! - y) - (p[k + 1]! - y) * (p[n]! - x) < 0.05) return null;
+  }
+  return [x, y];
 }

@@ -34,6 +34,8 @@ export interface GlassProps extends Size {
 
 /** What lies outside the glass is so much closer to white paper. */
 export const PALER = 0.44;
+/** So much of it as long as somebody is still looking for the place: the street with the known name may lie outside, and has to be read there. */
+const SEARCHING = 0.45;
 /** Room for the shadow and for the wave when it comes to stand. */
 const AIR = 26;
 /** The longest nickname fits into one line of this width, as long as the letters are not larger than usual. */
@@ -74,6 +76,7 @@ export function Glass({ width, height, own, held, stands, meadow }: GlassProps) 
 
   const dome = useAnimatedStyle(() => ({ transform: [{ scale: 1 + lift.value * 0.12 }] }));
   const lit = useAnimatedStyle(() => ({ opacity: there.value }));
+  const veil = useAnimatedStyle(() => ({ opacity: SEARCHING + (1 - SEARCHING) * there.value }));
   const grown = useAnimatedStyle(() => ({ opacity: there.value * green.value }));
   const ring = useAnimatedStyle(() => ({
     opacity: wave.value === 0 ? 0 : (1 - wave.value) * 0.8,
@@ -99,14 +102,16 @@ export function Glass({ width, height, own, held, stands, meadow }: GlassProps) 
   };
   return (
     <View style={[StyleSheet.absoluteFill, styles.untouched]} aria-hidden>
-      <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
-        <Path
-          d={`M0 0H${width}V${height}H0Z${circle(width / 2, height / 2, r)}`}
-          fillRule="evenodd"
-          fill={colours.paperLight}
-          fillOpacity={PALER}
-        />
-      </Svg>
+      <Animated.View style={[StyleSheet.absoluteFill, veil]}>
+        <Svg width={width} height={height}>
+          <Path
+            d={`M0 0H${width}V${height}H0Z${circle(width / 2, height / 2, r)}`}
+            fillRule="evenodd"
+            fill={colours.paperLight}
+            fillOpacity={PALER}
+          />
+        </Svg>
+      </Animated.View>
       <Animated.View style={[styles.layer, place, dome]}>
         <Animated.View style={[StyleSheet.absoluteFill, grown]}>
           {grass ? <Meadow side={box} r={r - RIM / 2} /> : null}
@@ -139,7 +144,7 @@ export function Glass({ width, height, own, held, stands, meadow }: GlassProps) 
                 d={`${circle(middle, middle, r)}${circle(middle, middle, r * own.share)}`}
                 fillRule="evenodd"
                 fill={colours.paperLight}
-                fillOpacity={0.4}
+                fillOpacity={stands === 'no' ? PALER * SEARCHING : 0.4}
               />
               <Circle
                 cx={middle}

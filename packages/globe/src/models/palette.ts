@@ -5,7 +5,11 @@ import { apartFrom, atLightness, colour, lightness, mix, tone } from './colour.t
 
 export interface Palette {
   ground: Colour;
-  patch: Colour;
+  /** What the pattern on the land is made of. */
+  floor: Colour[];
+  /** Between two pieces of it. */
+  seam: Colour;
+  thread: Colour;
   street: Colour;
   /** The average of streets with their borders, for far chunks. */
   farStreet: Colour;
@@ -55,7 +59,9 @@ export function paletteOf(theme: RealmTheme): Palette {
   // dark globes need light paths, light globes need darker streets: the way must always be easy to see
   const dark = lightness(ground) < 0.62;
   const patch = mix(ground, alt, 0.55);
-  const land = [ground, patch];
+  const floor = theme.floor?.colours.map(colour) ?? [ground, patch];
+  const land = floor;
+  const middle = floor.reduce((sum, c, i) => mix(sum, c, 1 / (i + 1)));
   // where snow falls it also lies on parks, trees, roofs and hills
   const snowy = (c: Colour, share: number): Colour => (theme.particles === 'snow' ? mix(c, SNOW, share) : c);
   const green = apartFrom(snowy(mix(tone(LEAF, dark ? -0.12 : 0.02), ground, 0.24), 0.62), land, 0.085);
@@ -65,8 +71,10 @@ export function paletteOf(theme: RealmTheme): Palette {
   const stone = tone(mix(path, CREAM, 0.45), 0.02);
   return {
     ground,
-    farGround: mix(ground, patch, 0.35),
-    patch,
+    farGround: middle,
+    floor,
+    seam: tone(middle, -0.1, 1.05),
+    thread: tone(mix(middle, CREAM, 0.75), 0.02),
     street,
     farStreet: mix(street, kerb, 0.5),
     major: dark ? mix(path, accent, 0.18) : mix(mix(path, alt, 0.3), accent, 0.2),
