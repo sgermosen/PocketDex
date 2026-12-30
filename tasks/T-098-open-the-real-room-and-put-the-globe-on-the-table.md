@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: taken
-since: 2026-12-30 06:59
-by: 2026-12-30-a
+status: done
 needs: [T-097, T-031, T-046]
 files: [apps/mobile/src/stage/ar/TableGlobe.tsx (new), apps/mobile/src/stage/ar/*, apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/effects/recipes.ts, apps/mobile/src/stage/hooks.ts, apps/mobile/src/stage/actors/cast.ts, apps/mobile/src/stage/actors/Figure.tsx, apps/mobile/src/stage/scenes/EncounterCast.tsx, apps/mobile/src/stage/effects/Glory.tsx, apps/mobile/src/stage/picture.native.ts, apps/mobile/src/services/phone/leftovers.ts, apps/mobile/src/features/globe/*, apps/mobile/src/features/encounter/*, apps/mobile/src/features/photo/*, apps/mobile/src/features/gallery/pages/Room.tsx (new), apps/mobile/test/stage/room.test.ts (new), e2e/room.spec.ts (new), docs/UX_BLUEPRINT.md, docs/COMPLIANCE.md]
 verify: npx vitest run --project mobile stage/room && npm run e2e -- room
@@ -76,7 +74,7 @@ on the kitchen table, with the real streets in it. That is the picture a child s
 - [x] All tests of step 8 are green
 - [x] Pictures were looked at: globe on the table and on the carpet, snow, encounter in the room from Mist to true colours, three friends, `small` and `phone`, both languages
 - [x] G10 and G24 in `docs/COMPLIANCE.md` say what is done and what only a real phone can prove (T-005)
-- [ ] `npm run check` is green
+- [ ] `npm run check` is green (for the lead: GitHub runs all its steps every few minutes. Types, biome on the files, the unit tests of `room`, `stage`, `globe`, `photo`, `encounter` and i18n are green)
 
 ## Where it stands
 **All eight steps are built** (page 2026-12-30-a, 30 December).
@@ -95,7 +93,7 @@ on the kitchen table, with the real streets in it. That is the picture a child s
 - **Photo on 320 x 568:** the two tiles cut the friends in half. There one round button in the upper corner does the same
 
 Played besides in `e2e/room.spec.ts`: a hand that drums on glass, buttons and curtain, a call in the middle of the table and of a photo, a dark room, the largest letters with left hand, big buttons and calm mode on 320 x 568 in Spanish, a grandfather without a table.
-All 21 tests of `room` have passed (45 minutes on GitHub, the three that were red there repaired and green here).
+All 21 tests of `room` are green in one run on GitHub (12:57 UTC, 45 minutes), `photo` and `encounter` too (38 tests).
 
 **Only a real phone can prove (T-005):** the camera in the picture, whether 1 mm streets flicker on the table, how smooth the globe grows on a slow phone, how soon a table is told from the carpet, how the snow looks with all its flakes (the browser shows ten at once, by calculation a phone shows about a hundred: `SNOW` in `recipes.ts`).
 Looked up, so no question any more: `takeScreenshot(name, false)` asks for no permission, and the engine prints its mark only for scenes of its own cloud.

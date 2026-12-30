@@ -21,10 +21,13 @@ export const both = (scrolls: Scrolls, same: Tells): Scrolls => ({
   },
 });
 
-/** Keeps the place in a list when a phone is folded or unfolded. goTo = scrolls there at once. */
-export function useSamePlace(goTo: (y: number) => void): Tells {
-  const latest = useRef(goTo);
-  latest.current = goTo;
+/**
+ * Keeps the place in a list when a phone is folded or unfolded. goTo = scrolls there at once. isTyping = somebody types in this list: then the
+ * field decides where it stands, and the keyboard that makes the window lower is no part of a fold.
+ */
+export function useSamePlace(goTo: (y: number) => void, isTyping?: () => boolean): Tells {
+  const latest = useRef({ goTo, isTyping });
+  latest.current = { goTo, isTyping };
   return useMemo(() => {
     const place = createSamePlace();
     const now = { at: 0, wide: 0, inner: 0, room: 0, length: 0 };
@@ -33,9 +36,10 @@ export function useSamePlace(goTo: (y: number) => void): Tells {
       // before both are known there is no way that it could be a share of
       if (!now.room || !now.length || !now.inner) return;
       const there = place.look(now.at, now, performance.now());
+      if (latest.current.isTyping?.()) return place.forget();
       if (there === null) return;
       now.at = there;
-      latest.current(there);
+      latest.current.goTo(there);
     };
     return {
       onScroll: ({ nativeEvent: { contentOffset, layoutMeasurement, contentSize } }) =>

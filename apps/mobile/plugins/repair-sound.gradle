@@ -1,0 +1,188 @@
+/*
+ * expo-audio 58.0.12 for Android opens a media session for every single player, so that a lock screen could show it. Android gives the buttons
+ * of headphones to the app with a session that has made a sound last, and that is nearly always the game: it clicks. Whoever paused a podcast
+ * with his headphones started and stopped our clicks. The library comes as a finished archive in a small Maven folder of its own, so the app
+ * takes a copy of that folder in which no session is made.
+ *
+ * Why it is not enough to close each session at once: Android hands the buttons over in the moment in which a session is made (`addSession` in
+ * MediaSessionStack), forgets everybody who is paused, and gives them to nobody when it is closed. The podcast could not be started again.
+ *
+ * After an update of the library: if this script says that it did not find its places, look at `buildBasicMediaSession` in AudioUtils.kt. If it
+ * is gone, or asks whether somebody wants the lock screen, this file and plugins/repair-sound.ts can go.
+ */
+import java.security.MessageDigest
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
+import org.objectweb.asm.ClassReader
+import org.objectweb.asm.ClassVisitor
+import org.objectweb.asm.ClassWriter
+import org.objectweb.asm.Label
+import org.objectweb.asm.MethodVisitor
+import org.objectweb.asm.Opcodes
+
+buildscript {
+  repositories { mavenCentral() }
+  dependencies { classpath 'org.ow2.asm:asm:9.11.1' }
+}
+
+class Sound {
+  static final String CLASSES = 'expo/modules/audio/'
+  static final String UTILS = CLASSES + 'AudioUtilsKt'
+  static final String SESSION = 'androidx/media3/session/MediaSession'
+  /** One place that makes a session, ten that close one, two that refuse to hold none. */
+  static final Map<String, Integer> PLACES = [made: 1, closed: 10, held: 2]
+
+  /** The archive for Android, in which no player has a session. */
+  static byte[] repaired(byte[] library) {
+    def found = [made: 0, closed: 0, held: 0]
+    def repaired = changed(library) { name, content ->
+      name != 'classes.jar' ? content : changed(content) { inner, code ->
+        inner.startsWith(CLASSES) && inner.endsWith('.class') ? withoutSession(code, found) : code
+      }
+    }
+    if (found != PLACES) throw new GradleException("expo-audio has changed (${found}, not ${PLACES}): look at plugins/repair-sound.gradle")
+    repaired
+  }
+
+  static byte[] withoutSession(byte[] code, Map<String, Integer> found) {
+    def reader = new ClassReader(code)
+    def writer = new ClassWriter(reader, ClassWriter.COMPUTE_MAXS)
+    reader.accept(new NoSession(writer, found), 0)
+    writer.toByteArray()
+  }
+
+  /** The same archive with other content. Always the same bytes for the same content. */
+  static byte[] changed(byte[] archive, Closure<byte[]> change) {
+    def out = new ByteArrayOutputStream()
+    new ZipOutputStream(out).withCloseable { target ->
+      new ZipInputStream(new ByteArrayInputStream(archive)).withCloseable { source ->
+        for (ZipEntry entry = source.nextEntry; entry != null; entry = source.nextEntry) {
+          def next = new ZipEntry(entry.name)
+          next.time = entry.time
+          target.putNextEntry(next)
+          target.write(change(entry.name, source.readAllBytes()))
+          target.closeEntry()
+        }
+      }
+    }
+    out.toByteArray()
+  }
+
+  /** What the Maven folder says about the archive has to be true for the copy, too. */
+  static String described(String text, byte[] before, byte[] after) {
+    for (kind in ['SHA-512', 'SHA-256', 'SHA-1', 'MD5']) text = text.replace(sum(kind, before), sum(kind, after))
+    text.replace("\"size\": ${before.length}", "\"size\": ${after.length}")
+  }
+  private static String sum(String kind, byte[] content) {
+    MessageDigest.getInstance(kind).digest(content).encodeHex().toString()
+  }
+}
+
+/** A player without a session: none is made, none is wanted, and closing none does nothing. */
+class NoSession extends ClassVisitor {
+  private final Map<String, Integer> found
+  private String name
+
+  NoSession(ClassVisitor next, Map<String, Integer> found) {
+    super(Opcodes.ASM9, next)
+    this.found = found
+  }
+
+  @Override
+  void visit(int version, int access, String name, String generic, String parent, String[] interfaces) {
+    super.visit(version, access, name, generic, parent, interfaces)
+    this.name = name
+  }
+
+  @Override
+  MethodVisitor visitMethod(int access, String method, String type, String generic, String[] thrown) {
+    def next = super.visitMethod(access, method, type, generic, thrown)
+    if (name == Sound.UTILS && method == 'buildBasicMediaSession') {
+      found.made++
+      next.visitCode()
+      next.visitInsn(Opcodes.ACONST_NULL)
+      next.visitInsn(Opcodes.ARETURN)
+      next.visitMaxs(0, 0)
+      next.visitEnd()
+      // nothing of the old method is wanted
+      return null
+    }
+    new NoSessionInMethod(next, method == 'setMediaSession', found)
+  }
+
+  @Override
+  void visitEnd() {
+    if (name == Sound.UTILS) {
+      def close = super.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, 'closeSession', "(L${Sound.SESSION};)V", null, null)
+      def none = new Label()
+      close.visitCode()
+      close.visitVarInsn(Opcodes.ALOAD, 0)
+      close.visitJumpInsn(Opcodes.IFNULL, none)
+      close.visitVarInsn(Opcodes.ALOAD, 0)
+      close.visitMethodInsn(Opcodes.INVOKEVIRTUAL, Sound.SESSION, 'release', '()V', false)
+      close.visitLabel(none)
+      close.visitFrame(Opcodes.F_SAME, 0, null, 0, null)
+      close.visitInsn(Opcodes.RETURN)
+      close.visitMaxs(0, 0)
+      close.visitEnd()
+    }
+    super.visitEnd()
+  }
+}
+
+class NoSessionInMethod extends MethodVisitor {
+  private final boolean holds
+  private final Map<String, Integer> found
+
+  NoSessionInMethod(MethodVisitor next, boolean holds, Map<String, Integer> found) {
+    super(Opcodes.ASM9, next)
+    this.holds = holds
+    this.found = found
+  }
+
+  @Override
+  void visitMethodInsn(int kind, String owner, String name, String type, boolean onInterface) {
+    if (owner == Sound.SESSION && name == 'release') {
+      found.closed++
+      super.visitMethodInsn(Opcodes.INVOKESTATIC, Sound.UTILS, 'closeSession', "(L${Sound.SESSION};)V", false)
+    } else if (holds && name == 'checkNotNullParameter') {
+      found.held++
+      super.visitInsn(Opcodes.POP2)
+    } else {
+      super.visitMethodInsn(kind, owner, name, type, onInterface)
+    }
+  }
+}
+
+/** Not in the build folder: "clean" would take it away between the moment in which it is written and the one in which it is read. */
+def copy = file("${rootDir}/repaired/expo-audio")
+def places = 0
+allprojects {
+  // Expo has told every project already where the archives of its libraries lie
+  repositories.withType(MavenArtifactRepository).configureEach { place ->
+    if (place.url?.scheme != 'file') return
+    def original = new File(place.url)
+    if (original == copy || !new File(original, 'expo/modules/audio/expo.modules.audio').directory) return
+    if (places++ == 0) {
+      def files = []
+      original.eachFileRecurse(groovy.io.FileType.FILES) { files << it }
+      def library = files.findAll { it.name.endsWith('.aar') }
+      if (library.size() != 1) throw new GradleException("expo-audio brings ${library.size()} archives, not one: look at plugins/repair-sound.gradle")
+      def before = library[0].bytes
+      def after = Sound.repaired(before)
+      for (one in files) {
+        if (one.name ==~ /.*\.(md5|sha\d+)/) continue
+        def content = one == library[0] ? after : one.name.endsWith('.module') ? Sound.described(one.text, before, after).bytes : one.bytes
+        def target = new File(copy, original.toPath().relativize(one.toPath()).toString())
+        // a file that is written anew would be unpacked and translated anew
+        if (target.exists() && target.bytes == content) continue
+        target.parentFile.mkdirs()
+        target.bytes = content
+      }
+      logger.lifecycle('expo-audio: no player opens a media session, the buttons of the headphones stay with the music of the family')
+    }
+    place.url = copy.toURI()
+  }
+}
+if (places == 0) throw new GradleException('Nobody looks for expo-audio in its own Maven folder any more, so it would keep its media sessions: look at plugins/repair-sound.gradle')
