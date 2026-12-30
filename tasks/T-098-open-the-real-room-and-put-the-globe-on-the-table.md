@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 06:59
 by: 2026-12-30-a
 needs: [T-097, T-031, T-046]
-files: [apps/mobile/src/stage/ar/TableGlobe.tsx (new), apps/mobile/src/stage/ar/*, apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/effects/recipes.ts, apps/mobile/src/stage/hooks.ts, apps/mobile/src/stage/picture.native.ts, apps/mobile/src/services/phone/leftovers.ts, apps/mobile/src/features/globe/*, apps/mobile/src/features/encounter/*, apps/mobile/src/features/photo/*, apps/mobile/src/features/gallery/pages/Room.tsx (new), apps/mobile/test/stage/room.test.ts (new), e2e/room.spec.ts (new), docs/UX_BLUEPRINT.md, docs/COMPLIANCE.md]
+files: [apps/mobile/src/stage/ar/TableGlobe.tsx (new), apps/mobile/src/stage/ar/*, apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/effects/recipes.ts, apps/mobile/src/stage/hooks.ts, apps/mobile/src/stage/actors/cast.ts, apps/mobile/src/stage/actors/Figure.tsx, apps/mobile/src/stage/scenes/EncounterCast.tsx, apps/mobile/src/stage/effects/Glory.tsx, apps/mobile/src/stage/picture.native.ts, apps/mobile/src/services/phone/leftovers.ts, apps/mobile/src/features/globe/*, apps/mobile/src/features/encounter/*, apps/mobile/src/features/photo/*, apps/mobile/src/features/gallery/pages/Room.tsx (new), apps/mobile/test/stage/room.test.ts (new), e2e/room.spec.ts (new), docs/UX_BLUEPRINT.md, docs/COMPLIANCE.md]
 verify: npx vitest run --project mobile stage/room && npm run e2e -- room
 parts: [room/tabletop]
 ---
@@ -90,6 +90,8 @@ on the kitchen table, with the real streets in it. That is the picture a child s
 - **No picture of the streets:** `snapshot()` is null for the globe on the screen too, not only on the table (`stage/hooks.ts`, `test/stage/snapshot.test.ts`). And it waits, four seconds at most, until everybody stands there and the curtain is open: when a call closed the camera in the middle of a photo, two of three friends were missing on it
 - **Table:** the phone stays bright while everybody bends over it, *Close the camera* takes the place of the shelf and stays there when Wick stops talking, who has no table is led back to the globe (`ar.sign.noTable`), and the light at the own place can be seen by day
 - **Meeting:** two Wicks talked at the same time after the floor was found. Now the beat waits, five seconds at most
+- **The great moment in the room** (what was seen from outside, below): when its colours are back, the friend floats up to the family in a light of its own (`floatTo` in `ar/floor.ts`, `stage/effects/Glory.tsx`, `floats` in `EncounterCast.tsx`). It is more than twice as large in the picture then, stays above the card, and a warm ring lies on the carpet below it.
+  The light measures 1.8 metres for the smallest friend too. In calm mode it does not sway. On 320 x 568 the card still covers it, as on the stage: there the phone is tilted
 - **Photo on 320 x 568:** the two tiles cut the friends in half. There one round button in the upper corner does the same
 
 Played besides in `e2e/room.spec.ts`: a hand that drums on glass, buttons and curtain, a call in the middle of the table and of a photo, a dark room, the largest letters with left hand, big buttons and calm mode on 320 x 568 in Spanish, a grandfather without a table.
