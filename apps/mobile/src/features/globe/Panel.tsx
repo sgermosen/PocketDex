@@ -18,10 +18,12 @@ interface LineProps {
   text: string;
   /** Where there is no room for all of the text. An ear gets all of it. null = the title is enough. */
   shown?: string | null;
+  /** The button has just said no. Where there is little room this stands alone: who is there was said before. */
+  answers?: boolean;
   /** One more thing within reach. */
   other?: React.ReactNode;
 }
-function Line({ picture, title, text, shown = text, other }: LineProps) {
+function Line({ picture, title, text, shown = text, answers = false, other }: LineProps) {
   const { width, fontScale } = useWindowDimensions();
   const small = width < 360;
   /** Not everything fits beside each other. The words come first: what the picture shows can be seen above, and on the big button. */
@@ -37,9 +39,11 @@ function Line({ picture, title, text, shown = text, other }: LineProps) {
         {...(shown === text ? {} : { accessibilityLabel: toSay(title, text) })}
       >
         {/* a name is one word and cannot go on in a second line: it gets smaller */}
-        <Words kind="heading" lines={tight && title.includes(' ') ? 2 : 1}>
-          {title}
-        </Words>
+        {tight && answers ? null : (
+          <Words kind="heading" lines={tight && title.includes(' ') ? 2 : 1}>
+            {title}
+          </Words>
+        )}
         {shown ? <Words kind="body">{shown}</Words> : null}
       </Live>
       {other}
@@ -87,6 +91,7 @@ export function Somebody({ species, close, calm, no, other }: SomebodyProps) {
               : `${away}. ${t('home.near.closer')}.`
       }
       {...(short && !waiting && !no ? { shown: reach ? null : away } : {})}
+      answers={no !== null}
       // whoever still walks has one thing to do: stand still
       other={waiting ? null : other}
     />
@@ -122,6 +127,7 @@ export function WellLine({
               : `${away}. ${t('home.near.closer')}.`
       }
       {...(short && restsUntil === undefined && !no ? { shown: reach ? null : away } : {})}
+      answers={no !== null}
       other={other}
     />
   );

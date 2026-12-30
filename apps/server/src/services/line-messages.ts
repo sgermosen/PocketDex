@@ -24,7 +24,7 @@ const move = z.discriminatedUnion('do', [
   z.strictObject({ lane, do: z.literal('guard'), timing }),
 ]) satisfies z.ZodType<MatchAction>;
 
-const MESSAGE = z.discriminatedUnion('t', [
+export const messageSchema = z.discriminatedUnion('t', [
   z.strictObject({
     t: z.literal('auth'),
     token: z.string().max(100),
@@ -46,7 +46,7 @@ const MESSAGE = z.discriminatedUnion('t', [
 
 /** Compile-time alarm: names a message or a move that core has and this file forgot. */
 type Forgotten =
-  Exclude<ClientMessage['t'], z.infer<typeof MESSAGE>['t']> | Exclude<MatchAction['do'], z.infer<typeof move>['do']>;
+  Exclude<ClientMessage['t'], z.infer<typeof messageSchema>['t']> | Exclude<MatchAction['do'], z.infer<typeof move>['do']>;
 const nothingForgotten: [Forgotten] extends [never] ? true : Forgotten = true;
 void nothingForgotten;
 
@@ -60,5 +60,5 @@ export function readMessage(text: string, known: KnownWord): ClientMessage {
   }
   refusePlaces(message, known);
   refuseBrokenTexts(message);
-  return MESSAGE.parse(message);
+  return messageSchema.parse(message);
 }

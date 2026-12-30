@@ -37,7 +37,7 @@ const EXTRA_WORK: ReadonlyArray<[challenges: number, bits: number]> = [
   [30, 2],
 ];
 
-const proofSchema = z.discriminatedUnion('kind', [
+export const proofSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('appattest'), keyId: z.string().max(200), assertion: z.string().max(10_000) }),
   z.strictObject({ kind: z.literal('playintegrity'), token: z.string().max(20_000) }),
   z.strictObject({ kind: z.literal('dev'), mac: z.string().max(100) }),

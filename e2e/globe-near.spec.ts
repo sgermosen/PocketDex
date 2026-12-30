@@ -79,6 +79,24 @@ test('somebody beside a well: one thing while they walk, both when they stand, a
   await game.picture('friend-large-letters', { languages: ['en'] });
 });
 
+test('large letters on the smallest phone: the first sentence of Wick ends above the tabs', async ({ game }) => {
+  await game.open({ age: 'kid', size: 'small', letters: 1.3 });
+  await game.do((g) => g.run({ type: 'outing.start', together: true }));
+  await onlyWhoWasCalled(game);
+  const tabs = (await game.page.getByTestId('tab-globe').boundingBox())!;
+  for (const [locale, sentence] of [
+    ['en', /The map is a picture, not a guide/],
+    ['es', /El mapa es un dibujo, no una guía/],
+  ] as const) {
+    await game.do((g, tongue) => g.stores.device.getState().change({ locale: tongue }), locale);
+    await expect(game.text(sentence)).toBeVisible();
+    await game.settled();
+    const { y, height } = (await game.text(sentence).last().boundingBox())!;
+    expect(tabs.y - (y + height), `points between the last line and the tabs, ${locale}`).toBeGreaterThan(0);
+  }
+  await game.picture('first-sentence');
+});
+
 test('what was earned shows up beside the keeper, and never lies on the way to the campfire', async ({ game }) => {
   await game.open({ age: 'kid' });
   await game.do((g) => {
@@ -87,25 +105,19 @@ test('what was earned shows up beside the keeper, and never lies on the way to t
   });
   const thread = game.page.getByTestId('hud-thread');
   const fire = game.page.getByTestId('to-campfire');
-  const sidesOf = async (thing: typeof fire) => {
-    const { x, y, width, height } = (await thing.boundingBox())!;
-    return { left: x, top: y, right: x + width, bottom: y + height };
-  };
   for (const size of ['phone', 'small'] as const)
     for (const leftHanded of [false, true]) {
       await game.page.setViewportSize(SIZES[size]);
       await game.do((g, left) => g.stores.device.getState().change({ leftHanded: left }), leftHanded);
-      await expect(thread).toHaveCount(0);
+      await expect(thread, 'the one before has gone').toHaveCount(0);
       await game.do((g) => g.give([{ type: 'thread', amount: 45 }]));
       await expect(thread).toBeVisible();
-      await game.page.waitForTimeout(300);
-      const [pill, button] = [await sidesOf(thread), await sidesOf(fire)];
-      const apart =
-        pill.right <= button.left ||
-        pill.left >= button.right ||
-        pill.bottom <= button.top ||
-        pill.top >= button.bottom;
-      await game.page.screenshot({ path: `.shots/globe-near/earned${leftHanded ? '-left' : ''}.${size}.en.png` });
-      expect(apart, `${size}${leftHanded ? ', left hand' : ''}: ${JSON.stringify({ pill, button })}`).toBe(true);
+      const [pill, button] = [(await thread.boundingBox())!, (await fire.boundingBox())!];
+      const between = Math.max(
+        button.x - (pill.x + pill.width),
+        pill.x - (button.x + button.width),
+        button.y - (pill.y + pill.height),
+      );
+      expect(between, `points between them, ${size}, ${leftHanded ? 'left' : 'right'} hand`).toBeGreaterThan(0);
     }
 });

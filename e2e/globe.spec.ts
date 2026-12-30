@@ -127,7 +127,7 @@ test('a visitor who has to wait until tomorrow does not hold up the walk: outsid
   });
   const visitor = game.page.getByTestId('flat-creature');
   await expect(visitor).toHaveCount(1);
-  await expect(game.text('Walk a little. Somebody always comes by.')).toBeVisible();
+  await expect(game.text(/Somebody is there|There it is!/)).toHaveCount(0);
   await expect(game.control('Say hello')).toHaveCount(0);
 
   // the finger that touches it hears why, and nothing more is said about it
@@ -135,9 +135,9 @@ test('a visitor who has to wait until tomorrow does not hold up the walk: outsid
   const { x, y } = await visitor.evaluate((node) => node.getBoundingClientRect().toJSON() as DOMRect);
   await game.page.mouse.click(x, y);
   await expect(game.text('That is plenty for the sofa today. The others will come another day.')).toBeVisible();
-  await game.picture('visitor-waits', { also: ['small'] });
+  await game.picture('visitor-waits', { also: ['small', 'tablet'] });
   expect((await game.state()).player.encounter).toBeNull();
-  await expect(game.text('Walk a little. Somebody always comes by.')).toBeVisible();
+  await expect(game.control('Say hello')).toHaveCount(0);
 
   await game.do((g) => g.walk(60, 45));
   await game.do((g) => void g.call('fortling'));

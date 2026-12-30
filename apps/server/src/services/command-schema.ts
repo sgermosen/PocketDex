@@ -69,7 +69,7 @@ const matchAction = z.discriminatedUnion('do', [
 const object = <T extends ClientType, S extends z.ZodRawShape>(type: T, shape: S) =>
   z.strictObject({ type: z.literal(type), ...shape });
 
-const schemas = {
+export const commandSchemas = {
   tick: object('tick', { activeMs: z.number() }),
   'outing.start': object('outing.start', { together: z.boolean() }),
   'outing.end': object('outing.end', {}),
@@ -134,7 +134,7 @@ const schemas = {
 
 /** Compile-time alarm: names a command here when core gave it a new field that this file does not know. */
 type Forgotten = {
-  [T in ClientType]: Exclude<keyof Of<T>, keyof z.infer<(typeof schemas)[T]>> extends never ? never : T;
+  [T in ClientType]: Exclude<keyof Of<T>, keyof z.infer<(typeof commandSchemas)[T]>> extends never ? never : T;
 }[ClientType];
 const nothingForgotten: [Forgotten] extends [never] ? true : Forgotten = true;
 void nothingForgotten;
@@ -159,7 +159,7 @@ export function readCommand(value: unknown): ReadCommand {
   const type = (value as { type?: unknown } | null)?.type;
   if (typeof type !== 'string') return { ok: false, why: 'malformed' };
   if (type.startsWith('sys.')) return { ok: false, why: 'system' };
-  if (!Object.hasOwn(schemas, type)) return { ok: false, why: 'unknown' };
-  const parsed = schemas[type as ClientType].safeParse(value);
+  if (!Object.hasOwn(commandSchemas, type)) return { ok: false, why: 'unknown' };
+  const parsed = commandSchemas[type as ClientType].safeParse(value);
   return parsed.success ? { ok: true, cmd: parsed.data as ClientCommand } : { ok: false, why: 'malformed' };
 }
