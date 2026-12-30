@@ -2,7 +2,8 @@
 import { BALANCE, DAY, HOUR } from '@game/core';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { removeExpired, removeOld } from '../../src/jobs/cleaning.ts';
-import { confirmAddress, noticesOf, questionsOf, sign } from '../friends/support.ts';
+import { rollUpMetrics } from '../../src/jobs/metrics.ts';
+import { befriend, confirmAddress, noticesOf, questionsOf, sign } from '../friends/support.ts';
 import type { Phone } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
@@ -92,6 +93,17 @@ it.runIf(process.env['TEST_DATABASE_URL'])('the job goes past a table where some
   expect([await statusInTheTable(busy.id), await statusInTheTable(quiet.id)]).toEqual(['waitingParent', 'expired']);
   expect(await everyFewMinutes()).toMatch(/ 1 trades out of time$/);
   expect(await count("approvals WHERE kind = 'trade'")).toBe(0);
+});
+
+it('is one trade in the numbers of the day, also when nobody has played', async () => {
+  const [mia, tom] = [await world.parent(), await world.parent()];
+  await befriend(world, mia, tom);
+  const { id } = await nodded(world, mia, tom);
+  expect(await statusOf(id, mia, tom)).toBe('done');
+  await good(leave(mia, (await shown(world, mia, tom)).id));
+  await rollUpMetrics(world.services.base);
+  const days = await world.db.query('SELECT day, trades FROM metrics_days WHERE trades > 0');
+  expect(days).toEqual([{ day: '2027-03-10', trades: 1 }]);
 });
 
 it('ninety days after the end nothing is left of a trade, and those that are not over stay', async () => {

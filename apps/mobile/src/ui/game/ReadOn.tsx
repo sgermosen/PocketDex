@@ -22,14 +22,21 @@ export function ReadOn({ ref, children }: { ref?: Ref<ReadOnHandle>; children: R
   const { above, below, scrolls } = useEdges();
   const view = useRef<ScrollViewInstance>(null);
   const page = useRef({ top: 0, height: 0, whole: 0 });
+  /** Where a touch has sent the words, until they are there. */
+  const goal = useRef<number | null>(null);
   useImperativeHandle(
     ref,
     () => ({
       readOn() {
         const { top, height, whole } = page.current;
-        if (whole - top - height < NOTHING) return false;
-        page.current.top = Math.min(top + height * PART, whole - height);
-        view.current?.scrollTo({ y: page.current.top, animated: !calm });
+        const moving = goal.current !== null;
+        if (!moving && whole - top - height < NOTHING) return false;
+        const next = goal.current ?? Math.min(top + height * PART, whole - height);
+        // on a slow phone the finger is back before the words have arrived, and nobody has seen yet what comes: now they are there at once
+        const atOnce = calm || moving;
+        view.current?.scrollTo({ y: next, animated: !atOnce });
+        page.current.top = next;
+        goal.current = atOnce ? null : next;
         return true;
       },
     }),
@@ -52,7 +59,9 @@ export function ReadOn({ ref, children }: { ref?: Ref<ReadOnHandle>; children: R
           scrolls.onContentSizeChange(width, height);
         }}
         onScroll={(event) => {
-          page.current.top = event.nativeEvent.contentOffset.y;
+          const { y } = event.nativeEvent.contentOffset;
+          page.current.top = y;
+          if (goal.current !== null && Math.abs(goal.current - y) < NOTHING) goal.current = null;
           scrolls.onScroll(event);
         }}
       >

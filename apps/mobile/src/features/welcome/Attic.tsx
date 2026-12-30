@@ -126,7 +126,7 @@ const Window = ({ size }: { size: number }) => (
 
 const Books = ({ size }: { size: number }) => (
   <Svg width={size} height={size * 0.75} viewBox="0 0 100 75">
-    <Path d="M6 58h84a5 5 0 0 1 0 15H6a7.500 7.5 0 0 1 0-15Z" fill="#2f5f78" />
+    <Path d="M6 58h84a5 5 0 0 1 0 15H6a7.5 7.5 0 0 1 0-15Z" fill="#2f5f78" />
     <Path d="M12 61.5h78v8H12Z" fill="#c9bfae" />
     <Path d="M14 42h74a7 7 0 0 1 0 16H14a5 5 0 0 1 0-16Z" fill="#8f3f4a" />
     <Path d="M12 46h74v8H12Z" fill="#c9bfae" />

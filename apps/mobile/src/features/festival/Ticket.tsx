@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import type { IconName } from '../../ui/index.ts';
 import { Icon, mix, SPACE, Words } from '../../ui/index.ts';
 import { EVEN } from './even.ts';
-import { PAPER } from './PosterPaper.tsx';
+import { PAPER } from './on-paper.ts';
 import type { Inks } from './prints/print.ts';
 
 /** What everybody gets a little more of these days, on a ticket as at the entrance of a fair. */

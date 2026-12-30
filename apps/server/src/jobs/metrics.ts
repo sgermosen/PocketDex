@@ -20,8 +20,8 @@ SELECT $1::DATE,
   (SELECT COALESCE(sum(meters), 0) FROM played),
   (SELECT COALESCE(sum(purified), 0) FROM played),
   (SELECT COALESCE(sum(talks), 0) FROM played),
-  -- every trade is counted by both players
-  (SELECT COALESCE(sum(trades), 0) / 2 FROM played),
+  -- not from player_days: people also trade on days on which they do not play
+  (SELECT count(*) FROM trades WHERE status = 'done' AND ended_at >= $2 AND ended_at < $3),
   (SELECT COALESCE(sum(price_cents), 0) FROM orders WHERE status IN ('paid', 'granted') AND paid_at >= $2 AND paid_at < $3 AND ($4 OR environment IS DISTINCT FROM 'sandbox')),
   (SELECT COALESCE(jsonb_object_agg(key, n), '{}') FROM met),
   $5

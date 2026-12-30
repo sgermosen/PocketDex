@@ -9,6 +9,7 @@ import { services } from '../../services/index.ts';
 import { useGame } from '../../state/index.ts';
 import { feel } from '../../ui/feel.ts';
 import { castMember } from '../actors/cast.ts';
+import type { MadeProps } from '../actors/Model.tsx';
 import { Made } from '../actors/Model.tsx';
 import { blanket, dressingScreen, photoSpot, stall } from '../clay/garden.ts';
 import { hills } from '../clay/hills.ts';
@@ -26,7 +27,7 @@ import { friendHeight, friendWidth } from './GardenFriend.tsx';
 import { GardenFriends } from './GardenFriends.tsx';
 import { GardenLights } from './GardenLights.tsx';
 import { GardenPots } from './GardenPots.tsx';
-import { guestsOf } from './garden-guests.ts';
+import { guestsOf, knownOf } from './garden-guests.ts';
 import { EVENING, GRASS, gardenMood, nightDress } from './garden-mood.ts';
 import type { Door } from './garden-places.ts';
 import { BALL, BASKET, BLANKET, DOORS, gardenWith, MOST_FRIENDS } from './garden-places.ts';
@@ -50,6 +51,16 @@ function Way({ to, children }: { to: Door; children: ReactNode }) {
       <ViroNode ref={node}>{children}</ViroNode>
     </ViroNode>
   );
+}
+
+/** Lawn and hills. Other clothes are put on when they are there: until then nobody carries the ground away under anybody's feet. */
+function Ground({ name, ...made }: MadeProps) {
+  const [worn, wear] = useState(name);
+  return [...new Set([worn, name])].map((one) => (
+    <ViroNode key={one} visible={one === worn}>
+      <Made {...made} name={one} lamps={false} onReady={() => wear(one)} />
+    </ViroNode>
+  ));
 }
 
 /** Things of the globe behind the fence. What stands in the garden as a door is not there a second time. */
@@ -79,7 +90,9 @@ function useAnswers(): void {
 export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, { kind: 'garden' }> }) {
   const quality = useQuality();
   const time = useDaytime();
-  const creatures = useGame((state) => state.player.creatures);
+  const content = useGame((state) => state.content);
+  const all = useGame((state) => state.player.creatures);
+  const creatures = useMemo(() => knownOf(all, content), [all, content]);
   const team = useGame((state) => state.player.team);
   const buddy = useGame((state) => state.player.buddy);
   const pots = useGame((state) => state.player.pots);
@@ -88,11 +101,11 @@ export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, {
   const garden = gardenWith(pots.length);
   const { uid } = lookedAt(focus, pots);
   const watched = uid && creatures[uid] ? uid : null;
-  // a phone that finds out right now that it is slow must not send anybody away in front of a child
-  const [places] = useState(() => Math.min(quality.lively, MOST_FRIENDS));
+  // a phone that finds out right now that it is slow must not send anybody away in front of a child, and neither must midnight
+  const [visit] = useState(() => ({ places: Math.min(quality.lively, MOST_FRIENDS), day: time.day }));
   const friends = useMemo(
-    () => guestsOf({ creatures, team, buddy }, places, time.day, watched ?? undefined),
-    [creatures, team, buddy, places, time.day, watched],
+    () => guestsOf({ creatures, team, buddy }, visit.places, visit.day, watched ?? undefined),
+    [creatures, team, buddy, visit, watched],
   );
   const others = useMemo(
     () =>
@@ -115,8 +128,7 @@ export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, {
   useGround((at) => ({ on: 'ground', pos: { x: at[0], y: -at[2] } }));
   useAnswers();
 
-  // whoever is here when the night comes sees another light, but nobody carries the lawn away under their feet
-  const [atNight] = useState(time.part === 'night');
+  const atNight = time.part === 'night';
   const worn = useMemo(() => (atNight ? nightDress(theme) : theme), [atNight, theme]);
   const grass = atNight ? GRASS.night : GRASS.day;
   const dress = [grass, worn.ground, worn.groundAlt, worn.path, worn.accent, worn.fog, worn.sky[0]]
@@ -126,11 +138,7 @@ export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, {
   return (
     <>
       <Weather mood={mood} shadowWidth={8.5} shadowAt={[0, 0, -0.8]} shadowMap={quality.shadowMap} />
-      <Made
-        name={`garden-meadow-${dress}`}
-        build={() => writeGlb(meadow(worn, grass).document('meadow'))}
-        lamps={false}
-      />
+      <Ground name={`garden-meadow-${dress}`} build={() => writeGlb(meadow(worn, grass).document('meadow'))} />
       <GardenPots pots={pots} garden={garden} />
       <GardenFriends friends={friends} buddy={buddy} pots={pots} garden={garden} time={time} watched={watched} />
       <Way to="shop">
@@ -153,11 +161,10 @@ export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, {
       </ViroNode>
       <Thing id="picnic-basket" at={[BASKET.x, 0, BASKET.z]} yaw={BASKET.yaw} height={BASKET.tall} />
       <Thing id="yarn-ball" at={[BALL.x, 0, BALL.z]} yaw={BALL.yaw} height={BALL.tall} />
-      <Made
+      <Ground
         name={`garden-hills-${dress}`}
         build={() => writeGlb(hills(worn, 'garden', 10, 100).document('hills'))}
         shadow={false}
-        lamps={false}
       />
       {realm ? <Around realm={realm} few={quality.level === 'low'} /> : null}
       <GardenLights garden={garden} evening={EVENING[time.part]} />

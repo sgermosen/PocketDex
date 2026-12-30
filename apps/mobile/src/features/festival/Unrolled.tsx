@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { colours, feel, mix, SHADOW } from '../../ui/index.ts';
-import { PAPER } from './PosterPaper.tsx';
+import { PAPER } from './on-paper.ts';
 
 const UNROLL_MS = 1_300;
 const ROLL = 30;

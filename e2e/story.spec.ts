@@ -111,7 +111,7 @@ test('who is still in the Mist looks like it, and keeps its name to itself', asy
   await expect(story.getByText('Memorabelle')).toHaveCount(0);
   await game.picture('misted', { also: ['small', 'tablet'] });
   await game.tap('Skip');
-  await game.at('globe');
+  await expect(story, 'the first story has faded away').toHaveCount(0);
   await game.do((g) => g.nav.push('story', { beats: 'outro', stage: 'ea-12' }));
   await hear(game, /The man with the goose/);
   await expect(story.getByText('Memorabelle')).toBeVisible();
@@ -124,9 +124,8 @@ test('a stage without a story opens nothing', async ({ game }) => {
   await expect(game.page.getByTestId('story')).toHaveCount(0);
 });
 
-test('very large letters on the smallest phone: the longest bubble scrolls, and the way on stays where it is', async ({
-  game,
-}) => {
+/** The longest bubble, in letters for weak eyes, on the smallest phone. */
+async function tellInVeryLargeLetters(game: Game): Promise<void> {
   await game.open({ age: 'adult', size: 'small' });
   await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
   await game.page.addStyleTag({
@@ -134,10 +133,32 @@ test('very large letters on the smallest phone: the longest bubble scrolls, and 
   });
   await game.do((g) => g.nav.push('story', { beats: 'intro', stage: 'ea-12' }));
   await hear(game, /Tiene una historia para cada foto/);
+}
+const longest = (game: Game) => game.page.getByTestId('story').getByText(/Tiene una historia/);
+/** How much of it cannot be seen yet, in points. A little air below the last line does not count. */
+const hidden = (game: Game) =>
+  longest(game).evaluate((line) => {
+    const box = line.parentElement!.parentElement!;
+    return Math.max(0, box.scrollHeight - box.clientHeight - box.scrollTop - 8);
+  });
+/** The same, as soon as the words stand still. */
+async function hiddenAtRest(game: Game): Promise<number> {
+  let before = -1;
+  for (let now = await hidden(game); now !== before; now = await hidden(game)) {
+    before = now;
+    await game.page.waitForTimeout(200);
+  }
+  return before;
+}
+
+test('very large letters on the smallest phone: the longest bubble scrolls, and the way on stays where it is', async ({
+  game,
+}) => {
+  await tellInVeryLargeLetters(game);
   const [title, words, onward, face, skip] = await Promise.all(
     [
       game.text('Todos los nombres menos el suyo'),
-      game.page.getByTestId('story').getByText(/Tiene una historia/),
+      longest(game),
       game.page.getByTestId('story-next'),
       game.page.getByTestId('story').getByRole('img', { name: 'Conde Prisas' }),
       game.page.getByTestId('story-skip'),
@@ -150,24 +171,39 @@ test('very large letters on the smallest phone: the longest bubble scrolls, and 
   expect(skip!.x).toBeGreaterThan(320 - face!.x);
   await game.picture('large-letters', { languages: ['es'] });
 
-  // nobody turns the page before the end of the sentence was there
-  const hidden = () =>
-    game.page
-      .getByTestId('story')
-      .getByText(/Tiene una historia/)
-      .evaluate((line) => {
-        const box = line.parentElement!.parentElement!;
-        return box.scrollHeight - box.clientHeight - box.scrollTop;
-      });
-  expect(await hidden()).toBeGreaterThan(8);
-  for (let i = 0; i < 6 && (await hidden()) > 8; i++) {
+  let before = await hidden(game);
+  expect(before).toBeGreaterThan(0);
+  while (before > 0) {
     await touchTheStory(game);
-    await game.page.waitForTimeout(500);
+    await expect.poll(() => hidden(game), 'a touch shows more of the sentence').toBeLessThan(before);
+    before = await hiddenAtRest(game);
   }
-  await expect(game.page.getByTestId('story').getByText(/Tiene una historia/)).toBeVisible();
-  expect(await hidden()).toBeLessThanOrEqual(8);
   await touchTheStory(game);
-  await expect(game.page.getByTestId('story').getByText(/Tiene una historia/)).toHaveCount(0);
+  await expect(longest(game), 'after its end a touch turns the page').toHaveCount(0);
+});
+
+test('very large letters on a slow phone: no page is turned while the words are still on their way', async ({
+  game,
+}) => {
+  await tellInVeryLargeLetters(game);
+  // so slow that the finger is back before anything has moved
+  await game.page.evaluate(() => {
+    const scroll = Element.prototype.scroll as (to: ScrollToOptions) => void;
+    Element.prototype.scroll = function (to?: ScrollToOptions | number) {
+      if (typeof to === 'object' && to.behavior !== 'smooth') scroll.call(this, to);
+    };
+  });
+  let before = await hidden(game);
+  expect(before).toBeGreaterThan(0);
+  while (before > 0) {
+    await touchTheStory(game);
+    expect(await hidden(game), 'the words have not moved yet').toBe(before);
+    await touchTheStory(game);
+    await expect.poll(() => hidden(game), 'the second touch brings them').toBeLessThan(before);
+    before = await hidden(game);
+  }
+  await touchTheStory(game);
+  await expect(longest(game)).toHaveCount(0);
 });
 
 test('a small story is told at the fire, once', async ({ game }) => {

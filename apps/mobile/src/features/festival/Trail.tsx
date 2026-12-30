@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import Svg, { Path } from 'react-native-svg';
 import { mix } from '../../ui/index.ts';
-import { PAPER } from './PosterPaper.tsx';
+import { PAPER } from './on-paper.ts';
 import type { Inks } from './prints/print.ts';
 
 export interface TrailProps {

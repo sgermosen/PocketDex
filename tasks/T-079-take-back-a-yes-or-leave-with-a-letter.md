@@ -85,9 +85,11 @@ app with accounts. Whoever can read the letters of an address owns the account: 
 
 ## Where it stands
 **Works, with tests on both databases:** `006_letters.sql`, the four routes, `services/consents.ts` (`remind`, `look`, `takeBack`, `tellDeleted`), `Farewell.leave` and `eraseMember`, `Accounts.link`, `holderOf`, `endLinks`, `askToLeave`, the three letters, the job `second letters`, the export, `removeKid` with a confirmed address and a letter, the four pages (`routes/links.ts`, `routes/link-texts.ts`) with a pretend browser in `test/support/page.ts`. The tests: `apps/server/test/accounts/letters.test.ts`, `public.test.ts` (*web pages*), `adapters/mail.test.ts`, `accounts/limits.test.ts`.
-The documents say it: `delete-your-account.md` in both languages, DATA_MAP, COMPLIANCE (G3 and G7 closed), checklist 3.7 and 10.3, SECURITY section 2, DEPLOYMENT 3.6 and 6.4, `.env.example`, `infra/production.env.example`. `e2e/letters.spec.ts` is written: every step of the four pages in both languages, on a phone, on a small one and on a computer.
-**Missing:** the browser test has not been green yet, nobody has looked at its pictures, and somebody else has to look for holes.
-**Next step:** `npm run e2e -- letters`, look at `.shots/letters`, repair what looks wrong. Then `account`, `pairing` and `family-phones`: they open letters, too, and press the new button of `/link/verify`.
+**In a real browser:** `e2e/letters.spec.ts`, every step of the four pages in both languages, on a phone, on one of 320 points and on a computer, in the dark and with nothing but a keyboard. The pictures were looked at.
+**The documents say it:** `delete-your-account.md` in both languages, DATA_MAP, COMPLIANCE (G3 and G7 closed), checklist 3.7 and 10.3, SECURITY section 2, DEPLOYMENT 3.6 and 6.4, `.env.example`, `infra/production.env.example`, `apps/server/README.md`.
+Twenty-six lines were broken on purpose, one after the other (who gets the letter, when, how often, whose child, how long, the limits, the locks, what a page does by itself): a test noticed each of them.
+**Missing:** a look at everything by somebody who has not built it. And one half sentence of text 3 is not true before T-068 is done: *"The child can go on playing on the phone, without an account"* (without it the phone gets no new days).
+**Next step:** the attack: try to delete somebody else's child or account, and to find out whether an address is known.
 
 **Decided while building:**
 - *Every ten minutes at most 200 second letters*, not 200 an hour: all letters leave through one queue, one after the other. More at once, and somebody who waits for a link to a new password stands behind thousands of them. Fewer in a day (4,800), and a busy day would promise "a day later" and write after three.
@@ -104,5 +106,6 @@ The documents say it: `delete-your-account.md` in both languages, DATA_MAP, COMP
 - *The button on the page says "Take back my yes and delete"*, because text 3 of the consent says: choose "Delete". A test keeps the two together.
 - *Both buttons of a decision look the same.* No colour says which answer we would like better.
 - *Buttons sleep for the first 0.6 seconds of a step.* Many people tap everything twice, and the second tap would land on "Delete the profile", which nobody can undo.
+- *The page counts the letters of a new password itself.* A browser does that only for those that somebody types, not for those of a password manager. Then our server said no, and the page called the link dead.
 - *A link that a mail program has cut off gets the same words as one that is too old*, not "try again in a moment".
 - *Dates on the pages are days of the browser*, dates in letters are days of the reader (`mailDay`), as the attacker of T-078 found out.

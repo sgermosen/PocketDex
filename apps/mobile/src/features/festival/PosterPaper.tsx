@@ -3,17 +3,11 @@ import { memo, useMemo, useState } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import { alpha, colours, mix, SHADOW, seam, vinyl } from '../../ui/index.ts';
-import { contrast, readableUnder } from '../../ui/theme/colour-math.ts';
 import { Inked } from './Inked.tsx';
+import { onPaper, PAPER } from './on-paper.ts';
 import { stripOf } from './prints/edge.ts';
 import type { Inks } from './prints/print.ts';
 
-/** The paper that all posters are printed on: older and warmer than that of the pages. */
-export const PAPER = '#fbf0d6';
-/** The colour of a festival, as deep as it has to be to be seen on this paper. */
-export const onPaper = (colour: string): string => readableUnder(colour, PAPER, 1.6);
-/** What lies on the paper wears the colour of the festival. The moon has that of paper itself, so there it is the second ink. */
-export const colourOf = (accent: string, { second }: Inks): string => (contrast(accent, PAPER) < 1.2 ? second : accent);
 /** Thread, then the strip of ornaments, then a line. */
 const THREAD = 4;
 const STRIP = 16;

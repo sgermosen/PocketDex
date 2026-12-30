@@ -1,9 +1,16 @@
 /** Who can be seen in the garden today, and how they come and go. A family may have hundreds of friends, everybody gets a turn. Pure. */
-import type { Creature, Daypart, PlayerState, Species } from '@game/core';
+import type { Creature, Daypart, GameContent, PlayerState, Species } from '@game/core';
 import { hash32 } from '@game/core';
 
 type Home = Pick<PlayerState, 'creatures' | 'buddy' | 'team'>;
 const NEWEST = 3;
+
+/** Whoever this version of the game does not know is not shown, and nothing happens to it: the same rule as in the list of everybody. */
+export const knownOf = (
+  creatures: PlayerState['creatures'],
+  { speciesById }: Pick<GameContent, 'speciesById'>,
+): PlayerState['creatures'] =>
+  Object.fromEntries(Object.entries(creatures).filter(([, { speciesId }]) => speciesById.has(speciesId)));
 
 /**
  * At most `count` friends: the one we look at, the buddy, the team, the favourites and the newest ones are always there. The others take

@@ -145,7 +145,7 @@ disagree. **For our game the number does not matter:** only an adult opens an ac
 | 6 | Keep your own rules | [Rules](legal/en/community-rules.md), answer times in the safety concept | - |
 | 7 | Strict start values | All off. Handshake of two people at the start | G25 |
 | 8 | Little data | DATA_MAP | G18 |
-| 9 | Sharing | With nobody. Friends only after two parents said yes | G23 |
+| 9 | Sharing | With nobody. Friends only after two parents said yes. Names that a child has typed stay in the family | - |
 | 10 | [Location](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services/10-geolocation/) off, and an obvious sign when it is on | No live map in a child's profile | G2, G27 |
 | 11 | Tell the child what parents can see | In the notice for children. A sign in the app is designed | G27 |
 | 12 | Profiling off | None. The risk score only looks for robots | - |

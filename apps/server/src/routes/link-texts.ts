@@ -112,7 +112,7 @@ export const LINK_TEXTS: Record<'en' | 'es', LinkTexts> = {
       slow: 'That was a lot at once. If this address has an account, the newest letter still works. Otherwise please try again later.',
       sent: {
         title: 'Look into your mailbox',
-        text: `If this address has an account, a letter is on its way. The link in it works for ${LEAVE_HOURS} hours.\n\nNothing there after some minutes? Look into the folder for unwanted mail, too. Or write to us from this address: ${supportEmail}`,
+        text: `If this address has an account, a letter is on its way. The link in it works for ${LEAVE_HOURS} hours.\n\nNothing there after some minutes? Look into the folder for unwanted mail, too. Or write to ${supportEmail} from the address of your account.`,
       },
       sure: {
         title: 'Delete your account?',
@@ -196,7 +196,7 @@ export const LINK_TEXTS: Record<'en' | 'es', LinkTexts> = {
       slow: 'Eso fue mucho a la vez. Si esta dirección tiene una cuenta, el correo más nuevo todavía funciona. Si no, prueba otra vez más tarde.',
       sent: {
         title: 'Mira en tu buzón',
-        text: `Si esta dirección tiene una cuenta, ya va un correo en camino. Su enlace funciona durante ${LEAVE_HOURS} horas.\n\n¿No hay nada después de unos minutos? Mira también en el correo no deseado. O escríbenos desde esta dirección a ${supportEmail}`,
+        text: `Si esta dirección tiene una cuenta, ya va un correo en camino. Su enlace funciona durante ${LEAVE_HOURS} horas.\n\n¿No hay nada después de unos minutos? Mira también en el correo no deseado. O escribe a ${supportEmail} desde la dirección de tu cuenta.`,
       },
       sure: {
         title: '¿Borrar tu cuenta?',
