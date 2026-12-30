@@ -67,7 +67,7 @@ quilt as well. Large triangles that reach out of the picture stay missing there 
 - [x] The pictures of a meeting and of a Cheer-Off in Cozy Hollow are not worse than before
 
 ## Where it stands
-30 December, 11:55 UTC. Built, with tests, for all eight globes, and seen in the browser. Of the real apps only the photo of the iPhone is missing, see below.
+30 December, 11:55 UTC. Built, with tests, for all eight globes, and seen in the browser. The photos of the real apps are not complete, see below.
 
 **What works**
 - `theme.floor` = pattern and colours, one line in every globe; drawn by `models/pattern.ts` (pure functions of the metres from home) and `models/layers.ts`. `content:check` refuses a missing, unknown or wrong one, `docs/guides/ADD_A_GLOBE.md` has the table
@@ -84,7 +84,7 @@ somebody who waits: nobody is hidden). Evening and night were looked at for all 
 nothing in the picture of the walk, and nobody has looked for the reason.
 
 **What is missing, and what the next one looks at first**
-1. The real apps. Android (code of 10:59 and 11:01 UTC, before the second row behind the way): the walk and the sleeping globe have quilt, ribbon, seams and things as in the browser. `globe-asleep` was not ready after four minutes, as in T-261. Once more, with everything: `npm run look -- phone -g "globe-walk"`
+1. The real apps. Android (code of 10:59 and 11:01 UTC, before the second row behind the way): `globe-evening` has quilt, ribbon, seams, things and hills as in the browser; `globe-walk` has the quilt, but looks across the way and shows no thing. That is what the second row is for, and nobody has seen it on Android yet. `globe-asleep` was not ready after four minutes, as in T-261. Once more, with everything: `npm run look -- phone -g "globe-walk"`
 2. The iPhone shows only the ground (look `iphone-mya0qvp0`), for the reason under *Seen from outside* above. The line it needs is in `apps/mobile/src/debug/controls.ts`, a file of T-063, T-104, T-113 and T-279. Then `npm run look -- iphone -g "globe-walk"`
 3. Two things for T-180 stand there under *Seen from outside*: `stroll` in `e2e/stage.spec.ts`, and two versions of a square of the map that lie on top of each other for a moment
 
