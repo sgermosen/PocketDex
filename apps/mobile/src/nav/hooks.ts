@@ -7,7 +7,7 @@ import type { LeaveGuard } from './create.ts';
 import { HOME, hasArrived, hidesStage } from './create.ts';
 import { jukebox } from './music.ts';
 import { nav, navStore } from './nav.ts';
-import { front } from './stack.ts';
+import { floor, front } from './stack.ts';
 
 /** The screen around a component. */
 export const ScreenContext = createContext<{ key: number; front: boolean }>({ key: 0, front: true });
@@ -18,6 +18,12 @@ export const useStageHidden = (): boolean => useStore(navStore, hidesStage);
 
 /** false while another screen or a sheet lies above this one. Screens that are not seen at all sleep by themselves. */
 export const useInFront = (): boolean => useContext(ScreenContext).front;
+
+/** true as soon as another full screen takes the place of this one. A sheet above it does not count: whoever closes that one has never been away. */
+export function useLeft(): boolean {
+  const { key } = useContext(ScreenContext);
+  return useStore(navStore, ({ stack }) => floor(stack)?.key !== key);
+}
 
 /** true = the screen has come in and stands still. A place in the window can only be measured now: a moment ago it was still on its way. */
 export function useArrived(): boolean {

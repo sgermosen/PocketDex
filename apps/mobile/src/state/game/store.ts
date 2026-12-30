@@ -13,7 +13,16 @@ import type {
   Result,
   SyncResponse,
 } from '@game/core';
-import { BALANCE, DEFAULT_LIVE, execute, HOUR, isSystemCommand, migrate, newPlayer } from '@game/core';
+import {
+  BALANCE,
+  DEFAULT_LIVE,
+  execute,
+  HOUR,
+  isSystemCommand,
+  leaveAccount,
+  migrate,
+  newPlayer,
+} from '@game/core';
 import { createStore } from 'zustand/vanilla';
 import { NetError } from '../../contracts/services.ts';
 import type { GameStore } from '../../contracts/state.ts';
@@ -375,6 +384,23 @@ export function createGame(deps: GameDeps): Game {
         throw error;
       });
       return { refused: refusedImport };
+    },
+    async playOn(keep) {
+      const { phase, player } = store.getState();
+      if (owner !== GUEST) {
+        epoch++;
+        // what waits in the queue has happened in this state already
+        queue.clear();
+        owner = GUEST;
+        rev = 0;
+        if (phase === 'playing') begin(leaveAccount(player, deps.id()));
+      }
+      // a guest who was on the way into the account stays here as well
+      joining = undefined;
+      void sender.drop();
+      await write();
+      await keep();
+      showSync();
     },
     beat(playing) {
       const now = deps.now();

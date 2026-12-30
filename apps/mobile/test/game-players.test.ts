@@ -250,6 +250,117 @@ describe('a guest who gets an account', () => {
   });
 });
 
+describe('a phone whose account is gone', () => {
+  /** A child has walked on for a while, and the server has not heard of it any more. */
+  async function gone(): Promise<Phone> {
+    const phone = new Phone();
+    await phone.signIn('kid');
+    phone.run({ type: 'outing.start', together: true });
+    phone.walk(300);
+    await phone.time.pass(5 * 60_000);
+    phone.server.before = () => {
+      throw new NetError('session', '', 401);
+    };
+    phone.walk(200);
+    phone.run({ type: 'flag', key: 'onboarded', value: 1 });
+    await phone.time.pass(5 * 60_000);
+    expect(phone.store.sync).toBe('waiting');
+    return phone;
+  }
+  const letGo = (phone: Phone) => async (): Promise<void> => {
+    phone.session = null;
+  };
+  const today = (phone: Phone): string => new Date(phone.time.now).toISOString().slice(0, 10);
+
+  it('goes on with everything, also with what the server has never heard', async () => {
+    const phone = await gone();
+    const before = phone.player;
+    await phone.game.playOn(letGo(phone));
+    expect(phone.store).toMatchObject({ phase: 'playing', sync: 'guest' });
+    expect(phone.player).toMatchObject({ guest: true, creatures: before.creatures, album: before.album });
+    expect(phone.player.id).not.toBe(before.id);
+    expect(phone.player.stats.meters).toBeCloseTo(500, 5);
+    expect(phone.player.flags.onboarded).toBe(1);
+  });
+
+  it('makes its own days from now on, without a single word to the server', async () => {
+    const phone = await gone();
+    await phone.game.playOn(letGo(phone));
+    phone.server.online = false;
+    const { length } = phone.server.requests;
+    for (let day = 0; day < 4; day++) {
+      phone.game.beat(false);
+      expect(phone.player.seeds[today(phone)], today(phone)).toBeDefined();
+      phone.run({ type: 'flag', key: 'ui:day', value: day });
+      await phone.time.pass(DAY);
+    }
+    phone.server.online = true;
+    phone.game.sendSoon(0);
+    await phone.time.pass(HOUR);
+    expect(phone.server.requests).toHaveLength(length);
+    await phone.restart();
+    expect(phone.player.stats.meters).toBeCloseTo(500, 5);
+    expect(phone.player.flags['ui:day']).toBe(3);
+  });
+
+  it('is still the phone of the family when the app dies before the game was written down', async () => {
+    const phone = await gone();
+    await phone.game.settle();
+    const { id } = phone.player;
+    phone.local.set = async () => {
+      throw new Error('The phone is full');
+    };
+    let kept = false;
+    await expect(
+      phone.game.playOn(async () => {
+        kept = true;
+      }),
+    ).rejects.toThrow('The phone is full');
+    // the session is given back only for a game that lies safely on the phone
+    expect(kept).toBe(false);
+    Reflect.deleteProperty(phone.local, 'set');
+    await phone.restart();
+    expect(phone.player).toMatchObject({ id, guest: false });
+    expect(phone.player.stats.meters).toBeCloseTo(500, 5);
+    await phone.game.playOn(letGo(phone));
+    expect(phone.player.guest).toBe(true);
+    expect(phone.player.stats.meters).toBeCloseTo(500, 5);
+  });
+
+  it('only does the rest when the app has died in between', async () => {
+    const phone = await gone();
+    await expect(
+      phone.game.playOn(async () => {
+        throw new Error('The app was closed');
+      }),
+    ).rejects.toThrow('The app was closed');
+    await phone.restart();
+    expect(phone.player.guest).toBe(true);
+    const { id } = phone.player;
+    await phone.game.playOn(letGo(phone));
+    expect(phone.player.id).toBe(id);
+    expect(phone.player.stats.meters).toBeCloseTo(500, 5);
+    // nobody waits for an answer of that account any more
+    phone.server.before = () => undefined;
+    const { length } = phone.server.requests;
+    await phone.restart();
+    phone.game.sendSoon(0);
+    await phone.time.pass(HOUR);
+    expect(phone.server.requests).toHaveLength(length);
+    expect(phone.player).toMatchObject({ id, guest: true });
+  });
+
+  it('comes to a table again with a new code, and brings everything along', async () => {
+    const phone = await gone();
+    await phone.game.playOn(letGo(phone));
+    phone.walk(100);
+    phone.server.before = () => undefined;
+    expect(await phone.game.join('player-1', 'import', keep(phone, 'kid'))).toEqual({ refused: false });
+    expect(phone.player).toMatchObject({ id: 'player-1', guest: false });
+    expect(phone.server.state.stats.meters).toBeCloseTo(600, 5);
+  });
+});
+
 describe('what a phone may not decide', () => {
   it('refuses commands of the server', async () => {
     const phone = await guest();

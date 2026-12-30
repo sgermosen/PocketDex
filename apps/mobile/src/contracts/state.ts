@@ -143,6 +143,11 @@ export interface SessionStore {
   pair(code: string): Promise<void>;
   refresh(): Promise<void>;
   logout(): Promise<void>;
+  /**
+   * The game of this phone goes on without the account, with everybody who is here. Only when the problem is 'expired', otherwise it rejects,
+   * and never by itself: a session also ends when somebody chooses a new password. Screens take playOnHere() in state/play-on.ts.
+   */
+  playOn(): Promise<void>;
 }
 
 /** useWorld: the player inside the globe. Positions stay in memory. */

@@ -257,6 +257,12 @@ test('small fingers everywhere: nobody comes out of a pot without a hello', asyn
   await grow(game, [0]);
   await id(game, 'pot-1').click();
   await expect(id(game, 'hello')).toBeVisible();
+  // a sheet over the celebration is no way out of it
+  await game.do((g) => g.nav.push('settings'));
+  await game.at('settings');
+  await game.do((g) => g.nav.back());
+  await game.at('garden');
+  await expect(id(game, 'hello')).toBeVisible();
   await game.do(async (g) => {
     document.querySelector<HTMLElement>('[data-testid="hello"]')!.click();
     await new Promise(requestAnimationFrame);
