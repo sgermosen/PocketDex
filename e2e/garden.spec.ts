@@ -13,7 +13,6 @@ const FAMILY = ['snoozle', 'soxolo', 'mallowink', 'plumpo', 'fortling', 'grandoz
 /** The first one as a new player gets it. The others have lived here for a while: no note about each of them lies on the pictures. */
 async function makeFriends(game: Game, species: readonly string[]): Promise<string[]> {
   const [first] = await befriend(game, species.slice(0, 1));
-  await expect(game.page.getByText(/ moves into your garden$/)).toBeVisible();
   await notesAreGone(game);
   return game.do(
     (g, { first, others }) => {

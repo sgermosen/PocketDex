@@ -189,6 +189,29 @@ test('a phone that would ask again needs one touch, and nobody is asked behind t
   expect(await asked()).toHaveLength(2);
 });
 
+test('whoever keeps their place to themselves walks on with steps, after one touch', async ({ game }) => {
+  await game.open({ age: 'adult' });
+  await game.do(async (g) => {
+    g.run({ type: 'flag', key: 'tip:map', value: 1 });
+    await g.place();
+    g.permit('location', 'denied');
+    g.run({ type: 'safety.update', patch: { modes: { steps: true, stroll: true, gps: true } } }, { parent: true });
+    g.run({ type: 'outing.start', together: false });
+    g.run({ type: 'flag', key: 'ui:mode', value: 0 });
+  });
+  await game.tap('How shall we walk?');
+  await game.tap(/^Live map/);
+  await expect(game.text('The map cannot see where we are.')).toBeVisible();
+  // the phone does not ask again, so the second way out leads to its settings
+  await expect(game.control('Settings of the phone')).toBeVisible();
+  await expect(game.control('Ask once more')).toHaveCount(0);
+  await game.settled();
+  await game.picture('no-place', { also: ['small', 'tablet'] });
+  await game.tap('Count steps');
+  await expect(game.text('The map cannot see where we are.')).toBeHidden();
+  expect((await game.state()).world).toMatchObject({ mode: 'steps', sensors: 'ok' });
+});
+
 test('the live map speaks of the place and not of steps, and asks again after one touch', async ({ game }) => {
   await game.open({ age: 'adult' });
   await game.do(async (g) => {

@@ -71,54 +71,58 @@ export interface WaysOutProps {
   modes: Record<WalkMode, boolean>;
   onMode: (mode: WalkMode) => void;
 }
-/** What can be done when nobody can walk like this. */
+/** What can be done when nobody can walk like this. The first one is the large button. */
 export function WaysOut({ trouble, mode, askable, modes, onMode }: WaysOutProps) {
   const t = useText();
-  if (trouble === 'noMap' && modes.steps)
-    return (
-      <Button
-        label={t('home.trouble.countSteps')}
-        icon="steps"
-        size="big"
-        wide
-        onPress={() => onMode('steps')}
-        testID="use-steps"
-      />
-    );
-  if (trouble !== 'denied') return null;
-  return (
-    <>
-      {askable ? (
-        <Button
-          label={t('home.trouble.askAgain')}
-          icon={mode === 'gps' ? 'map' : 'steps'}
-          size="big"
-          wide
-          onPress={() => onMode(mode)}
-          testID="ask-again"
-        />
-      ) : null}
-      {modes.stroll ? (
-        <Button
-          label={t('common.walkMode.stroll')}
-          icon="sofa"
-          // two large buttons would push the round ones under the ribbon on a small phone
-          {...(askable ? { kind: 'secondary' as const } : { size: 'big' as const, wide: true })}
-          onPress={() => onMode('stroll')}
-          testID="use-sofa"
-        />
-      ) : null}
-      {askable ? null : (
-        <Button
-          label={t('home.trouble.phoneSettings')}
-          icon="settings"
-          kind="secondary"
-          onPress={() => services.device.openSettings()}
-          testID="phone-settings"
-        />
-      )}
-    </>
-  );
+  const count: Way = {
+    label: t('home.trouble.countSteps'),
+    icon: 'steps',
+    onPress: () => onMode('steps'),
+    testID: 'use-steps',
+  };
+  const sofa: Way = {
+    label: t('common.walkMode.stroll'),
+    icon: 'sofa',
+    onPress: () => onMode('stroll'),
+    testID: 'use-sofa',
+  };
+  const again: Way = {
+    label: t('home.trouble.askAgain'),
+    icon: mode === 'gps' ? 'map' : 'steps',
+    onPress: () => onMode(mode),
+    testID: 'ask-again',
+  };
+  const settings: Way = {
+    label: t('home.trouble.phoneSettings'),
+    icon: 'settings',
+    onPress: () => services.device.openSettings(),
+    testID: 'phone-settings',
+    small: true,
+  };
+  const ways = ((): Way[] => {
+    if (trouble === 'noMap') return modes.steps ? [count] : [];
+    if (trouble !== 'denied') return [];
+    // steps need no place: whoever stands on the street already walks on with them, and nobody has to say yes after a no
+    if (mode === 'gps' && modes.steps) return [count, askable ? again : settings];
+    const home = modes.stroll ? [sofa] : [];
+    return askable ? [again, ...home] : [...home, settings];
+  })();
+  return ways.map(({ small, ...way }, i) => (
+    <Button
+      key={way.testID}
+      {...way}
+      // two large buttons would push the round ones under the ribbon on a small phone
+      {...(i === 0 && !small ? { size: 'big' as const, wide: true } : { kind: 'secondary' as const })}
+    />
+  ));
+}
+interface Way {
+  label: string;
+  icon: IconName;
+  onPress: () => void;
+  testID: string;
+  /** Never the large one: it leads out of the game. */
+  small?: true;
 }
 
 const styles = StyleSheet.create({
