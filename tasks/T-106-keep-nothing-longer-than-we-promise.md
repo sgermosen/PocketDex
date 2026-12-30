@@ -63,9 +63,13 @@ with the child, and nobody is asked again when the grown-up who said yes leaves 
 - [x] No row of `ledger` is older than 91 days and exact, shown by a test
 - [x] A new table that is not in DATA_MAP makes a test red (try it with an empty one)
 - [x] G17 and G18 are done in COMPLIANCE, and "True today?" says yes in every line of DATA_MAP section 6 except the logs
-- [ ] `npm run check` is green
+- [x] `npm run check` is green (17:29 UTC, 30 December)
 
 ## Where it stands
+**PAUSED since 30 December, 17:11 UTC: the owner goes on on Saturday, 2 January 2027.** Nobody works here now. Everything is on GitHub, and `npm run check` is green with it (17:29 UTC).
+
+**Built and complete.** 65 tests of the last change are green on PostgreSQL, and the five red ones that the builder was looking at came from others or from a busy machine: all are green now. **The very next step is the second pair of eyes:** somebody who has built nothing of it tries to find a row, a column or a letter that stays longer than the notice says, or a yes that nobody could prove any more. Then `done`.
+
 **Works** (15:10 UTC, 30 December)
 - Step 1: `008_limits.sql` is complete and on GitHub, so it is never changed any more; whatever else the database needs gets the next free number. `forgetHours` in `jobs/cleaning.ts` with its tests in `jobs.test.ts` and `db.test.ts`
 - Step 3: whoever said yes for a child leaves a line in `consent_proofs` for 3 years (`services/consent-proofs.ts`, `Consents.end`, called by `eraseMember` and `eraseFamily`). Step 5, first half: when the one who said yes leaves, the grown-up who stays gets the letter (`told_at` is emptied).

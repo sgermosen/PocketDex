@@ -65,4 +65,4 @@ A silent store gets a minute in each run, and both lists are shuffled. So count 
 An order that the rules refuse still leaves the job green ("0 of 1 delivered later"), and so does a delivery that Google does not hear about. That is step 3.
 
 ## Where it stands
-Just started.
+Not begun. It was only reserved, and given back on 30 December when the owner paused the work.

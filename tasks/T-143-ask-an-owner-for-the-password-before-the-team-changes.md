@@ -50,4 +50,4 @@ This is about thieves. An owner of bad will can always invite a second account o
 - [ ] Somebody else has tried to change the team without the password
 
 ## Where it stands
-Just started.
+Not begun. It was only reserved, and given back on 30 December when the owner paused the work.

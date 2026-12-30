@@ -97,6 +97,20 @@ Small things that nobody owns, from 2026-12-30-a. Look at each of them in the ru
   was not seen without its Mist yet and is *There it is!*, as *family* has decided, and so is a visitor of the Memory Lantern, whom nobody has picked
 
 ## Where it stands
+**PAUSED since 30 December, 17:11 UTC: the owner goes on on Saturday, 2 January 2027.** Nobody works here now. Everything is on GitHub, and `npm run check` is green with it (17:29 UTC). The four players were stopped in the middle of a step, so each part goes on below its own paragraph. What they wrote is true up to a few minutes before.
+
+**First read the last browser run**, sent at 17:27 UTC with the work of all four in it: `npm run look -- --answer web-bag-myaer39n` (`bag`, `outing`, `whole-walk`, `whole-walk-family`, `newer`; it brings the pictures back as well). Then:
+
+| Part | The very next step |
+|---|---|
+| hands | Nearly done. Its third run (`web-whole-walk-myadmf73`, 17:10 UTC) was green, 5 of 5; the last three repairs came after it and are in the run above. Look at `.shots/whole-walk/calm-09-*` and `calm-10-*`, then two more green runs |
+| family | Who sits around the painted fire (`outing/PaintedFire.tsx`, `test/features/outing.test.ts` is green) and what somebody who walks alone is asked (`Cards.tsx`, *To tell at home*) were just built, and `e2e/outing.spec.ts` asks for both. Nobody has seen the pictures yet: `campfire-steps` on phone, small and tablet, `campfire-talk`. Then tests 2 and 5 once more |
+| film | The films of the door and of the Mist came back and were being looked at (`web-try-film-look-myadmixl`), those of the true colours and the campfire wait (`web-try-film-look-myadqmy4`). The camera is in the history: `git show b257ad2:e2e/try-film-look.spec.ts > e2e/zz-film-look.spec.ts`. Still to film: tabs and the way back, then `tablet`, a slow phone and the eight games |
+| charter | The answer of its three scratch tests waits (`web-try-charter-claims-myabzzz2`; the tests: `git show a85a46d:e2e/try-charter-claims.spec.ts`, `-fails`, `-outside`). Judge each line of `ENGAGEMENT.md` with it |
+| the good day, the bad day | Not begun. They come last, each played by somebody who has built nothing of it |
+
+**One red test to understand** (family): *the campfire tells the day, and its biggest button is Home* ran out of time on a machine of GitHub (`web-globe-myaddlg5`, code of 16:57, before the new fire). The picture shows the first card again, although *Next* was touched twice. Before that the test had changed the size of the page for its pictures: perhaps the cards jump back to the first one when a phone is turned or unfolded. Is it so, a family would feel it too.
+
 **Not begun yet** (30 December, 05:15 UTC): it waits for the last fresh eyes on T-030, T-033, T-034, T-036 and T-028, because two people must not change these screens at the same time.
 
 **It is too large for one agent, so it is divided.** Four play at the same time, then two families who have never seen the game. Each of them writes one paragraph with its name here:

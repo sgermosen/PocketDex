@@ -44,6 +44,10 @@ Other numbers of keys change nothing: only one can be used a day, and there are 
 - [x] All targets are met, and section 16 has the new numbers
 
 ## Where it stands
+**PAUSED since 30 December, 17:11 UTC: the owner goes on on Saturday, 2 January 2027.** Nobody works here now. Everything is on GitHub, and `npm run check` is green with it (17:29 UTC).
+
+**Finished except for one look at one run.** The second look was at its last step: the Spanish sentence of the bag got one line shorter for the largest letters, and a test in `e2e/bag.spec.ts` holds it. That test was playing when the pause came. **The very next step:** `npm run look -- --answer web-bag-myaer39n`. When `bag` is green there, say `done`; otherwise repair that sentence.
+
 **Finished: way 1, a Lantern Key is never sold** (30 December 2026). The owner was asked and has not answered yet; without an answer the way counts that keeps the charter as it stands. The price stays at 1.99 and no sixth ride was added: both are for the owner, and one line in `offers.ts` changes them. The [journal](../docs/journal/2026-12-29-a.md) (*Decided, and why*) says which line, and which tests then name every text that says something else.
 
 **What is there**

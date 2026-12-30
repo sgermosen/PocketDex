@@ -41,6 +41,10 @@ Four small things that the second look at the other phones (T-061) found in room
 - [x] The verify command is green
 
 ## Where it stands
+**PAUSED since 30 December, 17:11 UTC: the owner goes on on Saturday, 2 January 2027.** Nobody works here now. Everything is on GitHub, and `npm run check` is green with it (17:29 UTC).
+
+**The very next step is the second look.** It had only read this page and the ear texts. Play it as a tired parent who has forgotten the password (account, login, *Leave*, the overview, in both languages, on small, phone and tablet, with a slow network), then add the line about the proof for T-106 (*Seen from outside*, below), then `done`.
+
 2026-12-30, 17:03 UTC, by 2026-12-29-a.
 
 **Works**, all four steps. The whole files `account`, `parents`, `pairing` and `play-on` are green on a machine of GitHub (`account` and `play-on` once more at 16:49 UTC), the unit tests as well. After that only the row of the letter in `Manage.tsx` changed: the five titles that touch that page were played again here, and are green. The pictures of all pages that were touched

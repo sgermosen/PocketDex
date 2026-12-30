@@ -65,12 +65,21 @@ Charter rule E14 and `docs/MARKETING.md` 11 name four numbers that decide whethe
 - [x] Six families, two of them deleted in week 4: `weekSix.share` counts their metres of week 2 and nothing afterwards; with four families it is `null`
 - [x] The old rows of `metrics_days` still open the page (zeros, no error)
 - [x] You looked at the overview at 1440 and at 390 points, light and dark, with the pretend numbers
-- [ ] The table in `docs/MARKETING.md` 11 has no "Missing" any more, `npm run check` is green
+- [x] The table in `docs/MARKETING.md` 11 has no "Missing" any more, `npm run check` is green
 
 **Seen from outside** (2026-12-29-a, 09:19 UTC, by the builder of T-081, read and not tried): `DayBook.record` books a `trade.done` on `after.day.dayKey`, and that is the last day on which somebody played, because an approval reaches people who are away. So a trade counts on an old day, never for somebody who has not played yet, and it can bring back the
 line of a day that the nightly job has already deleted. `metrics.ts` counts trades in the table `trades`, so only the export of a family shows this number. Give trades the day of the server, or leave the column out of `player_days`.
 
 ## Where it stands
+**PAUSED since 30 December, 17:11 UTC: the owner goes on on Saturday, 2 January 2027.** Nobody works here now. Everything is on GitHub, and `npm run check` is green with it (17:29 UTC).
+
+**The very next step:** three small faults that no test notices yet. The builder put 22 faults into a copy on purpose, 19 were found:
+1. `services/numbers.ts:240`: without `FILTER (WHERE active_ms > 0)` a day of which only the metres are known makes *Metres per screen minute* too good
+2. `jobs/metrics.ts:81`: without `GREATEST(…, 0)` the day before the first one (a phone behind our clock) counts as another week than the first
+3. `jobs/metrics.ts:77`: without `monday + 7 * week - 7 >= $3` a week of which some days are deleted already is written again, with less in it
+
+Each wants a case in `console/charter.test.ts` or `console/numbers.test.ts` that is red with the fault. Then the line for `services/numbers.ts` from T-106 (*Seen from outside*, at the end), with its case. Then the second pair of eyes, `done`, and T-111 can begin.
+
 **Works** (16:55 UTC, 30 December): everything that the steps ask for.
 - **Core and server:** the rule `isRealOuting` in `core`, the contract, `023_charter_numbers.sql` (on GitHub, so it is never changed any more), the day book, both jobs, `AdminNumbers`. Tests: `console/charter.test.ts` (11), `console/numbers.test.ts` (11), `play/sync.test.ts`, `jobs.test.ts`.
 - **The page**, in small files in `apps/admin/src/pages/overview/`: the first row `charter.tsx`, `tiles.tsx`, nine charts that share `column-card.tsx`, `outings.tsx`, `together.tsx`, `since-the-start.tsx`. Tests: `overview.test.ts` and `charts.test.ts`. Looked at at 1440, 1024, 768 and 390 points, light and dark, for 7, 30 and 90 days, with many families, with few, with too few and on the first day.

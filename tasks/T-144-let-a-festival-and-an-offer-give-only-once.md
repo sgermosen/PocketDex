@@ -60,4 +60,4 @@ and that handler reads errors only: an error that needs `published` has to be ha
 - [ ] Both databases are green, and somebody else has tried to get more
 
 ## Where it stands
-Just started.
+Not begun. It was only reserved, and given back on 30 December when the owner paused the work.

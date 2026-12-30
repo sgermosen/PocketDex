@@ -46,10 +46,15 @@ The same happens when the light itself goes away, `onTearDown()`: every set had 
 
 ## Done when
 - [x] A test holds the order: loaded, three pictures, then the next light. And only the newest wish counts
-- [ ] The scenes of the first look and some more have their picture in the real Android app, and its log has no `Fatal signal`
+- [x] The scenes of the first look and some more have their picture in the real Android app, and its log has no `Fatal signal`
 - [ ] The real iPhone app has the right light in the globe, the meeting, the garden and at the campfire
 
 ## Where it stands
+**PAUSED since 30 December, 17:11 UTC: the owner goes on on Saturday, 2 January 2027.** Nobody works here now. Everything is on GitHub, and `npm run check` is green with it (17:29 UTC).
+
+**The proof on Android is there** (look `phone-myaczxbs`, read at 17:20 UTC): twelve scenes one after the other in the real app, twelve lights loaded, no `Fatal signal` in the log, and the pictures have the right light in the globe asleep, on the walk and in the evening, in the meeting with and without Mist, in *statue* and *night lights*, at the campfire and in the garden.
+**The very next step:** the iPhone, the last open box: `npm run look -- iphone -g "globe-asleep|encounter-clear|globe-walk|campfire|garden"`. GitHub had no free Mac three times on 30 December, so try it in the morning (UTC).
+
 Found and repaired by **charter** of T-038, 16:39 UTC on 30 December. The code and its test are there. On its way: the real Android app with twelve scenes and many changes of light (`.shots/phone/log.txt`). **Very next step:** read that log. Look for `Fatal signal`, and compare the times of the lines `Loading Radiance HDR file`:
 two of them within one second are fine now, because the drawing thread has taken the first one. Then the same scenes on the iPhone: `npm run look -- iphone -g "globe-asleep|encounter-clear|globe-walk|campfire|garden"`.
 

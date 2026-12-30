@@ -39,4 +39,4 @@ In the console colleagues can write news with a title, a text, a beginning and a
 - [ ] The console asks for both languages, and an old configuration without `texts` does not break the start of the app
 
 ## Where it stands
-Just started.
+Not begun. It was only reserved, and given back on 30 December when the owner paused the work.

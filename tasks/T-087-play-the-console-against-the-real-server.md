@@ -67,7 +67,7 @@ All tests of the console run in front of a pretend server that we wrote ourselve
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started.
+Not begun. It was only reserved, and given back on 30 December when the owner paused the work.
 
 **Seen from outside** (2026-12-29-a, 16:50 UTC, from T-110), because the overview has changed since your task was written:
 1. **A crowd without play leaves the overview silent.** What people did on a day is `null` when only one to four families were out on it, and the page then says *Too few families to say*. So the crowd needs days: at least five families out on the same days of the last weeks, and at least five that began 48 days ago or earlier and walked in their second week, otherwise *Week 6 against week 2* says nothing. That means

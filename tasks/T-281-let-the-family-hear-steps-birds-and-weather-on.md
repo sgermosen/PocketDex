@@ -50,7 +50,7 @@ After this task the way sounds like a way: quiet steps on what lies below, birds
 - [x] `npm run e2e -- globe` is green
 
 ## Where it stands
-**16:16 UTC, 30 December: the second pair of eyes has begun.** What it finds and repairs stands at the end of this page, under *The second look*. Until it says `done` there, its next step is the last line of that list.
+**17:25 UTC, 30 December: finished, with the second pair of eyes.** What it found and repaired stands at the end of this page, under *The second look*.
 
 **16:10 UTC, 30 December: finished. Built, tuned by measuring, recorded from the browser and measured there again, and all browser tests of the globe are green.** The very next step is the second pair of eyes: play it, and then say `done`. Only people with a real phone can do number 9.
 1. Done: `services/shared/walk-sound.ts` (pure: tables, edge, fader, feet, and a clock for the flat globe), `stage/globe/sound.ts` (the one instance), `features/globe/use-walk-sound.ts` and its line in `GlobeScreen.tsx`, the feet in `Walkers.tsx`, 20 tests in `test/walk-sound.test.ts`
@@ -109,4 +109,5 @@ Played with exactly these lines in the exported app of my own port: "right besid
   - each of the ten sounds taken out of a copy of `walk-sound.ts`: the lists of `walk-sound.test.ts` miss it every time
 - By a simple model of the ear birds, crickets and wind come through the music in most seconds, steps nearly always. The files in the app are the built ones, and their gains, too
 - A question that lies on the globe ("Go home now?") is no page: the birds go on under it. That is right, the globe can still be seen
-- Next: read `npm run look -- globe bag outing` (sent 16:50 UTC, with everything repaired), delete `e2e/zz-T-281-*`, say `done`
+- Read at 17:25 UTC: `globe`, `bag` and `outing` on a machine of GitHub (`web-globe-myaddlg5`), 90 of 91 green, everything about sounds among them. The red one is about the cards of the campfire and stands in T-038. The scratch tests are deleted, the verify command and `npm run check` are green
+- **Finished.** What is left can only be heard on a real phone: line H18 in `apps/mobile/README.md`
