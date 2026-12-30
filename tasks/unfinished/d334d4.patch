@@ -1,0 +1,80 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
+
+diff --git a/packages/core/test/calendar.test.ts b/packages/core/test/calendar.test.ts
+index 49a0ff68d5f45aceaf718f2a73e44cb4a6f6770f..341e03ed080fcda94451a7471a4aa03ba2573ff1 100644
+--- a/packages/core/test/calendar.test.ts
++++ b/packages/core/test/calendar.test.ts
+@@ -19,9 +19,10 @@ import {
+   questDone,
+   weekKey,
+   weekOf,
++  wellAt,
+ } from '../src/index.ts';
+ import { only, Play, WEDNESDAY } from './support/play.ts';
+-import { toy, toyWith } from './support/toy-content.ts';
++import { toy, toyRaw, toyWith } from './support/toy-content.ts';
+ 
+ const at = (iso: string, tz = 0) => ({ now: Date.parse(iso), tz });
+ /** Kiritimati, Kathmandu, London, Newfoundland, New York in winter, Baker Island. */
+@@ -190,6 +191,31 @@ describe('travelling', () => {
+     expect(p.state.quests.weekKey).toBe('2026-W42');
+   });
+ 
++  it('nothing sleeps or helps until a wrong date has really come, when a guest puts the clock right', () => {
++    const real = Date.parse('2026-10-14T10:00:00Z');
++    const p = new Play({ now: real + 200 * DAY }).has('chime').has('blanket').has('glass').outside();
++    for (const item of ['chime', 'blanket', 'glass']) p.run({ type: 'item.use', item });
++    const slot = Array.from({ length: 50 }, (_, i) => i).find(wellAt)!;
++    p.run({ type: 'well.open', at: { kind: 'slot', slot } });
++    p.walk(900);
++    p.meet('kite');
++    p.run({ type: 'purify.leave' });
++    const { personal, claims } = p.state;
++    expect(personal.length).toBeGreaterThan(3);
++    const left = claims[`w:${slot}`]! - p.now;
++
++    p.now = real;
++    p.tick();
++    expect(p.state.personal.map((x) => x.id)).toEqual(personal.map((x) => x.id));
++    expect(p.state.claims[`w:${slot}`]! - real).toBe(left);
++    p.wait(40 * MINUTE).tick();
++    // whoever was left alone waits as long as always, all others have moved on
++    expect(p.state.personal.map((x) => x.speciesId)).toEqual(['kite']);
++    expect(p.state).toMatchObject({ boosts: [], chime: null, finder: null, walkWell: null });
++    p.wait(BALANCE.well.cooldownMin * MINUTE).tick();
++    expect(p.state.claims).toEqual({});
++  });
++
+   it('a broken clock is refused', () => {
+     const p = new Play();
+     p.now = Number.NaN;
+@@ -400,6 +426,28 @@ describe('a month without the game', () => {
+   });
+ });
+ 
++describe('a look that comes with an update', () => {
++  const more = toyWith(
++    {},
++    {
++      cosmetics: [3, 9].reduce(
++        (all, level) => [...all, { ...all.find((x) => x.id === 'hat-level')!, id: `hat-${level}`, unlockLevel: level }],
++        toyRaw.cosmetics,
++      ),
++    },
++  );
++  it('is there for everybody who is past its level already, once', () => {
++    const p = new Play();
++    p.run({ type: 'sys.grant', grants: [{ type: 'xp', amount: 2_000 }], reason: 'x' });
++    expect(p.state.level).toBeGreaterThan(3);
++    expect(p.state.level).toBeLessThan(9);
++    p.content = more;
++    expect(only(p.run({ type: 'tick', activeMs: 0 }), 'cosmetic')).toEqual([{ type: 'cosmetic', id: 'hat-3' }]);
++    expect(p.state.wardrobe.owned).toEqual(['hat-first', 'hat-level', 'hat-3']);
++    expect(p.run({ type: 'tick', activeMs: 0 })).toEqual([]);
++  });
++});
++
+ describe('dates in the album', () => {
+   it.each(ZONES)('keep the day and forget the hour after three months (zone %i)', (tz) => {
+     const p = new Play({ now: '2026-10-14T16:41:07Z', tz });
