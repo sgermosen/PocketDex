@@ -81,8 +81,9 @@ languages. `docs/COMPLIANCE.md` G29, `docs/UX_BLUEPRINT.md` section 11 and point
 **Missing, and it comes by itself:** *Questions*, *Where the globe stands*, *Phones*, *Family store* and *Privacy* appear as soon as their screens exist (T-063, T-071, T-061, T-074, T-073). Until T-063 the note about a question can be read, but not
 touched.
 
-**Tests:** all seven of `npm run e2e -- parents` are green, and so are `account` and `shell` with the new door. Units, types and biome too. All pictures were looked at in both languages, small phone and tablet.
+**Tests:** all seven of `npm run e2e -- parents` are green, and so are `account` and `shell` with the new door. Units, types and biome too. The pictures of every state were looked at in both languages, most of them on the small phone and the tablet as well.
 
 **For the second pair of eyes:** 1. Leave the rooms in every way you can think of (a link, the end of the five minutes, the app in the background) and look whether the next one is asked. 2. In `report-month.en.png` the slot of `Segmented`
-sometimes has a black shadow or half a ground: the browser of the tests draws an inner shadow wrongly where two tiles of its picture meet. It moves with the size of the window and is no line of this feature, see `ui/controls/Segmented.tsx`.
+sometimes has a black shadow or half a ground: in another place in every run, with the same code. Probably the browser of the tests draws the inner shadow of
+`ui/controls/Segmented.tsx` wrongly; nobody has proved that yet, and nobody has seen this page on a real phone.
 3. Point 3.1 of the release checklist is for a person with a real phone and stays open there.

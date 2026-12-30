@@ -1,0 +1,72 @@
+/** Spanish texts for the family store. *Compras y devoluciones* is the title of docs/legal/es/refunds.md. */
+import type { familyStore as source } from '../en/familyStore.ts';
+import type { Translation } from '../types.ts';
+
+export const familyStore = {
+  title: 'Tienda familiar',
+
+  off: {
+    title: 'Todo el juego es gratis',
+    text: 'Nada de lo que hay aquí hace más fuerte a nadie. No hay suscripción.',
+    button: 'Encender las compras',
+  },
+  door: {
+    account: {
+      title: 'Primero, una cuenta familiar',
+      text: 'Lo que compras es de una cuenta familiar, para que siga ahí en un teléfono nuevo.',
+    },
+    letter: { title: 'Nuestra carta te espera', button: 'Ir a la carta' },
+    child: { title: 'En este teléfono no', text: 'Esto funciona en el teléfono de un adulto.' },
+  },
+  silent: 'La tienda de este teléfono no contesta.',
+
+  month: 'Este mes: más o menos {spent} de {cap}',
+  monthDollars: 'Este mes: {spent} de {cap} dólares estadounidenses',
+  monthText: 'El límite se cambia en Reglas.',
+
+  who: '¿Para quién?',
+  whoText: 'Cada cosa de aquí es de una sola persona.',
+  not: {
+    look: 'Solo es para mirar. No cambia nada en el juego.',
+    pass: 'No es una suscripción ni trae más Luz: esa se sigue ganando al caminar. Un segundo pase suma sus días al primero.',
+    ride: 'Nunca hace falta. Un viaje a la semana es gratis para todo el mundo.',
+  },
+  passLeft: {
+    one: 'Todavía queda {count} día con paseo.',
+    other: 'Todavía quedan {count} días con paseo.',
+  },
+  has: '{name} ya lo tiene.',
+  enough: '{name} ya lo recibió hoy. Con eso basta por un día.',
+
+  reason: '{offer} para {name}: {price}',
+  there: {
+    title: 'Ya está aquí',
+    look: '{name} lo encuentra en el ropero.',
+    pass: 'Ahora cabe más Luz en el farol de {name}, durante {days} días con paseo.',
+    ride: '{name} lo encuentra en la bolsa.',
+  },
+  pending: { title: 'Primero tiene que aceptar otra persona', text: 'Después llega solo.' },
+  checking: { title: 'Pagado', text: 'Todavía esperamos el recibo. Llega solo.' },
+  failed: { title: 'Esto no funcionó', text: 'No cuesta nada.' },
+  limit: 'Con esto pasarías tu límite de este mes.',
+  rules: 'Ir a las reglas',
+  notOnSale: 'Ahora no está a la venta, o ya lo tienen.',
+
+  bought: {
+    title: 'Lo que compramos',
+    line: '{name}, {date}',
+    somebody: 'Alguien de antes',
+    something: 'Algo de antes',
+    created: 'Todavía no termina',
+    paid: 'Pagado y en camino',
+    granted: 'Ya está aquí',
+    failed: 'Esto no funcionó',
+    refunded: 'El dinero volvió',
+    all: 'Ver todo',
+    missing: '¿Falta algo?',
+    asked: 'Le preguntamos otra vez a la tienda. Si todavía falta algo, escríbenos a {email}.',
+  },
+  refunds: 'Compras y devoluciones',
+  terms: 'Condiciones de uso',
+  switchOff: 'Apagar las compras',
+} as const satisfies Translation<typeof source>;
