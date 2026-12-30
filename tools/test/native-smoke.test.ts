@@ -19,15 +19,18 @@ const PHONE = [
   '  put links $(($(get links) + 1)); put pictures 0',
   '  [ "$WRONG $(get links)" != "ends-with-link 1" ] || end',
   '  runs || begin',
+  '  [ "$WRONG $(get links)" != "crashes-later 2" ] || end crashes-later',
   '}',
   // a picture is the word that tools/question-in-picture.mjs has for it
   'picture() {',
   '  put pictures $(($(get pictures) + 1))',
-  '  case "$WRONG $(get links) $(get pictures)" in "crashes 0 2" | "ends 0 2") end crashes ;; "crashes-later 2 1") end crashes-later ;; esac',
+  '  case "$WRONG $(get links) $(get pictures)" in "crashes 0 2" | "ends 0 2") end crashes ;; esac',
   '  if ! runs; then echo nothing',
   '  elif [ "$(get links)" = 0 ]; then [ "$WRONG" = card-before ] && echo card || echo nothing',
-  '  elif [ "$(get pictures)" -lt 3 ]; then echo nothing',
-  '  else case "$WRONG" in silent) echo nothing ;; open) echo page ;; squeezed) echo squeezed ;; *) echo card ;; esac; fi',
+  '  elif [ "$WRONG" = open ]; then echo page',
+  // the question takes its time to come
+  '  elif [ "$WRONG" = silent ] || [ "$(get pictures)" = 1 ]; then echo nothing',
+  '  else [ "$WRONG" = squeezed ] && echo squeezed || echo card; fi',
   '}',
   'said() { [ "$WRONG" != trips ] || echo "ReactNativeJS: Stumble at the album"; }',
 ];
@@ -71,6 +74,9 @@ const REPORTS = {
   ios: 'home/Library/Logs/DiagnosticReports/Game-2027-01-02-030405.ips',
 };
 
+/** Seconds to wait where no question will ever come. */
+const WAITS: Record<string, string> = { silent: '1', unknown: '1', open: '2', 'crashes-later': '2' };
+
 function start(system: keyof typeof APPS, wrong: string): { code: number | null; said: string } {
   const folder = mkdtempSync(join(tmpdir(), 'game-smoke-'));
   try {
@@ -93,8 +99,7 @@ function start(system: keyof typeof APPS, wrong: string): { code: number | null;
         PHONE: join(folder, 'phone'),
         REPORT: join(folder, REPORTS[system]),
         WRONG: wrong,
-        // whoever is asked is asked at once. Only where nothing comes the script has to wait
-        PATIENCE: ['silent', 'open', 'unknown', 'crashes-later'].includes(wrong) ? '1' : '20',
+        PATIENCE: WAITS[wrong] ?? '20',
       },
     });
     return { code: status, said: stdout + stderr };

@@ -31,7 +31,11 @@ describe('what is shipped', () => {
 });
 
 describe('an offer', () => {
-  const forButtons = first(rawContent.offers, (o) => o.price.currency === 'buttons' && !o.eventId);
+  /** Nothing in it is missing somewhere else when a test takes it out. */
+  const forButtons = first(
+    rawContent.offers,
+    (o) => o.price.currency === 'buttons' && o.grants.every((g) => g.type === 'item'),
+  );
   const forMoney = first(rawContent.offers, (o) => o.price.currency === 'real' && !o.shortcut);
   const shortcut = first(rawContent.offers, (o) => o.price.currency === 'real' && !!o.shortcut);
   const look = first(forMoney.grants, (g) => g.type === 'cosmetic');
@@ -92,10 +96,10 @@ describe('an offer', () => {
 
   it('for money that sells progress is refused in the words of the content check, and only once', () => {
     for (const type of ['buttons', 'thread', 'light', 'xp'] as const)
-      expect(errors(offer(forMoney, { grants: [{ type, amount: 5 }] }))).toEqual([
+      expect(errors(offer(forMoney, { grants: [...forMoney.grants, { type, amount: 5 }] }))).toEqual([
         `${at(forMoney)}sells progress for money`,
       ]);
-    expect(errors(offer(forMoney, { grants: [{ type: 'item', id: 'nothing', qty: 1 }] }))).toEqual([
+    expect(errors(offer(forMoney, { grants: [...forMoney.grants, { type: 'item', id: 'nothing', qty: 1 }] }))).toEqual([
       `${at(forMoney)}gives an unknown item "nothing"`,
     ]);
   });
