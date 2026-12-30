@@ -132,6 +132,30 @@ describe('mails', () => {
     expect(await ask()).toMatchObject({ status: 429, error: 'slowDown' });
   });
 
+  it('with a link for a new password come out of the same eight a day until somebody confirms the address', async () => {
+    const owner = await world.parent();
+    await world.settled();
+    const [before, noise] = [world.mails.length, world.log.length];
+    const forgot = async (times: number): Promise<void> => {
+      for (let i = 0; i < times; i++) {
+        if (i % 4 === 0) world.clock.advance(3_600_000);
+        // whoever asks never hears that there is an account, nor that it has had enough letters
+        const body = { email: owner.email };
+        expect(await world.phone().call('POST /v1/auth/forgot', { body })).toMatchObject({ status: 200 });
+      }
+      await world.settled();
+    };
+    await owner.ok('POST /v1/account/verification');
+    await forgot(20);
+    expect(world.mails).toHaveLength(before + 8);
+    expect(await owner.call('POST /v1/account/verification')).toMatchObject({ status: 429, error: 'slowDown' });
+    // each of these letters lets the owner of the address in, and then no stranger can use anything up
+    await owner.ok('POST /v1/auth/verify-email', { body: { token: world.token('verify', owner.email) } });
+    await forgot(12);
+    expect(world.mails).toHaveLength(before + 20);
+    expect(world.log.slice(noise).filter((line) => line.includes('"level":50'))).toEqual([]);
+  });
+
   it('to a new address are sent four times an hour and eight times a day, because it may be a stranger’s', async () => {
     const parent = await world.parent();
     await world.settled();

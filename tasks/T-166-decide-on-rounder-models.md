@@ -6,7 +6,7 @@ tier: sonnet
 size: M
 area: art
 status: open
-needs: [T-090, T-091, T-092, T-093, T-094, T-165]
+needs: [T-090, T-091, T-092, T-093, T-094, T-165, T-233]
 files: [packages/creature-factory/src/assemble.ts, packages/creature-factory/src/check/check.ts, packages/creature-factory/src/node/build.ts, packages/creature-factory/test/assemble.test.ts, packages/creature-factory/test/check.test.ts, packages/creature-factory/test/export.test.ts, packages/creature-factory/README.md, packages/content/looks/README.md, docs/ARCHITECTURE.md]
 verify: npx vitest run --project creature-factory && npm run content:check
 parts: []

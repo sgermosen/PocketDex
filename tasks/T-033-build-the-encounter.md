@@ -88,6 +88,7 @@ should talk while they do it. Nothing depends on luck, and nothing can be lost.
 - [ ] `npm run check` is green
 
 ## Seen from outside
+- `features/encounter/FriendCard.tsx:65`: the effect gives back `hush`, which stops whoever is speaking, also the next screen that has begun already. Keep the stop function that `say()` returns and call that one, as `features/quests/Heard.tsx` does (reviewer of the board, 03:44 UTC)
 Looked at by somebody who builds nothing here (30 December, 00:05 UTC). Both are repaired: the label has its own row below the name, was tried with the longest names and texts in both languages on all sizes, and stays inside of the
 seam. The card has soft edges: when it has to scroll, its last line fades out. That only happens on 320 x 568 with the longest texts, and half of the button is still there to be touched.
 
@@ -104,19 +105,20 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 - **`:115`, `:284` and `:313` are green there** (03:42 UTC, `npm run look`, commit `c8c5b5f`)
 
 All four were the tests, and are repaired (02:35 UTC, not seen on GitHub yet): the first one touched away the beat that was just ending; the second one began to draw while the pane still moved back from the small window (`places` in
-`e2e/support/meet.ts` waits now); `playTo` takes a charm that never leads to a slip; every waiting time of this file is multiplied with `PATIENCE`, and the 3D engine only comes in when the state is reached (`game.reopen({ stage: true })`).
+`e2e/support/meet.ts` waits now); `playTo` takes a charm that never leads to a slip; every waiting time of this file is multiplied with `PATIENCE`, and the pictures with the 3D engine need seconds now instead of minutes (see the decisions).
 
 ## Where it stands
 **Works:** the whole meeting can be played from the Mist to the card, with and without the 3D picture, and the globe opens it by itself. `src/meet/` with all its pieces (the welcome uses them too), all texts in both languages,
 unit tests for `beats.ts`, `tracing.ts` and `pane.ts` with the real rules, `e2e/support/meet.ts` (`drawLine`, `drawRibbon`, `drawDuet`, `stopTime`, `goOn`). In the browser were played and looked at: a new friend, a face that does not fit,
-a grumble, the little walk, Later, a shaky ribbon, two people, big buttons, little ones. With the 3D picture: the Mist and the face in it.
+a grumble, the little walk, Later, closed and opened again in every phase, a shaky ribbon, two people, big buttons, little ones, somebody who is known already. With the 3D picture: the Mist, the face in it, the charms, the ribbon, the
+colours and the card.
 
-**Built, not seen in the browser yet (02:35 UTC):** the meeting waits while somebody walks on (`StandStill.tsx`), with the test "it waits while somebody walks on, and half a ribbon is still there afterwards". When it is green, G24 can go
-from the three documents.
+**Built, not green in the browser yet (03:46 UTC):** the meeting waits while somebody walks on (`StandStill.tsx`), with the test "it waits while somebody walks on, and half a ribbon is still there afterwards". When it is green, G24 can go
+from the documents.
 
-**Missing:** the tests "goes on where it was", "somebody who is known already" and three of the four with the 3D picture have not passed yet, and their pictures have not been looked at. `npm run check` at the end.
+**Missing:** `npm run check` at the end.
 
-**Next step:** play those (`npm run e2e -- encounter -g "goes on where it was"`), look at each picture in `.shots/encounter/`, repair what is not beautiful.
+**Next step:** `npm run e2e -- encounter -g "it waits "`, look at `stand-still` in `.shots/encounter/`.
 
 **From T-048:** `RibbonStroke` now knows the ribbons of the wardrobe (`look={ribbonLook(style)}`). The board does not hand it on yet: that is [T-175](T-175-tie-the-own-ribbon-around-a-friend.md), after this task, so that nobody writes in your files.
 
@@ -161,4 +163,6 @@ from the three documents.
 - **The button "We talked about it" is not part of the text that moves.** On 320 x 568 the longest texts scroll above it, and the friend above the card is never cut (`REST` in `FriendCard.tsx`)
 - **A sentence that is read aloud is never cut off**: every pause is at least as long as its sentence needs (`pace.ts`)
 - **Before the ribbon the friend rests on the stage too** (`clip: 'idle'`), not only as a painted one
+- **The 3D engine only comes in when the state of the picture is reached** (`game.reopen({ stage: true })`), and there the ribbon is drawn with the big button: the scenery of a whole globe takes a minute without a graphics card, and each
+  of the fifty steps of a finger waits for a picture of the stage
 - **The answer to "Later" is only "See you soon" / "Ahora vuelvo"**: with "Yes," before it the button had two lines

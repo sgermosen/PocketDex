@@ -25,8 +25,8 @@ export const settings = {
     title: 'Sound',
     music: { title: 'Music', text: 'Every globe has its own song.' },
     sounds: { title: 'Sounds', text: 'Bells, buttons and the voices of the Brumigos.' },
-    /** Only on an iPhone: its little switch at the side silences the game as well. */
-    silent: 'No sound at all? Look at the little switch on the side of your phone.',
+    /** Only on an iPhone: when it is silent, the game is silent as well. */
+    silent: 'No sound at all? Maybe the phone itself is set to silent.',
     /** The voice of the phone, as soon as it is switched on. */
     hello: 'From now on I read to you.',
   },

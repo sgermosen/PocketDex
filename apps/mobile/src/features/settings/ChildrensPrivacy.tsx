@@ -1,0 +1,98 @@
+import { useMemo, useState } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import type { LegalBlock, LegalId } from '../../contracts/legal.ts';
+import {
+  Card,
+  Heard,
+  hush,
+  IconButton,
+  LegalText,
+  SPACE,
+  Speaker,
+  Swiper,
+  say,
+  useText,
+  useTheme,
+} from '../../ui/index.ts';
+import { Picture } from './Picture.tsx';
+import type { Told } from './settings.ts';
+import { aroundPictures, picturesOf } from './settings.ts';
+
+export interface ChildrensPrivacyProps {
+  blocks: readonly LegalBlock[];
+  onDocument(id: LegalId): void;
+  onLink(url: string): void;
+  /** Draft or not, and the other language. It stands below: the top of this page belongs to the child. */
+  forGrownUps: React.ReactNode;
+}
+
+/** On a lower phone the line above the cards would push the arrows out of sight. */
+const LOW = 640;
+
+/** "What we know about you" as eight cards. Wick shows a picture and says one sentence about it. */
+export function ChildrensPrivacy({ blocks, onDocument, onLink, forGrownUps }: ChildrensPrivacyProps) {
+  const low = useWindowDimensions().height < LOW;
+  const told = useMemo(() => picturesOf(blocks), [blocks]);
+  const { hello, below } = useMemo(() => aroundPictures(blocks), [blocks]);
+  const under = useMemo(() => (low ? [...hello, ...below] : below), [low, hello, below]);
+  const [front, setFront] = useState(0);
+  const turn = (index: number): void => {
+    if (index !== front) hush();
+    setFront(index);
+  };
+  return (
+    <>
+      {low ? null : <LegalText blocks={hello} onDocument={onDocument} onLink={onLink} />}
+      <Swiper onCard={turn} edge={0}>
+        {told.map((one, i) => (
+          <Sentence key={i} told={one} index={i} front={i === front} />
+        ))}
+      </Swiper>
+      {forGrownUps}
+      <LegalText blocks={under} onDocument={onDocument} onLink={onLink} />
+    </>
+  );
+}
+
+/** Points of the patch. It gets what the voice beside it and the flame leave. */
+function useSize(): number {
+  const { width, height } = useWindowDimensions();
+  return Math.round(Math.max(104, Math.min(232, width - 222, height * 0.24)));
+}
+
+function Sentence({ told: { label, sentence }, index, front }: { told: Told; index: number; front: boolean }) {
+  const t = useText();
+  const { language, leftHanded } = useTheme();
+  const size = useSize();
+  return (
+    <Card style={styles.card}>
+      <Speaker
+        text={sentence}
+        silent={!front}
+        size={56}
+        title={
+          <View style={[styles.show, leftHanded && styles.mirrored]}>
+            <Heard text={sentence} who="wick">
+              <Picture index={index} label={label} front={front} size={size} />
+            </Heard>
+            <IconButton
+              icon="sign-sound"
+              label={t('shell.story.readAloud')}
+              size={48}
+              feeling={null}
+              onPress={() => say({ text: sentence, who: 'wick', language })}
+              testID={`hear-${index}`}
+            />
+          </View>
+        }
+      />
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  // all of them are as high as the one with the longest sentence
+  card: { flexGrow: 1, paddingHorizontal: SPACE.small },
+  show: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-evenly' },
+  mirrored: { flexDirection: 'row-reverse' },
+});

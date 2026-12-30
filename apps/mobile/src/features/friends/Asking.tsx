@@ -1,0 +1,98 @@
+import type { FriendInfo } from '@game/core';
+import type { ComponentRef } from 'react';
+import { useRef, useState } from 'react';
+import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { NetError } from '../../contracts/services.ts';
+import { playFx } from '../../fx/index.ts';
+import { nav } from '../../nav/index.ts';
+import { services } from '../../services/index.ts';
+import { ask, Button, Card, colours, feel, KeeperMedallion, SPACE, toast, useText, Words } from '../../ui/index.ts';
+import { whyNot } from './friends.ts';
+
+/** Both answers weigh the same: a no is as fine as a yes, and nobody over there hears about it. */
+export function Asking({ friend, again }: { friend: FriendInfo; again(): void }) {
+  const t = useText();
+  const { width } = useWindowDimensions();
+  const [said, setSaid] = useState<'yes' | 'no' | null>(null);
+  const place = useRef<ComponentRef<typeof View>>(null);
+  const params = { id: friend.playerId };
+  const name = t.nickname(friend.nickname);
+
+  async function answer(yes: boolean): Promise<void> {
+    setSaid(yes ? 'yes' : 'no');
+    try {
+      if (yes) agreed((await services.net.call('POST /v1/friends/:id/accept', { params })).status === 'friend');
+      else await services.net.call('DELETE /v1/friends/:id', { params });
+      // the card goes with the next list: until then its buttons rest
+      again();
+    } catch (error) {
+      setSaid(null);
+      feel.softNo();
+      await explain(error);
+    }
+  }
+  /** made = nobody else has to say yes. Otherwise the letter lies with the own grown-up now, and the list says so. */
+  function agreed(made: boolean): void {
+    feel.success();
+    if (!made) return AccessibilityInfo.announceForAccessibility(t('friends.waiting'));
+    place.current?.measureInWindow((x, y, w, h) => playFx('hearts', { at: { x: x + w / 2, y: y + h / 3 } }));
+    toast({ text: t('friends.sent.made', { name }), icon: 'friends', key: 'friends' });
+  }
+  async function explain(error: unknown): Promise<void> {
+    const problem = error instanceof NetError ? error.code : '';
+    if (problem === 'notFound') {
+      again();
+      return toast({ text: t('friends.asks.gone'), icon: 'envelope', key: 'friends' });
+    }
+    if (problem !== 'emailUnverified') return toast({ text: whyNot(t, error), icon: 'postman', key: 'friends' });
+    // only a grown-up has an address
+    const go = await ask({
+      title: whyNot(t, error),
+      icon: 'envelope',
+      yes: { label: t('friends.letter') },
+      no: true,
+      grownUp: true,
+    });
+    if (go) nav.push('account', { step: 'manage' });
+  }
+
+  const under = width < 360;
+  return (
+    <View ref={place} collapsable={false}>
+      <Card look="felt" colour={colours.honey} style={styles.card} testID={`asks-${friend.playerId}`}>
+        <KeeperMedallion avatar={friend.avatar} size={96} label={name} />
+        <View style={styles.names}>
+          <Words kind="heading" align="center">
+            {name}
+          </Words>
+          <Words align="center">{t('friends.asks.question')}</Words>
+        </View>
+        <View style={[styles.answers, under && styles.under]}>
+          {(['yes', 'no'] as const).map((which) => (
+            <Button
+              key={which}
+              label={t(`friends.asks.${which}`)}
+              hint={name}
+              icon={which === 'yes' ? 'sign-check' : 'sign-close'}
+              kind="secondary"
+              busy={said === which}
+              disabled={said !== null}
+              onPress={() => void answer(which === 'yes')}
+              style={under ? styles.whole : styles.half}
+              testID={`${which}-${friend.playerId}`}
+            />
+          ))}
+        </View>
+      </Card>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { alignItems: 'center', gap: SPACE.medium },
+  names: { alignSelf: 'stretch', gap: SPACE.hair },
+  answers: { flexDirection: 'row', alignSelf: 'stretch', gap: SPACE.medium },
+  under: { flexDirection: 'column', gap: SPACE.small },
+  half: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
+  whole: { alignSelf: 'stretch' },
+});

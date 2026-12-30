@@ -18,6 +18,7 @@ import { glide } from '../theme/motion.ts';
 import { Ink, ThemeProvider, useTheme } from '../theme/theme.tsx';
 import { ROUND, SHADOW, SPACE, seam } from '../theme/tokens.ts';
 import { say, toSay } from '../voice.ts';
+import { FirstMoments } from './FirstMoments.tsx';
 import { ScrollWindow } from './ScrollWindow.tsx';
 
 export interface Answer {
@@ -66,6 +67,10 @@ export function dismissQuestion(): boolean {
   if (!open) return false;
   answer(open, false);
   return true;
+}
+/** The room of the grown-ups is closed: whoever holds the phone now must not say yes to what was asked in there. */
+export function dismissGrownUpQuestions(): void {
+  for (const one of useQuestions.getState().waiting) if (one.grownUp) answer(one, false);
 }
 function answer(asked: Asked, yes: boolean): void {
   if (!useQuestions.getState().waiting.some((one) => one.id === asked.id)) return;
@@ -256,6 +261,7 @@ function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGon
           </Ink>
         </Animated.View>
       </View>
+      <FirstMoments />
     </View>
   );
 }

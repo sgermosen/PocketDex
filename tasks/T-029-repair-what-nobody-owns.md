@@ -34,6 +34,10 @@ The readers of the backlog found faults between the screens. Each is small, none
 ## Seen on GitHub
 Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else needs the machine: "Somebody is there" is cut in English on the smallest phone, and with large letters on the usual one (`e2e/globe.spec.ts`, four pictures). Since then `Panel.tsx` has been repaired by both accounts; the version with `tight` is on the branch.
 
+## Seen from outside
+- `fx/useReactions.ts:55` calls `flyRewards` without `from`, so rewards always start near the middle of the screen, although `flights.ts` promises "from where they were earned" (reviewer of the board, 03:44 UTC)
+- `ui/voice.ts:55` (`toSay`) and `ui/game/goal.ts:171` (`inSentences`) are twins that differ only in closing quotation marks and colons. One is enough; T-050 and T-062 use them, so not while those are being built
+
 ## Where it stands
 - **1, speed:** done. `stage/Root.tsx` calls `useMeter` while the globe or the garden is open and in front. `quality.test.ts` (6). Watched in the browser with the level set free: 124 frames of a globe that is still being built, none of them counted; when
   the last file was there, every frame counted.

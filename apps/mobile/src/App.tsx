@@ -17,6 +17,7 @@ import { useStageHidden } from './nav/hooks.ts';
 import { connectScreens, nav, navStore } from './nav/nav.ts';
 import { Opening, SPLASH } from './nav/Opening.tsx';
 import {
+  BetweenScreens,
   Screens,
   useEndOfTyping,
   useGrownUpDoor,
@@ -122,6 +123,7 @@ function Game() {
         <HudBar />
         <Tabs />
         <Screens kind="sheet" />
+        <BetweenScreens />
         <FxHost />
         <RewardFlights />
         <Toasts top={HUD_HEIGHT} />

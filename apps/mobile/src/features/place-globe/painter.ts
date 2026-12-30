@@ -2,7 +2,6 @@
  * Paints streets, parks, water and houses into one picture, a little larger than the window through which it is seen. Whoever pushes the map
  * moves this picture and nothing else, so it glides on every phone, however many houses a town has.
  */
-
 import type { LatLng, Vec2 } from '@game/core';
 import type { SkCanvas, SkImage, SkPaint, SkPath } from '@shopify/react-native-skia';
 import { PaintStyle, Skia, StrokeCap, StrokeJoin } from '@shopify/react-native-skia';
@@ -32,6 +31,8 @@ const STREET_EDGES_FROM = 0.09;
 const HOUSE_EDGES_FROM = 0.3;
 /** Pixels. A tablet gets a picture that is a little softer before a phone runs out of memory. */
 const MOST_PIXELS = 8_000_000;
+/** Painting makes a pause after so many milliseconds, so that the slider and everything else that lives beside it goes on. */
+const SLICE_MS = 8;
 
 export interface Sheet {
   /** The flat ground on which everything lies, and the middle of the picture on it in metres. */
@@ -83,38 +84,50 @@ export function createPainter() {
     return path;
   }
 
-  function draw(canvas: SkCanvas, squares: readonly CutSquare[], sheet: Sheet): void {
+  /** Stops after every piece: whoever walks through it decides when it goes on. */
+  function* draw(canvas: SkCanvas, squares: readonly CutSquare[], sheet: Sheet): Generator<void> {
     const { ground, middle, scale, width, height } = sheet;
     const placed = squares.map((square) => ({ square, at: lying(square, ground) }));
     const [halfWidth, halfHeight] = [width / 2 / scale, height / 2 / scale];
 
     /** One colour goes over all squares before the next one starts: otherwise the border between two of them would be drawn. */
-    const layer = (bunches: (square: CutSquare) => readonly Bunch[], paint: SkPaint, closed: boolean): void => {
+    function* layer(
+      bunches: (square: CutSquare) => readonly Bunch[],
+      paint: SkPaint,
+      closed: boolean,
+    ): Generator<void> {
       const reach = paint.getStrokeWidth();
-      for (const { square, at } of placed) {
-        // what can be seen, in the metres of this square
-        const seen: Box = {
-          west: (middle.x - halfWidth - at.x) / at.stretch - reach,
-          east: (middle.x + halfWidth - at.x) / at.stretch + reach,
-          south: middle.y - halfHeight - at.y - reach,
-          north: middle.y + halfHeight - at.y + reach,
-        };
-        canvas.save();
-        canvas.translate(at.x, at.y);
-        canvas.scale(at.stretch, 1);
-        for (const bunch of bunches(square)) if (meets(bunch.box, seen)) canvas.drawPath(pathOf(bunch, closed), paint);
-        canvas.restore();
+      try {
+        for (const { square, at } of placed) {
+          // what can be seen, in the metres of this square
+          const seen: Box = {
+            west: (middle.x - halfWidth - at.x) / at.stretch - reach,
+            east: (middle.x + halfWidth - at.x) / at.stretch + reach,
+            south: middle.y - halfHeight - at.y - reach,
+            north: middle.y + halfHeight - at.y + reach,
+          };
+          canvas.save();
+          canvas.translate(at.x, at.y);
+          canvas.scale(at.stretch, 1);
+          for (const bunch of bunches(square)) {
+            if (!meets(bunch.box, seen)) continue;
+            canvas.drawPath(pathOf(bunch, closed), paint);
+            yield;
+          }
+          canvas.restore();
+        }
+      } finally {
+        paint.dispose();
       }
-      paint.dispose();
-    };
+    }
     /** At least so many points, and as wide as in reality from there on. */
     const wide = (points: number, metres: number): number => Math.max(points / scale, metres);
-    const area = (of: (square: CutSquare) => Area, colour: string, edge: string): void => {
-      layer((square) => of(square).edges, line(edge, 3 / scale), true);
+    function* area(of: (square: CutSquare) => Area, colour: string, edge: string): Generator<void> {
+      yield* layer((square) => of(square).edges, line(edge, 3 / scale), true);
       // the thin line in the colour of the area closes the gap, as thin as a hair, between two squares
-      layer((square) => of(square).edges, line(colour, 1 / scale), true);
-      layer((square) => of(square).filled, fill(colour), true);
-    };
+      yield* layer((square) => of(square).edges, line(colour, 1 / scale), true);
+      yield* layer((square) => of(square).filled, fill(colour), true);
+    }
 
     canvas.drawColor(Skia.Color(GROUND));
     canvas.save();
@@ -122,39 +135,50 @@ export function createPainter() {
     canvas.scale(scale, -scale);
     canvas.translate(-middle.x, -middle.y);
 
-    area(({ parks }) => parks, COLOURS.park, COLOURS.parkEdge);
-    area(({ water }) => water, COLOURS.water, COLOURS.waterEdge);
-    if (scale >= PATHS_FROM) layer(({ roads }) => roads.path, line(COLOURS.path, wide(1, 2.5)), false);
+    yield* area(({ parks }) => parks, COLOURS.park, COLOURS.parkEdge);
+    yield* area(({ water }) => water, COLOURS.water, COLOURS.waterEdge);
+    if (scale >= PATHS_FROM) yield* layer(({ roads }) => roads.path, line(COLOURS.path, wide(1, 2.5)), false);
     const [street, major] = [wide(1.7, 7), wide(3.2, 12)];
     if (scale >= STREET_EDGES_FROM)
-      layer(({ roads }) => roads.street, line(COLOURS.streetEdge, street + 1.4 / scale), false);
-    layer(({ roads }) => roads.major, line(COLOURS.majorEdge, major + 1.6 / scale), false);
-    layer(({ roads }) => roads.street, line(COLOURS.street, street), false);
-    layer(({ roads }) => roads.major, line(COLOURS.major, major), false);
+      yield* layer(({ roads }) => roads.street, line(COLOURS.streetEdge, street + 1.4 / scale), false);
+    yield* layer(({ roads }) => roads.major, line(COLOURS.majorEdge, major + 1.6 / scale), false);
+    yield* layer(({ roads }) => roads.street, line(COLOURS.street, street), false);
+    yield* layer(({ roads }) => roads.major, line(COLOURS.major, major), false);
     if (scale >= HOUSES_FROM) {
-      if (scale >= HOUSE_EDGES_FROM) layer(({ houses }) => houses, line(COLOURS.houseEdge, 1.6 / scale), true);
-      layer(({ houses }) => houses, fill(COLOURS.house), true);
+      if (scale >= HOUSE_EDGES_FROM) yield* layer(({ houses }) => houses, line(COLOURS.houseEdge, 1.6 / scale), true);
+      yield* layer(({ houses }) => houses, fill(COLOURS.house), true);
     }
     canvas.restore();
   }
 
+  let newest = 0;
   return {
-    /** null = this phone could not do it. */
-    paint(squares: readonly CutSquare[], sheet: Sheet): SkImage | null {
+    /** null = somebody wanted another picture meanwhile, or this phone could not do it. */
+    async paint(squares: readonly CutSquare[], sheet: Sheet): Promise<SkImage | null> {
+      const mine = ++newest;
       const { width, height } = sheet;
       const density = Math.min(sheet.density, Math.sqrt(MOST_PIXELS / (width * height)));
       const surface = Skia.Surface.Make(Math.ceil(width * density), Math.ceil(height * density));
       if (!surface) return null;
-      const canvas = surface.getCanvas();
-      canvas.scale(density, density);
-      draw(canvas, squares, sheet);
-      surface.flush();
-      const picture = surface.makeImageSnapshot();
-      surface.dispose();
-      return picture;
+      try {
+        const canvas = surface.getCanvas();
+        canvas.scale(density, density);
+        let since = performance.now();
+        for (const _ of draw(canvas, squares, sheet)) {
+          if (performance.now() - since < SLICE_MS) continue;
+          await new Promise((done) => setTimeout(done, 0));
+          if (mine !== newest) return null;
+          since = performance.now();
+        }
+        surface.flush();
+        return surface.makeImageSnapshot();
+      } finally {
+        surface.dispose();
+      }
     },
-    /** The map of this visit is over. */
+    /** Nobody looks at the map any more. The next picture begins from nothing. */
     forget(): void {
+      newest++;
       for (const path of paths.values()) path.dispose();
       paths.clear();
     },

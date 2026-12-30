@@ -1,0 +1,140 @@
+import { nickname, xpToNext } from '@game/core';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
+import { nav } from '../../nav/index.ts';
+import { services } from '../../services/index.ts';
+import { useGame } from '../../state/index.ts';
+import {
+  Button,
+  Heard,
+  Icon,
+  IconButton,
+  KeeperMedallion,
+  Row,
+  Rows,
+  SPACE,
+  say,
+  TOUCH,
+  useText,
+  useTheme,
+  Words,
+} from '../../ui/index.ts';
+import { HelpPicture, HelpTray } from './HelpTray.tsx';
+
+/** Another one than this: a throw of the dice always changes something. */
+function otherThan(name: string): string {
+  for (;;) {
+    const thrown = nickname(Math.floor(Math.random() * 2 ** 31));
+    if (thrown !== name) return thrown;
+  }
+}
+
+/** Who plays here: name, clothes, and how much Wick helps. */
+export function MeCard() {
+  const t = useText();
+  const { calm, language, readAloud } = useTheme();
+  const { nickname: name, avatar, helper } = useGame((g) => g.player.profile);
+  const level = useGame((g) => g.player.level);
+  const xp = useGame((g) => g.player.xp);
+  /** The name from before the first throw. As long as this page is open nobody loses it. */
+  const [old, setOld] = useState<string | null>(null);
+
+  const rename = (next: string): void => {
+    services.audio.play('sticker-press');
+    useGame.getState().run({ type: 'profile.update', patch: { nickname: next } });
+    if (readAloud) say({ text: t.nickname(next), language });
+  };
+  const roll = (): void => {
+    setOld(old ?? name);
+    rename(otherThan(name));
+  };
+  const levelText = t('common.word.keeperLevel', { level });
+  return (
+    <Rows>
+      <View>
+        <View style={styles.me}>
+          <Heard text={t.nickname(name)} style={styles.who}>
+            <View style={styles.inside}>
+              <KeeperMedallion avatar={avatar} level={level} share={xp / xpToNext(level)} size={72} label={levelText} />
+              <View style={styles.names}>
+                <Animated.View
+                  key={name}
+                  entering={old === null || calm ? FadeIn.duration(200) : ZoomIn.springify().damping(12).stiffness(260)}
+                  accessibilityLiveRegion="polite"
+                >
+                  <Words kind="heading" accessibilityRole="text" testID="my-name">
+                    {t.nickname(name)}
+                  </Words>
+                </Animated.View>
+                <Words kind="label" color="soft" aria-hidden>
+                  {levelText}
+                </Words>
+              </View>
+            </View>
+          </Heard>
+          <IconButton
+            icon="dice"
+            label={t('onboarding.keeper.otherName')}
+            feeling={null}
+            onPress={roll}
+            testID="roll-name"
+          />
+        </View>
+        {old === null || old === name ? null : (
+          <Animated.View entering={FadeIn.duration(200)} style={styles.old}>
+            <Button
+              label={t('settings.me.oldName')}
+              hint={t.nickname(old)}
+              kind="quiet"
+              feeling={null}
+              onPress={() => {
+                rename(old);
+                setOld(null);
+              }}
+              testID="old-name"
+            />
+          </Animated.View>
+        )}
+      </View>
+      {nav.has('wardrobe') ? (
+        <Row
+          picture={<Picture><Icon name="slot-hat" size={40} /></Picture>}
+          title={t('garden.side.wardrobe')}
+          text={t('settings.me.clothes')}
+          onPress={() => nav.push('wardrobe')}
+          testID="to-wardrobe"
+        />
+      ) : null}
+      <Row
+        picture={
+          <Picture>
+            <HelpPicture helper={helper} size={36} />
+          </Picture>
+        }
+        title={t('settings.help.title')}
+        text={t(`settings.help.${helper}.name`)}
+        onPress={() => nav.tray(HelpTray)}
+        testID="to-help"
+      />
+    </Rows>
+  );
+}
+
+/** As wide as the medallion above, so that the words of all lines begin below each other. */
+const Picture = ({ children }: { children: React.ReactNode }) => <View style={styles.picture}>{children}</View>;
+
+const styles = StyleSheet.create({
+  me: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACE.small,
+    paddingVertical: SPACE.small,
+    paddingHorizontal: SPACE.medium,
+  },
+  who: { flex: 1, minWidth: 0 },
+  inside: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
+  names: { flex: 1, minWidth: 0, gap: 2 },
+  old: { paddingBottom: SPACE.small },
+  picture: { width: 72, minHeight: TOUCH - 12, alignItems: 'center', justifyContent: 'center' },
+});

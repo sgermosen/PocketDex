@@ -7,7 +7,8 @@ import { services } from '../services/index.ts';
 import { realTimers } from '../services/shared/timing.ts';
 import { watchForeground } from '../state/foreground.ts';
 import { useDevice, useWorld } from '../state/index.ts';
-import { dismissQuestion } from '../ui/surfaces/Dialog.tsx';
+import { dismissGrownUpQuestions, dismissQuestion } from '../ui/surfaces/Dialog.tsx';
+import { FirstMoments } from '../ui/surfaces/FirstMoments.tsx';
 import { awake } from './bright.ts';
 import { createDoor } from './door.ts';
 import { codeFromLink } from './invite.ts';
@@ -22,6 +23,12 @@ export function Screens({ kind }: { kind: 'full' | 'sheet' }) {
   return stack
     .filter((entry) => entry.sheet === (kind === 'sheet'))
     .map((entry) => <Layer key={entry.key} entry={entry} shown={isShown(stack, entry)} front={entry === top} />);
+}
+
+/** A screen that has just come to the front takes no touch for a moment, neither the new one nor the one to which somebody goes back. */
+export function BetweenScreens() {
+  const inFront = useStore(navStore, ({ stack }) => front(stack)?.key);
+  return <FirstMoments key={inFront} />;
 }
 
 /** The back button of Android phones, and the gesture that stands for it. */
@@ -82,8 +89,9 @@ export function useGrownUpDoor(): void {
       door.follow(now.parentUntil);
       if (now.parentUntil > 0 || !grownUpsInside()) return;
       moves.dropGrownUp();
-      // a question that belonged to these pages has nobody left who could answer it
+      // the questions of these pages have nobody left who may answer them: not the one at the door, and not "Remove this phone?"
       grownUpGate.cancel();
+      dismissGrownUpQuestions();
     });
     const leaving = navStore.subscribe(({ stack }, before) => {
       if (leftTheRoom(before.stack, stack)) useDevice.getState().closeParentArea();

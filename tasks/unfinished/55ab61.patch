@@ -1,6 +1,1256 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
 
+diff --git a/apps/mobile/src/features/friends/FindFriend.tsx b/apps/mobile/src/features/friends/FindFriend.tsx
+index ee70038a2d9e1e40611af6e823db383bccb59822..9f5af51599c72a4dad2b07f0960f2ae2b1a87a89 100644
+--- a/apps/mobile/src/features/friends/FindFriend.tsx
++++ b/apps/mobile/src/features/friends/FindFriend.tsx
+@@ -109,38 +109,6 @@ function useLetter(friends: readonly FriendInfo[], onFound: (found: Found) => vo
+   return { busy, note, letter: (text: string) => void letter(text), clear: () => setNote(null) };
+ }
+ 
+-/** Read together, once, before the first friend. */
+-function Rules() {
+-  const t = useText();
+-  const { language } = useTheme();
+-  const read = (text: LegalId): void => {
+-    if (nav.has('legal')) nav.push('legal', { text });
+-  };
+-  return (
+-    <Page
+-      onBack={nav.back}
+-      backSign="close"
+-      testID="rules"
+-      footer={
+-        <Button
+-          label={t('friends.find.read')}
+-          icon="sign-check"
+-          size="big"
+-          wide
+-          onPress={() => useGame.getState().run({ type: 'flag', key: READ, value: 1 })}
+-          testID="read"
+-        />
+-      }
+-    >
+-      <LegalText
+-        blocks={LEGAL[languageOf(language)]['community-rules'].blocks}
+-        onDocument={read}
+-        onLink={(url) => void openOutside(url)}
+-      />
+-    </Page>
+-  );
+-}
+-
+ interface LookingProps {
+   busy: boolean;
+   note: Note | null;
+@@ -169,65 +137,6 @@ function Looking({ busy, note, letter, onType }: LookingProps) {
+   );
+ }
+ 
+-interface TypedProps {
+-  busy: boolean;
+-  note: Note | null;
+-  letter(text: string): void;
+-  clear(): void;
+-  onBack(): void;
+-}
+-/** For a camera that is broken, and for a grandmother on the telephone. */
+-function Typed({ busy, note, letter, clear, onBack }: TypedProps) {
+-  const t = useText();
+-  const [code, setCode] = useState('');
+-  const [short, setShort] = useState(false);
+-  const send = (): void => {
+-    if (readCode(code)) return letter(code);
+-    feel.softNo();
+-    setShort(true);
+-  };
+-  const problem = short ? t('friends.find.short') : note?.text;
+-  return (
+-    <Page
+-      title={t('friends.find.title')}
+-      icon="friends"
+-      onBack={onBack}
+-      testID="typing"
+-      footer={
+-        <Button
+-          label={t('friends.find.send')}
+-          icon="envelope"
+-          size="big"
+-          wide
+-          busy={busy}
+-          onPress={send}
+-          testID="send"
+-        />
+-      }
+-    >
+-      <TextField
+-        label={t('friends.find.field')}
+-        hint={t('friends.find.short')}
+-        problem={problem}
+-        icon="sign-code"
+-        value={code}
+-        onChangeText={(text) => {
+-          setCode(text);
+-          setShort(false);
+-          clear();
+-        }}
+-        maxLength={12}
+-        autoCapitalize="characters"
+-        autoComplete="off"
+-        autoFocus
+-        returnKeyType="send"
+-        onSubmitEditing={send}
+-        testID="code"
+-      />
+-    </Page>
+-  );
+-}
+-
+ /** Who has to say yes now. Nobody is called: the answer simply arrives. */
+ const SIGNS: Partial<Record<Outcome, readonly [IconName | null, IconName | null]>> = {
+   both: ['parents', 'parents'],
+diff --git a/apps/mobile/src/features/friends/FriendsScreen.tsx b/apps/mobile/src/features/friends/FriendsScreen.tsx
+index 07b7ccef66ee9809178b600b485b3f3417a79b16..9fa620807558544532150760f323e0961c6bbc43 100644
+--- a/apps/mobile/src/features/friends/FriendsScreen.tsx
++++ b/apps/mobile/src/features/friends/FriendsScreen.tsx
+@@ -1,20 +1,12 @@
+ import type { FriendInfo, MemberInfo } from '@game/core';
+-import type { ComponentRef } from 'react';
+-import { useMemo, useRef, useState } from 'react';
+-import { AccessibilityInfo, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
++import { useMemo } from 'react';
++import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+ import Animated, { FadeIn, LinearTransition, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+-import { NetError } from '../../contracts/services.ts';
+-import { playFx } from '../../fx/index.ts';
+ import { askOnce, nav } from '../../nav/index.ts';
+-import { services } from '../../services/index.ts';
+-import { useGame, useSession } from '../../state/index.ts';
++import { useSession } from '../../state/index.ts';
+ import { useFriends } from '../../state/people.ts';
+-import type { IconName } from '../../ui/index.ts';
+ import {
+-  ask,
+   Button,
+-  Card,
+-  colours,
+   DURATION,
+   feel,
+   glide,
+@@ -23,21 +15,23 @@ import {
+   Loading,
+   LongList,
+   Page,
+-  QrCode,
+   READING_WIDTH,
+   Row,
+   Rows,
+   SPACE,
+-  toast,
+   useText,
+   useTheme,
+   Words,
+ } from '../../ui/index.ts';
+ import { TYPE } from '../../ui/theme/type.ts';
++import { Asking } from './Asking.tsx';
+ import { ChildFriends } from './ChildFriends.tsx';
+ import { FindFriend } from './FindFriend.tsx';
+ import { FriendTray } from './FriendTray.tsx';
+-import { BETWEEN_SEATS, inHalves, inRows, seatsIn, sorted, whyNot } from './friends.ts';
++import { BETWEEN_SEATS, inRows, isLarge, seatsIn, sorted } from './friends.ts';
++import { LetterTray } from './LetterTray.tsx';
++import { NobodyYet } from './NobodyYet.tsx';
++import { OwnCard } from './OwnCard.tsx';
+ import { GuestLetter, Marked, Trouble, useSaid } from './parts.tsx';
+ 
+ const GLIDE = LinearTransition.duration(DURATION.normal);
+@@ -64,17 +58,15 @@ function Table() {
+   const { asking, waiting, asked, close } = useMemo(() => sorted(friends, t), [friends, t]);
+ 
+   const column = Math.min(READING_WIDTH, width - 2 * SPACE.normal);
+-  const seats = seatsIn(column, Math.min(fontScale, TYPE.label.grow));
++  const large = isLarge(width);
++  const seats = seatsIn(column, Math.min(fontScale, TYPE.label.grow) * (large ? 1.4 : 1));
+   const place = Math.floor((column - (seats - 1) * BETWEEN_SEATS) / seats);
+   const rows = useMemo(() => inRows(close, seats), [close, seats]);
+   const kids = role === 'adult' ? (members ?? []).filter((member) => member.role === 'kid') : [];
+   const [first] = asking;
+   useSaid(first ? inSentences([t.nickname(first.nickname), t('friends.asks.question')]) : null);
+ 
+-  const letters = [
+-    ...waiting.map((friend) => ({ friend, sign: 'parents' as const, text: t('friends.waiting') })),
+-    ...asked.map((friend) => ({ friend, sign: 'envelope' as const, text: t('friends.asked') })),
+-  ];
++  const letters = [...waiting, ...asked];
+   return (
+     <Page
+       title={t('friends.title')}
+@@ -99,7 +91,7 @@ function Table() {
+         renderItem={({ item }) => (
+           <View style={styles.row}>
+             {item.map((friend) => (
+-              <Seat key={friend.playerId} friend={friend} width={place} />
++              <Seat key={friend.playerId} friend={friend} width={place} face={large ? 120 : 96} />
+             ))}
+           </View>
+         )}
+@@ -120,8 +112,8 @@ function Table() {
+             {letters.length ? (
+               <Animated.View layout={GLIDE}>
+                 <Rows>
+-                  {letters.map((letter) => (
+-                    <Letter key={letter.friend.playerId} {...letter} again={again} />
++                  {letters.map((friend) => (
++                    <Letter key={friend.playerId} friend={friend} />
+                   ))}
+                 </Rows>
+               </Animated.View>
+@@ -133,9 +125,7 @@ function Table() {
+             ) : state === 'loading' ? (
+               <Loading size={56} />
+             ) : asking.length || letters.length || state === 'problem' ? null : (
+-              <Words align="center" color="soft">
+-                {t('friends.nobody')}
+-              </Words>
++              <NobodyYet />
+             )}
+           </View>
+         }
+@@ -145,161 +135,28 @@ function Table() {
+   );
+ }
+ 
+-/** Held out to somebody who stands beside you: face, picture and signs. The picture holds the eight signs and nothing else. */
+-function OwnCard({ code }: { code: string }) {
+-  const t = useText();
+-  const { width, height } = useWindowDimensions();
+-  const { nickname, avatar } = useGame((g) => g.player.profile);
+-  const name = t.nickname(nickname);
+-  const narrow = width < 360;
+-  const picture = narrow || height < 640 ? 148 : width > 600 ? 232 : 196;
+-  return (
+-    <Card style={[styles.own, narrow && styles.narrow]} testID="own-card">
+-      <Words kind="strong" align="center">
+-        {t('friends.card.show')}
+-      </Words>
+-      <View style={styles.beside}>
+-        <View style={styles.who}>
+-          <KeeperMedallion avatar={avatar} size={narrow ? 72 : width > 600 ? 132 : 88} label={name} />
+-          <Words kind="label" align="center" aria-hidden>
+-            {name}
+-          </Words>
+-        </View>
+-        <QrCode value={code} size={picture} label={t('friends.card.picture', { code: code.split('').join(' ') })} />
+-      </View>
+-      {/* whoever listens has heard them with the picture */}
+-      <Words kind="title" align="center" style={styles.signs} aria-hidden testID="own-code">
+-        {inHalves(code)}
+-      </Words>
+-    </Card>
+-  );
+-}
+-
+-/** Both answers weigh the same: a no is as fine as a yes, and nobody over there hears about it. */
+-function Asking({ friend, again }: { friend: FriendInfo; again(): void }) {
+-  const t = useText();
+-  const { width } = useWindowDimensions();
+-  const [said, setSaid] = useState<'yes' | 'no' | null>(null);
+-  const place = useRef<ComponentRef<typeof View>>(null);
+-  const params = { id: friend.playerId };
+-  const name = t.nickname(friend.nickname);
+-
+-  async function answer(yes: boolean): Promise<void> {
+-    setSaid(yes ? 'yes' : 'no');
+-    try {
+-      if (!yes) await services.net.call('DELETE /v1/friends/:id', { params });
+-      else {
+-        const { status } = await services.net.call('POST /v1/friends/:id/accept', { params });
+-        feel.success();
+-        const made = status === 'friend';
+-        const words = made ? t('friends.sent.made', { name }) : t('friends.waiting');
+-        if (made) {
+-          place.current?.measureInWindow((x, y, w, h) => playFx('hearts', { at: { x: x + w / 2, y: y + h / 2 } }));
+-          toast({ text: words, icon: 'friends', key: 'friends' });
+-        } else AccessibilityInfo.announceForAccessibility(words);
+-      }
+-      // the card goes with the next list: until then its buttons rest
+-      again();
+-    } catch (error) {
+-      setSaid(null);
+-      feel.softNo();
+-      await explain(error);
+-    }
+-  }
+-  async function explain(error: unknown): Promise<void> {
+-    const problem = error instanceof NetError ? error.code : '';
+-    if (problem === 'notFound') {
+-      again();
+-      return toast({ text: t('friends.asks.gone'), icon: 'envelope', key: 'friends' });
+-    }
+-    if (problem !== 'emailUnverified') return toast({ text: whyNot(t, error), icon: 'postman', key: 'friends' });
+-    // only grown-ups have an address
+-    const go = await ask({
+-      title: whyNot(t, error),
+-      icon: 'envelope',
+-      grownUp: true,
+-      yes: { label: t('friends.letter') },
+-      no: true,
+-    });
+-    if (go) nav.push('account', { step: 'manage' });
+-  }
+-
+-  const under = width < 360;
+-  return (
+-    <View ref={place} collapsable={false}>
+-      <Card look="felt" colour={colours.honey} style={styles.asking} testID={`asks-${friend.playerId}`}>
+-        <KeeperMedallion avatar={friend.avatar} size={96} label={name} />
+-        <View style={styles.names}>
+-          <Words kind="heading" align="center">
+-            {name}
+-          </Words>
+-          <Words align="center">{t('friends.asks.question')}</Words>
+-        </View>
+-        <View style={[styles.answers, under && styles.under]}>
+-          {(['yes', 'no'] as const).map((which) => (
+-            <Button
+-              key={which}
+-              label={t(`friends.asks.${which}`)}
+-              hint={name}
+-              icon={which === 'yes' ? 'sign-check' : 'sign-close'}
+-              kind="secondary"
+-              busy={said === which}
+-              disabled={said !== null}
+-              onPress={() => void answer(which === 'yes')}
+-              style={under ? styles.whole : styles.half}
+-              testID={`${which}-${friend.playerId}`}
+-            />
+-          ))}
+-        </View>
+-      </Card>
+-    </View>
+-  );
+-}
+-
+-/** A letter that is still somewhere: at the own grown-up, or on its way. It simply stays here, and can be taken back. */
+-function Letter({ friend, sign, text, again }: { friend: FriendInfo; sign: IconName; text: string; again(): void }) {
++/** A letter that is still somewhere: at the own grown-up, or on its way. */
++function Letter({ friend }: { friend: FriendInfo }) {
+   const t = useText();
+-  const [busy, setBusy] = useState(false);
+-  const name = t.nickname(friend.nickname);
+-  async function takeBack(): Promise<void> {
+-    setBusy(true);
+-    try {
+-      await services.net.call('DELETE /v1/friends/:id', { params: { id: friend.playerId } });
+-      again();
+-    } catch (error) {
+-      setBusy(false);
+-      feel.softNo();
+-      toast({ text: whyNot(t, error), icon: 'postman', key: 'friends' });
+-    }
+-  }
++  const here = friend.status === 'waitingParent';
+   return (
+     <Row
+-      picture={<Marked avatar={friend.avatar} size={64} sign={sign} />}
+-      title={name}
+-      text={text}
+-      end={
+-        <Button
+-          label={t('friends.takeBack')}
+-          hint={name}
+-          icon="sign-back"
+-          kind="secondary"
+-          busy={busy}
+-          onPress={() => void takeBack()}
+-          testID={`take-back-${friend.playerId}`}
+-        />
+-      }
++      picture={<Marked avatar={friend.avatar} size={64} sign={here ? 'parents' : 'envelope'} />}
++      title={t.nickname(friend.nickname)}
++      text={here ? t('friends.waiting') : t('friends.asked')}
++      onPress={() => nav.tray(LetterTray, { friend })}
+       testID={`letter-${friend.playerId}`}
+     />
+   );
+ }
+ 
+ /** One place at the table. All are the same size, in the order of their names. */
+-function Seat({ friend, width }: { friend: FriendInfo; width: number }) {
++function Seat({ friend, width, face }: { friend: FriendInfo; width: number; face: number }) {
+   const t = useText();
+   const { calm } = useTheme();
+   const name = t.nickname(friend.nickname);
+   const down = useSharedValue(0);
+-  const face = useAnimatedStyle(() => ({ transform: [{ scale: 1 - down.value * 0.06 }] }));
++  const pressed = useAnimatedStyle(() => ({ transform: [{ scale: 1 - down.value * 0.06 }] }));
+   return (
+     <Pressable
+       accessibilityRole="button"
+@@ -317,8 +174,8 @@ function Seat({ friend, width }: { friend: FriendInfo; width: number }) {
+       style={[styles.seat, { width }]}
+       testID={`friend-${friend.playerId}`}
+     >
+-      <Animated.View style={face} aria-hidden>
+-        <KeeperMedallion avatar={friend.avatar} size={Math.min(96, width)} label={name} />
++      <Animated.View style={pressed} aria-hidden>
++        <KeeperMedallion avatar={friend.avatar} size={Math.min(face, width)} label={name} />
+       </Animated.View>
+       <Words kind="label" align="center" lines={2}>
+         {name}
+@@ -354,17 +211,6 @@ function Children({ kids }: { kids: MemberInfo[] }) {
+ const styles = StyleSheet.create({
+   list: { gap: SPACE.medium },
+   above: { gap: SPACE.normal, paddingBottom: SPACE.tiny },
+-  own: { gap: SPACE.small },
+-  narrow: { paddingHorizontal: SPACE.small, paddingVertical: SPACE.medium },
+-  beside: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
+-  who: { flexGrow: 1, flexShrink: 1, flexBasis: 72, alignItems: 'center', gap: SPACE.small },
+-  signs: { letterSpacing: 3 },
+-  asking: { alignItems: 'center', gap: SPACE.medium },
+-  names: { alignSelf: 'stretch', gap: SPACE.hair },
+-  answers: { flexDirection: 'row', alignSelf: 'stretch', gap: SPACE.medium },
+-  under: { flexDirection: 'column', gap: SPACE.small },
+-  half: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
+-  whole: { alignSelf: 'stretch' },
+   row: { flexDirection: 'row', justifyContent: 'center', gap: BETWEEN_SEATS },
+   seat: { alignItems: 'center', gap: SPACE.small, paddingVertical: SPACE.tiny },
+   children: { paddingTop: SPACE.medium },
+diff --git a/apps/mobile/src/features/friends/LetterTray.tsx b/apps/mobile/src/features/friends/LetterTray.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..a2df2e4296945379280e513ed6f1c08844e1d43f
+--- /dev/null
++++ b/apps/mobile/src/features/friends/LetterTray.tsx
+@@ -0,0 +1,55 @@
++import type { FriendInfo } from '@game/core';
++import { useState } from 'react';
++import { nav } from '../../nav/index.ts';
++import { services } from '../../services/index.ts';
++import { useGame } from '../../state/index.ts';
++import { Button, feel, Icon, Page, toast, useText } from '../../ui/index.ts';
++import { whyNot } from './friends.ts';
++import { UnderWay } from './Way.tsx';
++
++/** A letter that is still somewhere: who has said yes, and who decides now. It simply stays here, and can be taken back. */
++export function LetterTray({ params: { friend } }: { params: { friend: FriendInfo } }) {
++  const t = useText();
++  const own = useGame((g) => g.player.profile.avatar);
++  const [busy, setBusy] = useState(false);
++  const here = friend.status === 'waitingParent';
++  async function takeBack(): Promise<void> {
++    setBusy(true);
++    try {
++      await services.net.call('DELETE /v1/friends/:id', { params: { id: friend.playerId } });
++      nav.back();
++    } catch (error) {
++      setBusy(false);
++      feel.softNo();
++      toast({ text: whyNot(t, error), icon: 'postman', key: 'friends' });
++    }
++  }
++  return (
++    <Page
++      title={t.nickname(friend.nickname)}
++      onBack={nav.back}
++      backSign="close"
++      testID="letter"
++      footer={
++        <Button
++          label={t('friends.takeBack')}
++          icon="sign-undo"
++          kind="secondary"
++          wide
++          busy={busy}
++          onPress={() => void takeBack()}
++          testID="take-back"
++        />
++      }
++    >
++      <UnderWay
++        from={own}
++        to={friend.avatar}
++        signs={here ? ['parents', null] : ['sign-check', 'parents']}
++        words={here ? t('friends.waiting') : t('friends.asked')}
++      >
++        <Icon name="envelope" size={68} />
++      </UnderWay>
++    </Page>
++  );
++}
+diff --git a/apps/mobile/src/features/friends/Way.tsx b/apps/mobile/src/features/friends/Way.tsx
+index 14fb3e8f7dfba0e2c65fe0eb13c2961a43bf5fd8..d914bd6548873ef6f656c8ae47fa0b406dbeb6c6 100644
+--- a/apps/mobile/src/features/friends/Way.tsx
++++ b/apps/mobile/src/features/friends/Way.tsx
+@@ -1,5 +1,6 @@
+ import type { AvatarLook } from '@game/core';
+-import { useEffect, useState } from 'react';
++import type { ComponentRef } from 'react';
++import { useEffect, useRef, useState } from 'react';
+ import { StyleSheet, View } from 'react-native';
+ import Animated, {
+   Easing,
+@@ -11,17 +12,18 @@ import Animated, {
+   withTiming,
+ } from 'react-native-reanimated';
+ import Svg, { Path } from 'react-native-svg';
++import { playFx } from '../../fx/index.ts';
+ import type { IconName } from '../../ui/index.ts';
+-import { colours, glide, Icon, useTheme } from '../../ui/index.ts';
+-import { Marked } from './parts.tsx';
++import { colours, glide, Icon, SPACE, useTheme, Words } from '../../ui/index.ts';
++import { Marked, useSaid } from './parts.tsx';
+ 
+ export interface WayProps {
+   from: AvatarLook;
+   to: AvatarLook;
+   /** Who has said yes and who still decides, at the edge of each face. */
+   signs?: readonly [IconName | null, IconName | null];
+-  /** They sit together: nothing has to travel any more. */
+-  together?: boolean;
++  /** They sit together: nothing has to travel any more. 'now' = this very moment, and that is worth a few hearts. */
++  together?: boolean | 'now';
+   /** What travels: an envelope, a parcel. */
+   children?: React.ReactNode;
+ }
+@@ -33,8 +35,21 @@ const RISE = 0.3;
+ /** It stops where everybody can see it: on its way, not there yet. */
+ const STOP = 0.52;
+ 
++/** The two of them, and one sentence about it. This is the middle of a page. */
++export function UnderWay({ words, ...way }: WayProps & { words: string }) {
++  useSaid(words);
++  return (
++    <View style={styles.middleOfPage}>
++      <Way {...way} />
++      <Words kind="title" align="center" accessibilityLiveRegion="polite" style={styles.words}>
++        {words}
++      </Words>
++    </View>
++  );
++}
++
+ /** Two faces and a thread between them, with something that travels along it. Nobody has to read where it goes. */
+-export function Way({ from, to, signs = [null, null], together = false, children }: WayProps) {
++function Way({ from, to, signs = [null, null], together = false, children }: WayProps) {
+   const { calm } = useTheme();
+   const [width, setWidth] = useState(0);
+   const face = Math.round(Math.min(104, width * 0.27));
+@@ -65,9 +80,20 @@ export function Way({ from, to, signs = [null, null], together = false, children
+     };
+   });
+ 
++  const place = useRef<ComponentRef<typeof View>>(null);
++  const celebrates = together === 'now';
++  useEffect(() => {
++    if (!celebrates) return;
++    const timer = setTimeout(
++      () => place.current?.measureInWindow((x, y, w, h) => playFx('hearts', { at: { x: x + w / 2, y: y + h / 2 } })),
++      MEET_MS,
++    );
++    return () => clearTimeout(timer);
++  }, [celebrates]);
++
+   const close = useSharedValue(0);
+   useEffect(() => {
+-    close.value = together ? withDelay(calm ? 0 : 350, glide(1, calm, 'pop')) : 0;
++    close.value = together ? withDelay(calm ? 0 : MEET_MS / 2, glide(1, calm, 'pop')) : 0;
+   }, [together, calm, close]);
+   const near = (thread + face * 0.14) / 2;
+   const left = useAnimatedStyle(() => ({ transform: [{ translateX: close.value * near }] }));
+@@ -79,6 +105,8 @@ export function Way({ from, to, signs = [null, null], together = false, children
+ 
+   return (
+     <View
++      ref={place}
++      collapsable={false}
+       style={[styles.way, { height: face + rise + 8 }]}
+       onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
+       aria-hidden
+@@ -116,7 +144,12 @@ export function Way({ from, to, signs = [null, null], together = false, children
+   );
+ }
+ 
++/** When the two have come together. */
++const MEET_MS = 700;
++
+ const styles = StyleSheet.create({
++  middleOfPage: { flexGrow: 1, justifyContent: 'center', gap: SPACE.large, paddingVertical: SPACE.large },
++  words: { alignSelf: 'center', maxWidth: 420 },
+   way: {
+     width: '100%',
+     maxWidth: WIDEST,
+diff --git a/apps/mobile/src/features/index.ts b/apps/mobile/src/features/index.ts
+index 1a8509a6966bc10c519d87cc3281438b52b97774..298aef5ea63da34e602a6413e39fb33956ee5b2a 100644
+--- a/apps/mobile/src/features/index.ts
++++ b/apps/mobile/src/features/index.ts
+@@ -19,6 +19,7 @@ import { screens as garden } from './garden/index.ts';
+ import { screens as globe } from './globe/index.ts';
+ import { screens as match } from './match/index.ts';
+ import { screens as outing } from './outing/index.ts';
++import { screens as pairing } from './pairing/index.ts';
+ import { screens as parents } from './parents/index.ts';
+ import { screens as photo } from './photo/index.ts';
+ import { screens as quests } from './quests/index.ts';
+@@ -40,6 +41,7 @@ const FEATURES: readonly ScreenTable[] = [
+   globe,
+   match,
+   outing,
++  pairing,
+   parents,
+   photo,
+   quests,
+diff --git a/apps/mobile/src/features/pairing/AddChild.tsx b/apps/mobile/src/features/pairing/AddChild.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..ac58bb5dcdd58459ff262d1c1541dac0390c1ad6
+--- /dev/null
++++ b/apps/mobile/src/features/pairing/AddChild.tsx
+@@ -0,0 +1,170 @@
++import type { CreateKidRequest, MemberInfo } from '@game/core';
++import { useEffect, useMemo, useState } from 'react';
++import { StyleSheet, View } from 'react-native';
++import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
++import { services } from '../../services/index.ts';
++import { useSession } from '../../state/index.ts';
++import { Button, FIGURES, glide, KeeperMedallion, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
++import type { Adding } from './adding.ts';
++import { createAdding } from './adding.ts';
++import { Consent } from './Consent.tsx';
++import type { KidBand } from './pairing.ts';
++import { childrenOf, freeName, randomLook } from './pairing.ts';
++import { FigureCard, Leaf, useRoomFor } from './parts.tsx';
++
++export interface AddChildProps {
++  onAdded(child: MemberInfo): void;
++  /** back = somebody went back; notNow = the grown-up has said no, and the child plays without an account. */
++  onLeave(why: 'back' | 'notNow'): void;
++}
++
++const toSeed = (): number => Math.floor(Math.random() * 2 ** 31);
++const BANDS: readonly KidBand[] = ['little', 'kid', 'tween'];
++
++/** A new chair: how old, which name and face, and then the yes of a grown-up. Before that yes nothing leaves this phone. */
++export function AddChild({ onAdded, onLeave }: AddChildProps) {
++  const t = useText();
++  const [page, setPage] = useState<'age' | 'face' | 'consent'>('age');
++  const [ageBand, setAgeBand] = useState<KidBand>('kid');
++  const family = useSession((s) => s.family);
++  const taken = useMemo(() => new Set(family?.members.map((one) => one.nickname)), [family]);
++  const [name, setName] = useState(() => freeName(toSeed(), taken));
++  const [seed, setSeed] = useState(toSeed);
++  const avatar = useMemo(() => randomLook(seed, ageBand), [seed, ageBand]);
++  const [adding] = useState<Adding>(() =>
++    createAdding({
++      post: (kid: CreateKidRequest) => services.net.call('POST /v1/family/kids', { body: kid }),
++      refresh: () => useSession.getState().refresh(),
++      children: () => childrenOf(useSession.getState().family),
++    }),
++  );
++
++  if (page === 'age')
++    return (
++      <Leaf
++        title={t('pairing.who.add')}
++        back={() => onLeave('back')}
++        middle
++        heading={t('pairing.child.age')}
++        text={t('pairing.child.ageText')}
++        testID="pairing-age"
++      >
++        {BANDS.map((band) => (
++          <FigureCard
++            key={band}
++            looks={[FIGURES[band].look]}
++            colour={FIGURES[band].colour}
++            title={t(`common.ageBand.${band}`)}
++            text={t(`pairing.child.${band}`)}
++            onPress={() => {
++              setAgeBand(band);
++              setPage('face');
++            }}
++            testID={`pairing-age-${band}`}
++          />
++        ))}
++      </Leaf>
++    );
++  if (page === 'face')
++    return (
++      <NameAndFace
++        name={name}
++        avatar={avatar}
++        onOtherName={() => setName(freeName(toSeed(), new Set([...taken, name])))}
++        onOtherFace={() => setSeed(toSeed())}
++        onBack={() => setPage('age')}
++        onNext={() => setPage('consent')}
++      />
++    );
++  return (
++    <Consent
++      child={{ nickname: name, ageBand, avatar }}
++      add={adding.add}
++      // the answer to a yes got lost, so the child may sit at the table already: the list knows
++      back={() => (adding.isUnsure() ? onLeave('back') : setPage('face'))}
++      onAdded={onAdded}
++      onNotNow={() => onLeave('notNow')}
++    />
++  );
++}
++
++interface NameAndFaceProps {
++  name: string;
++  avatar: MemberInfo['avatar'];
++  onOtherName(): void;
++  onOtherFace(): void;
++  onBack(): void;
++  onNext(): void;
++}
++/** Two dice. The child is not here and chooses again on the own phone, so this has to be quick and not perfect. */
++function NameAndFace({ name, avatar, onOtherName, onOtherFace, onBack, onNext }: NameAndFaceProps) {
++  const t = useText();
++  const { low, high } = useRoomFor();
++  const shown = t.nickname(name);
++  const roll = (what: () => void) => (): void => {
++    services.audio.play('sticker-press');
++    what();
++  };
++  return (
++    <Leaf
++      title={t('pairing.who.add')}
++      back={onBack}
++      middle
++      heading={t('pairing.child.name')}
++      text={t('pairing.child.nameText')}
++      footer={<Button label={t('common.button.next')} icon="sign-next" size="big" wide onPress={onNext} testID="next" />}
++      testID="pairing-face"
++    >
++      <View style={styles.child}>
++        <Hop when={avatar}>
++          <KeeperMedallion avatar={avatar} size={low ? 116 : high ? 200 : 140} label={shown} />
++        </Hop>
++        <Hop when={name}>
++          <Words kind="title" align="center" accessibilityLiveRegion="polite" testID="pairing-name">
++            {shown}
++          </Words>
++        </Hop>
++      </View>
++      <View style={styles.dice}>
++        <Button
++          label={t('pairing.child.otherName')}
++          icon="dice"
++          kind="secondary"
++          feeling={null}
++          onPress={roll(onOtherName)}
++          testID="pairing-other-name"
++        />
++        <Button
++          label={t('pairing.child.otherFace')}
++          icon="dice"
++          kind="secondary"
++          feeling={null}
++          onPress={roll(onOtherFace)}
++          testID="pairing-other-face"
++        />
++      </View>
++      <Words align="center" color="soft">
++        {t('pairing.child.later', { name: shown })}
++      </Words>
++    </Leaf>
++  );
++}
++
++/** Jumps a little whenever `when` is another one, so that a roll is seen even when the eye was somewhere else. */
++function Hop({ when, children }: { when: unknown; children: React.ReactNode }) {
++  const { calm } = useTheme();
++  const size = useSharedValue(1);
++  // biome-ignore lint/correctness/useExhaustiveDependencies: `when` is only the reason
++  useEffect(() => {
++    if (calm) return;
++    size.value = 0.86;
++    size.value = glide(1, calm, 'pop');
++  }, [when, calm, size]);
++  const jump = useAnimatedStyle(() => ({ transform: [{ scale: size.value }] }));
++  return <Animated.View style={jump}>{children}</Animated.View>;
++}
++
++const styles = StyleSheet.create({
++  child: { alignItems: 'center', gap: SPACE.medium, paddingVertical: SPACE.small },
++  dice: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: SPACE.medium },
++});
+diff --git a/apps/mobile/src/features/pairing/JoinFamilyScreen.tsx b/apps/mobile/src/features/pairing/JoinFamilyScreen.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..3c892afbb7faaf0e172f52e5d681eeb1b00684ea
+--- /dev/null
++++ b/apps/mobile/src/features/pairing/JoinFamilyScreen.tsx
+@@ -0,0 +1,237 @@
++import { useState } from 'react';
++import { StyleSheet, View } from 'react-native';
++import type { Screens } from '../../contracts/nav.ts';
++import { NetError } from '../../contracts/services.ts';
++import { nav } from '../../nav/index.ts';
++import { useGame, useSession } from '../../state/index.ts';
++import { Button, Card, colours, FIGURES, KeeperMedallion, problemText, SPACE, useText, Words } from '../../ui/index.ts';
++import type { Joining } from './joining.tsx';
++import { useJoining } from './joining.tsx';
++import type { Answer, Face } from './pairing.ts';
++import { hasFound, joinStep } from './pairing.ts';
++import { FigureCard, Leaf, Letters, Note, useRoomFor } from './parts.tsx';
++import { ReadCode } from './ReadCode.tsx';
++
++/** The phone that comes to the table. A code does not say for whom it is, so the first question saves one of the few tries. */
++export function JoinFamilyScreen({ params }: { params: Screens['joinFamily'] }) {
++  const t = useText();
++  const { status, role, problem } = useSession();
++  const [answer, setAnswer] = useState<Answer | null>(null);
++  const [code, setCode] = useState<string | null>(params?.code ?? null);
++  const { now, join, choose, forget } = useJoining();
++
++  if (now.at === 'faces') return <WhoAreYou mine={now.mine} theirs={now.theirs} onChosen={(face) => void choose(face)} />;
++  // the phone is signed in before the last answer is there: the page has to wait for it
++  const step = now.at === 'busy' ? 'child' : joinStep({ status, role, problem }, answer);
++  if (step === 'atTable') return <AtTable />;
++
++  /** To the page of the account: that is where an address and a password belong. */
++  const asGrownUp = (invitation: string): void => nav.push('account', { step: 'register', code: invitation });
++  if (step === 'who')
++    return (
++      <WhoPlaysHere
++        onAnswer={(who) => {
++          setAnswer(who);
++          if (who === 'grownUp' && code) asGrownUp(code);
++        }}
++      />
++    );
++  const back = status === 'guest' ? () => setAnswer(null) : null;
++  if (step === 'grownUp')
++    return (
++      <ReadCode back={back} onCode={asGrownUp}>
++        <Button
++          label={t('pairing.join.have')}
++          icon="lantern"
++          kind="quiet"
++          onPress={() => nav.push('account', { step: 'login' })}
++          testID="pairing-login"
++        />
++      </ReadCode>
++    );
++  if (!code)
++    return (
++      <ReadCode back={back} onCode={setCode} {...(status === 'guest' ? {} : { text: t('pairing.join.again') })} />
++    );
++  return (
++    <IsItRight
++      code={code}
++      now={now}
++      onJoin={() => void join(code)}
++      onOther={() => {
++        forget();
++        setCode(null);
++      }}
++    />
++  );
++}
++
++function WhoPlaysHere({ onAnswer }: { onAnswer(who: Answer): void }) {
++  const t = useText();
++  return (
++    <Leaf title={t('pairing.join.title')} back={null} middle heading={t('pairing.join.who')} testID="pairing-join">
++      <FigureCard
++        looks={[FIGURES.kid.look, FIGURES.little.look]}
++        colour={FIGURES.little.colour}
++        title={t('pairing.join.child')}
++        text={t('pairing.join.childText')}
++        onPress={() => onAnswer('child')}
++        testID="pairing-join-child"
++      />
++      <FigureCard
++        looks={[FIGURES.adult.look]}
++        colour={FIGURES.adult.colour}
++        title={t('pairing.join.grownUp')}
++        text={t('pairing.join.grownUpText')}
++        onPress={() => onAnswer('grownUp')}
++        testID="pairing-join-grown-up"
++      />
++    </Leaf>
++  );
++}
++
++interface IsItRightProps {
++  code: string;
++  now: Joining;
++  onJoin(): void;
++  onOther(): void;
++}
++/** Nobody joins by accident, and nobody because a picture on a wall said so: the last touch belongs to a person who compares two phones. */
++function IsItRight({ code, now, onJoin, onOther }: IsItRightProps) {
++  const t = useText();
++  const guest = useSession((s) => s.status === 'guest');
++  const found = useGame(hasFound);
++  const busy = now.at === 'busy';
++  const error = now.at === 'problem' ? now.error : null;
++  // this one will never work again, so the next step is another one
++  const wrong = error instanceof NetError && error.code === 'code';
++  return (
++    <Leaf
++      title={t('pairing.join.title')}
++      back={busy ? null : onOther}
++      icon="phone-pair"
++      middle
++      heading={t('pairing.join.check')}
++      footer={
++        wrong ? (
++          <Button
++            label={t('pairing.join.other')}
++            icon="sign-camera"
++            size="big"
++            wide
++            onPress={onOther}
++            testID="pairing-other"
++          />
++        ) : (
++          <Button
++            label={t('pairing.join.yes')}
++            icon="tab-family"
++            size="big"
++            wide
++            busy={busy}
++            onPress={onJoin}
++            testID="pairing-yes"
++          />
++        )
++      }
++      testID="pairing-check"
++    >
++      <Letters code={code} />
++      {error ? (
++        <Note icon="sign-info" text={wrong ? t('pairing.join.wrong') : problemText(t, error)} important />
++      ) : found ? (
++        <Note icon="sign-heart" text={t('pairing.join.comes')} />
++      ) : guest ? null : (
++        <Note icon="sign-heart" text={t('pairing.join.again')} />
++      )}
++      {wrong ? null : (
++        <Button
++          label={t('pairing.join.other')}
++          icon="sign-camera"
++          kind="quiet"
++          disabled={busy}
++          onPress={onOther}
++          testID="pairing-other"
++        />
++      )}
++    </Leaf>
++  );
++}
++
++/** Two pictures of the same child. Neither of them gets lost with the other one: both can be put together again in the wardrobe. */
++function WhoAreYou({ mine, theirs, onChosen }: { mine: Face; theirs: Face; onChosen(face: Face): void }) {
++  const t = useText();
++  const { low, high } = useRoomFor();
++  const [chosen, setChosen] = useState<Face | null>(null);
++  const size = low ? 104 : high ? 168 : 124;
++  const card = (face: Face, where: string, testID: string) => {
++    const name = t.nickname(face.nickname);
++    return (
++      <Card
++        look="felt"
++        colour={face.avatar.color}
++        label={`${name}. ${where}`}
++        selected={chosen === face}
++        onPress={() => {
++          if (chosen) return;
++          setChosen(face);
++          onChosen(face);
++        }}
++        style={styles.face}
++        testID={testID}
++      >
++        <KeeperMedallion avatar={face.avatar} size={size} label={name} />
++        <Words kind="heading" align="center">
++          {name}
++        </Words>
++        <Words kind="label" align="center" color={colours.ink}>
++          {where}
++        </Words>
++      </Card>
++    );
++  };
++  return (
++    <Leaf title={t('pairing.join.title')} back={null} middle heading={t('pairing.join.face')} testID="pairing-faces">
++      <View style={styles.faces}>
++        {card(mine, t('pairing.join.mine'), 'pairing-mine')}
++        {card(theirs, t('pairing.join.theirs'), 'pairing-theirs')}
++      </View>
++    </Leaf>
++  );
++}
++
++/** Somebody holds the wrong one of two phones. */
++function AtTable() {
++  const t = useText();
++  const { family, problem } = useSession();
++  return (
++    <Leaf
++      title={t('pairing.join.title')}
++      back={null}
++      icon="tab-family"
++      middle
++      heading={family ? t('pairing.join.atTable', { family: family.name }) : t('pairing.join.atATable')}
++      text={t('pairing.join.atTableText')}
++      footer={
++        <Button
++          label={t('pairing.join.account')}
++          icon="account"
++          size="big"
++          wide
++          onPress={() => nav.push('account', { step: 'manage' })}
++          testID="pairing-account"
++        />
++      }
++      testID="pairing-at-table"
++    >
++      {problem === 'suspended' || problem === 'expired' ? (
++        <Note icon="sign-info" text={problemText(t, problem)} />
++      ) : null}
++    </Leaf>
++  );
++}
++
++const styles = StyleSheet.create({
++  faces: { flexDirection: 'row', gap: SPACE.medium },
++  face: { flex: 1, alignItems: 'center', gap: SPACE.small, paddingVertical: SPACE.large, paddingHorizontal: SPACE.small },
++});
+diff --git a/apps/mobile/src/features/pairing/PairPhoneScreen.tsx b/apps/mobile/src/features/pairing/PairPhoneScreen.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..ccc0d6db57f39c3e9e4aaff0124bf711b9426737
+--- /dev/null
++++ b/apps/mobile/src/features/pairing/PairPhoneScreen.tsx
+@@ -0,0 +1,226 @@
++import type { DeviceSession, FamilyInfo, MemberInfo } from '@game/core';
++import { FAMILY_CHAIRS } from '@game/core';
++import { useCallback, useEffect, useState } from 'react';
++import type { Screens } from '../../contracts/nav.ts';
++import { nav } from '../../nav/index.ts';
++import { services } from '../../services/index.ts';
++import { useSession } from '../../state/index.ts';
++import { createLoaded } from '../../state/loaded.ts';
++import { useLoaded } from '../../state/use-loaded.ts';
++import { Button, colours, Icon, KeeperMedallion, Loading, problemText, Row, Rows, useText } from '../../ui/index.ts';
++import { AddChild } from './AddChild.tsx';
++import { CodePage } from './CodePage.tsx';
++import { Letter } from './Letter.tsx';
++import type { Guest } from './pairing.ts';
++import { childrenOf, freeChairs, pairStep, phonesOf } from './pairing.ts';
++import { Leaf, Note, wayToPhones } from './parts.tsx';
++
++/** The phone of the grown-up. It asks the same question as the other phone, and shows a code for the answer. */
++export function PairPhoneScreen({ params }: { params: Screens['pairPhone'] }) {
++  const { status, role, problem, emailVerified, family } = useSession();
++  const [chosen, setChosen] = useState<Guest | null>(null);
++  const [adding, setAdding] = useState(params?.add === true);
++  /** Somebody has said "Not now": the child plays without an account. */
++  const [without, setWithout] = useState(false);
++  // "Show a code" on the page of a child leads here
++  const named = childrenOf(family).find((one) => one.playerId === params?.kid) ?? null;
++  const guest = chosen ?? named;
++
++  const step = pairStep({ status, role, problem, emailVerified, family }, guest);
++  if (step === 'account') return <NeedsAccount expired={status === 'signedIn'} />;
++  if (step === 'notHere') return <NotHere />;
++  if (step === 'letter') return <Letter />;
++  if (step === 'code' && guest)
++    return (
++      <CodePage
++        key={guest === 'grownUp' ? guest : guest.playerId}
++        guest={guest}
++        back={chosen ? () => setChosen(null) : null}
++      />
++    );
++  if (!family) return <NoFamilyYet />;
++  if (adding)
++    return (
++      <AddChild
++        onAdded={(child) => {
++          setAdding(false);
++          setChosen(child);
++        }}
++        onLeave={(why) => {
++          setWithout(why === 'notNow');
++          setAdding(false);
++        }}
++      />
++    );
++  return (
++    <WhoIsNext
++      family={family}
++      without={without}
++      onChosen={setChosen}
++      onAdd={() => {
++        setWithout(false);
++        setAdding(true);
++      }}
++    />
++  );
++}
++
++const phones = createLoaded<readonly DeviceSession[]>([], () => services.net.call('GET /v1/sessions'));
++
++interface WhoIsNextProps {
++  family: FamilyInfo;
++  without: boolean;
++  onChosen(guest: Guest): void;
++  onAdd(): void;
++}
++/** The answers to one question: every child of this family, a new one, or another grown-up. */
++function WhoIsNext({ family, without, onChosen, onAdd }: WhoIsNextProps) {
++  const t = useText();
++  const known = useLoaded(phones, 'family');
++  const paused = useSession((s) => s.problem === 'suspended');
++  const chairs = freeChairs(family);
++  const children = childrenOf(family);
++  // somebody may have come or gone while this phone was asleep. The list that we have is good enough until then
++  useEffect(() => void useSession.getState().refresh().catch(() => undefined), []);
++
++  const phonesText = (child: MemberInfo): string | undefined => {
++    if (known.state !== 'ready') return undefined;
++    const count = phonesOf(known.value, child.playerId);
++    return count ? t('pairing.who.phones', { count }) : t('pairing.who.noPhone');
++  };
++  if (paused)
++    return (
++      <Leaf title={t('pairing.title')} back={null} icon="phone-pair" middle testID="pairing-paused">
++        <Note icon="sign-info" text={problemText(t, 'suspended')} />
++      </Leaf>
++    );
++  return (
++    <Leaf
++      title={t('pairing.title')}
++      back={null}
++      icon="phone-pair"
++      heading={t('pairing.who.title')}
++      text={t('pairing.who.text')}
++      testID="pairing-who"
++    >
++      {without ? <Note icon="lantern" text={t('pairing.who.without')} important /> : null}
++      {children.length > 0 ? (
++        <Rows>
++          {children.map((child) => {
++            const name = t.nickname(child.nickname);
++            return (
++              <Row
++                key={child.playerId}
++                picture={<KeeperMedallion avatar={child.avatar} size={56} label={name} />}
++                title={name}
++                text={phonesText(child)}
++                end={<Icon name="sign-code" size={30} color={colours.navy} />}
++                onPress={() => onChosen(child)}
++                testID="pairing-child"
++              />
++            );
++          })}
++        </Rows>
++      ) : null}
++      <Rows>
++        <Row
++          icon="sofa"
++          title={t('pairing.who.add')}
++          text={
++            chairs.kids > 0 ? t('pairing.who.addText') : t('pairing.who.addFull', { count: FAMILY_CHAIRS.kid })
++          }
++          onPress={chairs.kids > 0 ? onAdd : undefined}
++          testID="pairing-add"
++        />
++        <Row
++          icon="parents"
++          title={t('pairing.who.invite')}
++          text={
++            chairs.adults > 0
++              ? t('pairing.who.inviteText')
++              : t('pairing.who.inviteFull', { count: FAMILY_CHAIRS.adult })
++          }
++          onPress={chairs.adults > 0 ? () => onChosen('grownUp') : undefined}
++          testID="pairing-invite"
++        />
++      </Rows>
++    </Leaf>
++  );
++}
++
++/** Signed in, and the family has never arrived on this phone. */
++function NoFamilyYet() {
++  const t = useText();
++  const [error, setError] = useState<unknown>(null);
++  const ask = useCallback((): void => {
++    setError(null);
++    useSession.getState().refresh().catch(setError);
++  }, []);
++  useEffect(ask, [ask]);
++  return (
++    <Leaf title={t('pairing.title')} back={null} middle testID="pairing-loading">
++      {error ? (
++        <>
++          <Note icon="sign-cloud" text={problemText(t, error)} important />
++          <Button label={t('common.button.tryAgain')} icon="sign-again" onPress={ask} testID="pairing-again" />
++        </>
++      ) : (
++        <Loading />
++      )}
++    </Leaf>
++  );
++}
++
++/** A guest has no table yet, and a grown-up whose session is over has to come back to it first. */
++function NeedsAccount({ expired }: { expired: boolean }) {
++  const t = useText();
++  return (
++    <Leaf
++      title={t('pairing.title')}
++      back={null}
++      icon="tab-family"
++      middle
++      heading={t(expired ? 'account.again.title' : 'pairing.account.title')}
++      text={t(expired ? 'account.again.text' : 'pairing.account.text')}
++      footer={
++        <Button
++          label={t(expired ? 'account.again.signIn' : 'account.choose.make')}
++          icon="tab-family"
++          size="big"
++          wide
++          onPress={() => (expired ? nav.push('account') : nav.push('account', { step: 'register' }))}
++          testID="pairing-account"
++        />
++      }
++    >
++      {expired ? null : (
++        <Button
++          label={t('account.choose.have')}
++          icon="lantern"
++          kind="quiet"
++          onPress={() => nav.push('account', { step: 'login' })}
++          testID="pairing-login"
++        />
++      )}
++    </Leaf>
++  );
++}
++
++/** This phone sits on the chair of a child: it cannot bring anybody to the table. */
++function NotHere() {
++  const t = useText();
++  return (
++    <Leaf
++      title={t('pairing.title')}
++      back={null}
++      icon="phone"
++      middle
++      heading={t('pairing.notHere.title')}
++      text={t('pairing.notHere.text', wayToPhones(t))}
++      footer={
++        <Button label={t('common.button.back')} icon="sign-back" size="big" wide onPress={nav.back} testID="done" />
++      }
++      testID="pairing-not-here"
++    />
++  );
++}
 diff --git a/apps/mobile/src/features/pairing/index.ts b/apps/mobile/src/features/pairing/index.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..9f78b352e8f40d8ad63a1d4612f660d1100b6c4f
@@ -16,178 +1266,252 @@ index 0000000000000000000000000000000000000000..9f78b352e8f40d8ad63a1d4612f660d1
 +  pairPhone: { component: PairPhoneScreen, presentation: 'full', grownUp: true },
 +  joinFamily: { component: JoinFamilyScreen, presentation: 'full', grownUp: true },
 +} satisfies ScreenTable;
-diff --git a/apps/mobile/test/features/settings.test.ts b/apps/mobile/test/features/settings.test.ts
+diff --git a/apps/mobile/src/features/settings/CreditsScreen.tsx b/apps/mobile/src/features/settings/CreditsScreen.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..d03a24043498c7caad9d9a7236658090aaf5898f
+index 0000000000000000000000000000000000000000..f4301862a4e1610509eea70d0ec23f666632697f
 --- /dev/null
-+++ b/apps/mobile/test/features/settings.test.ts
-@@ -0,0 +1,169 @@
-+import type { Locale } from '@game/i18n';
-+import { createTranslator, LANGUAGES } from '@game/i18n';
-+import { describe, expect, it } from 'vitest';
-+import type { LegalId } from '../../src/contracts/legal.ts';
++++ b/apps/mobile/src/features/settings/CreditsScreen.tsx
+@@ -0,0 +1,53 @@
++import { nav, openOutside } from '../../nav/index.ts';
++import type { IconName } from '../../ui/index.ts';
++import { Icon, Page, Row, Rows, Speaker, useText } from '../../ui/index.ts';
++import brand from '../../../../../brand.json';
++import { LETTERS, LicenceTray, SoftwareTray } from './Licences.tsx';
++
++/** Whose work is inside. Their own words stay as they want to be named; what is ours around them is a thank you. */
++export function CreditsScreen() {
++  const t = useText();
++  const link = (icon: IconName, title: string, text: string, url: string, testID: string) => (
++    <Row
++      icon={icon}
++      title={title}
++      text={text}
++      end={<Icon name="sign-link" size={24} />}
++      onPress={() => void openOutside(url)}
++      testID={testID}
++    />
++  );
++  return (
++    <Page title={t('settings.credits.title')} icon="emote-heart" onBack={nav.back} ground="paper" testID="credits">
++      <Speaker text={t('settings.credits.hello')} face="happy" />
++      <Rows>
++        {link('story', brand.game, t('settings.credits.code'), brand.repository, 'credit-code')}
++        {link('map', t('settings.credits.map'), t('settings.credits.mapText'), COPYRIGHT.map, 'credit-map')}
++        {link('room', t('settings.credits.lens'), t('ar.google.words'), COPYRIGHT.google, 'credit-lens')}
++        {link('place-globe', t('settings.credits.towns'), t('settings.credits.townsText'), COPYRIGHT.towns, 'credit-towns')}
++        {link('approvals', 'CC BY 4.0', t('settings.credits.townsLicence'), COPYRIGHT.ccBy, 'credit-licence')}
++        <Row
++          icon="tab-album"
++          title={t('settings.credits.letters')}
++          text={t('settings.credits.lettersText', { fonts: t.list(LETTERS) })}
++          onPress={() => nav.tray(LicenceTray, { names: LETTERS }, { tall: true })}
++          testID="credit-letters"
++        />
++        <Row
++          icon="storage"
++          title={t('settings.credits.software')}
++          text={t('settings.credits.softwareText')}
++          onPress={() => nav.tray(SoftwareTray, undefined, { tall: true })}
++          testID="credit-software"
++        />
++      </Rows>
++    </Page>
++  );
++}
++
++const COPYRIGHT = {
++  map: 'https://www.openstreetmap.org/copyright',
++  google: 'https://policies.google.com/privacy',
++  towns: 'https://www.geonames.org',
++  ccBy: 'https://creativecommons.org/licenses/by/4.0/',
++} as const;
+diff --git a/apps/mobile/src/features/settings/Licences.tsx b/apps/mobile/src/features/settings/Licences.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..377a5f860d1d2d17fd9b61a1b5dbc1893c40ec84
+--- /dev/null
++++ b/apps/mobile/src/features/settings/Licences.tsx
+@@ -0,0 +1,137 @@
++import { useCallback, useEffect, useMemo, useState } from 'react';
++import { StyleSheet, View } from 'react-native';
++import { nav } from '../../nav/index.ts';
++import type { Licences } from '../../services/licences.ts';
++import { readLicences } from '../../services/licences.ts';
 +import {
-+  aroundPictures,
-+  dayText,
-+  mishapsOf,
-+  picturesOf,
-+  rowsOf,
-+  SCENE_COUNT,
-+  sceneOf,
-+  titleIn,
-+  withName,
-+} from '../../src/features/settings/settings.ts';
-+import { LEGAL } from '../../src/generated/legal.ts';
-+import type { Stumble } from '../../src/nav/stumbles.ts';
-+import { DEFAULT_SETTINGS } from '../../src/state/device.ts';
-+import { boxesIn, leadsTo, plain } from '../../src/ui/text/legal.ts';
++  Button,
++  Card,
++  EmptyState,
++  Loading,
++  LongList,
++  Page,
++  Row,
++  Rows,
++  SPACE,
++  useText,
++  Words,
++} from '../../ui/index.ts';
 +
-+const EVERYBODY = { ar: true, reducedMotion: false, isKid: false };
-+const ids = (rows: ReadonlyArray<{ id: string }>): string[] => rows.map((row) => row.id);
++/** The fonts of the game. They are names, so every language writes them like this. */
++export const LETTERS = ['Baloo 2', 'Nunito'];
 +
-+describe('the rows of the settings', () => {
-+  it('has a line for every switch that this phone keeps', () => {
-+    const { sound, comfort } = rowsOf(EVERYBODY);
-+    const switches = Object.entries(DEFAULT_SETTINGS).flatMap(([id, value]) => (typeof value === 'boolean' ? [id] : []));
-+    expect(ids([...sound, ...comfort]).sort()).toEqual(switches.sort());
-+  });
++type Answer = Licences | 'reading' | 'stuck';
++/** The list lies in the app and needs no network. It is read when somebody opens it, because hardly anybody does. */
++function useLicences(): { answer: Answer; again: () => void } {
++  const [answer, setAnswer] = useState<Answer>('reading');
++  const again = useCallback(() => {
++    setAnswer('reading');
++    void readLicences().then(setAnswer, () => setAnswer('stuck'));
++  }, []);
++  useEffect(again, [again]);
++  return { answer, again };
++}
 +
-+  it('speaks of the real room only on a phone that can show it', () => {
-+    expect(ids(rowsOf({ ...EVERYBODY, ar: false }).comfort)).toEqual([
-+      'calmMotion',
-+      'bigButtons',
-+      'leftHanded',
-+      'batterySaver',
-+    ]);
-+  });
++interface ListPageProps {
++  title: string;
++  testID: string;
++  children(licences: Licences): React.ReactNode;
++}
++function ListPage({ title, testID, children }: ListPageProps) {
++  const t = useText();
++  const { answer, again } = useLicences();
++  return (
++    <Page title={title} onBack={nav.back} backSign="close" scroll={false} testID={testID}>
++      {answer === 'reading' ? (
++        <Loading />
++      ) : answer === 'stuck' ? (
++        <EmptyState
++          icon="wick-hurt"
++          title={t('settings.credits.stuck')}
++          action={<Button label={t('common.button.tryAgain')} onPress={again} />}
++        />
++      ) : (
++        children(answer)
++      )}
++    </Page>
++  );
++}
 +
-+  it('says that the phone itself asks for calm pictures, and for nothing else', () => {
-+    const asked = (reducedMotion: boolean): string[] => {
-+      const { sound, comfort } = rowsOf({ ...EVERYBODY, reducedMotion });
-+      return ids([...sound, ...comfort].filter((row) => row.phoneAsks));
-+    };
-+    expect(asked(true)).toEqual(['calmMotion']);
-+    expect(asked(false)).toEqual([]);
-+  });
++/** Everything free that is built into this app, by name. A touch shows who made it and what they allow. */
++export function SoftwareTray() {
++  const t = useText();
++  return (
++    <ListPage title={t('settings.credits.software')} testID="software">
++      {({ parts }) => (
++        <LongList
++          data={parts.filter((part) => !LETTERS.includes(part.name))}
++          keyExtractor={(part) => part.name}
++          initialNumToRender={12}
++          renderItem={({ item: { name, licence } }) => (
++            <Rows>
++              <Row
++                title={name}
++                text={licence}
++                onPress={() => nav.tray(LicenceTray, { names: [name] }, { tall: true })}
++                testID={`part-${name}`}
++              />
++            </Rows>
++          )}
++        />
++      )}
++    </ListPage>
++  );
++}
 +
-+  it('never gives two lines below each other the same colour', () => {
-+    const { sound, comfort } = rowsOf(EVERYBODY);
-+    for (const rows of [sound, comfort])
-+      expect(rows.filter((row, i) => row.colour === rows[i - 1]?.colour)).toEqual([]);
-+  });
++/** Who made these parts, and the words under which they give them away. Those exist in English only. */
++export function LicenceTray({ params: { names } }: { params: { names: readonly string[] } }) {
++  const t = useText();
++  return (
++    <ListPage title={t.list(names)} testID="licence">
++      {(licences) => <Licence licences={licences} names={names} />}
++    </ListPage>
++  );
++}
 +
-+  it('leads to no text about money, and to none that somebody has to agree to', () => {
-+    const { read } = rowsOf(EVERYBODY);
-+    expect(ids(read)).toEqual([
-+      'privacy-for-children',
-+      'community-rules',
-+      'before-the-first-walk',
-+      'privacy-notice',
-+      'terms-of-use',
-+    ]);
-+  });
++function Licence({ licences: { parts, texts }, names }: { licences: Licences; names: readonly string[] }) {
++  const mine = useMemo(() => parts.filter((part) => names.includes(part.name)), [parts, names]);
++  /** Paragraph by paragraph: one single text of 10 KB would hold up the phone. */
++  const paragraphs = useMemo(
++    () => [...new Set(mine.map((part) => part.text))].flatMap((text) => (texts[text] ?? '').split('\n\n')),
++    [mine, texts],
++  );
++  return (
++    <LongList
++      data={paragraphs}
++      keyExtractor={(_, i) => String(i)}
++      initialNumToRender={6}
++      contentContainerStyle={styles.paragraphs}
++      ListHeaderComponent={
++        <View style={styles.owners}>
++          {mine.map(({ name, licence, owners }) => (
++            <Card key={name} style={styles.part}>
++              {mine.length > 1 ? <Words kind="heading">{name}</Words> : null}
++              <Words kind="strong">{licence}</Words>
++              {owners.map((owner) => (
++                <Words key={owner} kind="label" color="soft" accessibilityLanguage="en">
++                  {owner}
++                </Words>
++              ))}
++            </Card>
++          ))}
++        </View>
++      }
++      renderItem={({ item }) => (
++        <Words kind="label" accessibilityLanguage="en" selectable>
++          {item}
++        </Words>
++      )}
++    />
++  );
++}
 +
-+  it('tells a child on its own page who can see its walks', () => {
-+    expect(rowsOf({ ...EVERYBODY, isKid: true }).read.map((row) => row.words)).toEqual([
-+      'seen',
-+      'community-rules',
-+      'before-the-first-walk',
-+      'privacy-notice',
-+      'terms-of-use',
-+    ]);
-+    expect(rowsOf(EVERYBODY).read.some((row) => row.words === 'seen')).toBe(false);
-+  });
++const styles = StyleSheet.create({
++  owners: { gap: SPACE.small, paddingBottom: SPACE.small },
++  part: { gap: SPACE.tiny, alignItems: 'flex-start' },
++  paragraphs: { gap: SPACE.medium },
 +});
-+
-+describe('the last mishaps', () => {
-+  const HOUR = 3_600_000;
-+  const noon = Date.UTC(2026, 11, 30, 12);
-+  const stumble = (code: string, at: number): Stumble => ({ code, where: 'globe', what: '…', version: '1.0.0', at });
-+
-+  it('come newest first, and the same one only once', () => {
-+    const known = [stumble('KFD7X', noon), stumble('BCD23', noon - 30 * HOUR), stumble('KFD7X', noon - 90 * HOUR)];
-+    expect(mishapsOf(known, 0)).toEqual([
-+      { code: 'KFD7X', day: '2026-12-30' },
-+      { code: 'BCD23', day: '2026-12-29' },
-+    ]);
-+    expect(mishapsOf([], 0)).toEqual([]);
-+  });
-+
-+  it('belong to the day of the phone, not to the day in London', () => {
-+    const lateEvening = Date.UTC(2026, 11, 31, 3);
-+    expect(mishapsOf([stumble('KFD7X', lateEvening)], -300)).toEqual([{ code: 'KFD7X', day: '2026-12-30' }]);
-+  });
-+
-+  it('are said with the day as people say it', () => {
-+    const clock = { now: noon, tz: 0 };
-+    const [en, es] = [createTranslator('en'), createTranslator('es')];
-+    expect(dayText(en, '2026-12-30', clock)).toBe('Today');
-+    expect(dayText(es, '2026-12-29', clock)).toBe('Ayer');
-+    expect(dayText(en, '2026-12-27', clock)).toBe('December 27');
-+  });
-+});
-+
-+describe.each(LANGUAGES.map((one) => one.id))('the texts of docs/legal in %s', (language: Locale) => {
-+  const texts = LEGAL[language];
-+  const t = createTranslator(language);
-+  const wordsOf = (id: LegalId): string => JSON.stringify(texts[id].blocks);
-+
-+  it('all bring a title, and no two of them the same', () => {
-+    const titles = Object.values(texts).map(({ blocks }) => titleIn(blocks, { nickname: 'Farol' }));
-+    expect(titles).toHaveLength(7);
-+    expect(new Set(titles).size).toBe(7);
-+    for (const title of titles) expect(title).toMatch(/^[^{}[\]]{8,45}$/);
-+  });
-+
-+  it('put the name into the title of the consent, which only shows its boxes', () => {
-+    expect(titleIn(texts['parental-consent'].blocks, { nickname: t('settings.legal.child') })).toBe(
-+      language === 'en' ? 'May we keep your child\'s game safe?' : '¿Guardamos bien la partida de tu hijo o hija?',
-+    );
-+    expect(boxesIn(texts['parental-consent'].blocks)).toBeGreaterThan(0);
-+  });
-+
-+  it('say in the settings what they say themselves', () => {
-+    for (const id of ['privacy-for-children', 'community-rules', 'before-the-first-walk'] as const)
-+      expect(wordsOf(id)).toContain(t(`settings.know.${id}`).replace(/\.$/, ''));
-+  });
-+
-+  it('tell a child in the settings who can see its walks, in the very words of the notice', () => {
-+    const { blocks } = texts['privacy-for-children'];
-+    expect(picturesOf(blocks).map((told) => told.sentence)).toContain(t('settings.know.seen'));
-+  });
-+
-+  it('have eight pictures, each with a scene, and a sentence that a voice can say', () => {
-+    const told = picturesOf(texts['privacy-for-children'].blocks);
-+    expect(told).toHaveLength(8);
-+    expect(SCENE_COUNT).toBe(8);
-+    for (const { label, sentence } of told) {
-+      expect(label.length).toBeGreaterThan(10);
-+      expect(sentence).toMatch(/^\p{Lu}[^"“”«»]+[^.]\.$/u);
-+    }
-+    expect(told[0]!.sentence).toBe(
-+      language === 'en'
-+        ? 'Here you have a play name, and we do not know your real one.'
-+        : 'Aquí tienes un nombre de juego, y no sabemos cómo te llamas de verdad.',
-+    );
-+  });
-+
-+  it('give the badge in the first picture the name of whoever plays', () => {
-+    const [first] = picturesOf(texts['privacy-for-children'].blocks);
-+    expect(withName(first!.label, 'Curious Kite')).toMatch(/[“"«]Curious Kite[”"»]$/);
-+  });
-+
-+  it('keep every word around the pictures, and lead to the notice once', () => {
-+    const { blocks } = texts['privacy-for-children'];
-+    const { hello, below } = aroundPictures(blocks);
-+    expect(hello.map((block) => (block.kind === 'text' ? plain(block.words) : ''))).toEqual([
-+      expect.stringMatching(language === 'en' ? /^Eight pictures/ : /^Ocho dibujos/),
-+    ]);
-+    expect(below.flatMap(leadsTo).filter((word) => word.document)).toHaveLength(1);
-+    expect(plain((below.at(-1) as { words: [] }).words)).toMatch(/2026-12-24 · .*\]$/);
-+  });
-+});
-+
-+it('has a plain picture for a row that is added later', () => {
-+  expect(sceneOf(3)).toMatchObject({ main: 'tab-album' });
-+  expect(sceneOf(99)).toEqual({ main: 'safety', beside: [] });
-+});
+diff --git a/apps/mobile/src/ui/index.ts b/apps/mobile/src/ui/index.ts
+index 1289612cf3db0550c9172aa94d90939a5e5c5fc7..cb43054435695b100558cfaea2df8c53a3acb3a7 100644
+--- a/apps/mobile/src/ui/index.ts
++++ b/apps/mobile/src/ui/index.ts
+@@ -19,6 +19,7 @@ export { CharacterPortrait } from './game/CharacterPortrait.tsx';
+ export type { Gesture } from './game/CoachMark.tsx';
+ export { CoachMark } from './game/CoachMark.tsx';
+ export { CosmeticMedallion, CosmeticPicture } from './game/CosmeticPicture.tsx';
++export { FIGURES } from './game/figures.ts';
+ export type { GoalPatchProps, GoalRowProps, RewardsProps } from './game/Goal.tsx';
+ export { GoalPatch, GoalRow, Rewards } from './game/Goal.tsx';
+ export { GrownUpLine } from './game/GrownUpLine.tsx';
+diff --git a/apps/mobile/test/stage/garden.test.ts b/apps/mobile/test/stage/garden.test.ts
+index 5c61b449cd45492384a599a089d9edf2db1ea95b..6f01f2b0c60197bae6d2472dfc732502504db2a1 100644
+--- a/apps/mobile/test/stage/garden.test.ts
++++ b/apps/mobile/test/stage/garden.test.ts
+@@ -252,9 +252,10 @@ describe('the picture of the garden', () => {
+           const distance = fitDistance({ width, height }, FOV, screen, MARGINS, CLOSE_SHARE);
+           const free = freeArea(screen, MARGINS);
+           for (const spot of spots) {
++            const things = thingsInFront(garden, () => true);
+             const others = [
+               ...spots.filter((other) => other !== spot).map(({ x, z }) => ({ x, z, height: 0.74, half: 0.37 })),
+-              ...garden.pots.map(({ x, z }) => ({ x, z, height: BLOOM.tall, half: POT.half })),
++              ...things,
+             ];
+             const view = freeView(spot, { tall, wide }, others, distance);
+             const shot = { target: [spot.x, tall * FACE, spot.z] as V3, ...view, distance, fov: FOV };
+@@ -272,9 +273,18 @@ describe('the picture of the garden', () => {
+             const inFront = [
+               ...spots.filter((other) => other !== spot).map((other) => boxOf(other, [0, 0.74], 0.37, pose, screen)),
+               ...potBoxes(garden, pose, screen),
++              ...[BASKET, BALL].map((thing) => boxOf(thing, [0, thing.tall], thing.wide, pose, screen)),
+             ];
+             const face = boxOf(spot, [tall * 0.3, tall * 0.9], wide * 0.35, pose, screen)!;
+             expect(seenOf(face, inFront), where).toBeGreaterThan(0.7);
++            // the picture belongs to this friend, not to the back of somebody else
++            const picture = { left: free.x, right: free.x + free.width, top: free.y, bottom: free.y + free.height };
++            expect(seenOf({ ...picture, near: box.near }, inFront), where).toBeGreaterThan(0.5);
++            // and the camera stands in nobody, and in front of the fence
++            const [x, , z] = pose.position;
++            for (const other of others)
++              if (other.height > pose.position[1] - 0.2) expect(away(other, { x, z }), where).toBeGreaterThan(other.half);
++            expect(Math.abs(x) < 3.2 || z > 0.8, where).toBe(true);
+           }
+         }
+   });

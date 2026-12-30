@@ -1,0 +1,122 @@
+import { useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { useGame } from '../../state/index.ts';
+import type { IconName } from '../../ui/index.ts';
+import {
+  colours,
+  ELEMENT_COLOURS,
+  glide,
+  Icon,
+  KeeperMedallion,
+  mix,
+  SHADOW,
+  Tag,
+  useText,
+  useTheme,
+  vinyl,
+} from '../../ui/index.ts';
+import { sceneOf, withName } from './settings.ts';
+
+const COLOURS = [
+  colours.honey,
+  colours.leaf,
+  colours.sky,
+  colours.coral,
+  colours.teal,
+  colours.berry,
+  ELEMENT_COLOURS.tune.main,
+  colours.navy,
+] as const;
+
+export interface PictureProps {
+  index: number;
+  /** What an artist would draw here, for somebody who does not see it. */
+  label: string;
+  /** Somebody is looking at it: it comes up a little. */
+  front: boolean;
+  size: number;
+}
+
+/** One of the eight pictures, on a round patch of felt: the thing itself, and at its edge what is special about it. */
+export function Picture({ index, label, front, size }: PictureProps) {
+  const t = useText();
+  const { calm } = useTheme();
+  const { nickname, avatar } = useGame((g) => g.player.profile);
+  const { main, beside } = sceneOf(index);
+  const colour = COLOURS[index % COLOURS.length]!;
+  const name = t.nickname(nickname);
+
+  const up = useSharedValue(front ? 1 : 0);
+  useEffect(() => {
+    up.value = glide(front ? 1 : 0, calm, 'sway');
+  }, [front, calm, up]);
+  const rise = useAnimatedStyle(() => ({ transform: [{ scale: calm ? 1 : 0.82 + 0.18 * up.value }] }));
+
+  return (
+    <View
+      style={{ width: size, height: size }}
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={withName(label, name)}
+    >
+      <View
+        style={[
+          styles.patch,
+          {
+            borderRadius: size / 2,
+            backgroundColor: mix(colour, colours.paperLight, 0.76),
+            borderColor: mix(colour, colours.paper, 0.35),
+          },
+        ]}
+      />
+      <Animated.View style={[styles.middle, rise]}>
+        {main ? (
+          <Icon name={main} size={size * 0.64} />
+        ) : (
+          <>
+            <KeeperMedallion avatar={avatar} size={size * 0.68} label="" />
+            <View style={styles.name}>
+              <Tag label={name} strong colour={colour} />
+            </View>
+          </>
+        )}
+      </Animated.View>
+      {beside.map((icon, i) => (
+        <Beside key={icon} icon={icon} above={i > 0} size={size * 0.36} colour={colour} />
+      ))}
+    </View>
+  );
+}
+
+function Beside({ icon, above, size, colour }: { icon: IconName; above: boolean; size: number; colour: string }) {
+  const sign = icon.startsWith('sign-');
+  const toy = vinyl(colour);
+  return (
+    <View
+      style={[
+        styles.beside,
+        above ? styles.above : styles.below,
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: sign ? toy.face : colours.paperLight,
+          borderColor: sign ? toy.rim : mix(colour, colours.paper, 0.35),
+        },
+      ]}
+    >
+      <Icon name={icon} size={size * (sign ? 0.6 : 0.7)} color={toy.on} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  patch: { ...StyleSheet.absoluteFill, borderWidth: 3, borderStyle: 'dashed' },
+  middle: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  // like a badge that is pinned to a jacket
+  name: { marginTop: -14 },
+  beside: { position: 'absolute', borderWidth: 2, alignItems: 'center', justifyContent: 'center', boxShadow: SHADOW.low },
+  below: { right: -2, bottom: 0 },
+  above: { left: -2, top: 0 },
+});

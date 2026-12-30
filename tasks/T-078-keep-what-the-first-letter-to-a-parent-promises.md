@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-29 23:26
 by: 2026-12-29-a
 needs: []
-files: [apps/server/src/services/consent-versions.ts (new), apps/server/src/routes/family.ts, apps/server/src/config.ts, apps/server/src/services/accounts.ts, apps/server/src/services/farewell.ts, apps/server/src/services/letters.ts, apps/server/src/services/export.ts, apps/server/src/jobs/index.ts, apps/server/src/db/migrations/005_unconfirmed.sql (new), apps/server/src/cli/seed-demo.ts, apps/server/test/accounts/consent.test.ts (new), apps/server/test/accounts/unconfirmed.test.ts (new), apps/server/test/accounts/register.test.ts, apps/server/test/support/during.ts (new), apps/server/test/support/phone.ts, apps/server/test/accounts/leaving.test.ts, apps/server/test/accounts/limits.test.ts, apps/server/test/support/world.ts, apps/server/test/config.test.ts, apps/server/test/jobs.test.ts, apps/server/test/lib.test.ts, e2e/support/family.ts, .env.example, infra/compose.production.yml, infra/stack.sh, infra/setup.sh, infra/pages.mjs, infra/backup/backup.sh, infra/backup/forget.sql, infra/README.md, apps/server/README.md, docs/SECURITY.md, tools/legal-texts.mjs, tools/test/legal-texts.test.ts, docs/COMPLIANCE.md, docs/DEPLOYMENT.md, docs/legal/DATA_MAP.md, docs/legal/README.md, docs/legal/RELEASE_CHECKLIST.md]
+files: [apps/server/src/services/consent-versions.ts (new), apps/server/src/routes/family.ts, apps/server/src/config.ts, apps/server/src/services/accounts.ts, apps/server/src/services/farewell.ts, apps/server/src/services/letters.ts, apps/server/src/mail/texts.ts, apps/server/src/mail/templates.ts, apps/server/src/services/export.ts, apps/server/src/jobs/index.ts, apps/server/src/db/migrations/005_unconfirmed.sql (new), apps/server/src/cli/seed-demo.ts, apps/server/test/accounts/consent.test.ts (new), apps/server/test/accounts/unconfirmed.test.ts (new), apps/server/test/accounts/register.test.ts, apps/server/test/support/during.ts (new), apps/server/test/support/phone.ts, apps/server/test/accounts/leaving.test.ts, apps/server/test/accounts/limits.test.ts, apps/server/test/support/world.ts, apps/server/test/config.test.ts, apps/server/test/jobs.test.ts, apps/server/test/lib.test.ts, e2e/support/family.ts, .env.example, infra/compose.production.yml, infra/stack.sh, infra/setup.sh, infra/pages.mjs, infra/backup/backup.sh, infra/backup/forget.sql, infra/README.md, apps/server/README.md, docs/SECURITY.md, tools/legal-texts.mjs, tools/test/legal-texts.test.ts, docs/COMPLIANCE.md, docs/DEPLOYMENT.md, docs/legal/DATA_MAP.md, docs/legal/README.md, docs/legal/RELEASE_CHECKLIST.md]
 verify: npx vitest run --project server accounts/ jobs config mail && npm run e2e -- family-phones
 parts: []
 ---
@@ -59,15 +59,21 @@ Without them the store pages must not open (gaps G3, G20 and G21 in `docs/COMPLI
 ## Done when
 - [x] Checklist 3.3, 3.6 and 3.8 can be ticked with a test each.
 - [x] A production server without the name of its operator does not start and says why.
-- [ ] The page *letter* of T-072, if it is there, says it as well, in both languages: *"If nobody opens the link, we forget the address after 14 days."*
+- [x] The page *letter* of T-072, if it is there, says it as well, in both languages: *"If nobody opens the link, we forget the address after 14 days."*
 - [ ] Somebody else has read `forgetUnconfirmed` and tried to delete a confirmed family with it.
 - [ ] `npm run check` is green.
 
 ## Seen on GitHub
 - Run 52661397443 (commit `a2a0556`, 02:16 UTC), red once: `apps/server/test/accounts/unconfirmed.test.ts`, "a link that is opened after the job has looked still saves the family": *"2 families and 0 single accounts forgotten"* instead of 1. Either the hook `meanwhile` came too late there, or a family can really be lost
   although its link was opened in that second. Their machines are faster than ours, so play it fifty times in a row (`--repeats` does not exist in Vitest: a loop around `it`) on both databases before you call it a fault of the test
+- **Answer (attack, 30 December):** no family was lost. In that commit the test waited for a query with `LIMIT 200`, and the code had just learned `LIMIT 10000`. So nobody opened the link at all, and both families were forgotten, as
+  they should be. Now the test waits for words that stay and says so when the link was not opened
 
 ## Where it stands
+**Being attacked since 30 December 03:15 by 2026-12-29-a (somebody else than the builder).** Repaired so far, each with a test: a letter named the day in London, not the day where the family lives; an address that nobody
+has confirmed could get 97 letters a day; two parents who leave together were told the opposite of what happens; the letter to a known address named a button that does not exist. Decisions about these below, marked *(attack)*.
+Next step: the tests of `accounts/ jobs config mail` on both databases, then all tests of the server once.
+
 **Works:** all six steps, with tests. Tried by hand: `setup.sh`, `stack.sh` and `pages.mjs` in a copy with the real parser of
 `docker compose`; `main.ts` in production mode without the four settings (names each one and stops); `backup.sh run`, `restore`, `forget` with real psql and age; 24 rounds in which 16 families confirm,
 log in, leave, play and export in the very second in which three jobs erase them (PostgreSQL): nobody who was told "confirmed" was gone, no error 500. Then each of 27 requests of the app while the deletion
@@ -75,7 +81,7 @@ of its family is written, but not yet committed: one is left that answers 500, s
 **Checked on 30 December:** all tests of the server in memory (850, one red: a measurement of time in `test/lib.test.ts`, repaired since) and on a real PostgreSQL (851, two red: `live-line/tables.test.ts` of
 T-083), the other projects (3,516), `e2e/family-phones`, looks, content and backlog; the races of this task six times in a row on PostgreSQL. `npm run check` is red only in files of others: types in
 `apps/mobile/test/ui/legal.test.ts` (T-069) and `e2e/outside.spec.ts` (T-066), format in `SpeciesScreen.tsx` (T-040). So the last box is still open.
-**Missing:** the page *letter* of T-072 does not exist yet (its task has the sentence now); the attack of somebody else; one line in a file of T-082: `pairCode` in `families.ts` does not lock the family first, as
+**Missing:** one line in a file of T-082: `pairCode` in `families.ts` does not lock the family first, as
 `invite` does, so in that second the code for the phone of a child ends with an error 500 (tried out: `await this.lock(t, session.familyId);` as its first line cures it). Next step: read `eraseOne` in
 `farewell.ts` and try to lose a confirmed family.
 
@@ -101,7 +107,15 @@ Decisions, each with its reason:
 - **No letter for `delete_after = 0`:** `infra/backup/forget.sql` marks with it who had left before a backup was restored. They got their letter, or were told that we do not write again.
 - **The receipts of a grown-up who leaves alone are erased, too** (`orders.receipt_enc`): the letter says "without any link to you", and until now only the last one took them along.
 - **Letters that an account can cause again and again are limited** to four an hour and eight a day (first letter, deletion), because its address may be a stranger's who was promised that we do not write
-  again. Not the letter for a new password: a stranger could use up the eight, and the owner would wait until tomorrow.
-  So somebody who opened an account with the address of a stranger can still make us write: four links for a new password an hour, and with a new first letter every 13 days the account stays. Closing that
-  needs one budget for all letters to an address that nobody has confirmed.
+  again. Not the letter for a new password of a confirmed address: a stranger could use up the eight, and the owner would wait until tomorrow.
+- **Until somebody confirms the address, a link for a new password comes out of the same eight a day as the link that confirms** *(attack)*. Measured before: 97 letters a day to a stranger, 72 of them for a new password.
+  Nobody can lock the owner out with that, because every one of these letters lets the owner in. Whoever asks hears nothing of it: another answer would tell that there is an account. The letter about a deletion keeps its own
+  eight, so that no other letter can stand in the way of leaving.
+- **"Keep my account" sends a new link only when the last one does not work any more** *(attack)*: changing one's mind eight times a day was eight letters more. As long as the link works, at least 11 of the 14 days are left.
+- **What stays:** with a new first letter every 13 days an account with the address of a stranger stays, too. Ending that needs a limit for the number of letters, and it would take the game from honest families whose letter
+  hides among the advertising.
+- **A letter names the day where its reader lives** *(attack)*, from the time zone of the last command (`guard.tz`, stored anyway). In UTC it named the next day to whoever asked in the evening in America: *"until then you can
+  change your mind"*, but everything was gone the evening before, and the app showed the right day. `mailDay` in `mail/texts.ts` is the one place for it.
+- **When two leave together, who asked first goes first, and the last letter to this one says nothing about the others** *(attack)*. Before, the one who was told "your access" read "Everything is deleted", and the one who was told
+  "everything" read "The others in your family keep everything", a minute before the rest was gone, too.
 - **An example such as `privacy@example.com` does not count** in production, as in `infra/pages.mjs`. `setup.sh`, `pages.mjs` and `npm run legal -- --release` also name a value with a `#` and no quotes.

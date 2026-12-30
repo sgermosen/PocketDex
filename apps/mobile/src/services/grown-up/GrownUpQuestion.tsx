@@ -16,6 +16,7 @@ import { Button } from '../../ui/controls/Button.tsx';
 import { Toy } from '../../ui/controls/Toy.tsx';
 import { feel } from '../../ui/feel.ts';
 import { Icon } from '../../ui/icons/Icon.tsx';
+import { FirstMoments } from '../../ui/surfaces/FirstMoments.tsx';
 import { useText } from '../../ui/text/useText.ts';
 import { Words } from '../../ui/text/Words.tsx';
 import { colours, vinyl } from '../../ui/theme/colours.ts';
@@ -30,8 +31,6 @@ const DIGITS = 3;
 const ROWS = ['123', '456', '789'];
 /** Below this height the picture stands beside the title, so that "Cancel" can be seen without scrolling. */
 const ROOMY = 640;
-/** A tap in the first moments was meant for the page behind: the second one of a quick finger, or one in the middle of a word. */
-const FIRST_MOMENTS = 400;
 const PAPER_KEY = { ...vinyl(colours.paperLight), lip: colours.paperEdge, rim: '#b9a27a' };
 
 export function GrownUpQuestion() {
@@ -53,8 +52,6 @@ function Sheet({ question }: { question: OpenQuestion }) {
   const [typed, setTyped] = useState('');
   const tight = height < ROOMY;
   const resting = useResting(question.restUntil);
-  const [since] = useState(Date.now);
-  const early = useResting(since + FIRST_MOMENTS);
   const nudge = useSharedValue(0);
   const shaken = useAnimatedStyle(() => ({ transform: [{ translateX: nudge.value }] }));
 
@@ -98,7 +95,6 @@ function Sheet({ question }: { question: OpenQuestion }) {
       <View style={styles.middle}>
         <Animated.View
           style={[styles.card, { maxHeight: height - 2 * SPACE.normal }, shaken]}
-          pointerEvents={early ? 'none' : 'auto'}
         >
           <Ink value={colours.ink}>
             <ScrollView
@@ -133,7 +129,7 @@ function Sheet({ question }: { question: OpenQuestion }) {
                   )}
                 </View>
               </View>
-              <View style={[styles.keys, resting && styles.resting]} pointerEvents={resting || early ? 'none' : 'auto'}>
+              <View style={[styles.keys, resting && styles.resting]} pointerEvents={resting ? 'none' : 'auto'}>
                 {ROWS.map((row) => (
                   <View key={row} style={styles.row}>
                     {[...row].map((key) => (
@@ -170,6 +166,8 @@ function Sheet({ question }: { question: OpenQuestion }) {
           </Ink>
         </Animated.View>
       </View>
+      {/* it may come in the middle of a word, or under the second tap of a quick finger */}
+      <FirstMoments />
     </View>
   );
 }

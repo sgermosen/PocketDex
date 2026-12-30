@@ -25,9 +25,9 @@ import { GardenPots } from './GardenPots.tsx';
 import { guestsOf } from './garden-guests.ts';
 import { EVENING, GRASS, gardenMood, nightDress } from './garden-mood.ts';
 import type { Door } from './garden-places.ts';
-import { BALL, BASKET, BLANKET, DOORS, gardenWith, MOST_FRIENDS, POT } from './garden-places.ts';
+import { BALL, BASKET, BLANKET, DOORS, gardenWith, MOST_FRIENDS } from './garden-places.ts';
 import type { Obstacle } from './garden-view.ts';
-import { BLOOM } from './garden-view.ts';
+import { thingsInFront } from './garden-view.ts';
 import { Thing } from './Scenery.tsx';
 import { arrange } from './scenery.ts';
 import { useDaytime } from './use-daytime.ts';
@@ -83,7 +83,7 @@ export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, {
           const at = friend.uid === seen ? undefined : castMember(friend.uid)?.pilot.goal;
           return at ? [{ x: at.x, z: at.z, height: friendHeight(friend), half: friendWidth(friend) / 2 }] : [];
         }),
-        ...garden.pots.map(({ x, z }, i) => ({ x, z, height: pots[i]?.seed ? BLOOM.tall : POT.rim, half: POT.half })),
+        ...thingsInFront(garden, (pot) => !!pots[pot]?.seed),
       ],
     [friends, pots, garden],
   );
@@ -129,8 +129,8 @@ export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, {
       <ViroNode position={[BLANKET.x, 0, BLANKET.z]} rotation={[0, BLANKET.yaw, 0]}>
         <Made name={`garden-blanket-${accent}`} build={() => writeGlb(blanket(theme.accent).document('blanket'))} />
       </ViroNode>
-      <Thing id="picnic-basket" at={[BASKET.x, 0, BASKET.z]} yaw={BASKET.yaw} height={0.42} />
-      <Thing id="yarn-ball" at={[BALL.x, 0, BALL.z]} yaw={BALL.yaw} height={0.34} />
+      <Thing id="picnic-basket" at={[BASKET.x, 0, BASKET.z]} yaw={BASKET.yaw} height={BASKET.tall} />
+      <Thing id="yarn-ball" at={[BALL.x, 0, BALL.z]} yaw={BALL.yaw} height={BALL.tall} />
       <Made
         name={`garden-hills-${dress}`}
         build={() => writeGlb(hills(worn, 'garden', 10, 100).document('hills'))}

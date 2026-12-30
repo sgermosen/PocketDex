@@ -10,36 +10,42 @@ export interface AddingDeps {
   /** What the phone knows about it. */
   children(): readonly MemberInfo[];
 }
+export interface Adding {
+  add(kid: CreateKidRequest): Promise<MemberInfo>;
+  /** An answer got lost: the child may sit at the table already. */
+  isUnsure(): boolean;
+}
 
 /** The server may have done it although nobody has heard its answer. */
 const isLost = (error: unknown): boolean => error instanceof NetError && (error.status === 0 || error.status >= 500);
 
-export function createAdding({ post, refresh, children }: AddingDeps): (kid: CreateKidRequest) => Promise<MemberInfo> {
+export function createAdding({ post, refresh, children }: AddingDeps): Adding {
   const before = new Set(children().map((one) => one.playerId));
   let unsure = false;
 
   async function look(kid: CreateKidRequest): Promise<MemberInfo | null> {
     await refresh();
     unsure = false;
-    return (
-      children().find(
-        (one) => !before.has(one.playerId) && one.nickname === kid.nickname && sameLook(one.avatar, kid.avatar),
-      ) ?? null
-    );
+    const isIt = (one: MemberInfo): boolean =>
+      !before.has(one.playerId) && one.nickname === kid.nickname && sameLook(one.avatar, kid.avatar);
+    return children().find(isIt) ?? null;
   }
 
-  return async (kid) => {
-    // a second chair for the same child would be worse than a second question
-    const there = unsure ? await look(kid) : null;
-    if (there) return there;
-    try {
-      return await post(kid);
-    } catch (error) {
-      if (!isLost(error)) throw error;
-      unsure = true;
-      const found = await look(kid).catch(() => null);
-      if (found) return found;
-      throw error;
-    }
+  return {
+    isUnsure: () => unsure,
+    async add(kid) {
+      // a second chair for the same child would be worse than a second question
+      const there = unsure ? await look(kid) : null;
+      if (there) return there;
+      try {
+        return await post(kid);
+      } catch (error) {
+        if (!isLost(error)) throw error;
+        unsure = true;
+        const found = await look(kid).catch(() => null);
+        if (found) return found;
+        throw error;
+      }
+    },
   };
 }

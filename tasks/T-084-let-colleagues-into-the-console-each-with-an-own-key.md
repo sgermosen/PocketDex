@@ -88,6 +88,9 @@ log that you build here, so both have to be right the first time.
 - [ ] A second agent has read the guard, the log-in and the locks, and has tried to get in without a code
 - [ ] `npm run check` is green, and the ten routes are gone from `npm run status -- --details`
 
+## Seen from outside
+- `apps/admin/src/lib/objectives.ts:40` still says "Raise a level N times"; the game says "Let your Brumigos grow N levels" since 03:44 UTC. Only the words
+
 ## Where it stands
 **Works:** all steps. Seen on 30 December: `test/console/`, `jobs`, `cli` on the database in memory and on PostgreSQL (82 tests on each); the page tests; the walks `team` and `firstVisit`; a whole first visit in a real browser in front of the real server (`create-admin`, own password, the QR code read from the screen, codes from an independent program, recovery codes, invite, forgotten password, a used code, a recovery code), and the pictures of it. The ten routes are not under `missing` in the status any more; they stand under `begun` until this task is done. **Missing:** somebody else who attacks it (third box below) and one visit with a real phone in the hand. **Next step:** attack `services/staff-door.ts` and the locks in `services/staff.ts`: get in without a code.
 

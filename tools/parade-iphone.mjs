@@ -50,7 +50,7 @@ function pack(app, wanted) {
     ),
     {
       cwd: join(ROOT, 'apps/mobile'),
-      env: { ...process.env, EXPO_PUBLIC_HARNESS: '1', EXPO_PUBLIC_PARADE: wanted || '.' },
+      env: { ...process.env, EXPO_NO_TELEMETRY: '1', EXPO_PUBLIC_HARNESS: '1', EXPO_PUBLIC_PARADE: wanted || '.' },
     },
   );
   const machine = process.platform === 'darwin' ? 'osx-bin' : 'linux64-bin';
