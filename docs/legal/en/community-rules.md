@@ -40,7 +40,7 @@ station of our town" is enough.
 | What happened | What we do |
 |---|---|
 | A name is not kind | We write to the grown-up and ask for a new one |
-| Unfair play | A person looks at it. We may pause trades and friends, later the account |
+| Unfair play | A person looks at it. We may pause the profile: its gifts, trades and Cheer-Offs together have to wait. Friends stay friends |
 | Somebody bothers a child | We stop the contact on the same day and inform the authorities when it is necessary |
 
 We always write to you and say why. You think we are wrong? Answer us. Somebody looks at it again and replies within 14 days.

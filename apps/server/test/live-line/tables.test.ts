@@ -431,9 +431,9 @@ describe('who may sit together', () => {
     await sitDown(a.talks[1]!, b.talks[1]!);
     const table = b.talks[1]!.heard.findLast((m) => m.t === 'party');
     const { nickname, avatar } = (await kid.ok('GET /v1/me')).me;
-    expect(table?.t === 'party' && table.members).toMatchObject([
-      { playerId: kid.id, nickname, avatar, level: 0 },
-      { playerId: other.id, level: 0 },
+    expect(table?.t === 'party' && table.members).toEqual([
+      { playerId: kid.id, nickname, avatar, host: true },
+      { playerId: other.id, nickname: expect.any(String), avatar: expect.any(Object), host: false },
     ]);
     await bye(...a.talks, ...b.talks);
   });

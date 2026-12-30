@@ -62,7 +62,7 @@ export const pairing = {
   password: {
     title: 'First your password',
     /** On the smallest phones the field and the way to a new password have to fit below it. */
-    text: 'Another grown-up sees and decides everything about the children, just like you.',
+    text: 'Another grown-up sees and decides everything about the children, like\u00a0you.',
     show: 'Show the code',
     /** The letter for whoever has forgotten it. A new password ends every session of this account. */
     sent: 'A letter is on its way to the address of your account. Its link works for one hour. Then sign in again on this phone with the new password.',

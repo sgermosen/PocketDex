@@ -6,7 +6,15 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { StageCreature, StageScene } from '../../contracts/stage.ts';
 import { SoothingGame } from '../../games/index.ts';
 import type { Room } from '../../meet/index.ts';
-import { CharmTable, FeelingQuestion, Middle, Painted, RibbonBoard, usePainted } from '../../meet/index.ts';
+import {
+  CharmTable,
+  FeelingQuestion,
+  Middle,
+  Painted,
+  RibbonBoard,
+  useModelMissing,
+  usePainted,
+} from '../../meet/index.ts';
 import { Covered } from '../../nav/Covered.tsx';
 import { useAwake, useInFront, useMusic } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
@@ -37,13 +45,15 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
   const { readAloud } = useTheme();
   const inFront = useInFront();
   const { cue } = useStageApi();
-  const missing = useStageMissing();
+  const noModel = useModelMissing(species);
+  const noPicture = useStageMissing();
+  const painted = noPicture || noModel;
   const realm = useGame((g) => g.player.realm);
   const music = useGame((g) => (g.content.realmById.get(g.player.realm)?.theme.music ?? null) as MusicId | null);
   const { helper, ageBand } = useGame((g) => g.player.profile);
 
   const [room, setRoom] = useState<Room | null>(null);
-  const moves = usePainted(room);
+  const moves = usePainted(room, painted);
   const { scene, step, go, over, guess, touched, found, soothe, seal, talk } = useMeeting(first, species, cue);
   const { beat, e } = scene;
   const mist = mistShown(scene);
@@ -63,6 +73,7 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
     creature,
     mist,
     realm,
+    painted,
     ...charm,
   };
   // the same meeting in front of the camera, until the end or until somebody closes it
@@ -145,7 +156,7 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
 
   return (
     <View style={styles.screen} pointerEvents="box-none">
-      {missing ? (
+      {painted ? (
         <Painted species={species} prismatic={e.prismatic} mist={mist} moves={moves} still={still} room={room} />
       ) : null}
       <OnStage
@@ -162,7 +173,7 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
                 door={
                   camera.open
                     ? { open: true, onPress: camera.leave }
-                    : camera.can && canWait(beat)
+                    : camera.can && canWait(beat) && !noModel
                       ? { open: false, onPress: () => void enter() }
                       : null
                 }
@@ -195,7 +206,7 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
             <Pressable
               style={styles.friend}
               // the stage knows better where its friend is, and a finger may turn the picture there
-              pointerEvents={missing ? 'auto' : 'none'}
+              pointerEvents={painted ? 'auto' : 'none'}
               onPress={touch}
               accessibilityRole="button"
               accessibilityLabel={still ? species.name : t(`encounter.hint.${species.mood}`)}

@@ -531,11 +531,11 @@ export interface QuietCircle {
 
 // ---------------------------------------------------------------- realtime
 
+/** Without a level: that one is for friends, and at this table may sit the sister of one. */
 export interface PartyMember {
   playerId: string;
   nickname: string;
   avatar: AvatarLook;
-  level: number;
   host: boolean;
 }
 

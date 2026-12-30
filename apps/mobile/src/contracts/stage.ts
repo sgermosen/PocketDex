@@ -28,8 +28,18 @@ export type StageScene =
    * keeper stands, the camera turns there.
    */
   | { kind: 'globe'; view: 'follow' | 'overview'; lookAt?: string }
-  /** One creature face to face in the scenery of its globe. mist 1 = completely covered. */
-  | { kind: 'encounter'; creature: StageCreature; mist: number; realm: RealmId; charm?: ElementId }
+  /**
+   * One creature face to face in the scenery of its globe. mist 1 = completely covered. painted = only the scenery is shown, because the
+   * screen draws the creature itself.
+   */
+  | {
+      kind: 'encounter';
+      creature: StageCreature;
+      mist: number;
+      realm: RealmId;
+      charm?: ElementId;
+      painted?: boolean;
+    }
   /** The friends in the garden, with the dream pots in front. focus = uid of a friend, or `pot-<id>`: the camera goes there. */
   | { kind: 'garden'; focus?: string }
   /** One thing on a small podium. Turn it with a finger. */

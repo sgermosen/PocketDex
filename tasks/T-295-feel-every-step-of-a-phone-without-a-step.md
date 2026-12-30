@@ -53,6 +53,10 @@ A of T-119 (`HIGH_SAMPLING_RATE_SENSORS`) disappears, because nobody needs it.
 - [ ] The finished app asks for no permission more than before (`node apps/mobile/scripts/check-privacy.mjs`, and `tools/native-privacy.mjs` in the native build)
 - [ ] A native build is green, and the finger walks with it: the metres on the globe are what was walked
 
+## Seen from outside
+**Seen from outside** (2026-12-29-a, T-099, 13:01 UTC): your native run 52754700017 is the first one with the stricter checks of the finished apps (backups, screens, encryption, the questions of the iPhone). When its step *What the finished app asks for, contains and tells the store* is red,
+that is ours and says nothing about your module: we read this log anyway and repair it at once. We start no build of our own as long as yours is under way, because a second `[native]` would end it.
+
 ## Where it stands
 **Built on 30 December 2026, 12:00 UTC, looked at and repaired at 12:20. What is missing is the native build and the finger.** A build that was sent before 12:20 has the older Kotlin and loses metres when it is busy. Next step: a commit message with `[native]`, then `npm run look -- finger`.
 

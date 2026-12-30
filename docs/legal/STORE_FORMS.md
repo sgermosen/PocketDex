@@ -122,9 +122,9 @@ Core feature: "Live map". An adult walks through their own neighbourhood and the
 
 Who: only an adult who opens the parents' area and switches it on. It is off for every child and cannot be switched on in a child's profile.
 
-When: only while the map is open on the screen. No background location.
+When: once when an adult places the globe, and during a walk while the app is open on the screen. No background location.
 
-What happens to the data: the position is used on the device and thrown away. It is not sent to us or to anybody else, not stored and not used for advertising.
+What happens to the data: the place of the globe stays in the secure storage of the phone and in no backup. Every other position is used on the device and thrown away. Nothing of it is sent to us or to anybody else, and nothing is used for advertising.
 
 Without the permission: the game counts steps instead, and the adult chooses the town from a list. Every feature stays available.
 ```

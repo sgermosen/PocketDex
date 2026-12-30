@@ -85,6 +85,12 @@ describe('the live settings', () => {
       expect(await phone.ok('PUT /admin/api/live', { body: live })).toEqual({ ...live, version: 5 });
     }));
 
+  it('take every shipped festival and every shipped offer as a change, letter by letter', async () => {
+    const { events, offers } = rawContent;
+    const { status, body } = await publish({ events: [...events], offers: [...offers] });
+    expect({ status, events: body.events, offers: body.offers }).toEqual({ status: 200, events, offers });
+  });
+
   it('are public, so they say nothing about who has changed them', async () => {
     const { version } = (await publish({ flags: { trades: false } })).body;
     const text = (await world.app.inject('/v1/live')).body;

@@ -23,7 +23,7 @@ const CAMERA: EncounterCastProps['camera'] = {
 };
 
 export function EncounterScene({ scene }: { scene: Extract<StageScene, { kind: 'encounter' }> }) {
-  const { creature, mist, charm } = scene;
+  const { creature, mist, charm, painted = false } = scene;
   const quality = useQuality();
   const realm = realmOf(scene.realm);
   const theme = themeOf(scene.realm);
@@ -41,15 +41,17 @@ export function EncounterScene({ scene }: { scene: Extract<StageScene, { kind: '
       <Weather mood={mood} shadowWidth={7} shadowMap={quality.shadowMap} />
       <Island theme={theme} id={scene.realm} shape={GROUND} horizon={9.5} />
       {realm ? <Scenery realm={realm} layout="encounter" /> : null}
-      <EncounterCast
-        creature={creature}
-        mist={mist}
-        {...(charm ? { charm } : {})}
-        height={height}
-        speed={1.15}
-        leaveTo={AWAY}
-        camera={CAMERA}
-      />
+      {painted ? null : (
+        <EncounterCast
+          creature={creature}
+          mist={mist}
+          {...(charm ? { charm } : {})}
+          height={height}
+          speed={1.15}
+          leaveTo={AWAY}
+          camera={CAMERA}
+        />
+      )}
       <Air kind={mood.air} room={[2.4, 1.5, 2]} at={[0, 1.3, -0.4]} size={0.055} amount={80} />
     </>
   );

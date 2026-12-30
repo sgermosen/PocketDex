@@ -10,13 +10,17 @@ import type { Room } from './Middle.tsx';
 /** From the cue to the second in which the Mist bursts, as on the stage. */
 const BURST_MS = 1_100;
 
-/** Moves of the painted friend. It hears whatever screens and games ask of the stage, and takes the same time for it. room = where it sits. */
-export function usePainted(room: Room | null) {
+/**
+ * Moves of the painted friend. It hears whatever screens and games ask of the stage, and takes the same time for it. room = where it sits.
+ * painted = somebody sees it. Without this word: whenever there is no 3D picture.
+ */
+export function usePainted(room: Room | null, painted?: boolean) {
   const { calm } = useTheme();
   const { width } = useWindowDimensions();
   /** Hearts come from the friend, wherever the words and buttons have pushed it. */
   const from = room ? { at: { x: width / 2, y: room.middle } } : {};
-  const missing = useStageMissing();
+  const noPicture = useStageMissing();
+  const seen = painted ?? noPicture;
   const jump = useSharedValue(0);
   const shiver = useSharedValue(0);
   const swell = useSharedValue(1);
@@ -37,7 +41,7 @@ export function usePainted(room: Room | null) {
   );
 
   useCue((cue) => {
-    if (!missing) return;
+    if (!seen) return;
     const later = (ms: number, then: () => void) => void timers.current.push(setTimeout(then, ms));
     const hop = (height: number) => {
       if (calm) return;

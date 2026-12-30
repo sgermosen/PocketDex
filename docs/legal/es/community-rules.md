@@ -41,7 +41,7 @@ estacionamiento que está detrás de la estación de nuestra ciudad».
 | Qué pasó | Qué hacemos |
 |---|---|
 | Un nombre no es amable | Escribimos a la persona adulta y le pedimos otro |
-| Juego sucio | Lo mira una persona. Podemos pausar los intercambios y las amistades, y más tarde la cuenta |
+| Juego sucio | Lo mira una persona. Podemos pausar el perfil: sus regalos, intercambios y Duelos de Ánimos en grupo tienen que esperar. Las amistades se quedan |
 | Alguien molesta a un menor | Cortamos el contacto el mismo día y avisamos a las autoridades si hace falta |
 
 Siempre te escribimos y te decimos por qué. ¿Crees que nos equivocamos? Contéstanos. Alguien lo mira otra vez y responde en 14 días.
