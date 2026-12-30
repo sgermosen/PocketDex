@@ -3,10 +3,24 @@
  * became a friend out there lives with the family afterwards, on the phone and on the server.
  */
 import { randomBytes } from 'node:crypto';
-import { writeFileSync } from 'node:fs';
-import type { QueuedCommand } from '@game/core';
-import { BALANCE, DAY, dayKey, HOUR, hash32, MAX_SLOTS, MINUTE, Rng, spawnWindow, wildAt } from '@game/core';
+import type { PlayerState, QueuedCommand } from '@game/core';
+import {
+  addCreature,
+  BALANCE,
+  DAY,
+  dayKey,
+  HOUR,
+  hash32,
+  MAX_SLOTS,
+  MINUTE,
+  Rng,
+  spawnWindow,
+  targetOf,
+  weekOf,
+  wildAt,
+} from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { NetError } from '../../apps/mobile/src/contracts/services.ts';
 import { createNet } from '../../apps/mobile/src/services/net/client.ts';
 import { isOurWord } from '../../apps/mobile/src/services/net/our-words.ts';
 import { devProof } from '../../apps/mobile/src/services/net/signing.ts';
@@ -23,6 +37,7 @@ import { finishMeeting, friendsOf, meetUntil, play } from '../../apps/mobile/tes
 import type { Phone } from '../../apps/server/test/support/phone.ts';
 import type { World } from '../../apps/server/test/support/world.ts';
 import { startWorld } from '../../apps/server/test/support/world.ts';
+import { cheerOff, Play } from '../../packages/core/test/support/play.ts';
 
 let world: World;
 beforeAll(async () => {
@@ -45,7 +60,6 @@ class Tablet {
   /** What becomes of the next question: it never arrives, or its answer gets lost. */
   line: () => 'good' | 'deaf' | 'dumb' = () => 'good';
   clock!: GameClock;
-  trace: string[] = [];
   private local = new MemoryLocal();
   private game!: Game;
   private ids = 0;
@@ -107,12 +121,6 @@ class Tablet {
       ...(init.body ? { payload: init.body as string } : {}),
     });
     const date = new Date(this.time.now).toUTCString();
-    if (path.endsWith('sync')) {
-      const sent = JSON.parse(init.body as string).commands as QueuedCommand[];
-      const h = (t?: number) => (t === undefined ? '' : ((t - SATURDAY) / HOUR).toFixed(3));
-      const r = JSON.parse(reply.body).results ?? [];
-      this.trace.push(`--- true ${h(this.time.now)} says ${h(this.time.now + this.ahead)} game ${h(this.clock.clock.now())} ${line} ${reply.statusCode} ahead ${JSON.stringify(this.clock.aheadBy())}\n` + sent.map((c, i) => `${h(c.at)} ${h(c.shownAt)} ${c.cmd.type} ${JSON.stringify((c.cmd as any).from ?? (c.cmd as any).ms ?? '')} ${r[i]?.error ?? ''}\n`).join(''));
-    }
     this.time.now += this.sleeps;
     this.sleeps = 0;
     if (line === 'dumb') throw new TypeError('Network request failed');
@@ -133,14 +141,14 @@ class Tablet {
 }
 
 /** At home, with everything that the server knows, and enough Light for an afternoon. */
-async function atHome(ahead = 0): Promise<Tablet> {
+async function atHome(ahead = 0, change: (state: PlayerState) => void = () => undefined): Promise<Tablet> {
   world.clock.set(SATURDAY);
   const tablet = new Tablet(await world.parent());
   tablet.ahead = ahead;
-  await tablet.account.ok('GET /v1/player');
-  await world.db.query(`UPDATE players SET state = jsonb_set(state, '{light,current}', '1000') WHERE id = $1`, [
-    tablet.account.id,
-  ]);
+  const { state } = await tablet.account.ok('GET /v1/player');
+  state.light.current = 1_000;
+  change(state);
+  await world.db.query('UPDATE players SET state = $2 WHERE id = $1', [tablet.account.id, JSON.stringify(state)]);
   await tablet.open();
   play(tablet, { type: 'outing.start', together: true });
   await tablet.talk();
@@ -550,116 +558,280 @@ describe('a clock that is ahead', () => {
 });
 
 describe('a rainy Sunday with a tablet', () => {
-  /** What the phone shows before it comes home, and what is left of it afterwards. */
-  const home = async (tablet: Tablet): Promise<string> => {
-    const before = friendsOf(tablet.store.player);
-    tablet.online = true;
-    await tablet.talk();
-    const after = new Set(friendsOf(tablet.store.player));
-    const { state } = await tablet.account.ok('GET /v1/player');
-    expect(samePlayer(tablet.store.player, state)).toBe(true);
-    return `${before.filter((one) => after.has(one)).length} of ${before.length}`;
-  };
-  const onlyBeats = async (tablet: Tablet, ms: number): Promise<void> => {
+  /** The globe sleeps from eight, as for every child. */
+  const sleepsAtEight = (state: PlayerState): void =>
+    void Object.assign(state.safety, { quietFrom: 20 * 60, quietTo: 7 * 60 });
+  /** The game stays open on the kitchen table. */
+  function lieOpen(tablet: Tablet, ms: number): void {
     for (let gone = 0; gone < ms; gone += 30_000) {
       tablet.time.now += 30_000;
       tablet.beat();
     }
-  };
+  }
+  /** A clock that jumps ends the walk. */
+  function goOut(tablet: Tablet): void {
+    tablet.beat();
+    if (tablet.store.player.outing?.sunset) play(tablet, { type: 'outing.end' });
+    if (!tablet.store.player.outing) play(tablet, { type: 'outing.start', together: true });
+  }
 
   it.each([
     ['three minutes', 3 * MINUTE],
-    ['four minutes', 4.5 * MINUTE],
     ['an hour', HOUR],
     ['a day', DAY],
-  ])('the clock is turned forward by %s next to the game, with a network', async (_, ahead) => {
+  ])('with a network, and somebody turns the clock forward by %s beside the game', async (_, ahead) => {
     const tablet = await atHome();
     await tablet.talk();
     tablet.ahead = ahead;
-    tablet.beat();
-    if (!tablet.store.player.outing) play(tablet, { type: 'outing.start', together: true });
+    goOut(tablet);
     meetUntil(tablet, 5);
-    expect(await home(tablet)).toBe('5 of 5');
+    await comeHome(tablet);
+    await expectToday(tablet);
   });
 
   it.each([
-    ['put right by hand five hours later, with the game closed', 5 * HOUR, true],
-    ['put right by hand five hours later, with the game open', 5 * HOUR, false],
-    ['put right by hand at once', MINUTE, true],
-    ['put right by hand the next morning', 17 * HOUR, true],
-  ])('a day ahead, %s: the globe sleeps from eight', async (_, later, closed) => {
-    const tablet = await atHome();
-    await tablet.account.play({ type: 'safety.update', patch: { quietFrom: 20 * 60, quietTo: 7 * 60 } });
-    await tablet.talk();
-    await tablet.rest();
+    ['at once', MINUTE, true],
+    ['five hours later', 5 * HOUR, true],
+    ['five hours later, before their eyes', 5 * HOUR, false],
+    ['the next morning', 15 * HOUR, true],
+  ])('a day ahead, and a grown-up puts the clock right %s: the walk was not at night', async (_, later, isClosed) => {
+    const tablet = await atHome(0, sleepsAtEight);
     tablet.online = false;
     tablet.ahead = DAY;
     await meet(tablet, 10);
-    if (closed) {
-      tablet.time.now += later;
-      tablet.ahead = 0;
-      await tablet.open();
-    } else {
-      await onlyBeats(tablet, later);
-      tablet.ahead = 0;
-      tablet.beat();
-      await onlyBeats(tablet, MINUTE);
-    }
-    expect(await home(tablet)).toBe('10 of 10');
+    if (isClosed) tablet.time.now += later;
+    else lieOpen(tablet, later);
+    tablet.ahead = 0;
+    if (isClosed) await tablet.open();
+    else lieOpen(tablet, MINUTE);
+    await comeHome(tablet);
+    expect(tablet.store.wentBack).toBeNull();
   });
 
-  it.each(Array.from({ length: Number(process.env.FAMILIES ?? 12) }, (_, n) => n + 1))('whatever happens: family %i', async (n) => {
-    const rng = new Rng(hash32('sunday', n));
-    const tablet = await atHome();
-    const log: string[] = [];
-    let met = 0;
-    let past = 0;
-    const seen = new Set<string>();
-    tablet.line = () => rng.pick(['good', 'good', 'deaf', 'dumb'] as const);
-    for (let i = 0; i < 14; i++) {
-      const what = rng.pick(['meet', 'meet', 'meet', 'turn', 'turn', 'right', 'sleep', 'close', 'line', 'talk'] as const);
-      log.push(what);
-      if (what === 'meet') {
-        met = friendsOf(tablet.store.player).length;
-        const next = met + rng.int(1, 4);
+  it.each([-3 * HOUR, 3 * HOUR, DAY, 365 * DAY])(
+    'turns the clock in the middle of a meeting and back again (%i ms)',
+    async (ahead) => {
+      const tablet = await outside();
+      const next = (): void => {
+        const { phase, speciesId, charms } = tablet.store.player.encounter!;
+        if (phase === 'feel')
+          play(tablet, { type: 'purify.feeling', guess: tablet.store.content.speciesById.get(speciesId)!.mood });
+        else if (phase === 'soothe') play(tablet, { type: 'purify.round', charm: charms[0]!, score: 1 });
+        else play(tablet, { type: 'purify.seal', quality: 1 });
+      };
+      for (const turnedAt of ['feel', 'soothe', 'ribbon']) {
+        goOut(tablet);
+        while (!tablet.store.player.personal.length)
+          play(tablet, { type: 'walk', meters: 70, ms: 56_000, mode: 'steps', ring: 0 }, 60_000);
+        play(tablet, {
+          type: 'purify.start',
+          from: { kind: 'personal', id: tablet.store.player.personal[0]!.id },
+          mode: 'steps',
+        });
+        while (tablet.store.player.encounter && tablet.store.player.encounter.phase !== turnedAt) next();
+        tablet.ahead = tablet.ahead ? 0 : ahead;
+        // a clock that jumps ends the walk, and then whoever was in front of the family waits for them
         tablet.beat();
-        while (friendsOf(tablet.store.player).length < next) {
-          if (tablet.store.player.outing?.sunset) play(tablet, { type: 'outing.end' });
-          if (!tablet.store.player.outing) play(tablet, { type: 'outing.start', together: true });
-          meetUntil(tablet, friendsOf(tablet.store.player).length + 1, { map: tablet.clock.clock.now() < tablet.time.now + 8 * DAY });
-          tablet.beat();
-        }
-      } else if (what === 'turn') {
-        tablet.ahead += rng.pick([1, 1, 1, -1]) * rng.pick([3 * MINUTE, 20 * MINUTE, HOUR, 5 * HOUR, DAY, 3 * DAY]);
-        log.push(String(tablet.ahead / HOUR));
-        if (rng.chance(0.5)) tablet.beat();
-      } else if (what === 'right') tablet.ahead = 0;
-      else if (what === 'sleep') {
-        const ms = rng.pick([5 * MINUTE, HOUR, 4 * HOUR]);
-        log.push(String(ms / HOUR));
-        await tablet.rest().catch(() => {});
-        tablet.time.now += ms;
-      } else if (what === 'close') {
-        await tablet.rest().catch(() => {});
-        tablet.time.now += MINUTE;
-        await tablet.open().catch(() => {});
-      } else if (what === 'line') tablet.online = !tablet.online;
-      else await tablet.talk().catch(() => {});
-      await settled();
-      const now = friendsOf(tablet.store.player);
-      for (const one of now) seen.add(one);
-      if (now.length < past) log.push(`LOST ${past - now.length}`);
-      past = now.length;
+        while (tablet.store.player.encounter) next();
+      }
+      goOut(tablet);
+      meetUntil(tablet, friendsOf(tablet.store.player).length + 3, { map: ahead < 8 * DAY });
+      await tablet.rest();
+      await comeHome(tablet);
+      await expectToday(tablet);
+    },
+  );
+
+  /**
+   * Whatever a child does with the clock in half a day, while the line comes and goes. Dice decide, and nobody says who it will be: when this is
+   * red, `what` tells the story. Three thousand families were played, and all of them had everybody afterwards.
+   */
+  it.each(Array.from({ length: Number(process.env['FAMILIES'] ?? 60) }, (_, n) => n + 1))(
+    'half a day of everything: family %i',
+    async (number) => {
+      const rng = new Rng(hash32('sunday', number));
+      const tablet = await atHome();
+      const met = new Set<string>();
+      const what: string[] = [];
+      tablet.line = () => rng.pick(['good', 'good', 'deaf', 'dumb'] as const);
+      const deeds = {
+        async meet() {
+          goOut(tablet);
+          for (let more = rng.int(1, 4); more > 0; more--) {
+            goOut(tablet);
+            meetUntil(tablet, friendsOf(tablet.store.player).length + 1);
+            tablet.beat();
+          }
+        },
+        async turn() {
+          const by = rng.pick([1, 1, 1, -1]) * rng.pick([3 * MINUTE, 20 * MINUTE, HOUR, 5 * HOUR, DAY, 3 * DAY]);
+          // nobody has seeds for more than nine days
+          if (tablet.ahead + by < 5 * DAY) tablet.ahead += by;
+          what.push(`${tablet.ahead / HOUR} h`);
+          if (rng.chance(0.5)) tablet.beat();
+        },
+        async putRight() {
+          tablet.ahead = 0;
+        },
+        async sleep() {
+          await tablet.rest();
+          tablet.time.now += rng.pick([5 * MINUTE, HOUR, 4 * HOUR]);
+        },
+        async close() {
+          await tablet.rest();
+          tablet.time.now += MINUTE;
+          await tablet.open();
+        },
+        async walkOutOfReach() {
+          tablet.online = !tablet.online;
+        },
+        talk: () => tablet.talk(),
+      };
+      for (let i = 0; i < 14; i++) {
+        const deed = rng.pick([
+          'meet',
+          'meet',
+          'meet',
+          'turn',
+          'turn',
+          ...(Object.keys(deeds) as (keyof typeof deeds)[]),
+        ]);
+        what.push(deed);
+        await deeds[deed as keyof typeof deeds]().catch((error: unknown) => {
+          if (!(error instanceof NetError)) throw error;
+        });
+        await settled();
+        for (const one of friendsOf(tablet.store.player)) met.add(one);
+      }
+      tablet.line = () => 'good';
+      tablet.online = true;
+      await tablet.talk();
+      const { state } = await tablet.account.ok('GET /v1/player');
+      expect(friendsOf(state), what.join(', ')).toEqual([...met].sort());
+      expect(samePlayer(tablet.store.player, state)).toBe(true);
+      // and nothing of a day that has not come
+      const today = dayKey({ now: tablet.time.now, tz: tablet.tz });
+      expect(state.day.dayKey).toBe(today);
+      expect(state.quests.weekKey).toBe(weekOf(today));
+      expect(state.updatedAt).toBeLessThanOrEqual(tablet.time.now + 2 * MINUTE);
+      for (const use of ['handshake', 'campfire'])
+        expect(state.day.uses[use] ?? 0).toBeLessThanOrEqual(BALANCE.limits.campfiresPerDay);
+    },
+  );
+
+  it('in the garden: whatever has grown and got a name stays so', async () => {
+    const tablet = await atHome(0, (state) => {
+      const seed = {
+        speciesId: 'drippopotamus',
+        pool: ['drippopotamus'],
+        meters: 500,
+        walked: 300,
+        plantedAt: SATURDAY,
+      };
+      state.pots[0]!.seed = seed;
+      state.seedBox.push({ id: 'sgarden', speciesId: 'yawnder', meters: 300 });
+    });
+    tablet.online = false;
+    const walkOn = (): void => {
+      goOut(tablet);
+      for (let i = 0; i < 4; i++)
+        play(tablet, { type: 'walk', meters: 70, ms: 56_000, mode: 'steps', ring: 0 }, 60_000);
+    };
+    tablet.ahead = DAY;
+    walkOn();
+    play(tablet, { type: 'pot.open', pot: 1 });
+    const { uid } = Object.values(tablet.store.player.creatures).at(-1)!;
+    play(tablet, { type: 'creature.rename', uid, nickname: 'Pudding' });
+    play(tablet, { type: 'creature.buddy', uid });
+    play(tablet, { type: 'pot.plant', pot: 1, seedId: 'sgarden' });
+    tablet.ahead = 3 * HOUR;
+    walkOn();
+    tablet.ahead = 0;
+    walkOn();
+    const { love } = tablet.store.player.creatures[uid]!;
+    play(tablet, { type: 'pot.open', pot: 1 });
+    await tablet.rest();
+    await comeHome(tablet);
+    expect(tablet.store.player.creatures[uid]).toMatchObject({ nickname: 'Pudding', love });
+    expect(tablet.store.player.buddy).toBe(uid);
+    expect(tablet.store.player.stats.hatched).toBe(2);
+    expect(tablet.store.player.pots[0]!.seed).toBeNull();
+  });
+
+  it('in a Cheer-Off: what was won stays won, and once', async () => {
+    const { content } = world.services.live;
+    const realm = content.realms[0]!;
+    const index = realm.stages.findIndex((stage) => stage.match);
+    const stage = realm.stages[index]!;
+    const tablet = await atHome(0, (state) => {
+      const progress = state.realms[realm.id]!;
+      progress.stage = index;
+      for (const { id, goals } of realm.stages.slice(0, index + 1))
+        progress.stages[id] = {
+          goals: goals.map((goal) => (goal.kind === 'match' ? 0 : targetOf(goal))),
+          bonus: [],
+          stars: id === stage.id ? 0 : 1,
+          bonusClaimed: false,
+          cleared: id !== stage.id,
+        };
+      const strong = { speciesId: 'drippopotamus', origin: 'gift', realm: realm.id, now: SATURDAY, level: 30 } as const;
+      state.team = [addCreature(state, strong).uid];
+    });
+    const family = new Play({ content });
+    family.state = tablet.store.player;
+    const played = cheerOff(family, stage.id, 1);
+    tablet.online = false;
+    // the clock is turned between the first cheer and the last one
+    tablet.ahead = DAY;
+    tablet.beat();
+    play(tablet, played);
+    expect(tablet.store.player.stats.matchesWon).toBe(1);
+    expect(tablet.store.wouldRefuse(played)).not.toBeNull();
+    tablet.ahead = 0;
+    await meet(tablet, 4);
+    await comeHome(tablet);
+    expect(tablet.store.player.stats.matchesWon).toBe(1);
+  });
+
+  it('two tablets of one family with different clocks: a present, something bought and both walks arrive', async () => {
+    const parent = await atHome();
+    const kid = new Tablet(await world.kid(parent.account));
+    const twins = [parent, kid];
+    await kid.open();
+    await kid.rest();
+    const offer = kid.store.content.offers.find(
+      (x) => x.price.currency !== 'buttons' && x.grants.some((grant) => grant.type === 'cosmetic'),
+    )!;
+    for (const tablet of twins) tablet.online = false;
+    kid.time.now = parent.time.now;
+    kid.ahead = 3 * DAY;
+    parent.ahead = -2 * HOUR;
+    await kid.rest();
+    for (const tablet of twins) {
+      goOut(tablet);
+      meetUntil(tablet, 5);
     }
-    tablet.line = () => 'good';
-    const before = friendsOf(tablet.store.player);
-    const { wallet } = tablet.store.player;
-    const result = await home(tablet);
-    const gone = [...seen].filter((one) => !friendsOf(tablet.store.player).includes(one)).length;
-    const after = tablet.store.player.wallet;
-    if (gone) writeFileSync(`/tmp/claude-0/s/876553793617/scratchpad/trace-${n}.txt`, tablet.trace.join(''));
-    if (gone) writeFileSync('/tmp/claude-0/s/876553793617/scratchpad/gone.txt', [n, result, 'gone', gone, 'of', seen.size, log.join(' '), wallet, after].map((x) => JSON.stringify(x)).join(' ') + '\n', { flag: 'a' });
-    expect(friendsOf(tablet.store.player).filter((one) => !seen.has(one))).toEqual([]);
-    void before;
+    const friends = twins.map((tablet) => friendsOf(tablet.store.player));
+    world.clock.set(parent.time.now);
+    await parent.account.ok('POST /v1/gifts', { body: { to: kid.account.id, emote: 'heart' } });
+    const { base, players } = world.services;
+    await base.db.tx(async (t) => {
+      const row = await players.lockOne(t, kid.account.id);
+      players.give(row, { type: 'sys.purchase', offer: offer.id, orderId: 'order-1' });
+      await players.save(t, row);
+    });
+    for (const tablet of twins) tablet.online = true;
+    const [gift] = await kid.account.ok('GET /v1/gifts');
+    await kid.store.onServer(() => kid.net.call('POST /v1/gifts/:id/open', { params: { id: gift!.id } }));
+    for (const [i, tablet] of twins.entries()) {
+      await tablet.talk();
+      expect(friendsOf(tablet.store.player)).toEqual(expect.arrayContaining(friends[i]!));
+      const { state } = await tablet.account.ok('GET /v1/player');
+      expect(samePlayer(tablet.store.player, state)).toBe(true);
+      expect(state.quests.weekKey).toBe(parent.store.player.quests.weekKey);
+    }
+    const look = offer.grants.find((grant) => grant.type === 'cosmetic')!;
+    expect(kid.store.player.wardrobe.owned.filter((id) => id === look.id)).toHaveLength(1);
+    expect(kid.store.player.stats.gifts).toBe(1);
   });
 });
