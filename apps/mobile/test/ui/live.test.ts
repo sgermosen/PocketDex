@@ -47,6 +47,7 @@ vi.mock('../../src/ui/surfaces/room.ts', () => ({
 function draw(text: string | null, how?: How): How | 'none' {
   memory.at = 0;
   memory.effects = [];
+  // biome-ignore lint/correctness/useHookAtTopLevel: every call of draw() is one picture of the same component
   const region = useLive(text, how);
   for (const effect of memory.effects) effect();
   return region;
@@ -75,7 +76,10 @@ describe('an iPhone', () => {
   });
 
   it('hears the same reason again when it was gone in between', () => {
-    for (const text of [null, 'Too short', null, 'Too short']) draw(text);
+    draw(null);
+    draw('Too short');
+    draw(null);
+    draw('Too short');
     expect(phone.said).toEqual(['Too short', 'Too short']);
   });
 

@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 12:47
 by: 2026-12-30-a
 needs: [T-021, T-031]
-files: [apps/mobile/src/stage/flat/ (new), apps/mobile/src/stage/globe/use-map.ts (new), apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/ar/TableGlobe.tsx, apps/mobile/src/stage/globe/Wild.tsx, apps/mobile/src/stage/globe/view.ts, apps/mobile/src/nav/Backdrop.tsx, apps/mobile/src/features/globe/GlobeScreen.tsx, apps/mobile/src/fx/painting.ts (new), apps/mobile/src/fx/RoundGlass.tsx (new), apps/mobile/src/features/place-globe/Glass.tsx, apps/mobile/src/features/place-globe/painter.ts, apps/mobile/src/features/place-globe/use-streets.ts, packages/globe/src/models/flat.ts (new), packages/globe/src/index.ts, packages/globe/test/flat.test.ts (new), apps/mobile/test/stage/flat.test.ts (new), e2e/flat-globe.spec.ts (new)]
+files: [apps/mobile/src/stage/flat/ (new), apps/mobile/src/stage/globe/use-map.ts (new), apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/ar/TableGlobe.tsx, apps/mobile/src/stage/globe/Wild.tsx, apps/mobile/src/stage/globe/view.ts, apps/mobile/src/nav/Backdrop.tsx, apps/mobile/src/features/globe/GlobeScreen.tsx, apps/mobile/src/fx/painting.ts (new), apps/mobile/src/fx/RoundGlass.tsx (new), apps/mobile/src/features/place-globe/Glass.tsx, apps/mobile/src/features/place-globe/painter.ts, apps/mobile/src/features/place-globe/use-streets.ts, packages/globe/src/models/flat.ts (new), packages/globe/src/index.ts, packages/globe/test/flat.test.ts (new), apps/mobile/test/stage/flat.test.ts (new), apps/mobile/test/stage/flat-order.test.ts (new), apps/mobile/src/debug/parade.ts, e2e/flat-globe.spec.ts (new)]
 verify: npx vitest run --project mobile stage/flat && npm run e2e -- flat-globe
 parts: []
 ---
@@ -74,9 +74,9 @@ neighbourhood as a flat picture of cut felt behind the screens. Everything on it
 - The other scenes (encounter, garden, match) stay as they are: their screens draw their subject with `useStageMissing()`
 
 ## Done when
-- [ ] `flat.test.ts`: there and back again (`toMap(toScreen(p)) = p`) for both views; north is up; on 320 and 820 points a creature at 85 m to the side is on the screen; `cut` keeps a road that only crosses the square and drops one far away; `flatTap` with two close together, with a heap of snow, on the bare ground
-- [ ] e2e `flat-globe`: `g.call('snoozle')`, then a mouse click on the drawing says hello, the same as the button; a click on a well opens it; in stroll mode a click on the ground starts walking; a click on the lantern asks whether to go home
-- [ ] Pictures at `small`, `phone` and `tablet`: asleep; walking on the meadow; walking in the invented town of the tests (`await g.place(400)`); a heap of snow in the globe `snowdrift-lane` (rule
+- [x] `flat.test.ts`: there and back again (`toMap(toScreen(p)) = p`) for both views; north is up; on 320 and 820 points a creature at 85 m to the side is on the screen; `cut` keeps a road that only crosses the square and drops one far away; `flatTap` with two close together, with a heap of snow, on the bare ground
+- [x] e2e `flat-globe`: `g.call('snoozle')`, then a mouse click on the drawing says hello, the same as the button; a click on a well opens it; in stroll mode a click on the ground starts walking; a click on the lantern asks whether to go home
+- [x] Pictures at `small`, `phone` and `tablet`: asleep; walking on the meadow; walking in the invented town of the tests (`await g.place(400)`); a heap of snow in the globe `snowdrift-lane` (rule
       `snowfall`; the test sets `realm` and `realms['snowdrift-lane'].unlocked` of a guest in `g.stores.game`). Looked at
 - [ ] `npm run e2e -- globe` and `-- outing` are still green, and do not need noticeably longer than before
 - [ ] `npm run check` is green
@@ -87,14 +87,20 @@ neighbourhood as a flat picture of cut felt behind the screens. Everything on it
   *Failed to set an indexed property [0] on 'CSSStyleDeclaration'*, and then *The flat globe broke: TypeError*. Way out: `StyleSheet.flatten([...])`. All other canvases of the app get one plain object. Seen in `e2e/pairing.spec.ts` with the state of 13:01. → Repaired by 13:10, thank you
 
 ## Where it stands
-Built, and since 13:05 UTC in the browser for the first time. All small moves (`use-map.ts`, `PEEK_M`, `instead`) are done.
+Built, green and looked at (14:10 UTC). Somebody who did not build it plays it next.
 
-- `packages/globe/src/models/flat.ts`: the pattern of each realm as flat pieces, the same as on the 3D ground (`theme.floor`), and the trees
-- `apps/mobile/src/stage/flat/`: `flat.ts` (view, cut, finger), `things.ts` (who stands where), `ground.ts` (the painter), `place.ts` (what moves), `FlatGlobe.tsx`, `Ball.tsx` (glass and foot while asleep), `Thing.tsx`, `Keeper.tsx`
-- `fx/painting.ts` and `fx/RoundGlass.tsx` belong to this picture and to the map of the grown-ups (`features/place-globe`)
+**What works.** On a phone without the 3D picture the walk is a map of cut felt in the ground of its realm, and everything on it answers a finger like the 3D globe. Asleep it lies in the hand as a glass globe on a wooden foot, dark but for the lantern of home.
+- `packages/globe/src/models/flat.ts`: the pattern of each realm (`theme.floor`) as flat pieces, and the trees
+- `apps/mobile/src/stage/flat/`: `flat.ts` (view, cut, finger), `things.ts` (who stands where), `ground.ts` (the painter), `order.ts` (first a sketch, then the whole picture), `place.ts` (what moves), `FlatGlobe.tsx`, `Ball.tsx` (glass and foot), `Thing.tsx`, `Keeper.tsx`
+- `fx/painting.ts` and `fx/RoundGlass.tsx` belong to this picture and to the map of the grown-ups (`features/place-globe`, its 18 browser tests are green)
+- `npm run e2e -- flat-globe` 8 of 8, `-- globe outing` (that is also `globe-near`, `place-globe`) all green. The 33 tests of `globe`, `globe-near` and `outing` took 349 s instead of 301 s in the complete run of the morning: 1.5 s for each, on two different machines
 
-Next: look at the pictures of `npm run e2e -- flat-globe`, repair what they show, then `-- globe`, `-- outing`, `-- place-globe`, and `npm run look -- phone -g "without 3D: globe-walk|globe-evening"`.
+**Other than in the steps, and why** (reasons in the journal of 2026-12-30-a): the ground is one picture that is moved, not paths that are drawn; it has the pattern, houses and trees of the realm; drawings make room for each other, for the keeper and its buddy, and the finger means where they are drawn;
+the night of the sleeping globe has a light around the lantern instead of one even colour; on the lowest phones the keeper stands in the middle of what is really free, not of the quarter that `freeArea` promises.
 
-**Seen from outside (2026-12-30-a, 13:09 UTC): the flat globe broke in the browser, in every test without the 3D picture** (`e2e/globe.spec.ts`, *waits for somebody who is riding*): "The flat globe broke: TypeError: Failed to set an indexed property [0] on 'CSSStyleDeclaration'". The `Canvas` of Skia spreads
-its style in a browser (`Platform.web.js`), so a list of styles becomes the keys 0 and 1. Repaired in `FlatGlobe.tsx` with `StyleSheet.flatten`; every other `Canvas` of the app gets one object, too. Please look at the console in your own first run: `game.trouble` shows such things.
-**Also from outside (13:21 UTC): the fast check of everybody is red with it.** `apps/mobile/test/ui/gestures.test.ts` wants to know for every gesture the way of somebody who cannot do it: `'stage/flat/FlatGlobe.tsx'` is missing in its list `WAYS`. *Go there* (`testID="go-there"` in `GlobeScreen.tsx`) is that way for the stroll, as for `stage/Fingers.tsx`.
+**What is missing.**
+- `npm run check` as a whole was not run here (types, biome and the unit tests of these folders are green)
+- Two that wait very close to each other **and** to the keeper can still overlap by half: `besideKeeper` moves each one alone
+- @PHONE@
+
+**What to look at first:** `.shots/flat-globe/meadow.en.png`, `town.en.png`, `asleep.en.png`, `snow.tablet.en.png`. Then attack: walk fast from the sofa for a kilometre on a slow phone, move the globe while the ground is being painted, turn a tablet, and switch the profile.

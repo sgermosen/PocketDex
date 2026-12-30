@@ -12,7 +12,7 @@ interface OtherWay {
   how: string;
   /** Where it is, and a piece of the code that must be there. */
   file: string;
-  has: string;
+  has: string | RegExp;
 }
 const WAYS: Record<string, OtherWay> = {
   'ui/controls/Slider.tsx': {
@@ -44,7 +44,7 @@ const WAYS: Record<string, OtherWay> = {
   'features/friends/Parcel.tsx': {
     how: 'a touch pushes the parcel',
     file: 'features/friends/Parcel.tsx',
-    has: 'push',
+    has: /doubleTap\(push\)|onAccessibilityAction=\{push\}/,
   },
   'features/photo/Window.tsx': {
     how: 'a sticker is laid on by a touch; a button makes it larger and takes it off',
@@ -104,10 +104,9 @@ it('answers to the double tap of both readers: Android tells it in another way t
     .filter((file) => file !== 'ui/double-tap.ts' && !(file in WAITS))
     .filter((file) => /onAccessibilityTap|name: 'activate'/.test(readFileSync(resolve(SOURCE, file), 'utf8')));
   expect(halves, 'one of the two readers can do nothing there').toEqual([]);
-  // whatever follows a finger is a gesture or a responder: a slider, two thumbs, the grip of a sheet
   for (const file of ['ui/surfaces/Sheet.tsx', 'ui/game/ThumbPad.tsx', 'features/photo/Window.tsx'])
     expect(readFileSync(resolve(SOURCE, file), 'utf8'), file).toContain('{...doubleTap(');
 });
 
 for (const [file, { how, file: where, has }] of Object.entries(WAYS))
-  it(`${file}: ${how}`, () => expect(readFileSync(resolve(SOURCE, where), 'utf8')).toContain(has));
+  it(`${file}: ${how}`, () => expect(readFileSync(resolve(SOURCE, where), 'utf8')).toMatch(has));

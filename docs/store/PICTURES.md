@@ -71,7 +71,8 @@ pictures are pictures of the app. That needs no Mac, runs everywhere and speaks 
 
 **Picture 6 is a photo of a real kitchen**, because augmented reality without a real room would be a lie. Take it with a real phone, daylight, tidy table, nothing private
 or branded in view, take the screenshot upright with the phone itself, **cut the strip with clock and battery away**, and put it into `.data/store/kitchen.png` (or `kitchen.es.png` for the
-Spanish set: words of the app are part of it; `.jpg` is as good). `npm run store:pictures -- -g 6` puts the line above it, and shows it whole in every shape. Until then it writes
+Spanish set: words of the app are part of it; `.jpg` is as good). Whoever has an iPad takes another one with it: `kitchen.ipad.png`,
+otherwise the photo of the phone stands there with a soft edge on both sides. `npm run store:pictures -- -g 6` puts the line above it, and shows it whole in every shape. Until then it writes
 `6-is-missing.png` and says so.
 
 ### For the testers of Apple

@@ -95,6 +95,18 @@ it.each(languages)('the rule at the street says what nobody does, not only a pro
   expect(part(`legal/${language}/before-the-first-walk.md`, /^\| \*\*2\..*$/)).toMatch(WORDS[language]!.street);
 });
 
+it('the map is repaired as often as whoever makes it says, and a dangerous place leaves the game within a day', () => {
+  const said = part('legal/SAFETY_CONCEPT.md', /^7\. \*\*When the map is wrong(?:.*\n)+?(?=\n)/);
+  const done = part('../infra/README.md', /^## A wrong or dangerous place on the map\n(?:.*\n)+?(?=## )/);
+  for (const text of [said, done]) {
+    expect(text).toMatch(/within a day/);
+    expect(text).toMatch(/half (?:a )?year/);
+  }
+  // the page behind the link knows the way by hand as well
+  expect(said).toMatch(/by hand within days/);
+  expect(done).toMatch(/does it have to be sooner\?/);
+});
+
 it('a child has the same play name on the first picture in every language', () => {
   const badge = /badge that says "([^"]+)"/.exec(read('legal/en/privacy-for-children.md'))![1]!;
   for (const language of languages)
