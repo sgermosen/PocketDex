@@ -21,8 +21,7 @@ export function afterFitting(pixels: number, density: number): number {
 }
 
 /** Android rounds letters up to whole pixels (TextAttributeProps.kt). */
-export const pixelsOf = (size: number, density: number): number =>
-  Math.ceil(Math.fround(Math.fround(size) * density));
+export const pixelsOf = (size: number, density: number): number => Math.ceil(Math.fround(Math.fround(size) * density));
 
 /** Farther away than this nobody looks: that happens only to letters that are too small for anybody to read. */
 const FAR = 6;
