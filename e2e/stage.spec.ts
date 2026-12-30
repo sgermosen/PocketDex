@@ -74,6 +74,8 @@ test('globe-water: a real town has people beside its river, and nobody at the ed
     if (!best) throw new Error('the town of the tests has no river');
     world.setState({ pos: best });
     await g.move('steps');
+    // a few steps to the north, so that the eyes look over the water
+    await g.walk(5, 0);
     g.scene({ kind: 'globe', view: 'follow' });
   });
   expect(await game.do((g) => g.stage(40_000))).toBe(true);
