@@ -156,7 +156,7 @@ export class PretendServer {
     let replace = rev !== this.rev;
     let fresh = false;
     const content = contentWith(this.live);
-    const results = commands.map(({ id, at, tz, cmd }): Outcome => {
+    const results = commands.map(({ id, at, tz, cmd, shownAt = at }): Outcome => {
       const earlier = this.known.get(id);
       if (earlier) return earlier;
       fresh = true;
@@ -170,7 +170,7 @@ export class PretendServer {
         if (cmd.type === 'purify.start' && !tooFast) this.guard.meets--;
         const result = tooFast
           ? ({ ok: false, error: 'notReady' } as const)
-          : execute(this.state, cmd, { now, tz, content, parent: this.parent });
+          : execute(this.state, cmd, { now, tz, content, shownAt, parent: this.parent });
         if (result.ok) this.state = result.state;
         else error = result.error;
       }

@@ -48,6 +48,11 @@ door to the edge, two or three things that exist only in this globe. A child wan
 - [x] It stays fluent: the numbers of the picture per second and triangles before and after stand here
 - [ ] Somebody who did not build it has looked at the pictures
 
+**Seen from outside** (2026-12-30-a, T-280, 11:55 UTC). Two things in files of yours, found while the ground of the globes was built, nothing changed there:
+- `Piece` in `stage/globe/MapLayer.tsx` shows the old and the new version of a square of the map together until the new one is ready. Both lie at the same height, so grass and water flicker in stripes for that moment (seen once in `globe-water` on a slow machine, gone in the next run). The old one could stay a few centimetres lower as soon as
+  a new one is on its way. With a quilt it happens a little more often: its thread is sewn only within 75 m, so a close square is drawn again after about 50 m
+- `stroll` in `e2e/stage.spec.ts` sets a scene that does not know the panels, so the keeper stands behind the card in `globe-walk.en.png`. `g.nav.reset('globe')`, as `goForAWalk` in `debug/parade.ts` does it, shows what a child sees
+
 ## Where it stands
 **The fresh eyes** (somebody who did not build it, page 2026-12-29-a) are at work since 11:05 UTC, 30 December. Pictures and films of the builder are good; what they found by reading and by counting, and repair now:
 1. *Two fingers can come so close that the little world turns into mist* on tablets of 4:3 and on phones that fold (zoom 0.3 is 1.16 to 1.67 radii there, the little world stands whole from 1.7 on). On phones it never happens

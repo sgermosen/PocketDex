@@ -280,6 +280,45 @@ describe('a walk without network', () => {
     expect(phone.clock.clock.now()).toBe(phone.time.now);
   });
 
+  it.each([3 * HOUR, DAY])('brings fifteen friends home when the clock was ahead (%i ms)', async (ahead) => {
+    const phone = await outside();
+    phone.ahead = ahead;
+    phone.run({ type: 'tick', activeMs: 0 });
+    if (!phone.player.outing) phone.run({ type: 'outing.start', together: true });
+    await meet(phone, 15);
+    const friends = friendsOf(phone.player);
+    const made = await waiting(phone);
+    await comeHome(phone);
+    expect(friendsOf(phone.server.state)).toEqual(friends);
+    expect(phone.store.wentBack).toBeNull();
+    // exactly as much as the server has put the clock back, and the phone says what it had shown
+    const sent = phone.server.requests.flatMap((r) => (r.body as SyncRequest)?.commands ?? []).slice(-made.length);
+    expect(sent.map((c) => [c.at, c.shownAt])).toEqual(made.map((c) => [c.at - ahead, c.at]));
+  });
+
+  it('says it when somebody cannot come home', async () => {
+    const phone = await outside();
+    phone.ahead = DAY;
+    phone.run({ type: 'tick', activeMs: 0 });
+    if (!phone.player.outing) phone.run({ type: 'outing.start', together: true });
+    await meet(phone, 3);
+    const met = Object.values(phone.player.creatures).map((one) => one.speciesId);
+    // on another phone they have played already as long as a day has
+    phone.server.change((state) => ({
+      ...state,
+      safety: { ...state.safety, dailyMinutes: 15 },
+      day: { ...state.day, activeMs: 15 * MINUTE },
+    }));
+    await comeHome(phone);
+    expect(friendsOf(phone.player)).toEqual([]);
+    expect(phone.store.wentBack).toEqual({ species: expect.arrayContaining(met), clock: true });
+    expect(phone.store.wentBack!.species).toHaveLength(3);
+    // said once: the next letter is about something else
+    phone.run({ type: 'flag', key: 'onboarded', value: 1 });
+    await phone.time.pass(5_000);
+    expect(phone.store.wentBack).toBeNull();
+  });
+
   it('moves nothing when somebody has put a clock right that the phone knew to be wrong', async () => {
     const phone = await outside();
     phone.server.online = true;

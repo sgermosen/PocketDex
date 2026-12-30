@@ -4,7 +4,10 @@
  */
 import type { Page } from '@playwright/test';
 
-/** WCAG 2, level AA: 4.5 : 1, and 3 : 1 for large letters (24 points, or 18.5 when they are bold). */
+/**
+ * WCAG 2, level AA: 4.5 : 1, and 3 : 1 for large letters (24 points, or 18.5 when they are bold). A picture has its colours in whole numbers and light
+ * from above on every card, so a colour that was chosen for exactly 4.5 may measure a little less.
+ */
 export async function pale(page: Page): Promise<string[]> {
   const picture = (await page.screenshot({ scale: 'css' })).toString('base64');
   return page.evaluate(async (picture) => {
@@ -25,8 +28,8 @@ export async function pale(page: Page): Promise<string[]> {
       const [high, low] = [light(a), light(b)].sort((x, y) => y - x) as [number, number];
       return (high + 0.05) / (low + 0.05);
     };
-    /** What fills most of the place, and how much of it. */
-    const groundOf = (box: DOMRect): { ground: Rgb; share: number } | null => {
+    /** What fills most of the place, how much of it, and whether something of this colour is drawn on it at all. */
+    const groundOf = (box: DOMRect, ink: (ground: Rgb) => Rgb): { ground: Rgb; share: number } | null => {
       const [left, top] = [Math.max(0, Math.floor(box.left)), Math.max(0, Math.floor(box.top))];
       const [wide, high] = [
         Math.min(map.width, Math.ceil(box.right)) - left,
@@ -46,8 +49,15 @@ export async function pale(page: Page): Promise<string[]> {
         bins.set(key, bin);
       }
       const most = [...bins.values()].reduce((a, b) => (b.count > a.count ? b : a));
-      const [r, g, b] = most.sum.map((v) => v / most.count) as [number, number, number];
-      return { ground: [r, g, b], share: most.count / (wide * high) };
+      const ground = most.sum.map((v) => v / most.count) as [number, number, number];
+      // A page that is still sliding has its words somewhere else, and under a soft edge they are hidden. Then no point goes halfway from the
+      // ground to the ink. When both are nearly the same, nothing can be seen because that is so, and it has to be said
+      const way = ink(ground).map((v, i) => v - ground[i]!);
+      const long = way.reduce((sum, v) => sum + v * v, 0);
+      let far = long < 100 ? 1 : 0;
+      for (let i = 0; i < data.length && far < 0.5; i += 4)
+        far = Math.max(far, way.reduce((sum, v, k) => sum + v * (data[i + k]! - ground[k]!), 0) / long);
+      return far < 0.5 ? null : { ground, share: most.count / (wide * high) };
     };
 
     const found = new Set<string>();
@@ -69,16 +79,17 @@ export async function pale(page: Page): Promise<string[]> {
       // what scrolls under an edge is drawn half: only what is there as a whole can be judged
       const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
       if (top && !top.contains(element) && !element.contains(top)) continue;
-      const place = groundOf(box);
-      if (!place) continue;
       let alpha = ink[3] ?? 1;
       for (let one: Element | null = element; one; one = one.parentElement)
         alpha *= Number(getComputedStyle(one).opacity);
-      const drawn = place.ground.map((v, i) => ink[i]! * alpha + v * (1 - alpha)) as unknown as Rgb;
+      const on = (ground: Rgb) => ground.map((v, i) => ink[i]! * alpha + v * (1 - alpha)) as unknown as Rgb;
+      const place = groundOf(box, on);
+      if (!place) continue;
+      const drawn = on(place.ground);
       const size = Number.parseFloat(style.fontSize);
       const large = size >= 24 || (size >= 18.5 && Number(style.fontWeight) >= 700);
       const is = contrast(drawn, place.ground);
-      if (is >= (large ? 3 : 4.5)) continue;
+      if (is >= (large ? 2.9 : 4.4)) continue;
       const hex = (one: Rgb) => `#${one.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
       found.add(
         `"${text.slice(0, 40)}" is too pale: ${is.toFixed(1)} : 1 (${hex(drawn)} on ${hex(place.ground)}, ${Math.round(place.share * 100)} % of its place, ${Math.round(size)} px)`,

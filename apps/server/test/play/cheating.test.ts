@@ -256,10 +256,7 @@ describe('a clock that was ahead, as somebody says', () => {
     expect(await send(phone, phone.queue([tick, start, first!]))).toEqual([undefined, undefined, 'alreadyClaimed']);
   });
 
-  it('brings no present of a day twice, however often it says that another day has come', async () => {
-    const phone = await walker();
-    await world.db.query(`UPDATE players SET state = jsonb_set(state, '{passDays}', '3') WHERE id = $1`, [phone.id]);
-    const before = (await load(phone)).state;
+  it('brings nothing that an honest family has not, however often it says that another day has come', async () => {
     const { campfiresPerDay } = BALANCE.limits;
     const outing: Command[] = [
       { type: 'outing.end' },
@@ -267,18 +264,36 @@ describe('a clock that was ahead, as somebody says', () => {
       walk(300, 5 * MINUTE),
       { type: 'tick', activeMs: 0 },
     ];
-    for (let day = 0; day < campfiresPerDay + 4; day++) {
-      world.clock.advance(10 * MINUTE);
-      await send(phone, shown(phone.queue(outing), day * DAY));
-    }
-    const { state } = await load(phone);
-    expect(state.day.dayKey).toBe(before.day.dayKey);
-    expect(state.day.uses).toMatchObject({ handshake: campfiresPerDay, campfire: campfiresPerDay });
-    expect(state.quests.weekKey).toBe(before.quests.weekKey);
-    expect(Object.keys(state.quests.events)).toEqual(Object.keys(before.quests.events));
-    expect(state.bag).toEqual(before.bag);
+    const phone = await walker();
+    await world.db.query(`UPDATE players SET state = jsonb_set(state, '{passDays}', '3') WHERE id = $1`, [phone.id]);
+    const [before] = await world.db.query<{ state: object; guard: object }>(
+      'SELECT state, guard FROM players WHERE id = $1',
+      [phone.id],
+    );
+    const begin = world.clock.now();
+    /** The same afternoon of the same family once more. */
+    const play = async (aheadBy: number) => {
+      world.clock.set(begin);
+      await world.db.query('UPDATE players SET state = $2, guard = $3 WHERE id = $1', [
+        phone.id,
+        JSON.stringify(before!.state),
+        JSON.stringify(before!.guard),
+      ]);
+      for (let time = 0; time < campfiresPerDay + 4; time++) {
+        world.clock.advance(10 * MINUTE);
+        const queue = phone.queue(outing);
+        await send(phone, aheadBy ? shown(queue, time * aheadBy) : queue);
+      }
+      const { day, wallet, bag, light, quests, passDays, xp, level, stats, trail } = (await load(phone)).state;
+      return { day, wallet, bag, light, xp, level, stats, trail, passDays, week: quests.weekKey, page: quests.page };
+    };
+    const honest = await play(0);
+    expect(honest.day.uses).toMatchObject({ handshake: campfiresPerDay, campfire: campfiresPerDay });
     // the days of a pass are only used up by days that are there
-    expect(state.passDays).toBe(2);
+    expect(honest.passDays).toBe(2);
+    expect(await play(0)).toEqual(honest);
+    expect(await play(HOUR)).toEqual(honest);
+    expect(await play(DAY)).toEqual(honest);
   });
 });
 
