@@ -243,18 +243,122 @@ test.describe('garden', () => {
       ...(['shop', 'wardrobe', 'photo'] as const).map((to) => ({ on: 'door' as const, to })),
       { on: 'ground' },
     ];
+    // friends answer with their voice, things sound like every button, and all of it can be felt
+    const answers = wanted.filter(({ on }) => on !== 'ground');
+    const heard = answers.map(({ on }) => (on === 'creature' ? 'voice-happy' : 'ui-tap'));
+    const now = () => game.do((g) => [g.touched(), g.diary().sounds, g.diary().haptics] as const);
     // friends walk about: when one of them has just left, or stands in front of a door, all of it again
     await expect(async () => {
-      const [things, before] = await game.do((g) => [g.touchables(), g.touched().length] as const);
+      const things = await game.do((g) => g.touchables());
+      const [touched, sounds, felt] = (await now()).map(({ length }) => length);
       for (const tap of wanted) {
         const thing = things.find((one) => JSON.stringify(one.tap) === JSON.stringify(tap));
         // nobody ever stands in front of the pots
         await game.page.mouse.click(thing?.x ?? 120, thing?.y ?? 330);
       }
       await expect
-        .poll(() => game.do((g, n) => g.touched().slice(n), before), { timeout: 10_000 * PATIENCE })
+        .poll(async () => (await now())[0].slice(touched), { timeout: 10_000 * PATIENCE })
         .toMatchObject(wanted);
+      const [, played, shaken] = await now();
+      expect(played.slice(sounds)).toEqual(heard);
+      expect(shaken.slice(felt)).toEqual(answers.map(() => 'soft'));
     }).toPass({ timeout: 90_000 * PATIENCE });
+  });
+
+  /** Where everything is in the picture. In calm mode nobody walks about, so only the camera can change it. */
+  const places = (game: Game) => game.do((g) => g.touchables().map(({ x, y }) => [x, y] as const));
+  const furthest = (a: Awaited<ReturnType<typeof places>>, b: typeof a): number =>
+    Math.max(...a.map(([x, y], i) => Math.hypot(x - (b[i]?.[0] ?? 0), y - (b[i]?.[1] ?? 0))));
+  const calmGarden = async (game: Game, friends: readonly string[]): Promise<void> => {
+    await game.do((g) => {
+      g.quality('low');
+      g.stores.device.getState().change({ calmMotion: true });
+    });
+    await garden(game, { friends, covers: { top: 20, bottom: 40 } });
+  };
+
+  test('garden that a finger has turned: it comes back, and every friend is seen from a side of its own', async ({
+    game,
+  }) => {
+    await game.open({ age: 'kid', stage: true });
+    await calmGarden(game, ['snoozle', 'mallowink']);
+    const [one, other] = Object.keys((await game.state()).player.creatures) as [string, string];
+    const lookAt = (focus: string) =>
+      game.do(
+        async (g, [focus, ms]) => {
+          g.scene({ kind: 'garden', focus }, { top: 20, bottom: 40 });
+          await g.stage(ms, 0.3);
+        },
+        [focus, 40_000 * PATIENCE] as const,
+      );
+    const turn = async (): Promise<void> => {
+      await game.page.mouse.move(200, 180);
+      await game.page.mouse.down();
+      await game.page.mouse.move(60, 180, { steps: 5 });
+      await game.page.mouse.up();
+    };
+
+    const before = await places(game);
+    await turn();
+    await expect.poll(async () => furthest(before, await places(game))).toBeGreaterThan(30);
+    // the buttons of the screen lie below the pots: without a finger they fit again
+    await expect.poll(async () => furthest(before, await places(game)), { timeout: 40_000 * PATIENCE }).toBeLessThan(2);
+
+    await lookAt(other);
+    const straight = await places(game);
+    await lookAt(one);
+    await turn();
+    await lookAt(other);
+    expect(furthest(straight, await places(game))).toBeLessThan(2);
+  });
+
+  test('garden in which somebody stays until the night, and the day after', async ({ game }) => {
+    await game.open({ age: 'kid', stage: true, at: '2026-05-25T19:30' });
+    await calmGarden(game, FAMILY);
+    const guests = () =>
+      game.do((g) =>
+        g
+          .touchables()
+          .flatMap(({ tap }) => (tap.on === 'creature' ? [tap.key] : []))
+          .sort(),
+      );
+    /** Red, green and blue of the lawn in front of the pots. */
+    const lawn = async (): Promise<number[]> => {
+      const data = (await game.page.screenshot({ clip: { x: 90, y: 325, width: 60, height: 20 } })).toString('base64');
+      return game.page.evaluate(async (data) => {
+        const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+        const paint = new OffscreenCanvas(1, 1).getContext('2d')!;
+        paint.imageSmoothingQuality = 'high';
+        paint.drawImage(picture, 0, 0, 1, 1);
+        return [...paint.getImageData(0, 0, 1, 1).data].slice(0, 3);
+      }, data);
+    };
+    /** The set looks at the clock every five seconds, and then the light needs a moment. */
+    const at = (time: string) =>
+      game.do(
+        async (g, [time, ms]) => {
+          await g.setTime(time);
+          await g.stage(ms, 9);
+        },
+        [time, 60_000 * PATIENCE] as const,
+      );
+
+    const here = await guests();
+    expect(here.length).toBeLessThan(FAMILY.length);
+    await at('2026-05-25T20:30');
+    const grown = await lawn();
+    // everybody has a turn, another one each day: but nobody is sent away in front of a child
+    for (const day of [26, 27, 28]) await at(`2026-05-${day}T20:30`);
+    expect(await guests()).toEqual(here);
+
+    await game.do(async (g, ms) => {
+      g.scene({ kind: 'showcase', subject: { creature: { key: 'one', speciesId: 'snoozle' } } });
+      await g.stage(ms);
+      g.scene({ kind: 'garden' }, { top: 20, bottom: 40 });
+      await g.stage(ms, 1);
+    }, 60_000 * PATIENCE);
+    // sand in the light of a blue moon looks like mud: the lawn wears blue as if it had been night from the beginning
+    for (const [i, colour] of (await lawn()).entries()) expect(Math.abs(colour - grown[i]!)).toBeLessThan(10);
   });
 });
 

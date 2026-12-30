@@ -7,8 +7,8 @@ import { Direction, Edge, Errata, loadYoga, PositionType } from 'yoga-layout/loa
 import { dress, length } from './dress.mjs';
 import { ruler } from './ruler.mjs';
 
-/** Rounding and the last hair of a letter. A mistake is a line, a gap or the whole screen. */
-const TOLERANCE = 2.5;
+/** Letters are rounded in another way. A mistake is a gap, a line or the whole screen: nothing on our screens is closer together than 8 points. */
+const TOLERANCE = 6;
 /** Points of the screen for one of ours, on the phone of tools/look.mjs. */
 const SHARPNESS = 2.625;
 
@@ -69,7 +69,7 @@ function build(element, above, rules, yoga, pieces) {
 
   const native = nativeOf(element);
   const box = yoga.Node.create(yoga.rules[mode]);
-  const piece = { element, box, above, placed: !!native };
+  const piece = { element, box, above, kind: native?.kind };
   pieces.push(piece);
   if (native) dress(box, native.style);
   if (native?.kind === 'Text') {
@@ -101,16 +101,19 @@ function build(element, above, rules, yoga, pieces) {
 }
 
 /** How far the phone is off, in points: { width: 34, left: -17 }. */
-function differences({ element, box, above, placed }) {
+function differences({ element, box, above, kind }) {
   if (element.offsetWidth === undefined) return [];
   const { left, top, width, height } = box.getComputedLayout();
   const off = { width: width - element.offsetWidth, height: height - element.offsetHeight };
   const around = above?.element;
-  if (placed && around && element.offsetParent === around) {
+  if (kind && around && element.offsetParent === around) {
     off.left = left - element.offsetLeft - around.clientLeft;
     off.top = top - element.offsetTop - around.clientTop;
   }
-  return Object.entries(off).filter(([, by]) => Math.abs(by) > TOLERANCE);
+  // a browser makes a line lower when its box is too low, a phone lets it stand out above and below: both write the same
+  const line = kind === 'Text' ? Number.parseFloat(getComputedStyle(element).lineHeight) || 0 : 0;
+  const enough = { height: Math.max(TOLERANCE, line - 1), top: Math.max(TOLERANCE, line / 2) };
+  return Object.entries(off).filter(([what, by]) => Math.abs(by) > (enough[what] ?? TOLERANCE));
 }
 const NAMES = { width: 'wider', height: 'higher', left: 'further right', top: 'further down' };
 const LESS = { width: 'narrower', height: 'lower', left: 'further left', top: 'further up' };
@@ -152,5 +155,5 @@ globalThis.__layOutAsOnAPhone = async ({ toys = true } = {}) => {
     if (!wrong.has(piece.above)) said.push(inWords(piece, off));
   }
   root.freeRecursive();
-  return { known: pieces.filter(({ placed }) => placed).length, unlike: [...new Set(said)] };
+  return { known: pieces.filter(({ kind }) => kind).length, unlike: [...new Set(said)] };
 };
