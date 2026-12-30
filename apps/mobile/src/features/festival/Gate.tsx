@@ -8,6 +8,7 @@ import { useGame } from '../../state/index.ts';
 import type { Drawing } from '../../ui/icons/draw.ts';
 import { DRAWINGS } from '../../ui/icons/names.ts';
 import { DURATION, feel, Heard, iconOr, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
+import { EVEN } from './even.ts';
 import { Figure } from './Figure.tsx';
 import { Inked } from './Inked.tsx';
 import type { Poster } from './poster.ts';
@@ -28,13 +29,16 @@ export interface GateProps {
   closed?: boolean;
   width: number;
   inks: Inks;
+  /** Of the stones. */
   accent: string;
+  /** Of the path. */
+  colour: string;
   /** Of the evening behind the gate. */
   sky: string;
 }
 
 /** The end of the path: somebody waits there. The gate opens when the last present of the path was collected. */
-export function Gate({ poster, legend, closed = false, width, inks, accent, sky }: GateProps) {
+export function Gate({ poster, legend, closed = false, width, inks, accent, colour, sky }: GateProps) {
   const t = useText();
   const content = useGame((g) => g.content);
   const met = useGame((g) => !!g.player.album[legend]?.purified);
@@ -68,7 +72,7 @@ export function Gate({ poster, legend, closed = false, width, inks, accent, sky 
       <View style={box} aria-hidden>
         {sheet(print.ground)}
         <View style={styles.sheet}>
-          <Trail line={WAY} {...box} top={GATE.top} scale={scale} inks={inks} accent={accent} />
+          <Trail line={WAY} {...box} top={GATE.top} scale={scale} inks={inks} accent={colour} />
         </View>
         {sheet(print.arch)}
         <Animated.View
@@ -90,7 +94,7 @@ export function Gate({ poster, legend, closed = false, width, inks, accent, sky 
         ))}
         {sheet(print.step)}
       </View>
-      <Words kind="heading" align="center" color={inks.key} accessibilityRole="text">
+      <Words {...EVEN} kind="heading" align="center" color={inks.key} accessibilityRole="text">
         {words}
       </Words>
     </>

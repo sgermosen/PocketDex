@@ -131,7 +131,10 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
             {crowded ? null : read}
             <View style={crowded ? null : { minHeight: ANSWER[question] }}>
               {asks ? (
-                <Animated.View entering={calm ? FadeIn.duration(200) : FadeInDown.duration(360)} style={styles.asks}>
+                <Animated.View
+                  entering={calm ? FadeIn.duration(200) : FadeInDown.duration(360)}
+                  style={crowded ? styles.close : styles.asks}
+                >
                   <Speaker
                     face={question === 'walk' ? 'happy' : 'calm'}
                     text={t(`onboarding.door.${question}`)}
@@ -180,5 +183,6 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
 const styles = StyleSheet.create({
   read: { minHeight: TOUCH, marginVertical: -SPACE.tiny, justifyContent: 'center' },
   asks: { gap: SPACE.medium },
+  close: { gap: SPACE.small },
   buttons: { flexDirection: 'row', gap: SPACE.small },
 });

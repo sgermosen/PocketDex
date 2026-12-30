@@ -50,7 +50,7 @@ in one file, `infra/operator.env`, which git ignores. `node infra/pages.mjs` cre
 | `{{PRIVACY_EMAIL}}` | Mailbox for privacy questions, deletion and complaints | Privacy, consent, rules, deletion |
 | `{{SAFETY_EMAIL}}` | Mailbox for child safety and unsafe places. Read every day | Rules, first walk |
 | `{{SUPPORT_EMAIL}}` | Everything else. Same as `supportEmail` in `brand.json` | Terms, refunds, rules |
-| `{{WEBSITE}}` | Our website, without a slash at the end. Same as `website` in `brand.json` | Consent |
+| `{{WEBSITE}}` | Our website, without a slash at the end. Same as `website` in `brand.json` | Consent, deletion |
 | `{{DELETION_URL}}` | Page "Delete your account": `{{WEBSITE}}/delete-account` | Privacy, terms, deletion |
 | `{{SOURCE_CODE_URL}}` | Public address of this repository | Terms |
 | `{{DATA_PROTECTION_OFFICER}}` | Name and email. `No` if the lawyer says that nobody is needed | Privacy |

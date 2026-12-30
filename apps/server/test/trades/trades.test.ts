@@ -1,4 +1,5 @@
 /** Trades as they are meant to be: who can trade with whom, what everybody sees, and what is not possible. */
+import type { TradeInfo } from '@game/core';
 import { BALANCE, DAY } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { befriend, family, noticesOf, questionsOf, sign } from '../friends/support.ts';
@@ -151,8 +152,17 @@ describe('four ways to trade', () => {
     world.mails.length = 0;
     const { id, give, get } = await shown(world, mia, tom);
     await good(nod(mia, id, get));
-    const last = await good(nod(tom, id, give));
+    let last: TradeInfo | undefined;
+    const heard = await noticesOf(world, async () => {
+      last = await good(nod(tom, id, give));
+    });
     expect(last).toMatchObject({ status: 'done', from: { confirmed: true }, to: { confirmed: true } });
+    // both phones ask for the new state, so that whoever has moved in is there at once
+    expect(heard).toEqual([
+      { topic: 'state', players: [mia.id] },
+      { topic: 'state', players: [tom.id] },
+      { topic: 'trade', players: [mia.id, tom.id] },
+    ]);
     expect(await seen(id, mia, tom)).toEqual(last);
     expect([await arrived(mia), await arrived(tom)]).toEqual([['fortling'], ['soxolo']]);
     await world.settled();

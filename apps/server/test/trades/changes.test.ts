@@ -18,6 +18,7 @@ import {
   nod,
   nodded,
   offer,
+  seen,
   shown,
   statusOf,
 } from './support.ts';
@@ -200,6 +201,7 @@ describe('a few trades a day', () => {
     world.clock.set(Math.max(world.clock.now(), evening));
     const queue = kid.queue([{ type: 'tick', activeMs: 0 }], world.clock.now(), -360);
     await kid.ok('POST /v1/player/sync', { body: { rev: (await kid.ok('GET /v1/player')).rev, commands: queue } });
+    const early = await shown(world, parent, kid);
     for (let i = 0; i < tradesPerDay; i++) {
       // now this way round, now the other
       const table = i % 2 ? await nodded(world, kid, parent) : await nodded(world, parent, kid);
@@ -209,10 +211,16 @@ describe('a few trades a day', () => {
     const [[mine], [hers]] = [await guests(world, kid, 'soxolo'), await guests(world, parent, 'fortling')];
     expect((await offer(kid, parent, mine!)).error).toBe('dailyCap');
     expect((await offer(parent, kid, hers!)).error).toBe('dailyCap');
+    // also at a table that was there before
+    expect((await answer(kid, early.id, mine!)).error).toBe('dailyCap');
+    expect((await nod(kid, early.id, early.give)).error).toBe('dailyCap');
+    expect((await nod(parent, early.id, early.get)).error).toBe('dailyCap');
+    expect(await seen(early.id, kid, parent)).toMatchObject({ from: { confirmed: false }, to: { confirmed: false } });
     // midnight in UTC changes nothing for the child, but its mother lives by another clock
     world.clock.advance(2 * HOUR);
     expect((await offer(kid, parent, mine!)).error).toBe('dailyCap');
     world.clock.advance(2 * HOUR);
+    expect((await good(nod(kid, early.id, early.give))).to.confirmed).toBe(true);
     await good(leave(kid, (await good(offer(kid, parent, mine!))).id));
   });
 

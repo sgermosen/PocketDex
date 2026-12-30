@@ -34,6 +34,11 @@ fake their GPS position. It hurts nobody, and fighting it would need the locatio
 8. **Risk score** (0-100) from rules such as: perfect timing for hundreds of rounds, play for 20 hours, impossible luck, many accounts per
    device, refund loops. It *never blocks alone*: a person sees the reasons in the admin console and decides. Children get the benefit of the doubt.
 
+**Two ways work without the app, and so without its proof:** a parent takes back the yes for a child (`/link/consent`), and leaves (`/link/leave`). The law and Google ask
+for both. The proof is the letter: its link holds 256 random bits that only this mailbox knows, can do one thing, and ends after 30 days or 24 hours. All that it can do is
+delete what belongs to this family, the whole account only after 14 days with a letter that says so. Opening a page changes nothing, because mail filters open every link,
+and nobody learns whether an address has an account.
+
 Even a perfect bot gains little: no market, no gifts of value to strangers, trades only between approved families, bound starters and store
 creatures, no leaderboards.
 

@@ -1,8 +1,9 @@
 import type { EventDef } from '@game/core';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { nav } from '../../nav/index.ts';
+import { services } from '../../services/index.ts';
 import { useGame } from '../../state/index.ts';
 import {
   both,
@@ -59,6 +60,12 @@ export function PosterOnWall({ event, poster, several, onTurn }: PosterOnWallPro
   const theme = useMemo(() => realmColours(look), [look]);
   const print = useMemo(() => printFor(event, look), [event, look]);
   const { inks } = print;
+  const running = !!poster;
+  // the figures of a festival arrive days before it. Whoever opens the app for the first time today would wait for them
+  useEffect(() => {
+    if (running && services.assets.pack(event.id).state === 'missing')
+      services.assets.ensure(event.id).catch(() => undefined);
+  }, [running, event.id]);
 
   const guide = useGuide();
   const { show } = guide;

@@ -1,6 +1,6 @@
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useGame } from '../../state/index.ts';
-import { Card, KeeperMedallion, QrCode, SPACE, useText, Words } from '../../ui/index.ts';
+import { Card, KeeperMedallion, QrCode, READING_WIDTH, SPACE, useText, Words } from '../../ui/index.ts';
 import { inHalves, isLarge } from './friends.ts';
 
 /** Held out to somebody who stands beside you: face, picture and signs. The picture holds the eight signs and nothing else. */
@@ -9,9 +9,13 @@ export function OwnCard({ code }: { code: string }) {
   const { width, height } = useWindowDimensions();
   const { nickname, avatar } = useGame((g) => g.player.profile);
   const name = t.nickname(nickname);
-  const [face, picture] = isLarge(width) ? [144, 264] : width < 360 || height < 640 ? [72, 148] : [88, 190];
-  /** A long name takes two lines instead of touching the picture. */
-  const beside = isLarge(width) ? face * 1.3 : face + SPACE.small;
+  const large = isLarge(width);
+  const face = large ? 144 : width < 380 || height < 640 ? 72 : 88;
+  /** As large as it can be, because it is read by another phone, and the name still has its room beside it. */
+  const picture = Math.min(
+    large ? 264 : height < 640 ? 148 : 190,
+    Math.round((Math.min(READING_WIDTH, width) - 2 * SPACE.normal) * 0.53),
+  );
   return (
     // the picture has a seam of its own
     <Card stitched={false} style={[styles.card, width < 360 && styles.narrow]} testID="own-card">
@@ -19,7 +23,7 @@ export function OwnCard({ code }: { code: string }) {
         {t('friends.card.show')}
       </Words>
       <View style={styles.beside}>
-        <View style={[styles.who, { width: beside }]}>
+        <View style={[styles.who, { maxWidth: face * 1.3 }]}>
           <KeeperMedallion avatar={avatar} size={face} label={name} />
           <Words kind="label" align="center" style={styles.name} aria-hidden>
             {name}
@@ -38,8 +42,8 @@ export function OwnCard({ code }: { code: string }) {
 const styles = StyleSheet.create({
   card: { gap: SPACE.medium },
   narrow: { paddingHorizontal: SPACE.small, paddingVertical: SPACE.medium },
-  beside: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly' },
-  who: { alignItems: 'center', gap: SPACE.small },
+  beside: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly', gap: SPACE.small },
+  who: { flexGrow: 1, flexShrink: 1, flexBasis: 0, alignItems: 'center', gap: SPACE.small },
   // large letters see how much room there is, and shrink instead of running below the picture
   name: { alignSelf: 'stretch' },
   signs: { letterSpacing: 3 },

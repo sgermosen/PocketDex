@@ -179,7 +179,7 @@ for (const language of LANGUAGES) {
     await expect(reader.page.getByRole('alert')).toHaveText(short);
     await expect(field).toBeFocused();
     expect(reader.sent).toEqual([]);
-    await field.fill('passwordpassword');
+    await field.fill('password123');
     await reader.button(button).click();
     await expect(reader.page.getByRole('alert')).toHaveText(/too easy|demasiado fácil/);
     await reader.picture('password-weak');
@@ -195,8 +195,8 @@ for (const language of LANGUAGES) {
   }) => {
     const reader = await Reader.in(browser, language);
     const { page } = reader;
-    // the evening of the 11th in Auckland, while the server still has the 11th in the morning
-    const yes = { nickname: 'Brave Marmot', at: Date.UTC(2026, 11, 11, 5), yours: true };
+    // the morning of the 11th in Auckland, while a clock in Europe still shows the evening of the 10th
+    const yes = { nickname: 'Brave Marmot', at: Date.UTC(2026, 11, 10, 20), yours: true };
     const taken: unknown[] = [];
     await page.route('**/v1/auth/consent', (route) => route.fulfill({ json: yes }));
     await page.route('**/v1/auth/consent/take-back', (route) => {

@@ -28,7 +28,7 @@ export const trade = {
   choose: 'Who may move?',
   stay: 'Your team, your buddy, favourites and your first friend always stay.',
   show: 'Show it to {name}',
-  /** On a very small phone a long name would be cut, and the face on the button says the same. */
+  /** On a narrow phone a long name would be cut, and the face on the button says the same. */
   showIt: 'Show it',
   /** Everybody who is at home belongs to those who stay. */
   nobodyFree: 'Everybody stays with you.',
@@ -40,7 +40,7 @@ export const trade = {
   wish: '{name} would like {species}.',
   until: 'On the table until {day}.',
   /** The big step on the table. */
-  answer: 'Choose somebody',
+  answer: 'Choose a Brumigo',
   nod: 'Nod',
   /** Only for a grown-up whose own child sits on the other side. It leads to the page with the question. */
   sign: 'Say yes or\u00a0no',
