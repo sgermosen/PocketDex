@@ -5,7 +5,9 @@ phase: 1
 tier: opus
 size: L
 area: admin
-status: open
+status: taken
+since: 2026-12-30 01:14
+by: 2026-12-29-a
 needs: [T-084]
 files: [packages/core/src/four-eyes.ts (new), packages/core/src/index.ts, packages/core/src/balance.ts, packages/core/test/four-eyes.test.ts (new), apps/server/src/db/migrations/021_support.sql (new), apps/server/src/services/support.ts (new), apps/server/src/services/grant-schema.ts (new), apps/server/src/services/signals.ts, apps/server/src/services/settlement.ts, apps/server/src/adapters.ts, apps/server/src/store/apple.ts, apps/server/src/routes/console-families.ts (new), apps/server/src/routes/index.ts, apps/server/src/jobs/cleaning.ts, apps/server/test/console/families.test.ts (new), apps/server/test/shop/settlement.test.ts, apps/server/test/adapters/apple-store.test.ts, apps/admin/test/fake/handlers.ts, apps/admin/test/fake-server.test.ts, infra/caddy/Caddyfile, apps/server/README.md, docs/SECURITY.md, docs/legal/DATA_MAP.md]
 verify: npx vitest run --project core four-eyes && npx vitest run --project server console/ shop/ apple-store && npx vitest run --project admin
@@ -80,3 +82,6 @@ A family writes to us because a reward got lost, something was bought twice, or 
 - [ ] Tests are green on both databases, and a refund cannot be undone by a late message
 - [ ] A second agent has tried to give himself a creature, alone, in small pieces and with an own approval
 - [ ] `npm run check` is green and the ten routes are gone from `npm run status -- --details`
+
+## Where it stands
+Just started.

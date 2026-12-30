@@ -1,9 +1,9 @@
 /**
  * A whole meeting, from the Mist to the true colours, and every way out of it. The globe opens the screen by itself as soon as the
- * rules know an encounter. Everything is done without the 3D picture; the last test takes the pictures with it.
+ * rules know an encounter. Everything is done without the 3D picture; the last two tests take the pictures with it.
  */
 import { content } from '@game/content';
-import type { AgeBand, ElementId, MoodId, Profile, SpeciesId } from '@game/core';
+import type { AgeBand, ElementId, MoodId, PersonalSpawn, Profile, SpeciesId } from '@game/core';
 import { charmEffect, ELEMENTS } from '@game/core';
 import type { Locator } from '@playwright/test';
 import type { Game, Size } from './support/game.ts';
@@ -57,19 +57,13 @@ async function meet(game: Game, { who = 'snoozle', age = 'kid', helper, stopped,
   await game.at('encounter');
 }
 
-/** The same, but the rules have already come to this point, as if it had been played before. */
-async function meetAt(
-  game: Game,
-  phase: 'soothe' | 'last round' | 'ribbon',
-  { who = 'snoozle', age = 'kid', helper, stopped, ...rest }: Meeting = {},
-) {
-  await game.open({ age, ...rest });
-  await walk(game, helper);
-  if (stopped) await stopTime(game);
+type Phase = 'soothe' | 'last round' | 'ribbon';
+/** The rules begin a meeting and play it up to this point. The globe opens the screen then. */
+async function playTo(game: Game, until: Phase, who: SpeciesId, details: Partial<PersonalSpawn> = {}) {
   await game.do(
-    (g, { id, mood, soft, until }) => {
+    (g, { id, mood, soft, until, details }) => {
       const now = () => g.stores.game.getState().player.encounter!;
-      g.run({ type: 'purify.start', from: { kind: 'personal', id: g.call(id) }, mode: 'steps' });
+      g.run({ type: 'purify.start', from: { kind: 'personal', id: g.call(id, details) }, mode: 'steps' });
       g.run({ type: 'purify.feeling', guess: mood });
       const round = (best: boolean) => {
         const charm = now().charms.find((one) => soft.includes(one) === best) ?? now().charms[0]!;
@@ -78,9 +72,19 @@ async function meetAt(
       if (until === 'last round') while (now().round < now().rounds) round(false);
       if (until === 'ribbon') while (now().phase === 'soothe') round(true);
     },
-    { id: who, mood: known(who).mood, soft: softFor(who), until: phase },
+    { id: who, mood: known(who).mood, soft: softFor(who), until, details },
   );
   await game.at('encounter');
+}
+async function meetAt(
+  game: Game,
+  until: Phase,
+  { who = 'snoozle', age = 'kid', helper, stopped, ...rest }: Meeting = {},
+) {
+  await game.open({ age, ...rest });
+  await walk(game, helper);
+  if (stopped) await stopTime(game);
+  await playTo(game, until, who);
 }
 const softFor = (who: SpeciesId): ElementId[] =>
   ELEMENTS.filter((one) => charmEffect(one, known(who).element) === 'soft');
@@ -368,14 +372,7 @@ test('somebody who is known already has a present instead of the question', asyn
     g.run({ type: 'talk', speciesId: 'snoozle' });
   });
   await noMoreNotes(game);
-  await game.do((g) => {
-    const now = () => g.stores.game.getState().player.encounter!;
-    const id = g.call('snoozle', { prismatic: true, id: 'once-more' });
-    g.run({ type: 'purify.start', from: { kind: 'personal', id }, mode: 'steps' });
-    g.run({ type: 'purify.feeling', guess: 'sleepy' });
-    while (now().phase === 'soothe') g.run({ type: 'purify.round', charm: now().charms[0]!, score: 1 });
-  });
-  await game.at('encounter');
+  await playTo(game, 'ribbon', 'snoozle', { prismatic: true, id: 'once-more' });
   await drawRibbon(game, known('snoozle').seal);
   await expect(game.text('How nice to see you again!')).toBeVisible({ timeout: 20_000 });
   await expect(game.text(known('snoozle').gift)).toBeVisible();

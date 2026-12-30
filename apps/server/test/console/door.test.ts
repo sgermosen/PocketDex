@@ -96,6 +96,19 @@ describe('signing in', () => {
     expect((await story(world, id)).slice(-2)).toEqual(['login.failed password', 'login.failed code']);
   });
 
+  it('is over for somebody who is switched off, and nothing is used up until they are back', async () => {
+    const mia = await colleague(world, 'support');
+    const otp = mia.code();
+    const setDisabled = (value: boolean) =>
+      world.db.query('UPDATE staff SET disabled = $2 WHERE id = $1', [mia.id, value]);
+    await setDisabled(true);
+    expect(await signIn({ ...mia, otp })).toMatchObject(wrong);
+    expect(await signIn({ ...mia, otp: '000000' })).toMatchObject(wrong);
+    expect((await story(world, mia.id)).slice(-2)).toEqual(['login.failed password', 'login.failed password']);
+    await setDisabled(false);
+    expect((await signIn({ ...mia, otp })).status).toBe(200);
+  });
+
   it('takes no code of somebody else, of another time or of another app', async () => {
     const [mia, tom] = [await colleague(world, 'viewer'), await colleague(world, 'viewer')];
     const at = (step: number) => signIn({ ...mia, otp: otpAt(mia.secret, step) });
@@ -337,34 +350,63 @@ describe('the one-time password', () => {
     expect((await signIn(early)).status).toBe(200);
     world.clock.advance(1);
     expect(await signIn(late)).toMatchObject(wrong);
+    expect(await story(world, late.id)).toEqual(['login.failed password']);
   });
 });
 
 describe('a new pepper', () => {
+  const fresh = `fresh:${Buffer.alloc(32, 'p').toString('base64')}`;
+  const pepperOf = async (id: string) => {
+    const [row] = await world.db.query<{ password_hash: string }>('SELECT password_hash FROM staff WHERE id = $1', [
+      id,
+    ]);
+    return row!.password_hash.split('$')[4];
+  };
+
+  /** The same people behind a server that has a newer pepper, a minute later. */
+  async function renewed(run: (second: World, phone: Phone) => Promise<void>): Promise<void> {
+    const old = world.config.keys.peppers.newest;
+    const env = { PASSWORD_PEPPERS: `${fresh},${old.id}:${old.key.toString('base64')}` };
+    const second = await startWorld({ db: world.db, env });
+    second.clock.set(world.clock.now() + MINUTE);
+    try {
+      await run(second, new Phone(second.app, second.clock.now));
+    } finally {
+      await second.settled();
+      await second.app.close();
+    }
+  }
+
   it('is used from the next log-in on, and locks nobody out', async () => {
     const mia = await colleague(world, 'viewer');
-    const old = world.config.keys.peppers.newest;
-    const fresh = `fresh:${Buffer.alloc(32, 'p').toString('base64')}`;
-    const second = await startWorld({
-      db: world.db,
-      env: { PASSWORD_PEPPERS: `${fresh},${old.id}:${old.key.toString('base64')}` },
+    expect(await pepperOf(mia.id)).toBe(world.config.keys.peppers.newest.id);
+    await renewed(async (second, phone) => {
+      expect((await signIn({ ...mia, otp: codeNow(second, mia.secret) }, phone)).status).toBe(200);
+      await second.settled();
+      expect(await pepperOf(mia.id)).toBe(parseKeyRing(fresh).newest.id);
+      second.clock.advance(MINUTE);
+      expect((await signIn({ ...mia, otp: codeNow(second, mia.secret) }, phone)).status).toBe(200);
     });
-    second.clock.set(world.clock.now());
-    const pepper = async () => {
-      const [row] = await world.db.query<{ password_hash: string }>('SELECT password_hash FROM staff WHERE id = $1', [
-        mia.id,
-      ]);
-      return row!.password_hash.split('$')[4];
-    };
-    expect(await pepper()).toBe(old.id);
-    second.clock.advance(MINUTE);
-    const there = new Phone(second.app, second.clock.now);
-    expect((await signIn({ ...mia, otp: codeNow(second, mia.secret) }, there)).status).toBe(200);
-    await second.settled();
-    expect(await pepper()).toBe('fresh');
-    expect(parseKeyRing(fresh).newest.id).toBe('fresh');
-    second.clock.advance(MINUTE);
-    expect((await signIn({ ...mia, otp: codeNow(second, mia.secret) }, there)).status).toBe(200);
-    await second.app.close();
+  });
+
+  it('does not bring an old password back when its new hash comes too late', async () => {
+    const mia = await colleague(world, 'viewer');
+    const next = 'another good sentence';
+    await renewed(async (second, phone) => {
+      const { passwords } = second.services;
+      const hash = passwords.hash.bind(passwords);
+      // the log-in has its answer; the password changes while the old one is still being hashed again
+      vi.spyOn(passwords, 'hash').mockImplementationOnce(async (typed) => {
+        await world.db.query('UPDATE staff SET password_hash = $2 WHERE id = $1', [mia.id, await hash(next)]);
+        return hash(typed);
+      });
+      expect((await signIn({ ...mia, otp: codeNow(second, mia.secret) }, phone)).status).toBe(200);
+      await second.settled();
+      vi.restoreAllMocks();
+      second.clock.advance(MINUTE);
+      const otp = codeNow(second, mia.secret);
+      expect(await signIn({ ...mia, otp }, phone)).toMatchObject(wrong);
+      expect((await signIn({ ...mia, password: next, otp }, phone)).status).toBe(200);
+    });
   });
 });

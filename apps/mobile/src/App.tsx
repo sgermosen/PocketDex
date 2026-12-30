@@ -1,4 +1,4 @@
-/** Puts the layers of the app on top of each other. Root.tsx starts the stores and adds the question for grown-ups. */
+/** Starts the stores and puts the layers of the app on top of each other. Root.tsx adds the question for grown-ups. */
 import { ONBOARDED_FLAG } from '@game/core';
 import { reloadAppAsync } from 'expo';
 import { StatusBar } from 'expo-status-bar';

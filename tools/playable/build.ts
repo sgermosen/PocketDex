@@ -7,8 +7,8 @@
  */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { extname, join, resolve, sep } from 'node:path';
+import { readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const at = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
@@ -17,37 +17,49 @@ const at = (path: string): string => fileURLToPath(new URL(path, import.meta.url
 export const beside = (text: string): string =>
   text.replaceAll(/(["'`])\/(assets|viro)\//g, '$1./$2/').replaceAll(/`\/(\$\{file\}`)/g, '`./$1');
 
-/** Kinds of files that some hosts refuse, although a page may read them: models and the shaders of the 3D engine. They travel as text. */
-export const REFUSED = /\.(glb|data)$/;
-/** Runs in front of the game and gives it such a file as if it had never been text. */
-export const UNPACK = `<script>
-const load = window.fetch;
-window.fetch = async (what, how) => {
-  const url = String(what.url ?? what);
-  if (!${REFUSED}.test(url)) return load(what, how);
-  const answer = await load(url + '.json', how);
-  if (!answer.ok) return answer;
-  const { base64 } = await answer.json();
-  return new Response(Uint8Array.from(atob(base64), (letter) => letter.charCodeAt(0)));
-};
-</script>`;
+/** These travel in packs and are asked for by name: "./assets/…/snoozle.0c5e….webp" becomes window.files["0c5e1b2a.webp"]. Letters stay files. */
+const PACKED = /\.(webp|png|glb|data)$/;
+const PACK_BYTES = 4_000_000;
 
-/** Every picture, model and letter with a short name in one folder: "./assets/assets/generated/images/snoozle.0c5e….webp" becomes "./files/0c5e1b2a.webp". */
+/** Short names, so that people can read the list. The old ones have the sum of what is inside in them. */
 export function shorter(code: string, files: readonly string[]): { code: string; names: Map<string, string> } {
   const names = new Map<string, string>();
   for (const file of files) {
     const sum = file.match(/\.([0-9a-f]{32})\.\w+$/)?.[1];
     if (!sum) throw new Error(`${file} has no sum in its name`);
-    names.set(file, `files/${sum.slice(0, 8)}${extname(file)}`);
+    names.set(file, `${sum.slice(0, 8)}${extname(file)}`);
   }
   if (new Set(names.values()).size < names.size) throw new Error('Two files would get the same name');
-  return {
-    code: code.replaceAll(/\.\/(assets\/[^"'`]+)/g, (all, file: string) =>
-      names.has(file) ? `./${names.get(file)}` : all,
-    ),
-    names,
+  const call = (literal: string, file: string): string => {
+    const name = names.get(file);
+    if (!name) return literal;
+    return PACKED.test(name) ? `window.files["${name}"]` : `"./${name}"`;
   };
+  return { code: code.replaceAll(/["'`]\.\/(assets\/[^"'`]+)["'`]/g, call), names };
 }
+
+/** Puts files into packs, one after the other. A pack is closed when it is full. */
+export function intoPacks(files: ReadonlyArray<{ name: string; bytes: Buffer }>, most = PACK_BYTES): string[] {
+  const packs: Array<Record<string, string>> = [];
+  let room = 0;
+  for (const { name, bytes } of files) {
+    const base64 = bytes.toString('base64');
+    if (room < base64.length) {
+      packs.push({});
+      room = most;
+    }
+    packs[packs.length - 1]![name] = base64;
+    room -= base64.length;
+  }
+  return packs.map((pack) => JSON.stringify(pack));
+}
+
+/** boot.js with the names of this build in it. */
+export function boot(template: string, packs: ReadonlyArray<{ name: string; bytes: number }>, game: string): string {
+  return template.replace("['{{packs}}']", () => JSON.stringify(packs)).replace('{{game}}', () => game);
+}
+const WAIT =
+  '<div style="position:fixed;inset:auto 25% 50%;height:10px;border-radius:5px;background:#ffffff33;overflow:hidden"><div id="bar" style="width:0;height:100%;border-radius:5px;background:#ffc857"></div></div>';
 
 /** The page around the phone. It speaks the language of the browser. */
 export function page(template: string, words: Record<string, Record<string, string>>): string {
@@ -74,32 +86,44 @@ function build(folder: string): void {
   // browser would go on with the old game after an update: ours carries a sum of what is inside.
   const [script, ...more] = readdirSync(join(folder, '_expo/static/js/web'));
   if (!script || more.length) throw new Error('Expo has written another number of scripts than one');
-  const all = (inside: string): string[] =>
-    readdirSync(join(folder, inside), { recursive: true, encoding: 'utf8', withFileTypes: true })
-      .filter((entry) => entry.isFile())
-      .map((entry) =>
-        join(entry.parentPath, entry.name)
-          .slice(folder.length + 1)
-          .split(sep)
-          .join('/'),
-      );
-  const { code, names } = shorter(
-    beside(readFileSync(join(folder, '_expo/static/js/web', script), 'utf8')),
-    all('assets'),
+  const read = (file: string): Buffer => readFileSync(join(folder, file));
+  const all = readdirSync(join(folder, 'assets'), { recursive: true, encoding: 'utf8', withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) =>
+      join(entry.parentPath, entry.name)
+        .slice(folder.length + 1)
+        .split(sep)
+        .join('/'),
+    );
+  const { code, names } = shorter(beside(read(`_expo/static/js/web/${script}`).toString()), all);
+  const sum = (text: string): string => createHash('sha256').update(text).digest('hex').slice(0, 8);
+
+  const engine = 'viro/viro-web.data';
+  const packed = [
+    { name: basename(engine), bytes: read(engine) },
+    ...[...names].filter(([, name]) => PACKED.test(name)).map(([file, name]) => ({ name, bytes: read(file) })),
+  ].sort((a, b) => (a.name < b.name ? -1 : 1));
+  const packs = intoPacks(packed).map((text) => ({ name: `files-${sum(text)}.json`, bytes: text.length, text }));
+  for (const { name, text } of packs) writeFileSync(join(folder, name), text);
+  for (const [file, name] of names) if (!PACKED.test(name)) renameSync(join(folder, file), join(folder, name));
+  const game = `game-${sum(code)}.js`;
+  writeFileSync(join(folder, game), code);
+
+  const start = boot(
+    readFileSync(at('boot.js'), 'utf8'),
+    packs.map(({ name, bytes }) => ({ name, bytes })),
+    game,
   );
-  mkdirSync(join(folder, 'files'));
-  for (const [file, short] of names) renameSync(join(folder, file), join(folder, short));
-  rmSync(join(folder, 'assets'), { recursive: true });
-  const name = `game-${createHash('sha256').update(code).digest('hex').slice(0, 10)}.js`;
-  writeFileSync(join(folder, name), code);
-  const html = readFileSync(join(folder, 'index.html'), 'utf8').replace(`/_expo/static/js/web/${script}`, name);
-  writeFileSync(join(folder, 'game.html'), html.replace('</head>', `${UNPACK}\n</head>`));
-  rmSync(join(folder, '_expo'), { recursive: true });
-  for (const file of all('').filter((path) => REFUSED.test(path))) {
-    const base64 = readFileSync(join(folder, file)).toString('base64');
-    writeFileSync(join(folder, `${file}.json`), JSON.stringify({ base64 }));
-    rmSync(join(folder, file));
-  }
+  const html = read('index.html')
+    .toString()
+    .replace(
+      /<script src="[^"]*" defer><\/script>/,
+      `<link rel="preload" as="script" href="${game}"><script type="module">\n${start}</script>`,
+    )
+    .replace('<div id="root"></div>', `<div id="root">${WAIT}</div>`);
+  if (!html.includes(game) || !html.includes('id="bar"')) throw new Error('The page of Expo looks different now');
+  writeFileSync(join(folder, 'game.html'), html);
+  for (const done of ['_expo', 'assets', 'metadata.json', engine]) rmSync(join(folder, done), { recursive: true });
   const words = JSON.parse(readFileSync(at('words.json'), 'utf8'));
   writeFileSync(join(folder, 'index.html'), page(readFileSync(at('page.html'), 'utf8'), words));
   console.log(`Ready: ${folder}`);

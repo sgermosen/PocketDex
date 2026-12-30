@@ -53,19 +53,21 @@ enough to be carried along (gap G6 in `docs/COMPLIANCE.md`).
 - [ ] A new dependency without a licence file still gets an entry, and one with a forbidden licence still fails as before.
 
 ## Where it stands
-**Works (30 December 2026):** `npm run licences` writes `docs/THIRD_PARTY.md` and `apps/mobile/assets/licences.data` (116 KB, 318 parts, 47 texts), `--check` compares both. `readLicences()` gives them to the app. Tests: `tools/test/licences.test.ts`, `apps/mobile/test/licences.test.ts`. A fresh `npm ci` for a Mac gave exactly the same two files.
-**Missing:** read all texts once as a player sees them, tests for the last changes, the types of the whole repository. Next step: `npx vitest run --project tools licences`.
+**Works (30 December 2026):** `npm run licences` writes `docs/THIRD_PARTY.md` and `apps/mobile/assets/licences.data` (117 KB, 320 parts, 48 texts), `--check` compares both. `readLicences()` gives them to the app. Tests: `tools/test/licences.test.ts`, `apps/mobile/test/licences.test.ts`. A fresh `npm ci` for a Mac gave exactly the same two files.
+**Missing:** the types of the whole repository, one last look at everything. Next step: the `verify` command.
 
 **Decisions and their reasons**
 
 - **Two packages are inside although they look like tools:** `@expo/cli` (its `metro-require/require.js` is the function `require` of every bundle) and `@react-native/js-polyfills`. Found with source maps of both phones: 70 packages are in the bundle, the lock file reaches 68 of them with the patterns of step 1.
   `@reactvision/viro-web-renderer` is a tool on a phone, but it draws the browser version that we show to people (`npm run playable`). The three stand in `ALSO_INSIDE`, without what they depend on.
 - **What libraries carry along** stands in `tools/licences/by-hand.json`, under the package that brings it. The tool complains when that package has left the app, and when a package brings a list of third parties that nobody has looked at. The document shows the list in a second table.
-- **Each notice of a native part is the one from its source** (`tools/licences/notices/`), because the words of BSD differ from project to project. Whoever uses the general words of MIT, ISC, Apache or zlib only has its owners in the list. A podspec is not a source: the one of DoubleConversion says MIT, its source says BSD-3-Clause.
-- **`tools/licences/texts/` has the text of every licence that we allow**, so a new dependency without a licence file always gets one. Without an owner in its files we name the author of its `package.json`, then the package.
-- **FreeType, the Independent JPEG Group and Adobe's DNG SDK only get the sentence that they ask for** and the way to the rest: 15 KB less, and a finished program needs no more.
-- **The libraries of Google that are not open source** (shop, messages, location, "genuine app", AR) are named with the address of their terms. The notices that ARCore and the Google VR SDK carry along are 120 KB and 300 KB long, so we only link to them.
+- **Each notice of a native part is the one from its source** (`tools/licences/notices/`), because the words of BSD differ from project to project. Whoever uses the general words of MIT, ISC, Apache or zlib only has its owners in the list. A podspec or a page of Maven is not a source: for DoubleConversion and JSR-305 they name another licence than the source.
+- **Code that was copied into a library is named too**, under the library that has it: for example the curves of `bezier-easing` in React Native, or the authors of ZXing in the reader of QR codes. Found in the comments of all sources in the bundles and in the native folders, and in the READMEs. Whoever is only thanked for an idea or a formula is not in the list (WebKit, three.js).
+- **`tools/licences/texts/` has the text of every licence that we allow**, so a new dependency without a licence file always gets one. Without an owner in its notice we name the author of its `package.json`, then whoever stands at the top of its code, then the package.
+- **FreeType, the Independent JPEG Group, Adobe's DNG SDK and PerformanceBezier only get the sentence that they ask for** and the way to the rest: more than 15 KB less, and a finished program needs no more.
+- **The libraries of Google that are not open source** (shop, messages, location, "genuine app", AR) are named with the address of their terms. The notices that they carry along are 123 KB (ARCore for Android), 672 KB (ARCore for the iPhone) and 300 KB long (Google VR SDK), so we only link to them.
 - **Paragraphs stay** in the texts: somebody reads them on a phone. Two texts are the same when only the heading, line breaks or quotation marks differ.
 - **A forbidden licence stops the tool before it writes**, and every version of a package is looked at: `lru-cache` has two licences, which the old tool did not show.
 
-**Not compared:** the list of the finished apps. The iPhone: names of the pods from the log of the build of 24 December, all of them are in the list. Android: build files and POMs of Maven Central; the Maven of Google and the results of our GitHub runs cannot be reached from the container.
+**Compared with the finished apps** (run 52645278484 of `native.yml`, commit `95a3202`): all 130 pods of the iPhone, the Swift package OpenIAP and the six frameworks inside the prebuilt modules of Expo are in the list. All modules of the Android build are in it too; what they bring along comes from their build files and from Maven Central, because the APK cannot be
+downloaded in the container. `ZXingObjC` and ML Kit are not in the apps: the switch for barcodes in `app.config.ts` leaves them out. Whoever turns it on puts them into `tools/licences/by-hand.json`.

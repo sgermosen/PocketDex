@@ -34,17 +34,18 @@ const NAMES = {
   AT: 'Vienna > Wien = Viena; Salzburg = Salzburgo',
   BE: `Brussels > Bruxelles = Brussel, Bruselas; Antwerpen = Antwerp, Anvers, Amberes; Gent = Ghent, Gand, Gante;
     Brugge = Bruges, Brujas; Liège = Luik, Lieja`,
-  BO: 'Santa Cruz de la Sierra = Santa Cruz',
+  BO: 'San Julian > San Julián; Santa Cruz de la Sierra = Santa Cruz',
   BY: 'Октябрьский > Oktyabrskiy',
   CA: 'Québec = Quebec City',
   CH: `Genève = Geneva, Ginebra, Genf; Basel = Basle, Basilea, Bâle; Bern = Berna, Berne; Luzern = Lucerne, Lucerna;
     Lausanne = Lausana`,
-  CL: 'Santiago = Santiago de Chile; Villa Presidente Frei, Ñuñoa, Santiago, Chile > Ñuñoa',
+  CL: `Las Animas > Las Ánimas; Santiago = Santiago de Chile;
+    Villa Presidente Frei, Ñuñoa, Santiago, Chile > Ñuñoa`,
   CN: 'Beijing = Pekín, Peking',
   CO: 'Cartagena = Cartagena de Indias; Girardot City > Girardot; Guadalajara de Buga = Buga',
-  CR: `Limón = Puerto Limón; Quesada > Ciudad Quesada = San Carlos;
+  CR: `Dulce Nombre de Jesus > Dulce Nombre de Jesús; Limón = Puerto Limón; Quesada > Ciudad Quesada = San Carlos;
     San Isidro = San Isidro de El General, Pérez Zeledón`,
-  CU: 'Havana > La Habana; Santiago de Cuba = Santiago',
+  CU: 'Havana > La Habana; San Cristobal > San Cristóbal; Santiago de Cuba = Santiago',
   CZ: 'Prague > Praha = Praga; Pilsen > Plzeň',
   DE: `Munich > München; Nürnberg = Nuremberg; Köln = Cologne, Colonia; Hamburg = Hamburgo; Hannover = Hanover;
     Frankfurt am Main = Frankfurt, Fráncfort`,
@@ -52,7 +53,7 @@ const NAMES = {
   DO: `Santiago de los Caballeros = Santiago; Concepción de La Vega = La Vega; San Juan de la Maguana = San Juan;
     Villa Bisonó = Navarrete; San Fernando de Monte Cristi = Monte Cristi, Montecristi`,
   DZ: 'Sidi Senoussi سيدي سنوسي > Sidi Senoussi',
-  EC: `Eloy Alfaro > Durán; Nueva Loja = Lago Agrio; Puerto Francisco de Orellana = El Coca;
+  EC: `Eloy Alfaro > Durán; Nueva Loja = Lago Agrio; Puerto Francisco de Orellana = El Coca; Rosa Zarate > Rosa Zárate;
     Santo Domingo de los Colorados = Santo Domingo`,
   EG: 'Cairo = El Cairo',
   ES: `A Coruña = La Coruña; A Estrada = La Estrada; Alaquàs = Alacuás; Alcoy = Alcoi; Aldaia = Aldaya;
@@ -60,14 +61,14 @@ const NAMES = {
     Bilbao = Bilbo; Burriana = Borriana; Cadiz > Cádiz; Calp = Calpe; Carcaixent = Carcagente;
     Castelló de la Plana = Castellón, Castellón de la Plana; City Center > Centro; Ciutadella = Ciudadela;
     Elche = Elx; Errenteria = Rentería; Ferrol = El Ferrol; Figueres = Figueras; Gasteiz / Vitoria > Vitoria-Gasteiz;
-    Gernika-Lumo = Guernica; Getxo = Guecho; Gijón = Xixón; Girona = Gerona; Hondarribia = Fuenterrabía;
+    Gernika-Lumo = Guernica; Getxo = Guecho; Gijón = Xixón; Girona = Gerona; Guia > Guía; Hondarribia = Fuenterrabía;
     Ibiza = Eivissa; Javea > Jávea = Xàbia; Las Palmas de Gran Canaria = Las Palmas; Leioa = Lejona; Lleida = Lérida;
     Llíria = Liria; Maó = Mahón; Mutxamel = Muchamiel; Ontinyent = Onteniente; Ourense = Orense;
     Palma = Palma de Mallorca, Majorca; Pamplona = Iruña; Pasaia = Pasajes; Ponteareas = Puenteareas; Puçol = Puzol;
     Sagunto = Sagunt; Sama = Langreo, Sama de Langreo; San Vicent del Raspeig = San Vicente del Raspeig;
     Santa Eulària des Riu = Santa Eulalia del Río; Santiago de Compostela = Santiago; Santurtzi = Santurce;
-    Sanxenxo = Sangenjo; Sevilla = Seville; Terrassa = Tarrasa; Tui = Tuy; Vic = Vich; Vila-real = Villarreal;
-    Vilafranca del Penedès = Villafranca del Penedés; Vilagarcía de Arousa = Villagarcía de Arosa;
+    Sanxenxo = Sangenjo; Sevilla = Seville; Terrassa = Tarrasa; Tui = Tuy; Velez Rubio > Vélez-Rubio; Vic = Vich;
+    Vila-real = Villarreal; Vilafranca del Penedès = Villafranca del Penedés; Vilagarcía de Arousa = Villagarcía de Arosa;
     Vilalba = Villalba; Vilanova i la Geltrú = Villanueva y Geltrú; Villajoyosa = La Vila Joiosa; Vinaròs = Vinaroz;
     Xàtiva = Játiva; Xeraco,Jaraco > Xeraco = Jaraco; Xirivella = Chirivella; Zaragoza = Saragossa`,
   FI: 'Helsinki = Helsingfors',
@@ -76,7 +77,8 @@ const NAMES = {
   GB: 'Edinburgh = Edimburgo; Kingston upon Hull = Hull; London = Londres; Newcastle upon Tyne = Newcastle',
   GR: 'Athens = Athína, Atenas; Irákleion = Heraklion',
   GT: 'Guatemala City > Ciudad de Guatemala = Guatemala; Petapa > San Miguel Petapa; Quetzaltenango = Xela',
-  HN: 'Coxen Hole = Roatán; Puerto Cortez > Puerto Cortés',
+  HN: `Coxen Hole = Roatán; Las Vegas, Santa Barbara > Las Vegas; Puerto Cortez > Puerto Cortés;
+    Santa Rita, Copan > Santa Rita`,
   IE: `An Muileann gCearr > Mullingar; An Ros > Rush; Bearna = Barna; Cill Airne > Killarney; Cluain Meala > Clonmel;
     Droichead Nua > Newbridge; Gaillimh > Galway; Leifear > Lifford; Loch Garman > Wexford; Luimneach > Limerick;
     Ráth Luirc > Charleville; Trá Mhór > Tramore`,
@@ -96,17 +98,30 @@ const NAMES = {
     Петровец > Petrovec; Ранковце > Rankovce; Слупчане > Slupčane; Сопиште > Sopište;
     Старо Нагоричане > Staro Nagoričane; Чучер - Сандево > Čučer-Sandevo`,
   MN: 'Зуунмод > Zuunmod',
-  MX: `Ciudad López Mateos = Atizapán de Zaragoza; Heróica Zitácuaro > Zitácuaro; Juárez > Ciudad Juárez;
-    León de los Aldama = León; Mexico City > Ciudad de México = México, CDMX, México DF; Oaxaca = Oaxaca de Juárez;
-    Parral = Hidalgo del Parral; San José del Cabo = Los Cabos; Tlaquepaque = San Pedro Tlaquepaque;
-    Tuxtla > Tuxtla Gutiérrez; Túxpam de Rodríguez Cano = Tuxpan; Victoria de Durango = Durango;
-    Xalapa de Enríquez = Xalapa, Jalapa; Xico = Valle de Chalco`,
+  MX: `Anahuac > Anáhuac; Boca del Rio > Boca del Río; Ciudad López Mateos = Atizapán de Zaragoza;
+    Ciudad Nezahualcoyotl > Ciudad Nezahualcóyotl; Ciudad Sahagun > Ciudad Sahagún; Estacion Bamoa > Estación Bamoa;
+    Heróica Zitácuaro > Zitácuaro; Juárez > Ciudad Juárez; León de los Aldama = León; Mazatlan > Mazatlán;
+    Mexico City > Ciudad de México = México, CDMX, México DF; Mixquiahuala de Juarez > Mixquiahuala de Juárez;
+    Oaxaca = Oaxaca de Juárez; Paraiso > Paraíso; Parral = Hidalgo del Parral;
+    Progreso de Alvaro Obregon > Progreso de Álvaro Obregón; San Francisco Ixhuatan > San Francisco Ixhuatán;
+    San Jose de Lourdes > San José de Lourdes; San Jose de los Olvera > San José de los Olvera;
+    San José del Cabo = Los Cabos; San Martin Texmelucan de Labastida > San Martín Texmelucan de Labastida;
+    San Matias Tlalancaleca > San Matías Tlalancaleca; San Miguel Zapotitlan > San Miguel Zapotitlán;
+    San Pedro Tlaltizapan > San Pedro Tlaltizapán; Santa Maria Coatepec > Santa María Coatepec; Teziutlan > Teziutlán;
+    Tlaquepaque = San Pedro Tlaquepaque; Tuxtla > Tuxtla Gutiérrez; Túxpam de Rodríguez Cano = Tuxpan; Uman > Umán;
+    Ursulo Galván > Úrsulo Galván; Valente Diaz > Valente Díaz; Victoria de Durango = Durango;
+    Villa Avila Camacho > Villa Ávila Camacho; Xalapa de Enríquez = Xalapa, Jalapa; Xico = Valle de Chalco;
+    Xochitlan Todos Santos > Xochitlán Todos Santos`,
   NI: 'Puerto Cabezas = Bilwi',
   NL: 'The Hague > Den Haag = La Haya',
   NZ: 'Wanganui = Whanganui',
   PA: 'Dolega District > Dolega; Panamá > Ciudad de Panamá = Panama City; Santiago de Veraguas = Santiago',
-  PE: 'Cusco = Cuzco; El Parco District > El Parco; Marcara District > Marcará; Nazca = Nasca; Vitarte = Ate',
+  PE: `Asentamiento Humano Nicolas de Pierola > Asentamiento Humano Nicolás de Piérola; Cusco = Cuzco;
+    El Parco District > El Parco; Los Organos > Los Órganos; Marcara District > Marcará; Nazca = Nasca;
+    San Agustin > San Agustín; Santo Tomas > Santo Tomás; Vitarte = Ate`,
   PL: 'Kraków = Cracow, Cracovia; Warsaw > Warszawa = Varsovia',
+  PR: `Bayamon > Bayamón; Benitez > Benítez; Boqueron > Boquerón; Las Marias > Las Marías;
+    Pueblito del Rio > Pueblito del Río; Santa Barbara > Santa Bárbara`,
   PT: 'Lisbon > Lisboa; Porto = Oporto',
   RO: 'Bucharest > București = Bucarest',
   RS: 'Belgrade > Beograd = Belgrado',

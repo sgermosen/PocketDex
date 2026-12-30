@@ -102,7 +102,12 @@
       "owners": ["Copyright 2000-2021 JetBrains s.r.o."],
       "address": "https://github.com/JetBrains/java-annotations"
     },
-    { "name": "JSR-305", "licence": "Apache-2.0", "address": "https://github.com/findbugsproject/findbugs" },
+    {
+      "name": "JSR-305",
+      "licence": "BSD-3-Clause",
+      "notice": "notices/jsr-305.txt",
+      "address": "https://github.com/amaembo/jsr-305"
+    },
     {
       "name": "Kotlin",
       "licence": "Apache-2.0",
@@ -234,6 +239,14 @@
       "licence": "MIT",
       "owners": ["Copyright (c) 2010-2016 Robert Kieffer and other contributors"],
       "address": "https://github.com/uuidjs/uuid"
+    }
+  ],
+  "badgin": [
+    {
+      "name": "Tinycon",
+      "licence": "MIT",
+      "owners": ["Copyright (c) 2015 Tom Moor"],
+      "address": "https://github.com/tommoor/tinycon"
     }
   ],
   "canvaskit-wasm": [
@@ -405,18 +418,20 @@
       "address": "https://github.com/evanw/thumbhash"
     }
   ],
+  "expo-location": [
+    {
+      "name": "Google Play services",
+      "licence": "Android Software Development Kit License",
+      "owners": ["Google LLC"],
+      "address": "https://developers.google.com/android"
+    }
+  ],
   "expo-notifications": [
     {
       "name": "Firebase",
       "licence": "Apache-2.0",
       "owners": ["Copyright 2020 Google LLC"],
       "address": "https://github.com/firebase/firebase-android-sdk"
-    },
-    {
-      "name": "Google Play services",
-      "licence": "Android Software Development Kit License",
-      "owners": ["Google LLC"],
-      "address": "https://developers.google.com/android"
     },
     {
       "name": "ShortcutBadger",
@@ -447,6 +462,14 @@
       "licence": "Apache-2.0",
       "owners": ["Copyright 2008 Google Inc."],
       "address": "https://github.com/google/gson"
+    }
+  ],
+  "qr": [
+    {
+      "name": "ZXing",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright (c) 2019 ZXing authors"],
+      "address": "https://github.com/zxing/zxing"
     }
   ],
   "react-native-gesture-handler": [

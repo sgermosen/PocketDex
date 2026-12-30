@@ -64,6 +64,8 @@ export function measure(root = ROOT) {
     .concat(code('packages/content/src/festivals'))
     .map((f) => readFileSync(f, 'utf8'))
     .join('\n');
+  // the app looks for the well of a globe by the name of the globe, and shows a plain one when it is missing
+  const wells = all(content, /\binRealm\('([a-z0-9-]+)',/g).map((globe) => `well-${globe}`);
   const recipes = (kind) =>
     list(`packages/content/looks/${kind}`)
       .filter((f) => f.endsWith('.json'))
@@ -102,6 +104,11 @@ export function measure(root = ROOT) {
       all(content, /\bid: '([a-z0-9-]+)',\s*name: [^\n]*\btint:/g),
       recipes('creatures'),
     ),
-    row('props', '3D recipes of the scenery', all(content, /\{ id: '([a-z0-9-]+)', on: '/g), recipes('props')),
+    row(
+      'props',
+      '3D recipes of the scenery and the wells',
+      [...all(content, /\{ id: '([a-z0-9-]+)', on: '/g), ...wells],
+      recipes('props'),
+    ),
   ];
 }

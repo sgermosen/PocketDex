@@ -1,6 +1,7 @@
 /** What <LegalText> asks about the texts of docs/legal. Without React, so that a test can walk through all of them. */
 import type { LegalBlock, LegalWord, LegalWords } from '../../contracts/legal.ts';
 import type { IconName } from '../icons/names.ts';
+import { READING_WIDTH } from '../theme/tokens.ts';
 
 export type LegalTable = Extract<LegalBlock, { kind: 'table' }>;
 
@@ -75,19 +76,28 @@ export function signpost({ text, link }: LegalWord): Signpost {
 
 /** Narrower than this, three columns are only slivers. */
 const ROOM_FOR_THREE = 600;
-
-/**
- * "We store | We never store" is only understood side by side, so two columns always stay together.
- * width: points of the screen in letters of normal size, so half as many for letters twice as large.
- */
-export const shapeOf = (table: LegalTable, width: number): 'columns' | 'cards' =>
-  (table.rows[0]?.length ?? 0) > 2 && width < ROOM_FOR_THREE ? 'cards' : 'columns';
-
+/** With more lines than this in one cell they are slivers as well. */
+const TALLEST_CELL = 10;
 /** About what a letter and the air beside a cell need, in points. */
 const LETTER = 8.5;
 const AIR = 24;
 /** Only addresses are longer, and they may break. */
 const LONGEST_WORD = 16;
+
+/** Whether more than two columns, or a name and its text, fit beside each other. */
+export const isWide = (width: number): boolean => width >= ROOM_FOR_THREE;
+
+/**
+ * "We store | We never store" is only understood side by side, so two columns always stay together.
+ * width: points of the screen in letters of normal size, so half as many for letters twice as large.
+ */
+export function shapeOf(table: LegalTable, width: number): 'columns' | 'cards' {
+  if ((table.rows[0]?.length ?? 0) <= 2) return 'columns';
+  if (!isWide(width)) return 'cards';
+  const room = sharesOf(table, READING_WIDTH).map((share) => share * READING_WIDTH - AIR);
+  const lines = table.rows.flatMap((row) => row.map((cell, i) => (plain(cell).length * LETTER) / room[i]!));
+  return Math.max(...lines) > TALLEST_CELL ? 'cards' : 'columns';
+}
 
 /** How much of the width each column gets, together 1: room for its longest word, and the rest where most is written. */
 export function sharesOf(table: LegalTable, width: number): number[] {

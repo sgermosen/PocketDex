@@ -648,7 +648,7 @@ npm does not know these, so they are listed by hand in `tools/licences/by-hand.j
 | Infer annotations | MIT | react-native | https://github.com/facebook/infer |
 | javax.inject | Apache-2.0 | react-native | https://github.com/javax-inject/javax-inject |
 | JetBrains annotations | Apache-2.0 | react-native | https://github.com/JetBrains/java-annotations |
-| JSR-305 | Apache-2.0 | react-native | https://github.com/findbugsproject/findbugs |
+| JSR-305 | BSD-3-Clause | react-native | https://github.com/amaembo/jsr-305 |
 | Kotlin | Apache-2.0 | react-native | https://github.com/JetBrains/kotlin |
 | kotlinx.coroutines | Apache-2.0 | react-native | https://github.com/Kotlin/kotlinx.coroutines |
 | LLVM | Apache-2.0 | react-native | https://llvm.org |
@@ -672,6 +672,7 @@ npm does not know these, so they are listed by hand in `tools/licences/by-hand.j
 | Pika | MIT | expo-modules-core | https://github.com/expo/pika |
 | react-native-device-info | MIT | expo-modules-core | https://github.com/react-native-device-info/react-native-device-info |
 | uuid | MIT | expo-modules-core | https://github.com/uuidjs/uuid |
+| Tinycon | MIT | badgin | https://github.com/tommoor/tinycon |
 | Emscripten | MIT | canvaskit-wasm | https://emscripten.org |
 | musl | MIT | canvaskit-wasm | https://musl.libc.org |
 | Play Install Referrer | Android Software Development Kit License | expo-application | https://developer.android.com/google/play/installreferrer |
@@ -697,12 +698,13 @@ npm does not know these, so they are listed by hand in `tools/licences/by-hand.j
 | SDWebImageSVGCoder | MIT | expo-image | https://github.com/SDWebImage/SDWebImageSVGCoder |
 | SDWebImageWebPCoder | MIT | expo-image | https://github.com/SDWebImage/SDWebImageWebPCoder |
 | ThumbHash | MIT | expo-image | https://github.com/evanw/thumbhash |
+| Google Play services | Android Software Development Kit License | expo-location | https://developers.google.com/android |
 | Firebase | Apache-2.0 | expo-notifications | https://github.com/firebase/firebase-android-sdk |
-| Google Play services | Android Software Development Kit License | expo-notifications | https://developers.google.com/android |
 | ShortcutBadger | Apache-2.0 | expo-notifications | https://github.com/leolin310148/ShortcutBadger |
 | SQLite | blessing | expo-sqlite | https://sqlite.org/copyright.html |
 | Play Integrity API | Play Integrity API Terms of Service | @expo/app-integrity | https://developer.android.com/google/play/integrity |
 | Gson | Apache-2.0 | @expo/log-box | https://github.com/google/gson |
+| ZXing | Apache-2.0 | qr | https://github.com/zxing/zxing |
 | Flutter | BSD-3-Clause | react-native-gesture-handler | https://github.com/flutter/flutter |
 | culori | MIT | react-native-reanimated | https://github.com/Evercoder/culori |
 | react-native-redash | MIT | react-native-reanimated | https://github.com/wcandillon/react-native-redash |

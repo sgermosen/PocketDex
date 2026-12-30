@@ -79,9 +79,10 @@ looks for a code is needed to join a family (T-061), to find a friend (T-062) an
 - [ ] `npm run check` is green.
 
 ## Where it stands
-**Next step:** play `npm run e2e -- scanner`, look at the pictures of `.shots/scanner/` in both languages and sizes, repair what is ugly, then the guide (sections 9, 13 and 17).
+**Next step:** look at the pictures of the last run of `npm run e2e -- scanner` (`.shots/scanner/`), repair what is ugly, tick the boxes above.
 
-Written so far: `ui/text/legal.ts` with its test (all seven texts in both languages), `LegalText` with `LegalLine`, `LegalTable` and `LegalBoxes`, `ScanWindow`, the words, both in the gallery, `e2e/scanner.spec.ts`.
+Written: `ui/text/legal.ts` with its test (all seven texts in both languages), `LegalText` with `LegalLine`, `LegalTable` and `LegalBoxes`, `ScanWindow`, the words, both in the gallery (`pieces/scanner` shows only the
+window, `type/refunds` only that text), `e2e/scanner.spec.ts`, the guide (sections 9, 11, 13 and 15).
 
 Decisions, each with its reason:
 - **The first fourteen blocks are drawn at once, the others right after the page has opened** (`useDeferredValue`). A `FlatList` cannot stand in a scrolling `Page`, and the notice has 42 blocks with some 250 pieces of text.
@@ -95,3 +96,18 @@ Decisions, each with its reason:
 - **For screen readers a line of a table names its columns**: "We store: ... We never store: ...". "If ..." and "then ..." become one sentence.
 - **The camera closes as soon as another screen or a sheet lies above the window.** A hidden screen only sleeps: the camera would go on behind it.
 - **The place of the tip is kept free from the beginning**, so that nothing jumps under a finger after twenty seconds.
+- **A table becomes cards on a tablet as well when a cell would need more than ten lines in its column.** The list of what we store had columns with one or two words in a line. A wide card has the names of the columns beside the
+  text, so they still stand below each other.
+- **The bold line at the beginning of the consent is drawn as a title.** It is the only text of the seven without a heading of its own.
+- **`boxesIn(blocks)` counts the boxes**, so that the button *I agree* does not carry a number that is wrong after the next change of the text.
+- **An address on a button has no "https://".** It says nothing to anybody and broke the line on a small phone.
+- **The frame of the window is paper and lies on the picture of the camera.** On Android that picture is a surface of its own, which does not have to follow the round corners of what is around it.
+- **A lock on the camera, an open lock on the button.** The brown gear of the settings could hardly be seen on red.
+- **`aria-checked` instead of `accessibilityState`**: the browser version of React Native ignores the second one, so no test could see a tick.
+- **A new language does not start the twenty seconds again**, and the tip is spoken in the language of the moment.
+
+Changed outside of the files above, each with a line or two:
+- `e2e/support/friendly.ts`: the look-over took *ico.org.uk* for the key of a text without its text.
+- `ui/surfaces/Row.tsx`: a row with only one line stood at the top of its button instead of in the middle.
+
+Not seen yet, because it needs a real phone: the corners of the camera picture on Android, and how fast a real code is read (T-005).

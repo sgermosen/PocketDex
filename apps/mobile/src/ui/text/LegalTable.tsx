@@ -5,17 +5,18 @@ import { READING_WIDTH, ROUND, SPACE } from '../theme/tokens.ts';
 import { TYPE } from '../theme/type.ts';
 import { LegalLine } from './LegalLine.tsx';
 import type { LegalTable as Table } from './legal.ts';
-import { plain, shapeOf, sharesOf, spoken } from './legal.ts';
+import { isWide, plain, shapeOf, sharesOf, spoken } from './legal.ts';
 
 interface LegalTableProps {
   table: Table;
   onFollow(word: LegalWord): void;
 }
-/** Side by side where there is room for it, otherwise one card for each line. It never scrolls sideways. */
+/** Side by side where there is room for that, otherwise one card for each line. It never scrolls sideways. */
 export function LegalTable({ table, onFollow }: LegalTableProps) {
   const { width, fontScale } = useWindowDimensions();
   const letters = Math.min(fontScale, TYPE.body.grow);
-  if (shapeOf(table, width / letters) === 'cards') return <Cards table={table} onFollow={onFollow} />;
+  if (shapeOf(table, width / letters) === 'cards')
+    return <Cards table={table} onFollow={onFollow} wide={isWide(width / letters)} />;
 
   const shares = sharesOf(table, Math.min(width - 2 * SPACE.normal, READING_WIDTH) / letters);
   const place = (i: number) => [styles.cell, { flexGrow: shares[i]! }, i > 0 && styles.beside];
@@ -49,7 +50,7 @@ export function LegalTable({ table, onFollow }: LegalTableProps) {
   );
 }
 
-const Cards = ({ table, onFollow }: LegalTableProps) => (
+const Cards = ({ table, onFollow, wide }: LegalTableProps & { wide: boolean }) => (
   <View style={styles.cards}>
     {table.rows.map(([title = [], ...cells], r) => (
       <View key={r} style={styles.card}>
@@ -58,9 +59,11 @@ const Cards = ({ table, onFollow }: LegalTableProps) => (
         {cells.map((words, i) => {
           const column = table.head[i + 1] ?? [];
           return (
-            <View key={i} accessible>
-              {plain(column) ? <LegalLine kind="label" color="soft" words={column} /> : null}
-              <LegalLine words={words} onFollow={onFollow} />
+            <View key={i} accessible style={wide && styles.named}>
+              {plain(column) ? (
+                <LegalLine kind="label" color="soft" words={column} style={[wide && styles.name]} />
+              ) : null}
+              <LegalLine words={words} onFollow={onFollow} style={[wide && styles.words]} />
             </View>
           );
         })}
@@ -84,4 +87,8 @@ const styles = StyleSheet.create({
   beside: { borderLeftWidth: 1, borderColor: colours.paperEdge },
   cards: { gap: SPACE.small },
   card: { ...PAPER, padding: SPACE.medium, gap: SPACE.small },
+  named: { flexDirection: 'row', gap: SPACE.medium },
+  // its letters are smaller, so they stand a little lower to share a line with the text
+  name: { width: '34%', paddingTop: 3 },
+  words: { flex: 1, minWidth: 0 },
 });

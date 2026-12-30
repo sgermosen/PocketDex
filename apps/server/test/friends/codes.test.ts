@@ -176,6 +176,8 @@ describe('limits', () => {
       const request = (i: number) => kid.call('POST /v1/friends', { body: { code: codes[i]!.code } });
       for (let i = 0; i < friendRequestsOpen; i++) expect((await request(i)).body.status).toBe('waitingParent');
       for (let i = 0; i < 4; i++) expect(await request(5)).toMatchObject({ status: 409, error: 'busy' });
+      // whom this child has asked already is not one more
+      expect((await request(0)).body.status).toBe('waitingParent');
       await kid.ok('DELETE /v1/friends/:id', { params: { id: codes[0]!.id } });
       expect((await request(5)).body.status).toBe('waitingParent');
       // somebody who asks is no request of the own
@@ -190,20 +192,21 @@ describe('limits', () => {
   it('end at sixty friends', async () => {
     const { friendsMax } = BALANCE.limits;
     const { kid } = await family(world);
-    const people = await crowd(world, friendsMax);
-    const now = world.clock.now();
-    for (const { id } of people)
-      await world.db.query(
-        `INSERT INTO friendships (id, a_id, b_id, a_said_at, a_ok_at, b_said_at, b_ok_at, created_at, since)
-         VALUES (gen_random_uuid(), LEAST($1::UUID, $2::UUID), GREATEST($1::UUID, $2::UUID), 1, 1, 1, 1, $3, $3)`,
-        [kid.id, id, now],
-      );
+    const [last, ...people] = await crowd(world, friendsMax);
+    await world.db.query(
+      `INSERT INTO friendships (id, a_id, b_id, a_said_at, a_ok_at, b_said_at, b_ok_at, created_at, since)
+       SELECT gen_random_uuid(), LEAST($1, o.id), GREATEST($1, o.id), 1, 1, 1, 1, 1, 1
+       FROM players o WHERE o.id = ANY($2::UUID[])`,
+      [kid.id, people.map((p) => p.id)],
+    );
+    // friends are no open requests: there is room for one more
+    expect((await kid.ok('POST /v1/friends', { body: { code: last!.code } })).status).toBe('waitingParent');
     const other = await world.parent();
     expect(await ask(kid, other)).toMatchObject({ status: 409, error: 'lifetimeCap' });
     await ask(other, kid);
     expect(await seenBy(kid, other)).toBe('incoming');
     expect(await accept(kid, other)).toMatchObject({ status: 409, error: 'lifetimeCap' });
-    expect((await kid.ok('GET /v1/friends')).filter((f) => f.status === 'friend' && !f.family)).toHaveLength(60);
+    expect((await kid.ok('GET /v1/friends')).filter((f) => f.status !== 'incoming' && !f.family)).toHaveLength(60);
     await kid.ok('DELETE /v1/friends/:id', { params: { id: people[0]!.id } });
     expect((await accept(kid, other)).body.status).toBe('waitingParent');
   });

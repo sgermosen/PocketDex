@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { StageCue, StageScene } from '../../contracts/stage.ts';
 import { SoothingGame } from '../../games/index.ts';
+import type { Room } from '../../meet/index.ts';
 import { CharmTable, FeelingQuestion, Middle, Painted, RibbonBoard, usePainted } from '../../meet/index.ts';
 import { nav, useAwake, useInFront, useMusic } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
@@ -40,7 +41,7 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
 
   const moves = usePainted();
   const { play } = moves;
-  const [room, setRoom] = useState<{ middle: number; height: number } | null>(null);
+  const [room, setRoom] = useState<Room | null>(null);
   const cue = useCallback((one: StageCue) => (missing ? play(one) : stage.cue(one)), [missing, play, stage]);
   const { scene, step, go, over, guess, found, soothe, seal, talk } = useMeeting(first, species, cue);
   const { beat, e } = scene;

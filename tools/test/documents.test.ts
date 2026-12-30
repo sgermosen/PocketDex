@@ -85,7 +85,8 @@ describe('a command', () => {
   it('needs a script of the root, or of the package that it names', () => {
     expect(inA('`npm run check`, `npm run dev:app -- --port 1`. Or npm run check, then `npm run\ncheck`.')).toEqual([]);
     expect(inA('`{ "all": "npm run check" }` (npm run check)')).toEqual([]);
-    expect(inA('`npm run check -- -w 2 && npm run cli -w @game/server`, `npm run -s -w apps/server cli`')).toEqual([]);
+    expect(inA('`npm run check && npm run cli -w @game/server`, `npm run -s -w apps/server cli`')).toEqual([]);
+    expect(inA('`npm run check -- -w 2`')).toEqual([]);
     expect(inA('Text\n`npm run simulat && npm run check`')).toEqual(['docs/A.md:2 there is no script "simulat"']);
     expect(inA('`npm run cli`, `npm run check -w @game/server`,\n`npm run --workspace=apps/serve cli`')).toEqual([
       'docs/A.md:1 there is no script "cli"',

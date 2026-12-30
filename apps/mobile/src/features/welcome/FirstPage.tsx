@@ -43,7 +43,8 @@ export function FirstPage({ species, beside, onTalk }: FirstPageProps) {
   const insets = useSafeAreaInsets();
   const [talked, setTalked] = useState(false);
   const narrow = width < NARROW;
-  const sticker = narrow ? 78 : 104;
+  const sticker = narrow ? 72 : 104;
+  const gap = narrow ? 6 : SPACE.medium;
 
   const quiet = useRef<() => void>(undefined);
   const read = (): void => {
@@ -70,13 +71,13 @@ export function FirstPage({ species, beside, onTalk }: FirstPageProps) {
         </View>
         <ScrollView
           style={{ maxHeight: height - insets.top - insets.bottom - AROUND - beside }}
-          contentContainerStyle={[styles.page, { gap: narrow ? SPACE.small : SPACE.medium }]}
+          contentContainerStyle={[styles.page, { gap }]}
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.middle}>
             <Tag icon="tab-album" label={t('encounter.card.newPage')} colour={colours.honey} />
           </View>
-          <View style={styles.moment}>
+          <View style={[styles.moment, { gap: gap + SPACE.hair }]}>
             <Stuck after={STICK_MS} size={sticker}>
               <Portrait species={species} size={sticker} element />
             </Stuck>
@@ -117,7 +118,7 @@ const styles = StyleSheet.create({
   name: { marginTop: -26 },
   page: { padding: SPACE.tiny, paddingTop: SPACE.small },
   middle: { flexDirection: 'row', justifyContent: 'center' },
-  moment: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
+  moment: { flexDirection: 'row', alignItems: 'center' },
   words: { flex: 1 },
   talk: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium, padding: SPACE.medium },
 });

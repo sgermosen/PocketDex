@@ -11,7 +11,7 @@
  *   npm run tasks -- leave T-012             you stop before it is finished; "Where it stands" says how far you came
  *   npm run tasks -- done T-012              finished
  *   npm run tasks -- stopped <page>          an account has stopped: all of its tasks are free again, with everything it wrote into them
- *   npm run tasks -- check                   validates every file (used by CI)
+ *   npm run tasks -- check                   validates every file (used by CI), and warns when two people change the same file
  * take, leave, done and stopped only change files. Commit and push at once: others see it on GitHub or not at all.
  */
 import { copyFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -67,11 +67,15 @@ export function begun(task) {
   return task.status !== 'done' && !['', 'Just started.'].includes(text.trim());
 }
 
-/** Whoever had it before was allowed to begin, so only a task that nobody has begun waits for others. */
-const waitsFor = (task, tasks) =>
-  task.status === 'taken' || begun(task)
-    ? []
-    : (task.needs ?? []).filter((id) => tasks.find((t) => t.id === id)?.status !== 'done');
+/**
+ * Whoever had it before was allowed to begin, so only a task that nobody has begun waits for others.
+ * Somebody (`by`) who has the task that it waits for may reserve it: otherwise somebody else begins it while they are on the way there.
+ */
+export const waitsFor = (task, tasks, by) => {
+  if (task.status === 'taken' || begun(task)) return [];
+  const isOpen = (needed) => needed?.status !== 'done' && !(by && needed?.status === 'taken' && needed.by === by);
+  return (task.needs ?? []).filter((id) => isOpen(tasks.find((t) => t.id === id)));
+};
 export const free = (task, tasks) => task.status === 'open' && !waitsFor(task, tasks).length;
 
 const plain = (file) => file.replace(/ \(new\)$/, '');
@@ -95,15 +99,33 @@ export function tasksOf(files, tasks) {
   return [...new Set([...found, ...written].filter(Boolean).map((t) => t.id))].sort();
 }
 
+/** Files that both tasks change, without those of many. */
+function sharedFiles(one, other, unfinished) {
+  const names = (task) => (task.files ?? []).map(plain);
+  const ofMany = (file) => unfinished.filter((t) => names(t).includes(file)).length >= LIST_OF_MANY;
+  return names(one).filter((file) => names(other).includes(file) && !ofMany(file));
+}
+
 /** Tasks in the hands of somebody else that change the same files. Doing both at the same time means to undo each other's work. */
 export function clashes(task, tasks) {
   const unfinished = tasks.filter((t) => t.status !== 'done');
-  const own = (task.files ?? [])
-    .map(plain)
-    .filter((file) => unfinished.filter((t) => t.files?.some((f) => plain(f) === file)).length < LIST_OF_MANY);
   return unfinished
-    .filter((t) => t.id !== task.id && t.status === 'taken' && t.files?.some((f) => own.includes(plain(f))))
+    .filter((t) => t.id !== task.id && t.status === 'taken' && sharedFiles(task, t, unfinished).length)
     .map((t) => t.id);
+}
+
+/** Two people have the same file in their hands. That is no mistake and stops nobody, but both have to know it. */
+export function warnings(tasks) {
+  const unfinished = tasks.filter((t) => t.status !== 'done');
+  const taken = unfinished.filter((t) => t.status === 'taken');
+  return taken.flatMap((one, i) =>
+    taken.slice(i + 1).flatMap((other) => {
+      const files = one.by === other.by ? [] : sharedFiles(one, other, unfinished);
+      return files.length
+        ? [`Careful: ${one.id} (${one.by}) and ${other.id} (${other.by}) both change ${files.join(', ')}`]
+        : [];
+    }),
+  );
 }
 
 /** What to do first: the tasks that the last one has named, in that order, then half-finished ones, then phase and number. */
@@ -250,6 +272,7 @@ function main(args) {
   const [command, id] = args;
 
   if (command === 'check') {
+    for (const warning of warnings(tasks)) console.log(warning);
     const found = [...problems(tasks), ...gaps(tasks)];
     for (const p of found) console.log(p);
     console.log(`${tasks.length} tasks, ${found.length} problems`);
@@ -282,7 +305,7 @@ function main(args) {
       if (!PAGE.test(by ?? '')) fail('Say who you are: --by 2026-12-29-a, the name of your page in docs/journal.');
       if (changedOnGitHub(`tasks/${task.file}`))
         fail(`Somebody has just changed ${id}: git pull --no-rebase, then again.`);
-      const waits = waitsFor(task, tasks);
+      const waits = waitsFor(task, tasks, by);
       if (waits.length) fail(`${id} waits for ${waits.join(', ')}.`);
       if (task.status === 'taken' && task.by !== by && !args.includes('--now') && !mayBeTakenOver(task))
         fail(

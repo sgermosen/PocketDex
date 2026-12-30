@@ -258,6 +258,13 @@ describe('npm run licences', () => {
     const { run, part } = game({
       signed: { license: 'ISC', author: 'Felix Example <felix@example.com> (https://felix.example)' },
       team: { license: 'MIT', author: { name: 'Flow Team', email: 'flow@example.com' } },
+      quiet: {
+        license: 'MIT',
+        files: {
+          'src/a.js': 'let copyright;',
+          'src/b.js': '/**\n * Copyright (c) Quiet, Inc.\n */\n/* Copyright 2001 Guest */',
+        },
+      },
       nobody: { license: 'MIT', files: { 'README.md': 'Copyright (c) 2001 Readme' } },
       'nobody-known': {
         license: 'BlueOak-1.0.0',
@@ -269,6 +276,7 @@ describe('npm run licences', () => {
       { licence: 'ISC', owners: ['Felix Example'], text: expect.stringMatching(/^ISC License\n\nPermission to use/) },
     ]);
     expect(part('team')[0]?.owners).toEqual(['Flow Team']);
+    expect(part('quiet')[0]?.owners).toEqual(['Copyright (c) Quiet, Inc.']);
     expect(part('nobody')).toEqual([
       {
         licence: 'MIT',

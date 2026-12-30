@@ -2,8 +2,8 @@
  * The eight soothing games in a browser: time that passes only when the test says so, and a hand for every game that does what a child does.
  *
  *   await holdTime(game);
- *   await pass(game, 1.5);                                    one and a half seconds, on a busy computer, too
- *   for await (const moment of play(game, { spec, seed: 7 }))  the hand stops at every moment that is worth a picture
+ *   await pass(game, 1.5);                                     one and a half seconds, on a busy computer, too
+ *   for await (const moment of play(game, { spec, seed: 7 }))  the hand stops where something is worth a picture
  *     await game.picture(`${spec.id}-${moment}`);
  *
  * The games count drawn frames, and a busy computer draws only few of them. With held time every run is the same run, and a picture shows the
@@ -78,7 +78,9 @@ export interface Played {
   /** With big buttons: touches things instead of the gesture. */
   big?: boolean;
 }
-type Hand = (game: Game, played: Played) => AsyncGenerator<string>;
+/** shows = the game shows what has to be repeated. plays = in the middle of it, each hand comes here once. */
+export type Moment = 'shows' | 'plays';
+type Hand = (game: Game, played: Played) => AsyncGenerator<Moment>;
 
 const seen = (game: Game, id: string): Locator => game.page.getByTestId(id).filter({ visible: true });
 /** Is there still something to play with? */
@@ -103,7 +105,7 @@ async function layOn(game: Game, thing: Locator): Promise<Vec2> {
 }
 
 /** Watches what is shown until it is the child's turn. Stops in the middle of the second one. */
-async function* watch(game: Game, { each }: Row): AsyncGenerator<string> {
+async function* watch(game: Game, { each }: Row): AsyncGenerator<Moment> {
   await pass(game, ROW.breath + each * (1 + ROW.lit / 2));
   yield 'shows';
   while (!(await seen(game, 'game-again').isVisible())) await pass(game, 0.25);
@@ -123,7 +125,7 @@ const HANDS: Record<MiniGameId, Hand> = {
         if (!inward || big) await mouse.up();
         holds = inward;
       }
-      if (turn === 7) yield 'grows';
+      if (turn === 7) yield 'plays';
       await pass(game, 0.3);
     }
     await mouse.up();
@@ -137,7 +139,7 @@ const HANDS: Record<MiniGameId, Hand> = {
     for (let turn = 1; await plays(game); turn++) {
       if (big && turn % 5 === 1) await mouse.click(x, y);
       if (!big) await mouse.move(x + (turn % 2 ? 48 : -48), y + (turn % 3) * 6);
-      if (turn === 26) yield 'half-warm';
+      if (turn === 26) yield 'plays';
       await pass(game, 0.15);
     }
     await mouse.up();
@@ -145,10 +147,9 @@ const HANDS: Record<MiniGameId, Hand> = {
 
   /** Rests. With big buttons it does not even do that. */
   async *statue(game, { big }) {
-    yield 'hides';
     if (!big) await layOn(game, game.control('Rest a finger here'));
     await pass(game, 2);
-    yield 'peeks';
+    yield 'plays';
     while (await plays(game)) await pass(game, 0.5);
     await game.page.mouse.up();
   },
@@ -159,7 +160,7 @@ const HANDS: Record<MiniGameId, Hand> = {
     for (const [i, choice] of row.order.entries()) {
       await touch(game, game.control(/ lantern$/).nth(choice));
       await pass(game, 0.4);
-      if (i === 1) yield 'lit';
+      if (i === 1) yield 'plays';
     }
   },
 
@@ -167,7 +168,7 @@ const HANDS: Record<MiniGameId, Hand> = {
   async *'tickle-bubbles'(game) {
     await touch(game, seen(game, 'bubble'));
     await pass(game, 1.7);
-    yield 'laugh';
+    yield 'plays';
     const glass = (await seen(game, 'game-glass').boundingBox())!;
     while (await plays(game)) {
       for (const bubble of await seen(game, 'bubble').all()) {
@@ -187,7 +188,7 @@ const HANDS: Record<MiniGameId, Hand> = {
     await touch(game, feet);
     for (let hop = 1; hop <= steps; hop++) {
       await pass(game, gap - 0.16);
-      if (hop === 2) yield 'almost';
+      if (hop === 2) yield 'plays';
       await pass(game, 0.16);
       await touch(game, feet);
     }
@@ -214,7 +215,7 @@ const HANDS: Record<MiniGameId, Hand> = {
         await mouse.up();
       }
       await pass(game, 0.25);
-      if (i === 1) yield 'danced';
+      if (i === 1) yield 'plays';
       await pass(game, 0.25);
     }
   },
@@ -232,7 +233,7 @@ const HANDS: Record<MiniGameId, Hand> = {
       if (big) {
         await seen(game, swing % 2 ? 'game-star' : 'game-moon').click();
         await pass(game, 0.6);
-        if (swing === 2) yield 'rocks';
+        if (swing === 2) yield 'plays';
         await pass(game, Math.max(slow, LULLABY.sways) - 0.55);
         continue;
       }
@@ -240,14 +241,14 @@ const HANDS: Record<MiniGameId, Hand> = {
         await mouse.move(x + side * half * ((part * 2) / parts - 1), y);
         await pass(game, (slow * 1.15) / parts);
       }
-      if (swing === 2) yield 'rocks';
+      if (swing === 2) yield 'plays';
     }
     await mouse.up();
   },
 };
 
 /** Plays until the end. Whoever only wants to get through does nothing at the moments. */
-export async function* play(game: Game, played: Played): AsyncGenerator<string> {
+export async function* play(game: Game, played: Played): AsyncGenerator<Moment> {
   yield* HANDS[played.spec.id](game, played);
   // a small joy, then the game goes away
   while (await plays(game)) await pass(game, 0.3);
