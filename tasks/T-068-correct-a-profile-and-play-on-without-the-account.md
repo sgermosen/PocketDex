@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: M
 area: app
-status: taken
-since: 2026-12-30 06:43
-by: 2026-12-30-a
+status: done
 needs: [T-060, T-072, T-075]
 files: [packages/core/src/guest.ts, packages/core/src/api.ts, packages/core/src/routes.ts, packages/core/test/saves.test.ts, apps/server/src/services/players.ts, apps/server/src/services/families.ts, apps/server/src/routes/family.ts, apps/server/test/accounts/family.test.ts, apps/server/README.md, apps/mobile/src/contracts/state.ts, apps/mobile/src/state/game/types.ts, apps/mobile/src/state/game/store.ts, apps/mobile/src/state/session/store.ts, apps/mobile/src/features/safety/*, apps/mobile/src/features/account/*, apps/mobile/src/features/family/*, apps/mobile/src/features/globe/*, packages/i18n/src/en/*, packages/i18n/src/es/*, apps/mobile/test/session.test.ts, apps/mobile/test/game-players.test.ts, apps/mobile/test/privacy-gate.test.ts, e2e/play-on.spec.ts (new)]
 verify: npx vitest run --project core saves && npx vitest run --project server accounts/ && npx vitest run --project mobile session game-players privacy-gate && npm run e2e -- play-on
@@ -62,7 +60,7 @@ deleted the phone gets no new days any more, and after two days nobody appears i
 - [x] Section 7 of the privacy notice and texts 2 and 3 of the consent are true, line by line, on two phones.
 - [x] A phone without its account still has somebody in the globe on the third day, also offline.
 - [x] `docs/legal/DATA_MAP.md` needs no new line: nothing new is stored. `apps/server/README.md`, "What the app has to know", says that a grown-up may correct name, figure and age of a child.
-- [ ] `npm run check` is green.
+- [x] `npm run check` is green.
 
 ## Where it stands
 **Built and played, 30 December, 06:46 to 08:35 UTC.** All ten steps are there, in English and Spanish:
@@ -70,7 +68,8 @@ deleted the phone gets no new days any more, and after two days nobody appears i
 - **App:** `Game.playOn`, `SessionStore.playOn`; one way for both pages in `apps/mobile/src/state/play-on.ts` (sentence, grown-up, toast, globe). The age is `safety/Age.tsx`, name and figure are `account/NameAndFigure.tsx`. The sentence about the thread stands
   in Wick's place before a walk and with the troubles during it; it keeps quiet while there is something within reach.
 - **Played in the browser:** `e2e/play-on.spec.ts`, seven tests, most of them with two real phones: deleted, eleventh day offline, app closed and opened, a new chair with a new code; and what a grown-up corrects arrives on the phone of the child.
-  All of `account`, `safety`, `family` and `globe` ran again on GitHub with it.
+  After the last repair (30 December, 10:05 UTC) all seven were green, and so were `account`, `family` and `globe`; `safety` and `pairing` were green on GitHub just before it.
+  All steps of `npm run check` were green on GitHub for commit e363114 (09:21 UTC), which has every change of the app and the server from this task.
 
 **Known, and on purpose:** a session that is over is not written down (nothing new is stored). After the app was closed, a phone without a network learns it only with its next answer from the server, and until then neither the buttons nor the thread are there. Whoever wants it
 otherwise needs a line in the data map.

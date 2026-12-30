@@ -7,6 +7,8 @@ type Spot = { x: number; y: number };
 /** Fingers on the free part of the picture, all at the same time, in small steps. `at(0)` = where they begin, `at(1)` = where they lift. */
 async function fingers(game: Game, at: (share: number) => Spot[]): Promise<void> {
   await expect(game.page.getByTestId('first-moments')).toHaveCount(0);
+  // on a small screen the browser took two fingers for itself and enlarged the page. An app has no page
+  await game.page.addStyleTag({ content: '* { touch-action: none !important }' });
   const hand = await game.page.context().newCDPSession(game.page);
   const touch = (type: 'touchStart' | 'touchMove', spots: Spot[]) =>
     hand.send('Input.dispatchTouchEvent', { type, touchPoints: spots.map((spot, id) => ({ ...spot, id })) });
@@ -21,6 +23,7 @@ async function fingers(game: Game, at: (share: number) => Spot[]): Promise<void>
   await touch('touchMove', at(1));
   await hand.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await hand.detach();
+  expect(await game.page.evaluate(() => visualViewport!.scale), 'the fingers move the camera, not the page').toBe(1);
 }
 const STEPS = 12;
 

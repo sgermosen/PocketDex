@@ -15,11 +15,11 @@ export interface Shape {
 export const SHAPES = {
   iphone: { width: 440, height: 956, scale: 3 },
   ipad: { width: 1032, height: 1376, scale: 2 },
-  play: { width: 432, height: 768, scale: 2.5 },
+  play: { width: 540, height: 960, scale: 2 },
   // a phone that folds: open to both sides, open like a book, and closed. Google asks for one of each from April 2027
   'fold-square': { width: 840, height: 840, scale: 2, only: [2] },
   'fold-book': { width: 840, height: 1120, scale: 2, only: [4] },
-  'fold-closed': { width: 400, height: 640, scale: 3, only: [3] },
+  'fold-closed': { width: 600, height: 960, scale: 2, only: [3] },
 } as const satisfies Record<string, Shape>;
 export type ShapeName = keyof typeof SHAPES;
 

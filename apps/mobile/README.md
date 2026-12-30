@@ -168,7 +168,7 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 | R3 | `PAUSE_MS` in `src/stage/director.ts`: the quarter of a second between two engines |
 | R8 | The materials `shade` and `touch` in `src/stage/look/materials.ts` |
 | R10 | `colorWriteMask` in `src/stage/look/materials.ts` and `sprite-materials.ts` |
-| R11 | Android draws the camera into a surface that a copy of the view may leave black. The engine has its own way: `sceneNavigator.takeScreenshot(name, false)` in `src/stage/picture.native.ts`, never `true`, which would save it at once |
+| R11 | Android draws the camera into a surface that a copy of the view may leave black. The engine has its own way: `sceneNavigator.takeScreenshot(name, false)` in `src/stage/picture.native.ts`, never `true`, which would save it at once. Its file must be gone a moment later: Android `Android/data/<app>/files/Pictures`, iPhones `tmp/viro_media` of the app. What a crash leaves there, `src/services/phone/leftovers.ts` takes away after the next start |
 | H1 | The shadow first: `shadowMap` in `src/stage/quality.ts` |
 | H7 | `src/ui/text/whole.native.ts`: the phone tells where it has broken a line. The browser has a way of its own (`shrink.ts`), so no test has seen this one. A column of a few letters beside a button: a row that never wraps on a phone ([why](../../docs/guides/ADD_A_SCREEN.md#15-the-flow-in-the-browser)), `test/ui/rows-that-wrap.test.ts` looks for them. A dot in the place of a word: its box is lower than its line, `squeezedBy` in `shrink.ts` |
 | S2 | A card as tall as the phone, without its words: `Layout` in `src/ui/controls/Toy.tsx`. The same for any button that is much too tall |
