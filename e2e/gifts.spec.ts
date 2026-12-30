@@ -71,7 +71,7 @@ test('a parcel is packed on one phone and shaken open on the other', async ({ ga
   await kid.picture('closed', all);
   await shake(kid);
   await expect(kid.text('Once more!')).toBeVisible();
-  expect(await inBag(kid, 'strawberry'), 'nothing is told before the paper is off').toBe(bag + 1);
+  expect(await inBag(kid, 'strawberry'), 'it is in the bag already, only nobody says so yet').toBe(bag + 1);
   await kid.picture('loose', all);
   await shake(kid);
   await expect(at(kid, 'lovely')).toBeVisible();
@@ -140,7 +140,7 @@ test('friends of other families: whom, what, and what happens when a friendship 
   await signUp(dad);
   await becomeFriends(mum, aunt);
   await becomeFriends(mum, dad);
-  const [me, auntId, dadId] = [await playerOf(mum), await playerOf(aunt), await playerOf(dad)];
+  const [me, auntId] = [await playerOf(mum), await playerOf(aunt)];
   await openGifts(mum);
   await expect(at(mum, 'give-whom')).toBeVisible();
   await expect(at(mum, 'next')).toBeDisabled();
@@ -176,7 +176,6 @@ test('friends of other families: whom, what, and what happens when a friendship 
       me,
     ),
   ).toBe(false);
-  expect(dadId).toBeTruthy();
 });
 
 test('big buttons need no shaking, and a voice says what the picture means', async ({ game: mum, anotherPhone }) => {

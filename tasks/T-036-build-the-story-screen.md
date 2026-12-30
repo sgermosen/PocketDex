@@ -89,6 +89,12 @@ All ten tests of `e2e/story.spec.ts` were green here after the last change (03:5
 
 **Next step:** look at the pictures of `e2e/story.spec.ts`, `npm run check`, then `done`.
 
+**Played by a second pair of eyes** (30 December, from 04:47; begun, the list grows while it is found)
+- *A touch right after another one does nothing in a story* (`FirstMoments` in `StoryPlayer`, 0.4 s after a new bubble, after the rest of its text and after the next part of a long one). Whoever touches everything twice, or has a trembling hand, saw the end of a
+  sentence for a tenth of a second, and a story with one bubble was closed before anybody had read it. There is no way back to a bubble.
+- *The buttons of the bubble have the size of the house* (56 instead of 52 and 48): a finger that misses the loudspeaker turned the page.
+- *Nobody talks on in a pocket* (`ui/voice.ts`): Android said the line to its end after the phone was put away. `say({ onStopped })` closes the mouth of whoever was stopped.
+
 **Decisions**
 - *Behind the story stands the guardian of its globe, not the globe seen from afar* (step 3 said the globe or the attic). Seen from afar the globe is an almost empty plate, and the attic has nothing to do with the story. The guardian is who all of these stories are
   about, and the end of seven of the eight globes begins with its words. It stands in the Mist until the last stage of its globe is over, then in its true colours, and it moves when its bubble comes. It is one `encounter` scene for the whole story, so there is still

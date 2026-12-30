@@ -23,5 +23,5 @@ export function Covered({ on, children }: { on: boolean; children: React.ReactNo
   );
 }
 
-// not put to sleep like a whole screen: Skia throws away the picture of a sleeping canvas, and on the web it fails when it wakes up
+// <Activity> would do it as well, but when a ribbon woke up from it in the browser, Skia tried to draw a picture that was gone already
 const styles = StyleSheet.create({ unseen: { opacity: 0 } });

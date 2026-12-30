@@ -10,13 +10,13 @@ export const trade = {
     answer: '{name} shows you somebody.',
     /** This player has just answered. */
     look: 'Do you both like it?',
-    nod: '{name} has answered. Look who is there.',
+    nod: '{name} has answered. Look\u00a0who\u00a0is\u00a0there.',
     nodToo: '{name} has nodded.',
     waitAnswer: '{name} is choosing.',
     waitNod: '{name} is still looking.',
-    grownUp: 'Now a grown-up says yes or no.',
+    grownUp: 'Now a grown-up says yes\u00a0or\u00a0no.',
     done: '{species} lives with you now.',
-    cancelled: 'Not this time. Everybody stayed at home.',
+    cancelled: 'Not this time. Everybody stayed\u00a0at\u00a0home.',
     expired: 'The trade has gone to sleep. Nobody has lost anything.',
   },
   before: 'Before',
@@ -36,7 +36,7 @@ export const trade = {
   /** For the ear: "Answer, now". */
   lit: { on: 'done', now: 'now', off: 'later' },
   wish: '{name} would like {species}.',
-  until: 'It lies on the table until {day}.',
+  until: 'On the table until {day}.',
   /** The big step on the table. */
   answer: 'Choose somebody',
   nod: 'Nod',

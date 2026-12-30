@@ -14,11 +14,17 @@ export interface Table {
   face: number;
   /** Width for the words beside a hand. */
   words: number;
+  /** low = the words stand beside the face, because below it there is no room. */
+  build: 'low' | 'normal' | 'large';
 }
 
 /** From the head of the Brumigo down to the back of the hand, as a share of the hand. */
 const HIGH = 0.93;
 const LARGEST = 360;
+/** In a lower side than this, a face and three lines do not fit below each other. */
+const LOW = 126;
+/** A side of a tablet, on which everything may grow. */
+const LARGE = { row: 200, width: 700 };
 /** Lower than this, nobody would see who stands there: then the page scrolls. */
 export const LOWEST = 208;
 
@@ -33,8 +39,9 @@ export function tableIn(width: number, height: number): Table {
     above,
     sticker,
     at: { x: Math.round(hand * STANDS.x - sticker / 2), y: above + Math.round(hand * STANDS.y - sticker) },
-    face: Math.round(Math.max(36, Math.min(row * 0.3, 88))),
+    face: Math.round(Math.max(40, Math.min(row * 0.3, 120))),
     words: width - hand,
+    build: row < LOW ? 'low' : row > LARGE.row && width > LARGE.width ? 'large' : 'normal',
   };
 }
 

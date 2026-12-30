@@ -4,49 +4,44 @@ import { ViroNode } from '@reactvision/react-viro';
 import { useEffect, useRef } from 'react';
 import { Made } from '../actors/Model.tsx';
 import { modeller } from '../clay/kit.ts';
-import { CHIMNEY } from '../clay/little-world.ts';
 import { Swarm } from '../effects/Swarm.tsx';
 import { loop } from '../loop.ts';
-import type { V3 } from '../math.ts';
 import { mix, smooth } from '../math.ts';
 import { place, size } from '../place.ts';
 import { useCalm } from '../use-quality.ts';
+import { puffAt } from './small-moves.ts';
 
 const PUFFS = [0, 1, 2, 3];
 /** Seconds from the chimney to the end. */
 const RISES_S = 6;
 
-/** Where a ball of wool is on its way, 0 to 1. */
-export function puffAt(way: number): { at: V3; width: number } {
-  const [x, y, z] = CHIMNEY;
-  return {
-    at: [x + 0.16 * way + 0.05 * Math.sin(way * 7), y + 0.62 * way, z + 0.03 * Math.sin(way * 5)],
-    width: mix(0.06, 0.15, smooth(0, 0.7, way)) * smooth(0, 0.12, way) * smooth(1, 0.8, way),
-  };
+interface SmokeProps {
+  slow: boolean;
+  /** 1 or -1: on that side the middle of the glass is. */
+  inward: number;
 }
-
 /** Cotton wool, as in every puppet film. For calm eyes it stands still. */
-export function Smoke({ slow }: { slow: boolean }) {
+export function Smoke({ slow, inward }: SmokeProps) {
   return (
     <>
       {PUFFS.map((i) => (
-        <Puff key={i} share={i / PUFFS.length} seconds={slow ? RISES_S * 1.7 : RISES_S} />
+        <Puff key={i} share={i / PUFFS.length} seconds={slow ? RISES_S * 1.7 : RISES_S} inward={inward} />
       ))}
     </>
   );
 }
 
-function Puff({ share, seconds }: { share: number; seconds: number }) {
+function Puff({ share, seconds, inward }: { share: number; seconds: number; inward: number }) {
   const node = useRef<ViroNode>(null);
   const calm = useCalm();
   useEffect(
     () =>
       loop.onFrame(({ time }) => {
-        const { at, width } = puffAt((share + 0.12 + (calm ? 0 : time / seconds)) % 1);
+        const { at, width } = puffAt((share + 0.12 + (calm ? 0 : time / seconds)) % 1, inward);
         place(node, at);
         size(node, [width, width * 0.86, width]);
       }),
-    [share, seconds, calm],
+    [share, seconds, inward, calm],
   );
   return (
     <ViroNode ref={node}>

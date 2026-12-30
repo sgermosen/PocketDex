@@ -5,8 +5,6 @@ import { useEffect, useRef, useState } from 'react';
 import { services } from '../../services/index.ts';
 import { cameraNow } from '../camera/now.ts';
 import { Particles } from '../effects/Effects.tsx';
-import type { Layer } from '../effects/recipes.ts';
-import type { Drift } from '../look/Air.tsx';
 import { Air, DRIFTS } from '../look/Air.tsx';
 import type { AirKind } from '../look/moods.ts';
 import { useSprites } from '../look/sprite-materials.ts';
@@ -17,6 +15,7 @@ import { useCue } from '../scenes/use-cue.ts';
 import { createSpring } from '../spring.ts';
 import { useTarget } from '../targets.ts';
 import { useCalm, useQuality } from '../use-quality.ts';
+import { SPECK, whirlOf } from './small-moves.ts';
 
 /** The foot stands so far below the middle of the glass. */
 const FOOT = 0.62;
@@ -24,30 +23,6 @@ const FOOT = 0.62;
 const SETTLES_S = 8;
 /** Degrees per second of the first push. */
 const PUSH = 42;
-/** Usual width of what floats in it. */
-const SPECK = 0.02;
-
-/** The specks of this globe, thrown up from the ground. Unit: the radius of the glass. */
-export function whirlOf(drift: Drift, colors: readonly [string, string] | undefined): Layer {
-  const width = SPECK * drift.size;
-  return {
-    sprite: drift.sprite,
-    colors: colors ? [...colors] : drift.colors,
-    count: Math.round(70 * drift.many),
-    over: 0.7,
-    life: [5.2, 7],
-    size: [width, width],
-    room: [0.5, 0.06, 0.5],
-    height: 0.1,
-    speed: [
-      [-0.05, 0.16, -0.05],
-      [0.05, 0.34, 0.05],
-    ],
-    fall: 0.085,
-    spin: drift.spin,
-    shine: drift.shine,
-  };
-}
 
 interface ShakenProps {
   /** Metres from the middle of the glass to its edge. */

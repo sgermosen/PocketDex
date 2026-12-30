@@ -64,6 +64,7 @@ export const placeGlobe = {
     leave: 'Dejarlo donde estaba',
     elsewhere: 'Ponerlo en otro lugar',
     show: 'Mostrar el código',
+    showText: 'Así otro teléfono recibe el mismo globo.',
   },
 
   stands: {
@@ -71,7 +72,8 @@ export const placeGlobe = {
     text: 'Ahora te esperan tus propias calles.',
     meadow: 'Las calles llegan en cuanto haya conexión. Hasta entonces es una pradera.',
     none: 'Todavía no tenemos un mapa de este lugar. Hasta entonces es una pradera.',
-    others: 'Los otros teléfonos de la familia todavía tienen el globo anterior. Muéstrales el código nuevo.',
+    newCode: 'Mostrar el código nuevo',
+    others: 'Los otros teléfonos de la familia todavía tienen el globo anterior.',
     go: 'Ir al globo',
   },
   enough: {

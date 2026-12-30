@@ -235,6 +235,17 @@ describe('what lies on the table', () => {
     }
   });
 
+  it('puts the words beside the face where there is no room below it, and lets a tablet have large ones', () => {
+    expect(rooms.map(([width, height]) => tableIn(width, height).build)).toEqual([
+      'low',
+      'normal',
+      'normal',
+      'normal',
+      'large',
+      'large',
+    ]);
+  });
+
   it('hops to exactly the place where the other one stood, and the two never touch on the way', () => {
     for (const [width, height] of rooms) {
       const table = tableIn(width, height);

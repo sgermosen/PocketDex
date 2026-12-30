@@ -14,6 +14,7 @@ import { uiServices } from '../bridge.ts';
 import { IconButton } from '../controls/IconButton.tsx';
 import { feel } from '../feel.ts';
 import { CAST_COLOURS } from '../icons/cast.ts';
+import { FirstMoments } from '../surfaces/FirstMoments.tsx';
 import { useText } from '../text/useText.ts';
 import { Words } from '../text/Words.tsx';
 import { colours } from '../theme/colours.ts';
@@ -54,6 +55,8 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
   const { height } = useWindowDimensions();
   const [index, setIndex] = useState(0);
   const [letters, setLetters] = useState(0);
+  /** How often a touch has shown the next part of a very long text. */
+  const [parts, setParts] = useState(0);
   const [speaking, setSpeaking] = useState(false);
   const beat = beats[Math.min(index, beats.length - 1)];
   const text = beat?.text ?? '';
@@ -65,8 +68,9 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
 
   const stop = useRef<(() => void) | null>(null);
   const read = useCallback(() => {
+    const over = (): void => setSpeaking(false);
     setSpeaking(true);
-    stop.current = say({ text, who: speaker, language, onDone: () => setSpeaking(false) });
+    stop.current = say({ text, who: speaker, language, onDone: over, onStopped: over });
   }, [text, speaker, language]);
 
   // a new bubble starts the voice; a changed setting does not start it again
@@ -110,11 +114,15 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
       return;
     }
     feel.page();
-    if (words.current?.readOn()) return;
+    if (words.current?.readOn()) {
+      setParts((n) => n + 1);
+      return;
+    }
     hush();
     setSpeaking(false);
-    if (index + 1 < beats.length) setIndex(index + 1);
-    else onDone();
+    if (index + 1 >= beats.length) return onDone();
+    setIndex(index + 1);
+    setLetters(0);
   };
   const leave = (): void => {
     // the screen is still there for a moment, but nobody wants to hear the rest of the sentence
@@ -164,7 +172,6 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
               <IconButton
                 icon="sign-sound"
                 label={t('shell.story.readAloud')}
-                size={52}
                 onPress={read}
                 feeling={null}
                 testID="story-read"
@@ -185,13 +192,14 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
           <IconButton
             icon="sign-skip"
             label={t('common.button.skip')}
-            size={48}
             onPress={leave}
             style={[styles.skip, side === 'left' ? { right: SPACE.normal } : { left: SPACE.normal }]}
             testID="story-skip"
           />
         ) : null}
       </View>
+      {/* children touch twice: the second touch must not take away what the first one has just shown */}
+      <FirstMoments key={`${index} ${parts} ${complete}`} />
     </View>
   );
 }
@@ -214,7 +222,6 @@ function Onward({ ready, last, onPress }: { ready: boolean; last: boolean; onPre
         icon={last ? 'sign-check' : 'sign-right'}
         label={t(last ? 'common.button.done' : 'common.button.next')}
         colour={colours.honey}
-        size={52}
         feeling={null}
         onPress={onPress}
         testID="story-next"

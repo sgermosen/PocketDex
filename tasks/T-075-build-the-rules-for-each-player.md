@@ -84,3 +84,6 @@ Title *Rules* / *Reglas*: the legal texts send people to "Family â†’ Grown-ups â
 - Sentences say "1 hour and 15 minutes" instead of "1 h 15 min". The answers of the questions say what they do: *Yes, the usual rules*, *Allow purchases*.
 
 **Not from here:** T-074 brings `payments.about`; what is to be done in `Money.tsx` then stands in that task. Between the real phones of two families nobody has tried this page yet.
+
+**Seen from outside** (2026-12-29-a, T-071): `apps/mobile/src/features/safety/rules.ts` has its own `METRES_A_MINUTE = 50`. The same number is `BALANCE.movement.familyPaceMPerMin` now, because the page that places the globe says the same minutes: please read it
+from there, so that "about 16 minutes" never says two different things about one globe.

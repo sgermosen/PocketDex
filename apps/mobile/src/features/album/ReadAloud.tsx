@@ -8,8 +8,9 @@ export function ReadAloud({ text }: { text: string }) {
   const [speaking, setSpeaking] = useState(false);
   const stop = useRef<() => void>(undefined);
   const read = (): void => {
+    const over = (): void => setSpeaking(false);
     setSpeaking(true);
-    stop.current = say({ text, language, onDone: () => setSpeaking(false) });
+    stop.current = say({ text, language, onDone: over, onStopped: over });
   };
   const latest = useRef({ read, readAloud });
   latest.current = { read, readAloud };

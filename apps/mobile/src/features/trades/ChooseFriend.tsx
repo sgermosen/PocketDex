@@ -80,7 +80,7 @@ export function ChooseFriend({ name, face, away, onShow, onBack }: ChooseFriendP
       scroll={false}
       footer={
         <>
-          {note ? <Note text={note} /> : null}
+          {note ? <Note text={note} icon="trade" /> : null}
           <Button
             label={t('trade.show', { name })}
             picture={<KeeperMedallion avatar={face} size={48} label="" />}

@@ -41,6 +41,16 @@ built, so what a simulator shows is the first look that anybody gets.
 - [ ] Every picture was compared, and every difference is written down
 
 ## Where it stands
-**The word is there** since 04:18 UTC: `npm run look -- iphone -g "garden|title"`, job `iphone` in `look.yml`, `PHONES` in `tools/look.mjs`, `tools/parade-iphone.mjs`. **Next step:** read the first look (`title-lit garden campfire showcase-keeper`, on its way since 04:19), then the other scenes four at a time.
-A scene takes up to four minutes: in the first start of run 52671161532 the simulator needed three minutes for the light of one studio alone (`Convoluting texture`), so all fourteen do not fit into the 40 minutes of one parade.
+**The word is there** since 04:18 UTC: `npm run look -- iphone -g "garden|title"`, job `iphone` in `look.yml`, `PHONES` in `tools/look.mjs`, `tools/parade-iphone.mjs`.
+A scene takes up to four minutes: in the first start of run 52671161532 the simulator needed three minutes for the light of one studio alone (`Convoluting texture`), so all fourteen do not fit into the 40 minutes of one parade: four per look.
 Decided: a look of its own instead of a step in `native.yml`, because then it can be repeated within minutes, by both accounts, without a build. The app comes from the newest run of *Native apps* that made one.
+
+**First look, 04:54 UTC** (`title-lit garden campfire showcase-keeper`, app of run 52671161532), every picture held beside the browser and Android:
+- All four are the same picture as in the browser: the lantern with its glow and both moonbeams, the garden with stall, wardrobe, photo wall and its six inhabitants, the firelight on faces, tent and ground, the keeper with soft skin and lantern. Letters, glass of the bubble, buttons and the board at the bottom are right, also under the
+  notch and above the line at the bottom
+- **Triangles are missing at the edge of the screen**, black in `title-lit` (wall, left) and `showcase-keeper` (sky, top left), pale in `campfire` (hills, left). Each of them is a large triangle that is cut by the edge of the picture. Android and the browser draw them. Probably the pretend graphics card of a virtual Mac: T-005 looks at
+  it on a real phone. When it is there as well, walls and sky need smaller triangles
+- The camera of three scenes was still on its way after four minutes of the clock (`still waits for the camera`), so the look says red. The pictures are right all the same
+- 85 × `Unable to generate missing tangents for this model` in the log: the engine wants them for bumps, our models have none. Harmless
+
+**Second look** since 05:00 UTC: `globe-asleep encounter-mist encounter-clear match`. **Then:** `title-dark title-late photo showcase-creature`, then `glowup-glow glowup-after`. Differences become tasks, then `done`.

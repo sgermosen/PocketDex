@@ -3,7 +3,7 @@ import type { LatLng, Vec2 } from '@game/core';
 import { atlasPacks, BALANCE, project, unproject } from '@game/core';
 
 /** Points beside the glass, for an arrow and a little air. */
-const BESIDE = 54;
+const BESIDE = 60;
 /** The map ends here, as every map of this kind. */
 const MAX_LAT = 85;
 /** More squares are never looked at together. Only near the poles, where they are small, there would be more. */
@@ -27,7 +27,7 @@ export type Direction = 'north' | 'east' | 'south' | 'west';
  */
 export function glassOf(side: number): number {
   'worklet';
-  return Math.max(side * 0.6, Math.min(side * 0.7, side - 2 * BESIDE));
+  return Math.max(side * 0.55, Math.min(side * 0.7, side - 2 * BESIDE));
 }
 
 /** Points per metre. */

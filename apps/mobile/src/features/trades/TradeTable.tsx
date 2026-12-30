@@ -31,6 +31,7 @@ const isConflict = (error: unknown): boolean => error instanceof NetError && err
 export function TradeTable({ trade, me, face, onChoose, onBack }: TradeTableProps) {
   const t = useText();
   const { width, height } = useWindowDimensions();
+  const low = height < 640;
   const own = useGame((g) => g.player.profile.avatar);
   const { mine, other } = sidesOf(trade, me);
   const avatar = face ?? DEFAULT_AVATAR;
@@ -94,8 +95,13 @@ export function TradeTable({ trade, me, face, onChoose, onBack }: TradeTableProp
   useSaid(sentence);
   const acts = turn === 'answer' || turn === 'nod';
   // on a very small phone the hands and two buttons need all the room, and the big button says the same
-  const quiet = acts && height < 640;
-  const button = width < 360 ? styles.whole : styles.half;
+  const quiet = acts && low;
+  /** Side by side they leave more room for the hands. Where the words would be cut, both of them are lower, or they stand on each other. */
+  const stacked = width < 360;
+  const button = {
+    size: acts && !stacked && width < 480 ? ('normal' as const) : ('big' as const),
+    style: stacked ? styles.whole : styles.half,
+  };
   const { offer } = other;
   return (
     <Page
@@ -111,39 +117,36 @@ export function TradeTable({ trade, me, face, onChoose, onBack }: TradeTableProp
           <Button label={t('common.button.ok')} icon="sign-check" size="big" wide onPress={onBack} testID="ok" />
         ) : (
           <>
-            {note ? <Note text={note} /> : null}
+            {note && !low ? <Note text={note} icon="trade" /> : null}
             {/* the way out is as large as the way on, and it is always there */}
-            <View style={width < 360 ? styles.stacked : styles.beside}>
+            <View style={stacked ? styles.stacked : styles.beside}>
               <Button
+                {...button}
                 label={t('trade.notThisTime')}
                 icon="sign-close"
                 kind="secondary"
-                size="big"
                 busy={doing === 'leave'}
                 disabled={doing === 'nod'}
                 onPress={() => void leave()}
-                style={button}
                 testID="not-this-time"
               />
               {turn === 'answer' ? (
                 <Button
+                  {...button}
                   label={t('trade.answer')}
                   icon="sign-plus"
-                  size="big"
                   disabled={doing !== null}
                   onPress={onChoose}
-                  style={button}
                   testID="choose"
                 />
               ) : turn === 'nod' ? (
                 <Button
+                  {...button}
                   label={t('trade.nod')}
                   icon="thumbs"
-                  size="big"
                   busy={doing === 'nod'}
                   disabled={doing === 'leave' || !theirs.known || !ours.known}
                   onPress={() => mine.offer && offer && void nod(mine.offer, offer)}
-                  style={button}
                   testID="nod"
                 />
               ) : null}
@@ -152,9 +155,9 @@ export function TradeTable({ trade, me, face, onChoose, onBack }: TradeTableProp
         )
       }
     >
-      <Lights trade={trade} />
+      {note && low ? <Note text={note} icon="trade" /> : <Lights trade={trade} />}
       {quiet ? null : (
-        <Words kind="heading" align="center" accessibilityLiveRegion="polite" testID="sentence">
+        <Words kind={low ? 'strong' : 'heading'} align="center" accessibilityLiveRegion="polite" testID="sentence">
           {sentence}
         </Words>
       )}

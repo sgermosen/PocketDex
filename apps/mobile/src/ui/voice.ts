@@ -3,7 +3,7 @@
  * system on the phone; the app sends nothing anywhere. Every speaker has a pitch, so that the cast sounds different.
  */
 import * as Speech from 'expo-speech';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 interface Manner {
   pitch: number;
@@ -26,17 +26,35 @@ export interface SpokenLine {
   /** Speaker id: wick, nana, hurry, rushling, narrator or a species. */
   who?: string;
   language: string;
+  /** It was said to its end, or this phone has no voice. */
   onDone?: () => void;
+  /** Somebody has stopped it and nobody else speaks now: a mouth that moves closes. */
+  onStopped?: () => void;
 }
 
 let lines = 0;
+
+let listening = false;
+/** Nobody talks on in a pocket: iOS puts the whole app to sleep there, Android would say the line to its end. */
+function listen(): void {
+  if (listening) return;
+  listening = true;
+  AppState.addEventListener('change', (state) => {
+    if (state === 'background') hush();
+  });
+}
 
 /**
  * Says this line instead of the one before. The result stops it again, but nobody else: a screen that goes to sleep does so
  * after the next one has begun to speak.
  */
-export function say({ text, who = 'narrator', language, onDone }: SpokenLine): () => void {
+export function say({ text, who = 'narrator', language, onDone, onStopped }: SpokenLine): () => void {
+  listen();
   const line = ++lines;
+  /** When another line has begun meanwhile, nobody wants to know what becomes of this one. */
+  const unlessReplaced = (tell?: () => void) => (): void => {
+    if (line === lines) tell?.();
+  };
   void Speech.stop();
   const manner = MANNERS[who] ?? PLAIN;
   Speech.speak(text, {
@@ -45,11 +63,11 @@ export function say({ text, who = 'narrator', language, onDone }: SpokenLine): (
     rate: manner.rate,
     // iOS: speak through the session of the game, so that the music goes on
     useApplicationAudioSession: true,
-    ...(onDone ? { onDone, onError: onDone } : {}),
+    onDone: unlessReplaced(onDone),
+    onError: unlessReplaced(onDone),
+    onStopped: unlessReplaced(onStopped),
   });
-  return () => {
-    if (line === lines) hush();
-  };
+  return unlessReplaced(hush);
 }
 /** Whoever is speaking stops. */
 export const hush = (): void => void Speech.stop();

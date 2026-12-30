@@ -23,7 +23,7 @@ export async function turnCard(game: Game, way: 'Next' | 'Back' = 'Next'): Promi
 
 /** Notes from the walk pass by and would lie in the picture: here nobody needs a minute for 320 metres. */
 export const afterTheNotes = (game: Game) =>
-  expect(game.page.getByText(/^(A new star for|Keeper level)/)).toHaveCount(0, { timeout: 15_000 });
+  expect(game.page.getByText(/^(A new star for|Keeper level|Done:)/)).toHaveCount(0, { timeout: 15_000 });
 
 /** The charter: home is the biggest button at the campfire and nobody has to look for it, on every card, also on the smallest phone. */
 export async function homeIsTheBiggest(game: Game): Promise<void> {
