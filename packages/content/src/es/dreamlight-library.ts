@@ -454,6 +454,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ singles: already exactly right
     squintillion: {
+      // "de lejos leo": from far away I can read, and Leo is a name
+      name: 'Lejosleo',
       moment: 'Nació en un restaurante, cuando alguien alejó el menú, y lo alejó más, y más, hasta que le faltó brazo.',
       // sopa (soup), sapo (toad)
       mischief: 'Donde dice "sopa del día" lee "sapo del día". Pide dos platos.',
@@ -480,6 +482,8 @@ export const globe: GlobeText = {
       trick: 'Una sola nota',
     },
     babushkoala: {
+      // matrioska + koala
+      name: 'Matriokoala',
       moment: 'Nació así: "Cuéntame de cuando yo era bebé". "Pero si eres mi bebé". "No. BEBÉ bebé".',
       mischief: 'Busca por todos lados su tamaño más chiquito. ¡Si ayer mismo estaba aquí!',
       gift: 'Guarda todos los tamaños que tuviste, uno dentro de otro, y los abraza a todos a la vez.',

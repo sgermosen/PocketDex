@@ -60,7 +60,7 @@ test('a friend in the Mist stands on the carpet, and the Mist goes', async ({ ga
 
   // a finger on the friend: it hops, and the screen hears about it
   const { width, height } = game.page.viewportSize()!;
-  await game.page.mouse.click(width / 2, height * 0.56);
+  await game.page.mouse.click(width / 2, height * 0.47);
   await expect.poll(() => game.do((g) => g.touched().at(-1))).toEqual({ on: 'creature', key: 'snoozle' });
 
   // a finger on the floor beside it: it comes over, and after that it goes home
@@ -81,6 +81,8 @@ test('a friend in the Mist stands on the carpet, and the Mist goes', async ({ ga
 test('three friends for a photo', async ({ game }) => {
   test.setTimeout(180_000);
   await open(game, 'room/photo');
+  // with the shadows that most phones can do
+  await game.do((g) => g.quality('high'));
   await goIn(game);
   await game.page.waitForTimeout(3_000);
   await game.picture('three');
@@ -120,7 +122,7 @@ test('Wick says what is wrong, and shaky feet close the camera', async ({ game }
   await game.do((g) => g.stores.world.setState({ tooFast: true }));
   await expect(signs(game)).toBeHidden();
   await expect(game.text('Never play while riding or driving')).toBeVisible();
-  await game.picture('closed-fast');
+  await game.page.screenshot({ path: '.shots/room/closed-fast.png' });
   // and nobody comes in like this
   await enter(game).click();
   await expect(dialog(game)).toBeHidden();

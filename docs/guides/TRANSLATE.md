@@ -6,7 +6,7 @@ Texts live in two places: the interface in `packages/i18n/src/<language>/`, and 
 `packages/content/src/<language>/` (one file per globe, same ids as the English data; `npm run content:check -- --language=es` finds what is missing).
 
 1. Copy `en/` to your language code, or open the existing one.
-2. Translate meaning and joke, not words. A Brumigo's *name* may be adapted when the pun is lost, but keep it short and easy to say.
+2. Translate meaning and joke, not words. A Brumigo gets a *name* of its own when a child who speaks only your language would not hear the joke in the English one or could not say it: at most 14 letters, the pun in a comment beside it. In Spanish that is four in five.
 3. Keep the placeholders (`{name}`, `{count}`) and the length: buttons at most 18 characters, bubbles at most 140.
 4. Use the word list in [STORY_BIBLE section 3](../STORY_BIBLE.md#3-words-we-use). The forbidden words are forbidden in every language: nobody is caught, hurt or trained.
    A new language brings its own list in `packages/content/src/words.ts`, with a bad and a good sentence for every entry in `packages/content/test/support/sentences.ts`.
@@ -76,6 +76,7 @@ Finished things in the simple past, as in Latin America: "Me tropecé", not "He 
 - "Persona grande" means an elderly person in some countries: say "un adulto" or turn the sentence. "Una persona adulta" sounds like a form: only the legal
   texts say it.
 - "Adentro", "afuera" and "allá", not "dentro", "fuera" and "allí", when they stand alone: "aquí adentro", "Ir hasta allá".
+- Never a clock time behind "a las": at one o'clock it is "a la una". Turn it: "Próximo deseo: 13:05".
 - Never "ahorita" (now, later or never, depending on the country), never "al conducir".
 - "Para jugar, nos paramos" is the sentence of the safety concept and of `docs/legal`. In half of America "pararse" is to stand up. Whoever changes it changes it in
   all places at once, together with the version of the legal text.
