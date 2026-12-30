@@ -6,7 +6,7 @@ export const species = inRealm('snowdrift-lane', 241, [
   // ------------------------------------------------------------ school is cancelled
   ...family({ element: 'shine', mood: 'jumpy', seal: 'star', treat: 'apple-slice', ring: 0, build: 'zippy' }, [
     {
-      id: 'spoonpillo', name: 'Spoonpillo', tint: ['#c9d3e6', '#e2678c'],
+      id: 'spoonpillo', name: 'Spoonpillo', tint: ['#d99a55', '#e2678c'],
       moment: 'Born the night a spoon slept under the pillow and the pyjamas were worn inside out, because that makes it snow.',
       mischief: 'Gets up every ten minutes, looks out of the window and reports: "Still green."',
       gift: 'Hopes with you, so loudly that the clouds turn round.',
@@ -106,7 +106,7 @@ export const species = inRealm('snowdrift-lane', 241, [
       trick: ['splash', 'Grand Pour'],
     },
     {
-      id: 'samovarm', name: 'Samovarm', tint: ['#d9a441', '#8c2f39'], mood: 'curious',
+      id: 'samovarm', name: 'Samovarm', tint: ['#d8453a', '#3f6fb0'], mood: 'curious',
       moment: 'Born when tea for two became tea for the whole staircase, and for the man who had come to read the meter.',
       mischief: 'Always has one more cup. The man who came to read the meter lives here now.',
       gift: 'Has a cup for everybody and a story for every cup.',
@@ -222,7 +222,7 @@ export const species = inRealm('snowdrift-lane', 241, [
   // ------------------------------------------------------------ ice-cold feet
   ...family({ element: 'cozy', mood: 'silly', seal: 'moon', treat: 'warm-milk', ring: 0, daypart: 'night', build: 'balanced' }, [
     {
-      id: 'toesicle', name: 'Toesicle', tint: ['#8fc7ea', '#f28f9c'],
+      id: 'toesicle', name: 'Toesicle', tint: ['#7ccf4f', '#ffd84a'],
       moment: 'Born at the warm end of the bed, when two ice-cold feet came to visit somebody’s legs.',
       mischief: 'Walks up your back on tiptoe and asks whether you are asleep. Not any more.',
       gift: 'Thaws in one minute, once it has found its person.',
@@ -282,7 +282,7 @@ export const species = inRealm('snowdrift-lane', 241, [
   // ------------------------------------------------------------ boots off
   ...family({ element: 'cozy', mood: 'shy', seal: 'wave', treat: 'cheese-moon', ring: 1, build: 'sturdy' }, [
     {
-      id: 'bootquet', name: 'Bootquet', tint: ['#7a4a30', '#b9cf5a'], rarity: 'uncommon',
+      id: 'bootquet', name: 'Bootquet', tint: ['#ffc62e', '#d8463f'], rarity: 'uncommon',
       moment: 'Born inside a winter boot, after a whole day in the snow, when somebody asked: "Who opened the cheese?"',
       mischief: 'Puts a flower on top and hopes that nobody will notice.',
       gift: 'Smells like a day that was worth it.',
@@ -302,9 +302,9 @@ export const species = inRealm('snowdrift-lane', 241, [
   // ------------------------------------------------------------ the first snowball
   ...family({ element: 'play', mood: 'silly', seal: 'circle', treat: 'marshmallow', ring: 1, build: 'zippy' }, [
     {
-      id: 'splatrick', name: 'Splatrick', tint: ['#cbd6f7', '#6f5fc8'],
+      id: 'splatrick', name: 'Splatrick', tint: ['#cbd6f7', '#ff8636'],
       moment: 'Born when the first snowball of the winter came from behind, and everybody looked at Grandma.',
-      mischief: 'Looks up at the sky, whistles, and hides two very wet mittens behind its back.',
+      mischief: 'Looks up at the sky, whistles, holds the next snowball and points at Grandma.',
       gift: 'Gets the whole family outside in one minute, even the one in slippers.',
       askTogether: 'Who in our family looks innocent and never is?',
       trick: ['peekaboo', 'Who Was That?'],
@@ -329,7 +329,7 @@ export const species = inRealm('snowdrift-lane', 241, [
     trick: ['glow', 'All Clear'],
   }),
   ...single({ element: 'frost', mood: 'sleepy', seal: 'star', treat: 'corn-cake', ring: 0, build: 'sturdy' }, {
-    id: 'angeloops', name: 'Angeloops', tint: ['#b9d3f2', '#ff9e7a'],
+    id: 'angeloops', name: 'Angeloops', tint: ['#b9d3f2', '#ff7a5c'],
     moment: 'Born the second the snow angel was perfect, and somebody had to get up without touching it. Oops.',
     mischief: 'Lies down in shops, lifts and queues, and needs three people to get up again.',
     gift: 'Lies next to you in the snow and lets the sky land on your nose.',

@@ -33,7 +33,7 @@ export function StepButton({ icon, over, name, label, onPress, testID }: StepBut
         <Words kind="label" lines={1}>
           {over}
         </Words>
-        <Words kind="button" lines={2}>
+        <Words kind="button" lines={3}>
           {name}
         </Words>
       </View>

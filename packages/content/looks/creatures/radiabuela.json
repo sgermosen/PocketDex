@@ -1006,14 +1006,14 @@
   "y": 0.86,
   "gap": 0.67,
   "eye": {
-   "kind": "wise",
-   "size": 0.165,
+   "kind": "bean",
+   "size": 0.155,
    "ink": "#4b2f2c",
    "glow": "#f0a35a"
   },
   "mouth": "smile",
-  "mouthSize": 0.115,
-  "mouthY": -0.12,
+  "mouthSize": 0.085,
+  "mouthY": -0.13,
   "happy": "open",
   "blush": "#ff8a70",
   "blushY": -0.2,

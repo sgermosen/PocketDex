@@ -56,19 +56,6 @@
       0.016
      ],
      "a": 0.8
-    },
-    {
-     "p": "icons",
-     "shape": "mitten",
-     "c": "a-16",
-     "at": [
-      [
-       0.565,
-       0.745,
-       0.34,
-       -16
-      ]
-     ]
     }
    ]
   },
@@ -439,7 +426,7 @@
    }
   },
   "mouth": "whistle",
-  "mouthSize": 0.11,
+  "mouthSize": 0.17,
   "mouthY": -0.19,
   "happy": "laugh",
   "blush": "#f7a3c0",

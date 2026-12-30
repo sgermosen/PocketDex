@@ -217,7 +217,7 @@ test('read to me: a sleeping globe, and every goal after a touch', async ({ game
   // this stage has no story: then the card says what there is to do
   expect((await spoken()).at(-1)).toMatch(/^The Teapot Well\. Visit 2 wishing wells\./);
   await game.text('Walk 600 m').click();
-  expect((await spoken()).at(-1)).toMatch(/^Walk 600 m\./);
+  expect((await spoken()).at(-1)).toMatch(/^Walk 600\sm\. 0\sm of 600\sm\.$/);
   await game.page.getByTestId('back').click();
   await game.at('saga');
   await expect.poll(async () => (await spoken()).at(-1), { message: 'a closed card is quiet' }).toBeNull();
