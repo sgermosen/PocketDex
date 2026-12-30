@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: taken
-since: 2026-12-30 08:32
-by: 2026-12-29-a
+status: done
 needs: [T-021, T-066, T-069, T-077]
 files: [apps/mobile/src/features/settings/index.ts (new), apps/mobile/src/features/settings/SettingsScreen.tsx (new), apps/mobile/src/features/settings/MeCard.tsx (new), apps/mobile/src/features/settings/CreditsScreen.tsx (new), apps/mobile/src/features/settings/LegalScreen.tsx (new), apps/mobile/src/features/settings/ChildrensPrivacy.tsx (new), apps/mobile/src/features/settings/settings.ts (new), apps/mobile/src/features/settings/mishaps.ts (new), apps/mobile/src/features/settings/BrokenCard.tsx (new), apps/mobile/src/features/settings/HelpTray.tsx (new), apps/mobile/src/features/settings/LanguageGroup.tsx (new), apps/mobile/src/features/settings/Licences.tsx (new), apps/mobile/src/features/settings/Line.tsx (new), apps/mobile/src/features/settings/Picture.tsx (new), apps/mobile/src/features/settings/voice.ts (new), apps/mobile/src/ui/game/Heard.tsx (new), apps/mobile/src/ui/surfaces/RibbonTitle.tsx, apps/mobile/src/ui/surfaces/Tag.tsx, apps/mobile/src/ui/surfaces/Swiper.tsx, apps/mobile/src/stage/use-quality.ts, apps/mobile/src/stage/files/bytes.ts, apps/mobile/src/services/harness/browser.ts, apps/mobile/src/features/quests/QuestCard.tsx, apps/mobile/src/features/quests/ButtonCard.tsx, apps/mobile/src/features/index.ts, apps/mobile/src/contracts/nav.ts, apps/mobile/src/ui/voice.ts, apps/mobile/test/ui/voice.test.ts, packages/i18n/src/en/settings.ts, packages/i18n/src/es/settings.ts, apps/mobile/test/features/settings.test.ts (new), e2e/settings.spec.ts (new)]
 verify: npx vitest run --project mobile features/settings && npm run e2e -- settings

@@ -78,8 +78,8 @@ export const account = {
 
   letter: {
     title: 'A letter for you',
-    text: 'We have written to you. Open the link in our letter, tap the button there, and come back.',
-    textTo: 'We have written to {email}. Open the link in our letter, tap the button there, and come back.',
+    text: 'We have written to you. Open the link, tap the button there, and come back.',
+    textTo: 'We have written to {email}. Open the link, tap the button there, and come back.',
     waits: 'What waits for it',
     waitsText: 'Friends, trades, children and purchases start after that. Playing works already.',
     forgets: 'If nobody opens the link, we forget the address after 14 days.',
@@ -87,8 +87,7 @@ export const account = {
     again: 'Send it again',
     sent: 'A new letter is on its way.',
     /** Opening the page is not enough: the filter of a company opens every link, too. */
-    notYet:
-      'The link has not arrived with us yet. On its page a button waits for you. No letter? Perhaps it hides among the advertising.',
+    notYet: 'The link has not arrived with us yet. Tap the button on its page. No letter? Look among the advertising.',
     more: 'More about this account',
     done: 'Thank you! Your address is confirmed.',
   },

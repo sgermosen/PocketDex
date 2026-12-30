@@ -4,6 +4,7 @@
  */
 import type { MiniGameId, MoodId } from '@game/core';
 import { MINI_GAMES, miniGameFor } from '@game/core';
+import type { Locator } from '@playwright/test';
 import type { Game, Size } from './support/game.ts';
 import { expect, PATIENCE, SIZES, test } from './support/game.ts';
 import type { Played } from './support/games.ts';
@@ -189,6 +190,20 @@ test('whoever has had enough can stop after a while, and keeps what was reached'
   const reached = await score(game);
   expect(reached).toBeGreaterThan(0.2);
   expect(reached).toBeLessThan(0.9);
+});
+
+test('with the largest letters the way out lies beside Wick, and what is played with stays free', async ({ game }) => {
+  await game.open({ age: 'kid', size: 'small', letters: 2 });
+  await holdTime(game);
+  await start(game, 'grumpy');
+  await pass(game, 8);
+  const boxOf = async (thing: Locator) => (await thing.boundingBox())!;
+  const enough = await boxOf(game.page.getByTestId('game-enough'));
+  const face = await boxOf(game.page.getByRole('img', { name: 'Wick' }));
+  const words = await boxOf(game.text(/let go as it shrinks/));
+  expect(enough.x).toBeGreaterThanOrEqual(face.x + face.width);
+  expect(enough.y + enough.height).toBeLessThanOrEqual(words.y);
+  await game.picture('enough-in-large-letters');
 });
 
 test('a child who rocks wildly hears every sentence of Wick to its end', async ({ game }) => {

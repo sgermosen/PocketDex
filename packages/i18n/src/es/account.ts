@@ -70,16 +70,15 @@ export const account = {
 
   letter: {
     title: 'Una carta para ti',
-    text: 'Te escribimos. Abre el enlace de nuestra carta, toca allí el botón y vuelve aquí.',
-    textTo: 'Escribimos a {email}. Abre el enlace de nuestra carta, toca allí el botón y vuelve aquí.',
+    text: 'Te escribimos. Abre el enlace, toca allí el botón y vuelve aquí.',
+    textTo: 'Escribimos a {email}. Abre el enlace, toca allí el botón y vuelve aquí.',
     waits: 'Qué espera por ella',
     waitsText: 'Las amistades, los intercambios, los menores y las compras empiezan después. Jugar ya funciona.',
     forgets: 'Si nadie abre el enlace, olvidamos la dirección después de 14 días.',
     opened: 'Ya lo abrí',
     again: 'Enviar otra vez',
     sent: 'Una carta nueva va en camino.',
-    notYet:
-      'El enlace todavía no nos llegó. En su página te espera un botón. ¿No hay carta? Quizá se esconde entre la publicidad.',
+    notYet: 'El enlace todavía no nos llegó. Toca el botón de su página. ¿No hay carta? Mira entre la publicidad.',
     more: 'Más sobre esta cuenta',
     done: '¡Gracias! Tu dirección está confirmada.',
   },

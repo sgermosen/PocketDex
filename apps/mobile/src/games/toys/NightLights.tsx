@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import Animated, {
@@ -165,11 +165,17 @@ function Hung({ index, hook, size, round: { store }, touched, time }: HungProps)
     else light.value = withTiming(mood === 'dim' ? 0.4 : 1, { duration: 110 });
     if (!calm) large.value = glide(mood === 'shown' || mood === 'wanted' ? 1 : 0, calm, 'pop');
   }, [mood, calm, light, large]);
+  /** The second of the game in which it flickered last. */
+  const flickered = useRef(-1);
   useEffect(() => {
     if (!wrong) return;
+    const { game } = store.getState();
+    // that is three flashes, and nobody may ever see more of them in one second, however wildly somebody taps
+    if (game.time - flickered.current < 1) return;
+    flickered.current = game.time;
     const flame = (to: number, duration = 80) => withTiming(to, { duration });
     // one that is lit already goes on shining afterwards
-    const after = repeated(store.getState().game, index) ? 1 : 0;
+    const after = repeated(game, index) ? 1 : 0;
     light.value = calm
       ? withSequence(flame(0.4, 260), flame(after, 420))
       : withSequence(flame(0.6), flame(0.1), flame(0.4), flame(0.05), flame(0.25), flame(after));

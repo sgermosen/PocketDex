@@ -229,7 +229,11 @@ function Seated() {
     <Leaf
       title={t('pairing.join.title')}
       back={null}
-      picture={<KeeperMedallion avatar={me.avatar} size={low ? 124 : high ? 220 : 164} label="" />}
+      picture={
+        <View style={styles.me}>
+          <KeeperMedallion avatar={me.avatar} size={low ? 132 : high ? 220 : 168} label="" />
+        </View>
+      }
       heading={t('pairing.join.hello', { name })}
       text={t(session.problem === 'importRefused' ? 'pairing.join.helloAgain' : 'pairing.join.helloText')}
       footer={
@@ -271,6 +275,7 @@ function AtTable() {
 }
 
 const styles = StyleSheet.create({
+  me: { alignItems: 'center' },
   faces: { gap: SPACE.medium },
   beside: { flexDirection: 'row' },
   face: {

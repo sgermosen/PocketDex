@@ -1,6 +1,8 @@
 /** What happens to a trade when something changes between looking, nodding and the yes of a grown-up. */
+import type { Command } from '@game/core';
 import { BALANCE, DAY, HOUR } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { Play } from '../../../../packages/core/test/support/play.ts';
 import { befriend, end, family, noticesOf, questionsOf, sign } from '../friends/support.ts';
 import type { Phone } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
@@ -87,6 +89,51 @@ describe('before the last grown-up says yes', () => {
     expect(await statusOf(id, ada, ben)).toBe('done');
     const moved = Object.values(await creaturesOf(ben)).filter(({ origin }) => origin === 'trade');
     expect(moved).toMatchObject([{ speciesId: 'soxolo', level: 4 }]);
+  });
+
+  it('the child is out without network: whoever it has met comes home with it, and only the traded one is gone', async () => {
+    const { one, two } = await neighbours(world);
+    const { kid } = one;
+    const { content } = world.services.live;
+    await kid.play({ type: 'starter.choose', speciesId: content.starters[0]! });
+    const { give } = await nodded(world, kid, two.kid);
+    const { rev, state } = await kid.ok('GET /v1/player');
+
+    const walk = new Play({ content, now: world.clock.now() });
+    walk.state = state;
+    // this phone has heard nothing, so the one who is about to move comes along
+    walk.run({ type: 'creature.buddy', uid: give });
+    walk.run({ type: 'outing.start', together: true });
+    for (let i = 0; i < 20; i++) {
+      walk.walk(110);
+      for (const { id } of walk.state.personal) {
+        const hello: Command = { type: 'purify.start', from: { kind: 'personal', id }, mode: 'steps' };
+        // the lantern can be empty
+        if (walk.refused(hello) !== 'accepted') continue;
+        walk.run(hello);
+        walk.wait(5000).soothe();
+      }
+    }
+    walk.run({ type: 'outing.end' });
+    const met = Object.values(walk.state.creatures).filter(({ uid }) => !state.creatures[uid]);
+    expect(met.length).toBeGreaterThan(3);
+
+    // at home the grown-ups say yes
+    await sign(world, kid);
+    await sign(world, two.kid);
+    expect(await creaturesOf(kid)).not.toHaveProperty([give]);
+
+    world.clock.set(walk.now);
+    const queue = walk.tape.flatMap(({ cmd, ctx }) => kid.queue([cmd], ctx.now, ctx.tz));
+    const { body } = await kid.sync(rev, queue);
+    expect(body.results.flatMap(({ error }, i) => (error ? [queue[i]!.cmd.type] : []))).toEqual(['creature.buddy']);
+    const home = (await kid.ok('GET /v1/player')).state;
+    expect(met.filter(({ uid, speciesId }) => home.creatures[uid]?.speciesId !== speciesId)).toEqual([]);
+    expect(home.creatures).not.toHaveProperty([give]);
+    expect(Object.values(home.creatures).filter(({ origin }) => origin === 'trade')).toMatchObject([
+      { speciesId: 'fortling' },
+    ]);
+    expect(home.stats.meters).toBe(walk.state.stats.meters);
   });
 });
 

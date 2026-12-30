@@ -140,6 +140,7 @@ Plays all eight in a real meeting, in the ways of the task and at the worst mome
 - **lullaby read aloud:** whoever rocked too fast heard only halves of sentences, one every three seconds. Now Wick says the same in two ways, in turn, at most every five seconds and never into his first sentence
 - **The end without a score fades** (phase `fades`, a quarter of a second). Night and Mist went out like a lamp when nobody had played
 - **With large letters on a narrow phone "That is enough" lies beside Wick's face.** Below his words it hid the lantern of the breaths nearly completely on 320 points
+- **night-lights:** a lantern that is wrong flickers at most once in a second. With six touches a second it flashed six times, and the safety concept allows three
 - **With a switch or a screen reader** the feet hop and the pads go down as well. Before only the rules knew that something had happened
 
 ### Decisions
