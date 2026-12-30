@@ -77,6 +77,11 @@ describe('the little world under the glass', () => {
     }
   });
 
+  it('has hills that end before the land ends', () => {
+    for (const { world } of worlds)
+      for (const { x, z, radius } of world.hills) expect(Math.hypot(x, z) + radius).toBeLessThan(LAND - 0.01);
+  });
+
   it('leaves the path free, from the door through the gate', () => {
     for (const { realm, world } of worlds) {
       const [main, lane] = world.paths;

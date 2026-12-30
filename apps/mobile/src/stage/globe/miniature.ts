@@ -53,7 +53,7 @@ const FRIEND: Spot = [-0.24, 0.49, 0.21, 0.115, 14];
 const LANDMARK: Spot = [0.09, -0.5, 0.7, 0.34, 0];
 /** On the hill at the right, below it, and in front of the house. */
 const THINGS: readonly Spot[] = [
-  [0.61, -0.4, 0.36, 0.17, -30],
+  [0.6, -0.39, 0.36, 0.17, -30],
   [0.76, 0.0, 0.28, 0.125, -48],
   [-0.43, 0.37, 0.15, 0.09, 28],
 ];
@@ -80,8 +80,8 @@ const ROOF: V3 = [0, 0.84, -0.02];
 
 const HILLS: readonly Hill[] = [
   { x: 0.12, z: -0.5, radius: 0.39, high: 0.085 },
-  { x: 0.63, z: -0.4, radius: 0.185, high: 0.05 },
-  { x: -0.55, z: -0.55, radius: 0.15, high: 0.06 },
+  { x: 0.61, z: -0.39, radius: 0.185, high: 0.05 },
+  { x: -0.54, z: -0.54, radius: 0.145, high: 0.06 },
 ];
 /** This much of a hill is its round edge. */
 const EDGE = 0.07;

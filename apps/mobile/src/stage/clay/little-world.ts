@@ -232,7 +232,7 @@ function tufts(kit: Modeller, world: Miniature, theme: Colours, dice: () => numb
   }
   // on the slopes, too: from behind a hill would be nothing but a cushion
   for (const { x, z, radius } of hills) {
-    const many = Math.round(radius * 50);
+    const many = Math.round(radius * 40);
     for (let i = 0; i < many; i++) {
       const angle = ((i + 0.7 * dice()) / many) * Math.PI * 2;
       const away = radius - mix(0.022, 0.05, dice());
