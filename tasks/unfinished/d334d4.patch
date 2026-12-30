@@ -1,24 +1,573 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
 
-diff --git a/apps/mobile/src/stage/Root.tsx b/apps/mobile/src/stage/Root.tsx
-index 3bdcb23f6e6a50f4623df3f18dbf9999f824465c..6452cc642d1a7337ef3471a7cdb9665b0258d4a2 100644
---- a/apps/mobile/src/stage/Root.tsx
-+++ b/apps/mobile/src/stage/Root.tsx
-@@ -21,6 +21,7 @@ import { EncounterScene } from './scenes/EncounterScene.tsx';
- import { GardenScene } from './scenes/GardenScene.tsx';
- import { GlowupScene } from './scenes/GlowupScene.tsx';
- import { MatchScene } from './scenes/MatchScene.tsx';
-+import { PhotoScene } from './scenes/PhotoScene.tsx';
- import { ShowcaseScene } from './scenes/ShowcaseScene.tsx';
- import { TitleScene } from './scenes/TitleScene.tsx';
- import { useMeter } from './use-quality.ts';
-@@ -43,6 +44,8 @@ function StageSet({ scene }: { scene: StageScene }) {
-       return <CampfireScene scene={scene} />;
-     case 'garden':
-       return <GardenScene scene={scene} />;
-+    case 'photo':
-+      return <PhotoScene scene={scene} />;
-     default:
-       return null;
-   }
+diff --git a/apps/mobile/src/features/globe/GlobeScreen.tsx b/apps/mobile/src/features/globe/GlobeScreen.tsx
+index 8cf44ed5597ccad22947ba789f39146880b69cb5..e8e1bfdb485854d7bc0080d7fdc30011f17bd351 100644
+--- a/apps/mobile/src/features/globe/GlobeScreen.tsx
++++ b/apps/mobile/src/features/globe/GlobeScreen.tsx
+@@ -19,6 +19,7 @@ import { OutingRibbon } from './OutingRibbon.tsx';
+ import { Found, Nobody, Other, Somebody, WellLine } from './Panel.tsx';
+ import { Side } from './Side.tsx';
+ import { TooFast, TroubleLine, TroubleNote, WaysOut } from './Trouble.tsx';
++import { useDuskNote } from './use-dusk-note.ts';
+ import { useSensors, useWay } from './use-sensors.ts';
+ import { WAY_ICONS } from './WaysSheet.tsx';
+ 
+@@ -27,6 +28,8 @@ const FIRST_M = 30;
+ const MAP_TIP = 'tip:map';
+ /** Long enough to read one sentence. */
+ const SAID_MS = 5_000;
++/** The word about the evening: long enough to show it to a grown-up. */
++const DUSK_MS = 12_000;
+ 
+ /** The neighbourhood as a snow globe: the screen that is open while people really walk. It says one thing at a time. */
+ export function GlobeScreen() {
+@@ -67,7 +70,16 @@ export function GlobeScreen() {
+   const around = useMemo(() => aroundOf({ near, wells, pos }, chosen), [near, wells, pos, chosen]);
+   const { creature, well } = around;
+   const focus = focusOf(around, chosen);
+-  const trouble = moment === 'asleep' ? null : troubleOf({ tooFast, sensors, outside });
++  const evening = useDuskNote(outing, mode);
++  const trouble = moment === 'asleep' ? null : troubleOf({ tooFast, sensors, outside, dusk: evening.waits });
++  // the time runs only while people see it, not behind another screen or a more important word
++  const saysDusk = inFront && moment === 'walking' && trouble === 'dusk';
++  const { said: duskSaid } = evening;
++  useEffect(() => {
++    if (!saysDusk) return;
++    const timer = setTimeout(duskSaid, DUSK_MS);
++    return () => clearTimeout(timer);
++  }, [saysDusk, duskSaid]);
+   /** Nobody can walk like this: the panel offers a way out. */
+   const stuck = trouble === 'denied' || trouble === 'noMap' || trouble === 'asking';
+   const species = creature ? content.speciesById.get(creature.item.spawn.speciesId) : undefined;
+diff --git a/apps/mobile/src/features/globe/Trouble.tsx b/apps/mobile/src/features/globe/Trouble.tsx
+index b462874c72cd579e735191b0d1a2be9247634852..f813742eccece0d09c8b981dc5c85330275f327f 100644
+--- a/apps/mobile/src/features/globe/Trouble.tsx
++++ b/apps/mobile/src/features/globe/Trouble.tsx
+@@ -13,6 +13,7 @@ const SIGN: Record<Trouble, IconName> = {
+   denied: 'steps',
+   noMap: 'map',
+   weak: 'cloud',
++  dusk: 'moon',
+ };
+ 
+ export function TroubleLine({ trouble, size = 56 }: { trouble: Trouble; size?: number }) {
+diff --git a/apps/mobile/src/features/globe/now.ts b/apps/mobile/src/features/globe/now.ts
+index 051910814eb59c49235025716d6631bdb6a417fc..16f03867303f978ae5b58febccf6830800168c69 100644
+--- a/apps/mobile/src/features/globe/now.ts
++++ b/apps/mobile/src/features/globe/now.ts
+@@ -2,21 +2,49 @@
+ import type { Outing, QuestState } from '@game/core';
+ import { BALANCE, MINUTE, questDone } from '@game/core';
+ import type { WorldStore } from '../../contracts/state.ts';
++import type { Dusk } from '../../state/dusk.ts';
+ 
+ export type Moment = 'asleep' | 'walking' | 'sunset';
+ export const momentOf = (outing: Pick<Outing, 'sunset'> | null): Moment =>
+   outing ? (outing.sunset ? 'sunset' : 'walking') : 'asleep';
+ 
+-export type Trouble = 'tooFast' | 'denied' | 'asking' | 'noMap' | 'weak' | 'outside';
++export type Trouble = 'tooFast' | 'denied' | 'asking' | 'noMap' | 'weak' | 'outside' | 'dusk';
+ /** Only the one thing that has to be said first. Whoever rides a bicycle does not need to know about satellites. */
+ export function troubleOf({
+   tooFast,
+   sensors,
+   outside,
+-}: Pick<WorldStore, 'tooFast' | 'sensors' | 'outside'>): Trouble | null {
++  dusk,
++}: Pick<WorldStore, 'tooFast' | 'sensors' | 'outside'> & { dusk: boolean }): Trouble | null {
+   if (tooFast) return 'tooFast';
+   if (sensors === 'denied' || sensors === 'asking' || sensors === 'noMap' || sensors === 'weak') return sensors;
+-  return outside ? 'outside' : null;
++  if (outside) return 'outside';
++  return dusk ? 'dusk' : null;
++}
++
++/** What is known about the evening of one walk. */
++export interface DuskWatch {
++  /** When the walk has begun: another walk is told again. */
++  walk: number;
++  last: Dusk;
++  note: 'none' | 'waits' | 'over';
++}
++/**
++ * The note comes when the light changes during a walk, once. Whoever sets out in the evening has heard it at the door already, and
++ * whoever walks from the sofa sits in the light until the phone goes outside.
++ */
++export function watchDusk(
++  before: DuskWatch | null,
++  { walk, dusk, onTheSofa }: { walk: number | null; dusk: Dusk; onTheSofa: boolean },
++): DuskWatch | null {
++  if (walk === null) return null;
++  const last = onTheSofa ? 'light' : dusk;
++  if (before?.walk !== walk) return { walk, last, note: 'none' };
++  let { note } = before;
++  if (note === 'none' && before.last === 'light' && last === 'soon') note = 'waits';
++  // nobody could read it in time: "soon" would not be true any more
++  else if (note === 'waits' && last !== 'soon') note = last === 'dark' ? 'over' : 'none';
++  return note === before.note && last === before.last ? before : { walk, last, note };
+ }
+ 
+ type Light = Pick<Outing, 'activeMs' | 'daylightMs' | 'sunset'>;
+diff --git a/apps/mobile/src/features/globe/use-dusk-note.ts b/apps/mobile/src/features/globe/use-dusk-note.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..12436fdcf5d3d9f63d4a3ca698c3a32fe0d3243e
+--- /dev/null
++++ b/apps/mobile/src/features/globe/use-dusk-note.ts
+@@ -0,0 +1,19 @@
++import type { Outing, WalkMode } from '@game/core';
++import { useCallback, useEffect, useState } from 'react';
++import { useDusk } from '../../state/dusk.ts';
++import type { DuskWatch } from './now.ts';
++import { watchDusk } from './now.ts';
++
++/**
++ * "Soon it gets dark. Shall we walk home?" Whether it was said is remembered here and nowhere else: a command at this moment would
++ * tell the server when the sun goes down where this family lives.
++ */
++export function useDuskNote(outing: Outing | null, mode: WalkMode): { waits: boolean; said(): void } {
++  const dusk = useDusk();
++  const walk = outing?.startedAt ?? null;
++  const onTheSofa = mode === 'stroll';
++  const [watch, setWatch] = useState<DuskWatch | null>(null);
++  useEffect(() => setWatch((before) => watchDusk(before, { walk, dusk, onTheSofa })), [walk, dusk, onTheSofa]);
++  const said = useCallback(() => setWatch((now) => now && { ...now, note: 'over' }), []);
++  return { waits: watch?.note === 'waits', said };
++}
+diff --git a/apps/mobile/src/features/outing/Handshake.tsx b/apps/mobile/src/features/outing/Handshake.tsx
+index 1ced4211c436e16f192b9e87b0482fe38ee9fd72..7679c6f60b9e175f2e6a1f86d35d80084eca4bd1 100644
+--- a/apps/mobile/src/features/outing/Handshake.tsx
++++ b/apps/mobile/src/features/outing/Handshake.tsx
+@@ -1,5 +1,5 @@
+ import type { GameErrorCode } from '@game/core';
+-import { DAY } from '@game/core';
++import { BALANCE, DAY } from '@game/core';
+ import { useCallback, useEffect, useState } from 'react';
+ import { StyleSheet, useWindowDimensions, View } from 'react-native';
+ import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
+@@ -8,7 +8,9 @@ import { Sparkles } from '../../fx/index.ts';
+ import { nav, useAwake, useMusic } from '../../nav/index.ts';
+ import { services } from '../../services/index.ts';
+ import { useStage, useStageMissing } from '../../stage/index.ts';
++import { useDusk } from '../../state/dusk.ts';
+ import { useGame } from '../../state/index.ts';
++import { wayOf } from '../../state/way.ts';
+ import {
+   Button,
+   GrownUpLine,
+@@ -30,6 +32,8 @@ const BEATS = 3;
+ const AWAKE_MS = 2_100;
+ const WEEK = 7 * DAY;
+ const WEATHER = 'tip:weather';
++/** The week in which the evening had to be said instead. Only on this phone. */
++const WEATHER_LATER = 'outing.weather';
+ /** The light of one thumb waits here for the other one. */
+ const HALF_WAY = 0.42;
+ 
+@@ -42,7 +46,15 @@ export function HandshakeScreen() {
+   const { width, height } = useWindowDimensions();
+   const insets = useSafeAreaInsets();
+   const mustBeTwo = useGame((g) => g.player.safety.requireHandshake);
+-  const askWeather = useGame((g) => g.player.flags[WEATHER] !== weekOf(services.clock.now()));
++  const week = weekOf(services.clock.now());
++  const [askLater, setAskLater] = useState(false);
++  useEffect(() => {
++    void services.local.get<number>(WEATHER_LATER).then((later) => setAskLater(later === week));
++  }, [week]);
++  const askWeather = useGame((g) => g.player.flags[WEATHER] !== week) || askLater;
++  // the walk itself and the way home; whoever walks from the sofa sits in the light
++  const sun = useDusk(useGame((g) => g.player.safety.outingMinutes) + BALANCE.limits.wayHomeMinutes);
++  const evening = useGame((g) => wayOf(g.player)) === 'stroll' ? 'light' : sun;
+ 
+   const [held, setHeld] = useState<Record<Thumb, boolean>>({ big: false, small: false });
+   const [places, setPlaces] = useState<Partial<Record<Thumb, Spot>>>({});
+@@ -62,19 +74,24 @@ export function HandshakeScreen() {
+   useMusic(null);
+   useAwake();
+ 
+-  const setOut = useCallback((together: boolean): void => {
+-    const { run, player } = useGame.getState();
+-    const start = run({ type: 'outing.start', together });
+-    if (!start.ok) {
+-      // somebody has already opened the door, for example on the way back from another screen
+-      if (start.error === 'busy') return nav.reset('globe');
+-      return setRefused(start.error);
+-    }
+-    const week = weekOf(services.clock.now());
+-    if (player.flags[WEATHER] !== week) run({ type: 'flag', key: WEATHER, value: week });
+-    services.audio.play('wick-wakes');
+-    setAwake(together ? 'together' : 'alone');
+-  }, []);
++  const unasked = askWeather && evening !== 'light';
++  const setOut = useCallback(
++    (together: boolean): void => {
++      const { run, player } = useGame.getState();
++      const start = run({ type: 'outing.start', together });
++      if (!start.ok) {
++        // somebody has already opened the door, for example on the way back from another screen
++        if (start.error === 'busy') return nav.reset('globe');
++        return setRefused(start.error);
++      }
++      // also when the evening had to be said instead: a missing flag would tell the server when the sun goes down here
++      if (player.flags[WEATHER] !== week) run({ type: 'flag', key: WEATHER, value: week });
++      void (unasked ? services.local.set(WEATHER_LATER, week) : services.local.remove(WEATHER_LATER));
++      services.audio.play('wick-wakes');
++      setAwake(together ? 'together' : 'alone');
++    },
++    [week, unasked],
++  );
+ 
+   const both = held.big && held.small && awake === null && refused === null;
+   useEffect(() => {
+@@ -212,7 +229,11 @@ export function HandshakeScreen() {
+                 />
+               ))}
+             </View>
+-            {askWeather ? <GrownUpLine text={t('outing.handshake.weather')} /> : null}
++            {evening !== 'light' ? (
++              <GrownUpLine text={t(`outing.handshake.evening.${evening}`)} />
++            ) : askWeather ? (
++              <GrownUpLine text={t('outing.handshake.weather')} />
++            ) : null}
+             {mustBeTwo ? null : (
+               <Button
+                 label={t('outing.handshake.alone')}
+diff --git a/apps/mobile/src/state/dusk.ts b/apps/mobile/src/state/dusk.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..202778b58ae23f18d3db1cc61ccab327177686c6
+--- /dev/null
++++ b/apps/mobile/src/state/dusk.ts
+@@ -0,0 +1,36 @@
++/**
++ * How much of the real daylight is left where the globe stands. The answer stays on the phone: a sunset and a day are a line
++ * on the Earth on which this family lives. So no command, no flag and no request may ever depend on it.
++ */
++import type { Clock } from '@game/core';
++import { BALANCE, MINUTE } from '@game/core';
++import type { PlacedGlobe } from '@game/globe';
++import { sunsetAt } from '@game/globe';
++import { useEffect, useReducer } from 'react';
++import { services } from '../services/index.ts';
++import { useDevice } from './index.ts';
++
++export type Dusk = 'light' | 'soon' | 'dark';
++
++/** `sunset` of this day, null when there is none. `soon` begins so many minutes before it. */
++export function duskOfDay(sunset: number | null, now: number, minutes: number = BALANCE.limits.duskMinutes): Dusk {
++  if (sunset === null) return 'light';
++  if (now >= sunset) return 'dark';
++  return sunset - now < minutes * MINUTE ? 'soon' : 'light';
++}
++
++/** Without a globe it is always light: nobody guesses the place from the language or the time zone. */
++export const duskAt = (globe: Pick<PlacedGlobe, 'center'> | null, clock: Clock, minutes?: number): Dusk =>
++  globe ? duskOfDay(sunsetAt(globe.center, clock), clock.now, minutes) : 'light';
++
++/** Looks at the clock every minute. */
++export function useDusk(minutes?: number): Dusk {
++  const globe = useDevice((d) => d.globe);
++  const [, look] = useReducer((times: number) => times + 1, 0);
++  useEffect(() => {
++    if (!globe) return;
++    const timer = setInterval(look, MINUTE);
++    return () => clearInterval(timer);
++  }, [globe]);
++  return duskAt(globe, { now: services.clock.now(), tz: services.clock.tz() }, minutes);
++}
+diff --git a/apps/mobile/test/dusk.test.ts b/apps/mobile/test/dusk.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..ff43ac412aa9786a6b452002f84ce8a51c1f46cf
+--- /dev/null
++++ b/apps/mobile/test/dusk.test.ts
+@@ -0,0 +1,64 @@
++import { BALANCE, MINUTE, newPlayer } from '@game/core';
++import { describe, expect, it, vi } from 'vitest';
++
++vi.mock('../src/services/index.ts', () => ({ services: {} }));
++vi.mock('../src/state/index.ts', () => ({ useDevice: () => null }));
++const { duskAt, duskOfDay } = await import('../src/state/dusk.ts');
++const { wayOf } = await import('../src/state/way.ts');
++
++const SUNSET = Date.parse('2027-01-18T17:16Z');
++const before = (minutes: number): number => SUNSET - minutes * MINUTE;
++
++describe('the real daylight', () => {
++  it('ends in three steps', () => {
++    const { duskMinutes } = BALANCE.limits;
++    expect(duskOfDay(SUNSET, before(300))).toBe('light');
++    expect(duskOfDay(SUNSET, before(duskMinutes))).toBe('light');
++    expect(duskOfDay(SUNSET, before(duskMinutes) + 1)).toBe('soon');
++    expect(duskOfDay(SUNSET, SUNSET - 1)).toBe('soon');
++    expect(duskOfDay(SUNSET, SUNSET)).toBe('dark');
++    expect(duskOfDay(SUNSET, before(-200))).toBe('dark');
++  });
++
++  it('is asked at the door for the whole walk and the way home', () => {
++    expect(duskOfDay(SUNSET, before(35), 25 + BALANCE.limits.wayHomeMinutes)).toBe('soon');
++    expect(duskOfDay(SUNSET, before(45), 25 + BALANCE.limits.wayHomeMinutes)).toBe('light');
++  });
++
++  it('never ends when the sun stays up or down all day', () => {
++    expect(duskOfDay(null, SUNSET)).toBe('light');
++    const tromso = { center: { lat: 69.65, lng: 18.96 } };
++    expect(duskAt(tromso, { now: Date.parse('2026-12-21T16:00Z'), tz: 60 })).toBe('light');
++  });
++
++  it('belongs to the place of the globe, and to nothing else', () => {
++    const madrid = { center: { lat: 40.4168, lng: -3.7038 } };
++    const at = (time: string): { now: number; tz: number } => ({
++      now: Date.parse(`2027-01-18T${time}Z`) - 3_600_000,
++      tz: 60,
++    });
++    expect(['15:00', '18:00', '18:20', '23:59'].map((time) => duskAt(madrid, at(time)))).toEqual([
++      'light',
++      'soon',
++      'dark',
++      'dark',
++    ]);
++    expect(duskAt(madrid, { now: at('23:59').now + 2 * MINUTE, tz: 60 })).toBe('light');
++    for (const time of ['15:00', '18:00', '23:59']) expect(duskAt(null, at(time))).toBe('light');
++  });
++});
++
++describe('how this family walks', () => {
++  it('is what was chosen last, unless a grown-up has switched it off; never the live map by itself', () => {
++    const player = newPlayer({} as never, { id: 'a', now: 0, guest: true, profile: { ageBand: 'adult' } });
++    const way = (chosen: number | null, modes: Partial<typeof player.safety.modes> = {}) =>
++      wayOf({
++        flags: chosen === null ? {} : { 'ui:mode': chosen },
++        safety: { ...player.safety, modes: { steps: true, gps: true, stroll: true, ...modes } },
++      });
++    expect(way(null)).toBe('steps');
++    expect([0, 1, 2].map((chosen) => way(chosen)).sort()).toEqual(['gps', 'steps', 'stroll']);
++    expect(way(null, { steps: false })).toBe('stroll');
++    expect(way(null, { steps: false, stroll: false })).toBe('steps');
++  });
++});
+diff --git a/packages/core/src/balance.ts b/packages/core/src/balance.ts
+index f2496029a1bdb689ed19bd3b2ceb3e0c8d4aaee0..99bc698b5055071b4d44adc56197b07542c26a73 100644
+--- a/packages/core/src/balance.ts
++++ b/packages/core/src/balance.ts
+@@ -309,6 +309,10 @@ export const BALANCE = {
+     defaultOutingMinutes: 25,
+     outingExtendMinutes: 15,
+     duskWarningMinutes: 5,
++    /** The real sun, not the light of the walk: "soon it gets dark" is said so long before it goes down. Said, never enforced. */
++    duskMinutes: 20,
++    /** A walk is not over when the lantern sleeps: people still have to walk home. */
++    wayHomeMinutes: 15,
+     quietFrom: 20 * 60,
+     quietTo: 7 * 60,
+     /** Default family cap once a grown-up turns purchases on, and the hard ceiling for everyone. */
+diff --git a/packages/globe/src/index.ts b/packages/globe/src/index.ts
+index 7f4a1d8555154deaed47da255e67921a668bb530..987ec699a889ebb8ccf7311cbc8699ee58d9919f 100644
+--- a/packages/globe/src/index.ts
++++ b/packages/globe/src/index.ts
+@@ -9,6 +9,7 @@ export { hillsWidth } from './models/island.ts';
+ export { CHUNK_M, MAX_CHUNK_TRIANGLES, MAX_TRIANGLES } from './models/plan.ts';
+ export { propPlacements } from './models/props.ts';
+ export { decodeShare, encodeShare, flavourOf, newSalt } from './placement.ts';
++export { sunsetAt } from './sun.ts';
+ export type * from './types.ts';
+ export type { GpsFix, GpsWalkerOptions } from './walk/gps.ts';
+ export { GpsWalker } from './walk/gps.ts';
+diff --git a/packages/globe/src/sun.ts b/packages/globe/src/sun.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..b5a4cabbe6617a7aee46a2c3568aa78da1234af2
+--- /dev/null
++++ b/packages/globe/src/sun.ts
+@@ -0,0 +1,49 @@
++/**
++ * When the sun goes down over a globe. Together with the day this moment is a line on the Earth on which a family lives:
++ * it stays on the phone, and nothing that reaches the server may happen because of it.
++ */
++import type { Clock, LatLng } from '@game/core';
++import { DAY, MINUTE } from '@game/core';
++
++const RAD = Math.PI / 180;
++/** Noon of the first of January 2000 in UTC. The formulas count days from there. */
++const EPOCH = Date.UTC(2000, 0, 1, 12);
++/** The upper edge of the sun touches the horizon, and the air bends its light. */
++const HORIZON = Math.sin(-0.833 * RAD);
++const DEGREES_PER_MS = 360 / DAY;
++/** The sun moves on between noon and evening. After three looks the answer stands still to the second. */
++const LOOKS = 3;
++
++/** Where the sun stands at a moment: declination in radians, and how far the sundial is ahead of the clock, in degrees. */
++function sunAt(ms: number): { declination: number; ahead: number } {
++  const days = (ms - EPOCH) / DAY;
++  const mean = 280.46 + 0.9856474 * days;
++  const anomaly = (357.528 + 0.9856003 * days) * RAD;
++  const longitude = (mean + 1.915 * Math.sin(anomaly) + 0.02 * Math.sin(2 * anomaly)) * RAD;
++  const tilt = (23.439 - 0.0000004 * days) * RAD;
++  const ascension = Math.atan2(Math.cos(tilt) * Math.sin(longitude), Math.cos(longitude)) / RAD;
++  return {
++    declination: Math.asin(Math.sin(tilt) * Math.sin(longitude)),
++    ahead: ((((mean - ascension + 180) % 360) + 360) % 360) - 180,
++  };
++}
++
++/** The moment of sunset on the local day of this clock, in milliseconds. null = the sun stays up or stays down all day. */
++export function sunsetAt({ lat, lng }: LatLng, { now, tz }: Clock): number | null {
++  const local = now + tz * MINUTE;
++  const noon = local - (((local % DAY) + DAY) % DAY) + DAY / 2 - tz * MINUTE;
++  // the noon of the sun that is closest to the noon of the clock: a phone may still be set to another country
++  const [day] = [0, -1, 1]
++    .map((days) => Math.floor(noon / DAY) * DAY + (0.5 + days) * DAY - lng / DEGREES_PER_MS)
++    .sort((a, b) => Math.abs(a - noon) - Math.abs(b - noon)) as [number];
++
++  let sunset = day;
++  for (let look = 0; look < LOOKS; look++) {
++    const { declination, ahead } = sunAt(sunset);
++    const cosine =
++      (HORIZON - Math.sin(lat * RAD) * Math.sin(declination)) / (Math.cos(lat * RAD) * Math.cos(declination));
++    if (!(Math.abs(cosine) <= 1)) return null;
++    sunset = day + (Math.acos(cosine) / RAD - ahead) / DEGREES_PER_MS;
++  }
++  return Math.round(sunset);
++}
+diff --git a/packages/globe/test/map.test.ts b/packages/globe/test/map.test.ts
+index aa644897f71db5e571bf0447bbc412ce6b2b1005..f3983d1c1db7035ee9e613cf28e0cfbffbe2d8f1 100644
+--- a/packages/globe/test/map.test.ts
++++ b/packages/globe/test/map.test.ts
+@@ -293,16 +293,19 @@ describe('water', () => {
+ 
+   it('leaves a small island empty', () => {
+     const roads = [
+-      { c: 'street' as const, p: [-500, 150, 500, 150] },
+-      { c: 'path' as const, p: [0, 150, 0, -60] },
+-      { c: 'path' as const, p: [-40, 0, 40, 0] },
++      { c: 'street' as const, p: [-500, 170, 500, 170] },
++      { c: 'path' as const, p: [-40, 170, -40, 30, 40, 30] },
+     ];
+     const island = (half: number): GlobeMap => {
+-      const land = [-40, -half, -40, half, 40, half, 40, -half];
+-      return mapOf({ roads, water: [[...box(-200, -100, 200, 100), -200, -100, ...land, -40, -half, -200, -100]] });
++      const [low, high] = [30 - half, 30 + half];
++      const shore = [...box(-200, -100, 200, 140), -200, -100];
++      return mapOf({ roads, water: [[...shore, -60, low, -60, high, 60, high, 60, low, -60, low]] });
+     };
+-    const on = (map: GlobeMap) => map.places.filter(({ pos }) => Math.abs(pos.x) < 45 && Math.abs(pos.y) < 45);
+-    expect(on(island(4.5))).toEqual([]);
++    const on = (map: GlobeMap) => map.places.filter(({ pos }) => pos.y < 140);
++    const small = island(4.5);
++    expect(small.attribution).not.toBe('');
++    expect(walkable(small, { x: 50, y: 28 })).toBe(true);
++    expect(on(small)).toEqual([]);
+     expect(on(island(20)).length).toBeGreaterThan(0);
+   });
+ 
+diff --git a/packages/globe/test/sun.test.ts b/packages/globe/test/sun.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..5e25345abd7dfbfdfe75bdaece8ea33d8a4669d1
+--- /dev/null
++++ b/packages/globe/test/sun.test.ts
+@@ -0,0 +1,108 @@
++import type { LatLng } from '@game/core';
++import { DAY, HOUR, MINUTE } from '@game/core';
++import { describe, expect, it } from 'vitest';
++import { sunsetAt } from '../src/index.ts';
++
++/**
++ * Upper edge of the sun at -0.833 degrees, calculated with the numerical ephemeris DE421 of the Jet Propulsion Laboratory
++ * (https://ssd.jpl.nasa.gov/planets/eph_export.html) and Skyfield 1.55 (https://rhodesmill.org/skyfield/almanac.html), rounded to the
++ * minute in UTC. The almanacs of the countries are printed from ephemerides of this family; to compare by hand:
++ * Spain https://astronomia.ign.es, Argentina https://www.hidro.gob.ar/observatorio/sol.asp, everywhere https://aa.usno.navy.mil/data/RS_OneYear
++ */
++const TOWNS: Array<{ town: string; place: LatLng; tz: [winter: number, summer: number]; sunsets: string[] }> = [
++  {
++    town: 'Madrid',
++    place: { lat: 40.4168, lng: -3.7038 },
++    tz: [60, 120],
++    sunsets: ['2027-01-18T17:16', '2027-03-28T18:35', '2027-06-21T19:48', '2027-09-23T18:11', '2027-12-21T16:51'],
++  },
++  {
++    town: 'Dublin',
++    place: { lat: 53.3498, lng: -6.2603 },
++    tz: [0, 60],
++    sunsets: ['2027-01-18T16:42', '2027-03-28T18:52', '2027-06-21T20:57', '2027-09-23T18:22', '2027-12-21T16:08'],
++  },
++  {
++    town: 'Buenos Aires',
++    place: { lat: -34.6037, lng: -58.3816 },
++    tz: [-180, -180],
++    sunsets: ['2027-01-18T23:08', '2027-03-28T21:54', '2027-06-21T20:50', '2027-09-23T21:51', '2027-12-21T23:06'],
++  },
++  {
++    town: 'Quito',
++    place: { lat: -0.1807, lng: -78.4678 },
++    tz: [-300, -300],
++    sunsets: ['2027-01-18T23:28', '2027-03-28T23:22', '2027-06-21T23:19', '2027-09-23T23:09', '2027-12-21T23:16'],
++  },
++  {
++    town: 'Tromsø',
++    place: { lat: 69.6492, lng: 18.9553 },
++    tz: [60, 120],
++    sunsets: ['2027-03-28T17:33', '2027-09-23T16:44', '2027-11-01T13:45'],
++  },
++  {
++    // almost at the end of the promise of two minutes, and the sun goes down after midnight in June
++    town: 'Reykjavík',
++    place: { lat: 64.1466, lng: -21.9426 },
++    tz: [0, 0],
++    sunsets: ['2027-01-18T16:29', '2027-03-28T20:06', '2027-06-22T00:04', '2027-09-23T19:26', '2027-12-21T15:29'],
++  },
++];
++const [MADRID, , , , TROMSO] = TOWNS.map(({ place }) => place) as [LatLng, LatLng, LatLng, LatLng, LatLng];
++/** Three in the afternoon of the local day. */
++const afternoon = (day: string, tz: number) => ({ now: Date.parse(`${day}T15:00Z`) - tz * MINUTE, tz });
++const isSummer = (day: string): boolean => day >= '2027-03-28' && day < '2027-10-31';
++
++describe('sunset', () => {
++  it.each(TOWNS)('in $town is exact to two minutes, in every season', ({ place, tz, sunsets }) => {
++    for (const expected of sunsets) {
++      const day = expected.replace('2027-06-22T00', '2027-06-21T00').slice(0, 10);
++      const clock = afternoon(day, isSummer(day) ? tz[1] : tz[0]);
++      const found = sunsetAt(place, clock);
++      expect(Math.abs(found! - Date.parse(`${expected}Z`)) / MINUTE, expected).toBeLessThanOrEqual(2);
++    }
++  });
++
++  it('belongs to the whole day of the clock, from midnight to midnight', () => {
++    const midnight = Date.parse('2027-01-17T23:00Z');
++    const day = sunsetAt(MADRID, { now: midnight, tz: 60 })!;
++    for (let hour = 1; hour < 24; hour++) expect(sunsetAt(MADRID, { now: midnight + hour * HOUR, tz: 60 })).toBe(day);
++    expect(sunsetAt(MADRID, { now: midnight - 1, tz: 60 })).toBeLessThan(day - 23 * HOUR);
++    expect(sunsetAt(MADRID, { now: midnight + DAY, tz: 60 })).toBeGreaterThan(day + 23 * HOUR);
++  });
++
++  it('is the same moment before and after the clocks have changed to summer time', () => {
++    // at two in the morning of the 28 March it is three at once
++    const before = sunsetAt(MADRID, { now: Date.parse('2027-03-28T00:59Z'), tz: 60 });
++    const after = sunsetAt(MADRID, { now: Date.parse('2027-03-28T01:00Z'), tz: 120 });
++    expect(after).toBe(before);
++    expect(Math.abs(after! - Date.parse('2027-03-28T18:35Z')) / MINUTE).toBeLessThanOrEqual(2);
++  });
++
++  it('happens where the globe is, also when the phone is still set to another country', () => {
++    const now = Date.parse('2027-01-18T14:00Z');
++    const home = sunsetAt(MADRID, { now, tz: 60 });
++    // on holiday from Ireland, Argentina, New York and India
++    for (const tz of [0, -180, -300, 330]) expect(sunsetAt(MADRID, { now, tz })).toBe(home);
++  });
++
++  it('is found on both sides of the date line', () => {
++    // Apia is thirteen hours ahead of UTC and lies as far west as Alaska
++    for (const place of [
++      { lat: -13.83, lng: -171.77 },
++      { lat: -13.83, lng: 188.23 },
++    ]) {
++      const clock = afternoon('2027-01-18', 780);
++      const hours = (sunsetAt(place, clock)! - clock.now) / HOUR;
++      // the evening of the same day, about seven o'clock
++      expect(hours).toBeGreaterThan(3.5);
++      expect(hours).toBeLessThan(5);
++    }
++  });
++
++  it('does not exist when the sun stays up or down all day', () => {
++    expect(sunsetAt(TROMSO, afternoon('2027-06-21', 120))).toBeNull();
++    expect(sunsetAt(TROMSO, afternoon('2027-12-21', 60))).toBeNull();
++    expect(sunsetAt({ lat: 90, lng: 0 }, afternoon('2027-06-21', 0))).toBeNull();
++  });
++});

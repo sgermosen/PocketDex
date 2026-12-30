@@ -7,6 +7,7 @@ import { nav } from '../../nav/index.ts';
 import type { IconName } from '../../ui/index.ts';
 import { IconButton, Page, SPACE } from '../../ui/index.ts';
 import { Controls } from './pages/Controls.tsx';
+import { Cosmetics } from './pages/Cosmetics.tsx';
 import { Effects } from './pages/Effects.tsx';
 import { Form } from './pages/Form.tsx';
 import { Frame } from './pages/Frame.tsx';
@@ -30,6 +31,7 @@ export const PAGES = {
   controls: { title: 'Controls', icon: 'settings', component: Controls },
   surfaces: { title: 'Surfaces', icon: 'tab-album', component: Surfaces },
   pieces: { title: 'Pieces', icon: 'tab-garden', component: Pieces },
+  cosmetics: { title: 'To wear', icon: 'slot-outfit', component: Cosmetics },
   sheets: { title: 'Sheets', icon: 'tab-album', component: Sheets, whole: true },
   form: { title: 'Typing', icon: 'sign-mail', component: Form, whole: true },
   frame: { title: 'Over the picture', icon: 'photo', component: Frame, whole: true },

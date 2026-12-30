@@ -1,3 +1,4 @@
+import { rawContent } from '@game/content';
 import { SEAL_PATHS } from '@game/core';
 import { useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -15,12 +16,13 @@ import {
   PageShine,
   RibbonPath,
   RibbonStroke,
+  ribbonLook,
   Sparkles,
   SunsetWash,
   TrailDust,
 } from '../../../fx/index.ts';
 import type { IconName } from '../../../ui/index.ts';
-import { Button, Card, IconButton, Portrait, SPACE } from '../../../ui/index.ts';
+import { Button, Card, CosmeticPicture, colours, IconButton, Portrait, SPACE, Toy, vinyl } from '../../../ui/index.ts';
 import { Sample } from './Block.tsx';
 import { friends } from './samples.ts';
 
@@ -119,8 +121,13 @@ function Demo({ id, run }: { id: EffectId; run: number }) {
   }
 }
 
+const ribbons = rawContent.cosmetics.filter((one) => one.slot === 'ribbon');
+/** With the ribbon of the friend, or with one of the wardrobe. */
 function Draw() {
+  const insets = useSafeAreaInsets();
   const points = useSharedValue<RibbonPoint[]>([]);
+  const [id, setId] = useState<string>();
+  const look = useMemo(() => ribbonLook(ribbons.find((one) => one.id === id)?.style), [id]);
   const pan = usePanGesture({
     minDistance: 0,
     onBegin: (event) => {
@@ -133,11 +140,29 @@ function Draw() {
     },
   });
   return (
-    <GestureDetector gesture={pan}>
-      <View style={StyleSheet.absoluteFill}>
-        <RibbonStroke points={points} />
+    <>
+      <GestureDetector gesture={pan}>
+        <View style={StyleSheet.absoluteFill}>
+          <RibbonStroke points={points} look={look} />
+        </View>
+      </GestureDetector>
+      <View style={[styles.bar, { top: insets.top + SPACE.small }]} pointerEvents="box-none">
+        {ribbons.map((one) => (
+          <Toy
+            key={one.id}
+            label={one.name}
+            colour={vinyl(colours.paperLight)}
+            round={24}
+            held={one.id === id}
+            style={styles.toy}
+            faceStyle={styles.face}
+            onPress={() => setId(one.id === id ? undefined : one.id)}
+          >
+            <CosmeticPicture cosmetic={one} size={36} />
+          </Toy>
+        ))}
       </View>
-    </GestureDetector>
+    </>
   );
 }
 
@@ -183,6 +208,8 @@ const styles = StyleSheet.create({
     gap: SPACE.small,
     justifyContent: 'center',
   },
+  toy: { width: 48, height: 53 },
+  face: { alignItems: 'center', justifyContent: 'center' },
   top: { position: 'absolute', top: 70, left: SPACE.large, right: SPACE.large },
   page: { gap: SPACE.small },
 });

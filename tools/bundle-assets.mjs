@@ -1,6 +1,6 @@
 /**
  * Puts the files that are part of the app from the first day into apps/mobile: the core pack of build/assets
- * (first globe, starters, avatar, shared props) and all sounds. Also writes src/generated/assets.ts, because the
+ * (first globe, starters, avatar, shared props), the pictures of everything to wear, and all sounds. Also writes src/generated/assets.ts, because the
  * bundler of the app only finds files that are named in the code.
  *
  *   node tools/bundle-assets.mjs                after `npm run assets`
@@ -54,6 +54,12 @@ function collect(assets) {
     const name = basename(path);
     if (name.endsWith('.glb')) models.set(name.slice(0, -4), from);
     else images.set(name.replace(/\.\w+$/, ''), from);
+  }
+
+  // made on this computer from the code of the app: they are never downloaded, so they are not in the signed list
+  const clothes = join(assets, 'cosmetics');
+  for (const name of existsSync(clothes) ? readdirSync(clothes) : []) {
+    if (name.endsWith('.webp')) images.set(name.slice(0, -5), join(clothes, name));
   }
 
   const sounds = new Map();

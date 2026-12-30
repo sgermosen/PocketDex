@@ -9,5 +9,7 @@ export type { RibbonPathProps, RibbonStrokeProps } from './RibbonStroke.tsx';
 export { RibbonPath, RibbonStroke } from './RibbonStroke.tsx';
 export type { RibbonPoint } from './ribbon.ts';
 export { addPoint } from './ribbon.ts';
+export type { RibbonLook } from './ribbon-look.ts';
+export { ribbonLook, ribbonTint } from './ribbon-look.ts';
 export { TrailDust } from './TrailDust.tsx';
 export { PageShine, SunsetWash } from './Washes.tsx';

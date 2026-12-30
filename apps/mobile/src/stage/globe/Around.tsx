@@ -2,17 +2,48 @@
 import { writeGlb } from '@game/glb';
 import { ViroNode, ViroSphere } from '@reactvision/react-viro';
 import type { RefObject } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useGame } from '../../state/index.ts';
 import { Made } from '../actors/Model.tsx';
 import { useFar } from '../camera/world.ts';
 import { edge, globeFoot, globeTable } from '../clay/outside.ts';
+import { Air } from '../look/Air.tsx';
 import { engineName, materialInUse, paint } from '../look/materials.ts';
 import { loop } from '../loop.ts';
+import { useCalm } from '../use-quality.ts';
 import type { Walk } from './follow.ts';
+import type { GlassLook } from './glass.ts';
+import { CLEAR_GLASS, glassColour, glassLook } from './glass.ts';
 import { glassOf } from './view.ts';
 
 /** From here on the edge begins to shimmer. */
 const SHIMMER_M = 75;
+/** The whole globe from far away, and its edge from close by. */
+const GLASS = ['glass', 'dome'] as const;
+
+/** The glass that the family has chosen in the wardrobe, on both of its materials. */
+export function useGlass(): GlassLook {
+  const id = useGame((state) => state.player?.wardrobe?.equipped?.globe);
+  const style = useGame((state) => (id ? state.content.cosmetics.find((one) => one.id === id)?.style : undefined));
+  const look = useMemo(() => glassLook(style), [style]);
+  const calm = useCalm();
+  useEffect(() => {
+    const show = (seconds: number | null): void => {
+      const [r, g, b] = glassColour(look, seconds);
+      for (const material of GLASS) paint(material, 'stage_glass', [r, g, b, look.dense]);
+    };
+    show(null);
+    return look.second && !calm ? loop.onFrame(({ time }) => show(time)) : undefined;
+  }, [look, calm]);
+  // other scenes have glass of their own
+  useEffect(
+    () => () => {
+      for (const material of GLASS) paint(material, 'stage_glass', [...CLEAR_GLASS.rgb, CLEAR_GLASS.dense]);
+    },
+    [],
+  );
+  return look;
+}
 
 /** Our own edge: it is only there when somebody comes near. */
 export function Edge({ radiusM, walker }: { radiusM: number; walker: RefObject<Readonly<Walk>> }) {
@@ -38,24 +69,37 @@ export function Edge({ radiusM, walker }: { radiusM: number; walker: RefObject<R
 }
 
 /** The whole snow globe. Unit of its parts: the radius of the glass. */
-export function SnowGlobe({ radiusM, accent }: { radiusM: number; accent: string }) {
+export function SnowGlobe({ radiusM, accent, look }: { radiusM: number; accent: string; look: GlassLook }) {
   const glass = glassOf(radiusM);
   const far = useFar();
   useEffect(() => materialInUse('glass'), []);
+  const { inside } = look;
   return (
-    <ViroNode visible={far} scale={[glass, glass, glass]}>
-      <Made name={`globe-foot-${accent.slice(1)}`} build={() => writeGlb(globeFoot(accent).document('foot'))} />
-      <Made name="globe-table" build={() => writeGlb(globeTable('#8a5a44').document('table'))} shadow={false} />
-      <ViroSphere
-        radius={1}
-        widthSegmentCount={72}
-        heightSegmentCount={44}
-        materials={[engineName('glass')]}
-        opacity={0.98}
-        renderingOrder={20}
-        shadowCastingBitMask={0}
-        ignoreEventHandling
-      />
-    </ViroNode>
+    <>
+      {far && inside ? (
+        <Air
+          key={inside.kind}
+          kind={inside.kind}
+          room={[glass * 0.45, glass * 0.26, glass * 0.45]}
+          at={[0, glass * 0.42, 0]}
+          size={glass * 0.02}
+          amount={46 * inside.amount}
+        />
+      ) : null}
+      <ViroNode visible={far} scale={[glass, glass, glass]}>
+        <Made name={`globe-foot-${accent.slice(1)}`} build={() => writeGlb(globeFoot(accent).document('foot'))} />
+        <Made name="globe-table" build={() => writeGlb(globeTable('#8a5a44').document('table'))} shadow={false} />
+        <ViroSphere
+          radius={1}
+          widthSegmentCount={72}
+          heightSegmentCount={44}
+          materials={[engineName('glass')]}
+          opacity={0.98}
+          renderingOrder={20}
+          shadowCastingBitMask={0}
+          ignoreEventHandling
+        />
+      </ViroNode>
+    </>
   );
 }

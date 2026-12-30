@@ -44,9 +44,11 @@ export const home = {
     asking: 'The phone asks if I may feel your steps.',
     denied: 'I cannot feel your steps.',
     phoneSettings: 'Settings of the phone',
-    noMap: 'The streets are still on their way. Until then we count steps.',
+    noMap: 'We have no streets here on our map yet. So we count steps.',
     countSteps: 'Count steps',
     weak: 'I cannot see the sky well.',
+    /** Said once, twenty minutes before the real sunset. Never a time. */
+    dusk: 'Soon it gets dark. Shall we walk home?',
   },
   sunset: {
     home: 'Time to walk home. The light comes with us.',

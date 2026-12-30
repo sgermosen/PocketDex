@@ -3,11 +3,14 @@ import type { Pose2 } from '../actors/pilot.ts';
 import { PODIUM } from '../clay/podium.ts';
 import { smooth } from '../math.ts';
 
+/** How much room somebody needs. */
+export interface Size {
+  tall: number;
+  /** Arms, ears and tails included. */
+  wide: number;
+}
 /** The keeper is taller than most friends and stands behind them. */
-export const KEEPER_M = 1.25;
-/** A friend is about as wide as it is tall, arms and ears included. */
-export const wideAs = (height: number): number => height * 0.95;
-const KEEPER_WIDE = 0.62;
+export const KEEPER: Size = { tall: 1.25, wide: 0.62 };
 
 export interface Place {
   at: Pose2;
@@ -15,7 +18,7 @@ export interface Place {
   raised: number;
 }
 export interface Group {
-  /** In the order of the heights that came in. */
+  /** In the order in which they came in. */
   friends: Place[];
   keeper: Place | null;
   /** Where the podium stands. */
@@ -24,47 +27,48 @@ export interface Group {
   height: number;
 }
 
-/** From the middle of a friend in front to the middle of the picture. */
-const aside = (height: number): number => 0.5 * height + 0.28;
-/** Two stand closer together than three: nobody has to look through between them. */
-const beside = (height: number): number => 0.5 * height + 0.06;
 const BEHIND = -0.95;
-const NEAR = 0.12;
+/** Two stand shoulder to shoulder. */
+const GAP = 0.05;
 
-/** One in the middle. Two lean towards each other. Three: the tallest on the podium behind the others. The keeper behind on the left. */
-export function groupOf(heights: readonly number[], keeper: boolean): Group {
+/**
+ * One in the middle. Two are turned towards each other a little. Three: the tallest on the podium behind the others. The keeper behind on
+ * the left. The first one of the others keeps the left side, so that nobody changes places without a reason.
+ */
+export function groupOf(friends: readonly Size[], keeper: boolean): Group {
   const spots: Place[] = [];
   let podium: Group['podium'] = null;
-  if (heights.length === 1) spots.push({ at: { x: 0, z: 0, yaw: 0 }, raised: 0 });
-  else if (heights.length === 2)
-    heights.forEach((height, i) => {
+  if (friends.length === 1) spots.push({ at: { x: 0, z: 0, yaw: 0 }, raised: 0 });
+  else if (friends.length === 2)
+    friends.forEach(({ wide }, i) => {
       const side = i ? 1 : -1;
-      spots.push({ at: { x: side * beside(height), z: 0, yaw: -side * 13 }, raised: 0 });
+      spots.push({ at: { x: side * (wide / 2 + GAP), z: 0, yaw: -side * 13 }, raised: 0 });
     });
-  else if (heights.length > 2) {
+  else if (friends.length > 2) {
     // of two that are the same size the one who came last goes up: the others can stay where they are
-    const tall = heights.reduce((best, height, i) => (height >= heights[best]! ? i : best), 0);
+    const best = friends.reduce((top, { tall }, i) => (tall >= friends[top]!.tall ? i : top), 0);
+    // the shoulders in front leave more than the middle third of whoever stands behind them
+    const free = Math.max(0.24, friends[best]!.wide / 6 + 0.1);
     podium = { x: 0, z: BEHIND };
     let side = -1;
-    heights.forEach((height, i) => {
-      if (i === tall) return void spots.push({ at: { x: 0, z: BEHIND, yaw: 0 }, raised: PODIUM.height });
-      spots.push({ at: { x: side * aside(height), z: NEAR, yaw: -side * 9 }, raised: 0 });
+    friends.forEach(({ wide }, i) => {
+      if (i === best) return void spots.push({ at: { x: 0, z: BEHIND, yaw: 0 }, raised: PODIUM.height });
+      spots.push({ at: { x: side * (wide / 2 + free), z: 0.12, yaw: -side * 9 }, raised: 0 });
       side = 1;
     });
   }
 
-  const boxes = spots.map(({ at, raised }, i) => ({
-    left: at.x - wideAs(heights[i]!) / 2,
-    right: at.x + wideAs(heights[i]!) / 2,
-    top: raised + heights[i]!,
-  }));
+  const boxes = spots.map(({ at, raised }, i) => {
+    const { tall, wide } = friends[i]!;
+    return { left: at.x - wide / 2, right: at.x + wide / 2, top: raised + tall };
+  });
   let own: Place | null = null;
   if (keeper) {
-    const left = Math.min(...boxes.map((box) => box.left));
-    // half hidden behind the shoulder of the first friend, and nearer to the podium than to the edge
-    const x = boxes.length ? left - KEEPER_WIDE * 0.1 : 0;
-    own = { at: { x, z: boxes.length ? -0.5 : 0, yaw: boxes.length ? 10 : 0 }, raised: 0 };
-    boxes.push({ left: x - KEEPER_WIDE / 2, right: x + KEEPER_WIDE / 2, top: KEEPER_M });
+    const alone = boxes.length === 0;
+    // half hidden behind the shoulder of the first friend
+    const x = alone ? 0 : Math.min(...boxes.map((box) => box.left)) - KEEPER.wide * 0.08;
+    own = { at: { x, z: alone ? 0 : -0.55, yaw: alone ? 0 : 10 }, raised: 0 };
+    boxes.push({ left: x - KEEPER.wide / 2, right: x + KEEPER.wide / 2, top: KEEPER.tall });
   }
   if (boxes.length === 0) return { friends: [], keeper: null, podium: null, width: 1, height: 1 };
 
@@ -83,6 +87,9 @@ export function groupOf(heights: readonly number[], keeper: boolean): Group {
 
 /** The ground of this group: flat, with one step up onto the podium. */
 export const groundOf =
-  ({ podium }: Group) =>
-  (x: number, z: number): number =>
-    podium ? PODIUM.height * (1 - smooth(PODIUM.radius * 0.9, PODIUM.radius * 1.25, Math.hypot(x - podium.x, z - podium.z))) : 0;
+  ({ podium }: Pick<Group, 'podium'>) =>
+  (x: number, z: number): number => {
+    if (!podium) return 0;
+    const away = Math.hypot(x - podium.x, z - podium.z) / PODIUM.radius;
+    return PODIUM.height * (1 - smooth(0.9, 1.25, away));
+  };

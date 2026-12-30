@@ -1,8 +1,9 @@
 /**
- * `npm run album -- [--language=es]`: a small static website with the whole album, from the same data as the game.
+ * `npm run album -- [--language=es] [--packed]`: a small static website with the whole album, from the same data as the game.
  * For the project page, for talks and for choosing favourites on the sofa. Output: build/album/<language>.
+ * With --packed all stickers of a chapter travel in one file: some hosts count files, and 368 are too many for them.
  */
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { rawContentIn, translations } from '@game/content';
 import type { GameContent, Species } from '@game/core';
@@ -12,6 +13,7 @@ import { createTranslator } from '@game/i18n';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const language = process.argv.find((a) => a.startsWith('--language='))?.slice(11) ?? 'en';
 if (language !== 'en' && !translations[language]) throw new Error(`No texts for "${language}"`);
+const packed = process.argv.includes('--packed');
 const out = `${root}build/album/${language}`;
 const stickers = `${root}build/assets/creatures`;
 const words = JSON.parse(readFileSync(new URL('./words.json', import.meta.url), 'utf8'))[language] as Record<
@@ -56,6 +58,7 @@ const look = (theme: Partial<Theme>) => ({
 });
 const album = {
   language,
+  packed,
   words,
   counts: { creatures: raw.species.length, globes: raw.realms.length, festivals: raw.events.length },
   chapters: [
@@ -79,12 +82,16 @@ const album = {
   ],
 };
 
+rmSync(out, { recursive: true, force: true });
 mkdirSync(`${out}/stickers`, { recursive: true });
 let copied = 0;
-for (const s of raw.species) {
-  if (!existsSync(`${stickers}/${s.id}.webp`)) continue;
-  copyFileSync(`${stickers}/${s.id}.webp`, `${out}/stickers/${s.id}.webp`);
-  copied++;
+for (const { id, creatures } of album.chapters) {
+  const drawn = creatures.filter((c) => c.picture).map((c) => c.id);
+  copied += drawn.length;
+  if (packed) {
+    const pack = drawn.map((name) => [name, readFileSync(`${stickers}/${name}.webp`, 'base64')]);
+    writeFileSync(`${out}/stickers/${id}.json`, JSON.stringify(Object.fromEntries(pack)));
+  } else for (const name of drawn) copyFileSync(`${stickers}/${name}.webp`, `${out}/stickers/${name}.webp`);
 }
 writeFileSync(`${out}/album.json`, JSON.stringify(album));
 const page = readFileSync(new URL('./page.html', import.meta.url), 'utf8').replace(

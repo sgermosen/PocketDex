@@ -1,7 +1,7 @@
 /** The seven drawers of the wardrobe, and shapes that other icons share: flower, shoe, paw. */
 import type { CosmeticSlot } from '@game/core';
 import type { Drawing, Tone } from './draw.ts';
-import { box, cord, inside, joined, line, oval, place, scallop, solid, stroke, T, twin } from './draw.ts';
+import { box, cord, fill, inside, joined, line, oval, place, RIM, scallop, solid, stroke, T, twin } from './draw.ts';
 import { currencyIcons, tabIcons } from './places.ts';
 
 export function flower(cx: number, cy: number, size: number, c: Tone): Drawing {
@@ -33,6 +33,31 @@ export function shoe(c: Tone = T.coral): Drawing {
     ),
     ...solid(box(3, 33, 43, 7.4, 3.6), T.white, { depth: 1.8 }),
     ...stroke(line([10, 37], [36, 37]), c.base, 1.7),
+  ];
+}
+
+const TAILS = ['M20.4 25L12 44L18 41.4L21.4 46L27 28Z', 'M27.6 25L36 44L30 41.4L26.6 46L21 28Z'];
+const LOOPS = [
+  'M24 19C17 6.6 3.6 6.4 3.6 14.4V25C3.6 32.6 17 31.6 24 21Z',
+  'M24 19C31 6.6 44.4 6.4 44.4 14.4V25C44.4 32.6 31 31.6 24 21Z',
+];
+/** A tied ribbon. With stripes, every part of it has all of them, one below the other. */
+export function bow(main: Tone, knot: Tone, stripes: readonly string[] = []): Drawing {
+  const part = (d: string, rim: number, depth: number, top: number, tall: number): Drawing =>
+    stripes.length === 0
+      ? solid(d, main, { rim, depth })
+      : [
+          ...inside(
+            d,
+            stripes.flatMap((colour, i) => fill(box(0, top + i * tall, 48, tall + 0.3), colour)),
+          ),
+          ...stroke(d, main.rim, rim),
+        ];
+  return [
+    ...TAILS.flatMap((d) => part(d, 1.9, 1.8, 25, 4.2)),
+    ...LOOPS.flatMap((d) => part(d, RIM, 2.8, 7, 5)),
+    ...stroke('M9 17.4Q14 17.4 18.4 20M39 17.4Q34 17.4 29.6 20', main.rim, 1.6, stripes.length ? 0.25 : 0.5),
+    ...solid(box(18.4, 14.4, 11.2, 11.6, 4), knot, { rim: 1.9, depth: 1.6 }),
   ];
 }
 
@@ -81,14 +106,7 @@ const slots = {
     ...stroke(line([17, 31.4], [31, 31.4]), T.lime.rim, 1.5, 0.6),
   ],
   lantern: currencyIcons.light,
-  ribbon: [
-    ...solid('M20.4 25L12 44L18 41.4L21.4 46L27 28Z', T.berry, { rim: 1.9, depth: 1.8 }),
-    ...solid('M27.6 25L36 44L30 41.4L26.6 46L21 28Z', T.berry, { rim: 1.9, depth: 1.8 }),
-    ...solid('M24 19C17 6.6 3.6 6.4 3.6 14.4V25C3.6 32.6 17 31.6 24 21Z', T.berry, { depth: 2.8 }),
-    ...solid('M24 19C31 6.6 44.4 6.4 44.4 14.4V25C44.4 32.6 31 31.6 24 21Z', T.berry, { depth: 2.8 }),
-    ...stroke('M9 17.4Q14 17.4 18.4 20M39 17.4Q34 17.4 29.6 20', T.berry.rim, 1.6, 0.5),
-    ...solid(box(18.4, 14.4, 11.2, 11.6, 4), T.pink, { rim: 1.9, depth: 1.6 }),
-  ],
+  ribbon: bow(T.berry, T.pink),
   trail: [...place(paw(T.coral), 15, 33, 25, -14), ...place(paw(T.teal), 33, 15, 25, 16)],
   globe: tabIcons['tab-globe'],
 } satisfies Record<CosmeticSlot, Drawing>;

@@ -38,12 +38,13 @@ const VIEWS: Record<string, View> = {
   lantern: { yaw: -22, pitch: 12 },
 };
 /** On the phone a light shines at night. In the bright studio the same light would only be a pale spot. */
-const EMBER: [number, number, number] = [0.32, 0.1, 0];
+const EMBER: [number, number, number] = [0.3, 0.1, 0];
+const DEEPER = [1, 0.85, 0.22, 1];
 /** Things that cannot be recognised from where all the others are seen. */
 const OWN_VIEWS: Record<string, View> = {
   // rings are only rings from above
-  'hat-flower': { yaw: -14, pitch: 30 },
-  'hat-leaf-wreath': { yaw: -14, pitch: 30 },
+  'hat-flower': { yaw: -14, pitch: 24 },
+  'hat-leaf-wreath': { yaw: -14, pitch: 26 },
   'hat-paper-crown': { yaw: -22, pitch: 22 },
   'hat-kind-mask': { yaw: -12, pitch: 6 },
   // wings and tail
@@ -128,7 +129,12 @@ function dressed(id: string): GlbDocument {
 export function modelOf({ id, slot }: Pick<CosmeticDef, 'id' | 'slot'>): Uint8Array | null {
   const document = slot === 'outfit' ? dressed(id) : alone(id, slot);
   if (!document) return null;
-  for (const material of document.materials) if (material.name === 'ember') material.emissive = EMBER;
+  for (const part of document.meshes.flatMap((mesh) => mesh.parts)) {
+    const material = document.materials[part.material]!;
+    if (material.name !== 'ember' || !part.colors) continue;
+    material.emissive = EMBER;
+    part.colors = part.colors.map((v, i) => v * DEEPER[i % 4]!);
+  }
   document.extras = { bounds: boundsOf(document) };
   return writeGlb(document);
 }

@@ -8,7 +8,7 @@ import { SOLID } from '../clay/kit.ts';
 import { atticWalls, atticWindow, books, lantern, snowGlobe, table, wick } from '../clay/lantern.ts';
 import { burst } from '../effects/Effects.tsx';
 import { Air } from '../look/Air.tsx';
-import { paint } from '../look/materials.ts';
+import { paint, painted } from '../look/materials.ts';
 import { attic } from '../look/moods.ts';
 import { spriteMaterial, useSprites } from '../look/sprite-materials.ts';
 import { Weather } from '../look/Weather.tsx';
@@ -34,6 +34,12 @@ export function TitleScene({ scene }: { scene: Extract<StageScene, { kind: 'titl
   const flame = useRef<ViroNode>(null);
   const halo = useRef<ViroNode>(null);
   const woke = useRef(lit);
+
+  // the glass of the lantern belongs to this scene only
+  useEffect(() => {
+    const before = painted('glass', 'stage_glass');
+    return () => paint('glass', 'stage_glass', before);
+  }, []);
 
   useEffect(() => {
     if (lit && !woke.current)
