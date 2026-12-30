@@ -57,12 +57,12 @@ export const shell = {
     sleepy: 'Good night, little globe',
     /** They were met without a network, and the server could not count them. Nobody is lost: they live in the globe. */
     wentBack: {
-      one: '{name} has gone back into the globe. You can meet again on a walk.',
-      other: '{count} Brumigos have gone back into the globe. You can meet again on a walk.',
+      one: '{name} has gone back into the globe. See you on a walk!',
+      other: '{count} Brumigos have gone back into the globe. See you on a walk!',
     },
     wentBackClock: {
-      one: 'The clock was wrong, so {name} has gone back into the globe. You can meet again on a walk.',
-      other: 'The clock was wrong, so {count} Brumigos have gone back into the globe. You can meet again on a walk.',
+      one: 'The clock was wrong, so {name} has gone back into the globe.',
+      other: 'The clock was wrong, so {count} Brumigos have gone back into the globe.',
     },
   },
 } as const;

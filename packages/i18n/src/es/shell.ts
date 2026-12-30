@@ -52,12 +52,12 @@ export const shell = {
     dusk: 'El sol está bajando. Hora de volver a casa.',
     sleepy: 'Buenas noches, pequeño globo',
     wentBack: {
-      one: '{name} volvió al globo. Pueden encontrarse otra vez en un paseo.',
-      other: '{count} Brumigos volvieron al globo. Pueden encontrarse otra vez en un paseo.',
+      one: '{name} volvió al globo. ¡Nos vemos en un paseo!',
+      other: '{count} Brumigos volvieron al globo. ¡Nos vemos en un paseo!',
     },
     wentBackClock: {
-      one: 'El reloj estaba mal, y {name} volvió al globo. Pueden encontrarse otra vez en un paseo.',
-      other: 'El reloj estaba mal, y {count} Brumigos volvieron al globo. Pueden encontrarse otra vez en un paseo.',
+      one: 'El reloj estaba mal, así que {name} volvió al globo.',
+      other: 'El reloj estaba mal, así que {count} Brumigos volvieron al globo.',
     },
   },
 } as const satisfies Translation<typeof source>;

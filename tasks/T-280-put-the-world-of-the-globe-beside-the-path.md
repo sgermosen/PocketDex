@@ -60,18 +60,18 @@ one frame a minute while it reckons the light, so in four minutes it never comes
 quilt as well. Large triangles that reach out of the picture stay missing there (T-224).
 
 ## Done when
-- [ ] The tests of step 4 are green
-- [ ] In the pictures of `npm run e2e -- stage -g "globe-walk"` there are at least three different things of Cozy Hollow, a ground that is a quilt, round trees and hills that can be told from the ground, by day and at night
-- [ ] Each of the eight globes has a ground of its own, chosen by one line of its theme; the limits of triangles in `models.test.ts` are the same as before
+- [x] The tests of step 4 are green
+- [x] In the pictures of `npm run e2e -- stage -g "globe-walk"` there are at least three different things of Cozy Hollow, a ground that is a quilt, round trees and hills that can be told from the ground, by day and at night
+- [x] Each of the eight globes has a ground of its own, chosen by one line of its theme; the limits of triangles in `models.test.ts` are the same as before
 - [ ] The same scene in the real apps: `npm run look -- phone -g "globe"` and `npm run look -- iphone -g "globe-walk"`
-- [ ] The pictures of a meeting and of a Cheer-Off in Cozy Hollow are not worse than before
+- [x] The pictures of a meeting and of a Cheer-Off in Cozy Hollow are not worse than before
 
 ## Where it stands
-30 December, 11:00 UTC. Built, with tests, for all eight globes. The pictures of the browser and of the real apps are being made.
+30 December, 11:55 UTC. Built, with tests, for all eight globes, and seen in the browser. Of the real apps only the photo of the iPhone is missing, see below.
 
 **What works**
-- `theme.floor` = pattern and colours, one line in every globe; drawn by `models/pattern.ts` (pure functions of the metres from home) and `models/layers.ts`. `content:check` refuses a missing, unknown or wrong one
-- `models/wayside.ts`: groups beside the ways within 200 m of home, only in the invented meadow. Cozy Hollow has 19 things within 40 m and 30 within 80 m (before: 1 and 8)
+- `theme.floor` = pattern and colours, one line in every globe; drawn by `models/pattern.ts` (pure functions of the metres from home) and `models/layers.ts`. `content:check` refuses a missing, unknown or wrong one, `docs/guides/ADD_A_GLOBE.md` has the table
+- `models/wayside.ts`, only in the invented meadow: every 12 to 18 m a group beside the way, one more large thing on the other side of it, and large ones alone 13 to 30 m behind. `look.test.ts` counts it as the lead asked: along the way and across it bare ground in less than 3 of 100 looks, two or more things in more than 80, for all eight globes, with only the 17 closest things that a phone shows
 - Rounder trees near the walker, trees beside a way at most 3 m high; way, streets, walls and parks look for a shade that stands out from every colour of the ground
 - Fog of the walk cooler and thinner (`moods.ts`), meetings and matches as before
 
@@ -79,8 +79,14 @@ quilt as well. Large triangles that reach out of the picture stay missing there 
 cool, thin fog. The fourth won. In the first the hills and the ground are one again. The second is calm, but a tablecloth and not a home. The third is the loudest of all: one looks at the ground first, and the way becomes brown beside it. In the
 fourth the way is the lightest thing, then the things beside it, then the patches.
 
-**What the lead asked for at 10:42 UTC:** the library is a page with thin pale lines and a sewn margin; the garden is a softer green, with darker trees; the stripes of the fair are straight and equally wide; trees beside the way are low. There are no
-names on the map of the walk: all words stand on the panels.
+**What the lead asked for at 10:42 UTC:** the library is a page with thin pale lines and a sewn margin; the garden is a softer green, with darker trees; the stripes of the fair are straight and equally wide; trees beside the way are low (four pictures with
+somebody who waits: nobody is hidden). Evening and night were looked at for all eight, the largest letters for Cozy Hollow. There are no names on the map of the walk: all words stand on the panels. **Rain was not seen:** `g.weather('rain')` changed
+nothing in the picture of the walk, and nobody has looked for the reason.
+
+**What is missing, and what the next one looks at first**
+1. The real apps. Android (code of 10:59 and 11:01 UTC, before the second row behind the way): the walk and the sleeping globe have quilt, ribbon, seams and things as in the browser. `globe-asleep` was not ready after four minutes, as in T-261. Once more, with everything: `npm run look -- phone -g "globe-walk"`
+2. The iPhone shows only the ground (look `iphone-mya0qvp0`), for the reason under *Seen from outside* above. The line it needs is in `apps/mobile/src/debug/controls.ts`, a file of T-063, T-104, T-113 and T-279. Then `npm run look -- iphone -g "globe-walk"`
+3. Two things for T-180 stand there under *Seen from outside*: `stroll` in `e2e/stage.spec.ts`, and two versions of a square of the map that lie on top of each other for a moment
 
 **Seen by the lead, 11:18 UTC**, on a photo of the real Android app with the camera of the game itself (code of 11:01, `globe-walk` of the look `phone-mya0ykbs`): quilt and stones are lovely, and the keeper stands above the card. **But whoever looks across the way sees nothing of Cozy Hollow:** eight patches, three tufts, two bushes.
 The groups stand now left, now right, every 12 to 18 metres, so there is one every 24 to 36 metres on a side, and the picture of a narrow phone is only about 8 metres wide where the keeper stands. Two ways that cost little:

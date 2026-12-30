@@ -5,7 +5,7 @@ import { createTranslator } from '@game/i18n';
 import { describe, expect, it, vi } from 'vitest';
 import type { ScreenId } from '../../src/contracts/nav.ts';
 import type { Scene } from '../../src/fx/reactions.ts';
-import { answerTo, REACTIONS, UNDISTURBED } from '../../src/fx/reactions.ts';
+import { answerTo, REACTIONS, UNDISTURBED, wentBackNote } from '../../src/fx/reactions.ts';
 import { isIconName } from '../../src/ui/icons/names.ts';
 
 const player = newPlayer(content, { id: 'p1', now: 0, guest: true });
@@ -19,6 +19,19 @@ const scene = (screen: ScreenId = 'globe'): Scene => ({
   go: vi.fn() as Scene['go'],
 });
 const stage = content.realms[0]!.stages[0]!;
+
+describe('whoever could not come home', () => {
+  const [one, other] = content.species as [(typeof content.species)[0], (typeof content.species)[0]];
+  it.each(['en', 'es'])('is named, and several are counted (%s)', (language) => {
+    const t = createTranslator(language);
+    const alone = wentBackNote({ species: [one.id], clock: false }, content, t);
+    expect(alone.text).toContain(one.name);
+    expect(alone.species).toBe(one);
+    const three = wentBackNote({ species: [other.id, one.id, one.id], clock: true }, content, t);
+    expect(three.text).toMatch(/3 Brumigos/);
+    expect(three.text).toMatch(/clock|reloj/);
+  });
+});
 
 describe('answers to what happens in the game', () => {
   it('rewards fly to their place and are heard', () => {
