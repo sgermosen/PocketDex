@@ -39,6 +39,7 @@ Luego se puede cambiar.
 | hay una valla, un jardín privado, una obra o una vía de tren | nos quedamos fuera. |
 | un parque tiene puerta | miramos a qué hora cierra y salimos antes. Nuestro mapa no lo sabe. |
 | hay agua | alguien grande está a la distancia de un brazo. No jugamos en la orilla. |
+| hay un barranco, un muro alto o una escalera | vamos de la mano y nos paramos antes de mirar el teléfono. Quien espera abajo nos oye saludar desde arriba. |
 | viene un perro | no nos movemos y no corremos. Antes de tocarlo preguntamos a su humano. |
 | hace calor o frío | vamos por la sombra, con agua y gorra, o bien abrigados. Con más de 32 °C o menos de −9 °C de sensación térmica jugamos en casa. |
 | oímos truenos | entramos enseguida en un edificio y esperamos 30 minutos desde el último trueno. |

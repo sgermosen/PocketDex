@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 12:24
 by: 2026-12-30-a
 needs: []
-files: [apps/server/src/atlas/osm/rules.ts, apps/server/src/atlas/osm/query.ts, apps/server/src/atlas/osm/sort.ts, apps/server/src/atlas/osm/convert.ts, apps/server/src/atlas/osm/edges.ts (new), apps/server/src/atlas/osm/spots.ts, apps/server/src/atlas/osm/limits.ts, apps/server/src/atlas/osm/types.ts, apps/server/src/atlas/index.ts, apps/server/src/services/atlas.ts, packages/globe/src/map/ground.ts, packages/globe/src/map/join.ts, apps/server/test/adapters/atlas-edges.test.ts (new), apps/server/test/adapters/osm-hills.ts (new), apps/server/test/adapters/atlas-rules.test.ts, apps/server/test/adapters/atlas-limits.test.ts, apps/server/test/adapters/atlas-service.test.ts, apps/server/test/quiet.test.ts, docs/legal/SAFETY_CONCEPT.md, docs/legal/RELEASE_CHECKLIST.md, docs/DEPLOYMENT.md]
+files: [apps/server/src/atlas/osm/rules.ts, apps/server/src/atlas/osm/query.ts, apps/server/src/atlas/osm/sort.ts, apps/server/src/atlas/osm/convert.ts, apps/server/src/atlas/osm/edges.ts (new), apps/server/src/atlas/osm/spots.ts, apps/server/src/atlas/osm/limits.ts, apps/server/src/atlas/osm/types.ts, apps/server/src/atlas/index.ts, apps/server/src/services/atlas.ts, packages/globe/src/map/ground.ts, packages/globe/src/map/join.ts, packages/globe/src/map/personal.ts, packages/globe/test/quiet.test.ts, apps/server/test/adapters/atlas-edges.test.ts (new), apps/server/test/adapters/osm-hills.ts (new), apps/server/test/adapters/atlas-rules.test.ts, apps/server/test/adapters/atlas-limits.test.ts, apps/server/test/adapters/atlas-service.test.ts, apps/server/test/quiet.test.ts, docs/legal/SAFETY_CONCEPT.md, docs/legal/RELEASE_CHECKLIST.md, docs/DEPLOYMENT.md, docs/legal/en/before-the-first-walk.md, docs/legal/es/before-the-first-walk.md]
 verify: npx vitest run --project server adapters/ quiet && npx vitest run --project globe && npx vitest run --project tools documents
 parts: []
 ---
@@ -49,7 +49,7 @@ How it is done: every edge becomes a row of circles in `quiet`, a word that a sq
 
 | Thing on the map | Drawn as, how often | Before | Now, and why | Source |
 |---|---|---|---|---|
-| `natural=cliff` | line along the upper edge, low side on the right; `height`. Very often | not covered | **far**, both sides: below things fall | w |
+| `natural=cliff` | line along the upper edge, low side on the right; `height`. Very often | not covered | **far**, both sides: below things fall. With `area=yes` or as a relation its inside as well. A closed line alone may be a hill with a village on top, so its inside stays open | w |
 | `natural=arete` | line, a knife of rock. Seldom | not covered | **far** | w |
 | `natural=ridge` | line along any hill crest. Often | not covered | nothing: most of them are gentle, and walks go along them. A sharp one is `arete`, a side that drops is `cliff` | w |
 | `natural=earth_bank`, `gully` | line, upper side left. Sometimes | not covered | **near**, far when it is higher than 2 m | w |
@@ -68,12 +68,12 @@ How it is done: every edge becomes a row of circles in `quiet`, a word that a sq
 | `cutting=yes` on a way | word on a road | not covered | nothing: who walks there is at the bottom, on both sides it goes up. The upper edge is `man_made=cutting` or `cliff` | k |
 | `man_made=dyke` | line | not covered | nothing: grass, and the usual walk in flat countries. Its water has a distance | w |
 | `man_made=quay` | line or area beside deep water | covered by accident, when the water is drawn up to it | **near** | w |
-| `man_made=pier`, `breakwater`, `groyne` | line or area | a way with the word itself was left out; one that only lies on it was covered by accident | **near** along line and outline | w |
+| `man_made=pier`, `breakwater`, `groyne` | line or area | a way with the word itself was left out; one that only lies on it was covered by accident | **near** along line and outline. Inside of a breakwater or groyne nobody waits at all; the middle of a wide pier is a place like any other | w |
 | `man_made=mineshaft`, `adit` | point or area. Seldom | not covered | **far** | w |
 | `man_made=beehive` | point. Seldom | not covered | **far**: bees | k |
 | `man_made=water_well` | point. Often in the country | not covered | **near** | k |
 | `waterway=weir` | point, line or area | the brook has 5 m, the weir nothing | **far**, however low: the water behind it pulls people down | w |
-| `waterway=dam` | line or area | not covered | **far**, also for the path on it | w |
+| `waterway=dam` | line or area | not covered | **far**, also for the path on it, and everywhere inside when the dam is drawn with its slopes | w |
 | `waterway=waterfall`, `lock_gate`, `sluice_gate` | point, the gates also as a line | the water around it has 5 m | **far** | w |
 | `natural=water` that is dry, pools, fountains, fords | areas, points | covered: `isWater`, `isPool`, `isPath` (30 December) | the same | k |
 | `landuse=quarry` | area. Often | the ground was closed, but somebody waited right at its edge | closed as before, and **far** around the outline | k |
@@ -88,9 +88,9 @@ How it is done: every edge becomes a row of circles in `quiet`, a word that a sq
 | `railway=abandoned`, `disused` | line | not covered | nothing: most of them are the best footpaths of the town, their bridges and banks have words of their own | k |
 | `aerialway`: zip line and lifts that pull people over the ground | line | not covered | **near** | w |
 | `aerialway`: cabins and chairs | line, pylons and stations as points | not covered | nothing: they pass overhead | w |
-| `piste:type=downhill`, `sled`, `snow_park`, `ski_jump` | line or area | not covered | line **far**, area **closed**, also in summer | w, the last two k |
+| `piste:type=downhill`, `sled`, `snow_park`, `ski_jump` | line or area | not covered | line **far**, area **closed**, also in summer. A sledge run on a round forest road closes nothing inside of the round | w, the last two k |
 | `piste:type=nordic`, `landuse=winter_sports` | line; a whole valley as area | not covered | nothing: forest paths, and a valley with its villages. The slopes in it have their own word | w, area k |
-| `hazard=falling_rocks`, `landslide` (old word `rock_slide`), `cliff`, `avalanche` | point or line | paths with any `hazard` are left out, what lies beside them was not | **far** | w |
+| `hazard=falling_rocks`, `landslide` (old word `rock_slide`), `cliff`, `avalanche` | point or line | paths with any `hazard` are left out, what lies beside them was not | **far**, also inside of an area | w |
 | `hazard=minefield`, `shooting_range` | area | not covered, unless it is military land | **closed** | w |
 | Other `hazard`: animals, children, bends | signs for drivers | paths with the word are left out | the same | w |
 | `leisure=slipway` | point, line or area at the water | covered by accident | **near**: boats and cars roll backwards | w |
@@ -99,7 +99,7 @@ How it is done: every edge becomes a row of circles in `quiet`, a word that a sq
 | `leisure=firing_range` | area. Hardly ever | not covered | **closed**, one more word in a line that is there anyway | k |
 | `sport=shooting`, `archery`, `golf`, `disc_golf`, `motor`, `motocross`, `karting`, horses, model planes, `free_flying` | word on a pitch or a ground | not covered: a pitch in a park became a place to wait | **closed**. When a whole park carries the word, nobody knows where in it they shoot, so the park is closed | w, some k |
 | `sport=skateboard`, `bmx`, `scooter`, `roller_skating`, `cycling` | pitch or track | a public place, in the middle of the ramps | no public place any more. The paths around it are fine | k |
-| `amenity=parking_entrance` | point. Often in towns | not covered | **near**: cars come out of the dark | k |
+| `amenity=parking_entrance` | point. Often in towns | not covered | **near**: cars come out of the dark. Also with `level=-1`, like caves and shafts: they come out of the ground here | k |
 | `amenity=hunting_stand` | point. Very often in Central Europe | not covered | **near**: rotten ladders | w |
 | `tourism=viewpoint` | point. Often | not covered | **far**: it is there because it goes down behind it | k |
 | `landuse=animal_keeping`, `aeroway=airstrip` | area | not covered | **closed**, words in lines that are there anyway | k |
@@ -130,4 +130,16 @@ How it is done: every edge becomes a row of circles in `quiet`, a word that a sq
   The question has 69 lines instead of 49. The time that a real map service needs for it is not measured: T-213 sees it first. The phone finds circles in buckets now, so it puts its map together as fast as before (a globe of 1 km with 2,867 circles: 62 ms instead of 59 on this computer)
 - **Changed beside the plan:** `services/atlas.ts` would have thrown the circles of the map away as soon as the team had written down one place in the same square. Now both are there, with a test. The circles are never given up when a square is too big for a phone (`limits.ts`). `land.ts` did not have to change
 - **What stays open, on purpose:** the map does not know every wall, and we do not guess. Whoever finds a drop that is not on it uses `game quiet add`, or repairs the map
-- **For whoever attacks it:** begin with circles at the seam of two squares, with a home that lies in the middle of circles (`homePlace` looks 65 m around), and with a street that has a wall on both sides. Then look up the lines marked **k** in the wiki, if your machine can open it, first of all how often each word is used
+- **For whoever goes on:** look up the lines marked **k** in the wiki, if your machine can open it, first of all how often each word is used. This machine cannot
+
+**Looked at by 2026-12-30-a (12:55 UTC):** attacked with sixteen villages that the builder did not know (a path on a sea cliff, a town wall with a street at its foot, a playground above a wall, a harbour, a footbridge over a weir, a platform, a hill of steps, a quarry that is a park, cliffs in two pieces, as areas, across two squares). Six real mistakes, each repaired with a test:
+
+1. **The middle of a dam.** Drawn with both slopes, a dam is wider than twice ten metres, and a fifth of the places around it lay on the path along its top. The same for a rock, falling stones and a breakwater drawn as areas. Now their inside is full of circles, big ones in the middle (`filling` in `edges.ts`), and the path stays
+2. **A visitor beyond the cliff.** Whoever stood 4 m from the edge got 29 of 100 visitors on the other side of it, and a child runs straight to whom it sees. Every step through a quiet place costs now, so somebody comes on this side as long as there is room (`wayCost` in `personal.ts`): 0 of 400
+3. **A village without anybody.** A sledge run on a round forest road closed the whole village inside of it, so the family played in the invented meadow. Words about what happens on a way close no ground
+4. **The way out of a garage with `level=-1`** (and a cave or shaft below the ground) counted as underground and was no danger
+5. **`height=-8`** counted as lower than a step, so a cliff was none. `40 cm` and `6 ft` are read now as well
+6. **What we tell families** about edges stood only in the safety concept. The page before the first walk has a line for it now, in both languages. And the concept says now that somebody may wait below a cliff, and that hello reaches down there
+
+*The other way round:* a village on a slope with 16 streets, in globes of 300 m. Walls without a height beside 30 % of the streets take 7 % of the places, beside 60 % a third, beside 90 % two thirds. Even then the next Brumigo is never farther than 104 m, half of the time within 30 m, and every visitor finds a place. The same walls with `height=0.4` take nothing, with 1.5 m 3 %. So the full distance stays for a wall whose height nobody knows.
+*Size and time* are as in the table above (hilly town 96.7 KB, flat 84.2 KB); a whole mountainside of falling stones costs fewer than 4,000 circles. MUTATIONS

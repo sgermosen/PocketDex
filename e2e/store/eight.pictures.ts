@@ -47,7 +47,7 @@ async function lightsOn(game: Game): Promise<void> {
   });
 }
 /** Nobody is in a hurry here: with three pixels per point a machine without a graphics card draws each of them for seconds. `longer` in seconds of the stage. */
-const everything = (game: Game, longer: number): Promise<void> => game.everythingOnStage({ longer, seconds: 150 });
+const everything = (game: Game, longer: number): Promise<void> => game.everythingOnStage({ longer, seconds: 300 });
 
 /** Somebody sits in the Mist. calm = it has got everything it needs, and only the ribbon is missing. */
 async function meet(game: Game, who: SpeciesId, { calm = false } = {}): Promise<void> {

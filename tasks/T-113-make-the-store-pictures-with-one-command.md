@@ -79,7 +79,7 @@ project per turn, and looked at. Picture 6 stays `6-is-missing.png` until a pers
 
 - **States:** `e2e/store/eight.pictures.ts`, testers and graphic: `rest.pictures.ts`, frame and sizes: `frame.ts`, two fingers for the camera: `camera.ts`, the photo itself: `shoot.ts`
 - **Repaired after the first run on GitHub** (52705246393, all four parts red because we did not wait long enough): everything is played with one pixel per point and only the photo is taken with all of them, every wait counts with `PATIENCE`, and the
-  3D picture gets 150 seconds. **Not proven there yet**: the next rehearsal of the release (T-173) has to show it, a commit that says `[rehearse-release] [store pictures]` starts it
+  3D picture gets 300 seconds. **Not proven there yet**: the next rehearsal of the release (T-173) has to show it, a commit that says `[rehearse-release] [store pictures]` starts it
 - **Look at this first:** pictures 1, 2 and 4 of every set. In 2 the camera follows the nearest creature: whoever moves somebody in `AROUND` moves the camera too. In 4 the Mist drifts, and the photo waits until the face is free: the list says "the Mist is away", or "STILL THERE" when it was not lucky
 - **Seen and not explained:** once in twenty-four photos of the globe the whole scene stood there black, without its light, and was fine a second before and after (`globe`, 1320 pixels wide, 12:22 UTC). The photo is now proven by a second one. Whether
   families can see that flicker belongs to the stage (`stage/look/Weather.tsx` sets the light), not to this task
