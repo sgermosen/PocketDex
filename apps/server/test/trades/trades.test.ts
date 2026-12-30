@@ -256,6 +256,25 @@ describe('a table', () => {
     await good(leave(ada!, (await good(offer(ada!, ben!, give))).id));
   });
 
+  it('cannot even be written down half done, whatever the code above it does', async () => {
+    const { id, get } = await shown(world, ada!, ben!);
+    await good(nod(ada!, id, get));
+    for (const change of [
+      "status = 'waitingParent'",
+      "status = 'done', ended_at = 1, from_day = '2027-03-10', to_day = '2027-03-10'",
+      "status = 'done', ended_at = 1, to_nod = TRUE, from_day = '2027-03-10'",
+      "status = 'cancelled'",
+      "status = 'lost', ended_at = 1",
+      'ended_at = 1',
+      'to_offer = NULL',
+      'to_id = from_id',
+    ])
+      await expect(world.db.query(`UPDATE trades SET ${change} WHERE id = $1`, [id]), change).rejects.toThrow(
+        'violates check constraint',
+      );
+    await good(leave(ada!, id));
+  });
+
   it('shows what is not over first, newest first, and for a week what became of the others', async () => {
     const { one, two } = await neighbours(world);
     const [mia, tom] = [one.kid, two.kid];
