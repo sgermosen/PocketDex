@@ -1,61 +1,67 @@
 import type { Assembly } from '../assemble.ts';
-import { type Frame, multiplyFrames } from '../geometry/math.ts';
+import { applyPoint, type Frame, multiplyFrames, type Vec3 } from '../geometry/math.ts';
 import type { JointPose } from './motion.ts';
 import { rotate } from './quaternion.ts';
 import { type Skeleton, weightsOf } from './skeleton.ts';
 
-/** Every point of the skin with the two joints that carry it: x, y, z, joint, its share, other joint, its share. */
-export type Skin = Float32Array;
-const NUMBERS = 7;
+/** The skin of a creature, sorted by the joint that carries most of each point: x, y, z, the other joint, its share. */
+export type Skin = Float32Array[];
+const NUMBERS = 5;
 
 export function skinOf({ pieces, spine }: Assembly, skeleton: Skeleton): Skin {
-  const out: number[] = [];
+  const points = skeleton.joints.map((): number[] => []);
   for (const piece of pieces) {
     const { positions, columns, vs } = piece.patch;
     const weights = weightsOf(piece, skeleton, spine);
-    for (let i = 0; i * 3 < positions.length; i++) {
-      const [x, y, z] = positions.subarray(i * 3, i * 3 + 3);
-      const [a, share, b, rest] = weights(y, vs[Math.floor(i / columns)]);
-      out.push(x, y, z, a, share / 255, b, rest / 255);
+    for (let i = 0, k = 0; k < positions.length; i++, k += 3) {
+      const [x, y, z] = [positions[k], positions[k + 1], positions[k + 2]];
+      const [a, first, b, second] = weights(y, vs[Math.floor(i / columns)]);
+      if (first >= second) points[a].push(x, y, z, b, second / 255);
+      else points[b].push(x, y, z, a, first / 255);
     }
   }
-  return Float32Array.from(out);
+  return points.map((list) => Float32Array.from(list));
 }
 
-/** Where all joints are in one moment. Parents stand before their children. */
-export function placed(skeleton: Skeleton, poses: readonly JointPose[]): Frame[] {
-  const frames: Frame[] = [];
-  skeleton.joints.forEach(({ parent }, i) => {
+/** What brings every point of a joint from its place at rest to the place where it is in this moment. */
+export function carry({ joints }: Skeleton, poses: readonly JointPose[]): Frame[] {
+  const placed: Frame[] = [];
+  joints.forEach(({ parent }, i) => {
     const { move, turn, scale } = poses[i];
-    const own = [
-      ...rotate(turn, [scale[0], 0, 0]),
-      ...rotate(turn, [0, scale[1], 0]),
-      ...rotate(turn, [0, 0, scale[2]]),
-      ...move,
-    ];
-    frames.push(parent < 0 ? own : multiplyFrames(frames[parent], own));
+    const axes = [rotate(turn, [scale[0], 0, 0]), rotate(turn, [0, scale[1], 0]), rotate(turn, [0, 0, scale[2]])];
+    const own = [...axes.flat(), ...move];
+    placed.push(parent < 0 ? own : multiplyFrames(placed[parent], own));
   });
-  return frames;
+  return placed.map((frame, i) => {
+    const [x, y, z] = joints[i].bone.pivot;
+    return multiplyFrames(frame, [1, 0, 0, 0, 1, 0, 0, 0, 1, -x, -y, -z]);
+  });
 }
 
-/** Height of the lowest point on each joint in one moment. A point between two joints belongs to the one that carries more of it. */
-export function lowestPoints(skin: Skin, skeleton: Skeleton, poses: readonly JointPose[]): number[] {
-  const { joints } = skeleton;
-  // what x, y, z and 1 add to the height of a point
-  const rows = placed(skeleton, poses).flatMap((m, i) => {
-    const [x, y, z] = joints[i].bone.pivot;
-    return [m[1], m[4], m[7], m[10] - m[1] * x - m[4] * y - m[7] * z];
-  });
-  const lowest = joints.map(() => Number.POSITIVE_INFINITY);
-  for (let k = 0; k < skin.length; k += NUMBERS) {
-    const [x, y, z] = [skin[k], skin[k + 1], skin[k + 2]];
-    const a = skin[k + 3] * 4;
-    const b = skin[k + 5] * 4;
-    const height =
-      skin[k + 4] * (rows[a] * x + rows[a + 1] * y + rows[a + 2] * z + rows[a + 3]) +
-      skin[k + 6] * (rows[b] * x + rows[b + 1] * y + rows[b + 2] * z + rows[b + 3]);
-    const joint = skin[k + 4] >= skin[k + 6] ? skin[k + 3] : skin[k + 5];
-    if (height < lowest[joint]) lowest[joint] = height;
+/** Lowest point that hangs on one joint. */
+export function lowestOn(skin: Skin, joint: number, frames: readonly Frame[]): Vec3 | undefined {
+  const points = skin[joint];
+  const m = frames[joint];
+  let low = Number.POSITIVE_INFINITY;
+  let at = -1;
+  for (let k = 0; k < points.length; k += NUMBERS) {
+    const [x, y, z] = [points[k], points[k + 1], points[k + 2]];
+    let height = m[1] * x + m[4] * y + m[7] * z + m[10];
+    const share = points[k + 4];
+    if (share) {
+      const o = frames[points[k + 3]];
+      height += share * (o[1] * x + o[4] * y + o[7] * z + o[10] - height);
+    }
+    if (height >= low) continue;
+    low = height;
+    at = k;
   }
-  return lowest;
+  if (at < 0) return undefined;
+  const [x, y, z, other, share] = points.subarray(at, at + NUMBERS);
+  const [here, there] = [applyPoint(m, x, y, z), applyPoint(frames[other], x, y, z)];
+  return here.map((v, axis) => v + share * (there[axis] - v)) as Vec3;
 }
+
+/** Height of the lowest point of the whole skin. */
+export const lowestOf = (skin: Skin, frames: readonly Frame[]): number =>
+  Math.min(...skin.map((_, joint) => lowestOn(skin, joint, frames)?.[1] ?? Number.POSITIVE_INFINITY));

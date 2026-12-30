@@ -212,6 +212,39 @@ test('a Cloud Ride brings the one that the child has chosen', async ({ game }) =
   await expect(game.page.getByTestId('chosen')).toHaveCount(0);
 });
 
+test('on a rainy day a Cloud Ride sends nobody outside', async ({ game }) => {
+  await game.open({ age: 'kid', at: MAY });
+  await fill(game, { 'cloud-ride': 2, 'memory-lantern': 1 });
+  await open(game, 'cloud-ride');
+  const why = game.page.getByTestId('why');
+  await expect(why).toHaveText('First we wake the lantern. We can stay at home.');
+  await game.picture('ride-at-home', { also: ['small', 'tablet'] });
+  await pick(game, 'memory-lantern');
+  await expect(why).toHaveText('First we wake the lantern. We can stay at home.');
+  await button(game).click();
+  await game.at('globe');
+  await game.tap('Start our walk');
+  await game.at('handshake');
+  await expect(game.page.getByTestId('first-moments')).toHaveCount(0);
+  await game.hold(['Big thumb', 'Little thumb'], () => game.at('globe'));
+
+  // from here on nobody takes a step
+  await open(game, 'cloud-ride');
+  await button(game).click();
+  await game.page
+    .getByTestId(/^guest-/)
+    .first()
+    .click();
+  await game.page.getByTestId('invite').click();
+  await game.at('globe');
+  await expect(game.control('Say hello')).toBeEnabled();
+  await game.picture('visitor-at-home', { also: ['small'] });
+  await game.tap('Say hello');
+  const { encounter, outing } = await player(game);
+  expect(encounter).toMatchObject({ kind: 'called', atHome: true, phase: 'feel' });
+  expect(outing).toMatchObject({ meters: 0 });
+});
+
 test('somebody from before is a friend, and six of a day are plenty for the sofa', async ({ game }) => {
   await game.open({ age: 'kid', at: MAY });
   await fill(game, { 'cloud-ride': 1 });

@@ -4,7 +4,18 @@ import { NetError } from '../../contracts/services.ts';
 import { askForNewPassword, tellAboutLetter } from '../../state/forgotten.ts';
 import { useGame, useSession } from '../../state/index.ts';
 import type { TextFieldHandle } from '../../ui/index.ts';
-import { Button, Card, Icon, PasswordField, problemText, SPACE, tell, useText, Words } from '../../ui/index.ts';
+import {
+  Button,
+  Card,
+  Icon,
+  PasswordField,
+  problemText,
+  SPACE,
+  Together,
+  tell,
+  useText,
+  Words,
+} from '../../ui/index.ts';
 import { emailLooksRight } from './account.ts';
 import { Host } from './Doors.tsx';
 import { AddressField, Leaf, Note, Paper, useLow } from './parts.tsx';
@@ -137,27 +148,29 @@ export function Login({ back, again, address, onRegister }: LoginProps) {
           problem={problem?.at === 'email' && !emailLooksRight(email) ? (words ?? undefined) : undefined}
           onSubmit={() => second.current?.focus()}
         />
-        <PasswordField
-          ref={second}
-          kind="current"
-          value={password}
-          onChange={(text) => {
-            setPassword(text);
-            forgive();
-          }}
-          problem={problem?.at === 'password' && !password ? (words ?? undefined) : undefined}
-          onSubmit={() => void login()}
-        />
+        <Together>
+          <PasswordField
+            ref={second}
+            kind="current"
+            value={password}
+            onChange={(text) => {
+              setPassword(text);
+              forgive();
+            }}
+            problem={problem?.at === 'password' && !password ? (words ?? undefined) : undefined}
+            onSubmit={() => void login()}
+          />
+          <Button
+            label={t('account.login.forgot')}
+            icon="sign-mail"
+            kind="quiet"
+            busy={busy === 'forgot'}
+            onPress={() => void forgot()}
+            testID="account-forgot"
+          />
+        </Together>
       </Paper>
       {again && refusedOnce ? <Note icon="sign-info" text={t('account.login.forgotten')} important /> : null}
-      <Button
-        label={t('account.login.forgot')}
-        icon="sign-mail"
-        kind="quiet"
-        busy={busy === 'forgot'}
-        onPress={() => void forgot()}
-        testID="account-forgot"
-      />
     </Leaf>
   );
 }

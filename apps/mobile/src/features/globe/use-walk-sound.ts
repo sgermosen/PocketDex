@@ -40,7 +40,8 @@ function useFlatSteps(on: boolean): void {
     if (!on || jumps) return;
     const glide = createGlide(walkSound.walk, () => performance.now());
     const watching = useWorld.subscribe(({ pos }, { pos: before }) => {
-      if (pos !== before && Math.hypot(pos.x - before.x, pos.y - before.y) <= TOO_FAR_M) glide.go();
+      const metres = Math.hypot(pos.x - before.x, pos.y - before.y);
+      if (pos !== before && metres <= TOO_FAR_M) glide.go(metres);
     });
     return () => {
       watching();

@@ -150,7 +150,7 @@ describe('what a thing can do now', () => {
     for (const [name, state] of states)
       for (const { id } of rainy) expect(step(state, id), `${name}: ${id}`).not.toEqual({ do: 'wait', why: 'walk' });
     // and it is true: the lantern is awake, nobody has taken a step, and somebody can be greeted
-    const home = must(outside(friends), { type: 'item.use', item: 'cloud-ride' });
+    const home = must(states[4]![1], { type: 'item.use', item: 'cloud-ride' });
     const { id, speciesId } = home.personal.at(-1)!;
     const met = must(home, { type: 'purify.start', from: { kind: 'personal', id }, mode: 'steps' });
     expect(met.encounter).toMatchObject({ speciesId });

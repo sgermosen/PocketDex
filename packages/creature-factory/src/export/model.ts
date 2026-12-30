@@ -9,9 +9,7 @@ import { DensityField } from '../geometry/occlusion.ts';
 import { boundsOf } from '../geometry/patch.ts';
 import type { Look } from '../look/types.ts';
 import { makePalette } from '../paint/color.ts';
-import { type Character, CLIP_NAMES, clipsFor } from '../rig/clips.ts';
-import type { RigContext } from '../rig/motion.ts';
-import { type SampledClip, sampleClip } from '../rig/sample.ts';
+import { perform } from '../rig/perform.ts';
 import { buildSkeleton, type Skeleton } from '../rig/skeleton.ts';
 import { animate, type FaceNodes, faceScale, placeJoint } from './animation.ts';
 import { attachPoints } from './attach.ts';
@@ -80,8 +78,8 @@ export async function buildModel(look: Look, options: ModelOptions): Promise<Bui
   const alive = kind === 'creature';
   // things without moving parts need neither joints nor clips
   const rigged = alive || skeleton.joints.some((j) => j.bone.move);
-  const lowest = Math.min(0, assembly.base);
-  const space: FileSpace = { scale: 1 / (assembly.top - lowest), lift: -lowest };
+  const { top, base, ground } = assembly;
+  const space: FileSpace = { scale: 1 / (top - ground), lift: -ground };
   const solid = assembly.pieces.filter((p) => p.finish.alpha === undefined);
   const clear = assembly.pieces.filter((p) => p.finish.alpha !== undefined);
 
@@ -123,10 +121,9 @@ export async function buildModel(look: Look, options: ModelOptions): Promise<Bui
     return index;
   };
 
-  const ground = !look.life?.float;
   const field = new DensityField(
     (solid.length ? solid : clear).map((p) => p.patch),
-    { ground },
+    { ground: !look.life?.float },
   );
   if (solid.length) {
     materials.push(made.solid);
@@ -139,7 +136,7 @@ export async function buildModel(look: Look, options: ModelOptions): Promise<Bui
   }
   const faceNodes = faces ? await addFaces(document, faces, assembly, skeleton, jointNodes, space, addMesh) : [];
 
-  const clips = rigged ? sampleAll(look, assembly, skeleton, options) : {};
+  const clips = rigged ? perform(assembly, skeleton, { alive, mood: options.mood, trick: options.trick }) : {};
   document.animations = animate(clips, skeleton, jointNodes, faceNodes, space);
 
   const { low, high } = boundsOf(assembly.pieces.map((p) => p.patch));
@@ -148,10 +145,13 @@ export async function buildModel(look: Look, options: ModelOptions): Promise<Bui
     round((y + space.lift) * space.scale),
     round(z * space.scale),
   ];
+  // whoever hovers is as large as everybody else, the air below comes on top of that
+  const hovers = look.life?.float ? (top - ground) / (top - base) : 1;
+  const wide = ((high[0] - low[0]) / (top - ground)) * hovers;
   const info: ModelInfo = {
     kind,
     id: options.id,
-    height: look.height ?? (alive ? heightFor(options.height, (high[0] - low[0]) * space.scale) : options.height),
+    height: look.height ?? (alive ? heightFor(options.height, wide) * hovers : options.height),
     bounds: { min: inFile(low), max: inFile(high) },
     clips: Object.fromEntries(Object.entries(clips).map(([name, clip]) => [name, round(clip.seconds)])),
     attach: Object.fromEntries(
@@ -236,34 +236,4 @@ async function addFaces(
       return { node, name, joint };
     });
   });
-}
-
-function sampleAll(
-  look: Look,
-  assembly: Assembly,
-  skeleton: Skeleton,
-  { kind, mood = 'gloomy', trick = 'spin' }: ModelOptions,
-): Record<string, SampledClip> {
-  const calm = kind === 'creature' ? 1 : 0;
-  const life = { breath: calm, sway: calm, hop: 0.34, speed: 1, float: 0, ...look.life };
-  const rig: RigContext = {
-    skeleton,
-    middle: (assembly.top + Math.max(0, assembly.base)) / 2,
-    life,
-    pose: look.pose ?? {},
-  };
-  const has = (kind: string) => skeleton.joints.some((j) => j.bone.kind === kind);
-  const character: Character = {
-    mood,
-    trick,
-    hop: life.hop,
-    breath: life.breath,
-    sway: life.sway,
-    float: life.float,
-    hasArms: has('arm'),
-    hasFeet: has('foot'),
-  };
-  const clips = clipsFor(character);
-  const wanted = kind === 'creature' ? CLIP_NAMES : (['idle'] as const);
-  return Object.fromEntries(wanted.map((name) => [name, sampleClip(clips[name], rig)]));
 }

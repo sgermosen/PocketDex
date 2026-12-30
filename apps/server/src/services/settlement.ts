@@ -297,11 +297,11 @@ export class Settlement {
     return done;
   }
 
-  /** Bills are kept for ten years, orders that were never paid only as long as their family. */
+  /** Bills are kept for as long as the tax law wants, orders that were never paid only as long as their family. */
   async forgetOld(): Promise<string> {
     const { count } = await this.base.db.query(
       'DELETE FROM orders WHERE created_at < $1 OR (transaction_id IS NULL AND family_id IS NULL)',
-      [this.base.clock.now() - 3_653 * DAY],
+      [this.base.clock.now() - this.base.config.receiptYears * 365.25 * DAY],
     );
     return `${count} orders removed`;
   }

@@ -25,9 +25,13 @@ export interface Character {
   breath: number;
   sway: number;
   float: number;
-  hasArms: boolean;
+  /** Side of the arm that greets, 0 when it has none. */
+  arm: -1 | 0 | 1;
   hasFeet: boolean;
 }
+
+/** Whoever hovers at this height swings by so much of it, up and down. */
+const SWING = 0.4;
 
 const blinks =
   (...times: number[]) =>
@@ -53,7 +57,7 @@ function idle(c: Character): Clip {
           [4, -5],
           [4.7, 0],
         ]) * c.sway,
-      y: wave(t, 1 / T) * c.float,
+      y: wave(t, 1 / T) * c.float * SWING,
     }),
     face: blinks(1.25, 3.05, 3.3),
   };
@@ -332,7 +336,7 @@ const sleep = (c: Character): Clip => ({
     squash: -0.055 + wave(t, 0.2) * 0.032,
     nod: 13 - wave(t, 0.2) * 3,
     lean: 6 + wave(t, 0.2, 0.1) * 1.2,
-    y: wave(t, 0.2) * c.float * 0.6,
+    y: wave(t, 0.2) * c.float * SWING * 0.6,
     droop: 0.75,
     energy: 0.25,
   }),
@@ -359,7 +363,7 @@ const greet = (c: Character): Clip => ({
   drive(t) {
     const up = during(t, 0.05, 1.95, 0.3);
     const beat = wave(t, 2.5) * during(t, 0.35, 1.65, 0.2);
-    if (c.hasArms) return { hand: up * 112 + beat * 20, lean: up * -5 + beat * 1.5, nod: up * -3, squash: up * 0.02 };
+    if (c.arm) return { hand: up, beat, lean: c.arm * (up * -5 + beat * 1.5), nod: up * -3, squash: up * 0.02 };
     const h = hop(clamp((t - 0.1) / 0.75));
     return {
       y: h.y * c.hop * 0.5,

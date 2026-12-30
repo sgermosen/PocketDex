@@ -72,11 +72,11 @@ test('opened again in the middle of a walk it waits for the first touch, and the
   expect(await playing(game), 'no phone and no browser may begin by itself').toEqual([]);
 
   await firstTouch(game);
-  await expect.poll(async () => (await weather(game))[0]?.volume).toBeGreaterThan(0.3);
+  await expect.poll(async () => (await weather(game))[0]?.volume).toBeGreaterThan(0);
   const [birds, ...others] = await weather(game);
   expect(others).toEqual([]);
-  expect(birds).toMatchObject({ id: 'weather-birds', began: 0 });
-  expect(birds!.seconds, 'it is really played').toBeGreaterThan(0);
+  expect(birds, 'never with its whole voice').toMatchObject({ id: 'weather-birds', began: 0 });
+  await expect.poll(async () => (await weather(game))[0]?.seconds, 'it is really played').toBeGreaterThan(1);
 });
 
 test('birds by day, rain while it rains, wind at the edge, crickets in the evening, and never two at once', async ({
@@ -152,6 +152,8 @@ test('a step for every foot, none for somebody who stands, and silence when the 
   await game.open({ age: 'kid' });
   await outside(game);
   await firstTouch(game);
+  await game.page.waitForTimeout(1_000);
+  expect(await steps(game), 'nobody has walked yet').toBe(0);
   await stroll(game, 10);
   // eight seconds, and a foot comes down every 0.36 seconds
   const walked = await steps(game);

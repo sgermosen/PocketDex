@@ -19,6 +19,8 @@ x-server: &server
     OPERATOR_ADDRESS: ${OPERATOR_ADDRESS:-}
     OPERATOR_PHONE: ${OPERATOR_PHONE:-}
     PRIVACY_EMAIL: ${PRIVACY_EMAIL:-}
+    # the same number that families read in the legal texts
+    RECEIPT_YEARS: ${RECEIPT_YEARS:-10}
   secrets:
     [
       data_keys,

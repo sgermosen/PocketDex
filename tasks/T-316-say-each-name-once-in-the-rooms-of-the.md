@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 14:47
 by: 2026-12-29-a
 needs: []
-files: [apps/mobile/src/features/account/Leave.tsx, apps/mobile/src/features/account/Letter.tsx, apps/mobile/src/features/account/ChildPage.tsx, apps/mobile/src/features/account/Manage.tsx, apps/mobile/src/features/account/Phones.tsx, apps/mobile/src/features/account/AccountScreen.tsx, apps/mobile/src/features/account/Login.tsx, apps/mobile/src/features/account/Doors.tsx, apps/mobile/src/features/account/NameAndFigure.tsx, apps/mobile/src/features/account/account.ts, apps/mobile/src/features/pairing/Password.tsx, apps/mobile/src/features/pairing/PairPhoneScreen.tsx, apps/mobile/src/features/parents/ChildCard.tsx, apps/mobile/src/features/parents/ReportScreen.tsx, apps/mobile/src/features/photo/PhotoScreen.tsx, apps/mobile/src/state/way-back.ts (new), apps/mobile/src/state/forgotten.ts (new), apps/mobile/src/contracts/nav.ts, apps/mobile/src/ui/index.ts, apps/mobile/test/way-back.test.ts (new), apps/mobile/test/features/account.test.ts, apps/mobile/test/features/pairing.test.ts, packages/i18n/src/en/account.ts, packages/i18n/src/es/account.ts, e2e/account.spec.ts, e2e/parents.spec.ts, e2e/pairing.spec.ts, e2e/support/family.ts, docs/UX_BLUEPRINT.md]
+files: [apps/mobile/src/features/account/Leave.tsx, apps/mobile/src/features/account/Letter.tsx, apps/mobile/src/features/account/ChildPage.tsx, apps/mobile/src/features/account/Manage.tsx, apps/mobile/src/features/account/Phones.tsx, apps/mobile/src/features/account/AccountScreen.tsx, apps/mobile/src/features/account/Login.tsx, apps/mobile/src/features/account/Doors.tsx, apps/mobile/src/features/account/NameAndFigure.tsx, apps/mobile/src/features/account/account.ts, apps/mobile/src/features/pairing/Password.tsx, apps/mobile/src/features/pairing/PairPhoneScreen.tsx, apps/mobile/src/features/parents/ChildCard.tsx, apps/mobile/src/features/parents/ReportScreen.tsx, apps/mobile/src/features/photo/PhotoScreen.tsx, apps/mobile/src/features/safety/Age.tsx, apps/mobile/src/state/way-back.ts (new), apps/mobile/src/state/forgotten.ts (new), apps/mobile/src/contracts/nav.ts, apps/mobile/src/ui/surfaces/Together.tsx (new), apps/mobile/src/ui/index.ts, apps/mobile/test/way-back.test.ts (new), apps/mobile/test/features/account.test.ts, apps/mobile/test/features/pairing.test.ts, packages/i18n/src/en/account.ts, packages/i18n/src/es/account.ts, e2e/account.spec.ts, e2e/parents.spec.ts, e2e/pairing.spec.ts, e2e/support/letters.ts (new), docs/UX_BLUEPRINT.md, docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile account parents && npm run e2e -- account && npm run e2e -- parents
 parts: []
 ---
@@ -44,12 +44,12 @@ Four small things that the second look at the other phones (T-061) found in room
 2026-12-30, 15:20 UTC, by 2026-12-29-a.
 
 **Works** (types, lint and unit tests are green, the browser tests are written and run for the first time):
-- Step 2: the picture is silent (`label=""`, which hides it from the reader) in `ChildPage`, `Manage`, `Phones`, `NameAndFigure`, `ChildCard`, `ReportScreen` and on the page of a child (`Doors.tsx`, `Child`). It speaks where it stands alone (`Again`).
+- Step 2: the picture is silent (`label=""`, which hides it from the reader) in `ChildPage`, `Manage`, `Phones`, `NameAndFigure`, `ChildCard`, `ReportScreen`, in the question about the age (`safety/Age.tsx`) and on the page of a child (`Doors.tsx`, `Child`). It speaks where it stands alone (`Again`).
 - Step 3: the envelope stands beside *A new letter is on its way*.
 - Step 4: T-278 has made `useReader` in `ui/reader.ts`, and three of the four places took it. `PhotoScreen.tsx` was the last one.
 - Step 1: `Leave.tsx` has the quiet button, the question before the letter, the letter, and the way back to the same page.
 
-**Next step:** look at the pictures `.shots/account/forgotten-*`, then the whole files `account`, `parents` and `pairing`.
+**Next step:** the whole files `account`, `parents` and `pairing` once, and every picture of a page with a password again.
 
 What really happened until now to a tired parent on *Leave*: `POST /v1/auth/reset` ends **every** session of this grown-up (`sessions.revokeAll`), also the one on this phone; children and other grown-ups stay signed in.
 Back from the mail within a minute they stood on *Come back to the table* and then on the overview; after more than a minute (`AWAY_MS`, the usual case) the rooms are closed and they stood on the globe without a way in sight.
@@ -62,6 +62,7 @@ Decisions, with their reasons:
 - **Straight to the login, with the address filled in**, but only when this phone has asked for the letter. A session can also end because somebody has signed out a lost phone from afar: then the page explains it as before and shows no address.
 - **No "Welcome back" on this way.** The login says that they will be back where they were, and the page itself shows it. One touch less for somebody who is tired.
 - **The password is typed again on *Leave*, also right after the login.** It cannot be undone, the server wants it, and no page hands a password to the next one.
-- **A letter that cannot go out is said beside the buttons**, not at the field: with the password itself nothing is wrong, and no keyboard jumps up.
+- **The way to a new password lies beside the field, in the same card** (`Together`, new in the kit): the first pictures showed that it was out of sight on a phone of every size just when the password was refused, and always while a keyboard is open. The page keeps field and button in view now. A button in the footer was tried first: on a tablet it is far away from the field, and it comes only after a refusal. `Login.tsx` and `Password.tsx` have the same three lines, because there people forget their password as well.
+- **A letter that cannot go out is said in the place of the question** (the sleeping postman and the reason), like the good news: below the button it would lie outside of a small screen, and at the field it would look as if the password were wrong.
 - **The invitation of another grown-up (`Password.tsx`) leads back as well**, one line more: it had the same hole when the letter took longer than a minute.
 - **Only in memory.** After a new start of the app nobody is led: the page of the grown-ups says that the phone is not connected, as before.
