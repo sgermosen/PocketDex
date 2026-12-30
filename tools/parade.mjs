@@ -16,7 +16,7 @@ const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const BUNDLE = 'assets/index.android.bundle';
 const SHOTS = join(ROOT, '.shots', 'phone');
 /** Half the points of the phone in each direction: the emulator draws on the processor, and this is four times less work. */
-const SMALL = { size: '540x1200', density: '210' };
+export const SMALL = { size: '540x1200', density: '210' };
 /** The whole parade. The job of GitHub ends after 50 minutes. */
 const MINUTES = 40;
 /** The app speaks at least every five minutes (PATIENCE in parade.ts). Longer than this means that it has stopped somewhere. */
@@ -53,7 +53,8 @@ export function troubles(log) {
 const run = (command, args, options = {}) =>
   execFileSync(command, args, { stdio: 'inherit', env: { ...process.env, EXPO_NO_TELEMETRY: '1' }, ...options });
 
-function pack(apk, wanted) {
+/** `constants` are for the bundle: EXPO_PUBLIC_*. Without them it is what a family installs. */
+export function pack(apk, constants) {
   const mobile = join(ROOT, 'apps/mobile');
   const work = mkdtempSync(join(tmpdir(), 'parade-'));
   const [source, code] = [join(work, 'source.js'), join(work, BUNDLE)];
@@ -77,7 +78,7 @@ function pack(apk, wanted) {
       '--assets-dest',
       join(work, 'res'),
     ],
-    { cwd: mobile, env: { ...process.env, EXPO_PUBLIC_HARNESS: '1', EXPO_PUBLIC_PARADE: wanted || '.' } },
+    { cwd: mobile, env: { ...process.env, ...constants } },
   );
   const machine = { linux: 'linux64-bin', darwin: 'osx-bin' }[process.platform];
   run(join(ROOT, 'node_modules/hermes-compiler/hermesc', machine, 'hermesc'), [
@@ -120,9 +121,9 @@ function pack(apk, wanted) {
   run(join(newest, 'apksigner'), ['sign', '--ks', key, '--ks-pass', 'pass:parade', apk]);
 }
 
-const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 1e9 });
+export const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 1e9 });
 /** Not an error when it finds nothing. */
-const ask = (command) => {
+export const ask = (command) => {
   try {
     return adb('shell', command).trim();
   } catch {
@@ -142,7 +143,8 @@ export const fate = (line, app, pid) =>
     ? line.trim().slice(0, 300)
     : null;
 
-async function play(apk) {
+/** Makes an emulator ready for it. Returns the name of the app. */
+export function install(apk) {
   adb('install', '-r', apk);
   const app = adb('shell', 'pm', 'list', 'packages', '-3').match(/package:(\S*mirabrilla\S*)/i)[1];
   // the AR library asks for an sRGB surface, which only this driver of the emulator has (native.yml)
@@ -155,6 +157,11 @@ async function play(apk) {
   adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1');
   adb('logcat', '-G', '16M');
   adb('logcat', '-c');
+  return app;
+}
+
+async function play(apk) {
+  const app = install(apk);
   /** With a name it goes on there: src/debug/parade.ts reads the link that the app was opened with. */
   const start = (from) =>
     ask(
@@ -259,6 +266,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (!apk || !existsSync(apk)) {
     console.error('node tools/parade.mjs --pack <app.apk> ["names"]   or   --play <app.apk>');
     process.exitCode = 2;
-  } else if (what === '--pack') pack(apk, wanted);
+  } else if (what === '--pack') pack(apk, { EXPO_PUBLIC_HARNESS: '1', EXPO_PUBLIC_PARADE: wanted || '.' });
   else process.exitCode = await play(apk);
 }

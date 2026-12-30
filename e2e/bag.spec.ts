@@ -233,6 +233,7 @@ test('somebody from before is a friend, and six of a day are plenty for the sofa
 test('a key opens a gate after a question, and stays inside when there is none', async ({ game }) => {
   await game.open({ age: 'kid', at: MAY });
   await makeFriends(game, ['fortling', 'plumpo', 'snoozle']);
+  await quiet(game, ['Fortling', 'Plumpo', 'Snoozle']);
   const { stages } = content.realms[0]!;
   const gate = stages.find(({ goals }) => goals.some(({ kind }) => kind === 'walk') && goals.length > 1)!;
   await goToStage(game, gate.id);

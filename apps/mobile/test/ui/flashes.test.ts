@@ -12,10 +12,17 @@ const SHORTEST_MS = 334;
 /** Quicker ones, each with the reason why nobody sees a flash. */
 const QUICK: Record<string, string> = {
   'ui/game/CharacterPortrait.tsx': 'a head bobs by two points while somebody speaks: a movement, not a light',
-  'features/friends/Parcel.tsx': 'a small parcel shivers by a few degrees, and only without calm mode: a movement, not a light',
+  'features/friends/Parcel.tsx':
+    'a small parcel shivers by a few degrees, and only without calm mode: a movement, not a light',
 };
 /** Their length is no number in the code. By hand: each of them takes longer than SHORTEST_MS. */
-const COUNTED: Record<string, string> = {};
+const COUNTED: Record<string, string> = {
+  'ui/game/CoachMark.tsx': 'a hand that shows a gesture, once in 1.3 seconds or slower: LENGTH in the same file',
+  'meet/Painted.tsx': 'the clock of the painted friend: ACTING_S, a minute',
+  'features/festival/PrintPicture.tsx':
+    'the loop of a poster: LOOP_MS, 24 seconds. Its light comes and goes nine times in it, see life.ts',
+  'features/welcome/Cushion.tsx': 'a new friend wriggles on its cushion: a movement, not a light',
+};
 
 interface Turn {
   file: string;
@@ -31,19 +38,30 @@ function callsOf(source: string, name: string): string[] {
     return source.slice(index, end);
   });
 }
+/** The numbers of a sentence such as `const half = quick ? 190 : 330;`: the smallest one counts. */
+function numberIn(words: string, source: string): number | null {
+  if (/^[\d_.]+$/.test(words)) return Number(words.replaceAll('_', ''));
+  const said = new RegExp(`\\bconst ${words} = (?:[^;?]+\\? )?([\\d_.]+)(?: : ([\\d_.]+))?;`).exec(source);
+  if (!said) return null;
+  return Math.min(...said.slice(1).flatMap((one) => (one ? [Number(one.replaceAll('_', ''))] : [])));
+}
+/** A spring needs longer than this to come to rest. */
+const SPRING_MS = 200;
 function lengthOf(call: string, source: string): number | null {
-  const valueOf = (words: string): number | null => {
-    if (/^[\d_.]+$/.test(words)) return Number(words.replaceAll('_', ''));
-    const said = new RegExp(`\\bconst ${words} = ([\\d_.]+);`).exec(source)?.[1];
-    return said ? Number(said.replaceAll('_', '')) : null;
-  };
-  const pieces = [...call.matchAll(/duration: ([^,}]+)|withDelay\(\s*([^,]+),/g)].map(([, a, b]) =>
-    valueOf((a ?? b)!.trim()),
-  );
+  // const move = (to: number) => withTiming(to, { duration: 1100 });
+  const helpers = [...source.matchAll(/\bconst (\w+) = [^;]*?duration: ([\w.]+)[^;]*;/g)];
+  const own = new Map(helpers.map(([, name, words]) => [name, numberIn(words!, source)]));
+  const pieces = [
+    ...call.matchAll(/duration: ([^,}]+)|withDelay\(\s*([^,]+),|\b(withSpring|glide)\(|\b(\w+)\b/g),
+  ].flatMap(([, time, wait, spring, word]) => {
+    if (spring) return [SPRING_MS];
+    if (word) return own.has(word) ? [own.get(word)!] : [];
+    return [numberIn((time ?? wait)!.trim(), source)];
+  });
   const known = pieces.filter((ms) => ms !== null);
   const sum = known.reduce((all, ms) => all + ms, 0);
   // what is not a number only makes it longer
-  return known.length === pieces.length || sum >= SHORTEST_MS ? sum : null;
+  return pieces.length > 0 && (known.length === pieces.length || sum >= SHORTEST_MS) ? sum : null;
 }
 const turns: Turn[] = globSync('**/*.{ts,tsx}', { cwd: SOURCE })
   .filter((file) => !file.startsWith('debug/'))

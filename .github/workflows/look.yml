@@ -58,6 +58,7 @@ jobs:
         run: node tools/look.mjs --here "$FILES" "$TITLES"
 
   # npm run look -- phone -g "garden|encounter": every scene of apps/mobile/src/debug/parade.ts in the real Android app, on an emulator
+  # npm run look -- finger: touches and steps play the first day in it, as a family has it (tools/finger)
   phone:
     name: Look ${{ matrix.wish.name }}
     needs: wishes
@@ -84,9 +85,11 @@ jobs:
           gh run download "$run" --name mirabrilla-android --dir app
           # npm ci has written empty lists there, and gh never writes over a file
           gh run download "$run" --name app-assets --dir lists && cp -R lists/. apps/mobile/ || echo "the lists of its models are gone: everybody will be an egg"
-      - name: Give it the scenes of this commit
+      - name: Give it the JavaScript of this commit
         env: { TITLES: "${{ matrix.wish.titles }}" }
-        run: node tools/parade.mjs --pack "$(ls app/*.apk)" "$TITLES"
+        run: |
+          if [ "${{ matrix.wish.files }}" = finger ]; then npx tsx tools/finger/command.ts --pack "$(ls app/*.apk)"
+          else node tools/parade.mjs --pack "$(ls app/*.apk)" "$TITLES"; fi
       - name: Allow the emulator to use the processor
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -100,7 +103,7 @@ jobs:
           ram-size: 4096M
           disable-animations: false
           emulator-options: "-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim"
-          script: node tools/look.mjs --phone "$(ls app/*.apk)"
+          script: node tools/look.mjs --${{ matrix.wish.files }} "$(ls app/*.apk)"
 
   # npm run look -- iphone -g "garden|encounter": the same scenes in the real iPhone app, in a simulator
   iphone:

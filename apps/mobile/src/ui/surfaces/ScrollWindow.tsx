@@ -2,6 +2,7 @@ import type { StyleProp, ViewStyle } from 'react-native';
 import { Platform, ScrollView, View } from 'react-native';
 import { TypingProvider, useFieldInView } from '../keyboard.ts';
 import { SoftEdges, useEdges } from './SoftEdges.tsx';
+import { useSamePlace } from './use-same-place.ts';
 
 export interface ScrollWindowProps {
   /** `flex: 1`, or `flexShrink: 1` where the height follows what lies in it. */
@@ -20,6 +21,7 @@ export interface ScrollWindowProps {
 export function ScrollWindow({ style, contentStyle, soft, clock = 0, hidden = clock, children }: ScrollWindowProps) {
   const { above, below, scrolls } = useEdges();
   const { typing, frame, list, keep, crowded } = useFieldInView(hidden);
+  const same = useSamePlace((y) => list.current?.scrollTo({ y, animated: false }));
   return (
     <View ref={frame} style={style}>
       <ScrollView
@@ -31,12 +33,18 @@ export function ScrollWindow({ style, contentStyle, soft, clock = 0, hidden = cl
         // the number keys of iOS have no key that puts them away. A browser would call our own way to the field a drag
         keyboardDismissMode={Platform.OS === 'web' ? 'none' : 'on-drag'}
         {...scrolls}
+        onScroll={(event) => {
+          scrolls.onScroll(event);
+          same.onScroll(event);
+        }}
         onLayout={(event) => {
           scrolls.onLayout(event);
+          same.onLayout(event);
           keep();
         }}
         onContentSizeChange={(width, height) => {
           scrolls.onContentSizeChange(width, height);
+          same.onContentSizeChange(width, height);
           keep();
         }}
       >
