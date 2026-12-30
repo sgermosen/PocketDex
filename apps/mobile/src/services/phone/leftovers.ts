@@ -5,6 +5,7 @@
  */
 import { Directory, File, Paths } from 'expo-file-system';
 import { AppState, Platform } from 'react-native';
+import { noRoom } from '../shared/room-left.ts';
 
 /** Android: `Viro123tmp`. iPhones: a number that the system makes up, and then the name of our file. */
 const COPY = Platform.OS === 'ios' ? /^[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}-[0-9A-F-]+_/ : /^Viro\d+tmp$/;
@@ -31,10 +32,11 @@ function sweep(): void {
   }
 }
 
-/** Sweeps now, for what a crash has left, then every few minutes and whenever the app leaves the front. */
+/** Sweeps now, for what a crash has left, then every few minutes, whenever the app leaves the front, and at once when the phone is full. */
 export function keepSwept(): void {
   setTimeout(sweep, START_MS);
   setInterval(sweep, EVERY_MS);
+  noRoom.add(sweep);
   AppState.addEventListener('change', (state) => {
     // everybody else who hears of it has begun to save by then
     if (state === 'background') void Promise.resolve().then(sweep);

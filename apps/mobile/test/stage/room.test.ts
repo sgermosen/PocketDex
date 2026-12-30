@@ -28,6 +28,8 @@ describe('what is asked before the camera opens', () => {
     known: boolean;
     google: boolean;
     clear: boolean;
+    /** The answers one after the other. The last one stays. */
+    covered: boolean[];
   }
   const STANDS = { calm: true, tooFast: false };
 
@@ -42,6 +44,7 @@ describe('what is asked before the camera opens', () => {
       known: false,
       google: true,
       clear: true,
+      covered: [false],
       ...wishes,
     };
     const asked: string[] = [];
@@ -50,6 +53,7 @@ describe('what is asked before the camera opens', () => {
       return value;
     };
     const tools: EntranceTools = {
+      sunIsCovered: () => (now.covered.length > 1 ? now.covered.shift()! : now.covered[0]!),
       // the last one stays
       feet: () => (now.feet.length > 1 ? now.feet.shift()! : now.feet[0]!),
       note: (why) => void asked.push(`note ${why}`),
@@ -110,6 +114,15 @@ describe('what is asked before the camera opens', () => {
     const drives = door({ feet: [{ calm: false, tooFast: true }] });
     expect(await drives.enter()).toBe(false);
     expect(drives.asked).toEqual(['note fast']);
+  });
+
+  it('stays closed while the moon covers the sun, and asks for nothing else then', async () => {
+    const covered = door({ covered: [true], camera: 'unasked', android: true, feet: [{ calm: false, tooFast: true }] });
+    expect(await covered.enter()).toBe(false);
+    expect(covered.asked).toEqual(['note eclipse']);
+    const begins = door({ covered: [false, true] });
+    expect(await begins.enter()).toBe(false);
+    expect(begins.asked).toEqual(['safety', 'note eclipse']);
   });
 
   it('looks at the feet once more after everything was read', async () => {

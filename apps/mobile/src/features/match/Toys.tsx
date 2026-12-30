@@ -233,7 +233,12 @@ export function FriendToy({
           lines={1}
           align="center"
           maxFontSizeMultiplier={1}
-          style={[styles.under, { maxWidth: size - 10 }]}
+          // "Despertarde": eleven letters on the smallest toy. A little narrower instead of three dots
+          style={[
+            styles.under,
+            { maxWidth: size - 6 },
+            friend.name.length > 10 && { letterSpacing: -0.6, fontSize: 13 },
+          ]}
         >
           {friend.name}
         </Words>

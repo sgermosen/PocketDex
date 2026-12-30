@@ -13,8 +13,8 @@ export type RoomState = 'closed' | 'searching' | 'here' | 'lost';
 /** A line of Wick: ar.sign.<hint>, only "stand" is ar.stand. */
 export type RoomHint =
   'search' | 'slower' | 'bare' | 'dark' | 'nothing' | 'stand' | 'lost' | 'tap' | 'tapMany' | 'table' | 'snow';
-/** left = a finger or the screen, walk = nobody stands still any more, fast = a car or a bicycle, broken = the phone cannot do it now. */
-export type ClosedBy = 'left' | 'walk' | 'fast' | 'broken';
+/** left = a finger or the screen, eclipse = the moon covers the sun, walk = nobody stands still any more, fast = a car or a bicycle, broken = the phone cannot do it now. */
+export type ClosedBy = 'left' | 'eclipse' | 'walk' | 'fast' | 'broken';
 
 export interface RoomView {
   state: RoomState;

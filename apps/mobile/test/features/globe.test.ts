@@ -7,6 +7,7 @@ import type { DuskWatch } from '../../src/features/globe/now.ts';
 import {
   daylightOf,
   duskOf,
+  isBatterySleepy,
   isCutOff,
   momentOf,
   presentsIn,
@@ -132,6 +133,27 @@ describe('the light of a walk', () => {
     // it can wait until they are home
     expect(troubleOf({ tooFast: false, sensors: 'ok', outside: false, dusk: true, cutOff: true })).toBe('dusk');
     expect(troubleOf({ tooFast: false, sensors: 'ok', outside: false, dusk: false, cutOff: true })).toBe('thread');
+  });
+
+  it('speaks about the battery before everything but a ride', () => {
+    const all = { sensors: 'denied', outside: true, dusk: true, battery: true, cutOff: true } as const;
+    expect(troubleOf({ ...all, tooFast: true })).toBe('tooFast');
+    expect(troubleOf({ ...all, tooFast: false })).toBe('battery');
+    expect(troubleOf({ ...all, tooFast: false, battery: false })).toBe('denied');
+  });
+
+  it('knows a sleepy battery, and does not change its mind with every percent', () => {
+    const at = (level: number, charging = false) => ({ level, charging });
+    expect(isBatterySleepy(false, at(0.15))).toBe(false);
+    expect(isBatterySleepy(false, at(0.14))).toBe(true);
+    expect(isBatterySleepy(false, at(0.14, true))).toBe(false);
+    expect(isBatterySleepy(true, at(0.15))).toBe(true);
+    expect(isBatterySleepy(true, at(0.19))).toBe(true);
+    expect(isBatterySleepy(true, at(0.2))).toBe(false);
+    expect(isBatterySleepy(true, at(0.05, true))).toBe(false);
+    // a phone that does not say it is not empty, and one that stops saying it has not been charged
+    expect(isBatterySleepy(false, null)).toBe(false);
+    expect(isBatterySleepy(true, null)).toBe(true);
   });
 
   it('speaks about the thread to the family only on the first day without anybody', () => {

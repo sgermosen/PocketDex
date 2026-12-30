@@ -49,9 +49,7 @@ const beyond = async (game: Game): Promise<string[]> =>
  * Found, but in screens that somebody is building right now. Each one also stands in the "Where it stands" of its task. Whoever repairs it
  * deletes the line here; a repaired one that is still in this list makes nothing red. Nothing new comes in here for a finished screen.
  */
-const WAITS: ReadonlyArray<readonly [task: string, screen: ScreenId, what: RegExp]> = [
-  ['T-045', 'wardrobe', /is only (4\d|5[0-5]) x (4\d|5\d) points/],
-];
+const WAITS: ReadonlyArray<readonly [task: string, screen: ScreenId, what: RegExp]> = [];
 const waits = (screen: ScreenId, what: string): boolean =>
   WAITS.some(([, where, words]) => where === screen && words.test(what));
 

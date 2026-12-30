@@ -25,8 +25,6 @@ export interface LookPickerProps {
 /** Every choice has its name there, a test looks after it. */
 type LookText = Extract<TextKey, `onboarding.look.${string}`>;
 
-/** Six tabs need every point of a phone. Where they are not as wide as a thumb, at least they are as high. */
-const GAP = 3;
 /** Three heights that can be told apart at a glance. */
 const BODY: Record<AvatarLook['body'], number> = { small: 0.62, medium: 0.79, tall: 0.96 };
 
@@ -38,8 +36,6 @@ export function LookPicker({ look, onChange }: LookPickerProps) {
   const t = useText();
   const { accent, bigButtons, readAloud, language } = useTheme();
   const [part, setPart] = useState<LookPart>('skin');
-  const [width, setWidth] = useState(0);
-  const tab = Math.min(TOUCH, Math.floor((width - GAP * (LOOK_PARTS.length - 1)) / LOOK_PARTS.length));
   const size = bigButtons ? 76 : 64;
 
   const choices: ReadonlyArray<LookChoice> = LOOK_CHOICES[part];
@@ -52,35 +48,36 @@ export function LookPicker({ look, onChange }: LookPickerProps) {
   };
   return (
     <View testID="look-picker">
-      <View
-        style={styles.tabs}
-        accessibilityRole="tablist"
-        // a sleeping screen has no width
-        onLayout={({ nativeEvent }) => setWidth((old) => nativeEvent.layout.width || old)}
-      >
-        {width > 0
-          ? LOOK_PARTS.map((one) => (
-              <Toy
-                key={one}
-                label={t(`onboarding.look.parts.${one}`)}
-                role="tab"
-                state={{ selected: one === part }}
-                held={one === part}
-                colour={one === part ? accent : toyColour('secondary', accent)}
-                round={Math.round(tab * 0.32)}
-                thick={5}
-                feeling="tab"
-                onPress={() => {
-                  setPart(one);
-                  speak(t(`onboarding.look.parts.${one}`));
-                }}
-                style={{ width: tab, minWidth: tab, height: TOUCH }}
-                testID={`look-${one}`}
-              >
-                <Picture part={one} look={look} size={Math.round(tab * 0.72)} />
-              </Toy>
-            ))
-          : null}
+      <View style={styles.tabs}>
+        <Shelf
+          items={LOOK_PARTS}
+          keyOf={(one) => one}
+          chosen={part}
+          // side by side where there is room for six thumbs, otherwise the last ones are pushed into view
+          plate={{ least: TOUCH, most: TOUCH }}
+          role="tablist"
+          label={t('onboarding.look.all')}
+          draw={(one) => (
+            <Toy
+              label={t(`onboarding.look.parts.${one}`)}
+              role="tab"
+              state={{ selected: one === part }}
+              held={one === part}
+              colour={one === part ? accent : toyColour('secondary', accent)}
+              round={18}
+              thick={5}
+              feeling="tab"
+              onPress={() => {
+                setPart(one);
+                speak(t(`onboarding.look.parts.${one}`));
+              }}
+              style={styles.tab}
+              testID={`look-${one}`}
+            >
+              <Picture part={one} look={look} size={Math.round(TOUCH * 0.72)} />
+            </Toy>
+          )}
+        />
       </View>
       <Shelf
         key={part}
@@ -155,7 +152,8 @@ const Face = memo(
 
 const styles = StyleSheet.create({
   // the tick of a chosen plate reaches over its edge
-  tabs: { flexDirection: 'row', justifyContent: 'space-between', minHeight: TOUCH, marginBottom: SPACE.tiny },
+  tabs: { marginBottom: SPACE.tiny },
+  tab: { width: TOUCH, minWidth: TOUCH, height: TOUCH },
   patch: { alignItems: 'center', justifyContent: 'center', backgroundColor: colours.paperLight },
   face: { flex: 1, justifyContent: 'flex-end' },
 });

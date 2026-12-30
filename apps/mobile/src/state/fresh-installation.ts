@@ -11,3 +11,6 @@ export async function emptyVaultOfFreshInstallation(local: LocalStorage, secure:
   // written last: a phone that goes off in the middle starts over
   await local.set(INSTALLED, true);
 }
+
+/** The way out when the vault does not open any more: the next start takes this for a new installation and empties it. The game stays. */
+export const startOver = (local: LocalStorage): Promise<void> => local.remove(INSTALLED);

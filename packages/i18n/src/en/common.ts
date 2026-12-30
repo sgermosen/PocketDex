@@ -322,6 +322,20 @@ export const common = {
     thisWeek: 'This week',
   },
 
+  /** When the phone itself is in trouble. A child can only pass these on. */
+  phone: {
+    /** A small note, now and then for as long as nothing is kept. */
+    full: 'This phone seems to be full. With a little more room I can remember your day.',
+    /** On the page after a start that did not work, above the code. */
+    keepsNothing:
+      'For your grown-up: this phone keeps nothing right now. Perhaps it is full. Make a little room, then try again.',
+    shut: 'For your grown-up: this phone does not open its safe right now. Switch it off and on, then try again. If that does not help, set it up again.',
+    setUp: 'Set this phone up again',
+    /** Above the question that only a grown-up can answer. */
+    setUpWhy:
+      'Set this phone up again? Then you place the globe once more, and sign in if you have an account. Everybody you have met stays.',
+  },
+
   network: {
     offline: 'No connection right now. You can keep playing, everything is kept on this phone.',
     saving: 'Saving...',

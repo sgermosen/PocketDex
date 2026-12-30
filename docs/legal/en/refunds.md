@@ -47,6 +47,8 @@ You find it in Family → Grown-ups → Family store. Children do not see prices
 - **European Union and United Kingdom:** you can cancel an online purchase within 14 days without a reason. The store may ask you to agree that the delivery starts at once and
   that you lose this right with it. Ask anyway: we are on your side.
 - **A child bought something without your permission?** Tell the store and us. We support the refund of the full price.
+- **Paid twice for the same look?** It arrives only once. Google sends the second payment back by itself after three days. On an iPhone or iPad, ask Apple as above. We help
+  you with it.
 - **Something does not work?** Tell us. We repair it, or you get your money back. This right does not end after 14 days.
 
 Please send the order number from the email of the store. We answer within 3 working days.

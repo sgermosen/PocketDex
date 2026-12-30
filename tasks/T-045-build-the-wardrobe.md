@@ -87,7 +87,7 @@ haircut in real life finds the same thing here, so the figure can always be the 
 **From the lead, 06:20 UTC**, run 52688011950 on slow machines (code of 05:36): `wardrobe.spec.ts:193` (*whoever taps everything twice*) was red at `drawer-hat`, and you have repaired that at 05:41 already. `wardrobe.spec.ts:161` (*a small finger that drums*) was red after 1.3 seconds: `document.querySelector('[data-testid="thing-hat-frog"]')` was
 null at line 177, because the shelf was not there yet when the finger came. `wardrobe(game)` has to wait for the first plate (`await expect(at(game, 'thing-hat-frog')).toBeVisible()`).
 
-**Found by `everybody` (T-104, 30 December):** `wardrobe`: the small tabs *Size, Skin, Hair, Hair colour, Helpers, Favourite colour* are 44 x 49 points on 320, 48 x 53 on 400 x 640 and 53 x 58 with big buttons, and the drawers 52 x 57 on the open phone (840 wide, `TOUCH - 4` in `WardrobeScreen.tsx:221`): children need 56. And that second row of tabs has no name of its own for a screen reader.
+**Found by `everybody` (T-104, 30 December):** `wardrobe`: the six tabs of `LookPicker` were 44 x 49 points on 320, and their row had no name for a screen reader; the drawers were 52 points wide on the open phone. All are 56 now: the tabs lie on a `Shelf`, side by side where there is room for six thumbs, otherwise the last one is pushed into view.
 
 Finished, and played by a second pair of eyes.
 

@@ -30,6 +30,7 @@ export const onboarding = {
     done: '¡Así soy yo!',
   },
   look: {
+    all: 'Cómo te ves',
     parts: {
       body: 'Estatura',
       skin: 'Piel',

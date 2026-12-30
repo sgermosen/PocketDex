@@ -5,13 +5,16 @@
 import { randomInt } from 'node:crypto';
 import { content } from '@game/content';
 import type { SpeciesId } from '@game/core';
-import { nickname, strandsOf } from '@game/core';
+import { DEFAULT_AVATAR, nickname, strandsOf } from '@game/core';
+import { personalPlace } from '@game/globe';
 import type { Locator } from '@playwright/test';
+import { LEGAL } from '../../apps/mobile/src/generated/legal.ts';
 import { EDGE } from '../../apps/mobile/src/meet/edge.ts';
-import { addKid, signUp } from '../support/family.ts';
+import { signUp } from '../support/family.ts';
 import type { Game } from '../support/game.ts';
 import { expect, test } from '../support/game.ts';
 import { goOn, stopTime } from '../support/meet.ts';
+import { closer, pull } from './camera.ts';
 import type { Finger } from './shoot.ts';
 import { shoot, shootKitchen } from './shoot.ts';
 
@@ -24,6 +27,12 @@ async function outside(game: Game, at: string): Promise<void> {
   await game.do(async (g) => {
     g.sandbox(true);
     g.run({ type: 'flag', key: 'tip:map', value: 1 });
+    // a frog and a raincoat: the keeper is easy to find, also in a small picture
+    g.stores.game.setState(({ player }) => {
+      const { equipped } = player.wardrobe;
+      const wardrobe = { ...player.wardrobe, equipped: { ...equipped, hat: 'hat-frog', outfit: 'outfit-raincoat' } };
+      return { player: { ...player, wardrobe } };
+    });
     g.run({ type: 'outing.start', together: true });
     await g.move('steps');
   });
@@ -51,6 +60,16 @@ async function meet(game: Game, who: SpeciesId, { calm = false } = {}): Promise<
   await game.at('encounter');
 }
 
+/** What it also does when somebody touches it. */
+async function laugh(game: Game): Promise<void> {
+  await game.do((g) => {
+    const key = g.touchables().flatMap(({ tap }) => (tap?.on === 'creature' ? [tap.key] : []))[0]!;
+    g.cue({ cue: 'clip', key, clip: 'happy' });
+    g.cue({ cue: 'hearts', key });
+  });
+  await game.page.waitForTimeout(400);
+}
+
 test('1 · born from a sock', async ({ game }) => {
   await outside(game, '2026-05-30T17:30');
   await meet(game, 'soxolo', { calm: true });
@@ -66,22 +85,64 @@ test('1 · born from a sock', async ({ game }) => {
   await expect(part(game, 'encounter-card')).toBeVisible();
   await stopTime(game);
   await game.do((g) => g.stores.device.getState().change({ bigButtons: false }));
+  await closer(game, 1.4, 0.2);
   await game.everythingOnStage({ longer: 2 });
-  await shoot(game, 1);
+  await shoot(game, 1, { pose: () => laugh(game) });
 });
+
+/** A street of the invented town that runs west, with a well at its end and lights in the windows. */
+const STREET = { x: -127.1, y: 111.9, heading: 273 };
+/** Meters from the keeper: `ahead` along the street, `side` to the right. */
+const AROUND = { left: { ahead: 14, side: -5 }, right: { ahead: 20, side: 2.5 } };
 
 test('2 · the globe', async ({ game }) => {
   await outside(game, '2026-05-30T17:30');
   await game.do(async (g) => {
     await g.place(400);
     g.parent(false);
-    await g.walk(40, 30);
-    g.call('plumpo');
-    g.call('mallowink', { placeSeed: 11 });
-    g.well();
+    const friend = g.befriend('snoozle');
+    g.run({ type: 'creature.buddy', uid: friend.uid });
   });
   await lightsOn(game);
-  await game.everythingOnStage({ longer: 2 });
+  const { map, pos } = await game.do(async (g, { x, y, heading }) => {
+    g.stores.world.setState({ pos: { x, y } });
+    await g.move('steps');
+    await g.walk(6, heading);
+    // whoever sits here by chance has been met already, and half of the day is over
+    const met = g
+      .state()
+      .world.near.flatMap(({ from }) => (from.kind === 'wild' ? [`s:${from.slot}:${from.window}`] : []));
+    g.stores.game.setState(({ player }) => {
+      const claims = { ...player.claims, ...Object.fromEntries(met.map((key) => [key, Number.MAX_SAFE_INTEGER])) };
+      const outing = { ...player.outing!, activeMs: player.outing!.daylightMs * 0.55 };
+      return { player: { ...player, personal: [], walkWell: null, claims, outing } };
+    });
+    // a town that does not exist has nobody who has to be named
+    g.stores.world.setState(({ map }) => ({ map: map && { ...map, attribution: ' ' } }));
+    const { map, pos } = g.stores.world.getState();
+    return { map: map!, pos: pos! };
+  }, STREET);
+  const turn = (STREET.heading * Math.PI) / 180;
+  /** The place of a creature comes out of its seed: which one leads to this spot? */
+  const seedAt = ({ ahead, side }: { ahead: number; side: number }) => {
+    const x = pos.x + ahead * Math.sin(turn) + side * Math.cos(turn);
+    const y = pos.y + ahead * Math.cos(turn) - side * Math.sin(turn);
+    const away = (seed: number) => {
+      const place = personalPlace(map, pos, seed);
+      return Math.hypot(place.x - x, place.y - y);
+    };
+    return Array.from({ length: 1200 }, (_, i) => i + 1).reduce((best, seed) =>
+      away(seed) < away(best) ? seed : best,
+    );
+  };
+  await game.do(
+    (g, { left, right }) => {
+      g.call('plumpo', { placeSeed: left });
+      g.call('blankito', { placeSeed: right });
+    },
+    { left: seedAt(AROUND.left), right: seedAt(AROUND.right) },
+  );
+  await game.everythingOnStage({ longer: 3 });
   await shoot(game, 2);
 });
 
@@ -89,18 +150,24 @@ test('3 · the campfire', async ({ game }) => {
   await outside(game, '2026-05-30T20:30');
   await game.do(async (g) => {
     await g.walk(840, 45);
-    for (const id of ['bedgehog', 'mallowink', 'lampkin', 'soxolo']) g.befriend(id);
+    for (const id of ['snoozle', 'mallowink', 'plumpo', 'soxolo']) g.befriend(id);
   });
   await lightsOn(game);
   await game.do((g) => g.nav.push('campfire'));
   await expect(part(game, 'campfire-home')).toBeVisible();
+  await game.everythingOnStage();
+  // from "Our steps" to "Who we met"
+  await game.tap('Next');
+  await closer(game, 1.4, 0.2);
+  await pull(game, -60, 0, 0.2);
+  await pull(game, 0, 50, 0.2);
   await game.everythingOnStage({ longer: 2 });
   await shoot(game, 3);
 });
 
 test('4 · how it feels', async ({ game }) => {
   await outside(game, '2026-05-30T17:30');
-  await meet(game, 'creakle');
+  await meet(game, 'quiltimoth');
   await lightsOn(game);
   await expect(part(game, 'feeling-question')).toBeVisible();
   await game.everythingOnStage({ longer: 2 });
@@ -133,11 +200,11 @@ const STEPS = 14;
 
 test('5 · one ribbon, two fingers', async ({ game }) => {
   await outside(game, '2026-05-30T17:30');
-  await meet(game, 'bedgehog', { calm: true });
+  await meet(game, 'blankito', { calm: true });
   await lightsOn(game);
   await expect(part(game, 'ribbon-glass')).toBeVisible();
   await game.everythingOnStage({ longer: 2 });
-  const fingers = await halfADuet(game, 'bedgehog', 0.6);
+  const fingers = await halfADuet(game, 'blankito', 0.6);
   await stopTime(game);
   await shoot(game, 5, { fingers });
   await goOn(game);
@@ -161,7 +228,27 @@ test('7 · a festival', async ({ game }) => {
 test('8 · the rules', async ({ game }) => {
   await game.open({ age: 'adult' });
   await signUp(game);
-  const { id } = await addKid(game, { name: nickname(randomInt(1e9)) });
+  // a child that does not look like its mother: two different faces on one page
+  const id = await game.do(
+    async (g, kid) => {
+      g.parent(true);
+      const { playerId } = await g.services.net.call('POST /v1/family/kids', { body: kid });
+      await g.stores.session.getState().refresh();
+      return playerId;
+    },
+    {
+      nickname: nickname(randomInt(1e9)),
+      ageBand: 'kid' as const,
+      avatar: {
+        ...DEFAULT_AVATAR,
+        hair: 'curly' as const,
+        hairColor: 'black' as const,
+        skin: 's5' as const,
+        color: '#2fa79b',
+      },
+      consentVersion: LEGAL.en['parental-consent'].version,
+    },
+  );
   await game.do((g, playerId) => {
     g.grownUp('yes');
     g.nav.push('safety', { playerId });

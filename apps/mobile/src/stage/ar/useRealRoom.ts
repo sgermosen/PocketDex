@@ -1,4 +1,5 @@
 /** The one door into the real room. Screens say who should be seen there; everything that has to be asked first happens in here. */
+import { sunIsCovered } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useStore } from 'zustand';
@@ -16,6 +17,7 @@ import { room, roomStore } from './room.ts';
 
 /** Google's notice was read on this phone. */
 const GOOGLE_KNOWN = 'ar.google';
+const LOOK_AT_THE_SUN_MS = 5_000;
 const GOOGLE_PRIVACY = 'https://policies.google.com/privacy';
 /** The next grown-up reads it again: something went wrong with Google's service. */
 export const forgetGoogle = (): Promise<void> => services.local.remove(GOOGLE_KNOWN);
@@ -27,7 +29,8 @@ export function noteWhy(why: ClosedBy | 'stand'): void {
   if (why === 'left') return;
   const t = words();
   const key = 'ar';
-  if (why === 'fast') toast({ key, text: t('ar.fast'), icon: 'stand-still' });
+  if (why === 'eclipse') toast({ key, text: t('common.error.eclipse'), icon: 'eclipse-glasses' });
+  else if (why === 'fast') toast({ key, text: t('ar.fast'), icon: 'stand-still' });
   else if (why === 'broken') toast({ key, text: toSay(t('ar.broken.title'), t('ar.broken.words')), icon: 'room' });
   else toast({ key, text: t('ar.stand'), icon: 'stand-still' });
 }
@@ -50,7 +53,10 @@ async function safety(): Promise<boolean> {
   return clear;
 }
 
+const sunIsCoveredNow = (): boolean => sunIsCovered(services.clock.now());
+
 const entrance = createEntrance({
+  sunIsCovered: sunIsCoveredNow,
   feet: () => useWorld.getState(),
   note: noteWhy,
   // looked up at call time: tests put other services there
@@ -192,6 +198,14 @@ export function useRealRoom(mode: ArMode | null): RealRoom {
       // the screen goes, or the room has been closed already
       room.close();
     };
+  }, [open]);
+  // it begins at a minute that nobody in the room is thinking of
+  useEffect(() => {
+    if (!open) return;
+    const timer = setInterval(() => {
+      if (sunIsCoveredNow()) room.close('eclipse');
+    }, LOOK_AT_THE_SUN_MS);
+    return () => clearInterval(timer);
   }, [open]);
   useEffect(() => {
     latest.current.alive = true;
