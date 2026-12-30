@@ -122,6 +122,14 @@ describe('the family store', () => {
     });
   });
 
+  it('says to the server that somebody wants a second one, and only then', async () => {
+    await payments.buy('keeper-pass-30', 'player-1', 'Buying', true);
+    await payments.buy('keeper-pass-30', 'player-1', 'Buying', false);
+    const sent = phone.server.requests.filter((r) => r.route === 'POST /v1/shop/orders').map((r) => r.body);
+    expect(sent).toMatchObject([{ again: true }, {}]);
+    expect(sent[1]).not.toHaveProperty('again');
+  });
+
   it('is delivered all the same when our server was faster at closing the payment', async () => {
     store.alreadyClosed.add(ORDER.orderId);
     expect(await payments.buy('keeper-pass-30', 'player-1', 'Buying')).toMatchObject({ status: 'delivered' });
@@ -384,6 +392,31 @@ describe('the family store', () => {
       await payments.settle();
       expect(phone.server.count(waits)).toBe(tried + 1);
       expect(await payments.onItsWay()).toEqual({ [ORDER.orderId]: 'pending' });
+    });
+
+    it('is told again after a minute when the server was not listening, and one that it does not know hides no other', async () => {
+      const waits = 'POST /v1/shop/orders/:id/waits';
+      let orders = 0;
+      phone.server.routes['POST /v1/shop/orders'] = () => ({ ...ORDER, orderId: `order-${++orders}` });
+      let awake = false;
+      const told: unknown[] = [];
+      phone.server.routes[waits] = ({ params }) => {
+        if (!awake) throw new NetError('internal', '', 500);
+        // the first one belongs to the family of before
+        if ((params as { id: string }).id === 'order-1') throw new NetError('notFound', '', 404);
+        told.push(params);
+        return { ok: true };
+      };
+      store.outcome = 'pending';
+      await payments.buy('keeper-pass-30', 'player-1', 'Buying');
+      await payments.buy('family-outfit-bee', 'player-1', 'Buying');
+      expect(told).toEqual([]);
+      awake = true;
+      await phone.time.pass(70_000);
+      expect(told).toEqual([{ id: 'order-2' }]);
+      const tried = phone.server.count(waits);
+      await phone.time.pass(10 * 60_000);
+      expect(phone.server.count(waits)).toBe(tried);
     });
 
     it('is forgotten when nobody has paid for three days', async () => {

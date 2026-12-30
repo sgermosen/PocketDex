@@ -6,7 +6,7 @@ import { compareLedger } from '../../src/services/ledger.ts';
 import type { Phone } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
-import { buy, buyer, confirm, order, outfit, pass } from './support.ts';
+import { buy, buyer, confirm, order, orderAgain, outfit, pass } from './support.ts';
 
 let world: World;
 beforeAll(async () => {
@@ -45,7 +45,10 @@ async function family() {
 describe('the same look, paid by two grown-ups', () => {
   it('is there once, and the second money can go back', async () => {
     const { mum, dad, kid, offer, look } = await family();
-    const [first, second] = [await order(mum, offer.id, kid.id), await order(dad, offer.id, kid.id)];
+    const first = await order(mum, offer.id, kid.id);
+    // her sheet is open. He hears of it, and pays all the same
+    expect(await order(dad, offer.id, kid.id)).toMatchObject({ status: 409, error: 'conflict' });
+    const second = await orderAgain(dad, offer.id, kid.id);
     const [hers, his] = [world.store.pay(first.body), world.store.pay(second.body)];
     const answers = await Promise.all([confirm(mum, first.body.orderId, hers), confirm(dad, second.body.orderId, his)]);
     expect(answers.map((a) => a.error ?? a.body.order.status).sort()).toEqual(['granted', 'receiptUsed']);

@@ -113,6 +113,23 @@ describe('a list of the server', () => {
     expect(see('me').state).toBe('ready');
   });
 
+  it('lets whoever waits for an answer wait for the newest one', async () => {
+    const { source, see, open, answered } = slowServer();
+    let seen: readonly string[] | null = null;
+    // somebody is about to pay and has to know what the others have bought
+    void source.load('me').then(() => {
+      seen = see('me').value;
+    });
+    // the network has just come back, and the page asks by itself
+    void source.load('me');
+    open[0]!.yes(['old']);
+    await answered();
+    expect(seen).toBeNull();
+    open[1]!.yes(['new']);
+    await answered();
+    expect(seen).toEqual(['new']);
+  });
+
   it('belongs to one player: nobody sees the friends of somebody else, not even late ones', async () => {
     const { source, see, open, answered } = slowServer();
     void source.load('sister');

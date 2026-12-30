@@ -43,7 +43,9 @@ function RecapCard({ icon, title, children }: { icon?: IconName; title?: string;
           {icon && title ? (
             <View style={styles.title}>
               <Icon name={icon} size={34} />
-              <Words kind="heading">{title}</Words>
+              <Words kind="heading" style={styles.about}>
+                {title}
+              </Words>
             </View>
           ) : null}
           <View style={styles.body}>{children}</View>
@@ -249,6 +251,8 @@ const styles = StyleSheet.create({
     paddingVertical: SPACE.medium - SEAM,
   },
   title: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
+  // without it a phone never takes a second line, and the picture is pushed out of the card
+  about: { flexShrink: 1 },
   body: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
   row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', maxWidth: 300 },
   faces: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: SPACE.medium },

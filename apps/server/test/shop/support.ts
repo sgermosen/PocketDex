@@ -43,6 +43,13 @@ export const order = (
   provider: 'google' | 'apple' | 'sandbox' = 'google',
 ): Promise<Answer<CreateOrderResponse>> =>
   phone.call('POST /v1/shop/orders', { body: { offerId, forPlayerId, provider } });
+/** By somebody who knows that the same thing is on its way already, and wants a second one. */
+export const orderAgain = (
+  phone: Phone,
+  offerId: string,
+  forPlayerId = phone.id,
+): Promise<Answer<CreateOrderResponse>> =>
+  phone.call('POST /v1/shop/orders', { body: { offerId, forPlayerId, provider: 'google', again: true } });
 
 export const confirm = (phone: Phone, id: string, receipt: ConfirmOrderRequest['receipt']) =>
   phone.call('POST /v1/shop/orders/:id/confirm', { params: { id }, body: { receipt } });

@@ -22,8 +22,10 @@ import { waysideSteps } from './wayside.ts';
 type Where = PropSpec['on'];
 type OnLand = 'green' | 'pavement';
 
-/** A globe of 800 m gets about 840. The scene shows only the ones around the player. */
-const MOST_PER_KM2 = 420;
+/** A town of 800 m gets about 1000. The scene shows only the ones around the player, and small ones only from close by (`nearby.ts` of the app). */
+const MOST_PER_KM2 = 500;
+/** The invented meadow has no streets and no houses that hide anything. */
+const MOST_IN_MEADOW = 330;
 /** Share of the free spots with a group. */
 const SHARE: Record<OnLand, number> = { green: 0.2, pavement: 0.24 };
 /** Share of the spots with a tree that has a group around it. */
@@ -72,15 +74,17 @@ interface Candidate extends Vec2 {
   tree?: boolean;
 }
 
-export const mostProps = (radiusM: number): number => Math.round((Math.PI * radiusM * radiusM * MOST_PER_KM2) / 1e6);
+const mostOn = ({ radiusM, openLand }: Ground): number =>
+  Math.round((Math.PI * radiusM * radiusM * (openLand ? MOST_IN_MEADOW : MOST_PER_KM2)) / 1e6);
 
 /** Every step is a small piece of work, so that the caller can pause in between. */
 export function* propSteps(
   map: GlobeMap,
   specs: readonly PropSpec[],
-  most = mostProps(map.radiusM),
+  limit?: number,
 ): Generator<void, PropPlacement[]> {
   const ground = groundOf(map);
+  const most = limit ?? mostOn(ground);
   const byPlace = new Map<Where, PropSpec[]>();
   for (const s of specs) if (s.weight > 0) byPlace.set(s.on, [...(byPlace.get(s.on) ?? []), s]);
   const candidates: Candidate[] = [];
