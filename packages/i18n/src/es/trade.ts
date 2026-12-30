@@ -7,7 +7,7 @@ export const trade = {
   begin: 'Intercambiar',
   line: {
     answer: '{name} te muestra a\u00a0alguien.',
-    look: '¿Les gusta a los dos?',
+    look: '¿Les gusta a\u00a0los\u00a0dos?',
     nod: '{name} respondió. Mira\u00a0quién\u00a0está.',
     nodToo: '{name} ya dijo que\u00a0sí.',
     waitAnswer: '{name} está\u00a0eligiendo.',
@@ -37,7 +37,7 @@ export const trade = {
   sign: 'Decir sí o\u00a0no',
   notThisTime: 'Esta vez no',
   honest: {
-    title: '¿Les gusta a los dos?',
+    title: '¿Les gusta a\u00a0los\u00a0dos?',
     text: '{mine} se muda con {name}. {theirs} se muda contigo: sin su nombre, y te conoce desde el principio. Tu página del álbum se queda.',
     notYet: 'Todavía no',
   },

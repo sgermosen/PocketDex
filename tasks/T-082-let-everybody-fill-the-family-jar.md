@@ -85,6 +85,17 @@ Nothing is lost. Leave out a family that is gone.
 today, so nothing breaks; `familyQuestInfo` gets shorter, and its test says that the answer names nobody. The line about it in T-060 belongs to the other account and is only a hint, leave it.
 
 ## Where it stands
+**The second pair of eyes is at work** (30 December, since 05:45 UTC). Repaired so far, each with a test that was red before:
+- **A guest's day was missing in the report of the family.** Since news does not bring old days back (`DayBook.record`), the import wrote no `player_days` any more. It says so itself now (`services/import.ts`).
+- **An invented day ended in an error 500** (`2026-13-45`), and one that is still to come stayed as "last here" for ever (`9999-12-31`). `begunDay` in `core/guest.ts` takes only days that have begun somewhere on Earth, `isDayKey` in `core/time.ts` knows that there is no 30th of February.
+- **Six family quests on one Monday.** "Another week" was also true for the week before: a phone on the other side of the Earth, or one that brings what was played last week, put up the next jar once more. In a family only a later week counts now (`nextFamilyQuest`). A guest
+  is alone and may have put the clock right, so there it stays as it was.
+- **A full jar that a guest had not opened yet was thrown away** when the family had a quest already. It is handed over first (`leaveOwnJar` in `services/import.ts`); an unfinished one stays behind as decided below.
+- **`applyDueRaises` stopped at a family that was deleted in between.** It leaves it out.
+- **The answer of `GET /v1/family/quest` names nobody:** `byMember` is gone as decided above, and `claimedBy` with it. The first sentence of that decision asks for a test that the answer names nobody, and who has not opened the jar yet is nothing for brothers and sisters. The own phone knows it from the own state.
+
+**Next:** the same tests on the real PostgreSQL, the tests of `core` against single wrong lines, the documents (DATA_MAP, README), the whole server project once.
+
 Built on 2026-12-30, 02:22 to 05:45 UTC. **Works:** all seven steps: the rules (`family-quest.ts`, also what the route answers: `familyQuestInfo`), `services/family-news.ts` and all its callers, `LiveStore.contentIn`, the route, `test/family-jar.test.ts` in memory and on a real PostgreSQL, the documents.
 **Missing:** the second pair of eyes, that is the very next step. And `npm run check` was never green as a whole, because others were in the middle of their work. Its parts at 05:27 to 05:40: types, lint, content, recipes and backlog green, 5,378 of 5,381 tests. Red were only files of open tasks: `e2e/place-globe.spec.ts` (T-071, also in the
 types), `features/festival/` (T-053), `CreatureScreen.tsx` (T-041) and `WardrobeScreen.tsx` (T-045). Until this task is `done`, the status names the route under "begun, not finished".

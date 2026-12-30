@@ -12,6 +12,7 @@ import Animated, {
 import { T } from '../../ui/icons/draw.ts';
 import { brumigo } from '../../ui/icons/things.ts';
 import { colours, Drawn, glide, Icon, inSentences, mix, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
+import { LARGE_LETTERS } from './table.ts';
 import type { Light } from './trades.ts';
 import { lights, STEPS } from './trades.ts';
 
@@ -22,10 +23,12 @@ const SECOND = brumigo(T.violet);
 /** How far the two have come. It counts nothing and hurries nobody: a light that is on stays on. */
 export function Lights({ trade }: { trade: TradeInfo }) {
   const t = useText();
-  const { width, height } = useWindowDimensions();
-  // on a very small phone the hands need the room, and the pictures say the same
+  const { width, height, fontScale } = useWindowDimensions();
   const low = height < 640;
-  const size = low ? 40 : width > 700 ? 64 : 48;
+  const large = width > 700;
+  // on a very small phone, and with large letters, the hands need the room. The pictures say the same
+  const plain = low || (fontScale > LARGE_LETTERS && !large);
+  const size = low ? 40 : large ? 64 : plain ? 56 : 48;
   const now = lights(trade);
   const last = now.lastIndexOf('on');
   const label = inSentences(STEPS.map((step, i) => `${t(`trade.light.${step}`)}: ${t(`trade.lit.${now[i]!}`)}`));
@@ -45,7 +48,7 @@ export function Lights({ trade }: { trade: TradeInfo }) {
               <Icon name={step === 'nod' ? 'thumbs' : 'parents'} size={Math.round(size * 0.66)} />
             )}
           </Lamp>
-          {low ? null : (
+          {plain ? null : (
             <Words kind="label" align="center" lines={2} {...(now[i] === 'off' ? { color: 'soft' } : {})}>
               {t(`trade.light.${step}`)}
             </Words>

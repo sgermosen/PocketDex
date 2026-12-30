@@ -268,6 +268,19 @@ describe('what lies on the table', () => {
     ]);
   });
 
+  it('gives large letters their room: one line for each text, sooner beside the face than below it', () => {
+    const [low, phone, , , tablet] = rooms.map(([width, height]) => tableIn(width, height, 2));
+    expect([low, phone].map((table) => table!.tight)).toEqual([true, true]);
+    // a side of 135 points is high enough for usual letters only
+    expect(tableIn(390, 270).build).toBe('normal');
+    expect(tableIn(390, 270, 2).build).toBe('low');
+    // a tablet has room for everything
+    expect(tablet).toMatchObject({ build: 'large', tight: false });
+    expect(tableIn(320, 330).tight).toBe(false);
+    // nobody gets a smaller Brumigo for it
+    expect(phone!.sticker).toBe(tableIn(320, 330).sticker);
+  });
+
   it('hops to exactly the place where the other one stood, and the two never touch on the way', () => {
     for (const [width, height] of rooms) {
       const table = tableIn(width, height);

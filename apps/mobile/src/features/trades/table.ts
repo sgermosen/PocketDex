@@ -16,25 +16,33 @@ export interface Table {
   words: number;
   /** low = the words stand beside the face, because below it there is no room. */
   build: 'low' | 'normal' | 'large';
+  /** Every text has one line, and nothing is said that the sticker shows already. */
+  tight: boolean;
 }
 
 /** From the head of the Brumigo down to the back of the hand, as a share of the hand. */
 const HIGH = 0.93;
 const LARGEST = 360;
+/** Whoever chooses larger letters than this needs them for the sentence and the names. Small words give way. */
+export const LARGE_LETTERS = 1.15;
 /** In a lower side than this, a face and three lines do not fit below each other. */
-const LOW = 126;
+const LOW = { usual: 126, largeLetters: 146 };
 /** A side of a tablet, on which everything may grow. */
 const LARGE = { row: 200, width: 700 };
 /** Lower than this, nobody would see who stands there: then the page scrolls. */
 export const LOWEST = 208;
 
-export function tableIn(width: number, height: number): Table {
+/** letters = how much larger than usual this phone writes. */
+export function tableIn(width: number, height: number, letters = 1): Table {
   const row = Math.max(LOWEST, height) / 2;
   // a hand that lies on the seam of the felt looks cut off. Only the lowest table has no room to avoid it
   const air = Math.min(row * 0.18, 8 + (row - LOWEST / 2) / 2);
   const hand = Math.round(Math.min((row - air) / HIGH, width * 0.5, LARGEST));
   const sticker = Math.round(hand * 0.72);
   const above = Math.round((row - hand * HIGH) / 2);
+  const tight = letters > LARGE_LETTERS;
+  const build =
+    row < (tight ? LOW.largeLetters : LOW.usual) ? 'low' : row > LARGE.row && width > LARGE.width ? 'large' : 'normal';
   return {
     row,
     hand,
@@ -43,7 +51,8 @@ export function tableIn(width: number, height: number): Table {
     at: { x: Math.round(hand * STANDS.x - sticker / 2), y: above + Math.round(hand * STANDS.y - sticker) },
     face: Math.round(Math.max(40, Math.min(row * 0.3, 120))),
     words: width - hand,
-    build: row < LOW ? 'low' : row > LARGE.row && width > LARGE.width ? 'large' : 'normal',
+    build,
+    tight: tight && build !== 'large',
   };
 }
 

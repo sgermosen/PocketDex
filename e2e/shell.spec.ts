@@ -33,6 +33,12 @@ test('when the phone cannot be read, Wick says so instead of a picture for ever,
   await game.at('welcome');
 });
 
+/** The fingers of these tests do not wait for anything by themselves, and the picture of the start lies on top of everything while it fades. */
+const opened = async (game: Game): Promise<void> => {
+  await game.open({ age: 'little' });
+  await expect(game.page.getByTestId('opening')).toHaveCount(0);
+  await game.settled();
+};
 /** Touches the same place again as soon as `next` is there, long before anybody can have read it. Gives the colour of what has caught it. */
 const touchTwice = (game: Game, id: string, next: string): Promise<string> =>
   game.page
@@ -50,7 +56,7 @@ const touchTwice = (game: Game, id: string, next: string): Promise<string> =>
     }, next);
 
 test('the second touch of a quick finger never reaches what has just come', async ({ game }) => {
-  await game.open({ age: 'little' });
+  await opened(game);
   const ground = await touchTwice(game, 'hud-light', '[data-testid=screen-bag]');
   expect(ground, 'without a colour Android hands drags and taps on the stage through').not.toBe('rgba(0, 0, 0, 0)');
   await game.settled();
@@ -76,7 +82,7 @@ test('the second touch of a quick finger never reaches what has just come', asyn
 test('a slow phone counts from the first picture of what is new: before that nobody can have seen it', async ({
   game,
 }) => {
-  await game.open({ age: 'little' });
+  await opened(game);
   await game.page
     .getByTestId('hud-light')
     .filter({ visible: true })
@@ -140,6 +146,46 @@ test('where thumbs are held a quick one counts, and still no second touch sends 
   await expect(game.text(/I’m awake/)).toBeVisible();
   await hand.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   expect((await game.state()).player.outing).toMatchObject({ together: true });
+});
+
+test('two thumbs that are quicker than the picture wake a friend, too, and one touch does nothing yet', async ({
+  game,
+}) => {
+  await opened(game);
+  /** A friend that is ready to grow up, and its great moment. A state that takes weeks is written into the store. */
+  const ready = (speciesId: string): Promise<void> =>
+    game.do((g, id) => {
+      const { player } = g.stores.game.getState();
+      const [model] = Object.values(player.creatures);
+      const friend = { ...model!, uid: id, speciesId: id, love: 1_100, level: 1 };
+      const wallet = { ...player.wallet, thread: 900 };
+      g.stores.game.setState({
+        player: { ...player, wallet, creatures: { ...player.creatures, [id]: friend } },
+      });
+      g.nav.push('glowUp', { uid: id });
+    }, speciesId);
+  const now = async (id: string): Promise<string> => (await game.state()).player.creatures[id]!.speciesId;
+
+  await ready('soxolo');
+  await touchAtOnce(game, 'glow-start');
+  await game.settled();
+  expect(await now('soxolo'), 'nobody has seen the button yet').toBe('soxolo');
+  await game.do((g) => g.nav.back());
+  await game.at('globe');
+
+  await ready('pieceful');
+  await touchAtOnce(game, 'not-now');
+  await game.settled();
+  await game.at('glowUp');
+  await game.do((g) => g.nav.back());
+  await game.at('globe');
+
+  await ready('pieceful');
+  const hand = await game.page.context().newCDPSession(game.page);
+  const touchPoints = await middlesOf(game, 'thumb-big', 'thumb-small');
+  await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints });
+  await expect.poll(() => now('pieceful')).toBe('jigsawyer');
+  await hand.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 });
 
 test('with big buttons one touch is a whole thumb, so there a quick one does not count', async ({ game }) => {
@@ -397,7 +443,7 @@ test('an invitation fetches the app back to the front, and is not closed togethe
 });
 
 test('words that a browser writes and no phone would show are noticed in every picture', async ({ game }) => {
-  await game.open();
+  await opened(game);
   expect(await complaints(game.page)).toEqual([]);
   // as if somebody had written {name} into a view instead of a text
   await game.page.getByTestId('tab-bar').evaluate((bar) => bar.append('Nana'));

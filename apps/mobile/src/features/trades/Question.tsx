@@ -19,6 +19,7 @@ import {
   useText,
   Words,
 } from '../../ui/index.ts';
+import { TYPE } from '../../ui/theme/type.ts';
 import { Moves } from './Moves.tsx';
 import type { Said } from './questions.ts';
 import { isStranger } from './questions.ts';
@@ -28,6 +29,10 @@ export interface QuestionProps {
   /** null = the answer did not arrive, and everything is as before. */
   onSaid(said: Said | 'sending' | null): void;
 }
+
+/** The longest name of somebody, written as a heading, and what the page and the card need beside it. */
+const LONGEST = 215;
+const EDGES = 70;
 
 /** Everything that a grown-up needs for one answer: who asks, what for, and with whom. Both answers weigh the same. */
 export function Question({ question, onSaid }: QuestionProps) {
@@ -40,7 +45,8 @@ export function Question({ question, onSaid }: QuestionProps) {
   const child = family?.members.find(({ playerId }) => playerId === kid.playerId)?.avatar ?? DEFAULT_AVATAR;
   const names = { kid: t.nickname(kid.nickname), other: other ? t.nickname(other.nickname) : '' };
   /** The two names are what this card is about: where there is room, none of them breaks over two lines. */
-  const whole = (name: string): string => (width / fontScale < 340 ? name : name.replaceAll(' ', '\u00a0'));
+  const narrow = width < LONGEST * Math.min(fontScale, TYPE.heading.grow) + EDGES;
+  const whole = (name: string): string => (narrow ? name : name.replaceAll(' ', '\u00a0'));
   // nobody can agree to somebody whom this phone cannot show
   const known = useGame(
     (g) => !trade || [trade.give, trade.get].every(({ speciesId }) => g.content.speciesById.has(speciesId)),

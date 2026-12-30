@@ -4,5 +4,5 @@ import { GlowUpScreen } from './GlowUpScreen.tsx';
 
 export const screens = {
   creature: { component: CreatureScreen, presentation: 'full', hud: 'thread' },
-  glowUp: { component: GlowUpScreen, presentation: 'full' },
+  glowUp: { component: GlowUpScreen, presentation: 'full', holds: true },
 } satisfies ScreenTable;

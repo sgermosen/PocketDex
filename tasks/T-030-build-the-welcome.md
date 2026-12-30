@@ -103,6 +103,15 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
   began at the door, in the light of the afternoon, and looks at the clock only every 30 seconds. `open()` forgets the phone before now
 
 ## Where it stands
+**The second pair of eyes is at it (2026-12-29-a, 30 December, from 05:55 UTC).** Repaired so far, each with a test in `e2e/welcome.spec.ts`:
+- **The second touch of a quick finger was dangerous.** Touching everything twice opened the page about privacy (it lies where *Next* was), jumped over the reason why something helped, and jumped over the first page of the album, with no way back to it. Every beat and
+  every step of the first meeting now brings `<FirstMoments>` of the kit: what has just come hears nobody for a blink. The game itself has none, because there somebody is drumming on purpose
+- **Things floated on phones without the 3D picture:** the lantern of beat 2 above the table, the globe of beat 4 in the air with its shadow. `Stands.tsx` tells `Attic.tsx` where the foot of a drawing is, and the table comes up to it. It never goes down again below its place
+- **"Small, medium, tall" changed nothing that anybody could see** in the big drawing of beat 3. `DrawnKeeper` in `TheKeeper.tsx` grows from its foot
+- The back button of beat 4 jumped to the far left on a tablet. It is the one of `Talk.tsx` now, in the same column as in all other beats
+- **A child who was awake before the globe (05:00 to 07:00) heard "The moon is up" and could only say "Good night".** `question.ts` knows three answers now: walk, late, early. And whoever touches *Let's go* in the minute in which it strikes eight hears it at the door, not after two thumbs were
+  held for three heartbeats
+
 **Found by `everybody` (T-104, 30 December):** `welcome`: *Language* / *Idioma* in the corner is 48 x 56 points in every size; children need 56 x 56 (`size={48}` in `ShelfStory.tsx:72`, `TheKeeper.tsx:97`, `Talk.tsx:20`, and the globe in `Lantern.tsx`). And a screen reader finds no heading: put `<SpokenTitle>` (new in `ui/`) in front of the first beat.
 
 **Works:** the whole welcome can be played, from the dark attic to the door, with and without the 3D picture: `features/welcome/` is registered in `features/index.ts`.
