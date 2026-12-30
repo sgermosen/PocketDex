@@ -105,3 +105,7 @@ All nine steps are built, and the three wishes of the lead: a pause for a whole 
 - **Leafing through the lists is written down, too** (the notice says *every step is written down*): the finished recipe stands at the end of T-085 (`list.players`, `list.orders`, never what was typed). The list of suspicions gets the same line.
 - **The trace of a friendship that has ended** holds both ids, since when, ended when and by whom, is kept 90 days like gifts and trades, and stands in `DATA_MAP.md` part E, in section 2 of the notice (en, es) and in the export of whoever is in it.
 - **The reason `contact` lets every profile of the other family rest in one step.** Test it with a stranger who has two profiles.
+
+**Seen from outside** (page 2026-12-29-a, by the builder of T-089, 13:03 UTC): since a whole family can be paused in it, `console/support-storm` is red by luck on the real PostgreSQL, in 1 of 5 runs on GitHub (52749844364: `circles()` is 1 in place of 0). The pause holds the grown-up (`players.lockFamily`, `FOR UPDATE`) and waits for the child,
+while a purchase is being delivered to that child: the order wants the row of the grown-up for its foreign key `ordered_by`. Nobody loses anything, `tx` begins again. The cure is one word, `FOR NO KEY UPDATE` in `lockFamily` (`services/players.ts`), tried only in memory: 0 circles. I left it alone, because T-106 and T-285 have that file.
+T-222 repairs it with all others of its kind, and has a test that brings it about without luck.

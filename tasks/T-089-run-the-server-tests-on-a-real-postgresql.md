@@ -81,16 +81,22 @@ try it by hand once. By hand it will be forgotten. After this task every push pr
 - `apps/server/test/accounts/leaving.test.ts:89` once: friends with the same time come in another order. Say an order in the query, or compare without one
 
 ## Where it stands
-**Works (12:20 UTC on 30 December):**
-- The job `database` in `ci.yml` runs on the shared branch, three to four minutes each time, and is green when nobody's half of something else is on its way: 52741268273 was the first one, and by 12:04 UTC eight were green, with 1,322 tests passed and none skipped, among them the three "on a real PostgreSQL".
+**Works (13:05 UTC on 30 December):**
+- The job `database` in `ci.yml` runs on the shared branch, three to four minutes each time. 52741268273 was the first green run, **52754199729** (commit `3a86547`, 12:59 UTC) is the thirteenth: 1,476 tests in 89 files, none skipped, among them the three "on a real PostgreSQL".
 - `db.test.ts`: two transactions are open at the same moment, a real deadlock ends well, and whoever waits is counted. `orders.test.ts`: the month belongs to the family, also when four orders arrive at once. `tables.test.ts`: both places from below are repaired.
 - The README of the server, `ARCHITECTURE.md` and `e2e/support/stand.mjs`. Tried with a server that stands beside a `.env` with a foreign `DATABASE_URL`: before it went there, with the empty one it does not.
-- The fast check of everybody no longer waits for a slow server of Ubuntu: run 52738517346 hung for 40 minutes in the download of ffmpeg, and all others behind it. Now it gives up after four minutes and goes on with the tests.
+- The fast check of everybody no longer waits for a slow server of Ubuntu: run 52738517346 hung for 40 minutes in the download of ffmpeg, and all others behind it. It uses the shared step of the other page now (asked for below at 11:58 UTC), and after ten minutes it goes on without: then only the tests that listen are red.
 
-**All tests against a slow and moody network**, in which each question and each notice waits a random time (a setup file outside of this folder, which changes `pg`): 1,330 of 1,331 green. That found three tests which a slower machine would have turned red by luck, all three repaired: "comes with the next step of anybody"
-(`family-jar.test.ts`), "keeps the chair for three minutes" and "notices a friendship that ends while somebody sits down" (`tables.test.ts`). None of them was a mistake of the server: each began before the news of what came before had arrived, or waited for a message that it had already heard.
+**It has found a real one:** `console/support-storm` is red by luck since a whole family can be paused in it (T-088), in 1 of 5 runs on GitHub (52749844364). Two transactions wait for each other in a circle, and `tx` begins one of them again, so nobody loses anything. It is the kind that T-222 repairs. How to bring it about without luck stands there, with the cure that was
+tried: one word in `players.ts`. It is not repaired here, because T-106 and T-285 have that file. The job stays as it is until then: **whoever sees `expected 1 to be +0` in `support-storm` has not broken anything.** When the job is red, its log begins with who waited for whom.
 
-**Next step:** the number of the last run into the journal, `npm run check`, done.
+**Red for a reason of its own**, each time in the half of something that somebody was just building: `adapters/atlas-*` (T-296, runs 52740851338 and 52750607365), `play/cheating` (T-285, 52742932881), `console/health` (T-086, 52753711803).
+
+**All tests against a slow and moody network**, twice: a setup file outside of this folder lets each question to `pg` wait 0 to 8 ms, once in twenty times 40 to 120 ms (`Client.prototype.query`, in the order of each connection), and each notice twice as long (`emit('notification')`). That found five tests which a slower machine would have turned red by luck, all repaired:
+"comes with the next step of anybody" (`family-jar.test.ts`), "keeps the chair for three minutes" and "notices a friendship that ends while somebody sits down" (`tables.test.ts`), "reaches the phones spread over half a minute" (`processes.test.ts`), "two children: the question to the grown-ups and their answers" (`trades/attacks.test.ts`).
+None of them was a mistake of the server: each began before the work or the news behind an earlier reply had ended, or waited for a message that it had already heard.
+
+**Next step:** `npm run check`, done.
 
 **Decided, each with its reason:**
 - *A line is broken on purpose only in memory, never in this folder*: about twelve people work here, and every few minutes a script pushes what lies there. A plugin of Vite changes the text of the file while the tests load it.

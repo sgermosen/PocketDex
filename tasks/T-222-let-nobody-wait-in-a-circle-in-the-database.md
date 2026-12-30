@@ -2,7 +2,7 @@
 id: T-222
 title: Let nobody wait in a circle in the database, and keep small promises that the builders of friends and console found broken
 phase: 2
-tier: sonnet
+tier: opus
 size: M
 area: server
 status: open
@@ -29,7 +29,48 @@ second try costs time exactly when many families are there, and a circle that ha
 | 2 in a whole morning of storms (attack on T-082) | `families.lock` against an import (`import.ts`) | nothing there asks for the family. But whoever writes the same row a second time in one transaction lets PostgreSQL check its foreign keys again, with `FOR KEY SHARE`: `save` writes the player, then `imported_at` follows. Shown with two small tables: `FOR NO KEY UPDATE` on the family (step 2) lets it through |
 | 15 in 60 rounds (attack on T-079) | a new password (`accounts.ts`, `reset`: account, then its sessions) against the first request of a phone (`touch`: session, then family) against somebody who leaves (`farewell.ts`, `leave` and `eraseOne`: family, then account) | three of them in a ring. Steps 3 and 4 are the cure |
 | 142 of 176 on one morning (storm of T-085) | a purchase that is delivered (`settlement.ts`, `grant`: the player, then the order) or begun (`INSERT INTO orders`) against `families.lock` (the family, then its players), and against whoever holds the grown-up who has paid (`players.ts`, `lock` and `lockFamily`) | `grant` writes its order two or three times, so PostgreSQL checks its foreign keys again: the family, the player and `ordered_by`. **Measured** with `support-storm.test.ts`, 100 rounds, seeds 7 and 8: today 5 and 7 circles, with the weaker lock only for families 1 and 1, with the one for players as well 0 and 0 |
+| **1 of 5 runs of the job `database`** on GitHub since 12:24 UTC on 30 December: that is how often it is red by luck now (run 52749844364) | a pause of a whole family (`pauses.ts`, `family`: `players.lockFamily`) against a purchase that is delivered to a child (`settlement.ts`, `grant`) | the same as in the line above. The pause holds the grown-up and waits for the child; `grant` holds the child, writes its order a second time and then wants the grown-up, because of `ordered_by`. **Shown on purpose**, see below: 1 circle today, 0 with `FOR NO KEY UPDATE` in `lockFamily` alone |
 | 3 | two colleagues who change each other in the same moment (`staff.ts`, `audit.ts`) | each holds the row of the other one with `FOR UPDATE`, and the line in the log has a foreign key to its own row |
+
+**The newest one on purpose** (T-089, 13:02 UTC on 30 December). It needs no storm and no luck, and is ready for `test/circles.test.ts`: red with the locks of today, green with the weaker one. It asks the grown-up to come first in the order of the ids, otherwise the pause waits before it holds anybody:
+
+```ts
+/** The transaction that writes this line stops behind it until somebody waits. */
+function stopBehind(line: string): Promise<void> {
+  const { tx } = world.db;
+  return new Promise((reached) => {
+    world.db.tx = (work) =>
+      tx((t) =>
+        work({
+          ...t,
+          async query<T>(sql: string, params?: readonly unknown[]) {
+            const rows = await t.query<T>(sql, params);
+            if (sql.trim().startsWith(line)) {
+              world.db.tx = tx;
+              reached();
+              await untilOthersWait(world.db, t);
+            }
+            return rows;
+          },
+        }),
+      );
+  });
+}
+
+// parent: buyer(world), kid: world.kid(parent), again until parent.id < kid.id. desk: (await colleague(world, 'support')).phone
+const { body } = await order(parent, pass(world).id, kid.id);
+const receipt = world.store.pay(body);
+const circles = watchCircles(world.db);
+const isPaid = stopBehind("UPDATE orders SET status = 'paid'");
+const delivery = confirm(parent, body.orderId, receipt);
+await isPaid;
+const pause = desk.call('POST /admin/api/players/:id/suspend-family', {
+  params: { id: kid.id },
+  body: { suspended: true, reason: 'Tried on purpose', why: 'robot' },
+});
+expect((await Promise.all([delivery, pause])).map(({ status }) => status)).toEqual([200, 200]);
+expect(circles()).toBe(0);
+```
 
 ## Steps
 1. **A test that sees them**, `test/circles.test.ts`, only on the real PostgreSQL (T-089 runs it after every push; in memory there is one connection and no circle). It plays each line of the table with 200 rounds at the same time and reads
