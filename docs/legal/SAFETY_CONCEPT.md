@@ -19,8 +19,8 @@ What can go wrong when families walk with our game, what we do about it, and who
 4. **Every outing ends by itself**, after 25 minutes. For children there are also 60 minutes a day and quiet hours at night.
 5. **Turning round costs nothing.** No countdown, no loss, and somebody waits on this side of the street, too.
 6. **Everybody can play everything:** slowly, on wheels, or from the sofa.
-7. **When the map is wrong, we take the place out of the game within a day**, and a grown-up does it at once on the own phone. The map itself is
-   [repaired with its next run](../../infra/README.md#a-wrong-or-dangerous-place-on-the-map), at the latest after half a year, and where it matters by hand within days.
+7. **When the map is wrong, the place leaves the game within a day after we have read about it**, on every phone that gets to the internet, and a grown-up does it at once on the own phone.
+   We correct the map at OpenStreetMap, and ours is [repaired with its next run](../../infra/README.md#a-wrong-or-dangerous-place-on-the-map), at the latest after half a year, and where it matters by hand within days.
 
 ## 2. Dangers outside
 
@@ -165,7 +165,7 @@ when it catches a family on the way, and when somebody wants to open the camera.
 |---|---|---|---|
 | **S1 Child in danger** | A child was hurt or approached because of the game. Somebody else sees data of a child. An account was taken over | **Within 4 hours in the daytime, at the latest the same day** | At once. Contact stopped, function switched off, lawyer called the same day |
 | **S2 Hole** | A security hole without known harm. Wrong payments. Creatures in a place that is dangerous for everybody (lake, motorway) | Within 24 hours | Function off within 24 hours, repaired within 7 days. A plan for the finder within 10 days |
-| **S3 Not right** | One unsafe or wrong place. A text or a figure that frightens or hurts | Within 2 working days | Within 7 days |
+| **S3 Not right** | One unsafe or wrong place. A text or a figure that frightens or hurts | Within 2 working days | A place on the map: out of the game [within a day](../../infra/README.md#a-wrong-or-dangerous-place-on-the-map) after we have read about it. Everything else within 7 days |
 | **S4 Question** | Data, deletion, refund, complaint | Within 3 working days | Privacy: within one month. Refund: 3 working days |
 
 **When in doubt, take the higher class.** The texts for families promise the times in this table. Whoever changes one changes both.

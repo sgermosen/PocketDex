@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-30 14:11
+by: 2026-12-30-a
 needs: [T-029, T-039, T-099]
 files: [apps/mobile/src/stage/quality.ts, apps/mobile/src/stage/use-quality.ts, apps/mobile/src/stage/speed.ts (new), apps/mobile/src/stage/globe/work.ts, apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/features/gallery/Gallery.tsx, apps/mobile/src/features/gallery/pages/Speed.tsx (new), packages/globe/src/map/build.ts, apps/mobile/src/state/world/store.ts, apps/mobile/src/contracts/services.ts, apps/mobile/src/services/phone/*, apps/mobile/test/stage/quality.test.ts (new), .github/workflows/native.yml, apps/mobile/README.md (new), docs/ARCHITECTURE.md, apps/mobile/src/features/welcome/*]
 verify: npx vitest run --project mobile stage && npx vitest run --project globe && npm run typecheck
@@ -83,3 +85,6 @@ In most families the child gets the old phone. Everything was built and looked a
 
 **Done already** (30 December, 13:00 UTC): the time for building the map in one picture is no fixed 3 ms any more (`sliceMs` in `apps/mobile/src/stage/globe/work.ts`): 15 % of the last picture, at least 3 ms and at most 150 ms, behind the curtain 30 % and at least 14 ms. The meter of the quality does not count these pictures. On the emulator of GitHub (13:07 to 13:11 UTC, one picture a second or less) the first square of the streets was there 26 seconds after the start of the scene and the last of 49 after 197 seconds, the nearest first; when the screen is opened again all of them come from the cache within two seconds. The thread that builds is not the one that draws, so try 25 or 30 % on the cheap phone, too.
 Measure on the cheap phone how many seconds pass from "Start our walk" until seams and grass are there, and whether walking stutters meanwhile.
+
+## Where it stands
+Just started.

@@ -52,7 +52,7 @@ A keeper who cannot see the screen plays with the voice of the phone (VoiceOver,
 ## Done when
 - [ ] No live region stands anywhere else than in the two files of the kit, and a test holds that
 - [ ] Everything that a finger can open, close or hold answers to a double tap of both readers, and a test reads that
-- [ ] The texts of "ears only" are the same as before
+- [x] The texts of "ears only" are the same as before
 - [x] ADD_A_SCREEN and the sheet for real phones say how it works
 
 ## Where it stands

@@ -109,6 +109,10 @@ td {
   td {
     min-width: 120px;
   }
+  .before-the-first-walk td:first-child {
+    width: 36%;
+    min-width: 0;
+  }
 }
 /* a line to write on, for the number of the own country */
 .write {

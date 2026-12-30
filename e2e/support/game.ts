@@ -11,7 +11,7 @@
  *
  * All controls inside of the app: apps/mobile/src/debug/controls.ts.
  */
-import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
 import type { AgeBand } from '@game/core';
@@ -19,6 +19,7 @@ import type { BrowserContext, JSHandle, Locator, Page } from '@playwright/test';
 import { test as base, expect } from '@playwright/test';
 import type { GameControls } from '../../apps/mobile/src/debug/controls.ts';
 import { complaints } from './friendly.ts';
+import { unlikeOnAPhone } from './phone-layout.ts';
 import { folders, root } from './ports.mjs';
 
 /** The machines of GitHub draw the 3D picture about three times as slowly as ours. Every test gets that much more time there. */
@@ -200,6 +201,7 @@ export class Game {
         });
         for (const complaint of await complaints(this.page))
           if (!fine.some((f) => f.test(complaint))) wrong.push(`${size ?? 'phone'}, ${tongue}: ${complaint}`);
+        await this.#unlike(`${name}, ${size ?? 'phone'}, ${tongue}`);
       }
     }
     await this.do((g, locale) => g.stores.device.getState().change({ locale }), language);
@@ -208,6 +210,11 @@ export class Game {
     // the size a list takes whatever moves it within half a second for the phone and not for a finger (ui/surfaces/same-place.ts)
     await this.settled(also.length ? 700 : 300);
     expect(wrong, `picture "${name}"`).toEqual([]);
+  }
+  /** What a phone would lay out in another way is only written down as long as the list is not empty (T-271). */
+  async #unlike(picture: string): Promise<void> {
+    const found = await unlikeOnAPhone(this.page).catch((error: Error) => [`the tool gave up: ${error.message}`]);
+    for (const what of found) appendFileSync(join(this.#folder, 'unlike-on-a-phone.txt'), `${what} | ${picture}\n`);
   }
   /**
    * Waits until the last model is in the 3D picture and the camera stands still. longer = and so many seconds of the stage more. How long a machine
