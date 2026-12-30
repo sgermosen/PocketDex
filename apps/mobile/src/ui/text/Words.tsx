@@ -6,7 +6,6 @@ import { colours, vinyl } from '../theme/colours.ts';
 import { useInk, useTheme } from '../theme/theme.tsx';
 import type { TypeName } from '../theme/type.ts';
 import { TYPE } from '../theme/type.ts';
-import { useFar } from './far.ts';
 import { plainText } from './hyphens.ts';
 // a phone has other files for these five, so the imports have no ending
 import { useLetters } from './letters';
@@ -48,14 +47,9 @@ export const Words = memo(function Words({
   children,
   ...rest
 }: WordsProps) {
-  const { accent, grownUp } = useTheme();
+  const { accent, grownUp, far } = useTheme();
   const surface = useInk();
-  const { grow, ...usual } = TYPE[kind];
-  const far = useFar();
-  const type =
-    far === 1
-      ? usual
-      : { ...usual, fontSize: steady(usual.fontSize * far), lineHeight: Math.round(usual.lineHeight * far) };
+  const { grow, ...type } = TYPE[kind];
   const named: Record<string, string> = {
     ink: colours.ink,
     soft: surface === colours.ink ? colours.inkSoft : surface,
@@ -81,7 +75,14 @@ export const Words = memo(function Words({
   const by = ours ? Math.min(asked, whole.most) : 1;
   const least = (rest.minimumFontScale ?? LEAST) / Math.max(1, asked);
   // grown-up places read like a letter, not like a toy
-  const drawn = { ...type, ...(grownUp && kind === 'body' ? GROWN_UP : null), ...StyleSheet.flatten(style) };
+  const usual = { ...type, ...(grownUp && kind === 'body' ? GROWN_UP : null) };
+  // no further than somebody may enlarge them, because what they stand on has room for that and no more
+  const larger = Math.min(asked * far, Math.max(asked, most)) / asked;
+  const large = larger > 1 && {
+    fontSize: steady(usual.fontSize * larger),
+    lineHeight: Math.round(usual.lineHeight * larger),
+  };
+  const drawn = { ...usual, ...large, ...StyleSheet.flatten(style) };
   const fontSize = several ? drawn.fontSize * by : steady(drawn.fontSize * by);
   const lineHeight = drawn.lineHeight * by;
   // also with several lines: a long word that is torn apart is harder to read than a smaller one

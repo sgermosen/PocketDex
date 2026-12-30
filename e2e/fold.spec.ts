@@ -258,7 +258,10 @@ test('in the middle of a walk while a creature waits', async ({ game }) => {
   for (const size of ['book', 'closed'] as const) {
     await unfold(game, size, 'walk');
     await expect(hello).toBeEnabled();
-    expect((await game.state()).player.outing).toMatchObject({ startedAt: outing!.startedAt, meters: outing!.meters });
+    const now = (await game.state()).player.outing!;
+    expect(now.startedAt).toBe(outing!.startedAt);
+    // the last steps may still be counted, and none is lost
+    expect(now.meters).toBeGreaterThanOrEqual(outing!.meters);
   }
   await hello.click();
   await game.at('encounter');

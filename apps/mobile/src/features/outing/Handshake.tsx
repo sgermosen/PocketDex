@@ -26,6 +26,7 @@ import {
   Speaker,
   SpokenTitle,
   ThumbPad,
+  useBigScreen,
   useCrowded,
   useSize,
   useText,
@@ -165,7 +166,8 @@ export function HandshakeScreen() {
   // the camera puts the lantern into the middle of what is left between the bubble and the thumbs
   const lantern: Spot = { x: width / 2, y: (covers.top + height - covers.bottom) / 2 };
   const free = height - covers.top - covers.bottom - SPACE.normal;
-  const glass = Math.min(168, Math.max(72, free));
+  const large = useBigScreen();
+  const glass = Math.min(large ? 260 : 168, Math.max(72, free));
   // beside the portrait and the cross one word stands below the other: there the bubble gets a row of its own
   const narrow = width < 360 || fontScale > 1.2;
   const crowded = useCrowded();
@@ -179,7 +181,8 @@ export function HandshakeScreen() {
           ? t('outing.handshake.weather')
           : null;
   // large letters on a low screen: the places are still larger than any button, and Wick's first line stays above the hearts
-  const roomy = crowded && height < 620 ? 0.62 : Math.min(1, Math.max(0.78, Math.min(width / 390, height / 760)));
+  const roomy =
+    crowded && height < 620 ? 0.62 : Math.min(large ? 1.3 : 1, Math.max(0.78, Math.min(width / 390, height / 760)));
   const reach = (thumb: Thumb): number =>
     awake === 'together' ? 1 : !held[thumb] ? 0 : both ? HALF_WAY + ((1 - HALF_WAY) * beats) / BEATS : HALF_WAY;
   const pads: Thumb[] = leftHanded ? ['small', 'big'] : ['big', 'small'];

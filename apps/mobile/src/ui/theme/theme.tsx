@@ -3,6 +3,7 @@ import { createContext, useContext, useMemo } from 'react';
 import { ReducedMotionConfig, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 import type { RealmColours, Vinyl } from './colours.ts';
 import { colours, HOME_REALM, vinyl } from './colours.ts';
+import { useDistance } from './far.ts';
 
 export interface Theme {
   realm: RealmColours;
@@ -19,6 +20,8 @@ export interface Theme {
   language: string;
   /** Story lines are read out by themselves. Never while a screen reader is on: that one says them. */
   readAloud: boolean;
+  /** How many times larger letters are, and what grows with them, because somebody looks from further away. 1 on every phone. */
+  far: number;
 }
 
 const plain: Theme = {
@@ -30,6 +33,7 @@ const plain: Theme = {
   grownUp: false,
   language: 'en',
   readAloud: false,
+  far: 1,
 };
 const ThemeContext = createContext<Theme>(plain);
 
@@ -57,6 +61,7 @@ export function ThemeProvider({
 }: ThemeProviderProps) {
   const outer = useContext(ThemeContext);
   const reduced = useReducedMotion();
+  const far = useDistance();
   const theme = useMemo((): Theme => {
     const quiet = grownUp ?? outer.grownUp;
     const colour = realm ?? outer.realm;
@@ -69,8 +74,9 @@ export function ThemeProvider({
       grownUp: quiet,
       language: language ?? outer.language,
       readAloud: readAloud ?? outer.readAloud,
+      far,
     };
-  }, [outer, realm, calmMotion, reduced, leftHanded, bigButtons, grownUp, language, readAloud]);
+  }, [outer, realm, calmMotion, reduced, leftHanded, bigButtons, grownUp, language, readAloud, far]);
   return (
     <ThemeContext.Provider value={theme}>
       {/* Without this the library ends every animation at once on a phone that asks for less motion, also a breath that a child follows

@@ -1,0 +1,522 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
+
+diff --git a/e2e/store/make-film.ts b/e2e/store/make-film.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..7464a7e31fc4000ff6066a7378c30163f6b9c8ff
+--- /dev/null
++++ b/e2e/store/make-film.ts
+@@ -0,0 +1,258 @@
++/**
++ * The film of 25 seconds, made from the real game:
++ *   npm run store:film -- --language=es      everything for one language: .data/store/<version>/es/film/
++ *   ... --play=ribbon                        only these shots (PLAYS in scenes.ts, with commas), without cutting anything
++ *   ... --cut                                only cuts, from the shots that lie there already
++ *   ... --draft                              small and with 10 pictures per second, to see whether it goes right: into .data/store/draft
++ * Without a graphics card a second of film takes about a minute. The machines of GitHub do it at the same time: .github/workflows/film.yml
++ */
++import { spawnSync } from 'node:child_process';
++import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
++import { join, relative } from 'node:path';
++import { parseArgs } from 'node:util';
++import type { Page } from '@playwright/test';
++import { chromium } from '@playwright/test';
++import { root } from '../support/ports.mjs';
++import type { Shot } from './film.ts';
++import { run, UPRIGHT } from './film.ts';
++import type { Colour } from './frame.ts';
++import { bandOf, CORNER, css, inTwo, LINE, letterSize, partsOf } from './frame.ts';
++import { measure, mix, runsOf } from './mix.ts';
++import type { Language, Play, ShotName } from './scenes.ts';
++import { cutsOf, FADE, LANGUAGES, linesOf, PLAYS, SCENES, SECONDS, STILL_AT } from './scenes.ts';
++
++const { values } = parseArgs({
++  options: {
++    language: { type: 'string', default: 'en' },
++    play: { type: 'string' },
++    cut: { type: 'boolean', default: false },
++    draft: { type: 'boolean', default: false },
++  },
++});
++const language = values.language as Language;
++const plays = (values.play?.split(',') ?? Object.keys(PLAYS)) as Play[];
++if (!LANGUAGES.includes(language) || !plays.every((one) => one in PLAYS)) {
++  console.error(`--language=${LANGUAGES.join('|')} --play=${Object.keys(PLAYS).join(',')}`);
++  process.exit(2);
++}
++const app = JSON.parse(readFileSync(join(root, 'apps/mobile/package.json'), 'utf8')) as { version: string };
++const version = values.draft ? 'draft' : process.env.APP_VERSION || app.version;
++const FILM = join(root, '.data/store', version, language, 'film');
++const SHOTS = join(FILM, 'shots');
++const ffmpeg = (...args: string[]): Promise<string> => run('ffmpeg', ['-y', '-v', 'error', ...args]);
++
++if (!values.cut) {
++  mkdirSync(SHOTS, { recursive: true });
++  const titles = `(${plays.join('|')})$`;
++  const played = spawnSync(
++    'npx',
++    ['playwright', 'test', '-c', 'e2e/store/film.config.ts', '--trace', 'off', '-g', titles],
++    {
++      cwd: root,
++      stdio: 'inherit',
++      env: {
++        ...process.env,
++        ...{ FILM_LANGUAGE: language, FILM_FOLDER: SHOTS, FILM_DRAFT: values.draft ? '1' : '' },
++      },
++    },
++  );
++  if (played.status !== 0) process.exit(played.status ?? 1);
++}
++if (values.play && !values.cut) process.exit(0);
++
++const { band, app: screen } = partsOf(UPRIGHT);
++const [WIDTH, HEIGHT, TOP] = [UPRIGHT.width * 2, UPRIGHT.height * 2, band * 2];
++const runs = runsOf();
++const shotOf = (name: ShotName): string => join(SHOTS, `${name}.mp4`);
++const missing = runs.map(({ shot }) => shot).filter((name) => !existsSync(shotOf(name)));
++if (missing.length) {
++  console.error(`These shots are missing: ${missing.join(', ')}. Make them with --play=...`);
++  process.exit(1);
++}
++const shots = Object.fromEntries(
++  runs.map(({ shot }) => [shot, JSON.parse(readFileSync(join(SHOTS, `${shot}.json`), 'utf8')) as Shot]),
++) as Record<ShotName, Shot>;
++
++/** The upper edge of the app in the middle of a shot. What reaches into the sky there has no say. */
++async function edgeOf(shot: ShotName): Promise<Colour> {
++  const file = join(SHOTS, 'edge.rgb');
++  const at = String(shots[shot].seconds / 2);
++  const small = 'crop=iw:4:0:0,scale=32:1:flags=area,format=rgb24';
++  await ffmpeg('-ss', at, '-i', shotOf(shot), '-frames:v', '1', '-vf', small, '-f', 'rawvideo', file);
++  const row = readFileSync(file);
++  return [0, 1, 2].map(
++    (i) => Array.from({ length: 32 }, (_, x) => row[x * 3 + i]!).sort((a, b) => a - b)[16]!,
++  ) as unknown as Colour;
++}
++
++const FONT = readFileSync(
++  join(root, 'node_modules/@expo-google-fonts/baloo-2/800ExtraBold/Baloo2_800ExtraBold.ttf'),
++).toString('base64');
++
++/** The sky above the app, with a hole in which the app is seen. */
++async function drawBand(page: Page, file: string, edge: Colour): Promise<void> {
++  const { above, below } = bandOf(edge);
++  const picture = await page.evaluate(
++    ({ width, height, top, corner, above, below }) => {
++      const canvas = Object.assign(document.createElement('canvas'), { width, height });
++      const pen = canvas.getContext('2d')!;
++      const sky = pen.createLinearGradient(0, 0, 0, top);
++      sky.addColorStop(0, above);
++      sky.addColorStop(1, below);
++      pen.fillStyle = sky;
++      pen.fillRect(0, 0, width, top + corner);
++      const hole = new Path2D();
++      hole.roundRect(0, top, width, height - top + corner, [corner, corner, 0, 0]);
++      pen.shadowColor = 'rgb(23 26 58 / .5)';
++      pen.shadowBlur = corner;
++      pen.shadowOffsetY = -corner / 6;
++      pen.fill(hole);
++      pen.shadowColor = 'transparent';
++      pen.globalCompositeOperation = 'destination-out';
++      pen.fill(hole);
++      return canvas.toDataURL('image/png');
++    },
++    {
++      width: WIDTH,
++      height: HEIGHT,
++      top: TOP,
++      corner: Math.round(WIDTH * CORNER),
++      above: css(above),
++      below: css(below),
++    },
++  );
++  writeFileSync(file, Buffer.from(picture.split(',')[1]!, 'base64'));
++}
++/** One line in the middle of the band, everything else can be seen through. */
++async function drawLine(page: Page, file: string, line: string, ink: Colour): Promise<void> {
++  const words = inTwo(line);
++  const widest = await page.evaluate(
++    async ({ words, font }) => {
++      document.fonts.add(await new FontFace('Baloo', `url(data:font/ttf;base64,${font})`).load());
++      const pen = document.createElement('canvas').getContext('2d')!;
++      pen.font = '100px Baloo';
++      return Math.max(...words.map((one) => pen.measureText(one).width)) / 100;
++    },
++    { words, font: FONT },
++  );
++  const picture = await page.evaluate(
++    ({ words, width, top, ink, size, leading }) => {
++      const canvas = Object.assign(document.createElement('canvas'), { width, height: top });
++      const pen = canvas.getContext('2d')!;
++      Object.assign(pen, { font: `${size}px Baloo`, fillStyle: ink, textAlign: 'center' });
++      // letters without tails stand in the middle
++      for (const [i, one] of words.entries())
++        pen.fillText(one, width / 2, top / 2 + ((i - (words.length - 1) / 2) * leading + 0.31) * size);
++      return canvas.toDataURL('image/png');
++    },
++    // two pixels for each point
++    {
++      words,
++      width: WIDTH,
++      top: TOP,
++      ink: css(ink),
++      size: letterSize(UPRIGHT, words.length, widest) * 2,
++      leading: LINE,
++    },
++  );
++  writeFileSync(file, Buffer.from(picture.split(',')[1]!, 'base64'));
++}
++
++/** A line comes when the last one has gone: two of them on top of each other nobody can read. */
++const COMES = 0.15;
++const seconds = (value: number): string => value.toFixed(3);
++/** What every player understands, and colours that look the same everywhere. */
++const FOR_ALL = (quality: string, most: number, sound: number): string[] => [
++  ...['-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', quality, '-r', '30'],
++  ...['-maxrate', `${most}k`, '-bufsize', `${most * 2}k`],
++  ...['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'],
++  ...['-c:a', 'aac', '-b:a', `${sound}k`, '-ar', '48000', '-ac', '2', '-movflags', '+faststart'],
++];
++const TO_VIDEO = 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p';
++
++const browser = await chromium.launch();
++try {
++  const page = await browser.newPage();
++  const edges = new Map<ShotName, Colour>();
++  for (const { shot } of runs) {
++    edges.set(shot, await edgeOf(shot));
++    await drawBand(page, join(SHOTS, `${shot}.band.png`), edges.get(shot)!);
++  }
++  const lines = linesOf(language);
++  const cuts = cutsOf();
++  for (const [i, line] of lines.entries()) {
++    const { shot } = cuts.find(({ scene }) => scene === i)!;
++    await drawLine(page, join(SHOTS, `line-${i + 1}.png`), line, bandOf(edges.get(shot)!).ink);
++  }
++} finally {
++  await browser.close();
++}
++
++const inputs = [
++  ...runs.flatMap(({ shot }) => ['-i', shotOf(shot)]),
++  ...runs.flatMap(({ shot }) => ['-i', join(SHOTS, `${shot}.band.png`)]),
++  ...SCENES.flatMap((_, i) => [
++    '-loop',
++    '1',
++    '-framerate',
++    '30',
++    '-t',
++    `${SECONDS}`,
++    '-i',
++    join(SHOTS, `line-${i + 1}.png`),
++  ]),
++];
++const frames = runs.map(
++  (_, i) =>
++    `[${i}:v]fps=30,scale=${WIDTH}:${screen.height * 2}:flags=lanczos:in_color_matrix=bt709:in_range=tv,format=gbrp,` +
++    `pad=${WIDTH}:${HEIGHT}:0:${TOP},setsar=1[a${i}];[a${i}][${runs.length + i}:v]overlay=format=gbrp,settb=1/30[s${i}]`,
++);
++const fades = runs
++  .slice(1)
++  .map(
++    ({ from }, i) =>
++      `[${i ? `f${i}` : 's0'}][s${i + 1}]xfade=transition=fade:duration=${FADE}:offset=${seconds(from)}[f${i + 1}]`,
++  );
++const joined = `[f${runs.length - 1}]trim=${FADE / 2}:${SECONDS + FADE / 2},setpts=PTS-STARTPTS[l0]`;
++const written = SCENES.map((_, i) => {
++  const cuts = cutsOf().filter(({ scene }) => scene === i);
++  const [from, to] = [cuts[0]!.from, cuts.at(-1)!.to];
++  // the film opens and ends with its line: the first picture is what a messenger shows
++  const comes = i ? `fade=in:st=${seconds(from)}:d=${COMES}:alpha=1,` : '';
++  const goes = i < SCENES.length - 1 ? `fade=out:st=${seconds(to - COMES)}:d=${COMES}:alpha=1,` : '';
++  return (
++    `[${runs.length * 2 + i}:v]format=rgba,${comes}${goes}setpts=PTS[t${i}];` +
++    `[l${i}][t${i}]overlay=format=gbrp:enable='between(t,${seconds(from)},${seconds(to)})'[l${i + 1}]`
++  );
++});
++
++const sound = await mix(shots, SHOTS);
++const upright = join(FILM, 'upright.mp4');
++await ffmpeg(
++  ...[...inputs, '-i', sound],
++  ...['-filter_complex', [...frames, ...fades, joined, ...written, `[l${SCENES.length}]${TO_VIDEO}[film]`].join(';')],
++  ...['-map', '[film]', '-map', `${runs.length * 2 + SCENES.length}:a`, '-t', `${SECONDS}`],
++  ...[...FOR_ALL('15', 12_000, 256), upright],
++);
++await ffmpeg('-ss', `${STILL_AT}`, '-i', upright, '-frames:v', '1', '-q:v', '2', join(FILM, 'still.jpg'));
++
++// far behind the app lies the globe, out of focus, and does not move
++const globe = join(SHOTS, 'globe.png');
++const far = 'crop=iw:iw*9/16:0:ih*0.3,scale=1920:1080,gblur=sigma=60,eq=brightness=-0.06:saturation=1.1';
++await ffmpeg('-ss', '1', '-i', shotOf('street'), '-frames:v', '1', '-vf', far, globe);
++await ffmpeg(
++  ...['-loop', '1', '-framerate', '30', '-i', globe, '-i', upright, '-filter_complex'],
++  `[1:v]scale=-2:1080:flags=lanczos[app];[0:v][app]overlay=(W-w)/2:0:shortest=1,${TO_VIDEO}[film]`,
++  ...['-map', '[film]', '-map', '1:a', '-c:a', 'copy', '-t', `${SECONDS}`],
++  ...[...FOR_ALL('16', 12_000, 256), join(FILM, 'wide.mp4')],
++);
++const small = join(FILM, 'small.mp4');
++await ffmpeg('-i', upright, '-vf', `scale=720:-2:flags=lanczos,${TO_VIDEO}`, ...FOR_ALL('21', 2_100, 128), small);
++
++for (const name of ['upright.mp4', 'wide.mp4', 'small.mp4']) {
++  const file = join(FILM, name);
++  const { loudness, peak } = await measure(file);
++  console.log(`${relative(root, file)}  ${(statSync(file).size / 1e6).toFixed(1)} MB  ${loudness} LUFS  ${peak} dB`);
++}
++/** Messengers refuse more. */
++if (statSync(small).size > 8e6) throw new Error('small.mp4 has more than 8 MB');
+diff --git a/e2e/store/mix.ts b/e2e/store/mix.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..45c07958c6eeaa8f00d0d679240199366afb9d80
+--- /dev/null
++++ b/e2e/store/mix.ts
+@@ -0,0 +1,249 @@
++/**
++ * The sound of the film. While it was filmed nothing could be heard, so everything the loudspeaker was told is played once more from the same
++ * files, at the same moments and as loud. Only two things are different from the game: the music does not begin anew after every cut, and the few
++ * sounds of WISHES, which the game would have made a little earlier or later.
++ */
++import { readFileSync, rmSync, writeFileSync } from 'node:fs';
++import { join } from 'node:path';
++import { root } from '../support/ports.mjs';
++import type { Heard } from './clock.ts';
++import { run } from './film.ts';
++import type { Cut, ShotName } from './scenes.ts';
++import { cutsOf, FADE, SECONDS } from './scenes.ts';
++
++export const RATE = 48_000;
++/** What the phones of a family play well: no store turns it down. Every number is an upper limit of docs/store/PICTURES.md. */
++export const LOUDNESS = { most: -14, wanted: -15.5, peak: -1 };
++
++/** One file, from `from` to `to` in seconds of the film. */
++export interface Note {
++  file: string;
++  from: number;
++  to: number;
++  /** Where in the file it begins. */
++  offset: number;
++  loop: boolean;
++  /** Seconds of the film and what holds from then on. */
++  volume: ReadonlyArray<readonly [at: number, value: number]>;
++  rate: ReadonlyArray<readonly [at: number, value: number]>;
++  fadeIn: number;
++  fadeOut: number;
++}
++
++/** Bars of four beats at 76 beats per minute (packages/sound-factory). */
++const BAR = (4 * 60) / 76;
++/** The globe, and the layer that comes in when somebody is met. */
++const GLOBE = 'cozy-hollow';
++const isMusic = (file: string): boolean => /^(cozy-hollow(-wonder)?|campfire|garden|lullaby)$/.test(file);
++
++/** Shots that go on through several scenes count as one. */
++export function runsOf(cuts: readonly Cut[] = cutsOf()): Cut[] {
++  const runs: Cut[] = [];
++  for (const cut of cuts) {
++    const last = runs.at(-1);
++    if (last?.shot === cut.shot) last.to = cut.to;
++    else runs.push({ ...cut });
++  }
++  return runs;
++}
++
++/** What rings on after a cut, and how fast it goes. */
++const RINGS = 0.7;
++/** Somebody who had begun to speak long before the cut would only say the end of a word. */
++const EARLY = 0.12;
++
++/** The noises of one shot. `begins` = milliseconds of the page at its first picture. */
++export function notesOf(cut: Cut, { begins, heard }: { begins: number; heard: readonly Heard[] }): Note[] {
++  const filmTime = (at: number): number => cut.from + (at - begins) / 1000 - cut.at;
++  const voices = Map.groupBy(heard, ({ voice }) => voice);
++  return [...voices.values()].flatMap((all) => {
++    const notes: Note[] = [];
++    let volume = 1;
++    let rate = 1;
++    let note: Note | null = null;
++    for (const { at, does, file, value, loop } of all) {
++      const time = filmTime(at);
++      if (does === 'volume') volume = value;
++      else if (does === 'rate') rate = value;
++      if (does === 'play') {
++        const length = LONGEST;
++        note = {
++          ...{ file, from: time, to: time + length, offset: value, loop },
++          ...{ volume: [[time, volume]], rate: [[time, rate]], fadeIn: 0, fadeOut: 0 },
++        };
++        notes.push(note);
++      } else if (note && does === 'stop') {
++        note.to = time;
++        note = null;
++      } else if (note && does === 'volume') note.volume = [...note.volume, [time, value]];
++      else if (note && does === 'rate') note.rate = [...note.rate, [time, value]];
++    }
++    return notes.flatMap((one) => (isMusic(one.file) ? [] : inside(one, cut)));
++  });
++}
++/** Longer than any noise that is not told to stop. */
++const LONGEST = 30;
++
++function inside(note: Note, { from, to }: Cut): Note[] {
++  if (note.loop) {
++    const [begin, end] = [Math.max(note.from, from - FADE / 2), Math.min(note.to, to + FADE / 2)];
++    if (begin >= end) return [];
++    const skipped = begin - note.from;
++    const cutIn = skipped > 0;
++    return [
++      {
++        ...note,
++        from: begin,
++        to: end,
++        offset: note.offset + skipped,
++        fadeIn: cutIn ? FADE : 0.02,
++        fadeOut: end < note.to ? FADE : 0.05,
++      },
++    ];
++  }
++  // it has its place in the other shot, or in no one
++  if (note.from < from - EARLY || note.from > to - EARLY) return [];
++  return [{ ...note, to: Math.min(note.to, to + RINGS), fadeOut: note.to > to + RINGS ? RINGS : 0 }];
++}
++
++const decibel = (value: number): number => 10 ** (value / 20);
++const steady = (value: number): Note['volume'] => [[0, value]];
++
++/** What the film needs and the game did not play in this very second. `at` = seconds after the cut to this shot. */
++export const WISHES: ReadonlyArray<{ shot: ShotName; at: number; file: string; volume: number; seconds?: number }> = [
++  // "Who is in there?"
++  { shot: 'mist', at: 0.75, file: 'voice-silly-1', volume: 0.85 * decibel(-9) },
++  // it peeks out
++  { shot: 'street', at: 1.15, file: 'peek-out-1', volume: 0.85 * decibel(-10.7) },
++  { shot: 'campfire', at: 0, file: 'weather-crickets', volume: 0.85 * decibel(-22), seconds: 2.8 },
++  // the one yawn
++  { shot: 'campfire', at: 1.45, file: 'voice-sleepy-1', volume: 0.85 * decibel(-10) },
++];
++
++/** The moment in which the game says that both lights have met. */
++export function sealOf(notes: readonly Note[]): number {
++  const seal = notes.find(({ file }) => file === 'duet-joined');
++  if (!seal) throw new Error('The ribbon was never tied: there is no duet-joined in its shot');
++  return seal.from;
++}
++const colours = (notes: readonly Note[]): number => notes.find(({ file }) => file === 'true-colours')!.from;
++/** So long nobody hears anything before the colours. */
++export const SILENCE = 1;
++
++/**
++ * One piece of music through all cuts. It is cut at a bar and never the picture: when the lights meet a bar is over, then comes the silence, and
++ * after the colours the piece begins with its first bar.
++ */
++export function musicOf(notes: readonly Note[], runs: readonly Cut[] = runsOf()): Note[] {
++  const [seal, burst] = [sealOf(notes), colours(notes)];
++  const fire = runs.find(({ shot }) => shot === 'campfire')!.from;
++  const again = burst + 0.9;
++  const early = (Math.ceil(seal / BAR) * BAR - seal) % BAR;
++  const plain = { rate: steady(1), loop: true };
++  const music = (file: string, volume: number, more: Partial<Note>): Note => ({
++    ...{ file, from: 0, to: seal, offset: 0, volume: steady(volume), ...plain, fadeIn: 0.05, fadeOut: 0.05, ...more },
++  });
++  // the melody of the meeting comes in with the first face
++  const met = runs.find(({ shot }) => shot === 'feel')!.from;
++  return [
++    music(GLOBE, 0.5, { offset: early, fadeIn: 0.4, to: seal + 0.12, fadeOut: 0.2 }),
++    music(`${GLOBE}-wonder`, 0.42, { offset: early + met, from: met, to: seal + 0.12, fadeIn: 0.8, fadeOut: 0.2 }),
++    music(GLOBE, 0.6, { from: again, to: fire + 0.4, fadeOut: 0.9 }),
++    music(`${GLOBE}-wonder`, 0.42, { from: again, to: fire + 0.4, fadeOut: 0.9 }),
++    music('campfire', 0.5, { from: fire - 0.1, to: SECONDS, fadeIn: 0.4, fadeOut: 1.1 }),
++  ];
++}
++
++/** Everything that is heard, in the order of the film. */
++export function scoreOf(shots: Readonly<Record<ShotName, { begins: number; heard: readonly Heard[] }>>): Note[] {
++  const runs = runsOf();
++  const played = runs.flatMap((cut) => notesOf(cut, shots[cut.shot]));
++  const quiet = colours(played) - SILENCE;
++  const noises = played.map((note) =>
++    // the chord and the last of the Mist make room for the silence
++    note.from < quiet && note.to > quiet ? { ...note, to: quiet, fadeOut: Math.min(0.5, quiet - note.from) } : note,
++  );
++  const wishes = WISHES.map(({ shot, at, file, volume, seconds = LONGEST }): Note => {
++    const from = runs.find((one) => one.shot === shot)!.from + at;
++    const to = Math.min(SECONDS, from + seconds);
++    const loop = seconds < LONGEST;
++    const fade = loop ? 0.4 : 0;
++    return { file, from, to, offset: 0, loop, volume: steady(volume), rate: steady(1), fadeIn: fade, fadeOut: fade };
++  });
++  return [...musicOf(played, runs), ...noises, ...wishes].sort((a, b) => a.from - b.from);
++}
++
++/** Left and right one after the other, as ffmpeg gives and takes them. */
++export function render(
++  notes: readonly Note[],
++  sounds: ReadonlyMap<string, Float32Array>,
++  seconds = SECONDS,
++): Float32Array {
++  const film = new Float32Array(Math.round(seconds * RATE) * 2);
++  for (const note of notes) {
++    const sound = sounds.get(note.file)!;
++    const length = sound.length / 2;
++    let place = note.offset * RATE;
++    let [v, r] = [0, 0];
++    // no step in the loudness may click
++    let loud = note.volume[0]![1];
++    const last = Math.min(film.length / 2, Math.round(note.to * RATE));
++    for (let i = Math.round(note.from * RATE); i < last; i++) {
++      const time = i / RATE;
++      while (v + 1 < note.volume.length && note.volume[v + 1]![0] <= time) v++;
++      while (r + 1 < note.rate.length && note.rate[r + 1]![0] <= time) r++;
++      loud += (note.volume[v]![1] - loud) * 0.002;
++      if (note.loop) place %= length;
++      else if (place >= length - 1) break;
++      const rises = note.fadeIn ? Math.min(1, (time - note.from) / note.fadeIn) : 1;
++      const falls = note.fadeOut ? Math.min(1, (note.to - time) / note.fadeOut) : 1;
++      if (i >= 0) {
++        const whole = Math.floor(place);
++        const part = place - whole;
++        const next = (whole + 1) % length;
++        for (const side of [0, 1]) {
++          const value = sound[whole * 2 + side]! * (1 - part) + sound[next * 2 + side]! * part;
++          film[i * 2 + side]! += value * loud * Math.max(0, rises) * Math.max(0, falls);
++        }
++      }
++      place += note.rate[r]![1];
++    }
++  }
++  return film;
++}
++
++/** Loudness as a store measures it. */
++export async function measure(file: string): Promise<{ loudness: number; peak: number }> {
++  const said = await run('ffmpeg', ['-hide_banner', '-i', file, '-af', 'ebur128=peak=true', '-vn', '-f', 'null', '-']);
++  const summary = said.slice(said.lastIndexOf('Summary:'));
++  const number = (name: string): number => Number(new RegExp(`${name}:\\s+(-?[\\d.]+)`).exec(summary)?.[1]);
++  return { loudness: number('I'), peak: number('Peak') };
++}
++
++/** Writes the sound of the whole film as WAV. */
++export async function mix(shots: Parameters<typeof scoreOf>[0], folder: string): Promise<string> {
++  const score = scoreOf(shots);
++  const sounds = new Map<string, Float32Array>();
++  for (const file of new Set(score.map((note) => note.file))) {
++    const raw = join(folder, `${file}.f32`);
++    const source = join(root, 'build/assets/audio', `${file}.m4a`);
++    await run('ffmpeg', ['-y', '-v', 'error', '-i', source, '-ac', '2', '-ar', `${RATE}`, '-f', 'f32le', raw]);
++    const bytes = readFileSync(raw);
++    sounds.set(file, new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)));
++    rmSync(raw);
++  }
++  const film = render(score, sounds);
++  const raw = join(folder, 'film.f32');
++  writeFileSync(raw, Buffer.from(film.buffer));
++  const input = ['-f', 'f32le', '-ar', `${RATE}`, '-ac', '2', '-i', raw];
++  const first = join(folder, 'as-played.wav');
++  await run('ffmpeg', ['-y', '-v', 'error', ...input, '-c:a', 'pcm_f32le', first]);
++  const { loudness } = await measure(first);
++  const done = join(folder, 'film.wav');
++  // one step for everything: what is quiet in the game stays quiet. Only the tops of the loudest moments are held
++  const louder = `volume=${(LOUDNESS.wanted - loudness).toFixed(2)}dB`;
++  const held = `alimiter=limit=${decibel(LOUDNESS.peak - 1.5).toFixed(3)}:attack=3:release=80:level=disabled`;
++  await run('ffmpeg', [...['-y', '-v', 'error', '-i', first, '-af', `${louder},${held}`, '-c:a', 'pcm_s24le', done]]);
++  rmSync(raw);
++  return done;
++}

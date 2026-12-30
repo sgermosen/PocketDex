@@ -40,12 +40,12 @@ export interface RibbonTitleProps {
 
 /** The name of a place on a satin ribbon. */
 export function RibbonTitle({ title, icon, colour, ref }: RibbonTitleProps) {
-  const { accent } = useTheme();
+  const { accent, far } = useTheme();
   const c = colour ? vinyl(colour) : accent;
   const look = titleLook(title);
   const { width, fontScale } = useWindowDimensions();
   /** One long word between two buttons, on the smallest phone: there every point belongs to the letters. With large ones the picture gives way. */
-  const letters = Math.min(fontScale, TYPE[look.kind].grow);
+  const letters = Math.min(fontScale * far, TYPE[look.kind].grow);
   const tight =
     look.lines === 1
       ? width < 360 && title.length * letters > (letters > 1 ? 9 : 11)
