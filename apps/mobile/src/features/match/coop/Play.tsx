@@ -26,8 +26,7 @@ import { Bubble } from './Bubble.tsx';
 import { EmoteButton, EmoteGrid, EmoteTray, useSending } from './EmoteTray.tsx';
 import { Others } from './Others.tsx';
 import { beside, onRugs } from './people.ts';
-import type { CheerOffOf } from './room.ts';
-import type { Line } from './use-line.ts';
+import type { CheerOffOf, Line } from './room.ts';
 import type { Truth } from './use-match.ts';
 import { useMatch } from './use-match.ts';
 

@@ -1,17 +1,11 @@
 import { useEffect, useState } from 'react';
 import { services } from '../../../services/index.ts';
+import type { Line } from './room.ts';
+import { lineAfter } from './room.ts';
 
-/** open = nothing to say. looking = without a line for a moment. away = for so long that somebody may want to go home. */
-export type Line = 'open' | 'looking' | 'away';
-const LOOKING_MS = 2_000;
-const AWAY_MS = 10_000;
 /** After a new line the server tells everything once more, in several sentences. Until then the old picture is the right one. */
 export const TELLS_MS = 500;
 const LOOK_EVERY_MS = 500;
-
-/** A tunnel of a blink is nobody's business. */
-export const lineAfter = (lostForMs: number): Line =>
-  lostForMs >= AWAY_MS ? 'away' : lostForMs >= LOOKING_MS ? 'looking' : 'open';
 
 /**
  * The line to the table. fresh = it has just come back, and the server is still telling how things are. known = this phone has heard at

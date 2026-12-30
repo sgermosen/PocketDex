@@ -3,14 +3,14 @@ To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unf
 
 diff --git a/apps/mobile/test/features/coop.test.ts b/apps/mobile/test/features/coop.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..3235afd353e27faf83c8ab0c03bcb2284bbb5fb5
+index 0000000000000000000000000000000000000000..91abc4dbf9b60dbaf3cb6631c9915297a1e9f8f4
 --- /dev/null
 +++ b/apps/mobile/test/features/coop.test.ts
-@@ -0,0 +1,230 @@
+@@ -0,0 +1,232 @@
 +import { readFileSync } from 'node:fs';
 +import { fileURLToPath } from 'node:url';
 +import { content } from '@game/content';
-+import type { Match, MatchAction, MatchEvent, PlayerState, StageDef } from '@game/core';
++import type { Match, MatchAction, MatchEvent, PartyMember, PlayerState, StageDef } from '@game/core';
 +import { addCreature, createMatch, leaveLane, newPlayer, newStageProgress, playMatch, targetOf } from '@game/core';
 +import { createTranslator } from '@game/i18n';
 +import { describe, expect, it } from 'vitest';
@@ -18,9 +18,8 @@ index 0000000000000000000000000000000000000000..3235afd353e27faf83c8ab0c03bcb228
 +import { lower, newsOf, sunk } from '../../src/features/match/coop/behind.ts';
 +import { beside, keyOf, onRugs, seated } from '../../src/features/match/coop/people.ts';
 +import { refusalText } from '../../src/features/match/coop/refusal.ts';
-+import { cheerOffsFor, findStage, phaseOf, split, thanksOf } from '../../src/features/match/coop/room.ts';
++import { cheerOffsFor, findStage, lineAfter, phaseOf, split, thanksOf } from '../../src/features/match/coop/room.ts';
 +import { CODE_LENGTH, PAD, SIGNS, signsOf } from '../../src/features/match/coop/signs.ts';
-+import { lineAfter } from '../../src/features/match/coop/use-line.ts';
 +
 +const NOW = Date.parse('2026-05-30T15:00:00Z');
 +const globe = content.realms[0]!;
@@ -62,8 +61,12 @@ index 0000000000000000000000000000000000000000..3235afd353e27faf83c8ab0c03bcb228
 +    lanes: Array.from({ length: lanes }, (_, i) => ({ playerId: `p${i + 1}`, creatures: team })),
 +  } as Parameters<typeof createMatch>[1]);
 +}
-+const cheer = (match: Match, lane: number, timing = 1) =>
-+  playMatch(match, { do: 'cheer', lane, timing } as MatchAction);
++const act = (match: Match, lane: number, move: 'cheer' | 'guard') => {
++  const next = playMatch(match, { do: move, lane, timing: 1 } as MatchAction);
++  if (!next) throw new Error(`lane ${lane} cannot ${move}`);
++  return next;
++};
++const cheer = (match: Match, lane: number) => act(match, lane, 'cheer');
 +
 +describe('the four signs', () => {
 +  it('has a picture for every sign of the server and no picture twice', () => {
@@ -157,8 +160,7 @@ index 0000000000000000000000000000000000000000..3235afd353e27faf83c8ab0c03bcb228
 +        return;
 +      }
 +      match = next.match;
-+      if (match.lanes[1]!.phase !== 'choose')
-+        match = playMatch(match, { do: 'guard', lane: 1, timing: 1 } as MatchAction).match;
++      if (match.lanes[1]!.phase !== 'choose') match = act(match, 1, 'guard').match;
 +    }
 +    throw new Error('nobody has moved the guest');
 +  });
@@ -171,7 +173,7 @@ index 0000000000000000000000000000000000000000..3235afd353e27faf83c8ab0c03bcb228
 +  });
 +  it('goes on when somebody gets up', () => {
 +    const before = table(3);
-+    const { match, events } = leaveLane(before, 2);
++    const { match, events } = leaveLane(before, 2)!;
 +    expect(match.status).toBe('running');
 +    expect(newsOf(before, events, match, 0, content, false)).toMatchObject({ jump: false, moved: false });
 +  });
@@ -190,7 +192,7 @@ index 0000000000000000000000000000000000000000..3235afd353e27faf83c8ab0c03bcb228
 +
 +describe('who is there', () => {
 +  it('gives everybody the own chair at the same place', () => {
-+    const people = ['a', 'b', 'c'].map((playerId) => ({ playerId })) as Parameters<typeof seated>[0];
++    const people = ['a', 'b', 'c'].map((playerId) => ({ playerId }) as PartyMember);
 +    expect(seated(people, 'b').map((one) => one.playerId)).toEqual(['b', 'a', 'c']);
 +    expect(seated(people, null)).toEqual(people);
 +  });

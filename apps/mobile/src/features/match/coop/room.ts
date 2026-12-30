@@ -84,3 +84,11 @@ export function thanksOf(
   // the table has thanked often enough today: then there are the words alone
   return { kind: 'helped', buttons: Math.max(0, now.wallet.buttons - before.wallet.buttons) };
 }
+
+/** open = nothing to say. looking = without a line for a moment. away = for so long that somebody may want to go home. */
+export type Line = 'open' | 'looking' | 'away';
+const LOOKING_MS = 2_000;
+const AWAY_MS = 10_000;
+/** A tunnel of a blink is nobody's business. */
+export const lineAfter = (lostForMs: number): Line =>
+  lostForMs >= AWAY_MS ? 'away' : lostForMs >= LOOKING_MS ? 'looking' : 'open';
