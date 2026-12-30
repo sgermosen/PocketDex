@@ -14,6 +14,7 @@ import { useText } from '../ui/text/useText.ts';
 import { glide } from '../ui/theme/motion.ts';
 import { useTheme } from '../ui/theme/theme.tsx';
 import type { NavState } from './create.ts';
+import { useFullPhone } from './full-phone.ts';
 import { showsHud } from './Layer.tsx';
 import { nav, navStore } from './nav.ts';
 import { floor, front } from './stack.ts';
@@ -107,6 +108,7 @@ export function HudBar() {
 
 /** The small notes, where nobody needs the place. */
 export function Notes() {
+  useFullPhone();
   return <Toasts top={HUD_HEIGHT} sheet={useBehindSheet()} />;
 }
 

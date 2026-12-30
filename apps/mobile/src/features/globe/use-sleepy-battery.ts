@@ -9,10 +9,7 @@ const SAID = 'walk.battery';
 /** What is left in the battery is for calling now. Until it is charged. */
 export function useSleepyBattery(): boolean {
   const [sleepy, setSleepy] = useState(false);
-  useEffect(
-    () => services.device.onBattery((state) => setSleepy((before) => isBatterySleepy(before, state))),
-    [],
-  );
+  useEffect(() => services.device.onBattery((state) => setSleepy((before) => isBatterySleepy(before, state))), []);
   return sleepy;
 }
 

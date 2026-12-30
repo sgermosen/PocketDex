@@ -329,6 +329,16 @@ export const common = {
     thisWeek: 'Esta semana',
   },
 
+  phone: {
+    full: 'Parece que este teléfono está lleno. Con un poco más de sitio podré recordar tu día.',
+    keepsNothing:
+      'Para tu adulto: ahora este teléfono no guarda nada. Quizá esté lleno. Haz un poco de sitio y prueba otra vez.',
+    shut: 'Para tu adulto: ahora este teléfono no abre su caja fuerte. Apágalo, enciéndelo y prueba otra vez. Si no basta, prepáralo de nuevo.',
+    setUp: 'Preparar de nuevo este teléfono',
+    setUpWhy:
+      '¿Preparar de nuevo este teléfono? Después pones el globo otra vez y, si tienes una cuenta, entras en ella. Todos los que conociste se quedan.',
+  },
+
   network: {
     offline: 'Ahora no hay conexión. Puedes seguir jugando: todo se guarda en este teléfono.',
     saving: 'Guardando...',

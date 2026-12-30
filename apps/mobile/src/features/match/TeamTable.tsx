@@ -168,12 +168,12 @@ function Chairs({
   // on a low phone Wick stands beside the question: his long button would push the friends below the edge
   const low = useWindowDimensions().height < LOW;
   // everybody moves up into an empty chair, and the second touch of a quick finger would send the next one away as well
-  const restless = useRef(false);
-  const stand = (uid: string): void => {
-    if (restless.current) return;
-    restless.current = true;
+  const moving = useRef<number | null>(null);
+  const stand = (chair: number, uid: string): void => {
+    if (moving.current === chair) return;
+    moving.current = chair;
     setTimeout(() => {
-      restless.current = false;
+      moving.current = null;
     }, MOVES_UP_MS);
     onToggle(uid);
   };
@@ -196,7 +196,7 @@ function Chairs({
       <View style={styles.chairs}>
         {CHAIRS.map((chair) => {
           const friend = friends.find(({ uid }) => uid === chosen[chair]);
-          return <Chair key={chair} friend={friend} onPress={stand} />;
+          return <Chair key={chair} friend={friend} onPress={(uid) => stand(chair, uid)} />;
         })}
       </View>
       {advice || low ? null : (

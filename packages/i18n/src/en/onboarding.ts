@@ -33,6 +33,8 @@ export const onboarding = {
   },
   /** The parts of a keeper. Seen as pictures; the words are for ears. */
   look: {
+    /** For screen readers: the row of tabs for everything that follows. */
+    all: 'What you look like',
     parts: {
       body: 'Size',
       skin: 'Skin',

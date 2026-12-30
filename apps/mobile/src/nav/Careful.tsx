@@ -2,6 +2,7 @@ import { Component, Fragment } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { services } from '../services/index.ts';
 import { Button, Page, SPACE, useText, Wick, Words } from '../ui/index.ts';
+import { setUpAgain, usePhoneTrouble } from './phone-trouble.ts';
 import { codeOf, remember } from './stumbles.ts';
 
 /** Below this height the flame is smaller, so that both ways out and the words are there without scrolling. */
@@ -54,6 +55,7 @@ export function Tripped({
 }) {
   const t = useText();
   const { height } = useWindowDimensions();
+  const trouble = usePhoneTrouble(unsure);
   return (
     <Page
       ground="paper"
@@ -78,6 +80,16 @@ export function Tripped({
               testID="tripped-home"
             />
           ) : null}
+          {trouble === 'shut' ? (
+            <Button
+              label={t('common.phone.setUp')}
+              icon="phone"
+              kind="quiet"
+              wide
+              onPress={() => void setUpAgain(t('common.phone.setUpWhy'))}
+              testID="tripped-set-up"
+            />
+          ) : null}
         </>
       }
     >
@@ -87,6 +99,7 @@ export function Tripped({
           {t('shell.tripped.title')}
         </Words>
         {unsure ? null : <Words align="center">{t('shell.tripped.text')}</Words>}
+        {trouble ? <Words align="center">{t(`common.phone.${trouble}`)}</Words> : null}
         <Words kind="label" color="soft" align="center" selectable testID="tripped-code">
           {t('shell.tripped.code', { code })}
         </Words>

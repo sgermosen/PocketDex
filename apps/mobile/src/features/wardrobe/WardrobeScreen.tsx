@@ -217,8 +217,7 @@ export function WardrobeScreen() {
     const look = slot === beside?.slot || slot === open ? undefined : content.cosmeticById.get(worn[slot] ?? '');
     return look ? [look] : [];
   });
-  // a tablet has room for all eight, if each of them is a little smaller
-  const drawer = bigButtons ? TOUCH + 8 : width < WIDE ? TOUCH : TOUCH - 4;
+  const drawer = bigButtons ? TOUCH + 8 : TOUCH;
   const plate = bigButtons ? 88 : 76;
   const drawn = width < WIDE ? 1 : 1.6;
   /** What the keeper has taken off for a moment to look at itself. */

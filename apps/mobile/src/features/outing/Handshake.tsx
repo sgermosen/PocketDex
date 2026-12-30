@@ -27,6 +27,8 @@ import {
   useText,
   useTheme,
 } from '../../ui/index.ts';
+import { ECLIPSE_SIGN } from '../globe/Edges.tsx';
+import { useSleepyBattery } from '../globe/use-sleepy-battery.ts';
 import type { Spot } from './LightRun.tsx';
 import { LightRun } from './LightRun.tsx';
 
@@ -36,7 +38,7 @@ const BEATS = 3;
 const AWAKE_MS = 2_100;
 const WEEK = 7 * DAY;
 const WEATHER = 'tip:weather';
-/** The week in which the evening had to be said instead. Only on this phone. */
+/** The week in which the evening or the battery had to be said instead. Only on this phone. */
 const WEATHER_LATER = 'outing.weather';
 /** The light of one thumb waits here for the other one. */
 const HALF_WAY = 0.42;
@@ -60,6 +62,8 @@ export function HandshakeScreen() {
   const sun = useDusk(useGame((g) => g.player.safety.outingMinutes) + BALANCE.limits.wayHomeMinutes);
   const evening = useGame((g) => wayOf(g.player)) === 'stroll' ? 'light' : sun;
 
+  const sleepyBattery = useSleepyBattery();
+
   const [held, setHeld] = useState<Record<Thumb, boolean>>({ big: false, small: false });
   const [places, setPlaces] = useState<Partial<Record<Thumb, Spot>>>({});
   const [beats, setBeats] = useState(0);
@@ -80,7 +84,7 @@ export function HandshakeScreen() {
 
   // not a dependency of the heartbeats: they must not begin again because a minute has passed
   const unasked = useRef(false);
-  unasked.current = askWeather && evening !== 'light';
+  unasked.current = askWeather && (evening !== 'light' || sleepyBattery);
   const setOut = useCallback((together: boolean): void => {
     const { run, player } = useGame.getState();
     const start = run({ type: 'outing.start', together });
@@ -90,7 +94,7 @@ export function HandshakeScreen() {
       return setRefused(start.error);
     }
     const thisWeek = weekOf(services.clock.now());
-    // also when the evening had to be said instead: a missing flag would tell the server when the sun goes down here
+    // also when something else had to be said instead: a missing flag would tell the server when the sun goes down here
     if (player.flags[WEATHER] !== thisWeek) run({ type: 'flag', key: WEATHER, value: thisWeek });
     void (unasked.current ? services.local.set(WEATHER_LATER, thisWeek) : services.local.remove(WEATHER_LATER));
     services.audio.play('wick-wakes');
@@ -147,7 +151,14 @@ export function HandshakeScreen() {
   const narrow = width < 360 || fontScale > 1.2;
   const crowded = useCrowded();
   const forGrownUp =
-    evening !== 'light' ? t(`outing.handshake.evening.${evening}`) : askWeather ? t('outing.handshake.weather') : null;
+    evening !== 'light'
+      ? t(`outing.handshake.evening.${evening}`)
+      : sleepyBattery
+        ? // a hint and no ban: short walks are fine
+          t('home.trouble.battery')
+        : askWeather
+          ? t('outing.handshake.weather')
+          : null;
   const roomy = Math.min(1, Math.max(0.78, Math.min(width / 390, height / 760)));
   const reach = (thumb: Thumb): number =>
     awake === 'together' ? 1 : !held[thumb] ? 0 : both ? HALF_WAY + ((1 - HALF_WAY) * beats) / BEATS : HALF_WAY;
@@ -188,7 +199,7 @@ export function HandshakeScreen() {
             who="wick"
             face={awake ? 'laughing' : refused ? 'calm' : both ? 'happy' : 'calm'}
             text={line}
-            {...(narrow ? { title: <View />, size: 60 } : {})}
+            {...(refused === 'eclipse' ? { title: ECLIPSE_SIGN } : narrow ? { title: <View />, size: 60 } : {})}
           />
         </View>
       </View>

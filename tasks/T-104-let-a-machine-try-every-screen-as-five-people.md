@@ -90,13 +90,13 @@ What works, tried in a small folder: `e2e/playwright.config.ts` still knows the 
 **Works**
 - `e2e/support/everybody.ts` knows every screen with its parameters (a new `ScreenId` without a line does not compile), `e2e/everybody.spec.ts` has the persons: large letters (en, es), calm (switch, phone), one hand, ears only, without
   colours, a quick finger in four parts, a folded phone. `npm run e2e -- everybody -g garden` shows one screen as all of them, `-g "ears only"` one of them everywhere. Pictures and ear texts: `.shots/everybody/`
-- Each test is one start of the app, one to three minutes here: about twenty minutes one after the other, so the twelve machines of `ci.yml` share them. That is more than the six minutes that the task wanted; the quick finger alone needs eight
+- Each test is one start of the app, one to three minutes here: about twenty minutes one after the other, so the twelve machines of `ci.yml` share them. That is more than the six minutes that the task wanted; the quick finger alone needs eight minutes
 - `g.letters(2)` makes **all** letters of the browser larger, because `ui/text/letters.ts` changes what `useWindowDimensions().fontScale` says
 - `flashes.test.ts` reads every `withRepeat`, `gestures.test.ts` asks for the way without a gesture of every file that listens to one, `torn.test.ts` and `same-place.test.ts` check what is new in the kit
 - What was repaired stands in the journal, page 2026-12-30-a. All pictures of large letters, the grey ones and the ear texts were gone through; the 3D stage was read in calm mode (scenes, rig, effects)
 
 **Missing**
-- `WAITS` in `everybody.spec.ts` names what was found in screens that somebody is building: T-030, T-033, T-045, T-063. The test is green with it. Whoever repairs one of them deletes its line
+- `WAITS` in `everybody.spec.ts` names what was found in screens that somebody is building: T-030, T-033, T-063. The test is green with it. Whoever repairs one of them deletes its line
 - In calm mode the camera still glides and a creature still hops as quickly as without it, in `stage/scenes/use-shot.ts` and `stage/actors/Body.tsx`: the wish stands in T-042, whose files they are
 - No real phone has shown `ui/text/whole.native.ts` yet (a long word in large letters): look at *settings* and *credits* with the largest letters of the system (T-099)
 - `npm run check` as a whole

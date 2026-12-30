@@ -130,7 +130,7 @@ export async function withoutNotes(game: Game): Promise<void> {
 export async function shoot(
   game: Game,
   number: number,
-  { fingers, still = 700 }: { fingers?: Finger[]; still?: number } = {},
+  { fingers, still = 700, pose }: { fingers?: Finger[]; still?: number; pose?: () => Promise<unknown> } = {},
 ): Promise<void> {
   const { store, shape } = shapeNow();
   await withoutTools(game);
@@ -138,6 +138,8 @@ export async function shoot(
   for (const language of LANGUAGES) {
     await game.do((g, locale) => g.stores.device.getState().change({ locale }), language);
     await game.settled(still);
+    // "and now smile"
+    await pose?.();
     const picture = address(await game.page.screenshot({ timeout: 180_000 }));
     const table = await game.page.context().newPage();
     write(

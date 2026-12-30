@@ -108,6 +108,12 @@ export function GlobeScreen() {
     const timer = setTimeout(batterySaid, NOTE_MS);
     return () => clearTimeout(timer);
   }, [saysBattery, batterySaid]);
+  // plugged in while it was being said: a loose cable shall not bring it back again and again
+  const saidBattery = useRef(false);
+  useEffect(() => {
+    if (saidBattery.current && !sleepyBattery) batterySaid();
+    saidBattery.current = saysBattery;
+  }, [saysBattery, sleepyBattery, batterySaid]);
   /** Nobody can walk like this: the panel offers a way out. */
   const stuck = trouble === 'denied' || trouble === 'noMap' || trouble === 'asking';
   const species = creature ? content.speciesById.get(creature.item.spawn.speciesId) : undefined;

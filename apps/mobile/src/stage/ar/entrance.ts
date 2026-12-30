@@ -1,14 +1,16 @@
 /**
- * Everything that is asked before the camera opens, in its order. This is the only place that knows whether the real room may open now: what
- * the pause on the day of an eclipse needs (docs/legal/SAFETY_CONCEPT.md, section 4) will be one more line in `enter`.
+ * Everything that is asked before the camera opens, in its order. This is the only place that knows whether the real room may open now. On the
+ * day of an eclipse it stays closed: docs/legal/SAFETY_CONCEPT.md, section 4.
  */
 import type { Permission } from '../../contracts/services.ts';
 
 export interface EntranceTools {
+  /** The moon covers the sun: nobody shall hold up a phone and look past it. */
+  sunIsCovered(): boolean;
   /** What the feet do. calm = everybody has stood still for some seconds. */
   feet(): { calm: boolean; tooFast: boolean };
   /** One small line that says why not now. */
-  note(why: 'stand' | 'fast' | 'broken'): void;
+  note(why: 'eclipse' | 'stand' | 'fast' | 'broken'): void;
   camera: { status(): Promise<Permission>; request(): Promise<Permission> };
   /** Why we would like to look through the camera. There is no "no" here: the phone asks right afterwards, and it takes the answer. */
   explainCamera(): Promise<void>;
@@ -29,6 +31,13 @@ export interface EntranceTools {
 }
 
 export function createEntrance(tools: EntranceTools) {
+  /** Asked before everything else, and once more at the end: it may begin while somebody reads. */
+  function pause(): boolean {
+    const covered = tools.sunIsCovered();
+    if (covered) tools.note('eclipse');
+    return covered;
+  }
+
   function standing(): boolean {
     const { calm, tooFast } = tools.feet();
     if (tooFast) tools.note('fast');
@@ -60,12 +69,12 @@ export function createEntrance(tools: EntranceTools) {
   return {
     /** true = the camera may open now. Asked every time: a yes of yesterday does not see the stairs of today. */
     async enter(): Promise<boolean> {
-      if (!standing()) return false;
+      if (pause() || !standing()) return false;
       if (!(await camera())) return false;
       if (!(await google())) return false;
       if (!(await tools.safety())) return false;
       // reading takes a while, and children read while they walk
-      return standing();
+      return !pause() && standing();
     },
   };
 }
