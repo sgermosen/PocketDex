@@ -33,6 +33,7 @@ export const trade = {
   until: 'En la mesa hasta el {day}.',
   answer: 'Elegir a alguien',
   nod: 'Digo que sí',
+  sign: 'Decir sí o\u00a0no',
   notThisTime: 'Esta vez no',
   honest: {
     title: '¿Les gusta a los dos?',

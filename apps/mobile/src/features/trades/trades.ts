@@ -1,25 +1,35 @@
 /** Whose turn it is at a table where two people trade, and who may lie on it. Nothing here knows React. */
-import type { Creature, GameContent, PlayerState, SafetySettings, TradeInfo } from '@game/core';
+import type { Creature, GameContent, MemberInfo, PlayerState, SafetySettings, TradeInfo } from '@game/core';
 import { canTrade, tradesWith } from '@game/core';
 import type { Person } from '../../state/people-of.ts';
 
-/** wait = the other one is next; grownUp = both have nodded; over = done, taken back or gone to sleep. */
-export type Turn = 'answer' | 'nod' | 'wait' | 'grownUp' | 'over';
+/**
+ * wait = the other one is next. After both have nodded: sign = this grown-up says yes or no for the child on the other side,
+ * grownUp = somebody else does. over = done, taken back or gone to sleep.
+ */
+export type Turn = 'answer' | 'nod' | 'wait' | 'sign' | 'grownUp' | 'over';
 
 /** One side of the table. The one who was asked has shown nobody yet. */
 export type Side = TradeInfo['to'];
 export const sidesOf = ({ from, to }: TradeInfo, me: string): { mine: Side; other: Side } =>
   from.playerId === me ? { mine: from, other: to } : { mine: to, other: from };
 
-/** What this player can do next. */
-export function myTurn(trade: TradeInfo, me: string): Turn {
+const NOBODY: ReadonlySet<string> = new Set();
+/** For whom this player says yes or no: the children at the table of a grown-up. A child signs for nobody. */
+export function kidsOf(members: readonly Pick<MemberInfo, 'playerId' | 'role'>[], me: string): ReadonlySet<string> {
+  if (!members.some(({ playerId, role }) => playerId === me && role === 'adult')) return NOBODY;
+  return new Set(members.filter(({ role }) => role === 'kid').map(({ playerId }) => playerId));
+}
+
+/** What this player can do next. kids = those for whom it signs. */
+export function myTurn(trade: TradeInfo, me: string, kids = NOBODY): Turn {
   switch (trade.status) {
     case 'open':
       return trade.to.playerId === me ? 'answer' : 'wait';
     case 'answered':
       return sidesOf(trade, me).mine.confirmed ? 'wait' : 'nod';
     case 'waitingParent':
-      return 'grownUp';
+      return kids.has(sidesOf(trade, me).other.playerId) ? 'sign' : 'grownUp';
     default:
       return 'over';
   }
@@ -82,13 +92,18 @@ export interface Tables {
   running: TradeInfo[];
   over: TradeInfo[];
 }
+const PILE = {
+  answer: 'mine',
+  nod: 'mine',
+  sign: 'mine',
+  wait: 'running',
+  grownUp: 'running',
+  over: 'over',
+} as const satisfies Record<Turn, keyof Tables>;
 /** The server sends the newest first, and that order stays. */
-export function sortTrades(trades: readonly TradeInfo[], me: string): Tables {
+export function sortTrades(trades: readonly TradeInfo[], me: string, kids = NOBODY): Tables {
   const tables: Tables = { mine: [], running: [], over: [] };
-  for (const trade of trades) {
-    const turn = myTurn(trade, me);
-    tables[turn === 'over' ? 'over' : turn === 'answer' || turn === 'nod' ? 'mine' : 'running'].push(trade);
-  }
+  for (const trade of trades) tables[PILE[myTurn(trade, me, kids)]].push(trade);
   return tables;
 }
 

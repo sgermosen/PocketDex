@@ -66,6 +66,7 @@ test('a grandmother with the largest letters', async ({ game: mum, anotherPhone 
   const browser = await mum.page.context().newPage();
   const confirmed = browser.waitForResponse((reply) => reply.url().endsWith('/v1/auth/verify-email') && reply.ok());
   await browser.goto(letter);
+  await browser.getByRole('button', { name: 'This is my address' }).click();
   await confirmed;
   await browser.close();
   await touch(mum, 'pairing-opened');

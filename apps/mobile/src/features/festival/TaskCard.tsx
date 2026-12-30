@@ -8,11 +8,11 @@ export interface TaskCardProps {
   task: Task;
   /** Its presents are on their way to the top. They leave their room behind, so that nothing moves under the finger. */
   leaving: boolean;
-  onFetch: () => void;
+  onCollect: () => void;
 }
 
 /** The task that was chosen on the path: what there is to do, how far it is, and what it brings. A full one is collected with a touch. */
-export function TaskCard({ task, leaving, onFetch }: TaskCardProps) {
+export function TaskCard({ task, leaving, onCollect }: TaskCardProps) {
   const t = useText();
   const content = useGame((g) => g.content);
   const album = useGame((g) => g.player.album);
@@ -35,7 +35,7 @@ export function TaskCard({ task, leaving, onFetch }: TaskCardProps) {
     return (
       <Card
         look="felt"
-        onPress={onFetch}
+        onPress={onCollect}
         label={inSentences([quest.title, t('common.button.done'), ...presents, t('quests.collect')])}
         style={styles.card}
         testID={`card-${quest.id}`}
@@ -44,7 +44,7 @@ export function TaskCard({ task, leaving, onFetch }: TaskCardProps) {
         {rewards}
       </Card>
     );
-  const done = status === 'fetched';
+  const done = status === 'collected';
   return (
     <Heard
       text={inSentences([

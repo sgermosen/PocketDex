@@ -43,7 +43,7 @@ export interface PosterProps {
   /** A present is being collected right now: the gate waits until everybody can look at it. */
   busy?: boolean;
   onChoose?: (id: string) => void;
-  onFetch?: (id: string) => void;
+  onCollect?: (id: string) => void;
   /** Gives a part of the poster a name, so that the eye can be led there. */
   place?: (name: string) => Ref<ComponentRef<typeof View>>;
 }
@@ -59,7 +59,7 @@ export function Poster({
   chosen = null,
   busy = false,
   onChoose,
-  onFetch,
+  onCollect,
   place,
 }: PosterProps) {
   const t = useText();
@@ -121,7 +121,7 @@ export function Poster({
               />
               <View ref={place?.(CARD)} collapsable={false}>
                 {chosen ? (
-                  <TaskCard task={chosen} leaving={busy} onFetch={() => onFetch?.(chosen.quest.id)} />
+                  <TaskCard task={chosen} leaving={busy} onCollect={() => onCollect?.(chosen.quest.id)} />
                 ) : (
                   <Speaker face="happy" text={t('festival.allDone')} />
                 )}

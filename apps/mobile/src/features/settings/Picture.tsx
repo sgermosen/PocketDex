@@ -12,6 +12,7 @@ import {
   mix,
   SHADOW,
   Tag,
+  useCrowded,
   useText,
   useTheme,
   vinyl,
@@ -42,6 +43,7 @@ export interface PictureProps {
 export function Picture({ index, label, front, size }: PictureProps) {
   const t = useText();
   const { calm } = useTheme();
+  const crowded = useCrowded();
   const { nickname, avatar } = useGame((g) => g.player.profile);
   const { main, beside } = sceneOf(index);
   const colour = COLOURS[index % COLOURS.length]!;
@@ -75,9 +77,9 @@ export function Picture({ index, label, front, size }: PictureProps) {
           <Icon name={main} size={size * 0.64} />
         ) : (
           <>
-            <KeeperMedallion avatar={avatar} size={size * 0.68} label="" />
-            <View style={styles.name}>
-              <Tag label={name} strong colour={colour} />
+            <KeeperMedallion avatar={avatar} size={size * (crowded ? 0.56 : 0.68)} label="" />
+            <View style={[styles.name, { maxWidth: size }]} testID="name-badge">
+              <Tag label={name} strong colour={colour} lines={2} />
             </View>
           </>
         )}
@@ -114,7 +116,7 @@ function Beside({ icon, above, size, colour }: { icon: IconName; above: boolean;
 const styles = StyleSheet.create({
   patch: { ...StyleSheet.absoluteFill, borderWidth: 3, borderStyle: 'dashed' },
   middle: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  // like a badge that is pinned to a jacket
+  // like a badge that is pinned to a jacket. It never gets wider than the patch: beside it are the flame and the loudspeaker
   name: { marginTop: -14 },
   beside: {
     position: 'absolute',

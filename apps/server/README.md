@@ -208,6 +208,7 @@ without a restart. Without a folder the list is empty and the app plays with wha
   payment sheet was closed, never while the store still decides. A late receipt is honoured all the same.
 - An order is delivered and finished by whatever comes first, the receipt of the phone or Google's own message, and the job `orders` repeats
   what fails. So the phone may hear from Google that its purchase is finished already: once our server says `granted`, that is no error.
+  After `receiptUsed` never finish the purchase: somebody may have paid twice, and Google gives only the money of an unfinished one back.
 - An address that nobody confirms is forgotten 14 days after the last letter, and the family with it when nobody else is there. Then this phone
   hears `session` (401), like after a logout from afar.
 - While a player is paused, everything answers `suspended` except the account itself: `GET /v1/me` says it in a field, and export, deletion

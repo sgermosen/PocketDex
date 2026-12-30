@@ -24,10 +24,10 @@ import { useNotesBelow } from '../../ui/shell/toasts.ts';
 import { NextStep } from './NextStep.tsx';
 import { CARD, GATE_PLACE, Poster } from './Poster.tsx';
 import type { Poster as PosterOf } from './poster.ts';
-import { allFetched, cardOf, coloursOf, postersOf, stepOf } from './poster.ts';
+import { allCollected, cardOf, coloursOf, postersOf, stepOf } from './poster.ts';
 import { printFor } from './prints/index.ts';
 import { Unrolled } from './Unrolled.tsx';
-import { useFetching } from './use-fetching.ts';
+import { useCollecting } from './use-collecting.ts';
 import { useWelcome } from './use-welcome.ts';
 import { Wall } from './Wall.tsx';
 
@@ -63,13 +63,14 @@ export function PosterOnWall({ event, poster, several, onTurn }: PosterOnWallPro
   const { above, below, scrolls } = useEdges();
   /** Whoever has touched a task wants to see it, until a present changes the path. */
   const [wish, setWish] = useState<string | null>(null);
-  const { fetched, fetch } = useFetching(() => void show(eyesOn(event.id)));
-  const open = fetched ?? wish;
+  const collecting = useCollecting(() => void show(eyesOn(event.id)));
+  const { collected } = collecting;
+  const open = collected ?? wish;
   const chosen = poster ? (poster.tasks.find(({ quest }) => quest.id === open) ?? cardOf(poster)) : null;
   const step = poster ? stepOf(poster, chosen?.quest.id) : WALK;
   const collect = (id: string): void => {
     setWish(null);
-    fetch(id);
+    collecting.collect(id);
     void show(CARD);
   };
   const choose = (id: string): void => {
@@ -80,7 +81,7 @@ export function PosterOnWall({ event, poster, several, onTurn }: PosterOnWallPro
     event,
     poster,
     tints: [inks.key, inks.second, inks.third, look.accent, look.sky[1]],
-    waits: step.do === 'fetch',
+    waits: step.do === 'collect',
     onWaits: () => void show(CARD),
   });
 
@@ -135,9 +136,9 @@ export function PosterOnWall({ event, poster, several, onTurn }: PosterOnWallPro
                   width={sheet}
                   {...(poster ? { poster } : {})}
                   chosen={chosen}
-                  busy={fetched !== null}
+                  busy={collected !== null}
                   onChoose={choose}
-                  onFetch={collect}
+                  onCollect={collect}
                   place={guide.card}
                 />
               </Unrolled>
@@ -150,7 +151,7 @@ export function PosterOnWall({ event, poster, several, onTurn }: PosterOnWallPro
           style={[styles.footer, { paddingBottom: bottom }]}
           onLayout={({ nativeEvent }) => setFooter(Math.ceil(nativeEvent.layout.height))}
         >
-          <NextStep step={step} busy={fetched !== null} onFetch={collect} />
+          <NextStep step={step} busy={collected !== null} onCollect={collect} />
         </View>
       </Wall>
     </ThemeProvider>
@@ -162,8 +163,8 @@ function eyesOn(id: string): string | undefined {
   const { player, content } = useGame.getState();
   const poster = postersOf(player, content).now.find(({ event }) => event.id === id);
   if (!poster) return undefined;
-  if (stepOf(poster).do === 'fetch') return CARD;
-  return allFetched(poster) ? (poster.legend ? GATE_PLACE : CARD) : undefined;
+  if (stepOf(poster).do === 'collect') return CARD;
+  return allCollected(poster) ? (poster.legend ? GATE_PLACE : CARD) : undefined;
 }
 
 const styles = StyleSheet.create({

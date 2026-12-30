@@ -32,11 +32,13 @@ export function ChildrensPrivacy({ blocks, onDocument, onLink, forGrownUps }: Ch
   return (
     <>
       {low ? null : <LegalText blocks={hello} onDocument={onDocument} onLink={onLink} />}
-      <Swiper onCard={turn} edge={0}>
-        {told.map((one, i) => (
-          <Sentence key={i} told={one} index={i} front={i === front} />
-        ))}
-      </Swiper>
+      <View style={styles.cards}>
+        <Swiper onCard={turn} edge={SPACE.large}>
+          {told.map((one, i) => (
+            <Sentence key={i} told={one} index={i} front={i === front} />
+          ))}
+        </Swiper>
+      </View>
       {forGrownUps}
       <LegalText blocks={under} onDocument={onDocument} onLink={onLink} />
     </>
@@ -80,8 +82,10 @@ function Sentence({ told: { label, sentence }, index, front }: { told: Told; ind
 }
 
 const styles = StyleSheet.create({
+  // as wide as the screen: the cards cut off what lies outside of them, also the shadow of a bubble
+  cards: { marginHorizontal: -SPACE.normal },
   // the picture stays where it is, however long the sentence below it: all of them are as high as the longest
-  card: { flexGrow: 1, paddingHorizontal: SPACE.small, paddingBottom: SPACE.small },
+  card: { flexGrow: 1, paddingBottom: SPACE.small },
   show: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly' },
   mirrored: { flexDirection: 'row-reverse' },
 });

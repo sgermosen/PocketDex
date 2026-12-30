@@ -265,7 +265,8 @@ test('every text is there in both languages, and whoever comes back finds the li
     await openText(game, id);
     const page = at(game, `text-${id}`);
     for (const language of ['es', 'en'] as const) {
-      await page.getByTestId(`read-in-${language}`).click();
+      // a quick finger touches twice, and where one language was there is the other one now
+      await page.getByTestId(`read-in-${language}`).dblclick();
       await expect(page.getByRole('heading').first()).toHaveText(titleOf(id, language));
     }
     await leave(game, `text-${id}`);
@@ -403,12 +404,25 @@ test('the thank you needs no network, and every part tells who made it and what 
 
 test('letters twice as large as usual: nothing is cut on the smallest phone', async ({ game }) => {
   await game.open({ age: 'adult', size: 'small', letters: 2 });
+  // the longest of all names, in both languages
+  await game.do((g) =>
+    g.stores.game.getState().run({ type: 'profile.update', patch: { nickname: 'Wandering Mushroom' } }),
+  );
   await openSettings(game);
   await game.picture('large-letters');
   await at(game, 'language-es').scrollIntoViewIfNeeded();
   await game.picture('large-letters-below');
   await openText(game, 'privacy-for-children');
   await game.picture('large-letters-pictures');
+  for (const letters of [2, 1]) {
+    await game.do((g, times) => g.letters(times), letters);
+    await game.settled(300);
+    const badge = (await at(game, 'name-badge').boundingBox())!;
+    const voice = (await at(game, 'hear-0').boundingBox())!;
+    expect(badge.x + badge.width, 'the name ends before the loudspeaker').toBeLessThanOrEqual(voice.x);
+  }
+  await game.picture('long-name');
+  await game.do((g) => g.letters(2));
   await game.do((g) => g.nav.push('credits'));
   await game.at('credits');
   await game.picture('large-letters-credits');

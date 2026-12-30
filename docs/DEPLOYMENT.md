@@ -344,6 +344,14 @@ They also deliver what somebody has paid when the phone is gone a second later. 
 
 Staging gets its own topic: Google can send the messages of licence testers somewhere else, on the same page.
 
+**Do they arrive?** Nobody notices when they do not: phones bring their receipts anyway. So send the test notification again as soon as the server runs (section 6), and look:
+
+```bash
+sh infra/stack.sh production logs server-1 server-2 | grep -e store/google -e 'notification refused'
+```
+
+`"status":200` is good. Otherwise the line `store notification refused` says what does not fit, for example `token is for another audience`.
+
 ### 3.5 Keys that you make yourself
 
 **Outside the project folder**, so that Git and the app builders never see them:
@@ -519,6 +527,7 @@ A product ID can never be changed or used again, not even after deleting it. Cop
 
 **Test it with a real phone, on staging** (`STORE_PROVIDERS=apple,google`): buy one of each kind, buy a second time for another child, buy with the family limit reached,
 ask for a refund. After the refund the thing disappears from the account.
+At Google also pay once with _Slow test card, approves after a few minutes_ and close the app at once: the thing has to arrive without the phone, by Google's message alone (3.4).
 
 ## 6. Production
 

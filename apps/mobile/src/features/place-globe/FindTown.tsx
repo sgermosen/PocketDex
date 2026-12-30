@@ -8,6 +8,7 @@ import { loadTowns } from '../../services/towns/index.ts';
 import { watchForeground } from '../../state/foreground.ts';
 import { useDevice } from '../../state/index.ts';
 import { Button, Card, colours, Icon, Row, Rows, SPACE, TextField, useText, Words } from '../../ui/index.ts';
+import { OverTheStreets } from './OverTheStreets.tsx';
 import { Leaf, useRoomFor } from './parts.tsx';
 
 export interface FindTownProps {
@@ -20,7 +21,7 @@ export interface FindTownProps {
 
 export function FindTown({ because, onChosen, onAllowed }: FindTownProps) {
   const t = useText();
-  const { high } = useRoomFor();
+  const { low, high } = useRoomFor();
   const locale = useDevice((d) => d.locale);
   const [list, setList] = useState<TownList | null>(null);
   // what somebody types here is a hint about a home: it stays in this component and goes with it
@@ -54,8 +55,6 @@ export function FindTown({ because, onChosen, onAllowed }: FindTownProps) {
   return (
     <Leaf
       title={t('placeGlobe.town.title')}
-      // on a phone the room is needed for the towns: the keys take half of it
-      {...(high ? { icon: 'live-map' as const } : {})}
       {...(because === 'denied'
         ? { heading: t('placeGlobe.town.denied'), text: t('placeGlobe.town.deniedText') }
         : because === 'lost'
@@ -110,6 +109,12 @@ export function FindTown({ because, onChosen, onAllowed }: FindTownProps) {
           testID="place-settings"
         />
       ) : null}
+      {towns.length || nothing ? null : (
+        // the towns take its place, and below the keys of the phone nobody misses it
+        <View style={styles.picture}>
+          <OverTheStreets width={high ? 440 : low ? 190 : 280} />
+        </View>
+      )}
     </Leaf>
   );
 }
@@ -117,4 +122,5 @@ export function FindTown({ because, onChosen, onAllowed }: FindTownProps) {
 const styles = StyleSheet.create({
   nothing: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.medium },
   words: { flex: 1, gap: SPACE.tiny },
+  picture: { alignItems: 'center', paddingTop: SPACE.normal },
 });

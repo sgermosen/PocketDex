@@ -13,15 +13,15 @@ const TWICE_MS = 400;
  * Collects the present of one task: one touch, one task.
  * @param after The moment is over, the next one may show itself.
  */
-export function useFetching(after: () => void) {
+export function useCollecting(after: () => void) {
   const t = useText();
   /** The task whose present was collected just now. */
-  const [fetched, setFetched] = useState<string | null>(null);
+  const [collected, setCollected] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(
     () => () => {
       clearTimeout(timer.current);
-      setFetched(null);
+      setCollected(null);
     },
     [],
   );
@@ -35,7 +35,7 @@ export function useFetching(after: () => void) {
   }
 
   const touched = useRef(false);
-  function fetch(id: string): void {
+  function collect(id: string): void {
     if (touched.current) return;
     touched.current = true;
     setTimeout(() => {
@@ -45,13 +45,13 @@ export function useFetching(after: () => void) {
     // the festival has ended while the poster was open. What was full has arrived by itself, and the poster shows the new day already
     if (!result.ok) return feel.softNo();
     tell(result.events);
-    setFetched(id);
+    setCollected(id);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      setFetched(null);
+      setCollected(null);
       after();
     }, MOMENT_MS);
   }
 
-  return { fetched, fetch };
+  return { collected, collect };
 }

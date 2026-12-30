@@ -85,7 +85,7 @@ export const settings = {
     mapText: 'Dibujan las calles y los parques de todo el mundo.',
     lens: 'La lupa mágica',
     towns: 'La lista de ciudades',
-    townsText: 'Ciudades: una selección de GeoNames, algunas con otra grafía, CC BY 4.0',
+    townsText: 'Ciudades: una selección de GeoNames, algunas con otra grafía, CC\u00A0BY\u00A04.0',
     townsLicence: 'Lo que cualquiera puede hacer con la lista de ciudades.',
     letters: 'Las letras',
     lettersText: '{fonts}, libres para todo el mundo.',

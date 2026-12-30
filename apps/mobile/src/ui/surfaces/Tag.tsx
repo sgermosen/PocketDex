@@ -13,10 +13,12 @@ export interface TagProps {
   colour?: string;
   /** strong = vinyl, soft = felt. */
   strong?: boolean;
+  /** More than one: where there is little room a long name breaks, instead of getting small. */
+  lines?: number;
 }
 
 /** Small label of felt: element, "new", number of friends. */
-export function Tag({ label, icon, colour, strong = false }: TagProps) {
+export function Tag({ label, icon, colour, strong = false, lines = 1 }: TagProps) {
   const { realm } = useTheme();
   const base = colour ?? realm.accent;
   const toy = vinyl(base);
@@ -24,13 +26,20 @@ export function Tag({ label, icon, colour, strong = false }: TagProps) {
     <View
       style={[
         styles.tag,
+        lines > 1 && styles.several,
         strong
           ? { backgroundColor: toy.face, borderColor: toy.rim, boxShadow: `inset 0px 2px 0px ${toy.light}` }
           : { backgroundColor: mix(base, colours.paperLight, 0.78), borderColor: mix(base, colours.paper, 0.35) },
       ]}
     >
       {icon ? <Icon name={icon} size={20} color={strong ? toy.on : colours.ink} /> : null}
-      <Words kind="label" lines={1} color={strong ? toy.on : colours.ink} style={styles.label}>
+      <Words
+        kind="label"
+        lines={lines}
+        align={lines > 1 ? 'center' : 'left'}
+        color={strong ? toy.on : colours.ink}
+        style={styles.label}
+      >
         {label}
       </Words>
     </View>
@@ -48,5 +57,6 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     borderWidth: 2,
   },
+  several: { paddingVertical: SPACE.tiny },
   label: { flexShrink: 1 },
 });

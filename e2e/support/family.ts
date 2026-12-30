@@ -124,11 +124,14 @@ export async function befriendOnServer(game: Game): Promise<Creature> {
   const { creatures } = await run({ type: 'purify.seal', quality: 1 });
   // a new friend sits down in the team by itself, and nobody from the team can be traded
   await run({ type: 'creature.team', uids: [] });
-  await game.do((g) => g.stores.game.getState().syncNow());
-  // what the game says about it hangs over the next pages, one note after the other with a breath in between
+  await game.do(async (g) => {
+    await g.stores.game.getState().syncNow();
+    g.nav.reset('globe');
+  });
+  // the praise waits until the meeting is over: one note after the other, with a breath in between. It would hang over the next page
   const notes = game.page.getByTestId('toast');
   await expect(async () => {
-    for (let look = 0; look < 4; look++) {
+    for (let look = 0; look < 10; look++) {
       expect(await notes.count()).toBe(0);
       await game.page.waitForTimeout(120);
     }

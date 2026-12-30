@@ -109,14 +109,14 @@ export const LINK_TEXTS: Record<'en' | 'es', LinkTexts> = {
       label: 'Email address',
       button: 'Send the letter',
       wrong: 'Please type the whole email address.',
-      slow: 'That was a bit often. If this address has an account, the newest letter still works. Otherwise please try again later.',
+      slow: 'That was a lot at once. If this address has an account, the newest letter still works. Otherwise please try again later.',
       sent: {
         title: 'Look into your mailbox',
         text: `If this address has an account, a letter is on its way. The link in it works for ${LEAVE_HOURS} hours.\n\nNothing there after some minutes? Look into the folder for unwanted mail, too. Or write to us from this address: ${supportEmail}`,
       },
       sure: {
         title: 'Delete your account?',
-        text: `This goes: your profile, your Brumigos, your album, your friends and this email address.\n\nIs there no other grown-up in your family? Then the profiles of the children go along. Otherwise the others keep everything, as long as one of them has confirmed the email address.\n\nWe do it in ${GRACE_DAYS} days. Until then you can change your mind.`,
+        text: `This goes away: your profile, your Brumigos, your album, your friends and this email address.\n\nIs there no other grown-up in your family? Then the profiles of the children go along. Otherwise the others keep everything, as long as one of them has confirmed the email address.\n\nReceipts of purchases stay, because the tax law wants it. They no longer lead to you.\n\nWe do it in ${GRACE_DAYS} days. Until then you can change your mind.`,
         keep: 'Keep my account',
         erase: 'Delete my account',
       },
@@ -137,7 +137,7 @@ export const LINK_TEXTS: Record<'en' | 'es', LinkTexts> = {
     weak: 'This password is too easy to guess. Please choose another one.',
     problem: 'That did not work. Please try again in a moment.',
     retry: 'Try again',
-    slow: 'That was a bit often. Please try again later.',
+    slow: 'That was a lot at once. Please try again later.',
   },
   // neutral Latin American Spanish with "tú", as in the game: docs/guides/TRANSLATE.md
   es: {
@@ -189,18 +189,18 @@ export const LINK_TEXTS: Record<'en' | 'es', LinkTexts> = {
     leave: {
       title: 'Borrar tu cuenta',
       intro:
-        'Escribe la dirección de correo de tu cuenta. Te enviamos un correo con un enlace. No se borra nada hasta que lo abras y lo digas.',
+        'Escribe la dirección de correo de tu cuenta. Te enviamos un correo con un enlace. No se borra nada hasta que lo abras y lo confirmes.',
       label: 'Dirección de correo',
       button: 'Enviar el correo',
       wrong: 'Escribe la dirección de correo completa.',
-      slow: 'Eso fue un poco seguido. Si esta dirección tiene una cuenta, el correo más nuevo todavía funciona. Si no, prueba otra vez más tarde.',
+      slow: 'Eso fue mucho a la vez. Si esta dirección tiene una cuenta, el correo más nuevo todavía funciona. Si no, prueba otra vez más tarde.',
       sent: {
         title: 'Mira en tu buzón',
         text: `Si esta dirección tiene una cuenta, ya va un correo en camino. Su enlace funciona durante ${LEAVE_HOURS} horas.\n\n¿No hay nada después de unos minutos? Mira también en el correo no deseado. O escríbenos desde esta dirección a ${supportEmail}`,
       },
       sure: {
         title: '¿Borrar tu cuenta?',
-        text: `Esto se va: tu perfil, tus Brumigos, tu álbum, tus amistades y esta dirección de correo.\n\n¿No hay otro adulto en tu familia? Entonces se van también los perfiles de los menores. Si lo hay, los demás lo conservan todo, siempre que uno de ellos haya confirmado su dirección de correo.\n\nLo hacemos dentro de ${GRACE_DAYS} días. Hasta entonces puedes cambiar de idea.`,
+        text: `Esto se va: tu perfil, tus Brumigos, tu álbum, tus amistades y esta dirección de correo.\n\n¿No hay otro adulto en tu familia? Entonces se van también los perfiles de los menores. Si lo hay, los demás lo conservan todo, siempre que uno de ellos haya confirmado su dirección de correo.\n\nLos recibos de compras se quedan, porque lo pide la ley fiscal. Ya no llevan a ti.\n\nLo hacemos dentro de ${GRACE_DAYS} días. Hasta entonces puedes cambiar de idea.`,
         keep: 'Conservar mi cuenta',
         erase: 'Borrar mi cuenta',
       },
@@ -221,7 +221,7 @@ export const LINK_TEXTS: Record<'en' | 'es', LinkTexts> = {
     weak: 'Esta contraseña es demasiado fácil de adivinar. Elige otra, por favor.',
     problem: 'Eso no funcionó. Prueba otra vez en un momento.',
     retry: 'Probar otra vez',
-    slow: 'Eso fue un poco seguido. Prueba otra vez más tarde.',
+    slow: 'Eso fue mucho a la vez. Prueba otra vez más tarde.',
   },
 };
 

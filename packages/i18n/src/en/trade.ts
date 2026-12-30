@@ -40,6 +40,8 @@ export const trade = {
   /** The big step on the table. */
   answer: 'Choose somebody',
   nod: 'Nod',
+  /** Only for a grown-up whose own child sits on the other side. It leads to the page with the question. */
+  sign: 'Say yes or\u00a0no',
   notThisTime: 'Not this time',
   /** Before the nod. {mine} and {theirs} are species. */
   honest: {

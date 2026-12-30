@@ -25,6 +25,8 @@ import { lineOf, sidesOf, sortTrades } from './trades.ts';
 
 export interface TradeListProps extends Pick<Loaded<unknown>, 'state' | 'error'> {
   me: string;
+  /** For whom this player says yes or no. */
+  kids: ReadonlySet<string>;
   trades: readonly TradeInfo[];
   faces: ReadonlyMap<string, AvatarLook>;
   again(): void;
@@ -33,10 +35,10 @@ export interface TradeListProps extends Pick<Loaded<unknown>, 'state' | 'error'>
 }
 
 /** Every table with somebody on it. The ones that ask something of this player come first, and nothing else says that somebody waits. */
-export function TradeList({ me, trades, faces, state, error, again, onOpen, onBegin }: TradeListProps) {
+export function TradeList({ me, kids, trades, faces, state, error, again, onOpen, onBegin }: TradeListProps) {
   const t = useText();
   const off = useGame((g) => g.player.safety.trading === 'off');
-  const { mine, running, over } = sortTrades(trades, me);
+  const { mine, running, over } = sortTrades(trades, me, kids);
   const free = !off && state === 'ready' && !mine.length && !running.length;
   return (
     <Page

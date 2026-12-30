@@ -10,7 +10,7 @@ import { ChooseFriend } from './ChooseFriend.tsx';
 import { refusal } from './refusal.ts';
 import { TradeList } from './TradeList.tsx';
 import { TradeTable } from './TradeTable.tsx';
-import { myTurn, onTables, sidesOf } from './trades.ts';
+import { kidsOf, myTurn, onTables, sidesOf } from './trades.ts';
 import { trading, useTrades } from './use-trades.ts';
 
 /** Two people lay a Brumigo each on a table, look at each other and nod. Nobody can be hurried, and nobody loves the wrong one away. */
@@ -50,6 +50,7 @@ function Tables({ me, first }: { me: string; first: string | null }) {
   const { value, state, error, again } = useTrades(open !== null);
   const away = useMemo(() => onTables(value, me), [value, me]);
   const family = useSession((s) => s.family);
+  const kids = useMemo(() => kidsOf(family?.members ?? [], me), [family, me]);
   const { friends } = useFriends();
   const faces = useMemo(
     () => new Map(peopleOf(family, me, friends).map(({ playerId, avatar }) => [playerId, avatar])),
@@ -95,6 +96,7 @@ function Tables({ me, first }: { me: string; first: string | null }) {
         key={trade.id}
         trade={trade}
         me={me}
+        kids={kids}
         face={faces.get(sidesOf(trade, me).other.playerId) ?? null}
         onChoose={() => setPlace({ at: 'answer', id: trade.id })}
         onBack={() => close(trade.id)}
@@ -113,6 +115,7 @@ function Tables({ me, first }: { me: string; first: string | null }) {
     return (
       <TradeList
         me={me}
+        kids={kids}
         trades={value}
         faces={faces}
         state={state}

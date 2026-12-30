@@ -5,7 +5,7 @@ import { Button, colours, Icon, SPACE, TOUCH_BIG, useText, Words } from '../../u
 import type { Step } from './poster.ts';
 
 /** The one big button below the poster: a present, or a walk. */
-export function NextStep({ step, busy, onFetch }: { step: Step; busy: boolean; onFetch: (id: string) => void }) {
+export function NextStep({ step, busy, onCollect }: { step: Step; busy: boolean; onCollect: (id: string) => void }) {
   const t = useText();
   const content = useGame((g) => g.content);
   if (busy)
@@ -18,7 +18,7 @@ export function NextStep({ step, busy, onFetch }: { step: Step; busy: boolean; o
         </Words>
       </View>
     );
-  if (step.do === 'fetch')
+  if (step.do === 'collect')
     return (
       <Button
         label={t('quests.collect')}
@@ -26,7 +26,7 @@ export function NextStep({ step, busy, onFetch }: { step: Step; busy: boolean; o
         icon="gift"
         size="big"
         wide
-        onPress={() => onFetch(step.id)}
+        onPress={() => onCollect(step.id)}
         testID="collect"
       />
     );
