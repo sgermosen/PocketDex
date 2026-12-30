@@ -44,10 +44,23 @@ Other numbers of keys change nothing: only one can be used a day, and there are 
 - [ ] All targets are met, and section 16 has the new numbers
 
 ## Where it stands
-**Decided: way 1, no Lantern Key in the pack** (30 December 2026, 14:50 UTC). The owner was asked and has not answered yet; without an answer way 1 keeps the charter as it stands. The price stays, a sixth ride is not added: both are for the owner, and one line in `offers.ts` changes them.
+**Decided: way 1, no Lantern Key in the pack** (30 December 2026, 14:50 UTC). The owner was asked and has not answered yet; without an answer way 1 keeps the charter as it stands. The price stays, a sixth ride is not added: both are for the owner, and one line in `offers.ts` changes them (how: [journal](../docs/journal/2026-12-29-a.md), *Decided, and why*).
 
-- Done (15:01 UTC): the shelf in both languages, the console refuses a key for money (`live-gifts.ts`), both legal texts, both store listings, `COMPLIANCE.md`, `DEPLOYMENT.md`, sections 13 and 14 of the game design, the charter, the journal. `promises.test.ts` compares every text about the pack with what is in it
-- Running: `npm run simulate` with the new pack and the model families as they were
-- Next: the model families keep a key for the rain, whoever they are (`shortcuts()` in `model-outing.ts`: until now those who pay used one on dry days as well, because it was bought); then the second run, section 16, pictures of the pack in the store
+**Works (15:17 UTC):**
+- The shelf in both languages holds five Cloud Rides. **The content check refuses a key for money** (`validate.ts`), so the rule holds for what is shipped and for what somebody types into the console. Until now it asked only for the mark `shortcut`, and the guide for new offers allowed it
+- Both legal texts, both store listings, `COMPLIANCE.md` (4.5 and L11), `DEPLOYMENT.md` (emergency switches), the console, the guide, sections 13, 14 and 16 of the game design, the charter
+- `tools/test/promises.test.ts` compares what the shop, the stores, the rules for refunds, the terms and section 13 say about the pack with what is in it: the things, their number and the price. Fifteen things spoiled on purpose in a copy, one after the other: all of them were noticed
 
-**True and not as written above:** not every family quest gives a key. One of eight does, `family-ten-hellos`, the first one of the round. So a free family has one in its first weeks and the next one after about two months.
+**Measured**, always with the same content, globe 2 of the middle family, a free one frees it on day 48:
+
+| `npm run simulate` | Pass and rides | Only rides | Rides, rain every other week | Stronger after 30 days |
+|---|---|---|---|---|
+| Five rides and two keys (`989a324`) | day 38 | day 41 | day 49 | 1.4 % |
+| Five rides, no key | day 48 | day 46 | not in 60 days, like the free one | 0.5 % |
+| The same, and nobody uses the key of a family quest on a dry day (`edc267d`) | day 49 | day 51 | not in 60 days, like the free one | 0.3 % |
+
+- *The model families keep a key for the rain, whoever they are* (`shortcuts()` in `model-outing.ts`). Those who pay used one on dry days as well, because it was bought; now it is a gift, and a comparison may only contain what money buys
+- *Not every family quest gives a key*, as *Ways* above says. One of eight does, `family-ten-hellos`, the first one of the round: a free family has one in its first weeks and the next one after about two months. When families in rainy places wait too long, one more key in a quest is the fair way, for everybody alike
+- *The limit for keys in the bag of a guest stays* (`guestLimits.shortcutsEach`): nobody checked that phone, and a key still saves a walk
+
+**Next:** look at the pictures of the pack in the store, the last runs, `npm run check`.

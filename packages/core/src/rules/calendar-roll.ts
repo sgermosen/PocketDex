@@ -11,8 +11,10 @@ import { newDay } from '../player.ts';
 import { syncEventQuests } from '../quests.ts';
 import { hash32 } from '../rng.ts';
 import { goalMet } from '../saga.ts';
+import { windowEnd } from '../spawn.ts';
 import type { PlayerState } from '../state.ts';
 import { clockOfDay, DAY, dayKey, daysBetween, HOUR, MINUTE, weekOf } from '../time.ts';
+import { forgetHours } from './old-times.ts';
 import { finishOuting } from './outings.ts';
 import { nextFamilyQuest, putUpQuests, settleBoard } from './quest-board.ts';
 
@@ -151,24 +153,14 @@ function rollDay(g: Engine): void {
   s.day = { ...newDay(today), pass: !!s.outing && s.day.pass };
   // only a new player has none; later ones come with a walk and not with a day
   if (!s.quests.page) putUpQuests(g);
-  forgetHours(g);
+  forgetHours(s, g.ctx);
+  forgetEchoes(g);
   g.emit({ type: 'day.new', dayKey: today });
 }
 
-/** The album keeps its dates, but nobody needs to know for ever at what hour a child was playing. */
-function forgetHours(g: Engine): void {
-  const { creatures, album, realms } = g.s;
-  const before = g.now - BALANCE.limits.exactTimesDays * DAY;
-  const noon = (time: number): number => clockOfDay(dayKey({ now: time, tz: g.ctx.tz })).now;
-  // noon to the millisecond is the mark of a date that was rounded before, in whatever time zone that was
-  const isExact = (time: number | undefined): time is number =>
-    time !== undefined && time < before && time % DAY !== DAY / 2;
-  // most of the time nothing is that old, so look at the plain state first: it is much faster than a draft
-  const plain = original(g.s)!;
-  for (const { uid, metAt } of Object.values(plain.creatures)) if (isExact(metAt)) creatures[uid]!.metAt = noon(metAt);
-  for (const [id, { firstAt }] of Object.entries(plain.album)) if (isExact(firstAt)) album[id]!.firstAt = noon(firstAt);
-  for (const [id, { clearedAt }] of Object.entries(plain.realms))
-    if (isExact(clearedAt)) realms[id]!.clearedAt = noon(clearedAt);
+/** They tell in which half hours somebody was helped last, and for whoever has stopped helping that would stay for ever. */
+function forgetEchoes({ s, now }: Engine): void {
+  if (s.echoes) s.echoes = keep(s.echoes, (e) => windowEnd(e.window) > now - BALANCE.limits.exactTimesDays * DAY);
 }
 
 /** Without an account the phone makes its own seeds. */

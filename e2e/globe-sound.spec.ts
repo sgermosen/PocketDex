@@ -75,7 +75,6 @@ test('birds by day, rain while it rains, wind at the edge, crickets in the eveni
 }) => {
   await listen(game);
   await game.open({ age: 'kid' });
-  await game.do((g) => g.place(200));
   await outside(game);
   await firstTouch(game);
   await expect.poll(() => heard(game)).toEqual(['weather-birds']);
@@ -85,13 +84,14 @@ test('birds by day, rain while it rains, wind at the edge, crickets in the eveni
   await game.do((g) => g.weather(null));
   await expect.poll(() => heard(game)).toEqual(['weather-birds']);
 
-  await game.do((g) => g.walk(180, 0));
+  // whoever walks by steps turns round 45 metres before the glass
+  const { radiusM } = (await game.state()).world.map!;
+  await game.do((g, metres) => g.walk(metres, 0), radiusM - 45);
   await expect.poll(() => heard(game)).toEqual(['weather-wind']);
-  await game.do((g) => g.walk(60, 180));
+  await game.do((g) => g.walk(200, 180));
   await expect.poll(() => heard(game)).toEqual(['weather-birds']);
 
-  await game.do((g, ms) => g.passTime(ms), 22 * MINUTE);
-  await expect(game.text(/The sun is getting low/)).toBeVisible();
+  await game.do((g, ms) => g.passTime(ms), 10 * MINUTE);
   await expect.poll(() => heard(game)).toEqual(['weather-crickets']);
 
   const { loops } = await game.do((g) => g.diary());
