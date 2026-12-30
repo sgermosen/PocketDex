@@ -2,6 +2,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Locator } from '@playwright/test';
+import { largeLetters } from './support/evening.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 import { root } from './support/ports.mjs';
@@ -82,8 +83,8 @@ async function develop(
   return { width, height, bytes: bytes.length, copy: `data:image/jpeg;base64,${data}` };
 }
 
-/** How far the picture on the screen and the file are from each other, as the mean over 24 x 24 patches. 0 = the same, 255 = black and white. */
-async function apart(game: Game, uri: string): Promise<number> {
+/** How far the picture on the screen and the file are from each other, over 24 x 24 patches: their mean, and the worst one. 0 = the same, 255 = black and white. */
+async function apart(game: Game, uri: string): Promise<{ mean: number; worst: number }> {
   const clip = (await game.page.getByTestId('photo-window').boundingBox())!;
   const screen = (await game.page.screenshot({ clip })).toString('base64');
   return game.page.evaluate(
@@ -97,9 +98,13 @@ async function apart(game: Game, uri: string): Promise<number> {
         return paint.getImageData(0, 0, 24, 24).data;
       };
       const [a, b] = await Promise.all([patches(address!), patches(`data:image/png;base64,${seen}`)]);
-      let sum = 0;
-      for (let i = 0; i < a.length; i++) sum += Math.abs(a[i]! - b[i]!);
-      return sum / (24 * 24 * 3);
+      let [sum, worst] = [0, 0];
+      for (let i = 0; i < a.length; i++) {
+        const far = Math.abs(a[i]! - b[i]!);
+        sum += far;
+        worst = Math.max(worst, far);
+      }
+      return { mean: sum / (24 * 24 * 3), worst };
     },
     [uri, screen] as const,
   );
@@ -245,7 +250,7 @@ test('without a yes of a grown-up nothing leaves, with it one picture is kept, a
   // and what the family has kept is what the child has seen
   await expect(game.text('Kept. You find it with your photos.')).toBeHidden({ timeout: 15_000 });
   await game.settled();
-  expect(await apart(game, copy)).toBeLessThan(8);
+  expect((await apart(game, copy)).mean).toBeLessThan(8);
 });
 
 for (const [name, friends, me] of [
@@ -278,19 +283,20 @@ for (const [name, friends, me] of [
     await expect(game.text('Kept. You find it with your photos.')).toBeHidden({ timeout: 40_000 });
     await game.settled();
     // they breathe and look around, so it is never quite the same
-    expect(await apart(game, copy)).toBeLessThan(16);
+    expect((await apart(game, copy)).mean).toBeLessThan(16);
   });
 }
 
-test('whoever leaves has thrown the picture away', async ({ game }) => {
-  await game.open({ age: 'kid' });
-  await open(game, THREE.slice(0, 2));
-  await game.do((g) => {
+/** Notes which pictures lie on the phone, and how many were made. */
+const watchFiles = (game: Game): Promise<void> =>
+  game.do((g) => {
     const { temporary, discard } = g.services.assets;
     const files: Record<string, number> = {};
-    (globalThis as { files?: typeof files }).files = files;
+    const seen = globalThis as { files?: typeof files; made?: number };
+    [seen.files, seen.made] = [files, 0];
     g.services.assets.temporary = (name, data) => {
       files[name] = data.length;
+      if (name === 'photo.jpg') seen.made!++;
       return temporary(name, data);
     };
     g.services.assets.discard = (name) => {
@@ -298,8 +304,22 @@ test('whoever leaves has thrown the picture away', async ({ game }) => {
       return discard(name);
     };
   });
-  const size = (): Promise<number | undefined> =>
-    game.page.evaluate(() => (globalThis as { files?: Record<string, number> }).files?.['photo.jpg']);
+const sizeOf = (game: Game): Promise<number | undefined> =>
+  game.page.evaluate(() => (globalThis as { files?: Record<string, number> }).files?.['photo.jpg']);
+const madeOf = (game: Game): Promise<number> => game.page.evaluate(() => (globalThis as { made?: number }).made ?? 0);
+/** Two fingers in the same moment, before the screen has changed. */
+const twice = (game: Game, id: string): Promise<void> =>
+  game.page.evaluate((testID) => {
+    const toy = document.querySelector<HTMLElement>(`[data-testid="${testID}"]`)!;
+    toy.click();
+    toy.click();
+  }, id);
+
+test('whoever leaves has thrown the picture away', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await open(game, THREE.slice(0, 2));
+  await watchFiles(game);
+  const size = (): Promise<number | undefined> => sizeOf(game);
   await shoot(game);
   expect(await size()).toBeGreaterThan(10_000);
   // the way back leads to the friends first
@@ -350,4 +370,155 @@ test('big buttons move a sticker, and the left hand has its own side', async ({ 
     ['Take the picture', 'Another pose'].map(async (name) => (await game.control(name).boundingBox())!),
   );
   expect(hand!.x).toBeLessThan(camera!.x);
+});
+
+test('small hands that drum on everything make one picture, and lose nothing', async ({ game }) => {
+  await game.open({ age: 'little' });
+  await open(game, THREE);
+  await watchFiles(game);
+  await copySaved(game);
+  await game.tap('Stickers');
+  await twice(game, 'photo-take');
+  // everybody jumps already, and one more heart comes: it is on the picture as well
+  await game.page.getByRole('button', { name: 'Heart', exact: true }).click();
+  await expect(game.control('Another one')).toBeVisible({ timeout: 40_000 });
+  expect(await madeOf(game)).toBe(1);
+
+  // the phone takes its time, and an impatient finger must not pull the picture away from it
+  await game.do((g) => {
+    g.grownUp('yes');
+    const { saveImage } = g.services.device;
+    g.services.device.saveImage = async (uri) => {
+      await new Promise((done) => setTimeout(done, 1_200));
+      return saveImage(uri);
+    };
+  });
+  await twice(game, 'photo-keep');
+  await game.page.waitForTimeout(300);
+  await game.do((g) => g.nav.back());
+  await expect(game.page.getByTestId('photo-print')).toBeVisible();
+  await expect(game.text('Kept. You find it with your photos.')).toBeVisible();
+  expect(await game.do((g) => g.diary().saved.length)).toBe(1);
+  expect(await sizeOf(game)).toBeUndefined();
+  const { copy } = await develop(game, await copyOf(game), 'kept-late-heart');
+  await expect(game.text('Kept. You find it with your photos.')).toBeHidden({ timeout: 15_000 });
+  await game.settled();
+  const far = await apart(game, copy);
+  console.log('late heart', far);
+  expect(far.worst).toBeLessThan(90);
+
+  // one sticker after the other, faster than they can fly
+  for (let i = 0; i < 12; i++) await game.page.getByRole('button', { name: 'Star', exact: true }).click({ delay: 0 });
+  await expect(game.page.getByTestId(/^sticker-\d+$/)).toHaveCount(8);
+  // out of the screen in the middle of the jump
+  await game.tap('Take the picture');
+  await game.do((g) => g.nav.back());
+  await game.at('globe');
+  await game.page.waitForTimeout(1_500);
+  expect(await sizeOf(game)).toBeUndefined();
+});
+
+test('no picture is made while something else lies over the photo spot', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await open(game, THREE.slice(0, 1));
+  await watchFiles(game);
+  await game.tap('Take the picture');
+  await game.do((g) => g.nav.push('album'));
+  await game.page.waitForTimeout(1_500);
+  expect(await madeOf(game)).toBe(0);
+  await game.do((g) => g.nav.back());
+  await game.at('photo');
+  await expect(game.text('That one got blurry. Shall we try again?')).toBeHidden();
+  await shoot(game);
+  expect(await madeOf(game)).toBe(1);
+});
+
+test('large letters, big buttons and calm: a grandmother finds her way on the smallest phone', async ({ game }) => {
+  await game.open({ age: 'adult', size: 'small' });
+  await open(game, THREE);
+  for (const locale of ['en', 'es'] as const) {
+    await game.do(
+      (g, tongue) => g.stores.device.getState().change({ locale: tongue, bigButtons: true, calmMotion: true }),
+      locale,
+    );
+    const words = locale === 'en' ? ['Stickers', 'Heart'] : ['Stickers', 'Corazón'];
+    await game.tap(words[0]!);
+    await game.settled();
+    await game.page.getByRole('button', { name: words[1]!, exact: true }).click();
+    await largeLetters(game);
+    await game.picture(`large-letters-sticker-${locale}`, { languages: [locale] });
+    // the shelf comes back for the next one
+    await game.page.getByTestId('sticker-done').click();
+    await game.page.getByRole('button', { name: words[1]!, exact: true }).click();
+    await game.page.getByTestId('sticker-done').click();
+    await game.page.getByTestId('photo-take').click();
+    await expect(game.page.getByTestId('photo-another')).toBeVisible({ timeout: 40_000 });
+    await game.settled();
+    await largeLetters(game);
+    await game.picture(`large-letters-print-${locale}`, { languages: [locale] });
+    await game.page.getByTestId('photo-another').click();
+  }
+});
+
+test('a Spanish family without network, and somebody who has everything', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  const many = await game.do((g) => {
+    const { player, content } = g.stores.game.getState();
+    const creatures = Object.fromEntries(
+      content.species.map(({ id }, i) => [
+        `all-${i}`,
+        {
+          uid: `all-${i}`,
+          speciesId: id,
+          level: 9,
+          love: 90,
+          prismatic: i % 5 === 0,
+          size: 'normal' as const,
+          metAt: i,
+          metRealm: player.realm,
+          origin: 'walkby' as const,
+          buddyMeters: 0,
+          sinceGlowUp: 0,
+        },
+      ]),
+    );
+    const realms = Object.fromEntries(
+      content.realms.map(({ id }) => [id, { ...player.realms[player.realm]!, ...player.realms[id], unlocked: true }]),
+    );
+    g.stores.game.setState({ player: { ...player, creatures, realms, team: [], buddy: null } });
+    g.stores.device.getState().change({ locale: 'es' });
+    return content.species.length;
+  });
+  expect(many).toBeGreaterThan(300);
+  await game.page.context().setOffline(true);
+  // the last ones live on a globe whose pack is not on this phone
+  await game.do((g, last) => g.nav.push('photo', { uids: ['all-0', 'all-5', `all-${last}`] }), many - 1);
+  await game.at('photo');
+  await game.tap('Yo');
+  await game.picture('has-everything', { also: ['small', 'tablet'], languages: ['es'] });
+  await game.tap('Globo');
+  await game.page.getByRole('radio').last().click();
+  await game.tap('Otra pose');
+  await game.picture('has-everything-far-away', { languages: ['es'] });
+  await game.page.getByTestId('photo-take').click();
+  await expect(game.page.getByTestId('photo-another')).toBeVisible({ timeout: 40_000 });
+  await game.picture('has-everything-print', { languages: ['es'] });
+  await game.page.context().setOffline(false);
+});
+
+test('for the ear: everything has a name, in the order in which it is needed', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await open(game, THREE.slice(0, 2));
+  await game.tap('Stickers');
+  await game.page.getByRole('button', { name: 'Heart', exact: true }).click();
+  const names = await game.page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('[role=button],[role=tab],[role=checkbox],[role=radio]')]
+      .filter((one) => !one.closest('[aria-hidden=true]') && !one.closest('[data-testid^=harness]') && one.offsetParent)
+      .map((one) => one.getAttribute('aria-label') ?? one.textContent ?? ''),
+  );
+  console.log(names.join(' | '));
+  const order = ['Snoozle. Another pose', 'Heart, top left', 'Friends', 'Heart', 'Take the picture', 'Another pose'];
+  const places = order.map((name) => names.indexOf(name));
+  expect(places.every((place) => place >= 0)).toBe(true);
+  expect(places).toEqual([...places].sort((a, b) => a - b));
 });

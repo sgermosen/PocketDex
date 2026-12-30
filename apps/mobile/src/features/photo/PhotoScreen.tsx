@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { AccessibilityInfo, ActivityIndicator, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { Screens } from '../../contracts/nav.ts';
 import type { StageCreature } from '../../contracts/stage.ts';
-import { askOnce, nav, useAwake, useInFront, useLeaveGuard } from '../../nav/index.ts';
+import { askOnce, nav, useAwake, useLeaveGuard } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { OnStage, useStageApi, useStageMissing } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
@@ -190,9 +190,7 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
   const now = useRef({ frame, stickers, tall, accent, hill });
   now.current = { frame, stickers, tall, accent, hill };
   /** Another screen may have come over this one. Its picture is nobody's business. */
-  const front = useRef(true);
-  front.current = useInFront();
-  const stillHere = (): boolean => mounted.current && front.current;
+  const stillHere = (): boolean => mounted.current && nav.current === 'photo';
 
   async function look(): Promise<string | null> {
     if (!stillHere()) return null;
@@ -229,9 +227,8 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
     await pause(CHEESE_MS);
     const uri = await look().catch(() => null);
     shooting.current = false;
-    if (!mounted.current) return void throwAway();
-    setBusy(false);
-    if (!front.current) return void throwAway();
+    if (mounted.current) setBusy(false);
+    if (!stillHere()) return void throwAway();
     if (!uri) return toast({ text: t('photo.blurry'), icon: 'camera', key: 'photo' });
     made.current = true;
     setRefused(false);

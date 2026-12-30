@@ -341,7 +341,7 @@ function Tools({ sticker, box, free, onResize, onPeel }: ToolsProps) {
       }
     : {
         top: below + high <= free.height ? below : middle.y - away - high,
-        left: Math.min(Math.max(middle.x - wide / 2, SPACE.small), free.width - wide - SPACE.small),
+        left: Math.min(Math.max(middle.x - wide / 2, box.x), box.x + box.width - wide),
       };
   const grows = sticker.size < SIZES[SIZES.length - 1]!;
   return (

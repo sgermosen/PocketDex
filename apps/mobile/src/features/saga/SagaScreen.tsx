@@ -105,7 +105,13 @@ export function SagaScreen({ params }: { params: Screens['saga'] }) {
         </View>
         <View style={[styles.footer, { bottom: room.bottom + SPACE.normal }]} pointerEvents="box-none">
           <View onLayout={({ nativeEvent }) => setButton((old) => Math.ceil(nativeEvent.layout.height) || old)}>
-            <BigStep looked={realm.id} onTravelled={setLooked} />
+            <BigStep
+              looked={realm.id}
+              onTravelled={(there) => {
+                setLooked(there);
+                quiet();
+              }}
+            />
           </View>
         </View>
       </View>

@@ -55,7 +55,8 @@ it('unpacks everything before the game starts, and gives it models as if they la
     const window: Record<string, unknown> = {
       fetch: async (url: string) => {
         if (url === 'files-1.json') return new Response(pack);
-        return new Response(kept.get(url) ?? `the server's ${url}`);
+        if (url.startsWith('blob:')) throw new Error('This host does not let a page fetch blobs');
+        return new Response(`the server's ${url}`);
       },
     };
     const document = {

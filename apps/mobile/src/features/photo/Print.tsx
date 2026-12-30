@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 import { services } from '../../services/index.ts';
 import { Button, Card, colours, GrownUpLine, SHADOW, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
@@ -10,8 +10,10 @@ export function Print({ uri, tall }: { uri: string; tall: number }) {
   const t = useText();
   const { calm } = useTheme();
   const [free, setFree] = useState({ width: 0, height: 0 });
-  // a turned piece of paper needs a little more room than a straight one
-  const width = Math.floor(Math.min(free.width - 2 * ROOM, (free.height - ROOM) / tall) - 2 * PAPER);
+  // a turned piece of paper needs a little more room than a straight one, and a large one more than a small one
+  const lean = Math.sin((TURN * Math.PI) / 180);
+  const [wide, high] = [free.width - 2 * SPACE.normal, free.height - 2 * SPACE.medium];
+  const width = Math.floor(Math.min(wide / (1 + lean * tall), high / (tall + lean)) - 2 * PAPER);
   return (
     <View
       style={styles.table}
@@ -34,7 +36,8 @@ export function Print({ uri, tall }: { uri: string; tall: number }) {
   );
 }
 const PAPER = 11;
-const ROOM = 26;
+/** Degrees. */
+const TURN = 2.5;
 
 /** The light of the camera. It is gone at once, and only there when nobody has asked for calm. */
 function Flash() {
@@ -60,6 +63,9 @@ export interface PrintActionsProps {
 /** What can be done with it. Going on is the big one: most pictures are made for the fun of it. */
 export function PrintActions({ working, refused, onAnother, onKeep, onShow }: PrintActionsProps) {
   const t = useText();
+  const { width, fontScale } = useWindowDimensions();
+  // large letters on a small phone: these two are for grown-ups, and the words say it all
+  const tight = width < 360 && fontScale > 1.15;
   return (
     <>
       {refused ? (
@@ -80,7 +86,7 @@ export function PrintActions({ working, refused, onAnother, onKeep, onShow }: Pr
       <View style={styles.two}>
         <Button
           label={t('photo.print.keep')}
-          icon="sign-download"
+          {...(tight ? {} : { icon: 'sign-download' })}
           kind="secondary"
           busy={working === 'keep'}
           onPress={onKeep}
@@ -89,7 +95,7 @@ export function PrintActions({ working, refused, onAnother, onKeep, onShow }: Pr
         />
         <Button
           label={t('photo.print.show')}
-          icon="sign-share"
+          {...(tight ? {} : { icon: 'sign-share' })}
           kind="secondary"
           busy={working === 'show'}
           onPress={onShow}
@@ -111,7 +117,7 @@ export function PrintActions({ working, refused, onAnother, onKeep, onShow }: Pr
 
 const styles = StyleSheet.create({
   table: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  turned: { transform: [{ rotate: '-2.5deg' }] },
+  turned: { transform: [{ rotate: `${-TURN}deg` }] },
   paper: {
     padding: PAPER,
     borderRadius: 4,

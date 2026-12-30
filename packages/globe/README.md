@@ -22,6 +22,7 @@ interface Place { slot: number; pos: Vec2; ring: Ring; well: boolean; spot?: Spo
 placesNear(map, pos: Vec2, radiusM: number): Place[]
 personalPlace(map, player: Vec2, placeSeed: number): Vec2                    // 12-28 m away on public ground; longer ways from gardens and big roads
 walkable(map, pos: Vec2): boolean
+isDry(map, pos: Vec2): boolean                                               // 5 m from water: for everything that children run to
 
 // who is around --------------------------------------------------------------------------------------------
 interface Neighbour { key: string; pos: Vec2; ring: Ring; from: {kind:'wild';slot;window;ring} | {kind:'personal';id}; spawn: WildSpawn | PersonalSpawn; endsAt: number }

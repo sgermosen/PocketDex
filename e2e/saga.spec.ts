@@ -87,7 +87,10 @@ test('in the middle of a globe: a finished way above, friends beside it, a prese
   await game.picture('middle', { also: ['small', 'tablet'] });
   await game.page.getByTestId('way').evaluate((way) => way.scrollTo({ top: 0 }));
   await game.picture('middle-above', { also: ['small'] });
+  // the phone has just got its old size back, and the way lies at its stop again
+  await expect(game.page.getByTestId('stop-ch-06')).toBeInViewport({ ratio: 1 });
   await game.page.getByTestId('way').evaluate((way) => way.scrollTo({ top: way.scrollHeight }));
+  await expect(game.page.getByTestId('stop-ch-08')).toBeInViewport({ ratio: 1 });
   await game.picture('mist', { languages: ['en'] });
   await game.page.getByTestId('way').evaluate((way) => way.scrollTo({ top: 0 }));
 
@@ -133,6 +136,7 @@ test('the shelf: a finished globe, the one after it, and one that is still aslee
   await expect(big(game)).toHaveAccessibleName('Listen to the story');
   await heard(game, 'backyard-wilds');
   await expect(big(game)).toHaveAccessibleName('Go on: Into the Long Grass');
+  await expect(game.page.getByTestId('asleep'), 'the note belongs to the old place').toHaveCount(0);
   await game.picture('second-globe', { also: ['small', 'tablet'] });
 
   // looking at another globe is only looking

@@ -4,7 +4,7 @@ import { atlasPacks, BALANCE } from '@game/core';
 import { uniteRings } from '../geometry/union.ts';
 import { settle } from '../placement.ts';
 import type { GlobeMap, PlacedGlobe } from '../types.ts';
-import { groundOf } from './ground.ts';
+import { groundOf, WATER_CLEAR_M } from './ground.ts';
 import type { Joined } from './join.ts';
 import { joinPacks } from './join.ts';
 import { inventMeadow } from './meadow.ts';
@@ -56,3 +56,9 @@ export const packsFor = (globe: PlacedGlobe): string[] => {
 };
 
 export const walkable = (map: GlobeMap, pos: Vec2): boolean => groundOf(map).walkable(pos.x, pos.y);
+
+/** Nothing that children run to stands closer to water than this. Creatures and wells keep the distance by themselves. */
+export function isDry(map: GlobeMap, { x, y }: Vec2): boolean {
+  const { water } = groundOf(map);
+  return !water.inside(x, y) && water.borderDistance(x, y, WATER_CLEAR_M) >= WATER_CLEAR_M;
+}

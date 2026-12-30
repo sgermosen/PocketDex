@@ -119,7 +119,7 @@ export type Worn = 'hat' | 'outfit' | 'pack' | 'lantern';
 
 export interface Wardrobe extends KeeperLook {
   /** Colours of the ribbon on the lantern. */
-  ribbon?: readonly [string, string] | undefined;
+  ribbon?: readonly string[] | undefined;
   /** Slots that are filled with a model from the asset factory instead: the figure leaves room for them. */
   ready?: ReadonlySet<Worn>;
 }

@@ -150,8 +150,8 @@ const shimmer = ({ x, y, size }: Spot): Drawing =>
 /** The keeper stands behind the hill: its shoulders always reach below the grass. Middle and size on the grid. */
 const peek = (friends: number, high: number): [x: number, y: number, size: number] => {
   // between two friends it needs a longer neck, otherwise they hide its face
-  const size = [60, 42, 54, 42][Math.min(3, friends)]!;
-  return [[50, 19, 50, 17][Math.min(3, friends)]!, high * 0.72 - size * 0.42, size];
+  const size = [60, 42, 54, 40][Math.min(3, friends)]!;
+  return [[50, 20, 50, 19][Math.min(3, friends)]!, high * 0.72 - size * 0.42, size];
 };
 
 /** Sheet by sheet from the back to the front. */

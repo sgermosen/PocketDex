@@ -71,6 +71,21 @@ const DOME: ReadonlyArray<readonly [number, number]> = [
   [0, 0.82],
 ];
 
+/** Five flat points that look forwards, a little raised in the middle. */
+export function star(stand: HatStand, [x, y, z]: V3, size: number, look: Placed): void {
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    stand.lathe(
+      [
+        [size * 0.42, 0],
+        [0, size],
+      ],
+      { ...look, at: [x, y, z], turn: [0, 0, (-a * 180) / Math.PI], scale: [1, 1, 0.3] },
+      4,
+    );
+  }
+}
+
 /** Point on the face in head radii, `out` above the skin. */
 const onFace = (x: number, y: number, out: number): V3 => [
   x,
@@ -351,8 +366,8 @@ export const HATS: Record<string, (hat: HatStand) => void> = {
       72,
     );
     hat.tube(circle(1.09, 0.1), 0.075, { color: '#f2745f', finish: 'cloth', shade: 0 });
-    around(8, (x, z) => hat.ball([0.46, 0.5, 0.46], { ...puff, at: [x * 0.7, 0.95, z * 0.7] }));
-    hat.ball([0.8, 0.66, 0.8], { ...puff, at: [0, 1.16, 0] }, 16);
+    around(8, (x, z) => hat.ball([0.46, 0.5, 0.46], { ...puff, at: [x * 0.72, 0.86, z * 0.72] }));
+    hat.ball([0.8, 0.66, 0.8], { ...puff, at: [0, 1.1, 0] }, 16);
   },
   'hat-ringmaster'(hat) {
     hat.lathe(
@@ -420,7 +435,7 @@ export const HATS: Record<string, (hat: HatStand) => void> = {
       color: ([x, y]) => blend('#c99a63', '#ddb27c', 0.5 + 0.5 * Math.sin((x + y) * 420)),
       shade: 0.18,
     };
-    const [half, top, low] = [1.36, 1.14, -1.4];
+    const [half, top, low] = [1.36, 1.14, -1.47];
     const tall = top - low;
     for (const side of [-1, 1]) hat.box([0.09, tall, 2.6], 0.03, { ...card, at: [side * half, low, 0.04] });
     hat.box([half * 2, tall, 0.09], 0.03, { ...card, at: [0, low, -1.26] });
@@ -432,12 +447,14 @@ export const HATS: Record<string, (hat: HatStand) => void> = {
     for (const side of [-1, 1]) {
       hat.box([half - wide, tall, 0.09], 0.03, { ...card, at: [(side * (half + wide)) / 2, low, 1.3] });
       for (const up of [-1, 1])
-        hat.box([0.8, 0.4, 0.085], 0.02, {
+        hat.box([0.72, 0.4, 0.085], 0.02, {
           ...card,
           at: [side * wide * 0.7, eye + up * wide * 0.7, 1.3],
           turn: [0, 0, up > 0 ? side * -45 : side * -135],
         });
     }
+    // painted dark inside, like space
+    hat.box([half * 2 - 0.1, tall - 0.1, 0.03], 0.01, { at: [0, low + 0.04, -1.18], color: '#3b4a86', shade: 0 });
     const foil: Placed = { color: '#cfd8e8', finish: 'metal', shade: 0.1 };
     hat.tube(
       Array.from({ length: 34 }, (_, i): V3 => {
@@ -447,26 +464,27 @@ export const HATS: Record<string, (hat: HatStand) => void> = {
       0.1,
       foil,
     );
-    // paper cups on the ears, buttons, and an aerial out of a straw
+    // red tape all around, a star on it, paper cups on the ears and two buttons where the chin is
+    hat.box([half * 2 + 0.16, 0.24, 2.72], 0.04, { at: [0, top - 0.34, 0.04], color: '#e4574c', shade: 0 });
+    star(hat, [0, top - 0.16, 1.42], 0.36, { color: '#ffd24d', finish: 'gloss', shade: 0 });
     for (const side of [-1, 1]) {
       hat.lathe(
         soften([
-          [0.44, 0],
-          [0.44, 0.08],
-          [0.24, 0.3],
-          [0, 0.32],
+          [0.52, 0],
+          [0.52, 0.08],
+          [0.28, 0.34],
+          [0, 0.36],
         ]),
-        { ...foil, at: [side * 1.38, eye, 0.1], turn: [0, 0, side * -90] },
+        { ...foil, at: [side * 1.38, eye - 0.1, 0.1], turn: [0, 0, side * -90] },
         18,
       );
-      hat.ball(0.13, { at: [side * 1.72, eye, 0.1], color: '#e4574c', finish: 'gloss' }, 9);
+      hat.ball(0.15, { at: [side * 1.76, eye - 0.1, 0.1], color: '#ffd24d', finish: 'gloss' }, 9);
+      hat.ball(
+        [0.14, 0.14, 0.06],
+        { at: [side * 1.06, low + 0.3, 1.36], color: side < 0 ? '#5aa9ff' : '#5ad1a0', finish: 'gloss' },
+        9,
+      );
     }
-    hat.box([0.86, 0.2, 0.04], 0.02, { at: [0, top - 0.32, 1.35], color: '#e4574c' });
-    for (const [x, color] of [
-      [-1.06, '#5aa9ff'],
-      [1.06, '#ffd24d'],
-    ] as const)
-      hat.ball([0.14, 0.14, 0.06], { at: [x, top - 0.26, 1.36], color, finish: 'gloss' }, 9);
     hat.tube(
       [
         [0.8, top, -0.4],

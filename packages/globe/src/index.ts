@@ -1,5 +1,5 @@
 export { neighbours, wellsNear } from './around.ts';
-export { buildGlobeMap, emptyGlobeMap, packsFor, walkable } from './map/build.ts';
+export { buildGlobeMap, emptyGlobeMap, isDry, packsFor, walkable } from './map/build.ts';
 export { personalPlace } from './map/personal.ts';
 export { placesNear } from './map/places.ts';
 export { heightAt } from './map/relief.ts';

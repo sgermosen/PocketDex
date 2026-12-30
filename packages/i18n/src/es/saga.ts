@@ -35,8 +35,8 @@ export const saga = {
   },
   key: {
     use: 'Usar una Llave del farol',
-    title: '¿Abrimos esta puerta con una Llave del farol?',
+    title: '¿Usamos una Llave del farol?',
     text: 'La puerta se abre como si hubieras caminado. Esos metros no cuentan en ningún otro lugar.',
-    yes: 'Abrir la puerta',
+    yes: 'Abrir',
   },
 } as const satisfies Translation<typeof source>;
