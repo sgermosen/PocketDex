@@ -11,6 +11,11 @@ describe('the address of a request', () => {
     ]);
   });
 
+  it('is written as a browser sends it, otherwise the signature would not fit', () => {
+    const [, url] = routeUrl('GET /admin/api/players', {}, { query: "o'brien+(1)*!~@example.com" });
+    expect(url).toBe('/admin/api/players?query=o%27brien%2B(1)*!~%40example.com');
+  });
+
   it('cannot be led somewhere else by a parameter', () => {
     const [, url] = routeUrl('POST /v1/trades/:id/answer', { id: '../../account?x=1#y' });
     expect(url).toBe('/v1/trades/..%2F..%2Faccount%3Fx%3D1%23y/answer');

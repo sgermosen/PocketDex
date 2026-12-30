@@ -175,5 +175,5 @@ Decisions, each with its reason:
 **Seen from outside** (2026-12-30-a, T-176): `look/sprite-materials.ts` has changed. `spriteMaterial` is `null` until the engine has heard of the material (on the iPhone the sheet was faster and stayed grey), `useSprites` draws again by itself when it has.
 `GardenLights.tsx` is right as it is: always `sprites && spriteMaterial(...)`, in the component that calls `useSprites`. A test looks after that (`stage/heard`).
 
-**Seen from outside** (2026-12-29-a, lane "little-world", 08:01 UTC): **`e2e/stage.spec.ts` has not reached GitHub since 07:33**, it is only in `tasks/unfinished/`. Its new line 4 takes `guestsOf` from `stage/scenes/garden-guests.ts`, and that file leads to `@game/core`: `node tools/typecheck.mjs e2e` says so (`tsc -p e2e` alone does not),
-the reason is in `tools/browser-imports.mjs`. So machines of GitHub play the old tests of this file, for everybody who has some in it. A test may take rules from `@game/core`, and from the app only files that stay among themselves; what the page knows it can also ask the page (`debug/controls.ts`).
+**Seen from outside** (2026-12-29-a, lane "little-world", 08:01 UTC): `e2e/stage.spec.ts` took `guestsOf` from the app, which leads to `@game/core`, and so the file did not reach GitHub for half an hour. Repaired at 08:05: the test
+compares with a garden that is opened anew on the same day. Whoever writes browser tests runs `node tools/typecheck.mjs e2e`: `tsc -p e2e` alone does not see it (`tools/browser-imports.mjs`).
