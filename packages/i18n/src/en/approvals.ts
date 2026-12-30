@@ -3,8 +3,8 @@
  * The title is the one of the door that leads here: `parents.door.questions`. Yes and no weigh the same.
  */
 export const approvals = {
-  friend: '{kid} would like to be friends\u00a0with {other}.',
-  trade: '{kid} would like to trade\u00a0with {other}.',
+  friend: '{kid} would like to be friends with {other}.',
+  trade: '{kid} would like to trade with {other}.',
   /** The grown-up who is asked is the one on the other side, too. */
   tradeWithYou: '{kid} would like to trade with\u00a0you.',
   /** A question of a newer game: only the server knows what it is about. */
