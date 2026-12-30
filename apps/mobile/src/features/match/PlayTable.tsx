@@ -32,6 +32,10 @@ export interface PlayTableProps {
   onSooner(): void;
   onBack(): void;
   onTop(height: number): void;
+  /** Lies in the place of the toys and of our friend, for example while a team rests and the table goes on. */
+  instead?: React.ReactNode;
+  /** Counts how often somebody else at the table has moved a guest: a ring that is just closing opens again. */
+  moved?: number;
 }
 
 /** From the lower edge of the screen to the lower edge of the toys. */
@@ -42,7 +46,7 @@ export const plateOf = (low: boolean): number => (low ? 56 : 68);
 /** Above the guest with what it needs, in the middle the picture, below our friend and its toys. */
 export function PlayTable(props: PlayTableProps) {
   const { view, lane, legal, guests, team, says, waits, on, walks, steady, tolerance, hint, teaches } = props;
-  const { onMove, onSooner, onBack, onTop } = props;
+  const { onMove, onSooner, onBack, onTop, instead, moved } = props;
   const t = useText();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -96,36 +100,41 @@ export function PlayTable(props: PlayTableProps) {
       <View style={[styles.says, { bottom: saysAt }]} pointerEvents="none">
         {says ? <SayLine key={says.text} {...says} /> : null}
       </View>
-      <View style={[styles.own, { bottom: below + row + SPACE.small }]} pointerEvents="none">
-        <CouragePlate
-          species={friend.species}
-          name={friend.name}
-          prismatic={friend.prismatic}
-          courage={view.courage[friend.uid] ?? 1}
-          sign={signOf(friend.species.element, guest.element)}
-          low={low}
-          testID="match-own"
-        />
-      </View>
-      <CheerTable
-        view={view}
-        lane={lane}
-        legal={legal}
-        guest={guest.element}
-        team={team}
-        waits={waits}
-        on={on}
-        walks={walks}
-        steady={steady}
-        tolerance={tolerance}
-        hint={hint}
-        teaches={teaches}
-        measures={measures}
-        below={below}
-        wordsAt={says ? null : saysAt}
-        reach={Math.max(height / 3, below + row)}
-        onMove={onMove}
-      />
+      {instead ?? (
+        <>
+          <View style={[styles.own, { bottom: below + row + SPACE.small }]} pointerEvents="none">
+            <CouragePlate
+              species={friend.species}
+              name={friend.name}
+              prismatic={friend.prismatic}
+              courage={view.courage[friend.uid] ?? 1}
+              sign={signOf(friend.species.element, guest.element)}
+              low={low}
+              testID="match-own"
+            />
+          </View>
+          <CheerTable
+            view={view}
+            lane={lane}
+            legal={legal}
+            guest={guest.element}
+            team={team}
+            waits={waits}
+            on={on}
+            walks={walks}
+            steady={steady}
+            tolerance={tolerance}
+            hint={hint}
+            teaches={teaches}
+            measures={measures}
+            below={below}
+            wordsAt={says ? null : saysAt}
+            reach={Math.max(height / 3, below + row)}
+            {...(moved === undefined ? {} : { moved })}
+            onMove={onMove}
+          />
+        </>
+      )}
     </View>
   );
 }

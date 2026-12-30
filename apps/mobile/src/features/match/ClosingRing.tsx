@@ -29,6 +29,8 @@ export interface ClosingRingProps {
   label: string;
   /** How good the touch was, 0-1. Nobody has touched it at all: 0. */
   onTap(timing: number): void;
+  /** Is there while a ring closes. */
+  onRing?(closes: boolean): void;
 }
 
 /** Between the toy and the seam that the ring has to meet. */
@@ -43,7 +45,7 @@ const BLINK_MS = 160;
  * A ring of light closes around a toy, and one touch anywhere below stops it. It is measured on the thread of the picture, when the
  * finger comes down: a busy app must not make a good touch late. A touch long before the moment costs nothing.
  */
-export function ClosingRing({ size, middle, reach, tolerance, on, label, onTap }: ClosingRingProps) {
+export function ClosingRing({ size, middle, reach, tolerance, on, label, onTap, onRing }: ClosingRingProps) {
   const { calm } = useTheme();
   const closeMs = calm ? RING.calmCloseMs : RING.closeMs;
   /** Behind this point a touch is worth nothing any more. */
@@ -78,6 +80,12 @@ export function ClosingRing({ size, middle, reach, tolerance, on, label, onTap }
       way.value = 0;
     };
   }, [on, end, closeMs, way, open]);
+
+  useEffect(() => {
+    if (!on || !onRing) return;
+    onRing(true);
+    return () => onRing(false);
+  }, [on, onRing]);
 
   const measure = (offMs: number): void => latest.current(ringTiming(offMs, tolerance));
   const finger = useTapGesture({
@@ -129,6 +137,28 @@ export function ClosingRing({ size, middle, reach, tolerance, on, label, onTap }
         </View>
       </View>
     </GestureDetector>
+  );
+}
+
+/** Somebody else was quicker: the ring goes back to where it came from. Nobody has missed anything, so there is no word and no grade. */
+export function OpeningRing({ size, middle }: Pick<ClosingRingProps, 'size' | 'middle'>) {
+  const way = useSharedValue(0);
+  useEffect(() => {
+    way.value = withTiming(1, { duration: 420, easing: Easing.out(Easing.quad) });
+  }, [way]);
+  const box = size + AIR * 2;
+  const ring = useAnimatedStyle(() => ({ opacity: 1 - way.value, transform: [{ scale: 1.2 + way.value * WIDE }] }));
+  return (
+    <View
+      style={[styles.middle, { bottom: middle - box / 2, width: box, height: box }]}
+      pointerEvents="none"
+      aria-hidden
+      testID="match-ring-opens"
+    >
+      <Animated.View style={[styles.round, styles.ring, ring]}>
+        <View style={styles.edge} />
+      </Animated.View>
+    </View>
   );
 }
 

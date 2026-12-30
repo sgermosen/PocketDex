@@ -26,21 +26,23 @@ export function createSamePlace(): SamePlace {
   let known: Sizes | null = null;
   /** Its way since the phone has changed its shape: nobody has touched it yet. */
   let folded = false;
-  let foldedAt = 0;
+  let changedAt = 0;
   return {
     look(at, sizes, now) {
       const before = known;
       known = { ...sizes };
       const way = Math.max(0, sizes.length - sizes.room);
       const same = before !== null && alike(before, sizes);
-      if (before && Math.abs(before.wide - sizes.wide) >= NEAR) {
-        folded = true;
-        foldedAt = now;
-      }
+      if (before && Math.abs(before.wide - sizes.wide) >= NEAR) folded = true;
       if (folded) {
         const there = share * way;
+        if (!same) {
+          changedAt = now;
+          // also when it seems to be there already: the last way was perhaps too long for the list of that moment
+          return there;
+        }
         if (Math.abs(at - there) <= NEAR) return null;
-        if (!same || now - foldedAt < HANDS_BUSY_MS) return there;
+        if (now - changedAt < HANDS_BUSY_MS) return there;
         // nothing has changed its size for a while, so it was a finger
         folded = false;
       }

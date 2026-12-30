@@ -65,7 +65,7 @@ export function GardenScreen() {
   const content = useGame((g) => g.content);
   useMusic('garden');
 
-  const { arrival, begin, end, isComing } = useArrival(painted);
+  const { arrival, begin, end, isComing } = useArrival(painted, inFront);
   const [touched, setTouched] = useState<string | null>(null);
   const [room, setRoom] = useState<Box | null>(null);
   // traded or sent home meanwhile: whoever is gone is not looked at any more

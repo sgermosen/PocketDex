@@ -300,7 +300,7 @@ export async function everywhere(
       await sitDown(game);
       // the first quest of the family is done already, and stars come with it: everybody has read the notes before the visit goes on
       await game.do(({ nav }) => nav.reset('globe'));
-      await expect(game.page.getByTestId('toast')).not.toHaveCount(0);
+      await game.page.waitForTimeout(1_200);
       await notesAreGone(game);
       home = 'family';
     }

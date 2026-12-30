@@ -1,0 +1,209 @@
+import { useState } from 'react';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
+import {
+  Card,
+  colours,
+  feel,
+  Icon,
+  Page,
+  ROUND,
+  SHADOW,
+  SPACE,
+  say,
+  Toy,
+  toyColour,
+  useText,
+  useTheme,
+  Words,
+} from '../../../ui/index.ts';
+import { useAloud } from '../use-ease.ts';
+import type { Sign } from './signs.ts';
+import { CODE_LENGTH, PAD, SIGNS, signsOf } from './signs.ts';
+
+/** A plate with one picture, and its letter below: whoever reads can also call out letters. */
+function SignPlate({ sign, size }: { sign: Sign | undefined; size: number }) {
+  const { calm } = useTheme();
+  return (
+    <View style={styles.sign}>
+      <View style={[styles.plate, { width: size, height: size, borderRadius: size / 2 }, !sign && styles.empty]}>
+        {sign ? (
+          <>
+            <View style={[styles.rim, { borderRadius: size / 2 }]} />
+            <Animated.View entering={calm ? FadeIn.duration(140) : ZoomIn.springify().damping(12).stiffness(320)}>
+              <Icon name={SIGNS[sign]} size={Math.round(size * 0.64)} />
+            </Animated.View>
+          </>
+        ) : null}
+      </View>
+      <Words kind="strong" align="center" maxFontSizeMultiplier={1.15} aria-hidden>
+        {sign ?? ' '}
+      </Words>
+    </View>
+  );
+}
+
+export const spokenSigns = (code: string, t: ReturnType<typeof useText>): string =>
+  signsOf(code)
+    .map((sign) => t(`together.sign.${sign}`))
+    .join(', ');
+
+/** The four pictures of a table. A touch says them, as often as somebody wants. */
+export function CodePictures({ code, size }: { code: string; size: number }) {
+  const t = useText();
+  const { language } = useTheme();
+  const names = spokenSigns(code, t);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${t('together.table.code')}: ${names}`}
+      accessibilityHint={t('together.table.sayCode')}
+      onPress={() => {
+        feel.tap();
+        say({ text: names, language });
+      }}
+      style={styles.code}
+      testID="table-code"
+    >
+      {signsOf(code).map((sign, i) => (
+        <SignPlate key={i} sign={sign} size={size} />
+      ))}
+      <View style={styles.speaks}>
+        <Icon name="sign-sound" size={18} color={colours.ink} />
+      </View>
+    </Pressable>
+  );
+}
+
+const COLUMNS = 5;
+const GAP = SPACE.tiny + 2;
+const LOW = 700;
+
+/** Four places above, all pictures below. The fourth one knocks at the door by itself: there is nothing to type and nothing to send. */
+export function SignPad({
+  knocks,
+  refused,
+  line,
+  onCode,
+  onBack,
+}: {
+  /** The code is on its way. */
+  knocks: boolean;
+  /** Why the last one did not open the door, and which try it was: the places empty themselves for every one. */
+  refused: { text: string; times: number } | null;
+  /** Said instead of the question, when there is no line. */
+  line: string | null;
+  onCode(code: string): void;
+  onBack(): void;
+}) {
+  const t = useText();
+  const { width, height } = useWindowDimensions();
+  const { accent, calm } = useTheme();
+  const [signs, setSigns] = useState<readonly Sign[]>([]);
+  const times = refused?.times ?? 0;
+  const [emptied, setEmptied] = useState(times);
+  if (emptied !== times) {
+    setEmptied(times);
+    setSigns([]);
+  }
+  const low = height < LOW;
+  const room = Math.min(width, 460) - SPACE.normal * 2;
+  const key = { width: Math.floor((room - GAP * (COLUMNS - 1)) / COLUMNS), height: low ? 58 : 74 };
+  const colour = toyColour('secondary', accent);
+  const words = line ?? (signs.length === 0 && refused ? refused.text : knocks ? t('together.pad.knocks') : null);
+  useAloud(words ?? t('together.pad.ask'));
+
+  const touch = (sign: Sign): void => {
+    if (knocks || signs.length >= CODE_LENGTH) return;
+    const next = [...signs, sign];
+    setSigns(next);
+    if (next.length === CODE_LENGTH) onCode(next.join(''));
+  };
+  return (
+    <Page title={t('together.door.join')} onBack={onBack} testID="sign-pad">
+      <Card style={[styles.slots, low && styles.lowSlots]}>
+        <View
+          style={styles.four}
+          accessible
+          accessibilityLabel={signs.map((sign) => t(`together.sign.${sign}`)).join(', ') || t('together.pad.ask')}
+          accessibilityLiveRegion="polite"
+          testID="sign-slots"
+        >
+          {Array.from({ length: CODE_LENGTH }, (_, i) => (
+            <SignPlate key={i} sign={signs[i]} size={low ? 48 : 60} />
+          ))}
+        </View>
+        <Animated.View key={words} entering={FadeIn.duration(calm ? 0 : 180)}>
+          <Words kind="strong" align="center" testID="pad-says" accessibilityLiveRegion="polite">
+            {words ?? t('together.pad.ask')}
+          </Words>
+        </Animated.View>
+      </Card>
+      <View style={[styles.pad, { width: room }]}>
+        {PAD.map((sign) => (
+          <Toy
+            key={sign}
+            label={`${t(`together.sign.${sign}`)}, ${sign}`}
+            colour={colour}
+            round={ROUND.medium}
+            thick={5}
+            disabled={knocks}
+            onPress={() => touch(sign)}
+            style={[styles.key, key, styles.seen]}
+            testID={`sign-${sign}`}
+          >
+            <Icon name={SIGNS[sign]} size={low ? 30 : 40} />
+            <Words kind="label" lines={1} maxFontSizeMultiplier={1.1} style={styles.letter}>
+              {sign}
+            </Words>
+          </Toy>
+        ))}
+        <Toy
+          label={t('together.pad.back')}
+          colour={toyColour('primary', accent)}
+          round={ROUND.medium}
+          thick={5}
+          disabled={knocks || signs.length === 0}
+          feeling="back"
+          onPress={() => setSigns(signs.slice(0, -1))}
+          style={[styles.key, { width: key.width * 2 + GAP, height: key.height }]}
+          testID="sign-back"
+        >
+          <Icon name="sign-undo" size={30} />
+        </Toy>
+      </View>
+    </Page>
+  );
+}
+
+const styles = StyleSheet.create({
+  sign: { alignItems: 'center', gap: 1 },
+  plate: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: colours.paperEdge,
+    backgroundColor: colours.paperLight,
+    boxShadow: SHADOW.toy,
+  },
+  empty: { borderStyle: 'dashed', borderWidth: 3, borderColor: colours.stitch, boxShadow: 'none' },
+  rim: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    bottom: 4,
+    left: 4,
+    borderWidth: 1.5,
+    borderColor: colours.paperDeep,
+  },
+  code: { flexDirection: 'row', justifyContent: 'center', gap: SPACE.small },
+  speaks: { position: 'absolute', right: -14, bottom: 2 },
+  slots: { gap: SPACE.small },
+  lowSlots: { padding: SPACE.small, gap: SPACE.tiny },
+  four: { flexDirection: 'row', justifyContent: 'center', gap: SPACE.medium },
+  pad: { flexDirection: 'row', flexWrap: 'wrap', alignSelf: 'center', gap: GAP },
+  key: { minWidth: 0 },
+  // it only rests for a moment while somebody opens the door
+  seen: { opacity: 1 },
+  letter: { marginTop: -2 },
+});

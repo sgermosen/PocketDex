@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 05:47
 by: 2026-12-30-a
 needs: []
-files: [e2e/album.spec.ts, e2e/cosmetics.spec.ts, e2e/garden.spec.ts, e2e/photo.spec.ts, e2e/shell.spec.ts, e2e/store.spec.ts, e2e/support/game.ts, e2e/support/family.ts, apps/mobile/src/features/store/Doors.tsx]
+files: [e2e/album.spec.ts, e2e/cosmetics.spec.ts, e2e/garden.spec.ts, e2e/photo.spec.ts, e2e/shell.spec.ts, e2e/store.spec.ts, e2e/support/game.ts, e2e/support/family.ts, apps/mobile/src/features/store/Doors.tsx, apps/mobile/src/features/album/use-turning.ts, apps/mobile/src/features/album/turning.ts (new), apps/mobile/src/state/session/store.ts, apps/mobile/test/session.test.ts, apps/mobile/test/features/album.test.ts]
 verify: npm run look -- album cosmetics garden photo shell store
 parts: []
 ---
@@ -51,5 +51,18 @@ Not here: `outing:160` and `globe:34` held two thumbs for a number of millisecon
 - [ ] Every fault of the app has a test that is red without the repair
 - [ ] `npm run check` is green
 
+**From the lead, 06:02 UTC.** `ci.yml` plays the browser part only two hours after the last time, or when a commit message says `[whole game]`: twelve machines behind every push left nobody else a place. Your twelve parts stay. For six files twice in a row use `npm run look`, and
+at the very end one commit with `[whole game]` in its message.
+
 ## Where it stands
-Just started.
+What each of them was, and what was done. Green twice on GitHub is still missing for all of them: its machines had a long queue.
+
+| Test | Whose fault | What was done |
+|---|---|---|
+| `album:138` | **The app.** The gesture knew the page of the last picture. Three fingers before the next picture all pulled at page 1 | `turning.ts` counts what has happened in its order, `use-turning.ts` keeps the aim on the thread of the fingers. Unit tests in `album.test.ts`, and a browser test in which the app cannot draw between three fingers |
+| `cosmetics` | The test: 40 s for a picture without a graphics card | `game.everythingOnStage()` in `e2e/support/game.ts` knows how slow a machine is |
+| `garden:440` | The test: whoever does nothing for 20 s gets the whole meadow back, and the machine drew the picture of the friend for longer. The button "back" was gone then | The test waits for the meadow to come back by itself, which nothing had tested before |
+| `photo:526` | The test: the name in its log is that of another test. The picture was there, but a minute was over | `PATIENCE` |
+| `shell:51` | **The app**, repaired already in `FirstMoments.tsx`: the shield counted from the moment when it was made, and was gone before a slow phone had drawn the sheet | Nothing left to do, see the test "a slow phone counts from the first picture" |
+| `store:536` | Not proven yet | `refresh()` believes the newest question and not the last answer; the closed door asks again when the app comes back and every ten seconds |
+| `garden:159, 225` | Not known yet: the finger on "Hello" arrived, and the page of the friend did not open | |

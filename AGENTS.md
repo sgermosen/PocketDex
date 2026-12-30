@@ -72,7 +72,7 @@ npm run save         # bring everything to GitHub
 npm run assets       # build 3D models and sounds: 5 minutes the first time, then only what has changed
 npm run dev          # everything local, no accounts needed: app http://localhost:8081, console http://localhost:5173, server http://localhost:8787/healthz
 npm run check        # types, lint, unit tests, recipes, content, backlog: about 4 minutes, must be green before you say "done"
-npm run e2e          # the real app in headless Chromium against a real server
+npm run e2e          # the real app in headless Chromium against a real server. GitHub plays all of it every few hours, and at once when a commit message says [whole game]
 npm run look -- album  # the same on a machine of GitHub, for a computer that is busy: saves, runs e2e/album.spec.ts there and brings back what it said and all pictures
 npm run look -- phone -g "garden|title"  # scenes and screens of the real Android app on an emulator there: pictures in .shots/phone (list: apps/mobile/src/debug/parade.ts)
 npm run look -- iphone -g "garden|title"  # the same in the real iPhone app: pictures in .shots/iphone

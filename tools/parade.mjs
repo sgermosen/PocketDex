@@ -231,7 +231,7 @@ async function play(apk) {
     if (news.kind === 'photo') {
       photo(news.name);
       missing?.delete(news.name);
-      if (!said.some((one) => one.startsWith(`✘ ${news.name}:`))) said.push(`✓ ${news.name} (${news.words} s)`);
+      if (!said.some((one) => one.startsWith(`✘ ${news.name}:`))) said.push(`✓ ${news.name} (${news.words})`);
     }
     if (news.kind === 'ends') break;
   }

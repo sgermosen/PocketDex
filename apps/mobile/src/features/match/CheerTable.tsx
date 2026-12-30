@@ -1,6 +1,6 @@
 import type { ElementId, Match, MatchAction } from '@game/core';
 import { BALANCE, charmEffect, timingGrade } from '@game/core';
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 import type { IconName } from '../../ui/index.ts';
@@ -18,7 +18,7 @@ import {
 } from '../../ui/index.ts';
 import { Bloom } from './Bloom.tsx';
 import type { Grade, View as Sight } from './beats.ts';
-import { ClosingRing } from './ClosingRing.tsx';
+import { ClosingRing, OpeningRing } from './ClosingRing.tsx';
 import type { Measures } from './measures.ts';
 import { PaperFan } from './PaperFan.tsx';
 import type { Friend } from './people.ts';
@@ -55,6 +55,8 @@ export interface CheerTableProps {
   reach: number;
   /** From the lower edge of the screen: where the words for the ring go. null = somebody else is talking there. */
   wordsAt: number | null;
+  /** Counts how often somebody else at the table has moved the guest. A ring that was closing for it opens again, without a grade. */
+  moved?: number;
   onMove(move: Move): void;
 }
 
@@ -68,7 +70,19 @@ type Aim = 'cheer' | 'special';
  * whole screen, because the ring may be touched anywhere in the lower part.
  */
 export function CheerTable(props: CheerTableProps) {
-  const { measures, below, onMove } = props;
+  const { measures, below, moved = 0, onMove } = props;
+  /** Is a ring closing at this moment? */
+  const ring = useRef(false);
+  const onRing = useCallback((closes: boolean): void => {
+    ring.current = closes;
+  }, []);
+  const [opens, setOpens] = useState(0);
+  const [seen, setSeen] = useState(moved);
+  if (seen !== moved) {
+    setSeen(moved);
+    // the ring of the last picture is still there: it goes with this one
+    if (ring.current) setOpens(moved);
+  }
   /** The last touch that was measured. Every one of them gets a light of its own, whatever lies on the table meanwhile. */
   const [hit, setHit] = useState<{ id: number; grade: Grade } | null>(null);
   const move = (one: Move): void => {
@@ -77,7 +91,8 @@ export function CheerTable(props: CheerTableProps) {
   };
   return (
     <>
-      <OnTheTable {...props} onMove={move} />
+      <OnTheTable {...props} onMove={move} onRing={onRing} />
+      {opens ? <OpeningRing key={opens} size={measures.big} middle={middleOf(measures, below)} /> : null}
       {hit ? <Bloom key={hit.id} grade={hit.grade} size={measures.big} middle={middleOf(measures, below)} /> : null}
     </>
   );
@@ -86,10 +101,10 @@ export function CheerTable(props: CheerTableProps) {
 /** From the lower edge of the screen to the middle of the big toy. */
 const middleOf = ({ big, row }: Measures, below: number): number => below + row - big / 2;
 
-function OnTheTable(props: CheerTableProps) {
+function OnTheTable(props: CheerTableProps & { onRing(closes: boolean): void }) {
   const { view, lane, legal, guest, team, waits, on, walks, steady, tolerance, hint, teaches, measures, below, reach } =
     props;
-  const { wordsAt, onMove } = props;
+  const { wordsAt, onMove, onRing } = props;
   const t = useText();
   const { leftHanded } = useTheme();
   const { width, height } = useWindowDimensions();
@@ -108,7 +123,7 @@ function OnTheTable(props: CheerTableProps) {
   const wind = view.fan;
   const guards = lane.phase === 'guard' && !waits;
   const middle = middleOf(measures, below);
-  const ring = { size: big, middle, reach, tolerance, on: on && !walks };
+  const ring = { size: big, middle, reach, tolerance, on: on && !walks, onRing };
 
   const choose = (one: Aim): void => {
     if (steady) onMove({ do: one, timing: BALANCE.match.steadyTiming });

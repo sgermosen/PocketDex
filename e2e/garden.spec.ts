@@ -253,6 +253,18 @@ test('small fingers everywhere: nobody comes out of a pot without a hello', asyn
   await game.do((g) => g.nav.back());
   await expect(id(game, 'step-care')).toBeVisible();
   await expect(id(game, 'newcomer')).toHaveCount(0);
+  // and also when somebody turns round on the doorstep, long before the garden has fallen asleep
+  await grow(game, [0]);
+  await id(game, 'pot-1').click();
+  await expect(id(game, 'hello')).toBeVisible();
+  await game.do(async (g) => {
+    document.querySelector<HTMLElement>('[data-testid="hello"]')!.click();
+    await new Promise(requestAnimationFrame);
+    if (g.nav.current !== 'creature') throw new Error(`"Hello" led to ${g.nav.current}`);
+    g.nav.back();
+  });
+  await expect(id(game, 'newcomer')).toHaveCount(0);
+  await expect(id(game, 'step-care')).toBeVisible();
 });
 
 test('a screen reader hears every way once and no row of question marks', async ({ game }) => {
