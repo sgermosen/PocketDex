@@ -68,7 +68,8 @@ right-angled blocks every street looks like the next one. With names the place i
 - **Measured again** in time of the processor, so that other programs do not count: 5 to 46 ms more on a phone and 32 to 63 ms on a tablet, with 3,007 names.
 - New pictures: `moved` and `large-letters-moved` (a finger has pushed the map, so the words of the page are gone), and the scene `screen-place-map` of the real apps with the letters of half of Europe.
 - **In the real Android app** (emulator, 11:13 UTC) the font of the app is read and has all these letters: the scene says so by itself. **The map itself stays empty on that emulator**, as everything that Skia draws (T-034 has seen it too): the app is translated there from ARM, and
-  Skia finds no graphics card (`GrDirectContexts::MakeGL failed` in the log). So nobody has seen this map on Android yet: a real phone has to show it (T-005, line V10 of the sheet in `apps/mobile/README.md`).
+  Skia finds no graphics card (`GrDirectContexts::MakeGL failed` in the log). That is over since 11:48 UTC: without the 3D picture Skia finds
+  its graphics card there, and **the map with its streets, the globe, the pin and the names in all their letters (Łąka, Ёлочки, Straße, Búho) stands in the real Android app as in the browser** (`npm run look -- phone -g "without 3D: screen-place-map"`). How it feels under two fingers only a real phone can tell (T-005, line V10 of the sheet in `apps/mobile/README.md`).
 - **In the real iPhone app** (simulator, 11:22 UTC) the map stands there with its names, *Calle del Búho* with its accent, and all letters of the scene are known.
 - `DATA_MAP.md` is right about the names inside the kept squares: the square and the place of the globe lie on the phone anyway, so the words say nothing new.
 

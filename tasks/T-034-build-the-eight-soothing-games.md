@@ -123,7 +123,8 @@ app was closed in the middle, somebody walked on, said *Later* and came back, to
 
 Seen over the real stage: at the end of `wave` the shy one has no face for one picture. That comes from the models, and T-233 has the cure.
 
-**In the real Android app** all eight were seen on an emulator (T-261, 30 December, before these repairs): the same as in the browser, without what Skia paints (the felt heart, the Mist of the statue, sparks). That emulator cannot draw it.
+**In the real Android app** all eight were seen on an emulator (T-261, 30 December, before these repairs): the same as in the browser, without what Skia paints (the felt heart, the Mist of the statue, sparks). That emulator cannot draw it as long as the 3D picture is there. **Without the 3D picture it can (2026-12-30-a, 11:48 UTC, `phone-mya21htv`):** the felt heart with its frost, the Mist over everything, bubbles, paws, lanterns and the rings, seven of the eight games as in the browser. `npm run look -- phone -g "without 3D: game-"` shows
+them again; the lullaby is still missing, because that emulator ended by itself before it.
 
 **Checks.** The verify command is green, in parts because the machine is shared: 605 unit tests of the games and all 37 tests of `e2e/games.spec.ts`, and with them the welcome with the largest letters and three meetings of `e2e/encounter.spec.ts`. The green `npm run check` above has all of it.
 

@@ -138,6 +138,29 @@ test('cards that were still moving when another page opened stay where they were
   await expect(place).toBeVisible();
 });
 
+test('a phone that is opened or closed in front of a card shows the same card in its new width', async ({ game }) => {
+  await loseSizes(game);
+  await game.open({ size: 'closed' });
+  await game.do((g) => g.nav.push('legal', { text: 'privacy-for-children' }));
+  await game.at('legal');
+  await game.settled();
+  const cards = game.page.locator('[data-testid^="hear-"]').filter({ visible: true });
+  const third = game.page.getByLabel(/^3 of \d+$/).filter({ visible: true });
+  for (let i = 0; i < 2; i++) {
+    await game.page.getByTestId('card-next').click();
+    await game.settled();
+  }
+  await expect(third).toBeVisible();
+  for (const size of ['book', 'closed'] as const) {
+    await game.page.setViewportSize(SIZES[size]);
+    await game.settled();
+    await expect(third, size).toBeVisible();
+    await expect(cards.nth(2), size).toBeInViewport({ ratio: 1 });
+    await expect(cards.nth(1), size).not.toBeInViewport();
+    await expect(cards.nth(3), size).not.toBeInViewport();
+  }
+});
+
 test('a screen that slept while the phone was unfolded wakes up in the new size', async ({ game }) => {
   test.setTimeout(150_000);
   await openSilent(game, 'settings');

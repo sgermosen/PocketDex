@@ -151,7 +151,7 @@ export function EncounterCast({
           },
         ],
         [RIBBON_S * 0.8 + 2.9, () => burst({ recipe: SPARKLE, at: feet(), height: great })],
-        [RIBBON_S * 0.8 + 6, () => glory.go(0.72, 2)],
+        [RIBBON_S * 0.8 + 6, () => glory.go(0.85, 2)],
       ];
 
   function trueColours(tint: [string, string]): void {
