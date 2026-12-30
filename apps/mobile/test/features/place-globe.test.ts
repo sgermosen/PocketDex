@@ -24,6 +24,7 @@ import {
   squaresFor,
   step,
   stepOfSize,
+  wordsAt,
 } from '../../src/features/place-globe/placing.ts';
 import { createSquares } from '../../src/features/place-globe/squares.ts';
 
@@ -41,6 +42,20 @@ describe('the glass on the map', () => {
   it('leaves room for the arrows beside it, and is never small', () => {
     for (const side of [270, 340, 358, 700]) expect((side - glassOf(side)) / 2).toBeGreaterThanOrEqual(60);
     for (const side of [180, 240, 340, 700]) expect(glassOf(side)).toBeGreaterThanOrEqual(side * 0.55);
+  });
+
+  it('says at its line where it ends for a child, and nothing of it leaves the glass', () => {
+    const high = { firstLine: 20, all: 36 };
+    for (const side of [240, 257, 305, 352])
+      for (const share of [0.2, 0.4, 0.5, 0.8, 0.95]) {
+        const [r, top] = [glassOf(side) / 2, wordsAt(glassOf(side), share, high)];
+        expect(top + high.all).toBeLessThan(r);
+        // not further away than the words are high
+        expect(r * share - top).toBeGreaterThanOrEqual(high.firstLine / 2);
+        expect(r * share - top - high.all).toBeLessThan(high.all / 2);
+      }
+    // as long as there is room the first of two lines lies on it
+    expect(wordsAt(180, 0.5, high)).toBe(35);
   });
 
   it('only has sizes that can be told apart when somebody reads them', () => {

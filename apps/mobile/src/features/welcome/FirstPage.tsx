@@ -17,6 +17,7 @@ import {
   SPACE,
   say,
   Tag,
+  useCrowded,
   useEdges,
   useText,
   useTheme,
@@ -47,6 +48,7 @@ export function FirstPage({ species, onTalk }: FirstPageProps) {
   const { above, below, scrolls } = useEdges();
   const [talked, setTalked] = useState(false);
   const narrow = width < NARROW;
+  const crowded = useCrowded();
   const sticker = narrow ? 72 : 104;
   const gap = narrow ? 6 : SPACE.medium;
 
@@ -81,13 +83,18 @@ export function FirstPage({ species, onTalk }: FirstPageProps) {
             {...scrolls}
           >
             <View style={styles.middle}>
-              <Tag icon="tab-album" label={t('encounter.card.newPage')} colour={colours.honey} />
+              <Tag
+                icon="tab-album"
+                label={t('encounter.card.newPage')}
+                colour={colours.honey}
+                lines={crowded ? 2 : 1}
+              />
             </View>
-            <View style={[styles.moment, { gap: gap + SPACE.hair }]}>
+            <View style={[styles.moment, crowded && styles.below, { gap: gap + SPACE.hair }]}>
               <Stuck after={STICK_MS} size={sticker}>
                 <Portrait species={species} size={sticker} element />
               </Stuck>
-              <Words kind={narrow ? 'strong' : 'story'} style={styles.words} onPress={read}>
+              <Words kind={narrow ? 'strong' : 'story'} style={[!crowded && styles.words]} onPress={read}>
                 {species.moment}
               </Words>
             </View>
@@ -127,6 +134,8 @@ const styles = StyleSheet.create({
   page: { padding: SPACE.tiny, paddingTop: SPACE.small },
   middle: { flexDirection: 'row', justifyContent: 'center' },
   moment: { flexDirection: 'row', alignItems: 'center' },
+  // very large letters need the whole width
+  below: { flexDirection: 'column' },
   words: { flex: 1 },
   talk: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium, padding: SPACE.medium },
 });

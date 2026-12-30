@@ -21,7 +21,7 @@ export function OwnCard({ code }: { code: string }) {
       <View style={styles.beside}>
         <View style={[styles.who, { width: beside }]}>
           <KeeperMedallion avatar={avatar} size={face} label={name} />
-          <Words kind="label" align="center" aria-hidden>
+          <Words kind="label" align="center" style={styles.name} aria-hidden>
             {name}
           </Words>
         </View>
@@ -40,5 +40,7 @@ const styles = StyleSheet.create({
   narrow: { paddingHorizontal: SPACE.small, paddingVertical: SPACE.medium },
   beside: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly' },
   who: { alignItems: 'center', gap: SPACE.small },
+  // large letters see how much room there is, and shrink instead of running below the picture
+  name: { alignSelf: 'stretch' },
   signs: { letterSpacing: 3 },
 });

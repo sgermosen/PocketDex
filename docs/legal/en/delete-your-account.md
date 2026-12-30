@@ -1,13 +1,13 @@
 ---
 document: delete-your-account
-version: 2026-12-24
+version: 2026-12-30
 language: en
 status: DRAFT. A lawyer has not approved it. Do not publish.
 ---
 
 # Delete your Mirabrilla account
 
-Version 2026-12-24 · valid from {{EFFECTIVE_DATE}} · [Español](../es/delete-your-account.md) · [Privacy notice](privacy-notice.md)
+Version 2026-12-30 · valid from {{EFFECTIVE_DATE}} · [Español](../es/delete-your-account.md) · [Privacy notice](privacy-notice.md)
 
 This page is for the game **Mirabrilla** by **{{OPERATOR_NAME}}**. Public address of this page: {{DELETION_URL}}
 
@@ -21,11 +21,19 @@ You changed your mind? Until that day: log in and choose **Keep my account**.
 
 **Only one child:** Account → the child → Delete. This happens at once.
 
-**Two grown-ups in the family?** Then only your own part is deleted, and the others keep playing. The last grown-up takes the whole family along.
+**Two grown-ups in the family?** Then only your own part is deleted. The others keep everything, as long as one of them has confirmed the email address. The last grown-up
+takes the whole family along.
 
 ## Without the app
 
-Write to {{PRIVACY_EMAIL}} from the email address of your account. The subject "Delete my account" is enough. We send you a link to confirm. You do not have to give a reason.
+1. Open {{WEBSITE}}/link/leave and type the email address of your account.
+2. We send you a letter with a link. It works for 24 hours.
+3. Open it and choose **Delete my account**. You see the day on which we delete everything: 14 days from now.
+
+You do not have to give a reason. It does not work? Write to {{PRIVACY_EMAIL}} from the email address of your account. The subject "Delete my account" is enough.
+
+**Only one child:** a day after you said yes for a child, we wrote to you. The link in that email works for 30 days and deletes the profile at once. Later, or without the
+email: write to us.
 
 ## What happens to your data
 
