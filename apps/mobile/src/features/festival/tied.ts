@@ -5,12 +5,20 @@ const LONGEST = 11;
 
 /** The short first word of a new sentence or a word of one letter, and the word behind it. Before the very first word nothing can stand. */
 const SMALL = /(?<=[.:!?…] )[¡¿]?\p{L}{1,3} (?:\p{L} )*\S+|(?<= )(?:\p{L} )+\S+/gu;
-const LAST = /(?<= )\S+ \S+$/u;
+/** The last two pieces. What is tied already counts as one. */
+const LAST = /(?<= )[^ ]+ [^ ]+$/u;
 
 const hold = (piece: string): string => (piece.length > LONGEST ? piece : piece.replaceAll(' ', HELD));
 
 /**
- * As a printer does it: no line ends with a word of one letter or with the short first word of a new sentence ("Eso | sí", "Y | donde"), and no
- * short word stands alone in the last line.
+ * As a printer does it: no line ends with a word of one letter or with the short first word of a new sentence ("Eso | sí", "Y | donde"), and the
+ * last line is never one short word alone: as many of the last words stay together as fit into the longest piece.
  */
-export const tied = (text: string): string => text.replace(SMALL, hold).replace(LAST, hold);
+export function tied(text: string): string {
+  let words = text.replace(SMALL, hold);
+  for (let before = ''; before !== words; ) {
+    before = words;
+    words = words.replace(LAST, hold);
+  }
+  return words;
+}
