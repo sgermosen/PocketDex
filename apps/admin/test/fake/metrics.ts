@@ -7,6 +7,8 @@ import { DAY, dayKey, RARITIES, Rng } from '@game/core';
 type Day = AdminMetrics['days'][number];
 const HISTORY_DAYS = 200;
 const CHARTER_DAYS = 28;
+/** On so many days of a week a family goes out. */
+const OUTINGS_A_WEEK = 2.7;
 
 export interface FakeMetrics {
   history: Day[];
@@ -79,6 +81,7 @@ export function makeMetrics(now: number, seed = 7): FakeMetrics {
   });
   const families = sum(history, (d) => d.newFamilies);
   const purified = sum(history, (d) => d.purified);
+  const week = history.slice(-8, -1);
 
   const share: Record<Rarity, number> = { common: 0.585, uncommon: 0.271, rare: 0.113, epic: 0.028, legendary: 0.003 };
   const rarity = Object.fromEntries(RARITIES.map((r) => [r, Math.round(purified * share[r])])) as Record<
@@ -105,6 +108,7 @@ export function makeMetrics(now: number, seed = 7): FakeMetrics {
         daysLeftOut: 0,
       },
       playedTogetherShare: 0.683,
+      kilometresPerFamily: (OUTINGS_A_WEEK * sum(week, (d) => d.kilometres)) / sum(week, (d) => d.activeFamilies),
       charter: charterOf(history),
       topSpecies,
       rarity,

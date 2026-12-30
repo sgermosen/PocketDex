@@ -68,7 +68,7 @@ index a46e69670b3777f74f5487eae3ea4d007a072bd9..98e49e24dfbc3815c1b140034284a3ba
      </div>
 diff --git a/apps/admin/src/pages/overview/column-card.tsx b/apps/admin/src/pages/overview/column-card.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..ddfd5e4c589b3bc614160376bed5149f2078a368
+index 0000000000000000000000000000000000000000..d3b4b69448be05b1e49508f78a0fd097b12a88d4
 --- /dev/null
 +++ b/apps/admin/src/pages/overview/column-card.tsx
 @@ -0,0 +1,63 @@
@@ -89,7 +89,7 @@ index 0000000000000000000000000000000000000000..ddfd5e4c589b3bc614160376bed5149f
 +export function ColumnCard({
 +  period: { days },
 +  title,
-+  text,
++  text = '',
 +  parts,
 +  what = t.each,
 +  format = averaged,
@@ -107,8 +107,8 @@ index 0000000000000000000000000000000000000000..ddfd5e4c589b3bc614160376bed5149f
 +  const each = average(days, parts[0]!.read);
 +  if (each === null)
 +    return (
-+      <Card title={title}>
-+        <TooFew />
++      <Card title={title} text={text}>
++        <TooFew say={t.fewEachDay} />
 +      </Card>
 +    );
 +  const columns = parts.map(({ read, ...part }) => ({ ...part, ...columnsOf(days, read, t.weekOf) }));
@@ -360,7 +360,7 @@ index 2251b263d713a1cbf35330504796f36cd894a5bb..5c36bb57387621ce2e5b54e8b532055a
 -  );
 -}
 diff --git a/apps/admin/src/pages/overview/overview.tsx b/apps/admin/src/pages/overview/overview.tsx
-index f203e3dc2c8a85fe62e9649029635fdc99460ffc..19334cff2455b74491e80a381d391416c768cd3b 100644
+index f203e3dc2c8a85fe62e9649029635fdc99460ffc..ea4199607cd850669452c5c364afe3b064456ade 100644
 --- a/apps/admin/src/pages/overview/overview.tsx
 +++ b/apps/admin/src/pages/overview/overview.tsx
 @@ -1,24 +1,22 @@
@@ -435,7 +435,7 @@ index f203e3dc2c8a85fe62e9649029635fdc99460ffc..19334cff2455b74491e80a381d391416
        <div className="grid lead-row">
          <DayChartCard
            title={t.activeTitle}
-@@ -108,152 +87,32 @@ function Numbers({ data, length }: { data: AdminMetrics; length: number }) {
+@@ -108,152 +87,38 @@ function Numbers({ data, length }: { data: AdminMetrics; length: number }) {
            label={t.activeTitle}
            firstColumn={t.day}
            height={262}
@@ -471,7 +471,13 @@ index f203e3dc2c8a85fe62e9649029635fdc99460ffc..19334cff2455b74491e80a381d391416
 -          <RarityCard rarity={data.rarity} />
 -          <Totals totals={data.totals} />
 -        </div>
-+        <ColumnCard period={period} title={t.walkedTitle} parts={one((day) => day.kilometres)} format={kilometres} />
++        <ColumnCard
++          period={period}
++          title={t.walkedTitle}
++          text={data.kilometresPerFamily === null ? '' : t.perFamily(kilometres(data.kilometresPerFamily))}
++          parts={one((day) => day.kilometres)}
++          format={kilometres}
++        />
 +        <ColumnCard period={period} title={t.newTitle} parts={one((day) => day.newFamilies)} />
 +        <ColumnCard
 +          period={period}
@@ -670,7 +676,7 @@ index a3f01a826dc6c3d20f62abc7a46fc7aa4e099d2d..0a3368f6a6dbd6b42fdba320e605ff97
          {list.map(([name, value]) => (
            <div key={name}>
 diff --git a/apps/admin/src/pages/overview/texts.ts b/apps/admin/src/pages/overview/texts.ts
-index 128f5c49d722d46343ef6d6437221c72fede5121..7daac8e986c72f835b47c479271af51c2ad926ff 100644
+index 128f5c49d722d46343ef6d6437221c72fede5121..47ddf3ca2f98ef840c6adc9ed5b1f35a71776a85 100644
 --- a/apps/admin/src/pages/overview/texts.ts
 +++ b/apps/admin/src/pages/overview/texts.ts
 @@ -25,6 +25,7 @@ export const t = {
@@ -690,16 +696,24 @@ index 128f5c49d722d46343ef6d6437221c72fede5121..7daac8e986c72f835b47c479271af51c
    revenue: 'Revenue',
  
    together: 'Played together',
-@@ -71,7 +72,7 @@ export const t = {
+@@ -71,13 +72,15 @@ export const t = {
    minutesTitle: 'Minutes on the screen',
    minutesText: 'Good only when the way grows as well.',
    fewThatDay: 'too few families',
 -  fewDays: 'Days with too few families are left out.',
-+  leftOut: (days: string): string => `Without ${days} on which too few families were out.`,
++  fewEachDay: 'Too few families on each day',
++  leftOut: (days: string): string => `Without ${days} with too few families.`,
  
    activeTitle: 'Active every day',
    activeText: 'Everybody who took at least one step in the game.',
-@@ -86,8 +87,7 @@ export const t = {
+   players: 'Players',
+   families: 'Families',
+   walkedTitle: 'Kilometres walked',
++  perFamily: (way: string): string => `${way} per family in the last 7 days.`,
+   newTitle: 'New families',
+   revenueTitle: 'Revenue',
+   helpedTitle: 'Brumigos helped',
+@@ -86,8 +89,7 @@ export const t = {
    each: 'a day on average',
    day: 'Day',
    week: 'Week',
@@ -709,11 +723,11 @@ index 128f5c49d722d46343ef6d6437221c72fede5121..7daac8e986c72f835b47c479271af51c
      // in a narrow table the line may only break between the two dates
      `${from.replace(' ', '\u00a0')} to ${to.replace(' ', '\u00a0')}, a\u00a0day`,
  
-@@ -103,5 +103,6 @@ export const t = {
+@@ -103,5 +105,6 @@ export const t = {
    totalKilometres: 'Walked',
    totalHelped: 'Brumigos helped',
    totalRevenue: 'Revenue',
-+  totalsLeftOut: (days: string): string => `Walked and helped: without ${days} on which too few families were out.`,
++  totalsLeftOut: (days: string): string => `Walked and helped: without ${days} with too few families.`,
    helpedToday: 'Brumigos helped',
  } as const;
 diff --git a/apps/admin/src/pages/overview/tiles.tsx b/apps/admin/src/pages/overview/tiles.tsx
@@ -820,7 +834,7 @@ index 50e8e55bd4a7375db69b81957dc0097dbab208d7..aea121fabfaac6211ea609dd9d0085b1
        <>
          <p className="together-value">{percent(share)}</p>
 diff --git a/apps/admin/src/pages/overview/too-few.tsx b/apps/admin/src/pages/overview/too-few.tsx
-index 901a990add1952c1bc157ae7ddb3023d7c14be53..871f1af1a3679290a851638254caf62d316bce82 100644
+index 901a990add1952c1bc157ae7ddb3023d7c14be53..b0cd5a48f889498b73e52c6b611fc0cdfc6780d5 100644
 --- a/apps/admin/src/pages/overview/too-few.tsx
 +++ b/apps/admin/src/pages/overview/too-few.tsx
 @@ -1,4 +1,10 @@
@@ -829,8 +843,9 @@ index 901a990add1952c1bc157ae7ddb3023d7c14be53..871f1af1a3679290a851638254caf62d
 +import { plural } from '../../lib/format.ts';
  import { t } from './texts.ts';
  
+-export const TooFew = () => <p className="too-few">{t.tooFew}</p>;
 +/** Stands in the place of the number. */
- export const TooFew = () => <p className="too-few">{t.tooFew}</p>;
++export const TooFew = ({ say = t.tooFew }: { say?: string }) => <p className="too-few">{say}</p>;
 +
 +/** Stands with a number in which such days are missing. */
 +export const without = (days: number, say: (days: string) => string = t.leftOut): string =>
@@ -953,7 +968,7 @@ index b874d1f82b97ad8ad715bf334c32b3865689f679..b18da9f28967eb1964460fc2e0f55f80
      expect([0, 850, 9999, 12_900, 4_200_000].map(short)).toEqual(['0', '850', '9,999', '12.9K', '4.2M']);
    });
 diff --git a/apps/admin/test/overview.test.ts b/apps/admin/test/overview.test.ts
-index e41d49aa39c44a7be716bb37f305e055d846d6ec..7ca01921cbeeb988a99333701de774360ac137f5 100644
+index e41d49aa39c44a7be716bb37f305e055d846d6ec..f2239fd9b221608fda0f59d3f89956feabc4a977 100644
 --- a/apps/admin/test/overview.test.ts
 +++ b/apps/admin/test/overview.test.ts
 @@ -1,17 +1,18 @@
@@ -1085,7 +1100,7 @@ index e41d49aa39c44a7be716bb37f305e055d846d6ec..7ca01921cbeeb988a99333701de77436
      const all = cards([day(0), day(1, unknown), day(2)]);
      expect(all).toHaveLength(3);
 -    for (const card of all) expect(words(card)).toContain('Days with too few families are left out.');
-+    for (const card of all) expect(words(card)).toContain('Without 1 day on which too few families were out.');
++    for (const card of all) expect(words(card)).toContain('Without 1 day with too few families.');
      expect(words(all[0]!)).toContain('14 of 20 a day on average');
      expect(count(all[2]!, '<path class="chart-column"')).toBe(2);
 -    expect(words(cards([day(0), day(1)])[0]!)).not.toContain('left out');
@@ -1111,11 +1126,11 @@ index e41d49aa39c44a7be716bb37f305e055d846d6ec..7ca01921cbeeb988a99333701de77436
 +    expect(values).toEqual([30, 20, 20, 20, 20, 20, 20, 20, null]);
      const [card] = cards(days);
 -    expect(words(card!)).toContain('Days with too few families are left out.');
-+    expect(words(card!)).toContain('Without 8 days on which too few families were out.');
++    expect(words(card!)).toContain('Without 8 days with too few families.');
      expect(card!.replaceAll('\u00a0', ' ')).toContain('aria-valuetext="26 Feb to 4 Mar, a day: too few families"');
    });
  
-@@ -157,6 +173,85 @@ describe('the outings of each day', () => {
+@@ -157,6 +173,93 @@ describe('the outings of each day', () => {
    });
  });
  
@@ -1129,6 +1144,7 @@ index e41d49aa39c44a7be716bb37f305e055d846d6ec..7ca01921cbeeb988a99333701de77436
 +    days: month(),
 +    totals: { players: 40, families: 12, revenueCents: 15_469, kilometres: 1_240, purified: 1_240, daysLeftOut: 0 },
 +    playedTogetherShare: 0.7,
++    kilometresPerFamily: 8.27,
 +    charter,
 +    topSpecies: [{ speciesId: 'soxolo', count: 31 }],
 +    rarity: { common: 900, uncommon: 300, rare: 40, epic: 0, legendary: 0 },
@@ -1141,7 +1157,7 @@ index e41d49aa39c44a7be716bb37f305e055d846d6ec..7ca01921cbeeb988a99333701de77436
 +    const said = words(page({ ...many, days }));
 +    expect(said).toContain('Walked a day 50 km 25% more from 40 km');
 +    expect(said).toContain('New families 7 Like before (7)');
-+    expect(said).toContain('Kilometres walked 50 km a day on average');
++    expect(said).toContain('Kilometres walked 8.3 km per family in the last 7 days. 50 km a day on average');
 +    expect(said).toContain('Today so far 9 families 40 km 40 Brumigos helped $4.99');
 +    expect(said).not.toMatch(/too few/i);
 +  });
@@ -1150,13 +1166,11 @@ index e41d49aa39c44a7be716bb37f305e055d846d6ec..7ca01921cbeeb988a99333701de77436
 +    const days = month().map((d, i) => (i === 25 || i === 28 ? { ...d, ...unknown, activeFamilies: 3 } : d));
 +    const said = words(page({ ...many, days, totals: { ...many.totals, daysLeftOut: 1 } }));
 +    // three cards about the outings, the way, who was helped, the talks and the trades. Not who is new, and not the money
-+    expect(count(said, 'Without 2 days on which too few families were out.')).toBe(7);
-+    expect(said).toContain('New families 7 a day on average');
-+    expect(said).toContain(
-+      'Since the start, all globes and festivals. Without 1 day on which too few families were out.',
-+    );
-+    expect(said).toContain('How the friendships so far are spread. Without 1 day on which too few families were out.');
-+    expect(said).toContain('Since the start Walked and helped: without 1 day on which too few families were out.');
++    expect(count(said, 'Without 2 days with too few families.')).toBe(7);
++    expect(said).toContain('New families 1 a day on average');
++    expect(said).toContain('Since the start, all globes and festivals. Without 1 day with too few families.');
++    expect(said).toContain('How the friendships so far are spread. Without 1 day with too few families.');
++    expect(said).toContain('Since the start Walked and helped: without 1 day with too few families.');
 +  });
 +
 +  it('says of a few families how many they are and what was paid, and nothing about what they did', () => {
@@ -1164,6 +1178,7 @@ index e41d49aa39c44a7be716bb37f305e055d846d6ec..7ca01921cbeeb988a99333701de77436
 +      days: month({ ...unknown, activeFamilies: 4, activePlayers: 7 }),
 +      totals: { players: 9, families: 4, revenueCents: 15_469, kilometres: null, purified: null, daysLeftOut: 31 },
 +      playedTogetherShare: null,
++      kilometresPerFamily: null,
 +      charter: noCharter,
 +      topSpecies: null,
 +      rarity: null,
@@ -1176,10 +1191,18 @@ index e41d49aa39c44a7be716bb37f305e055d846d6ec..7ca01921cbeeb988a99333701de77436
 +      expect(said).toContain(
 +        'Since the start Families 4 Players 9 Walked too few families Brumigos helped too few families',
 +      );
-+      // four numbers to steer by, the tile, played together, seven cards, the creatures and how rare they are
-+      expect(count(markup, 'Too few families to say')).toBe(15);
++      // four numbers to steer by, the tile, played together, the creatures and how rare they are
++      expect(count(markup, 'Too few families to say')).toBe(8);
++      expect(count(markup, 'Too few families on each day')).toBe(7);
 +      expect(said).not.toMatch(/\d km|null|NaN|undefined|Nobody has befriended/);
 +    }
++  });
++
++  it('says how far a family walks in a week, also when never five of them were out on the same day', () => {
++    const few = { ...many, days: month({ ...unknown, activeFamilies: 3, activePlayers: 7 }) };
++    expect(words(page(few))).toContain(
++      'Kilometres walked 8.3 km per family in the last 7 days. Too few families on each day',
++    );
 +  });
 +
 +  it('does not call it nothing when a family comes every few days', () => {
@@ -2185,7 +2208,7 @@ index 5e4fbdb159ec39b98534189741e26e2486f38778..1be3a2d3b6d63cc60bf18e44a896b1c3
      return { session, requestHash };
    }
 diff --git a/apps/server/src/services/numbers.ts b/apps/server/src/services/numbers.ts
-index 735df94204d08f449b61740ef377afa03bacd871..bd541655cb1c75504f62d65f2bb1d494a8f7f52f 100644
+index 735df94204d08f449b61740ef377afa03bacd871..17ad1729c3ec79ebdf1333f049e4ea6d7547f9c5 100644
 --- a/apps/server/src/services/numbers.ts
 +++ b/apps/server/src/services/numbers.ts
 @@ -1,6 +1,7 @@
@@ -2197,6 +2220,17 @@ index 735df94204d08f449b61740ef377afa03bacd871..bd541655cb1c75504f62d65f2bb1d494
   */
  import type { AdminMetrics, MemberRole, Rarity } from '@game/core';
  import { BALANCE, MINUTE, RARITIES } from '@game/core';
+@@ -23,8 +24,8 @@ export const COUNTED_ROLES: readonly MemberRole[] = ['adult', 'kid'];
+  */
+ export const HAS_PLAYED = 'd.meters + d.active_ms + d.purified + d.talks + d.outings > 0';
+ 
+-/** For the question whether big and small go out together. */
+-const TOGETHER_DAYS = 7;
++/** For the questions whether big and small go out together, and how far a family walks in a week. */
++const WEEK_DAYS = 7;
+ /** For what the charter steers by: as many days again lie before them, to compare. */
+ const CHARTER_DAYS = 28;
+ /** Families are asked how they walk in their sixth week, and what of the second is left. */
 @@ -37,6 +38,41 @@ const kilometres = (meters: number): number => Math.round(meters / 100) / 10;
  const isGroup = (families: number): boolean => families >= BALANCE.limits.smallGroup;
  const ratio = (part: number, whole: number, families: number): number | null =>
@@ -2239,16 +2273,18 @@ index 735df94204d08f449b61740ef377afa03bacd871..bd541655cb1c75504f62d65f2bb1d494
  
  export class AdminNumbers {
    private readonly base: Base;
-@@ -52,22 +88,31 @@ export class AdminNumbers {
+@@ -52,22 +88,33 @@ export class AdminNumbers {
    /** `days`: so many up to today, in UTC. */
    async of(days: number): Promise<AdminMetrics> {
      const today = utcDay(this.base.clock.now());
 -    const [byDay, totals, playedTogetherShare, charter, met] = await Promise.all([
-+    const [byDay, since, playedTogetherShare, charter, met] = await Promise.all([
++    const [byDay, since, playedTogetherShare, kilometresPerFamily, charter, met] = await Promise.all([
        this.byDay(addDays(today, 1 - days), today),
 -      this.totals(),
+-      this.togetherShare(addDays(today, 1 - TOGETHER_DAYS), today),
 +      this.sinceTheStart(),
-       this.togetherShare(addDays(today, 1 - TOGETHER_DAYS), today),
++      this.togetherShare(addDays(today, 1 - WEEK_DAYS), today),
++      this.perFamily(addDays(today, -WEEK_DAYS), addDays(today, -1)),
        this.charter(today),
        this.met(),
      ]);
@@ -2268,6 +2304,7 @@ index 735df94204d08f449b61740ef377afa03bacd871..bd541655cb1c75504f62d65f2bb1d494
 +        daysLeftOut: left_out,
 +      },
        playedTogetherShare,
++      kilometresPerFamily,
        charter,
 -      topSpecies: met.slice(0, TOP_SPECIES).map(({ species, count }) => ({ speciesId: species.id, count })),
 -      rarity,
@@ -2276,7 +2313,7 @@ index 735df94204d08f449b61740ef377afa03bacd871..bd541655cb1c75504f62d65f2bb1d494
      };
    }
  
-@@ -81,21 +126,7 @@ export class AdminNumbers {
+@@ -81,21 +128,7 @@ export class AdminNumbers {
        'SELECT min(day) AS first FROM metrics_days WHERE active_players > 0 OR new_families > 0',
      );
      const start = first === null || first > today ? today : first > from ? first : from;
@@ -2299,7 +2336,7 @@ index 735df94204d08f449b61740ef377afa03bacd871..bd541655cb1c75504f62d65f2bb1d494
        `SELECT day, active_players, active_families, new_families, meters, active_ms, ended, campfires, together, purified,
           talks, trades, revenue_cents
         FROM metrics_days WHERE day BETWEEN $1 AND $2`,
-@@ -104,45 +135,51 @@ export class AdminNumbers {
+@@ -104,45 +137,51 @@ export class AdminNumbers {
      const known = new Map(rows.map((row) => [row.day, row]));
      const days: Day[] = [];
      for (let day = start; day <= today; day = addDays(day, 1)) {
@@ -2373,7 +2410,26 @@ index 735df94204d08f449b61740ef377afa03bacd871..bd541655cb1c75504f62d65f2bb1d494
    }
  
    /** Of all families that played: the part in which a grown-up and a child did so on the same day. */
-@@ -217,11 +254,12 @@ export class AdminNumbers {
+@@ -160,6 +199,18 @@ export class AdminNumbers {
+     return ratio(together, families, families);
+   }
+ 
++  /** Not to be had from the sums of the days: they do not know whether the families of two days are the same. */
++  private async perFamily(from: string, to: string): Promise<number | null> {
++    const [row] = await this.base.db.query<{ families: number; meters: number }>(
++      `SELECT count(DISTINCT p.family_id) AS families, COALESCE(sum(d.meters), 0) AS meters
++       FROM player_days d JOIN players p ON p.id = d.player_id
++       WHERE d.day BETWEEN $1 AND $2 AND p.role = ANY($3) AND ${HAS_PLAYED}`,
++      [from, to, this.roles],
++    );
++    const { families, meters } = row!;
++    return ratio(meters / 1_000, families, families);
++  }
++
+   /** What our charter steers by. Today is not over yet, so it does not count. */
+   private async charter(today: string): Promise<Charter> {
+     const [now, before, weekSix] = await Promise.all([
+@@ -217,11 +268,12 @@ export class AdminNumbers {
      return share === null ? null : { share, families };
    }
  
@@ -2439,6 +2495,74 @@ index a5bf4eeb522dcb117404228a268ee015ad0411a8..f4eee57c77a29f0cbfb67a6927df955e
 +    throw refuse('outdated', undefined, { alone: { seeds, ...player } });
    }
  }
+diff --git a/apps/server/test/console/charter.test.ts b/apps/server/test/console/charter.test.ts
+index cc04bb855d2eff3fbc1b87323552b2a60601fb67..9450c44422de441cce8fb5799af537cd6f331e7f 100644
+--- a/apps/server/test/console/charter.test.ts
++++ b/apps/server/test/console/charter.test.ts
+@@ -3,7 +3,7 @@
+  * each minute in front of the screen, and whether families still walk in their sixth week. Never about one of them.
+  */
+ import type { AdminMetrics, Command } from '@game/core';
+-import { HOUR, MINUTE } from '@game/core';
++import { DAY, HOUR, MINUTE } from '@game/core';
+ import { expect, it } from 'vitest';
+ import { removeOld } from '../../src/jobs/cleaning.ts';
+ import { rollUpMetrics, rollUpOldDays } from '../../src/jobs/metrics.ts';
+@@ -318,6 +318,11 @@ it('children can be left out of all sums with one line', () =>
+       helped: 15,
+       weeks: { walked: 5, meters: 7_500 },
+     });
++    // the way of a family is told when the day is over
++    world.clock.advance(DAY);
++    const perFamily = async (numbers: AdminNumbers) => (await numbers.of(1)).kilometresPerFamily;
++    expect(await perFamily(new AdminNumbers(base, live, ['adult']))).toBe(0.5);
++    expect(await perFamily(world.services.numbers)).toBe(1.5);
+   }));
+ 
+ it('a trade is no day of play, for neither of the two', () =>
+diff --git a/apps/server/test/console/numbers.test.ts b/apps/server/test/console/numbers.test.ts
+index 30db826eeb53a0e659414a189584072b9620191f..295096f70746df8a3b5d80b04c91e89b020174dc 100644
+--- a/apps/server/test/console/numbers.test.ts
++++ b/apps/server/test/console/numbers.test.ts
+@@ -70,6 +70,7 @@ describe('the numbers of two families, and of four who only talk', () => {
+       days: [{ ...nothing, dayKey: first, trades: 0, revenueCents: 0 }],
+       totals: { players: 0, families: 0, kilometres: 0, purified: 0, revenueCents: 0, daysLeftOut: 0 },
+       playedTogetherShare: null,
++      kilometresPerFamily: null,
+       charter: { together: null, campfire: null, metersPerMinute: null, metersPerMinuteBefore: null, weekSix: null },
+       topSpecies: [],
+       rarity: Object.fromEntries(RARITIES.map((rarity) => [rarity, 0])),
+@@ -235,6 +236,30 @@ it('say how many families go out together: big and small on the same day', () =>
+     expect(await share(30)).toBeNull();
+   }));
+ 
++it('say how far a family walks in a week, all of its people and all of its days together', () =>
++  office(async (world) => {
++    const [ana, cleo, last, ...others] = (await parents(world, 6)) as [Phone, Phone, Phone, ...Phone[]];
++    const bo = await world.kid(ana);
++    const perFamily = async (n: number) => {
++      evening(world, n);
++      return (await world.services.numbers.of(1)).kilometresPerFamily;
++    };
++    await play(world, ana, day(1), { meters: 2_000 });
++    await play(world, bo, day(1), { meters: 1_000 });
++    await play(world, ana, day(4), { meters: 3_000 });
++    await play(world, cleo, day(5), { meters: 1_000 });
++    for (const who of others) await play(world, who, day(7), { meters: 1_000 });
++    // she has only opened the game, so she was not out
++    await play(world, last, day(6), { ended: 1 });
++    // ten kilometres of five families. The day that is still running does not count
++    await play(world, ana, day(8), { meters: 90_000 });
++    expect(await perFamily(8)).toBe(2);
++    // the first of the seven days is gone, and the long one is over
++    expect(await perFamily(9)).toBe(97 / 5);
++    // Ana and the three others: only four
++    expect(await perFamily(13)).toBeNull();
++  }));
++
+ it('say of fewer than five families how many they are and what was paid, and nothing about what they did', () =>
+   office(async (world) => {
+     const { services } = world;
 diff --git a/apps/server/test/http/versions.test.ts b/apps/server/test/http/versions.test.ts
 index 34e9bd727b8f747a53c72fa9d3059424c3b925aa..08c0913040db163e04c47cf3e7835c3c597650b3 100644
 --- a/apps/server/test/http/versions.test.ts
@@ -2499,7 +2623,7 @@ index 34e9bd727b8f747a53c72fa9d3059424c3b925aa..08c0913040db163e04c47cf3e7835c3c
  
      // the code still works, and so does the password
 diff --git a/packages/core/src/api.ts b/packages/core/src/api.ts
-index 70f25f51a2971cdc073b5107f2e7e40fff9c7864..96900b7178948baca8f74e176325edf822773c48 100644
+index 70f25f51a2971cdc073b5107f2e7e40fff9c7864..159173715647097718ac1ddd339c28828feafca9 100644
 --- a/packages/core/src/api.ts
 +++ b/packages/core/src/api.ts
 @@ -16,8 +16,11 @@ export interface ApiError {
@@ -2527,7 +2651,7 @@ index 70f25f51a2971cdc073b5107f2e7e40fff9c7864..96900b7178948baca8f74e176325edf8
   */
  export interface AdminMetrics {
    days: Array<{
-@@ -608,19 +611,31 @@ export interface AdminMetrics {
+@@ -608,21 +611,35 @@ export interface AdminMetrics {
      activePlayers: number;
      activeFamilies: number;
      newFamilies: number;
@@ -2564,8 +2688,12 @@ index 70f25f51a2971cdc073b5107f2e7e40fff9c7864..96900b7178948baca8f74e176325edf8
 +  };
    /** Families where a grown-up and a kid were both active the same day, last 7 days. 0-1 of those that played. */
    playedTogetherShare: number | null;
++  /** What a family that was out walked in the last 7 full days, on average. */
++  kilometresPerFamily: number | null;
    /** What docs/ENGAGEMENT.md steers by, over the last 28 full days. Shares are 0-1. */
-@@ -635,8 +650,8 @@ export interface AdminMetrics {
+   charter: {
+     /** Outings that began with two thumbs. */
+@@ -635,8 +652,8 @@ export interface AdminMetrics {
      /** Metres in week 6 divided by metres in week 2, of all families that began 6 to 12 weeks ago. Who has left walks 0. */
      weekSix: { share: number; families: number } | null;
    };
@@ -2576,6 +2704,62 @@ index 70f25f51a2971cdc073b5107f2e7e40fff9c7864..96900b7178948baca8f74e176325edf8
  }
  /**
   * Why somebody is paused. It chooses the letter to the family: `danger` sends none, because it could harm somebody.
+diff --git a/packages/core/src/content.ts b/packages/core/src/content.ts
+index 07a8df93a0964e581427785b7bce5a7bd165710f..de323dd5dba4c8ecb8bc5f51a69683e2788ad7b5 100644
+--- a/packages/core/src/content.ts
++++ b/packages/core/src/content.ts
+@@ -1,7 +1,7 @@
+ /** Builds the indexed, immutable content that the engine works with. */
+ 
+ import { BALANCE } from './balance.ts';
+-import type { GameContent, LiveConfig, RawContent, Species } from './content-types.ts';
++import type { GameContent, LiveConfig, OfferDef, RawContent, Species } from './content-types.ts';
+ import { DEFAULT_LIVE } from './content-types.ts';
+ 
+ const index = <T extends { id: string }>(list: readonly T[], what: string): Map<string, T> => {
+@@ -32,11 +32,41 @@ function completeLive(live: Partial<LiveConfig>): LiveConfig {
+   };
+ }
+ 
++/**
++ * Whether this version has everything that is in an offer. The operators sell what the newest app knows, and an older one would show a thing
++ * without a picture and say no to the child who wants it.
++ */
++function knowsAllOf({ grants }: OfferDef, raw: RawContent): boolean {
++  const has = (list: ReadonlyArray<{ id: string }>, id: string): boolean => list.some((one) => one.id === id);
++  return grants.every((grant) => {
++    switch (grant.type) {
++      case 'item':
++        return has(raw.items, grant.id);
++      case 'cosmetic':
++        return has(raw.cosmetics, grant.id);
++      case 'creature':
++      case 'meet':
++      case 'seed':
++        return has(raw.species, grant.speciesId);
++      case 'buttons':
++      case 'thread':
++      case 'light':
++      case 'xp':
++      case 'pot':
++      case 'pass':
++        return true;
++      default:
++        // a kind of present that was invented later
++        return false;
++    }
++  });
++}
++
+ export function createContent(raw: RawContent, changes: Partial<LiveConfig> = DEFAULT_LIVE): GameContent {
+   const live = completeLive(changes);
+   const offDuty = new Set(live.disabledSpecies);
+   const allOffers = override(raw.offers, live.offers);
+-  const offers = allOffers.filter((o) => !live.hiddenOffers.includes(o.id));
++  const offers = allOffers.filter((o) => !live.hiddenOffers.includes(o.id) && knowsAllOf(o, raw));
+   const allEvents = override(raw.events, live.events);
+   const events = allEvents.filter((e) => !live.disabledEvents.includes(e.id));
+ 
 diff --git a/packages/core/src/player.ts b/packages/core/src/player.ts
 index def20218f99522c34752a42477a62f60638d269f..97bc5e96377e356deeb60bfcca982a3cf16d4681 100644
 --- a/packages/core/src/player.ts
@@ -2609,3 +2793,370 @@ index def20218f99522c34752a42477a62f60638d269f..97bc5e96377e356deeb60bfcca982a3c
 +    seedBox: state.seedBox.filter(exists),
 +  };
  }
+diff --git a/packages/core/test/strange-input.test.ts b/packages/core/test/strange-input.test.ts
+index 90d7903e321f832b0fec68c19a669f8271a0b2ce..cc29152d3dcf410685f5598b58db1f9e0aa3e7b4 100644
+--- a/packages/core/test/strange-input.test.ts
++++ b/packages/core/test/strange-input.test.ts
+@@ -1,8 +1,9 @@
+ /** Typed but strange: negative and huge numbers, NaN, ids that nobody knows, names that JavaScript reserves. */
+ import { describe, expect, it } from 'vitest';
+ import type { Command, PlayerState } from '../src/index.ts';
+-import { execute, spawnWindow, wellAt } from '../src/index.ts';
+-import { cheerOff, Play } from './support/play.ts';
++import { execute } from '../src/index.ts';
++import { busy, examples } from './support/examples.ts';
++import type { Play } from './support/play.ts';
+ import { toy } from './support/toy-content.ts';
+ import { brokenPromises } from './support/valid.ts';
+ 
+@@ -21,144 +22,6 @@ const TEXTS = [
+   '😀',
+ ];
+ 
+-/** A child in the middle of a walk, with a bit of everything. */
+-function busy(): Play {
+-  const p = new Play({ now: '2026-12-24T10:00:00Z' });
+-  for (const { id } of toy.items) p.has(id, 5);
+-  p.outside(true);
+-  p.run({ type: 'sys.purchase', offer: 'comet-seed', orderId: 'o' });
+-  p.walk(200);
+-  for (const id of ['play', 'zap', 'sprout']) p.friend(id, { love: 400, level: 4 });
+-  p.visitor('kite');
+-  p.set((s) => {
+-    s.wallet = { buttons: 5000, thread: 5000 };
+-    s.light.current = 15;
+-    s.walkWell = { id: 'w', placeSeed: 1, bornAt: p.now, expiresAt: p.now + 1e6 };
+-    s.realms['meadow']!.stage = 2;
+-    for (const id of ['m-walk', 'm-clear'])
+-      s.realms['meadow']!.stages[id] = { goals: [9999], bonus: [9, 9], cleared: true, stars: 3, bonusClaimed: false };
+-    s.realms['meadow']!.stages['m-match'] = {
+-      goals: [100, 0],
+-      bonus: [],
+-      cleared: false,
+-      stars: 0,
+-      bonusClaimed: false,
+-    };
+-  });
+-  return p;
+-}
+-const during = (phase: 'feel' | 'soothe' | 'ribbon'): Play => {
+-  const p = busy();
+-  p.meet('zap');
+-  if (phase === 'feel') return p;
+-  p.run({ type: 'purify.feeling', guess: p.state.encounter!.feelings[0]! });
+-  while (phase === 'ribbon' && p.state.encounter!.phase === 'soothe')
+-    p.run({ type: 'purify.round', charm: p.charm('soft')!, score: 1 });
+-  return p;
+-};
+-
+-/** One working example of every command, with the situation that it belongs to. */
+-function examples(): Array<[Play, Command]> {
+-  const p = busy();
+-  const uid = p.state.buddy!;
+-  const other = Object.keys(p.state.creatures).find((u) => u !== uid)!;
+-  const receive = { ...p.state.creatures[other]!, uid: 'theirs', speciesId: 'comet' };
+-  const home = new Play();
+-  home.run({ type: 'starter.choose', speciesId: 'cozy' });
+-  const at = (cmd: Command): [Play, Command] => [p, cmd];
+-  return [
+-    at({ type: 'tick', activeMs: 1000 }),
+-    [home, { type: 'outing.start', together: true }],
+-    at({ type: 'outing.end' }),
+-    at({ type: 'outing.extend' }),
+-    at({ type: 'walk', meters: 40, ms: 30_000, mode: 'steps', ring: 1 }),
+-    at({ type: 'globe.place', flavour: 9 }),
+-    at({
+-      type: 'purify.start',
+-      from: { kind: 'wild', slot: wildSlot(p), window: spawnWindow(p.now), ring: 0 },
+-      mode: 'steps',
+-    }),
+-    at({ type: 'purify.start', from: { kind: 'personal', id: p.state.personal[0]!.id }, mode: 'steps' }),
+-    [during('feel'), { type: 'purify.feeling', guess: during('feel').state.encounter!.feelings[0]! }],
+-    [
+-      during('soothe'),
+-      { type: 'purify.round', charm: during('soothe').state.encounter!.charms[0]!, treat: 'apple', score: 0.5 },
+-    ],
+-    [during('ribbon'), { type: 'purify.seal', quality: 0.5, duet: true }],
+-    [during('feel'), { type: 'purify.leave' }],
+-    at({ type: 'well.open', at: { kind: 'map', slot: Array.from({ length: 99 }, (_, i) => i).find(wellAt)! } }),
+-    at({ type: 'well.open', at: { kind: 'walkby' } }),
+-    at({ type: 'creature.buddy', uid: other }),
+-    at({ type: 'creature.team', uids: [other] }),
+-    at({ type: 'creature.feed', uid, item: 'apple' }),
+-    at({ type: 'creature.level', uid }),
+-    at({
+-      type: 'creature.glowup',
+-      uid: Object.values(p.state.creatures).find((c) => c.speciesId === 'sprout')!.uid,
+-      together: true,
+-    }),
+-    at({ type: 'creature.release', uids: [Object.values(p.state.creatures).at(-1)!.uid] }),
+-    at({ type: 'creature.rename', uid, nickname: 'Bob' }),
+-    at({ type: 'creature.favourite', uid, on: true }),
+-    at({ type: 'pot.plant', pot: 1, item: 'seed-small' }),
+-    at({ type: 'pot.plant', pot: 1, seedId: p.state.seedBox[0]!.id }),
+-    at({ type: 'pot.open', pot: 1 }),
+-    at({ type: 'item.use', item: 'ride', guest: 'nobody' }),
+-    ...toy.items.map(({ id }) => at({ type: 'item.use', item: id })),
+-    at({ type: 'quest.claim', id: 'walk' }),
+-    at({ type: 'quest.swap', id: 'clear' }),
+-    at({ type: 'stage.bonus', stage: 'm-walk' }),
+-    at({ type: 'realm.select', realm: 'harbor' }),
+-    at({ type: 'realm.introSeen', realm: 'meadow' }),
+-    at(cheerOff(p, 'm-match')),
+-    at({ type: 'talk', speciesId: 'play' }),
+-    at({ type: 'shop.buy', offer: 'hat' }),
+-    at({ type: 'wardrobe.equip', slot: 'hat', id: 'hat-first' }),
+-    at({
+-      type: 'profile.update',
+-      patch: { nickname: 'Brave Lantern', locale: 'es', helper: 'little', ageBand: 'tween' },
+-    }),
+-    [new Play(), { type: 'starter.choose', speciesId: 'cozy' }],
+-    at({ type: 'flag', key: 'seen:x', value: 1 }),
+-    at({
+-      type: 'safety.update',
+-      patch: { radiusM: 500, quietFrom: 0, quietTo: 0, dailyMinutes: 30, outingMinutes: 30, monthlyCapCents: 5 },
+-    }),
+-    at({ type: 'sys.match', stage: 'm-match' }),
+-    at({ type: 'sys.family', number: 1, week: p.state.quests.familyWeek, others: 100 }),
+-    at({ type: 'sys.seeds', seeds: { '2026-12-24': 4 } }),
+-    at({
+-      type: 'sys.grant',
+-      grants: [
+-        { type: 'item', id: 'apple', qty: 1 },
+-        { type: 'xp', amount: 5 },
+-        { type: 'pass', days: 1 },
+-        { type: 'seed', speciesId: 'comet', meters: 900 },
+-      ],
+-      reason: 'gift',
+-    }),
+-    at({ type: 'sys.trade', giveUid: other, receive }),
+-    at({ type: 'sys.purchase', offer: 'rides', orderId: 'o' }),
+-    at({
+-      type: 'sys.revoke',
+-      grants: [
+-        { type: 'item', id: 'apple', qty: 1 },
+-        { type: 'pass', days: 3 },
+-      ],
+-      reason: 'refund',
+-    }),
+-  ];
+-}
+-const wildSlot = (p: Play): number =>
+-  Array.from({ length: 300 }, (_, i) => i).find(
+-    (slot) =>
+-      execute(
+-        p.state,
+-        { type: 'purify.start', from: { kind: 'wild', slot, window: spawnWindow(p.now), ring: 0 }, mode: 'steps' },
+-        p.ctx,
+-      ).ok,
+-  )!;
+-
+ type Loose = Record<string, unknown>;
+ /** Every copy of a command in which one value was swapped for a strange one of the same type. */
+ function* variants(cmd: Command): Generator<Command> {
+diff --git a/packages/core/test/strange-news.test.ts b/packages/core/test/strange-news.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..3def2f9c426662f752d901614c3a9d94dbc0208b
+--- /dev/null
++++ b/packages/core/test/strange-news.test.ts
+@@ -0,0 +1,51 @@
++/**
++ * What a newer server may send to an app that has been out for a year: things, tasks and festivals that this version has never heard of. They
++ * may do nothing here, but they must not stop anything either, because nobody can teach an old app any more.
++ */
++import { describe, expect, it } from 'vitest';
++import type { Command, EventDef, GameContent, Grant, OfferDef, PlayerState, QuestState } from '../src/index.ts';
++import { createContent, execute, MINUTE } from '../src/index.ts';
++import { examples } from './support/examples.ts';
++import type { Play } from './support/play.ts';
++import { Play as Player } from './support/play.ts';
++import { toy, toyRaw } from './support/toy-content.ts';
++
++/** Words of a later version, where the compiler only knows those of today. */
++const later = <T>(value: unknown): T => value as T;
++
++const TASK: QuestState = later({ id: 'sing', objective: { kind: 'sing', songs: 3 }, progress: 1, claimed: false });
++/** Everything that fits into the form of today under a name of tomorrow. Whoever changes the form itself raises SCHEMA_VERSION. */
++const withNews = (state: PlayerState, now: number): PlayerState => ({
++  ...state,
++  bag: { ...state.bag, 'moon-lamp': 2 },
++  wardrobe: later({
++    owned: [...state.wardrobe.owned, 'felt-cape'],
++    equipped: { ...state.wardrobe.equipped, cape: 'felt-cape' },
++  }),
++  boosts: [...state.boosts, later({ stat: 'songs', multiplier: 2, until: now + MINUTE })],
++  album: { ...state.album, 'moon-moth': { seen: 1, purified: 1, prismatic: 0 } },
++  realms: {
++    ...state.realms,
++    moon: { unlocked: true, stage: 1, stages: {}, cleared: false, introSeen: false },
++  },
++  quests: {
++    ...state.quests,
++    walk: [...state.quests.walk, TASK],
++    family: [...state.quests.family, { ...TASK, id: 'sing-together' }],
++    events: { ...state.quests.events, 'moon-days:2026': [{ ...TASK, id: 'moon-walk' }] },
++  },
++  flags: { ...state.flags, 'seen:moon': 1 },
++  day: { ...state.day, uses: { ...state.day.uses, 'item:moon-lamp': 1 } },
++});
++
++const answerTo = (p: Play, cmd: Command, state: PlayerState, content: GameContent = p.content) =>
++  execute(state, cmd, { ...p.ctx, content, parent: true });
++
++describe('a player with things of a newer version', () => {
++  it.each(examples().map(([p, cmd], i) => [`${i} ${cmd.type}`, p, cmd] as const))('plays on: %s', (_, p, cmd) => {
++    const usual = answerTo(p, cmd, p.state);
++    const answer = answerTo(p, cmd, withNews(p.state, p.now));
++    const said = (r: typeof usual) => (r.ok ? 'yes' : `${r.error}: ${r.message}`);
++    expect(said(answer)).toBe(said(usual));
++  });
++});
+diff --git a/packages/core/test/support/examples.ts b/packages/core/test/support/examples.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..48340a27af166eed100d01b41b7dea7abfefd307
+--- /dev/null
++++ b/packages/core/test/support/examples.ts
+@@ -0,0 +1,143 @@
++/** One example of every command, and a child who can send it. Also what apps/server/test/old-apps keeps of every version that went out. */
++import type { Command } from '../../src/index.ts';
++import { execute, spawnWindow, wellAt } from '../../src/index.ts';
++import { cheerOff, Play } from './play.ts';
++import { toy } from './toy-content.ts';
++
++/** A child in the middle of a walk, with a bit of everything. */
++export function busy(): Play {
++  const p = new Play({ now: '2026-12-24T10:00:00Z' });
++  for (const { id } of toy.items) p.has(id, 5);
++  p.outside(true);
++  p.run({ type: 'sys.purchase', offer: 'comet-seed', orderId: 'o' });
++  p.walk(200);
++  for (const id of ['play', 'zap', 'sprout']) p.friend(id, { love: 400, level: 4 });
++  p.visitor('kite');
++  p.set((s) => {
++    s.wallet = { buttons: 5000, thread: 5000 };
++    s.light.current = 15;
++    s.walkWell = { id: 'w', placeSeed: 1, bornAt: p.now, expiresAt: p.now + 1e6 };
++    s.realms['meadow']!.stage = 2;
++    for (const id of ['m-walk', 'm-clear'])
++      s.realms['meadow']!.stages[id] = { goals: [9999], bonus: [9, 9], cleared: true, stars: 3, bonusClaimed: false };
++    s.realms['meadow']!.stages['m-match'] = {
++      goals: [100, 0],
++      bonus: [],
++      cleared: false,
++      stars: 0,
++      bonusClaimed: false,
++    };
++  });
++  return p;
++}
++const during = (phase: 'feel' | 'soothe' | 'ribbon'): Play => {
++  const p = busy();
++  p.meet('zap');
++  if (phase === 'feel') return p;
++  p.run({ type: 'purify.feeling', guess: p.state.encounter!.feelings[0]! });
++  while (phase === 'ribbon' && p.state.encounter!.phase === 'soothe')
++    p.run({ type: 'purify.round', charm: p.charm('soft')!, score: 1 });
++  return p;
++};
++
++/** One working example of every command, with the situation that it belongs to. */
++export function examples(): Array<[Play, Command]> {
++  const p = busy();
++  const uid = p.state.buddy!;
++  const other = Object.keys(p.state.creatures).find((u) => u !== uid)!;
++  const receive = { ...p.state.creatures[other]!, uid: 'theirs', speciesId: 'comet' };
++  const home = new Play();
++  home.run({ type: 'starter.choose', speciesId: 'cozy' });
++  const at = (cmd: Command): [Play, Command] => [p, cmd];
++  return [
++    at({ type: 'tick', activeMs: 1000 }),
++    [home, { type: 'outing.start', together: true }],
++    at({ type: 'outing.end' }),
++    at({ type: 'outing.extend' }),
++    at({ type: 'walk', meters: 40, ms: 30_000, mode: 'steps', ring: 1 }),
++    at({ type: 'globe.place', flavour: 9 }),
++    at({
++      type: 'purify.start',
++      from: { kind: 'wild', slot: wildSlot(p), window: spawnWindow(p.now), ring: 0 },
++      mode: 'steps',
++    }),
++    at({ type: 'purify.start', from: { kind: 'personal', id: p.state.personal[0]!.id }, mode: 'steps' }),
++    [during('feel'), { type: 'purify.feeling', guess: during('feel').state.encounter!.feelings[0]! }],
++    [
++      during('soothe'),
++      { type: 'purify.round', charm: during('soothe').state.encounter!.charms[0]!, treat: 'apple', score: 0.5 },
++    ],
++    [during('ribbon'), { type: 'purify.seal', quality: 0.5, duet: true }],
++    [during('feel'), { type: 'purify.leave' }],
++    at({ type: 'well.open', at: { kind: 'map', slot: Array.from({ length: 99 }, (_, i) => i).find(wellAt)! } }),
++    at({ type: 'well.open', at: { kind: 'walkby' } }),
++    at({ type: 'creature.buddy', uid: other }),
++    at({ type: 'creature.team', uids: [other] }),
++    at({ type: 'creature.feed', uid, item: 'apple' }),
++    at({ type: 'creature.level', uid }),
++    at({
++      type: 'creature.glowup',
++      uid: Object.values(p.state.creatures).find((c) => c.speciesId === 'sprout')!.uid,
++      together: true,
++    }),
++    at({ type: 'creature.release', uids: [Object.values(p.state.creatures).at(-1)!.uid] }),
++    at({ type: 'creature.rename', uid, nickname: 'Bob' }),
++    at({ type: 'creature.favourite', uid, on: true }),
++    at({ type: 'pot.plant', pot: 1, item: 'seed-small' }),
++    at({ type: 'pot.plant', pot: 1, seedId: p.state.seedBox[0]!.id }),
++    at({ type: 'pot.open', pot: 1 }),
++    at({ type: 'item.use', item: 'ride', guest: 'nobody' }),
++    ...toy.items.map(({ id }) => at({ type: 'item.use', item: id })),
++    at({ type: 'quest.claim', id: 'walk' }),
++    at({ type: 'quest.swap', id: 'clear' }),
++    at({ type: 'stage.bonus', stage: 'm-walk' }),
++    at({ type: 'realm.select', realm: 'harbor' }),
++    at({ type: 'realm.introSeen', realm: 'meadow' }),
++    at(cheerOff(p, 'm-match')),
++    at({ type: 'talk', speciesId: 'play' }),
++    at({ type: 'shop.buy', offer: 'hat' }),
++    at({ type: 'wardrobe.equip', slot: 'hat', id: 'hat-first' }),
++    at({
++      type: 'profile.update',
++      patch: { nickname: 'Brave Lantern', locale: 'es', helper: 'little', ageBand: 'tween' },
++    }),
++    [new Play(), { type: 'starter.choose', speciesId: 'cozy' }],
++    at({ type: 'flag', key: 'seen:x', value: 1 }),
++    at({
++      type: 'safety.update',
++      patch: { radiusM: 500, quietFrom: 0, quietTo: 0, dailyMinutes: 30, outingMinutes: 30, monthlyCapCents: 5 },
++    }),
++    at({ type: 'sys.match', stage: 'm-match' }),
++    at({ type: 'sys.family', number: 1, week: p.state.quests.familyWeek, others: 100 }),
++    at({ type: 'sys.seeds', seeds: { '2026-12-24': 4 } }),
++    at({
++      type: 'sys.grant',
++      grants: [
++        { type: 'item', id: 'apple', qty: 1 },
++        { type: 'xp', amount: 5 },
++        { type: 'pass', days: 1 },
++        { type: 'seed', speciesId: 'comet', meters: 900 },
++      ],
++      reason: 'gift',
++    }),
++    at({ type: 'sys.trade', giveUid: other, receive }),
++    at({ type: 'sys.purchase', offer: 'rides', orderId: 'o' }),
++    at({
++      type: 'sys.revoke',
++      grants: [
++        { type: 'item', id: 'apple', qty: 1 },
++        { type: 'pass', days: 3 },
++      ],
++      reason: 'refund',
++    }),
++  ];
++}
++const wildSlot = (p: Play): number =>
++  Array.from({ length: 300 }, (_, i) => i).find(
++    (slot) =>
++      execute(
++        p.state,
++        { type: 'purify.start', from: { kind: 'wild', slot, window: spawnWindow(p.now), ring: 0 }, mode: 'steps' },
++        p.ctx,
++      ).ok,
++  )!;

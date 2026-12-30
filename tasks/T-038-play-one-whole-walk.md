@@ -106,7 +106,10 @@ Small things that nobody owns, from 2026-12-30-a. Look at each of them in the ru
 - *Decision:* the pretend phone lives half a degree north of the equator, where half of all scores look like its latitude. Test 5 takes it into another ocean first, so that no number can be met by chance
 - *Decision:* after the tunnel the test asks for the answer (`syncNow`). By itself the app looks for the network after 3, 6, 12, 24 and 48 seconds, so a family that comes out of a long tunnel waits for up to a minute; that is meant and costs nothing, but a test should not wait for it
 
-Test 5 plays the walk with satellites, one meeting without a network and the way after it. Very next step: somebody who waits at a place of the globe (slot, window and ring leave the phone only there), *Is a place here not safe?*, the campfire, and the answer of the server; then test 2.
+- *Decision:* a note that is cut off by a meeting or the campfire before anybody could read it comes again afterwards; that is meant (`ui/shell/toasts.ts`). Before the test enters such a screen it waits until all notes are read, otherwise `lookBack` finds one of them twice
+
+Test 5 is complete and green (16:45 UTC, with the repair of *hands* for the pictures that fade out): satellites, a meeting in a tunnel, somebody who waits at a place of the globe, *Is a place here not safe?*, the campfire, the app closed and opened, and the server knows the same metres
+and the same friend. Very next step: test 2, the grown-up alone in Spanish, with pictures of every screen.
 
 **hands** (30 December, begun 16:02 UTC). `e2e/support/whole-walk.ts` is there for everybody: the beats of the welcome, two thumbs or alone, `walkToSomebody`, `openAWell`, `collectAPresent`, `meet` with everything that can go another way (`guess: 'wrong'`,
 `charms: ['prickly']`, `ribbon: 'held'`, `talks`, `look` between the phases; it returns `slipped`), `untilSunset`, `toTheFire`, `tellTheDay`, and the checks of step 2 (`remember` before `game.open()`, `everythingIsTold`, `noCountdown`, `lookBack`). It finds

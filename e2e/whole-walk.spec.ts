@@ -4,6 +4,7 @@
  */
 import { expect, test } from './support/game.ts';
 import {
+  afterAllNotes,
   become,
   belongings,
   choose,
@@ -100,6 +101,8 @@ test('calm, with big buttons, for the left hand and in large letters', async ({ 
   await game.open({ age: 'kid', size: 'small', letters: 1.3 });
   await game.do((g) => g.stores.device.getState().change({ calmMotion: true, bigButtons: true, leftHanded: true }));
   const look = async (name: string) => {
+    // a note goes by itself, and as long as it is there it lies over something
+    await afterAllNotes(game);
     await everythingInReach(game);
     await game.picture(`calm-${name}`);
   };
