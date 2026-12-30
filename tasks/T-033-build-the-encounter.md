@@ -190,3 +190,7 @@ T-053 (`check-privacy`: a function of `features/festival/use-fetching.ts` is cal
   gets thinner for it. The Mist at the beginning, the answer and the true colours have one button for whoever cannot wait (`Onward.tsx`). In the true colours the name stands beside it and not inside of it, where VoiceOver would not have said it
 - **With "read aloud" the card also says that it heard every word** after "We talked about it": who cannot read would only see that the button is gone
 - **The answer to "Later" is only "See you soon" / "Ahora vuelvo"**: with "Yes," before it the button had two lines
+
+**Seen from outside** (2026-12-29-a, T-099, 07:36 UTC), small, and only in a browser: `encounter-friend` (`styles.friend` in `Meeting.tsx`) has no height there, so without a 3D picture nobody can touch the friend with a finger (`npm run playable` on an old computer, the browser tests). A box that floats from edge to edge
+and has `alignSelf: 'center'` hugs its content in a browser, and it is empty; a phone gives it the whole height. Right in both is a rail around it: `<View style={{ ...StyleSheet.absoluteFill, flexDirection: 'row', justifyContent: 'center' }} pointerEvents="box-none">` with `width: '50%', maxWidth: 300` left for the friend
+(tried with Yoga and in Chromium, 320 to 820 points wide). `e2e/phone-layout.spec.ts` makes an exception for it until then (`FINE`).

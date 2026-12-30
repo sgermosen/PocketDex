@@ -49,3 +49,11 @@ the game shows the same thing twice side by side and hides others, makes some of
 - [ ] Every thing of a globe that stands on dry ground is seen within ten meetings, and never twice in one picture unless the globe has fewer than the places
 - [ ] The eight encounters, a well, a roof and the edge were looked at side by side, before and after
 - [ ] A globe of 800 m needs no more triangles near the player than before
+
+## Seen from outside (2026-12-29-a, lane "little-world", 30 December 07:40 UTC)
+**The light through the roofs has a cure that was tried in the engine**, and it needs no threshold: paint what glows after everything solid. The engine does that with everything that is not quite solid. Then a window that stands behind a roof fails the
+depth test, and nothing of it gets into the picture of the glow. In the little world of the globe this is done (`Miniature.tsx`: the windows lie in a `ViroNode` with `opacity={0.98}`), and the four fuzzy balls on the roof are gone.
+- **The streets need one line:** `<ViroNode visible={visible} opacity={piece.glow ? 0.98 : 1}>` in `Piece` of `stage/globe/MapLayer.tsx`. Tried in a copy, an evening street at quality `normal`: the second row of windows no longer burns through the roofs in front
+  of it, and the windows that one sees are sharper. It is not in the shared tree, because T-098 of the other account names this file, too
+- **A lamp inside a model of the factory** has no node of its own, so the same has to be tried at the material `lamp` (`materials.ts`, T-176)
+- What stays: far away the fog swallows the houses, but not the glow of their windows. A row of soft lights hangs in front of the hill then. It looks like a town at night, so look at it before you repair it
