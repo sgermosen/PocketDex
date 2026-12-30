@@ -3,10 +3,10 @@ To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unf
 
 diff --git a/e2e/store/clock.ts b/e2e/store/clock.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..059bf462139146a1270a1a6efb5c4bc19cfa7a0a
+index 0000000000000000000000000000000000000000..0b750c13e6dc7c8e13b64cfd70f02c8b1cb4ecb3
 --- /dev/null
 +++ b/e2e/store/clock.ts
-@@ -0,0 +1,403 @@
+@@ -0,0 +1,404 @@
 +/**
 + * Time for a film. It runs inside of the page, before the app, and takes the place of every clock that the app knows: Date, performance, timers,
 + * requestAnimationFrame, the animations of the browser, chance and the loudspeaker. From then on time passes only when somebody lets it, one picture
@@ -222,12 +222,13 @@ index 0000000000000000000000000000000000000000..059bf462139146a1270a1a6efb5c4bc1
 +  function animate(): void {
 +    for (const one of document.getAnimations()) {
 +      if (one.playState === 'finished') continue;
++      const since = begun.get(one) ?? now;
 +      if (!begun.has(one)) {
 +        begun.set(one, now);
 +        one.pause();
 +      }
-+      const at = now - begun.get(one)!;
-+      const { endTime } = one.effect?.getComputedTiming() ?? {};
++      const at = now - since;
++      const endTime = one.effect?.getComputedTiming().endTime;
 +      if (typeof endTime === 'number' && at >= endTime) one.finish();
 +      else one.currentTime = at;
 +    }
@@ -456,10 +457,10 @@ index 0000000000000000000000000000000000000000..4e19c8284c84864eb02e3de185662966
 +});
 diff --git a/e2e/store/film.ts b/e2e/store/film.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..656b98eb8131e3e490833cff0cc2fc3f7a6a1f70
+index 0000000000000000000000000000000000000000..a37ff0e980c26bf805117edac1fe43919f3bab29
 --- /dev/null
 +++ b/e2e/store/film.ts
-@@ -0,0 +1,232 @@
+@@ -0,0 +1,234 @@
 +/**
 + * Films the real app, picture by picture. Time stands still between two pictures (clock.ts), so a machine without a graphics card may draw as long
 + * as it likes: in the film a second is a second. What the loudspeaker was told meanwhile is written down, and mix.ts makes the sound of it.
@@ -684,6 +685,8 @@ index 0000000000000000000000000000000000000000..656b98eb8131e3e490833cff0cc2fc3f
 +    const shot: Shot = { begins, seconds, fps, heard, prints };
 +    await run('ffmpeg', [
 +      ...['-y', '-v', 'error', '-framerate', String(fps), '-i', join(pictures, '%04d.jpg')],
++      // a draft may have an odd width
++      ...['-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2'],
 +      ...['-c:v', 'libx264', '-preset', 'fast', '-crf', '12', '-pix_fmt', 'yuv420p', join(folder, `${name}.mp4`)],
 +    ]);
 +    writeFileSync(join(folder, `${name}.json`), JSON.stringify(shot));

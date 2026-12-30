@@ -289,7 +289,7 @@ function Way({ scale, colour }: { scale: SharedValue<number>; colour: string }) 
   );
 }
 
-/** Night, but for the light around the lantern of home. As a gradient of the phone: a drawing as large as the screen would hold up its first picture. */
+/** Night, but for the light around the lantern of home. */
 function Night({ screen, light, view, r }: { screen: Screen; light: Vec2 | undefined; view: FlatView; r: number }) {
   if (!light) return <View style={[StyleSheet.absoluteFill, styles.night]} />;
   const { x, y } = toScreen(view, { x: 0, y: 0 }, light);

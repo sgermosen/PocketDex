@@ -229,23 +229,23 @@ const WHY: Record<'en' | 'es', Record<Exclude<ToldReason, 'takenOver'>, string>>
 const GOT_IN: Record<'en' | 'es', Record<PausedWho, (nickname: string) => string>> = {
   en: {
     adult: () =>
-      'Why: it looks as if somebody else was using this account. To protect you, we have logged out its phones, and the old password does not work any more. Choose "New password" in the game to set a new one, then answer this letter.',
+      'Why: it looks as if somebody else was using this account. To protect you, we have logged out its phones and those of the children in your family, and the old password does not work any more. Choose "New password" in the game to set a new one, then answer this letter. After that you connect the phones of the children again with a new code. Is there a grown-up in your family whom you do not know? Then write that, too.',
     otherAdult: (nickname) =>
-      `Why: it looks as if somebody else was using this account. To protect it, we have logged out its phones, and the old password does not work any more. ${nickname} can choose a new one with "New password" in the game. Please answer this letter if you know more about it.`,
+      `Why: it looks as if somebody else was using this account. To protect it, we have logged out its phones and those of the children in your family, and the old password does not work any more. ${nickname} can choose a new one with "New password" in the game. You can connect the phones of the children again with a new code. Is there a grown-up in your family whom you do not know, or do you know more about it? Then please answer this letter.`,
     kid: (nickname) =>
       `Why: it looks as if somebody else was using this account. To protect you, we have logged out its phones. Please answer this letter; after that you connect the phone of ${nickname} again with a new code.`,
     family: () =>
-      'Why: it looks as if somebody else was using the accounts of your family. To protect you, we have logged out all phones, and the old passwords do not work any more. Choose "New password" in the game to set a new one, then answer this letter. After that you connect the phones of the children again with a new code.',
+      'Why: it looks as if somebody else was using the accounts of your family. To protect you, we have logged out all phones, and the old passwords do not work any more. Choose "New password" in the game to set a new one, then answer this letter. After that you connect the phones of the children again with a new code. Is there a grown-up in your family whom you do not know? Then write that, too.',
   },
   es: {
     adult: () =>
-      'El motivo: parece que otra persona usaba esta cuenta. Para protegerte cerramos la sesión en sus teléfonos, y la contraseña antigua ya no funciona. Elige “Nueva contraseña” en el juego para poner otra y después contesta a esta carta.',
+      'El motivo: parece que otra persona usaba esta cuenta. Para protegerte cerramos la sesión en sus teléfonos y en los de los niños de tu familia, y la contraseña antigua ya no funciona. Elige “Nueva contraseña” en el juego para poner otra y después contesta a esta carta. Luego conectas otra vez los teléfonos de los niños con un código nuevo. ¿Hay en tu familia algún adulto a quien no conoces? Cuéntanoslo también.',
     otherAdult: (nickname) =>
-      `El motivo: parece que otra persona usaba esta cuenta. Para protegerla cerramos la sesión en sus teléfonos, y la contraseña antigua ya no funciona. ${nickname} puede poner otra con “Nueva contraseña” en el juego. Si sabes algo más, contesta a esta carta, por favor.`,
+      `El motivo: parece que otra persona usaba esta cuenta. Para protegerla cerramos la sesión en sus teléfonos y en los de los niños de tu familia, y la contraseña antigua ya no funciona. ${nickname} puede poner otra con “Nueva contraseña” en el juego. Tú puedes conectar otra vez los teléfonos de los niños con un código nuevo. Si hay en tu familia algún adulto a quien no conoces, o si sabes algo más, contesta a esta carta, por favor.`,
     kid: (nickname) =>
       `El motivo: parece que otra persona usaba esta cuenta. Para protegerte cerramos la sesión en sus teléfonos. Contesta a esta carta, por favor; después conectas otra vez el teléfono de ${nickname} con un código nuevo.`,
     family: () =>
-      'El motivo: parece que otra persona usaba las cuentas de tu familia. Para protegerte cerramos la sesión en todos los teléfonos, y las contraseñas antiguas ya no funcionan. Elige “Nueva contraseña” en el juego para poner otra y después contesta a esta carta. Luego conectas otra vez los teléfonos de los niños con un código nuevo.',
+      'El motivo: parece que otra persona usaba las cuentas de tu familia. Para protegerte cerramos la sesión en todos los teléfonos, y las contraseñas antiguas ya no funcionan. Elige “Nueva contraseña” en el juego para poner otra y después contesta a esta carta. Luego conectas otra vez los teléfonos de los niños con un código nuevo. ¿Hay en tu familia algún adulto a quien no conoces? Cuéntanoslo también.',
   },
 };
 const MEANWHILE = {

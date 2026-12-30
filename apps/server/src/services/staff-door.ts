@@ -61,6 +61,18 @@ const sessionContext = (id: string): string => `staff-session:${id}`;
 const isConsoleRoute = (route: RouteId): route is keyof typeof ADMIN_ACCESS => Object.hasOwn(ADMIN_ACCESS, route);
 export const forbidden = (message: string): HttpError => new HttpError(403, 'forbidden', message);
 
+/**
+ * Behind the lock of whatever a colleague changes: the door has let this request in, and then it waited. Whoever was
+ * switched off meanwhile, or got another role or password, has no session any more (staff.ts).
+ */
+export async function needStillIn(t: Tx, { id }: StaffSession): Promise<void> {
+  const rows = await t.query(
+    'SELECT 1 FROM staff_sessions s JOIN staff p ON p.id = s.staff_id WHERE s.id = $1 AND NOT p.disabled',
+    [id],
+  );
+  if (!rows.length) throw refuse('session');
+}
+
 /** Keyed, because ten letters are few enough to try them all when somebody has a copy of the database. */
 export const recoveryHash = (lookup: Lookup, staffId: string, code: string): string =>
   lookup.hash('recovery', `${staffId}\n${cleanCode(code)}`);

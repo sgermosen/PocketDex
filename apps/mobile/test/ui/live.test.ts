@@ -11,6 +11,8 @@ const phone = vi.hoisted(() => ({ OS: 'ios', said: [] as string[] }));
 vi.mock('react-native', () => ({
   Platform: phone,
   AccessibilityInfo: {
+    isScreenReaderEnabled: async () => false,
+    addEventListener: () => undefined,
     announceForAccessibility: (text: string) => phone.said.push(text),
     announceForAccessibilityWithOptions: (text: string, { queue }: { queue: boolean }) =>
       phone.said.push(queue ? text : `at once: ${text}`),

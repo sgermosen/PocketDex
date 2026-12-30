@@ -6,6 +6,7 @@
 import type { ReactNode } from 'react';
 import { isValidElement, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Platform } from 'react-native';
+import { hasToBeTold } from '../reader.ts';
 import { BEGINS_MS, useRoom } from '../surfaces/room.ts';
 
 /** polite = waits until the reader has finished. assertive = instead of what it is saying: only the newest counts, for example the number of a stepper. */
@@ -43,7 +44,7 @@ export function useLive(text: string | null, how: How = 'polite'): How | 'none' 
     const isFirst = before.current === undefined;
     if (before.current === text) return;
     before.current = text;
-    if (Platform.OS !== 'ios' || !text) return;
+    if (!hasToBeTold() || !text) return;
     if (isFirst && !stands?.()) return;
     // whatever lies below another page or a question is not talked about
     const news = (wait: How): void => {

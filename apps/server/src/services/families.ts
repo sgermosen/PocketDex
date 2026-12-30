@@ -162,6 +162,8 @@ export class Families {
 
   async rename(session: PlayerSession, name: string): Promise<FamilyInfo> {
     return this.base.db.tx(async (t) => {
+      await this.hold(t, session.familyId);
+      await this.needAwake(t, session.playerId);
       await t.query('UPDATE families SET name_enc = $2 WHERE id = $1', [
         session.familyId,
         this.base.vault.seal(name, nameContext(session.familyId)),
@@ -193,14 +195,18 @@ export class Families {
    * For a grown-up who is paused: does somebody else decide about the children meanwhile? That is another grown-up who is
    * not paused and has confirmed the address, because without that nothing about a child can be done. After a pause because
    * somebody could be in danger it is always our support, also when nobody else is left: whoever wants to get away from
-   * this grown-up leaves the family, and that must not hand over the children.
+   * this grown-up leaves the family, and that must not hand over the children. It does not matter who of the family has
+   * this reason: one of them may have been paused for something else before. And when a stranger got in, he may have come
+   * with an own mailbox: as long as there are two grown-ups, neither decides, although both are paused.
    */
   async hasOtherGrownUp(db: Queryable, { playerId, familyId }: Member): Promise<boolean> {
     const rows = await db.query(
-      `SELECT 1 FROM players me WHERE me.id = $2 AND me.suspended AND me.paused_why = 'danger'
+      `WITH reasons AS (SELECT paused_why AS why FROM players WHERE family_id = $1 AND suspended)
+       SELECT 1 FROM reasons WHERE why = 'danger'
        UNION ALL
        SELECT 1 FROM players o JOIN accounts a ON a.player_id = o.id
-       WHERE o.family_id = $1 AND o.id <> $2 AND NOT o.suspended AND (a.verified_at IS NOT NULL OR $3) LIMIT 1`,
+       WHERE o.family_id = $1 AND o.id <> $2 AND (a.verified_at IS NOT NULL OR $3)
+         AND (NOT o.suspended OR EXISTS (SELECT 1 FROM reasons WHERE why = 'takenOver')) LIMIT 1`,
       [familyId, playerId, this.base.config.emailVerification === 'optional'],
     );
     return rows.length > 0;
@@ -223,8 +229,8 @@ export class Families {
   }
 
   /**
-   * The session is as old as the request. A pause of this very moment has deleted all codes and counted
-   * who is there: no code and nobody new may come after it.
+   * Behind the lock of the family. The session is as old as the request, and a pause of this very moment was quicker: it
+   * has deleted all codes and counted who is there, so nothing that this grown-up decides may come after it.
    */
   private async needAwake(t: Tx, playerId: string): Promise<void> {
     const [row] = await t.query<{ suspended: boolean }>('SELECT suspended FROM players WHERE id = $1', [playerId]);
@@ -278,6 +284,7 @@ export class Families {
       await this.lock(t, session.familyId);
       const rows = await this.players.lockFamily(t, session.familyId);
       const kid = rows.find((r) => r.id === kidId);
+      await this.needAwake(t, session.playerId);
       if (!kid) throw refuse('notFound');
       if (kid.role !== 'kid') throw refuse('invalid', 'Grown-ups change their own profile');
       await this.needVerified(t, session.playerId);
@@ -353,6 +360,7 @@ export class Families {
   ): Promise<SafetySettings> {
     return this.base.db.tx(async (t) => {
       const family = await this.lock(t, session.familyId);
+      await this.needAwake(t, session.playerId);
       const { purchases, monthlyCapCents, ...own } = patch;
       // the money belongs to everybody here: less of it is always fine, more is nothing for somebody whom nobody knows yet
       const opensMoney = purchases === 'on' && family.purchases === 'off';
