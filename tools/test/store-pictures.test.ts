@@ -1,12 +1,22 @@
 /** What can go wrong with the pictures for the stores before anybody has drawn one: sizes, lines and colours. */
 import { describe, expect, it } from 'vitest';
-import { boxes } from '../../docs/store/boxes.ts';
+import { boxes, captionsIn } from '../../docs/store/boxes.ts';
 import { buttonsMissingIn } from '../../docs/store/buttons.ts';
 import type { Colour, ShapeName } from '../../e2e/store/frame.ts';
-import { bandOf, contrast, inTwo, letterSize, partsOf, pixels, READABLE, SHAPES } from '../../e2e/store/frame.ts';
+import {
+  bandOf,
+  contrast,
+  inTwo,
+  letterSize,
+  modelsMissingIn,
+  partsOf,
+  pixels,
+  READABLE,
+  SHAPES,
+} from '../../e2e/store/frame.ts';
 
 const names = Object.keys(SHAPES) as ShapeName[];
-const captions = (file: string): string[] => boxes(file).get('both.captions')!.split('\n');
+const captions = (file: string): string[] => captionsIn(boxes(file).get('both.captions')!);
 const lines = [...captions('LISTING_EN.md'), ...captions('LISTING_ES.md')];
 
 describe('the sizes of the stores', () => {
@@ -36,6 +46,13 @@ describe('the line above the picture', () => {
   it('there is one for each of the eight, in both languages', () => {
     expect(captions('LISTING_EN.md')).toHaveLength(8);
     expect(captions('LISTING_ES.md')).toHaveLength(8);
+  });
+
+  it('is refused before anything is drawn, when it is too long, empty or not there', () => {
+    const eight = captions('LISTING_EN.md');
+    expect(() => captionsIn([...eight.slice(1), 'word '.repeat(10).trim()].join('\n'))).toThrow('Line 8');
+    expect(() => captionsIn([' ', ...eight.slice(1)].join('\n'))).toThrow('Line 1');
+    expect(() => captionsIn(eight.slice(1).join('\n'))).toThrow('7 lines instead of 8');
   });
 
   it.each(lines)('"%s" stands in at most two lines, and no word is lost', (line) => {
@@ -89,6 +106,16 @@ describe('the colours of the band', () => {
   });
 });
 
+describe('who stands in a picture', () => {
+  it('has a model in this app: without one there is an egg, and nothing is red', () => {
+    const list = "export const MODELS = {\n  'soxolo': require('../../assets/generated/models/soxolo.glb'),\n};";
+    expect(modelsMissingIn(list, ['soxolo'])).toEqual([]);
+    expect(modelsMissingIn(list, ['soxolo', 'plumpo'])).toEqual(['plumpo']);
+    // what tools/first-files.mjs writes after npm ci
+    expect(modelsMissingIn('export const MODELS = {};', ['soxolo'])).toEqual(['soxolo']);
+  });
+});
+
 describe('the notes for the testers', () => {
   const notes = boxes('REVIEW_NOTES.md');
 
@@ -104,6 +131,10 @@ describe('the notes for the testers', () => {
     ]);
     expect(buttonsMissingIn('Household tab > teacup > Family store')).toEqual(['Household tab']);
     expect(buttonsMissingIn('Family tab > teacup > Bank account > Sign in.')).toEqual(['Bank account']);
+    // both exist in the app, but nobody without an account finds a door "Account", and nobody with one can sign in once more
+    expect(buttonsMissingIn('Family tab > teacup > confirm it > Account > Sign in.')).toEqual(['Sign in']);
+    expect(buttonsMissingIn('Family tab > teacup > Quiet hours')).toEqual(['Quiet hours']);
+    expect(buttonsMissingIn('Family tab > teacup > confirm it > Sign in. The password never expires.')).toEqual([]);
     // the way as it is now, in the middle of a sentence
     expect(buttonsMissingIn('Change it: Family tab > teacup > Rules > Quiet hours.')).toEqual([]);
   });
