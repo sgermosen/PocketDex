@@ -1,3 +1,6 @@
+import { globSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join, resolve } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { revealed } from '../../src/ui/game/reveal.ts';
 import { clearToasts, dropToast, stayFor, toast, useToasts } from '../../src/ui/shell/toasts.ts';
@@ -20,6 +23,29 @@ describe('numbers in the HUD', () => {
   });
   it('never promise more than there is', () => {
     expect(shortNumber(19_999)).toBe('19.9k');
+  });
+});
+
+describe('large letters', () => {
+  const source = resolve(import.meta.dirname, '../../src');
+
+  it('are ours on Android as long as React Native forgets there that the height of a line has the same limit as its letters', () => {
+    const android = join(
+      dirname(createRequire(import.meta.url).resolve('react-native/package.json')),
+      'ReactAndroid/src/main/java/com/facebook/react/views/text/TextAttributeProps.kt',
+    );
+    const [, line] = readFileSync(android, 'utf8').match(
+      /var lineHeight: Float[\s\S]*?if \(allowFontScaling\) (toPixelFromSP\(.*?\)) else/,
+    )!;
+    // is this one red after an update? Then the phone can do it, and ui/text/letters.android.ts may go
+    expect(line).toBe('toPixelFromSP(value)');
+  });
+  it('are never enlarged twice: who asks how large they shall be tells the phone to leave them alone', () => {
+    const asks = globSync('**/*.tsx', { cwd: source })
+      .map((file) => readFileSync(join(source, file), 'utf8'))
+      .filter((text) => /\buseLetters\(\w/.test(text));
+    expect(asks).toHaveLength(2);
+    for (const text of asks) expect(text).toContain('allowFontScaling={!ours}');
   });
 });
 

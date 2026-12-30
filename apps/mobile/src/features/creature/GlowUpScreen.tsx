@@ -31,6 +31,7 @@ import {
 } from '../../ui/index.ts';
 import { Gone } from './Gone.tsx';
 import { PaintedGlow } from './PaintedGlow.tsx';
+import { onceSeen } from './rest.ts';
 
 /** The light of the 3D picture needs 3.4 seconds. A timer of our own: a picture that is still loading must not hold anybody here. */
 export const GLOW_MS = 3_600;
@@ -137,10 +138,17 @@ function Moment({
     }, GLOW_MS);
     return () => clearTimeout(timer);
   }, [phase]);
+  // both count from the picture in which there is something to look at: a slow phone may need longer for that picture than the whole time
   useEffect(() => {
     if (phase !== 'after' && phase !== 'card') return;
-    const timer = phase === 'after' ? setTimeout(setPhase, LOOK_MS, 'card') : setTimeout(setPhase, READ_MS, 'hello');
-    return () => clearTimeout(timer);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const forget = onceSeen(() => {
+      timer = phase === 'after' ? setTimeout(setPhase, LOOK_MS, 'card') : setTimeout(setPhase, READ_MS, 'hello');
+    });
+    return () => {
+      forget();
+      clearTimeout(timer);
+    };
   }, [phase]);
   const waiting = phase === 'before';
   const card = phase === 'card' || phase === 'hello';

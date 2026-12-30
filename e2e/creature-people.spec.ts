@@ -100,7 +100,8 @@ test('drumming through a Glow-Up: the great moment is not swept away', async ({ 
   await expect(toy(game, 'glow-start')).toBeVisible();
   const hello = toy(game, 'glow-hello');
   await toy(game, 'glow-start').click();
-  // finger and watch live inside the page: from outside one touch takes longer on a busy machine than the moment that is measured
+  // finger and watch live inside the page: from outside one touch takes longer on a busy machine than the moment that is measured. The watch looks
+  // once in every picture, because what counts is what somebody could see, and a page that is busy may hold its words for a second before it draws them
   const { words, button } = await game.page.evaluate(async () => {
     const shown = { words: 0, button: 0 };
     const touch = async (): Promise<void> => {
@@ -110,10 +111,13 @@ test('drumming through a Glow-Up: the great moment is not swept away', async ({ 
     };
     const isThere = (words: string): boolean =>
       [...document.querySelectorAll('div')].some((one) => !one.childElementCount && one.textContent.startsWith(words));
-    for (const end = Date.now() + 45_000; Date.now() < end && !shown.button; await touch()) {
-      if (!shown.words && isThere('Born ')) shown.words = Date.now();
-      if (document.querySelector('[data-testid="glow-hello"]')) shown.button = Date.now();
-    }
+    const watch = (now: number): void => {
+      if (!shown.words && isThere('Born ')) shown.words = now;
+      if (document.querySelector('[data-testid="glow-hello"]')) shown.button = now;
+      else requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
+    for (const end = Date.now() + 45_000; Date.now() < end && !shown.button; ) await touch();
     for (let i = 0; i < 4; i++) await touch();
     return shown;
   });

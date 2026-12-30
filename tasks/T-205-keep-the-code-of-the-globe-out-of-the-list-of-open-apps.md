@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: S
 area: app
-status: taken
-since: 2026-12-30 09:23
-by: 2026-12-30-a
+status: done
 needs: [T-071]
 files: [apps/mobile/modules/hidden-window/ (new), apps/mobile/plugins/unwanted-permissions.json, apps/mobile/scripts/check-privacy.mjs, apps/mobile/src/contracts/services.ts, apps/mobile/src/services/phone/device.ts, apps/mobile/src/services/create.ts, apps/mobile/src/services/harness/diary.ts, apps/mobile/src/nav/hidden.ts (new), apps/mobile/src/nav/hide.ts (new), apps/mobile/src/nav/hooks.ts, apps/mobile/src/nav/index.ts, apps/mobile/src/features/place-globe/CopyGlobe.tsx, apps/mobile/src/features/gallery/pages/Code.tsx (new), apps/mobile/src/features/gallery/Gallery.tsx, apps/mobile/src/debug/parade.ts, tools/parade.mjs, tools/test/parade.test.ts, apps/mobile/test/ui/hidden.test.ts (new), e2e/place-globe.spec.ts, docs/legal/SAFETY_CONCEPT.md, docs/ARCHITECTURE.md, docs/guides/ADD_A_SCREEN.md]
 verify: npm run typecheck -- mobile && npx vitest run --project mobile ui/hidden && npx vitest run --project tools parade && node apps/mobile/scripts/check-privacy.mjs && npm run e2e -- place-globe
@@ -40,7 +38,7 @@ of open apps:** the phone takes it in the moment in which somebody leaves the ap
 - [x] A screenshot and the list of open apps of an Android phone show no code.
 - [x] The finished app asks for no permission more than before (`tools/native-privacy.mjs`).
 - [x] Every other page can be photographed as before.
-- [ ] `npm run check` is green.
+- [x] `npm run check` is green.
 
 ## Where it stands
 **Finished and seen in the real Android app on 30 December.**
@@ -57,7 +55,7 @@ of open apps:** the phone takes it in the moment in which somebody leaves the ap
 **How it was tried:** the unit tests, the browser test of the code (a phone that answers late, another app in front, back again, the page closed), all 15 tests of `place-globe` green on GitHub at 10:05 UTC and the three with the code once more here after the last change (the height of the empty place), and the Kotlin was compiled against the sources of the installed `expo-modules-core` with Kotlin 2.2.0 and Android 15: no complaint about our file. Gradle has built it since (native build of 09:41 UTC, commit `692b2707`).
 
 **Looked at by 2026-12-30-a:** the Kotlin and the order of on and off against the sources of `expo-modules-core` and React Native. Found and repaired:
-- When the JavaScript of the app starts anew, no activity is known any more in `OnDestroy`: the flag would have stayed for the rest of the game. The module now remembers the window itself.
+- When the JavaScript of the app starts anew, the activity and the app context may be gone already in `OnDestroy`: the flag could have stayed for the rest of the game. The module now remembers the window itself.
 - A page that asked again before the flag was off got the old answer, perhaps about a window that Android had made anew since. Now everybody asks the phone (`nav/hidden.ts`).
 - The flag goes off 0.3 seconds after the page was drawn without the code, not two frames after: a slow phone shows a picture some frames later (`nav/hide.ts`).
 - Whoever opens the page and leaves in the same moment finds it covered: until now nobody was listening yet, which matters on an iPhone.
@@ -74,3 +72,5 @@ The log beside them (`.shots/phone/log.txt`) says `The window shall be hidden: t
 it did not wait for a busy app to go. Both are repaired, with a test. `tools/native-privacy.mjs` was green in the same native build: the app asks only for what was decided.
 
 **What the next native build has to show again:** the module was changed after that build (it remembers the window and clears it when the JavaScript starts anew). It was compiled here against Android 15 with stand-ins for the classes of Expo; Gradle has not built this version yet. On a real iPhone nobody has looked at the list of open apps yet (line V10 of the sheet in `apps/mobile/README.md`, T-005).
+
+**The check:** *Types, lint, tests, content* on GitHub for commit `a13de9d3`, which has the last change of this task: everything green but two tests that belong to the unfinished T-280 (`packages/globe/test/look.test.ts`, *snowdrift-lane*, and `apps/mobile/test/stage/upper-edge.test.ts`). All 15 tests of `place-globe` green there at 10:36 UTC.

@@ -17,8 +17,7 @@ export function setLetters(times: number): void {
   (window.visualViewport ?? window).dispatchEvent(new Event('resize'));
 }
 
-/** grow = how far a text may be enlarged. asked = how far it is, by = how much of that we have to do ourselves. */
-export function useLetters(grow: number): { asked: number; by: number } {
-  const asked = Math.min(useWindowDimensions().fontScale, grow);
-  return { asked, by: asked };
+/** grow = how far a text may be enlarged. asked = how far it shall be. ours = we have to do it, and the phone must not do it once more. */
+export function useLetters(grow: number): { asked: number; ours: boolean } {
+  return { asked: Math.min(useWindowDimensions().fontScale, grow), ours: true };
 }

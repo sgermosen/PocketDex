@@ -86,7 +86,7 @@ export function GlobeScreen() {
   // And everybody bends over the globe on the table: nobody touches the phone there either
   useAwake((outing !== null && !sleepyBattery) || table.open);
   // the shelf slides away then, and the button takes its place, far from the globe
-  const shelf = useRoom().bottom - useSafeAreaInsets().bottom;
+  const shelf = Math.max(0, useRoom().bottom - useSafeAreaInsets().bottom);
 
   const near = useWorld((w) => w.near);
   const wells = useWorld((w) => w.wells);
@@ -212,7 +212,8 @@ export function GlobeScreen() {
   let footer: React.ReactNode = null;
   if (table.open)
     footer = (
-      <View style={{ marginBottom: -Math.max(0, shelf) }}>
+      // as high as the shelf at least: with less in it nothing would be left to sink, and the button would jump when Wick stops talking
+      <View style={[styles.signs, { minHeight: shelf, marginBottom: -shelf }]}>
         <RoomSigns room={table} />
       </View>
     );
@@ -392,6 +393,7 @@ const styles = StyleSheet.create({
   table: { position: 'absolute', top: 0 },
   tableLeft: { left: SPACE.normal },
   tableRight: { right: SPACE.normal },
+  signs: { justifyContent: 'flex-end' },
   creditLeft: { left: SPACE.small },
   creditRight: { right: SPACE.small },
 });

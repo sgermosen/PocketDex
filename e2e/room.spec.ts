@@ -820,8 +820,10 @@ test('drumming, a call, a dark room and the largest letters around the globe on 
   expect(await game.do((g, ms) => g.stage(ms, 2), 60_000 * PATIENCE)).toBe(true);
   await largeLetters(game);
   await game.page.screenshot({ path: '.shots/room/table-large-dark.es.png' });
+  const button = (await closeTable(game).boundingBox())!;
   for (let i = 0; i < 15; i++) await game.page.mouse.click(width / 2, height * 0.42, { delay: 20 });
   await expect(signs(game).getByText('Toca el cristal')).toBeHidden();
+  expect((await closeTable(game).boundingBox())!.y, 'the button stays where it was').toBeCloseTo(button.y, 0);
   await game.page.screenshot({ path: '.shots/room/table-drummed.es.png' });
 
   // somebody calls: the camera does not look on, and the globe on the screen is there again

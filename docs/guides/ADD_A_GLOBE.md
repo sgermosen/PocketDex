@@ -25,6 +25,24 @@ Fill this in first and let somebody read it. Section 6 of the [story bible](../S
   `npm run content:check`.
 - About 10 creatures per element, about 5 per mood; half the creatures at home in ring 0, the rest further out.
 - `realm.theme`: colours of sky, ground, path, water; particles; music id.
+- `realm.theme.floor`: what the ground of the walk is made of, in one line: `floor: { pattern: 'quilt', colours: ['#e8ae78', '#a9b891', '#cb8d86', '#dfc296'] }`.
+  It is the largest thing in the picture, so it says first which globe this is.
+
+  | `pattern` | What it looks like | Colours |
+  |---|---|---|
+  | `quilt` | soft patches of 16 m with sewn seams, pictures on some of them | 4, no neighbours are ever the same |
+  | `mown` | up and down with the mower | 2 |
+  | `sand` | waves, and what the last one has left behind | sand, darker sand, wet sand |
+  | `check` | a tablecloth | none, one or both threads: light, middle, full |
+  | `tent` | straight, equally wide stripes | 2 |
+  | `boards` | floor boards of 36 m | 4 |
+  | `drifts` | long soft waves of snow | snow, shadow, crest |
+  | `page` | a page of an exercise book. Its lines and its margin get their colours by themselves | 1 |
+
+  It is a blanket and no wallpaper: take soft colours that belong together and differ in **lightness**, so that they can be told apart in the sun and
+  without colours. Way, streets, houses and trees find a shade that stands out by themselves (`paletteOf`), and `look.test.ts` says when they cannot. On a ground as light as
+  snow the way becomes honey instead of cream. A globe for which none of these fits needs a new pattern: a pure function in
+  `packages/globe/src/models/pattern.ts` and its name in `GROUND_PATTERNS` (`content-types.ts`). Tests check it by themselves.
 - `realm.props`: the things of this globe, in the streets **and in the little world under its glass**, which is built from this list without a line of code
   (`stage/globe/miniature.ts`). Somebody who looks for one second must know which globe it is, so give every place at least one thing:
 

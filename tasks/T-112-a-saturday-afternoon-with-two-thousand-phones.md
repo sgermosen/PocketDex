@@ -76,6 +76,7 @@ All families go out when the sun shines: on Saturday between three and six. `doc
 - The day of an update (2,000 phones in ten minutes) was too much: both servers at 100 %, 9,600 errors. 80 squares of the map did not fit into the memory for squares (64 MB) and were made again 1,026 times, half a second each. Inventing the town was most of it, so the squares come from a folder now, as in production.
 - 5 of 4,000 phones "lost" a creature: the tool tapped a second late, and the creature had moved on by the rules. A tap counts for the moment in the plan now.
 
-**On its way since 08:11 UTC:** run 52709375934 with 100, 500, 1,000 families and all other parts. Its tables belong into `infra/README.md`.
+**The run of 08:11 UTC (52709375934) was worth nothing for commands:** the plan had times with fractions of a millisecond, and the server refuses a whole letter with one of them. The test did not notice, because the pretended server believed every time; it reads
+the letters with `syncSchema` of the real one now. What it did show: with the word in turns, 1,000 phones that came back after the restart waited 0.5 s instead of 8 s (slowest 1 %).
 
-**Missing:** the runs of 25 minutes with 100, 500 and 1,000 families, the tables in `infra/README.md` and `docs/DEPLOYMENT.md`.
+**On its way since 10:56 UTC:** the same once more, `release,line,walk,crowd`. Its tables belong into `infra/README.md`.

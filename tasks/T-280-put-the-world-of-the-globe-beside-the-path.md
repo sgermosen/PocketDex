@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 10:25
 by: 2026-12-30-a
 needs: []
-files: [packages/globe/src/models/props.ts, packages/globe/src/models/scatter.ts, packages/globe/src/models/palette.ts, packages/globe/src/models/pattern.ts (new), packages/globe/src/models/layers.ts, packages/globe/src/models/plants.ts, packages/globe/src/models/garden.ts, packages/globe/src/map/meadow.ts, packages/globe/test/models.test.ts, packages/globe/test/look.test.ts, packages/globe/test/pattern.test.ts (new), packages/core/src/content-types.ts, packages/content/src/validate.ts, packages/content/src/realms/*.ts, apps/mobile/src/stage/look/moods.ts, docs/guides/ADD_A_GLOBE.md]
+files: [packages/globe/src/models/props.ts, packages/globe/src/models/scatter.ts, packages/globe/src/models/palette.ts, packages/globe/src/models/pattern.ts (new), packages/globe/src/models/wayside.ts (new), packages/globe/src/models/layers.ts, packages/globe/src/models/relief.ts, packages/globe/src/models/contour.ts, packages/globe/src/models/grid.ts, packages/globe/src/models/chunk.ts, packages/globe/src/models/plan.ts, packages/globe/src/models/town.ts, packages/globe/src/models/plants.ts, packages/globe/src/models/garden.ts, packages/globe/src/map/meadow.ts, packages/globe/test/models.test.ts, packages/globe/test/look.test.ts, packages/globe/test/pattern.test.ts (new), packages/core/src/content-types.ts, packages/content/src/validate.ts, packages/content/src/realms/*.ts, apps/mobile/src/stage/look/moods.ts, apps/mobile/test/stage/walk-air.test.ts (new), packages/content/test/mistakes.test.ts, docs/guides/ADD_A_GLOBE.md]
 verify: npx vitest run --project globe && npm run content:check
 parts: []
 ---
@@ -62,4 +62,17 @@ About 85 % of the picture is one plain peach. It is the screen in which a family
 - [ ] The pictures of a meeting and of a Cheer-Off in Cozy Hollow are not worse than before
 
 ## Where it stands
-Just started.
+30 December, 11:00 UTC. Built, with tests, for all eight globes. The pictures of the browser and of the real apps are being made.
+
+**What works**
+- `theme.floor` = pattern and colours, one line in every globe; drawn by `models/pattern.ts` (pure functions of the metres from home) and `models/layers.ts`. `content:check` refuses a missing, unknown or wrong one
+- `models/wayside.ts`: groups beside the ways within 200 m of home, only in the invented meadow. Cozy Hollow has 19 things within 40 m and 30 within 80 m (before: 1 and 8)
+- Rounder trees near the walker, trees beside a way at most 3 m high; way, streets, walls and parks look for a shade that stands out from every colour of the ground
+- Fog of the walk cooler and thinner (`moods.ts`), meetings and matches as before
+
+**Which version won, and why.** Four pictures of the same place at the size of a phone: (1) two kinds of felt in warm fog, (2) a checked cloth in cool fog, (3) a quilt in strong colours in thin blue fog, (4) a quilt in soft colours in a
+cool, thin fog. The fourth won. In the first the hills and the ground are one again. The second is calm, but a tablecloth and not a home. The third is the loudest of all: one looks at the ground first, and the way becomes brown beside it. In the
+fourth the way is the lightest thing, then the things beside it, then the patches.
+
+**What the lead asked for at 10:42 UTC:** the library is a page with thin pale lines and a sewn margin; the garden is a softer green, with darker trees; the stripes of the fair are straight and equally wide; trees beside the way are low. There are no
+names on the map of the walk: all words stand on the panels.
