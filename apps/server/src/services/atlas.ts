@@ -68,7 +68,8 @@ export class AtlasCache {
       const pack = await this.source.pack(x, y);
       // never kept with the map, and never forgotten: without this list there is no map either
       const quiet = await this.quiet.of(tileAt(x, y));
-      text = JSON.stringify(quiet.length ? { ...pack, quiet } : pack);
+      // the map itself knows some places as well: cliffs, bridges, steps
+      text = JSON.stringify(quiet.length ? { ...pack, quiet: [...(pack.quiet ?? []), ...quiet] } : pack);
     } catch (error) {
       // without the tile: a log line must not say which town somebody was looking at
       if (error instanceof AtlasUnavailable && error.retryAfterS === undefined) {

@@ -12,7 +12,6 @@ import type { Accounts } from './accounts.ts';
 import type { Approvals } from './approvals.ts';
 import type { AuditLog } from './audit.ts';
 import type { Base } from './base.ts';
-import type { Families } from './families.ts';
 import type { PausedWho, Reader, ToldReason } from './letters.ts';
 import { pausedMail, playsAgainMail, readerOf } from './letters.ts';
 import type { Notices } from './notices.ts';
@@ -25,7 +24,6 @@ import type { Trades } from './trades.ts';
 export interface PausesParts {
   base: Base;
   players: Players;
-  families: Families;
   accounts: Accounts;
   sessions: Sessions;
   approvals: Approvals;
@@ -105,11 +103,12 @@ export class Pauses {
     playerId: string,
     request: RouteBody<'POST /admin/api/players/:id/suspend-family'>,
   ): Promise<Told> {
-    const { base, players, families, audit } = this.p;
+    const { base, players, audit } = this.p;
     return base.db.tx(async (t) => {
       const { familyId } = await players.read(t, playerId);
-      // nobody comes in while we count who is there: a new member needs this row as well
-      await families.lock(t, familyId);
+      // Nobody comes in while we count who is there: whoever adds a member or a code takes this row for itself. No stronger,
+      // because the seeds of a new day need the family while they hold a player (services/seeds.ts)
+      await t.query('SELECT 1 FROM families WHERE id = $1 FOR NO KEY UPDATE', [familyId]);
       if (request.suspended && request.why === 'takenOver')
         await this.holdAccounts(t, await this.membersOf(t, familyId));
       const everybody = await players.lockFamily(t, familyId);

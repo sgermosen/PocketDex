@@ -9,6 +9,7 @@ import { closedRings, keyOf } from './rings.ts';
 import type { Road } from './roads.ts';
 import {
   buildingHeight,
+  dangerReach,
   hasSign,
   isBuilding,
   isClosedGround,
@@ -25,8 +26,9 @@ import {
   roadClass,
   spotKind,
   streamWidth,
+  wayReach,
 } from './rules.ts';
-import type { Area, OsmElement, Tags } from './types.ts';
+import type { Area, Edge, OsmElement, Tags } from './types.ts';
 
 /** Metres by which lines and outlines may move to save corners. */
 export const TOLERANCE = 2.5;
@@ -56,6 +58,8 @@ export interface Found {
   yards: Set<string>;
   /** Schools and kindergartens that are only a point on the map. */
   schools: Vec2[];
+  /** Cliffs, walls, weirs, bridges, steps: nobody waits close to them. */
+  edges: Edge[];
   houses: Array<{ area: Area; h: number }>;
   /** With the same area object as in the lists above. */
   places: Array<{ tags: Tags; at: Vec2 | Area }>;
@@ -81,6 +85,7 @@ export async function sortOut(elements: readonly OsmElement[], project: Projecto
     gates: new Set(),
     yards: new Set(),
     schools: [],
+    edges: [],
     houses: [],
     places: [],
   };
@@ -89,9 +94,11 @@ export async function sortOut(elements: readonly OsmElement[], project: Projecto
     if (i % 4000 === 3999) await letOthersWork();
     const { tags } = element;
     if (!tags) continue;
+    const reach = dangerReach(tags);
     if (element.type === 'node') {
       const [at] = project([element]);
       if (!at) continue;
+      if (reach) found.edges.push({ line: [at], reach });
       if (isLockedGate(tags)) found.gates.add(keyOf(at));
       else if (isSchool(tags)) found.schools.push(at);
       else if (isWater(tags)) {
@@ -105,6 +112,8 @@ export async function sortOut(elements: readonly OsmElement[], project: Projecto
       const line = project(element.geometry);
       if (line.length < 2) continue;
       const c = roadClass(tags);
+      const onIt = c && (c !== 'major' || isUnclear(tags)) ? wayReach(tags) : 0;
+      if (reach || onIt) found.edges.push({ line, reach: Math.max(reach, onIt) });
       const sidewalk = isSidewalk(tags);
       const isStreet = sidewalk || (c !== 'path' && !tags.railway);
       if (c) found.roads.push({ c, sidewalk, isStreet, isUnclear: isUnclear(tags), line });
@@ -116,6 +125,8 @@ export async function sortOut(elements: readonly OsmElement[], project: Projecto
       if (width) found.streams.push({ line, width });
     }
     for (const whole of areasOf(element, project, frame)) {
+      if (reach && element.type === 'relation')
+        for (const ring of [whole.outer, ...whole.holes]) found.edges.push({ line: [...ring, ring[0]!], reach });
       if (isBuilding(tags)) {
         found.houses.push({ area: whole, h: buildingHeight(tags, areaOf(whole)) });
         noteUse(found, tags, whole);

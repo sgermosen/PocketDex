@@ -5,6 +5,13 @@ export interface Area {
   holes: Vec2[][];
 }
 
+/** A line or a single place where one step to the side is one too many. */
+export interface Edge {
+  line: Vec2[];
+  /** So many metres nobody waits near it. */
+  reach: number;
+}
+
 /** The parts of an Overpass reply ("out geom") that are used here. */
 export type Tags = Readonly<Record<string, string | undefined>>;
 

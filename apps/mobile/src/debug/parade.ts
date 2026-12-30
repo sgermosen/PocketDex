@@ -152,6 +152,17 @@ export const PARADE: Record<string, Step> = {
     await g.setTime('20:15');
     await goForAWalk(g);
   },
+  /** On a slow phone, which draws without bloom: soft flakes must not get a dark edge there (stage/look/Seal.tsx). */
+  'globe-snow': async (g) => {
+    g.quality('low');
+    g.weather('snow');
+    await goForAWalk(g);
+  },
+  'globe-petals': async (g) => {
+    g.quality('low');
+    g.weather('petals');
+    await goForAWalk(g);
+  },
   garden: async (g) => {
     await g.setTime('15:00');
     g.give(FRIENDS.map((speciesId) => ({ type: 'creature', speciesId })));
@@ -300,7 +311,6 @@ export async function parade(g: GameControls, wanted: string): Promise<void> {
     const asked = grownUpGate.current();
     if (asked && !asksForReal) grownUpGate.answer(asked.factors[0] * asked.factors[1]);
   });
-  g.quality('high');
   await g.setTime('2026-05-30T15:00');
   say(`begins ${chosen.map(([name]) => name).join(' ')}`);
   for (const [name, step] of chosen) {
@@ -309,6 +319,8 @@ export async function parade(g: GameControls, wanted: string): Promise<void> {
       asksForReal = false;
       grownUpGate.cancel();
       g.scene(null);
+      g.quality('high');
+      g.weather(null);
       await step(g);
       await nobodyLeaves();
       const ready = await g.stage(PATIENCE, 1);

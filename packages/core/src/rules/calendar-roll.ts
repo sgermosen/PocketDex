@@ -1,6 +1,6 @@
 /** Rolls days, weeks, festivals and expiries. Runs before every command of a player, so none can be forgotten. */
 
-import { original } from 'immer';
+import { original, produce } from 'immer';
 import { BALANCE } from '../balance.ts';
 import { activeEvents, eventRun } from '../calendar.ts';
 import type { Ctx } from '../commands.ts';
@@ -100,9 +100,11 @@ export function rollCalendar(g: Engine, walkedMs = 0): void {
 
 /** Whatever ends by the clock keeps the time that it had left. Wells would sleep and helpers would stay for months otherwise. */
 function putClockRight(g: Engine): void {
-  const { s } = g;
-  const ahead = wasAhead(s, g.now);
-  if (!ahead) return;
+  const ahead = wasAhead(g.s, g.now);
+  if (ahead) moveBack(g.s, ahead);
+}
+
+function moveBack(s: PlayerState, ahead: number): void {
   for (const x of [...s.boosts, s.chime, s.finder]) if (x) x.until -= ahead;
   for (const x of [...s.personal, ...(s.walkWell ? [s.walkWell] : [])]) {
     x.bornAt -= ahead;
@@ -112,6 +114,19 @@ function putClockRight(g: Engine): void {
   // not those of the map: whoever was met there belongs to a certain half hour, and that one is still to come
   for (const key of Object.keys(s.claims)) if (key.startsWith('w:')) s.claims[key]! -= ahead;
 }
+
+/**
+ * The player on a phone whose clock was ahead by `ms` and has been put right, while the server cannot be asked: as if everything since then
+ * had been played at the true time, which is what the server makes of it. `at` = when something happened last. `met` = whom they have met on the map
+ * meanwhile: a clock that jumps forgets that, and the same half hour comes back.
+ */
+export const withClockPutBack = (state: PlayerState, ms: number, at: number, met: PlayerState['claims']): PlayerState =>
+  produce(state, (s) => {
+    if (ms > 0) moveBack(s, ms);
+    Object.assign(s.claims, met);
+    if (ms > 0 && s.outing) Object.assign(s.outing, { seenAt: at, aheadBy: ms });
+    s.updatedAt = at;
+  });
 
 function endForgottenOuting(g: Engine, walkedMs: number): void {
   const until = silentUntil(g.now, walkedMs);
