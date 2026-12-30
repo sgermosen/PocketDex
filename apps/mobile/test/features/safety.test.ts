@@ -7,9 +7,11 @@ import type { Patch, RuleBook } from '../../src/features/safety/rule-book.ts';
 import { createLane, createRuleBook, wishedCap, withWishes } from '../../src/features/safety/rule-book.ts';
 import {
   allModes,
+  CHILD_AGES,
   changed,
   freshStart,
   hasQuiet,
+  isChild,
   minuteSteps,
   minutesOnFoot,
   OUTING_STEPS,
@@ -22,6 +24,13 @@ import {
 
 const kid = defaultSafety('kid');
 const adult = defaultSafety('adult');
+
+describe('the ages on offer', () => {
+  it('are those of children, all of them, and never that of a grown-up', () => {
+    expect(CHILD_AGES).toEqual(AGE_BANDS.filter(isChild));
+    expect(CHILD_AGES).not.toContain('adult');
+  });
+});
 
 describe('the steps of the controls', () => {
   it('offer "no limit" to grown-ups only', () => {
