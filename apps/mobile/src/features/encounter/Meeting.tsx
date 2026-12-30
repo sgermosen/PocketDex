@@ -45,18 +45,19 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
   const { readAloud } = useTheme();
   const inFront = useInFront();
   const { cue } = useStageApi();
-  const noModel = useModelMissing(species);
   const noPicture = useStageMissing();
-  const painted = noPicture || noModel;
   const realm = useGame((g) => g.player.realm);
   const music = useGame((g) => (g.content.realmById.get(g.player.realm)?.theme.music ?? null) as MusicId | null);
   const { helper, ageBand } = useGame((g) => g.player.profile);
 
-  const [room, setRoom] = useState<Room | null>(null);
-  const moves = usePainted(room, painted);
   const { scene, step, go, over, guess, touched, found, soothe, seal, talk } = useMeeting(first, species, cue);
   const { beat, e } = scene;
   const mist = mistShown(scene);
+
+  const noModel = useModelMissing(species, beat === 'colours' || beat === 'walk');
+  const painted = noPicture || noModel;
+  const [room, setRoom] = useState<Room | null>(null);
+  const moves = usePainted(room, painted);
 
   /** It has what it needed. Nobody can draw around somebody who stomps. */
   const still = beat === 'ribbon' || beat === 'colours' || beat === 'card';

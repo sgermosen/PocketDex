@@ -80,17 +80,29 @@ function wordProblems(where: string, text: string, language: string, whys?: read
   return [{ level: 'error', where, message: `uses "${bad.word}", which is on ${list} of forbidden words: it ${WHY_NOT[bad.why]}` }];
 }
 
+/** Of a page, a mailbox or a chat: "https://…", "www.…", "name@…", "somewhere.com", "t.me/somebody". Not "2.30", "e.g." or "4.99". */
+const ADDRESS = /\S@\S|:\/\/|\bwww\.|[\p{L}\d-]{3,}\.\p{L}{2,}|\S\.\p{L}{2,}\//iu;
+
+/** With the stolen log-in of one editor somebody could lead every family to a stranger. The way to us stands in the app itself. */
+function addressProblems(where: string, text: string): ContentProblem[] {
+  const found = text.split(/\s+/).find((word) => ADDRESS.test(word));
+  if (!found) return [];
+  return [{ level: 'error', where, message: `contains "${found}": web and mail addresses do not belong here, because nobody sees whose they are` }];
+}
+
 /**
  * A family that plays in another language reads these texts, too, and somebody may type them in that language. So every list
  * has its say. The content check itself has compared them with the English one.
  */
 const FOREIGN_LISTS = Object.keys(FORBIDDEN_WORDS).filter((language) => language !== 'en');
-const foreignWords = (where: string, text: string): ContentProblem[] =>
-  FOREIGN_LISTS.flatMap((language) => wordProblems(where, text, language));
+const textProblems = (where: string, text: string): ContentProblem[] => [
+  ...FOREIGN_LISTS.flatMap((language) => wordProblems(where, text, language)),
+  ...addressProblems(where, text),
+];
 
 /** The same for an invented name, in which somebody may hear a word that is not written there. */
-const foreignName = (where: string, name: string): ContentProblem[] => [
-  ...foreignWords(where, name),
+const nameProblems = (where: string, name: string): ContentProblem[] => [
+  ...textProblems(where, name),
   ...FOREIGN_LISTS.flatMap((language): ContentProblem[] => {
     const heard = heardInName(name, language);
     return heard ? [{ level: 'error', where, message: `lets people hear "${heard}", and that ${WHY_NOT.rude}` }] : [];
@@ -99,12 +111,12 @@ const foreignName = (where: string, name: string): ContentProblem[] => [
 
 const typedTexts = (live: LiveConfig): ContentProblem[] => [
   ...live.events.flatMap((e) => [
-    ...foreignName(`festival ${e.id} name`, e.name),
-    ...foreignWords(`festival ${e.id} tagline`, e.tagline),
-    ...foreignWords(`festival ${e.id} description`, e.description),
-    ...e.quests.flatMap((q) => [...foreignWords(`quest ${q.id} title`, q.title), ...foreignWords(`quest ${q.id} text`, q.text)]),
+    ...nameProblems(`festival ${e.id} name`, e.name),
+    ...textProblems(`festival ${e.id} tagline`, e.tagline),
+    ...textProblems(`festival ${e.id} description`, e.description),
+    ...e.quests.flatMap((q) => [...textProblems(`quest ${q.id} title`, q.title), ...textProblems(`quest ${q.id} text`, q.text)]),
   ]),
-  ...live.offers.flatMap((o) => [...foreignWords(`offer ${o.id} name`, o.name), ...foreignWords(`offer ${o.id} description`, o.description)]),
+  ...live.offers.flatMap((o) => [...textProblems(`offer ${o.id} name`, o.name), ...textProblems(`offer ${o.id} description`, o.description)]),
 ];
 
 // ---------------------------------------------------------------- festivals
@@ -180,8 +192,8 @@ function announcementProblems(live: LiveConfig, now: number): ContentProblem[] {
       ...found
         .filter((p) => p.where.startsWith(`festival announcement-${i} `))
         .map((p): ContentProblem => ({ level: p.level, where: `${where} ${p.where.endsWith(' name') ? 'title' : 'text'}`, message: p.message })),
-      ...texts.flatMap(({ at, text }) => foreignWords(at, text)),
-      // it speaks to children, and nobody asks them for secrets or praises keeping them
+      ...texts.flatMap(({ at, text }) => textProblems(at, text)),
+      // it is written for grown-ups, but a child looks over their shoulder: nobody asks for secrets or praises keeping them
       ...texts.flatMap(({ at, text }) => Object.keys(FORBIDDEN_WORDS).flatMap((language) => wordProblems(at, text, language, ['secrets']))),
     ];
     if (!(a.from < a.to)) problems.push({ level: 'error', where, message: 'must end after it starts' });

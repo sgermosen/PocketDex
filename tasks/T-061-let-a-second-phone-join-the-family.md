@@ -25,7 +25,7 @@ A child gets its own chair at the table without an address, a password or a name
 
 ## What is there already
 - `POST /v1/family/kids { nickname, ageBand, avatar, consentVersion }` → `MemberInfo`. `ageBand` is `little`, `kid` or `tween`. Refuses `emailUnverified`, `familyFull` (eight children). The name must come from the lists: `nickname(seed)`.
-- `POST /v1/family/players/:id/pair-code` → `{ code, expiresAt }` for the phone of a child. `POST /v1/family/invite` → the same for a second grown-up; refuses `familyFull` (four). A code has eight signs, works once and for
+- `POST /v1/family/players/:id/pair-code` → `{ code, expiresAt }` for the phone of a child. `POST /v1/family/invite { password }` → the same for a second grown-up; refuses `credentials` (the own password, since 30 December) and `familyFull` (four). A code has eight signs, works once and for
   ten minutes; a new one replaces the old one. **Both kinds look the same, and the wrong kind is refused with `code`.** After five wrong tries a phone waits ten minutes (`slowDown`).
 - `useSession`: `pair(code)` (child), `register({ ..., familyCode })` (grown-up, T-072), `refresh()`, `emailVerified`, `family`, `role`. `POST /v1/account/verification` sends the letter again, at most four times an hour.
 - `GET /v1/sessions` → `{ id, platform, playerId, createdAt, current, ... }[]`, a grown-up sees all phones of the family. The notice `{ t: 'notify', topic: 'family' }` comes when somebody has joined, once `/v1/ws` exists.

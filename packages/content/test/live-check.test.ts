@@ -329,7 +329,7 @@ describe('words', () => {
     ]);
   });
 
-  it('about secrets have no place in news: they speak to children', () => {
+  it('about secrets have no place in news: children read along', () => {
     expect(errors(announcement({ body: 'Tell us your secret!' }))).toEqual([
       'announcement "Hello!" text: uses "secret", which is on the list of forbidden words: it speaks about secrets',
     ]);
@@ -338,6 +338,48 @@ describe('words', () => {
     ]);
     // a secret sauce in a festival is fine, as in the shipped ones
     expect(errors({ events: [{ ...festival, tagline: 'With the secret sauce of Nana' }] })).toEqual([]);
+  });
+
+  it.each([
+    'https://somewhere.example/win',
+    'www.somewhere',
+    'somewhere.com',
+    'SOMEWHERE.COM',
+    'my-page.co.uk,',
+    'peligro.es!',
+    't.me/somebody',
+    'http://192.0.2.1',
+    'somebody@home',
+    '(somebody@home.example)',
+  ])('never lead to a stranger: %s', (address) => {
+    const message = `contains "${address}": web and mail addresses do not belong here, because nobody sees whose they are`;
+    expect(errors(announcement({ body: `Write to ${address} now` }))).toEqual([
+      `announcement "Hello!" text: ${message}`,
+    ]);
+  });
+
+  it('with an address are refused wherever somebody can type them', () => {
+    const bad = 'Look at evil.example';
+    const message =
+      'contains "evil.example": web and mail addresses do not belong here, because nobody sees whose they are';
+    expect(errors(announcement({ title: bad }))).toEqual([`announcement "${bad}" title: ${message}`]);
+    for (const part of ['name', 'tagline', 'description'] as const)
+      expect(errors({ events: [{ ...festival, [part]: bad }] })).toEqual([
+        `festival ${festival.id} ${part}: ${message}`,
+      ]);
+    for (const part of ['title', 'text'] as const)
+      expect(errors(withQuest({ [part]: bad }))).toEqual([`quest ${quest.id} ${part}: ${message}`]);
+    for (const part of ['name', 'description'] as const)
+      expect(errors({ offers: [{ ...offer, [part]: bad }] })).toEqual([`offer ${offer.id} ${part}: ${message}`]);
+  });
+
+  it.each([
+    'On Tuesday the globes sleep from 2.30 to 3.15 in the morning.',
+    'From 10.30am on, 1.5.2027 at the latest.',
+    'Version 1.4.2 is here, for 4.99 as always, e.g. for tablets.',
+    'En EE.UU. abre a las 9.00 h, p. ej. el martes… ¡y ya!',
+  ])('with points in them stay what they are: %s', (body) => {
+    expect(errors(announcement({ body }))).toEqual([]);
   });
 
   it('are compared with every list that there is', () => {

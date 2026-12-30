@@ -75,8 +75,10 @@ const server = spawn(process.execPath, ['--import', 'tsx', join(root, 'apps/serv
     PUBLIC_URL: urls.api,
     HARNESS_ORIGINS: urls.app,
     DATA_DIR: data,
-    // empty means "not set", and it wins over .env: nobody's own database gets the invented families of these tests
+    // empty means "not set", and it wins over .env: nobody's own database gets the invented families of these tests, and
+    // nobody's own mail server their letters
     DATABASE_URL: '',
+    MAIL_PROVIDER: '',
     LOG_LEVEL: 'warn',
     // as strict as in reality: children and purchases wait for the confirmed address
     EMAIL_VERIFICATION: 'required',
