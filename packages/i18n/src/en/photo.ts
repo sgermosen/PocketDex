@@ -68,8 +68,8 @@ export const photo = {
   print: {
     ready: 'Your picture',
     another: 'Another one',
-    keep: 'Keep it',
     // the two words stay together on the smallest phone
+    keep: 'Keep\u00a0it',
     show: 'Show\u00a0it',
     /** For the grown-up. */
     onlyHere: 'It is still only here. When you go on, it is gone.',

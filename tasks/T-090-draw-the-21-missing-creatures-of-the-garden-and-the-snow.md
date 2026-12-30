@@ -113,6 +113,13 @@ families cannot be seen growing up. You write one recipe (a JSON file) for each 
 - [ ] No outline is called the same as another one, and nobody can name a character from elsewhere
 - [ ] All files are tidy, have a `memory`, and are pushed
 
+## Seen from outside
+Looked at by three people who had never seen a Brumigo and saw no names (30 December, for T-165; the number of people who said it in brackets). Everybody else of this task was read as it is meant.
+- **Swoonflower** (1): a head that lies on a cushion with half-closed eyes and a mouth turned down reads as a deathbed. If it only sulks, one eye should peep.
+- **Pouradox** (1): the water runs out below, between the legs, and the face is ashamed. A child that wets the bed will be teased with it.
+- **Patchlantic** (1): crossed plasters on a ring, a whirl and a worried look say "drowning". **Floppool** (1): the yellow valve sits where a mouth belongs, and there is a second mouth below it.
+- **Snowkay** (2): one red button eye and one dark eye in an orange patch look like an injury, not like a joke. **Yarnstick** (1): the many rounds of scarf look as if he were tied to his chair.
+
 ## Where it stands
 Just started.
 - **knozzle, wateringo, pouradox: finished** (lane garden). Brass and water blue stay in all three. Knozzle: the warning *lips covers 15 % of the mouth* is meant, the mouth is the hole of the nozzle and the lips are

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Path as Line } from 'react-native-svg';
 import { MistVeil } from '../../fx/index.ts';
-import { nav, useArrived } from '../../nav/index.ts';
+import { nav, useArrived, useInFront } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
 import { markerOf } from '../../state/stories.ts';
 import { IconButton, mix, READING_WIDTH, usePicture, useText, useTheme } from '../../ui/index.ts';
@@ -28,7 +28,7 @@ const FIRST = 100;
 const TO_MIST = 64;
 const MIST = 170;
 /** Below the last stop of a finished way. */
-const END = 136;
+const END = 146;
 /** Where the stop that is on stands when the page opens, as a share of the free window. Never closer to the sign than ROOF. */
 const THIRD = 0.3;
 const ROOF = 58;
@@ -61,7 +61,10 @@ export function Path({ realm, height, sign }: PathProps) {
   const here = seen.findIndex(({ state }) => state === 'here');
   const at = here < 0 ? seen.length - 1 : here;
   const middle = start + (seen[at]?.y ?? 0);
+  /** The title of the last stop hangs below it. */
+  const under = at === stops.length - 1 ? middle + 138 - height : 0;
   const goal = Math.max(
+    under,
     0,
     at <= 0 ? middle + ROOF + 8 - height : middle - sign - Math.max(ROOF, (height - sign) * THIRD),
   );
@@ -73,6 +76,7 @@ export function Path({ realm, height, sign }: PathProps) {
     list.current?.scrollTo({ y: goal, animated: !calm && old.at !== at });
   }, [at, goal, calm]);
   const arrived = useArrived();
+  const inFront = useInFront();
 
   const book = (beats: 'intro' | 'outro') => (
     <View
@@ -146,9 +150,7 @@ export function Path({ realm, height, sign }: PathProps) {
           testID="mist"
         >
           <Bank width={window} />
-          <View style={styles.thick}>
-            <MistVeil amount={1} />
-          </View>
+          <View style={styles.thick}>{inFront ? <MistVeil amount={1} /> : null}</View>
         </View>
       ) : null}
     </ScrollView>

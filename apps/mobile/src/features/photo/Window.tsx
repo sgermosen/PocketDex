@@ -178,12 +178,7 @@ function Painted({
             <Marks marks={layer.marks} width={width} tall={tall} />
           </View>
         ) : (
-          <Image
-            key={i}
-            source={layer.source}
-            contentFit="contain"
-            style={[square(layer, width), { transform: [{ rotate: `${layer.turn}deg` }] }]}
-          />
+          <Standee key={layer.key} layer={layer} width={width} />
         ),
       )}
       {(onFriend ? hill.friends : []).map(({ key, name, ...spot }) => (
@@ -199,6 +194,31 @@ function Painted({
         />
       ))}
     </View>
+  );
+}
+
+/** A friend on the painted hill. It does not jump from one pose to the next, it tips over like a cardboard figure. */
+function Standee({ layer, width }: { layer: Extract<Layer, { kind: 'image' }>; width: number }) {
+  const { calm } = useTheme();
+  const { x, y, size, turn } = layer;
+  const [across, down, big, lean] = [useSharedValue(x), useSharedValue(y), useSharedValue(size), useSharedValue(turn)];
+  useEffect(() => {
+    across.value = glide(x, calm, 'pop');
+    down.value = glide(y, calm, 'pop');
+    big.value = glide(size, calm, 'pop');
+    lean.value = glide(turn, calm, 'pop');
+  }, [x, y, size, turn, calm, across, down, big, lean]);
+  const place = useAnimatedStyle(() => ({
+    left: (across.value - big.value / 2) * width,
+    top: (down.value - big.value / 2) * width,
+    width: big.value * width,
+    height: big.value * width,
+    transform: [{ rotate: `${lean.value}deg` }],
+  }));
+  return (
+    <Animated.View style={[styles.sheet, place]}>
+      <Image source={layer.source} contentFit="contain" style={StyleSheet.absoluteFill} />
+    </Animated.View>
   );
 }
 const square = ({ x, y, size }: { x: number; y: number; size: number }, width: number) => ({
@@ -321,7 +341,7 @@ function Tools({ sticker, box, free, onResize, onPeel }: ToolsProps) {
       }
     : {
         top: below + high <= free.height ? below : middle.y - away - high,
-        left: Math.min(Math.max(middle.x - wide / 2, SPACE.small), free.width - wide - SPACE.small),
+        left: Math.min(Math.max(middle.x - wide / 2, box.x), box.x + box.width - wide),
       };
   const grows = sticker.size < SIZES[SIZES.length - 1]!;
   return (
@@ -348,6 +368,7 @@ const styles = StyleSheet.create({
     borderColor: colours.paperLight,
     boxShadow: SHADOW.float,
   },
+  sheet: { position: 'absolute' },
   stickers: { position: 'absolute' },
   sticker: { position: 'absolute', left: 0, top: 0, alignItems: 'center', justifyContent: 'center' },
   chosen: {

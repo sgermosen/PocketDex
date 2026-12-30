@@ -377,7 +377,7 @@ export const BALANCE = {
     /** A child with a little rhythm wins eight times out of ten against equals. */
     foePower: 0.76,
     /**
-     * Toughness of a guest counts fully for its courage and with this exponent for its gusts. Three of four guardians
+     * Toughness of a guest counts fully for its courage and with this exponent for its gusts. Four of five guardians
      * are won at the first try, all other Cheer-Offs nearly always.
      */
     toughGlow: 0.5,

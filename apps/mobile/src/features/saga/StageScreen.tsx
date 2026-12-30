@@ -2,7 +2,7 @@ import type { GameContent, Objective, RealmDef, StageDef, StageProgress } from '
 import { BALANCE, currentStage, peekStage, targetOf } from '@game/core';
 import type { Translator } from '@game/i18n';
 import { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { Screens } from '../../contracts/nav.ts';
 import { playFx } from '../../fx/index.ts';
 import { nav } from '../../nav/index.ts';
@@ -78,6 +78,9 @@ function Postcard({ realm, def }: CardOf) {
   const bonus = def.bonus ?? [];
   const guardian = waitingGuardian(def, p);
   const together = nav.has('coop') && cheersTogether(player, realm, def);
+  // a small phone has room for one of them without scrolling, and what there is to do comes first
+  const low = useWindowDimensions().height < 640;
+  const line = <FirstLine def={def} guardian={guardian} cleared={p.cleared} />;
   return (
     <Page
       footer={
@@ -101,10 +104,17 @@ function Postcard({ realm, def }: CardOf) {
         <View style={styles.title}>
           <RibbonTitle ref={heading} title={def.title} />
         </View>
+        {def.match ? (
+          <View style={styles.match}>
+            <Icon name="stage-match" size={22} />
+            <Words kind="label" style={styles.matchName}>
+              {def.match.name}
+            </Words>
+          </View>
+        ) : null}
       </View>
 
-      <FirstLine def={def} guardian={guardian} cleared={p.cleared} />
-
+      {low && !guardian ? null : line}
       <Card style={styles.goals}>
         {def.goals.map((goal, i) => (
           <GoalLine key={i} goal={goal} have={p.goals[i] ?? 0}>
@@ -120,6 +130,7 @@ function Postcard({ realm, def }: CardOf) {
         ))}
       </Card>
 
+      {low && !guardian ? line : null}
       <LanternKey def={def} />
       <Presents def={def} progress={p} />
     </Page>
@@ -285,6 +296,14 @@ function openPresent(def: StageDef, t: Translator): void {
 
 const styles = StyleSheet.create({
   title: { marginTop: -SPACE.large, paddingHorizontal: SPACE.small },
+  match: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACE.small,
+    marginTop: SPACE.small,
+  },
+  matchName: { flexShrink: 1 },
   goals: { gap: SPACE.medium },
   goal: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small },
   words: { flex: 1 },

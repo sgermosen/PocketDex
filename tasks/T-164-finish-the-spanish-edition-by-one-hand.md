@@ -5,9 +5,7 @@ phase: 3
 tier: sonnet
 size: M
 area: translation
-status: taken
-since: 2026-12-30 01:16
-by: 2026-12-30-a
+status: done
 needs: []
 files: [packages/content/src/es/*, packages/i18n/src/es/*, apps/mobile/src/services/grown-up/number-words.ts, apps/mobile/plugins/texts/es.json, apps/server/src/services/letters.ts, apps/server/src/routes/link-texts.ts, apps/server/src/mail/texts.ts, tools/playable/words.json, infra/pages.mjs, docs/guides/TRANSLATE.md]
 verify: npm run content:check -- --language=es && npx vitest run --project i18n && npx vitest run --project content && npm run typecheck
@@ -74,11 +72,13 @@ Looked at by 2026-12-30-a: all globes, festivals, items, quests and interface te
 
 - **Names**: 183 more Brumigos have a name that a child who speaks only Spanish hears and can say; 298 of 368 now. The pun stands beside each in its file; 70 stay because they work in both languages. Every name has at most 14 letters and exists once
 - **Single places**: *serpiente loca* (Manguerumba), *Farol de bola de nieve*, *Semilla de sueño grande*, *Listo a las 1:05* (it is "a la 1:05"), the shelf *Comida*; in `ar.ts` *persona mayor* (elderly), *Para mayores*, *Primero nos quedamos quietos*, *conduces*, *desactivada*
-- **Tests**: `packages/content/test/translate.test.ts` (no name twice, no old name left in another text), `packages/i18n/test/texts.test.ts` (no hour behind "a las", no "persona mayor"), `e2e/spanish.spec.ts` (all 368 names of the album on the smallest phone, the longest ones on their own page, the well at one o'clock, the shelves of the stall)
+- **Tests**: `packages/content/test/translate.test.ts` (no name twice, no old name left in another text), `packages/i18n/test/texts.test.ts` (no hour behind "a las", no "persona mayor"), `e2e/spanish.spec.ts` (all 368 names of the album on the smallest phone, the longest ones on their own page, the shelves of the stall): 3 passed
 
 What the next one should know:
 
 - **Not searched**: *asale.org* cannot be reached from this machine. The new names were judged by knowledge only; T-001 and T-114 have the list and the question
 - **Left alone on purpose**: *"Para jugar, nos paramos"*, *"Primero nos paramos"* and *"Juega con una persona mayor"* stand word for word in `docs/legal`. T-114 changes text and document at once
+- **Seen on the smallest phone, both in files of T-040**: two globes lose the end of their name on top of the page (*Reino de las Buenas...*, *Biblioteca Duermev...*, `Leaf.tsx`, `lines={1}`), and long names below the stickers are whole but touch each other
+  (*BarrifresaManguerumba*, `StickerPlace.tsx`: the narrowed name fills its place without a gap)
 - **English notes on Spanish pictures** are no fault of the texts: the test changes the language while a note, a question or a card is already open
 - **Whoever fills one of the empty files** (`account`, `bag`, `family`, `friends`, `garden`, `gifts`, `match`, `parents`, `settings`, `together`, `trade`, `wardrobe`) follows the table in TRANSLATE.md. T-114 reads them
