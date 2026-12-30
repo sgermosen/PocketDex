@@ -25,7 +25,8 @@ Brazil is one of the largest markets for family games. This task decides the wor
    That same list let these through: "Apresse-se!", "Restam só 3 horas!", "Seu Brumigo está com saudades de você.", "Volte todos os dias para ganhar um presente." And it refused "Uma planta que cresce depressa", which is innocent.
 
 ## Not in this task
-The twelve festivals, the interface, the letters, the legal texts, the other places of step 8 in the guide, and at the very end `LANGUAGES`. Before that a native speaker reads the table and both lists of words.
+The eight globes (T-011 to T-018), the twelve festivals (T-302), what a child reads on the screens (T-303), what grown-ups read there and in letters (T-304), the legal texts and the stores (T-305), and at the very end the line in `LANGUAGES` with all that belongs to it (T-306).
+Before that a native speaker reads the table and both lists of words.
 
 ## Done when
 - [ ] `--language=pt` lists only missing globes and festivals, `--only=shared` nothing
