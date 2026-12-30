@@ -27,14 +27,20 @@ export function pairStep(who: Who, guest: Guest | null = null): PairStep {
 }
 
 export type Answer = 'child' | 'grownUp';
-export type JoinStep = 'atTable' | 'who' | Answer;
-/** The phone that joins. A child whose session is over comes back to its own chair, so nobody asks who it is. */
+export type JoinStep = 'atTable' | 'seated' | 'who' | Answer;
+/**
+ * The phone that joins. A child whose session is over comes back to its own chair, so nobody asks who it is.
+ * `came`: this phone had no chair yet when somebody opened the page. A grown-up joins on the page of the account and comes back here afterwards.
+ */
 export function joinStep(
   { status, role, problem }: Omit<Who, 'emailVerified' | 'family'>,
   answer: Answer | null,
+  came = false,
 ): JoinStep {
   if (status === 'guest') return answer ?? 'who';
-  return problem === 'expired' && role === 'kid' ? 'child' : 'atTable';
+  if (problem === 'expired' && role === 'kid') return 'child';
+  const isFine = problem === null || problem === 'importRefused';
+  return came && role === 'adult' && isFine ? 'seated' : 'atTable';
 }
 
 // ---------------------------------------------------------------- chairs
@@ -83,6 +89,10 @@ export const spelt = (code: string): string =>
 /** Letters that are easily taken for another one are in no code. Typed ones make the whole word wrong, and nobody would find out why. */
 const NEVER = /[^BCDFGHJKMNPQRSTVWXYZ2-9\s-]/i;
 export const strayLetter = (typed: string): string | null => NEVER.exec(typed)?.[0].toUpperCase() ?? null;
+/** So many letters every code has. */
+export const LETTERS = 8;
+/** What somebody has typed so far. A space or a dash between the halves is no letter. */
+export const lettersIn = (typed: string): number => typed.replace(/[\s-]/g, '').length;
 
 // ---------------------------------------------------------------- names and faces
 
@@ -123,6 +133,12 @@ export function faceOf({ phase, player }: Pick<GameStore, 'phase' | 'player'>): 
   return chosen ? { nickname: name, avatar } : null;
 }
 export const sameFace = (a: Face, b: Face): boolean => a.nickname === b.nickname && sameLook(a.avatar, b.avatar);
+
+/** Who sits on the chair of this phone. A guest is still here when the connection broke right after the code: the player of the table comes later. */
+export const seated = (
+  { guest, profile }: Pick<PlayerState, 'guest' | 'profile'>,
+  { family, playerId }: Pick<SessionStore, 'family' | 'playerId'>,
+): Face => (guest && family?.members.find((one) => one.playerId === playerId)) || profile;
 
 /** There is something on this phone that nobody wants to lose. */
 export const hasFound = ({ phase, player }: Pick<GameStore, 'phase' | 'player'>): boolean =>

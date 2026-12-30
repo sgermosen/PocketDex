@@ -91,14 +91,21 @@ export const pairing = {
     /** Both in one sentence, for the smallest phones. */
     whereInShort: 'The code is on the other phone, under {family}, {grownUps}, {phones}.',
     /** A child whose session has ended. */
-    again: 'Everything on this phone is still there. A new code brings it back: {family}, {grownUps}, {phones}.',
+    again:
+      'Everything on this phone is still there. It only needs a new code. On the other phone: {family}, {grownUps}, {phones}.',
     stays: 'Everything on this phone is still there.',
     hint: 'Hold it in front of the code',
     different: 'This is a different picture. Look for the one under “{phones}”.',
+    /** The camera still points at the code that was refused. */
+    same: 'This code does not fit. Let the other phone show a new one.',
     type: 'Or type the letters',
     /** The field on a page of its own, where nothing else explains it. */
     letters: 'The eight letters below the picture',
     stray: 'There is no {letter} in our codes. Have another look.',
+    count: {
+      one: 'A code has eight letters, and here is {count}.',
+      other: 'A code has eight letters, and here are {count}.',
+    },
     have: 'I have an account',
 
     check: 'Is this the code on the other phone?',
@@ -109,6 +116,10 @@ export const pairing = {
     other: 'Another code',
     wrong: 'This code does not fit',
     wrongText: 'It is older than ten minutes, or it is one for a grown-up. Let the other phone show a new one.',
+    /** Somebody has typed it, and one misread letter is more likely than everything else. */
+    wrongTyped:
+      'Is every letter the same on the other phone? Then it is older than ten minutes, or one for a grown-up, and you need a new one.',
+    typeAgain: 'Type again',
 
     atTable: 'This phone sits at the table of {family}',
     atATable: 'This phone sits at a table already',

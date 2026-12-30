@@ -1,15 +1,14 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { Screens } from '../../contracts/nav.ts';
-import { NetError } from '../../contracts/services.ts';
-import { nav } from '../../nav/index.ts';
+import { familyCode, nav } from '../../nav/index.ts';
 import { useGame, useSession } from '../../state/index.ts';
-import { Button, Card, colours, KeeperMedallion, problemText, SPACE, useText, Words } from '../../ui/index.ts';
+import { Button, Card, colours, KeeperMedallion, problemText, SPACE, useSaid, useText, Words } from '../../ui/index.ts';
 import { ChildOrGrownUp } from './Answers.tsx';
 import type { Joining } from './joining.tsx';
-import { useJoining } from './joining.tsx';
+import { isRefused, useJoining } from './joining.tsx';
 import type { Answer, Face } from './pairing.ts';
-import { hasFound, joinStep } from './pairing.ts';
+import { hasFound, joinStep, seated } from './pairing.ts';
 import { Leaf, Letters, Note, useRoomFor, wait } from './parts.tsx';
 import { ReadCode } from './ReadCode.tsx';
 
@@ -17,16 +16,20 @@ import { ReadCode } from './ReadCode.tsx';
 export function JoinFamilyScreen({ params }: { params: Screens['joinFamily'] }) {
   const t = useText();
   const { status, role, problem } = useSession();
+  const [came] = useState(status === 'guest');
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [code, setCode] = useState<string | null>(params?.code ?? null);
   const [byHand, setByHand] = useState(false);
+  const [typed, setTyped] = useState('');
+  const [refused, setRefused] = useState<string | null>(null);
   const { now, join, choose, forget } = useJoining();
 
   if (now.at === 'faces')
     return <WhoAreYou mine={now.mine} theirs={now.theirs} onChosen={(face) => void choose(face)} />;
   // the phone is signed in before the last answer is there: the page has to wait for it
-  const step = now.at === 'busy' ? 'child' : joinStep({ status, role, problem }, answer);
+  const step = now.at === 'busy' ? 'child' : joinStep({ status, role, problem }, answer, came);
   if (step === 'atTable') return <AtTable />;
+  if (step === 'seated') return <Seated />;
 
   /** To the page of the account: that is where an address and a password belong. */
   const asGrownUp = (invitation: string): void => nav.push('account', { step: 'register', code: invitation });
@@ -39,10 +42,16 @@ export function JoinFamilyScreen({ params }: { params: Screens['joinFamily'] }) 
         }}
       />
     );
-  const back = status === 'guest' ? () => setAnswer(null) : null;
+  const reading = {
+    back: status === 'guest' ? () => setAnswer(null) : null,
+    byHand,
+    onByHand: setByHand,
+    typed,
+    onTyped: setTyped,
+  };
   if (step === 'grownUp')
     return (
-      <ReadCode back={back} byHand={byHand} onByHand={setByHand} onCode={asGrownUp}>
+      <ReadCode {...reading} onCode={asGrownUp}>
         <Button
           label={t('pairing.join.have')}
           icon="lantern"
@@ -52,14 +61,15 @@ export function JoinFamilyScreen({ params }: { params: Screens['joinFamily'] }) 
         />
       </ReadCode>
     );
-  if (!code)
-    return <ReadCode back={back} byHand={byHand} onByHand={setByHand} onCode={setCode} again={status !== 'guest'} />;
+  if (!code) return <ReadCode {...reading} refused={refused} onCode={setCode} again={status !== 'guest'} />;
   return (
     <IsItRight
       code={code}
+      isTyped={familyCode(typed) === code}
       now={now}
       onJoin={() => void join(code)}
       onOther={() => {
+        if (isRefused(now)) setRefused(code);
         forget();
         setCode(null);
       }}
@@ -95,35 +105,38 @@ function WhoPlaysHere({ onAnswer }: { onAnswer(who: Answer): void }) {
 
 interface IsItRightProps {
   code: string;
+  /** Letter by letter, and not with the camera. */
+  isTyped: boolean;
   now: Joining;
   onJoin(): void;
   onOther(): void;
 }
 /** Nobody joins by accident, and nobody because a picture on a wall said so: the last touch belongs to a person who compares two phones. */
-function IsItRight({ code, now, onJoin, onOther }: IsItRightProps) {
+function IsItRight({ code, isTyped, now, onJoin, onOther }: IsItRightProps) {
   const t = useText();
+  const { low } = useRoomFor();
   const guest = useSession((s) => s.status === 'guest');
   const found = useGame(hasFound);
   const busy = now.at === 'busy';
   const error = now.at === 'problem' ? now.error : null;
-  // this one will never work again, so the next step is another one
-  const wrong = error instanceof NetError && error.code === 'code';
+  const wrong = isRefused(now);
+  const other = {
+    label: t(isTyped ? 'pairing.join.typeAgain' : 'pairing.join.other'),
+    icon: isTyped ? 'sign-edit' : 'sign-camera',
+    onPress: onOther,
+    testID: 'pairing-other',
+  } as const;
   return (
     <Leaf
       title={t('pairing.join.title')}
       back={busy ? wait : onOther}
-      icon="phone-pair"
+      // a small phone has no room for a picture, a note and the way to another code
+      icon={low && (error || found || !guest) ? undefined : 'phone-pair'}
       heading={t(wrong ? 'pairing.join.wrong' : 'pairing.join.check')}
+      state={wrong ? 'wrong' : 'check'}
       footer={
         wrong ? (
-          <Button
-            label={t('pairing.join.other')}
-            icon="sign-camera"
-            size="big"
-            wide
-            onPress={onOther}
-            testID="pairing-other"
-          />
+          <Button {...other} size="big" wide />
         ) : (
           <Button
             label={t('pairing.join.yes')}
@@ -140,22 +153,17 @@ function IsItRight({ code, now, onJoin, onOther }: IsItRightProps) {
     >
       <Letters code={code} />
       {error ? (
-        <Note icon="sign-info" text={wrong ? t('pairing.join.wrongText') : problemText(t, error)} important />
+        <Note
+          icon="sign-info"
+          text={wrong ? t(isTyped ? 'pairing.join.wrongTyped' : 'pairing.join.wrongText') : problemText(t, error)}
+          important
+        />
       ) : found ? (
         <Note icon="sign-heart" text={t('pairing.join.comes')} />
       ) : guest ? null : (
         <Note icon="sign-heart" text={t('pairing.join.stays')} />
       )}
-      {wrong ? null : (
-        <Button
-          label={t('pairing.join.other')}
-          icon="sign-camera"
-          kind="quiet"
-          disabled={busy}
-          onPress={onOther}
-          testID="pairing-other"
-        />
-      )}
+      {wrong ? null : <Button {...other} kind="quiet" disabled={busy} />}
     </Leaf>
   );
 }
@@ -165,6 +173,8 @@ function WhoAreYou({ mine, theirs, onChosen }: { mine: Face; theirs: Face; onCho
   const t = useText();
   const { low, high, crowded } = useRoomFor();
   const [chosen, setChosen] = useState<Face | null>(null);
+  // the grown-up who has held the phone gives it back here, and nobody of four years can read this
+  useSaid(t('pairing.join.face'));
   const size = crowded ? 76 : low ? 104 : high ? 168 : 124;
   const align = crowded ? 'left' : 'center';
   const card = (face: Face, where: string, testID: string) => {
@@ -202,6 +212,31 @@ function WhoAreYou({ mine, theirs, onChosen }: { mine: Face; theirs: Face; onCho
         {card(theirs, t('pairing.join.theirs'), 'pairing-theirs')}
       </View>
     </Leaf>
+  );
+}
+
+/** The good end for a grown-up: the page of the account speaks of letters and passwords, and nobody there has said welcome. */
+function Seated() {
+  const t = useText();
+  const { low, high } = useRoomFor();
+  const session = useSession();
+  const me = seated(
+    useGame((game) => game.player),
+    session,
+  );
+  const name = t.nickname(me.nickname);
+  return (
+    <Leaf
+      title={t('pairing.join.title')}
+      back={null}
+      picture={<KeeperMedallion avatar={me.avatar} size={low ? 124 : high ? 220 : 164} label={name} />}
+      heading={t('pairing.join.hello', { name })}
+      text={t(session.problem === 'importRefused' ? 'pairing.join.helloAgain' : 'pairing.join.helloText')}
+      footer={
+        <Button label={t('common.button.done')} icon="sign-check" size="big" wide onPress={nav.back} testID="done" />
+      }
+      testID="pairing-seated"
+    />
   );
 }
 

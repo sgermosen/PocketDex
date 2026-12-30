@@ -115,8 +115,8 @@ Decisions, each with its reason:
 - *Hearts of the friend are 2.4 times as large as in other scenes* (`AtHome.tsx`): it is so small in the globe that nobody recognised them
 - *The inner ring of flakes rises higher than the friend's hill* (`whirlOf`): a shaken globe has to be full to the top, and before that the upper half stayed empty
 - *The land throws no shadow* (`shadow={false}` in `Miniature.tsx`): the shadow of its hills is painted on it, and it is the largest model in the globe (9,278 triangles for a second time in every picture)
-- *The height of the panels is asked for, not only waited for* (`useHeight` in `stage/OnStage.tsx`): the real Android app never told how high Wick and the button are, so the camera put the globe into the middle of the whole screen, with its foot behind Wick.
-  Proven there at 08:08 UTC, and with a test in `e2e/on-stage.spec.ts` that is red without it. About 60 other places in the app only wait: T-274
+- *The height of the panels is asked for, not only waited for* (in `stage/OnStage.tsx`, today with `useSize` of `ui/surfaces/use-size.ts`): the real Android app never told how high Wick and the button are, so the camera put the globe into the middle of the whole screen, with its foot behind Wick.
+  Proven there at 08:08 UTC, and with a test in `e2e/on-stage.spec.ts` that is red without it. The other places in the app that only waited: T-274
 - *The floor of the island comes up behind its raised edge* (`packages/globe/src/models/island.ts`): the camera that lands behind the keeper saw a thin bright line of sky across the whole evening, because no chunk is drawn far away. A test looks from four heights
 - *The heart on the brass plate is made of two long drops* that lean on each other: three balls looked like berries on a tablet
 - *Tests take a picture of the globe only when the flight is over* (`everythingOnStage({ seconds: 60 })`), and a finger waits for a drawn picture: on a slow machine the flight takes longer than any fixed time

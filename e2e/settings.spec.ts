@@ -372,6 +372,7 @@ test('eight pictures: a voice says one sentence for each of them, and it waits f
   await leave(game, 'text-privacy-for-children');
   await touch(game, 'switch-readAloud');
   await touch(game, 'read-privacy-for-children');
+  await game.settled();
   expect(SENTENCES).toHaveLength(8);
   for (const [i, sentence] of SENTENCES.entries()) {
     if (i > 0) await touch(game, 'card-next');
@@ -384,9 +385,8 @@ test('eight pictures: a voice says one sentence for each of them, and it waits f
   // a page that lay under another one says nothing twice
   const words = async () => (await spoken()).filter(Boolean).length;
   const before = await words();
-  await game.do((g) => g.nav.push('credits'));
-  await game.at('credits');
-  await leave(game, 'credits');
+  await openText(game, 'privacy-notice');
+  await leave(game, 'text-privacy-notice');
   await game.settled();
   expect(await words()).toBe(before);
   await leave(game, 'text-privacy-for-children');

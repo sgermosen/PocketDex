@@ -80,7 +80,8 @@ export function glowUpCheck(
   together = false,
 ): GlowUpCheck | null {
   const glowUp = content.speciesById.get(creature.speciesId)?.glowUp;
-  if (!glowUp) return null;
+  // whoever has a rest (live settings) is not offered: the rule would refuse it
+  if (!glowUp || content.live.disabledSpecies.includes(glowUp.to)) return null;
   const hearts = { have: heartsOf(creature.love), need: glowUp.hearts };
   const thread = { have: state.wallet.thread, need: glowUp.thread };
   const item = glowUp.item ? { id: glowUp.item, have: state.bag[glowUp.item] ?? 0 } : undefined;
