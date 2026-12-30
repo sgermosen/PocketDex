@@ -7,7 +7,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSyn
 import { fileURLToPath } from 'node:url';
 import { rawContentIn, translations } from '@game/content';
 import type { GameContent, Species } from '@game/core';
-import { SOFT_SPOTS } from '@game/core';
+import { softSpotsFor } from '@game/core';
 import { createTranslator } from '@game/i18n';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -35,7 +35,8 @@ const entry = (s: Species) => ({
   mood: t(`common.mood.${s.mood}`),
   rarity: t(`common.rarity.${s.rarity}`),
   ribbon: t(`common.ribbon.${s.seal}`),
-  needs: SOFT_SPOTS[s.element].map((spot) => ({ element: spot.needs, name: t(`common.element.${spot.needs}`) })),
+  needs: softSpotsFor(s).map((element) => ({ element, name: t(`common.element.${element}`) })),
+  wish: s.softSpot?.because ?? '',
   treat: items.get(s.treat) ?? s.treat,
   when: s.daypart ? t(`common.daypart.${s.daypart}`) : '',
   role: s.role === 'guardian' ? 'guardian' : s.rarity === 'legendary' ? 'legend' : '',

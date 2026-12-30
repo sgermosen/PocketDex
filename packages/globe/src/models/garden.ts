@@ -7,7 +7,7 @@ import type { Ground } from '../map/ground.ts';
 import { heightOn, RIM_M, STREET, TRAIL, WATER_Z, WELL_PLAZA_M } from '../map/relief.ts';
 import { mix, tone } from './colour.ts';
 import type { Layers } from './layers.ts';
-import { greenShade } from './layers.ts';
+import { greenShade, soilAt } from './layers.ts';
 import type { Mesh } from './mesh.ts';
 import { Noise } from './noise.ts';
 import type { Palette } from './palette.ts';
@@ -87,7 +87,7 @@ export function* drawTrees(
     else {
       if (rich) {
         left -= FULL_TREE - each;
-        const land = l.grid.sample(l.patch, s.x, s.y) > 0 ? p.patch : p.ground;
+        const land = soilAt(p, l, s.x, s.y);
         // beside a street the shadow would lie on the kerb
         if (s.site !== 'pavement')
           spot(mesh, s.x, s.y, size * 0.33, height, tone(lawn ? shade(s.x, s.y) : land, -0.07, 1.05));
@@ -198,7 +198,7 @@ export function* drawTrifles(
   for (const [x, y, rng] of cells(plan, hash32(seed, 'wave'), WAVE_CELL_M))
     if (grid.sample(l.water, x, y) > 3.8) all.push({ x, y, rng, draw: ripple });
 
-  const grass = [tone(mix(p.green, p.ground, 0.2), 0.05), tone(mix(p.leaves[1]!, p.patch, 0.25), -0.04)] as const;
+  const grass = [tone(mix(p.green, p.ground, 0.2), 0.05), tone(mix(p.leaves[1]!, p.ground, 0.25), -0.04)] as const;
   const blades = (x: number, y: number, rng: Rng): void => {
     for (let i = rng.int(2, 4); i > 0; i--)
       tuft(mesh, x + rng.range(-1.6, 1.6), y + rng.range(-1.6, 1.6), 0, rng, grass[rng.int(0, 1)]!);

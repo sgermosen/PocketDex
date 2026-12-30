@@ -82,7 +82,7 @@ In the browser, 300 friends in the garden: opening the list asked 90 to 242 time
 - **Words in a ribbon** had a box exactly as high as their line, and with large letters a phone makes a dot of that (T-099): the box in `ProgressRibbon` is 24 points higher now. Nobody sees a difference in the browser; the real Android app has to show it
 
 ### Other tests on a phone that tells no size (30 December, 09:12 to 10:12 UTC, on GitHub)
-159 tests of 12 files were played once with `loseSizes` before every one: `encounter`, `friends`, `games`, `keyboard`, `quests`, `story`, `bag`, `coop`, `festival` whole, and `shell` without its last ones; of `wardrobe` and `garden` only the first two or three, then the hour of the machine was over. `photo`, `match`, `outing` and `trades` were never reached that way. Two were red:
+161 tests of 12 files were played once with `loseSizes` before every one, 159 of them green: `encounter`, `friends`, `games`, `keyboard`, `quests`, `story`, `shell`, `bag`, `coop` and `festival` as they were at 09:12; of `wardrobe` only the first two and of `garden` the first three, then the hour of the machine was over. `photo`, `match`, `outing` and `trades` were never reached that way. Two were red:
 - `shell.spec.ts:414` (*after five minutes the rooms ...*) complains about a *3* of 4 points in the picture `sigue-aqui`. It does so on a usual phone as well, so it is not about sizes
 - `coop.spec.ts:337` (*four chairs with long names*) stood still for 15 minutes on GitHub. Here the same test on the same silent phone was green in 47 seconds. The reason is not known
 

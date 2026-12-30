@@ -1,6 +1,6 @@
-import { content } from '@game/content';
-import type { Command, ElementId, GameEvent, PlayerState, Profile, SpawnKind } from '@game/core';
-import { charmEffect, DAY, ELEMENTS, execute, newPlayer, SOFT_SPOTS } from '@game/core';
+import { content, contentWith } from '@game/content';
+import type { Command, ElementId, GameEvent, PlayerState, Profile, SpawnKind, Species } from '@game/core';
+import { DAY, DEFAULT_LIVE, ELEMENTS, effectOn, execute, MOODS, newPlayer, SOFT_SPOTS } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
 import type { Scene, Step } from '../../src/features/encounter/beats.ts';
@@ -17,6 +17,7 @@ type Effect = 'soft' | 'plain' | 'prickly';
 class Meeting {
   player: PlayerState;
   scene: Scene;
+  readonly species: Species;
   /** Mist for the eye after every step. */
   readonly mist: number[] = [];
 
@@ -31,10 +32,8 @@ class Meeting {
     const spawn = { id: 'x', speciesId: who, kind, ring: 0, prismatic: false, size: 'normal', placeSeed: 1 } as const;
     this.player = { ...this.player, personal: [{ ...spawn, bornAt: WEDNESDAY, expiresAt: WEDNESDAY + DAY }] };
     this.run({ type: 'purify.start', from: { kind: 'personal', id: 'x' }, mode: 'steps' });
-    this.scene = begin(this.player.encounter!);
-  }
-  get species() {
-    return content.speciesById.get(this.scene.e.speciesId)!;
+    this.species = content.speciesById.get(who)!;
+    this.scene = begin(this.player.encounter!, this.species.mood);
   }
   run(command: Command): readonly GameEvent[] {
     const result = execute(this.player, command, { now: WEDNESDAY, tz: 0, content });
@@ -55,7 +54,7 @@ class Meeting {
     return this.step({ step: 'guessed', now: this.player.encounter! });
   }
   charm(effect: Effect): ElementId | undefined {
-    return this.scene.e.charms.find((one) => charmEffect(one, this.species.element) === effect);
+    return this.scene.e.charms.find((one) => effectOn(one, this.species) === effect);
   }
   /** One round with the charm that has this effect, or another one when it is not on the table. */
   soothe(effect: Effect, score: number): this {
@@ -69,7 +68,7 @@ class Meeting {
   }
   /** The phone was put away and opened again. */
   restart(): this {
-    this.scene = begin(this.player.encounter!);
+    this.scene = begin(this.player.encounter!, this.species.mood);
     return this;
   }
 }
@@ -258,7 +257,8 @@ describe.each(['en', 'es'])('what Wick says (%s)', (language) => {
   it('gives the reason for a charm that lies on the table, and little ones hear it with the question', () => {
     const meeting = ready();
     const question = t('encounter.soothe.ask');
-    const reason = t(`common.because.dream.${helpFor('dream', meeting.scene.e.charms)!.why}`);
+    const { why } = helpFor(meeting.species, meeting.scene.e.charms)!;
+    const reason = why === 'own' ? meeting.species.softSpot!.because : t(`common.because.dream.${why}`);
     expect(said(meeting)).toBe(question);
     expect(said(meeting, { helped: true })).toBe(reason);
     expect(said(meeting, { helper: 'little', helped: true })).toBe(`${question} ${reason}`);
@@ -269,20 +269,46 @@ describe.each(['en', 'es'])('what Wick says (%s)', (language) => {
     for (const charm of ELEMENTS) {
       const meeting = ready();
       meeting.scene = { ...meeting.scene, beat: 'answer' };
-      const effect = charmEffect(charm, 'dream');
+      const effect = effectOn(charm, meeting.species);
       const round = { type: 'encounter.round', charm, effect, byCharm: 10, byGame: 10, byTreat: 0, mist: 10 } as const;
       const answer = (favouriteTreat: boolean) => {
         meeting.scene = { ...meeting.scene, answer: { round: { ...round, favouriteTreat }, to: 'soothe' } };
         return said(meeting);
       };
       const [first] = SOFT_SPOTS.dream;
+      const { needs, because } = meeting.species.softSpot!;
       const expected = {
-        soft: t(`common.because.dream.${first.needs === charm ? 'first' : 'second'}`),
+        soft: needs === charm ? because : t(`common.because.dream.${first.needs === charm ? 'first' : 'second'}`),
         plain: t('common.effect.plain'),
         prickly: t('common.grumble.dream'),
       }[effect];
       expect(answer(false), charm).toBe(expected);
       expect(answer(true), charm).toBe(effect === 'plain' ? t('encounter.soothe.favourite') : expected);
+    }
+  });
+
+  it('tells the reason that only this one has, in the language of the family', () => {
+    const { speciesById } = contentWith(DEFAULT_LIVE, language);
+    for (const id of ['flaplet', 'creakle', 'hushabye']) {
+      const own = speciesById.get(id)!;
+      const { needs, because } = own.softSpot!;
+      const meeting = ready({ who: id });
+      const e = { ...meeting.scene.e, charms: [...meeting.scene.e.charms.filter((one) => one !== needs), needs] };
+      const help = wickSays({ ...meeting.scene, e }, own, { helper: 'classic', helped: true, aloud: false }, t);
+      expect(help?.text).toBe(because);
+      const round = { type: 'encounter.round', charm: needs, effect: 'soft', byCharm: 80, byGame: 10 } as const;
+      const answer = { round: { ...round, byTreat: 0, favouriteTreat: false, mist: 0 }, to: 'ribbon' } as const;
+      expect(
+        wickSays(
+          { ...meeting.scene, beat: 'answer', answer },
+          own,
+          { helper: 'little', helped: false, aloud: true },
+          t,
+        ),
+      ).toEqual({
+        text: because,
+        face: 'laughing',
+      });
     }
   });
 
@@ -314,10 +340,33 @@ it('can be left for later until the ribbon is tied', () => {
 it('finds the soft spot on the table, for every element', () => {
   for (const element of ELEMENTS) {
     const [first, second] = SOFT_SPOTS[element];
-    expect(helpFor(element, [second.needs, first.needs])).toEqual({ charm: first.needs, why: 'first' });
-    expect(helpFor(element, [second.needs])).toEqual({ charm: second.needs, why: 'second' });
-    expect(helpFor(element, [])).toBeNull();
+    expect(helpFor({ element }, [second.needs, first.needs])).toEqual({ charm: first.needs, why: 'first' });
+    expect(helpFor({ element }, [second.needs])).toEqual({ charm: second.needs, why: 'second' });
+    expect(helpFor({ element }, [])).toBeNull();
   }
+});
+
+it('prefers the soft spot that only this one has', () => {
+  for (const species of content.species.filter((one) => one.softSpot)) {
+    const { needs } = species.softSpot!;
+    const [first, second] = SOFT_SPOTS[species.element];
+    expect(helpFor(species, [first.needs, second.needs, needs]), species.id).toEqual({ charm: needs, why: 'own' });
+    expect(helpFor(species, [second.needs, first.needs]), species.id).toEqual({ charm: first.needs, why: 'first' });
+  }
+});
+
+it('shows the right face when an update has changed the feeling in the middle of a meeting', () => {
+  const { player, species } = new Meeting({ who: 'creakle' });
+  const others = MOODS.filter((one) => one !== species.mood).slice(0, 3);
+  const old = { ...player.encounter!, feelings: others };
+  const scene = next(begin(old, species.mood), { step: 'go' });
+  expect(scene.e.feelings).toEqual([others[0], others[1], species.mood]);
+  // the rules take it, and the face is still there while the others lie down
+  const guess = { type: 'purify.feeling', guess: species.mood } as const;
+  const told = execute({ ...player, encounter: old }, guess, { now: WEDNESDAY, tz: 0, content });
+  if (!told.ok) throw new Error(told.error);
+  const after = next(scene, { step: 'guessed', now: told.state.encounter! });
+  expect(after.e).toMatchObject({ phase: 'soothe', feeling: 'right', feelings: scene.e.feelings });
 });
 
 it('leaves time to read, and more to listen', () => {

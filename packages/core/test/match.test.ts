@@ -15,7 +15,7 @@ import {
 } from '../src/index.ts';
 import { playOut, setupOf } from './support/matches.ts';
 import { Play } from './support/play.ts';
-import { toy } from './support/toy-content.ts';
+import { toy, toyWith } from './support/toy-content.ts';
 
 const B = BALANCE.match;
 const cheer: MatchAction = { lane: 0, do: 'cheer', timing: 0.5 };
@@ -32,6 +32,17 @@ describe('a Cheer-Off', () => {
         played.match,
       );
     }
+  });
+
+  it('only knows the chart: a soft spot of its own helps in a meeting and never here', () => {
+    const wishes = toyWith(
+      {},
+      { species: toy.species.map((s) => ({ ...s, softSpot: { needs: 'cozy', because: 'It is cold.' } })) },
+    );
+    const setup = setupOf([['cozy', 'play', 'zap']], ['splash', 'tune', 'zap'], { seed: 7 });
+    const played = playOut(setup, 0.6);
+    expect(createMatch(setup, wishes)).toEqual(createMatch(setup, toy));
+    expect(replayMatch(setup, played.actions, wishes)).toEqual(played.match);
   });
 
   it('never changes the match that was handed in', () => {

@@ -227,7 +227,8 @@ changes on "pay to progress" for minors (EU Digital Fairness Act proposal). Reas
 
 - **Guest:** everything offline on one phone. Progress can be moved into a family account once: album, friends, stages, quests, bag and
   looks. Nobody checked that phone, so amounts are cut far above honest play, things that are sold for money only come along in the
-  number that is given for free, and friends of a guest can never be traded. Trails and passers-by stay behind, and so does the own
+  number that is given for free, and friends of a guest can never be traded. Trails come along with the metres that are left, one for each kind of
+  Brumigo and without a shimmer, and who is met at their end can never be traded either. Passers-by stay behind, and so does the own
   family quest when the family is working on one already. A jar that was full is opened first.
 - **Family account:** created by a grown-up. Children join with a pairing code, without email. Settings per child: minutes, radius, quiet
   hours, modes, trading, purchases, gentle.

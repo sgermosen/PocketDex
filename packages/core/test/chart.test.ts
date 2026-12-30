@@ -4,6 +4,7 @@ import {
   charmEffect,
   charmMultiplier,
   ELEMENTS,
+  effectOn,
   GRUMBLES,
   MINI_GAMES,
   MOODS,
@@ -11,6 +12,7 @@ import {
   neededBy,
   RARITIES,
   SOFT_SPOTS,
+  softSpotsFor,
   softSpotsOf,
 } from '../src/index.ts';
 
@@ -55,6 +57,23 @@ describe('the soft-spot chart is fair', () => {
       const seen = new Set([start]);
       for (const e of seen) for (const next of softSpotsOf(e)) seen.add(next);
       expect(seen.size, start).toBe(12);
+    }
+  });
+});
+
+describe('the soft spot that only one has', () => {
+  const flap = { element: 'sweet', softSpot: { needs: 'breeze', because: 'It has to fly.' } } as const;
+
+  it('comes first, and in addition to the two of the element', () => {
+    expect(softSpotsFor(flap)).toEqual(['breeze', ...softSpotsOf('sweet')]);
+    for (const charm of ELEMENTS)
+      expect(effectOn(charm, flap), charm).toBe(charm === 'breeze' ? 'soft' : charmEffect(charm, 'sweet'));
+  });
+
+  it('is not missed by those who have none: they follow the chart', () => {
+    for (const element of ELEMENTS) {
+      expect(softSpotsFor({ element })).toEqual(softSpotsOf(element));
+      for (const charm of ELEMENTS) expect(effectOn(charm, { element })).toBe(charmEffect(charm, element));
     }
   });
 });

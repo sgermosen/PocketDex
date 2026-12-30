@@ -50,6 +50,7 @@ export const album = {
     before: 'Antes',
     today: 'Hoy',
     softSpots: 'Sus debilidades',
+    ownSpot: 'Esta solo la tiene {name}',
     treat: 'Golosina favorita',
     home: 'Dónde le gusta estar',
     clue: 'Una pista',

@@ -10,6 +10,8 @@ export interface CreatureText {
   moment: string;
   mischief: string;
   gift: string;
+  /** Why its own soft spot helps. Only for those who have one. */
+  wish?: string;
   askTogether: string;
   /** Name of the signature trick. */
   trick: string;
@@ -68,6 +70,7 @@ const creature = (s: Species, t: CreatureText | undefined): Species =>
         mischief: t.mischief,
         gift: t.gift,
         askTogether: t.askTogether,
+        ...(s.softSpot ? { softSpot: { ...s.softSpot, because: t.wish ?? s.softSpot.because } } : {}),
         trick: { ...s.trick, name: t.trick },
       }
     : s;
@@ -142,6 +145,7 @@ export function missingTexts(raw: RawContent, t: ContentTranslation): string[] {
   for (const s of raw.species) {
     const home = s.realm === 'festival' ? t.festivals[s.eventId!] : t.globes[s.realm];
     need(`creature ${s.id}`, !!home?.creatures[s.id]);
+    need(`creature ${s.id} wish`, !s.softSpot || !!home?.creatures[s.id]?.wish);
   }
   for (const r of raw.realms) {
     const g = t.globes[r.id];

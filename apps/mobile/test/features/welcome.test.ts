@@ -1,6 +1,6 @@
 import { content } from '@game/content';
 import type { AgeBand } from '@game/core';
-import { charmEffect, DEFAULT_AVATAR, ONBOARDED_FLAG, STARTER_FLAG } from '@game/core';
+import { DEFAULT_AVATAR, effectOn, ONBOARDED_FLAG, STARTER_FLAG } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import type { Beat } from '../../src/features/welcome/beats.ts';
 import { BEAT_FLAG, beatBefore, beatOf } from '../../src/features/welcome/beats.ts';
@@ -69,9 +69,9 @@ describe('the first meeting', () => {
   it.each(starters)('offers one soft and two nice charms for $name, never a grumble', (species) => {
     for (const player of players) {
       const { charms, soft } = rehearsalFor(species, player);
-      expect(charms.map((charm) => charmEffect(charm, species.element)).sort()).toEqual(['plain', 'plain', 'soft']);
+      expect(charms.map((charm) => effectOn(charm, species)).sort()).toEqual(['plain', 'plain', 'soft']);
       expect(new Set(charms).size).toBe(3);
-      expect(charmEffect(soft, species.element)).toBe('soft');
+      expect(effectOn(soft, species)).toBe('soft');
       expect(charms).toContain(soft);
     }
   });

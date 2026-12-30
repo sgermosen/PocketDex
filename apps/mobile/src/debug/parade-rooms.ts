@@ -2,8 +2,8 @@
  * Screens of the parade that need somebody or something first: a grown friend, a Cheer-Off that may begin, an open room of the grown-ups. Written
  * into the player and not given, because every present is announced with a note, and the notes would lie over the pictures.
  */
-import type { SpeciesId, StageDef, StageId, StageProgress } from '@game/core';
-import { BALANCE, newStageProgress, targetOf } from '@game/core';
+import type { AtlasPack, LatLng, SpeciesId, StageDef, StageId, StageProgress } from '@game/core';
+import { BALANCE, newStageProgress, targetOf, unproject } from '@game/core';
 import type { ScreenId, Screens } from '../contracts/nav.ts';
 import type { GameControls } from './controls.ts';
 import { together } from './parade-together.ts';
@@ -45,6 +45,30 @@ function readyFor(g: GameControls, id: StageId): void {
   );
   const realm = { ...player.realms[globe.id]!, unlocked: true, introSeen: true, stage: at, stages };
   g.stores.game.setState({ player: { ...player, realm: globe.id, realms: { ...player.realms, [globe.id]: realm } } });
+}
+
+/** Invented streets around a place, with the letters of half of Europe on their signs: a phone reads its fonts in another way than a browser. */
+function streetsAround(center: LatLng, id: string): AtlasPack {
+  const size = 3_600;
+  const signs = ['Calle del Búho', 'Grüne Straße', 'Rue des Châtaignes', 'Ulice Ježků', 'Cicha Łąka', 'Улица Ёлочка'];
+  const roads: AtlasPack['roads'] = [];
+  const names: NonNullable<AtlasPack['names']> = [];
+  for (let i = 1; i < 18; i++) {
+    const c = i % 6 === 3 ? 'major' : 'street';
+    const at = i * 200;
+    roads.push({ c, p: [0, at, size, at + 160] }, { c, p: [at, 0, at - 160, size] });
+    const [across, up] = [signs[i % signs.length]!, signs[(i + 3) % signs.length]!];
+    const [near, far] = [size * 0.42, size * 0.58];
+    names.push(
+      { c, t: across, x: near, y: Math.round(at + near * 0.044), a: 3, l: 1_200 },
+      { c, t: up, x: Math.round(at - far * 0.044), y: far, a: -87, l: 1_200 },
+    );
+  }
+  const origin = unproject(center, { x: -size / 2, y: -size / 2 });
+  const parks = [[1_930, 1_700, 2_100, 1_710, 2_090, 1_860, 1_925, 1_850]];
+  const spots = [{ x: 1_700, y: 2_000, k: 'library' as const }];
+  const attribution = 'An invented town, not a real map';
+  return { id, origin, roads, names, parks, water: [], buildings: [], spots, attribution, fetchedAt: 0 };
 }
 
 export const rooms = (screen: Screen, friends: readonly SpeciesId[]): Record<string, Step> => {
@@ -109,5 +133,20 @@ export const rooms = (screen: Screen, friends: readonly SpeciesId[]): Record<str
     'screen-store': parents(screen('familyStore')),
     'screen-register': parents(screen('account', { step: 'register' })),
     'screen-login': parents(screen('account', { step: 'login' })),
+    /** The names of the streets, in the letters that the phone reads for them. The last one here, because a globe stands after it. */
+    'screen-place-map': async (g) => {
+      const { device } = g.stores;
+      if (!device.getState().globe) await g.place();
+      const { center } = device.getState().globe!;
+      let first: string | null = null;
+      device.setState({
+        lookAround: async (id) => {
+          first ??= id;
+          const pack = streetsAround(center, id);
+          return id === first ? pack : { ...pack, roads: [], names: [], parks: [], spots: [] };
+        },
+      });
+      await screen('placeGlobe')(g);
+    },
   };
 };

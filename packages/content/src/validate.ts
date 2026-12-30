@@ -3,7 +3,7 @@
  * tests and by the admin console before a live change is saved.
  */
 import type { Grant, Objective, RawContent, Species } from '@game/core';
-import { CHARACTERS, ELEMENTS, MOODS, RARITIES, SEALS, TRICKS } from '@game/core';
+import { CHARACTERS, charmEffect, ELEMENTS, MOODS, RARITIES, SEALS, TRICKS } from '@game/core';
 import { FORBIDDEN_WORDS, forbiddenWord, heardInName, WHY_NOT } from './words.ts';
 
 export interface ContentProblem {
@@ -145,6 +145,35 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
   numbers.forEach((no, i) => {
     if (i > 0 && no === numbers[i - 1]) error(`album number ${no}`, 'is used twice');
   });
+
+  // ---------------------------------------------------------------- own soft spots
+  const homes = new Map(raw.realms.map((r) => [`globe ${r.id}`, raw.species.filter((s) => s.realm === r.id)]));
+  homes.set('the festivals', raw.species.filter((s) => s.eventId));
+  for (const [home, mine] of homes) {
+    const reasons = new Map<string, string>();
+    const wishes = new Map<string, string>();
+    for (const { id, line, element, softSpot } of mine) {
+      if (!softSpot) continue;
+      const at = `creature ${id} own soft spot`;
+      const { needs, because } = softSpot;
+      text(at, because, LIMITS.line);
+      if (!ELEMENTS.includes(needs)) error(at, `unknown element ${needs}`);
+      else if (ELEMENTS.includes(element)) {
+        if (needs === element) error(at, `is "${needs}", its own element`);
+        else if (charmEffect(needs, element) === 'soft') error(at, `is "${needs}", which everybody who is "${element}" needs anyway`);
+        else if (charmEffect(needs, element) === 'prickly') error(at, `is "${needs}", and "${element}" grumbles at that`);
+      }
+      const words = because.trim().toLowerCase();
+      if (reasons.has(words)) error(at, `has the same reason as ${reasons.get(words)}`);
+      reasons.set(words, id);
+      const wish = `${line} ${needs}`;
+      if (wishes.has(wish)) error(at, `is the same as that of ${wishes.get(wish)}, from the same family`);
+      wishes.set(wish, id);
+    }
+    // one line for each home, because the backlog has one task for each. When all are done this becomes an error
+    const without = mine.filter((s) => !s.softSpot).length;
+    if (without) add('warning', home, `${without} of ${mine.length} creatures have no soft spot of their own yet`);
+  }
 
   // ---------------------------------------------------------------- globes
   for (const r of raw.realms) {

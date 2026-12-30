@@ -1,5 +1,6 @@
 import type { RawContent } from '@game/core';
 import { describe, expect, it } from 'vitest';
+import type { ContentProblem } from '../src/index.ts';
 import { rawContent, rawContentIn, translations, validateContent } from '../src/index.ts';
 import { first, problemsAfter } from './support/break.ts';
 
@@ -32,14 +33,18 @@ describe('every text of the content', () => {
   });
 });
 
+/** A known gap with a task for each globe. It goes away with them. */
+const NOT_WRITTEN = 'have no soft spot of their own yet';
+
 describe('the check warns about', () => {
   it('two creatures that say the same thing', () => {
     const raw = JSON.parse(JSON.stringify(rawContent)) as RawContent;
-    expect(validateContent(raw)).toEqual([]);
+    const others = (list: ContentProblem[]) => list.filter((p) => !p.message.endsWith(NOT_WRITTEN));
+    expect(others(validateContent(raw))).toEqual([]);
     const [one, two] = raw.species as [RawContent['species'][number], RawContent['species'][number]];
     two.askTogether = one.askTogether.toUpperCase();
     two.trick.name = `${one.trick.name} `;
-    expect(validateContent(raw).map((p) => `${p.level} ${p.where}`)).toEqual([
+    expect(others(validateContent(raw)).map((p) => `${p.level} ${p.where}`)).toEqual([
       `warning creature ${two.id} askTogether`,
       `warning creature ${two.id} trick`,
     ]);
@@ -47,7 +52,7 @@ describe('the check warns about', () => {
 
   it('a language without a list of forbidden words, and compares with the English one', () => {
     const catches = (raw: RawContent) => Object.assign(firstOf(raw), { mischief: 'You must catch it.' });
-    expect(problemsAfter(() => undefined, 'xx', 'warning')).toEqual([
+    expect(problemsAfter(() => undefined, 'xx', 'warning').filter((p) => !p.endsWith(NOT_WRITTEN))).toEqual([
       'language xx: has no list of forbidden words, so its texts were compared with the English one',
     ]);
     expect(problemsAfter(catches, 'xx')).toEqual(problemsAfter(catches));

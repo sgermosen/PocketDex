@@ -9,6 +9,7 @@ import { drawSigns, drawTrees, drawTrifles, treeCost, treesIn } from './garden.t
 import { drawFarLayers, drawLayers, layersOf } from './layers.ts';
 import { Mesh } from './mesh.ts';
 import { paletteOf } from './palette.ts';
+import { patternOf } from './pattern.ts';
 import type { ChunkPlan } from './plan.ts';
 import { CHUNK_M } from './plan.ts';
 import { drawTown, sitesIn } from './town.ts';
@@ -60,7 +61,8 @@ export function* chunkSteps(
   const seed = hash32(map.globe.salt, 'look');
   const p = paletteOf(theme);
   const { detail, limit } = plan;
-  const layers = yield* layersOf(ground, plan.x0, plan.y0, CHUNK_M, detail, seed);
+  const pattern = patternOf(theme.floor?.pattern);
+  const layers = yield* layersOf(ground, plan.x0, plan.y0, CHUNK_M, detail, pattern);
   const blank = (): Mesh => new Mesh(look.unlit);
   const to: HouseMeshes = { mesh: blank(), glow: new Mesh() };
   if (detail === 2) to.mesh = drawFarLayers(blank, layers, p, limit * 0.55);

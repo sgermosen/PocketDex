@@ -229,6 +229,114 @@ describe('moving a guest into a family account', () => {
     expect(canTrade({ ...family.state, team: [] }, guardian)).toBe(false);
   });
 
+  it('whoever slipped away is still as many metres ahead as before', () => {
+    const p = played();
+    p.outside(true);
+    p.meet('comet', { size: 'big', ring: 2 });
+    slipAway(p);
+    p.walk(60);
+    p.run({ type: 'outing.end' });
+    const [old] = p.state.trails;
+    expect(old).toMatchObject({ speciesId: 'comet', metersLeft: BALANCE.spawn.trailM - 60 });
+    const next = adopt(p.state, p.now);
+    expect(next.trails).toEqual([
+      { ...old, id: next.trails[0]!.id, expiresAt: p.now + BALANCE.spawn.waitDays * DAY, bound: true },
+    ]);
+    const taken = [...Object.keys(next.creatures), ...next.seedBox.map((x) => x.id)].map((id) => id.slice(1));
+    expect(taken).not.toContain(next.trails[0]!.id.slice(1));
+    expect(brokenPromises(next, toy, p.now)).toEqual([]);
+  });
+
+  it('whoever already waits at the end of its trail comes along, somebody who only passes by does not', () => {
+    const p = played();
+    p.outside(true);
+    p.meet('comet');
+    slipAway(p);
+    p.walk(BALANCE.spawn.trailM + 1);
+    expect(p.state.trails).toEqual([]);
+    expect(p.state.personal).toContainEqual(expect.objectContaining({ speciesId: 'comet', kind: 'trail' }));
+    p.visitor('kite');
+    const next = adopt(p.state, p.now);
+    expect(next.trails).toMatchObject([{ speciesId: 'comet', metersLeft: 0 }]);
+    expect(next.personal).toEqual([]);
+  });
+
+  it('the friend at the end of a trail can never be traded, also when it slips away once more', () => {
+    const p = played();
+    p.set((s) => void (s.trails = [track('comet', { metersLeft: 90 })]));
+    const family = new Play({ guest: false, now: p.now }).set((s) => void Object.assign(s, adopt(p.state, p.now)));
+    family.outside(true);
+    const meet = () => {
+      const { id } = family.state.personal.find((x) => x.kind === 'trail')!;
+      family.run({ type: 'purify.start', from: { kind: 'personal', id }, mode: 'steps' });
+    };
+    family.walk(91);
+    meet();
+    slipAway(family);
+    family.walk(BALANCE.spawn.trailM + 1);
+    meet();
+    family.run({ type: 'purify.leave' });
+    meet();
+    family.soothe();
+    const comet = Object.values(family.state.creatures).find((c) => c.speciesId === 'comet')!;
+    expect(comet.origin).toBe('trail');
+    expect(canTrade({ ...family.state, team: [] }, comet)).toBe(false);
+    // somebody who slips away in the family itself is as free as ever
+    family.meet('kite');
+    slipAway(family);
+    expect(family.state.trails[0]).not.toHaveProperty('bound');
+  });
+
+  it('a made-up save with ninety trails gets nothing that nobody can have', () => {
+    const p = played();
+    const { maxTrails, legendTrailM, waitDays } = BALANCE.spawn;
+    const brought = (...trails: unknown[]) => {
+      const next = adopt(p.set((s) => void (s.trails = trails as typeof s.trails)).state, p.now);
+      expect(brokenPromises(next, toy, p.now)).toEqual([]);
+      return next.trails;
+    };
+    const everybody = toy.species.map((x) => track(x.id));
+    const ninety = brought(...Array.from({ length: 90 }, (_, i) => everybody[i % everybody.length]));
+    expect(ninety).toHaveLength(maxTrails);
+    expect(new Set(ninety.map((t) => t.speciesId)).size).toBe(maxTrails);
+    expect(new Set(ninety.map((t) => t.id)).size).toBe(maxTrails);
+
+    expect(brought(track('comet', { metersLeft: 140 }), track('comet', { metersLeft: 20 }))).toMatchObject([
+      { metersLeft: 20 },
+    ]);
+    const wrong = { prismatic: true, size: 'huge', ring: 9, mistShare: -1, expiresAt: 1e15 } as never;
+    expect(brought(track('comet', { ...(wrong as object), metersLeft: -5 }))).toMatchObject([
+      {
+        prismatic: false,
+        size: 'normal',
+        ring: 2,
+        metersLeft: 0,
+        mistShare: BALANCE.purify.leaveMist,
+        expiresAt: p.now + waitDays * DAY,
+        bound: true,
+      },
+    ]);
+    expect(brought(track('comet', { metersLeft: 1e9 }))[0]!.metersLeft).toBe(legendTrailM);
+    expect(brought(track('fake'), track('meadow-guardian'), track('meadow-legend'), null, 5)).toEqual([]);
+  });
+
+  it('a legend walks ahead only of somebody whose globe is free and whose family jar was full', () => {
+    const legends = (cleared: boolean, familyNumber: number, claimed = false) => {
+      const p = played();
+      p.set((s) => {
+        s.trails = [track('meadow-legend', { metersLeft: 640 }), track('harbor-legend')];
+        if (cleared) Object.assign(s.realms['meadow']!, { stage: 4, cleared: true });
+        s.quests.familyNumber = familyNumber;
+        s.quests.family[0]!.claimed = claimed;
+      });
+      return adopt(p.state, p.now).trails;
+    };
+    expect(legends(true, 1)).toMatchObject([{ speciesId: 'meadow-legend', metersLeft: 640, bound: true }]);
+    expect(legends(true, 0, true)).toHaveLength(1);
+    expect(legends(true, 0)).toEqual([]);
+    expect(legends(false, 1)).toEqual([]);
+  });
+
   it('keeps a walking goal that was fitted to the own legs, but a family has one goal for everybody', () => {
     const p = played();
     p.set((s) => {
@@ -317,6 +425,28 @@ const stageGift = (speciesId: string) => ({
   bornAt: 0,
   expiresAt: 1e15,
 });
+
+const track = (
+  speciesId: string,
+  more: Partial<PlayerState['trails'][number]> = {},
+): PlayerState['trails'][number] => ({
+  id: `t-${speciesId}`,
+  speciesId,
+  prismatic: false,
+  size: 'normal',
+  ring: 1,
+  metersLeft: 100,
+  mistShare: 1,
+  expiresAt: 1e15,
+  ...more,
+});
+
+/** The meeting that is running ends with somebody who wanders off. */
+function slipAway(p: Play): void {
+  p.run({ type: 'purify.feeling', guess: p.state.encounter!.feelings[0]! });
+  p.set((s) => void Object.assign(s.encounter!, { round: s.encounter!.rounds, mist: 500, mistMax: 500 }));
+  p.run({ type: 'purify.round', charm: p.charm('soft')!, score: 0 });
+}
 
 describe('a phone that goes on without its account', () => {
   /** A child of a family, as the server knows it: with seeds until the day after tomorrow, and with what a family can have. */

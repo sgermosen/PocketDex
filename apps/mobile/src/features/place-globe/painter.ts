@@ -12,7 +12,7 @@ import type { Letters } from './letters.ts';
 import { readLetters } from './letters.ts';
 import type { Mark, MarkKind } from './marks.ts';
 import { APART, MARK_R, MARKS, withRoom } from './marks.ts';
-import { mayFit, WORD, wordsWithRoom } from './names.ts';
+import { mayFit, PATHS_FROM, WORD, wordsWithRoom } from './names.ts';
 import type { Frame, Size } from './placing.ts';
 
 /** Felt and paper. Quiet, but dark enough for the white streets: somebody looks for the own one here, perhaps without glasses. */
@@ -31,9 +31,8 @@ const COLOURS = {
   majorEdge: '#c48d35',
 } as const;
 
-/** Fewer points per metre than this: a house is a dot, a footpath a scratch, and a thousand streets with their edges are only grey. */
+/** Fewer points per metre than this: a house is a dot, and a thousand streets with their edges are only grey. */
 const HOUSES_FROM = 0.2;
-const PATHS_FROM = 0.12;
 const WIDE_STREETS_FROM = 0.09;
 const HOUSE_EDGES_FROM = 0.3;
 /** Pixels. A tablet gets a picture that is a little softer before a phone runs out of memory. */
@@ -126,7 +125,7 @@ export function createPainter() {
     const [rim, ink] = [line(colours.paper, 3 * (size / WORD.size)), fill(colours.inkSoft)];
     try {
       // a word beyond the edge has kept its place free from the others, so that they stay where they are when somebody pushes the map
-      const words = wordsWithRoom(names, signs, size, advance).filter(
+      const words = (yield* wordsWithRoom(names, signs, size, advance)).filter(
         ({ x, y, long }) => x > -long && y > -long && x < width + long && y < height + long,
       );
       yield;
@@ -272,6 +271,7 @@ export function createPainter() {
       newest++;
       for (const path of paths.values()) path.dispose();
       paths.clear();
+      void reading?.then((letters) => letters?.face.dispose());
       reading = null;
     },
   };

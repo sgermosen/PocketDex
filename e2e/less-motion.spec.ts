@@ -3,7 +3,7 @@
  * a child follows with a finger still takes its time: the library would end every animation at once. The Cheer-Off has its own test of this kind.
  */
 import { content } from '@game/content';
-import { charmEffect, ELEMENTS } from '@game/core';
+import { ELEMENTS, effectOn } from '@game/core';
 import type { Game } from './support/game.ts';
 import { expect, PATIENCE, test } from './support/game.ts';
 import { holdTime, pass } from './support/games.ts';
@@ -13,8 +13,9 @@ const ends = (game: Game) => game.do((g) => g.state().player.encounter === null)
 test('a ribbon that is held draws itself slowly', async ({ game }) => {
   await game.page.emulateMedia({ reducedMotion: 'reduce' });
   await game.open({ age: 'adult' });
-  const { id, mood, element } = content.speciesById.get('plumpo')!;
-  const soft = ELEMENTS.filter((charm) => charmEffect(charm, element) === 'soft');
+  const plumpo = content.speciesById.get('plumpo')!;
+  const { id, mood } = plumpo;
+  const soft = ELEMENTS.filter((charm) => effectOn(charm, plumpo) === 'soft');
   await game.do(
     async (g, { id, mood, soft }) => {
       g.stores.device.getState().change({ bigButtons: true });

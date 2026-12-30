@@ -8,9 +8,9 @@ import type { Command, GameContent, GameEvent, MatchAction, PlayerState, QueuedC
 import {
   allQuests,
   autoAction,
-  charmEffect,
   createMatch,
   currentStage,
+  effectOn,
   execute,
   MINUTE,
   playMatch,
@@ -90,7 +90,7 @@ export class DemoPlayer {
     this.do({ type: 'purify.feeling', guess: species.mood }, 6 * SECOND);
     while (this.state.encounter?.phase === 'soothe') {
       const { charms } = this.state.encounter;
-      const charm = charms.find((c) => charmEffect(c, species.element) === 'soft') ?? charms[0]!;
+      const charm = charms.find((c) => effectOn(c, species) === 'soft') ?? charms[0]!;
       if (!this.do({ type: 'purify.round', charm, score: skill }, 8 * SECOND)) break;
     }
     if (this.state.encounter?.phase === 'ribbon')

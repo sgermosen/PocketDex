@@ -8,8 +8,10 @@ import { MARK_R } from './marks.ts';
 
 /** Points. It grows with the letters of the phone, but on a map there is not room for the largest ones. */
 export const WORD = { size: 11, grow: 1.45 } as const;
-/** From so many points per metre on the quiet streets have names as well: a globe of 1.2 km on most phones, the usual 800 m on the smallest one. */
-const STREETS_FROM = 0.085;
+/** Fewer points per metre than this: a footpath is a scratch and is not drawn, and a word without its way says nothing. */
+export const PATHS_FROM = 0.12;
+/** From so many points per metre on. Quiet streets: a globe of 1.2 km on most phones, the usual 800 m on the smallest one. */
+const FROM: Record<RoadClass, number> = { major: 0, street: 0.085, path: PATHS_FROM };
 /** Points of air: before and behind a word, above and below it, and around a sign. */
 const AIR = { ends: 6, sides: 2, sign: 3 } as const;
 /** From middle to middle. A long street says its name again, but not in every block. */
@@ -44,7 +46,7 @@ export const namesOf = (names: AtlasPack['names']): StreetName[] =>
  * than such a short piece of street has.
  */
 export const mayFit = ({ c, t, l }: StreetName, scale: number, size: number): boolean =>
-  (c === 'major' || scale >= STREETS_FROM) && l * scale >= t.length * size * 0.25;
+  scale >= FROM[c] && l * scale >= t.length * size * 0.25;
 
 /** How long a text is when its letters are one point high, or null when there is no picture of one of its letters. */
 export function lengthOf(text: string, advance: (letter: string) => number | null): number | null {
@@ -57,19 +59,23 @@ export function lengthOf(text: string, advance: (letter: string) => number | nul
   return sum;
 }
 
+/** So many names are looked at before somebody else may have a turn: a tablet asks 3,000 of them, and an old one thinks for a while. */
+const AT_ONCE = 50;
+
 /** Those that find room: on a piece of street that is as long as the word, never over a sign or another word. Large roads choose first. */
-export function wordsWithRoom(
+export function* wordsWithRoom(
   words: readonly Word[],
   signs: readonly Pick<Mark, 'x' | 'y'>[],
   size: number,
   advance: (letter: string) => number | null,
-): PlacedWord[] {
+): Generator<void, PlacedWord[]> {
   const shown: PlacedWord[] = [];
   // the order must not depend on what else is in the picture, otherwise words would change places whenever somebody pushes the map
   const inOrder = [...words].sort(
     (p, q) => ORDER[p.c] - ORDER[q.c] || q.l - p.l || (p.t < q.t ? -1 : p.t > q.t ? 1 : 0),
   );
-  for (const { t, x, y, a, l } of inOrder) {
+  for (const [i, { t, x, y, a, l }] of inOrder.entries()) {
+    if (i % AT_ONCE === AT_ONCE - 1) yield;
     const length = lengthOf(t, advance);
     if (length === null || length * size > l) continue;
     const word: PlacedWord = { t, x, y, a, long: (length * size) / 2, high: size * 0.45 };
@@ -102,7 +108,8 @@ function coversSign(word: PlacedWord, sign: Vec2): boolean {
 /** Two turned boxes are apart as soon as there is one direction from which a gap can be seen between them. */
 export function touch(p: PlacedWord, q: PlacedWord): boolean {
   const way = { x: q.x - p.x, y: q.y - p.y };
-  if (Math.hypot(way.x, way.y) > p.long + q.long + p.high + q.high + 2 * (AIR.ends + AIR.sides)) return false;
+  const furthest = p.long + q.long + p.high + q.high + 2 * (AIR.ends + AIR.sides);
+  if (Math.abs(way.x) > furthest || Math.abs(way.y) > furthest) return false;
   const [pa, pb] = axesOf(p);
   const [qa, qb] = axesOf(q);
   const reach = (word: PlacedWord, along: Vec2, across: Vec2, axis: Vec2): number =>

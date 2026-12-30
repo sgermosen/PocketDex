@@ -3,7 +3,7 @@
  * Positions are allowed here because the phone and its place are invented.
  */
 import type { Command, Creature, Grant, PersonalSpawn, PlayerState, Result, SpeciesId, WalkMode } from '@game/core';
-import { BALANCE, charmEffect, clockOfDay, DAY, distance, isEventActive, MINUTE } from '@game/core';
+import { BALANCE, clockOfDay, DAY, distance, effectOn, isEventActive, MINUTE } from '@game/core';
 import { newSalt } from '@game/globe';
 import { Linking, Platform } from 'react-native';
 import type { Nav, ScreenId } from '../contracts/nav.ts';
@@ -260,7 +260,7 @@ export const controls = {
     must({ type: 'purify.start', from: { kind: 'personal', id: controls.call(speciesId, details) }, mode: 'steps' });
     must({ type: 'purify.feeling', guess: species.mood });
     for (let encounter = useGame.getState().player.encounter; encounter?.phase === 'soothe'; ) {
-      const charm = encounter.charms.find((c) => charmEffect(c, species.element) === 'soft') ?? encounter.charms[0]!;
+      const charm = encounter.charms.find((c) => effectOn(c, species) === 'soft') ?? encounter.charms[0]!;
       must({ type: 'purify.round', charm, score: 1 });
       encounter = useGame.getState().player.encounter;
     }

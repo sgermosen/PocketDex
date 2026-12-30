@@ -88,7 +88,17 @@ test('streets have names on every size of the map, and no name leaves the page',
   await game.do((g) => g.letters(1.5));
   await streetsAreThere(game);
   await game.picture('large-letters', { languages: ['es'] });
+  // a finger has moved the words of the page away: this is what somebody in a hurry reads
+  const map = (await at(game, 'place-map').boundingBox())!;
+  await game.page.mouse.move(map.x + map.width * 0.3, map.y + map.height * 0.3);
+  await game.page.mouse.down();
+  await game.page.mouse.move(map.x + map.width * 0.3 - 60, map.y + map.height * 0.3 - 40, { steps: 6 });
+  await game.page.mouse.up();
+  await streetsAreThere(game);
+  await game.picture('large-letters-moved', { also: ['small', 'tablet'], languages: ['en'] });
   await game.do((g) => g.letters(1));
+  await streetsAreThere(game);
+  await game.picture('moved', { also: ['small', 'tablet'], languages: ['en'] });
 
   expect(names.size).toBeGreaterThan(100);
   await at(game, 'place-it').click();

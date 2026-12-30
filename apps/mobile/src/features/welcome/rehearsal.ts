@@ -3,7 +3,7 @@
  * happens is `starter.choose`.
  */
 import type { ElementId, MoodId, Species } from '@game/core';
-import { charmEffect, ELEMENTS, hash32, MOODS, Rng, SOFT_SPOTS } from '@game/core';
+import { ELEMENTS, effectOn, hash32, MOODS, Rng, SOFT_SPOTS } from '@game/core';
 
 export interface Rehearsal {
   /** Three faces, one of them is right. */
@@ -26,10 +26,11 @@ const ALIKE: Record<MoodId, readonly MoodId[]> = {
 };
 
 /** The same player gets the same questions, also when the app was closed in between. */
-export function rehearsalFor({ element, mood }: Pick<Species, 'element' | 'mood'>, playerId: string): Rehearsal {
+export function rehearsalFor(species: Pick<Species, 'element' | 'mood' | 'softSpot'>, playerId: string): Rehearsal {
+  const { element, mood } = species;
   const rng = new Rng(hash32(playerId, 'welcome'));
   const others = rng.shuffle(MOODS.filter((one) => one !== mood && !ALIKE[mood].includes(one))).slice(0, 2);
   const soft = SOFT_SPOTS[element][0].needs;
-  const nice = rng.shuffle(ELEMENTS.filter((one) => charmEffect(one, element) === 'plain')).slice(0, 2);
+  const nice = rng.shuffle(ELEMENTS.filter((one) => effectOn(one, species) === 'plain')).slice(0, 2);
   return { feelings: rng.shuffle([mood, ...others]), charms: rng.shuffle([soft, ...nice]), soft };
 }

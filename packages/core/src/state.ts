@@ -120,6 +120,8 @@ export interface Trail {
   mistShare: number;
   /** Years away: resting costs nothing. At the end of its trail it waits until there is room next to the player. */
   expiresAt: number;
+  /** Was on its way in the save of a guest, which nobody has checked: it can never be traded. */
+  bound?: true;
 }
 
 /** A personal spawn waiting near the player. Position is decided on the device. */

@@ -11,6 +11,7 @@ import type { Colour } from './colour.ts';
 import { tone } from './colour.ts';
 import { costOf, drawHouse, isCottage } from './house.ts';
 import type { Layers } from './layers.ts';
+import { soilAt } from './layers.ts';
 import type { Mesh } from './mesh.ts';
 import type { Palette } from './palette.ts';
 import type { ChunkPlan } from './plan.ts';
@@ -108,7 +109,7 @@ export function* drawTown(
     const rich = detail === 0 && more <= left;
     if (rich) {
       left -= more;
-      contactShadow(to.mesh, site, l, l.grid.sample(l.patch, site.box.cx, site.box.cy) > 0 ? p.patch : p.ground);
+      contactShadow(to.mesh, site, l, soilAt(p, l, site.box.cx, site.box.cy));
     }
     if (detail === 0 && !rich) complete = false;
     drawHouse(to, site, p, rich ? 0 : plain);

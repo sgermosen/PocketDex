@@ -25,7 +25,7 @@ describe('colours', () => {
     '%s: ways, water, parks and houses are easy to see',
     (_, theme) => {
       const p = paletteOf(theme);
-      const land = [p.ground, p.patch];
+      const land = p.floor;
       const apart = (c: typeof p.ground, others: Array<typeof p.ground>): number =>
         Math.min(...others.map((o) => difference(c, o)));
       expect(apart(p.kerb, land)).toBeGreaterThan(0.13);

@@ -57,6 +57,8 @@ export const album = {
     before: 'Before',
     today: 'Today',
     softSpots: 'Its soft spots',
+    /** Below the soft spot that no other Brumigo has for this reason. */
+    ownSpot: 'Only {name} has this one',
     treat: 'Favourite treat',
     home: 'Where it likes to be',
     clue: 'A little clue',

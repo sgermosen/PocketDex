@@ -1,4 +1,6 @@
 /** Shapes of all authored data. Content lives in @game/content; the engine only knows these types. */
+
+import type { SoftSpot } from './chart.ts';
 import type {
   CosmeticId,
   CosmeticSlot,
@@ -16,7 +18,6 @@ import type {
   SpeciesId,
   StageId,
 } from './ids.ts';
-import type { SoftSpot } from './chart.ts';
 import type { PropSpec } from './look.ts';
 
 // ---------------------------------------------------------------- creatures
@@ -302,10 +303,16 @@ export type RealmRuleId =
   /** Lucky hour: twice as many sparkling creatures. */
   | 'carnival';
 
+/** What the ground of a globe is made of, seen from above. `pattern.ts` in packages/globe draws them. */
+export const GROUND_PATTERNS = ['quilt', 'mown', 'sand', 'check', 'tent', 'boards', 'drifts', 'stars'] as const;
+export type GroundPattern = (typeof GROUND_PATTERNS)[number];
+
 export interface RealmTheme {
   sky: [top: string, bottom: string];
   ground: string;
   groundAlt: string;
+  /** The ground of the streets and of the meadow. Its colours belong together and differ in lightness. Without it: two kinds of felt. */
+  floor?: { pattern: GroundPattern; colours: string[] };
   path: string;
   water: string;
   accent: string;

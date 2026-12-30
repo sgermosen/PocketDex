@@ -1,8 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import type { Rarity } from '../src/index.ts';
-import { BALANCE, charmEffect, HELPERS, MINUTE, RARITIES, spawnWindow, wildAt, windowEnd } from '../src/index.ts';
+import type { Rarity, Species } from '../src/index.ts';
+import {
+  BALANCE,
+  charmEffect,
+  HELPERS,
+  MINUTE,
+  MOODS,
+  RARITIES,
+  spawnWindow,
+  wildAt,
+  windowEnd,
+} from '../src/index.ts';
 import { only, Play } from './support/play.ts';
-import { toy } from './support/toy-content.ts';
+import { toy, toyWith } from './support/toy-content.ts';
 
 const P = BALANCE.purify;
 const BY_RARITY: Record<Rarity, string> = {
@@ -213,6 +223,89 @@ describe('soothing', () => {
     const { mist } = p.state.encounter!;
     p.run({ type: 'purify.round', charm, score: 1000 });
     expect(mist - p.state.encounter!.mist).toBeLessThan((level + 3) * 2 + P.gamePower + 1);
+  });
+});
+
+/** The same world, in which one creature is a little different. */
+const worldWith = (id: string, more: Partial<Species>) =>
+  toyWith({}, { species: toy.species.map((s) => (s.id === id ? { ...s, ...more } : s)) });
+
+describe('the soft spot that only one has', () => {
+  // cozy needs sweet and frost, and grumbles at splash
+  const softSpot = { needs: 'zap', because: 'It has a little lamp inside.' } as const;
+  const world = worldWith('cozy', { softSpot });
+  const tables = (content: typeof toy, helper: (typeof HELPERS)[number]) =>
+    Array.from({ length: 80 }, (_, i) => {
+      const p = new Play({ content, id: `player-${i}`, profile: { helper } }).outside();
+      p.meet('cozy');
+      return p.state.encounter!.charms;
+    });
+  const softs = (table: string[]) => table.filter((c) => c === 'zap' || c === 'sweet' || c === 'frost');
+
+  it.each(HELPERS)('lies on the table of %s in place of another one, so finding one is as easy as before', (helper) => {
+    const { charms } = P.helper[helper];
+    const own = tables(world, helper);
+    for (const table of own) {
+      expect(new Set(table).size).toBe(charms);
+      expect(softs(table)).toHaveLength(charms > 3 ? 2 : 1);
+    }
+    const share = own.filter((table) => table.includes('zap')).length / own.length;
+    // whoever sees more than three always finds it, the others about every second time
+    if (charms > 3) expect(share).toBe(1);
+    else expect(Math.abs(share - 0.5)).toBeLessThan(0.2);
+    // and the two of the element are still met as well
+    expect(new Set(own.flatMap(softs))).toEqual(new Set(['zap', 'sweet', 'frost']));
+  });
+
+  it.each(HELPERS)('changes nothing for %s in front of somebody who has none', (helper) => {
+    const others = worldWith('kite', { softSpot });
+    expect(tables(others, helper)).toEqual(tables(toy, helper));
+  });
+
+  const clear = (content: typeof toy, prepare: (p: Play) => void = () => {}) => {
+    const p = new Play({ content }).outside();
+    p.run({ type: 'creature.buddy', uid: null });
+    prepare(p);
+    p.meet('cozy');
+    p.run({ type: 'purify.feeling', guess: p.state.encounter!.feelings[0]! });
+    p.set((s) => {
+      s.encounter!.charms = ['zap', 'splash', 'bloom'];
+      s.encounter!.mist = 500;
+    });
+    const [event] = only(p.run({ type: 'purify.round', charm: 'zap', score: 0.5 }), 'encounter.round');
+    return { event: event!, p };
+  };
+
+  it('doubles what the charm does, and counts as a soft spot that was found', () => {
+    const [plain, own] = [clear(toy), clear(world)];
+    expect(plain.event.effect).toBe('plain');
+    expect(own.event.effect).toBe('soft');
+    // both are rounded for the eye
+    expect(Math.abs(own.event.byCharm - plain.event.byCharm * 2)).toBeLessThanOrEqual(1);
+    expect(own.event.byGame).toBe(plain.event.byGame);
+    expect(own.p.state.stats.softSpots).toBe(1);
+    expect(own.p.state.encounter!.softHits).toBe(1);
+  });
+
+  it('is also what a buddy can bring along', () => {
+    const buddy = (p: Play) => void p.run({ type: 'creature.buddy', uid: p.friend('zap') });
+    expect(clear(world, buddy).event.byCharm - clear(world).event.byCharm).toBe(P.buddyPower);
+    expect(clear(toy, buddy).event.byCharm).toBe(clear(toy).event.byCharm);
+  });
+
+  it('comes with an update in the middle of a meeting, and the meeting can still be finished', () => {
+    const p = outside();
+    p.meet('cozy');
+    const { feelings } = p.state.encounter!;
+    const mood = MOODS.find((one) => !feelings.includes(one))!;
+    p.content = worldWith('cozy', { softSpot, mood, seal: 'infinity' });
+    expect(p.refused({ type: 'purify.feeling', guess: MOODS.find((m) => m !== mood && !feelings.includes(m))! })).toBe(
+      'invalid',
+    );
+    p.soothe();
+    expect(p.state.encounter).toBeNull();
+    expect(p.state.stats.feelingsRight).toBe(1);
+    expect(p.state.album['cozy']!.purified).toBeGreaterThan(0);
   });
 });
 

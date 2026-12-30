@@ -9,7 +9,7 @@ import { DAY } from '../time.ts';
 
 const S = BALANCE.spawn;
 
-type Found = Pick<Encounter, 'speciesId' | 'prismatic' | 'size' | 'ring'> & { mistShare: number };
+type Found = Pick<Encounter, 'speciesId' | 'prismatic' | 'size' | 'ring' | 'bound'> & { mistShare: number };
 
 function addTrail(g: Engine, who: Found, meters: number, number = g.s.nextUid++): void {
   const { s } = g;
@@ -22,6 +22,7 @@ function addTrail(g: Engine, who: Found, meters: number, number = g.s.nextUid++)
     metersLeft: meters,
     mistShare: who.mistShare,
     expiresAt: g.now + S.waitDays * DAY,
+    ...(who.bound ? { bound: true } : {}),
   });
   if (s.trails.length <= S.maxTrails) return;
   const rank = (t: Trail): number => rarityRank(g.species(t.speciesId).rarity);
@@ -33,9 +34,10 @@ function addTrail(g: Engine, who: Found, meters: number, number = g.s.nextUid++)
 export function showWaitingTrails(g: Engine): void {
   for (const t of [...g.s.trails]) {
     if (t.metersLeft > 0) continue;
-    const { speciesId, ring, prismatic, size, mistShare } = t;
+    const { speciesId, ring, prismatic, size, mistShare, bound } = t;
     const number = g.numberOf(t.id);
-    if (!g.personal({ speciesId, kind: 'trail', ring, stay: 'waiting', prismatic, size, mistShare, number })) return;
+    const here = { speciesId, ring, prismatic, size, mistShare, number, bound };
+    if (!g.personal({ ...here, kind: 'trail', stay: 'waiting' })) return;
     g.s.trails = g.s.trails.filter((x) => x.id !== t.id);
   }
 }
