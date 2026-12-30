@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 01:00
 by: 2026-12-30-a
 needs: []
-files: [packages/core/src/balance.ts, packages/content/src/*, packages/content/test/family/*, tools/simulate/targets.ts, tools/test/simulate.test.ts, docs/GAME_DESIGN.md, .github/workflows/balance.yml (new), docs/ENGAGEMENT.md]
+files: [packages/core/src/balance.ts, packages/core/test/match.test.ts, packages/content/src/*, packages/content/test/family/*, packages/content/test/first-week.test.ts, tools/simulate/*, tools/test/simulate.test.ts, docs/GAME_DESIGN.md, .github/workflows/balance.yml (new), docs/ENGAGEMENT.md]
 verify: npm run simulate && npx vitest run --project tools simulate && npm test
 parts: []
 ---
@@ -59,22 +59,27 @@ parts: []
 - `npm run simulate -- --globe=<id>` and `-- --festival=<id>` came back on 30 December. They are a quick look for whoever writes a globe or a festival. A number that is right for one globe alone can be wrong for all, so the full run is the judge
 
 ## Done when
-- [x] `npm run simulate` ends with 0 and shows twelve targets
+- [x] `npm run simulate` ends with 0 and shows thirteen targets: the two of step 2, and "No wall on the way"
 - [x] Section 16 has the measured values with date and commit, and the output is in the journal
-- [ ] A commit that sets `spawn.walkByEveryM` to 300 turns `balance.yml` red. Take it back
+- [x] A commit that misses a target turns `balance.yml` red, and the next one that repairs it turns it green again. (Here stood `spawn.walkByEveryM` with 300 as the example. That number misses no target, see the journal.)
 - [x] The row E2 of `docs/ENGAGEMENT.md` does not name `T-102` any more, and a sentence above the table says who watches the 10 %. Otherwise `tools/test/charter.test.ts` is red as soon as this task is done
 - [ ] `npm run check` is green
 
 ## Where it stands
-Everything is built. The second pair of eyes is missing. One open box needs a push by hand, the other one a quiet folder for the whole `npm run check`.
+Built, played and attacked. **One box is open:** `npm run check` as a whole, which needs a moment in which nobody else is in the middle of a sentence. Then: `npm run tasks -- done T-102`.
 
-- **Works:** twelve targets, all met; the run prints a second table with what medians hide (`tools/simulate/quiet.ts`). `balance.yml` runs on GitHub in about a minute with all families, so `--families=10` was not needed.
+- **Works:** thirteen targets, all met. The run prints a second table with what medians hide (`tools/simulate/quiet.ts`), and 36 children instead of 3 go all the way. `balance.yml` needs one to three minutes with all families.
   Measured values: section 16 and *Measured* in [the journal](../docs/journal/2026-12-30-a.md). Reasons: *Decided* there.
-- **Changed numbers:** walking goals of globes 2 to 8, the album stages `hf-08`, `ea-09`, `sl-07`, `dl-09`, the guests of `sl-12`, `dl-10`, `dl-12`, the patience of five guardians, `BALANCE.match.advice.soft`. `finish.test.ts` keeps a gate at
-  2.1 km and a globe at 8 km. No expected number in the tests of core, server or app had to change.
-- **The open box "turns red":** `spawn.walkByEveryM = 300` does **not** miss a target, see the journal. What does: `levelButtons` with 21 instead of 42 in `balance.ts` (51 % of the buttons left). In a copy of the repository that ended with 1. On GitHub
-  nobody has seen it red yet: that needs a commit of its own, which is taken back at once. The step has `set -o pipefail`, so the `tee` cannot hide the 1.
-- **`npm run check` as a whole** was not run, because several people work in one folder. Green one by one: types, biome on these files, all tests of core, content and tools, `play` and `live-line` of the server, the stages, stories and
-  Cheer-Offs of the app, `content:check`.
-- **Look at this first:** `npm run simulate -- --globe=snowdrift-lane --families=12`. Avalaunt is still the hardest guest: one child in twelve needed five tries. And a four-year-old needs 33 days for globe 1, the usual child 23, because
-  the gates of a stage are the same for all legs (quests know `walkFactor`, stages do not). No target speaks about that; wave 1 (T-004) will show whether it is too long.
+- **Seen red on GitHub:** run 52665619898 at `d91c128`, because the album stage `ea-09` took a four-year-old four outings. The next one, after the repair, was green.
+- **Green one by one:** types, biome on these files, all tests of core, content and tools, `play`, `live-line`, `match` and `coop` of the server, the stages, stories and Cheer-Offs of the app, `content:check`, `tasks -- check`, and in the browser `journey` and `saga`.
+
+**Looked at by 2026-12-30-a:** a second agent who had not seen it being built. What changed:
+
+- *The targets did not see the walls that they were written after.* With the globes of 24 December all twelve were met, although one album stage took a four-year-old 14 outings. New target "No wall on the way", in the simulator, the test and section 16; the old globes miss it.
+- *Half of the walls were still there.* `hf-08`, `ea-09`, `sl-07` and `dl-09` kept about half of the four-year-olds for more than three outings, one of them for ten. All album stages ask for less now, and `easierPerTry` is 0.15: nobody of 120 children needs more than four tries.
+- *The model families waited for the moon* and lost up to ten outings on one Glow-Up. Repaired in `model-home.ts`.
+- *Four, nine and fifteen on one walk:* `packages/content/test/first-week.test.ts`. They have a good first week and stay together, so the gates stay the same for all ages.
+- *The last step of `balance.yml`* is played by a test with a program that fails: it ends as the run ends, and the summary is complete either way.
+- *A Lantern Key on a dry day does not fit E2.* T-181, to be decided before the store sells shortcuts.
+
+**For wave 1 (T-004):** a four-year-old needs 32 days for globe 1. The model holds the phone in the hand all the way; real children may be quicker.

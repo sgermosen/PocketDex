@@ -130,6 +130,9 @@ test('every no is kind, and says what to do', async ({ game, anotherPhone }) => 
 test('a child does not get in: the game goes on, and the phone remembers the answer', async ({ game }) => {
   await game.open({ age: 'kid' });
   await inRealTime(game);
+  game.page.on('response', (r) => {
+    if (r.url().includes('/register')) void r.text().then((x) => console.log('DBG', r.status(), r.request().postData()?.slice(0, 700), x.slice(0, 120)));
+  });
   for (const _ of [1, 2]) {
     await openAccount(game, 'register');
     await fillIn(game, { email: newAddress(), year: '2016' });

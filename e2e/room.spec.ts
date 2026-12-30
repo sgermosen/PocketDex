@@ -1,5 +1,6 @@
 /** The real room: everything that is asked before it opens, everybody who stands in it, and the way back. The room is painted, the engine is real. */
 import type { PretendRoom } from '../apps/mobile/src/services/harness/room.ts';
+import { largeLetters } from './support/evening.ts';
 import type { Game } from './support/game.ts';
 import { expect, PATIENCE, test } from './support/game.ts';
 import { listen } from './support/voice.ts';
@@ -33,6 +34,15 @@ async function goIn(game: Game, whole = true): Promise<void> {
 }
 const says = (game: Game, line: string | RegExp) =>
   expect(signs(game).getByText(line)).toBeVisible({ timeout: 25_000 * PATIENCE });
+/** Another app lies in front, as Google's own question does. */
+const away = (game: Game, hidden: boolean) =>
+  game.page.evaluate((gone) => {
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => (gone ? 'hidden' : 'visible'),
+    });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, hidden);
 
 test('a friend in the Mist stands on the carpet, and the Mist goes', async ({ game }) => {
   test.setTimeout(240_000);
@@ -260,4 +270,184 @@ test('no door where the phone cannot do it, and none on walks when the family ha
   await game.do((g) => g.nav.push('gallery', { page: 'room/photo' }));
   await expect(game.page.getByTestId('room-cannot')).toBeVisible();
   await expect(enter(game)).toBeHidden();
+});
+
+test('a four-year-old drums on everything', async ({ game }) => {
+  test.setTimeout(240_000);
+  await openQuickly(game, 'room');
+  await game.do((g) => g.quality('low'));
+  // two taps are one question
+  await enter(game).dblclick();
+  await expect(dialog(game).getByText(SAFETY)).toBeVisible();
+  await game.page.getByTestId('dialog-no').click();
+  await expect(dialog(game)).toBeHidden();
+  await expect(enter(game)).toBeVisible();
+
+  // the screen goes while the question is open: the yes comes too late, and nothing opens
+  await enter(game).click();
+  await expect(dialog(game).getByText(SAFETY)).toBeVisible();
+  await game.do((g) => g.nav.back());
+  await yes(game).click();
+  await expect(dialog(game)).toBeHidden();
+  await game.do((g) => g.nav.push('gallery', { page: 'room' }));
+  await expect(enter(game)).toBeVisible();
+  await expect(signs(game)).toBeHidden();
+
+  // out again while the curtain closes, in the pause without an engine, and while the room is being built
+  for (const wait of [0, 550, 1_000]) {
+    await enter(game).click();
+    await yes(game).click();
+    await expect(signs(game)).toBeVisible();
+    await game.page.waitForTimeout(wait);
+    await game.page.getByTestId('room-leave').dispatchEvent('click');
+    await expect(enter(game)).toBeVisible();
+    expect(await game.do((g) => g.stage(40_000))).toBe(true);
+  }
+
+  await goIn(game);
+  await says(game, 'Tap the floor');
+  const { width, height } = game.page.viewportSize()!;
+  // it changes its way again and again, and the last finger wins. One in the corner is the wall behind the carpet
+  for (const [x, y] of [
+    [0.2, 0.62],
+    [0.8, 0.6],
+    [0.05, 0.5],
+    [0.5, 0.47],
+    [0.5, 0.47],
+    [0.75, 0.66],
+  ] as const)
+    await game.page.mouse.click(width * x, height * y);
+  await game.page.waitForTimeout(6_000);
+  await game.picture('drummed', { languages: ['en'] });
+
+  // another page lies above: the camera does not look on behind it
+  await game.do((g) => g.nav.push('gallery', { page: 'form' }));
+  await expect(signs(game)).toBeHidden();
+  await game.do((g) => g.nav.back());
+  await expect(enter(game)).toBeVisible();
+  expect(await game.do((g) => g.stage(40_000))).toBe(true);
+});
+
+test('another app in front closes the camera, and Google is asked with a grown-up again when it never looked', async ({
+  game,
+}) => {
+  test.setTimeout(180_000);
+  await openQuickly(game, 'room', { phone: 'android' });
+  await game.do((g) => {
+    g.quality('low');
+    g.grownUp('yes');
+  });
+  await enter(game).click();
+  await expect(dialog(game).getByText('Google helps here')).toBeVisible();
+  await yes(game).click();
+  await expect(dialog(game).getByText(SAFETY)).toBeVisible();
+  await yes(game).click();
+  // the question of the Play Store lies above us before the camera has seen anything
+  await expect(signs(game)).toBeVisible();
+  await away(game, true);
+  await expect(signs(game)).toBeHidden();
+  await away(game, false);
+
+  await enter(game).click();
+  await expect(dialog(game).getByText('Google helps here')).toBeVisible();
+  await yes(game).click();
+  await yes(game).click();
+  await expect(signs(game)).toBeVisible();
+  await says(game, 'Tap the floor');
+  // a call comes in the middle of it: no question about Google, but the stairs may be new
+  await away(game, true);
+  await expect(signs(game)).toBeHidden();
+  await game.page.waitForTimeout(2_000);
+  await away(game, false);
+  expect(await game.do((g) => g.stage(40_000))).toBe(true);
+  await enter(game).click();
+  await expect(dialog(game).getByText(SAFETY)).toBeVisible();
+});
+
+test('a grandmother with large letters on the smallest phone', async ({ game }) => {
+  test.setTimeout(240_000);
+  const spoken = await listen(game);
+  const heard = (words: string) =>
+    expect.poll(async () => (await spoken()).some((line) => line?.includes(words)), { timeout: 25_000 }).toBe(true);
+  await game.page.setViewportSize({ width: 320, height: 568 });
+  await openQuickly(game, 'room', { floor: false, table: false, phone: 'android' });
+  for (const locale of ['en', 'es'] as const) {
+    await game.do((g, tongue) => {
+      g.stores.device.getState().change({ locale: tongue, bigButtons: true, calmMotion: true, readAloud: true });
+      g.quality('low');
+      g.grownUp('yes');
+      g.permit('camera', 'unasked');
+      void g.services.local.remove('ar.google');
+    }, locale);
+    const large = async (name: string) => {
+      await largeLetters(game);
+      await game.picture(name, { languages: [locale] });
+      const [button, card] = await Promise.all([
+        yes(game).boundingBox(),
+        game.page.getByTestId('dialog').boundingBox(),
+      ]);
+      expect(button!.y + button!.height).toBeLessThan(card!.y + card!.height);
+    };
+    await enter(game).click();
+    await expect(dialog(game)).toBeVisible();
+    await large('large-camera');
+    await game.do((g) => g.permit('camera', 'granted'));
+    await yes(game).click();
+    await expect(dialog(game).getByText('Google Play').first()).toBeVisible();
+    await large('large-google');
+    await yes(game).click();
+    await expect(dialog(game).getByText(locale === 'en' ? SAFETY : 'escalones')).toBeVisible();
+    await large('large-safety');
+    await heard(locale === 'en' ? 'steps, tables, streets' : 'escalones, mesas, calles');
+    await yes(game).click();
+    await expect(signs(game)).toBeVisible();
+    await heard(locale === 'en' ? 'Look at the floor' : 'Mira al suelo');
+    await game.page.waitForTimeout(3_000);
+    await largeLetters(game);
+    await game.picture('large-search', { languages: [locale] });
+    await game.page.getByTestId('room-leave').click();
+    await expect(enter(game)).toBeVisible();
+    expect(await game.do((g) => g.stage(40_000))).toBe(true);
+  }
+});
+
+test('no network, the camera refused, then allowed by a grown-up: the room opens', async ({ game }) => {
+  test.setTimeout(150_000);
+  await openQuickly(game, 'room');
+  await game.do((g) => {
+    g.quality('low');
+    g.offline(true);
+    g.permit('camera', 'denied');
+    g.grownUp('yes');
+  });
+  await enter(game).click();
+  await expect(dialog(game).getByText('The camera is switched off')).toBeVisible();
+  await yes(game).click();
+  await expect.poll(() => game.do((g) => g.diary().opened)).toEqual(['settings']);
+  await away(game, true);
+  await game.do((g) => g.permit('camera', 'granted'));
+  await away(game, false);
+  await goIn(game);
+  await says(game, 'Tap the floor');
+});
+
+test('a phone that loses sight again and again, on a tablet', async ({ game }) => {
+  test.setTimeout(240_000);
+  await game.page.setViewportSize({ width: 820, height: 1180 });
+  await open(game, 'room/photo');
+  await goIn(game);
+  await says(game, 'they come over');
+  for (let i = 0; i < 3; i++) {
+    await game.do((g) => g.room({ sight: 'none' }));
+    await says(game, 'Where are we?');
+    if (i === 0) await game.picture('tablet-lost', { languages: ['es'] });
+    await game.do((g) => g.room({ sight: 'good' }));
+    await expect(signs(game).getByText('Where are we?')).toBeHidden({ timeout: 15_000 });
+  }
+  await game.picture('tablet-three', { languages: ['en'] });
+  // a nine-year-old runs with it
+  await game.do((g) => g.stores.world.setState({ calm: false }));
+  await says(game, 'First we stand still');
+  await expect(signs(game), 'and nobody runs on behind a camera').toBeHidden({ timeout: 40_000 * PATIENCE });
+  await expect(game.text('First we stand still')).toBeVisible();
 });

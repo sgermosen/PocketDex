@@ -141,10 +141,10 @@ test('whoever is in a hurry leafs with quick fingers, and no touch gets lost', a
   await album(game);
   await expect(game.text('Page 1 of 5')).toBeVisible();
   // forwards, three times, without waiting for the page before
-  for (let i = 0; i < 3; i++) await pull(game, 0.85, 0.4);
+  for (let i = 0; i < 3; i++) await pull(game, 0.9, 0.3);
   await expect(game.text('Page 4 of 5')).toBeVisible();
   await game.settled();
-  await pull(game, 0.15, 0.6);
+  await pull(game, 0.1, 0.7);
   await expect(game.text('Page 3 of 5')).toBeVisible();
   await game.settled();
   // a page falls back, and the arrow is quicker

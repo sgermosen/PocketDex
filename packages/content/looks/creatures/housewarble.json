@@ -481,10 +481,10 @@
    "id": "pane",
    "mirror": true,
    "shape": "slab",
-   "out": "arch",
+   "out": "circle",
    "size": [
     0.31,
-    0.33
+    0.31
    ],
    "depth": 0.1,
    "bevel": 0.03,
@@ -510,12 +510,12 @@
    "id": "frame",
    "mirror": true,
    "shape": "loop",
-   "out": "arch",
+   "out": "circle",
    "size": [
     0.33,
-    0.35
+    0.33
    ],
-   "r": 0.026,
+   "r": 0.03,
    "at": [
     0.262,
     0.82,
@@ -550,8 +550,8 @@
   "y": 0.82,
   "gap": 0.505,
   "eye": {
-   "kind": "bean",
-   "size": 0.145,
+   "kind": "round",
+   "size": 0.13,
    "ink": "#4a2230",
    "glow": "#ffb23f"
   },

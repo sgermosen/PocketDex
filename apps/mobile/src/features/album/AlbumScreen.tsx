@@ -42,6 +42,8 @@ import { useTurning } from './use-turning.ts';
 const LOOKED = 'ui:album';
 /** Nine beside each other on a tablet. On a phone they are pushed, and the next one looks in. */
 const BOOKMARK = { least: 54, most: 64 } as const;
+/** Three lines between the arrows of the smallest phone: larger letters would take the room of the stickers. */
+const LOW = { maxFontSizeMultiplier: 1.15 } as const;
 /** Below this height a title above the book would make the stickers smaller than a thumb. */
 const TIGHT = 640;
 
@@ -152,7 +154,13 @@ function Book({ book, sides, chapter, turning, seen }: BookProps) {
 
   const friends = book.reduce((sum, one) => sum + one.have, 0);
   const count = (
-    <Words ref={heading} kind={tight ? 'label' : 'heading'} align="center" lines={tight ? 2 : 1}>
+    <Words
+      ref={heading}
+      kind={tight ? 'label' : 'heading'}
+      align="center"
+      lines={tight ? 2 : 1}
+      {...(tight ? LOW : {})}
+    >
       {friends ? t('album.friends', { count: friends }) : t('album.nobody')}
     </Words>
   );
@@ -318,7 +326,7 @@ function Below({ side, count }: { side: Side; count: React.ReactNode }) {
   return (
     <>
       {count}
-      <Words kind="label" color="soft" align="center" lines={1}>
+      <Words kind="label" color="soft" align="center" lines={1} {...(count ? LOW : {})}>
         {pageWords(side, t)}
       </Words>
       {coming.length ? <ProgressRibbon value={Math.min(...coming)} label={t('album.loading')} height={14} /> : null}

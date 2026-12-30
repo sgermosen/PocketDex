@@ -157,7 +157,7 @@ export function CheerTable(props: CheerTableProps) {
             {aim === 'cheer' ? (
               <CheerToy size={big} waits={waits} />
             ) : (
-              <SpecialToy size={big} sparks={waits ? sparks : 3} ready waits={waits} />
+              <SpecialToy size={big} sparks={sparks} ready waits={waits} />
             )}
           </Animated.View>
         </View>
@@ -215,7 +215,8 @@ export function CheerTable(props: CheerTableProps) {
       <SpecialToy
         size={side}
         sparks={sparks}
-        ready={legal.includes('special')}
+        // the rules are ahead of the picture: it glows when the last spark is seen
+        ready={waits ? sparks >= BALANCE.match.sparkleForSpecial : legal.includes('special')}
         waits={waits}
         hops={wants === 'special'}
         onPress={() => choose('special')}
