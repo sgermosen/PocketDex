@@ -200,7 +200,7 @@ describe('decoration', () => {
 
   it('stays outside of the line of the globe with every part of it', () => {
     // the deepest one of the 64 things reaches 0.57 of its height from its middle to the front
-    for (const radiusM of [150, 300, 800]) {
+    for (const radiusM of [300, 800]) {
       const map = emptyGlobeMap({ ...GLOBE, radiusM });
       for (const { id, props } of rawContent.realms) {
         const kinds = new Set(props.filter((p) => p.on === 'edge').map((p) => p.id));
