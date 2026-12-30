@@ -92,7 +92,9 @@ export function FamilyScreen() {
   const ways =
     state === 'away' || state === 'paused' ? (
       <Unplugged state={state} role={role} />
-    ) : state === 'guest' ? null : (
+    ) : state === 'guest' ? (
+      <Letter />
+    ) : (
       <Doors />
     );
   const crowded = full && height < LOW;
@@ -146,17 +148,21 @@ export function FamilyScreen() {
       {state === 'loading' ? <Loading size={52} text={t('family.setting')} /> : null}
       <JarCard jar={jar} />
       {crowded ? ways : null}
-      {state === 'guest' ? <Letter /> : null}
       {role === 'kid' && status === 'signedIn' ? <SeenLine /> : null}
     </Page>
   );
 }
 
 const styles = StyleSheet.create({
-  kitchen: { alignSelf: 'center', marginTop: -SPACE.medium },
+  // behind the name of the family, so that the light can shine up to it
+  kitchen: { alignSelf: 'center', marginTop: -SPACE.medium, zIndex: -1 },
   /** The light of the kitchen lamp on the wall. */
   lamp: {
-    ...StyleSheet.absoluteFill,
+    position: 'absolute',
+    top: -72,
+    bottom: -56,
+    left: -24,
+    right: -24,
     pointerEvents: 'none',
     backgroundImage:
       'radial-gradient(ellipse at 50% 50%, rgba(255,205,110,0.95) 0%, rgba(255,220,150,0.7) 42%, rgba(255,247,230,0) 69%)',
