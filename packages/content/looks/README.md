@@ -291,7 +291,7 @@ You do not count anything. The factory looks for the finest geometry that fits a
 
 | Limit | Value | When you get there |
 |---|---|---|
-| Triangles | 9,000 (12,000 is an error) | everything becomes coarser: use fewer small parts. `scatter` with 60 balls costs more than the body |
+| Triangles, with all eight faces | 9,000 (12,000 is an error) | everything becomes coarser: use fewer small parts. `scatter` with 60 balls costs more than the body |
 | File | 300 to 430 KB (500 KB is an error) | many small parts and large painted areas cost most; leave `density` alone |
 | Joints | 12 | see above |
 | Parts | 160 | copies of `scatter` and `row` count |

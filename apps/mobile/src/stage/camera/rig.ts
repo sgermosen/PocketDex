@@ -39,6 +39,13 @@ export function createRig() {
     };
     if (limits.pitch[0] === limits.pitch[1]) hand.pitch = 0;
   };
+  /** The goal, together with what the fingers have changed. */
+  const wish = (): Shot => ({
+    ...goal,
+    yaw: goal.yaw + (limits.table ? 0 : hand.yaw),
+    pitch: goal.pitch + hand.pitch,
+    distance: goal.distance * hand.zoom,
+  });
 
   return {
     /** Where the camera should be. Reached softly. */
@@ -58,6 +65,10 @@ export function createRig() {
     jump(shot: Shot): void {
       now = shot;
       goal = shot;
+    },
+    /** The rest of the way in one step. */
+    arrive(): void {
+      now = wish();
     },
     setCalm(value: boolean): void {
       calm = value;
@@ -122,19 +133,14 @@ export function createRig() {
         if (untouched > 5) hand = { ...hand, yaw: hand.yaw - turnBetween(0, hand.yaw) * ease(0.5, dt) };
         table = mix(table, -hand.yaw, ease(0.05, dt));
       }
-      const wish: Shot = {
-        ...goal,
-        yaw: goal.yaw + (limits.table ? 0 : hand.yaw),
-        pitch: goal.pitch + hand.pitch,
-        distance: goal.distance * hand.zoom,
-      };
+      const to = wish();
       now = {
-        target: mix3(now.target, wish.target, share),
-        yaw: easeAngle(now.yaw, wish.yaw, share),
-        pitch: mix(now.pitch, wish.pitch, share),
+        target: mix3(now.target, to.target, share),
+        yaw: easeAngle(now.yaw, to.yaw, share),
+        pitch: mix(now.pitch, to.pitch, share),
         // zooming feels even when the logarithm moves evenly
-        distance: Math.exp(mix(Math.log(now.distance), Math.log(wish.distance), share)),
-        fov: mix(now.fov, wish.fov, share),
+        distance: Math.exp(mix(Math.log(now.distance), Math.log(to.distance), share)),
+        fov: mix(now.fov, to.fov, share),
       };
       if (shaken < 0.01) return now;
       const wobble = shaken * now.distance * 0.012;
@@ -145,13 +151,13 @@ export function createRig() {
 
     /** Has it (nearly) arrived? */
     arrived(): boolean {
-      const [a, b] = [now, goal];
+      const [a, b] = [now, wish()];
       return (
         Math.hypot(a.target[0] - b.target[0], a.target[1] - b.target[1], a.target[2] - b.target[2]) <
           b.distance * 0.03 &&
-        Math.abs(turnBetween(a.yaw, b.yaw + hand.yaw)) < 2 &&
-        Math.abs(a.pitch - b.pitch - hand.pitch) < 2 &&
-        Math.abs(Math.log(a.distance / (b.distance * hand.zoom))) < 0.03
+        Math.abs(turnBetween(a.yaw, b.yaw)) < 2 &&
+        Math.abs(a.pitch - b.pitch) < 2 &&
+        Math.abs(Math.log(a.distance / b.distance)) < 0.03
       );
     },
   };

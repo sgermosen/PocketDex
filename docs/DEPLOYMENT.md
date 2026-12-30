@@ -127,9 +127,9 @@ npx expo run:ios --device --configuration Release      # or: npx expo run:androi
 
 Apps that you build yourself have no proof of Apple or Google that belongs to the real app. Staging notes that and lets them in (`INTEGRITY_MODE=monitor`); production would not.
 
-**Eggs instead of creatures from the second globe on?** Their models come from the server, and an image that was built on the rented machine has none. Copy yours to it, then build and start it again as in 2.2:
-`rsync -a build/assets you@staging.example.com:/srv/mirabrilla/build/`. They have to come from the computer that has built the app: each one signs its models with a key of its own, and an app trusts only the
-key that it was built with (1.1). Staging runs an image from GitHub (6.2)? Then build the app with the key of the releases, as in [way B](#way-b-your-computer).
+**Eggs instead of creatures from the second globe on?** Their models come from the server, and an image that was built on the rented machine only has what was copied there before (2.2, step 5). Copy them, then build and
+start it again. They have to come from the computer that has built the app: each one signs its models with a key of its own, and an app trusts only the key that it was built with (1.1).
+Staging runs an image from GitHub (6.2)? Then build the app with the key of the releases, as in [way B](#way-b-your-computer).
 
 **2.4 The first account for the console**
 

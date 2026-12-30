@@ -124,6 +124,9 @@ Just started.
 - **floppool, patchlantic, poolligator: finished** (lane garden). What stays: the yellow valve as nose, crisp stripes across fat glossy tubes, blue water. The pools are closed `tube`s and no lathes, because
   only a tube can be fat on one side and flat on the other; both ends lie in each other under a yellow stripe. Floppool's back is higher than its front, so that one looks into the pool; the frog sits where
   the rim is flat. Patchlantic has exactly eleven patches, six in front and five behind. Poolligator has no painted mouth, because it holds its tail: its feelings are only in the eyes and brows.
+- **stuckite, ladderador, branchive: finished** (lane garden). What stays: the red kite tail with exactly three cream bows and red knots (two hollow `lathe` cones and a ball, because the kit part `bow` turns
+  into a knot of noodles when it is small): as a tail, as a collar, as a scarf. Stuckite: both lower quarters are red, so that the face lies on one colour; the look goes up (`look` counts downwards). Ladderador:
+  the ladder is turned 54 degrees away and the head looks back at us, only so the A and the face are seen at once. Branchive: the ball wears the cap, one pile instead of two things; the trunk is wide for the face.
 - **snowkay, snowrious, stubberg: finished** (lane snow). What stays: twig arms, carrot or cone, stubbornness. Snowkay has exactly three handfuls of snow (face, head, shoulder) and grass where the
   second arm belongs; the button is a thing, only the eye on the leaf lives. Snowrious keeps its ruler of a mouth even when it is grumpy (`"sad": "flat"`); the warning *carrot covers 14 % of the mouth*
   is only the empty edge of the picture. Stubberg shrinks in its trick, but the puddle and the dandelion stay: that is the joke, so they hang on `ground`.

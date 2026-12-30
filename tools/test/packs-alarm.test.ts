@@ -2,7 +2,7 @@
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:http';
+import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -28,15 +28,22 @@ const models = Object.entries({
   text,
 }));
 const packs = [{ id: 'puddle-harbor', bytes: 99, files: models.map(({ text, ...file }) => file) }];
-const full = signed(JSON.stringify({ version: 'v', createdAt: Date.UTC(2027, 0, 2, 3, 4), packs }), key);
+const listOf = (version: string, createdAt: number) => signed(JSON.stringify({ version, createdAt, packs }), key);
+const full = listOf('v', Date.UTC(2027, 0, 2, 3, 4));
 /** What the server answers when it was built without models. */
 const empty: SignedManifest = { payload: '{"version":"none","createdAt":0,"packs":[]}', signature: '', keyId: 'none' };
 
-let stop: (() => void) | undefined;
-afterEach(() => {
-  stop?.();
-  stop = undefined;
-});
+const running: Server[] = [];
+const stop = () => {
+  for (const server of running.splice(0)) server.close();
+};
+afterEach(stop);
+/** Its port. */
+async function start(server: Server): Promise<number> {
+  running.push(server);
+  await new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready));
+  return (server.address() as AddressInfo).port;
+}
 
 /** A small pretend server. Answers like ours, as far as somebody looks at it who does not log in. `calls` are the requests that came in. */
 async function startServer(list: SignedManifest, files = models): Promise<{ port: number; calls: string[] }> {
@@ -55,9 +62,7 @@ async function startServer(list: SignedManifest, files = models): Promise<{ port
     const file = files.find(({ sha256 }) => url.endsWith(`/v1/assets/files/${sha256}`));
     response.writeHead(file ? 200 : status).end(method === 'HEAD' ? undefined : (file?.text ?? JSON.stringify(answer)));
   });
-  await new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready));
-  stop = () => server.close();
-  return { port: (server.address() as AddressInfo).port, calls };
+  return { port: await start(server), calls };
 }
 
 function run(command: string, args: string[], env: Record<string, string> = {}) {
@@ -90,10 +95,50 @@ describe('GitHub', () => {
   });
 });
 
-describe('smoke.mjs --packs', () => {
-  const smoke = (port: number, ...options: string[]) =>
-    run(process.execPath, [join(infra, 'smoke.mjs'), `http://127.0.0.1:${port}`, ...options]);
+const smoke = (port: number, ...options: string[]) =>
+  run(process.execPath, [join(infra, 'smoke.mjs'), `http://127.0.0.1:${port}`, ...options]);
 
+describe('smoke.mjs', () => {
+  it('does not wait for ever when a server takes every call and says nothing', async () => {
+    const port = await start(createServer(() => {}));
+    // here a second is over after ten milliseconds
+    const quick = 'const { timeout } = AbortSignal; AbortSignal.timeout = (ms) => timeout(ms / 100);';
+    const { code, out } = await run(process.execPath, [
+      `--import=data:text/javascript,${encodeURIComponent(quick)}`,
+      join(infra, 'smoke.mjs'),
+      `http://127.0.0.1:${port}`,
+    ]);
+    expect(out).toContain('FAILED  server and database are well: The operation was aborted due to timeout');
+    expect(out).toContain('5 checks failed');
+    expect(code).toBe(1);
+  });
+
+  const replace = async (waiting: SignedManifest, known: SignedManifest) => {
+    const [staging, production] = [await startServer(waiting), await startServer(known)];
+    return smoke(staging.port, '--replaces', `http://127.0.0.1:${production.port}/`);
+  };
+
+  it('--replaces: fails when phones would refuse the models, because a repair has overtaken this version', async () => {
+    const [monday, wednesday] = [Date.UTC(2027, 0, 4, 9), Date.UTC(2027, 0, 6, 15, 30)];
+    const { code, out } = await replace(listOf('new', monday), listOf('repaired', wednesday));
+    expect(out).toContain(
+      'FAILED  phones take these models after those that they know: no: made 2027-01-04 09:00 UTC, but theirs was made 2027-01-06 15:30 UTC.',
+    );
+    expect(code).toBe(1);
+  });
+
+  it.each([
+    ['younger', listOf('new', 60_000), listOf('old', 5_000)],
+    ['the same, whatever their age', listOf('same', 5_000), listOf('same', 60_000)],
+    ['the first', listOf('new', 5_000), empty],
+  ])('--replaces: is happy when the models are %s', async (_, waiting, known) => {
+    const { code, out } = await replace(waiting, known);
+    expect(out).toContain('ok      phones take these models after those that they know');
+    expect(code).toBe(0);
+  });
+});
+
+describe('smoke.mjs --packs', () => {
   it('is happy with a genuine list when the models are there', async () => {
     const { port, calls } = await startServer(full);
     const { code, out } = await smoke(port, '--packs', key.publicKey);
@@ -135,23 +180,6 @@ describe('smoke.mjs --packs', () => {
     expect(out).toContain(
       `FAILED  every pack has its models and pictures: 1 of 5 files do not arrive, for example ${path} of puddle-harbor (404)`,
     );
-    expect(code).toBe(1);
-  });
-
-  it('does not wait for ever when a server takes every call and says nothing', async () => {
-    const server = createServer(() => {});
-    await new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready));
-    stop = () => server.close();
-    const address = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    // here a second is over after ten milliseconds
-    const quick = 'const { timeout } = AbortSignal; AbortSignal.timeout = (ms) => timeout(ms / 100);';
-    const { code, out } = await run(process.execPath, [
-      `--import=data:text/javascript,${encodeURIComponent(quick)}`,
-      join(infra, 'smoke.mjs'),
-      address,
-    ]);
-    expect(out).toContain('FAILED  server and database are well: The operation was aborted due to timeout');
-    expect(out).toContain('5 checks failed');
     expect(code).toBe(1);
   });
 
@@ -211,7 +239,7 @@ describe('check.sh', () => {
 
   it('says nothing about models when nobody answers at all', async () => {
     const { port } = await startServer(empty);
-    stop?.();
+    stop();
     const { code, out } = await check(port, 'production');
     expect(out).toContain('/healthz does not answer');
     expect(out).not.toContain('models');

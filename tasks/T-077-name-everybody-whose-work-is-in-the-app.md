@@ -5,9 +5,7 @@ phase: 1
 tier: haiku
 size: S
 area: tools
-status: taken
-since: 2026-12-29 23:58
-by: 2026-12-29-a
+status: done
 needs: []
 files: [tools/licences.mjs, tools/licences/by-hand.json (new), tools/licences/texts/ (new), tools/licences/notices/ (new), tools/test/licences.test.ts (new), apps/mobile/assets/licences.data (new), apps/mobile/src/services/licences.ts (new), apps/mobile/test/licences.test.ts (new), docs/THIRD_PARTY.md, .gitattributes]
 verify: npx vitest run --project tools licences && npm run licences -- --check && npm run typecheck

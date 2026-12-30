@@ -164,7 +164,11 @@ function useRoomOfGame() {
   const { width, height } = useWindowDimensions();
   const [size, setSize] = useState<Pick<Box, 'origin' | 'width' | 'height'> | null>(null);
   const measure = useCallback((): void => {
-    if (arrived) ref.current?.measureInWindow((x, y, width, height) => setSize({ origin: { x, y }, width, height }));
+    if (!arrived) return;
+    ref.current?.measureInWindow((x, y, width, height) => {
+      // no size yet: onLayout asks again
+      if (width && height) setSize({ origin: { x, y }, width, height });
+    });
   }, [arrived]);
   useEffect(measure, [measure]);
   const { top, bottom } = insets;

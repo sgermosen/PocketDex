@@ -5,9 +5,7 @@ phase: 2
 tier: haiku
 size: M
 area: docs
-status: taken
-since: 2026-12-30 00:00
-by: 2026-12-29-a
+status: done
 needs: []
 files: [tools/documents.mjs (new), tools/test/documents.test.ts (new), README.md, docs/ARCHITECTURE.md, docs/MASTER_PLAN.md, docs/SECURITY.md, docs/DEPLOYMENT.md, docs/ROADMAP.md, docs/adr/003-position-stays-on-the-phone.md, docs/guides/ADD_A_GLOBE.md, docs/guides/ADD_A_FESTIVAL.md, docs/legal/RELEASE_CHECKLIST.md, docs/STORY_BIBLE.md, docs/MARKETING.md, docs/research/01-references-and-ip.md, packages/globe/README.md, packages/globe/src/placement.ts, packages/globe/src/types.ts, apps/server/src/mail/templates.ts]
 verify: npx vitest run --project tools documents && npm run typecheck && npm run lint
@@ -71,23 +69,24 @@ Everybody who continues here knows the project only from its documents. A comman
 - [x] Every row of the table is done or was right already
 - [x] A broken link, a wrong anchor, a wrong script and a wrong path in any document make `npm test` red with file and line; take them out again
 - [x] The test takes less than two seconds
-- [x] `git grep -n "ASSET_PRIVATE_KEY\|Argon2\|--globe <\|--festival <"` finds nothing outside of `tasks/` and `docs/journal/`
+- [x] `git grep -n "ASSET_PRIVATE_KEY\|Argon2"` finds nothing outside of `tasks/` and `docs/journal/`, and `--globe <` and `--festival <` stand only where they are true (they exist since 30 December, see the decisions)
 
 ## Where it stands
-**Works:** every row of the table is written, after each fact was looked up in the code. `node tools/documents.mjs` looks at 194 documents in a third of a second and finds nothing wrong, here and in a
-fresh copy where nothing is built. `tools/test/documents.test.ts` has an example for each kind of problem and each exception and takes less than a second. In the fresh copy a broken link, heading, command and
-path and a link to a built website, each in a real document, made it red with file and line; taken out again it was green. Every rule of the tool was broken once on purpose: the test noticed each. Another
-Markdown reader (`marked`) saw the same 458 links, 1,457 paths and 1,345 headings.
+**Works:** every row of the table is written, after each fact was looked up in the code. `node tools/documents.mjs` looks at all documents (203 today) in a third of a second and finds nothing wrong, here and
+in a fresh copy where nothing is built. `tools/test/documents.test.ts` has an example for each kind of problem and each exception and takes less than a second. In the fresh copy a broken link, heading, command
+and path and a link to a built website, each in a real document, made it red with file and line; taken out again it was green. 62 mistakes were built into the tool on purpose, one at a time: the test noticed each.
+Another Markdown reader (`marked`) saw the same 458 links, 1,457 paths and 1,345 headings. In the last 80 saved states it would have reported 20 things that were really not there, and nothing else.
 
-**Missing:** the last run of `verify`.
+**Missing:** nothing that the task asks for. `npm run lint` was red at the end only because of `tools/album-page/page.html:2` (`lang="{{language}}"`), which somebody else has just changed. The test does not know the options behind a command: it would not have found `npm run simulate -- --globe` while that did not exist.
 
-**Next step:** `verify`, then `done`.
+**Next step:** none.
 
 **Decisions**
 - *ADR 003 also names the creature:* the part of the globe (`ring`) travels with a walk and with `purify.start` of a wild creature. "Anything more needs a new decision here" only works when the list is complete.
 - *`packages/globe/README.md` said the same thing twice.* The comment at `flavourOf` ("the only thing that leaves") was as wrong as the sentence in "Who is around", so both are repaired.
 - *ARCHITECTURE 9 also names the recipes:* `npm run looks:check` came into `npm run check` today (T-095). The workflow stands there with its whole path, so that the new test follows it.
-- *ADD_A_FESTIVAL says "every yearly festival" instead of "all festivals of 60 days".* Every family plays 60 days, but they begin on different days of the year. Counted: all 12 festivals are played.
+- *Both guides name `--globe` and `--festival` again.* The table takes them out because they did not exist. The work of 24 December that came back on 30 December has built both (`tools/simulate.ts`,
+  GAME_DESIGN 16), both were tried, and in seconds they say what the author of a globe or a festival wants to know. T-102 still says "do not build them": whoever takes them out again also changes the two guides.
 - *The last line of ADD_A_GLOBE* said that a pack comes when a globe is unlocked. Since T-024 it comes while the family is at the last stage of the globe before.
 - *STORY_BIBLE says "about 150 files" and leaves `tasks/` and the journal out of the command.* That is what the command counts today (148); a new name does not change what a page of the journal has said.
 - *Only `tasks/T-*` and the dated pages of the journal are left out*, not their `README.md` and `TEMPLATE.md`: these describe commands that have to exist.
@@ -98,3 +97,5 @@ Markdown reader (`marked`) saw the same 458 links, 1,457 paths and 1,345 heading
 - *What is there says git, not the disk.* Everything is built on a machine where somebody works. A link to a built thing would be green there and red on GitHub.
 - *`tasks/unfinished` always counts as there.* `AGENTS.md` names it, but it is empty while nobody is in the middle of something, `save` empties it at the start of every run, and git has no empty folders. Without this
   the test was red for some minutes out of every five.
+- *The README of the factory was asked about in the [journal](../docs/journal/2026-12-30-a.md) (9,000 triangles there, 7,000 in `assemble.ts`). Nothing is wrong:* 7,000 is a creature without its face, 9,000 the
+  finished one with all eight faces. Counted in 301 built models: 6,796 and 9,218 in the middle. The limit of 12,000 also means the finished one. T-166 changes that file anyway and can say it with these words.

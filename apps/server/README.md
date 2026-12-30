@@ -135,7 +135,7 @@ await kid.answered(world);                                    // everything said
 | | |
 |---|---|
 | Export | `services.exporter.exporters.set('friends', (db, playerId) => ...)`: a family may see all that we store |
-| Sealed columns | `services.sealedColumns.push({ table, id, column, context })`: otherwise a new `DATA_KEYS` entry never reaches them |
+| Sealed columns | Their name ends with `_enc`, and `services.sealedColumns.push({ table, id, column, context })`: otherwise a new `DATA_KEYS` entry never reaches them. `test/jobs.test.ts` finds one that was forgotten |
 | Background work | `services.jobs.add({ name, everyMs, run })`; only one process runs it. It can be cut off at any time |
 | Letters | `outbox.add(t, mail)` in the transaction of the change. One that an account can cause again and again asks `accounts.mayWrite` first: the address may be a stranger's |
 | Yes of a grown-up | `approvals.desks.set('trade', { describe, lock, decide })`, then in one transaction `approvals.hold(t, familyId)`, `players.lock`, `approvals.ask(t, { kid, kind, subject })`. The list, the number in `GET /v1/me` and the mail come by themselves |

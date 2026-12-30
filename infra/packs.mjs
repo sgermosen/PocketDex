@@ -8,7 +8,10 @@ import { createHash, createPublicKey, verify } from 'node:crypto';
 const CONTAINER = Buffer.from('302a300506032b6570032100', 'hex');
 /** This pack is part of the app: a server that has nothing else gives families nothing. */
 const IN_THE_APP = 'core';
-/** What phones take (apps/mobile/src/services/assets/manifest.ts). One file that is different, and they refuse the whole list. */
+/**
+ * What phones take (apps/mobile/src/services/assets/manifest.ts). One file that is different, and they refuse the whole list. Apps that
+ * families have already keep the rule of their day: a new kind of file has to wait until nobody uses them any more.
+ */
 const PACK = /^[a-z0-9-]{1,64}$/;
 const PATH = /^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_.-]*\.(?:glb|webp|png|json|m4a|mp3|ogg|wav)$/i;
 const LARGEST_FILE = 64 * 1024 * 1024;

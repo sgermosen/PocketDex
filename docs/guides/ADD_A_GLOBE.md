@@ -45,6 +45,7 @@ Add it to `realmModules` in [`realms/index.ts`](../../packages/content/src/realm
 
 ```bash
 npm run content:check
+npm run simulate -- --globe <globe>     # only this globe, stage by stage: how long it takes and where children get stuck
 npm run simulate                        # all habits, all globes: every target must stay green
 npm run assets && npm run dev           # then walk through it in the harness
 ```

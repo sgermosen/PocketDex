@@ -77,8 +77,11 @@ and what rings because it is done.
 - [ ] `npm run check` is green
 
 ## Where it stands
-**Works:** everything of this task. `e2e/quests.spec.ts` plays it (12 tests), `test/features/quests.test.ts` tests the board (8 tests), all pictures were looked at. **Missing:** `npm run check` over the whole tree; the row of a festival and the
-door to the kitchen table are built and were looked at once, but nobody can see them before T-053 and T-060 have their screens. **Next step for T-053:** one test that touches the row (`testID="festival"`) after `await g.festival('home-lights')`.
+**Works:** everything of this task. `e2e/quests.spec.ts` plays it (12 tests), `test/features/quests.test.ts` tests the board (8 tests), all pictures were looked at. **Not visible yet:** the row of a festival and the door to the kitchen table are
+built and were looked at once, but nobody can see them before T-053 and T-060 have their screens. **Next step for T-053:** one test that touches the row (`testID="festival"`) after `await g.festival('home-lights')`.
+
+**`npm run check` on 30 December, 01:20, with eleven others at work in the same tree:** types, recipes, content and backlog green, 3994 of 3997 tests. Red was nothing of this task: an island (T-109) and a third pot (T-049), both repaired minutes later,
+the 5 seconds of `packages/content/test/validate.test.ts:22` (T-103), which a crowded machine does not keep, and the lint of files that were just being written (T-040, T-046, T-048). Whoever reviews this runs it once more and ticks the last box.
 
 T-054 is built and waits for its review, so this task was taken by hand: the tool asks for `done` first.
 

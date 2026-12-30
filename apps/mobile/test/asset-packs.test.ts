@@ -282,4 +282,13 @@ describe('the age of the list', () => {
     await last.ensure('echo-attic');
     expect(last.model('echo-attic')).toEqual(modelOf('pretty', 'echo-attic'));
   });
+
+  it('does not rise with a later list of the same files: a repaired server may overtake one that waits with new models', async () => {
+    await (await open('pretty', 1_000)).ensure('puddle-harbor');
+    // built after the new models, but published before them
+    await (await open('pretty', 3_000)).ensure('puddle-harbor');
+    const later = await open('prettier', 2_000);
+    await later.ensure('puddle-harbor');
+    expect(later.model('puddle-harbor')).toEqual(modelOf('prettier', 'puddle-harbor'));
+  });
 });

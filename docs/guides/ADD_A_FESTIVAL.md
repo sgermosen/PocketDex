@@ -18,8 +18,8 @@ A festival is a yearly window with four creatures that only come then and a path
 2. Set `window: { start: 'MM-DD', end: 'MM-DD' }` for every year, or `{ from, to }` with full dates for a single time.
 3. Add it to `festivalModules` in [`festivals/index.ts`](../../packages/content/src/festivals/index.ts).
 4. Four toy recipes in `looks/creatures/`, see [ADD_A_CREATURE](ADD_A_CREATURE.md).
-5. Test it at any date: with the button of the festival in the test tab of `npm run dev` (left edge). `npm run simulate` plays every yearly festival,
-   because its families begin on different days of the year.
+5. Test it at any date: with the button of the festival in the test tab of `npm run dev` (left edge). `npm run simulate -- --festival <id>` says whether three
+   walks are enough.
 
 ## Without a release
 

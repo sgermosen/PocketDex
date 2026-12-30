@@ -1,0 +1,47 @@
+---
+id: T-180
+title: Put a little world under the glass, so that everybody wants to hold the globe
+phase: 1
+tier: opus
+size: M
+area: app
+status: open
+needs: [T-029]
+files: [apps/mobile/src/stage/globe/Miniature.tsx (new), apps/mobile/src/stage/globe/miniature.ts (new), apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/globe/view.ts, apps/mobile/test/stage/miniature.test.ts (new), e2e/stage.spec.ts, docs/guides/ADD_A_GLOBE.md]
+verify: npx vitest run --project mobile stage/miniature && npm run typecheck -- mobile && npm run e2e -- stage -g globe
+---
+
+## Goal
+The snow globe is the star of this game: it is on the first page of the story, on the main screen of every day, and later in the pictures of the store. From outside there is nothing to see in it. The map is as large as the real
+neighbourhood, so from so far away a house is a dot and a tree is a speck, and only the keeper stands there like a giant. After this task a little world lives under the glass: a house with a light in the window, round trees, a path from the
+door to the edge, two or three things that exist only in this globe. A child wants to press its nose against it.
+
+## Read first
+- `docs/UX_BLUEPRINT.md`, "Globe": *"soft hills, toy houses with lit windows, bright paths"*, and step 4 of the first five minutes
+- `apps/mobile/src/stage/globe/GlobeScene.tsx` (`wide` = seen from outside), `Around.tsx` (`SnowGlobe`: unit of its parts = the radius of the glass), `view.ts` (`overviewShot`, `wayBetween`), `camera/world.ts` (`useFar`: true as soon as the camera is far away)
+- `apps/mobile/src/stage/scenes/Scenery.tsx` (`Thing`: a model of the factory with its size and its light), `stage/models.ts`, `packages/content/looks/props/*.json` and the field `props` of every globe in `packages/content/src/realms*`
+- Who shows it: `features/globe/GlobeScreen.tsx` (asleep), `features/welcome/ShelfStory.tsx` (the story). Neither has to change
+
+## Steps
+1. **`miniature.ts`, pure**: `miniatureOf(realm: RealmId): Array<{ model, at: [x, y, z], turn, height }>` in units of the glass radius. One place for home (the biggest, left or right of the middle, its door towards the camera of the first
+   picture), five to eight trees in two sizes, a gentle hill behind, the gate at the edge, three things of this globe on places where nothing hides them, one well. Everything stands inside the inner circle, nothing touches the glass or another
+   thing: a test looks at all eight globes. The world is seen from all sides, because the globe turns slowly
+2. **`Miniature.tsx`**: a round piece of land with a hill, and one bright path from the door through the middle to the gate, both made in code (`clay/`), in the colours of the globe; the models with `Thing`. Lamps and windows glow. Shown while the
+   camera is far away; the real map, the keeper and everything else of the walk are invisible then (they are ready, so that the walk begins without waiting)
+3. **From one to the other**: the lantern wakes up, the camera flies through the glass, and on the way (`wayBetween`) the little world sinks into the ground while the real streets come out of it. Never both at the same time, no flash. In calm mode: a soft
+   fade
+4. **It is alive**: a tap on the glass shakes it a little, and flakes, leaves or petals of this globe whirl and settle (`cue: 'shake'`, `Air`). Smoke from the chimney, one lamp that goes on in the evening. Asleep means asleep: soft, slow, a little snoring "z"
+   of the house is allowed
+5. **Pictures**: all eight globes from outside, by day and in the evening, phone, small and tablet, in the first picture and a quarter turn later. Look at each of them with the eyes of a child of five: is it clear at once what this world is about?
+
+## Easy to get wrong
+- The number of triangles: this is the scene on which a phone rests for the longest time. Every model once in memory, no shadow map for more than the little world, `quality('low')` leaves out the flakes and half of the trees
+- A new globe is data (`docs/guides/ADD_A_GLOBE.md`): `miniatureOf` takes what it needs from the content, there is no list of eight cases in the code
+- The guest without a network sees it on the very first page: it may only use models that travel with the app (T-024 brings the others later), and stands-in until then have to look intended
+- The glass of the wardrobe (`useGlass`) stays on top of it
+
+## Done when
+- [ ] All eight globes look like a place, not like a map, from every side and in both kinds of light
+- [ ] The way into the walk has no gap, no flash and no moment with two worlds
+- [ ] It stays fluent: the numbers of the picture per second and triangles before and after stand here
+- [ ] Somebody who did not build it has looked at the pictures

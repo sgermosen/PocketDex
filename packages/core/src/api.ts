@@ -252,7 +252,7 @@ export interface MeResponse {
   emailVerified: boolean;
   /** Own address, only for grown-ups. The phone shows it and never stores it. */
   email?: string;
-  /** Code that friends can type; approved by a grown-up. */
+  /** The code of this player: children hold it in front of a camera, grown-ups can type it. Their yes comes afterwards. */
   friendCode: string;
   pendingApprovals: number;
   /** A higher limit of the month that waits for its 24 hours. */

@@ -21,7 +21,7 @@ export interface AssetServiceWithSounds extends AssetService {
 
 /** The list changes a few times a year. */
 const FRESH_MS = 6 * 60 * 60_000;
-/** The newest list that was ever accepted: an old signed list must not bring old files back. */
+/** The newest files that were ever accepted, by the age of the first list that had them: an old signed list must not bring old files back. */
 const NEWEST = 'packs.newest';
 type Newest = Pick<AssetManifest, 'version' | 'createdAt'>;
 
@@ -48,11 +48,13 @@ export function createAssets({
     if (!builtIn.ASSET_KEY) throw new AssetError('signature', 'This build has no key for asset packs');
     const fresh = openManifest(await net().call('GET /v1/assets/manifest'), builtIn.ASSET_KEY);
     const { version, createdAt = 0 } = (await local.get<Partial<Newest>>(NEWEST)) ?? {};
-    // the same version has the same files: a server that goes back to an earlier program may show its older list
-    if (fresh.createdAt < createdAt && fresh.version !== version)
-      throw new AssetError('manifest', 'The list of asset packs is older than the last one');
-    if (fresh.createdAt > createdAt)
+    // The same version has the same files. Every program of our server brings its own list of them: an earlier program may come back,
+    // and a repaired one may overtake another that waits with new models. So only other files have an age that counts
+    if (fresh.version !== version) {
+      if (fresh.createdAt < createdAt)
+        throw new AssetError('manifest', 'The list of asset packs is older than the last one');
       await local.set(NEWEST, { version: fresh.version, createdAt: fresh.createdAt } satisfies Newest);
+    }
     list = { at: now(), manifest: fresh };
     return fresh;
   }

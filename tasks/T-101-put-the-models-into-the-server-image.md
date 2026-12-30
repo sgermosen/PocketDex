@@ -71,6 +71,16 @@ every check calls an empty shelf "well". A family that wakes its second globe in
 - [ ] `npm run check` is green
 
 ## Where it stands
+**Attacked by somebody else on 30 December, still in work.** Found and repaired so far, each with a test:
+- *The smoke test said "All well" for an image that had lost all models of things, all stickers or all pictures in the Mist* (shown with the real 19 packs): it only asked for the biggest file of a pack, and that is always a creature. No phone finishes
+  a pack when one file is missing. Now it asks for the biggest file of each kind in each pack: 65 requests.
+- *A repair of the server locked phones out of the next models.* v1.3.0 waits on staging with new models, v1.2.1 is made after it and goes to production first: since each release has a younger list, every phone then refused v1.3.0, and all tools said "All well". Now the age
+  that a phone remembers does not rise when the files are the same (`service.ts`), and `smoke.mjs --replaces https://play.example.com` fails on staging when a version was overtaken.
+- *Two lists passed the gate that no phone takes*: a hash inside of a list, a strange letter in the signature.
+- *The smoke test waited five minutes at every question* when a server takes the call and says nothing. Now 20 seconds.
+
+**Next step:** the documents (the machine has no Node; first the server, then the app; the two places about staging that contradict each other after a merge), then `npm run check`.
+
 **Works:** `infra/packs.mjs`, `smoke.mjs --packs KEY` and the alarm in `check.sh`, with `tools/test/packs.test.ts` (each kind of bad list, compared with what a phone says) and `tools/test/packs-alarm.test.ts` (both scripts against a pretend server).
 Tried with two real servers and PostgreSQL, one with the 19 packs of this machine and one without.
 
@@ -107,8 +117,8 @@ on purpose (gate, smoke test, alarm, both workflows, app) are all noticed by the
 **Decisions**
 - *A list with nothing but the pack `core` counts as empty.* The app brings `core` along, so such a server gives families as little as an empty one.
 - *`--packs ''` fails.* The workflow and people take the key from a variable. When the variable is missing, the check must not be left out quietly.
-- *With `--packs`, the smoke test also asks for the biggest file of every pack.* The file that it loaded until now is always a picture, so an image that has lost all models would have passed. Asking for all 983 files was tried and is too much: four runs within a minute reach
-  our own limit of 3,000 requests per network. List and files are made in one go, so only something systematic can be lost (a pattern in `.dockerignore`, a wrong folder), and 19 requests find that.
+- *With `--packs`, the smoke test also asks for the biggest file of each kind in every pack.* The file that it loaded until now is always a picture, so an image that has lost all models would have passed. Asking for all 983 files was tried and is too much: four runs within a
+  minute reach our own limit of 3,000 requests per network. List and files are made in one go, so only something systematic can be lost (a pattern in `.dockerignore`, a wrong folder), and 65 requests find that.
 - *`packs.test.ts` asks the app as well* (`openManifest`): whatever a phone refuses must be refused here.
 - *The key check in `publish` also asks whether the variable is there at all.* Without it and without models, "nothing" was equal to "nothing" and the step said yes.
 - *The build arguments are made once* (`steps.name.outputs.arguments`) and used for the image that is tried and for the one that is published, so nobody can change only one of them.
