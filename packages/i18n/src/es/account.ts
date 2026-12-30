@@ -188,8 +188,8 @@ export const account = {
     doneText: 'La partida espera en la familia. Un código de un adulto la trae de vuelta.',
   },
   again: {
-    title: 'Tu partida sigue aquí',
-    text: 'Este teléfono ya no está conectado, pero no se perdió nada.',
+    title: 'Vuelve a la mesa',
+    text: 'Este teléfono ya no está conectado. Todo lo que hay en él sigue aquí.',
     adult: 'Entra con la misma dirección y sigue jugando.',
     kid: 'Un código nuevo de tu adulto lo trae de vuelta a la mesa.',
     signIn: 'Entrar otra vez',

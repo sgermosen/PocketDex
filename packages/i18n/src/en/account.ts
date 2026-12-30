@@ -202,7 +202,7 @@ export const account = {
     doneText: 'The game waits in the family. A code of a grown-up brings it back.',
   },
   again: {
-    title: 'Your game is still here',
+    title: 'Come back to the table',
     text: 'This phone is not connected any more. Everything on it is still there.',
     adult: 'Sign in with the same address and go on.',
     kid: 'A new code of your grown-up brings it back to the table.',

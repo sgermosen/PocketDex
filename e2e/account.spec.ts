@@ -4,7 +4,7 @@ import type { Locator } from '@playwright/test';
 import { largeLetters } from './support/evening.ts';
 import { addKid, inRealTime, joinAsGrownUp, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
-import { expect, test } from './support/game.ts';
+import { expect, SIZES, test } from './support/game.ts';
 import { makeFriends } from './support/journey.ts';
 
 const PASSWORD = 'four sleepy teapots';
@@ -66,16 +66,22 @@ test('registering asks one thing after the other and says first what is stored',
   await touch(game, 'account-make');
   await isSeen(game, 'What we store');
   await game.picture('register-1-why', { also: ['small', 'tablet'] });
-  await touch(game, 'account-next');
+  // many people touch everything twice. The second touch is no answer to a question that they have not seen
+  await at(game, 'account-next').dblclick();
 
   // nothing is filled in, and nothing says which answer is the right one
   await expect(at(game, 'account-year')).toHaveValue('');
+  await expect(game.text('Four digits, please.')).toBeHidden();
+  await game.page.waitForTimeout(600);
   await touch(game, 'account-next');
   await isSeen(game, 'Four digits, please.');
   await game.picture('register-2-year', { also: ['small'] });
+  await write(game, 'account-year', '1785');
+  await isSeen(game, 'That year cannot be right.');
   await write(game, 'account-year', '1985');
   await touch(game, 'account-next');
 
+  await game.page.waitForTimeout(600);
   await touch(game, 'account-next');
   await isSeen(game, 'Something is missing here.');
   await write(game, 'account-email', newAddress());
@@ -83,6 +89,7 @@ test('registering asks one thing after the other and says first what is stored',
   await isSeen(game, '4 more signs and it is long enough.');
   await game.picture('register-3-address', { also: ['small'], languages: ['en', 'es'] });
   await write(game, 'account-password', PASSWORD);
+  await isSeen(game, 'That is long enough.');
   await expect(at(game, 'account-password')).toHaveAttribute('type', 'password');
   await touch(game, 'account-eye');
   await expect(at(game, 'account-password')).not.toHaveAttribute('type', 'password');
@@ -159,7 +166,8 @@ test('the letter: not opened yet, sent again, and opened in the browser', async 
   await game.open();
   await inRealTime(game);
   const email = newAddress();
-  await openAccount(game, 'register');
+  await openAccount(game);
+  await touch(game, 'account-make');
   await fillIn(game, { email });
   await isSeen(game, `We have written to ${email}.`);
   // the address of the test is longer than any address of a person
@@ -187,6 +195,9 @@ test('the letter: not opened yet, sent again, and opened in the browser', async 
   });
   await expect(at(game, 'account-delete')).toBeVisible();
   await expect(at(game, 'account-to-letter')).toBeHidden();
+  // all the pages that led here are over: one touch on "back" and the game is there
+  await game.do((g) => g.nav.back());
+  await game.at('globe');
 });
 
 test('guest, account, sign out, sign in on another phone: every friend is back, and nobody finds an address', async ({
@@ -279,14 +290,23 @@ test('signing in: what happens to the game of a guest, a wrong password, and a n
   await expect(at(game, 'account-password')).toHaveValue('');
   await touch(game, 'account-forgot');
   await isSeen(game, 'If this address has an account, a letter is on its way.');
-  await game.picture('login-forgot');
+  await game.picture('login-forgot', { also: ['small'] });
+  await answer(game, true);
 
+  await game.do((g) => g.offline(true));
+  await signIn(game, email, password);
+  await isSeen(game, 'The postman is asleep.');
+  await game.picture('login-offline', { also: ['small'] });
+  await game.do((g) => g.offline(false));
   await write(game, 'account-password', password);
   await touch(game, 'account-login');
   await isSeen(game, /Welcome back/);
   await answer(game, true);
   expect((await game.state()).player.creatures).toEqual({});
   expect(await session(game)).toMatchObject({ status: 'signedIn', role: 'adult' });
+  await expect(at(game, 'account-export')).toBeVisible();
+  await game.do((g) => g.nav.back());
+  await game.at('globe');
 });
 
 test('a grown-up looks after the family: names, phones, what we know, and a child that goes', async ({
@@ -342,7 +362,7 @@ test('a grown-up looks after the family: names, phones, what we know, and a chil
   await kid.picture('again-child', { also: ['small'] });
 
   await touch(mum, `account-child-${added.id}`);
-  await isSeen(mum, 'No phone yet');
+  await isSeen(mum, 'No phone at the table');
   await mum.picture('child', { also: ['small'] });
   await touch(mum, 'account-child-delete');
   await isSeen(mum, 'There are no 14 days');
@@ -382,6 +402,12 @@ test('the last grown-up takes the family along in 14 days, and can change that',
   await touch(game, 'account-delete');
   await isSeen(game, 'Your whole family');
   await game.picture('delete-family', { also: ['small', 'tablet'] });
+  // without the password nothing happens, except that the page shows where it belongs
+  await game.page.setViewportSize(SIZES.small);
+  await touch(game, 'account-delete-now');
+  await expect(at(game, 'account-password')).toBeFocused();
+  await expect(at(game, 'account-password')).toBeInViewport({ ratio: 1 });
+  await game.page.setViewportSize(SIZES.phone);
   await write(game, 'account-password', password);
   await touch(game, 'account-delete-now');
   await expect(at(game, 'account-ending')).toBeVisible();
@@ -397,6 +423,40 @@ test('the last grown-up takes the family along in 14 days, and can change that',
   await touch(game, 'account-keep');
   await expect(at(game, 'account-ending')).toBeHidden();
   await isSeen(game, 'Your account stays.');
+});
+
+test('a file that comes after somebody has left the page is not written at all', async ({ game }) => {
+  await game.open();
+  await signUp(game);
+  await openAccount(game);
+  let arrive = (): void => undefined;
+  const slow = new Promise<void>((done) => {
+    arrive = done;
+  });
+  await game.page.route('**/v1/account/export', async (route) => {
+    await slow;
+    await route.continue();
+  });
+  const written = await game.page.evaluateHandle(() => {
+    const files: string[] = [];
+    const make = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = (file: Blob) => {
+      files.push(file.type);
+      return make(file);
+    };
+    return files;
+  });
+  const asked = game.page.waitForRequest('**/v1/account/export');
+  await touch(game, 'account-export');
+  await asked;
+  await touch(game, 'account-delete');
+  await isSeen(game, 'What goes away');
+  const answered = game.page.waitForResponse('**/v1/account/export');
+  arrive();
+  await (await answered).finished();
+  await game.page.waitForTimeout(500);
+  expect(await written.jsonValue()).toEqual([]);
+  expect(await game.do((g) => g.diary().shared.length)).toBe(0);
 });
 
 test('signing out without a network says what would be lost', async ({ game }) => {
@@ -493,18 +553,122 @@ test('a second grown-up takes a chair with a code', async ({ game: mum, anotherP
   expect((await session(dad)).family?.members).toHaveLength(2);
 });
 
-test('large letters fit as well', async ({ game }) => {
-  await game.open();
-  await openAccount(game, 'register');
-  await largeLetters(game);
-  await game.picture('large-register', { languages: ['en'] });
-  await game.do((g) => g.nav.back());
-  await signUp(game);
+test('drumming fingers make one account, and "back" in the middle of a movement does no harm', async ({ game }) => {
+  await game.open({ size: 'small' });
+  await inRealTime(game);
   await openAccount(game);
-  await largeLetters(game);
-  await game.picture('large-manage', { languages: ['en'] });
+  let made = 0;
+  game.page.on('request', (request) => {
+    if (request.url().endsWith('/v1/auth/register')) made++;
+  });
+  await at(game, 'account-make').dblclick();
+  await at(game, 'account-next').dblclick();
+  // back and on again while the pages are still coming in
+  for (let i = 0; i < 3; i++) {
+    await game.do((g) => g.nav.back());
+    await touch(game, 'account-next');
+  }
+  await write(game, 'account-year', '1985');
+  await at(game, 'account-next').dblclick();
+  await write(game, 'account-email', newAddress());
+  await write(game, 'account-password', PASSWORD);
+  await at(game, 'account-next').dblclick();
+  await game.page.getByRole('checkbox').click();
+  await at(game, 'account-create').dblclick();
+  await game.do((g) => g.nav.back());
+  await isSeen(game, 'A letter for you');
+  expect(made).toBe(1);
+
+  await at(game, 'account-letter-again').dblclick();
+  await isSeen(game, 'A new letter is on its way.');
+  // between the letter and the account as often as somebody likes: the way out stays one touch long
+  for (let i = 0; i < 2; i++) {
+    await touch(game, 'account-more');
+    await touch(game, 'account-to-letter');
+  }
+  await at(game, 'account-more').dblclick();
+  // two questions about the same thing would lie on top of each other
+  await at(game, 'account-sign-out').dblclick();
+  await isSeen(game, 'Sign out on this phone?');
+  await answer(game, false);
+  await expect(game.text('Sign out on this phone?')).toBeHidden();
+  await game.do((g) => g.nav.back());
+  await isSeen(game, 'A letter for you');
+  await game.do((g) => g.nav.back());
+  await game.at('globe');
+});
+
+test('a Spanish family without a network reads what is the matter, and nothing is lost', async ({ game }) => {
+  await game.open({ size: 'small' });
+  const { password } = await signUp(game);
+  await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
+  await game.do((g) => g.offline(true));
+  await openAccount(game);
+  await expect(game.page.getByRole('button', { name: 'Probar otra vez' })).toBeVisible();
+  await game.picture('offline-manage', { also: ['phone', 'tablet'], languages: ['es'] });
+  await touch(game, 'account-export');
+  await game.picture('offline-export', { languages: ['es'] });
+  await touch(game, 'account-name');
+  await write(game, 'account-name-field', 'Casa Ñandú');
+  await touch(game, 'account-name-keep');
+  await expect(at(game, 'account-name-field')).toHaveValue('Casa Ñandú');
+  await game.picture('offline-name', { languages: ['es'] });
   await touch(game, 'account-delete');
-  await isSeen(game, 'What goes away');
-  await largeLetters(game);
-  await game.picture('large-delete', { languages: ['en'] });
+  await write(game, 'account-password', password);
+  await touch(game, 'account-delete-now');
+  await expect(at(game, 'account-password')).toBeFocused();
+  await expect(at(game, 'account-password')).toHaveValue('');
+  await game.picture('offline-delete', { languages: ['es'] });
+  expect(await game.do((g) => g.stores.session.getState().deleteAfter)).toBeNull();
+});
+
+test('what a screen reader says, in which order', async ({ game }) => {
+  await game.open();
+  const heard = async (name: string) => console.log(name, await at(game, 'account').ariaSnapshot());
+  await openAccount(game);
+  await heard('choose');
+  await touch(game, 'account-make');
+  await heard('why');
+  await touch(game, 'account-next');
+  await heard('year');
+  await game.do((g) => g.nav.back());
+  await game.do((g) => g.nav.back());
+  const { password } = await signUp(game);
+  expect(password).toBeTruthy();
+  await expect(at(game, 'account-delete')).toBeVisible();
+  await heard('manage');
+  await touch(game, 'account-delete');
+  await heard('leave');
+});
+
+test('large letters, big buttons and calm pictures fit on the smallest phone as well', async ({ game }) => {
+  const grandmother = { languages: ['es' as const], also: ['small' as const] };
+  const look = async (name: string): Promise<void> => {
+    await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
+    await largeLetters(game);
+    await game.picture(name, grandmother);
+  };
+  await game.open();
+  await game.do((g) => g.stores.device.getState().change({ bigButtons: true, calmMotion: true }));
+  await inRealTime(game);
+  await openAccount(game);
+  await look('large-choose');
+  await touch(game, 'account-make');
+  await look('large-register');
+  await touch(game, 'account-next');
+  await write(game, 'account-year', '1950');
+  await touch(game, 'account-next');
+  await write(game, 'account-email', newAddress());
+  await write(game, 'account-password', PASSWORD);
+  await look('large-address');
+  await touch(game, 'account-next');
+  await look('large-terms');
+  await game.page.getByRole('checkbox').click();
+  await touch(game, 'account-create');
+  await expect(at(game, 'account-opened')).toBeVisible();
+  await look('large-letter');
+  await touch(game, 'account-more');
+  await look('large-manage');
+  await touch(game, 'account-delete');
+  await look('large-delete');
 });

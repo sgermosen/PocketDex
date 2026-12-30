@@ -29,9 +29,12 @@ export function Letter({ back, onManage }: { back: (() => void) | null; onManage
   }, []);
   useEffect(() => {
     if (!inFront) return;
+    // nobody has asked for it, so nobody hears when it did not work
+    const quietly = (): void => void look().catch(() => undefined);
+    // somebody may have opened it on another machine, long before they came to this page
+    quietly();
     return watchForeground((here) => {
-      // nobody has asked for it, so nobody hears when it did not work
-      if (here) look().catch(() => undefined);
+      if (here) quietly();
     });
   }, [inFront, look]);
 

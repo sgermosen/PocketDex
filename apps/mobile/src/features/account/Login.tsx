@@ -54,10 +54,10 @@ export function Login({ back, again, onRegister }: LoginProps) {
       setPassword('');
       // a paused account lets people in: the page about it says the rest
       if (error instanceof NetError && error.code === 'suspended') return;
-      setProblem({
-        at: error instanceof NetError && error.code === 'credentials' ? 'password' : 'page',
-        say: { error },
-      });
+      const wrong = error instanceof NetError && error.code === 'credentials';
+      setProblem({ at: wrong ? 'password' : 'page', say: { error } });
+      // brings the empty field with the reason into view
+      if (wrong) second.current?.focus();
     } finally {
       setBusy(null);
     }

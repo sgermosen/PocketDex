@@ -2,15 +2,17 @@ import type { DeviceSession, FamilyInfo, MemberInfo } from '@game/core';
 import { DAY, DEFAULT_AVATAR, PASSWORD_LENGTH } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
-import type { Who } from '../../src/features/account/account.ts';
+import type { Trail, Who } from '../../src/features/account/account.ts';
 import {
   agreement,
   asFile,
+  backward,
   dayOf,
   emailLooksRight,
   familyName,
   farewellText,
   lastDayFrom,
+  onward,
   page,
   passwordNote,
   phonesOf,
@@ -56,8 +58,41 @@ describe('which page is right', () => {
     ['and signing in again', { ...adult, problem: 'expired' }, 'login', 'login'],
     ['nobody makes a second account on top of it', { ...adult, problem: 'expired' }, 'register', 'again'],
     ['a child has no password', { ...kid, problem: 'expired' }, 'login', 'again'],
+    [
+      'the letter, for somebody who has asked for the deletion as well',
+      { ...fresh, deleteAfter: NOW },
+      'letter',
+      'letter',
+    ],
+    ['no letter when the address is confirmed', adult, 'letter', 'manage'],
+    ['no letter for a child', kid, 'letter', 'child'],
   ] as const)('%s', (_, who, step, expected) => {
     expect(page(who as Who, step)).toBe(expected);
+  });
+
+  /** Goes back until the screen is left, and names every page that is seen on the way. */
+  function wayOut(who: Who, trail: Trail): string[] {
+    const seen: string[] = [];
+    for (let now = backward(who, trail); now; now = backward(who, now)) seen.push(page(who, now.at(-1)));
+    return seen;
+  }
+  it('"back" shows another page every time, or leaves', () => {
+    expect(wayOut(guest, [undefined, 'login', 'register'])).toEqual(['login', 'choose']);
+    // the account is there now: what led to it is no way back
+    expect(wayOut(fresh, [undefined, 'login', 'register'])).toEqual([]);
+    expect(wayOut(adult, [undefined, 'login'])).toEqual([]);
+    expect(wayOut(fresh, ['register', 'manage'])).toEqual(['letter']);
+    expect(wayOut(adult, ['register', 'manage'])).toEqual([]);
+    expect(wayOut({ ...adult, problem: 'expired' }, [undefined, 'login'])).toEqual(['again']);
+  });
+
+  it('going between the letter and the account does not make the way out longer', () => {
+    let trail: Trail = ['register'];
+    for (let i = 0; i < 3; i++) trail = onward(fresh, onward(fresh, trail, 'manage'), 'letter');
+    expect(page(fresh, trail.at(-1))).toBe('letter');
+    expect(wayOut(fresh, trail)).toEqual([]);
+    // opened with "manage", the letter lies behind the account and not before it
+    expect(wayOut(fresh, onward(fresh, ['manage'], 'letter'))).toEqual(['manage']);
   });
 });
 
