@@ -46,20 +46,20 @@ export function useTurning(first: number, count: number, width: number) {
   /** A finger pulls sideways, but nobody knows yet which way. */
   const asked = useSharedValue(false);
 
+  // `seen` = where the finger thought it was. An arrow may have been quicker, and then the finger is told
   const lifted = (seen: number, step: number): void => {
     const change = lift(latest.current, step, count);
-    // an arrow was quicker, and the finger did not know it yet
-    if (change.at !== seen) {
+    if (goalOf(change) !== seen) {
       page.value = change.at;
       aim.value = change.at;
     }
     put(change);
   };
-  const wentOver = (): void => {
+  const wentOver = (seen: number): void => {
     const change = goOver(latest.current);
+    if (goalOf(change) !== seen) aim.value = goalOf(change);
     if (change === latest.current) return;
     feel.page();
-    aim.value = goalOf(change);
     put(change);
   };
   const fellBack = (): void => put(fallBack(latest.current));
@@ -133,7 +133,7 @@ export function useTurning(first: number, count: number, width: number) {
         return;
       }
       aim.value = aim.value + step;
-      scheduleOnRN(wentOver);
+      scheduleOnRN(wentOver, aim.value);
       const rest = Math.max(0.35, 1 - amount.value);
       amount.value = withTiming(
         1,

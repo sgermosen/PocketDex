@@ -108,7 +108,8 @@ uses the same table, ring and fan later, so keep them free of everything that is
 - Whoever only listens heard nothing of the wind nor of the ribbons: `ear` in `beats.ts`. The voice of the app (`readAloud`) now reads what is said, the question above the chairs, the first ring and the last card
 - Two quick touches on Start began twice. On a low phone Wick's button and the names of the friends lay below the edge
 
-**Missing:** `npm run check` as a whole: nobody of this computer may run it now, and `rules.test.ts` is red because of two other tasks (`festival/Headline.tsx` takes `Text`, `wardrobe/WardrobeScreen.tsx` the time of the phone). All parts of
-it that belong to this task are green. Then close this task. On a real phone (T-005): how late the ring feels (`lateMs` in `BALANCE.match.ring` is a guess), and a real screen reader, which the browser cannot show.
+**Missing:** only `npm run check` as a whole: nobody of this computer may run it now. `npm run e2e -- match` was green in one run (15 tests), and so are types, lint, the unit tests of this task, `i18n`, `content` and `tools`. On 30 December
+`rules.test.ts` was red because of two other tasks (`creature/CreatureScreen.tsx` of T-041 and `wardrobe/WardrobeScreen.tsx` of T-045 take the time of the phone). When the check is green, tick the last box and close this task.
+Left for a real phone (T-005): how late the ring feels (`lateMs` in `BALANCE.match.ring` is a guess), and a real screen reader, which the browser cannot show.
 
 **For other tests:** with `holdTime` and `takeTime(game, 1)` beats and rings go on only as far as `pass` lets them, see `hold` and `hitRing` in the spec.
