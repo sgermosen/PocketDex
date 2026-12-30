@@ -28,19 +28,20 @@ async function picture(page: Page, look: Look): Promise<string> {
  */
 export async function pale(page: Page): Promise<string[]> {
   const style = await page.addStyleTag({ content: STYLE });
+  let pictures: [string, string];
   try {
-    const pictures = [await picture(page, 'none'), await picture(page, 'loud')] as const;
-    return await page.evaluate(measure, pictures);
+    pictures = [await picture(page, 'none'), await picture(page, 'loud')];
   } finally {
     await page.evaluate(() => {
       delete document.documentElement.dataset.words;
     });
     await style.evaluate((one) => (one as Element).remove());
   }
+  return page.evaluate(measure, pictures);
 }
 
 /** Runs in the page, so it can use nothing from outside. */
-async function measure([none, loud]: readonly [string, string]): Promise<string[]> {
+async function measure([none, loud]: [string, string]): Promise<string[]> {
   type Rgb = [number, number, number];
   const LOUD: Rgb = [255, 0, 255];
   const read = async (picture: string): Promise<ImageData> => {

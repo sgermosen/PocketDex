@@ -4,7 +4,7 @@
  * npm run look -- phone -g "garden|encounter" (tools/parade.mjs reads the log and takes the pictures)
  */
 import { targetOf } from '@game/core';
-import { AppState, Linking } from 'react-native';
+import { AppState, Linking, Platform } from 'react-native';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 import type { ScreenId, Screens } from '../contracts/nav.ts';
 import type { KeeperLook, StageCreature, StageScene } from '../contracts/stage.ts';
@@ -319,7 +319,8 @@ export async function parade(g: GameControls, wanted: string): Promise<void> {
     }
     // a page tells the clock of the phone only when it has arrived that it is made of paper: first our own pictures, then those of the phone
     await Promise.race([drawn(), pause(PATIENCE)]);
-    await pause(1_500);
+    // the simulator of an iPhone draws one picture of the stage in about a minute, and tells nobody when it is there
+    await pause(Platform.OS === 'ios' && !g.state().stageRests ? 75_000 : 1_500);
     await Promise.race([drawn(), pause(PATIENCE)]);
     const lost = await cameraIn(g);
     if (lost) say(`stumbles ${name} ${lost}`);
