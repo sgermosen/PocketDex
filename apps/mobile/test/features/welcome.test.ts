@@ -4,6 +4,7 @@ import { charmEffect, DEFAULT_AVATAR, ONBOARDED_FLAG, STARTER_FLAG } from '@game
 import { describe, expect, it } from 'vitest';
 import type { Beat } from '../../src/features/welcome/beats.ts';
 import { BEAT_FLAG, beatBefore, beatOf } from '../../src/features/welcome/beats.ts';
+import { fitsBeside } from '../../src/features/welcome/beside.ts';
 import type { Draft } from '../../src/features/welcome/keeper.ts';
 import { lookOf, readAloudFor, UNTOUCHED, withLook } from '../../src/features/welcome/keeper.ts';
 import type { Step } from '../../src/features/welcome/meeting.ts';
@@ -179,5 +180,28 @@ describe('the question at the door', () => {
 
   it('invites nobody while the moon covers the sun', () => {
     expect(questionAt('eclipse', 'day')).toBe('covered');
+  });
+});
+
+describe('somebody who talks', () => {
+  const usual = { width: 390, height: 844, fontScale: 1, back: true };
+  const small = { ...usual, width: 320, height: 568 };
+  const NANA = 'Nació debajo de dos sillas y una manta, cuando alguien susurró: "Aquí no nos encuentra nadie".';
+
+  it('has the words beside the face on the usual phone, whatever they are', () => {
+    for (const id of content.starters) expect(fitsBeside(content.speciesById.get(id)!.moment, usual)).toBe(true);
+    expect(fitsBeside(NANA, usual)).toBe(true);
+  });
+  it('has a long word below the face where it would be torn apart', () => {
+    expect(fitsBeside('What does it need?', small)).toBe(true);
+    expect(fitsBeside('Hot cocoa needs a marshmallow.', small)).toBe(false);
+    expect(fitsBeside('Hot cocoa needs a marshmallow.', { ...small, back: false })).toBe(true);
+  });
+  it('never fills the screen with a list of single words', () => {
+    expect(fitsBeside(NANA, small)).toBe(false);
+    // the size of letters that many grandmothers have, on a phone that many of them have
+    const grandma = { ...usual, width: 360, height: 640, fontScale: 1.3 };
+    expect(fitsBeside('¿Cómo se siente?', grandma)).toBe(true);
+    expect(fitsBeside(NANA, grandma)).toBe(false);
   });
 });

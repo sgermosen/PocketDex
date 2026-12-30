@@ -2,12 +2,8 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { nav } from '../../nav/index.ts';
 import type { SpeakerProps } from '../../ui/index.ts';
 import { IconButton, SPACE, Speaker, useCrowded, useText } from '../../ui/index.ts';
+import { FACE, fitsBeside } from './beside.ts';
 
-const FACE = 56;
-/** On a narrower phone the bubble beside a face and a button would be a column of single words. */
-const NARROW = 360;
-/** Letters of the usual size. Two short lines fit beside the face everywhere, but no longer word. */
-const LONG = { text: 48, word: 10 };
 /** Share of the screen that very large letters may take. The rest belongs to what they talk about, and a finger pulls them. */
 const MOST = 0.4;
 
@@ -34,13 +30,11 @@ export interface TalkProps extends SpeakerProps {
 
 /** Somebody talks at the upper edge, and beside it is the way back. */
 export function Talk({ back = true, beside, ...speaker }: TalkProps) {
-  const { width, height, fontScale } = useWindowDimensions();
+  const screen = useWindowDimensions();
   const crowded = useCrowded();
-  // a larger letter needs more room in both directions
-  const long = speaker.text.length * fontScale ** 2 > LONG.text || longestWord(speaker.text) * fontScale > LONG.word;
-  if (crowded || (width < NARROW && back && long))
+  if (crowded || !fitsBeside(speaker.text, { ...screen, back }))
     return (
-      <View style={crowded && { maxHeight: Math.round(height * MOST) }}>
+      <View style={crowded && { maxHeight: Math.round(screen.height * MOST) }}>
         <Speaker
           size={FACE}
           {...speaker}
@@ -63,8 +57,6 @@ export function Talk({ back = true, beside, ...speaker }: TalkProps) {
     </View>
   );
 }
-
-const longestWord = (text: string): number => Math.max(...text.split(/\s+/).map((word) => word.length));
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.small },

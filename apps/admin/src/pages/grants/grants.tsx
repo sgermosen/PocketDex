@@ -1,6 +1,7 @@
 import type { PendingGrant } from '@game/core';
 import { useState } from 'react';
 import { useClient, useSession } from '../../api/context.tsx';
+import { asFailure } from '../../api/failure.ts';
 import { useLoad } from '../../hooks/use-load.ts';
 import { hrefOf } from '../../hooks/use-route.ts';
 import { dateTime, fromNow } from '../../lib/format.ts';
@@ -140,7 +141,13 @@ function DecisionDialog({
             ]
       }
       onConfirm={async () => {
-        await client.call('POST /admin/api/grants/:id', { params: { id: grant.id }, body: { approve } });
+        try {
+          await client.call('POST /admin/api/grants/:id', { params: { id: grant.id }, body: { approve } });
+        } catch (error) {
+          // somebody else was quicker, so the list behind this dialog is old as well
+          if (asFailure(error).kind === 'notFound') onDone();
+          throw error;
+        }
         toast.good(approve ? t.approved : own ? t.tookBack : t.rejected);
         onDone();
       }}

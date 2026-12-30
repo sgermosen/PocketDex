@@ -4,7 +4,7 @@ import { content } from '@game/content';
 import type { Creature, PlayerState } from '@game/core';
 import { heartsOf } from '@game/core';
 import { useMemo, useState } from 'react';
-import { date, number } from '../../lib/format.ts';
+import { date, plural } from '../../lib/format.ts';
 import { globeName, homeOf, speciesName } from '../../lib/names.ts';
 import { RarityName } from '../../parts/rarity.tsx';
 import { SpeciesDot } from '../../parts/species-dot.tsx';
@@ -141,7 +141,7 @@ export function CreatureList({ state }: { state: PlayerState }) {
             {t.noCreatureFitsText}
           </Empty>
         )}
-        <Pager paged={pager} note={`${number(found.length)} ${t.tabs.creatures.toLowerCase()}`} />
+        <Pager paged={pager} note={plural(found.length, 'creature')} />
       </Card>
     </>
   );
