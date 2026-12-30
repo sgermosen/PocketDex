@@ -25,6 +25,7 @@ import { Burst } from '../parts/Burst.tsx';
 import { Coach } from '../parts/Coach.tsx';
 import { Cords } from '../parts/Cords.tsx';
 import { Glass } from '../parts/Glass.tsx';
+import { Handle } from '../parts/Handle.tsx';
 import { Bulbs } from '../parts/Lights.tsx';
 import type { Spot } from '../room.ts';
 import type { Sky } from '../sky.ts';
@@ -114,21 +115,21 @@ export function TickleBubbles({ round, clock, room }: ToysProps<Bubbles, BubbleI
       </View>
       {fixed ? (
         air.map((bubble) => (
-          <Target
+          <Handle
             key={bubble.id}
             at={bubbleAt(bubble, 0, place)}
             size={place.size}
             label={t(bubble.cold ? 'games.tickle-bubbles.sneezes' : 'games.tickle-bubbles.laughs')}
-            onPop={() => pop(bubble)}
+            onPress={() => pop(bubble)}
           />
         ))
       ) : (
         // nobody can point at something that flies without seeing it: one button pops the oldest one that laughs
-        <Target
+        <Handle
           at={room.middle}
           size={place.size}
           label={t('games.tickle-bubbles.laughs')}
-          onPop={() => pop(store.getState().game.air.find((one) => !one.cold) ?? null)}
+          onPress={() => pop(store.getState().game.air.find((one) => !one.cold) ?? null)}
         />
       )}
       {first && waits ? (
@@ -144,18 +145,6 @@ export function TickleBubbles({ round, clock, room }: ToysProps<Bubbles, BubbleI
     </View>
   );
 }
-
-const Target = ({ at, size, label, onPop }: { at: Spot; size: number; label: string; onPop(): void }) => (
-  <View
-    style={{ position: 'absolute', left: at.x - size / 2, top: at.y - size / 2, width: size, height: size }}
-    accessible
-    accessibilityRole="button"
-    accessibilityLabel={label}
-    accessibilityActions={[{ name: 'activate' }]}
-    onAccessibilityAction={onPop}
-    pointerEvents="none"
-  />
-);
 
 interface FloatingProps {
   bubble: Bubble;

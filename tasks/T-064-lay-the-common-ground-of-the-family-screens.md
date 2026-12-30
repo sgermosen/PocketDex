@@ -100,7 +100,7 @@ Decisions, each with its reason:
   `state/index.ts` does not export it, because `nav/` imports `state/`.
 - **Friends are one list for all screens, and `createLoaded` makes more of them.** Gifts and trades (T-074, T-075) need the same three states. The newest question wins, so a slow old answer never replaces a new one, and a
   list belongs to one player: after a change of the account nobody sees the friends of somebody else.
-- **It also loads when the connection or the app comes back**, not only when a screen opens: as long as `/v1/ws` does not exist, nothing else would tell.
+- **It also loads when the connection or the app comes back**, not only when a screen opens, **and on the topic `state`**: the server says it whenever the live line has opened again, and nobody repeats what happened while it was closed.
 - **`PeoplePicker` takes everything that has `playerId`, `nickname` and `avatar`**, so T-070, T-074 and T-075 pass `family.members` as they are.
 - **Big letters bring two faces of 116 into a row instead of three of 96.** Three columns cannot hold *Escarabajo* in letters that are one and a half times as large (`ui/game/people-row.ts`).
 - **The chosen face gets the ring in the place of its own, and rises.** A ring around the ring looked like two medals.

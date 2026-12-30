@@ -1,7 +1,7 @@
 /**
  * docs/ENGAGEMENT.md is a release gate. Its table names the tests that hold a rule, or the task that will bring one. Here
  * the table is compared with the tests: a proof that was deleted, renamed or switched off is red, and so is a task that is
- * finished while its test is missing in the table. A part of rule E6 is proven here as well.
+ * finished while its test is missing in the table. Parts of the rules E6 and E13 are proven here as well.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -222,13 +222,27 @@ describe('the gate', () => {
   });
 });
 
+const APP = 'apps/mobile/src';
+const filesIn = (folder: string): Files =>
+  Object.fromEntries(
+    readdirSync(join(root, folder), { recursive: true, encoding: 'utf8' })
+      .filter((name) => /\.tsx?$/.test(name))
+      .map((name) => [`${folder}/${name}`, read(`${folder}/${name}`)!]),
+  );
+/** The files whose program says this word. A comment or a longer text does not count. */
+const saying = (files: Files, word: string): string[] =>
+  Object.keys(files).filter(
+    (file) =>
+      files[file]!.includes(word) &&
+      nodesIn(file, files[file]!).some((node) => node.name === word || node.value === word),
+  );
+
 /**
  * One file of the app at most plans notes on a phone: the reminder that a grown-up asks for (T-027). Then one test can prove
  * who hears from us, and how often. That no phone gets an address for messages from outside is proven in
  * apps/mobile/test/check-privacy.test.ts.
  */
 describe('E6: nothing calls the child back', () => {
-  const APP = 'apps/mobile/src';
   const SERVICE = `${APP}/services/phone/notifications.ts`;
   const LIBRARY = 'expo-notifications';
   /** Where the service is made and described. Everybody else who speaks about it wants to ring. */
@@ -239,20 +253,6 @@ describe('E6: nothing calls the child back', () => {
     `${APP}/services/create.native.ts`,
     `${APP}/services/harness/browser.ts`,
   ];
-
-  const filesIn = (folder: string): Files =>
-    Object.fromEntries(
-      readdirSync(join(root, folder), { recursive: true, encoding: 'utf8' })
-        .filter((name) => /\.tsx?$/.test(name))
-        .map((name) => [`${folder}/${name}`, read(`${folder}/${name}`)!]),
-    );
-  /** The files whose program says this word. A comment or a longer text does not count. */
-  const saying = (files: Files, word: string): string[] =>
-    Object.keys(files).filter(
-      (file) =>
-        files[file]!.includes(word) &&
-        nodesIn(file, files[file]!).some((node) => node.name === word || node.value === word),
-    );
 
   function faultsOfApp(app: Files): string[] {
     const planners = saying(app, 'notifications').filter((file) => !WORKSHOP.includes(file));
@@ -314,5 +314,16 @@ describe('E6: nothing calls the child back', () => {
     expect(faultsOfServer(['@apple/app-store-server-library', 'fastify'], quiet)).toEqual([]);
     const loud = ['firebase-admin', 'expo-server-sdk', 'web-push', '@parse/node-apn'];
     expect(faultsOfServer(loud, { 'gifts.ts': `fetch('https://exp.host/--/api/v2/push/send')` })).toHaveLength(5);
+  });
+});
+
+describe('E13: stand still to play', () => {
+  /** It asks first whether the phone is calm, for a button as for a touch in the picture. A second way in would have to ask, too. */
+  it('one place in the app opens an encounter', () => {
+    const openers = saying(filesIn(APP), 'purify.start');
+    // no family gets a build with the controls for tests
+    expect(openers.filter((file) => !file.startsWith(`${APP}/debug/`))).toEqual([
+      `${APP}/features/globe/GlobeScreen.tsx`,
+    ]);
   });
 });

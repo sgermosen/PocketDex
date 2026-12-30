@@ -123,6 +123,32 @@ describe('an address that nobody confirms', () => {
     expect((await parent.ok('GET /v1/me')).family.members.map((m) => m.playerId)).toEqual([parent.id, kid.id]);
   });
 
+  it('is gone on time, also when somebody has registered hundreds of strangers in an hour', async () => {
+    const parent = await world.parent();
+    // each registration is work for the phone, so these are copies of the first one
+    const copy = [parent.id, 250];
+    await db.query(
+      `INSERT INTO families (id, name_enc, created_at, last_day, cap_cents)
+       SELECT md5('family' || n)::UUID, f.name_enc, f.created_at, f.last_day, f.cap_cents
+       FROM families f JOIN players p ON p.family_id = f.id, generate_series(1, $2::INTEGER) n WHERE p.id = $1`,
+      copy,
+    );
+    await db.query(
+      `INSERT INTO players (id, family_id, role, friend_code, state, guard, created_at)
+       SELECT md5('player' || n)::UUID, md5('family' || n)::UUID, p.role, 'copy' || n, p.state, p.guard, p.created_at
+       FROM players p, generate_series(1, $2::INTEGER) n WHERE p.id = $1`,
+      copy,
+    );
+    await db.query(
+      `INSERT INTO accounts (player_id, email_hash, email_enc, password_hash, terms_at, created_at, verify_sent_at)
+       SELECT md5('player' || n)::UUID, 'copy' || n, a.email_enc, a.password_hash, a.terms_at, a.created_at, a.verify_sent_at
+       FROM accounts a, generate_series(1, $2::INTEGER) n WHERE a.player_id = $1`,
+      copy,
+    );
+    world.clock.advance(14 * DAY);
+    expect(await job()).toMatch(/^251 families and 0 single/);
+  });
+
   it('is erased once, also when two servers look for it at the same moment', async () => {
     const parents = await Promise.all(Array.from({ length: 6 }, () => world.parent()));
     world.clock.advance(14 * DAY);

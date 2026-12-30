@@ -18,6 +18,7 @@ import { useAmbient } from '../parts/ambient.ts';
 import { Coach } from '../parts/Coach.tsx';
 import { Cords } from '../parts/Cords.tsx';
 import { Glass } from '../parts/Glass.tsx';
+import { Handle } from '../parts/Handle.tsx';
 import { Night } from '../parts/Night.tsx';
 import { Shine, useShining } from '../parts/Shine.tsx';
 import type { Spot } from '../room.ts';
@@ -157,20 +158,11 @@ export function Lullaby({ round, room, creature }: ToysProps<State, LullabyInput
           <Star key={i} at={spot} size={place.star} lit={i < swings} />
         ))}
       </View>
-      <View
-        style={{
-          position: 'absolute',
-          left: middle.x - cradle / 2,
-          top: middle.y - cradle / 2,
-          width: cradle,
-          height: cradle,
-        }}
-        accessible
-        accessibilityRole="button"
-        accessibilityLabel={t('games.lullaby.cradle')}
-        accessibilityActions={[{ name: 'activate' }]}
-        onAccessibilityAction={() => push(store.getState().game.cushion)}
-        pointerEvents="none"
+      <Handle
+        at={middle}
+        size={cradle}
+        label={t('games.lullaby.cradle')}
+        onPress={() => push(store.getState().game.cushion)}
       />
       <Glass room={room} gesture={pan} />
       {big

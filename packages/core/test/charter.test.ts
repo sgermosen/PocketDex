@@ -34,6 +34,7 @@ function rich(): Play {
   p.run({ type: 'item.use', item: 'chime' });
   p.run({ type: 'item.use', item: 'blanket' });
   p.run({ type: 'pot.plant', pot: 1, item: 'seed-small' });
+  p.run({ type: 'sys.grant', grants: [{ type: 'seed', speciesId: 'comet', meters: 900 }], reason: 'gift' });
   p.walk(900);
   p.help('play');
   p.meet('comet');

@@ -89,6 +89,12 @@ question of the phone. Everything for grown-ups comes after the first smile.
 - [ ] Pictures of all beats with `also: ['small', 'tablet']`, beats 1, 3, 6 and 7 once with `stage: true`, looked at in both languages
 - [ ] `npm run check` is green
 
+## Seen on GitHub
+Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else needs the machine: 16 of 19 tests in that part are green, three of `e2e/welcome.spec.ts` are red. They were red in the run before as well, so it is not luck:
+- `:128`: "Eso le gusta. Mira, uno de ellos brilla." is never there (45 seconds). `:333`: the ribbon is drawn, but "Plumpo comes with you!" never comes (30 seconds). The encounter had the same two and repaired them: its helpers in `e2e/support/meet.ts` wait
+  for the faces and for the board instead of racing with the clock
+- `:381`, with the 3D picture: three touches on the lantern, and `welcome-next` does not come within 20 seconds. The machines there draw 3D on the processor
+
 ## Where it stands
 **Works:** the whole welcome can be played, from the dark attic to the door, with and without the 3D picture: `features/welcome/` is registered in `features/index.ts`.
 Beat 1 `Lantern.tsx`, 2 `WhoPlays.tsx`, 3 `TheKeeper.tsx`, 4 `ShelfStory.tsx`, 5 `FriendsToChoose.tsx`, 6 `FirstMeeting.tsx`, 7 `Door.tsx`. What is decided without a picture has tests (`nav/first.ts`, `beats.ts`,

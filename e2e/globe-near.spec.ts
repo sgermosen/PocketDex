@@ -1,38 +1,53 @@
 /** Somebody and a well at the same time: two pictures, two buttons and a sentence share the narrowest line of the game. */
 
 import { largeLetters } from './support/evening.ts';
-import { expect, SIZES, test } from './support/game.ts';
+import type { Game } from './support/game.ts';
+import { expect, test } from './support/game.ts';
+
+/** Who lives around a player is chosen by chance. Those have been met already: only the one that the test has called is there. */
+async function onlyWhoWasCalled(game: Game): Promise<void> {
+  await expect.poll(async () => (await game.state()).world.near.length).toBeGreaterThan(0);
+  await game.do((g) => {
+    const met = g
+      .state()
+      .world.near.flatMap(({ from }) => (from.kind === 'wild' ? [`s:${from.slot}:${from.window}`] : []));
+    const claims = Object.fromEntries(met.map((key) => [key, Number.MAX_SAFE_INTEGER]));
+    g.stores.game.setState(({ player }) => ({ player: { ...player, claims: { ...player.claims, ...claims } } }));
+  });
+}
 
 test('somebody beside a well: one thing while they walk, both when they stand, and every word can be read', async ({
   game,
 }) => {
-  await game.open({ age: 'kid' });
+  await game.open({ age: 'kid', size: 'small' });
   await game.do(async (g) => {
     g.run({ type: 'flag', key: 'tip:map', value: 1 });
     g.run({ type: 'outing.start', together: true });
     await g.move('steps');
-    g.call('couchameleon');
+    g.call('carrydoor');
     g.well();
-    await g.walk(20, 45);
   });
+  await onlyWhoWasCalled(game);
+  await game.do((g) => g.walk(20, 45));
+
   const well = game.control('Open the well');
   await expect(game.text(/First we stand still/)).toBeVisible();
   await expect(well).toBeHidden();
-  await game.picture('walks', { also: ['small'] });
+  await game.picture('walks');
 
   await expect(well).toBeVisible({ timeout: 20_000 });
-  await game.picture('stands', { also: ['small', 'tablet'] });
+  await expect(game.text('right beside you')).toBeVisible();
+  await game.picture('stands', { also: ['phone', 'tablet'] });
 
-  // the longest names of the album are one word
+  // in Spanish it has the widest name of the album, and that is one word
   await game.do((g) =>
     g.stores.game.setState(({ player }) => ({
-      player: { ...player, album: { ...player.album, couchameleon: { seen: 1, purified: 1 } as never } },
+      player: { ...player, album: { ...player.album, carrydoor: { seen: 1, purified: 1 } as never } },
     })),
   );
-  await expect(game.text('Couchameleon')).toBeVisible();
-  await game.picture('friend', { also: ['small'] });
+  await expect(game.text('Carrydoor')).toBeVisible();
+  await game.picture('friend', { also: ['phone'] });
 
-  await game.page.setViewportSize(SIZES.small);
   await largeLetters(game);
   await game.picture('friend-large-letters', { languages: ['en'] });
 });

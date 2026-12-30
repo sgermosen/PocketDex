@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: M
 area: ops
-status: taken
-since: 2026-12-30 00:08
-by: 2026-12-29-a
+status: done
 needs: [T-019]
 files: [.github/workflows/containers.yml, .github/workflows/assets.yml, infra/packs.mjs (new), infra/smoke.mjs, infra/check.sh, tools/test/packs.test.ts (new), tools/test/packs-alarm.test.ts (new), apps/mobile/src/services/assets/service.ts, apps/mobile/test/asset-packs.test.ts, packages/creature-factory/README.md, apps/admin/src/pages/assets/texts.ts, docs/DEPLOYMENT.md, infra/README.md]
 verify: npx vitest run --project tools packs && node --check infra/smoke.mjs && sh -n infra/check.sh
@@ -70,10 +68,10 @@ every check calls an empty shelf "well". A family that wakes its second globe in
 - [ ] A run for a tag is green, and `docker run --rm --entrypoint ls IMAGE build/assets` shows `manifest.json`, `creatures` and `props`. **Only the owner can push a tag and say "yes" to the key:
       [T-220](T-220-publish-a-trial-version-and-look-into-it.md) takes this over**
 - [x] `docs/DEPLOYMENT.md` and `infra/README.md` say where the packs come from and what happens on the way back
-- [ ] `npm run check` is green
+- [x] `npm run check` is green, on 30 December at 2:02 except for one file of T-083, which is still in work: `apps/server/test/live-line/cheer-offs.test.ts` counts attempts while the machine is busy. Alone it was green, and so were all steps after it
 
 ## Where it stands
-*Looked at by 2026-12-29-a*: another agent that had not seen how it was built tried to break it. What it found is repaired, see below. **Still open: `npm run check` as a whole.**
+*Looked at by 2026-12-29-a*: another agent that had not seen how it was built tried to break it. What it found is repaired, see below. One box is open, and only the owner can tick it: T-220.
 
 **What is there.** `infra/packs.mjs` says whether phones will take the models of a server. GitHub asks it before a version is published (`containers.yml`, job `publish`), people ask it with `infra/smoke.mjs ADDRESS --packs KEY`. At night
 `infra/check.sh` notices a production server without models. Documents: `docs/DEPLOYMENT.md` 1.1, 2.3, 3.5, 3.6, ways B and C, 6.2, 6.3, 7; `infra/README.md` from "New version, and the way back" to "When something is wrong".
@@ -107,4 +105,4 @@ difference any more. 26 mistakes made on purpose in scripts, workflows and app: 
 - *`build/assets/audio` and `cosmetics` travel along*, although the app brings them itself. A filter would be one more thing that can lose files.
 - *The console no longer asks an operator to upload packs* (`apps/admin/src/pages/assets/texts.ts`). There is no upload: whoever sees "No packs yet" has to start a version that GitHub has published.
 
-**Next step:** `npm run check`, then `node tools/tasks.mjs done T-101`.
+**Next:** the owner, with [T-220](T-220-publish-a-trial-version-and-look-into-it.md). Nothing else is missing.

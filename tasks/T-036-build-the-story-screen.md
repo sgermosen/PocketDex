@@ -74,6 +74,9 @@ best place for it, at the campfire, when the walk is over and somebody has earne
 - [x] Pictures of a story with Wick, with Count Hurry (other side), with a Brumigo, and of the campfire card with `also: ['small', 'tablet']`, one of them with `stage: true`, looked at in both languages
 - [ ] `npm run check` is green
 
+## Seen on GitHub
+Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else needs the machine: everything of the story is green but `e2e/story.spec.ts:177` ("read to me"), line 205: after the story the last line is still being spoken ("I remember. This patch is the first day of school..."), or somebody says it again.
+
 ## Where it stands
 **Works:** all of it. `state/stories.ts`; the screen `features/story`; the fifth card at the campfire (`StoryCard` in `outing/Cards.tsx`), chosen once in `useRecap`; every line is spoken once and only when it is its turn. Tests: `test/features/story.test.ts`,
 `test/ui/voice.test.ts`, `test/stage/hills.test.ts`, `e2e/story.spec.ts` (two of its tests show the 3D picture and take more than a minute each). The helpers for tests at the fire are in `e2e/support/campfire.ts`.

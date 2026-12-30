@@ -54,7 +54,7 @@ Why not Unity, Flutter, C# or a web app: [adr/](adr). Structure: [ARCHITECTURE.m
 Server-side truth for every coin, creature and purchase; signed requests; genuine-app proof from Apple and Google; receipts checked with the
 stores; append-only ledger; trades in one transaction; roles, one-time codes and four eyes in the admin console. Children's data is protected by
 not having it. People who fake their GPS are ignored on purpose. Details: [SECURITY.md](SECURITY.md), law: [COMPLIANCE.md](COMPLIANCE.md).
-What of this is not built yet stands in [`tasks/`](../tasks/README.md): trades (T-081), the console with roles and one-time codes (T-084), four eyes for large gifts (T-085).
+What of this is not built yet stands in [`tasks/`](../tasks/README.md): trades (T-081), four eyes for large gifts (T-085).
 
 ## 6. How the work is organised
 

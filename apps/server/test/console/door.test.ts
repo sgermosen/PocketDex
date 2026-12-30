@@ -1,15 +1,14 @@
 /** Getting into the console, and trying to get in without a password, without a code, twice, or too often. */
-import type { AdminSession } from '@game/core';
 import { DAY, HOUR, MINUTE, SIGNATURE_WINDOW_MS } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { otpAt, otpStep } from '../../src/lib/codes.ts';
 import { parseKeyRing } from '../../src/lib/crypto.ts';
-import type { Answer } from '../support/phone.ts';
 import { Phone } from '../support/phone.ts';
 import type { Colleague } from '../support/staff.ts';
 import { codeNow, colleague, invited, use } from '../support/staff.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
+import { signIn as enter, statuses } from './support.ts';
 
 let world: World;
 beforeAll(async () => {
@@ -17,13 +16,10 @@ beforeAll(async () => {
 });
 afterAll(() => world?.close());
 
-type SignIn = { email: string; password: string; otp?: string };
-const signIn = (who: SignIn, phone = world.phone()): Promise<Answer<AdminSession>> =>
-  phone.call('POST /admin/api/login', {
-    body: { email: who.email, password: who.password, ...(who.otp === undefined ? {} : { otp: who.otp }) },
-  });
+type Typed = { email: string; password: string; otp?: string };
+/** From a computer that nobody has used before, unless it says which one. */
+const signIn = ({ email, password, otp }: Typed, phone = world.phone()) => enter(phone, email, password, otp);
 const wrong = { status: 401, error: 'credentials' };
-const statuses = (answers: ReadonlyArray<Answer<unknown>>): number[] => answers.map((a) => a.status).sort();
 
 /** What the log says about this colleague, oldest first. */
 async function story(w: World, id: string): Promise<string[]> {
@@ -75,7 +71,7 @@ describe('signing in', () => {
     const before = await lines();
     const verify = vi.spyOn(world.services.passwords, 'verify');
     const open = vi.spyOn(world.services.base.vault, 'open');
-    const look = async (who: SignIn) => {
+    const look = async (who: Typed) => {
       verify.mockClear();
       open.mockClear();
       const { status, body } = await signIn(who);
