@@ -6,7 +6,7 @@ import type { ApprovalKind } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import brand from '../../../../brand.json' with { type: 'json' };
 import type { Mail } from '../adapters.ts';
-import type { MailText, VerifyFacts } from './texts.ts';
+import type { ConsentFacts, MailText, VerifyFacts } from './texts.ts';
 import { MAIL_WORDS, mailDay, mailLanguage } from './texts.ts';
 
 export interface Recipient {
@@ -26,11 +26,30 @@ export const verifyEmailMail = (
 export const resetPasswordMail = (who: Recipient, d: { link: string; minutes: number }): Mail =>
   build(who, wordsFor(who).resetPassword({ minutes: d.minutes }), d.link);
 
-/** nickname is the stored one, the parent reads it as the game shows it. Without a link the mail only says where to look. */
-export const approvalMail = (who: Recipient, d: { nickname: string; kind: ApprovalKind; link?: string }): Mail => {
-  const nickname = createTranslator(mailLanguage(who.locale)).nickname(d.nickname);
-  return build(who, wordsFor(who).approval({ nickname, kind: d.kind }), d.link);
+/** The stored name of a child as the parent reads it in the game. */
+export const nameFor = ({ locale }: Pick<Recipient, 'locale'>, nickname: string): string =>
+  createTranslator(mailLanguage(locale)).nickname(nickname);
+
+/** nickname is the stored one, here and below. Without a link the mail only says where to look. */
+export const approvalMail = (who: Recipient, d: { nickname: string; kind: ApprovalKind; link?: string }): Mail =>
+  build(who, wordsFor(who).approval({ nickname: nameFor(who, d.nickname), kind: d.kind }), d.link);
+
+/** The second letter to a parent, a day after the yes. at: when it was said, in epoch milliseconds. */
+export const consentMail = (
+  who: Recipient,
+  { link, at, nickname, ...facts }: { link: string; at: number } & Omit<ConsentFacts, 'website' | 'date'>,
+): Mail => {
+  const names = { website: brand.website, nickname: nameFor(who, nickname), date: mailDay(at, who) };
+  return build(who, wordsFor(who).consent({ ...names, ...facts }), link);
 };
+
+/** For the parent who had said yes for this child, whoever of the grown-ups deleted the profile. */
+export const childDeletedMail = (who: Recipient, d: { nickname: string; at: number }): Mail =>
+  build(who, wordsFor(who).childDeleted({ nickname: nameFor(who, d.nickname), date: mailDay(d.at, who) }), undefined);
+
+/** For somebody who asks on the web page, without the app. */
+export const leaveMail = (who: Recipient, d: { link: string; hours: number }): Mail =>
+  build(who, wordsFor(who).leave({ hours: d.hours }), d.link);
 
 /** deleteAfter: epoch milliseconds. */
 export const deletionMail = (who: Recipient, d: { deleteAfter: number; link?: string }): Mail =>
@@ -49,7 +68,7 @@ function plain(who: Recipient, mail: MailText, link: string | undefined): string
   const parts = [
     words.greeting,
     ...mail.body,
-    ...(mail.facts ?? []).map(([label, text]) => `- ${label}: ${text}`),
+    ...(mail.facts ?? []).map(([label, text]) => `- ${named(label)} ${text}`),
     ...(mail.more ? [`${mail.more.label}: ${mail.more.address}`] : []),
     ...action,
     ...mail.notes,
@@ -58,6 +77,9 @@ function plain(who: Recipient, mail: MailText, link: string | undefined): string
   ];
   return `${parts.map((p) => wrap(p)).join('\n\n')}\n`;
 }
+
+/** "What for:" before a fact, but "It was you?" as it is. */
+const named = (label: string): string => (label.endsWith('?') ? label : `${label}:`);
 
 /** Breaks lines at 72 characters. Addresses stay in one piece, and the items of a list keep their left edge. */
 function wrap(text: string, width = 72): string {
@@ -86,7 +108,7 @@ const FONT = "'Trebuchet MS', 'Segoe UI', Verdana, Arial, sans-serif";
 
 function details({ facts, more }: MailText): string[] {
   const item = ([label, text]: readonly [string, string]): string =>
-    `<li style="margin:0 0 8px"><b>${escapeHtml(label)}:</b> ${escapeHtml(text)}</li>`;
+    `<li style="margin:0 0 8px"><b>${escapeHtml(named(label))}</b> ${escapeHtml(text)}</li>`;
   const address = more && escapeHtml(more.address);
   return [
     ...(facts ? [`<ul style="margin:0 0 16px;padding-left:20px">\n${facts.map(item).join('\n')}\n</ul>`] : []),

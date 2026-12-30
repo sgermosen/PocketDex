@@ -51,7 +51,9 @@ Both repaired on 30 December, 04:22 UTC:
 - **Seen on GitHub:** repaired in `features/globe/Panel.tsx`, `e2e/globe-near.spec.ts` (new). "Somebody is there" had 167 points and needs 165, so one machine with slightly wider letters was enough. The picture is a little smaller on narrow phones now, a sentence
   may take a second line there, and with a well beside somebody (91 points were left for the words) the picture makes room.
 - **Seen from outside:** done. Rewards come out of the button that was touched (`fingerAt` in `ui/shell/flights.ts`, `flights.test.ts`), and there is one rule for what is read aloud (`ui/text/sentences.ts`, `voice.test.ts`).
-- **Next step:** somebody else looks at it and says `done`. On real phones: lines V2 and H9 of the sheet in `apps/mobile/README.md` (lamps, wells and the voice).
+- **Looked over by a second pair of eyes on 30 December:** the wind chime swings on `normal` and hangs still on `low` and with calm motion, only the dust goes on drifting (three pictures of each, 1.3 s apart, compared point by point). Every question can be
+  answered without reading. The emulator of Android measures itself as slow (T-224), so the meter works in the real app, too.
+- **Next step:** none here. On real phones: lines V2 and H9 of the sheet in `apps/mobile/README.md` (lamps, wells and the voice).
 
 **Decisions**
 - *The meter counts no frame while a model or a piece of the map is on its way, and warms up again afterwards* (`push(dt, undisturbed)`): on the globe something still arrives long after the curtain has opened, and a phone would be called slow for the rest of the day because of it.

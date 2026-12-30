@@ -312,22 +312,21 @@ test.describe('the globe from outside', () => {
       expect(thing, `something with the answer "${on}"`).toBeTruthy();
       return thing!;
     };
-    for (const on of ['creature', 'gate', 'home'] as const) {
+    const touch = async (on: StageTap['on']): Promise<void> => {
       const { x, y } = await where(on);
       await game.page.mouse.click(x, y);
       await expect.poll(async () => (await game.do((g) => g.touched())).at(-1)?.on, { timeout: 20_000 }).toBe(on);
-    }
+    };
     // nobody walks here, so neither the keeper nor the streets answer
-    expect((await game.do((g) => g.touchables())).map(({ tap }) => tap.on).sort()).toEqual([
-      'creature',
-      'gate',
-      'home',
-    ]);
+    const answers = (await game.do((g) => g.touchables())).map(({ tap }) => tap.on);
+    expect(answers.sort()).toEqual(['creature', 'gate', 'home']);
+    await touch('creature');
+    await touch('home');
     const { sounds } = await game.do((g) => g.diary());
     expect(sounds).toContain('wind-chime');
     expect(sounds.some((sound) => sound.startsWith('voice-'))).toBe(true);
 
-    // a finger turns the globe on its table
+    // a finger turns the globe on its table, and everything in it answers where it stands now
     const before = await where('gate');
     await game.page.mouse.move(40, 120);
     await game.page.mouse.down();
@@ -337,6 +336,7 @@ test.describe('the globe from outside', () => {
       .poll(async () => Math.abs((await where('gate')).x - before.x), { timeout: 20_000 })
       .toBeGreaterThan(20);
     await look(game, 'globe-turned');
+    await touch('gate');
   });
 
   test('a walk begins outside of the globe, and the camera flies through the glass', async ({ game }) => {
@@ -347,10 +347,10 @@ test.describe('the globe from outside', () => {
       await g.place();
     });
     await holdTime(game);
-    await game.do((g, covers) => {
+    await game.do((g) => {
       g.run({ type: 'outing.start', together: true });
-      g.scene({ kind: 'globe', view: 'follow' }, covers);
-    }, COVERS);
+      g.scene({ kind: 'globe', view: 'follow' }, { top: 20, bottom: 40 });
+    });
     const flying = () => game.do((g) => g.awaited().includes('the way through the glass'));
     const answers = async (): Promise<string[]> => (await game.do((g) => g.touchables())).map(({ tap }) => tap.on);
     await expect(async () => {

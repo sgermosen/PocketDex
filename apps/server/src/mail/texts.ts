@@ -29,6 +29,18 @@ export interface VerifyFacts {
   operator?: string;
 }
 
+export interface ConsentFacts {
+  website: string;
+  nickname: string;
+  /** The day of the yes. */
+  date: string;
+  /** Version of the text that was agreed to. */
+  version: string;
+  /** The reader said this yes. false: a grown-up did who has left the family since. */
+  yours: boolean;
+  operator?: string;
+}
+
 export interface MailWords {
   greeting: string;
   /** Below the button, for mail programs that do not show it. */
@@ -39,6 +51,9 @@ export interface MailWords {
   verifyEmail: (d: VerifyFacts) => MailText;
   resetPassword: (d: { minutes: number }) => MailText;
   approval: (d: { nickname: string; kind: ApprovalKind }) => MailText;
+  consent: (d: ConsentFacts) => MailText;
+  childDeleted: (d: { nickname: string; date: string }) => MailText;
+  leave: (d: { hours: number }) => MailText;
   deletion: (d: { date: string }) => MailText;
 }
 
@@ -107,6 +122,62 @@ const en: MailWords = {
       notes: ['Nothing happens until you decide. There is no hurry, and a no is fine too.'],
     };
   },
+
+  // a day after the yes. The words of docs/legal/en/parental-consent.md, text 3
+  consent: ({ website, nickname, date, version, yours, operator }) => {
+    const theWay = `Open the button and choose "Delete", or simply answer this email. Then we delete the profile of ${nickname}. The child can go on playing on the phone, without an account.`;
+    return {
+      subject: yours ? `You said yes for ${nickname}` : `The yes for ${nickname}`,
+      title: yours ? `Your yes for ${nickname}` : `The yes for ${nickname}`,
+      body: [
+        yours
+          ? `On ${date} you allowed us to store the game of ${nickname}. This email makes sure that it was really you.`
+          : `The grown-up who allowed us to store the game of ${nickname} has left your family. Now you decide.`,
+      ],
+      facts: yours
+        ? [
+            ['It was you?', 'Then you do not have to do anything.'],
+            [
+              'It was not you, or you changed your mind?',
+              `You can take back your yes now or on any other day. ${theWay}`,
+            ],
+          ]
+        : [
+            ['Everything may stay as it is?', 'Then you do not have to do anything.'],
+            ['You would rather not, now or on any other day?', theWay],
+          ],
+      more: {
+        label: yours ? 'The text that you agreed to' : 'The text that was agreed to',
+        address: `${website}/consent/${version}`,
+      },
+      button: 'Look at it or take it back',
+      notes: operator ? [operator] : [],
+    };
+  },
+
+  childDeleted: ({ nickname, date }) => ({
+    subject: `The profile of ${nickname} is deleted`,
+    title: 'The profile is deleted',
+    body: [
+      `On ${date} a grown-up of your family deleted the profile of ${nickname} in the game: Brumigos, album and garden. Nobody can bring it back.`,
+      `With it the yes for ${nickname} has ended. The child can go on playing on the phone, without an account.`,
+    ],
+    notes: [
+      'The encrypted safety copies forget it within 14 days.',
+      'It was you? Then you do not have to do anything. It was neither you nor another grown-up of your family? Then somebody knows a password: choose a new one in the game.',
+    ],
+  }),
+
+  leave: ({ hours }) => ({
+    subject: 'Do you want to delete your account?',
+    title: 'Goodbye, if you like',
+    body: [
+      'Somebody, probably you, wants to delete the account of this address.',
+      'Open the link and choose “Delete my account”. Before that nothing happens.',
+    ],
+    button: 'Look at it and decide',
+    notes: [`The link works for ${hours} hours.`, 'Was it not you? Then there is nothing to do.'],
+  }),
 
   deletion: ({ date }) => ({
     subject: `Your family account will be deleted on ${date}`,
@@ -194,6 +265,59 @@ const es: MailWords = {
       notes: ['No pasa nada hasta que tú decidas. No hay prisa, y un no también está bien.'],
     };
   },
+
+  // docs/legal/es/parental-consent.md, text 3
+  consent: ({ website, nickname, date, version, yours, operator }) => {
+    const theWay = `Abre el botón y elige «Borrar», o simplemente contesta a este correo. Entonces borramos el perfil de ${nickname}. Podrá seguir jugando en el teléfono, sin cuenta.`;
+    return {
+      subject: yours ? `Dijiste que sí para ${nickname}` : `El sí para ${nickname}`,
+      title: yours ? `Tu sí para ${nickname}` : `El sí para ${nickname}`,
+      body: [
+        yours
+          ? `El ${date} nos permitiste guardar la partida de ${nickname}. Con este correo comprobamos que de verdad fuiste tú.`
+          : `La persona adulta que nos permitió guardar la partida de ${nickname} ya no está en tu familia. Ahora decides tú.`,
+      ],
+      facts: yours
+        ? [
+            ['¿Fuiste tú?', 'Entonces no tienes que hacer nada.'],
+            ['¿No fuiste tú, o has cambiado de idea?', `Puedes retirar tu sí ahora o cualquier otro día. ${theWay}`],
+          ]
+        : [
+            ['¿Puede quedarse todo como está?', 'Entonces no tienes que hacer nada.'],
+            ['¿Prefieres que no, ahora o cualquier otro día?', theWay],
+          ],
+      more: {
+        label: yours ? 'El texto que aceptaste' : 'El texto que se aceptó',
+        address: `${website}/es/consent/${version}`,
+      },
+      button: 'Verlo o retirar mi sí',
+      notes: operator ? [operator] : [],
+    };
+  },
+
+  childDeleted: ({ nickname, date }) => ({
+    subject: `El perfil de ${nickname} está borrado`,
+    title: 'El perfil está borrado',
+    body: [
+      `El ${date}, un adulto de tu familia borró en el juego el perfil de ${nickname}: Brumigos, álbum y jardín. Nadie puede traerlo de vuelta.`,
+      `Con él terminó también el sí para ${nickname}. Podrá seguir jugando en el teléfono, sin cuenta.`,
+    ],
+    notes: [
+      'Las copias de seguridad cifradas lo olvidan en un máximo de 14 días.',
+      '¿Fuiste tú? Entonces no tienes que hacer nada. ¿No fuiste tú ni otro adulto de tu familia? Entonces alguien conoce una contraseña: elige otra en el juego.',
+    ],
+  }),
+
+  leave: ({ hours }) => ({
+    subject: '¿Quieres borrar tu cuenta?',
+    title: 'Adiós, si tú quieres',
+    body: [
+      'Alguien, seguramente tú, quiere borrar la cuenta de esta dirección.',
+      'Abre el enlace y elige “Borrar mi cuenta”. Antes de eso no pasa nada.',
+    ],
+    button: 'Verlo y decidir',
+    notes: [`El enlace funciona durante ${hours} horas.`, '¿No fuiste tú? Entonces no tienes que hacer nada.'],
+  }),
 
   deletion: ({ date }) => ({
     subject: `Tu cuenta familiar se borrará el ${date}`,

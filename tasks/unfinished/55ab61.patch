@@ -1,6 +1,126 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
 
+diff --git a/apps/server/src/services/farewell.ts b/apps/server/src/services/farewell.ts
+index aea7fcfaa6c1cf179f129ad15e4c197db7463897..d865274bed8424746a95c1066d4f8723e291ce90 100644
+--- a/apps/server/src/services/farewell.ts
++++ b/apps/server/src/services/farewell.ts
+@@ -1,7 +1,8 @@
+ /**
+  * Leaving. A family can go at any time and nothing personal stays behind, except the bills that the tax office wants
+- * to see, which lose every link to the family. Deleting an account has 14 days to change one's mind; families who
+- * have not played for a year are asked first and then deleted; an address that nobody confirms is forgotten.
++ * to see, which lose every link to the family. Deleting an account has 14 days to change one's mind, whether it was
++ * asked for in the app or with a link out of a letter; families who have not played for a year are asked first and then
++ * deleted; an address that nobody confirms is forgotten.
+  */
+ import { DAY } from '@game/core';
+ import type { Queryable, Tx } from '../db/index.ts';
+@@ -29,8 +30,8 @@ const WARNING_DAYS = 30;
+  */
+ const MOST_AT_ONCE = 10_000;
+ 
+-/** One that fails must not keep the others here. The job says so at the end and tries again next time. */
+-async function each<T>(list: readonly T[], work: (item: T) => Promise<void>): Promise<void> {
++/** For jobs: one that fails must not keep the others waiting. The job says so at the end and tries again next time. */
++export async function each<T>(list: readonly T[], work: (item: T) => Promise<void>): Promise<void> {
+   const errors: unknown[] = [];
+   for (const item of list) await work(item).catch((error: unknown) => errors.push(error));
+   if (errors.length) throw errors[0];
+@@ -71,17 +72,43 @@ export class Farewell {
+     await this.accounts.mayWrite('deletion', session.playerId);
+     return this.base.db.tx(async (t) => {
+       await this.families.lock(t, session.familyId);
+-      const account = await this.accounts.account(t, session.playerId);
+-      if (account.deleteAfter !== null) return { deleteAfter: account.deleteAfter };
+-      const deleteAfter = this.base.clock.now() + GRACE_MS;
+-      const reader = readerOf(account);
+-      const { staying } = await this.others(t, session.familyId, session.playerId);
+-      await this.outbox.add(t, staying ? leavingMail(reader, { deleteAfter }) : deletionMail(reader, { deleteAfter }));
+-      await t.query('UPDATE accounts SET delete_after = $2 WHERE player_id = $1', [session.playerId, deleteAfter]);
+-      return { deleteAfter };
++      return this.beginDeletion(t, session);
+     });
+   }
+ 
++  /**
++   * The same without the app, with a link that somebody has asked for with their address. It works until it is too old,
++   * so a second tap on the button finds the same day. It does not confirm the address: it ends an account, it begins none.
++   */
++  async leave(token: string): Promise<{ deleteAfter: number }> {
++    const { db } = this.base;
++    const holder = await this.accounts.holderOf(db, 'leave', token);
++    const { deleteAfter } = await this.accounts.account(db, holder.playerId);
++    if (deleteAfter !== null) return { deleteAfter };
++    await this.accounts.mayWrite('deletion', holder.playerId);
++    return db.tx(async (t) => {
++      await t.query('SELECT 1 FROM families WHERE id = $1 FOR UPDATE', [holder.familyId]);
++      // keep() ends these links without waiting for the family, so the row of the account is held as well
++      await t.query('SELECT 1 FROM accounts WHERE player_id = $1 FOR UPDATE', [holder.playerId]);
++      return this.beginDeletion(t, await this.accounts.holderOf(t, 'leave', token));
++    });
++  }
++
++  /** The caller holds the family and knows that this is really the wish of the grown-up. Asking twice changes nothing. */
++  private async beginDeletion(
++    t: Tx,
++    { playerId, familyId }: { playerId: string; familyId: string },
++  ): Promise<{ deleteAfter: number }> {
++    const account = await this.accounts.account(t, playerId);
++    if (account.deleteAfter !== null) return { deleteAfter: account.deleteAfter };
++    const deleteAfter = this.base.clock.now() + GRACE_MS;
++    const reader = readerOf(account);
++    const { staying } = await this.others(t, familyId, playerId);
++    await this.outbox.add(t, staying ? leavingMail(reader, { deleteAfter }) : deletionMail(reader, { deleteAfter }));
++    await t.query('UPDATE accounts SET delete_after = $2 WHERE player_id = $1', [playerId, deleteAfter]);
++    return { deleteAfter };
++  }
++
+   async keep(session: PlayerSession): Promise<void> {
+     await this.base.db.tx(async (t) => {
+       const [account] = await t.query<{ delete_after: number | null }>(
+@@ -89,6 +116,8 @@ export class Farewell {
+         [session.playerId],
+       );
+       if (!account) throw refuse('session');
++      // whoever keeps the account does not want an old letter to begin it all again
++      await this.accounts.endLinks(t, 'leave', session.playerId);
+       if (account.delete_after === null) return;
+       await t.query('UPDATE accounts SET delete_after = NULL WHERE player_id = $1', [session.playerId]);
+       // the days of an address that nobody has confirmed may be over by now: they begin again, with a link that works
+@@ -114,20 +143,24 @@ export class Farewell {
+     return this.base.config.emailVerification === 'required';
+   }
+ 
+-  /** A child's place, at once. Grown-ups decide about themselves. */
++  /**
++   * A child's place, at once. Nobody can undo it, so it does not hang on an invitation that no one has answered yet: like
++   * for a new child, the address has to be confirmed. The parent who said yes for this child hears of it in any case.
++   */
+   async removeKid(session: PlayerSession, kidId: string, password: string): Promise<void> {
+     await this.accounts.needPassword(session.playerId, password);
+     await this.base.db.tx(async (t) => {
+       await this.families.lock(t, session.familyId);
+-      const [kid] = await t.query<{ role: string }>('SELECT role FROM players WHERE id = $1 AND family_id = $2', [
+-        kidId,
+-        session.familyId,
+-      ]);
++      await this.families.needVerified(t, session.playerId);
++      const [kid] = await t.query<{ role: string; nickname: string }>(
++        'SELECT role, nickname FROM players WHERE id = $1 AND family_id = $2',
++        [kidId, session.familyId],
++      );
+       if (!kid) throw refuse('notFound');
+       if (kid.role !== 'kid') throw refuse('invalid', 'Grown-ups delete their own account themselves');
+-      await this.erasePlayer(t, kidId);
+-      await this.notices.send(t, { topic: 'family', family: session.familyId });
+-      t.afterCommit(() => this.familyNews.look(session.familyId));
++      for (const { reader } of await this.askers(t, kidId))
++        await this.outbox.add(t, childDeletedMail(reader, { nickname: kid.nickname, at: this.base.clock.now() }));
++      await this.eraseKid(t, { kidId, familyId: session.familyId });
+     });
+   }
+ 
 diff --git a/e2e/place-globe.spec.ts b/e2e/place-globe.spec.ts
 index d6cc22f851f1d181ff280b7409bda2dc040d741d..55444630c6c22b54e4d5abbefedc3961ba595f9e 100644
 --- a/e2e/place-globe.spec.ts

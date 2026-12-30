@@ -77,7 +77,10 @@ appears later. To try it: gallery page `form`, `g.keyboard(336)` after a touch o
 - `ui/surfaces/ScrollWindow.tsx`: the scrolling part of `Page` and of `ask()`, soft edges included.
 - `debug/PretendedKeyboard.tsx`: draws the keyboard in the browser, so that a picture shows what is hidden. It takes touches like a real one: a test cannot press what lies below it.
 
-Next step: `npm run check` when the tasks of the others compile, then somebody with phones (T-005).
+Looked over by a second pair of eyes on 30 December: page, sheet and question on the small phone, the phone and the tablet, with and without large letters, and the question of the door in the middle of a word. The field keeps what was typed and the
+keyboard goes. With large letters on 320 points the title of a question is pulled out of sight as soon as somebody types: field, note and both answers stay.
+
+Next step: somebody with phones (T-005).
 
 Decisions:
 - **The upper edge counts, not the height.** The height means something else on both systems, and older Androids make the window smaller by themselves. `floor - screenY` is right for all of them: `floor` is the measured lower edge of

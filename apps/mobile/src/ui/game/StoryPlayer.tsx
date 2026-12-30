@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
   foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: SPACE.small },
   dots: { flexDirection: 'row', gap: 7 },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  skip: { position: 'absolute', top: 0 },
-  corner: { right: SPACE.normal },
-  between: { alignSelf: 'center' },
+  skip: { position: 'absolute' },
+  corner: { top: 0, right: SPACE.normal },
+  between: { top: SPACE.small, alignSelf: 'center' },
 });

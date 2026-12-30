@@ -1,0 +1,189 @@
+import type { EventDef } from '@game/core';
+import { useMemo, useState } from 'react';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { nav } from '../../nav/index.ts';
+import { useGame } from '../../state/index.ts';
+import {
+  IconButton,
+  iconOr,
+  mix,
+  READING_WIDTH,
+  realmColours,
+  SoftEdges,
+  SPACE,
+  ThemeProvider,
+  TOUCH,
+  TOUCH_BIG,
+  useEdges,
+  useGuide,
+  useRoom,
+  useText,
+} from '../../ui/index.ts';
+import { useNotesBelow } from '../../ui/shell/toasts.ts';
+import { NextStep } from './NextStep.tsx';
+import { CARD, GATE_PLACE, Poster } from './Poster.tsx';
+import type { Poster as PosterOf } from './poster.ts';
+import { allFetched, cardOf, coloursOf, postersOf, stepOf } from './poster.ts';
+import { printFor } from './prints/index.ts';
+import { Unrolled } from './Unrolled.tsx';
+import { useFetching } from './use-fetching.ts';
+import { useWelcome } from './use-welcome.ts';
+import { Wall } from './Wall.tsx';
+
+/** Way back and other festivals, below the HUD. */
+const HEADER = TOUCH + SPACE.medium;
+/** Wide enough for a picture that can be looked at together. */
+const WIDEST = 700;
+const WALK = { do: 'walk' } as const;
+
+export interface PosterOnWallProps {
+  event: EventDef;
+  /** Without it the festival has not begun yet. */
+  poster?: PosterOf;
+  /** All festivals of today, when there is more than one. */
+  several: readonly EventDef[];
+  onTurn: (id: string) => void;
+}
+
+/** One poster on its wall: the way back above it, the next step below it, and between them it can be pulled up and down. */
+export function PosterOnWall({ event, poster, several, onTurn }: PosterOnWallProps) {
+  const t = useText();
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const room = useRoom();
+  const realm = useGame((g) => g.content.realmById.get(g.player.realm) ?? g.content.realms[0]!).theme;
+  const look = useMemo(() => coloursOf(event, realm), [event, realm]);
+  const theme = useMemo(() => realmColours(look), [look]);
+  const print = useMemo(() => printFor(event, look), [event, look]);
+  const { inks } = print;
+
+  const guide = useGuide();
+  const { show } = guide;
+  const { above, below, scrolls } = useEdges();
+  /** Whoever has touched a task wants to see it, until a present changes the path. */
+  const [wish, setWish] = useState<string | null>(null);
+  const { fetched, fetch } = useFetching(() => void show(eyesOn(event.id)));
+  const open = fetched ?? wish;
+  const chosen = poster ? (poster.tasks.find(({ quest }) => quest.id === open) ?? cardOf(poster)) : null;
+  const step = poster ? stepOf(poster, chosen?.quest.id) : WALK;
+  const collect = (id: string): void => {
+    setWish(null);
+    fetch(id);
+    void show(CARD);
+  };
+  const choose = (id: string): void => {
+    setWish(id);
+    void show(CARD);
+  };
+  const { arrived, rolled, onUnrolled } = useWelcome({
+    event,
+    poster,
+    tints: [inks.key, inks.second, inks.third, look.accent, look.sky[1]],
+    waits: step.do === 'fetch',
+    onWaits: () => void show(CARD),
+  });
+
+  const top = insets.top + room.top + HEADER;
+  useNotesBelow(room.top + HEADER);
+  const [footer, setFooter] = useState(room.bottom + TOUCH_BIG + SPACE.normal);
+  const sheet = Math.min(width - 2 * (width < 360 ? 6 : 10), WIDEST);
+  const sides = (width - sheet) / 2;
+  const skyAt = (y: number): string => mix(look.sky[0], look.sky[1], y / height);
+
+  return (
+    <ThemeProvider realm={theme}>
+      <Wall sky={look.sky} inks={inks}>
+        <View style={[styles.header, { top: insets.top + room.top + SPACE.tiny }]} pointerEvents="box-none">
+          <IconButton
+            icon="sign-back"
+            label={t('common.button.back')}
+            feeling="back"
+            onPress={() => nav.back()}
+            testID="back"
+          />
+          <View style={styles.several} pointerEvents="box-none">
+            {several.map(({ id, name, theme: { icon } }) => (
+              <IconButton
+                key={id}
+                icon={iconOr(icon, 'sun')}
+                label={name}
+                held={id === event.id}
+                {...(id === event.id ? { colour: look.accent } : {})}
+                onPress={() => onTurn(id)}
+                testID={`turn-${id}`}
+              />
+            ))}
+          </View>
+        </View>
+        <View ref={guide.window} collapsable={false} style={[styles.window, { marginTop: top }]}>
+          <ScrollView
+            ref={guide.list}
+            {...scrolls}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={[styles.content, { paddingHorizontal: sides }]}
+            testID="poster"
+          >
+            <View ref={guide.content} collapsable={false}>
+              <Unrolled rolled={rolled} window={arrived ? height - top - footer : 0} onOpen={onUnrolled}>
+                <Poster
+                  event={event}
+                  print={print}
+                  accent={look.accent}
+                  sky={look.sky[1]}
+                  width={sheet}
+                  {...(poster ? { poster } : {})}
+                  chosen={chosen}
+                  busy={fetched !== null}
+                  onChoose={choose}
+                  onFetch={collect}
+                  place={guide.card}
+                />
+              </Unrolled>
+            </View>
+          </ScrollView>
+          <SoftEdges above={above} inset={sides} paper={skyAt(top)} />
+          <SoftEdges below={below} inset={sides} paper={skyAt(height - footer)} />
+        </View>
+        <View
+          style={[styles.footer, { paddingBottom: room.bottom + SPACE.normal }]}
+          onLayout={({ nativeEvent }) => setFooter(Math.ceil(nativeEvent.layout.height))}
+        >
+          <NextStep step={step} busy={fetched !== null} onFetch={collect} />
+        </View>
+      </Wall>
+    </ThemeProvider>
+  );
+}
+
+/** What wants to be seen by itself after a present: the next one, or the open gate. In a timer the state of the last drawing is too old. */
+function eyesOn(id: string): string | undefined {
+  const { player, content } = useGame.getState();
+  const poster = postersOf(player, content).now.find(({ event }) => event.id === id);
+  if (!poster) return undefined;
+  if (stepOf(poster).do === 'fetch') return CARD;
+  return allFetched(poster) ? (poster.legend ? GATE_PLACE : CARD) : undefined;
+}
+
+const styles = StyleSheet.create({
+  window: { flex: 1 },
+  content: { paddingTop: SPACE.small, paddingBottom: SPACE.large },
+  footer: {
+    width: '100%',
+    maxWidth: READING_WIDTH + 2 * SPACE.normal,
+    alignSelf: 'center',
+    paddingHorizontal: SPACE.normal,
+    paddingTop: SPACE.small,
+  },
+  // first for whoever listens, and in front of everything
+  header: {
+    position: 'absolute',
+    zIndex: 1,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: SPACE.medium,
+  },
+  several: { flexDirection: 'row', gap: SPACE.small },
+});

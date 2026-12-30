@@ -93,3 +93,21 @@ export async function seen(id: string, ...phones: Phone[]): Promise<TradeInfo> {
 
 export const statusOf = async (id: string, ...phones: Phone[]): Promise<TradeInfo['status']> =>
   (await seen(id, ...phones)).status;
+
+/** Where the two are now. Both have moved or both are at home: everything between is a mistake. */
+export async function whereAre({ give, get }: Shown, from: Phone, to: Phone): Promise<'moved' | 'at home'> {
+  const [one, two] = [give in (await creaturesOf(from)), get in (await creaturesOf(to))];
+  if (one !== two) throw new Error(`Only ${one ? get : give} has moved`);
+  return one ? 'at home' : 'moved';
+}
+
+/** Everybody who lives with these players, as a child would describe them. Trades move them about, and nothing else. */
+export async function census(world: World, ...phones: Phone[]): Promise<string[]> {
+  const rows = await world.db.query<{ creatures: Record<string, Creature> }>(
+    "SELECT state -> 'creatures' AS creatures FROM players WHERE id = ANY($1::UUID[])",
+    [phones.map((phone) => phone.id)],
+  );
+  const all = rows.flatMap(({ creatures }) => Object.entries(creatures));
+  if (new Set(all.map(([uid]) => uid)).size !== all.length) throw new Error('Somebody is there twice');
+  return all.map(([, c]) => `${c.speciesId}, ${c.size}, ${c.prismatic ? 'shimmering' : 'plain'}`).sort();
+}
