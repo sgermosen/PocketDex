@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: S
 area: app
-status: open
+status: taken
+since: 2026-12-30 10:07
+by: 2026-12-30-a
 needs: [T-068]
 files: [apps/mobile/src/state/game/store.ts, apps/mobile/src/state/game/queue.ts, apps/mobile/src/services/shared/clock.ts, apps/mobile/test/game-sync.test.ts]
 verify: npx vitest run --project mobile game-sync game-players
