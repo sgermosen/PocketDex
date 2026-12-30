@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-30 10:25
+by: 2026-12-30-a
 needs: []
 files: [packages/globe/src/models/props.ts, packages/globe/src/models/scatter.ts, packages/globe/src/models/palette.ts, packages/globe/src/models/pattern.ts (new), packages/globe/src/models/layers.ts, packages/globe/src/models/plants.ts, packages/globe/src/models/garden.ts, packages/globe/src/map/meadow.ts, packages/globe/test/models.test.ts, packages/globe/test/look.test.ts, packages/globe/test/pattern.test.ts (new), packages/core/src/content-types.ts, packages/content/src/validate.ts, packages/content/src/realms/*.ts, apps/mobile/src/stage/look/moods.ts, docs/guides/ADD_A_GLOBE.md]
 verify: npx vitest run --project globe && npm run content:check
@@ -51,3 +53,6 @@ About 85 % of the picture is one plain peach. It is the screen in which a family
 - [ ] Each of the eight globes has a ground of its own, chosen by one line of its theme; the limits of triangles in `models.test.ts` are the same as before
 - [ ] The same scene in the real apps: `npm run look -- phone -g "globe"` and `npm run look -- iphone -g "globe-walk"`
 - [ ] The pictures of a meeting and of a Cheer-Off in Cozy Hollow are not worse than before
+
+## Where it stands
+Just started.
