@@ -167,7 +167,7 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 | R10 | `colorWriteMask` in `src/stage/look/materials.ts` and `sprite-materials.ts` |
 | R11 | Android draws the camera into a surface that a copy of the view may leave black. The engine has its own way: `sceneNavigator.takeScreenshot(name, false)` in `src/stage/picture.native.ts`, never `true`, which would save it at once |
 | H1 | The shadow first: `shadowMap` in `src/stage/quality.ts` |
-| S2 | A card as tall as the phone, without its words: `LikeTheBrowser` in `src/Root.tsx`. The same for any button that is much too tall |
+| S2 | A card as tall as the phone, without its words: `Layout` in `src/ui/controls/Toy.tsx`. The same for any button that is much too tall |
 | S3 | `src/ui/keyboard-room.ts` and `src/ui/keyboard.ts` |
 | V1 | `src/stage/look/sprite-materials.ts` for sheets. Holes: the simulator of iPhones leaves out large triangles that reach far beyond the picture, one piece of the sky or every other one of the ground of the globe ([T-224](../../tasks/T-224-see-every-scene-in-the-real-iphone-app.md)). A real graphics chip cuts them. If it does not: `SKY_RADIUS` in `src/stage/look/Weather.tsx`, the walls of the attic and the ground of the globe need smaller pieces |
 | V9 | `src/ui/surfaces/FirstMoments.tsx`: a gesture on Android looks for its goal without asking what lies above it |

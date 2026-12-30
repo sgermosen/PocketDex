@@ -122,6 +122,7 @@ test('first an account, then an opened letter, then the question who plays', asy
   await lookAway(game);
   await isSeen(game, 'Who will play on the other phone?');
   await expect(at(game, 'pairing-child')).toHaveCount(0);
+  await notesAreGone(game);
   await game.picture('who-first', { also: ['small', 'tablet'] });
 });
 
@@ -559,6 +560,7 @@ test('two people with weak eyes find each other: the largest letters and big but
   await openLetter(mum, email);
   await touch(mum, 'pairing-opened');
   await isSeen(mum, 'Who will play on the other phone?');
+  await notesAreGone(mum);
   await fits(mum, 'who plays');
   await mum.picture('large-who', { languages: ['es'] });
   await touch(mum, 'pairing-add');

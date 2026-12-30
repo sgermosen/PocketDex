@@ -78,7 +78,7 @@ const question: Paint = (x, y) => {
   const card = inside(4, 30, 96, 186, PAPER)(x, y);
   return card === PAPER && y > 100 && y < 165 && x % 31 > 5 && y % 17 > 3 ? [255, 253, 246] : card;
 };
-/** As the first real phone drew it: laid out by habits that no browser has (apps/mobile/src/Root.tsx). */
+/** As the first real phone drew it: laid out by a habit that no browser has (apps/mobile/src/ui/controls/Toy.tsx). */
 const squeezed: Paint = (x, y) => {
   const card = inside(4, 4, 96, 212, PAPER)(x, y);
   return card === PAPER && y > 35 && y < 94 && x % 31 > 5 && y % 17 > 3 ? [255, 253, 246] : card;

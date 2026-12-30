@@ -310,6 +310,17 @@ describe('web pages', () => {
     expect([leave.title(), leave.hasForm()]).toEqual([LINK_TEXTS.en.leave.sent.title, false]);
   });
 
+  it('count the letters of a new password: a browser does that only for those that somebody types', async () => {
+    const token = 's'.repeat(43);
+    const { wrong, title, done } = LINK_TEXTS.en.reset;
+    const page = await openPage(await script(), { kind: 'reset', hash: `#${token}` });
+    await page.type('short');
+    expect([page.title(), page.problem(), page.sent]).toEqual([title, wrong, []]);
+    await page.type('seven sleepy umbrellas');
+    expect(page.sent).toEqual([{ path: '/v1/auth/reset', body: { token, password: 'seven sleepy umbrellas' } }]);
+    expect([page.title(), page.problem()]).toEqual([done.title, '']);
+  });
+
   it('of the console are served under /admin/', async () => {
     const page = await world.app.inject('/admin/');
     expect(page.payload).toContain('Console');

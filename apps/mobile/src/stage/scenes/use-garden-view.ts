@@ -6,14 +6,14 @@ import type { Limits } from '../camera/rig.ts';
 import { rig } from '../camera/rig.ts';
 import type { Shot } from '../camera/shots.ts';
 import { loop } from '../loop.ts';
-import type { V3 } from '../math.ts';
 import type { Garden } from './garden-places.ts';
 import { away, POT } from './garden-places.ts';
 import type { Obstacle, Size } from './garden-view.ts';
 import { BLOOM, CLOSE_SHARE, closeUp, FACE, FOV, freeView, wholeGarden } from './garden-view.ts';
 import { useFit, useFrameSize, useShot } from './use-shot.ts';
 
-const WIDE: Limits = { yaw: 60, pitch: [10, 50], zoom: [0.35, 1.15] };
+/** The buttons of the screen lie below the pots: whoever has looked around gets the picture back in which they fit. */
+const WIDE: Limits = { yaw: 60, pitch: [10, 50], zoom: [0.35, 1.15], returns: true };
 const NEAR: Limits = { yaw: 45, pitch: [6, 45], zoom: [0.7, 1.8] };
 const POT_PITCH = 18;
 
@@ -37,7 +37,8 @@ export function useGardenView(
   const { tall, wide } = size ?? BLOOM;
   const { width, height } = closeUp({ tall, wide });
   const near = useFit(width, height, FOV, CLOSE_SHARE);
-  const [friend, setFriend] = useState<{ uid: string; target: V3; yaw: number; pitch: number } | null>(null);
+  /** Stays until the view of the next friend is known: between two friends the camera must not start for the whole meadow. */
+  const [friend, setFriend] = useState<Shot | null>(null);
 
   useEffect(() => {
     if (!uid) return setFriend(null);
@@ -51,18 +52,17 @@ export function useGardenView(
       last = place;
       const raised = garden.pots.some((at) => away(at, { x, z }) < 0.2) ? POT.earth : 0;
       const view = freeView({ x, z }, { tall, wide }, others(uid), near, screen, margins);
-      setFriend({ uid, target: [x, tall * FACE + raised, z], ...view });
+      setFriend({ target: [x, tall * FACE + raised, z], ...view, distance: near, fov: FOV });
     });
   }, [uid, garden, others, tall, wide, near, screen, margins]);
 
   const at = garden.pots[pot];
   const shot: Shot = at
     ? { target: [at.x, 0.5, at.z], yaw: 0, pitch: POT_PITCH, distance: near, fov: FOV }
-    : friend && friend.uid === uid
-      ? { target: friend.target, yaw: friend.yaw, pitch: friend.pitch, distance: near, fov: FOV }
-      : whole;
+    : (uid && friend) || whole;
   useShot(shot, WIDE);
   const close = at !== undefined || uid !== null;
-  useEffect(() => rig.allow(close ? NEAR : WIDE), [close]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: everybody is seen from a side of their own, not from where a finger has turned the last picture
+  useEffect(() => rig.allow(close ? NEAR : WIDE), [close, focus]);
   return shot.distance;
 }

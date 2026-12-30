@@ -144,6 +144,8 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
       ) : null}
       <OnStage
         scene={picture}
+        // once it has found its way out, its name stands on a ribbon, and that is a heading already
+        {...(beat === 'colours' || beat === 'card' ? {} : { spoken: t('shell.story.misted') })}
         under={
           // the card needs the whole height, and there is nothing left that could wait
           beat === 'card' && !camera.open ? null : (

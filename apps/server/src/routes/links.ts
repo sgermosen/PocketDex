@@ -212,17 +212,20 @@ const pages = {
   },
 };
 
+const field = form?.querySelector('input');
+/** In the words of the page, not of the browser. */
+const isWrong = (event) => { event.preventDefault(); problem.textContent = words[kind].wrong; field.focus(); };
 if (form) {
-  const field = form.querySelector('input');
   form.querySelector('label').textContent = words[kind].label;
   form.querySelector('button').textContent = words[kind].button;
-  // in the words of the page, not of the browser
-  field.addEventListener('invalid', (event) => { event.preventDefault(); problem.textContent = words[kind].wrong; field.focus(); });
+  field.addEventListener('invalid', isWrong);
 }
 const typed = pages[kind](words[kind]);
 form?.addEventListener('submit', (event) => {
+  // a browser counts the letters that somebody types, but not those of a password manager
+  if (field.value.length < field.minLength) return isWrong(event);
   event.preventDefault();
-  if (!waiting) typed(form.querySelector('input').value);
+  if (!waiting) typed(field.value);
 });
 `;
 

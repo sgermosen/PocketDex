@@ -6,7 +6,7 @@ import { IconButton, SPACE, Speaker, useCrowded, useText } from '../../ui/index.
 const FACE = 56;
 /** On a narrower phone the bubble beside a face and a button would be a column of single words. */
 const NARROW = 360;
-/** Letters. Two short lines fit beside the face everywhere. */
+/** Letters of the usual size. Two short lines fit beside the face everywhere. */
 const LONG = 48;
 /** Share of the screen that very large letters may take. The rest belongs to what they talk about, and a finger pulls them. */
 const MOST = 0.4;
@@ -34,9 +34,10 @@ export interface TalkProps extends SpeakerProps {
 
 /** Somebody talks at the upper edge, and beside it is the way back. */
 export function Talk({ back = true, beside, ...speaker }: TalkProps) {
-  const { width, height } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const crowded = useCrowded();
-  if (crowded || (width < NARROW && back && speaker.text.length > LONG))
+  // a larger letter needs more room in both directions
+  if (crowded || (width < NARROW && back && speaker.text.length * fontScale ** 2 > LONG))
     return (
       <View style={crowded && { maxHeight: Math.round(height * MOST) }}>
         <Speaker

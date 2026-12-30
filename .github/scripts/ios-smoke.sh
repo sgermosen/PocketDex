@@ -70,5 +70,5 @@ if grep "Stumble " smoke/game.txt smoke/console.txt; then echo "--- the app show
 if grep -q "Unknown Material Name" smoke/game.txt smoke/console.txt; then echo "--- a view asked for a material that the engine did not know yet"; exit 1; fi
 is_a_page 3-later || { echo "--- the app never got further than its opening"; exit 1; }
 [ "$opened" = yes ] || { echo "--- the app does not open its own links: scheme in apps/mobile/app.config.ts"; exit 1; }
-[ "$asked" != badly ] || { echo "--- the app lays out by the habits of the phone and squeezes its questions: LikeTheBrowser in apps/mobile/src/Root.tsx"; exit 1; }
+[ "$asked" != badly ] || { echo "--- a button takes all the room there is and squeezes the question: Layout in apps/mobile/src/ui/controls/Toy.tsx"; exit 1; }
 [ "$asked" = yes ] || { echo "--- an invitation came in and no grown-up was asked: useInvitations in apps/mobile/src/nav/Screens.tsx"; exit 1; }

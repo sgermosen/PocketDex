@@ -111,7 +111,8 @@ All four were the tests, and are repaired: the first one said hello on the globe
 `e2e/support/meet.ts` waits now); `playTo` takes a charm that never leads to a slip; every waiting time of this file is multiplied with `PATIENCE`, and the pictures with the 3D engine need seconds now instead of minutes (see the decisions).
 
 ## Where it stands
-**Found by `everybody` (T-104, 30 December):** `encounter`: a screen reader finds no heading (en, es). `OnStage` takes `spoken="..."` now, for screens whose picture is their title; without `OnStage` use `<SpokenTitle>`. With letters of 2.0 on 320 x 568 *Curioso* was cut on its card (repaired in `ui/text/shrink.ts`); the rest can be read.
+**Found by `everybody` (T-104, 30 December), and repaired (07:14 UTC):** a screen reader found no heading here. It is "Somebody in the Mist" now, until the name stands on its ribbon (`spoken` of `OnStage`), and the line is gone from
+`WAITS` in `e2e/everybody.spec.ts`. With letters of 2.0 on 320 x 568 *Curioso* was cut on its card (repaired in `ui/text/shrink.ts`).
 
 **Works:** the whole meeting can be played from the Mist to the card, with and without the 3D picture, and the globe opens it by itself. `src/meet/` with all its pieces (the welcome uses them too), all texts in both languages,
 unit tests for `beats.ts`, `tracing.ts` and `pane.ts` with the real rules, `e2e/support/meet.ts` (`drawLine`, `drawRibbon`, `drawDuet`, `stopTime`, `goOn`). In the browser were played and looked at: a new friend, a face that does not fit,
@@ -125,7 +126,12 @@ The meeting waits while somebody walks on (`StandStill.tsx`), G24 is written int
 A second touch of the same finger decides nothing (`FirstMoments` in `Meeting.tsx`, `Treats.tsx`, `FriendCard.tsx` and `meet/RibbonBoard.tsx`); the tests touch twice at those places (`twice` in `e2e/encounter.spec.ts`). Played without
 the first moments, the same touches used up the guess with a wrong face, took "Draw together" back, and closed the card at once.
 
-**Next step:** somebody who has not built it plays it (it is an `opus` task). All tests of `e2e/encounter.spec.ts` have passed since the last change (06:15 UTC), and their pictures were looked at in both languages.
+**Known fault next door (T-034):** when the window gets smaller in the middle of the lullaby (a phone that is folded), the cradle has a negative size for one frame, and the browser complains `<svg> attribute width: A negative value is not
+valid. ("-74")`. `games/room.ts:42` takes the lower edge from the new window while height and origin are still those of the old box, so in `games/nursery.ts:39` there is less than no room. The test asks "Shall it wait here for you?" on the
+small phone at the charms, where no game runs, and over the game only on the usual one.
+
+**Next step:** all tests of `e2e/encounter.spec.ts` are being played once more (07:15 UTC), because T-098 has built its door into `Meeting.tsx`, `TopRow.tsx` and `use-later.ts` since the last whole round (06:18 UTC, all green). Then
+somebody who has not built it plays it (it is an `opus` task).
 
 **`npm run check`, 05:32 UTC:** nothing of this task is red. Red were unfinished tasks of others: T-117 (`apps/server/src/cli/maps.ts` with its tests, `tools/test/maps-alarm.test.ts`, `packs-alarm.test.ts`), T-071 (`e2e/place-globe.spec.ts`),
 T-053 (`check-privacy`: a function of `features/festival/use-fetching.ts` is called `fetch`), T-041 and T-045 (`Date.now()` in `CreatureScreen.tsx` and `WardrobeScreen.tsx`), T-104 (lint in `flashes.test.ts`), T-233 (lint in `assemble.ts`).

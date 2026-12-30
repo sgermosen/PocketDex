@@ -143,6 +143,9 @@ test('a new friend, from the Mist to the page in the album', async ({ game }) =>
   await meet(game, { stopped: true });
   await game.do((g) => g.give([{ type: 'item', id: 'popcorn', qty: 2 }]));
   await expect(game.text('Somebody is in there.')).toBeVisible();
+  // whoever only hears the screen asks for its heading first
+  const heading = (name: string) => game.page.getByRole('heading', { name, exact: true });
+  await expect(heading('Somebody in the Mist')).toHaveCount(1);
   await game.picture('meet', { also: ['small'] });
 
   // a second touch comes when a face lies there already, and that is not an answer
@@ -193,6 +196,8 @@ test('a new friend, from the Mist to the page in the album', async ({ game }) =>
   await goOn(game);
 
   await expect(game.text('A new page in your album')).toBeVisible();
+  await expect(heading('Snoozle')).toHaveCount(1);
+  await expect(heading('Somebody in the Mist')).toHaveCount(0);
   await game.picture('card', { also: ['small', 'tablet'] });
   expect(await liesOn(below, part(game, 'encounter-go-on'))).toBe(true);
   await game.tap('We talked about it');
