@@ -85,3 +85,7 @@ After this task every Brumigo of Cozy Hollow, the globe that everybody sees firs
 - **Browser, 11:35 UTC:** all 20 of `encounter` and all 13 of `album` are green. `album` was red once before (the two tests with quick fingers) on a crowded machine. In `room` two are red that belong to T-098: `e2e/room.spec.ts:644` (the name on the card is 25 points high on the small phone in Spanish) and `:742` (the first friend of the photo panel is outside the picture)
 
 **Look here first when you play it:** a whole meeting with a little one on the smallest phone in Spanish; whether a buddy of the own element feels right, because it helps as well.
+
+**Seen by the lead (11:47 UTC), for the second pair of eyes:** the last reader compared all 368 sentences as one list, and 37 others were written anew. These forty were left to you, because they were not finished then: they begin alike too often. In Spanish seven begin with *Con*, four with *Una*, three with *No*; in English six with *It*, four with *Nobody*, three with *For* and three with *With*.
+Somebody who opens one page after the other hears that. Turn some of them round until no beginning comes more than twice in a language, without losing a joke, and never above 60 letters. `packages/content/test/never-again.test.ts` holds what a sentence must not say.
+
