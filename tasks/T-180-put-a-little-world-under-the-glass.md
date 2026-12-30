@@ -49,7 +49,7 @@ door to the edge, two or three things that exist only in this globe. A child wan
 - [ ] Somebody who did not build it has looked at the pictures
 
 **Seen from outside** (2026-12-30-a, T-280, 11:55 UTC). Two things in files of yours, found while the ground of the globes was built, nothing changed there:
-- `Piece` in `stage/globe/MapLayer.tsx` shows the old and the new version of a square of the map together until the new one is ready. Both lie at the same height, so grass and water flicker in stripes for that moment (seen once in `globe-water` on a slow machine, gone in the next run). The old one could stay a few centimetres lower as soon as
+- `Piece` in `stage/globe/MapLayer.tsx` shows the old and the new version of a square of the map together until the new one is ready. Both lie at the same height, so grass and water would flicker in stripes for that moment. Such stripes stand in `globe-water` of two of three runs on GitHub (11:09 and 11:50 UTC). The model itself is clean when it is drawn alone, and a run here with four pictures within two minutes had none, only simple squares that were replaced after the first picture. So the cause is concluded, not seen. The old one could stay a few centimetres lower as soon as
   a new one is on its way. With a quilt it happens a little more often: its thread is sewn only within 75 m, so a close square is drawn again after about 50 m
 - `stroll` in `e2e/stage.spec.ts` sets a scene that does not know the panels, so the keeper stands behind the card in `globe-walk.en.png`. `g.nav.reset('globe')`, as `goForAWalk` in `debug/parade.ts` does it, shows what a child sees
 

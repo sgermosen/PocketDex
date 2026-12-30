@@ -2,10 +2,10 @@
  * Steps from the phone's own step counter. It keeps counting while the screen is off, so steps in the pocket arrive
  * together when the app comes back. Phones without a counter use the accelerometer, only while the app is open.
  */
-import { Accelerometer, Pedometer } from 'expo-sensors';
-import { Platform } from 'react-native';
+import { Pedometer } from 'expo-sensors';
 import type { Permission, StepService } from '../../contracts/services.ts';
 import { AccelerationSteps, StepMeter } from '../shared/step-meter.ts';
+import { feelsPushes, onPush } from './motion.ts';
 import { permissionOnTouch } from './permission.ts';
 
 let counter: Promise<boolean> | null = null;
@@ -16,7 +16,7 @@ const hasCounter = (): Promise<boolean> => {
 
 async function status(ask: boolean): Promise<Permission> {
   // no counter: the accelerometer needs no permission
-  if (!(await hasCounter())) return (await Accelerometer.isAvailableAsync()) ? 'granted' : 'unavailable';
+  if (!(await hasCounter())) return (await feelsPushes()) ? 'granted' : 'unavailable';
   return permissionOnTouch(ask ? await Pedometer.requestPermissionsAsync() : await Pedometer.getPermissionsAsync());
 }
 
@@ -26,21 +26,9 @@ function watchCounter(tell: (steps: number) => void): () => void {
   return () => subscription.remove();
 }
 
-/**
- * Android's part of the library leaves out every push that is handed over too soon after the one before. A phone that is busy drawing hands over a
- * whole second at once, so all but the first of it would be lost. It listens only five times in a second there (no HIGH_SAMPLING_RATE_SENSORS), so
- * nothing has to be left out.
- */
-const EVERY_MS = Platform.OS === 'android' ? -1 : 40;
-
-function watchAcceleration(tell: (steps: number) => void): () => void {
+function watchPushes(tell: (steps: number) => void): () => void {
   const steps = new AccelerationSteps();
-  Accelerometer.setUpdateInterval(EVERY_MS);
-  // The clock of the sensor, not ours: while the phone draws, a second of walking arrives in one bunch, and two steps in the same moment are shaking.
-  const subscription = Accelerometer.addListener(({ x, y, z, timestamp }) =>
-    tell(steps.push(x, y, z, timestamp * 1000)),
-  );
-  return () => subscription.remove();
+  return onPush((size, t) => tell(steps.push(0, 0, size, t)));
 }
 
 export const steps: StepService = {
@@ -54,7 +42,7 @@ export const steps: StepService = {
     };
     hasCounter()
       .then((available) => {
-        if (!stopped) stop = available ? watchCounter(tell) : watchAcceleration(tell);
+        if (!stopped) stop = available ? watchCounter(tell) : watchPushes(tell);
       })
       .catch(() => console.warn('Counting steps did not start'));
     return () => {
