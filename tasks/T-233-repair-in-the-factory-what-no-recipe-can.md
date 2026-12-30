@@ -311,7 +311,13 @@ To put it in: `sed -n '/^```diff$/,/^```$/p' tasks/T-233-*.md | sed '1d;$d' | pa
 ```
 
 ## Where it stands
-Just started.
+**14:50 UTC, 30 December: reading is done, no line of the program is changed yet.** The first builder was stopped at 05:32 by a mistake in our own set-up, not by the task. What it had found out:
+
+- `files` names the whole package and all recipes: a word like `"meant"` touches the names, the types, the check, the preview and the recipes.
+- On the machine of 2026-12-29-a the program and all recipes as they were at 05:30 are kept in `/tmp/claude-0/s/282883215684/scratchpad/lanes/T-233/before-repo`, pictures and numbers of "before" in `.../T-233/before`. `sheet.mts` there draws the same sheet with the old and the new program.
+
+**The plan, in this order:** outline `arch`, closed `row`, baked shadow (forms) → brows, one eye alone, wink, `whistle`, shade, white of large eyes, the faces of the clips (faces) → greeting, `float`, nobody below the ground (movement) → the check looks at movements, sharpness, quality, boats, and understands `meant` →
+all warnings with pictures → both READMEs, T-166 → all sheets again.
 
 **Seen from outside** (2026-12-30-a, T-279, 10:38 UTC): 14 Brumigos of Cozy Hollow have another feeling since today, and it is built into their `misted` clip: blanketeer, cushtellan, pairadise, cocoamoose, duvetta, creakle, boogentle, stackaroo, pillowallop, sewprise, lampadour, ouchitect, bedgehog, midnibble. Your next build of all
 models takes it along by itself. If your machine has built them for the last time before that, `npm run build -w @game/creature-factory -- --only=<these> --kind=creatures` takes 20 seconds.

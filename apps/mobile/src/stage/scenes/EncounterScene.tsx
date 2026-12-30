@@ -46,6 +46,7 @@ export function EncounterScene({ scene }: { scene: Extract<StageScene, { kind: '
         <EncounterCast
           creature={creature}
           mist={mist}
+          painted={painted}
           {...(charm ? { charm } : {})}
           height={height}
           speed={1.15}

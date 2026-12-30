@@ -20,6 +20,16 @@ const warnings = (patch: Partial<LiveConfig>): string[] => say(check(patch).warn
 
 const itemWith = (effect: string): string => first(rawContent.items, (i) => i.effect.type === effect).id;
 const someone = first(rawContent.species, (s) => !s.eventId && s.rarity !== 'legendary').id;
+const treat = itemWith('treat');
+
+const isLook = (g: Grant): g is Extract<Grant, { type: 'cosmetic' }> => g.type === 'cosmetic';
+const looksFor = (currency: 'buttons' | 'real') =>
+  rawContent.offers.filter((o) => o.price.currency === currency).flatMap((o) => o.grants.filter(isLook));
+const look = looksFor('buttons')[0]!;
+const paidLook = looksFor('real')[0]!;
+
+const { items, amount } = BALANCE.support;
+const TOO_MUCH = `more than one person may give alone: at most ${items} items and looks, and ${amount} each of buttons, thread, Light and experience`;
 
 describe('what is shipped', () => {
   it('may be published again as a change, every festival and every offer of it', () => {
@@ -50,13 +60,14 @@ describe('what is shipped', () => {
 
 describe('an offer', () => {
   /** Nothing in it is missing somewhere else when a test takes it out. */
-  const forButtons = first(
+  const basket = first(
     rawContent.offers,
-    (o) => o.price.currency === 'buttons' && o.grants.every((g) => g.type === 'item'),
+    (o) => o.price.currency === 'buttons' && !o.dailyCap && o.grants.every((g) => g.type === 'item'),
   );
+  /** What is not as shipped needs a limit. */
+  const forButtons = { ...basket, dailyCap: 1 };
   const forMoney = first(rawContent.offers, (o) => o.price.currency === 'real' && !o.shortcut);
   const shortcut = first(rawContent.offers, (o) => o.price.currency === 'real' && !!o.shortcut);
-  const look = first(forMoney.grants, (g) => g.type === 'cosmetic');
   const offer = (from: OfferDef, patch: Partial<OfferDef>) => ({ offers: [{ ...from, ...patch }] });
   const at = (o: OfferDef): string => `offer ${o.id}: `;
 
@@ -73,26 +84,102 @@ describe('an offer', () => {
     expect(errors(offer(forButtons, { grants: [...forButtons.grants, grant] }))).toHaveLength(1);
   });
 
-  it('for buttons may give a look, a dream pot, and things that are simply counted', () => {
-    const grants: Grant[] = [
-      { type: 'cosmetic', id: look.type === 'cosmetic' ? look.id : '' },
-      { type: 'pot' },
-      { type: 'item', id: itemWith('treat'), qty: BALANCE.support.items },
-      { type: 'thread', amount: BALANCE.support.amount },
-    ];
+  it('for buttons may give looks and things that are simply counted', () => {
+    const grants: Grant[] = [look, { type: 'item', id: treat, qty: items - 1 }, { type: 'thread', amount }];
     expect(errors(offer(forButtons, { grants }))).toEqual([]);
   });
 
+  it('for buttons never gives a look that families pay for', () => {
+    expect(errors(offer(forButtons, { grants: [paidLook] }))).toEqual([
+      `${at(forButtons)}gives "${paidLook.id}" for buttons, which is sold for money`,
+    ]);
+  });
+
+  it('for buttons needs a limit: a small present that somebody takes sixty times is a large one', () => {
+    const message = `${at(basket)}can be bought so often that it gives on one day ${TOO_MUCH}`;
+    const three: Grant = { type: 'item', id: treat, qty: 3 };
+    const half: Grant = { type: 'thread', amount: amount / 2 };
+    const refused = (grant: Grant, limits: Pick<OfferDef, 'dailyCap' | 'lifetimeCap'>): string[] =>
+      errors(offer(basket, { price: { currency: 'buttons', amount: 1 }, grants: [grant], ...limits }));
+    for (const grant of [three, half, { ...three, qty: 1 }]) expect(refused(grant, {})).toEqual([message]);
+    expect(refused(three, { dailyCap: 3 })).toEqual([]);
+    expect(refused(three, { dailyCap: 4 })).toEqual([message]);
+    expect(refused(half, { dailyCap: 2 })).toEqual([]);
+    expect(refused(half, { dailyCap: 3 })).toEqual([message]);
+    // the one for good is enough as well
+    expect(refused(three, { lifetimeCap: 3 })).toEqual([]);
+    expect(refused(three, { lifetimeCap: 4 })).toEqual([message]);
+    expect(refused(three, { dailyCap: 100, lifetimeCap: 3 })).toEqual([]);
+    expect(refused(three, { dailyCap: 3, lifetimeCap: 100 })).toEqual([]);
+    // nobody can buy a look twice
+    expect(refused(look, {})).toEqual([]);
+  });
+
+  it('for buttons keeps its shipped limit as long as nobody gets more for less', () => {
+    const cost = basket.price.currency === 'buttons' ? basket.price.amount : 0;
+    const price = (n: number) => ({ price: { currency: 'buttons', amount: n } }) as const;
+    for (const patch of [{}, { name: 'Basket of the week' }, price(cost), price(cost + 1), { dailyCap: 3 }])
+      expect(errors(offer(basket, patch))).toEqual([]);
+    const message = `${at(basket)}can be bought so often that it gives on one day ${TOO_MUCH}`;
+    const more: Grant[] = [...basket.grants, { type: 'item', id: treat, qty: 1 }];
+    for (const patch of [price(cost - 1), { grants: more }, { grants: basket.grants.slice(1) }])
+      expect(errors(offer(basket, patch))).toEqual([message]);
+
+    const jar = first(
+      rawContent.offers,
+      (o) => o.price.currency === 'buttons' && !!o.dailyCap && o.grants.length === 1,
+    );
+    expect(errors(offer(jar, { dailyCap: jar.dailyCap! - 1 }))).toEqual([]);
+    expect(errors(offer(jar, { dailyCap: items }))).toEqual([]);
+    for (const dailyCap of [items + 1, undefined])
+      expect(errors(offer(jar, { dailyCap }))).toEqual([
+        `${at(jar)}can be bought so often that it gives on one day ${TOO_MUCH}`,
+      ]);
+  });
+
+  it('sells a dream pot on the shipped terms only: one too many turns into buttons', () => {
+    const pot = first(rawContent.offers, (o) => o.grants.some((g) => g.type === 'pot'));
+    const cost = pot.price.currency === 'buttons' ? pot.price.amount : 0;
+    const price = (n: number) => ({ price: { currency: 'buttons', amount: n } }) as const;
+    expect(errors(offer(pot, { name: 'A pot for spring', ...price(cost + 1) }))).toEqual([]);
+    const message =
+      'gives a dream pot on other terms than the shipped offers: for something that large, two people of the team have to agree';
+    const easier: Array<Partial<OfferDef>> = [
+      price(cost - 1),
+      { lifetimeCap: undefined },
+      { lifetimeCap: 2 },
+      { grants: [...pot.grants, look] },
+      { id: 'one-more-pot' },
+    ];
+    for (const patch of easier) expect(errors(offer(pot, patch))).toEqual([at({ ...pot, ...patch }) + message]);
+  });
+
+  it('never comes with so many others that they are a large present together', () => {
+    const small = (id: string, qty: number): OfferDef => ({
+      ...forButtons,
+      id,
+      grants: [{ type: 'item', id: treat, qty }],
+    });
+    const shipped = rawContent.offers.filter((o) => o.price.currency === 'buttons');
+    const most = [small('one', items / 2), small('two', items / 2)];
+    // what is shipped takes no room
+    expect(errors({ offers: [...shipped, ...most] })).toEqual([]);
+    expect(errors({ offers: [...most, small('three', 1)] })).toEqual([
+      `new offers for buttons: give together on one day ${TOO_MUCH}`,
+    ]);
+    // one that is refused already is not the fault of the others
+    expect(errors({ offers: [...most, small('three', items + 1)] })).toEqual([`offer three: gives ${TOO_MUCH}`]);
+  });
+
   it('never gives so much at once that it would be a present', () => {
-    const { items, amount } = BALANCE.support;
-    const message = `gives more than one person may give alone: at most ${items} items, and ${amount} each of buttons, thread, Light and experience`;
-    const treat = itemWith('treat');
+    const message = `gives ${TOO_MUCH}`;
     const large: Grant[][] = [
       [{ type: 'item', id: treat, qty: items + 1 }],
       [
         { type: 'item', id: treat, qty: items },
         { type: 'item', id: itemWith('ride'), qty: 1 },
       ],
+      [{ type: 'item', id: treat, qty: items }, look],
       [{ type: 'thread', amount: amount + 1 }],
       [
         { type: 'light', amount },
@@ -120,12 +207,12 @@ describe('an offer', () => {
       expect(errors(offer(forButtons, { grants: [{ type: 'item', id, qty: 1 }] }))).toEqual([
         `${at(forButtons)}sells "${id}", which is left to luck: random content is never sold`,
       ]);
-      expect(errors(offer(shortcut, { grants: [{ type: 'item', id, qty: 1 }] }))).toHaveLength(1);
+      expect(errors(offer(shortcut, { grants: [...shortcut.grants, { type: 'item', id, qty: 1 }] }))).toHaveLength(1);
     }
   });
 
   it('never turns a few buttons into many', () => {
-    expect(errors(offer(forButtons, { grants: [{ type: 'buttons', amount: 500 }] }))).toEqual([
+    expect(errors(offer(forButtons, { grants: [{ type: 'buttons', amount }] }))).toEqual([
       `${at(forButtons)}sells buttons for buttons`,
     ]);
   });
@@ -135,7 +222,7 @@ describe('an offer', () => {
     ['a creature to meet', { type: 'meet', speciesId: someone }],
     ['a seed with a creature in it', { type: 'seed', speciesId: someone, meters: 1500 }],
     ['a dream pot', { type: 'pot' }],
-    [`"${itemWith('treat')}"`, { type: 'item', id: itemWith('treat'), qty: 1 }],
+    [`"${treat}"`, { type: 'item', id: treat, qty: 1 }],
     [`"${itemWith('glowup')}"`, { type: 'item', id: itemWith('glowup'), qty: 1 }],
   ])('for money never gives %s', (what, grant) => {
     expect(errors(offer(forMoney, { grants: [...forMoney.grants, grant] }))).toEqual([
@@ -169,16 +256,31 @@ describe('an offer', () => {
       expect(errors(offer(forMoney, { price: { currency: 'real', cents: other } }))).toEqual([message]);
     // nor does it move to the shelves for buttons, where a child could take it
     const moved = offer(forMoney, { price: { currency: 'buttons', amount: 100 }, section: 'wardrobe' });
-    expect(errors(moved)).toEqual([message]);
+    expect(errors(moved)).toEqual([message, expect.stringContaining('for buttons, which is sold for money')]);
     expect(check(offer(forMoney, { description: 'The same thing in other words.' }))).toEqual({
       errors: [],
       warnings: [],
     });
   });
 
+  it('for money never gives less than the stores promise', () => {
+    const message = `${at(shortcut)}gives less than the stores promise`;
+    const [one, ...others] = shortcut.grants;
+    if (one?.type !== 'item' || !others.length) throw new Error('The shipped shortcut has changed');
+    const rides = (qty: number) => offer(shortcut, { grants: [...others, { ...one, qty }] });
+    expect(errors(rides(one.qty))).toEqual([]);
+    expect(errors(rides(one.qty + 1))).toEqual([]);
+    expect(errors(rides(one.qty - 1))).toEqual([message]);
+    expect(errors(offer(shortcut, { grants: [one] }))).toEqual([message]);
+    const pass = first(rawContent.offers, (o) => o.grants.some((g) => g.type === 'pass'));
+    const shorter = pass.grants.map((g) => (g.type === 'pass' ? { ...g, days: g.days - 1 } : g));
+    expect(errors(offer(pass, { grants: shorter }))).toEqual([`${at(pass)}gives less than the stores promise`]);
+  });
+
   it('for money that the stores do not know yet comes with a warning', () => {
     const message = 'has to exist in both stores first';
-    const fresh = offer(forMoney, { id: 'family-new-hat', grants: [look], price: { currency: 'real', cents: 299 } });
+    const patch = { id: 'family-new-hat', grants: [paidLook], price: { currency: 'real', cents: 299 } } as const;
+    const fresh = offer(forMoney, { ...patch, grants: [...patch.grants] });
     expect(errors(fresh)).toEqual([]);
     expect(warnings(fresh)).toEqual([`offer family-new-hat: ${message}`]);
     // the stores do not know one that has cost buttons so far, either
@@ -198,7 +300,8 @@ describe('the quests of a festival', () => {
     events: [{ ...festival, quests: festival.quests.map((q) => (q.id === quest.id ? { ...q, ...patch } : q)) }],
   });
   const at = `quest ${quest.id}: `;
-  const { items, amount } = BALANCE.support;
+  const last = festival.quests.reduce((a, b) => (b.order! > a.order! ? b : a));
+  const legend = first(last.rewards, (g) => g.type === 'meet');
 
   it.each<[string, Grant]>([
     ['the Keeper Pass', { type: 'pass', days: 1 }],
@@ -223,10 +326,25 @@ describe('the quests of a festival', () => {
     }
   });
 
+  it('give each creature once: ten of the same legend would wait on the map otherwise', () => {
+    const again = (id: string): string => `gives "${id}" once more: a festival gives each of its creatures once`;
+    const both: Grant[] = [
+      { type: 'meet', speciesId: own },
+      { type: 'seed', speciesId: own, meters: 800 },
+    ];
+    expect(errors(changed({ rewards: both }))).toEqual([at + again(own)]);
+    // nor in two different quests
+    expect(errors(changed({ rewards: [legend] }))).toEqual([
+      `quest ${last.id}: ${again(legend.type === 'meet' ? legend.speciesId : '')}`,
+    ]);
+  });
+
+  it('never give a look that families pay for', () => {
+    expect(errors(changed({ rewards: [look] }))).toEqual([]);
+    expect(errors(changed({ rewards: [paidLook] }))).toEqual([`${at}gives "${paidLook.id}", which is sold for money`]);
+  });
+
   it('give together as much as one person of the team may give alone, and not a button more', () => {
-    const treat = itemWith('treat');
-    const [last] = [...festival.quests].sort((a, b) => b.order! - a.order!);
-    const legend = first(last!.rewards, (g) => g.type === 'meet');
     /** The first quest gives `rewards`, all others nothing but the way to the legend. */
     const giving = (rewards: Grant[], more: Grant[] = []) => ({
       events: [
@@ -250,13 +368,14 @@ describe('the quests of a festival', () => {
     // the looks of this festival are missing now, and the content check says so
     const isAboutMuch = (text: string): boolean => text.includes('more than one person');
     expect(errors(giving(most)).filter(isAboutMuch)).toEqual([]);
-    const message = `festival ${festival.id}: gives more than one person may give alone: at most ${items} items, and ${amount} each of buttons, thread, Light and experience`;
+    const message = `festival ${festival.id}: gives ${TOO_MUCH}`;
     const oneMore: Grant[] = [
       { type: 'buttons', amount: 1 },
       { type: 'thread', amount: 1 },
       { type: 'light', amount: 1 },
       { type: 'xp', amount: 1 },
       { type: 'item', id: treat, qty: 1 },
+      look,
     ];
     for (const grant of oneMore) {
       expect(errors(giving([...most, grant])).filter(isAboutMuch), grant.type).toEqual([message]);
@@ -270,6 +389,94 @@ describe('the quests of a festival', () => {
     expect(errors(changed({ tier: 'walk' }))).toEqual([message]);
     expect(errors(changed({ eventId: 'another-one' }))).toEqual([message]);
     expect(errors(changed({ eventId: undefined }))).toEqual([message]);
+  });
+});
+
+describe('festivals that share a day', () => {
+  type Window = EventDef['window'];
+  const fair = (id: string, window: Window, buttons: number): EventDef => ({
+    id,
+    name: `Fair ${id}`,
+    tagline: 'A day for everybody',
+    description: 'Whoever comes brings somebody.',
+    window,
+    theme: { icon: 'lantern' },
+    species: [],
+    spawnShare: 0,
+    quests: [
+      {
+        id: `${id}-1`,
+        tier: 'event',
+        eventId: id,
+        order: 1,
+        title: 'A small walk',
+        text: 'Go for a walk.',
+        objective: { kind: 'walk', meters: 100 },
+        rewards: [{ type: 'buttons', amount: buttons }],
+      },
+    ],
+  });
+  const once = (from: string, to: string): Window => ({ from, to });
+  const yearly = (start: string, end: string): Window => ({ start, end });
+  const refused = (id: string, ...others: string[]): string =>
+    `festival ${id}: gives together with ${others.map((other) => `"Fair ${other}"`).join(', ')} on the same day ${TOO_MUCH}`;
+  const half = amount / 2;
+
+  it.each<[string, Window, Window, string[]]>([
+    ['the last day of the one', once('2027-05-01', '2027-05-10'), once('2027-05-10', '2027-05-12'), ['b']],
+    ['the first day of both', once('2027-05-01', '2027-05-10'), once('2027-05-01', '2027-05-02'), ['a', 'b']],
+    ['the same day of every year', yearly('03-01', '03-10'), yearly('03-10', '03-12'), ['b']],
+    ['a day after New Year', yearly('12-28', '01-03'), once('2028-01-03', '2028-01-20'), ['b']],
+    ['a day of this year', once('2027-02-10', '2027-03-02'), yearly('03-01', '03-05'), ['b']],
+    ['a day of the next one', once('2027-05-10', '2028-03-02'), yearly('03-01', '03-05'), ['b']],
+    ['a day that comes every four years', once('2027-03-05', '2028-03-01'), yearly('02-29', '02-29'), ['b']],
+  ])('give together what one of them may give: %s', (_, a, b, later) => {
+    expect(errors({ events: [fair('a', a, half), fair('b', b, half)] })).toEqual([]);
+    expect(errors({ events: [fair('a', a, half), fair('b', b, half + 1)] })).toEqual(
+      later.map((id) => refused(id, id === 'a' ? 'b' : 'a')),
+    );
+  });
+
+  it.each<[string, Window, Window]>([
+    ['one after the other', once('2027-05-01', '2027-05-09'), once('2027-05-10', '2027-05-12')],
+    ['the same days of another year', once('2027-05-01', '2027-05-09'), once('2028-05-01', '2028-05-09')],
+    ['every year, one after the other', yearly('03-01', '03-09'), yearly('03-10', '03-12')],
+    ['around those that go over New Year', yearly('12-28', '01-03'), once('2028-01-04', '2028-12-27')],
+    ['in a year without that day', once('2027-01-05', '2027-12-01'), yearly('02-29', '02-29')],
+  ])('are not those that never meet: %s', (_, a, b) => {
+    expect(errors({ events: [fair('a', a, amount), fair('b', b, amount)] })).toEqual([]);
+  });
+
+  it('are counted by the day, however many there are', () => {
+    const a = fair('a', once('2027-05-01', '2027-05-10'), 200);
+    const b = fair('b', once('2027-05-05', '2027-05-20'), 200);
+    expect(errors({ events: [a, b, fair('c', once('2027-05-11', '2027-05-30'), 200)] })).toEqual([]);
+    expect(errors({ events: [a, b, fair('c', once('2027-05-10', '2027-05-30'), 200)] })).toEqual([
+      refused('c', 'a', 'b'),
+    ]);
+    // one that is refused already is not the fault of the others
+    expect(errors({ events: [a, fair('b', b.window, amount + 1)] })).toEqual([`festival b: gives ${TOO_MUCH}`]);
+  });
+
+  it('get the room of one that is switched off', () => {
+    const events = [fair('a', yearly('03-01', '03-10'), amount), fair('b', yearly('03-05', '03-12'), amount)];
+    expect(errors({ events })).toEqual([refused('b', 'a')]);
+    for (const id of ['a', 'b']) expect(errors({ events, disabledEvents: [id] })).toEqual([]);
+  });
+
+  it('do not count as long as they give what is shipped, on the shipped days and for the same deed', () => {
+    const shipped = rawContent.events[0]!;
+    const beside = fair('a', shipped.window, amount);
+    expect(errors({ events: [{ ...shipped, tagline: 'A light for everybody' }, beside] })).toEqual([]);
+    const easier = shipped.quests.map((q) => ({ ...q, objective: { kind: 'walk', meters: 1 } as const }));
+    const longer = 'start' in shipped.window ? { ...shipped.window, end: shipped.window.start } : shipped.window;
+    for (const patch of [{ quests: easier }, { window: longer }])
+      expect(errors({ events: [{ ...shipped, ...patch }, beside] })).toContain(
+        `festival ${shipped.id}: gives together with "Fair a" on the same day ${TOO_MUCH}`,
+      );
+    // a year full of presents on one day: the same walk would count twelve times
+    const today = rawContent.events.map((e) => ({ ...e, window: once('2027-05-01', '2027-05-20') }));
+    expect(errors({ events: today })).toHaveLength(today.length);
   });
 });
 

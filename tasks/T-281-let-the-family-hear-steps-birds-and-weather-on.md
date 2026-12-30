@@ -50,4 +50,13 @@ After this task the way sounds like a way: quiet steps on what lies below, birds
 - [ ] `npm run e2e -- globe` is green
 
 ## Where it stands
-Just started.
+**14:50 UTC, 30 December: read and measured, nothing built yet.** The first builder was stopped at 10:34 by a mistake in our own set-up, not by the task. Its plan, in this order:
+1. `services/shared/walk-sound.ts` (pure) with `test/walk-sound.test.ts`: the table ground -> step, `loopFor(...)`, a counter of feet and a small fader that holds one loop at most
+2. `mixer.ts`: two gaps that this task needs closed. `unlock()` starts only the music, so **a loop that was opened before the first touch never starts**. And a loop plays on at volume 0 when the sounds are switched off, which costs battery. Look first: T-275 (other account) may have changed the mixer since
+3. The hook `features/globe/use-walk-sound.ts` and its one line in `GlobeScreen.tsx`
+4. The feet in `stage/globe/Walkers.tsx`
+5. In the browser: the app opened again in the middle of an outing, one loop, none after leaving, silence at 0
+
+Decided so far:
+- **The sound of a step comes from `theme.floor.pattern`** (T-280), as a `Record<GroundPattern, ...>`: a new pattern does not compile before somebody has said how it sounds. No list of globes
+- **No step for a keeper on wheels.** The figure rolls (`ROLLING` in `stage/keeper/moves.ts`), feet would be wrong

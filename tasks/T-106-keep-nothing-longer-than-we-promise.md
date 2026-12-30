@@ -66,7 +66,7 @@ with the child, and nobody is asked again when the grown-up who said yes leaves 
 - [ ] `npm run check` is green
 
 ## Where it stands
-**Works:** nothing yet, everything is read.
+**Works:** `008_limits.sql` is begun (14:50 UTC, 30 December; the first builder was stopped at 11:00 by a mistake in our own set-up, not by the task). Everything is read.
 
 **Next step:** `008_limits.sql` with `forgetHours`, then `RECEIPT_YEARS`, the proofs, the command, the new yes on `/link/consent`, the documents and the test of the tables.
 

@@ -52,6 +52,8 @@ export interface EncounterCastProps
   camera?: { closer(): void; shake(strength: number): void };
   /** No camera can come closer: the friend floats up to this place in its own light when its colours are back, and stays there. */
   floats?: (from: Readonly<Pose2>) => V3;
+  /** The screen draws this friend as long as its model is on the way. The drawn one answers every cue, this one only gets ready. */
+  painted?: boolean;
   /** Its model is there. */
   onReady?: () => void;
 }
@@ -67,6 +69,7 @@ export function EncounterCast({
   floor = 0,
   camera,
   floats,
+  painted = false,
   onReady,
 }: EncounterCastProps) {
   const calm = useCalm();
@@ -201,6 +204,7 @@ export function EncounterCast({
   }
 
   useCue((cue: StageCue) => {
+    if (painted) return;
     if (cue.cue === 'charm') {
       const { main, light } = elementLight(cue.element);
       burst({ recipe: charmRecipe(cue.element, cue.effect), at: feet(), height });
