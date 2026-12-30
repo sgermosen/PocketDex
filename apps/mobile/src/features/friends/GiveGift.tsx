@@ -298,6 +298,7 @@ function Sent({ person, onDone, onAnother }: { person: Person; onDone(): void; o
 }
 
 const styles = StyleSheet.create({
-  packed: { alignItems: 'center', gap: SPACE.tiny },
+  // where it moves up it lies over the way back, and a touch has to go through it
+  packed: { alignItems: 'center', gap: SPACE.tiny, pointerEvents: 'none' },
   word: { alignSelf: 'stretch' },
 });

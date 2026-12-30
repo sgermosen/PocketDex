@@ -1,6 +1,8 @@
 /** Parcels: one of twelve pictures and perhaps a treat. Whoever cannot read sends one, and shakes another one open. */
 import type { EmoteId } from '@game/core';
+import { front } from './support/everybody.ts';
 import { addKid, becomeFriends, pair, signUp } from './support/family.ts';
+import { unreachable } from './support/friendly.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 import { listen } from './support/voice.ts';
@@ -146,6 +148,7 @@ test('friends of other families: whom, what, and what happens when a friendship 
   await expect(at(mum, 'next')).toBeDisabled();
   await at(mum, `whom-${auntId}`).click();
   await mum.picture('for-whom', all);
+  expect(await unreachable(front(mum)), 'the box reaches up to the way back, and a touch goes through it').toEqual([]);
   await at(mum, 'next').click();
   await at(mum, 'emote-hi').click();
   await at(mum, 'next').click();

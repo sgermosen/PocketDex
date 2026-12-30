@@ -161,6 +161,18 @@ export const PARADE: Record<string, Step> = {
   'game-tippy-tap': screen('gallery', { page: 'games/tippy-tap' }),
   'game-copycat': screen('gallery', { page: 'games/copycat' }),
   'game-lullaby': screen('gallery', { page: 'games/lullaby' }),
+  // on other days of the year, so behind everything that belongs to an ordinary one
+  'screen-festival': async (g) => {
+    await g.festival('home-lights');
+    await screen('festival')(g);
+  },
+  /** Its first task has been walked: the eye is led to the present. */
+  'screen-festival-present': async (g) => {
+    await g.festival('kind-masks');
+    await goForAWalk(g);
+    await g.walk(700, 20);
+    await screen('festival')(g);
+  },
   /** Behind all other screens, because whoever is in the middle of a meeting is taken back to it from everywhere. */
   'screen-encounter': (g) => {
     if (!g.state().player.outing) g.run({ type: 'outing.start', together: true });

@@ -248,7 +248,11 @@ test('two children ask, and each of them gets an own answer', async ({ game: mum
   await questions.getByTestId(/^no-/).click();
   await expect(mum.page.getByTestId(/^said-no-/)).toBeVisible();
   await expect.poll(async () => (await moved(kid)).length).toBe(1);
-  expect(await kid.do((g) => g.services.net.call('GET /v1/friends', {}))).toEqual([]);
+  const friends = await kid.do((g) => g.services.net.call('GET /v1/friends', {}));
+  expect(
+    friends.filter(({ family }) => !family),
+    'only the own family sits at the table of the child',
+  ).toEqual([]);
 });
 
 test('what has gone to sleep is one quiet line, and a rule that forbids it says who can change it', async ({

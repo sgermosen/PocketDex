@@ -64,6 +64,16 @@ async function meet(game: Game, ids: string[]): Promise<void> {
 async function open(game: Game): Promise<void> {
   await game.do((g) => g.nav.push('festival'));
   await game.at('festival');
+  // whoever comes for the festival arrives with a pack of its own
+  await expect
+    .poll(() =>
+      game.do((g) =>
+        Object.keys(g.state().player.quests.events)
+          .map((run) => g.services.assets.pack(run.slice(0, run.indexOf(':'))).state)
+          .includes('loading'),
+      ),
+    )
+    .toBe(false);
   await game.settled();
 }
 const player = async (game: Game) => (await game.state()).player;
