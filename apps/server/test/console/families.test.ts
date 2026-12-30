@@ -1,7 +1,7 @@
 /** What the support team sees of the families that write to us: how somebody is found, one player, the orders. */
 import { randomUUID } from 'node:crypto';
 import { DAY, HOUR } from '@game/core';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { removeOld } from '../../src/jobs/cleaning.ts';
 import { GRACE_DAYS } from '../../src/services/farewell.ts';
 import { signal } from '../../src/services/signals.ts';
@@ -10,6 +10,7 @@ import { buy, buyer, confirm, order, outfit, pack, sellShortcuts } from '../shop
 import type { Phone } from '../support/phone.ts';
 import type { Colleague } from '../support/staff.ts';
 import { colleague } from '../support/staff.ts';
+import { untilOthersWait } from '../support/waiting.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
 import { log, office, statuses } from './support.ts';
@@ -252,6 +253,27 @@ describe('one player', () => {
       action: 'player.view',
       target: parent.id,
     });
+  });
+
+  it('is in the log once, also when the second look comes before the first one is written down', async () => {
+    const parent = await world.parent();
+    const { audit } = world.services;
+    const write = audit.write.bind(audit);
+    let reached = (): void => {};
+    const halfWay = new Promise<void>((resolve) => {
+      reached = resolve;
+    });
+    vi.spyOn(audit, 'write').mockImplementationOnce(async (t, ...line) => {
+      reached();
+      await untilOthersWait(world.db, t);
+      await write(t, ...line);
+    });
+    const first = look(parent.id);
+    await halfWay;
+    const answers = await Promise.all([first, look(parent.id)]);
+    vi.restoreAllMocks();
+    expect(statuses(answers)).toEqual([200, 200]);
+    expect(await linesAbout(parent.id)).toHaveLength(1);
   });
 
   it('who does not exist leaves no line', async () => {

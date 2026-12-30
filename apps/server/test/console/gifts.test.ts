@@ -8,7 +8,7 @@ import { noticesOf } from '../friends/support.ts';
 import type { Phone } from '../support/phone.ts';
 import type { Colleague } from '../support/staff.ts';
 import { colleague } from '../support/staff.ts';
-import { whileChanging } from '../support/waiting.ts';
+import { untilOthersWait, watchCircles, whileChanging } from '../support/waiting.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
 import { change, office, signInAgain, statuses } from './support.ts';
@@ -304,6 +304,29 @@ describe('the second person', () => {
     expect(await decide(id, false)).toMatchObject({ status: 404 });
     expect(await decide(randomUUID(), true)).toMatchObject({ status: 404 });
     expect((await linesAbout(kid.id)).map((l) => l.action)).toEqual(['player.grant']);
+  });
+
+  it('never waits in a circle with a family that is just leaving', async () => {
+    const parent = await world.parent();
+    const id = await ask(parent, buttons(1_000));
+    const { family } = await parent.ok('GET /v1/me');
+    let held = (): void => {};
+    const isHeld = new Promise<void>((resolve) => {
+      held = resolve;
+    });
+    const circles = watchCircles(world.db);
+    const leaving = world.db.tx(async (t) => {
+      // the first thing that eraseFamily does with the players, and the requests go with them
+      await t.query('SELECT 1 FROM players WHERE family_id = $1 ORDER BY id FOR UPDATE', [family.id]);
+      held();
+      await untilOthersWait(world.db, t);
+      await world.services.farewell.eraseFamily(t, family.id);
+    });
+    await isHeld;
+    const [answer] = await Promise.all([decide(id, true), leaving]);
+    expect(circles()).toBe(0);
+    expect(answer).toMatchObject({ status: 404, error: 'notFound' });
+    expect((await linesAbout(parent.id)).map((l) => l.action)).toEqual(['player.grant']);
   });
 
   it('hears what the rules refuse now, and the request goes on waiting', async () => {
