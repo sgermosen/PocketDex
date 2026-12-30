@@ -182,6 +182,7 @@ function Result({ friend, outcome }: Found) {
         from={own}
         to={friend.avatar}
         words={words}
+        name={name}
         together={outcome === 'made' ? 'now' : outcome === 'already' || outcome === 'relative'}
         {...(SIGNS[outcome] ? { signs: SIGNS[outcome] } : {})}
         travels={(size) => <Icon name="envelope" size={size} />}

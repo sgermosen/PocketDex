@@ -63,7 +63,7 @@ export const trade = {
   onlyFamily: 'You trade with your\u00a0family.',
   onlyFamilyText: 'Trades with friends outside the family: a grown-up can allow\u00a0them.',
   nobody: 'First somebody sits down at\u00a0your\u00a0table.',
-  guest: 'Trades come with a family account. A grown-up makes one, and everything you have found stays with\u00a0you.',
+  guest: 'Trades come with a family account. A grown-up makes it, and you keep everything you\u00a0have\u00a0found.',
 
   no: {
     busy: '{count} offers are on the table already. Take one back\u00a0first.',

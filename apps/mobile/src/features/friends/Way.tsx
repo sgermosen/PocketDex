@@ -15,6 +15,7 @@ import Svg, { Path } from 'react-native-svg';
 import { playFx } from '../../fx/index.ts';
 import type { IconName } from '../../ui/index.ts';
 import { colours, glide, Icon, MarkedFace, READING_WIDTH, SPACE, useSaid, useTheme, Words } from '../../ui/index.ts';
+import { TYPE } from '../../ui/theme/type.ts';
 import { isLarge } from './friends.ts';
 
 export interface WayProps {
@@ -33,14 +34,20 @@ const RISE = 0.3;
 /** It stops where everybody can see it: on its way, not there yet. */
 const STOP = 0.52;
 
-/** The two of them, and one sentence about it. This is the middle of a page. */
-export function UnderWay({ words, ...way }: WayProps & { words: string }) {
+/** The longest name of somebody, written as a title. */
+const LONGEST_NAME = 280;
+
+/** The two of them, and one sentence about it. This is the middle of a page. name = whoever is named in it. */
+export function UnderWay({ words, name, ...way }: WayProps & { words: string; name?: string }) {
+  const { width, fontScale } = useWindowDimensions();
+  const roomy = width - 2 * SPACE.normal >= LONGEST_NAME * Math.min(fontScale, TYPE.title.grow);
   useSaid(words);
   return (
     <View style={styles.middleOfPage}>
       <Way {...way} />
       <Words kind="title" align="center" accessibilityLiveRegion="polite" style={styles.words}>
-        {words}
+        {/* over two lines a name of two words reads like two people */}
+        {name && roomy ? words.replace(name, name.replaceAll(' ', '\u00a0')) : words}
       </Words>
     </View>
   );
