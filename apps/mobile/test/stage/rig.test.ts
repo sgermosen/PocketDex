@@ -83,10 +83,10 @@ describe('camera operator', () => {
 
   it('goes back to its view when nobody touches the picture any more, where the set wants that', () => {
     const LOOK_ROUND = { yaw: 60, pitch: [10, 50] as [number, number], zoom: [0.35, 1.15] as [number, number] };
-    const after = (seconds: number, returns: boolean, calm = false): Shot & { turned: boolean } => {
+    const after = (seconds: number, returns: number | undefined, calm = false): Shot & { turned: boolean } => {
       const rig = createRig();
       rig.setCalm(calm);
-      rig.allow({ ...LOOK_ROUND, returns });
+      rig.allow({ ...LOOK_ROUND, ...(returns ? { returns } : {}) });
       rig.jump(FAR);
       expect(rig.turned).toBe(false);
       rig.touch(true);
@@ -100,15 +100,15 @@ describe('camera operator', () => {
       return { ...rig.shot, turned: rig.turned };
     };
     // it leaves time to look, and a picture that is turned again and again never pulls at the finger
-    expect(after(4.5, true)).toMatchObject({ yaw: expect.closeTo(45), pitch: expect.closeTo(18), turned: true });
-    const home = after(12, true);
+    expect(after(7.5, 8)).toMatchObject({ yaw: expect.closeTo(45), pitch: expect.closeTo(18), turned: true });
+    const home = after(15, 8);
     expect(home.turned).toBe(false);
     expect(home.yaw).toBeCloseTo(FAR.yaw, 0);
     expect(home.pitch).toBeCloseTo(FAR.pitch, 0);
     expect(home.distance).toBeCloseTo(FAR.distance, 0);
     // for calm eyes it takes longer
-    expect(after(6.5, true, true).yaw).toBeGreaterThan(after(6.5, true).yaw + 5);
-    expect(after(30, false).yaw).toBeCloseTo(45);
+    expect(after(9.5, 8, true).yaw).toBeGreaterThan(after(9.5, 8).yaw + 5);
+    expect(after(30, undefined).yaw).toBeCloseTo(45);
   });
 
   it('has arrived, too, when somebody has turned the globe on its table', () => {

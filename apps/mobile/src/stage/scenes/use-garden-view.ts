@@ -12,8 +12,8 @@ import type { Obstacle, Size } from './garden-view.ts';
 import { BLOOM, CLOSE_SHARE, closeUp, FACE, FOV, freeView, wholeGarden } from './garden-view.ts';
 import { useFit, useFrameSize, useShot } from './use-shot.ts';
 
-/** The buttons of the screen lie below the pots: whoever has looked around gets the picture back in which they fit. */
-const WIDE: Limits = { yaw: 60, pitch: [10, 50], zoom: [0.35, 1.15], returns: true };
+/** The buttons of the screen lie below the pots: whoever has looked around gets the picture back in which they fit. A chat of two friends is over by then. */
+const WIDE: Limits = { yaw: 60, pitch: [10, 50], zoom: [0.35, 1.15], returns: 8 };
 const NEAR: Limits = { yaw: 45, pitch: [6, 45], zoom: [0.7, 1.8] };
 const POT_PITCH = 18;
 

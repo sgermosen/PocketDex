@@ -35,7 +35,7 @@ import type { Obstacle } from './garden-view.ts';
 import { thingsInFront } from './garden-view.ts';
 import { Thing } from './Scenery.tsx';
 import { arrange } from './scenery.ts';
-import { useDaytime } from './use-daytime.ts';
+import { useDayOfVisit, useDaytime } from './use-daytime.ts';
 import { lookedAt, useGardenView } from './use-garden-view.ts';
 
 const CREAM = '#fff3df';
@@ -102,10 +102,11 @@ export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, {
   const { uid } = lookedAt(focus, pots);
   const watched = uid && creatures[uid] ? uid : null;
   // a phone that finds out right now that it is slow must not send anybody away in front of a child, and neither must midnight
-  const [visit] = useState(() => ({ places: Math.min(quality.lively, MOST_FRIENDS), day: time.day }));
+  const [places] = useState(() => Math.min(quality.lively, MOST_FRIENDS));
+  const day = useDayOfVisit();
   const friends = useMemo(
-    () => guestsOf({ creatures, team, buddy }, visit.places, visit.day, watched ?? undefined),
-    [creatures, team, buddy, visit, watched],
+    () => guestsOf({ creatures, team, buddy }, places, day, watched ?? undefined),
+    [creatures, team, buddy, places, day, watched],
   );
   const others = useMemo(
     () =>
