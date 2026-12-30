@@ -22,6 +22,8 @@ export const festival: FestivalText = {
   creatures: {
     // ------------------------------------------------------------ the family photo
     snapshut: {
+      // parpadear + foto
+      name: 'Parpafoto',
       moment: 'Nació en un abrir y cerrar de ojos. Media familia dijo "queso", la otra media dijo "patata", y la foto salió justo en el "cerrar".',
       mischief: 'Cuenta hasta tres y cierra los ojos en el dos y medio.',
       gift: 'Espera un segundo más, porque la mejor foto es la risa que viene después.',
@@ -39,6 +41,8 @@ export const festival: FestivalText = {
     },
     // ------------------------------------------------------------ somebody far away
     grandear: {
+      // oreja + abuelo
+      name: 'Orejabuelo',
       moment: 'Nació el domingo en que el abuelo se puso la videollamada en la oreja, y le contamos todo lo de la escuela a una oreja gigante.',
       mischief: 'Pregunta "¿me oyes?" once veces y luego te muestra el techo.',
       gift: 'La historia del dinosaurio le entra por un oído... y ahí se queda. Después la pide otra vez.',

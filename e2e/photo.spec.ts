@@ -166,7 +166,8 @@ test('another globe, eight stickers and every frame', async ({ game }) => {
   await expect(game.control('Heart, top left')).toHaveCount(0);
   const dragged = game.control(/^Heart, /).last();
   const to = (await dragged.boundingBox())!;
-  expect(to.x + to.width / 2).toBeCloseTo(from.x + 150, -1);
+  // the first points of the way only tell that it is a pull and not a touch
+  expect(Math.abs(to.x + to.width / 2 - (from.x + 150))).toBeLessThan(14);
   await game.tap('Bigger');
   await game.picture('chosen', { also: ['small'] });
   await game.tap('Bigger');

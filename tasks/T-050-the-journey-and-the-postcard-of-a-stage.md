@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-30 01:42
+by: 2026-12-30-a
 needs: [T-021, T-054]
 files: [apps/mobile/src/features/saga/index.ts (new), apps/mobile/src/features/saga/SagaScreen.tsx (new), apps/mobile/src/features/saga/GlobeShelf.tsx (new), apps/mobile/src/features/saga/Path.tsx (new), apps/mobile/src/features/saga/StageScreen.tsx (new), apps/mobile/src/features/saga/path.ts (new), apps/mobile/src/features/saga/next-step.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/saga.ts, packages/i18n/src/es/saga.ts, apps/mobile/test/features/saga.test.ts (new), e2e/saga.spec.ts (new)]
 verify: npx vitest run --project mobile features/saga && npm run e2e -- saga
@@ -81,3 +83,6 @@ small reason, with an end that can be seen: twelve stops per globe.
 - [ ] A child who cannot read sees from the pictures what to do for each of the 14 kinds of goals
 - [ ] Pictures of all states were looked at in English and Spanish, and the look-over has no complaints
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.

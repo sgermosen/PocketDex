@@ -1,11 +1,13 @@
 /**
  * `npm run simulate`: a few hundred model families play for 60 days with the real rules and the real content. Compares
  * what happens to them with the targets of docs/GAME_DESIGN.md, section 16, and fails when one is missed.
- *   --globe <id>       only this globe, stage by stage: how long it takes and where children get stuck
- *   --festival <id>    only this festival, for families who are new on its first day
- *   --families 20      families per habit, or children for one globe or festival
- *   --days 60          how long they play, at least 30
- *   --threads 2        all cores but one, if nothing is said
+ *   --globe=<id>       only this globe, stage by stage: how long it takes and where children get stuck
+ *   --festival=<id>    only this festival, for families who are new on its first day
+ *   --families=20      families per habit, or children for one globe or festival
+ *   --days=60          how long they play, at least 30
+ *   --threads=2        all cores but one, if nothing is said
+ *
+ * One globe or one festival is a quick look while you write it. The judge is the run without them: every number acts on all.
  *
  * The model families live in packages/content/test/family. They are not very clever and not very lucky, on purpose.
  */

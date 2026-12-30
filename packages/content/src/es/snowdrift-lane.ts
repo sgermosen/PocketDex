@@ -121,6 +121,8 @@ export const globe: GlobeText = {
   creatures: {
     // ------------------------------------------------------------ school is cancelled
     spoonpillo: {
+      // almohada + cuchara
+      name: 'Almocuchara',
       moment: 'Nació la noche en que alguien durmió con el pijama al revés y una cuchara bajo la almohada. Dicen que así nieva.',
       mischief: 'Se levanta cada diez minutos, mira por la ventana e informa: "Sigue verde".',
       gift: 'Pide el deseo contigo, tan fuerte que las nubes dan media vuelta.',
@@ -129,6 +131,8 @@ export const globe: GlobeText = {
       trick: '¡Que nieve, que nieve!',
     },
     yaybell: {
+      // campana + ¡yupi!
+      name: 'Campayupi',
       moment: 'Nació en el desayuno, de un "¡hoy no hay clases!". La calle entera gritó: "¡Yupi!". Y alguien, con la corbata a medio poner, dijo: "Uy".',
       mischief: 'Toca para salir al recreo. Después del recreo, toca para salir al recreo.',
       gift: 'Te entrega un día entero, nuevecito, y dice: "Toma. Este es tuyo".',
@@ -136,6 +140,8 @@ export const globe: GlobeText = {
       trick: 'Recreo larguísimo',
     },
     snowmnibus: {
+      // nieve + autobús
+      name: 'Nievebús',
       moment: 'Nació el día en que ni el autobús escolar quiso salir de la cama. Tenía el edredón blanco hasta las ventanas.',
       mischief: 'Ronca con los limpiaparabrisas. Ñiiic, plof. Ñiiic, plof.',
       gift: 'Se va por el camino largo, el de las mejores colinas. Y no arranca hasta que aparece la última bota.',
@@ -145,6 +151,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ one mitten
     mittsing: {
+      // guante + solo
+      name: 'Guantesolo',
       moment: 'Nació en la punta de un poste, donde alguien de buen corazón puso un guante perdido para que lo encontraran.',
       mischief: 'Le pregunta a cada mano que pasa: "Perdone, ¿no será usted el otro?".',
       gift: 'Calienta una mano de maravilla. A la otra se lo cuenta con lujo de detalles.',
@@ -171,6 +179,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the kitchen tray
     traytor: {
+      // bandeja + trineo
+      name: 'Bandineo',
       moment: 'Nació de la bandeja de las visitas, que un día se fue cuesta abajo y volvió con una abolladura y una sonrisa enorme.',
       mischief: 'Se escapa de la cocina apenas huele la nieve. Con las tazas todavía encima.',
       gift: 'Por la mañana lleva el desayuno. Por la tarde te lleva a ti.',
@@ -187,6 +197,8 @@ export const globe: GlobeText = {
       trick: 'Salida sin pasajeros',
     },
     tobogganza: {
+      // tobogán, with room for the whole street
+      name: 'Toboganza',
       moment: 'Nació a la hora del almuerzo, cuando la dentista, el cartero y un señor de corbata bajaron la colina en un solo trineo.',
       mischief: 'Siempre termina en el mismo arbusto. El arbusto ya ni se sorprende.',
       gift: 'Le pone la misma cara a todo el trineo: ojos cerrados y boca abierta.',
@@ -205,6 +217,8 @@ export const globe: GlobeText = {
       trick: 'Ya casi, ya casi... ¡ya!',
     },
     spoutfit: {
+      // gorro + tetera
+      name: 'Gorretera',
       moment: 'Nació la mañana en que alguien salió a la calle con el gorro de la tetera, y la tetera se quedó con el gorro de alguien.',
       mischief: 'Le pregunta a cada visita si le queda bien el gorro. Solo hay una respuesta correcta.',
       gift: 'Sirve con tanta elegancia que un vaso de agua parece una fiesta.',
@@ -212,6 +226,8 @@ export const globe: GlobeText = {
       trick: 'Servicio de gala',
     },
     samovarm: {
+      // samovar + vecino
+      name: 'Samovecino',
       moment: 'Nació cuando el té para dos se volvió té para todo el edificio, y para el señor que vino a leer el medidor de la luz.',
       mischief: 'Siempre ofrece otra tacita. El señor del medidor ya vive aquí.',
       gift: 'Tiene una taza para cada persona y una historia para cada taza.',
@@ -221,6 +237,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the long goodbye
     coatinue: {
+      // abrigo + "bueno, me voy"
+      name: 'Abrigomevoy',
       moment: 'Nació en un sofá, cuando alguien se dio una palmada en las rodillas, dijo "bueno, ya nos vamos" y nadie se levantó.',
       mischief: 'Se abrocha, cuenta otra historia y se desabrocha.',
       gift: 'Siempre está a punto de irse. Y siempre feliz de quedarse.',
@@ -248,8 +266,10 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the snowman
     snowkay: {
+      // nieve + okey. It says so itself
+      name: 'Nievokey',
       moment: 'Nació el día en que nueve pares de manos hicieron un muñeco con tres puñados de nieve. Salió casi todo de césped. ¡Pero salió!',
-      mischief: 'Se desarma, dice "¡todo snowkay!" y se vuelve a armar. Más o menos.',
+      mischief: 'Se desarma, dice "¡todo nievokey!" y se vuelve a armar. Más o menos.',
       gift: 'Con tres puñados de nieve te arma un invierno entero.',
       askTogether: 'Si no hay zanahoria, ¿qué nariz le ponemos al muñeco de nieve?',
       trick: 'Estornudo verde',
@@ -264,6 +284,8 @@ export const globe: GlobeText = {
       trick: 'Sonrisa secreta',
     },
     stubberg: {
+      // terco + iceberg
+      name: 'Tercoberg',
       moment: 'Nació detrás del supermercado, del último montón de nieve gris. Cuando llegó el carrito de los helados, ahí seguía.',
       mischief: 'Se niega a derretirse. Tiene planes para el verano.',
       gift: 'Sigue ahí cuando ya no queda nadie. Apóyate todo lo que quieras. Con guantes.',
@@ -302,6 +324,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ drawing on a cold window
     windoodle: {
+      // garabato + vaho
+      name: 'Garavaho',
       moment: 'Nació en una ventana fría, de un soplo tibio, un dedo y un gato al que le sobró una pata.',
       mischief: 'Desaparece justo cuando dices "¡mira, mira!". Vuelve cuando ya no mira nadie.',
       gift: 'Reaparece cada vez que hierve la sopa, y siempre con sus cinco patas.',
@@ -310,6 +334,8 @@ export const globe: GlobeText = {
       trick: 'La quinta pata del gato',
     },
     panepal: {
+      // bigote + ventana
+      name: 'Bigotana',
       moment: 'Nació al día siguiente, cuando otro dedo, desde afuera, le dibujó un sombrero al gato.',
       mischief: 'Dibuja un bigote en el vidrio y espera a que pase la cara perfecta.',
       gift: 'Hace amigos de ventana a ventana, hasta con el autobús que va para el otro lado.',
@@ -339,6 +365,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ dressed for the snow
     zipsqueak: {
+      // cremallera + llorar
+      name: 'Cremallorín',
       moment: 'Nació cuando por fin el traje de nieve quedó cerrado hasta la barbilla y una vocecita dijo desde adentro: "Me pica la nariz".',
       mischief: 'No se alcanza la nariz. ¿Se la rascas? Más arriba. No, a la izquierda.',
       gift: 'Se abre en dos segundos cuando de verdad urge.',
@@ -346,6 +374,8 @@ export const globe: GlobeText = {
       trick: 'Zip, zip, zip',
     },
     woolcano: {
+      // volcán + lana
+      name: 'Volcalana',
       moment: 'Nació la mañana más fría del año, cuando el suéter grueso no apareció y alguien se puso los siete delgados.',
       mischief: 'Echa humo, le pica en siete lugares y dice: "Estoy bien".',
       gift: 'Siempre le sobra un suéter. Y siempre es de tu talla.',
@@ -355,6 +385,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the tissue in the washing machine
     tissnow: {
+      // pañuelo + nieve
+      name: 'Pañunieve',
       moment: 'Nació en la lavadora, cuando un pañuelo de papel olvidado hizo nevar sobre todos los pantalones negros.',
       mischief: 'Se rompe en cuatrocientos pedacitos y se sienta en todo lo que sea oscuro.',
       gift: 'Ahí está cuando tu nariz lo necesita, aunque la vida le haya dado muchas vueltas.',
@@ -374,6 +406,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ boots off
     bootquet: {
+      // bota + queso
+      name: 'Botaqueso',
       moment: 'Nació dentro de una bota, después de un día entero en la nieve, cuando alguien preguntó: "¿Quién abrió el queso?".',
       mischief: 'Se pone una flor y confía en que nadie haga preguntas.',
       gift: 'Huele a día que valió la pena.',
@@ -390,6 +424,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the first snowball
     splatrick: {
+      // nieve + inocente
+      name: 'Nievinocente',
       moment: 'Nació cuando la primera bola de nieve del invierno llegó por la espalda, y todo el mundo miró a la abuela.',
       mischief: 'Mira al cielo, silba y esconde dos guantes muy mojados.',
       gift: 'Saca a la casa entera a la calle en un minuto, pantuflas incluidas.',
@@ -397,6 +433,8 @@ export const globe: GlobeText = {
       trick: '¿Quién fue?',
     },
     snowvenir: {
+      // nieve + souvenir
+      name: 'Nievenir',
       moment: 'Nació medio año después, cuando esa misma bola de nieve apareció en el congelador, detrás de las verduras.',
       mischief: 'Toca desde adentro del congelador: "¿Ya es invierno?".',
       gift: 'Guarda un puñado de invierno para quien nunca ha visto la nieve.',
@@ -406,6 +444,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ singles: already exactly right
     mistacle: {
+      // nublado + lentes
+      name: 'Nublentes',
       moment: 'Nació cuando alguien entró del frío con los lentes empañados y le dio un gran abrazo... al perchero.',
       mischief: 'Les dice "¡qué grande estás!" a las lámparas, a los abrigos y a una planta altísima.',
       gift: 'Se da una limpiadita y ahí estás otra vez, hasta la última pestaña.',
@@ -413,6 +453,8 @@ export const globe: GlobeText = {
       trick: '¡Ahora sí te veo!',
     },
     angeloops: {
+      // ángel + ¡ups!
+      name: 'Angelups',
       moment: 'Nació cuando alguien se acostó en la nieve, movió los brazos y dejó un ángel perfecto. Solo faltaba levantarse. Ups.',
       mischief: 'Se echa en las tiendas, en el ascensor y en la fila. Hacen falta tres personas para que se levante.',
       gift: 'Se queda a tu lado en la nieve y deja que el cielo te haga cosquillas en la nariz.',
@@ -420,6 +462,8 @@ export const globe: GlobeText = {
       trick: 'De espaldas, ¡plof!',
     },
     lollipost: {
+      // poste + helado
+      name: 'Postelado',
       moment: 'Nació de un "¡ni se te ocurra lamer la baranda helada!". Hasta ese momento, no se le había ocurrido a nadie.',
       mischief: 'Parece helado de fresa y sabe lo que estás pensando. La respuesta es no.',
       gift: 'Se queda junto al escalón con hielo, para que tengas de dónde agarrarte.',
@@ -427,6 +471,8 @@ export const globe: GlobeText = {
       trick: 'Remolino de fresa',
     },
     nopaw: {
+      // ¡no! + pata
+      name: 'Nopata',
       // "meter la pata": to blunder. This cat really does it, and blames you.
       moment: 'Nació cuando el gato metió la pata en la nieve, la sacó y te miró como si la culpa fuera tuya.',
       mischief: 'Quiere salir. Quiere entrar. Quiere salir.',
@@ -435,6 +481,8 @@ export const globe: GlobeText = {
       trick: 'Nariz nevada',
     },
     palmitten: {
+      // palma + guante
+      name: 'Palmiguante',
       moment: 'Nació en un pueblo sin invierno, el día en que nevó una hora y la gente salió con calcetines en las manos.',
       mischief: 'Tirita cada vez que alguien abre el refrigerador.',
       gift: 'Tiene un guante de sobra para quien no vio venir el invierno.',
@@ -454,6 +502,8 @@ export const globe: GlobeText = {
       trick: 'Abrazote de tía',
     },
     snowsolo: {
+      // copo + solo
+      name: 'Coposolo',
       moment: 'Nació allá arriba, encima de una escuela, cuando un copito se lanzó solito y una clase entera corrió a la ventana.',
       mischief: 'Cae lo más despacio que puede y mira hacia atrás, a ver si viene alguien.',
       gift: 'Va primero. Luego se da la vuelta y te espera.',

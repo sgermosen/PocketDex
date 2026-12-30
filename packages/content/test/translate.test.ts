@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest';
 import type { ContentTranslation } from '../src/index.ts';
 import { contentWith, missingTexts, rawContent, rawContentIn, translateContent } from '../src/index.ts';
 
+/** Under these names stand ids, and an id never changes. */
+const ID_KEYS = /(^|[a-z])(id|ids|Id|Ids)$|^(species|speciesId|guardian|legend|icon|speaker)$/;
+
 const empty: ContentTranslation = {
   globes: {},
   festivals: {},
@@ -72,5 +75,22 @@ describe('texts in another language', () => {
     const spanish = contentWith(DEFAULT_LIVE, 'es');
     expect(spanish.species).toHaveLength(rawContent.species.length);
     expect(spanish.species.map((s) => s.no)).toEqual(rawContent.species.map((s) => s.no));
+  });
+
+  /** Whoever gives a Brumigo a name of its own has to find the old one in every other text, too. */
+  it('calls every Brumigo by one name only', () => {
+    const spanish = rawContentIn('es');
+    const names = spanish.species.map((s) => s.name.toLowerCase());
+    expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([]);
+
+    const renamed = rawContent.species.filter((s, i) => s.name !== spanish.species[i]!.name).map((s) => s.name);
+    const old = new RegExp(`(?<!\\p{L})(${renamed.join('|')})(?!\\p{L})`, 'iu');
+    const { species, realms, items, cosmetics, offers, quests, events } = spanish;
+    const said = (value: unknown, path: string): string[] => {
+      if (typeof value === 'string') return old.test(value) ? [`${path}: ${value}`] : [];
+      if (!value || typeof value !== 'object') return [];
+      return Object.entries(value).flatMap(([key, v]) => (ID_KEYS.test(key) ? [] : said(v, `${path}.${key}`)));
+    };
+    expect(said({ species, realms, items, cosmetics, offers, quests, events }, 'es')).toEqual([]);
   });
 });

@@ -6,6 +6,7 @@ import { HABITS, LONG_ROADS } from '../../packages/content/test/family/index.ts'
 import type { Played } from '../simulate/family-worker.ts';
 import { play } from '../simulate/family-worker.ts';
 import { quantile } from '../simulate/numbers.ts';
+import { lonely, nothingNew, quietRow, weeksWithoutPage } from '../simulate/quiet.ts';
 import { table } from '../simulate/table.ts';
 import type { Report } from '../simulate/targets.ts';
 import { targets } from '../simulate/targets.ts';
@@ -100,6 +101,46 @@ describe('the targets of the simulator', () => {
   });
 });
 
+describe('what a median hides', () => {
+  const diary = (change: (d: Diary) => void = () => {}): Diary => {
+    const { diary: d } = child('three', 0);
+    change(d);
+    return d;
+  };
+
+  it('is nothing for a family as the design wants it', () => {
+    expect([lonely, nothingNew, weeksWithoutPage].map((count) => count(diary()))).toEqual([0, 0, 0]);
+    expect(quietRow([child('three', 0)])).toEqual(['nobody', 'nobody', 'nobody', '6']);
+  });
+
+  it('is an outing in which nobody was helped', () => {
+    const alone = child('three', 1);
+    alone.diary.outings[4]!.helped = 0;
+    expect(lonely(alone.diary)).toBe(1);
+    expect(quietRow([child('three', 0), alone])[0]).toBe('1 of 2, at most 1 times');
+    // whoever only says good night to a freed guardian was not on an outing
+    expect(lonely(diary((d) => Object.assign(d.outings[4]!, { helped: 0, kind: 'visit' })))).toBe(0);
+  });
+
+  it('is a day of the first week without a page, a stage or a quest', () => {
+    const second = (d: Diary) => void (d.outings[1]!.newPages = 0);
+    expect(nothingNew(diary(second))).toBe(1);
+    for (const reached of ['stages', 'quests'] as const) {
+      const steps = (d: Diary): void => {
+        second(d);
+        d[reached]['one'] = 2;
+      };
+      expect(nothingNew(diary(steps))).toBe(0);
+    }
+    expect(nothingNew(diary((d) => void (d.outings[4]!.newPages = 0)))).toBe(0);
+  });
+
+  it('is a whole week that leaves the album as it was, and a week that was not played is none', () => {
+    expect(weeksWithoutPage(diary((d) => d.pages.fill(17, 7, 15)))).toBe(1);
+    expect(weeksWithoutPage(diary((d) => d.pages.fill(0)))).toBe(4);
+  });
+});
+
 describe('the simulator', () => {
   it('plays the same family twice in the same way', () => {
     const job = { habit: HABITS[0], number: 3, days: 6 };
@@ -112,7 +153,7 @@ describe('the simulator', () => {
     expect(quantile([4, 1, 3, 2], 0.5)).toBe(2.5);
     expect(quantile([1, 2, 3], 1)).toBe(3);
     expect(quantile([], 0.5)).toBeNaN();
-    expect(quantile([1, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY], 0.5)).not.toBeLessThan(1e9);
+    expect(quantile([1, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY], 0.5)).toBe(Number.POSITIVE_INFINITY);
   });
 
   it('writes a table that people can read', () => {
@@ -141,6 +182,13 @@ describe('the simulator', () => {
     expect(status).toBe(1);
     expect(stderr).toContain(why);
   });
+
+  it('tells a content author how long a globe takes, stage by stage', () => {
+    const { status, stdout } = run('--globe=cozy-hollow', '--families=1', '--threads=1');
+    for (const words of ['Cozy Hollow: 1 children', 'ch-06', 'walk 1500 m, purify 3', 'Finished by 1 of 1 children'])
+      expect(stdout).toContain(words);
+    expect(status).toBe(0);
+  }, 60_000);
 
   it('tells a content author how a festival goes', () => {
     const { status, stdout } = run('--festival', 'home-lights', '--families', '2', '--threads', '1');

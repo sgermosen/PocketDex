@@ -148,6 +148,8 @@ export const globe: GlobeText = {
       trick: 'Capítulo extralargo',
     },
     artichapter: {
+      // alcachofa + capítulo
+      name: 'Alcapítulo',
       moment: 'Nació a las once y media de la noche, porque un libro no se cierra a diez páginas del final. Es casi una ley.',
       mischief: 'Dice "solo diez páginas más". Lo viene diciendo desde las nueve.',
       gift: 'Se abre hoja por hoja hasta llegar al corazón. Esa parte es para dos.',
@@ -157,6 +159,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ reading under the covers
     covertorch: {
+      // manta + linterna
+      name: 'Mantinterna',
       moment: 'Nació debajo de una manta, un minuto después del "¡a dormir!", con una linterna y el capítulo nueve.',
       mischief: 'Oye pantuflas en el pasillo. Clic. "¿Linterna? ¿Qué linterna?".',
       gift: 'Hace un día chiquito y redondo en medio de la noche.',
@@ -164,6 +168,8 @@ export const globe: GlobeText = {
       trick: 'Rayito secreto',
     },
     shineanigan: {
+      // travieso + luz
+      name: 'Travieluz',
       moment: 'Nació cuando se abrió la puerta. La luz estaba apagada, y los ojos, cerrados. Demasiado cerrados.',
       mischief: 'Ronca fuerte para demostrar que duerme. Entre ronquido y ronquido, pasa la página.',
       gift: 'Te levanta una esquinita de la manta, aunque solo hayas venido a decir "¡a dormir!".',
@@ -211,6 +217,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the first word
     alphacrobat: {
+      // alfabeto + acróbata
+      name: 'Alfacróbata',
       moment: 'Nació de un libro entero, leído en voz alta por alguien que todavía no sabe leer. El libro estaba al revés.',
       mischief: 'Voltea todos los libros y dice que TÚ los tienes al revés.',
       gift: 'Te cuenta lo que dicen los dibujos. ¡Y hablan hasta por los codos!',
@@ -218,6 +226,8 @@ export const globe: GlobeText = {
       trick: 'Cuento patas arriba',
     },
     syllabug: {
+      // sílaba + ciempiés
+      name: 'Silampiés',
       moment: 'Nació en un puesto de fideos, cuando un dedito siguió el letrero y una vocecita leyó: "Fi... fide... ¡FIDEOS!".',
       mischief: 'Lee en voz alta todos los letreros camino a la escuela. También la palabrota de la pared.',
       gift: 'Parte las palabras largas a palmadas, cho-co-la-te, hasta que te caben en la boca.',
@@ -225,6 +235,8 @@ export const globe: GlobeText = {
       trick: 'Pal-ma-da',
     },
     libroar: {
+      // libro + rugido
+      name: 'Librugido',
       moment: 'Nació la noche en que el libro cambió de manos: quien siempre escuchaba leyó, y quien siempre leía escuchó.',
       mischief: 'Ruge las palabras emocionantes. También la "y". La "y" es su gran orgullo.',
       gift: 'Te presta su vozarrón mientras tu voz todavía es vocecita.',
@@ -234,6 +246,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ wishes
     staroplane: {
+      // avión + estrella
+      name: 'Avistrella',
       moment: 'Nació de un deseo pedido a una estrella fugaz que en realidad era un avión. Se cumplió de todos modos.',
       mischief: 'Parpadea: rojo, verde, rojo. Y cruza las alas para que nadie mire muy de cerca.',
       gift: 'Sube tu deseo a bordo, le abrocha el cinturón y aterriza suavecito.',
@@ -241,6 +255,8 @@ export const globe: GlobeText = {
       trick: 'Casi estrella',
     },
     gimmestar: {
+      // dame + estrella
+      name: 'Damestrella',
       moment: 'Nació del deseo más astuto del mundo: "Deseo tener cien deseos más".',
       mischief: 'Tiene una lista. La lista tiene una lista.',
       gift: 'Te ayuda a descubrir cuál de tus cien deseos es el de verdad.',
@@ -248,6 +264,8 @@ export const globe: GlobeText = {
       trick: 'Cien deseos más',
     },
     generostar: {
+      // regalar + estrella
+      name: 'Regalestrella',
       moment: 'Nació cuando alguien gastó su único deseo en el gato perdido de los vecinos. El gato volvió para desayunar.',
       mischief: 'Lo regala todo: su bufanda, su almuerzo, tu paraguas.',
       gift: 'Te da una punta de su estrella y dice que con cuatro le sobra.',
@@ -266,6 +284,8 @@ export const globe: GlobeText = {
       trick: '¿Y por qué? ¿Y por qué?',
     },
     whatiffin: {
+      // "¿y si...?" + grifo
+      name: 'Ysigrifo',
       moment: 'Nació en un semáforo en rojo: "¿Y si los gatos pudieran manejar? ¿Y si ya manejan?".',
       mischief: 'Le pone alas a todo, a ver qué pasa. La tostadora sigue allá arriba.',
       gift: 'Convierte un "eso nunca va a funcionar" en un "¿y si funciona?".',
@@ -302,6 +322,8 @@ export const globe: GlobeText = {
       trick: 'Todas las voces',
     },
     siestory: {
+      // siesta + historia
+      name: 'Siestoria',
       moment: 'Nació cuando a quien leía le ganó el sueño. Siguió hablando, y de pronto el dragón tuvo que pagar el estacionamiento.',
       mischief: 'En la página tres se te cae en la nariz. Siempre de punta.',
       gift: 'Te sigue contando el cuento en sueños, desde la misma página.',
@@ -312,6 +334,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ carried to bed
     winkatato: {
+      // papa + guiño, and nearly a papagayo
+      name: 'Papaguiño',
       moment: 'Nació en el asiento de atrás: alguien venía cantando y de pronto, justo al llegar a casa, tenía demasiado sueño para caminar.',
       mischief: 'Tiene nueve ojos. Ocho están cerrados.',
       gift: 'Pesa cada vez más, hasta que tienes que abrazarlo con los dos brazos.',
@@ -319,6 +343,8 @@ export const globe: GlobeText = {
       trick: 'Un ojo abierto',
     },
     sackatato: {
+      // papa + saco
+      name: 'Papasaco',
       moment: 'Nació a mitad de la escalera, al hombro, como un saco de papas. El saco no paraba de reírse.',
       mischief: 'En cuanto lo levantas, se vuelve de trapo. Y pesa como un sofá.',
       gift: 'Por una vez, te carga a ti. Puedes cerrar los ojos.',
@@ -337,6 +363,8 @@ export const globe: GlobeText = {
       trick: 'Despegue con hipo',
     },
     vocabulorry: {
+      // vocabulario + camión
+      name: 'Vocamión',
       moment: 'Nació en una cena, cuando la visita necesitó traducción porque toda la familia hablaba en familiañol.',
       mischief: 'Entrega el "cosito" en el "cómo se llama" y se estaciona en el "ya sabes".',
       gift: 'Te trae las palabras que te quedaron chicas. Y mira: todavía te quedan bien.',
@@ -346,6 +374,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ shadow puppets
     shadoggy: {
+      // perro + sombra
+      name: 'Perrombra',
       moment: 'Nació en la pared del cuarto, cuando dos manos se convirtieron en un perro. Iba a ser un elefante.',
       mischief: 'También hace de conejo, de cisne y de cocodrilo. Siempre le sale el perro.',
       gift: 'Convierte esa cosa rara de la pared en alguien que mueve la cola.',
@@ -353,6 +383,8 @@ export const globe: GlobeText = {
       trick: 'Paseo por la pared',
     },
     elephands: {
+      // elefante + mano
+      name: 'Elefamano',
       moment: 'Nació después de todo un invierno de práctica, cuando la familia por fin gritó: "¡Un elefante!".',
       mischief: 'Se acerca y se acerca a la lámpara, hasta que el cuarto entero es elefante.',
       gift: 'Te enseña lo grande que eres cuando la luz está de tu lado.',
@@ -402,6 +434,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ maybe and promised
     promaybe: {
+      // promete + tal vez
+      name: 'Prometalvez',
       moment: 'Nació de un "ya veremos". Quien preguntó entendió que sí. Quien contestó quería decir que no.',
       mischief: 'Dice que sí y que no con la cabeza, todo a la vez, hasta que se marea.',
       gift: 'Convierte un "quizás" en un día con nombre. Domingo, por ejemplo.',
@@ -428,6 +462,8 @@ export const globe: GlobeText = {
       trick: 'Más lejos, más lejos',
     },
     windnocent: {
+      // viento + inocente
+      name: 'Vientocente',
       moment: 'Nació de un portazo y de cuatro personas que dijeron a la vez: "¡Fue el viento!".',
       mischief: 'Va de cuarto en cuarto a exigir una disculpa. Y detrás, portazo, portazo, portazo.',
       gift: 'Cierra las puertas tan suavecito que el bebé ni se entera.',
@@ -435,6 +471,8 @@ export const globe: GlobeText = {
       trick: '¿Quién, yo?',
     },
     monotome: {
+      // monótono + tomo
+      name: 'Monotomo',
       moment: 'Nació la noche en que el bebé no se dormía con nada, y papá y papi, cansadísimos, le leyeron por turnos el manual de la lavadora.',
       mischief: 'Capítulo cuatro: el filtro de pelusa. Capítulo cinco: más sobre el filtro de pelusa.',
       gift: 'Aburre tan bien que se duermen hasta las preocupaciones de mañana.',

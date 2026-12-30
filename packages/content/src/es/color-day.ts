@@ -20,6 +20,8 @@ export const festival: FestivalText = {
   creatures: {
     // ------------------------------------------------------------ painted hands
     thumblot: {
+      // pulgar + manchón
+      name: 'Pulgarchón',
       moment: 'Nació de un pulgar azul en una puerta blanquísima, mientras toda la familia decía: "Yo no fui".',
       mischief: 'Deja huella en todo lo que está limpio y luego señala al bebé.',
       gift: 'Dice "fui yo" y se ofrece a pintar también la otra puerta, para que hagan juego.',
@@ -27,6 +29,8 @@ export const festival: FestivalText = {
       trick: '¡Plaf! ¿Quién fue?',
     },
     handprince: {
+      // príncipe + palma (de la mano)
+      name: 'Principalma',
       moment: 'Nació el día en que volvieron a pintar la pared de blanco. Toda, menos una manita.',
       mischief: 'Lleva los cinco dedos de corona y choca los cinco con todo el mundo. Con el cactus, solo una vez.',
       gift: 'Se queda así de pequeñito, como tu mano aquel día.',
@@ -45,6 +49,8 @@ export const festival: FestivalText = {
     },
     // ------------------------------------------------------------ day equals night
     noonight: {
+      // noche + día
+      name: 'Nochedía',
       moment: 'Nació el día en que la luz y la oscuridad comparten el cielo como una manta y, por una vez, nadie se queda con los pies al aire.',
       mischief: 'Una mitad duerme y la otra canta. Luego cambian. Son como el día y la noche.',
       gift: 'Guarda todos los colores en la rayita donde el día le da la mano a la noche.',

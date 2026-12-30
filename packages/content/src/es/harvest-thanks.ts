@@ -4,7 +4,7 @@
  * - "¿Cómo se dice?" is what every grown-up asks when a child is given something. The right answer is "gracias".
  * - Never give a dish back empty: grandparents on both sides of the ocean live by that rule. And "luna llena" is a full moon, so
  *   plates and moon can be full of each other.
- * - Pleasket and Thanket keep their names: "please" and "thank you" are the first English words of every school.
+ * - Pleasket and Thanket are Porfanasta and Graciasta: "¡porfa!" is how a child says please, long before it says "por favor".
  * - Moondesto (modesto) and Casserondo (cacerola, redondo, and always "de ronda") work by themselves.
  */
 import type { FestivalText } from '../translate.ts';
@@ -24,6 +24,8 @@ export const festival: FestivalText = {
   creatures: {
     // ------------------------------------------------------------ what do we say?
     pleasket: {
+      // ¡porfa! + canasta
+      name: 'Porfanasta',
       moment: 'Nació en el mercado, de una cereza de regalo. "¿Cómo se dice?", preguntó alguien. La respuesta fue: "¡Más!".',
       mischief: 'Se planta delante de cada puesto y pone su mejor cara de canasta vacía.',
       gift: 'Pide por ti cuando te da vergüenza pedir. Y hasta dice "por favor".',
@@ -31,6 +33,8 @@ export const festival: FestivalText = {
       trick: '¡Más, más, más!',
     },
     thanket: {
+      // gracias + canasta
+      name: 'Graciasta',
       moment: 'Nació el día en que un "gracias" salió solito, sin ningún "¿cómo se dice?", y alguien grande tuvo que sentarse un momento.',
       mischief: 'Le da las gracias a todo: al autobús, a la lluvia, al calcetín y al otro calcetín.',
       gift: 'Encuentra esa cosita buena que hiciste hoy y que nadie vio, y te da las gracias.',

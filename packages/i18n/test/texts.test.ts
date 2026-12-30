@@ -63,6 +63,23 @@ describe.each(trees)('%s', (language, tree) => {
   });
 });
 
+describe('Spanish', () => {
+  const spanish = lines(TRANSLATIONS.es!);
+
+  it('never puts an hour behind "a las": at one o\'clock it is "a la una"', () => {
+    expect(spanish.filter(([, text]) => /\blas \{/.test(text))).toEqual([]);
+    expect(createTranslator('es')('home.well.rests', { time: '1:05' })).toBe('Se está llenando. Próximo deseo: 1:05');
+  });
+
+  it('calls a grown-up "un adulto": "una persona mayor" is elderly', () => {
+    const elderly = spanish
+      .filter(([, text]) => /personas? (mayor|grande)|para mayores/i.test(text))
+      .map(([key]) => key);
+    // The sentence of docs/legal/STORE_FORMS.md, word for word, until T-114 changes both
+    expect(elderly).toEqual(['ar.safety.words']);
+  });
+});
+
 it('notices what is missing, unused or different', () => {
   const source = { a: { x: 'Hi {name}', y: 'Bye' }, n: { one: '{count} hat', other: '{count} hats' } };
   expect(compareTexts({ a: { x: 'Hola {nombre}', z: '?' }, n: 'gorros' }, source)).toEqual({

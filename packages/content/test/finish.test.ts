@@ -64,6 +64,20 @@ describe('a child of eight who goes out every day and never pays', () => {
   });
 });
 
+describe('the path of a globe', () => {
+  const total = (realm: (typeof content.realms)[number]): number =>
+    realm.stages.flatMap((s) => s.goals).reduce((n, o) => n + (o.kind === 'walk' ? o.meters : 0), 0);
+
+  it('asks nobody for more than three walks of a four-year-old at one gate', () => {
+    const gates = content.realms.flatMap((r) => r.stages.flatMap((s) => s.goals.map((o) => ({ stage: s.id, o }))));
+    expect(gates.filter(({ o }) => o.kind === 'walk' && o.meters > 2100)).toEqual([]);
+  });
+
+  it('is walked in about four weeks: eight kilometres of gates at most, all stages together', () => {
+    expect(content.realms.filter((r) => total(r) > 8000).map((r) => `${r.id}: ${total(r)} m`)).toEqual([]);
+  });
+});
+
 describe('the shelves', () => {
   const thing = (id: string) => content.itemById.get(id)!;
 

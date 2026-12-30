@@ -6,8 +6,8 @@ export const shop = {
   title: 'El puesto de Nana',
   shelves: 'Estantes',
   shelf: {
-    // "Golosinas" is wider than a quarter of a small phone
-    treats: 'Comida',
+    // "Golosinas" is wider than a quarter of a small phone. A "merienda" is what they are for: "¡A merendar!"
+    treats: 'Merienda',
     helpers: 'Ayudas',
     garden: 'Jardín',
     clothes: 'Ropa',

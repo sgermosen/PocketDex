@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 01:04
 by: 2026-12-30-a
 needs: [T-031, T-032]
-files: [packages/globe/src/map/ground.ts, packages/globe/src/map/places.ts, packages/globe/src/sun.ts (new), packages/globe/src/index.ts, packages/globe/test/map.test.ts, packages/globe/test/around.test.ts, packages/globe/test/sun.test.ts (new), packages/core/src/balance.ts, apps/mobile/src/state/world/store.ts, apps/mobile/src/state/dusk.ts (new), apps/mobile/src/state/index.ts, apps/mobile/src/features/globe/now.ts, apps/mobile/src/features/globe/Trouble.tsx, apps/mobile/src/features/globe/GlobeScreen.tsx, apps/mobile/src/features/outing/Handshake.tsx, apps/mobile/test/world-loop.test.ts, apps/mobile/test/dusk.test.ts (new), apps/mobile/test/features/globe.test.ts, packages/i18n/src/en/home.ts, packages/i18n/src/es/home.ts, packages/i18n/src/en/outing.ts, packages/i18n/src/es/outing.ts, e2e/globe.spec.ts, e2e/outing.spec.ts, docs/COMPLIANCE.md, docs/legal/SAFETY_CONCEPT.md, docs/legal/RELEASE_CHECKLIST.md, docs/ROADMAP.md]
+files: [packages/globe/src/map/ground.ts, packages/globe/src/map/places.ts, packages/globe/src/sun.ts (new), packages/globe/src/index.ts, packages/globe/test/map.test.ts, packages/globe/test/around.test.ts, packages/globe/test/sun.test.ts (new), packages/core/src/balance.ts, apps/mobile/src/state/world/store.ts, apps/mobile/src/state/dusk.ts (new), apps/mobile/src/state/way.ts (new), apps/mobile/src/features/globe/now.ts, apps/mobile/src/features/globe/Trouble.tsx, apps/mobile/src/features/globe/GlobeScreen.tsx, apps/mobile/src/features/globe/use-sensors.ts, apps/mobile/src/features/globe/use-dusk-note.ts (new), apps/mobile/src/features/outing/Handshake.tsx, apps/mobile/test/world-loop.test.ts, apps/mobile/test/dusk.test.ts (new), apps/mobile/test/features/globe.test.ts, packages/i18n/src/en/home.ts, packages/i18n/src/es/home.ts, packages/i18n/src/en/outing.ts, packages/i18n/src/es/outing.ts, e2e/globe.spec.ts, e2e/outing.spec.ts, e2e/support/evening.ts (new), docs/COMPLIANCE.md, docs/legal/SAFETY_CONCEPT.md, docs/legal/RELEASE_CHECKLIST.md, docs/ROADMAP.md]
 verify: npx vitest run --project globe && npx vitest run --project mobile world-loop dusk features/globe && npm run e2e -- globe outing
 parts: []
 ---
@@ -77,12 +77,30 @@ Three gaps have to be closed before the first family from outside walks with us 
 - `noMap` in the middle of a walk would be wrong: this is asked when the walk starts
 
 ## Done when
-- [ ] `grep -rn "standable" packages/globe/src` shows no second way around the distance, and in the pictures of `npm run e2e -- globe` nobody stands in the river and the town is as full as before
-- [ ] The live map does not start on a map without `attribution`
+- [x] `grep -rn "standable" packages/globe/src` shows no second way around the distance, and in the pictures of `npm run e2e -- globe` nobody stands in the river and the town is as full as before
+- [x] The live map does not start on a map without `attribution`
 - [ ] The sunset of five towns in four seasons agrees with the official tables within two minutes
-- [ ] The test that counts commands and requests fails when somebody adds a `run({ type: 'flag', … })` to the note (try it)
-- [ ] Pictures of the door and of the note were looked at on the smallest phone, with large text
+- [x] The test that counts commands and requests fails when somebody adds a `run({ type: 'flag', … })` to the note (try it)
+- [x] Pictures of the door and of the note were looked at on the smallest phone, with large text
 - [ ] G16, G26 and G28 are *Done* in COMPLIANCE, `npm run check` is green
 
 ## Where it stands
-Just started.
+**Works:** all three parts, with tests; the `verify` command is green.
+- *Water:* `WATER_CLEAR_M` in `ground.ts`, the second round in `bestIn` (`places.ts`). The town of the tests has 348 places instead of 349, three have moved. Without the second round a town with a canal keeps 70 % of the places beside it, with it more than 80 %.
+- *Invented map:* `hasStreets` in `state/world/store.ts`. A live walk also stops when the globe is placed somewhere else, until its streets are there. A picture of it: `.shots/globe/no-streets.*`.
+- *Evening:* `sun.ts` → `state/dusk.ts` (`useDusk(minutes)`: the door asks for the whole walk and the way home, the globe for 20 minutes) → `Handshake.tsx`, and `watchDusk` in `now.ts` with `use-dusk-note.ts`. The twelve seconds run only while people see the note.
+  Adding `run({ type: 'flag', … })` to it was tried: the test fails.
+
+**Missing:**
+1. *The official tables.* The network of that machine refuses astronomia.ign.es, aa.usno.navy.mil, hidro.gob.ar and gml.noaa.gov. `sun.test.ts` therefore compares with the ephemeris DE421 through Skyfield (at 400 random places and days at most 6 seconds away). Somebody with a browser
+   compares five towns by hand; the addresses are in the comment of the test, 24 numbers to look at. Then the third box can be ticked.
+2. `npm run check` as a whole, when nobody else is in the middle of a sentence. Then the last box.
+3. The review.
+
+**Next step:** play the door and the walk of 18 January 2027 at 16:35 (`winterEvening` in `e2e/support/evening.ts`), and look at the pictures `handshake-*` and `soon-dark*`.
+
+**Decisions**
+- *The flag "the weather was asked" is written although the door spoke of the sun*: a flag that is missing would tell the server the same as one that is there. The phone keeps for itself (`outing.weather`) that the question is still open and asks it on the next walk of the week.
+- *The way to walk is read in `state/way.ts`*, because the door has to know it too and features do not import each other.
+- *On narrow phones and with large letters Wick's bubble at the door lies below him over the whole width*: beside him it was up to seven rows high and lay over the hearts.
+- *A phone that is still set to another country:* the sunset of the noon that is closest to the noon of its clock. More than ten hours apart the word may be missing for that evening.

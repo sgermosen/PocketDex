@@ -7,7 +7,7 @@ size: M
 area: art
 status: open
 needs: [T-090, T-091, T-092]
-files: [tools/contact-sheet.mjs (new), packages/content/looks/creatures/*, packages/content/looks/briefs/*, packages/creature-factory/README.md, docs/research/01-references-and-ip.md]
+files: [tools/contact-sheet.ts, tools/test/contact-sheet.test.ts, packages/content/looks/creatures/*, packages/content/looks/briefs/*, packages/creature-factory/README.md, docs/research/01-references-and-ip.md]
 verify: npm run content:check && npx vitest run --project creature-factory && npx vitest run --project content
 parts: []
 ---
@@ -26,7 +26,8 @@ Many artists drew the Brumigos, each of them one globe, and nobody has ever seen
 - Loafenstein, Holedini, Wishember, Grumpresso, Grandear and Poolligator were checked for likeness on 30 December and are our own. So are the two faces of Bravigate and the one eye of Kindspector. Winkatato got a sea-green blanket, because yellow, one eye and blue belong to somebody else. Vocabulorry, Gimmestar, Mushrumour, Promaybe, Grandoze, Sipphony and Lullawolf were looked at large, next to each other, and are our own; whoever sees them without names decides (last line of *Done when*)
 
 ## Steps
-1. **`tools/contact-sheet.mjs`** (a page with the pictures in Chromium and one photo of it, `playwright` is installed; no new dependency): `node tools/contact-sheet.mjs OUT.png [--globe ID | --ids a,b,c] [--size 60] [--columns 12] [--ground '#rrggbb']` puts portraits with their ids into one picture. Try it with one globe.
+1. **`tools/contact-sheet.ts` is there** (30 December): `npx tsx tools/contact-sheet.ts OUT.png [--globe ID | --ids a,b,c] [--size 60] [--columns 23] [--ground own | '#rrggbb'] [--outline] [--nameless]` puts portraits with their ids into one picture, in
+   the order of the album. It takes five seconds for all of them.
 2. **Four sheets of all of them**, in the order of the album, 100 points each. Look at each sheet for likeness and twins **before** you read the names. Then the 60-point sheet: what is it? Whoever cannot be told apart from the neighbour at this size is too weak.
 3. **Likeness to known figures of any brand**: cartoon, toy, fast food, game, cereal, children's book. When in doubt, change it: colour first, then one shape. These were noticed already:
 
@@ -61,3 +62,12 @@ Many artists drew the Brumigos, each of them one globe, and nobody has ever seen
 - [ ] Every row of steps 3 and 4 has a change or a reason in the journal
 - [ ] A second agent, who sees only the pictures without names, was asked "who does this remind you of?" and named no figure of a brand
 - [ ] The verify command is green
+
+## Where it stands
+Begun on 30 December by [2026-12-30 a](../docs/journal/2026-12-30-a.md), before the last five models were there (ladderador, branchive, discolander, tiptoegether, tock).
+
+- Steps 1 to 3: done for 363. All were looked at in nine sheets of 192 points and in one of 60. Changed: Halfalion, Yawnder. Every other row of step 3 was looked at large and is our own.
+- Step 4: all pairs are told apart at 60 points without their names. Tiptoegether is still missing.
+- Step 6: weak on the ground of their own globe, because both have the same colour and the same brightness: **Fridgerald** and **Drawlrus** (mint on mint, Crumb Kingdom), **Boalero** (raspberry on raspberry, Hullabaloo Fair), **Shadoggy**, **Shineanigan** and **Elephands** (dark blue and violet on the
+  night of the library), **Squelchior** (teal on teal, Puddle Harbor). Look at them in the encounter itself, with its light and its shadow, before anybody changes a colour: `npx tsx tools/contact-sheet.ts own.png --ground own --size 60 --columns 23` shows only the flat colour.
+- **Next:** the last five models, step 5, step 6 in the encounter (T-033), then the second pair of eyes that sees the sheet with `--nameless`.

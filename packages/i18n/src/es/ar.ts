@@ -11,21 +11,22 @@ export const ar = {
   },
   safety: {
     title: 'Primero miramos alrededor',
+    // Word for word as in docs/legal/STORE_FORMS.md, section 6. Everywhere else it is "tu adulto": T-114 changes both at once
     words:
       'Juega con una persona mayor. Primero mira a tu alrededor: escalones, mesas, calles, otras personas. Después, quédate quieto.',
     ready: 'Todo despejado',
   },
-  stand: 'Primero nos quedamos quietos. Luego jugamos.',
-  fast: 'Esperamos hasta que vuelvas a caminar. Nunca juegues mientras vas en bici o conduces.',
+  stand: 'Primero nos paramos. Luego jugamos.',
+  fast: 'Esperamos hasta que vuelvas a caminar. Nunca juegues al volante ni en bicicleta.',
   camera: {
     title: '¿Puedo mirar por la cámara?',
     words: 'Así tus Brumigos estarán justo delante de ti. Lo que veo se queda en este teléfono y no guardo imágenes.',
-    offTitle: 'La cámara está desactivada',
+    offTitle: 'La cámara está apagada',
     offWords:
-      'Una persona mayor puede activarla en los ajustes de este teléfono. Mientras tanto jugamos con el dibujo, que es igual de bonito.',
+      'Un adulto puede encenderla en los ajustes de este teléfono. Mientras tanto jugamos con el dibujo, que es igual de bonito.',
   },
   google: {
-    title: 'Para mayores: aquí ayuda Google',
+    title: 'Para adultos: aquí ayuda Google',
     words:
       'Esta aplicación funciona con Servicios de Google Play para RA (ARCore), que ofrece Google y que se rige por la Política de Privacidad de Google.',
     install: 'Si aún no está en este teléfono, Google pedirá instalarlo.',
@@ -39,7 +40,7 @@ export const ar = {
     nothing: 'No encuentro el suelo. ¿Seguimos con el dibujo?',
     lost: '¿Dónde estamos? Enséñame otra vez el suelo.',
     tap: 'Toca el suelo y vendrá.',
-    table: 'Enséñame una mesa o un sitio libre en el suelo.',
+    table: 'Enséñame una mesa o un lugar libre en el suelo.',
     snow: 'Toca el cristal.',
   },
   broken: {

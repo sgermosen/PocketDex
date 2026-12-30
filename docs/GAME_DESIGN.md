@@ -137,7 +137,7 @@ Using a charm trains it (mastery 0-5). The chart is in [`chart.ts`](../packages/
 
 ## 9. Stages: the path of each globe
 
-12 stages on a visible path, about three weeks of outings. Kinds: walk, clear, well, care, album, together, Cheer-Off, guardian. Each
+12 stages on a visible path, three to five weeks with three outings a week. Kinds: walk, clear, well, care, album, together, Cheer-Off, guardian. Each
 has goals (first star) and up to two bonus goals (second and third star). Difficulty breathes like a good puzzle saga: easy, easy,
 a bit harder, **easy again**. Target: 85 % of stages feel done at the first serious try. Clearing the guardian stage ends in a calm
 encounter with the guardian and unlocks the next globe.
@@ -162,7 +162,7 @@ A turn-based contest where both teams cheer until the other side is so moved tha
 - Losing costs nothing. Wick suggests three strong friends, first of all those whose element would help, and every try leaves the others
   a little more moved: 10 % per try, at most half. Nobody is stuck for ever.
 - What was won stays won, even when a walk has given somebody a heart, or a new friend has joined the team in the meantime.
-- A guardian is tougher than its level says. It listens two to three times as long and blows about half as hard again.
+- A guardian is tougher than its level says. It listens up to two and a half times as long and blows up to half as hard again.
 - **Family Cheer-Off:** up to four phones, each with its own lane, at every stage with a Cheer-Off, not only against the guardian. Joined
   with an invite code. Starts when the host says so. The guests have more patience for every player, and remember how often the host has
   tried alone; tries of a family do not count. Whoever goes home in the middle makes nothing harder for the others: the guests are then

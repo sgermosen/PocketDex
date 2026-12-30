@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import type { ComponentRef, RefObject } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { GestureDetector, usePanGesture, useSimultaneousGestures, useTapGesture } from 'react-native-gesture-handler';
+import { GestureDetector, useExclusiveGestures, usePanGesture, useTapGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, ZoomIn } from 'react-native-reanimated';
 import { services } from '../../services/index.ts';
 import {
@@ -261,8 +261,8 @@ function Glued({ sticker, width, tall, chosen, onChoose, onMove }: GluedProps) {
     feel.tap();
     onChoose(chosen ? null : id);
   };
-  const tap = useTapGesture({ runOnJS: true, maxDuration: 600, onActivate: choose });
-  const both = useSimultaneousGestures(pan, tap);
+  const tap = useTapGesture({ runOnJS: true, maxDuration: 600, maxDistance: 8, onActivate: choose });
+  const both = useExclusiveGestures(pan, tap);
   const place = useAnimatedStyle(() => ({
     transform: [
       { translateX: x.value - touch / 2 },

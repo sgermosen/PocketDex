@@ -126,6 +126,8 @@ export const globe: GlobeText = {
       trick: 'Triple salto',
     },
     keepstone: {
+      // piedra + recuerdo
+      name: 'Piedrecuerdo',
       moment: 'Nació de la piedra perfecta para lanzar al agua. Tan perfecta que se fue a casa en un bolsillo.',
       mischief: 'Se cuela en la lavadora y la hace despegar como un helicóptero.',
       gift: 'Vive en el bolsillo de tu abrigo. Cuando metes la mano, ya está calentito.',
@@ -135,6 +137,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ laundry in the wind
     quacklip: {
+      // pinza + ¡cuac!
+      name: 'Pinzacuac',
       moment: 'Nació cuando el cartero tocó el timbre y le abrió alguien con una pinza de la ropa en cada oreja y otra en la nariz.',
       mischief: 'Se te sienta en la nariz hasta que hablas como un patito.',
       gift: 'Aprieta fuerte, para que el viento no se lleve nada de lo que quieres.',
@@ -163,6 +167,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the first strawberry
     shyberry: {
+      // sonrojarse + fresa. The three of the family end in -fresa
+      name: 'Sonrofresa',
       moment: 'Nació de una fresa pálida. Toda la familia la miró tanto, pero tanto, que se puso roja.',
       mischief: 'Se tapa con una hojita y cree que lo demás no se le ve.',
       gift: 'Cuando te sonrojas, se sonroja contigo. Así ya son dos.',
@@ -170,6 +176,8 @@ export const globe: GlobeText = {
       trick: 'Mejillas de fresa',
     },
     earlyberry: {
+      // madrugar + fresa
+      name: 'Madrufresa',
       moment: 'Nació la mañana en que por fin maduró la primera fresa. Alguien con plumas madrugó más.',
       mischief: 'Se levanta a las cinco y le cuenta a todo el mundo lo temprano que es.',
       gift: 'Te despierta para ese minuto calladito en que el jardín entero es tuyo.',
@@ -177,6 +185,8 @@ export const globe: GlobeText = {
       trick: 'Concierto de las cinco',
     },
     strawbelly: {
+      // barriga + fresa
+      name: 'Barrifresa',
       moment: 'Nació cuando cuatro personas recogieron fresas toda la mañana y la canasta llegó a casa vacía.',
       mischief: 'Dice que fue el pájaro. Lo dice con la boca toda roja.',
       gift: 'Te guardó la última fresa detrás de la espalda. Está mordida, pero poquito.',
@@ -189,7 +199,7 @@ export const globe: GlobeText = {
       // manguera + rumba
       name: 'Manguerumba',
       moment: 'Nació dentro de la manguera, justo cuando alguien se asomó a ver por qué no salía agua.',
-      mischief: 'En cuanto llega el agua, baila como una serpiente loca. Y entonces baila todo el mundo.',
+      mischief: 'En cuanto llega el agua, baila como una serpiente con cosquillas. Y entonces baila todo el mundo.',
       gift: 'Te regala un arcoíris pequeñito. ¡Pero no te muevas!',
       askTogether: '¿Cuánto aguantas sin moverte? ¿Probamos?',
       trick: 'Ducha sorpresa',
@@ -232,6 +242,8 @@ export const globe: GlobeText = {
       trick: '¡Ay, me desmayo!',
     },
     geraniumph: {
+      // geranio + triunfo
+      name: 'Geraniunfo',
       moment: 'Nació del geranio que sobrevivió a dos mudanzas, tres gatos y un pelotazo.',
       mischief: 'Les enseña sus cicatrices a las plantas nuevas. La historia del segundo gato dura toda la tarde.',
       gift: 'Dice "de esta también salimos", y le crees: ya salió de tres gatos y un pelotazo.',
@@ -241,6 +253,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the paddling pool that leaks
     floppool: {
+      // piscina + ¡flop!
+      name: 'Pisciflop',
       moment: 'Nació la noche en que la piscina inflable se desinfló. El césped amaneció hecho un lago. Y el lago ya tenía rana.',
       mischief: 'Se desinfla mientras le hablas. Pffff. Dice que sí, que te está escuchando.',
       gift: 'Se echa a tu lado en la hierba, y ahí se quedan hasta que les vuelve el aire.',
@@ -248,6 +262,8 @@ export const globe: GlobeText = {
       trick: 'Me desinflo',
     },
     patchlantic: {
+      // parche + Atlántico
+      name: 'Parchelántico',
       moment: 'Nació debajo del parche número once, cuando la piscina ya era más parche que piscina.',
       mischief: 'Quiere tapar los once parches con las manos. Tiene dos manos.',
       gift: 'Te enseña sus parches, uno por uno. Todos dicen lo mismo: "No te cambiamos por nada".',
@@ -256,6 +272,8 @@ export const globe: GlobeText = {
       trick: '¡Hola, ola!',
     },
     poolligator: {
+      // piscina + cocodrilo
+      name: 'Piscidrilo',
       moment: 'Nació cuando dos mamás, un abuelo, tres primos y un cocodrilo inflable se metieron en la piscina, y el agua salió corriendo.',
       mischief: 'Se muerde la cola para que no se salga el agua. Un solo bostezo, y adiós piscina.',
       gift: 'Te lleva en el lomo de orilla a orilla, despacito, como un barco muy importante.',
@@ -265,6 +283,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the kite in the tree
     stuckite: {
+      // atasco + cometa
+      name: 'Atascometa',
       moment: 'Nació en lo más alto del árbol más alto, donde hay una cometa sentada desde el domingo.',
       mischief: 'Dice que no necesita ayuda, que está mirando el paisaje. Con los ojos cerrados.',
       gift: 'Vuela todo lo alto que puede... sin soltarte la mano.',
@@ -280,6 +300,8 @@ export const globe: GlobeText = {
       trick: 'Un escalón más',
     },
     branchive: {
+      // rama + archivo
+      name: 'Ramarchivo',
       moment: 'Nació después de una tormenta, cuando del viejo árbol cayeron tres veranos: una pelota, una cometa y un zapato izquierdo.',
       mischief: 'No suelta nada, por si acaso. Desde marzo tiene la gorra del cartero.',
       gift: 'Te guarda una rama libre, justo a tu altura.',
@@ -289,6 +311,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the mud kitchen
     mudumpling: {
+      // barro + buñuelo
+      name: 'Barroñuelo',
       moment: 'Nació en la cocina de barro, cuando alguien probó la sopa por educación, dijo "¡mmm!" y le sirvieron otro plato.',
       mischief: 'Sale limpito del baño. Le dura cuatro segundos.',
       gift: 'Cocina para ti en los días grises. Solo tienes que decir: "¡Mmm!".',
@@ -306,6 +330,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ dandelion wishes
     wishoosh: {
+      // deseo + ¡achís!
+      name: 'Deseachís',
       moment: 'Nació de un soplido demasiado fuerte. Todos los deseos cayeron en el café de la tía.',
       mischief: 'Se agarra el pelo con las dos manos y te pide que respires para otro lado.',
       gift: 'Lleva tu deseo a la casa de al lado, por si ahí les falta uno.',
@@ -313,6 +339,8 @@ export const globe: GlobeText = {
       trick: 'Estornudo de deseos',
     },
     dandelawn: {
+      // césped + (diente de) león
+      name: 'Cespeleón',
       moment: 'Nació un año después, cuando el césped perfecto del vecino amaneció con cien puntitos amarillos. Nadie vio nada.',
       mischief: 'Cada mañana se recorta con tijeritas de uñas y cuenta los puntitos amarillos. Siempre hay uno más.',
       gift: 'Deja un rincón salvaje, para las abejas y para los pies descalzos.',
@@ -354,6 +382,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the tent in the garden
     tentimid: {
+      // acampar + pánico
+      name: 'Acampánico',
       moment: 'Nació la noche en que la familia acampó en el jardín. A las once, la tienda de campaña ya dormía sola.',
       mischief: 'Con cada ruido pregunta: "¿Qué fue eso?". Casi siempre fue su propia cremallera.',
       gift: 'Se cierra bien, para que la oscuridad se quede afuera y los cuentos, adentro.',
@@ -361,6 +391,8 @@ export const globe: GlobeText = {
       trick: 'Farolito de tela',
     },
     tentrum: {
+      // berrinche + carpa
+      name: 'Berrincarpa',
       moment: 'Nació la mañana en que hubo que meter la tienda de campaña en la fundita de donde, según dicen, salió.',
       mischief: 'Deja que le metas tres esquinas y se sale por la cuarta.',
       gift: 'Cuando llueve, no se moja nadie. Eso sí: ni una palabra sobre la funda.',
@@ -379,6 +411,8 @@ export const globe: GlobeText = {
       trick: 'Récord mundial',
     },
     cherishade: {
+      // cerezo + sombra
+      name: 'Cerezombra',
       moment: 'Nació diez veranos después. Justo donde cayó la semilla ganadora había un árbol.',
       mischief: 'Le suelta una cereza en la nariz a quien solo quería una siesta cortita.',
       gift: 'Guarda una sombra redonda y fresquita para toda la gente que alguna vez fue chiquita.',

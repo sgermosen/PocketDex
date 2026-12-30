@@ -30,6 +30,8 @@ export const festival: FestivalText = {
       trick: 'Ventisca de doble capa',
     },
     kindspector: {
+      // bondad + detective
+      name: 'Bondetective',
       moment: 'Nació el día en que el rollo vacío se volvió telescopio y descubrió, a lo lejos, seis paquetes y solo dos manos.',
       mischief: 'Se esconde detrás de un poste y, en cuanto ve un favor, grita: "¡Ajá!".',
       gift: 'Ve qué paquete está a punto de caerse, y ya lo tiene bien agarrado.',
@@ -46,6 +48,8 @@ export const festival: FestivalText = {
     },
     // ------------------------------------------------------------ sharing the umbrella
     shelterella: {
+      // paraguas + Cenicienta
+      name: 'Paraguicienta',
       moment: 'Nació debajo de un paraguas para una sola persona. Eran dos, con un hombro mojado cada una.',
       mischief: 'Camina despacito a propósito, para que la lluvia dure un poco más.',
       gift: 'Se inclina hacia la persona más pequeña y dice: "No te preocupes, que de mi lado casi no llueve".',

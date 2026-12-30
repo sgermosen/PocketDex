@@ -53,7 +53,7 @@ const items: SharedText['items'] = {
   // Mystery seeds
   'seed-small': { name: 'Semilla de sueñito', plural: 'Semillas de sueñito', description: 'Plántala, camina 800 metros y di hola.' },
   'seed-bright': { name: 'Semilla de sueño brillante', plural: 'Semillas de sueño brillante', description: 'Tararea bajito. Se abre al kilómetro y medio.' },
-  'seed-grand': { name: 'Semilla de sueño grande', plural: 'Semillas de sueño grande', description: 'Tibia, como recién soñada. Se abre a los dos kilómetros y medio.' },
+  'seed-grand': { name: 'Gran semilla de sueño', plural: 'Grandes semillas de sueño', description: 'Tibia, como recién soñada. Se abre a los dos kilómetros y medio.' },
 
   // Boosts
   'picnic-blanket': { name: 'Mantel de picnic', plural: 'Manteles de picnic', description: 'Aquí se hacen buenas migas: la amistad crece el doble durante 30 minutos.' },
@@ -135,7 +135,7 @@ const cosmetics: SharedText['cosmetics'] = {
   'lantern-jam': { name: 'Farol de mermelada', description: 'Con su luz, todo parece delicioso. Hasta los lunes.' },
   'lantern-carousel': { name: 'Farol carrusel', description: 'Los caballitos giran de verdad.' },
   'lantern-radio': { name: 'Farol radio', description: 'Suena bajito, desde el valle de al lado.' },
-  'lantern-snowglobe': { name: 'Farol de bola de nieve', description: 'Este sí se puede agitar.' },
+  'lantern-snowglobe': { name: 'Farol de globo de nieve', description: 'Este sí se puede agitar.' },
   'lantern-moon': { name: 'Farol de luna', description: 'Es prestado. Devuélvelo antes del desayuno.' },
   'lantern-paper': { name: 'Farolito de papel', description: 'Lleva un deseo escrito por dentro.' },
   'lantern-golden': { name: 'Farol dorado', description: 'Llega con el pase. El pase termina; el farol se queda.' },

@@ -26,7 +26,8 @@ Fill this in first and let somebody read it. Section 6 of the [story bible](../S
 - About 10 creatures per element, about 5 per mood; half the creatures at home in ring 0, the rest further out.
 - `realm.theme`: colours of sky, ground, path, water; particles; music id.
 - `realm.stages`: 12, in the rhythm easy, easy, a bit harder, easy again. The fourth, the eighth and the last are special. Every stage needs a walking goal somewhere
-  close to it: 3 km at most for a guardian, less before. Goals wait: a family may take as many outings as it likes.
+  close to it: 2 km at most at one gate, 8 km at most for all twelve together. Goals wait: a family may take as many outings as it likes.
+- A stage that asks for new pages stands late, when almost everybody of the globe has been met and only Glow-Ups are left: ask for 4 or fewer, in the last globe for 2.
 - Story: at most 6 bubbles per scene, at most 140 characters each.
 - `unlockAfter`: the globe before it.
 
@@ -45,9 +46,12 @@ Add it to `realmModules` in [`realms/index.ts`](../../packages/content/src/realm
 
 ```bash
 npm run content:check
-npm run simulate -- --globe <globe>     # only this globe, stage by stage: how long it takes and where children get stuck
-npm run simulate                        # all habits, all globes: every target must stay green
+npm run simulate -- --globe=<globe>     # only yours, in seconds: outings per stage, Cheer-Offs won at the first try, most tries
+npm run simulate                        # the judge, about a minute: all habits, all globes, every target must stay green
 npm run assets && npm run dev           # then walk through it in the harness
 ```
+
+Read the table of your globe from top to bottom. A stage that takes more than three outings, or a Cheer-Off that needs more than three or four tries, is a wall:
+make it smaller. All twelve stages together take 10 to 14 outings.
 
 A pack with the same name is built automatically and downloads while the family is at the last stage of the globe before.

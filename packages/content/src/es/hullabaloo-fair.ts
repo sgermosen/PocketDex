@@ -118,6 +118,8 @@ export const globe: GlobeText = {
   creatures: {
     // ------------------------------------------------------------ the first ride without helper wheels
     twobble: {
+      // bamboleo + bicicleta
+      name: 'Bamboleta',
       moment: 'Nació el día en que a la bici le quitaron las dos rueditas y el mundo entero se fue de lado.',
       mischief: 'Se cae hasta cuando está quieto. Luego mira a ver quién lo vio.',
       gift: 'Se cae primero, para que veas qué fácil es levantarse.',
@@ -125,6 +127,8 @@ export const globe: GlobeText = {
       trick: 'Bamboleo',
     },
     letgorilla: {
+      // "¡no me sueltes!" + gorila
+      name: 'Sueltagorila',
       moment: 'Nació de un "¡sí, sí, todavía te tengo!", gritado desde la otra punta de la calle.',
       mischief: 'Jura que no te suelta, y te saluda con las dos manos.',
       gift: 'Corre detrás de ti con los brazos abiertos, aunque hace mucho que no te caes.',
@@ -132,6 +136,8 @@ export const globe: GlobeText = {
       trick: 'Te tengo, te tengo',
     },
     pedalican: {
+      // pedal + pelícano
+      name: 'Pedalícano',
       moment: 'Nació cuando una bici chiquita dobló la esquina y no miró atrás. Alguien grande se quedó diciéndole adiós a la esquina.',
       mischief: 'Les toca el timbre a los autos estacionados, a los patitos y a la gente que ya saltó a un lado.',
       gift: 'Se adelanta, mira lo que viene y vuelve para contártelo.',
@@ -141,6 +147,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the cardboard robot
     cardbeep: {
+      // cartón + bip
+      name: 'Cartobip',
       moment: 'Nació de una caja de zapatos, dos cartones de huevos, un rollo entero de cinta adhesiva y la palabra "bip".',
       mischief: 'Le piden que ordene su cuarto, parpadea dos veces y contesta: "Orden desconocida".',
       gift: 'Te entiende perfectamente, hasta los días en que solo quieres decir "bip".',
@@ -148,6 +156,8 @@ export const globe: GlobeText = {
       trick: 'Bip, bip, bup',
     },
     robstacle: {
+      // robot + obstáculo
+      name: 'Robostáculo',
       moment: 'Nació en la puerta de la escuela, cuando el robot quiso un abrazo de despedida y los brazos no se le doblaban.',
       mischief: 'Se planta en el pasillo con los brazos abiertos y cobra peaje: un abrazo.',
       gift: 'Te abraza con todo lo que tiene: ocho esquinas.',
@@ -155,6 +165,8 @@ export const globe: GlobeText = {
       trick: 'Abrazo cuadrado',
     },
     stayborg: {
+      // ¡se queda! + what robots end in
+      name: 'Quedatrón',
       moment: 'Nació el día en que el robot viejo salió rumbo al reciclaje. Diez minutos después volvió en brazos. ¡Se queda!',
       mischief: 'De noche se sale del reciclaje, se acuesta en el pasillo y ronca: "Bip... bip...".',
       gift: 'Sabe que lo que hiciste con tus manos nunca es basura.',
@@ -164,6 +176,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the school play
     dramatree: {
+      // drama + árbol
+      name: 'Dramárbol',
       moment: 'Nació en la obra de la escuela, cuando el tercer árbol de la izquierda vio a su abuela y la saludó.',
       // "tener tablas": to have planks, and to be at home on a stage
       mischief: 'Se queda quietísimo y luego susurra: "¿Viste qué quieto estuve? Es que tengo tablas".',
@@ -200,6 +214,8 @@ export const globe: GlobeText = {
       trick: 'Solo de olla',
     },
     tantadrum: {
+      // tambor + berrinche
+      name: 'Tamberrinche',
       moment: 'Nació en un cumpleaños, cuando una tía regaló un tambor enorme, sonrió y se fue a dormir a su casa.',
       mischief: 'Ensaya a las seis de la mañana, cuando el ritmo todavía está fresquito.',
       gift: 'Te deja sacar a tamborazos todo lo que no cabe en palabras.',
@@ -207,6 +223,8 @@ export const globe: GlobeText = {
       trick: '¡Tantarantán!',
     },
     rumpustra: {
+      // orquesta + estruendo
+      name: 'Orquestruendo',
       moment: 'Nació cuando del piso de abajo subieron a quejarse del ruido y se quedaron a tocar las tapas de las ollas.',
       mischief: 'Sale a desfilar por la casa y vuelve con más gente que cuando salió.',
       gift: 'Marcha siempre al paso de los pies más pequeños.',
@@ -224,6 +242,8 @@ export const globe: GlobeText = {
       trick: '¡Esta sí cuenta!',
     },
     paragraffe: {
+      // jirafa + párrafo
+      name: 'Jirárrafo',
       moment: 'Nació el día en que por fin alguien leyó las reglas. Llevábamos seis años jugando mal.',
       mischief: 'Antes de empezar lee las reglas en voz alta, párrafo por párrafo. En veintitrés idiomas.',
       gift: 'Se sabe todas las reglas. Y también sabe cuándo es más bonito olvidarse de una.',
@@ -252,6 +272,8 @@ export const globe: GlobeText = {
       trick: 'Sacarle brillo a la pista',
     },
     discolander: {
+      // disco + colador
+      name: 'Discolador',
       moment: 'Nació cuando alguien puso una linterna debajo del colador, la luz se coló por los agujeritos y el techo entero se puso a bailar.',
       mischief: 'Deja esperando a los espaguetis. Con esta luz no se cena: se baila.',
       gift: 'Llena de estrellas todas las paredes, y a la más tristona le tocan más.',
@@ -271,6 +293,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ karaoke
     hairoke: {
+      // peine + karaoke
+      name: 'Peinaoke',
       moment: 'Nació frente al espejo del baño, con un cepillo de micrófono y una toalla de melena.',
       mischief: 'Da un concierto larguísimo mientras la familia entera hace fila en la puerta y salta de un pie al otro.',
       gift: 'Le dice al espejo que eres una maravilla, hasta que el espejo se lo cree. Y tú también.',
@@ -278,6 +302,8 @@ export const globe: GlobeText = {
       trick: 'Melena al viento',
     },
     fantenor: {
+      // ventilador + tenor
+      name: 'Ventenor',
       moment: 'Nació una tarde de calor, cuando alguien le cantó al ventilador y le contestó un robot.',
       mischief: 'Gira la cabeza de lado a lado. A cada quien le toca una palabra de la canción.',
       gift: 'Hace que hasta la voz más chiquita suene a robot importantísimo.',
@@ -305,6 +331,8 @@ export const globe: GlobeText = {
       trick: '¡Uy, casi!',
     },
     conicorn: {
+      // cono + unicornio
+      name: 'Conicornio',
       moment: 'Nació al noveno intento, porque la tercera no fue la vencida: la garra bajó por el unicornio y subió con un cono de tránsito de peluche.',
       mischief: 'Dice que es un unicornio. Y en un punto tiene razón: en la punta.',
       gift: 'Es el premio que nadie quería. Ahora nadie lo cambiaría por nada.',
@@ -323,6 +351,8 @@ export const globe: GlobeText = {
       trick: 'No hay dos sin tres',
     },
     halfalion: {
+      // medio + león
+      name: 'Medioleón',
       moment: 'Nació dentro de un león para dos, cuando la mitad de adelante quería bailar y la de atrás quería merendar.',
       mischief: 'Entra, saluda y se sienta. Su parte de atrás todavía viene por el pasillo.',
       gift: 'Siempre le da las gracias primero a la mitad de atrás. Sin ella no hay león.',
@@ -332,6 +362,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ magic tricks that nearly work
     nosewhere: {
+      // "¿dónde está la nariz?"
+      name: 'Dondenariz',
       moment: 'Nació cuando un tío dijo "¡te robé la nariz!" y alguien pequeño corrió al espejo a ver si era verdad.',
       mischief: 'Se va detrás de un olor a pan, mete las narices en tres cocinas y luego no sabe de qué cara es.',
       gift: 'Siempre encuentra el camino de vuelta al centro de tu cara.',
@@ -359,6 +391,8 @@ export const globe: GlobeText = {
       trick: 'Aprieta otra vez',
     },
     gigglitch: {
+      // cortocircuito + risa
+      name: 'Cortorrisa',
       moment: 'Nació una noche, cuando un juguete cantó desde el fondo de la caja: "¡Vamos, la, la, la!". Nadie lo había tocado.',
       mischief: 'A oscuras dice "giiire a la izquieeerdaaa", porque ya casi no le queda batería.',
       gift: 'Por la noche va cada vez más despacio, hasta estacionarse contigo en la almohada.',
@@ -377,6 +411,8 @@ export const globe: GlobeText = {
       trick: 'Choque y reverencia',
     },
     jamboreep: {
+      // atasco + ¡brrrum!
+      name: 'Atascabrum',
       moment: 'Nació cuando apagaron los carritos chocones y seis primos siguieron manejando con la boca: "¡Brrrum! ¡Boing!".',
       mischief: 'Se atraviesa en el pasillo y grita "¡pase usted, pase usted!" hasta que no pasa nadie.',
       gift: 'No necesita batería ni pista. Con un buen "¡brrrum!" ya van en camino.',
@@ -386,6 +422,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the dress-up box
     tutuboot: {
+      // tutú + bota
+      name: 'Tutubota',
       moment: 'Nació un martes cualquiera, cuando alguien fue al mercado con tutú, botas de lluvia y cola de dragón.',
       mischief: 'Lleva dos semanas con el mismo disfraz. En la cama. En la bañera. En el dentista.',
       gift: 'Te deja ser dragón por fuera mientras por dentro te da un poquito de vergüenza.',
@@ -402,6 +440,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ one of a kind
     waitingale: {
+      // ruiseñor + espera
+      name: 'Ruisespera',
       moment: 'Nació en el concierto de la escuela, de quien tocaba el triángulo: once minutos de espera y un solo tilín.',
       mischief: 'Cuenta bajito todo el día y salta cuando alguien dice "ya".',
       gift: 'Quien espera a solas, desespera. Por eso espera contigo todo lo que haga falta, y entonces: ¡tilín!',
@@ -409,6 +449,8 @@ export const globe: GlobeText = {
       trick: 'Un solo tilín',
     },
     tallmost: {
+      // "¡casi llego!"
+      name: 'Casillego',
       moment: 'Nació al pie de la montaña rusa, un dedito por debajo de la raya que dice: "Para subir, hay que llegar hasta aquí".',
       mischief: 'Se acuesta al lado del letrero y dice: "¿Ves? De largo sí llego".',
       gift: 'Te guarda el lugar en la fila hasta el año que viene. Para entonces ya llegan a la raya.',
@@ -417,6 +459,8 @@ export const globe: GlobeText = {
       trick: 'Dar la talla',
     },
     halloon: {
+      // globo + ¡bu!
+      name: 'Globú',
       moment: 'Nació tres días después de la fiesta, cuando un globo cansado cruzó el pasillo a oscuras, justo a la altura de tus ojos.',
       mischief: 'Se asoma muuuy despacio por la puerta. Solo quiere decir hola. Y buenas noches.',
       gift: 'Cuando se termina la fiesta, se queda contigo y te dice bajito: "Lo bailado no nos lo quita nadie".',
@@ -424,6 +468,8 @@ export const globe: GlobeText = {
       trick: 'Flotar despacito',
     },
     fizzper: {
+      // chispa + despacito
+      name: 'Chispacito',
       moment: 'Nació debajo de un abrigo grande, una noche de fuegos artificiales. Eran preciosos. Y sonaban demasiado fuerte.',
       mischief: 'Le pone orejeras a todo lo que hace ruido: al timbre, a la licuadora y a tu tío.',
       gift: 'Se abre en el cielo sin hacer ruido, para que los oídos pequeños también disfruten los colores grandes.',
@@ -432,6 +478,8 @@ export const globe: GlobeText = {
       trick: 'Echar chispas bajito',
     },
     tiglitter: {
+      // tigre + brillante
+      name: 'Tigrillante',
       moment: 'Nació en la bañera, cuando el tigre pintado se fue por el desagüe, pero los brillitos se quedaron hasta el siguiente cumpleaños.',
       mischief: 'No es tan fiero como lo pintan: deja medio tigre en tu almohada y brillitos en la mantequilla.',
       gift: 'Mucho después de la fiesta te guiña un ojo desde el sofá, como diciendo: "¡Qué bien la pasamos!".',

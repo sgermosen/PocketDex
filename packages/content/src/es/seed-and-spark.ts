@@ -22,6 +22,8 @@ export const festival: FestivalText = {
   creatures: {
     // ------------------------------------------------------------ the bean on the windowsill
     beanwhile: {
+      // germinar + minuto
+      name: 'Germinuto',
       moment: 'Nació entre algodones, en un vasito de yogur junto a la ventana, después del noveno "¿ya creció?" de la mañana.',
       mischief: 'Solo crece cuando nadie mira. Y se asoma para asegurarse.',
       gift: 'Espera a que casi te olvides, y entonces... ¡una hojita!',
@@ -29,6 +31,8 @@ export const festival: FestivalText = {
       trick: '¿Me están mirando?',
     },
     beanormous: {
+      // germinar + enorme
+      name: 'Germinorme',
       moment: 'Nació el día en que la planta llegó al balcón de arriba, y del balcón de arriba bajó un plato de sopa.',
       mischief: 'Se asoma a cada cocina por la que pasa y pregunta: "¿Qué hay de cenar?".',
       gift: 'Sube sal, baja azúcar y, cuando cuenta un chisme, se va por las ramas.',
@@ -45,6 +49,8 @@ export const festival: FestivalText = {
     },
     // ------------------------------------------------------------ saving
     mendelion: {
+      // remendar + (diente de) león
+      name: 'Remendaleón',
       moment: 'Nació cuando la taza buena se rompió y alguien la pegó con paciencia. Goteaba, así que se hizo maceta.',
       mischief: 'Dice que las grietas son un diseño. Muy moderno. Y las pone mirando a la pared.',
       gift: 'No hay grieta que por bien no venga: por ahí le salió un diente... ¡de león!',

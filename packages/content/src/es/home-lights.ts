@@ -15,6 +15,8 @@ export const festival: FestivalText = {
   creatures: {
     // ------------------------------------------------------------ the string of lights
     knotlight: {
+      // enredo + luz
+      name: 'Enredaluz',
       moment: 'Nació en una caja, en enero, cuando guardaron las luces "bien ordenaditas".',
       mischief: 'Se hace un nudo nuevo cada vez que miras para otro lado.',
       gift: 'Se enciende lucecita a lucecita, cuando alguien le tiene paciencia.',
@@ -22,6 +24,8 @@ export const festival: FestivalText = {
       trick: '¡Adiós, nudos!',
     },
     tanglebright: {
+      // enredo + lucero
+      name: 'Enredalucero',
       moment: 'Nació cuando por fin colgaron las luces, bien torcidas, y todo el mundo dijo: "Déjalas así. Están perfectas".',
       mischief: 'Tiene una lucecita apagada. No quiere decir cuál.',
       gift: 'Se cuelga del balcón, y la calle entera mira hacia arriba.',
@@ -40,6 +44,8 @@ export const festival: FestivalText = {
     },
     // ------------------------------------------------------------ the light that stays on
     hearthold: {
+      // hogar + farol
+      name: 'Hogarol',
       moment: 'Nació de la luz que se queda encendida para quien todavía viene en camino.',
       mischief: 'Pone un plato de más y espera junto a la puerta.',
       gift: 'Dice "donde comen dos, comen tres" y trae otra silla.',

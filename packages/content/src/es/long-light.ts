@@ -31,6 +31,8 @@ export const festival: FestivalText = {
       trick: '¡Achís! Es el humo',
     },
     smellover: {
+      // suéter + tufo (a strong smell)
+      name: 'Suetufo',
       moment: 'Nació tres días después de la fogata, de un suéter con tanto olor a humo que se quedaba de pie solito.',
       mischief: 'Cada noche se escapa de la canasta de la ropa y duerme entre las camisas limpias.',
       gift: 'Acercas la nariz, respiras hondo... y vuelve la noche entera.',

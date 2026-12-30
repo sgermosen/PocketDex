@@ -14,6 +14,7 @@ npm run build -w @game/creature-factory -- --only=flaplet,snoozle --kind=creatur
 npm run looks:check -- flaplet                             # what is wrong with a recipe, or with all of them, without a browser
 npm run preview -w @game/creature-factory -- flaplet,snoozle [--card] [--near] [--angles] [--clips] [--size 384] [--out /tmp/look.png]
 npm run preview -w @game/creature-factory -- --globe cozy-hollow   # the finished stickers of a globe or festival
+npx tsx tools/contact-sheet.ts all.png --size 60 --columns 23         # everybody in one picture: twins and likenesses are only seen there
 npm run vocabulary -w @game/creature-factory -- paint knit,gingham --out /tmp/words.png   # draws words of the recipes
 npm run vocabulary -w @game/creature-factory               # all pictures of packages/content/looks/vocabulary
 npm run reference -w @game/creature-factory                # the tables in the artists' guide

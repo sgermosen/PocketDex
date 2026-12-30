@@ -18,6 +18,8 @@ export const festival: FestivalText = {
   creatures: {
     // ------------------------------------------------------------ the friendship note
     crumplet: {
+      // arruga + papel
+      name: 'Arrugapel',
       moment: 'Nació en la papelera. Era el cuarto intento de una notita muy corta: "¿Quieres que seamos amigos?".',
       mischief: 'Se alisa, se lee, se sonroja y... ¡zas! Otra vez pura arruga.',
       gift: 'Te da valor para entregar la notita, con arrugas y todo.',
@@ -25,6 +27,8 @@ export const festival: FestivalText = {
       trick: '¡Qué papelón!',
     },
     glowrinkle: {
+      // arruga + farol
+      name: 'Arrugarol',
       moment: 'Nació la tarde en que llegó la respuesta: "¡Sí! ¡Pensé que nunca me lo ibas a preguntar!". Y la notita se volvió farol.',
       mischief: 'Le lee la respuesta en voz alta a toda la calle. Dos veces. Con mucho sentimiento.',
       gift: 'Donde más se arrugó, más brilla.',
