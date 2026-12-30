@@ -37,12 +37,14 @@ jobs:
       - run: npm run assets
         env: { ASSET_SIGNING_KEY: "${{ secrets.ASSET_SIGNING_KEY }}" }
       - run: node tools/bundle-assets.mjs
+      # only the list of the models, not its whole folder: the legal texts beside it belong to the commit of each app (npm ci writes them),
+      # and look.yml lays these files over a younger one
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: app-assets
           path: |
             apps/mobile/assets/generated
-            apps/mobile/src/generated
+            apps/mobile/src/generated/assets.ts
           retention-days: 3
       # later globes and festivals are downloaded from your server: containers.yml puts these files into its image
       - if: inputs.environment != ''

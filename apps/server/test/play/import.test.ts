@@ -100,7 +100,8 @@ describe('POST /v1/player/import', () => {
     const { status, body } = await bring(await world.parent(), save);
     expect(status).toBe(200);
     expect(Object.keys(body.state.creatures)).toHaveLength(Math.min(LIMIT.creatures, 10_000));
-  });
+    // about a second for the server; the rest is this machine, which reads and compares two and a half megabytes
+  }, 60_000);
 
   it('writes the day on which somebody has played last into the report of the family', async () => {
     const parent = await world.parent();
