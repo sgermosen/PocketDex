@@ -3,21 +3,21 @@
 The owner's path, in the right order. Daily work after the launch (new versions, backups, keys, alarms, more players) is in
 [`infra/README.md`](../infra/README.md).
 
-| Step                                           | Your time                      | Money                                                                 | What you have afterwards                                  |
-| ---------------------------------------------- | ------------------------------ | --------------------------------------------------------------------- | --------------------------------------------------------- |
-| [1. Laptop](#1-everything-on-your-laptop)      | 20 minutes                     | -                                                                     | The whole game with an invented town and pretend payments |
-| [2. Staging](#2-staging-in-one-evening)        | One evening                    | A small rented machine                                                | A real address for your test phones                       |
-| [3. Accounts](#3-accounts-and-credentials)     | Two days, and weeks of waiting | [99 USD a year][enroll] at Apple, [25 USD once][play-start] at Google | Everything that must belong to a person or a company      |
-| [4. Apps](#4-build-and-submit-the-apps)        | One day                        | -                                                                     | Signed apps in TestFlight and on Google's internal track  |
-| [5. Products](#5-products-in-the-stores)       | One hour                       | -                                                                     | The things that grown-ups can buy                         |
-| [6. Production](#6-production)                 | One evening                    | A bigger machine, a domain, a mail sender                             | The real server                                           |
-| [6.5 First families](#65-the-first-families)   | Two evenings, days of waiting  | -                                                                     | Eight families with a test version on their phones         |
-| [7. Launch](#7-launch-checklist)               | One day                        | -                                                                     | A quiet launch                                            |
-| [8. Emergency switches](#8-emergency-switches) | One minute each                | -                                                                     | A calm evening                                            |
+| Step | Your time | What you have afterwards |
+| --- | --- | --- |
+| [1. Laptop](#1-everything-on-your-laptop) | 20 minutes | The whole game with an invented town and pretend payments |
+| [2. Staging](#2-staging-in-one-evening) | One evening | A real address for your test phones |
+| [3. Accounts](#3-accounts-and-credentials) | Two days, and weeks of waiting | Everything that must belong to a person or a company |
+| [4. Apps](#4-build-and-submit-the-apps) | One day | Signed apps in TestFlight and on Google's internal track |
+| [5. Products](#5-products-in-the-stores) | One hour | The things that grown-ups can buy |
+| [6. Production](#6-production) | One evening | The real server |
+| [6.5 First families](#65-the-first-families) | Two evenings, days of waiting | Eight families with a test version on their phones |
+| [7. Launch](#7-launch-checklist) | One day | A quiet launch |
+| [8. Emergency switches](#8-emergency-switches) | One minute each | A calm evening |
 
 **Start these today, because they take longest:**
 
-- [ ] The **default branch** at GitHub: _Settings → General → Default branch_ → `claude/hopeful-lamport-b1xenn` ([T-160](../tasks/T-160-make-this-project-the-front-page-of-the-repository.md)). Until then a clone
+- [ ] The **default branch** at GitHub: _Settings → General → Default branch_ → `claude/hopeful-lamport-b1xenn` ([T-160](../tasks/T-160-make-this-project-the-front-page-on-github.md)). Until then a clone
       brings the demo of 2020, and no workflow has the button _Run workflow_. Every `--branch` below is for the time before.
 - [ ] Company account? Ask for the free **D-U-N-S number**. It [can take 30 days or more][play-types]. [Apple][enroll] and Google both want it.
 - [ ] Personal Google account, opened after 13 November 2023? Find **12 testers** who stay in a closed test for [14 days in a row][play-testers].
@@ -171,9 +171,8 @@ npx expo run:ios --device --configuration Release      # or: npx expo run:androi
 
 Apps that you build yourself have no proof of Apple or Google that belongs to the real app. Staging notes that and lets them in (`INTEGRITY_MODE=monitor`); production would not.
 
-**Eggs instead of creatures from the second globe on?** Their models come from the server, and an image that was built on the rented machine only has what was copied there before (2.2, step 5). Copy them, then build and
-start it again. They have to come from the computer that has built the app: each one signs its models with a key of its own, and an app trusts only the key that it was built with (1.1).
-Staging runs an image from GitHub (6.2)? Then build the app with the key of the releases, as in [way B](#way-b-your-computer).
+**Eggs instead of creatures from the second globe on?** The models lie in the image of the server, and an app only trusts the key that it was built with. So: copy the folder from the computer that has built the
+app (2.2, step 5), build the image and start it again. Staging runs an image from GitHub (6.2)? Then build the app with the key of the releases, as in [way B](#way-b-your-computer).
 
 **2.4 The first account for the console**
 
@@ -312,7 +311,7 @@ streets, too. For the first country begin with 4 processors, 16 GB of memory and
 | GitHub environment `stores`          | What the release workflow needs. GitHub never shows it again                                                         | The workflow, after your "yes"                                                                        |
 | `brand.json`, `infra/production.env`, `infra/operator.env` | Names, addresses and numbers that are not secret. Only `brand.json` is in Git                  | Public, or whoever can log in                                                                         |
 
-Never in Git, mail or chat. One key for one purpose. When a person leaves: remove the account and [change the keys](../infra/README.md#keys) that the person could read.
+The contact and the demo family for the testers stand only in the two consoles ([list](store/README.md#1-placeholders)). Never in Git, mail or chat. One key for one purpose. When a person leaves: remove the account and [change the keys](../infra/README.md#keys) that the person could read.
 
 ### 3.2 Apple
 
@@ -449,11 +448,10 @@ The models of the later globes and of the festivals need no place of their own: 
 7. Add yourself as a tester in both consoles and install the app from TestFlight and from the link of the internal track. Only these builds have real proofs and
    can buy with a test account.
 
-**_App Store_ or _iOS simulator_ ends as _cancelled_ after about 20 minutes and has no log:** GitHub had no free Mac, the page of the run says _The job was not acquired by Runner_. Nothing is wrong
-with the app, and it happens (three times on 30 December 2026 alone), so leave some hours for a release. Let **only this job** run again within three days, as long as GitHub keeps the models: open the
-run, then the two arrows beside the name of the job. _Re-run all jobs_ would send the Android app once more under the same number, and Google takes no number twice. We have not needed it yet.
+**_App Store_ ends as _cancelled_ after about 20 minutes and has no log?** GitHub had no free Mac (three times on 30 December 2026 alone), and nothing is wrong. Within three days let **only this job** run again: the two arrows
+beside its name. _Re-run all jobs_ would send the Android app under the same number, and Google takes no number twice. We have not needed it yet.
 
-**Apple does not sign it?** There are two ways, one repository variable apart: `IOS_SIGNING` = `archive`, then _send_ with `ios` once more. Nobody has tried either of them with a real account. The first lines of
+**Apple does not sign it?** There is a second way, one repository variable apart: `IOS_SIGNING` = `archive`, then _send_ with `ios` once more. Nobody has tried either of them with a real account. The first lines of
 `.github/workflows/release.yml` say what is known: write there which one worked.
 
 The step from the test track to everybody is always made by a person in the console.
@@ -670,7 +668,7 @@ Spanish: `/es` in front. Preview for the lawyer: `node infra/pages.mjs --draft` 
 
 ### 6.5 The first families
 
-Eight families from outside your team ([T-004](../tasks/T-004-walk-with-eight-families.md)). They need: production runs (6.3), the legal texts are approved (6.4), and part D of
+Eight families from outside your team ([T-004](../tasks/T-004-walk-with-eight-families-for-two-weeks.md)). They need: production runs (6.3), the legal texts are approved (6.4), and part D of
 [T-119](../tasks/T-119-settle-what-only-the-owner-can-settle.md) is done: operator, lawyer, insurance, deputy, and a page that each parent signs.
 
 1. **Send the app:** [way A](#way-a-github), _send_ with the track **`alpha`**, also for iPhones. `internal` is for your own team, and only there the workflow lets drafts of the legal texts through.
@@ -678,9 +676,10 @@ Eight families from outside your team ([T-004](../tasks/T-004-walk-with-eight-fa
    Take the description, the contact and the demo family from the [notes for the testers](store/REVIEW_NOTES.md). _Submit Review_: Apple looks at the first build of each version. Afterwards _Testers → Create Public Link_, or invite by mail.
    The parents need the app TestFlight and no account of ours.
 3. **Android** ([Google's page][play-tests], seen in a search result): Play Console → Testing → Closed testing → the track _Alpha_ → _Testers_: a list with the addresses that the parents use in the Play Store, and an address for answers. Copy the link and send it yourself, Google does not.
+   Put the same addresses under _Settings → License testing_: otherwise a family that tries the store pays with real money.
    The first version on this track may stop as a draft (reported, the log of _send_ says so): then a person rolls it out there.
 4. **Try both links yourself**, with a phone and an address that do not belong to the team. Register a family, confirm the letter, walk around the block.
-5. **Into your calendar:** a build in TestFlight ends [after 90 days][apple-testflight], and then the game does not open any more. _Send_ a new one after 75. Did you open a **personal** account at Google after 13 November 2023? The 14 days with 12 testers begin here.
+5. **Into your calendar:** a build in TestFlight ends [after 90 days][apple-testflight], so _send_ a new one after 75. Did you open a **personal** account at Google after 13 November 2023? The 14 days with 12 testers begin here, and eight families are not enough for them.
 
 ## 7. Launch checklist
 
@@ -804,17 +803,6 @@ that we have forgotten, phones that were logged out and friendships that have en
 
 **A leak of data?** 1. Close the hole with the table above. 2. Do not delete logs. 3. Call the lawyer **today**: in the EU the authority must hear of it
 [within 72 hours](https://eur-lex.europa.eu/eli/reg/2016/679/oj) (Art. 33 GDPR). 4. [Change the keys](../infra/README.md#keys).
-
-## 9. Real names and addresses
-
-They never stand in this repository.
-
-| What                                                          | Where it goes                                             | List                                                         |
-| ------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------ |
-| Name, address, phone, representatives, companies that help us | `infra/operator.env` on the laptop and on the server, and GitHub `stores`: `OPERATOR_ENV` | [Legal texts, section 3](legal/README.md#3-placeholders) |
-| Contact and demo family for the store testers                 | Only in the two consoles                                  | [Store documents, section 1](store/README.md#1-placeholders) |
-| Domain, mail sender, store numbers                            | `infra/production.env`                                    | [`production.env.example`](../infra/production.env.example)  |
-| Secrets                                                       | `infra/secrets/`, GitHub `stores`, vault                  | Section [3](#3-accounts-and-credentials)                     |
 
 ## What nobody has tried yet
 

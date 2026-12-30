@@ -78,8 +78,8 @@ sales.
 
 ## 5. Products
 
-Ids come from the code: `storeProductId()` turns `cloud-rides-5` into `cloud_rides_5`. Create all of them before you submit, and send them **together** with the
-first version.
+Ids come from the code: `storeProductId()` turns `cloud-rides-5` into `cloud_rides_5`. Create all of them but `cloud_rides_5` before you submit, and send them
+**together** with the first version. `cloud_rides_5` is [off at first](../DEPLOYMENT.md#5-products-in-the-stores): the testers would look for it and not find it.
 
 | Product id                                  | Price | Type at Apple             | At Google                                |
 | ------------------------------------------- | ----- | ------------------------- | ---------------------------------------- |
@@ -122,7 +122,7 @@ A store text is a promise. One wrong line can stop the review, or worse, disappo
 4. [ ] `npm run store:check -- --release` says "Everything fits."
 5. [ ] `npm run store:pictures` is green and has made pictures, graphic and icon in `.data/store/<version>/`. [PICTURES](PICTURES.md) says which file goes to which place of the consoles, and
        how a person makes the photo of a kitchen and the video. No file is called `6-is-missing.png` any more. Somebody has held a real phone beside all of them.
-6. [ ] Products created, each with price, text and picture.
+6. [ ] Six products created (all but `cloud_rides_5`), each with price, text and picture.
 7. [ ] Age rating and privacy forms filled in.
 8. [ ] Demo family ready ([REVIEW_NOTES](REVIEW_NOTES.md#1-prepare-the-demo-family)).
 9. [ ] Send at least three weeks before the launch day. Release by hand, not automatically.
