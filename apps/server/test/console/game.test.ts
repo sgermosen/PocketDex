@@ -370,7 +370,7 @@ it('leaves nothing in the lines of the server that somebody has typed, and no fa
   world.clock.advance(DAY);
   await world.settled();
   const lines = world.log.join('\n');
-  expect(lines).not.toMatch(/Little Feast|Everybody brings|Hurry|Date prisa|example\.com/);
+  expect(lines).not.toMatch(/Little Feast|Everybody brings|Hurry|Date prisa|evil|example\.com/);
   // the one that a test has caused on purpose
   expect(world.log.filter((line) => line.includes('unexpected error'))).toHaveLength(1);
 });

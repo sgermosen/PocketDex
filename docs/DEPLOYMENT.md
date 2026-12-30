@@ -421,7 +421,7 @@ The models of the later globes and of the festivals need no place of their own: 
    can buy with a test account.
 
 **_App Store_ or _iOS simulator_ ends as _cancelled_ after about 20 minutes and has no log:** GitHub had no free Mac, the page of the run says _The job was not acquired by Runner_. Nothing is wrong
-with the app, and it happens (twice on the morning of 30 December 2026), so leave some hours for a release. Let **only this job** run again within three days, as long as GitHub keeps the models: open the
+with the app, and it happens (three times on 30 December 2026 alone), so leave some hours for a release. Let **only this job** run again within three days, as long as GitHub keeps the models: open the
 run, then the two arrows beside the name of the job. _Re-run all jobs_ would send the Android app once more under the same number, and Google takes no number twice. We have not needed it yet.
 
 The step from the test track to everybody is always made by a person in the console.

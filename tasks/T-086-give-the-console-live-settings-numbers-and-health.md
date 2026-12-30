@@ -82,8 +82,8 @@ An editor plans a festival, everybody on the team sees how the game is doing, an
 
 ## Done when
 - [x] The pages Overview, Live and Assets work in `npm run dev`; a festival that starts today is in the app within a minute
-- [ ] All mistakes are refused by the server with the same words that the page shows
-- [ ] The tests are green on both databases (`docker compose -f infra/compose.test.yml up -d --wait db`, then `TEST_DATABASE_URL=postgres://postgres:test@127.0.0.1:54319/postgres npx vitest run --project server console/ live jobs --maxWorkers=2`)
+- [x] All mistakes are refused by the server with the same words that the page shows
+- [x] The tests are green on both databases (`docker compose -f infra/compose.test.yml up -d --wait db`, then `TEST_DATABASE_URL=postgres://postgres:test@127.0.0.1:54319/postgres npx vitest run --project server console/ live jobs --maxWorkers=2`)
 - [ ] `npm run check` is green and the five routes are gone from `npm run status -- --details`
 
 ## Where it stands
@@ -92,8 +92,10 @@ Begun 30 December, 12:20 UTC, after everything named above was read. Order of wo
 - Works, tested in memory and on PostgreSQL: the check for both sides (`packages/content/src/live-check.ts`, `live-gifts.ts`), the console and its pretend server on top of it (`check.test.ts` unchanged and green), `LiveStore` with `also`, `liveSchema`, all five routes, what "late" means, the job `mail`, the sums of the day, `AdminNumbers`
 - Seen in a real browser in front of the real server, 30 December, 13:00 UTC: Overview, Live and Assets, on an empty server and with the demo family. A festival published in the page was on the open phone
   of a signed-in family after 11 seconds, with its poster; a shipped festival that was switched off was gone from it after 31 (a notice for everybody goes out over half a minute). A guest has no open line and sees it when the app comes to the front again
+- 54 lines spoiled on purpose, one after the other and only in memory: the shared check, the form, the routes, the numbers, the jobs and the letters. Two were not noticed at first (a creature that is met again on a day that was added up already, and a first day on which people only join); both have their test now
+- Green on 30 December, 13:55 UTC: `console/ live jobs public test/lib` with 390 tests on PostgreSQL, the console with 367, the shared check with 69, and the whole walk through the console with its 22 parts (`npm run walk -w @game/admin`)
 - Missing: one run of `npm run check`
-- Next step: spoil the code in a few places to see whether the tests notice it, then the types of all packages and `npm run check`
+- Next step: `npm run check`, then somebody else attacks it
 
 Decided:
 - **`translations` moves into `packages/content/src/languages.ts`**, and `index.ts` hands it on. The check names the other languages of the app, and an import back into `index.ts` would go in a circle, which the bundler of the phones complains about. Nothing of the check may run while the package is loaded: a phone loads it, too, and has no `Intl.DisplayNames`.
@@ -106,6 +108,7 @@ Decided:
 - **No web address, no mail address and no telephone number in any typed text.** One stolen log-in of an editor would otherwise lead every family to a stranger. The rule refuses nothing in the 24,496 strings of the content. A telephone number has nine digits or more, because a day such as 10/03/2027 has eight.
 - **A festival that is switched off may keep its share of wild creatures although nobody is left to come.** Whoever has to take out a festival and all its creatures in an emergency would otherwise be refused.
   Every switch of "Emergency switches" in `docs/DEPLOYMENT.md` that lives in the live settings has a test.
+- **Who changes no festival and no offer does not wait for the content check** (`checkLive`): it reads all 368 creatures again and takes a tenth of a second, with every key that somebody types into a piece of news.
 - **An empty chart says why** ("The first whole day is not over yet.", `charts/day-chart.tsx`): on the first day of the game seven cards of the overview were white, and that looks broken.
 - **Sums of a day never become less** (`GREATEST` in `jobs/metrics.ts`): step 6 believes they do not fall when a family leaves, but the job took the days of the last week down again within ten minutes. Money can still go down, when a store pays back.
 - **A second job, `old metrics`, looks once a day at all older days that `player_days` still has** (to 90 days ago). That answers the note below: a phone may come back after any time without a network. It also takes late refunds out of the money of their day, which nobody did after the eighth day.
@@ -115,4 +118,4 @@ Decided:
 Let whoever writes an old day say which days have changed, or let the job look at a month once a day.
 
 **Seen from outside** (2026-12-30-a, 13:21 UTC): `apps/server/test/console/health.test.ts:136` is red by chance, twice today (last in run 52756520671). The log must not contain `550`, but every line of it has a time in milliseconds and a request number, and one of them now and then has these three digits in it (`"time":1798636550189`). `/rose|otto|example\.com|550 no|mailbox/` says the same
-about the answer of the mail server and is never red by chance.
+about the answer of the mail server and is never red by chance. **Repaired** at 13:40 UTC: the error of that pretend mail server has no number any more.
