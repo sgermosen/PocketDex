@@ -66,6 +66,8 @@ beforeEach(() => {
   mkdirSync(join(phone, 'sdk', 'emulator'), { recursive: true });
   tool(join(phone, 'bin', 'adb'), adb);
   tool(join(phone, 'bin', 'ps'), ps);
+  // what the kernel of this computer has noted is nobody's business here
+  tool(join(phone, 'bin', 'sudo'), '#!/bin/sh\n');
   tool(join(phone, 'sdk', 'emulator', 'emulator'), emulator);
   for (const [name, text] of [
     ['app.apk', ''],

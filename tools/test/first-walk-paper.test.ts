@@ -18,7 +18,7 @@ const LANGUAGES = { English: '', Spanish: 'es/' } as const;
 const SMALLEST_LETTERS_PT = 9;
 /** A fridge door is read at the length of an arm. */
 const RULES_PT = 14;
-/** Trebuchet is not free, and every computer has another letter in its place. So the test brings one of the app, a little wider. */
+/** Trebuchet is not free, and every computer has another letter in its place. So the test brings one of the app that is about as wide. */
 const LETTERS = [
   ['normal', 'Nunito-SemiBold'],
   ['bold', 'Nunito-ExtraBold'],

@@ -122,6 +122,7 @@ Leave out while friends, gifts and trades are switched off.
       [SAFETY_CONCEPT, section 4](SAFETY_CONCEPT.md#4-the-eclipses), then a new version. Does the page for families name the next one?
   - [ ] **Before the first public test:** open the links of the table and compare the first and the last contact of 6 February 2027, 2 August 2027 and 26 January 2028. Does a time differ by more than a minute?
         Then correct `packages/core/src/eclipses.ts` and the table.
+  - [ ] **Before the first family gets the page:** is 6 February 2027 over? Then this day leaves [the page for the fridge](en/before-the-first-walk.md), in both languages.
 - [ ] **9.10 For everybody.** One outing each with: large text, screen reader, without colours, one hand, gentle mode.
       A machine opens every screen like this with each push (`e2e/everybody.spec.ts`, pictures and spoken texts in `.shots/everybody/`): text that is cut or torn, controls without a name or too small, what moves or flashes in calm mode, a second touch, a phone that folds. Its test *it says no* makes each mistake once and has to find it.
       A person still does: a real phone with **its own** text size and **its own** screen reader, on both systems, on the sheet in `apps/mobile/README.md`; the 3D picture in calm mode; and whether the spoken words make sense.

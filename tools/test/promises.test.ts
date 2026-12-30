@@ -105,6 +105,8 @@ it('the map is repaired as often as whoever makes it says, and a dangerous place
   // the page behind the link knows the way by hand as well
   expect(said).toMatch(/by hand within days/);
   expect(done).toMatch(/does it have to be sooner\?/);
+  // the clock of the people who read the letters is the same
+  expect(part('legal/SAFETY_CONCEPT.md', /^\| \*\*S3 .*$/)).toMatch(/within a day/);
 });
 
 it('a child has the same play name on the first picture in every language', () => {

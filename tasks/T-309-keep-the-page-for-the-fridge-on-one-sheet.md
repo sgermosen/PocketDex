@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: S
 area: docs
-status: taken
-since: 2026-12-30 14:01
-by: 2026-12-30-a
+status: done
 needs: []
 files: [infra/pages.css, infra/pages.mjs, tools/test/first-walk-paper.test.ts (new), docs/legal/SAFETY_CONCEPT.md, docs/legal/RELEASE_CHECKLIST.md, tools/test/promises.test.ts, tasks/T-213-make-the-maps-of-ireland-and-spain.md]
 verify: npx vitest run --project tools promises documents first-walk-paper
@@ -34,7 +32,7 @@ And three sentences of the safety pages say more than we do.
 - [x] The pages say what we do, and `npx vitest run --project tools promises documents` is green
 
 ## Where it stands
-**Built on 30 December 2026 (14:06 UTC), everything in the steps. Nobody else has looked at it yet.**
+**Finished on 30 December 2026.** What the second look changed stands at the end; the numbers of the room below are older than that.
 
 - **Measured before:** only the English A4 page was still one sheet. English on Letter and Spanish on both had two.
 - **Now** one sheet each, looked at, with the letters of this container (Inter). Room left: English 40 mm (A4) and 23 mm (Letter), Spanish 25 mm and 15 mm. One more line of two rows takes 9 mm. No letters below 9 points.
@@ -45,3 +43,14 @@ And three sentences of the safety pages say more than we do.
 - **The privacy page** prints completely, three sheets in English and four in Spanish, looked at
 - **Not done, on purpose:** the links of the eclipse table are not opened, the network of this session refuses them. That is the new box in checklist 9.9
 - **To look at first:** the page from a real printer with Trebuchet (Windows, Mac). These letters are not in this container, so nobody has seen that
+
+**Looked at by 2026-12-30-a:** printed on A4 and Letter in both languages, with the margins of the page and with those of the browser, with and without its line for the date, with letters of the browser at 120 %, in grey.
+- **It fitted, but nobody could read it on a door:** everything had 9 points. Now the three rules stand in a frame, 14 points for the name and 11 for the sentence, the left column of the table and the emergency numbers stand out, and the name of the game is on the sheet.
+  Room for it came from the line "If ... then ..." (the headline says it), from the first two lines that are one now, and from narrower rows
+- **Room left** (Inter, wider than Trebuchet): English 27 mm (A4) and 13 mm (Letter), Spanish 19 mm and 13 mm. One more line of two rows was tried in all four: it fits. A second one does not on Letter
+- **The small letters were on every page.** Only this one has them now: privacy notice, terms and rules have 10.5 points. The rules are still one sheet, the privacy notice is four or five
+- "our country ......" was too short for a number: it is a line to write on. 90 °F does not break any more
+- **The test depended on the letters of the machine** and would have been red where only wide ones are installed. It brings its own now, prints also with the margins of a browser, and holds the size of the rules
+- **Safety concept:** the table of the four classes gave a wrong place seven days, basic decision 7 one day. Both say within a day after somebody has read about it, on every phone that gets to the internet, and `promises.test.ts` holds it.
+  Checklist 9.9 has one more box: 6 February 2027 leaves the page when it is over
+- **Only a person can do it:** hold the page from a real printer in the hand (Windows or Mac, with Trebuchet), and open the links of the eclipses (checklist 9.9)
