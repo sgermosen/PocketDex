@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-30 09:22
+by: 2026-12-30-a
 needs: [T-071]
 files: [packages/core/src/api.ts, apps/server/src/atlas/osm/names.ts (new), apps/server/src/atlas/osm/sort.ts, apps/server/src/atlas/osm/convert.ts, apps/server/src/atlas/osm/limits.ts, apps/server/src/atlas/cache.ts, apps/server/src/atlas/index.ts, apps/server/src/atlas/synthetic/town.ts, apps/server/test/adapters/atlas-osm.test.ts, apps/server/test/adapters/atlas-limits.test.ts, apps/mobile/src/features/place-globe/cells.ts, apps/mobile/src/features/place-globe/names.ts (new), apps/mobile/src/features/place-globe/painter.ts, apps/mobile/test/features/place-globe.test.ts]
 verify: npx vitest run --project server adapters/atlas && npx vitest run --project mobile features/place-globe && npm run e2e -- place-globe
@@ -44,3 +46,6 @@ right-angled blocks every street looks like the next one. With names the place i
 - [ ] A square of the test server has names, and they stand on the map in all three sizes without touching each other.
 - [ ] Moving the map stays as smooth as before (the paint of a square with 3,000 names takes less than 100 ms more).
 - [ ] A square without names, and one with names in letters that the font does not know, look as they do today.
+
+## Where it stands
+Just started.
