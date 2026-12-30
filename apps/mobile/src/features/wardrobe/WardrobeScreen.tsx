@@ -106,7 +106,7 @@ export function WardrobeScreen() {
       return tell(toSay(look.name, whereOf(origin, t)));
     }
     setLooked(null);
-    rolled.current.dress = false;
+    if (DRESSED.some((slot) => slot === look.slot)) rolled.current.dress = false;
     if (state === 'worn' && comesOff(look.slot)) {
       feel.off();
       return putOn({ [look.slot]: null });
