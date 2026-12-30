@@ -1,7 +1,7 @@
 import { readGlb, writeGlb } from '@game/glb';
 import { describe, expect, it } from 'vitest';
 import { curve, modeller, soften } from '../../src/stage/clay/kit.ts';
-import { agreement, volume } from './solid.ts';
+import { agreement, trianglesOf, volume } from './solid.ts';
 
 const look = { color: '#ffcc88' };
 
@@ -69,6 +69,20 @@ describe('modelling kit', () => {
       ),
     ).toBeGreaterThan(0.99);
     expect(agreement(modeller().land(3, (x, z) => 0.2 * Math.sin(x) * Math.cos(z), look))).toBe(1);
+  });
+
+  it('cuts a long plank into pieces without changing its shape', () => {
+    const plank = (pieces: number) => modeller().box([4, 0.05, 0.2], 0.01, look, 2, pieces);
+    const longest = (pieces: number): number =>
+      Math.max(
+        ...trianglesOf(plank(pieces)).map(
+          ({ corners: [a, b, c] }) => Math.max(a[0], b[0], c[0]) - Math.min(a[0], b[0], c[0]),
+        ),
+      );
+    expect(longest(1)).toBeGreaterThan(3.9);
+    expect(longest(8)).toBeLessThan(0.51);
+    expect(volume(plank(8))).toBeCloseTo(volume(plank(1)), 6);
+    expect(agreement(plank(8))).toBe(1);
   });
 
   it('stands boxes on the ground and keeps mirrored shapes closed', () => {

@@ -20,7 +20,11 @@
       "paint": [
         { "p": "cracks", "c": "a-34", "at": [[0.605, 0.669]], "len": 0.3, "dir": -70, "w": 0.017, "seed": 2 },
         { "p": "cracks", "c": "a-34", "at": [[0.7, 0.519]], "len": 0.34, "dir": -96, "w": 0.017, "seed": 4 },
-        { "p": "cracks", "c": "a-34", "at": [[0.3, 0.5]], "len": 0.3, "dir": -80, "w": 0.016, "seed": 9 }
+        { "p": "cracks", "c": "a-34", "at": [[0.3, 0.5]], "len": 0.3, "dir": -80, "w": 0.016, "seed": 9 },
+        {
+          "p": "label", "c": "#fff3d6", "line": "#3a93c4", "at": [0.925, 0.33], "size": [0.36, 0.4], "out": "tag",
+          "icon": "drop", "roll": 6
+        }
       ]
     },
     {
@@ -177,10 +181,10 @@
     }
   ],
   "face": {
-    "y": 0.585, "gap": 0.44,
-    "eye": { "kind": "stern", "size": 0.2, "ink": "k", "glow": "#6fcdf2", "shape": { "brow": false } },
-    "mouth": "flat", "happy": "smile", "sad": "frown", "mouthY": -0.125, "mouthSize": 0.11, "blush": "#e58a6a",
-    "blushX": 0.31, "blushY": -0.09
+    "y": 0.59, "gap": 0.47,
+    "eye": { "kind": "stern", "size": 0.222, "ink": "k", "glow": "#6fcdf2", "shape": { "brow": false } },
+    "mouth": "flat", "happy": "smile", "sad": "frown", "mouthY": -0.135, "mouthSize": 0.12, "blush": "#e58a6a",
+    "blushX": 0.34, "blushY": -0.09, "skin": "#eda57c"
   },
   "pose": { "head": [0, 0, -3] }
 }

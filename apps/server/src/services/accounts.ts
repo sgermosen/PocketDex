@@ -13,6 +13,7 @@ import { resetPasswordMail, verifyEmailMail } from '../mail/index.ts';
 import type { Base } from './base.ts';
 import type { Devices } from './devices.ts';
 import type { Families } from './families.ts';
+import type { FamilyNews } from './family-news.ts';
 import { UNCONFIRMED_DAYS } from './farewell.ts';
 import { knownAddressMail } from './letters.ts';
 import type { Notices } from './notices.ts';
@@ -64,6 +65,7 @@ export interface AccountsParts {
   devices: Devices;
   sessions: Sessions;
   players: Players;
+  familyNews: FamilyNews;
   families: Families;
   outbox: Outbox;
   notices: Notices;
@@ -142,6 +144,7 @@ export class Accounts {
       families.mirrorMoney(row, family);
       await players.save(t, row);
       await this.p.notices.send(t, { topic: 'family', family: familyId });
+      t.afterCommit(() => this.p.familyNews.look(familyId));
     }
     if (!confirmed) await this.sendVerification(t, { id: row.id, email, locale });
     await devices.remember(t, visitor.deviceId, visitor.platform);

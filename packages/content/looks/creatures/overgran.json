@@ -266,7 +266,7 @@
     }
   ],
   "face": {
-    "on": ["bumps", "body"], "x": 0, "y": 1.875, "gap": 0.42,
+    "on": ["bumps", "body"], "skin": "#aedc9e", "x": 0, "y": 1.875, "gap": 0.42,
     "eye": {
       "kind": "wide", "size": 0.17, "iris": "#e29a35", "ink": "#2e3320", "glow": "#ffd27a",
       "shape": { "look": [0, 0.5] }

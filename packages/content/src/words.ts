@@ -178,7 +178,7 @@ export const FORBIDDEN_WORDS: Record<string, Record<Why, readonly string[]>> = {
     ],
     rude: [
       'long[ao]s?', 'sing(a[nrs]?|ado|ando)', `bolitas?${notBefore('de arroz')}`, 'palitos?', 'chorritos?', 'chich[oó]n(es)?', 'pij[ao]s?', 'conch(a|ita)s?', 'patos?', 'pajitas?',
-      'nabos?', 'polillas?', 'c[oó]g(er|e[ns]?|ido|iendo|í|imos|ieron|iste|ió)(l[aeo]s?|me|te|se|nos)?', 'coj(o|a[ns]?|amos)', 'cach(ar|a[ns]?|é|ó|ando|aron)', 'bich(o|ito)s?', 'pollas?', 'cajetas?', 'chuch[ao]s?',
+      'nabos?', 'polillas?', 'c[oó]g(er|e[ns]?|ido|iendo|í|imos|ieron|iste|ió)(l[aeo]s?|me|te|se|nos)?', 'coj(o|a[ns]?|amos)', 'cach(ar|a[ns]?|é|ó|ando|aron)', 'bich(o|ito)s?', 'pollas?', 'cajetas?', 'chuchas?', 'mariquitas?',
       'boll(o|ito)s?', 'cucas?', 'panochas?', 'choch[ao]s?', 'pit(o|ito)s?', 'cul(o|ito)s?', 'pinches?', 'zorras?', 'perras?',
     ],
     secrets: ['secret[ao]s?', 'secretamente', 'a escondidas'],

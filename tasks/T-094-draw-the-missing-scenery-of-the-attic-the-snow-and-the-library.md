@@ -137,4 +137,8 @@ colours and one clear shape.
   the same tube with four). Decided: the sheet of the chair falls to the floor in four pieces (back, seat, two arms), because one skirt around everything had a seam. The feathers of the duster are plumes with a bare quill and a broad
   round tip, held by a cream ferrule, because with leaf shapes it was a palm with banana leaves. From the open suitcase flows a stream of soft bands with a sleeve and a sock. The walls of the hatboxes end below their lids, because
   they looked through them as a thin line.
+- **Second pair of eyes, Snowdrift Lane (30 December):** nine looked at, four rebuilt. `snow-fort`: the single blocks looked like teeth, now every row is one curved wall with narrow blue joints, five turned blocks are the battlements and
+  everything stands on one patch of snow. `puzzled-ice-duck`: tail, back, breast and neck are one skin (a collar was where three parts met), the ice is bluer (#a6e2fb instead of #bfe4f5, which turned grey in the warm light of the pictures).
+  Steam: a closed curl was read as a trunk or as a hook, stacked puffs as snowballs. `hat-chimney` and `well-snowdrift-lane` now have two soft waves each, as one draws them above a hot cup, and they sway. The soup of the pot reaches the
+  rim from below, so the inner wall is gone. Unchanged, because every look was at least a 4: `mitten-tree`, `too-big-snowball`, `scarf-bollard`, `gold-lantern-post`, `gold-window-house`.
 - **Next step:** run the `verify` command above (it was not run here, because twelve agents shared this computer and the pictures came from `npm run preview`), then look at one of the three globes in the app.

@@ -26,13 +26,14 @@ export interface Garden {
 const luck = (...words: Array<string | number>): number => hash01('garden', ...words);
 export const away = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.z - b.z);
 
-/** Degrees. As on a stage: friends look at each other with half an eye, so that we go on seeing their faces. */
-const ASIDE = 50;
-/** Where somebody at `me` looks who turns to `other`, while `viewer` looks at all of them. */
-export function glance(me: Point, other: Point, viewer: Point): Point {
+/**
+ * Where somebody at `me` looks who turns to `other`, while `viewer` looks at all of them. As on a stage they do it with half an eye, at most
+ * so many degrees aside: we go on seeing their faces.
+ */
+export function glance(me: Point, other: Point, viewer: Point, aside = 50): Point {
   const towards = (at: Point): number => (Math.atan2(at.x - me.x, at.z - me.z) * 180) / Math.PI;
   const front = towards(viewer);
-  const yaw = ((front + clamp(turnBetween(front, towards(other)), -ASIDE, ASIDE)) * Math.PI) / 180;
+  const yaw = ((front + clamp(turnBetween(front, towards(other)), -aside, aside)) * Math.PI) / 180;
   return { x: me.x + Math.sin(yaw), z: me.z + Math.cos(yaw) };
 }
 

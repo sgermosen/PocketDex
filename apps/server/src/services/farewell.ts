@@ -11,6 +11,7 @@ import { deletionMail } from '../mail/index.ts';
 import type { Accounts } from './accounts.ts';
 import type { Base } from './base.ts';
 import type { Families } from './families.ts';
+import type { FamilyNews } from './family-news.ts';
 import { goneMail, inactivityMail, leavingMail } from './letters.ts';
 import type { Notices } from './notices.ts';
 import type { Outbox } from './outbox.ts';
@@ -38,6 +39,7 @@ async function each<T>(list: readonly T[], work: (item: T) => Promise<void>): Pr
 export class Farewell {
   private readonly base: Base;
   private readonly accounts: Accounts;
+  private readonly familyNews: FamilyNews;
   private readonly families: Families;
   private readonly sessions: Sessions;
   private readonly notices: Notices;
@@ -46,6 +48,7 @@ export class Farewell {
   constructor(
     base: Base,
     accounts: Accounts,
+    familyNews: FamilyNews,
     families: Families,
     sessions: Sessions,
     notices: Notices,
@@ -53,6 +56,7 @@ export class Farewell {
   ) {
     this.base = base;
     this.accounts = accounts;
+    this.familyNews = familyNews;
     this.families = families;
     this.sessions = sessions;
     this.notices = notices;
@@ -123,6 +127,7 @@ export class Farewell {
       if (kid.role !== 'kid') throw refuse('invalid', 'Grown-ups delete their own account themselves');
       await this.erasePlayer(t, kidId);
       await this.notices.send(t, { topic: 'family', family: session.familyId });
+      t.afterCommit(() => this.familyNews.look(session.familyId));
     });
   }
 
@@ -198,6 +203,7 @@ export class Farewell {
     else {
       await this.erasePlayer(t, playerId);
       await this.notices.send(t, { topic: 'family', family: familyId });
+      t.afterCommit(() => this.familyNews.look(familyId));
     }
     if (reader) await this.outbox.add(t, goneMail({ to: reader.email, locale: reader.locale }, { family: last }));
     return last ? 'families' : 'members';

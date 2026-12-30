@@ -83,7 +83,7 @@ stand and the photo spot. The scene only shows and tells what was touched. All b
 **Works, seen in pictures:** twelve friends by day (phone, small, tablet) and at night (phone, small, tablet), one friend (phone, small, tablet), 300 friends with four pots, planting and hatching while somebody looks, a new friend who walks in from
 the side, a close-up of a friend, letters that rise from every sleeper. Meadow, fence, hills, things of the globe, stall, wardrobe, photo spot, string of lights, mushrooms that shine in the evening, picnic quilt, butterflies; pots empty, growing,
 ready. In calm mode nobody moved a single point in 8 seconds (measured with `__game.touchables()`).
-**Works in unit tests** (`test/stage/garden.test.ts`, 36 tests; `rig.test.ts`, `stream.test.ts`): places, guests, five minutes of daily life for four families, camera on four screens, close-up of every size of friend at every place, furniture closed
+**Works in unit tests** (`test/stage/garden.test.ts`, 37 tests; `rig.test.ts`, `stream.test.ts`): places, guests, five minutes of daily life for four families, camera on four screens, close-up of every size of friend at every place, furniture closed
 and small, lawn green in every globe by day and at night.
 **Works in the browser with a real finger:** two friends, three pots, three doors and the grass (`-g answers`, passed at 02:33 in 1.2 minutes).
 **Written, but not yet seen:** the close-up after its last change, somebody who is let go, `quality('low')`, dusk, other globes.
@@ -125,6 +125,7 @@ Decisions, each with its reason:
 - *The very newest friend comes before all favourites* in `guestsOf`: with more favourites than places, a friend that has just hatched would never have been seen
 - *The close-up knows how wide a friend is* (`FoundModel.wide`, from the box that the factory measures): a sofa and a candle both fill the picture. `freeView` counts with real perspective and may look from 36 degrees above: in 1,120 tried
   cases nobody is hidden by more than 28 %. While somebody is looked at, nobody strolls closer than 1.45 m, and the buddy does not come to say hello
+- *Friends look at each other with half an eye* (`glance`, at most 50 degrees away from us), as on a stage: in the picture of the tablet four of twelve chatted at the same moment, and a slice of toast from the side is a line that nobody recognises
 - *Walkers leave more room around wide friends* (`elbowOf`), but never more than 0.42 m: otherwise nobody would get past
 - *`potsOnScreen(count, screen, covers)`*: T-043 lays its buttons exactly below the pots. Four pots stand 1 m apart for that, so that four buttons have room side by side on the smallest phone
 - *Tests wait only for what is in the picture* (`unseen` in `Model`, `awaited()` in the director): the map of the globe goes on being built behind every scene, so on a slow computer "everything is there" never became true

@@ -91,7 +91,7 @@ both files with exactly this interface. T-033 and T-030 may need them before the
 - `onDone` in an effect may run twice in development: guard it. A game that is taken away early (somebody goes back) calls nothing
 
 ## Done when
-- [ ] Tests run every model over all three helpers and five rarities: perfect play = 1, no touch = 0 (except statue with B), each one ends after at most `seconds + 1` s, small mistakes cost a little and never everything
+- [x] Tests run every model over all three helpers and five rarities: perfect play = 1, no touch = 0 (except statue with B), each one ends after at most `seconds + 1` s, small mistakes cost a little and never everything
 - [ ] e2e plays each game once from the gallery with the mouse, normal and with big buttons, and reads a score of at least 0.8
 - [ ] Pictures of all eight, normal, big and calm, at 320 and 390 points in both languages, looked at: a child who cannot read knows what to do
 - [ ] `npm run check` is green

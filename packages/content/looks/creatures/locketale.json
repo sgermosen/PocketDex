@@ -189,7 +189,7 @@
   },
   "faces": [
     {
-      "on": "enamelL", "x": 0.435, "y": 0.92, "yaw": -31, "gap": 0.38,
+      "on": "enamelL", "skin": "#8ccfc6", "x": 0.435, "y": 0.92, "yaw": -31, "gap": 0.38,
       "eye": { "kind": "round", "size": 0.18, "shape": { "lid": 0.3, "look": [-0.4, 0] } }, "mouth": "flat",
       "happy": "smirk", "mouthY": -0.16, "mouthSize": 0.08, "blush": "#f08f78"
     }

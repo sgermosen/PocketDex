@@ -84,7 +84,8 @@ function path(kit: Modeller, theme: RealmTheme, height: Height, dice: Dice): voi
         color: mixLinear(road, [1, 1, 1], dice() * 0.12),
         shade: 0.3,
       },
-      14,
+      // the first ones lie right in front of our eyes when we look at a friend
+      24,
     );
   }
 }

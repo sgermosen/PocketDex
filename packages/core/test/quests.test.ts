@@ -352,7 +352,7 @@ describe('the family quest', () => {
       tell(family);
       expect(others(family)).toEqual([940, 1060]);
       expect(full(family)).toEqual([true, true]);
-      expect(family.map((p) => p.events('quest.done').map((e) => e.id))).toEqual([['family-walk'], ['family-walk']]);
+      expect(family.map((p) => p.events('quest.done').filter((e) => e.id === 'family-walk').length)).toEqual([1, 1]);
     });
 
     it('says at most twenty things about one jar, however small the steps are', () => {

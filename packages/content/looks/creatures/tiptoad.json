@@ -211,13 +211,13 @@
     }
   ],
   "face": {
-    "on": ["bumps", "body"], "eyes": 1, "x": -0.262, "y": 0.985,
+    "on": ["bumps", "body"], "skin": "#aedc9e", "eyes": 1, "x": -0.262, "y": 0.985,
     "eye": { "kind": "wide", "size": 0.2, "iris": "#e29a35", "ink": "#2e3320", "glow": "#ffd27a" }, "mouth": "flat",
     "happy": "grin", "mouthX": 0.262, "mouthY": -0.327, "mouthSize": 0.29, "line": 0.06, "blush": false
   },
   "faces": [
     {
-      "on": ["bumps", "body"], "eyes": 1, "x": 0.262, "y": 0.985,
+      "on": ["bumps", "body"], "skin": "#aedc9e", "eyes": 1, "x": 0.262, "y": 0.985,
       "eye": {
         "kind": "wide", "size": 0.2, "iris": "#e29a35", "ink": "#2e3320", "glow": "#ffd27a",
         "shape": { "look": [-0.3, 0.55] }

@@ -38,7 +38,10 @@ interface Props {
 
 const paceOf = (friend: Creature): number => friendHeight(friend) * 0.9;
 
-function carryOut(idea: Idea): void {
+/** Whoever we look at from close by turns only a little: its face is the picture. */
+const STAR_ASIDE = 25;
+
+function carryOut(idea: Idea, watched: string | null): void {
   const member = castMember(idea.uid);
   const actor = member?.actor();
   switch (idea.do) {
@@ -48,7 +51,8 @@ function carryOut(idea: Idea): void {
       if (!member) return;
       const { position, scale } = cameraNow;
       const us = { x: position[0] / scale, z: position[2] / scale };
-      const { x, z } = idea.at === 'us' ? us : glance(member.pilot.at, idea.at, us);
+      const aside = idea.uid === watched ? STAR_ASIDE : undefined;
+      const { x, z } = idea.at === 'us' ? us : glance(member.pilot.at, idea.at, us, aside);
       return member.pilot.face([x, 0, z]);
     }
     case 'play':
@@ -153,10 +157,10 @@ export function GardenFriends({ friends, buddy, pots, garden, time, watched }: P
           const friend = known.current.guests.find((guest) => guest.friend.uid === idea.uid)?.friend;
           const trick = friend && speciesOf(friend.speciesId)?.trick.id;
           if (trick) castMember(idea.uid)?.actor()?.trick(trick);
-        } else carryOut(idea);
+        } else carryOut(idea, watched);
       }
     });
-  }, [life, opened]);
+  }, [life, opened, watched]);
 
   const forget = (uid: string): void => setGuests((all) => all.filter(({ friend }) => friend.uid !== uid));
   return guests

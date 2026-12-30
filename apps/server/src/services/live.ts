@@ -3,7 +3,7 @@
  * the current version in memory; saving tells all of them. Old versions stay in the table, nothing is overwritten.
  */
 import type { ContentProblem } from '@game/content';
-import { contentWith, content as shipped, validateContent } from '@game/content';
+import { contentWith, content as shipped, translations, validateContent } from '@game/content';
 import type { GameContent, LiveConfig } from '@game/core';
 import { DEFAULT_LIVE } from '@game/core';
 import { isUniqueViolation, json } from '../db/index.ts';
@@ -13,10 +13,17 @@ import type { Notices } from './notices.ts';
 
 const CHANNEL = 'live_config';
 
+interface Version {
+  config: LiveConfig;
+  content: GameContent;
+  /** The same content in other languages, made when somebody asks for the first time. */
+  translated: Map<string, GameContent>;
+}
+
 export class LiveStore {
   private readonly base: Base;
   private readonly notices: Notices;
-  private current: { config: LiveConfig; content: GameContent } = { config: DEFAULT_LIVE, content: shipped };
+  private current: Version = { config: DEFAULT_LIVE, content: shipped, translated: new Map() };
   private stop: (() => Promise<void>) | undefined;
 
   constructor(base: Base, notices: Notices) {
@@ -36,6 +43,15 @@ export class LiveStore {
   /** The content that the rules of this server work with: shipped data plus live changes. */
   get content(): GameContent {
     return this.current.content;
+  }
+
+  /** The same with the texts of a language, two letters. A language that we do not have gets English, like in the app. */
+  contentIn(language: string): GameContent {
+    const { config, content, translated } = this.current;
+    if (!Object.hasOwn(translations, language)) return content;
+    const known = translated.get(language) ?? contentWith(config, language);
+    translated.set(language, known);
+    return known;
   }
 
   async start(): Promise<void> {
@@ -65,7 +81,7 @@ export class LiveStore {
       multipliers: { ...DEFAULT_LIVE.multipliers, ...saved.multipliers },
     };
     if (config.version <= this.version) return;
-    this.current = { config, content: contentWith(config) };
+    this.current = { config, content: contentWith(config), translated: new Map() };
     this.base.log.info({ version: config.version }, 'live configuration loaded');
   }
 
