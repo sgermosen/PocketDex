@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 02:59
 by: 2026-12-30-a
 needs: [T-021, T-028]
-files: [apps/mobile/src/features/bag/index.ts (new), apps/mobile/src/features/bag/BagScreen.tsx (new), apps/mobile/src/features/bag/Guests.tsx (new), apps/mobile/src/features/bag/pockets.ts (new), apps/mobile/src/features/bag/use.ts (new), apps/mobile/src/features/bag/use-now.ts (new), apps/mobile/src/features/bag/Pockets.tsx (new), apps/mobile/src/features/bag/Chosen.tsx (new), apps/mobile/src/features/bag/PictureSentence.tsx (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/bag.ts, packages/i18n/src/es/bag.ts, apps/mobile/test/features/bag.test.ts (new), e2e/bag.spec.ts (new)]
+files: [apps/mobile/src/features/bag/index.ts (new), apps/mobile/src/features/bag/BagScreen.tsx (new), apps/mobile/src/features/bag/Guests.tsx (new), apps/mobile/src/features/bag/pockets.ts (new), apps/mobile/src/features/bag/use.ts (new), apps/mobile/src/features/bag/use-now.ts (new), apps/mobile/src/features/bag/Pockets.tsx (new), apps/mobile/src/features/bag/Chosen.tsx (new), apps/mobile/src/features/bag/PictureSentence.tsx (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/bag.ts, packages/i18n/src/es/bag.ts, apps/mobile/test/features/bag.test.ts (new), e2e/bag.spec.ts (new), apps/mobile/src/ui/keyboard.ts, apps/mobile/src/ui/index.ts]
 verify: npx vitest run --project mobile features/bag && npm run e2e -- bag
 parts: [screens/bag, texts/bag]
 ---
@@ -89,13 +89,18 @@ says so in one kind sentence and stays inside.
 - [ ] `npm run check` is green
 
 ## Where it stands
-Built, waiting for the second pair of eyes. Not marked as done on purpose.
+Built, and looked at by a second pair of eyes. The last run of the whole `e2e/bag.spec.ts` after the repairs is under way.
 
+- **Looked at by 2026-12-30-a:** played as a small child who drums, a child in a hurry, a grandmother with large letters, a screen reader, the left hand, and a Spanish family without network. Repaired, each with a test:
+  - three helpers and more hid all pockets of a small phone: now they are one row of badges
+  - with the largest letters on a small phone no pocket was left: now one text instead of two
+  - a full bag that is opened for one thing (poster of a festival) scrolls to its plate
+  - with "read aloud" the bag was silent until the first touch, and so were the visitors: now both speak, and a touch on the thing, on the reason or on a helper says it again, for everybody
+  - the number lay on the spool of the lantern ribbon: it stands beside it, on a small phone the ribbon is enough
+  - one thing is called "Wind Chime" for the ear and not "1 x Wind Chime"; the Spanish pocket is "Semillas", because the long name shrank
 - **Works:** six pockets, the chosen thing with its picture sentence, *Use*, *Feed*, *Plant*, *Show it to*, the three visitors of a Cloud Ride, the question before a Lantern Key, the Memory Lantern from a poster, helpers at work and at rest,
-  ten reasons to wait, the empty bag. 17 unit tests, 14 tests in `e2e/bag.spec.ts`.
-- **Look at first:** how the bag feels in the hand of somebody who drums on *Use* (`BagScreen.tsx`, the two seconds after it), and the pictures `feed`, `guests`, `three-helpers` and `helpers-rest` on `small`.
+  ten reasons to wait, the empty bag.
 - **Other than in the task:** the free ride is called "a present", because the word list refuses "of the week". The count is in the corner only when there is more than one. On narrow phones the visitors lie below each other. All reasons are in the journal.
-- **Not perfect:** opened with a thing from a pocket far below, the bag shows it in the hand, but does not scroll to its plate.
-- **In a file of T-053:** the note "The wind chime is singing" lay on the close button, so `chime` in `fx/reactions.ts` says nothing while the bag is open. Done before T-053 was taken; whoever works there keeps the `unless(s, 'bag', ...)`.
-- **Missing:** `npm run check` as a whole was not run for this task, only its parts: types, biome on these files, unit tests of the app and of the texts.
-- **`e2e -- bag` needs about 14 minutes** for the whole file on a machine of GitHub: use `-g` while you build.
+- **In `fx/reactions.ts`:** `chime` says nothing while the bag is open (`unless(s, 'bag', ...)`), because the note lay on the close button and the bag says it itself.
+- **`e2e -- bag` takes long** as a whole file: use `-g` while you build.
+- **Only in the browser until now:** the real letters of a phone and its screen reader are part of T-005 and T-261.
