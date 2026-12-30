@@ -4,7 +4,7 @@ import type { Kind, Look } from '../look/types.ts';
 import { Examiner } from './examine.ts';
 import { sha256, stable } from './hash.ts';
 import { completeLook, optionsFor } from './make.ts';
-import { type AssetEntry, nameOf, readIndex, takeOver, tidyOutput, writeIndex, writeOutput } from './output.ts';
+import { type AssetEntry, keep, nameOf, readIndex, tidyOutput, writeIndex, writeOutput } from './output.ts';
 import { makePacks, writeManifest } from './packs.ts';
 import { bundlePage, bundleProduct, PagePool } from './pages.ts';
 import { OUTPUT, PUBLISHED } from './paths.ts';
@@ -94,11 +94,10 @@ async function makeOne(recipe: Recipe, shop: Workshop, found: readonly Problem[]
     const look = completeLook(recipe);
     const options = optionsFor(recipe, shop.world);
     const key = sha256(shop.version + stable([look, options]));
-    const known = shop.published.get(nameOf(recipe));
-    const published = known?.key === key ? takeOver(known) : undefined;
-    let entry = published ?? shop.before.get(nameOf(recipe));
+    const kept = keep(nameOf(recipe), key, shop);
+    let entry = kept?.entry;
     let built = false;
-    if (entry?.key !== key) {
+    if (!entry) {
       const { glb, info, warnings } = await shop.pool.run('model', look, options);
       const { height, bounds, clips, attach, triangles, joints } = info;
       const file = writeOutput(`${kind}/${id}.glb`, Buffer.from(glb, 'base64'));
@@ -111,7 +110,7 @@ async function makeOne(recipe: Recipe, shop: Workshop, found: readonly Problem[]
       built = true;
     }
     problems.push(...limits(entry));
-    return { recipe, problems, built, published: !built && published !== undefined, entry };
+    return { recipe, problems, built, published: !built && kept?.published, entry };
   } catch (problem) {
     return { recipe, problems: [...problems, error((problem as Error).message)], built: false };
   }

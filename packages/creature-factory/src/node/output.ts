@@ -55,16 +55,30 @@ export function readIndex(folder = OUTPUT): Map<string, AssetEntry> {
 
 export const nameOf = ({ id, kind }: { id: string; kind: Kind }): string => `${kind}/${id}`;
 
+type Finished = ReadonlyMap<string, AssetEntry>;
+
 /**
- * A phone knows a file by the hash of its bytes, and another computer never draws the same bytes again. So a model that the published
- * version has made from the same things goes into this one byte for byte. Nothing, when its file is not what the list says.
+ * The files that a model can keep, or nothing when it has to be made. A phone knows a file by the hash of its bytes, and another computer
+ * never draws the same bytes again. So the published ones come first, byte for byte, and only then those of the last build.
  */
-export function takeOver(entry: AssetEntry, folder = PUBLISHED): AssetEntry | undefined {
+export function keep(
+  name: string,
+  key: string,
+  { published, before }: { published: Finished; before: Finished },
+): { entry: AssetEntry; published: boolean } | undefined {
+  const [known, last] = [published.get(name), before.get(name)];
+  const taken = known?.key === key ? takeOver(known) : undefined;
+  if (taken) return { entry: taken, published: true };
+  return last?.key === key ? { entry: last, published: false } : undefined;
+}
+
+/** Copies the files of a published model, those that are what the list says. Nothing without the model itself. */
+export function takeOver(entry: AssetEntry, from = PUBLISHED, to = OUTPUT): AssetEntry | undefined {
   const { picture, mist, ...model } = entry;
   const take = (wanted: FileEntry | undefined): FileEntry | undefined => {
     if (!wanted) return undefined;
-    const data = readFileSync(folder + wanted.file);
-    return sha256(data) === wanted.sha256 ? writeOutput(wanted.file, data) : undefined;
+    const data = readFileSync(from + wanted.file);
+    return sha256(data) === wanted.sha256 ? writeOutput(wanted.file, data, to) : undefined;
   };
   if (!take(model)) return undefined;
   const [front, shape] = [take(picture), take(mist)];
@@ -72,10 +86,10 @@ export function takeOver(entry: AssetEntry, folder = PUBLISHED): AssetEntry | un
 }
 
 /** In one step: whoever stops a build in the middle leaves the old file behind, and never half a new one. */
-export function writeOutput(file: string, data: string | Uint8Array): FileEntry {
-  mkdirSync(dirname(OUTPUT + file), { recursive: true });
-  writeFileSync(`${OUTPUT}${file}.new`, data);
-  renameSync(`${OUTPUT}${file}.new`, OUTPUT + file);
+export function writeOutput(file: string, data: string | Uint8Array, folder = OUTPUT): FileEntry {
+  mkdirSync(dirname(folder + file), { recursive: true });
+  writeFileSync(`${folder}${file}.new`, data);
+  renameSync(`${folder}${file}.new`, folder + file);
   return { file, sha256: sha256(data), bytes: Buffer.byteLength(data) };
 }
 
