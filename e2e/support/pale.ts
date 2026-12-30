@@ -5,15 +5,23 @@
  */
 import type { Page } from '@playwright/test';
 
-type Look = 'none' | 'loud';
+/** none = no words, loud = all of them, alone = only the one that is suspected: where it seems to be, another word may lie above it. */
+type Look = 'none' | 'loud' | 'alone';
+interface Suspect {
+  mark: number;
+  said: string;
+}
 
-/** Words that are gone, or loud. The attribute keeps every rule away from the page as soon as it is taken off again. */
+const HIDDEN = ':is([data-words="none"], [data-words="alone"])';
+/** The attribute of the page keeps every rule away as soon as it is taken off again. */
 const STYLE = `
 [data-words] * { transition: none !important; }
-[data-words="none"] *, [data-words="none"] *::placeholder { -webkit-text-fill-color: transparent !important; }
-[data-words="none"] svg :is(text, tspan) { fill: transparent !important; }
+${HIDDEN} *, ${HIDDEN} *::placeholder { -webkit-text-fill-color: transparent !important; }
+${HIDDEN} svg :is(text, tspan) { fill: transparent !important; }
 [data-words="loud"] *, [data-words="loud"] *::placeholder { -webkit-text-fill-color: #f0f !important; }
-[data-words="loud"] svg :is(text, tspan) { fill: #f0f !important; }`;
+[data-words="loud"] svg :is(text, tspan) { fill: #f0f !important; }
+[data-words="alone"] *[data-alone], [data-words="alone"] *[data-alone]::placeholder { -webkit-text-fill-color: #f0f !important; }
+[data-words="alone"] svg :is(text, tspan)[data-alone] { fill: #f0f !important; }`;
 
 async function picture(page: Page, look: Look): Promise<string> {
   await page.evaluate((look) => {
@@ -28,20 +36,32 @@ async function picture(page: Page, look: Look): Promise<string> {
  */
 export async function pale(page: Page): Promise<string[]> {
   const style = await page.addStyleTag({ content: STYLE });
-  let pictures: [string, string];
   try {
-    pictures = [await picture(page, 'none'), await picture(page, 'loud')];
+    const bare = await picture(page, 'none');
+    const found: string[] = [];
+    for (const { mark } of await page.evaluate(measure, { bare, marked: await picture(page, 'loud'), only: null })) {
+      await page.evaluate((mark) => {
+        document.querySelector('[data-alone]')?.removeAttribute('data-alone');
+        document.querySelector(`[data-pale="${mark}"]`)?.setAttribute('data-alone', '');
+      }, mark);
+      const marked = await picture(page, 'alone');
+      for (const { said } of await page.evaluate(measure, { bare, marked, only: mark })) found.push(said);
+    }
+    return [...new Set(found)];
   } finally {
     await page.evaluate(() => {
       delete document.documentElement.dataset.words;
+      for (const name of ['data-pale', 'data-alone'])
+        for (const one of document.querySelectorAll(`[${name}]`)) one.removeAttribute(name);
     });
     await style.evaluate((one) => (one as Element).remove());
   }
-  return page.evaluate(measure, pictures);
 }
 
 /** Runs in the page, so it can use nothing from outside. */
-async function measure([none, loud]: [string, string]): Promise<string[]> {
+async function measure(pictures: { bare: string; marked: string; only: number | null }): Promise<Suspect[]> {
+  // the colours of the words themselves
+  delete document.documentElement.dataset.words;
   type Rgb = [number, number, number];
   const LOUD: Rgb = [255, 0, 255];
   const read = async (picture: string): Promise<ImageData> => {
@@ -51,7 +71,7 @@ async function measure([none, loud]: [string, string]): Promise<string[]> {
     paint.drawImage(map, 0, 0);
     return paint.getImageData(0, 0, map.width, map.height);
   };
-  const [bare, marked] = [await read(none), await read(loud)];
+  const [bare, marked] = [await read(pictures.bare), await read(pictures.marked)];
   const at = ({ data, width }: ImageData, x: number, y: number): Rgb => {
     const i = (y * width + x) * 4;
     return [data[i]!, data[i + 1]!, data[i + 2]!];
@@ -77,8 +97,9 @@ async function measure([none, loud]: [string, string]): Promise<string[]> {
     return off < 45 ? share : 0;
   };
 
-  const found = new Set<string>();
+  const found: Suspect[] = [];
   const judge = (text: string, element: Element, boxes: Iterable<DOMRect>, ink: string): void => {
+    if (pictures.only !== null && element.getAttribute('data-pale') !== `${pictures.only}`) return;
     const [r, g, b, clear = 1] = (ink.match(/[\d.]+/g) ?? []).map(Number);
     if (r === undefined || g === undefined || b === undefined) return;
     let alpha = clear;
@@ -108,9 +129,12 @@ async function measure([none, loud]: [string, string]): Promise<string[]> {
     const { is, colour, ground } = drawn.sort((a, b) => a.is - b.is)[Math.floor(drawn.length / 4)]!;
     if (is >= (large ? 2.9 : 4.4)) return;
     const hex = (one: Rgb) => `#${one.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
-    found.add(
-      `"${text.slice(0, 40)}" is too pale: ${is.toFixed(1)} : 1 (${hex(colour)} on ${hex(ground)}, ${Math.round(size)} px)`,
-    );
+    const mark = pictures.only ?? found.length;
+    element.setAttribute('data-pale', `${mark}`);
+    found.push({
+      mark,
+      said: `"${text.slice(0, 40)}" is too pale: ${is.toFixed(1)} : 1 (${hex(colour)} on ${hex(ground)}, ${Math.round(size)} px)`,
+    });
   };
   const counts = (element: Element): boolean =>
     element.checkVisibility({ visibilityProperty: true, opacityProperty: true }) &&
@@ -133,5 +157,5 @@ async function measure([none, loud]: [string, string]): Promise<string[]> {
     const { color } = getComputedStyle(field, field.value ? undefined : '::placeholder');
     judge(field.value || field.placeholder, field, [field.getBoundingClientRect()], color);
   }
-  return [...found];
+  return found;
 }

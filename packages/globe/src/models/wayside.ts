@@ -29,13 +29,13 @@ const FARTHEST_M = 9;
 const BOTH_SIDES_M = 95;
 /** Large things alone in the middle distance, so that nobody ever looks at bare ground. */
 const BEHIND_M: [least: number, most: number] = [13, 30];
-const BEHIND_SHARE = 1;
+const BEHIND_SHARE = 0.95;
 const BEHIND_APART_M = 9;
 /** Creatures, wells and children need room. */
 const PLACE_FREE_M = 4.5;
 const TREE_FREE_M = 2.2;
 /** Two of a kind side by side look like a shop. */
-const TWINS_APART_M = 16;
+const TWINS_APART_M = 18;
 /** Something is in the way: a few steps on, a few steps back, or over to the other side. */
 const TRIES = [
   [0, 1],
@@ -75,7 +75,13 @@ export function* waysideSteps(ground: Ground, specs: readonly PropSpec[]): Gener
   const isLarge = (s: PropSpec): boolean => s.on === 'edge' || (s.on === 'green' && s.size[1] > LARGE_M);
   const hasTwin = (id: string, at: Vec2): boolean =>
     out.some((o) => o.id === id && hypot(o.pos.x - at.x, o.pos.y - at.y) < TWINS_APART_M);
-  const [large, small] = [bagOf(dry.filter(isLarge), hasTwin), bagOf(dry.filter((s) => !isLarge(s)), hasTwin)];
+  const [large, small] = [
+    bagOf(dry.filter(isLarge), hasTwin),
+    bagOf(
+      dry.filter((s) => !isLarge(s)),
+      hasTwin,
+    ),
+  ];
 
   const put = (spec: PropSpec, size: number, pos: Vec2, way: Vec2, rng: Rng, apart = 0): boolean => {
     const half = size * HALF_WIDTH;

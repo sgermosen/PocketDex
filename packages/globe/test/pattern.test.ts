@@ -2,6 +2,9 @@ import { rawContent } from '@game/content';
 import type { GroundPattern, Vec2 } from '@game/core';
 import { GROUND_PATTERNS } from '@game/core';
 import { describe, expect, it } from 'vitest';
+import { emptyGlobeMap } from '../src/index.ts';
+import { groundOf } from '../src/map/ground.ts';
+import { layersOf } from '../src/models/layers.ts';
 import { patchesIn, patternOf, stitchesIn } from '../src/models/pattern.ts';
 import { CHUNK_M } from '../src/models/plan.ts';
 
@@ -60,6 +63,24 @@ describe('the ground of a globe', () => {
       expect(all.length).toBeGreaterThan(2000);
       expect(new Set(all.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`)).size).toBe(all.length);
     }
+  });
+
+  it('goes on below a way: a piece that ended beside it would show its cut corner', () => {
+    const map = emptyGlobeMap();
+    const ground = groundOf(map);
+    const steps = layersOf(ground, -CHUNK_M / 2, -CHUNK_M / 2, CHUNK_M, 0, patternOf('boards'));
+    let step = steps.next();
+    while (!step.done) step = steps.next();
+    const { grid, trail, floor } = step.value;
+    const onWays = map.roads
+      .flatMap(({ p }) => Array.from({ length: p.length / 2 }, (_, i) => [p[i * 2]!, p[i * 2 + 1]!] as const))
+      .filter(([x, y]) => Math.max(Math.abs(x), Math.abs(y)) < CHUNK_M / 2 - 4 && grid.sample(trail, x, y) > 1);
+    // a dam through the water and a way between two parks have no pieces below them
+    const dry = onWays.filter(
+      ([x, y]) => ground.water.borderDistance(x, y, 8) >= 8 && ground.parks.borderDistance(x, y, 8) >= 8,
+    );
+    expect(dry.length).toBeGreaterThan(20);
+    for (const [x, y] of dry) expect(grid.sample(floor, x, y)).toBeGreaterThan(3);
   });
 
   it('is another one for each globe, and felt for a globe that this phone does not know yet', () => {

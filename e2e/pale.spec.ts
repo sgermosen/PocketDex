@@ -49,6 +49,7 @@ test('the measure finds a pale word, and leaves hidden ones alone', async ({ pag
     <p style="color: #fffaf0">like its paper</p>
     <p style="background: linear-gradient(90deg, #fffaf0 40%, #2b2540 60%); width: 200px">half of it on the dark side</p>
     <p>under a lid <span class="lid"></span></p>
+    <p>under a button <span class="lid" style="color: #fffaf0">with words of its own</span></p>
     <p style="mask-image: linear-gradient(transparent, transparent 60%, #000)">under a soft edge</p>
     <p aria-disabled="true" style="color: #ddd">not to be pressed</p>
     <input placeholder="too pale a hint" />
