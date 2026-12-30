@@ -8,6 +8,7 @@ import {
   Button,
   Card,
   Icon,
+  IconButton,
   Page,
   Portrait,
   SPACE,
@@ -116,29 +117,25 @@ export function TablePage(props: TablePageProps) {
   ) : line ? (
     <Note {...line} testID="coop-line" />
   ) : !here ? null : iAmReady ? (
-    <>
-      {hosting && everybody ? (
-        <Button
-          label={t('together.table.start')}
-          icon="stage-together"
-          size="big"
-          wide
-          onPress={() => useParty.getState().begin()}
-          testID="coop-start"
-        />
-      ) : (
-        <Note icon="sign-check" text={words ?? ''} testID="coop-ready-words" />
-      )}
+    hosting && everybody ? (
       <Button
-        label={t('together.table.readyOff')}
-        icon="team"
-        kind="secondary"
-        feeling="off"
-        onPress={() => useParty.getState().ready([])}
-        style={styles.small}
-        testID="coop-unready"
+        label={t('together.table.start')}
+        icon="stage-together"
+        size="big"
+        wide
+        onPress={() => useParty.getState().begin()}
+        testID="coop-start"
       />
-    </>
+    ) : (
+      <Note icon="sign-check" text={words ?? ''} testID="coop-ready-words">
+        <IconButton
+          icon="sign-undo"
+          label={t('together.table.readyOff')}
+          onPress={() => useParty.getState().ready([])}
+          testID="coop-unready"
+        />
+      </Note>
+    )
   ) : (
     <Button
       label={t('together.table.readyGo')}
@@ -202,7 +199,17 @@ function Waits({ text }: { text: string }) {
 }
 
 /** The one line where the big step will be. */
-export function Note({ icon, text, testID }: { icon: IconName; text: string; testID?: string }) {
+export function Note({
+  icon,
+  text,
+  testID,
+  children,
+}: {
+  icon: IconName;
+  text: string;
+  testID?: string;
+  children?: React.ReactNode;
+}) {
   useAloud(text);
   return (
     <Card style={styles.note} testID={testID ?? 'note'}>
@@ -212,6 +219,7 @@ export function Note({ icon, text, testID }: { icon: IconName; text: string; tes
           {text}
         </Words>
       </View>
+      {children}
     </Card>
   );
 }
@@ -291,7 +299,6 @@ function HostChooses({
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   tray: { position: 'absolute', top: 76, right: SPACE.normal, left: SPACE.normal, alignSelf: 'flex-end' },
-  small: { alignSelf: 'center' },
   waits: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   note: {
     flexDirection: 'row',

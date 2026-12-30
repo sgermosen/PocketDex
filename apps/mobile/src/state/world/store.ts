@@ -93,9 +93,11 @@ export function createWorld({ services, game, device, timers = realTimers }: Wor
     if (meters > 0)
       run({ type: 'walk', meters, ms: Math.max(1, Math.round(walk.ms)), mode: guide.mode, ring: walk.ring });
   }
+  /** The server believes no walk that took longer than pocketMs. After a long afternoon in the pocket all metres count, not all minutes. */
   function owe(meters: number, ms: number, where: Ring): void {
     if (owed && owed.ring !== where) flush();
-    owed = { meters: (owed?.meters ?? 0) + meters, ms: (owed?.ms ?? 0) + ms, ring: where };
+    const time = Math.min((owed?.ms ?? 0) + ms, BALANCE.trust.pocketMs);
+    owed = { meters: (owed?.meters ?? 0) + meters, ms: time, ring: where };
   }
 
   function moved(step: WalkStep): void {
@@ -179,7 +181,7 @@ export function createWorld({ services, game, device, timers = realTimers }: Wor
       ...services,
       ageBand: game.getState().player.profile.ageBand,
       moved,
-      pocket: (meters, ms) => owe(meters, Math.min(ms, BALANCE.trust.pocketMs), ring),
+      pocket: (meters, ms) => owe(meters, ms, ring),
       heading: (headingDeg) => show({ headingDeg }),
     });
     lastBeat = lastFlush = now();

@@ -91,6 +91,51 @@ describe('a stage of the map', () => {
   });
 });
 
+describe('an update that asks for less than before', () => {
+  const harder = toyWith(
+    {},
+    {
+      realms: toyRaw.realms.map((r) => ({
+        ...r,
+        stages: r.stages.map((s) =>
+          s.id === 'm-walk'
+            ? { ...s, goals: [{ kind: 'walk', meters: 400 }], bonus: [{ kind: 'purify', count: 3 }, s.bonus![1]!] }
+            : s,
+        ),
+      })),
+    },
+  );
+  const before = (meters: number): Play => {
+    const p = at(0);
+    p.content = harder;
+    p.walk(meters);
+    p.help('play');
+    p.help('zap');
+    return p;
+  };
+
+  it('opens the next stage with the next sign of life, because nothing would move its goal again', () => {
+    const p = before(250);
+    expect(progress(p, 'm-walk')).toMatchObject({ goals: [250], bonus: [2, 0], cleared: false });
+    p.content = toy;
+    const events = p.run({ type: 'tick', activeMs: 0 });
+    expect(only(events, 'stage.cleared')).toHaveLength(1);
+    expect(progress(p, 'm-walk')).toMatchObject({ cleared: true, stars: 2 });
+    expect(p.state.realms['meadow']!.stage).toBe(1);
+    expect(p.run({ type: 'tick', activeMs: 0 })).toEqual([]);
+  });
+
+  it('gives a missing star on the next day', () => {
+    const p = before(400);
+    expect(progress(p, 'm-walk')).toMatchObject({ cleared: true, stars: 1 });
+    p.content = toy;
+    p.toNextDay();
+    expect(only(p.run({ type: 'tick', activeMs: 0 }), 'stage.star')).toEqual([
+      { type: 'stage.star', stage: 'm-walk', stars: 2 },
+    ]);
+  });
+});
+
 describe('a Cheer-Off', () => {
   const ready = (level = 9): Play => {
     const p = at(2);

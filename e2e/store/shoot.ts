@@ -66,7 +66,8 @@ async function frame(
     await image.decode();
     await document.fonts.load('100px Baloo');
     const canvas = document.createElement('canvas');
-    const [width, height] = [(canvas.width = 32), (canvas.height = 1)];
+    const [width, height] = [32, 1];
+    Object.assign(canvas, { width, height });
     const pen = canvas.getContext('2d', { willReadFrequently: true })!;
     pen.drawImage(image, 0, 0, image.naturalWidth, Math.max(1, image.naturalHeight * 0.004), 0, 0, width, height);
     const { data } = pen.getImageData(0, 0, width, height);

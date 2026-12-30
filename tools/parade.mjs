@@ -237,7 +237,14 @@ async function play(apk) {
     if (news.kind === 'photo') {
       photo(news.name);
       // white letters on white paper: nobody can read the clock and the battery of the phone
-      const white = /on paper/.test(news.words) && whiteClock(ask('dumpsys window displays'));
+      const clock = () => /on paper/.test(news.words) && whiteClock(ask('dumpsys window displays'));
+      let white = clock();
+      if (white) {
+        // the app has asked, but the phone paints its clock a moment later
+        await new Promise((done) => setTimeout(done, 3_000));
+        photo(news.name);
+        white = clock();
+      }
       if (white) {
         // "apr=" is what a window has asked for: ours, or one that lies in front of it
         const asked = ask(

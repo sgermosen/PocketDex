@@ -59,4 +59,6 @@ friend, two thumbs, a walk, somebody in the Mist, campfire, opened again, garden
 **Found before the finger could find it (06:20 UTC):** a phone without a step counter gets its steps from the accelerometer (`services/phone/steps.ts`), and we asked *our* clock when a push had happened. While a busy phone draws, a second of walking arrives in one bunch: every step but one was thrown away as shaking. Now the
 clock of the sensor counts (`test/steps.test.ts`). The emulator has such a sensor, too.
 
-**Next step:** read the fourth try. If it dies again and the reason does not help: `uiautomator dump` for the eyes and `input motionevent` for one finger work everywhere, two thumbs need `InputManager.injectInputEvent` from `Finger.java` alone, without `UiAutomation`.
+4. (06:22 UTC, `finger-my9qf3rf`) Now it said why, with everything that the third try had changed: Android's eyes (`AccessibilityInteractionClient`) look for the letter box of the *main* thread, and a program of the shell has none by itself. The tools of Android make one first. `Finger.main` does the same now, and obeys in a thread of its own
+
+**Next step:** read the fifth try. If it dies again and the reason does not help: `uiautomator dump` for the eyes and `input motionevent` for one finger work everywhere, two thumbs need `InputManager.injectInputEvent` from `Finger.java` alone, without `UiAutomation`.

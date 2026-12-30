@@ -56,7 +56,9 @@ export function Duo({ team, guests, view, moves, top, bottom }: DuoProps) {
   const guest = guests[view.foe];
   const { accent, realm } = useTheme();
   const waiting = team.filter((_, i) => i !== view.active);
-  const small = size * 0.4;
+  // three of them are the friends of a whole table: they stay clear of the guest
+  const beside = (foe.x - foe.size / 2 - left - wide * 0.04) / (waiting.length * 1.12);
+  const small = waiting.length > 2 ? Math.min(size * 0.4, beside) : size * 0.4;
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none" aria-hidden testID="match-duo">
       <Rug at={foe} colour={mix(realm.sky[0], '#ffffff', 0.35)} />

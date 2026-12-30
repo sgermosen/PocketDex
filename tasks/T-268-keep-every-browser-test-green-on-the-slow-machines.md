@@ -67,6 +67,16 @@ at the very end one commit with `[whole game]` in its message.
   and `creature:262` (picture `left-handed`: something is cut or covered at the end, T-041 is being played by somebody else at the moment)
 
 ## Where it stands
+**From the lead: the complete run on GitHub with the code of 05:36** (run 52688011950, eight machines). All eight parts are read: 419 green, 29 red, and five parts were cut off after 45 minutes, so nobody knows about the rest (since 05:49 there are twelve parts, and they say what they know before they are stopped).
+- `reminder:226` (*fingers that drum on everything*): `dblclick()` on `remind-switch` came while the shield of the first moments still lay on the new sheet. It took the first touch, the second one counted, and the switch stayed on. Tests cannot all think of that: let `settled()` in `e2e/support/game.ts` wait until `first-moments` is gone, because *still* means that a touch counts
+- `settings:258`: the same reason, repaired by its owner since then
+- `outing:160`: a hand that stays for 2.6 seconds was too short for a slow machine. Repaired at 05:46, it stays until the lantern is awake
+- Seven of `place-globe` (T-071), five of `everybody` (T-104) and `festival:252` (T-053): being written at that hour
+- `garden:159, 225`, `album:138`, `cosmetics:66, 79, 111, 138`: in your table already, that code was older than your repairs
+- `encounter:285` (*goes on where it was after the game was closed*): needed more than its six minutes for three starts. Its owner has made the way shorter since then
+- **`stage:77`** (*globe-walk and globe-overview*): red after 1.4 minutes, the machine was stopped before it could say why. Nobody has looked at it yet
+- `story:103` and `story:127`: written into T-036, both are the test. `wardrobe:161` and `wardrobe:193`: written into T-045, the second one is repaired
+
 What each of them was, and what was done. The lines at which the garden stopped on GitHub (193, 254, 467) say the same. The new tests were played here in a copy with the old code as well: red there, green with the repair (album, garden, door of the store).
 Green twice on GitHub is still missing: its machines have a long queue. `album:138` also touched the book before the shield of the first moments was gone, and so the first finger was lost on purpose: the test waits for it now.
 

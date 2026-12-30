@@ -40,6 +40,7 @@ export type { PortraitProps, PortraitSpecies } from './game/Portrait.tsx';
 export { Drawn, Portrait } from './game/Portrait.tsx';
 export { ProgressRibbon } from './game/ProgressRibbon.tsx';
 export { QrCode } from './game/QrCode.tsx';
+export { ReadOn } from './game/ReadOn.tsx';
 export type { SpeakerProps } from './game/Speaker.tsx';
 export { Speaker } from './game/Speaker.tsx';
 export { SpeechBubble } from './game/SpeechBubble.tsx';

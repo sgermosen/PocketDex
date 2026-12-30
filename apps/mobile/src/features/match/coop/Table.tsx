@@ -71,7 +71,7 @@ export function Table({ people, me, ready, code, emotes }: TableProps) {
       </View>
       <View role="list" aria-label={t('together.table.people')}>
         {row(BACK)}
-        <View style={{ height: plate + 34, justifyContent: 'center' }}>
+        <View style={{ height: plate + (code || !low ? 34 : 4), justifyContent: 'center' }}>
           {code ? (
             <CodePictures code={code} size={plate} />
           ) : (

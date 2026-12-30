@@ -141,6 +141,50 @@ describe('moving a guest into a family account', () => {
     expect(brokenPromises(next, toy, p.now)).toEqual([]);
   });
 
+  it('leaves nobody behind who is close to the player, when there are more friends than fit', () => {
+    const p = new Play();
+    p.set((s) => {
+      s.creatures = {};
+      const friend = (uid: string, more: Partial<PlayerState['creatures'][string]> = {}) =>
+        void (s.creatures[uid] = {
+          uid,
+          speciesId: 'cozy',
+          level: 1,
+          love: 0,
+          prismatic: false,
+          size: 'normal',
+          metAt: p.now,
+          metRealm: 'meadow',
+          origin: 'wild',
+          buddyMeters: 0,
+          sinceGlowUp: 0,
+          ...more,
+        });
+      for (let i = 0; i < LIMIT.creatures; i++) friend(`old-${i}`, { love: i % 7 });
+      friend('buddy', { nickname: 'Bob' });
+      friend('team');
+      friend('favourite', { favourite: true });
+      friend('loved', { love: 100 });
+      friend('strong', { love: 6, level: 5 });
+      friend('stranger');
+      s.buddy = 'buddy';
+      s.team = ['team', 'buddy'];
+    });
+    const next = adopt(p.state, p.now);
+    const friends = Object.values(next.creatures);
+    expect(friends).toHaveLength(LIMIT.creatures);
+    expect(next.creatures[next.buddy!]!.nickname).toBe('Bob');
+    expect(next.team).toHaveLength(2);
+    // in the order in which they were met
+    expect(friends.slice(-5).map((c) => [c.nickname, c.favourite, c.love, c.level])).toEqual([
+      ['Bob', undefined, 0, 1],
+      [undefined, undefined, 0, 1],
+      [undefined, true, 0, 1],
+      [undefined, undefined, 100, 1],
+      [undefined, undefined, 6, 5],
+    ]);
+  });
+
   it('a guardian that was cheered up keeps waiting, a freed one does not come again', () => {
     const p = played();
     const guardian = { ...stageGift('meadow-guardian'), kind: 'stage' as const, stageId: 'm-guardian', mistShare: 0.3 };
