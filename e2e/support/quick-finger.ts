@@ -66,6 +66,12 @@ const situation = (game: Game): Promise<string> =>
   });
 const kindOf = (key: string): string => key.replace(/\d+/g, '#').replace(/([a-z]+-)[\w-]+ #$/, '$1');
 
+interface Under {
+  mark: string;
+  name: string;
+}
+const bare = (name = ''): string => name.replace(/\d+/g, '#');
+
 /** Says for which controls the second touch does something that nobody wanted. */
 export async function quickFinger(game: Game, screen: ScreenId): Promise<string[]> {
   const { page } = game;
@@ -103,11 +109,13 @@ export async function quickFinger(game: Game, screen: ScreenId): Promise<string[
       }
       const here = (await controlsOf(game, screen)).find((one) => one.key === key);
       if (!here) return null;
-      const under = (): Promise<string | null> =>
+      const under = (): Promise<Under | null> =>
         page.evaluate(
           ({ x, y, touchable }) => {
             const hit = document.elementFromPoint(x, y)?.closest<HTMLElement>(touchable);
-            return hit ? (hit.getAttribute('aria-label') ?? hit.textContent ?? '').trim() : null;
+            if (!hit) return null;
+            const name = (hit.getAttribute('aria-label') ?? hit.textContent ?? '').trim();
+            return { mark: hit.dataset.testid ?? name, name };
           },
           { ...here, touchable: TOUCHABLE },
         );
@@ -117,7 +125,13 @@ export async function quickFinger(game: Game, screen: ScreenId): Promise<string[
       const after = await under();
       if (times === 2) await page.mouse.click(here.x, here.y);
       await page.waitForTimeout(REST_MS);
-      return { other: after !== null && after !== before ? after : null, now: await situation(game) };
+      const now = await situation(game);
+      const same =
+        after?.name === before?.name ||
+        (after?.mark === before?.mark &&
+          // one less in the bag; or a switch that says something else now, and was put back by the second touch
+          (bare(after?.name) === bare(before?.name) || (times === 2 && now === fresh)));
+      return { other: after && !same ? after.name : null, now };
     };
     const twice = await touch(2);
     if (!twice?.other) continue;

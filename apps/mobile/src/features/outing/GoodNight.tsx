@@ -1,15 +1,22 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AppState, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { nav } from '../../nav/index.ts';
 import { Icon, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
 
+/** The second touch of a quick finger was meant for the button, and would take away the last picture of the day. */
+const HEARS_AFTER_MS = 700;
 const goHome = (): void => nav.reset('globe');
 
 /** The last picture of the day. Nothing to do here: that is the point. A touch, or the next time the app is opened, leads to the globe. */
 export function GoodNight() {
   const t = useText();
   const { calm } = useTheme();
+  const [hears, setHears] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setHears(true), HEARS_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, []);
   useEffect(() => {
     const watching = AppState.addEventListener('change', (state) => {
       if (state === 'background') goHome();
@@ -24,6 +31,7 @@ export function GoodNight() {
     >
       <Pressable
         style={styles.night}
+        disabled={!hears}
         onPress={goHome}
         accessibilityRole="button"
         accessibilityLabel={`${t('outing.campfire.night.title')} ${t('outing.campfire.night.text')}`}

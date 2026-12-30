@@ -54,6 +54,19 @@ export function Treats({ creature, species, clock, carry, low, reaches, onFeed, 
   const full = eaten >= TREATS_A_DAY;
   const loved = heartProgress(creature.love) >= 1;
   const plate = low ? TOUCH : PLATE;
+  // the last one of a kind is gone, the next kind moves up, and the second touch of a quick finger would give that one as well
+  const movesUp = useRef(false);
+  const feed: TreatsProps['onFeed'] = (item, from) => {
+    if (movesUp.current) return false;
+    const taken = onFeed(item, from);
+    if (taken && treats.find((treat) => treat.item.id === item.id)?.count === 1) {
+      movesUp.current = true;
+      setTimeout(() => {
+        movesUp.current = false;
+      }, MOVES_UP_MS);
+    }
+    return taken;
+  };
 
   const line = full
     ? t('creature.treats.full')
@@ -87,7 +100,7 @@ export function Treats({ creature, species, clock, carry, low, reaches, onFeed, 
         role="list"
         testID="treats"
         draw={(treat) => (
-          <Treat treat={treat} size={plate} resting={full} carry={carry} reaches={reaches} onFeed={onFeed} />
+          <Treat treat={treat} size={plate} resting={full} carry={carry} reaches={reaches} onFeed={feed} />
         )}
       />
     </View>
@@ -125,6 +138,8 @@ export function Treats({ creature, species, clock, carry, low, reaches, onFeed, 
     </>
   );
 }
+
+const MOVES_UP_MS = 400;
 
 interface TreatProps extends Pick<TreatsProps, 'carry' | 'reaches' | 'onFeed'> {
   treat: TreatInBag;
