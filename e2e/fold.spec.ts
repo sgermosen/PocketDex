@@ -60,6 +60,33 @@ for (const [size, letters] of [
     expect(wrong).toEqual([]);
   });
 
+test('the letters of a page are larger on a tablet, and exactly as before when the phone is closed again', async ({
+  game,
+}) => {
+  await game.open({ size: 'phone' });
+  await game.do((g) => g.nav.push('settings'));
+  await game.at('settings');
+  const row = game.page.getByTestId('line-calmMotion');
+  await row.scrollIntoViewIfNeeded();
+  const measures = async () => ({
+    letters: await row
+      .getByText('Calm pictures', { exact: true })
+      .evaluate((one) => Number.parseFloat(getComputedStyle(one).fontSize)),
+    row: Math.round((await row.boundingBox())!.height),
+  });
+  await game.settled();
+  const phone = await measures();
+  expect(phone.letters).toBe(17);
+  await game.page.setViewportSize(SIZES.tablet);
+  await game.settled();
+  const tablet = await measures();
+  expect(tablet.letters).toBeCloseTo(17 * 1.18, 1);
+  expect(tablet.row).toBeGreaterThan(phone.row);
+  await game.page.setViewportSize(SIZES.phone);
+  await game.settled();
+  expect(await measures()).toEqual(phone);
+});
+
 /** Where a 3D picture lies behind the buttons: is somebody large enough, and is nothing cut? */
 const ON_STAGE: readonly ScreenId[] = [
   ...(['globe', 'creature', 'glowUp', 'garden', 'shop', 'wardrobe', 'photo', 'match', 'story'] as const),
