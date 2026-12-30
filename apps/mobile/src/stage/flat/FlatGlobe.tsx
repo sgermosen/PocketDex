@@ -203,7 +203,8 @@ function Ground({ kind, map, realm, place }: { kind: Kind; map: GlobeMap; realm:
   const look = lookOf(theme);
   return (
     <Canvas
-      style={[StyleSheet.absoluteFill, whole ? null : { backgroundColor: outsideOf(theme) }]}
+      // one object and no list: in a browser the canvas hands every key of it to the element, and "0" is no style
+      style={StyleSheet.flatten([StyleSheet.absoluteFill, whole ? null : { backgroundColor: outsideOf(theme) }])}
       pointerEvents="none"
     >
       <Group transform={window}>

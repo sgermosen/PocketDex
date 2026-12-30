@@ -232,13 +232,28 @@ export class Accounts {
   }
 
   private async takeInvite(t: Tx, code: string): Promise<string> {
-    const { base } = this.p;
-    const [row] = await t.query<{ family_id: string }>(
-      "DELETE FROM pair_codes WHERE code_hash = $1 AND kind = 'adult' AND expires_at > $2 RETURNING family_id",
-      [base.lookup.hash('pair', code), base.clock.now()],
-    );
+    const row = await this.useCode(t, 'adult', code);
     if (!row) throw refuse('code');
     return row.family_id;
+  }
+
+  /** Each code works once. The family comes first: whoever pauses it holds it while the codes are deleted. */
+  private async useCode(
+    t: Tx,
+    kind: 'kid' | 'adult',
+    code: string,
+  ): Promise<{ player_id: string | null; family_id: string } | undefined> {
+    const { base, families } = this.p;
+    const which = [base.lookup.hash('pair', code), kind, base.clock.now()];
+    const valid = 'code_hash = $1 AND kind = $2 AND expires_at > $3';
+    const [there] = await t.query<{ family_id: string }>(`SELECT family_id FROM pair_codes WHERE ${valid}`, which);
+    if (!there) return undefined;
+    await families.hold(t, there.family_id);
+    const [used] = await t.query<{ player_id: string | null; family_id: string }>(
+      `DELETE FROM pair_codes WHERE ${valid} RETURNING player_id, family_id`,
+      which,
+    );
+    return used;
   }
 
   /** The answer and its duration are the same for an unknown address and a wrong password. */
@@ -263,6 +278,7 @@ export class Accounts {
     await attempts.clear(here);
     const fresh = account.outdated ? await passwords.hash(request.password) : account.checked;
     return base.db.tx(async (t) => {
+      await this.p.families.holdOf(t, account.id);
       // the 14 days of farewell.ts may be over in this very second, somebody may have chosen a new password, or the support
       // team has forgotten this one (pauses.ts). Without a look here the old password would open the door once more
       const { count } = await t.query(
@@ -280,11 +296,8 @@ export class Accounts {
     const { base, attempts, devices, sessions, notices } = this.p;
     const session = await attempts.guess(codeLimits(visitor), () =>
       base.db.tx(async (t) => {
-        const [row] = await t.query<{ player_id: string; family_id: string }>(
-          "DELETE FROM pair_codes WHERE code_hash = $1 AND kind = 'kid' AND expires_at > $2 RETURNING player_id, family_id",
-          [base.lookup.hash('pair', cleanCode(request.code)), base.clock.now()],
-        );
-        if (!row) return null;
+        const row = await this.useCode(t, 'kid', cleanCode(request.code));
+        if (!row?.player_id) return null;
         await devices.remember(t, visitor.deviceId, visitor.platform);
         await notices.send(t, { topic: 'family', family: row.family_id });
         return sessions.create(t, { id: row.player_id, role: 'kid' satisfies MemberRole }, visitor.deviceId);

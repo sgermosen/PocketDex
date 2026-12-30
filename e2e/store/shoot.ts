@@ -2,17 +2,17 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import type { CDPSession, Page } from '@playwright/test';
-import { boxes } from '../../docs/store/boxes.ts';
+import { boxes, captionsIn } from '../../docs/store/boxes.ts';
 import type { Game } from '../support/game.ts';
 import { expect, PATIENCE, test } from '../support/game.ts';
 import { root } from '../support/ports.mjs';
 import type { Colour, Shape, ShapeName } from './frame.ts';
-import { bandOf, CORNER, css, inTwo, LINE, letterSize, partsOf, SHAPES } from './frame.ts';
+import { bandOf, CORNER, css, inTwo, LINE, letterSize, modelsMissingIn, partsOf, SHAPES } from './frame.ts';
 
 export type Language = 'en' | 'es';
 const LANGUAGES: readonly Language[] = ['en', 'es'];
 const lines = Object.fromEntries(
-  LANGUAGES.map((one) => [one, boxes(`LISTING_${one.toUpperCase()}.md`).get('both.captions')!.split('\n')]),
+  LANGUAGES.map((one) => [one, captionsIn(boxes(`LISTING_${one.toUpperCase()}.md`).get('both.captions') ?? '')]),
 ) as Record<Language, string[]>;
 
 const app = JSON.parse(readFileSync(join(root, 'apps/mobile/package.json'), 'utf8')) as { version: string };
@@ -33,7 +33,7 @@ export interface Finger {
   radius: number;
 }
 
-/** 'data:' address of a picture file. */
+/** 'data:' address of a picture. The browser finds out by itself whether it is a PNG or a JPG. */
 const address = (picture: Buffer): string => `data:image/png;base64,${picture.toString('base64')}`;
 
 /** Line and picture on one page, photographed in the exact size. */
@@ -111,6 +111,20 @@ const shapeNow = (): { store: ShapeName; shape: Shape } => {
   const store = test.info().project.name as ShapeName;
   return { store, shape: SHAPES[store] };
 };
+
+/**
+ * Before a picture is taken: the old one goes away. When something goes wrong now, a place stays empty, and nobody uploads the picture of last week.
+ * And whoever stands in it has to be there: without `npm run assets` everybody in the app is an egg, and an egg is not red.
+ */
+export function begin(number: number, who: readonly string[]): void {
+  const { store } = shapeNow();
+  for (const language of LANGUAGES) rmSync(placeOf(language, store, String(number)), { force: true });
+  const list = readFileSync(join(root, 'apps/mobile/src/generated/assets.ts'), 'utf8');
+  expect(modelsMissingIn(list, who), 'models that the app does not have: npm run assets').toEqual([]);
+}
+/** What was made for the testers of the last version: a product may have another name now. */
+export const beginFolder = (folder: string): void =>
+  rmSync(dirname(placeOf('.', folder, 'x')), { recursive: true, force: true });
 
 /** The drawer at the edge belongs to the tests, not to the game. */
 export const withoutTools = (game: Game): Promise<unknown> =>
@@ -274,6 +288,8 @@ export async function shoot(
     const table = await game.page.context().newPage();
     const first = await inTheLight(game, table, pose);
     const picture = keeper ? await eyesOpen(game, table, first) : first;
+    // a model that did not come, a text that is missing: the test would be red, and its picture would lie there all the same
+    expect(game.trouble, 'nothing may go wrong behind a picture').toEqual([]);
     write(
       placeOf(language, store, String(number)),
       await frame(table, picture, { line: lines[language][number - 1]!, shape, ...(fingers ? { fingers } : {}) }),
@@ -284,12 +300,14 @@ export async function shoot(
 
 /**
  * Picture 6 is a photo of a real kitchen, made by a person with a real phone. kitchen.es.png wins over kitchen.png, because the words in the app
- * are part of it. As long as there is none, a sign hangs in its place that nobody can upload by mistake.
+ * are part of it, and a .jpg is as good. As long as there is none, a sign hangs in its place that nobody can upload by mistake.
  */
 export async function shootKitchen(page: Page): Promise<void> {
   const { store, shape } = shapeNow();
   for (const language of LANGUAGES) {
-    const photo = [`kitchen.${language}.png`, 'kitchen.png'].map((name) => join(STORE, name)).find(existsSync);
+    const photo = [`kitchen.${language}`, 'kitchen']
+      .flatMap((name) => ['png', 'jpg', 'jpeg'].map((kind) => join(STORE, `${name}.${kind}`)))
+      .find(existsSync);
     const [done, missing] = [placeOf(language, store, '6'), placeOf(language, store, '6-is-missing')];
     for (const old of [done, missing]) rmSync(old, { force: true });
     if (!photo)
@@ -311,5 +329,6 @@ export async function shootFor(game: Game, folder: string, name: string): Promis
   await withoutTools(game);
   await withoutNotes(game);
   await game.settled();
+  expect(game.trouble, 'nothing may go wrong behind a picture').toEqual([]);
   write(placeOf('.', folder, name), await game.page.screenshot());
 }

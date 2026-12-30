@@ -50,6 +50,10 @@ export function inTwo(line: string, longest = 16): string[] {
   return ways.reduce((best, way) => (way.cost < best.cost ? way : best)).lines;
 }
 
+/** Who of these has no model in the list that tools/bundle-assets.mjs has written? */
+export const modelsMissingIn = (list: string, who: readonly string[]): string[] =>
+  who.filter((id) => !list.includes(`/models/${id}.glb')`));
+
 /** Letters as large as the band allows. `widest` = width of the longest line at a size of one point. */
 export function letterSize(shape: Shape, lines: number, widest: number): number {
   const { band } = partsOf(shape);

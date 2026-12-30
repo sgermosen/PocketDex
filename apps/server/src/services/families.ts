@@ -157,6 +157,22 @@ export class Families {
   // ---------------------------------------------------------------- members and codes
 
   /**
+   * The family before its accounts, its players and its codes: whoever goes the other way round waits in a circle with a
+   * pause or a deletion. No stronger than this, because the seeds of a new day need the row while they hold a player
+   * (seeds.ts).
+   */
+  async hold(t: Tx, familyId: string): Promise<void> {
+    await t.query('SELECT 1 FROM families WHERE id = $1 FOR NO KEY UPDATE', [familyId]);
+  }
+
+  /** The same for the family of this player. */
+  async holdOf(t: Tx, playerId: string): Promise<void> {
+    await t.query('SELECT 1 FROM families WHERE id = (SELECT family_id FROM players WHERE id = $1) FOR NO KEY UPDATE', [
+      playerId,
+    ]);
+  }
+
+  /**
    * Is there another grown-up in the family who has a say about the children? Somebody who is paused as well does not count,
    * except when this one is paused because somebody could be in danger: then a pause for the whole family must not give more
    * to exactly the grown-up whom it is about.

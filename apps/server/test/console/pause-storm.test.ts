@@ -84,7 +84,7 @@ async function rush(): Promise<void> {
 it('nobody is left inside, whatever a stranger does at that moment', { timeout: 120_000 }, async () => {
   const circles = watchCircles(world.db);
   for (let round = 0; round < ROUNDS; round++) await rush();
-  const met = circles();
-  // each of them was tried once more, and all of it is still true
-  if (process.env['ROUNDS']) console.log(`${met} circles in ${ROUNDS} rounds`);
+  // Whoever waits in a circle is thrown out after a second and begins again, four times at most. With enough log-ins a
+  // stranger could have kept a pause out like that
+  expect(circles()).toBe(0);
 });

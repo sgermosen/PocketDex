@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 12:47
 by: 2026-12-30-a
 needs: [T-021, T-031]
-files: [apps/mobile/src/stage/flat/flat.ts (new), apps/mobile/src/stage/flat/FlatGlobe.tsx (new), apps/mobile/src/stage/globe/use-map.ts (new), apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/globe/Wild.tsx, apps/mobile/src/stage/globe/view.ts, apps/mobile/src/nav/Backdrop.tsx, apps/mobile/src/features/globe/GlobeScreen.tsx, apps/mobile/test/stage/flat.test.ts (new), e2e/flat-globe.spec.ts (new)]
+files: [apps/mobile/src/stage/flat/ (new), apps/mobile/src/stage/globe/use-map.ts (new), apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/ar/TableGlobe.tsx, apps/mobile/src/stage/globe/Wild.tsx, apps/mobile/src/stage/globe/view.ts, apps/mobile/src/nav/Backdrop.tsx, apps/mobile/src/features/globe/GlobeScreen.tsx, apps/mobile/src/fx/painting.ts (new), apps/mobile/src/fx/RoundGlass.tsx (new), apps/mobile/src/features/place-globe/Glass.tsx, apps/mobile/src/features/place-globe/painter.ts, apps/mobile/src/features/place-globe/use-streets.ts, packages/globe/src/models/flat.ts (new), packages/globe/src/index.ts, packages/globe/test/flat.test.ts (new), apps/mobile/test/stage/flat.test.ts (new), e2e/flat-globe.spec.ts (new)]
 verify: npx vitest run --project mobile stage/flat && npm run e2e -- flat-globe
 parts: []
 ---
@@ -89,4 +89,13 @@ neighbourhood as a flat picture of cut felt behind the screens. Everything on it
   `FlatGlobe.tsx:206` gives `<Canvas>` a list of styles, and the one for browsers spreads it into a plain `div` (`Platform.web.tsx` of Skia). `style={StyleSheet.flatten([...])}` is enough
 
 ## Where it stands
-Just started.
+Built, and since 13:05 UTC in the browser for the first time. All small moves (`use-map.ts`, `PEEK_M`, `instead`) are done.
+
+- `packages/globe/src/models/flat.ts`: the pattern of each realm as flat pieces, the same as on the 3D ground (`theme.floor`), and the trees
+- `apps/mobile/src/stage/flat/`: `flat.ts` (view, cut, finger), `things.ts` (who stands where), `ground.ts` (the painter), `place.ts` (what moves), `FlatGlobe.tsx`, `Ball.tsx` (glass and foot while asleep), `Thing.tsx`, `Keeper.tsx`
+- `fx/painting.ts` and `fx/RoundGlass.tsx` belong to this picture and to the map of the grown-ups (`features/place-globe`)
+
+Next: look at the pictures of `npm run e2e -- flat-globe`, repair what they show, then `-- globe`, `-- outing`, `-- place-globe`, and `npm run look -- phone -g "without 3D: globe-walk|globe-evening"`.
+
+**Seen from outside (2026-12-30-a, 13:09 UTC): the flat globe broke in the browser, in every test without the 3D picture** (`e2e/globe.spec.ts`, *waits for somebody who is riding*): "The flat globe broke: TypeError: Failed to set an indexed property [0] on 'CSSStyleDeclaration'". The `Canvas` of Skia spreads
+its style in a browser (`Platform.web.js`), so a list of styles becomes the keys 0 and 1. Repaired in `FlatGlobe.tsx` with `StyleSheet.flatten`; every other `Canvas` of the app gets one object, too. Please look at the console in your own first run: `game.trouble` shows such things.
