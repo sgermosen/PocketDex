@@ -87,6 +87,8 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
   };
   /** Wick still looks for the floor, or tells what a finger on it does. One sentence at a time. */
   const looks = camera.open && (!camera.there || camera.hint === 'tap');
+  /** A finger is on a toy or on the glass. Nothing may move below it: whatever else the camera has to say can wait so long. */
+  const plays = (beat === 'game' || beat === 'ribbon') && !looks;
 
   const { asking, away } = useLater(canWait(beat), over, camera);
   const walksOn = useWorld((w) => !w.calm) && canWait(beat);
@@ -186,7 +188,7 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
                 numbers={ageBand !== 'little'}
               />
               {/* on the way the sign with the shoe says it already */}
-              <RoomSigns room={walksOn ? { ...camera, hint: null } : camera} small />
+              <RoomSigns room={walksOn || plays ? { ...camera, hint: null } : camera} small />
             </>
           )
         }

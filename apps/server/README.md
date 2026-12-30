@@ -209,8 +209,12 @@ Two requests in one `Promise.all` do not meet yet: the first is often done befor
 found once in thirty runs. `whileChanging` in `test/support/waiting.ts` starts something while the change of somebody else is written, but not
 yet committed, and `atOnce` in `test/trades/at-once.ts` keeps several requests at one door until all of them are there. The door opens when
 PostgreSQL says that they wait: with a sleep instead, a slow machine turns the test into one that proves nothing. `watchCircles` counts
-transactions that had to begin again because two of them waited for each other. News for the phones travels on a connection of its own and may
-arrive after the answer: `noticesOf` in `test/friends/support.ts` waits for it.
+transactions that had to begin again because two of them waited for each other.
+
+Some things come after the answer: letters, what a family hears of a new child, the line in the log about a wrong password. On a slow machine
+they come in the middle of the next step, and the test is red by luck. `await world.settled()` waits for all of that; put it before whatever
+compares or empties something. News for the phones travels on a connection of its own: `noticesOf` in `test/friends/support.ts` waits for it,
+and `quiet` in `test/live-line/support.ts` for both, before phones open their lines.
 
 ## Downloads
 

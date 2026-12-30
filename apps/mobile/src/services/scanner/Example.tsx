@@ -30,8 +30,10 @@ export function Example({ side }: { side: number }) {
   const here = useSharedValue(0);
   useEffect(() => {
     const move = (to: number) => withTiming(to, { duration: MOVE_MS, easing: Easing.inOut(Easing.cubic) });
-    const visit = withSequence(withDelay(SOON_MS, move(1)), withDelay(STAYS_MS, move(0)), withDelay(AWAY_MS, move(0)));
-    here.value = withRepeat(visit, calm ? 1 : -1);
+    here.value = withRepeat(
+      withSequence(withDelay(SOON_MS, move(1)), withDelay(STAYS_MS, move(0)), withDelay(AWAY_MS, move(0))),
+      calm ? 1 : -1,
+    );
     return () => cancelAnimation(here);
   }, [calm, here]);
   const rise = calm ? 0 : side * 0.12;

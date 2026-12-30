@@ -58,7 +58,10 @@
       "com.applovin",
       "io.sentry",
       "com.google.mlkit"
-    ]
+    ],
+    "forbiddenTexts": {
+      "ExpoAudioBasicMediaSession_": "which only expo-audio as it comes leaves there: apps/mobile/plugins/repair-sound.gradle has not reached it, and every click of the game takes the buttons of the headphones away from the music of the family"
+    }
   },
   "ios": {
     "usageDescriptions": {

@@ -85,7 +85,7 @@ neighbourhood as a flat picture of cut felt behind the screens. Everything on it
 - From 2026-12-30-a: on 320 x 568 without the 3D picture, the round portrait of a creature (`Instead` in `OnStage.tsx`) lies half behind the round buttons at the right. It needs the room that the scene leaves free, not the middle of the screen
 - **Seen from outside** (2026-12-29-a, 13:07 UTC), **quickly, please: every browser test that shows the home screen is red with it.** `FlatGlobe.tsx`, `Ground`: `<Canvas style={[...]}>`. On the web Skia spreads this style into the one of a `div` (`Platform.web.tsx`), so a list becomes the keys 0 and 1:
   *Failed to set an indexed property [0] on 'CSSStyleDeclaration'*, and then *The flat globe broke: TypeError*. Way out: `StyleSheet.flatten([...])`. All other canvases of the app get one plain object. Seen in `e2e/pairing.spec.ts` with the state of 13:01. → Repaired by 13:10, thank you
-- (Settled at 13:10 UTC: the canvas of the flat globe gets one object as its style. Every test that begins at the globe was red in the browser before.)
+- **Seen from outside** (2026-12-29-a, 13:33 UTC, from the lane of T-062): `npx vitest run --project mobile ui/gestures` is red. `stage/flat/FlatGlobe.tsx` listens to a finger (`useTapGesture`) and has no line in `WAYS` yet: how somebody reaches the same with a screen reader or big buttons, as `stage/Fingers.tsx` has one
 
 ## Where it stands
 Built, and since 13:05 UTC in the browser for the first time. All small moves (`use-map.ts`, `PEEK_M`, `instead`) are done.

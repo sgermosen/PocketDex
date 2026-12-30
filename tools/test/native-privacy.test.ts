@@ -193,6 +193,7 @@ const CLEAN = {
   manifest: MANIFEST,
   badging: BADGING,
   classes: 'Lcom/facebook/react/bridge/ReactContext;',
+  code: 'dex 035 Lcom/facebook/react/bridge/ReactContext; ExpoAudio ExpoAudioLockScreenSession_',
   script: 'the whole game, getInitialURL',
   libraries: [{ name: 'lib/arm64-v8a/libgame.so', align: 16384, place: 32768 as number | null }],
 };
@@ -224,6 +225,12 @@ describe('the check of the finished Android app', () => {
     const alsoWith = (name: string) => wrongIn(check({ classes: `${CLEAN.classes}\n${name}` }));
     expect(alsoWith('Lcom/appsflyer/Tracker;')).toEqual(['contains com.appsflyer']);
     expect(alsoWith('Lcom/google/mlkit/vision/Scanner;')).toEqual(['contains com.google.mlkit']);
+  });
+
+  it('refuses a sound library that was built without our repair: every click would take the headphones for itself', () => {
+    expect(check({ code: `${CLEAN.code} ExpoAudioBasicMediaSession_` })).toEqual([
+      expect.stringMatching(/^contains "ExpoAudioBasicMediaSession_", .*plugins\/repair-sound\.gradle/),
+    ]);
   });
 
   it('refuses the usage report of the AR library, also when nobody mentioned it', () => {
@@ -352,6 +359,7 @@ describe('the check of the finished Android app', () => {
     const newWords = CLEAN.permissions.replaceAll("name='", "called='");
     expect(wrongIn(check({ permissions: newWords }))).toEqual(['asks for nothing at all, and that cannot be']);
     expect(check({ classes: 'La/b;' }).join()).toContain('shows no Lcom/facebook/react/bridge/ in its classes');
+    expect(check({ code: '' }).join()).toContain('shows no Lcom/facebook/react/bridge/ in the texts of its code');
     expect(check({ script: 'packed in a new way' }).join()).toContain('shows no getInitialURL in assets/index.android');
   });
 

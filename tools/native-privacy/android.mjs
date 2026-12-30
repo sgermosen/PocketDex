@@ -82,16 +82,19 @@ function pageProblems(libraries, { value, reason }) {
 
 /**
  * permissions, manifest and badging: the texts of `aapt2 dump permissions`, `xmltree` and `badging`. classes: the names of all classes in one text.
- * script: the JavaScript, null = none. libraries: [{ name, align, place }]. link: what stands before the :// of our own links.
+ * code: the Java code as it is, in which every text stays readable. script: the JavaScript, null = none. libraries: [{ name, align, place }].
+ * link: what stands before the :// of our own links.
  */
-export function androidProblems({ permissions, manifest, badging, classes, script, libraries }, all, { link }) {
+export function androidProblems({ permissions, manifest, badging, classes, code, script, libraries }, all, { link }) {
   const rules = all.android;
   const asked = [...permissions.matchAll(/uses-permission(?:-sdk-23)?: name='([^']+)'/g)].map(([, name]) => name);
   const problems = permissionProblems(asked, rules);
-  for (const code of rules.forbiddenCode) {
-    if (manifest.includes(code)) problems.push(`declares ${code}: ${TAKE_IT_OUT}`);
-    else if (classes.includes(`L${code.replaceAll('.', '/')}/`)) problems.push(`contains ${code}: ${TAKE_IT_OUT}`);
+  for (const name of rules.forbiddenCode) {
+    if (manifest.includes(name)) problems.push(`declares ${name}: ${TAKE_IT_OUT}`);
+    else if (classes.includes(`L${name.replaceAll('.', '/')}/`)) problems.push(`contains ${name}: ${TAKE_IT_OUT}`);
   }
+  for (const [text, why] of Object.entries(rules.forbiddenTexts))
+    if (code.includes(text)) problems.push(`contains "${text}", ${why}`);
   for (const [name, why] of Object.entries(rules.mustBeOff))
     if (!says(manifest, name, 'false')) problems.push(`does not switch off ${name} (${why}): ${CONFIGURATION}`);
   // who says nothing allows it
@@ -111,6 +114,7 @@ export function androidProblems({ permissions, manifest, badging, classes, scrip
     ...problems,
     // R8 leaves these their names, because the machine code calls them
     ...unread(classes, 'Lcom/facebook/react/bridge/', 'its classes'),
+    ...unread(code, 'Lcom/facebook/react/bridge/', 'the texts of its code'),
     ...storeProblems({ badging, manifest }, rules, link),
     ...pageProblems(libraries, rules.pageSize),
     ...leftovers(script, SCRIPT, all.neverInside),
@@ -147,14 +151,13 @@ export function readAndroid(apk, mapping) {
   const aapt = (...args) => execFileSync(join(tools, newest, 'aapt2'), args, { encoding: 'utf8', maxBuffer: 1 << 28 });
   const files = [...filesIn(readFileSync(apk))];
   const like = (pattern) => files.filter(([name]) => pattern.test(name));
+  const code = like(/^classes\d*\.dex$/).map(([, file]) => file.read());
   return {
     permissions: aapt('dump', 'permissions', apk),
     manifest: aapt('dump', 'xmltree', '--file', 'AndroidManifest.xml', apk),
     badging: aapt('dump', 'badging', apk),
-    classes: [
-      ...like(/^classes\d*\.dex$/).flatMap(([, file]) => classesIn(file.read())),
-      ...(mapping ? classesBefore(readFileSync(mapping, 'utf8')) : []),
-    ].join('\n'),
+    classes: [...code.flatMap(classesIn), ...(mapping ? classesBefore(readFileSync(mapping, 'utf8')) : [])].join('\n'),
+    code: Buffer.concat(code).toString('latin1'),
     script:
       files
         .find(([name]) => name === SCRIPT)?.[1]

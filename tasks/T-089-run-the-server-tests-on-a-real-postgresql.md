@@ -92,9 +92,12 @@ tried: one word in `players.ts`. It is not repaired here, because T-106 and T-28
 
 **Red for a reason of its own**, each time in the half of something that somebody was just building: `adapters/atlas-*` (52740851338, the pools and ponds of the map; 52750607365, T-296), `play/cheating` (52742932881, T-285), `console/health` (52753711803, T-086), `console/pause` (52755609365, T-088).
 
-**All tests against a slow and moody network**, twice: a setup file outside of this folder lets each question to `pg` wait 0 to 8 ms, once in twenty times 40 to 120 ms (`Client.prototype.query`, in the order of each connection), and each notice twice as long (`emit('notification')`). That found five tests which a slower machine would have turned red by luck, all repaired:
-"comes with the next step of anybody" (`family-jar.test.ts`), "keeps the chair for three minutes" and "notices a friendship that ends while somebody sits down" (`tables.test.ts`), "reaches the phones spread over half a minute" (`processes.test.ts`), "two children: the question to the grown-ups and their answers" (`trades/attacks.test.ts`).
-None of them was a mistake of the server: each began before the work or the news behind an earlier reply had ended, or waited for a message that it had already heard.
+**17 tests would have turned red by luck** one day, when something behind an answer takes longer than usual. They were found by playing all server tests three times with changes outside of this folder, and are repaired. None of that was a mistake of the server: each test began before the news or the work of what came before had ended.
+- *Behind a slow and moody network*, twice: each question to `pg` waits 0 to 8 ms, once in twenty times 40 to 120 ms (`Client.prototype.query`, in the order of each connection), each notice twice as long (`emit('notification')`). It found five: "comes with the next step of anybody" (`family-jar`), "keeps the chair for three minutes" and "notices a friendship
+  that ends while somebody sits down" (`live-line/tables`), "reaches the phones spread over half a minute" (`live-line/processes`), "two children: the question to the grown-ups and their answers" (`trades/attacks`).
+- *With all work behind the answers 120 ms late* (`Background.run`, and the letters in `Outbox.flush`), once: ten in `live-line`, two of them known from above, and one each in `trades/trades`, `console/door` and `console/team`. With only the news of the family late also "nobody finds out at what time the other child was there" (`trades/attacks`). That one is stricter now as well: what an action sets off
+  in the background counts for its minute.
+- What helps: `await world.settled()` before whatever compares or empties something, and for phones with an open line `quiet(world)` in `test/live-line/support.ts`.
 
 **Next step:** `npm run check`, done.
 
