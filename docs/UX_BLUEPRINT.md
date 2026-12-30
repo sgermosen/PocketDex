@@ -152,7 +152,7 @@ without a lock, for the answer to a multiplication.
 - `account`: create, sign in, phones that are signed in, export, delete.
 - `pairPhone` / `joinFamily`: both phones ask the same question with the same two pictures: *Who will play here?* A new child needs an age, a name and a face from two dice, and a real yes: two empty boxes, two answers that look the
   same. Then the phone of the grown-up shows a code for ten minutes, as a picture and in eight letters. The other one reads it, or somebody types it; both people compare it once more, and only a touch joins. What was found on that phone comes
-  along. The first phone notices by itself who has sat down. Before the first child our letter has to be opened, in another app, and by then the rooms of the grown-ups may be closed: whoever comes back is asked *Go on with the other phone?*
+  along. The first phone notices by itself who has sat down. Another grown-up may do everything afterwards, so before that code whoever invites says the own password. Before the first child our letter has to be opened, in another app, and by then the rooms of the grown-ups may be closed: whoever comes back is asked *Go on with the other phone?*
 
 ## 12. Empty, waiting, broken
 

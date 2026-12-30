@@ -83,18 +83,21 @@ sees who asks for what and with whom, and says yes or no. Both are the two sides
 
 **Found by `everybody` (T-104, 30 December):** `approvals`: the arrow and the face beside each friend of a trade are pictures without a name (en, es, two of each): `aria-hidden`, the words *Moves to ...* say it already. `trades` is fine. **Repaired** 06:28, `Moves.tsx`.
 
-2026-12-30, 12:10 UTC (page 2026-12-29-a, lane "friends", after T-062). Both screens are complete, and every remark from outside is repaired.
+2026-12-30, 13:05 UTC (page 2026-12-29-a, lane "friends", after T-062). Both screens are complete, and every remark from outside is repaired.
 
-**Works:** `trades.ts` and `questions.ts` hold what can be right or wrong, without React, and are tested (28 tests). `use-trades.ts` loads the list, looks every five seconds while a table is open, and makes the four calls.
+**Works:** `trades.ts` and `questions.ts` hold what can be right or wrong, without React, and are tested (29 tests). `use-trades.ts` loads the list, looks every five seconds while a table is open, and makes the four calls.
 `TradesScreen` chooses between the list, a new table (`BeginTrade`), one table (`TradeTable`) and the own friends (`ChooseFriend`). `TwoHands`, `hand-art.ts` and `table.ts` draw the felt with both hands. `ApprovalsScreen` shows one `Question` after the other. In
 core: `confirm` takes `{ getUid }`, `BALANCE.limits.tradesOpen` and `tradeDays`, `tradesWith()` (agreed with T-081), `levelWith()`.
 **Looked at** in both languages, on a small phone, a phone and a tablet, on phones of 360 points, with the longest names there are, and with letters of 1.3, 1.4 and 2 times the usual size: every state of the table from the first hand to the hop, the list, whom, which one, the rules, guests, no connection, and the questions.
-**Played with two and three phones** in the browser, against the real server of T-081, with the newest state (all seven tests of `e2e/trades.spec.ts` in parts, 09:33 to 10:10): a child and its mother trade from the first touch to the arrival, every light goes on on both phones, and she says yes right at the table; two grown-ups of two families trade, and a name that one of them has given stays at home; whoever was asked, whoever has
+**Played with two and three phones** in the browser, against the real server of T-081, (all seven tests of `e2e/trades.spec.ts` in parts, 09:33 to 10:10, and once more with the newest state 12:22 to 12:55): a child and its mother trade from the first touch to the arrival, every light goes on on both phones, and she says yes right at the table; two grown-ups of two families trade, and a name that one of them has given stays at home; whoever was asked, whoever has
 begun and the grown-up of a child say no; two questions at once, one yes and one no; somebody leaves while a Brumigo is chosen; a level that gets lower; what has gone to sleep is one quiet line.
 **Tried as other people** (`everybody` with these two screens, once more with the newest state from 10:36 to 10:40): large letters in both languages, ears only, calm, one hand with big buttons, without colours, a quick finger, a folded phone.
 **Laid out a second time as a real phone does it** (`unlikeOnAPhone`, 10:18 to 10:31): every state of the table, the list and the questions, on 320 points with letters of 2 and on 360 with usual ones, and the longest names. Nothing is wrong there; the one place that differs is explained in T-271.
 
-**Missing:** no child has played it yet. Nobody has seen these screens in the real apps. Their pictures are ready to be taken since 10:31 (`apps/mobile/src/debug/parade-together.ts`, tried in the browser), but taking them pushes to GitHub, and this lane must not. `npm run check` as a whole was not run by this lane: types, lint of these files, and the unit tests of `mobile` (these features, the rules for features, the privacy gate), `core` (`friends`) and `i18n` were.
+**Laid out between the bars of a real phone** (12:35 to 12:44, `belowTheEdge` in `e2e/support/bars.ts` and pictures of every state on 360 x 640, 360 x 740, 375 x 667 and 390 x 844 with their bars): the table with its two buttons was right, and both answers of a question lay below the edge on 360 x 640. They are seen on all of them now (*Both answers are seen with their
+question* under *Decisions*). Only the longest question there is (three lines of explanation) still scrolls to its answers on 360 x 640, and only with letters of 1.3.
+
+**Missing:** no child has played it yet. Nobody has seen these screens in the real apps. Their pictures are ready to be taken since 10:31 (`apps/mobile/src/debug/parade-together.ts`, tried in the browser), but taking them pushes to GitHub, and this lane must not. `npm run check` as one command was not run by this lane. GitHub has run all of it with the state of 12:52 (run 52754199729): types, lint, recipes, content, backlog, privacy and licences are green, and 7022 unit tests; the four red ones belong to others (`packages/globe/test/flat.test.ts`, E13 in `tools/test/charter.test.ts`, two in `tools/test/wrong-clock.test.ts`).
 
 **Next step:** `npm run look -- phone -g together`, then `npm run look -- iphone -g together` (six pictures, see T-062). Then somebody else plays it, attacks it and says "done".
 
@@ -125,6 +128,8 @@ begun and the grown-up of a child say no; two questions at once, one yes and one
 - Beside the pictures of a question a short last word is not left alone in a line (`held` in `Moves.tsx`): "Bellota / del Sol" and not "Bellota del / Sol".
 - The name of a species is always one line: all 368 are one long word, in both languages, and `lines={2}` tears it apart ("Swoonflowe / r"). One line shrinks a little instead.
 - A page without any open table shows the empty one with the own hand below what was before, and a *Not this time* has no message of its own: the list says the same words at the same moment.
+- **Both answers are seen with their question** (`writingIn` in `questions.ts`): where the height is short, a move is written in one line (name, level, arrow, face) instead of three. A grown-up who sees a question without *Yes* and *No* does not know that it can be answered. Counted with the height between the bars of the phone (`useFreeWindow`), the
+  size of the letters and the lines that this question needs; the unit test names the phones, and `belowTheEdge` in `e2e/trades.spec.ts` plays it.
 - A question stays in its place until the page is left, answered or not, also when the server has forgotten it meanwhile: otherwise another card slides under a finger that is on its way.
 
 **Seen from outside** (2026-12-30-a, 11:12 UTC, from the look at everything that protects a child), two sentences for the question about a new friend: a careful grown-up reads an invented name there and cannot know who it is, and does not learn what the yes opens.
