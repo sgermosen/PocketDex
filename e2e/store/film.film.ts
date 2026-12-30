@@ -82,7 +82,7 @@ test('meeting', async ({ game }) => {
   await camera.beats(true);
   await camera.pass(2);
   await camera.everybody(0.6);
-  await film(camera, 'feel', { strokes: [tap(await camera.spot(`feeling-${hero.mood}`), 1900)] });
+  await film(camera, 'feel', { strokes: [tap(await camera.spot(`feeling-${hero.mood}`), 2_300)] });
 });
 
 /** All rounds but the last one are over. calm = also this one. */
@@ -94,7 +94,9 @@ async function soothe(game: Game, { calm }: { calm: boolean }): Promise<void> {
       const now = () => g.stores.game.getState().player.encounter;
       while (now()?.phase === 'soothe' && (calm || now()!.round < now()!.rounds)) {
         const { charms } = now()!;
-        g.run({ type: 'purify.round', charm: charms.find((one) => soft.includes(one)) ?? charms[0]!, score: 1 });
+        const charm = charms.find((one) => soft.includes(one)) ?? charms[0]!;
+        const done = g.run({ type: 'purify.round', charm, score: 1 });
+        if (!done.ok) throw new Error(`${done.error}: ${done.message}`);
       }
     },
     { id: HERO, mood: hero.mood, soft: softSpotsFor(hero), calm },
@@ -106,13 +108,16 @@ test('charm', async ({ game }) => {
   await outside(game, AFTERNOON);
   await soothe(game, { calm: false });
   await camera.open(AFTERNOON);
+  console.log('opened');
   await game.at('encounter');
   await camera.everybody(1);
+  console.log('all there');
   const { charms } = (await game.state()).player.encounter!;
   const soft = softSpotsFor(hero).find((one) => charms.includes(one))!;
   await film(camera, 'choose', { strokes: [tap(await camera.spot(`charm-${soft}`), 550)] });
   await camera.pass(0.5);
   const { helper } = (await game.state()).player.profile;
+  console.log('game');
   for await (const _ of play(game, { spec: miniGameFor(hero.mood, helper, hero.rarity) }));
   await film(camera, 'answer');
 });
