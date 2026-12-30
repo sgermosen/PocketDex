@@ -57,7 +57,10 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
   const [asks, setAsks] = useState(false);
 
   useEffect(() => {
-    const timer = setInterval(() => setLate(isLate()), LOOK_MS);
+    const look = (): void => setLate(isLate());
+    // whoever has read the text for grown-ups comes back later than they went
+    look();
+    const timer = setInterval(look, LOOK_MS);
     return () => clearInterval(timer);
   }, []);
   // biome-ignore lint/correctness/useExhaustiveDependencies: another language does not begin the three pictures again

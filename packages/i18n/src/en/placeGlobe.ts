@@ -67,6 +67,7 @@ export const placeGlobe = {
     leave: 'Leave it where it was',
     elsewhere: 'Put it somewhere else',
     show: 'Show the code',
+    showText: 'So that another phone gets the same globe.',
   },
 
   stands: {
@@ -74,7 +75,9 @@ export const placeGlobe = {
     text: 'Now your own streets are waiting for you.',
     meadow: 'The streets come as soon as there is a connection. Until then it is a meadow.',
     none: 'We have no map of this place yet. Until then it is a meadow.',
-    others: 'The other phones of the family still have the old globe. Show them the new code.',
+    /** Below it: why. */
+    newCode: 'Show the new code',
+    others: 'The other phones of the family still have the old globe.',
     go: 'To the globe',
   },
   /** The fourth move of a day. Nothing has changed. */

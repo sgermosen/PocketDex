@@ -7,7 +7,7 @@
     "u": "#3e74c4", "y": "#ffc93f"
   },
   "mat": "flock",
-  "yaw": 11,
+  "yaw": 9,
   "spine": [0.7, 1.06],
   "parts": [
     {
@@ -108,10 +108,10 @@
     }
   ],
   "face": {
-    "y": 1.44, "gap": 0.345, "skin": "#efd257",
-    "eye": { "kind": "wide", "size": 0.215, "iris": "#4f8f86", "ink": "#2f2415", "shape": { "worry": true } },
+    "y": 1.44, "gap": 0.36, "skin": "#efd257",
+    "eye": { "kind": "wide", "size": 0.24, "iris": "#4f8f86", "ink": "#2f2415", "shape": { "worry": true } },
     "mouth": "yawn", "happy": "laugh", "sad": "wobble", "mouthY": -0.175, "mouthSize": 0.13, "blush": "#f59a55",
     "blushX": 0.285, "blushY": -0.14
   },
-  "pose": { "head": [-4, 0, 4] }
+  "pose": { "head": [5, -7, 4] }
 }

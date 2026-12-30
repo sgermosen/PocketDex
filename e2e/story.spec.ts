@@ -7,15 +7,32 @@ import { expect, test } from './support/game.ts';
 import { goToStage } from './support/journey.ts';
 import { listen } from './support/voice.ts';
 
-/** Touches the picture, far away from every button. A bubble that is still being written is finished first. */
+/** The words of the open bubble. What is not written yet is there already, but nobody can see it. */
+const bubble = (game: Game) => game.page.getByTestId('story').locator('[aria-live]');
+const unwritten = (game: Game) => bubble(game).locator(':scope > *');
+/** Right after something new has come a touch does nothing yet: nobody can have read it. */
+const somethingToRead = (game: Game) => expect(game.page.getByTestId('first-moments')).toHaveCount(0);
+/** Touches the picture, far away from every button. */
 async function touchTheStory(game: Game): Promise<void> {
+  await somethingToRead(game);
   await game.page.mouse.click(game.page.viewportSize()!.width / 2, 200);
   await game.page.waitForTimeout(80);
 }
-/** Waits for this bubble and lets it finish. */
+/** Waits for this bubble, until its last word is written. */
 async function hear(game: Game, words: RegExp): Promise<void> {
-  await expect(game.page.getByTestId('story').getByText(words)).toBeVisible();
-  await touchTheStory(game);
+  await expect(bubble(game).filter({ hasText: words })).toBeVisible();
+  await expect(unwritten(game)).toHaveText('');
+}
+/** "4 of 5": which card at the fire is in the middle. */
+const cards = (game: Game) => game.page.getByLabel(/^\d of \d$/);
+/** Children touch everything twice, and so does a hand that trembles. */
+async function touchTwice(game: Game, testId: string): Promise<void> {
+  const { x, y, width, height } = (await game.page.getByTestId(testId).filter({ visible: true }).boundingBox())!;
+  const middle = [x + width / 2, y + height / 2] as const;
+  await game.page.mouse.click(...middle);
+  await game.page.waitForTimeout(120);
+  await game.page.mouse.click(...middle);
+  await game.page.waitForTimeout(120);
 }
 
 test('the first globe tells how it begins, from the first bubble to the last', async ({ game }) => {
@@ -43,6 +60,29 @@ test('nobody has to listen to the end', async ({ game }) => {
   await game.tap('Skip');
   await game.at('globe');
   expect((await game.state()).player.flags['seen:intro:cozy-hollow']).toBe(4);
+});
+
+test('whoever touches everything twice misses no word, and is at the fire again', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await goToStage(game, 'bw-07', { done: true });
+  await walkToTheFire(game);
+  for (let card = 1; card < 4; card++) await turnCard(game);
+  await touchTwice(game, 'campfire-story');
+  await game.at('story');
+  await somethingToRead(game);
+  await touchTwice(game, 'story-next');
+  await expect(bubble(game), 'the second touch has not taken the sentence away').toContainText(
+    'Four hours for one metre!',
+  );
+  await expect(unwritten(game), 'the first one has shown the rest of it').toHaveText('');
+  await somethingToRead(game);
+  await touchTwice(game, 'story-next');
+  await hear(game, /Did he just say he had a snail/);
+  await somethingToRead(game);
+  await touchTwice(game, 'story-next');
+  await game.at('campfire');
+  await expect(cards(game)).toHaveAttribute('aria-label', '4 of 5');
+  await expect(game.control('And then?')).toBeInViewport();
 });
 
 test('a stage without a story opens nothing', async ({ game }) => {
@@ -92,8 +132,6 @@ test('very large letters on the smallest phone: the longest bubble scrolls, and 
   await touchTheStory(game);
   await expect(game.page.getByTestId('story').getByText(/Tiene una historia/)).toHaveCount(0);
 });
-
-const cards = (game: Game) => game.page.getByLabel(/^\d of \d$/);
 
 test('a small story is told at the fire, once', async ({ game }) => {
   await game.open({ age: 'kid' });
@@ -226,12 +264,32 @@ test('read to me: each line is spoken when it is its turn, and only once', async
   expect((await spoken()).at(-1), 'the fire is out').toBeNull();
 });
 
+test('read to me: nobody talks on in a pocket', async ({ game }) => {
+  const spoken = await listen(game);
+  const pocket = (inside: boolean) =>
+    game.page.evaluate((hidden) => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value: hidden ? 'hidden' : 'visible' });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, inside);
+  await game.open({ age: 'little' });
+  await game.do((g) => g.stores.device.getState().change({ readAloud: true }));
+  await game.do((g) => g.nav.push('story', { beats: 'intro', realm: 'cozy-hollow' }));
+  await expect.poll(async () => (await spoken()).at(-1)).toMatch(/This is the Hollow/);
+  await pocket(true);
+  expect((await spoken()).at(-1)).toBeNull();
+  await pocket(false);
+  await hear(game, /This is the Hollow/);
+  expect((await spoken()).at(-1), 'it does not begin again by itself').toBeNull();
+  await game.tap('Read it to me');
+  expect((await spoken()).at(-1)).toMatch(/This is the Hollow/);
+});
+
 /** With the 3D picture, which takes its time without a graphics card: until the guardian is there and the camera stands still. */
 async function meetTheGuardian(game: Game, story: Screens['story']): Promise<void> {
   await game.open({ age: 'kid', stage: true });
   await game.do((g, wanted) => g.nav.push('story', wanted), story);
   await expect(game.page.getByTestId('story')).toBeVisible({ timeout: 60_000 });
-  await touchTheStory(game);
+  await expect(unwritten(game)).toHaveText('');
   await game.do((g) => g.stage(40_000, true));
   await game.settled(4_000);
 }

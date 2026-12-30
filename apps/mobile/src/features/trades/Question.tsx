@@ -108,7 +108,7 @@ export function Question({ question, onSaid }: QuestionProps) {
           {t('approvals.know')}
         </Words>
       ) : null}
-      {note ? <Note text={note} /> : null}
+      {note ? <Note text={note} icon="approvals" /> : null}
       <View style={styles.answers}>
         {(['yes', 'no'] as const).map((which) => (
           <Button

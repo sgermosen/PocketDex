@@ -6,20 +6,7 @@ import { useStore } from 'zustand';
 import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useDevice, useGame } from '../../state/index.ts';
-import {
-  Button,
-  Card,
-  colours,
-  Icon,
-  IconButton,
-  Page,
-  Row,
-  Rows,
-  SPACE,
-  useText,
-  useTheme,
-  Words,
-} from '../../ui/index.ts';
+import { Button, IconButton, Page, Row, Rows, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
 import type { GlassProps } from './Glass.tsx';
 import { LANDS_MS } from './Glass.tsx';
 import { HowFar } from './HowFar.tsx';
@@ -30,8 +17,8 @@ import type { Place } from './put.ts';
 import type { Squares } from './squares.ts';
 
 /** Points that everything above and below the map takes. The map gets the rest, and it never moves when the words around it change. */
-const AROUND = { low: 280, high: 385, wayBack: 64 } as const;
-const [LEAST, MOST] = [240, 700];
+const AROUND = { low: 264, high: 385, wayBack: 64 } as const;
+const [LEAST, MOST] = [240, 780];
 
 export interface MapPageProps extends Place {
   squares: Squares;
@@ -100,7 +87,6 @@ export function MapPage({ squares, stands, moved, onPlace, onLeave, ...page }: M
       ? t(streets === 'none' ? 'placeGlobe.stands.none' : 'placeGlobe.stands.meadow')
       : t(region === 'ready' ? 'placeGlobe.stands.text' : 'placeGlobe.map.coming')
     : t(same ? 'placeGlobe.map.stands' : 'placeGlobe.map.find');
-  const others = put && moved;
   const wayBack = { label: t('placeGlobe.map.leave'), icon: 'sign-undo', disabled: busy, onPress: onLeave } as const;
 
   return (
@@ -110,24 +96,14 @@ export function MapPage({ squares, stands, moved, onPlace, onLeave, ...page }: M
       onBack={nav.back}
       footer={
         put ? (
-          <>
-            <Button
-              label={t('placeGlobe.stands.go')}
-              icon="globe"
-              size={low ? 'normal' : 'big'}
-              wide
-              onPress={() => nav.reset('globe')}
-              testID="place-go"
-            />
-            <Button
-              label={t('placeGlobe.map.show')}
-              icon="sign-code"
-              kind={moved ? 'secondary' : 'quiet'}
-              wide
-              onPress={page.onShow}
-              testID="place-show"
-            />
-          </>
+          <Button
+            label={t('placeGlobe.stands.go')}
+            icon="globe"
+            size={low ? 'normal' : 'big'}
+            wide
+            onPress={() => nav.reset('globe')}
+            testID="place-go"
+          />
         ) : same ? null : (
           <>
             <View style={styles.put}>
@@ -174,20 +150,30 @@ export function MapPage({ squares, stands, moved, onPlace, onLeave, ...page }: M
           onRadius={setRadiusM}
         />
         {put ? null : <HowFar radiusM={radiusM} onRadius={setRadiusM} />}
-        {low && put && !(others && region === 'ready') ? (
+        {low && put ? (
           <Words align="center" color="soft" testID="place-say">
             {say}
           </Words>
         ) : null}
-        {others ? (
-          <Card look="felt" colour={colours.navy} style={styles.others} testID="place-others">
-            <Icon name="phone-pair" size={34} />
-            <Words style={styles.grow}>{t('placeGlobe.stands.others')}</Words>
-          </Card>
-        ) : null}
-        {same && !put ? (
+        {put ? (
           <Rows>
-            <Row title={t('placeGlobe.map.show')} icon="sign-code" onPress={page.onShow} testID="place-show" />
+            <Row
+              title={t(moved ? 'placeGlobe.stands.newCode' : 'placeGlobe.map.show')}
+              text={t(moved ? 'placeGlobe.stands.others' : 'placeGlobe.map.showText')}
+              icon={moved ? 'phone-pair' : 'sign-code'}
+              onPress={page.onShow}
+              testID="place-show"
+            />
+          </Rows>
+        ) : same ? (
+          <Rows>
+            <Row
+              title={t('placeGlobe.map.show')}
+              text={t('placeGlobe.map.showText')}
+              icon="sign-code"
+              onPress={page.onShow}
+              testID="place-show"
+            />
             <Row title={t('placeGlobe.first.copy')} icon="phone-pair" onPress={page.onCopy} testID="place-copy" />
             <Row
               title={t('placeGlobe.map.elsewhere')}
@@ -207,7 +193,6 @@ const styles = StyleSheet.create({
   page: { gap: SPACE.medium },
   /** Three lines, also when it is only one: the map below it stays where it is. */
   say: { minHeight: 69, justifyContent: 'center' },
-  others: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   grow: { flex: 1 },
   put: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small },
 });

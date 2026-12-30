@@ -10,6 +10,11 @@ import { MapView } from './MapView.tsx';
 
 /** A tablet shows more of the town, but nobody needs a map as wide as a table. */
 const WIDEST = 860;
+/**
+ * Less than this: what is still missing and who has made the map do not fit beside each other. Both lines have their room all the time,
+ * otherwise the map would jump whenever streets are missing.
+ */
+const ONE_LINE = 480;
 
 export interface MapCardProps extends Omit<MapViewProps, 'onHeld'> {
   height: number;
@@ -46,26 +51,24 @@ export function MapCard({ height, note, onRest, ...map }: MapCardProps) {
           </View>
         ) : null}
       </View>
-      {waiting || credit ? (
-        <View style={styles.strip}>
-          {waiting ? (
-            <Words kind="label" color="soft" style={styles.small} testID="place-streets">
-              {waiting}
-            </Words>
-          ) : null}
-          {credit ? (
-            <Words
-              kind="label"
-              color="soft"
-              style={[styles.small, styles.credit]}
-              onPress={() => (nav.has('credits') ? nav.push('credits') : undefined)}
-              testID="place-credit"
-            >
-              {credit}
-            </Words>
-          ) : null}
-        </View>
-      ) : null}
+      <View style={[styles.strip, { minHeight: width < ONE_LINE ? 38 : 22 }]}>
+        {waiting ? (
+          <Words kind="label" color="soft" style={styles.small} testID="place-streets">
+            {waiting}
+          </Words>
+        ) : null}
+        {credit ? (
+          <Words
+            kind="label"
+            color="soft"
+            style={[styles.small, styles.credit]}
+            onPress={() => (nav.has('credits') ? nav.push('credits') : undefined)}
+            testID="place-credit"
+          >
+            {credit}
+          </Words>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -102,6 +105,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
+    alignContent: 'center',
     columnGap: SPACE.medium,
     paddingHorizontal: SPACE.small,
     paddingVertical: 3,

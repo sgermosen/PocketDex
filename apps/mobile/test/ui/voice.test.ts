@@ -3,13 +3,27 @@ import { inSentences, toSay } from '../../src/ui/text/sentences.ts';
 import { hush, say } from '../../src/ui/voice.ts';
 
 const heard = vi.hoisted((): string[] => []);
-vi.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
+/** What the phone has to say: which line it speaks, and when somebody puts it away. */
+const phone = vi.hoisted(() => ({
+  reports: [] as Array<{ onDone(): void; onStopped(): void }>,
+  goes: (_to: 'active' | 'inactive' | 'background'): void => {},
+}));
+vi.mock('react-native', () => ({
+  Platform: { OS: 'ios' },
+  AppState: { addEventListener: (_: string, listener: typeof phone.goes) => void (phone.goes = listener) },
+}));
 vi.mock('expo-speech', () => ({
-  speak: (text: string) => heard.push(text),
+  speak: (text: string, reports: (typeof phone.reports)[number]) => {
+    heard.push(text);
+    phone.reports.push(reports);
+  },
   stop: async () => void heard.push('(silence)'),
 }));
 
-beforeEach(() => void heard.splice(0));
+beforeEach(() => {
+  heard.splice(0);
+  phone.reports.splice(0);
+});
 
 it('says one line at a time', () => {
   say({ text: 'Hello!', language: 'en-US' });
@@ -26,6 +40,28 @@ it('lets a screen that goes to sleep stop its own line, but not what the next sc
   expect(heard.at(-1)).toBe('Once upon a time');
   stopStory();
   expect(heard.at(-1)).toBe('(silence)');
+});
+
+it('says nothing any more when the phone goes into a pocket', () => {
+  say({ text: 'Once upon a time', language: 'en-US' });
+  phone.goes('inactive');
+  expect(heard.at(-1), 'somebody only looks at the time').toBe('Once upon a time');
+  phone.goes('background');
+  expect(heard.at(-1)).toBe('(silence)');
+});
+
+it('closes the mouth of whoever was stopped, but not of whoever speaks now', () => {
+  const closed: string[] = [];
+  const speak = (who: string) =>
+    say({ text: 'Hello!', who, language: 'en-US', onStopped: () => closed.push(who), onDone: () => closed.push(who) });
+  speak('wick');
+  speak('nana');
+  // the phone tells it a moment later
+  phone.reports[0]!.onStopped();
+  expect(closed).toEqual([]);
+  hush();
+  phone.reports[1]!.onStopped();
+  expect(closed).toEqual(['nana']);
 });
 
 it('takes a breath after a headline, which has no full stop', () => {

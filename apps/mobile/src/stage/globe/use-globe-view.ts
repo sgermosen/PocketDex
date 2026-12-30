@@ -3,6 +3,7 @@ import type { ViroNode } from '@reactvision/react-viro';
 import type { RefObject } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import type { StageScene } from '../../contracts/stage.ts';
+import { services } from '../../services/index.ts';
 import { useGame, useWorld } from '../../state/index.ts';
 import { cameraNow } from '../camera/now.ts';
 import type { Limits } from '../camera/rig.ts';
@@ -37,7 +38,7 @@ const RESTS_S = 6;
 /** Before the walk begins, everybody has a moment to look at the whole globe. */
 const LOOK_S = 0.8;
 /** A walk that is older than this goes on where it was: nobody flies through the glass after every meeting. */
-const BEGINS_MS = 15_000;
+const BEGINS_MS = 30_000;
 const BEGINS_M = 3;
 
 const OUTSIDE: Limits = { yaw: null, pitch: [14, 78], zoom: [0.3, 1.12], table: true };
@@ -54,7 +55,8 @@ function towards(key: string | undefined, { x, z }: Readonly<Walk>): number | nu
 const curtain = (): Phase => director.store.getState().phase;
 const justBegun = (): boolean => {
   const outing = useGame.getState().player?.outing;
-  return !!outing && !outing.sunset && outing.activeMs < BEGINS_MS && outing.meters < BEGINS_M;
+  // not its playing time: that is counted in large steps, and a slow phone needs a while until it is here
+  return !!outing && !outing.sunset && services.clock.now() - outing.startedAt < BEGINS_MS && outing.meters < BEGINS_M;
 };
 
 interface Flight {

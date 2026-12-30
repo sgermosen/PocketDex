@@ -80,7 +80,7 @@ export function Miniature({ realm, friend, dark, held, glass }: MiniatureProps) 
           material="lamp"
           shadow={false}
         />
-        <Smoke slow={dark} />
+        <Smoke slow={dark} inward={Math.sign(home.turn)} />
         {dark ? <Asleep /> : null}
       </ViroNode>
       {dark ? (

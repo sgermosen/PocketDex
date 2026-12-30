@@ -243,6 +243,37 @@ test('somebody who said another age goes back, and loses nothing', async ({ game
   await expect(game.text(known('fortling').moment)).toBeVisible();
 });
 
+test('a careful grown-up reads first, and comes back to the same place', async ({ game }) => {
+  await game.open({ as: 'new' });
+  await wake(game);
+  // nobody plays on this phone yet, and both ways are open all the same
+  for (const [button, screen] of [
+    ['welcome-privacy', 'legal'],
+    ['welcome-join', 'joinFamily'],
+  ] as const) {
+    await part(game, button).click();
+    await game.at(screen);
+    await game.do((g) => g.nav.back());
+    await game.at('welcome');
+    await expect(part(game, 'age-kid')).toBeVisible();
+  }
+  await become(game, 'kid');
+  await expect(beat(game, 4)).toBeVisible();
+
+  await game.do((g) => {
+    g.run({ type: 'starter.choose', speciesId: 'plumpo' });
+    g.nav.reset('welcome');
+  });
+  await expect(part(game, 'door-lets-go')).toBeVisible({ timeout: 15_000 });
+  await part(game, 'door-read').click();
+  await game.at('legal');
+  // it was a long text, and now it is late
+  await game.do((g) => g.setTime('2026-05-30T21:00'));
+  await game.do((g) => g.nav.back());
+  await expect(part(game, 'door-good-night')).toBeVisible();
+  await expect(part(game, 'door-lets-go')).toHaveCount(0);
+});
+
 test('the light wakes up for every hand', async ({ game }) => {
   const asleep = async (): Promise<void> => {
     await game.do((g) => g.stores.game.getState().forget());

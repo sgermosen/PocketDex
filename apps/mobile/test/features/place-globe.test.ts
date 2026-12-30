@@ -39,8 +39,8 @@ describe('the glass on the map', () => {
   });
 
   it('leaves room for the arrows beside it, and is never small', () => {
-    for (const side of [270, 340, 358, 700]) expect((side - glassOf(side)) / 2).toBeGreaterThanOrEqual(53);
-    for (const side of [180, 240, 340, 700]) expect(glassOf(side)).toBeGreaterThanOrEqual(side * 0.6);
+    for (const side of [270, 340, 358, 700]) expect((side - glassOf(side)) / 2).toBeGreaterThanOrEqual(60);
+    for (const side of [180, 240, 340, 700]) expect(glassOf(side)).toBeGreaterThanOrEqual(side * 0.55);
   });
 
   it('only has sizes that can be told apart when somebody reads them', () => {

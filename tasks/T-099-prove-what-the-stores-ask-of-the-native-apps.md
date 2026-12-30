@@ -92,10 +92,15 @@ library is off; no cloud backup, no open connections, not debuggable; the app st
 - [ ] `npm run check` is green
 
 ## Where it stands
-**30 December, 04:47 UTC.** Steps 1, 2, 3, 7, 8, 9 and 10 are done: `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 36 tests, the page for real phones and the documents. Tried here from end to end on two
+**30 December, 05:04 UTC.** Steps 1, 2, 3, 5, 7, 8, 9 and 10 are done: `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 36 tests, the page for real phones and the documents. Tried here from end to end on two
 folders that look like our apps (made from the generated projects, with the real `aapt2` and stand-ins for `plutil` and `otool`), and with two real release bundles: ours is accepted, one of the test harness is refused.
-Steps 4 and 5 (links, build without the position) are written and **not yet seen in a run**: the first `[native]` run starts as soon as run 52677084281 is finished, because it would cancel that one.
-**Next step:** read that run (jobs, pictures `4-invitation`), then step 6, `release.yml`. T-173 of the other account changes the same file (only its job `texts`), so only the two build jobs are touched, line by line.
+Run 52682720824 is the first one with all new steps. Its job *Android without the position* is green (3 minutes, three merged manifests read); *Android* and *iOS simulator* are building.
+**Next step:** read that run (both jobs, pictures `4-invitation`). Then step 6, `release.yml`. It waits for T-173 of the other account, which rehearses with this file right now. It is ready and tried in a copy; two small places:
+- job `android`, step *Build*: `./gradlew :app:bundleRelease :app:assembleRelease …`, and right after it, before the signature and the upload, the step *What the finished app asks for, contains and tells the store*, in
+  `apps/mobile/android/app/build/outputs`: `node "$GITHUB_WORKSPACE/tools/native-privacy.mjs" --apk="$(ls apk/release/*.apk)" --mapping=mapping/release/mapping.txt`
+- job `ios`, between *Archive for real devices* and *Send to TestFlight*, a step of the same name:
+  `node tools/native-privacy.mjs --app="$(ls -d "$RUNNER_TEMP"/app.xcarchive/Products/Applications/*.app | head -1)" --entitlements="$(ls apps/mobile/ios/*/*.entitlements)"`
+- with it comes `tools/test/native-privacy-builds.test.ts`: every workflow that builds an app reads it before it hands it to anybody. The checklist says so to a person ("checked by every build"), so a test has to hold it.
 
 Decisions, with their reason:
 - The tool is split like `tools/simulate.ts`: the command stays where it is, its parts lie in `tools/native-privacy/`. One file would have 450 lines.
@@ -116,3 +121,5 @@ Decisions, with their reason:
 - The menu for programmers of a debug build has *Gallery* now, beside *Real room* (`src/Root.tsx`): the page *Typing*, which T-005 wants to see on three phones, could not be reached on a phone at all.
 - Gradle does not know that `EXPO_PUBLIC_…` belongs to its inputs (read in `BundleHermesCTask.kt`): a build after a change of such a variable packs the old program. Written on the page. GitHub always builds in an empty folder.
 - The words for the way without a cable stand in `docs/DEPLOYMENT.md` 1.3, where the owner begins, and only a link to them in the README.
+- **Package and link of both smoke scripts come out of `brand.json`,** too: they had the old name written out, and T-001 promises that a new name needs no other file.
+- Whether the question for a grown-up lies over an opened invitation is seen in a picture, not demanded by the script: the words of a 3D app cannot be read from outside reliably. The script demands that the system hands the link to us.

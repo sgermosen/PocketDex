@@ -2,11 +2,8 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { paint } from '../look/materials.ts';
 import { loop } from '../loop.ts';
-import { smooth } from '../math.ts';
 import { useCalm } from '../use-quality.ts';
-
-/** After a touch the light swells and calms down again: 0 to 1 and back. */
-export const swellAt = (seconds: number): number => smooth(0, 0.6, seconds) * smooth(3, 1, seconds);
+import { swellAt } from './small-moves.ts';
 
 /** `held` = somebody holds the whole globe. The result makes the light swell once. */
 export function useLampLight(dark: boolean, held: boolean): () => void {

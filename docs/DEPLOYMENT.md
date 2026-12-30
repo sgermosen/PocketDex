@@ -53,6 +53,7 @@ _An Android phone without a computer, five minutes._ GitHub builds the real app 
 1. Open this project on github.com in the browser of the phone and sign in. Without an account at GitHub there is nothing to download.
 2. _Actions → Native apps_, then the newest run with a **green** tick (the grey ones have built nothing), and at its end _Artifacts → mirabrilla-android_.
 3. Unpack the file on the phone and open the `.apk` that lies in it. The phone asks whether the browser may install apps: allow it, and take that back afterwards. It may also warn because it does not know who made this app.
+   If it refuses altogether, because Google wants to know every maker in your country, a computer with a cable still can: `adb install app-release.apk`.
 4. This app has no server. Everybody plays as a guest, with what lies inside of it: the first globe with its friends, _Steps_ and _From the sofa_, but no family, no shop and no real streets.
 5. A newer one from GitHub goes over it, and what was played stays. The app from a store cannot be installed over it, because it has another signature: remove this one first. What was played in it is gone then.
 

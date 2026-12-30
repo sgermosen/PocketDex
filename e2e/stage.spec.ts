@@ -1,7 +1,9 @@
 /** Every 3D scene without its screen: shows at once when the engine, a model or the light is broken. Look at the pictures in .shots/stage. */
+import { content } from '@game/content';
 import type { KeeperLook, StageCreature, StageScene, StageTap } from '../apps/mobile/src/contracts/stage.ts';
 import type { Game, Size } from './support/game.ts';
 import { expect, PATIENCE, SIZES, test } from './support/game.ts';
+import { holdTime, pass } from './support/games.ts';
 
 const friend = (speciesId: string): StageCreature => ({ key: speciesId, speciesId });
 const SCENES: Record<string, StageScene> = {
@@ -33,7 +35,8 @@ async function stroll(game: Game): Promise<void> {
     g.scene({ kind: 'globe', view: 'follow' });
     await g.walk(40, 20);
   });
-  expect(await game.do((g) => g.stage(40_000)), 'the globe should be ready').toBe(true);
+  // a walk begins outside of the globe, and the camera flies in
+  expect(await game.do((g) => g.stage(60_000, true)), 'the globe should be ready').toBe(true);
 }
 const keeperOf = (game: Game): Promise<KeeperLook> =>
   game.do((g) => {
@@ -248,5 +251,103 @@ test.describe('garden', () => {
         .poll(() => game.do((g, n) => g.touched().slice(n), before), { timeout: 10_000 * PATIENCE })
         .toMatchObject(wanted);
     }).toPass({ timeout: 90_000 * PATIENCE });
+  });
+});
+
+/** The snow globe in somebody's hands. Whoever looks for one second must know which globe it is: look at the pictures with the eyes of a child of five. */
+test.describe('the globe from outside', () => {
+  const COVERS = { top: 90, bottom: 300 };
+  const outside = async (game: Game, realm: string): Promise<void> => {
+    const [there, awaited] = await game.do(
+      async (g, { realm, covers, ms }) => {
+        // the things of a later globe travel only when somebody is on the way to it
+        await g.services.assets.ensure(realm);
+        g.stores.game.setState(({ player }) => ({ player: { ...player, realm } }));
+        g.scene({ kind: 'globe', view: 'overview' }, covers);
+        return [await g.stage(ms, 1), g.awaited()] as const;
+      },
+      { realm: realm as (typeof content.realms)[number]['id'], covers: COVERS, ms: 60_000 * PATIENCE },
+    );
+    expect(there, `${realm} should be there, but these files are not: ${awaited.join()}`).toBe(true);
+  };
+  const halves = [0, 1].map((half) => content.realms.map(({ id }) => id).filter((_, i) => i % 2 === half));
+
+  for (const [half, realms] of halves.entries())
+    for (const light of ['asleep', 'day'] as const)
+      test(`every globe is a little world: ${light}, ${half ? 'the other half' : 'one half'}`, async ({ game }) => {
+        test.setTimeout(420_000);
+        await game.open({ age: 'kid', stage: true });
+        if (light === 'day') await game.do((g) => g.run({ type: 'outing.start', together: true }));
+        for (const realm of realms) {
+          await outside(game, realm);
+          await game.picture(`globe-${realm}-${light}`, { languages: ['en'], also: ['small', 'tablet'] });
+        }
+      });
+
+  test('the globe answers a finger: its glass, its gate and whoever sleeps in front of the house', async ({ game }) => {
+    test.setTimeout(180_000);
+    await game.open({ age: 'kid', stage: true });
+    await game.do((g) => g.quality('low'));
+    await outside(game, content.realms[0]!.id);
+    const where = async (on: StageTap['on']) => {
+      const thing = (await game.do((g) => g.touchables())).find(({ tap }) => tap.on === on);
+      expect(thing, `something with the answer "${on}"`).toBeTruthy();
+      return thing!;
+    };
+    for (const on of ['creature', 'gate', 'home'] as const) {
+      const { x, y } = await where(on);
+      await game.page.mouse.click(x, y);
+      await expect.poll(async () => (await game.do((g) => g.touched())).at(-1)?.on, { timeout: 20_000 }).toBe(on);
+    }
+    // nobody walks here, so neither the keeper nor the streets answer
+    expect((await game.do((g) => g.touchables())).map(({ tap }) => tap.on).sort()).toEqual([
+      'creature',
+      'gate',
+      'home',
+    ]);
+    const { sounds } = await game.do((g) => g.diary());
+    expect(sounds).toContain('wind-chime');
+    expect(sounds.some((sound) => sound.startsWith('voice-'))).toBe(true);
+
+    // a finger turns the globe on its table
+    const before = await where('gate');
+    await game.page.mouse.move(80, 300);
+    await game.page.mouse.down();
+    await game.page.mouse.move(280, 300, { steps: 8 });
+    await game.page.mouse.up();
+    await expect
+      .poll(async () => Math.abs((await where('gate')).x - before.x), { timeout: 20_000 })
+      .toBeGreaterThan(30);
+    await game.picture('globe-turned', { languages: ['en'] });
+  });
+
+  test('a walk begins outside of the globe, and the camera flies through the glass', async ({ game }) => {
+    test.setTimeout(240_000);
+    await game.open({ age: 'kid', stage: true });
+    await game.do(async (g) => {
+      g.quality('low');
+      await g.place();
+    });
+    await holdTime(game);
+    await game.do((g, covers) => {
+      g.run({ type: 'outing.start', together: true });
+      g.scene({ kind: 'globe', view: 'follow' }, covers);
+    }, COVERS);
+    const flying = () => game.do((g) => g.awaited().includes('the way through the glass'));
+    const answers = async (): Promise<string[]> => (await game.do((g) => g.touchables())).map(({ tap }) => tap.on);
+    await expect(async () => {
+      await pass(game, 0.2);
+      expect(await game.do((g) => g.state().stageReady)).toBe(true);
+    }).toPass({ timeout: 60_000 * PATIENCE });
+    expect(await flying()).toBe(true);
+    // for a moment everybody sees the whole globe
+    expect(await answers()).not.toContain('keeper');
+    await game.picture('globe-begins', { languages: ['en'] });
+    await expect(async () => {
+      await pass(game, 0.4);
+      expect(await flying()).toBe(false);
+    }).toPass({ timeout: 60_000 * PATIENCE });
+    expect(await answers()).toContain('keeper');
+    await game.picture('globe-begun', { languages: ['en'] });
   });
 });

@@ -42,7 +42,8 @@ export interface Seat {
 }
 export interface TwoHandsProps {
   mine: Seat;
-  other: Seat;
+  /** null = nobody was asked yet. */
+  other: Seat | null;
   /** Both hop over to the other hand and stay there. */
   swapped?: boolean;
   /** This player has shown nobody yet: the empty hand can be touched. */
@@ -67,7 +68,9 @@ export function TwoHands({ mine, other, swapped = false, onChoose }: TwoHandsPro
       </View>
       {height > 0 ? (
         <>
-          <Side seat={other} table={table} width={width} up={false} swapped={swapped} />
+          {other ? (
+            <Side key={other.name} seat={other} table={table} width={width} up={false} swapped={swapped} />
+          ) : null}
           <Side seat={mine} table={table} width={width} up swapped={swapped} onChoose={onChoose} />
         </>
       ) : null}
@@ -91,6 +94,9 @@ function Side({ seat, table, width, up, swapped, onChoose }: SideProps) {
   const { name: species, facts, said } = useFacts(offer);
   const hand = useMemo(() => openHand(avatar), [avatar]);
   const mirrored = up ? 1 : -1;
+  const low = table.build === 'low';
+  const large = table.build === 'large';
+  const side = low ? 'left' : 'center';
 
   /** It comes in from its own side of the window. */
   const here = useSharedValue(calm ? 1 : 0);
@@ -155,26 +161,29 @@ function Side({ seat, table, width, up, swapped, onChoose }: SideProps) {
         accessibilityLabel={inSentences([name, said || t('trade.empty'), ...(nodded ? [t('trade.nodded')] : [])])}
         style={[
           styles.free,
-          styles.words,
+          styles.beside,
+          low && styles.low,
           { top, height: table.row, width: table.words },
           up ? { right: 0, paddingRight: SPACE.large } : { left: 0, paddingLeft: SPACE.large },
         ]}
         testID={up ? 'mine' : 'other'}
       >
         <MarkedFace avatar={avatar} size={table.face} sign={nodded ? 'sign-check' : null} />
-        <Words kind="label" align="center" lines={2}>
-          {name}
-        </Words>
-        {offer && !swapped ? (
-          <View style={styles.facts}>
-            <Words kind={table.row < 150 ? 'strong' : 'heading'} align="center" lines={2}>
-              {species}
-            </Words>
-            <Words kind="label" color="soft" align="center" lines={2}>
-              {facts}
-            </Words>
-          </View>
-        ) : null}
+        <View style={low && styles.narrow}>
+          <Words kind={large ? 'strong' : 'label'} align={side} lines={2}>
+            {name}
+          </Words>
+          {offer && !swapped ? (
+            <>
+              <Words kind={low ? 'strong' : large ? 'title' : 'heading'} align={side} lines={2}>
+                {species}
+              </Words>
+              <Words kind={large ? 'body' : 'label'} color="soft" align={side} lines={2}>
+                {facts}
+              </Words>
+            </>
+          ) : null}
+        </View>
       </View>
       {offer ? (
         <Animated.View style={[styles.free, place, standing]} aria-hidden>
@@ -245,8 +254,9 @@ const styles = StyleSheet.create({
   },
   free: { position: 'absolute' },
   mirror: { transform: [{ scaleX: -1 }] },
-  words: { alignItems: 'center', justifyContent: 'center', gap: SPACE.tiny, paddingHorizontal: SPACE.small },
-  facts: { alignSelf: 'stretch' },
+  beside: { alignItems: 'center', justifyContent: 'center', gap: SPACE.tiny, paddingHorizontal: SPACE.small },
+  low: { flexDirection: 'row', gap: SPACE.small },
+  narrow: { flexShrink: 1 },
   empty: {
     alignItems: 'center',
     justifyContent: 'center',

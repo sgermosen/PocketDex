@@ -54,8 +54,9 @@ export function Speaker({
 
   const stop = useRef<(() => void) | null>(null);
   const read = (): void => {
+    const over = (): void => setSpeaking(false);
     setSpeaking(true);
-    stop.current = say({ text, who, language, onDone: () => setSpeaking(false) });
+    stop.current = say({ text, who, language, onDone: over, onStopped: over });
   };
   const latest = useRef({ read, readAloud });
   latest.current = { read, readAloud };
