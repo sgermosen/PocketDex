@@ -9,6 +9,8 @@ export interface Timed {
 export interface Model<State extends Timed, Input> {
   /** Calm motion plays it like big buttons do: nothing flies and nothing closes in. */
   calmIsBig?: boolean;
+  /** So does a screen reader: otherwise nobody could hear when it is time. */
+  readerIsBig?: boolean;
   /** There is something to look at first, so the clock does not wait for a touch. */
   beginsAtOnce?(big: boolean): boolean;
   /** big = with buttons instead of gestures. It adds a way to play, the gesture still counts. */
@@ -21,3 +23,18 @@ export interface Model<State extends Timed, Input> {
   score(state: State): number;
   finished(state: State): boolean;
 }
+
+/** What is known about whoever plays. */
+export interface Player {
+  bigButtons: boolean;
+  /** The helper of the youngest. */
+  little: boolean;
+  calm: boolean;
+  /** A screen reader is on. */
+  reader: boolean;
+}
+/** With things to touch instead of gestures? */
+export const playsBig = (
+  { calmIsBig = false, readerIsBig = false }: Pick<Model<never, never>, 'calmIsBig' | 'readerIsBig'>,
+  { bigButtons, little, calm, reader }: Player,
+): boolean => bigButtons || little || (calm && calmIsBig) || (reader && readerIsBig);
