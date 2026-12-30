@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: S
 area: app
-status: open
+status: taken
+since: 2026-12-30 12:53
+by: 2026-12-30-a
 needs: [T-099]
 files: [apps/mobile/plugins/repair-sound.gradle (new), apps/mobile/plugins/repair-sound.ts (new), apps/mobile/app.config.ts, apps/mobile/README.md, tools/finger/command.ts]
 verify: npm run typecheck && npx vitest run --project mobile plugins && npm run look -- finger
