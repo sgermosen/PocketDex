@@ -5,9 +5,7 @@ phase: 1
 tier: opus
 size: L
 area: app
-status: taken
-since: 2026-12-29 23:02
-by: 2026-12-29-a
+status: done
 needs: [T-021]
 files: [apps/mobile/src/games/* (new), apps/mobile/test/games/* (new), apps/mobile/src/features/gallery/Gallery.tsx, apps/mobile/src/features/gallery/pages/Games.tsx (new), packages/i18n/src/en/games.ts, packages/i18n/src/es/games.ts, e2e/games.spec.ts (new), e2e/support/games.ts (new), apps/mobile/src/ui/double-tap.ts (new), apps/mobile/test/ui/double-tap.test.ts (new), apps/mobile/src/fx/forget-pictures.ts (new), apps/mobile/test/ui/forget-pictures.test.ts (new), apps/mobile/src/ui/surfaces/use-size.ts (new), apps/mobile/src/fx/MistVeil.tsx, apps/mobile/src/fx/Particles.tsx, apps/mobile/src/fx/Washes.tsx]
 verify: npx vitest run --project mobile test/games && npm run e2e -- games
@@ -94,7 +92,7 @@ both files with exactly this interface. T-033 and T-030 may need them before the
 - [x] Tests run every model over all three helpers and five rarities: perfect play = 1, no touch = 0 (except statue with B), each one ends after at most `seconds + 1` s, small mistakes cost a little and never everything
 - [x] e2e plays each game once from the gallery with the mouse, normal and with big buttons, and reads a score of at least 0.8
 - [x] Pictures of all eight, normal, big and calm, at 320 and 390 points in both languages, looked at: a child who cannot read knows what to do
-- [x] `npm run check` is green: run 52737370700 of `ci.yml` on GitHub, commit `1be7dde`, 30 December 11:08 UTC, 6,532 tests
+- [x] `npm run check` is green: run 52747543897 of `ci.yml` on GitHub, commit `92f32ad`, 30 December 12:13 UTC, 6,688 tests
 
 ## Where it stands
 All eight games are built, and somebody who had not built them has played them. A meeting (T-033) and the welcome (T-030) play them, and the gallery opens each of them: `games/<id>/<helper>/<rarity>`.

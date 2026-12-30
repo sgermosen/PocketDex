@@ -395,10 +395,14 @@ test('operators may fill in their form as they like: one day, white, a long name
   await expect(game.page.getByLabel('On May 30')).toBeAttached();
   await inSight(game, 'card-np-1');
   // the look-over finds what sticks out of the screen
-  await game.picture('any-form', { also: ['phone', 'tablet'] });
+  await game.picture('any-form', { languages: ['en'], also: ['phone', 'tablet'] });
   expect(await unlikeOnAPhone(game.page)).toEqual([]);
   await game.page.setViewportSize(LONG);
   await game.picture('any-form-whole', { languages: ['en'] });
+  // on a tablet the presents lie beside the words, and leave them half of the card
+  await game.page.setViewportSize({ width: 820, height: 1_180 });
+  const title = game.page.getByTestId('card-np-1').getByText('Bring a Chair');
+  await expect.poll(async () => (await title.boundingBox())!.height, { message: 'one line' }).toBeLessThan(40);
 });
 
 for (const third of [0, 1, 2])

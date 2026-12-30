@@ -11,7 +11,7 @@ How the app works inside: [ARCHITECTURE](../../docs/ARCHITECTURE.md#4-the-app). 
 
 | App | You need | Take it for | It cannot | Done |
 |---|---|---|---|---|
-| **A. From GitHub** | An Android phone and five minutes, no computer: [DEPLOYMENT, 1.3](../../docs/DEPLOYMENT.md#1-everything-on-your-laptop) | The first look, speed, warmth, battery, steps, big letters, sounds, saving a picture | Everything with a server: family, friends, shop, real streets, later globes. No iPhone can install it | – |
+| **A. From GitHub** | An Android phone and five minutes, no computer: [DEPLOYMENT, 1.3](../../docs/DEPLOYMENT.md#1-everything-on-your-laptop) | The first look, speed, warmth, battery, steps, big letters, sounds, saving a picture | Everything with a server: family, friends, shop, real streets, later globes. No iPhone can install it, nor a phone whose Android has only 32 bit (some of the cheapest): take C there | – |
 | **B. Debug build** | A computer and a cable. For an iPhone a Mac with Xcode and an Apple account | The real room, typing, two phones with each other, the pretend shop | Show how fast, warm or hungry the game is: it is several times slower. Start without the computer | – |
 | **C. Release build for your server** | As B, and [staging](../../docs/DEPLOYMENT.md#2-staging-in-one-evening) with real maps | Walks through real streets. On an iPhone also everything that A is good for | Real payments, real proofs | – |
 | **D. The same with test controls** | As C | Packs of later globes, measuring. The tab ⋮ at the left edge gives friends and changes the hour | Feel a real walk: steps, compass, position and clock are pretended in it | – |

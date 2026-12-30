@@ -34,7 +34,11 @@ export function TaskCard({ task, wide, leaving, onCollect }: TaskCardProps) {
       style={[styles.goal, wide && styles.beside]}
     />
   );
-  const rewards = <Presents grants={quest.rewards} met={met} />;
+  const rewards = (
+    <View style={[wide && styles.half, leaving && styles.gone]}>
+      <Presents grants={quest.rewards} met={met} />
+    </View>
+  );
   const card = [styles.card, wide && styles.wide];
   if (status === 'full')
     return (
@@ -61,7 +65,7 @@ export function TaskCard({ task, wide, leaving, onCollect }: TaskCardProps) {
     >
       <Card style={card} testID={`card-${quest.id}`}>
         {goal}
-        {leaving ? <View style={styles.gone}>{rewards}</View> : done ? null : rewards}
+        {done && !leaving ? null : rewards}
       </Card>
     </Heard>
   );
@@ -72,5 +76,7 @@ const styles = StyleSheet.create({
   wide: { flexDirection: 'row', alignItems: 'center', gap: SPACE.normal },
   goal: { alignItems: 'flex-start' },
   beside: { flex: 1 },
+  // the words need the other one
+  half: { maxWidth: '50%' },
   gone: { opacity: 0 },
 });
