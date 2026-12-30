@@ -74,12 +74,14 @@ Both stores want eight pictures per language and size, and they must show **the 
 - [ ] `docs/store/README.md` 7, step 5 names the command. `npm run check` is green
 
 ## Where it stands
-(30 December, 10:35 UTC) **Built.** `npm run store:pictures` makes 3 sets of eight in two languages, three shapes for folding phones, seven products for the testers of Apple, graphic and icon. Everything was made once in full size on the shared machine, one
+(30 December, 12:45 UTC) **Built.** `npm run store:pictures` makes 3 sets of eight in two languages, three shapes for folding phones, seven products for the testers of Apple, graphic and icon. Everything was made once in full size on the shared machine, one
 project per turn, and looked at. Picture 6 stays `6-is-missing.png` until a person puts a photo into `.data/store/kitchen.png` (T-005 has the phones).
 
 - **States:** `e2e/store/eight.pictures.ts`, testers and graphic: `rest.pictures.ts`, frame and sizes: `frame.ts`, two fingers for the camera: `camera.ts`, the photo itself: `shoot.ts`
 - **Repaired after the first run on GitHub** (52705246393, all four parts red because we did not wait long enough): everything is played with one pixel per point and only the photo is taken with all of them, every wait counts with `PATIENCE`, and the
   3D picture gets 150 seconds. **Not proven there yet**: the next rehearsal of the release (T-173) has to show it, a commit that says `[rehearse-release] [store pictures]` starts it
 - **Look at this first:** pictures 1, 2 and 4 of every set. In 2 the camera follows the nearest creature: whoever moves somebody in `AROUND` moves the camera too. In 4 the Mist drifts, and the photo waits until the face is free: the list says "the Mist is away", or "STILL THERE" when it was not lucky
+- **Seen and not explained:** once in twenty-four photos of the globe the whole scene stood there black, without its light, and was fine a second before and after (`globe`, 1320 pixels wide, 12:22 UTC). The photo is now proven by a second one. Whether
+  families can see that flicker belongs to the stage (`stage/look/Weather.tsx` sets the light), not to this task
 - **Button names** in the notes for the testers: `docs/store/buttons.ts`. A wrong one was tried by hand on 30 December: `npm run store:check -- --release` failed
 - The job `pictures` stands in `release.yml` since 07:16 UTC (put in by the lead)

@@ -1,6 +1,7 @@
 import type { GameEvent } from '@game/core';
-import { beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { eveningIsOver, stillNews } from '../../src/fx/still-news.ts';
+import { readFor } from '../../src/ui/shell/reading.ts';
 import type { NotePlace } from '../../src/ui/shell/toasts.ts';
 import {
   clearToasts,
@@ -15,6 +16,7 @@ import {
 } from '../../src/ui/shell/toasts.ts';
 
 beforeEach(clearToasts);
+afterEach(() => void vi.useRealTimers());
 
 const HUD = 80;
 
@@ -160,4 +162,60 @@ it('sends nobody home who is there already, and says nothing twice when the phon
   expect(stillNews([level, dusk, home])).toEqual([level, home]);
   expect(stillNews([home, dusk]), 'the next walk has its own evening').toEqual([home, dusk]);
   expect([[dusk], [sunset], [home]].map(eveningIsOver)).toEqual([false, true, true]);
+});
+
+/** Time as a phone has it: usually a look every quarter of a second, and a long pause while it is busy. */
+function phoneTime() {
+  vi.useFakeTimers();
+  let now = 0;
+  const spy = vi.spyOn(performance, 'now').mockImplementation(() => now);
+  const busy = (ms: number): void => {
+    now += ms;
+    vi.advanceTimersByTime(250);
+  };
+  return {
+    busy,
+    pass: (ms: number): void => {
+      for (let i = 0; i < ms / 250; i++) busy(250);
+    },
+    end: () => spy.mockRestore(),
+  };
+}
+
+it('lets a note go when there was time to read it, and not when the phone was busy for so long', () => {
+  const { pass, busy, end } = phoneTime();
+  let gone = 0;
+  readFor(4_000, 0, () => gone++);
+  pass(3_750);
+  expect(gone).toBe(0);
+  pass(250);
+  expect(gone).toBe(1);
+  pass(20_000);
+  expect(gone, 'once').toBe(1);
+
+  // the 3D picture of a slow phone is built: nothing moves for five seconds, twice
+  let later = 0;
+  readFor(4_000, 0, () => later++);
+  busy(5_000);
+  busy(5_000);
+  pass(2_750);
+  expect(later).toBe(0);
+  pass(250);
+  expect(later).toBe(1);
+  end();
+});
+
+it('goes on reading where it stopped', () => {
+  const { pass, end } = phoneTime();
+  let gone = 0;
+  const stop = readFor(4_000, 0, () => gone++);
+  pass(3_000);
+  const read = stop();
+  expect(read).toBe(3_000);
+  pass(60_000);
+  expect(gone, 'nobody reads while a question lies over it').toBe(0);
+  readFor(4_000, read, () => gone++);
+  pass(1_000);
+  expect(gone).toBe(1);
+  end();
 });

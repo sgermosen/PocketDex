@@ -1,5 +1,5 @@
 /** Small notes that drop in from above, one after the other. They never cover the next step and never need an answer. */
-import { useEffect, useId } from 'react';
+import { useEffect, useId, useLayoutEffect } from 'react';
 import { create } from 'zustand';
 import type { PortraitSpecies } from '../game/Portrait.tsx';
 import type { IconName } from '../icons/names.ts';
@@ -66,6 +66,18 @@ export function useNotesBelow(points: number | null): void {
     useNoteLines.setState({ [id]: points });
     return () => useNoteLines.setState(({ [id]: _, ...others }) => others, true);
   }, [id, points]);
+}
+
+/** Screens that are in the middle of something great of their own. */
+export const useGreatMoments = create<Record<string, true>>(() => ({}));
+/** News wait until it is over: no note about a new level lies on the face that has just come out of a pot. An answer to a touch comes at once. */
+export function useNewsWait(waits: boolean): void {
+  const id = useId();
+  useLayoutEffect(() => {
+    if (!waits) return;
+    useGreatMoments.setState({ [id]: true });
+    return () => useGreatMoments.setState(({ [id]: _, ...others }) => others, true);
+  }, [id, waits]);
 }
 
 export interface Now {

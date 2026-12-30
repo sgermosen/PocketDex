@@ -17,8 +17,8 @@ import { SECURE } from './keys.ts';
 const WRONG_BY = 'clock.wrongBy';
 const BEHIND = 'clock.behind';
 const AHEAD_BY = 'clock.aheadBy';
-/** Every clock is put back by a moment now and then, and the server does not mind so much. Nobody sets a clock to the second either. */
-const A_MOMENT = BALANCE.trust.toleranceMs;
+/** Every clock is put back by a moment now and then, and the server does not mind twice as much. Nobody sets a clock to the second either. */
+const A_MOMENT = BALANCE.trust.toleranceMs / 2;
 /** So long somebody looks for the clock in the settings of the phone, while the game waits. */
 const IN_THE_SETTINGS = 10 * MINUTE;
 

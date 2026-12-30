@@ -22,6 +22,7 @@ import {
   say,
   TOUCH_BIG,
   toast,
+  useNewsWait,
   useRoom,
   useSize,
   useText,
@@ -73,6 +74,7 @@ export function GardenScreen() {
   // traded or sent home meanwhile: whoever is gone is not looked at any more
   const star = friendOf(player, content, arrival?.uid ?? touched ?? '');
   const newcomer = arrival && star ? arrival : null;
+  useNewsWait(newcomer !== null);
   const pots = useMemo(() => potsOf(player), [player]);
 
   const everybodyAgain = useCallback((): void => {

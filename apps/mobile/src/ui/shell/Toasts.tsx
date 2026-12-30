@@ -16,6 +16,7 @@ import { colours } from '../theme/colours.ts';
 import { glide } from '../theme/motion.ts';
 import { Ink, useTheme } from '../theme/theme.tsx';
 import { SHADOW, SPACE, seam, TOUCH } from '../theme/tokens.ts';
+import { readFor } from './reading.ts';
 import type { NotePlace, NoteShape, WaitingToast } from './toasts.ts';
 import {
   dropToast,
@@ -25,6 +26,7 @@ import {
   noteSpot,
   sendAway,
   stayFor,
+  useGreatMoments,
   useNoteLines,
   useToasts,
 } from './toasts.ts';
@@ -57,7 +59,8 @@ const TIGHT = 1.2;
 export function Toasts({ top = 0, sheet = false, hud = false, asking = false, quiet = false }: ToastsProps) {
   const insets = useSafeAreaInsets();
   const waiting = useToasts((state) => state.waiting);
-  const now = useToasts((state) => noteNow(state.waiting, state.seen, { asking, quiet }));
+  const great = useGreatMoments((moments) => Object.keys(moments).length > 0);
+  const now = useToasts((state) => noteNow(state.waiting, state.seen, { asking, quiet: quiet || great }));
   const own = useNoteLines((lines) => noteLine(lines, top));
   const stage = useNoteLines((lines) => Object.keys(lines).length > 0);
   const { leftHanded } = useTheme();
@@ -96,8 +99,8 @@ function Note({ note, others, rests, place, way }: NoteProps) {
   const tint = note.colour ?? realm.accent;
   const here = useSharedValue(0);
   const pulled = useSharedValue(0);
-  /** Since when these words can be read. */
-  const read = useRef<{ text: string; since: number } | null>(null);
+  /** How much time there was to read these words. */
+  const read = useRef({ text: note.text, ms: 0 });
   const [measured, setMeasured] = useState<{ text: string } & Partial<Record<NoteShape, number>>>({ text: note.text });
   const shape = noteShape(place, measured.text === note.text ? measured : {});
   const paper = useRef<ComponentRef<typeof View>>(null);
@@ -124,8 +127,12 @@ function Note({ note, others, rests, place, way }: NoteProps) {
   }, [id]);
   useEffect(() => {
     here.value = glide(1, calm, 'pop');
-    AccessibilityInfo.announceForAccessibility(text);
-  }, [calm, here, text]);
+  }, [calm, here]);
+  useEffect(() => {
+    // one picture later: a great moment that begins right now sends the note back before anybody has seen it
+    const next = requestAnimationFrame(() => AccessibilityInfo.announceForAccessibility(text));
+    return () => cancelAnimationFrame(next);
+  }, [text]);
   useEffect(() => {
     if (!over) return;
     const gone = (): void => dropToast(id);
@@ -137,14 +144,12 @@ function Note({ note, others, rests, place, way }: NoteProps) {
     return gone;
   }, [over, here, id]);
   useEffect(() => {
-    if (rests) {
-      read.current = null;
-      return;
-    }
-    if (read.current?.text !== text) read.current = { text, since: performance.now() };
-    const left = read.current.since + stayFor(text, others) - performance.now();
-    const timer = setTimeout(() => sendAway(id), Math.max(0, left));
-    return () => clearTimeout(timer);
+    if (rests || read.current.text !== text) read.current = { text, ms: 0 };
+    if (rests) return;
+    const stop = readFor(stayFor(text, others), read.current.ms, () => sendAway(id));
+    return () => {
+      read.current.ms = stop();
+    };
   }, [rests, text, others, id]);
 
   const swipe = usePanGesture({

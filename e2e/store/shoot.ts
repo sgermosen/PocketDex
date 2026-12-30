@@ -198,7 +198,7 @@ async function clearMoment(game: Game, { left, right, top, bottom, below }: Clea
   await table.close();
 }
 
-/** How much black there is in the column where the keeper stands. Its eyes are the only part of that which comes and goes. */
+/** How much black there is in the column in the middle, where somebody always stands. */
 const black = (table: Page, picture: string): Promise<number> =>
   table.evaluate(async (picture) => {
     const image = Object.assign(new Image(), { src: picture });
@@ -212,7 +212,23 @@ const black = (table: Page, picture: string): Promise<number> =>
     for (let i = 0; i < data.length; i += 4) if (data[i]! + data[i + 1]! + data[i + 2]! < 170) count++;
     return count;
   }, picture);
-/** Whoever is photographed blinks. Of three photos the one with the open eyes counts. */
+/**
+ * Once in twenty-four photos (30 December) the whole scene stood there black for a blink, without its light, and was fine again a second later.
+ * So a second photo has to agree with the first one, otherwise both are taken once more.
+ */
+const NO_LIGHT = 1.5;
+async function inTheLight(game: Game, table: Page, pose?: () => Promise<unknown>): Promise<string> {
+  for (let take = 0; take < 4; take++) {
+    await game.page.bringToFront();
+    // "and now smile"
+    await pose?.();
+    const [picture, proof] = [await photo(game), await photo(game)];
+    if ((await black(table, picture)) <= (await black(table, proof)) * NO_LIGHT + 200) return picture;
+    console.log('  the light was gone: once more');
+  }
+  throw new Error('The scene stands in the dark in every photo');
+}
+/** Whoever is photographed blinks. Eyes are the only black in the middle that comes and goes: of three photos the one with the most of it counts. */
 async function eyesOpen(game: Game, table: Page, first: string): Promise<string> {
   const photos = [first];
   while (photos.length < 3) {
@@ -223,7 +239,8 @@ async function eyesOpen(game: Game, table: Page, first: string): Promise<string>
   const seen: number[] = [];
   for (const one of photos) seen.push(await black(table, one));
   console.log(`  eyes: ${seen.join(', ')}`);
-  return photos[seen.indexOf(Math.max(...seen))]!;
+  const inLight = seen.filter((one) => one <= Math.min(...seen) * NO_LIGHT + 200);
+  return photos[seen.indexOf(Math.max(...inLight))]!;
 }
 
 /** The state that is on the screen, as picture `number` of the listing, in both languages. */
@@ -254,10 +271,8 @@ export async function shoot(
     if (clear) await clearMoment(game, clear);
     await pixelsPerPoint(game, test.info().project.use.deviceScaleFactor!);
     await game.settled(clear ? 0 : still);
-    // "and now smile"
-    await pose?.();
-    const first = await photo(game);
     const table = await game.page.context().newPage();
+    const first = await inTheLight(game, table, pose);
     const picture = keeper ? await eyesOpen(game, table, first) : first;
     write(
       placeOf(language, store, String(number)),
