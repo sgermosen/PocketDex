@@ -2,11 +2,12 @@
  * Paints streets, parks, water and houses into one picture, a little larger than the window through which it is seen. Whoever pushes the map
  * moves this picture and nothing else, so it glides on every phone, however many houses a town has.
  */
-import type { LatLng, Vec2 } from '@game/core';
+import type { LatLng } from '@game/core';
 import type { SkCanvas, SkImage, SkPaint, SkPath } from '@shopify/react-native-skia';
 import { PaintStyle, Skia, StrokeCap, StrokeJoin } from '@shopify/react-native-skia';
 import type { Area, Box, Bunch, CutSquare } from './cells.ts';
 import { lying } from './cells.ts';
+import type { Frame } from './placing.ts';
 
 /** Felt and paper, all of it quiet: the glass in the middle is what counts. */
 export const GROUND = '#f7ebd2';
@@ -34,15 +35,9 @@ const MOST_PIXELS = 8_000_000;
 /** Painting makes a pause after so many milliseconds, so that the slider and everything else that lives beside it goes on. */
 const SLICE_MS = 8;
 
-export interface Sheet {
-  /** The flat ground on which everything lies, and the middle of the picture on it in metres. */
+export interface Sheet extends Frame {
+  /** Where the flat ground touches the Earth, on which everything lies. */
   ground: LatLng;
-  middle: Vec2;
-  /** Points per metre. */
-  scale: number;
-  /** Points. */
-  width: number;
-  height: number;
   /** Pixels per point of this screen. */
   density: number;
 }

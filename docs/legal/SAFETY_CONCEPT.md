@@ -27,7 +27,7 @@ What can go wrong when families walk with our game, what we do about it, and who
 |---|---|---|---|
 | **Streets** | Built: nothing waits on a street, on a crossing, in a tunnel, or within 10 m of the middle of a big road (public places: 15 m). Roads above 50 km/h, and through roads without a pavement, count as big. A visitor never appears on the other side of a big road. "Say hello" works from 45 m, so nobody has to cross | Hand in hand, phone away. Cross at the lights, or turn round | - |
 | **The map leads us** | Built: with steps, the figure walks over the home map while the family walks anywhere. A child may still try to follow the picture. The live map does not start without real streets: not while they are on their way, and not where our map has none | "The map is a picture, not a guide. Take any safe path" | - |
-| **Eyes on the screen** | Built: steps count with the phone in the pocket. "Say hello" works only while standing still | Eyes up, no headphones. One plays, one looks around | **G24:** the encounter itself has to wait as well when somebody walks on |
+| **Eyes on the screen** | Built: steps count with the phone in the pocket. "Say hello" works only while standing still, and an encounter waits when somebody walks on | Eyes up, no headphones. One plays, one looks around | - |
 | **Car, bus, bike, scooter** | Built: on the live map creatures hide above 13 km/h, and above 25 km/h for at least 45 seconds more. A ride does not count as walking | The phone stays away. The game waits | - |
 | **Darkness** | Built: no outing for children from 20:00 to 07:00, a sign 5 minutes before the end, and the sky turns orange. The phone calculates when the sun goes down over its globe: the door says when that is before everybody is home, or when it is still dark in the morning, and on the way the globe says it once, 20 minutes before. It never says a time and never ends a walk: a grown-up knows whether the street has lamps, and our server must not learn when it gets dark here | Back before it gets dark | Without a placed globe nothing is said |
 | **Heat, sun, cold** | Built: the door asks about the weather once a week (sentence 5). The whole game also works at home, short outings are complete | Above 32 °C or below -9 °C "feels like": play at home. Shade, water, hat | The game knows no weather, it asks |
@@ -110,7 +110,7 @@ Ready for `packages/i18n`. Short, calm, never a threat.
 |---|---|---|---|
 | 1 | Before the first walk, with three pictures | Eyes up. Hand in hand at the street. Stand still to play. | La vista arriba. En la calle, de la mano. Para jugar, nos paramos. |
 | 2 | Map, first time | The map is a picture, not a guide. Take any safe path: friends turn up everywhere. | El mapa es un dibujo, no una guía. Elige un camino seguro: hay amigos por todas partes. |
-| 3 | "Say hello" while moving | First we stand still. Then we play. | Primero nos paramos. Luego jugamos. |
+| 3 | "Say hello" while moving, and walking on in an encounter | First we stand still. Then we play. | Primero nos paramos. Luego jugamos. |
 | 4 | Too fast | We wait until you walk again. Never play while riding or driving. | Esperamos hasta que vuelvas a caminar. Nunca juegues al conducir ni en bicicleta. |
 | 5 | At the handshake, about once a week | How is the weather? Too hot, icy or stormy: today we play at home. | ¿Qué tiempo hace? Con mucho calor, hielo o tormenta, hoy jugamos en casa. |
 | 6 | Five minutes before the end | Time to walk home. The light comes with us. | Hora de volver a casa. La luz viene con nosotros. |

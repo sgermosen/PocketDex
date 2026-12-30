@@ -1,4 +1,7 @@
+import { MINUTE } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createIntegrityVerifier } from '../../src/integrity/index.ts';
+import { FakeGoogle, serviceAccount } from '../adapters/fake-google.ts';
 import type { Phone } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
@@ -170,5 +173,94 @@ describe('forgotten password', () => {
     expect(await reset(world.token('verify', email))).toMatchObject({ error: 'token' });
     world.clock.advance(61 * 60_000);
     expect(await reset(second)).toMatchObject({ error: 'token' });
+  });
+});
+
+describe('a phone that wants to show that it is genuine while Google does not answer', () => {
+  const app = { packageName: 'org.example.walk', certificates: ['ab'.repeat(32)], serviceAccount };
+  const STATEMENT = 'what-google-play-said-about-this-phone';
+  let server: World;
+  let google: FakeGoogle;
+  beforeAll(async () => {
+    google = new FakeGoogle();
+    const integrity = createIntegrityVerifier(
+      { integrity: { mode: 'enforce', devKey: '' }, google: app },
+      { fetch: google.fetch, now: () => server.clock.now() },
+    );
+    server = await startWorld({ adapters: { integrity } });
+  });
+  afterAll(() => server?.close());
+
+  const silent = () => Promise.reject(new TypeError('fetch failed'));
+  const genuine = (challenge: string) => () =>
+    Response.json({
+      tokenPayloadExternal: {
+        requestDetails: {
+          requestPackageName: app.packageName,
+          requestHash: challenge,
+          timestampMillis: String(server.clock.now()),
+        },
+        appIntegrity: {
+          appRecognitionVerdict: 'PLAY_RECOGNIZED',
+          packageName: app.packageName,
+          certificateSha256Digest: app.certificates,
+        },
+        deviceIntegrity: { deviceRecognitionVerdict: ['MEETS_DEVICE_INTEGRITY'] },
+        accountDetails: { appLicensingVerdict: 'LICENSED' },
+      },
+    });
+  const newChallenge = async (phone: Phone) =>
+    (await phone.ok('POST /v1/device/challenge', { body: { deviceId: phone.deviceId } })).challenge;
+  const attest = (phone: Phone, challenge: string) =>
+    phone.call('POST /v1/device/attest', {
+      body: { deviceId: phone.deviceId, platform: 'android', challenge, token: STATEMENT },
+    });
+
+  it('hears "in a moment", and the same challenge works then: once, and only for this phone', async () => {
+    const phone = server.phone('android');
+    const challenge = await newChallenge(phone);
+    google.answer = silent;
+    const first = await attest(phone, challenge);
+    expect(first).toMatchObject({ status: 503, error: 'busy', body: { retryAfter: 5 } });
+    expect(first.headers['retry-after']).toBe('5');
+
+    google.answer = genuine(challenge);
+    expect(await attest(server.phone('android'), challenge)).toMatchObject({ status: 403, error: 'challenge' });
+    expect(await attest(phone, challenge)).toMatchObject({ status: 200, body: { trust: 'verified' } });
+    expect(await attest(phone, challenge)).toMatchObject({ status: 403, error: 'challenge' });
+
+    const log = server.log.join('');
+    expect(log).toContain('integrity service is not reachable');
+    for (const secret of [STATEMENT, challenge]) expect(log).not.toContain(secret);
+  });
+
+  it('gets no more time for its challenge than before', async () => {
+    const phone = server.phone('android');
+    const challenge = await newChallenge(phone);
+    google.answer = silent;
+    server.clock.advance(9 * MINUTE);
+    expect(await attest(phone, challenge)).toMatchObject({ error: 'busy' });
+    google.answer = genuine(challenge);
+    server.clock.advance(MINUTE);
+    expect(await attest(phone, challenge)).toMatchObject({ status: 403, error: 'challenge' });
+  });
+
+  it('cannot use it a second time while Google still thinks about the first', async () => {
+    const phone = server.phone('android');
+    const challenge = await newChallenge(phone);
+    const asked = google.calls.length;
+    let giveUp = (): void => {};
+    google.answer = () =>
+      new Promise((_, reject) => {
+        giveUp = () => reject(new TypeError('fetch failed'));
+      });
+    const first = attest(phone, challenge);
+    await expect.poll(() => google.calls.length).toBe(asked + 1);
+    expect(await attest(phone, challenge)).toMatchObject({ status: 403, error: 'challenge' });
+    giveUp();
+    expect(await first).toMatchObject({ status: 503, error: 'busy' });
+    expect(google.calls).toHaveLength(asked + 1);
+    google.answer = genuine(challenge);
+    expect(await attest(phone, challenge)).toMatchObject({ status: 200, body: { trust: 'verified' } });
   });
 });

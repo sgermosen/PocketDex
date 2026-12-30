@@ -81,6 +81,9 @@ Full screen, creature in the middle, everything else at the edges. Music gets it
    as a stitched label. Card: its moment, then the question for both of you (**We talked about it**). A new one: the sticker flies into the album.
 6. **It wanders off** (only when rounds are used up): *"It needs a little walk. 150 metres, and it will wait for you."*
 
+Whoever walks on hears *"First we stand still. Then we play."*, and nothing asks for a hand until everybody stands. **Later** is always there, and the friend waits. After both, half a game
+and half a ribbon are still there.
+
 ## 7. Collection
 
 - `album`: a real book. Eight globes and one festival part, spreads of eight round stickers; unknown ones are silver-blue shapes with a clue where to look. Page corners can be dragged.

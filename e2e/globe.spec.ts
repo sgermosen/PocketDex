@@ -267,7 +267,11 @@ const SOON = /Soon it gets dark/;
 /** Everything that the phone does so that somebody else hears of it: commands of the screens, flags, and requests. */
 async function listen(game: Game): Promise<(ms: number) => Promise<string[]>> {
   const requests: string[] = [];
-  game.page.on('request', (request) => requests.push(`${request.method()} ${new URL(request.url()).pathname}`));
+  game.page.on('request', (request) => {
+    const { pathname } = new URL(request.url());
+    // pictures and sounds of the app lie on the phone itself, only a browser asks for them
+    if (!pathname.startsWith('/assets/')) requests.push(`${request.method()} ${pathname}`);
+  });
   await game.do((g) => {
     const { run } = g.stores.game.getState();
     const heard: string[] = [];

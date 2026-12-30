@@ -98,7 +98,8 @@ Leave out while friends, gifts and trades are switched off.
 
 - [ ] **9.1 One kilometre in a real town.** Write down every place where something waits: not on a road, not within 5 m of water, not behind a fence, not at a
       school.
-- [ ] **9.2 Stand still to play.** Tap "Say hello" while walking: the game asks to stand still. (G24)
+- [ ] **9.2 Stand still to play.** Tap "Say hello" while walking: the game asks to stand still. Walk on in the middle of an encounter: it waits
+      with the same words, and goes on where it was.
 - [ ] **9.3 As a passenger in a car:** the live map sleeps within half a minute, and does not wake up at a red light.
 - [ ] **9.4 Phone in the pocket for ten minutes:** the metres arrive, on both phones. If not, change rule 1 in the page for families.
 - [ ] **9.5 "This place is not safe."** Report one on Monday: on Tuesday nothing waits there any more, also on a phone that had the map already. (G11)
