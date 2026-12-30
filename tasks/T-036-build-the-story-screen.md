@@ -82,9 +82,10 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 `test/ui/voice.test.ts`, `test/stage/hills.test.ts`, `e2e/story.spec.ts` (two of its tests show the 3D picture and take more than a minute each). The helpers for tests at the fire are in `e2e/support/campfire.ts`.
 `docs/guides/ADD_A_SCREEN.md` section 4 says how to open a story: the screen sets the marker by itself, so the journey (T-050) does not have to.
 
-**Missing:** the review.
+**Missing:** the review. All steps of `npm run check` were run one by one on 30 December at 02:10: types, looks, content and backlog were green; lint and four unit tests were red in files that others were writing at that minute (T-050, T-078, T-103, T-109), nothing of this task.
+All unit tests of the app were green again at 03:40, after the last change. Nobody has seen the cards scroll on a real phone yet, only in the browser.
 
-**Next step:** look at the pictures of `e2e/story.spec.ts`, then `done`.
+**Next step:** look at the pictures of `e2e/story.spec.ts`, `npm run check`, then `done`.
 
 **Decisions**
 - *Behind the story stands the guardian of its globe, not the globe seen from afar* (step 3 said the globe or the attic). Seen from afar the globe is an almost empty plate, and the attic has nothing to do with the story. The guardian is who all of these stories are

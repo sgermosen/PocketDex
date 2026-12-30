@@ -73,9 +73,10 @@ that wakes its second globe stands among eggs, and a repaired model never reache
 Tried in the browser with a guest and the real file route (`build/assets` of `npm run assets`): a friend from the second globe brings all 94 files of its home with the next heart-beat, and the guardians of the globes 2, 3, 4 and 6 stood behind
 their stories in their own scenery. The egg turns into the figure as soon as its pack is complete.
 
-**Missing:** the review, and `npm run check` over everything.
+**Missing:** the review. All steps of `npm run check` were run one by one on 30 December at 02:10: types, looks, content and backlog were green; lint and four unit tests were red in files that others were writing at that minute (T-050, T-078, T-103, T-109), nothing of this task.
+`infra/smoke.mjs` asks for its file as a guest now; that was not run against a server that is out in the world.
 
-**Next step:** `npx vitest run --project mobile packs && npx vitest run --project server public`, then `done`.
+**Next step:** `npx vitest run --project mobile packs && npx vitest run --project server public`, `npm run check`, then `done`.
 
 **Decisions**
 - *The keeper is asked with the heart-beat of the app (every 30 seconds in front) instead of watching the player* (step 6 said: when `realms`, `creatures` or the day are another object). With nothing to do it only compares a few names, so it is cheap, no change

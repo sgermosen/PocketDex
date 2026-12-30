@@ -98,6 +98,8 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 - **Run 52661397443** (commit `a2a0556`, 02:16 UTC): `:381` with the 3D picture is green now. Still red, both for the third time: `:139` "Eso le gusta. Mira, uno de ellos brilla." is never there, `:344` "Plumpo comes with you!" never comes
 - **Found and repaired (03:09 UTC):** the game is right, the tests were faster than it. `:139` counted the charms in the same instant in which their table appeared; they come one after the other from nothing, so it found none and touched none. `:344` measured the glass right
   after the last picture, when the window had not taken its size back yet, and drew beside the ribbon. `picture()` waits now until everything is back in its place (`e2e/support/game.ts`), and so does `places()` in `meet.ts`
+- **Both are green there** (03:42 UTC, `npm run look`, commit `c8c5b5f`). New in run 52667083190 (`83af5e87`): "pictures: the door" did not find `door-good-night`. The second `open({ as: 'new' })` of a test was not always new: when the first guest had been written down in time, the welcome
+  began at the door, in the light of the afternoon, and looks at the clock only every 30 seconds. `open()` forgets the phone before now
 
 ## Where it stands
 **Works:** the whole welcome can be played, from the dark attic to the door, with and without the 3D picture: `features/welcome/` is registered in `features/index.ts`.

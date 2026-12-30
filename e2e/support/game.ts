@@ -79,9 +79,11 @@ export class Game {
     });
   }
 
+  /** A phone that knows nothing of this game. A second time in the same test it is another phone; reopen() is the same one. */
   async open(options: OpenOptions = {}): Promise<void> {
     const { as = 'guest', age = 'adult', at = '2026-05-30T15:00', size, stage = false } = options;
     if (size) await this.page.setViewportSize(SIZES[size]);
+    await this.forget();
     await this.page.goto(stage ? '/' : '/?sky');
     await this.ready();
     await this.do((g, time) => g.setTime(time), at);
@@ -101,6 +103,16 @@ export class Game {
     if (stage) await this.page.goto('/');
     else await this.page.reload();
     await this.ready();
+  }
+  /** Whether the phone before had written its game down already is a matter of milliseconds, and then the next one was not new. */
+  private async forget(): Promise<void> {
+    const { protocol, origin } = new URL(this.page.url());
+    if (!protocol.startsWith('http')) return;
+    // an app that is still open would write everything down once more
+    await this.page.goto('about:blank');
+    const memory = await this.page.context().newCDPSession(this.page);
+    await memory.send('Storage.clearDataForOrigin', { origin, storageTypes: 'local_storage,indexeddb' });
+    await memory.detach();
   }
   private async ready(): Promise<void> {
     await this.page.waitForFunction(() => globalThis.__game?.ready(), null, { timeout: 60_000 });

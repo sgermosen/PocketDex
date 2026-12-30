@@ -51,11 +51,11 @@ describe("children's phones", () => {
   });
 
   it('get no code for somebody who is deleted in the same second, and nothing breaks', async () => {
-    const gone = "AND set_config('game.erase', 'on', TRUE) = 'on'";
-    for (const erase of [
-      `DELETE FROM players WHERE id = $1 ${gone}`,
-      `DELETE FROM families WHERE id = (SELECT family_id FROM players WHERE id = $1) ${gone}`,
-    ]) {
+    // the child alone or the whole family: both lock the family first (services/farewell.ts)
+    for (const whom of ['players WHERE id = $1 AND family_id', 'families WHERE id']) {
+      const erase = `WITH home AS (
+          SELECT f.id FROM families f JOIN players p ON p.family_id = f.id WHERE p.id = $1 FOR UPDATE OF f
+        ) DELETE FROM ${whom} IN (SELECT id FROM home) AND set_config('game.erase', 'on', TRUE) = 'on'`;
       const parent = await world.parent();
       const { playerId: id } = await parent.ok('POST /v1/family/kids', { body: child() });
       await world.settled();

@@ -16,156 +16,178 @@ index 0000000000000000000000000000000000000000..9f78b352e8f40d8ad63a1d4612f660d1
 +  pairPhone: { component: PairPhoneScreen, presentation: 'full', grownUp: true },
 +  joinFamily: { component: JoinFamilyScreen, presentation: 'full', grownUp: true },
 +} satisfies ScreenTable;
-diff --git a/apps/server/src/services/letters.ts b/apps/server/src/services/letters.ts
-index f628f4bf60db08675ecaedf612425e9b07fbdb7d..61c85218c60adfd771d57ea6e1e6e7cd00418c13 100644
---- a/apps/server/src/services/letters.ts
-+++ b/apps/server/src/services/letters.ts
-@@ -1,18 +1,20 @@
- /** Short mails about the account itself, in plain text. The templates with buttons are in src/mail. */
- import brand from '../../../../brand.json' with { type: 'json' };
- import type { Mail } from '../adapters.ts';
--import { mailLanguage } from '../mail/texts.ts';
-+import { mailDay, mailLanguage } from '../mail/texts.ts';
- 
- export interface Reader {
-   to: string;
-   locale: string;
-+  /** Minutes to add to UTC, for the days that a letter names. */
-+  tz: number;
- }
- 
- interface Letter {
-   subject: string;
-   body: string[];
- }
--type Words<D> = Record<'en' | 'es', (d: D) => Letter>;
-+type Words<D> = Record<'en' | 'es', (d: D, day: (at: number) => string) => Letter>;
- 
- const GOODBYE = {
-   en: {
-@@ -27,33 +29,30 @@ const GOODBYE = {
-   },
- };
- 
--const date = (at: number, language: string): string =>
--  new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone: 'UTC' }).format(at);
--
- function letter<D>(words: Words<D>): (reader: Reader, d: D) => Mail {
--  return ({ to, locale }, d) => {
--    const language = mailLanguage(locale);
--    const { subject, body } = words[language](d);
-+  return (reader, d) => {
-+    const language = mailLanguage(reader.locale);
-+    const { subject, body } = words[language](d, (at) => mailDay(at, reader));
-     const { hello, questions, from } = GOODBYE[language];
--    return { to, subject, text: `${[hello, ...body, questions, from].join('\n\n')}\n` };
-+    return { to: reader.to, subject, text: `${[hello, ...body, questions, from].join('\n\n')}\n` };
-   };
- }
- 
- /** Nobody of the family has used the app for eleven months. */
- export const inactivityMail = letter<{ deleteAfter: number }>({
--  en: ({ deleteAfter }) => ({
-+  en: ({ deleteAfter }, day) => ({
-     subject: `Shall we keep your ${brand.game} family?`,
-     body: [
-       'Nobody of your family has opened the game for a long time. That is perfectly fine.',
--      `We do not keep data that nobody needs, so we will delete your family account on ${date(deleteAfter, 'en')}: profiles, creatures, albums and this address.`,
-+      `We do not keep data that nobody needs, so we will delete your family account on ${day(deleteAfter)}: profiles, creatures, albums and this address.`,
-       'If you would like to keep everything, open the game once before that day. If not, there is nothing to do.',
-     ],
-   }),
--  es: ({ deleteAfter }) => ({
-+  es: ({ deleteAfter }, day) => ({
-     subject: `¿Guardamos tu familia de ${brand.game}?`,
-     body: [
-       'Hace mucho que nadie de tu familia abre el juego. No pasa nada.',
--      `No guardamos datos que nadie necesita, así que borraremos tu cuenta familiar el ${date(deleteAfter, 'es')}: perfiles, criaturas, álbumes y esta dirección.`,
-+      `No guardamos datos que nadie necesita, así que borraremos tu cuenta familiar el ${day(deleteAfter)}: perfiles, criaturas, álbumes y esta dirección.`,
-       'Si quieres conservarlo todo, abre el juego una vez antes de ese día. Si no, no tienes que hacer nada.',
-     ],
-   }),
-@@ -61,48 +60,47 @@ export const inactivityMail = letter<{ deleteAfter: number }>({
- 
- /** One of two grown-ups leaves. The family stays. */
- export const leavingMail = letter<{ deleteAfter: number }>({
--  en: ({ deleteAfter }) => ({
--    subject: `Your access will be deleted on ${date(deleteAfter, 'en')}`,
-+  en: ({ deleteAfter }, day) => ({
-+    subject: `Your access will be deleted on ${day(deleteAfter)}`,
-     body: [
-       'You asked us to delete your own access: your profile, your creatures, your album and this email address.',
-       'The other members of your family keep everything.',
--      `We will do that on ${date(deleteAfter, 'en')}. Until then you can log in and choose "Keep my account". This was not you? Then log in, keep the account and change your password.`,
-+      `We will do that on ${day(deleteAfter)}. Until then you can log in and choose "Keep my account". This was not you? Then log in, keep the account and change your password.`,
-     ],
-   }),
--  es: ({ deleteAfter }) => ({
--    subject: `Tu acceso se borrará el ${date(deleteAfter, 'es')}`,
-+  es: ({ deleteAfter }, day) => ({
-+    subject: `Tu acceso se borrará el ${day(deleteAfter)}`,
-     body: [
-       'Nos pediste borrar tu propio acceso: tu perfil, tus criaturas, tu álbum y esta dirección de correo.',
-       'Las demás personas de tu familia lo conservan todo.',
--      `Lo haremos el ${date(deleteAfter, 'es')}. Hasta entonces puedes entrar y elegir “Conservar mi cuenta”. ¿No fuiste tú? Entonces entra, conserva la cuenta y cambia tu contraseña.`,
-+      `Lo haremos el ${day(deleteAfter)}. Hasta entonces puedes entrar y elegir “Conservar mi cuenta”. ¿No fuiste tú? Entonces entra, conserva la cuenta y cambia tu contraseña.`,
-     ],
-   }),
- });
- 
--/** The day has come and nothing is left. `family`: the last grown-up has left, otherwise the others play on. */
--export const goneMail = letter<{ family: boolean }>({
--  en: ({ family }) => ({
-+/**
-+ * The day has come and nothing is left. `family`: the last grown-up has left. `othersStay`: somebody plays on. Neither
-+ * of them when two leave together and this one goes first.
-+ */
-+export const goneMail = letter<{ family: boolean; othersStay: boolean }>({
-+  en: ({ family, othersStay }) => ({
-     subject: family ? 'Everything is deleted' : 'Your access is deleted',
-     body: [
-       ...(family
-         ? ['We have deleted your family account today: profiles, creatures, albums and this address.']
--        : [
--            'We have deleted your own access today: your profile, your creatures, your album and this address.',
--            'The others in your family keep everything.',
--          ]),
-+        : ['We have deleted your own access today: your profile, your creatures, your album and this address.']),
-+      ...(othersStay ? ['The others in your family keep everything.'] : []),
-       'The encrypted safety copies forget it within 14 days. Bills stay as long as the tax law wants, without any link to you.',
-       'You are welcome at any time.',
-     ],
-   }),
--  es: ({ family }) => ({
-+  es: ({ family, othersStay }) => ({
-     subject: family ? 'Todo está borrado' : 'Tu acceso está borrado',
-     body: [
-       ...(family
-         ? ['Hoy borramos tu cuenta familiar: perfiles, criaturas, álbumes y esta dirección.']
--        : [
--            'Hoy borramos tu propio acceso: tu perfil, tus criaturas, tu álbum y esta dirección.',
--            'Las demás personas de tu familia lo conservan todo.',
--          ]),
-+        : ['Hoy borramos tu propio acceso: tu perfil, tus criaturas, tu álbum y esta dirección.']),
-+      ...(othersStay ? ['Las demás personas de tu familia lo conservan todo.'] : []),
-       'Las copias de seguridad cifradas lo olvidan en un máximo de 14 días. Los recibos se quedan el tiempo que pide la ley fiscal, sin ninguna relación contigo.',
-       'Puedes volver cuando quieras.',
-     ],
-@@ -115,7 +113,7 @@ export const knownAddressMail = letter<Record<string, never>>({
-     subject: `You already have a ${brand.game} account`,
-     body: [
-       'Somebody, probably you, tried to make a new account with this email address. There already is one, so nothing has changed.',
--      'Just log in. If you do not remember your password, choose "Forgot password" in the game.',
-+      'Just log in. If you do not remember your password, choose "New password" in the game.',
-       'This was not you? Then you do not have to do anything.',
-     ],
-   }),
-@@ -123,7 +121,7 @@ export const knownAddressMail = letter<Record<string, never>>({
-     subject: `Ya tienes una cuenta de ${brand.game}`,
-     body: [
-       'Alguien, seguramente tú, intentó crear una cuenta nueva con esta dirección de correo. Ya existe una, así que no cambió nada.',
--      'Entra con ella. Si no recuerdas tu contraseña, elige “Olvidé mi contraseña” en el juego.',
-+      'Entra con ella. Si no recuerdas tu contraseña, elige “Nueva contraseña” en el juego.',
-       '¿No fuiste tú? Entonces no tienes que hacer nada.',
-     ],
-   }),
+diff --git a/apps/mobile/test/features/settings.test.ts b/apps/mobile/test/features/settings.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..d03a24043498c7caad9d9a7236658090aaf5898f
+--- /dev/null
++++ b/apps/mobile/test/features/settings.test.ts
+@@ -0,0 +1,169 @@
++import type { Locale } from '@game/i18n';
++import { createTranslator, LANGUAGES } from '@game/i18n';
++import { describe, expect, it } from 'vitest';
++import type { LegalId } from '../../src/contracts/legal.ts';
++import {
++  aroundPictures,
++  dayText,
++  mishapsOf,
++  picturesOf,
++  rowsOf,
++  SCENE_COUNT,
++  sceneOf,
++  titleIn,
++  withName,
++} from '../../src/features/settings/settings.ts';
++import { LEGAL } from '../../src/generated/legal.ts';
++import type { Stumble } from '../../src/nav/stumbles.ts';
++import { DEFAULT_SETTINGS } from '../../src/state/device.ts';
++import { boxesIn, leadsTo, plain } from '../../src/ui/text/legal.ts';
++
++const EVERYBODY = { ar: true, reducedMotion: false, isKid: false };
++const ids = (rows: ReadonlyArray<{ id: string }>): string[] => rows.map((row) => row.id);
++
++describe('the rows of the settings', () => {
++  it('has a line for every switch that this phone keeps', () => {
++    const { sound, comfort } = rowsOf(EVERYBODY);
++    const switches = Object.entries(DEFAULT_SETTINGS).flatMap(([id, value]) => (typeof value === 'boolean' ? [id] : []));
++    expect(ids([...sound, ...comfort]).sort()).toEqual(switches.sort());
++  });
++
++  it('speaks of the real room only on a phone that can show it', () => {
++    expect(ids(rowsOf({ ...EVERYBODY, ar: false }).comfort)).toEqual([
++      'calmMotion',
++      'bigButtons',
++      'leftHanded',
++      'batterySaver',
++    ]);
++  });
++
++  it('says that the phone itself asks for calm pictures, and for nothing else', () => {
++    const asked = (reducedMotion: boolean): string[] => {
++      const { sound, comfort } = rowsOf({ ...EVERYBODY, reducedMotion });
++      return ids([...sound, ...comfort].filter((row) => row.phoneAsks));
++    };
++    expect(asked(true)).toEqual(['calmMotion']);
++    expect(asked(false)).toEqual([]);
++  });
++
++  it('never gives two lines below each other the same colour', () => {
++    const { sound, comfort } = rowsOf(EVERYBODY);
++    for (const rows of [sound, comfort])
++      expect(rows.filter((row, i) => row.colour === rows[i - 1]?.colour)).toEqual([]);
++  });
++
++  it('leads to no text about money, and to none that somebody has to agree to', () => {
++    const { read } = rowsOf(EVERYBODY);
++    expect(ids(read)).toEqual([
++      'privacy-for-children',
++      'community-rules',
++      'before-the-first-walk',
++      'privacy-notice',
++      'terms-of-use',
++    ]);
++  });
++
++  it('tells a child on its own page who can see its walks', () => {
++    expect(rowsOf({ ...EVERYBODY, isKid: true }).read.map((row) => row.words)).toEqual([
++      'seen',
++      'community-rules',
++      'before-the-first-walk',
++      'privacy-notice',
++      'terms-of-use',
++    ]);
++    expect(rowsOf(EVERYBODY).read.some((row) => row.words === 'seen')).toBe(false);
++  });
++});
++
++describe('the last mishaps', () => {
++  const HOUR = 3_600_000;
++  const noon = Date.UTC(2026, 11, 30, 12);
++  const stumble = (code: string, at: number): Stumble => ({ code, where: 'globe', what: '…', version: '1.0.0', at });
++
++  it('come newest first, and the same one only once', () => {
++    const known = [stumble('KFD7X', noon), stumble('BCD23', noon - 30 * HOUR), stumble('KFD7X', noon - 90 * HOUR)];
++    expect(mishapsOf(known, 0)).toEqual([
++      { code: 'KFD7X', day: '2026-12-30' },
++      { code: 'BCD23', day: '2026-12-29' },
++    ]);
++    expect(mishapsOf([], 0)).toEqual([]);
++  });
++
++  it('belong to the day of the phone, not to the day in London', () => {
++    const lateEvening = Date.UTC(2026, 11, 31, 3);
++    expect(mishapsOf([stumble('KFD7X', lateEvening)], -300)).toEqual([{ code: 'KFD7X', day: '2026-12-30' }]);
++  });
++
++  it('are said with the day as people say it', () => {
++    const clock = { now: noon, tz: 0 };
++    const [en, es] = [createTranslator('en'), createTranslator('es')];
++    expect(dayText(en, '2026-12-30', clock)).toBe('Today');
++    expect(dayText(es, '2026-12-29', clock)).toBe('Ayer');
++    expect(dayText(en, '2026-12-27', clock)).toBe('December 27');
++  });
++});
++
++describe.each(LANGUAGES.map((one) => one.id))('the texts of docs/legal in %s', (language: Locale) => {
++  const texts = LEGAL[language];
++  const t = createTranslator(language);
++  const wordsOf = (id: LegalId): string => JSON.stringify(texts[id].blocks);
++
++  it('all bring a title, and no two of them the same', () => {
++    const titles = Object.values(texts).map(({ blocks }) => titleIn(blocks, { nickname: 'Farol' }));
++    expect(titles).toHaveLength(7);
++    expect(new Set(titles).size).toBe(7);
++    for (const title of titles) expect(title).toMatch(/^[^{}[\]]{8,45}$/);
++  });
++
++  it('put the name into the title of the consent, which only shows its boxes', () => {
++    expect(titleIn(texts['parental-consent'].blocks, { nickname: t('settings.legal.child') })).toBe(
++      language === 'en' ? 'May we keep your child\'s game safe?' : '¿Guardamos bien la partida de tu hijo o hija?',
++    );
++    expect(boxesIn(texts['parental-consent'].blocks)).toBeGreaterThan(0);
++  });
++
++  it('say in the settings what they say themselves', () => {
++    for (const id of ['privacy-for-children', 'community-rules', 'before-the-first-walk'] as const)
++      expect(wordsOf(id)).toContain(t(`settings.know.${id}`).replace(/\.$/, ''));
++  });
++
++  it('tell a child in the settings who can see its walks, in the very words of the notice', () => {
++    const { blocks } = texts['privacy-for-children'];
++    expect(picturesOf(blocks).map((told) => told.sentence)).toContain(t('settings.know.seen'));
++  });
++
++  it('have eight pictures, each with a scene, and a sentence that a voice can say', () => {
++    const told = picturesOf(texts['privacy-for-children'].blocks);
++    expect(told).toHaveLength(8);
++    expect(SCENE_COUNT).toBe(8);
++    for (const { label, sentence } of told) {
++      expect(label.length).toBeGreaterThan(10);
++      expect(sentence).toMatch(/^\p{Lu}[^"“”«»]+[^.]\.$/u);
++    }
++    expect(told[0]!.sentence).toBe(
++      language === 'en'
++        ? 'Here you have a play name, and we do not know your real one.'
++        : 'Aquí tienes un nombre de juego, y no sabemos cómo te llamas de verdad.',
++    );
++  });
++
++  it('give the badge in the first picture the name of whoever plays', () => {
++    const [first] = picturesOf(texts['privacy-for-children'].blocks);
++    expect(withName(first!.label, 'Curious Kite')).toMatch(/[“"«]Curious Kite[”"»]$/);
++  });
++
++  it('keep every word around the pictures, and lead to the notice once', () => {
++    const { blocks } = texts['privacy-for-children'];
++    const { hello, below } = aroundPictures(blocks);
++    expect(hello.map((block) => (block.kind === 'text' ? plain(block.words) : ''))).toEqual([
++      expect.stringMatching(language === 'en' ? /^Eight pictures/ : /^Ocho dibujos/),
++    ]);
++    expect(below.flatMap(leadsTo).filter((word) => word.document)).toHaveLength(1);
++    expect(plain((below.at(-1) as { words: [] }).words)).toMatch(/2026-12-24 · .*\]$/);
++  });
++});
++
++it('has a plain picture for a row that is added later', () => {
++  expect(sceneOf(3)).toMatchObject({ main: 'tab-album' });
++  expect(sceneOf(99)).toEqual({ main: 'safety', beside: [] });
++});

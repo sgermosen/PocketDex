@@ -449,13 +449,17 @@ test('something from the bag is used', async ({ game }) => {
 
 | `game.` | Does |
 |---|---|
-| `open({ as, age, at, size, stage })` | `as` 'guest' (default, knows the introduction) or 'new'. `age` 'adult' (default), 'tween', 'kid', 'little'. `at` '2026-05-30T15:00' (default). `stage: true` = with the 3D picture, ten seconds per scene: only for pictures that people judge |
+| `open({ as, age, at, size, stage })` | A new phone each time, also twice in one test. `as` 'guest' (default, knows the introduction) or 'new'. `age` 'adult' (default), 'tween', 'kid', 'little'. `at` '2026-05-30T15:00' (default). `stage: true` = with the 3D picture, ten seconds per scene: only for pictures that people judge |
 | `do((g, data) => ..., data)` | Runs inside the app, `g` is `__game` (section 16). The function travels as text: no imports, no variables from outside, only plain `data` |
 | `tap(name)`, `hold([names], ms)` | Touches what a screen reader would call like this, `hold` with one finger for each name at the same time |
 | `control(name)`, `text(words)`, `page` | Playwright locators for the same names and for words, and its page |
 | `at(screen)`, `state()`, `settled()` | Waits until this screen is on top · everything as plain data · waits for models, letters and movements |
 | `picture(name, { also, languages, fine })` | Pictures in English and Spanish in `.shots/<file>/`, and a look-over: controls without a name or smaller than 44 points, overlaps, cut or unfinished texts. `fine`: patterns of complaints that are right here, with a comment why |
-| `reopen()`, `mail(address)` | Closes and opens the app · the newest mail |
+| `reopen()`, `mail(address)` | Closes and opens the same phone · the newest mail |
+
+A red test says in one line what was on the screen (`✘ When "..." stopped: <screen> · <marks> · <words>`) and leaves `.shots/<file>/red-<title>.png`. Tests of a busy computer can be played on a machine of GitHub: `npm run look -- bag -g "empty"`.
+There, tests are sometimes red that are green here, because nothing slows them down: wait for what you need (`toHaveCount`, `expect.poll`), never for a time, and touch nothing that is still on its way. `zz-*.spec.ts` is not in git, for a look of your own; to play one
+on GitHub, name it `try-*.spec.ts`: it travels like every file, no check plays it, and you delete it afterwards.
 
 More phones: `test('...', async ({ game: mum, anotherPhone }) => { const kid = await anotherPhone({ age: 'kid' }); ...`. A family with an account: `signUp(mum)`, `await pair(kid, await addKid(mum))`, `joinAsGrownUp(mum, dad)` from
 `e2e/support/family.ts`. `signUp(mum, { confirmed: false })` leaves the letter unopened, `confirm(mum, email)` opens it later: in between there is no child, no code and no purchase. **Phones with an account live in the real time** (`inRealTime`),

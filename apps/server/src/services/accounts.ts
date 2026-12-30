@@ -3,7 +3,7 @@ import type { DevicePlatform, LoginRequest, MemberRole, PairRequest, RegisterReq
 import { HOUR, isNickname, MINUTE } from '@game/core';
 import type { Tx } from '../db/index.ts';
 import { HttpError, refuse } from '../http/errors.ts';
-import type { Attempts, Counted } from '../http/limits.ts';
+import type { Allowance, Attempts, Counted } from '../http/limits.ts';
 import type { Background } from '../lib/background.ts';
 import { cleanCode } from '../lib/codes.ts';
 import { randomToken, tokenHash } from '../lib/crypto.ts';
@@ -15,7 +15,7 @@ import type { Devices } from './devices.ts';
 import type { Families } from './families.ts';
 import type { FamilyNews } from './family-news.ts';
 import { UNCONFIRMED_DAYS } from './farewell.ts';
-import { knownAddressMail } from './letters.ts';
+import { knownAddressMail, readerOf } from './letters.ts';
 import type { Notices } from './notices.ts';
 import type { Outbox } from './outbox.ts';
 import type { Players } from './players.ts';
@@ -43,7 +43,7 @@ const LIMITS = {
   /** Whoever fails the age gate cannot simply try another year. */
   ageGate: { max: 2, windowS: 24 * 60 * 60 },
   mail: { max: 4, windowS: 60 * 60 },
-  /** Not for a new password: a stranger could use it up, and the owner of the address would wait until tomorrow. */
+  /** Not for a new password of a confirmed address: a stranger could use it up, and the owner would wait until tomorrow. */
   mailDay: { max: 8, windowS: 24 * 60 * 60 },
   knownMail: { max: 1, windowS: 24 * 60 * 60 },
 } as const;
@@ -53,6 +53,8 @@ const codeLimits = ({ deviceId, network }: Visitor): Counted[] => [
   [`pair:device:${deviceId}`, LIMITS.pairDevice],
   [`pair:network:${network}`, LIMITS.pairNetwork],
 ];
+
+const dayOf = (kind: 'verify' | 'deletion', playerId: string): string => `mail:${kind}:day:${playerId}`;
 
 export const normalEmail = (typed: string): string => typed.normalize('NFKC').trim().toLowerCase();
 const emailContext = (playerId: string): string => `email:${playerId}`;
@@ -153,17 +155,12 @@ export class Accounts {
 
   /** Most often it is the owner, who has forgotten about the account. At most one mail per day. */
   private async tellOwner(email: string): Promise<void> {
-    const { base, attempts, outbox } = this.p;
+    const { base, outbox } = this.p;
     const hash = base.lookup.hash('email', email);
-    const allowed = await attempts.take(`mail:known:${hash}`, LIMITS.knownMail).then(
-      () => true,
-      () => false,
-    );
-    if (!allowed) return;
+    if (!(await this.isAllowed(`mail:known:${hash}`, LIMITS.knownMail))) return;
     await base.db.tx(async (t) => {
       const row = await this.byAddress(t, hash);
-      if (row)
-        await outbox.add(t, knownAddressMail({ to: email, locale: (await this.account(t, row.player_id)).locale }, {}));
+      if (row) await outbox.add(t, knownAddressMail(readerOf(await this.account(t, row.player_id)), {}));
     });
   }
 
@@ -306,9 +303,18 @@ export class Accounts {
   }
 
   /** A new letter to an address that nobody has confirmed. */
-  async askAgain(t: Tx, playerId: string): Promise<void> {
+  private async askAgain(t: Tx, playerId: string): Promise<void> {
     const { verified, email, locale } = await this.account(t, playerId);
     if (!verified) await this.sendVerification(t, { id: playerId, email, locale });
+  }
+
+  /** The same for somebody who did not ask for a letter: none as long as the link of the last one still works. */
+  async renewLink(t: Tx, playerId: string): Promise<void> {
+    const [link] = await t.query(
+      "SELECT 1 FROM email_tokens WHERE player_id = $1 AND purpose = 'verify' AND expires_at > $2",
+      [playerId, this.p.base.clock.now()],
+    );
+    if (!link) await this.askAgain(t, playerId);
   }
 
   /** The link works until it is too old: some mail programs open every link before the reader does. */
@@ -329,15 +335,16 @@ export class Accounts {
     const { base, attempts, background, outbox } = this.p;
     const hash = base.lookup.hash('email', normalEmail(typed));
     await attempts.take(`mail:reset:${hash}`, LIMITS.mail);
-    background.run(() =>
-      base.db.tx(async (t) => {
+    background.run(async () => {
+      if (await this.isEnough(hash)) return;
+      await base.db.tx(async (t) => {
         const row = await this.byAddress(t, hash);
         if (!row) return;
         const { email, locale } = await this.account(t, row.player_id);
         const link = await this.newLink(t, 'reset', row.player_id, RESET_MINUTES * MINUTE);
         await outbox.add(t, resetPasswordMail({ to: email, locale }, { link, minutes: RESET_MINUTES }));
-      }),
-    );
+      });
+    });
   }
 
   /** Everybody who was logged in with the old password is out. Whoever can read the mail owns the address. */
@@ -384,28 +391,61 @@ export class Accounts {
   /** Asked before a letter that an account can cause again and again. Its address may belong to a stranger. */
   async mayWrite(kind: 'verify' | 'deletion', playerId: string): Promise<void> {
     await this.p.attempts.take(`mail:${kind}:${playerId}`, LIMITS.mail);
-    await this.p.attempts.take(`mail:${kind}:day:${playerId}`, LIMITS.mailDay);
+    await this.p.attempts.take(dayOf(kind, playerId), LIMITS.mailDay);
+  }
+
+  /**
+   * As long as nobody has confirmed an address, it may be a stranger's, who was promised that we do not write again. So a
+   * link for a new password comes out of the same eight a day as the link that confirms. Nobody can lock the owner out
+   * with that: each of these letters lets the owner in.
+   */
+  private async isEnough(hash: string): Promise<boolean> {
+    const [row] = await this.p.base.db.query<{ player_id: string }>(
+      'SELECT player_id FROM accounts WHERE email_hash = $1 AND verified_at IS NULL',
+      [hash],
+    );
+    return row !== undefined && !(await this.isAllowed(dayOf('verify', row.player_id), LIMITS.mailDay));
+  }
+
+  /** For a letter that is simply left out: nobody hears of it. */
+  private isAllowed(key: string, allowance: Allowance): Promise<boolean> {
+    return this.p.attempts.take(key, allowance).then(
+      () => true,
+      () => false,
+    );
   }
 
   /** The decrypted address. Only for mails, the export and the owner. */
   async account(
     db: Pick<Tx, 'query'>,
     playerId: string,
-  ): Promise<{ email: string; locale: string; verified: boolean; deleteAfter: number | null; createdAt: number }> {
+  ): Promise<{
+    email: string;
+    locale: string;
+    /** Minutes to add to UTC where the phone was last. */
+    tz: number;
+    verified: boolean;
+    deleteAfter: number | null;
+    createdAt: number;
+  }> {
     const [row] = await db.query<{
       email_enc: string;
       locale: string;
+      tz: number;
       verified_at: number | null;
       delete_after: number | null;
       created_at: number;
     }>(
-      "SELECT a.email_enc, p.state -> 'profile' ->> 'locale' AS locale, a.verified_at, a.delete_after, a.created_at FROM accounts a JOIN players p ON p.id = a.player_id WHERE a.player_id = $1",
+      `SELECT a.email_enc, p.state -> 'profile' ->> 'locale' AS locale, (p.guard ->> 'tz')::INTEGER AS tz,
+              a.verified_at, a.delete_after, a.created_at
+       FROM accounts a JOIN players p ON p.id = a.player_id WHERE a.player_id = $1`,
       [playerId],
     );
     if (!row) throw refuse('notFound');
     return {
       email: this.p.base.vault.open(row.email_enc, emailContext(playerId)),
       locale: row.locale,
+      tz: row.tz,
       verified: row.verified_at !== null,
       deleteAfter: row.delete_after,
       createdAt: row.created_at,
