@@ -28,11 +28,11 @@ first moment of each screen, 38 of them. The browser tests photograph about 800 
 
 ## Steps
 1. **Look before anything can be red.** In `picture()`, right after `complaints(this.page)`, ask `unlikeOnAPhone(this.page)` as well and only write what it says into `.shots/<file>/unlike-on-a-phone.txt`, with the name of the picture. Play all files: here one after the other, or with `npm run look -- <files>` on the machines of GitHub,
-   which brings `.shots` home.
+   which brings `.shots` home. Tried by hand on 30 December with the shop (25 pictures, three sizes, the largest letters) and with the end of a game (4): nothing is different there.
 2. Go through the sentences, the most frequent first (`cat .shots/*/unlike-on-a-phone.txt | sort | uniq -c | sort -rn`). Each one is one of three things:
    - **a fault of the app**: something grows in a box without a height, or a row does not wrap. Both repairs are one word, see the guide. In a file that somebody holds it goes into their task
    - **right on a phone and wrong in the browser**, like the place to touch a friend in `Meeting.tsx` (T-033): repair it as well, because the page to try the game out (`npm run playable`) is a browser. Otherwise it goes into `fine` with its reason
-   - **a mistake of the tool**: it knows nothing about something new. Repair it in `page.mjs`, never by an exception. Three were found that way: what React keeps twice (`fibreOf`), what nobody sees (`checkVisibility`), and the longest word that sticks out of its box
+   - **a mistake of the tool**: it knows nothing about something new. Repair it in `page.mjs`, never by an exception. Three were found that way: what React keeps twice (`fibreOf`), what nobody sees (`checkVisibility`), and the longest word that sticks out of its box (`standsOut`)
 3. When the list is empty: hand the sentences to the same `expect` as `complaints`, so that a picture is red like for a button without a name. `fine` of a picture counts for both.
 4. Say it in the guide, section 15, in the row of `picture(name, …)`.
 

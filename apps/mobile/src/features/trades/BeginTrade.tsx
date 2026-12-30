@@ -4,7 +4,17 @@ import { nav } from '../../nav/index.ts';
 import { useGame, useSession } from '../../state/index.ts';
 import type { Person } from '../../state/people.ts';
 import { peopleOf, useFriends } from '../../state/people.ts';
-import { Button, EmptyState, Loading, Page, PeoplePicker, Trouble, useSaid, useText } from '../../ui/index.ts';
+import {
+  Button,
+  EmptyState,
+  FirstMoments,
+  Loading,
+  Page,
+  PeoplePicker,
+  Trouble,
+  useSaid,
+  useText,
+} from '../../ui/index.ts';
 import { ChooseFriend } from './ChooseFriend.tsx';
 import { EmptyTable } from './EmptyTable.tsx';
 import { refusal } from './refusal.ts';
@@ -83,37 +93,40 @@ function Pages({ people, away, onBack, onBegun }: BeginTradeProps & { people: Pe
       return refusal(t, error, t.nickname(person.nickname));
     }
   }
-  if (choosing && person)
-    return (
-      <ChooseFriend
-        name={t.nickname(person.nickname)}
-        face={person.avatar}
-        away={away}
-        onShow={show}
-        onBack={() => (only ? onBack() : setChoosing(false))}
-      />
-    );
   return (
-    <Page
-      title={t('trade.whom')}
-      icon="trade"
-      ground="paper"
-      onBack={onBack}
-      testID="trade-whom"
-      footer={
-        <Button
-          label={t('common.button.next')}
-          icon="sign-next"
-          size="big"
-          wide
-          disabled={!person}
-          onPress={() => setChoosing(true)}
-          testID="next"
+    <>
+      {choosing && person ? (
+        <ChooseFriend
+          name={t.nickname(person.nickname)}
+          face={person.avatar}
+          away={away}
+          onShow={show}
+          onBack={() => (only ? onBack() : setChoosing(false))}
         />
-      }
-    >
-      <PeoplePicker people={people} value={who} onChange={choose} label={t('trade.whom')} testID="whom" />
-      <EmptyTable other={person ?? null} />
-    </Page>
+      ) : (
+        <Page
+          title={t('trade.whom')}
+          icon="trade"
+          ground="paper"
+          onBack={onBack}
+          testID="trade-whom"
+          footer={
+            <Button
+              label={t('common.button.next')}
+              icon="sign-next"
+              size="big"
+              wide
+              disabled={!person}
+              onPress={() => setChoosing(true)}
+              testID="next"
+            />
+          }
+        >
+          <PeoplePicker people={people} value={who} onChange={choose} label={t('trade.whom')} testID="whom" />
+          <EmptyTable other={person ?? null} />
+        </Page>
+      )}
+      <FirstMoments key={String(choosing && !!person)} />
+    </>
   );
 }

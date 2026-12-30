@@ -99,7 +99,7 @@ if not, `SKY_RADIUS` in `src/stage/look/Weather.tsx`, the walls of the attic and
 **30 December, 08:28 UTC. Built, all ten steps.** `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 41 tests, both workflows, both smoke scripts, the page for real phones and the documents.
 **Under way:** the iPhone half of the fourth native run, **52707348363** (commit 51c5d6a), the first one with everything in it. Android is green in it: a grown-up is asked after 25 and 13 seconds, and both times the whole card is there (08:27 UTC, log and pictures were read).
 **Next step:** read the iPhone (`gh api repos/sgermosen/PocketDex/actions/jobs/163123169721/logs`): green, asked twice, and the card is whole there, too. Then its number goes into the journal (`2026-12-29-a.md`, *Decided, and why*), box 2 gets its tick, and `npm run check` follows.
-**The release reads its app, too:** in the third rehearsal of T-173 (52705246393) the step has read the real app for Google Play between *Build* and *Check the signature*, and is green (08:26 UTC). The one for the App Store waits for a Mac there.
+**The release reads its app, too:** in the third rehearsal of T-173 (52705246393) the step has read the real app for Google Play between *Build* and *Check the signature*, and is green (08:26 UTC). **Not proven yet: the one for the App Store,** GitHub had no Mac for that job (cancelled at 08:23 UTC). It is the same command as in the native run, only with the archive for real phones and its file of entitlements. What to do on such a day stands in DEPLOYMENT, 4, way A.
 **Nobody has seen yet:** the lines of the sheet in `apps/mobile/README.md`. They need a hand with a phone.
 
 **What the native runs have shown**

@@ -7,7 +7,7 @@ import { services } from '../services/index.ts';
 import { realTimers } from '../services/shared/timing.ts';
 import { watchForeground, whenInFront } from '../state/foreground.ts';
 import { useDevice, useWorld } from '../state/index.ts';
-import { dismissGrownUpQuestions, dismissQuestion } from '../ui/surfaces/Dialog.tsx';
+import { dismissGrownUpQuestions, dismissQuestion, useAsking } from '../ui/surfaces/Dialog.tsx';
 import { FirstMoments } from '../ui/surfaces/FirstMoments.tsx';
 import { awake } from './bright.ts';
 import { createDoor } from './door.ts';
@@ -31,7 +31,9 @@ export function Screens({ kind }: { kind: 'full' | 'sheet' }) {
  */
 export function BetweenScreens() {
   const inFront = useStore(navStore, ({ stack }) => front(stack));
-  if (!inFront || (nav.define(inFront.id)?.holds && !inFront.tray)) return null;
+  // a question guards its own first moments, and with its answer the page below comes to the front again
+  const asking = useAsking();
+  if (asking || !inFront || (nav.define(inFront.id)?.holds && !inFront.tray)) return null;
   return <FirstMoments key={inFront.key} />;
 }
 

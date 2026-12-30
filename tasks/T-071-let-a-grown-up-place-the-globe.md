@@ -79,6 +79,19 @@ phone.** Whoever does not want to give a position finds the town in a list. Whoe
 ## Where it stands
 **Found by `everybody` (T-104, 30 December):** `placeGlobe`: nothing is wrong, also with letters of 2.0 on 320 x 568 in both languages.
 
+**Looked at by 2026-12-29-a (30 December 2026), who has not built it.** Being played, attacked and repaired since 08:00 UTC. Repaired so far, each with a test:
+- **The map stays where the globe is put down.** With a finger still on it, or on a phone that takes its time to write, it went on moving: the page then said *"Your globe stands"* over a place where it does not stand. From the touch on *Place it here* on nothing moves any more (`busy`), and the map glides back to the
+  place that is meant.
+- **On a low phone the words on the map lay over the arrow to the south**, and whoever touched the words sent the map 200 m away. As long as they are there, there is no arrow below them.
+- **After a first "no" on Android** the page said *"This phone cannot tell where it is"*. `Here` tells three answers apart now: `refused` (the phone would ask again), `denied` (only its settings help, so only then there is a button), `lost`.
+- **Two quick touches on the way back** left the page without anything to show, and it fell over.
+- **A map that nobody looks at any more asks for nothing** (`squares.ts`): a square that failed after the page was closed was asked for again, once a minute, for ever.
+- **The list of towns that does not open** can be tried again. Nothing was said, and typing did nothing.
+- **The signs beside the bead of the size react**: a touch on − or + is one step (`Slider.tsx`, also for the volume in the settings). They looked like buttons. Screen readers have the same two steps on the bead itself.
+- **The code covers itself as well when the time of the grown-ups is over** and somebody is asked whether one is still here: the phone may lie on a table, and it was kept bright. And on an iPhone already when the app is *inactive*, because that is when the picture for the list of open apps is taken.
+- **"It stays where it was"** was not true when the globe had been taken away meanwhile: then it says *"Enough for today"*.
+- **Taking the globe away forgets the place first** (`device.ts`). If the phone cannot do that, the page says so and nothing has changed: before, the globe would have been back at the next start.
+
 **All steps are built, played in the browser and looked at (lane "place", 30 December 2026).** The task stays taken until somebody who has not built it has played it.
 
 **Works:** the store (`placeGlobe`, `lookAround`), `placing.ts`, the words in both languages, the map (`cells.ts`, `marks.ts`, `squares.ts`, `painter.ts`, `use-streets.ts`, `use-moving.ts`,
