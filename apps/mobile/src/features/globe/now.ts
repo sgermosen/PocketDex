@@ -1,7 +1,6 @@
 /** What matters at this moment of a walk. Pure. */
 import type { Outing, PlayerState, QuestState } from '@game/core';
 import { BALANCE, MINUTE, questDone } from '@game/core';
-import type { BatteryState } from '../../contracts/services.ts';
 import type { WorldStore } from '../../contracts/state.ts';
 import type { Dusk } from '../../state/dusk.ts';
 
@@ -29,13 +28,6 @@ export function troubleOf({
   if (outside) return 'outside';
   if (dusk) return 'dusk';
   return cutOff ? 'thread' : null;
-}
-
-/** Sleepy below one number, awake again above another: a battery that swings between 14 and 15 percent changes nothing on the screen. */
-export function isBatterySleepy(before: boolean, state: BatteryState): boolean {
-  if (!state) return before;
-  const { batterySleepy, batteryRested } = BALANCE.limits;
-  return !state.charging && state.level < (before ? batteryRested : batterySleepy);
 }
 
 /** The account does not know this phone any more and has never said who comes today. Only somebody who follows the walkers is out there then. */

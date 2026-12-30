@@ -108,7 +108,7 @@ test.describe('in Spanish', () => {
     expect(complaints(game)).toEqual([expect.stringMatching(/Stumble \w{5} in start: Error: Could not decrypt/)]);
 
     // a child cannot answer, and nothing happens
-    await game.tap('Preparar de nuevo este teléfono');
+    await game.tap('Preparar el juego de nuevo');
     await expect(page.getByTestId('grown-up-question')).toBeVisible();
     await game.picture('vault-question', { also: ['small'], languages: ['es'] });
     await page.getByTestId('grown-up-cancel').click();
@@ -117,7 +117,7 @@ test.describe('in Spanish', () => {
     game.trouble.splice(0);
 
     await game.do((g) => g.grownUp('yes'));
-    await game.tap('Preparar de nuevo este teléfono');
+    await game.tap('Preparar el juego de nuevo');
     await page.waitForFunction(() => globalThis.__game?.ready());
     const { player } = await game.state();
     expect(Object.values(player.creatures).map(({ speciesId }) => speciesId)).toContain('snoozle');

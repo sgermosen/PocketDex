@@ -10,6 +10,7 @@ import { SunsetWash } from '../../fx/index.ts';
 import { nav, useAwake, useInFront, useLeaveGuard, useMusic } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { OnStage, RoomSigns, useRealRoom, useStageApi } from '../../stage/index.ts';
+import { useSleepyBattery } from '../../state/battery.ts';
 import { useGame, useSession, useWorld } from '../../state/index.ts';
 import { ask, Button, Card, Icon, Portrait, SPACE, Speaker, useText, useTheme, Words } from '../../ui/index.ts';
 import type { Close } from './around.ts';
@@ -22,7 +23,7 @@ import { Side } from './Side.tsx';
 import { TooFast, TroubleLine, TroubleNote, WaysOut } from './Trouble.tsx';
 import { useDuskNote } from './use-dusk-note.ts';
 import { useSensors, useWay } from './use-sensors.ts';
-import { useBatteryNote, useSleepyBattery } from './use-sleepy-battery.ts';
+import { useBatteryNote } from './use-sleepy-battery.ts';
 import { WAY_ICONS } from './WaysSheet.tsx';
 
 /** Wick explains the map until the family has walked this far for the first time. */

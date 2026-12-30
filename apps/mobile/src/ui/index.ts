@@ -20,6 +20,7 @@ export { CharacterPortrait } from './game/CharacterPortrait.tsx';
 export type { Gesture } from './game/CoachMark.tsx';
 export { CoachMark } from './game/CoachMark.tsx';
 export { CosmeticMedallion, CosmeticPicture } from './game/CosmeticPicture.tsx';
+export { ECLIPSE_SIGN } from './game/eclipse-sign.tsx';
 export { FIGURES } from './game/figures.ts';
 export type { GoalPatchProps, GoalRowProps, RewardsProps } from './game/Goal.tsx';
 export { GoalPatch, GoalRow, Rewards } from './game/Goal.tsx';

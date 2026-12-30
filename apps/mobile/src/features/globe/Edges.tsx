@@ -3,10 +3,7 @@ import type { GameErrorCode } from '@game/core';
 import { useState } from 'react';
 import { askOnce, nav } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
-import { Button, Icon, Speaker, useText } from '../../ui/index.ts';
-
-/** Beside whoever says that the moon covers the sun. Those who cannot read yet see what they need for their eyes. */
-export const ECLIPSE_SIGN = <Icon name="eclipse-glasses" size={72} />;
+import { Button, ECLIPSE_SIGN, Speaker, useText } from '../../ui/index.ts';
 
 /** null = the family may set out now. Asked again with every change of the player and every time this comes into view. */
 export const useWhyNot = (): GameErrorCode | null =>
