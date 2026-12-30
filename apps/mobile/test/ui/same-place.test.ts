@@ -67,3 +67,17 @@ it('finds its place again however long the phone lay open, and bent, in between'
   place.look(100, SQUARE, 9_016);
   expect(place.look(100, CLOSED, 20_000)).toBe(500);
 });
+
+it('is over when somebody types after the fold: the keyboard makes the window lower, and the field decides', () => {
+  const place = createSamePlace();
+  place.look(500, CLOSED, 0);
+  expect(place.look(500, SQUARE, 0)).toBe(100);
+  place.look(100, SQUARE, 16);
+  place.forget();
+  const withKeyboard = { ...SQUARE, room: 300 };
+  expect(place.look(100, withKeyboard, 400)).toBeNull();
+  // the page goes to the field, soon after the fold
+  expect(place.look(250, withKeyboard, 420)).toBeNull();
+  // folded again: the same share of the way as where the field was
+  expect(place.look(250, CLOSED, LATER)).toBe(500);
+});

@@ -1,7 +1,7 @@
 /** Whoever types sees the field, its note and the next step. The keyboard is pretended, because a browser never opens one. */
 import type { Locator } from '@playwright/test';
 import type { Game } from './support/game.ts';
-import { expect, test } from './support/game.ts';
+import { expect, SIZES, test } from './support/game.ts';
 
 /** Keyboards with their row of suggestions, as high as on a phone of this size. The bigger one has the safe edge in it. */
 const KEYBOARDS = { phone: 336, small: 260 } as const;
@@ -117,4 +117,20 @@ test('only the page in which somebody types makes room, and going somewhere else
   await expect(field(game, 'password')).toBeFocused();
   await game.do((g) => g.nav.push('gallery', { page: 'type' }));
   await expect.poll(() => game.page.evaluate(() => document.activeElement?.tagName)).not.toBe('INPUT');
+});
+
+test('a phone that was folded a moment ago shows the field above the keyboard as well', async ({ game }) => {
+  const { page } = game;
+  await game.open({ size: 'phone' });
+  await open(game);
+  await page.setViewportSize(SIZES.small);
+  // sooner than a page comes to rest: whoever closes a phone has the finger on the field already
+  await page.waitForTimeout(400);
+  await field(game, 'password').tap();
+  await keyboard(game, KEYBOARDS.small);
+  await game.settled(900);
+  const upper = await upperEdge(page.getByTestId('form-next'));
+  expect(upper).toBeLessThanOrEqual(SIZES.small.height - KEYBOARDS.small);
+  await expect(field(game, 'password')).toBeFocused();
+  expect(await lowerEdge(field(game, 'password'))).toBeLessThanOrEqual(upper);
 });

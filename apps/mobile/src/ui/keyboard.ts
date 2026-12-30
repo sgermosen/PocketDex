@@ -135,6 +135,8 @@ export interface InView {
   list: RefObject<ComponentRef<typeof ScrollView> | null>;
   /** The window or what lies in it has another size now: the field shall still be seen. */
   keep: () => void;
+  /** Somebody types in a field of this frame now. */
+  isTyping: () => boolean;
   /** The field needs every line of the window: nothing may lie over its edges. */
   crowded: boolean;
 }
@@ -175,5 +177,6 @@ export function useFieldInView(hidden: number): InView {
     }),
     [around],
   );
-  return { typing, frame, list, keep, crowded };
+  const isTyping = useCallback(() => field.current !== null, []);
+  return { typing, frame, list, keep, isTyping, crowded };
 }

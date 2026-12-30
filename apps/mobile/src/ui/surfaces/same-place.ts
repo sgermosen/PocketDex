@@ -14,6 +14,8 @@ export interface Sizes {
 export interface SamePlace {
   /** It has moved, or it was measured again. Answers where it has to go, or null = it is right where it is. */
   look(at: number, sizes: Sizes, now: number): number | null;
+  /** Somebody has a hand on this page, so the place from before the fold is over. */
+  forget(): void;
 }
 
 const NEAR = 2;
@@ -57,6 +59,9 @@ export function createSamePlace(): SamePlace {
       }
       share = way > 0 ? Math.min(1, Math.max(0, at / way)) : 0;
       return null;
+    },
+    forget() {
+      folded = false;
     },
   };
 }

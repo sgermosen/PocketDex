@@ -28,6 +28,8 @@ function wanted(mine: readonly ScreenId[], title: string): ScreenId[] {
   return mine.filter((id) => asked.test(`${title} @${id}`));
 }
 
+/** Longer than a walk to the campfire and than any page needs on a slow machine. */
+const STEP_MINUTES = 6;
 /** What lies on every screen, once everything has come to rest. */
 async function visit(
   game: Game,
@@ -38,23 +40,25 @@ async function visit(
   const seen = new Map<ScreenId, Thing[]>();
   await game.open(openAs(phone));
   await game.do((g) => g.stores.device.getState().change({ calmMotion: true }));
-  let minute = 0;
+  let pages = 0;
   await everywhere(game, screens, async (screen) => {
     // the glove comes after four seconds
     if (screen === 'welcome') await expect(game.text('Wake the light')).toBeVisible();
     await game.settled(900);
     await game.page.screenshot({ path: join(SHOTS, `${screen}${kind}.png`) });
     seen.set(screen, await thingsOn(game));
-    // every screen has its own minute, or the slower phone comes into another one: the campfire chooses by it what a walk is as long as
-    minute += 1;
-    await game.do((g, time) => g.setTime(time), `2026-10-30T15:${String(minute).padStart(2, '0')}`);
+    // the campfire chooses by the minute what a walk is as long as, so every page begins at the same one on both phones. The game never lets its
+    // clock run backwards: the steps are so wide that the slowest machine is not past the next one yet
+    pages += 1;
+    const at = new Date(Date.UTC(2026, 9, 30, 15, pages * STEP_MINUTES)).toISOString().slice(0, 16);
+    await game.do((g, time) => g.setTime(time), at);
   });
   return seen;
 }
 
 /** Breathes, also in calm mode: no two pictures of it are alike. `by` = so many points. */
 const MOVES: Partial<Record<ScreenId, { what: RegExp; by: number }>> = {
-  encounter: { what: /· (Flaplet|\?)$/, by: 16 },
+  encounter: { what: /· (Flaplet|Who could this be\?)$/, by: 16 },
 };
 
 const PARTS = 4;
