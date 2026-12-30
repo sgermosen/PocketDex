@@ -102,7 +102,7 @@ export const pairing = {
     wrong: 'Este código no sirve',
     wrongText: 'Tiene más de diez minutos, o es uno para un adulto. Pide uno nuevo en el otro teléfono.',
     wrongTyped:
-      '¿Son iguales todas las letras en el otro teléfono? Entonces tiene más de diez minutos, o es uno para un adulto, y hace falta uno nuevo.',
+      '¿Coinciden todas las letras con las del otro teléfono? Entonces tiene más de diez minutos, o es uno para un adulto, y hace falta uno nuevo.',
     typeAgain: 'Escribir otra vez',
 
     atTable: 'Este teléfono está en la mesa de {family}',

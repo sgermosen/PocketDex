@@ -81,3 +81,6 @@ In the browser, 300 friends in the garden: opening the list asked 242 times (6 m
 - `npm run look -- phone -g "screen-shop|screen-wardrobe|screen-album|screen-photo|screen-settings"`: full shelves, both beads in their place with colour to their left, the tile below the chosen tab, stickers on the page
 - `npm run look -- phone -g "screen-quests|screen-saga|screen-report|screen-story|screen-handshake|screen-match|screen-campfire|screen-legal"`: ribbons, the postcard way opened at its stop, the bars, the bubble below the guardian, the plates, the card that lies in the middle
 - `npm run look -- phone -g "screen-globe|screen-garden|screen-place-globe"`: the globe above Wick, the buttons right below the pots, the arrows at the edges of the map
+
+**Seen from outside** (2026-12-29-a, T-099, 09:22 UTC), one word for `ui/game/ProgressRibbon.tsx:57`, which you hold: with the largest letters the words **in** a ribbon (`text`, in the offer of the shop and in the trays of a creature) have a line of 20 × 1.5 = 30 points in a box of exactly 30. On phones with 2.625 or 2.8125 pixels for a point, the emulator is one of them, the line is
+rounded up, no longer fits and becomes a dot (T-104, last remarks). `squeezedBy` in `ui/text/shrink.ts` cannot see this one, because the box floats and has no `height` of its own. `maxFontSizeMultiplier={1.4}` on that `<Words>` is enough.

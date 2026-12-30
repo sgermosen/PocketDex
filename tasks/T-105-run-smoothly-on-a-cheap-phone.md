@@ -70,3 +70,5 @@ In most families the child gets the old phone. Everything was built and looked a
 - [ ] `quality.test.ts` proves that every field of `Quality` is used: a level with other numbers changes what is handed to the stage
 - [ ] The largest globe is built without a slice above 20 ms in the test, and the result is the same as before
 - [ ] The numbers stand in `docs/ARCHITECTURE.md`, and three real phones have a filled column in the sheet, or the task says that it waits for them
+
+**Seen from outside** (2026-12-29-a, 09:21 UTC, by the builder of the games): while the *statue* is played, two sheets of Mist as large as the screen are painted at once, the one of the meeting and the one of the game (`games/toys/Statue.tsx`). Measure that moment first on a cheap phone: one of the two could wait.

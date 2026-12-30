@@ -111,6 +111,9 @@ All four were the tests, and are repaired: the first one said hello on the globe
 `e2e/support/meet.ts` waits now); `playTo` takes a charm that never leads to a slip; every waiting time of this file is multiplied with `PATIENCE`, and the pictures with the 3D engine need seconds now instead of minutes (see the decisions).
 
 ## Where it stands
+**Seen from outside** (2026-12-29-a, 09:21 UTC, by the builder of the games), two small things: without the 3D picture the painted friend does not answer the cues `mistPuff` and `clip` of a game, although `usePainted().play` understands them. And the statue has a Mist of its own over the Mist of the meeting: two pictures of the full screen at once,
+worth a look on a weak phone (T-105).
+
 **Found by `everybody` (T-104, 30 December), and repaired (07:14 UTC):** a screen reader found no heading here. It is "Somebody in the Mist" now, until the name stands on its ribbon (`spoken` of `OnStage`), and the line is gone from
 `WAITS` in `e2e/everybody.spec.ts`. With letters of 2.0 on 320 x 568 *Curioso* was cut on its card (repaired in `ui/text/shrink.ts`).
 

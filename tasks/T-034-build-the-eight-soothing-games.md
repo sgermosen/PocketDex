@@ -199,3 +199,6 @@ other four).
   for it. T-274 does the same for all other screens and has the hook now
 - **The browser test holds the time.** The games count drawn frames, and a busy computer draws few of them, so a hand that plays in real time would sometimes fail. `holdTime` stops the clock of the page, `pass` lets it run in exact
   portions, and the real mouse plays in between. The hands watch what is shown (`game-shows-<n>`) and repeat it like a child, so they also work in a real meeting, where nobody knows the seed
+
+**Seen from outside** (2026-12-29-a, T-099, 09:22 UTC): **with the largest letters the word on the lantern of `big-breaths` is a dot on a phone.** `games/toys/BigBreaths.tsx:156`, *Breathe in* and *Breathe out*: its line grows to 23 × 1.7 = 39 points, its tag stays 42 high (`TAG`) and has room for 37. A phone makes a text with `lines={1}` smaller until it
+fits, also into its height, but a line with a `lineHeight` never gets lower, so its letters end at 4 points (T-104, last remarks). It begins at 1.6 times the usual letters. `maxFontSizeMultiplier={1.5}` on that `<Words>` is enough (34.5 points), or let the tag grow with it.
