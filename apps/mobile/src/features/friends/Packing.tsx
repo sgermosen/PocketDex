@@ -80,27 +80,30 @@ export function Treats({ value, onChange }: { value: ItemId | null; onChange(ite
   return (
     <View style={styles.grid} accessibilityLabel={t('gifts.treat')}>
       {treats.map(({ item, count }) => (
-        <Plate
-          key={item.id}
-          role="checkbox"
-          label={t('gifts.treatCount', { treat: item.name, count })}
-          selected={item.id === value}
-          tick={item.id === value}
-          onPress={() => {
-            const chosen = item.id !== value;
-            if (chosen && readAloud) say({ text: item.name, language });
-            onChange(chosen ? item.id : null);
-          }}
-          style={[styles.plate, { width: place, height: place }]}
-          testID={`treat-${item.id}`}
-        >
-          <Icon name={iconOr(item.icon)} size={Math.round(place * 0.62)} />
-          <View style={styles.count}>
-            <Words kind="label" lines={1}>
-              {t.number(count)}
-            </Words>
-          </View>
-        </Plate>
+        <View key={item.id}>
+          <Plate
+            role="checkbox"
+            label={t('gifts.treatCount', { treat: item.name, count })}
+            selected={item.id === value}
+            tick={item.id === value}
+            onPress={() => {
+              const chosen = item.id !== value;
+              if (chosen && readAloud) say({ text: item.name, language });
+              onChange(chosen ? item.id : null);
+            }}
+            style={[styles.plate, { width: place, height: place }]}
+            testID={`treat-${item.id}`}
+          >
+            <Icon name={iconOr(item.icon)} size={Math.round(place * 0.66)} />
+          </Plate>
+          {count > 1 ? (
+            <View style={styles.count} aria-hidden>
+              <Words kind="label" lines={1} color={colours.ink} maxFontSizeMultiplier={1.1}>
+                {count > 99 ? '99+' : t.number(count)}
+              </Words>
+            </View>
+          ) : null}
+        </View>
       ))}
     </View>
   );
@@ -116,16 +119,20 @@ const styles = StyleSheet.create({
     gap: GAP,
   },
   plate: { flexGrow: 0 },
+  // the same sticker as in the bag, on the edge, so that it never covers what is tasty. The tick has the corner above
   count: {
     position: 'absolute',
-    right: 4,
-    bottom: 3,
-    minWidth: 26,
-    paddingHorizontal: 5,
+    right: -5,
+    bottom: -7,
+    pointerEvents: 'none',
+    minWidth: 24,
+    height: 24,
+    paddingHorizontal: 4,
     alignItems: 'center',
+    justifyContent: 'center',
     borderRadius: 12,
     borderWidth: 2,
-    borderColor: colours.paperEdge,
-    backgroundColor: colours.paperLight,
+    borderColor: colours.paperLight,
+    backgroundColor: colours.honey,
   },
 });

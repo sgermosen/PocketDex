@@ -61,11 +61,9 @@ export function OnStage({
   const { height } = useWindowDimensions();
   const { leftHanded } = useTheme();
   const missing = useStageMissing();
-  const [size, setSize] = useState({ head: 0, panel: 0, foot: 0 });
-  const measure =
-    (part: keyof typeof size) =>
-    ({ nativeEvent: { layout } }: LayoutChangeEvent): void =>
-      setSize((old) => (old[part] === layout.height ? old : { ...old, [part]: layout.height }));
+  const [headHeight, headView] = useHeight();
+  const [panelHeight, panelView] = useHeight();
+  const [footHeight, footView] = useHeight();
 
   const top = insets.top + room.top + SPACE.small;
   const bottom = (room.bottom || insets.bottom) + SPACE.normal;
@@ -74,9 +72,9 @@ export function OnStage({
     height,
     top,
     bottom,
-    head: title || under ? size.head : 0,
-    panel: panel ? size.panel : 0,
-    foot: footer ? size.foot : 0,
+    head: title || under ? headHeight : 0,
+    panel: panel ? panelHeight : 0,
+    foot: footer ? footHeight : 0,
   });
   const { above, below, scrolls } = useEdges();
   const buttons = useRef<Box | null>(null);
@@ -84,13 +82,13 @@ export function OnStage({
   // a button more or less changes the size of nothing that would tell us
   useLayoutEffect(() => setBeside(reachOf(buttons.current, leftHanded)));
   useStage(scene, { covers: { ...covers, ...coveredBeside(beside, leftHanded) } });
-  useNotesBelow(room.top + (title || under ? size.head : 0));
+  useNotesBelow(room.top + (title || under ? headHeight : 0));
 
   return (
     <View style={[styles.screen, { paddingTop: top, paddingBottom: bottom }]} pointerEvents="box-none" testID={testID}>
       {spoken && !title ? <SpokenTitle>{spoken}</SpokenTitle> : null}
       {title || under ? (
-        <View style={[styles.part, styles.head]} onLayout={measure('head')} pointerEvents="box-none">
+        <View {...headView} style={[styles.part, styles.head]} pointerEvents="box-none">
           {title ? <ScreenHeader title={title} {...header} /> : null}
           {under}
         </View>
@@ -105,7 +103,7 @@ export function OnStage({
         ) : null}
       </View>
       {panel ? (
-        <View style={styles.part} onLayout={measure('panel')} pointerEvents="box-none">
+        <View {...panelView} style={styles.part} pointerEvents="box-none">
           <Card style={styles.card}>
             <View style={styles.window}>
               <ScrollView
@@ -123,7 +121,7 @@ export function OnStage({
         </View>
       ) : null}
       {footer ? (
-        <View style={[styles.part, styles.foot]} onLayout={measure('foot')} pointerEvents="box-none">
+        <View {...footView} style={[styles.part, styles.foot]} pointerEvents="box-none">
           {footer}
         </View>
       ) : null}
@@ -132,6 +130,18 @@ export function OnStage({
 }
 
 type Box = ComponentRef<typeof View>;
+/**
+ * How high a view is, and what the view needs for that. Its height is also asked for, not only waited for: when an animation moves something in the
+ * same moment, Android never tells the size of a view that has just come, and the camera would look at what lies behind the panel.
+ */
+function useHeight(): [number, { ref: React.RefObject<Box | null>; onLayout(event: LayoutChangeEvent): void }] {
+  const ref = useRef<Box>(null);
+  const [height, setHeight] = useState(0);
+  useLayoutEffect(() => {
+    if (ref.current) setHeight(ref.current.offsetHeight);
+  });
+  return [height, { ref, onLayout: ({ nativeEvent }) => setHeight(Math.round(nativeEvent.layout.height)) }];
+}
 /** How far the round buttons come into the middle, counted from the edge of the screen. */
 function reachOf(place: Box | null, leftHanded: boolean): number {
   if (!place) return 0;

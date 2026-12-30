@@ -139,7 +139,7 @@ describe('the lines of a poster', () => {
       'Sé\u00a0quien quieras. Eso\u00a0sí: vuelve para la sopa.',
     );
     expect(tied('se derrite igual. ¿Y dónde? En invierno, y a nadie le importa')).toBe(
-      'se derrite igual. ¿Y\u00a0dónde? En\u00a0invierno, y\u00a0a\u00a0nadie le importa',
+      'se\u00a0derrite igual. ¿Y\u00a0dónde? En\u00a0invierno, y\u00a0a\u00a0nadie le importa',
     );
   });
   it('still say the same', () => {
