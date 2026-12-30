@@ -77,9 +77,12 @@ stand and the photo spot. The scene only shows and tells what was touched. All b
 - [x] The four pictures were looked at on `phone`, `small` and `tablet`: everybody inside, nothing cut, pots and doors can be told apart at a glance
 - [x] Touching friend, pot, door and ground reports the right `StageTap` (unit test of the targets or e2e with `stage: true` and a click on the canvas)
 - [x] `g.quality('low')`, `calmMotion` and a garden with 300 friends were tried in `npm run dev` with this scene (`__game.scene({ kind: 'garden' })`)
-- [ ] `npm run check` is green (each step was, but never all in one run: others were in the middle of their own files, see below), `npm run status` counts all scenes (yes: 9 of 9 by now)
+- [x] `npm run check` is green (09:53 UTC, in one run), `npm run status` counts all scenes
 
 ## Where it stands
+**In a few lines** (30 December): the garden lives, with everything from *Steps*. It was seen by day and at night, on phone, small and tablet, with nobody, one, twelve and 300 friends, in the browser and in the real Android and iPhone apps, and played with a finger. Somebody who
+did not build it attacked and repaired it (*Looked at by fresh eyes*). `npm run check` ended with 0 in one piece at 09:53 UTC: 347 files, 6,292 unit tests. What only a phone in a hand can say belongs to T-105, which measures the garden: how many pictures per second it paints with 14 friends.
+
 **Asked for by `everybody` (T-104, 30 December), done at 06:18 UTC:** calm mode had a camera that cuts and shakes nothing, but glided as quickly as without it. Now the way of the camera takes twice as long there, in every set that uses `useShot`, and whoever is touched or stands in a warm
 wind swings less than half as far, pots and doors of the garden, too. All numbers for both moods are in `stage/moves.ts`, `moves.test.ts` holds them. Seen at 06:57 in the browser with calm mode: the garden, half of the way to a friend, and its face at the end. A flight there takes 2.3 instead of 1.1
 seconds (computed). Whether that feels calm only somebody with a phone in the hand can say.
@@ -94,12 +97,10 @@ night (`-g until`, 09:11) and until the day after (`-g after`, 09:14).
 **The final pictures** (30 December, after all repairs: day 08:24, night 08:27, close-up 08:31, just begun 08:34 UTC): all of these browser tests passed, their pictures were looked at on phone, small and tablet (each test needs up to 170 s without a graphics card).
 **Under the real screen** (T-043, looked at on a phone at 05:19 and 05:28): the small buttons lie right below their pots, a friend who is touched stands free between the numbers at the top and its card, and whoever hatches laughs in its own pot above the card, then goes
 back to the others.
-**On real phones** (pictures of `npm run look`, taken for T-224 and T-261): in the iPhone app the garden is the same picture as in the browser, with light, shadows, butterflies and everybody in their place (30 December, 04:54). On Android it appears, too,
-but a system window of the emulator lies over it (04:32). How many pictures per second a real phone paints with 14 friends, nobody has measured yet.
-**`npm run check`, step by step** (30 December, 06:03 to 06:16 UTC): lint, recipes, content and backlog green, 5,567 of 5,568 unit tests, types of the app and of the browser tests green. What was red belonged to others who were working on it at that moment, and changed within
-minutes: `e2e/place-globe.spec.ts` (T-071) and `features/creature/CreatureScreen.tsx` (T-041), both repaired by 06:13, then `apps/server/test/family-jar.test.ts` (T-082). `test/stage/keeper.test.ts` ran into its limit
-of 5 seconds while many worked at the same time; its heaviest test may take 30 now. After that all 275 tests of `stage/` were green.
-**Next step:** `npm run check` in one piece as soon as the folder is quiet, and a look at the garden on real phones with the newest app (`npm run look -- phone -g garden`): how many pictures per second does it paint with 14 friends?
+**On real phones** (pictures of `npm run look`, taken for T-224 and T-261): in the iPhone app the garden is the same picture as in the browser, with light, shadows, butterflies and everybody in their place (04:54 UTC). In the Android app the whole screen stands where it should (08:10), and so do the
+friends (08:30 and 09:08, judged in T-261). The Android picture of 04:32 was taken from the wrong place, which T-261 has repaired.
+**`npm run check` in one piece** needed three runs, and what was red had nothing to do with the garden: a test that compares two times (`apps/server/test/lib.test.ts`) measured only five rounds on a busy machine, now it goes on until it is sure; `apps/mobile/test/secure.test.ts` did not know the
+first native module of our own (T-205, 09:28), one line pretends an iPhone without it.
 
 **Looked at by fresh eyes** (30 December, from 07:00 UTC): somebody who did not build it read every line, played the real screen in the browser and repaired what was wrong. Each repair has a test:
 - *The camera comes back by itself* (`returns` in `Limits`, `rig.ts`): after a drag the small buttons lay up to 227 points beside their pots, and stayed there for ever. Eight seconds without a finger (a chat of two friends, on which somebody has

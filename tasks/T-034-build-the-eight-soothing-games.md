@@ -137,6 +137,10 @@ Plays all eight in a real meeting, in the ways of the task and at the worst mome
 - **Nothing flies or dances behind "That is enough"** (`HEAD` in `room.ts`): a finger that chased a bubble there ended the game, and the arrow that dances up could not be seen on the smallest phone
 - **A window that changes in the middle of a game** gave lanterns and cradle a size below nothing for one picture: hands always keep 144 points (`roomOf`)
 - **big-breaths with the largest letters:** the word on the lantern was a dot on a phone, its line was higher than its tag (`WORD` in `breathing.ts`)
+- **lullaby read aloud:** whoever rocked too fast heard only halves of sentences, one every three seconds. Now Wick says the same in two ways, in turn, at most every five seconds and never into his first sentence
+- **The end without a score fades** (phase `fades`, a quarter of a second). Night and Mist went out like a lamp when nobody had played
+- **With large letters on a narrow phone "That is enough" lies beside Wick's face.** Below his words it hid the lantern of the breaths nearly completely on 320 points
+- **With a switch or a screen reader** the feet hop and the pads go down as well. Before only the rules knew that something had happened
 
 ### Decisions
 - **One clock for the picture and for the rules.** It runs on the UI thread, counts frames of at most 100 ms and tells the same milliseconds to the model. What moves is drawn as a function of this clock

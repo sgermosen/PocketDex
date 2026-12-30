@@ -12,7 +12,7 @@ import { useArrived } from '../nav/index.ts';
 import { services } from '../services/index.ts';
 import { useStageApi, useStageMissing } from '../stage/index.ts';
 import { useGame } from '../state/index.ts';
-import { Button, READING_WIDTH, SPACE, Speaker, useSize, useText, useTheme } from '../ui/index.ts';
+import { Button, READING_WIDTH, SPACE, Speaker, TOUCH, useCrowded, useSize, useText, useTheme } from '../ui/index.ts';
 import { useClock } from './clock.ts';
 import type { Model, Timed } from './models/model.ts';
 import { FRAME } from './numbers.ts';
@@ -137,22 +137,30 @@ function Head<State extends Timed, Input>({
 }: { round: Round<State, Input>; room: Room } & Pick<PlayProps<State, Input>, 'say'>) {
   const t = useText();
   const { leftHanded } = useTheme();
+  const crowded = useCrowded();
   const words = useStore(round.store, ({ game }) => say(game, round.big));
   const enough = useStore(round.store, (now) => now.enough);
+  const stop = enough ? (
+    <Animated.View entering={FadeIn.duration(300)} style={leftHanded ? styles.left : styles.right}>
+      <Button
+        label={t('games.enough')}
+        icon="sign-check"
+        kind="secondary"
+        lines={1}
+        onPress={round.stop}
+        testID="game-enough"
+      />
+    </Animated.View>
+  ) : null;
   return (
     <View style={[styles.head, { top: room.top + SPACE.tiny }]} pointerEvents="box-none">
-      <Speaker text={t(words)} size={Math.round(WICK * clamp(room.scale, 0.8, 1.3))} />
-      {enough ? (
-        <Animated.View entering={FadeIn.duration(300)} style={leftHanded ? styles.left : styles.right}>
-          <Button
-            label={t('games.enough')}
-            icon="sign-check"
-            kind="secondary"
-            onPress={round.stop}
-            testID="game-enough"
-          />
-        </Animated.View>
-      ) : null}
+      <Speaker
+        text={t(words)}
+        size={Math.round(WICK * clamp(room.scale, 0.8, 1.3))}
+        // large words need all of the width and hide much of the picture: then it finds a place beside his face, from the beginning
+        title={crowded ? <View style={styles.beside}>{stop}</View> : null}
+      />
+      {crowded ? null : stop}
     </View>
   );
 }
@@ -197,6 +205,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACE.medium,
     gap: SPACE.small,
   },
-  left: { alignSelf: 'flex-start' },
-  right: { alignSelf: 'flex-end' },
+  left: { alignSelf: 'flex-start', maxWidth: '100%' },
+  right: { alignSelf: 'flex-end', maxWidth: '100%' },
+  beside: { minHeight: TOUCH },
 });

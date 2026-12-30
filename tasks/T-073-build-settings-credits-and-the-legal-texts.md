@@ -74,10 +74,11 @@ of `docs/legal`, one of them made for children, and `credits` says thank you and
 - All 15 tests of `e2e/settings.spec.ts` in one run (`web-settings-my9x5oue`, 09:31 UTC).
 - The twelve people of `e2e/everybody.spec.ts` on `settings`, `legal` and `credits` (`web-try-settings-eyes-d-my9x7566`, 09:37 UTC): letters of 200 % in both languages, calm, left hand with big buttons, ears, without colours, a quick finger, a phone that is folded.
 - Pictures of every state in both languages, at 320 and 390 points, on a tablet, folded, and with letters of 200 %.
+- A long text is there after 60 to 147 ms in the browser, with the development version of React. Three times in four runs it took half a second or more: with a profiler the app was ready after 104 ms then, and the browser of that machine let its next picture wait. On a phone nobody has measured it.
 - In the real apps, from before the last repairs: Android all three pages (`phone-my9uuzo3`), also with the largest letters of the system (`phone-my9wfq53`, 08:54 UTC: nothing is cut; the number beside the face was a dot, T-104 has repaired that at 09:16). iPhone `legal` and `credits` (07:10 UTC).
 
 **Open, each with its place:** the gaps in the texts (*[privacy email]*, *[effective date]*) and the sign *Draft* stay until a lawyer has read them, and the build for the stores refuses them (`docs/legal/README.md`). The fifth picture for children tells two of the four numbers that a grown-up sees: T-264. On an iPhone the letters in Baloo sit too high,
-everywhere: T-104. Nobody has heard the voice or felt the trembling on a phone in the hand.
+everywhere: T-104. Whoever opens another page while the eight cards still move (within 160 ms after an arrow) finds the first card again afterwards: the fault lies in `Swiper`, cause and repair stand in T-104. Nobody has heard the voice or felt the trembling on a phone in the hand.
 
 **What the second pair of eyes has repaired.** What behaved wrongly has a test now, in `e2e/settings.spec.ts` and `apps/mobile/test/ui/voice.test.ts`:
 - **A card of *What we know about you* speaks again when somebody goes back to it.** With *Read to me* it said its sentence only once (`Speaker`), and a child that goes back with the arrow heard nothing. A page that lay under another one still says nothing twice.

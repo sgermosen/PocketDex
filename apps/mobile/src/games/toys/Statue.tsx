@@ -86,14 +86,22 @@ export function Statue({ round, room, creature }: ToysProps<State, StatueInput>)
   };
   const lift = (): void => round.touch({ lift: true });
   const told = useSharedValue<Spot>(at);
+  const lie = (spot: Spot): void => {
+    'worklet';
+    finger.value = spot;
+    told.value = spot;
+    rest.value = withTiming(1, { duration: 260 });
+  };
+  const leave = (): void => {
+    'worklet';
+    rest.value = withTiming(0, { duration: 200 });
+  };
   const gesture = useFinger(
     room,
     {
       down: (spot) => {
         'worklet';
-        finger.value = spot;
-        told.value = spot;
-        rest.value = withTiming(1, { duration: 260 });
+        lie(spot);
         scheduleOnRN(touch, spot);
       },
       move: (spot) => {
@@ -106,12 +114,22 @@ export function Statue({ round, room, creature }: ToysProps<State, StatueInput>)
       },
       up: () => {
         'worklet';
-        rest.value = withTiming(0, { duration: 200 });
+        leave();
         scheduleOnRN(lift);
       },
     },
     { at, size },
   );
+  /** With a switch or a screen reader. Many who play like that see the pad very well. */
+  const layOrLift = (): void => {
+    if (rests) {
+      leave();
+      lift();
+    } else {
+      lie(at);
+      touch(at);
+    }
+  };
 
   const shakes = useAnimatedStyle(() => ({ transform: [{ rotate: `${wobble.value}deg` }] }));
   const print = size * 0.58;
@@ -145,7 +163,7 @@ export function Statue({ round, room, creature }: ToysProps<State, StatueInput>)
         size={size}
         label={t(big ? 'games.statue.look' : 'games.statue.hand')}
         held={big ? undefined : rests}
-        onPress={() => (rests ? lift() : touch(at))}
+        onPress={layOrLift}
       />
       {big ? null : (
         <Coach round={round} room={room} gesture={{ kind: 'hold' }} at={at} label={t('games.statue.hand')} />

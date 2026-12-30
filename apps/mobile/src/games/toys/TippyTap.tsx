@@ -93,22 +93,31 @@ export function TippyTap({ round, clock, room, tint }: ToysProps<Taps, 'tap'>) {
     services.audio.unlock();
     round.touch('tap');
   };
+  const jump = (): void => {
+    'worklet';
+    // in the air it cannot hop again, the rules say the same
+    if (clock.value < lands.value) return;
+    lands.value = clock.value + TAPS.air;
+    strength.value = 0.7 * high;
+    hop.value = 0;
+    hop.value = withTiming(1, { duration: TAPS.air * 1000, easing: Easing.linear });
+  };
   const gesture = useFinger(room, {
     down: () => {
       'worklet';
       scheduleOnRN(tap);
-      // in the air it cannot hop again, the rules say the same
-      if (clock.value < lands.value) return;
-      lands.value = clock.value + TAPS.air;
-      strength.value = 0.7 * high;
-      hop.value = 0;
-      hop.value = withTiming(1, { duration: TAPS.air * 1000, easing: Easing.linear });
+      jump();
     },
   });
+  /** With a switch or a screen reader. Many who play like that see the feet very well. */
+  const press = (): void => {
+    tap();
+    jump();
+  };
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-      <Handle at={at} size={matSize} label={t('games.tippy-tap.feet')} onPress={tap} />
+      <Handle at={at} size={matSize} label={t('games.tippy-tap.feet')} onPress={press} />
       <Pad at={at} size={matSize} colour={MAT} glow={glow} down={flat} />
       <Lights
         at={at}
