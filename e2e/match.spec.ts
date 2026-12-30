@@ -413,7 +413,7 @@ test('a family without network, with the left hand and sixty friends, against a 
   test.setTimeout(240_000);
   await game.open({ age: 'kid', size: 'tablet' });
   await game.do((g) => g.stores.device.getState().change({ locale: 'es', leftHanded: true }));
-  const crowd = content.species.filter(({ realm, id }) => realm === 'cozy-hollow' && !STRONG_TEAM.includes(id));
+  const crowd = content.species.filter(({ id, eventId }) => !eventId && !STRONG_TEAM.includes(id));
   await makeFriends(game, [...STRONG_TEAM, ...crowd.map(({ id }) => id)].slice(0, 60), { level: 12, hearts: 3 });
   await game.page.context().setOffline(true);
   await goToStage(game, 'ch-12', { ready: true });
