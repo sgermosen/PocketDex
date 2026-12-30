@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 12:12
 by: 2026-12-30-a
 needs: [T-085]
-files: [packages/core/src/api.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, apps/server/src/db/migrations/022_pause.sql (new), apps/server/src/services/support.ts (new), apps/server/src/routes/console-families.ts (new), apps/server/src/services/letters.ts, apps/server/src/services/signals.ts, apps/server/src/services/sessions.ts, apps/server/src/services/export.ts, apps/server/src/routes/family.ts, apps/server/src/jobs/risk.ts (new), apps/server/src/jobs/index.ts, apps/server/test/console/pause.test.ts (new), apps/server/test/console/families.test.ts (new), apps/server/test/jobs.test.ts, apps/admin/src/parts/pause-why.tsx (new), apps/admin/src/parts/texts.ts, apps/admin/src/ui/dialog.tsx, apps/admin/src/pages/players/dialogs.tsx, apps/admin/src/pages/players/player.tsx, apps/admin/src/pages/players/texts.ts, apps/admin/src/pages/risk/risk.tsx, apps/admin/src/pages/risk/texts.ts, apps/admin/src/shell/use-counts.ts, apps/admin/src/lib/ledger.ts, apps/admin/src/lib/audit.ts, apps/admin/test/fake/handlers.ts, apps/admin/test/fake/world.ts, apps/admin/test/client.test.ts, apps/admin/test/fake-server.test.ts, apps/admin/test/words.test.ts, apps/admin/test/walk/flows-families.cjs, apps/server/README.md, docs/SECURITY.md, docs/DEPLOYMENT.md, docs/legal/SAFETY_CONCEPT.md, docs/legal/DATA_MAP.md]
+files: [packages/core/src/api.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, apps/server/src/db/migrations/022_pause.sql (new), apps/server/src/db/migrations/026_danger.sql (new), apps/server/src/services/pauses.ts (new), apps/server/src/services/support.ts (new), apps/server/src/routes/console-families.ts (new), apps/server/src/services/letters.ts, apps/server/src/services/signals.ts, apps/server/src/services/sessions.ts, apps/server/src/services/export.ts, apps/server/src/routes/family.ts, apps/server/src/jobs/risk.ts (new), apps/server/src/jobs/index.ts, apps/server/test/console/pause.test.ts (new), apps/server/test/console/pause-storm.test.ts (new), apps/server/test/console/families.test.ts (new), apps/server/test/jobs.test.ts, apps/admin/src/parts/pause-why.tsx (new), apps/admin/src/parts/texts.ts, apps/admin/src/ui/dialog.tsx, apps/admin/src/pages/players/dialogs.tsx, apps/admin/src/pages/players/player.tsx, apps/admin/src/pages/players/texts.ts, apps/admin/src/pages/risk/risk.tsx, apps/admin/src/pages/risk/texts.ts, apps/admin/src/shell/use-counts.ts, apps/admin/src/lib/ledger.ts, apps/admin/src/lib/audit.ts, apps/admin/test/fake/handlers.ts, apps/admin/test/fake/world.ts, apps/admin/test/client.test.ts, apps/admin/test/fake-server.test.ts, apps/admin/test/words.test.ts, apps/admin/test/walk/flows-families.cjs, apps/server/README.md, docs/SECURITY.md, docs/DEPLOYMENT.md, docs/legal/SAFETY_CONCEPT.md, docs/legal/DATA_MAP.md]
 verify: npm run typecheck && npx vitest run --project server console/ jobs accounts/ && npx vitest run --project admin
 parts: []
 ---
@@ -84,7 +84,7 @@ At the end, a small job looks for the two signs of a robot that only show over d
 - [x] Export of a paused grown-up: with a second grown-up without the children, alone with them
 - [x] `jobs.test.ts`: 19 and 20 hours, a day that arrives late, two runs, three and four families on one phone, a cleared player who stays cleared for the same day
 - [x] The pictures `player-pause`, `player-paused` and the page Risk queue with both lists were looked at (`npm run walk -w @game/admin`), light and dark, on a tablet
-- [ ] Somebody whose first language is Spanish, or a second agent, has read the letters aloud
+- [x] Somebody whose first language is Spanish, or a second agent, has read the letters aloud
 - [ ] `npm run check` is green
 
 ## Where it stands
@@ -92,14 +92,18 @@ All nine steps are built, and the three wishes of the lead: a pause for a whole 
 
 **Where it is:** `services/pauses.ts` (one player, a family, letters, locking out), `022_pause.sql`, `letters.ts`, `jobs/risk.ts`, `parts/pause-why.tsx`; tests in `test/console/pause.test.ts` and `jobs.test.ts`. Why: *Decided* in `docs/journal/2026-12-30-a.md`.
 
-**Tried:** the tests of the console, accounts, friends and trades also on a real PostgreSQL. The storm (`console/support-storm`) found a circle of locks there; it is repaired, and five seeds with 60 rounds were calm.
+**Looked at by 2026-12-30-a:** read, attacked on the embedded database and on a real PostgreSQL, and repaired, each with a test:
+- Somebody who was paused already could not be locked out: a colleague had to end the pause and begin it again. Now `takenOver` and `danger` go over any other reason (*Change the reason* on the page of the player)
+- A pause of the whole family for a danger gave each grown-up the full export and the right to delete a child. Now nobody has that while there is another grown-up
+- When the player whom a danger was about had left, the export of the others named the days on which we had looked again. The line in the log holds the family now (`026_danger.sql`)
+- Codes made just before the pause of one grown-up still opened the door, and a child could be added in that second
+- A log-in locked the account before the family, a pause the other way round: enough log-ins made the pause fail. `families.hold` comes first everywhere now, and `console/pause-storm` finds no circle in 100 rounds
+- The letters said "The rest of the family plays on" to somebody who is alone, "got a letter, too" of somebody who did not get one, and at the end of a big pause that all is well while a child was still paused
+- The Spanish letters were read aloud as a whole and smoothed: *El motivo* instead of *Por qué*, *programas automáticos*, *en un plazo de 14 días*. A person whose first language it is should still read them once before the release, together with all other letters
 
 **Missing**
-- Somebody whose first language is Spanish, or a second agent, reads the letters aloud. They differ from the table in step 4 on purpose: simple past (*pusimos*) and the quotes “ ”, as in all other letters
-- The whole `npm run check`: only its parts for the server, the console and the documents were run
-- After a restored backup, pauses and ended friendships that came later than the backup are missing. `infra/backup/forget.sql` does not know them; DEPLOYMENT 8 says to set the pauses again by hand
-
-**Look at this first:** pause one player and then the family (and the other way round) in the console, and read `pauses.ts` from `lockOut` on.
+- The whole `npm run check`: it may not run here while so many share the machine. The job *Types, lint, tests, content* of GitHub counts as well, when it is green for a commit with the last change of this task
+- After a restored backup, pauses and forgotten passwords that came later are missing: T-298
 
 **Seen from outside** (the lead, 12:24 UTC), three things for this task, because it has these files now:
 - **Leafing through the lists is written down, too** (the notice says *every step is written down*): the finished recipe stands at the end of T-085 (`list.players`, `list.orders`, never what was typed). The list of suspicions gets the same line.

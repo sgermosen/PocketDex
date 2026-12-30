@@ -120,8 +120,8 @@ A store text is a promise. One wrong line can stop the review, or worse, disappo
 2. [ ] Lawyer has looked at the name, the age rating and the trader question ([T-001](../../tasks/T-001-search-and-register-the-names.md)).
 3. [ ] Texts read by one native speaker from Spain and one from Latin America.
 4. [ ] `npm run store:check -- --release` says "Everything fits."
-5. [ ] `npm run store:pictures` has made pictures, graphic and icon in `.data/store/<version>/`; the photo of a kitchen and the video are made by a person as in [PICTURES](PICTURES.md).
-       Somebody has held a real phone beside all of them.
+5. [ ] `npm run store:pictures` is green and has made pictures, graphic and icon in `.data/store/<version>/`. [PICTURES](PICTURES.md) says which file goes to which place of the consoles, and
+       how a person makes the photo of a kitchen and the video. No file is called `6-is-missing.png` any more. Somebody has held a real phone beside all of them.
 6. [ ] Products created, each with price, text and picture.
 7. [ ] Age rating and privacy forms filled in.
 8. [ ] Demo family ready ([REVIEW_NOTES](REVIEW_NOTES.md#1-prepare-the-demo-family)).
