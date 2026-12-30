@@ -35,7 +35,7 @@ describe('what a grown-up reads', () => {
       title: 'Farol Valiente',
       detail: expect.stringMatching(/^Nutria Dorada quiere hacer amistad con Farol Valiente\. .* solo si conoces/),
       other: { playerId: other.id, nickname: 'Brave Lantern', avatar },
-      createdAt: world.clock.now(),
+      createdAt: Date.UTC(2027, 2, 10, 12),
     });
     const [english] = await partner.ok('GET /v1/approvals');
     expect(english).toMatchObject({

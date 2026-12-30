@@ -368,6 +368,7 @@ export interface ApprovalInfo {
   kid: { playerId: string; nickname: string };
   title: string;
   detail: string;
+  /** Noon (UTC) of its day: the last nod to a trade may be the one of the other child. */
   createdAt: number;
   /** Who the child would like to be with. */
   other?: { playerId: string; nickname: string; avatar: AvatarLook };

@@ -96,10 +96,11 @@ library is off; no cloud backup, no open connections, not debuggable; the app st
 if not, `SKY_RADIUS` in `src/stage/look/Weather.tsx`, the walls of the attic and the ground of the globe need smaller pieces. *Done, 06:38 UTC: lines V1 and S2 of the sheet and of the table below it.*
 
 ## Where it stands
-**30 December, 08:02 UTC. Built, all ten steps.** `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 41 tests, both workflows, both smoke scripts, the page for real phones and the documents.
-**Under way:** the fourth native run, **52707348363** (commit 51c5d6a), the first one with everything in it, for both systems. It makes the models anew first.
-**Next step:** read it: green in all four jobs, a grown-up is asked twice on each phone, and the card of the question is whole on the iPhone, too. Its number goes into the journal (`2026-12-29-a.md`, *Decided, and why*), box 2 gets its tick, then `npm run check`.
-**Nobody has seen yet:** both steps in `release.yml` at work (the third rehearsal of T-173 runs them), and every line of the sheet in `apps/mobile/README.md`, which needs a hand with a phone.
+**30 December, 08:28 UTC. Built, all ten steps.** `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 41 tests, both workflows, both smoke scripts, the page for real phones and the documents.
+**Under way:** the iPhone half of the fourth native run, **52707348363** (commit 51c5d6a), the first one with everything in it. Android is green in it: a grown-up is asked after 25 and 13 seconds, and both times the whole card is there (08:27 UTC, log and pictures were read).
+**Next step:** read the iPhone (`gh api repos/sgermosen/PocketDex/actions/jobs/163123169721/logs`): green, asked twice, and the card is whole there, too. Then its number goes into the journal (`2026-12-29-a.md`, *Decided, and why*), box 2 gets its tick, and `npm run check` follows.
+**The release reads its app, too:** in the third rehearsal of T-173 (52705246393) the step has read the real app for Google Play between *Build* and *Check the signature*, and is green (08:26 UTC). **Not proven yet: the one for the App Store,** GitHub had no Mac for that job (cancelled at 08:23 UTC). It is the same command as in the native run, only with the archive for real phones and its file of entitlements. What to do on such a day stands in DEPLOYMENT, 4, way A.
+**Nobody has seen yet:** the lines of the sheet in `apps/mobile/README.md`. They need a hand with a phone.
 
 **What the native runs have shown**
 | Run | Result |

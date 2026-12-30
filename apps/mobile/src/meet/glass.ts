@@ -1,28 +1,24 @@
-import { useCallback, useState } from 'react';
-import type { LayoutChangeEvent } from 'react-native';
+import { useRef } from 'react';
+import type { Sized } from '../ui/surfaces/use-size.ts';
+import { useSize } from '../ui/surfaces/use-size.ts';
 import type { Place } from './pane.ts';
 import { placeOf } from './pane.ts';
 
 export interface Glass {
   /** null until the room is known. */
   place: Place | null;
-  onRoom(event: LayoutChangeEvent): void;
-  onWords(event: LayoutChangeEvent): void;
-  onButtons(event: LayoutChangeEvent): void;
+  room: Sized;
+  words: Sized;
+  buttons: Sized;
 }
 /** Measures the room, the words and the buttons, and knows where the pane lies between them. */
 export function useGlass(): Glass {
-  const [room, setRoom] = useState({ width: 0, height: 0 });
-  const [words, setWords] = useState(0);
-  const [buttons, setButtons] = useState(0);
-  const onRoom = useCallback(({ nativeEvent: { layout } }: LayoutChangeEvent) => {
-    setRoom({ width: layout.width, height: layout.height });
-  }, []);
+  const [free, room] = useSize();
+  const [{ height: now }, words] = useSize();
+  const [{ height: below }, buttons] = useSize();
   // a shorter sentence is no reason to move the pane under a finger
-  const onWords = useCallback(({ nativeEvent: { layout } }: LayoutChangeEvent) => {
-    setWords((old) => Math.max(old, layout.height));
-  }, []);
-  const onButtons = useCallback(({ nativeEvent: { layout } }: LayoutChangeEvent) => setButtons(layout.height), []);
-  const known = room.height > 0 && words > 0 && buttons > 0;
-  return { place: known ? placeOf(room, words, buttons) : null, onRoom, onWords, onButtons };
+  const longest = useRef(0);
+  longest.current = Math.max(longest.current, now);
+  const known = free.height > 0 && longest.current > 0 && below > 0;
+  return { place: known ? placeOf(free, longest.current, below) : null, room, words, buttons };
 }

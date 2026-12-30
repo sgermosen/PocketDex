@@ -22,6 +22,8 @@ lost.
 - **Why, as far as the code of React Native 0.88 says it:** `ShadowTree::tryCommit` (`node_modules/react-native/ReactCommon/react/renderer/mounting/ShadowTree.cpp`) lays the new views out and collects whom it has to tell. If somebody else was quicker meanwhile, for example an animation of Reanimated that moves something in every frame, it answers `Failed`, the list
   is thrown away, and everything is done again. The second time the views are laid out already (`getHasNewLayout()` is false), so nobody tells them anything. It is a race: it hits what appears while something moves, and that is every screen that glides in
 - **What it would do**, tried in the browser with nobody telling any size (see below): the stall, the wardrobe, the album and the photo spot are **empty**, both sliders of the settings stand at zero, the chosen tab has no tile and white letters on white, ribbons show no progress. Bag, species, the journey and quests without a ribbon stay whole
+- **The first step is done** (30 December, 08:30 UTC, by the soothing games): `useSize` is in `ui/surfaces/use-size.ts` and in the kit, and `src/fx` uses it (`MistVeil`, `Particles`, `PageShine`). Without its size the shy one stood in the open, with two painted eyes on
+  it. `onLayout` asks as well there, so there is only one answer
 - About 60 places in 47 files wait for `onLayout`: `grep -rn onLayout apps/mobile/src --include=*.tsx`
 
 ## Steps

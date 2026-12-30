@@ -84,6 +84,7 @@ export { Tag } from './surfaces/Tag.tsx';
 export { Trouble } from './surfaces/Trouble.tsx';
 export { useGuide } from './surfaces/use-guide.ts';
 export { both, useSamePlace } from './surfaces/use-same-place.ts';
+export { useSize } from './surfaces/use-size.ts';
 export { Countless } from './text/Countless.tsx';
 export { useCrowded } from './text/crowded.ts';
 export type { LegalTextProps } from './text/LegalText.tsx';

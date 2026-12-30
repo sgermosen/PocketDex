@@ -5,6 +5,7 @@ import type { StyleProp, ViewStyle } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import { useFrameCallback, useSharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
+import { useSize } from '../ui/surfaces/use-size.ts';
 import { useTheme } from '../ui/theme/theme.tsx';
 import type { Particle, Recipe, Stage } from './recipes.ts';
 import { CELL, cellOf, spriteSheet } from './sprites.ts';
@@ -27,21 +28,10 @@ const SMOOTH = { filter: FilterMode.Linear, mipmap: MipmapMode.Linear } as const
 
 /** One canvas, one draw call: the UI thread moves all particles of an effect at once. Never takes a touch. */
 export function Particles(props: ParticlesProps) {
-  const [box, setBox] = useState<{ width: number; height: number } | null>(null);
+  const [{ width, height }, view] = useSize();
   return (
-    <View
-      style={[StyleSheet.absoluteFill, props.style]}
-      pointerEvents="none"
-      aria-hidden
-      onLayout={({ nativeEvent: { layout } }) =>
-        setBox((old) =>
-          old && old.width === layout.width && old.height === layout.height
-            ? old
-            : { width: layout.width, height: layout.height },
-        )
-      }
-    >
-      {box && box.width > 0 && box.height > 0 ? <Field {...props} width={box.width} height={box.height} /> : null}
+    <View {...view} style={[StyleSheet.absoluteFill, props.style]} pointerEvents="none" aria-hidden>
+      {width > 0 && height > 0 ? <Field {...props} width={width} height={height} /> : null}
     </View>
   );
 }

@@ -8,7 +8,7 @@
 import type { ApprovalInfo, ApprovalKind } from '@game/core';
 import type { Queryable, Tx } from '../db/index.ts';
 import { refuse } from '../http/errors.ts';
-import { utcDay } from '../lib/clock.ts';
+import { noonOf, utcDay } from '../lib/clock.ts';
 import { newId } from '../lib/ids.ts';
 import { approvalMail } from '../mail/index.ts';
 import type { MailLanguage } from '../mail/texts.ts';
@@ -136,7 +136,7 @@ export class Approvals {
     for (const { created_at, nickname, ...question } of questions) {
       const { id, kind, kidId } = question;
       const words = await this.desks.get(kind)?.describe(db, question, mailLanguage(reader?.locale));
-      if (words) infos.push({ id, kind, kid: { playerId: kidId, nickname }, ...words, createdAt: created_at });
+      if (words) infos.push({ id, kind, kid: { playerId: kidId, nickname }, ...words, createdAt: noonOf(created_at) });
     }
     return infos;
   }
@@ -180,7 +180,10 @@ export class Approvals {
 
   // ---------------------------------------------------------------- export
 
-  /** Every question about this child, and what a grown-up has said. */
+  /**
+   * Every question about this child, and what a grown-up has said. The last nod to a trade may be the one of the other
+   * child, and so only the day of such a question is told. For a friendship nobody but the own child has done something.
+   */
   async stored(db: Queryable, playerId: string): Promise<unknown[]> {
     const rows = await db.query<{
       kind: ApprovalKind;
@@ -195,7 +198,7 @@ export class Approvals {
     );
     return rows.map((r) => ({
       kind: r.kind,
-      askedAt: iso(r.created_at),
+      ...(r.kind === 'trade' ? { askedOn: utcDay(r.created_at) } : { askedAt: iso(r.created_at) }),
       answer: r.answer === null ? null : r.answer ? 'yes' : 'no',
       answeredAt: iso(r.answered_at),
       answeredBy: r.answered_by,

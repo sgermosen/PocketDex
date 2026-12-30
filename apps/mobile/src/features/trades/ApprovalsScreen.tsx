@@ -10,6 +10,7 @@ import {
   colours,
   DURATION,
   EmptyState,
+  FirstMoments,
   KeeperMedallion,
   Loading,
   Page,
@@ -45,31 +46,35 @@ export function ApprovalsScreen() {
     said === 'gone' ? t('approvals.answered') : t(said === 'yes' ? 'approvals.saidYes' : 'approvals.saidNo', { kid });
 
   return (
-    <Page
-      title={t('parents.door.questions.title')}
-      icon="approvals"
-      ground="paper"
-      onBack={nav.back}
-      testID="questions"
-    >
-      {problem ? <Trouble error={problem} again={look} /> : null}
-      {cards.map(({ question, said }) => (
-        <Animated.View key={question.id} entering={FadeIn.duration(DURATION.normal)} layout={GLIDE}>
-          {said ? (
-            <Settled question={question} said={said} text={lineFor(said, t.nickname(question.kid.nickname))} />
-          ) : (
-            <Question question={question} onSaid={(said) => settle(question, said)} />
-          )}
-        </Animated.View>
-      ))}
-      {cards.length || problem ? null : role === 'kid' ? (
-        <EmptyState large icon="phone" title={t('approvals.onPhone')} />
-      ) : looked ? (
-        <EmptyState large icon="approvals" title={t('approvals.nobody')} text={t('approvals.nobodyText')} />
-      ) : (
-        <Loading />
-      )}
-    </Page>
+    <>
+      <Page
+        title={t('parents.door.questions.title')}
+        icon="approvals"
+        ground="paper"
+        onBack={nav.back}
+        testID="questions"
+      >
+        {problem ? <Trouble error={problem} again={look} /> : null}
+        {cards.map(({ question, said }) => (
+          <Animated.View key={question.id} entering={FadeIn.duration(DURATION.normal)} layout={GLIDE}>
+            {said ? (
+              <Settled question={question} said={said} text={lineFor(said, t.nickname(question.kid.nickname))} />
+            ) : (
+              <Question question={question} onSaid={(said) => settle(question, said)} />
+            )}
+          </Animated.View>
+        ))}
+        {cards.length || problem ? null : role === 'kid' ? (
+          <EmptyState large icon="phone" title={t('approvals.onPhone')} />
+        ) : looked ? (
+          <EmptyState large icon="approvals" title={t('approvals.nobody')} text={t('approvals.nobodyText')} />
+        ) : (
+          <Loading />
+        )}
+      </Page>
+      {/* an answered question gets lower, and the buttons of the next one come up below the same finger */}
+      <FirstMoments key={`${cards.filter(({ said }) => said).length} ${problem === null}`} />
+    </>
   );
 }
 

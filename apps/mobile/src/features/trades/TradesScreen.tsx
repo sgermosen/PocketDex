@@ -4,7 +4,7 @@ import type { Screens } from '../../contracts/nav.ts';
 import { nav } from '../../nav/index.ts';
 import { useSession } from '../../state/index.ts';
 import { peopleOf, useFriends } from '../../state/people.ts';
-import { EmptyState, Loading, Page, Trouble, useText } from '../../ui/index.ts';
+import { EmptyState, FirstMoments, Loading, Page, Trouble, useText } from '../../ui/index.ts';
 import { BeginTrade } from './BeginTrade.tsx';
 import { ChooseFriend } from './ChooseFriend.tsx';
 import { refusal } from './refusal.ts';
@@ -72,62 +72,71 @@ function Tables({ me, first }: { me: string; first: string | null }) {
   // the answer of the server may come when this player looks at something else already
   const close = (id: string): void => setPlace((now) => ('id' in now && now.id === id ? { at: 'list' } : now));
   const trade = value.find(({ id }) => id === open);
-  if (trade && place.at === 'answer' && myTurn(trade, me) === 'answer') {
-    const { playerId, nickname } = sidesOf(trade, me).other;
-    const name = t.nickname(nickname);
+  const page = () => {
+    if (trade && place.at === 'answer' && myTurn(trade, me) === 'answer') {
+      const { playerId, nickname } = sidesOf(trade, me).other;
+      const name = t.nickname(nickname);
+      return (
+        <ChooseFriend
+          name={name}
+          face={faces.get(playerId) ?? DEFAULT_AVATAR}
+          away={away}
+          onShow={(uid) =>
+            trading.answer(trade.id, uid).then(
+              () => null,
+              (problem) => refusal(t, problem, name),
+            )
+          }
+          onBack={() => setPlace({ at: 'table', id: trade.id })}
+        />
+      );
+    }
+    if (trade)
+      return (
+        <TradeTable
+          key={trade.id}
+          trade={trade}
+          me={me}
+          kids={kids}
+          face={faces.get(sidesOf(trade, me).other.playerId) ?? null}
+          onChoose={() => setPlace({ at: 'answer', id: trade.id })}
+          onBack={() => close(trade.id)}
+        />
+      );
+    if (place.at === 'new')
+      return (
+        <BeginTrade
+          me={me}
+          away={away}
+          onBack={() => (value.length ? toList() : nav.back())}
+          onBegun={({ id }) => setPlace((now) => (now.at === 'new' ? { at: 'table', id } : now))}
+        />
+      );
+    if (value.length)
+      return (
+        <TradeList
+          me={me}
+          kids={kids}
+          trades={value}
+          faces={faces}
+          state={state}
+          error={error}
+          again={again}
+          onOpen={(id) => setPlace({ at: 'table', id })}
+          onBegin={() => setPlace({ at: 'new' })}
+        />
+      );
     return (
-      <ChooseFriend
-        name={name}
-        face={faces.get(playerId) ?? DEFAULT_AVATAR}
-        away={away}
-        onShow={(uid) =>
-          trading.answer(trade.id, uid).then(
-            () => null,
-            (problem) => refusal(t, problem, name),
-          )
-        }
-        onBack={() => setPlace({ at: 'table', id: trade.id })}
-      />
+      <Page title={t('trade.title')} icon="trade" ground="paper" onBack={nav.back}>
+        {state === 'problem' ? <Trouble error={error} again={again} /> : <Loading />}
+      </Page>
     );
-  }
-  if (trade)
-    return (
-      <TradeTable
-        key={trade.id}
-        trade={trade}
-        me={me}
-        kids={kids}
-        face={faces.get(sidesOf(trade, me).other.playerId) ?? null}
-        onChoose={() => setPlace({ at: 'answer', id: trade.id })}
-        onBack={() => close(trade.id)}
-      />
-    );
-  if (place.at === 'new')
-    return (
-      <BeginTrade
-        me={me}
-        away={away}
-        onBack={() => (value.length ? toList() : nav.back())}
-        onBegun={({ id }) => setPlace((now) => (now.at === 'new' ? { at: 'table', id } : now))}
-      />
-    );
-  if (value.length)
-    return (
-      <TradeList
-        me={me}
-        kids={kids}
-        trades={value}
-        faces={faces}
-        state={state}
-        error={error}
-        again={again}
-        onOpen={(id) => setPlace({ at: 'table', id })}
-        onBegin={() => setPlace({ at: 'new' })}
-      />
-    );
+  };
   return (
-    <Page title={t('trade.title')} icon="trade" ground="paper" onBack={nav.back}>
-      {state === 'problem' ? <Trouble error={error} again={again} /> : <Loading />}
-    </Page>
+    <>
+      {page()}
+      {/* the pages of this screen take each other's place: "Not this time" lies where "Show it" was */}
+      <FirstMoments key={`${place.at} ${open} ${trade && myTurn(trade, me, kids)}`} />
+    </>
   );
 }

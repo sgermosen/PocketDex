@@ -464,6 +464,26 @@ test('the light wakes up for every hand', async ({ game }) => {
   await expect(part(game, 'welcome-next')).toBeVisible();
 });
 
+test('a phone that never tells how large something is shows what to do all the same, and the ribbon can be tied', async ({
+  game,
+}) => {
+  test.setTimeout(120_000);
+  // an Android phone loses this when an animation moves something in the same moment
+  await game.page.addInitScript(() => {
+    ResizeObserver.prototype.observe = () => undefined;
+  });
+  await game.open({ as: 'new' });
+  await expect(game.text('Wake the light')).toBeVisible({ timeout: 8_000 });
+  await game.do((g) => {
+    g.stores.game.getState().startGuest({ ageBand: 'kid' });
+    g.run({ type: 'flag', key: 'ui:welcome', value: 5 });
+    g.nav.reset('welcome');
+  });
+  await choose(game, 'plumpo');
+  await comfort(game, 'plumpo');
+  await tie(game, 'plumpo');
+});
+
 test('with big buttons, calm motion and the left hand, on the smallest phone', async ({ game }) => {
   test.setTimeout(150_000);
   await game.open({ as: 'new', size: 'small' });
@@ -506,12 +526,23 @@ async function nothingIsLost(game: Game, where: string): Promise<void> {
     expect(lost, `${where}, ${locale}`).toEqual([]);
   }
 }
-test('with letters a third larger the smallest phone still has room for the two texts of the grown-ups', async ({
+/** Nobody can say how somebody feels who is hidden behind the question. */
+const friendIsSeen = async (game: Game): Promise<void> => {
+  await expect(part(game, 'feeling-question')).toBeVisible();
+  expect((await part(game, 'meeting-friend').boundingBox())!.height).toBeGreaterThan(110);
+};
+test('with letters a third larger the smallest phone still has room for the two texts of the grown-ups, and for the friend', async ({
   game,
 }) => {
   await game.open({ as: 'new', size: 'small', letters: 1.3 });
   await wake(game);
   await nothingIsLost(game, 'who plays');
+  await become(game, 'kid');
+  await listen(game);
+  await choose(game, 'snoozle');
+  await friendIsSeen(game);
+  await nothingIsLost(game, 'how does it feel');
+  await friendIsSeen(game);
 });
 
 test('with the largest letters on the smallest phone every answer can be reached, and the friend is still to be seen', async ({
@@ -531,8 +562,7 @@ test('with the largest letters on the smallest phone every answer can be reached
   await part(game, 'friends-come').click();
   await expect(part(game, 'feeling-question')).toBeVisible();
   await nothingIsLost(game, 'how does it feel');
-  // nobody can say how somebody feels who is hidden behind the question
-  expect((await part(game, 'meeting-friend').boundingBox())!.height).toBeGreaterThan(110);
+  await friendIsSeen(game);
   await comfort(game, 'snoozle');
   await tie(game, 'snoozle');
   await game.page.waitForTimeout(1_500);

@@ -22,6 +22,7 @@ import {
   say,
   TOUCH,
   useCrowded,
+  useSize,
   useText,
   useTheme,
 } from '../../ui/index.ts';
@@ -59,8 +60,7 @@ export function TheKeeper({ draft, onChange, onDone, onFoot }: TheKeeperProps) {
   const stage = useStageApi();
   /** Counts what the dice have done, so that the drawing can jump. */
   const [rolls, setRolls] = useState(0);
-  /** Free height for the drawing. */
-  const [room, setRoom] = useState(0);
+  const [{ height: room }, free] = useSize();
 
   const move = (clip: 'wave' | 'happy'): void => {
     if (!calm) stage.cue({ cue: 'clip', key: 'keeper', clip });
@@ -154,11 +154,7 @@ export function TheKeeper({ draft, onChange, onDone, onFoot }: TheKeeperProps) {
         )
       }
     >
-      <View
-        style={styles.free}
-        pointerEvents="box-none"
-        onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout.height)}
-      >
+      <View {...free} style={styles.free} pointerEvents="box-none">
         <Stands size={size} onFoot={onFoot} />
         {crowded ? null : (
           <View style={[styles.column, leftHanded && styles.mirrored]} pointerEvents="box-none">

@@ -1,9 +1,8 @@
 /** A trade as it stands in the database (migrations/012_trades.sql), and what the two at the table see of it. */
 import type { OfferedCreature, SpeciesId, TradeInfo } from '@game/core';
-import { clockOfDay } from '@game/core';
 import type { Queryable, Tx } from '../db/index.ts';
 import { json } from '../db/index.ts';
-import { utcDay } from '../lib/clock.ts';
+import { noonOf } from '../lib/clock.ts';
 
 export type Side = 'from' | 'to';
 export const OTHER = { from: 'to', to: 'from' } as const satisfies Record<Side, Side>;
@@ -69,8 +68,6 @@ export const sideOf = ({ from, to }: Trade, playerId: string): Side | null =>
 export const isOver = ({ endedAt, expiresAt }: Trade, now: number): boolean => endedAt !== null || expiresAt <= now;
 export const statusOf = (trade: Trade, now: number): TradeInfo['status'] =>
   trade.endedAt === null && isOver(trade, now) ? 'expired' : trade.status;
-
-const noonOf = (at: number): number => clockOfDay(utcDay(at)).now;
 
 /** Made from the row alone. The state of the other player holds pet names and exact times. */
 export function tradeInfo(trade: Trade, nicknames: Record<Side, string>, now: number): TradeInfo {

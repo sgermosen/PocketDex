@@ -1,6 +1,7 @@
 # Builds the real iOS and Android apps, reads in them what the stores will read, starts them once and keeps pictures as proof.
 # No accounts needed: the Android package is signed with a debug key and the iOS build is for the simulator. Store builds: docs/DEPLOYMENT.md.
 # Runs on the default branch, by hand, or when the message of one of the pushed commits contains [native].
+# An iPhone that is "cancelled" without a log had no Mac, nothing is wrong with it: docs/DEPLOYMENT.md, 4, way A.
 name: Native apps
 on:
   push:

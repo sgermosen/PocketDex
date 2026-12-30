@@ -1,11 +1,12 @@
 import { Canvas, Fill, Shader, Skia } from '@shopify/react-native-skia';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import type { SharedValue } from 'react-native-reanimated';
 import { useDerivedValue, useFrameCallback, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
+import { useSize } from '../ui/surfaces/use-size.ts';
 import { toRgb } from '../ui/theme/colour-math.ts';
 import { useTheme } from '../ui/theme/theme.tsx';
 
@@ -97,7 +98,7 @@ const colourOf = (hex: string): [number, number, number] => toRgb(hex).map((v) =
 /** Animated fog over the 3D picture. */
 export function MistVeil({ amount, wipe = false, reach = 92, onWipe, tint = SILVER, style }: MistVeilProps) {
   const { calm } = useTheme();
-  const [box, setBox] = useState({ width: 0, height: 0 });
+  const [box, view] = useSize();
   const size = useMemo(() => ({ width: Math.ceil(box.width / COARSE), height: Math.ceil(box.height / COARSE) }), [box]);
   const own = useSharedValue(typeof amount === 'number' ? amount : 0);
   useEffect(() => {
@@ -163,10 +164,10 @@ export function MistVeil({ amount, wipe = false, reach = 92, onWipe, tint = SILV
 
   const veil = (
     <View
+      {...view}
       style={[StyleSheet.absoluteFill, styles.box, style]}
       pointerEvents={wipe ? 'auto' : 'none'}
       aria-hidden
-      onLayout={({ nativeEvent: { layout } }) => setBox({ width: layout.width, height: layout.height })}
     >
       {effect && size.width > 0 ? (
         <View
