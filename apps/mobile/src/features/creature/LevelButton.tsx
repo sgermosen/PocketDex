@@ -1,7 +1,7 @@
 import { levelCost } from '@game/core';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { IconName } from '../../ui/index.ts';
-import { colours, Icon, SPACE, Toy, TOUCH, TOUCH_BIG, useText, useTheme, vinyl, Words } from '../../ui/index.ts';
+import { colours, Icon, SPACE, TOUCH, TOUCH_BIG, Toy, useText, useTheme, vinyl, Words } from '../../ui/index.ts';
 
 export interface LevelButtonProps {
   /** The level that it has now. */
@@ -78,7 +78,13 @@ function Price({ icon, amount, small }: { icon: IconName; amount: string; small:
   );
 }
 
-const PAPER = { ...vinyl(colours.paper), light: '#ffffff', shade: colours.paperDeep, lip: colours.paperEdge, rim: '#b08a55' };
+const PAPER = {
+  ...vinyl(colours.paper),
+  light: '#ffffff',
+  shade: colours.paperDeep,
+  lip: colours.paperEdge,
+  rim: '#b08a55',
+};
 
 const styles = StyleSheet.create({
   wide: { flex: 1 },
