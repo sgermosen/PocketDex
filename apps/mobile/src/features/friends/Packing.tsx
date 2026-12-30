@@ -14,6 +14,7 @@ import {
   SPACE,
   Speaker,
   say,
+  TOUCH,
   useText,
   useTheme,
   Words,
@@ -23,10 +24,16 @@ import { treatsOf } from './gifts.ts';
 /** Four side by side on every phone, and larger ones on a tablet. */
 const ACROSS = 4;
 const GAP = 8;
+/** What title, box, word and button need above and below the pictures. */
+const AROUND = 430;
+/** On a low phone they get smaller, so that all twelve are seen at once: nobody chooses what lies below the edge. */
 function usePlace(): number {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const { bigButtons } = useTheme();
   const room = Math.min(READING_WIDTH, width - 2 * SPACE.normal);
-  return Math.floor((room - (ACROSS - 1) * GAP) / ACROSS);
+  const wide = Math.floor((room - (ACROSS - 1) * GAP) / ACROSS);
+  const high = Math.floor((height - AROUND) / (EMOTES.length / ACROSS));
+  return bigButtons ? wide : Math.min(wide, Math.max(TOUCH, high));
 }
 
 /** All that can be said: there is no chat. Every picture has its own voice. */

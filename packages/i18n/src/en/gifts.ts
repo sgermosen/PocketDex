@@ -10,7 +10,7 @@ export const gifts = {
   again: 'Once more!',
   /** The button for big buttons and screen readers. */
   shakeButton: 'Shake',
-  bag: '{treat}: into your bag',
+  bag: '{treat}: into\u00a0your\u00a0bag',
   lovely: 'Lovely!',
   give: 'Give something',
 

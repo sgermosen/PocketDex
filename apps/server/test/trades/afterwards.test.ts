@@ -1,5 +1,5 @@
 /** What becomes of a trade: the end by itself, the last trace after 90 days, the export, and somebody who leaves. */
-import { BALANCE, DAY } from '@game/core';
+import { BALANCE, DAY, HOUR } from '@game/core';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { removeExpired, removeOld } from '../../src/jobs/cleaning.ts';
 import { confirmAddress, noticesOf, questionsOf, sign } from '../friends/support.ts';
@@ -40,7 +40,8 @@ it('what is out of time is written down in silence, and nobody is asked any more
   await sign(world, ada);
   world.clock.advance(DAY);
   const [young, waiting] = [await shown(world, ben, ada), await nodded(world, ben, ada)];
-  world.clock.advance((tradeDays - 1) * DAY);
+  // the job comes three hours late, and the time ran out when it ran out
+  world.clock.advance((tradeDays - 1) * DAY + 3 * HOUR);
   const before = await seen(old.id, ada, ben);
   expect(before.status).toBe('expired');
 

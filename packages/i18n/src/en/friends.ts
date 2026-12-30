@@ -59,7 +59,7 @@ export const friends = {
     end: 'End the friendship',
     ask: 'End the friendship with {name}?',
     /** Whoever wants to get rid of somebody must not be afraid of an answer. */
-    text: 'Nobody gets a message. You can start again whenever both want\u00a0to.',
+    text: 'Nobody gets a message. You can start again whenever both\u00a0want\u00a0to.',
     yes: 'End it',
     no: 'Stay friends',
     ended: 'The friendship has ended.',

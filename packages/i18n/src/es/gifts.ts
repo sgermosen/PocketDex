@@ -9,7 +9,7 @@ export const gifts = {
   shake: '¡Sacúdelo!',
   again: '¡Otra vez!',
   shakeButton: 'Sacudir',
-  bag: '{treat}: a tu bolsa',
+  bag: '{treat}: a\u00a0tu\u00a0bolsa',
   lovely: '¡Qué lindo!',
   give: 'Regalar algo',
 

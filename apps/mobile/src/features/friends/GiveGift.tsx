@@ -89,6 +89,8 @@ export function GiveGift(props: GiveGiftProps) {
 
 type Leaf = 'whom' | 'picture' | 'treat';
 const TYING_MS = 750;
+/** Holds its line open, so that nothing jumps under a finger. A common space alone has no height in a browser. */
+const NO_WORD_YET = '\u00a0';
 
 function Pages({
   me,
@@ -198,7 +200,10 @@ function Pages({
     );
   }
 
-  const size = Math.round(isLarge(width) ? Math.min(240, height * 0.21) : Math.max(92, Math.min(170, height * 0.16)));
+  // on a low phone the box leaves its room to what can be chosen
+  const size = Math.round(
+    isLarge(width) ? Math.min(240, height * 0.21) : Math.max(72, Math.min(170, height * 0.28 - 87)),
+  );
   const said = enough && leaf === 'whom' ? t('gifts.enough', { count: limitPerDay }) : note;
   return (
     <Page
@@ -244,17 +249,16 @@ function Pages({
           closed={sending}
           size={size}
         />
-        {/* its line is there from the beginning, so nothing jumps under a finger */}
         <Words kind="heading" align="center" lines={1} style={styles.word}>
           {leaf === 'whom'
             ? person
               ? t.nickname(person.nickname)
-              : ' '
+              : NO_WORD_YET
             : leaf === 'picture'
               ? emote
                 ? t(`common.emote.${emote}`)
-                : ' '
-              : (treat?.name ?? ' ')}
+                : NO_WORD_YET
+              : (treat?.name ?? NO_WORD_YET)}
         </Words>
       </View>
       {leaf === 'whom' ? (

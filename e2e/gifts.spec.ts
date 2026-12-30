@@ -78,7 +78,7 @@ test('a parcel is packed on one phone and shaken open on the other', async ({ ga
   await shake(kid);
   await expect(at(kid, 'lovely')).toBeVisible();
   await expect(kid.text('A big hug')).toBeVisible();
-  await expect(kid.text(/into your bag$/)).toBeVisible();
+  await expect(kid.text(/into\syour\sbag$/)).toBeVisible();
   expect(await heard(kid)).toEqual(expect.arrayContaining(['gift', 'emote-hug']));
   await kid.picture('open', all);
   await at(kid, 'lovely').click();
