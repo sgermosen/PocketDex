@@ -306,7 +306,7 @@ function Friend({ creature, species }: { creature: Creature; species: Species })
                     label={t('creature.glow.go')}
                     icon={twoThumbs ? 'thumbs' : 'glow-up'}
                     size={low ? 'normal' : 'big'}
-                    lines={low ? 1 : 2}
+                    lines={1}
                     colour={species.tint[1]}
                     onPress={() => nav.push('glowUp', { uid })}
                     style={styles.great}

@@ -89,11 +89,13 @@ says so in one kind sentence and stays inside.
 - [ ] `npm run check` is green
 
 ## Where it stands
-Built, and looked at by a second pair of eyes. The last run of the whole `e2e/bag.spec.ts` after the repairs is under way.
+Finished and looked at by a second pair of eyes. **Only one box is open, and nothing in the bag holds it up:** `npm run check` is red because of two tests that name files of other tasks (30 December, 05:26 UTC):
+`rules.test.ts` → `creature/CreatureScreen.tsx` (T-041) and `wardrobe/WardrobeScreen.tsx` (T-045) read the time of the phone; `check-privacy.test.ts` → `festival/FestivalScreen.tsx` and `festival/use-fetching.ts` (T-053) call the network
+without `services.net`. **The very next step:** when these are green, run `npm run check`, tick the box, `node tools/tasks.mjs done T-044`. The last whole run of `e2e/bag.spec.ts`: 16 of 17 green, and the one with the key alone afterwards, because a note lay on the close button in its picture and the test did not wait for it (T-183).
 
-- **Looked at by 2026-12-30-a:** played as a small child who drums, a child in a hurry, a grandmother with large letters, a screen reader, the left hand, and a Spanish family without network. Repaired, each with a test:
+- **Looked at by 2026-12-30-a:** played as a small child who drums (also 240 touches anywhere: four things used, none by a plate), a grandmother with large letters, the left hand, and a Spanish family without network; names and order for a screen reader were read as a list. Repaired, the first four with a test, the last two only seen:
   - three helpers and more hid all pockets of a small phone: now they are one row of badges
-  - with the largest letters on a small phone no pocket was left: now one text instead of two
+  - with the largest letters on a small phone no pocket was left: now one text instead of two. The browser does not know the letter size of a phone, so the test uses a lower window instead: look at it on a real phone
   - a full bag that is opened for one thing (poster of a festival) scrolls to its plate
   - with "read aloud" the bag was silent until the first touch, and so were the visitors: now both speak, and a touch on the thing, on the reason or on a helper says it again, for everybody
   - the number lay on the spool of the lantern ribbon: it stands beside it, on a small phone the ribbon is enough
@@ -102,5 +104,6 @@ Built, and looked at by a second pair of eyes. The last run of the whole `e2e/ba
   ten reasons to wait, the empty bag.
 - **Other than in the task:** the free ride is called "a present", because the word list refuses "of the week". The count is in the corner only when there is more than one. On narrow phones the visitors lie below each other. All reasons are in the journal.
 - **In `fx/reactions.ts`:** `chime` says nothing while the bag is open (`unless(s, 'bag', ...)`), because the note lay on the close button and the bag says it itself.
-- **`e2e -- bag` takes long** as a whole file: use `-g` while you build.
+- **`e2e -- bag`** needs five minutes here when the computer is free, and about fifteen on a machine of GitHub.
+- **Notes on the close button** of a full bag on a small phone are a matter of the shell: T-183.
 - **Only in the browser until now:** the real letters of a phone and its screen reader are part of T-005 and T-261.

@@ -385,7 +385,8 @@ buttons with it), and `Painted` with `usePainted` and `Middle` for phones withou
 ## 10. Letters, colours, distances
 
 - `kind` of `Words`: `display` 38 (one word on a celebration), `title` 26, `heading` 21, `body` 17, `strong` 17, `label` 15 (captions), `button` 20, `number` 19, `story` 20. They grow with the text size of the phone, body up to
-  1.7 times: **never give a fixed height to something with words in it**. One line: `lines={1}`, it shrinks a little before it is cut.
+  1.7 times: **never give a fixed height to something with words in it**. One line: `lines={1}`, it shrinks a little before it is cut, and may give back everything that it
+  has grown. Beside a picture or a button large letters leave a column that is too narrow for a long word: `useWindowDimensions().fontScale` tells how large they are, and then the words go below. A browser follows `__game.letters(2)`.
 - `colours.paper`, `.ink`, `.inkSoft`, `.honey`...; `ELEMENT_COLOURS[element].main`, `MOOD_COLOURS[mood]`, `RARITY_COLOURS[rarity]`, `realmColours(realm.theme)`. `useTheme().accent` is the colour of the globe as a toy.
   `vinyl(hex)` makes `{ face, light, shade, lip, rim, on }` of any colour, and `on` can always be read on `face`. Ink on the 3D picture cannot: put a `Card` under it.
 - `SPACE` hair 2, tiny 4, small 8, medium 12, normal 16, large 24, huge 32, giant 48. `ROUND` small 10, medium 16, large 24, huge 32, full. `SHADOW.low toy high float pressedIn` for `boxShadow`. `TOUCH` 56, `TOUCH_BIG` 72.
@@ -401,6 +402,7 @@ buttons with it), and `Painted` with `usePainted` and `Middle` for phones withou
 - Something important changes by itself: `AccessibilityInfo.announceForAccessibility(text)` in the handler; `accessibilityLiveRegion="polite"` alone works only on Android. `toast` does it by itself.
 - Screen readers start at the title of `Page` and `OnStage`; without one give your first words `ref={useRoom().heading}`.
 - Never colour alone, never sound alone. A child who cannot read finishes every flow: picture first, then the word.
+- Children touch everything twice. `<FirstMoments />` catches the second touch on whatever has just come up; a new button on the same page must not come to lie where the old one was.
 
 ## 12. Words
 
@@ -458,7 +460,7 @@ test('something from the bag is used', async ({ game }) => {
 
 | `game.` | Does |
 |---|---|
-| `open({ as, age, at, size, stage })` | A new phone each time, also twice in one test. `as` 'guest' (default, knows the introduction) or 'new'. `age` 'adult' (default), 'tween', 'kid', 'little'. `at` '2026-05-30T15:00' (default). `stage: true` = with the 3D picture, ten seconds per scene: only for pictures that people judge |
+| `open({ as, age, at, size, stage, letters })` | A new phone each time, also twice in one test. `as` 'guest' (default, knows the introduction) or 'new'. `age` 'adult' (default), 'tween', 'kid', 'little'. `at` '2026-05-30T15:00' (default). `stage: true` = with the 3D picture, ten seconds per scene: only for pictures that people judge |
 | `do((g, data) => ..., data)` | Runs inside the app, `g` is `__game` (section 16). The function travels as text: no imports, no variables from outside, only plain `data` |
 | `tap(name)`, `hold([names], ms)` | Touches what a screen reader would call like this, `hold` with one finger for each name at the same time |
 | `control(name)`, `text(words)`, `page` | Playwright locators for the same names and for words, and its page |
@@ -486,6 +488,10 @@ A ribbon on the glass, from `e2e/support/meet.ts`: `await drawRibbon(game, 'wave
 A soothing game, from `e2e/support/games.ts`. A busy computer draws slowly, so time stands still after `await holdTime(game)` and passes only when you say so: `await pass(game, 1.5)`. A hand then plays any of the eight games and
 stops where a picture is worth it: `for await (const moment of play(game, { spec })) await game.picture(moment)`.
 
+**Your screen as other people.** Add its line to `WAYS` in `e2e/support/everybody.ts`: parameters, and what has to be true before it opens. Without it nothing compiles. Then `npm run e2e -- everybody -g "bag"` opens it with large letters on a small phone
+(both languages), in calm mode (the switch, and the wish of the phone), with one hand and big buttons, without colours, with a finger that touches everything twice, and on a phone that is folded meanwhile. Pictures: `.shots/everybody/<person>.bag.png`.
+`ears-en.bag.txt` is what a screen reader says, line by line. Read it aloud: do I know where I am, what I can do, and what has just happened? `npm run e2e -- everybody -g "ears only"` shows one of these people on all screens.
+
 ## 16. Everything `__game` can do
 
 Source with comments: `apps/mobile/src/debug/controls.ts`. In the console of `npm run dev`, and as `g` in tests. Those with a star answer later: `await` them.
@@ -495,9 +501,9 @@ Source with comments: `apps/mobile/src/debug/controls.ts`. In the console of `np
 | Walk | `walk(metres, heading?, { speed?, live? }?)`* counts only after `run({ type: 'outing.start', together: true })` and `await move('steps')` · `stroll(metres, heading?)`* · `strollTo(x, y)`* · `stop()` · `turn(heading)` · `move('steps' \| 'gps' \| 'stroll')`* · `place(radiusM?)`* puts the globe into an invented town |
 | Time | `time()` · `setTime('16:30')` or `setTime('2026-10-31T17:00')`* · `passTime(ms)`* playing time · `festival(id)`* jumps to its first day |
 | Friends | `call(speciesId, details?)` puts somebody in front of the player and returns the id for `purify.start` · `befriend(speciesId, details?)` plays the whole encounter, needs a walk · `well()` a little wishing well beside the player. Guests only |
-| Phone | `offline(on)` · `permit('steps' \| 'location' \| 'camera' \| 'notes', permission, answer?)` · `scan(text, timeoutMs?)`* holds a code in front of the camera · `keyboard(points)` opens a keyboard of this height, 0 closes it: touch a field first · `link(url)` a link that the camera of the phone has read · `room({ support, phone, floor, table, light, sight })` what the camera finds in the pretend room: `support: 'full'` makes this a phone with a real room, `phone: 'android'` one that needs Google's service · `diary()` {sounds music haptics notes shared saved opened awake} · `save()`* |
+| Phone | `offline(on)` · `permit('steps' \| 'location' \| 'camera' \| 'notes', permission, answer?)` · `scan(text, timeoutMs?)`* holds a code in front of the camera · `keyboard(points)` opens a keyboard of this height, 0 closes it: touch a field first · `letters(times)` the text size of the phone, 2 = the largest one of most phones · `link(url)` a link that the camera of the phone has read · `room({ support, phone, floor, table, light, sight })` what the camera finds in the pretend room: `support: 'full'` makes this a phone with a real room, `phone: 'android'` one that needs Google's service · `diary()` {sounds music haptics notes shared saved opened awake} · `save()`* |
 | Grown-up | `grownUp('ask' \| 'yes' \| 'no')` what the question answers · `ask(reason)`* · `question()` · `parent(open)` opens the area without a question · `pay('approve' \| 'decline' \| 'cancel' \| 'later' \| null)` · `agreeLater()`* |
-| Game | `ready()` · `guest(profile?)` · `run(command, { parent? }?)` · `give(grants)` guests only · `sandbox(on)` no caps and no quiet hours · `state()` {phase sync player time online device session world screen stageReady} |
+| Game | `ready()` · `screens()` every screen that is built, with its `grownUp` · `guest(profile?)` · `run(command, { parent? }?)` · `give(grants)` guests only · `sandbox(on)` no caps and no quiet hours · `state()` {phase sync player time online device session world screen stageReady} |
 | Look | `nav.push(...)`, `nav.reset(...)`, `nav.back()`, `nav.current` · `scene(scene \| null, covers?)` shows a 3D scene without its screen · `cue(cue)` · `stage(timeoutMs?, whole?)`* waits for the picture, `true` also for the last file and until the camera stands still, `1.5` so many seconds of the stage longer, until everybody has begun to do something · `awaited()` names the files that are not there yet · `touchables()` what a finger can touch in the picture now and where on the screen, for `page.mouse.click(x, y)` · `touched()` what the picture has told about touches · `quality(level)` · `weather(air \| null)` |
 | The rest | `stores.game device session world party payments` · `services` |
 

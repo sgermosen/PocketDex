@@ -91,7 +91,8 @@ there is always one kind thing to do and nothing that has to be done.
 - Screen readers heard "?" 86 times below every seed, and "Back to the garden" twice. A garden without any friend was an empty sky; it says now who will live there.
 - Phones without the 3D picture have a painted garden (`Meadow.tsx`): grass, fence, lamps that shine in the evening, stars. The number of seeds is a badge as in the bag.
 
-**Missing:** one whole `npm run check`, by whoever may run it. Its parts are green: types, biome on these files, the tests of the garden and of all texts. In the tests of the app only `rules.test.ts` was red, for `WardrobeScreen.tsx` (T-045).
+**Missing:** one whole `npm run check`, by whoever may run it: nothing else stands between this task and `done`. Its parts for these files are green: types, biome, the tests of the garden and of all texts. In the tests of the app only files of
+others were red at that moment: `rules.test.ts` for `CreatureScreen.tsx` (T-041), `WardrobeScreen.tsx` (T-045) and `festival/Headline.tsx` (T-053), `check-privacy.test.ts` for `features/festival` (T-053).
 
 **Weak spots:**
 - On phones of 568 points the moment of a newcomer can be a line longer than its card and scrolls (*Grandoze* in English), as `frameOf` in `stage/on-stage.ts` wants it. The note "Keeper level 2!" lies on the friend there for the first two seconds.

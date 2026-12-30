@@ -13,6 +13,7 @@ import { useGame } from '../../state/index.ts';
 import {
   Button,
   Card,
+  FirstMoments,
   Heard,
   realmColours,
   SPACE,
@@ -161,6 +162,14 @@ function Moment({
     size: creature.size,
   };
   if (!next) return null;
+  const newPage = isNew ? (
+    <Animated.View
+      entering={calm ? FadeIn.duration(150) : ZoomIn.springify().damping(11).stiffness(260)}
+      style={styles.page}
+    >
+      <Tag label={t('creature.glowUp.newPage')} icon="tab-album" colour="#f2a93b" strong />
+    </Animated.View>
+  ) : null;
   return (
     <View style={styles.screen} pointerEvents="box-none">
       {noPicture ? <View style={styles.dusk} pointerEvents="none" /> : null}
@@ -168,6 +177,8 @@ function Moment({
         testID="glow-up-screen"
         scene={{ kind: 'glowup', from, to: next.id, step: card ? 'after' : phase }}
         {...(waiting ? { title: question, onBack: nav.back } : card ? { title: next.name } : {})}
+        // on a low phone it hangs below the name, so that the longest moment has room on the card
+        under={low && card ? newPage : null}
         instead={
           <PaintedGlow
             from={species}
@@ -180,14 +191,7 @@ function Moment({
         panel={
           card ? (
             <Animated.View entering={FadeIn.duration(calm ? 0 : 260)} style={styles.card}>
-              {isNew ? (
-                <Animated.View
-                  entering={calm ? FadeIn.duration(150) : ZoomIn.springify().damping(11).stiffness(260)}
-                  style={styles.page}
-                >
-                  <Tag label={t('creature.glowUp.newPage')} icon="tab-album" colour="#f2a93b" strong />
-                </Animated.View>
-              ) : null}
+              {low ? null : newPage}
               <Heard text={words}>
                 <Words kind={low ? 'body' : 'story'} align="center">
                   {next.moment}
@@ -235,6 +239,7 @@ function Moment({
       >
         {noPicture && phase === 'after' ? <LightBurst tints={['#fff3cf', species.tint[1], next.tint[0]]} /> : null}
       </OnStage>
+      {phase === 'hello' ? <FirstMoments /> : null}
     </View>
   );
 }
