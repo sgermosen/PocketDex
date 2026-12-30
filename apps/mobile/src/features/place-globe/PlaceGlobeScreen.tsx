@@ -65,10 +65,11 @@ export function PlaceGlobeScreen() {
       stop(to),
     ]);
   }, []);
+  const back = (): void => setWay((all) => all.slice(0, -1));
   useLeaveGuard(
     way.length > 1
       ? () => {
-          setWay((all) => all.slice(0, -1));
+          back();
           return false;
         }
       : null,
@@ -86,7 +87,8 @@ export function PlaceGlobeScreen() {
       if (outcome === 'stands') {
         const { id } = here;
         // the page stays the same one: the glass comes down where it has been all the time
-        setWay([{ ...onMap(where, 'now', old !== null), id } as Stop]);
+        // who has copied it needs to tell nobody: the other phone has it already
+        setWay([{ ...onMap(where, 'now', old !== null && !where.salt), id } as Stop]);
         return;
       }
       await tell({
@@ -144,7 +146,7 @@ export function PlaceGlobeScreen() {
     case 'show':
       return <ShowCode />;
     case 'read':
-      return <ReadCode onGlobe={place} onWithout={() => setWay([...start(), stop({ on: 'first' })])} />;
+      return <ReadCode onGlobe={place} onWithout={back} />;
     case 'map':
       return (
         <MapPage

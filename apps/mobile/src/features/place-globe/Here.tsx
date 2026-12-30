@@ -71,7 +71,7 @@ export function Here({ onFound, onNothing, onTown }: HereProps) {
           </>
         )
       }
-      testID="place-here"
+      testID="place-ask"
     >
       {looking ? (
         <>

@@ -10,6 +10,7 @@ import type { Actor } from '../actors/Body.tsx';
 import { Figure } from '../actors/Figure.tsx';
 import { Made } from '../actors/Model.tsx';
 import type { Pose2 } from '../actors/pilot.ts';
+import { cameraNow } from '../camera/now.ts';
 import { snowHeap } from '../clay/outside.ts';
 import { director } from '../director.ts';
 import { burst } from '../effects/Effects.tsx';
@@ -100,7 +101,9 @@ export function Wild({ neighbour, walker, ground }: WildProps) {
   };
   // the figure stands in a node of its own, so its touch spot is told from here
   useTarget(() =>
-    seen.current ? { at: [x, y + height * 0.5, z], radius: height * 0.75, tap: { on: 'creature', key } } : null,
+    seen.current && cameraNow.scale === 1
+      ? { at: [x, y + height * 0.5, z], radius: height * 0.75, tap: { on: 'creature', key } }
+      : null,
   );
 
   const arrived = (): void => {

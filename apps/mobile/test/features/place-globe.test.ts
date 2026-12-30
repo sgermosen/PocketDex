@@ -9,7 +9,7 @@ import { marksOf, withRoom } from '../../src/features/place-globe/marks.ts';
 import type { Direction, Frame } from '../../src/features/place-globe/placing.ts';
 import {
   covers,
-  GLASS_SHARE,
+  glassOf,
   isFarAway,
   isFresh,
   isSameGlobe,
@@ -34,8 +34,13 @@ const { minGlobeM, defaultGlobeM, maxGlobeM } = BALANCE.reach;
 describe('the glass on the map', () => {
   it('always has the same size on the screen, however large the globe is', () => {
     for (const radiusM of [minGlobeM, defaultGlobeM, maxGlobeM])
-      expect(2 * radiusM * scaleFor(radiusM, 358)).toBeCloseTo(358 * GLASS_SHARE);
+      expect(2 * radiusM * scaleFor(radiusM, 358)).toBeCloseTo(glassOf(358));
     expect(radiusAt(scaleFor(defaultGlobeM, 358), 358)).toBeCloseTo(defaultGlobeM);
+  });
+
+  it('leaves room for the arrows beside it, and is never small', () => {
+    for (const side of [270, 340, 358, 700]) expect((side - glassOf(side)) / 2).toBeGreaterThanOrEqual(53);
+    for (const side of [180, 240, 340, 700]) expect(glassOf(side)).toBeGreaterThanOrEqual(side * 0.6);
   });
 
   it('only has sizes that can be told apart when somebody reads them', () => {
