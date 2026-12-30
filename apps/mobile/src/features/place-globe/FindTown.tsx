@@ -1,19 +1,32 @@
 /** The town out of a list that lies in this phone. For everybody who does not want to say where they are, and for phones that do not know it. */
 import type { LatLng } from '@game/core';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { services } from '../../services/index.ts';
 import type { TownList } from '../../services/towns/index.ts';
 import { loadTowns } from '../../services/towns/index.ts';
 import { watchForeground } from '../../state/foreground.ts';
 import { useDevice } from '../../state/index.ts';
-import { Button, Card, colours, Icon, Row, Rows, SPACE, TextField, useText, Words } from '../../ui/index.ts';
+import {
+  Button,
+  Card,
+  colours,
+  EmptyState,
+  Icon,
+  Row,
+  Rows,
+  SPACE,
+  TextField,
+  useText,
+  Words,
+} from '../../ui/index.ts';
+import type { NotHere } from './Here.tsx';
 import { OverTheStreets } from './OverTheStreets.tsx';
 import { Leaf, useRoomFor } from './parts.tsx';
 
 export interface FindTownProps {
   /** Why somebody is here. asked = by choice. */
-  because: 'asked' | 'denied' | 'lost';
+  because: 'asked' | NotHere;
   onChosen(center: LatLng): void;
   /** The grown-up has opened the lock in the settings of the phone. */
   onAllowed(): void;
@@ -23,23 +36,16 @@ export function FindTown({ because, onChosen, onAllowed }: FindTownProps) {
   const t = useText();
   const { low, high } = useRoomFor();
   const locale = useDevice((d) => d.locale);
-  const [list, setList] = useState<TownList | null>(null);
+  const [list, setList] = useState<TownList | 'reading' | 'stuck'>('reading');
   // what somebody types here is a hint about a home: it stays in this component and goes with it
   const [typed, setTyped] = useState('');
-  useEffect(() => {
-    let here = true;
-    void loadTowns().then(
-      (towns) => {
-        if (here) setList(towns);
-      },
-      () => undefined,
-    );
-    return () => {
-      here = false;
-    };
+  const read = useCallback((): void => {
+    setList('reading');
+    void loadTowns().then(setList, () => setList('stuck'));
   }, []);
-  const towns = useMemo(() => list?.search(typed, locale) ?? [], [list, typed, locale]);
-  const nothing = list !== null && typed.trim().length > 2 && towns.length === 0;
+  useEffect(read, [read]);
+  const towns = useMemo(() => (typeof list === 'string' ? [] : list.search(typed, locale)), [list, typed, locale]);
+  const nothing = typeof list !== 'string' && typed.trim().length > 2 && towns.length === 0;
 
   const [away, setAway] = useState(false);
   useEffect(() => {
@@ -55,11 +61,11 @@ export function FindTown({ because, onChosen, onAllowed }: FindTownProps) {
   return (
     <Leaf
       title={t('placeGlobe.town.title')}
-      {...(because === 'denied'
-        ? { heading: t('placeGlobe.town.denied'), text: t('placeGlobe.town.deniedText') }
+      {...(because === 'asked'
+        ? {}
         : because === 'lost'
           ? { heading: t('placeGlobe.town.lost'), text: t('placeGlobe.town.lostText') }
-          : {})}
+          : { heading: t('placeGlobe.town.denied'), text: t('placeGlobe.town.deniedText') })}
       testID="place-find"
     >
       <TextField
@@ -77,7 +83,13 @@ export function FindTown({ because, onChosen, onAllowed }: FindTownProps) {
         returnKeyType="search"
         testID="place-typed"
       />
-      {towns.length ? (
+      {list === 'stuck' ? (
+        <EmptyState
+          icon="wick-hurt"
+          title={t('common.error.unknown')}
+          action={{ label: t('common.button.tryAgain'), icon: 'sign-again', onPress: read }}
+        />
+      ) : towns.length ? (
         <Rows>
           {towns.map(({ name, country, near, center }) => (
             <Row
@@ -109,7 +121,7 @@ export function FindTown({ because, onChosen, onAllowed }: FindTownProps) {
           testID="place-settings"
         />
       ) : null}
-      {towns.length || nothing ? null : (
+      {towns.length || nothing || list === 'stuck' ? null : (
         // the towns take its place, and below the keys of the phone nobody misses it
         <View style={styles.picture}>
           <OverTheStreets width={high ? 440 : low ? 190 : 280} />

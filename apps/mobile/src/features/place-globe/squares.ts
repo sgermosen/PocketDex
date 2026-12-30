@@ -93,7 +93,7 @@ export function createSquares({ load, timers }: SquaresDeps) {
   }
   function look(): void {
     if (!watched) return;
-    rest();
+    stopTimers();
     for (const id of wanted) if (!known.has(id) && !blank.has(id) && !underWay.has(id)) void bring(id);
     tell();
   }
@@ -101,7 +101,7 @@ export function createSquares({ load, timers }: SquaresDeps) {
     if (waiting !== null) return;
     waiting = timers.set(look, backoff(tries++, AGAIN_MS.first, AGAIN_MS.longest));
   }
-  function rest(): void {
+  function stopTimers(): void {
     timers.clear(resting);
     timers.clear(waiting);
     resting = waiting = null;
@@ -111,7 +111,7 @@ export function createSquares({ load, timers }: SquaresDeps) {
     store,
     /** The map rests, and these squares can be seen. The first time somebody opens it nobody has to wait. */
     want(ids: readonly string[]): void {
-      rest();
+      stopTimers();
       watched = true;
       wanted = ids;
       tries = 0;
@@ -133,7 +133,7 @@ export function createSquares({ load, timers }: SquaresDeps) {
     /** Nobody looks any more. What is on its way may still come, but it is not asked for again. */
     stop(): void {
       watched = false;
-      rest();
+      stopTimers();
     },
   };
 }

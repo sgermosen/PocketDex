@@ -7,11 +7,11 @@ import { compareLedger } from '../../src/services/ledger.ts';
 import { noticesOf } from '../friends/support.ts';
 import type { Phone } from '../support/phone.ts';
 import type { Colleague } from '../support/staff.ts';
-import { colleague } from '../support/staff.ts';
+import { colleague, use } from '../support/staff.ts';
 import { whileChanging } from '../support/waiting.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
-import { change, statuses } from './support.ts';
+import { change, office, statuses } from './support.ts';
 
 const { items, amount } = BALANCE.support;
 const REASON = 'Lost on the way home';
@@ -43,6 +43,8 @@ async function ask(to: Phone, grants: Grant[] = [{ type: 'pot' }], who = mia): P
   expect((await give(to, grants, who)).body).toEqual({ status: 'pending' });
   return (await waitingFor(to))[0]!.id;
 }
+const signInAgain = async ({ phone, email, password, code }: Colleague): Promise<Phone> =>
+  use(phone, await phone.ok('POST /admin/api/login', { body: { email, password, otp: code() } }));
 const linesAbout = (target: string) =>
   world.db.query<{ staff_id: string; action: string; detail: { reason: string; requestedBy?: string } }>(
     'SELECT staff_id, action, detail FROM audit WHERE target = $1 ORDER BY id',
@@ -179,25 +181,33 @@ describe('something large', () => {
 });
 
 describe('small pieces of something large', () => {
-  it('are small together or not at all, whoever of the team gives them', async () => {
-    const parent = await world.parent();
-    const before = await walletOf(parent);
-    expect((await give(parent, buttons(amount - 100))).body.status).toBe('granted');
-    world.clock.advance(HOUR);
-    expect((await give(parent, buttons(100), tom)).body.status).toBe('granted');
-    expect((await give(parent, buttons(1))).body.status).toBe('pending');
-    expect((await give(parent, buttons(1), tom)).body.status).toBe('pending');
-    // another kind has its own measure
-    expect((await give(parent, [{ type: 'thread', amount: 10 }])).body.status).toBe('granted');
-    expect(await walletOf(parent)).toBe(before + amount);
+  it('are small together or not at all, whoever of the team gives them', () =>
+    office(async ({ clock, ...own }) => {
+      const [ada, ben] = [await colleague({ clock, ...own }, 'support'), await colleague({ clock, ...own }, 'support')];
+      const parent = await own.parent();
+      const before = await walletOf(parent);
+      const said = async (who: Colleague, grants: Grant[]) => (await give(parent, grants, who)).body.status;
+      const start = clock.now();
+      expect(await said(ada, buttons(amount - 100))).toBe('granted');
+      clock.advance(HOUR);
+      expect(await said(ben, buttons(100))).toBe('granted');
+      expect(await said(ada, buttons(1))).toBe('pending');
+      expect(await said(ben, buttons(1))).toBe('pending');
+      // another kind has its own measure
+      expect(await said(ada, [{ type: 'thread', amount }])).toBe('granted');
+      expect(await walletOf(parent)).toBe(before + amount);
 
-    // the first piece is a day old, the second one is not
-    world.clock.advance(BALANCE.support.hours * HOUR - HOUR);
-    expect((await give(parent, buttons(amount - 100 + 1))).body.status).toBe('pending');
-    expect((await give(parent, buttons(amount - 100))).body.status).toBe('granted');
-    expect(await walletOf(parent)).toBe(before + 2 * amount - 100);
-    await booksAgree(parent);
-  });
+      // a session lasts a working day, and a gift counts for a whole one
+      clock.set(start + BALANCE.support.hours * HOUR - 60_000);
+      await signInAgain(ada);
+      clock.set(start + BALANCE.support.hours * HOUR - 1);
+      expect(await said(ada, buttons(amount - 100))).toBe('pending');
+      clock.advance(1);
+      expect(await said(ada, buttons(amount - 100 + 1))).toBe('pending');
+      expect(await said(ada, buttons(amount - 100))).toBe('granted');
+      expect(await walletOf(parent)).toBe(before + 2 * amount - 100);
+      expect(await compareLedger(own.db, parent.id, await stateOf(parent))).toEqual([]);
+    }));
 
   it('do not count when a second person has looked at them', async () => {
     const parent = await world.parent();
@@ -255,11 +265,7 @@ describe('the second person', () => {
     const eve = await colleague(world, 'support');
     const id = await ask(parent, buttons(1_000), eve);
     await change(boss, eve.id, { role: 'owner' });
-    world.clock.advance(60_000);
-    const again = await eve.phone.ok('POST /admin/api/login', {
-      body: { email: eve.email, password: eve.password, otp: eve.code() },
-    });
-    eve.phone.session = { ...eve.phone.session!, token: again.token, secret: again.secret };
+    await signInAgain(eve);
     expect(await decide(id, true, eve)).toMatchObject({ status: 403, error: 'forbidden' });
     await change(boss, eve.id, { disabled: true });
     expect((await waitingFor(parent))[0]!.requestedBy).toBe(eve.email);

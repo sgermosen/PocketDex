@@ -366,8 +366,8 @@ export function globeFoot(accent: string): Modeller {
   // two long drops that lean on each other are a heart
   for (const side of [-1, 1])
     kit.ball(
-      [0.028, 0.056, 0.016],
-      { at: [side * 0.0227, -0.25, 1.068], turn: [-7, 0, side * -35], color: accent, finish: 'gloss' },
+      [0.034, 0.054, 0.017],
+      { at: [side * 0.018, -0.25, 1.068], turn: [-7, 0, side * -38], color: accent, finish: 'gloss' },
       12,
     );
   return kit;
