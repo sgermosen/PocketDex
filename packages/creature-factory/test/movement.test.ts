@@ -1,6 +1,7 @@
 import { MOODS } from '@game/core';
 import { describe, expect, it } from 'vitest';
-import { Assembly, assembleWithin, TRIANGLES } from '../src/assemble.ts';
+import { Assembly, assembleWithin } from '../src/assemble.ts';
+import { BUDGET } from '../src/budget.ts';
 import { applyPoint, type Vec3 } from '../src/geometry/math.ts';
 import type { Look, PartSpec } from '../src/look/types.ts';
 import { completeLook } from '../src/node/make.ts';
@@ -79,7 +80,7 @@ describe('nobody sinks into the ground', () => {
   });
 
   it.each(['brownbow', 'lostopus', 'bowliver', 'babushkoala', 'floppool'])('%s, one of those that did', (id) => {
-    const made = assembleWithin(completeLook(findRecipe(id)), TRIANGLES.creatures);
+    const made = assembleWithin(completeLook(findRecipe(id)), BUDGET.creatures.triangles);
     for (const mood of ['curious', 'silly', 'sleepy'] as const) {
       expect(deepest(heights(made, { mood })), mood).toBeGreaterThan(-0.05);
     }

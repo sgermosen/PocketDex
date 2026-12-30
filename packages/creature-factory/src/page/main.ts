@@ -13,7 +13,6 @@ import { openStudio, type Studio } from './studio.ts';
 export interface BuiltFile {
   glb: string;
   info: ModelInfo;
-  warnings: string[];
 }
 
 let studio: Studio | undefined;
@@ -26,8 +25,8 @@ async function encoded(canvas: HTMLCanvasElement, type: string, quality?: number
 
 const factory = {
   async model(look: Look, options: ModelOptions): Promise<BuiltFile> {
-    const { document, info, warnings } = await buildModel(look, options);
-    return { glb: toBase64(writeGlb(document)), info, warnings };
+    const { document, info } = await buildModel(look, options);
+    return { glb: toBase64(writeGlb(document)), info };
   },
 
   /** The transparent portrait and, for creatures, its shape in the Mist. */

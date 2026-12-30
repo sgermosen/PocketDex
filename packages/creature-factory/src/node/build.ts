@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { error, type Problem, warning } from '../check/problem.ts';
+import { MOST_BYTES } from '../budget.ts';
+import { error, type Problem } from '../check/problem.ts';
 import type { Kind, Look } from '../look/types.ts';
 import { Examiner } from './examine.ts';
 import { sha256, stable } from './hash.ts';
@@ -21,7 +22,6 @@ export interface BuildOptions {
   portraits: boolean;
 }
 
-const MOST_BYTES = 500_000;
 const PORTRAIT = 512;
 /** Somebody may stop a long build: what is finished is written down every few seconds. */
 const NOTE_MS = 10_000;
@@ -98,11 +98,10 @@ async function makeOne(recipe: Recipe, shop: Workshop, found: readonly Problem[]
     let entry = kept?.entry;
     let built = false;
     if (!entry) {
-      const { glb, info, warnings } = await shop.pool.run('model', look, options);
+      const { glb, info } = await shop.pool.run('model', look, options);
       const { height, bounds, clips, attach, triangles, joints } = info;
       const file = writeOutput(`${kind}/${id}.glb`, Buffer.from(glb, 'base64'));
       entry = { id, kind, ...file, height, bounds, clips, attach, triangles, joints, key };
-      problems.push(...warnings.map(warning));
       built = true;
     }
     if (shop.portraits && (!entry.picture || (kind === 'creatures' && !entry.mist))) {

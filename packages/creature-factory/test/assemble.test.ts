@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Assembly, assembleWithin, TRIANGLES } from '../src/assemble.ts';
+import { Assembly, assembleWithin } from '../src/assemble.ts';
+import { BUDGET } from '../src/budget.ts';
 import type { Look } from '../src/index.ts';
 
 const body = { id: 'body', shape: 'ball', r: [0.5, 0.46, 0.45], at: [0, 0.6, 0], c: 'a' };
@@ -97,10 +98,10 @@ describe('the number of triangles', () => {
 
   it('of a body is smaller when there are more faces, because each of them brings eight expressions', () => {
     const face = { on: 'body', y: 0.4, eye: 'dot', mouth: 'smile' };
-    const one = assembleWithin(look(beads), TRIANGLES.creatures);
-    const three = assembleWithin(look(beads, { faces: [face, face] }), TRIANGLES.creatures);
-    expect(one.triangles).toBeLessThanOrEqual(TRIANGLES.creatures);
-    expect(one.triangles).toBeGreaterThan(TRIANGLES.creatures - 2000);
-    expect(three.triangles).toBeLessThanOrEqual(TRIANGLES.creatures - 2000);
+    const one = assembleWithin(look(beads), BUDGET.creatures.triangles);
+    const three = assembleWithin(look(beads, { faces: [face, face] }), BUDGET.creatures.triangles);
+    expect(one.triangles).toBeLessThanOrEqual(BUDGET.creatures.triangles);
+    expect(one.triangles).toBeGreaterThan(BUDGET.creatures.triangles - 2000);
+    expect(three.triangles).toBeLessThanOrEqual(BUDGET.creatures.triangles - 2000);
   });
 });

@@ -1,9 +1,10 @@
 import type { GlbDocument, GlbMaterial, GlbNode, GlbTexture, MeshPart } from '@game/glb';
-import { type Assembly, assembleWithin, TRIANGLES } from '../assemble.ts';
+import { type Assembly, assembleWithin } from '../assemble.ts';
 import { bakeFace, EXPRESSIONS, type Expression, type FaceSheet } from '../bake/face.ts';
 import { asJpeg, asPng, type EncodedImage, smallest } from '../bake/image.ts';
 import { clearPart, decalPart, type FileSpace, facePart, solidPart } from '../bake/mesh.ts';
 import { bakeSkin, type Skin } from '../bake/skin.ts';
+import { BUDGET, type Budget } from '../budget.ts';
 import type { Vec3 } from '../geometry/math.ts';
 import { DensityField } from '../geometry/occlusion.ts';
 import { boundsOf } from '../geometry/patch.ts';
@@ -25,17 +26,15 @@ export interface ModelOptions {
   trick?: string;
 }
 
-/** Wanted triangles without the face, largest [width, height] of the skin, side of the face texture. */
-const SIZES: Record<ModelInfo['kind'], { triangles: number; skin: [number, number]; face: number }> = {
-  creature: { triangles: TRIANGLES.creatures, skin: [1024, 1024], face: 512 },
-  prop: { triangles: TRIANGLES.props, skin: [1024, 512], face: 256 },
-  avatar: { triangles: TRIANGLES.avatar, skin: [512, 512], face: 256 },
+const BUDGET_OF: Record<ModelInfo['kind'], Budget> = {
+  creature: BUDGET.creatures,
+  prop: BUDGET.props,
+  avatar: BUDGET.avatar,
 };
 
 export interface BuiltModel {
   document: GlbDocument;
   info: ModelInfo;
-  warnings: string[];
 }
 
 /** Finely painted skins would be half of the file, so they are pressed a little harder: [qualities, bytes]. */
@@ -70,10 +69,9 @@ export async function skinMaterials(
 
 export async function buildModel(look: Look, options: ModelOptions): Promise<BuiltModel> {
   const { kind } = options;
-  const size = SIZES[kind];
-  const warnings: string[] = [];
+  const budget = BUDGET_OF[kind];
   const color = makePalette(look.pal);
-  const assembly = assembleWithin(look, size.triangles);
+  const assembly = assembleWithin(look, budget.triangles);
   const skeleton = buildSkeleton(assembly);
   const alive = kind === 'creature';
   // things without moving parts need neither joints nor clips
@@ -88,9 +86,8 @@ export async function buildModel(look: Look, options: ModelOptions): Promise<Bui
     : options.trick === 'wink'
       ? [...EXPRESSIONS, 'wink']
       : [...EXPRESSIONS];
-  const faces = bakeFace(assembly, color, size.face, names);
-  const skin = bakeSkin([...solid, ...clear], color, size.skin, faces?.brushes);
-  if (skin.scale < 0.7) warnings.push(`too many painted parts: patterns are ${Math.round(skin.scale * 100)} % sharp`);
+  const faces = bakeFace(assembly, color, budget.face, names);
+  const skin = bakeSkin([...solid, ...clear], color, budget.skin, faces?.brushes);
 
   const textures: GlbTexture[] = [];
   const materials: GlbMaterial[] = [];
@@ -164,7 +161,7 @@ export async function buildModel(look: Look, options: ModelOptions): Promise<Bui
     joints: jointNodes.length,
   };
   document.extras = { ...info };
-  return { document, info, warnings };
+  return { document, info };
 }
 
 /** Wide figures are a little lower, so that they do not fill the screen. `wide` is measured in heights. */

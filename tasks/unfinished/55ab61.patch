@@ -676,3 +676,39 @@ index b1683e172d1a657c3416b1a846a8664c4bb87c0c..d698d208cc86c222e667f4940ffe3266
      expect(compareVersions('1.10.0', '1.9.2')).toBeGreaterThan(0);
      expect([...inOrder].reverse().sort(compareVersions)).toEqual(inOrder);
    });
+diff --git a/packages/creature-factory/src/assemble.ts b/packages/creature-factory/src/assemble.ts
+index 2b8d3f3d151dee8fc1b617ed21f72f7b25ddac81..3d476421a8a3fbea47a5873bc5173dd946402039 100644
+--- a/packages/creature-factory/src/assemble.ts
++++ b/packages/creature-factory/src/assemble.ts
+@@ -1,3 +1,4 @@
++import { TRIANGLES_OF_A_FACE } from './budget.ts';
+ import { deform } from './geometry/deform.ts';
+ import {
+   add,
+@@ -24,7 +25,7 @@ import { raycast, type SocketPlace, type SurfacePoint, socket, sticker } from '.
+ import { Fit } from './kit/fit.ts';
+ import { buildKitPart } from './kit/index.ts';
+ import { SOCKETS } from './look/sockets.ts';
+-import type { ColorSpec, FaceSpec, Kind, Look, Move, PartSpec } from './look/types.ts';
++import type { ColorSpec, FaceSpec, Look, Move, PartSpec } from './look/types.ts';
+ import { type Finish, finishOf } from './paint/finishes.ts';
+ 
+ /** One surface with its colours, its finish and the bone it rides on. */
+@@ -467,16 +468,12 @@ interface RowSpec extends CopySpec {
+   closed?: boolean;
+ }
+ 
+-/** Triangles of a finished model without its face. */
+-const TRIANGLES_OF_A_FACE = 1000;
+-export const TRIANGLES: Record<Kind, number> = { creatures: 7000, props: 3600, avatar: 2200 };
+-
+ /** Simple figures may be finer than normal. */
+ const RICH = 1.4;
+ 
+ /**
+  * Writers never count triangles: a busy design is simply built a little coarser until it fits. The search is
+- * a handful of cheap geometry builds. Every further face brings eight expressions of its own, so the body has to leave room for them.
++ * a handful of cheap geometry builds.
+  */
+ export function assembleWithin(look: Look, wanted: number): Assembly {
+   const budget = wanted - TRIANGLES_OF_A_FACE * (look.faces?.length ?? 0);
