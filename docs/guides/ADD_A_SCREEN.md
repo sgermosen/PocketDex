@@ -476,7 +476,7 @@ it there for the height of a line, so our own `ui/text/letters.android.ts` enlar
 - A **place on the screen** (`measureInWindow`) is asked for after `useArrived()`, and again when the size of `useSize` changes: `meet/Middle.tsx`.
 - **What moves by a size** (`useAnimatedStyle` with a width in it) is a component of its own that is made when the width is known, as the bead in `ui/controls/Slider.tsx`. Otherwise it stands at 0 for a blink and jumps.
 
-`npm run e2e -- sizes -g "@bag"` lays your screen on a phone that has never told a size beside the usual one. To play any other test on such a phone: `await loseSizes(game)` from `e2e/support/sizes.ts` before `open()`.
+`npm run e2e -- sizes -g "@bag"` lays your screen on a phone that has never told a size beside the usual one. To play any other test on such a phone: `await loseSizes(game)` from `e2e/support/sizes.ts` before `open()`. `tellOldSizes(game)` is a phone that tells only the first size of everything, and late.
 
 The real apps show your page with `npm run look -- phone -g "screen-bag"` and `iphone`, once it has its line in `apps/mobile/src/debug/parade.ts`. `-g "large letters: screen-bag"` shows it with the largest letters of the phone. Whatever Skia draws (the map, ribbons, sparks, some games) is missing on the Android phone of GitHub as long as the 3D picture is there, and on no
 real phone: `-g "without 3D: game-lullaby"` leaves the 3D picture out and shows it.

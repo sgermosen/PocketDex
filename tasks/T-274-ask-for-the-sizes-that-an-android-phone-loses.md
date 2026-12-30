@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: taken
-since: 2026-12-30 08:36
-by: 2026-12-30-a
+status: done
 needs: []
 files: [apps/mobile/src/ui/surfaces/use-size.ts (new), apps/mobile/src/ui/surfaces/Swiper.tsx, apps/mobile/src/ui/surfaces/Shelf.tsx, apps/mobile/src/ui/surfaces/Sheet.tsx, apps/mobile/src/ui/surfaces/SoftEdges.tsx, apps/mobile/src/ui/surfaces/ScrollWindow.tsx, apps/mobile/src/ui/controls/Segmented.tsx, apps/mobile/src/ui/controls/Slider.tsx, apps/mobile/src/ui/game/ProgressRibbon.tsx, apps/mobile/src/ui/game/StoryPlayer.tsx, apps/mobile/src/ui/game/PeoplePicker.tsx, apps/mobile/src/ui/shell/Toasts.tsx, apps/mobile/src/stage/OnStage.tsx, apps/mobile/src/ui/surfaces/Scroller.tsx (new), apps/mobile/src/ui/keyboard.ts, apps/mobile/test/ui/sizes.test.ts (new), e2e/sizes.spec.ts (new), e2e/support/sizes.ts (new), docs/guides/ADD_A_SCREEN.md, apps/mobile/src/nav/Layer.tsx, apps/mobile/src/ui/surfaces/use-same-place.ts, apps/mobile/src/ui/surfaces/same-place.ts, apps/mobile/test/ui/same-place.test.ts, e2e/keyboard.spec.ts]
 verify: npm run e2e -- sizes on-stage
@@ -54,7 +52,7 @@ lost.
 ## Where it stands
 **30 December, 11:30 UTC.** Built. All 18 tests of `sizes` and `on-stage` are green since the last change of the code, in two runs here: 16 until 10:58, when the time of that run was over, and the other two at 11:25 UTC.
 Neighbours, on GitHub since 10:25 UTC: `album saga` (32), `photo settings` (30), `wardrobe shop trades` (36), `phone-layout gallery` (8) and `outing` are green. `match` had three red tests: 186 and 453 are known and were repaired by T-268 after that run had begun; 318 (*with the 3D picture*) waited 40 seconds for a note to leave. All three were green here at 11:33 UTC with the files of that hour; why the note stayed on GitHub is not known.
-**Missing:** the photos of the real Android app, and somebody else who attacks it. **Look first** at the first pictures after opening (`whoever opens a screen ...`) and at the `Toasts`, because their shape depends on their own height.
+The photos of the real Android app (12:05 UTC) and the second pair of eyes (13:55 UTC) stand at the end. **It was said to look first** at the first pictures after opening (`whoever opens a screen ...`) and at the `Toasts`, because their shape depends on their own height.
 
 What there is:
 - `ui/surfaces/use-size.ts`: `useSize` (width and height), `useAskForSizes` and `sizeOf` for what needs more. It asks before every picture that its component draws. Whoever finds a new size makes all others ask once more, together, before the picture is shown. After a turn or a fold everybody asks again
@@ -133,5 +131,9 @@ does not; notes over sheets on a silent phone; who still asks when nothing happe
 **The two red comparisons of 12:50 UTC:** the name of the portrait is known now. The campfire was not about the walk: the game never lets its clock run backwards, so on a machine that needs more than a minute for a screen, setting the next minute did nothing. The steps are six minutes wide now.
 
 **Tried, and no mistake:** an old size that arrives late takes nothing back (new test, ten screens): it changes something, so all is asked again.
+
+**Green since the last change of the code:** all 16 of `sizes` on GitHub (13:53 UTC), all 5 of `on-stage` and all 8 of `keyboard` here, *folded at the end of the list* in `settings`. An hour before, `on-stage` was red for some minutes because of the half-built flat globe (T-037).
+
+**Beside the way:** the album loses a quick finger now and then. That is older than this task: T-301.
 
 **Not known:** what asking costs on a real phone; why `coop.spec.ts:337` once stood still on GitHub. **Seen in the code only:** `PageShine` shines once more when its width changes, for example when a phone is unfolded.

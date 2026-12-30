@@ -687,12 +687,10 @@ index b502ad1d7304e5441de381f4d4f5a98b2ae938d9..0d54349c1ab2fd7d4a3ccad7c6ad780e
        ['Golden pears, [only today]!', "The pot holds only today's dreams."],
        ['[Only this week]!', 'Only this week has eight ducks in it.'],
 diff --git a/packages/content/test/translate.test.ts b/packages/content/test/translate.test.ts
-index 5ab380f29fd4fa4c3b3efacf56b0fc31356d4af6..313f07759b90755b830200a6019fbb13a4abfd12 100644
+index 5ab380f29fd4fa4c3b3efacf56b0fc31356d4af6..45650e11f2cabd504573af328e724f2fa39c7c56 100644
 --- a/packages/content/test/translate.test.ts
 +++ b/packages/content/test/translate.test.ts
-@@ -1,7 +1,9 @@
-+import { readdirSync } from 'node:fs';
- import { DEFAULT_LIVE } from '@game/core';
+@@ -2,6 +2,7 @@ import { DEFAULT_LIVE } from '@game/core';
  import { describe, expect, it } from 'vitest';
  import type { ContentTranslation } from '../src/index.ts';
  import { contentWith, missingTexts, rawContent, rawContentIn, translateContent } from '../src/index.ts';
@@ -700,7 +698,7 @@ index 5ab380f29fd4fa4c3b3efacf56b0fc31356d4af6..313f07759b90755b830200a6019fbb13
  
  /** Under these names stand ids, and an id never changes. */
  const ID_KEYS = /(^|[a-z])(id|ids|Id|Ids)$|^(species|speciesId|guardian|legend|icon|speaker)$/;
-@@ -83,6 +85,24 @@ describe('texts in another language', () => {
+@@ -83,6 +84,20 @@ describe('texts in another language', () => {
      expect(missing.some((m) => m.startsWith(`globe ${globe.id} intro: 1 lines instead of`))).toBe(true);
    });
  
@@ -713,13 +711,9 @@ index 5ab380f29fd4fa4c3b3efacf56b0fc31356d4af6..313f07759b90755b830200a6019fbb13
 +    expect(file(`globe ${globe.id} intro: 1 lines instead of 4`)).toBe(`${globe.id}.ts`);
 +    expect(file(`quest ${festival.quests[0]!.id}`)).toBe(`${festival.id}.ts`);
 +    for (const where of [`quest ${rawContent.quests[0]!.id}`, `item ${item.id}`]) expect(file(where)).toBe('shared.ts');
-+    // whatever can be missing has a file that the Spanish edition really has
-+    const files = readdirSync(new URL('../src/es/', import.meta.url));
-+    expect(
-+      missingTexts(rawContent, empty)
-+        .map(file)
-+        .filter((name) => !files.includes(name)),
-+    ).toEqual([]);
++    // every file that is named is one that a complete language has
++    const files = [...rawContent.realms, ...rawContent.events].map(({ id }) => `${id}.ts`);
++    expect(new Set(missingTexts(rawContent, empty).map(file))).toEqual(new Set([...files, 'shared.ts']));
 +  });
 +
    it('reaches the engine in the language of the player', () => {
