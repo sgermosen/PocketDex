@@ -20,15 +20,6 @@ const give = (game: Game, to: string, emote: EmoteId, item?: string) =>
   game.do((g, body) => g.services.net.call('POST /v1/gifts', { body }), { to, emote, ...(item ? { item } : {}) });
 const endFriendship = (game: Game, other: string) =>
   game.do((g, id) => g.services.net.call('DELETE /v1/friends/:id', { params: { id } }), other);
-/** The phone was in a pocket for a moment. */
-const lookAway = (game: Game) =>
-  game.page.evaluate(async () => {
-    for (const state of ['hidden', 'visible']) {
-      Object.defineProperty(document, 'visibilityState', { value: state, configurable: true });
-      document.dispatchEvent(new Event('visibilitychange'));
-      await new Promise((done) => setTimeout(done, 100));
-    }
-  });
 
 /** One finger pulls it to and fro, as a child does. */
 async function shake(game: Game): Promise<void> {
@@ -166,27 +157,30 @@ test('friends of other families: whom, what, and what happens when a friendship 
   await at(mum, 'send').click();
   await expect(at(mum, 'gift-sent')).toBeVisible();
 
-  // a friendship ends while its parcel is packed. The phone finds out when somebody looks at it again: no button is left that does nothing
+  // a friendship ends while its parcel is packed: it never goes to the one who is left without a word
   await at(mum, 'another').click();
   await at(mum, `whom-${dadId}`).click();
   await at(mum, 'next').click();
+  await at(mum, 'emote-hi').click();
   await endFriendship(dad, me);
-  await lookAway(mum);
   await expect(at(mum, 'give-whom')).toBeVisible();
   await expect(at(mum, `whom-${dadId}`)).toHaveCount(0);
-  await expect(at(mum, 'next')).toBeDisabled();
+  await expect(at(mum, `whom-${auntId}`), 'the only one is chosen at once').toHaveAttribute('aria-checked', 'true');
+  await expect(at(mum, 'note')).toContainText('One parcel a day for each person');
 
-  // or the server says it, and somebody else can be chosen
+  // the same, but this phone has not heard of it: then the server says it, and somebody else can be chosen
   await becomeFriends(dad, mum);
   await at(mum, `whom-${dadId}`).click();
   await at(mum, 'next').click();
-  await at(mum, 'emote-hi').click();
   await at(mum, 'next').click();
+  const list = '**/v1/friends';
+  await mum.page.route(list, (route) => route.fulfill({ status: 503, json: { error: 'busy', message: 'made up' } }));
   await endFriendship(dad, me);
   await at(mum, 'send').click();
+  await expect(at(mum, 'give-whom')).toBeVisible();
   await expect(at(mum, 'note')).toContainText('This parcel cannot go there.');
-  await expect(at(mum, `whom-${dadId}`)).toHaveCount(0);
   await expect(at(mum, 'next')).toBeDisabled();
+  await mum.page.unroute(list);
   await becomeFriends(mum, dad);
 
   // a parcel lies there, and one more behind it. Then a friendship ends: what was on its way is gone, without a word

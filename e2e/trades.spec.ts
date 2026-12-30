@@ -1,5 +1,6 @@
 /** Two people trade a Brumigo: both show one, both look, both nod, and for a child a grown-up of its family says yes. */
-import type { OfferedCreature, TradeInfo } from '@game/core';
+import type { FriendInfo, OfferedCreature, TradeInfo } from '@game/core';
+import { DEFAULT_AVATAR } from '@game/core';
 import { addKid, becomeFriends, befriendOnServer, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
@@ -253,6 +254,36 @@ test('two children ask, and each of them gets an own answer', async ({ game: mum
     friends.filter(({ family }) => !family),
     'only the own family sits at the table of the child',
   ).toEqual([]);
+});
+
+test('whoever leaves while a Brumigo is chosen is not replaced without a word', async ({ game }) => {
+  await game.open();
+  await signUp(game);
+  const friend = (playerId: string, nickname: string): FriendInfo => ({
+    playerId,
+    nickname,
+    avatar: DEFAULT_AVATAR,
+    level: 3,
+    family: false,
+    status: 'friend',
+  });
+  let friends = [friend('kite', 'Kind Kite'), friend('ladybird', 'Lucky Ladybird')];
+  await game.page.route(/\/v1\/friends$/, (route) => route.fulfill({ json: friends }));
+  await openTrades(game);
+  await at(game, 'whom-kite').click();
+  await at(game, 'next').click();
+  await expect(at(game, 'choose-friend')).toBeVisible();
+  // the phone was in a pocket for a moment, and the first one has gone
+  friends = friends.slice(1);
+  for (const state of ['hidden', 'visible'])
+    await game.page.evaluate((now) => {
+      Object.defineProperty(document, 'visibilityState', { value: now, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, state);
+  await expect(at(game, 'trade-whom')).toBeVisible();
+  await expect(at(game, 'whom-ladybird'), 'the only one is chosen at once').toHaveAttribute('aria-checked', 'true');
+  await at(game, 'next').click();
+  await expect(at(game, 'choose-friend')).toBeVisible();
 });
 
 test('what has gone to sleep is one quiet line, and a rule that forbids it says who can change it', async ({

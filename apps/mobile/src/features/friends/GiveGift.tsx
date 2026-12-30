@@ -125,6 +125,11 @@ function Pages({
     setNote(null);
     setLeaf(next);
   };
+  /** Whoever has gone leaves an empty label, and the only one who is left is chosen by itself. The page stays, so that everybody sees for whom it is now. */
+  const choose = (playerId: string): void => {
+    setWho(playerId);
+    setLeaf('whom');
+  };
   /** With one person at the table there is nothing to choose on the first page. */
   const isFirst = leaf === 'whom' || (leaf === 'picture' && only !== null && !enough);
   const back = (): void => {
@@ -239,8 +244,8 @@ function Pages({
         </>
       }
     >
-      {/* nothing looks out of the box yet, so it moves up and leaves more room for the faces. The ear hears what is chosen from the faces and pictures */}
-      <View style={[styles.packed, leaf === 'whom' && { marginTop: -size * 0.36 }]} aria-hidden>
+      {/* while nothing looks out of the box it moves up and leaves more room for the faces. The ear hears what is chosen from the faces and pictures */}
+      <View style={[styles.packed, leaf === 'whom' && !emote && { marginTop: -size * 0.36 }]} aria-hidden>
         <OpenBox
           colour={own.color}
           to={person?.avatar ?? null}
@@ -262,7 +267,7 @@ function Pages({
         </Words>
       </View>
       {leaf === 'whom' ? (
-        <PeoplePicker people={people} value={who} onChange={setWho} label={t('gifts.whom')} testID="whom" />
+        <PeoplePicker people={people} value={who} onChange={choose} label={t('gifts.whom')} testID="whom" />
       ) : leaf === 'picture' ? (
         <Pictures value={emote} onChange={setEmote} />
       ) : (

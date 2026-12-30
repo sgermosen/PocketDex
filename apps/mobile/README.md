@@ -109,7 +109,7 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 | H4 | Turn around once to the right, with the phone upright and lying flat | The Keeper turns once to the right. On the *Live map* north is north | – | – | – |
 | H5 | *Vibration* on and off | It can be felt, it frightens nobody, and off is off | – | – | – |
 | H6 | A meeting with the right hand, then *Left hand* and the same with the left one | The thumb reaches all that is important | – | – | – |
-| H7 | The largest letters of the phone: welcome, globe, a meeting, album, settings | No word is cut, every button can be reached | – | – | – |
+| H7 | The largest letters of the phone, in both languages of the game: welcome, globe, a meeting, album, settings, and the page *Thank you* at the end of them | No word is cut or broken in the middle: a long one becomes smaller until it fits. Every button can be reached | – | – | – |
 | H8 | VoiceOver or TalkBack: welcome, first walk, a meeting, the pots in the garden | It can be played without looking, and the order makes sense | – | – | – |
 | H9 | *Read to me*, in both languages of the game | Each language has its own voice, and the music goes on below it | – | – | – |
 | H10 | Your own music before the game starts. An iPhone switched to silent | Your music goes on. A silent iPhone keeps the game silent | – | – | – |
@@ -167,6 +167,7 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 | R10 | `colorWriteMask` in `src/stage/look/materials.ts` and `sprite-materials.ts` |
 | R11 | Android draws the camera into a surface that a copy of the view may leave black. The engine has its own way: `sceneNavigator.takeScreenshot(name, false)` in `src/stage/picture.native.ts`, never `true`, which would save it at once |
 | H1 | The shadow first: `shadowMap` in `src/stage/quality.ts` |
+| H7 | `src/ui/text/whole.native.ts`: the phone tells where it has broken a line. The browser has a way of its own (`shrink.ts`), so no test has seen this one |
 | S2 | A card as tall as the phone, without its words: `Layout` in `src/ui/controls/Toy.tsx`. The same for any button that is much too tall |
 | S3 | `src/ui/keyboard-room.ts` and `src/ui/keyboard.ts` |
 | V1 | `src/stage/look/sprite-materials.ts` for sheets. Holes: the simulator of iPhones leaves out large triangles that reach far beyond the picture, one piece of the sky or every other one of the ground of the globe ([T-224](../../tasks/T-224-see-every-scene-in-the-real-iphone-app.md)). A real graphics chip cuts them. If it does not: `SKY_RADIUS` in `src/stage/look/Weather.tsx`, the walls of the attic and the ground of the globe need smaller pieces |

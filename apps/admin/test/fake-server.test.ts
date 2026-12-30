@@ -239,6 +239,21 @@ describe('gifts and refunds', () => {
     expect(await failureOf(approve())).toMatchObject({ kind: 'notFound' });
   });
 
+  it.each<Grant[]>([
+    [{ type: 'pot' }],
+    [{ type: 'seed', speciesId: 'snoozle', meters: 500 }],
+    [
+      { type: 'item', id: 'blueberry', qty: 6 },
+      { type: 'item', id: 'popcorn', qty: 6 },
+    ],
+  ])('so does what looks small and is not: %o', async (...grants) => {
+    const { client, server, signIn } = openConsole();
+    await signIn('support');
+    const params = { id: server.store.players[0]!.state.id };
+    const body = { grants, reason: 'Lost on the way' };
+    expect(await client.call('POST /admin/api/players/:id/grant', { params, body })).toEqual({ status: 'pending' });
+  });
+
   it('a refund takes the content back once and works only for orders that were paid', async () => {
     const { client, server, signIn } = openConsole();
     await signIn('support');
