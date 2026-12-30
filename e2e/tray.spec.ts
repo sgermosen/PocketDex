@@ -152,8 +152,8 @@ test('the globe goes on turning the way of the finger, or rests, but never spins
   }
 });
 
-/** A child that changes its mind: far on, and quickly back again before it lets go. The last points are the quickest. */
-const BACK_AGAIN = [0, 60, 130, 190, 230, 240, 230, 200, 165, 130, 95];
+/** A child that changes its mind: far on, and quickly back again before it lets go, while it is still far. */
+const BACK_AGAIN = [0, 10, 60, 130, 190, 230, 240, 230, 205, 175, 145, 120];
 
 for (const [size, letters] of [
   ['small', 1.6],

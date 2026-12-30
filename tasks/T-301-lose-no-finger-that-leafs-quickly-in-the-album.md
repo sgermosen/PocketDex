@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 14:01
 by: 2026-12-30-a
 needs: []
-files: [apps/mobile/src/features/album/use-turning.ts, apps/mobile/src/features/album/turning.ts, apps/mobile/test/features/album-turning.test.ts, e2e/album.spec.ts]
+files: [apps/mobile/src/features/album/use-turning.ts, apps/mobile/src/features/album/turning.ts, apps/mobile/src/features/album/TurningLeaf.tsx, apps/mobile/src/features/album/AlbumScreen.tsx, apps/mobile/test/features/album-turning.test.ts, e2e/album.spec.ts]
 verify: npm run e2e -- album
 parts: []
 ---
@@ -54,8 +54,16 @@ A short, quick finger that slows down turns its page now as well. Whoever comes 
 - New in `album-turning.test.ts`: four tests; the two that play whole fingers are red with the old code
 - All 15 tests of `album` on GitHub, after the last change
 
-**For the second pair of eyes:** a finger that goes to and fro several times before it lets go; a left hand; a page that is pulled back beyond the place where the finger began. On a real phone: drum through the album with quick and with lazy fingers.
+**Looked at by 2026-12-30-a (15:30 UTC):** played with real touches of the browser, 38 stories on a quick phone, one 6 times and one 20 times as slow, in calm mode, with a keyboard, with the largest letters on the smallest phone and on a tablet. Eight stories went wrong, all repaired:
+- **The phone took the finger away, and a page turned** ("back" from the edge, a letter that comes in). `onDeactivate` asks `canceled` now
+- **A finger was lost when a slow phone heard of it only once or twice on its way.** The way was counted from the moment when the gesture was sure; now it counts from the touch
+- **A finger that trembled at its beginning was lost:** one point back decided for the wrong side. Whoever goes 14 points beyond its beginning gets the page on the other side now, also at the first and the last page
+- **A thumb that rests on the page halved every pull, and of two hands that drum one lost its page.** Each finger is followed for itself now (`fingers` and `held` in `use-turning.ts`). Two fingers that pull together turn one page
+- **After a finger that had begun on a falling page and left the book at its side, the next one was lost** (only in a browser). While a page turns, the stickers of both pages hear nothing, the book does
+- A finger or a mouse that pulled quickly, rested and then let go was called quick (only in a browser). `speedNow`, together with T-314
+- On a tablet the page flew over the title and the globes: a larger book is looked at from further away now (`distance`)
 
-**Not looked at:** two hands that drum so quickly that the second finger is down before the first has left. The gesture takes both for one finger, so they turn one page.
+**Checked:** 64 times *three fingers* and 63 times *two hands* on this computer with a load of 11 to 15 on 4 processors, no page lost. Two new tests in `album.spec.ts`, seven new ones in `album-turning.test.ts`, where the glass tells of its fingers as the library does. All 17 tests of `album` on GitHub.
+The turning looked at in pictures: forwards, backwards, calm, small, tablet.
 
-**Beside the way:** sheets, notes and the globe trust the same speed: T-314.
+**Only a real phone can say:** line V4 of the sheet in `apps/mobile/README.md` (quick and lazy fingers, two hands, a thumb that rests, "back" from the edge). The order in which Android and iPhones tell their touches is read from the code of the library, not seen.

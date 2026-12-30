@@ -362,8 +362,8 @@ async function play(apk, way) {
   let listing = false;
   /** The phone is being switched on again. */
   let asleep = false;
-  /** Where the phone is with its MOVES, and how often it has ended in this one. */
-  let [move, ended] = [way?.startsWith('unfold') ? 0 : MOVES.length, 0];
+  /** Where the phone is with its MOVES. */
+  let move = way?.startsWith('unfold') ? 0 : MOVES.length;
   /** It opens and folds in this moment, and the app has shown everything that was wanted. */
   let unfolding = null;
   /** So often the app has come to the end of its scenes, and so often it has begun. */
@@ -414,7 +414,6 @@ async function play(apk, way) {
         `    the app: ${told.join(' | ') || 'has heard nothing of another size'}`,
       );
       move += 1;
-      ended = 0;
       if (after) continue;
       said.push(
         `    ${ends.slice(-4).join(' | ') || 'nobody says why'}`,
@@ -562,12 +561,11 @@ async function play(apk, way) {
     }
     asleep = drawn = false;
     // twice at the same place: the others get their turn
-    if (next && next === stuck) missing.delete(next) && said.push(`✘ ${next}: the phone ends here every time`);
-    stuck = next;
-    if (unfolding && ++ended > 1) {
-      move += 1;
-      ended = 0;
+    if (next && next === stuck && (unfolding || missing.delete(next))) {
+      said.push(`✘ ${next}: the phone ends here every time`);
+      if (unfolding) move += 1;
     }
+    stuck = next;
     if (missing && !missing.size && move === MOVES.length) break;
     install(apk, SMALL, only2D);
     pid = '';
