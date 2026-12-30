@@ -6,6 +6,7 @@ import type { GroundPattern } from '@game/core';
 import { hash32 } from '@game/core';
 import { hypot } from '../geometry/lines.ts';
 import { Noise } from './noise.ts';
+import { CHUNK_M } from './plan.ts';
 
 /** One kind of pieces that never touch each other: metres to the border of the closest one, positive = on it. */
 export type Pieces = (x: number, y: number) => number;
@@ -30,7 +31,6 @@ const along = (x: number, y: number): number => x * COS + y * SIN;
 const across = (x: number, y: number): number => y * COS - x * SIN;
 /** The way back: from the lines of the pattern to metres from home. */
 export const offPattern = (u: number, v: number): [x: number, y: number] => [u * COS - v * SIN, u * SIN + v * COS];
-export const ontoPattern = (x: number, y: number): [u: number, v: number] => [along(x, y), across(x, y)];
 
 /** Distance to the middle of the closest one of all lines `every` metres, the first one at `first`. */
 const fold = (v: number, first: number, every: number): number => {
@@ -53,10 +53,34 @@ function squares(size: number, seam: number, round: number): Pieces[] {
   });
 }
 
+/** Middles of the stitches along all seams between squares of this size, in a square of the map. */
+export function* stitchesIn(
+  { x0, y0 }: { x0: number; y0: number },
+  size: number,
+  every: number,
+): Generator<{ x: number; y: number; alongU: boolean }> {
+  const corners = [0, 1, 2, 3].map((k) => [x0 + (k & 1) * CHUNK_M, y0 + (k >> 1) * CHUNK_M] as const);
+  const each = Math.floor(size / every);
+  for (const alongU of [true, false]) {
+    // the seam runs along `run`, and `line` counts the seams
+    const runs = corners.map(([x, y]) => (alongU ? along(x, y) : across(x, y)) / size);
+    const lines = corners.map(([x, y]) => (alongU ? across(x, y) : along(x, y)) / size);
+    for (let line = Math.floor(Math.min(...lines)); line <= Math.max(...lines); line++) {
+      for (let i = Math.floor(Math.min(...runs)); i <= Math.max(...runs); i++) {
+        for (let k = 0; k < each; k++) {
+          const run = (i + (k + 0.5) / each) * size;
+          const [x, y] = alongU ? offPattern(run, line * size) : offPattern(line * size, run);
+          if (x >= x0 && x < x0 + CHUNK_M && y >= y0 && y < y0 + CHUNK_M) yield { x, y, alongU };
+        }
+      }
+    }
+  }
+}
+
 function quilt(): Pattern {
   const size = 16;
   return {
-    pieces: [0, 3, 1, 2].map((k) => squares(size, 0.7, 4)[k]!),
+    pieces: [0, 3, 1, 2].map((k) => squares(size, 0.5, 2.4)[k]!),
     far: 2,
     puffy: true,
     sewnM: size,

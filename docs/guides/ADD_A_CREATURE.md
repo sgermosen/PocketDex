@@ -24,6 +24,7 @@ Open the file of its globe, `packages/content/src/realms/<globe>.ts`, or of its 
   moment: 'Born from one yawn that travelled around the whole table.',
   mischief: 'Jumps from face to face. You are doing it now, are you not?',
   gift: 'Tells you kindly that it is bedtime.',
+  wish: ['frost', 'With a cold nose you cannot yawn. Or can you?'],
   askTogether: 'Can you yawn without making me yawn?',
   trick: ['grow', 'Wide Yawn'],
 }),
@@ -33,8 +34,9 @@ Open the file of its globe, `packages/content/src/realms/<globe>.ts`, or of its 
 |---|---|
 | `element` | cozy, splash, bloom, breeze, pebble, frost, zap, tune, sweet, dream, shine, play |
 | `mood` (decides the mini game) | grumpy, gloomy, shy, scared, silly, jumpy, curious, sleepy |
-| `seal` (ribbon) | circle, wave, zigzag, drop, heart, triangle, moon, spiral, star, infinity. A globe only uses ribbons it has introduced |
+| `seal` (ribbon) | circle, wave, zigzag, drop, heart, triangle, moon, spiral, star, infinity. A first form only uses ribbons that its globe has introduced; a later form may bring a harder one from a globe further on |
 | `treat` | an id of kind `treat` in `items.ts` |
+| `wish` | its own soft spot: one element and the reason, [see below](#its-own-soft-spot) |
 | `ring` | 0 near home, 1, 2 at the edge |
 | `daypart` | optional: dawn, day, dusk, night |
 | `build` | sturdy, bright, zippy, balanced (default) |
@@ -44,6 +46,18 @@ Open the file of its globe, `packages/content/src/realms/<globe>.ts`, or of its 
 
 Album numbers are counted automatically. **Never insert in the middle of a released globe:** players have those numbers. Add at the end of a
 new globe or as a festival creature. The `id` of a released creature stays for ever, its `name` may change: [why](README.md#names-may-change-ids-never-do).
+
+### Its own soft spot
+
+Its element already gives it two soft spots, which it shares with many. `wish` is the third one, and only this one has it. Read its `moment`, `mischief` and `gift` first, then ask: *what would help exactly this one?* Wick says the sentence when the charm has worked, and it stands alone.
+
+- **A tiny joke or a tender truth, at most 60 characters or so.** Test: would it also fit its neighbour? Then it is not good enough. *"Half a marshmallow"*, *"the third stair"*, *"the good vase"* fit nobody else
+- **The element has to make sense by itself**, because a child sees the picture of the charm before it hears the reason: flowers for bloom, a glass of water for splash, slippers or two warm hands for cozy
+- **Not** its own element, **not** one of the two that this element needs anyway, **not** what it grumbles at (`packages/core/src/chart.ts`). No two forms of a family need the same. In one globe nobody has the same sentence, every charm is somebody's own soft spot, and none belongs to more than five
+- It is about a need, never about a mistake. It shames nobody, frightens nobody, and passes the copy test of the story bible
+- In Spanish (`wish` in `packages/content/src/es/`) it is written as a Spanish joke, and not translated: *"Un cohete sin chispa se queda en parche."*
+
+The forty of [Cozy Hollow](../../packages/content/src/realms/cozy-hollow.ts) are the example. A later form also has another feeling or another ribbon than the form before it, so that it is met anew. The feeling is built into its model: `npm run assets` after a change.
 
 ## 3. Give it a body
 

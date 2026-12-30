@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 10:29
 by: 2026-12-30-a
 needs: [T-068]
-files: [packages/core/src/guest.ts, packages/core/test/saves.test.ts]
+files: [packages/core/src/guest.ts, packages/core/src/state.ts, packages/core/src/rules/trails.ts, packages/core/test/saves.test.ts, docs/GAME_DESIGN.md]
 verify: npx vitest run --project core saves && npx vitest run --project server play/import
 parts: []
 ---
@@ -32,8 +32,22 @@ walking after at that moment. Found by the review of the rules on 30 December, a
 - `leaveAccount` keeps the trails already. Only the way into an account loses them.
 
 ## Done when
-- [ ] The tests above are green.
+- [x] The tests above are green.
 - [ ] `npm run check` is green.
 
 ## Where it stands
-Not begun.
+**Built, waits for the second pair of eyes (30 December, 10:35 UTC).** The rules work, there is nothing to see on a screen.
+
+- `takeTrails` and `mayCome` in `guest.ts` decide who comes along. `Trail.bound` goes from the trail to the visitor, the meeting, a second trail and the friend (`rules/trails.ts`).
+- Beyond the steps: a visitor of the kind `trail` in `personal`, who has come to the end of its trail, comes along as a trail of 0 m. A guardian on a trail is refused, because the rules never make one.
+- `expiresAt` is ten years from now, as for `personal`, and not the smaller one of two dates: a phone with a wrong clock would lose its trails otherwise.
+- Green: `saves` (25, five of them new), `play/` of the server (53), all types, biome on the four files.
+- All 548 tests of `packages/core` are green as well. `npm run check` was not run as a whole: that is for whoever leads.
+
+**Look at this first:**
+1. Step 2 as it is written leaves an honest wild legend behind: a globe is free, a legend of its edge slips away, and no family jar was full yet. Asking only for the free globe would bring it along. This is a decision, so the letter of the step was kept.
+2. A jar that a guest has filled but not opened brings its legend when the account opens it (`quest.claim`, or `leaveOwnJar` in `apps/server/src/services/import.ts`). That trail is made by the account and has no mark, so this legend can be traded. It was so before this task. A mark on the jar of the save would close it.
+
+## Decided by the lead (30 December, 10:40 UTC), for whoever looks at it now
+- **A legend that slipped away on a free globe comes along, also without a finished family quest.** An honest family must not lose the greatest moment of its walk because it opened an account. The mark `bound` is the answer to a made-up save: that friend is never traded, so nobody but the liar has anything from it. So `mayCome` asks for the free globe alone (step 2 above is wrong there)
+- **A jar that came along full and unopened marks what comes out of it.** Its legend is `bound`, too, all the way from the trail to the friend. One mark on the imported jar is enough, and a test for it: guest save with a free globe and a full jar, account, `quest.claim`, meeting, friend, `mayTrade` says no

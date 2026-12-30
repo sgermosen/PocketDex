@@ -4,7 +4,8 @@
  */
 import { promisify } from 'node:util';
 import { gzip } from 'node:zlib';
-import type { AtlasPack, StreetName } from '@game/core';
+import type { AtlasPack, RoadClass, StreetName, Vec2 } from '@game/core';
+import { boxOf, distanceToSegment, Grid } from '../geometry.ts';
 import type { Tile } from '../tile.ts';
 import { letOthersWork } from '../turns.ts';
 
@@ -18,6 +19,8 @@ const costOf = (list: ReadonlyArray<{ p: number[] }>): number => list.reduce((su
 const SHARE_FOR_ROADS = 0.45;
 /** The name of a street takes about as much as so many corners. */
 const NAME = 5;
+/** Metres. A name lies on its street, and the corners of the street have been moved a little to save some of them. */
+const ON_THE_WAY_M = 5;
 /** Below this only parks and water are left, which are never given up. */
 const NOTHING_LEFT = 500;
 
@@ -76,11 +79,35 @@ function thin(rough: RoughPack, tile: Tile, corners: number): AtlasPack {
     roads = roads.filter((r) => kept.has(r));
   }
   const left = corners - costOf(roads) - costOfAreas(rough);
-  // no word stands where its street has gone. Big roads come first in the list, and a house is missed less than a name
-  const here = new Set(roads);
-  const gone = new Set(rough.roads.filter((r) => !r.sidewalk && !here.has(r)).map((r) => r.c));
-  const names = (rough.names ?? []).filter(({ c }) => !gone.has(c)).slice(0, Math.max(0, Math.floor(left / NAME)));
+  // big roads come first in the list, and a house is missed less than a name
+  const names = namesBeside(roads, rough).slice(0, Math.max(0, Math.floor(left / NAME)));
   return plain(rough, roads, thinBuildings(rough.buildings, tile, left - NAME * names.length), names);
+}
+
+/** No word stands where its street has gone. In an old town where some footpaths had to go, the streets for walkers keep theirs. */
+function namesBeside(roads: RoughPack['roads'], rough: RoughPack): readonly StreetName[] {
+  const { names = [] } = rough;
+  const here = new Set(roads);
+  const gone = new Set(rough.roads.filter((r) => !here.has(r)).map((r) => r.c));
+  if (!names.some(({ c }) => gone.has(c))) return names;
+  const pieces = new Grid<{ c: RoadClass; a: Vec2; b: Vec2 }>(100);
+  for (const { c, p } of roads) {
+    if (!gone.has(c)) continue;
+    for (let i = 2; i < p.length; i += 2) {
+      const [a, b] = [
+        { x: p[i - 2]!, y: p[i - 1]! },
+        { x: p[i]!, y: p[i + 1]! },
+      ];
+      pieces.add(boxOf([a, b], ON_THE_WAY_M), { c, a, b });
+    }
+  }
+  return names.filter(
+    ({ c, x, y }) =>
+      !gone.has(c) ||
+      [...pieces.near(boxOf([{ x, y }]))].some(
+        (one) => one.c === c && distanceToSegment(x, y, one.a, one.b) <= ON_THE_WAY_M,
+      ),
+  );
 }
 
 function thinBuildings(buildings: AtlasPack['buildings'], tile: Tile, corners: number): AtlasPack['buildings'] {

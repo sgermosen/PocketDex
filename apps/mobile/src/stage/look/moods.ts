@@ -116,7 +116,11 @@ export function outdoors(
   const warm = mixHex(low, '#ff9a5a', 0.55);
   const skyTop = mixHex(mixHex(top, '#ffffff', 0.12), mixHex(top, NIGHT, 0.55), evening);
   const skyLow = mixHex(low, warm, evening * 0.85);
-  const fog = mixHex(mixHex(theme.fog, low, 0.25), mixHex(warm, theme.fog, 0.35), evening);
+  const haze = mixHex(theme.fog, low, 0.25);
+  // out in the streets far away is cooler and lighter than near by: the hills stand out from the ground
+  const wide = options.near === undefined;
+  const cool = mixHex(haze, mixHex(top, '#ffffff', 0.62), 0.42);
+  const fog = mixHex(wide ? cool : haze, mixHex(warm, theme.fog, 0.35), evening * (wide ? 0.75 : 1));
   const height = mix(17, 52, smooth(0, 0.8, day));
   const azimuth = mix(-62, 38, smooth(0, 0.8, day));
   const sunColor = mixHex('#fff0d2', '#ffb066', evening);
@@ -133,7 +137,7 @@ export function outdoors(
       sunColor,
       sunGlow: mix(0.5, 1, evening),
     },
-    fog: { color: fog, from: options.near ?? 45, to: options.far ?? 170, most: options.most ?? 1 },
+    fog: { color: fog, from: options.near ?? 45, to: options.far ?? 170, most: options.most ?? (wide ? 0.84 : 1) },
     key: { color: sunColor, intensity: mix(430, 560, 1 - evening), from: lampAt(azimuth, height), shadow: 0.62 },
     studio: studioOf(
       mixHex(skyTop, '#ffffff', 0.35),

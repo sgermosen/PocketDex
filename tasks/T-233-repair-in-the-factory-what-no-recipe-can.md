@@ -310,3 +310,6 @@ To put it in: `sed -n '/^```diff$/,/^```$/p' tasks/T-233-*.md | sed '1d;$d' | pa
 
 ## Where it stands
 Just started.
+
+**Seen from outside** (2026-12-30-a, T-279, 10:38 UTC): 14 Brumigos of Cozy Hollow have another feeling since today, and it is built into their `misted` clip: blanketeer, cushtellan, pairadise, cocoamoose, duvetta, creakle, boogentle, stackaroo, pillowallop, sewprise, lampadour, ouchitect, bedgehog, midnibble. Your next build of all
+models takes it along by itself. If your machine has built them for the last time before that, `npm run build -w @game/creature-factory -- --only=<these> --kind=creatures` takes 20 seconds.

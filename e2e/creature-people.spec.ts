@@ -98,23 +98,30 @@ test('drumming through a Glow-Up: the great moment is not swept away', async ({ 
   await toy(game, 'glow-up').click();
   await game.at('glowUp');
   await expect(toy(game, 'glow-start')).toBeVisible();
-  const { x, y } = await game.page.evaluate(() => ({ x: innerWidth / 2, y: innerHeight - 45 }));
-  await toy(game, 'glow-start').click();
   const hello = toy(game, 'glow-hello');
-  const shown = { words: 0, hello: 0 };
-  for (const end = Date.now() + 15_000; Date.now() < end && !shown.hello; ) {
-    await game.page.mouse.click(x, y);
-    if (!shown.words && (await game.text(/^Born /).isVisible())) shown.words = Date.now();
-    if (await hello.isVisible()) shown.hello = Date.now();
-  }
-  for (let i = 0; i < 4; i++) {
-    await game.page.mouse.click(x, y);
-    await game.page.waitForTimeout(80);
-  }
+  await toy(game, 'glow-start').click();
+  // finger and watch live inside the page: from outside one touch takes longer on a busy machine than the moment that is measured
+  const { words, button } = await game.page.evaluate(async () => {
+    const shown = { words: 0, button: 0 };
+    const touch = async (): Promise<void> => {
+      const below = document.elementFromPoint(innerWidth / 2, innerHeight - 45);
+      (below?.closest<HTMLElement>('button, [role="button"], [tabindex]') ?? (below as HTMLElement | null))?.click();
+      await new Promise((then) => setTimeout(then, 60));
+    };
+    const isThere = (words: string): boolean =>
+      [...document.querySelectorAll('div')].some((one) => !one.childElementCount && one.textContent.startsWith(words));
+    for (const end = Date.now() + 45_000; Date.now() < end && !shown.button; await touch()) {
+      if (!shown.words && isThere('Born ')) shown.words = Date.now();
+      if (document.querySelector('[data-testid="glow-hello"]')) shown.button = Date.now();
+    }
+    for (let i = 0; i < 4; i++) await touch();
+    return shown;
+  });
   await game.at('glowUp');
   await expect(hello).toBeVisible();
   // the words were there for a while before anybody could touch them away
-  expect(shown.hello - shown.words).toBeGreaterThan(600);
+  expect(words).toBeGreaterThan(0);
+  expect(button - words).toBeGreaterThan(600);
   await hello.click();
   await game.at('creature');
   expect(await friend(game, uid)).toMatchObject({ speciesId: 'sockrates', level: 1 });

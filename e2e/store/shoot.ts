@@ -163,7 +163,7 @@ export interface Part {
   top: number;
   bottom: number;
 }
-/** How much there is to see in this part: mist makes everything one colour, eyes and a mouth do not. */
+/** Mist is white and lies in front of everything: the darker a part is, the less of it is there. */
 const clearness = (table: Page, picture: string, part: Part): Promise<number> =>
   table.evaluate(
     async ({ picture, part }) => {
@@ -176,12 +176,9 @@ const clearness = (table: Page, picture: string, part: Part): Promise<number> =>
       const [x, y] = [part.left * w, part.top * h];
       pen.drawImage(image, x, y, part.right * w - x, part.bottom * h - y, 0, 0, width, height);
       const { data } = pen.getImageData(0, 0, width, height);
-      const light = Array.from(
-        { length: width * height },
-        (_, i) => data[i * 4]! + data[i * 4 + 1]! + data[i * 4 + 2]!,
-      );
-      const middle = light.reduce((sum, one) => sum + one, 0) / light.length;
-      return light.reduce((sum, one) => sum + (one - middle) ** 2, 0);
+      let light = 0;
+      for (let i = 0; i < data.length; i += 4) light += data[i]! + data[i + 1]! + data[i + 2]!;
+      return -light / data.length;
     },
     { picture, part },
   );

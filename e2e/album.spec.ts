@@ -281,7 +281,9 @@ test('the page of a friend tells its moment, and a family talks about it', async
   await game.page.getByRole('switch', { name: 'Shimmering colours' }).click();
   await expect(game.page.getByRole('switch', { name: 'Shimmering colours' })).toBeChecked();
   await game.page.getByText('Its soft spots').scrollIntoViewIfNeeded();
-  await game.picture('friend-middle');
+  // what only this one needs stands before the two that it shares with others
+  await expect(game.page.getByTestId('own-spot')).toHaveAttribute('aria-label', /sunbeam on the nose/);
+  await game.picture('friend-middle', { also: ['small', 'tablet'] });
 
   const before = (await game.state()).player.stats.together;
   await game.page.getByTestId('talk').scrollIntoViewIfNeeded();
