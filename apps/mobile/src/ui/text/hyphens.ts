@@ -5,7 +5,7 @@
  * phone would borrow it from another one. A browser has a style for it, and there the text stays exactly what is written in packages/i18n.
  */
 import type { ReactElement, ReactNode } from 'react';
-import { Children, cloneElement, isValidElement } from 'react';
+import { cloneElement, isValidElement } from 'react';
 
 export const JOINER = '\u2060';
 
@@ -28,13 +28,16 @@ export function pieces(text: string): string[] {
   return [...found, text.slice(from)];
 }
 
+/** What was written side by side needs no keys, but a list of it does. */
+const keyed = (one: ReactNode, i: number): ReactNode =>
+  isValidElement(one) && one.key === null ? cloneElement(one, { key: i }) : one;
+
 /** Goes through what stands in a <Words>, also through words in it that are bold or lead somewhere. Without any hyphen it gives back the very same. */
 export function inWords(children: ReactNode, change: (text: string) => ReactNode): ReactNode {
   if (typeof children === 'string') return change(children);
   if (Array.isArray(children)) {
     const next = children.map((one: ReactNode) => inWords(one, change));
-    // with keys: what was written side by side is a list now
-    return next.some((one, i) => one !== children[i]) ? Children.toArray(next) : children;
+    return next.some((one, i) => one !== children[i]) ? next.map(keyed) : children;
   }
   if (!isValidElement(children)) return children;
   const element = children as ReactElement<{ children?: ReactNode }>;

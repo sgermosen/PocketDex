@@ -9,7 +9,8 @@ import { listen } from './support/voice.ts';
 
 /** The words of the open bubble. What is not written yet is there already, but nobody can see it. */
 const bubble = (game: Game) => game.page.getByTestId('story').locator('[aria-live]');
-const unwritten = (game: Game) => bubble(game).locator(':scope > *');
+// a word with a hyphen is an element of its own (ui/text/together.tsx), so it is always the last one
+const unwritten = (game: Game) => bubble(game).locator(':scope > *').last();
 /** Right after something new has come a touch does nothing yet: nobody can have read it. */
 const somethingToRead = (game: Game) => expect(game.page.getByTestId('first-moments')).toHaveCount(0);
 /** Touches the picture, far away from every button. */

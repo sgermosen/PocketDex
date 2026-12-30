@@ -1,6 +1,8 @@
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { createElement, isValidElement } from 'react';
-import { describe, expect, it } from 'vitest';
+import { jsx, jsxs } from 'react/jsx-runtime';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
 import { LEGAL } from '../../src/generated/legal.ts';
 import { inWords, pieces } from '../../src/ui/text/hyphens.ts';
 import { joined, together } from '../../src/ui/text/together.native.ts';
@@ -42,6 +44,18 @@ describe('on a phone', () => {
     expect(together(line)).toBe(line);
     expect(inWords('Good night', joined)).toBe('Good night');
   });
+});
+
+it('has nothing without a key: what was written side by side is a list afterwards', () => {
+  const complaints = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  // the bubble of a story: the words that are told already, then the ones that nobody can see yet
+  const bubble = jsxs('p', { children: ['Good ', jsx('i', { children: 'evening, grown-ups' })] });
+  const { children } = (bubble as ReactElement<{ children: ReactNode }>).props;
+  expect(renderToStaticMarkup(createElement('p', null, together(children)))).toBe(
+    '<p>Good <i>evening, grown-\u2060ups</i></p>',
+  );
+  expect(complaints).not.toHaveBeenCalled();
+  complaints.mockRestore();
 });
 
 it('no legal text brings such a sign itself, nor the hyphen that is missing in our letters', () => {
