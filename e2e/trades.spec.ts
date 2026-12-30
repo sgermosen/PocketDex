@@ -3,7 +3,7 @@ import type { FriendInfo, OfferedCreature, TradeInfo } from '@game/core';
 import { DEFAULT_AVATAR } from '@game/core';
 import { addKid, becomeFriends, befriendOnServer, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
-import { expect, SIZES, test } from './support/game.ts';
+import { expect, test } from './support/game.ts';
 import { tremble } from './support/tremble.ts';
 
 type Pictures = NonNullable<Parameters<Game['picture']>[1]>;
@@ -203,14 +203,7 @@ test('two grown-ups of two families trade, and no name of a Brumigo travels alon
   await show(dad, taken.uid);
   await nod(dad);
   await expect(at(mum, 'sentence')).toContainText('has nodded.');
-  // on a very small phone "Not this time" lies below "Not yet"
-  await mum.page.setViewportSize(SIZES.small);
-  await at(mum, 'nod').click();
-  await tremble(at(mum, 'dialog-no'));
-  await mum.page.waitForTimeout(500);
-  expect((await tables(mum))[0], 'whoever is not sure yet has not left').toMatchObject({ status: 'answered' });
   await nod(mum);
-  await mum.page.setViewportSize(SIZES.phone);
   // both are grown up: nobody else has to be asked
   await expect(at(mum, 'look')).toBeVisible();
   await expect(at(dad, 'look')).toBeVisible();

@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import type { StageScene } from '../../contracts/stage.ts';
 import { services } from '../../services/index.ts';
-import { useGame } from '../../state/index.ts';
+import { useDevice, useGame } from '../../state/index.ts';
 import { feel } from '../../ui/feel.ts';
 import { castMember } from '../actors/cast.ts';
 import type { MadeProps } from '../actors/Model.tsx';
@@ -78,7 +78,9 @@ function useAnswers(): void {
   useEffect(
     () =>
       director.onTap(({ on }) => {
-        if (on === 'pot' || on === 'door') return feel.tap();
+        // whoever cannot read hears the name of the friend now, and nobody else talks meanwhile
+        const listens = useDevice.getState().settings.readAloud;
+        if (on === 'pot' || on === 'door' || (on === 'creature' && listens)) return feel.tap();
         if (on !== 'creature') return;
         services.audio.play('voice-happy');
         services.haptics.play('soft');

@@ -99,6 +99,9 @@ const difference = (game: Game, one: string, other: string): Promise<number> =>
     },
     [one, other],
   );
+/** The same streets at the same place, and as sharp. A busy machine takes a while to paint them. */
+const showsAgain = (game: Game, before: string): Promise<void> =>
+  expect.poll(async () => difference(game, before, await corner(game))).toBeLessThan(5);
 async function place(game: Game): Promise<PlacedGlobe> {
   await touchTwice(game, 'place-it');
   await expect(at(game, 'place-go')).toBeVisible();
@@ -364,7 +367,7 @@ test('the size is said in minutes, and moves with the bead and with two fingers'
   await game.page.mouse.click(left + 19 + (width - 38) / 3, top + height / 2);
   await expect(at(game, 'place-reach')).toHaveText('800 m, about 16 minutes to the edge');
   await game.settled(2_000);
-  expect(await difference(game, sharp, await corner(game))).toBeLessThan(5);
+  await showsAgain(game, sharp);
 
   await bead.click({ position: { x: width - 20, y: height / 2 } });
   await expect(at(game, 'place-reach')).toHaveText('2 km, about 40 minutes to the edge');
@@ -433,7 +436,7 @@ test('nothing moves the globe by accident: not the words on the map, and no fing
     await game.do((g) => g.nav.back());
     await enter(game);
     await streetsAreThere(game);
-    expect(await difference(game, shown, await corner(game))).toBeLessThan(5);
+    await showsAgain(game, shown);
   };
   const step = radiusM / 4;
 

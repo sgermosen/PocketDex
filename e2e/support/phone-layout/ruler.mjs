@@ -38,9 +38,11 @@ function twinOf(text) {
   };
 }
 
-export function ruler(text) {
+/** heard: gets every height that the text has to do with. */
+export function ruler(text, heard) {
   const ask = twinOf(text);
   return (width, how, height, howHigh) => {
+    if (howHigh !== MeasureMode.Undefined) heard(height);
     const free = ask('max-content');
     const fits = how === MeasureMode.Undefined || free.width <= width + 0.01;
     const lines = fits ? free.height : ask(`${Math.max(1, width)}px`).height;

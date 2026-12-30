@@ -264,6 +264,18 @@ test.describe('garden', () => {
       expect(played.slice(sounds)).toEqual(heard);
       expect(shaken.slice(felt)).toEqual(answers.map(() => 'soft'));
     }).toPass({ timeout: 90_000 * PATIENCE });
+
+    // whoever listens hears the name of the friend from the screen: its voice would lie on it
+    await game.do((g) => g.stores.device.getState().change({ readAloud: true }));
+    await expect(async () => {
+      const friend = (await game.do((g) => g.touchables())).find(({ tap }) => tap.on === 'creature')!;
+      const [{ length }] = await now();
+      await game.page.mouse.click(friend.x, friend.y);
+      await expect
+        .poll(async () => (await now())[0].slice(length), { timeout: 10_000 * PATIENCE })
+        .toMatchObject([{ on: 'creature' }]);
+    }).toPass({ timeout: 40_000 * PATIENCE });
+    expect((await now())[1].at(-1)).toBe('ui-tap');
   });
 
   /** Where everything is in the picture. In calm mode nobody walks about, so only the camera can change it. */

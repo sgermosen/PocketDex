@@ -4,7 +4,7 @@ import type { LegalBlock, LegalId } from '../../contracts/legal.ts';
 import { Heard, hush, IconButton, LegalText, SPACE, Speaker, Swiper, useText, useTheme } from '../../ui/index.ts';
 import { Picture } from './Picture.tsx';
 import type { Told } from './settings.ts';
-import { aroundPictures, picturesOf } from './settings.ts';
+import { aroundPictures, picturesOf, unbroken } from './settings.ts';
 import { useAnswer, useVoice } from './voice.ts';
 
 export interface ChildrensPrivacyProps {
@@ -68,7 +68,7 @@ function Sentence({ told: { label, sentence }, index, front }: { told: Told; ind
   return (
     <View style={styles.card}>
       <Speaker
-        text={sentence}
+        text={unbroken(sentence)}
         silent={!front}
         size={56}
         title={

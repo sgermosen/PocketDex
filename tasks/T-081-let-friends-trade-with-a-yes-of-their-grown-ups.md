@@ -113,7 +113,10 @@ The kind `purchase` is gone. The documents of step 10 say it, and so do `COMPLIA
 - **An answer in the very last millisecond of its week** ended with `500`: `decide` asked for the time once more, and between two statements it had run out. Nothing was lost, but a grown-up read that our server is broken. Decided: the time counts at the moment
   in which the table is locked (`lock`), and whoever came in the last moment has come in time
 
-**The very next step:** all four are repaired in the code. Write `attacks.test.ts` with a test for each of them, then play its races on both databases.
+**All four are repaired,** each with a test that was seen red without the repair (`test/trades/attacks.test.ts`, `afterwards.test.ts`). What nobody had played yet is in `crowd.test.ts`: ten offers and seven last nods at once, two grown-ups of one family, a family or the grown-up who signs is
+deleted meanwhile, somebody moves out for ever, a pause, the job at the last moment, everybody does everything. `attacks.test.ts` also ends the server between any two statements of every step: nothing has happened then, and the same again works. The helpers for "at once" are in `at-once.ts` now.
+
+**The very next step:** the verify command on both databases, the whole project once, then the last two boxes.
 
 **For whoever attacks it:** `check` (before somebody lies on a table), `pair` (can both still move?) and `finish` in `services/trades.ts`. Ideas: a `uid` that means somebody else, a nod that arrives late, a yes for something that has changed, the limit of a day, two tables of the same two people,
 somebody who is deleted meanwhile, what the other family learns from an error, a time or an order.

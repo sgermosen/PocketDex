@@ -90,6 +90,8 @@ apps/mobile/
   dark. What covers (`'cover'`) may be transparent and needs a hard edge.
 - **One class of the engine is repaired when the Android app is built** (`apps/mobile/plugins/repair-engine.gradle`): it handed the colours of
   particles over 255 times too bright. A new version of react-viro stops the build until somebody has looked whether the repair is still needed.
+- **The iPhone app takes a cure of the engine when it starts** (`apps/mobile/plugins/repair-engine.ts`). Without it, whatever is put *between* others below one `ViroNode` is not drawn until that node changes by itself, and the app may stop:
+  React Native keeps it waiting. The engine takes this cure only when the camera room opens.
 - **Services** are the only code that touches sensors, storage, network, store or audio. Every service has a fake, chosen by
   `EXPO_PUBLIC_HARNESS=1`, so that tests can walk, pay and pass attestation without hardware.
 - **Offline first.** The engine runs locally; commands wait in a queue (SQLite) and are sent in batches. The server answers with
