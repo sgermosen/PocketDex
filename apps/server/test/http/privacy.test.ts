@@ -96,6 +96,20 @@ describe('every route', () => {
     for (const answer of answers) expect(answer).toMatchObject({ status: 400, error: 'privacy' });
   });
 
+  it('refuses a text that no database can keep, and calls it no mistake of ours', async () => {
+    const parent = await world.parent();
+    const before = world.log.length;
+    const cmd = { type: 'sys.\0' };
+    const save = { schema: 1, guest: true, id: 'guest', day: { uses: { 'half \ud83d': 1 } } };
+    const answers = await Promise.all([
+      parent.send('POST', '/v1/player/sync', { rev: 1, commands: [{ id: 'cmd-00001', at: 1, tz: 0, cmd }] }),
+      parent.send('POST', '/v1/player/import', { state: save }, { needsProof: true }),
+      parent.send('GET', '/v1/family/report?note=%00'),
+    ]);
+    for (const answer of answers) expect(answer).toMatchObject({ status: 400, error: 'invalid' });
+    expect(world.log.slice(before).filter((line) => line.includes('"level":50'))).toEqual([]);
+  });
+
   it('never writes a place, a token or a body into the log', async () => {
     const parent = await world.parent();
     await parent.send('PATCH', '/v1/family', { name: 'Secret Garden', lat: 52.520008 });
