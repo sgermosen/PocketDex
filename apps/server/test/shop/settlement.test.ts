@@ -1,8 +1,10 @@
 /** After the payment: everything is delivered exactly once, whatever goes wrong on the way. */
 import { DAY, HOUR, MINUTE, storeProductId } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { StoreNotice } from '../../src/adapters.ts';
+import type { StoreNotice, StoreVerifier } from '../../src/adapters.ts';
 import { compareLedger } from '../../src/services/ledger.ts';
+import { createGoogleStore } from '../../src/store/google.ts';
+import { FakeGoogle, PUSH, pushMessage, serviceAccount } from '../adapters/fake-google.ts';
 import type { Phone } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
@@ -16,13 +18,13 @@ beforeAll(async () => {
 afterAll(() => world?.close());
 
 const stateOf = async (phone: Phone) => (await phone.ok('GET /v1/player')).state;
-const booked = (phone: Phone, orderId: string) =>
-  world.db.query<{ currency: string; delta: number }>(
+const booked = (phone: Phone, orderId: string, where = world) =>
+  where.db.query<{ currency: string; delta: number }>(
     'SELECT currency, delta FROM ledger WHERE player_id = $1 AND reason = $2 ORDER BY currency',
     [phone.id, `store:${orderId}`],
   );
-const statusOf = async (orderId: string) =>
-  (await world.db.query<{ status: string }>('SELECT status FROM orders WHERE id = $1', [orderId]))[0]!.status;
+const statusOf = async (orderId: string, where = world) =>
+  (await where.db.query<{ status: string }>('SELECT status FROM orders WHERE id = $1', [orderId]))[0]!.status;
 const fromTheStore = (notices: StoreNotice[], authorization = 'Bearer from-the-store') =>
   world.phone().send('POST', '/v1/store/google/notifications', { notices }, { headers: { authorization } });
 

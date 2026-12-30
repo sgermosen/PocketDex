@@ -69,6 +69,10 @@ Without them the store pages must not open (gaps G3, G20 and G21 in `docs/COMPLI
 - **Answer (attack, 30 December):** no family was lost. In that commit the test waited for a query with `LIMIT 200`, and the code had just learned `LIMIT 10000`. So nobody opened the link at all, and both families were forgotten, as
   they should be. Now the test waits for words that stay and says so when the link was not opened
 
+## Seen from outside
+- 30 December, 04:12, by the second pair of eyes of T-069: the English texts in `docs/legal/en` have straight quotation marks and apostrophes (`"This is an adult."`, `{nickname}'s`; `privacy-notice.md` lines 15, 41, 42, 44, 49, 67, 78, 128, 152, 153, `parental-consent.md` 16, `terms-of-use.md` 100). The game writes “ ” and ’
+  everywhere, and the title of the consent shows it. The Spanish ones are right. Either in the texts or once in `tools/legal-texts.mjs`, not in the app
+
 ## Where it stands
 **Being attacked since 30 December 03:15 by 2026-12-29-a (somebody else than the builder).** Repaired so far, each with a test: a letter named the day in London, not the day where the family lives; an address that nobody
 has confirmed could get 97 letters a day; two parents who leave together were told the opposite of what happens; the letter to a known address named a button that does not exist. Decisions about these below, marked *(attack)*.

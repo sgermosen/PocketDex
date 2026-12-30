@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { GoogleStoreOptions } from '../../src/store/google.ts';
 import { createGoogleStore } from '../../src/store/google.ts';
-import { FakeGoogle, PUSH, serviceAccount } from './fake-google.ts';
+import type { PlayPurchase } from './fake-google.ts';
+import { FakeGoogle, PUSH, playPurchase, pushMessage, serviceAccount } from './fake-google.ts';
 
 const PACKAGE = 'org.example.walk';
 const APP = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACKAGE}`;
@@ -21,28 +22,10 @@ const store = (options: Partial<GoogleStoreOptions> = {}) =>
     { fetch: google.fetch, now: () => google.now },
   );
 
-const purchase = () => ({
-  kind: 'androidpublisher#productPurchaseV2',
-  orderId: 'GPA.3345-1234-5678-90123',
-  obfuscatedExternalAccountId: ORDER,
-  regionCode: 'ES',
-  purchaseCompletionTime: '2026-12-24T11:58:00.123Z',
-  acknowledgementState: 'ACKNOWLEDGEMENT_STATE_PENDING',
-  purchaseStateContext: { purchaseState: 'PURCHASED' },
-  productLineItem: [
-    {
-      productId: PRODUCT,
-      productOfferDetails: {
-        quantity: 1,
-        refundableQuantity: 1,
-        consumptionState: 'CONSUMPTION_STATE_YET_TO_BE_CONSUMED',
-      },
-    },
-  ],
-});
-type Purchase = ReturnType<typeof purchase>;
+const purchase = () => playPurchase({ orderId: ORDER, productId: PRODUCT });
+const item = (p: PlayPurchase) => p.productLineItem[0]!;
 /** Google knows this purchase, with changes. */
-const known = (change: (p: Purchase) => void = () => {}): void => {
+const known = (change: (p: PlayPurchase) => void = () => {}): void => {
   const p = purchase();
   change(p);
   google.answer = ({ method }) => (method === 'GET' ? Response.json(p) : Response.json({}));
@@ -75,8 +58,7 @@ describe('Google Play receipts', () => {
     expect(a.ok && a.transactionId).toMatch(/^token-[0-9a-f]{40}$/);
   });
 
-  const item = (p: Purchase) => p.productLineItem[0]!;
-  const refusals: Array<[what: string, reason: string, change: (p: Purchase) => void]> = [
+  const refusals: Array<[what: string, reason: string, change: (p: PlayPurchase) => void]> = [
     ['another order', 'receipt belongs to another order', (p) => (p.obfuscatedExternalAccountId = 'somebody-else')],
     ['no order', 'receipt belongs to another order', (p) => (p.obfuscatedExternalAccountId = '')],
     ['another product', 'receipt is for another product', (p) => (item(p).productId = 'shop.stars.huge')],
@@ -146,12 +128,26 @@ describe('after the delivery', () => {
   });
 
   it('repeating it does no harm', async () => {
-    known((p) => (p.productLineItem[0]!.productOfferDetails.consumptionState = 'CONSUMPTION_STATE_CONSUMED'));
+    known((p) => (item(p).productOfferDetails.consumptionState = 'CONSUMPTION_STATE_CONSUMED'));
     await store().finish(receipt);
     known((p) => (p.acknowledgementState = 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED'));
     await store({ ownedProducts: [PRODUCT] }).finish(receipt);
     await store().finish({ provider: 'sandbox', decision: 'approve' });
     expect(posts()).toEqual([]);
+  });
+
+  it.each<[done: string, options: Partial<GoogleStoreOptions>]>([
+    ['consumed', {}],
+    ['acknowledged', { ownedProducts: [PRODUCT] }],
+  ])('a purchase that the phone has %s in the same moment is no failure', async (_, options) => {
+    google.purchases.set(TOKEN, purchase());
+    google.answer = (call) => {
+      // after our look at it, and just before we say the same
+      if (call.method === 'POST') google.play(call);
+      return google.play(call);
+    };
+    await store(options).finish(receipt);
+    expect(google.calls.map((c) => c.method)).toEqual(['GET', 'POST', 'GET']);
   });
 
   it('a failure is an error, so that the server tries again', async () => {
@@ -165,13 +161,7 @@ describe('after the delivery', () => {
 });
 
 describe('Google Play notifications', () => {
-  const message = (content: object) => ({
-    message: {
-      data: Buffer.from(JSON.stringify({ version: '1.0', packageName: PACKAGE, ...content })).toString('base64'),
-      messageId: '1',
-    },
-    subscription: 'projects/p/subscriptions/s',
-  });
+  const message = (content: object) => pushMessage(PACKAGE, content);
   const send = (content: object, authorization = google.pushToken(), shop = store()) =>
     shop.notification({ headers: { authorization }, body: message(content) });
   const paid = {
@@ -181,15 +171,40 @@ describe('Google Play notifications', () => {
     voidedPurchaseNotification: { purchaseToken: TOKEN, orderId: 'GPA.1', productType: 2, refundType: 1 },
   };
 
-  it('tell about payments, which are looked up', async () => {
+  it('tell about payments, which are looked up, and bring what is needed to finish them', async () => {
     known((p) => (p.obfuscatedExternalAccountId = ORDER.toUpperCase()));
     expect(await send(paid)).toEqual([
-      { kind: 'purchase', transactionId: 'GPA.3345-1234-5678-90123', orderId: ORDER, productId: PRODUCT },
+      {
+        kind: 'purchase',
+        transactionId: 'GPA.3345-1234-5678-90123',
+        orderId: ORDER,
+        productId: PRODUCT,
+        environment: 'production',
+        receipt,
+      },
     ]);
-    known((p) => (p.purchaseStateContext.purchaseState = 'CANCELLED'));
+    known((p) => Object.assign(p, { testPurchaseContext: { fopType: 'TEST' } }));
+    expect(await send(paid)).toMatchObject([{ environment: 'sandbox' }]);
+  });
+
+  it.each<[what: string, change: (p: PlayPurchase) => void]>([
+    ['a payment that is not finished', (p) => (p.purchaseStateContext.purchaseState = 'PENDING')],
+    ['a cancelled payment', (p) => (p.purchaseStateContext.purchaseState = 'CANCELLED')],
+    ['money that went back in the meantime', (p) => (item(p).productOfferDetails.refundableQuantity = 0)],
+    ['three pieces', (p) => (item(p).productOfferDetails.quantity = 3)],
+    ['two products', (p) => p.productLineItem.push(item(p))],
+    ['no product', (p) => p.productLineItem.pop()],
+    ['no order of ours', (p) => (p.obfuscatedExternalAccountId = '')],
+  ])('grant nothing for %s, like a receipt from the phone', async (_, change) => {
+    known(change);
     expect(await send(paid)).toEqual([]);
+  });
+
+  it('are an error while Google does not say what was paid, so that Google repeats them', async () => {
     google.answer = () => Response.json({}, { status: 404 });
     expect(await send(paid)).toEqual([]);
+    google.answer = () => Promise.reject(new TypeError('fetch failed'));
+    await expect(send(paid)).rejects.toThrow('Cannot reach androidpublisher.googleapis.com');
   });
 
   it('tell about refunds', async () => {

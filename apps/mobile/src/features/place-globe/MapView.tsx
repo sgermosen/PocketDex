@@ -1,0 +1,165 @@
+/** The map in its window, with the glass over the middle. */
+import type { LatLng } from '@game/core';
+import { project } from '@game/core';
+import { Canvas, Circle, DashPathEffect, Group, Image } from '@shopify/react-native-skia';
+import { memo, useEffect, useMemo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
+import { useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useStore } from 'zustand';
+import type { IconName } from '../../ui/index.ts';
+import { colours, IconButton, TOUCH, useText, useTheme } from '../../ui/index.ts';
+import type { GlassProps } from './Glass.tsx';
+import { Glass } from './Glass.tsx';
+import { GROUND } from './painter.ts';
+import type { Direction, Size } from './placing.ts';
+import { scaleFor, squaresFor } from './placing.ts';
+import type { Squares } from './squares.ts';
+import { useMoving } from './use-moving.ts';
+import { useStreets } from './use-streets.ts';
+
+export interface MapViewProps extends Pick<GlassProps, 'own' | 'stands'> {
+  /** Where the map opens. Everything lies on the flat ground around this place, so another one is another map: give it a key. */
+  ground: LatLng;
+  radiusM: number;
+  squares: Squares;
+  /** Where the globe stood until now. A thin line, so that everybody sees how far it goes. */
+  old: { center: LatLng; radiusM: number } | null;
+  /** The map has come to rest with this place in the middle. */
+  onRest(center: LatLng): void;
+  /** Two fingers have made the globe larger or smaller. */
+  onRadius(radiusM: number): void;
+}
+
+const ARROWS = [
+  ['north', 'sign-up'],
+  ['west', 'sign-left'],
+  ['east', 'sign-right'],
+  ['south', 'sign-down'],
+] as const satisfies ReadonlyArray<readonly [Direction, IconName]>;
+/** They stand beside the glass and not on it, so they are a little smaller than the buttons of children. */
+const ARROW = 44;
+const EDGE = 4;
+
+export const MapView = memo(function MapView(props: MapViewProps) {
+  const { ground, radiusM, squares, old, own, stands, onRest, onRadius } = props;
+  const t = useText();
+  const { bigButtons } = useTheme();
+  const [size, setSize] = useState<Size>({ width: 0, height: 0 });
+  const [center, setCenter] = useState(ground);
+  const streets = useStreets(ground, squares);
+  const { laid, paint } = streets;
+  const still = stands !== 'no';
+  const { x, y, scale, held, gesture, go } = useMoving({
+    ground,
+    radiusM,
+    size,
+    still,
+    streets,
+    onRadius,
+    onRest: (to) => {
+      setCenter(to);
+      onRest(to);
+    },
+  });
+
+  useEffect(() => {
+    if (size.width > 0) squares.want(squaresFor(center, radiusM, size));
+  }, [squares, center, radiusM, size]);
+  useEffect(() => () => squares.stop(), [squares]);
+  const here = useStore(squares.store, (state) => state.here);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only streets that have just come call for this, movements paint by themselves
+  useEffect(() => {
+    const scaled = scaleFor(radiusM, Math.min(size.width, size.height));
+    if (scaled > 0 && here.length) void paint({ middle: { x: x.value, y: y.value }, scale: scaled, ...size });
+  }, [here]);
+
+  const seen = useSharedValue(0);
+  const painted = laid !== null;
+  useEffect(() => {
+    seen.value = withTiming(painted ? 1 : 0, { duration: painted ? 380 : 0 });
+  }, [painted, seen]);
+  const { width, height } = size;
+  const window = useDerivedValue(() => [
+    { translateX: width / 2 },
+    { translateY: height / 2 },
+    { scale: scale.value },
+    { translateX: -x.value },
+    { translateY: y.value },
+  ]);
+  const thread = useDerivedValue(() => 2.5 / Math.max(0.001, scale.value));
+  const dashes = useDerivedValue(() => [8 / Math.max(0.001, scale.value), 7 / Math.max(0.001, scale.value)]);
+  const before = useMemo(() => old && { ...project(ground, old.center), r: old.radiusM }, [ground, old]);
+
+  const arrow = bigButtons || Math.min(width, height) >= 480 ? TOUCH : ARROW;
+  const spots: Record<Direction, object> = {
+    north: { top: EDGE, left: (width - arrow) / 2 },
+    west: { left: EDGE, top: (height - arrow) / 2 },
+    east: { right: EDGE, top: (height - arrow) / 2 },
+    south: { bottom: EDGE, left: (width - arrow) / 2 },
+  };
+  return (
+    <View
+      style={styles.window}
+      onLayout={({ nativeEvent: { layout } }) => setSize({ width: layout.width, height: layout.height })}
+      testID="place-map"
+    >
+      <GestureDetector gesture={gesture} touchAction="none">
+        <View
+          style={StyleSheet.absoluteFill}
+          accessible
+          accessibilityRole="image"
+          accessibilityLabel={t('placeGlobe.map.picture')}
+        >
+          <Canvas style={StyleSheet.absoluteFill}>
+            <Group transform={window}>
+              {laid ? (
+                <Image
+                  image={laid.image}
+                  x={laid.middle.x - laid.width / laid.scale / 2}
+                  y={-laid.middle.y - laid.height / laid.scale / 2}
+                  width={laid.width / laid.scale}
+                  height={laid.height / laid.scale}
+                  fit="fill"
+                  opacity={seen}
+                />
+              ) : null}
+              {before ? (
+                <Circle
+                  cx={before.x}
+                  cy={-before.y}
+                  r={before.r}
+                  color={colours.navy}
+                  opacity={0.6}
+                  style="stroke"
+                  strokeWidth={thread}
+                >
+                  <DashPathEffect intervals={dashes} />
+                </Circle>
+              ) : null}
+            </Group>
+          </Canvas>
+          <Glass width={width} height={height} own={own} held={held} stands={stands} />
+        </View>
+      </GestureDetector>
+      {still || width <= 0
+        ? null
+        : ARROWS.map(([direction, icon]) => (
+            <IconButton
+              key={direction}
+              icon={icon}
+              label={t(`placeGlobe.map.${direction}`)}
+              size={arrow}
+              onPress={() => go(direction)}
+              style={[styles.arrow, spots[direction]]}
+              testID={`place-${direction}`}
+            />
+          ))}
+    </View>
+  );
+});
+
+const styles = StyleSheet.create({
+  window: { flex: 1, overflow: 'hidden', backgroundColor: GROUND },
+  arrow: { position: 'absolute' },
+});

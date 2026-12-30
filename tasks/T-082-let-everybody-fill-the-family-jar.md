@@ -83,6 +83,8 @@ In work since 2026-12-30 02:22. **Works:** all seven steps: the rules (`family-q
 rules (both from one copy of the checkout), `FAMILIES=200 npx vitest run --project server same-result` is green. All server tests in memory at 03:39: only two of `console/team.test.ts` were red, T-084 was changing them in that minute. **Missing:** all server tests on the real PostgreSQL. The very next step: that run, then somebody else attacks it.
 
 **Decisions, each with its reason**
+- **`Players.save` notices by itself when the part of somebody has changed**, instead of `Sync.run` as step 3 says (`services/players.ts`, not in the list above, nobody works on it). A Cheer-Off that is won at a table (`sys.match`, "do 8 things together") and a trade ("fill 6 new album pages") move the jar without any sync, and the others
+  would only have heard of it after the next walk of somebody. Now no new area can forget it. `look` is called by hand only where somebody comes or goes.
 - **Only the same quest adds up**: the share of a member counts when number *and* id of the quest are the same. `familyQuest` is `pool[number % pool.length]`, so after a release with one more family quest the same number means another quest, and metres would fill a jar of Brumigos for nothing.
 - **Full for one is full for all.** `others` is rounded down and metres have fractions, so one phone could see a full jar and another one 5,999 of 6,000 m, and that child would lose the reward when the family goes on. As soon as anybody sees it full, everybody with this quest hears a number that fills it.
 - **Less is told at once**, whatever the step: when somebody leaves, the others must not go on with a jar that is fuller than it is. It happens so rarely that it costs nothing.
