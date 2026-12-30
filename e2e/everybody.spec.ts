@@ -90,14 +90,19 @@ async function goAs(
 }
 const calm = (game: Game) => game.do((g) => g.stores.device.getState().change({ calmMotion: true }));
 
-for (const locale of ['en', 'es'] as const)
-  test(`large letters on a small phone, ${locale}`, everyScreen, async ({ game }) => {
+for (const [what, person, locale, size, letters] of [
+  ['large letters on a small phone, en', 'letters-en', 'en', 'small', 2],
+  ['large letters on a small phone, es', 'letters-es', 'es', 'small', 2],
+  // no rule for a narrow phone helps here, and the words of Spanish are the longer ones
+  ['letters a step larger on the most common phone', 'common-es', 'es', 'android', 1.3],
+] as const)
+  test(what, everyScreen, async ({ game }) => {
     await goAs(
       game,
-      { size: 'small', letters: 2 },
+      { size, letters },
       async (_, place) => {
         await settled(game);
-        await shoot(game, `letters-${locale}`, place);
+        await shoot(game, person, place);
         return [...(await beyond(game)), ...(await torn(front(game))), ...(await unreachable(front(game)))];
       },
       async () => {
