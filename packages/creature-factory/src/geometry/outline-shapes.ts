@@ -29,9 +29,17 @@ export interface OutlineOptions {
 const DENSE = 240;
 const polar = (fn: (angle: number) => Point2): Point2[] => range(DENSE).map((i) => fn((i / DENSE) * TAU));
 
+/** Points that lie on each other have no direction between them: only the first of them counts. */
+export const distinct = (points: readonly Point2[]): Point2[] =>
+  points.filter(([x, y], i) => {
+    const [bx, by] = points[(i + points.length - 1) % points.length];
+    return Math.hypot(x - bx, y - by) > 1e-6;
+  });
+
 /** Rounds the corners of a polygon with quadratic arcs. A third number in a point overrides the radius. */
-export function roundPolygon(points: readonly Point2[], radius: number): Point2[] {
+export function roundPolygon(corners: readonly Point2[], radius: number): Point2[] {
   const out: Point2[] = [];
+  const points = distinct(corners);
   const n = points.length;
   for (let i = 0; i < n; i++) {
     const before = points[(i + n - 1) % n];

@@ -25,6 +25,7 @@ const LEASE_MS = 10 * 60_000;
 /** A job that is due waits this long at most, also when a process has died with it. After that something stands still. */
 const LATE_MS = LEASE_MS + 5 * 60_000;
 const LOOK_EVERY_MS = 10_000;
+const CUT_OFF = 'Was cut off in the middle of its last run';
 
 export class JobRunner {
   private readonly base: Base;
@@ -79,10 +80,13 @@ export class JobRunner {
     try {
       await db.query('INSERT INTO jobs (name, next_run) VALUES ($1, 0) ON CONFLICT DO NOTHING', [job.name]);
       const now = clock.now();
+      // a lease that nobody gave back: the last run took its process down. The page says so until one comes to its end
       const { count } = await db.query(
-        `UPDATE jobs SET lease_until = $3, last_run = $2
+        `UPDATE jobs SET lease_until = $3, last_run = $2,
+           last_ok = last_ok AND lease_until IS NULL,
+           detail = CASE WHEN lease_until IS NULL THEN detail ELSE $4 END
          WHERE name = $1 AND next_run <= $2 AND (lease_until IS NULL OR lease_until <= $2)`,
-        [job.name, now, now + LEASE_MS],
+        [job.name, now, now + LEASE_MS, CUT_OFF],
       );
       if (count === 0) return;
       const { ok, detail } = await this.attempt(job);

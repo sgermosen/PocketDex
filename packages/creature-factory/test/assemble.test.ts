@@ -55,6 +55,36 @@ describe('a mirrored part', () => {
   });
 });
 
+describe('a row', () => {
+  const beads = (path: number[][], more = {}) =>
+    new Assembly(look([{ id: 'beads', shape: 'row', n: 12, path, item: { shape: 'ball', r: 0.03, c: 'b' }, ...more }]))
+      .pieces.filter((p) => p.name === 'beads')
+      .map((p) => {
+        const box = p.patch.bounds();
+        return [0, 1, 2].map((k) => (box[k] + box[k + 3]) / 2);
+      });
+  /** Smallest and largest distance from one bead to the next. */
+  const steps = (ring: number[][]) => {
+    const all = ring.map((a, i) => Math.hypot(...a.map((x, k) => x - ring[(i + 1) % ring.length][k])));
+    return [Math.min(...all), Math.max(...all)];
+  };
+  const quarters = [0, 0.25, 0.5, 0.75].map((u) => [u, 0.5]);
+
+  it('that is closed goes around the whole body, also when its path ends before it is around', () => {
+    const [least, most] = steps(beads(quarters, { closed: true }));
+    expect(least).toBeGreaterThan(0.2);
+    expect(most / least).toBeLessThan(1.25);
+    expect(beads(quarters, { closed: true })).toEqual(beads([...quarters, [1, 0.5]], { closed: true }));
+    const [shortest, longest] = steps(beads(quarters.toReversed(), { closed: true }));
+    expect([shortest, longest]).toEqual([least, most].map((n) => expect.closeTo(n, 3)));
+  });
+
+  it('that is open ends where its path ends', () => {
+    const last = beads(quarters).at(-1) ?? [];
+    expect(last[0]).toBeGreaterThan(0.3);
+  });
+});
+
 describe('the number of triangles', () => {
   const beads = Array.from({ length: 30 }, (_, i) => ({
     shape: 'ball',

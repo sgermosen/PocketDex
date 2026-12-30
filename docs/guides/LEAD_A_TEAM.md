@@ -11,7 +11,7 @@ For a session that can start many agents at once (in Claude Code: the tool *Work
    mkdir -p .notes && npm run save -- --every 3 --notes .notes
    ```
 
-   Agents write one line into `.notes/<task>.md` whenever something works. It becomes the message of the next commit.
+   Agents write one line into `.notes/<task>.md` whenever something works. It becomes the message of the next commit. `.notes` is a real folder in this project, never a link to another place (*While they work* says why).
 3. **Choose lanes.** Tasks that build on each other, or change the same files, go into one lane and are done one after the other. Two lanes never share a file, except the lists of everybody. `npm run tasks` says what waits and what shares files.
 4. **Take every task of a lane, and read each answer, before the lane starts.** Two accounts once took the same task in the same minute, and two builders wrote the same screen.
 
@@ -44,6 +44,8 @@ Is a task too large for one agent? Write into the task who does which part, so t
 
 ## While they work
 
+- **Ask every half hour who stands still: `node tools/silent.mjs`.** You are told who has finished, never who waits. An agent that writes outside of the project folder, or through a link that leads outside, waits for a yes that nobody sees; on 30 December three lanes stood like that, one of them for nine hours.
+  The answer names the command that never came back. Stop that workflow, move what the agent knew into *Where it stands* of its task, start the lane again.
 - **Look at the pictures** in `.shots/` as an art director, a dozen side by side. You cannot speak to an agent that works: write what you see into its task as `## Seen from outside`. The fresh eyes read it.
 - **Read the last complete run on GitHub**, not the newest. What is red belongs to a task: write it there. The first suspect is an import that stops all tests at once.
 - **When a lane ends,** its answer is for you: every `missing` and every `faultsElsewhere` is repaired, or becomes a task. Decisions belong into your page of the journal. Then bring *Next* there up to date and start the next lane.

@@ -78,6 +78,37 @@ describe('the job runner', () => {
     expect(() => runner.add({ name: 'next', everyMs: 1, run: async () => '' })).toThrow('two jobs called next');
   });
 
+  it('shows a job that takes the server down with it: it always begins in time, and never comes to its end', async () => {
+    let isDeadly = false;
+    const afterRestart = (): JobRunner => {
+      const runner = new JobRunner(world.services.base);
+      const run = (): Promise<string> => (isDeadly ? new Promise(() => undefined) : Promise.resolve('all done'));
+      runner.add({ name: 'heavy', everyMs: MINUTE, run });
+      return runner;
+    };
+    const well = () => ({ name: 'heavy', ok: true, lastRun: world.clock.now(), detail: 'all done' });
+    let server = afterRestart();
+    await server.runDue();
+    expect(await server.status()).toEqual([well()]);
+    isDeadly = true;
+    world.clock.advance(MINUTE);
+    void server.runDue();
+    await expect.poll(async () => (await server.status())[0]!.lastRun).toBe(world.clock.now());
+    for (let i = 0; i < 3; i++) {
+      server = afterRestart();
+      world.clock.advance(10 * MINUTE);
+      void server.runDue();
+      const lastRun = world.clock.now();
+      const cutOff = { name: 'heavy', ok: false, lastRun, detail: 'Was cut off in the middle of its last run' };
+      await expect.poll(() => server.status()).toEqual([cutOff]);
+    }
+    isDeadly = false;
+    server = afterRestart();
+    world.clock.advance(10 * MINUTE);
+    await server.runDue();
+    expect(await server.status()).toEqual([well()]);
+  });
+
   it('lets the running job finish when the server stops, and begins no other', async () => {
     const runner = new JobRunner(world.services.base);
     const log: string[] = [];

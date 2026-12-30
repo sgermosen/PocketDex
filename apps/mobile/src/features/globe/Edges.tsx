@@ -70,6 +70,8 @@ export function Sunset({ extended, tight }: { extended: boolean; tight: boolean 
   // asked and not remembered: whoever opens the app again in the middle of it hears the same
   const covered = useEclipse();
   const no = covered ? 'eclipse' : refused === 'eclipse' ? null : refused;
+  // in the quiet hours and after a full day the rules refuse it: then nobody fetches a grown-up for it
+  const canBeLonger = useGame(({ wouldRefuse }) => wouldRefuse({ type: 'outing.extend' }) === null);
   const more = async (): Promise<void> => {
     if (!(await askOnce())) return;
     const longer = useGame.getState().run({ type: 'outing.extend' });
@@ -92,7 +94,7 @@ export function Sunset({ extended, tight }: { extended: boolean; tight: boolean 
         onPress={() => nav.push('campfire')}
         testID="sunset-campfire"
       />
-      {extended || no ? null : (
+      {extended || no || !canBeLonger ? null : (
         <Button label={t('home.sunset.more')} icon="parents" kind="secondary" onPress={more} testID="more-daylight" />
       )}
     </>

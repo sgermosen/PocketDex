@@ -111,8 +111,12 @@ All four were the tests, and are repaired: the first one said hello on the globe
 `e2e/support/meet.ts` waits now); `playTo` takes a charm that never leads to a slip; every waiting time of this file is multiplied with `PATIENCE`, and the pictures with the 3D engine need seconds now instead of minutes (see the decisions).
 
 ## Where it stands
-**Second pair of eyes** (2026-12-30, 11:15 UTC, somebody who has not built it). Played as a child of five by ear, as a grandmother with the largest letters, on 320 x 568, closed and opened again everywhere, without a network, over the quiet hours
-and midnight: all of that holds. Found, and being repaired in this order:
+**Works:** the whole meeting, from the Mist to the card in the album, with and without the 3D picture and in the own room. The globe opens it by itself. `src/meet/` holds the pieces that the welcome uses too. In the browser it was played and looked at in both
+languages, on small, phone and tablet: a new friend, a face that does not fit, a grumble, the little walk, *Later*, closed and opened again in every phase, a shaky ribbon, two people, big buttons, little ones, somebody who is known already. The meeting waits while
+somebody walks on (`StandStill.tsx`), and G24 is written into the documents.
+
+**Second pair of eyes** (30 December, 10:45 to 15:20 UTC, somebody who has not built it). Played as a child of five by ear, as a grandmother with the largest letters, as somebody who touches everything twice, with the left hand and big buttons, on 320 x 568, closed
+and opened again at the worst moments, without a network, without steps, over the quiet hours and midnight, with a camera that loses its way, with a model that does not come. Found and repaired:
 - [x] A wrong face, then a few steps, then the right face: the screen closes and opens again, because the faces forgot what was touched while the sign "stand still" lay there
 - [x] A phone that lay in a pocket for more than three hours in the middle of a meeting: whatever is touched closes the screen, and the globe opens it again, until the next tick of the clock. "Later" does the same
 - [x] A mere tap beside the light throws half a ribbon away, and a thumb that rests on the edge of the glass takes the only line, so that the finger draws nothing
@@ -121,6 +125,18 @@ and midnight: all of that holds. Found, and being repaired in this order:
 - [x] An answer goes away by itself faster than the notes of the game say that a second-grader reads. Hearts and burst start in the middle of the screen and not at the painted friend
 - [x] Whoever does not stop touching after the ribbon never sees its name: a touch counted half a second before the name came
 - [x] Two people draw it together on 320 x 568: "Drawn together" pushed the question for these two below the edge of the card
+- [x] A new phone that is taken for a walk at once: Wick asks how an egg feels, because the pack of this friend is still on its way
+- [x] A camera that loses the floor pushes the glass down below the finger that draws
+- [x] **"How does it feel?", and the Mist hides the face.** With the 3D picture a streak of it stood in front of the eyes for seconds. The welcome had seen it for its first friend, here it was the same for all others
+- [x] Whoever listens to the reader of the phone: an iPhone never said the name, a pause did not wait for a sentence, and nobody was told that the card has come
+
+**Nobody has held it in the hand on a real phone yet:** how the ribbon follows a finger, how the silence before the colours feels, whether it runs smoothly, and what VoiceOver and TalkBack say. That is work for a person: lines H6, H8 and V1 of [the sheet](../apps/mobile/README.md#the-sheet).
+
+**What comes after this task:** the own ribbon of the keeper around a friend (T-175), its voice and the name of its trick (T-282), a larger moment for legends and guardians (T-283). The faces in 3D depend on the factory (T-233): the engine shows only the first and the last
+change of face of a clip. Nothing has to change here for it, the pictures get better by themselves: since 30 December Dozibel shuts its eyes happily when its colours are back.
+
+A second touch of the same finger decides nothing (`FirstMoments` in `Meeting.tsx`, `Treats.tsx`, `FriendCard.tsx` and `meet/RibbonBoard.tsx`); the tests touch twice at those places (`twice` in `e2e/encounter.spec.ts`). Played without
+the first moments, the same touches used up the guess with a wrong face, took "Draw together" back, and closed the card at once.
 
 **Seen from outside** (2026-12-29-a, 09:21 UTC, by the builder of the games): without the 3D picture the painted friend did not answer the cues of a game. **Repaired (10:10 UTC):** `usePainted()` hears by itself whatever is asked of the
 stage (`useCue`), also `clip`: it hops for every good touch, waves when the shy one looks out, and its head sinks at the end of the lullaby. The Mist that it loses lies behind the toys now (`Painted.tsx`), with `playFx` it lay over them. The
@@ -128,26 +144,6 @@ second thing, two sheets of Mist at once during the statue, is written down in T
 
 **Found by `everybody` (T-104, 30 December), and repaired (07:14 UTC):** a screen reader found no heading here. It is "Somebody in the Mist" now, until the name stands on its ribbon (`spoken` of `OnStage`), and the line is gone from
 `WAITS` in `e2e/everybody.spec.ts`. With letters of 2.0 on 320 x 568 *Curioso* was cut on its card (repaired in `ui/text/shrink.ts`).
-
-**Works:** the whole meeting can be played from the Mist to the card, with and without the 3D picture, and the globe opens it by itself. `src/meet/` with all its pieces (the welcome uses them too), all texts in both languages,
-unit tests for `beats.ts`, `tracing.ts` and `pane.ts` with the real rules, `e2e/support/meet.ts` (`drawLine`, `drawRibbon`, `drawDuet`, `stopTime`, `goOn`). In the browser were played and looked at: a new friend, a face that does not fit,
-a grumble, the little walk, Later, closed and opened again in every phase, a shaky ribbon, two people, big buttons, little ones, somebody who is known already. With the 3D picture: the Mist, the face in it, the charms, the ribbon, the
-colours and the card.
-
-The meeting waits while somebody walks on (`StandStill.tsx`), G24 is written into the documents (04:00 UTC).
-
-**Missing:** nothing of this task. `npm run check` is green (30 December, 10:23 UTC, every part by itself: types, lint, 6336 tests in 349 files, recipes, content, backlog).
-
-A second touch of the same finger decides nothing (`FirstMoments` in `Meeting.tsx`, `Treats.tsx`, `FriendCard.tsx` and `meet/RibbonBoard.tsx`); the tests touch twice at those places (`twice` in `e2e/encounter.spec.ts`). Played without
-the first moments, the same touches used up the guess with a wrong face, took "Draw together" back, and closed the card at once.
-
-**All 18 tests of `e2e/encounter.spec.ts` were played once more on 30 December, all green:** the four with the 3D picture between 10:29 and 10:35 UTC, the others between 09:48 and 10:28, each part by itself (`npm run e2e -- encounter -g "..."`), because
-together they take a quarter of an hour. The meeting as five people (large letters, calm, left hand with big buttons, only by ear, without colours, a hurried finger, a phone that is folded in the middle of it): 08:12 to 08:30.
-
-**The faces in 3D wait for the factory (T-233).** The engine shows only the first and the last change of face of a clip: Snoozle never shuts its eyes in the Mist, nobody blinks, and 208 of 365 have no face at all for a moment in the middle of their
-trick, which is the best moment of this screen. The finished change with its proof lies in the task of the factory. Nothing has to change here, and the pictures get better by themselves.
-
-**Next step:** somebody who has not built it plays it (it is an `opus` task). Nobody has held it in the hand on a real phone yet: how the ribbon follows a finger, how the silence before the colours feels, and whether it runs smoothly there is not known.
 
 **From T-048:** `RibbonStroke` now knows the ribbons of the wardrobe (`look={ribbonLook(style)}`). The board does not hand it on yet: that is [T-175](T-175-tie-the-own-ribbon-around-a-friend.md), after this task, so that nobody writes in your files.
 
@@ -162,8 +158,10 @@ trick, which is the best moment of this screen. The finished change with its pro
   each half is a loop, and begins at its far end
 - **Big buttons and a duet go together:** two buttons, one for each hand. A screen reader can let the ribbon draw itself
 - **The pause after a round follows its sentence** (at least 1.8 s, longer for long ones and when it is read aloud). With 1.8 s for all of them a child that cannot read would only hear the beginning
-- **The Mist that is seen never grows, and it is whole only in the first beat.** Then it parts to 0.5: with more of it the stage shows a grey cloud, and nobody can tell the feeling of a cloud. From there it goes down to 0.35 with
+- **The Mist that is seen never grows, and it is whole only in the first beat.** Then it parts to 0.5, as in the first meeting of the welcome: with more of it the stage shows a grey cloud, and nobody can tell the feeling of a cloud. From there it goes down to 0.35 with
   every round, also with a weak one. The plain share `mist / mistMax` would have brought Mist back in the ribbon, where 0.35 are shown, and after a round that helped less than its game had promised
+- **In front of a face the Mist parts sooner than the grey leaves its colours and the clouds leave its feet** (`veilOf` in `stage/effects/veil.ts`). With 0.62 of the Mist and an even veil a bright streak stood over the eyes for seconds: four pictures of Blanketeer in
+  a row without a face. Looked at with five friends (sleepy, grumpy, scared, gloomy, jumpy), and with one of them from 0.62 down to 0.35: with 0.5 and the thinner veil every face can be read in every picture, and it still sits in the Mist. It holds for the welcome and the own room as well
 - **The painted friend is its true portrait below a grey one.** The picture in the Mist (`<id>.mist`) has no face. It acts its feeling with the whole sticker (`acting.ts`), with the same moves that the hints talk about.
   Before the ribbon it has what it needed, so it sits still: nobody can draw around somebody who stomps
 - **The painted pieces and the pauses of the big moment live in `src/meet/`**, because the welcome needs them as well and features never import each other
@@ -217,7 +215,9 @@ trick, which is the best moment of this screen. The finished change with its pro
 - **With large letters on a narrow phone the button that is held has no word below it** (`HoldButton`): Wick says "Keep your finger on the button.", and the ribbon needs the room. A screen reader still hears it
 - **As long as the model of somebody is not on the phone, the painted friend sits in the 3D scenery** (`useModelMissing` in `src/meet/`, `painted` of the encounter scene). The stage puts an egg there, and nobody can tell how an egg feels.
   It happens on a new phone that is taken for a walk at once: the packs of its friends arrive one after the other. The real one takes over as soon as it is there, but not in the light of the true colours and not when somebody wanders off: a
-  cue is given once, and whoever comes later would stand there grey while its name is shown (tried). No door into the real room meanwhile, there only the model could stand
+  cue is given once, and whoever comes later would stand there grey while its name is shown (tried). No door into the real room meanwhile, there only the model could stand.
+  Since T-105 also while the engine still reads the file: the real one gets ready behind the picture then, and hears no cue (`painted` of `EncounterCast`): its burst of light had stood behind the painted one with a straight edge
+- **The reader of a phone says the name and how it shines in the true colours, and begins at the name again when the card comes** (`Live`, `useHeading`). Our own voice says it only on the card. Every pause waits for both voices (`useListens`)
 - **A camera that has lost its way says so after the game or the ribbon, not in the middle of it** (`plays` in `Meeting.tsx`). "Where are we? Show me the floor once more." pushed the glass down under the finger, on 320 x 568 from 304 to
   195 points, and two Wicks spoke at once. One hand holds the phone and the other one draws, so the camera loses the floor again and again. The test is in `e2e/room.spec.ts`
 - **The tests with the 3D picture walk before it comes** (`meet` in the spec), because it makes every note slow, **and the time stops by itself when the name appears** (`stopTimeAt`): a busy machine answers seconds later. `takeTime(game, 8)`
@@ -229,7 +229,9 @@ and has `alignSelf: 'center'` hugs its content in a browser, and it is empty; a 
 **Repaired (09:15 UTC)** with that rail (`styles.middle`), the exception is gone. Before: 195 points wide, 0 high, and the friend stayed silent; now a finger on its face in `encounter.spec.ts` hears its voice (*a face that does not fit*).
 
 **Seen from outside** (2026-12-30-a, 10:19 UTC), nothing to repair, but two things follow you:
-- **Nobody has a picture of the light itself.** Every picture of the true colours was taken after the burst (`stage-true-colours`). Please look once at six held moments, 0, 0.3, 0.6, 1.0, 1.5 and 2.5 seconds after it, for a small creature and a legend. If you do not come to it, T-283 does it as its step 5
+- **Nobody has a picture of the light itself.** Every picture of the true colours was taken after the burst (`stage-true-colours`). Please look once at six held moments, 0, 0.3, 0.6, 1.0, 1.5 and 2.5 seconds after it, for a small creature and a legend. If you do not come to it, T-283 does it as its step 5.
+  **Looked at (12:53 UTC)** for Dozibel and the legend Tock, with `holdTime` and `pass` from `e2e/support/games.ts`: a ribbon of light winds around it, it glows white, the colours come back in a wave within 0.3 to 0.6 seconds, then hearts, its name after 1.0 to 1.5 seconds, and
+  its trick. Nothing is missing in it. A legend has exactly the same light as a small one: that is step 5 of T-283
 - T-282 (voice, mischief and the name of the trick) and T-283 (legends, guardians, shimmering colours) wait for this task, because they need the same files
 - **T-279 (own soft spots, begun 10:27 UTC on my side) needs a few lines in two of your files:** `helpFor` in `beats.ts` prefers the own soft spot of a creature, and Wick says its reason in `wick.ts` (cases `soothe` and `answer`). Its builder changes only these lines, in small steps. If you are in the middle of them, write it here
 
@@ -240,3 +242,4 @@ after `holdRibbon` was answered only when the card was there already. `await tak
 **Seen from outside** (2026-12-30-a, T-278, 14:15 UTC): the name in `features/encounter/Colours.tsx` is said on no iPhone, because only Android knows `accessibilityLiveRegion`, and Android is silent about a place that appears together with its words. Put it around what comes and goes: `<Live style={styles.all} pointerEvents="none" says={named ? species.name : null} how="assertive">` instead of the outer `<View style={styles.all} pointerEvents="none">` (`Live` from `ui/index.ts`), and take `accessibilityLiveRegion` off the `Animated.View`. `features/welcome/JoinsUs.tsx` does the same. Then delete the line of `Colours.tsx` under `WAITS` in `apps/mobile/test/ui/live.test.ts`.
 
 **Seen from outside** (2026-12-30-a, second look at T-278, 14:40 UTC): `readAloud` of the theme is false while VoiceOver or TalkBack is on, so `pauseOf(scene, says?.text ?? null, readAloud)` in `features/encounter/Meeting.tsx` does not wait for a sentence that the reader of the phone is still saying. `useListens()` from `ui/index.ts` is true for both voices: give that one to `pauseOf`, and leave `aloud: readAloud` of `wickSays` as it is.
+**Both repaired (14:40 UTC)**, with the name and how it shines (`says`), as it stands on the glass. The pause of the true colours waits for it as well, and the card is a new page for the reader. The line under `WAITS` is gone.

@@ -44,4 +44,6 @@ Other numbers of keys change nothing: only one can be used a day, and there are 
 - [ ] All targets are met, and section 16 has the new numbers
 
 ## Where it stands
-Just started.
+**Decided: way 1, no Lantern Key in the pack** (30 December 2026, 14:55 UTC). The owner was asked and has not answered yet; without an answer way 1 keeps the charter as it stands. The price stays, a sixth ride is not added: both are for the owner, and one line in `offers.ts` changes them.
+
+Being built. Order: first the run of `npm run simulate` with the old pack for the comparison, then `offers.ts` and `es/shared.ts`, the guards, all texts that name a bought key, the second run, sections 13 and 16 of the game design, the charter, the journal.

@@ -10,7 +10,7 @@ since: 2026-12-30 14:47
 by: 2026-12-29-a
 needs: []
 files: [apps/mobile/src/features/account/Leave.tsx, apps/mobile/src/features/account/Letter.tsx, apps/mobile/src/features/account/ChildPage.tsx, apps/mobile/src/features/account/Manage.tsx, apps/mobile/src/features/account/Phones.tsx, apps/mobile/src/features/parents/ChildCard.tsx, apps/mobile/src/features/parents/ReportScreen.tsx, apps/mobile/src/ui/index.ts, e2e/account.spec.ts, e2e/parents.spec.ts]
-verify: npx vitest run --project mobile features/account features/parents && npm run e2e -- account && npm run e2e -- parents
+verify: npx vitest run --project mobile account parents && npm run e2e -- account && npm run e2e -- parents
 parts: []
 ---
 
