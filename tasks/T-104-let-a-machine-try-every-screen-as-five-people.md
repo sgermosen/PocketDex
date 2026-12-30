@@ -93,3 +93,5 @@ no difference. `Toggle`, `Segmented`, `TabBar` and `LookPicker` show how it is d
 **Seen from outside** (2026-12-29-a, T-053, 06:20 UTC): `npm run e2e -- everybody -g festival` goes through **all** screens (24 minutes on a machine of GitHub, then its time was over). Playwright 1.63 keeps the words of `-g` for itself
 (`testRun.options.grep`), and `testInfo.config.grep`, which `wanted` asks in `e2e/everybody.spec.ts`, is always `/.*/`. One way that works: `playwright.config.ts` is read in the first process, so it can put the words of its own
 `process.argv` into `process.env.E2E_TITLES`, and every worker inherits them.
+And one wish for `Rewards` in `ui/game/Goal.tsx`, because the file is yours at the moment: something to wear is still shown as the sign of its drawer (`slot-hat`), although T-048 has made a picture of each of them. `CosmeticPicture` instead of
+`Icon` when `content.cosmeticById` knows the grant, and a child sees the crown of the guardian and not "a hat" (journey, duel, board). The poster does it by itself in `features/festival/Presents.tsx`.

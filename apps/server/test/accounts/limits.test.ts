@@ -106,6 +106,12 @@ describe('age gate', () => {
 });
 
 describe('mails', () => {
+  /** The secret of the link that confirms the address. */
+  const firstLink = async (owner: Phone): Promise<string> => {
+    await world.settled();
+    return world.token('verify', owner.email);
+  };
+
   it('to somebody whose address is typed again and again are sent once a day', async () => {
     const owner = await world.parent();
     await world.settled();
@@ -154,6 +160,47 @@ describe('mails', () => {
     await forgot(12);
     expect(world.mails).toHaveLength(before + 20);
     expect(world.log.slice(noise).filter((line) => line.includes('"level":50'))).toEqual([]);
+  });
+
+  it('with a link to leave are sent four times an hour and eight a day, whether an address is known or not', async () => {
+    const owner = await world.parent();
+    await owner.ok('POST /v1/auth/verify-email', { body: { token: await firstLink(owner) } });
+    const before = world.mails.length;
+    const start = world.clock.now();
+    for (const email of [owner.email, 'nobody.at.all@example.com']) {
+      const ask = () => world.phone().call('POST /v1/auth/leave-link', { body: { email } });
+      world.clock.set(start);
+      for (let hour = 0; hour < 2; hour++) {
+        for (let i = 0; i < 4; i++) expect(await ask()).toMatchObject({ status: 200, body: { ok: true } });
+        expect(await ask()).toMatchObject({ status: 429, error: 'slowDown' });
+        world.clock.advance(3_600_000);
+      }
+      expect(await ask()).toMatchObject({ status: 429, error: 'slowDown' });
+      world.clock.advance(22 * 3_600_000);
+      expect(await ask()).toMatchObject({ status: 200 });
+    }
+    await world.settled();
+    expect(world.mails).toHaveLength(before + 9);
+    expect(world.mails.at(-1)!.to).toBe(owner.email);
+  });
+
+  it('with a link to leave are left out when an address that nobody has confirmed has had enough for today', async () => {
+    const owner = await world.parent();
+    await world.settled();
+    const before = world.mails.length;
+    const body = { email: owner.email };
+    for (let i = 0; i < 4; i++) {
+      await owner.ok('POST /v1/account/verification');
+      expect(await world.phone().call('POST /v1/auth/forgot', { body })).toMatchObject({ status: 200 });
+    }
+    // nobody hears why there is no letter
+    expect(await world.phone().call('POST /v1/auth/leave-link', { body })).toMatchObject({ status: 200 });
+    await world.settled();
+    expect(world.mails).toHaveLength(before + 8);
+    world.clock.advance(24 * 3_600_000);
+    expect(await world.phone().call('POST /v1/auth/leave-link', { body })).toMatchObject({ status: 200 });
+    await world.settled();
+    expect(world.mails).toHaveLength(before + 9);
   });
 
   it('to a new address are sent four times an hour and eight times a day, because it may be a stranger’s', async () => {

@@ -54,7 +54,7 @@ describe('export', () => {
     expect(child).toMatchObject({
       role: 'kid',
       clock: { minutesFromUtc: 0, lastMoveAt: time },
-      consents: [{ version: CONSENT_VERSIONS[0], givenBy: parent.id, at: time }],
+      consents: [{ version: CONSENT_VERSIONS[0], givenBy: parent.id, at: time, secondLetterAt: null }],
       phones: [{ number: kid.deviceId, platform: 'web', failedProofs: 0 }],
       days: [{ active_ms: 60_000 }],
       'pen friends': [`friend of ${kid.id}`],

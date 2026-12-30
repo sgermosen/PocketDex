@@ -202,7 +202,7 @@ export function Glass({ width, height, own, held, stands, meadow }: GlassProps) 
               style={[styles.said, { fontSize: 12 * readable, lineHeight: 16 * readable, maxWidth: 1.5 * r }]}
               testID="place-own"
             >
-              {own.label}
+              {large > 1 ? own.label : inTwoLines(own.label)}
             </Words>
           </View>
         ) : null}
@@ -231,6 +231,8 @@ export function Glass({ width, height, own, held, stands, meadow }: GlassProps) 
   );
 }
 
+/** On a phone the name has a line of its own. So the box is only as wide as its words, and the ring stays free. */
+const inTwoLines = (label: string): string => label.replace(/ (?=[^ ]*$)/, '\n');
 const circle = (x: number, y: number, r: number): string =>
   `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 /** Its tip is exactly the middle. */

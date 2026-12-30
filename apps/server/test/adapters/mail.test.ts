@@ -6,17 +6,33 @@ import type { createTransport } from 'nodemailer';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import brand from '../../../../brand.json' with { type: 'json' };
 import type { Mail } from '../../src/adapters.ts';
-import { approvalMail, createMailer, deletionMail, resetPasswordMail, verifyEmailMail } from '../../src/mail/index.ts';
+import {
+  approvalMail,
+  childDeletedMail,
+  consentMail,
+  createMailer,
+  deletionMail,
+  leaveMail,
+  nameFor,
+  resetPasswordMail,
+  verifyEmailMail,
+} from '../../src/mail/index.ts';
+import { mailDay } from '../../src/mail/texts.ts';
 import { startMailCatcher } from './mail-catcher.ts';
 
 const LINK = 'https://play.example/account#token=abc_DEF-123&x=1';
 const all = (locale?: string): Record<string, Mail> => {
   const who = { to: 'parent@example.com', ...(locale ? { locale } : {}) };
+  const yes = { link: LINK, at: Date.UTC(2027, 0, 7), nickname: 'Brave Otter', version: '2026-12-24' };
   return {
     verify: verifyEmailMail(who, { link: LINK, hours: 48 }),
     reset: resetPasswordMail(who, { link: LINK, minutes: 30 }),
     friend: approvalMail(who, { nickname: 'BraveOtter', kind: 'friend', link: LINK }),
     trade: approvalMail(who, { nickname: 'BraveOtter', kind: 'trade' }),
+    consent: consentMail(who, { ...yes, yours: true }),
+    consentOfAnother: consentMail(who, { ...yes, yours: false }),
+    childDeleted: childDeletedMail(who, yes),
+    leave: leaveMail(who, { link: LINK, hours: 24 }),
     deletion: deletionMail(who, { deleteAfter: Date.UTC(2027, 0, 7), link: LINK }),
   };
 };
@@ -27,26 +43,28 @@ describe('the words of our mails', () => {
       expect(mail.to).toBe('parent@example.com');
       expect(`${mail.subject}${mail.text}${mail.html}`, name).not.toMatch(/undefined|\[object|\$\{|NaN/);
       expect(mail.html).toContain(`<html lang="${language}">`);
-      const hasLink = name !== 'trade';
+      const hasLink = !['trade', 'childDeleted'].includes(name);
       expect(mail.text.includes(LINK), name).toBe(hasLink);
       expect(mail.html!.includes(`href="${LINK.replace('&', '&amp;')}"`), name).toBe(hasLink);
       // no pictures, no trackers, no other address than the one that we were given
       expect(mail.html).not.toMatch(/<img|<link|<script|url\(|@import/i);
       const addresses = [...mail.html!.matchAll(/https?:\/\/[^\s"<]+/g)].map(([a]) => a.replace('&amp;', '&'));
-      const notice = `${brand.website}${language === 'es' ? '/es' : ''}/privacy`;
-      expect(new Set(addresses), name).toEqual(
-        new Set([...(name === 'verify' ? [notice] : []), ...(hasLink ? [LINK] : [])]),
-      );
+      const more = { verify: 'privacy', consent: 'consent/2026-12-24', consentOfAnother: 'consent/2026-12-24' }[name];
+      const document = `${brand.website}${language === 'es' ? '/es' : ''}/${more}`;
+      expect(new Set(addresses), name).toEqual(new Set([...(more ? [document] : []), ...(hasLink ? [LINK] : [])]));
       for (const line of mail.text.split('\n')) expect(line.length).toBeLessThanOrEqual(72);
     }
   });
 
+  /** The words that the lawyer checks: one of the texts in parental-consent.md. */
+  const legal = (language: string, number: number): string => {
+    const path = `../../../../docs/legal/${language}/parental-consent.md`;
+    const parts = readFileSync(new URL(path, import.meta.url), 'utf8').split(/^## /m);
+    return parts.find((part) => new RegExp(`^(Text|Texto) ${number}\\b`).test(part))!;
+  };
+
   it.each(['en', 'es'])('tell parents everything before they say yes (%s)', (language) => {
-    // the words that the lawyer checks
-    const read = (path: string): string =>
-      readFileSync(new URL(`../../../../docs/legal/${path}`, import.meta.url), 'utf8');
-    const document = read(`${language}/parental-consent.md`).replace(/\s+/g, ' ');
-    const first = document.slice(document.search(/## (Text|Texto) 1/), document.search(/## (Text|Texto) 2/));
+    const first = legal(language, 1).replace(/\s+/g, ' ');
     const who = { to: 'a@example.com', locale: language };
     const facts = { link: LINK, hours: 72, forgetAfterDays: 14, operator: 'Example Games, Mill Lane 1, 555 0100' };
     const { subject, text, html } = verifyEmailMail(who, facts);
@@ -62,11 +80,40 @@ describe('the words of our mails', () => {
     expect(first).toContain(flat.match(/(?:Before you can add|Antes de añadir).*?(?= - )/)![0]);
     expect(first).toContain(/(If you do nothing|Si no haces nada)[^.]*\./.exec(flat)![0]);
     expect(flat).toContain(facts.operator);
-    // nobody deletes the address yet and nobody has said who runs the game: then the mail does not claim it
+    // where nobody has to confirm an address, or has said who runs the game, the mail does not claim it
     const now = verifyEmailMail(who, { link: LINK, hours: 72 }).text;
     expect(now).not.toMatch(/If you do nothing|Si no haces nada|undefined/);
     expect(now).toMatch(/did not make an account|No creaste ninguna cuenta/i);
   });
+
+  it.each(['en', 'es'])(
+    'ask a day later whether it was really the parent, in the words of the document (%s)',
+    (language) => {
+      const who = { to: 'a@example.com', locale: language };
+      const [at, operator] = [Date.UTC(2027, 0, 7), 'Example Games, Mill Lane 1, 555 0100, hello@example.com'];
+      const version = '2026-12-24';
+      const letter = consentMail(who, { link: LINK, at, nickname: 'Brave Otter', version, yours: true, operator });
+      const flat = (text: string): string => text.replace(/\s+/g, ' ').trim();
+      const [subject, ...document] = legal(language, 3)
+        .replaceAll('{nickname}', nameFor(who, 'Brave Otter'))
+        .replaceAll('{date}', mailDay(at, who))
+        .replaceAll('{link}', LINK)
+        .replaceAll('{{WEBSITE}}', brand.website)
+        .replace(/\{\{OPERATOR_NAME\}\}.*\{\{PRIVACY_EMAIL\}\}/, operator)
+        .replace(/\*\*(?:Button|Botón): (.*?)\*\* →/, '$1:')
+        .replaceAll('**', '')
+        .split(/\n\n|\n(?=- )/)
+        .slice(1)
+        .map(flat)
+        .filter((part) => part && part !== '---');
+      expect(subject).toBe(`${language === 'en' ? 'Subject' : 'Asunto'}: ${letter.subject}`);
+      // nothing is missing, and up to the name of the sender nothing else is said
+      expect(document).toHaveLength(7);
+      for (const part of document) expect(flat(letter.text)).toContain(part);
+      const said = letter.text.slice(0, letter.text.indexOf('hello@example.com')).split('\n\n').map(flat);
+      for (const part of said) expect(document.join('\n')).toContain(part);
+    },
+  );
 
   it('follow the language of the family', () => {
     expect(all('es-MX').reset!.subject).toBe('Elige una contraseña nueva');

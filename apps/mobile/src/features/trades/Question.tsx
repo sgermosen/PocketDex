@@ -153,5 +153,5 @@ const styles = StyleSheet.create({
   card: { gap: SPACE.medium },
   faces: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.medium },
   answers: { flexDirection: 'row', gap: SPACE.medium },
-  half: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
+  half: { alignSelf: 'stretch', flexGrow: 1, flexShrink: 1, flexBasis: 0 },
 });

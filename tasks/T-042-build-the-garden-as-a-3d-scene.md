@@ -77,7 +77,7 @@ stand and the photo spot. The scene only shows and tells what was touched. All b
 - [x] The four pictures were looked at on `phone`, `small` and `tablet`: everybody inside, nothing cut, pots and doors can be told apart at a glance
 - [x] Touching friend, pot, door and ground reports the right `StageTap` (unit test of the targets or e2e with `stage: true` and a click on the canvas)
 - [x] `g.quality('low')`, `calmMotion` and a garden with 300 friends were tried in `npm run dev` with this scene (`__game.scene({ kind: 'garden' })`)
-- [ ] `npm run check` is green, `npm run status` counts all scenes (9 of 9 by now)
+- [ ] `npm run check` is green (each step was, but never all in one run: others were in the middle of their own files, see below), `npm run status` counts all scenes (yes: 9 of 9 by now)
 
 ## Where it stands
 **Found by `everybody` (T-104, 30 December):** calm mode: the camera cuts nothing and shakes nothing, but it glides as quickly as without calm mode. Wish: `use-shot.ts` COME_IN and FOLLOW with about twice the half-life in calm mode, and in `Body.tsx` a smaller hop (`spring.push(4.5)`: 2) and a smaller push (-170: -60).
@@ -93,7 +93,9 @@ and small, lawn green in every globe by day and at night.
 back to the others.
 **On real phones** (pictures of `npm run look`, taken for T-224 and T-261): in the iPhone app the garden is the same picture as in the browser, with light, shadows, butterflies and everybody in their place (30 December, 04:54). On Android it appears, too,
 but a system window of the emulator lies over it (04:32). How many pictures per second a real phone paints with 14 friends, nobody has measured yet.
-**Next step:** `npm run check` as a whole, and a look at the garden on a real phone (`npm run look -- phone -g garden`).
+**`npm run check`, step by step** (30 December, 06:03 to 06:16 UTC): lint, recipes, content and backlog green, 5,567 of 5,568 unit tests, types of the app and of the browser tests green. What was red belonged to others who were working on it at that moment, and changed within
+minutes: `e2e/place-globe.spec.ts` (T-071) and `features/creature/CreatureScreen.tsx` (T-041), both repaired by 06:13, then `apps/server/test/family-jar.test.ts` (T-082).
+**Next step:** `npm run check` in one piece as soon as the folder is quiet, and a look at the garden on real phones with the newest app (`npm run look -- phone -g garden`): how many pictures per second does it paint with 14 friends?
 
 **Seen on GitHub** (01:13 UTC, commit `d0b84dd`): "garden by day" did everything right until its very last line, the touch on the bare ground. Nobody ever stands in front of the pots, so it was not a friend: on a slow computer the answer of a
 touch comes later than the next question. The touches have a test of their own now: it touches everything, waits until the stage has told about all of it, and compares the whole list.

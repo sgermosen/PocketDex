@@ -87,7 +87,7 @@ export function GiveGift(props: GiveGiftProps) {
   );
 }
 
-type Leaf = 'whom' | 'picture' | 'treat' | 'sent';
+type Leaf = 'whom' | 'picture' | 'treat';
 const TYING_MS = 750;
 
 function Pages({
@@ -111,7 +111,10 @@ function Pages({
   const enough = person !== null && hadEnough(given, page, person.playerId);
   const [emote, setEmote] = useState<EmoteId | null>(null);
   const [item, setItem] = useState<ItemId | null>(null);
-  const [leaf, setLeaf] = useState<Leaf>(person && !enough ? 'picture' : 'whom');
+  const [turned, setLeaf] = useState<Leaf>(person && !enough ? 'picture' : 'whom');
+  /** A friendship may end while its parcel is packed. Then nobody is chosen any more, and only the first page can go on from there. */
+  const leaf = person ? turned : 'whom';
+  const [sent, setSent] = useState<Person | null>(null);
   const [sending, setSending] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const treat = item ? content.itemById.get(item) : undefined;
@@ -142,7 +145,7 @@ function Pages({
       ]);
       useGiven.setState((now) => giveTo(now, page, person.playerId));
       feel.success();
-      setLeaf('sent');
+      setSent(person);
     } catch (error) {
       feel.softNo();
       refused(error, person.playerId);
@@ -171,25 +174,19 @@ function Pages({
     }
   }
 
-  const question =
-    leaf === 'whom'
-      ? t('gifts.whom')
-      : leaf === 'picture'
-        ? t('gifts.picture')
-        : leaf === 'treat'
-          ? t('gifts.treat')
-          : null;
-  useSaid(question);
+  const question = leaf === 'whom' ? t('gifts.whom') : leaf === 'picture' ? t('gifts.picture') : t('gifts.treat');
+  useSaid(sent ? null : question);
 
-  if (leaf === 'sent' && person) {
+  if (sent) {
     const others = people.some(({ playerId }) => !hadEnough(given, page, playerId));
     return (
       <Sent
-        person={person}
+        person={sent}
         onDone={onDone}
         onAnother={
           others && only === null
             ? () => {
+                setSent(null);
                 setWho(null);
                 setEmote(null);
                 setItem(null);
@@ -205,7 +202,7 @@ function Pages({
   const said = enough && leaf === 'whom' ? t('gifts.enough', { count: limitPerDay }) : note;
   return (
     <Page
-      title={question ?? ''}
+      title={question}
       icon="gift"
       onBack={back}
       backSign={isFirst && !onBack ? 'close' : 'back'}

@@ -165,7 +165,6 @@ describe('the second letter to a parent', () => {
         [other.kid.id, await familyOf(other.parent)],
       ],
       remind,
-      0,
     );
     await world.settled();
     for (const who of [parent, other.parent])

@@ -123,6 +123,7 @@ describe('the job runner', () => {
         'old orders',
         'orders',
         'refunds',
+        'second letters',
         'seeds',
         'unconfirmed',
       ]),
