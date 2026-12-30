@@ -119,6 +119,12 @@ describe('the question for a grown-up in a picture of a phone', () => {
     expect(whatLiesThere(readPng(png(ofTheSystem)))).toBe('nothing');
   });
 
+  it('is still there when an app of the emulator says over it that it hangs', () => {
+    // as in the first picture of the native run 52759565744: "... isn't responding", "Close app", "Wait"
+    const hangs: Paint = (x, y) => (x >= 6 && x < 94 && y >= 90 && y < 133 ? [242, 241, 246] : question(x, y));
+    expect(whatLiesThere(readPng(png(hangs)))).toBe('card');
+  });
+
   it('is not mistaken for a page of the family that has opened without a question', () => {
     expect(whatLiesThere(readPng(png(page)))).toBe('page');
   });
