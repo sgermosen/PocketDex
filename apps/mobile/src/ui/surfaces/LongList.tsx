@@ -4,6 +4,7 @@ import type { FlatListProps, StyleProp, ViewStyle } from 'react-native';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { SPACE } from '../theme/tokens.ts';
 import { useAroundList } from './room.ts';
+import { scroller } from './Scroller.tsx';
 import type { Scrolls } from './SoftEdges.tsx';
 import { SoftEdges, useEdges } from './SoftEdges.tsx';
 import { both, useSamePlace } from './use-same-place.ts';
@@ -30,6 +31,7 @@ export function LongList<Item>({ style, contentContainerStyle, ref, ...list }: L
         key={list.numColumns}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
+        renderScrollComponent={scroller}
         {...list}
         ref={own}
         {...both(scrolls, same)}

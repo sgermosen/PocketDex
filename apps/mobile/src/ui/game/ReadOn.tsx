@@ -1,7 +1,8 @@
 import type { Ref } from 'react';
 import { useImperativeHandle, useRef } from 'react';
 import type { ScrollViewInstance } from 'react-native';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Scroller } from '../surfaces/Scroller.tsx';
 import { SoftEdges, useEdges } from '../surfaces/SoftEdges.tsx';
 import { colours } from '../theme/colours.ts';
 import { useTheme } from '../theme/theme.tsx';
@@ -44,7 +45,7 @@ export function ReadOn({ ref, children }: { ref?: Ref<ReadOnHandle>; children: R
   );
   return (
     <View style={styles.window}>
-      <ScrollView
+      <Scroller
         ref={view}
         style={styles.words}
         alwaysBounceVertical={false}
@@ -66,7 +67,7 @@ export function ReadOn({ ref, children }: { ref?: Ref<ReadOnHandle>; children: R
         }}
       >
         {children}
-      </ScrollView>
+      </Scroller>
       <SoftEdges above={above} below={below} paper={colours.paperLight} />
     </View>
   );

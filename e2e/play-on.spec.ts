@@ -157,6 +157,7 @@ test('a child gets a new chair in place of the deleted one, and everybody comes 
   await hears(kid);
   // the large button on the table, not the quiet one below it
   await toTheTable(kid);
+  await kid.do((g) => g.grownUp('yes'));
   await touch(kid, 'back-to-the-table');
   await kid.at('joinFamily');
   const again = await addKid(mum);
@@ -368,6 +369,9 @@ test('large letters on the smallest phone', async ({ game }) => {
   await game.picture('large-letters-play-on');
   await answer(game, false);
   await game.do((g) => g.nav.back());
+  await game.at('family');
+  // the page is still on its way out
+  await expect(game.page.getByTestId('account')).toHaveCount(0);
 
   // the figure of a grandchild, on the phone of a grandmother
   await game.do((g) => {

@@ -4,7 +4,7 @@ title: Take the trails along when a phone moves into the family
 phase: 2
 tier: sonnet
 size: S
-area: rules
+area: server
 status: open
 needs: [T-068]
 files: [packages/core/src/guest.ts, packages/core/test/saves.test.ts]

@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { feel } from '../feel.ts';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
+import { useSize } from '../surfaces/use-size.ts';
 import { Words } from '../text/Words.tsx';
 import { mix } from '../theme/colour-math.ts';
 import { colours } from '../theme/colours.ts';
@@ -27,7 +28,7 @@ export interface SegmentedProps<Id extends string> {
 /** Two to four choices next to each other. A vinyl tile slides below the chosen one. */
 export function Segmented<Id extends string>({ choices, value, onChange, label, testID }: SegmentedProps<Id>) {
   const { accent, calm } = useTheme();
-  const [width, setWidth] = useState(0);
+  const [{ width }, slot] = useSize();
   const chosen = Math.max(
     0,
     choices.findIndex((choice) => choice.id === value),
@@ -41,11 +42,11 @@ export function Segmented<Id extends string>({ choices, value, onChange, label, 
 
   return (
     <View
+      {...slot}
       testID={testID}
       style={styles.slot}
       accessibilityRole="tablist"
       accessibilityLabel={label}
-      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
     >
       {part ? (
         <Animated.View

@@ -12,6 +12,7 @@ import { useTheme } from '../theme/theme.tsx';
 import { ROUND, SHADOW, SPACE, TOUCH } from '../theme/tokens.ts';
 import type { PlateRange } from './plate-width.ts';
 import { EDGE, plateWidth } from './plate-width.ts';
+import { scroller } from './Scroller.tsx';
 import { useSize } from './use-size.ts';
 
 export interface ShelfProps<T> {
@@ -100,6 +101,7 @@ export function Shelf<T>({
         // how wide the plates are is known only when the shelf is
         style={typeof wish !== 'number' && room <= 0 ? styles.unknown : undefined}
         horizontal
+        renderScrollComponent={scroller}
         data={items}
         keyExtractor={keyOf}
         // not `gap`: what is not drawn any more leaves an empty box behind, and that one would get a gap as well
