@@ -2,7 +2,6 @@ import type { CreateKidRequest, MemberInfo } from '@game/core';
 import { languageOf } from '@game/i18n';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import type { LegalId } from '../../contracts/legal.ts';
 import { NetError } from '../../contracts/services.ts';
 import { LEGAL } from '../../generated/legal.ts';
 import { nav, openOutside } from '../../nav/index.ts';
@@ -13,7 +12,6 @@ import {
   feel,
   KeeperMedallion,
   LegalText,
-  Page,
   problemText,
   SPACE,
   Tag,
@@ -89,7 +87,8 @@ export function Consent({ child, add, back, onAdded, onNotNow }: ConsentProps) {
         values={values}
         ticked={ticked}
         onTick={(index, on) => setTicked(ticked.map((one, i) => (i === index ? on : one)))}
-        onDocument={read}
+        // nobody can agree to a text that they cannot open
+        onDocument={(text) => nav.push('legal', { text })}
         onLink={(url) => void openOutside(url)}
       />
       {problem ? <Note icon="sign-info" text={problem} important /> : null}
@@ -119,24 +118,6 @@ export function Consent({ child, add, back, onAdded, onNotNow }: ConsentProps) {
         />
       </View>
     </Leaf>
-  );
-}
-
-/** Nobody can agree to a text that they cannot open. */
-function read(text: LegalId): void {
-  if (nav.has('legal')) nav.push('legal', { text });
-  else nav.tray(LegalTray, { text }, { tall: true });
-}
-function LegalTray({ params: { text } }: { params: { text: LegalId } }) {
-  const { language } = useTheme();
-  return (
-    <Page onBack={nav.back} backSign="close" testID="legal-tray">
-      <LegalText
-        blocks={LEGAL[languageOf(language)][text].blocks}
-        onDocument={read}
-        onLink={(url) => void openOutside(url)}
-      />
-    </Page>
   );
 }
 
