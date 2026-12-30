@@ -46,10 +46,12 @@ Three small holes, all found by reading the code. A family that has paid must ke
 ## Where it stands
 A builder works on it since 03:50 UTC, before T-085 changes the same `settlement.ts`. Then somebody else attacks it.
 - **Steps 1, 2, 3** work and are tested. `shop`, `adapters`, `config` and `accounts/login` are green on a real PostgreSQL (414 tests, 04:20 UTC)
-- **Step 4** is written, not run yet
+- **Step 4**: `test/db` and `test/build` were green three times in a row at 04:29 UTC, while the others kept all processors busy (load 14 to 20 on 4 processors). Before and after on a processor that eight others want as well: being measured
 - **Step 5** and the other documents are written: `apps/server/README.md` ("What the app has to know"), `docs/SECURITY.md` 3, `docs/DEPLOYMENT.md` 3.2 to 3.4 (the messages of the stores are not only about refunds any more), `infra/README.md` ("When something is wrong": what a red job `orders` or `refunds` means), `.env.example`, `infra/production.env.example`
 
-**Next:** `npx vitest run --project server test/db.test test/build.test` three times while the computer is busy. Then break the new code on purpose, one place after the other, and see that a test turns red each time. Then the verify command.
+**Next:** the verify command, once more on both databases, because `finish()` has changed since (a store that is switched off). Then somebody else attacks it.
+
+**Broken on purpose**, one place after the other in a copy: the receipt, the environment, the receipt of somebody who has left, the second payment, one broken order, the red job, the silent store, the refunded order, the store that is switched off, the second look of `finish`, the questions to Google's message, the challenge that comes back, its end, `APPLE_APP_ID`. At least one test turned red each time.
 
 **Decided, with the reason:**
 - The challenge is given back with its old end, so a silent service never makes one live longer. `busy` in every `INTEGRITY_MODE`: `attest` has no "only write it down", and the app goes on with the work challenge anyway
@@ -58,6 +60,7 @@ A builder works on it since 03:50 UTC, before T-085 changes the same `settlement
 - The receipt of an order whose family has left is not written down again (`keepReceipt`): it names their account at the store
 - `environment` travels with the message, so that the purchase of a tester whose phone never came back is not counted as money
 - `repair()` takes every order for itself and `findRefunds()` every store. One that is broken would otherwise cost all the others behind it their three days. The job still ends red, and the log names the order
+- A store that somebody has taken out of `STORE_PROVIDERS` (an emergency switch) does not count as told about a delivery. Before, `finish()` wrote down that everything was done, and Google would have paid the money back
 - A second payment for an order that is paid already is written into the log and answered with 200. Nobody finishes it, so Google gives that money back. A repeated message would change nothing
 - `APPLE_APP_ID` is asked for in every environment that checks purchases of the real App Store, not only in production: `createAppleStore` stops everywhere without it
 - The app ends in an error when the server was faster at Google than the phone (`deliver()` in `apps/mobile/src/state/payments.ts`). That was possible before and gets more frequent now. Not our file: it stands in [T-074](T-074-build-the-family-store.md)

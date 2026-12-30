@@ -2,6 +2,9 @@
 
 export const CONFIGURATION = 'apps/mobile/app.config.ts';
 
+/** What stands before the :// of our own links. game: its name out of brand.json. The same as `scheme` in the configuration. */
+export const schemeOf = (game) => game.toLowerCase().replace(/[^a-z0-9]+/g, '');
+
 /** A number or a word that somebody has decided on. where: what sets it. */
 export const decided = (what, found, { value, reason }, where) =>
   String(found) === String(value) ? [] : [`${what} ${found ?? '(nothing)'} instead of ${value} (${reason}): ${where}`];

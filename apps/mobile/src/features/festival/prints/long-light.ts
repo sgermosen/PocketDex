@@ -1,6 +1,6 @@
 /** The sun that does not want to go to bed, and one fire for everybody. */
 import type { Drawing, Point } from '../../../ui/icons/draw.ts';
-import { arc, curve, drop, inside, line as straight, oval } from '../../../ui/icons/draw.ts';
+import { arc, box, curve, drop, inside, line as straight, oval } from '../../../ui/icons/draw.ts';
 import { field, grain, hatch, press, ridges, screen, worn } from './press.ts';
 import type { Print } from './print.ts';
 
@@ -96,21 +96,23 @@ export function longLight(): Print {
       {
         marks: [
           ...piece(disc, LEMON, 3.2),
-          ...shade(disc, hatch(x + 46, y + 14, 40, 92, { gap: 6, belly: 1.2, seed: 5 }), AMBER),
-          // half asleep, and very content
+          ...shade(disc, hatch(x + 56, y + 14, 34, 96, { gap: 6, belly: 1.3, seed: 5 }), AMBER),
+          // half asleep, and it would not admit that to anybody
           { d: oval(x - 38, y + 16, 10, 7), fill: '#ff9a5c' },
           { d: oval(x + 38, y + 16, 10, 7), fill: '#ff9a5c' },
-          ...dark(oval(x - 22, y - 4, 5.4, 7)),
-          ...dark(oval(x + 22, y - 4, 5.4, 7)),
-          { d: oval(x - 24, y - 7, 1.8, 2.4), fill: CREAM },
-          { d: oval(x + 20, y - 7, 1.8, 2.4), fill: CREAM },
+          ...[-22, 22].flatMap((side) => [
+            ...dark(oval(x + side, y - 2, 7, 8)),
+            { d: oval(x + side - 2, y + 1.6, 2, 2.4), fill: CREAM },
+            { d: box(x + side - 10, y - 14, 20, 11), fill: LEMON },
+            ...line(`M${x + side - 9} ${y - 3}Q${x + side} ${y - 0.6} ${x + side + 9} ${y - 3}`, 3),
+          ]),
           ...line(
-            `M${x - 32} ${y - 14}Q${x - 22} ${y - 20} ${x - 12} ${y - 13}M${x + 32} ${y - 14}Q${x + 22} ${y - 20} ${x + 12} ${y - 13}`,
-            3,
+            `M${x - 31} ${y - 17}Q${x - 22} ${y - 23} ${x - 13} ${y - 18}M${x + 31} ${y - 17}Q${x + 22} ${y - 23} ${x + 13} ${y - 18}`,
+            2.8,
           ),
-          ...line(`M${x - 4} ${y + 2}Q${x} ${y + 12} ${x + 5} ${y + 5}`, 2.6),
-          ...line(`M${x - 20} ${y + 18}Q${x} ${y + 36} ${x + 20} ${y + 18}`, 3.4),
-          ...line(`M${x - 24} ${y + 16}q3 1 5 4M${x + 24} ${y + 16}q-3 1 -5 4`, 2.4),
+          ...line(`M${x - 4} ${y + 6}Q${x} ${y + 13} ${x + 5} ${y + 7}`, 2.4),
+          ...line(`M${x - 17} ${y + 21}Q${x} ${y + 35} ${x + 17} ${y + 21}`, 3.2),
+          ...line(`M${x - 20} ${y + 19}q3 0 4.4 3.4M${x + 20} ${y + 19}q-3 0 -4.4 3.4`, 2.4),
           ...inside(SKY, [
             ...piece(FAR, DUSK, 2.8),
             { d: grain(4, 180, 312, 40, 50, 15), fill: RUST, clip: FAR },

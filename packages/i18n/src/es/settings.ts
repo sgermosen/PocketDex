@@ -75,7 +75,6 @@ export const settings = {
     other: 'Leer en {language}',
     child: 'tu hijo o hija',
     locked: 'Esta página es para adultos.',
-    exact: 'Para adultos: las palabras exactas',
   },
 
   credits: {

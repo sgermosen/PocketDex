@@ -22,7 +22,7 @@ type Height = (x: number, z: number) => number;
 type Dice = () => number;
 const mixLinear = (a: V3, b: V3, t: number): V3 => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
 /** 0 in the middle of the lawn, 1 at its edge. Towards us it grows wider. */
-const fromMiddle = (x: number, z: number): number =>
+export const fromMiddle = (x: number, z: number): number =>
   Math.hypot((x - LAWN.x) / (LAWN.wide + Math.max(0, z) * 0.7), (z - LAWN.z) / (z < LAWN.z ? LAWN.back : LAWN.front));
 
 export function meadow(theme: RealmTheme, grass: string): Modeller {

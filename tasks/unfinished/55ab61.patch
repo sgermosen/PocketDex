@@ -1,104 +1,188 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
 
-diff --git a/apps/mobile/privacy-rules.json b/apps/mobile/privacy-rules.json
-index 913a5056e99bb161d61ba69bd070122cbee286d6..81308eda59793acf50d4e8c232eaa6227302ff7e 100644
---- a/apps/mobile/privacy-rules.json
-+++ b/apps/mobile/privacy-rules.json
-@@ -1,5 +1,9 @@
- {
--  "about": "What the finished apps may ask for and contain. tools/native-privacy.mjs checks every native build against this list. A new line here needs a reason in docs/COMPLIANCE.md and new answers in both store forms.",
-+  "about": "What the finished apps may ask for and contain, and what they tell the stores. tools/native-privacy.mjs checks every native build against this list. A new line here needs a reason in docs/COMPLIANCE.md and new answers in both store forms.",
-+  "neverInside": {
-+    "__game": "the switches with which our tests steer the game: EXPO_PUBLIC_HARNESS was set for this build",
-+    "sandbox.payments": "the pretend shop: EXPO_PUBLIC_STORE was set for this build, or it is one for programmers"
-+  },
-   "android": {
-     "permissions": {
-       "android.permission.INTERNET": "server",
-@@ -21,6 +25,26 @@
-     "mustBeOff": {
-       "com.reactvision.ViroTelemetryEnabled": "the AR library would report the phone model and an installation number to its maker"
-     },
-+    "features": {
-+      "android.hardware.faketouch": "the system asks it of every app: something to touch or to point with",
-+      "android.hardware.screen.portrait": "the game is held upright, and every phone and tablet can do that"
+diff --git a/apps/mobile/src/features/festival/prints/color-day.ts b/apps/mobile/src/features/festival/prints/color-day.ts
+index cf39df127c4a43ba787cafb72d8116c1413d260d..15bb1d76a3b8c1318f5265e9b8bdce32b0350ff7 100644
+--- a/apps/mobile/src/features/festival/prints/color-day.ts
++++ b/apps/mobile/src/features/festival/prints/color-day.ts
+@@ -36,32 +36,41 @@ const PALM = blob([
+   [120, 190],
+ ]);
+ 
+-/** Paint that has landed: a blob with arms, and drops around it. */
+-function splash(x: number, y: number, r: number, seed: number): string {
++/** Paint that has landed: a round spot, arms with a drop at the end, and some that flew further. */
++function splash(x: number, y: number, r: number, colour: string, seed: number): Drawing {
+   const random = seeded(seed);
+-  const arms = 9;
+-  const around = blob(
+-    Array.from({ length: arms * 2 }, (_, i): Point => {
+-      const angle = (i * Math.PI) / arms + random() * 0.24;
+-      const far = i % 2 ? r * (0.55 + random() * 0.12) : r * (0.86 + random() * 0.42);
+-      return [x + Math.cos(angle) * far, y + Math.sin(angle) * far];
+-    }),
+-    1.1,
+-  );
+-  const drops = Array.from({ length: 6 }, (_, i) => {
+-    const angle = i * 1.05 + random();
+-    const far = r * (1.45 + random() * 0.5);
+-    return dot(
+-      x + Math.cos(angle) * far,
+-      y + Math.sin(angle) * far,
+-      Math.round(r * (0.09 + random() * 0.12) * 10) / 10,
+-    );
++  const spot = (px: number, py: number, size: number): string => dot(px, py, Math.round(size * 10) / 10);
++  const arms = Array.from({ length: 8 }, (_, i) => {
++    const angle = (i * Math.PI) / 4 + random() * 0.5;
++    const far = r * (0.74 + random() * 0.5);
++    const tip: Point = [x + Math.cos(angle) * far, y + Math.sin(angle) * far];
++    const lost = r * (1.42 + random() * 0.4);
++    return {
++      d: straight([x, y], tip),
++      thick: r * (0.24 + random() * 0.14),
++      tip,
++      size: r * (0.17 + random() * 0.09),
++      lost: i % 2 ? spot(x + Math.cos(angle) * lost, y + Math.sin(angle) * lost, r * (0.08 + random() * 0.1)) : '',
++    };
+   });
+-  return around + drops.join('');
++  const paint = (more: number, ink: string): Drawing => [
++    ...arms.map(({ d, thick }) => ({ d, stroke: ink, width: thick + more * 2 })),
++    {
++      d: spot(x, y, r * 0.62 + more) + arms.map(({ tip, size }) => spot(...tip, size + more)).join(''),
++      fill: ink,
 +    },
-+    "openGl": {
-+      "value": "3.0",
-+      "reason": "there is no 3D world without it, and with more the store would hide the game from phones that can play it"
-+    },
-+    "minSdk": {
-+      "value": 26,
-+      "reason": "Android 8. More shuts out families with older phones, less lets in phones that nobody has tried"
-+    },
-+    "targetSdk": {
-+      "value": 36,
-+      "reason": "Google Play takes no upload with less, and with more the system treats the game in a new way that nobody has tried"
-+    },
-+    "pageSize": {
-+      "value": 16384,
-+      "reason": "newer phones have memory pages of 16 KB, and Google Play takes no upload that cannot live with them"
-+    },
-     "forbiddenCode": [
-       "com.google.android.gms.ads",
-       "com.google.android.gms.measurement",
-@@ -52,6 +76,55 @@
-     "mustBeOff": {
-       "ViroTelemetryEnabled": "the AR library would report the phone model and an installation number to its maker"
-     },
-+    "features": {
-+      "arm64": "the processor of every iPhone and iPad for which there is an iOS that we support"
-+    },
-+    "minVersion": {
-+      "value": "16.4",
-+      "reason": "more shuts out families with older phones, less lets in phones that nobody has tried"
-+    },
-+    "sdk": { "value": 26, "reason": "Apple takes no upload that was built with an older one" },
-+    "encryption": {
-+      "value": false,
-+      "reason": "only what the system and the open standards bring, so no upload has to wait for a form about encryption"
-+    },
-+    "entitlements": {
-+      "com.apple.developer.devicecheck.appattest-environment": {
-+        "value": "production",
-+        "reason": "our server takes no other proof that this is the genuine app"
-+      }
-+    },
-+    "privacyData": {
-+      "EmailAddress": "address of the grown-up",
-+      "Name": "name of the family, which many write as it is",
-+      "Fitness": "metres and minutes walked per day",
-+      "GameplayContent": "saved game, names of creatures, gifts, trades, picture messages",
-+      "UserID": "player number, invented name, friend code",
-+      "DeviceID": "random number that the app makes up, key of the genuine app check",
-+      "PurchaseHistory": "orders and receipts",
-+      "ProductInteraction": "days with the game, outings, hints already seen",
-+      "OtherDataTypes": "age group, language, time zone, rules of the parents, record of the consent"
-+    },
-+    "libraryData": {
-+      "ViroReact": {
-+        "value": ["DeviceID", "ProductInteraction", "OtherDiagnosticData"],
-+        "reason": "the maker of the AR library declares them for its usage report, which is off (mustBeOff). docs/legal/STORE_FORMS.md, section 2"
-+      }
-+    },
-+    "forbiddenCode": [
-+      "FIRAnalytics",
-+      "FIRCrashlytics",
-+      "APMMeasurement",
-+      "FBSDKAppEvents",
-+      "FBAdView",
-+      "AppsFlyerLib",
-+      "ADJActivityHandler",
-+      "UnityAds",
-+      "ALSdk",
-+      "SentrySDK",
-+      "ASIdentifierManager",
-+      "ATTrackingManager"
-+    ],
-     "forbiddenFrameworks": [
-       "GoogleAppMeasurement",
-       "FirebaseAnalytics",
++  ];
++  const lost = arms.map((arm) => arm.lost).join('');
++  return [
++    ...paint(2.4, INK),
++    { d: lost, fill: colour, stroke: INK, width: 2 },
++    ...paint(0, colour),
++    { d: oval(x - r * 0.22, y - r * 0.26, r * 0.17, r * 0.1, -36), fill: CREAM, opacity: 0.9 },
++  ];
+ }
+ 
+ export function colorDay(): Print {
+-  const { flat, line, piece } = press(INK);
++  const { piece } = press(INK);
+   /** The lines of a skin: rings on the tip, creases below. They are left free of paint. */
+   const skin = ([[x, y], [tx, ty], thick]: (typeof FINGERS)[number]): Drawing => {
+     const turn = (Math.atan2(ty - y, tx - x) * 180) / Math.PI;
+@@ -85,6 +94,28 @@ export function colorDay(): Print {
+       { d: crease(0.36) + crease(0.64), stroke: CREAM, width: 1.7, opacity: 0.9 },
+     ];
+   };
++  const splashes = [
++    splash(44, 128, 21, PINK, 5),
++    splash(268, 166, 24, ORANGE, 8),
++    splash(50, 218, 22, GREEN, 13),
++    splash(262, 236, 15, VIOLET, 21),
++  ];
++  const half = thick * 0.3;
++      return straight(
++        [mx - Math.cos(a) * half, my - Math.sin(a) * half],
++        [mx + Math.cos(a) * half, my + Math.sin(a) * half],
++      );
++    };
++    return [
++      {
++        d: [4, 7.4, 10.8].map((r) => arc(tx, ty, r, turn - 128, turn + 128)).join(''),
++        stroke: CREAM,
++        width: 1.5,
++        opacity: 0.9,
++      },
++      { d: crease(0.36) + crease(0.64), stroke: CREAM, width: 1.7, opacity: 0.9 },
++    ];
++  };
+   const splashes: Drawing[] = [
+     [...flat(splash(40, 136, 20, 5), PINK), ...line(splash(40, 136, 20, 5), 2.4)],
+     [...flat(splash(270, 164, 24, 8), ORANGE), ...line(splash(270, 164, 24, 8), 2.4)],
+@@ -138,7 +169,7 @@ export function colorDay(): Print {
+           ...FINGERS.map(([from, to, thick, colour]) => ({ d: straight(from, to), stroke: colour, width: thick })),
+           { d: PALM, fill: VIOLET },
+           {
+-            d: hatch(190, 196, 50, 70, { gap: 6.4, turn: 24, belly: 1, seed: 6 }),
++            d: hatch(196, 200, 44, 70, { gap: 6.4, turn: 24, belly: 1, seed: 6 }),
+             fill: INK,
+             opacity: 0.55,
+             clip: PALM,
+diff --git a/apps/mobile/src/features/festival/prints/ice-pop-parade.ts b/apps/mobile/src/features/festival/prints/ice-pop-parade.ts
+index 2fdbf714788bc8562042a9f31a89d9ee0d756b63..6d544c00a4cc2c18e1c983c0c83e3d7ee56b3473 100644
+--- a/apps/mobile/src/features/festival/prints/ice-pop-parade.ts
++++ b/apps/mobile/src/features/festival/prints/ice-pop-parade.ts
+@@ -39,13 +39,16 @@ export function icePopParade(): Print {
+     arms: Drawing,
+   ): Drawing => {
+     const [w, foot] = [h * 0.62, y - 40];
+-    const ice = `M${x - w / 2} ${foot - 5}V${foot - h + w / 2}A${w / 2} ${w / 2} 0 0 1 ${x + w / 2} ${foot - h + w / 2}V${foot - 5}Q${x + w / 2} ${foot} ${x + w / 2 - 6} ${foot}H${x - w / 2 + 6}Q${x - w / 2} ${foot} ${x - w / 2} ${foot - 5}Z`;
+-    const bite = `M${x + w * 0.62} ${foot - h * 1.08}C${x + w * 0.1} ${foot - h * 1.1} ${x + w * 0.04} ${foot - h * 0.92} ${x + w * 0.17} ${foot - h * 0.9}C${x + w * 0.14} ${foot - h * 0.78} ${x + w * 0.32} ${foot - h * 0.76} ${x + w * 0.36} ${foot - h * 0.81}C${x + w * 0.42} ${foot - h * 0.7} ${x + w * 0.56} ${foot - h * 0.72} ${x + w * 0.66} ${foot - h * 0.76}Z`;
++    const top = foot - h;
++    const round = bitten
++      ? `A${w / 2} ${w / 2} 0 0 1 ${x + w * 0.08} ${top + 0.6}a${w * 0.14} ${w * 0.14} 0 0 0 ${w * 0.1} ${w * 0.22}a${w * 0.13} ${w * 0.13} 0 0 0 ${w * 0.18} ${w * 0.14}a${w * 0.12} ${w * 0.12} 0 0 0 ${w * 0.14} ${w * 0.16}`
++      : `A${w / 2} ${w / 2} 0 0 1 ${x + w / 2} ${top + w / 2}`;
++    const ice = `M${x - w / 2} ${foot - 5}V${top + w / 2}${round}V${foot - 5}Q${x + w / 2} ${foot} ${x + w / 2 - 6} ${foot}H${x - w / 2 + 6}Q${x - w / 2} ${foot} ${x - w / 2} ${foot - 5}Z`;
+     const melt = `M${x - w / 2 - 4} ${foot - h * 0.42}C${x - w * 0.36} ${foot - h * 0.5} ${x - w * 0.3} ${foot - h * 0.26} ${x - w * 0.16} ${foot - h * 0.3}C${x} ${foot - h * 0.34} ${x + w * 0.04} ${foot - h * 0.14} ${x + w * 0.18} ${foot - h * 0.2}C${x + w * 0.3} ${foot - h * 0.24} ${x + w * 0.34} ${foot - h * 0.44} ${x + w / 2 + 4} ${foot - h * 0.4}V${foot + 8}H${x - w / 2 - 4}Z`;
+     const boot = (bx: number, by: number): Drawing =>
+       piece(
+         `M${bx - 6} ${by - 15}H${bx + 6}V${by - 6}C${bx + 14} ${by - 6} ${bx + 16} ${by} ${bx + 14} ${by}H${bx - 6}Z`,
+-        INK === bottom ? RED : '#7a4a34',
++        '#7a4a34',
+         2.4,
+       );
+     return [
+@@ -53,9 +56,14 @@ export function icePopParade(): Print {
+       ...boot(x - 11 - step, y - (step > 0 ? 3 : 0)),
+       ...limb(straight([x + 9, foot - 2], [x + 12 + step, y - 14 - step * 0.5]), STICK, 6),
+       ...boot(x + 12 + step, y - step * 0.7),
+-      ...piece(ice, top, 3),
+-      ...inside(ice, [...flat(melt, bottom), ...line(melt, 2.4)]),
+-      ...shade(ice, hatch(x + w * 0.44, foot - h * 0.4, w * 0.36, h * 1.1, { gap: 6, belly: 1.2, seed: x })),
++      ...piece(ice, above, 3),
++      ...inside(ice, [
++        ...flat(melt, below),
++        ...line(melt, 2.4),
++        // the two grooves that every mould leaves
++        ...line(`M${x - w * 0.16} ${foot - h * 0.12}v${h * 0.08}M${x + w * 0.16} ${foot - h * 0.12}v${h * 0.08}`, 2.2),
++      ]),
++      ...shade(ice, hatch(x + w * 0.48, foot - h * 0.36, w * 0.3, h * 0.7, { gap: 6, belly: 1.2, seed: x })),
+       { d: oval(x - w * 0.27, foot - h * 0.76, w * 0.06, h * 0.13, 12), fill: CREAM },
+       ...line(ice, 3),
+       ...smile(x, foot - h * 0.58, h * 0.115, { cheeks: CREAM, open: true, look: 0.5 }),
+@@ -114,16 +122,24 @@ export function icePopParade(): Print {
+       {
+         life: 'hop',
+         after: 0.33,
+-        marks: lolly(156, 244, 104, [RED, CREAM], 6, [
+-          // the drum
+-          ...piece(box(130, 178, 54, 34, 4), CREAM, 2.8),
+-          ...line('M130 182L144 208L157 182L170 208L184 182', 2.2),
+-          ...piece(oval(157, 178, 27, 7), '#ffe9b8', 2.8),
+-          ...limb('M126 164Q116 172 132 164', RED, 7),
+-          ...line(straight([130, 164], [150, 174]), 4),
+-          ...limb('M188 164Q198 158 184 152', RED, 7),
+-          ...line(straight([186, 152], [168, 172]), 4),
+-        ]),
++        marks: lolly(
++          156,
++          244,
++          104,
++          [RED, CREAM],
++          6,
++          [
++            // the drum
++            ...piece(box(130, 178, 54, 34, 4), CREAM, 2.8),
++            ...line('M130 182L144 208L157 182L170 208L184 182', 2.2),
++            ...piece(oval(157, 178, 27, 7), '#ffe9b8', 2.8),
++            ...limb('M126 164Q116 172 132 164', RED, 7),
++            ...line(straight([130, 164], [150, 174]), 4),
++            ...limb('M188 164Q198 158 184 152', RED, 7),
++            ...line(straight([186, 152], [168, 172]), 4),
++          ],
++          true,
++        ),
+       },
+       {
+         life: 'hop',
 diff --git a/apps/mobile/src/features/trades/trades.ts b/apps/mobile/src/features/trades/trades.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..bc679df358d6857f51172a4f1a7296081ce79e91
@@ -500,185 +584,3 @@ index 8a155e7b8c1693045c25a3fe517c77a7303ac586..6636111dc6a10fd510902f211f79691a
  });
  
  describe('the garden', () => {
-diff --git a/tools/native-privacy.mjs b/tools/native-privacy.mjs
-index b5fac0751b8ac92afb1f4959edda84c081bd8b5f..1d438953a93f8f983cdacbe331f2614cec5dfa3e 100644
---- a/tools/native-privacy.mjs
-+++ b/tools/native-privacy.mjs
-@@ -1,119 +1,63 @@
- /**
-- * Looks into a finished app and refuses permissions, trackers and background work that nobody decided on.
-- * Libraries like to bring such things along silently. Rules: apps/mobile/privacy-rules.json.
-+ * Looks into a finished app before a store does: what it asks for, what it contains, and what it tells the stores about itself. Libraries like to bring
-+ * such things along silently, and a store says so days later. Rules, with their reasons: apps/mobile/privacy-rules.json.
-  *
-- *   node tools/native-privacy.mjs --apk=app-release.apk      needs ANDROID_HOME
-- *        --mapping=<mapping.txt of the same build>           names of the classes before R8 made them short
-- *   node tools/native-privacy.mjs --app=Mirabrilla.app       needs macOS
-+ *   node tools/native-privacy.mjs --apk=app-release.apk                      needs ANDROID_HOME
-+ *        --mapping=<mapping.txt of the same build>                           names of the classes before R8 made them short
-+ *   node tools/native-privacy.mjs --manifest=AndroidManifest.xml             of a build with LOCATION=off, as Gradle has put it together
-+ *   node tools/native-privacy.mjs --app=Mirabrilla.app                       needs macOS
-+ *   node tools/native-privacy.mjs --entitlements=Mirabrilla.entitlements     needs macOS. They belong to the signature and not to the app
-  */
--import { execFileSync } from 'node:child_process';
--import { existsSync, readdirSync, readFileSync } from 'node:fs';
--import { join } from 'node:path';
--import { fileURLToPath, pathToFileURL } from 'node:url';
--
--/**
-- * Names of the classes that a piece of Android code (classes.dex) really contains, as "Lcom/example/Thing;". What it only mentions does not count:
-- * the camera mentions Google's scanner, although it was built without it.
-- */
--export function classesIn(dex) {
--  const at = (offset) => dex.readUInt32LE(offset);
--  const [strings, types, count, classes] = [0x3c, 0x44, 0x60, 0x64].map(at);
--  return Array.from({ length: count }, (_, i) => {
--    const type = at(classes + i * 32);
--    let start = at(strings + at(types + type * 4) * 4);
--    // in front of the text stands its length, in as many bytes as it needs
--    while (dex[start] & 0x80) start++;
--    return dex.toString('latin1', start + 1, dex.indexOf(0, start + 1));
--  });
-+import { readFileSync } from 'node:fs';
-+import { androidFacts, androidProblems, readAndroid, withoutLocationProblems } from './native-privacy/android.mjs';
-+import { entitlementProblems, iosFacts, iosProblems, readIos, readPlist } from './native-privacy/ios.mjs';
-+
-+const json = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
-+const option = (name) => process.argv.find((text) => text.startsWith(`--${name}=`))?.slice(name.length + 3);
-+
-+const rules = json('apps/mobile/privacy-rules.json');
-+const ours = {
-+  // the same as `scheme` in apps/mobile/app.config.ts
-+  link: json('brand.json')
-+    .game.toLowerCase()
-+    .replace(/[^a-z0-9]+/g, ''),
-+  texts: { en: json('apps/mobile/plugins/texts/en.json'), es: json('apps/mobile/plugins/texts/es.json') },
-+};
-+
-+const FINE =
-+  'It asks only for what was decided, contains no known tracker and nothing of our tests, and phones that can play it will find it.';
-+const CHECKS = {
-+  apk(path) {
-+    const app = readAndroid(path, option('mapping'));
-+    return { facts: androidFacts(app), problems: androidProblems(app, rules, ours), fine: FINE };
-+  },
-+  manifest: (path) => ({
-+    problems: withoutLocationProblems(readFileSync(path, 'utf8'), rules),
-+    fine: 'It asks for no position.',
-+  }),
-+  app(path) {
-+    const app = readIos(path);
-+    return { facts: iosFacts(app), problems: iosProblems(app, rules, ours), fine: FINE };
-+  },
-+  entitlements: (path) => ({
-+    problems: entitlementProblems(readPlist(path), rules),
-+    fine: 'It asks Apple only for what was decided.',
-+  }),
-+};
-+
-+const wanted = Object.keys(CHECKS).filter((name) => option(name) !== undefined);
-+if (!wanted.length || !wanted.every(option))
-+  throw new Error('Needs a path behind --apk, --manifest, --app or --entitlements. See the top of this file.');
-+for (const name of wanted) {
-+  const { facts = [], problems, fine } = CHECKS[name](option(name));
-+  console.log(`::group::${option(name)}`);
-+  for (const fact of facts) console.log(fact);
-+  console.log('::endgroup::');
-+  for (const problem of problems) console.log(`::error::The app ${problem}.`);
-+  if (!problems.length) console.log(fine);
-+  else process.exitCode = 1;
- }
--
--/** The same names out of the list of R8, which gives most classes a short one: "com.example.Thing -> a.b:" */
--export const classesBefore = (mapping) =>
--  [...mapping.matchAll(/^(\S+) -> \S+:$/gm)].map(([, name]) => `L${name.replaceAll('.', '/')};`);
--
--/** A <meta-data> entry spans two lines: its name, then its value. */
--function isOffInManifest(manifest, name) {
--  const lines = manifest.split('\n');
--  const at = lines.findIndex((line) => line.includes('android:name') && line.includes(`"${name}"`));
--  return at >= 0 && /android:value[^\n]*="?false"?/.test(lines[at + 1] ?? '');
--}
--
--/** permissions and manifest: the texts of `aapt2 dump permissions` and `aapt2 dump xmltree`. classes: the names of all classes in one text. */
--export function androidProblems({ permissions, manifest, classes = '' }, rules) {
--  const problems = [];
--  const asked = [...permissions.matchAll(/uses-permission(?:-sdk-23)?: name='([^']+)'/g)].map((m) => m[1]);
--  const own = (name) => rules.ownPermissions.some((ending) => name.endsWith(`.${ending}`));
--  for (const name of new Set(asked)) if (!(name in rules.permissions) && !own(name)) problems.push(`asks for ${name}`);
--  for (const code of rules.forbiddenCode) {
--    if (manifest.includes(code)) problems.push(`declares ${code}`);
--    else if (classes.includes(`L${code.replaceAll('.', '/')}/`)) problems.push(`contains ${code}`);
--  }
--  for (const [name, why] of Object.entries(rules.mustBeOff))
--    if (!isOffInManifest(manifest, name)) problems.push(`does not switch off ${name}: ${why}`);
--  if (/android:allowBackup[^\n]*=true/.test(manifest)) problems.push('lets the system copy its data to a cloud backup');
--  if (/android:usesCleartextTraffic[^\n]*=true/.test(manifest)) problems.push('allows connections without encryption');
--  if (/android:debuggable[^\n]*=true/.test(manifest)) problems.push('can be debugged');
--  return problems;
--}
--
--/** plist: the content of Info.plist. frameworks: names of everything that is linked or embedded. */
--export function iosProblems({ plist, frameworks }, rules) {
--  const problems = [];
--  for (const [key, text] of Object.entries(plist)) {
--    if (!/^NS\w+UsageDescription$/.test(key) || key in rules.usageDescriptions) continue;
--    // a library with its own text would replace our "never"
--    if (!(key in rules.neverAsked) || !/\bnever\b/.test(text)) problems.push(`asks for ${key}`);
--  }
--  for (const mode of plist.UIBackgroundModes ?? [])
--    if (!rules.backgroundModes.includes(mode)) problems.push(`works in the background (${mode})`);
--  for (const [name, why] of Object.entries(rules.mustBeOff))
--    if (plist[name] !== false) problems.push(`does not switch off ${name}: ${why}`);
--  if (plist.NSAppTransportSecurity?.NSAllowsArbitraryLoads) problems.push('allows connections without encryption');
--  for (const name of rules.forbiddenFrameworks)
--    if (frameworks.some((f) => f.includes(name))) problems.push(`contains ${name}`);
--  return problems;
--}
--
--function readAndroid(apk, mapping) {
--  const tools = join(process.env.ANDROID_HOME ?? '', 'build-tools');
--  const newest = readdirSync(tools)
--    .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
--    .at(-1);
--  const aapt = (...args) => execFileSync(join(tools, newest, 'aapt2'), args, { encoding: 'utf8', maxBuffer: 1 << 28 });
--  const entries = execFileSync('unzip', ['-Z1', apk], { encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n');
--  const classes = entries
--    .filter((name) => /^classes\d*\.dex$/.test(name))
--    .flatMap((name) => classesIn(execFileSync('unzip', ['-p', apk, name], { maxBuffer: 1 << 30 })));
--  const before = mapping ? classesBefore(readFileSync(mapping, 'utf8')) : [];
--  return {
--    permissions: aapt('dump', 'permissions', apk),
--    manifest: aapt('dump', 'xmltree', '--file', 'AndroidManifest.xml', apk),
--    classes: [...classes, ...before].join('\n'),
--  };
--}
--
--function readIos(app) {
--  const plist = JSON.parse(
--    execFileSync('plutil', ['-convert', 'json', '-o', '-', join(app, 'Info.plist')], { encoding: 'utf8' }),
-+if (process.exitCode)
-+  console.log(
-+    'What is allowed stands in apps/mobile/privacy-rules.json. A new line there needs a reason in docs/COMPLIANCE.md, section 5.3, and new answers in both store forms.',
-   );
--  const embedded = existsSync(join(app, 'Frameworks')) ? readdirSync(join(app, 'Frameworks')) : [];
--  const linked = execFileSync('otool', ['-L', join(app, plist.CFBundleExecutable)], { encoding: 'utf8' }).split('\n');
--  return { plist, frameworks: [...embedded, ...linked] };
--}
--
--if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
--  const option = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
--  const rules = JSON.parse(
--    readFileSync(fileURLToPath(new URL('../apps/mobile/privacy-rules.json', import.meta.url)), 'utf8'),
--  );
--  const apk = option('apk');
--  const app = option('app');
--  if (!apk && !app) throw new Error('Needs --apk or --app. See the top of this file.');
--  const problems = apk
--    ? androidProblems(readAndroid(apk, option('mapping')), rules.android)
--    : iosProblems(readIos(app), rules.ios);
--  for (const problem of problems)
--    console.log(`::error::The app ${problem}, which apps/mobile/privacy-rules.json does not allow.`);
--  if (!problems.length) console.log('The app asks only for what we decided, and contains no known tracker.');
--  process.exit(problems.length ? 1 : 0);
--}

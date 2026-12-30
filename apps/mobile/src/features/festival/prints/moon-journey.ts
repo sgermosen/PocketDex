@@ -17,6 +17,7 @@ const RED = '#e2553f';
 const FLAME = '#ffa63d';
 const CREAM = '#fff8e4';
 const TEAL = '#35a89c';
+const LEMON = '#ffe27a';
 
 const SKY = field(4, 4, 312, 262, 79);
 const AT = [226, 92] as const;
@@ -52,9 +53,10 @@ export function moonJourney(): Print {
       TEAL,
       3,
     ),
-    ...line('M110 74L146 82M100 88L150 62', 1.8),
+    ...line('M129 46C132 62 142 78 156 89', 1.8),
+    ...piece(oval(128, 40, 6), LEMON, 2.4),
     ...piece(body, BOARD, 3),
-    ...shade(body, hatch(158, 140, 26, 90, { gap: 6, belly: 1.1, seed: 5 })),
+    ...shade(body, hatch(160, 138, 24, 90, { gap: 6, belly: 1.1, seed: 5 })),
     // strips of tape hold it together, and the buttons are from a felt pen
     ...piece(
       poly(
@@ -112,7 +114,7 @@ export function moonJourney(): Print {
   ];
   const tail: Drawing = [
     ...piece('M112 190C108 210 118 222 128 240C138 222 148 210 144 190Z', FLAME, 2.8),
-    ...flat('M119 190C118 204 124 212 128 222C132 212 138 204 137 190Z', '#ffe27a'),
+    ...flat('M119 190C118 204 124 212 128 222C132 212 138 204 137 190Z', LEMON),
   ];
   const placed = (marks: Drawing): Drawing => turned(marks, 128, 140, TURN);
   return {
@@ -136,7 +138,7 @@ export function moonJourney(): Print {
             ].flatMap(([x, y, r]) => [{ d: star(x!, y!, r!, r! * 0.42, 5, 1), fill: MOON }]),
           ]),
           ...piece(moon, MOON, 3.2),
-          ...shade(moon, hatch(270, 104, 40, 120, { gap: 6.4, belly: 1.3, seed: 8 }), CRATER),
+          ...shade(moon, hatch(286, 104, 34, 110, { gap: 6.4, belly: 1.3, seed: 8 }), CRATER),
           ...[
             [258, 60, 12],
             [272, 104, 8],
@@ -163,7 +165,7 @@ export function moonJourney(): Print {
               RED,
               2.4,
             ),
-            ...piece(box(30, 222, 10, 11, [4, 0]), '#ffe27a', 2),
+            ...piece(box(30, 222, 10, 11, [4, 0]), LEMON, 2),
           ]),
           ...cloud(66, 238, 13),
           ...cloud(92, 246, 16),
@@ -173,7 +175,7 @@ export function moonJourney(): Print {
         ],
       },
       { life: 'bob', marks: [...placed(tail), ...placed(rocket)] },
-      { life: 'twinkle', after: 0.3, marks: [...piece(star(48, 66, 13, 5.6, 5, 1.6), '#ffe27a', 2.2)] },
+      { life: 'twinkle', after: 0.3, marks: [...piece(star(48, 66, 13, 5.6, 5, 1.6), LEMON, 2.2)] },
     ],
   };
 }

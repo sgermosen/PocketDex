@@ -1,6 +1,7 @@
 /** Where the camera of the garden stands, so that on every phone everybody and everything is in the picture. Pure. */
 import type { Margins, Pose, Screen, Shot } from '../camera/shots.ts';
-import { focalLength, freeArea, poseOf, project } from '../camera/shots.ts';
+import { focalLength, freeArea, groundAt, poseOf, project } from '../camera/shots.ts';
+import { fromMiddle } from '../clay/meadow.ts';
 import type { V3 } from '../math.ts';
 import { mix, smooth } from '../math.ts';
 import type { Garden, Point } from './garden-places.ts';
@@ -123,10 +124,15 @@ const COST = {
   inFront: 0.7,
   never: 10,
 };
-/** So far to each side the camera may go: between the arms of the fence, and in front of them where the lawn is still wide around it. */
-const reachAside = (z: number): number => 2.6 + Math.max(0, z - 1.7) * 0.7;
 /** The camera needs room of its own: so far away from everybody, or so far above them. */
 const ROOM = { beside: 0.25, above: 0.4 };
+
+/** There is grass in both lower corners of the picture: we look past the end neither of the lawn nor of the fence. */
+const onTheLawn = (pose: Pose, screen: Screen): boolean =>
+  [0, screen.width].every((x) => {
+    const at = groundAt(x, screen.height, pose, screen);
+    return at !== null && fromMiddle(at[0], at[2]) < 0.94;
+  });
 
 /**
  * The view of this place that nobody else covers, with as little as possible of the others in front, and as close to straight ahead as
@@ -140,13 +146,13 @@ export function freeView(
   screen: Screen,
   margins: Margins,
 ): { yaw: number; pitch: number } {
-  const free = freeArea(screen, margins);
-  const picture: Box = { left: free.x, right: free.x + free.width, top: free.y, bottom: free.y + free.height };
+  // around the buttons at the bottom one sees who stands there, too
+  const picture: Box = { left: 0, right: screen.width, top: freeArea(screen, margins).y, bottom: screen.height };
   const target: V3 = [place.x, tall * FACE, place.z];
   const hidden = (yaw: number, pitch: number): number => {
     const pose = poseOf({ target, yaw, pitch, distance, fov: FOV }, screen, margins);
     const [x, eye, z] = pose.position;
-    if (Math.abs(x) > reachAside(z)) return COST.never;
+    if (!onTheLawn(pose, screen)) return COST.never;
     const friend = boxOf({ ...place, height: tall, half: wide / 2 }, pose, screen)!;
     return others.reduce((sum, other) => {
       if (away(other, { x, z }) < other.half + ROOM.beside && other.height > eye - ROOM.above) return sum + COST.never;

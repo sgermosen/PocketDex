@@ -20,6 +20,7 @@ const WATER = '#5fc1e6';
 const SKY = field(4, 4, 312, 262, 41);
 const MIDDLE = [156, 96] as const;
 const CUP = 'M98 170H214C214 214 202 240 186 246H126C110 240 98 214 98 170Z';
+const CAN = 'M258 56L300 38C306 36 312 40 314 46L322 88C322 94 318 98 312 100L280 112C274 114 268 110 266 104Z';
 const LEFT_LEAF = 'M156 108C132 116 92 108 78 66C112 58 148 74 156 108Z';
 const RIGHT_LEAF = 'M156 92C162 58 192 34 232 40C230 78 196 102 156 92Z';
 
@@ -63,7 +64,7 @@ export function seedAndSpark(): Print {
           // the cup, its handle, and the seams of gold
           ...limb(arc(216, 200, 22, -92, 88), CREAM, 9, 2.8),
           ...piece(CUP, CREAM, 3),
-          ...shade(CUP, hatch(206, 208, 34, 80, { gap: 5.6, belly: 1.1, seed: 4 })),
+          ...shade(CUP, hatch(208, 210, 34, 80, { gap: 5.6, belly: 1.1, seed: 4 })),
           ...inside(CUP, [
             { d: box(90, 184, 130, 7), fill: '#6fa8dc' },
             { d: hatch(156, 187.4, 116, 0.5, { gap: 5, belly: 1.2, seed: 1 }), fill: CREAM },
@@ -80,20 +81,15 @@ export function seedAndSpark(): Print {
           ...line(CUP, 3),
           ...piece(oval(156, 170, 58, 11), SOIL, 3),
           ...line('M116 168C122 164 130 164 136 168M170 172C176 168 186 168 192 171', 2),
-          // the can that comes from the right
+          // the can comes in from the right
           ...limb('M262 86C238 92 226 104 214 122', RED, 8),
           ...piece('M206 116L226 126L216 138L198 128Z', RED, 2.8),
-          ...limb('M302 44C322 60 318 96 296 106', RED, 6),
-          ...piece(
-            'M258 56L300 38C306 36 312 40 314 46L322 88C322 94 318 98 312 100L280 112C274 114 268 110 266 104Z',
-            RED,
-            3,
-          ),
-          ...shade(
-            'M258 56L300 38C306 36 312 40 314 46L322 88C322 94 318 98 312 100L280 112C274 114 268 110 266 104Z',
-            hatch(304, 80, 28, 70, { gap: 5.4, turn: -20, belly: 1, seed: 7 }),
-          ),
-          ...line('M262 74L317 52', 2.2),
+          ...inside(SKY, [
+            ...limb('M296 42C330 40 338 100 300 106', RED, 6),
+            ...piece(CAN, RED, 3),
+            { d: hatch(312, 82, 36, 70, { gap: 5.4, turn: -20, belly: 1, seed: 7 }), fill: INK, clip: CAN },
+            ...line('M262 74L322 50', 2.2),
+          ]),
           { d: worn(4, 4, 312, 262, 90, 61), fill: CREAM, opacity: 0.6 },
         ],
       },
@@ -113,10 +109,10 @@ export function seedAndSpark(): Print {
             7,
           ),
           ...piece(LEFT_LEAF, LEAF, 3),
-          ...shade(LEFT_LEAF, hatch(120, 100, 80, 34, { gap: 6, turn: 28, belly: 1.2, seed: 3 }), DEEP),
+          ...shade(LEFT_LEAF, hatch(126, 102, 80, 26, { gap: 6, turn: 32, belly: 1.2, seed: 3 }), DEEP),
           ...line('M154 106C132 98 106 84 88 72', 2.2),
           ...piece(RIGHT_LEAF, LEAF, 3),
-          ...shade(RIGHT_LEAF, hatch(200, 82, 80, 34, { gap: 6, turn: -34, belly: 1.2, seed: 5 }), DEEP),
+          ...shade(RIGHT_LEAF, hatch(206, 86, 80, 26, { gap: 6, turn: -36, belly: 1.2, seed: 5 }), DEEP),
           ...line('M158 90C176 74 200 56 222 48', 2.2),
           ...flat('M156 88C142 72 144 50 156 40C168 50 170 72 156 88Z', LEMON),
           ...line('M156 88C142 72 144 50 156 40C168 50 170 72 156 88ZM156 84V60', 2.6),

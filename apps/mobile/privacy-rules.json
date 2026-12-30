@@ -1,5 +1,9 @@
 {
-  "about": "What the finished apps may ask for and contain. tools/native-privacy.mjs checks every native build against this list. A new line here needs a reason in docs/COMPLIANCE.md and new answers in both store forms.",
+  "about": "What the finished apps may ask for and contain, and what they tell the stores. tools/native-privacy.mjs checks every native build against this list. A new line here needs a reason in docs/COMPLIANCE.md and new answers in both store forms.",
+  "neverInside": {
+    "__game": "the switches with which our tests steer the game: EXPO_PUBLIC_HARNESS was set for this build",
+    "sandbox.payments": "the pretend shop: EXPO_PUBLIC_STORE was set for this build, or it is one for programmers"
+  },
   "android": {
     "permissions": {
       "android.permission.INTERNET": "server",
@@ -20,6 +24,26 @@
     "ownPermissions": ["DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"],
     "mustBeOff": {
       "com.reactvision.ViroTelemetryEnabled": "the AR library would report the phone model and an installation number to its maker"
+    },
+    "features": {
+      "android.hardware.faketouch": "the system asks it of every app: something to touch or to point with",
+      "android.hardware.screen.portrait": "the game is held upright, and every phone and tablet can do that"
+    },
+    "openGl": {
+      "value": "3.0",
+      "reason": "there is no 3D world without it, and with more the store would hide the game from phones that can play it"
+    },
+    "minSdk": {
+      "value": 26,
+      "reason": "Android 8. More shuts out families with older phones, less lets in phones that nobody has tried"
+    },
+    "targetSdk": {
+      "value": 36,
+      "reason": "Google Play takes no upload with less, and with more the system treats the game in a new way that nobody has tried"
+    },
+    "pageSize": {
+      "value": 16384,
+      "reason": "newer phones have memory pages of 16 KB, and Google Play takes no upload that cannot live with them"
     },
     "forbiddenCode": [
       "com.google.android.gms.ads",
@@ -52,6 +76,55 @@
     "mustBeOff": {
       "ViroTelemetryEnabled": "the AR library would report the phone model and an installation number to its maker"
     },
+    "features": {
+      "arm64": "the processor of every iPhone and iPad for which there is an iOS that we support"
+    },
+    "minVersion": {
+      "value": "16.4",
+      "reason": "more shuts out families with older phones, less lets in phones that nobody has tried"
+    },
+    "sdk": { "value": 26, "reason": "Apple takes no upload that was built with an older one" },
+    "encryption": {
+      "value": false,
+      "reason": "only what the system and the open standards bring, so no upload has to wait for a form about encryption"
+    },
+    "entitlements": {
+      "com.apple.developer.devicecheck.appattest-environment": {
+        "value": "production",
+        "reason": "our server takes no other proof that this is the genuine app"
+      }
+    },
+    "privacyData": {
+      "EmailAddress": "address of the grown-up",
+      "Name": "name of the family, which many write as it is",
+      "Fitness": "metres and minutes walked per day",
+      "GameplayContent": "saved game, names of creatures, gifts, trades, picture messages",
+      "UserID": "player number, invented name, friend code",
+      "DeviceID": "random number that the app makes up, key of the genuine app check",
+      "PurchaseHistory": "orders and receipts",
+      "ProductInteraction": "days with the game, outings, hints already seen",
+      "OtherDataTypes": "age group, language, time zone, rules of the parents, record of the consent"
+    },
+    "libraryData": {
+      "ViroReact": {
+        "value": ["DeviceID", "ProductInteraction", "OtherDiagnosticData"],
+        "reason": "the maker of the AR library declares them for its usage report, which is off (mustBeOff). docs/legal/STORE_FORMS.md, section 2"
+      }
+    },
+    "forbiddenCode": [
+      "FIRAnalytics",
+      "FIRCrashlytics",
+      "APMMeasurement",
+      "FBSDKAppEvents",
+      "FBAdView",
+      "AppsFlyerLib",
+      "ADJActivityHandler",
+      "UnityAds",
+      "ALSdk",
+      "SentrySDK",
+      "ASIdentifierManager",
+      "ATTrackingManager"
+    ],
     "forbiddenFrameworks": [
       "GoogleAppMeasurement",
       "FirebaseAnalytics",

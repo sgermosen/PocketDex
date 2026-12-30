@@ -88,7 +88,6 @@ export const settings = {
     child: 'your child',
     /** Before the grown-up has answered. */
     locked: 'This page is for grown-ups.',
-    exact: 'For grown-ups: the exact words',
   },
 
   credits: {

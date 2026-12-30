@@ -201,10 +201,10 @@ printf %s "$new" > infra/secrets/production/db_password
 sh infra/deploy.sh
 ```
 
-**Log everybody out**, for example after a leak. Nothing is lost; everybody has to log in again, children with a new code from a grown-up.
+**Log everybody out**, for example after a leak. Nothing is lost; everybody has to log in again, children with a new code from a grown-up, colleagues in the console too.
 
 ```bash
-sh infra/stack.sh production exec -T db psql -U postgres -d mirabrilla -c 'DELETE FROM sessions'
+sh infra/stack.sh production exec -T db psql -U postgres -d mirabrilla -c 'DELETE FROM sessions; DELETE FROM staff_sessions'
 sh infra/deploy.sh          # also ends the lines that are open right now
 ```
 
