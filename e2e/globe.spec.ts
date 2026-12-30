@@ -98,10 +98,13 @@ test('says hello only to those who stand still', async ({ game }) => {
   await expect(game.text('Somebody is there')).toBeVisible();
   await game.picture('somebody', { also: ['small', 'tablet'] });
   const before = (await game.state()).player.light.current;
+  // chance decides who stands closest, and somebody rare costs more: the lantern gives what the button has said
+  const cost = Number(/\d+/.exec((await hello.getAttribute('aria-label'))!)![0]);
+  expect(cost).toBeGreaterThan(0);
   await hello.click();
   const { player } = await game.state();
   expect(player.encounter?.phase).toBe('feel');
-  expect(player.light.current).toBe(before - 1);
+  expect(player.light.current).toBe(before - cost);
 });
 
 test('opens a well and shows what came up', async ({ game }) => {

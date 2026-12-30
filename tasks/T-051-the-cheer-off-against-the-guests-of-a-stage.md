@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 02:28
 by: 2026-12-30-a
 needs: [T-021, T-054, T-055]
-files: [apps/mobile/src/features/match/index.ts (new), apps/mobile/src/features/match/MatchScreen.tsx (new), apps/mobile/src/features/match/TeamTable.tsx (new), apps/mobile/src/features/match/CheerTable.tsx (new), apps/mobile/src/features/match/ClosingRing.tsx (new), apps/mobile/src/features/match/PaperFan.tsx (new), apps/mobile/src/features/match/EndCard.tsx (new), apps/mobile/src/features/match/solo.ts (new), apps/mobile/src/features/match/beats.ts (new), apps/mobile/src/features/match/use-show.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/match.ts, packages/i18n/src/es/match.ts, apps/mobile/test/features/match.test.ts (new), e2e/match.spec.ts (new)]
+files: [apps/mobile/src/features/match/index.ts (new), apps/mobile/src/features/match/MatchScreen.tsx (new), apps/mobile/src/features/match/TeamTable.tsx (new), apps/mobile/src/features/match/CheerTable.tsx (new), apps/mobile/src/features/match/ClosingRing.tsx (new), apps/mobile/src/features/match/PaperFan.tsx (new), apps/mobile/src/features/match/EndCard.tsx (new), apps/mobile/src/features/match/solo.ts (new), apps/mobile/src/features/match/beats.ts (new), apps/mobile/src/features/match/use-show.ts (new), apps/mobile/src/features/match/Bloom.tsx (new), apps/mobile/src/features/match/words.ts (new), apps/mobile/src/stage/scenes/MatchScene.tsx, apps/mobile/src/stage/scenes/match-places.ts (new), apps/mobile/test/stage/match-places.test.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/match.ts, packages/i18n/src/es/match.ts, apps/mobile/test/features/match.test.ts (new), e2e/match.spec.ts (new)]
 verify: npx vitest run --project mobile features/match && npm run e2e -- match
 parts: [screens/match, texts/match]
 ---
@@ -97,11 +97,18 @@ uses the same table, ring and fan later, so keep them free of everything that is
 
 ## Where it stands
 **Works:** everything of the steps, reached by the postcard of a stage. `CheerOff.tsx` is the only file that knows the stores and that somebody plays alone. Prop-driven and ready for `coop`: `TeamTable`, `PlayTable` with `Plates`,
-`CheerTable` with `Toys`, `ClosingRing`, `PaperFan`, `SayLine`, `Duo` with `use-duo.ts` (the two rugs for phones without the 3D picture), `beats.ts`, `use-show.ts`. Unit tests cover `solo`, `beats` and `outcome`. Every test of
-`e2e/match.spec.ts` was green on its own (`-g`), and all pictures were looked at in both languages, small phone and tablet.
+`CheerTable` with `Toys` and `Bloom`, `ClosingRing`, `PaperFan`, `SayLine`, `Duo` with `use-duo.ts` (the two rugs for phones without the 3D picture), `beats.ts`, `words.ts`, `use-show.ts`.
 
-**Missing:** `npm run check` as a whole and `npm run e2e -- match` in one run, both by whoever closes this task. A second pair of eyes, and a real phone: how late the ring feels there (`lateMs` in `BALANCE.match.ring` is a guess),
-and a real screen reader. The browser cannot show that one, only the same way of playing with big buttons.
+**Looked at by 2026-12-30-a:** played as a child of four, a child of nine, a grandmother, a left-handed family without network with sixty friends, and on a slow phone. Repaired, each with a test:
+- A phone that wants less motion put the ring at its end at once, so every cheer and every hug was a soft one. The ring is a clock now and runs on every phone
+- A double touch, or drumming, stopped the ring at its beginning. A touch that is worth nothing yet is not counted any more
+- In the 3D picture the friends who wait stood outside of the left edge, and their rug was cut. Places and camera are in `match-places.ts`, and a test measures them on four sizes
+- Every cheer of a fitting friend said the same sentence, up to nine times. It is said once per guest and friend; then the cheer is praised, three lines in turn. A half moved guest begins to smile, waiting friends hop along, a good touch
+  throws stars, the last guest asks a question at the end
+- Whoever only listens heard nothing of the wind nor of the ribbons: `ear` in `beats.ts`. The voice of the app (`readAloud`) now reads what is said, the question above the chairs, the first ring and the last card
+- Two quick touches on Start began twice. On a low phone Wick's button and the names of the friends lay below the edge
 
-**Look at first:** in the 3D picture of a normal phone the friends who wait lie half outside the left edge (`apps/mobile/src/stage/scenes/MatchScene.tsx`, not a file of this task). Hands for other tests: with `holdTime` and
-`takeTime(game, 1)` beats and rings go on only as far as `pass` lets them, see `hold` and `hitRing` in the spec.
+**Missing:** `npm run check` as a whole: nobody of this computer may run it now, and `rules.test.ts` is red because of two other tasks (`festival/Headline.tsx` takes `Text`, `wardrobe/WardrobeScreen.tsx` the time of the phone). All parts of
+it that belong to this task are green. Then close this task. On a real phone (T-005): how late the ring feels (`lateMs` in `BALANCE.match.ring` is a guess), and a real screen reader, which the browser cannot show.
+
+**For other tests:** with `holdTime` and `takeTime(game, 1)` beats and rings go on only as far as `pass` lets them, see `hold` and `hitRing` in the spec.
