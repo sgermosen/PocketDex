@@ -22,9 +22,9 @@ test.describe.configure({ mode: 'parallel' });
 const SHOTS = join(root, '.shots/everybody');
 /** -g with the name of a screen finds everybody by these marks, and `wanted` then goes only there. */
 const everyScreen = { tag: ALL_SCREENS.map((id) => `@${id}`) };
-function wanted({ title, config }: TestInfo): ScreenId[] {
-  const asked = [config.grep].flat();
-  return ALL_SCREENS.filter((id) => asked.some((one) => new RegExp(one.source, one.flags).test(`${title} @${id}`)));
+function wanted({ title }: TestInfo): ScreenId[] {
+  const asked = new RegExp(process.env.E2E_ASKED ?? '');
+  return ALL_SCREENS.filter((id) => asked.test(`${title} @${id}`));
 }
 const speak = (game: Game, locale: 'en' | 'es') =>
   game.do((g, tongue) => g.stores.device.getState().change({ locale: tongue }), locale);
@@ -291,6 +291,11 @@ test('a phone that is folded while they play', everyScreen, async ({ game }) => 
       const written = await front(game)
         .locator('input')
         .evaluateAll((all) => all.map((one) => (one as HTMLInputElement).value));
+      // a browser holds the place by itself, a phone does not
+      await front(game).evaluate((layer) => {
+        for (const one of layer.querySelectorAll<HTMLElement>('*'))
+          if (['auto', 'scroll'].includes(getComputedStyle(one).overflowY)) one.style.overflowAnchor = 'none';
+      });
       const place = await scrollTo(game, 0.6);
       // the finger is gone before anybody folds: in the same picture the app would never hear of the way
       await game.page.waitForTimeout(250);

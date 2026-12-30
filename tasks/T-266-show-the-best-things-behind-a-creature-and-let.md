@@ -40,6 +40,7 @@ the game shows the same thing twice side by side and hides others, makes some of
 5. The "after", side by side
 
 ## Easy to get wrong
+- [T-280](T-280-put-the-world-of-the-globe-beside-the-path.md) changes `props.ts` as well, but only for the invented meadow of the first walk, and the ground of Cozy Hollow. If it is done, read it first: groups beside a real street can use the same function
 - Every phone of a family must have the same things at the same places of a globe, and the places must not depend on the size of the screen. A change of `props.ts` moves things once: that is fine, nobody owns them
 - Things on water are left out of an encounter on purpose
 - The creature is the star. Nothing behind it may be brighter, or touch the outline of its head

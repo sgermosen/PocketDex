@@ -38,6 +38,22 @@ test('big buttons: one touch for each thumb is enough', async ({ game }) => {
   await expect(game.text(/I’m awake/)).toBeVisible({ timeout: 6_000 });
 });
 
+test.describe('with a mouse', () => {
+  test.use({ hasTouch: false });
+  test('one click puts a thumb down, the next one lifts it', async ({ game }) => {
+    await game.open({ age: 'little' });
+    await game.do((g) => g.nav.push('handshake'));
+    const [big, little] = BOTH.map((name) => game.control(name));
+    await big!.click();
+    await expect(big!).toBeChecked();
+    await big!.click();
+    await expect(big!).not.toBeChecked();
+    await big!.click();
+    await little!.click();
+    await expect(game.text(/I’m awake/)).toBeVisible({ timeout: 6_000 });
+  });
+});
+
 test('older ones may walk alone', async ({ game }) => {
   await game.open({ age: 'tween' });
   await game.do((g) => g.nav.push('handshake'));

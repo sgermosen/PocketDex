@@ -55,7 +55,7 @@ export function createClock(
   function now(): number {
     const time = phone.now() + wrongBy;
     if (latest && time >= latest) fallBehind(0);
-    else if (false as boolean) fallBehind(latest - time);
+    else if (time + behind < latest - A_MOMENT) fallBehind(latest - time);
     return time + behind;
   }
   return {

@@ -94,3 +94,6 @@ on the kitchen table, with the real streets in it. That is the picture a child s
 
 **Only a real phone can prove (T-005):** the camera in the picture, whether 1 mm streets flicker on the table, how smooth the globe grows on a slow phone, how soon a table is told from the carpet, how the snow looks with all its flakes (the browser shows ten at once, by calculation a phone shows about a hundred: `SNOW` in `recipes.ts`).
 Looked up, so no question any more: `takeScreenshot(name, false)` asks for no permission, and the engine prints its mark only for scenes of its own cloud.
+
+**Seen from outside** (2026-12-30-a, 10:19 UTC), from the pictures `encounter-true-colours`, `true-colours-come` and `encounter-card` in `.shots/room`. The true size of the friend is right and somebody can come closer, but **the great moment gets lost in the room**: the friend is about a seventh of the picture tall, when Wick says that it shines no light can be seen,
+and then the card covers it up to the hat. The light grows with the height of the creature (`height` in the room scene). Three ideas: in the room the light has a smallest size of its own, about a metre across and independent of the creature; it comes two hops closer before it happens; the card stays in the lower third until somebody touches it.

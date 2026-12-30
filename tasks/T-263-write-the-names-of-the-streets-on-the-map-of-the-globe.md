@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 09:23
 by: 2026-12-30-a
 needs: [T-071]
-files: [packages/core/src/api.ts, apps/server/src/atlas/osm/names.ts (new), apps/server/src/atlas/osm/sort.ts, apps/server/src/atlas/osm/convert.ts, apps/server/src/atlas/osm/limits.ts, apps/server/src/atlas/cache.ts, apps/server/src/atlas/index.ts, apps/server/src/atlas/synthetic/town.ts, apps/server/test/adapters/atlas-osm.test.ts, apps/server/test/adapters/atlas-limits.test.ts, apps/mobile/src/features/place-globe/cells.ts, apps/mobile/src/features/place-globe/names.ts (new), apps/mobile/src/features/place-globe/painter.ts, apps/mobile/test/features/place-globe.test.ts]
+files: [packages/core/src/api.ts, apps/server/src/atlas/osm/names.ts (new), apps/server/src/atlas/osm/sort.ts, apps/server/src/atlas/osm/convert.ts, apps/server/src/atlas/osm/limits.ts, apps/server/src/atlas/cache.ts, apps/server/src/atlas/index.ts, apps/server/src/atlas/synthetic/town.ts, apps/server/test/adapters/atlas-osm.test.ts, apps/server/test/adapters/atlas-limits.test.ts, apps/mobile/src/features/place-globe/cells.ts, apps/mobile/src/features/place-globe/names.ts (new), apps/mobile/src/features/place-globe/letters.ts (new), apps/mobile/src/features/place-globe/painter.ts, apps/mobile/src/features/place-globe/use-streets.ts, apps/mobile/src/features/place-globe/MapView.tsx, apps/server/src/atlas/osm/rules.ts, apps/server/src/atlas/synthetic/names.ts (new), apps/server/src/atlas/synthetic/lattice.ts, apps/server/test/adapters/atlas-town.test.ts, apps/server/test/adapters/atlas-service.test.ts, e2e/place-globe-names.spec.ts (new), apps/mobile/test/features/place-globe.test.ts]
 verify: npx vitest run --project server adapters/atlas && npx vitest run --project mobile features/place-globe && npm run e2e -- place-globe
 parts: []
 ---
@@ -57,7 +57,8 @@ right-angled blocks every street looks like the next one. With names the place i
 - **App.** `names.ts` chooses, `letters.ts` reads Nunito and knows how wide a letter is, `painter.ts` paints the words last. They grow with the letters of the phone up to 1.45 times. Quiet streets have names from 0.085 points per metre on and not from 0.12: on a phone of 320 points that is just the usual globe of 800 m.
 - **Tests.** `atlas-osm`, `atlas-limits`, `atlas-town`, `place-globe.test.ts`, and `e2e/place-globe-names.spec.ts`: it compares the picture of the map with names, without them and with names that nobody can draw (Greek, Arabic, Japanese, frogs, 100,000 letters, a line break), and looks for every name in what the phone sends, logs and
   keeps in its state.
-- **Measured** with the painter of the app and 3,600 names in one square, in Node without a graphics card: 10 to 50 ms more for a picture on a phone, 30 to 105 ms on a tablet at three pixels per point (a tablet has two). It is painted in slices, so nothing stops meanwhile.
+- **Measured** with the painter of the app, in Node without a graphics card, on a busy computer (medians of 15): with 3,007 names in one square 9 to 48 ms more for a picture on a phone (three pixels per point) and 36 to 92 ms on a tablet (two), for globes of 800 m to 2 km. The worst case, 3,612 names on a tablet at 800 m or 1 km, came
+  to 86 and 103 ms. It is painted in slices, so nothing stops meanwhile. Nobody has measured it on a real phone.
 - **The credit** below the map stays: the same licence covers the names. The kept squares on the phone have the names as well (`DATA_MAP.md`): without them the map would be mute when somebody opens it again.
 
 **Look at first:** the pictures of `place-globe-names`, and a real town as soon as somebody has a map service (T-213): all words so far come from the invented one. Nobody who does not know the project has looked for an address yet (step 5).

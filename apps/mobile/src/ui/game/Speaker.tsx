@@ -5,6 +5,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { uiServices } from '../bridge.ts';
 import { CAST_COLOURS } from '../icons/cast.ts';
 import type { Face } from '../icons/expression.ts';
+import { useRoom } from '../surfaces/room.ts';
 import { useCrowded } from '../text/crowded.ts';
 import { useText } from '../text/useText.ts';
 import { Words } from '../text/Words.tsx';
@@ -57,14 +58,15 @@ export function Speaker({
   const name = cast ? t(`common.cast.${cast}`) : (species?.name ?? '');
   const tint = cast ? CAST_COLOURS[cast] : (species?.tint[0] ?? colours.wood);
 
+  const { inFront } = useRoom();
   const stop = useRef<(() => void) | null>(null);
   const read = (): void => {
     const over = (): void => setSpeaking(false);
     setSpeaking(true);
     stop.current = say({ text, who, language, onDone: over, onStopped: over });
   };
-  const latest = useRef({ read, readAloud });
-  latest.current = { read, readAloud };
+  const latest = useRef({ read, readAloud, inFront });
+  latest.current = { read, readAloud, inFront };
   const line = `${who}: ${text}`;
   const said = useRef('');
   useEffect(() => {
@@ -76,6 +78,8 @@ export function Speaker({
     // a screen that wakes up again has said it already
     if (said.current === line) return;
     said.current = line;
+    // whoever stands below a sheet does not talk into it, for example when the language changes there
+    if (latest.current.inFront?.() === false) return;
     if (latest.current.readAloud) return latest.current.read();
     if (who === 'wick' || who === 'rushling')
       uiServices()?.audio.play('wick-talks', { rate: who === 'wick' ? 1 : 1.35, volume: 0.6 });

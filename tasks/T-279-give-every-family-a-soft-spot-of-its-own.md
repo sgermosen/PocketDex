@@ -7,16 +7,61 @@ size: L
 area: content
 status: open
 needs: []
-files: []
-verify: npm run check
+files: [packages/core/src/chart.ts, packages/core/src/content-types.ts, packages/core/src/rules/encounters.ts, packages/core/test/chart.test.ts, packages/core/test/encounters.test.ts, packages/content/src/define.ts, packages/content/src/translate.ts, packages/content/src/validate.ts, packages/content/src/realms/cozy-hollow.ts, packages/content/src/es/cozy-hollow.ts, apps/mobile/src/features/encounter/beats.ts, apps/mobile/src/features/encounter/wick.ts, apps/mobile/src/features/album/SpeciesScreen.tsx, apps/admin/src/pages/content/creature.tsx, docs/GAME_DESIGN.md, docs/guides/ADD_A_CREATURE.md]
+verify: npx vitest run --project core chart encounters && npm run content:check && npm run simulate
 parts: []
 ---
 
 ## Goal
-Somebody is writing this task right now.
+What a Brumigo needs depends only on its element today, so all eleven cozy friends of the first globe want the same two charms for the same two reasons. And whoever has won the first form of a family there knows everything about the other two.
+After this task every family has one soft spot that is its own, with a reason that only fits this family, and in Cozy Hollow, the globe that everybody sees first, a later form is met in another way than the first one.
+
+## What is there already
+- `packages/core/src/chart.ts`: `SOFT_SPOTS` (two per element, each with a reason), `GRUMBLES`, `charmEffect`, `charmMultiplier`, `softSpotsOf`
+- What makes a meeting different today: feeling (`mood`, it also chooses the mini-game), ribbon (`seal`), element, and the favourite treat (45 instead of 15 Mist). Together 307 combinations for 368 creatures (counted on 30 December). That part is fine and stays
+- `packages/content/src/define.ts`: a form may already have its own `mood`, `seal`, `treat`, `ring`, `daypart`. The other globes use it: only 0 to 7 of their families are the same in every form. **In Cozy Hollow all 13 families that glow up are**
+- Who asks the chart about a **meeting**: `rules/encounters.ts` (`offerCharms`, `purifyRound`, also for the buddy), `features/encounter/beats.ts` (`helpFor`), `features/encounter/wick.ts` (cases `soothe` and `answer`, texts `common.because.<element>.first|second`), `features/album/SpeciesScreen.tsx`,
+  `apps/admin/src/pages/content/creature.tsx`, `tools/album-page/build.ts`, `apps/mobile/src/debug/controls.ts`, `apps/server/src/cli/demo-player.ts`, `packages/content/test/family/model-outing.ts`, `packages/core/test/support/play.ts`, `e2e/support/family.ts`
+- Who asks it about a **Cheer-Off**: `match.ts` and `features/match/`. They stay as they are
 
 ## Steps
-1. Concrete steps with file names.
+1. **The rule.** `softSpot?: { needs: ElementId; because: string }` in `Species` (`content-types.ts`) and in `FamilyTraits` (one per family, all forms have it). It comes **in addition** to the two of the element: what a child has learned from the chart stays true everywhere. In `chart.ts` two small functions,
+   for example `softSpotsFor(species)` and `effectOn(charm, species)`; without an own soft spot they say what the chart says. In a Cheer-Off only the element counts.
+2. **The charms on the table** (`offerCharms`). One soft spot is always there, now one of three, and the other places are filled with charms that are none, exactly as today. So the chance to find one does not change. Whoever sees more than three charms always finds the own one. Tests: with and without own soft spot, every helper.
+3. **`validate.ts`**: `needs` is not the element itself, not its grumble and not one of its two soft spots; the reason keeps the limit of a story line. `translate.ts`: `because?` for the creature texts, the first form of a family carries it. A missing one is a warning for now.
+4. **Everybody who shows it.** `helpFor` prefers the own soft spot when it is on the table, Wick says its reason, the page in the album and the console show it as a third one. These sentences come with the content and not from `packages/i18n`.
+5. **Twenty sentences** for the twenty families of Cozy Hollow, in English and Spanish, as short and concrete as those in `chart.ts`, and about this family only. Ideas: flaplet breeze (*A pancake only turns when it flies.*), undabed shine (*One night light, and it is only dust down there.*),
+   lampkin zap, blockle pebble (*A tower wants firm ground.*), plumpo breeze (feathers want to fly), mallowink cozy (two hands around the cup).
+6. **The later forms of Cozy Hollow.** First forms stay as they are, because the welcome is built on them. The feeling has to fit what the creature does (`mischief`), later ones may have harder ribbons. A proposal, better it where you know better:
+
+   | Form | Feeling, ribbon | Form | Feeling, ribbon |
+   |---|---|---|---|
+   | blanketeer | grumpy, zigzag | cushtellan | silly, heart |
+   | sockrates | curious, spiral | pairadise | silly, infinity |
+   | cocoamoo | gloomy, heart | cocoamoose | scared, zigzag |
+   | duvetta | grumpy, moon | grandoze | sleepy, spiral |
+   | creakle | curious, triangle | boogentle | shy, moon |
+   | flipjack | silly, spiral | stackaroo | jumpy, zigzag |
+   | pillowallop | silly, moon | plumpion | curious, star |
+   | sewprise | curious, drop | jigsawyer | curious, triangle |
+   | lampadour | shy, star | ouchitect | curious, triangle |
+   | bedgehog | grumpy, triangle | midnibble | curious, moon |
+
+7. `docs/GAME_DESIGN.md` (*Twelve elements*) and `docs/guides/ADD_A_CREATURE.md` say it.
+8. **Make one task for each of the other seven globes and one for the festivals** (`npm run tasks -- new "Write the own soft spots of Backyard Wilds" --phase 2 --tier haiku --size S --area content`): only sentences and one element per family, with your Cozy Hollow as the example to copy. When all are done, the warning of step 3 becomes an error.
+
+## Easy to get wrong
+- **The feeling is baked into the model** (its `misted` clip). After step 6 run `npm run assets`, it builds only what has changed. T-233 builds every model again: be earlier than its last step, or tell it
+- Tests know some of these forms by name: sockrates, duvetta, grandoze, pillowallop, bedgehog, cocoamoo, jigsawyer, cushtellan, blanketeer (`e2e/`, `apps/mobile/test`, `packages/creature-factory/test`). `grep` for each one. A test that wants "somebody sleepy" gets another creature, never a weaker sentence
+- A meeting that was begun before the update has other faces on its table. It must still be possible to finish it
+- App and server work out the same meeting: look at `apps/mobile/test/two-versions.test.ts` for what happens when one of them is older
+- At least two creatures of every feeling per globe (`content:check` warns)
+- No reason may shame anybody or use fear. The voice stands in `docs/STORY_BIBLE.md`, the one for Spanish at the top of `packages/content/src/es/cozy-hollow.ts`
 
 ## Done when
-- [ ] Things that can be checked.
+- [ ] Each of the 20 families of Cozy Hollow has a soft spot that no other family there explains the same way, in both languages
+- [ ] In Cozy Hollow no later form has the same feeling and the same ribbon as the form before it
+- [ ] The own soft spot doubles in a meeting and changes nothing in a Cheer-Off; both are tested
+- [ ] `npm run simulate` meets all targets without a change in `balance.ts`
+- [ ] `npm run e2e -- encounter` is green, and the picture of the answer with the own reason was looked at
+- [ ] The tasks for the other globes and the festivals exist

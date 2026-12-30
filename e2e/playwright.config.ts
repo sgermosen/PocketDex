@@ -12,6 +12,10 @@ import { folders, urls } from './support/ports.mjs';
 
 const ci = !!process.env.CI;
 
+// a test does not learn what -g has asked for, but it inherits the environment (everybody.spec.ts plays only these screens)
+const at = process.argv.findIndex((word) => /^(-g|--grep)(=|$)/.test(word));
+if (at > 0) process.env.E2E_ASKED = process.argv[at]!.split('=')[1] ?? process.argv[at + 1];
+
 export default defineConfig({
   testDir: '.',
   testMatch: '*.spec.ts',

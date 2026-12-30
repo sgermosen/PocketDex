@@ -1,6 +1,6 @@
 import type { ComponentRef } from 'react';
 import { useEffect, useRef } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedStyle,
@@ -17,6 +17,9 @@ import { colours } from '../theme/colours.ts';
 import { glide } from '../theme/motion.ts';
 import { useTheme } from '../theme/theme.tsx';
 import { SHADOW } from '../theme/tokens.ts';
+
+/** One mouse cannot hold two places. */
+const MOUSE = Platform.OS === 'web' && globalThis.navigator?.maxTouchPoints === 0;
 
 export interface ThumbPadProps {
   label: string;
@@ -122,7 +125,7 @@ export function ThumbPad({ label, size, held, onHold, onPlace, toggles, turn, te
   const place = { width: size, height: size };
   return (
     <View style={styles.column}>
-      {toggles ? (
+      {toggles || MOUSE ? (
         <Pressable
           ref={box}
           style={place}
