@@ -99,6 +99,7 @@ both files with exactly this interface. T-033 and T-030 may need them before the
 ## Seen on GitHub
 Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else needs the machine: seven games are green, also the pictures with a negative size are gone. Still red: "a game waits while something else lies over it" (`e2e/games.spec.ts:110`): "Rest a finger here" is never found (`e2e/support/games.ts:87`), four and a
 half minutes.
+Repaired: the test laid the settings over the game, and that screen (T-073) does not exist yet, so its "back" closed the game itself. It takes a page of the gallery now and looks whether the game is really covered.
 
 ## Where it stands
 **Works:** all eight games can be played for real (`src/games/SoothingGame.tsx`, table `GAMES`), each of them with gestures and with big buttons. Rules in `models/` with their numbers in `numbers.ts`; layouts that a test can
@@ -110,7 +111,7 @@ All eight were looked at on 320, 390 and 820 points, normal, big and calm, in bo
 
 **Missing:** the last full run of `e2e/games.spec.ts` with a look at every picture, then `npm run check`.
 
-**Next step:** `npm run e2e -- games`, look at `.shots/games/`, repair what is not beautiful. `e2e/zz-games-look.spec.ts` was only for pictures while the games were built: delete it.
+**Next step:** `npm run e2e -- games`, look at `.shots/games/`, repair what is not beautiful.
 
 ### Decisions
 - **One clock for the picture and for the rules.** It runs on the UI thread, counts frames of at most 100 ms and tells the same milliseconds to the model. What moves is drawn as a function of this clock

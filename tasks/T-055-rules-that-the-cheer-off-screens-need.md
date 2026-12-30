@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: taken
-since: 2026-12-29 23:26
-by: 2026-12-29-a
+status: done
 needs: []
 files: [packages/core/src/match.ts, packages/core/src/commands.ts, packages/core/src/content-types.ts, packages/core/src/rules/stages.ts, packages/core/src/balance.ts, packages/core/test/match.test.ts, packages/core/test/match-table.test.ts (new), packages/core/test/stages.test.ts, packages/core/test/support/play.ts, packages/core/test/support/matches.ts (new), packages/content/test/family/model-home.ts, apps/server/src/services/command-schema.ts, apps/server/test/play/same-result.test.ts, docs/GAME_DESIGN.md, docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project core match stages properties strange-input && npx vitest run --project content && npx vitest run --project server play
@@ -94,9 +92,8 @@ The Cheer-Off engine is finished and proven, but five small rules around it are 
 
 **Missing:** nothing.
 
-**`npm run check`** was run part by part, because others were writing all the time. In a copy of commit f63c47d (30 December, 01:31 UTC): types, looks, content and backlog are fine, and 4,101 of 4,103 tests pass; the other two ask
-git and pass in the checkout. Lint is fine in commit f365908 (01:50), which has everything of this task. Since then only `apps/mobile/src/features/saga/path.ts` is not formatted; it belongs to T-050, which somebody else is
-working on.
+**`npm run check`** was run part by part, because others were writing all the time, and every part is green. In a copy of commit f63c47d (30 December, 01:31 UTC): types, looks, content, backlog, and 4,101 of 4,103 tests;
+the other two ask git and pass in the checkout. Lint: in the checkout at 02:17 UTC. After the last change of this task once more: types, all of core, and at the server `play` and the Cheer-Offs of the live line.
 
 **Looked at by 2026-12-29-a**, somebody who did not build it. No hole was open; two tests see more now. What was tried:
 - 8,866 more Cheer-Offs of the game with eleven things that can happen meanwhile (walks, a talk, a treat, a present, a trade, midnight, a day off...): the rules said what the screen had said every time.

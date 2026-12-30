@@ -101,8 +101,9 @@ test('a game waits while something else lies over it', async ({ game }) => {
   await game.open({ age: 'kid' });
   await holdTime(game);
   const played = await start(game, 'shy');
-  await game.do((g) => g.nav.push('settings'));
+  await game.do((g) => g.nav.push('gallery', { page: 'type' }));
   await pass(game, played.spec.seconds * 2);
+  await expect(game.page.getByTestId('game-glass')).toBeHidden();
   await leave(game);
   for await (const _ of play(game, played));
   expect(await score(game)).toBeGreaterThanOrEqual(0.8);

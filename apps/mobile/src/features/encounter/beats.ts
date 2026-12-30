@@ -103,7 +103,7 @@ export function next(scene: Scene, step: Step): Scene {
     case 'charm':
       return beat === 'soothe' && !charm && e.charms.includes(step.id) ? { ...scene, charm: step.id } : scene;
     case 'play':
-      // a game that somebody has interrupted begins again, the Mist does not come back for it
+      // some games take a little back, for example when a heart cools down. The Mist does not come back for it
       return beat === 'game' ? { ...scene, played: Math.max(scene.played, Math.min(1, step.share) * PLAYED) } : scene;
     case 'soothed':
       return beat === 'game' ? soothed(scene, step.events, step.now) : scene;

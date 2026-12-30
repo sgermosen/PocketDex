@@ -208,7 +208,10 @@ describe('in the very second in which the 14 days are over', () => {
     world.clock.advance(14 * DAY - HOUR / 2);
     const choose = await passwordLink(saved);
     world.clock.advance(HOUR / 2);
-    meanwhile = { after: 'LIMIT 200', go: async () => expect(await choose()).toMatchObject({ status: 200 }) };
+    meanwhile = {
+      after: 'a.verify_sent_at <= $1 LIMIT',
+      go: async () => expect(await choose()).toMatchObject({ status: 200 }),
+    };
     expect(await job()).toMatch(/^1 families and 0 single accounts forgotten/);
     expect(meanwhile).toBeNull();
     expect(await account(saved)).toMatchObject({ verified_at: world.clock.now() });

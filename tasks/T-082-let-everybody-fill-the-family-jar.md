@@ -6,7 +6,7 @@ tier: sonnet
 size: M
 area: server
 status: taken
-since: 2026-12-30 01:14
+since: 2026-12-30 02:22
 by: 2026-12-29-a
 needs: []
 files: [packages/core/src/family-quest.ts, packages/core/src/balance.ts, packages/core/test/quests.test.ts, apps/server/src/services/family-news.ts (new), apps/server/src/services/index.ts, apps/server/src/services/sync.ts, apps/server/src/services/import.ts, apps/server/src/services/families.ts, apps/server/src/services/accounts.ts, apps/server/src/services/farewell.ts, apps/server/src/services/live.ts, apps/server/src/routes/family.ts, apps/server/test/family-jar.test.ts (new), apps/server/README.md, docs/UX_BLUEPRINT.md]

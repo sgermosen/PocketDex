@@ -1,7 +1,7 @@
 import type { ElementId, Encounter, ItemId, Species } from '@game/core';
 import { BALANCE, miniGameFor } from '@game/core';
 import type { MusicId } from '@game/sound-factory/ids';
-import { useCallback, useEffect, useState } from 'react';
+import { Activity, useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { StageCue, StageScene } from '../../contracts/stage.ts';
 import { SoothingGame } from '../../games/index.ts';
@@ -10,13 +10,14 @@ import { CharmTable, FeelingQuestion, Middle, Painted, RibbonBoard, usePainted }
 import { nav, useAwake, useInFront, useMusic } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { OnStage, useStageApi, useStageMissing } from '../../stage/index.ts';
-import { useGame } from '../../state/index.ts';
+import { useGame, useWorld } from '../../state/index.ts';
 import { Button, GrownUpLine, IconButton, Speaker, useText, useTheme } from '../../ui/index.ts';
 import { Answer } from './Answer.tsx';
 import { canWait, helpFor, mistShown } from './beats.ts';
 import { Colours } from './Colours.tsx';
 import { FriendCard } from './FriendCard.tsx';
 import { pauseOf } from './pace.ts';
+import { StandStill } from './StandStill.tsx';
 import { TopRow } from './TopRow.tsx';
 import { Treats } from './Treats.tsx';
 import { useFriendTouch } from './use-friend-touch.ts';
@@ -48,8 +49,10 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
   const mist = mistShown(scene);
 
   const asking = useLater(canWait(beat), over);
-  /** While something lies over the picture nobody misses a beat. */
-  const runs = inFront && !asking;
+  const walksOn = useWorld((w) => !w.calm) && canWait(beat);
+  /** Nobody misses a beat while a question is open, or while feet and eyes are needed for the way. */
+  const waits = asking || walksOn;
+  const runs = inFront && !waits;
   const { help, more } = useHelp(helper, e.round, runs && beat === 'soothe' && !scene.charm);
   const says = wickSays(scene, species, { helper, helped: help > 0, aloud: readAloud }, t);
   const soft = helpFor(species.element, e.charms);
@@ -81,7 +84,9 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
     realm,
     ...(scene.charm ? { charm: scene.charm } : {}),
   };
-  const footer = says ? (
+  const footer = walksOn ? (
+    <StandStill />
+  ) : says ? (
     <>
       {beat === 'answer' && scene.answer ? <Answer round={scene.answer.round} treat={scene.treat} /> : null}
       {beat === 'walk' && scene.trail > 0 ? <Way species={species} /> : null}
@@ -144,7 +149,7 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
           )
         }
         side={
-          beat === 'soothe' && soft && !scene.charm && help < 2 ? (
+          beat === 'soothe' && soft && !scene.charm && help < 2 && !walksOn ? (
             <IconButton icon="hint" label={t('encounter.soothe.help')} onPress={more} testID="encounter-help" />
           ) : null
         }
@@ -152,7 +157,7 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
         testID={`beat-${beat}`}
       >
         <Middle onRoom={setRoom} />
-        {beat === 'meet' || beat === 'answer' ? (
+        {(beat === 'meet' || beat === 'answer') && !walksOn ? (
           <Pressable
             style={StyleSheet.absoluteFill}
             onPress={go}
@@ -161,7 +166,7 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
             testID="encounter-on"
           />
         ) : null}
-        {touchable ? (
+        {touchable && !walksOn ? (
           <Pressable
             style={styles.friend}
             // the stage knows better where its friend is, and a finger may turn the picture there
@@ -172,24 +177,27 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
             testID="encounter-friend"
           />
         ) : null}
-        {beat === 'game' && runs ? (
-          <SoothingGame
-            key={e.round}
-            spec={miniGameFor(species.mood, helper, species.rarity)}
-            creature={e.id}
-            tint={species.tint}
-            onProgress={(share) => step({ step: 'play', share })}
-            onDone={soothe}
-          />
-        ) : null}
-        {beat === 'ribbon' || beat === 'colours' ? (
-          <RibbonBoard
-            seal={species.seal}
-            tint={species.tint}
-            tolerance={BALANCE.purify.helper[helper].tolerance}
-            onDone={({ quality, duet }) => seal(quality, duet)}
-          />
-        ) : null}
+        {/* half a game and half a ribbon are still there afterwards */}
+        <Activity mode={waits ? 'hidden' : 'visible'}>
+          {beat === 'game' ? (
+            <SoothingGame
+              key={e.round}
+              spec={miniGameFor(species.mood, helper, species.rarity)}
+              creature={e.id}
+              tint={species.tint}
+              onProgress={(share) => step({ step: 'play', share })}
+              onDone={soothe}
+            />
+          ) : null}
+          {beat === 'ribbon' || beat === 'colours' ? (
+            <RibbonBoard
+              seal={species.seal}
+              tint={species.tint}
+              tolerance={BALANCE.purify.helper[helper].tolerance}
+              onDone={({ quality, duet }) => seal(quality, duet)}
+            />
+          ) : null}
+        </Activity>
         {beat === 'colours' && scene.friend ? (
           <Colours species={species} friend={scene.friend} creature={e.id} music={music} cue={cue} onEnd={go} />
         ) : null}

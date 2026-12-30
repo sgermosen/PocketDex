@@ -28,14 +28,15 @@ test('somebody beside a well: one thing while they walk, both when they stand, a
     g.well();
   });
   await onlyWhoWasCalled(game);
-  await game.do((g) => g.walk(20, 45));
+  // the walk goes on while the pictures are taken
+  await game.do((g) => void g.walk(25, 45, { live: true }));
 
   const well = game.control('Open the well');
   await expect(game.text(/First we stand still/)).toBeVisible();
   await expect(well).toBeHidden();
   await game.picture('walks');
 
-  await expect(well).toBeVisible({ timeout: 20_000 });
+  await expect(well).toBeVisible({ timeout: 40_000 });
   await expect(game.text('right beside you')).toBeVisible();
   await game.picture('stands', { also: ['phone', 'tablet'] });
 

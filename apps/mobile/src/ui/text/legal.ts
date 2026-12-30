@@ -88,7 +88,7 @@ const NARROW = new Set('.,:;!¡\'’"()[]-/ijlrtfIí');
 const WIDE = new Set('mwMW@');
 const widthOf = (word: string): number =>
   sum([...word].map((letter) => (NARROW.has(letter) ? 5.2 : WIDE.has(letter) ? 14.8 : 9.7)));
-/** An address may break, because its button names it again. */
+/** An address may break where there is no room for it, because its button names it again. */
 const ADDRESS = /[@/]|\w\.\w/;
 const PART_OF_ADDRESS = 100;
 
@@ -101,10 +101,10 @@ export const isWide = (width: number, letters = 1): boolean => width / letters >
 const columnsOf = (table: LegalTable): string[][] =>
   (table.rows[0] ?? []).map((_, i) => [table.head[i] ?? [], ...table.rows.map((row) => row[i] ?? [])].map(plain));
 /** The least that every column needs: room for its longest word. */
-const needsOf = (table: LegalTable): number[] =>
+const needsOf = (table: LegalTable, address = PART_OF_ADDRESS): number[] =>
   columnsOf(table).map((cells) => {
     const words = cells.flatMap((cell) => cell.split(/\s+/));
-    return AIR + Math.max(...words.map((word) => Math.min(widthOf(word), ADDRESS.test(word) ? PART_OF_ADDRESS : 999)));
+    return AIR + Math.max(...words.map((word) => (ADDRESS.test(word) ? Math.min(widthOf(word), address) : widthOf(word))));
   });
 
 /**
@@ -130,7 +130,8 @@ export const hasTitles = (table: LegalTable): boolean =>
 
 /** How much of the room each column gets, together 1: what it needs, and the rest where most is written. */
 export function sharesOf(table: LegalTable, room: number): number[] {
-  const needs = needsOf(table);
+  const whole = needsOf(table, Number.POSITIVE_INFINITY);
+  const needs = sum(whole) <= room ? whole : needsOf(table);
   const wish = columnsOf(table).map((cells) => Math.sqrt(sum(cells.map((cell) => cell.length))));
   const rest = Math.max(0, room - sum(needs));
   const widths = needs.map((one, i) => one + (rest * wish[i]!) / sum(wish));

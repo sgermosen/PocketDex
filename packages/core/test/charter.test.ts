@@ -28,10 +28,10 @@ function fieldsOf(value: unknown, found = new Set<string>()): Set<string> {
   return found;
 }
 
-/** Somebody in the middle of everything, so that hardly a field of the state is empty. bought = offers of the family store. */
-function rich(bought: string[] = []): Play {
+/** Somebody in the middle of everything, so that hardly a field of the state is empty. before = what happens before the walk. */
+function rich(before?: (p: Play) => void): Play {
   const p = new Play({ now: '2026-12-24T10:00:00Z' }).has('chime').has('blanket').has('seed-small');
-  for (const offer of bought) p.run({ type: 'sys.purchase', offer, orderId: offer });
+  before?.(p);
   // with a full lantern nobody would see how much Light the way brings
   p.set((s) => void (s.light.current = 0)).outside(true);
   p.run({ type: 'item.use', item: 'chime' });
@@ -137,16 +137,21 @@ describe('E1 and E2: no luck where it matters, and money never buys strength', (
         price.currency === 'real' && grants.every(({ type }) => type === 'cosmetic' || type === 'pass'),
     );
     expect(lasting.map(({ id }) => id)).toEqual(['gold', 'pass']);
-    const walked = (bought: string[]): PlayerState => {
-      const p = rich(bought);
+    const walked = (offers: typeof lasting): PlayerState => {
+      const p = rich((shopper) => {
+        for (const { id } of offers) shopper.run({ type: 'sys.purchase', offer: id, orderId: id });
+        for (const { id, slot } of toy.cosmetics)
+          if (shopper.state.wardrobe.owned.includes(id)) shopper.run({ type: 'wardrobe.equip', slot, id });
+      });
       p.soothe();
       p.run({ type: 'outing.end' });
       // still room in the lantern, so the Light of both can be compared
       expect(p.state.light.current).toBeLessThan(lightCap(new Play().state, p.now));
       return p.state;
     };
-    const { seq, passUntil, wardrobe, flags } = walked([]);
-    expect({ ...walked(lasting.map(({ id }) => id)), seq, passUntil, wardrobe, flags }).toEqual(walked([]));
+    const nothing = walked([]);
+    const { seq, passUntil, wardrobe, flags } = nothing;
+    expect({ ...walked(lasting), seq, passUntil, wardrobe, flags }).toEqual(nothing);
   });
 
   it('two shortcuts a day are the end, whatever is in the bag', () => {

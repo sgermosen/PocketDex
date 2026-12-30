@@ -298,13 +298,15 @@ test('goes on where it was after the game was closed', async ({ game }) => {
   await expect(part(game, 'encounter-card')).toBeVisible({ timeout: 20_000 });
 });
 
+/** The round ribbon of Fortling, or a part of it: 0 = above, 1 = once around. */
+const circle = (from: number, to: number) =>
+  Array.from({ length: 41 }, (_, i) => from + ((to - from) * i) / 40).map((turn) => ({
+    x: 0.5 + 0.42 * Math.sin(turn * Math.PI * 2),
+    y: 0.5 - 0.42 * Math.cos(turn * Math.PI * 2),
+  }));
+
 test('a ribbon may be shaky, unfinished and begun again: the third one is always good', async ({ game }) => {
   await meetAt(game, 'ribbon', { who: 'fortling' });
-  const circle = (from: number, to: number) =>
-    Array.from({ length: 41 }, (_, i) => from + ((to - from) * i) / 40).map((turn) => ({
-      x: 0.5 + 0.42 * Math.sin(turn * Math.PI * 2),
-      y: 0.5 - 0.42 * Math.cos(turn * Math.PI * 2),
-    }));
   await expect(game.text('Draw along the light.')).toBeVisible();
   await drawLine(game, [
     { x: 0.1, y: 0.1 },
@@ -320,6 +322,22 @@ test('a ribbon may be shaky, unfinished and begun again: the third one is always
   await drawLine(game, circle(0.4, 1));
   await expect.poll(() => encounter(game)).toBeNull();
   await expect(part(game, 'encounter-card')).toBeVisible({ timeout: 20_000 });
+});
+
+test('it waits while somebody walks on, and half a ribbon is still there afterwards', async ({ game }) => {
+  await meetAt(game, 'ribbon', { who: 'fortling' });
+  await expect(part(game, 'ribbon-glass')).toBeVisible();
+  await drawLine(game, circle(0, 0.4));
+  await expect(game.text('Go on from the light.')).toBeVisible();
+  await stopTime(game);
+  await game.do((g) => g.walk(12));
+  await expect(game.text('First we stand still. Then we play.')).toBeVisible();
+  await expect(part(game, 'ribbon-glass')).toBeHidden();
+  await game.picture('stand-still', { also: ['small', 'tablet'] });
+  await goOn(game);
+  await expect(game.text('Go on from the light.')).toBeVisible();
+  await drawLine(game, circle(0.4, 1));
+  await expect.poll(() => encounter(game)).toBeNull();
 });
 
 test('two people draw it together', async ({ game }) => {

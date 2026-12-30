@@ -92,7 +92,11 @@ Looked at by somebody who builds nothing here (30 December, 00:05 UTC). Both are
 seam. The card has soft edges: when it has to scroll, its last line fades out. That only happens on 320 x 568 with the longest texts, and half of the button is still there to be touched.
 
 ## Seen on GitHub
-Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else needs the machine: all tests of `e2e/encounter.spec.ts` are green. (In the run before, five were red: they raced with the clock.)
+Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else needs the machine: eleven tests of `e2e/encounter.spec.ts` are green, four are red. Three of them were red in the run before as well:
+- `:280` "goes on where it was after the game was closed": after `encounter-on`, the button `feeling-sleepy` never comes (six minutes)
+- `:302`: the ribbon is drawn halfway (`circle(0, 0.4)`), but "Go on from the light." never comes
+- `:367` "somebody who is known already has a present": `playTo` reads `phase` of an encounter that is over already (null)
+- `:398`, with the 3D picture: after the ribbon `encounter-name` does not come within 30 seconds; the machines there draw 3D on the processor
 
 ## Where it stands
 **Works:** the whole meeting can be played from the Mist to the card, with and without the 3D picture, and the globe opens it by itself. `src/meet/` with all its pieces (the welcome uses them too), all texts in both languages,

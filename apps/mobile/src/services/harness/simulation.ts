@@ -27,7 +27,7 @@ const PRETEND_HOME: LatLng = { lat: 0.5, lng: -20.5 };
 export interface WalkOptions {
   /** Metres per second. More than 3.6 is "too fast" for the game. */
   speed?: number;
-  /** One pretend second takes one real second. For watching, not for tests. */
+  /** One pretend second takes one real second. For watching, and for pictures of somebody who walks. */
   live?: boolean;
 }
 type Asked = 'steps' | 'location' | 'camera';
