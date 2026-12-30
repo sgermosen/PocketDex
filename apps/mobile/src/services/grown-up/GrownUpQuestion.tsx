@@ -33,7 +33,7 @@ const DIGITS = 3;
 const ROWS = ['123', '456', '789'];
 /** Below this height, or with letters so large that it is worth no more, the picture stands beside the title. */
 const ROOMY = 640;
-/** Below this one everything moves closer together: the keys stay as high as a thumb needs, and the reason needs more than one line. */
+/** Below this one the picture goes and the rest moves closer together: the keys stay as high as a thumb needs, and the reason needs more than one line. */
 const CRAMPED = 500;
 const PAPER_KEY = { ...vinyl(colours.paperLight), lip: colours.paperEdge, rim: '#b9a27a' };
 
@@ -101,20 +101,12 @@ function Sheet({ question }: { question: OpenQuestion }) {
         style={[StyleSheet.absoluteFill, styles.veil]}
       />
       <View style={[styles.middle, { paddingTop: insets.top + around, paddingBottom: insets.bottom + around }]}>
-        <Animated.View
-          style={[
-            styles.card,
-            tight && styles.cardTight,
-            cramped && styles.closer,
-            { maxHeight: free - 2 * around },
-            shaken,
-          ]}
-        >
+        <Animated.View style={[styles.card, tight && styles.cardTight, { maxHeight: free - 2 * around }, shaken]}>
           <Ink value={colours.ink}>
             {/* only the words scroll, on a small phone with large letters: the keys and the way out are always there */}
             <ScrollWindow style={styles.window} contentStyle={styles.words} soft={{ above: true, below: true }}>
               <View style={[styles.head, tight && styles.headTight]}>
-                <Icon name="grown-up-gate" size={tight ? 28 : 56} />
+                {cramped ? null : <Icon name="grown-up-gate" size={tight ? 28 : 56} />}
                 <Words kind="heading" align="center" style={styles.title}>
                   {t('common.button.askGrownUp')}
                 </Words>
@@ -142,7 +134,7 @@ function Sheet({ question }: { question: OpenQuestion }) {
               </View>
             </View>
             <View
-              style={[styles.keys, cramped && styles.closer, resting && styles.resting]}
+              style={[styles.keys, cramped && styles.keysCramped, resting && styles.resting]}
               pointerEvents={resting ? 'none' : 'auto'}
             >
               {ROWS.map((row) => (
@@ -244,7 +236,6 @@ const styles = StyleSheet.create({
     gap: SPACE.small,
   },
   cardTight: { paddingVertical: SPACE.small },
-  closer: { gap: SPACE.tiny },
   window: { flexShrink: 1 },
   words: { alignItems: 'center', gap: SPACE.small },
   head: { alignItems: 'center', gap: SPACE.small },
@@ -265,6 +256,7 @@ const styles = StyleSheet.create({
   sumCramped: { gap: SPACE.tiny, paddingVertical: 0 },
   answerCramped: { minHeight: 40 },
   keys: { alignSelf: 'stretch', gap: SPACE.small },
+  keysCramped: { gap: SPACE.tiny },
   resting: { opacity: 0.35 },
   row: { flexDirection: 'row', gap: SPACE.small },
   key: { flex: 1, height: 56 },
