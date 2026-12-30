@@ -163,7 +163,6 @@ export const t = {
   gives: (what: string): string => `Goes to the player right away: ${what}`,
   givesNothing: 'Nothing chosen yet',
   large: 'Large gifts wait until a second person agrees. The server decides what is large.',
-  audit: 'Your name and the reason are written into the audit log.',
   reasonGive: 'Why do they get it?',
   reasonGivePlaceholder: 'Lost the quest reward because the app closed',
   confirmGive: 'Give',

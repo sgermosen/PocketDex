@@ -12,7 +12,13 @@ fake their GPS position. It hurts nobody, and fighting it would need the locatio
 | Creatures, items, buttons | Bots or modified apps create or sell them | Server replays every command; spawns come from server seeds; nothing is transferable for money; trade limits |
 | 3D models, music, code | Repackaged clone with ads | Attestation: accounts, sync and gifts work in the genuine app only; signed packs; trademark and licence. The files themselves are no secret, guests load them too |
 | Accounts | Password guessing, stolen sessions | scrypt with a salt and a secret pepper, rate limits, work challenge, signed requests, session list, revoke |
-| Admin console | One stolen password | Separate accounts, mandatory one-time codes, another app only with the password, a new password or app ends every other log-in, eight hours per log-in, roles, audit log, four-eyes rule for large grants |
+| Admin console | One stolen password | Separate accounts, mandatory one-time codes, another app only with the password, a new password or app ends every other log-in, eight hours per log-in, roles, audit log. Nobody gives away something large alone, see below |
+
+**What is large** says one function for everybody, `needsSecondPerson` in core: a pass, a creature, a meeting, a look, a seed or a pot, more than 10 items, or more
+than 500 buttons, thread, light or experience. Everything that the whole team has given to a player alone within 24 hours is added to it, so two halves are as large
+as the whole, also at the same moment. It waits until **another** colleague says yes; a no is possible for everybody, that is how somebody takes a request back. Every
+gift, every decision, every pause and every refund stands in the audit log with a reason. The support team sees no address, no name of a family and no name that a child has
+given to a creature, and only opens a few hundred players an hour, so a stolen session does not copy everybody.
 
 ## 2. Anti-automation, in layers
 
@@ -32,7 +38,8 @@ fake their GPS position. It hurts nobody, and fighting it would need the locatio
 7. **Append-only ledger** of every coin, item and creature that enters or leaves an account, with the reason. It can be reconciled with the
    state (`npm run cli -w @game/server -- reconcile`).
 8. **Risk score** (0-100) from rules such as: perfect timing for hundreds of rounds, play for 20 hours, impossible luck, many accounts per
-   device, refund loops. It *never blocks alone*: a person sees the reasons in the admin console and decides. Children get the benefit of the doubt.
+   device, refund loops. It *never blocks alone*: from 40 points on, a person sees the reasons in the admin console and decides. Children get the benefit of the
+   doubt. "Harmless" forgets the points, and only what happens afterwards counts again. A pause is for one player, not for the family, and leaves export and deletion open.
 
 **Two ways work without the app, and so without its proof:** a parent takes back the yes for a child (`/link/consent`), and leaves (`/link/leave`). The law and Google ask
 for both. The proof is the letter: its link holds 256 random bits that only this mailbox knows, can do one thing, and ends after 30 days or 24 hours. All that it can do is
@@ -57,12 +64,15 @@ parent gate ─► POST /v1/shop/orders ─► caps, role, purchases on? ─► 
             ─► App Store / Google Play dialog with the order id inside (appAccountToken / obfuscatedAccountId)
             ─► POST /v1/shop/orders/:id/confirm with the signed receipt
 server: signature chain ─► bundle/package ─► product = offer ─► order id matches ─► transaction id never seen ─► not refunded
-      ─► one database transaction: order paid, ledger, state, audit ─► granted once
+      ─► one database transaction: order paid, ledger, state ─► granted once
 Apple Server Notifications v2 / Google real-time notifications ─► a paid order whose phone never comes back is delivered
                                                                ─► refunds and chargebacks take the content back
 ```
 
 - Prices, products and grants are decided by the server from the offer id. The client never sends a price.
+- The order itself is the record of a purchase. Only what a colleague does gets a line in the audit log: a refund by the support team, once, with its reason.
+- A refund takes back what is left, once. A look that another payment has brought as well stays. Stores repeat and mix up their messages, so "bought" after "refunded"
+  changes nothing: only Apple's `REFUND_REVERSED` brings a refunded order back.
 - Google gives the money back when it does not hear within three days that a purchase was delivered. We say so only after the grant. Google's own message is
   enough for both, without the phone, and is judged like a receipt. What fails is repeated by the job `orders` every five minutes.
 - Family cap per calendar month, default 10 US dollars, ceiling 30. Raising it takes effect after 24 hours. An order that nobody has paid counts for

@@ -197,7 +197,7 @@ export class Sessions {
     });
   }
 
-  /** After a password change or a suspension. */
+  /** After a password change. A pause leaves them: a family has to be able to look, to export and to go. */
   async revokeAll(t: Tx, playerId: string, except?: string): Promise<void> {
     await this.drop(
       t,

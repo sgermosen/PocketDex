@@ -77,7 +77,7 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 | Data | Field | Why | Basis | Kept | Sees |
 |---|---|---|---|---|---|
 | Creatures: kind, level, friendship, size, where and when it joined | `creatures`, `team`, `buddy` | The game | C / P | Profile | Family report, support. A trade shows one creature |
-| **Names of creatures**, free text up to 14 characters | `creatures[].nickname` | Fun | C / P | Profile | Own family, support. **Must never reach another family:** G23 |
+| **Names of creatures**, free text up to 14 characters | `creatures[].nickname` | Fun | C / P | Profile | Own family. **Must never reach another family:** G23. Support sees only that there is one |
 | Level, coins, things, clothes, garden | `xp`, `level`, `wallet`, `light`, `bag`, `wardrobe`, `pots`, `seedBox` | The game | C / P | Profile | Own, support. The level: also friends |
 | Album, charms, story, quests, walking goal, Family Trail | `album`, `charms`, `realm`, `realms`, `quests`, `walkGoal`, `trail` | The game | C / P | Profile | Own, support. How much all the others together did for the running family quest: own family, never by name (in a family of two one knows it all the same) |
 | What is running now | `encounter`, `trails`, `personal`, `walkWell`, `chime`, `boosts`, `finder`, `outing`, `passDays` | Go on after a break | C / P | Minutes to days | Own, support |
@@ -100,6 +100,7 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 | Received moves: random number, time, worked or not | `command_ids` | A lost answer does no harm | I | 8 days | Nobody |
 | **List of what came in and went out**, with the exact time | `ledger` | Fair trades, refunds, help after a mistake | C / P, I | Profile. Times too exact: G18 | Own export, support |
 | Signs of automatic play | `signals`: rule, points, short note | Fair trades. **Decides nothing alone** | I | 180 days | Support, own export |
+| When a person has last called these signs harmless | `players.risk_cleared_at` | Older signs do not count any more | I | Profile | Nobody. The export has the decision itself: when, and why |
 | Random number of the day for the family | `family_seeds` | Who waits where. The place is unknown to us | C / P | 30 days | Nobody |
 
 ### E. Playing with others
@@ -146,7 +147,8 @@ Friends, questions, gifts and trades are built, playing on several phones not ye
 |---|---|---|---|---|
 | Staff account (`staff`): email (encrypted, and as a keyed hash to find it), role, hash of the password, secret of the authenticator app (encrypted), hashes of the recovery codes | Safe console | C, I | While somebody works with us. Whoever is switched off goes with the last line about them in the next row, so after 24 months | Owner: the email, the role and whether an app is linked |
 | Login of a colleague (`staff_sessions`) | Stay logged in for a working day | C, I | Until the logout, 8 hours at most | Nobody |
-| Who did what in the console, and why (`audit`). With the id of the colleague, never with the address | Proof, abuse | I, L | 24 months (proposal) | Owner |
+| Who did what in the console, and why (`audit`). With the id of the colleague, never with the address. A reason with an email address in it is refused | Proof, abuse | I, L | 24 months (proposal) | Owner. Own export: what was done for or with this player, when and why, but not by whom. The console says so beside the field for the reason |
+| A large gift that waits for a second colleague (`pending_grants`): for which player, what, why, who has asked | Nobody gives away something large alone | C, I | Until somebody has decided, at most 90 days. Goes with the player | Support, owner. Own export, without who has asked |
 | Letters to `{{SUPPORT_EMAIL}}`, `{{PRIVACY_EMAIL}}`, `{{SAFETY_EMAIL}}` | Answer | C, I, L | 12 months after the last letter. Safety incidents: 3 years (proposal, L17) | Support, owner |
 
 ## 4. Requests without an account
@@ -171,7 +173,7 @@ above the 3 km² which [Google calls "approximate"](https://developer.android.co
 |---|---|---|---|---|---|---|
 | Invented name, figure, level | Own family, friends | Yes | Friends | Yes | No | Stores it |
 | Metres and minutes | Own, and how much all the others together did for the running family quest | **All children** | No | Totals and today | Only sums of everybody | Stores it |
-| Pet names | Own | Export | **No** (G23) | Yes | No | Stores it |
+| Pet names | Own | Export | **No** (G23) | No, only that there is one | No | Stores it |
 | Family name | Yes | Yes | No | No | No | Encrypted |
 | Email | No | Own | No | No | No | Mail company |
 | Purchases | No | Yes | No | Yes | Sum of money | Stores it |
@@ -192,6 +194,7 @@ above the 3 km² which [Google calls "approximate"](https://developer.android.co
 | Orders: 10 years | `settlement.forgetOld` | Yes, if the tax adviser agrees |
 | Logins of colleagues: 8 hours. What they did: 24 months, and then who has left | `removeExpired`, `AUDIT_DAYS` in `jobs/cleaning.ts` | Yes |
 | Opened gifts, trades that are over, answered questions, requests that nobody has finished: 90 days | `CONTACT_DAYS` | Yes |
+| Large gifts about which no second colleague has decided: 90 days | `WAITING_GRANT_DAYS` in `jobs/cleaning.ts` | Yes |
 | Logs: 7 days | The weekly line in the `crontab`, [DEPLOYMENT 6.3](../DEPLOYMENT.md#63-the-first-start): fresh containers, so the old lines are gone | Only if somebody has added this line. The checklist asks for it |
 
 COPPA wants a written rule like this one [inside the notice for parents](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.10). It is section 2 of our privacy notice.
@@ -203,6 +206,8 @@ COPPA wants a written rule like this one [inside the notice for parents](https:/
 | One child, in the app or with the link of the second letter | Profile, saved game, days, list of things, consent, logins | Orders, without the child. After a deletion in the app: a letter to the parent who had said yes |
 | One of two grown-ups | Only the own part, and the receipts of what this one has paid | The family and the children. **Who is now the parent who agreed?** L17. If the other one has never confirmed the address, they go when those 14 days are over |
 | The last grown-up | The whole family | Order, price, dates, payment number, without a link to a person |
+
+What colleagues have done for somebody (`audit`) stays for its 24 months, with a random number that leads to nobody any more.
 
 The export (`GET /v1/account/export`) shows the same data to the grown-up, without passwords, keys and the receipts of the stores. New areas must register their data in
 `services.exporter`, or the export is not complete.

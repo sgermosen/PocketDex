@@ -68,8 +68,10 @@ export class Consents {
   }
 
   private async remindOf(t: Tx, kid: Member, version: string): Promise<number> {
-    // the family first, like everywhere: somebody may delete this child or leave in this very second
+    // The family, then the child, like everywhere: in this very second somebody may delete it or leave, or the child asks
+    // its grown-ups something. Each link below holds the account of its reader and wants the child, for `about`
     await t.query('SELECT 1 FROM families WHERE id = $1 FOR KEY SHARE', [kid.familyId]);
+    await t.query('SELECT 1 FROM players WHERE id = $1 FOR KEY SHARE', [kid.playerId]);
     const readers = await this.readers(t, kid.playerId, version);
     if (!readers.length) return 0;
     // with several servers this decides who writes
@@ -110,7 +112,7 @@ export class Consents {
       `SELECT g.id, c.given_by IS NOT NULL AS yours FROM ${YES_AND_READERS}
        WHERE c.player_id = $2 AND c.version = COALESCE(
          $3, (SELECT version FROM consents WHERE player_id = $2 ORDER BY at DESC, version DESC LIMIT 1))
-       ORDER BY g.created_at, g.id`,
+       ORDER BY g.id`,
       [this.anyAddress, kidId, version ?? null],
     );
     const readers = [];

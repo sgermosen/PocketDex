@@ -108,6 +108,8 @@ export class Orders {
       if (family.purchases !== 'on') throw refuse('purchasesOff');
       const target = await this.players.lockOne(t, request.forPlayerId);
       if (target.familyId !== session.familyId) throw refuse('notFound');
+      // not 'suspended': the phone of whoever pays would think that its own player is the one
+      if (target.suspended) throw refuse('offerUnavailable', 'This player is paused');
       // asking again for the same thing replaces the order that was not paid
       await t.query(
         "UPDATE orders SET status = 'expired' WHERE family_id = $1 AND player_id = $2 AND offer_id = $3 AND status = 'created'",

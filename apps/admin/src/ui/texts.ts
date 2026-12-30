@@ -20,6 +20,9 @@ export const t = {
   showChart: 'Show as chart',
   reason: 'Reason',
   reasonHint: 'Goes into the audit log together with your name.',
+  /** For everything that is done for or with a player: the export of the account shows these words. */
+  familyReads:
+    'Goes into the audit log together with your name. The family can read these words in its export, but not who wrote them. So never write who told you something.',
   reasonShort: 'Please write a few words, at least 5 characters.',
   problems: 'Please look at this',
   staleTitle: 'These numbers may be old',
