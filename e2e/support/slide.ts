@@ -46,7 +46,11 @@ export const slide = (
   path: readonly number[],
   { rest = 0, end = 'up' }: { rest?: number; end?: 'up' | 'cancel' } = {},
 ): Promise<void> => {
-  const at = (does: Touch[1], away: number): Touch => [1, does, ...(along === 'x' ? ([away, 0] as const) : ([0, away] as const))];
+  const at = (does: Touch[1], away: number): Touch => [
+    1,
+    does,
+    ...(along === 'x' ? ([away, 0] as const) : ([0, away] as const)),
+  ];
   const story = path.map((away, i) => at(i ? 'move' : 'down', away));
   return fingers(on, [...story, at(end, path.at(-1)!)], rest);
 };

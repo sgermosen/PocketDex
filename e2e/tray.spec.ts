@@ -3,7 +3,8 @@
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 import { holdTime, pass } from './support/games.ts';
-import { slide } from './support/slide.ts';
+import type { Touch } from './support/slide.ts';
+import { fingers, slide } from './support/slide.ts';
 
 const open = async (game: Game): Promise<void> => {
   await game.do((g) => g.nav.push('gallery', { page: 'sheets' }));
@@ -149,4 +150,140 @@ test('the globe goes on turning the way of the finger, or rests, but never spins
     expect(quick.by * way).toBeGreaterThan(15);
     expect(quick.after * way, 'a quick finger gives it a swing').toBeGreaterThan(30);
   }
+});
+
+/** A child that changes its mind: far on, and quickly back again before it lets go. The last points are the quickest. */
+const BACK_AGAIN = [0, 60, 130, 190, 230, 240, 230, 200, 165, 130, 95];
+
+for (const [size, letters] of [
+  ['small', 1.6],
+  ['tablet', 1],
+] as const)
+  test(`a sheet stays with whoever changes their mind, rests, or is interrupted, on ${size}`, async ({ game }) => {
+    await game.open({ size, letters });
+    await game.do((g, calmMotion) => g.stores.device.getState().change({ calmMotion }), size === 'tablet');
+    await open(game);
+    const tray = game.page.getByTestId('tray-gallery');
+    const handle = tray.getByRole('button', { name: 'Close' }).first();
+    await game.settled();
+    const { y } = (await handle.boundingBox())!;
+    const stays = async (why: string): Promise<void> => {
+      await game.settled();
+      await game.page.waitForTimeout(400);
+      expect.soft(await tray.count(), why).toBe(1);
+      if (!(await tray.count())) {
+        await game.tap('A tray, always tall');
+        return game.settled();
+      }
+      expect((await handle.boundingBox())!.y, why).toBeCloseTo(y, 0);
+    };
+    await slide(
+      handle,
+      'y',
+      BACK_AGAIN.map((away) => away * 1.4),
+    );
+    await stays('a finger that comes back quickly wants to keep it');
+    await slide(handle, 'y', [0, 20, 50, 90, 50, 10, -30, 10, 50, 80, 40, 0]);
+    await stays('up and down, and at the end up');
+    await slide(handle, 'y', QUICK, { rest: 700 });
+    await stays('a finger that has rested is not quick any more');
+    await slide(handle, 'y', [0, 60, 120, 180, 240, 300], { end: 'cancel' });
+    await stays('the phone has taken the finger away, nobody has let go');
+    await slide(handle, 'y', [0, 9, 7, 10, 8, 9, 7, 10, 8]);
+    await stays('a hand that trembles');
+    // all of that has not worn it out
+    await slide(handle, 'y', QUICK);
+    await expect(tray).toHaveCount(0);
+  });
+
+test('a sheet that is caught again on its way back goes on from there', async ({ game }) => {
+  await game.open();
+  await open(game);
+  const handle = game.page.getByTestId('tray-gallery').getByRole('button', { name: 'Close' }).first();
+  await game.settled();
+  const { y } = (await handle.boundingBox())!;
+  await holdTime(game);
+  const calmly = [0, 20, 40, 60, 75, 85, 92, 96, 98, 99];
+  await slide(handle, 'y', calmly);
+  await pass(game, 0.08);
+  const caught = (await handle.boundingBox())!.y;
+  expect(caught - y, 'it is on its way back').toBeGreaterThan(20);
+  // the finger holds it: no "up" yet
+  await fingers(
+    handle,
+    [0, 10, 11, 12].map((down, i): Touch => [1, i ? 'move' : 'down', 0, down]),
+  );
+  await pass(game, 0.08);
+  expect((await handle.boundingBox())!.y, 'it does not jump away under the finger').toBeCloseTo(caught + 2, -1);
+});
+
+test('a note stays with whoever changes their mind or only pulls at it, and a mouse is a finger too', async ({
+  game,
+}) => {
+  const note = game.page.getByTestId('toast').filter({ hasText: /moves into your garden/ });
+  await game.open({ age: 'kid', size: 'small', letters: 1.6 });
+  await game.do((g) => g.give([{ type: 'creature', speciesId: 'drippopotamus' }]));
+  await expect(note).toBeVisible();
+  const stays = async (why: string): Promise<void> => {
+    await game.page.waitForTimeout(400);
+    expect.soft(await note.count(), why).toBe(1);
+    if (await note.count()) return;
+    await game.do((g) => g.give([{ type: 'creature', speciesId: 'drippopotamus' }]));
+    await expect(note).toBeVisible();
+  };
+  await slide(
+    note,
+    'y',
+    back(BACK_AGAIN).map((away) => away / 2),
+  );
+  await stays('a finger that comes back quickly wants to read it');
+  await slide(note, 'y', [0, -4, -9, -13, -16], { rest: 700 });
+  await stays('a finger that has rested is not quick any more');
+  await slide(note, 'y', [0, -20, -40, -60], { end: 'cancel' });
+  await stays('the phone has taken the finger away');
+  const box = (await note.boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + 14];
+  await game.page.mouse.move(x, y);
+  await game.page.mouse.down();
+  await game.page.mouse.move(x, y + 26, { steps: 6 });
+  await game.page.mouse.up();
+  await stays('it was pulled, and not touched');
+  await note.click();
+  await expect(note).toHaveCount(0, { timeout: 1_500 });
+});
+
+test('the globe rests after two fingers, after a finger that has rested, and under one that touches it', async ({
+  game,
+}) => {
+  test.setTimeout(180_000);
+  await game.open({ age: 'kid', stage: true, size: 'small' });
+  await game.do((g) => g.quality('low'));
+  await game.do((g) => g.scene({ kind: 'globe', view: 'follow' }));
+  await game.everythingOnStage({ seconds: 80 });
+  await holdTime(game);
+  const glass = game.page.getByTestId('stage-touch');
+  const yaw = (): Promise<number> => game.do((g) => g.yaw());
+  const after = async (): Promise<number> => {
+    const gone = await yaw();
+    await pass(game, 1);
+    return Math.abs((await yaw()) - gone);
+  };
+  await slide(glass, 'x', QUICK, { rest: 700 });
+  expect.soft(await after(), 'it was standing still under the finger').toBeLessThan(3);
+  await slide(glass, 'x', QUICK, { end: 'cancel' });
+  expect.soft(await after(), 'the phone has taken the finger away').toBeLessThan(3);
+  // a grown-up comes closer with two fingers, and one of them leaves a moment earlier
+  const wider = [20, 32, 46, 60, 74, 88].flatMap((far, i): Touch[] => [
+    [1, i ? 'move' : 'down', -far, 0],
+    [2, i ? 'move' : 'down', far, 0],
+  ]);
+  await fingers(glass, [...wider, [2, 'up', 88, 0], [1, 'move', -95, 0], [1, 'move', -100, 0], [1, 'up', -100, 0]]);
+  expect.soft(await after(), 'two fingers come closer, and do not spin it').toBeLessThan(3);
+
+  await slide(glass, 'x', QUICK);
+  await fingers(glass, [[1, 'down', 0, 0]]);
+  expect.soft(await after(), 'a finger on the globe stops it').toBeLessThan(3);
+  await fingers(glass, [[1, 'up', 0, 0]]);
+  await slide(glass, 'x', QUICK);
+  expect(await after(), 'and the next quick one gives it a swing').toBeGreaterThan(30);
 });
