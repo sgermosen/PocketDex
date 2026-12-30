@@ -179,6 +179,8 @@ and compares the server with the phone after every sync.
 
 The database in memory has one connection, so two people never really meet there: run whatever two of them can press at the same moment on
 both. `duringChange` in `test/support/during.ts` starts something while the change of somebody else is written, but not yet committed.
+`test/support/waiting.ts` does the same without a sleep: it asks PostgreSQL who waits, so a slow machine cannot turn the test into one that
+proves nothing. `watchCircles` there counts transactions that had to begin again because two of them waited for each other.
 
 ## Downloads
 

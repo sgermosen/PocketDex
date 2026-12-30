@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { usePanGesture } from 'react-native-gesture-handler';
 import { useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { playFx, TrailDust } from '../../fx/index.ts';
@@ -12,6 +11,7 @@ import { HEART } from '../numbers.ts';
 import type { ToysProps } from '../Play.tsx';
 import { useAmbient } from '../parts/ambient.ts';
 import { Coach } from '../parts/Coach.tsx';
+import { useFinger } from '../parts/finger.ts';
 import { Glass } from '../parts/Glass.tsx';
 import { Handle } from '../parts/Handle.tsx';
 import type { Spot } from '../room.ts';
@@ -36,7 +36,6 @@ export function WarmHeart({ round, room }: ToysProps<Warmth, WarmthInput>) {
   const press = useSharedValue(0);
   const time = useAmbient();
   const finger = useSharedValue<Spot | null>(null);
-  const last = useSharedValue<Spot>(at);
   const rubbed = useSharedValue(0);
 
   const wool = useRef(-WOOL);
@@ -73,48 +72,45 @@ export function WarmHeart({ round, room }: ToysProps<Warmth, WarmthInput>) {
     sound();
   };
 
-  const top = room.top;
   /** The dust stays near the heart. One more canvas as large as the screen would be too much for a weak phone. */
   const dust = at.y - size * (NEAR + 0.15);
-  const pan = usePanGesture({
-    minDistance: 0,
-    onBegin: (event) => {
-      'worklet';
-      const spot = { x: event.x, y: event.y + top };
-      last.value = spot;
-      rubbed.value = 0;
-      if (Math.hypot(spot.x - at.x, spot.y - at.y) > size * NEAR) return;
-      press.value = withSpring(1, SPRING.press);
-      scheduleOnRN(pat);
+  const gesture = useFinger(
+    room,
+    {
+      down: (spot) => {
+        'worklet';
+        rubbed.value = 0;
+        if (Math.hypot(spot.x - at.x, spot.y - at.y) > size * NEAR) return;
+        press.value = withSpring(1, SPRING.press);
+        scheduleOnRN(pat);
+      },
+      move: (spot, way) => {
+        'worklet';
+        const near = Math.hypot(spot.x - at.x, spot.y - at.y) <= size * NEAR;
+        finger.value = near ? { x: spot.x, y: spot.y - dust } : null;
+        if (!near) return;
+        const reach = size / 2;
+        lean.value = withSpring(
+          {
+            x: Math.max(-1, Math.min(1, (spot.x - at.x) / reach)),
+            y: Math.max(-1, Math.min(1, (spot.y - at.y) / reach)),
+          },
+          SPRING.pop,
+        );
+        rubbed.value += Math.hypot(way.x, way.y);
+        if (rubbed.value < HANDFUL) return;
+        scheduleOnRN(rub, rubbed.value);
+        rubbed.value = 0;
+      },
+      up: () => {
+        'worklet';
+        finger.value = null;
+        press.value = withSpring(0, SPRING.pop);
+        lean.value = withSpring({ x: 0, y: 0 }, SPRING.pop);
+      },
     },
-    onUpdate: (event) => {
-      'worklet';
-      const spot = { x: event.x, y: event.y + top };
-      const way = Math.hypot(spot.x - last.value.x, spot.y - last.value.y);
-      last.value = spot;
-      const near = Math.hypot(spot.x - at.x, spot.y - at.y) <= size * NEAR;
-      finger.value = near ? { x: spot.x, y: spot.y - dust } : null;
-      if (!near) return;
-      const reach = size / 2;
-      lean.value = withSpring(
-        {
-          x: Math.max(-1, Math.min(1, (spot.x - at.x) / reach)),
-          y: Math.max(-1, Math.min(1, (spot.y - at.y) / reach)),
-        },
-        SPRING.pop,
-      );
-      rubbed.value += way;
-      if (rubbed.value < HANDFUL) return;
-      scheduleOnRN(rub, rubbed.value);
-      rubbed.value = 0;
-    },
-    onFinalize: () => {
-      'worklet';
-      finger.value = null;
-      press.value = withSpring(0, SPRING.pop);
-      lean.value = withSpring({ x: 0, y: 0 }, SPRING.pop);
-    },
-  });
+    { at, size },
+  );
 
   const canvas = size * ROOM;
   return (
@@ -139,7 +135,7 @@ export function WarmHeart({ round, room }: ToysProps<Warmth, WarmthInput>) {
         at={{ x: at.x, y: at.y + size * 0.1 }}
         label={t('games.warm-heart.heart')}
       />
-      <Glass room={room} gesture={pan} />
+      <Glass room={room} gesture={gesture} />
     </View>
   );
 }

@@ -1,6 +1,6 @@
 import type { StoryBeat } from '@game/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   FadeIn,
   useAnimatedStyle,
@@ -63,6 +63,11 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
   const shown = calm ? text.length : revealed(text, letters);
   const complete = shown >= text.length;
   const speaker = beat?.speaker ?? 'narrator';
+  const cast = isCast(speaker) ? speaker : null;
+  const species = cast ? undefined : speciesOf?.(speaker);
+  const name = cast ? t(`common.cast.${cast}`) : (species?.name ?? '');
+  /** For whoever listens to a screen reader. */
+  const line = `${name}. ${text}`;
 
   const words = useRef<ReadOnHandle>(null);
 
@@ -74,12 +79,14 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
   }, [text, speaker, language]);
 
   // a new bubble starts the voice; a changed setting does not start it again
-  const latest = useRef({ onBeat, read, readAloud });
-  latest.current = { onBeat, read, readAloud };
+  const latest = useRef({ onBeat, read, readAloud, line });
+  latest.current = { onBeat, read, readAloud, line };
   useEffect(() => {
     setLetters(0);
     latest.current.onBeat?.(index);
     if (latest.current.readAloud) latest.current.read();
+    // Android reads new words in a live region by itself. An iPhone does not, and the finger stays on the arrow
+    else if (index > 0 && Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(latest.current.line);
   }, [index]);
   useEffect(
     () => () => {
@@ -102,9 +109,6 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
   }, [complete, speaking, speaker]);
 
   if (!beat) return null;
-  const cast = isCast(speaker) ? speaker : null;
-  const species = cast ? undefined : speciesOf?.(speaker);
-  const name = cast ? t(`common.cast.${cast}`) : (species?.name ?? '');
   const tint = cast ? CAST_COLOURS[cast] : (species?.tint[0] ?? colours.wood);
   const side = sideOf(speaker);
 
@@ -156,12 +160,7 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
         <Pressable style={styles.shrinks} onPress={forward} accessible={false}>
           <SpeechBubble name={name} tint={tint} side={side} style={styles.shrinks}>
             <ReadOn key={index} ref={words}>
-              <Words
-                kind="story"
-                style={styles.text}
-                accessibilityLabel={`${name}. ${text}`}
-                accessibilityLiveRegion="polite"
-              >
+              <Words kind="story" style={styles.text} accessibilityLabel={line} accessibilityLiveRegion="polite">
                 {text.slice(0, shown)}
                 <Words kind="story" color="transparent">
                   {text.slice(shown)}

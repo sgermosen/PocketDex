@@ -80,7 +80,9 @@ shown on a real PostgreSQL. `await this.lock(t, session.familyId);` as the first
 
 ## Where it stands
 In work since 2026-12-30 02:22. **Works:** all seven steps: the rules (`family-quest.ts`, also what the route answers: `familyQuestInfo`), `services/family-news.ts` and all its callers, `LiveStore.contentIn`, the route, `test/family-jar.test.ts` in memory and on a real PostgreSQL, the documents. `npm run simulate` prints the same lines as with the old
-rules (both from one copy of the checkout), `FAMILIES=200 npx vitest run --project server same-result` is green. All server tests on the real PostgreSQL at 04:15: 962 of 964, the two others are not of this task (`config.test.ts` was being changed in that minute; `live-line/tables.test.ts` "tells first where somebody sits" gives a phone 200 ms, too little for a busy machine).
+rules (both from one copy of the checkout), `FAMILIES=200 npx vitest run --project server same-result` is green. All server tests on the real PostgreSQL at 04:15: 962 of 964, the two others are not of this task: `config.test.ts` was being changed in that minute, and `live-line/tables.test.ts` (T-083) is unsteady on a busy machine. Ten runs of that file alone: six green, in four of them one or two tests red, not always the same ones. Clear is line
+126: it reads how the line of the tablet ended without waiting for that (`await second.end()` would wait).
+**The tests have teeth:** in a copy, one line of the new code was taken away at a time, 17 times in the server: each time a test failed (one only after the order of the members no longer depended on the dice of the ids).
 **Missing:** `npm run check` once everybody else has type-checked again. The very next step: that run, then somebody else attacks it.
 
 **Decisions, each with its reason**

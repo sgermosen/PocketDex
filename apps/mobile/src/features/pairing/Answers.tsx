@@ -50,7 +50,6 @@ interface Answer {
 /** Who will play? Both phones ask it with the same two pictures, so that people find on the second one what they have seen on the first one. */
 export function ChildOrGrownUp({ child, grownUp }: { child: Answer; grownUp: Answer }) {
   const t = useText();
-  const { low } = useRoomFor();
   return (
     <>
       <FigureCard
@@ -62,8 +61,7 @@ export function ChildOrGrownUp({ child, grownUp }: { child: Answer; grownUp: Ans
       />
       <FigureCard
         looks={[FIGURES.adult.look]}
-        // the smallest phones need every point for the words
-        places={low ? 1 : 2}
+        places={2}
         colour={FIGURES.adult.colour}
         title={t('pairing.join.grownUp')}
         {...grownUp}

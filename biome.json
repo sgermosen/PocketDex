@@ -15,6 +15,7 @@
       "!packages/content/looks",
       "!packages/creature-factory/examples",
       "!e2e/try-*",
+      "!.claude/workflows",
       "!**/*.svg",
       "!docs/research",
       "!**/*.md"

@@ -6,6 +6,7 @@ import { Made } from '../actors/Model.tsx';
 import { modeller } from '../clay/kit.ts';
 import { Swarm } from '../effects/Swarm.tsx';
 import { loop } from '../loop.ts';
+import type { V3 } from '../math.ts';
 import { mix, smooth } from '../math.ts';
 import { place, size } from '../place.ts';
 import { useCalm } from '../use-quality.ts';
@@ -64,24 +65,26 @@ function Puff({ share, seconds, inward }: { share: number; seconds: number; inwa
 
 const LETTERS = ['#ffffff', '#fff1d6', '#ffffff'];
 const LETTER_S = 7.5;
-/** The house snores. */
-export function Asleep() {
+/** Letters rise from whoever sleeps, a child who cannot read knows them, too. For calm eyes they stand still. */
+export function Asleep({ at }: { at: V3 }) {
   const calm = useCalm();
-  return calm ? null : (
-    <Swarm
-      sprite="zed"
-      blend="cover"
-      colors={LETTERS}
-      move={(i, time) => {
-        const way = (time / LETTER_S + i / LETTERS.length) % 1;
-        // two breaths, then a pause
-        if (way > 0.8) return null;
-        const t = way / 0.8;
-        return {
-          at: [-0.12 - 0.3 * t + 0.05 * Math.sin(t * 6), 0.92 + 0.62 * t, 0.42],
-          width: mix(0.09, 0.2, t) * smooth(0, 0.15, t) * smooth(1, 0.8, t),
-        };
-      }}
-    />
+  return (
+    <ViroNode position={at}>
+      <Swarm
+        sprite="zed"
+        blend="cover"
+        colors={LETTERS}
+        move={(i, time) => {
+          const way = ((calm ? 0.05 : time / LETTER_S) + i / LETTERS.length) % 1;
+          // two breaths, then a pause
+          if (way > 0.8) return null;
+          const t = way / 0.8;
+          return {
+            at: [0.05 * Math.sin(t * 6) - 0.3 * t, 0.62 * t, 0],
+            width: mix(0.09, 0.2, t) * smooth(0, 0.15, t) * smooth(1, 0.8, t),
+          };
+        }}
+      />
+    </ViroNode>
   );
 }

@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { usePanGesture } from 'react-native-gesture-handler';
 import type { SharedValue } from 'react-native-reanimated';
 import Animated, {
   Easing,
@@ -22,6 +21,7 @@ import { STATUE } from '../numbers.ts';
 import type { ToysProps } from '../Play.tsx';
 import { useAmbient } from '../parts/ambient.ts';
 import { Coach } from '../parts/Coach.tsx';
+import { useFinger } from '../parts/finger.ts';
 import { Glass } from '../parts/Glass.tsx';
 import { Handle } from '../parts/Handle.tsx';
 import { Lights } from '../parts/Lights.tsx';
@@ -84,33 +84,33 @@ export function Statue({ round, room, creature }: ToysProps<State, StatueInput>)
     round.touch({ at: spot });
   };
   const lift = (): void => round.touch({ lift: true });
-  const { top } = room;
   const told = useSharedValue<Spot>(at);
-  const pan = usePanGesture({
-    minDistance: 0,
-    onBegin: (event) => {
-      'worklet';
-      const spot = { x: event.x, y: event.y + top };
-      finger.value = spot;
-      told.value = spot;
-      rest.value = withTiming(1, { duration: 260 });
-      scheduleOnRN(touch, spot);
+  const gesture = useFinger(
+    room,
+    {
+      down: (spot) => {
+        'worklet';
+        finger.value = spot;
+        told.value = spot;
+        rest.value = withTiming(1, { duration: 260 });
+        scheduleOnRN(touch, spot);
+      },
+      move: (spot) => {
+        'worklet';
+        if (Math.hypot(spot.x - told.value.x, spot.y - told.value.y) < TREMBLE) return;
+        // the rings only follow a finger that has really gone somewhere else
+        if (Math.hypot(spot.x - finger.value.x, spot.y - finger.value.y) > still) finger.value = spot;
+        told.value = spot;
+        scheduleOnRN(touch, spot);
+      },
+      up: () => {
+        'worklet';
+        rest.value = withTiming(0, { duration: 200 });
+        scheduleOnRN(lift);
+      },
     },
-    onUpdate: (event) => {
-      'worklet';
-      const spot = { x: event.x, y: event.y + top };
-      if (Math.hypot(spot.x - told.value.x, spot.y - told.value.y) < TREMBLE) return;
-      // the rings only follow a finger that has really gone somewhere else
-      if (Math.hypot(spot.x - finger.value.x, spot.y - finger.value.y) > still) finger.value = spot;
-      told.value = spot;
-      scheduleOnRN(touch, spot);
-    },
-    onFinalize: () => {
-      'worklet';
-      rest.value = withTiming(0, { duration: 200 });
-      scheduleOnRN(lift);
-    },
-  });
+    { at, size },
+  );
 
   const shakes = useAnimatedStyle(() => ({ transform: [{ rotate: `${wobble.value}deg` }] }));
   const print = size * 0.58;
@@ -149,7 +149,7 @@ export function Statue({ round, room, creature }: ToysProps<State, StatueInput>)
       {big ? null : (
         <Coach round={round} room={room} gesture={{ kind: 'hold' }} at={at} label={t('games.statue.hand')} />
       )}
-      <Glass room={room} gesture={pan} />
+      <Glass room={room} gesture={gesture} />
     </View>
   );
 }

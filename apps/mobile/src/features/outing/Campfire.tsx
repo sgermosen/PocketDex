@@ -4,7 +4,7 @@ import { useAwake, useMusic } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { OnStage } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
-import { Button, SPACE, Swiper, useText } from '../../ui/index.ts';
+import { Button, Icon, SPACE, Swiper, useText } from '../../ui/index.ts';
 import { FriendsCard, StepsCard, StoryCard, TalkCard, ThanksCard } from './Cards.tsx';
 import { guestsOf } from './friends.ts';
 import { GoodNight } from './GoodNight.tsx';
@@ -40,6 +40,7 @@ export function CampfireScreen() {
     <View style={styles.screen} pointerEvents="box-none">
       <OnStage
         scene={{ kind: 'campfire', friends, keeper }}
+        instead={<Icon name="campfire" size={168} />}
         footer={
           <>
             <View style={styles.cards}>

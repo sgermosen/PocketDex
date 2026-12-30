@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { usePanGesture } from 'react-native-gesture-handler';
 import type { FrameInfo } from 'react-native-reanimated';
 import Animated, { useAnimatedStyle, useFrameCallback, useSharedValue } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
@@ -17,6 +16,7 @@ import type { ToysProps } from '../Play.tsx';
 import { useAmbient } from '../parts/ambient.ts';
 import { Coach } from '../parts/Coach.tsx';
 import { Cords } from '../parts/Cords.tsx';
+import { useFinger } from '../parts/finger.ts';
 import { Glass } from '../parts/Glass.tsx';
 import { Handle } from '../parts/Handle.tsx';
 import { Night } from '../parts/Night.tsx';
@@ -96,48 +96,47 @@ export function Lullaby({ round, room, creature }: ToysProps<State, LullabyInput
     round.touch({ cushion });
   };
 
-  const arm = place.cord + place.cradle * 0.4;
-  const last = useSharedValue(0);
+  const { pivot, cradle, cord } = place;
+  const arm = cord + cradle * 0.4;
+  const middle: Spot = { x: pivot.x, y: pivot.y + arm };
   const told = useSharedValue(0);
-  const pan = usePanGesture({
-    minDistance: 0,
-    onBegin: (event) => {
-      'worklet';
-      last.value = event.x;
-      told.value = 0;
-      manner.value = HELD;
-      aim.value = angle.value;
-      scheduleOnRN(unlock);
+  const gesture = useFinger(
+    room,
+    {
+      down: () => {
+        'worklet';
+        told.value = 0;
+        manner.value = HELD;
+        aim.value = angle.value;
+        scheduleOnRN(unlock);
+      },
+      move: (_, way) => {
+        'worklet';
+        // to the right is a turn to the left when something hangs
+        const to = aim.value - ((way.x / arm) * 180) / Math.PI;
+        aim.value = Math.max(-WIDEST, Math.min(WIDEST, to));
+        told.value += way.x;
+        if (Math.abs(told.value) < HANDFUL) return;
+        scheduleOnRN(move, told.value);
+        told.value = 0;
+      },
+      up: () => {
+        'worklet';
+        manner.value = calm ? CALM : FREE;
+        aim.value = 0;
+        scheduleOnRN(lift);
+      },
     },
-    onUpdate: (event) => {
-      'worklet';
-      const way = event.x - last.value;
-      last.value = event.x;
-      // to the right is a turn to the left when something hangs, and the further out, the heavier it gets
-      const to = aim.value - ((way / arm) * 180) / Math.PI;
-      aim.value = Math.max(-WIDEST, Math.min(WIDEST, to));
-      told.value += way;
-      if (Math.abs(told.value) < HANDFUL) return;
-      scheduleOnRN(move, told.value);
-      told.value = 0;
-    },
-    onFinalize: () => {
-      'worklet';
-      manner.value = calm ? CALM : FREE;
-      aim.value = 0;
-      scheduleOnRN(lift);
-    },
-  });
+    { at: middle, size: cradle },
+  );
 
   const rocks = useAnimatedStyle(() => ({
     transform: [{ rotate: `${angle.value + Math.sin(time.value * 1.3) * 1.6}deg` }],
   }));
-  const { pivot, cradle, cord } = place;
   const tips = TIPS.y * (cradle / 48);
   const high = cord + (KEEL / 48) * cradle - tips;
   const thick = Math.max(1, room.scale);
   const tie = (x: number): string => `M${cradle / 2} 0L${(x / 48) * cradle} ${cord}`;
-  const middle: Spot = { x: pivot.x, y: pivot.y + arm };
   /** The glove takes hold of the moon here, that far from its middle. */
   const grip = Math.min(65, cradle * 0.42);
   return (
@@ -166,7 +165,7 @@ export function Lullaby({ round, room, creature }: ToysProps<State, LullabyInput
         label={t('games.lullaby.cradle')}
         onPress={() => push(store.getState().game.cushion)}
       />
-      <Glass room={room} gesture={pan} />
+      <Glass room={room} gesture={gesture} />
       {big
         ? SIDES.map((side, i) => (
             <Cushion

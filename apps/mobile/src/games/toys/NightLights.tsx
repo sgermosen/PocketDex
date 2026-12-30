@@ -1,6 +1,5 @@
 import { useEffect, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { usePanGesture } from 'react-native-gesture-handler';
 import type { SharedValue } from 'react-native-reanimated';
 import Animated, {
   Easing,
@@ -26,6 +25,7 @@ import { useAmbient } from '../parts/ambient.ts';
 import { Burst } from '../parts/Burst.tsx';
 import { Coach } from '../parts/Coach.tsx';
 import { Cords } from '../parts/Cords.tsx';
+import { useFinger } from '../parts/finger.ts';
 import { Glass } from '../parts/Glass.tsx';
 import { Handle } from '../parts/Handle.tsx';
 import { Lights } from '../parts/Lights.tsx';
@@ -76,15 +76,13 @@ export function NightLights({ round, room }: ToysProps<Row, RowInput>) {
     services.audio.unlock();
     round.touch({ choose: choice });
   };
-  const { top } = room;
-  const pan = usePanGesture({
-    minDistance: 0,
-    onBegin: (event) => {
+  const gesture = useFinger(room, {
+    down: ({ x, y }) => {
       'worklet';
       let choice = -1;
       let least = size * 0.8;
       for (let i = 0; i < hooks.length; i++) {
-        const far = Math.hypot(event.x - hooks[i]!.x, event.y + top - hooks[i]!.y - size * HEART);
+        const far = Math.hypot(x - hooks[i]!.x, y - hooks[i]!.y - size * HEART);
         if (far >= least) continue;
         least = far;
         choice = i;
@@ -119,7 +117,7 @@ export function NightLights({ round, room }: ToysProps<Row, RowInput>) {
       {order.length > choices ? (
         <Lights at={again} radius={button * 0.82} lit={order.map((_, i) => i < at)} size={button * 0.27} />
       ) : null}
-      <Glass room={room} gesture={pan} />
+      <Glass room={room} gesture={gesture} />
       <Again at={again} size={button} showing={showing} onPress={() => round.touch({ again: true })} />
       {showing ? null : (
         <Coach

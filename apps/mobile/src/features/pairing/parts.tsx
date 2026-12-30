@@ -89,7 +89,7 @@ export function Leaf({ title, back, icon, picture, heading, text, footer, top = 
                 kind={heading ? 'body' : 'strong'}
                 align="center"
                 color={heading ? 'soft' : 'ink'}
-                style={[styles.text, high && FAR]}
+                style={high ? FAR : styles.text}
               >
                 {text}
               </Words>

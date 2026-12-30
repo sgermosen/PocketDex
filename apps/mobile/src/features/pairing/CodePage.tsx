@@ -223,7 +223,7 @@ function OnTheOtherPhone() {
           <Words style={[styles.grow, high && FAR]}>{text}</Words>
         </View>
       ))}
-      <Words kind="label" color="soft">
+      <Words kind={high ? 'strong' : 'label'} color="soft">
         {t('pairing.code.inside', { ...wayToPhones(t), join: t('parents.door.join.title') })}
       </Words>
     </Card>

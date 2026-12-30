@@ -2,7 +2,7 @@ Somebody was in the middle of this when it was saved: it did not pass the type c
 To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
 
 diff --git a/e2e/place-globe.spec.ts b/e2e/place-globe.spec.ts
-index d6cc22f851f1d181ff280b7409bda2dc040d741d..0541f63ee04e5437de43ddd644759ebe4e58a5ee 100644
+index d6cc22f851f1d181ff280b7409bda2dc040d741d..b19a932b45cf3409e132efd6dfb067028c1a0012 100644
 --- a/e2e/place-globe.spec.ts
 +++ b/e2e/place-globe.spec.ts
 @@ -6,7 +6,8 @@ import type { LatLng } from '@game/core';
@@ -24,7 +24,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..0541f63ee04e5437de43ddd644759ebe
  }
  async function place(game: Game): Promise<PlacedGlobe> {
    await at(game, 'place-it').click();
-@@ -63,6 +64,24 @@ async function place(game: Game): Promise<PlacedGlobe> {
+@@ -63,6 +64,25 @@ async function place(game: Game): Promise<PlacedGlobe> {
    return (await globeOf(game))!;
  }
  
@@ -41,7 +41,8 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..0541f63ee04e5437de43ddd644759ebe
 +    await expect(at(game, 'dialog-yes')).toBeVisible();
 +    await game.picture(name, { languages: [locale], also });
 +    if (locale === 'en') return;
-+    await game.do((g) => g.nav.back());
++    const no = at(game, 'dialog-no');
++    await ((await no.count()) ? no : at(game, 'dialog-yes')).click();
 +    await expect(at(game, 'dialog-yes')).toHaveCount(0);
 +  }
 +}
@@ -49,7 +50,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..0541f63ee04e5437de43ddd644759ebe
  /** Everything that this phone sends from now on. */
  function listen({ page }: Game) {
    const sent: Array<{ what: string; url: string; body: string | null; headers: Record<string, string> }> = [];
-@@ -84,9 +103,8 @@ test('the phone looks once where it is, and only the numbers of large squares le
+@@ -84,9 +104,8 @@ test('the phone looks once where it is, and only the numbers of large squares le
    await enter(game);
    await expect(game.text('The place stays on this phone. We never get to know it.')).toBeVisible();
    await game.picture('first', { also: ['small', 'tablet'] });
@@ -60,7 +61,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..0541f63ee04e5437de43ddd644759ebe
    await at(game, 'dialog-yes').click();
  
    const sent = listen(game);
-@@ -332,9 +350,10 @@ test('a second phone reads the same globe from a code, and the code covers itsel
+@@ -332,9 +351,10 @@ test('a second phone reads the same globe from a code, and the code covers itsel
    expect(await second.do((g) => g.scan('https://example.com/not-a-globe'))).toBe(true);
    await expect(second.text('This is not a globe.')).toBeVisible();
    await second.picture('not-a-globe', { languages: ['es'] });
@@ -73,7 +74,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..0541f63ee04e5437de43ddd644759ebe
    await at(second, 'dialog-yes').click();
    await expect(at(second, 'place-go')).toBeVisible();
    const copy = (await globeOf(second))!;
-@@ -373,7 +392,7 @@ test('after a move the other phones of the family are not forgotten, and nothing
+@@ -373,7 +393,7 @@ test('after a move the other phones of the family are not forgotten, and nothing
    expect(project(before.center, after.center).x).toBeCloseTo(before.radiusM / 4, 0);
    expect(after.salt).not.toBe(before.salt);
    expect(await at(game, 'place-map').boundingBox()).toEqual(map);
@@ -82,7 +83,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..0541f63ee04e5437de43ddd644759ebe
    await game.picture('others', { also: ['small', 'tablet'] });
    await at(game, 'place-show').click();
    await expect(game.page.getByRole('img', { name: 'Code with the place of your globe' })).toBeVisible();
-@@ -399,11 +418,12 @@ test('the fourth move of a day waits until tomorrow, but another size and the ne
+@@ -399,11 +419,12 @@ test('the fourth move of a day waits until tomorrow, but another size and the ne
    const last = (await globeOf(game))!;
  
    await enter(game);
@@ -99,7 +100,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..0541f63ee04e5437de43ddd644759ebe
    await at(game, 'dialog-yes').click();
    expect(await globeOf(game)).toEqual(last);
    await expect(at(game, 'place-say')).toHaveText('Here it stands. Move the map if it should stand somewhere else.');
-@@ -454,9 +474,8 @@ test('the globe can be taken away, and the phone forgets the place', async ({ ga
+@@ -454,9 +475,8 @@ test('the globe can be taken away, and the phone forgets the place', async ({ ga
    await game.do((g) => g.place());
    await enter(game);
    await streetsAreThere(game);

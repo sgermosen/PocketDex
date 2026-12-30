@@ -149,22 +149,23 @@ export function freeView(
   // around the buttons at the bottom one sees who stands there, too
   const picture: Box = { left: 0, right: screen.width, top: freeArea(screen, margins).y, bottom: screen.height };
   const target: V3 = [place.x, tall * FACE, place.z];
-  const hidden = (yaw: number, pitch: number): number => {
+  const costOf = (yaw: number, pitch: number): number => {
     const pose = poseOf({ target, yaw, pitch, distance, fov: FOV }, screen, margins);
     const [x, eye, z] = pose.position;
-    if (!onTheLawn(pose, screen)) return COST.never;
     const friend = boxOf({ ...place, height: tall, half: wide / 2 }, pose, screen)!;
-    return others.reduce((sum, other) => {
-      if (away(other, { x, z }) < other.half + ROOM.beside && other.height > eye - ROOM.above) return sum + COST.never;
-      const closer = (other.x - place.x) * Math.sin(yaw * RAD) + (other.z - place.z) * Math.cos(yaw * RAD);
-      const box = closer > 0.15 ? boxOf(other, pose, screen) : null;
-      return box ? sum + shareOf(friend, box) * COST.hidden + shareOf(picture, box) : sum;
-    }, 0);
+    const turned = Math.abs(yaw) * COST.aside + (pitch - HEIGHTS[0]!) * COST.above;
+    return others.reduce(
+      (sum, other) => {
+        if (away(other, { x, z }) < other.half + ROOM.beside && other.height > eye - ROOM.above)
+          return sum + COST.never;
+        const closer = (other.x - place.x) * Math.sin(yaw * RAD) + (other.z - place.z) * Math.cos(yaw * RAD);
+        const box = closer > 0.15 ? boxOf(other, pose, screen) : null;
+        return box ? sum + shareOf(friend, box) * COST.hidden + shareOf(picture, box) : sum;
+      },
+      onTheLawn(pose, screen) ? turned : turned + COST.never,
+    );
   };
-  return HEIGHTS.flatMap((pitch) => SIDES.map((yaw) => ({ yaw, pitch })))
-    .map((view) => ({
-      ...view,
-      cost: hidden(view.yaw, view.pitch) + Math.abs(view.yaw) * COST.aside + (view.pitch - HEIGHTS[0]!) * COST.above,
-    }))
-    .sort((a, b) => a.cost - b.cost)[0]!;
+  const views = HEIGHTS.flatMap((pitch) => SIDES.map((yaw) => ({ yaw, pitch, cost: costOf(yaw, pitch) })));
+  const { yaw, pitch } = views.sort((a, b) => a.cost - b.cost)[0]!;
+  return { yaw, pitch };
 }

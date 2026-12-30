@@ -1,6 +1,5 @@
 import { useEffect, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { usePanGesture } from 'react-native-gesture-handler';
 import type { SharedValue } from 'react-native-reanimated';
 import Animated, {
   Easing,
@@ -22,6 +21,7 @@ import type { BreathInput, Breaths } from '../models/big-breaths.ts';
 import { breathAt } from '../models/big-breaths.ts';
 import type { ToysProps } from '../Play.tsx';
 import { Coach } from '../parts/Coach.tsx';
+import { useFinger } from '../parts/finger.ts';
 import { Glass } from '../parts/Glass.tsx';
 import { Handle } from '../parts/Handle.tsx';
 import { Lights } from '../parts/Lights.tsx';
@@ -90,25 +90,27 @@ export function BigBreaths({ round, clock, room }: ToysProps<Breaths, BreathInpu
     if (down) services.audio.unlock();
     round.touch({ down });
   };
-  const top = room.top;
-  const pan = usePanGesture({
-    minDistance: 0,
-    onBegin: (event) => {
-      'worklet';
-      finger.value = { x: event.x, y: event.y + top };
-      held.value = withTiming(1, { duration: 160 });
-      scheduleOnRN(hold, true);
+  const gesture = useFinger(
+    room,
+    {
+      down: (at) => {
+        'worklet';
+        finger.value = at;
+        held.value = withTiming(1, { duration: 160 });
+        scheduleOnRN(hold, true);
+      },
+      move: (at) => {
+        'worklet';
+        finger.value = at;
+      },
+      up: () => {
+        'worklet';
+        held.value = withTiming(0, { duration: 240 });
+        scheduleOnRN(hold, false);
+      },
     },
-    onUpdate: (event) => {
-      'worklet';
-      finger.value = { x: event.x, y: event.y + top };
-    },
-    onFinalize: () => {
-      'worklet';
-      held.value = withTiming(0, { duration: 240 });
-      scheduleOnRN(hold, false);
-    },
-  });
+    { at: pad, size: padSize },
+  );
 
   /** 0 = small, 1 = large. */
   const wide = (time: number): number => {
@@ -175,7 +177,7 @@ export function BigBreaths({ round, clock, room }: ToysProps<Breaths, BreathInpu
         {waits ? null : <Glove press={press} size={padSize * 0.62} />}
       </Pad>
       <Coach round={round} room={room} gesture={{ kind: 'hold' }} at={pad} label={t('games.big-breaths.pad')} />
-      <Glass room={room} gesture={pan} />
+      <Glass room={room} gesture={gesture} />
     </View>
   );
 }

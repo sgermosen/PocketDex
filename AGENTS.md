@@ -27,6 +27,8 @@ git fetch origin claude/hopeful-lamport-b1xenn && git switch claude/hopeful-lamp
    in the middle of a sentence, the status shows the command that brings that sentence back.
 6. **Go on at the next step** under *Where it stands*. If it is missing, write it down before you write code.
 
+Can your session start many agents at once? [`docs/guides/LEAD_A_TEAM.md`](docs/guides/LEAD_A_TEAM.md) has the way that built most of this game, ready to start.
+
 ### While you work
 
 | When | What you do |

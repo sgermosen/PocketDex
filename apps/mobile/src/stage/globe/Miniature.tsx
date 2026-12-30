@@ -32,6 +32,8 @@ const FEW_TREES = 3;
 /** Metres that our own well is tall. */
 const WELL_M = 3;
 const WARM = '#ffa552';
+/** In the measures of the house: when nobody lies in front of it, the house itself snores. */
+const ROOF_RIDGE: V3 = [-0.12, 0.92, 0.42];
 const MIDDLE: V3 = [0, 0, 0];
 const RAD = Math.PI / 180;
 
@@ -81,7 +83,7 @@ export function Miniature({ realm, friend, dark, held, glass }: MiniatureProps) 
           shadow={false}
         />
         <Smoke slow={dark} inward={Math.sign(home.turn)} />
-        {dark ? <Asleep /> : null}
+        {dark && !friend ? <Asleep at={ROOF_RIDGE} /> : null}
       </ViroNode>
       {dark ? (
         <>
