@@ -218,8 +218,8 @@ describe('fifteen meetings without a network, against the real server', () => {
     const tablet = await outside();
     await emptyBattery(tablet, 10 * MINUTE, 5 * MINUTE);
     await meet(tablet, 8);
-    tablet.time.now += MINUTE;
     tablet.ahead = -50_000;
+    expect(tablet.clock.clock.now()).toBeLessThanOrEqual(tablet.time.now);
     await meet(tablet, 15);
     await comeHome(tablet);
   });
@@ -238,16 +238,19 @@ describe('fifteen meetings without a network, against the real server', () => {
   it.each([
     ['three days', 3 * DAY],
     ['three hours', 3 * HOUR],
-  ])('with a clock %s behind that the phone knew, and that somebody puts right by hand in the middle', async (_, lost) => {
-    const tablet = await outside(-lost);
-    await meet(tablet, 8);
-    // in the settings of the tablet, with the game in the background
-    tablet.time.now += 3 * MINUTE;
-    tablet.ahead = 0;
-    await meet(tablet, 15);
-    await comeHome(tablet);
-    await expectToday(tablet);
-  });
+  ])(
+    'with a clock %s behind that the phone knew, and that somebody puts right by hand in the middle',
+    async (_, lost) => {
+      const tablet = await outside(-lost);
+      await meet(tablet, 8);
+      // in the settings of the tablet, with the game in the background
+      tablet.time.now += 3 * MINUTE;
+      tablet.ahead = 0;
+      await meet(tablet, 15);
+      await comeHome(tablet);
+      await expectToday(tablet);
+    },
+  );
 
   it('with a clock that was ahead, as the phone knew, and that somebody puts right by hand in the middle', async () => {
     const tablet = await outside(3 * HOUR);
@@ -286,11 +289,7 @@ describe('fifteen meetings without a network, against the real server', () => {
     await emptyBattery(tablet, 3 * DAY);
     await meet(tablet, 15);
     tablet.online = true;
-    const answers = await Promise.all([
-      tablet.net.call('GET /v1/me'),
-      tablet.talk(),
-      tablet.net.call('GET /v1/me'),
-    ]);
+    const answers = await Promise.all([tablet.net.call('GET /v1/me'), tablet.talk(), tablet.net.call('GET /v1/me')]);
     expect(answers[0]).toHaveProperty('family');
     await comeHome(tablet);
     await expectToday(tablet);

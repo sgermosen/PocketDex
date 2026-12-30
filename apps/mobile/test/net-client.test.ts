@@ -308,6 +308,43 @@ describe('the door to the network', () => {
     expect(offset).toBe(-3_600_000);
   });
 
+  it('signs every question again that was under way when the first answer has put the clock right', async () => {
+    let offset = -3 * 86_400_000;
+    let corrections = 0;
+    net = make({
+      now: () => time.now + offset,
+      correctClock(ms) {
+        offset += ms;
+        corrections++;
+      },
+    });
+    const date = new Date(time.now).toUTCString();
+    const no = { status: 401, body: { error: 'clock' }, headers: { date } };
+    answers = [no, no, no, { body: { fine: true }, headers: { date } }];
+    const all = Promise.all([net.call('GET /v1/me'), net.call('GET /v1/player'), net.call('GET /v1/me')]);
+    await settled();
+    expect(await all).toEqual([{ fine: true }, { fine: true }, { fine: true }]);
+    expect(corrections).toBe(1);
+    expect(Math.abs(offset)).toBeLessThan(1_000);
+  });
+
+  it('does not take the hour for a wrong clock in which the phone has slept between question and answer', async () => {
+    let offset = 0;
+    let wake = (): void => undefined;
+    const date = new Date(time.now).toUTCString();
+    net = make({
+      now: () => time.now + offset,
+      correctClock: (ms) => (offset += ms),
+      fetch: () => new Promise((done) => (wake = () => done(new Response('{}', { headers: { date } })))),
+    });
+    const question = net.call('GET /v1/me');
+    await settled();
+    time.now += 3_600_000;
+    wake();
+    await question;
+    expect(offset).toBe(0);
+  });
+
   it('does not turn in circles when the clock cannot be repaired', async () => {
     answers = [{ status: 401, body: { error: 'clock' } }];
     expect(await failure(net.call('GET /v1/me'))).toMatchObject({ code: 'clockWrong' });

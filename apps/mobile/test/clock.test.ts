@@ -91,6 +91,14 @@ describe('the time of the game', () => {
       expect((await woken(says, truth)).clock.now()).toBe(truth);
     });
 
+    it('is the one of the phone again, even if somebody has not put it right to the second', async () => {
+      let says = NOON - 10 * MINUTE;
+      const { clock } = await woken(() => says, NOON);
+      expect(clock.now()).toBe(NOON);
+      says = NOON - 40_000;
+      expect(clock.now()).toBe(NOON - 40_000);
+    });
+
     it('may still be put back by an answer: then it was ahead', async () => {
       const { clock, correctClock } = await woken(() => NOON + DAY, NOON + DAY);
       correctClock(-DAY);
@@ -102,6 +110,61 @@ describe('the time of the game', () => {
       expect(clock.now()).toBe(NOON - 2_000);
       expect(local.items.size).toBe(0);
     });
+  });
+
+  describe('when somebody puts a clock right by hand that the phone knew to be wrong', () => {
+    /** The server has said by how much the clock is behind, and something has happened a minute ago. */
+    const known = async (lost: number) => {
+      const phone = { says: NOON - lost };
+      const made = createClock({ now: () => phone.says, tz: () => 60 }, local, {
+        get: async (key) => vault[key] ?? null,
+      });
+      await settled();
+      made.correctClock(lost);
+      made.notBefore(made.clock.now());
+      return { ...made, phone };
+    };
+
+    it.each([10 * MINUTE, 3 * HOUR, 3 * DAY])('does not run ahead (%i ms)', async (lost) => {
+      const { clock, phone } = await known(lost);
+      expect(clock.now()).toBe(NOON);
+      // two minutes in the settings
+      phone.says = NOON + 2 * MINUTE;
+      expect(clock.now()).toBe(NOON + 2 * MINUTE);
+      expect(local.items.get('clock.wrongBy')).toBe(0);
+    });
+
+    it('sees it after a new start as well, when the clock was wrong by days', async () => {
+      await known(3 * DAY);
+      const again = opened(20 * MINUTE);
+      await settled();
+      again.notBefore(NOON);
+      expect(again.clock.now()).toBe(NOON + 20 * MINUTE);
+    });
+
+    it('takes a night in which the phone has slept for a night', async () => {
+      const { clock, phone } = await known(3 * HOUR);
+      phone.says += 9 * HOUR;
+      expect(clock.now()).toBe(NOON + 9 * HOUR);
+    });
+  });
+
+  it('forgets a time that has not come yet, even if the app was closed before anything else happened', async () => {
+    const ahead = opened(3 * HOUR);
+    await settled();
+    ahead.notBefore(NOON + 3 * HOUR);
+    ahead.correctClock(-3 * HOUR);
+    const again = opened(3 * HOUR);
+    await settled();
+    // the game that was saved is still one of this evening
+    again.notBefore(NOON + 3 * HOUR);
+    expect(again.clock.now()).toBe(NOON);
+    // from now on what has happened counts again
+    again.notBefore(NOON);
+    const empty = opened(-DAY);
+    await settled();
+    empty.notBefore(NOON);
+    expect(empty.clock.now()).toBe(NOON);
   });
 
   it('believes an answer of the server more than what it remembers', async () => {

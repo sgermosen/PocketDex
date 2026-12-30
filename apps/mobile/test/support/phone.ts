@@ -23,6 +23,8 @@ export class Phone {
   outside = 0;
   /** The clock of this phone is wrong by so many milliseconds. The game learns the right time from the server. */
   ahead = 0;
+  /** What it adds to UTC, in minutes. */
+  tz = 0;
   clock: GameClock;
   game: Game;
   private ids = 0;
@@ -48,7 +50,7 @@ export class Phone {
   }
 
   private wake(): GameClock {
-    return createClock({ now: () => this.time.now + this.ahead, tz: () => 0 }, this.local, {
+    return createClock({ now: () => this.time.now + this.ahead, tz: () => this.tz }, this.local, {
       get: async () => (this.session ? 'a session' : null),
     });
   }

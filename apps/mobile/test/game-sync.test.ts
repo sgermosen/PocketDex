@@ -1,11 +1,12 @@
-import type { Command, QueuedCommand, SyncRequest } from '@game/core';
-import { DAY, DEFAULT_LIVE, HOUR, MAX_SLOTS, MINUTE, spawnWindow, wildAt } from '@game/core';
+import type { QueuedCommand, SyncRequest } from '@game/core';
+import { DAY, DEFAULT_LIVE, HOUR, MINUTE } from '@game/core';
 import { describe, expect, it, vi } from 'vitest';
 import { NetError } from '../src/contracts/services.ts';
 import type { SavedGame } from '../src/state/game/saved.ts';
 import { GAME_KEY } from '../src/state/game/saved.ts';
 import { Phone } from './support/phone.ts';
 import { settled } from './support/time.ts';
+import { friendsOf, meetUntil } from './support/walk.ts';
 
 const sync = 'POST /v1/player/sync';
 const family = async (): Promise<Phone> => {
@@ -177,8 +178,6 @@ describe('without network', () => {
 });
 
 describe('a walk without network', () => {
-  type From = Extract<Command, { type: 'purify.start' }>['from'];
-
   /** A family on a sunny day, with Light for everybody. */
   const outside = async (): Promise<Phone> => {
     const phone = new Phone();
@@ -190,38 +189,9 @@ describe('a walk without network', () => {
     phone.server.online = false;
     return phone;
   };
-  const play = (phone: Phone, command: Command): void => {
-    phone.time.now += 4_000;
-    expect(phone.run(command), command.type).toMatchObject({ ok: true });
-  };
-  /** Somebody who waits on the map, as the globe finds them. */
-  const onTheMap = ({ player, store, clock }: Phone): From => {
-    const window = spawnWindow(clock.clock.now() + 4_000);
-    for (let slot = 0; slot < MAX_SLOTS; slot++) {
-      if (player.claims[`s:${slot}:${window}`] || !wildAt(store.content, player, 0, slot, window, 0)) continue;
-      return { kind: 'wild', slot, window, ring: 0 };
-    }
-    throw new Error('Nobody is on the map: this phone has no seeds for the day that it believes in');
-  };
-  const makeFriends = (phone: Phone, from: From): void => {
-    play(phone, { type: 'purify.start', from, mode: 'steps' });
-    play(phone, { type: 'purify.feeling', guess: phone.player.encounter!.feelings[0]! });
-    while (phone.player.encounter?.phase === 'soothe')
-      play(phone, { type: 'purify.round', charm: phone.player.encounter.charms[0]!, score: 1 });
-    if (phone.player.encounter) play(phone, { type: 'purify.seal', quality: 1 });
-  };
-  const friends = ({ creatures }: Phone['player']): string[] =>
-    Object.values(creatures).map((c) => `${c.uid} ${c.speciesId}`);
-  /** Walks until so many live here. Every second one waits on the map, the others come along. */
-  const meet = async (phone: Phone, count: number): Promise<void> => {
-    while (friends(phone.player).length < count) {
-      phone.time.now += 60_000;
-      phone.walk(70);
-      for (const { id } of phone.player.personal) makeFriends(phone, { kind: 'personal', id });
-      if (friends(phone.player).length < count) makeFriends(phone, onTheMap(phone));
-    }
-    expect(friends(phone.player)).toHaveLength(count);
-    await phone.game.settle();
+  const meet = (phone: Phone, count: number): Promise<void> => {
+    meetUntil(phone, count);
+    return phone.game.settle();
   };
   const waiting = async (phone: Phone): Promise<QueuedCommand[]> => (await phone.local.get<SavedGame>(GAME_KEY))!.queue;
   const comeHome = async (phone: Phone): Promise<void> => {
@@ -236,8 +206,8 @@ describe('a walk without network', () => {
     new Map(phone.server.requests.flatMap((r) => ((r.body as SyncRequest)?.commands ?? []).map((c) => [c.id, c.at])));
   /** Everybody is with the server, and every command has the time at which it was made. */
   const expectAll = (phone: Phone, made: QueuedCommand[], count: number): void => {
-    expect(friends(phone.server.state)).toHaveLength(count);
-    expect(friends(phone.server.state)).toEqual(friends(phone.player));
+    expect(friendsOf(phone.server.state)).toHaveLength(count);
+    expect(friendsOf(phone.server.state)).toEqual(friendsOf(phone.player));
     const times = arrived(phone);
     expect(made.map((c) => times.get(c.id))).toEqual(made.map((c) => c.at));
   };
