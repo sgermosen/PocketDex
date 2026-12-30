@@ -204,7 +204,7 @@ export const species = inRealm('dreamlight-library', 281, [
     {
       id: 'winkatato', name: 'Winkatato', tint: ['#d9ab68', '#4f9d8a'],
       moment: 'Born on the back seat, right outside our door, when somebody was suddenly much too asleep to walk.',
-      mischief: 'Has three eyes. Two of them are closed.',
+      mischief: 'Snores with one eye shut. The other one checks whether you believe it.',
       gift: 'Gets heavier and heavier until you have to hold it with both arms.',
       askTogether: 'When did you last pretend to be asleep?',
       trick: ['wink', 'One Eye Open'],

@@ -74,7 +74,7 @@
     }
   ],
   "face": {
-    "x": -0.02, "y": 1, "gap": 0.36,
+    "x": 0.02, "y": 1, "gap": 0.36,
     "eye": { "kind": "round", "size": 0.165, "ink": "#3a1a22", "glow": "#ff9a5a", "odd": 1.12 }, "mouth": "o",
     "happy": "laugh", "mouthY": -0.135, "mouthSize": 0.085, "blush": "#ff9c8a", "blushX": 0.33, "blushY": -0.12
   },

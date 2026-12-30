@@ -1,0 +1,245 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
+
+diff --git a/apps/mobile/src/contracts/services.ts b/apps/mobile/src/contracts/services.ts
+index 5c5a48c47525eef4636d0b3d8c5a5fadca5ee247..8f7795cf756f6e1bd74a980819a5376c312269af 100644
+--- a/apps/mobile/src/contracts/services.ts
++++ b/apps/mobile/src/contracts/services.ts
+@@ -89,10 +89,17 @@ export interface PaidReceipt {
+   /** Tell the store that the content was delivered. Only after the server has granted it. */
+   finish(): Promise<void>;
+ }
++export interface StorePrice {
++  /** Exactly as the store writes it: "MX$59.00". The only thing that is ever shown beside an offer. */
++  text: string;
++  /** The same as a number, and the ISO code of its money. Only to say about how much a limit is: payments.about. */
++  amount: number;
++  currency: string;
++}
+ export interface StoreService {
+   readonly provider: StoreProvider;
+   /** Local prices as the store shows them, by offer id. Offers the store does not know are missing. */
+-  prices(offers: OfferId[]): Promise<Record<OfferId, string>>;
++  prices(offers: OfferId[]): Promise<Record<OfferId, StorePrice>>;
+   buy(
+     order: CreateOrderResponse,
+   ): Promise<
+diff --git a/apps/mobile/src/services/harness/sandbox-store.ts b/apps/mobile/src/services/harness/sandbox-store.ts
+index 26bcb5da0b95aa3a59eb9f0e9766e6aff948f621..393788c058e917e2ac102fc21130e9b8a1e69f22 100644
+--- a/apps/mobile/src/services/harness/sandbox-store.ts
++++ b/apps/mobile/src/services/harness/sandbox-store.ts
+@@ -5,7 +5,7 @@
+ import { content } from '@game/content';
+ import type { CreateOrderResponse } from '@game/core';
+ import { storeProductId } from '@game/core';
+-import type { LocalStorage, PaidReceipt, StoreService, Unsubscribe } from '../../contracts/services.ts';
++import type { LocalStorage, PaidReceipt, StorePrice, StoreService, Unsubscribe } from '../../contracts/services.ts';
+ import { texts } from '../language.ts';
+ import { createListeners } from '../shared/listeners.ts';
+ 
+@@ -29,6 +29,8 @@ export interface SandboxTill {
+ }
+ 
+ const KEY = 'sandbox.payments';
++/** One of our dollars is one euro here. */
++const CURRENCY = 'EUR';
+ interface Payment {
+   orderId: string;
+   state: 'waiting' | 'paid';
+@@ -72,9 +74,10 @@ const receipt = (orderId: string, decision: 'approve' | 'decline'): PaidReceipt
+ 
+ export function createSandboxStore(local: LocalStorage): StoreService {
+   storage = local;
+-  const priceOf = (offerId: string): string | null => {
++  const priceOf = (offerId: string): StorePrice | null => {
+     const price = content.offers.find((o) => o.id === offerId)?.price;
+-    return price?.currency === 'real' ? texts().price(price.cents, 'EUR') : null;
++    if (price?.currency !== 'real') return null;
++    return { text: texts().price(price.cents, CURRENCY), amount: price.cents / 100, currency: CURRENCY };
+   };
+ 
+   function ask(order: CreateOrderResponse): Promise<Decision> {
+@@ -82,7 +85,7 @@ export function createSandboxStore(local: LocalStorage): StoreService {
+     open?.settle('cancel');
+     const offer = content.offers.find((o) => storeProductId(o.id) === order.productId);
+     return new Promise((settle) => {
+-      open = { order, name: offer?.name ?? order.productId, price: (offer && priceOf(offer.id)) ?? '?', settle };
++      open = { order, name: offer?.name ?? order.productId, price: (offer && priceOf(offer.id)?.text) ?? '?', settle };
+       changes.emit();
+     });
+   }
+@@ -91,7 +94,7 @@ export function createSandboxStore(local: LocalStorage): StoreService {
+     provider: 'sandbox',
+     prices: async (offers) =>
+       Object.fromEntries(
+-        offers.map((id) => [id, priceOf(id)]).filter((entry): entry is [string, string] => entry[1] !== null),
++        offers.map((id) => [id, priceOf(id)]).filter((entry): entry is [string, StorePrice] => entry[1] !== null),
+       ),
+     async buy(order): Promise<Outcome> {
+       switch (await ask(order)) {
+diff --git a/apps/mobile/src/services/phone/store.ts b/apps/mobile/src/services/phone/store.ts
+index 4abe664afef67ef1bc5dcf172c82d507e63a4769..edeef522cc069d9f8ecb0de8a1b96832265026ca 100644
+--- a/apps/mobile/src/services/phone/store.ts
++++ b/apps/mobile/src/services/phone/store.ts
+@@ -19,7 +19,7 @@ import {
+   requestPurchase,
+ } from 'expo-iap';
+ import { Platform } from 'react-native';
+-import type { PaidReceipt, StoreService } from '../../contracts/services.ts';
++import type { PaidReceipt, StorePrice, StoreService } from '../../contracts/services.ts';
+ import { createListeners } from '../shared/listeners.ts';
+ 
+ type Outcome = Awaited<ReturnType<StoreService['buy']>>;
+@@ -116,10 +116,12 @@ export function createPhoneStore(): StoreService {
+       await connect();
+       const offerOf = new Map<string, OfferId>(offers.map((id) => [storeProductId(id), id]));
+       const products = (await fetchProducts({ skus: [...offerOf.keys()], type: 'in-app' })) ?? [];
+-      const prices: Record<OfferId, string> = {};
++      const prices: Record<OfferId, StorePrice> = {};
+       for (const product of products) {
+         const offer = offerOf.get(product.id);
+-        if (offer && product.displayPrice) prices[offer] = product.displayPrice;
++        // without a number the offer can still be bought: only the limit has nothing to say about it
++        if (offer && product.displayPrice)
++          prices[offer] = { text: product.displayPrice, amount: product.price ?? 0, currency: product.currency };
+       }
+       return prices;
+     },
+diff --git a/apps/mobile/src/state/index.ts b/apps/mobile/src/state/index.ts
+index c4c6759ccfaa4e5e070de5ef3888afd95b6683d0..25aa38f6033e08d245141d41c722fec45125e3aa 100644
+--- a/apps/mobile/src/state/index.ts
++++ b/apps/mobile/src/state/index.ts
+@@ -102,6 +102,7 @@ export const payments = createPayments({
+   net,
+   store: () => services.store,
+   game: () => game.store.getState(),
++  write: (hundredths, currency) => texts().price(hundredths, currency),
+   mayBuy: () => vault.current()?.role === 'adult',
+   confirm: (reason) => device.confirm(reason),
+ });
+diff --git a/apps/mobile/src/state/payments.ts b/apps/mobile/src/state/payments.ts
+index 18769659bbb603062e2b19a1af3730b5f1e7e953..294c7c814781d36e750610f8f2cd4c0e758c44f3 100644
+--- a/apps/mobile/src/state/payments.ts
++++ b/apps/mobile/src/state/payments.ts
+@@ -2,8 +2,8 @@
+  * Family store from the tap to the delivery: order on our server, payment sheet of Apple or Google, receipt back to our
+  * server. Payments that were interrupted anywhere on the way are finished later by themselves, never paid twice.
+  */
+-import type { OfferId, OrderInfo } from '@game/core';
+-import type { NetService, PaidReceipt, StoreService } from '../contracts/services.ts';
++import type { OfferDef, OfferId, OrderInfo } from '@game/core';
++import type { NetService, PaidReceipt, StorePrice, StoreService } from '../contracts/services.ts';
+ import { NetError } from '../contracts/services.ts';
+ import type { GameStore } from '../contracts/state.ts';
+ import type { Timers } from '../services/shared/timing.ts';
+@@ -18,11 +18,17 @@ export type PurchaseResult =
+   | { status: 'pending' }
+   /** Paid, but our server could not check it yet. It arrives by itself. */
+   | { status: 'checking' }
+-  | { status: 'failed'; message: string };
++  /** paid = the store has taken the money, and our server does not take the receipt: a person has to look at it. */
++  | { status: 'failed'; paid: boolean; message: string };
+ 
+ export interface Payments {
+   /** Prices as the store shows them, by offer id. An offer that is missing cannot be bought here. */
+-  prices(offers: OfferId[]): Promise<Record<OfferId, string>>;
++  prices(offers: OfferId[]): Promise<Record<OfferId, StorePrice>>;
++  /**
++   * About how much so many of our cents are in the money of this store, as a friendly number: "MX$200". For the limit of
++   * the month and its sum, and never without the word "about". null = the store does not say.
++   */
++  about(cents: number): Promise<string | null>;
+   /**
+    * Asks for the grown-up again every time, also when the parent area is still open: a child who gets the phone back
+    * must not be able to buy. reason = what the phone shows while it asks. Rejects with a NetError when the server does
+@@ -36,7 +42,9 @@ export interface Payments {
+ export interface PaymentDeps {
+   net(): NetService;
+   store(): StoreService;
+-  game(): Pick<GameStore, 'onServer'>;
++  game(): Pick<GameStore, 'onServer' | 'content'>;
++  /** Writes an amount in hundredths of this currency, in the language of the phone. */
++  write(hundredths: number, currency: string): string;
+   /** Orders belong to grown-ups. */
+   mayBuy(): boolean;
+   /** Is a grown-up holding the phone at this moment? */
+@@ -45,8 +53,38 @@ export interface PaymentDeps {
+ }
+ 
+ const AGAIN_MS = 60_000;
++const CENTS = 100;
++
++interface Rate {
++  perDollar: number;
++  currency: string;
++}
++const forMoney = (offers: readonly OfferDef[]): OfferDef[] => offers.filter(({ price }) => price.currency === 'real');
+ 
+-export function createPayments({ net, store, game, mayBuy, confirm, timers }: PaymentDeps): Payments {
++/**
++ * The cents of an offer are US dollars, and every store has its own prices for them. The middle one of all offers is
++ * right even when one of them was rounded up a lot, and nobody has to look after a list of exchange rates.
++ */
++function rateOf(offers: readonly OfferDef[], prices: Record<OfferId, StorePrice>): Rate | null {
++  const all = forMoney(offers)
++    .flatMap(({ id, price }): Rate[] => {
++      const here = prices[id];
++      if (price.currency !== 'real' || price.cents <= 0 || !here || !(here.amount > 0)) return [];
++      return [{ perDollar: (here.amount * CENTS) / price.cents, currency: here.currency }];
++    })
++    .sort((a, b) => a.perDollar - b.perDollar);
++  return all[Math.floor(all.length / 2)] ?? null;
++}
++
++/** Nobody believes that a limit is "about 197.34": 200, and 41,200, and 19, but 1.8. */
++function friendly(amount: number): number {
++  const step = amount >= 100 ? 10 ** Math.max(1, Math.floor(Math.log10(amount)) - 2) : amount >= 10 ? 1 : 0.1;
++  return Math.round(amount / step) * step;
++}
++/** "MX$200.00" → "MX$200": two digits behind the point would promise that somebody has counted exactly. */
++const withoutZeros = (price: string): string => price.replace(/[.,]00(?!\d)/, '');
++
++export function createPayments({ net, store, game, write, mayBuy, confirm, timers }: PaymentDeps): Payments {
+   let running: Promise<void> | null = null;
+   /** An order that nobody wants any more is on its way back to the server. */
+   let givingBack: Promise<unknown> = Promise.resolve();
+@@ -64,7 +102,7 @@ export function createPayments({ net, store, game, mayBuy, confirm, timers }: Pa
+     } catch (error) {
+       if (!(error instanceof NetError)) throw error;
+       if (error.code === 'receiptRefused' || error.code === 'receiptUsed' || error.code === 'notFound')
+-        return { status: 'failed', message: error.message };
++        return { status: 'failed', paid: true, message: error.message };
+       return { status: 'checking' };
+     }
+   }
+@@ -82,8 +120,21 @@ export function createPayments({ net, store, game, mayBuy, confirm, timers }: Pa
+     await running;
+   }
+ 
++  /** What one of our dollars is here. Learned from every list of prices, so that nobody waits while the limit is chosen. */
++  let rate: Rate | null = null;
++  async function prices(offers: OfferId[]): Promise<Record<OfferId, StorePrice>> {
++    const found = await store().prices(offers);
++    rate = rateOf(game().content.offers, found) ?? rate;
++    return found;
++  }
++
+   return {
+-    prices: (offers) => store().prices(offers),
++    prices,
++    async about(cents) {
++      if (!rate) await prices(forMoney(game().content.offers).map(({ id }) => id)).catch(() => undefined);
++      if (!rate) return null;
++      return withoutZeros(write(Math.round(friendly((cents / CENTS) * rate.perDollar) * 100), rate.currency));
++    },
+     async buy(offerId, forPlayerId, reason) {
+       if (!(await confirm(reason))) return { status: 'cancelled' };
+       // an open order counts for the limit of the month: the next one must not come first
+@@ -99,6 +150,7 @@ export function createPayments({ net, store, game, mayBuy, confirm, timers }: Pa
+           .call('DELETE /v1/shop/orders/:id', { params: { id: order.orderId } })
+           .catch(() => undefined);
+       }
++      if (outcome.status === 'failed') return { ...outcome, paid: false };
+       if (outcome.status !== 'paid') return outcome;
+       const result = await deliver(order.orderId, outcome.paid);
+       if (result.status === 'checking') later.within(AGAIN_MS / 6);
