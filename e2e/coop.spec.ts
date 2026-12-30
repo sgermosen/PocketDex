@@ -169,6 +169,10 @@ test('two phones find each other by four pictures, win, and each gets what belon
   await mum.tap('Leave');
   await expect.poll(() => kid.do((g) => g.stores.party.getState().members.length)).toBe(1);
   expect(await kid.do((g) => g.stores.party.getState().members[0]!.host)).toBe(true);
+  // now the child is the host, and has no Cheer-Off of its own yet
+  await expect(kid.text('Whoever has a Cheer-Off open lays the table.')).toBeVisible();
+  await expect(mark(kid, 'coop-ready')).toHaveCount(0);
+  await kid.picture('host-without', { also: ['small'] });
 });
 
 test('a closed app, a tunnel and somebody who gets up do not end it', async ({ game: mum, anotherPhone }) => {

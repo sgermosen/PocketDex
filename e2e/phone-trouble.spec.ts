@@ -53,7 +53,7 @@ test('a full phone says so in the middle of the game, and forgets nothing as soo
   // it is no alarm: whoever goes on playing is not told every ten seconds
   await expect(game.page.getByText(note)).toHaveCount(0);
   await game.do((g) => g.save());
-  await game.page.waitForTimeout(500);
+  await game.settled();
   await expect(game.page.getByText(note)).toHaveCount(0);
 
   await refuse(game, '');
@@ -77,8 +77,10 @@ test('a phone that keeps nothing at the start says what may help', async ({ game
   await game.page.reload();
   await expect(game.text('Perhaps it is full')).toBeVisible();
   await expect(game.page.getByTestId('tripped-set-up')).toHaveCount(0);
-  await game.picture('keeps-nothing', { also: ['small'], languages: ['en'] });
   expect(complaints(game)).toEqual([expect.stringMatching(/Stumble \w{5} in start: Error: disk/)]);
+  await game.picture('keeps-nothing', { also: ['small'], languages: ['en'] });
+  // the language of a picture is a setting, and it could not be kept either
+  game.trouble.splice(0);
 
   await refuse(game, '');
   await game.tap('Try again');

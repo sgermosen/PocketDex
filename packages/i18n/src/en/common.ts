@@ -333,7 +333,7 @@ export const common = {
     setUp: 'Set this phone up again',
     /** Above the question that only a grown-up can answer. */
     setUpWhy:
-      'Set this phone up again? Then you place the globe once more, and sign in if you have an account. Everybody you have met stays.',
+      'Set this phone up again? Then you place the globe and your quiet places once more, and sign in if you have an account. Everybody you have met stays.',
   },
 
   network: {
