@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: M
 area: ops
-status: taken
-since: 2026-12-30 04:11
-by: 2026-12-29-a
+status: done
 needs: [T-096]
 files: [tools/native-privacy.mjs, tools/native-privacy/* (new), tools/test/native-privacy.test.ts, tools/test/native-privacy-ios.test.ts (new), tools/test/native-privacy-builds.test.ts (new), tools/question-in-picture.mjs (new), tools/test/question-in-picture.test.ts (new), apps/mobile/privacy-rules.json, apps/mobile/src/Root.tsx, apps/mobile/src/ui/controls/Toy.tsx, apps/mobile/test/ui/rows-that-wrap.test.ts (new), e2e/phone-layout.spec.ts (new), e2e/support/phone-layout.ts (new), e2e/support/phone-layout/* (new), package.json, package-lock.json, .github/workflows/native.yml, .github/workflows/release.yml, .github/scripts/android-smoke.sh, .github/scripts/ios-smoke.sh, apps/mobile/README.md (new), docs/legal/RELEASE_CHECKLIST.md, docs/DEPLOYMENT.md, tasks/T-005-test-augmented-reality-on-real-phones.md, apps/mobile/src/ui/controls/IconButton.tsx, apps/mobile/src/ui/game/KeeperMedallion.tsx, apps/mobile/src/features/store/OfferCard.tsx, e2e/gallery.spec.ts, docs/guides/ADD_A_SCREEN.md, docs/ARCHITECTURE.md, docs/legal/STORE_FORMS.md, tools/test/phone-layout.test.ts (new), tools/test/native-smoke.test.ts (new), apps/mobile/scripts/privacy/problems.ts, apps/mobile/test/check-privacy.test.ts]
 verify: npx vitest run --project tools native-privacy native-smoke question-in-picture
@@ -129,7 +127,7 @@ Left out on purpose: `NSPrivacyAccessedAPITypes` are not compared in the finishe
   The one thing that is another in there, the AR engine for real iPhones (`ViroKit.xcframework/ios-arm64`), was searched by hand for all 24 forbidden names (12:31 UTC): none of them is a false alarm. The next rehearsal of T-173 shows it. What to do on a day without a Mac stands in DEPLOYMENT, 4, way A
 - **The newest rule** (`forbiddenTexts`, 13:32 UTC, a wish of T-275): an Android app whose sound library has not got the repair for the buttons of the headphones is refused. Seen with real packages of `aapt2`, not yet with the real app: the next native build is the first
 
-**`npm run check` (box 4):** green in one go at 10:06 UTC. After the attack, from 13:02 to 13:15 UTC: types, recipes, content and backlog green, 7,070 unit tests passed, all of this task among them. Red and not from here: the lint of two files that somebody was just writing (`tools/test/wrong-clock.test.ts`, `apps/mobile/plugins/repair-sound.ts`),
+**`npm run check` (box 4):** green in one go at 10:06 UTC, and on GitHub at 11:08 UTC (52737370700, without the browser tests). After the attack, from 13:02 to 13:15 UTC: types, recipes, content and backlog green, 7,070 unit tests passed, all of this task among them. Red and not from here: the lint of two files that somebody was just writing (`tools/test/wrong-clock.test.ts`, `apps/mobile/plugins/repair-sound.ts`),
 `gestures.test.ts` (the flat globe of T-037 is being built), three of `parade.test.ts` (T-265: an old line about full memory in the log of this kernel), and one of `live-check.test.ts` that ran out of its five seconds on the busy machine and is green alone.
 **The engine of the iPhone has its cure and lives** (10:55 UTC, the last remark under *Seen from outside*): before, a festival that changed behind its poster ended the app.
 
