@@ -127,7 +127,7 @@ async function sounds(pairs: ReadonlyArray<readonly string[]>): Promise<void> {
 
 async function build(folder: string): Promise<void> {
   rmSync(folder, { recursive: true, force: true });
-  const { status } = spawnSync(process.execPath, ['scripts/harness.mjs', 'export', '--output-dir', folder], {
+  const { status } = spawnSync(process.execPath, ['scripts/harness.mjs', 'play', '--output-dir', folder], {
     cwd: at('../../apps/mobile'),
     stdio: 'inherit',
     env: { ...process.env, EXPO_PUBLIC_API_URL: 'https://offline.invalid' },

@@ -46,7 +46,8 @@ Three small holes, all found by reading the code. A family that has paid must ke
 ## Where it stands
 A builder works on it since 03:50 UTC, before T-085 changes the same `settlement.ts`. Then somebody else attacks it.
 - **Steps 1, 2, 3** work and are tested. `shop`, `adapters`, `config` and `accounts/login` are green on a real PostgreSQL (414 tests, 04:20 UTC)
-- **Step 4**: `test/db` and `test/build` were green three times in a row at 04:29 UTC, while the others kept all processors busy (load 14 to 20 on 4 processors). Before and after on a processor that eight others want as well: being measured
+- **Step 4**: `test/db` and `test/build` were green three times in a row at 04:29 UTC, while the others kept all processors busy (load 14 to 20 on 4 processors). On one processor that eight other programs wanted as well, the old test of the database gave up after 20 seconds and the new one passed after 21.
+  The one with Ctrl+C passed three times (24 to 37 seconds); its old version passed there, too, so nobody has seen again why it was red. The second signal follows the line in the log within 20 ms now, and both may take three minutes
 - **Step 5** and the other documents are written: `apps/server/README.md` ("What the app has to know"), `docs/SECURITY.md` 3, `docs/DEPLOYMENT.md` 3.2 to 3.4 (the messages of the stores are not only about refunds any more), `infra/README.md` ("When something is wrong": what a red job `orders` or `refunds` means), `.env.example`, `infra/production.env.example`
 
 **Next:** the verify command, once more on both databases, because `finish()` has changed since (a store that is switched off). Then somebody else attacks it.

@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:34
 by: 2026-12-29-a
 needs: [T-029]
-files: [apps/mobile/src/stage/globe/Miniature.tsx (new), apps/mobile/src/stage/globe/miniature.ts (new), apps/mobile/src/stage/clay/little-world.ts (new), apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/globe/view.ts, apps/mobile/test/stage/miniature.test.ts (new), e2e/stage.spec.ts, docs/guides/ADD_A_GLOBE.md]
+files: [apps/mobile/src/stage/globe/Miniature.tsx (new), apps/mobile/src/stage/globe/miniature.ts (new), apps/mobile/src/stage/globe/SmallLife.tsx (new), apps/mobile/src/stage/globe/Shaken.tsx (new), apps/mobile/src/stage/globe/flight.ts (new), apps/mobile/src/stage/globe/rising.ts (new), apps/mobile/src/stage/globe/use-globe-view.ts (new), apps/mobile/src/stage/globe/use-unit.ts (new), apps/mobile/src/stage/clay/little-world.ts (new), apps/mobile/src/stage/clay/outside.ts, apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/globe/Landmarks.tsx, apps/mobile/src/stage/globe/view.ts, apps/mobile/src/stage/place.ts, apps/mobile/test/stage/miniature.test.ts (new), apps/mobile/test/stage/miniature-flight.test.ts (new), e2e/stage.spec.ts, docs/guides/ADD_A_GLOBE.md]
 verify: npx vitest run --project mobile stage/miniature && npm run typecheck -- mobile && npm run e2e -- stage -g globe
 ---
 
@@ -50,9 +50,11 @@ door to the edge, two or three things that exist only in this globe. A child wan
 
 ## Where it stands
 **In work** since 03:33 UTC, 30 December (page 2026-12-29-a, lane "little-world").
-**Works:** `globe/miniature.ts` (who stands where, pure) and `clay/little-world.ts` (land, hills, paths, pond, house) for all eight globes. Looked at from four sides, asleep and by day, in a small three.js preview outside of the repository, not
-yet in the engine.
-**The very next step:** `Miniature.tsx` and its place in `GlobeScene.tsx`, then the way into the walk (`globe/flight.ts`).
+**Works in the real engine:** the little world of all eight globes (`globe/miniature.ts` = who stands where, pure; `clay/little-world.ts` = land, hills, paths, pond, house; `globe/Miniature.tsx`), windows and light in front of the door when it is
+dark, smoke and "z" (`globe/SmallLife.tsx`), the shaking (`globe/Shaken.tsx`), the way through the glass (`globe/flight.ts`, `rising.ts`, `use-globe-view.ts`). Unit tests: `stage/miniature.test.ts`, `stage/miniature-flight.test.ts`.
+**Missing:** a film of the flight with held time (`holdTime`, `pass` in `e2e/support/games.ts`), pictures of the seven other globes with their own models and on small and tablet, own tests at the end of `e2e/stage.spec.ts` (`globe-walk` there has to
+wait with `g.stage(…, true)` now, because a walk that has just begun starts outside), `ADD_A_GLOBE.md`, the numbers "after".
+**The very next step:** `e2e/zz-little-world-look.spec.ts` (scratch, is deleted at the end) with `services.assets.ensure(realm)` and with held time.
 
 What the globe from outside costs (browser without a graphics card on a machine of GitHub, 390 x 844, 12 seconds each):
 
@@ -68,6 +70,15 @@ Decisions, each with its reason:
   `water` = on the pond, `roof` = on the roof of the house. A globe with much water in its streets gets a bigger pond with two boats
 - *The house is the same one everywhere*, of our own clay in the colours of the globe: home is what comes along. It is also there without a network
 - *Every thing has a place with a radius* (`room`) and becomes smaller when it is wider than that (`heightOf`, with the box that the factory measures): so a test can say that nothing touches anything, also for models that nobody has drawn yet
+- *The two worlds change places behind mist, by the distance of the camera* (`worldsAt`): there is no moment with both, no flash, and it is the same on the way back. The camera has its own even way (`wayBetween`), because the soft one of the rig rushes
+  through the glass in 0.16 seconds and nobody sees anything
+- *A walk that has just begun starts outside* and flies in after a short look. The handshake is another set, so without this nobody would ever see the way through the glass. Whoever comes back later in a walk comes down as before
+- *Fingers turn the globe, the camera stays where it is*: the light of the room and the window that is mirrored in the glass keep their place. The camera looks at the table from a side where this window lies on the shoulder of the glass
+- *The globe rocks, the table does not*: this is how one sees that somebody has touched it
+- *Smoke of cotton wool*, as in puppet films, instead of particles: it is soft on every phone and stands still for calm eyes
+- *Shadows only as wide as the glass*, and always switched on from `normal` upwards: the engine builds its shaders anew when a light with a shadow comes or goes
+- *Things in the streets give no answer from outside* (`Landmarks.tsx`): otherwise a tap on the glass opens a well that nobody can see
+- *As long as a model is on its way a tree of clay stands in its place*, in the colours of the globe: a guest without a network sees a small wood and not a gap
 
 ## Seen from outside (04:40 UTC, by somebody who builds nothing here)
 The eight little worlds are lovely, and one recognises each of them at once. Two things to look at before this is finished:

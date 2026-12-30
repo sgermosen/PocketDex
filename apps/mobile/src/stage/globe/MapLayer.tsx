@@ -23,6 +23,7 @@ import { createMapWork, ISLAND } from './work.ts';
 
 export const mapWork = createMapWork({
   write: (name, bytes) => services.assets.temporary(name, bytes),
+  discard: (name, keep) => services.assets.discard(name, keep),
   now: () => performance.now(),
 });
 

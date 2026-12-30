@@ -40,6 +40,8 @@ export interface MapWish {
 }
 export interface WorkTools {
   write(name: string, bytes: Uint8Array): Promise<AssetSource>;
+  /** Deletes what begins with `name` up to its star, except what begins with one of `keep`. */
+  discard(name: string, keep: readonly string[]): Promise<void>;
   /** Milliseconds. */
   now(): number;
 }
@@ -68,8 +70,10 @@ const NEAR_CHUNKS = 4;
 /** After so many metres somebody checks whether other pieces need the details now. */
 export const REPLAN_M = 45;
 const WRITERS = 2;
-/** Finished maps that wait on the shelf: the globe of today and one that was visited before. */
+/** Finished maps that wait on the shelf: the globe in the dress of today and in the one that it had before. */
 const SHELF = 2;
+/** The files of one map begin like this. */
+const filesOf = (key: string): string => `map-${key}-`;
 
 /** The meadow becomes the real town when its region has arrived: the same globe, another map. */
 export function keyOf({ map, theme }: MapWish): string {
@@ -86,10 +90,18 @@ export function keyOf({ map, theme }: MapWish): string {
   ).toString(36);
 }
 
-export function createMapWork({ write, now }: WorkTools) {
+export function createMapWork({ write, discard, now }: WorkTools) {
   const store = createStore<MapState>(() => EMPTY);
   let shelf: Site[] = [];
   let site: Site | null = null;
+
+  /** The streets around a home do not stay on this phone when the globe has gone from there. */
+  function tidy(): void {
+    discard(
+      'map-*',
+      shelf.map(({ state }) => filesOf(state.key)),
+    ).catch((error: unknown) => console.warn('Old pieces of a map could not be deleted', error));
+  }
 
   const show = (which: Site, change: Partial<MapState>): void => {
     which.state = { ...which.state, ...change };
@@ -122,12 +134,14 @@ export function createMapWork({ write, now }: WorkTools) {
   function send(which: Site): void {
     const { piece, doc } = which.waiting.shift()!;
     which.writing++;
-    write(`map-${which.state.key}-${piece.id.replace(':', '_')}.glb`, writeGlb(doc))
+    write(`${filesOf(which.state.key)}${piece.id.replace(':', '_')}.glb`, writeGlb(doc))
       .then((file) => put(which, { ...piece, file }))
       .catch((error: unknown) => console.warn('A piece of the map could not be saved', error))
       .finally(() => {
         which.writing--;
         checkComplete(which);
+        // it was still on its way to the disk when the globe left
+        if (!shelf.includes(which)) tidy();
       });
   }
 
@@ -148,7 +162,7 @@ export function createMapWork({ write, now }: WorkTools) {
 
   return {
     store,
-    /** Shows this globe in this dress. Asking again for the same one costs nothing. */
+    /** Shows this globe in this dress. Asking again for the same one costs nothing. A globe that stands somewhere else now is forgotten. */
     show(wish: MapWish, focus: Vec2): void {
       const key = keyOf(wish);
       if (site?.state.key === key) return;
@@ -161,8 +175,12 @@ export function createMapWork({ write, now }: WorkTools) {
         waiting: [],
         writing: 0,
       };
-      shelf = [site, ...shelf.filter((old) => old !== site)].slice(0, SHELF);
+      const { salt } = wish.map.globe;
+      const before = shelf;
+      shelf = [site, ...before.filter((old) => old !== site && old.wish.map.globe.salt === salt)].slice(0, SHELF);
       store.setState(site.state, true);
+      // the first time there may be something from the last time that somebody has played
+      if (before.length === 0 || before.some((old) => !shelf.includes(old))) tidy();
       if (!site.state.complete && !site.steps && site.known.size === 0) plan(site, focus);
     },
     /** The player has moved. */
@@ -191,12 +209,6 @@ export function createMapWork({ write, now }: WorkTools) {
     },
     get busy(): boolean {
       return site !== null && (site.steps !== null || site.waiting.length > 0 || site.writing > 0);
-    },
-    /** Forgets everything: the globe was removed from this phone. */
-    clear(): void {
-      site = null;
-      shelf = [];
-      store.setState(EMPTY, true);
     },
   };
 }

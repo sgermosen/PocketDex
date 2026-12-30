@@ -60,7 +60,7 @@ Without them the store pages must not open (gaps G3, G20 and G21 in `docs/COMPLI
 - [x] Checklist 3.3, 3.6 and 3.8 can be ticked with a test each.
 - [x] A production server without the name of its operator does not start and says why.
 - [x] The page *letter* of T-072, if it is there, says it as well, in both languages: *"If nobody opens the link, we forget the address after 14 days."*
-- [ ] Somebody else has read `forgetUnconfirmed` and tried to delete a confirmed family with it.
+- [x] Somebody else has read `forgetUnconfirmed` and tried to delete a confirmed family with it.
 - [ ] `npm run check` is green.
 
 ## Seen on GitHub
@@ -77,7 +77,9 @@ Without them the store pages must not open (gaps G3, G20 and G21 in `docs/COMPLI
 **Being attacked since 30 December 03:15 by 2026-12-29-a (somebody else than the builder).** Repaired so far, each with a test: a letter named the day in London, not the day where the family lives; an address that nobody
 has confirmed could get 97 letters a day; two parents who leave together were told the opposite of what happens; the letter to a known address named a button that does not exist; a letter that could not be counted was
 missing without a word. Decisions about these below, marked *(attack)*. Tried for real: three storms and fifty times the case of GitHub on a real PostgreSQL, nobody with a confirmed address was lost.
-Next step: break one line after the other in a copy and see whether a test notices it; then the verify command on both databases, all tests of the server once, and `npm run tasks -- done T-078`.
+Then 30 lines were broken one after the other in a copy: a test notices each of them (the locks only on a real PostgreSQL). A real backup was restored twice, with and without `forget`: nobody came back who had left, nobody was lost who had
+confirmed. An hour after the end nothing leads to the family any more, except for the number of the phone (60 days, DATA_MAP).
+Next step: the verify command on both databases, all tests of the server once, and `npm run tasks -- done T-078`.
 
 **Works:** all six steps, with tests. Tried by hand: `setup.sh`, `stack.sh` and `pages.mjs` in a copy with the real parser of
 `docker compose`; `main.ts` in production mode without the four settings (names each one and stops); `backup.sh run`, `restore`, `forget` with real psql and age; 24 rounds in which 16 families confirm,

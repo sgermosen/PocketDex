@@ -76,10 +76,11 @@ export function whereIsLegend({ tasks, legend }: Poster, { personal }: Pick<Play
 
 export type Step = { do: 'fetch'; id: string } | { do: 'walk' };
 
-/** The one big next step. */
-export function stepOf({ tasks }: Pick<Poster, 'tasks'>): Step {
-  const full = tasks.find(({ status }) => status === 'full');
-  return full ? { do: 'fetch', id: full.quest.id } : { do: 'walk' };
+/** The one big next step. The present of the open card comes first. */
+export function stepOf({ tasks }: Pick<Poster, 'tasks'>, open?: string | null): Step {
+  const full = tasks.filter(({ status }) => status === 'full').map(({ quest }) => quest.id);
+  const id = full.find((one) => one === open) ?? full[0];
+  return id ? { do: 'fetch', id } : { do: 'walk' };
 }
 
 /** The task whose card lies open when nobody has touched one: its present waits, or it is the first one that is not done. */

@@ -1,6 +1,523 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
 
+diff --git a/apps/mobile/src/features/festival/FestivalScreen.tsx b/apps/mobile/src/features/festival/FestivalScreen.tsx
+index 0220a18833a21594c751aef4b612c2f0565e19cf..ba930ecbc01153e2674c34e02b3ba825688e4570 100644
+--- a/apps/mobile/src/features/festival/FestivalScreen.tsx
++++ b/apps/mobile/src/features/festival/FestivalScreen.tsx
+@@ -1,27 +1,282 @@
+-import { useMemo } from 'react';
+-import { nav } from '../../nav/index.ts';
++import type { EventDef } from '@game/core';
++import type { MusicId } from '@game/sound-factory/ids';
++import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
++import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
++import { useSafeAreaInsets } from 'react-native-safe-area-context';
++import { playFx } from '../../fx/index.ts';
++import { nav, useArrived, useMusic } from '../../nav/index.ts';
+ import { useGame } from '../../state/index.ts';
+-import { Button, Page, useText, Words } from '../../ui/index.ts';
+-import { postersOf } from './poster.ts';
++import {
++  Button,
++  colours,
++  Icon,
++  IconButton,
++  iconOr,
++  inSentences,
++  mix,
++  READING_WIDTH,
++  realmColours,
++  SoftEdges,
++  SPACE,
++  say,
++  ThemeProvider,
++  TOUCH,
++  TOUCH_BIG,
++  useCoversStage,
++  useEdges,
++  useGuide,
++  useRoom,
++  useText,
++  useTheme,
++  Words,
++} from '../../ui/index.ts';
++import { useNotesBelow } from '../../ui/shell/toasts.ts';
++import { CARD, GATE_PLACE, Poster } from './Poster.tsx';
++import type { Poster as PosterOf } from './poster.ts';
++import { allFetched, cardOf, coloursOf, postersOf, seenOf, stepOf } from './poster.ts';
++import { printFor } from './prints/index.ts';
++import { Unrolled } from './Unrolled.tsx';
++import { useFetching } from './use-fetching.ts';
++import { Wall } from './Wall.tsx';
+ 
+-/** The poster of the festival that is on, or of the one that comes next. */
++/** The screen stands still, now the eye can be led. */
++const ARRIVED_MS = 450;
++/** Way back and other festivals, below the HUD. */
++const HEADER = TOUCH + SPACE.medium;
++/** Wide enough for a picture that can be looked at together. */
++const WIDEST = 700;
++
++/** The poster of the festival that is on. Between two festivals it is that of the next one. */
+ export function FestivalScreen() {
+-  const t = useText();
+-  const player = useGame((g) => g.player);
++  const day = useGame((g) => g.player.day);
++  const quests = useGame((g) => g.player.quests);
++  const profile = useGame((g) => g.player.profile);
+   const content = useGame((g) => g.content);
+-  const { now, next } = useMemo(() => postersOf(player, content), [player, content]);
+-  const event = now[0]?.event ?? next;
++  const music = useGame((g) => g.content.realmById.get(g.player.realm)?.theme.music ?? null) as MusicId | null;
++  const { now, next } = useMemo(() => postersOf({ day, quests, profile }, content), [day, quests, profile, content]);
++  /** Several at once: the one with a present comes first, and it stays until somebody touches another one. */
++  const [front, setFront] = useState(() => now.find((one) => stepOf(one).do === 'fetch')?.event.id);
++  const poster = now.find(({ event }) => event.id === front) ?? now[0];
++  useMusic(poster ? 'festival' : music);
++  useCoversStage();
++  const event = poster?.event ?? next;
+   if (!event) return null;
+   return (
+-    <Page
+-      title={event.name}
+-      onBack={nav.back}
+-      ground="paper"
+-      footer={
+-        <Button label={t('common.button.letsGo')} icon="walk" size="big" wide onPress={() => nav.reset('globe')} />
+-      }
+-    >
+-      <Words>{event.description}</Words>
+-    </Page>
++    <Hung
++      key={poster?.run ?? event.id}
++      event={event}
++      {...(poster ? { poster } : {})}
++      several={now.length > 1 ? now.map((one) => one.event) : []}
++      onTurn={setFront}
++    />
++  );
++}
++
++interface HungProps {
++  event: EventDef;
++  /** Without it the festival has not begun yet. */
++  poster?: PosterOf;
++  /** All festivals of today, when there is more than one. */
++  several: readonly EventDef[];
++  onTurn: (id: string) => void;
++}
++function Hung({ event, poster, several, onTurn }: HungProps) {
++  const t = useText();
++  const { calm, language, readAloud } = useTheme();
++  const { width, height } = useWindowDimensions();
++  const insets = useSafeAreaInsets();
++  const room = useRoom();
++  const arrived = useArrived();
++  const content = useGame((g) => g.content);
++  const realm = useGame((g) => g.content.realmById.get(g.player.realm)?.theme) ?? content.realms[0]!.theme;
++  const look = useMemo(() => coloursOf(event, realm), [event, realm]);
++  const theme = useMemo(() => realmColours(look), [look]);
++  const print = useMemo(() => printFor(event, look), [event, look]);
++  const top = insets.top + room.top + HEADER;
++  useNotesBelow(room.top + HEADER);
++
++  const guide = useGuide();
++  const { show } = guide;
++  const { above, below, scrolls } = useEdges();
++  /** Whoever has touched a task wants to see it, until a present changes the path. */
++  const [wish, setWish] = useState<string | null>(null);
++  const { fetched, fetch } = useFetching(() => void show(eyesOn(event.id)));
++  const open = fetched ?? wish;
++  const chosen = poster ? (poster.tasks.find(({ quest }) => quest.id === open) ?? cardOf(poster)) : null;
++  const step = poster ? stepOf(poster, chosen?.quest.id) : WALK;
++  const collect = (id: string): void => {
++    setWish(null);
++    fetch(id);
++    void show(CARD);
++  };
++  const choose = (id: string): void => {
++    setWish(id);
++    void show(CARD);
++  };
++
++  const { key, value } = poster ? seenOf(poster) : NEVER;
++  const first = useGame((g) => !!key && g.player.flags[key] !== value);
++  const [rolled, setRolled] = useState(first && !calm);
++  const hangs = arrived && !rolled;
++  const { inks } = print;
++  useEffect(() => {
++    if (!hangs || !first) return;
++    playFx('confetti', { tints: [inks.key, inks.second, inks.third, look.accent, look.sky[1]] });
++    useGame.getState().run({ type: 'flag', key, value });
++  }, [hangs, first, inks, look, key, value]);
++
++  const greeted = useRef(false);
++  useEffect(() => {
++    if (!hangs || greeted.current) return;
++    const waits = eyesOn(event.id) === CARD;
++    const stop = readAloud
++      ? say({ text: inSentences([event.name, event.tagline, waits ? t('festival.present') : undefined]), language })
++      : undefined;
++    const timer = setTimeout(() => {
++      greeted.current = true;
++      if (waits) void show(CARD);
++    }, ARRIVED_MS);
++    return () => {
++      clearTimeout(timer);
++      stop?.();
++    };
++  }, [hangs, event, readAloud, language, show, t]);
++
++  const [footer, setFooter] = useState(room.bottom + TOUCH_BIG + SPACE.normal);
++  const margin = width < 360 ? 6 : 10;
++  const sheet = Math.min(width - 2 * margin, WIDEST);
++  const sides = (width - sheet) / 2;
++  const skyAt = (y: number): string => mix(look.sky[0], look.sky[1], y / height);
++  const room3 = height - top - footer;
++
++  return (
++    <ThemeProvider realm={theme}>
++      <Wall sky={look.sky} inks={inks}>
++        <View style={{ height: top }} />
++        <View ref={guide.window} collapsable={false} style={styles.window}>
++          <ScrollView
++            ref={guide.list}
++            {...scrolls}
++            showsVerticalScrollIndicator={false}
++            contentContainerStyle={{ paddingHorizontal: sides, paddingTop: SPACE.small, paddingBottom: SPACE.large }}
++            testID="poster"
++          >
++            <View ref={guide.content} collapsable={false}>
++              <Unrolled rolled={rolled} window={arrived ? room3 : 0} onOpen={() => setRolled(false)}>
++                <Poster
++                  event={event}
++                  print={print}
++                  accent={look.accent}
++                  width={sheet}
++                  {...(poster ? { poster } : {})}
++                  chosen={chosen}
++                  busy={fetched !== null}
++                  onChoose={choose}
++                  onFetch={collect}
++                  place={guide.card}
++                />
++              </Unrolled>
++            </View>
++          </ScrollView>
++          <SoftEdges above={above} inset={sides} paper={skyAt(top)} />
++          <SoftEdges below={below} inset={sides} paper={skyAt(height - footer)} />
++        </View>
++        <View
++          style={[styles.footer, { paddingBottom: room.bottom + SPACE.normal }]}
++          onLayout={({ nativeEvent }) => setFooter(Math.ceil(nativeEvent.layout.height))}
++        >
++          {fetched ? (
++            // in the place of the button, and as high: a second touch finds nothing to take by mistake
++            <View style={styles.did}>
++              <Icon name="sign-check" size={34} color={colours.good} />
++              <Words kind="buttonBig" color="good">
++                {t('common.button.done')}
++              </Words>
++            </View>
++          ) : step.do === 'fetch' ? (
++            <Button
++              label={t('quests.collect')}
++              hint={content.questById.get(step.id)?.title}
++              icon="gift"
++              size="big"
++              wide
++              onPress={() => collect(step.id)}
++              testID="collect"
++            />
++          ) : (
++            <Button
++              label={t('common.button.letsGo')}
++              icon="walk"
++              size="big"
++              wide
++              onPress={() => nav.reset('globe')}
++              testID="walk"
++            />
++          )}
++        </View>
++        <View style={[styles.header, { top: insets.top + room.top + SPACE.tiny }]} pointerEvents="box-none">
++          <IconButton
++            icon="sign-back"
++            label={t('common.button.back')}
++            feeling="back"
++            onPress={() => nav.back()}
++            testID="back"
++          />
++          <View style={styles.several} pointerEvents="box-none">
++            {several.map((one) => (
++              <IconButton
++                key={one.id}
++                icon={iconOr(one.theme.icon, 'sun')}
++                label={one.name}
++                held={one.id === event.id}
++                onPress={() => onTurn(one.id)}
++                testID={`turn-${one.id}`}
++              />
++            ))}
++          </View>
++        </View>
++      </Wall>
++    </ThemeProvider>
+   );
+ }
++
++const WALK = { do: 'walk' } as const;
++const NEVER = { key: '', value: 0 } as const;
++
++/** What wants to be seen by itself: a present that waits, or the open gate. In a timer the state of the last drawing is too old. */
++function eyesOn(id: string): string | undefined {
++  const { player, content } = useGame.getState();
++  const poster = postersOf(player, content).now.find(({ event }) => event.id === id);
++  if (!poster) return undefined;
++  if (stepOf(poster).do === 'fetch') return CARD;
++  return allFetched(poster) ? (poster.legend ? GATE_PLACE : CARD) : undefined;
++}
++
++const styles = StyleSheet.create({
++  window: { flex: 1 },
++  footer: {
++    width: '100%',
++    maxWidth: READING_WIDTH + 2 * SPACE.normal,
++    alignSelf: 'center',
++    paddingHorizontal: SPACE.normal,
++    paddingTop: SPACE.small,
++  },
++  did: {
++    flexDirection: 'row',
++    alignItems: 'center',
++    justifyContent: 'center',
++    gap: SPACE.small,
++    minHeight: TOUCH_BIG,
++    borderRadius: 28,
++    backgroundColor: colours.paper,
++  },
++  header: {
++    position: 'absolute',
++    left: 0,
++    right: 0,
++    flexDirection: 'row',
++    justifyContent: 'space-between',
++    paddingHorizontal: SPACE.medium,
++  },
++  several: { flexDirection: 'row', gap: SPACE.small },
++});
+diff --git a/apps/mobile/src/features/festival/Poster.tsx b/apps/mobile/src/features/festival/Poster.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..547326d1c468cb6ed29686489656dda99f440efa
+--- /dev/null
++++ b/apps/mobile/src/features/festival/Poster.tsx
+@@ -0,0 +1,205 @@
++import type { EventDef } from '@game/core';
++import { useMemo } from 'react';
++import { StyleSheet, View } from 'react-native';
++import { nav } from '../../nav/index.ts';
++import { useGame } from '../../state/index.ts';
++import type { IconName } from '../../ui/index.ts';
++import {
++  IconButton,
++  iconOr,
++  inSentences,
++  Row,
++  Rows,
++  SPACE,
++  Speaker,
++  say,
++  Tag,
++  useText,
++  useTheme,
++  Words,
++} from '../../ui/index.ts';
++import { Dates, Divider, Ribbon } from './Announcement.tsx';
++import { Gate } from './Gate.tsx';
++import { Guests } from './Guests.tsx';
++import { Headline } from './Headline.tsx';
++import { EDGE, PosterPaper } from './PosterPaper.tsx';
++import { PrintPicture } from './PrintPicture.tsx';
++import type { Poster as PosterOf, Task } from './poster.ts';
++import { datesOf, guestsOf } from './poster.ts';
++import type { Print } from './prints/print.ts';
++import { TaskCard } from './TaskCard.tsx';
++import { TaskPath } from './TaskPath.tsx';
++
++/** Text and cards do not get wider, so that a line can be read in one go. */
++const COLUMN = 520;
++const NARROW = 280;
++
++/** Places that the eye can be led to. */
++export const CARD = 'card';
++export const GATE_PLACE = 'gate';
++
++export interface PosterProps {
++  event: EventDef;
++  print: Print;
++  accent: string;
++  /** Of the sheet. */
++  width: number;
++  /** Without it the festival has not begun yet: the poster says what it is about and when it begins. */
++  poster?: PosterOf;
++  /** Whose card lies open. null = every present was collected. */
++  chosen?: Task | null;
++  /** A present is being collected right now: the gate waits until everybody can look at it. */
++  busy?: boolean;
++  onChoose?: (id: string) => void;
++  onFetch?: (id: string) => void;
++  /** Gives a part of the poster a name, so that the eye can be led there. */
++  place?: (name: string) => React.Ref<View>;
++}
++
++/** The poster of one festival, from the name in wooden letters down to the gate at the end of the path. */
++export function Poster({
++  event,
++  print,
++  accent,
++  width,
++  poster,
++  chosen = null,
++  busy = false,
++  onChoose,
++  onFetch,
++  place,
++}: PosterProps) {
++  const t = useText();
++  const { language } = useTheme();
++  const { inks } = print;
++  const air = width < 330 ? 6 : 10;
++  const inner = width - 2 * (EDGE + air);
++  const column = Math.min(inner, COLUMN);
++  const narrow = inner < NARROW;
++  const { from, to, yearly } = datesOf(event);
++  const icon: IconName = iconOr(event.theme.icon, 'sun');
++  const [extra] = Object.keys(event.bonus ?? {}) as (keyof NonNullable<EventDef['bonus']>)[];
++  const bonus = extra ? BONUS[extra] : undefined;
++  const guests = useMemo(() => (poster ? guestsOf(poster) : []), [poster]);
++
++  return (
++    <PosterPaper id={event.id} inks={inks} accent={accent} width={width} air={air}>
++      <View style={styles.top}>
++        <Headline name={event.name} print={print} width={inner} />
++        <PrintPicture print={print} width={inner} says={inSentences([event.name, event.tagline])} />
++        <View style={styles.ribbon}>
++          <Ribbon text={event.tagline} inks={inks} />
++        </View>
++      </View>
++      <View style={[styles.column, { width: column }]}>
++        <Dates
++          text={
++            poster
++              ? t('festival.dates', { from: t.date(from), to: t.date(to) })
++              : t('festival.begins', { date: t.date(from) })
++          }
++          {...(yearly ? { again: t('festival.yearly') } : {})}
++          inks={inks}
++          narrow={narrow}
++        />
++        <View style={styles.story}>
++          <Divider width={column} inks={inks}>
++            <IconButton
++              icon="sign-read-aloud"
++              label={t('festival.listen')}
++              onPress={() => say({ text: event.description, language })}
++              testID="listen"
++            />
++          </Divider>
++          <Words align="center">{event.description}</Words>
++        </View>
++      </View>
++      {poster ? (
++        <>
++          {poster.tasks.length ? (
++            <View style={[styles.column, styles.path, { width: column }]}>
++              <TaskPath
++                tasks={poster.tasks}
++                chosen={chosen?.quest.id ?? null}
++                onChoose={(id) => onChoose?.(id)}
++                width={column}
++                inks={inks}
++                accent={accent}
++              />
++              <View ref={place?.(CARD)} collapsable={false}>
++                {chosen ? (
++                  <TaskCard task={chosen} onFetch={() => onFetch?.(chosen.quest.id)} />
++                ) : (
++                  <Speaker face="happy" text={t('festival.allDone')} />
++                )}
++              </View>
++              {poster.legend ? (
++                <View ref={place?.(GATE_PLACE)} collapsable={false}>
++                  <Gate
++                    poster={poster}
++                    legend={poster.legend}
++                    closed={busy}
++                    width={column}
++                    inks={inks}
++                    accent={accent}
++                  />
++                </View>
++              ) : null}
++            </View>
++          ) : null}
++          <View style={[styles.column, styles.end, { width: column }]}>
++            <Divider width={column} inks={inks} icon={icon} />
++            <Guests ids={guests} width={inner} ink={inks.key} />
++            {bonus ? (
++              <View style={styles.bonus}>
++                <Tag icon={bonus.icon} label={t(bonus.words)} />
++              </View>
++            ) : null}
++          </View>
++        </>
++      ) : (
++        <Memory width={column} />
++      )}
++    </PosterPaper>
++  );
++}
++
++const BONUS = {
++  buttons: { icon: 'buttons', words: 'festival.bonus.buttons' },
++  thread: { icon: 'thread', words: 'festival.bonus.thread' },
++  light: { icon: 'light', words: 'festival.bonus.light' },
++  hearts: { icon: 'heart', words: 'festival.bonus.hearts' },
++  xp: { icon: 'medal', words: 'festival.bonus.xp' },
++} as const satisfies Record<keyof NonNullable<EventDef['bonus']>, { icon: IconName; words: string }>;
++
++const LANTERN = 'memory-lantern';
++/** Between two festivals: whoever has such a lantern does not have to wait. */
++function Memory({ width }: { width: number }) {
++  const t = useText();
++  const has = useGame((g) => (g.player.bag[LANTERN] ?? 0) > 0);
++  const lantern = useGame((g) => g.content.itemById.get(LANTERN));
++  if (!has || !lantern) return null;
++  return (
++    <View style={[styles.column, styles.end, { width }]}>
++      <Rows>
++        <Row
++          icon={iconOr(lantern.icon, 'lantern')}
++          title={t('festival.memory', { lantern: lantern.name })}
++          onPress={() => nav.push('bag', { item: LANTERN })}
++          testID="memory"
++        />
++      </Rows>
++    </View>
++  );
++}
++
++const styles = StyleSheet.create({
++  top: { gap: SPACE.small },
++  // the ribbon is glued over the lower edge of the picture
++  ribbon: { marginTop: -SPACE.large },
++  column: { alignSelf: 'center' },
++  story: { marginTop: SPACE.normal, gap: SPACE.small },
++  path: { marginTop: SPACE.large },
++  end: { marginTop: SPACE.large, gap: SPACE.normal },
++  bonus: { alignItems: 'center' },
++});
 diff --git a/apps/mobile/src/features/festival/prints/ice-pop-parade.ts b/apps/mobile/src/features/festival/prints/ice-pop-parade.ts
 index 2fdbf714788bc8562042a9f31a89d9ee0d756b63..8d522766a01c54e5ffc0c3bd7a630686317c6c85 100644
 --- a/apps/mobile/src/features/festival/prints/ice-pop-parade.ts
@@ -125,3 +642,28 @@ index 2fdbf714788bc8562042a9f31a89d9ee0d756b63..8d522766a01c54e5ffc0c3bd7a630686
            ...line(straight([282, 196], [280, 104]), 4.4),
            ...piece(flag, RED, 2.6),
            ...dark(oval(280, 103, 4)),
+diff --git a/apps/mobile/src/features/festival/prints/index.ts b/apps/mobile/src/features/festival/prints/index.ts
+index 8806d4d4943038f1ded6b027af5bc5f75a82158f..ef388fc28a4ea11b52f53e8ee0c188f364eac9a1 100644
+--- a/apps/mobile/src/features/festival/prints/index.ts
++++ b/apps/mobile/src/features/festival/prints/index.ts
+@@ -1,7 +1,9 @@
+ /** One print for each festival. Who draws a new one: docs/guides/ADD_A_FESTIVAL.md. */
+-import type { EventId } from '@game/core';
++import type { EventDef, EventId } from '@game/core';
++import { DRAWINGS, iconOr } from '../../../ui/icons/names.ts';
+ import { colorDay } from './color-day.ts';
+ import { firstDayBrave } from './first-day-brave.ts';
++import { generalPrint } from './general.ts';
+ import { harvestThanks } from './harvest-thanks.ts';
+ import { homeLights } from './home-lights.ts';
+ import { icePopParade } from './ice-pop-parade.ts';
+@@ -39,3 +41,9 @@ export function printOf(id: EventId): Print | null {
+   return print;
+ }
+ export const PRINTED: readonly EventId[] = Object.keys(PRESSES);
++
++/** The same, and for a festival that the operators have made up one with its sign in the middle. */
++export const printFor = (
++  { id, theme }: Pick<EventDef, 'id' | 'theme'>,
++  look: { accent: string; sky: readonly [string, string] },
++): Print => printOf(id) ?? generalPrint(DRAWINGS[iconOr(theme.icon, 'sun')], look);

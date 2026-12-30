@@ -102,10 +102,13 @@ export async function temporary(name: string, bytes: Uint8Array): Promise<AssetS
   return { uri };
 }
 
-export async function discard(name: string): Promise<void> {
-  const uri = made.get(name);
-  made.delete(name);
-  if (uri) URL.revokeObjectURL(uri);
+export async function discard(name: string, keep: readonly string[] = []): Promise<void> {
+  const start = name.endsWith('*') ? name.slice(0, -1) : null;
+  for (const [one, uri] of made) {
+    if (start === null ? one !== name : !one.startsWith(start) || keep.some((other) => one.startsWith(other))) continue;
+    made.delete(one);
+    URL.revokeObjectURL(uri);
+  }
 }
 
 // ---------------------------------------------------------------- touch and reminders
