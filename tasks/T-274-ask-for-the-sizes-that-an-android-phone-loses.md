@@ -47,8 +47,8 @@ lost.
 - React Native has a switch against the cause (`enableFabricCommitBranching`). It is an experiment of its makers in 0.88: look whether it is finished when React Native is updated, and do not rely on it before
 
 ## Done when
-- [ ] Every screen of the game looks the same whether the phone tells its sizes or not, and a test says so
-- [ ] A slider can be moved, a shelf is full and a swiper shows its card when no size was ever told
+- [x] Every screen of the game looks the same whether the phone tells its sizes or not, and a test says so
+- [x] A slider can be moved, a shelf is full and a swiper shows its card when no size was ever told
 - [ ] The real Android app was looked at once: `npm run look -- phone -g "screen-shop|screen-wardrobe|screen-album|screen-photo|screen-settings"`
 
 ## Where it stands
