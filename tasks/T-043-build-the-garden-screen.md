@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-30 03:32
+by: 2026-12-30-a
 needs: [T-021, T-028]
 files: [apps/mobile/src/features/garden/index.ts (new), apps/mobile/src/features/garden/GardenScreen.tsx (new), apps/mobile/src/features/garden/PotTray.tsx (new), apps/mobile/src/features/garden/Everybody.tsx (new), apps/mobile/src/features/garden/pots.ts (new), apps/mobile/src/features/garden/friends.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/contracts/stage.ts, packages/i18n/src/en/garden.ts, packages/i18n/src/es/garden.ts, apps/mobile/test/features/garden.test.ts (new), e2e/garden.spec.ts (new)]
 verify: npx vitest run --project mobile features/garden && npm run e2e -- garden
@@ -77,3 +79,6 @@ there is always one kind thing to do and nothing that has to be done.
 - [ ] `nextStep` never offers something that is refused afterwards (unit test: every answer is tried with `execute`)
 - [ ] Pictures of all states in both languages were looked at, also `small`, `tablet`, `leftHanded`; no complaints of the look-over
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.
