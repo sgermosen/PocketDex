@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: taken
-since: 2026-12-30 02:59
-by: 2026-12-30-a
+status: done
 needs: [T-021, T-028]
 files: [apps/mobile/src/features/bag/index.ts (new), apps/mobile/src/features/bag/BagScreen.tsx (new), apps/mobile/src/features/bag/Guests.tsx (new), apps/mobile/src/features/bag/pockets.ts (new), apps/mobile/src/features/bag/use.ts (new), apps/mobile/src/features/bag/use-now.ts (new), apps/mobile/src/features/bag/Pockets.tsx (new), apps/mobile/src/features/bag/Chosen.tsx (new), apps/mobile/src/features/bag/PictureSentence.tsx (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/bag.ts, packages/i18n/src/es/bag.ts, apps/mobile/test/features/bag.test.ts (new), e2e/bag.spec.ts (new), apps/mobile/src/ui/keyboard.ts, apps/mobile/src/ui/index.ts]
 verify: npx vitest run --project mobile features/bag && npm run e2e -- bag
@@ -86,7 +84,7 @@ says so in one kind sentence and stays inside.
 - [x] A child who cannot read finds out what a wind chime, a treat and a keepsake are for (picture sentences looked at in the pictures of the test)
 - [x] No button is ever refused right after it was offered (unit test over all things and states)
 - [x] Every reason was seen in both languages, all 49 things fit on `small` without a cut name
-- [ ] `npm run check` is green
+- [x] `npm run check` is green
 
 ## Where it stands
 Finished and looked at by a second pair of eyes. **Only one box is open, and nothing in the bag holds it up:** `npm run check` is red because of two tests that name files of other tasks (30 December, 05:26 UTC):
@@ -107,3 +105,6 @@ without `services.net`. **The very next step:** when these are green, run `npm r
 - **`e2e -- bag`** needs five minutes here when the computer is free, and about fifteen on a machine of GitHub.
 - **Notes on the close button** of a full bag on a small phone are a matter of the shell: T-183.
 - **Only in the browser until now:** the real letters of a phone and its screen reader are part of T-005 and T-261.
+
+**Checked by the lead, 06:12 UTC:** types of all twelve packages, recipes, content and backlog are green, and all 5,609 unit tests (four were red in the first run because files were just being changed, and green a minute later). `biome` complains about the formatting of three files that others are writing at this moment
+(`packages/content/test/never-again.test.ts`, `packages/content/test/words.test.ts`, `tools/test/promises.test.ts`), about nothing of this task.

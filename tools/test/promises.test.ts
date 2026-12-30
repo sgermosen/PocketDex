@@ -19,9 +19,9 @@ function part(file: string, pattern: RegExp): string {
 }
 
 /** The words that a text needs for each language. A new language brings its own. */
-const WORDS: Record<string, { friends: RegExp[]; room: RegExp }> = {
-  en: { friends: [/picture/, /treat/, /trade/], room: /room for/ },
-  es: { friends: [/dibujo/, /golosina/, /intercambi/], room: /caben/ },
+const WORDS: Record<string, { friends: RegExp[]; room: RegExp; street: RegExp }> = {
+  en: { friends: [/picture/, /treat/, /trade/], room: /room for/, street: /a run across the street/ },
+  es: { friends: [/dibujo/, /golosina/, /intercambi/], room: /caben/, street: /se cruza corriendo/ },
 };
 
 const languages = LANGUAGES.map(({ id }) => id);
@@ -64,6 +64,10 @@ it.each([
 ])('friends exchange pictures, treats and creatures: %s, %s', (language, file, pattern) => {
   const text = part(file, pattern);
   for (const word of WORDS[language]!.friends) expect(text).toMatch(word);
+});
+
+it.each(languages)('the rule at the street says what nobody does, not only a proverb: %s', (language) => {
+  expect(part(`legal/${language}/before-the-first-walk.md`, /^\| \*\*2\..*$/)).toMatch(WORDS[language]!.street);
 });
 
 it('a child has the same play name on the first picture in every language', () => {

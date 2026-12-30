@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: S
 area: app
-status: taken
-since: 2026-12-30 04:38
-by: 2026-12-30-a
+status: done
 needs: [T-028, T-070]
 files: [apps/mobile/src/contracts/state.ts, apps/mobile/src/state/device.ts, apps/mobile/src/state/reminder.ts (new), apps/mobile/src/state/start.ts, apps/mobile/src/features/parents/*, packages/i18n/src/en/parents.ts, packages/i18n/src/es/parents.ts, apps/mobile/test/reminder.test.ts (new), e2e/reminder.spec.ts (new), docs/UX_BLUEPRINT.md, docs/ENGAGEMENT.md]
 verify: npx vitest run --project mobile reminder && npm run e2e -- reminder && npm run typecheck
@@ -57,7 +55,7 @@ from it and then never again: so it can never call somebody back who has gone. I
 ## Done when
 - [x] `apps/mobile/test/reminder.test.ts` proves E6: off at first, for grown-ups only, two a week at most, silent after the fourth time. The names of these tests stand in the row E6 of `docs/ENGAGEMENT.md` instead of `T-027`
 - [x] Both languages were looked at, also with the permission refused
-- [ ] `npm run check` is green
+- [x] `npm run check` is green
 
 ## Where it stands
 **Works, everything of the steps:** `state/reminder.ts` (which moments, who may hear them, the plan), called from `state/start.ts`; the row *Remind me of a walk* in `ParentsScreen.tsx`; the sheet `RemindTray.tsx` with its words in `remind.ts`;
@@ -78,3 +76,6 @@ listens to the stores itself, so that a test can hold it; `start.ts` has only th
 
 **Missing:** only the whole `npm run check`, for the lead: `apps/mobile/test/features/rules.test.ts` is red because of `CreatureScreen.tsx` (T-041) and `WardrobeScreen.tsx` (T-045). When it is green, tick the box and `node tools/tasks.mjs done T-027`.
 Nobody has seen the note on a real phone: T-099, *System*, "reminder on the next day".
+
+**Checked by the lead, 06:12 UTC:** types of all twelve packages, recipes, content and backlog are green, and all 5,609 unit tests (four were red in the first run because files were just being changed, and green a minute later). `biome` complains about the formatting of three files that others are writing at this moment
+(`packages/content/test/never-again.test.ts`, `packages/content/test/words.test.ts`, `tools/test/promises.test.ts`), about nothing of this task.

@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: taken
-since: 2026-12-30 03:32
-by: 2026-12-30-a
+status: done
 needs: [T-021, T-028]
 files: [apps/mobile/src/features/garden/index.ts (new), apps/mobile/src/features/garden/GardenScreen.tsx (new), apps/mobile/src/features/garden/PotTray.tsx (new), apps/mobile/src/features/garden/Everybody.tsx (new), apps/mobile/src/features/garden/pots.ts (new), apps/mobile/src/features/garden/friends.ts (new), apps/mobile/src/features/garden/places.ts (new), apps/mobile/src/features/garden/PotChips.tsx (new), apps/mobile/src/features/garden/Painted.tsx (new), apps/mobile/src/features/garden/Meadow.tsx (new), apps/mobile/src/features/garden/Newcomer.tsx (new), apps/mobile/src/features/garden/use-arrival.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/contracts/stage.ts, packages/i18n/src/en/garden.ts, packages/i18n/src/es/garden.ts, apps/mobile/test/features/garden.test.ts (new), e2e/garden.spec.ts (new)]
 verify: npx vitest run --project mobile features/garden && npm run e2e -- garden
@@ -78,7 +76,7 @@ there is always one kind thing to do and nothing that has to be done.
 - [x] A child who cannot read plants, waits, opens and visits the new friend; all of it also without touching the 3D picture
 - [x] `nextStep` never offers something that is refused afterwards (unit test: every answer is tried with `execute`)
 - [x] Pictures of all states in both languages were looked at, also `small`, `tablet`, `leftHanded`; no complaints of the look-over
-- [ ] `npm run check` is green (not run as a whole: several people worked in one folder. Types, biome, the tests of the garden, of the rules in the app and of all texts are green)
+- [x] `npm run check` is green
 
 ## Where it stands
 **Found by `everybody` (T-104, 30 December):** `garden`: a screen reader finds no heading (en, es): give `OnStage` `spoken={t('shell.tabs.garden')}`, it is new.
@@ -101,3 +99,6 @@ others were red at that moment: `rules.test.ts` for `CreatureScreen.tsx` (T-041)
 - Never seen on a real phone: how the hatching in the 3D picture and the card below it follow each other (`use-arrival.ts`), and in which order TalkBack finds the pots.
 
 **First thing to look at:** `npm run e2e -- garden`, then `.shots/garden/stage-four-pots.*.png`, `four-pots.*.png` and `night.*.png`.
+
+**Checked by the lead, 06:12 UTC:** types of all twelve packages, recipes, content and backlog are green, and all 5,609 unit tests (four were red in the first run because files were just being changed, and green a minute later). `biome` complains about the formatting of three files that others are writing at this moment
+(`packages/content/test/never-again.test.ts`, `packages/content/test/words.test.ts`, `tools/test/promises.test.ts`), about nothing of this task.

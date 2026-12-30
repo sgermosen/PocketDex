@@ -84,6 +84,10 @@ Each species needs these fields (`packages/core/src/content-types.ts`):
 **Tone test.** Read it aloud to a child: do they smile? Read it to a tired parent: do they feel *seen*? If only one of
 them reacts, rewrite it. Jokes for grown-ups are always kind and always safe for a child who asks "why is that funny?".
 
+**Copy test.** Children do what a funny creature does. Read it again and ask: what if a child of four does this today? Nobody ties laces
+together, digs deeper than a knee, leans over a toaster, lets go of the handlebar, swaps lunch at school or owes anybody a hug.
+[A test](../packages/content/test/never-again.test.ts) remembers these seven, because we had written them all.
+
 **Variety test.** In every globe: at most 2 creatures share a body plan with a neighbour on the album page; at least a
 third are *objects or food or weather* that came alive, at most a third look like animals, the rest are something new.
 Boring, smelly, clumsy and grumpy creatures are welcome. Not everything is cute in the same way.
@@ -231,6 +235,6 @@ globe and always leaves in a hurry, usually forgetting something.
 2. The silhouette cannot be named as somebody else's character by a reviewer who knows Pokémon, Teenieping, Sanrio and Pixar.
 3. Name searched on the web: no existing character, toy or brand in classes 9, 28 or 41.
 4. No wand, transformation, spoken spell, tarot-shaped card, ball, or trading-card frame.
-5. `npm run content:check` passes. It also refuses the words that we never write (section 3).
+5. `npm run content:check` passes. It also refuses the words that we never write (section 3), and what people would hear in the middle of a name.
 
 Background and evidence: [`research/01-references-and-ip.md`](research/01-references-and-ip.md).
