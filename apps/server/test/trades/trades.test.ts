@@ -1,6 +1,6 @@
 /** Trades as they are meant to be: who can trade with whom, what everybody sees, and what is not possible. */
 import type { TradeInfo } from '@game/core';
-import { BALANCE, DAY } from '@game/core';
+import { BALANCE, DAY, HOUR } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { befriend, family, noticesOf, questionsOf, sign } from '../friends/support.ts';
 import type { Phone } from '../support/phone.ts';
@@ -242,6 +242,17 @@ describe('a table', () => {
     expect([await arrived(mia), await arrived(tom)]).toEqual([['fortling'], ['soxolo']]);
   });
 
+  it('is the same one when a phone writes its number in capital letters', async () => {
+    const [[give], [get]] = [await guests(world, ada!, 'soxolo'), await guests(world, ben!, 'fortling')];
+    const loud = { id: ben!.id.toUpperCase() } as Phone;
+    const { id } = await good(offer(ada!, loud, give!));
+    expect((await good(offer(ada!, loud, give!))).id).toBe(id);
+    await good(answer(ben!, id.toUpperCase(), get!));
+    expect((await good(nod(ada!, id.toUpperCase(), get!))).id).toBe(id);
+    await good(leave(ada!, id.toUpperCase()));
+    expect(await statusOf(id, ada!, ben!)).toBe('cancelled');
+  });
+
   it('can be left by either side at any moment, and the question goes with it', async () => {
     for (const who of [ada!, ben!]) {
       const { id } = await nodded(world, ada!, ben!);
@@ -333,6 +344,7 @@ describe('not possible', () => {
   it('with oneself, with nobody and with strangers, who look the same', async () => {
     const stranger = await world.parent();
     expect(await begin(ada, ada)).toBe('invalid');
+    expect(await begin(ada, { id: ada.id.toUpperCase() } as Phone)).toBe('invalid');
     const nobody = { id: 'b7c1f0de-3f4b-4c55-9d2a-0123456789ab' } as Phone;
     const [a, b] = [await offer(ada, stranger, uid), await offer(ada, nobody, uid)];
     expect(a).toMatchObject({ status: 404, error: 'notFound' });
@@ -416,7 +428,9 @@ describe('not possible', () => {
 
   it('out of turn', async () => {
     const { id } = await good(offer(ada, ben, uid));
-    expect((await answer(ada, id, uid)).error).toBe('notFound');
+    // whoever has begun can answer for the other one neither with the own nor with that one's
+    for (const one of [uid, theirs]) expect((await answer(ada, id, one)).error).toBe('notFound');
+    expect(await seen(id, ada, ben)).toMatchObject({ status: 'open', to: { offer: null } });
     expect((await nod(ada, id, theirs)).error).toBe('conflict');
     expect((await nod(ben, id, uid)).error).toBe('conflict');
     await good(answer(ben, id, theirs));
@@ -493,6 +507,27 @@ describe('not possible', () => {
     expect((await ada.call('POST /v1/trades/:id/confirm', request)).error).toBe('replay');
     expect(await lights(id, ada, ben)).toEqual(['answered', false, false]);
     await good(leave(ada, id));
+  });
+
+  it('for a machine that never gets tired, while everybody can still look and leave', async () => {
+    const strict = await startWorld({ env: { RATE_LIMIT_SCALE: '1' } });
+    try {
+      const { parent, kid } = await family(strict);
+      const { id, give, get } = await shown(strict, kid, parent);
+      // both have made one step, and the limit counts for the whole family
+      for (let i = 2; i < 120; i++) {
+        strict.clock.advance(1_000);
+        expect((await nod(i % 2 ? kid : parent, id, 'nobody')).error).toBe('conflict');
+      }
+      for (const step of [nod(kid, id, get), answer(parent, id, get), offer(parent, kid, give)])
+        expect(await step).toMatchObject({ status: 429, error: 'slowDown' });
+      expect(await statusOf(id, kid, parent)).toBe('answered');
+      await good(leave(kid, id));
+      strict.clock.advance(HOUR);
+      expect((await nod(kid, id, get)).error).toBe('conflict');
+    } finally {
+      await strict.close();
+    }
   });
 
   it('without the original app', async () => {

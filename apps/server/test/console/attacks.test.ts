@@ -164,17 +164,39 @@ describe('a stolen session', () => {
 });
 
 describe('a session that has never shown a code', () => {
-  it('does not become a whole one in the moment when the person links the new phone', async () => {
+  /** The old phone is gone: until the new one is linked, the password alone is good for the first steps. */
+  const withoutApp = async (): Promise<Colleague> => {
     const mia = await colleague(world, 'support');
-    // the old phone is gone: until the new one is linked, the password alone is good for the first steps
     expect((await change(boss, mia.id, { resetOtp: true })).status).toBe(200);
+    use(mia.phone, (await signIn(mia.phone, mia.email, mia.password)).body);
+    return mia;
+  };
+
+  it('does not become a whole one in the moment when the person links the new phone', async () => {
+    const mia = await withoutApp();
     const thief = world.phone();
     use(thief, (await signIn(thief, mia.email, mia.password)).body);
-    use(mia.phone, (await signIn(mia.phone, mia.email, mia.password)).body);
     expect((await thief.call('GET /admin/api/me')).status).toBe(200);
     expect((await link(mia, await waitingApp(mia))).status).toBe(200);
     expect(await thief.call('GET /admin/api/me')).toMatchObject(over);
     expect((await mia.phone.call('GET /admin/api/me')).status).toBe(200);
+  });
+
+  it('does not begin either when the phone is linked while the password is checked', async () => {
+    const mia = await withoutApp();
+    const otp = await waitingApp(mia);
+    const { passwords } = world.services.staff;
+    const verify = passwords.verify.bind(passwords);
+    vi.spyOn(passwords, 'verify').mockImplementationOnce(async (...typed) => {
+      const right = await verify(...typed);
+      expect((await link(mia, otp)).status).toBe(200);
+      return right;
+    });
+    const answer = await signIn(world.phone(), mia.email, mia.password);
+    vi.restoreAllMocks();
+    expect(answer).toMatchObject(wrong);
+    const sessions = await world.db.query('SELECT 1 FROM staff_sessions WHERE staff_id = $1', [mia.id]);
+    expect(sessions).toHaveLength(1);
   });
 });
 

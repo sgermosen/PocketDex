@@ -543,6 +543,7 @@ test('two people with weak eyes find each other: the largest letters and big but
   await help(mum);
   await openPairing(mum);
   await fits(mum, 'the way to an account');
+  // this also sets the clock right while the page is open. The question "Go on with the other phone?" must not come over it
   const { email } = await signUp(mum, { confirmed: false });
   await isSeen(mum, 'Please open our letter first');
   await isSeen(mum, email);
