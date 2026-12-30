@@ -16,7 +16,7 @@ import { useStageApi } from '../../stage/index.ts';
 import { colours, Drawn, glide, SHADOW, Toy, useText, useTheme, vinyl } from '../../ui/index.ts';
 import type { DanceFloor } from '../dance-floor.ts';
 import { danceFloor, MAT } from '../dance-floor.ts';
-import { ARROW_COLOURS, ARROWS } from '../drawings/arrows.ts';
+import { ARROW_COLOURS, ARROW_SHADES, ARROWS } from '../drawings/arrows.ts';
 import { under } from '../fingers.ts';
 import type { Row, RowInput } from '../models/row.ts';
 import { hint, MOVES, shown, swiped } from '../models/row.ts';
@@ -193,6 +193,9 @@ function Dancer({
   });
   return (
     <Animated.View style={[styles.dancer, jump]} pointerEvents="none" aria-hidden>
+      <View style={{ position: 'absolute', left: size * 0.03, top: size * 0.07 }}>
+        <Drawn drawing={ARROW_SHADES[move]!} size={size} />
+      </View>
       <Drawn drawing={ARROWS[move]!} size={size} />
     </Animated.View>
   );
@@ -274,7 +277,7 @@ function matOf({ button, thick, buttons }: DanceFloor) {
 }
 
 const styles = StyleSheet.create({
-  dancer: { position: 'absolute', left: 0, top: 0, filter: 'drop-shadow(2px 5px 5px rgba(58,30,48,0.35))' },
+  dancer: { position: 'absolute', left: 0, top: 0 },
   slot: {
     position: 'absolute',
     alignItems: 'center',

@@ -44,36 +44,34 @@ Three small holes, all found by reading the code. A family that has paid must ke
 - [x] The verify command is green, and both tests of step 4 are green three times in a row while something else uses all processors
 
 ## Where it stands
-**Built by 2026-12-29-a, attacked by somebody else of 2026-12-29-a since 05:03 UTC. Missing: the last tests of the attack.**
+**All five steps work.** Built by 2026-12-29-a, then attacked by somebody else of 2026-12-29-a on 30 December, 05:03 to 06:40 UTC. The verify command is green (428 tests, types clean), 237 of these tests also on a real PostgreSQL. `test/db` and `test/build` were green three times in a row with a load of 21 to 24 on 4 processors.
 
-**Found by the attack and repaired** (each with a test that was red before):
-- The job `orders` delivered an order again that had been refunded between its list and its turn: content and money. `Payment.again` is the only way back for a refunded order now, and `notice()` sets it for messages without a receipt, which only Apple sends. T-085 narrows that to `REFUND_REVERSED`
-- 120 deliveries that can never be reported hid the one behind them for ever, because the job took the same hundred every time. Both lists are shuffled now
-- A silent Google held the job for ten seconds per order, a hundred orders longer than its lease of ten minutes, and all other jobs behind it. It gives up after a minute and goes on five minutes later with others
-- One refund that could not be booked hid all others of its store, twice a day until they were too old to be found. Each stands for itself now, the job is red and the log names the order
-- A second payment for an order that is delivered already was called `granted` when the phone brought it, so the phone finished it and Google kept the money. `confirm` asks the store about every receipt now and answers `receiptUsed`
-- Half of an emoji as purchase token looked like a store that does not answer, in the log and for the phone
-- A production server with Google Play but without `GOOGLE_PUBSUB_AUDIENCE` or `GOOGLE_PUBSUB_ACCOUNT` started without a word and refused every message of Google: the purchase whose phone never comes back was lost after all. It does not start any more, like without `APPLE_APP_ID`. Staging may do without
-- A receipt that had to wait for a store left its reason only in the database. The log says it now (`a receipt has to wait`), and `infra/README.md` has a row for each sentence of this task that somebody may search for at night, with what to do and how much time there is
+**What only the real Google can show:** that it sends the message "bought" for our products at all. [T-003](T-003-create-the-store-accounts-and-products.md) looks at it with the first real account (step 6); `docs/DEPLOYMENT.md` 3.4 and 5 say how.
 
-**What the builder wrote:**
-- **Steps 1, 2, 3 and 5** work. 04:50 UTC: `adapters shop config accounts/login` 416 tests green in memory, `shop accounts/login config test/db.test` 117 green on a real PostgreSQL. `npm run typecheck` at 04:58: everything is fine except for `e2e/place-globe.spec.ts`, on which T-071 is working at this moment
-- **Step 4**: `test/db` and `test/build` were green three times in a row at 04:29 UTC, while the others kept all processors busy (load 14 to 20 on 4 processors). On one processor that eight other programs wanted as well, the old test of the database gave up after 20 seconds and the new one passed after 21.
-  The one with Ctrl+C passed three times there (24 to 37 seconds); its old version passed, too, so nobody has seen again why it was red. The second signal now follows the line in the log within 20 ms, the server deals with it after 115 ms at most, and it has a second for that. Both tests may take three minutes
-- **Broken on purpose**, 17 places one after the other in a copy, and at least one test turned red each time: receipt and environment of the message, the receipt of somebody who has left, the second payment, one broken order, the red job, the silent store, the refunded order, the store that is switched off (three places), the second look of `finish`, the questions to Google's message, the challenge that comes back, its end, that it is used up before the call, `APPLE_APP_ID`
+**Found by the attack and repaired**, each with a test that is red without the repair:
+- The job `orders` delivered an order again that had been refunded between its list and its turn: content and money. `Payment.again` is the only way back for a refunded order now
+- A second payment for an order that had arrived already was called `granted` when the phone brought it, so the phone finished it and Google kept the money. The answer is `receiptUsed` now, and `receiptPending` while Google is silent
+- A hundred orders that can never be delivered, or never be reported, hid all others behind them for ever, because the job took the same hundred every time. Both lists are shuffled
+- A silent Google held the job for ten seconds per order: with a hundred of them longer than its lease of ten minutes, and all other jobs waited behind it. It gets a minute in each run
+- One refund that could not be booked hid all others of its store until they were too old to be found. Each stands for itself, the job is red (`Refunds not booked: 1, the log names them.`)
+- A production server that sells through Google Play started without `GOOGLE_PUBSUB_AUDIENCE` and `GOOGLE_PUBSUB_ACCOUNT` and refused every message: the purchase whose phone never comes back was lost after all. It does not start any more; staging may do without
+- Half of an emoji as purchase token looked like a store that does not answer
+- Whoever has to repair it at night found nothing: the log did not say why a receipt waits (`a receipt has to wait`), four sentences of the log had no row in `infra/README.md`, and nobody could see whether Google's messages arrive (`docs/DEPLOYMENT.md` 3.4)
 
-**Next:** attack it. Look at first: a purchase whose message, phone and job arrive at the same moment on a real PostgreSQL; a family that leaves while Google's message is on its way; what an operator reads when the job `orders` is red.
-
-**What only the real Google can show:** that it sends the message "bought" for our products at all. That needs the choice "Subscriptions, voided purchases, and all one-time products" in the Play Console (`docs/DEPLOYMENT.md` 3.4, step 6), and nobody has tried it with a real account yet.
+**Tried without finding anything:** message, phone and job at the same moment (30 rounds on PostgreSQL: delivered once, no circle), a family or the payer who leaves at any moment, invented tokens and products, twenty requests with one challenge, tokens in the log.
 
 **Decided, with the reason:**
 - The challenge is given back with its old end, so a silent service never makes one live longer. `busy` in every `INTEGRITY_MODE`: `attest` has no "only write it down", and the app goes on with the work challenge anyway
 - Google's message is judged with the same questions as a receipt from the phone. Otherwise a late "bought" about money that went back in the meantime would give things away. Not paid yet: nothing happens, Google sends another message when it is
 - `finish` looks at the purchase once more after a no, instead of reading the words of Google's error. Phone, message and job may all finish the same purchase, and only the look says whether it is done
+- `confirm` asks the store also about an order that has arrived long ago. That costs one question to Google when a phone repeats itself; but the phone finishes whatever we call delivered, and only the store can tell a second payment from the first
+- The job takes its hundred by chance and not the oldest first: the oldest are just those that never work
 - The receipt of an order whose family has left is not written down again (`keepReceipt`): it names their account at the store
 - `environment` travels with the message, so that the purchase of a tester whose phone never came back is not counted as money
-- `repair()` takes every order for itself and `findRefunds()` every store. One that is broken would otherwise cost all the others behind it their three days. The job still ends red, and the log names the order
-- A store that somebody has taken out of `STORE_PROVIDERS` (an emergency switch) does not count as told about a delivery. Before, `finish()` wrote down that everything was done, and Google would have paid the money back. And `confirm` in `orders.ts` says `receiptPending` meanwhile, no longer `receiptRefused`: a family that had just paid was told that the store does not confirm it
-- A second payment for an order that is paid already is written into the log and answered with 200. Nobody finishes it, so Google gives that money back. A repeated message would change nothing
+- A store that somebody has taken out of `STORE_PROVIDERS` (an emergency switch) does not count as told about a delivery, and `confirm` says `receiptPending` meanwhile. A family that had just paid was told before that the store does not confirm it
+- A second payment that Google tells us about is written into the log and answered with 200. A repeated message would change nothing
 - `APPLE_APP_ID` is asked for in every environment that checks purchases of the real App Store, not only in production: `createAppleStore` stops everywhere without it
-- The app ended in an error when the server was faster at Google than the phone (`deliver()` in `apps/mobile/src/state/payments.ts`). That gets more frequent now. [T-074](T-074-build-the-family-store.md) has repaired it, with two tests
+
+**Known and left as it is:** when the payer's account is deleted in the very second of Google's message, and Google does not take our word in that second, nobody can tell it later, because the receipt is gone. The family gets its money back and the child loses the thing. And a refund and a late "bought" that arrive together may end as delivered; the job `refunds` takes it back within twelve hours.
+
+**Left for others:** Apple's late "bought" still brings a refunded order back ([T-085](T-085-help-families-from-the-console.md), step 8). The job `orders` stays green while Google does not hear about deliveries ([T-111](T-111-hear-about-trouble-before-the-families-do.md), step 3).
