@@ -139,7 +139,7 @@ async function team(browser, options) {
   await visitor.sees('One-time password');
   await visitor.picture('staff-added');
   await visitor.inspect();
-  const password = await page.locator('.one-time code').innerText();
+  const lost = await page.locator('.one-time code').innerText();
   await page.getByRole('button', { name: 'I have passed it on' }).click();
   await page.getByRole('button', { name: 'Edit frida@example.com' }).click();
   await visitor.picture('staff-edit');
@@ -148,13 +148,36 @@ async function team(browser, options) {
   await page.getByRole('button', { name: 'Save the role' }).click();
   await visitor.sees('frida@example.com now has the role Editor.');
 
+  // The first password got lost on the way.
+  await page.getByRole('button', { name: 'Edit frida@example.com' }).click();
+  await page.getByRole('button', { name: 'New password' }).click();
+  await visitor.sees('Make a new password for frida@example.com?');
+  await visitor.picture('staff-password-ask');
+  await visitor.inspect();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('button', { name: 'New password' }).click();
+  await page.getByRole('button', { name: 'New password' }).click();
+  await visitor.sees('New password for frida@example.com');
+  await visitor.picture('staff-password');
+  await visitor.inspect();
+  const password = await page.locator('.one-time code').innerText();
+  assert.notEqual(password, lost);
+  await page.getByRole('button', { name: 'I have passed it on' }).click();
+
   await visitor.open('audit');
+  await page.locator('tbody tr').filter({ hasText: 'New one-time password' }).first().waitFor();
+  await visitor.picture('staff-audit');
   await page.locator('tbody tr').filter({ hasText: 'Changed an account of the team' }).first().waitFor();
   await page.locator('tbody tr').filter({ hasText: 'Added somebody to the team' }).first().waitFor();
   await visitor.stop();
 
   const newcomer = await Visitor.start(browser, options);
   await newcomer.page.getByLabel('Email').fill('frida@example.com');
+  await newcomer.page.getByLabel('Password', { exact: true }).fill(lost);
+  await newcomer.expecting([401], async () => {
+    await newcomer.page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await newcomer.sees('Email, password or code is not right.');
+  });
   await newcomer.page.getByLabel('Password', { exact: true }).fill(password);
   await newcomer.page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await newcomer.sees('Choose your own password');

@@ -132,7 +132,7 @@ With parameters: `export function SpeciesScreen({ params }: { params: Screens['s
 
 ## 3. Moving between screens
 
-`import { askGrownUp, nav, useAwake, useInFront, useLeaveGuard, useMusic } from '../../nav/index.ts';`
+`import { askGrownUp, askOnce, nav, openOutside, useAwake, useInFront, useLeaveGuard, useMusic } from '../../nav/index.ts';`
 
 | You want to | Write |
 |---|---|
@@ -141,7 +141,9 @@ With parameters: `export function SpeciesScreen({ params }: { params: Screens['s
 | go back or close a sheet | `nav.back()`. On the last screen it leads to `globe` |
 | open a small sheet that only your screen needs | `nav.tray(PotTray, { pot })`, for a list `nav.tray(Everybody, undefined, { tall: true })`. See below |
 | ask before somebody leaves | `useLeaveGuard(playing ? () => ask({ title, no: true }) : null)`. Counts for "back", not for `nav.reset` |
-| ask for the grown-up | `grownUp: true` in `index.ts` asks by itself. For one button: `if (!(await askGrownUp())) return;` |
+| ask for the grown-up | `grownUp: true` in `index.ts` asks by itself. For one button on a page that everybody can open: `if (!(await askOnce())) return;` It asks every time, and the door is closed behind the answer. `askGrownUp()` opens the rooms of the grown-ups for five minutes: only in front of their own pages and trays |
+| leave the app | `openOutside('https://...')`, `openOutside('mailto:...')`, from every page: the question for the grown-up is part of it. Only fixed addresses, never one that somebody typed or that the server sent |
+| hand over a file | After the question `services.device.shareFile(uri, 'application/json')`, with `uri` from `services.assets.temporary(name, bytes)`. false = this phone cannot share |
 | know if a screen is built | `nav.has('photo')`. Leave its button out until it is there; then the button appears by itself |
 | play the music of this screen | `useMusic('garden')`, `null` = no wish: the piece before plays on until somebody wishes another one |
 | keep the phone bright | `useAwake()`, `useAwake(playing)` on every screen where people look without touching: walk, encounter, story, a code to scan. Not on lists. After five quiet minutes the phone may sleep all the same |
@@ -278,7 +280,7 @@ One picture stays behind all screens: `import { OnStage, useStageApi } from '../
 | play an effect | `const stage = useStageApi(); stage.cue({ cue: 'trick', key: uid, trick })`. During a change of scene it waits up to 4 seconds |
 | hear taps | `useEffect(() => stage.onTap((tap) => { if (tap.on === 'creature') open(tap.key); }), [stage, open])` |
 | know that it can be seen | `stage.ready()` |
-| take a picture | `const uri = await stage.snapshot()`, null = this phone has no 3D view. After the grown-up question `services.device.saveImage(uri)` or `shareImage(uri)` |
+| take a picture | `const uri = await stage.snapshot()`, null = this phone has no 3D view. After `askOnce()`: `services.device.saveImage(uri)` or `shareImage(uri)` |
 
 | Scene | Fields | Its own cues | Taps |
 |---|---|---|---|
@@ -428,7 +430,7 @@ Source with comments: `apps/mobile/src/debug/controls.ts`. In the console of `np
 | Walk | `walk(metres, heading?, { speed?, live? }?)`* counts only after `run({ type: 'outing.start', together: true })` and `await move('steps')` · `stroll(metres, heading?)`* · `strollTo(x, y)`* · `stop()` · `turn(heading)` · `move('steps' \| 'gps' \| 'stroll')`* · `place(radiusM?)`* puts the globe into an invented town |
 | Time | `time()` · `setTime('16:30')` or `setTime('2026-10-31T17:00')`* · `passTime(ms)`* playing time · `festival(id)`* jumps to its first day |
 | Friends | `call(speciesId, details?)` puts somebody in front of the player and returns the id for `purify.start` · `befriend(speciesId, details?)` plays the whole encounter, needs a walk · `well()` a little wishing well beside the player. Guests only |
-| Phone | `offline(on)` · `permit('steps' \| 'location' \| 'camera', permission)` · `scan(text, timeoutMs?)`* holds a code in front of the camera · `diary()` {sounds music haptics notes shared saved awake} · `save()`* |
+| Phone | `offline(on)` · `permit('steps' \| 'location' \| 'camera', permission)` · `scan(text, timeoutMs?)`* holds a code in front of the camera · `diary()` {sounds music haptics notes shared saved opened awake} · `save()`* |
 | Grown-up | `grownUp('ask' \| 'yes' \| 'no')` what the question answers · `ask(reason)`* · `question()` · `parent(open)` opens the area without a question · `pay('approve' \| 'decline' \| 'cancel' \| 'later' \| null)` · `agreeLater()`* |
 | Game | `ready()` · `guest(profile?)` · `run(command, { parent? }?)` · `give(grants)` guests only · `sandbox(on)` no caps and no quiet hours · `state()` {phase sync player time online device session world screen stageReady} |
 | Look | `nav.push(...)`, `nav.reset(...)`, `nav.back()`, `nav.current` · `scene(scene \| null)` shows a 3D scene without its screen · `cue(cue)` · `stage(timeoutMs?)`* waits for the picture · `quality(level)` · `weather(air \| null)` |
@@ -443,7 +445,7 @@ Do not build these inside a feature. If you need one that is not there yet, add 
 | Fields above the keyboard | T-023 |
 | `usePack(id)`: how much of the models of a globe is there | T-040 |
 | `problemText`: words for every refusal of the server. `PeoplePicker`, `useFriends`, test phones in the real time | T-064 |
-| `openOutside(url)`, `shareFile`: a link or a file leaves the app · `LegalText`, `ScanWindow` | T-066 · T-069 |
+| `LegalText`, `ScanWindow` | T-069 |
 
 ## 18. Easy to get wrong
 
@@ -451,9 +453,9 @@ Do not build these inside a feature. If you need one that is not there yet, add 
 - `Date.now()` instead of `services.clock.now()`: tests and quiet hours need the second one. A shown time needs a timer in an effect that is cleaned up.
 - Two big buttons on one screen, or a next step that scrolls away: use `footer`.
 - A list of hundreds of friends in a scrolling `Page` draws all of them at once: `<Page scroll={false}>` with a `LongList`, in a sheet only when it is `tall`.
-- `apps/mobile/test/features/rules.test.ts` reads the imports of your files: another feature, `@game/content`, `Sheet`, `Text`, `TextInput`, `Modal`, `Alert`, `Dimensions` and the clock of the phone are refused, and it says what to take.
+- `apps/mobile/test/features/rules.test.ts` reads the imports of your files: another feature, `@game/content`, `Sheet`, `Text`, `TextInput`, `Modal`, `Alert`, `Dimensions`, `Linking` and the clock of the phone are refused, and it says what to take.
 - A `kid` or `guest` in front of something that only a grown-up with an account may do: look at `status` and `role` first.
-- Real prices, `TextField` or links on a page that is not `grownUp: true`. English words of `chart.ts` or of a `message` on the screen.
+- Real prices, or a `TextField` that no grown-up was asked for, on a page that is not `grownUp: true`. English words of `chart.ts` or of a `message` on the screen.
 
 ## Done when
 

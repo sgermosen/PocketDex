@@ -88,6 +88,15 @@ async function soothe(game: Game, who: SpeciesId, effect: 'soft' | 'plain' | 'pr
   return charm!;
 }
 
+/** More rounds with the right charm, until there is nothing left to do but the ribbon. */
+async function sootheTheRest(game: Game, who: SpeciesId) {
+  while ((await encounter(game))?.phase === 'soothe') {
+    await soothe(game, who, 'soft');
+    await part(game, 'encounter-on').click();
+  }
+  await expect(part(game, 'ribbon-glass')).toBeVisible();
+}
+
 test('a new friend, from the Mist to the page in the album', async ({ game }) => {
   test.setTimeout(150_000);
   await meet(game, { times: 12 });
@@ -113,7 +122,7 @@ test('a new friend, from the Mist to the page in the album', async ({ game }) =>
   await takeTime(game, 1);
   await part(game, 'encounter-on').click();
 
-  await expect(part(game, 'ribbon-glass')).toBeVisible();
+  await sootheTheRest(game, 'snoozle');
   await game.picture('ribbon', { also: ['small', 'tablet'] });
   await takeTime(game, 3);
   await drawRibbon(game, known('snoozle').seal);
@@ -143,7 +152,7 @@ test('a new friend, from the Mist to the page in the album', async ({ game }) =>
     'true-colours',
     'ribbon-perfect',
   ];
-  expect(sounds.filter((one) => heard.includes(one))).toEqual(heard);
+  expect([...new Set(sounds.filter((one) => heard.includes(one)))]).toEqual(heard);
   expect(sounds).toEqual(expect.arrayContaining(['voice-happy', 'new-page', 'heart-up']));
   await game.tap('On we go');
   await game.at('globe');
@@ -249,9 +258,7 @@ test('goes on where it was after the game was closed', async ({ game }) => {
   await expect(part(game, 'charm-table')).toBeVisible();
   await game.reopen();
   await game.at('encounter');
-  await soothe(game, 'snoozle', 'soft');
-  await part(game, 'encounter-on').click();
-  await expect(part(game, 'ribbon-glass')).toBeVisible();
+  await sootheTheRest(game, 'snoozle');
   await game.reopen();
   await game.at('encounter');
   await drawRibbon(game, known('snoozle').seal);
@@ -317,7 +324,8 @@ test('little ones are helped at once', async ({ game }) => {
   await part(game, 'feeling-grumpy').click();
   await expect(part(game, 'charm-table')).toBeVisible();
   // no number for somebody who cannot read, but as many lanterns as rounds
-  await expect(game.text('1 of 4')).toBeHidden();
+  await expect(part(game, 'encounter-rounds')).toHaveAttribute('aria-label', 'Lantern 1 of 4');
+  await expect(part(game, 'encounter-rounds')).not.toContainText(/\d/);
   await expect(game.control('A hint')).toHaveCount(0, { timeout: 10_000 });
   await game.picture('little-soothe', { also: ['small', 'tablet'] });
 });
@@ -354,9 +362,7 @@ test('with the 3D picture', async ({ game }) => {
   await game.picture('stage-feel', { languages: ['es'] });
   await part(game, 'feeling-sleepy').click();
   await takeTime(game, 1);
-  await soothe(game, 'snoozle', 'soft');
-  await part(game, 'encounter-on').click({ timeout: 30_000 });
-  await expect(part(game, 'ribbon-glass')).toBeVisible();
+  await sootheTheRest(game, 'snoozle');
   await game.settled(3_000);
   await game.picture('stage-ribbon', { languages: ['en'] });
   await takeTime(game, 3);

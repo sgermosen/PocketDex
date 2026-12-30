@@ -48,6 +48,8 @@ const AGAIN_MS = 60_000;
 
 export function createPayments({ net, store, game, mayBuy, confirm, timers }: PaymentDeps): Payments {
   let running: Promise<void> | null = null;
+  /** An order that nobody wants any more is on its way back to the server. */
+  let givingBack: Promise<unknown> = Promise.resolve();
   const later = createSoon(settle, () => AGAIN_MS, timers);
 
   async function deliver(orderId: string, paid: PaidReceipt): Promise<PurchaseResult> {
@@ -84,10 +86,19 @@ export function createPayments({ net, store, game, mayBuy, confirm, timers }: Pa
     prices: (offers) => store().prices(offers),
     async buy(offerId, forPlayerId, reason) {
       if (!(await confirm(reason))) return { status: 'cancelled' };
+      // an open order counts for the limit of the month: the next one must not come first
+      await givingBack;
       const order = await net().call('POST /v1/shop/orders', {
         body: { offerId, forPlayerId, provider: store().provider },
       });
       const outcome = await store().buy(order);
+      // never after pending or failed: the money may still be on its way
+      if (outcome.status === 'cancelled') {
+        // nobody has to wait for this. If it gets lost, the order stops counting after an hour
+        givingBack = net()
+          .call('DELETE /v1/shop/orders/:id', { params: { id: order.orderId } })
+          .catch(() => undefined);
+      }
       if (outcome.status !== 'paid') return outcome;
       const result = await deliver(order.orderId, outcome.paid);
       if (result.status === 'checking') later.within(AGAIN_MS / 6);

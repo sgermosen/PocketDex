@@ -20,6 +20,7 @@ import type { Step } from './meeting.ts';
 import { canGoBack, mistIn, PACE } from './meeting.ts';
 import { rehearsalFor } from './rehearsal.ts';
 import { BackButton, Talk } from './Talk.tsx';
+import { useCurtain } from './use-curtain.ts';
 
 /** Its name on the stage. It has no other one before the ribbon is tied. */
 const KEY = 'first-friend';
@@ -48,6 +49,7 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
   const inFront = useInFront();
   const stage = useStageApi();
   const missing = useStageMissing();
+  const curtain = useCurtain();
   const realm = useGame((g) => g.player.realm);
   const [{ feelings, charms, soft }] = useState(() => rehearsalFor(species, useGame.getState().player.id));
 
@@ -85,7 +87,10 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
 
   const pause =
     step === 'cloud'
-      ? PACE.cloud
+      ? // nobody can tell the feeling of somebody who has not come yet
+        curtain
+        ? PACE.cloud
+        : null
       : step === 'feel' && found
         ? PACE.found
         : step === 'need' && charm === soft

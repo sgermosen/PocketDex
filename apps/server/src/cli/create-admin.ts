@@ -7,7 +7,7 @@ import type { StaffAccounts } from '../services/index.ts';
 import type { CliCommand } from './command.ts';
 import { UsageError, withServer } from './command.ts';
 
-/** Returns a password that works once, or null when this version of the server has no console. */
+/** Returns a one-time password, or null when this version of the server has no console. */
 export async function addOwner({ staff }: { staff?: StaffAccounts }, email: string): Promise<string | null> {
   if (!staff) return null;
   return (await staff.add({ email, role: 'owner' }, 'command line')).oneTimePassword;
@@ -25,7 +25,7 @@ export function readEmail([typed, ...rest]: readonly string[]): string {
 export const createAdmin: CliCommand = {
   name: 'create-admin',
   takes: '<email>',
-  about: 'Creates an owner of the operations console and prints a password that works once.',
+  about: 'Creates an owner of the operations console and prints a one-time password.',
   async run(args, { config: read, say, complain }) {
     const email = readEmail(args);
     const config = read();
@@ -35,8 +35,8 @@ export const createAdmin: CliCommand = {
       return 1;
     }
     say(`${email} may log in at ${config.local ? config.adminOrigin : `${config.adminOrigin}/admin/`}
-One-time password: ${password}
-The console then asks for a new password and links an authenticator app.`);
+One-time password, good for seven days: ${password}
+The console then asks for a password of your own and links an authenticator app.`);
     return 0;
   },
 };

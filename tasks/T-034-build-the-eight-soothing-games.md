@@ -102,13 +102,14 @@ Looked at by somebody who builds nothing here (30 December, 00:05 UTC). Repair i
 - On a tablet (`lanterns-4-2`) the lanterns, the friend and the button are as small as on a phone, in the middle of a very large night. Toys and friend should grow with the room, for all eight games: a tablet is held by two people
 
 ## Where it stands
-**Works:** the rules of all eight games (`src/games/models/`, numbers in `numbers.ts`), tested with a perfect hand, with nobody, and with small mistakes (`test/games/`; `robots.ts` plays every game). The frame that all of them
-share (`Play.tsx`, `round.ts`, `clock.ts`, `room.ts`, `parts/`), the texts, the gallery page `games/<id>`. **To be played for real:** big-breaths, warm-heart, tippy-tap.
+**Works:** all eight games can be played for real (`src/games/SoothingGame.tsx`, table `GAMES`), each of them with gestures and with big buttons. Rules in `models/` with their numbers in `numbers.ts`; layouts that a test can
+measure in `strings.ts`, `dance-floor.ts`, `nursery.ts`, `sky.ts`; what all games share in `Play.tsx`, `round.ts`, `clock.ts`, `room.ts`, `parts/`; the gallery page `games/<id>/<helper>/<rarity>`; texts in both languages.
+`test/games/` plays every rule with a perfect hand, with nobody and with small mistakes.
 
-**Missing:** night-lights, copycat, lullaby, statue, tickle-bubbles (they play big-breaths until they are there: the table `GAMES` in `SoothingGame.tsx`), and `e2e/games.spec.ts`.
+**Missing:** toys and friend grow with the room on a tablet (see above), a last look at every game in calm motion and over the 3D stage, and `e2e/games.spec.ts`.
 
-**Next step:** `toys/NightLights.tsx`: a dark blue veil that gets lighter with every lantern, seven shapes of lanterns on sagging strings, `shown()` and `hint()` of `models/row.ts` say which one is lit, "Show me again" at the bottom.
-Then copycat, which has the same rules. `e2e/zz-games-look.spec.ts` only takes pictures while the games are built; it is deleted at the end.
+**Next step:** `room.ts`: a larger `scale` on a tablet and what hangs on it (`strings.ts`, `dance-floor.ts`, `nursery.ts`, `sky.ts`, the pads), then pictures of all eight on the tablet.
+`e2e/zz-games-look.spec.ts` only takes pictures while the games are built; it is deleted at the end.
 
 ### Decisions
 - **One clock for the picture and for the rules.** It runs on the UI thread, counts frames of at most 100 ms and tells the same milliseconds to the model. What moves is drawn as a function of this clock
@@ -128,5 +129,15 @@ Then copycat, which has the same rules. `e2e/zz-games-look.spec.ts` only takes p
 - **warm-heart:** the level line climbs faster at first than the warmth (the tip of a heart is thin), otherwise the first five seconds of rubbing showed nothing
 - **tippy-tap and tickle-bubbles** play their big-button way in calm motion as well (`calmIsBig`): nothing closes in and nothing flies. Normal, big and calm of the other six differ only in what moves
 - **tippy-tap:** the small lights are sewn on the mat. Around it they were a second ring next to the rope that closes
+- **night-lights and copycat:** Wick says two short sentences, each in its moment: "Watch..." and then "Now you!". The eye at the bottom, which says "look", becomes the button "Show me again". A touch while something is
+  shown means nothing and keeps the glove; the glove points at the first right one when it is the child's turn
+- **night-lights:** a lantern that is dark sleeps, one that is lit laughs, so the light is never told by colour alone. Its bell is its place on the string, rising from left to right: ears can remember the row, too. With big
+  buttons a longer row than four gets its own small lights around the button, because four lanterns cannot show how many are left
+- **copycat:** creatures have no movement to the left or right, so four plush arrows dance around the creature, and the button of the same direction goes down by itself. A wrong move only says "not now"
+  (`ui-soft-no`) and the right one begins to shine. "Show me again" lies on the side away from the thumb that plays
+- **lullaby:** the cradle hangs from the cord of the small stars, one of them lights up for every swing, and the evening gets darker. The song plays with every second swing only and gets quieter: every swing was too much
+- **statue:** two shy eyes blink in the Mist while it hides, so nobody thinks that the picture is broken, and it waves at each peek. With big buttons an eye lies where the hand print was, and no glove comes: doing nothing is right
+- **tickle-bubbles:** the first bubble laughs already, it hovers and waits for a finger; before that the picture was empty for up to four seconds. A finger only has to come near (two thirds of a bubble), and when two are near it means
+  the nearest. Every bubble that pops sounds a little higher than the one before
 - **Screen readers** get the main toy of every game as one button with `activate`. There is no way to detect one in the browser, so this is always there and nothing else changes
 - **The gallery page** starts `games/<id>` at once, over the real scene of a meeting; mood, helper and rarity can be chosen after the first round

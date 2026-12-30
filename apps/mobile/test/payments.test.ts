@@ -8,12 +8,13 @@ import { Phone } from './support/phone.ts';
 
 const ORDER: CreateOrderResponse = { orderId: 'order-1', productId: 'keeper_pass_30', provider: 'google' };
 const confirm = 'POST /v1/shop/orders/:id/confirm';
+const giveBack = 'DELETE /v1/shop/orders/:id';
 
 /** A store of a phone: remembers what was paid until the app says that it was delivered. */
 class PretendStore implements StoreService {
   readonly provider = 'google' as const;
   readonly paid = new Map<string, PaidReceipt>();
-  outcome: 'paid' | 'cancelled' | 'pending' = 'paid';
+  outcome: 'paid' | 'cancelled' | 'pending' | 'failed' = 'paid';
   prices = async (): Promise<Record<string, string>> => ({ 'keeper-pass-30': '4,99 €' });
   pay(orderId: string): PaidReceipt {
     const receipt: PaidReceipt = {
@@ -23,8 +24,11 @@ class PretendStore implements StoreService {
     this.paid.set(orderId, receipt);
     return receipt;
   }
-  buy = async (order: CreateOrderResponse) =>
-    this.outcome === 'paid' ? { status: 'paid' as const, paid: this.pay(order.orderId) } : { status: this.outcome };
+  buy: StoreService['buy'] = async (order) => {
+    if (this.outcome === 'paid') return { status: 'paid', paid: this.pay(order.orderId) };
+    if (this.outcome === 'failed') return { status: 'failed', message: 'The store is closed' };
+    return { status: this.outcome };
+  };
   unfinished = async () => [...this.paid].map(([orderId, receipt]) => ({ orderId, ...receipt }));
   onUnfinished = () => () => undefined;
 }
@@ -99,6 +103,67 @@ describe('the family store', () => {
     expect(await payments.buy('keeper-pass-30', 'player-1', 'Buying')).toEqual({ status: 'cancelled' });
     expect(phone.server.count(confirm)).toBe(0);
   });
+
+  it('gives the order back when somebody changes their mind', async () => {
+    const back: unknown[] = [];
+    phone.server.routes[giveBack] = ({ params }) => {
+      back.push(params);
+      return { ok: true };
+    };
+    store.outcome = 'cancelled';
+    await payments.buy('keeper-pass-30', 'player-1', 'Buying');
+    await phone.settled();
+    expect(back).toEqual([{ id: ORDER.orderId }]);
+    // the same tap without the yes of a grown-up: there is no order yet
+    sure = false;
+    await payments.buy('keeper-pass-30', 'player-1', 'Buying');
+    await phone.settled();
+    expect(back).toHaveLength(1);
+  });
+
+  it('lets nobody wait for that, only the next order: the limit of the month has to be free again', async () => {
+    let open = 0;
+    phone.server.routes['POST /v1/shop/orders'] = () => {
+      if (open > 0) throw new NetError('monthlyCap', 'Enough for this month', 403);
+      open++;
+      return ORDER;
+    };
+    phone.server.routes[giveBack] = () => {
+      open--;
+      return { ok: true };
+    };
+    let arrive = (): void => undefined;
+    const onItsWay = new Promise<void>((done) => (arrive = done));
+    phone.server.before = (route) => (route === giveBack ? onItsWay : undefined);
+    store.outcome = 'cancelled';
+    expect(await payments.buy('keeper-pass-30', 'player-1', 'Buying')).toEqual({ status: 'cancelled' });
+    store.outcome = 'paid';
+    const next = payments.buy('keeper-pass-30', 'player-1', 'Buying');
+    await phone.settled();
+    expect(phone.server.count('POST /v1/shop/orders')).toBe(1);
+    arrive();
+    expect(await next).toMatchObject({ status: 'delivered' });
+  });
+
+  it('does not mind when an order cannot be given back', async () => {
+    phone.server.before = (route) => {
+      if (route === giveBack) throw new NetError('offline', '');
+    };
+    store.outcome = 'cancelled';
+    expect(await payments.buy('keeper-pass-30', 'player-1', 'Buying')).toEqual({ status: 'cancelled' });
+    store.outcome = 'paid';
+    expect(await payments.buy('keeper-pass-30', 'player-1', 'Buying')).toMatchObject({ status: 'delivered' });
+  });
+
+  it.each(['pending', 'failed'] as const)(
+    'never gives an order back that is %s: money may be on its way',
+    async (outcome) => {
+      store.outcome = outcome;
+      expect(await payments.buy('keeper-pass-30', 'player-1', 'Buying')).toMatchObject({ status: outcome });
+      await phone.settled();
+      expect(phone.server.count(giveBack)).toBe(0);
+    },
+  );
 
   it('delivers later when the network breaks after paying', async () => {
     phone.server.before = (route) => {

@@ -143,6 +143,8 @@ test('the evening comes, and a grown-up may give fifteen minutes more', async ({
   await game.tap('15 more minutes');
   await expect(game.text(/Time to walk home/)).toBeHidden();
   expect((await game.state()).player.outing).toMatchObject({ extended: true, sunset: false });
+  // one yes for one thing: the child has the phone back, and the rooms of the grown-ups are closed
+  expect((await game.state()).device.parentOpen).toBe(false);
   await game.do((g, ms) => g.passTime(ms), 16 * MINUTE);
   await expect(game.control('To the campfire').last()).toBeVisible();
   await expect(game.control('15 more minutes')).toHaveCount(0);

@@ -62,6 +62,7 @@ export function EditDialog({
         effects={[
           { icon: 'key', tone: 'bad', text: t.passwordEffects.old },
           { icon: 'signOut', text: t.signedOut },
+          ...(member.otp ? [{ icon: 'phone', text: t.passwordEffects.app } as const] : []),
           { icon: 'warning', text: t.passwordEffects.check },
         ]}
         onConfirm={async () => setOneTimePassword(await send({ newPassword: true }))}

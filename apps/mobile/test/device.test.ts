@@ -1,6 +1,7 @@
 import type { AtlasPack } from '@game/core';
+import { DAY } from '@game/core';
 import type { PlacedGlobe } from '@game/globe';
-import { packsFor } from '@game/globe';
+import { flavourOf, packsFor } from '@game/globe';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Services } from '../src/contracts/services.ts';
 import { NetError } from '../src/contracts/services.ts';
@@ -243,6 +244,45 @@ describe('what belongs to this phone', () => {
       expect([...phone.local.items.keys()].filter((key) => key.startsWith('region/'))).toEqual([]);
       expect(secure.items.has(SECURE.globe)).toBe(false);
       expect(now()).toMatchObject({ globe: null, region: 'none' });
+    });
+
+    it('moves to three other places a day. The fourth is refused before anything has changed', async () => {
+      const places = [GLOBE, ELSEWHERE, { lat: -33.9, lng: 18.4 }, { lat: 60.2, lng: 24.9 }].map((place) =>
+        'center' in place ? place : { ...GLOBE, center: place },
+      );
+      const [, , third, fourth] = places as [PlacedGlobe, PlacedGlobe, PlacedGlobe, PlacedGlobe];
+      expect(new Set(places.map(({ center }) => flavourOf(center))).size).toBe(4);
+      const everything = () => ({
+        ...now(),
+        saved: secure.items.get(SECURE.globe),
+        maps: maps.length,
+        flavour: phone.player.flavour,
+      });
+      await now().askGrownUp('Place the globe');
+      for (const place of places.slice(0, 3)) await now().placeGlobe(place);
+      const before = everything();
+      expect(before.globe).toEqual(third);
+      await expect(now().placeGlobe(fourth)).rejects.toMatchObject({ ok: false, error: 'dailyCap' });
+      expect(everything()).toEqual(before);
+
+      // larger, and one street further, is still the same neighbourhood
+      const nearby = { ...third, radiusM: 1_200, center: { lat: third.center.lat + 0.001, lng: third.center.lng } };
+      expect(flavourOf(nearby.center)).toBe(before.flavour);
+      await now().placeGlobe(nearby);
+      expect(now()).toMatchObject({ globe: nearby, region: 'ready' });
+
+      phone.time.now += DAY;
+      await now().askGrownUp('Place the globe');
+      await now().placeGlobe(fourth);
+      expect(now().globe).toEqual(fourth);
+      expect(phone.player.flavour).toBe(flavourOf(fourth.center));
+    });
+
+    it('can be placed before anybody plays on this phone', async () => {
+      await phone.store.forget();
+      await now().askGrownUp('Place the globe');
+      await now().placeGlobe(GLOBE);
+      expect(now()).toMatchObject({ globe: GLOBE, region: 'ready' });
     });
 
     it('refuses a map of another place', async () => {

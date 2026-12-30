@@ -154,6 +154,17 @@ function Meeting({ first, species }: { first: Encounter; species: Species }) {
 
   /** It has what it needed. Nobody can draw around somebody who stomps. */
   const still = beat === 'ribbon' || beat === 'colours' || beat === 'card';
+  /** Children touch what they love: it answers with its voice and a hop, and a friend shows its trick once more. */
+  const open = beat === 'feel' || beat === 'soothe' || beat === 'card';
+  const touch = useCallback(() => {
+    services.haptics.play('soft');
+    services.audio.play(still ? 'voice-happy' : `voice-${species.mood}`);
+    cue(still ? { cue: 'trick', key: first.id, trick: species.trick.id } : { cue: 'mistPuff' });
+  }, [still, species, first.id, cue]);
+  useEffect(() => {
+    if (open) return stage.onTap((tap) => void (tap.on === 'creature' && touch()));
+  }, [open, stage, touch]);
+
   const picture: StageScene = {
     kind: 'encounter',
     creature: {
@@ -246,13 +257,15 @@ function Meeting({ first, species }: { first: Encounter; species: Species }) {
             testID="encounter-on"
           />
         ) : null}
-        {beat === 'feel' && !scene.found ? (
-          <View
+        {open ? (
+          <Pressable
             style={StyleSheet.absoluteFill}
-            pointerEvents="none"
-            accessible
-            accessibilityRole="image"
-            accessibilityLabel={t(`encounter.hint.${species.mood}`)}
+            // the stage knows better where its friend is, and a finger may turn the picture there
+            pointerEvents={missing ? 'auto' : 'none'}
+            onPress={touch}
+            accessibilityRole="button"
+            accessibilityLabel={still ? species.name : t(`encounter.hint.${species.mood}`)}
+            testID="encounter-friend"
           />
         ) : null}
         {beat === 'game' && runs ? (

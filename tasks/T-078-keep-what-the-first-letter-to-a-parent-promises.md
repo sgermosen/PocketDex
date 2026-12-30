@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-29 23:26
 by: 2026-12-29-a
 needs: []
-files: [apps/server/src/services/consent-versions.ts (new), apps/server/src/routes/family.ts, apps/server/src/config.ts, apps/server/src/services/accounts.ts, apps/server/src/services/farewell.ts, apps/server/src/services/letters.ts, apps/server/src/services/export.ts, apps/server/src/jobs/index.ts, apps/server/src/db/migrations/005_unconfirmed.sql (new), apps/server/src/cli/seed-demo.ts, apps/server/test/accounts/consent.test.ts (new), apps/server/test/accounts/leaving.test.ts, apps/server/test/accounts/limits.test.ts, apps/server/test/support/world.ts, apps/server/test/config.test.ts, apps/server/test/jobs.test.ts, e2e/support/family.ts, .env.example, infra/compose.production.yml, infra/stack.sh, infra/setup.sh, infra/pages.mjs, docs/COMPLIANCE.md, docs/DEPLOYMENT.md, docs/legal/DATA_MAP.md, docs/legal/README.md, docs/legal/RELEASE_CHECKLIST.md]
+files: [apps/server/src/services/consent-versions.ts (new), apps/server/src/routes/family.ts, apps/server/src/config.ts, apps/server/src/services/accounts.ts, apps/server/src/services/farewell.ts, apps/server/src/services/letters.ts, apps/server/src/services/export.ts, apps/server/src/jobs/index.ts, apps/server/src/db/migrations/005_unconfirmed.sql (new), apps/server/src/cli/seed-demo.ts, apps/server/test/accounts/consent.test.ts (new), apps/server/test/accounts/unconfirmed.test.ts (new), apps/server/test/accounts/register.test.ts, apps/server/test/support/during.ts (new), apps/server/test/support/phone.ts, apps/server/test/accounts/leaving.test.ts, apps/server/test/accounts/limits.test.ts, apps/server/test/support/world.ts, apps/server/test/config.test.ts, apps/server/test/jobs.test.ts, e2e/support/family.ts, .env.example, infra/compose.production.yml, infra/stack.sh, infra/setup.sh, infra/pages.mjs, infra/backup/backup.sh, infra/backup/forget.sql, infra/README.md, tools/legal-texts.mjs, tools/test/legal-texts.test.ts, docs/COMPLIANCE.md, docs/DEPLOYMENT.md, docs/legal/DATA_MAP.md, docs/legal/README.md, docs/legal/RELEASE_CHECKLIST.md]
 verify: npx vitest run --project server accounts/ jobs config mail && npm run e2e -- family-phones
 parts: []
 ---
@@ -57,16 +57,16 @@ Without them the store pages must not open (gaps G3, G20 and G21 in `docs/COMPLI
 - `docs/legal` itself is not changed here: the server follows the text, not the other way round.
 
 ## Done when
-- [ ] Checklist 3.3, 3.6 and 3.8 can be ticked with a test each.
-- [ ] A production server without the name of its operator does not start and says why.
+- [x] Checklist 3.3, 3.6 and 3.8 can be ticked with a test each.
+- [x] A production server without the name of its operator does not start and says why.
 - [ ] The page *letter* of T-072, if it is there, says it as well, in both languages: *"If nobody opens the link, we forget the address after 14 days."*
 - [ ] Somebody else has read `forgetUnconfirmed` and tried to delete a confirmed family with it.
 - [ ] `npm run check` is green.
 
 ## Where it stands
-**Works:** step 1 (`consent.test.ts`), 2 (tried with the real parser of `docker compose`, no daemon needed: the four values arrive, `MAIL_PROVIDER` stays `smtp`), 3 (`unconfirmed.test.ts`) and
-4 (`leaving.test.ts`), both on both databases, and the export.
-**Missing:** a restored backup must not make confirmed families unconfirmed (`infra/backup/`), then the documents of step 5. Next step: `infra/backup/forget.sql`.
+**Works:** all six steps. `unconfirmed.test.ts`, `leaving.test.ts`, `consent.test.ts`, `limits.test.ts` pass in memory and on a real PostgreSQL. Tried by hand: `setup.sh`, `stack.sh` and `pages.mjs`
+in a copy with the real parser of `docker compose`; `main.ts` in production mode without the four settings (names each one and stops); `backup.sh run`, `restore`, `forget` with real psql and age.
+**Missing:** the page *letter* of T-072 does not exist yet (its task has the sentence now); the attack of somebody else. Next step: read `eraseOne` in `farewell.ts` and try to lose a confirmed family.
 
 Decisions, each with its reason:
 
@@ -74,6 +74,9 @@ Decisions, each with its reason:
   tests fail on a real PostgreSQL (never in memory), and a family that has just been told "confirmed" is gone.
 - **Two marks have to agree** before anything is erased: `verified_at IS NULL` and a `verify_sent_at` that is old enough. So there is no `COALESCE(verify_sent_at, created_at)` for accounts that the version
   before opens during an update; no such version was ever in production.
+- **A restored backup** would make families unconfirmed that have opened the link since, and this job would delete them within the hour. So `forget` also brings `verified_at` and `verify_sent_at` from the
+  live database, and without one `restore` lets the 14 days begin again.
+- **One account that cannot be erased does not keep the others:** the job goes on, erases the rest and then ends red. A letter now needs the address, so a missing data key could have stopped all deletions.
 - **`sendVerification` changes the account first** and sends nothing when no unconfirmed account is left. Otherwise a letter that is asked for while the job erases ends in an error 500.
 - **`reset` clears `verify_sent_at` as well:** a new password also confirms the address.
 - **Somebody unconfirmed who has asked for the deletion belongs to `deleteDue`, not to `forgetUnconfirmed`:** the letter of the deletion names a later day and says *"until then you can change your mind"*.
@@ -81,5 +84,6 @@ Decisions, each with its reason:
 - **"The others keep everything" counts only grown-ups with a confirmed address** (where that is required): the letter to a parent who leaves must not promise it when the second one is forgotten before.
 - **No letter for `delete_after = 0`:** `infra/backup/forget.sql` marks with it who had left before a backup was restored. They got their letter, or were told that we do not write again.
 - **The receipts of a grown-up who leaves alone are erased, too** (`orders.receipt_enc`): the letter says "without any link to you", and until now only the last one took them along.
-- **Letters that somebody can cause again and again are limited:** asking for the deletion and changing one's mind sent one every time, and the address may be a stranger's.
-- **An example such as `privacy@example.com` does not count** in production, as in `infra/pages.mjs`. `setup.sh` and `pages.mjs` also name a value that has a `#` and no quotes.
+- **Letters that an account can cause again and again are limited** to four an hour and eight a day (first letter, deletion), because its address may be a stranger's who was promised that we do not write
+  again. Not the letter for a new password: a stranger could use up the eight, and the owner would wait until tomorrow.
+- **An example such as `privacy@example.com` does not count** in production, as in `infra/pages.mjs`. `setup.sh`, `pages.mjs` and `npm run legal -- --release` also name a value with a `#` and no quotes.

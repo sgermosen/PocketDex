@@ -69,27 +69,32 @@ and what rings because it is done.
 - After sunset and without an outing the board looks the same. It is no reason to go out again and never says so
 
 ## Done when
-- [ ] Unit tests of `boardOf`: new player; one of each look; the family one with `others`; three swaps used up; unknown quest; a `little` and an adult see different metres for the same walking quest
-- [ ] e2e: the board of a player is chosen by chance, so read it from `(await game.state()).player.quests` and write progress into a copy of the player with `g.stores.game.setState(...)`, then any `g.run({ type: 'flag', key: 'ui:test', value: 1 })`. Played: collect two,
+- [x] Unit tests of `boardOf`: new player; one of each look; the family one with `others`; three swaps used up; unknown quest; a `little` and an adult see different metres for the same walking quest
+- [x] e2e: the board of a player is chosen by chance, so read it from `(await game.state()).player.quests` and write progress into a copy of the player with `g.stores.game.setState(...)`, then any `g.run({ type: 'flag', key: 'ui:test', value: 1 })`. Played: collect two,
       swap one with and one without a start, the third stitch with its bonus, four swaps, the note of a finished quest opens the sheet; once T-053 is done also the row of a festival after `await g.festival('home-lights')`
-- [ ] Pictures of open, ringing, collected, full card and everything done with `also: ['small', 'tablet']`, in both languages, looked at: a child who cannot read knows what to do and what it gets
-- [ ] `npm run missing -w @game/i18n` finds no gap in `quests`, and `texts/quests` is there in `npm run status -- --details`
+- [x] Pictures of open, ringing, collected, full card and everything done with `also: ['small', 'tablet']`, in both languages, looked at: a child who cannot read knows what to do and what it gets
+- [x] `npm run missing -w @game/i18n` finds no gap in `quests`, and `texts/quests` is there in `npm run status -- --details`
 - [ ] `npm run check` is green
 
 ## Where it stands
-**Works:** the words in both languages, `board.ts` with its test, the sheet with all looks of a card, collecting, swapping, the button card, the end line. **Missing:** `e2e/quests.spec.ts`, the badge on the globe (counts
-collected quests as well), "daily" in the guide. **Next step:** write the browser test from `e2e/zz-board-look.spec.ts` (a scratch file, delete it).
+**Works:** everything of this task. `e2e/quests.spec.ts` plays it (12 tests), `test/features/quests.test.ts` tests the board (8 tests), all pictures were looked at. **Missing:** `npm run check` over the whole tree; the row of a festival and the
+door to the kitchen table are built and were looked at once, but nobody can see them before T-053 and T-060 have their screens. **Next step for T-053:** one test that touches the row (`testID="festival"`) after `await g.festival('home-lights')`.
 
 T-054 is built and waits for its review, so this task was taken by hand: the tool asks for `done` first.
 
 Decisions, each with its reason:
 - **The sheet is `tall`.** Collected cards become small; a sheet as high as its content would sink with every touch.
 - **The button card lies in the footer, right above *Collect*.** The touch and what it does are in one place, and it can be seen wherever the list stands. In the list it would be out of sight on small phones.
-- **The list is a `ScrollView` of its own** (`Page scroll={false}`), because the eye is led: when the sheet opens and after each touch it scrolls to the next one that rings. Never by itself while somebody reads.
+- **The list is a `ScrollView` of its own** (`Page scroll={false}`), because the eye is led (`use-guide.ts`): when the sheet opens and a second after each touch it moves to the next one that rings, if that one cannot be seen completely.
+  Never by itself while somebody reads. It uses `useEdges` and `SoftEdges` of the kit, like every page.
 - **The arrow stands at the right end of the presents;** below the picture for the left hand and on phones narrower than 360, where presents and arrow do not fit side by side.
-- **A touch on an open quest says it aloud** and its picture swings once: whoever cannot read learns what it wants. Rule 2 of the blueprint: text can be read aloud. For a screen reader the row says the same without a touch.
+- **A touch on an open quest says it aloud** and its picture swings once: whoever cannot read learns what it wants. For a screen reader the row says the same without a touch.
 - **A collected card keeps its small picture** beside the title: a child that cannot read knows which one it was.
-- **"Done" stays in the place of the button for a second** after the last claim, so that the button card does not slide away while a button is sewn on.
+- **"Done" stays in the place of the button for a second** after the last claim, so that the button card does not slide away while a button is sewn on. After a full card it is there for 1.9 s even if something else rings:
+  with one more touch the card would be empty before anybody has seen it full.
+- **A button that is sewn on can be heard** (`sticker-press` after 0.5 s, `ui-success` for the third one). The sounds of the rewards themselves come from `reactions.ts`.
 - **`GoalPatch` and `GoalRow` have `ringing`** (glow, 0.8 s of swinging every 4 s, only the glow in calm mode), so that a festival (T-053) and a stage can ring in the same way.
+- **A refused claim or swap is a soft "no" without words.** It only happens when the board has changed under the finger, and then the new board is there already. The words of the rules say "today", which has no place here.
 - The title is `home.side.quests`, the very same word as on the button of the globe, not a second copy of it.
 - New cards turn over with `FlipInEasyX`, the others glide with `LinearTransition`: first use of layout animations in the app. They follow "reduce motion" of the phone by themselves.
+- **The mark on the globe** counted collected quests as well. Now each button counts the presents behind it: the board those of `walk` and `family`, the festival its own (`presentsIn` in `features/globe/now.ts`).

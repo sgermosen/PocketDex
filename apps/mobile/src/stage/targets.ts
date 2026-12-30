@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import type { StageTap } from '../contracts/stage.ts';
 import { cameraNow } from './camera/now.ts';
 import type { Touchable } from './camera/shots.ts';
-import { groundAt, pick } from './camera/shots.ts';
+import { groundAt, pick, project } from './camera/shots.ts';
 import { director } from './director.ts';
 import type { V3 } from './math.ts';
 
@@ -30,6 +30,14 @@ export function tapAt(x: number, y: number): void {
   const tap = at && ground?.(at);
   if (tap) director.tap(tap);
 }
+
+/** Everything that can be touched now, and where it is on the screen. */
+export const touchables = (): Array<{ tap: StageTap; x: number; y: number }> =>
+  [...targets].flatMap((read) => {
+    const target = read();
+    const spot = target && project(target.at, cameraNow, cameraNow.screen);
+    return spot ? [{ tap: target.tap, x: spot.x, y: spot.y }] : [];
+  });
 
 /** `read` is asked when a finger comes down, so it may look at things that move. null = cannot be touched now. */
 export function useTarget(read: () => Target | null): void {

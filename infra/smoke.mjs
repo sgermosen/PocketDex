@@ -2,6 +2,7 @@
  * Does this server work? Asks it the same way as the app does. Needs only Node 22 or newer, no installation.
  *
  *   node infra/smoke.mjs https://play.example.com                      looks only, safe for production
+ *   node infra/smoke.mjs https://play.example.com --packs KEY          also wants all models. KEY is ASSET_PUBLIC_KEY
  *   node infra/smoke.mjs http://localhost:8787 --register              also creates a test family and deletes it again
  *   node infra/smoke.mjs http://localhost --register --mail http://localhost:8025    also follows the link in the mail
  *
@@ -9,15 +10,16 @@
  */
 import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { parseArgs } from 'node:util';
+import { packProblems } from './packs.mjs';
 
 const { values: options, positionals } = parseArgs({
   allowPositionals: true,
-  options: { register: { type: 'boolean' }, mail: { type: 'string' } },
+  options: { register: { type: 'boolean' }, mail: { type: 'string' }, packs: { type: 'string' } },
 });
 const server = positionals[0]?.replace(/\/+$/, '');
 if (!server) {
   console.error(
-    'Which server? node infra/smoke.mjs https://play.example.com [--register] [--mail http://localhost:8025]',
+    'Which server? node infra/smoke.mjs https://play.example.com [--packs KEY] [--register] [--mail http://localhost:8025]',
   );
   process.exit(2);
 }
@@ -91,9 +93,14 @@ await check('server and database are well', async () => {
   return `version ${health.version}, running for ${health.uptimeS} s`;
 });
 await check('live settings', async () => `version ${expect(await call('GET', '/v1/live'), 200).live.version}`);
+// an empty key is a variable that nobody has set: it must fail, not switch the check off
+const wantsModels = options.packs !== undefined;
 let models = [];
 await check('list of models and pictures', async () => {
-  const { payload, signature } = expect(await call('GET', '/v1/assets/manifest'), 200);
+  const signed = expect(await call('GET', '/v1/assets/manifest'), 200);
+  const problems = wantsModels ? packProblems(signed, options.packs) : [];
+  if (problems.length) throw new Error(problems.join(', '));
+  const { payload, signature } = signed;
   const { packs } = JSON.parse(payload);
   models = packs.flatMap((p) => p.files);
   return `${packs.length} packs, ${models.length} files${models.length && !signature ? ', NOT SIGNED' : ''}`;
@@ -105,6 +112,21 @@ if (models.length) {
     const content = Buffer.from(await reply.arrayBuffer());
     if (sha256(content).toString('hex') !== smallest.sha256) throw new Error(`${smallest.path}: ${reply.status}`);
     return smallest.path;
+  });
+}
+if (models.length && wantsModels) {
+  await check('every file of the list is there', async () => {
+    const missing = [];
+    const waiting = [...models];
+    const look = async () => {
+      for (let file = waiting.pop(); file; file = waiting.pop()) {
+        const { ok, status } = await fetch(`${server}/v1/assets/files/${file.sha256}`, { method: 'HEAD' });
+        if (!ok) missing.push(`${file.path} (${status})`);
+      }
+    };
+    await Promise.all(Array.from({ length: 16 }, look));
+    if (missing.length) throw new Error(`${missing.length} of ${models.length} are missing, one is ${missing[0]}`);
+    return `${Math.round(models.reduce((sum, { bytes }) => sum + bytes, 0) / 1e6)} MB`;
   });
 }
 await check('nobody gets in without a session', async () => void expect(await call('GET', '/v1/me'), 401));

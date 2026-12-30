@@ -20,7 +20,7 @@ export const games = {
   /** Shy: it peeks out as long as nothing moves. */
   statue: {
     say: 'Rest a finger here. Be very still...',
-    look: 'Hands off, and look. Who is peeking?',
+    look: 'Hands off... Who is peeking?',
     hand: 'Rest a finger here and keep still',
   },
   /** Scared: lanterns light up, one after the other. */

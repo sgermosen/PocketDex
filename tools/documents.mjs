@@ -21,7 +21,8 @@ const FENCE = /^\s*(`{3,}|~{3,})/;
 /** Between backticks, also over the end of a line, but never over an empty one. */
 const CODE = /(?<!`)(`+)(?!`)((?:(?!\n\s*\n)[\s\S])+?)(?<!`)\1(?!`)/g;
 const LINK = /\]\(\s*([^)\s]+)|^\[[^\]]+\]:\s+(\S+)/gm;
-const COMMAND = /\bnpm run\s([^\n`|;&]*)/g;
+/** The words behind it are only looked at, not taken: the same line may hold another command. */
+const COMMAND = /\bnpm run\s(?=([^\n`|;&]*))/g;
 
 /** Empties a part without moving what comes after it, so that the numbers of the lines stay right. */
 const blank = (text) => text.replace(/[^\n]/g, ' ');

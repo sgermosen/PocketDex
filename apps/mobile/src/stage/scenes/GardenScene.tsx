@@ -1,5 +1,5 @@
 /** The garden: everybody who was ever helped lives here, with the dream pots in front of them and the ways to other things behind. */
-import type { Daypart, RealmDef, RealmTheme } from '@game/core';
+import type { RealmDef } from '@game/core';
 import { writeGlb } from '@game/glb';
 import { ViroNode } from '@reactvision/react-viro';
 import type { ReactNode } from 'react';
@@ -12,8 +12,6 @@ import { blanket, dressingScreen, photoSpot, stall } from '../clay/garden.ts';
 import { hills } from '../clay/hills.ts';
 import { meadow } from '../clay/meadow.ts';
 import { Air } from '../look/Air.tsx';
-import type { Mood } from '../look/moods.ts';
-import { asleep, miniature } from '../look/moods.ts';
 import { Weather } from '../look/Weather.tsx';
 import { useGround, useTarget } from '../targets.ts';
 import { useBounce } from '../use-bounce.ts';
@@ -24,6 +22,7 @@ import { GardenFriends } from './GardenFriends.tsx';
 import { GardenLights } from './GardenLights.tsx';
 import { GardenPots } from './GardenPots.tsx';
 import { guestsOf } from './garden-guests.ts';
+import { EVENING, gardenMood } from './garden-mood.ts';
 import type { Door } from './garden-places.ts';
 import { BALL, BASKET, BLANKET, DOORS, gardenWith, MOST_FRIENDS, POT } from './garden-places.ts';
 import type { Obstacle } from './garden-view.ts';
@@ -32,16 +31,9 @@ import { arrange } from './scenery.ts';
 import { useDaytime } from './use-daytime.ts';
 import { lookedAt, useGardenView } from './use-garden-view.ts';
 
-/** How much of the light comes from the lamps, 0-1. */
-const EVENING: Record<Daypart, number> = { dawn: 0, day: 0, dusk: 0.7, night: 1 };
 const CREAM = '#fff3df';
 /** The furniture is a little smaller than it was modelled: the friends are the heroes here. */
 const DOLLHOUSE = 0.92;
-
-function moodOf(theme: RealmTheme, part: Daypart, clear: number): Mood {
-  if (part === 'night') return asleep(theme, { id: 'garden', near: clear, far: clear + 14 });
-  return miniature(theme, 'garden', { dim: part === 'dusk' ? 0.35 : 0, clear });
-}
 
 function Way({ to, children }: { to: Door; children: ReactNode }) {
   const { node, bounce } = useBounce();
@@ -92,7 +84,7 @@ export function GardenScene({ scene: { focus } }: { scene: Extract<StageScene, {
     [friends, pots, garden],
   );
   const distance = useGardenView(watched || !uid ? focus : undefined, pots, garden, others);
-  const mood = useMemo(() => moodOf(theme, time.part, distance + 5), [theme, time.part, distance]);
+  const mood = useMemo(() => gardenMood(theme, time.part, distance + 5), [theme, time.part, distance]);
   useGround((at) => ({ on: 'ground', pos: { x: at[0], y: -at[2] } }));
 
   const dress = [theme.ground, theme.groundAlt, theme.path, theme.accent, theme.fog, theme.sky[0]]

@@ -114,4 +114,4 @@ Hullabaloo Fair lacks its guardian and its legendary, and Long Light has nobody 
 - [ ] All files are tidy, have a `memory`, and are pushed
 
 ## Where it stands
-Just started.
+- **The pink towel stays (hairoke, fantenor, microphoenix): finished.** What stays in all three: a towel in #f48fb1 with two cream stripes, one of them broad, at the end; hairoke and fantenor share the periwinkle toothbrush (it has to show on brown and on turquoise). Decisions: hairoke wears the bristles as fifteen thick pegs, because eight rows closed to a ridge from the side, and they are so long that they show from the front; fantenor's rim swells outwards only, so that the mouth stays a perfect circle, and it has no kit brows, because a silly creature shows "grumpy" in the Mist and two pairs of brows would meet there; microphoenix hangs only one end of the towel in front, two ends looked like the sleeves of a cardigan.

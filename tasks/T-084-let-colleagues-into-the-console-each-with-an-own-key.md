@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-29 23:26
 by: 2026-12-29-a
 needs: []
-files: [packages/core/src/routes.ts, apps/server/src/http/route.ts, apps/server/src/services/staff.ts (new), apps/server/src/services/staff-door.ts (new), apps/server/src/services/staff-table.ts (new), apps/server/src/services/audit.ts (new), apps/server/src/services/index.ts, apps/server/src/routes/console-team.ts (new), apps/server/src/routes/index.ts, apps/server/src/db/migrations/020_staff.sql (new), apps/server/src/jobs/cleaning.ts, apps/server/src/jobs/keys.ts, apps/server/src/lib/crypto.ts, apps/server/src/cli/create-admin.ts, apps/server/test/support/staff.ts (new), apps/server/test/console/access.test.ts (new), apps/server/test/console/team.test.ts (new), apps/server/test/jobs.test.ts, apps/admin/src/pages/staff/edit-dialog.tsx, apps/admin/src/pages/staff/add-dialog.tsx, apps/admin/src/pages/staff/texts.ts, apps/admin/test/fake/handlers.ts, apps/admin/test/fake-server.test.ts, apps/server/README.md, docs/DEPLOYMENT.md, docs/legal/DATA_MAP.md]
+files: [packages/core/src/routes.ts, apps/server/src/http/route.ts, apps/server/src/services/staff.ts (new), apps/server/src/services/staff-door.ts (new), apps/server/src/services/staff-table.ts (new), apps/server/src/services/audit.ts (new), apps/server/src/services/index.ts, apps/server/src/routes/console-team.ts (new), apps/server/src/routes/index.ts, apps/server/src/db/migrations/020_staff.sql (new), apps/server/src/jobs/cleaning.ts, apps/server/src/jobs/keys.ts, apps/server/src/lib/crypto.ts, apps/server/src/cli/create-admin.ts, apps/server/test/support/staff.ts (new), apps/server/test/support/phone.ts, apps/server/test/console/access.test.ts (new), apps/server/test/console/door.test.ts (new), apps/server/test/console/team.test.ts (new), apps/server/test/jobs.test.ts, apps/admin/src/pages/staff/edit-dialog.tsx, apps/admin/src/pages/staff/add-dialog.tsx, apps/admin/src/pages/staff/one-time-password.tsx (new), apps/admin/src/pages/staff/texts.ts, apps/admin/src/lib/audit.ts, apps/admin/test/fake/handlers.ts, apps/admin/test/fake-server.test.ts, apps/admin/test/walk/flows-game.cjs, apps/server/README.md, docs/DEPLOYMENT.md, docs/legal/DATA_MAP.md]
 verify: npx vitest run --project server console/ cli jobs && npx vitest run --project admin
 parts: [routes/POST /admin/api/login, routes/POST /admin/api/logout, routes/GET /admin/api/me, routes/POST /admin/api/otp/setup, routes/POST /admin/api/otp/confirm, routes/GET /admin/api/audit, routes/GET /admin/api/staff, routes/POST /admin/api/staff, routes/PATCH /admin/api/staff/:id, routes/POST /admin/api/password]
 ---
@@ -89,7 +89,7 @@ log that you build here, so both have to be right the first time.
 - [ ] `npm run check` is green, and the ten routes are gone from `npm run status -- --details`
 
 ## Where it stands
-**Works:** contract, guard in `http/route.ts`, `020_staff.sql`, `AuditLog`, `Staff`, the ten routes, `test/console/` (52 tests, green on both databases on 29 December), sealed columns and cleaning (written, their tests in `jobs.test.ts` are missing). **Missing:** `jobs.test.ts`, the console page "Forgot the password?" and its pretend server, documents, a visit in a real browser. **Next step:** the cleaning and `sealAgain` in `apps/server/test/jobs.test.ts`.
+**Works:** contract, guard in `http/route.ts`, `020_staff.sql`, `AuditLog`, `Staff`, the ten routes, sealed columns, cleaning; `test/console/` (three files) and `jobs.test.ts`. Console page "Forgot the password?" and its pretend server are written. Documents are written. **Missing:** pictures of the page, a first visit in a real browser in front of the real server, `npm run check`. **Next step:** `npm run walk -w @game/admin -- --only team` and look at `.shots/`.
 
 The service has three files, because one had 500 lines: `staff-door.ts` (guard, log-in: read this one when you attack), `staff.ts` (own account, team), `staff-table.ts` (rows, and how their sealed parts are opened). `audit.ts` asks the last one for addresses, so nobody waits in a circle.
 
@@ -104,3 +104,10 @@ Decisions, each with its reason:
 - **The general limit per session counts after the guard, in the route helper (step 1),** so requests that the guard refuses only count for the network. They cost no more than a request without any session
 - **The helper also refuses limits that count nothing for `public` routes,** and a guard in front of a route that needs a proof: the same trap as in step 1
 - **`must_change` and `password_until` belong together (CHECK):** a one-time password without an end cannot be written
+- **`locked` is written once per lock and per address,** not once per network: a crowd of networks could otherwise fill the log. A counter `staff:locked:<hash>` that lives as long as the rest of the lock remembers it
+- **A new hash for an outdated password is made after the answer:** the code of this log-in is already used up, so nothing may go wrong any more
+- **`add` for somebody known goes the same way as `PATCH`,** also for the last owner, and writes `staff.change` with everything that it did
+- **`resetOtp` also forgets an app that waits for its first code**
+- **The log-in has an own test file, `door.test.ts`:** together with the team it would have had 900 lines
+- **`Phone` in the tests now really has a network of its own.** Its comment said so, but 256 phones shared one `/24`, so limits by network met the wrong ones
+- **The button "New password" is off for somebody who is switched off:** the person could not use the password, and would only read that it is wrong

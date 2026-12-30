@@ -128,11 +128,13 @@ export function createDeviceStore({ services, game, regions, isKid, speak }: Dev
     },
     async placeGlobe(globe) {
       if (!isOpen()) throw new Error('Only a grown-up places the globe: call askGrownUp() first');
+      // first of all: the map must not move while the creatures stay where they were
+      const moved = game.getState().run({ type: 'globe.place', flavour: flavourOf(globe.center) });
+      if (!moved.ok && moved.error === 'dailyCap') throw moved;
       await services.secure.set(SECURE.globe, JSON.stringify(globe));
       set({ globe, region: 'loading' });
       // a calm meadow at once; the streets come as soon as they are here
       maps.emit(globe, []);
-      game.getState().run({ type: 'globe.place', flavour: flavourOf(globe.center) });
       await loadRegions();
     },
     async removeGlobe() {

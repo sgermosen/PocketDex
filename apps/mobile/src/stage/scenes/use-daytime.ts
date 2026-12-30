@@ -11,21 +11,21 @@ export interface Daytime {
   part: Daypart;
 }
 const EVERY_S = 5;
-const read = (): Daytime => {
+export const daytime = (): Daytime => {
   const { clock } = services;
   const now = { now: clock.now(), tz: clock.tz() };
   return { day: dayKey(now), part: daypart(now) };
 };
 
 export function useDaytime(): Daytime {
-  const [time, setTime] = useState(read);
+  const [time, setTime] = useState(daytime);
   useEffect(() => {
     let next = 0;
     return loop.onFrame(({ dt }) => {
       next -= dt;
       if (next > 0) return;
       next = EVERY_S;
-      const now = read();
+      const now = daytime();
       setTime((old) => (old.day === now.day && old.part === now.part ? old : now));
     });
   }, []);

@@ -2,6 +2,8 @@
 import type { RealmDef, RealmTheme } from '@game/core';
 import type { StageScene } from '../../contracts/stage.ts';
 import { useGame } from '../../state/index.ts';
+import { gardenMood } from './garden-mood.ts';
+import { daytime } from './use-daytime.ts';
 
 const FALLBACK: RealmTheme = {
   sky: ['#4d5aa8', '#ffc58f'],
@@ -41,6 +43,8 @@ export function curtainColor(scene: StageScene): string {
       return themeOf(scene.realm).fog;
     case 'showcase':
       return themeOf(scene.realm).fog;
+    case 'garden':
+      return gardenMood(themeOf(), daytime().part).fog.color;
     default:
       return themeOf().fog;
   }

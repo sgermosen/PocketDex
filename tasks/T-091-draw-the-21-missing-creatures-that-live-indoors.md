@@ -119,4 +119,7 @@ You write one recipe (a JSON file) for each. **Begin with Cozy Hollow:** `piecef
 - [ ] All files are tidy, have a `memory`, and are pushed
 
 ## Where it stands
-Just started.
+Two artists work here at the same time: "indoors" (pieceful to tock) and "attic" (danglodon to carrydoor).
+
+**Indoors**
+- `pieceful`, `jigsawyer`: finished. The empty bay of `pieceful` is at the bottom, not at the side: the face needs the whole width, and so the two lower corners become legs. The carpet is plum and cream, so that red, yellow, green and blue never stand together. In `jigsawyer` the evening sun IS the face, and the four hands are its own four arms that come out of the edges of the lower pieces. A slab is filled from its middle: every corner has to be visible from there, otherwise a dark line crosses the face. That is why the knobs at the sides are only a little thicker than their necks.

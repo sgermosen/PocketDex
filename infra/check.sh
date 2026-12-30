@@ -32,6 +32,10 @@ case $site in
 esac
 url=${url%:}
 curl --fail --silent --show-error --max-time 10 --output /dev/null "$url/healthz" || problem "$url/healthz does not answer"
+# without models everything else looks well, and families stand among eggs. An image for staging may be built without them
+if [ "$stage" = production ] && curl --fail --silent --max-time 10 "$url/v1/assets/manifest" | grep -q '"keyId":"none"'; then
+  problem 'the server has no models: the image was built without them'
+fi
 case $url in
   https://*)
     echo | openssl s_client -connect "${url#https://}$([ -n "$(value HTTPS_PORT)" ] || echo :443)" -servername "$domain" 2>/dev/null |

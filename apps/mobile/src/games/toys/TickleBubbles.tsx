@@ -49,7 +49,8 @@ export function TickleBubbles({ round, clock, room }: ToysProps<Bubbles, BubbleI
 
   const time = useAmbient();
   const runs = [useSharedValue(1), useSharedValue(1), useSharedValue(1)] as const;
-  const [pops, setPops] = useState<ReadonlyArray<{ at: Spot; colour: string }>>([]);
+  // all three are there from the beginning, so that the first one is not late
+  const [pops, setPops] = useState(() => POPS.map((i) => ({ at: room.middle, colour: colourOf(i) })));
   const [sneezes, setSneezes] = useState<{ id: number; at: Spot } | null>(null);
 
   const laugh = (bubble: Bubble, at: Spot): void => {
@@ -58,9 +59,7 @@ export function TickleBubbles({ round, clock, room }: ToysProps<Bubbles, BubbleI
     // the more of them have laughed, the higher it sounds
     services.audio.play('bubble-pop', { rate: 0.92 + (count / steps) * 0.36 });
     services.haptics.play('light');
-    setPops((before) =>
-      POPS.map((i) => (i === slot ? { at, colour: colourOf(bubble.id) } : (before[i] ?? { at, colour: '' }))),
-    );
+    setPops((before) => before.map((one, i) => (i === slot ? { at, colour: colourOf(bubble.id) } : one)));
     const run = runs[slot]!;
     run.value = 0;
     run.value = withTiming(1, { duration: 480, easing: Easing.out(Easing.quad) });
@@ -191,7 +190,7 @@ const Floating = memo(function Floating({ bubble, place, clock, time }: Floating
     };
   });
   return (
-    <Animated.View style={[styles.bubble, style]}>
+    <Animated.View style={[styles.bubble, style]} testID={cold ? 'bubble-with-a-cold' : 'bubble'}>
       <Drawn drawing={cold ? COLD : LAUGHING[id % LAUGHING.length]!} size={size} />
     </Animated.View>
   );

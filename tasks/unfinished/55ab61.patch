@@ -3,10 +3,10 @@ To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unf
 
 diff --git a/tools/test/documents.test.ts b/tools/test/documents.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..0cc1e5d1b2d7a1fc849ec9fae5e24e2d32ad7b46
+index 0000000000000000000000000000000000000000..7eb933ace1bfe60ea583cf3a850d7f95da845a43
 --- /dev/null
 +++ b/tools/test/documents.test.ts
-@@ -0,0 +1,146 @@
+@@ -0,0 +1,144 @@
 +/** Whoever continues here knows the project only from its documents. What they promise has to be there. */
 +import { describe, expect, it } from 'vitest';
 +import { documentProblems, repository } from '../documents.mjs';
@@ -92,11 +92,11 @@ index 0000000000000000000000000000000000000000..0cc1e5d1b2d7a1fc849ec9fae5e24e2d
 +    ]);
 +  });
 +
-+  it('counts in a code fence too, and what stands behind # is only a remark', () => {
-+    expect(inA('```bash\nnpm run check   # npm run it often\nnpm run chek    # all\n```')).toEqual([
-+      'docs/A.md:2 there is no script "it"',
++  it('counts in a code fence too, and every one of a line, but not what a remark says about it', () => {
++    expect(inA('```bash\nnpm run check   # -w is for packages\nnpm run chek\n```')).toEqual([
 +      'docs/A.md:3 there is no script "chek"',
 +    ]);
++    expect(inA('First npm run check, then npm run chek.')).toEqual(['docs/A.md:1 there is no script "chek"']);
 +  });
 +
 +  it('may be one of its own in the README of a package', () => {
@@ -146,10 +146,8 @@ index 0000000000000000000000000000000000000000..0cc1e5d1b2d7a1fc849ec9fae5e24e2d
 +    expect(files).toContain('AGENTS.md');
 +    expect(scripts['']).toContain('check');
 +    expect(scripts['@game/server']).toEqual(scripts['apps/server']);
-+    // a folder that is not there is recognised as well, otherwise only a fresh copy would find a problem
-+    expect(ignored(['infra/secrets/none', 'infra/none.env', 'infra/none'])).toEqual([
-+      'infra/secrets/none',
-+      'infra/none.env',
-+    ]);
++    // recognised although they are not there: otherwise only a fresh copy would find a problem
++    const missing = ['infra/secrets', 'infra/none.env', 'infra/none'];
++    expect([...new Set(ignored(missing))]).toEqual(missing.slice(0, 2));
 +  });
 +});

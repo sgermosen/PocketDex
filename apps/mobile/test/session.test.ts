@@ -1,4 +1,4 @@
-import type { SessionInfo } from '@game/core';
+import type { MeResponse, SessionInfo } from '@game/core';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { NetError } from '../src/contracts/services.ts';
 import type { Attestation } from '../src/services/net/attestation.ts';
@@ -19,6 +19,8 @@ describe('the family account', () => {
   let vault: ReturnType<typeof createSessionVault>;
   let work: Awaited<ReturnType<Attestation['work']>>;
   let pendingApprovals = 0;
+  /** What only the server knows about this account. */
+  let more: Partial<MeResponse> = {};
 
   const open = async (): Promise<void> => {
     vault = createSessionVault(() => secure);
@@ -53,6 +55,7 @@ describe('the family account', () => {
     secure = new MemorySecure();
     work = { challenge: 'c', answer: 'a' };
     pendingApprovals = 0;
+    more = {};
     const { routes } = phone.server;
     routes['POST /v1/auth/register'] = () => INFO;
     routes['POST /v1/auth/login'] = () => INFO;
@@ -65,6 +68,7 @@ describe('the family account', () => {
       friendCode: 'FERN',
       emailVerified: false,
       pendingApprovals,
+      ...more,
     });
     routes['GET /v1/approvals'] = () => [{ id: 'approval-1' }];
     await open();
@@ -156,6 +160,89 @@ describe('the family account', () => {
     expect(phone.store.phase).toBe('new');
     expect(secure.items.has(SECURE.session)).toBe(false);
     expect(phone.local.items.size).toBe(0);
+  });
+
+  it('goes on saying that the game of a guest could not move in, and loses nothing of the new one', async () => {
+    phone.store.startGuest({ ageBand: 'adult' });
+    phone.server.routes['POST /v1/player/import'] = () => {
+      throw new NetError('importRefused', '', 409);
+    };
+    await session.store.getState().register({ email: 'parent@example.com', password: 'a long one', birthYear: 1985 });
+    expect(session.store.getState().problem).toBe('importRefused');
+    await session.store.getState().refresh();
+    expect(session.store.getState().problem).toBe('importRefused');
+    phone.run({ type: 'flag', key: 'onboarded', value: 1 });
+    await session.store.getState().logout();
+    expect(phone.server.state.flags.onboarded).toBe(1);
+  });
+
+  it('knows after one refresh that the account is paused, and after another one that the pause is over', async () => {
+    await session.store.getState().login({ email: 'parent@example.com', password: 'a long password' });
+    pendingApprovals = 1;
+    more = { suspended: true };
+    await session.store.getState().refresh();
+    expect(session.store.getState()).toMatchObject({ status: 'signedIn', problem: 'suspended', family, approvals: [] });
+    // the server would refuse to say anything about them
+    expect(phone.server.count('GET /v1/approvals')).toBe(0);
+    more = {};
+    await session.store.getState().refresh();
+    expect(session.store.getState().problem).toBeNull();
+    expect(session.store.getState().approvals).toHaveLength(1);
+  });
+
+  it('says why nothing works to somebody who signs in during a pause', async () => {
+    more = { suspended: true, email: 'parent@example.com' };
+    phone.server.routes['GET /v1/player'] = () => {
+      throw new NetError('suspended', '', 403);
+    };
+    await expect(
+      session.store.getState().login({ email: 'parent@example.com', password: 'a long password' }),
+    ).rejects.toMatchObject({ code: 'suspended' });
+    // signed in all the same: export and deletion still work
+    expect(session.store.getState()).toMatchObject({
+      status: 'signedIn',
+      problem: 'suspended',
+      family,
+      email: 'parent@example.com',
+    });
+  });
+
+  describe('the address and the limit that waits', () => {
+    const nextCap = { cents: 2_000, at: Date.parse('2026-10-15T14:00:00Z') };
+    const nothing = { email: null, nextCap: null };
+
+    beforeEach(async () => {
+      expect(session.store.getState()).toMatchObject(nothing);
+      more = { email: 'parent@example.com', nextCap };
+      await session.store.getState().login({ email: 'parent@example.com', password: 'a long password' });
+    });
+
+    it('are there while the server says so', async () => {
+      expect(session.store.getState()).toMatchObject({ email: 'parent@example.com', nextCap });
+      more = { email: 'parent@example.com' };
+      await session.store.getState().refresh();
+      expect(session.store.getState()).toMatchObject({ email: 'parent@example.com', nextCap: null });
+      await session.store.getState().logout();
+      expect(session.store.getState()).toMatchObject(nothing);
+    });
+
+    it('are never kept on the phone', async () => {
+      await phone.time.pass(60_000);
+      for (const { items } of [phone.local, secure])
+        expect([...items].flat().join()).not.toMatch(/parent@example\.com|nextCap|2000/);
+      phone.server.online = false;
+      await open();
+      expect(session.store.getState()).toMatchObject({ status: 'signedIn', family, ...nothing });
+    });
+
+    it('are not shown to the next one who signs in here', async () => {
+      session.expired();
+      phone.server.before = (route) => {
+        if (route !== 'POST /v1/auth/pair') throw new NetError('offline', '');
+      };
+      await session.store.getState().pair('ABCD-EFGH');
+      expect(session.store.getState()).toMatchObject({ role: 'kid', ...nothing });
+    });
   });
 
   it('keeps the progress when the server has forgotten the session', async () => {

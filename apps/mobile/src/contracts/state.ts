@@ -75,8 +75,9 @@ export interface DeviceStore {
   /** The map around the globe. missing = no network yet, it comes by itself; until then there is a meadow. */
   region: 'none' | 'loading' | 'ready' | 'missing';
   /**
-   * Saves the place, loads its region packs and tells the engine the flavour. Grown-ups only: throws while the parent
-   * area is closed. Rejects with a NetError when the map could not be loaded; the globe is placed all the same.
+   * Tells the engine the flavour, saves the place and loads its region packs. Grown-ups only: throws while the parent
+   * area is closed. Rejects with the refused Result (`dailyCap`) when the globe has moved often enough today: nothing
+   * has changed then. Rejects with a NetError when the map could not be loaded; the globe is placed all the same.
    */
   placeGlobe(globe: PlacedGlobe): Promise<void>;
   removeGlobe(): Promise<void>;
@@ -100,6 +101,10 @@ export interface SessionStore {
   family: FamilyInfo | null;
   friendCode: string | null;
   emailVerified: boolean;
+  /** Own address of a grown-up. Only in memory, never on the phone: null until the server has answered. */
+  email: string | null;
+  /** A higher limit of the month that waits for its 24 hours. Only grown-ups are told. */
+  nextCap: { cents: number; at: number } | null;
   /** Set while the account waits for its deletion. */
   deleteAfter: number | null;
   approvals: ApprovalInfo[];

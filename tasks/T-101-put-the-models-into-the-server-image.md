@@ -71,4 +71,10 @@ every check calls an empty shelf "well". A family that wakes its second globe in
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started.
+**Works:** nothing yet, everything was read.
+
+**Next step:** `infra/packs.mjs` with `tools/test/packs.test.ts`, then `smoke.mjs --packs`, then `check.sh`, the workflow, the documents.
+
+**Decisions**
+- *A list with nothing but the pack `core` counts as empty.* The app brings `core` along, so such a server gives families as little as an empty one.
+- *`--packs ''` fails.* The workflow and people take the key from a variable. When the variable is missing, the check must not be left out quietly.

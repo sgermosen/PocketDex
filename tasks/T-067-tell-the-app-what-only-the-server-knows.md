@@ -69,8 +69,8 @@ confirmed, and that a payment was cancelled. Without this the screens of T-061, 
 - [ ] `npm run check` is green.
 
 ## Where it stands
-**Works:** the contract, `GET /v1/me` (address, waiting limit, pause), `MemberInfo.suspended` for grown-ups, `DELETE /v1/shop/orders/:id`. **Next step:** their tests, then the app: `contracts/state.ts`, `session/store.ts`, `payments.ts`,
-`device.ts`, each with its test, then `DATA_MAP.md`.
+**Works:** server and app, all steps but the part below, each with tests on the embedded and on a real PostgreSQL. **Next step:** try out whether the tests notice broken variants, play a pause in the real app, `DATA_MAP.md`, the row
+`useSession` in `docs/guides/ADD_A_SCREEN.md`, then read everything once more.
 
 **One part of step 2 is not done and needs a decision:** `emailVerified` still says only whether the link was opened. The step wants `families.isVerified`, but `apps/server/test/accounts/register.test.ts:39` expects `false` right after the
 registration on a lenient server (`EMAIL_VERIFICATION=optional`, what development and tests use), and *Done when* forbids to change an old test. Both cannot be true. A public server is always `required` (`config.ts`), there the two answers are the
@@ -82,3 +82,9 @@ of `accounts/` and `shop/` minds. The sentence about `npm run dev` in T-064 is w
 - `families.read(db, id)` is `lock` without the lock: both share the one place that knows when a raise is due. `safety` in `GET /v1/me` takes the money from there as well: otherwise the same reply would say "nothing waits any more" and
   still show the old limit, until the job of the next five minutes has run.
 - `DELETE /v1/shop/orders/:id` needs no proof of the genuine app: the worst that a forged call can do is to give back an order that nobody has paid, and a late receipt is honoured all the same.
+- Whoever signs in while the account is paused still gets the refusal `suspended` from `login` and `pair`, as before, but `refresh` now runs all the same: so `problem`, the family and the address are there at once, and the page can offer export and
+  deletion. Without that the store would say "signed in, no problem, address not confirmed" until the app comes to the front the next time.
+- `buy` does not wait for `DELETE`: whoever has closed the sheet shall not look at a turning wheel for up to 15 seconds. But the next `buy` waits for it before it orders, otherwise the second offer would be refused with `monthlyCap` after all.
+- `show()` clears `email` and `nextCap`: on a phone whose session has expired somebody else may sign in, a child for example, while the network is bad.
+- `logout` now also sends what waits when `problem` is `importRefused`. It skipped that for every problem, so somebody who had seen that note lost the last minutes. Small, in the same file, with a test.
+- No questions of children are fetched during a pause: the server refuses them, and the refresh would fail as a whole.

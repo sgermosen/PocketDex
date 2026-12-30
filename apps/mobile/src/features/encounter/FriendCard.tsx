@@ -34,6 +34,10 @@ export interface FriendCardProps {
 
 /** So much of the height always belongs to the friend itself and to the button below the card. */
 const REST = 236;
+/** A low phone gets smaller letters, so that the question and its button are there at once. */
+const LOW = 700;
+/** The name is sewn over the upper edge of the page. */
+const OVER = 26;
 
 /** Its page in the album: the family moment that it was born from, and a question for both of them. */
 export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
@@ -41,6 +45,7 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
   const { readAloud, language, calm } = useTheme();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const low = height < LOW;
   const { above, below, scrolls } = useEdges();
   const { isNew, duet } = friend;
   // the album remembers it at once, but the question stays until this card is closed
@@ -58,7 +63,10 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
   }, []);
 
   return (
-    <Animated.View entering={calm ? FadeIn.duration(250) : FadeInDown.springify().damping(17).stiffness(190)}>
+    <Animated.View
+      style={styles.place}
+      entering={calm ? FadeIn.duration(250) : FadeInDown.springify().damping(17).stiffness(190)}
+    >
       <Card style={styles.card} testID="encounter-card">
         <View style={styles.name}>
           <RibbonTitle title={species.name} colour={species.tint[0]} />
@@ -66,7 +74,7 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
         <View>
           <ScrollView
             style={{ maxHeight: height - insets.top - insets.bottom - REST }}
-            contentContainerStyle={styles.page}
+            contentContainerStyle={[styles.page, low && styles.lowPage]}
             showsVerticalScrollIndicator={false}
             {...scrolls}
           >
@@ -78,11 +86,11 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
               )}
               {duet ? <Tag icon="hand-in-hand" label={t('encounter.card.together')} colour={species.tint[1]} /> : null}
             </View>
-            <Words kind="story" align="center" onPress={read}>
+            <Words kind={low ? 'strong' : 'story'} align="center" onPress={read}>
               {species.moment}
             </Words>
-            <Card look="felt" colour={species.tint[0]} stitched={false} style={styles.talk}>
-              <Icon name={talked ? 'heart' : knew ? 'gift' : 'talk'} size={40} />
+            <Card look="felt" colour={species.tint[0]} stitched={false} style={[styles.talk, low && styles.lowTalk]}>
+              <Icon name={talked ? 'heart' : knew ? 'gift' : 'talk'} size={low ? 30 : 40} />
               <Words kind="strong" style={styles.words} onPress={read}>
                 {talked ? t('encounter.card.heard', { name: species.name }) : closing}
               </Words>
@@ -111,11 +119,14 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
 }
 
 const styles = StyleSheet.create({
+  place: { paddingTop: OVER },
   card: { padding: SPACE.medium, paddingTop: 0 },
-  // sewn over the upper edge of the page
-  name: { marginTop: -26 },
+  name: { marginTop: -OVER },
   page: { gap: SPACE.medium, padding: SPACE.tiny, paddingTop: SPACE.small },
   tags: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: SPACE.small },
-  talk: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium, padding: SPACE.medium },
+  // a patch on the page: a shadow would be cut off at the edge of the window
+  talk: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium, padding: SPACE.medium, boxShadow: 'none' },
+  lowPage: { gap: SPACE.small, paddingTop: SPACE.tiny },
+  lowTalk: { gap: SPACE.small, padding: SPACE.small },
   words: { flex: 1 },
 });

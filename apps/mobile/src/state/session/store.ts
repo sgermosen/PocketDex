@@ -1,5 +1,5 @@
 /** The family account on this phone. Signing in never costs progress: see Game.join for what happens to the player. */
-import type { ApprovalInfo, FamilyInfo, MeResponse, SessionInfo } from '@game/core';
+import type { ApprovalInfo, SessionInfo } from '@game/core';
 import { newProfile } from '@game/core';
 import type { StoreApi } from 'zustand/vanilla';
 import { createStore } from 'zustand/vanilla';
@@ -31,6 +31,7 @@ export interface Session {
   expired(): void;
 }
 
+/** What the phone keeps for a start without network. The address is not among it: whoever finds the phone finds none. */
 type Known = Pick<SessionStore, 'family' | 'friendCode' | 'emailVerified' | 'deleteAfter'>;
 const NOBODY: Omit<SessionStore, 'register' | 'login' | 'pair' | 'refresh' | 'logout'> = {
   status: 'guest',
@@ -40,13 +41,16 @@ const NOBODY: Omit<SessionStore, 'register' | 'login' | 'pair' | 'refresh' | 'lo
   family: null,
   friendCode: null,
   emailVerified: false,
+  email: null,
+  nextCap: null,
   deleteAfter: null,
   approvals: [],
 };
 
 export function createSession({ net, local, deviceId, vault, attestation, game, locale }: SessionDeps): Session {
-  function show(info: SessionInfo): void {
-    store.setState({ status: 'signedIn', problem: null, role: info.role, playerId: info.playerId });
+  function show({ role, playerId }: SessionInfo): void {
+    // on this phone somebody else may have been signed in before
+    store.setState({ status: 'signedIn', problem: null, role, playerId, email: null, nextCap: null });
   }
 
   /** From a fresh session of the server to a player on this phone. */
@@ -58,10 +62,13 @@ export function createSession({ net, local, deviceId, vault, attestation, game, 
       // no network in this moment: the player arrives later by itself
       if (!(error instanceof NetError) || (error.status > 0 && error.status < 500)) throw error;
     } finally {
-      if (vault.current()) show(info);
+      if (vault.current()) {
+        show(info);
+        if (refused) store.setState({ problem: 'importRefused' });
+        // also when the player may not come in: only this answer says that the account is paused
+        await refresh().catch(() => undefined);
+      }
     }
-    if (refused) store.setState({ problem: 'importRefused' });
-    await refresh().catch(() => undefined);
   }
 
   /** What the server wants to see from a phone before it opens an account or a session. */
@@ -86,25 +93,24 @@ export function createSession({ net, local, deviceId, vault, attestation, game, 
   async function refresh(): Promise<void> {
     const mine = vault.current();
     if (!mine) return;
-    let reply: MeResponse;
-    try {
-      reply = await net().call('GET /v1/me');
-    } catch (error) {
-      if (error instanceof NetError && error.code === 'suspended') store.setState({ problem: 'suspended' });
-      throw error;
-    }
+    const reply = await net().call('GET /v1/me');
     if (vault.current() !== mine) return;
-    const family: FamilyInfo = reply.family;
     const known: Known = {
-      family,
+      family: reply.family,
       friendCode: reply.friendCode,
       emailVerified: reply.emailVerified,
       deleteAfter: reply.deleteAfter ?? null,
     };
     const { problem } = store.getState();
-    store.setState({ ...known, problem: problem === 'importRefused' ? problem : null });
+    store.setState({
+      ...known,
+      email: reply.email ?? null,
+      nextCap: reply.nextCap ?? null,
+      problem: reply.suspended ? 'suspended' : problem === 'importRefused' ? problem : null,
+    });
     await local().set(ME, known);
-    if (reply.pendingApprovals > 0) await refreshApprovals();
+    // nobody can answer questions during a pause
+    if (reply.pendingApprovals > 0 && !reply.suspended) await refreshApprovals();
     else store.setState({ approvals: [] });
   }
 
@@ -127,8 +133,9 @@ export function createSession({ net, local, deviceId, vault, attestation, game, 
     },
     refresh,
     async logout() {
-      // whatever is still waiting belongs to the family and goes to the server first
-      if (!store.getState().problem) await game.store.getState().syncNow();
+      // whatever is still waiting belongs to the family and goes to the server first, if it still listens
+      const { problem } = store.getState();
+      if (problem !== 'expired' && problem !== 'suspended') await game.store.getState().syncNow();
       await net()
         .call('POST /v1/auth/logout')
         .catch(() => undefined);

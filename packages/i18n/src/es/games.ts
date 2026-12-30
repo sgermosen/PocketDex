@@ -19,7 +19,7 @@ export const games = {
   },
   statue: {
     say: 'Apoya un dedo aquí. Muy, muy quieto...',
-    look: 'Ahora sin tocar, solo mirar. ¿Quién se asoma?',
+    look: 'Manos quietas... ¿Quién se asoma?',
     hand: 'Apoya un dedo aquí sin moverlo',
   },
   'night-lights': {

@@ -1,0 +1,50 @@
+/**
+ * Does a server have the models that phones wait for? The app brings only the first globe along. All others and the festivals are
+ * packs of our server, and a phone takes them only when their list carries our signature. Needs only Node, no installation.
+ */
+import { createHash, createPublicKey, verify } from 'node:crypto';
+
+/** What stands in front of the 32 bytes of a public Ed25519 key in the usual container format. */
+const CONTAINER = Buffer.from('302a300506032b6570032100', 'hex');
+/** This pack is part of the app: a server that has nothing else gives families nothing. */
+const IN_THE_APP = 'core';
+
+/** What is wrong with the list of packs of a server. Empty = fine. `key`: ASSET_PUBLIC_KEY, 32 bytes in base64. */
+export function packProblems(signed, key) {
+  const trusted = Buffer.from(String(key ?? ''), 'base64');
+  if (trusted.length !== 32) return ['ASSET_PUBLIC_KEY is missing or not a key: 32 bytes in base64'];
+  const packs = packsOf(signed);
+  if (!packs) return ['the list of models cannot be read'];
+  if (packs.every(({ id, files }) => id === IN_THE_APP || !files.length))
+    return ['the server has no models: families only see the first globe'];
+  if (!signed.signature) return ['the list of models is not signed: no phone takes it'];
+  if (isGenuine(signed, trusted)) return [];
+  const [theirs, ours] = [signed.keyId, nameOf(trusted)];
+  return theirs === ours
+    ? ['the list of models was changed after it had been signed: no phone takes it']
+    : [`the list of models is signed with the key ${JSON.stringify(theirs)}, but the apps only trust "${ours}"`];
+}
+
+/** Nothing when a phone could not read the list either (apps/mobile/src/services/assets/manifest.ts). */
+function packsOf(signed) {
+  try {
+    const { version, createdAt, packs } = JSON.parse(signed.payload);
+    const isFile = ({ path, sha256, bytes }) => !!path && /^[0-9a-f]{64}$/.test(sha256) && Number.isInteger(bytes);
+    const complete = typeof version === 'string' && typeof createdAt === 'number';
+    return complete && packs.every(({ id, files }) => !!id && files.every(isFile)) ? packs : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function isGenuine({ payload, signature }, trusted) {
+  try {
+    const key = createPublicKey({ key: Buffer.concat([CONTAINER, trusted]), format: 'der', type: 'spki' });
+    return verify(null, Buffer.from(payload), key, Buffer.from(signature, 'base64'));
+  } catch {
+    return false;
+  }
+}
+
+/** The short name of a key in `keyId`, made like in packages/creature-factory/src/node/signing.ts. */
+const nameOf = (key) => `assets-${createHash('sha256').update(key).digest('hex').slice(0, 8)}`;

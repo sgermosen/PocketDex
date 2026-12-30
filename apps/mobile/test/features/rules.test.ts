@@ -19,6 +19,7 @@ const INSTEAD: Record<string, Record<string, string>> = {
     Modal: 'nav.tray(Component, params), or ask() for a question',
     Alert: 'ask() or tell()',
     Dimensions: 'useWindowDimensions(), which notices when the window changes',
+    Linking: 'openOutside(url), which asks a grown-up first',
   },
   ui: { Sheet: TRAY, RoomProvider: TRAY },
 };
@@ -61,6 +62,7 @@ function faultsOf(file: string, source: string): string[] {
     for (const [name, instead] of Object.entries(forbidden))
       if (names.includes(name) || names.some((one) => one === '*')) say(`${name} from "${from}"`, instead);
   }
+  if (/\.openLink\b/.test(code)) say('services.device.openLink', INSTEAD['react-native']!.Linking!);
   if (/\bDate\.now\(|\bnew Date\(\)/.test(code))
     say('the time of the phone', 'services.clock.now(): quiet hours and tests have a clock of their own');
   return faults;
@@ -97,6 +99,8 @@ describe('the rules of a feature', () => {
       `import { Dimensions, type ViewStyle } from 'react-native';`,
       'useWindowDimensions()',
     ],
+    ['a way into the internet', `import { Linking } from 'react-native';`, 'openOutside('],
+    ['a way into the internet by a service', `void services.device.openLink(url);`, 'openOutside('],
     ['the clock of the phone', `const now = Date.now();`, 'services.clock'],
   ])('refuse %s, and say what to take instead', (_, source, instead) => {
     const faults = faultsOf('bag/BagScreen.tsx', source);
@@ -106,7 +110,7 @@ describe('the rules of a feature', () => {
   });
 
   it('refuse everything that they forbid in a module when somebody takes all of it', () => {
-    expect(faultsOf('bag/BagScreen.tsx', `import * as Native from 'react-native';`)).toHaveLength(5);
+    expect(faultsOf('bag/BagScreen.tsx', `import * as Native from 'react-native';`)).toHaveLength(6);
   });
 
   it('let through what is meant to be used', () => {

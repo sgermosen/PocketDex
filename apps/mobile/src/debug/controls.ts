@@ -7,7 +7,7 @@ import { BALANCE, charmEffect, clockOfDay, DAY, distance, isEventActive, MINUTE 
 import { newSalt } from '@game/globe';
 import type { Nav } from '../contracts/nav.ts';
 import type { Permission } from '../contracts/services.ts';
-import type { StageCue, StageScene } from '../contracts/stage.ts';
+import type { StageCue, StageScene, StageTap } from '../contracts/stage.ts';
 import { grownUpGate } from '../services/grown-up/gate.ts';
 import { airplane } from '../services/harness/airplane.ts';
 import { pretendCodes } from '../services/harness/codes.ts';
@@ -22,6 +22,7 @@ import type { Margins } from '../stage/camera/shots.ts';
 import { NO_MARGINS } from '../stage/camera/shots.ts';
 import { director } from '../stage/director.ts';
 import type { QualityLevel } from '../stage/quality.ts';
+import { touchables } from '../stage/targets.ts';
 import { measured } from '../stage/use-quality.ts';
 import { engine, payments, useDevice, useGame, useParty, useSession, useWorld } from '../state/index.ts';
 import { testing } from '../state/testing.ts';
@@ -31,6 +32,7 @@ import { debugTargets, useDebugWeather } from './registry.ts';
 
 /** The scene that a test has asked for. It wins over the screens until it is taken away. */
 let rehearsal: ReturnType<typeof director.wish> | null = null;
+const touched: StageTap[] = [];
 
 const pause = (ms = 0): Promise<void> => new Promise((done) => setTimeout(done, ms));
 const clock = simulation.clock;
@@ -171,7 +173,7 @@ export const controls = {
   /** Answers payment questions by itself. null = ask with a sheet again. */
   pay: (decision: Decision | null): void => sandboxTill.always(decision),
   agreeLater: (): Promise<void> => sandboxTill.agreeLater(),
-  /** Sounds, music, haptics, reminders, pictures and the light of the screen since the start. */
+  /** Sounds, music, haptics, reminders, pictures, links and the light of the screen since the start. */
   diary: () => diary,
 
   // ---------------------------------------------------------------- the game
@@ -315,6 +317,10 @@ export const controls = {
     before?.end();
   },
   cue: (cue: StageCue): void => director.cue(cue),
+  /** What can be touched on stage, and where on the screen. Friends walk about: ask again before every touch. */
+  touchables,
+  /** What the stage has told the screens about touches since the start. */
+  touched: (): readonly StageTap[] => touched,
   /** How beautiful the 3D view is, instead of measuring it. Computers without a graphics card are much faster with 'low'. */
   quality: (level: QualityLevel): void => measured.setState({ level, fixed: true }),
   /** What floats in the air of all scenes. null = what belongs to the globe. */
@@ -338,5 +344,6 @@ export function installControls(): void {
     engine.world.beat();
     if (++seconds % 30 === 0) engine.game.beat(true);
   });
+  director.onTap((tap) => touched.push(tap));
   globalThis.__game = controls;
 }

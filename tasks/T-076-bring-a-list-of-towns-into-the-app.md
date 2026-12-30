@@ -73,4 +73,17 @@ JP Tokyo=Tokio · CN Beijing=Pekín, Peking · KR Seoul=Seúl · IL Jerusalem=Je
 - [ ] The first line of the file names GeoNames and the licence; `npm run check` is green.
 
 ## Where it stands
-Just started.
+**No code yet, the data has been studied** (30 December 2026). Next step: write `tools/towns.mjs`, then `search.ts`, `index.ts` and the two tests.
+
+What the data says: the hash of the task is right, 135,233 records, 54,618 places by the rule of step 2. No name contains `|`, `;`, a tab or a line break. Every code of a country has a name in `Intl.DisplayNames`.
+
+Decisions, each with its reason:
+- **A name with ` / ` is several names** (*Donostia / San Sebastián*): each part becomes another spelling. Otherwise *san sebastian* would find Gipuzkoa only as a later word, behind the town of the same name in Mexico.
+- **The name that is shown is the local one** (*Ciudad de México*, *München*, *Limerick*), also behind "near": a Spanish-speaking family would otherwise read English names. The one of GeoNames is always found as well.
+- **`near`** by the letter of step 3 gives hints up to 1,234 km away (*Lagoa, near Funchal*). So: a town with more than 50,000 people within 100 km, otherwise the closest one with 5,000. Quarters are no hint. The largest of its name gets none when it is five times as large as the next (*Puebla*).
+- **The same name twice in one country and less than 5 km apart is one town**: 34 pairs, for example San Pedro Garza García.
+- **A capital always stays**, however small it is: San Marino and Hamilton would be missing.
+- **Entries that are no towns are left out by their number at GeoNames** (a prison, a hostel, a weather station, homes of people): never by name, because this repository is public.
+- **Whole names in the country of the reader come first**: 120 places share their name with more than seven larger ones and could never be shown otherwise.
+- **Marks between letters** (*King's Lynn*, *L'Hospitalet*, *Ta'if*) are found with and without the gap. *St.*, *Saint*, *Sankt* and *Sint* stand for each other.
+- **One long text is searched, not 54,600 names**: folding every name for itself takes 730 ms in Hermes on this machine, the whole text at once 220 ms; a search takes 3 to 11 ms instead of 15 to 33.

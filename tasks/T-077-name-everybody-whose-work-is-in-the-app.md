@@ -60,6 +60,8 @@ What the research found, 30 December 2026 (sources: `raw.githubusercontent.com` 
 
 - **The list of the pods on the iPhone is known** from the log of the build of 24 December: DoubleConversion, RCT-Folly, SocketRocket, ViroKit, Yoga, boost, fast_float, fmt, glog, hermes-engine, OpenIAP (Swift package) and,
   inside of `expo-image`, SDWebImage with its AVIF, SVG and WebP coders, libavif, libdav1d. ZXingObjC is not in the app: `barcodeScannerEnabled` is false.
+- **What is really in the bundle** (`expo export:embed` for Android and iPhone with source maps, 30 December 2026): 70 packages, the same on both phones. The lock file reaches 68 of them with the patterns of step 1. Missing were `@expo/cli`
+  (its `metro-require/require.js` is the function `require` of every bundle) and `@react-native/js-polyfills`. **Decision:** both are listed, without what they depend on. `metro-runtime` and `@expo/metro-runtime` are not inside.
 - **The podspec of DoubleConversion says MIT, its source says BSD-3-Clause.** So the licence is taken from the source, never from a podspec.
 - **The 3D engine carries others along** (names of functions in `libviro_renderer.so`, sources in `ReactVision/virocore`): Bullet, FreeType, Protocol Buffers, Poly2Tri, tinygltf, tinyobjloader, stb_image, JSON for Modern C++,
   GLM, GIFLIB, the Google VR SDK, the OpenXR loader and the ARCore SDK.
