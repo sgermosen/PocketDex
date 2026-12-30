@@ -2,6 +2,7 @@ import { daypart } from '@game/core';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { nav, useInFront } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { OnStage, useStageMissing } from '../../stage/index.ts';
@@ -32,6 +33,8 @@ const VOICE_MOST_MS = 9_000;
 const ANSWER = { walk: 188, late: 152, early: 152, covered: 0 } as const;
 /** Wick, when the line for the grown-up stands beside it. */
 const BESIDE = 56;
+/** On a lower screen, counted in letters, the rules move closer together. Otherwise the new friend stands behind them. */
+const LOW = 700;
 /** How often the door looks whether it has become late, or morning. */
 const LOOK_MS = 30_000;
 
@@ -48,7 +51,8 @@ const questionNow = (): Question =>
 export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
   const t = useText();
   const { calm, readAloud, language } = useTheme();
-  const { height } = useWindowDimensions();
+  const { height, fontScale } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const realm = useGame((g) => g.player.realm);
   const friend = useGame((g) => (g.player.buddy ? g.player.creatures[g.player.buddy] : undefined));
   const species = useGame((g) => (friend ? g.content.speciesById.get(friend.speciesId) : undefined));
@@ -103,7 +107,7 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
     else setQuestion(now);
   };
   const night = question === 'late';
-  const picture = height < 620 ? 40 : 54;
+  const low = (height - insets.top - insets.bottom) / fontScale < LOW;
   const read = nav.has('legal') ? (
     <Pressable
       accessibilityRole="button"
@@ -132,7 +136,7 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
         }
         footer={
           <>
-            {covered ? null : <Rules picture={picture} />}
+            {covered ? null : <Rules low={low} />}
             {crowded || covered ? null : read}
             <View style={crowded ? null : { minHeight: ANSWER[question] }}>
               {asks || covered ? (

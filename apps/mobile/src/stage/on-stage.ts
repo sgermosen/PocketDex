@@ -56,6 +56,7 @@ export function frameOf({ height, top, bottom, head, panel, foot }: Measures): {
 } {
   return {
     panelMost: Math.max(LEAST_PANEL, Math.round((height - top - head - bottom - foot) / 2) - PANEL_EDGE),
-    covers: { top: inSteps(top + head), bottom: inSteps(bottom + panel + foot) },
+    // where nobody talks nothing can grow at the top, and a low phone needs every point: somebody would stand behind the panel
+    covers: { top: head ? inSteps(top + head) : top, bottom: inSteps(bottom + panel + foot) },
   };
 }

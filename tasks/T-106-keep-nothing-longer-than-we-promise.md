@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 10:43
 by: 2026-12-29-a
 needs: [T-079]
-files: [apps/server/src/db/migrations/007_limits.sql (new), apps/server/src/jobs/cleaning.ts, apps/server/src/jobs/index.ts, apps/server/src/services/farewell.ts, apps/server/src/services/settlement.ts, apps/server/src/services/consents.ts (new), apps/server/src/lib/crypto.ts, apps/server/src/mail/texts.ts, apps/server/src/routes/link-texts.ts, apps/server/src/routes/links.ts, apps/server/src/config.ts, apps/server/src/cli/consent-proof.ts (new), apps/server/src/cli/index.ts, apps/server/test/jobs.test.ts, apps/server/test/db.test.ts, apps/server/test/accounts/proofs.test.ts (new), apps/server/test/shop/settlement.test.ts, .env.example, infra/compose.production.yml, docs/legal/en/privacy-notice.md, docs/legal/es/privacy-notice.md, docs/legal/en/delete-your-account.md, docs/legal/es/delete-your-account.md, docs/legal/README.md, docs/legal/DATA_MAP.md, docs/COMPLIANCE.md]
+files: [apps/server/src/db/migrations/008_limits.sql (new), apps/server/src/jobs/cleaning.ts, apps/server/src/jobs/index.ts, apps/server/src/services/farewell.ts, apps/server/src/services/settlement.ts, apps/server/src/services/consents.ts, apps/server/src/services/export.ts, apps/server/src/services/players.ts, apps/server/src/lib/crypto.ts, apps/server/src/mail/texts.ts, apps/server/src/routes/auth.ts, apps/server/src/routes/link-texts.ts, apps/server/src/routes/links.ts, apps/server/src/config.ts, apps/server/src/cli/consent-proof.ts (new), apps/server/src/cli/index.ts, packages/core/src/routes.ts, apps/server/test/jobs.test.ts, apps/server/test/db.test.ts, apps/server/test/cli.test.ts, apps/server/test/config.test.ts, apps/server/test/public.test.ts, apps/server/test/support/page.ts, apps/server/test/accounts/letters.test.ts, apps/server/test/accounts/proofs.test.ts (new), apps/server/test/shop/settlement.test.ts, apps/mobile/test/privacy-gate.test.ts, e2e/letters.spec.ts, .env.example, infra/compose.production.yml, infra/README.md, docs/legal/en/privacy-notice.md, docs/legal/es/privacy-notice.md, docs/legal/en/delete-your-account.md, docs/legal/es/delete-your-account.md, docs/legal/en/parental-consent.md, docs/legal/es/parental-consent.md, docs/legal/README.md, docs/legal/DATA_MAP.md, docs/legal/SAFETY_CONCEPT.md, docs/COMPLIANCE.md, docs/SECURITY.md, apps/server/README.md]
 verify: npx vitest run --project server accounts/ shop/settlement jobs db config cli && npm run legal && npx vitest run --project tools legal-texts
 parts: []
 ---
@@ -66,4 +66,16 @@ with the child, and nobody is asked again when the grown-up who said yes leaves 
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started.
+**Works:** nothing yet, everything is read.
+
+**Next step:** `008_limits.sql` with `forgetHours`, then `RECEIPT_YEARS`, the proofs, the command, the new yes on `/link/consent`, the documents and the test of the tables.
+
+**Decided, with the reason**
+- `008`, because 007 belongs to T-272 by now and 009 is promised to T-111. On a new database it runs before 010 to 021, on an old one after them, so it only touches tables of 001 to 007.
+- The proof is written inside `eraseMember` and `eraseFamily`, not by those who call them: an erasure that comes later cannot forget it.
+- **A grown-up who leaves while the child stays gets a line in that moment, too.** `given_by` gets empty then, and a new yes for the same text takes over the row (`PRIMARY KEY (player_id, version)`): nobody could ever prove the first yes.
+- `consent_proofs.own`: false when this address did not say the yes itself, but was still there when the child went and the one who had said it was gone. Without it the command would tell a parent of a yes that they never gave.
+- Only addresses that were confirmed get a line. An address that nobody has confirmed may be a stranger's, and its letter promises that we forget it.
+- Whoever has asked to leave is not asked about the children: that decision is made already. Who changes their mind (`keep`) is asked then, because `told_at` is still empty.
+- A new yes counts as told (`told_at = at`): the second letter asks whether it was really the parent, and this yes came out of the mailbox itself.
+- The page sends back the version of the text that it has shown. During an update two versions of the server run side by side, and the row has to say what was read.

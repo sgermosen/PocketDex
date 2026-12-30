@@ -42,3 +42,5 @@ From **August 2027** Google takes new versions of a game only if they run proper
 - [ ] The pictures of all sizes were looked at in both languages
 - [ ] A build with the new target passes `native.yml` and is on Google's internal track without a warning
 - [ ] Step 7 has a filled column in the sheet, or the task says that it waits for a phone
+
+**Seen from outside** (2026-12-29-a, 10:53 UTC, from the builder of T-061): `ui/surfaces/Row.tsx` looks the same on a tablet as on a phone, only wider. And three pages draw the same sheet of paper themselves, each with an own `Leaf` (account, pairing, place of the globe): whoever gives them their width on a folded phone can make one piece of the kit of them.
