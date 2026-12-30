@@ -256,6 +256,22 @@ describe('the circles of an edge', () => {
       expect(depth(quiet, 3000 + r * Math.cos(r), 3000 + r * Math.sin(r))).toBeGreaterThan(0);
   });
 
+  it('leave no gap in a slanted dam that is just too wide for the circles of its border', async () => {
+    for (const wide of [24, 29, 34, 41]) {
+      const [ux, uy] = [Math.cos(0.6), Math.sin(0.6)];
+      const at = (along: number, across: number): [number, number] => [
+        1000 + ux * along - uy * across,
+        1000 + uy * along + ux * across,
+      ];
+      const { quiet } = await convert(
+        village().way({ waterway: 'dam' }, at(0, 0), at(150, 0), at(150, wide), at(0, wide), at(0, 0)),
+      );
+      for (let along = 0; along <= 150; along += 1.5)
+        for (let across = 0; across <= wide; across += 1.5)
+          expect(depth(quiet, ...at(along, across)), `${wide} m wide, at ${along}, ${across}`).toBeGreaterThan(0);
+    }
+  });
+
   it('fill a relation around its island, and nothing on top of a hill with cliffs all around', async () => {
     const ring = (x: number, y: number, size: number): Array<[number, number]> => [
       [x, y],
