@@ -66,11 +66,11 @@
       "mat": "gloss", "nu": 14, "nv": 8, "bone": "head"
     },
     {
-      "id": "muzzle", "bone": "head", "shape": "ball", "r": [0.24, 0.14, 0.21], "at": [-0.09, 1, 0.18],
+      "id": "muzzle", "bone": "head", "shape": "ball", "r": [0.23, 0.125, 0.2], "at": [-0.09, 0.98, 0.19],
       "rot": [0, -24, 0], "c": ["a+8", "a+16"], "nu": 26, "nv": 16
     },
     {
-      "id": "nose", "bone": "head", "shape": "ball", "r": [0.075, 0.055, 0.06], "at": [-0.17, 1.08, 0.36], "c": "k+8",
+      "id": "nose", "bone": "head", "shape": "ball", "r": [0.075, 0.055, 0.06], "at": [-0.17, 1.05, 0.37], "c": "k+8",
       "mat": "gloss", "nu": 16, "nv": 10
     },
     {
@@ -110,7 +110,7 @@
     }
   ],
   "face": {
-    "x": 0.08, "y": 1.14, "gap": 0.34, "eye": { "kind": "round", "size": 0.15, "ink": "#2c2560", "glow": "#ffc45e" },
+    "x": 0.1, "y": 1.17, "gap": 0.36, "eye": { "kind": "round", "size": 0.15, "ink": "#2c2560", "glow": "#ffc45e" },
     "mouth": false, "blush": "#ff9fb0", "blushX": 0.22, "blushY": -0.16, "blushSize": 0.065
   },
   "pose": { "head": [0, 0, 5] },

@@ -23,10 +23,6 @@
       "droop": [0, 0, 6],
       "parts": [
         {
-          "shape": "lathe", "prof": [[0, 0], [0.1, 0, 0.02], [0.085, 0.06, 0.03], [0.045, 0.09, 0.02], [0.045, 0.2]],
-          "c": "s", "mat": "steel"
-        },
-        {
           "id": "topL", "at": [0, 0, 0], "rot": [0, 8, 2],
           "parts": [
             {
@@ -83,10 +79,6 @@
       "id": "neckR", "at": [0.48, 0.7, 0], "rot": [0, 0, -2], "move": ["sway", 4, 0.45, 0.5], "cheer": [0, 0, -5],
       "droop": [0, 0, -6],
       "parts": [
-        {
-          "shape": "lathe", "prof": [[0, 0], [0.1, 0, 0.02], [0.085, 0.06, 0.03], [0.045, 0.09, 0.02], [0.045, 0.2]],
-          "c": "s", "mat": "steel"
-        },
         {
           "id": "topR", "at": [0, 0, 0], "rot": [0, -8, -2],
           "parts": [
@@ -150,7 +142,7 @@
     "on": "headL", "x": -0.5, "y": 1.32, "yaw": 8, "gap": 0.36,
     "eye": {
       "kind": "round", "size": 0.19, "ink": "#4a2420", "glow": "#ffb35c",
-      "shape": { "lid": 0.16, "tilt": -0.1, "look": [0.35, 0] }
+      "shape": { "lid": 0.1, "tilt": 0.06, "look": [0.35, 0] }
     },
     "mouth": "smile", "happy": "laugh", "mouthY": -0.135, "mouthSize": 0.11, "blush": "#ff8f8a"
   },
@@ -159,7 +151,7 @@
       "on": "headR", "x": 0.5, "y": 1.32, "yaw": -8, "gap": 0.36,
       "eye": {
         "kind": "round", "size": 0.19, "ink": "#4a2420", "glow": "#ffb35c",
-        "shape": { "lid": 0.16, "tilt": -0.1, "look": [-0.35, 0] }
+        "shape": { "lid": 0.1, "tilt": 0.06, "look": [-0.35, 0] }
       },
       "mouth": "smile", "happy": "laugh", "mouthY": -0.135, "mouthSize": 0.11, "blush": "#f0607a"
     }

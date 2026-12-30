@@ -8,7 +8,7 @@
   "spine": [0.9, 1.3],
   "parts": [
     {
-      "shape": "ball", "r": [0.4, 0.36, 0.34], "at": [0, 1.36, 0.02], "c": ["b-4", "b+14"], "id": "body", "sq": 2.15,
+      "shape": "ball", "r": [0.4, 0.36, 0.34], "at": [0, 1.4, 0.02], "c": ["b-4", "b+14"], "id": "body", "sq": 2.15,
       "mat": "gloss", "nu": 44, "nv": 26
     },
     {
@@ -91,7 +91,7 @@
       ]
     },
     {
-      "id": "backFin", "at": [0.02, 1.68, -0.06], "rot": [0, -50, 0], "move": ["sway", 5, 0.7],
+      "id": "backFin", "at": [0.02, 1.72, -0.06], "rot": [0, -50, 0], "move": ["sway", 5, 0.7],
       "parts": [
         {
           "shape": "slab", "out": [[-0.5, -0.5, 0.05], [0.5, -0.5, 0.05], [0.3, 0.2, 0.1], [-0.35, 0.5, 0.1]],
@@ -130,7 +130,7 @@
     }
   ],
   "face": {
-    "on": ["body", "belly"], "y": 1.45, "gap": 0.4,
+    "on": ["body", "belly"], "y": 1.5, "gap": 0.4,
     "eye": { "kind": "round", "size": 0.17, "ink": "#12383f", "glow": "#ffd98a" }, "mouth": "laugh", "happy": "open",
     "sad": "pout", "mouthSize": 0.1, "mouthY": -0.14, "blush": "#ff9f8a", "blushX": 0.27, "blushY": -0.1,
     "blushSize": 0.06, "x": 0
