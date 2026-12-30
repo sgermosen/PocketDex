@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 import { Button } from '../controls/Button.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import { problemText } from '../text/problem.ts';
+import { useSaid } from '../text/useSaid.ts';
 import { useText } from '../text/useText.ts';
 import { Words } from '../text/Words.tsx';
 import { colours } from '../theme/colours.ts';
@@ -11,11 +12,13 @@ import { Card } from './Card.tsx';
 /** The newest question to the server found no answer. It lies above what was known before, which stays where it is. */
 export function Trouble({ error, again }: { error: unknown; again(): void }) {
   const t = useText();
+  const text = problemText(t, error);
+  useSaid(text);
   return (
     <Card look="felt" colour={colours.sky} style={styles.trouble} testID="trouble">
       <Icon name="postman" size={56} />
-      <Words kind="strong" style={styles.words}>
-        {problemText(t, error)}
+      <Words kind="strong" accessibilityLiveRegion="polite" style={styles.words}>
+        {text}
       </Words>
       <Button
         label={t('common.button.tryAgain')}

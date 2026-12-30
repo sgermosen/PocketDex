@@ -96,12 +96,9 @@ it('has a way without a gesture for every gesture', () => {
   expect(found, 'write its other way into this list').toEqual(Object.keys(WAYS).sort());
 });
 
-/** Somebody is at work there, and the line that is missing stands in that task. Whoever writes it deletes the one here. */
-const WAITS: Record<string, string> = { 'features/friends/Parcel.tsx': 'T-062' };
-
 it('answers to the double tap of both readers: Android tells it in another way than an iPhone, and doubleTap() knows both', () => {
   const halves = globSync('**/*.{ts,tsx}', { cwd: SOURCE })
-    .filter((file) => file !== 'ui/double-tap.ts' && !(file in WAITS))
+    .filter((file) => file !== 'ui/double-tap.ts')
     .filter((file) => /onAccessibilityTap|name: 'activate'/.test(readFileSync(resolve(SOURCE, file), 'utf8')));
   expect(halves, 'one of the two readers can do nothing there').toEqual([]);
   for (const file of ['ui/surfaces/Sheet.tsx', 'ui/game/ThumbPad.tsx', 'features/photo/Window.tsx'])

@@ -1,6 +1,17 @@
 import { StyleSheet, View } from 'react-native';
+import { useAwake } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
-import { Card, KeeperMedallion, QrCode, READING_WIDTH, SPACE, useFreeWindow, useText, Words } from '../../ui/index.ts';
+import {
+  Card,
+  Heard,
+  KeeperMedallion,
+  QrCode,
+  READING_WIDTH,
+  SPACE,
+  useFreeWindow,
+  useText,
+  Words,
+} from '../../ui/index.ts';
 import { inHalves, isLarge } from './friends.ts';
 
 /** Held out to somebody who stands beside you: face, picture and signs. The picture holds the eight signs and nothing else. */
@@ -9,6 +20,8 @@ export function OwnCard({ code }: { code: string }) {
   const { width, height } = useFreeWindow();
   const { nickname, avatar } = useGame((g) => g.player.profile);
   const name = t.nickname(nickname);
+  // the other phone needs a while until it looks at this one, and nobody touches it in the meantime
+  useAwake();
   const large = isLarge(width);
   /** On a phone of little height the friends below should be seen, too. */
   const low = height < 700;
@@ -21,9 +34,11 @@ export function OwnCard({ code }: { code: string }) {
   return (
     // the picture has a seam of its own
     <Card stitched={false} style={[styles.card, width < 360 && styles.narrow]} testID="own-card">
-      <Words kind="strong" align="center">
-        {t('friends.card.show')}
-      </Words>
+      <Heard text={t('friends.card.show')}>
+        <Words kind="strong" align="center">
+          {t('friends.card.show')}
+        </Words>
+      </Heard>
       <View style={styles.beside}>
         <View style={[styles.who, { maxWidth: face * 1.3 }]}>
           <KeeperMedallion avatar={avatar} size={face} label={name} />

@@ -7,6 +7,8 @@ import { Wick } from '../game/Wick.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
 import { Live } from '../text/Live.tsx';
+import { toSay } from '../text/sentences.ts';
+import { useSaid } from '../text/useSaid.ts';
 import { useText } from '../text/useText.ts';
 import { Words } from '../text/Words.tsx';
 import { mix } from '../theme/colour-math.ts';
@@ -46,7 +48,7 @@ export interface EmptyStateProps {
   icon?: IconName;
   /** Own picture instead of the icon. */
   picture?: React.ReactNode;
-  /** There is nothing else on this page: the picture takes the room that is left, much on a tablet, little on a small phone. */
+  /** There is nothing else on this page: the picture takes the room that is left, much on a tablet, little on a small phone, and whoever cannot read hears it. */
   large?: boolean;
   title: string;
   text?: string;
@@ -57,6 +59,7 @@ export interface EmptyStateProps {
 /** Nothing here yet: says why, kindly, and what to do. */
 export function EmptyState({ icon = 'spark', picture, large = false, title, text, action }: EmptyStateProps) {
   const { realm } = useTheme();
+  useSaid(large ? toSay(title, text) : null);
   const { width, height, fontScale } = useFreeWindow();
   // with large letters every phone is a small one, and the way out has to be seen
   const room = height / Math.min(1.5, Math.max(1, fontScale));

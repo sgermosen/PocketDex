@@ -97,7 +97,7 @@ Begun 30 December, 12:20 UTC, after everything named above was read. Order of wo
 - `npm run check` at 14:04 UTC: types, lint, recipes, content and backlog are green, and 7,142 tests. Four are red, and all four belong to tasks that others have in hand: `apps/mobile/test/ui/gestures.test.ts:96` (T-037, the flat globe is not in its list yet) and three of `tools/test/parade.test.ts` (T-265: `parade.mjs:197` reads the log of the
   kernel, and this machine has an old line about full memory in it). The five routes are there (84 of 84). `status -- --details` names them under "begun" until this task is done: that is why the last box is still open
 - Missing: nothing of the nine steps. Known limits: a live change has one author, so an editor alone can still write any friendly nonsense to every family, and a second festival with a new id gives once more what the first one gave; one address that a mail server refuses for ever keeps `mail` red for up to 22 hours (T-111); a guest's phone asks for the live settings once an hour at most
-- Next step: somebody else attacks it, ticks the last box and says "done"
+- Second pair of eyes begun 30 December, 14:20 UTC, by 2026-12-29-a (another agent, who did not see how it was built): attack first, on both databases, then repair with tests, then the last box. Nothing is changed yet
 
 Decided:
 - **`translations` moves into `packages/content/src/languages.ts`**, and `index.ts` hands it on. The check names the other languages of the app, and an import back into `index.ts` would go in a circle, which the bundler of the phones complains about. Nothing of the check may run while the package is loaded: a phone loads it, too, and has no `Intl.DisplayNames`.

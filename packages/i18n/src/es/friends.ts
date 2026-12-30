@@ -5,7 +5,7 @@ import type { Translation } from '../types.ts';
 export const friends = {
   title: 'Amistades',
   card: {
-    show: 'Muéstralo a alguien que\u00a0conoces.',
+    show: 'Muéstrale esto a alguien que\u00a0conoces.',
     picture: 'Tu imagen. Sus signos son {code}.',
   },
   nobody: 'Las amistades son gente conocida. Un adulto dice que sí a cada\u00a0una.',

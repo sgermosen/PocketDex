@@ -15,6 +15,7 @@ import {
   Page,
   Portrait,
   SPACE,
+  toSay,
   useFreeWindow,
   useSaid,
   useText,
@@ -117,7 +118,11 @@ export function TradeTable({ trade, me, kids, face, keeper, onChoose, onBack }: 
   const sentence = feast.on
     ? t('trade.arrived', { species: theirs.name })
     : t(`trade.line.${lineOf(trade, me)}`, { name, species: theirs.name });
-  useSaid(sentence);
+  const { offer } = other;
+  const newer = offer !== null && !theirs.known && turn !== 'over';
+  useSaid(newer ? toSay(sentence, t('trade.newer')) : sentence);
+  // after the sentence, so that it is the one who speaks when both are new
+  useSaid(note);
   const acts = turn === 'answer' || turn === 'nod' || turn === 'sign';
   // on a very small phone the hands and two buttons need all the room, and the big button says the same
   const quiet = acts && low;
@@ -127,8 +132,6 @@ export function TradeTable({ trade, me, kids, face, keeper, onChoose, onBack }: 
     size: acts && !stacked && width < 480 ? ('normal' as const) : ('big' as const),
     style: stacked ? styles.whole : styles.half,
   };
-  const { offer } = other;
-  const newer = offer !== null && !theirs.known;
   const wish = turn === 'answer' ? trade.wants : undefined;
   return (
     <Page

@@ -147,8 +147,8 @@ function Table() {
             : {})}
         />
       </Page>
-      {/* an answered question makes room for the next one, and a yes belongs to one person only */}
-      <FirstMoments key={first?.playerId ?? 'nobody'} />
+      {/* an answered question makes room for another one, above it or below, and a yes belongs to one person only */}
+      <FirstMoments key={asking.map(({ playerId }) => playerId).join()} />
     </>
   );
 }

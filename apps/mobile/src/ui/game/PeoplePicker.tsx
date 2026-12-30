@@ -11,6 +11,7 @@ import { glide } from '../theme/motion.ts';
 import { useTheme } from '../theme/theme.tsx';
 import { SHADOW, SPACE } from '../theme/tokens.ts';
 import { TYPE } from '../theme/type.ts';
+import { say } from '../voice.ts';
 import { KeeperMedallion } from './KeeperMedallion.tsx';
 import { GAP, rowIn, WIDEST } from './people-row.ts';
 
@@ -73,7 +74,7 @@ interface FaceProps {
 }
 function Face({ person, chosen, size, width, onPress, testID }: FaceProps) {
   const t = useText();
-  const { accent, calm } = useTheme();
+  const { accent, calm, readAloud, language } = useTheme();
   const name = t.nickname(person.nickname);
   const up = useSharedValue(chosen ? 1 : 0);
   const down = useSharedValue(0);
@@ -102,6 +103,7 @@ function Face({ person, chosen, size, width, onPress, testID }: FaceProps) {
       }}
       onPress={() => {
         feel.tap();
+        if (readAloud) say({ text: name, language });
         onPress();
       }}
       style={[styles.face, { width }]}
