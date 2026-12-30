@@ -1,0 +1,181 @@
+/** Somebody who plays: waits until a thing is there, touches it, looks at every screen, and says where the play got stuck. */
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+import type { Vec2 } from '@game/core';
+import type { Hand } from './hand.ts';
+import type { Legs } from './legs.ts';
+import type { Thing } from './reading.ts';
+import { canBeMet, find, listed, middle, nameless, spoken } from './reading.ts';
+
+/** An emulator draws on the processor and translates every instruction, so a screen can take a minute. */
+const PATIENCE_MS = 150_000;
+/** Whoever has touched something and sees nothing happen touches it again. */
+const AGAIN_MS = 20_000;
+/** A quick finger. */
+const TOUCH_MS = 70;
+const LOOK_MS = 400;
+
+type Wanted = string | RegExp;
+const matches = (id: string | undefined, wanted: Wanted): boolean =>
+  !!id && (typeof wanted === 'string' ? id === wanted : wanted.test(id));
+
+export class Player {
+  readonly said: string[] = [];
+  /** What a screen reader has no words for: name of the thing, and the pictures on which it was seen. */
+  readonly mute = new Map<string, string[]>();
+  private pictures = 0;
+
+  constructor(
+    private readonly app: string,
+    private readonly folder: string,
+    readonly hand: Hand,
+    readonly legs: Legs,
+  ) {
+    mkdirSync(folder, { recursive: true });
+  }
+
+  say(line: string): void {
+    console.log(line);
+    this.said.push(line);
+  }
+
+  /** Everything in the windows of the app. A question of the system in front of it is no part of the plan: it stops the play. */
+  async things(): Promise<Thing[]> {
+    const panes = (await this.hand.look()).filter((pane) => !pane.system && pane.things.length);
+    const front = panes[0];
+    if (front && front.app !== this.app && !/inputmethod|launcher/.test(front.app))
+      throw new Error(`${front.app} lies in front of the app: ${listed(front.things).join(' | ')}`);
+    // places in the lists are counted anew when several windows are put one after the other
+    const all: Thing[] = [];
+    for (const { app, things } of panes.reverse()) {
+      if (app !== this.app) continue;
+      const before = all.length;
+      all.push(...things.map((one) => ({ ...one, in: one.in < 0 ? -1 : one.in + before })));
+    }
+    return all;
+  }
+
+  /** The first of the wanted things that is there now. */
+  async there(...wanted: Wanted[]): Promise<Thing | undefined> {
+    const things = await this.things();
+    for (const one of wanted) {
+      const found = things.findLast((thing) => matches(thing.id, one) && canBeMet(thing));
+      if (found) return found;
+    }
+    return undefined;
+  }
+
+  /** Waits until one of them is there. */
+  async see(...wanted: Wanted[]): Promise<Thing> {
+    return (await this.within(PATIENCE_MS, ...wanted)) ?? this.stuck(`nobody has seen ${wanted.join(' or ')}`);
+  }
+  async within(ms: number, ...wanted: Wanted[]): Promise<Thing | undefined> {
+    for (const end = Date.now() + ms; ; await sleep(LOOK_MS)) {
+      const found = await this.there(...wanted);
+      if (found || Date.now() > end) return found;
+    }
+  }
+  async gone(id: string): Promise<void> {
+    for (const end = Date.now() + PATIENCE_MS; await this.there(id); await sleep(LOOK_MS))
+      if (Date.now() > end) this.stuck(`${id} does not go away`);
+  }
+
+  /** Waits until it does not move any more and answers to touches. */
+  async still(id: string): Promise<Thing> {
+    let before = '';
+    for (const end = Date.now() + PATIENCE_MS; ; await sleep(LOOK_MS)) {
+      const thing = await this.there(id);
+      if (thing && !thing.off && String(thing.at) === before) return thing;
+      before = String(thing?.at);
+      if (Date.now() > end)
+        this.stuck(!thing ? `there is no ${id}` : thing.off ? `${id} does not wake up` : `${id} never holds still`);
+    }
+  }
+
+  /** Right now, wherever it is. */
+  touch(thing: Thing): Promise<void> {
+    return this.hand.draw(TOUCH_MS, [middle(thing)]);
+  }
+
+  /** Touches it. With something that has to come after it, it touches again when that does not come. */
+  async tap(id: string, ...then: Wanted[]): Promise<Thing> {
+    for (let touch = 1; ; touch++) {
+      const thing = await this.still(id);
+      await this.touch(thing);
+      if (!then.length) return thing;
+      const next = await this.within(touch < 4 ? AGAIN_MS : PATIENCE_MS, ...then);
+      if (next) {
+        if (touch > 1) this.say(`  · ${id} has answered to touch number ${touch} only`);
+        return next;
+      }
+      // on its way already, and only slow
+      if (!(await this.there(id))) return this.see(...then);
+      if (touch >= 4) this.stuck(`${id} does not answer`);
+    }
+  }
+
+  /** Presses several things at the same time, each with a finger of its own. */
+  async hold(ms: number, ...ids: string[]): Promise<void> {
+    const places: Vec2[] = [];
+    for (const id of ids) places.push(middle(await this.still(id)));
+    await this.hand.draw(ms, ...places.map((place) => [place]));
+  }
+
+  /** Moves the page under the finger until this can be touched. */
+  async reach(id: string, height: number): Promise<Thing> {
+    for (let pulls = 0; pulls < 25; pulls++) {
+      const thing = await this.there(id);
+      // whatever is cut off at the lower edge is not there yet
+      if (thing && thing.at[3] < height * 0.86) return this.still(id);
+      const [x, from, to] = [thing ? middle(thing).x : 40, height * 0.7, height * 0.4];
+      await this.hand.draw(500, [
+        { x, y: from },
+        { x, y: to },
+        { x, y: to },
+      ]);
+      await sleep(LOOK_MS);
+    }
+    return this.stuck(`${id} is nowhere on this page`);
+  }
+
+  async words(id: string): Promise<string> {
+    const things = await this.things();
+    const thing = find(things, id);
+    return thing ? spoken(things, things.indexOf(thing)) : '';
+  }
+
+  /** For our eyes a picture, for everybody else the names of what can be touched on it. */
+  async picture(name: string): Promise<void> {
+    const file = `${String(++this.pictures).padStart(2, '0')}-${name}`;
+    const png = execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e9 });
+    writeFileSync(join(this.folder, `${file}.png`), png);
+    const things = await this.things().catch((): Thing[] => []);
+    for (const thing of nameless(things)) {
+      const what = thing.id ?? `something at ${thing.at.slice(0, 2).join(',')}`;
+      this.mute.set(what, [...(this.mute.get(what) ?? []), file]);
+    }
+  }
+
+  /** One part of the day. false = it got stuck, and everything that hangs on it cannot be played. */
+  async chapter(name: string, play: () => Promise<void>): Promise<boolean> {
+    const start = Date.now();
+    const seconds = (): string => `${Math.round((Date.now() - start) / 1000)} s`;
+    try {
+      await play();
+      this.say(`✓ ${name} (${seconds()})`);
+      return true;
+    } catch (problem) {
+      await this.legs.stand();
+      this.say(`✘ ${name}: ${(problem as Error).message} (${seconds()})`);
+      await this.picture(`stuck-${name.replace(/[^a-z]+/gi, '-').toLowerCase()}`);
+      for (const line of listed(await this.things().catch((): Thing[] => []))) this.say(`    ${line}`);
+      return false;
+    }
+  }
+
+  stuck(why: string): never {
+    throw new Error(why);
+  }
+}

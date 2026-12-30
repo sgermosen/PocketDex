@@ -52,6 +52,7 @@ describe('a look at the real app on an emulator', () => {
       wish({ name: 'a', files: 'album', titles: '' }),
       wish({ name: 'b', files: 'phone', titles: 'title|garden' }),
       wish({ name: 'c', files: 'iphone', titles: '' }),
+      wish({ name: 'd', files: 'finger', titles: '' }),
     ];
     const said = execFileSync('node', ['tools/look.mjs', '--wishes'], {
       cwd: root,
@@ -64,7 +65,11 @@ describe('a look at the real app on an emulator', () => {
       .map((line) => JSON.parse(line.slice(line.indexOf('=') + 1)));
     expect(said).toMatch(/^wishes=.*\nphones=.*\niphones=/);
     expect(wishes.map((one: { name: string }) => one.name)).toEqual(['a']);
-    expect(phones).toEqual([{ name: 'b', files: 'phone', titles: 'title|garden' }]);
+    // the finger touches the same kind of phone
+    expect(phones).toEqual([
+      { name: 'b', files: 'phone', titles: 'title|garden' },
+      { name: 'd', files: 'finger', titles: '' },
+    ]);
     expect(iphones).toEqual([{ name: 'c', files: 'iphone', titles: '' }]);
   });
 

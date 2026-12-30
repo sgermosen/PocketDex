@@ -4,6 +4,7 @@
  *   npm run look -- album shop -g "new|empty"     only tests with these words in their title, here in two files
  *   npm run look -- phone -g "garden|title"       scenes and screens of the real Android app on an emulator (tools/parade.mjs), twelve minutes
  *   npm run look -- iphone -g "garden|title"      the same in the real iPhone app, in a simulator (tools/parade-iphone.mjs). A Mac is waited for longer
+ *   npm run look -- finger                        touches and steps play the first day in the Android app as it is installed (tools/finger)
  *   --trailer "A: b"                              a line at the end of the message, as in tools/save.mjs
  * GitHub sees only what is pushed, so this saves first. The message of that commit carries the wish, .github/workflows/look.yml reads it.
  * The pictures land where a run on this computer puts them: .shots/<file>/<name>.<language>.png
@@ -26,7 +27,13 @@ const WISH = /^Look ([\w-]{1,40}): ([a-z0-9][a-z0-9-]*(?: [a-z0-9][a-z0-9-]*)*)(
 /** The line in the message of a commit that asks for a run. */
 export const wish = ({ name, files, titles }) => `Look ${name}: ${files}${titles ? ` | ${titles}` : ''}`;
 /** No files of tests: these go to machines with an emulator or a simulator. */
-export const PHONES = { phone: 'tools/parade.mjs', iphone: 'tools/parade-iphone.mjs' };
+export const PHONES = {
+  phone: 'tools/parade.mjs',
+  finger: 'tools/finger/command.ts',
+  iphone: 'tools/parade-iphone.mjs',
+};
+/** The kind of machine: its job in look.yml, and what it can be asked for. */
+const MACHINES = { phone: ['phone', 'finger'], iphone: ['iphone'] };
 export const wishesIn = (message) =>
   [...message.matchAll(WISH)].map(([, name, files, titles = '']) => ({ name, files, titles }));
 
@@ -170,8 +177,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (args[0] === '--wishes') {
     const all = JSON.parse(process.env.MESSAGES ?? '[]').flatMap(wishesIn);
     console.log(`wishes=${JSON.stringify(all.filter(({ files }) => !PHONES[files]))}`);
-    for (const phone of Object.keys(PHONES))
-      console.log(`${phone}s=${JSON.stringify(all.filter(({ files }) => files === phone))}`);
+    for (const [machine, words] of Object.entries(MACHINES))
+      console.log(`${machine}s=${JSON.stringify(all.filter(({ files }) => words.includes(files)))}`);
   } else if (args[0] === '--here')
     process.exitCode = here('npm', [
       'run',
@@ -181,7 +188,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       ...args[1].split(' '),
       ...(args[2] ? ['-g', args[2]] : []),
     ]);
-  else if (PHONES[args[0]?.slice(2)]) process.exitCode = here('node', [PHONES[args[0].slice(2)], '--play', args[1]]);
+  else if (PHONES[args[0]?.slice(2)])
+    process.exitCode = here('npx', ['tsx', PHONES[args[0].slice(2)], '--play', args[1]]);
   else if (wishesIn(wish(wanted)).length)
     process.exitCode = await look(wanted, after('--trailer')).catch((problem) => {
       console.error(problem.message);
@@ -189,7 +197,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       return 3;
     });
   else {
-    console.error('npm run look -- <files in e2e without .spec.ts, or phone, or iphone> [-g "words in the title"]');
+    console.error(
+      'npm run look -- <files in e2e without .spec.ts, or phone, finger, iphone> [-g "words in the title"]',
+    );
     process.exitCode = 2;
   }
 }
