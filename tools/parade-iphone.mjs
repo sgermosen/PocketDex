@@ -6,7 +6,7 @@
  * What the app shows and in which order: apps/mobile/src/debug/parade.ts
  */
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -136,6 +136,9 @@ async function play(app) {
   run('sips', ['--resampleHeight', String(HEIGHT), ...pictures.map((file) => join(SHOTS, file))], { stdio: 'ignore' });
 
   console.log(said.join('\n'));
+  // everything that the app and the engine said, to look something up: .shots/iphone/log.txt
+  const lines = text.split('\n').map((line) => line.slice(0, 300));
+  writeFileSync(join(SHOTS, 'log.txt'), `${lines.join('\n').slice(-1_500_000)}\n`);
   const all = complaints(text);
   if (all.length) console.log(`\nWhat the app and the engine complained about:\n${all.slice(0, 60).join('\n')}`);
   const reports = join(homedir(), 'Library/Logs/DiagnosticReports');

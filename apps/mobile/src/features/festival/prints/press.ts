@@ -44,6 +44,12 @@ export function rays(
   return d;
 }
 
+/** Rings around a middle, every second one is ink. To be filled with `holes`. */
+export function rings(cx: number, cy: number, inner: number, outer: number, count: number): string {
+  const step = (outer - inner) / (count * 2);
+  return Array.from({ length: count * 2 }, (_, i) => oval(cx, cy, n(inner + i * step))).join('');
+}
+
 /** One cut of the gouge: a sliver from here to there. */
 const sliver = (x: number, y: number, x2: number, y2: number, belly: number): string => leaf(n(x), n(y), n(x2), n(y2), belly);
 

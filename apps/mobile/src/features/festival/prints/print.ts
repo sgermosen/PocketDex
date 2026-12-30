@@ -1,5 +1,6 @@
 /** What a printer hands over for one festival. */
 import type { Drawing, Point } from '../../../ui/icons/draw.ts';
+import type { Bend } from '../type/headline.ts';
 
 /** How a part of the picture lives. All of them are slow and small, and calm mode stops them. */
 export type Life =
@@ -32,6 +33,8 @@ export interface Part {
 }
 
 export interface Print {
+  /** How its name is set. */
+  bend: Bend;
   inks: {
     /** Lines and letters. Dark enough to read on the paper of the poster. */
     key: string;

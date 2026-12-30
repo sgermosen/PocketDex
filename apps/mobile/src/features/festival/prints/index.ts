@@ -1,8 +1,21 @@
 /** One print for each festival. Who draws a new one: docs/guides/ADD_A_FESTIVAL.md. */
 import type { EventId } from '@game/core';
 import { homeLights } from './home-lights.ts';
+import { lanternFriends } from './lantern-friends.ts';
 import type { Print } from './print.ts';
 
-export const PRINTS: Readonly<Record<EventId, Print>> = {
+const PRESSES: Readonly<Record<EventId, () => Print>> = {
   'home-lights': homeLights,
+  'lantern-friends': lanternFriends,
 };
+
+const printed = new Map<EventId, Print>();
+/** Printed when somebody looks at it for the first time: twelve posters at the start of the app would be eleven too many. */
+export function printOf(id: EventId): Print | null {
+  const known = printed.get(id);
+  if (known) return known;
+  const print = PRESSES[id]?.() ?? null;
+  if (print) printed.set(id, print);
+  return print;
+}
+export const PRINTED: readonly EventId[] = Object.keys(PRESSES);

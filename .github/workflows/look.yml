@@ -6,7 +6,7 @@ on:
     branches: ["claude/**"]
 permissions:
   contents: read
-  # the finished Android app of an earlier run of "Native apps"
+  # the finished apps of an earlier run of "Native apps"
   actions: read
 env:
   EXPO_NO_TELEMETRY: 1
@@ -20,7 +20,10 @@ jobs:
     if: contains(join(github.event.commits.*.message), 'Look ')
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    outputs: { wishes: "${{ steps.read.outputs.wishes }}", phones: "${{ steps.read.outputs.phones }}" }
+    outputs:
+      wishes: ${{ steps.read.outputs.wishes }}
+      phones: ${{ steps.read.outputs.phones }}
+      iphones: ${{ steps.read.outputs.iphones }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - id: read
@@ -97,3 +100,34 @@ jobs:
           disable-animations: false
           emulator-options: "-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim"
           script: node tools/look.mjs --phone "$(ls app/*.apk)"
+
+  # npm run look -- iphone -g "garden|encounter": the same scenes in the real iPhone app, in a simulator
+  iphone:
+    name: Look ${{ matrix.wish.name }}
+    needs: wishes
+    if: needs.wishes.outputs.iphones != '[]'
+    strategy:
+      fail-fast: false
+      matrix: { wish: "${{ fromJSON(needs.wishes.outputs.iphones) }}" }
+    runs-on: ${{ vars.IOS_RUNNER || 'macos-26' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      # Swift and Objective-C rarely change, so the last app gets a new bundle
+      - name: Fetch the last iPhone app
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=mirabrilla-ios-simulator&per_page=20" --jq '[.artifacts[] | select(.expired | not)][0].workflow_run.id')
+          echo "from run $run"
+          gh run download "$run" --name mirabrilla-ios-simulator --dir app && tar -xzf app/*.tar.gz -C app
+          # npm ci has written empty lists there, and gh never writes over a file
+          gh run download "$run" --name app-assets --dir lists && cp -R lists/. apps/mobile/ || echo "the lists of its models are gone: everybody will be an egg"
+      - name: Give it the scenes of this commit
+        env: { TITLES: "${{ matrix.wish.titles }}" }
+        run: node tools/parade-iphone.mjs --pack app/*.app "$TITLES"
+      - run: node tools/look.mjs --iphone app/*.app

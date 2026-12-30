@@ -92,8 +92,8 @@ both files with exactly this interface. T-033 and T-030 may need them before the
 
 ## Done when
 - [x] Tests run every model over all three helpers and five rarities: perfect play = 1, no touch = 0 (except statue with B), each one ends after at most `seconds + 1` s, small mistakes cost a little and never everything
-- [ ] e2e plays each game once from the gallery with the mouse, normal and with big buttons, and reads a score of at least 0.8
-- [ ] Pictures of all eight, normal, big and calm, at 320 and 390 points in both languages, looked at: a child who cannot read knows what to do
+- [x] e2e plays each game once from the gallery with the mouse, normal and with big buttons, and reads a score of at least 0.8
+- [x] Pictures of all eight, normal, big and calm, at 320 and 390 points in both languages, looked at: a child who cannot read knows what to do
 - [ ] `npm run check` is green
 
 ## Seen on GitHub
@@ -111,9 +111,10 @@ All eight were looked at on 320, 390 and 820 points, normal, big and calm, in bo
 
 `e2e/games.spec.ts` plays every game in the browser with a gesture, with big buttons and in calm motion, on three sizes, with the hands and the held time of `e2e/support/games.ts`.
 
-**Missing:** the last full run of `e2e/games.spec.ts` with a look at every picture, then `npm run check`.
+**Missing:** `npm run check` as a whole, then a second pair of eyes. In calm motion the browser plays each game only to its middle: the rules are the same as in the other two ways, and the unit tests play them to the end.
+Nobody has held a game in the hand on a real phone yet: whether the frames are smooth there and how the touches feel is not known.
 
-**Next step:** `npm run e2e -- games`, look at `.shots/games/`, repair what is not beautiful.
+**Next step:** `npm run check`; what is red there and belongs to `games` is repaired. Then somebody else plays all eight from the gallery (`games/<id>/<helper>/<rarity>`), best on an old phone.
 
 ### Decisions
 - **One clock for the picture and for the rules.** It runs on the UI thread, counts frames of at most 100 ms and tells the same milliseconds to the model. What moves is drawn as a function of this clock

@@ -3,6 +3,7 @@
  *   npm run look -- album                         all tests in e2e/album.spec.ts
  *   npm run look -- album shop -g "new|empty"     only tests with these words in their title, here in two files
  *   npm run look -- phone -g "garden|title"       scenes and screens of the real Android app on an emulator (tools/parade.mjs), twelve minutes
+ *   npm run look -- iphone -g "garden|title"      the same in the real iPhone app, in a simulator (tools/parade-iphone.mjs). A Mac is waited for longer
  *   --trailer "A: b"                              a line at the end of the message, as in tools/save.mjs
  * GitHub sees only what is pushed, so this saves first. The message of that commit carries the wish, .github/workflows/look.yml reads it.
  * The pictures land where a run on this computer puts them: .shots/<file>/<name>.<language>.png
@@ -18,14 +19,14 @@ import { save } from './save.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const SHOTS = '.shots';
-/** Longer than any single file of tests needs, with the wait for a free machine. */
-const MINUTES = 40;
+/** Longer than any single file of tests needs, with the wait for a free machine. All scenes of a phone take longer, and a Mac is rarely free at once. */
+const MINUTES = { tests: 40, phones: 90 };
 
 const WISH = /^Look ([\w-]{1,40}): ([a-z0-9][a-z0-9-]*(?: [a-z0-9][a-z0-9-]*)*)(?: \| (.{1,400}))?$/gm;
 /** The line in the message of a commit that asks for a run. */
 export const wish = ({ name, files, titles }) => `Look ${name}: ${files}${titles ? ` | ${titles}` : ''}`;
-/** Not a file of tests: this one goes to a machine with an emulator. */
-export const PHONE = 'phone';
+/** No files of tests: these go to machines with an emulator or a simulator. */
+export const PHONES = { phone: 'tools/parade.mjs', iphone: 'tools/parade-iphone.mjs' };
 export const wishesIn = (message) =>
   [...message.matchAll(WISH)].map(([, name, files, titles = '']) => ({ name, files, titles }));
 
@@ -105,9 +106,9 @@ async function send(line, trailers) {
 }
 
 /** Waits until the job with this name is ready. */
-async function job(name, since) {
+async function job(name, since, minutes) {
   const { branch } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).config;
-  const end = Date.now() + MINUTES * 60_000;
+  const end = Date.now() + minutes * 60_000;
   const others = new Set();
   let id = 0;
   while (Date.now() < end) {
@@ -131,7 +132,7 @@ async function job(name, since) {
       // GitHub does not answer every time
     }
   }
-  throw new Error(`No answer from GitHub in ${MINUTES} minutes.`);
+  throw new Error(`No answer from GitHub in ${minutes} minutes.`);
 }
 
 async function look({ files, titles }, trailers) {
@@ -139,7 +140,7 @@ async function look({ files, titles }, trailers) {
   await send(wish({ name, files, titles }), trailers);
   const start = Date.now();
   console.log(`On its way to GitHub: ${name}`);
-  const { id, conclusion, html_url } = await job(name, start);
+  const { id, conclusion, html_url } = await job(name, start, PHONES[files] ? MINUTES.phones : MINUTES.tests);
   const { said, pictures } = readLog(gh(`actions/jobs/${id}/logs`));
   for (const [picture, bytes] of pictures) {
     const path = join(ROOT, SHOTS, picture);
@@ -166,8 +167,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   };
   if (args[0] === '--wishes') {
     const all = JSON.parse(process.env.MESSAGES ?? '[]').flatMap(wishesIn);
-    console.log(`wishes=${JSON.stringify(all.filter(({ files }) => files !== PHONE))}`);
-    console.log(`phones=${JSON.stringify(all.filter(({ files }) => files === PHONE))}`);
+    console.log(`wishes=${JSON.stringify(all.filter(({ files }) => !PHONES[files]))}`);
+    for (const phone of Object.keys(PHONES))
+      console.log(`${phone}s=${JSON.stringify(all.filter(({ files }) => files === phone))}`);
   } else if (args[0] === '--here')
     process.exitCode = here('npm', [
       'run',
@@ -177,7 +179,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       ...args[1].split(' '),
       ...(args[2] ? ['-g', args[2]] : []),
     ]);
-  else if (args[0] === '--phone') process.exitCode = here('node', ['tools/parade.mjs', '--play', args[1]]);
+  else if (PHONES[args[0]?.slice(2)]) process.exitCode = here('node', [PHONES[args[0].slice(2)], '--play', args[1]]);
   else if (wishesIn(wish(wanted)).length)
     process.exitCode = await look(wanted, after('--trailer')).catch((problem) => {
       console.error(problem.message);
@@ -185,7 +187,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       return 3;
     });
   else {
-    console.error('npm run look -- <files in e2e without .spec.ts, or phone> [-g "words in the title"]');
+    console.error('npm run look -- <files in e2e without .spec.ts, or phone, or iphone> [-g "words in the title"]');
     process.exitCode = 2;
   }
 }
