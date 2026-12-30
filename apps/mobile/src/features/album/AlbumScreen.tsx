@@ -119,7 +119,7 @@ function Book({ book, sides, chapter, turning, seen }: BookProps) {
   const tight = height < TIGHT;
   const arrived = useArrived();
   const inFront = useInFront();
-  const { at, next, aim, turn, turnTo, drag, isTurning } = turning;
+  const { at, next, aim, turn, turnTo, turnBy, drag, isTurning } = turning;
   const side = sides[aim] ?? sides[0]!;
 
   const onSeen = (page: string): void => {
@@ -236,7 +236,7 @@ function Book({ book, sides, chapter, turning, seen }: BookProps) {
             label={t('album.turn.back')}
             disabled={aim === 0}
             feeling={null}
-            onPress={() => turnTo(aim - 1)}
+            onPress={() => turnBy(-1)}
             testID="page-back"
           />
           <View style={styles.middle}>
@@ -247,7 +247,7 @@ function Book({ book, sides, chapter, turning, seen }: BookProps) {
             label={t('album.turn.next')}
             disabled={aim === sides.length - 1}
             feeling={null}
-            onPress={() => turnTo(aim + 1)}
+            onPress={() => turnBy(1)}
             testID="page-next"
           />
         </View>

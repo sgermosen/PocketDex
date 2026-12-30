@@ -13,6 +13,7 @@
  */
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { stripVTControlCharacters } from 'node:util';
 import type { AgeBand } from '@game/core';
 import type { BrowserContext, JSHandle, Locator, Page } from '@playwright/test';
 import { test as base, expect } from '@playwright/test';
@@ -201,8 +202,9 @@ export class Game {
     }
     await this.do((g, locale) => g.stores.device.getState().change({ locale }), language);
     if (before) await this.page.setViewportSize(before);
-    // a fast machine measures the next thing before everything is back in its place, and then a finger lands beside it
-    await this.settled(300);
+    // a fast machine measures the next thing before everything is back in its place, and then a finger lands beside it. After a change of
+    // the size a list takes whatever moves it within half a second for the phone and not for a finger (ui/surfaces/same-place.ts)
+    await this.settled(also.length ? 700 : 300);
     expect(wrong, `picture "${name}"`).toEqual([]);
   }
   /**
@@ -227,8 +229,11 @@ export class Game {
     await this.page.waitForTimeout(ms);
   }
 
-  /** After a red test: what was on the screen. Nobody can look at a machine of GitHub, and "not found" alone explains nothing. */
-  async whatWasThere(title: string): Promise<void> {
+  /**
+   * After a red test: why, and what was on the screen. Nobody can look at a machine of GitHub, and "not found" alone explains nothing. A run
+   * that is cut off never comes to its list of errors, so the first line of the error stands here as well.
+   */
+  async whatWasThere(title: string, error?: string): Promise<void> {
     const name = `red-${
       title
         .toLowerCase()
@@ -255,7 +260,10 @@ export class Game {
       typeof seen === 'string'
         ? seen
         : `${seen.screen} · ${[...new Set(seen.marks)].join(' ')} · ${seen.words.replace(/\s+/g, ' ').slice(0, 600)}`;
-    console.log(`✘ When "${title}" stopped: ${said}`);
+    const why = stripVTControlCharacters(error ?? '')
+      .split('\n')[0]
+      ?.trim();
+    console.log(`✘ When "${title}" stopped: ${why ? `${why} · ` : ''}${said}`);
   }
 
   /** The newest mail of the test server for this address, for links that confirm something. */
@@ -282,7 +290,7 @@ export const test = base.extend<Fixtures>({
   game: async ({ page }, use, info) => {
     const game = new Game(page, join(root, '.shots', basename(info.file, '.spec.ts')));
     await use(game);
-    if (info.status !== info.expectedStatus) await game.whatWasThere(info.title);
+    if (info.status !== info.expectedStatus) await game.whatWasThere(info.title, info.error?.message);
     expect(game.trouble, 'nothing may go wrong behind the scenes').toEqual([]);
   },
   anotherPhone: async ({ browser }, use, info) => {
@@ -297,7 +305,8 @@ export const test = base.extend<Fixtures>({
       return game;
     });
     if (info.status !== info.expectedStatus)
-      for (const [i, game] of games.entries()) await game.whatWasThere(`${info.title}, phone ${i + 2}`);
+      for (const [i, game] of games.entries())
+        await game.whatWasThere(`${info.title}, phone ${i + 2}`, info.error?.message);
     for (const context of contexts) await context.close();
     expect(
       games.flatMap((g) => g.trouble),

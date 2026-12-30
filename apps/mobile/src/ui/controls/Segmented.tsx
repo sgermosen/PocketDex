@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { feel } from '../feel.ts';
 import { Icon } from '../icons/Icon.tsx';
@@ -38,24 +39,10 @@ export function Segmented<Id extends string>({ choices, value, onChange, label, 
     at.value = glide(chosen, calm, 'pop');
   }, [chosen, calm, at]);
   const part = Math.max(0, (width - 12) / choices.length);
-  const tile = useAnimatedStyle(() => ({ transform: [{ translateX: at.value * part }] }));
 
   return (
     <View {...slot} testID={testID} style={styles.slot} accessibilityRole="tablist" accessibilityLabel={label}>
-      {part ? (
-        <Animated.View
-          style={[
-            styles.tile,
-            {
-              width: part,
-              backgroundColor: accent.face,
-              borderColor: accent.rim,
-              boxShadow: `inset 0px 3px 0px ${accent.light}, inset 0px -4px 0px ${accent.shade}, ${SHADOW.low}`,
-            },
-            tile,
-          ]}
-        />
-      ) : null}
+      {part ? <Tile at={at} width={part} /> : null}
       {choices.map((choice, i) => (
         <Pressable
           key={choice.id}
@@ -82,6 +69,26 @@ export function Segmented<Id extends string>({ choices, value, onChange, label, 
         </Pressable>
       ))}
     </View>
+  );
+}
+
+/** Made when the width is known: a style that moves keeps the numbers of its first picture for a moment, and the tile would jump. */
+function Tile({ at, width }: { at: SharedValue<number>; width: number }) {
+  const { accent } = useTheme();
+  const place = useAnimatedStyle(() => ({ transform: [{ translateX: at.value * width }] }));
+  return (
+    <Animated.View
+      style={[
+        styles.tile,
+        {
+          width,
+          backgroundColor: accent.face,
+          borderColor: accent.rim,
+          boxShadow: `inset 0px 3px 0px ${accent.light}, inset 0px -4px 0px ${accent.shade}, ${SHADOW.low}`,
+        },
+        place,
+      ]}
+    />
   );
 }
 

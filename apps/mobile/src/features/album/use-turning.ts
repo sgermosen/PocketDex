@@ -45,20 +45,19 @@ export function useTurning(first: number, count: number, width: number) {
   const pull = useSharedValue(0);
   /** A finger pulls sideways, but nobody knows yet which way. */
   const asked = useSharedValue(false);
+  /** So many times an arrow or a bookmark has turned a page, and of so many the thread of the fingers knows. */
+  const arrows = useRef(0);
+  const heard = useSharedValue(0);
 
-  // `seen` = where the finger thought it was. An arrow may have been quicker, and then the finger is told
-  const lifted = (seen: number, step: number): void => {
-    const change = lift(latest.current, step, count);
-    if (goalOf(change) !== seen) {
-      page.value = change.at;
-      aim.value = change.at;
-    }
-    put(change);
+  // `known` = the arrows that the finger knew of. One that was touched just before is heard of only now, and it has taken the page out of the hand
+  const lifted = (known: number, step: number): void => {
+    if (known === arrows.current) return put(lift(latest.current, step, count));
+    // a finger that still pulls takes the page that is there now. One that has gone already says so in a moment
+    asked.value = true;
   };
-  const wentOver = (seen: number): void => {
+  const wentOver = (step: number): void => {
     const change = goOver(latest.current);
-    if (goalOf(change) !== seen) aim.value = goalOf(change);
-    if (change === latest.current) return;
+    if (change === latest.current) return turnBy(step);
     feel.page();
     put(change);
   };
@@ -76,8 +75,11 @@ export function useTurning(first: number, count: number, width: number) {
     page.value = from;
     way.value = to > from ? 1 : -1;
     aim.value = to;
+    heard.value = ++arrows.current;
     put({ at: from, next: to, by: 'arrow' });
   };
+  /** From where the reader is going, and not from the last picture: that may be several touches old. */
+  const turnBy = (step: number): void => turnTo(goalOf(latest.current) + step);
   // only now the page beneath is there
   const finish = useRef(landed);
   finish.current = landed;
@@ -116,7 +118,7 @@ export function useTurning(first: number, count: number, width: number) {
         page.value = goal;
         way.value = step;
         amount.value = 0;
-        scheduleOnRN(lifted, goal, step);
+        scheduleOnRN(lifted, heard.value, step);
       }
       if (pull.value) amount.value = Math.min(0.98, Math.max(0, (-translationX * pull.value) / (width * 0.85)));
     },
@@ -133,7 +135,7 @@ export function useTurning(first: number, count: number, width: number) {
         return;
       }
       aim.value = aim.value + step;
-      scheduleOnRN(wentOver, aim.value);
+      scheduleOnRN(wentOver, step);
       const rest = Math.max(0.35, 1 - amount.value);
       amount.value = withTiming(
         1,
@@ -152,6 +154,7 @@ export function useTurning(first: number, count: number, width: number) {
     /** Where the reader is, or is going to be in a moment. */
     aim: goalOf(now),
     turnTo,
+    turnBy,
     drag,
     turn: { page, amount, way } satisfies Turn,
     /** The finger has moved a page: this was no touch on a sticker. */

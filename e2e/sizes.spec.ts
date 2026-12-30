@@ -116,11 +116,11 @@ test('a screen that slept while the phone was unfolded wakes up in the new size'
       await game.settled(900);
     };
     await open();
-    const page = game.page.getByTestId(`screen-${screen}`);
-    await expect(page).toBeVisible();
+    const inside = game.page.getByTestId(`screen-${screen}`).locator('> *');
+    await expect(inside.first()).toBeVisible();
     await game.do((g) => g.nav.push('credits'));
     await game.settled();
-    await expect(page, 'nobody sees it, so it sleeps').toBeHidden();
+    await expect(inside.first(), 'nobody sees it, so it sleeps').toBeHidden();
     await game.page.setViewportSize(SIZES.book);
     await game.settled();
     await game.do((g) => g.nav.back());

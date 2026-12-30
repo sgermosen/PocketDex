@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 05:47
 by: 2026-12-30-a
 needs: []
-files: [e2e/album.spec.ts, e2e/cosmetics.spec.ts, e2e/garden.spec.ts, e2e/photo.spec.ts, e2e/shell.spec.ts, e2e/store.spec.ts, e2e/support/game.ts, e2e/support/family.ts, apps/mobile/src/features/store/Doors.tsx, apps/mobile/src/features/album/use-turning.ts, apps/mobile/src/features/album/turning.ts (new), apps/mobile/src/features/garden/use-arrival.ts, apps/mobile/src/features/garden/GardenScreen.tsx, apps/mobile/src/state/session/store.ts, apps/mobile/test/session.test.ts, apps/mobile/test/features/album.test.ts, apps/mobile/src/nav/hooks.ts, apps/mobile/src/nav/index.ts, packages/i18n/src/en/album.ts, packages/i18n/src/es/album.ts]
+files: [e2e/album.spec.ts, e2e/cosmetics.spec.ts, e2e/garden.spec.ts, e2e/photo.spec.ts, e2e/shell.spec.ts, e2e/store.spec.ts, e2e/support/game.ts, e2e/support/family.ts, apps/mobile/src/features/store/Doors.tsx, apps/mobile/src/features/album/use-turning.ts, apps/mobile/src/features/album/turning.ts (new), apps/mobile/src/features/garden/use-arrival.ts, apps/mobile/src/features/garden/GardenScreen.tsx, apps/mobile/src/state/session/store.ts, apps/mobile/test/session.test.ts, apps/mobile/test/features/album.test.ts, apps/mobile/src/nav/hooks.ts, apps/mobile/src/nav/index.ts, packages/i18n/src/en/album.ts, packages/i18n/src/es/album.ts, apps/mobile/src/features/album/AlbumScreen.tsx, apps/mobile/src/features/album/StickerPlace.tsx, apps/mobile/test/features/album-turning.test.ts (new), apps/mobile/test/ui/rows-that-wrap.test.ts]
 verify: npm run look -- album cosmetics garden photo shell store
 parts: []
 ---
@@ -72,6 +72,11 @@ at the very end one commit with `[whole game]` in its message.
   at the beginning (`seat-plumpo`, `seat-snoozle`) was lost, because the helper comes as number three. Make the test say which one: after each of them expect one chair less (`match-seat-(?!free)`, 2 and then 1). When it is red again, the line tells whether the screen had just come or the chair was still resting
 
 ## Where it stands
+**Looked at by 2026-12-30-a** (second pair of eyes, from 08:53 UTC). What was found and repaired:
+- **The app: an arrow and then a finger got the book stuck** on a busy phone. The app heard of the arrow only after the finger had pulled; the page of the finger was stopped for ever, the line below said another page than the one that was seen, and stickers did not answer. Three quick touches on the arrow could count as one,
+  because it reckoned from the last picture. Now every message of a finger says how many arrows it knew of (`heard` in `use-turning.ts`), and arrows turn with `turnBy()`. A browser has one thread and cannot show it: `album-turning.test.ts` gives fingers and app a queue each (four of its tests were red before)
+- **The app:** on the smallest phone long names below the stickers touched each other ("Mallowink Muchocolate"): `lettersFor` in `StickerPlace.tsx`
+- **Left out silently, done now:** the two lines about `game.ts` below (07:05 UTC: 700 ms after a picture in several sizes, and the first line of the error in `✘ When "..." stopped`), and the row `who` in the garden (07:53 UTC, below the table)
 **Seen from outside (07:05 UTC), two things for `e2e/support/game.ts`:**
 - After `picture(name, { also: [...] })` the helper waits 300 ms, but a list takes every movement within 500 ms after a change of the size for the phone's own and goes back (`HANDS_BUSY_MS` in `apps/mobile/src/ui/surfaces/same-place.ts`). So `offer-pass`, `offer-thanks` and `offer-rides` of `e2e/store.spec.ts` show the suits at the top of the store, and the
   tests are green all the same. `await this.settled(also.length ? 700 : 300)` at the end of `picture()` repairs it (proven with a scratch test). Look at those three pictures afterwards

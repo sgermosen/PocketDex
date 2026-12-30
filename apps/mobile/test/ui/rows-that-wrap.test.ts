@@ -13,9 +13,7 @@ const { types: is, traverse } = babel;
 const SOURCE = resolve(import.meta.dirname, '../../src');
 
 /** Found, but somebody is working on the file: it stands in "Where it stands" of this task. Whoever repairs it deletes the line. */
-const WAITS: Record<string, string> = {
-  'features/garden/GardenScreen.tsx': 'T-268',
-};
+const WAITS: Record<string, string> = {};
 
 type Style = Map<string, string | number>;
 interface Rows {

@@ -277,7 +277,7 @@ function Who({ friend: { creature, name } }: { friend: Friend }) {
       <Words kind="heading" lines={1} accessibilityLiveRegion="polite" style={styles.name}>
         {name}
       </Words>
-      <Words kind="label" color="soft">
+      <Words kind="label" color="soft" style={styles.level}>
         {t('common.word.level', { level: creature.level })}
       </Words>
       <Hearts value={hearts + heartProgress(creature.love)} size={24} label={t('garden.hearts', { have: hearts })} />
@@ -319,4 +319,6 @@ const styles = StyleSheet.create({
   wait: { height: TOUCH_BIG },
   who: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: SPACE.medium, rowGap: SPACE.hair },
   name: { flexGrow: 1, flexShrink: 1 },
+  // on a phone a row only wraps when a second thing in it gives way as well
+  level: { flexShrink: 1 },
 });
