@@ -131,7 +131,8 @@ test('large letters and the question for grown-ups on the smallest phone', async
     await shoot(game, `letters-${locale}`, 'question');
     const words = question.getByText(reason);
     expect(await linesInSight(words), 'lines of the reason that can be read').toBeGreaterThanOrEqual(2);
-    expect([...(await complaints(game.page, THUMB)), ...(await torn(question))]).toEqual([]);
+    // only grown-ups press these keys
+    expect([...(await complaints(game.page, { child: 48, grownUp: 48 })), ...(await torn(question))]).toEqual([]);
     for (const id of ['grown-up-sum', 'grown-up-answer', 'grown-up-key-sign-check', 'grown-up-cancel'])
       await expect(game.page.getByTestId(id)).toBeInViewport({ ratio: 1 });
     await game.page.getByTestId('grown-up-cancel').click();

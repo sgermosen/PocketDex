@@ -8,6 +8,7 @@ import type { GlobeMap } from '../types.ts';
 import type { Colour } from './colour.ts';
 import { tone } from './colour.ts';
 import { between, contour, refined } from './contour.ts';
+import { TREE_SHARE } from './garden.ts';
 import { Grid } from './grid.ts';
 import { paletteOf } from './palette.ts';
 import { offPattern, patternOf } from './pattern.ts';
@@ -74,7 +75,8 @@ export function flatLook(theme: RealmTheme): FlatLook {
 export const FLAT_M = 128;
 /** Pieces of neighbouring squares overlap this much, or a line as thin as a hair would shine through between them. */
 const OVERLAP_M = 4;
-const STEP_M = 4;
+/** The narrowest pieces are boards of six metres: some corners lie on every one of them. */
+const STEP_M = 3;
 const TOLERANCE_M = 0.35;
 
 export interface FlatPiece {
@@ -124,7 +126,7 @@ function insideOf(ring: readonly number[], piece: (x: number, y: number) => numb
 export function flatThreads(theme: RealmTheme, radiusM: number, times = 1): number[][] {
   const every = (patternOf(theme.floor?.pattern).marginM ?? Number.POSITIVE_INFINITY) * times;
   const lines: number[][] = [];
-  for (let u = Math.ceil(-radiusM / every) * every; u <= radiusM; u += every) {
+  for (let u = Math.floor(1 - radiusM / every) * every; u < radiusM; u += every) {
     const half = Math.sqrt(radiusM ** 2 - u ** 2);
     lines.push([...offPattern(u, -half), ...offPattern(u, half)]);
   }
@@ -143,6 +145,6 @@ export interface FlatTree {
 export function flatTrees(map: GlobeMap, column: number, row: number): FlatTree[] {
   const trees: FlatTree[] = [];
   for (const { x, y, roll, seed } of spotsIn(groundOf(map), column * FLAT_M, row * FLAT_M, FLAT_M, 'green'))
-    if (roll < 0.62) trees.push({ x, y, r: 2.6 + (seed % 100) / 55, leaves: (seed >> 8) % 2 ? 1 : 0 });
+    if (roll < TREE_SHARE.green) trees.push({ x, y, r: 2.6 + (seed % 100) / 55, leaves: (seed >> 8) % 2 ? 1 : 0 });
   return trees;
 }
