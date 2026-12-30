@@ -132,6 +132,16 @@ file per festival), `life.ts` says how their parts move. A new festival: `docs/g
 - *What comes in from outside of a picture ends at the ragged edge of the print, never a little before or behind it.* Two arms and a stick did. A test looks at every line of all twelve.
 - *A dashed line is drawn in a box twice as wide as the line:* an iPhone draws it forth and back otherwise, and the way back can close the gaps (read in `RCTBorderDrawing.m`).
 - *The paper that flies on the first visit is a part of the poster,* not one of the effects over all screens: it leaves together with it.
+- *Every other poster says how many presents wait on it* (12:05 UTC, by the one who played it). The button on the globe counts the presents of all festivals; whoever had collected the one of the first poster was sent for a walk, and nothing told of the second.
+- *"Collect" after the last midnight lets the game look at the clock at once.* It does so by itself only every half a minute: until then the button said a soft "no" (26 seconds when it was played), and the present was neither on the poster nor in the jar.
+  Now what was full arrives with that one touch, and the next poster hangs there.
+- *Without any festival the screen goes back.* The operators can take every festival down within a minute (`docs/legal/SAFETY_CONCEPT.md`), and before, somebody who looked at one stood in front of an empty wall without a way back.
+- *Steam rises in single wisps* (`rise`), one after the other. As a drop does it (`pass`, two copies half a way apart), two waves crossed each other and looked like a twisted rope above the pie and the soup.
+- *A shadow is printed four times on top of itself* (`Figure.tsx`): Brumigos of jelly and glass have half transparent pictures, and their shadow was pale and showed the face.
+- *What operators fill in is taken as it comes:* a festival of one day says "On May 30" and not "From May 30 to May 30"; four presents on one task lie in two lines, on a tablet in half of the card; white as the accent gives grey pins (`readableUnder` of the kit gave back a colour that does not exist).
+- *On a narrow poster the ticket moves closer together:* "Los Guardafaroles" needed two lines there, and the ticket four.
+- *The board of quests asks the day of the game which festival is on,* as the poster does: after a flight to the west its row led to the poster of the next one. The button on the globe has the same fault and belongs to T-098 today: written into T-284.
+- *For the left hand the thread that arrives lies beside the way back* (`ui/shell/Hud.tsx`): it covered it for three seconds after every present with thread.
 - *The gallery has the wall of a whole year* (`gallery`, page `posters`): whether twelve posters differ enough can only be seen when they hang side by side, and it is the way to look at every print in the real apps (scenes `posters-1` to `posters-4`).
 
 **Seen from outside** (2026-12-30-a, 05:56 UTC): `check-privacy` is red because of a name: `useFetching()` gives back a function called `fetch`, and `fetch(id)` in `FestivalScreen.tsx:109` and `use-fetching.ts:38` looks like a call of the network past `services.net`. Another name, for example `bring`, and
