@@ -1,18 +1,22 @@
 import type { Vec2 } from '@game/core';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import type { SharedValue } from 'react-native-reanimated';
 import { Easing, useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated';
 import type { RibbonPoint } from '../fx/index.ts';
 import { RibbonStroke } from '../fx/index.ts';
 import type { IconName } from '../ui/index.ts';
 import { Glove, Guide, Start } from './Light.tsx';
+import { offGlass, onGlass } from './pane.ts';
 import { nearestOf } from './tracing.ts';
 
 /** So long does a taken ribbon glide into its shape. */
 export const SETTLE_MS = 420;
 
-/** One satin ribbon on the glass. It follows a finger, falls when it is drawn once more, and glides into its shape when it is taken. */
-export function useRibbon() {
+/**
+ * One satin ribbon on the glass. It follows a finger, falls when it is drawn once more, and glides into its shape when it is taken.
+ * `size` is the side of the shape on this pane.
+ */
+export function useRibbon(size: number) {
   const drawn = useSharedValue<RibbonPoint[]>([]);
   const from = useSharedValue<RibbonPoint[]>([]);
   const to = useSharedValue<RibbonPoint[]>([]);
@@ -25,6 +29,14 @@ export function useRibbon() {
       return { x: p.x + (goal.x - p.x) * way.value, y: p.y + (goal.y - p.y) * way.value };
     });
   });
+  // somebody has turned the tablet, or a longer sentence needs room: what is drawn already stays on its line
+  const before = useRef(size);
+  useEffect(() => {
+    const old = before.current;
+    before.current = size;
+    if (old <= 0 || size <= 0 || old === size) return;
+    for (const line of [drawn, from, to]) line.value = onGlass(offGlass(line.value, old), size);
+  }, [size, drawn, from, to]);
   const begin = useCallback(() => {
     opacity.value = 1;
   }, [opacity]);

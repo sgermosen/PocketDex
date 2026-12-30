@@ -45,7 +45,7 @@ import {
   potsOnScreen,
   wholeGarden,
 } from '../../src/stage/scenes/garden-view.ts';
-import { gateFor, wayTo } from '../../src/stage/scenes/garden-ways.ts';
+import { elbowOf, gateFor, wayTo } from '../../src/stage/scenes/garden-ways.ts';
 import { agreement, trianglesOf, volume } from './solid.ts';
 
 const POTS = [1, 2, 3, 4];
@@ -358,7 +358,9 @@ describe('what they do all day', () => {
       },
     };
   }
-  const awake = (count: number): Dweller[] => family(count).map((uid) => ({ uid, sleepy: false, pace: 0.67 }));
+  /** Every third one is as wide as a sofa. */
+  const awake = (count: number): Dweller[] =>
+    family(count).map((uid, i) => ({ uid, sleepy: false, pace: 0.67, wide: elbowOf(i % 3 === 2 ? 1.5 : 0.74) }));
 
   it('is never a crowd of statues, and nobody walks through anybody or anything', () => {
     const deeds = new Set<Idea['do']>();
@@ -373,11 +375,14 @@ describe('what they do all day', () => {
       const { life, pilots, log, play } = open({ garden, people, buddy: 'friend-0', seed: `${count}` });
       const name = `${count} friends, ${pots} pots`;
       const at = (uid: string) => pilots.get(uid)!.at;
+      const wide = new Map(people.map((one) => [one.uid, one.wide]));
       play(300, (walking) => {
         expect(walking.length, name).toBeLessThanOrEqual(MOST_WALKERS);
         for (const uid of walking) {
-          for (const other of pilots.keys())
-            if (other !== uid && away(at(uid), at(other)) < 0.4) throw new Error(`${name}: ${uid} runs into ${other}`);
+          for (const other of pilots.keys()) {
+            const room = wide.get(uid)! + wide.get(other)! - 0.08;
+            if (other !== uid && away(at(uid), at(other)) < room) throw new Error(`${name}: ${uid} runs into ${other}`);
+          }
           for (const thing of garden.things)
             if (away(at(uid), thing) < thing.wide + 0.2) throw new Error(`${name}: ${uid} walks through something`);
         }
@@ -474,16 +479,21 @@ describe('what they do all day', () => {
 
   it('finds a way around a friend, and a gate for everybody who visits or moves away', () => {
     const garden = gardenWith(3);
-    const [from, to] = [garden.spots.find(({ x, z }) => x < -1.2 && z < -1 && z > -1.6)!, { x: 1.42, z: -1.3 }];
-    const others = garden.spots.filter((spot) => away(spot, { x: -0.48, z: -1.3 }) < 0.2);
+    const [from, to] = [
+      { ...garden.spots.find(({ x, z }) => x < -1.2 && z < -1 && z > -1.6)!, wide: 0.24 },
+      { x: 1.42, z: -1.3, wide: 0.24 },
+    ];
+    const others = garden.spots
+      .filter((spot) => away(spot, { x: -0.48, z: -1.3 }) < 0.2)
+      .map((spot) => ({ ...spot, wide: 0.24 }));
     expect(wayTo(from, to, garden, [])).toHaveLength(1);
     expect(wayTo(from, to, garden, others)).toHaveLength(2);
     expect(wayTo(from, to, garden, [to])).toBeNull();
     for (const pots of POTS)
       for (const spot of gardenWith(pots).spots) {
-        const gate = gateFor(spot, gardenWith(pots), []);
+        const gate = gateFor({ ...spot, wide: 0.24 }, gardenWith(pots), []);
         expect(Math.abs(gate.x)).toBeGreaterThan(3.3);
-        expect(wayTo(gate, spot, gardenWith(pots), []), `${spot.x} ${spot.z}`).toEqual([spot]);
+        expect(wayTo({ ...gate, wide: 0.24 }, spot, gardenWith(pots), []), `${spot.x} ${spot.z}`).toEqual([spot]);
       }
   });
 });

@@ -158,6 +158,8 @@ describe('where a word leads', () => {
       icon: 'sign-link',
       title: 'reportaproblem.apple.com',
     });
+    const page = 'https://example.com/delete-account';
+    expect(signpost({ text: page, link: page })).toEqual({ icon: 'sign-link', title: 'example.com/delete-account' });
   });
 });
 

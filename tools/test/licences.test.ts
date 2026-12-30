@@ -164,6 +164,14 @@ in all copies.
     });
   });
 
+  it('leaves out a line that is only drawn', () => {
+    const file = 'Example License\n===============\n\nCopyright 2001 Ana\n---\nDo what you like.\n--- But ask ---';
+    expect(notice(file)).toEqual({
+      owners: ['Copyright 2001 Ana'],
+      text: 'Example License\n\nDo what you like. --- But ask ---',
+    });
+  });
+
   it('does not take an empty form for an owner', () => {
     expect(notice('Copyright (c) <year> <copyright holders>\n\nPermission').owners).toEqual([]);
   });
@@ -406,9 +414,7 @@ describe('npm run licences', () => {
   it('asks for npm ci when a package is not there', () => {
     const { home, run } = game({ zebra: { license: 'MIT' } });
     rmSync(join(home, 'node_modules/zebra'), { recursive: true });
-    const { status, said } = run();
-    expect(status).toBe(1);
-    expect(said).toContain('Packages are missing. Run: npm ci');
+    expect(run()).toEqual({ status: 1, said: 'Packages are missing. Run: npm ci' });
   });
 });
 
@@ -430,7 +436,17 @@ describe('the notices in the app', () => {
     ).toEqual([]);
     expect(parts.slice(0, 2).map(({ name }) => name)).toEqual(['Baloo 2', 'Nunito']);
     const names = parts.map(({ name }) => name);
-    for (const name of ['react-native', 'zustand', '@expo/cli', 'Hermes', 'AndroidX', 'Skia', 'ARCore'])
+    // packages, libraries that they bring along, and code that was copied into them
+    for (const name of [
+      'react-native',
+      'zustand',
+      '@expo/cli',
+      'Hermes',
+      'AndroidX',
+      'Skia',
+      'ARCore',
+      'bezier-easing',
+    ])
       expect(names).toContain(name);
     expect(names.filter((name) => name.startsWith('@game/'))).toEqual([]);
   });

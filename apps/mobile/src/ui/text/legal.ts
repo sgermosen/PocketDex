@@ -67,7 +67,8 @@ export interface Signpost {
 export function signpost({ text, link }: LegalWord): Signpost {
   if (link?.startsWith('mailto:')) return { icon: 'sign-mail', title: link.slice('mailto:'.length).split('?')[0]! };
   const place = link && /^https:\/\/(?:www\.)?([^/?#]+)/.exec(link)?.[1];
-  if (place && text.includes(place)) return { icon: 'sign-link', title: text };
+  // an address says where it leads, and "https://" is no part of that
+  if (place && text.includes(place)) return { icon: 'sign-link', title: text.replace(/^https:\/\/(?:www\.)?/, '') };
   const title = text.charAt(0).toUpperCase() + text.slice(1);
   return place ? { icon: 'sign-link', title, text: place } : { icon: 'sign-next', title };
 }

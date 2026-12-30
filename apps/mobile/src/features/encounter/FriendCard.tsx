@@ -32,8 +32,8 @@ export interface FriendCardProps {
   onTalk(): void;
 }
 
-/** So much of the height always belongs to the friend itself and to the button below the card. */
-const REST = 236;
+/** So much of the height always belongs to the friend itself, to its name and to the button below the card. */
+const REST = 268;
 /** A low phone gets smaller letters, so that the question and its button are there at once. */
 const LOW = 700;
 /** The name is sewn over the upper edge of the page. */

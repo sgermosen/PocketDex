@@ -722,7 +722,7 @@ npm does not know these, so they are listed by hand in `tools/licences/by-hand.j
 | Google VR SDK | Google APIs Terms of Service | @reactvision/react-viro | https://github.com/googlevr/gvr-android-sdk |
 | JSON for Modern C++ | MIT | @reactvision/react-viro | https://github.com/nlohmann/json |
 | Minikin | Apache-2.0 | @reactvision/react-viro | https://android.googlesource.com/platform/frameworks/minikin |
-| Open Dynamics Engine | BSD-3-Clause | @reactvision/react-viro | https://ode.org |
+| Open Dynamics Engine | BSD-3-Clause | @reactvision/react-viro | https://www.ode.org |
 | OpenXR loader | Apache-2.0 | @reactvision/react-viro | https://github.com/KhronosGroup/OpenXR-SDK |
 | optional.hpp | BSL-1.0 | @reactvision/react-viro | https://github.com/akrzemi1/Optional |
 | Poly2Tri | BSD-3-Clause | @reactvision/react-viro | https://github.com/jhasse/poly2tri |

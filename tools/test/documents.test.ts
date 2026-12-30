@@ -46,7 +46,7 @@ describe('a link', () => {
 
   it('is only an example in backticks and in a code fence, and {{WEBSITE}} is filled in later', () => {
     expect(inA('`[c](C.md)`, `` `[c](C.md) ``, `over\ntwo [c](C.md)`, [web]({{WEBSITE}}/privacy)')).toEqual([]);
-    expect(inA('1. A list\n\n   ```md\n   [c](C.md)\n   ```\n~~~\n[c](C.md)\n~~~')).toEqual([]);
+    expect(inA('1. A list\n\n   ```md\n   One\n\n   [c](C.md)\n   ```\n~~~\n[c](C.md)\n~~~')).toEqual([]);
     expect(inA('````md\n```\n[c](C.md)\n```\n````\n[c](C.md)')).toEqual([
       'docs/A.md:6 the link to "C.md" leads nowhere',
     ]);
@@ -85,12 +85,12 @@ describe('a command', () => {
   it('needs a script of the root, or of the package that it names', () => {
     expect(inA('`npm run check`, `npm run dev:app -- --port 1`. Or npm run check, then `npm run\ncheck`.')).toEqual([]);
     expect(inA('`{ "all": "npm run check" }` (npm run check)')).toEqual([]);
-    expect(inA('`npm run cli -w @game/server -- keys`, `npm run -s --workspace=apps/server cli`')).toEqual([]);
+    expect(inA('`npm run check -- -w 2 && npm run cli -w @game/server`, `npm run -s -w apps/server cli`')).toEqual([]);
     expect(inA('Text\n`npm run simulat && npm run check`')).toEqual(['docs/A.md:2 there is no script "simulat"']);
-    expect(inA('`npm run cli`, `npm run check -w @game/server`, `npm run cli -w @game/serve`')).toEqual([
+    expect(inA('`npm run cli`, `npm run check -w @game/server`,\n`npm run --workspace=apps/serve cli`')).toEqual([
       'docs/A.md:1 there is no script "cli"',
       'docs/A.md:1 there is no script "check" in @game/server',
-      'docs/A.md:1 there is no package "@game/serve"',
+      'docs/A.md:2 there is no package "apps/serve"',
     ]);
   });
 

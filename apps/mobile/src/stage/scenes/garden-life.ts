@@ -15,6 +15,8 @@ export interface Dweller {
   sleepy: boolean;
   /** Metres per second. */
   pace: number;
+  /** From its middle to its elbow. */
+  wide: number;
 }
 export type Idea = { uid: string } & (
   | { do: 'walk'; to: Pose2 }
@@ -82,19 +84,14 @@ export function createLife(dice: () => number, garden: () => Garden) {
 
   /** Seconds until it is there, or null when somebody is in the way. */
   function walk(who: Somebody, to: Pose2): number | null {
-    const others = all.filter((other) => other !== who);
+    const { wide } = who;
+    const others = all.filter((other) => other !== who).map((other) => ({ ...other.at, wide: other.wide }));
     const legs = walkers().flatMap((other) => (other === who ? [] : other.legs));
-    const way = wayTo(
-      who.at,
-      to,
-      garden(),
-      others.map(({ at }) => at),
-      legs,
-    );
+    const way = wayTo({ ...who.at, wide }, to, garden(), others, legs);
     if (!way) return null;
     let long = 0;
     let from = who.at;
-    who.legs = way.map((stop, i): Leg => [i ? way[i - 1]! : who.at, stop]);
+    who.legs = way.map((stop, i): Leg => ({ from: i ? way[i - 1]! : who.at, to: stop, wide }));
     if (garden().pots.some((pot) => away(pot, from) < IN_THE_POT)) plan(0.2, who.uid, { do: 'hop' });
     for (const [i, stop] of way.entries()) {
       const last = i === way.length - 1;

@@ -590,7 +590,7 @@
       "name": "Open Dynamics Engine",
       "licence": "BSD-3-Clause",
       "notice": "notices/ode.txt",
-      "address": "https://ode.org"
+      "address": "https://www.ode.org"
     },
     {
       "name": "OpenXR loader",

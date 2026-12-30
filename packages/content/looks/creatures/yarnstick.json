@@ -130,7 +130,7 @@
       ]
     },
     {
-      "id": "footR", "bone": "root", "at": [0.14, 0.47, 0.1], "mirror": true,
+      "id": "foot", "bone": "root", "at": [0.14, 0.47, 0.1], "mirror": true,
       "parts": [
         { "shape": "tube", "path": [[0, 0.18, -0.06], [0, 0.05, -0.05]], "r": 0.05, "c": "b", "mat": "knit", "nv": 2 },
         {

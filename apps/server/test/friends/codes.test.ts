@@ -91,8 +91,12 @@ describe('limits', () => {
     try {
       const { parent, kid } = await family(strict);
       const friend = await codeOf(await strict.parent());
+      const paused = await strict.parent();
+      const rests = await codeOf(paused);
+      await strict.db.query('UPDATE players SET suspended = TRUE WHERE id = $1', [paused.id]);
       const guess = (p: Phone, code = 'BCDFGHJK') => p.call('POST /v1/friends', { body: { code } });
-      for (let i = 0; i < 10; i++) expect(await guess(kid)).toMatchObject({ error: 'code' });
+      // the code of somebody who is paused counts like one of nobody, or counting would tell them apart
+      for (let i = 0; i < 10; i++) expect(await guess(kid, i % 2 ? rests : undefined)).toMatchObject({ error: 'code' });
       const stopped = await guess(kid, friend);
       expect(stopped).toMatchObject({ status: 429, error: 'slowDown' });
       expect(Number(stopped.headers['retry-after'])).toBeGreaterThan(3_000);
@@ -206,7 +210,7 @@ describe('limits', () => {
 });
 
 describe('a crowd that asks', () => {
-  it('and waits for its own grown-ups hides nobody', async () => {
+  it('hides nobody', async () => {
     const { kid } = await family(world);
     const people = await crowd(world, 2 * BALANCE.limits.friendsMax);
     await world.db.query(
@@ -221,6 +225,10 @@ describe('a crowd that asks', () => {
     expect((await kid.ok('GET /v1/friends')).filter((f) => !f.family)).toMatchObject([
       { playerId: friend.id, status: 'incoming' },
     ]);
+    // and when all of them have their yes, whoever is wanted here still comes first
+    await world.db.query('UPDATE friendships SET a_ok_at = a_said_at, b_ok_at = b_said_at WHERE created_at = 1');
+    await accept(kid, friend);
+    expect(await seenBy(kid, friend)).toBe('waitingParent');
   });
 });
 
