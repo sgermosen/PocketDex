@@ -186,7 +186,7 @@ test('2 · the globe', async ({ game }) => {
   // it has come a long way, and a new part of the town is drawn. The camera takes its time
   await everything(game, 9);
   // it looks at the one on the left. A little to the right, and nobody is cut in half at the edge
-  await pull(game, width > height ? -40 : -20, 0, 0.42);
+  await pull(game, 36, 0, 0.42);
   await everything(game, 0.5);
   // "An invented town, not a real map" is for people who test, and it speaks only English
   await game.page.getByText(map.attribution).evaluateAll((notes) => {
