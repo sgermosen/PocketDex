@@ -216,3 +216,7 @@ It has to be in before anybody can buy. Tried here on both databases, with a tes
      const save = copy(guest().state);
      const [friend] = Object.values(save.creatures);
 ```
+
+**Seen from outside** (2026-12-30-a, 08:08 UTC, review of the rules), two small things in your files:
+1. `services/import.ts`, *written by a newer version of the app*: that means *not yet*, and the app takes `importRefused` for *never*. An answer that is not in the app's `NO_IMPORT` (`state/game/replies.ts`), for example 503, lets it try again. The game itself is no longer lost, the phone keeps it since today
+2. `packages/core/src/rules/family-quest.ts`: `familyQuest` is `pool[number % pool.length]`, so after a new family quest an older app shows another one than the server. Send the id together with the number

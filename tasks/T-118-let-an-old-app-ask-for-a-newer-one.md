@@ -64,3 +64,6 @@ Nobody is thrown out of a walk: a child in the park cannot install anything. Gue
 - [ ] e2e with `g.stores.game.setState`: notice at the title, not during an outing; the row in the grown-ups' room; a guest child sees nothing but the notice. Pictures looked at in both languages
 - [ ] Rename a field of a command by hand: the test of step 7 turns red. Undo it
 - [ ] `npm run check` is green
+
+**Seen from outside** (2026-12-30-a, 08:08 UTC, review of the rules). An older app and a newer server meet somebody else less often since today: everybody on a list of the content has own dice (`Rng.order`, `Rng.choose`), so one resting creature changes 5 % of the meetings and no longer 43 %. What is left: with other content on the server, 26 of 32 friends of a walk
+without network arrive (a rarer creature) or 29 of 32 (a resting one). `purify.start` can carry the species that the phone showed, and the server lets it come when it could come there. And `npm run content:check -- --freeze` writes down the ids of a release (`packages/content/src/released-ids.json`), so that nobody renames one.
