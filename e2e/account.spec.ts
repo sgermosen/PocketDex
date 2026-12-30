@@ -115,7 +115,10 @@ test('registering asks one thing after the other and says first what is stored',
   await expect(at(game, 'account-create')).toBeEnabled();
 
   // "back" goes page by page, forgets nothing, and leaves at the end
-  for (let i = 0; i < 3; i++) await game.do((g) => g.nav.back());
+  // quicker than the pages are drawn: every touch is one page
+  await game.do((g) => {
+    for (let i = 0; i < 3; i++) g.nav.back();
+  });
   await isSeen(game, 'What we store');
   await game.do((g) => g.nav.back());
   await isSeen(game, 'A family account?');
