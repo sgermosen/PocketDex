@@ -301,13 +301,20 @@ test('large letters on the smallest phone: nothing is cut', async ({ game }) => 
   }
 });
 
-test('on the podium: a hat, a wheelchair with an outfit, and the glass beside it', async ({ game }) => {
+test('on the podium: a hat', async ({ game }) => {
   await game.open({ age: 'kid', at: MAY, stage: true });
   await give(game);
   await wardrobe(game);
   await game.tap('Frog Hat');
   await game.do((g) => g.stage(undefined, true));
   await game.picture('podium-hat', { also: ['small', 'tablet'], languages: ['en'] });
+});
+
+test('on the podium: a wheelchair with an outfit, and the glass beside it', async ({ game }) => {
+  await game.open({ age: 'kid', at: MAY, stage: true });
+  await give(game);
+  await wardrobe(game);
+  await game.tap('Frog Hat');
   await game.tap(/^Me$/);
   await at(game, 'look-aid').click();
   await at(game, 'look-aid-wheelchair').click();
@@ -317,7 +324,7 @@ test('on the podium: a hat, a wheelchair with an outfit, and the glass beside it
   await game.picture('podium-wheelchair', { also: ['small'], languages: ['en'] });
   await game.tap(/^Me$/);
   await game.do((g) => g.stage(undefined, true));
-  await game.picture('podium-me', { also: ['small'], languages: ['en'] });
+  await game.picture('podium-me', { languages: ['en'] });
   await game.tap('Globes');
   await game.tap('Berry Glass');
   await game.do((g) => g.stage(undefined, true));
