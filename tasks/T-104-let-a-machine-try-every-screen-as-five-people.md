@@ -121,12 +121,12 @@ a list that forgets its place, a big button that hangs out of the screen, a torn
 - a light that flickers five times a second looks the same after exactly two seconds. Now ten pictures at uneven distances. Five were too few: one of two calm tests missed it
 - no visited page had a field to write in. `more` in `everybody.ts` opens further pages of a screen: signing in, reading and checking a code, a new child, the text for grown-ups
 - "Yes" of the next question was the same button for the quick finger, and "?" was a name for the ears (`hearing.ts`, with its own test)
-- whether all this still works is proven by the test *it says no*, which spoils two real pages in eleven ways
+- whether all this still works is proven by the test *it says no*, which spoils two real pages in nine ways
 
 What the stricter machine and the eyes found in the game, all repaired: two pictures called "?" before the title of a postcard, a choice of guests that did not say what it is about, the album that did not say its name; with the largest letters the pockets of the bag, the treats and Wick's sentence at the handshake had no room;
 without colours nobody saw which place on the shelf is chosen (a light edge now); a card that opens long after a fold no longer pulls the list back (`same-place.ts`).
 
-It takes longer than the six minutes of the plan: about thirty minutes one after the other, three to eight on each of the machines that share them. The small rest in the kit is [T-294](T-294-keep-hyphenated-words-together-and-give-the-gate-room.md).
+It takes longer than the six minutes of the plan: about thirty-five minutes one after the other, three to eight on each of the machines that share them. The small rest in the kit is [T-294](T-294-keep-hyphenated-words-together-and-give-the-gate-room.md).
 
 **Seen from outside and repaired** (10:35 UTC)
 - *With large letters no switch moves below its words on a real phone* (T-099): `end` in `Row.tsx` has its `flexShrink: 1`, both lines in the two lists `WAITS` are gone
