@@ -46,7 +46,7 @@ export interface ScanWindowProps {
 /** As wide as this, on a tablet half of the screen. */
 const SIDE = 320;
 /** Never more than this share of the height, and less with large letters: a sentence and the other way in stand below it, and both are read without scrolling. */
-const share = (height: number): number => (height < 640 ? 0.38 : 0.45);
+const share = (height: number): number => (height < 640 ? 0.35 : 0.45);
 const FOR_LETTERS = 160;
 /** Nobody can aim through a smaller one. */
 const LEAST = 144;

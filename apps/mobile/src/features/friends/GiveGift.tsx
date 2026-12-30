@@ -29,7 +29,7 @@ import {
   useText,
   Words,
 } from '../../ui/index.ts';
-import { isLarge } from './friends.ts';
+import { isLarge, isLow } from './friends.ts';
 import type { Given } from './gifts.ts';
 import { giveTo, hadEnough, limitPerDay, NOTHING_GIVEN } from './gifts.ts';
 import { OpenBox } from './OpenBox.tsx';
@@ -211,6 +211,8 @@ function Pages({
   const size = Math.round(
     isLarge(width) ? Math.min(240, height * 0.21) : Math.max(72, Math.min(170, height * 0.28 - 87)),
   );
+  // while nothing looks out of the box it moves up and leaves more room for the faces. On a low phone the last row of pictures needs a little of it
+  const up = leaf === 'whom' && !emote ? size * 0.36 : isLow(height) ? SPACE.small : 0;
   const said = enough && leaf === 'whom' ? t('gifts.enough', { count: limitPerDay }) : note;
   return (
     <>
@@ -247,8 +249,8 @@ function Pages({
           </>
         }
       >
-        {/* while nothing looks out of the box it moves up and leaves more room for the faces. The ear hears what is chosen from the faces and pictures */}
-        <View style={[styles.packed, leaf === 'whom' && !emote && { marginTop: -size * 0.36 }]} aria-hidden>
+        {/* the ear hears what is chosen from the faces and pictures */}
+        <View style={[styles.packed, { marginTop: -up }]} aria-hidden>
           <OpenBox
             colour={own.color}
             to={person?.avatar ?? null}
