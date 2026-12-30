@@ -6,7 +6,7 @@ import type { GameControls } from '../apps/mobile/src/debug/controls.ts';
 import { LEGAL } from '../apps/mobile/src/generated/legal.ts';
 import { addKid, inRealTime, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
-import { expect, test } from './support/game.ts';
+import { expect, SIZES, test } from './support/game.ts';
 import { makeFriends } from './support/journey.ts';
 
 const at = (game: Game, id: string): Locator => game.page.getByTestId(id).filter({ visible: true });
@@ -245,7 +245,23 @@ test('somebody types the code, and the game of this phone comes along', async ({
   await isSeen(kid, 'Or type the letters');
   await kid.picture('read-locked', { also: ['small'] });
 
+  // on the smallest phones the field lies below the window of the camera: a button leads there
   const field = at(kid, 'pairing-typed');
+  const { width, height } = kid.page.viewportSize()!;
+  await kid.page.setViewportSize(SIZES.small);
+  await touch(kid, 'pairing-type');
+  await expect(field).toBeFocused();
+  const keys = 216;
+  await kid.do((g, points) => g.keyboard(points), keys);
+  await expect(at(kid, 'pairing-type')).toHaveCount(0);
+  const lowerEdge = async (): Promise<number> => {
+    const box = (await field.boundingBox())!;
+    return box.y + box.height;
+  };
+  await expect.poll(lowerEdge).toBeLessThanOrEqual(SIZES.small.height - keys);
+  await kid.do((g) => g.keyboard(0));
+  await kid.page.setViewportSize({ width, height });
+
   await field.fill('BC0');
   await isSeen(kid, 'There is no 0 in our codes.');
   await kid.picture('read-stray', { also: ['small'] });

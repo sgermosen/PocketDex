@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native';
 import { codeFromLink, familyCode } from '../../nav/index.ts';
 import { ScanWindow } from '../../services/scanner/index.ts';
-import { feel, SPACE, TextField, useText } from '../../ui/index.ts';
+import type { TextFieldHandle } from '../../ui/index.ts';
+import { Button, feel, SPACE, TextField, useKeyboard, useText } from '../../ui/index.ts';
 import { strayLetter } from './pairing.ts';
 import { Leaf, useRoomFor, wayToPhones } from './parts.tsx';
 
@@ -23,6 +24,8 @@ export function ReadCode({ again = false, back, onCode, children }: ReadCodeProp
   const [typed, setTyped] = useState('');
   /** The camera has read something else: a code of a friend, or the one on a box of cereals. */
   const [strange, setStrange] = useState(false);
+  const field = useRef<TextFieldHandle>(null);
+  const typing = useKeyboard() > 0;
   const stray = strayLetter(typed);
   const hint = strange
     ? t('pairing.join.different', { phones: t('parents.door.phones.title') })
@@ -54,14 +57,28 @@ export function ReadCode({ again = false, back, onCode, children }: ReadCodeProp
       title={t('pairing.join.title')}
       back={back}
       top={!high}
-      // on the smallest phone one sentence says both, so that the second way in is still on the screen
+      // on the smallest phones one sentence says both, so that the window has room
       heading={low ? undefined : t('pairing.join.look')}
       text={again ? t('pairing.join.again', way) : t(low ? 'pairing.join.whereInShort' : 'pairing.join.where', way)}
+      footer={
+        // there the field lies below the edge, and whoever has no camera would not know that it works without
+        low && !typing ? (
+          <Button
+            label={t('pairing.join.type')}
+            icon="sign-edit"
+            kind="secondary"
+            wide
+            onPress={() => field.current?.focus()}
+            testID="pairing-type"
+          />
+        ) : undefined
+      }
       testID="pairing-read"
     >
       <ScanWindow hint={hint} onCode={scanned} />
       <View style={styles.type}>
         <TextField
+          ref={field}
           label={t('pairing.join.type')}
           icon="sign-code"
           value={typed}

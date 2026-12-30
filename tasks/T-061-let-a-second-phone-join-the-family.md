@@ -91,7 +91,8 @@ the small screen, and because the test looked for a friend under its old id (the
 - **As long as nobody is at the table, both phones show the same two cards** (`Answers.tsx`): a child, a grown-up. Whoever has seen them on the first phone knows them on the second one. With children at the table, their own pictures are the answers, and
   *Add a child* and *Invite another grown-up* become two rows below them.
 - **Pages with little on them stand in the middle.** Only what grows while people look at it begins at the top: the code, and the window of the camera. On a tablet pictures, cards and letters are larger, because it lies on the table and not in a hand.
-- **The smallest phones get one sentence instead of a title and a sentence** on the page that reads the code: otherwise the field for the letters is out of sight, and whoever has no camera does not know that there is another way.
+- **On the smallest phones a button at the lower edge leads to the field for the letters** (`ReadCode.tsx`). Text and window of the camera fill the whole screen there, so nobody without a camera would know that it works by hand, too. Title and sentence
+  are one there, and the button goes as soon as the keyboard is open.
 - **While an answer is on its way, "back" does nothing**: whoever went away would never hear whether the child sits at the table. On *Who do you want to be?* there is no way back at all: the phone has joined already.
 
 **The very next step:** `npm run look -- pairing`, look at all pictures again, then the documents once more against what was seen.

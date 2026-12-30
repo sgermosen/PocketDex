@@ -70,6 +70,7 @@ enough for everybody, one touch is enough for the own phone, and a map that some
 - `state/device.ts`: `show(globe, packs)` instead of `maps.emit(globe, packs)`. It remembers what can be seen, so that a slow network never puts the meadow over streets.
 - **Production reads files from now on** (`ATLAS_PROVIDER=files`): the squares of a country are made beforehand with `game maps`, and a corrected map comes with the next run, every half year. So your command is the only quick way. In `infra/README.md`, "A wrong or dangerous place on the map", I change only how the corrected map gets to the server. The beginning of the section is yours.
 - An empty square (the open sea, or a region that the map service did not know) counts as fresh for one day at the server, so with your step 5 a family gets its streets a day later without doing anything. Please keep asking for empty squares, too.
+- `SAFETY_CONCEPT.md`, decision 7, still says *"The map itself is repaired within days."* With files that is no longer so by itself: *"The map itself is repaired with its next run, at the latest after half a year, and where it matters by hand within days"* ([how](../infra/README.md#a-wrong-or-dangerous-place-on-the-map)).
 
 ## Where it stands
 Everything of steps 1 to 8 is built: the command, the circles in the map, asking once a day, "Is a place here not safe?" in the sheet of the ways, the documents. Checklist 9.5 was played, see the page 2026-12-30-a of the journal.

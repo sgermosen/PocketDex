@@ -4,6 +4,8 @@
  */
 import type { AtlasPack, LatLng, RoadClass, Vec2 } from '@game/core';
 import { project } from '@game/core';
+import type { Mark } from './marks.ts';
+import { marksOf } from './marks.ts';
 
 const CELL_M = 1_000;
 
@@ -32,6 +34,8 @@ export interface CutSquare {
   water: Area;
   houses: Bunch[];
   roads: Record<RoadClass, Bunch[]>;
+  /** Places that everybody knows, in metres from the origin. */
+  marks: Mark[];
 }
 
 const nowhere = (): Box => ({
@@ -94,7 +98,7 @@ function cutInto(cells: Cells, p: readonly number[]): void {
   if (part.length > 2) cells.add((cellX + 0.5) * CELL_M, (cellY + 0.5) * CELL_M, part);
 }
 
-export function cut({ id, origin, attribution, roads, parks, water, buildings }: AtlasPack): CutSquare {
+export function cut({ id, origin, attribution, roads, parks, water, buildings, spots }: AtlasPack): CutSquare {
   const houses = new Cells();
   for (const { p } of buildings) if (p.length >= 6) houses.add(p[0]!, p[1]!, p);
   const ways = { major: new Cells(), street: new Cells(), path: new Cells() };
@@ -108,6 +112,7 @@ export function cut({ id, origin, attribution, roads, parks, water, buildings }:
     water: areaOf(water.filter((p) => p.length >= 6)),
     houses: houses.all(),
     roads: { major: ways.major.all(), street: ways.street.all(), path: ways.path.all() },
+    marks: marksOf(spots),
   };
 }
 

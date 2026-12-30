@@ -7,6 +7,8 @@ import type { SkCanvas, SkImage, SkPaint, SkPath } from '@shopify/react-native-s
 import { PaintStyle, Skia, StrokeCap, StrokeJoin } from '@shopify/react-native-skia';
 import type { Area, Box, Bunch, CutSquare } from './cells.ts';
 import { lying } from './cells.ts';
+import type { Mark, MarkKind } from './marks.ts';
+import { APART, MARK_R, MARKS, withRoom } from './marks.ts';
 import type { Frame } from './placing.ts';
 
 /** Felt and paper. Quiet, but dark enough for the white streets: somebody looks for the own one here, perhaps without glasses. */
@@ -62,7 +64,7 @@ const meets = (a: Box, b: Box): boolean =>
 
 export function createPainter() {
   /** Made when they are seen for the first time: nobody ever looks at most of them. */
-  const paths = new Map<Bunch, SkPath>();
+  const paths = new Map<Bunch | MarkKind, SkPath>();
 
   function pathOf(bunch: Bunch, closed: boolean): SkPath {
     const known = paths.get(bunch);
@@ -77,6 +79,27 @@ export function createPainter() {
     builder.dispose();
     paths.set(bunch, path);
     return path;
+  }
+
+  /** Drawn in points, with y down: the same size on every map. */
+  function drawMarks(canvas: SkCanvas, marks: readonly Mark[]): void {
+    const [white, sign] = [fill('#ffffff'), line('#ffffff', 1.5)];
+    for (const { k, x, y } of withRoom(marks)) {
+      const { colour, sign: lines } = MARKS[k];
+      const face = fill(colour);
+      canvas.drawCircle(x, y, MARK_R + 1.5, white);
+      canvas.drawCircle(x, y, MARK_R, face);
+      face.dispose();
+      const path = paths.get(k) ?? Skia.Path.MakeFromSVGString(lines);
+      if (!path) continue;
+      paths.set(k, path);
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.drawPath(path, sign);
+      canvas.restore();
+    }
+    white.dispose();
+    sign.dispose();
   }
 
   /** Stops after every piece: whoever walks through it decides when it goes on. */
@@ -144,6 +167,19 @@ export function createPainter() {
       yield* layer(({ houses }) => houses, fill(COLOURS.house), true);
     }
     canvas.restore();
+
+    const inPoints = placed.flatMap(({ square: { marks }, at }) =>
+      marks.map(({ k, x, y }) => ({
+        k,
+        x: width / 2 + (at.x + x * at.stretch - middle.x) * scale,
+        y: height / 2 - (at.y + y - middle.y) * scale,
+      })),
+    );
+    // also those just beyond the edge: otherwise one of two neighbours would come and go with every movement
+    drawMarks(
+      canvas,
+      inPoints.filter(({ x, y }) => x > -APART && y > -APART && x < width + APART && y < height + APART),
+    );
   }
 
   let newest = 0;

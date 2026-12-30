@@ -329,7 +329,8 @@ const room = useRealRoom({ mode: 'encounter', creature, mist }); // or { mode: '
 - `enter()` belongs behind a touch, never into an effect. It asks everything that has to be asked, in its order, and the safety sentences every time. `false` = somebody said no: do nothing, the hook has said what there is to say.
 - It closes by itself when the screen goes or lies below another one, when `mode` is `null`, when the app goes to the background, and when somebody walks or drives.
 - A new `mist`, `clip` or friend changes the picture, the camera stays open. The cues are the same as in the scene; `shake` does nothing there. Taps on friends arrive in `stage.onTap`, a tap on the floor calls them over.
-- The scanner needs the same camera: never both. To see it: `__game.room({ support: 'full' })`, then `__game.nav.push('gallery', { page: 'room' })`. A debug build of a phone has *Real room* in the menu that comes when it is shaken.
+- The scanner needs the same camera: never both. To see it: `__game.room({ support: 'full' })`, then `__game.nav.push('gallery', { page: 'room' })`. On a phone, a debug build has *Real room*
+  and *Gallery* in the menu that comes when it is shaken ([the app on a real phone](../../apps/mobile/README.md)).
 
 ## 9. The toy box
 
