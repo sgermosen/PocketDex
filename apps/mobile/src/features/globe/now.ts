@@ -38,7 +38,7 @@ export function isBatterySleepy(before: boolean, state: BatteryState): boolean {
   return !state.charging && state.level < (before ? batteryRested : batterySleepy);
 }
 
-/** The account does not know this phone any more, and it has never said who comes today: nobody will, until somebody ties the thread again. */
+/** The account does not know this phone any more and has never said who comes today. Only somebody who follows the walkers is out there then. */
 export const isCutOff = (expired: boolean, seeds: PlayerState['seeds'], today: string): boolean =>
   expired && seeds[today] === undefined;
 
