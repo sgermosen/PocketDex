@@ -15,7 +15,8 @@ export const t = {
     'It gives you the one-time code for signing in. Do you have a new phone? Then link it here before you give the old one away.',
   appButton: 'Link another phone',
   appTitle: 'Link another phone',
-  appHint: 'The old app keeps working until you have entered a code of the new one.',
+  appHint:
+    'The old app keeps working until you have entered a code of the new one. Then you are signed out on all other computers.',
   codesTitle: 'New recovery codes',
   codesText: 'The old codes no longer work. These are shown only this one time.',
   codesDone: 'Done',

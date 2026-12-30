@@ -84,6 +84,7 @@ export const pairing = {
     hint: 'Ponlo frente al dibujo con el código',
     different: 'Este dibujo es otro. Busca el que está en “{phones}”.',
     type: 'O escribe las letras',
+    letters: 'Las ocho letras debajo del dibujo',
     stray: 'En nuestros códigos no hay {letter}. Mira otra vez.',
     have: 'Ya tengo una cuenta',
 

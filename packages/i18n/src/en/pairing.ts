@@ -96,6 +96,8 @@ export const pairing = {
     hint: 'Hold it in front of the picture with the code',
     different: 'This is a different picture. Look for the one under “{phones}”.',
     type: 'Or type the letters',
+    /** The field on a page of its own, where nothing else explains it. */
+    letters: 'The eight letters below the picture',
     stray: 'There is no {letter} in our codes. Have another look.',
     have: 'I have an account already',
 

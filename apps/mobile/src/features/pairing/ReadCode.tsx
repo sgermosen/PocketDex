@@ -55,18 +55,18 @@ export function ReadCode({ again = false, back, byHand, onByHand, onCode, childr
     onCode(code);
   };
 
-  const onlyTypes = low && byHand;
+  const only = low ? (byHand ? 'hand' : 'camera') : null;
+  // beside the window of the camera one sentence says both, so that the window has room
+  const where = only === 'camera' ? 'pairing.join.whereInShort' : 'pairing.join.where';
   return (
     <Leaf
       title={t('pairing.join.title')}
-      back={onlyTypes ? () => onByHand(false) : back}
-      top={!high}
-      icon={onlyTypes ? 'phone-pair' : undefined}
-      // on the smallest phones one sentence says both, so that the window has room
-      heading={low ? undefined : t('pairing.join.look')}
-      text={again ? t('pairing.join.again', way) : t(low ? 'pairing.join.whereInShort' : 'pairing.join.where', way)}
+      back={only === 'hand' ? () => onByHand(false) : back}
+      top={!high && only !== 'hand'}
+      heading={only === 'camera' ? undefined : t('pairing.join.look')}
+      text={t(again && only !== 'hand' ? 'pairing.join.again' : where, way)}
       footer={
-        low && !byHand ? (
+        only === 'camera' ? (
           <Button
             label={t('pairing.join.type')}
             icon="sign-edit"
@@ -79,18 +79,18 @@ export function ReadCode({ again = false, back, byHand, onByHand, onCode, childr
       }
       testID="pairing-read"
     >
-      {onlyTypes ? null : <ScanWindow hint={hint} onCode={scanned} />}
-      {low && !byHand ? null : (
+      {only === 'hand' ? null : <ScanWindow hint={hint} onCode={scanned} />}
+      {only === 'camera' ? null : (
         <View style={styles.type}>
           <TextField
-            label={t('pairing.join.type')}
+            label={t(only === 'hand' ? 'pairing.join.letters' : 'pairing.join.type')}
             icon="sign-code"
             value={typed}
             onChangeText={write}
             problem={stray ? t('pairing.join.stray', { letter: stray }) : undefined}
             autoCapitalize="characters"
             autoComplete="off"
-            autoFocus={onlyTypes}
+            autoFocus={only === 'hand'}
             // the only keyboard of Android that offers no words
             keyboardType={Platform.OS === 'android' ? 'visible-password' : 'default'}
             maxLength={LONGEST}
