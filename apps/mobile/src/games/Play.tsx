@@ -15,8 +15,10 @@ import { useGame } from '../state/index.ts';
 import { Button, READING_WIDTH, SPACE, Speaker, TOUCH, useSize, useText, useTheme } from '../ui/index.ts';
 import { useClock } from './clock.ts';
 import type { Model, Timed } from './models/model.ts';
+import { playsBig } from './models/model.ts';
 import { FRAME } from './numbers.ts';
 import { nudge } from './parts/nudge.ts';
+import { readerIsOn } from './parts/reader.ts';
 import type { Box, Room } from './room.ts';
 import { clamp, roomOf } from './room.ts';
 import type { Round } from './round.ts';
@@ -75,7 +77,7 @@ export function Play<State extends Timed, Input>({
       model,
       spec,
       rng: new Rng(seed ?? hash32(creature, services.clock.now())),
-      big: bigButtons || little || (calm && model.calmIsBig === true),
+      big: playsBig(model, { bigButtons, little, calm, reader: readerIsOn() }),
     }),
   );
   const { room, view } = useRoomOfGame();
