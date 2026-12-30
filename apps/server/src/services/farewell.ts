@@ -12,7 +12,7 @@ import type { Accounts } from './accounts.ts';
 import type { Base } from './base.ts';
 import type { Families } from './families.ts';
 import type { FamilyNews } from './family-news.ts';
-import { goneMail, inactivityMail, leavingMail } from './letters.ts';
+import { goneMail, inactivityMail, leavingMail, readerOf } from './letters.ts';
 import type { Notices } from './notices.ts';
 import type { Outbox } from './outbox.ts';
 import type { PlayerSession, Sessions } from './sessions.ts';
@@ -74,7 +74,7 @@ export class Farewell {
       const account = await this.accounts.account(t, session.playerId);
       if (account.deleteAfter !== null) return { deleteAfter: account.deleteAfter };
       const deleteAfter = this.base.clock.now() + GRACE_MS;
-      const reader = { to: account.email, locale: account.locale };
+      const reader = readerOf(account);
       const { staying } = await this.others(t, session.familyId, session.playerId);
       await this.outbox.add(t, staying ? leavingMail(reader, { deleteAfter }) : deletionMail(reader, { deleteAfter }));
       await t.query('UPDATE accounts SET delete_after = $2 WHERE player_id = $1', [session.playerId, deleteAfter]);
@@ -92,17 +92,22 @@ export class Farewell {
       if (account.delete_after === null) return;
       await t.query('UPDATE accounts SET delete_after = NULL WHERE player_id = $1', [session.playerId]);
       // the days of an address that nobody has confirmed may be over by now: they begin again, with a link that works
-      if (this.mustConfirm) await this.accounts.askAgain(t, session.playerId);
+      if (this.mustConfirm) await this.accounts.renewLink(t, session.playerId);
     });
   }
 
   /**
-   * Grown-ups of the family besides this one: all of them, and those who will still be there. Somebody whose address is
-   * not confirmed may be forgotten before this one leaves, so nobody can count on them.
+   * Grown-ups of the family besides this one: all of them, who has not asked to leave, and who will still be there.
+   * Somebody whose address is not confirmed may be forgotten before this one leaves, so nobody can count on them.
    */
-  private async others(t: Queryable, familyId: string, playerId: string): Promise<{ all: number; staying: number }> {
-    const [row] = await t.query<{ all: number; staying: number }>(
+  private async others(
+    t: Queryable,
+    familyId: string,
+    playerId: string,
+  ): Promise<{ all: number; here: number; staying: number }> {
+    const [row] = await t.query<{ all: number; here: number; staying: number }>(
       `SELECT count(*) AS "all",
+              count(*) FILTER (WHERE a.delete_after IS NULL) AS here,
               count(*) FILTER (WHERE a.delete_after IS NULL AND (a.verified_at IS NOT NULL OR NOT $3)) AS staying
        FROM accounts a JOIN players p ON p.id = a.player_id WHERE p.family_id = $1 AND p.id <> $2`,
       [familyId, playerId, this.mustConfirm],
@@ -168,11 +173,15 @@ export class Farewell {
     return `${families} families and ${members} single accounts forgotten, nobody had confirmed their address`;
   }
 
-  /** Erases the accounts for which `over` is true, each in a transaction of its own. The rest waits for the next run. */
+  /**
+   * Erases the accounts for which `over` is true, each in a transaction of its own. The rest waits for the next run.
+   * Who asked first goes first: when two leave together, the second one was told that the family goes along.
+   */
   private async eraseAll(over: string, time: number): Promise<{ families: number; members: number }> {
     const { db } = this.base;
     const found = await db.query<{ player_id: string; family_id: string }>(
-      `SELECT a.player_id, p.family_id FROM accounts a JOIN players p ON p.id = a.player_id WHERE ${over} LIMIT ${MOST_AT_ONCE}`,
+      `SELECT a.player_id, p.family_id FROM accounts a JOIN players p ON p.id = a.player_id
+       WHERE ${over} ORDER BY a.delete_after LIMIT ${MOST_AT_ONCE}`,
       [time],
     );
     const erased = { families: 0, members: 0 };
@@ -199,15 +208,16 @@ export class Farewell {
     );
     if (!account) return null;
     // Whoever asked for it hears when it is done. infra/backup/forget.sql marks with 0 who had left before a restore
-    const reader = account.delete_after ? await this.accounts.account(t, playerId) : null;
-    const last = (await this.others(t, familyId, playerId)).all === 0;
+    const reader = account.delete_after ? readerOf(await this.accounts.account(t, playerId)) : null;
+    const { all, here } = await this.others(t, familyId, playerId);
+    const last = all === 0;
     if (last) await this.eraseFamily(t, familyId);
     else {
       await this.erasePlayer(t, playerId);
       await this.notices.send(t, { topic: 'family', family: familyId });
       t.afterCommit(() => this.familyNews.look(familyId));
     }
-    if (reader) await this.outbox.add(t, goneMail({ to: reader.email, locale: reader.locale }, { family: last }));
+    if (reader) await this.outbox.add(t, goneMail(reader, { family: last, othersStay: here > 0 }));
     return last ? 'families' : 'members';
   }
 
@@ -232,8 +242,8 @@ export class Farewell {
           [id],
         );
         for (const adult of adults) {
-          const { email, locale } = await this.accounts.account(t, adult.id);
-          await this.outbox.add(t, inactivityMail({ to: email, locale }, { deleteAfter: now + WARNING_DAYS * DAY }));
+          const reader = readerOf(await this.accounts.account(t, adult.id));
+          await this.outbox.add(t, inactivityMail(reader, { deleteAfter: now + WARNING_DAYS * DAY }));
         }
       }),
     );
