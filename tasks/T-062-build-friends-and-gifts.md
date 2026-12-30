@@ -144,3 +144,7 @@ an end (T-104, last remarks). `style={{ lineHeight: 17 }}` on that `<Words>` is 
 Two tests of half the length are better than a larger number: the packing with its pictures, and the opening, which begins with a parcel that the server has already.
 
 **Seen from outside** (2026-12-29-a, 10:53 UTC, from the builder of T-061): `services/scanner/ScanWindow.tsx`, about line 137: when the camera is `unavailable` or `stuck`, the hint for a working one (*hold it above the picture*) still stands below the shut window.
+
+**Seen from outside** (2026-12-30-a, 11:12 UTC, from the look at everything that protects a child), please before you say `done`: **on the phone of a grown-up, a yes to another family is a matter for the question for grown-ups.** A child often has that phone in its hand, and a yes given there is the yes of the grown-up. So `askOnce()` before
+`POST /v1/friends/:id/accept` in `Asking.tsx`, and before the first `POST /v1/friends` in `FindFriend.tsx`, also after a scan, as it is already there for a typed code. On the phone of a child nothing changes, because the grown-up is asked anyway. A no, taking back and ending stay free. One test: without the answer nothing leaves the phone.
+Smaller, in `services/scanner/ScanWindow.tsx`: the button to the settings of the phone (camera refused) asks first when the profile is the one of a child.

@@ -127,9 +127,9 @@ async function atRest(game: Game): Promise<void> {
 }
 /**
  * Pictures from two seconds. Never at the same distance: what comes and goes ten times in two seconds looks the same after two seconds.
- * What is not the same is named by what lies in the middle of the change.
+ * Each look may meet the light half of a flicker by chance, all ten of them do not. What is not the same is named by what lies in the middle of the change.
  */
-const LOOKS_MS = [130, 270, 430, 510, 660];
+const LOOKS_MS = [130, 270, 90, 310, 170, 230, 70, 290, 110, 330];
 async function whatMoves(game: Game, first: Buffer, may: boolean): Promise<string[]> {
   for (const ms of LOOKS_MS) {
     await game.page.waitForTimeout(ms);

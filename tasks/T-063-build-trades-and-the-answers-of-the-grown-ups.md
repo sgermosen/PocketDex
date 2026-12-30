@@ -126,3 +126,9 @@ begun and the grown-up of a child say no; two questions at once, one yes and one
 - The name of a species is always one line: all 368 are one long word, in both languages, and `lines={2}` tears it apart ("Swoonflowe / r"). One line shrinks a little instead.
 - A page without any open table shows the empty one with the own hand below what was before, and a *Not this time* has no message of its own: the list says the same words at the same moment.
 - A question stays in its place until the page is left, answered or not, also when the server has forgotten it meanwhile: otherwise another card slides under a finger that is on its way.
+
+**Seen from outside** (2026-12-30-a, 11:12 UTC, from the look at everything that protects a child), two sentences for the question about a new friend: a careful grown-up reads an invented name there and cannot know who it is, and does not learn what the yes opens.
+- `know`, en: *Only say yes when you know this family. Ask them first: is {other} yours?* es: *Di que sí solo si conoces a esta familia. Pregúntales antes: ¿{other} es de ustedes?*
+- One more line for a friendship, not for a trade, en: *Then both families can also cheer together, live.* es: *Después las dos familias también pueden animar juntas, en vivo.* (T-052 made a yes for one child a yes for the table of both families, on purpose.)
+
+The letter (`apps/server/src/services/approval-texts.ts`) and rule 2 of the community rules get the same words from us.
