@@ -84,10 +84,14 @@ test('chairs, advice, the three toys and the ring', async ({ game }) => {
 });
 
 /** What a finger does next: hug, the special when it glows, otherwise cheer. Until the last card is there. */
-async function playToTheEnd(game: Game, { held = false } = {}): Promise<'won' | 'lost'> {
+async function playToTheEnd(
+  game: Game,
+  { held = false, left }: { held?: boolean; left?: string } = {},
+): Promise<'won' | 'lost' | 'left'> {
   const { page } = game;
   for (let step = 0; step < 400; step++) {
     for (const end of ['won', 'lost'] as const) if (await toy(game, end).count()) return end;
+    if (left && (await game.state()).screen === left) return 'left';
     if (held && (await ring(game).count())) await hitRing(game);
     else if (await toy(game, 'sooner').count()) await page.mouse.click(300, 330);
     else
@@ -251,6 +255,22 @@ test('not tired yet: a friend would love to help, and there is another try', asy
   await game.picture('again', { languages: ['en'] });
   await toy(game, 'start').click();
   await expect(toy(game, 'cheer')).toBeEnabled({ timeout: 10_000 });
+});
+
+test('finished on another phone in the meantime: back to the postcard without a question', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await makeFriends(game, STRONG_TEAM, STRONG);
+  await big(game);
+  await toTheCheerOff(game, 'ch-04');
+  await toy(game, 'start').click();
+  await expect(toy(game, 'cheer')).toBeEnabled({ timeout: 10_000 });
+  await game.do((g) =>
+    g.stores.game.setState(({ player }) => ({ player: { ...player, flags: { ...player.flags, 'match:ch-04': 1 } } })),
+  );
+  await playToTheEnd(game, { left: 'stage' });
+  await game.at('stage');
+  await expect(game.text('Stop cheering?')).toHaveCount(0);
+  expect((await game.state()).player.stats.matchesWon).toBe(0);
 });
 
 test('whoever walks looks at the way: no toys until everybody stands', async ({ game }) => {

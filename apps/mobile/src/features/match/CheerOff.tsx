@@ -1,7 +1,7 @@
 import type { MatchDef, RealmDef, StageDef } from '@game/core';
 import { autoAction, BALANCE, legalActions, suggestTeam } from '@game/core';
 import type { MusicId } from '@game/sound-factory/ids';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { StageCue, StageScene } from '../../contracts/stage.ts';
@@ -62,6 +62,8 @@ export function CheerOff({ realm, def, match }: { realm: RealmDef; def: StageDef
   const now = useRef<Solo | null>(null);
   const [round, setRound] = useState<Round>({ team: [], hearts: [] });
   const [outcome, setOutcome] = useState<Outcome | null>(null);
+  /** The rules did not want it, for example because the same player has finished it on another phone. */
+  const [gone, setGone] = useState(false);
   const [chosen, setChosen] = useState(() => {
     const { player } = useGame.getState();
     return friendsOf(player.team, player, content).map(({ uid }) => uid);
@@ -131,7 +133,7 @@ export function CheerOff({ realm, def, match }: { realm: RealmDef; def: StageDef
     const result = useGame.getState().run(report(step.solo));
     if (!result.ok) {
       refused(t(`common.error.${result.error}`));
-      nav.back();
+      setGone(true);
       return;
     }
     const { player } = useGame.getState();
@@ -148,6 +150,11 @@ export function CheerOff({ realm, def, match }: { realm: RealmDef; def: StageDef
     setOutcome(null);
     reset(NOBODY_YET);
   };
+  // only now: a moment ago the screen would still have asked "Stop cheering?"
+  useEffect(() => {
+    if (gone) nav.back();
+  }, [gone]);
+
   const { low, row } = measuresOf(height);
   const [top, setTop] = useState(0);
   const [end, setEnd] = useState(0);
