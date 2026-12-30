@@ -14,7 +14,7 @@ import type { AuditLog } from './audit.ts';
 import type { Base } from './base.ts';
 import type { Families } from './families.ts';
 import type { PausedWho, Reader, ToldReason } from './letters.ts';
-import { pausedMail, playsAgainMail, readerOf } from './letters.ts';
+import { mayHear, pausedMail, playsAgainMail, readerOf } from './letters.ts';
 import type { Notices } from './notices.ts';
 import type { Outbox } from './outbox.ts';
 import type { PlayerRow, Players } from './players.ts';
@@ -162,9 +162,11 @@ export class Pauses {
         renamed.map(({ id }) => id),
         why,
       ]);
+      const grownUps = rows.filter(({ role }) => role === 'adult').map(({ id }) => id);
+      if (isWorse(why)) await this.p.sessions.endKidsBeside(t, grownUps);
       if (why === 'takenOver') await this.lockOut(t, familyId, rows);
       // with a code a grown-up who is paused could come in once more, as somebody who is not
-      else if (rows.some(({ role }) => role === 'adult')) await this.endCodes(t, familyId);
+      else if (grownUps.length) await this.endCodes(t, familyId);
 
       const told = [...fresh, ...renamed];
       const letters = isTold(why) && told.length ? await this.tell(t, familyId, whole ? null : rows[0]!, why) : 0;
@@ -308,12 +310,15 @@ export class Pauses {
 
   // ---------------------------------------------------------------- letters
 
-  /** To every grown-up of the family with a confirmed address: only there we know that it is one of the family. */
+  /**
+   * To every grown-up of the family with a confirmed address: only there we know that it is one of the family. Never to
+   * somebody who is paused because of a danger, whoever this letter is about.
+   */
   private async write(t: Tx, familyId: string, mail: (reader: Reader, readerId: string) => Mail): Promise<number> {
     const { accounts, outbox } = this.p;
     const readers = await t.query<{ player_id: string }>(
       `SELECT a.player_id FROM accounts a JOIN players p ON p.id = a.player_id
-       WHERE p.family_id = $1 AND a.verified_at IS NOT NULL ORDER BY a.player_id FOR KEY SHARE OF a`,
+       WHERE p.family_id = $1 AND a.verified_at IS NOT NULL AND ${mayHear('p')} ORDER BY a.player_id FOR KEY SHARE OF a`,
       [familyId],
     );
     for (const { player_id } of readers)

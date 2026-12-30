@@ -26,7 +26,7 @@ export interface TurningLeafProps {
  */
 export function TurningLeaf({ page, turn, beneath, moves, below, corners, fold, children }: TurningLeafProps) {
   const { calm } = useTheme();
-  const { page: turned, amount, way } = turn;
+  const { page: turned, amount, way, distance } = turn;
   const sheet = useAnimatedStyle(() => {
     const a = turned.value === page ? amount.value : 0;
     if (below !== null && turned.value === below) return { opacity: 0 };
@@ -34,7 +34,7 @@ export function TurningLeaf({ page, turn, beneath, moves, below, corners, fold, 
     return {
       opacity: a > 0.86 ? Math.max(0, (1 - a) / 0.14) : 1,
       transformOrigin: way.value > 0 ? 'left center' : 'right center',
-      transform: [{ perspective: 1500 }, { rotateY: `${-way.value * a * 94}deg` }],
+      transform: [{ perspective: distance }, { rotateY: `${-way.value * a * 94}deg` }],
     };
   });
   /** The page that goes up turns away from the lamp, the one beneath comes out of its shadow. */

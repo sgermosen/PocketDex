@@ -15,7 +15,7 @@ import type { Devices } from './devices.ts';
 import type { Families } from './families.ts';
 import type { FamilyNews } from './family-news.ts';
 import { UNCONFIRMED_DAYS } from './farewell.ts';
-import { joinedMail, knownAddressMail, readerOf } from './letters.ts';
+import { invitedMail, joinedMail, knownAddressMail, mayHear, readerOf } from './letters.ts';
 import type { Notices } from './notices.ts';
 import type { Outbox } from './outbox.ts';
 import type { Players } from './players.ts';
@@ -176,7 +176,7 @@ export class Accounts {
     const { base, outbox } = this.p;
     const others = await t.query<{ id: string }>(
       `SELECT p.id FROM players p JOIN accounts a ON a.player_id = p.id
-       WHERE p.family_id = $1 AND p.id <> $2 AND a.verified_at IS NOT NULL ORDER BY p.id`,
+       WHERE p.family_id = $1 AND p.id <> $2 AND a.verified_at IS NOT NULL AND ${mayHear('p')} ORDER BY p.id`,
       [familyId, who.id],
     );
     for (const { id } of others) {
@@ -192,8 +192,38 @@ export class Accounts {
     if (!(await this.isAllowed(`mail:known:${hash}`, LIMITS.knownMail))) return;
     await base.db.tx(async (t) => {
       const row = await this.byAddress(t, hash);
-      if (row) await outbox.add(t, knownAddressMail(readerOf(await this.account(t, row.player_id)), {}));
+      if (!row) return;
+      const reader = readerOf(await this.account(t, row.player_id));
+      await outbox.add(t, knownAddressMail(reader, { others: await this.othersOf(t, row.player_id, reader) }));
     });
+  }
+
+  /**
+   * The address is confirmed for the first time. Whoever came in with an invitation reads whose family that is: a stranger
+   * may have typed this address, and its owner has only chosen a new password since.
+   */
+  private async welcome(t: Tx, playerId: string): Promise<void> {
+    const reader = readerOf(await this.account(t, playerId));
+    const others = await this.othersOf(t, playerId, reader, true);
+    if (others.length) await this.p.outbox.add(t, invitedMail(reader, { others }));
+  }
+
+  /**
+   * The names of the other grown-ups in the family, in the words of this reader. `confirmed`: only those who have confirmed
+   * their address. Nobody can invite without it, so for a new member these are the ones who were there before.
+   */
+  private async othersOf(
+    t: Tx,
+    playerId: string,
+    reader: { locale: string },
+    confirmed = false,
+  ): Promise<string[]> {
+    const rows = await t.query<{ nickname: string }>(
+      `SELECT o.nickname FROM players me JOIN players o ON o.family_id = me.family_id AND o.id <> me.id
+       JOIN accounts a ON a.player_id = o.id WHERE me.id = $1 AND (a.verified_at IS NOT NULL OR NOT $2) ORDER BY o.id`,
+      [playerId, confirmed],
+    );
+    return rows.map(({ nickname }) => nameFor(reader, nickname));
   }
 
   /** The account with this address. It stays until the end of the transaction: farewell.ts waits so long. */
@@ -354,6 +384,7 @@ export class Accounts {
   /**
    * Who got the letter with this link. Whoever can read the mails to an address owns the account, so this is all the
    * proof that there is. Looking does not use the link up: some mail programs open every link before the reader does.
+   * A link that speaks of a child is closed to somebody who could not decide about it in the app either.
    */
   async holderOf(
     db: Queryable,
@@ -366,7 +397,9 @@ export class Accounts {
       [tokenHash(token), purpose, this.p.base.clock.now()],
     );
     if (!row) throw refuse('token');
-    return { playerId: row.player_id, familyId: row.family_id, about: row.about };
+    const holder = { playerId: row.player_id, familyId: row.family_id, about: row.about };
+    if (purpose === 'consent') await this.p.families.needSay(db, holder);
+    return holder;
   }
 
   async resendVerification(playerId: string): Promise<void> {
@@ -392,12 +425,20 @@ export class Accounts {
   /** The link works until it is too old: some mail programs open every link before the reader does. */
   async verifyEmail(token: string): Promise<void> {
     const { db, clock } = this.p.base;
-    const { count } = await db.query(
-      `UPDATE accounts a SET verified_at = COALESCE(a.verified_at, $2), verify_sent_at = NULL FROM email_tokens e
-       WHERE e.token_hash = $1 AND e.purpose = 'verify' AND e.expires_at > $2 AND a.player_id = e.player_id`,
-      [tokenHash(token), clock.now()],
-    );
-    if (count === 0) throw refuse('token');
+    await db.tx(async (t) => {
+      const [row] = await t.query<{ player_id: string; verified_at: number | null }>(
+        `SELECT a.player_id, a.verified_at FROM email_tokens e JOIN accounts a ON a.player_id = e.player_id
+         WHERE e.token_hash = $1 AND e.purpose = 'verify' AND e.expires_at > $2 FOR NO KEY UPDATE OF a`,
+        [tokenHash(token), clock.now()],
+      );
+      if (!row) throw refuse('token');
+      if (row.verified_at !== null) return;
+      await t.query('UPDATE accounts SET verified_at = $2, verify_sent_at = NULL WHERE player_id = $1', [
+        row.player_id,
+        clock.now(),
+      ]);
+      await this.welcome(t, row.player_id);
+    });
   }
 
   // ---------------------------------------------------------------- letters that somebody asks for without logging in
@@ -462,6 +503,10 @@ export class Accounts {
     await attempts.clearEverywhere(`login:${this.addressHash(email)}`);
     await base.db.tx(async (t) => {
       // the account before its links, like in link(): otherwise the two wait for each other
+      const [before] = await t.query<{ verified_at: number | null }>(
+        'SELECT verified_at FROM accounts WHERE player_id = $1 FOR NO KEY UPDATE',
+        [row.player_id],
+      );
       await t.query(
         'UPDATE accounts SET password_hash = $2, verified_at = COALESCE(verified_at, $3), verify_sent_at = NULL WHERE player_id = $1',
         [row.player_id, passwordHash, now],
@@ -470,6 +515,7 @@ export class Accounts {
       if (count === 0) throw refuse('token');
       await this.endLinks(t, 'reset', row.player_id);
       await sessions.revokeAll(t, row.player_id);
+      if (before?.verified_at === null) await this.welcome(t, row.player_id);
     });
   }
 

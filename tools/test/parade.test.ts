@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { tooSlow } from '../parade.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const work = mkdtempSync(join(tmpdir(), 'parade-test-'));
@@ -141,6 +142,8 @@ function parade(...lives: string[]) {
       PARADE_LIST_MS: '1',
       PARADE_APPEARS_S: '1',
       PHONE: phone,
+      // an emulator that this computer has really used may have left something behind there
+      TMPDIR: phone,
     },
   });
   const shots = join(phone, 'shots');
@@ -180,7 +183,9 @@ describe('an emulator that ends in the middle of the parade', () => {
     expect(said.at(-1)).toBe('✓ coop (5 s)');
     expect(status).toBe(0);
     expect(asked.filter((one) => one.startsWith('emulator '))).toHaveLength(2);
-    expect(readFileSync(join(phone, 'shots', 'emulator.txt'), 'utf8')).toBe('no room for a phone\n');
+    expect(readFileSync(join(phone, 'shots', 'emulator.txt'), 'utf8')).toBe(
+      'no room for a phone\nIt has ended with 1\n',
+    );
   });
 
   it('leaves out a scene in which it ends every time, and says so', () => {
@@ -266,5 +271,24 @@ describe('a phone that shows nothing of the app', () => {
     expect(status).toBe(1);
     showsNothingIn(2);
     expect(parade(says('begins code-hidden', 'photo code-hidden 3 s', 'ends')).said).toEqual(['✓ code-hidden (3 s)']);
+  });
+});
+
+describe('an app that is gone before it has shown its first picture', () => {
+  const waited =
+    '12-30 14:34:57.390   579   703 I WindowManager: ANR in Window{b52f98d u0 com.example.mirabrilla/com.example.mirabrilla.MainActivity}. Reason:Input dispatching timed out';
+  const killed =
+    '12-30 14:34:57.994   579   604 I ActivityManager: Killing 3034:com.example.mirabrilla/u0a209 (adj 0): user request after error';
+
+  it('was only too slow when Android did not want to wait any longer', () => {
+    expect(tooSlow([waited, killed])).toBe(true);
+  });
+
+  it('has crashed when it fell over itself, also when Android had begun to wait', () => {
+    const fell =
+      '12-30 14:34:50.100  3034  3034 F libc    : Fatal signal 11 (SIGSEGV), code 1 in tid 3034 (mple.mirabrilla)';
+    expect(tooSlow([fell, killed])).toBe(false);
+    expect(tooSlow([waited, fell])).toBe(false);
+    expect(tooSlow([killed])).toBe(false);
   });
 });

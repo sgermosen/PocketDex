@@ -10,6 +10,7 @@ import { randomToken, tokenHash } from '../lib/crypto.ts';
 import { newId } from '../lib/ids.ts';
 import type { Base } from './base.ts';
 import type { Device } from './devices.ts';
+import { isVerified } from './families.ts';
 import type { Notices } from './notices.ts';
 
 export interface PlayerSession {
@@ -188,17 +189,35 @@ export class Sessions {
     await this.drop(t, await t.query('DELETE FROM sessions WHERE id = $1 RETURNING id', [id]));
   }
 
-  /** Whoever sees it in the list. */
+  /** Whoever sees it in the list. A phone of somebody else needs a grown-up whose address was confirmed. */
   async revoke(session: PlayerSession, id: string): Promise<void> {
     await this.base.db.tx(async (t) => {
-      const gone = await t.query<{ id: string }>(
+      const gone = await t.query<{ id: string; player_id: string }>(
         `DELETE FROM sessions s USING players p
-         WHERE s.id = $1 AND p.id = s.player_id AND p.family_id = $2 AND ($3 OR p.id = $4) RETURNING s.id`,
+         WHERE s.id = $1 AND p.id = s.player_id AND p.family_id = $2 AND ($3 OR p.id = $4) RETURNING s.id, s.player_id`,
         [id, session.familyId, seesFamily(session), session.playerId],
       );
       if (!gone.length) throw refuse('notFound');
+      if (gone[0]!.player_id !== session.playerId && !(await isVerified(this.base, t, session.playerId)))
+        throw refuse('emailUnverified');
       await this.drop(t, gone);
     });
+  }
+
+  /**
+   * The children who play on a phone of these grown-ups: with such a session a pause would have a hole. A phone that belongs
+   * to the child gets a new code from the other grown-up in a minute.
+   */
+  async endKidsBeside(t: Tx, grownUpIds: readonly string[]): Promise<void> {
+    await this.drop(
+      t,
+      await t.query(
+        `DELETE FROM sessions s USING players k, sessions beside, players g
+         WHERE k.id = s.player_id AND k.role = 'kid' AND beside.device_id = s.device_id
+           AND g.id = beside.player_id AND g.id = ANY($1::UUID[]) AND g.family_id = k.family_id RETURNING s.id`,
+        [grownUpIds],
+      ),
+    );
   }
 
   /**

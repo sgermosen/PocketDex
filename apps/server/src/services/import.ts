@@ -4,7 +4,7 @@
  * exist and cuts everything to BALANCE.guestLimits.
  */
 import type { GameContent, ImportRequest, PlayerResponse, PlayerState } from '@game/core';
-import { adoptGuest, BALANCE, DAY, FREE_RIDE_FLAG, SCHEMA_VERSION } from '@game/core';
+import { adoptGuest, BALANCE, DAY, FREE_RIDE_FLAG, refitWalks, SCHEMA_VERSION } from '@game/core';
 import { z } from 'zod';
 import { refuse } from '../http/errors.ts';
 import type { Base } from './base.ts';
@@ -52,6 +52,8 @@ export class GuestImport {
       const { quests: before } = row.state;
       const { content } = this.live;
       const next = adopt(save, row, withPresents(row.state, adoptGuest(save, row.id, content, now), content));
+      // the grown-up has said how old this child is, and the guest may have tapped something else
+      if (next.profile.ageBand !== save.profile?.ageBand) refitWalks(content, next);
       row.booking.replace(row.state, next, 'import');
       row.days.record(row.state, next, []);
       row.state = next;

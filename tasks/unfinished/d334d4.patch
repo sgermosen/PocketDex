@@ -1,139 +1,694 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
 
-diff --git a/tools/test/ready.test.ts b/tools/test/ready.test.ts
+diff --git a/e2e/store/clock.ts b/e2e/store/clock.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..3b07335a8bd25dcbed041298da19cfc233e75f84
+index 0000000000000000000000000000000000000000..059bf462139146a1270a1a6efb5c4bc19cfa7a0a
 --- /dev/null
-+++ b/tools/test/ready.test.ts
-@@ -0,0 +1,130 @@
-+/** tools/release/ready.mjs: a wrong key has to be found in the first minute, and no answer may show what is in it. */
-+import { execFileSync, spawnSync } from 'node:child_process';
-+import { generateKeyPairSync } from 'node:crypto';
-+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-+import { tmpdir } from 'node:os';
++++ b/e2e/store/clock.ts
+@@ -0,0 +1,403 @@
++/**
++ * Time for a film. It runs inside of the page, before the app, and takes the place of every clock that the app knows: Date, performance, timers,
++ * requestAnimationFrame, the animations of the browser, chance and the loudspeaker. From then on time passes only when somebody lets it, one picture
++ * after the other, however long a machine without a graphics card draws at it. What comes from outside (files, pictures, letters) is waited for
++ * between two pictures, so it costs no time of the film, and the same steps lead to the same picture.
++ *
++ * One function without imports, because Playwright sends its text into the page.
++ */
++
++/** What the loudspeaker was told. `voice` = number of the player, `file` = name of the sound without its ending. */
++export interface Heard {
++  /** Milliseconds since the page was opened, in the time of the film. */
++  at: number;
++  voice: number;
++  file: string;
++  does: 'play' | 'stop' | 'volume' | 'rate';
++  /** play: where in the file it begins, in seconds. volume and rate: the new value. */
++  value: number;
++  loop: boolean;
++}
++export interface Dot {
++  x: number;
++  y: number;
++  radius: number;
++  /** 0 to 1. */
++  light: number;
++}
++export interface FilmClock {
++  now(): number;
++  /** Time passes: one drawn picture, and everything that was due until then. */
++  step(ms: number): Promise<void>;
++  /** Many steps. Ends early when `until` says so, and then answers true. */
++  pass(ms: number, each: number, until?: () => boolean): Promise<boolean>;
++  /** The browser has really drawn what stands there. */
++  drawn(): Promise<void>;
++  /** Fingers on the glass, as light. */
++  dots(all: readonly Dot[]): void;
++  heard: Heard[];
++}
++declare global {
++  interface Window {
++    film?: FilmClock;
++  }
++}
++
++export interface ClockOptions {
++  /** The moment at which every page begins. */
++  begins: number;
++  /** Seconds that a sound lasts, by its name. */
++  lengths: Record<string, number>;
++}
++
++export function filmClock({ begins, lengths }: ClockOptions): void {
++  if (window.film || window.top !== window || !location.protocol.startsWith('http')) return;
++  /** Time runs on by itself while everything is prepared. The page of the film itself waits for every step. */
++  const runs = sessionStorage.getItem('film') !== 'still';
++  const realTimeout = window.setTimeout.bind(window);
++  const realFrame = window.requestAnimationFrame.bind(window);
++  let now = 0;
++
++  // ---------------------------------------------------------------- what is still on its way
++
++  let onTheWay = 0;
++  const wait = <T>(work: Promise<T>): Promise<T> => {
++    onTheWay++;
++    const done = (): void => void onTheWay--;
++    work.then(done, done);
++    return work;
++  };
++  /** Replaces a function that answers later by one that is waited for. */
++  const follow = (owner: object, names: readonly string[]): void => {
++    const place = owner as Record<string, (...all: unknown[]) => Promise<unknown>>;
++    for (const name of names) {
++      const real = place[name];
++      if (!real) continue;
++      place[name] = function (this: unknown, ...all: unknown[]) {
++        return wait(real.apply(this, all));
++      };
++    }
++  };
++  follow(window, ['fetch', 'createImageBitmap']);
++  follow(Response.prototype, ['arrayBuffer', 'blob', 'json', 'text']);
++  follow(Blob.prototype, ['arrayBuffer', 'text']);
++  follow(HTMLImageElement.prototype, ['decode']);
++  follow(WebAssembly, ['compile', 'compileStreaming', 'instantiate', 'instantiateStreaming']);
++  follow(SubtleCrypto.prototype, ['digest', 'importKey', 'sign', 'verify']);
++  const arrives = (thing: EventTarget, good: string, bad: string): void => {
++    onTheWay++;
++    const done = (): void => {
++      thing.removeEventListener(good, done);
++      thing.removeEventListener(bad, done);
++      onTheWay--;
++    };
++    thing.addEventListener(good, done);
++    thing.addEventListener(bad, done);
++  };
++  for (const kind of [HTMLImageElement, HTMLScriptElement]) {
++    const src = Object.getOwnPropertyDescriptor(kind.prototype, 'src')!;
++    Object.defineProperty(kind.prototype, 'src', {
++      ...src,
++      set(this: HTMLImageElement | HTMLScriptElement, value: string) {
++        if (value) arrives(this, 'load', 'error');
++        src.set!.call(this, value);
++      },
++    });
++  }
++  const send = XMLHttpRequest.prototype.send;
++  XMLHttpRequest.prototype.send = function (this: XMLHttpRequest, ...all) {
++    arrives(this, 'loadend', 'loadend');
++    send.apply(this, all);
++  };
++
++  const asked = (owner: object, names: readonly string[]): void => {
++    const place = owner as Record<string, (...all: unknown[]) => IDBRequest>;
++    for (const name of names) {
++      const real = place[name]!;
++      place[name] = function (this: unknown, ...all: unknown[]) {
++        const request = real.apply(this, all);
++        arrives(request, 'success', 'error');
++        return request;
++      };
++    }
++  };
++  asked(IDBFactory.prototype, ['open']);
++  asked(IDBObjectStore.prototype, ['get', 'put', 'delete']);
++
++  const { port1, port2 } = new MessageChannel();
++  const turns: Array<() => void> = [];
++  port1.onmessage = () => turns.shift()?.();
++  const turn = (): Promise<void> =>
++    new Promise((done) => {
++      turns.push(done);
++      port2.postMessage(0);
++    });
++  /** Nothing is on its way any more, and whoever has waited for it has had a turn. */
++  const quiet = async (): Promise<void> => {
++    for (let calm = 0, looks = 0; calm < 4; looks++) {
++      await turn();
++      if (onTheWay === 0 && document.fonts.status !== 'loading') calm++;
++      else {
++        calm = 0;
++        await new Promise((done) => realTimeout(done, 1));
++      }
++      // something that never comes must not end the film
++      if (looks > 20_000) return console.warn(`The film does not wait any longer for ${onTheWay} files`);
++    }
++  };
++
++  // ---------------------------------------------------------------- clocks
++
++  Performance.prototype.now = () => now;
++  Object.defineProperty(Event.prototype, 'timeStamp', { get: () => now });
++  const RealDate = Date;
++  const filmDate = function (this: unknown, ...all: unknown[]) {
++    if (!new.target) return new RealDate(begins + now).toString();
++    return Reflect.construct(RealDate, all.length ? all : [begins + now], new.target);
++  } as unknown as DateConstructor;
++  Object.setPrototypeOf(filmDate, RealDate);
++  Object.defineProperty(filmDate, 'prototype', { value: RealDate.prototype });
++  filmDate.now = () => Math.round(begins + now);
++  window.Date = filmDate;
++
++  interface Timer {
++    at: number;
++    every: number | null;
++    run: () => void;
++  }
++  const timers = new Map<number, Timer>();
++  let names = 1_000_000;
++  const start = (then: unknown, ms: unknown, every: boolean, rest: unknown[]): number => {
++    const pause = Math.max(every ? 1 : 0, Number(ms) || 0);
++    const run = (): void => void (typeof then === 'function' ? then(...rest) : undefined);
++    timers.set(++names, { at: now + pause, every: every ? pause : null, run });
++    return names;
++  };
++  const stop = (name?: number): void => void timers.delete(name ?? -1);
++  Object.assign(window, {
++    setTimeout: (then: unknown, ms?: unknown, ...rest: unknown[]) => start(then, ms, false, rest),
++    setInterval: (then: unknown, ms?: unknown, ...rest: unknown[]) => start(then, ms, true, rest),
++    clearTimeout: stop,
++    clearInterval: stop,
++    requestIdleCallback: (then: (left: IdleDeadline) => void) =>
++      start(() => then({ didTimeout: false, timeRemaining: () => 10 }), 1, false, []),
++    cancelIdleCallback: stop,
++  });
++  let frames = new Map<number, FrameRequestCallback>();
++  window.requestAnimationFrame = (then) => {
++    frames.set(++names, then);
++    return names;
++  };
++  window.cancelAnimationFrame = (name) => void frames.delete(name);
++
++  // chance: the same row of numbers in every run
++  let seed = 20_261_230;
++  const chance = (): number => {
++    seed = (seed + 0x6d2b79f5) | 0;
++    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
++    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
++    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
++  };
++  Math.random = chance;
++  Crypto.prototype.getRandomValues = function <T extends ArrayBufferView | null>(view: T): T {
++    if (view) {
++      const bytes = new Uint8Array(view.buffer, view.byteOffset, view.byteLength);
++      for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(chance() * 256);
++    }
++    return view;
++  };
++
++  // ---------------------------------------------------------------- animations of the browser
++
++  const begun = new WeakMap<Animation, number>();
++  function animate(): void {
++    for (const one of document.getAnimations()) {
++      if (one.playState === 'finished') continue;
++      if (!begun.has(one)) {
++        begun.set(one, now);
++        one.pause();
++      }
++      const at = now - begun.get(one)!;
++      const { endTime } = one.effect?.getComputedTiming() ?? {};
++      if (typeof endTime === 'number' && at >= endTime) one.finish();
++      else one.currentTime = at;
++    }
++  }
++
++  // ---------------------------------------------------------------- the loudspeaker
++
++  const heard: Heard[] = [];
++  let voices = 0;
++  class Speaker extends EventTarget {
++    readonly voice = ++voices;
++    paused = true;
++    ended = false;
++    muted = false;
++    loop = false;
++    preservesPitch = true;
++    crossOrigin: string | null = null;
++    error = null;
++    readyState = 4;
++    #src = '';
++    #volume = 1;
++    #rate = 1;
++    /** Where it stood, and when that was. */
++    #from = 0;
++    #since = 0;
++    #end = 0;
++    constructor(src = '') {
++      super();
++      this.src = src;
++    }
++    get src(): string {
++      return this.#src;
++    }
++    set src(value: string) {
++      this.#src = value;
++      if (value) start(() => this.#tell('loadeddata'), 0, false, []);
++    }
++    get file(): string {
++      return decodeURIComponent(this.#src.split('?')[0]!.split('/').pop()!).replace(/(\.[0-9a-f]{32})?\.m4a$/, '');
++    }
++    get duration(): number {
++      return lengths[this.file] ?? 1;
++    }
++    get currentTime(): number {
++      const at = this.paused ? this.#from : this.#from + ((now - this.#since) / 1000) * this.#rate;
++      return this.loop ? at % this.duration : Math.min(at, this.duration);
++    }
++    set currentTime(value: number) {
++      this.#from = value;
++      this.#since = now;
++      if (!this.paused) this.#note('play', value);
++      this.#plan();
++      this.#tell('seeked');
++    }
++    get volume(): number {
++      return this.#volume;
++    }
++    set volume(value: number) {
++      if (value === this.#volume) return;
++      this.#volume = value;
++      this.#note('volume', value);
++    }
++    get playbackRate(): number {
++      return this.#rate;
++    }
++    set playbackRate(value: number) {
++      const at = this.currentTime;
++      this.#from = at;
++      this.#since = now;
++      this.#rate = value;
++      this.#note('rate', value);
++      this.#plan();
++    }
++    async play(): Promise<void> {
++      if (!this.paused) return;
++      if (this.ended) this.#from = 0;
++      this.ended = false;
++      this.paused = false;
++      this.#since = now;
++      this.#note('play', this.#from);
++      this.#plan();
++      this.#tell('play');
++    }
++    pause(): void {
++      if (this.paused) return;
++      this.#from = this.currentTime;
++      this.paused = true;
++      stop(this.#end);
++      this.#note('stop', this.#from);
++      this.#tell('pause');
++    }
++    load(): void {}
++    setAttribute(): void {}
++    removeAttribute(): void {}
++    #note(does: Heard['does'], value: number): void {
++      heard.push({ at: now, voice: this.voice, file: this.file, does, value, loop: this.loop });
++    }
++    #plan(): void {
++      stop(this.#end);
++      if (this.paused || this.loop) return;
++      const left = ((this.duration - this.currentTime) / this.#rate) * 1000;
++      this.#end = start(
++        () => {
++          this.pause();
++          this.ended = true;
++          this.#tell('ended');
++        },
++        left,
++        false,
++        [],
++      );
++    }
++    #tell(name: string): void {
++      const event = new Event(name);
++      (this as unknown as Record<string, ((event: Event) => void) | null>)[`on${name}`]?.(event);
++      this.dispatchEvent(event);
++    }
++  }
++  window.Audio = Speaker as unknown as typeof Audio;
++
++  // ---------------------------------------------------------------- the film itself
++
++  async function step(ms: number): Promise<void> {
++    const end = now + ms;
++    for (;;) {
++      let next: [number, Timer] | null = null;
++      for (const one of timers) if (one[1].at <= end && (!next || one[1].at < next[1].at)) next = one;
++      if (!next) break;
++      const [name, timer] = next;
++      now = Math.max(now, timer.at);
++      if (timer.every === null) timers.delete(name);
++      else timer.at = now + timer.every;
++      try {
++        timer.run();
++      } catch (error) {
++        reportError(error);
++      }
++      await turn();
++    }
++    now = end;
++    await quiet();
++    const all = frames;
++    frames = new Map();
++    for (const run of all.values()) run(now);
++    await quiet();
++    animate();
++  }
++  const lights: HTMLElement[] = [];
++  window.film = {
++    now: () => now,
++    step,
++    async pass(ms, each, until) {
++      for (let left = ms; left > 0; left -= each) {
++        if (until?.()) return true;
++        await step(Math.min(each, left));
++      }
++      return until?.() ?? true;
++    },
++    drawn: () => new Promise((done) => realFrame(() => realFrame(() => done()))),
++    dots(all) {
++      while (lights.length < all.length) {
++        const light = document.createElement('i');
++        light.setAttribute('aria-hidden', 'true');
++        light.style.cssText =
++          'position:fixed;z-index:2147483647;pointer-events:none;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#fff 0 22%,#ffe9a6 36%,#ffc64d99 60%,#ffb02e00 100%)';
++        document.body.append(light);
++        lights.push(light);
++      }
++      for (const [i, light] of lights.entries()) {
++        const dot = all[i];
++        light.style.opacity = String(dot?.light ?? 0);
++        if (!dot) continue;
++        const size = `${dot.radius * 2}px`;
++        Object.assign(light.style, { left: `${dot.x}px`, top: `${dot.y}px`, width: size, height: size });
++      }
++    },
++    heard,
++  };
++  if (!runs) return;
++  const goOn = (): void => void step(1000 / 30).then(() => realTimeout(goOn, 4));
++  realTimeout(goOn, 0);
++}
+diff --git a/e2e/store/film.config.ts b/e2e/store/film.config.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..83896b3cbef17830e5a0557f83c674af0a649dab
+--- /dev/null
++++ b/e2e/store/film.config.ts
+@@ -0,0 +1,14 @@
++/** The scenes of the film. `npm run store:film` starts it: see make-film.ts. */
++import { defineConfig } from '@playwright/test';
++import { root } from '../support/ports.mjs';
++import { APP } from './film.ts';
++import pictures from './playwright.config.ts';
++
++export default defineConfig({
++  ...pictures,
++  testMatch: '*.film.ts',
++  // a second of film takes about a minute, and the globe is built before
++  timeout: 45 * 60_000,
++  webServer: { ...(pictures.webServer as object), command: 'node e2e/support/stand.mjs', cwd: root },
++  projects: [{ name: 'film', use: { viewport: APP, deviceScaleFactor: 1 } }],
++});
+diff --git a/e2e/store/film.film.ts b/e2e/store/film.film.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..4e19c8284c84864eb02e3de185662966085e827e
+--- /dev/null
++++ b/e2e/store/film.film.ts
+@@ -0,0 +1,18 @@
 +import { join } from 'node:path';
-+import { afterAll, describe, expect, it, vi } from 'vitest';
-+import { missing } from '../release/ready.mjs';
++import { test } from '../support/game.ts';
++import { root } from '../support/ports.mjs';
++import { Camera } from './film.ts';
 +
-+const folder = mkdtempSync(join(tmpdir(), 'game-ready-'));
-+afterAll(() => rmSync(folder, { recursive: true, force: true }));
-+// every question starts Java once
-+vi.setConfig({ testTimeout: 60_000 });
-+const hasJava = spawnSync('keytool', ['-help']).error === undefined;
-+
-+const models = generateKeyPairSync('ed25519');
-+const pem = generateKeyPairSync('ec', { namedCurve: 'P-256' })
-+  .privateKey.export({ type: 'pkcs8', format: 'pem' })
-+  .toString();
-+const PASSWORD = 'dragon-soup-17';
-+const keystore = join(folder, 'upload.keystore');
-+if (hasJava)
-+  execFileSync(
-+    'keytool',
-+    // prettier-ignore
-+    [
-+      '-genkeypair',
-+      '-keystore',
-+      keystore,
-+      '-storetype',
-+      'PKCS12',
-+      '-storepass',
-+      PASSWORD,
-+      '-alias',
-+      'upload',
-+      '-keyalg',
-+      'EC',
-+      '-dname',
-+      'CN=Test',
-+    ],
-+    { stdio: 'ignore' },
-+  );
-+
-+const brand = {
-+  website: 'https://play.our-game.test',
-+  supportEmail: 'hello@our-game.test',
-+  ios: { bundleId: 'test.our.game' },
-+  android: { package: 'test.our.game' },
-+};
-+/** The way people copy: files end with a line break, single words do not. */
-+const everything = {
-+  API_URL: 'https://play.our-game.test',
-+  GOOGLE_CLOUD_PROJECT: '123456789012',
-+  ASSET_PUBLIC_KEY: models.publicKey.export({ format: 'der', type: 'spki' }).subarray(-32).toString('base64'),
-+  ASSET_SIGNING_KEY: `${models.privateKey.export({ format: 'der', type: 'pkcs8' }).subarray(-32).toString('base64')}\n`,
-+  OPERATOR_ENV: 'OPERATOR_NAME=Rehearsal\n',
-+  ANDROID_KEYSTORE_BASE64: hasJava ? `${readFileSync(keystore, 'base64')}\n` : 'AAAA',
-+  ANDROID_KEYSTORE_PASSWORD: PASSWORD,
-+  ANDROID_KEY_ALIAS: 'upload',
-+  ANDROID_KEY_PASSWORD: PASSWORD,
-+  PLAY_SERVICE_ACCOUNT: `${JSON.stringify({ client_email: 'send@our-game.test', token_uri: 'https://google.test', private_key: pem })}\n`,
-+  APPLE_TEAM_ID: 'ABCDE12345',
-+  APP_STORE_KEY_ID: 'KEY1234567',
-+  APP_STORE_ISSUER_ID: '00000000-0000-4000-8000-000000000000',
-+  APP_STORE_PRIVATE_KEY: pem,
-+};
-+const ask = (change: Record<string, string> = {}, options = {}) =>
-+  missing({ ...everything, ...change }, { track: 'alpha', brand, ...options });
-+
-+describe('before anything is built for a store', () => {
-+  it('is content with keys the way people paste them', () => {
-+    expect(ask()).toEqual([]);
-+  });
-+
-+  it('names everything at once when nothing is there, and only what this store needs', () => {
-+    const names = (options: object) => missing({}, { brand, ...options }).map((fault) => fault.split(' ')[0]);
-+    expect(names({ track: 'alpha' }).sort()).toEqual(Object.keys(everything).sort());
-+    expect(names({ platforms: 'ios' })).not.toContain('ANDROID_KEYSTORE_BASE64');
-+    expect(names({ platforms: 'android' })).not.toContain('APPLE_TEAM_ID');
-+    // the own team may see drafts of the legal texts
-+    expect(names({ track: 'internal' })).not.toContain('OPERATOR_ENV');
-+  });
-+
-+  it.each([
-+    ['a line break behind a password', 'ANDROID_KEYSTORE_PASSWORD', `${PASSWORD}\n`, 'line break'],
-+    ['a line break behind a public key', 'ASSET_PUBLIC_KEY', `${everything.ASSET_PUBLIC_KEY}\n`, 'line break'],
-+    [
-+      'the whole line of the file',
-+      'ASSET_SIGNING_KEY',
-+      `ASSET_SIGNING_KEY=${everything.ASSET_SIGNING_KEY}`,
-+      'own name',
-+    ],
-+    ['the name of the project', 'GOOGLE_CLOUD_PROJECT', 'our-game', 'number'],
-+    ['the server of the example', 'API_URL', 'https://play.example.com', 'your own server'],
-+    ['a key without its first line', 'APP_STORE_PRIVATE_KEY', pem.split('\n').slice(1).join('\n'), 'whole .p8 file'],
-+    ['half of a file', 'PLAY_SERVICE_ACCOUNT', everything.PLAY_SERVICE_ACCOUNT.slice(0, 60), 'whole .json file'],
-+    ['the empty form', 'OPERATOR_ENV', 'OPERATOR_NAME=\nPRIVACY_EMAIL=\n', 'filled in'],
-+  ])('notices %s, and never shows it', (_, name, value, words) => {
-+    const faults = ask({ [name]: value });
-+    expect(faults).toHaveLength(1);
-+    expect(faults[0]).toMatch(new RegExp(`^${name} .*${words}`));
-+    expect(faults[0]).not.toContain(value.trim());
-+  });
-+
-+  it('notices two keys for models that do not belong together', () => {
-+    const other = generateKeyPairSync('ed25519').publicKey.export({ format: 'der', type: 'spki' }).subarray(-32);
-+    expect(ask({ ASSET_PUBLIC_KEY: other.toString('base64') })).toEqual([expect.stringContaining('are not a pair')]);
-+  });
-+
-+  it.runIf(hasJava)('opens the upload key with its password', () => {
-+    for (const change of [{ ANDROID_KEYSTORE_PASSWORD: 'something-else' }, { ANDROID_KEY_ALIAS: 'download' }])
-+      expect(ask(change)).toEqual([expect.stringContaining('ANDROID_KEYSTORE_BASE64 does not open')]);
-+  });
-+
-+  it('notices what is still the example in brand.json, for the store that it is sent to', () => {
-+    const example = JSON.parse(readFileSync(new URL('../../brand.json', import.meta.url), 'utf8'));
-+    const half = { ...brand, ios: { bundleId: 'com.example.game' } };
-+    expect(ask({}, { brand: { ...example, website: 'https://example.com' } }).join()).toContain('website');
-+    expect(ask({}, { brand: half })).toEqual(['brand.json still has the example in ios.bundleId (section 4)']);
-+    expect(ask({}, { brand: half, platforms: 'android' })).toEqual([]);
-+  });
++test('lantern', async ({ game }) => {
++  const camera = new Camera(game, { folder: join(root, '.data/film/try'), fps: 10, scale: 1 });
++  await camera.prepare();
++  console.time('open');
++  await game.open({ as: 'new' });
++  console.timeEnd('open');
++  await camera.open('2026-05-30T17:30');
++  console.timeLog;
++  await camera.everybody(1);
++  console.time('take');
++  await camera.take('lantern', 1);
++  console.timeEnd('take');
 +});
+diff --git a/e2e/store/film.ts b/e2e/store/film.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..656b98eb8131e3e490833cff0cc2fc3f7a6a1f70
+--- /dev/null
++++ b/e2e/store/film.ts
+@@ -0,0 +1,232 @@
++/**
++ * Films the real app, picture by picture. Time stands still between two pictures (clock.ts), so a machine without a graphics card may draw as long
++ * as it likes: in the film a second is a second. What the loudspeaker was told meanwhile is written down, and mix.ts makes the sound of it.
++ */
++import { spawn } from 'node:child_process';
++import { createHash } from 'node:crypto';
++import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
++import { join } from 'node:path';
++import type { CDPSession, Page } from '@playwright/test';
++import type { Game } from '../support/game.ts';
++import { expect } from '../support/game.ts';
++import { root } from '../support/ports.mjs';
++import type { Dot, Heard } from './clock.ts';
++import { filmClock } from './clock.ts';
++import type { Shape } from './frame.ts';
++import { partsOf } from './frame.ts';
 +
-+it('gets every secret and variable that it asks for, in all three jobs of the workflow', () => {
-+  const workflow = readFileSync(new URL('../../.github/workflows/release.yml', import.meta.url), 'utf8');
-+  for (const name of Object.keys(everything))
-+    expect(workflow).toMatch(new RegExp(`^ {10}${name}: \\$\\{\\{ (?:vars|secrets)\\.${name} \\}\\}$`, 'm'));
-+  expect(workflow.match(/node tools\/release\/ready\.mjs/g)).toHaveLength(3);
-+  expect(workflow.match(/^ {8}env: \*everything$/gm)).toHaveLength(2);
-+});
++/** 886 × 1920, as the App Store wants it: the band with the line above, the app below. */
++export const UPRIGHT: Shape = { width: 443, height: 960, scale: 2 };
++export const APP = partsOf(UPRIGHT).app;
++/** A Saturday in May. Every film begins in the same second, otherwise no two of them would be the same. */
++const BEGINS = Date.parse('2026-05-30T13:00:00Z');
++/** While nobody films, one picture stands for so much time. The stage takes no longer step. */
++const QUICK_MS = 100;
++
++export interface Spot {
++  x: number;
++  y: number;
++}
++/** One finger, from its first touch until it lifts. Milliseconds of the shot. */
++export interface Stroke {
++  from: number;
++  to: number;
++  /** Where it is, 0 = when it comes down, 1 = when it lifts. */
++  at(share: number): Spot;
++  /** One big, one small. */
++  radius?: number;
++}
++export interface Shot {
++  /** Milliseconds of the page when it began. */
++  begins: number;
++  seconds: number;
++  fps: number;
++  /** Everything that the loudspeaker was told since the page was opened. */
++  heard: Heard[];
++  /** Of some of the pictures: the same film has the same ones. */
++  prints: string[];
++}
++
++const sounds = JSON.parse(readFileSync(join(root, 'build/assets/audio/index.json'), 'utf8')) as Array<{
++  seconds: number;
++  variations: string[];
++}>;
++const LENGTHS = Object.fromEntries(
++  sounds.flatMap(({ seconds, variations }) => variations.map((file) => [file.replace('.m4a', ''), seconds])),
++);
++
++/** Milliseconds before the first touch and after the last one in which the light of a finger comes and goes. */
++const GLOW_MS = 220;
++function lightOf({ from, to, at, radius = 30 }: Stroke, ms: number): Dot | null {
++  if (ms < from - GLOW_MS || ms > to + GLOW_MS) return null;
++  const before = Math.max(0, from - ms) / GLOW_MS;
++  const after = Math.max(0, ms - to) / GLOW_MS;
++  const share = Math.min(1, Math.max(0, (ms - from) / Math.max(1, to - from)));
++  return { ...at(share), radius: radius * (1 + 0.5 * before + 0.35 * after), light: 1 - before - after };
++}
++
++export const run = (command: string, args: readonly string[]): Promise<string> =>
++  new Promise((resolve, reject) => {
++    const child = spawn(command, args, { stdio: ['ignore', 'pipe', 'pipe'] });
++    let said = '';
++    for (const stream of [child.stdout, child.stderr]) stream.on('data', (text) => (said += text));
++    child.on('error', reject);
++    child.on('close', (code) =>
++      code === 0 ? resolve(said) : reject(new Error(`${command} ${args.join(' ')}\n${said.slice(-3_000)}`)),
++    );
++  });
++
++export interface CameraOptions {
++  /** Where pictures and shots go. */
++  folder: string;
++  fps: number;
++  /** Pixels per point. */
++  scale: number;
++}
++
++export class Camera {
++  readonly game: Game;
++  readonly page: Page;
++  readonly #options: CameraOptions;
++  #hand: CDPSession | null = null;
++  #touching = 0;
++  #scale = 0;
++
++  constructor(game: Game, options: CameraOptions) {
++    this.game = game;
++    this.page = game.page;
++    this.#options = options;
++  }
++
++  /** Before the first page. What is played now only prepares the film, so its time runs by itself. */
++  async prepare(): Promise<void> {
++    await this.page.addInitScript(filmClock, { begins: BEGINS, lengths: LENGTHS });
++  }
++
++  /**
++   * The same phone, with the 3D picture and in the best quality. From here on time stands still unless somebody lets it pass: everything that
++   * happens now happens in the same moment of every run.
++   */
++  async open(time: string): Promise<void> {
++    await this.game.do((g) => g.save());
++    await this.page.evaluate(() => sessionStorage.setItem('film', 'still'));
++    await this.#pixels(1);
++    await this.page.goto('/');
++    const there = await this.page.evaluate(
++      (each) => window.film!.pass(60_000, each, () => globalThis.__game?.ready() === true),
++      QUICK_MS,
++    );
++    expect(there, 'the app should be there').toBe(true);
++    await this.game.do((g, time) => {
++      g.sandbox(true);
++      g.quality('high');
++      void g.setTime(time);
++      g.services.audio.unlock();
++    }, time);
++    await this.page.addStyleTag({
++      content: '[data-testid^="harness"]{display:none!important} *{touch-action:none!important;caret-color:transparent}',
++    });
++  }
++
++  /** So many seconds pass, and nobody films. */
++  async pass(seconds: number, each = QUICK_MS): Promise<void> {
++    await this.page.evaluate(([ms, each]) => window.film!.pass(ms, each).then(() => undefined), [
++      seconds * 1000,
++      each,
++    ] as const);
++  }
++  /** Time passes until the last model is there and the camera stands still, and then so many seconds more. */
++  async everybody(longer = 0): Promise<void> {
++    let quiet = 0;
++    for (let i = 0; i < 300 && quiet < 5; i++) {
++      await this.pass(0.1);
++      const here = await this.game.do((g) => ({ ready: g.state().stageReady, awaited: g.awaited().length }));
++      quiet = here.ready && here.awaited === 0 ? quiet + 1 : 0;
++    }
++    expect(quiet, 'everybody should be on the stage').toBe(5);
++    await this.pass(longer);
++  }
++  async #pixels(scale: number): Promise<void> {
++    if (scale === this.#scale) return;
++    this.#scale = scale;
++    const { width, height } = APP;
++    this.#hand ??= await this.page.context().newCDPSession(this.page);
++    await this.#hand.send('Emulation.setDeviceMetricsOverride', {
++      width,
++      height,
++      deviceScaleFactor: scale,
++      mobile: false,
++    });
++    await this.#hand.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
++  }
++
++  async #touch(strokes: readonly Stroke[], ms: number): Promise<void> {
++    const touchPoints = strokes.flatMap(({ from, to, at }, id) =>
++      ms >= from && ms < to ? [{ ...at((ms - from) / (to - from)), id }] : [],
++    );
++    const more = touchPoints.length > this.#touching;
++    if (!touchPoints.length && !this.#touching) return;
++    const type = more ? 'touchStart' : touchPoints.length < this.#touching ? 'touchEnd' : 'touchMove';
++    this.#touching = touchPoints.length;
++    await this.#hand!.send('Input.dispatchTouchEvent', { type, touchPoints });
++  }
++
++  /** Fingers play without being filmed. */
++  async play(strokes: readonly Stroke[], seconds: number): Promise<void> {
++    for (let ms = 0; ms < seconds * 1000; ms += QUICK_MS / 2) {
++      await this.#touch(strokes, ms);
++      await this.pass(QUICK_MS / 2000);
++    }
++    await this.#touch([], 0);
++  }
++
++  /** Films. `on` = something else that happens in this moment, for example the last piece of a way. */
++  async take(
++    name: string,
++    seconds: number,
++    { strokes = [], on = {} }: { strokes?: readonly Stroke[]; on?: Record<number, () => Promise<unknown>> } = {},
++  ): Promise<Shot> {
++    const { folder, fps, scale } = this.#options;
++    const pictures = join(folder, name);
++    rmSync(pictures, { recursive: true, force: true });
++    mkdirSync(pictures, { recursive: true });
++    await this.#pixels(scale);
++    // the stage measures itself anew, and a canvas with another size is empty until it is drawn on
++    await this.pass(0.1, 1000 / 30);
++    const begins = await this.page.evaluate(() => window.film!.now());
++    const count = Math.round(seconds * fps);
++    const waiting = Object.entries(on)
++      .map(([ms, then]) => ({ ms: Number(ms), then }))
++      .sort((a, b) => a.ms - b.ms);
++    const prints: string[] = [];
++    for (let i = 0; i < count; i++) {
++      const ms = (i * 1000) / fps;
++      while (waiting[0] && waiting[0].ms <= ms) await waiting.shift()!.then();
++      await this.#touch(strokes, ms);
++      await this.page.evaluate(
++        async ([step, dots]) => {
++          const { film } = window;
++          film!.dots(dots);
++          await film!.step(step);
++          await film!.drawn();
++        },
++        [1000 / fps, strokes.flatMap((one) => lightOf(one, ms) ?? [])] as const,
++      );
++      const { data } = await this.#hand!.send('Page.captureScreenshot', { format: 'jpeg', quality: 95 });
++      const picture = Buffer.from(data, 'base64');
++      writeFileSync(join(pictures, `${String(i + 1).padStart(4, '0')}.jpg`), picture);
++      if (i % Math.ceil(count / 4) === 0) prints.push(createHash('sha256').update(picture).digest('hex').slice(0, 12));
++    }
++    await this.#touch([], 0);
++    const heard = await this.page.evaluate(() => window.film!.heard);
++    const shot: Shot = { begins, seconds, fps, heard, prints };
++    await run('ffmpeg', [
++      ...['-y', '-v', 'error', '-framerate', String(fps), '-i', join(pictures, '%04d.jpg')],
++      ...['-c:v', 'libx264', '-preset', 'fast', '-crf', '12', '-pix_fmt', 'yuv420p', join(folder, `${name}.mp4`)],
++    ]);
++    writeFileSync(join(folder, `${name}.json`), JSON.stringify(shot));
++    console.log(`  ${name}: ${count} pictures, ${prints.join(' ')}`);
++    expect(this.game.trouble, 'nothing may go wrong behind a film').toEqual([]);
++    return shot;
++  }
++}
