@@ -54,10 +54,10 @@ export function ReadCode({
   const way = wayToPhones(t);
   /** The camera has read something that does not lead on: the code of a friend or the one on a box of cereals, or the last one once more. */
   const [sight, setSight] = useState<'different' | 'refused' | 'before' | null>(null);
-  const hint = t(`pairing.join.${sight ?? 'hint'}`, { phones: t('parents.door.phones.title') });
+  const said = sight ? t(`pairing.join.${sight}`, { phones: t('parents.door.phones.title') }) : undefined;
   useEffect(() => {
-    if (sight) AccessibilityInfo.announceForAccessibility(hint);
-  }, [sight, hint]);
+    if (said) AccessibilityInfo.announceForAccessibility(said);
+  }, [said]);
 
   const scanned = (seen: string): void => {
     const code = codeFromLink(seen);
@@ -152,7 +152,7 @@ export function ReadCode({
       state={`${only} ${seen}`}
       testID="pairing-read"
     >
-      {only === 'hand' ? null : <ScanWindow hint={hint} onCode={scanned} />}
+      {only === 'hand' ? null : <ScanWindow hint={t('pairing.join.hint')} said={said} onCode={scanned} />}
       {only === 'camera' ? null : (
         // in a browser the keyboard makes the window itself smaller, and nobody takes away a field in which somebody types
         <View style={styles.type} onFocus={() => onByHand(true)}>

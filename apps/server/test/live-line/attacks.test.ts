@@ -2,39 +2,25 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { befriend } from '../friends/support.ts';
 import type { LineWorld, Talk } from './support.ts';
-import { begin, call, move, pass, prepare, SECOND, STAGE, secondPhone, sitDown, startLineWorld } from './support.ts';
+import {
+  begin,
+  call,
+  holdQuestions,
+  move,
+  pass,
+  prepare,
+  SECOND,
+  STAGE,
+  secondPhone,
+  sitDown,
+  startLineWorld,
+} from './support.ts';
 
 let world: LineWorld;
 beforeAll(async () => {
   world = await startLineWorld();
 });
 afterAll(() => world?.close());
-
-/** Every question "may these two families meet?" waits until the test lets it go, in the order in which they come. */
-function holdQuestions() {
-  const { friends } = world.services;
-  const real = friends.familiesMayMeet.bind(friends);
-  const waiting: Array<() => void> = [];
-  let asked = 0;
-  friends.familiesMayMeet = async (one, two) => {
-    const yes = await real(one, two);
-    await new Promise<void>((go) => {
-      waiting.push(go);
-      asked++;
-    });
-    return yes;
-  };
-  return {
-    /** Waits until so many questions have been asked in all. */
-    asked: (count: number) => expect.poll(() => asked).toBe(count),
-    /** Lets the oldest one go, or another one first. */
-    answer: (at = 0) => waiting.splice(at, 1)[0]!(),
-    end() {
-      friends.familiesMayMeet = real;
-      for (const go of waiting.splice(0)) go();
-    },
-  };
-}
 
 /** What the phone shows: the members of its table. */
 const seen = (talk: Talk): string[] | null => {
@@ -51,7 +37,7 @@ describe('two phones of one player', () => {
     const [a, b, c] = [await call(world, kidA), await call(world, kidB), await call(world, late)];
     const before = tables();
     const [codeA, codeB] = [await sitDown(a), await sitDown(b)];
-    const questions = holdQuestions();
+    const questions = holdQuestions(world);
     // table A: this player, then a sister, then this player once more with the other phone
     one.say({ t: 'party.join', code: codeA });
     await questions.asked(1);
@@ -97,7 +83,7 @@ describe('somebody who has gone over to another table', () => {
     for (const { talk, uids } of players) talk.say({ t: 'coop.ready', uids });
     await host.next('coop.room', (r) => r.ready.length === 3);
 
-    const questions = holdQuestions();
+    const questions = holdQuestions(world);
     mover.say({ t: 'party.join', code });
     await questions.asked(1);
     // the Cheer-Off is about to begin, and exactly then the other table says yes
@@ -135,7 +121,7 @@ describe('somebody on the way to a chair', () => {
     const [mum, sister, late] = talks as [Talk, Talk, Talk];
     const before = tables();
     const [old, next] = [await sitDown(mum), await sitDown(sister)];
-    const questions = holdQuestions();
+    const questions = holdQuestions(world);
     late.say({ t: 'party.join', code: old });
     await questions.asked(1);
     mum.say({ t: 'party.join', code: next });
@@ -161,7 +147,7 @@ describe('a friendship that a child has taken along', () => {
     await befriend(world, b, c);
     const [ta, tb, tc] = [await call(world, a), await call(world, b), await call(world, c)];
     const code = await sitDown(ta, tb);
-    const questions = holdQuestions();
+    const questions = holdQuestions(world);
     tc.say({ t: 'party.join', code });
     await questions.asked(1);
     questions.answer();

@@ -1,9 +1,9 @@
 /** Who may sit together, for how long, and what everybody hears about it. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { befriend, end as endFriendship } from '../friends/support.ts';
+import { befriend, end as endFriendship, noticesOf } from '../friends/support.ts';
 import type { Phone } from '../support/phone.ts';
 import type { LineWorld, Talk } from './support.ts';
-import { call, gone, MINUTE, pass, SECOND, sitDown, startLineWorld } from './support.ts';
+import { call, gone, holdQuestions, MINUTE, pass, SECOND, sitDown, startLineWorld } from './support.ts';
 
 let world: LineWorld;
 beforeAll(async () => {
@@ -122,8 +122,8 @@ describe('a table', () => {
     await child.next('party', (p) => p.members.length === 2);
     await here.answered(world);
     await tablet.ok('POST /v1/auth/logout');
+    expect(await second.end()).toBe(1008);
     await here.answered(world);
-    expect(second.code).toBe(1008);
     expect(seen(here)).toHaveLength(2);
     await Promise.all([kid.hangUp(), child.hangUp()]);
     await bye(here);
@@ -289,20 +289,19 @@ describe('a tunnel', () => {
     const code = await sitDown(mum, kid);
     await kid.hangUp();
     await gone(world, phones[1]!);
-    const { friends } = world.services;
-    const real = friends.familiesMayMeet.bind(friends);
-    friends.familiesMayMeet = async (one, two) => {
-      friends.familiesMayMeet = real;
-      await new Promise((resolve) => setTimeout(resolve, 200));
-      return real(one, two);
-    };
+    const questions = holdQuestions(world);
     // the table is busy with somebody else while this phone comes back and its mother waves
     late.say({ t: 'party.join', code });
+    await questions.asked(1);
     const back = await call(world, phones[1]!);
     mum.say({ t: 'emote', id: 'hi' });
     await mum.next('emote');
     // nor does a present jump the queue
-    await world.services.notices.send(world.db, { topic: 'gift', players: [phones[1]!.id] });
+    const { notices } = world.services;
+    await noticesOf(world, () => notices.send(world.db, { topic: 'gift', players: [phones[1]!.id] }));
+    // the lines answer a notice a moment after it has come
+    await new Promise((resolve) => setImmediate(resolve));
+    questions.end();
     await back.next('party', (p) => p.members.length === 3);
     await back.answered(world);
     expect(back.heard.flatMap((m) => (m.t === 'notify' ? [m.topic] : m.t === 'pong' ? [] : [m.t]))).toEqual([

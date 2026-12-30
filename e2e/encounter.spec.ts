@@ -21,6 +21,7 @@ interface Meeting {
   /** Default: the one for this age. */
   helper?: Profile['helper'];
   size?: Size;
+  letters?: number;
   stage?: boolean;
   /** No beat ends by itself until goOn(). */
   stopped?: boolean;
@@ -348,6 +349,41 @@ test('the longest reason leaves room for the face, also above five charms', asyn
   expect((await part(game, 'encounter-friend').boundingBox())!.height).toBeGreaterThan(60);
   await game.picture('long-reason', { also: ['small'] });
 });
+
+for (const letters of [1.3, 2])
+  test(`with letters of ${letters} words, charms, treats and ribbon have their places on the smallest phone`, async ({
+    game,
+  }) => {
+    await meetAt(game, 'soothe', { who: 'blockle', age: 'adult', size: 'small', letters });
+    await game.do((g) => {
+      g.give([{ type: 'item', id: 'popcorn', qty: 2 }]);
+      g.stores.device.getState().change({ bigButtons: true, locale: 'es' });
+    });
+    await part(game, 'encounter-help').click();
+    await noMoreNotes(game);
+    await game.settled();
+    // nothing lies over what Wick says: a finger on the first line finds the words
+    const words = game.text('Con pantuflas, hasta da gusto encontrárselo.');
+    await expect(words).toBeVisible();
+    const line = await boxOf(words);
+    const on = await game.page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.textContent, {
+      x: line.x + 40,
+      y: line.y + 16 * letters,
+    });
+    expect(on).toBe('Con pantuflas, hasta da gusto encontrárselo.');
+    const treats = await boxOf(part(game, 'encounter-treats'));
+    expect(treats.y + treats.height).toBeLessThan(568);
+    await game.picture(`letters-${letters * 10}-help`, { languages: ['es'] });
+
+    await game.tap('Más tarde');
+    await game.tap('Ahora vuelvo');
+    await game.at('globe');
+    await playTo(game, 'ribbon', 'blockle');
+    await expect(part(game, 'ribbon-hold-1')).toBeVisible();
+    await game.settled();
+    expect((await boxOf(part(game, 'ribbon-glass'))).height).toBeGreaterThan(140);
+    await game.picture(`letters-${letters * 10}-hold`, { languages: ['es'] });
+  });
 
 test('it needs a little walk when the last round was not enough', async ({ game }) => {
   await meetAt(game, 'last round', { who: 'hushabye' });

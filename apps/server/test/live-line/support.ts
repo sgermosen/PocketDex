@@ -5,6 +5,7 @@ import type { AddressInfo } from 'node:net';
 import type { ClientMessage, MatchAction, ServerMessage } from '@game/core';
 import { autoAction, canonicalRequest } from '@game/core';
 import type { FastifyInstance } from 'fastify';
+import { expect } from 'vitest';
 import { WebSocket } from 'ws';
 import type { Services } from '../../src/services/index.ts';
 import { LINE_PATH, Lines } from '../../src/services/lines.ts';
@@ -204,6 +205,32 @@ export async function pass(world: World, ms: number, step = ms): Promise<void> {
     tick(world.services);
     await world.settled();
   }
+}
+
+/** Every question "may these two families meet?" waits until the test lets it go, in the order in which they come. */
+export function holdQuestions(world: World) {
+  const { friends } = world.services;
+  const real = friends.familiesMayMeet.bind(friends);
+  const waiting: Array<() => void> = [];
+  let asked = 0;
+  friends.familiesMayMeet = async (one, two) => {
+    const yes = await real(one, two);
+    await new Promise<void>((go) => {
+      waiting.push(go);
+      asked++;
+    });
+    return yes;
+  };
+  return {
+    /** Waits until so many questions have been asked in all. */
+    asked: (count: number) => expect.poll(() => asked).toBe(count),
+    /** Lets the oldest one go, or another one first. */
+    answer: (at = 0) => waiting.splice(at, 1)[0]!(),
+    end() {
+      friends.familiesMayMeet = real;
+      for (const go of waiting.splice(0)) go();
+    },
+  };
 }
 
 // ---------------------------------------------------------------- Cheer-Offs
