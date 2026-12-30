@@ -40,6 +40,8 @@ It is a `human` task because it needs a rented machine and real phones. An agent
 ## Easy to get wrong
 - Never on the machine on which families play: reading an extract takes all of its memory and disk
 - `docker compose -f infra/compose.maps.yml down --volumes` between two countries. Otherwise the service still has the last one, and where the two touch each other nobody notices it
+- **The same square "could not be made" every time?** Look at the reason in that line. _"the question took too long"_ or _"RangeError"_ in the middle of a large city: then `QUERY_TIMEOUT_S` in `apps/server/src/atlas/osm/query.ts` or `ANSWER_MS` and `MAX_ANSWER_BYTES` in
+  `overpass.ts` are too small for it. They were chosen for a server on which families wait; this command is alone on its machine and may take longer. Never open a country with such a hole: a big city is where most families live
 - A square in the middle of the sea is right when it is empty. A square in the middle of a town is not, and the command cannot tell the two apart
 
 ## Done when

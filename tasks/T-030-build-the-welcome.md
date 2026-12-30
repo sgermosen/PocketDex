@@ -112,9 +112,10 @@ the texts first and comes back to the same place, big buttons with calm motion a
 one of them has passed, the pictures were looked at in both languages and three sizes. The celebration and the page above it were looked at in 3D with a scratch test: a whole meeting with the 3D picture takes three minutes on a computer
 without a graphics card, that is no test for every day.
 
-**Missing:** `npm run check` as a whole.
+**Missing:** `npm run check` is not green, but nothing of this task is red in it (30 December, 05:30 to 05:37 UTC: lint, recipes, content and backlog green, 5,377 of 5,380 tests). Red are only tasks that others are working on:
+`e2e/place-globe.spec.ts:9` takes a file that leads into a package (T-071), a function in `features/festival` is called `fetch` like the one of the network (T-053), `Date.now()` in `CreatureScreen.tsx` (T-041) and `WardrobeScreen.tsx` (T-045).
 
-**Next step:** `npm run check`, then the second pair of eyes.
+**Next step:** the second pair of eyes. On the emulator of Android somebody looks at the label below the lantern: `npm run look -- phone -g "title|welcome"`.
 
 Decisions:
 - Taken by hand although T-033 is not `done`: its pieces in `src/meet/` were built at the same moment, only beat 6 needs them.

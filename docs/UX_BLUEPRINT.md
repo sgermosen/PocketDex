@@ -137,7 +137,7 @@ without a lock, for the answer to a multiplication.
   Below the doors, only for the profile of a grown-up: *Remind me of a walk*, off at first. A sheet with one or two days, an hour and the sentence that the phone will say; after four times without the game it is silent.
   *Done, give the phone back* at the bottom. Whoever leaves the last of these pages in any way locks the door behind them: the next one is asked again.
 - `placeGlobe`: map with a dome. *Here, where we are* (one position, stays on this phone) or choose a town from a list that is inside the app. The dome stands still in the middle and the map moves below it, so
-  no thumb covers the place that is being chosen; four arrows do the same. Radius slider 200-2000 m with walking time. The globe can be placed while the streets are still on their way.
+  no thumb covers the place that is being chosen; four arrows do the same. Radius slider 200-2000 m with walking time; where the globe ends earlier for a child, the map says so at that line. The globe can be placed while the streets are still on their way.
   *Show the code* and *Copy from another phone*: the place goes from screen to camera, never through the network. *Take the globe away* at the bottom.
 - `safety`: per player: minutes, quiet hours, radius, handshake, trading, ways to move, gentle mode; for the whole family: purchases and their limit. Every rule says in one sentence what it does, exactly as it is set now, and counts at once.
   The page of a child has no live map, not even a grey one. On its own phone a child reads its rules without a question at the door, and can change nothing.

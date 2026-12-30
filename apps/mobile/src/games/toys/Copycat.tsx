@@ -129,7 +129,6 @@ export function Copycat({ round, room }: ToysProps<Row, RowInput>) {
       ) : null}
       <Steps floor={floor} order={order} at={at} />
       <TrailDust at={finger} colour={colours.honey} />
-      <Glass room={room} gesture={gesture} />
       <View style={[styles.mat, matOf(floor)]} pointerEvents="none" />
       {MOVES.map((name, move) => (
         <ArrowButton
@@ -143,6 +142,7 @@ export function Copycat({ round, room }: ToysProps<Row, RowInput>) {
           onPress={() => choose(move)}
         />
       ))}
+      <Glass room={room} gesture={gesture} />
       <Again at={floor.again} size={floor.other} showing={showing} onPress={() => round.touch({ again: true })} />
       {showing ? null : (
         <Coach
@@ -230,7 +230,7 @@ interface ArrowButtonProps {
   wanted: boolean;
   onPress(): void;
 }
-/** A finger goes through it to the glass, so `onPress` is only for screen readers and keys. */
+/** The glass above it takes the finger, so `onPress` is only for screen readers and keys. */
 function ArrowButton({ move, label, floor, held, shown, wanted, onPress }: ArrowButtonProps) {
   const { button, thick, buttons } = floor;
   const { x, y } = buttons[move]!;
@@ -240,7 +240,6 @@ function ArrowButton({ move, label, floor, held, shown, wanted, onPress }: Arrow
       <Shine at={{ x, y }} size={button * 1.7} light={light} />
       <View
         style={{ position: 'absolute', left: x - button / 2, top: y - button / 2 }}
-        pointerEvents="none"
         testID={shown ? `game-shows-${move}` : undefined}
       >
         <Toy

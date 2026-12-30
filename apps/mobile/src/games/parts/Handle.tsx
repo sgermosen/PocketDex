@@ -10,7 +10,10 @@ export interface HandleProps {
   onPress(): void;
 }
 
-/** The toy of a game for a screen reader. Nobody can see it, and a finger goes through it to the glass. */
+/**
+ * The toy of a game for a screen reader. Nobody can see it. It lies below the glass, which takes every finger, and not with
+ * `pointerEvents="none"`: then a finger that looks for it with the screen reader of Android would never find it.
+ */
 export const Handle = ({ at, size, label, held, onPress }: HandleProps) => (
   <View
     style={{ position: 'absolute', left: at.x - size / 2, top: at.y - size / 2, width: size, height: size }}
@@ -20,6 +23,5 @@ export const Handle = ({ at, size, label, held, onPress }: HandleProps) => (
     aria-checked={held}
     accessibilityActions={[{ name: 'activate' }]}
     onAccessibilityAction={onPress}
-    pointerEvents="none"
   />
 );

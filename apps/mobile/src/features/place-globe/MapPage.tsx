@@ -20,7 +20,7 @@ import { JustPlaced, Standing } from './Standing.tsx';
 import type { Squares } from './squares.ts';
 
 /** Points that everything above and below the map takes. The map gets the rest, and it never moves when the words around it change. */
-const AROUND = { low: 264, high: 400, wayBack: 64, rules: 40 } as const;
+const AROUND = { low: 264, high: 385, wayBack: 64, rules: 36 } as const;
 const [LEAST, MOST] = [240, 700];
 
 export interface MapPageProps extends Place, StandingProps {
@@ -96,6 +96,12 @@ export function MapPage({ squares, stands, moved, onPlace, onLeave, ...start }: 
     : t(same ? 'placeGlobe.map.stands' : 'placeGlobe.map.find');
   /** A low phone has no room for them above the map. Large letters would cover the map, so for them somebody scrolls. */
   const words = !low || (largeLetters && !put) ? 'above' : put ? 'below' : 'on the map';
+  const below =
+    words === 'below' ? (
+      <Words align="center" color="soft" testID="place-say">
+        {say}
+      </Words>
+    ) : null;
   const around = low ? AROUND.low : AROUND.high + (hadOne ? AROUND.wayBack : 0) + (hasRules ? AROUND.rules : 0);
   const wayBack = { label: t('placeGlobe.map.leave'), icon: 'sign-undo', disabled: busy, onPress: onLeave } as const;
 
@@ -167,12 +173,9 @@ export function MapPage({ squares, stands, moved, onPlace, onLeave, ...start }: 
             testID="place-rules"
           />
         ) : null}
-        {words === 'below' ? (
-          <Words align="center" color="soft" testID="place-say">
-            {say}
-          </Words>
-        ) : null}
+        {moved ? null : below}
         {put ? <JustPlaced moved={moved} onShow={start.onShow} /> : same ? <Standing {...start} /> : null}
+        {moved ? below : null}
       </View>
     </Page>
   );

@@ -155,9 +155,10 @@ function IsItRight({ code, now, onJoin, onOther }: IsItRightProps) {
 /** Two pictures of the same child. Neither of them gets lost with the other one: both can be put together again in the wardrobe. */
 function WhoAreYou({ mine, theirs, onChosen }: { mine: Face; theirs: Face; onChosen(face: Face): void }) {
   const t = useText();
-  const { low, high } = useRoomFor();
+  const { low, high, beside } = useRoomFor();
   const [chosen, setChosen] = useState<Face | null>(null);
-  const size = low ? 104 : high ? 168 : 124;
+  const size = !beside ? 76 : low ? 104 : high ? 168 : 124;
+  const align = beside ? 'center' : 'left';
   const card = (face: Face, where: string, testID: string) => {
     const name = t.nickname(face.nickname);
     return (
@@ -171,22 +172,24 @@ function WhoAreYou({ mine, theirs, onChosen }: { mine: Face; theirs: Face; onCho
           setChosen(face);
           onChosen(face);
         }}
-        style={styles.face}
+        style={beside ? styles.face : styles.line}
         testID={testID}
       >
         <KeeperMedallion avatar={face.avatar} size={size} label={name} />
-        <Words kind="heading" align="center">
-          {name}
-        </Words>
-        <Words kind="label" align="center" color={colours.ink}>
-          {where}
-        </Words>
+        <View style={[styles.names, !beside && styles.rest]}>
+          <Words kind="heading" align={align}>
+            {name}
+          </Words>
+          <Words kind="label" align={align} color={colours.ink}>
+            {where}
+          </Words>
+        </View>
       </Card>
     );
   };
   return (
     <Leaf title={t('pairing.join.title')} back="none" heading={t('pairing.join.face')} testID="pairing-faces">
-      <View style={styles.faces}>
+      <View style={[styles.faces, beside && styles.beside]}>
         {card(mine, t('pairing.join.mine'), 'pairing-mine')}
         {card(theirs, t('pairing.join.theirs'), 'pairing-theirs')}
       </View>
@@ -225,7 +228,8 @@ function AtTable() {
 }
 
 const styles = StyleSheet.create({
-  faces: { flexDirection: 'row', gap: SPACE.medium },
+  faces: { gap: SPACE.medium },
+  beside: { flexDirection: 'row' },
   face: {
     flex: 1,
     alignItems: 'center',
@@ -233,4 +237,7 @@ const styles = StyleSheet.create({
     paddingVertical: SPACE.large,
     paddingHorizontal: SPACE.small,
   },
+  line: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
+  names: { gap: SPACE.hair },
+  rest: { flex: 1, minWidth: 0 },
 });

@@ -112,3 +112,6 @@ What was decided, and why:
 
 **Seen from outside** (2026-12-30-a, 04:27 UTC): `node apps/mobile/scripts/check-privacy.mjs` is red on GitHub since commit `2f536f0`: `src/features/place-globe/squares.ts` calls the network without `services.net`, which refuses positions.
 → repaired: the function has another name now (`bring`), it never called the network by itself. `check-privacy.mjs` was green at 04:43.
+
+**Seen from outside** (2026-12-29-a, 05:42 UTC): `e2e/place-globe.spec.ts` line 9 takes `scaleFor` from `placing.ts`, which leads to `@game/core`. Newer versions of Node refuse that way back into `packages/`, so **no** browser test would start on GitHub: the save keeps the file back in `tasks/unfinished/55ab61.patch`, and nobody has played it there yet.
+Measure the distance on the screen instead (two known places and their pixels), or move `glassOf` and `scaleFor` into a file of their own that takes nothing from a package. `node tools/typecheck.mjs e2e` says when it is good.

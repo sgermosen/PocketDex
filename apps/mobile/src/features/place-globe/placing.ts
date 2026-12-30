@@ -2,8 +2,8 @@
 import type { LatLng, Vec2 } from '@game/core';
 import { atlasPacks, BALANCE, project, unproject } from '@game/core';
 
-/** Points beside the glass, for an arrow and a little air. */
-const BESIDE = 60;
+/** Points beside the glass, for an arrow with its edge and a little air. */
+const BESIDE = 66;
 /** The map ends here, as every map of this kind. */
 const MAX_LAT = 85;
 /** More squares are never looked at together. Only near the poles, where they are small, there would be more. */
