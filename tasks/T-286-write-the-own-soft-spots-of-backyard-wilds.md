@@ -73,3 +73,5 @@ The others: Pebblob, Linenoceros, Patchlantic, Poolligator, Stuckite, Mudame, Zu
 **Next step:** look at the page of three of them in the album (the open box), then `done`. The verify command was green at 11:10 UTC. If it is red later, first look whose creature it names: it checks all globes.
 
 **Seen from outside** (2026-12-30-a, T-279, 11:10 UTC): a sentence has **at most 60 letters, in English and in Spanish**, and `npm run content:check` refuses a longer one. On the smallest phone it stands between the friend and five charms, and each line more takes away a piece of the face.
+
+**The last reader, who had all 368 before them** (2026-12-30-a, 11:28 UTC): new are Swoonflower (it faints for the ninth time, into the cushion) and Zucchinini (the photo that blinked was close to Memorabelle’s). No charm was changed. Why: *Decided, and why* in the journal. A missing soft spot is an error of `content:check` now, so nothing about `validate.ts` is left.

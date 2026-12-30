@@ -25,6 +25,12 @@ const HALF_WIDTH = 0.55;
 /** From the border of the way to a thing. */
 const BESIDE_M = 1.3;
 const FARTHEST_M = 9;
+/** Close to home something stands opposite of every group as well: whoever looks across the way has turned their back to the group. */
+const BOTH_SIDES_M = 95;
+/** Large things alone in the middle distance, so that nobody ever looks at bare ground. */
+const BEHIND_M: [least: number, most: number] = [13, 30];
+const BEHIND_SHARE = 0.95;
+const BEHIND_APART_M = 9;
 /** Creatures, wells and children need room. */
 const PLACE_FREE_M = 4.5;
 const TREE_FREE_M = 2.2;
@@ -64,10 +70,11 @@ export function* waysideSteps(ground: Ground, specs: readonly PropSpec[]): Gener
   const isLarge = (s: PropSpec): boolean => s.on === 'edge' || (s.on === 'green' && s.size[1] > LARGE_M);
   const [large, small] = [bagOf(dry.filter(isLarge)), bagOf(dry.filter((s) => !isLarge(s)))];
 
-  const put = (spec: PropSpec, size: number, pos: Vec2, way: Vec2, rng: Rng): boolean => {
+  const put = (spec: PropSpec, size: number, pos: Vec2, way: Vec2, rng: Rng, apart = 0): boolean => {
     const half = size * HALF_WIDTH;
     if (!isFree(ground, pos, half)) return false;
-    if (out.some((o) => hypot(o.pos.x - pos.x, o.pos.y - pos.y) < o.size * HALF_WIDTH + half)) return false;
+    if (out.some((o) => hypot(o.pos.x - pos.x, o.pos.y - pos.y) < Math.max(apart, o.size * HALF_WIDTH + half)))
+      return false;
     // the front looks to whoever comes along, never quite the same way
     const yaw = (Math.atan2(way.x - pos.x, pos.y - way.y) * 180) / Math.PI + rng.range(-28, 28);
     out.push({
@@ -85,22 +92,40 @@ export function* waysideSteps(ground: Ground, specs: readonly PropSpec[]): Gener
   for (const stop of stops) {
     yield;
     const rng = new Rng(stop.seed);
-    const main = large(rng);
-    if (!main) break;
-    const size = Math.min(LARGEST_M, rng.range(main.size[0], main.size[1]));
-    const off = Math.min(FARTHEST_M, ROAD_HALF_M.path + BESIDE_M + size * HALF_WIDTH + rng.range(0.4, 2));
-    const found = TRIES.find(([step, turn]) => put(main, size, beside(stop, step, off * stop.side * turn), stop, rng));
-    if (!found) continue;
-    const [step, turn] = found;
-    for (let n = rng.int(1, 3); n > 0; n--) {
+    /** A large thing beside the way. Where it stands now, or null. */
+    const stand = (side: number): { size: number; off: number; step: number; side: number } | null => {
+      const spec = large(rng);
+      if (!spec) return null;
+      const size = Math.min(LARGEST_M, rng.range(spec.size[0], spec.size[1]));
+      const off = Math.min(FARTHEST_M, ROAD_HALF_M.path + BESIDE_M + size * HALF_WIDTH + rng.range(0.4, 2));
+      const found = TRIES.find(([step, turn]) => put(spec, size, beside(stop, step, off * side * turn), stop, rng));
+      return found ? { size, off, step: found[0], side: side * found[1] } : null;
+    };
+    const main = stand(stop.side);
+    if (!main) continue;
+    for (let n = rng.int(1, 2); n > 0; n--) {
       const spec = small(rng);
       if (!spec) break;
       const high = rng.range(spec.size[0], spec.size[1]);
       // small things stand at the border of the way or around the large one
-      const near = spec.on === 'pavement' ? ROAD_HALF_M.path + BESIDE_M + rng.range(0, 0.6) : off + rng.range(-1, 1.4);
-      const away = (size + high) * HALF_WIDTH + rng.range(0.3, 1.2);
+      const near =
+        spec.on === 'pavement' ? ROAD_HALF_M.path + BESIDE_M + rng.range(0, 0.6) : main.off + rng.range(-1, 1.4);
+      const away = (main.size + high) * HALF_WIDTH + rng.range(0.3, 1.2);
       for (const to of rng.shuffle([-1, 1, -1.7, 1.7]))
-        if (put(spec, high, beside(stop, step + to * away, near * stop.side * turn), stop, rng)) break;
+        if (put(spec, high, beside(stop, main.step + to * away, near * main.side), stop, rng)) break;
+    }
+    if (hypot(stop.x, stop.y) < BOTH_SIDES_M) stand(-main.side);
+  }
+  for (const stop of stops) {
+    yield;
+    const rng = new Rng(hash32(stop.seed, 'behind'));
+    for (const side of [stop.side, -stop.side]) {
+      const spec = rng.chance(BEHIND_SHARE) ? large(rng) : undefined;
+      if (!spec) continue;
+      const size = Math.min(LARGEST_M, rng.range(spec.size[0], spec.size[1]));
+      for (let tries = 0; tries < 4; tries++)
+        if (put(spec, size, beside(stop, rng.range(-7, 7), rng.range(...BEHIND_M) * side), stop, rng, BEHIND_APART_M))
+          break;
     }
   }
   return out;

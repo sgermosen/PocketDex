@@ -74,3 +74,5 @@ The last column is what is allowed: the two that the element needs anyway, its g
 The others: Cardbeep, Bumpardon (pardon number forty-two), Discolander, Nosewhere (the waffles of its story are back), Encora. In Spain a "cuadra" is a stable, so it is not in the sentence of Letgorilla any more. No charm was changed. All six new ribbons fit: open arms, a round drum, a neck as long as the rules, a quake, stars on the ceiling, a cone. In each language at most two sentences begin with the same word. Checks for the globe and for Spanish, the content tests and biome are green.
 
 **Next step:** look at the page of three of them in the album (the open box), then `done`.
+
+**The last reader, who had all 368 before them** (2026-12-30-a, 11:28 UTC): new are Twobble and Cardbeep, and Discolander in Spanish. No charm was changed. Why: *Decided, and why* in the journal. A missing soft spot is an error of `content:check` now, so nothing about `validate.ts` is left.

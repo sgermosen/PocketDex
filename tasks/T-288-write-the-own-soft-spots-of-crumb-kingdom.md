@@ -72,3 +72,5 @@ The last column is what is allowed: the two that the element needs anyway, its g
 The others: Hoptoast, Stirlock (its gift is in it now: the chocolate on your nose), Beaterix, Picnicolas, Sitadel (nobody is told to open a window any more: small children live on high floors, too), Bananagain, Wasagna, Ketchuproar. No charm was changed. In each language at most two sentences begin with the same word. Checks for the globe and for Spanish, the content tests and biome are green.
 
 **Next step:** look at the page of three of them in the album (the open box), then `done`.
+
+**The last reader, who had all 368 before them** (2026-12-30-a, 11:28 UTC): new are Scorchibald, Oopsorbet, Sitadel, Tiltoria (it leans on its stone; before one had to know a famous tower) and Bananagain, Ketchuproar in English, Undercarrot in Spanish. No charm was changed. Why: *Decided, and why* in the journal. A missing soft spot is an error of `content:check` now, so nothing about `validate.ts` is left.

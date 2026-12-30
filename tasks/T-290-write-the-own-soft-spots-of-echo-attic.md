@@ -67,3 +67,5 @@ unpluggle now has the ribbon `spiral` (its cable, still curled up) instead of `z
 | outgrowl | Cold water only! It has never shrunk, and it never will. | No, it has not shrunk. Somebody has been watering YOU! |
 
 All the ribbons of the later forms fit their stories; none was changed. The box about the page in the album is the only thing between this task and `done`: it is for the lead.
+
+**The last reader, who had all 368 before them** (2026-12-30-a, 11:28 UTC): new are Tincanto, Housewarble (three creatures played musical chairs) and Anecdodo (four creatures dreamed that something never happens). No charm was changed. Why: *Decided, and why* in the journal. A missing soft spot is an error of `content:check` now, so nothing about `validate.ts` is left.

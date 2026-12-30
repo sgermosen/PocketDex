@@ -261,8 +261,7 @@ describe('water', () => {
       .field({ natural: 'water' }, [1099, 1153], 2, 2)
       .way({ natural: 'water' }, ...circle(1200, 1200, 6))
       .way({ waterway: 'ditch' }, [900, 1400], [1400, 1400])
-      .way({ waterway: 'drain', tunnel: 'culvert' }, [900, 1500], [1400, 1500])
-      .way({ natural: 'water', intermittent: 'yes' }, ...rectangle([1250, 1250], 20, 20));
+      .way({ waterway: 'drain', tunnel: 'culvert' }, [900, 1500], [1400, 1500]);
     const { water } = await convert(v);
     expect(water).toHaveLength(3);
     const [pond, round, ditch] = water;
@@ -276,6 +275,60 @@ describe('water', () => {
     expect(covers([ditch!], 1150, 1400)).toBe(true);
     // the phones lose narrower bands when they put their map together
     expect(filledArea(ditch!)).toBeGreaterThan(500 * 4.5);
+  });
+
+  it('is there as well when it dries up in summer: after a storm it is back', async () => {
+    const dry = { intermittent: 'yes' };
+    const v = village()
+      .field({ natural: 'water', ...dry }, [1000, 1000], 20, 20)
+      .field({ landuse: 'basin', ...dry }, [1100, 1000], 20, 20)
+      .way({ waterway: 'stream', ...dry }, [900, 1400], [1400, 1400]);
+    const { water } = await convert(v);
+    expect(water).toHaveLength(3);
+    for (const [x, y] of [
+      [1010, 1010],
+      [1110, 1010],
+      [1150, 1400],
+    ] as const) {
+      expect(covers(water, x, y), `${x}, ${y}`).toBe(true);
+    }
+  });
+
+  it('is what people bathe in too: pools and bathing places where everybody walks, not in the gardens of others', async () => {
+    const v = village()
+      .way({ highway: 'residential' }, [900, 990], [1400, 990])
+      .way({ highway: 'footway' }, [1500, 990], [1500, 1300])
+      .field({ leisure: 'park' }, [1000, 1000], 300, 300)
+      // in the park, beside the park, beside a path, beside a street
+      .field({ leisure: 'swimming_pool' }, [1100, 1100], 25, 12)
+      .field({ leisure: 'swimming_area' }, [1200, 1200], 30, 30)
+      .field({ leisure: 'swimming_pool', access: 'private' }, [1304, 1100], 10, 5)
+      .field({ leisure: 'swimming_pool' }, [1505, 1100], 10, 5)
+      .field({ leisure: 'swimming_pool' }, [950, 980], 10, 5)
+      // behind a house
+      .field({ leisure: 'swimming_pool' }, [950, 950], 10, 5);
+    const { water } = await convert(v);
+    expect(water).toHaveLength(5);
+    expect(covers(water, 1110, 1105)).toBe(true);
+    expect(covers(water, 1215, 1215)).toBe(true);
+    expect(covers(water, 955, 952)).toBe(false);
+  });
+
+  it('is in a fountain, and whoever meets there stands beside it', async () => {
+    const v = village()
+      .way({ highway: 'footway' }, [900, 1000], [1040, 1000], [1040, 1100])
+      .way({ highway: 'footway' }, [900, 1200], [1100, 1200])
+      .way({ amenity: 'fountain' }, ...circle(1000, 1015, 8))
+      // only a point on the map
+      .node({ amenity: 'fountain' }, [1000, 1206])
+      // out of the wall comes water to drink, and nothing stays there
+      .node({ amenity: 'fountain', drinking_water: 'yes' }, [1090, 1202]);
+    const { water, spots } = await convert(v);
+    expect(water).toHaveLength(2);
+    expect(covers(water, 1000, 1015)).toBe(true);
+    expect(covers(water, 1000, 1206)).toBe(true);
+    expect(spots.filter((s) => s.k === 'fountain')).toHaveLength(3);
+    for (const { x, y } of spots) expect(covers(water, x, y), `${x}, ${y}`).toBe(false);
   });
 
   it('moves a place from the edge of a pond to the path', async () => {

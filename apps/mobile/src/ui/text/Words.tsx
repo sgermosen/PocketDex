@@ -2,7 +2,7 @@ import type { ComponentRef, Ref } from 'react';
 import { memo } from 'react';
 import type { TextProps, TextStyle } from 'react-native';
 import { Platform, StyleSheet, Text } from 'react-native';
-import { colours } from '../theme/colours.ts';
+import { colours, vinyl } from '../theme/colours.ts';
 import { useInk, useTheme } from '../theme/theme.tsx';
 import type { TypeName } from '../theme/type.ts';
 import { TYPE } from '../theme/type.ts';
@@ -24,6 +24,12 @@ export interface WordsProps extends Omit<TextProps, 'style'> {
 
 /** One line may shrink to this share before it is cut. What was enlarged may give all of that back: a word that fits with small letters fits with large ones, too. */
 const LEAST = 0.78;
+/** An icon may be as light as these colours are, words need more. */
+const MEANINGS = {
+  good: vinyl(colours.good).ink,
+  careful: vinyl(colours.careful).ink,
+  stop: vinyl(colours.stop).ink,
+};
 const HEADERS: ReadonlySet<TypeName> = new Set(['display', 'title', 'heading']);
 
 /** All text of the app. Follows the text size of the phone and the ink of the surface it stands on. */
@@ -35,10 +41,8 @@ export const Words = memo(function Words({ kind = 'body', color, align, lines, s
     ink: colours.ink,
     soft: surface === colours.ink ? colours.inkSoft : surface,
     cream: colours.cream,
-    accent: accent.face,
-    good: colours.good,
-    careful: colours.careful,
-    stop: colours.stop,
+    accent: accent.ink,
+    ...MEANINGS,
   };
   const most = rest.maxFontSizeMultiplier ?? grow;
   const { asked, ours } = useLetters(most);

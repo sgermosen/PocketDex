@@ -27,6 +27,7 @@ import {
   ROUND,
   Row,
   Rows,
+  readableUnder,
   realmColours,
   SHADOW,
   SPACE,
@@ -306,12 +307,15 @@ function SoftSpot({ needs, text }: { needs: ElementId; text: string }) {
   );
 }
 
+/** A white creature has a card that ends somewhere, too. */
+const edgeOf = (tint: string): string => readableUnder(mix(tint, colours.paperLight, 0.35), colours.paperLight, 1.6);
+
 /** The one that nobody else has for this reason. It comes before the two that everybody with its element shares. */
 function OwnSpot({ species, needs, because }: { species: Species; needs: ElementId; because: string }) {
   const t = useText();
   return (
     <View
-      style={[styles.own, { borderColor: mix(species.tint[0], colours.paperLight, 0.35) }]}
+      style={[styles.own, { borderColor: edgeOf(species.tint[0]) }]}
       accessible
       accessibilityLabel={`${t(`common.element.${needs}`)}. ${because} ${t('album.species.ownSpot', { name: species.name })}.`}
       testID="own-spot"

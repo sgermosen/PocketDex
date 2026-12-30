@@ -73,3 +73,5 @@ Ribbons of the seven later forms: Pageturnip `spiral` (it grows round and round)
 | chronocle | Twenty-seven o’clock, and the sun is still up. Perfect! | The sun says it is early. And the sun was here first. |
 
 All the ribbons of the later forms fit their stories; none was changed. The box about the page in the album is the only thing between this task and `done`: it is for the lead.
+
+**The last reader, who had all 368 before them** (2026-12-30-a, 11:28 UTC): new are Everybodear (the empty bus in which Everybody sings), Promisunday (Tutuboot already loves puddles) and Windnocent (Dramatree already blames the wind), and Readish and Hoppitopter in English. No charm was changed. Why: *Decided, and why* in the journal. A missing soft spot is an error of `content:check` now, so nothing about `validate.ts` is left.

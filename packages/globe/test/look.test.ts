@@ -221,6 +221,41 @@ describe('decoration', () => {
     }
   });
 
+  it('whoever stands on the first ways sees it, wherever they look: along the way and across it', () => {
+    const meadow = emptyGlobeMap();
+    const spots: Array<Vec2 & { ux: number; uy: number }> = [];
+    for (const { c, p } of meadow.roads)
+      for (let i = 2; c === 'path' && i < p.length; i += 2) {
+        const [x, y, dx, dy] = [p[i]!, p[i + 1]!, p[i]! - p[i - 2]!, p[i + 1]! - p[i - 1]!];
+        const l = Math.hypot(dx, dy);
+        if (Math.hypot(x, y) < 80) spots.push({ x, y, ux: dx / l, uy: dy / l });
+      }
+    expect(spots.length).toBeGreaterThan(24);
+    for (const { id, props } of rawContent.realms) {
+      const placed = propPlacements(meadow, props);
+      const seen = spots.flatMap(({ x, y, ux, uy }) => {
+        // a phone shows only the closest ones
+        const near = placed.map(({ pos }) => ({ x: pos.x - x, y: pos.y - y, away: distance(pos, { x, y }) }));
+        near.sort((a, b) => a.away - b.away);
+        return [
+          [ux, uy],
+          [-uy, ux],
+          [-ux, -uy],
+          [uy, -ux],
+        ].map(([fx, fy]) => {
+          // the camera stands behind the keeper, and a phone that is held upright is narrow
+          const inPicture = (one: (typeof near)[number]): boolean => {
+            const [ahead, aside] = [one.x * fx! + one.y * fy!, one.x * fy! - one.y * fx!];
+            return ahead > 3 && one.away < 45 && Math.abs(aside) < (ahead + 19) * 0.225;
+          };
+          return near.slice(0, 17).filter(inPicture).length;
+        });
+      });
+      expect(seen.filter((n) => n === 0).length / seen.length, `${id}: bare ground`).toBeLessThan(0.03);
+      expect(seen.filter((n) => n > 1).length / seen.length, `${id}: two or more`).toBeGreaterThan(0.8);
+    }
+  });
+
   it('every globe of the game gets some', () => {
     for (const realm of rawContent.realms) {
       const placed = propPlacements(town, realm.props);

@@ -63,6 +63,8 @@ export interface Vinyl {
   rim: string;
   /** Text and icons on the face, always at least 4.5 : 1. */
   on: string;
+  /** The colour as writing on paper: as deep as it has to be, because a white creature has a page in the album, too. Always at least 4.5 : 1. */
+  ink: string;
 }
 
 const vinylCache = new Map<string, Vinyl>();
@@ -80,6 +82,7 @@ export function vinyl(colour: string): Vinyl {
     lip: shadow(face, dark ? 0.3 : 0.34),
     rim: shadow(face, dark ? 0.52 : 0.5),
     on: dark ? INK : colours.cream,
+    ink: readableUnder(colour, colours.paperDeep, 4.5),
   };
   vinylCache.set(colour, made);
   return made;
