@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 14:22
 by: 2026-12-30-a
 needs: []
-files: [apps/mobile/src/ui/surfaces/Sheet.tsx, apps/mobile/src/ui/shell/Toasts.tsx, apps/mobile/src/stage/hands.ts, e2e/tray.spec.ts]
+files: [apps/mobile/src/ui/course.ts (new), apps/mobile/src/ui/index.ts, apps/mobile/src/ui/surfaces/Sheet.tsx, apps/mobile/src/ui/shell/Toasts.tsx, apps/mobile/src/stage/hands.ts, apps/mobile/src/stage/Fingers.tsx, apps/mobile/src/features/album/turning.ts, apps/mobile/src/features/album/use-turning.ts, apps/mobile/src/debug/controls.ts, apps/mobile/test/ui/course.test.ts (new), apps/mobile/test/stage/hands.test.ts (new), apps/mobile/test/features/album-turning.test.ts, e2e/tray.spec.ts, e2e/support/slide.ts (new)]
 verify: npx vitest run --project mobile ui/ stage/ && npm run e2e -- tray
 parts: []
 ---
@@ -41,3 +41,19 @@ Nothing goes the other way than the finger. Today a sheet may close although it 
 
 ## Where it stands
 Just started.
+
+## Where it stands
+**Built, 14:50 UTC on 30 December. Waits for its last run in the browser and then for a second pair of eyes.**
+
+**All three could happen**, each was seen in the browser before the repair, with a finger that runs 210 points in 40 ms and then slows down for 24 ms: a sheet that was pushed up closed, a note that was pulled down left, and the globe came back by 101 degrees after the finger had turned it the other way.
+
+**What works now**
+- `ui/course.ts` knows the way of a finger (`setOut`, `follow`), and what a finger means that lets go (`quickWay` for sheets and notes, `swing` for the globe). The album uses the same `follow`; its rule `goesOver` stayed where it was
+- The way counts from the touch and not from the moment when the gesture begins. Otherwise a twitch that rolls back by 2 points has the wrong direction
+- Limits as before: a sheet closes after a third of its height or 160 points, or above 900 points a second; a note leaves after 18 points, or above 400
+- New for a finger that slows down: a sheet that was pulled down quickly closes although its speed says the opposite, as in the album. The globe gets no swing from such a finger, it stays where it was left
+- `g.yaw()` in the test controls: how far fingers have turned the picture
+
+**For the second pair of eyes:** two fingers on the globe where one leaves earlier; a finger that goes to and fro on the handle; calm mode; a finger on a real phone (the speeds are those of the browser part of the library, Android is known only from its code).
+
+**Left alone on purpose:** a sheet that was pulled down by more than a third closes, also when the finger is on its way back up by then. That is a finger that does not slow down, and it was so before.

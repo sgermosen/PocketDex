@@ -66,7 +66,7 @@ test('a tray closes with its handle and with every way back, and its screen is s
 });
 
 /**
- * Fingers that run and slow down before they leave the glass. The gesture believes that they fly backwards, with more than 2,000 points a second
+ * Fingers that run and slow down before they leave the glass. The gesture believes that they fly backwards, with more than 1,500 points a second
  * (apps/mobile/src/ui/course.ts). Once a sheet closed that somebody had pushed up, a note left that was pulled down, and the globe spun back.
  */
 const LAZY = [0, 70, 126, 168, 196, 210, 210.4, 210.7, 211];
@@ -90,7 +90,7 @@ test('a sheet stays when it is pushed up, and closes when it is pulled down, als
   expect((await handle.boundingBox())!.y).toBeCloseTo(before.y, 0);
 
   // not even a third of the way: only the quick finger closes it
-  for (const path of [QUICK, [0, 50, 92, 112, 118, 119, 119.3, 119.6]]) {
+  for (const path of [QUICK, [0, 30, 60, 110, 145, 150, 150.2, 150.4, 150.6]]) {
     await slide(handle, 'y', path);
     await expect(tray, `a finger that pulls ${path.join()} closes it`).toHaveCount(0);
     await game.tap('A tray, always tall');
