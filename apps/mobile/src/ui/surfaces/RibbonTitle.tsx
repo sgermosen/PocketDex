@@ -9,7 +9,7 @@ import { vinyl } from '../theme/colours.ts';
 import { Ink, useTheme } from '../theme/theme.tsx';
 import { SHADOW, SPACE } from '../theme/tokens.ts';
 import { TYPE } from '../theme/type.ts';
-import { titleLook } from './title-look.ts';
+import { isTooLong, titleLook } from './title-look.ts';
 
 const TAIL = 24;
 
@@ -46,7 +46,10 @@ export function RibbonTitle({ title, icon, colour, ref }: RibbonTitleProps) {
   const { width, fontScale } = useWindowDimensions();
   /** One long word between two buttons, on the smallest phone: there every point belongs to the letters. With large ones the picture gives way. */
   const letters = Math.min(fontScale, TYPE[look.kind].grow);
-  const tight = width < 360 && look.lines === 1 && title.length * letters > (letters > 1 ? 9 : 11);
+  const tight =
+    look.lines === 1
+      ? width < 360 && title.length * letters > (letters > 1 ? 9 : 11)
+      : isTooLong(title, width, letters);
   const picture = look.icon && !(tight && letters > 1);
   return (
     <View style={styles.ribbon}>

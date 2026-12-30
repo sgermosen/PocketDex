@@ -5,7 +5,7 @@ import { LEGAL } from '../apps/mobile/src/generated/legal.ts';
 import { complaints } from './support/friendly.ts';
 import type { Game, Size } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
-import { takeTime } from './support/meet.ts';
+import { goOn, takeTime } from './support/meet.ts';
 import { listen } from './support/voice.ts';
 
 const LANGUAGES = ['en', 'es'] as const;
@@ -31,6 +31,7 @@ test('whoever cannot read sees what to hold in front of the window, and then the
   // with the tip it comes back, much sooner than by itself. In calm mode as well, and there it never moves
   await game.do((g) => g.nav.back());
   await game.do((g) => g.stores.device.getState().change({ calmMotion: true }));
+  await goOn(game);
   await openPage(game, 'pieces/scanner');
   await expect(example).toHaveCSS('opacity', '1');
   await expect(example).toHaveCSS('opacity', '0');

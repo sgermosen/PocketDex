@@ -71,8 +71,10 @@ describe('the numbers of two families', () => {
   });
 
   it('begin on the first day on which somebody joined, have no gap, and end today', async () => {
-    evening(2);
+    // one evening for the account, and the first walk on the next day
+    evening(1);
     ana = await buyer(world);
+    evening(2);
     bo = await world.kid(ana);
     const passes = pass(world);
     cents = passes.cents;
@@ -93,11 +95,12 @@ describe('the numbers of two families', () => {
     await world.db.query('DELETE FROM metrics_days WHERE day = $1', [day(3)]);
     const { days, totals } = await viewer.phone.ok('GET /admin/api/metrics');
     expect(days).toEqual([
+      { ...nothing, dayKey: day(1), newFamilies: 1, trades: 0, revenueCents: 0 },
       {
         dayKey: day(2),
         activePlayers: 2,
         activeFamilies: 1,
-        newFamilies: 1,
+        newFamilies: 0,
         kilometres: 2.1,
         purified: 4,
         talks: 2,
@@ -136,8 +139,8 @@ describe('the numbers of two families', () => {
     const keys = async (days?: number) => (await numbers(days)).days.map((d) => d.dayKey);
     expect(await keys(1)).toEqual([day(5)]);
     expect(await keys(2)).toEqual([day(4), day(5)]);
-    expect(await keys(400)).toEqual([2, 3, 4, 5].map(day));
-    expect(await keys()).toEqual([2, 3, 4, 5].map(day));
+    expect(await keys(400)).toEqual([1, 2, 3, 4, 5].map(day));
+    expect(await keys()).toEqual([1, 2, 3, 4, 5].map(day));
   });
 
   it('know the creatures that were helped most often, and how rare they are', async () => {

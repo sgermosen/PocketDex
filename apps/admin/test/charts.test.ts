@@ -1,5 +1,9 @@
 /** The arithmetic behind the charts and the key numbers of the overview. */
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import type { DayChartProps } from '../src/charts/day-chart.tsx';
+import { DayChart } from '../src/charts/day-chart.tsx';
 import { change, evenShares, groupDays, labelledPlaces, niceTicks, sum } from '../src/charts/scale.ts';
 import type { Day } from '../src/pages/overview/numbers.ts';
 import { columnsOf, dayPlaces, figureOf, splitDays } from '../src/pages/overview/numbers.ts';
@@ -137,4 +141,20 @@ describe('the overview', () => {
     expect(weekly.places.at(-1)).toEqual({ short: '25 Mar', long: '25 Mar to 31 Mar' });
     expect(dayPlaces(daysWith(1))).toEqual([{ short: '1 Jan', long: 'Thu 1 Jan' }]);
   });
+});
+
+it('a chart without a day says why, because on the day of the launch all of them are empty', () => {
+  const chart = (values: number[]): string => {
+    const places = values.map((v) => ({ short: `${v}`, long: `${v}` }));
+    const props: DayChartProps = {
+      label: 'Walked',
+      kind: 'columns',
+      series: [{ label: 'km', color: 'red', values }],
+      places,
+      format: String,
+    };
+    return renderToStaticMarkup(createElement(DayChart, props));
+  };
+  expect(chart([])).toContain('The first whole day is not over yet.');
+  expect(chart([7])).not.toContain('not over yet');
 });

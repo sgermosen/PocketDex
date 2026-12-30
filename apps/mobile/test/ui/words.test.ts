@@ -4,7 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { lettersIn, revealed } from '../../src/ui/game/reveal.ts';
 import { clearToasts, dropToast, stayFor, toast, useToasts } from '../../src/ui/shell/toasts.ts';
-import { titleLook } from '../../src/ui/surfaces/title-look.ts';
+import { isTooLong, titleLook } from '../../src/ui/surfaces/title-look.ts';
 import { shortNumber } from '../../src/ui/text/short-number.ts';
 
 describe('numbers in the HUD', () => {
@@ -114,5 +114,12 @@ describe('names of places', () => {
   });
   it('two short words stay big', () => {
     expect(titleLook('Puddle Harbor').kind).toBe('title');
+  });
+  it('large letters on a small phone take the room of the picture, before they touch the edge of the ribbon', () => {
+    const together = 'Alguien que\u00a0conoces';
+    expect([1, 1.3].map((larger) => isTooLong(together, 320, larger))).toEqual([false, true]);
+    expect([1.3, 1.4].map((larger) => isTooLong(together, 360, larger))).toEqual([false, true]);
+    expect(isTooLong(together, 390, 1.4)).toBe(false);
+    expect(isTooLong('Somebody you\u00a0know', 320, 1.3), 'only what stays in one line counts').toBe(false);
   });
 });

@@ -98,7 +98,8 @@ test('1 no festival at all', async ({ game }) => {
   say(`none: screen ${(await game.state()).screen}, ways back ${await game.page.getByTestId('back').count()}`);
   await shot(game, 'none-while-open');
   await game.do((g) => g.nav.reset('globe'));
-  await open(game);
+  await game.do((g) => g.nav.push('festival'));
+  await game.page.waitForTimeout(900);
   say(`none again: screen ${(await game.state()).screen}, ways back ${await game.page.getByTestId('back').count()}`);
   await shot(game, 'none-opened');
 });
