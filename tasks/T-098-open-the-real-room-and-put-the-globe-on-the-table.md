@@ -85,5 +85,5 @@ on the kitchen table, with the real streets in it. That is the picture a child s
 - **Photo:** `features/photo/PhotoScreen.tsx`. On phones the picture of the room comes from the engine, `stage/picture.native.ts` and `pickUp` in `services/phone/files.ts`
 - **Tests:** the last five in `e2e/room.spec.ts`, `test/stage/room.test.ts`
 
-**Missing:** the whole `npm run check`, and somebody else who plays it. **Only a real phone can prove (T-005):** `takeScreenshot` with the camera in it and no file left behind, whether 1 mm streets flicker on the table, how smooth the globe grows on a slow phone, how soon a table is told from the carpet.
+**Missing:** the whole `npm run check`, and somebody else who plays it. **Only a real phone can prove (T-005):** `takeScreenshot` with the camera in it, without a file left behind and without the mark that the engine can print on pictures (`RVStudioWatermarkState`), whether 1 mm streets flicker on the table, how smooth the globe grows on a slow phone, how soon a table is told from the carpet.
 **Look first at:** the snow. The browser on a machine without a graphics card shows ten flakes at once, because the engine lets out one portion in each picture; a phone shows about a hundred. If that is too much, change the counts in `SNOW`.
