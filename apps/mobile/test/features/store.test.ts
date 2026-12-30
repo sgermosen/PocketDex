@@ -6,13 +6,16 @@ import type { StorePrice } from '../../src/contracts/services.ts';
 import {
   door,
   enoughToday,
+  fits,
   forMoney,
   kindOf,
   latest,
   left,
   mine,
+  onItsWay,
   shown,
   spentThisMonth,
+  withNews,
 } from '../../src/features/store/store.ts';
 
 const NOON = Date.parse('2026-12-15T12:00:00Z');
@@ -64,6 +67,62 @@ describe('this month', () => {
   it('never has less than nothing left', () => {
     expect(left(1000, 299)).toBe(701);
     expect(left(500, 998)).toBe(0);
+  });
+});
+
+describe('room in the limit', () => {
+  it('is counted to the cent', () => {
+    const spent = [order({ cents: 501, offerId: PASS.id })];
+    expect(fits(PASS, 'leo', spent, 1000, NOON)).toBe(true);
+    expect(fits(PASS, 'leo', [...spent, order({ cents: 1 })], 1000, NOON)).toBe(false);
+    expect(fits(THANKS, 'leo', [], 998, NOON)).toBe(false);
+  });
+
+  it('does not count an open order against itself: the server puts the new one in its place', () => {
+    const open = order({ offerId: THANKS.id, cents: 999, status: 'created', createdAt: NOON - MINUTE });
+    expect(fits(THANKS, 'leo', [open], 1000, NOON)).toBe(true);
+    // for another child, or for another thing, it counts
+    expect(fits(THANKS, 'mum', [open], 1000, NOON)).toBe(false);
+    expect(fits(BEE, 'leo', [open], 1000, NOON)).toBe(false);
+    // what is paid counts always
+    expect(fits(THANKS, 'leo', [{ ...open, status: 'paid' }], 1000, NOON)).toBe(false);
+  });
+
+  it('is empty again a second after the month has ended', () => {
+    const full = [order({ cents: 999, createdAt: Date.parse('2026-12-31T23:59:30Z') })];
+    expect(fits(PASS, 'leo', full, 1000, Date.parse('2026-12-31T23:59:59Z'))).toBe(false);
+    expect(fits(PASS, 'leo', full, 1000, Date.parse('2027-01-01T00:00:00Z'))).toBe(true);
+  });
+});
+
+describe('on its way', () => {
+  const asking = (some: Partial<OrderInfo> = {}) => order({ id: 'cash', status: 'created', ...some });
+
+  it('stays in the list for days, although the server has forgotten the order after an hour', () => {
+    const [seen] = withNews([asking({ status: 'expired', createdAt: NOON - 2 * DAY })], { cash: 'pending' });
+    expect(latest([seen!], NOON).map(({ id, status }) => [id, status])).toEqual([['cash', 'created']]);
+    expect(onItsWay(BEE, 'leo', [seen!], NOON)).toBe(true);
+    // but it takes nothing away from the limit any more, like on the server
+    expect(spentThisMonth([seen!], NOON)).toBe(0);
+  });
+
+  it('is there already when it was paid and only the receipt is missing: nobody pays twice', () => {
+    const seen = withNews([asking({ createdAt: NOON - MINUTE })], { cash: 'paid' });
+    expect(seen[0]!.status).toBe('paid');
+    expect(mine(BEE, { playerId: 'leo' }, seen, NOON)).toBe(true);
+    // a second pass is possible, after a question
+    const pass = withNews([asking({ offerId: PASS.id })], { cash: 'paid' });
+    expect(mine(PASS, { playerId: 'leo' }, pass, NOON)).toBe(false);
+    expect(onItsWay(PASS, 'leo', pass, NOON)).toBe(true);
+    expect(onItsWay(PASS, 'mum', pass, NOON)).toBe(false);
+  });
+
+  it('is over as soon as the server knows the end', () => {
+    for (const status of ['granted', 'failed', 'refunded'] as const) {
+      const seen = withNews([asking({ status })], { cash: 'pending' });
+      expect(seen[0]!.status).toBe(status);
+      expect(onItsWay(BEE, 'leo', seen, NOON)).toBe(false);
+    }
   });
 });
 

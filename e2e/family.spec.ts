@@ -186,6 +186,16 @@ test('large letters, a left hand and calm pictures', async ({ game }) => {
   await game.picture('large-below', { languages: ['es'] });
 });
 
+test('four doors have room beside each other on the smallest phone', async ({ game }) => {
+  await game.open({ size: 'small' });
+  await sitDown(game, 2);
+  // two of them lead to screens with tasks of their own: until those are there, only their pictures are looked at
+  await game.do((g) => Object.assign(g.nav, { has: () => true }));
+  await toTheTable(game);
+  await expect(at(game, 'doors').getByRole('button')).toHaveCount(4);
+  await game.picture('four-doors', ALL);
+});
+
 test('a real family: mum sees her child sit down, and a parcel waits', async ({ game: mum, anotherPhone }) => {
   test.setTimeout(150_000);
   await mum.open();

@@ -44,6 +44,8 @@ export interface OfferCardProps {
   offer: OfferDef;
   /** Exactly as the store writes it. */
   price: string;
+  /** The same for the ear, with what it buys: a price alone says nothing to somebody who does not see the card around it. */
+  said: string;
   /** Instead of the price: this person has it already, or enough of it for today. */
   instead: string | null;
   /** One more thing to know, for example how many days a pass still has. */
@@ -57,7 +59,7 @@ export interface OfferCardProps {
 }
 
 /** One quiet thing: what it is, what it is not, and what it costs. All cards look the same, none of them is recommended. */
-export function OfferCard({ offer, price, instead, more, busy, resting, onBuy, children }: OfferCardProps) {
+export function OfferCard({ offer, price, said, instead, more, busy, resting, onBuy, children }: OfferCardProps) {
   const t = useText();
   const { width, fontScale } = useWindowDimensions();
   const narrow = width / fontScale < ROOM;
@@ -94,7 +96,7 @@ export function OfferCard({ offer, price, instead, more, busy, resting, onBuy, c
           <Button
             label={price}
             kind="secondary"
-            hint={offer.name}
+            said={said}
             busy={busy}
             disabled={resting}
             onPress={onBuy}

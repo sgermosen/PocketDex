@@ -6,7 +6,7 @@ import { services } from '../../services/index.ts';
 import { payments, useDevice, useGame, useSession } from '../../state/index.ts';
 import { createLoaded } from '../../state/loaded.ts';
 import { useLoaded } from '../../state/use-loaded.ts';
-import { forMoney } from './store.ts';
+import { forMoney, withNews } from './store.ts';
 
 export interface Books {
   purchases: SafetySettings['purchases'];
@@ -17,12 +17,16 @@ export interface Books {
 const ownSafety = () => ({ params: { id: useSession.getState().playerId ?? '' } });
 
 const books = createLoaded<Books | null>(null, async () => {
+  // first of all: an order that nobody wants any more may still be on its way back
+  const onItsWay = await payments.onItsWay();
   const [rules, orders] = await Promise.all([
     services.net.call('GET /v1/family/players/:id/safety', ownSafety()),
     services.net.call('GET /v1/shop/orders'),
   ]);
-  return { purchases: rules.purchases, capCents: rules.monthlyCapCents, orders };
+  return { purchases: rules.purchases, capCents: rules.monthlyCapCents, orders: withNews(orders, onItsWay) };
 });
+/** As they are at this moment. A page that somebody left open over night remembers the ones from yesterday. */
+export const booksNow = (): Books | null => books.shelf.getState().seen.value;
 const prices = createLoaded<Readonly<Record<string, StorePrice>>>({}, () =>
   payments.prices(forMoney(useGame.getState().content.offers).map(({ id }) => id)),
 );

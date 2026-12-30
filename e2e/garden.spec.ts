@@ -381,7 +381,7 @@ test.describe('with the 3D picture', () => {
     await grow(game, [null, 380, 0]);
     await garden(game);
     expect(await game.do((g) => g.stage(120_000, true)), 'everybody should be there').toBe(true);
-    await game.picture('stage-day', { languages: ['en'] });
+    await game.picture('stage-day', { also: ['small'], languages: ['en'] });
     const things = await game.do((g) => g.touchables());
     for (const pot of [1, 2, 3]) {
       const thing = things.find(({ tap }) => tap.on === 'pot' && tap.id === pot)!;

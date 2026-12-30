@@ -36,6 +36,8 @@ export interface ButtonProps {
   lines?: 1 | 2;
   feeling?: Feeling | null;
   hint?: string;
+  /** For the ear instead of the label, when the words are only clear beside a picture: "Bumblebee Suit, MX$59.00". */
+  said?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
@@ -65,6 +67,7 @@ export function Button({
   lines = 2,
   feeling = 'tap',
   hint,
+  said,
   style,
   testID,
 }: ButtonProps) {
@@ -75,7 +78,7 @@ export function Button({
   const height = big ? TOUCH_BIG : TOUCH;
   return (
     <Toy
-      label={price ? `${label}, ${price.said ?? price.text}` : label}
+      label={said ?? (price ? `${label}, ${price.said ?? price.text}` : label)}
       hint={hint}
       onPress={onPress}
       colour={

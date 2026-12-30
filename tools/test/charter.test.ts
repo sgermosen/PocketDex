@@ -1,7 +1,7 @@
 /**
  * docs/ENGAGEMENT.md is a release gate. Its table names the tests that hold a rule, or the task that will bring one. Here
  * the table is compared with the tests: a proof that was deleted, renamed or switched off is red, and so is a task that is
- * finished while its test is missing in the table. Parts of the rules E6 and E13 are proven here as well.
+ * finished while its test is missing in the table. Parts of the rules E6, E9 and E13 are proven here as well.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -373,6 +373,20 @@ describe('E6: nothing calls the child back', () => {
     expect(faultsOfServer(['@apple/app-store-server-library', 'fastify'], quiet)).toEqual([]);
     const loud = ['firebase-admin', 'expo-server-sdk', 'web-push', '@parse/node-apn'];
     expect(faultsOfServer(loud, { 'gifts.ts': `fetch('https://exp.host/--/api/v2/push/send')` })).toHaveLength(5);
+  });
+});
+
+describe('E9 and E10: the game never points at the family store', () => {
+  const elsewhere = (word: string): string[] =>
+    saying(filesIn(APP), word).filter((file) => !/\/(debug|contracts|generated|features\/store)\//.test(file));
+
+  it('one door leads there, in the room of the grown-ups', () => {
+    expect(elsewhere('familyStore')).toEqual([`${APP}/features/parents/doors.ts`]);
+  });
+
+  it('nobody else asks for a price or pays', () => {
+    // state/ delivers what was paid earlier, and says about how much a limit is. No screen can do either
+    expect(elsewhere('payments').filter((file) => !file.startsWith(`${APP}/state/`))).toEqual([]);
   });
 });
 
