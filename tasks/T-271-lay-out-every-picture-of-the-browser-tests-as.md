@@ -26,13 +26,13 @@ first moment of each screen, 38 of them. The browser tests photograph about 800 
 - With `{ toys: false }` it lays out as if the toys had no rules of their own (`Layout` in `ui/controls/Toy.tsx`): there you see how it looks when it finds something
 - Every row of the app that wraps was looked through on 30 December. Four of 47 never wrap on a phone: the bottom of an offer is repaired, `Row` stands in T-104, `Trouble` in T-062, the row `who` of the garden in T-268. `apps/mobile/test/ui/rows-that-wrap.test.ts` holds that, but it cannot see what a row gets from outside (`{children}`)
 
-- It also says where a line is higher than its box: on a phone such a word ends as a dot. Behind a touch three such words were found only by reading the code: on a parcel (T-062) and on the lantern of `big-breaths` (T-034), both repaired, and in a ribbon, in the offer of the shop and in the trays of a creature (T-274).
+- It also says where a line is higher than its box: on a phone such a word ends as a dot. Behind a touch three such words were found only by reading the code: on a parcel (T-062), on the lantern of `big-breaths` (T-034), and in a ribbon, in the offer of the shop and in the trays of a creature (T-274, repaired at 10:20 UTC).
   Set one of them back for a moment: your first run has to find it
 
 - **Every screen as it opens agrees** on a usual phone with letters of 1, 1.15 and 1.3 and on a small one with 2, and so do the pages with every building block (`e2e/gallery.spec.ts`, since 10:13 UTC). Those were 9 points lower on a phone: a round button of 48 asked for a `height` under the smallest height of a toy (the guide, section 15, third exception)
-- **Friends, parcels, tables and questions were tried with every page inside of them** (lane "friends", 30 December, 10:12 to 10:26 UTC: about 60 states, on 320 points with letters of 2 and on 360 with 1). Two sentences came, both only with letters of 2, and both are right on a phone, so expect them:
-  *Somebody you know* on its ribbon has 130 points there, *Somebody* needs 140. A phone makes the letters smaller (`whole.native.ts`), the tool counts one more line: `standsOut` forgives the width of such words, not yet the height of what is around them. And `trades`: beside a face a browser moves a sentence
-  below it when its longest word has no room, a phone keeps it beside the face with smaller letters
+- **Friends, parcels, tables and questions were tried with every page inside of them** (lane "friends", 30 December, 10:12 to 10:26 UTC: about 60 states, on 320 points with letters of 2 and on 360 with 1). Two sentences came, both only with letters of 2, and both are right on a phone:
+  1. *Somebody you know* on its ribbon has 130 points there, *Somebody* needs 140. **A mistake of the tool, repaired** (T-099, 11:13 UTC): a phone makes large letters smaller until no word is torn (`whole.native.ts`), the tool counted one more line. Now it knows that (`roomIn` in `ruler.mjs`, held by `tools/test/phone-layout.test.ts`), and a word that is torn with usual letters is a finding
+  2. `trades`: beside a face a browser moves a sentence below it when its longest word has no room, a phone keeps it beside the face with smaller letters. The reason: react-native-web gives `minWidth: 0` to every `View` and forgets it for a `Text`, so here a text is never narrower than its longest word
 - Borders of half a point and rounded lines are no differences any more: a name drawn by lot (17 of 480) fitted here and not in the second layout. All 480 agree since 09:51 UTC
 
 ## Steps
@@ -41,7 +41,7 @@ first moment of each screen, 38 of them. The browser tests photograph about 800 
 2. Go through the sentences, the most frequent first (`cat .shots/*/unlike-on-a-phone.txt | sort | uniq -c | sort -rn`). Each one is one of three things:
    - **a fault of the app**: something grows in a box without a height, or a row does not wrap. Both repairs are one word, see the guide. In a file that somebody holds it goes into their task
    - **right on a phone and wrong in the browser**, like the place to touch a friend in `Meeting.tsx` (T-033): repair it as well, because the page to try the game out (`npm run playable`) is a browser. Otherwise it goes into `fine` with its reason
-   - **a mistake of the tool**: it knows nothing about something new. Repair it in `page.mjs`, never by an exception. Four were found that way: what React keeps twice (`fibreOf`), what nobody sees (`checkVisibility`), the longest word that sticks out of its box (`standsOut`), and borders of half a point (`SIDES` in `build`)
+   - **a mistake of the tool**: it knows nothing about something new. Repair it in `page.mjs`, never by an exception. Five were found that way: what React keeps twice (`fibreOf`), what nobody sees (`checkVisibility`), the longest word that sticks out of its box (`standsOut`), borders of half a point (`SIDES` in `build`), and large letters that get smaller again (`roomIn`)
 3. When the list is empty: hand the sentences to the same `expect` as `complaints`, so that a picture is red like for a button without a name. `fine` of a picture counts for both.
 4. Say it in the guide, section 15, in the row of `picture(name, …)`.
 

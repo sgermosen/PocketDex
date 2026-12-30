@@ -113,8 +113,8 @@ All four were the tests, and are repaired: the first one said hello on the globe
 ## Where it stands
 **Second pair of eyes** (2026-12-30, 11:15 UTC, somebody who has not built it). Played as a child of five by ear, as a grandmother with the largest letters, on 320 x 568, closed and opened again everywhere, without a network, over the quiet hours
 and midnight: all of that holds. Found, and being repaired in this order:
-- [ ] A wrong face, then a few steps, then the right face: the screen closes and opens again, because the faces forgot what was touched while the sign "stand still" lay there
-- [ ] A phone that lay in a pocket for more than three hours in the middle of a meeting: whatever is touched closes the screen, and the globe opens it again, until the next tick of the clock. "Later" does the same
+- [x] A wrong face, then a few steps, then the right face: the screen closes and opens again, because the faces forgot what was touched while the sign "stand still" lay there
+- [x] A phone that lay in a pocket for more than three hours in the middle of a meeting: whatever is touched closes the screen, and the globe opens it again, until the next tick of the clock. "Later" does the same
 - [ ] A mere tap beside the light throws half a ribbon away, and a thumb that rests on the edge of the glass takes the only line, so that the finger draws nothing
 - [ ] "Read aloud" never says who it is: the name of the new friend is only seen
 - [ ] 320 x 568 with five charms (every grown-up has five): from letters of 1.5 on they lie over what Wick says, and with 1.3 the treats hang below the edge. The glass shrinks to a dot with large letters and big buttons. "Página nueva en tu álbum" is cut

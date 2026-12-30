@@ -126,6 +126,7 @@ describe('something large', () => {
     [{ type: 'creature', speciesId: 'snoozle' }],
     [{ type: 'meet', speciesId: 'snoozle' }],
     [{ type: 'seed', speciesId: 'snoozle', meters: 1 }],
+    [{ type: 'item', id: 'seed-grand', qty: 1 }],
     [{ type: 'cosmetic', id: 'hat-sun' }],
     [{ type: 'pot' }],
     [{ type: 'pass', days: 1 }],

@@ -1,12 +1,13 @@
 /** Who may buy what: always decided by the server, never by the phone. */
 import { randomUUID } from 'node:crypto';
 import type { OrderInfo } from '@game/core';
-import { DAY, HOUR, storeProductId } from '@game/core';
+import { BALANCE, DAY, HOUR, storeProductId } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { duringChange } from '../support/during.ts';
 import type { Phone } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
+import { atOnce, familyOf } from '../trades/at-once.ts';
 import { buy, buyer, confirm, order, outfit, pack, pass, realOffer, sellShortcuts } from './support.ts';
 
 let world: World;
@@ -174,12 +175,13 @@ describe('the monthly limit', () => {
 
   it('belongs to the whole family, also when an order for each of them arrives at once', async () => {
     const parent = await buyer(world);
-    const family = [parent];
-    for (let i = 0; i < 3; i++) family.push(await world.kid(parent));
+    const family = [parent, await world.kid(parent), await world.kid(parent), await world.kid(parent)];
     const offer = pass(world);
-    const possible = Math.floor(1000 / offer.cents);
+    const possible = Math.floor(BALANCE.limits.monthlyCapCents / offer.cents);
     expect(possible).toBeLessThan(family.length);
-    const answers = await Promise.all(family.map(({ id }) => order(parent, offer.id, id)));
+    // an order that forgot to lock the family would wait at this door as well, but only after it has counted the others
+    const orders = family.map(({ id }) => () => order(parent, offer.id, id));
+    const answers = await atOnce(world, 0, familyOf(parent), orders);
     expect(answers.filter((a) => a.status === 200)).toHaveLength(possible);
     expect(answers.flatMap((a) => a.error ?? [])).toEqual(Array(family.length - possible).fill('monthlyCap'));
   });

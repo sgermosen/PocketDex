@@ -142,6 +142,10 @@ describe('rubbish', () => {
         ['oops', 'write at least 5 characters'],
         ['   a b   ', 'write at least 5 characters'],
         ['\u0000\u0001\u0002\u0003\u0004\u0005', 'write at least 5 characters'],
+        // what nobody can see: no width at all, soft hyphens, empty letters of Hangul and Braille, tags, private signs
+        ...[...'\u200b\u200d\u2060\u00ad\u3164\uffa0\u115f\u2800\ufe0f\u034f\u180e\u{e0041}\ue000\ufff9'].map(
+          (sign): [string, string] => [`${sign.repeat(4)} hey ${sign.repeat(4)}`, 'write at least 5 characters'],
+        ),
         ['x'.repeat(301), 'write at most 300 characters'],
         ['x'.repeat(100_000), 'write at most 300 characters'],
         ['Wrote from rose@example.com', 'leave out email addresses'],
@@ -195,6 +199,8 @@ describe('rubbish', () => {
     const reasons: Array<[typed: string, kept: string]> = [
       ['  Lost\u0000 on\u202e the\n\n way\ud83d home  ', 'Lost on the way home'],
       ['Perdió su sombrero 🎩 “ayer”', 'Perdió su sombrero 🎩 “ayer”'],
+      // a joiner makes one picture of three, and belongs to it
+      ['Lost 👨‍👩‍👧', 'Lost 👨‍👩‍👧'],
       ['x'.repeat(300), 'x'.repeat(300)],
       ['Saw me@ home, @ noon', 'Saw me@ home, @ noon'],
     ];

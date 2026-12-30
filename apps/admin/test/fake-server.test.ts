@@ -242,6 +242,7 @@ describe('gifts and refunds', () => {
   it.each<Grant[]>([
     [{ type: 'pot' }],
     [{ type: 'seed', speciesId: 'snoozle', meters: 500 }],
+    [{ type: 'item', id: 'seed-small', qty: 1 }],
     [
       { type: 'item', id: 'blueberry', qty: 6 },
       { type: 'item', id: 'popcorn', qty: 6 },
