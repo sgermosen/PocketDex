@@ -138,7 +138,9 @@ export const androidFacts = ({ badging, libraries }) => [
 ];
 
 export function readAndroid(apk, mapping) {
-  const tools = join(process.env.ANDROID_HOME ?? '', 'build-tools');
+  const { ANDROID_HOME } = process.env;
+  if (!ANDROID_HOME) throw new Error('Needs ANDROID_HOME, the folder of the Android SDK: aapt2 in it reads the app.');
+  const tools = join(ANDROID_HOME, 'build-tools');
   const newest = readdirSync(tools)
     .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
     .at(-1);
