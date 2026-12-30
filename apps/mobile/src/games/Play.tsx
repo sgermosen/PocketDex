@@ -56,6 +56,8 @@ const WICK = 64;
 const FADE = 250;
 /** The Mist outside follows in steps, not sixty times a second. */
 const STEP = 0.04;
+/** A screen needs a third of this time to come in. */
+const LONGEST_WAY = 1200;
 
 export function Play<State extends Timed, Input>({
   spec,
@@ -164,20 +166,27 @@ function useRoomOfGame() {
   const { width, height } = useWindowDimensions();
   const [size, setSize] = useState<Pick<Box, 'origin' | 'width' | 'height'> | null>(null);
   const measure = useCallback((): void => {
-    if (!arrived) return;
     ref.current?.measureInWindow((x, y, width, height) => {
       // no size yet: onLayout asks again
       if (width && height) setSize({ origin: { x, y }, width, height });
     });
-  }, [arrived]);
-  useEffect(measure, [measure]);
+  }, []);
+  useEffect(() => {
+    if (arrived) return measure();
+    // whatever happens to its way in: nobody sits in front of an empty picture
+    const timer = setTimeout(measure, LONGEST_WAY);
+    return () => clearTimeout(timer);
+  }, [arrived, measure]);
+  const onLayout = (): void => {
+    if (arrived || size) measure();
+  };
   const { top, bottom } = insets;
   // the same room as long as nothing has changed: the toys hang on it
   const room = useMemo(
     () => size && roomOf({ ...size, window: { width, height, above: top, below: bottom } }),
     [size, top, bottom, width, height],
   );
-  return { room, measure: { ref, onLayout: measure } };
+  return { room, measure: { ref, onLayout } };
 }
 
 const styles = StyleSheet.create({

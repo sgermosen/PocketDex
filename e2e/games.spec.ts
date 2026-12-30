@@ -36,7 +36,8 @@ async function start(game: Game, mood: MoodId, way: Way = 'gesture'): Promise<Pl
 }
 async function leave(game: Game): Promise<void> {
   await game.do((g) => g.nav.back());
-  await pass(game, 0.5);
+  // the last hearts have to be gone before the next picture
+  await pass(game, 2);
 }
 async function score(game: Game): Promise<number> {
   await pass(game, 1);

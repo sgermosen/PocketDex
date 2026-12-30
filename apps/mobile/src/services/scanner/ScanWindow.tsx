@@ -47,6 +47,7 @@ export function ScanWindow({ hint, onCode, paused = false }: ScanWindowProps) {
   const { width, height } = useWindowDimensions();
   /** null = we are still asking; 'stuck' = we may use it, but it does not open. */
   const [camera, setCamera] = useState<Permission | 'stuck' | null>(null);
+  const [asking, setAsking] = useState(false);
   const [slow, setSlow] = useState(false);
   const open = camera === 'granted' && inFront;
   useAwake(open);
@@ -74,6 +75,15 @@ export function ScanWindow({ hint, onCode, paused = false }: ScanWindowProps) {
     if (slow) AccessibilityInfo.announceForAccessibility(tip);
   }, [slow, tip]);
 
+  /** One question, however often somebody taps: Android keeps the second one for later, and a second "no" locks the camera. */
+  async function ask(): Promise<void> {
+    setAsking(true);
+    try {
+      setCamera(await services.camera.request());
+    } finally {
+      setAsking(false);
+    }
+  }
   async function again(): Promise<void> {
     setCamera(null);
     await sleep(BREATH_MS);
@@ -101,7 +111,8 @@ export function ScanWindow({ hint, onCode, paused = false }: ScanWindowProps) {
               button={{
                 label: t('shell.scan.open'),
                 icon: 'sign-camera',
-                onPress: () => void services.camera.request().then(setCamera),
+                busy: asking,
+                onPress: () => void ask(),
               }}
             />
           ) : camera === 'denied' ? (

@@ -2,7 +2,7 @@
 import type { GameErrorCode, Grant, Species } from '@game/core';
 import { minuteOfDay } from '@game/core';
 import type { Neighbour, WellPlace } from '@game/globe';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { services } from '../../services/index.ts';
 import { useGame } from '../../state/index.ts';
 import { iconOr } from '../../ui/icons/names.ts';
@@ -12,18 +12,23 @@ import type { Close } from './around.ts';
 import { roughly } from './around.ts';
 
 interface LineProps {
-  picture: React.ReactNode;
+  picture: (size: number) => React.ReactNode;
   title: string;
   text: string;
   /** One more thing within reach. */
   other?: React.ReactNode;
 }
 function Line({ picture, title, text, other }: LineProps) {
+  const { width, fontScale } = useWindowDimensions();
+  const small = width < 360;
+  /** Not everything fits beside each other. The words come first: what the picture shows can be seen above, and on the big button. */
+  const tight = small || fontScale > 1.2;
   return (
     <View style={styles.line}>
-      {picture}
+      {tight && other ? null : picture(small ? 64 : 72)}
       <View style={styles.words} accessible accessibilityLiveRegion="polite">
-        <Words kind="heading" lines={1}>
+        {/* a name is one word and cannot go on in a second line: it gets smaller */}
+        <Words kind="heading" lines={tight && title.includes(' ') ? 2 : 1}>
           {title}
         </Words>
         <Words kind="body">{text}</Words>
@@ -52,11 +57,11 @@ export function Somebody({ species, close, calm, no, other }: SomebodyProps) {
       : t('home.near.away', { distance: t.distance(roughly(metres)) });
   return (
     <Line
-      picture={
+      picture={(size) =>
         waiting ? (
-          <Icon name="stand-still" size={72} />
+          <Icon name="stand-still" size={size} />
         ) : (
-          <Portrait species={species} size={72} look={friend ? 'friend' : 'shape'} />
+          <Portrait species={species} size={size} look={friend ? 'friend' : 'shape'} />
         )
       }
       title={friend ? species.name : t('home.near.somebody')}
@@ -69,7 +74,8 @@ export function Somebody({ species, close, calm, no, other }: SomebodyProps) {
               ? away
               : `${away}. ${t('home.near.closer')}.`
       }
-      other={other}
+      // whoever still walks has one thing to do: stand still
+      other={waiting ? null : other}
     />
   );
 }
@@ -90,7 +96,7 @@ export function WellLine({
   const { restsUntil } = item;
   return (
     <Line
-      picture={<Icon name="stage-well" size={72} />}
+      picture={(size) => <Icon name="stage-well" size={size} />}
       title={t('home.well.title')}
       text={
         no

@@ -10,6 +10,13 @@ import { blend, modeller, soften, toLinear } from './kit.ts';
 const GROUND = { radius: 13, flat: 6 };
 /** An egg that points to the viewer: behind us the lawn simply goes on. */
 const LAWN = { x: 0, z: -0.6, wide: 3.3, back: 3.4, front: 10 };
+/** Close together only where the green ends: the colour of everything between two rings is soft. */
+const RINGS = [
+  ...[0, 0.5, 1, 1.5, 2, 2.5],
+  ...Array.from({ length: 18 }, (_, i) => 2.9 + i * 0.125),
+  ...[5.3, 5.6, 5.9, 6.2, 6.6, 7, 7.5, 8, 8.7, 9.5, 10.5, 11.5, 12.3],
+  GROUND.radius,
+];
 
 type Height = (x: number, z: number) => number;
 type Dice = () => number;
@@ -49,7 +56,7 @@ function lawn(kit: Modeller, theme: RealmTheme, grass: string, height: Height): 
         return mixLinear(color, [color[0] * 0.6, color[1] * 0.6, color[2] * 0.7], rim);
       },
     },
-    72,
+    RINGS,
     112,
   );
 }
@@ -77,7 +84,7 @@ function path(kit: Modeller, theme: RealmTheme, height: Height, dice: Dice): voi
         color: mixLinear(road, [1, 1, 1], dice() * 0.12),
         shade: 0.3,
       },
-      16,
+      14,
     );
   }
 }
@@ -133,7 +140,7 @@ function flower(kit: Modeller, [x, y, z]: V3, size: number, tall: number, color:
         finish: 'cloth',
         shade: 0.1,
       },
-      4,
+      3,
     );
   }
   const heart = color === '#ffd166' ? '#ff9f5a' : '#ffd166';
@@ -150,24 +157,26 @@ function daisies(kit: Modeller, height: Height, dice: Dice): void {
       const size = 0.05 + dice() * 0.02;
       for (let petal = 0; petal < 5; petal++) {
         const a = (petal / 5) * Math.PI * 2 + bunch;
-        kit.ball(
-          [size * 0.42, 0.01, size * 0.42],
-          {
-            at: [px + Math.sin(a) * size * 0.55, height(px, pz) + 0.02, pz + Math.cos(a) * size * 0.55],
-            color,
-            shade: 0,
-          },
-          3,
-        );
+        disc(kit, [px + Math.sin(a) * size * 0.55, height(px, pz) + 0.02, pz + Math.cos(a) * size * 0.55], {
+          radius: size * 0.42,
+          color,
+        });
       }
-      kit.ball(
-        [size * 0.36, 0.016, size * 0.36],
-        { at: [px, height(px, pz) + 0.024, pz], color: '#ffc23d', shade: 0 },
-        3,
-      );
+      disc(kit, [px, height(px, pz) + 0.024, pz], { radius: size * 0.36, color: '#ffc23d' });
     }
   }
 }
+
+/** Round and nearly flat, only seen from above. */
+const disc = (kit: Modeller, at: V3, { radius, color }: { radius: number; color: string }): Modeller =>
+  kit.lathe(
+    [
+      [radius, 0],
+      [0, radius * 0.25],
+    ],
+    { at, color, shade: 0 },
+    7,
+  );
 
 const PICKETS = ['#fff6e6', '#ffd9d9', '#fff6e6', '#d9f0dc', '#fff6e6', '#e3dbfa'];
 /** Low pickets in sherbet colours around the back of the lawn. */

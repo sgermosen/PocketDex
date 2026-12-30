@@ -172,29 +172,31 @@ describe('E3 and E7: rest costs nothing, coming back earns nothing', () => {
     for (let i = 0; i < 30; i++) daily.wait(DAY).tick();
     once.wait(30 * DAY).tick();
     for (const p of [daily, once]) p.tick();
-    const { wallet, bag, light, xp, trail, seedBox, wardrobe } = once.state;
-    expect(daily.state).toMatchObject({ wallet, bag, light, xp, trail, seedBox, wardrobe });
+    // only the number of the commands tells the two apart
+    expect({ ...daily.state, seq: 0 }).toEqual({ ...once.state, seq: 0 });
   });
 
   it('after a month away every friend, every heart and every goal is as it was', () => {
     const p = rich();
     p.run({ type: 'purify.leave' });
     p.run({ type: 'outing.end' });
-    const { creatures, album, realms, xp, level, trails, pots, chime, boosts } = p.state;
-    const waiting = p.state.personal.filter((x) => x.expiresAt > p.now + DAY);
+    const before = p.state;
+    expect(before.personal.filter((x) => x.kind === 'trail')).toHaveLength(2);
     p.wait(30 * DAY).tick();
-    expect(p.state).toMatchObject({
-      creatures,
-      album,
-      realms,
-      xp,
-      level,
-      trails,
-      pots,
-      chime,
-      boosts,
-      personal: waiting,
+    const { seeds, updatedAt, seq, day, wallet, quests, trail } = p.state;
+    // what is not named here has to be the same, also what comes new to the state
+    expect(p.state).toEqual({
+      ...before,
+      ...{ seeds, updatedAt, seq, day },
+      // what was finished in a festival is handed over
+      wallet: { ...before.wallet, buttons: wallet.buttons },
+      quests: { ...before.quests, weekKey: quests.weekKey, events: {} },
+      trail: { ...before.trail, weekKey: trail.weekKey, thisWeek: 0 },
+      // who came along for an hour is gone, who waits on a trail still waits
+      personal: before.personal.filter((x) => x.expiresAt > p.now),
+      walkWell: null,
     });
+    expect(wallet.buttons).toBeGreaterThanOrEqual(before.wallet.buttons);
   });
 });
 
