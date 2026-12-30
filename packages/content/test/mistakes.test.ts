@@ -179,6 +179,23 @@ describe('the check of the goals and presents refuses', () => {
       goal({ kind: 'purify', count: 1, eventId: 'nothing-day' }),
       'asks for an unknown festival "nothing-day"',
     ],
+    ...(['purify', 'discover'] as const).map(
+      (kind): Mistake => [
+        `a goal in an unknown globe (${kind})`,
+        goal({ kind, count: 1, realm: 'atlantis' }),
+        'asks for an unknown globe "atlantis"',
+      ],
+    ),
+    [
+      'a goal that nobody fits, although every part of it is right',
+      (raw) => {
+        const { eventId } = first(raw.species, (s) => !!s.eventId);
+        const guests = raw.species.filter((s) => s.eventId === eventId);
+        const element = first(raw.species, (s) => !guests.some((g) => g.element === s.element)).element;
+        plant(raw.events[0]!.quests[0]!, { objective: { kind: 'purify', count: 1, eventId, element } });
+      },
+      'no creature is all of this at once',
+    ],
     [
       'a goal that this globe cannot fulfil',
       (raw) => {
@@ -298,6 +315,20 @@ describe('the check of festivals and things refuses', () => {
           { price: { currency: 'real', cents: 199, productId: 'x' } },
         ),
       'real prices belong to the family store',
+    ],
+    [
+      'something for a festival that nobody knows',
+      (raw) =>
+        plant(
+          first(raw.offers, (o) => o.section === 'supplies'),
+          { eventId: 'nothing-day' },
+        ),
+      'is only sold during an unknown festival "nothing-day"',
+    ],
+    [
+      'an id that every table in a program has already',
+      (raw) => plant(first(raw.quests), { id: 'constructor' }),
+      'quest constructor: is a word that programs use themselves',
     ],
     ['a seed with nothing in it', (raw) => plant(raw.seedPools[0]!, { species: [] }), 'is empty'],
   ]);

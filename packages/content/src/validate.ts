@@ -3,7 +3,7 @@
  * tests and by the admin console before a live change is saved.
  */
 import type { Grant, Objective, RawContent, Species } from '@game/core';
-import { CHARACTERS, charmEffect, ELEMENTS, GROUND_PATTERNS, MOODS, RARITIES, SEALS, TRICKS } from '@game/core';
+import { CHARACTERS, charmEffect, ELEMENTS, GROUND_PATTERNS, matchesPurify, MOODS, RARITIES, SEALS, TRICKS } from '@game/core';
 import { FORBIDDEN_WORDS, forbiddenWord, heardInName, WHY_NOT } from './words.ts';
 
 export interface ContentProblem {
@@ -63,6 +63,8 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
     for (const id of ids) {
       if (seen.has(id)) error(`${what} ${id}`, 'exists twice');
       if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) error(`${what} ${id}`, 'must use lower-case letters, digits and dashes');
+      // "constructor": every table in the app that is asked for it has an answer already
+      else if (id in {}) error(`${what} ${id}`, 'is a word that programs use themselves');
       seen.add(id);
     }
   };
@@ -75,13 +77,17 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
     }
   };
   const objective = (where: string, o: Objective, realm?: string): void => {
+    const known = problems.length;
     const target = o.kind === 'walk' ? o.meters : o.count;
     if (!(target > 0)) error(where, 'has no target');
+    if ('realm' in o && o.realm && !realms.has(o.realm)) error(where, `asks for an unknown globe "${o.realm}"`);
     if (o.kind !== 'purify') return;
     if (o.speciesId && !species.has(o.speciesId)) error(where, `asks for an unknown creature "${o.speciesId}"`);
     if (o.eventId && !events.has(o.eventId)) error(where, `asks for an unknown festival "${o.eventId}"`);
     if (realm && o.element && !raw.species.some((s) => s.realm === realm && s.element === o.element && (s.role ?? 'wild') === 'wild')) error(where, `asks for "${o.element}", which does not live in ${realm}`);
     if (realm && o.mood && !raw.species.some((s) => s.realm === realm && s.mood === o.mood && (s.role ?? 'wild') === 'wild')) error(where, `asks for the mood "${o.mood}", which nobody in ${realm} has`);
+    // each part of it may be right, and the goal could still never be reached
+    if (problems.length === known && !raw.species.some((s) => (!realm || s.realm === realm) && matchesPurify(o, s, 2))) error(where, 'asks for somebody who does not exist: no creature is all of this at once');
   };
 
   unique('creature', raw.species.map((s) => s.id));
@@ -259,6 +265,7 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
     const real = o.price.currency === 'real';
     if (real !== (o.section === 'family')) error(at, 'real prices belong to the family store, buttons to the other shelves');
     if (real && o.eventId) error(at, 'is sold for money and ends with a festival: nothing in the family store may run out');
+    if (o.eventId && !events.has(o.eventId)) error(at, `is only sold during an unknown festival "${o.eventId}"`);
     if (real && o.grants.some((g) => g.type === 'buttons' || g.type === 'thread' || g.type === 'light' || g.type === 'xp')) error(at, 'sells progress for money');
     if (real && o.grants.some((g) => g.type === 'item' && items.get(g.id)?.kind === 'seed')) error(at, 'sells a mystery seed: random content is never sold');
     if (o.shortcut && !o.dailyCap) error(at, 'replaces walking and therefore needs a dailyCap');

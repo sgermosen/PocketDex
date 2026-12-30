@@ -76,3 +76,6 @@ Just started.
 Here: types, biome, all tests of the app. `gestures.test.ts` *has a way without a gesture for every gesture* is red, because `stage/flat/FlatGlobe.tsx` of T-037 is missing in its list. The first two boxes stay open until T-033 and T-062 have written their line.
 
 **Look at first:** nobody has *heard* any of this. A browser has no reader, so what is proven is what the app tells the phone, not what comes out of it. H8 in `apps/mobile/README.md` says what to listen to on a real one.
+
+**Seen from outside** (2026-12-29-a, 14:42 UTC, from the second look at T-062): `nav/Layer.tsx`, `onAccessibilityEscape={nav.back}`: the "back" of VoiceOver (two fingers draw a Z) closes the whole screen from an inner page, and everything that was chosen there is lost. `nav.systemBack` in its place does the same as the way back of an Android
+phone: first the page behind this one (`useWayBack`, new in `nav/hooks.ts`), then the screen, and never out of the app. `features/friends/Parcel.tsx` has your double tap since 14:16, and `WAITS` in `gestures.test.ts` is empty.

@@ -7,7 +7,7 @@ import { addKid, becomeFriends, invite, joinAsGrownUp, pair, signUp } from './su
 import type { Game } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
 import { tremble } from './support/tremble.ts';
-import { listen } from './support/voice.ts';
+import { listen, news } from './support/voice.ts';
 
 const ALL = { also: ['small', 'tablet'] } as const;
 type Pictures = Parameters<Game['picture']>[1];
@@ -75,7 +75,7 @@ test('one phone looks at the other, a grown-up on each side says yes, and then t
 
   // the yes of a child is one half: over there nobody hears of it before the own grown-up has agreed
   const letter = at(kid, `letter-${dadId}`);
-  await expect(letter).toContainText('Your grown-up still says yes or no.');
+  await expect(letter).toContainText('Now your grown-up says yes or no.');
   await openFriends(dad);
   await expect(at(dad, 'own-card')).toBeVisible();
   await expect(at(dad, `asks-${kidId}`)).toHaveCount(0);
@@ -390,6 +390,7 @@ test('whoever cannot read hears who asks, and both grown-ups of a family may hav
     await aunt.do((g, code) => g.services.net.call('POST /v1/friends', { body: { code } }), await codeOf(phone));
   await expect(at(mum, `asks-${auntId}`)).toBeVisible();
   await hears(/Would like to be friends\.\sDo you know each\sother\?$/);
+  await expect(news(mum, 'Would like to be friends.'), 'the reader of the phone says it as well').toBeVisible();
   await mum.do((g) => g.grownUp('yes'));
   await at(mum, `yes-${auntId}`).click();
   await expect(at(mum, `friend-${auntId}`)).toBeVisible();

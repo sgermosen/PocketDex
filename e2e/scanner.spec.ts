@@ -6,7 +6,7 @@ import { complaints } from './support/friendly.ts';
 import type { Game, Size } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
 import { goOn, takeTime } from './support/meet.ts';
-import { listen } from './support/voice.ts';
+import { listen, news } from './support/voice.ts';
 
 const LANGUAGES = ['en', 'es'] as const;
 const openPage = (game: Game, page: string): Promise<void> =>
@@ -88,6 +88,7 @@ test('the window of the scanner knows everything that can happen to a camera', a
   await expect(game.control('Open the settings')).toBeVisible();
   await expect(hint, 'there is nothing to point').toHaveCSS('opacity', '0');
   await hears(/^The camera is locked for this app\.$/);
+  await expect(news(game, 'The camera is locked for this app.')).toBeVisible();
   await game.picture('locked', { also: ['small'] });
   // a child goes there with its grown-up, everybody else at once
   const visits = () => game.do((g) => g.diary().opened.length);

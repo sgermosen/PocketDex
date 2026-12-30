@@ -21,7 +21,7 @@ export const friends = {
     gone: 'This question is not here any\u00a0more.',
   },
   /** The yes of a child is one half. The other half is said by its grown-up. */
-  waiting: 'Your grown-up still says yes\u00a0or\u00a0no.',
+  waiting: 'Now your grown-up says yes\u00a0or\u00a0no.',
   asked: 'Your letter is on its\u00a0way.',
   takeBack: 'Take it back',
 

@@ -13,6 +13,10 @@ export async function listen({ page }: Game): Promise<() => Promise<Array<string
   return () => page.evaluate(() => (globalThis as unknown as { spoken: Array<string | null> }).spoken);
 }
 
+/** What the reader of a phone tells by itself as soon as it changes (`ui/text/live.ts`). A browser marks the place and says nothing. */
+export const news = ({ page }: Game, words: string | RegExp): Locator =>
+  page.locator('[aria-live=polite], [aria-live=assertive]').filter({ hasText: words });
+
 interface Fibre {
   alternate: Fibre | null;
   return: Fibre | null;
