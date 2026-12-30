@@ -47,6 +47,7 @@ export function WardrobeScreen() {
   const { leftHanded, readAloud, language, bigButtons } = useTheme();
   const { width, height, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const narrow = width < NARROW;
   // large letters make every phone lower
   const low = height - insets.top - insets.bottom < LOW * Math.min(1.5, Math.max(1, fontScale));
   const stage = useStageApi();
@@ -179,9 +180,11 @@ export function WardrobeScreen() {
         </>
       }
       footer={
-        <Card style={[styles.paper, low && styles.low, width < NARROW && styles.wider]} testID="drawers">
+        <Card stitched={!narrow} style={[styles.paper, low && styles.low, narrow && styles.wider]} testID="drawers">
           {open !== 'me' ? (
-            <About thing={shown} drawer={open} something={things.some(({ state }) => state !== 'asleep')} low={low} />
+            <View style={narrow && styles.inset}>
+              <About thing={shown} drawer={open} something={things.some(({ state }) => state !== 'asleep')} low={low} />
+            </View>
           ) : low ? null : (
             <Words kind="heading" lines={1}>
               {t.nickname(player.profile.nickname)}
@@ -245,7 +248,8 @@ export function WardrobeScreen() {
 const styles = StyleSheet.create({
   paper: { gap: SPACE.small },
   low: { paddingVertical: SPACE.medium, gap: SPACE.tiny },
-  wider: { marginHorizontal: -SPACE.small },
+  wider: { marginHorizontal: -SPACE.small, paddingHorizontal: SPACE.small },
+  inset: { paddingHorizontal: SPACE.tiny },
   instead: { alignItems: 'center', gap: SPACE.medium },
   line: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   beside: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' },
