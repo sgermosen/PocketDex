@@ -109,10 +109,12 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 - **Things floated on phones without the 3D picture:** the lantern of beat 2 above the table, the globe of beat 4 in the air with its shadow. `Stands.tsx` tells `Attic.tsx` where the foot of a drawing is, and the table comes up to it. It never goes down again below its place
 - **"Small, medium, tall" changed nothing that anybody could see** in the big drawing of beat 3. `DrawnKeeper` in `TheKeeper.tsx` grows from its foot
 - The back button of beat 4 jumped to the far left on a tablet. It is the one of `Talk.tsx` now, in the same column as in all other beats
+- **With the largest letters on the smallest phone** (320 x 568, twice as large) the way out was missing: *Not today* and *Let's go* lay below the edge of the screen, *What we remember* as well, the friend of the first question was behind its question, and the dice of the
+  look behind the bubble. `Talk.tsx` takes at most two fifths of the screen now and its words can be pulled, the answers of beat 2 and the three rules of the door (`Rules.tsx`) give way in the same way, the question of beat 6 comes without its first sentence, and what is
+  smaller than a thumb is as large as the glass allows: round buttons 56 points, the six tabs of the look 56 high and on 390 points also 56 wide
+- **Nobody who only hears the game knew where they were:** each of the seven scenes has a heading for screen readers now (`onboarding.scene.*`)
 - **A child who was awake before the globe (05:00 to 07:00) heard "The moon is up" and could only say "Good night".** `question.ts` knows three answers now: walk, late, early. And whoever touches *Let's go* in the minute in which it strikes eight hears it at the door, not after two thumbs were
   held for three heartbeats
-
-**Found by `everybody` (T-104, 30 December):** `welcome`: *Language* / *Idioma* in the corner is 48 x 56 points in every size; children need 56 x 56 (`size={48}` in `ShelfStory.tsx:72`, `TheKeeper.tsx:97`, `Talk.tsx:20`, and the globe in `Lantern.tsx`). And a screen reader finds no heading: put `<SpokenTitle>` (new in `ui/`) in front of the first beat.
 
 **Works:** the whole welcome can be played, from the dark attic to the door, with and without the 3D picture: `features/welcome/` is registered in `features/index.ts`.
 Beat 1 `Lantern.tsx`, 2 `WhoPlays.tsx`, 3 `TheKeeper.tsx`, 4 `ShelfStory.tsx`, 5 `FriendsToChoose.tsx`, 6 `FirstMeeting.tsx`, 7 `Door.tsx`. What is decided without a picture has tests (`nav/first.ts`, `beats.ts`,

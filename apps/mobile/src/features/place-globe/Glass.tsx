@@ -38,8 +38,8 @@ export const PALER = 0.44;
 const RIM = 9;
 /** Room for the shadow and for the wave when it comes to stand. */
 const AIR = 26;
-/** Height of the words at the line where it ends earlier for somebody. */
-const TAG = 20;
+/** The words at the line where it ends earlier for somebody. The longest nickname fits into one line. */
+const TAG = { high: 20, wide: 150 } as const;
 const LIFT_MS = 240;
 export const LANDS_MS = LIFT_MS + 210;
 
@@ -200,8 +200,8 @@ export function Glass({ width, height, own, held, stands, meadow }: GlassProps) 
           </Svg>
         </Animated.View>
         {own && !largeLetters ? (
-          <View style={[styles.own, { top: middle + r * own.share - (TAG * readable) / 2 }]}>
-            <OwnTag size={readable} maxWidth={1.5 * r}>
+          <View style={[styles.own, { top: middle + r * own.share - (TAG.high * readable) / 2 }]}>
+            <OwnTag size={readable} maxWidth={Math.max(TAG.wide, 1.5 * r)}>
               {large > 1 ? own.label : inTwoLines(own.label)}
             </OwnTag>
           </View>

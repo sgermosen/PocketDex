@@ -50,3 +50,25 @@ built (nothing is sent). Then `done`, and tell T-099 that `release.yml` is free.
 
 **Seen from outside** (2026-12-29-a, 04:48 UTC): T-099 names `release.yml`, too (taken 04:11). It wants two small things in the jobs `android` and `ios`: the `.apk` is built beside the bundle, and one step in each job reads the finished app
 (`tools/native-privacy.mjs`) before anything is kept or sent. Your job `texts` stays exactly as you leave it. We wait with that until this task is `done`, so that your rehearsals are not disturbed, and put it in anyway if it falls silent.
+
+**Seen from outside** (2026-12-29-a, T-099, 06:40 UTC): your third rehearsal builds both stores, so it can prove T-099 as well. Whoever edits `release.yml` for it may put these two places in first; both were tried in a copy of today's file, and the tool has read the real apps of three native runs. If you
+would rather not, nothing is lost: we do it after your `done`.
+In the job `android`, in place of the line that runs Gradle in *Build*, and before the bundle is kept:
+
+```yaml
+        # aapt2 cannot read a bundle, so the same app is packed a second time as an .apk. Only the bundle is sent
+        run: ./gradlew :app:bundleRelease :app:assembleRelease --no-daemon --build-cache --stacktrace
+      # before the bundle can be downloaded: the very first one is carried into the store by hand
+      - name: What the finished app asks for, contains and tells the store
+        working-directory: apps/mobile/android/app/build/outputs
+        run: node "$GITHUB_WORKSPACE/tools/native-privacy.mjs" --apk="$(ls apk/release/*.apk)" --mapping=mapping/release/mapping.txt
+```
+
+In the job `ios`, between *Archive for real devices* and *Send to TestFlight*:
+
+```yaml
+      - name: What the finished app asks for, contains and tells the store
+        run: |
+          node tools/native-privacy.mjs --app="$(ls -d "$RUNNER_TEMP"/app.xcarchive/Products/Applications/*.app | head -1)" \
+            --entitlements="$(ls apps/mobile/ios/*/*.entitlements)"
+```

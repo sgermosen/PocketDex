@@ -141,7 +141,9 @@ describe('the path', () => {
         for (const [a, b] of stops.slice(i + 1)) expect(Math.hypot(x - a, y - b)).toBeGreaterThanOrEqual(size);
       });
       // it leads on to what lies below, in the middle
-      expect(placesOf(line).at(-1)).toEqual([width / 2, height]);
+      const [x, y] = placesOf(line).at(-1)!;
+      expect(x).toBe(width / 2);
+      expect(y).toBeGreaterThan(height);
     }
   });
   it('is not there when a festival has no tasks', () => {

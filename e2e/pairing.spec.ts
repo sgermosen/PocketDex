@@ -306,8 +306,15 @@ test('somebody types the code, and the game of this phone comes along', async ({
   await kid.do((g) => g.keyboard(0));
   await kid.do((g) => g.nav.back());
   await isSeen(kid, 'The camera is locked for this app.');
-  await touch(kid, 'pairing-type');
   await kid.page.setViewportSize({ width, height });
+
+  // the keyboard of a browser makes the window itself as small as such a phone. The field in which somebody types stays
+  await field.focus();
+  await kid.page.setViewportSize({ width, height: height - 300 });
+  await expect(kid.text('The camera is locked for this app.')).toHaveCount(0);
+  await expect(field).toBeFocused();
+  await kid.page.setViewportSize({ width, height });
+  await isSeen(kid, 'The camera is locked for this app.');
 
   await field.fill('BC0');
   await isSeen(kid, 'There is no 0 in our codes.');

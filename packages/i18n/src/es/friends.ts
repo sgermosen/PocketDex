@@ -68,6 +68,7 @@ export const friends = {
     ask: '¿Terminar la amistad entre {kid} y {name}?',
   },
 
-  guest: 'Las amistades y los regalos vienen con una cuenta familiar. La crea un adulto, y no\u00a0pierdes\u00a0nada.',
+  guest:
+    'Las amistades y los regalos vienen con una cuenta familiar. La crea un adulto, y\u00a0no\u00a0pierdes\u00a0nada.',
   letter: 'A nuestra carta',
 } as const satisfies Translation<typeof source>;

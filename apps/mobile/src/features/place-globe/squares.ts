@@ -19,6 +19,8 @@ const AGAIN_MS = { first: 8_000, longest: 60_000 } as const;
 export interface SquaresState {
   /** All squares that can be painted. */
   here: readonly CutSquare[];
+  /** Who has made the map of those in the window. */
+  credit: string;
   /**
    * Of those in the window: all of them are there, some are still on their way, or did not come and are asked for again.
    * none = nobody has made a map of the middle yet.
@@ -31,7 +33,7 @@ export interface SquaresDeps {
 }
 
 export function createSquares({ load, timers }: SquaresDeps) {
-  const store = createStore<SquaresState>(() => ({ here: [], streets: 'coming' }));
+  const store = createStore<SquaresState>(() => ({ here: [], credit: '', streets: 'coming' }));
   /** In the order in which they were seen last. */
   const known = new Map<string, { pack: AtlasPack; square: CutSquare }>();
   const underWay = new Set<string>();
@@ -49,8 +51,10 @@ export function createSquares({ load, timers }: SquaresDeps) {
     const { here: before } = store.getState();
     const now = [...known.values()].map(({ square }) => square);
     const missing = wanted.filter((id) => !known.has(id) && !blank.has(id));
+    const makers = wanted.flatMap((id) => known.get(id)?.pack.attribution || []);
     store.setState({
       here: now.length === before.length && now.every((one) => before.includes(one)) ? before : now,
+      credit: [...new Set(makers)].join(' · '),
       streets: missing.length
         ? missing.some((id) => !lost.has(id))
           ? 'coming'

@@ -29,7 +29,6 @@ export interface Area {
 export interface CutSquare {
   id: string;
   origin: LatLng;
-  attribution: string;
   parks: Area;
   water: Area;
   houses: Bunch[];
@@ -98,7 +97,7 @@ function cutInto(cells: Cells, p: readonly number[]): void {
   if (part.length > 2) cells.add((cellX + 0.5) * CELL_M, (cellY + 0.5) * CELL_M, part);
 }
 
-export function cut({ id, origin, attribution, roads, parks, water, buildings, spots }: AtlasPack): CutSquare {
+export function cut({ id, origin, roads, parks, water, buildings, spots }: AtlasPack): CutSquare {
   const houses = new Cells();
   for (const { p } of buildings) if (p.length >= 6) houses.add(p[0]!, p[1]!, p);
   const ways = { major: new Cells(), street: new Cells(), path: new Cells() };
@@ -107,7 +106,6 @@ export function cut({ id, origin, attribution, roads, parks, water, buildings, s
   return {
     id,
     origin,
-    attribution,
     parks: areaOf(parks.filter((p) => p.length >= 6)),
     water: areaOf(water.filter((p) => p.length >= 6)),
     houses: houses.all(),

@@ -28,7 +28,7 @@ export function MapCard({ height, note, onRest, ...map }: MapCardProps) {
   const t = useText();
   const { width } = useWindowDimensions();
   const streets = useStore(map.squares.store, (s) => s.streets);
-  const credit = useStore(map.squares.store, (s) => [...new Set(s.here.map((one) => one.attribution))].join(' · '));
+  const credit = useStore(map.squares.store, (s) => s.credit);
   const [touched, setTouched] = useState(false);
   const hold = useCallback((): void => setTouched(true), []);
   const rest = useCallback(

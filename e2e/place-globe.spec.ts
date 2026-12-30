@@ -7,7 +7,7 @@ import { BALANCE, project } from '@game/core';
 import type { PlacedGlobe } from '@game/globe';
 import { encodeShare, flavourOf } from '@game/globe';
 import type { Game, PictureOptions } from './support/game.ts';
-import { expect, test } from './support/game.ts';
+import { expect, SIZES, test } from './support/game.ts';
 import { urls } from './support/ports.mjs';
 
 const at = (game: Game, id: string) => game.page.getByTestId(id).filter({ visible: true }).first();
@@ -82,6 +82,23 @@ async function question(
     await ((await no.count()) ? no : at(game, 'dialog-yes')).click();
     await expect(at(game, 'dialog-yes')).toHaveCount(0);
   }
+}
+
+/** No arrow lies on the words at the line of a child, on the smallest phone neither. Large letters would cover the glass: they stand below the map. */
+async function wordsAreFree(game: Game): Promise<void> {
+  const box = async (id: string) => (await at(game, id).boundingBox())!;
+  const before = game.page.viewportSize()!;
+  await game.page.setViewportSize(SIZES.small);
+  await game.settled(300);
+  const words = await box('place-own');
+  expect(words.y + words.height).toBeLessThanOrEqual((await box('place-south')).y);
+  await game.do((g) => g.letters(2));
+  await game.settled(300);
+  const map = await box('place-map');
+  expect((await box('place-own')).y).toBeGreaterThan(map.y + map.height);
+  await game.do((g) => g.letters(1));
+  await game.page.setViewportSize(before);
+  await game.settled(300);
 }
 
 /** Everything that this phone sends from now on. */
@@ -505,6 +522,8 @@ test('on the phone of a small child it asks for a grown-up, and says where the g
   const before = (await globeOf(game))!;
   await at(game, 'place-north').click();
   await expect(at(game, 'place-it')).toBeVisible();
+  await game.picture('small-child-moved', { also: ['small'] });
+  await wordsAreFree(game);
   await timeIsOver();
   await answer();
   const after = await place(game);

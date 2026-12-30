@@ -7,7 +7,7 @@ export const placeGlobe = {
 
   first: {
     title: 'Un globo sobre tus calles',
-    text: 'Las calles bajo el cristal se vuelven las calles del juego.',
+    text: 'Las calles bajo el cristal se vuelven las calles del\u00a0juego.',
     promise: 'El lugar se queda en este teléfono. Nosotros nunca lo sabremos.',
     here: 'Aquí, donde estamos',
     town: 'Buscar mi ciudad',
@@ -36,7 +36,7 @@ export const placeGlobe = {
     lostText: 'Este teléfono no sabe ahora mismo dónde está. Con tu ciudad basta.',
     settings: 'Permitirlo en ajustes',
     field: 'La ciudad, o una más grande cerca',
-    quiet: 'La lista está en este teléfono. Nadie se entera de lo que buscas.',
+    quiet: 'La lista está en este teléfono. Nadie se entera de lo\u00a0que\u00a0buscas.',
     near: '{country}, cerca de {town}',
     nothing: 'No está en nuestra lista',
     nothingText: 'Elige la ciudad más grande que tengas cerca. Desde ahí puedes mover el mapa.',

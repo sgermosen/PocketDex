@@ -93,10 +93,10 @@ library is off; no cloud backup, no open connections, not debuggable; the app st
 
 ## Seen from outside
 **Seen from outside** (2026-12-29-a, T-224, 06:31 UTC): line V1 of the sheet covers it, only its explanation in "Where to look first" can say more now: the simulator leaves out large triangles that reach far out of the picture. In the sky it is one piece, on the ground of the globe every other one (a fan around the player). A real graphics card should cut them properly;
-if not, `SKY_RADIUS` in `src/stage/look/Weather.tsx`, the walls of the attic and the ground of the globe need smaller pieces. *Done, 06:42 UTC: lines V1 and S2 of the sheet and of the table below it.*
+if not, `SKY_RADIUS` in `src/stage/look/Weather.tsx`, the walls of the attic and the ground of the globe need smaller pieces. *Done, 06:38 UTC: lines V1 and S2 of the sheet and of the table below it.*
 
 ## Where it stands
-**30 December, 06:40 UTC.** Steps 1, 2, 3, 5, 7, 8, 9 and 10 are done: `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 38 tests, the page for real phones and the documents.
+**30 December, 06:38 UTC.** Steps 1, 2, 3, 5, 7, 8, 9 and 10 are done: `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 38 tests, the page for real phones and the documents.
 **Run 52682720824 is green in all jobs with all new steps** (05:26 UTC). The check has read both real apps: Android 26 to 36, OpenGL ES 3.0, everything else optional, all 46 libraries on pages of 16 KB or more; iPhone from 16.4, SDK 26.5, nine
 kinds of data and the three known ones of the AR library, seven questions in both languages. Without the position: three merged manifests, none asks for it.
 **But its step 4 had proven nothing, although it was green.** The system handed the link over on both phones (`Status: ok`, `openurl` without a fault), and the pictures `4-invitation` showed the welcome **without** the question for a grown-up. On the iPhone nothing
