@@ -70,11 +70,13 @@ export function HandshakeScreen() {
   /** Both have been there before, but let go too early. */
   const [again, setAgain] = useState(false);
   const [awake, setAwake] = useState<'together' | 'alone' | null>(null);
-  // nobody shall hold two thumbs for three heartbeats and then hear that the globe is asleep
-  const [refused, setRefused] = useState<GameErrorCode | null>(() => {
-    const no = useGame.getState().wouldRefuse({ type: 'outing.start', together: true });
+  // nobody shall hold two thumbs for three heartbeats and then hear that the globe is asleep. Asked all the time: it may strike eight, or the
+  // moon may reach the sun, while they look for the second thumb, and in the morning the door opens for whoever was too early
+  const refused = useGame(({ wouldRefuse }): GameErrorCode | null => {
+    const no = wouldRefuse({ type: 'outing.start', together: true });
     return no === 'busy' ? null : no;
   });
+  const [, lookAgain] = useState(0);
   const [covers, setCovers] = useState({ top: 0, bottom: 0 });
   const noPicture = useStageMissing();
 
@@ -91,7 +93,8 @@ export function HandshakeScreen() {
     if (!start.ok) {
       // somebody has already opened the door, for example on the way back from another screen
       if (start.error === 'busy') return nav.reset('globe');
-      return setRefused(start.error);
+      // the clock has moved on since the rules were asked last
+      return lookAgain((times) => times + 1);
     }
     const thisWeek = weekOf(services.clock.now());
     // also when something else had to be said instead: a missing flag would tell the server when the sun goes down here
@@ -121,6 +124,13 @@ export function HandshakeScreen() {
     const timer = setTimeout(() => nav.reset('globe'), AWAKE_MS);
     return () => clearTimeout(timer);
   }, [awake]);
+
+  // the places are gone, and a thumb that was on one of them cannot say any more that it was lifted
+  useEffect(() => {
+    if (!refused) return;
+    setHeld({ big: false, small: false });
+    setAgain(false);
+  }, [refused]);
 
   const hold = (thumb: Thumb) => (on: boolean) => {
     if (on) {

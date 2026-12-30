@@ -59,7 +59,7 @@ export function Sunset({ extended }: { extended: boolean }) {
   const [refused, setRefused] = useState<GameErrorCode | null>(null);
   // asked and not remembered: whoever opens the app again in the middle of it hears the same
   const covered = useGame(({ wouldRefuse }) => wouldRefuse({ type: 'outing.extend' }) === 'eclipse');
-  const no = covered ? 'eclipse' : refused;
+  const no = covered ? 'eclipse' : refused === 'eclipse' ? null : refused;
   const more = async (): Promise<void> => {
     if (!(await askOnce())) return;
     const longer = useGame.getState().run({ type: 'outing.extend' });

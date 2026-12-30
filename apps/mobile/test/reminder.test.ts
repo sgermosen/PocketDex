@@ -60,6 +60,15 @@ describe('the next four times', () => {
     expect(plan).toHaveLength(4);
   });
 
+  it('call nobody out of the house shortly before it begins', () => {
+    // Saturday 6 February 2027: the pause begins at a quarter to two in Spain
+    const first = (minute: number) =>
+      written(nextReminders({ days: [6], minute }, at('2027-02-05', '12:00', 60)), 60)[0];
+    expect(first(13 * 60 + 30)).toBe('2027-02-13 13.5');
+    expect(first(13 * 60)).toBe('2027-02-13 13');
+    expect(first(12 * 60 + 30)).toBe('2027-02-06 12.5');
+  });
+
   it('leave today out when there was a walk already', () => {
     const first = (lastDay: string) => written(nextReminders(WEEKEND, at('2027-01-02', '08:00'), lastDay))[0];
     expect(first('2027-01-02')).toBe('2027-01-03 10');

@@ -487,7 +487,8 @@ async function allClear(game: Game, seconds = 40): Promise<void> {
   await yes(game).click();
   await expect(signs(game).or(leaveRoom(game)).first()).toBeVisible();
   await game.page.waitForTimeout(1_200);
-  expect(await game.do((g, ms) => g.stage(ms, 1), seconds * 1_000 * PATIENCE)).toBe(true);
+  const there = await game.do((g, ms) => g.stage(ms, 1), seconds * 1_000 * PATIENCE);
+  expect(there, `everybody is there, except ${await game.do((g) => g.awaited().join(', '))}`).toBe(true);
 }
 /** A real phone knows from its first second whether it can show the room. This one has just learned it, so the globe asks once more. */
 async function globeAgain(game: Game): Promise<void> {

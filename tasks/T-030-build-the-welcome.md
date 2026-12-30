@@ -103,6 +103,9 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
   began at the door, in the light of the afternoon, and looks at the clock only every 30 seconds. `open()` forgets the phone before now
 
 ## Where it stands
+**Seen from outside** (2026-12-30-a, 08:28 UTC, from the builder of T-039): `questionNow` in `features/welcome/Door.tsx` asks only for `quietHours`. On the day of an eclipse the welcome therefore still invites to a walk, and the handshake behind it refuses kindly. The refusal is called `eclipse`;
+which question the door asks then is yours to decide (*early* fits, because it is over after some hours).
+
 **The second pair of eyes is at it (2026-12-29-a, 30 December, from 05:55 UTC).** Repaired so far, each with a test in `e2e/welcome.spec.ts`:
 - **The second touch of a quick finger was dangerous.** Touching everything twice opened the page about privacy (it lies where *Next* was), jumped over the reason why something helped, and jumped over the first page of the album, with no way back to it. Every beat and
   every step of the first meeting now brings `<FirstMoments>` of the kit: what has just come hears nobody for a blink. The game itself has none, because there somebody is drumming on purpose
