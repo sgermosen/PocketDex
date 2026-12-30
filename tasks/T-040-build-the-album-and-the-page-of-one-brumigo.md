@@ -102,7 +102,7 @@ unless it says something else:
 - New stickers that somebody sees on a second page are written down as well.
 Made nicer: the closed page is an evening that can be touched (`Asleep.tsx`), nine bookmarks lie beside each other on a tablet, the switch of the shimmering colours beside the story, and there is a picture of the ribbon while a pack is on its way.
 
-**The whole check** was run in its parts at 03:37 UTC on 30 December: types, style, 2,034 tests of the app and its words, 449 of the rules, 337 of the content, tools, globe, server and console. Red was only what others have in their hands in this moment: two recipes of T-165, `team.test.ts` of T-084 and the format of four files of T-043 and T-062.
+**The whole check** was run in its parts at 03:37 UTC on 30 December: types, style, 2,034 tests of the app and its words, 449 of the rules, 143 of the content, 337 of the tools, globe, server and console. Red was only what others have in their hands in this moment: two recipes of T-165, `team.test.ts` of T-084 and the format of four files of T-043 and T-062.
 
 Nobody has seen the album on a real phone yet (T-005): look there first at the page while it is being pulled (perspective, and whether the finger ever meets the edge gesture of the system), at large letters, and at the sound of eight new friends in a row. The doors to the own friends of a
 kind on the page of a friend appear as soon as the screen `creature` (T-041) is there; T-041 has to make a picture of them.

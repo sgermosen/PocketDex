@@ -44,5 +44,7 @@ looks at every place that uses `spriteMaterial`. In the browser the attic, the l
 darker than in the browser. Perhaps the picture was taken a moment too early, because both beams are drawn after the glow. The parade (T-261, `npm run look -- phone -g title`) shows the same scene later and says when it was ready.
 **iPhone, same run, all three pictures:** two soft blue beams and a warm glow, exactly like the browser, and no `Unknown Material Name` any more. (The lantern and the table came a minute later than the light, and planks and walls have gaps: a simulator draws on the processor, that is
 another matter, T-005 and T-224.)
-**Missing:** the beam on Android.
-**Next step:** read `.shots/phone/title-dark.png` of the parade, then tick the boxes.
+**Android, first parade (`phone-my9ker99`):** in the lit attic both beams, the glow and the warm walls are there, so the material works. In the dark attic, the very first scene after the start, the beam is still missing. The step `title-late` of the parade shows the
+same scene a minute later: if the beam is there, a slow emulator was only late; if not, the first mount is at fault.
+**Missing:** that answer.
+**Next step:** read `.shots/phone/title-late.png` of the parade, then tick the boxes.

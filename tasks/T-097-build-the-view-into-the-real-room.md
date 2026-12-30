@@ -136,4 +136,5 @@ to three friends for a photo), and everything that has to be asked before the ca
 - **What nobody has seen: a real phone (T-005).** Look there first at: the shadow on the floor (material `shade`), the invisible box around a friend (material `touch`: the engine of the browser draws nothing, a phone could draw a
   sheet), the 250 ms between two engines, whether the camera is on the picture of `snapshot()`, and Google's service on Android
 - The second pair of eyes: `__game.room({ support: 'full' })`, then `__game.nav.push('gallery', { page: 'room' })`. What to attack: two quick touches on the button, leaving in the middle of a question, another page above it
+- **Red on GitHub** (run 52661397443 of the whole check, 30 December, before the second pair of eyes): `room.spec.ts`, *the same questions in Spanish*, picture `google`. Everything else of the file was green there
 - The doors in the screens and the globe on the table are T-098. The list of texts in `npm run status` shows `ar` as begun until this task is `done`

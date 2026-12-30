@@ -42,4 +42,13 @@ it in the browser (T-176). Until now the machines of GitHub show us only the fir
 
 ## Where it stands
 **Works on this computer:** the bundle (32 s) and the code of its engine (24 s). Steps 1 to 4 are written, with tests for what the app says and for the wishes.
-**Missing:** the first run on GitHub (`phone-my9ker99`), then step 5.
+**First run on GitHub** (`phone-my9ker99`, 30 December, 03:14 to 03:26, green): `title-dark`, `title-lit`, `encounter-mist`, `encounter-clear` and `garden` from the real Android app. The signs, letters, glass and buttons are the same as in the browser to the eye.
+What is different:
+- `title-dark`, the first scene after the start: no beam of the moon, wall and window darker. In `title-lit`, minutes later, both beams, the glow and the warm walls are there. Either the emulator was late, or the first mount is at fault: the step `title-late` shows the
+  dark attic again after a minute
+- Dust and sparks are larger and harder white dots than in the browser
+- 71 times *Unable to generate missing tangents for this model* in the log, without anything to be seen
+- Eggs instead of friends and no scenery: `npm ci` writes an empty list of the built-in models, and the lists of the assets did not get past it. Repaired in `look.yml`
+**Runs at the moment:** the rest of the scenes in three parts, because one emulator needs two to four minutes for a scene.
+**A small flaw:** two looks that are started in the same moment need something new each, otherwise the second one says that nothing is new since the last save and ends with 3.
+**Missing:** step 5 for the rest.
