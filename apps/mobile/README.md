@@ -117,6 +117,7 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 | H10 | Your own music before the game starts. An iPhone switched to silent | Your music goes on. A silent iPhone keeps the game silent | – | – | – |
 | H11 | Walk for ten minutes without touching the phone. Lay it down for six minutes in the middle of a walk. Look at the globe without a walk | On while you walk, off after about five minutes in which it lies still, and without a walk as always | – | – | – |
 | H12 | A walk of ten minutes with the open game in a trouser pocket, the glass to the leg | At most one page is open afterwards that nobody has opened. If there are more, a task is missing for it | – | – | – |
+| H13 | A podcast on headphones with a button. Open the game, touch this and that, press *pause*. Play for two minutes, press *play*. Then both once more with another app in front | The podcast stops and goes on each time. The game keeps its sounds, and never starts or stops them for the headphones | – | – | – |
 
 ### S. System
 
@@ -172,6 +173,7 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 | R11 | Android draws the camera into a surface that a copy of the view may leave black. The engine has its own way: `sceneNavigator.takeScreenshot(name, false)` in `src/stage/picture.native.ts`, never `true`, which would save it at once. Its file must be gone a moment later: Android `Android/data/<app>/files/Pictures`, iPhones `tmp/viro_media` of the app. What a crash leaves there, `src/services/phone/leftovers.ts` takes away after the next start |
 | H1 | The shadow first: `shadowMap` in `src/stage/quality.ts` |
 | H7 | `src/ui/text/whole.native.ts`: the phone tells where it has broken a line. The browser has a way of its own (`shrink.ts`), so no test has seen this one. A column of a few letters beside a button: a row that never wraps on a phone ([why](../../docs/guides/ADD_A_SCREEN.md#15-the-flow-in-the-browser)), `test/ui/rows-that-wrap.test.ts` looks for them. A dot in the place of a word: its box is lower than its line, `squeezedBy` in `shrink.ts` |
+| H13 | `plugins/repair-sound.gradle`: the build changes one library so that no sound of ours opens a media session. `npm run look -- finger` counts them, `adb shell dumpsys media_session` names them |
 | S2 | A card as tall as the phone, without its words: `Layout` in `src/ui/controls/Toy.tsx`. The same for any button that is much too tall |
 | S3 | `src/ui/keyboard-room.ts` and `src/ui/keyboard.ts` |
 | V1 | `src/stage/look/sprite-materials.ts` for sheets. Holes: the simulator of iPhones leaves out large triangles that reach far beyond the picture, one piece of the sky or every other one of the ground of the globe ([T-224](../../tasks/T-224-see-every-scene-in-the-real-iphone-app.md)). A real graphics chip cuts them. If it does not: `SKY_RADIUS` in `src/stage/look/Weather.tsx`, the walls of the attic and the ground of the globe need smaller pieces |
