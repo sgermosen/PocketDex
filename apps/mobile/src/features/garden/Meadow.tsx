@@ -115,7 +115,6 @@ export function Meadow() {
 
         {hangsLamps ? (
           <>
-            {' '}
             <Path
               d={`M0 ${rope}Q${width / 2} ${rope + 2 * sag} ${width} ${rope}`}
               fill="none"
