@@ -604,10 +604,10 @@ describe('GET /v1/family/quest', () => {
     const [mum, kid] = (await family()) as [Phone, Phone];
     await walk(mum, 4000);
     await walk(kid, 3000);
-    const full = await mum.ok('GET /v1/family/quest');
-    expect(full).toMatchObject({ progress: GOAL });
+    const answer = await mum.ok('GET /v1/family/quest');
+    expect(answer).toMatchObject({ progress: GOAL });
     await send(kid, [{ type: 'quest.claim', id: QUEST }]);
-    expect(await mum.ok('GET /v1/family/quest')).toEqual(full);
+    expect(await mum.ok('GET /v1/family/quest')).toEqual(answer);
   });
 
   it('is null when there is none, and when the game does not know it any more', async () => {

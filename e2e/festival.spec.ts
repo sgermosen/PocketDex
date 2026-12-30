@@ -221,12 +221,11 @@ test('between two festivals the poster of the next one hangs there, and nothing 
   await game.do((g) => {
     g.stores.game.setState(({ player }) => ({ player: { ...player, bag: { ...player.bag, 'memory-lantern': 1 } } }));
   });
-  // a list that has changed its size puts itself back for half a second
-  await game.settled();
-  await game.page.getByTestId('poster').hover();
-  await game.page.mouse.wheel(0, 5_000);
+  await game.page.setViewportSize({ width: 390, height: 1_300 });
   await expect(game.page.getByTestId('memory')).toBeInViewport({ ratio: 1 });
-  await game.picture('next-memory', { also: ['small'] });
+  await game.picture('next-memory');
+  await game.page.setViewportSize({ width: 320, height: 1_400 });
+  await game.picture('next-memory-narrow');
   await game.page.getByTestId('memory').click();
   await game.at('bag');
 });

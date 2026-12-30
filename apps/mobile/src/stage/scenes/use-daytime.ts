@@ -35,3 +35,13 @@ export function useDaytime(): Daytime {
   }, [covered]);
   return time;
 }
+
+/** The day on which this visit began. Midnight does not end it, but whoever takes the phone out of the pocket again comes in anew. */
+export function useDayOfVisit(): string {
+  const covered = useStore(director.store, (state) => state.covered);
+  const [day, setDay] = useState(() => daytime().day);
+  useEffect(() => {
+    if (!covered) setDay(daytime().day);
+  }, [covered]);
+  return day;
+}

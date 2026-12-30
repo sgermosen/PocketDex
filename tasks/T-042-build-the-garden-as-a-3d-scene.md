@@ -108,7 +108,7 @@ of 5 seconds while many worked at the same time; its heaviest test may take 30 n
 - *Nobody steps between our eyes and the friend that we look at* (`SIGHT` in `garden-life.ts`): strollers kept away from the friend, not from the line to the camera. In 26 of 540 looks somebody hid more than a third of a face, now in 1 of 1,080
 - *Friends, pots and doors are heard* (`useAnswers`): with 3D a touch made neither a sound nor a tick, without 3D it did
 - *Whoever this version of the game does not know is not shown* (`knownOf`), as in the list of everybody: an egg stood there that nobody could visit
-- *Midnight sends nobody away*: the guests of the next day came in the middle of a visit, as soon as a family has more friends than places
+- *Midnight sends nobody away* (`useDayOfVisit`): the guests of the next day came in the middle of a visit, as soon as a family has more friends than places. A new day begins when somebody comes back: a phone may keep the garden open for a week
 - *Lawn and hills change their clothes when night falls* (`Ground`): a garden that was open since the afternoon kept brown hills under a blue moon. The old ones stay until the new ones are loaded, so nobody ever stands in the air. A phone that is
   taken out of the pocket asks the clock at once
 - *No small thing is cut in half by the edge of the picture*: both groups of mushrooms at the front were, on every screen
