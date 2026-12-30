@@ -13,9 +13,12 @@ interface Suspect {
 }
 
 const HIDDEN = ':is([data-words="none"], [data-words="alone"])';
-/** The attribute of the page keeps every rule away as soon as it is taken off again. */
+/**
+ * The attribute of the page keeps every rule away as soon as it is taken off again. Only texts lose their transition ([dir], as react-native-web makes
+ * them): a picture that is just fading in would never come.
+ */
 const STYLE = `
-[data-words] * { transition: none !important; }
+[data-words] [dir] { transition: none !important; }
 ${HIDDEN} *, ${HIDDEN} *::placeholder { -webkit-text-fill-color: transparent !important; }
 ${HIDDEN} svg :is(text, tspan) { fill: transparent !important; }
 [data-words="loud"] *, [data-words="loud"] *::placeholder { -webkit-text-fill-color: #f0f !important; }

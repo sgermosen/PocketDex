@@ -40,6 +40,8 @@ export function hardToHear(text: string): string[] {
     if (/^\s*- (radiogroup|tablist)\s*:?$/.test(line)) wrong.push('a choice that does not say what it is about');
     const [, named] = /^\s*- '?\w+ "((?:[^"\\]|\\.)*)"/.exec(line) ?? [];
     if (named !== undefined && !/[\p{L}\p{N}]/u.test(named)) wrong.push(`"${named}" is no name that a voice can say`);
+    // whoever jumps from heading to heading meets each letter of a code
+    if (/^\s*- '?heading "[^"]"/.test(line)) wrong.push('a single letter is a heading');
     const control = CONTROL.exec(line);
     if (!control) continue;
     const [, role, name] = control;

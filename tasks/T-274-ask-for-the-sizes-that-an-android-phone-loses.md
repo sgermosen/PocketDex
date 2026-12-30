@@ -49,7 +49,7 @@ lost.
 ## Done when
 - [x] Every screen of the game looks the same whether the phone tells its sizes or not, and a test says so
 - [x] A slider can be moved, a shelf is full and a swiper shows its card when no size was ever told
-- [ ] The real Android app was looked at once: `npm run look -- phone -g "screen-shop|screen-wardrobe|screen-album|screen-photo|screen-settings"`
+- [x] The real Android app was looked at once: `npm run look -- phone -g "screen-shop|screen-wardrobe|screen-album|screen-photo|screen-settings"` (sixteen screens, 12:05 UTC, see the end)
 
 ## Where it stands
 **30 December, 11:30 UTC.** Built. All 18 tests of `sizes` and `on-stage` are green since the last change of the code, in two runs here: 16 until 10:58, when the time of that run was over, and the other two at 11:25 UTC.
@@ -103,3 +103,6 @@ rounded up, no longer fits and becomes a dot (T-104, last remarks). `squeezedBy`
 **Seen by the lead (30 December, 10:52 UTC): the photos of the real Android app with your work are good.** Eleven screens with the usual letters (`phone-my9z…`, app of 10:16, JavaScript of 10:28): full shelves, both beads in their place with colour to their left, the tile below the chosen tab, the postcard way, the ribbons, the bars. Nine with the largest
 letters: readable and whole, except for the number of the level beside the face. That was no fault of yours: on Android `maxFontSizeMultiplier` limits the letters and not the height of their line, so `Words` enlarges its letters itself there since 10:55 UTC (`ui/text/letters.android.ts`, the reason stands in the journal under *Decided*). For the words in
 your ribbon that means: 1.4 is enough now on Android as well. Eight more photos with the largest letters (11:13 UTC, `phone-mya0q2v8`) show the level as a number and every shelf full.
+
+**Seen by the lead (30 December, 12:06 UTC): sixteen screens of the real Android app with the finished work, none of them empty** (`phone-mya2isaz`, JavaScript of 11:45): stall, wardrobe, album, photo spot, settings, quests (also with a present), journey, report, story, handshake, Cheer-Off, campfire, legal, garden and the page that places the globe. Shelves are full to their edges, both
+beads stand in their place with colour to their left, the chosen tab has its tile, the postcard way stands at its stop, the friends of the Cheer-Off lie in their row, the arrows and the two big buttons stand below the globe. The box that waited for these photos is ticked; what the second pair of eyes still finds is yours.

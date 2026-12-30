@@ -186,8 +186,8 @@ function Friend({ species, look, onOpen }: BodyProps) {
         </Words>
         {softSpot ? <OwnSpot species={species} {...softSpot} below={below} /> : null}
         <View style={below ? styles.group : styles.spots}>
-          <SoftSpot needs={first.needs} text={t(`common.because.${element}.first`)} />
-          <SoftSpot needs={second.needs} text={t(`common.because.${element}.second`)} />
+          <SoftSpot style={!below && styles.half} needs={first.needs} text={t(`common.because.${element}.first`)} />
+          <SoftSpot style={!below && styles.half} needs={second.needs} text={t(`common.because.${element}.second`)} />
         </View>
       </View>
       <Rows>
@@ -294,11 +294,11 @@ const Feeling = ({ mood, style = styles.mark }: Pick<Species, 'mood'> & { style?
   );
 };
 
-function SoftSpot({ needs, text }: { needs: ElementId; text: string }) {
+function SoftSpot({ needs, text, style }: { needs: ElementId; text: string; style: StyleProp<ViewStyle> }) {
   const t = useText();
   const element = t(`common.element.${needs}`);
   return (
-    <View style={styles.spot} accessible accessibilityLabel={`${element}. ${text}`}>
+    <View style={[styles.spot, style]} accessible accessibilityLabel={`${element}. ${text}`}>
       <Icon name={`element-${needs}`} size={60} />
       <Words kind="strong" align="center">
         {element}
@@ -327,6 +327,7 @@ function OwnSpot({
   below: boolean;
 }) {
   const t = useText();
+  const align = below ? 'center' : 'left';
   return (
     <View
       style={[styles.own, below && styles.below, { borderColor: edgeOf(species.tint[0]) }]}
@@ -336,11 +337,15 @@ function OwnSpot({
     >
       <Icon name={`element-${needs}`} size={68} />
       <View style={below ? null : styles.words}>
-        <Words kind="strong">{t(`common.element.${needs}`)}</Words>
-        <Words kind="body">{because}</Words>
+        <Words kind="strong" align={align}>
+          {t(`common.element.${needs}`)}
+        </Words>
+        <Words kind="body" align={align}>
+          {because}
+        </Words>
         <View style={styles.only}>
           <Icon name="heart" size={20} />
-          <Words kind="label" color="soft" style={styles.words}>
+          <Words kind="label" color="soft" style={below ? styles.whose : styles.words}>
             {t('album.species.ownSpot', { name: species.name })}
           </Words>
         </View>
@@ -451,10 +456,8 @@ const styles = StyleSheet.create({
   words: { flex: 1 },
   group: { gap: SPACE.small },
   spots: { flexDirection: 'row', gap: SPACE.medium },
+  half: { flex: 1 },
   spot: {
-    // side by side they share the row, one below the other each is as high as its words
-    flexGrow: 1,
-    flexBasis: 'auto',
     alignItems: 'center',
     gap: SPACE.tiny,
     paddingVertical: SPACE.medium,
@@ -474,7 +477,14 @@ const styles = StyleSheet.create({
     boxShadow: SHADOW.low,
   },
   below: { flexDirection: 'column' },
-  only: { flexDirection: 'row', alignItems: 'center', gap: SPACE.tiny, marginTop: SPACE.tiny },
+  whose: { flexShrink: 1 },
+  only: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACE.tiny,
+    marginTop: SPACE.tiny,
+  },
   clue: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   talk: { alignItems: 'center', gap: SPACE.medium },
   after: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small, minHeight: 56 },

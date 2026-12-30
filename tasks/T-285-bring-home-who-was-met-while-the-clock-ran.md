@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 11:24
 by: 2026-12-30-a
 needs: [T-276]
-files: [apps/mobile/src/state/game/queue.ts, apps/mobile/src/state/game/store.ts, apps/mobile/src/services/shared/clock.ts, apps/server/src/services/guard.ts, tools/test/wrong-clock.test.ts]
+files: [apps/mobile/src/state/game/queue.ts, apps/mobile/src/state/game/store.ts, apps/mobile/src/services/shared/clock.ts, apps/server/src/services/sync.ts, apps/server/src/services/players.ts, apps/server/test/play/cheating.test.ts, packages/core/src/engine.ts, packages/core/src/rules/walking.ts, packages/core/src/rules/encounters.ts, packages/core/src/rules/calendar-roll.ts, packages/core/test/clock-ahead.test.ts, apps/mobile/src/fx/reactions.ts, apps/mobile/src/fx/useReactions.ts, tools/test/wrong-clock.test.ts, e2e/went-back.spec.ts]
 verify: npx vitest run --project mobile game-sync clock command-queue && npx vitest run --project tools wrong-clock && npx vitest run --project server play
 parts: []
 ---
@@ -46,9 +46,25 @@ Choose one of two ways. Neither has been tried.
 Decide with numbers from the harness, and write the reason into the journal.
 
 ## Done when
-- [ ] Every line of the table brings 15 of 15 home, on the phone and on the server, or the journal says why one of them cannot
-- [ ] A clock put forward still brings no present twice, and no quiet hour ends earlier (`npx vitest run --project server cheating`)
+- [x] Every line of the table brings 15 of 15 home, on the phone and on the server, or the journal says why one of them cannot
+- [x] A clock put forward still brings no present twice, and no quiet hour ends earlier (`npx vitest run --project server cheating`)
 - [ ] `npm run check` is green, and a second pair of eyes has attacked it
 
 ## Where it stands
-Not begun. Found by T-276.
+Built on 30 December, waiting for the second pair of eyes. A fourth way won, with numbers in the journal page `2026-12-30-a` under "Decided, and why".
+
+**What works.** Fifteen of fifteen friends come home from ten minutes to a week ahead, and so do fifteen more from the true evening two hours later, with the same buttons and thread on the phone and on the server.
+- A command that the phone moves back brings `shownAt` along, what its clock had shown. `at` is the true time. In the rules `g.seen` is the first and `g.now` the second (`packages/core/src/engine.ts`): who stood there asks `g.seen`, everything that is counted or given once a day asks `g.now`. `guard.ts` was not touched
+- `aheadBy()` of the clock says by how much it was wrong, `noLaterThan` moves by exactly that much and keeps the rhythm of the walk
+- An outing remembers `aheadBy`, so that a walk that ended because the clock jumped ends on the server as well
+- The numbers of those who come along only go forward (`newHundred` in `rules/walking.ts`): a day that was used early is used up
+- Whoever cannot come home is named in a note (`wentBack` in the game store, `e2e/went-back.spec.ts`)
+
+**What is left as it is, on purpose.** What a day has once does not come along, and neither do the guests of a festival when the clock was more than nine days ahead; the journal says why. With the clock more than nine days ahead nobody stands on the map.
+
+**What is missing.** The whole `npm run check` and a second pair of eyes. Way 3, the time of the satellites, is not built: it needs a real phone, and nothing is left for it to repair.
+
+**What to attack first.**
+1. A command with an invented `shownAt` through the real server: is there anything in `packages/core/src/rules` that asks `g.seen` and gives something that a day has once? `grep -rn "g.seen" packages/core/src`
+2. The clock goes ahead, back by hand and ahead again, twice, before the network comes; with a second phone of the same family playing meanwhile
+3. Somebody stands next to the player at the moment of the correction, and the network is lost right after it: the phone may show the visitor for longer than the server knows it

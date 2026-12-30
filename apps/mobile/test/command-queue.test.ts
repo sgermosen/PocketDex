@@ -198,6 +198,26 @@ describe('the queue', () => {
       expect(minute(queue.last!.at)).toBe(15);
     });
 
+    it('was never before the last thing that the server knows of, even if somebody has turned the clock twice', () => {
+      const day = 24 * 60;
+      const minutes = [day + 5, day + 6, 2 * day + 30, 2 * day + 31];
+      const entries = minutes.map((time) => ({
+        id: `at-${time}`,
+        at: WEDNESDAY + time * MINUTE,
+        tz: 0,
+        cmd: { type: 'tick' as const, activeMs: 0 },
+      }));
+      const minute = (time: number) => (time - WEDNESDAY) / MINUTE;
+      const queue = new CommandQueue(entries, WEDNESDAY);
+      queue.noLaterThan(WEDNESDAY + 40 * MINUTE, 2 * DAY);
+      expect(queue.plain().map((e) => minute(e.at))).toEqual([0, 1, 30, 31]);
+      expect(queue.plain().map((e) => minute(e.shownAt!))).toEqual(minutes);
+      // a time that has not come yet is no time to hold on to
+      const lost = new CommandQueue(entries, WEDNESDAY + 9 * DAY);
+      lost.noLaterThan(WEDNESDAY + 40 * MINUTE, 2 * DAY);
+      expect(lost.plain().map((e) => minute(e.at))).toEqual([5 - day, 6 - day, 30, 31]);
+    });
+
     it('does not become one with a walk of the right time', () => {
       phone.run(walk(10));
       phone.queue.noLaterThan(phone.now - DAY);

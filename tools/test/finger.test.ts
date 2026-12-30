@@ -239,10 +239,12 @@ it('writes down what the phone felt when steps are missing, and nothing about ot
     'Active sensors:',
     'Previous Registrations:',
     '11:20:10 + 0x00000001 pid= 6356 uid=10190 package=com.example.game samplingPeriod=200000us batchingPeriod=0us',
+    '11:20:10 + 0x00000001 pid= 6356 uid=10190 package=game.motion.MotionModule samplingPeriod=40000us batchingPeriod=500000us',
     '11:20:09 + 0x00000001 pid=  900 uid= 1000 package=android samplingPeriod=66667us batchingPeriod=0us',
   ];
   expect(pushes(sensors.join('\n'), 'com.example.game')).toEqual([
     '11:20:10 + 0x00000001 pid= 6356 uid=10190 package=com.example.game samplingPeriod=200000us batchingPeriod=0us',
+    '11:20:10 + 0x00000001 pid= 6356 uid=10190 package=game.motion.MotionModule samplingPeriod=40000us batchingPeriod=500000us',
     '1 (ts=100.1, wall=11:20:14.223) 0.00, 9.81, 0.00,',
     '2 (ts=100.3, wall=11:20:14.423) 0.00, 13.10, 0.00,',
   ]);

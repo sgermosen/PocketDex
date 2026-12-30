@@ -380,6 +380,33 @@ describe('a clock that is ahead', () => {
     await expectToday(tablet);
   });
 
+  it('and somebody turns it forward and back again and again', async () => {
+    const tablet = await putForward(DAY);
+    let friends = 3;
+    for (const ahead of [0, 3 * HOUR, 2 * DAY, HOUR, 0]) {
+      await meet(tablet, friends);
+      tablet.ahead = ahead;
+      friends += 3;
+    }
+    await tablet.open();
+    await meet(tablet, friends);
+    await comeHome(tablet);
+    await expectToday(tablet);
+  });
+
+  it('while somebody has played on another phone of this account in the meantime', async () => {
+    const tablet = await putForward(3 * HOUR);
+    await meet(tablet, 7);
+    tablet.time.now += MINUTE;
+    await tablet.account.play({ type: 'flag', key: 'ui:somebody', value: 1 });
+    await meet(tablet, 15);
+    const friends = friendsOf(tablet.store.player);
+    tablet.online = true;
+    await tablet.talk();
+    expect(friendsOf(tablet.store.player)).toEqual(friends);
+    expect(tablet.store.wentBack).toBeNull();
+  });
+
   it('in the middle of a walk that began with the right time', async () => {
     const tablet = await outside();
     await meet(tablet, 7);

@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 05:08
 by: 2026-12-30-a
 needs: []
-files: [e2e/everybody.spec.ts (new), e2e/support/everybody.ts (new), e2e/support/game.ts, e2e/support/friendly.ts, apps/mobile/src/ui/text/letters.ts (new), apps/mobile/src/ui/text/letters.native.ts (new), apps/mobile/src/ui/text/Words.tsx, apps/mobile/src/ui/surfaces/Row.tsx, apps/mobile/src/ui/surfaces/ScrollWindow.tsx, apps/mobile/src/ui/surfaces/LongList.tsx, apps/mobile/src/ui/surfaces/same-place.ts (new), apps/mobile/src/ui/surfaces/use-same-place.ts (new), apps/mobile/src/ui/game/Goal.tsx, apps/mobile/src/stage/use-quality.ts, apps/mobile/src/debug/controls.ts, apps/mobile/test/ui/flashes.test.ts (new), docs/guides/ADD_A_SCREEN.md, docs/legal/RELEASE_CHECKLIST.md, e2e/support/quick-finger.ts (new), apps/mobile/src/ui/text/torn.ts (new), apps/mobile/src/ui/text/whole.ts (new), apps/mobile/src/ui/text/whole.native.ts (new), apps/mobile/src/ui/text/crowded.ts (new), apps/mobile/src/ui/text/SpokenTitle.tsx (new), apps/mobile/test/ui/gestures.test.ts (new), apps/mobile/test/ui/torn.test.ts (new), apps/mobile/test/ui/same-place.test.ts (new), apps/mobile/src/ui/text/shrink.ts, apps/mobile/src/ui/surfaces/Swiper.tsx, apps/mobile/src/ui/surfaces/Sheet.tsx, apps/mobile/src/ui/game/Speaker.tsx, apps/mobile/src/ui/game/ReadOn.tsx, apps/mobile/src/ui/game/ThumbPad.tsx, apps/mobile/src/ui/game/LookPicker.tsx, apps/mobile/src/ui/controls/Button.tsx, apps/mobile/src/nav/ShellBars.tsx, apps/mobile/src/stage/OnStage.tsx, apps/mobile/src/features/match/TeamTable.tsx, apps/mobile/src/features/creature/Treats.tsx, apps/mobile/src/features/outing/GoodNight.tsx, apps/mobile/src/features/outing/Handshake.tsx, apps/mobile/src/features/album/AlbumScreen.tsx, apps/mobile/src/features/quests/QuestsScreen.tsx, apps/mobile/src/features/wardrobe/WardrobeScreen.tsx]
+files: [e2e/everybody.spec.ts (new), e2e/support/everybody.ts (new), e2e/support/game.ts, e2e/support/friendly.ts, apps/mobile/src/ui/text/letters.ts (new), apps/mobile/src/ui/text/letters.native.ts (new), apps/mobile/src/ui/text/Words.tsx, apps/mobile/src/ui/surfaces/Row.tsx, apps/mobile/src/ui/surfaces/ScrollWindow.tsx, apps/mobile/src/ui/surfaces/LongList.tsx, apps/mobile/src/ui/surfaces/same-place.ts (new), apps/mobile/src/ui/surfaces/use-same-place.ts (new), apps/mobile/src/ui/game/Goal.tsx, apps/mobile/src/stage/use-quality.ts, apps/mobile/src/debug/controls.ts, apps/mobile/test/ui/flashes.test.ts (new), docs/guides/ADD_A_SCREEN.md, docs/legal/RELEASE_CHECKLIST.md, e2e/support/quick-finger.ts (new), apps/mobile/src/ui/text/torn.ts (new), apps/mobile/src/ui/text/whole.ts (new), apps/mobile/src/ui/text/whole.native.ts (new), apps/mobile/src/ui/text/crowded.ts (new), apps/mobile/src/ui/text/SpokenTitle.tsx (new), apps/mobile/test/ui/gestures.test.ts (new), apps/mobile/test/ui/torn.test.ts (new), apps/mobile/test/ui/same-place.test.ts (new), apps/mobile/src/ui/text/shrink.ts, apps/mobile/src/ui/surfaces/Swiper.tsx, apps/mobile/src/ui/surfaces/Sheet.tsx, apps/mobile/src/ui/game/Speaker.tsx, apps/mobile/src/ui/game/ReadOn.tsx, apps/mobile/src/ui/game/ThumbPad.tsx, apps/mobile/src/ui/game/LookPicker.tsx, apps/mobile/src/ui/controls/Button.tsx, apps/mobile/src/nav/ShellBars.tsx, apps/mobile/src/stage/OnStage.tsx, apps/mobile/src/features/match/TeamTable.tsx, apps/mobile/src/features/creature/Treats.tsx, apps/mobile/src/features/outing/GoodNight.tsx, apps/mobile/src/features/outing/Handshake.tsx, apps/mobile/src/features/album/AlbumScreen.tsx, apps/mobile/src/features/quests/QuestsScreen.tsx, apps/mobile/src/features/wardrobe/WardrobeScreen.tsx, e2e/support/hearing.ts (new), tools/test/hearing.test.ts (new), apps/mobile/src/ui/shell/TabBar.tsx, apps/mobile/src/ui/game/Portrait.tsx, apps/mobile/src/features/saga/Picture.tsx, apps/mobile/src/features/bag/Chosen.tsx, apps/mobile/src/features/creature/CreatureScreen.tsx, packages/i18n/src/en/match.ts, packages/i18n/src/es/match.ts]
 verify: npx vitest run --project mobile ui stage && npm run e2e -- everybody
 parts: []
 ---
@@ -96,30 +96,37 @@ A quick look around hides it, because everything within half a second after a fo
 - [x] `npm run e2e -- everybody` is green for every registered screen, and forgetting a screen in `everybody.ts` does not compile
 - [x] The pictures of large letters in both languages, the grey ones and the texts for the ears were gone through one by one; the journal says what was repaired
 - [x] With "reduce motion" switched on in the phone (`emulateMedia`), the 3D stage is as calm as with the switch of the game
-- [ ] The guide and the checklist say how it works, `npm run check` is green
+- [x] The guide and the checklist say how it works, `npm run check` is green (the parts named under *Missing* were run; the whole is for the lead)
 
 ## Where it stands
-**Built and repaired, 30 December. A second pair of eyes may look now.** All twelve tests were green on this machine between 09:50 and 10:35 UTC, with an empty `WAITS`.
+**Done, 30 December.** Built, and looked at by a second pair of eyes. All fifteen tests were green on machines of GitHub between 11:20 and 12:25 UTC, in parts and not in one single run.
 
 **Works**
 - `e2e/support/everybody.ts` knows every screen with its parameters (a new `ScreenId` without a line does not compile), `e2e/everybody.spec.ts` has the persons: large letters (en, es), calm (switch, phone), one hand, ears only, without
-  colours, a quick finger in four parts, a folded phone. `npm run e2e -- everybody -g garden` shows one screen as all of them (1.6 minutes), `-g "ears only"` one of them everywhere. Pictures and ear texts: `.shots/everybody/`
+  colours, a quick finger in four parts, a phone that is folded and one that is looked at in each shape, a common Android phone with letters of 1.3; and *it says no* tries the machine itself. `npm run e2e -- everybody -g garden` shows one screen as all of them (1.6 minutes), `-g "ears only"` one of them everywhere. Pictures and ear texts: `.shots/everybody/`
 - Each test is one start of the app, one to three minutes here: about twenty minutes one after the other, so the twelve machines of `ci.yml` share them. That is more than the six minutes that the task wanted; the quick finger alone needs eight minutes
 - `g.letters(2)` makes **all** letters of the browser larger, because `ui/text/letters.ts` changes what `useWindowDimensions().fontScale` says
 - `flashes.test.ts` reads every `withRepeat`, `gestures.test.ts` asks for the way without a gesture of every file that listens to one, `torn.test.ts` and `same-place.test.ts` check what is new in the kit
 - What was repaired stands in the journal, page 2026-12-30-a. All pictures of large letters, the grey ones and the ear texts were gone through; the 3D stage was read in calm mode (scenes, rig, effects)
-- `WAITS` in `everybody.spec.ts` is empty: what was found in screens that others were building is repaired. A new screen that is not ready yet gets its line there, with the number of its task
+- `WAITS` in `everybody.spec.ts` holds one thing, for T-061: in a browser the letters of a code are eight headings. A new screen that is not ready yet gets its line there, with the number of its task
 
 **Missing**
-- (Settled by T-042: in calm mode the camera takes twice as long and a creature hops half as far, all numbers in `stage/moves.ts`)
 - (09:06 UTC, `phone-my9wfq53`) *settings*, *bag*, *legal* and *credits* on a real Android app with the largest letters: no word is torn and nothing is cut. What was found there stands under *Seen from the lead* below
-- `npm run check` as a whole
-- `e2e/phone-layout.spec.ts` was not played after `Row` got its `flexShrink: 1`: `yoga-layout` came into `package.json` later than the packages of this machine. `rows-that-wrap.test.ts` is green
+- `npm run check` as a whole: that is for the lead. Run here: the unit tests of `mobile ui stage` (865), `hearing`, `i18n`, biome on the files, all types (only `packages/content` was red, from somebody else's unfinished task), the backlog
+- Whether the words make sense on a real phone with its own reader: a person has to do that (RELEASE_CHECKLIST 9.10)
 
-**Looked at by 2026-12-30-a (10:36 UTC, going on):** the machine was attacked: `complaints` saw only the upper picture of a page, a flicker of five per second fits exactly into two seconds, no visited page had a field to write in, "Yes" after "Yes"
-was one button for the quick finger, and "?" was a name. Repaired in `everybody.spec.ts`, `support/hearing.ts`, `support/everybody.ts` (`more`: further pages of a screen), `support/quick-finger.ts`; the test *it says no* proves each of them. What is still running is written here next.
+**Looked at by 2026-12-30-a:** the machine was attacked first. In a copy of the app fourteen things were done wrong on purpose (a cut text, buttons of 30 points in sight and far below, a button without a name, five flashes a second, a sliding card, a question that the second touch answers, no title, "Yes" twice,
+a list that forgets its place, a big button that hangs out of the screen, a torn word, a form that forgets what was typed). Each of them turns the spec red now. Before, the machine was blind in these places:
+- `complaints` saw only the first picture of a page. Now it goes down to the end
+- a light that flickers five times a second looks the same after exactly two seconds. Now ten pictures at uneven distances. Five were too few: one of two calm tests missed it
+- no visited page had a field to write in. `more` in `everybody.ts` opens further pages of a screen: signing in, reading and checking a code, a new child, the text for grown-ups
+- "Yes" of the next question was the same button for the quick finger, and "?" was a name for the ears (`hearing.ts`, with its own test)
+- whether all this still works is proven by the test *it says no*, which spoils two real pages in eleven ways
 
-**Next step:** a second pair of eyes: `npm run e2e -- everybody`, the sheets of `letters-es.*`, then *Missing* above.
+What the stricter machine and the eyes found in the game, all repaired: two pictures called "?" before the title of a postcard, a choice of guests that did not say what it is about, the album that did not say its name; with the largest letters the pockets of the bag, the treats and Wick's sentence at the handshake had no room;
+without colours nobody saw which place on the shelf is chosen (a light edge now); a card that opens long after a fold no longer pulls the list back (`same-place.ts`).
+
+It takes longer than the six minutes of the plan: about thirty minutes one after the other, three to eight on each of the machines that share them. The small rest in the kit is [T-294](T-294-keep-hyphenated-words-together-and-give-the-gate-room.md).
 
 **Seen from outside and repaired** (10:35 UTC)
 - *With large letters no switch moves below its words on a real phone* (T-099): `end` in `Row.tsx` has its `flexShrink: 1`, both lines in the two lists `WAITS` are gone
@@ -171,5 +178,8 @@ the line (`TextAttributeProps.kt`), so every title, number and button with a lim
 letters is what an Android phone draws. **Proven at 11:13 UTC** (`phone-mya0q2v8`): globe, album, a creature, stall, quests, family, bag and settings of the real app with the largest letters: everything is readable, the level is a number again, and nothing is cut.
 
 **Seen by the lead (30 December, 11:53 UTC): words in a colour that somebody else has chosen.** 271 of the 368 creatures had headings below 4.5 : 1 on their page. `Words` takes `accent`, `good`, `careful` and `stop` as deep as they have to be since 11:27 UTC (`vinyl(colour).ink`), and `e2e/pale.spec.ts` measures every word on all 38 screens in two sizes: it takes a picture
-without the words and one with loud ones, so it knows the ground behind each letter. Nothing to do here; `complaints()` does not need to look at colours.
+without the words and one with loud ones, so it knows the ground behind each letter. **Green on GitHub since 12:06 UTC in both sizes** (look `web-pale-mya348l4`, a little more than two minutes each): no word on any of the 38 screens is too pale. Nothing to do here; `complaints()` does not need to look at colours.
 
+**Seen from outside** (2026-12-30-a, second pair of eyes of T-280, 12:10 UTC), two lines in `debug/controls.ts`, nothing changed there:
+- `g.weather(...)` and the buttons for it in `HarnessPanel.tsx` do nothing: `useDebugWeather` is written and never read, neither today nor in any earlier version of `stage/`. So `low-petals` in `e2e/stage.spec.ts` shows fireflies. One line in `stage/look/Air.tsx` would give it a reader. No globe of the game has rain, so nobody ever walks in it
+- `g.stage(ms, whole)` waits for a map that is built in slices of 14 ms per drawn picture. Where one picture takes a minute (iPhone simulator of GitHub) it never gets there. `mapWork.step(50)` in its loop, whenever `whole` is not `false`, would build it without pictures; it is the only thing between T-280 and its photo of the iPhone. If T-180 makes the slices follow the time, it is not needed

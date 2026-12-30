@@ -38,6 +38,7 @@ describe('somebody who only hears the page', () => {
     ['a button with an empty name', `${GOOD}\n- button [disabled]`, /a button without a name/],
     ['a picture without a name', `${GOOD}\n- img`, /a picture without a name/],
     ['a question mark in place of a name', `${GOOD}\n- img "?"`, /no name that a voice can say/],
+    ['a code that is spelt in headings', `${GOOD}\n- heading "A" [level=1]`, /a single letter is a heading/],
     ['two buttons with one name', `${GOOD}\n- button "Yes"\n- button "Yes"`, /two controls in a row are called "Yes"/],
     ['a choice about nothing', `${GOOD}\n- radiogroup:\n  - radio "Plumpo"`, /does not say what it is about/],
   ])('stumbles over %s', (_, page, what) => {

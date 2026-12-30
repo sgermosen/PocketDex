@@ -54,7 +54,9 @@ A of T-119 (`HIGH_SAMPLING_RATE_SENSORS`) disappears, because nobody needs it.
 - [ ] A native build is green, and the finger walks with it: the metres on the globe are what was walked
 
 ## Where it stands
-**Built on 30 December 2026, 12:05 UTC. What is missing is the native build and the finger.** Next step: a commit message with `[native]`, then `npm run look -- finger`.
+**Built on 30 December 2026, 12:00 UTC. What is missing is the native build and the finger.** Next step: a commit message with `[native]`, then `npm run look -- finger`.
+
+**(12:09 UTC, the lead)** The native build is on its way. `pushes()` in `tools/finger/phone.ts` looks for `package=game.` and `package=expo.` as well now, so the log of the finger will say how often we listen. The finger follows as soon as the build is there.
 
 **What is there**
 - `apps/mobile/modules/motion`: `MotionModule.kt`, 170 lines, no permission. Its thread begins with the first wish and ends with the module. Every change of a sensor happens on that thread; only the thread itself and the end are behind a lock, so nothing is said to a JavaScript that is being taken apart. Events `pushes` and `turned` carry
@@ -68,6 +70,7 @@ A of T-119 (`HIGH_SAMPLING_RATE_SENSORS`) disappears, because nobody needs it.
 - Behaviour: the same file compiled with small stand-ins for the sensors, the thread and Expo, and played in Java: bundles of 12 with their own numbers although the event object is used again, away and back, wished for while away, both kinds of refusal, no gyroscope, no sensor, and 200 ends in the middle of a word without a thread left behind. The stand-ins are ours: they say nothing about a real sensor
 - `motion.test.ts` (13 tests), `steps.test.ts`, `compass.test.ts`: 200 steps of 350, 400 and 1,000 ms give at least 194
 - `expo-modules-autolinking resolve` names the module for Android and not for Apple. `check-privacy.mjs` is green
+- The browser app still starts: two tests of `e2e/shell.spec.ts` green on GitHub at 12:05 UTC. It never loads these files
 
 **What the next one should look at first**
 1. `tools/native-privacy.mjs` in the native build: no new permission (second box above, its other half)

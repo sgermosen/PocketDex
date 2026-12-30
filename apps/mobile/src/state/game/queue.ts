@@ -17,6 +17,8 @@ type Tick = Extract<Command, { type: 'tick' }>;
 /** The rules never count more than this per tick, so longer ones would lose time. */
 const LONGEST_TICK = 2 * MINUTE;
 const LONGEST_WALK = 10 * MINUTE;
+/** So much stays of a pause, however short it has to become. */
+const A_BREATH = 10_000;
 
 /** One command that means both, or null. */
 export function joined(first: Command, second: Command): Walk | Tick | null {
@@ -45,7 +47,11 @@ export class CommandQueue {
   /** The player before the last entry, needed to run it again together with the next one. */
   private beforeLast: PlayerState | null = null;
 
-  constructor(entries: readonly QueuedCommand[] = []) {
+  /** after: the last thing that the server knows of happened then, so whatever waits here came later. */
+  constructor(
+    entries: readonly QueuedCommand[] = [],
+    public after = 0,
+  ) {
     this.entries = entries.map(plain);
   }
 
@@ -72,6 +78,7 @@ export class CommandQueue {
    */
   add(entry: QueuedCommand, before: PlayerState, after: PlayerState, content: GameContent): PlayerState {
     const { last, beforeLast } = this;
+    if (!last) this.after = before.updatedAt;
     const cmd =
       last && !last.sent && beforeLast && last.tz === entry.tz && last.shownAt === undefined
         ? joined(last.cmd, entry.cmd)
@@ -113,7 +120,31 @@ export class CommandQueue {
       }
       next = entry.at;
     }
+    if (ahead) this.notTooEarly();
     return changed;
+  }
+
+  /**
+   * Somebody has put the clock forward more than once. What was played before the last time was moved too far then, by days before the
+   * walk began. The pause in which the clock was turned is the longest one there, so that one was not so long.
+   */
+  private notTooEarly(): void {
+    const { entries } = this;
+    if (entries.at(-1)!.at < this.after) return;
+    for (let missing = this.after - entries[0]!.at; missing > 0; missing = this.after - entries[0]!.at) {
+      let after = 0;
+      let longest = 0;
+      for (let i = 1; i < entries.length; i++) {
+        const pause = entries[i]!.at - entries[i - 1]!.at;
+        if (pause <= longest) continue;
+        longest = pause;
+        after = i;
+      }
+      // everything has happened within seconds: there is no more room
+      if (longest <= A_BREATH) return;
+      const later = Math.min(missing, longest - A_BREATH);
+      for (const entry of entries.slice(0, after)) entry.at += later;
+    }
   }
 
   /** The next commands for the server. From now on they stay as they are. */
@@ -126,6 +157,7 @@ export class CommandQueue {
   /** The server has answered these, whatever the answer was. */
   settle(ids: Iterable<string>): void {
     const done = new Set(ids);
+    this.after = this.entries.reduce((time, e) => (done.has(e.id) ? Math.max(time, e.at) : time), this.after);
     this.entries = this.entries.filter((e) => !done.has(e.id));
     if (!this.entries.length) this.beforeLast = null;
   }

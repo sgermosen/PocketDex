@@ -305,8 +305,9 @@ test('with the largest letters every soft spot can be read on the smallest phone
   game,
 }) => {
   await game.open({ age: 'adult', size: 'small', letters: 2 });
-  await befriend(game, ['snoozle', 'blockle']);
-  for (const id of ['blockle', 'snoozle']) {
+  await befriend(game, ['snoozle', 'snowmnibus']);
+  // the first one has the longest word of all in Spanish: "limpiaparabrisas"
+  for (const id of ['snowmnibus', 'snoozle']) {
     await album(game);
     await expect(game.page.getByTestId('own-spot')).toHaveCount(0);
     await game.do((g, one) => g.nav.push('species', { id: one }), id);
