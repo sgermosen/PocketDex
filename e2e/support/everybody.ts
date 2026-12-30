@@ -39,6 +39,8 @@ interface Way<S extends ScreenId> {
   params?: Screens[S];
   /** What has to be true first. Runs inside of the app: it knows nothing but `g`. */
   before?: (g: GameControls) => unknown;
+  /** The screen itself uses up what `before` has made, so that nobody comes back to it without that. */
+  once?: true;
   /** Leaves the world as it was. */
   after?: (g: GameControls) => unknown;
   /** The mark of what comes a moment later, when the greeting is over. */
@@ -84,6 +86,7 @@ const WAYS: { [S in Exclude<ScreenId, 'gallery'>]: Way<S> } = {
   },
   campfire: {
     home: 'guest',
+    once: true,
     before: async (g) => {
       g.run({ type: 'outing.start', together: true });
       await g.move('steps');
@@ -317,6 +320,12 @@ export async function everywhere(
     await look(id);
     if (way.after) await game.do(way.after);
   }
+}
+/** Comes back to a screen that was left. */
+export async function enterAgain(game: Game, id: ScreenId): Promise<void> {
+  const { once, before } = WAYS[id as Screen];
+  if (once && before) await game.do(before);
+  await enter(game, id);
 }
 /** Alone above the globe. */
 export async function enter(game: Game, id: ScreenId): Promise<void> {

@@ -103,14 +103,14 @@ ${bristles}
 <ellipse cx="512" cy="446" rx="150" ry="15" fill="#2b1420" opacity=".55" filter="url(#blur8)"/>
 <g transform="translate(${512 - 500 * K} ${450 - 930 * K}) scale(${K})">${globe}</g>
 <g opacity=".95">${cloud(40, 250, 210, 0.85)}${cloud(150, 400, 190, 0.8)}${cloud(20, 420, 200, 0.9)}</g>
-<ellipse cx="222" cy="468" rx="74" ry="11" fill="#2b1420" opacity=".5" filter="url(#blur8)"/>
-<image href="${soxolo}" x="70" y="164" width="310" height="310"/>
+<ellipse cx="204" cy="466" rx="74" ry="11" fill="#2b1420" opacity=".5" filter="url(#blur8)"/>
+<image href="${soxolo}" x="56" y="182" width="292" height="292"/>
 <g>${cloud(92, 452, 150, 0.95)}${cloud(212, 492, 120, 0.85)}${cloud(84, 330, 96, 0.75)}${cloud(-6, 380, 150, 0.9)}</g>
-<ellipse cx="838" cy="470" rx="120" ry="12" fill="#2b1420" opacity=".55" filter="url(#blur8)"/>
-${placed(boot('big-b', ['#4f9d94', '#2b6f72', '#184a55'], '#173a45'), 790, 210, 0.9)}
-${placed(boot('big', ['#7fd6c6', '#38968f', '#1f656c'], '#1d4b56'), 740, 216, 0.9)}
-${placed(boot('small-b', ['#ffc85c', '#ee9d2c', '#bb6a1c'], '#8a4a18'), 906, 322, 0.52)}
-${placed(boot('small', ['#ffe28a', '#ffc13d', '#df8a22'], '#a65a1c'), 872, 327, 0.52)}
+<ellipse cx="836" cy="471" rx="112" ry="12" fill="#2b1420" opacity=".55" filter="url(#blur8)"/>
+${placed(boot('big-b', ['#4f9d94', '#2b6f72', '#184a55'], '#173a45'), 772, 244, 0.78)}
+${placed(boot('big', ['#7fd6c6', '#38968f', '#1f656c'], '#1d4b56'), 728, 250, 0.78)}
+${placed(boot('small-b', ['#ffc85c', '#ee9d2c', '#bb6a1c'], '#8a4a18'), 874, 341, 0.45)}
+${placed(boot('small', ['#ffe28a', '#ffc13d', '#df8a22'], '#a65a1c'), 844, 346, 0.45)}
 </svg>`;
 
 const { chromium } = createRequire(import.meta.url)('playwright');

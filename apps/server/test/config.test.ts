@@ -27,6 +27,9 @@ const production = (): Record<string, string> => ({
   APPLE_TEAM_ID: 'ABCDE12345',
   APPLE_BUNDLE_ID: 'org.example.game',
   APPLE_APP_ID: '1234567890',
+  APPLE_API_ISSUER_ID: '00000000-0000-0000-0000-000000000000',
+  APPLE_API_KEY_ID: 'ABC1234567',
+  APPLE_API_PRIVATE_KEY: PEM,
   GOOGLE_PACKAGE_NAME: 'org.example.game',
   GOOGLE_CERT_SHA256: 'AA:BB:CC',
   GOOGLE_SERVICE_ACCOUNT: ACCOUNT,
@@ -240,6 +243,16 @@ describe('in production', () => {
     expect(problems({ ...deaf, STORE_PROVIDERS: 'apple' })).toEqual([]);
     expect(problems({ ...deaf, APP_ENV: 'staging' })).toEqual([]);
   });
+
+  it.each(['APPLE_API_ISSUER_ID', 'APPLE_API_KEY_ID', 'APPLE_API_PRIVATE_KEY'])(
+    'needs %s to ask Apple about refunds, but only when it sells through the App Store',
+    (name) => {
+      const silent = { ...production(), [name]: undefined };
+      expect(problems(silent)).toEqual([expect.stringContaining('nobody could ask Apple which money went back')]);
+      expect(problems({ ...silent, STORE_PROVIDERS: 'google' })).toEqual([]);
+      expect(problems({ ...silent, APP_ENV: 'staging' })).toEqual([]);
+    },
+  );
 
   it('is what the image means when nobody says it', () => {
     expect(problems({ NODE_ENV: 'production' })).toEqual(problems({ APP_ENV: 'production' }));

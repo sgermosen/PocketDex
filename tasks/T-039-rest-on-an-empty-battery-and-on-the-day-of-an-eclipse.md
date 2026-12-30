@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-30 07:14
+by: 2026-12-30-a
 needs: [T-031, T-032]
 files: [packages/core/src/eclipses.ts (new), packages/core/src/index.ts, packages/core/src/commands.ts, packages/core/src/balance.ts, packages/core/src/rules/guards.ts, packages/core/src/rules/outings.ts, packages/core/test/outings.test.ts, apps/mobile/src/contracts/services.ts, apps/mobile/src/services/phone/device.ts, apps/mobile/src/services/create.ts, apps/mobile/src/services/harness/battery.ts (new), apps/mobile/src/debug/controls.ts, apps/mobile/src/features/globe/*, apps/mobile/src/features/outing/Handshake.tsx, packages/i18n/src/en/common.ts, packages/i18n/src/es/common.ts, packages/i18n/src/en/home.ts, packages/i18n/src/es/home.ts, e2e/rest.spec.ts (new), docs/legal/SAFETY_CONCEPT.md, docs/COMPLIANCE.md]
 verify: npx vitest run --project core outings && npx vitest run --project mobile features/globe && npm run e2e -- rest
@@ -64,3 +66,6 @@ eye, and it does not hurt when it happens. The page for families already promise
 - [ ] Pictures of all four states in both languages, at `small` too, looked at
 - [ ] The table of the safety concept names its sources, and `npm run legal` was run if a text for families has changed
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.

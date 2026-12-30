@@ -80,7 +80,8 @@ if [ "$stage" = production ]; then
     esac
   done
   case $(value STORE_PROVIDERS) in *apple*)
-    [ -n "$(value APPLE_TEAM_ID)" ] && [ -n "$(value APPLE_APP_ID)" ] || note "APPLE_... in infra/production.env"
+    [ -n "$(value APPLE_TEAM_ID)" ] && [ -n "$(value APPLE_APP_ID)" ] && [ -n "$(value APPLE_API_ISSUER_ID)" ] && [ -n "$(value APPLE_API_KEY_ID)" ] ||
+      note "APPLE_... in infra/production.env"
     [ -s "$secrets/apple_api_private_key" ] || note "infra/$secrets/apple_api_private_key: the .p8 file from App Store Connect" ;;
   esac
   case $(value STORE_PROVIDERS) in *google*)
