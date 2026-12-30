@@ -8,8 +8,8 @@ const PATIENCE_MS = 30 * MINUTE;
 export interface WayBackDeps {
   follow(listener: (session: Pick<SessionStore, 'emailVerified'>) => void): () => void;
   now(): number;
-  /** Then the next page comes by itself. */
-  areRoomsOpen(): boolean;
+  /** Is a page of the grown-ups open? Then the next one comes by itself. The time says nothing: a wrong clock is corrected in the middle of a page. */
+  inside(): boolean;
   lead(): void;
 }
 export interface WayBack {
@@ -21,7 +21,7 @@ export interface WayBack {
  * The rooms of the grown-ups close when nobody is here for a minute, and a letter takes longer than that. Whoever comes back has done
  * everything right and would stand on the globe without a way in sight. So the way comes to them.
  */
-export function createWayBack({ follow, now, areRoomsOpen, lead }: WayBackDeps): WayBack {
+export function createWayBack({ follow, now, inside, lead }: WayBackDeps): WayBack {
   let until = 0;
   let stop: (() => void) | null = null;
   return {
@@ -31,7 +31,7 @@ export function createWayBack({ follow, now, areRoomsOpen, lead }: WayBackDeps):
         if (!emailVerified) return;
         stop?.();
         stop = null;
-        if (now() < until && !areRoomsOpen()) lead();
+        if (now() < until && !inside()) lead();
       });
     },
   };

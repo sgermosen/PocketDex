@@ -6,6 +6,8 @@ import type { LatLng } from '@game/core';
 import { BALANCE, project } from '@game/core';
 import type { PlacedGlobe } from '@game/globe';
 import { encodeShare, flavourOf } from '@game/globe';
+import { front } from './support/everybody.ts';
+import { complaints, THUMB, torn, unreachable } from './support/friendly.ts';
 import type { Game, PictureOptions } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
 import { urls } from './support/ports.mjs';
@@ -299,6 +301,52 @@ test('the size is said in minutes, and moves with the bead and with two fingers'
   // three times as many streets, less what the fingers need until it is clear that they mean it
   expect(radiusM).toBeGreaterThan(300);
   expect(radiusM).toBeLessThanOrEqual(600);
+});
+
+test('with the largest letters on the smallest phone every page can be read and used', async ({ game }) => {
+  await game.open({ size: 'small', letters: 2, age: 'little' });
+  // the longer words of both languages
+  await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
+  const wrong: string[] = [];
+  const look = async (page: string): Promise<void> => {
+    await game.settled(300);
+    const layer = front(game);
+    const found = [...(await complaints(game.page, THUMB)), ...(await torn(layer)), ...(await unreachable(layer))];
+    wrong.push(...found.map((what) => `${page}: ${what}`));
+  };
+  await enter(game);
+  await look('first');
+  await at(game, 'place-leaves').click();
+  await expect(at(game, 'dialog-yes')).toBeVisible();
+  await look('what is sent');
+  await at(game, 'dialog-yes').click();
+  await game.do((g) => g.permit('location', 'unasked', 'denied'));
+  await at(game, 'place-here').click();
+  await look('here');
+  await at(game, 'place-look').click();
+  await at(game, 'place-typed').fill('san jose');
+  await look('towns');
+  await game.tap(/^San José\. Costa Rica$/);
+  await streetsAreThere(game);
+  await look('map');
+  await at(game, 'place-it').click();
+  await expect(at(game, 'place-go')).toBeVisible();
+  await look('stands');
+  await at(game, 'place-show').click();
+  await look('code');
+  await game.do((g) => g.nav.back());
+  await game.do((g) => g.nav.back());
+
+  await enter(game);
+  await streetsAreThere(game);
+  await look('again');
+  await at(game, 'place-north').click();
+  await expect(at(game, 'place-leave')).toBeVisible();
+  await look('moved');
+  await at(game, 'place-leave').click();
+  await at(game, 'place-copy').click();
+  await look('scan');
+  expect(wrong).toEqual([]);
 });
 
 test('without a network the globe stands in a meadow, and the streets come by themselves', async ({ game }) => {

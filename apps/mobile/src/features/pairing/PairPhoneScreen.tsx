@@ -1,7 +1,7 @@
 import { createTranslator } from '@game/i18n';
 import { useCallback, useEffect, useState } from 'react';
 import type { Screens } from '../../contracts/nav.ts';
-import { nav } from '../../nav/index.ts';
+import { grownUpsInside, nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useDevice, useSession } from '../../state/index.ts';
 import { ask, Button, Loading, problemText, useText } from '../../ui/index.ts';
@@ -17,7 +17,7 @@ import { createWayBack } from './way-back.ts';
 const wayBack = createWayBack({
   follow: useSession.subscribe,
   now: () => services.clock.now(),
-  areRoomsOpen: () => services.clock.now() < useDevice.getState().parentUntil,
+  inside: grownUpsInside,
   async lead() {
     const t = createTranslator(useDevice.getState().locale);
     const goesOn = await ask({

@@ -226,7 +226,7 @@ export const LINK_TEXTS: Record<'en' | 'es', LinkTexts> = {
 };
 
 /** Without the script a page can do nothing, and then a person helps. In both languages, because only the script knows which one. */
-export const WITHOUT_SCRIPT = [
-  `This page needs JavaScript. Or simply write to us: ${supportEmail}`,
-  `Esta página necesita JavaScript. O simplemente escríbenos a ${supportEmail}`,
-];
+export const WITHOUT_SCRIPT = {
+  en: `This page needs JavaScript. Or simply write to us: ${supportEmail}`,
+  es: `Esta página necesita JavaScript. O simplemente escríbenos a ${supportEmail}`,
+};

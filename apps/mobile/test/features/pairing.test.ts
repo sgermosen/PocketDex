@@ -319,7 +319,7 @@ describe('adding a child', () => {
 describe('the way back from our letter', () => {
   function setUp() {
     const listeners = new Set<(session: { emailVerified: boolean }) => void>();
-    const phone = { now: 1_000_000, open: false };
+    const phone = { now: 1_000_000, inside: false };
     const lead = vi.fn();
     const wayBack = createWayBack({
       follow(listener) {
@@ -327,7 +327,7 @@ describe('the way back from our letter', () => {
         return () => listeners.delete(listener);
       },
       now: () => phone.now,
-      areRoomsOpen: () => phone.open,
+      inside: () => phone.inside,
       lead,
     });
     const hear = (emailVerified: boolean): void => {
@@ -351,7 +351,7 @@ describe('the way back from our letter', () => {
 
   it('is silent where the next page comes by itself', () => {
     const { phone, lead, wayBack, hear } = setUp();
-    phone.open = true;
+    phone.inside = true;
     wayBack.wait();
     hear(true);
     expect(lead).not.toHaveBeenCalled();

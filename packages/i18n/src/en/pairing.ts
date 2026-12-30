@@ -93,7 +93,7 @@ export const pairing = {
     /** A child whose session has ended. */
     again: 'Everything on this phone is still there. A new code brings it back: {family}, {grownUps}, {phones}.',
     stays: 'Everything on this phone is still there.',
-    hint: 'Hold it in front of the picture with the code',
+    hint: 'Hold it in front of the code',
     different: 'This is a different picture. Look for the one under “{phones}”.',
     type: 'Or type the letters',
     /** The field on a page of its own, where nothing else explains it. */

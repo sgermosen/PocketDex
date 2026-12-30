@@ -50,7 +50,7 @@ ${
 }
 <div id="buttons"></div>
 <p id="problem" role="alert"></p>
-<noscript>${WITHOUT_SCRIPT.map((text) => `<p>${text}</p>`).join('')}</noscript>
+<noscript><p>${WITHOUT_SCRIPT.en}</p><p lang="es">${WITHOUT_SCRIPT.es}</p></noscript>
 </main>
 </body>
 </html>

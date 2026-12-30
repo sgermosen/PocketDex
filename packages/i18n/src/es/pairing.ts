@@ -78,10 +78,10 @@ export const pairing = {
 
     look: 'Ahora mira el otro teléfono',
     where: 'El código está allí en {family}, {grownUps}, {phones}.',
-    whereInShort: 'El código está en el otro teléfono, en {family}, {grownUps}, {phones}.',
+    whereInShort: 'Mira en el otro teléfono: {family}, {grownUps}, {phones}.',
     again: 'Todo lo de este teléfono sigue aquí. Un código nuevo lo trae de vuelta: {family}, {grownUps}, {phones}.',
     stays: 'Todo lo de este teléfono sigue aquí.',
-    hint: 'Ponlo frente al dibujo con el código',
+    hint: 'Ponlo frente al código',
     different: 'Este dibujo es otro. Busca el que está en “{phones}”.',
     type: 'O escribe las letras',
     letters: 'Las ocho letras debajo del dibujo',
