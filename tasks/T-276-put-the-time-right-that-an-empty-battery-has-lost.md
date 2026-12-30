@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: S
 area: app
-status: taken
-since: 2026-12-30 10:07
-by: 2026-12-30-a
+status: done
 needs: [T-068]
 files: [apps/mobile/src/state/game/store.ts, apps/mobile/src/state/game/soon.ts, apps/mobile/src/services/shared/clock.ts, apps/mobile/src/services/net/client.ts, apps/mobile/test/game-sync.test.ts, apps/mobile/test/clock.test.ts, apps/mobile/test/net-client.test.ts, apps/mobile/test/support/walk.ts, tools/test/wrong-clock.test.ts]
 verify: npx vitest run --project mobile game-sync game-players clock net-client && npx vitest run --project tools wrong-clock
@@ -42,7 +40,7 @@ right, and nothing has to move. There is no `laterBy`.
 
 ## Done when
 - [x] The three tests above are green, and each of them is red without the repair. (The phone that sleeps between question and answer has an empty battery behind it as well: alone it is green without any repair, because nothing moves.)
-- [ ] `npm run check` is green.
+- [ ] `npm run check` is green. (For the lead. The parts of this task are: all types, biome on its files, `mobile` except four texts of the rules page that belong to somebody else, `server play`, `tools wrong-clock load`.)
 
 ## Where it stands
 **Looked at by 2026-12-30-a, 10:32 UTC.** Fifteen meetings each, with the code of the app (network, clock, queue) against the real server and its database: `tools/test/wrong-clock.test.ts`, 18 cases. Friends, buttons, thread, metres and the whole player are the same on both sides afterwards. Four real mistakes found and repaired, each with a test that was red before:

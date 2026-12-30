@@ -45,10 +45,10 @@ right-angled blocks every street looks like the next one. With names the place i
 ## Done when
 - [x] A square of the test server has names, and they stand on the map in all three sizes without touching each other.
 - [x] Moving the map stays as smooth as before (the paint of a square with 3,000 names takes less than 100 ms more).
-- [ ] A square without names, and one with names in letters that the font does not know, look as they do today.
+- [x] A square without names, and one with names in letters that the font does not know, look as they do today.
 
 ## Where it stands
-**Built** (30 December, 10:05 UTC). What is missing: one green run of the browser tests after the last change, and a second pair of eyes.
+**Built** (30 December, 10:30 UTC). All parts of `verify` are green since the last change (17 browser tests at 10:27 UTC). What is missing: a second pair of eyes, and step 5: nobody who does not know the project has looked for an address yet.
 
 - **Server.** `osm/names.ts`: `cleanName` (40 letters, no control characters, no marks that turn the direction of writing, nothing without a letter or a number) and `namesOn` (joins the ways of a name, finds straight pieces, one word in the middle and more every 400 m to both sides). `rules.ts`, `hasSign`: big roads, streets and
   streets only for walkers (`highway=pedestrian`, class `path`), no railway. `limits.ts`: houses go first, then names. `CACHE_VERSION` is `v2`. A square of a town gets about 4 % larger.
@@ -61,5 +61,5 @@ right-angled blocks every street looks like the next one. With names the place i
   to 86 and 103 ms. It is painted in slices, so nothing stops meanwhile. Nobody has measured it on a real phone.
 - **The credit** below the map stays: the same licence covers the names. The kept squares on the phone have the names as well (`DATA_MAP.md`): without them the map would be mute when somebody opens it again.
 
-**Look at first:** the pictures of `place-globe-names`, and a real town as soon as somebody has a map service (T-213): all words so far come from the invented one. Nobody who does not know the project has looked for an address yet (step 5).
+**Look at first:** the pictures of `place-globe-names`, and a real town as soon as somebody has a map service (T-213): all words so far come from the invented one.
 Nunito has Cyrillic letters, other than *What is there already* says, so Bulgaria has its names. Greece sees the map without them, as this task wanted it for letters that are missing.
