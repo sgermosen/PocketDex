@@ -12,6 +12,7 @@ export * from './errors.ts';
 export * from './execute.ts';
 export * from './family-quest.ts';
 export * from './flags.ts';
+export * from './four-eyes.ts';
 export * from './geo.ts';
 export * from './guest.ts';
 export * from './ids.ts';

@@ -372,6 +372,12 @@ export const BALANCE = {
   /** Bounds for the multipliers in the admin console: a slip of the finger must not break the economy. */
   live: { min: 0.25, max: 4 },
 
+  /**
+   * The most that one person of the support team gives to a player alone: items together, and buttons, thread, Light and
+   * experience each for itself. What came within so many hours counts as one gift, whoever of the team it was.
+   */
+  support: { items: 10, amount: 500, hours: 24 },
+
   match: {
     /** Courage = heart x level factor x this. */
     courage: 1.6,

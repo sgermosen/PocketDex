@@ -84,7 +84,11 @@ A family writes to us because a reward got lost, something was bought twice, or 
 - [ ] `npm run check` is green and the ten routes are gone from `npm run status -- --details`
 
 ## Where it stands
-Just started.
+Read everything, building starts with steps 1 to 3. **Next step:** `packages/core/src/four-eyes.ts` with its test, then `021_support.sql`, then `services/grant-schema.ts`.
+
+### Decided on the way
+- **What nobody knows is large.** `needsSecondPerson` says yes to every kind of gift that it does not name, and to a number that is no whole number above zero: a new kind in core can never slip through as small, and a minus can never make a sum smaller
+- **The 24 hours are a number of the rule** (`BALANCE.support.hours`), like the ten items and the 500
 
 ### Seen from outside
 - From 2026-12-30-a, 30 December 03:40 UTC: `state.passUntil` is gone (T-223). `Belongings` in `pages/players/profile.tsx` says `t.passDays(state.passDays)` now, and `texts.ts` has the words. Both lines are changed on the branch already, nothing is left to do
