@@ -1,4 +1,5 @@
 /** What the frame around all screens does by itself: the start, quick fingers, the light of the phone, the rooms of the grown-ups, and links. */
+import type { Locator } from '@playwright/test';
 import { largeLetters } from './support/evening.ts';
 import { complaints } from './support/friendly.ts';
 import type { Game } from './support/game.ts';
@@ -33,21 +34,23 @@ test('when the phone cannot be read, Wick says so instead of a picture for ever,
   await game.at('welcome');
 });
 
+/** The one that is seen now, at rest: the bars slide in when the app opens, and a slow machine measures them before they have arrived. */
+const atRest = async (game: Game, id: string): Promise<Locator> => {
+  const one = game.page.getByTestId(id).filter({ visible: true }).last();
+  await one.click({ trial: true });
+  return one;
+};
 /** Touches the same place again as soon as `next` is there, long before anybody can have read it. Gives the colour of what has caught it. */
-const touchTwice = (game: Game, id: string, next: string): Promise<string> =>
-  game.page
-    .getByTestId(id)
-    .filter({ visible: true })
-    .last()
-    .evaluate(async (one: HTMLElement, selector) => {
-      one.scrollIntoView({ block: 'center' });
-      const { x, y, width, height } = one.getBoundingClientRect();
-      one.click();
-      while (!document.querySelector(selector)) await new Promise(requestAnimationFrame);
-      const caught = document.elementFromPoint(x + width / 2, y + height / 2) as HTMLElement;
-      caught.click();
-      return getComputedStyle(caught).backgroundColor;
-    }, next);
+const touchTwice = async (game: Game, id: string, next: string): Promise<string> =>
+  (await atRest(game, id)).evaluate(async (one: HTMLElement, selector) => {
+    one.scrollIntoView({ block: 'center' });
+    const { x, y, width, height } = one.getBoundingClientRect();
+    one.click();
+    while (!document.querySelector(selector)) await new Promise(requestAnimationFrame);
+    const caught = document.elementFromPoint(x + width / 2, y + height / 2) as HTMLElement;
+    caught.click();
+    return getComputedStyle(caught).backgroundColor;
+  }, next);
 
 test('the second touch of a quick finger never reaches what has just come', async ({ game }) => {
   await game.open({ age: 'little' });
@@ -77,29 +80,25 @@ test('a slow phone counts from the first picture of what is new: before that nob
   game,
 }) => {
   await game.open({ age: 'little' });
-  await game.page
-    .getByTestId('hud-light')
-    .filter({ visible: true })
-    .last()
-    .evaluate(async (light: HTMLElement) => {
-      const { x, y, width, height } = light.getBoundingClientRect();
-      const made = new Promise<void>((done) => {
-        const watch = new MutationObserver(() => {
-          if (!document.querySelector('[data-testid=screen-bag]')) return;
-          watch.disconnect();
-          // the bag is there, and so long the phone draws its first picture
-          const drawn = performance.now() + 900;
-          while (performance.now() < drawn);
-          done();
-        });
-        watch.observe(document.body, { childList: true, subtree: true });
+  await (await atRest(game, 'hud-light')).evaluate(async (light: HTMLElement) => {
+    const { x, y, width, height } = light.getBoundingClientRect();
+    const made = new Promise<void>((done) => {
+      const watch = new MutationObserver(() => {
+        if (!document.querySelector('[data-testid=screen-bag]')) return;
+        watch.disconnect();
+        // the bag is there, and so long the phone draws its first picture
+        const drawn = performance.now() + 900;
+        while (performance.now() < drawn);
+        done();
       });
-      light.click();
-      await made;
-      // the second touch has been waiting since then
-      for (let picture = 0; picture < 3; picture++) await new Promise(requestAnimationFrame);
-      (document.elementFromPoint(x + width / 2, y + height / 2) as HTMLElement).click();
+      watch.observe(document.body, { childList: true, subtree: true });
     });
+    light.click();
+    await made;
+    // the second touch has been waiting since then
+    for (let picture = 0; picture < 3; picture++) await new Promise(requestAnimationFrame);
+    (document.elementFromPoint(x + width / 2, y + height / 2) as HTMLElement).click();
+  });
   await game.settled();
   await expect(game.page.getByTestId('screen-bag')).toBeVisible();
   // and it does not stay in the way
