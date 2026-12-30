@@ -2,6 +2,7 @@
 import type { LatLng } from '@game/core';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import type { Permission } from '../../contracts/services.ts';
 import { services } from '../../services/index.ts';
 import { sleep } from '../../services/shared/timing.ts';
 import { Button, Card, colours, Icon, Loading, SPACE, useText, Words } from '../../ui/index.ts';
@@ -10,10 +11,21 @@ import { Leaf, useRoomFor } from './parts.tsx';
 /** Indoors a phone can look for minutes. Nobody waits that long for something that a list knows as well. */
 const PATIENCE_MS = 15_000;
 
+/**
+ * refused = the answer was "no". denied = the same, and only the settings of the phone can change it. lost = this phone does not know where it is.
+ */
+export type NotHere = 'refused' | 'denied' | 'lost';
+/** What a permission means when it has not led to a place. After a first "no" Android says "not asked": it would ask once more. */
+const BECAUSE: Readonly<Record<Permission, NotHere>> = {
+  unasked: 'refused',
+  denied: 'denied',
+  unavailable: 'lost',
+  granted: 'lost',
+};
+
 export interface HereProps {
   onFound(center: LatLng): void;
-  /** denied = the answer was "no"; lost = this phone does not know where it is. */
-  onNothing(because: 'denied' | 'lost'): void;
+  onNothing(because: NotHere): void;
   onTown(): void;
 }
 
@@ -26,7 +38,7 @@ export function Here({ onFound, onNothing, onTown }: HereProps) {
   const answers = useRef({ onFound, onNothing });
   answers.current = { onFound, onNothing };
 
-  const look = async (permission: ReturnType<typeof services.location.status>): Promise<void> => {
+  const look = async (permission: Promise<Permission>): Promise<void> => {
     setLooking(true);
     const allowed = await permission;
     const found =
@@ -35,7 +47,7 @@ export function Here({ onFound, onNothing, onTown }: HereProps) {
         : null;
     if (!here.current) return;
     if (found) answers.current.onFound(found);
-    else answers.current.onNothing(allowed === 'denied' ? 'denied' : 'lost');
+    else answers.current.onNothing(BECAUSE[allowed]);
   };
   const start = useRef(look);
   start.current = look;

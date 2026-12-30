@@ -46,6 +46,8 @@ export function createSquares({ load, timers }: SquaresDeps) {
   let waiting: unknown = null;
   let tries = 0;
   let looked = false;
+  /** Somebody has the map before their eyes. */
+  let watched = false;
 
   function tell(): void {
     const { here: before } = store.getState();
@@ -82,7 +84,7 @@ export function createSquares({ load, timers }: SquaresDeps) {
       if (error instanceof NetError && error.code === 'notFound') blank.add(id);
       else {
         lost.add(id);
-        if (wanted.includes(id)) later();
+        if (watched && wanted.includes(id)) later();
       }
     } finally {
       underWay.delete(id);
@@ -90,7 +92,8 @@ export function createSquares({ load, timers }: SquaresDeps) {
     }
   }
   function look(): void {
-    stop();
+    if (!watched) return;
+    stopTimers();
     for (const id of wanted) if (!known.has(id) && !blank.has(id) && !underWay.has(id)) void bring(id);
     tell();
   }
@@ -98,7 +101,7 @@ export function createSquares({ load, timers }: SquaresDeps) {
     if (waiting !== null) return;
     waiting = timers.set(look, backoff(tries++, AGAIN_MS.first, AGAIN_MS.longest));
   }
-  function stop(): void {
+  function stopTimers(): void {
     timers.clear(resting);
     timers.clear(waiting);
     resting = waiting = null;
@@ -108,7 +111,8 @@ export function createSquares({ load, timers }: SquaresDeps) {
     store,
     /** The map rests, and these squares can be seen. The first time somebody opens it nobody has to wait. */
     want(ids: readonly string[]): void {
-      stop();
+      stopTimers();
+      watched = true;
       wanted = ids;
       tries = 0;
       for (const id of ids) {
@@ -126,8 +130,11 @@ export function createSquares({ load, timers }: SquaresDeps) {
     again: look,
     /** As they came, for the globe that is placed on them. */
     packs: (): AtlasPack[] => [...known.values()].map(({ pack }) => pack),
-    /** Nobody looks any more. What is on its way may still come. */
-    stop,
+    /** Nobody looks any more. What is on its way may still come, but it is not asked for again. */
+    stop(): void {
+      watched = false;
+      stopTimers();
+    },
   };
 }
 export type Squares = ReturnType<typeof createSquares>;

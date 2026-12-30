@@ -131,8 +131,8 @@ export function OnStage({
 
 type Box = ComponentRef<typeof View>;
 /**
- * How high a view is, and what the view needs for that. Its height is also asked for, not only waited for: when an animation moves something in the
- * same moment, Android never tells the size of a view that has just come, and the camera would look at what lies behind the panel.
+ * How high a view is, and what the view needs for that. Its height is also asked for, not only waited for: Android can lose the report of a view
+ * that has just come when an animation moves something in the same moment, and then the camera looks at what lies behind the panel.
  */
 function useHeight(): [number, { ref: React.RefObject<Box | null>; onLayout(event: LayoutChangeEvent): void }] {
   const ref = useRef<Box>(null);

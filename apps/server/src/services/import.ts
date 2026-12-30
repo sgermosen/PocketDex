@@ -3,8 +3,8 @@
  * played yet. The save was written by a phone that nobody checked, so adoptGuest() in the rules keeps only what can
  * exist and cuts everything to BALANCE.guestLimits.
  */
-import type { ImportRequest, PlayerResponse, PlayerState } from '@game/core';
-import { adoptGuest, BALANCE, DAY, SCHEMA_VERSION } from '@game/core';
+import type { GameContent, ImportRequest, PlayerResponse, PlayerState } from '@game/core';
+import { adoptGuest, BALANCE, DAY, FREE_RIDE_FLAG, SCHEMA_VERSION } from '@game/core';
 import { z } from 'zod';
 import { refuse } from '../http/errors.ts';
 import type { Base } from './base.ts';
@@ -49,7 +49,8 @@ export class GuestImport {
         [row.familyId],
       );
       const { quests: before } = row.state;
-      const next = adopt(save, row, adoptGuest(save, row.id, this.live.content, now));
+      const { content } = this.live;
+      const next = adopt(save, row, withPresents(row.state, adoptGuest(save, row.id, content, now), content));
       row.booking.replace(row.state, next, 'import');
       row.days.record(row.state, next, []);
       row.state = next;
@@ -79,6 +80,20 @@ export class GuestImport {
 }
 
 const hasPlayed = (s: PlayerState): boolean => s.stats.meters > 0 || Object.keys(s.creatures).length > 0;
+
+/**
+ * Nobody has played here yet, so whatever is there was bought or given, and it stays: a grown-up can buy for a child that
+ * has no phone yet. Only the free ride of the week does not, because the guest has had its own.
+ */
+function withPresents(old: PlayerState, taken: PlayerState, content: GameContent): PlayerState {
+  const bag = { ...taken.bag };
+  for (const [id, qty] of Object.entries(old.bag)) {
+    const free = old.flags[FREE_RIDE_FLAG] && content.itemById.get(id)?.effect.type === 'ride' ? 1 : 0;
+    if (qty > free) bag[id] = (bag[id] ?? 0) + qty - free;
+  }
+  const owned = [...new Set([...taken.wardrobe.owned, ...old.wardrobe.owned])];
+  return { ...taken, bag, passDays: old.passDays, wardrobe: { ...taken.wardrobe, owned } };
+}
 
 /** What the account already knows better than the phone: who this is, and what the grown-up has decided. */
 function adopt(save: PlayerState, { state: old, role }: PlayerRow, taken: PlayerState): PlayerState {

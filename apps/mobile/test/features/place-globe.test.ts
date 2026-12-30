@@ -477,4 +477,20 @@ describe('looking for the streets', () => {
     await phone.wait(100_000);
     expect(phone.asked).toEqual(['12/1/1']);
   });
+
+  it('and stays quiet when a square that was still on its way does not come, or when the network is back', async () => {
+    const phone = lookingAround();
+    phone.squares.want(['12/1/1', '12/1/2']);
+    phone.squares.stop();
+    await phone.fail('12/1/1');
+    await phone.wait(100_000);
+    phone.squares.again();
+    expect(phone.asked).toEqual(['12/1/1', '12/1/2']);
+    // what comes all the same is there for the globe that is placed, and for whoever looks again
+    await phone.bring('12/1/2');
+    expect(phone.ids()).toEqual(['12/1/2']);
+    phone.squares.want(['12/1/1', '12/1/2']);
+    await phone.wait(500);
+    expect(phone.asked).toEqual(['12/1/1', '12/1/2', '12/1/1']);
+  });
 });
