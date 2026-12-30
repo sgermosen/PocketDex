@@ -63,6 +63,17 @@ interface Site {
   writing: number;
 }
 
+/**
+ * Milliseconds for building in this picture. While the curtain is closed nobody sees a stutter. A map needs hundreds of small steps: a slow
+ * phone draws few pictures, so it gets a share of each of them, otherwise its meadow would stay bare for the first minutes of a walk.
+ */
+export function sliceMs(lastPictureMs: number, hurry: boolean): number {
+  const [least, share] = hurry ? [14, 0.3] : [3, 0.15];
+  return Math.min(LONGEST_SLICE_MS, Math.max(least, share * lastPictureMs));
+}
+/** After a pause of the whole app the last picture has taken minutes. */
+const LONGEST_SLICE_MS = 150;
+
 const EMPTY: MapState = { key: '', pieces: [], props: [], near: false, complete: false };
 export const ISLAND = 'island';
 /** With so many pieces around the player the curtain may open. */

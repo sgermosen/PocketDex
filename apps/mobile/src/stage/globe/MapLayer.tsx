@@ -19,7 +19,7 @@ import { realmOf, themeOf } from '../scenes/colours.ts';
 import { useRising } from './rising.ts';
 import { useMap } from './use-map.ts';
 import type { MapPiece } from './work.ts';
-import { createMapWork, ISLAND } from './work.ts';
+import { createMapWork, ISLAND, sliceMs } from './work.ts';
 
 export const mapWork = createMapWork({
   write: (name, bytes) => services.assets.temporary(name, bytes),
@@ -27,9 +27,6 @@ export const mapWork = createMapWork({
   now: () => performance.now(),
 });
 
-/** Time for building per frame. While the curtain is closed nobody sees a stutter. */
-const SLICE_MS = 3;
-const HURRY_MS = 14;
 /** Seen from outside the globe shows its little world, and nobody waits for the streets yet. */
 const hurries = (seen: boolean): boolean => {
   const { phase, scene } = director.store.getState();
@@ -109,9 +106,13 @@ function Layer({ visible }: { visible: boolean }) {
   });
   useEffect(() => {
     let next = 0;
-    return loop.onFrame(({ time }) => {
+    let pictureMs = 0;
+    const watching = loop.watch((dt) => {
+      pictureMs = dt * 1000;
+    });
+    const working = loop.onFrame(({ time }) => {
       const { pieces: all, visible: seen } = latest.current;
-      mapWork.step(hurries(seen) ? HURRY_MS : SLICE_MS);
+      mapWork.step(sliceMs(pictureMs, hurries(seen)));
       if (time < next) return;
       next = time + 0.4;
       mapWork.walk(useWorld.getState().pos);
@@ -127,6 +128,10 @@ function Layer({ visible }: { visible: boolean }) {
           .join(),
       );
     });
+    return () => {
+      watching();
+      working();
+    };
   }, [loaded]);
   const [hidden, missing] = useMemo(() => {
     const ids = far.split(',');

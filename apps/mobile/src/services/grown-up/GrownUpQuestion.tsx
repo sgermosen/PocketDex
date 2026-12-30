@@ -240,8 +240,9 @@ const styles = StyleSheet.create({
   cardTight: { paddingVertical: SPACE.small },
   window: { flexShrink: 1 },
   words: { alignItems: 'center', gap: SPACE.small },
-  head: { alignItems: 'center', gap: SPACE.small },
-  headTight: { flexDirection: 'row' },
+  // as wide as the card and no wider: only then a long title knows that it has to shrink
+  head: { alignSelf: 'stretch', alignItems: 'center', gap: SPACE.small },
+  headTight: { flexDirection: 'row', justifyContent: 'center' },
   title: { flexShrink: 1 },
   sum: { alignSelf: 'stretch', alignItems: 'center', gap: SPACE.small, paddingVertical: SPACE.tiny },
   answer: {

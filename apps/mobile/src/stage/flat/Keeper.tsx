@@ -1,3 +1,4 @@
+import type { Vec2 } from '@game/core';
 import { BALANCE } from '@game/core';
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -35,7 +36,7 @@ export function Keeper({ place, kind, onHop }: { place: Place; kind: Kind; onHop
   const size = keeperOf(kind);
   if (!drawing) return null;
   return (
-    <Animated.View style={[styles.spot, spot]}>
+    <Animated.View style={[styles.spot, spot]} testID="flat-keeper">
       {kind === 'follow' ? (
         <>
           <Animated.View style={[styles.reach, reach]} />
@@ -66,7 +67,11 @@ export function Keeper({ place, kind, onHop }: { place: Place; kind: Kind; onHop
   );
 }
 /** Middle of the friend, seen from the middle of the keeper. */
-export const BUDDY_AT = { x: -34, y: 25 } as const;
+const BUDDY_AT = { x: -34, y: 25 } as const;
+export const buddyAt = (keeper: Vec2, scale: number): Vec2 => ({
+  x: keeper.x + BUDDY_AT.x / scale,
+  y: keeper.y - BUDDY_AT.y / scale,
+});
 
 const DROP = 100;
 const POINTER = 'M50 5C53 11 60 16 63 24H37C40 16 47 11 50 5Z';
