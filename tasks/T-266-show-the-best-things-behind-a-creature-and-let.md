@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-30 15:13
+by: 2026-12-30-a
 needs: [T-042, T-176, T-180]
 files: [apps/mobile/src/stage/scenes/scenery.ts, apps/mobile/src/stage/look/materials.ts, apps/mobile/src/stage/globe/MapLayer.tsx, packages/globe/src/models/props.ts, packages/globe/src/models/layers.ts, packages/globe/src/models/plants.ts, packages/globe/src/models/garden.ts, packages/content/src/realms/dreamlight-library.ts, packages/globe/test/*, apps/mobile/test/stage/*, e2e/on-stage.spec.ts, e2e/globe-near.spec.ts]
 verify: npx vitest run --project globe && npx vitest run --project mobile stage && npm run e2e -- on-stage globe-near
@@ -64,3 +66,6 @@ depth test, and nothing of it gets into the picture of the glow. In the little w
 ## Seen from outside (2026-12-29-a, the second look at the welcome, 30 December 11:30 UTC)
 **On a low phone the ground of the campfire ends inside of the picture:** beside the card of the day an edge goes through the picture, and under it there is only the colour of the sky (320 x 568 at 235 points, 360 x 640 with its bars at 289; on 390 x 844 nobody sees it). The high card
 pushes the camera 15 m away, and `GROUND` in `stage/scenes/CampfireScene.tsx` has a radius of 9 m. With 14 m the edge lies below the screen (computed with `poseOf` and `project`). It is not changed yet, because the radius is also the seed for tufts and pebbles: look at the picture afterwards
+
+## Where it stands
+Just started.
