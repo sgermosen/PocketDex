@@ -2,6 +2,7 @@
 #
 # Rehearsal: a commit message with [rehearse-release], or starting this workflow by hand with "rehearse". Needs no account:
 # Android is signed with a key that is thrown away, iOS is archived for real devices without a signature, nothing is sent.
+# With [whole charter] in the same message it also plays every test that the charter names, with [store pictures] it makes those as well.
 #
 # For real: create the environment "stores" in the repository settings with yourself as required reviewer and these secrets.
 #   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD   the upload key
@@ -65,13 +66,13 @@ jobs:
       - run: npm run content:check -- --complete
       # docs/ENGAGEMENT.md is a release gate: whatever leaves has passed every test that it names, on exactly this commit.
       # tools/test/charter.test.ts compares these lines and those of "charter" with its table. Nothing leaves in a rehearsal, so that
-      # one stays quick
+      # one stays quick, unless its commit says [whole charter], too
       - run: npx playwright install chromium
-        if: inputs.mode == 'send'
+        if: inputs.mode == 'send' || contains(join(github.event.commits.*.message), '[whole charter]')
       - run: sudo apt-get install -y --no-install-recommends ffmpeg
-        if: inputs.mode == 'send'
+        if: inputs.mode == 'send' || contains(join(github.event.commits.*.message), '[whole charter]')
       - run: npm test
-        if: inputs.mode == 'send'
+        if: inputs.mode == 'send' || contains(join(github.event.commits.*.message), '[whole charter]')
 
   # One machine needs 48 minutes for all four. The job itself is never left out, because the builds that wait for it would be left out as well
   charter:
@@ -82,18 +83,39 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        if: inputs.mode == 'send'
+        if: inputs.mode == 'send' || contains(join(github.event.commits.*.message), '[whole charter]')
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        if: inputs.mode == 'send'
+        if: inputs.mode == 'send' || contains(join(github.event.commits.*.message), '[whole charter]')
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci --no-audit --no-fund
-        if: inputs.mode == 'send'
+        if: inputs.mode == 'send' || contains(join(github.event.commits.*.message), '[whole charter]')
       - run: npx playwright install chromium
-        if: inputs.mode == 'send'
+        if: inputs.mode == 'send' || contains(join(github.event.commits.*.message), '[whole charter]')
       - run: sudo apt-get install -y --no-install-recommends ffmpeg
-        if: inputs.mode == 'send'
+        if: inputs.mode == 'send' || contains(join(github.event.commits.*.message), '[whole charter]')
       - run: npm run e2e -- ${{ matrix.part }}
-        if: inputs.mode == 'send'
+        if: inputs.mode == 'send' || contains(join(github.event.commits.*.message), '[whole charter]')
+
+  # Nothing waits for them, and they need no secret. Whoever sends an app downloads them for its page in the store
+  pictures:
+    name: Pictures for the store pages
+    if: github.event_name == 'workflow_dispatch' || contains(join(github.event.commits.*.message), '[store pictures]')
+    needs: assets
+    strategy: { fail-fast: false, matrix: { store: [iphone, ipad, play, "fold-square --project=fold-book --project=fold-closed --project=rest"] } }
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: app-assets, path: apps/mobile }
+      - run: npx playwright install chromium
+      - run: npm run store:pictures -- --project=${{ matrix.store }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with: { name: "store-pictures-${{ strategy.job-index }}", path: .data/store, include-hidden-files: true, retention-days: 30 }
 
   android:
     name: Google Play
@@ -166,7 +188,12 @@ jobs:
         run: npx expo prebuild --platform android --no-install
       - name: Build
         working-directory: apps/mobile/android
-        run: ./gradlew :app:bundleRelease --no-daemon --build-cache --stacktrace
+        # aapt2 cannot read a bundle, so the same app is packed a second time as an .apk. Only the bundle is sent
+        run: ./gradlew :app:bundleRelease :app:assembleRelease --no-daemon --build-cache --stacktrace
+      # before the bundle can be downloaded: the very first one is carried into the store by hand
+      - name: What the finished app asks for, contains and tells the store
+        working-directory: apps/mobile/android/app/build/outputs
+        run: node "$GITHUB_WORKSPACE/tools/native-privacy.mjs" --apk="$(ls apk/release/*.apk)" --mapping=mapping/release/mapping.txt
       - name: Check the signature
         run: |
           BUNDLE="$(ls apps/mobile/android/app/build/outputs/bundle/release/*.aab)"
@@ -250,6 +277,10 @@ jobs:
           xcodebuild -workspace *.xcworkspace -scheme "$(ls -d *.xcworkspace | sed 's/.xcworkspace//')" -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/app.xcarchive" "${SIGNING[@]}" -quiet archive 2>&1 | tail -150
           ls -la "$RUNNER_TEMP/app.xcarchive/Products/Applications"
+      - name: What the finished app asks for, contains and tells the store
+        run: |
+          node tools/native-privacy.mjs --app="$(ls -d "$RUNNER_TEMP"/app.xcarchive/Products/Applications/*.app | head -1)" \
+            --entitlements="$(ls apps/mobile/ios/*/*.entitlements)"
       - name: Send to TestFlight
         if: inputs.mode == 'send'
         env:

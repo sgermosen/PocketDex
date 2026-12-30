@@ -77,26 +77,4 @@ Both stores want eight pictures per language and size, and they must show **the 
 (30 December, 07:10 UTC) **Built, being made beautiful.** `npm run store:pictures` makes all of it; with `STORE_DRAFT=1` small and quick. States: `e2e/store/eight.pictures.ts`, testers + graphic: `rest.pictures.ts`, frame and sizes: `frame.ts`,
 fingers on the camera: `camera.ts`. Button names in the notes: `docs/store/buttons.ts` (a wrong one was tried by hand: the check fails). Documents are up to date.
 
-**For release.yml (T-173 has the file at the moment).** As a new job behind `texts`; it needs no secret and holds nothing back:
-
-```yaml
-  pictures:
-    name: Pictures for the store pages
-    if: github.event_name == 'workflow_dispatch'
-    needs: assets
-    strategy: { fail-fast: false, matrix: { store: [iphone, ipad, play, "fold-square --project=fold-book --project=fold-closed --project=rest"] } }
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with: { node-version-file: .nvmrc, cache: npm }
-      - run: npm ci --no-audit --no-fund
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with: { name: app-assets, path: apps/mobile }
-      - run: npx playwright install chromium
-      - run: npm run store:pictures -- --project=${{ matrix.store }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: always()
-        with: { name: "store-pictures-${{ strategy.job-index }}", path: .data/store, include-hidden-files: true, retention-days: 30 }
-```
+**In `release.yml` since 07:20 UTC** (put in by the lead): the job `pictures`. It runs when somebody starts the release by hand, or when a commit says `[rehearse-release] [store pictures]`. The next rehearsal proves it.

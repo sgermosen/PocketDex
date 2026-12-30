@@ -225,7 +225,8 @@ describe('the gate', () => {
 /** `npm run check` holds the charter on every push. What goes to the stores must not leave without the same tests. */
 describe('a release', () => {
   const WORKFLOW = '.github/workflows/release.yml';
-  const SENDING = "inputs.mode == 'send'";
+  /** A rehearsal may play the charter as well. Then the line goes on with "||", and never with "&&". */
+  const SENDING = /^inputs\.mode == 'send'(?: \|\| .+)?$/;
 
   /** Every job of a workflow by its name, with the lines that belong to it. */
   const jobsIn = (workflow: string): Files =>
@@ -241,7 +242,7 @@ describe('a release', () => {
     if (job.includes('continue-on-error')) return [];
     const parts = /matrix: \{ part: \[(.+?)\]/.exec(job)?.[1]?.split(', ') ?? [''];
     return [...job.matchAll(/^ {6}- run: (.+)\n(?: {8}if: (.+)\n)?/gm)]
-      .filter(([, , when]) => !when || when === SENDING)
+      .filter(([, , when]) => !when || SENDING.test(when))
       .flatMap(([, command]) => parts.map((part) => command!.replace(/\$\{\{ matrix\.part \}\}/, part)));
   };
 
@@ -271,8 +272,11 @@ describe('a release', () => {
     const [android, ios] = ['android', 'ios'].map((name) => `${name} is sent without "npm test"`);
     const [whole] = /^ {6}- run: npm test\n(?: {8}if: .+\n)?/m.exec(release)!;
     expect(faultsOfRelease(release.replace(whole, ''), charter)).toEqual([android, ios]);
-    const never = '      - run: npm test\n        if: false\n';
-    expect(faultsOfRelease(release.replace(whole, never), charter)).toEqual([android, ios]);
+    for (const when of ['false', "inputs.mode == 'send' && inputs.track == 'beta'", "inputs.mode == 'rehearse'"])
+      expect(faultsOfRelease(release.replace(whole, `      - run: npm test\n        if: ${when}\n`), charter)).toEqual([
+        android,
+        ios,
+      ]);
     // the build for iPhones stands behind the one for Android
     const [first, second] = release.split('\n  ios:\n') as [string, string];
     const hasty = `${first}\n  ios:\n${second.replace('needs: [assets, texts, charter]', 'needs: [assets]')}`;

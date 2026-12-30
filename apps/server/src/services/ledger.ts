@@ -1,12 +1,13 @@
 /**
- * The ledger: every button, thread, item, creature, seed and piece of clothing that enters or leaves a player, with
- * the reason. The sum of all rows of a player is always what the player owns; `reconcile` in the CLI checks it.
+ * The ledger: every button, thread, item, creature, seed, piece of clothing and day of the Keeper Pass that enters or
+ * leaves a player, with the reason. The sum of all rows of a player is always what the player owns; `reconcile` in the
+ * CLI checks it.
  */
 import type { Command, GameEvent, PlayerState } from '@game/core';
 import type { Queryable } from '../db/index.ts';
 
 export interface LedgerEntry {
-  /** buttons, thread, pot, item:<id>, cosmetic:<id>, creature:<species id> or seed:<species id>. */
+  /** buttons, thread, pot, pass (one row counts days), item:<id>, cosmetic:<id>, creature:<species id> or seed:<species id>. */
   currency: string;
   delta: number;
   reason: string;
@@ -21,6 +22,7 @@ export function holdings(state: PlayerState): Counts {
     ['buttons', state.wallet.buttons],
     ['thread', state.wallet.thread],
     ['pot', state.pots.length],
+    ['pass', state.passDays],
   ]);
   for (const [id, qty] of Object.entries(state.bag)) count(all, `item:${id}`, qty);
   for (const id of state.wardrobe.owned) count(all, `cosmetic:${id}`);
@@ -71,6 +73,7 @@ export class Booking {
     for (const c of ['buttons', 'thread'] as const)
       this.add(c, after.wallet[c] - before.wallet[c] - explained[c], reason);
     this.add('pot', after.pots.length - before.pots.length, reason);
+    this.add('pass', after.passDays - before.passDays, reason);
     if (before.bag !== after.bag) {
       for (const id of new Set([...Object.keys(before.bag), ...Object.keys(after.bag)])) {
         this.add(`item:${id}`, (after.bag[id] ?? 0) - (before.bag[id] ?? 0), reason);

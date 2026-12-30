@@ -1,4 +1,7 @@
-/** Is the app in front? A permission question or the control centre in front of it does not count as leaving. */
+/**
+ * Is the app in front? On an iPhone a permission question, the control centre or the sheet of the store do not count as leaving. On Android they do:
+ * every page of the system or of another app pushes this one into the background.
+ */
 import { AppState } from 'react-native';
 import type { Unsubscribe } from '../contracts/services.ts';
 

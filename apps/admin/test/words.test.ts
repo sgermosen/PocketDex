@@ -19,6 +19,7 @@ const globe = rawContent.realms[0]!;
 describe('the ledger', () => {
   it('names what has changed', () => {
     expect(['buttons', 'thread', 'pot'].map(currencyName)).toEqual(['Buttons', 'Thread', 'Dream pot']);
+    expect(currencyName('pass')).toBe('Days of the Keeper Pass');
     expect(currencyName(`item:${item.id}`)).toBe(item.name);
     expect(currencyName(`cosmetic:${cosmetic.id}`)).toBe(cosmetic.name);
     expect(currencyName(`creature:${creature.id}`)).toBe(creature.name);
