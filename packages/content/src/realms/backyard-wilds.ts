@@ -46,7 +46,7 @@ export const species = inRealm('backyard-wilds', 41, [
       trick: ['notes', 'Quack and Snap'],
     },
     {
-      id: 'shirtwheel', name: 'Shirtwheel', tint: ['#4f9bd9', '#fff6e6'],
+      id: 'shirtwheel', name: 'Shirtwheel', tint: ['#4f9bd9', '#fff6e6'], seal: 'spiral',
       moment: 'Born on a windy washing day, when a wet shirt went right round the line and hugged the neighbour.',
       mischief: 'Waves both sleeves at strangers until somebody waves back.',
       gift: 'Dries your tears with the clean sleeve. Never with the other one.',
@@ -148,7 +148,7 @@ export const species = inRealm('backyard-wilds', 41, [
       trick: ['wink', 'Grand Faint'],
     },
     {
-      id: 'geraniumph', name: 'Geraniumph', tint: ['#e5422c', '#3c7a48'], ring: 2,
+      id: 'geraniumph', name: 'Geraniumph', tint: ['#e5422c', '#3c7a48'], seal: 'star', ring: 2,
       moment: 'Born from the geranium that had survived two house moves, three cats and a football.',
       mischief: 'Shows every new plant its scars. The story of the second cat takes all afternoon.',
       gift: 'Says "It will be fine", and you believe it, because it should know.',
@@ -205,7 +205,7 @@ export const species = inRealm('backyard-wilds', 41, [
       moment: 'Born under the tree, when one neighbour climbed up to the kite, one held the ladder and nine gave advice.',
       mischief: 'Wags its whole body when you put a foot on it. Nobody can climb a ladder that wags.',
       gift: 'Stands perfectly still for you. For a ladder that wags, that is love.',
-      wish: ['splash', 'Giving advice is thirsty work. Nine glasses of water, please!'],
+      wish: ['splash', 'Advice is thirsty work. Nine glasses of water, please!'],
       askTogether: 'Who helps you when something is really stuck?',
       trick: ['grow', 'One Step Higher'], needs: { when: 'together' },
     },
