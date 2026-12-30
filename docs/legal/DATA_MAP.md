@@ -46,7 +46,7 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 
 | Data | Field | Why | Basis | Kept | Sees |
 |---|---|---|---|---|---|
-| Email address | `accounts.email_enc` (encrypted), `email_hash` | Log in, ask for consent, write about the account | C | Profile. Never confirmed: 14 days after the last letter, and the family with it when nobody else is there | Own export. Staff can search for an address that they already know; the console never shows one |
+| Email address | `accounts.email_enc` (encrypted), `email_hash` | Log in, ask for consent, write about the account | C | Profile. Never confirmed: 14 days after the last letter, and the family with it when nobody else is there | Own page and export: the phone gets it to show it and never keeps it. Staff can search for an address that they already know; the console never shows one |
 | Password | `accounts.password_hash` | Log in | C | Profile | Nobody, not even we |
 | "Is an adult" | `players.role`. The year of birth is asked, never stored | Only adults open an account | L | Profile | Family, support |
 | When the terms were accepted, account opened, email confirmed | `terms_at`, `created_at`, `verified_at` | Proof | C | Profile | Own export |
@@ -67,7 +67,7 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 | Language, how much help | `profile.locale`, `helper` | Texts, difficulty | C / P | Profile | Support |
 | Friend code | `players.friend_code` | Friends type it. Whoever has it sees the invented name and the figure, nothing else | C / P | Profile | Own family |
 | First and last day in the game | `created_at`, `last_day` | Delete unused accounts, "last seen" for the family | C / P | Profile | Family, support |
-| Paused | `suspended` | Fair play | I | Profile | Own, support |
+| Paused | `suspended` | Fair play | I | Profile | Own, the grown-ups of the family, support |
 
 ### C. The saved game (`players.state`)
 

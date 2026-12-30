@@ -62,10 +62,25 @@ The same question stands in front of single buttons on pages for children: 15 mo
 - No link is ever put together from something that a person typed or that came from the server.
 
 ## Done when
-- [ ] `javascript:`, `http:`, `file:`, `tel:` and an empty text open nothing.
-- [ ] In the tests a link from a page that everybody can open asks each time, also twice in a row; from a page of the grown-ups it does not ask. After every `askOnce` outside of their rooms `parentUntil` is 0, also after a no.
-- [ ] "15 more minutes" still works, and `parents` asks again right after it (try it in `npm run dev`).
-- [ ] `npm run privacy:check` is green: no new permission and no new library.
+- [x] `javascript:`, `http:`, `file:`, `tel:` and an empty text open nothing.
+- [x] In the tests a link from a page that everybody can open asks each time, also twice in a row; from a page of the grown-ups it does not ask. After every `askOnce` outside of their rooms `parentUntil` is 0, also after a no.
+- [x] "15 more minutes" still works, and `parents` asks again right after it (try it in `npm run dev`).
+- [x] `npm run privacy:check` is green: no new permission and no new library.
 
 ## Where it stands
 Just started.
+
+## Where it stands
+**Works, all steps.** `openLink` and `shareFile` on the real phone and on the pretend one (diary: `opened`, `shared`), `askOnce()` and `openOutside(url)` from `nav/index.ts`, the fifteen minutes of the sunset with `askOnce()`, words, guide.
+Checked: `ui/outside` with the real door and the real pile of screens, `e2e/globe.spec.ts` "fifteen minutes" (the rooms are closed right behind the yes), types, `privacy:check`.
+
+**Missing:** nothing of this task. On real phones somebody has to try it once: a page, a letter on a phone without a mail app, and the share sheet of an iPad (T-005, T-099).
+`parents` did not exist yet, so "asks again right after it" is proved with the door itself, not with that page.
+
+**Decided:**
+- The pure half and the connected half are apart, as everywhere in `nav/`: `once.ts` and `outside.ts` decide and are tested, `nav.ts` connects them. So `openOutside` lives in `nav.ts`; screens take it from `nav/index.ts` as planned.
+- **A second tap while the question is on its way gets a no.** Two quick taps would otherwise turn one yes into two open pages, or into a refusal right after the fifteen minutes were given.
+- The words say *"This phone cannot open it. Here is the address:"* instead of "This page does not open": it can also be a letter. Of a letter only the address is shown, without subject and `mailto:`.
+- `grownUpsInside()` in `nav.ts` is the one place that knows whether a page of the grown-ups is open; the door (`useGrownUpDoor`) uses it, too.
+- `apps/mobile/test/features/rules.test.ts` refuses `Linking` and `openLink` in every feature and names `openOutside`: the question is part of the way out, and now nobody can walk around it by accident.
+- Gap G29 in `docs/COMPLIANCE.md` names this half as done. The other half, closing the door when somebody leaves the last page of the grown-ups, belongs to T-070.

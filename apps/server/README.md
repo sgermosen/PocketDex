@@ -157,5 +157,9 @@ without a restart. Without a folder the list is empty and the app plays with wha
 - A `state` in the reply of a sync replaces the one on the phone; commands that were made meanwhile are played again on top of it.
 - Commands older than seven days or from the future are refused. The time that counts is in the `Date` header of every reply.
 - `purchases` and `monthlyCapCents` belong to the family and change only through `PUT /v1/family/players/:id/safety`. A higher limit
-  counts after 24 hours; the reply shows what counts now.
+  counts after 24 hours; the reply shows what counts now, and `nextCap` in `GET /v1/me` what waits.
+- An order that nobody has paid counts for this limit for an hour. `DELETE /v1/shop/orders/:id` gives it back at once: call it when the
+  payment sheet was closed, never while the store still decides. A late receipt is honoured all the same.
+- While a player is paused, everything answers `suspended` except the account itself: `GET /v1/me` says it in a field, and export, deletion
+  and logout work.
 - `clock`, `replay` and `integrity` are worth one more try with a fresh signature. For `slowDown` and `busy` wait `retryAfter` seconds.

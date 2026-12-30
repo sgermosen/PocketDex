@@ -93,10 +93,8 @@ export function TickleBubbles({ round, clock, room }: ToysProps<Bubbles, BubbleI
   });
 
   const lights = useMemo(() => {
-    const wide = Math.min(width, 560) - 8;
-    return Array.from({ length: steps }, (_, i) =>
-      onLine(place.line, width / 2 - wide / 2 + (wide / steps) * (i + 0.5), width),
-    );
+    const gap = Math.min((width - 8) / steps, place.bulb * 2);
+    return Array.from({ length: steps }, (_, i) => onLine(place.line, width / 2 + (i - (steps - 1) / 2) * gap, width));
   }, [steps, width, place]);
   const first = air[0];
   // a glove cannot point at something that flies away
@@ -136,6 +134,7 @@ export function TickleBubbles({ round, clock, room }: ToysProps<Bubbles, BubbleI
       {first && waits ? (
         <Coach
           round={round}
+          room={room}
           gesture={{ kind: 'tap' }}
           at={bubbleAt(first, 0, place)}
           label={t('games.tickle-bubbles.laughs')}

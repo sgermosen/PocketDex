@@ -1,4 +1,4 @@
-/** Where everything of copycat lies. No React: a test looks at every row on every phone. */
+/** Where everything of copycat lies. No React: a test looks at every row in every room. */
 import type { Room, Spot } from './room.ts';
 
 export interface DanceFloor {
@@ -10,8 +10,9 @@ export interface DanceFloor {
   /** What was danced already lies here, one patch for every step. */
   slot: number;
   slots: readonly Spot[];
-  /** Middle of the button that shows everything again. */
+  /** Middle of the button that shows everything again, and its width. */
   again: Spot;
+  other: number;
   /** Where the arrows dance around the creature: up, right, down, left. */
   stages: readonly Spot[];
 }
@@ -33,32 +34,36 @@ export function danceFloor(
   // left and right lie between the other two, so that all four are close to one thumb
   const beside = button + GAP;
   const above = (button + thick + GAP) / 2;
-  const pad: Spot = { x: middle.x, y: hands.bottom - thick - button / 2 - above };
 
-  const room = Math.min(width, REACH) - EDGE * 2;
+  // away from the thumb that plays. On a narrow phone the four arrows make room for it
+  const other = Math.round(LEAST * Math.max(1, scale));
+  const again = { x: EDGE + other / 2, y: hands.bottom - other / 2 - thick };
+  const least = again.x + other / 2 + GAP + MAT + beside + button / 2;
+  const pad = Math.max(middle.x, least);
+  const y = hands.bottom - thick - button / 2 - above;
+  const mirror = ({ x, y }: Spot): Spot => (leftHanded ? { x: width - x, y } : { x, y });
+
+  const room = Math.min(width, REACH * Math.max(1, scale)) - EDGE * 2;
   const slot = Math.round(Math.min(36 * Math.max(0.9, scale), room / steps - 4));
   // in the middle of what is free above the buttons; on a very small phone it moves up a little
-  const free = pad.y - above - button / 2 - MAT - 3 - hands.top;
+  const free = y - above - button / 2 - MAT - 3 - hands.top;
   const row = hands.top + Math.min(free / 2, free - slot / 2);
   const wide = slot + 4;
 
-  const far = { x: Math.min(width * 0.35, 190), y: Math.min(height * 0.165, 190) };
+  const far = { x: Math.min(width * 0.35, 190 * scale), y: Math.min(height * 0.165, 190 * scale) };
   return {
     button,
     thick,
     buttons: [
-      { x: pad.x, y: pad.y - above },
-      { x: pad.x + beside, y: pad.y },
-      { x: pad.x, y: pad.y + above },
-      { x: pad.x - beside, y: pad.y },
-    ],
+      { x: pad, y: y - above },
+      { x: pad + (leftHanded ? -beside : beside), y },
+      { x: pad, y: y + above },
+      { x: pad - (leftHanded ? -beside : beside), y },
+    ].map(mirror),
     slot,
     slots: Array.from({ length: steps }, (_, i) => ({ x: middle.x + (i - (steps - 1) / 2) * wide, y: row })),
-    // away from the thumb that plays
-    again: {
-      x: leftHanded ? width - EDGE - LEAST / 2 : EDGE + LEAST / 2,
-      y: hands.bottom - LEAST / 2 - 5,
-    },
+    again: mirror(again),
+    other,
     stages: [
       { x: middle.x, y: middle.y - far.y },
       { x: middle.x + far.x, y: middle.y },

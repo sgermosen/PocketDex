@@ -1,19 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Bubble } from '../../src/games/models/tickle-bubbles.ts';
-import { roomOf } from '../../src/games/room.ts';
 import { bubbleAt, sky, touchedBubble } from '../../src/games/sky.ts';
+import { ROOMS } from './rooms.ts';
 
-const PHONES = {
-  'the smallest phone': { width: 320, height: 568, above: 20, below: 0 },
-  'a small phone with a bar below': { width: 360, height: 640, above: 24, below: 48 },
-  'a usual phone': { width: 390, height: 844, above: 47, below: 34 },
-  'a tablet': { width: 820, height: 1180, above: 24, below: 20 },
-};
 const bubble = (id: number, x: number): Bubble => ({ id, born: 0, life: 3, x, cold: false });
 
-describe.each(Object.entries(PHONES))('bubbles on %s', (_, phone) => {
-  const room = roomOf({ origin: { x: 0, y: 0 }, ...phone });
-
+describe.each(ROOMS)('bubbles on %s', (_, room) => {
   it('rise from below the edge up to Wick and never leave the picture at the sides', () => {
     const place = sky(21, false, room);
     for (const x of [0, 0.5, 1]) {

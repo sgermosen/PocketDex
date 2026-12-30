@@ -57,7 +57,8 @@ Apple Server Notifications v2 / Google real-time notifications ─► refunds an
 
 - Prices, products and grants are decided by the server from the offer id. The client never sends a price.
 - Google purchases are acknowledged only after the grant; unfinished ones are retried at start-up.
-- Family cap per calendar month, default 10, ceiling 30. Raising it takes effect after 24 hours.
+- Family cap per calendar month, default 10, ceiling 30. Raising it takes effect after 24 hours. An order that nobody has paid counts for
+  an hour, or until the payment sheet is closed.
 
 ## 4. Data protection by design
 

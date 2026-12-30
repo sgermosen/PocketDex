@@ -144,18 +144,30 @@ describe('one yes for one thing', () => {
 });
 
 describe('a link out of the app', () => {
-  it.each(['', ' ', 'javascript:alert(1)', 'http://family.test', 'file:///etc/hosts', 'tel:112', 'sms:112', 'intent://x'])(
-    'does nothing with "%s"',
-    async (url) => {
-      await openOutside(url);
-      expect({ questions, opened, shown, refused }).toEqual({ questions: 0, opened: [], shown: [], refused: [url] });
-    },
-  );
+  it.each([
+    '',
+    ' ',
+    'javascript:alert(1)',
+    'http://family.test',
+    'file:///etc/hosts',
+    'tel:112',
+    'sms:112',
+    'intent://x',
+  ])('does nothing with "%s"', async (url) => {
+    await openOutside(url);
+    expect({ questions, opened, shown, refused }).toEqual({ questions: 0, opened: [], shown: [], refused: [url] });
+  });
 
-  it.each(['https:', 'https://', 'https:///copyright', 'mailto:', 'mailto:?subject=KFD7X', ` ${PAGE}`, `${PAGE} x`, `x${PAGE}`])(
-    'wants a whole address, not "%s"',
-    (url) => expect(mayOpen(url)).toBe(false),
-  );
+  it.each([
+    'https:',
+    'https://',
+    'https:///copyright',
+    'mailto:',
+    'mailto:?subject=KFD7X',
+    ` ${PAGE}`,
+    `${PAGE} x`,
+    `x${PAGE}`,
+  ])('wants a whole address, not "%s"', (url) => expect(mayOpen(url)).toBe(false));
 
   it('asks for each page, also for the same one twice', async () => {
     await openOutside(PAGE);

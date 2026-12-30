@@ -157,7 +157,7 @@ async function team(browser, options) {
   await page.getByRole('button', { name: 'Cancel' }).click();
   await page.getByRole('button', { name: 'New password' }).click();
   await page.getByRole('button', { name: 'New password' }).click();
-  await visitor.sees('New password for frida@example.com');
+  await visitor.sees('It is shown only now');
   await visitor.picture('staff-password');
   await visitor.inspect();
   const password = await page.locator('.one-time code').innerText();

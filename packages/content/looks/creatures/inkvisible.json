@@ -1,0 +1,368 @@
+{
+  "id": "inkvisible",
+  "name": "Inkvisible",
+  "memory": "The most secret letter in the world, written in lemon juice. The answer came by return of post: \"You forgot to write something.\"",
+  "pal": {
+    "a": "#f6e5b0",
+    "b": "#f2c715",
+    "p": "#fffaf0",
+    "g": "#4d3a5c",
+    "h": "#a0612f"
+  },
+  "mat": "paper",
+  "spine": [
+    0.2,
+    0.7
+  ],
+  "life": {
+    "speed": 1,
+    "hop": 0.28
+  },
+  "parts": [
+    {
+      "id": "body",
+      "shape": "slab",
+      "out": "rect",
+      "radius": 0.07,
+      "size": [
+        1.02,
+        1.11
+      ],
+      "at": [
+        -0.12,
+        0.685,
+        0
+      ],
+      "depth": 0.28,
+      "bevel": 0.07,
+      "puff": 0.03,
+      "c": "a"
+    },
+    {
+      "id": "fold",
+      "shape": "slab",
+      "out": [
+        [
+          -0.5,
+          -0.5,
+          0.04
+        ],
+        [
+          0.5,
+          -0.5,
+          0.04
+        ],
+        [
+          0.06,
+          0.5,
+          0.1
+        ],
+        [
+          -0.06,
+          0.5,
+          0.1
+        ]
+      ],
+      "size": [
+        0.96,
+        0.4
+      ],
+      "at": [
+        -0.12,
+        0.34,
+        0.17
+      ],
+      "depth": 0.04,
+      "bevel": 0.018,
+      "c": "a+10"
+    },
+    {
+      "id": "brim",
+      "bone": "head",
+      "at": [
+        -0.12,
+        1.21,
+        0.09
+      ],
+      "rot": [
+        -52,
+        0,
+        0
+      ],
+      "move": [
+        "sway",
+        3,
+        0.6
+      ],
+      "parts": [
+        {
+          "shape": "slab",
+          "out": [
+            [
+              -0.5,
+              0.5,
+              0.06
+            ],
+            [
+              0.5,
+              0.5,
+              0.06
+            ],
+            [
+              0.05,
+              -0.5,
+              0.12
+            ],
+            [
+              -0.05,
+              -0.5,
+              0.12
+            ]
+          ],
+          "size": [
+            1.12,
+            0.56
+          ],
+          "at": [
+            0,
+            -0.25,
+            0
+          ],
+          "depth": 0.055,
+          "bevel": 0.025,
+          "c": "a+10"
+        }
+      ]
+    },
+    {
+      "id": "glasses",
+      "bone": "head",
+      "at": [
+        -0.12,
+        0.655,
+        0.2
+      ],
+      "rot": [
+        -8,
+        0,
+        -3
+      ],
+      "parts": [
+        {
+          "mirror": true,
+          "shape": "slab",
+          "out": "rect",
+          "radius": 0.07,
+          "size": [
+            0.34,
+            0.2
+          ],
+          "at": [
+            0.21,
+            0,
+            0
+          ],
+          "depth": 0.05,
+          "bevel": 0.02,
+          "c": "g",
+          "side": "g+20",
+          "mat": "satin",
+          "paint": [
+            {
+              "p": "border",
+              "c": "g+16",
+              "w": 0.025,
+              "radius": 0.07
+            }
+          ]
+        },
+        {
+          "shape": "slab",
+          "out": "rect",
+          "size": [
+            0.12,
+            0.05
+          ],
+          "at": [
+            0,
+            0.045,
+            0
+          ],
+          "depth": 0.045,
+          "bevel": 0.02,
+          "c": "g+16",
+          "mat": "satin"
+        },
+        {
+          "mirror": true,
+          "shape": "slab",
+          "out": "rect",
+          "size": [
+            0.26,
+            0.05
+          ],
+          "at": [
+            0.44,
+            0.06,
+            -0.12
+          ],
+          "rot": [
+            0,
+            72,
+            0
+          ],
+          "depth": 0.03,
+          "bevel": 0.012,
+          "c": "g+16",
+          "mat": "satin"
+        }
+      ]
+    },
+    {
+      "at": [
+        -0.12,
+        0.3,
+        0.215
+      ],
+      "rot": [
+        -4,
+        0,
+        0
+      ],
+      "parts": [
+        {
+          "shape": "slab",
+          "out": "circle",
+          "size": [
+            0.32,
+            0.32
+          ],
+          "depth": 0.083,
+          "bevel": 0.029,
+          "c": "b",
+          "mat": "gloss"
+        },
+        {
+          "shape": "slab",
+          "out": "circle",
+          "size": [
+            0.275,
+            0.275
+          ],
+          "depth": 0.026,
+          "bevel": 0.01,
+          "at": [
+            0,
+            0,
+            0.037
+          ],
+          "c": "#fff9df",
+          "mat": "gloss",
+          "paint": [
+            {
+              "p": "rays",
+              "c": "#ffdf4f",
+              "n": 8,
+              "w": 0.8,
+              "from": 22,
+              "to": 382,
+              "r": [
+                0.016,
+                0.118
+              ],
+              "a": 1
+            }
+          ]
+        },
+        {
+          "shape": "ball",
+          "r": [
+            0.024,
+            0.035,
+            0.019
+          ],
+          "at": [
+            0.064,
+            -0.176,
+            0.032
+          ],
+          "deform": [
+            [
+              "taper",
+              0.5
+            ]
+          ],
+          "c": "#ffe470",
+          "mat": "jelly",
+          "nu": 12,
+          "nv": 9
+        }
+      ],
+      "id": "seal",
+      "bone": "body"
+    },
+    {
+      "id": "foot",
+      "bone": "root",
+      "at": [
+        0.13,
+        0,
+        0.02
+      ],
+      "mirror": true,
+      "parts": [
+        {
+          "shape": "slab",
+          "out": [
+            [
+              -0.5,
+              -0.5,
+              0.06
+            ],
+            [
+              0.5,
+              -0.5,
+              0.06
+            ],
+            [
+              0,
+              0.5,
+              0.12
+            ]
+          ],
+          "size": [
+            0.3,
+            0.34
+          ],
+          "at": [
+            0,
+            0.03,
+            0.12
+          ],
+          "rot": [
+            90,
+            0,
+            0
+          ],
+          "depth": 0.05,
+          "bevel": 0.02,
+          "c": "a+10"
+        }
+      ]
+    }
+  ],
+  "face": {
+    "x": -0.12,
+    "y": 0.84,
+    "gap": 0.42,
+    "eye": {
+      "kind": "shy",
+      "size": 0.17
+    },
+    "mouth": "smirk",
+    "mouthY": -0.35,
+    "mouthSize": 0.08,
+    "blush": "#f4a08c",
+    "blushY": -0.2
+  }
+}

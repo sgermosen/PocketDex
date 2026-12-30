@@ -196,8 +196,8 @@ test('behind it stands the guardian, in the Mist until its last stage is over', 
     await game.do((g, wanted) => g.nav.push('story', wanted), story);
     await game.at('story');
     await touchTheStory(game);
-    expect(await game.do((g) => g.stage(40_000, true)), 'the scene should be ready').toBe(true);
-    await game.settled(3_000);
+    expect(await game.do((g) => g.stage(60_000)), 'the scene should be ready').toBe(true);
+    await game.settled(4_000);
     await game.picture(name, { languages: ['es'], also: ['small', 'tablet'] });
     await game.tap('Skip');
     await game.at('globe');

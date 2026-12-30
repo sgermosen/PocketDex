@@ -1,4 +1,4 @@
-/** Where the cradle, its stars and its cushions are. No React: a test looks at every phone. */
+/** Where the cradle, its stars and its cushions are. No React: a test looks at every room. */
 import { KEEL, TIPS } from './drawings/cradle.ts';
 import type { Line } from './hanging.ts';
 import { onLine } from './hanging.ts';
@@ -39,10 +39,11 @@ export function nursery(steps: number, { width, middle, hands, scale }: Room): N
   const deep = (KEEL - TIPS.y) / GRID;
   const cradle = Math.floor(Math.min(158 * scale, (room - star) / (deep + CAP / GRID)));
 
-  const wide = Math.min(width, REACH) - EDGE * 2;
-  const low = hands.bottom - THICK - CUSHION / 2;
+  const wide = Math.min(width, REACH * Math.max(1, scale)) - EDGE * 2;
+  const cushion = Math.round(CUSHION * Math.max(1, scale));
+  const low = hands.bottom - THICK - cushion / 2;
   // on a tablet the cushions stay where the cradle can reach them
-  const beside = Math.min(width / 2 - EDGE - CUSHION / 2, cradle * 1.25);
+  const beside = Math.min(width / 2 - EDGE - cushion / 2, cradle * 1.25);
   return {
     line,
     star,
@@ -52,7 +53,7 @@ export function nursery(steps: number, { width, middle, hands, scale }: Room): N
     pivot,
     cradle,
     cord: room - cradle * deep,
-    cushion: CUSHION,
+    cushion,
     cushions: [
       { x: middle.x - beside, y: low },
       { x: middle.x + beside, y: low },

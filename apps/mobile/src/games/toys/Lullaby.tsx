@@ -187,6 +187,7 @@ export function Lullaby({ round, room, creature }: ToysProps<State, LullabyInput
         : null}
       <Coach
         round={round}
+        room={room}
         gesture={
           big
             ? { kind: 'tap' }
@@ -201,7 +202,7 @@ export function Lullaby({ round, room, creature }: ToysProps<State, LullabyInput
               }
         }
         at={big ? place.cushions[0] : { x: middle.x - 65, y: middle.y - cradle * 0.1 }}
-        size={80}
+        small
         label={t('games.lullaby.cradle')}
       />
     </View>

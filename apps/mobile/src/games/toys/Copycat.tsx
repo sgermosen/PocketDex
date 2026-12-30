@@ -133,14 +133,15 @@ export function Copycat({ round, room }: ToysProps<Row, RowInput>) {
           onPress={() => choose(move)}
         />
       ))}
-      <Again at={floor.again} showing={showing} onPress={() => round.touch({ again: true })} />
+      <Again at={floor.again} size={floor.other} showing={showing} onPress={() => round.touch({ again: true })} />
       {showing ? null : (
         <Coach
           round={round}
+          room={room}
           gesture={{ kind: 'tap' }}
           at={floor.buttons[order[0]!]!}
           label={t(`games.copycat.${MOVES[order[0]!]!}`)}
-          size={80}
+          small
         />
       )}
     </View>

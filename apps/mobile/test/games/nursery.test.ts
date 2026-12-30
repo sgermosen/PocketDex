@@ -1,17 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { TIPS } from '../../src/games/drawings/cradle.ts';
 import { nursery, THICK, WIDEST } from '../../src/games/nursery.ts';
-import { roomOf } from '../../src/games/room.ts';
+import { ROOMS } from './rooms.ts';
 
-const PHONES = {
-  'the smallest phone': { width: 320, height: 568, above: 20, below: 0 },
-  'a small phone with a bar below': { width: 360, height: 640, above: 24, below: 48 },
-  'a usual phone': { width: 390, height: 844, above: 47, below: 34 },
-  'a tablet': { width: 820, height: 1180, above: 24, below: 20 },
-};
-
-describe.each(Object.entries(PHONES))('the nursery on %s', (_, phone) => {
-  const room = roomOf({ origin: { x: 0, y: 0 }, ...phone });
+describe.each(ROOMS)('the nursery on %s', (_, room) => {
   const { cradle, cord, pivot, star, stars, cushion, cushions } = nursery(11, room);
 
   it('hangs a cradle that a hand can hold, with room for the nightcap', () => {

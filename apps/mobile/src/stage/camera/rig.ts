@@ -148,7 +148,10 @@ export function createRig() {
       const [a, b] = [now, goal];
       return (
         Math.hypot(a.target[0] - b.target[0], a.target[1] - b.target[1], a.target[2] - b.target[2]) <
-          b.distance * 0.03 && Math.abs(turnBetween(a.yaw, b.yaw + hand.yaw)) < 2
+          b.distance * 0.03 &&
+        Math.abs(turnBetween(a.yaw, b.yaw + hand.yaw)) < 2 &&
+        Math.abs(a.pitch - b.pitch - hand.pitch) < 2 &&
+        Math.abs(Math.log(a.distance / (b.distance * hand.zoom))) < 0.03
       );
     },
   };

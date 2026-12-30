@@ -123,3 +123,6 @@ Two artists work here at the same time: "indoors" (pieceful to tock) and "attic"
 
 **Indoors**
 - `pieceful`, `jigsawyer`: finished. The empty bay of `pieceful` is at the bottom, not at the side: the face needs the whole width, and so the two lower corners become legs. The carpet is plum and cream, so that red, yellow, green and blue never stand together. In `jigsawyer` the evening sun IS the face, and the four hands are its own four arms that come out of the edges of the lower pieces. A slab is filled from its middle: every corner has to be visible from there, otherwise a dark line crosses the face. That is why the knobs at the sides are only a little thicker than their necks.
+
+**Attic**
+- `danglodon`, `spaghettooth`, `molarch`: finished. The red thread is a cord as thick as a finger (radius 0.026), otherwise it is gone at 96 pixels; in `danglodon` knob and thread hang on the root and not on the ground, because a thread between both tears with every hop. Its apple is half an apple with stalk and leaf: a thin slice looked like a melon. The coin of `molarch` is held in front of the body: with a raised arm its outline in the Mist was an elephant. The four bumps of the crown are dents in one ball that lies on its back; a dent that reaches the outline leaves a crease there, so each of them ends just before it.

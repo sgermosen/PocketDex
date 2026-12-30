@@ -18,6 +18,7 @@ import { sandboxTill } from '../services/harness/sandbox-store.ts';
 import type { WalkOptions } from '../services/harness/simulation.ts';
 import { simulation } from '../services/harness/simulation.ts';
 import { backstage, services } from '../services/index.ts';
+import { rig } from '../stage/camera/rig.ts';
 import type { Margins } from '../stage/camera/shots.ts';
 import { NO_MARGINS } from '../stage/camera/shots.ts';
 import { director } from '../stage/director.ts';
@@ -298,13 +299,13 @@ export const controls = {
     return debugTargets.nav;
   },
   /**
-   * Waits until the curtain is open. Without a 3D picture there is nothing to wait for. whole = until the last file is there: on a slow
-   * computer the curtain opens before that.
+   * Waits until the curtain is open. Without a 3D picture there is nothing to wait for. whole = until the last file is there and the camera
+   * stands still: on a slow computer the curtain opens long before that.
    */
   async stage(timeoutMs = 30_000, whole = false): Promise<boolean> {
     let calm = 0;
     for (const end = Date.now() + timeoutMs; Date.now() < end; await pause(50)) {
-      calm = (whole ? director.complete() : director.ready()) ? calm + 1 : 0;
+      calm = (whole ? director.complete() && rig.arrived() : director.ready()) ? calm + 1 : 0;
       // what may come later is asked for when the curtain opens, a moment after it is ready
       if (calm > (whole ? 8 : 0)) return true;
     }

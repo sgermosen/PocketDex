@@ -5,13 +5,12 @@ export interface Spot {
   y: number;
 }
 export interface Box {
-  /** Where the box begins on the screen. */
+  /** Where the box begins in the window. */
   origin: Spot;
   width: number;
   height: number;
-  /** What the phone itself needs at the upper and lower edge of this box. */
-  above: number;
-  below: number;
+  /** The whole window, and what the phone itself needs at its upper and lower edge. */
+  window: { height: number; above: number; below: number };
 }
 export interface Room {
   /** For effects that are drawn over the whole screen. */
@@ -24,27 +23,28 @@ export interface Room {
   middle: Spot;
   /** Where hands play: the lower third. */
   hands: { top: number; bottom: number; middle: Spot };
-  /** All toys are drawn in this size: smaller on a small phone, larger on a tablet. */
+  /** All toys are drawn in this size: smaller on a small phone, larger on a tablet, which two people hold. */
   scale: number;
 }
 
 const CORNER = 72;
 const EDGE = 12;
-/** The phone that all measures of the games are made for. */
-const USUAL = { width: 390, height: 760 };
+/** The room that all measures of the games are made for. */
+const USUAL = { width: 390, height: 690 };
 
-const clamp = (value: number, least: number, most: number): number => Math.min(most, Math.max(least, value));
+export const clamp = (value: number, least: number, most: number): number => Math.min(most, Math.max(least, value));
 
-export function roomOf({ origin, width, height, above, below }: Box): Room {
+export function roomOf({ origin, width, height, window }: Box): Room {
   const top = Math.round((height * 2) / 3);
-  const bottom = Math.round(height - below - EDGE);
+  // a parent that keeps its own distance from the edges needs no second one
+  const bottom = Math.round(Math.min(height, window.height - window.below - EDGE - origin.y));
   return {
     origin,
     width,
     height,
-    top: above + CORNER,
+    top: Math.max(0, window.above + CORNER - origin.y),
     middle: { x: width / 2, y: height / 2 },
     hands: { top, bottom, middle: { x: width / 2, y: (top + bottom) / 2 } },
-    scale: clamp(Math.min(width / USUAL.width, height / USUAL.height), 0.76, 1.4),
+    scale: clamp(Math.min(width / USUAL.width, height / USUAL.height), 0.76, 1.8),
   };
 }

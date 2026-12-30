@@ -196,7 +196,8 @@ describe('a guard of another area', () => {
     const { app, router } = small();
     router.route('GET /v1/me', { access: world.services.staff.guard, handler: () => Promise.reject() });
     const reply = await app.inject({ url: '/v1/me', headers: { authorization: `Bearer ${'a'.repeat(30)}` } });
-    expect(reply.json()).toMatchObject({ error: 'internal', message: 'Something went wrong on the server' });
+    expect(reply.statusCode).toBe(500);
+    expect(reply.json()).toMatchObject({ error: 'internal' });
   });
 
   it('gets the general limit for each session', async () => {

@@ -14,6 +14,7 @@ const known = (id: SpeciesId) => content.speciesById.get(id)!;
 const part = (game: Game, id: string): Locator => game.page.getByTestId(id).filter({ visible: true });
 const beat = (game: Game, number: number): Locator => part(game, `beat-${number}`);
 const player = async (game: Game) => (await game.state()).player;
+const heard = async (game: Game): Promise<string[]> => (await game.do((g) => g.diary())).sounds;
 /** The charm that this one needs. It glows. */
 const softCharm = (id: SpeciesId) => SOFT_SPOTS[known(id).element][0].needs;
 
@@ -80,6 +81,7 @@ test('a small child and a grown-up, from the dark attic to the two thumbs', asyn
   // so far it was only a rehearsal
   expect((await player(game)).creatures).toEqual({});
   await tie(game, 'plumpo');
+  await expect.poll(() => heard(game)).toContain('new-page');
   await part(game, 'meeting-talked').click();
   await expect(game.text('Plumpo heard every word.')).toBeVisible();
   await part(game, 'meeting-go-on').click();
@@ -94,9 +96,8 @@ test('a small child and a grown-up, from the dark attic to the two thumbs', asyn
   // no step was counted, and nobody was asked whether that is allowed
   expect(world.sensors).toBe('idle');
 
-  const { sounds } = await game.do((g) => g.diary());
-  const heard = ['wick-wakes', 'feeling-right', 'soft-spot', 'mist-thins', 'mist-clears', 'true-colours', 'new-page'];
-  expect(sounds.filter((one) => heard.includes(one))).toEqual(heard);
+  const big = ['wick-wakes', 'feeling-right', 'soft-spot', 'mist-thins', 'mist-clears', 'true-colours', 'new-page'];
+  expect((await heard(game)).filter((one) => big.includes(one))).toEqual(big);
   // the way back leads home, and never into the attic again
   await game.do((g) => g.nav.back());
   await game.at('globe');

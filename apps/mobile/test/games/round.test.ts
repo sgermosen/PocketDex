@@ -9,6 +9,7 @@ import { warmHeart } from '../../src/games/models/warm-heart.ts';
 import { roomOf } from '../../src/games/room.ts';
 import type { Phase, Round } from '../../src/games/round.ts';
 import { startRound } from '../../src/games/round.ts';
+import { ROOMS } from './rooms.ts';
 
 const heart = () =>
   startRound({ model: warmHeart, spec: miniGameFor('gloomy', 'little', 'common'), rng: new Rng(7), big: false });
@@ -111,19 +112,24 @@ describe('a round', () => {
 });
 
 describe('the room', () => {
-  it('leaves the corners and the middle free and keeps away from the edges of the phone', () => {
-    for (const [width, height] of [
-      [320, 568],
-      [390, 844],
-      [820, 1180],
-    ] as const) {
-      const room = roomOf({ origin: { x: 0, y: 0 }, width, height, above: 47, below: 34 });
-      expect(room.top).toBe(119);
-      expect(room.hands.top).toBeGreaterThanOrEqual((height * 2) / 3 - 1);
-      expect(room.hands.bottom).toBeLessThanOrEqual(height - 34);
-      expect(room.hands.bottom - room.hands.top).toBeGreaterThan(130);
-      expect(room.scale).toBeGreaterThan(0.7);
-      expect(room.scale).toBeLessThanOrEqual(1.4);
-    }
+  const window = { height: 844, above: 47, below: 34 };
+  it('leaves the corners free and keeps away from the edges of the phone', () => {
+    const { top, hands, middle, scale } = roomOf({ origin: { x: 0, y: 0 }, width: 390, height: 844, window });
+    expect(top).toBe(119);
+    expect(middle.y).toBe(422);
+    expect(hands.top).toBe(563);
+    expect(hands.bottom).toBe(798);
+    expect(scale).toBe(1);
+  });
+  it('begins at once where a screen has its own row of buttons and its own edge below', () => {
+    const { top, hands } = roomOf({ origin: { x: 0, y: 124 }, width: 390, height: 670, window });
+    expect(top).toBe(0);
+    expect(hands.bottom).toBe(670);
+  });
+  it.each(ROOMS)('has a third for the hands on %s', (_, { height, hands, scale }) => {
+    expect(hands.top).toBeGreaterThanOrEqual((height * 2) / 3 - 1);
+    expect(hands.bottom - hands.top).toBeGreaterThan(140);
+    expect(scale).toBeGreaterThan(0.7);
+    expect(scale).toBeLessThanOrEqual(1.8);
   });
 });

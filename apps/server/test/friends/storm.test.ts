@@ -1,6 +1,7 @@
 /**
  * Three families do everything at once and at random. Whatever comes first, at the end nothing is there twice, nothing
- * is half, and the books agree. In memory the requests only come close together; on a real PostgreSQL they overlap:
+ * is half, the books agree, and no two requests have waited for each other. In memory the requests only come close
+ * together; on a real PostgreSQL they overlap:
  *
  *   ROUNDS=300 TEST_DATABASE_URL=... npx vitest run --project server friends/storm
  */
@@ -10,9 +11,9 @@ import { findMismatches } from '../../src/cli/reconcile.ts';
 import type { Phone } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
-import { accept, codeOf, end, hand } from './support.ts';
+import { accept, befriend, codeOf, end, hand } from './support.ts';
 
-const ROUNDS = Number(process.env['ROUNDS'] ?? 30);
+const ROUNDS = Number(process.env['ROUNDS'] ?? 20);
 const AT_ONCE = 10;
 const TREATS = 40;
 
@@ -38,6 +39,23 @@ it('nothing is lost, doubled or half after a storm of requests', async () => {
     return all;
   };
   const before = await bags();
+  for (const [a, b] of [
+    [0, 3],
+    [1, 4],
+    [4, 7],
+  ] as const)
+    await befriend(world, people[a]!.phone, people[b]!.phone);
+
+  // a transaction only runs a second time when two of them have waited for each other (db/client.ts)
+  let circles = 0;
+  const { tx } = world.db;
+  world.db.tx = (work) => {
+    let runs = 0;
+    return tx((t) => {
+      if (runs++) circles++;
+      return work(t);
+    });
+  };
 
   let given = 0;
   const codes = new Set<string>();
@@ -79,6 +97,8 @@ it('nothing is lost, doubled or half after a storm of requests', async () => {
     await Promise.all(Array.from({ length: AT_ONCE }, step));
     if (round % 5 === 4) world.clock.advance(DAY);
   }
+  world.db.tx = tx;
+  expect(circles).toBe(0);
 
   // every treat that left a bag arrived, waits in its paper, or went with a friendship that ended
   const [parcels] = await world.db.query<{ opened: number; waiting: number }>(

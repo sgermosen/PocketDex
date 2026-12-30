@@ -73,8 +73,9 @@ Why each new sentence is true (look, do not believe):
 Begun 30 December, 00:00 UTC.
 
 - **Works:** steps 1 to 4: the sentences in UX_BLUEPRINT 11, SECURITY 6, ENGAGEMENT E9 and ADD_A_SCREEN, both refund pages (version 2026-12-30), the comments, the title *Tied Together*, the line for a Spanish reader in the journal
-- **Missing:** the verify command
-- **Next step:** the verify command, then read the whole change once more
+- **Checked:** legal texts 20 of 20 tests, content 88 of 88, types of every package and app, lint of the seven changed code files, the backlog, the grep. The type check of `e2e` and `tools` is red in two files of others that are being
+  written right now: `e2e/zz-games-look.spec.ts` (a scratch file of T-034, not in git) and `tools/test/documents.test.ts` (T-115). This task touches neither
+- **Next step:** the type check once more when those two are repaired
 
 Decided, and why:
 - Two rows of the table were repaired before this task began: UX_BLUEPRINT 12 "No network" and COMPLIANCE 5.4 `expo-camera`. They say something true in other words, so they stay as they are

@@ -1,14 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { danceFloor, MAT } from '../../src/games/dance-floor.ts';
 import { MOVES, swiped } from '../../src/games/models/row.ts';
-import { roomOf } from '../../src/games/room.ts';
+import { ROOMS } from './rooms.ts';
 
-const PHONES = {
-  'the smallest phone': { width: 320, height: 568, above: 20, below: 0 },
-  'a small phone with a bar below': { width: 360, height: 640, above: 24, below: 48 },
-  'a usual phone': { width: 390, height: 844, above: 47, below: 34 },
-  'a tablet': { width: 820, height: 1180, above: 24, below: 20 },
-};
 interface Area {
   left: number;
   top: number;
@@ -18,14 +12,13 @@ interface Area {
 const apart = (a: Area, b: Area): boolean =>
   a.left + a.wide <= b.left || b.left + b.wide <= a.left || a.top + a.high <= b.top || b.top + b.high <= a.top;
 
-describe.each(Object.entries(PHONES))('the dance floor on %s', (_, phone) => {
-  const room = roomOf({ origin: { x: 0, y: 0 }, ...phone });
+describe.each(ROOMS)('the dance floor on %s', (_, room) => {
   it.each([
     [3, false],
     [7, false],
     [7, true],
   ])('has room for %i steps, four arrows and the button (left-handed: %s)', (steps, leftHanded) => {
-    const { button, thick, buttons, slot, slots, again } = danceFloor(steps, room, leftHanded);
+    const { button, thick, buttons, slot, slots, again, other } = danceFloor(steps, room, leftHanded);
     expect(button).toBeGreaterThanOrEqual(56);
     expect(slot).toBeGreaterThanOrEqual(30);
     expect(slots).toHaveLength(steps);
@@ -39,7 +32,7 @@ describe.each(Object.entries(PHONES))('the dance floor on %s', (_, phone) => {
         wide: button,
         high: button + thick,
       })),
-      { left: again.x - 28, top: again.y - 28, wide: 56, high: 61 },
+      { left: again.x - other / 2, top: again.y - other / 2, wide: other, high: other + thick },
       ...slots.map(({ x, y }) => ({ left: x - slot / 2, top: y - slot / 2, wide: slot, high: slot })),
     ];
     for (const [i, area] of areas.entries()) {
@@ -50,6 +43,21 @@ describe.each(Object.entries(PHONES))('the dance floor on %s', (_, phone) => {
       expect(area.top + area.high).toBeLessThanOrEqual(room.hands.bottom + 1);
       for (const other of areas.slice(i + 1)) expect(apart(area, other)).toBe(true);
     }
+  });
+});
+
+describe.each(ROOMS)('the felt below the arrows on %s', (_, room) => {
+  it.each([false, true])('lies under the thumb and touches nothing (left-handed: %s)', (leftHanded) => {
+    const { button, buttons, again, other } = danceFloor(5, room, leftHanded);
+    const [up, right, down, left] = buttons;
+    expect(right!.x).toBeGreaterThan(up!.x);
+    expect(left!.x).toBeLessThan(up!.x);
+    expect(down!.y).toBeGreaterThan(up!.y);
+    const felt = button / 2 + MAT;
+    const air = leftHanded ? again.x - other / 2 - (right!.x + felt) : left!.x - felt - (again.x + other / 2);
+    expect(air).toBeGreaterThanOrEqual(8);
+    expect(right!.x + felt).toBeLessThanOrEqual(room.width);
+    expect(left!.x - felt).toBeGreaterThanOrEqual(0);
   });
 });
 

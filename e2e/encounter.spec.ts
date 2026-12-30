@@ -249,7 +249,15 @@ test('it waits for later, and somebody may change their mind', async ({ game }) 
 
 test('goes on where it was after the game was closed', async ({ game }) => {
   test.setTimeout(120_000);
-  await meet(game);
+  await game.open({ age: 'kid' });
+  await game.do(async (g) => {
+    g.run({ type: 'flag', key: 'tip:map', value: 1 });
+    g.run({ type: 'outing.start', together: true });
+    await g.move('steps');
+    g.call('snoozle');
+  });
+  await game.tap('Say hello');
+  await game.at('encounter');
   await expect(part(game, 'feeling-question')).toBeVisible();
   await game.reopen();
   await game.at('encounter');

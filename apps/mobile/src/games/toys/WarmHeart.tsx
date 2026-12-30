@@ -133,6 +133,7 @@ export function WarmHeart({ round, room }: ToysProps<Warmth, WarmthInput>) {
       <TrailDust at={finger} colour="#ffb45c" />
       <Coach
         round={round}
+        room={room}
         gesture={big ? { kind: 'tap' } : { kind: 'rub', width: size * 0.56 }}
         at={{ x: at.x, y: at.y + size * 0.1 }}
         label={t('games.warm-heart.heart')}

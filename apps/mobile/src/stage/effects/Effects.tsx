@@ -113,7 +113,8 @@ export function Particles({ layer, file, height, grow, tint = DEFAULT_TINT, endl
       duration={endless ? 2000 : Math.max(300, over)}
       run
       loop={endless}
-      fixedToEmitter={!endless}
+      // what does not travel with its source keeps the size of its first moment as its measure, so it cannot grow from nothing
+      fixedToEmitter={!endless || !layer.shine}
       image={{
         source: file as { uri: string },
         width,

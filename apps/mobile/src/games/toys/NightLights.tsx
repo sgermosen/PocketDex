@@ -44,7 +44,10 @@ export function NightLights({ round, room }: ToysProps<Row, RowInput>) {
   const t = useText();
   const { leftHanded } = useTheme();
   const { choices, order } = store.getState().game;
-  const { size, lines, hooks, again } = useMemo(() => hang(choices, room, leftHanded), [choices, room, leftHanded]);
+  const { size, lines, hooks, again, button } = useMemo(
+    () => hang(choices, room, leftHanded),
+    [choices, room, leftHanded],
+  );
   const showing = useStore(store, ({ game }) => game.showing !== null);
   const at = useStore(store, ({ game }) => game.at);
   const newest = useStore(store, ({ game }) => (game.last?.right ? game.last.choice : 0));
@@ -115,16 +118,19 @@ export function NightLights({ round, room }: ToysProps<Row, RowInput>) {
       ))}
       <Burst at={heartOf(newest)} reach={size * 0.95} run={stars} />
       {/* some lanterns are lit twice: then they cannot tell how much is left */}
-      {order.length > choices ? <Lights at={again} radius={46} lit={order.map((_, i) => i < at)} size={15} /> : null}
+      {order.length > choices ? (
+        <Lights at={again} radius={button * 0.82} lit={order.map((_, i) => i < at)} size={button * 0.27} />
+      ) : null}
       <Glass room={room} gesture={pan} />
-      <Again at={again} showing={showing} onPress={() => round.touch({ again: true })} />
+      <Again at={again} size={button} showing={showing} onPress={() => round.touch({ again: true })} />
       {showing ? null : (
         <Coach
           round={round}
+          room={room}
           gesture={{ kind: 'tap' }}
           at={heartOf(order[0]!)}
           label={t(`games.night-lights.lantern.${LANTERNS[order[0]!]!}`)}
-          size={80}
+          small
         />
       )}
     </View>
@@ -218,14 +224,6 @@ function Hung({ index, hook, size, round: { store }, touched, time }: HungProps)
 }
 
 const styles = StyleSheet.create({
-  night: {
-    backgroundImage:
-      'radial-gradient(circle at 50% 46%, rgba(26,29,92,0.34) 0%, rgba(22,24,80,0.66) 38%, rgba(15,16,58,0.88) 100%)',
-  },
-  warm: {
-    backgroundImage:
-      'linear-gradient(0deg, rgba(255,186,92,0.5) 0%, rgba(255,196,110,0.2) 34%, rgba(255,200,120,0) 62%)',
-  },
   // the lights lie below all lanterns, not only below their own
   lanterns: { ...StyleSheet.absoluteFill, zIndex: 0 },
   glow: {

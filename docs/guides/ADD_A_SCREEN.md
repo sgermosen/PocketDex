@@ -199,7 +199,7 @@ In a component `const light = useGame((g) => g.player.light.current)`, one small
 |---|---|---|
 | `useGame` | `player`, `content`, `phase`, `sync` 'guest' 'synced' 'waiting' 'offline' | `run(command)`, `wouldRefuse(command)`, `onEvents(listener)`, `onServer(call)`, `syncNow()`, `startGuest(profile)`, `forget()` |
 | `useDevice` | `settings` {locale music sounds haptics calmMotion bigButtons readAloud leftHanded arEncounters batterySaver}, `locale`, `globe`, `region`, `parentUntil` | `change(patch)`, `placeGlobe(globe)`, `removeGlobe()`, `askGrownUp(reason)`, `closeParentArea()` |
-| `useSession` | `status` 'guest' 'signedIn', `role` 'adult' 'kid', `playerId`, `family`, `approvals`, `friendCode`, `emailVerified`, `problem` null 'expired' 'suspended' 'importRefused', `deleteAfter` | `register`, `login`, `pair(code)`, `refresh()`, `logout()` |
+| `useSession` | `status` 'guest' 'signedIn', `role` 'adult' 'kid', `playerId`, `family`, `approvals`, `friendCode`, `emailVerified`, `problem` null 'expired' 'suspended' 'importRefused', `deleteAfter`, and only for grown-ups `email` (never write it anywhere), `nextCap` {cents at} | `register`, `login`, `pair(code)`, `refresh()`, `logout()` |
 | `useWorld` | `near`, `wells`, `calm`, `tooFast`, `outside`, `moving`, `mode`, `sensors`, `pos`, `headingDeg`, `route`, `map` | `start(mode)`, `stop()`, `strollTo(pos)`. Changes often: select single fields |
 | `useParty` | `code`, `members`, `emotes`, `coop`, `problem` | `create join leave emote openCoop ready begin act closeCoop` |
 | `payments` | | `prices(offers)`, `buy(offer, forPlayerId, reason)` |
@@ -291,7 +291,7 @@ One picture stays behind all screens: `import { OnStage, useStageApi } from '../
 | `glowup` | `from`, `to`, `step` 'before' 'glow' 'after' | | creature |
 | `match` | `realm`, `own`, `ownActive`, `foe`, `resting` | `cheer leave` | creature |
 | `campfire` | `friends`, `keeper` | | creature, keeper |
-| `garden` | T-042 | | |
+| `garden` | `focus?` = uid of a friend or `pot-<id>`: the camera goes there, the friend stays and looks at us. Reads friends, pots and the time of day by itself | | creature, pot, door (`to` 'shop' 'wardrobe' 'photo'), ground |
 
 All scenes answer `shake confetti trick clip hearts`. A creature is `{ key: uid, speciesId, prismatic, size }`, a keeper `{ avatar: player.profile.avatar, equipped: player.wardrobe.equipped }`. Values such as `mist`,
 `step` or `ownActive` change inside the scene; another kind, creature or globe closes a curtain of mist for about a second.

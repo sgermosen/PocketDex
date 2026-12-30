@@ -48,6 +48,7 @@ export function BigBreaths({ round, clock, room }: ToysProps<Breaths, BreathInpu
   const large = Math.min(width / 2 - 14, Math.max(116, height * 0.2));
   const padSize = Math.round(124 * scale);
   const pad: Spot = { x: middle.x, y: hands.bottom - padSize / 2 };
+  const more = Math.max(1, scale);
 
   const held = useSharedValue(0);
   const finger = useSharedValue<Spot>(pad);
@@ -125,7 +126,7 @@ export function BigBreaths({ round, clock, room }: ToysProps<Breaths, BreathInpu
     transform: [{ scale: radius(clock.value) / large }],
   }));
   const tag = useAnimatedStyle(() => ({
-    transform: [{ translateY: middle.y + radius(clock.value) - TAG / 2 }, { scale: Math.max(1, scale) }],
+    transform: [{ translateY: middle.y + radius(clock.value) - (TAG * more) / 2 }],
   }));
   const press = useDerivedValue<number>(() =>
     withTiming(breathAt(clock.value, length, inward).inhaling ? 1 : 0, { duration: 220 }),
@@ -145,17 +146,22 @@ export function BigBreaths({ round, clock, room }: ToysProps<Breaths, BreathInpu
           <PaperLantern size={lantern} />
         </Animated.View>
         <Animated.View style={[styles.tagPlace, tag]}>
-          <View style={styles.tag}>
-            <Icon name={inhaling ? 'sign-up' : 'sign-down'} size={20} color={colours.honeyDeep} />
+          <View style={[styles.tag, { height: TAG * more, paddingHorizontal: 14 * more }]}>
+            <Icon name={inhaling ? 'sign-up' : 'sign-down'} size={20 * more} color={colours.honeyDeep} />
             <Ink value={colours.ink}>
-              <Words kind="strong" lines={1}>
+              <Words kind="strong" lines={1} style={{ fontSize: 17 * more, lineHeight: 23 * more }}>
                 {t(inhaling ? 'games.big-breaths.in' : 'games.big-breaths.out')}
               </Words>
             </Ink>
           </View>
         </Animated.View>
       </View>
-      <Lights at={pad} radius={padSize / 2 + 22} lit={Array.from({ length: steps }, (_, i) => (done[i] ?? 0) > 0)} />
+      <Lights
+        at={pad}
+        radius={padSize / 2 + 22 * more}
+        lit={Array.from({ length: steps }, (_, i) => (done[i] ?? 0) > 0)}
+        size={18 * more}
+      />
       <View
         style={{
           position: 'absolute',
@@ -177,7 +183,7 @@ export function BigBreaths({ round, clock, room }: ToysProps<Breaths, BreathInpu
       {BEADS.map((i) => (
         <Bead key={i} turn={i} finger={finger} held={held} right={right} to={middle} calm={calm} clock={clock} />
       ))}
-      <Coach round={round} gesture={{ kind: 'hold' }} at={pad} label={t('games.big-breaths.pad')} />
+      <Coach round={round} room={room} gesture={{ kind: 'hold' }} at={pad} label={t('games.big-breaths.pad')} />
       <Glass room={room} gesture={pan} />
     </View>
   );
@@ -276,13 +282,11 @@ const styles = StyleSheet.create({
     borderColor: colours.honey,
     backgroundColor: 'rgba(255,214,120,0.4)',
   },
-  tagPlace: { position: 'absolute', left: 0, right: 0, top: 0, height: TAG, alignItems: 'center' },
+  tagPlace: { position: 'absolute', left: 0, right: 0, top: 0, alignItems: 'center' },
   tag: {
-    height: TAG,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 14,
     borderRadius: 14,
     borderWidth: 2.5,
     borderColor: '#a3590f',

@@ -17,7 +17,7 @@ import { useClock } from './clock.ts';
 import type { Model, Timed } from './models/model.ts';
 import { FRAME } from './numbers.ts';
 import type { Box, Room } from './room.ts';
-import { roomOf } from './room.ts';
+import { clamp, roomOf } from './room.ts';
 import type { Round } from './round.ts';
 import { startRound } from './round.ts';
 import type { SoothingGameProps } from './SoothingGame.tsx';
@@ -49,6 +49,8 @@ export interface PlayProps<State extends Timed, Input> extends SoothingGameProps
   say(game: State, big: boolean): Sentence;
 }
 
+/** Wick's face beside his sentence. */
+const WICK = 64;
 /** The last part of the joy, in which everything fades. */
 const FADE = 250;
 /** The Mist outside follows in steps, not sixty times a second. */
@@ -137,7 +139,7 @@ function Head<State extends Timed, Input>({
   const enough = useStore(round.store, (now) => now.enough);
   return (
     <View style={[styles.head, { top: room.top + SPACE.tiny }]} pointerEvents="box-none">
-      <Speaker text={t(words)} size={Math.round(Math.min(64, 64 * room.scale))} />
+      <Speaker text={t(words)} size={Math.round(WICK * clamp(room.scale, 0.8, 1.3))} />
       {enough ? (
         <Animated.View entering={FadeIn.duration(300)} style={leftHanded ? styles.left : styles.right}>
           <Button
@@ -164,13 +166,7 @@ function useRoomOfGame() {
   const { top, bottom } = insets;
   // the same room as long as nothing has changed: the toys hang on it
   const room = useMemo(
-    () =>
-      size &&
-      roomOf({
-        ...size,
-        above: Math.max(0, top - size.origin.y),
-        below: Math.max(0, bottom - (window.height - size.origin.y - size.height)),
-      }),
+    () => size && roomOf({ ...size, window: { height: window.height, above: top, below: bottom } }),
     [size, top, bottom, window.height],
   );
   return { room, measure: { ref, onLayout } };

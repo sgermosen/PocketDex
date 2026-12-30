@@ -40,7 +40,7 @@ export interface Desk {
   ): Promise<Pick<ApprovalInfo, 'title' | 'detail' | 'other' | 'trade'> | null>;
   /**
    * Locks the two players and the grown-up `by` with one players.lock, then the row behind `subject`. The family is
-   * locked already. false when describe() would give null.
+   * held already. false when describe() would give null.
    */
   lock(t: Tx, question: Question, by: string): Promise<boolean>;
   /** What the answer does. Runs once, after lock(); the answer itself is written already. */
@@ -70,9 +70,15 @@ export class Approvals {
   // ---------------------------------------------------------------- for the areas that need a yes
 
   /**
-   * Asks the grown-ups of this child. Asking again changes nothing. The caller holds the family of the child
-   * (families.lock) and then the players: the new row points to both.
+   * Before players.lock for everybody who may ask or answer: a question points to the family, and in the wrong order
+   * two requests wait for each other. No stronger than the foreign key itself, because the seeds of a new day need
+   * the family while they hold a player (services/seeds.ts).
    */
+  async hold(t: Tx, familyId: string): Promise<void> {
+    await t.query('SELECT 1 FROM families WHERE id = $1 FOR KEY SHARE', [familyId]);
+  }
+
+  /** Asks the grown-ups of this child. Asking again changes nothing. The caller holds the family and the players. */
   async ask(t: Tx, { kid, kind, subject }: { kid: PlayerRow; kind: ApprovalKind; subject: string }): Promise<void> {
     const { count } = await t.query(
       `INSERT INTO approvals (id, family_id, kid_id, kind, subject, created_at) VALUES ($1, $2, $3, $4, $5, $6)
@@ -88,10 +94,11 @@ export class Approvals {
   private async write(t: Tx, kid: PlayerRow, kind: ApprovalKind): Promise<void> {
     // nobody has shown that an unconfirmed address belongs to this family
     const readers = await t.query<{ player_id: string }>(
-      `UPDATE accounts a SET asked_on = $2 FROM players p
-       WHERE p.id = a.player_id AND p.family_id = $1 AND NOT p.suspended
-         AND a.verified_at IS NOT NULL AND a.asked_on IS DISTINCT FROM $2::DATE
-       RETURNING a.player_id`,
+      `WITH due AS (
+         SELECT a.player_id FROM accounts a JOIN players p ON p.id = a.player_id
+         WHERE p.family_id = $1 AND NOT p.suspended AND a.verified_at IS NOT NULL AND a.asked_on IS DISTINCT FROM $2::DATE
+         ORDER BY a.player_id FOR UPDATE OF a)
+       UPDATE accounts a SET asked_on = $2 FROM due WHERE a.player_id = due.player_id RETURNING a.player_id`,
       [kid.familyId, utcDay(this.base.clock.now())],
     );
     for (const { player_id } of readers) {
@@ -141,7 +148,7 @@ export class Approvals {
   async answer(session: Pick<PlayerSession, 'playerId' | 'familyId'>, id: string, yes: boolean): Promise<void> {
     const { playerId, familyId } = session;
     await this.base.db.tx(async (t) => {
-      await this.families.lock(t, familyId);
+      await this.hold(t, familyId);
       const [question] = await t.query<Question>(
         `SELECT ${COLUMNS} FROM approvals q WHERE q.id = $1 AND q.family_id = $2`,
         [id, familyId],

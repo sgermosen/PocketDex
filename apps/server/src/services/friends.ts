@@ -298,12 +298,9 @@ export class Friends {
 
   // ---------------------------------------------------------------- change, always with both players locked
 
-  /**
-   * Holds the player of this session and another one. A child's yes becomes a question to its family, and a row of
-   * the family is locked before any player.
-   */
+  /** Holds the player of this session and another one. A child's yes becomes a question to its family. */
   private async hold(t: Tx, me: PlayerSession, otherId: string): Promise<(Pair & { side: Side }) | null> {
-    if (me.role === 'kid') await this.families.lock(t, me.familyId);
+    if (me.role === 'kid') await this.approvals.hold(t, me.familyId);
     const pair = await this.lock(t, me.playerId, otherId);
     return pair && { ...pair, side: pair.a.id === me.playerId ? 'a' : 'b' };
   }

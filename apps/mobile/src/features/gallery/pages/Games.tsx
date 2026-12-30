@@ -4,8 +4,9 @@ import { MINI_GAMES, miniGameFor, RARITIES } from '@game/core';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SoothingGame } from '../../../games/index.ts';
-import { OnStage } from '../../../stage/index.ts';
-import { Button, IconButton, Portrait, Segmented, SPACE, Words } from '../../../ui/index.ts';
+import { Middle, Painted, usePainted } from '../../../meet/index.ts';
+import { OnStage, useStageMissing } from '../../../stage/index.ts';
+import { Button, IconButton, Segmented, SPACE, Words } from '../../../ui/index.ts';
 
 const moods = Object.keys(MINI_GAMES) as MoodId[];
 const HELPERS: Array<{ id: Profile['helper']; label: string }> = [
@@ -26,8 +27,12 @@ export function Games({ first = '' }: { first?: string | undefined }) {
   const [playing, setPlaying] = useState(begins !== undefined);
   const [share, setShare] = useState(0);
   const [score, setScore] = useState<number | null>(null);
+  const missing = useStageMissing();
+  const moves = usePainted();
+  const [room, setRoom] = useState<{ middle: number; height: number } | null>(null);
   const species = creatureOf(mood);
   const game: MiniGameId = MINI_GAMES[mood];
+  const mist = 0.75 - share * 0.1;
 
   const chooser = (
     <>
@@ -74,16 +79,13 @@ export function Games({ first = '' }: { first?: string | undefined }) {
   );
   return (
     <View style={styles.all}>
+      {missing ? <Painted species={species} prismatic={false} mist={mist} moves={moves} room={room} /> : null}
       <OnStage
-        scene={{
-          kind: 'encounter',
-          creature: { key: 'gallery', speciesId: species.id },
-          mist: 0.75 - share * 0.1,
-          realm: 'cozy-hollow',
-        }}
-        instead={<Portrait species={species} look="misted" size={200} />}
+        scene={{ kind: 'encounter', creature: { key: 'gallery', speciesId: species.id }, mist, realm: 'cozy-hollow' }}
         panel={playing ? undefined : chooser}
-      />
+      >
+        <Middle onRoom={setRoom} />
+      </OnStage>
       {playing ? (
         <SoothingGame
           spec={miniGameFor(mood, helper, rarity)}

@@ -1,6 +1,8 @@
 /** Every 3D scene without its screen: shows at once when the engine, a model or the light is broken. Look at the pictures in .shots/stage. */
-import type { StageCreature, StageScene } from '../apps/mobile/src/contracts/stage.ts';
-import { expect, test } from './support/game.ts';
+import type { StageCreature, StageScene, StageTap } from '../apps/mobile/src/contracts/stage.ts';
+import type { GameControls } from '../apps/mobile/src/debug/controls.ts';
+import type { Game } from './support/game.ts';
+import { expect, SIZES, test } from './support/game.ts';
 
 const friend = (speciesId: string): StageCreature => ({ key: speciesId, speciesId });
 const SCENES: Record<string, StageScene> = {
@@ -59,4 +61,113 @@ test('showcase-keeper and campfire', async ({ game }) => {
   );
   expect(await game.do((g) => g.stage(40_000))).toBe(true);
   await game.picture('campfire', { languages: ['en'] });
+});
+
+/** Friends of every shape: the picture shows at once when somebody hides somebody else. */
+const FAMILY = [
+  'snoozle',
+  'plumpo',
+  'fortling',
+  'flaplet',
+  'mallowink',
+  'blockle',
+  'pillowallop',
+  'lampkin',
+  'bedgehog',
+  'cocoamoo',
+  'hugworn',
+  'soxolo',
+];
+/** Everybody moves in, and of three dream pots one is empty, one has a seedling and one is in bloom. */
+function moveIn(g: GameControls, family: readonly string[]): void {
+  g.give([
+    ...family.map((speciesId) => ({ type: 'creature' as const, speciesId })),
+    { type: 'pot' },
+    { type: 'pot' },
+    { type: 'item', id: 'seed-small', qty: 2 },
+  ]);
+  const [, growing, ready] = g.state().player.pots.map(({ id }) => id);
+  for (const pot of [growing!, ready!]) g.run({ type: 'pot.plant', pot, item: 'seed-small' });
+  // walking all these metres would take longer than this test
+  g.stores.game.setState(({ player }) => ({
+    player: {
+      ...player,
+      pots: player.pots.map((pot) =>
+        pot.seed ? { ...pot, seed: { ...pot.seed, walked: pot.seed.meters * (pot.id === ready ? 1 : 0.5) } } : pot,
+      ),
+    },
+  }));
+}
+/** The garden without a screen in front of it, but with the camera that leaves room for one. */
+async function garden(game: Game, focus?: string): Promise<void> {
+  await game.do(
+    (g, wanted) => g.scene({ kind: 'garden', ...wanted }, { top: 127, bottom: 196 }),
+    focus ? { focus } : {},
+  );
+  await game.page.evaluate(() => {
+    let stage = document.querySelector('[data-testid="stage-touch"]')!;
+    while (!stage.querySelector('canvas')) stage = stage.parentElement!;
+    for (let part = stage; part !== document.body; part = part.parentElement!)
+      for (const other of part.parentElement!.children)
+        if (other !== part && other instanceof HTMLElement) other.style.visibility = 'hidden';
+  });
+}
+/** A picture on every size, each when the last model is there and the camera stands still. */
+async function look(game: Game, name: string): Promise<void> {
+  for (const size of ['phone', 'small', 'tablet'] as const) {
+    await game.page.setViewportSize(SIZES[size]);
+    expect(await game.do((g) => g.stage(80_000, true)), 'everybody should be there').toBe(true);
+    await game.picture(size === 'phone' ? name : `${name}.${size}`, { languages: ['en'] });
+  }
+  await game.page.setViewportSize(SIZES.phone);
+}
+
+test.describe('garden', () => {
+  // each of the friends is a file of its own
+  test.describe.configure({ timeout: 170_000 });
+
+  test('garden by day: everybody is at home, and answers a finger', async ({ game }) => {
+    await game.open({ age: 'kid', stage: true });
+    await game.do(moveIn, FAMILY);
+    await garden(game);
+    await look(game, 'garden-day');
+
+    const { pots, creatures } = (await game.state()).player;
+    const friend = Object.values(creatures).find(({ speciesId }) => speciesId === 'mallowink')!;
+    const touch = (wanted: StageTap): Promise<void> =>
+      // friends walk about, so every touch asks again where they are
+      expect(async () => {
+        const all = await game.do((g) => g.touchables());
+        const spot = all.find(({ tap }) => JSON.stringify(tap) === JSON.stringify(wanted))!;
+        await game.page.mouse.click(spot.x, spot.y);
+        expect(await game.do((g) => g.touched().at(-1))).toEqual(wanted);
+      }).toPass({ timeout: 30_000 });
+    for (const { id } of pots) await touch({ on: 'pot', id });
+    for (const to of ['shop', 'wardrobe', 'photo'] as const) await touch({ on: 'door', to });
+    await touch({ on: 'creature', key: friend.uid });
+    await game.page.mouse.click(195, 630);
+    expect(await game.do((g) => g.touched().at(-1))).toMatchObject({ on: 'ground' });
+  });
+
+  test('garden from close by: a friend that somebody looks at', async ({ game }) => {
+    await game.open({ age: 'kid', stage: true });
+    await game.do(moveIn, FAMILY.slice(0, 7));
+    const { creatures } = (await game.state()).player;
+    await garden(game, Object.values(creatures).find(({ speciesId }) => speciesId === 'mallowink')!.uid);
+    await look(game, 'garden-focus');
+  });
+
+  test('garden at night', async ({ game }) => {
+    await game.open({ age: 'kid', stage: true, at: '2026-05-25T21:00' });
+    await game.do(moveIn, FAMILY);
+    await garden(game);
+    await look(game, 'garden-night');
+  });
+
+  test('garden of somebody who has just begun', async ({ game }) => {
+    await game.open({ age: 'kid', stage: true });
+    await game.do((g) => g.give([{ type: 'creature', speciesId: 'snoozle' }]));
+    await garden(game);
+    await look(game, 'garden-first');
+  });
 });

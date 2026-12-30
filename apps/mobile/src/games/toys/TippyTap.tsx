@@ -138,7 +138,7 @@ export function TippyTap({ round, clock, room, tint }: ToysProps<Taps, 'tap'>) {
       <Paw left at={at} size={pawSize} hop={hop} strength={strength} time={time} tint={tint} />
       <Paw at={at} size={pawSize} hop={hop} strength={strength} time={time} tint={tint} />
       <Burst at={at} reach={matSize * 0.86} run={stars} />
-      <Coach round={round} gesture={{ kind: 'tap' }} at={at} label={t('games.tippy-tap.feet')} />
+      <Coach round={round} room={room} gesture={{ kind: 'tap' }} at={at} label={t('games.tippy-tap.feet')} />
       <Glass room={room} gesture={pan} />
     </View>
   );

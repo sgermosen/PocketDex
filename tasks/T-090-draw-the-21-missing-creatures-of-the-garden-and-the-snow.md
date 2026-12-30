@@ -115,3 +115,5 @@ families cannot be seen growing up. You write one recipe (a JSON file) for each 
 
 ## Where it stands
 Just started.
+- **knozzle, wateringo, pouradox: finished** (lane garden). Brass and water blue stay in all three. Knozzle: the warning *lips covers 15 % of the mouth* is meant, the mouth is the hole of the nozzle and the lips are
+  its rim. Wateringo looks to the right (`yaw` 8), because its head sits on the left and would look out of the picture otherwise. Pouradox hides the handle of the tap behind its back, seen only from behind.

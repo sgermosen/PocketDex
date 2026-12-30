@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-30 00:18
+by: 2026-12-29-a
 needs: [T-021]
 files: [packages/i18n/src/en/problems.ts (new), packages/i18n/src/es/problems.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/src/ui/text/problem.ts (new), apps/mobile/src/ui/game/PeoplePicker.tsx (new), apps/mobile/src/ui/index.ts, apps/mobile/src/state/people.ts (new), apps/mobile/src/contracts/nav.ts, apps/mobile/src/features/gallery/pages/Pieces.tsx, apps/mobile/test/ui/problem.test.ts (new), apps/mobile/test/people.test.ts (new), e2e/support/family.ts, e2e/family-phones.spec.ts]
 verify: npx vitest run --project mobile ui/problem people && npx vitest run --project i18n && npm run e2e -- family-phones
@@ -81,3 +83,6 @@ share is built once, here, before they start: words for everything that a server
 - [ ] The three `verify` commands are green, and `npm run check` too.
 - [ ] The gallery page shows the picker, and it looks right in both languages and with big letters.
 - [ ] No other file contains a sentence about a server error.
+
+## Where it stands
+Just started.

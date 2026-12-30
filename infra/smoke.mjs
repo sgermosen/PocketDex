@@ -116,16 +116,16 @@ if (models.length) {
 }
 if (models.length && wantsModels) {
   await check('every file of the list is there', async () => {
-    const missing = [];
+    const lost = [];
     const waiting = [...models];
     const look = async () => {
       for (let file = waiting.pop(); file; file = waiting.pop()) {
         const { ok, status } = await fetch(`${server}/v1/assets/files/${file.sha256}`, { method: 'HEAD' });
-        if (!ok) missing.push(`${file.path} (${status})`);
+        if (!ok) lost.push(`${file.path} (${status})`);
       }
     };
     await Promise.all(Array.from({ length: 16 }, look));
-    if (missing.length) throw new Error(`${missing.length} of ${models.length} are missing, one is ${missing[0]}`);
+    if (lost.length) throw new Error(`${lost.length} of ${models.length} do not arrive, one is ${lost[0]}`);
     return `${Math.round(models.reduce((sum, { bytes }) => sum + bytes, 0) / 1e6)} MB`;
   });
 }

@@ -1,4 +1,7 @@
-/** The steps after the very first sign-in: own password, authenticator app, recovery codes. */
+/**
+ * The steps after the very first sign-in: own password, authenticator app, recovery codes. Whoever has forgotten the
+ * password only takes the first one.
+ */
 import { useEffect, useRef, useState } from 'react';
 import { useSession, useSessions } from '../../api/context.tsx';
 import { brand } from '../../brand.ts';
@@ -25,6 +28,7 @@ export function FirstVisit({
 }) {
   const session = useSession();
   const sessions = useSessions();
+  const [steps] = useState<readonly Step[]>(session.needsOtpSetup ? STEPS : ['password']);
   const [step, setStep] = useState<Step>(session.needsPasswordChange === false ? 'app' : 'password');
   const [codes, setCodes] = useState<string[]>([]);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -55,19 +59,21 @@ export function FirstVisit({
           <p className="brand-sub">{session.email}</p>
         </div>
       </div>
-      <ol className="steps">
-        {STEPS.map((s, i) => {
-          const state = s === step ? 'now' : STEPS.indexOf(step) > i ? 'done' : 'later';
-          return (
-            <li key={s} data-state={state} aria-current={state === 'now' ? 'step' : undefined}>
-              <span className="step-mark">
-                {state === 'done' ? <Icon name="check" size={14} weight={2.6} /> : i + 1}
-              </span>
-              {t.steps[i]}
-            </li>
-          );
-        })}
-      </ol>
+      {steps.length > 1 && (
+        <ol className="steps">
+          {steps.map((s, i) => {
+            const state = s === step ? 'now' : steps.indexOf(step) > i ? 'done' : 'later';
+            return (
+              <li key={s} data-state={state} aria-current={state === 'now' ? 'step' : undefined}>
+                <span className="step-mark">
+                  {state === 'done' ? <Icon name="check" size={14} weight={2.6} /> : i + 1}
+                </span>
+                {t.steps[i]}
+              </li>
+            );
+          })}
+        </ol>
+      )}
       <section className="card first-visit-card">
         <h1 ref={heading} tabIndex={-1}>
           {texts[0]}

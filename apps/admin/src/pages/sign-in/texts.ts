@@ -35,7 +35,7 @@ export const t = {
   welcomeText: 'Three small steps make your account safe. They take about two minutes.',
   steps: ['Own password', 'Authenticator app', 'Recovery codes'],
   passwordTitle: 'Choose your own password',
-  passwordText: 'The one-time password only worked for this first visit.',
+  passwordText: 'From now on you sign in with this one. The one-time password has done its work.',
   oneTime: 'One-time password',
   oneTimeHint: 'The one you have just signed in with.',
   next: 'New password',

@@ -25,9 +25,9 @@ const REACH = 560;
 const LINE = 16;
 
 export function sky(steps: number, fixed: boolean, { width, height, top, hands, scale }: Room): Sky {
-  const wide = Math.min(width, REACH) - EDGE * 2;
+  const wide = Math.min(width, REACH * Math.max(1, scale)) - EDGE * 2;
   const line = { y: hands.bottom - LINE, sag: 7 };
-  const bulb = Math.round(Math.min(17 * Math.max(0.9, scale), (Math.min(width, REACH) - EDGE) / steps - 1));
+  const bulb = Math.round(Math.min(17 * Math.max(0.9, scale), (wide + EDGE) / steps - 1));
   if (fixed) {
     const room = line.y - bulb - hands.top;
     const size = Math.floor(Math.min(112 * scale, room, wide / 3 - 4));

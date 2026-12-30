@@ -45,6 +45,7 @@ export function Statue({ round, room, creature }: ToysProps<State, StatueInput>)
   const joy = useStore(store, ({ phase }) => phase === 'rejoices');
   const { hands, middle, scale } = room;
   const size = Math.round(118 * scale);
+  const more = Math.max(1, scale);
   const at: Spot = { x: hands.middle.x, y: hands.bottom - size / 2 - 6 };
 
   const veil = useSharedValue<number>(STATUE.hidden);
@@ -129,7 +130,12 @@ export function Statue({ round, room, creature }: ToysProps<State, StatueInput>)
             <Icon name={leftHanded ? 'sign-left-hand' : 'sign-right-hand'} size={print} color={PRINT} />
           )}
         </Pad>
-        <Lights at={at} radius={size / 2 + 22} lit={Array.from({ length: steps }, (_, i) => i < done)} />
+        <Lights
+          at={at}
+          radius={size / 2 + 22 * more}
+          lit={Array.from({ length: steps }, (_, i) => i < done)}
+          size={18 * more}
+        />
       </Animated.View>
       <View
         style={{ position: 'absolute', left: at.x - size / 2, top: at.y - size / 2, width: size, height: size }}
@@ -140,7 +146,9 @@ export function Statue({ round, room, creature }: ToysProps<State, StatueInput>)
         onAccessibilityAction={() => (store.getState().game.rests ? lift() : touch(at))}
         pointerEvents="none"
       />
-      {big ? null : <Coach round={round} gesture={{ kind: 'hold' }} at={at} label={t('games.statue.hand')} />}
+      {big ? null : (
+        <Coach round={round} room={room} gesture={{ kind: 'hold' }} at={at} label={t('games.statue.hand')} />
+      )}
       <Glass room={room} gesture={pan} />
     </View>
   );
