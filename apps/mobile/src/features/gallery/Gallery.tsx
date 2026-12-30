@@ -14,6 +14,7 @@ import { Frame } from './pages/Frame.tsx';
 import { Games } from './pages/Games.tsx';
 import { Icons } from './pages/Icons.tsx';
 import { Pieces } from './pages/Pieces.tsx';
+import { Room } from './pages/Room.tsx';
 import { Sheets } from './pages/Sheets.tsx';
 import { Shell } from './pages/Shell.tsx';
 import { Story } from './pages/Story.tsx';
@@ -35,6 +36,7 @@ export const PAGES = {
   sheets: { title: 'Sheets', icon: 'tab-album', component: Sheets, whole: true },
   form: { title: 'Typing', icon: 'sign-mail', component: Form, whole: true },
   frame: { title: 'Over the picture', icon: 'photo', component: Frame, whole: true },
+  room: { title: 'The real room', icon: 'room', component: Room, whole: true },
   story: { title: 'Story', icon: 'story', component: Story, whole: true },
   effects: { title: 'Effects', icon: 'mist', component: Effects, whole: true },
   games: { title: 'Soothing games', icon: 'heart', component: Games, whole: true },

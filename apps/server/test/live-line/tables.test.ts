@@ -218,6 +218,41 @@ describe('a table', () => {
 });
 
 describe('a tunnel', () => {
+  it('leaves no chair behind for somebody who hangs up while sitting down', async () => {
+    const { phones, talks } = await home(1);
+    const [mum, kid] = talks as [Talk, Talk];
+    const code = await sitDown(mum);
+    const { friends, players } = world.services;
+    const mayMeet = friends.familiesMayMeet.bind(friends);
+    friends.familiesMayMeet = async (one, two) => {
+      friends.familiesMayMeet = mayMeet;
+      await kid.hangUp();
+      await gone(world, phones[1]!);
+      return mayMeet(one, two);
+    };
+    kid.say({ t: 'party.join', code });
+    await gone(world, phones[1]!);
+    await mum.answered(world);
+    expect(seen(mum)).toHaveLength(1);
+    expect(world.services.parties.needs(phones[1]!.id)).toBe(false);
+
+    // the same for whoever lays the table
+    const back = await call(world, phones[1]!);
+    const read = players.read.bind(players);
+    players.read = async (db, id) => {
+      players.read = read;
+      await back.hangUp();
+      await gone(world, phones[1]!);
+      return read(db, id);
+    };
+    const before = tables();
+    back.say({ t: 'party.create' });
+    await gone(world, phones[1]!);
+    await mum.answered(world);
+    expect(tables()).toBe(before);
+    await bye(mum);
+  });
+
   it('keeps the chair for three minutes', async () => {
     const { phones, talks } = await home(1);
     const [a, b] = talks as [Talk, Talk];
@@ -246,6 +281,30 @@ describe('a tunnel', () => {
     await late.answered(world);
     expect(seen(late)).toBeNull();
     await bye(a, late);
+  });
+
+  it('tells first where somebody sits, and then what happens there', async () => {
+    const { phones, talks } = await home(2);
+    const [mum, kid, late] = talks as [Talk, Talk, Talk];
+    const code = await sitDown(mum, kid);
+    await kid.hangUp();
+    await gone(world, phones[1]!);
+    const { friends } = world.services;
+    const real = friends.familiesMayMeet.bind(friends);
+    friends.familiesMayMeet = async (one, two) => {
+      friends.familiesMayMeet = real;
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      return real(one, two);
+    };
+    // the table is busy with somebody else while this phone comes back and its mother waves
+    late.say({ t: 'party.join', code });
+    const back = await call(world, phones[1]!);
+    mum.say({ t: 'emote', id: 'hi' });
+    await mum.next('emote');
+    await back.next('party', (p) => p.members.length === 3);
+    await back.answered(world);
+    expect(back.heard.map((m) => m.t).filter((t) => t !== 'pong')).toEqual(['ready', 'party', 'notify']);
+    await bye(mum, back, late);
   });
 
   it('frees the chair at once when somebody logs out there', async () => {
@@ -301,6 +360,60 @@ describe('who may sit together', () => {
     await b.talks[1]!.next('party.closed');
     expect((await a.talks[1]!.next('party', (p) => p.members.length === 1)).members).toHaveLength(1);
     await bye(...a.talks, ...b.talks);
+  });
+
+  it('does not let two strangers in who come at the same moment', async () => {
+    const [a, b, c] = [await home(0), await home(0), await home(0)];
+    await befriend(world, a.phones[0]!, b.phones[0]!);
+    await befriend(world, a.phones[0]!, c.phones[0]!);
+    const code = await sitDown(a.talks[0]!);
+    const { friends } = world.services;
+    const real = friends.familiesMayMeet.bind(friends);
+    friends.familiesMayMeet = async (one, two) => {
+      const yes = await real(one, two);
+      // the other one asks as well before this one sits
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      return yes;
+    };
+    const both = [b.talks[0]!, c.talks[0]!];
+    for (const talk of both) talk.say({ t: 'party.join', code });
+    for (const talk of both) await talk.answered(world);
+    friends.familiesMayMeet = real;
+    expect(seen(a.talks[0]!)).toHaveLength(2);
+    expect(both.map((t) => seen(t)?.length ?? 0).sort()).toEqual([0, 2]);
+    expect(both.flatMap((t) => t.heard.filter((m) => m.t === 'error'))).toMatchObject([{ code: 'forbidden' }]);
+    await bye(...a.talks, ...both);
+  });
+
+  it('forgets a friendship that a child has taken along', async () => {
+    const [a, b] = [await home(1), await home(0)];
+    const [mum, kid] = a.phones as [Phone, Phone];
+    await befriend(world, kid, b.phones[0]!);
+    await sitDown(a.talks[0]!, b.talks[0]!);
+    await mum.ok('DELETE /v1/family/players/:id', { params: { id: kid.id }, body: { password: mum.password } });
+    await b.talks[0]!.next('party.closed');
+    expect((await a.talks[0]!.next('party', (p) => p.members.length === 1)).members[0]!.playerId).toBe(mum.id);
+    await bye(a.talks[0]!, b.talks[0]!);
+  });
+
+  it('clears the chairs of a player or a family that is gone, also from the tunnel', async () => {
+    const [a, b] = [await home(0), await home(2)];
+    await befriend(world, a.phones[0]!, b.phones[0]!);
+    const [host] = a.talks as [Talk];
+    await sitDown(host, ...b.talks);
+    await b.talks[1]!.hangUp();
+    await gone(world, b.phones[1]!);
+    const { notices } = world.services;
+    await notices.send(world.db, { ended: { player: b.phones[2]!.id } });
+    expect((await host.next('party', (p) => p.members.length === 3)).members.map((m) => m.playerId)).toEqual(
+      ids([a.phones[0]!, b.phones[0]!, b.phones[1]!]),
+    );
+    expect(await b.talks[2]!.end()).toBe(1008);
+    const familyId = (await b.phones[0]!.ok('GET /v1/me')).family.id;
+    await world.db.tx((t) => world.services.farewell.eraseFamily(t, familyId));
+    await host.next('party', (p) => p.members.length === 1);
+    expect(await b.talks[0]!.end()).toBe(1008);
+    await bye(host);
   });
 
   it('notices a friendship that ends while somebody sits down', async () => {

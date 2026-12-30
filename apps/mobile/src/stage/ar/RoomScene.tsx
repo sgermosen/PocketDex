@@ -321,7 +321,10 @@ function Touch({ creature: { key }, height }: Guest) {
         shadowCastingBitMask={0}
         lightReceivingBitMask={0}
         onClick={() => {
-          castMember(key)?.actor()?.hop();
+          const actor = castMember(key)?.actor();
+          // somebody who has gone home
+          if (!actor) return;
+          actor.hop();
           director.tap({ on: 'creature', key });
         }}
       />

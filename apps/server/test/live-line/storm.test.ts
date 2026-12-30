@@ -146,6 +146,11 @@ it(`tells everybody the same story in ${ROUNDS} waves (seed ${SEED})`, async () 
   }
   seen.ends = talks.reduce((n, talk) => n + talk.heard.filter((m) => m.t === 'coop.end').length, 0);
   if (process.env.ROUNDS) console.info(seen);
+  // where somebody sits comes before everything else that happens there
+  for (const { heard } of talks) {
+    expect(heard[0]!.t).toBe('ready');
+    expect(['party', 'party.closed']).toContain(heard[1]!.t);
+  }
   // a storm in which nothing happens proves nothing
   if (ROUNDS >= 100) for (const [what, count] of Object.entries(seen)) expect([what, count > 0]).toEqual([what, true]);
   for (const p of players) await p.talk?.hangUp();

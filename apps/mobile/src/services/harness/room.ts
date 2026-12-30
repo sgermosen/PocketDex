@@ -1,7 +1,13 @@
 /** The room around a pretend phone: what its camera would see. Changed by __game.room(...), shown by stage/ar/PretendRoom.tsx. */
+
 import { createStore } from 'zustand/vanilla';
+import type { DeviceService } from '../../contracts/services.ts';
+
+type DevicePlatform = DeviceService['platform'];
 
 export interface PretendRoom {
+  /** What kind of phone it says it is. Only Android needs the service of Google. */
+  phone: DevicePlatform;
   /** Can this phone do it at all? Without a wish of a test: no, like most phones. */
   support: 'full' | 'none';
   /** Does it find the floor, and the table? */
@@ -14,6 +20,7 @@ export interface PretendRoom {
 }
 
 export const pretendRoom = createStore<PretendRoom>(() => ({
+  phone: 'web',
   support: 'none',
   floor: true,
   table: true,

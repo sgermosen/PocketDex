@@ -225,7 +225,7 @@ Numbers belong to the [App Review Guidelines](https://developer.apple.com/app-st
 | [Health apps](https://support.google.com/googleplay/android-developer/answer/14738291) form | Every app answers | "Activity and fitness", because we count steps | Owner |
 | [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) | Declare what is stored | [STORE_FORMS, section 3](legal/STORE_FORMS.md#3-google-data-safety). **Metres per day are "Fitness info"** | Owner |
 | [Account deletion](https://support.google.com/googleplay/android-developer/answer/13327111) | In the app **and** on a web page, without the app | Page is ready, the way behind it is missing | G7 |
-| Families: AR | A warning about parents and real dangers each time AR opens | Words are ready | G10 |
+| Families: AR | A warning about parents and real dangers each time AR opens | The safety sentences come each time, last of all questions, and are said aloud to little ones: `stage/ar/entrance.ts` | G10 |
 | Families: contact | A grown-up acts before children exchange anything, and can switch it off | Two parents for each friend. Trading: family, approved, off | Designed |
 | [Photos](https://support.google.com/googleplay/android-developer/answer/16558241) | Read the gallery only if it is the heart of the app | We never read it, we only save. All read permissions are blocked | - |
 | Payments | Play Billing for everything digital | `services/phone/store.ts` | - |
@@ -335,7 +335,7 @@ not be enough: somebody from PEGI also named reasons to come back ["at seasonal 
 | G7 | Nobody can delete an account without the app: the server wants a proof of the app | Web form that sends a link, like "new password" | `routes/links.ts`, `routes/account.ts` | B |
 | G8 | *Done:* "15 more minutes" asks the grown-up before the rules hear of it, played by `e2e/globe.spec.ts` | - | `apps/mobile/src/features/globe/Edges.tsx` | - |
 | G9 | *Done:* the content check refuses an offer for money that ends with a festival. The switch *Shortcuts* leaves out the Keeper Pass (10 more Light) | The pass: after L11 | `packages/content/src/validate.ts` | B |
-| G10 | No safety sentences when AR opens, no notice about Google's AR service | Words are ready: [STORE_FORMS](legal/STORE_FORMS.md#6-words-that-a-store-wants-to-see-inside-the-app) | `packages/i18n/src/en/ar.ts` and `es`, screens `encounter`, `photo` | A |
+| G10 | *Done in the one door:* the safety sentences come each time the camera opens, and Android shows a grown-up the notice about Google's service once, with its link. No screen can go around it. Missing: the doors in the screens (T-098), and nobody has watched a real phone (T-005) | Words word for word as in [STORE_FORMS](legal/STORE_FORMS.md#6-words-that-a-store-wants-to-see-inside-the-app). Every screen uses `useRealRoom` | `stage/ar/entrance.ts`, `stage/ar/useRealRoom.ts`, played by `e2e/room.spec.ts` | A |
 | G12 | No eclipse pause | [Safety concept, section 4](legal/SAFETY_CONCEPT.md#4-the-eclipses) | `packages/globe`, screen `globe` | 1 July 2027 |
 | G13 | *Done at the map:* the globe shows `attribution` whenever there is a map. Missing: the same in "Credits" | Show it there with its link | Screen `credits` | A |
 | G14 | No age signal, no answer when a parent takes the permission back in the store | One small plug-in, asked only where a law wants it | `apps/mobile`, `POST /v1/store/apple/notifications` | USA, Brazil |

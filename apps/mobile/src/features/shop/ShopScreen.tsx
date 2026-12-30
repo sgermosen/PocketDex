@@ -114,7 +114,7 @@ export function ShopScreen({ params }: { params: Screens['shop'] }) {
     stage.cue({ cue: 'clip', key: 'keeper', clip: 'happy' });
     if (lookOf(offer, content)) return setSuits(true);
     setBought(offer.id);
-    AccessibilityInfo.announceForAccessibility(t(open === 'garden' ? 'shop.line.inGarden' : 'shop.line.inBag'));
+    AccessibilityInfo.announceForAccessibility(t(shelf?.id === 'garden' ? 'shop.line.inGarden' : 'shop.line.inBag'));
   };
 
   const next = (offer: OfferDef, state: OfferState): React.ReactNode => {
@@ -177,7 +177,7 @@ export function ShopScreen({ params }: { params: Screens['shop'] }) {
       text={t(suits ? 'shop.nana.suitsYou' : `shop.nana.${shelf.id}`)}
     />
   );
-  const bigSize = low ? 92 : 132;
+  const bigSize = low ? 92 : 116;
 
   return (
     <OnStage

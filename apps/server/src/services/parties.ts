@@ -391,8 +391,7 @@ export class Parties implements Desk {
   private tired(table: Table): string[] {
     return table.seats
       .filter((s) => s.lostAt !== null && this.now - s.lostAt >= PATIENCE_MS)
-      .map((s) => s.member.playerId)
-      .filter((playerId) => !this.p.lines.of(playerId).length);
+      .map((s) => s.member.playerId);
   }
 
   private get now(): number {

@@ -129,4 +129,10 @@ to three friends for a photo), and everything that has to be asked before the ca
 - [ ] `docs/ARCHITECTURE.md` (AR replaces the stage) and G10 in `docs/COMPLIANCE.md` are up to date. A push with `[native]` builds both apps; real phones are T-005
 
 ## Where it stands
-Just started.
+- Step 1, one engine at a time: written (`director.ts` `engine` and `switchTo`, `clock.ts`, `Stage.tsx`), 16 tests green. The error boundary stands inside of `RealRoom.tsx`, around the camera
+- Step 2, one encounter for both pictures: written (`EncounterCast.tsx`). The Mist, the ribbon and the ring follow the friend now, because it walks over the carpet
+- Step 3, `entrance.ts`, `floor.ts`, `room.ts`: written, 33 tests green (`test/stage/room.test.ts`)
+- Step 4 and 5, `RealRoom.tsx`, `RoomScene.tsx`, `useRealRoom.ts`, `RoomSigns.tsx`: written, not yet seen in a browser
+- Step 6, one picture at a time and `forgetPicture()`: written. Step 7, `PretendRoom.tsx` and `__game.room(change)`: written
+- Step 8, words in both languages and `Question.link`: written. Step 9, gallery page `room` and `e2e/room.spec.ts`: written, not yet run
+- Next: `npm run e2e -- room`, look at `.shots/room`, then the three documents

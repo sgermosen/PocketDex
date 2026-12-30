@@ -131,6 +131,22 @@ test('a phone that may not feel steps offers another way', async ({ game }) => {
   expect((await game.state()).world).toMatchObject({ mode: 'stroll', sensors: 'ok' });
 });
 
+test('without real streets there is no live map, and steps count', async ({ game }) => {
+  await game.open({ age: 'adult' });
+  await game.do(async (g) => {
+    g.run({ type: 'flag', key: 'tip:map', value: 1 });
+    g.offline(true);
+    await g.place().catch(() => undefined);
+    g.run({ type: 'outing.start', together: false });
+    await g.move('gps');
+  });
+  await expect(game.text(/We have no streets here on our map yet/)).toBeVisible();
+  await game.picture('no-streets', { also: ['small'] });
+  await game.tap('Count steps');
+  await expect(game.text(/We have no streets here/)).toBeHidden();
+  expect((await game.state()).world).toMatchObject({ mode: 'steps', sensors: 'ok' });
+});
+
 test('waits for somebody who is riding, and names the source of the map', async ({ game }) => {
   await game.open({ age: 'adult' });
   await game.do(async (g) => {
