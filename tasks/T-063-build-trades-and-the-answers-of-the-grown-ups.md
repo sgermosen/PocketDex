@@ -73,22 +73,22 @@ sees who asks for what and with whom, and says yes or no. Both are the two sides
 
 ## Done when
 - [ ] Two phones trade from the first touch to the arrival, and every light was seen on both.
-- [ ] A test proves that a favourite, a team member, the buddy, the first friend and a friend from guest times can never be chosen.
-- [ ] *Not this time* can be reached in every state before `done`.
+- [x] A test proves that a favourite, a team member, the buddy, the first friend and a friend from guest times can never be chosen.
+- [x] *Not this time* can be reached in every state before `done`.
 - [ ] All states were looked at in both languages; `npm run check` is green.
 
 ## Where it stands
-2026-12-30, 05:15 UTC (lane "friends", after T-062).
+2026-12-30, 05:55 UTC (lane "friends", after T-062).
 
 **Works:** both screens are registered. `trades.ts` and `questions.ts` hold what can be right or wrong, without React, and are tested (23 tests). `use-trades.ts` loads the list, looks every five seconds while a table is open, and makes the four calls.
 `TradesScreen` chooses between the list, a new table (`BeginTrade`), one table (`TradeTable`) and the own friends (`ChooseFriend`). `TwoHands`, `hand-art.ts` and `table.ts` draw the felt with both hands. `ApprovalsScreen` shows one `Question` after the other. In
-core: `confirm` takes `{ getUid }`, `BALANCE.limits.tradesOpen` and `tradeDays`, `tradesWith()` (agreed with T-081, which has not written its server yet).
-**Looked at**, in both languages, on a small phone, a phone and a tablet, with answers that a scratch test makes up: every state of the table from the first hand to the hop, the list, whom, which one, the rules, guests, no connection, and the questions. What was
-wrong is repaired, and that round is being looked at again.
+core: `confirm` takes `{ getUid }`, `BALANCE.limits.tradesOpen` and `tradeDays`, `tradesWith()` (agreed with T-081).
+**Looked at** twice, in both languages, on a small phone, a phone and a tablet, with answers that a scratch test makes up: every state of the table from the first hand to the hop, the list, whom, which one, the rules, guests, no connection, and the questions. `befriendOnServer`
+(`e2e/support/family.ts`) works: somebody whom the server knows as well can be chosen on both phones.
 
-**Missing:** the real play. `e2e/trades.spec.ts` is written: its four tests with two phones run by themselves as soon as `apps/server/src/routes/trades.ts` exists, the fifth needs no server for trades. `befriendOnServer` (`e2e/support/family.ts`) was never played.
+**Missing:** the real play. `e2e/trades.spec.ts` is written: its four tests with two phones run by themselves as soon as `apps/server/src/routes/trades.ts` exists (T-081 writes it right now), the fifth needs no server for trades.
 
-**Next step:** the second look (`e2e/zz-friends-trades.spec.ts`, a scratch test that is deleted at the end), then `npm run e2e -- trades` when T-081 is there.
+**Next step:** `npm run e2e -- trades` when T-081 works, then correct the line about trades in `docs/legal/STORE_FORMS.md`. `e2e/zz-friends-trades.spec.ts` is a scratch test and is deleted at the end.
 
 **Decisions**
 - The table is a diagonal: the other one's Brumigo above on a hand from the right, the own one below on a hand from the left, each with its words on the free side. Both stay equally large, also on a small phone, where two side by side would become stamps. On a low
@@ -100,4 +100,6 @@ wrong is repaired, and that round is being looked at again.
 - Every success is laid into the list at once. After an unclear answer the list is asked for first, and only then the page says what happened: nobody nods twice because of a bad connection.
 - Somebody whom this phone cannot draw yet (a newer version of the game) can be looked at, but nobody can nod to it, and no grown-up can say yes to it.
 - `BeginTrade` opens by itself when there is no table at all: an empty list with one button would be a page about nothing.
+- *Not this time* and the big step are always equally high, also when only one of them needs two lines. On a small phone the day until which a table stays is left out while the player has something to do: the hands need the room.
+- Names of two words stay together in the heading of a question, where the page is wide enough: "with Whistling / Tortoise" reads like two people.
 - A question stays in its place until the page is left, answered or not, also when the server has forgotten it meanwhile: otherwise another card slides under a finger that is on its way.

@@ -380,6 +380,26 @@ describe('the repair job', () => {
     await world.db.query('DELETE FROM orders WHERE id = ANY($1::UUID[])', [[unreadable.id, sealed.id]]);
   });
 
+  it('finds the order that it can deliver among many that it never can', async () => {
+    const damaged = await buyer(world);
+    const lost = await undelivered(damaged, outfit(world));
+    // nobody can read this player any more, and 150 others wait for the same player
+    await world.db.query("UPDATE players SET guard = 'null' WHERE id = $1", [damaged.id]);
+    await world.db.query(
+      `INSERT INTO orders (id, player_id, offer_id, offer, price_cents, provider, status, transaction_id, created_at, paid_at)
+       SELECT gen_random_uuid(), player_id, offer_id, offer, price_cents, provider, status, 'broken-' || n, created_at, paid_at
+       FROM orders, generate_series(1, 150) AS n WHERE id = $1`,
+      [lost.id],
+    );
+    const good = await undelivered(await buyer(world), outfit(world));
+    await good.mend();
+    // every run takes a hundred by chance. Thirty that all miss this one are rarer than a broken computer
+    for (let run = 0; run < 30 && (await statusOf(good.id)) !== 'granted'; run++)
+      await expect(world.services.settlement.repair()).rejects.toThrow('Paid but not delivered: ');
+    expect(await statusOf(good.id)).toBe('granted');
+    await world.db.query('DELETE FROM orders WHERE player_id = $1', [damaged.id]);
+  });
+
   it('finds the delivery that it can report among many that it never can', async () => {
     const { finish } = world.store;
     world.store.finish = notReported;
@@ -396,7 +416,6 @@ describe('the repair job', () => {
     await world.settled();
     world.store.finish = finish;
     world.clock.advance(3 * MINUTE);
-    // every run takes a hundred by chance. Thirty that all miss this one are rarer than a broken computer
     for (let run = 0; run < 30 && !world.store.finished.includes(receipt.purchaseToken); run++)
       await world.services.settlement.repair();
     expect(world.store.finished).toContain(receipt.purchaseToken);

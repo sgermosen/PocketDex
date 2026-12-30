@@ -102,7 +102,7 @@ export function ChooseFriend({ name, face, away, onShow, onBack }: ChooseFriendP
         renderItem={({ item }) => (
           <Choice creature={item} chosen={item.uid === chosen} width={place} onPress={() => setUid(item.uid)} />
         )}
-        columnWrapperStyle={styles.row}
+        columnWrapperStyle={[styles.row, free.length < across && styles.few]}
         ListHeaderComponent={
           <View style={styles.stay}>
             <Icon name="heart" size={26} />
@@ -180,6 +180,7 @@ function Choice({ creature, chosen, width, onPress }: ChoiceProps) {
 
 const styles = StyleSheet.create({
   row: { gap: GAP },
+  few: { justifyContent: 'center' },
   stay: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small, paddingBottom: SPACE.small },
   words: { flexShrink: 1 },
   choice: { alignItems: 'center', gap: 2, paddingTop: SPACE.small },

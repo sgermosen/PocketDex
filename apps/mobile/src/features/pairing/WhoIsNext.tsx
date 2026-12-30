@@ -22,7 +22,7 @@ interface WhoIsNextProps {
 /** The answers to one question: every child of this family, a new one, or another grown-up. */
 export function WhoIsNext({ family, without, onChosen, onAdd }: WhoIsNextProps) {
   const t = useText();
-  const { high } = useRoomFor();
+  const { high, crowded } = useRoomFor();
   const known = useLoaded(phones, 'family');
   const paused = useSession((s) => s.problem === 'suspended');
   const chairs = freeChairs(family);
@@ -81,7 +81,8 @@ export function WhoIsNext({ family, without, onChosen, onAdd }: WhoIsNextProps) 
                   picture={<KeeperMedallion avatar={child.avatar} size={high ? 72 : 56} label={name} />}
                   title={name}
                   text={phonesText(child)}
-                  end={<Icon name="sign-code" size={30} color={colours.navy} />}
+                  // below large letters it would lie in the corner like something that somebody has lost
+                  end={crowded ? null : <Icon name="sign-code" size={30} color={colours.navy} />}
                   onPress={() => onChosen(child)}
                   testID="pairing-child"
                 />

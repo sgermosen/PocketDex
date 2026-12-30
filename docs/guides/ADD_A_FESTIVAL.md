@@ -18,12 +18,28 @@ A festival is a yearly window with four creatures that only come then and a path
 2. Set `window: { start: 'MM-DD', end: 'MM-DD' }` for every year, or `{ from, to }` with full dates for a single time.
 3. Add it to `festivalModules` in [`festivals/index.ts`](../../packages/content/src/festivals/index.ts).
 4. Four toy recipes in `looks/creatures/`, see [ADD_A_CREATURE](ADD_A_CREATURE.md).
-5. Play it with twenty model families who are new on its first day: `npm run simulate -- --festival=<id>`. It takes seconds, says in which outing each quest is done, and
+5. Print its poster, see [below](#the-poster).
+6. Play it with twenty model families who are new on its first day: `npm run simulate -- --festival=<id>`. It takes seconds, says in which outing each quest is done, and
    is red when the whole path needs more than three walks.
-6. Look at it at any date: with the button of the festival in the test tab of `npm run dev` (left edge).
-7. `npm run simulate` is the judge. It plays every yearly festival, because its families begin on different days of the year.
+7. Look at it at any date: with the button of the festival in the test tab of `npm run dev` (left edge).
+8. `npm run simulate` is the judge. It plays every yearly festival, because its families begin on different days of the year.
+
+## The poster
+
+The app hangs up a poster that was printed for exactly this festival. A child of five has to point at it from the other side of the room and say what it is about. The picture is data like an icon, drawn in
+`apps/mobile/src/features/festival/prints/<id>.ts`; reference: [`ice-pop-parade.ts`](../../apps/mobile/src/features/festival/prints/ice-pop-parade.ts).
+
+- **One large thing in the middle, one small story around it.** The sheet is 320 points wide and 270 high; the lowest 30 lie under the ribbon with the tagline.
+- **Few inks:** flat colours a hair beside a dark line (`press.ts` does it), rays, screen dots, short cuts of the gouge. No gradients. `inks.key` is the ink of the line, the name and the ribbon: at least 7 : 1 on the paper.
+- **It lives a little:** parts that move are `layers` with a `life` of their own (sway, flicker, bob, hop, turn, twinkle, stream, pass). The rest stands still, and in calm mode everything does.
+- **People** come from `people.ts`: every colour of skin and hair, every age, and nobody is only watching.
+- Two small ornaments for the edge in `prints/edge.ts`, and one line in `prints/index.ts`. `festival-print.test.ts` is red until both are there.
+- The name is set in wooden letters by itself (`type/headline.ts`). A letter that was never cut comes from `node tools/letters.mjs`; without it the name is written like any other title.
+
+`npm run e2e -- festival -g "all twelve"` puts a picture of every poster into `.shots/festival`. Look at them in both languages.
 
 ## Without a release
 
 Operators can also create a festival in the admin console (*Live → Festivals*) with creatures that are already in the app. It is stored as live configuration, needs a
-second person's approval and reaches the phones within minutes.
+second person's approval and reaches the phones within minutes. Its poster gets a general print: the icon of the festival in front of rays, in its
+own colours.

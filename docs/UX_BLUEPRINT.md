@@ -125,7 +125,8 @@ and half a ribbon are still there.
   One big step, and beside it *Not this time*: as large, always there, without a reason. A nod asks once more and tells the whole truth: the name stays behind, and the page in the album stays here.
 - `friends`: the own card with a code of eight characters that another phone can look at, picture of who asks, waiting for the grown-ups (a small teacup at the face). No search, no list of strangers. A grown-up sees the
   friends of every child here and can end each of them.
-- `festival`: a poster with its little story, a path of five tasks, its four creatures, the dates and *"Comes back every year"*.
+- `festival`: a poster on the wall, printed for exactly this festival, with its little story, the dates and a large stamp *"Comes back every year"*. Below a path of five tasks, all of them open from the first day, one card for the one
+  that was touched, and a gate in which somebody waits as a shadow. It opens after the last present. Then its other creatures. It unrolls once in every year. Between two festivals the poster of the next one hangs there, and nothing is asked.
 - `quests`: three that wait, one for two, the button card with its three stitches, the family one. A small arrow swaps one that does not fit. Done ones ring like a small bell. No clock and no word like "today".
 
 ## 11. Grown-ups · `parents` and everything behind it

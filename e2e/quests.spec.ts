@@ -237,6 +237,24 @@ test('a note on the walk leads to the board, and the card that rings can be touc
   await expect(game.page.getByLabel('The Long Way Home. Done.')).toBeVisible();
 });
 
+test('during a festival the board leads to its poster', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await game.do((g) => g.festival('home-lights'));
+  await game.tap(/^Quests/);
+  await game.at('quests');
+  // the globe below has the same button at its side
+  const row = game.page.getByTestId('screen-quests').getByTestId('festival');
+  await expect(row).toHaveText('Festival of Home Lights');
+  await row.scrollIntoViewIfNeeded();
+  await game.picture('festival', { also: ['small'] });
+  await row.click();
+  await game.at('festival');
+  await expect(game.page.getByRole('heading', { name: 'Festival of Home Lights' })).toBeVisible();
+  // and the way back is the board again
+  await game.page.getByTestId('screen-festival').getByTestId('back').click();
+  await game.at('quests');
+});
+
 test('two presents lie side by side on every phone', async ({ game }) => {
   await game.open({ age: 'kid' });
   await putUp(game, [
