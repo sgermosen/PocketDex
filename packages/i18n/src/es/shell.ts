@@ -29,7 +29,7 @@ export const shell = {
     text: 'Está en la tienda de aplicaciones. Puedes seguir jugando: todo lo que encuentras se guarda en este teléfono.',
     show: 'Muéstraselo a tu adulto.',
     goOn: 'Seguir jugando',
-    store: 'A la tienda de aplicaciones',
+    store: 'Ir a la tienda',
   },
   scan: {
     why: 'Para leer el código, este teléfono usa la cámara. No guarda ninguna imagen, y ninguna sale del teléfono.',

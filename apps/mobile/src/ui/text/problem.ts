@@ -42,6 +42,9 @@ export function problemText(t: Translator, error: unknown): string {
   return t(key, { time: wait(t, retryAfter), email: brand.supportEmail });
 }
 
+/** Not when this app is too old for our server: that takes a grown-up, a store and some minutes, and a button that never helps is worse than none. */
+export const helpsToTryAgain = (error: unknown): boolean => read(error).code !== 'outdated';
+
 interface Refusal {
   code: string;
   status?: number;

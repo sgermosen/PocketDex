@@ -104,7 +104,7 @@ export type { LiveProps } from './text/Live.tsx';
 export { Live } from './text/Live.tsx';
 export { boxesIn } from './text/legal.ts';
 export { tellListener } from './text/live.ts';
-export { problemText } from './text/problem.ts';
+export { helpsToTryAgain, problemText } from './text/problem.ts';
 export { SpokenTitle } from './text/SpokenTitle.tsx';
 export { inSentences, toSay } from './text/sentences.ts';
 export { useSaid } from './text/useSaid.ts';

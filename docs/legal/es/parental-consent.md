@@ -24,8 +24,8 @@ sobre tu hijo o hija, y puede seguir jugando en el teléfono.
 *Solo para quien recibió una invitación:* Alguien te invitó a una familia que ya existe. Sus adultos ven y cambian todo sobre los menores que hay en ella, también sobre un
 menor que añadas tú. ¿No los conoces? Entonces no uses el enlace.
 
-- **Qué nos gustaría guardar:** un nombre inventado, una figura, el grupo de edad, el idioma, un código de amistad, la partida, los metros caminados, los minutos de juego y
-  cuántas veces conversaron. Un número al azar para el teléfono de tu hijo o hija. Regalos e intercambios dentro de tu familia. Amistades de fuera solo si dices que sí a
+- **Qué nos gustaría guardar:** un nombre inventado, una figura, el grupo de edad, el idioma, un código de amistad, la partida, los paseos, los metros caminados, los minutos
+  de juego y cuántas veces conversaron. Un número al azar para el teléfono de tu hijo o hija. Regalos e intercambios dentro de tu familia. Amistades de fuera solo si dices que sí a
   cada una.
 - **Para qué:** para que el juego funcione, para que sea seguro y para contar cómo juegan todas las familias juntas. Para nada más.
 - **Quién lo recibe:** nadie, salvo las empresas que hacen funcionar nuestro servidor y envían nuestros correos por encargo nuestro.
@@ -51,7 +51,7 @@ También puede jugar sin este paso. Entonces la partida vive solo en el teléfon
 |---|---|
 | un nombre inventado, una figura, el grupo de edad, el idioma, un código de amistad | el nombre real, el cumpleaños |
 | la partida y tus reglas | fotos, sonidos, contactos |
-| los metros caminados, los minutos de juego y cuántas veces conversaron | dónde está |
+| los paseos, los metros caminados, los minutos de juego y cuántas veces conversaron | dónde está |
 | regalos e intercambios dentro de tu familia | mensajes escritos: no hay chat |
 | un número al azar para el teléfono de {nickname} | el número de teléfono, un número de publicidad |
 

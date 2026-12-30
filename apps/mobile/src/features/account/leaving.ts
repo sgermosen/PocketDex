@@ -14,10 +14,12 @@ export async function signOut(): Promise<void> {
     .getState()
     .syncNow()
     .catch(() => undefined);
-  const safe = useGame.getState().sync === 'synced';
+  const { sync } = useGame.getState();
+  const safe = sync === 'synced';
+  const unsent = sync === 'outdated' ? 'parents.version.unsent' : 'account.out.unsent';
   const yes = await ask({
     title: t(kid ? 'account.kid.ask' : 'account.out.ask'),
-    text: safe ? t(kid ? 'account.kid.askText' : 'account.out.text') : t('account.out.unsent'),
+    text: safe ? t(kid ? 'account.kid.askText' : 'account.out.text') : t(unsent),
     icon: safe ? 'sign-leave' : 'sign-cloud',
     yes: { label: t('account.out.yes'), icon: 'sign-leave', ...(safe ? {} : { kind: 'danger' }) },
     no: true,

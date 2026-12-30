@@ -84,6 +84,8 @@ test('the campfire tells the day, and its biggest button is Home', async ({ game
     g.nav.push('campfire');
   });
   await expect(game.text('Our steps')).toBeVisible();
+  // without the 3D picture they sit around a painted fire
+  await expect(game.page.getByTestId('painted-fire').getByLabel('Dozibel', { exact: true })).toBeVisible();
   await game.page.waitForTimeout(1_500);
   await game.picture('campfire-steps', { also: ['small', 'tablet'] });
   await homeIsTheBiggest(game);
@@ -92,6 +94,7 @@ test('the campfire tells the day, and its biggest button is Home', async ({ game
   await game.picture('campfire-friends');
   await homeIsTheBiggest(game);
   await game.tap('Next');
+  await expect(game.text('Tell each other')).toBeVisible();
   await game.picture('campfire-talk', { also: ['small'] });
   await homeIsTheBiggest(game);
   await game.tap('We talked about it');
@@ -149,6 +152,9 @@ test('a small walk without anybody is fine too', async ({ game }) => {
   await game.tap('Next');
   await expect(game.text(/Nobody peeked out/)).toBeVisible();
   await game.picture('campfire-nobody');
+  await game.tap('Next');
+  // whoever has walked alone has nobody here to tell it to
+  await expect(game.text('To tell at home')).toBeVisible();
 });
 
 test('at the door a grown-up hears when the sun goes down before everybody is home', async ({ game }) => {

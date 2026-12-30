@@ -97,24 +97,15 @@ export async function afterAllNotes(game: Game): Promise<void> {
   while (await another());
 }
 
-/** What a family would miss, or would be happy to get twice. */
+/**
+ * Everything that a family would miss, or would be happy to get twice: the whole player, also what somebody adds to it tomorrow. Only what runs on by
+ * itself is left out.
+ */
 export async function belongings(game: Game) {
-  const { wallet, light, bag, xp, level, album, creatures, buddy, quests, walkGoal, personal, trails, trail, ...rest } =
-    await playerOf(game);
-  const { outing, encounter, stats, wardrobe, flags, profile } = rest;
-  return {
-    ...{ wallet, light: light.current, bag, xp, level, album, creatures, buddy, quests, walkGoal, trails, trail },
-    ...{ encounter, stats, wardrobe, flags, profile },
-    visitors: personal.map(({ id, speciesId }) => `${id} ${speciesId}`),
-    walk: outing && {
-      metres: outing.meters,
-      together: outing.together,
-      purified: outing.purified,
-      wells: outing.wells,
-      sunset: outing.sunset,
-      extended: outing.extended,
-    },
-  };
+  const { updatedAt, rng, seq, light, day, outing, ...owned } = await playerOf(game);
+  const { activeMs, ...today } = day;
+  const walk = outing && { ...outing, activeMs: 0, seenAt: 0, aheadBy: 0 };
+  return { ...owned, light: light.current, today, walk };
 }
 
 // ------------------------------------------------------------------------------------------------ the attic

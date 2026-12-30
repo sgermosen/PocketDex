@@ -9,7 +9,7 @@ import { useGame, useSession } from '../../state/index.ts';
 import { createLoaded } from '../../state/loaded.ts';
 import { peopleOf, useFriends } from '../../state/people.ts';
 import { useLoaded } from '../../state/use-loaded.ts';
-import { EmptyState, Loading, Page, problemText, useText } from '../../ui/index.ts';
+import { EmptyState, helpsToTryAgain, Loading, Page, problemText, useText } from '../../ui/index.ts';
 import { GiveGift } from './GiveGift.tsx';
 import { GuestLetter } from './GuestLetter.tsx';
 import { lyingThere } from './gifts.ts';
@@ -102,7 +102,9 @@ function Post({ me, to }: { me: string; to: string | undefined }) {
           large
           icon="postman"
           title={problemText(t, error)}
-          action={{ label: t('common.button.tryAgain'), icon: 'sign-again', onPress: again }}
+          {...(helpsToTryAgain(error)
+            ? { action: { label: t('common.button.tryAgain'), icon: 'sign-again', onPress: again } }
+            : {})}
         />
       ) : (
         <Loading />

@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { Button } from '../controls/Button.tsx';
 import { Icon } from '../icons/Icon.tsx';
-import { problemText } from '../text/problem.ts';
+import { helpsToTryAgain, problemText } from '../text/problem.ts';
 import { useSaid } from '../text/useSaid.ts';
 import { useText } from '../text/useText.ts';
 import { Words } from '../text/Words.tsx';
@@ -20,13 +20,15 @@ export function Trouble({ error, again }: { error: unknown; again(): void }) {
       <Words kind="strong" accessibilityLiveRegion="polite" style={styles.words}>
         {text}
       </Words>
-      <Button
-        label={t('common.button.tryAgain')}
-        icon="sign-again"
-        kind="secondary"
-        onPress={again}
-        style={styles.again}
-      />
+      {helpsToTryAgain(error) ? (
+        <Button
+          label={t('common.button.tryAgain')}
+          icon="sign-again"
+          kind="secondary"
+          onPress={again}
+          style={styles.again}
+        />
+      ) : null}
     </Card>
   );
 }

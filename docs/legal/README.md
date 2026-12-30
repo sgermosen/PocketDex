@@ -95,6 +95,7 @@ start without them ([DEPLOYMENT, 6.4](../DEPLOYMENT.md#64-the-web-pages-that-bot
 | Years of the proof of a yes (question L17). With 0 no proof is written, and the sentences about it go | `PROOF_YEARS` in `apps/server/src/services/consent-proofs.ts` | Privacy notice, section 2 · Delete your account. The page behind the link and the last letter take it from the code |
 | Days until an unconfirmed address is forgotten | `UNCONFIRMED_DAYS` in `apps/server/src/services/farewell.ts` | Consent, text 1 · Privacy notice, section 2 |
 | Days until the hour of what happened is forgotten | `BALANCE.limits.exactTimesDays` in `packages/core/src/balance.ts` | Privacy notice, section 2 |
+| Families who have to be out on a day, so that its sums may stay for ever; and the days after which it goes otherwise | `BALANCE.limits.smallGroup`, and `REPORT_DAYS` in `apps/server/src/jobs/cleaning.ts` | Privacy notice, section 2 |
 
 ## 5. How we write
 

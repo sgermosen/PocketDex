@@ -24,8 +24,8 @@ your child, and your child can still play on the phone.
 *Only for somebody who was invited:* Somebody invited you into a family that is already here. Its grown-ups see and change everything about the children in it, also about a
 child that you add. You do not know them? Then do not use the link.
 
-- **What we would like to store:** an invented name, a figure, the age group, the language, a friend code, the saved game, metres walked, minutes played and how often you
-  talked together. A random number for the phone of your child. Gifts and trades inside your family. Friends outside your family only if you say yes to each one.
+- **What we would like to store:** an invented name, a figure, the age group, the language, a friend code, the saved game, walks, metres walked, minutes played and how
+  often you talked together. A random number for the phone of your child. Gifts and trades inside your family. Friends outside your family only if you say yes to each one.
 - **What for:** to run the game, to keep it safe and to count how all families together play. For nothing else.
 - **Who gets it:** nobody, except the companies that run our server and send our emails for us.
 - **Never:** the real name, the birthday, photos, contacts, or where your child is.
@@ -50,7 +50,7 @@ Your child can also play without this step. Then the game lives only on the phon
 |---|---|
 | an invented name, a figure, the age group, the language, a friend code | the real name, the birthday |
 | the saved game and your rules | photos, sounds, contacts |
-| metres walked, minutes played and how often you talked together | where your child is |
+| walks, metres walked, minutes played and how often you talked together | where your child is |
 | gifts and trades inside your family | written messages: there is no chat |
 | a random number for the phone of {nickname} | the phone number, an advertising number |
 

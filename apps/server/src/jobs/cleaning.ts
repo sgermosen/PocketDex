@@ -72,15 +72,15 @@ export async function removeOld({ db, clock }: Base): Promise<string> {
   const proofs = await forgetOldProofs(db, now);
   const small = await forgetSmallGroups(db, addDays(today, -REPORT_DAYS));
   const hours = await forgetHours(db, now);
-  return `${days} days, ${signals} signals, ${seeds} seeds, ${devices} devices, ${contacts}, ${grants} large gifts that waited, ${team.lines} lines of the audit log, ${team.people} former colleagues and ${proofs} proofs of a yes removed, ${small}, ${hours} bookings without their hour`;
+  return `${days} days, ${signals} signals, ${seeds} seeds, ${devices} devices, ${contacts}, ${grants} large gifts that waited, ${team.lines} lines of the audit log, ${team.people} former colleagues, ${proofs} proofs of a yes and what a few families did on ${small.days} days and in ${small.weeks} weeks removed, ${hours} bookings without their hour`;
 }
 
 /**
- * The sums of a day stay for ever, because nobody is in them. When only a few families were out, somebody may know who that
- * was, and services/numbers.ts never shows what they did. So it goes as soon as jobs/metrics.ts asks for such a day no more.
- * How many they were stays, and what was paid.
+ * The sums stay for ever, because nobody is in them. When only a few families were out on a day, somebody may know who that
+ * was, and services/numbers.ts never shows what they did. So it goes as soon as jobs/metrics.ts does not count that day any
+ * more: how many they were stays, and what was paid. In the same way the weeks of a few families who began together.
  */
-async function forgetSmallGroups(db: Base['db'], before: string): Promise<string> {
+async function forgetSmallGroups(db: Base['db'], before: string): Promise<{ days: number; weeks: number }> {
   const which = [before, BALANCE.limits.smallGroup];
   const { count: days } = await db.query(
     `UPDATE metrics_days SET together_families = 0, meters = 0, active_ms = 0, ended = 0, campfires = 0, together = 0,
@@ -90,10 +90,10 @@ async function forgetSmallGroups(db: Base['db'], before: string): Promise<string
     which,
   );
   const { count: weeks } = await db.query(
-    'UPDATE metrics_weeks SET meters = 0 WHERE began + 7 * week - 7 < $1 AND walked < $2 AND meters > 0',
+    'DELETE FROM metrics_weeks WHERE began + 7 * week - 7 < $1 AND families < $2',
     which,
   );
-  return `${days} days and ${weeks} weeks of a few families`;
+  return { days, weeks };
 }
 
 /**

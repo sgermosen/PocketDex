@@ -15,6 +15,7 @@ import {
   colours,
   feel,
   glide,
+  helpsToTryAgain,
   Icon,
   KeeperMedallion,
   Loading,
@@ -75,7 +76,9 @@ export function CodePage({ guest, back }: CodePageProps) {
       {failed ? (
         <>
           <Note icon="sign-info" text={problemText(t, now.error)} important />
-          <Button label={t('common.button.tryAgain')} icon="sign-again" onPress={again} testID="pairing-again" />
+          {helpsToTryAgain(now.error) ? (
+            <Button label={t('common.button.tryAgain')} icon="sign-again" onPress={again} testID="pairing-again" />
+          ) : null}
         </>
       ) : now.at === 'over' ? (
         <Asleep text={name ? t('pairing.code.overText') : t('pairing.password.again')} onAgain={again} />

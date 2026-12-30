@@ -42,8 +42,8 @@ export function InTheStore({ version }: { version: string }) {
     <Rows>
       <Row
         icon="sign-download"
-        title={t('parents.version.inTheStore', { version })}
-        text={t('parents.version.fine')}
+        title={t('parents.version.newer')}
+        text={t('parents.version.newerText', { version })}
         onPress={toTheStore() ?? undefined}
         testID="newer-row"
       />

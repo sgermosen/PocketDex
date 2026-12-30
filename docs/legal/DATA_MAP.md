@@ -152,7 +152,7 @@ The rules below are the promise of the notice.
 
 | Data | Kept | Sees |
 |---|---|---|
-| Numbers of all players together per day (`metrics_days`), and of all families together that began in the same week, for the twelve weeks after it (`metrics_weeks`). Families are never compared. What was done on a day is shown only when at least five families were out on it; the table itself has the other days as well | For ever | Every role in the console |
+| Numbers of all players together per day (`metrics_days`), and of all families together that began in the same week, for the twelve weeks after it (`metrics_weeks`). Families are never compared. What was done on a day is shown only when at least five families were out on it; the table itself has the other days as well | For ever. Of a day on which fewer than five families were out, what they did goes after 90 days (`forgetSmallGroups` in `jobs/cleaning.ts`): how many they were stays, and what was paid. So do the weeks of fewer than five families who began together | Every role in the console |
 | Public places where nobody waits, because it is dangerous there or an animal has young (`quiet_places`): the point on the map, how far around it, why, until which day. Never the place of a family, and nowhere stands who has told us | Until somebody of our team takes the line out. After its last day it does nothing | Our team, with `game quiet` |
 | What the server does by itself (`jobs`: when it ran last, how it ended, numbers), every version of the live settings (`live_config`), which changes this database has had (`schema_migrations`) | For ever | Our team |
 | Encrypted backups of all tables | 14 days | Only who has the key |

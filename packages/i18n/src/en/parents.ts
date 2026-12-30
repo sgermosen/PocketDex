@@ -20,16 +20,22 @@ export const parents = {
   },
   /** The app on this phone and the one in the store. Never "you must": this one goes on, and nothing gets lost. */
   version: {
+    /** One quiet row at the end of the page, as long as nothing is wrong with the one on this phone. */
+    newer: 'A newer version',
+    newerText: '{version} is in the app store. This one works as well.',
+    /** A card, when our server does not understand the one on this phone any more. */
     inTheStore: 'Version {version} is in the app store',
-    /** Below it, as long as nothing is wrong with the one on this phone. */
-    fine: 'The one on this phone works as well.',
-    /** Below it, when our server does not understand the one on this phone any more. */
     tooOld:
       'The one on this phone does not reach the family account any more. You can go on playing: everything is kept here and moves into the new one.',
     /** Somebody of the family plays with a newer one already, and we do not know yet that it is in the store of this phone. */
     needed: 'This phone needs a newer Mirabrilla',
     neededText:
       'Perhaps it is not in the app store yet. You can go on playing: everything is kept here and moves into the new one.',
+    /** Below "needed", when somebody has just signed in here. Their game waits in the account. */
+    signedIn: 'What is in the account comes here with it. Until then you can play on this phone as before.',
+    /** The question before signing out: what waits on this phone cannot reach the account. */
+    unsent:
+      'What was found here lately is not in the account yet. It gets there with the newer Mirabrilla, and would be lost if you sign out now.',
     /** In the report, instead of the numbers. */
     noNumbers: 'The numbers come with the newer Mirabrilla.',
   },

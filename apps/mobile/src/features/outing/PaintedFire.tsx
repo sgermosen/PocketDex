@@ -46,8 +46,9 @@ export function PaintedFire({ keeper, friends }: { keeper: AvatarLook; friends: 
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         style={StyleSheet.absoluteFill}
       >
-        <Ellipse cx={WIDTH / 2} cy={FOOT + 36} rx={WIDTH / 2} ry={56} fill={shadow(realm.ground, 0.16)} />
-        <Ellipse cx={WIDTH / 2} cy={FOOT + 32} rx={WIDTH / 2} ry={56} fill={realm.ground} />
+        {/* a small island: nobody sits in the sky */}
+        <Ellipse cx={WIDTH / 2} cy={FOOT + 39} rx={WIDTH / 2 - 3} ry={56} fill={shadow(realm.ground, 0.3)} />
+        <Ellipse cx={WIDTH / 2} cy={FOOT + 30} rx={WIDTH / 2} ry={56} fill={realm.ground} />
         <Ellipse cx={WIDTH / 2} cy={FOOT + 14} rx={118} ry={34} fill="#ffd88a" opacity={0.45} />
       </Svg>
       <View style={[styles.fire, { left: ((WIDTH - FIRE) / 2) * scale }]}>

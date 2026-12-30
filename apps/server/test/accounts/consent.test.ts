@@ -5,6 +5,7 @@ import { BALANCE } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { projectRoot } from '../../src/config.ts';
+import { REPORT_DAYS } from '../../src/jobs/cleaning.ts';
 import { PROOF_YEARS } from '../../src/services/consent-proofs.ts';
 import { CONSENT_VERSIONS } from '../../src/services/consent-versions.ts';
 import { UNCONFIRMED_DAYS } from '../../src/services/farewell.ts';
@@ -44,6 +45,11 @@ describe.each(['en', 'es'])('the consent texts in %s', (language) => {
       `(After|A los) ${BALANCE.limits.exactTimesDays} (days we keep only the day|días guardamos solo el día)`,
     );
     expect(text('privacy-notice.md')).toMatch(days);
+  });
+
+  it('name how many families have to be out, so that what they did may stay in the sums', () => {
+    const few = `(fewer than|menos de) ${BALANCE.limits.smallGroup} (families|familias)`;
+    expect(text('privacy-notice.md')).toMatch(new RegExp(`${few}[^|]+: (after|a los) ${REPORT_DAYS} (days|días)`));
   });
 });
 

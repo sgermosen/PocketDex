@@ -7,7 +7,7 @@ import { useInk } from '../theme/theme.tsx';
 import type { Drawing, Mark } from './draw.ts';
 import { SIGN, SIGN_SHADE } from './draw.ts';
 import type { IconName } from './names.ts';
-import { DRAWINGS } from './names.ts';
+import { DRAWINGS, iconOr } from './names.ts';
 
 /** The second tone of a sign is the same ink, a little thinner, so it fits every surface. */
 const paint = (value: string | undefined, sign: string): string | undefined =>
@@ -94,7 +94,8 @@ export const Icon = memo(function Icon({ name, size = 32, color, label, style }:
   const ink = useInk();
   const scope = `i${useId().replace(/\W/g, '')}`;
   const sign = color ?? ink;
-  const { cuts, body } = useMemo(() => drawingToSvg(DRAWINGS[name], scope, sign), [name, scope, sign]);
+  // a newer server may send a picture message or a feeling that this version cannot draw yet
+  const { cuts, body } = useMemo(() => drawingToSvg(DRAWINGS[iconOr(name)], scope, sign), [name, scope, sign]);
   const picture = (
     <Svg
       width={size}

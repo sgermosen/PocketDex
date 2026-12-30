@@ -1,6 +1,6 @@
 import type { Creature, Outing, PlayerState, Species } from '@game/core';
 import { describe, expect, it } from 'vitest';
-import { guestsOf, metOn } from '../../src/features/outing/friends.ts';
+import { faceAt, guestsOf, MOST_SEATS, metOn, seatsFor } from '../../src/features/outing/friends.ts';
 
 const kinds = Array.from({ length: 12 }, (_, i) => `kind-${i}`);
 const content = { speciesById: new Map(kinds.map((id) => [id, { id, name: id } as Species])) };
@@ -57,4 +57,23 @@ describe('who sits at the fire', () => {
   it('are never more than places around the fire', () => {
     expect(guestsOf({ outing: walk(...kinds), creatures: {}, buddy: null, team: [] }, content)).toHaveLength(10);
   });
+});
+
+describe('places around the painted fire', () => {
+  const counts = Array.from({ length: MOST_SEATS }, (_, i) => i + 1);
+
+  it.each(counts)(
+    '%i: nobody sits on somebody else or in the fire, and the narrowest phone shows all of them',
+    (count) => {
+      const [seats, face] = [seatsFor(count), faceAt(count)];
+      expect(seats).toHaveLength(count);
+      for (const [i, one] of seats.entries()) {
+        expect(Math.abs(one.x) + face / 2).toBeLessThanOrEqual(160);
+        // the logs are 146 points wide, and end a hand below the foot of the fire
+        expect(Math.abs(one.x) - face / 2 > 73 || one.y - face / 2 > 10).toBe(true);
+        for (const other of seats.slice(i + 1))
+          expect(Math.hypot(one.x - other.x, one.y - other.y)).toBeGreaterThanOrEqual(face);
+      }
+    },
+  );
 });

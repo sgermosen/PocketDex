@@ -3,7 +3,7 @@ import { content } from '@game/content';
 import { largeLetters } from './support/evening.ts';
 import { complaints } from './support/friendly.ts';
 import type { Game } from './support/game.ts';
-import { expect, test } from './support/game.ts';
+import { expect, SIZES, test } from './support/game.ts';
 import { goToStage, makeFriends } from './support/journey.ts';
 import { listen } from './support/voice.ts';
 
@@ -506,8 +506,17 @@ test('large letters, a left hand and a voice', async ({ game }) => {
     // behind the bag, on the globe: no phone is as low as this, it only stands for one with larger letters
     fine: [/ in Asleep in OnStage.* is \d+ points (lower|further up) on a phone/],
   });
-  const pockets = (await game.page.getByTestId('chosen').boundingBox())!.y;
-  expect(pockets).toBeGreaterThan(200);
+  const roomForPockets = async (): Promise<number> => (await chosen(game).boundingBox())!.y;
+  expect(await roomForPockets()).toBeGreaterThan(200);
+  // and the longest words of all, on the smallest phone in its largest letters: more than the name of a pocket can be seen
+  await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
+  await game.page.setViewportSize(SIZES.small);
+  await largeLetters(game, 2);
+  await pick(game, 'memory-lantern');
+  await expect(game.page.getByTestId('why')).toContainText('Se puede desde casa.');
+  await game.settled();
+  await game.picture('largest-letters', { languages: ['es'] });
+  expect(await roomForPockets()).toBeGreaterThan(225);
 });
 
 test('five helpers are one row of badges, and a touch says what each of them does', async ({ game }) => {

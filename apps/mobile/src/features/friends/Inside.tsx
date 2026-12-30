@@ -72,7 +72,9 @@ export function Inside({ parcel: { emote, grants }, name }: { parcel: GiftInfo; 
   const letter = LETTER * Math.max(1, Math.min(fontScale, TYPE.display.grow));
   const { language, readAloud } = useTheme();
   const content = useGame((g) => g.content);
-  const word = t(`common.emote.${emote}`);
+  const message = `common.emote.${emote}` as const;
+  // a friend with a newer app may have sent one that this version does not know yet
+  const word = t.has(message) ? t(message) : t('common.reward.present');
   const treats = grants.map((grant: Grant) => rewardOf(grant, content, t));
   const into = treats.map(({ label }) => t('gifts.bag', { treat: label }));
   const spoken = inSentences([word, t('gifts.from', { name }), ...into]);

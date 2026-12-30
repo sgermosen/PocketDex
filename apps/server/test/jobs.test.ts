@@ -245,29 +245,28 @@ describe('cleaning up', () => {
       return rest;
     };
     // a week is over when nobody can bring anything any more for its first day
+    const gone = { began: addDays(today, -98), week: 2, families: few };
     const weeks = [
-      { began: addDays(today, -98), week: 2, walked: few },
-      { began: addDays(today, -98), week: 1, walked: few + 1 },
-      { began: addDays(today, -97), week: 2, walked: few },
-      { began: addDays(today, -98), week: 3, walked: few },
+      { began: addDays(today, -98), week: 3, families: few },
+      { began: addDays(today, -105), week: 2, families: few + 1 },
+      { began: addDays(today, -97), week: 2, families: few },
     ];
-    for (const { began, week, walked } of weeks)
+    for (const { began, week, families } of [gone, ...weeks])
       await world.db.query(
-        'INSERT INTO metrics_weeks (began, week, families, walked, meters, updated_at) VALUES ($1, $2, 20, $3, 700, 7)',
-        [began, week, walked],
+        'INSERT INTO metrics_weeks (began, week, families, walked, meters, updated_at) VALUES ($1, $2, $3, 1, 700, 7)',
+        [began, week, families],
       );
 
-    const said = await removeOld(base);
-    expect(said).toContain('1 days and 1 weeks of a few families');
+    expect(await removeOld(base)).toContain('what a few families did on 1 days and in 1 weeks removed');
     const whoWasThere = ['active_players', 'new_families', 'revenue_cents', 'updated_at'];
     expect(await kept(days.old)).toEqual(everything(few, (name) => whoWasThere.includes(name)));
     expect(await kept(days.full)).toEqual(everything(few + 1));
     expect(await kept(days.late)).toEqual(everything(few));
-    expect(await world.db.query('SELECT began, week, walked, meters FROM metrics_weeks')).toEqual(
-      expect.arrayContaining(weeks.map((one, i) => ({ ...one, meters: i === 0 ? 0 : 700 }))),
+    expect(await world.db.query('SELECT began, week, families FROM metrics_weeks ORDER BY week DESC, began')).toEqual(
+      weeks,
     );
     // a second night finds nothing to do
-    expect(await removeOld(base)).toContain('0 days and 0 weeks of a few families');
+    expect(await removeOld(base)).toContain('what a few families did on 0 days and in 0 weeks removed');
   });
 
   describe('forgets after 90 days at what hour something came in or went out', () => {

@@ -91,7 +91,10 @@ Small things that nobody owns, from 2026-12-30-a. Look at each of them in the ru
   if ('to' in said) setChosen((now) => (now === said.to ? null : now));
   // aroundOf({ near, wells, pos }, chosen, !full), and in around.ts: visitorFirst ? visitorOf(seen, pos) : null
   ```
+  **Repaired** by *charter* (17:05 UTC), a little further than this: a visitor who has to wait until tomorrow is no topic any more, not even when it stands closest or beside a well. Only the finger that touches it hears why, and four seconds later it is forgotten
 - Whoever is invited in the bag has a name and all its colours (`features/bag/Guests.tsx`). A second later it is a frosted *Somebody* among other frosted ones on the globe. A child of five looks for the one that it has just picked. Decide it together with whoever comes back from its trail
+  **Decided and built** by *charter* (17:08 UTC): the panel of the globe calls it by the name under which it was picked, with its face in the Mist. The bag goes on showing all colours: a ride can be bought, so everybody has to see exactly who comes (E1). Whoever comes back from its trail
+  was not seen without its Mist yet and is *There it is!*, as *family* has decided, and so is a visitor of the Memory Lantern, whom nobody has picked
 
 ## Where it stands
 **Not begun yet** (30 December, 05:15 UTC): it waits for the last fresh eyes on T-030, T-033, T-034, T-036 and T-028, because two people must not change these screens at the same time.
@@ -140,18 +143,29 @@ Test 2 (the grown-up alone, in Spanish) is green as well (17:06 UTC). On every s
 
 **hands** (30 December, begun 16:02 UTC). `e2e/support/whole-walk.ts` is there for everybody: the beats of the welcome, two thumbs or alone, `walkToSomebody`, `openAWell`, `collectAPresent`, `meet` with everything that can go another way (`guess: 'wrong'`,
 `charms: ['prickly']`, `ribbon: 'held'`, `talks`, `look` between the phases; it returns `slipped`), `untilSunset`, `toTheFire`, `tellTheDay`, and the checks of step 2 (`remember` before `game.open()`, `everythingIsTold`, `noCountdown`, `lookBack`). It finds
-everything by its mark, so it plays in Spanish as well. `e2e/whole-walk.spec.ts` with the tests 1, 3 and 4 was played once on GitHub (16:20 UTC) and all three were red: a well only gets its button when they stand, the first page is heard half a second after it came, and
-what has just come lies under its shield, all three faults of my hands and corrected; and one of the game in a browser, see below.
-- *Repaired:* the first friend was announced a second time, with its sound, at the beginning of the first walk ("Plumpo moves into your garden"). `waitsAfter` in `fx/still-news.ts` leaves it out when it came on the screen of the **welcome**, which has shown its page. It
-  does not go by the reason `starter`: I had that first, and it needed one line less in `e2e/garden.spec.ts`, which no part of T-038 may do. That line is back as it was, and it was right: whoever comes outside of the welcome is still announced
-- *Decision:* step 2 says that the diary never has the same theme twice in a row. It has, in every meeting: the jukebox asks for the same theme again when instruments join or leave. `lookBack` therefore only checks that each place has its own music in the order of the walk. It
-  would **not** notice a theme that begins again. For that the diary would have to write down the instruments too (`services/create.ts`, in work with T-281)
-- *Repaired, only in browsers* (tests and the web page of `npm run playable`, no phone has this): at the end of a meeting a copy of the whole painted meeting, 390 x 844 and 100 % visible, hung over the globe for up to 300 ms, and sometimes `NotFoundError: removeChild` was
-  thrown. The library that moves things hangs up again whatever was fading out inside of a screen that goes. `fx/take-along.ts`, called in `boot.ts`, lets it go along. Test: *whoever goes on takes the whole meeting along* in `e2e/encounter.spec.ts`. Seen red with the repair
-  muted (two copies and the error) and green with it. It has to be the way after the **card**: leaving with *Later* never had the fault, so a test there proves nothing
-- *Being looked into:* *Start our walk* half under the tabs on 320 x 568 with large letters
+everything by its mark, so it plays in Spanish as well. `e2e/whole-walk.spec.ts` has the tests 1, 3 and 4.
 
-Very next step: look at that one on the smallest phone, repair it, play all three again.
+*Where it stands (17:10 UTC):* played twice on GitHub, both times red. All faults of my hands are corrected, all faults of the game are repaired (list below). The third run is on its way: `npm run look -- --answer web-whole-walk-myadmf73`. It was saved before the last three repairs, so what comes after it has to be played once more.
+Very next step: read its answer, look at the pictures `calm-09` and `calm-10`, then three green runs in a row.
+
+*Wrong in the game and repaired, each with a test that was red before:*
+- The first friend was announced a second time, with its sound, at the beginning of the first walk ("Plumpo moves into your garden"). `waitsAfter` in `fx/still-news.ts` leaves it out when it came on the screen of the **welcome**, which has shown its page (`test/ui/notes.test.ts`). It
+  does not go by the reason `starter`: I had that first, and it needed one line less in `e2e/garden.spec.ts`, which no part of T-038 may do. That line is back as it was, and it was right: whoever comes outside of the welcome is still announced
+- *Only in browsers* (tests and the web page of `npm run playable`, no phone has this): at the end of a meeting a copy of the whole painted meeting, 390 x 844 and 100 % visible, hung over the globe for up to 300 ms, and sometimes `NotFoundError: removeChild` was
+  thrown. The library that moves things hangs up again whatever was fading out inside of a screen that goes. `fx/take-along.ts`, called in `boot.ts`, lets it go along (`e2e/encounter.spec.ts` *whoever goes on takes the whole meeting along*). It has to be the way after the **card**: leaving with *Later* never had the fault, so a test there proves nothing
+- *The smallest phone with large letters* (320 x 568, letters 1.3; `features/globe/short.ts` says when): the line with the metres ended under the edge of the panel and pushed *Say hello* behind the tabs, *15 more minutes* lay behind the tabs at sunset, and so did the last line of
+  the **safety sentence** of the first walk on a phone (27 points lower than in a browser). Now whoever is within reach needs no metres (an ear still gets them), the button to the campfire has one line, and the round buttons give way to the sentence, as they do for the dusk and the battery already. `e2e/globe-near.spec.ts` *large letters on the smallest phone* (two tests) and test 3
+- After every meeting and every present the thread pill lay on the upper quarter of the round **campfire** button for 2.6 s. It stands on the side of the keeper now, for both hands (`ui/shell/Hud.tsx`, `e2e/globe-near.spec.ts` *what was earned shows up beside the keeper*)
+
+*Decided:*
+- Step 2 says that the diary never has the same theme twice in a row. It has, in every meeting: the jukebox asks for the same theme again when instruments join or leave, and the mixer begins it anew only for the orchestra, which is meant so (`arrange` in `mixer.ts`). `lookBack` therefore checks two things that somebody can hear: each place has its own music in the order of the
+  walk, and there is no silence but the one before the true colours of each friend. It would **not** notice a theme that begins again. For that the diary would have to write down the instruments too (`services/create.ts`, in work with T-281)
+- Test 4 compares the **whole** player before and after each closing (`belongings`) and leaves out only what runs on by itself, so a field that somebody adds later is checked without anybody thinking of it. It closes the phone in the best second exactly when the Mist bursts
+- Test 3 asks on every picture how a phone would lay it out (T-271), because that is where the smallest phone and the browser are furthest apart
+- The game that is really played is played in held time (`holdTime`): a busy machine draws too few pictures for a real one
+
+*Seen and left alone:* on the smallest phone with big buttons **and** large letters the round painted picture is 7 points wider than the glass of the ribbon and shows thin white edges (only without the 3D picture; with ordinary settings the glass is larger).
+*Look what came up!* starts its five seconds again when somebody comes back from the quest board.
 
 **film** (30 December, begun 16:02 UTC). A scratch test films every seam with the clock of T-269 (`e2e/store/clock.ts`), in which time stands still between two pictures: a picture every 250 ms, a list of every sound, every word that comes or goes, and every step of the camera
 (`debug/view.ts` tells where it is). Seen so far: the door of a guest on a phone. The curtain of Mist has a hard round edge in front of the dark attic; nothing is repaired yet. Very next step: the films of the Mist, the true colours, the campfire and the way back on `phone`, then on
