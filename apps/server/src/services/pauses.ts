@@ -45,7 +45,13 @@ interface Entry {
   words: { reason: string } | { note: string };
 }
 
-const isTold = (why: PauseReason | null): why is ToldReason => why !== null && why !== 'danger';
+const isTold = (why: PauseReason | null | undefined): why is ToldReason => !!why && why !== 'danger';
+
+/**
+ * Somebody is paused already, and then we hear that it is worse. These two go over any other reason, without a minute in
+ * between in which the door is open. Every other one changes nothing: nobody gets a second letter for that.
+ */
+const isWorse = (why: PauseReason): boolean => why === 'takenOver' || why === 'danger';
 
 export class Pauses {
   private readonly p: PausesParts;
@@ -54,96 +60,145 @@ export class Pauses {
     this.p = parts;
   }
 
-  // ---------------------------------------------------------------- one player
+  // ---------------------------------------------------------------- one player, or everybody in a family
 
-  /** The same again changes nothing, and nobody gets a second letter. */
-  begin({ staffId }: StaffSession, playerId: string, why: PauseReason, { action, words }: Entry): Promise<Told> {
-    return this.p.base.db.tx(async (t) => {
-      if (why === 'takenOver') {
-        // whoever makes a code just now holds the family, so that one is there to be deleted
-        await this.holdFamily(t, (await this.p.players.read(t, playerId)).familyId);
-        // the account first, as whoever logs in does
-        await this.holdAccounts(t, [playerId]);
-      }
-      const row = await this.p.players.lockOne(t, playerId);
-      if (row.suspended) return NOBODY;
-      await this.stop(t, [row], why, false);
-      if (why === 'takenOver') await this.lockOut(t, row.familyId, [row.id]);
-      const letters = isTold(why)
-        ? await this.write(t, row.familyId, (reader, readerId) => {
-            const who: PausedWho = row.role === 'kid' ? 'kid' : readerId === row.id ? 'adult' : 'otherAdult';
-            return pausedMail(reader, { nickname: nameFor(reader, row.state.profile.nickname), why, who });
-          })
-        : 0;
-      await this.p.audit.write(t, { staff: staffId }, action, row.id, { ...words, why, letters });
-      return { letters };
-    });
+  /** One player. The same again changes nothing. */
+  begin(who: StaffSession, playerId: string, why: PauseReason, entry: Entry): Promise<Told> {
+    return this.pause(who, playerId, why, entry, false);
   }
 
   /** Whoever was not told about the beginning is not told about the end either. */
   end({ staffId }: StaffSession, playerId: string, { action, words }: Entry): Promise<Told> {
     return this.p.base.db.tx(async (t) => {
+      const { familyId } = await this.p.players.read(t, playerId);
+      await this.holdFamily(t, familyId);
       const row = await this.p.players.lockOne(t, playerId);
       if (!row.suspended) return NOBODY;
-      const why = (await this.goOn(t, [row])).get(row.id) ?? null;
+      const why = (await this.goOn(t, [row])).get(row.id);
       const letters = isTold(why)
-        ? await this.write(t, row.familyId, (reader) =>
+        ? await this.write(t, familyId, (reader) =>
             playsAgainMail(reader, { nickname: nameFor(reader, row.state.profile.nickname) }),
           )
         : 0;
-      await this.p.audit.write(t, { staff: staffId }, action, row.id, { ...words, ...(why ? { why } : {}), letters });
+      await this.note(t, staffId, { action, words }, row, { why, letters });
       return { letters };
     });
   }
-
-  // ---------------------------------------------------------------- everybody in a family
 
   /**
    * Whoever bothers a child does it with the next profile, too. One letter for all, one line in the log for each player.
    * Whoever was paused alone before stays so, and plays again only when somebody has decided it for this player.
    */
   family(
-    { staffId }: StaffSession,
+    who: StaffSession,
     playerId: string,
     request: RouteBody<'POST /admin/api/players/:id/suspend-family'>,
   ): Promise<Told> {
-    const { base, players, audit } = this.p;
+    const words = { reason: request.reason };
+    return request.suspended
+      ? this.pause(who, playerId, request.why, { action: 'family.suspend', words }, true)
+      : this.endFamily(who, playerId, { action: 'family.resume', words });
+  }
+
+  private endFamily({ staffId }: StaffSession, playerId: string, entry: Entry): Promise<Told> {
+    const { base, players } = this.p;
     return base.db.tx(async (t) => {
       const { familyId } = await players.read(t, playerId);
-      // nobody comes in while we count who is there
       await this.holdFamily(t, familyId);
-      if (request.suspended && request.why === 'takenOver')
-        await this.holdAccounts(t, await this.membersOf(t, familyId));
       const everybody = await players.lockFamily(t, familyId);
-      const { reason } = request;
-      if (request.suspended) {
-        const rows = everybody.filter((row) => !row.suspended);
-        if (!rows.length) return NOBODY;
-        const { why } = request;
-        await this.stop(t, rows, why, true);
-        const ids = everybody.map(({ id }) => id);
-        if (why === 'takenOver') await this.lockOut(t, familyId, ids);
-        // with a code somebody could come in who is not paused
-        else await t.query('DELETE FROM pair_codes WHERE family_id = $1', [familyId]);
-        const letters = isTold(why)
-          ? await this.write(t, familyId, (reader) => pausedMail(reader, { nickname: '', why, who: 'family' }))
-          : 0;
-        for (const { id } of rows)
-          await audit.write(t, { staff: staffId }, 'family.suspend', id, { reason, why, letters });
-        return { letters };
-      }
-      const together = await this.pausedTogether(t, familyId);
-      const rows = everybody.filter(({ id }) => together.has(id));
+      const before = await this.pausesOf(t, familyId);
+      const rows = everybody.filter(({ id }) => before.get(id)?.together);
       if (!rows.length) return NOBODY;
       const reasons = await this.goOn(t, rows);
+      // the letter must not say that all is well while a child still cannot play. Whoever was paused without a letter
+      // is not named here either
+      const alone = everybody.filter(({ id }) => {
+        const pause = before.get(id);
+        return pause && !pause.together && isTold(pause.why);
+      });
       const letters = [...reasons.values()].some(isTold)
-        ? await this.write(t, familyId, (reader) => playsAgainMail(reader, {}))
+        ? await this.write(t, familyId, (reader) =>
+            playsAgainMail(reader, { stillPaused: alone.map((row) => nameFor(reader, row.state.profile.nickname)) }),
+          )
         : 0;
-      for (const { id } of rows) {
-        const why = reasons.get(id);
-        await audit.write(t, { staff: staffId }, 'family.resume', id, { reason, ...(why ? { why } : {}), letters });
-      }
+      for (const row of rows) await this.note(t, staffId, entry, row, { why: reasons.get(row.id), letters });
       return { letters };
+    });
+  }
+
+  private pause(
+    { staffId }: StaffSession,
+    playerId: string,
+    why: PauseReason,
+    entry: Entry,
+    whole: boolean,
+  ): Promise<Told> {
+    const { base, players } = this.p;
+    return base.db.tx(async (t) => {
+      const { familyId } = await players.read(t, playerId);
+      // nobody comes in, leaves or makes a code while we count who is there
+      await this.holdFamily(t, familyId);
+      // the account before the player, as whoever logs in does
+      if (why === 'takenOver') await this.holdAccounts(t, whole ? await this.membersOf(t, familyId) : [playerId]);
+      const rows = whole ? await players.lockFamily(t, familyId) : [await players.lockOne(t, playerId)];
+      const before = await this.pausesOf(t, familyId);
+
+      const fresh = rows.filter((row) => !row.suspended);
+      const worse = !isWorse(why)
+        ? []
+        : rows.filter(({ id }) => {
+            const pause = before.get(id);
+            return pause && (pause.together || !whole) && pause.why !== why;
+          });
+      if (!fresh.length && !worse.length) return NOBODY;
+      // a danger stays one: the phones are logged out as well, and still nobody gets a letter
+      const silent = worse.filter(({ id }) => before.get(id)?.why === 'danger');
+      const renamed = worse.filter((row) => !silent.includes(row));
+
+      if (fresh.length) await this.stop(t, fresh, why, whole);
+      await t.query('UPDATE players SET paused_why = $2 WHERE id = ANY($1::UUID[])', [
+        renamed.map(({ id }) => id),
+        why,
+      ]);
+      if (why === 'takenOver') await this.lockOut(t, familyId, rows);
+      // with a code a grown-up who is paused could come in once more, as somebody who is not
+      else if (rows.some(({ role }) => role === 'adult')) await this.endCodes(t, familyId);
+
+      const told = [...fresh, ...renamed];
+      const letters = isTold(why) && told.length ? await this.tell(t, familyId, whole ? null : rows[0]!, why) : 0;
+      for (const row of told) await this.note(t, staffId, entry, row, { why, letters });
+      for (const row of silent) await this.note(t, staffId, entry, row, { why: 'danger', letters: 0, loggedOut: true });
+      return { letters };
+    });
+  }
+
+  /** null: about the whole family. */
+  private async tell(t: Tx, familyId: string, about: PlayerRow | null, why: ToldReason): Promise<number> {
+    if (!about) return this.write(t, familyId, (reader) => pausedMail(reader, { nickname: '', why, who: 'family' }));
+    const playing = await t.query('SELECT 1 FROM players WHERE family_id = $1 AND NOT suspended LIMIT 1', [familyId]);
+    return this.write(t, familyId, (reader, readerId) => {
+      const who: PausedWho = about.role === 'kid' ? 'kid' : readerId === about.id ? 'adult' : 'otherAdult';
+      const nickname = nameFor(reader, about.state.profile.nickname);
+      return pausedMail(reader, { nickname, why, who, othersPlay: playing.length > 0 });
+    });
+  }
+
+  /**
+   * A line about a danger also holds the family: the export of everybody in it keeps silent for as long as the line is
+   * there, also when the player it is about has left (export.ts).
+   */
+  private note(
+    t: Tx,
+    staff: string,
+    { action, words }: Entry,
+    { id, familyId }: PlayerRow,
+    { why, ...more }: { why: PauseReason | null | undefined; letters: number; loggedOut?: true },
+  ): Promise<void> {
+    return this.p.audit.write(t, { staff }, action, id, {
+      ...words,
+      ...(why ? { why } : {}),
+      ...(why === 'danger' ? { family: familyId } : {}),
+      ...more,
     });
   }
 
@@ -160,12 +215,16 @@ export class Pauses {
     return rows.map(({ id }) => id);
   }
 
-  private async pausedTogether(t: Tx, familyId: string): Promise<Set<string>> {
-    const rows = await t.query<{ id: string }>(
-      'SELECT id FROM players WHERE family_id = $1 AND suspended AND paused_with_family',
+  /** Everybody in the family who is paused at this moment. */
+  private async pausesOf(
+    t: Tx,
+    familyId: string,
+  ): Promise<Map<string, { why: PauseReason | null; together: boolean }>> {
+    const rows = await t.query<{ id: string; why: PauseReason | null; together: boolean }>(
+      `SELECT id, paused_why AS why, paused_with_family AS together FROM players WHERE family_id = $1 AND suspended`,
       [familyId],
     );
-    return new Set(rows.map(({ id }) => id));
+    return new Map(rows.map(({ id, why, together }) => [id, { why, together }]));
   }
 
   // ---------------------------------------------------------------- both, with these players locked
@@ -242,10 +301,15 @@ export class Pauses {
    * Only somebody who can read the mailbox comes in again, with a new password. A stored text that is no hash fits to no
    * password, and the answer takes as long as for a wrong one. A child has no account: there it is only its phones.
    */
-  private async lockOut(t: Tx, familyId: string, playerIds: string[]): Promise<void> {
-    await t.query("UPDATE accounts SET password_hash = '' WHERE player_id = ANY($1::UUID[])", [playerIds]);
+  private async lockOut(t: Tx, familyId: string, rows: PlayerRow[]): Promise<void> {
+    const ids = rows.map(({ id }) => id);
+    await t.query("UPDATE accounts SET password_hash = '' WHERE player_id = ANY($1::UUID[])", [ids]);
+    await this.endCodes(t, familyId);
+    for (const id of ids) await this.p.sessions.revokeAll(t, id);
+  }
+
+  private async endCodes(t: Tx, familyId: string): Promise<void> {
     await t.query('DELETE FROM pair_codes WHERE family_id = $1', [familyId]);
-    for (const id of playerIds) await this.p.sessions.revokeAll(t, id);
   }
 
   // ---------------------------------------------------------------- letters

@@ -103,3 +103,6 @@ And one line in `e2e/stage.spec.ts`: `stroll` puts a scene of its own over the o
 
 **Seen by the lead, 12:45 UTC, in the real iPhone app** (code of 11:54, look `iphone-mya2vvt3`): `globe-walk` shows the quilt, the way with its stones, trees and the keeper above the card. Brown wedges between the squares are the simulator, which leaves large triangles out (T-224), and that code did not have your second row yet. It had needed six minutes for its picture and not four:
 the parade waits longer for an iPhone now. `globe-overview`, `garden`, `match` and `showcase-creature` of the same look are complete.
+
+**Seen by the lead, 13:01 UTC, in the real Android app** (native build of 12:08, code of 12:39, look `phone-mya4ftxp`): `globe-walk`, `globe-snow` and `globe-petals` after 40, 81 and 120 metres. Quilt with its seams, armchair, tower with the tasselled lamp behind it, coat stand, yarn, books, tufts and toadstools: from everywhere something of Cozy Hollow stands near the way and in the middle distance.
+In the first of the three pictures the seams and the grass were still missing after four minutes, because the emulator draws one picture a second and each had only 3 ms for the map. Repaired (`sliceMs` in `apps/mobile/src/stage/globe/work.ts`); the look that proves it was sent at 13:01 UTC.
