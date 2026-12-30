@@ -65,7 +65,7 @@ LO QUE PREGUNTAN LOS ADULTOS
 • ¿Anuncios? Ninguno. Tampoco empresas de rastreo.
 • ¿Desconocidos? No hay chat, ni perfiles públicos, ni un mapa con otros jugadores. Para hacer amigos hace falta el sí de un adulto de cada familia.
 • ¿Nuestra posición? Se queda en tu teléfono. El mapa se carga como una sola región grande, así que nunca sabemos cuál es tu calle.
-• ¿Tiempo de pantalla? Tú decides los minutos y las horas de descanso. Sin rachas, sin relojes que metan prisa, y una pausa no cuesta nada.
+• ¿Tiempo de pantalla? Tú decides los minutos y las horas de silencio. Sin rachas, sin relojes que metan prisa, y una pausa no cuesta nada.
 • ¿Dinero? Toda la aventura se puede jugar sin pagar. Los extras opcionales están apagados hasta que un adulto los activa, tienen un límite al mes, nunca son al azar y no hacen más fuerte a ningún Brumigo.
 • ¿Quién comprueba todo esto? Cualquiera. El código fuente es público.
 

@@ -91,6 +91,17 @@ describe('all legal texts', () => {
   });
 });
 
+describe('the name of a document', () => {
+  it.each(['en', 'es'] as const)('is the same on every button that leads to it, in %s', (language) => {
+    const t = createTranslator(language);
+    const titleOf = (id: LegalId): string => plain(linesOf(LEGAL[language][id].blocks[0]!)[0]!).toLowerCase();
+    for (const key of ['account.manage.terms', 'account.terms.terms', 'familyStore.terms'] as const)
+      expect(t(key).toLowerCase(), key).toBe(titleOf('terms-of-use'));
+    for (const key of ['account.manage.privacy', 'account.terms.privacy'] as const)
+      expect(titleOf('privacy-notice'), key).toContain(t(key).toLowerCase());
+  });
+});
+
 describe('what a grown-up can see in the report', () => {
   it.each([
     { language: 'en', everybody: 'Your grown-ups can', one: 'Your grown-up can' },

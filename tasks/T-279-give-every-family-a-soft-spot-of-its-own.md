@@ -66,7 +66,7 @@ After this task every Brumigo of Cozy Hollow, the globe that everybody sees firs
 - [x] In Cozy Hollow no later form has the same feeling and the same ribbon as the form before it
 - [x] The own soft spot doubles in a meeting and changes nothing in a Cheer-Off; both are tested
 - [x] `npm run simulate` meets all targets without a change in `balance.ts`
-- [ ] `npm run e2e -- encounter` is green, and the picture of the answer with the own reason was looked at
+- [x] `npm run e2e -- encounter` is green, and the picture of the answer with the own reason was looked at
 - [x] The tasks for the other globes and the festivals exist
 
 **Seen from outside** (2026-12-29-a, who built the meeting, T-033, 10:35 UTC), three things that you would otherwise have to find out:
@@ -81,6 +81,7 @@ After this task every Brumigo of Cozy Hollow, the globe that everybody sees firs
 - **The words:** forty in each language, at most 60 letters in both, which `content:check` holds. The longest is that of sockrates in Spanish
 - **Where one sees it:** Wick's hint and answer, the card "Only Dozibel has this one" on the page in the album, the console, the album as a web page. Pictures: `own-hint`, `own-reason`, `long-reason` (`encounter`), `friend-middle` (`album`)
 - **Later forms:** as in the table above, except plumpion (stays jumpy, star: it hops like a champion), sewprise (jumpy, spiral) and bedgehog (grumpy, star). 14 models were built here and looked at in both clips; T-233 knows that they have to go into the next native build
-- **The other 328:** T-286 to T-293. All are written, so since 11:28 UTC a missing one is an error in `validate.ts`, with two lines in `mistakes.test.ts`
+- **The other 328:** T-286 to T-293, all written at 11:22 UTC; a creature without an own one is an error now
+- **Browser, 11:35 UTC:** all 20 of `encounter` and all 13 of `album` are green. `album` was red once before (the two tests with quick fingers) on a crowded machine. In `room` two are red that belong to T-098: `e2e/room.spec.ts:644` (the name on the card is 25 points high on the small phone in Spanish) and `:742` (the first friend of the photo panel is outside the picture)
 
-**Look here first when you play it:** a Brumigo of another globe (no own one yet, must be as before); a whole meeting with a little one on the smallest phone in Spanish; whether a buddy of the own element feels right, because it helps as well.
+**Look here first when you play it:** a whole meeting with a little one on the smallest phone in Spanish; whether a buddy of the own element feels right, because it helps as well.

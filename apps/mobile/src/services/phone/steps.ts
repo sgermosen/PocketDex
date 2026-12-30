@@ -3,6 +3,7 @@
  * together when the app comes back. Phones without a counter use the accelerometer, only while the app is open.
  */
 import { Accelerometer, Pedometer } from 'expo-sensors';
+import { Platform } from 'react-native';
 import type { Permission, StepService } from '../../contracts/services.ts';
 import { AccelerationSteps, StepMeter } from '../shared/step-meter.ts';
 import { permissionOnTouch } from './permission.ts';
@@ -25,9 +26,16 @@ function watchCounter(tell: (steps: number) => void): () => void {
   return () => subscription.remove();
 }
 
+/**
+ * Android's part of the library leaves out every push that is handed over too soon after the one before. A phone that is busy drawing hands over a
+ * whole second at once, so all but the first of it would be lost. It listens only five times in a second there (no HIGH_SAMPLING_RATE_SENSORS), so
+ * nothing has to be left out.
+ */
+const EVERY_MS = Platform.OS === 'android' ? -1 : 40;
+
 function watchAcceleration(tell: (steps: number) => void): () => void {
   const steps = new AccelerationSteps();
-  Accelerometer.setUpdateInterval(40);
+  Accelerometer.setUpdateInterval(EVERY_MS);
   // The clock of the sensor, not ours: while the phone draws, a second of walking arrives in one bunch, and two steps in the same moment are shaking.
   const subscription = Accelerometer.addListener(({ x, y, z, timestamp }) =>
     tell(steps.push(x, y, z, timestamp * 1000)),

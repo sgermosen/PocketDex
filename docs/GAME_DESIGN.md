@@ -114,7 +114,7 @@ Using a charm trains it (mastery 0-5). The chart is in [`chart.ts`](../packages/
 
 **In a meeting every Brumigo has a third soft spot that is its own**, with a reason that fits nobody else: *"A pancake only turns when it flies."* It comes in addition, so what a child has learned from the chart stays true everywhere.
 It stands in for one of the two of the element about every second time, so finding a soft spot is as easy as without it; whoever sees more than three charms always has it on the table. Wick says its reason, and the page in the album shows it above the other two. A buddy of that element helps as well.
-In a Cheer-Off only the element counts. A later form of a family has another one, another feeling or another ribbon than the form before it: whoever has grown has other wishes. Cozy Hollow has all forty; `npm run content:check` says which globes still wait for theirs.
+In a Cheer-Off only the element counts. A later form of a family has another one, another feeling or another ribbon than the form before it: whoever has grown has other wishes. All 368 have theirs, and `npm run content:check` refuses a creature without one.
 
 ## 7. Friendship and Glow-Up (evolution)
 
