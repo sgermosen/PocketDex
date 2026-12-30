@@ -61,10 +61,11 @@ function welcome({ nav }: GameControls): void {
   nav.reset('welcome');
 }
 
+/** With the camera of the screen itself: only that one knows what the panels cover. */
 async function goForAWalk(g: GameControls): Promise<void> {
+  g.nav.reset('globe');
   if (!g.state().player.outing) g.run({ type: 'outing.start', together: true });
   await g.move('steps');
-  g.scene({ kind: 'globe', view: 'follow' });
   await g.walk(40, 20);
 }
 
