@@ -42,6 +42,8 @@ const LIMITS = {
   /** Whoever fails the age gate cannot simply try another year. */
   ageGate: { max: 2, windowS: 24 * 60 * 60 },
   mail: { max: 4, windowS: 60 * 60 },
+  /** Not for a new password: a stranger could use it up, and the owner of the address would wait until tomorrow. */
+  mailDay: { max: 8, windowS: 24 * 60 * 60 },
   knownMail: { max: 1, windowS: 24 * 60 * 60 },
 } as const;
 
@@ -286,9 +288,8 @@ export class Accounts {
   }
 
   async resendVerification(playerId: string): Promise<void> {
-    const { base, attempts } = this.p;
-    await attempts.take(`mail:verify:${playerId}`, LIMITS.mail);
-    await base.db.tx((t) => this.askAgain(t, playerId));
+    await this.mayWrite('verify', playerId);
+    await this.p.base.db.tx((t) => this.askAgain(t, playerId));
   }
 
   /** A new letter to an address that nobody has confirmed. */
@@ -332,13 +333,13 @@ export class Accounts {
   async reset(token: string, password: string): Promise<void> {
     const { base, passwords, sessions } = this.p;
     const now = base.clock.now();
-    const [row] = await base.db.query<{ player_id: string }>(
-      "SELECT player_id FROM email_tokens WHERE token_hash = $1 AND purpose = 'reset' AND expires_at > $2",
+    const [row] = await base.db.query<{ player_id: string; email_enc: string }>(
+      `SELECT a.player_id, a.email_enc FROM email_tokens e JOIN accounts a ON a.player_id = e.player_id
+       WHERE e.token_hash = $1 AND e.purpose = 'reset' AND e.expires_at > $2`,
       [tokenHash(token), now],
     );
     if (!row) throw refuse('token');
-    const { email } = await this.account(base.db, row.player_id);
-    const problem = passwordProblem(password, email);
+    const problem = passwordProblem(password, base.vault.open(row.email_enc, emailContext(row.player_id)));
     if (problem) throw refuse('weakPassword', problem);
     const passwordHash = await passwords.hash(password);
     await base.db.tx(async (t) => {
@@ -369,9 +370,10 @@ export class Accounts {
     await attempts.clear(key);
   }
 
-  /** Asked before a letter that somebody can cause again and again by changing their mind. The address may be a stranger's. */
-  async mayWrite(playerId: string): Promise<void> {
-    await this.p.attempts.take(`mail:deletion:${playerId}`, LIMITS.mail);
+  /** Asked before a letter that an account can cause again and again. Its address may belong to a stranger. */
+  async mayWrite(kind: 'verify' | 'deletion', playerId: string): Promise<void> {
+    await this.p.attempts.take(`mail:${kind}:${playerId}`, LIMITS.mail);
+    await this.p.attempts.take(`mail:${kind}:day:${playerId}`, LIMITS.mailDay);
   }
 
   /** The decrypted address. Only for mails, the export and the owner. */

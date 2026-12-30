@@ -64,13 +64,14 @@ Without them the store pages must not open (gaps G3, G20 and G21 in `docs/COMPLI
 - [ ] `npm run check` is green.
 
 ## Where it stands
-**Works:** step 1 (`consent.test.ts`), 3 (`unconfirmed.test.ts`, on both databases), the letter of step 4, the export, the settings of step 2 in `config.ts` and `.env.example`.
-**Missing:** tests for `goneMail`, the scripts in `infra/`, `forget.sql`, the documents. Next step: `leaving.test.ts`, then `infra/`.
+**Works:** step 1 (`consent.test.ts`), 2 (tried with the real parser of `docker compose`, no daemon needed: the four values arrive, `MAIL_PROVIDER` stays `smtp`), 3 (`unconfirmed.test.ts`) and
+4 (`leaving.test.ts`), both on both databases, and the export.
+**Missing:** a restored backup must not make confirmed families unconfirmed (`infra/backup/`), then the documents of step 5. Next step: `infra/backup/forget.sql`.
 
 Decisions, each with its reason:
 
-- **The second look locks the row of the account** (`FOR UPDATE`), not only the family: `verifyEmail`, `reset` and `keep` change the account without the lock of the family. Tried out: without it two tests
-  fail on a real PostgreSQL (never in memory), and a family that has just been told "confirmed" is gone.
+- **The second look locks the row of the account** (`FOR UPDATE`), not only the family: `verifyEmail`, `reset` and `keep` change the account without the lock of the family. Tried out: without it three
+  tests fail on a real PostgreSQL (never in memory), and a family that has just been told "confirmed" is gone.
 - **Two marks have to agree** before anything is erased: `verified_at IS NULL` and a `verify_sent_at` that is old enough. So there is no `COALESCE(verify_sent_at, created_at)` for accounts that the version
   before opens during an update; no such version was ever in production.
 - **`sendVerification` changes the account first** and sends nothing when no unconfirmed account is left. Otherwise a letter that is asked for while the job erases ends in an error 500.
@@ -80,4 +81,5 @@ Decisions, each with its reason:
 - **"The others keep everything" counts only grown-ups with a confirmed address** (where that is required): the letter to a parent who leaves must not promise it when the second one is forgotten before.
 - **No letter for `delete_after = 0`:** `infra/backup/forget.sql` marks with it who had left before a backup was restored. They got their letter, or were told that we do not write again.
 - **The receipts of a grown-up who leaves alone are erased, too** (`orders.receipt_enc`): the letter says "without any link to you", and until now only the last one took them along.
-- **An example such as `privacy@example.com` does not count** in production, as in `infra/pages.mjs`.
+- **Letters that somebody can cause again and again are limited:** asking for the deletion and changing one's mind sent one every time, and the address may be a stranger's.
+- **An example such as `privacy@example.com` does not count** in production, as in `infra/pages.mjs`. `setup.sh` and `pages.mjs` also name a value that has a `#` and no quotes.

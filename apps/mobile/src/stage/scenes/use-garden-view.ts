@@ -35,7 +35,7 @@ export function useGardenView(
   const { uid, pot } = lookedAt(focus, pots);
   const { screen, margins } = useFrameSize();
   const whole = useMemo(() => wholeGarden(garden, screen, margins), [garden, screen, margins]);
-  const near = useFit(2, 1.75, FOV, 0.8);
+  const near = useFit(1.6, 1.45, FOV, 0.85);
   const [friend, setFriend] = useState<{ uid: string; target: V3; yaw: number; pitch: number } | null>(null);
 
   useEffect(() => {

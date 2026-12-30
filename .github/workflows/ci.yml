@@ -26,20 +26,30 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --no-audit --no-fund
+      # every step says what it has to say, also when an earlier one is red: on a shared branch somebody is always in the middle of a file
       - run: npm run typecheck
       - run: npm run lint
+        if: ${{ !cancelled() }}
       # the tests of the two factories draw a creature in a browser and listen to a sound with ffmpeg
       - run: npx playwright install --with-deps chromium
+        if: ${{ !cancelled() }}
       - run: sudo apt-get install -y --no-install-recommends ffmpeg
+        if: ${{ !cancelled() }}
       - run: npm test
+        if: ${{ !cancelled() }}
       - run: npm run looks:check
+        if: ${{ !cancelled() }}
       - run: npm run content:check
+        if: ${{ !cancelled() }}
       # what the next account needs in order to continue: who has which task, and how far it is
       - run: npm run tasks -- check
+        if: ${{ !cancelled() }}
       # what every library of the app would send home, and what it asks the phone for
       - run: npm run privacy:check
+        if: ${{ !cancelled() }}
       # nothing with a licence that we may not ship, and docs/THIRD_PARTY.md is up to date
       - run: npm run licences -- --check
+        if: ${{ !cancelled() }}
 
   e2e:
     name: The real app against a real server

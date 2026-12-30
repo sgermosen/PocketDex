@@ -76,7 +76,7 @@ test('four small ideas wait, and whoever cannot read touches them and hears them
   await expect(game.page.getByLabel(/^A Street Full of Friends\. .+ 10 of 20\.$/)).toBeVisible();
   await game.picture('open-below', { also: ['small'] });
 
-  await game.tap('Close');
+  await game.page.getByTestId('back').click();
   await game.at('globe');
   expect((await spoken()).at(-1), 'the voice goes with the board').toBeNull();
 });
@@ -119,7 +119,7 @@ test('one touch collects one present, and every third button brings one more', a
   await expect(game.control(COLLECT)).toHaveCount(0);
   expect(await board(game)).toMatchObject({ stitches: 0, family: [{ claimed: true }] });
 
-  await game.tap('Close');
+  await game.page.getByTestId('back').click();
   await expect(game.control(/^Quests$/)).toBeVisible();
 });
 

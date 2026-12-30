@@ -132,6 +132,23 @@ describe('mails', () => {
     expect(await ask()).toMatchObject({ status: 429, error: 'slowDown' });
   });
 
+  it('to a new address are sent four times an hour and eight times a day, because it may be a stranger’s', async () => {
+    const parent = await world.parent();
+    await world.settled();
+    const before = world.mails.length;
+    const ask = () => parent.call('POST /v1/account/verification');
+    for (let hour = 0; hour < 2; hour++) {
+      for (let i = 0; i < 4; i++) expect(await ask()).toMatchObject({ status: 200 });
+      expect(await ask()).toMatchObject({ status: 429, error: 'slowDown' });
+      world.clock.advance(3_600_000);
+    }
+    expect(await ask()).toMatchObject({ status: 429, error: 'slowDown' });
+    await world.settled();
+    expect(world.mails).toHaveLength(before + 8);
+    world.clock.advance(22 * 3_600_000);
+    expect(await ask()).toMatchObject({ status: 200 });
+  });
+
   it('about a deletion are sent four times an hour, however often somebody changes their mind', async () => {
     const parent = await world.parent();
     await world.settled();

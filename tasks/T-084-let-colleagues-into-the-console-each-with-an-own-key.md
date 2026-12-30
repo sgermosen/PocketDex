@@ -89,7 +89,7 @@ log that you build here, so both have to be right the first time.
 - [ ] `npm run check` is green, and the ten routes are gone from `npm run status -- --details`
 
 ## Where it stands
-**Works (types only, no test has run yet):** contract, guard in `http/route.ts`, `020_staff.sql`, `AuditLog`, `Staff`, the ten routes, sealed columns, cleaning. **Missing:** all tests, the console page and its pretend server, documents. **Next step:** `apps/server/test/support/staff.ts`, then `test/console/`.
+**Works:** contract, guard in `http/route.ts`, `020_staff.sql`, `AuditLog`, `Staff`, the ten routes, `test/console/` (52 tests, green on both databases on 29 December), sealed columns and cleaning (written, their tests in `jobs.test.ts` are missing). **Missing:** `jobs.test.ts`, the console page "Forgot the password?" and its pretend server, documents, a visit in a real browser. **Next step:** the cleaning and `sealAgain` in `apps/server/test/jobs.test.ts`.
 
 The service has three files, because one had 500 lines: `staff-door.ts` (guard, log-in: read this one when you attack), `staff.ts` (own account, team), `staff-table.ts` (rows, and how their sealed parts are opened). `audit.ts` asks the last one for addresses, so nobody waits in a circle.
 

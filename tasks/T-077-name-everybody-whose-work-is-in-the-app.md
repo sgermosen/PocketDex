@@ -5,7 +5,9 @@ phase: 1
 tier: haiku
 size: S
 area: tools
-status: open
+status: taken
+since: 2026-12-29 23:58
+by: 2026-12-29-a
 needs: []
 files: [tools/licences.mjs, tools/test/licences.test.ts (new), apps/mobile/assets/licences.data (new), apps/mobile/src/services/licences.ts (new), docs/THIRD_PARTY.md, .gitattributes]
 verify: npx vitest run --project tools licences && npm run licences -- --check && npm run typecheck
@@ -49,3 +51,6 @@ enough to be carried along (gap G6 in `docs/COMPLIANCE.md`).
 - [ ] `apps/mobile/assets/licences.data` is smaller than 120 KB, has more than 150 parts, and each one has an owner and a text.
 - [ ] After `npm ci` on another machine `npm run licences -- --check` says nothing.
 - [ ] A new dependency without a licence file still gets an entry, and one with a forbidden licence still fails as before.
+
+## Where it stands
+Just started.

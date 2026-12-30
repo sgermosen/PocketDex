@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: M
 area: server
-status: open
+status: taken
+since: 2026-12-29 23:58
+by: 2026-12-29-a
 needs: []
 files: [packages/core/src/api.ts, packages/core/src/routes.ts, apps/server/src/routes/family.ts, apps/server/src/routes/shop.ts, apps/server/src/services/families.ts, apps/server/src/services/orders.ts, apps/mobile/src/contracts/state.ts, apps/mobile/src/state/session/store.ts, apps/mobile/src/state/payments.ts, apps/mobile/src/state/device.ts, apps/mobile/test/session.test.ts, apps/mobile/test/payments.test.ts, apps/mobile/test/device.test.ts, apps/server/test/accounts/family.test.ts, apps/server/test/shop/orders.test.ts, docs/legal/DATA_MAP.md]
 verify: npx vitest run --project server accounts/family shop/orders && npx vitest run --project mobile session payments device
@@ -65,3 +67,6 @@ confirmed, and that a payment was cancelled. Without this the screens of T-061, 
 - [ ] The new tests are green, and the old ones were not changed to get there.
 - [ ] In the app a paused family is told so within one refresh.
 - [ ] `npm run check` is green.
+
+## Where it stands
+Just started.

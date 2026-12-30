@@ -9,6 +9,7 @@ import { JobRunner } from '../src/jobs/runner.ts';
 import { parseKeyRing, Vault } from '../src/lib/crypto.ts';
 import { Outbox } from '../src/services/outbox.ts';
 import { buy, buyer, pass } from './shop/support.ts';
+import { colleague, invited } from './support/staff.ts';
 import type { World } from './support/world.ts';
 import { startWorld } from './support/world.ts';
 
@@ -172,6 +173,65 @@ describe('cleaning up', () => {
     await removeOld(world.services.base);
     expect(await days()).toBe(0);
   });
+
+  it('forgets what a colleague did after 24 months, and who has left with the last line about them', async () => {
+    const { audit, base } = world.services;
+    const boss = await colleague(world, 'owner');
+    expect(await count('staff_sessions')).toBe(1);
+    world.clock.advance(8 * HOUR);
+    await removeExpired(base);
+    expect(await count('staff_sessions')).toBe(0);
+
+    // three have left: one did something, one was changed, one had asked for something. One only makes a break
+    const [did, changed, asked] = await Promise.all(
+      (['a', 'b', 'c'] as const).map((n) => invited(world, 'viewer', `${n}@example.com`)),
+    );
+    const ids = await world.db.query<{ id: string }>("SELECT id FROM staff WHERE role = 'viewer'");
+    expect([did, changed, asked]).toHaveLength(ids.length);
+    const [one, two, three] = ids.map((row) => row.id) as [string, string, string];
+    await world.db.query("UPDATE staff SET disabled = TRUE WHERE role = 'viewer'");
+    const { email } = await invited(world, 'editor');
+    const people = async () =>
+      (await world.db.query<{ id: string }>('SELECT id FROM staff')).map((row) => row.id).sort();
+    const start = world.clock.now();
+    const write = async (
+      days: number,
+      ...line: Parameters<typeof audit.write> extends [unknown, ...infer L] ? L : never
+    ) => {
+      world.clock.set(start + days * DAY);
+      await audit.write(base.db, ...line);
+    };
+    await write(10, { staff: one }, 'config', undefined, { version: 1 });
+    await write(20, { staff: boss.id }, 'staff.change', two, { role: 'viewer' });
+    await write(30, { staff: boss.id }, 'grant.approve', 'somebody', { requestedBy: three });
+
+    const everybody = await people();
+    expect(everybody).toHaveLength(5);
+    const at = async (days: number) => {
+      world.clock.set(start + days * DAY);
+      const detail = await removeOld(base);
+      return { detail, gone: everybody.filter((id) => !left.includes(id)) };
+    };
+    let left = everybody;
+    const after = async (days: number) => {
+      const { detail } = await at(days);
+      left = await people();
+      return { detail, gone: everybody.filter((id) => !left.includes(id)), lines: await count('audit') };
+    };
+    const lines = await count('audit');
+    expect(await after(730)).toMatchObject({ gone: [], lines });
+    expect(await after(731)).toMatchObject({ gone: [], lines: 3 });
+    expect((await after(740)).gone).toEqual([]);
+    expect(await after(741)).toMatchObject({ gone: [one], lines: 2 });
+    expect(await after(751)).toMatchObject({ gone: [one, two].sort(), lines: 1 });
+    expect(await after(761)).toMatchObject({ gone: [one, two, three].sort(), lines: 0 });
+    // whoever still works here stays, with or without a line, and the log is closed again
+    expect(left).toContain(boss.id);
+    expect(await world.db.query('SELECT 1 FROM staff')).toHaveLength(2);
+    expect(email).toContain('editor');
+    await audit.write(base.db, { staff: boss.id }, 'config');
+    await expect(world.db.query('DELETE FROM audit')).rejects.toThrow('append-only');
+  });
 });
 
 describe('the numbers of the day', () => {
@@ -214,6 +274,8 @@ describe('a new data key', () => {
   it('reaches every sealed column', async () => {
     const parent = await buyer(world);
     await buy(world, parent, pass(world).id);
+    // with an app, and with another one that waits for its first code
+    await (await colleague(world, 'owner')).phone.ok('POST /admin/api/otp/setup');
     const { base, sealedColumns } = world.services;
     const old = base.config.keys.data;
     const fresh = `new:${Buffer.alloc(32, 'n').toString('base64')}`;
@@ -226,11 +288,11 @@ describe('a new data key', () => {
     // a server without the old key can read all of it
     const only = new Vault(parseKeyRing(fresh));
     for (const { table, id, column, context } of sealedColumns) {
-      for (const row of await world.db.query<{ id: string; sealed: string | null }>(
-        `SELECT ${id} AS id, ${column} AS sealed FROM ${table}`,
-      )) {
-        if (row.sealed) expect(() => only.open(row.sealed!, context(row.id)), table).not.toThrow();
-      }
+      const rows = await world.db.query<{ id: string; sealed: string }>(
+        `SELECT ${id} AS id, ${column} AS sealed FROM ${table} WHERE ${column} IS NOT NULL`,
+      );
+      for (const row of rows) expect(() => only.open(row.sealed, context(row.id)), table).not.toThrow();
+      if (table.startsWith('staff')) expect(rows, `${table}.${column}`).toHaveLength(1);
     }
   });
 });

@@ -5,7 +5,9 @@ phase: 2
 tier: haiku
 size: M
 area: docs
-status: open
+status: taken
+since: 2026-12-30 00:00
+by: 2026-12-29-a
 needs: []
 files: [tools/documents.mjs (new), tools/test/documents.test.ts (new), README.md, docs/ARCHITECTURE.md, docs/MASTER_PLAN.md, docs/SECURITY.md, docs/DEPLOYMENT.md, docs/ROADMAP.md, docs/adr/003-position-stays-on-the-phone.md, docs/guides/ADD_A_GLOBE.md, docs/guides/ADD_A_FESTIVAL.md, docs/legal/RELEASE_CHECKLIST.md, docs/STORY_BIBLE.md, docs/MARKETING.md, docs/research/01-references-and-ip.md, packages/globe/README.md, packages/globe/src/placement.ts, packages/globe/src/types.ts, apps/server/src/mail/templates.ts]
 verify: npx vitest run --project tools documents && npm run typecheck && npm run lint
@@ -70,3 +72,6 @@ Everybody who continues here knows the project only from its documents. A comman
 - [ ] A broken link, a wrong anchor, a wrong script and a wrong path in any document make `npm test` red with file and line; take them out again
 - [ ] The test takes less than two seconds
 - [ ] `git grep -n "ASSET_PRIVATE_KEY\|Argon2\|--globe <\|--festival <"` finds nothing outside of `tasks/` and `docs/journal/`
+
+## Where it stands
+Just started.

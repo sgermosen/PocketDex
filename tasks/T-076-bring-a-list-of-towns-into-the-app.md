@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: M
 area: tools
-status: open
+status: taken
+since: 2026-12-29 23:58
+by: 2026-12-29-a
 needs: []
 files: [tools/towns.mjs (new), tools/test/towns.test.ts (new), apps/mobile/assets/towns.data (new), apps/mobile/src/services/towns/search.ts (new), apps/mobile/src/services/towns/index.ts (new), apps/mobile/test/towns.test.ts (new), package.json, .gitattributes]
 verify: npx vitest run --project tools towns && npx vitest run --project mobile towns && npm run typecheck
@@ -69,3 +71,6 @@ JP Tokyo=Tokio · CN Beijing=Pekín, Peking · KR Seoul=Seúl · IL Jerusalem=Je
 - [ ] `npm run towns` twice gives the same file, byte for byte.
 - [ ] A search over the whole list takes less than 20 ms in the test after the first one.
 - [ ] The first line of the file names GeoNames and the licence; `npm run check` is green.
+
+## Where it stands
+Just started.

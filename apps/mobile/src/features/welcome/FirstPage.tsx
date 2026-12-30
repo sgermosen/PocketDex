@@ -26,7 +26,7 @@ import { Stuck } from './Stuck.tsx';
 /** The page rises first, then the sticker comes down on it. */
 const STICK_MS = 650;
 /** The big button below it, the ribbon above it, and all the gaps. */
-const AROUND = 142;
+const AROUND = 188;
 const NARROW = 360;
 
 export interface FirstPageProps {
@@ -43,7 +43,8 @@ export function FirstPage({ species, beside, onTalk }: FirstPageProps) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [talked, setTalked] = useState(false);
-  const sticker = width < NARROW ? 78 : 104;
+  const narrow = width < NARROW;
+  const sticker = narrow ? 78 : 104;
 
   const read = (): void => void say({ text: `${species.moment} ${species.askTogether}`, language });
   const first = useRef({ read, readAloud });
@@ -67,7 +68,7 @@ export function FirstPage({ species, beside, onTalk }: FirstPageProps) {
         </View>
         <ScrollView
           style={{ maxHeight: height - insets.top - insets.bottom - AROUND - beside }}
-          contentContainerStyle={styles.page}
+          contentContainerStyle={[styles.page, { gap: narrow ? SPACE.small : SPACE.medium }]}
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.middle}>
@@ -112,8 +113,8 @@ const styles = StyleSheet.create({
   card: { padding: SPACE.medium, paddingTop: 0, marginTop: 26 },
   // sewn over the upper edge of the page
   name: { marginTop: -26 },
-  page: { gap: SPACE.medium, padding: SPACE.tiny, paddingTop: SPACE.small },
-  middle: { alignItems: 'center' },
+  page: { padding: SPACE.tiny, paddingTop: SPACE.small },
+  middle: { flexDirection: 'row', justifyContent: 'center' },
   moment: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   words: { flex: 1 },
   talk: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium, padding: SPACE.medium },

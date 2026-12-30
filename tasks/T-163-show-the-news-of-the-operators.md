@@ -7,8 +7,8 @@ size: S
 area: app
 status: open
 needs: [T-070, T-086]
-files: [packages/core/src/content-types.ts, packages/core/test/content.test.ts, apps/mobile/src/features/parent/*, apps/mobile/test/features/news.test.ts (new), packages/i18n/src/en/*, packages/i18n/src/es/*, apps/admin/src/pages/live/messages.tsx, apps/admin/src/live/check.ts, packages/content/src/live/*, e2e/parent.spec.ts (new)]
-verify: npx vitest run --project mobile news && npx vitest run --project core content && npm run e2e -- parent
+files: [packages/core/src/content-types.ts, packages/core/test/announcements.test.ts (new), apps/mobile/src/features/parent/*, apps/mobile/test/features/news.test.ts (new), packages/i18n/src/en/*, packages/i18n/src/es/*, apps/admin/src/pages/live/messages.tsx, apps/admin/src/live/check.ts, packages/content/src/validate.ts, e2e/parent.spec.ts (new)]
+verify: npx vitest run --project mobile news && npx vitest run --project core announcements && npm run e2e -- parent
 parts: []
 ---
 

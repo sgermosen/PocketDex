@@ -7,7 +7,7 @@ size: M
 area: server
 status: open
 needs: [T-072, T-079, T-080, T-107]
-files: [packages/core/src/api.ts, packages/core/src/routes.ts, apps/server/src/db/migrations/025_address.sql (new), apps/server/src/routes/auth.ts, apps/server/src/routes/family.ts, apps/server/src/services/accounts.ts, apps/server/src/services/players.ts, apps/server/src/mail/templates.ts, apps/server/src/mail/texts.ts, apps/server/test/accounts/changes.test.ts (new), apps/server/README.md, apps/mobile/src/state/session/store.ts, apps/mobile/src/features/account/*, packages/i18n/src/en/account.ts, packages/i18n/src/es/account.ts, e2e/account.spec.ts, docs/legal/DATA_MAP.md]
+files: [packages/core/src/api.ts, packages/core/src/routes.ts, apps/server/src/db/migrations/025_address.sql (new), apps/server/src/routes/auth.ts, apps/server/src/routes/family.ts, apps/server/src/services/accounts.ts, apps/server/src/services/players.ts, apps/server/src/mail/templates.ts, apps/server/src/mail/texts.ts, apps/server/test/accounts/changes.test.ts (new), apps/server/README.md, apps/mobile/src/state/session/store.ts, apps/mobile/src/features/account/*, packages/i18n/src/en/account.ts, packages/i18n/src/es/account.ts, e2e/account.spec.ts (new), docs/legal/DATA_MAP.md]
 verify: npx vitest run --project server accounts/ && npx vitest run --project mobile session && npm run e2e -- account
 parts: []
 ---

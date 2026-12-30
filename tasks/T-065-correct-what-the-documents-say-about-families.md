@@ -5,7 +5,9 @@ phase: 1
 tier: haiku
 size: S
 area: docs
-status: open
+status: taken
+since: 2026-12-30 00:00
+by: 2026-12-29-a
 needs: []
 files: [docs/UX_BLUEPRINT.md, docs/SECURITY.md, docs/ENGAGEMENT.md, docs/COMPLIANCE.md, docs/legal/en/refunds.md, docs/legal/es/refunds.md, docs/guides/ADD_A_SCREEN.md, packages/core/src/api.ts, packages/core/src/balance.ts, packages/core/src/rules/trails.ts, packages/content/src/quests.ts, packages/content/src/es/shared.ts, apps/mobile/src/ui/controls/TextField.tsx, apps/mobile/src/ui/game/QrCode.tsx]
 verify: npm run legal && npx vitest run --project tools legal-texts && npx vitest run --project content && npm run typecheck
@@ -66,3 +68,6 @@ Why each new sentence is true (look, do not believe):
 - [ ] The verify command is green, and the grep of step 5 finds nothing else.
 - [ ] Both refund pages have the same new date in all four places.
 - [ ] Somebody who speaks Spanish every day has it on the list to read (`docs/legal/README.md` section 5): write it into your page of the journal.
+
+## Where it stands
+Just started.

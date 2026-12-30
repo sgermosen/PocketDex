@@ -91,13 +91,13 @@ Counted by `npm run status -- --write` from the contracts and the code. Without 
 <!-- status:start -->
 | Part | There | Planned | |
 |---|---|---|---|
-| Screens of the app | 4 | 38 | 10 % |
-| Text files of the screens (English, then Spanish) | 4 | 25 | 16 % |
-| 3D scenes | 7 | 8 | 87 % |
+| Screens of the app | 8 | 38 | 21 % |
+| Text files of the screens (English, then Spanish) | 10 | 26 | 38 % |
+| 3D scenes | 8 | 8 | complete |
 | Views in the real room (AR) | 0 | 3 | 0 % |
-| Routes of the server | 36 | 76 | 47 % |
+| Routes of the server | 55 | 76 | 72 % |
 | Live line for family parties | 0 | 1 | 0 % |
-| 3D recipes of the creatures | 304 | 368 | 82 % |
-| 3D recipes of the scenery | 22 | 64 | 34 % |
-| Tasks | 4 | 91 | 0 in work |
+| 3D recipes of the creatures | 310 | 368 | 84 % |
+| 3D recipes of the scenery | 27 | 64 | 42 % |
+| Tasks | 6 | 115 | 27 in work |
 <!-- status:end -->

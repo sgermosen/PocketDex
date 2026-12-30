@@ -23,6 +23,13 @@ const INACTIVE_DAYS = 365;
 /** The warning arrives this long before. */
 const WARNING_DAYS = 30;
 
+/** One that fails must not keep the others here. The job says so at the end and tries again next time. */
+async function each<T>(list: readonly T[], work: (item: T) => Promise<void>): Promise<void> {
+  const errors: unknown[] = [];
+  for (const item of list) await work(item).catch((error: unknown) => errors.push(error));
+  if (errors.length) throw errors[0];
+}
+
 export class Farewell {
   private readonly base: Base;
   private readonly accounts: Accounts;
@@ -52,7 +59,7 @@ export class Farewell {
   /** The last grown-up takes the whole family along; otherwise the others stay. */
   async askForDeletion(session: PlayerSession, password: string): Promise<{ deleteAfter: number }> {
     await this.accounts.needPassword(session.playerId, password);
-    await this.accounts.mayWrite(session.playerId);
+    await this.accounts.mayWrite('deletion', session.playerId);
     return this.base.db.tx(async (t) => {
       await this.families.lock(t, session.familyId);
       const account = await this.accounts.account(t, session.playerId);
@@ -157,10 +164,10 @@ export class Farewell {
       [time],
     );
     const erased = { families: 0, members: 0 };
-    for (const { player_id: playerId, family_id: familyId } of found) {
+    await each(found, async ({ player_id: playerId, family_id: familyId }) => {
       const what = await db.tx((t) => this.eraseOne(t, { playerId, familyId }, over, time));
       if (what) erased[what]++;
-    }
+    });
     return erased;
   }
 
@@ -200,8 +207,8 @@ export class Farewell {
       'SELECT id FROM families WHERE warned_at IS NULL AND last_day <= $1 LIMIT 200',
       [addDays(today, WARNING_DAYS - INACTIVE_DAYS)],
     );
-    for (const { id } of quiet) {
-      await db.tx(async (t) => {
+    await each(quiet, ({ id }) =>
+      db.tx(async (t) => {
         const { count } = await t.query('UPDATE families SET warned_at = $2 WHERE id = $1 AND warned_at IS NULL', [
           id,
           now,
@@ -215,20 +222,20 @@ export class Farewell {
           const { email, locale } = await this.accounts.account(t, adult.id);
           await this.outbox.add(t, inactivityMail({ to: email, locale }, { deleteAfter: now + WARNING_DAYS * DAY }));
         }
-      });
-    }
+      }),
+    );
     const gone = await db.query<{ id: string }>(
       'SELECT id FROM families WHERE warned_at <= $1 AND last_day <= $2 LIMIT 200',
       [now - WARNING_DAYS * DAY, addDays(today, -INACTIVE_DAYS)],
     );
-    for (const { id } of gone) {
-      await db.tx(async (t) => {
+    await each(gone, ({ id }) =>
+      db.tx(async (t) => {
         const [still] = await t.query('SELECT 1 FROM families WHERE id = $1 AND warned_at IS NOT NULL FOR UPDATE', [
           id,
         ]);
         if (still) await this.eraseFamily(t, id);
-      });
-    }
+      }),
+    );
     return `${quiet.length} families asked, ${gone.length} deleted after a year without playing`;
   }
 }

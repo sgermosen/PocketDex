@@ -31,6 +31,8 @@ export interface Placed extends Guest {
   waits: boolean;
 }
 
+/** The light of true colours, without the Mist: nobody was ever sad in a dream pot. */
+const HATCH = TRUE_COLOURS.filter(({ sprite }) => sprite !== 'puff');
 /** A model that never comes must not keep anybody invisible. */
 const PATIENCE_S = 12;
 const SMALLEST = 0.001;
@@ -61,7 +63,7 @@ export function GardenFriend({
     setOut(true);
     if (!hatches) return;
     const tint = speciesOf(speciesId)?.tint;
-    burst({ recipe: TRUE_COLOURS, at: [home.x, POT.rim, home.z], height: height * 0.9, ...(tint ? { tint } : {}) });
+    burst({ recipe: HATCH, at: [home.x, POT.rim, home.z], height: height * 0.9, ...(tint ? { tint } : {}) });
     show.play([[0.55, () => castMember(uid)?.actor()?.once('happy')]]);
   };
   const latest = useRef(appear);

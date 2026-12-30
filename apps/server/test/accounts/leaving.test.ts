@@ -213,6 +213,27 @@ describe('the letter that a deletion is done', () => {
       expect(letters(parent).filter((mail) => mail.subject === 'Everything is deleted')).toHaveLength(1);
   });
 
+  it('does not wait for a family that cannot be deleted today, and the job says so', async () => {
+    const [stuck, next] = [await world.parent(), await world.parent()];
+    await leave(stuck);
+    await leave(next);
+    world.clock.advance(14 * DAY);
+    const sealed = (
+      await world.db.query<{ email_enc: string }>('SELECT email_enc FROM accounts WHERE player_id = $1', [stuck.id])
+    )[0]!.email_enc;
+    const write = (value: string) =>
+      world.db.query('UPDATE accounts SET email_enc = $2 WHERE player_id = $1', [stuck.id, value]);
+    await write(sealed.replace(/^[^.]+/, 'd20000101'));
+    await expect(world.services.farewell.deleteDue()).rejects.toThrow('No data key');
+    expect(await exists('accounts', 'player_id', next.id)).toBe(false);
+    expect(await exists('accounts', 'player_id', stuck.id)).toBe(true);
+    await write(sealed);
+    await world.services.farewell.deleteDue();
+    expect(await exists('accounts', 'player_id', stuck.id)).toBe(false);
+    await world.settled();
+    for (const parent of [stuck, next]) expect(letters(parent).at(-1)!.subject).toBe('Everything is deleted');
+  });
+
   it('does not come a second time after a backup was restored', async () => {
     const parent = await world.parent();
     await world.settled();
