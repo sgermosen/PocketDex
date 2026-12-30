@@ -201,7 +201,7 @@ describe('the doors', () => {
   const kid: Who = { status: 'signedIn', role: 'kid' };
 
   it.each([
-    ['a guest', guest, ['report', 'safety', 'placeGlobe', 'account', 'joinFamily', 'legal']],
+    ['a guest', guest, ['report', 'safety', 'placeGlobe', 'account', 'account', 'joinFamily', 'legal']],
     [
       'a grown-up',
       adult,
@@ -220,6 +220,8 @@ describe('the doors', () => {
     const push = vi.fn();
     for (const door of doors(guest)) door.open({ push });
     expect(push).toHaveBeenCalledWith('account', { step: 'register' });
+    // a new phone of a family that has an account: nobody looks for that below "Make a family account"
+    expect(push).toHaveBeenCalledWith('account', { step: 'login' });
     expect(push).toHaveBeenCalledWith('legal', { text: 'privacy-notice' });
   });
 

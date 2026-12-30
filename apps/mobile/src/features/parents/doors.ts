@@ -15,6 +15,7 @@ type DoorId =
   | 'account'
   | 'accountOfChild'
   | 'make'
+  | 'enter'
   | 'join'
   | 'privacy';
 export interface Door {
@@ -38,6 +39,8 @@ const DOORS: Record<DoorId, Omit<Door, 'id'>> = {
   account: { screen: 'account', icon: 'account', open: (nav) => nav.push('account') },
   accountOfChild: { screen: 'account', icon: 'account', open: (nav) => nav.push('account') },
   make: { screen: 'account', icon: 'account', open: (nav) => nav.push('account', { step: 'register' }) },
+  // the family with a new phone, and the testers of the stores: both have an account and are guests here
+  enter: { screen: 'account', icon: 'lantern', open: (nav) => nav.push('account', { step: 'login' }) },
   join: { screen: 'joinFamily', icon: 'phone-pair', open: (nav) => nav.push('joinFamily') },
   privacy: { screen: 'legal', icon: 'sign-lock', open: (nav) => nav.push('legal', { text: 'privacy-notice' }) },
 };
@@ -49,7 +52,7 @@ export const holderOf = ({ status, role }: Who): Holder =>
 
 /** What is asked for most often comes first. */
 const ORDER: Record<Holder, readonly DoorId[]> = {
-  guest: ['reportToday', 'rules', 'globe', 'make', 'join', 'privacy'],
+  guest: ['reportToday', 'rules', 'globe', 'make', 'enter', 'join', 'privacy'],
   grownUp: ['questions', 'report', 'rules', 'globe', 'phones', 'store', 'account', 'privacy'],
   child: ['rulesToRead', 'globe', 'accountOfChild', 'privacy'],
 };
