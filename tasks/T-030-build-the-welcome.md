@@ -115,7 +115,7 @@ without a graphics card, that is no test for every day.
 **Missing:** `npm run check` is not green, but nothing of this task is red in it (30 December, 05:30 to 05:37 UTC: lint, recipes, content and backlog green, 5,377 of 5,380 tests). Red are only tasks that others are working on:
 `e2e/place-globe.spec.ts:9` takes a file that leads into a package (T-071), a function in `features/festival` is called `fetch` like the one of the network (T-053), `Date.now()` in `CreatureScreen.tsx` (T-041) and `WardrobeScreen.tsx` (T-045).
 
-**Next step:** the second pair of eyes. On the emulator of Android somebody looks at the label below the lantern: `npm run look -- phone -g "title|welcome"`.
+**Next step:** the second pair of eyes. On a real phone only the dark attic was seen so far: four lines for the parade (`npm run look -- phone`) are written down in T-261, whose file the list of scenes is.
 
 Decisions:
 - Taken by hand although T-033 is not `done`: its pieces in `src/meet/` were built at the same moment, only beat 6 needs them.

@@ -81,6 +81,7 @@ export { Tag } from './surfaces/Tag.tsx';
 export { Trouble } from './surfaces/Trouble.tsx';
 export { useGuide } from './surfaces/use-guide.ts';
 export { Countless } from './text/Countless.tsx';
+export { useCrowded } from './text/crowded.ts';
 export type { LegalTextProps } from './text/LegalText.tsx';
 export { LegalText } from './text/LegalText.tsx';
 export { boxesIn } from './text/legal.ts';

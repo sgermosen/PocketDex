@@ -44,7 +44,7 @@ export const placeGlobe = {
 
   map: {
     find: 'Ahora mueve el mapa: en el centro va el lugar donde sueles empezar. No tiene que ser la puerta de tu casa.',
-    stands: 'Aquí está. Mueve el mapa si debe estar en otro lugar.',
+    stands: 'Aquí está. Mueve el mapa si debe estar en\u00a0otro\u00a0lugar.',
     picture: 'Mapa con el cristal en el centro',
     north: 'Más al norte',
     east: 'Más al este',
@@ -58,22 +58,22 @@ export const placeGlobe = {
       one: '{distance}, más o menos {count} minuto hasta el borde',
       other: '{distance}, unos {count} minutos hasta el borde',
     },
-    own: '{name}: hasta {distance}',
+    own: '{name}: hasta\u00a0{distance}',
     rules: 'Reglas de {name}',
     place: 'Ponerlo aquí',
     leave: 'Dejarlo donde estaba',
     elsewhere: 'Ponerlo en otro lugar',
     show: 'Mostrar el código',
-    showText: 'Así otro teléfono recibe el mismo globo.',
+    showText: 'Así otro teléfono recibe el\u00a0mismo\u00a0globo.',
   },
 
   stands: {
     title: 'Aquí está tu globo.',
     text: 'Ahora te esperan tus propias calles.',
-    meadow: 'Las calles llegan en cuanto haya conexión. Hasta entonces es una pradera.',
-    none: 'Todavía no tenemos un mapa de este lugar. Hasta entonces es una pradera.',
+    meadow: 'Las calles llegan en cuanto haya conexión. Hasta entonces es\u00a0una\u00a0pradera.',
+    none: 'Todavía no tenemos un mapa de este lugar. Hasta entonces es\u00a0una\u00a0pradera.',
     newCode: 'Mostrar el código nuevo',
-    others: 'Los otros teléfonos de la familia todavía tienen el globo anterior.',
+    others: 'Los otros teléfonos de la familia todavía tienen el\u00a0globo\u00a0anterior.',
     go: 'Ir al globo',
   },
   enough: {

@@ -4,7 +4,7 @@ import { createTranslator } from '@game/i18n';
 import type { Locator } from '@playwright/test';
 import type { LegalId } from '../apps/mobile/src/contracts/legal.ts';
 import type { DeviceSettings } from '../apps/mobile/src/contracts/state.ts';
-import { picturesOf, titleIn, unbroken } from '../apps/mobile/src/features/settings/settings.ts';
+import { breakable, picturesOf, titleIn, unbroken } from '../apps/mobile/src/features/settings/settings.ts';
 import { LEGAL } from '../apps/mobile/src/generated/legal.ts';
 import brand from '../brand.json' with { type: 'json' };
 import { addKid, pair, signUp } from './support/family.ts';
@@ -274,9 +274,9 @@ test('every text is there in both languages, and whoever comes back finds the li
   // from one text to the next and back again
   await openText(game, 'terms-of-use');
   const link = at(game, 'text-terms-of-use').getByRole('button', { name: 'Community rules' });
+  // as long as a new page takes no touch, a click looks for another place to scroll to
+  await expect(game.page.getByTestId('first-moments')).toHaveCount(0);
   await link.scrollIntoViewIfNeeded();
-  // a page comes up a little while it opens
-  await game.settled(300);
   const line = (await link.boundingBox())!.y;
   await link.click();
   await expect(at(game, 'text-community-rules')).toBeVisible();
@@ -367,7 +367,7 @@ test('the thank you needs no network, and every part tells who made it and what 
   await touch(game, 'to-credits');
   await game.at('credits');
   await game.picture('credits', { also: ['small', 'tablet'] });
-  await expect(game.text('© OpenStreetMap contributors')).toBeVisible();
+  await expect(at(game, 'credit-map')).toContainText(breakable('© OpenStreetMap contributors'));
   await game.do((g) => g.grownUp('yes'));
   for (const id of ['credit-code', 'credit-map', 'credit-lens', 'credit-towns', 'credit-licence'])
     await touch(game, id);

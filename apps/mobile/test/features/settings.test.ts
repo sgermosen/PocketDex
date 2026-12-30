@@ -5,6 +5,7 @@ import type { LegalId } from '../../src/contracts/legal.ts';
 import { dayText, mishapsOf } from '../../src/features/settings/mishaps.ts';
 import {
   aroundPictures,
+  breakable,
   picturesOf,
   rowsOf,
   SCENE_COUNT,
@@ -172,6 +173,11 @@ describe.each(LANGUAGES.map((one) => one.id))('the texts of docs/legal in %s', (
     const last = below.at(-1);
     expect(last?.kind === 'text' ? plain(last.words) : '').toMatch(/2026-12-24 · .*\]$/);
   });
+});
+
+it('lets a long name break where it was put together, and nowhere else', () => {
+  const name = createTranslator('es')('settings.credits.map');
+  expect(breakable(name).split('\u200B')).toEqual(['© Colaboradores de Open', 'Street', 'Map']);
 });
 
 it('has a plain picture for a row that is added later', () => {

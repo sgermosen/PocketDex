@@ -37,6 +37,12 @@ export const newGuard = (now: number, tz = 0): Guard => ({
   wells: 0,
 });
 
+/** The local day of a player, for what other areas allow once a day. It never goes back: see admit(). */
+export const dayOf = (g: Guard, now: number): string => {
+  const day = dayKey({ now, tz: g.tz });
+  return day > g.day ? day : g.day;
+};
+
 export type Verdict =
   /** corrected: the phone used another time, so its result may be different. */
   | { ok: true; now: number; tz: number; corrected: boolean }

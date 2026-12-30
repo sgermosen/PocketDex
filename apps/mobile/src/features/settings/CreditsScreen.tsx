@@ -3,6 +3,7 @@ import { nav, openOutside } from '../../nav/index.ts';
 import type { IconName } from '../../ui/index.ts';
 import { Icon, Page, Row, Rows, Speaker, useText } from '../../ui/index.ts';
 import { LETTERS, LicenceTray, SoftwareTray } from './Licences.tsx';
+import { breakable } from './settings.ts';
 
 /** Whose work is inside. Their own words stay as they want to be named; what is ours around them is a thank you. */
 export function CreditsScreen() {
@@ -22,7 +23,7 @@ export function CreditsScreen() {
       <Speaker text={t('settings.credits.hello')} face="happy" />
       <Rows>
         {link('story', brand.game, t('settings.credits.code'), brand.repository, 'credit-code')}
-        {link('map', t('settings.credits.map'), t('settings.credits.mapText'), COPYRIGHT.map, 'credit-map')}
+        {link('map', breakable(t('settings.credits.map')), t('settings.credits.mapText'), COPYRIGHT.map, 'credit-map')}
         {link('room', t('settings.credits.lens'), t('ar.google.words'), COPYRIGHT.google, 'credit-lens')}
         {link(
           'place-globe',

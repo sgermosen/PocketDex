@@ -286,6 +286,10 @@ function productionProblems(e: Env): string[] {
     out.push('GOOGLE_PACKAGE_NAME is still the example');
   if (e.GOOGLE_SERVICE_ACCOUNT && !e.GOOGLE_CERT_SHA256.length)
     out.push('GOOGLE_CERT_SHA256 is missing: repackaged apps could not be told apart');
+  if (e.STORE_PROVIDERS.includes('google') && !(e.GOOGLE_PUBSUB_AUDIENCE && e.GOOGLE_PUBSUB_ACCOUNT))
+    out.push(
+      'GOOGLE_PUBSUB_AUDIENCE or GOOGLE_PUBSUB_ACCOUNT is missing: nobody would tell us what was paid when the phone is gone',
+    );
   if (e.MAIL_PROVIDER !== 'smtp')
     out.push('MAIL_PROVIDER must be smtp: nobody could confirm an address or reset a password');
   for (const name of OPERATOR) {

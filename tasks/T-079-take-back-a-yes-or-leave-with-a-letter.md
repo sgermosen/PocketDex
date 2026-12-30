@@ -6,7 +6,7 @@ tier: opus
 size: M
 area: server
 status: taken
-since: 2026-12-30 01:14
+since: 2026-12-30 05:44
 by: 2026-12-29-a
 needs: [T-078]
 files: [packages/core/src/routes.ts, apps/server/src/db/migrations/006_letters.sql (new), apps/server/src/services/consents.ts (new), apps/server/src/services/farewell.ts, apps/server/src/services/accounts.ts, apps/server/src/services/index.ts, apps/server/src/services/export.ts, apps/server/src/mail/texts.ts, apps/server/src/mail/templates.ts, apps/server/src/mail/index.ts, apps/server/src/routes/auth.ts, apps/server/src/routes/links.ts, apps/server/src/routes/link-texts.ts, apps/server/src/jobs/index.ts, apps/server/test/accounts/letters.test.ts (new), apps/server/test/support/world.ts, apps/server/test/public.test.ts, apps/server/test/adapters/mail.test.ts, apps/server/test/jobs.test.ts, apps/mobile/test/privacy-gate.test.ts, e2e/letters.spec.ts (new), docs/legal/en/delete-your-account.md, docs/legal/es/delete-your-account.md, docs/legal/DATA_MAP.md, docs/legal/RELEASE_CHECKLIST.md, docs/COMPLIANCE.md, docs/SECURITY.md, docs/DEPLOYMENT.md, .env.example]
@@ -77,7 +77,11 @@ app with accounts. Whoever can read the letters of an address owns the account: 
 - **`/link/verify` confirms as soon as a page is opened** (`routes/links.ts`, `kind === 'verify'`): the filter of a company that opens every link in a real browser says yes instead of the parent, and an address whose owner did nothing stays for ever. It needs a button like the new pages: *This is my address* / *Es mi
   dirección*. `confirm` in `e2e/support/family.ts` and `openLetter` in `e2e/account.spec.ts` (T-072) then have to press it, and `public.test.ts` says that the script sends nothing before
 - **Days in letters are days where the reader lives, no longer in UTC** (step 7 said "like in the letters"): `mailDay(at, reader)` in `mail/texts.ts`. `accounts.account()` returns `tz` for it, `readerOf()` in `letters.ts` makes the reader. A web page knows the day of its own browser: `toLocaleDateString` without a time zone
+- A second grown-up who was invited, but has never confirmed the address, can delete a child for ever, at once and with nothing but the own password (`removeKid` in `farewell.ts` asks for no confirmed address). The invitation came from a parent who had confirmed, so this may be right. Decide it when you build the letter
+  about it: the parent who said yes for this child should at least hear of it
 - `goneMail` now also asks whether others stay (`othersStay`), and "Keep my account" sends a new link only when the last one is dead (`accounts.renewLink`)
+- **Decided** (2026-12-29-a, 05:44 UTC): `removeKid` asks for a confirmed address, exactly like adding a child does (`families.ts:163`, answer `emailUnverified`, the sentence of the app exists). It cannot be undone, so it must not hang on an invitation that nobody has answered yet. The parent who said yes for this child gets the letter about it, whoever of the two deleted.
+  Nobody loses a right by that: the link in the first letter is one touch away, and the deletion of the own account needs no confirmed address
 
 ## Where it stands
 Just started.

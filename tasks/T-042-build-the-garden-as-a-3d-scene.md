@@ -81,12 +81,12 @@ stand and the photo spot. The scene only shows and tells what was touched. All b
 
 ## Where it stands
 **Works, seen in pictures:** twelve friends by day (phone, small, tablet) and at night (phone, small, tablet), one friend (phone, small, tablet), dusk, 300 friends with four pots, also with low quality and in calm mode, planting and hatching while somebody looks, a new friend who walks in from
-the side, somebody who was let go and walks out, close-ups of friends and pots, four other globes (`backyard-wilds`, `puddle-harbor`, `snowdrift-lane`, `echo-attic`), friends who are still eggs, letters that rise from every sleeper. Meadow, fence, hills, things of the globe, stall, wardrobe, photo spot, string of lights, mushrooms that shine in the evening, picnic quilt, butterflies; pots empty, growing,
+the side, somebody who was let go and walks out, close-ups of friends and pots, six other globes (`backyard-wilds`, `puddle-harbor`, `snowdrift-lane`, `echo-attic`, `hullabaloo-fair`, `dreamlight-library`), friends who are still eggs, letters that rise from every sleeper. Meadow, fence, hills, things of the globe, stall, wardrobe, photo spot, string of lights, mushrooms that shine in the evening, picnic quilt, butterflies; pots empty, growing,
 ready. In calm mode nobody moved a single point in 8 seconds (measured with `__game.touchables()`).
 **Works in unit tests** (`test/stage/garden.test.ts`, 39 tests; `rig.test.ts`, `stream.test.ts`): places, guests, five minutes of daily life for four families, camera on four screens, close-up of every size of friend at every place, furniture closed
 and small, lawn green in every globe by day and at night.
 **Works in the browser with a real finger:** two friends, three pots, three doors and the grass (`-g answers`, passed again at 05:13 in 1.0 minutes).
-**Written, but not yet seen:** the globes `crumb-kingdom`, `hullabaloo-fair` and `dreamlight-library`.
+**Written, but not yet seen:** the globe `crumb-kingdom`.
 **The final pictures** (30 December, 04:37 to 05:13 UTC): all five browser tests passed, their pictures were looked at on phone, small and tablet (each test needs up to 170 s without a graphics card).
 **Under the real screen** (T-043, looked at on a phone at 05:19 and 05:28): the small buttons lie right below their pots, a friend who is touched stands free between the numbers at the top and its card, and whoever hatches laughs in its own pot above the card, then goes
 back to the others.
@@ -102,7 +102,8 @@ How it is put together: `garden-places.ts` (where), `garden-ways.ts` (how to get
 `GardenFriends.tsx`, `GardenFriend.tsx`, `GardenPots.tsx`, `GardenLights.tsx`, `Butterflies.tsx` only carry out.
 
 Decisions, each with its reason:
-- *Meadow of its own* (`clay/meadow.ts`) instead of the plain `Island`: a garden should be green, but the ground of the first globe is beige. The lawn takes a fifth of its colour from the globe
+- *Meadow of its own* (`clay/meadow.ts`) instead of the plain `Island`: a garden should be green, but the ground of the first globe is beige. The lawn takes a tenth of its colour from the globe: with a fifth it was khaki in
+  the red light of the fair
 - *Rules of the life are pure modules, components only carry them out*: only so a quarter of an hour of a garden can be played in a unit test
 - *Friends are 0.74 m tall*, not 0.62: they are the stars of this place, and on a phone they were too small to be recognised
 - *20 spots and at most 16 friends at once*, not 25: a few places stay free, otherwise nobody could stroll anywhere, and everybody can be seen

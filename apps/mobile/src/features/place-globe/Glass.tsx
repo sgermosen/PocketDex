@@ -198,7 +198,8 @@ export function Glass({ width, height, own, held, stands, meadow }: GlassProps) 
           <View style={[styles.tag, { top: middle + r * own.share - (TAG * readable) / 2 }]}>
             <Words
               kind="label"
-              style={[styles.said, { fontSize: 12 * readable, lineHeight: 16 * readable }]}
+              align="center"
+              style={[styles.said, { fontSize: 12 * readable, lineHeight: 16 * readable, maxWidth: 2 * r }]}
               testID="place-own"
             >
               {own.label}

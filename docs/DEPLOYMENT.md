@@ -338,6 +338,7 @@ They also deliver what somebody has paid when the phone is gone a second later. 
 4. Create a subscription on the topic: type **Push**, address `https://play.example.com/v1/store/google/notifications`, **Enable authentication**, service account
    `play-push`, audience `https://play.example.com`.
 5. In `production.env`: `GOOGLE_PUBSUB_AUDIENCE=https://play.example.com` and `GOOGLE_PUBSUB_ACCOUNT=play-push@PROJECT.iam.gserviceaccount.com`.
+   As long as it sells through Google Play, the server does not start without both.
 6. Play Console → Monetize with Play → Monetization setup → Real-time developer notifications: `projects/PROJECT/topics/play-notifications`, content
    **"Subscriptions, voided purchases, and all one-time products"**, Send test notification, Save. With any other choice nobody tells us about payments.
 

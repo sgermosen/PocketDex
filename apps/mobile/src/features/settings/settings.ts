@@ -93,6 +93,8 @@ export function titleIn(blocks: readonly LegalBlock[], values: Readonly<Record<s
 
 /** A ribbon has room for few words in a line, and "grown-/ups" is none of them. */
 export const unbroken = (title: string): string => title.replaceAll('-', '\u2011');
+/** "OpenStreetMap" in large letters is longer than the line of a small phone, so it may break where it was put together. */
+export const breakable = (name: string): string => name.replace(/(\p{Ll})(?=\p{Lu})/gu, '$1\u200B');
 
 export interface Told {
   /** What the picture shows, for somebody who does not see it. */

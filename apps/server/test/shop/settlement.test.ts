@@ -178,6 +178,10 @@ describe('a receipt', () => {
     const pending = await confirm(parent, body.orderId, receipt);
     expect(pending).toMatchObject({ status: 503, error: 'receiptPending', body: { retryAfter: 30 } });
     expect(pending.headers['retry-after']).toBe('30');
+    // the only place that tells an operator why a family has paid and waits
+    const [line] = world.log.filter((l) => l.includes('a receipt has to wait') && l.includes(body.orderId));
+    expect(line).toContain('payment is pending');
+    expect(line).not.toContain(receipt.purchaseToken);
     world.store.settle(receipt);
     world.store.broken = true;
     expect(await confirm(parent, body.orderId, receipt)).toMatchObject({ status: 503, error: 'receiptPending' });
@@ -258,9 +262,13 @@ describe('messages from the store', () => {
       [parent.id, `refund:${id}`, `item:${item.id}`],
     );
     expect(taken!.delta).toBe(-(item.qty - 1));
-    // the old receipt does not bring it back
+    // the old receipt does not bring it back, and the support team still sees who gave the money back
     expect(await confirm(parent, id, receipt)).toMatchObject({ status: 200, body: { order: { status: 'refunded' } } });
+    await confirm(parent, id, { ...receipt, purchaseToken: 'nobody knows it' });
     expect((await stateOf(parent)).bag[item.id] ?? 0).toBe(0);
+    expect(await world.db.query('SELECT note FROM orders WHERE id = $1', [id])).toEqual([
+      { note: 'refunded by the store' },
+    ]);
   });
 
   it('about a refund that the store has taken back deliver once more', async () => {

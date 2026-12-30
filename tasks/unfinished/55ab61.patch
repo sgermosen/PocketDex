@@ -1,160 +1,8 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
 
-diff --git a/apps/mobile/test/features/festival-print.test.ts b/apps/mobile/test/features/festival-print.test.ts
-new file mode 100644
-index 0000000000000000000000000000000000000000..4c143b03465afbd4fafd396f32e62f463b2f77cb
---- /dev/null
-+++ b/apps/mobile/test/features/festival-print.test.ts
-@@ -0,0 +1,146 @@
-+/** What can go wrong when a poster is printed: a name that does not fit, ink that nobody can read, a picture that jumps. */
-+import { content, contentFor } from '@game/content';
-+import { describe, expect, it } from 'vitest';
-+import { LOOP_MS, stateOf } from '../../src/features/festival/life.ts';
-+import { pathOf } from '../../src/features/festival/path.ts';
-+import { stripOf } from '../../src/features/festival/prints/edge.ts';
-+import { PRINTED, printFor, printOf } from '../../src/features/festival/prints/index.ts';
-+import { SHEET } from '../../src/features/festival/prints/press.ts';
-+import type { Life } from '../../src/features/festival/prints/print.ts';
-+import { canBeSet, headlineOf } from '../../src/features/festival/type/headline.ts';
-+import { contrast } from '../../src/ui/theme/colour-math.ts';
-+
-+const PAPER = '#fbf0d6';
-+const CREAM = '#fffaf0';
-+/** The numbers of a path in the order in which they are drawn: M, L, C and Q with absolute places. */
-+const placesOf = (d: string): [number, number][] => {
-+  const numbers = (d.match(/-?\d*\.?\d+/g) ?? []).map(Number);
-+  return Array.from({ length: numbers.length / 2 }, (_, i) => [numbers[2 * i]!, numbers[2 * i + 1]!]);
-+};
-+
-+describe('the prints', () => {
-+  it('exist for every festival of the game, each with an edge of its own', () => {
-+    expect([...PRINTED].sort()).toEqual(content.events.map(({ id }) => id).sort());
-+    const edges = content.events.map(({ id }) =>
-+      JSON.stringify(
-+        stripOf(id, { key: '#000000', second: '#111111', third: '#222222' }, { length: 300, wide: 16, down: false }),
-+      ),
-+    );
-+    expect(new Set(edges).size).toBe(edges.length);
-+  });
-+
-+  it.each(PRINTED)('%s can be read: the ink on the paper, and the ribbon', (id) => {
-+    const { inks, layers } = printOf(id)!;
-+    expect(contrast(inks.key, PAPER)).toBeGreaterThan(7);
-+    expect(contrast(CREAM, inks.key)).toBeGreaterThan(7);
-+    expect(layers.length).toBeGreaterThan(1);
-+    expect(
-+      layers.some(({ life }) => life),
-+      'something in it lives',
-+    ).toBe(true);
-+  });
-+
-+  it.each(['#ffcf6b', '#f2e6bf', '#1c2f63', '#d8583f', '#000000', '#ffffff'])(
-+    'a festival that nobody has printed gets ink that can be read, whatever its colour is (%s)',
-+    (accent) => {
-+      const made = { id: 'street-fair', theme: { icon: 'no-such-picture' } };
-+      const { inks } = printFor(made, { accent, sky: [accent, accent] });
-+      expect(contrast(inks.key, PAPER)).toBeGreaterThan(7);
-+    },
-+  );
-+
-+  it('rain falls without a jump: after its whole way it looks as in the beginning', () => {
-+    for (const id of PRINTED)
-+      for (const { life, by, marks } of printOf(id)!.layers) {
-+        if (life !== 'stream') continue;
-+        const [x, y] = by!;
-+        const starts = marks.flatMap(({ d }) =>
-+          [...d.matchAll(/M(-?[\d.]+) (-?[\d.]+)/g)].map(([, a, b]) => [Number(a), Number(b)] as const),
-+        );
-+        const seen = ([a, b]: readonly [number, number]): boolean =>
-+          a > 0 && a < SHEET.width && b > 0 && b < SHEET.height;
-+        const has = ([a, b]: readonly [number, number]): boolean =>
-+          starts.some(([c, d]) => Math.abs(a - c) < 0.2 && Math.abs(b - d) < 0.2);
-+        for (const start of starts.filter(seen))
-+          expect(has([start[0] - x, start[1] - y]), `${id}: ${start}`).toBe(true);
-+        for (const [a, b] of starts) if (seen([a + x, b + y])) expect(has([a + x, b + y])).toBe(true);
-+      }
-+  });
-+});
-+
-+describe('what lives in a print', () => {
-+  const lives: Life[] = ['sway', 'flicker', 'bob', 'hop', 'twinkle', 'stream', 'pass'];
-+  it.each(lives)('%s ends where it begins, so that nobody sees the seam', (life) => {
-+    for (const after of [0, 0.33, 0.5]) {
-+      const [first, last] = [stateOf(life, 0, after, 0), stateOf(life, 1, after, 0)];
-+      for (const part of ['turn', 'wide', 'high', 'up', 'alpha', 'way'] as const)
-+        expect(last[part], part).toBeCloseTo(first[part], 6);
-+    }
-+  });
-+  it('a wheel has made a twelfth of its round by then', () => {
-+    expect(stateOf('turn', 1, 0, 0).turn - stateOf('turn', 0, 0, 0).turn).toBe(30);
-+  });
-+  it('nothing blinks: nobody gets dizzy or worse', () => {
-+    for (const life of [...lives, 'turn'] as const) {
-+      const alphas = Array.from({ length: 2_400 }, (_, i) => stateOf(life, i / 2_400, 0, 1).alpha);
-+      let turns = 0;
-+      for (let i = 2; i < alphas.length; i++)
-+        if ((alphas[i]! - alphas[i - 1]!) * (alphas[i - 1]! - alphas[i - 2]!) < 0) turns++;
-+      // two turns are one flash; three flashes in a second are the limit
-+      expect(turns / 2 / (LOOP_MS / 1_000), life).toBeLessThan(1);
-+    }
-+  });
-+});
-+
-+describe('the name in wooden letters', () => {
-+  const names = (['en', 'es'] as const).flatMap((language) =>
-+    contentFor(language).events.map(({ id, name }) => [name, id] as const),
-+  );
-+  it.each(names)('"%s" fills its line on every phone', (name, id) => {
-+    expect(canBeSet(name)).toBe(true);
-+    const { bend } = printOf(id)!;
-+    for (const width of [240, 295, 340, 625]) {
-+      const { letters, height } = headlineOf(name, { width, room: Math.min(190, width * 0.345), bend });
-+      const places = placesOf(letters);
-+      const [xs, ys] = [places.map(([x]) => x), places.map(([, y]) => y)];
-+      expect(Math.min(...xs)).toBeGreaterThanOrEqual(-0.5);
-+      expect(Math.max(...xs)).toBeLessThanOrEqual(width + 0.5);
-+      expect(Math.max(...xs) - Math.min(...xs), 'the longest line reaches from side to side').toBeGreaterThan(
-+        width * 0.9,
-+      );
-+      expect(Math.min(...ys)).toBeGreaterThanOrEqual(-1);
-+      expect(Math.max(...ys)).toBeLessThanOrEqual(height + 1);
-+      expect(height, `${width}`).toBeLessThan(width * 0.5);
-+    }
-+  });
-+  it('leaves names to the phone that have letters which nobody has cut', () => {
-+    expect(canBeSet('お祭り')).toBe(false);
-+  });
-+});
-+
-+describe('the path', () => {
-+  it.each([1, 2, 3, 4, 5, 6, 7, 8])('has room for %i tasks, side by side and one below the other', (count) => {
-+    for (const [width, size] of [
-+      [240, 78],
-+      [298, 88],
-+      [520, 88],
-+    ] as const) {
-+      const { stops, line, height } = pathOf(count, { width, size });
-+      expect(stops).toHaveLength(count);
-+      for (const [x, y] of stops) {
-+        expect(x - size / 2).toBeGreaterThanOrEqual(-0.5);
-+        expect(x + size / 2).toBeLessThanOrEqual(width + 0.5);
-+        expect(y - size / 2).toBeGreaterThanOrEqual(-0.5);
-+        expect(y + size / 2).toBeLessThan(height);
-+      }
-+      stops.forEach(([x, y], i) => {
-+        for (const [a, b] of stops.slice(i + 1)) expect(Math.hypot(x - a, y - b)).toBeGreaterThanOrEqual(size);
-+      });
-+      // it leads on to what lies below, in the middle
-+      expect(placesOf(line).at(-1)).toEqual([width / 2, height]);
-+    }
-+  });
-+  it('is not there when a festival has no tasks', () => {
-+    expect(pathOf(0, { width: 298, size: 88 })).toEqual({ stops: [], line: '', height: 0 });
-+  });
-+});
 diff --git a/e2e/place-globe.spec.ts b/e2e/place-globe.spec.ts
-index d6cc22f851f1d181ff280b7409bda2dc040d741d..39e30e8f70806596d9d046e53b095040285216df 100644
+index d6cc22f851f1d181ff280b7409bda2dc040d741d..60853154ec891c8e821c8a58330c8076c258f630 100644
 --- a/e2e/place-globe.spec.ts
 +++ b/e2e/place-globe.spec.ts
 @@ -6,7 +6,8 @@ import type { LatLng } from '@game/core';
@@ -323,6 +171,18 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..39e30e8f70806596d9d046e53b095040
    await game.picture('others', { also: ['small', 'tablet'] });
    await at(game, 'place-show').click();
    await expect(game.page.getByRole('img', { name: 'Code with the place of your globe' })).toBeVisible();
+@@ -384,9 +414,9 @@ test('the fourth move of a day waits until tomorrow, but another size and the ne
+   const { globeMovesPerDay } = BALANCE.limits;
+   await game.do((g) => g.place());
+   const home = (await globeOf(game))!;
+-  // more than one cell of five kilometres apart, and each of them another area for the rules
++  // more than one cell of five kilometres apart, and each of them another area for the rules. The first place of the day counts as well
+   const areas: LatLng[] = [];
+-  for (let i = 1; areas.length < globeMovesPerDay; i++) {
++  for (let i = 1; areas.length < globeMovesPerDay - 1; i++) {
+     const center = { lat: home.center.lat + i * 0.1, lng: home.center.lng };
+     const last = areas.at(-1) ?? home.center;
+     if (flavourOf(center) !== flavourOf(last)) areas.push(center);
 @@ -399,11 +429,12 @@ test('the fourth move of a day waits until tomorrow, but another size and the ne
    const last = (await globeOf(game))!;
  
@@ -340,7 +200,30 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..39e30e8f70806596d9d046e53b095040
    await at(game, 'dialog-yes').click();
    expect(await globeOf(game)).toEqual(last);
    await expect(at(game, 'place-say')).toHaveText('Here it stands. Move the map if it should stand somewhere else.');
-@@ -433,7 +464,7 @@ test('on the phone of a small child it asks for a grown-up, and says where the g
+@@ -419,6 +450,14 @@ test('on the phone of a small child it asks for a grown-up, and says where the g
+ }) => {
+   await game.open({ age: 'little' });
+   await game.do((g) => g.place());
++  /** What only somebody can answer who has learned to multiply. */
++  const answer = async (): Promise<void> => {
++    await expect.poll(() => game.do((g) => g.question() !== null)).toBe(true);
++    const { factors } = (await game.do((g) => g.question()))!;
++    for (const digit of String(factors[0] * factors[1])) await at(game, `grown-up-key-${digit}`).click();
++    await at(game, 'grown-up-key-sign-check').click();
++  };
++  const timeIsOver = (): Promise<void> => game.do((g) => g.stores.device.setState({ parentUntil: g.now() + 100 }));
+   await game.do((g) => {
+     g.parent(false);
+     g.grownUp('ask');
+@@ -426,27 +465,31 @@ test('on the phone of a small child it asks for a grown-up, and says where the g
+   });
+   await expect.poll(() => game.do((g) => g.question() !== null)).toBe(true);
+   await expect(at(game, 'place-map')).toHaveCount(0);
+-  const { factors } = (await game.do((g) => g.question()))!;
+-  for (const digit of String(factors[0] * factors[1])) await at(game, `grown-up-key-${digit}`).click();
+-  await at(game, 'grown-up-key-sign-check').click();
++  await answer();
+   await game.at('placeGlobe');
    await streetsAreThere(game);
    await expect(at(game, 'place-own')).toContainText('up to 400 m');
    await game.picture('small-child', { also: ['small', 'tablet'] });
@@ -349,7 +232,32 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..39e30e8f70806596d9d046e53b095040
    await game.at('safety');
    await game.do((g) => g.nav.back());
    await game.at('placeGlobe');
-@@ -454,9 +485,8 @@ test('the globe can be taken away, and the phone forgets the place', async ({ ga
+ 
+-  // looking for the own street takes longer than the parent area stays open
++  // looking for the own street takes longer than the rooms of the grown-ups stay open: they ask, and the map waits as it is
++  const before = (await globeOf(game))!;
+   await at(game, 'place-north').click();
+-  await game.do((g) => g.parent(false));
+-  await at(game, 'place-it').click();
++  await expect(at(game, 'place-it')).toBeVisible();
++  await timeIsOver();
++  await answer();
++  const after = await place(game);
++  expect(project(before.center, after.center).y).toBeCloseTo(before.radiusM / 4, 0);
++
++  // without an answer the page is gone, and the globe stays where it is
++  await timeIsOver();
+   await expect.poll(() => game.do((g) => g.question() !== null)).toBe(true);
+-  const before = await globeOf(game);
+   await game.tap('Cancel');
+-  await expect(at(game, 'place-it')).toBeVisible();
+-  expect(await globeOf(game)).toEqual(before);
++  await game.at('globe');
++  expect(await globeOf(game)).toEqual(after);
+ });
+ 
+ test('the globe can be taken away, and the phone forgets the place', async ({ game }) => {
+@@ -454,9 +497,8 @@ test('the globe can be taken away, and the phone forgets the place', async ({ ga
    await game.do((g) => g.place());
    await enter(game);
    await streetsAreThere(game);

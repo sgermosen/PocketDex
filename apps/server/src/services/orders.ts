@@ -183,12 +183,14 @@ export class Orders {
     if (receipt.provider !== order.provider) throw refuse('receiptRefused', 'This order belongs to another store');
     const store = this.stores.get(order.provider);
     const settled = order.status === 'granted' || order.status === 'refunded';
-    // The phone finishes a purchase as soon as we call its order delivered. So the store is asked also about a settled
-    // one: a second payment for it must stay open, then Google gives that money back
-    if (settled && !store) return orderInfo(order);
-    // somebody has taken it out of STORE_PROVIDERS for a while. The money is real, so the phone has to keep its receipt
-    if (!store) throw refuse('receiptPending', undefined, { retryAfter: 60 });
+    if (!store) {
+      if (settled) return orderInfo(order);
+      // somebody has taken it out of STORE_PROVIDERS for a while. The money is real, so the phone has to keep its receipt
+      throw refuse('receiptPending', undefined, { retryAfter: 60 });
+    }
 
+    // asked also about an order that has arrived long ago: the phone finishes every purchase that we call delivered, and
+    // a second payment for the same order has to stay open, so that Google gives that money back
     let verdict: StoreVerdict;
     try {
       verdict = await store.verify(receipt, {
@@ -201,9 +203,12 @@ export class Orders {
       throw refuse('receiptPending', undefined, { retryAfter: 15 });
     }
     if (!verdict.ok) {
-      await this.note(db, order.id, verdict.reason);
       if (settled) return orderInfo(order);
-      if (verdict.retry) throw refuse('receiptPending', undefined, { retryAfter: 30 });
+      await this.note(db, order.id, verdict.reason);
+      if (verdict.retry) {
+        log.warn({ provider: order.provider, order: order.id, reason: verdict.reason }, 'a receipt has to wait');
+        throw refuse('receiptPending', undefined, { retryAfter: 30 });
+      }
       await db.query("UPDATE orders SET status = 'failed' WHERE id = $1 AND status = 'created'", [order.id]);
       // a declined payment is nobody's fault; a bill of somebody else is
       if (receipt.provider !== 'sandbox') await signal(db, session.playerId, 'receipt', verdict.reason, clock.now());

@@ -96,12 +96,12 @@ export function MapPage({ squares, stands, moved, onPlace, onLeave, ...start }: 
     : t(same ? 'placeGlobe.map.stands' : 'placeGlobe.map.find');
   /** A low phone has no room for them above the map. Large letters would cover the map, so for them somebody scrolls. */
   const words = !low || (largeLetters && !put) ? 'above' : put ? 'below' : 'on the map';
-  const below =
-    words === 'below' ? (
-      <Words align="center" color="soft" testID="place-say">
-        {say}
-      </Words>
-    ) : null;
+  const sentence = (
+    <Words align="center" color="soft" accessibilityLiveRegion="polite" testID="place-say">
+      {say}
+    </Words>
+  );
+  const below = words === 'below' ? sentence : null;
   const around = low ? AROUND.low : AROUND.high + (hadOne ? AROUND.wayBack : 0) + (hasRules ? AROUND.rules : 0);
   const wayBack = { label: t('placeGlobe.map.leave'), icon: 'sign-undo', disabled: busy, onPress: onLeave } as const;
 
@@ -142,13 +142,7 @@ export function MapPage({ squares, stands, moved, onPlace, onLeave, ...start }: 
       testID="place-page"
     >
       <View style={styles.page}>
-        {words === 'above' ? (
-          <View style={styles.say}>
-            <Words align="center" color="soft" accessibilityLiveRegion="polite" testID="place-say">
-              {say}
-            </Words>
-          </View>
-        ) : null}
+        {words === 'above' ? <View style={styles.say}>{sentence}</View> : null}
         <MapCard
           key={`${ground.lat} ${ground.lng}`}
           height={Math.min(MOST, Math.max(LEAST, height - around))}

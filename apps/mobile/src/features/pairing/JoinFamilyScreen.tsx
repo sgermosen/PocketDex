@@ -155,10 +155,10 @@ function IsItRight({ code, now, onJoin, onOther }: IsItRightProps) {
 /** Two pictures of the same child. Neither of them gets lost with the other one: both can be put together again in the wardrobe. */
 function WhoAreYou({ mine, theirs, onChosen }: { mine: Face; theirs: Face; onChosen(face: Face): void }) {
   const t = useText();
-  const { low, high, beside } = useRoomFor();
+  const { low, high, crowded } = useRoomFor();
   const [chosen, setChosen] = useState<Face | null>(null);
-  const size = !beside ? 76 : low ? 104 : high ? 168 : 124;
-  const align = beside ? 'center' : 'left';
+  const size = crowded ? 76 : low ? 104 : high ? 168 : 124;
+  const align = crowded ? 'left' : 'center';
   const card = (face: Face, where: string, testID: string) => {
     const name = t.nickname(face.nickname);
     return (
@@ -172,11 +172,11 @@ function WhoAreYou({ mine, theirs, onChosen }: { mine: Face; theirs: Face; onCho
           setChosen(face);
           onChosen(face);
         }}
-        style={beside ? styles.face : styles.line}
+        style={crowded ? styles.line : styles.face}
         testID={testID}
       >
         <KeeperMedallion avatar={face.avatar} size={size} label={name} />
-        <View style={[styles.names, !beside && styles.rest]}>
+        <View style={[styles.names, crowded && styles.rest]}>
           <Words kind="heading" align={align}>
             {name}
           </Words>
@@ -189,7 +189,7 @@ function WhoAreYou({ mine, theirs, onChosen }: { mine: Face; theirs: Face; onCho
   };
   return (
     <Leaf title={t('pairing.join.title')} back="none" heading={t('pairing.join.face')} testID="pairing-faces">
-      <View style={[styles.faces, beside && styles.beside]}>
+      <View style={[styles.faces, !crowded && styles.beside]}>
         {card(mine, t('pairing.join.mine'), 'pairing-mine')}
         {card(theirs, t('pairing.join.theirs'), 'pairing-theirs')}
       </View>

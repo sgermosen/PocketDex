@@ -29,7 +29,7 @@ export function meadow(theme: RealmTheme, grass: string): Modeller {
   const height = bumps(GROUND);
   const dice = seeded('garden');
   const kit = modeller();
-  lawn(kit, theme, mixHex(grass, theme.ground, 0.18), height);
+  lawn(kit, theme, mixHex(grass, theme.ground, 0.1), height);
   path(kit, theme, height, dice);
   hem(kit, theme, height, dice);
   daisies(kit, height, dice);

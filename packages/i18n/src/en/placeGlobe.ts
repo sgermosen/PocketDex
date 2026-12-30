@@ -4,7 +4,7 @@ export const placeGlobe = {
 
   first: {
     title: 'A globe over your streets',
-    text: 'The streets inside the glass become the streets in the game.',
+    text: 'The streets inside the glass become the streets in\u00a0the\u00a0game.',
     promise: 'The place stays on this phone. We never get to know it.',
     here: 'Here, where we are',
     town: 'Find our town',
@@ -43,7 +43,7 @@ export const placeGlobe = {
   },
 
   map: {
-    find: 'Now move the map until the middle is where you usually start. It does not have to be your front door.',
+    find: 'Now move the map until the middle is where you usually start. It does not have to be your\u00a0front\u00a0door.',
     stands: 'Here it stands. Move the map if it should stand somewhere else.',
     /** For the ear. */
     picture: 'Map with the glass in the middle',
@@ -61,7 +61,7 @@ export const placeGlobe = {
       other: '{distance}, about {count} minutes to the edge',
     },
     /** On the map, at the line where the rules of a player end earlier than the globe. */
-    own: '{name}: up to {distance}',
+    own: '{name}: up\u00a0to\u00a0{distance}',
     /** Button, leads to the page where that can be changed. */
     rules: 'Rules of {name}',
     place: 'Place it here',
@@ -74,8 +74,8 @@ export const placeGlobe = {
   stands: {
     title: 'Your globe stands.',
     text: 'Now your own streets are waiting.',
-    meadow: 'The streets come as soon as there is a connection. Until then it is a meadow.',
-    none: 'We have no map of this place yet. Until then it is a meadow.',
+    meadow: 'The streets come as soon as there is a connection. Until then it\u00a0is\u00a0a\u00a0meadow.',
+    none: 'We have no map of this place yet. Until then it\u00a0is\u00a0a\u00a0meadow.',
     /** Below it: why. */
     newCode: 'Show the new code',
     others: 'The other phones of the family still have the old globe.',
@@ -93,7 +93,7 @@ export const placeGlobe = {
     how: 'The other phone opens the same page and touches “Copy from another phone”.',
     /** For the ear. */
     label: 'Code with the place of your globe',
-    covered: 'The code is covered, so that nobody scans it in passing.',
+    covered: 'The code is covered, so that nobody scans it in\u00a0passing.',
     again: 'Show it again',
   },
   copy: {

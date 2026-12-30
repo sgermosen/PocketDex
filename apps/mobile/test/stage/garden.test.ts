@@ -602,6 +602,7 @@ describe('furniture of the garden', () => {
       const part = meadow(theme, grass).document('meadow').meshes[0]!.parts[0]!;
       let inside = 0;
       let green = 0;
+      const total = { red: 0, green: 0 };
       for (let i = 0; i < part.positions.length / 3; i++) {
         const [x, y, z] = [part.positions[i * 3]!, part.positions[i * 3 + 1]!, part.positions[i * 3 + 2]!];
         // the bare lawn, without stones and flowers
@@ -609,9 +610,13 @@ describe('furniture of the garden', () => {
         const [r, g, b] = [part.colors![i * 4]!, part.colors![i * 4 + 1]!, part.colors![i * 4 + 2]!];
         inside++;
         if (g > r && g > b) green++;
+        total.red += r;
+        total.green += g;
       }
       expect(inside, id).toBeGreaterThan(200);
       expect(green / inside, id).toBeGreaterThan(0.9);
+      // the warm light takes some of the green away: 1.3 is dry grass in the picture
+      expect(total.green / total.red, id).toBeGreaterThan(1.38);
     }
   });
 });

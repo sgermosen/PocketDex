@@ -14,6 +14,7 @@ import {
   READING_WIDTH,
   SHADOW,
   SPACE,
+  useCrowded,
   type useText,
   useTheme,
   Words,
@@ -29,17 +30,17 @@ export interface Room {
   height: number;
   low: boolean;
   high: boolean;
-  /** Two cards can stand side by side. Whoever needs large letters gets them below each other. */
-  beside: boolean;
+  /** Large letters on a narrow phone: what stands side by side elsewhere stands below each other. */
+  crowded: boolean;
 }
 export function useRoomFor(): Room {
-  const { width, height, fontScale } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   return {
     width: Math.min(width, READING_WIDTH + 2 * SPACE.normal) - 2 * SPACE.normal,
     height,
     low: height < LOW,
     high: height >= HIGH && width > READING_WIDTH,
-    beside: width / fontScale >= 300,
+    crowded: useCrowded(),
   };
 }
 
@@ -65,7 +66,9 @@ export interface LeafProps {
 /** One page: calm paper, a picture, one thing at a time. The way back of the phone and the button do the same. */
 export function Leaf({ title, back, icon, picture, heading, text, footer, top = false, testID, children }: LeafProps) {
   const { calm } = useTheme();
-  const { low, high } = useRoomFor();
+  const { low, high, crowded } = useRoomFor();
+  // answers stand below the question, and there the words need the room more than the picture
+  const drawn = icon && !(low && crowded && children) ? icon : null;
   const there = useSharedValue(0);
   useEffect(() => {
     there.value = glide(1, calm, 'settle');
@@ -85,11 +88,11 @@ export function Leaf({ title, back, icon, picture, heading, text, footer, top = 
   return (
     <Page title={title} ground="paper" onBack={back === 'none' ? undefined : nav.back} footer={footer} testID={testID}>
       <Animated.View style={[styles.leaf, low && styles.tight, !top && styles.middle, comes]}>
-        {picture ?? (icon ? <Patch icon={icon} size={low ? 76 : high ? 168 : 124} /> : null)}
+        {picture ?? (drawn ? <Patch icon={drawn} size={low ? 76 : high ? 168 : 124} /> : null)}
         {heading || text ? (
           <View style={styles.words}>
             {heading ? (
-              <Words kind="title" align="center" style={[high && FAR_TITLE]}>
+              <Words kind="title" align="center" style={[styles.text, high && FAR_TITLE]}>
                 {heading}
               </Words>
             ) : null}
@@ -98,7 +101,7 @@ export function Leaf({ title, back, icon, picture, heading, text, footer, top = 
                 kind={heading ? 'body' : 'strong'}
                 align="center"
                 color={heading ? 'soft' : 'ink'}
-                style={high ? FAR : styles.text}
+                style={[styles.text, high && FAR]}
               >
                 {text}
               </Words>
@@ -137,11 +140,15 @@ function Patch({ icon, size }: { icon: IconName; size: number }) {
 
 /** One calm sentence with its picture. `important`: a screen reader says it by itself. */
 export function Note({ icon, text, important = false }: { icon: IconName; text: string; important?: boolean }) {
-  const { high } = useRoomFor();
+  const { high, crowded } = useRoomFor();
   return (
-    <Card style={styles.note}>
+    <Card style={crowded ? styles.stacked : styles.note}>
       <Icon name={icon} size={30} color={colours.navy} />
-      <Words style={[styles.grow, high && FAR]} {...(important ? { accessibilityLiveRegion: 'polite' as const } : {})}>
+      <Words
+        align={crowded ? 'center' : 'left'}
+        style={[!crowded && styles.grow, high && FAR]}
+        {...(important ? { accessibilityLiveRegion: 'polite' as const } : {})}
+      >
         {text}
       </Words>
     </Card>
@@ -200,9 +207,11 @@ const styles = StyleSheet.create({
   middle: { justifyContent: 'center' },
   tight: { gap: SPACE.medium },
   words: { gap: SPACE.small, alignItems: 'center' },
-  text: { maxWidth: 440 },
+  // without it a long address reaches over both edges of the screen
+  text: { maxWidth: '100%' },
   patch: { alignSelf: 'center', alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderStyle: 'dashed' },
   note: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
+  stacked: { alignItems: 'center', gap: SPACE.small },
   grow: { flex: 1, minWidth: 0 },
   halves: { flexDirection: 'row', justifyContent: 'center', gap: MIDDLE },
   half: { flexDirection: 'row', gap: GAP },

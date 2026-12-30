@@ -177,6 +177,8 @@ describe('goals', () => {
     expect(describeObjective(goal)).toBe(`Help 2 grumpy ${creature.element} Brumigos in ${globe.name}`);
     expect(describeObjective({ kind: 'purify', count: 1, speciesId: creature.id })).toBe(`Help ${creature.name}`);
     expect(describeObjective({ kind: 'walk', meters: 1200 })).toBe('Walk 1.2 km');
+    // the words of the game (packages/i18n), so that people talk about the same thing
+    expect(describeObjective({ kind: 'levelup', count: 3 })).toBe('Let Brumigos grow 3 levels');
   });
 
   it('keep their number when the kind changes, where that makes sense', () => {

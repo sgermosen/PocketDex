@@ -33,7 +33,9 @@ const ENDS = ['M22.8 13.8C21 18 17.6 19.4 15.4 22.8', 'M25.2 13.8C27 18 30.4 19.
 export interface ParcelArt {
   /** The dark inside, seen when the lid is gone. */
   inside: Drawing;
-  /** The paper falls away to both sides. */
+  /** The paper in one piece, for as long as it holds: two halves that only touch let a fine line shine through. */
+  body: Drawing;
+  /** It tears in the middle and falls away to both sides. */
   left: Drawing;
   right: Drawing;
   lid: Drawing;
@@ -59,7 +61,7 @@ export function parcelArt(colour: string): ParcelArt {
     ...inside(BODY, fill(box(4, 20, 40, 6.2), paper.rim, 0.32)),
     ...stroke(BODY, paper.rim, 2.1),
   ];
-  const pieces: Omit<ParcelArt, 'whole'> = {
+  const pieces: Omit<ParcelArt, 'whole' | 'body'> = {
     inside: [
       ...solid(box(7, 18, 34, 12, 3), dark(paper), { depth: 1.4 }),
       ...inside(box(7, 18, 34, 12, 3), fill(oval(24, 28, 15, 5), '#fff3d9', 0.28)),
@@ -80,7 +82,7 @@ export function parcelArt(colour: string): ParcelArt {
       ...solid(oval(24, 13, 3.4, 3.1), thread, { rim: 1.9, depth: 1 }),
     ],
   };
-  const art: ParcelArt = { ...pieces, whole: [...body, ...pieces.lid, ...pieces.bow] };
+  const art: ParcelArt = { ...pieces, body, whole: [...body, ...pieces.lid, ...pieces.bow] };
   made.set(colour, art);
   return art;
 }
