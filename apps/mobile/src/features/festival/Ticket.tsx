@@ -38,13 +38,11 @@ const styles = StyleSheet.create({
   },
   tear: { alignSelf: 'stretch', borderLeftWidth: LINE, borderStyle: 'dashed', opacity: 0.6 },
   words: { flexShrink: 1 },
-  // a bite at both ends, in the colour of the paper below
+  // a bite at both ends, in the colour of the paper below. The row centres what floats in it, too: '50%' is of another height on phones than in a browser
   notch: {
     position: 'absolute',
-    top: '50%',
     width: NOTCH,
     height: NOTCH,
-    marginTop: -NOTCH / 2,
     borderRadius: NOTCH / 2,
     borderWidth: LINE,
     backgroundColor: PAPER,
