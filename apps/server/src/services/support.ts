@@ -23,6 +23,7 @@ import { newId } from '../lib/ids.ts';
 import type { AuditLog } from './audit.ts';
 import type { Base } from './base.ts';
 import { iso } from './export.ts';
+import type { LiveStore } from './live.ts';
 import type { Notices } from './notices.ts';
 import type { PlayerRow, Players } from './players.ts';
 import type { Settlement } from './settlement.ts';
@@ -42,9 +43,11 @@ interface GrantRow {
 
 /** Why the page of a player gets opened, in the words of the export. The log knows no other reason. */
 const LOOKED = 'Our support team looked at this account, to help or to check something unusual';
+const isLook = ({ action }: { action: string }): boolean => action === 'player.view';
 
 export interface SupportParts {
   base: Base;
+  live: LiveStore;
   players: Players;
   settlement: Settlement;
   audit: AuditLog;
@@ -64,16 +67,20 @@ export class Support {
     return findPlayers(this.p.base, typed, cursor);
   }
 
-  /** That somebody has looked is written down before the answer leaves, once an hour for each colleague and player. */
+  /**
+   * That somebody has looked is written down before the answer leaves, once an hour for each colleague and player, and
+   * again when a new day has begun: the export names every day.
+   */
   async open({ staffId }: StaffSession, playerId: string): Promise<AdminPlayerDetail> {
     const { base, players, audit } = this.p;
     const detail = await readPlayer(base, players, playerId);
     await base.db.tx(async (t) => {
       // a second request of the same colleague waits here, and finds the line of the first one afterwards
       await t.query('SELECT 1 FROM staff WHERE id = $1 FOR NO KEY UPDATE', [staffId]);
+      const now = base.clock.now();
       const known = await t.query(
-        "SELECT 1 FROM audit WHERE target = $1 AND at > $2 AND staff_id = $3 AND action = 'player.view' LIMIT 1",
-        [playerId, base.clock.now() - HOUR, staffId],
+        "SELECT 1 FROM audit WHERE target = $1 AND at > $2 AND at >= $3 AND staff_id = $4 AND action = 'player.view' LIMIT 1",
+        [playerId, now - HOUR, Date.parse(utcDay(now)), staffId],
       );
       if (!known.length) await audit.write(t, { staff: staffId }, 'player.view', playerId);
     });
@@ -88,13 +95,13 @@ export class Support {
     playerId: string,
     { grants, reason }: AdminGrantRequest,
   ): Promise<RouteReply<'POST /admin/api/players/:id/grant'>> {
-    const { base, players, audit } = this.p;
+    const { base, live, players, audit } = this.p;
     return base.db.tx(async (t) => {
       const row = await players.lockOne(t, playerId);
       const before = await this.givenAlone(t, row.id);
       // tried in both cases: a wrong id shows now, and not after a second person has agreed
       this.apply(row, grants, reason);
-      const status = needsSecondPerson([...before, ...grants]) ? 'pending' : 'granted';
+      const status = needsSecondPerson([...before, ...grants], live.content) ? 'pending' : 'granted';
       if (status === 'granted') await players.save(t, row, { tell: true });
       else
         await t.query(
@@ -235,8 +242,8 @@ export class Support {
   // ---------------------------------------------------------------- for the export
 
   /**
-   * What the team has done for this player and why, and on which days somebody has looked. A family may know all of
-   * that, but not who it was, and of a look only the day: a time of the day would lead to one colleague.
+   * What the team has done for this player and why, without a word about who it was. A family may also know on which
+   * days somebody has only looked, and what for (European Court of Justice, C-579/21).
    */
   async stored(db: Queryable, playerId: string): Promise<object> {
     const waiting = await db.query<Pick<GrantRow, 'created_at' | 'grants' | 'reason'>>(
@@ -248,7 +255,6 @@ export class Support {
        WHERE target = ANY ($1::TEXT || ARRAY(SELECT id::TEXT FROM orders WHERE player_id = $1::UUID)) ORDER BY id`,
       [playerId],
     );
-    const isLook = ({ action }: { action: string }): boolean => action === 'player.view';
     const days = new Set(lines.filter(isLook).map(({ at }) => utcDay(at)));
     return {
       waiting: waiting.map(({ created_at, ...request }) => ({ at: iso(created_at), ...request })),

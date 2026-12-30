@@ -245,6 +245,23 @@ test('a face that does not fit lies down, and Wick says what the body does', asy
   expect((await game.do((g) => g.diary())).sounds.filter((one) => one === 'feeling-hint')).toHaveLength(2);
 });
 
+test('a face that was touched still lies there after a few steps', async ({ game }) => {
+  await meet(game);
+  await expect(part(game, 'feeling-question')).toBeVisible();
+  const other = (await encounter(game))!.feelings.find((one) => one !== 'sleepy')!;
+  await feel(game, other);
+  const hint = game.text(/Its head goes down, and down/);
+  await expect(hint).toBeVisible();
+  await game.do((g) => g.walk(12));
+  await expect(game.text('First we stand still. Then we play.')).toBeVisible();
+  await expect(part(game, 'feeling-question')).toHaveCount(0);
+  await expect(hint).toBeVisible({ timeout: 20_000 * PATIENCE });
+  await expect(part(game, `feeling-${other}`)).toBeDisabled();
+  await feel(game, 'sleepy');
+  await expect(game.text('Yes! Sleepy.')).toBeVisible();
+  await expect(part(game, 'charm-table')).toBeVisible();
+});
+
 test('without the 3D picture the painted friend answers what a game asks of the stage', async ({ game }) => {
   await meet(game);
   await expect(part(game, 'feeling-question')).toBeVisible();
@@ -405,6 +422,29 @@ test('goes on where it was after the game was closed', async ({ game }) => {
   await game.at('encounter');
   await drawRibbon(game, known('snoozle').seal);
   await expect(part(game, 'encounter-card')).toBeVisible({ timeout: 20_000 * PATIENCE });
+});
+
+test('after hours in a pocket the globe comes first, and nobody touches a question that has no answer any more', async ({
+  game,
+}) => {
+  await meet(game);
+  await expect(part(game, 'feeling-question')).toBeVisible();
+  // it was a long walk: as soon as its steps arrive, the meeting goes on
+  await game.do((g) => g.setTime('19:10'));
+  await game.at('globe');
+  expect(await encounter(game)).toMatchObject({ phase: 'feel' });
+  await game.do((g) => g.run({ type: 'walk', meters: 5_000, ms: 90 * 60_000, mode: 'steps', ring: 0 }));
+  await game.at('encounter');
+  await expect(part(game, 'feeling-question')).toBeVisible();
+  // it was not: the question "Shall it wait here for you?" may still be open
+  await game.tap('Later');
+  await game.do((g) => g.setTime('23:30'));
+  await game.tap('I’ll stay');
+  await game.at('globe');
+  await game.do((g) => g.passTime(60_000));
+  await game.at('globe');
+  const { player } = await game.state();
+  expect(player).toMatchObject({ outing: null, encounter: null, personal: [{ speciesId: 'snoozle' }] });
 });
 
 /** The round ribbon of Fortling, or a part of it: 0 = above, 1 = once around. */

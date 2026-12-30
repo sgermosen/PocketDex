@@ -60,7 +60,9 @@ class Meeting {
   soothe(effect: Effect, score: number): this {
     const id = this.charm(effect) ?? this.charm('plain')!;
     this.step({ step: 'charm', id }).step({ step: 'go' }).step({ step: 'play', share: 1 });
-    const events = this.run({ type: 'purify.round', charm: id, score });
+    const { treat } = this.scene;
+    const given = treat && this.player.bag[treat] ? { treat } : {};
+    const events = this.run({ type: 'purify.round', charm: id, score, ...given });
     return this.step({ step: 'soothed', events, now: this.player.encounter });
   }
   seal(duet = false): this {
@@ -143,6 +145,13 @@ describe('naming the feeling', () => {
     expect(meeting.step({ step: 'found' }).scene).toMatchObject({ hint: false, found: true });
     expect(meeting.step({ step: 'go' }).scene.beat).toBe('soothe');
   });
+
+  it('remembers what was touched, for a question that comes back after a few steps', () => {
+    const meeting = new Meeting().step({ step: 'go' }).feel('wrong');
+    const other = meeting.scene.e.feelings.find((one) => one !== 'sleepy')!;
+    for (const face of [other, other, 'sleepy'] as const) meeting.step({ step: 'touched', face });
+    expect(meeting.scene.touched).toEqual([other, 'sleepy']);
+  });
 });
 
 describe('soothing', () => {
@@ -173,6 +182,17 @@ describe('soothing', () => {
     ]);
     meeting.step({ step: 'charm', id: meeting.scene.e.charms[0]! });
     expect(treat('popcorn')).toBe('popcorn');
+  });
+
+  it('shows a treat in the answer only when the rules have taken it', () => {
+    const round = (popcorn: number) => {
+      const meeting = ready().step({ step: 'treat', id: 'popcorn' });
+      meeting.player = { ...meeting.player, bag: { popcorn } };
+      return meeting.soothe('plain', 0.5).scene;
+    };
+    expect(round(1)).toMatchObject({ beat: 'answer', treat: 'popcorn' });
+    // somebody has given the last one away while the game was running
+    expect(round(0)).toMatchObject({ beat: 'answer', treat: null });
   });
 
   it('goes on with new charms when the Mist is still there', () => {
@@ -224,6 +244,7 @@ describe('steps that come too late', () => {
     const late: Step[] = [
       { step: 'found' },
       { step: 'guessed', now },
+      { step: 'touched', face: 'sleepy' },
       { step: 'charm', id: now.charms[0]! },
       { step: 'treat', id: 'popcorn' },
       { step: 'play', share: 1 },

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { Grant } from '../src/index.ts';
-import { BALANCE, needsSecondPerson } from '../src/index.ts';
+import { BALANCE, needsSecondPerson as rule } from '../src/index.ts';
+import { toy } from './support/toy-content.ts';
 
 const { items, amount } = BALANCE.support;
+const needsSecondPerson = (grants: readonly Grant[]) => rule(grants, toy);
 const item = (id: string, qty: number): Grant => ({ type: 'item', id, qty });
 const AMOUNTS = ['buttons', 'thread', 'light', 'xp'] as const;
 
@@ -43,8 +45,16 @@ describe('what a second person has to look at', () => {
     expect(needsSecondPerson([item('apple', 1), grant])).toBe(true);
   });
 
-  it('is a kind of gift that this rule has never heard of', () => {
+  it('is a dream seed from the bag, because a creature comes out of it, and nothing else that lies there', () => {
+    expect(needsSecondPerson([item('seed-small', 1)])).toBe(true);
+    expect(needsSecondPerson([item('apple', 1), item('seed-small', 1)])).toBe(true);
+    const small = toy.items.filter(({ id }) => !needsSecondPerson([item(id, items)]));
+    expect(small).toEqual(toy.items.filter(({ kind }) => kind !== 'seed'));
+  });
+
+  it('is a kind of gift or a thing that this rule has never heard of', () => {
     expect(needsSecondPerson([{ type: 'castle', amount: 1 } as unknown as Grant])).toBe(true);
+    for (const id of ['castle', '', '__proto__']) expect(needsSecondPerson([item(id, 1)]), id).toBe(true);
   });
 
   it('is a number that would make the sum smaller, or none at all', () => {

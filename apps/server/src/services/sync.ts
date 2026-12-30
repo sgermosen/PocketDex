@@ -7,7 +7,7 @@ import { BALANCE } from '@game/core';
 import { z } from 'zod';
 import type { Queryable, Tx } from '../db/index.ts';
 import type { Base } from './base.ts';
-import { readCommand } from './command-schema.ts';
+import { readCommand, systemName } from './command-schema.ts';
 import type { Families } from './families.ts';
 import { admit } from './guard.ts';
 import type { LiveStore } from './live.ts';
@@ -118,7 +118,7 @@ export class Sync {
     const read = readCommand(queued.cmd);
     if (!read.ok) {
       const type = queued.cmd.type;
-      if (read.why === 'system') return refuse('forbidden', 'forged', type);
+      if (read.why === 'system') return refuse('forbidden', 'forged', systemName(type));
       return read.why === 'unknown' ? refuse('unknown') : refuse('invalid', 'malformed', type);
     }
     const { cmd } = read;

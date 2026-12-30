@@ -139,6 +139,19 @@ type Forgotten = {
 const nothingForgotten: [Forgotten] extends [never] ? true : Forgotten = true;
 void nothingForgotten;
 
+type SystemType = Exclude<Command['type'], ClientType>;
+const SYSTEM: Readonly<Record<SystemType, true>> = {
+  'sys.match': true,
+  'sys.family': true,
+  'sys.seeds': true,
+  'sys.grant': true,
+  'sys.trade': true,
+  'sys.purchase': true,
+  'sys.revoke': true,
+};
+/** What a phone has typed there reaches people who read it: only our own words, so that nobody can write to them. */
+export const systemName = (type: string): string => (Object.hasOwn(SYSTEM, type) ? type : 'sys.unknown');
+
 export type ReadCommand = { ok: true; cmd: ClientCommand } | { ok: false; why: 'unknown' | 'system' | 'malformed' };
 
 /** Never throws, so that one bad command does not hold back the others of a request. */
