@@ -70,7 +70,7 @@ export const photo = {
     another: 'Otra más',
     keep: 'Guardar',
     show: 'Mostrar',
-    onlyHere: 'Solo está aquí. Cuando sigan, desaparece.',
+    onlyHere: 'Solo está aquí. Si siguen sin guardarla, desaparece.',
     kept: 'Guardada. La encuentras con tus fotos.',
     notKept: 'No se guardó. Sigue aquí.',
     settings: 'Ajustes del teléfono',

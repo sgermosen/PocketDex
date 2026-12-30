@@ -12,15 +12,15 @@ const TIME = '2026-12-30T02:55:12.1234567Z ';
 
 describe('a look at a screen on a machine of GitHub', () => {
   it('is asked for in the message of a commit, between everything else that stands there', () => {
-    const wanted = { name: 'album-mb1', file: 'album', titles: 'new|two "friends"' };
-    const whole = { name: 'saga-mb2', file: 'saga', titles: '' };
+    const wanted = { name: 'album-mb1', files: 'album shop', titles: 'new|two "friends"' };
+    const whole = { name: 'saga-mb2', files: 'saga', titles: '' };
     const message = ['Work in progress: T-040', wish(wanted), 'Look at all 368 Brumigos', wish(whole), 'Signed: me'];
     expect(wishesIn(message.join('\n\n'))).toEqual([wanted, whole]);
   });
 
   it('takes nothing that could be a command or a path', () => {
-    for (const file of ['../secrets', 'album;ls', '$(ls)', '-c', ''])
-      expect(wishesIn(wish({ name: 'try', file, titles: '' }))).toEqual(file === '-c' ? [expect.anything()] : []);
+    for (const files of ['../secrets', 'album;ls', '$(ls)', '-c', 'album -c other', 'album  shop', ''])
+      expect(wishesIn(wish({ name: 'try', files, titles: '' }))).toEqual([]);
   });
 
   it('brings back what the tests said, and every picture byte for byte', () => {

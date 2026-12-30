@@ -52,13 +52,13 @@ export function familyName(typed: string): string | null {
  * <LegalText> draws the box and, below it, the two ways to read them.
  */
 export function agreement(t: Translator): readonly LegalBlock[] {
-  const words: LegalWord[] = t('account.terms.box', { terms: '\u0001', privacy: '\u0002' })
-    .split(/([\u0001\u0002])/)
+  const words: LegalWord[] = t('account.terms.box', { terms: '<terms>', privacy: '<privacy>' })
+    .split(/(<\w+>)/)
     .filter(Boolean)
     .map((text) =>
-      text === '\u0001'
+      text === '<terms>'
         ? { text: t('account.terms.terms'), document: 'terms-of-use' }
-        : text === '\u0002'
+        : text === '<privacy>'
           ? { text: t('account.terms.privacy'), document: 'privacy-notice' }
           : { text },
     );

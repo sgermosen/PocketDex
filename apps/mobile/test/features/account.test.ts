@@ -1,0 +1,178 @@
+import type { DeviceSession, FamilyInfo, MemberInfo } from '@game/core';
+import { DAY, DEFAULT_AVATAR, PASSWORD_LENGTH } from '@game/core';
+import { createTranslator } from '@game/i18n';
+import { describe, expect, it } from 'vitest';
+import type { Who } from '../../src/features/account/account.ts';
+import {
+  agreement,
+  asFile,
+  dayOf,
+  emailLooksRight,
+  familyName,
+  farewellText,
+  lastDayFrom,
+  page,
+  passwordNote,
+  phonesOf,
+  yearOk,
+} from '../../src/features/account/account.ts';
+import { boxesIn, leadsTo, plain } from '../../src/ui/text/legal.ts';
+
+const NOW = Date.parse('2026-12-30T10:00:00Z');
+const member = (playerId: string, role: MemberInfo['role'] = 'adult'): MemberInfo => ({
+  playerId,
+  role,
+  nickname: 'Brave Lantern',
+  ageBand: role === 'adult' ? 'adult' : 'kid',
+  avatar: DEFAULT_AVATAR,
+  level: 1,
+});
+const family = (...members: MemberInfo[]): FamilyInfo => ({ id: 'f', name: 'Lantern', members });
+
+describe('which page is right', () => {
+  const guest: Who = { status: 'guest', role: null, problem: null, emailVerified: false, deleteAfter: null };
+  const adult: Who = { ...guest, status: 'signedIn', role: 'adult', emailVerified: true };
+  const kid: Who = { ...guest, status: 'signedIn', role: 'kid' };
+  const fresh: Who = { ...adult, emailVerified: false };
+
+  it.each([
+    ['a guest looks around', guest, undefined, 'choose'],
+    ['a guest makes an account', guest, 'register', 'register'],
+    ['a guest signs in', guest, 'login', 'login'],
+    ['a guest has nothing to manage', guest, 'manage', 'choose'],
+    ['the letter was not opened yet', fresh, undefined, 'letter'],
+    ['also right after registering', fresh, 'register', 'letter'],
+    ['but the way out does not wait for a letter', fresh, 'manage', 'manage'],
+    ['nor does the way back', { ...fresh, deleteAfter: NOW }, undefined, 'manage'],
+    ['nor a pause', { ...fresh, problem: 'suspended' }, undefined, 'manage'],
+    ['a grown-up with an account', adult, undefined, 'manage'],
+    ['a grown-up who has just signed in', adult, 'login', 'manage'],
+    ['a pause still shows the account', { ...adult, problem: 'suspended' }, undefined, 'manage'],
+    ['two games that met change nothing', { ...adult, problem: 'importRefused' }, undefined, 'manage'],
+    ['the phone of a child', kid, undefined, 'child'],
+    ['whatever the child wants to open', kid, 'manage', 'child'],
+    ['the phone of a child during a pause', { ...kid, problem: 'suspended' }, undefined, 'child'],
+    ['a session that is over', { ...adult, problem: 'expired' }, undefined, 'again'],
+    ['and signing in again', { ...adult, problem: 'expired' }, 'login', 'login'],
+    ['nobody makes a second account on top of it', { ...adult, problem: 'expired' }, 'register', 'again'],
+    ['a child has no password', { ...kid, problem: 'expired' }, 'login', 'again'],
+  ] as const)('%s', (_, who, step, expected) => {
+    expect(page(who as Who, step)).toBe(expected);
+  });
+});
+
+describe('what people type', () => {
+  it('takes every year in which somebody can be born, and says nothing about the age', () => {
+    for (const year of ['1907', '1985', '2008', '2020', '2026', ' 1970 ']) expect(yearOk(year, NOW), year).toBe(true);
+    for (const year of ['', '85', '1906', '2027', '20a0', '19855']) expect(yearOk(year, NOW), year).toBe(false);
+  });
+
+  it('counts how many signs are missing, and asks for nothing else', () => {
+    expect(passwordNote('')).toBe(PASSWORD_LENGTH.min);
+    expect(passwordNote('lantern')).toBe(PASSWORD_LENGTH.min - 7);
+    expect(passwordNote('three little lanterns')).toBe(0);
+  });
+
+  it('sees when half of an address is missing', () => {
+    for (const good of ['a@b.co', ' name@example.com ', 'first.last+game@mail.example.org', 'niña@correo.es'])
+      expect(emailLooksRight(good), good).toBe(true);
+    for (const bad of [
+      '',
+      'name',
+      'name@',
+      'name@example',
+      '@example.com',
+      'name@example.',
+      'na me@example.com',
+      'a@@b.co',
+    ])
+      expect(emailLooksRight(bad), bad).toBe(false);
+  });
+
+  it('keeps the name of a family as the server would', () => {
+    expect(familyName('  The   Lanterns ')).toBe('The Lanterns');
+    expect(familyName('Los Ñandúes & Co. 7 🏮')).toBe('Los Ñandúes & Co. 7 🏮');
+    for (const no of ['', '   ', '<b>', 'a/b', 'x'.repeat(31)]) expect(familyName(no), no).toBeNull();
+  });
+
+  it.each(['en', 'es'] as const)('puts both texts into one sentence with one empty box (%s)', (language) => {
+    const blocks = agreement(createTranslator(language));
+    expect(boxesIn(blocks)).toBe(1);
+    expect(leadsTo(blocks[0]!).map((word) => word.document)).toEqual(['terms-of-use', 'privacy-notice']);
+    const [block] = blocks;
+    const sentence = block?.kind === 'list' ? plain(block.items[0]!) : '';
+    expect(sentence).toBe(
+      language === 'en'
+        ? 'I have read the terms of use and the privacy notice.'
+        : 'Leí los términos de uso y el aviso de privacidad.',
+    );
+  });
+});
+
+describe('the phones of the family', () => {
+  const phone = (id: string, playerId: string, more: Partial<DeviceSession> = {}): DeviceSession => ({
+    id,
+    playerId,
+    platform: 'ios',
+    trust: 'basic',
+    createdAt: 0,
+    lastDay: '2026-12-01',
+    current: false,
+    ...more,
+  });
+
+  it('are sorted by person, this phone before all others', () => {
+    const sessions = [
+      phone('old', 'dad', { lastDay: '2026-11-01' }),
+      phone('kid', 'kid', { lastDay: '2026-12-29' }),
+      phone('mum', 'mum'),
+      phone('new', 'dad', { lastDay: '2026-12-28' }),
+      phone('this', 'dad', { lastDay: '2026-10-01', current: true }),
+      phone('gone', 'somebody else'),
+    ];
+    const people = phonesOf(sessions, [member('mum'), member('dad'), member('kid', 'kid'), member('baby', 'kid')]);
+    expect(people.map((one) => [one.member.playerId, one.phones.map((p) => p.id)])).toEqual([
+      ['dad', ['this', 'new', 'old']],
+      ['mum', ['mum']],
+      ['kid', ['kid']],
+    ]);
+  });
+
+  it('are nobody’s as long as nothing is known', () => {
+    expect(phonesOf([], [member('mum')])).toEqual([]);
+  });
+});
+
+describe('leaving', () => {
+  it('takes the whole family along only when no other grown-up is there', () => {
+    expect(farewellText(family(member('me'), member('kid', 'kid')), 'me')).toBe('family');
+    expect(farewellText(family(member('me'), member('dad'), member('kid', 'kid')), 'me')).toBe('me');
+    expect(farewellText(null, 'me')).toBe('family');
+  });
+
+  it('names the day in 14 days, as this phone counts days', () => {
+    expect(lastDayFrom({ now: NOW, tz: 0 })).toBe('2027-01-13');
+    expect(lastDayFrom({ now: Date.parse('2026-12-30T23:30:00Z'), tz: 60 })).toBe('2027-01-14');
+    expect(dayOf(NOW + 14 * DAY, 0)).toBe('2027-01-13');
+  });
+
+  it('gives people a file that they can read', () => {
+    const text = new TextDecoder().decode(asFile({ family: { name: 'Ñandú' } }));
+    expect(JSON.parse(text)).toEqual({ family: { name: 'Ñandú' } });
+    expect(text.split('\n').length).toBeGreaterThan(3);
+  });
+});
+
+describe('the names of the buttons', () => {
+  /** docs/legal/<language>/delete-your-account.md, "In the app", sends people along these words. */
+  it.each([
+    ['en', 'Account', 'Delete', 'Keep my account'],
+    ['es', 'Cuenta', 'Borrar', 'Conservar mi cuenta'],
+  ] as const)('are those of the legal text (%s)', (language, title, remove, keep) => {
+    const t = createTranslator(language);
+    expect(t('account.title')).toBe(title);
+    expect(t('account.manage.delete')).toBe(remove);
+    expect(t('account.leave.button')).toBe(remove);
+    expect(t('account.manage.keep')).toBe(keep);
+  });
+});

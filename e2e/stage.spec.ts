@@ -50,18 +50,30 @@ test('globe-water: a real town has people beside its river, and nobody at the ed
   await game.do(async (g) => {
     await g.place();
     g.run({ type: 'outing.start', together: false });
-    await g.move('steps');
-    // the spot on the bank from which most can be seen
+    // on the south bank with the river in front, where most of the others wait close by
+    type Spot = { x: number; y: number };
     const { world } = g.stores;
     const { map } = world.getState();
-    const shore = (map?.water ?? []).flatMap((ring) =>
-      Array.from({ length: ring.length / 2 }, (_, i) => ({ x: ring[i * 2]!, y: ring[i * 2 + 1]! })),
+    const water = (map?.water ?? []).map((ring) =>
+      Array.from({ length: ring.length / 2 }, (_, i): Spot => ({ x: ring[i * 2]!, y: ring[i * 2 + 1]! })),
     );
-    const seen = (at: { x: number; y: number }): number =>
-      (map?.places ?? []).filter(({ pos }) => Math.hypot(pos.x - at.x, pos.y - at.y) < 60).length;
-    const best = shore.sort((a, b) => seen(b) - seen(a) || a.x - b.x || a.y - b.y)[0];
-    if (!best) throw new Error('the town of the tests has no water');
+    const wet = ({ x, y }: Spot): boolean =>
+      water.some((ring) =>
+        ring.reduce((odd, a, i) => {
+          const b = ring[(i + 1) % ring.length]!;
+          return a.y > y !== b.y > y && x < a.x + ((y - a.y) / (b.y - a.y)) * (b.x - a.x) ? !odd : odd;
+        }, false),
+      );
+    const seen = (at: Spot): number =>
+      (map?.places ?? []).filter(({ pos }) => Math.hypot(pos.x - at.x, pos.y - at.y - 25) < 45).length;
+    const [best] = water
+      .flat()
+      .filter(({ x, y }) => wet({ x, y: y + 5 }) && !wet({ x, y: y - 5 }) && !wet({ x, y: y - 24 }))
+      .map(({ x, y }) => ({ x, y: y - 24 }))
+      .sort((a, b) => seen(b) - seen(a) || a.x - b.x || a.y - b.y);
+    if (!best) throw new Error('the town of the tests has no river');
     world.setState({ pos: best });
+    await g.move('steps');
     g.scene({ kind: 'globe', view: 'follow' });
   });
   expect(await game.do((g) => g.stage(40_000))).toBe(true);

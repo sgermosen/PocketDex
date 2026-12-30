@@ -1,8 +1,8 @@
 /**
  * Runs browser tests on a machine of GitHub and brings results and pictures back, for a computer that is busy or has no browser:
- *   npm run look -- album                    all tests in e2e/album.spec.ts
- *   npm run look -- album -g "new|empty"     only tests with these words in their title
- *   --trailer "A: b"                         a line at the end of the message, as in tools/save.mjs
+ *   npm run look -- album                         all tests in e2e/album.spec.ts
+ *   npm run look -- album shop -g "new|empty"     only tests with these words in their title, here in two files
+ *   --trailer "A: b"                              a line at the end of the message, as in tools/save.mjs
  * GitHub sees only what is pushed, so this saves first. The message of that commit carries the wish, .github/workflows/look.yml reads it.
  * The pictures land where a run on this computer puts them: .shots/<file>/<name>.<language>.png
  */
@@ -20,11 +20,11 @@ const SHOTS = '.shots';
 /** Longer than any single file of tests needs, with the wait for a free machine. */
 const MINUTES = 40;
 
-const WISH = /^Look ([\w-]{1,40}): ([a-z0-9-]{1,40})(?: \| (.{1,400}))?$/gm;
+const WISH = /^Look ([\w-]{1,40}): ([a-z0-9][a-z0-9-]*(?: [a-z0-9][a-z0-9-]*)*)(?: \| (.{1,400}))?$/gm;
 /** The line in the message of a commit that asks for a run. */
-export const wish = ({ name, file, titles }) => `Look ${name}: ${file}${titles ? ` | ${titles}` : ''}`;
+export const wish = ({ name, files, titles }) => `Look ${name}: ${files}${titles ? ` | ${titles}` : ''}`;
 export const wishesIn = (message) =>
-  [...message.matchAll(WISH)].map(([, name, file, titles = '']) => ({ name, file, titles }));
+  [...message.matchAll(WISH)].map(([, name, files, titles = '']) => ({ name, files, titles }));
 
 /** A picture as lines of text, because a log is all that can be read without an account at the storage of GitHub. */
 export const asText = (name, bytes) =>
@@ -54,12 +54,16 @@ export function readLog(log) {
 }
 
 /** On the machine of GitHub: the tests, then every picture that they have made. */
-function here(file, titles) {
+function here(files, titles) {
   console.log('LOOK BEGINS');
-  const { status } = spawnSync('npm', ['run', '-s', 'e2e', '--', file, ...(titles ? ['-g', titles] : [])], {
-    cwd: ROOT,
-    stdio: 'inherit',
-  });
+  const { status } = spawnSync(
+    'npm',
+    ['run', '-s', 'e2e', '--', ...files.split(' '), ...(titles ? ['-g', titles] : [])],
+    {
+      cwd: ROOT,
+      stdio: 'inherit',
+    },
+  );
   console.log('LOOK ENDS');
   const folder = join(ROOT, SHOTS);
   const all = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((name) => name.endsWith('.png'));
@@ -130,9 +134,9 @@ async function job(name, since) {
   throw new Error(`No answer from GitHub in ${MINUTES} minutes.`);
 }
 
-async function look(file, titles, trailers) {
-  const name = `${file.slice(0, 20)}-${Date.now().toString(36)}`;
-  await send(wish({ name, file, titles }), trailers);
+async function look({ files, titles }, trailers) {
+  const name = `${files.split(' ')[0].slice(0, 20)}-${Date.now().toString(36)}`;
+  await send(wish({ name, files, titles }), trailers);
   const start = Date.now();
   console.log(`On its way to GitHub: ${name}`);
   const { id, conclusion, html_url } = await job(name, start);
@@ -154,17 +158,23 @@ async function look(file, titles, trailers) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
   const after = (flag) => args.flatMap((arg, i) => (arg === flag && args[i + 1] ? [args[i + 1]] : []));
+  const end = args.findIndex((arg) => arg.startsWith('-'));
+  const wanted = {
+    name: 'try',
+    files: args.slice(0, end < 0 ? undefined : end).join(' '),
+    titles: after('-g')[0] ?? '',
+  };
   if (args[0] === '--wishes')
     console.log(`wishes=${JSON.stringify(JSON.parse(process.env.MESSAGES ?? '[]').flatMap(wishesIn))}`);
   else if (args[0] === '--here') process.exitCode = here(args[1], args[2]);
-  else if (wishesIn(wish({ name: 'try', file: args[0] ?? '', titles: after('-g')[0] })).length)
-    process.exitCode = await look(args[0], after('-g')[0] ?? '', after('--trailer')).catch((problem) => {
+  else if (wishesIn(wish(wanted)).length)
+    process.exitCode = await look(wanted, after('--trailer')).catch((problem) => {
       console.error(problem.message);
       // 1 says that a test is red, this one that nobody has tested anything
       return 3;
     });
   else {
-    console.error('npm run look -- <a file in e2e without .spec.ts> [-g "words in the title"]');
+    console.error('npm run look -- <files in e2e without .spec.ts> [-g "words in the title"]');
     process.exitCode = 2;
   }
 }

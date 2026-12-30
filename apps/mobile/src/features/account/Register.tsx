@@ -190,11 +190,16 @@ export function Register({ back, code }: { back: (() => void) | null; code: stri
           problem={
             field === 'password'
               ? no?.text
-              : missing > 0 && (tried || password.length > 0)
+              : tried && missing > 0
                 ? t('account.field.passwordShort', { count: missing })
                 : undefined
           }
-          hint={t('account.field.passwordHint', { min: PASSWORD_LENGTH.min })}
+          // while somebody types, the same words are news and no complaint
+          hint={
+            password.length > 0 && missing > 0
+              ? t('account.field.passwordShort', { count: missing })
+              : t('account.field.passwordHint', { min: PASSWORD_LENGTH.min })
+          }
           onSubmit={() => next(right)}
         />
       </Leaf>

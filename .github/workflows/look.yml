@@ -1,5 +1,5 @@
 # The browser tests of one screen on a machine of GitHub, for somebody whose own computer is busy or has no browser: npm run look -- album -g "new"
-# The wish stands in the message of a pushed commit ("Look <name>: <file> | <titles>"), results and pictures come back in the log (tools/look.mjs).
+# The wish stands in the message of a pushed commit ("Look <name>: <files> | <titles>"), results and pictures come back in the log (tools/look.mjs).
 name: Look
 on:
   push:
@@ -47,5 +47,5 @@ jobs:
           key: assets-${{ hashFiles('packages/creature-factory/src/**', 'packages/sound-factory/src/**', 'packages/glb/src/**', 'packages/content/looks/**') }}
           restore-keys: assets-
       - run: test ! -f build/assets/manifest.json || node tools/bundle-assets.mjs
-      - env: { FILE: "${{ matrix.wish.file }}", TITLES: "${{ matrix.wish.titles }}" }
-        run: node tools/look.mjs --here "$FILE" "$TITLES"
+      - env: { FILES: "${{ matrix.wish.files }}", TITLES: "${{ matrix.wish.titles }}" }
+        run: node tools/look.mjs --here "$FILES" "$TITLES"
