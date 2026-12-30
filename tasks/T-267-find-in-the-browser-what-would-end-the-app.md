@@ -26,8 +26,8 @@ On 30 December the parade in the real Android app (T-261) found it: **every shee
 4. The proof is the real app: the finger (T-265) opens and closes the settings.
 
 ## Done when
-- [ ] The test is red with the old `glide()`, and green for the whole app now
-- [ ] Words outside of `<Text>` are noticed in every picture of every browser test
+- [x] The test is red with the old `glide()`, and green for the whole app now
+- [x] Words outside of `<Text>` are noticed in every picture of every browser test
 - [ ] The real Android app closes the settings and is still there
 
 ## Where it stands

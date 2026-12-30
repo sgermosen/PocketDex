@@ -45,6 +45,8 @@ export interface Phone {
   /** As if somebody had wiped it away: nothing of it is left in the memory. */
   close(): void;
   back(): void;
+  /** Copies of models that the 3D engine has made in the cache. The app throws them away after ten minutes (services/phone/leftovers.ts). */
+  copies(): { all: number; old: number };
 }
 
 const PAUSE_MS = 2_000;
@@ -100,5 +102,14 @@ export function phone(apk: string): Phone {
     open: () => void adb('shell', 'am', 'start', '-n', `${app}/.MainActivity`),
     close: () => void adb('shell', 'am', 'force-stop', app),
     back: () => void adb('shell', 'input', 'keyevent', '4'),
+    // whoever listens to this phone at the moment is cut off
+    copies() {
+      become('root');
+      const count = (age: string): number =>
+        Number(ask(`find /data/user/0/${app}/cache -name 'Viro*tmp' ${age} | wc -l`) || Number.NaN);
+      const found = { all: count(''), old: count('-mmin +12') };
+      become('unroot');
+      return found;
+    },
   };
 }

@@ -5,9 +5,17 @@ import type { Pose2 } from '../../src/stage/actors/pilot.ts';
 import type { EntranceTools } from '../../src/stage/ar/entrance.ts';
 import { createEntrance } from '../../src/stage/ar/entrance.ts';
 import type { Eye, FoundAnchor, Plane } from '../../src/stage/ar/floor.ts';
-import { arcOf, fromPlace, planeOf, spotFor } from '../../src/stage/ar/floor.ts';
+import { arcOf, fromPlace, planeOf, spotFor, tableFor } from '../../src/stage/ar/floor.ts';
 import type { Room } from '../../src/stage/ar/room.ts';
-import { createRoom, NOTHING_FOUND_MS, RESTLESS_MS, WALKED_MS } from '../../src/stage/ar/room.ts';
+import {
+  createRoom,
+  NOTHING_FOUND_MS,
+  RESTLESS_MS,
+  SURE_MS,
+  SURE_OF_THE_CARPET_MS,
+  WALKED_MS,
+} from '../../src/stage/ar/room.ts';
+import { SNOW } from '../../src/stage/effects/recipes.ts';
 
 describe('what is asked before the camera opens', () => {
   interface Wishes {
@@ -256,6 +264,68 @@ describe('where somebody can stand', () => {
   });
 });
 
+describe('where the globe can stand', () => {
+  const table = (change?: Partial<FoundAnchor>): Plane =>
+    plane({ anchorId: 'table', position: [0, 0.45, -1.1], width: 0.8, height: 0.6, ...change });
+
+  it('takes the table, also when the phone looks at the carpet in front of it', () => {
+    // its foot does not hang over the edge, which is 80 centimetres away
+    const found = tableFor([plane(), table()], looking(32))!;
+    expect(found.raised).toBe(true);
+    expect(found.spot.position[1]).toBe(0.45);
+    expect(found.spot.position[2]).toBeCloseTo(-1.04, 2);
+    expect(tableFor([table(), plane()], looking(50))).toMatchObject({ raised: true });
+  });
+
+  it('is fine with the carpet when there is no table', () => {
+    const found = tableFor([plane()], looking(40))!;
+    expect(found.raised).toBe(false);
+    expect(found.spot.position[1]).toBe(0);
+  });
+
+  it('cannot know yet whether the only surface is a table', () => {
+    expect(tableFor([table()], looking(32))).toMatchObject({ raised: false });
+  });
+
+  it('leaves a shelf alone that is too small, a step, and a table at the other end of the room', () => {
+    expect(tableFor([plane(), table({ width: 0.39 })], looking(32))).toMatchObject({ raised: false });
+    expect(tableFor([plane(), table({ position: [0, 0.2, -1] })], looking(32))).toMatchObject({ raised: false });
+    expect(tableFor([plane(), table({ position: [0, 0.45, -3.5] })], looking(32))).toMatchObject({ raised: false });
+    expect(tableFor([table({ width: 0.39 })], looking(32))).toBeNull();
+  });
+
+  it('keeps its foot on the table where that is possible, and takes a table of 40 centimetres as well', () => {
+    const { spot } = tableFor([plane(), table({ position: [0, 0.45, -1.6] })], looking(32))!;
+    expect(spot.position[2]).toBeCloseTo(-1.6 + 0.3 - 0.24);
+    const small = tableFor([plane(), table({ width: 0.4, height: 0.4 })], looking(32))!;
+    expect(small).toMatchObject({ raised: true, spot: { position: [0, 0.45, -1.1] } });
+  });
+
+  it('finds nothing where nothing is', () => {
+    expect(tableFor([], looking(32))).toBeNull();
+    expect(tableFor([plane({ position: [0, 0, 4], height: 1 })], looking(32))).toBeNull();
+  });
+
+  it('lets no flake of snow fall through the glass', () => {
+    const [tall, glass, middle] = [0.3, 0.2, 0.124];
+    for (const { room = [0, 0, 0], height = 0.5, speed, life, size, sprite } of SNOW) {
+      const [low, high] = speed;
+      const half = Math.max(...size) / 2;
+      for (const t of [0, life[1]])
+        for (const v of [low, high])
+          for (const up of [-1, 1]) {
+            const x = (room[0] + Math.abs(v[0]) * t + half) * tall;
+            const z = (room[2] + Math.abs(v[2]) * t + half) * tall;
+            const y = height * tall + (up * (room[1] + half) + v[1] * t) * tall;
+            // a flake is a leaf that turns, so its corner may touch
+            expect(Math.hypot(x, z, y - middle), `${sprite} after ${t} s`).toBeLessThan(glass * 1.02);
+          }
+    }
+    // three seconds, and then it lies still
+    expect(Math.max(...SNOW.map(({ over = 0, life }) => over + life[1]))).toBeCloseTo(3, 0);
+  });
+});
+
 describe('a visit in the real room', () => {
   const MIST: ArMode = { mode: 'encounter', creature: { key: 'a', speciesId: 'snoozle' }, mist: 1 };
   const CALM = { calm: true, tooFast: false };
@@ -332,6 +402,39 @@ describe('a visit in the real room', () => {
     room.change({ mode: 'photo', creatures: three.slice(0, 1) });
     pass(4_000);
     expect(view().hint).toBe('tap');
+  });
+
+  it('asks for a table when the globe comes, gives it a moment, and says once what a finger can do', () => {
+    const { room, pass, view } = visit();
+    const heard = lines(room);
+    room.open({ mode: 'tabletop' });
+    expect(view().hint).toBe('table');
+    room.tracking(3, 1);
+    room.eye(looking(32).position, looking(32).forward);
+    room.found(anchor());
+    pass(SURE_OF_THE_CARPET_MS - 500);
+    expect(view().state, 'the table may still come').toBe('searching');
+    room.found(anchor({ anchorId: 'table', position: [0, 0.45, -1.1], width: 0.8, height: 0.6 }));
+    pass(500);
+    expect(view()).toMatchObject({ state: 'here', hint: 'snow' });
+    expect(view().spot?.position[1]).toBe(0.45);
+    room.touched();
+    pass(250);
+    expect(view().hint).toBeNull();
+    pass(4_000);
+    expect(heard).toEqual(['table', 'snow']);
+  });
+
+  it('puts the globe on the carpet when nobody has a table', () => {
+    const { room, pass, view } = visit();
+    room.open({ mode: 'tabletop' });
+    room.tracking(3, 1);
+    room.eye(looking(40).position, looking(40).forward);
+    room.found(anchor());
+    pass(SURE_MS + 500);
+    expect(view().state).toBe('searching');
+    pass(SURE_OF_THE_CARPET_MS);
+    expect(view()).toMatchObject({ state: 'here', hint: 'snow' });
   });
 
   it('is silent about the floor after a while, or as soon as somebody has touched it', () => {

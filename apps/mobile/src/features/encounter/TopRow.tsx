@@ -1,11 +1,13 @@
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
-import { nav } from '../../nav/index.ts';
 import { Icon, IconButton, SPACE, TOUCH, useText, Words } from '../../ui/index.ts';
 
 export interface TopRowProps {
   /** The way out. Not in the last beats, where nothing waits any more. */
   later: boolean;
+  onLater(): void;
+  /** Opens the door into the real room. null = this phone or this family has none, or we are in there already. */
+  onRoom: (() => void) | null;
   /** One lantern for each round. null = not now. */
   rounds: { round: number; rounds: number } | null;
   /** Children under seven only see the lanterns. */
@@ -15,8 +17,8 @@ export interface TopRowProps {
 /** Points. Below this four lanterns and two buttons need to move closer together. */
 const NARROW = 360;
 
-/** The upper edge. Its right corner stays empty: there comes the door into the real room. */
-export function TopRow({ later, rounds, numbers }: TopRowProps) {
+/** The upper edge. In its right corner is the door into the real room. */
+export function TopRow({ later, onLater, onRoom, rounds, numbers }: TopRowProps) {
   const t = useText();
   const narrow = useWindowDimensions().width < NARROW;
   return (
@@ -27,7 +29,7 @@ export function TopRow({ later, rounds, numbers }: TopRowProps) {
             icon="sign-back"
             label={t('encounter.leave.later')}
             feeling="back"
-            onPress={nav.back}
+            onPress={onLater}
             testID="encounter-later"
           />
         ) : null}
@@ -51,7 +53,11 @@ export function TopRow({ later, rounds, numbers }: TopRowProps) {
           ) : null}
         </Animated.View>
       ) : null}
-      <View style={styles.corner} pointerEvents="none" />
+      <View style={styles.corner} pointerEvents="box-none">
+        {onRoom ? (
+          <IconButton icon="room" label={t('ar.button.enter')} onPress={onRoom} testID="encounter-room" />
+        ) : null}
+      </View>
     </View>
   );
 }
