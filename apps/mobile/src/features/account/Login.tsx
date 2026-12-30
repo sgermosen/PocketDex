@@ -1,10 +1,9 @@
-import type { ComponentRef } from 'react';
 import { useRef, useState } from 'react';
-import type { TextInput } from 'react-native';
 import { StyleSheet } from 'react-native';
 import { NetError } from '../../contracts/services.ts';
 import { services } from '../../services/index.ts';
 import { useGame, useSession } from '../../state/index.ts';
+import type { TextFieldHandle } from '../../ui/index.ts';
 import { Button, Card, Icon, problemText, SPACE, tell, useText, Words } from '../../ui/index.ts';
 import { emailLooksRight } from './account.ts';
 import { AddressField, Leaf, Note, PasswordField } from './parts.tsx';
@@ -26,7 +25,7 @@ export function Login({ back, again, onRegister }: LoginProps) {
   const [busy, setBusy] = useState<'login' | 'forgot' | null>(null);
   const [problem, setProblem] = useState<Problem>(null);
   const [sent, setSent] = useState(false);
-  const second = useRef<ComponentRef<typeof TextInput>>(null);
+  const second = useRef<TextFieldHandle>(null);
   const replaces = hasFriends && !again;
 
   async function login(): Promise<void> {

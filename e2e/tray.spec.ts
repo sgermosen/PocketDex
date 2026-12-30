@@ -24,13 +24,14 @@ for (const size of ['phone', 'small', 'tablet'] as const)
     // the list gets what is left below the handle and the title, down to the edge of the screen
     expect(box.height).toBeGreaterThan(height * 0.6);
     expect(Math.round(box.y + box.height)).toBe(height);
-    // rows are made while somebody scrolls
+    // rows are made while somebody scrolls, and the list grows with them: its end is where it stays the same for a while
     await list.evaluate(async (one) => {
-      for (let i = 0; i < 500 && !one.textContent?.includes('Friend number 300'); i++) {
-        one.scrollTop = one.scrollHeight;
+      for (let i = 0, calm = 0; i < 500 && calm < 10; i++) {
+        const end = one.scrollHeight;
+        one.scrollTop = end;
         await new Promise((done) => setTimeout(done, 30));
+        calm = one.scrollHeight === end && one.textContent?.includes('Friend number 300') ? calm + 1 : 0;
       }
-      one.scrollTop = one.scrollHeight;
     });
     await game.settled();
     await expect(game.text('Friend number 300')).toBeInViewport({ ratio: 1 });

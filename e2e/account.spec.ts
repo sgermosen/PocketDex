@@ -1,0 +1,469 @@
+/** The door to everything that grown-ups and children do together: coming, the first letter, managing, and leaving. */
+import { randomUUID } from 'node:crypto';
+import type { Locator } from '@playwright/test';
+import { addKid, inRealTime, joinAsGrownUp, openLetter, pair, signUp } from './support/family.ts';
+import type { Game } from './support/game.ts';
+import { expect, test } from './support/game.ts';
+import { makeFriends } from './support/journey.ts';
+
+const PASSWORD = 'four sleepy teapots';
+const newAddress = (): string => `${randomUUID()}@family.test`;
+const at = (game: Game, id: string): Locator => game.page.getByTestId(id).filter({ visible: true });
+const touch = (game: Game, id: string): Promise<void> => at(game, id).click();
+const write = (game: Game, id: string, text: string): Promise<void> => at(game, id).fill(text);
+const answer = (game: Game, yes: boolean): Promise<void> =>
+  game.page.getByTestId(yes ? 'dialog-yes' : 'dialog-no').click();
+const isSeen = (game: Game, words: string | RegExp): Promise<void> => expect(game.text(words)).toBeVisible();
+
+async function openAccount(game: Game, step?: 'register' | 'login' | 'manage'): Promise<void> {
+  await game.do((g, wish) => g.nav.push('account', wish ? { step: wish } : undefined), step);
+  await game.at('account');
+}
+interface Person {
+  email: string;
+  password?: string;
+  year?: string;
+}
+/** From the first page to the last button, as a person does it. */
+async function fillIn(game: Game, { email, password = PASSWORD, year = '1985' }: Person): Promise<void> {
+  await touch(game, 'account-next');
+  await write(game, 'account-year', year);
+  await touch(game, 'account-next');
+  await write(game, 'account-email', email);
+  await write(game, 'account-password', password);
+  await touch(game, 'account-next');
+  await game.page.getByRole('checkbox').click();
+  await touch(game, 'account-create');
+}
+async function signIn(game: Game, email: string, password: string): Promise<void> {
+  await write(game, 'account-email', email);
+  await write(game, 'account-password', password);
+  await touch(game, 'account-login');
+}
+const session = async (game: Game) => (await game.state()).session;
+
+test('registering asks one thing after the other and says first what is stored', async ({ game }) => {
+  await game.open();
+  await inRealTime(game);
+  await openAccount(game);
+  await isSeen(game, 'Without an account everything works');
+  await game.picture('choose', { also: ['small', 'tablet'] });
+
+  await touch(game, 'account-make');
+  await isSeen(game, 'What we store');
+  await game.picture('register-1-why', { also: ['small', 'tablet'] });
+  await touch(game, 'account-next');
+
+  // nothing is filled in, and nothing says which answer is the right one
+  await expect(at(game, 'account-year')).toHaveValue('');
+  await touch(game, 'account-next');
+  await isSeen(game, 'Four digits, please.');
+  await game.picture('register-2-year', { also: ['small'] });
+  await write(game, 'account-year', '1985');
+  await touch(game, 'account-next');
+
+  await touch(game, 'account-next');
+  await isSeen(game, 'Something is missing here.');
+  await write(game, 'account-email', newAddress());
+  await write(game, 'account-password', 'teapot');
+  await isSeen(game, '4 more signs and it is long enough.');
+  await game.picture('register-3-address', { also: ['small'], languages: ['en', 'es'] });
+  await write(game, 'account-password', PASSWORD);
+  await expect(at(game, 'account-password')).toHaveAttribute('type', 'password');
+  await touch(game, 'account-eye');
+  await expect(at(game, 'account-password')).toHaveAttribute('type', 'text');
+  await touch(game, 'account-next');
+
+  // the box is empty at first, and nothing goes on without it. Both texts are one touch away
+  const box = game.page.getByRole('checkbox');
+  await expect(box).toHaveAttribute('aria-checked', 'false');
+  await expect(at(game, 'account-create')).toBeDisabled();
+  await game.picture('register-4-terms', { also: ['small'] });
+  await game.tap('Privacy notice');
+  await isSeen(game, 'Your position never leaves your phone.');
+  await game.do((g) => g.nav.back());
+  await box.click();
+  await expect(at(game, 'account-create')).toBeEnabled();
+
+  // "back" goes page by page, forgets nothing, and leaves at the end
+  for (let i = 0; i < 3; i++) await game.do((g) => g.nav.back());
+  await isSeen(game, 'What we store');
+  await game.do((g) => g.nav.back());
+  await isSeen(game, 'A family account?');
+  await game.do((g) => g.nav.back());
+  await game.at('globe');
+});
+
+test('every no is kind, and says what to do', async ({ game, anotherPhone }) => {
+  const other = await anotherPhone();
+  const taken = await signUp(other);
+
+  await game.open();
+  await inRealTime(game);
+  await openAccount(game, 'register');
+  await fillIn(game, { email: taken.email });
+  await isSeen(game, 'This address cannot be used.');
+  await game.picture('refused-address', { also: ['small'] });
+  // whatever was wrong: a password is never kept
+  await expect(at(game, 'account-password')).toHaveValue('');
+  await expect(at(game, 'account-email')).toHaveValue(taken.email);
+
+  await write(game, 'account-email', newAddress());
+  await write(game, 'account-password', 'aaaaaaaaaaaaaa');
+  await touch(game, 'account-next');
+  await touch(game, 'account-create');
+  await isSeen(game, 'That password is too easy to guess.');
+
+  await game.do((g) => g.offline(true));
+  await write(game, 'account-password', PASSWORD);
+  await touch(game, 'account-next');
+  await touch(game, 'account-create');
+  await isSeen(game, 'The postman is asleep.');
+  await game.picture('refused-offline', { also: ['small'] });
+  await game.do((g) => g.offline(false));
+  expect((await session(game)).status).toBe('guest');
+});
+
+test('a child does not get in: the game goes on, and the phone remembers the answer', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await inRealTime(game);
+  for (const _ of [1, 2]) {
+    await openAccount(game, 'register');
+    await fillIn(game, { email: newAddress(), year: '2016' });
+    await isSeen(game, 'A grown-up has to do this. The game goes on without an account.');
+    if (_ === 1) await game.picture('not-adult', { also: ['small'] });
+    await touch(game, 'account-no');
+    await game.at('globe');
+  }
+  // the third time it does not matter any more what somebody writes
+  await openAccount(game, 'register');
+  await fillIn(game, { email: newAddress(), year: '1985' });
+  await isSeen(game, 'A grown-up has to do this.');
+  expect((await session(game)).status).toBe('guest');
+});
+
+test('the letter: not opened yet, sent again, and opened in the browser', async ({ game }) => {
+  await game.open();
+  await inRealTime(game);
+  const email = newAddress();
+  await openAccount(game, 'register');
+  await fillIn(game, { email });
+  await isSeen(game, `We have written to ${email}.`);
+  // the address of the test is longer than any address of a person
+  await game.picture('letter', { also: ['small', 'tablet'] });
+
+  await touch(game, 'account-opened');
+  await isSeen(game, 'The link has not arrived with us yet.');
+  await touch(game, 'account-letter-again');
+  await isSeen(game, 'A new letter is on its way.');
+  await game.picture('letter-again');
+
+  // the way out does not wait for a letter
+  await touch(game, 'account-more');
+  await expect(at(game, 'account-delete')).toBeVisible();
+  await touch(game, 'account-to-letter');
+
+  // somebody opens the link and comes back into the app: nobody has to touch anything
+  await openLetter(game, email);
+  await game.page.evaluate(async () => {
+    for (const state of ['hidden', 'visible']) {
+      Object.defineProperty(document, 'visibilityState', { value: state, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+      await new Promise((done) => setTimeout(done, 100));
+    }
+  });
+  await expect(at(game, 'account-delete')).toBeVisible();
+  await expect(at(game, 'account-to-letter')).toBeHidden();
+});
+
+test('guest, account, sign out, sign in on another phone: every friend is back, and nobody finds an address', async ({
+  game,
+  anotherPhone,
+}) => {
+  const heard: string[] = [];
+  game.page.on('console', (message) => heard.push(message.text()));
+  await game.open();
+  await makeFriends(game, ['fortling', 'plumpo', 'snoozle']);
+  await inRealTime(game);
+  const names = (one: Game) =>
+    one.do((g) =>
+      Object.values(g.state().player.creatures)
+        .map((c) => `${c.uid} ${c.speciesId}`)
+        .sort(),
+    );
+  const before = await names(game);
+  expect(before.length).toBeGreaterThanOrEqual(3);
+
+  const email = newAddress();
+  await openAccount(game, 'register');
+  await fillIn(game, { email });
+  await isSeen(game, 'A letter for you');
+  expect(await names(game)).toEqual(before);
+  await openLetter(game, email);
+  await touch(game, 'account-opened');
+  await expect(at(game, 'account-delete')).toBeVisible();
+  await game.do((g) => g.save());
+
+  // whoever finds this phone finds neither the address nor the password: not in its storage, not in what it has shown, not in the console
+  const kept = await game.do(async (g) => {
+    const open = indexedDB.open('game', 1);
+    await new Promise((done) => {
+      open.onsuccess = done;
+    });
+    const all = open.result.transaction('items', 'readonly').objectStore('items').getAll();
+    await new Promise((done) => {
+      all.onsuccess = done;
+    });
+    return JSON.stringify([all.result, { ...localStorage }, { ...sessionStorage }, g.diary(), g.nav.current]);
+  });
+  expect(kept).toContain('fortling');
+  for (const secret of [email, email.split('@')[0]!, PASSWORD]) {
+    expect(kept).not.toContain(secret);
+    expect(heard.join('\n')).not.toContain(secret);
+  }
+
+  await touch(game, 'account-sign-out');
+  await isSeen(game, 'Sign out on this phone?');
+  await answer(game, true);
+  await isSeen(game, 'See you soon!');
+  await game.picture('signed-out');
+  await answer(game, true);
+  expect(await session(game)).toMatchObject({ status: 'guest', family: null });
+
+  const phone = await anotherPhone();
+  await inRealTime(phone);
+  await openAccount(phone, 'login');
+  await phone.picture('login', { also: ['small', 'tablet'] });
+  await signIn(phone, email, PASSWORD);
+  await isSeen(phone, /Welcome back/);
+  await phone.picture('welcome-back');
+  await answer(phone, true);
+  expect(await names(phone)).toEqual(before);
+});
+
+test('signing in: what happens to the game of a guest, a wrong password, and a new one', async ({
+  game,
+  anotherPhone,
+}) => {
+  const other = await anotherPhone();
+  const { email, password } = await signUp(other);
+
+  await game.open();
+  await makeFriends(game, ['fortling']);
+  await inRealTime(game);
+  await openAccount(game);
+  await touch(game, 'account-have');
+  await isSeen(game, 'What was found here without it goes away.');
+  await game.picture('login-guest', { also: ['small'] });
+
+  await touch(game, 'account-forgot');
+  await isSeen(game, 'Write your address here first.');
+  await signIn(game, email, 'not this one');
+  await isSeen(game, 'The email address or the password is not right.');
+  await expect(at(game, 'account-password')).toHaveValue('');
+  await touch(game, 'account-forgot');
+  await isSeen(game, 'If this address has an account, a letter is on its way.');
+  await game.picture('login-forgot');
+
+  await write(game, 'account-password', password);
+  await touch(game, 'account-login');
+  await isSeen(game, /Welcome back/);
+  await answer(game, true);
+  expect((await game.state()).player.creatures).toEqual({});
+  expect(await session(game)).toMatchObject({ status: 'signedIn', role: 'adult' });
+});
+
+test('a grown-up looks after the family: names, phones, what we know, and a child that goes', async ({
+  game: mum,
+  anotherPhone,
+}) => {
+  test.setTimeout(240_000);
+  await mum.open();
+  const { email, password } = await signUp(mum);
+  const dad = await anotherPhone();
+  await joinAsGrownUp(mum, dad);
+  const added = await addKid(mum, { name: 'Brave Lantern' });
+  const kid = await anotherPhone({ age: 'kid' });
+  await pair(kid, added);
+  await mum.do((g) => g.parent(false));
+
+  await openAccount(mum);
+  await expect(at(mum, `account-child-${added.id}`)).toBeVisible();
+  await expect(at(mum, `account-out-${added.id}`)).toBeVisible();
+  await mum.picture('manage', { also: ['small', 'tablet'] });
+
+  await touch(mum, 'account-name');
+  await write(mum, 'account-name-field', '<b>');
+  await touch(mum, 'account-name-keep');
+  await isSeen(mum, 'Letters, digits and simple signs');
+  await write(mum, 'account-name-field', '  Table of  Tea ');
+  await mum.picture('manage-name', { also: ['small'] });
+  await touch(mum, 'account-name-keep');
+  await isSeen(mum, 'Table of Tea');
+  expect((await session(mum)).family?.name).toBe('Table of Tea');
+
+  // everything that we know, as a file, and only for as long as the page is open
+  await touch(mum, 'account-export');
+  await expect.poll(() => mum.do((g) => g.diary().shared.length)).toBe(1);
+  const file = await mum.do(async (g) => (await fetch(g.diary().shared[0]!)).text());
+  expect(file).toContain(email);
+  expect(JSON.parse(file)).toBeTruthy();
+
+  // the phone of the child leaves the table, and its game stays on it
+  await at(mum, 'account').evaluate((page) => page.scrollIntoView());
+  await touch(mum, `account-out-${added.id}`);
+  await isSeen(mum, 'Sign out this phone?');
+  await answer(mum, true);
+  await expect(at(mum, `account-out-${added.id}`)).toBeHidden();
+  await kid.do((g) =>
+    g.stores.session
+      .getState()
+      .refresh()
+      .catch(() => undefined),
+  );
+  await openAccount(kid);
+  await isSeen(kid, 'This phone is not connected any more.');
+  await kid.picture('again-child', { also: ['small'] });
+
+  await touch(mum, `account-child-${added.id}`);
+  await isSeen(mum, 'No phone yet');
+  await mum.picture('child', { also: ['small'] });
+  await touch(mum, 'account-child-delete');
+  await isSeen(mum, 'There are no 14 days');
+  await mum.picture('child-delete', { also: ['small', 'tablet'] });
+  await write(mum, 'account-password', 'not this one');
+  await touch(mum, 'account-delete-now');
+  await isSeen(mum, 'That is not the password of this account.');
+  await expect(at(mum, 'account-password')).toHaveValue('');
+  await write(mum, 'account-password', password);
+  await touch(mum, 'account-delete-now');
+  await expect(at(mum, 'account-export')).toBeVisible();
+  await expect(at(mum, `account-child-${added.id}`)).toBeHidden();
+  expect((await session(mum)).family?.members).toHaveLength(2);
+
+  // with dad at the table only the own part goes, under one condition
+  await touch(mum, 'account-delete');
+  await isSeen(mum, 'The others keep everything, as long as one of them has confirmed the email address.');
+  await mum.picture('delete-me', { also: ['small'] });
+
+  await mum.do((g) => g.nav.back());
+  await expect(at(mum, 'account-export')).toBeVisible();
+  await mum.do((g) => g.nav.back());
+  await mum.at('globe');
+  const gone = await mum.do((g) =>
+    fetch(g.diary().shared[0]!).then(
+      () => false,
+      () => true,
+    ),
+  );
+  expect(gone).toBe(true);
+});
+
+test('the last grown-up takes the family along in 14 days, and can change that', async ({ game }) => {
+  await game.open();
+  const { password } = await signUp(game);
+  await openAccount(game);
+  await touch(game, 'account-delete');
+  await isSeen(game, 'Your whole family');
+  await game.picture('delete-family', { also: ['small', 'tablet'] });
+  await write(game, 'account-password', password);
+  await touch(game, 'account-delete-now');
+  await expect(at(game, 'account-ending')).toBeVisible();
+  const day = await game.do((g) => {
+    const { deleteAfter } = g.stores.session.getState();
+    return new Date(deleteAfter! + g.services.clock.tz() * 60_000).toISOString().slice(0, 10);
+  });
+  const inTwoWeeks = Date.parse(day) - Date.now();
+  expect(inTwoWeeks).toBeGreaterThan(12 * 86_400_000);
+  expect(inTwoWeeks).toBeLessThan(15 * 86_400_000);
+  await isSeen(game, new RegExp(`This account ends on .*${Number(day.slice(8))}`));
+  await game.picture('ending', { also: ['small'] });
+  await touch(game, 'account-keep');
+  await expect(at(game, 'account-ending')).toBeHidden();
+  await isSeen(game, 'Your account stays.');
+});
+
+test('signing out without a network says what would be lost', async ({ game }) => {
+  await game.open();
+  const { email, password } = await signUp(game);
+  await openAccount(game, 'manage');
+  await game.do((g) => {
+    g.offline(true);
+    g.run({ type: 'flag', key: 'ui:last', value: 1 });
+  });
+  await touch(game, 'account-sign-out');
+  await isSeen(game, 'The last things from this phone have not reached the account yet.');
+  await game.picture('sign-out-offline');
+  await answer(game, false);
+  expect((await session(game)).status).toBe('signedIn');
+  expect((await game.state()).player.flags['ui:last']).toBe(1);
+
+  // the server does not know this phone any more: everything is still here, and the same address brings it back
+  await game.do((g) => g.offline(false));
+  await game.do((g) => g.stores.session.setState({ problem: 'expired' }));
+  await isSeen(game, 'This phone is not connected any more. Everything on it is still there.');
+  await game.picture('again', { also: ['small'] });
+  await touch(game, 'account-again');
+  await isSeen(game, 'Use the same address as before');
+  await game.picture('login-again', { languages: ['en'] });
+  await signIn(game, email, password);
+  await isSeen(game, /Welcome back/);
+  await answer(game, true);
+  expect((await game.state()).player.flags['ui:last']).toBe(1);
+});
+
+test('the phone of a child, and a family that is paused', async ({ game: mum, anotherPhone }) => {
+  await mum.open();
+  await signUp(mum);
+  const kid = await anotherPhone({ age: 'kid' });
+  await pair(kid, await addKid(mum));
+  await openAccount(kid);
+  await isSeen(kid, 'The account belongs to your grown-ups.');
+  await kid.picture('kid', { also: ['small', 'tablet'] });
+  await touch(kid, 'account-sign-out');
+  await isSeen(kid, 'Take this phone from the table?');
+  await answer(kid, false);
+  expect((await session(kid)).status).toBe('signedIn');
+
+  await openAccount(mum);
+  await mum.do((g) => g.stores.session.setState({ problem: 'importRefused' }));
+  await isSeen(mum, 'Two games met');
+  await mum.picture('refused');
+  await answer(mum, true);
+  await mum.do((g) => g.stores.session.setState({ problem: 'suspended' }));
+  await isSeen(mum, 'Our support team has paused this family.');
+  await expect(at(mum, 'account-export')).toBeEnabled();
+  await expect(at(mum, 'account-delete')).toBeEnabled();
+  await mum.picture('paused');
+});
+
+test('a guest deletes the game on this phone', async ({ game }) => {
+  await game.open();
+  await openAccount(game);
+  await touch(game, 'account-forget');
+  await isSeen(game, 'Delete the game on this phone?');
+  await game.picture('forget');
+  await answer(game, false);
+  expect((await game.state()).phase).toBe('playing');
+  await touch(game, 'account-forget');
+  await answer(game, true);
+  await game.at('welcome');
+  expect((await game.state()).phase).toBe('new');
+});
+
+test('a second grown-up takes a chair with a code', async ({ game: mum, anotherPhone }) => {
+  await mum.open();
+  await signUp(mum);
+  const { code } = await mum.do((g) => {
+    g.parent(true);
+    return g.services.net.call('POST /v1/family/invite');
+  });
+  const dad = await anotherPhone();
+  await inRealTime(dad);
+  await dad.do((g, word) => g.nav.push('account', { step: 'register', code: word }), code);
+  await isSeen(dad, 'You take a chair in the family that gave you this code.');
+  await dad.picture('chair', { also: ['small'] });
+  await fillIn(dad, { email: newAddress() });
+  await isSeen(dad, 'A letter for you');
+  expect((await session(dad)).family?.members).toHaveLength(2);
+});

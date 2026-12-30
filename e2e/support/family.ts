@@ -35,8 +35,8 @@ export async function signUp(
   return { email, password };
 }
 
-/** Opens the link of the mail in a browser, as a person would do. */
-export async function confirm(game: Game, email: string): Promise<void> {
+/** Opens the link of the mail in a browser, as a person would do. The app does not notice it by itself. */
+export async function openLetter(game: Game, email: string): Promise<void> {
   // the secret of the link stands behind the #, other links of the mail have none
   const link = /https?:\/\/\S+#\S+/.exec(game.mail(email))?.[0];
   if (!link) throw new Error('The mail contains no link');
@@ -45,6 +45,10 @@ export async function confirm(game: Game, email: string): Promise<void> {
   await browser.goto(link);
   await confirmed;
   await browser.close();
+}
+/** The same, and the app has asked the server. */
+export async function confirm(game: Game, email: string): Promise<void> {
+  await openLetter(game, email);
   await game.do((g) => g.stores.session.getState().refresh());
 }
 

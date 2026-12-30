@@ -16,7 +16,8 @@ Numbers marked as our own choice (daylight, distances, difficulty) must be check
 
 ## Steps
 1. Choose eight families with children from 5 to 11, in a town, a suburb and a village.
-2. First walk together with an observer who says nothing. Note where they stop, laugh, argue, look at the phone near a road.
+2. First walk together with an observer who says nothing. Note where they stop, laugh, argue, look at the phone near a road. At home, with a child that cannot
+   read yet: three friends and a heart on a picture in the photo spot, and nobody helps. Less than a minute was the aim of T-046; a test only proves that three touches are enough.
 3. After two weeks: 20 minutes of conversation with the child and with the grown-up, separately.
 4. Write the results and the changed numbers into `docs/research/07-playtest.md`.
 

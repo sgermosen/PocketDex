@@ -10,6 +10,9 @@ import { colours } from '../theme/colours.ts';
 import { SHADOW, SPACE, TOUCH } from '../theme/tokens.ts';
 import { TYPE } from '../theme/type.ts';
 
+/** For the way to the next field: const second = useRef<TextFieldHandle>(null). Features do not know the field of React Native. */
+export type TextFieldHandle = ComponentRef<typeof TextInput>;
+
 export interface TextFieldProps
   extends Pick<
     TextInputProps,
@@ -34,7 +37,7 @@ export interface TextFieldProps
   /** Something small to touch inside of the box, at its end: the eye that shows a password. */
   end?: React.ReactNode;
   /** For the way to the next field: returnKeyType="next" on the first one, and its onSubmitEditing calls focus() on the second one. */
-  ref?: Ref<ComponentRef<typeof TextInput>>;
+  ref?: Ref<TextFieldHandle>;
 }
 
 /**
