@@ -39,6 +39,7 @@ swap.
 | there is a fence, a private garden, a building site or a railway | we stay outside. |
 | a park has a gate | we read at what time it closes, and we are out before. Our map does not know it. |
 | there is water | the grown-up stays within reach of an arm. We do not play at the edge. |
+| there is a cliff, a high wall or a flight of steps | we go hand in hand, and stand still before we look at the phone. Whoever waits below hears our hello from up here. |
 | a dog comes | we stand still and do not run. We ask its human before we touch it. |
 | it is hot or cold | we walk in the shade, with water and a hat, or in a warm jacket. Above 32 °C (90 °F) or below −9 °C (15 °F) "feels like", we play at home. |
 | we hear thunder | we go inside at once and wait 30 minutes after the last thunder. |

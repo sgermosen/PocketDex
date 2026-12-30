@@ -153,7 +153,16 @@ export function Bars({ days, now, measure }: BarsProps) {
         <View style={styles.names} pointerEvents="none" aria-hidden>
           {everyDay ? (
             days.map((one) => (
-              <Words key={one.dayKey} kind="label" lines={1} align="center" color="soft" style={styles.name}>
+              <Words
+                key={one.dayKey}
+                kind="label"
+                lines={1}
+                align="center"
+                color="soft"
+                // each shrinks by itself until it fits: without this limit seven names have seven sizes. The line above the bars says the day in full
+                maxFontSizeMultiplier={1.15}
+                style={styles.name}
+              >
                 {t.weekday(one.dayKey, 'short')}
               </Words>
             ))
@@ -183,5 +192,6 @@ const styles = StyleSheet.create({
   ears: { flex: 1, flexDirection: 'row' },
   ear: { flex: 1 },
   names: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: SPACE.tiny },
-  name: { flex: 1 },
+  // with large letters on a small phone two names would read like one word
+  name: { flex: 1, marginHorizontal: 3 },
 });

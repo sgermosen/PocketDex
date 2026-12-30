@@ -223,6 +223,7 @@ describe('the question for the server', () => {
               (word): Array<[string, string]> => [
                 [key, word],
                 [key, `other;${word}`],
+                [key, `other; ${word}`],
               ],
             ),
       ),
@@ -232,6 +233,7 @@ describe('the question for the server', () => {
             (word): Array<[string, string]> => [
               [key, word],
               [key, `other;${word}`],
+              [key, `other; ${word}`],
             ],
           ),
         ),

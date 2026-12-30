@@ -1,6 +1,6 @@
 /**
- * Where the lantern of home and the gate stand: next to the middle of the globe, never on a street, and away from water: children
- * run to them. Pure.
+ * Where the lantern of home and the gate stand: next to the middle of the globe, never on a street, and away from water and steep
+ * edges: children run to them. Pure.
  */
 import type { Vec2 } from '@game/core';
 import type { GlobeMap } from '@game/globe';
@@ -38,23 +38,25 @@ export function homePlace(map: GlobeMap, from: Vec2 = { x: 0, y: 0 }, room = ROO
   return best;
 }
 
+/** Metres from the lantern to the gate. The first one with a good place wins: between a wall and a canal it takes a few steps more. */
+const TO_GATE_M = [9, 12, 15, 18];
+
 /** The gate stands a few steps from the lantern and looks to it. */
 export function gatePlace(map: GlobeMap, home: Vec2): { pos: Vec2; yaw: number } {
-  const options = Array.from({ length: 12 }, (_, i) => {
-    const a = (i / 12) * Math.PI * 2;
-    return { x: home.x + Math.sin(a) * 9, y: home.y - Math.cos(a) * 9 };
-  });
-  const pos =
-    options.find(
-      (spot) =>
-        isDry(map, spot) &&
-        [0, 1, 2, 3].every((i) =>
-          walkable(map, { x: spot.x + [2.6, -2.6, 0, 0][i]!, y: spot.y + [0, 0, 2.6, -2.6][i]! }),
-        ),
-    ) ??
-    options.find((spot) => isDry(map, spot) && walkable(map, spot)) ??
-    options.find((spot) => walkable(map, spot)) ??
-    options[0]!;
+  const around = (away: number): Vec2[] =>
+    Array.from({ length: 12 }, (_, i) => {
+      const a = (i / 12) * Math.PI * 2;
+      return { x: home.x + Math.sin(a) * away, y: home.y - Math.cos(a) * away };
+    });
+  const isFree = (spot: Vec2): boolean =>
+    [0, 1, 2, 3].every((i) => walkable(map, { x: spot.x + [2.6, -2.6, 0, 0][i]!, y: spot.y + [0, 0, 2.6, -2.6][i]! }));
+  let pos: Vec2 | undefined;
+  for (const away of TO_GATE_M) {
+    const dry = around(away).filter((spot) => isDry(map, spot) && walkable(map, spot));
+    pos ??= dry.find(isFree) ?? dry[0];
+  }
+  const closest = around(TO_GATE_M[0]!);
+  pos ??= closest.find((spot) => walkable(map, spot)) ?? closest[0]!;
   // the front of a model looks to the south
   return { pos, yaw: (Math.atan2(home.x - pos.x, -(home.y - pos.y)) * 180) / Math.PI };
 }

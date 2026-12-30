@@ -20,7 +20,7 @@ export default defineConfig({
   testMatch: '*.pictures.ts',
   testIgnore: [],
   // three pixels per point on a computer that draws by hand
-  timeout: 420_000 * PATIENCE,
+  timeout: 900_000 * PATIENCE,
   expect: { timeout: 60_000 * PATIENCE },
   fullyParallel: false,
   reporter: 'list',
