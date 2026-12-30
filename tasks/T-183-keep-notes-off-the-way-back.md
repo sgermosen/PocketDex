@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: S
 area: app
-status: taken
-since: 2026-12-30 05:47
-by: 2026-12-30-a
+status: done
 needs: [T-044]
 files: [apps/mobile/src/ui/shell/Toasts.tsx, apps/mobile/src/ui/shell/toasts.ts, apps/mobile/src/nav/ShellBars.tsx, apps/mobile/src/fx/useReactions.ts, apps/mobile/src/fx/still-news.ts (new), apps/mobile/src/features/saga/SagaScreen.tsx, apps/mobile/test/ui/notes.test.ts, apps/mobile/test/ui/words.test.ts, e2e/shell.spec.ts, e2e/globe.spec.ts, docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile ui/notes && npm run e2e -- shell && npm run e2e -- globe -g "evening comes"
@@ -41,7 +39,7 @@ A note at the top of the screen never lies on a button that somebody needs at th
 - without a HUD on a low phone (wardrobe, a meeting): the side of the thumb stays free, mirrored for left-handed people
 - below a bar it takes a small step up from below instead of flying over the button, and on its way out it no longer catches touches
 
-**Looked at by 2026-12-30-a:** fourteen screens were measured with a short and a long note, in both text sizes, on 320, 360, 375 and 390 points. Found and repaired:
+**Looked at by 2026-12-30-a:** thirteen screens were measured with a short and a long note, in both text sizes, on 320 and 390 points and one size between them (360 or 375). Found and repaired:
 - a new friend covered the four ways of the garden, the board on the globe while somebody is near, the teacup of the family, the globes of the album and the button of the journey, some of them also on 390 x 844: hence the HUD. `complaints()` sees nothing of it, because a button whose middle is covered does not count there
 - in a row of notes each had 2.6 to 3 seconds. Now two words in a second, and only the pause before it gets shorter
 - a note below a question ran out unseen. Now it waits, and one that lay there already begins its time anew
@@ -50,6 +48,9 @@ A note at the top of the screen never lies on a button that somebody needs at th
 - words with the same key got lost when they came while the older note was on its way out
 - the Spanish picture of the evening showed an English note, or none: now each language has its own test, the Spanish one with the left hand
 
-**Known and left:** a note over a page without a HUD (the rooms of the grown-ups) lies on the first card for a moment, never on the way back. With large letters a note over a sheet covers the name of the sheet. Seen in the browser only, the look at real phones is T-005.
+**Known and left:** a note over a page without a HUD (the rooms of the grown-ups) lies on the first card for a moment, never on the way back. With large letters a note over a sheet covers the name of the sheet. The tablet is only held by the unit tests, and a meeting and the campfire by one test with the handshake, which follows the same rule. Seen in the browser only, the look at real phones is T-005.
+
+**What was run.** On a machine of GitHub all of `shell` and `globe` (59) and `saga outing encounter garden` (64), then the 17 tests about notes and large letters once more: green. Only the inner edge of a note with a long sentence has grown by two points since then. Here all types, all unit tests of the app, biome and the backlog. The
+box above is for the lead: `npm run check` as a whole was not run.
 
 **Look at first:** `.shots/shell/a-note-*.png`, `.shots/shell/a-long-note*.png` and `.shots/globe/dusk-note.*.png`.

@@ -127,6 +127,8 @@ On GitHub so far: `cosmetics` whole (8 of 8), and green again are `garden:159, 2
 | `album`, seven tests at 07:50 | Four times **the app**: since 06:22 the line between the arrows of the smallest phone is one line, and "Here is room for all your friends" and "368 Brumigos live in your album" were cut there. Three times the test: it made the name of a friend from its id, and Snoozle is called Dozibel now | Shorter words in both languages. The test reads names from the content |
 
 **The complete run of 09:09 UTC (52718295866, commit `3fdb727`), read by the lead as its parts end.** Green: parts 4, 7 and 9. Red:
+- `album.spec.ts:168` (part 1): *Page 4 of 5* never came. That is the fault that the second pair of eyes has repaired here since (`album-turning.test.ts`)
+- `account.spec.ts:63` (part 1): *What we store* never came. It was red once before; T-068 has it in its hands
 - `less-motion.spec.ts:13` (part 5): *first-moments* never became 0. They end by the clock of the pictures (`FirstMoments.tsx`), and the test had already stopped it with `holdTime`. **Repaired by the lead at 09:57 UTC:** it waits for them before it stops the clock. The same trap waits for everybody who calls `holdTime` right after a page has come
 - `gifts.spec.ts:43` (part 5): 450 seconds were not enough, it stood at the picture in line 86. In the hands of T-062
 - `sizes.spec.ts:64`, part 1 of 4 (part 10): the friends in the garden were others, and the lantern in the attic swings. In the hands of T-274, which has the same dice for both phones since 09:30
