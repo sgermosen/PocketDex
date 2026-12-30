@@ -5,6 +5,8 @@
 
 > Every tiny good moment of family life, such as a blanket fort, a lost sock or "five more minutes", leaves a little friend behind.
 
+![All 368 Brumigos, each on the ground of its own globe](docs/images/brumigos.webp)
+
 - **368 original creatures** in 8 magic globes and 12 yearly festivals, each with its own feeling, soft spots, ribbon and story.
 - **A globe is your neighbourhood**, at most 2 km around home. You have to walk. Slowly is fine.
 - **Better with someone you love:** handshake, duet ribbon, family quests, family Cheer-Offs, trades that a grown-up approves.

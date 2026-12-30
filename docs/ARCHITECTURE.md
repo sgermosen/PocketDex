@@ -107,7 +107,8 @@ apps/mobile/
 - **Jobs:** seeds of the day, expiries, inactivity deletion, risk scoring, metrics.
 - **Scaling:** stateless processes behind a load balancer. Only the open lines all go to the first healthy one (`infra/caddy/Caddyfile`), because
   whoever plays together has to meet in the same process; a line that no table needs begins anew after ten minutes, so a family finds together
-  again after a change. Notifications travel over Postgres `LISTEN/NOTIFY`. Tens of thousands of daily families fit on small machines because the phone does the heavy work.
+  again after a change. Notifications travel over Postgres `LISTEN/NOTIFY`. Tens of thousands of daily families fit on small machines
+  because the phone does the heavy work.
 
 ## 7. Asset pipeline
 

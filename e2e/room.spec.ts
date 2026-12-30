@@ -32,7 +32,7 @@ const says = (game: Game, line: string | RegExp) =>
 
 test('a friend in the Mist stands on the carpet, and the Mist goes', async ({ game }) => {
   test.setTimeout(240_000);
-  await open(game, 'room', { floor: false });
+  await open(game, 'room', { floor: false, table: false });
   await enter(game).click();
   await expect(dialog(game)).toBeVisible();
   await game.picture('safety');
@@ -92,7 +92,7 @@ test('three friends for a photo', async ({ game }) => {
 
 test('Wick says what is wrong, and shaky feet close the camera', async ({ game }) => {
   test.setTimeout(240_000);
-  await open(game, 'room', { floor: false });
+  await open(game, 'room', { floor: false, table: false });
   await goIn(game);
   for (const [sight, line] of [
     ['fast', 'getting dizzy'],

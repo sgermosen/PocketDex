@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 01:00
 by: 2026-12-30-a
 needs: [T-021, T-047]
-files: [apps/mobile/src/features/album/index.ts (new), apps/mobile/src/features/album/AlbumScreen.tsx (new), apps/mobile/src/features/album/Leaf.tsx (new), apps/mobile/src/features/album/SpeciesScreen.tsx (new), apps/mobile/src/features/album/book.ts (new), apps/mobile/src/features/album/clues.ts (new), apps/mobile/src/services/use-pack.ts (new), apps/mobile/src/ui/surfaces/Shelf.tsx (new), apps/mobile/src/ui/index.ts, apps/mobile/src/features/index.ts, packages/i18n/src/en/album.ts, packages/i18n/src/es/album.ts, apps/mobile/test/features/album.test.ts (new), e2e/album.spec.ts (new), docs/guides/ADD_A_SCREEN.md]
+files: [apps/mobile/src/features/album/index.ts (new), apps/mobile/src/features/album/AlbumScreen.tsx (new), apps/mobile/src/features/album/Leaf.tsx (new), apps/mobile/src/features/album/SpeciesScreen.tsx (new), apps/mobile/src/features/album/book.ts (new), apps/mobile/src/features/album/clues.ts (new), apps/mobile/src/features/album/StickerPlace.tsx (new), apps/mobile/src/features/album/TurningLeaf.tsx (new), apps/mobile/src/features/album/use-turning.ts (new), apps/mobile/src/features/album/little-globe.ts (new), apps/mobile/src/features/album/Family.tsx (new), apps/mobile/src/features/album/Living.tsx (new), apps/mobile/src/features/album/ReadAloud.tsx (new), apps/mobile/src/services/use-pack.ts (new), apps/mobile/src/ui/surfaces/Shelf.tsx (new), apps/mobile/src/ui/index.ts, apps/mobile/src/features/index.ts, packages/i18n/src/en/album.ts, packages/i18n/src/es/album.ts, apps/mobile/test/features/album.test.ts (new), e2e/album.spec.ts (new), docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile features/album && npm run e2e -- album
 parts: [screens/album, screens/species, texts/album]
 ---
@@ -82,11 +82,16 @@ something to talk about: it is the only place where the texts of all 368 are rea
 - `params.id` that this version does not know (a trade from a newer app): `EmptyState` with own words, *"This page is not in our album yet"*, and the way back. `common.error.notFound` speaks of somebody who walked away and does not fit
 
 ## Done when
-- [ ] A new player opens an empty book and sees eight shapes with a clue each; nothing else is asked
-- [ ] A new friend presses itself in once, on the right leaf, and not again after `reopen()`
-- [ ] All 368 species can be opened in all three looks without an empty line (unit test over the content in English and Spanish)
+- [x] A new player opens an empty book and sees eight shapes with a clue each; nothing else is asked
+- [x] A new friend presses itself in once, on the right leaf, and not again after `reopen()`
+- [x] All 368 species can be opened in all three looks without an empty line (unit test over the content in English and Spanish)
 - [ ] Pictures in both languages, small phone and tablet included, were looked at; the look-over has no complaints; `npm run check` is green
 
 ## Where it stands
-Everything is written: `book.ts`, `clues.ts` (unit tests green), `use-turning.ts` (finger and arrows), `Leaf`, `StickerPlace`, `TurningLeaf`, `AlbumScreen`, `SpeciesScreen`, texts in both languages, `services/use-pack.ts`, `e2e/album.spec.ts`.
-Next: first run of the browser test, then look at every picture and polish.
+Everything in *Build it* is there and works: the book with its nine bookmarks, pages that turn with a finger or an arrow, new friends that press themselves in once, closed leaves, festivals, packs with ribbon and postman, and the page of a friend, of
+somebody in the Mist and of nobody yet. `npx vitest run --project mobile features/album` is green, `npm run e2e -- album` makes a picture of every state in both languages, on a small phone and on a tablet.
+
+Where to look: `book.ts` and `clues.ts` decide (pure, with unit tests), `use-turning.ts` turns the pages, `Leaf` and `StickerPlace` draw them, `AlbumScreen` puts it together. The reasons stand in the journal, page 2026-12-30 a.
+
+Missing: somebody else has to play it. Nobody has seen it on a real phone yet: look there first at the page while it is being pulled (perspective, and whether the finger ever meets the edge gesture of the system) and at the sound of eight new
+friends in a row. `npm run check` as a whole was not run by the one who built this. The doors to the own friends of a kind on the page of a friend appear as soon as the screen `creature` is there; until then no test has seen them.

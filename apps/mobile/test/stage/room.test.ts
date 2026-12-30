@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Permission } from '../../src/contracts/services.ts';
 import type { ArMode } from '../../src/contracts/stage.ts';
+import type { Pose2 } from '../../src/stage/actors/pilot.ts';
 import type { EntranceTools } from '../../src/stage/ar/entrance.ts';
 import { createEntrance } from '../../src/stage/ar/entrance.ts';
 import type { Eye, FoundAnchor, Plane } from '../../src/stage/ar/floor.ts';
@@ -232,14 +233,25 @@ describe('where somebody can stand', () => {
     expect(z).toBeCloseTo(1);
   });
 
+  it('moves big friends together until they fit into the picture, the outer ones a step back', () => {
+    const [left, middle, right] = arcOf([0.7, 0.7, 0.7], 2.5) as [Pose2, Pose2, Pose2];
+    expect(middle).toMatchObject({ x: expect.closeTo(0), z: expect.closeTo(0) });
+    for (const one of [left, right]) {
+      expect(one.z).toBeLessThan(-0.25);
+      // half a friend may reach over the edge of what 17 degrees see, but its face does not
+      expect(Math.abs(one.x) / (2.5 - one.z)).toBeLessThan(Math.tan((14 * Math.PI) / 180));
+    }
+    expect(left.x).toBeCloseTo(-right.x);
+  });
+
   it('lets three friends stand on an arc, all at the same distance, and all looking at the phone', () => {
-    const arc = arcOf([0.6, 0.6, 0.6], 2);
+    const arc = arcOf([0.4, 0.4, 0.4], 2.5);
     expect(arc[1]).toMatchObject({ x: expect.closeTo(0), z: expect.closeTo(0) });
     for (const { x, z, yaw } of arc) {
-      expect(Math.hypot(x, z - 2)).toBeCloseTo(2);
-      expect(Math.tan((yaw * Math.PI) / 180)).toBeCloseTo(-x / (2 - z));
+      expect(Math.hypot(x, z - 2.5)).toBeCloseTo(2.5);
+      expect(Math.tan((yaw * Math.PI) / 180)).toBeCloseTo(-x / (2.5 - z));
     }
-    expect(arc[0]!.x).toBeLessThan(-0.6);
+    expect(arc[0]!.x).toBeLessThan(-0.4);
     expect(arcOf([0.5], 1.5)).toEqual([{ x: 0, z: 0, yaw: expect.closeTo(0) }]);
   });
 });

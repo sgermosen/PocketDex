@@ -58,6 +58,8 @@ export const StickerPlace = memo(function StickerPlace({
   const place = useAnimatedStyle(() => ({ transform: [{ scale: 1 - 0.06 * down.value }] }));
 
   const inner = Math.round(size * 0.94);
+  // "Espaguediente" on the smallest phone: a little narrower instead of three dots or letters that nobody can read
+  const long = friend ? species.name.length * letters * LETTER : 1;
   return (
     <Pressable
       accessibilityRole="button"
@@ -99,7 +101,14 @@ export const StickerPlace = memo(function StickerPlace({
         lines={1}
         maxFontSizeMultiplier={NAME_GROWS}
         color={friend ? 'ink' : 'soft'}
-        style={[styles.name, { fontSize: letters, width: room + OVERLAP }]}
+        style={[
+          styles.name,
+          {
+            fontSize: letters,
+            width: Math.max(room, long) + OVERLAP,
+            transform: [{ scaleX: Math.min(1, room / long) }],
+          },
+        ]}
         aria-hidden
       >
         {friend ? species.name : species.no}
@@ -110,6 +119,8 @@ export const StickerPlace = memo(function StickerPlace({
 
 /** A long name may use the gap to the next one. */
 const OVERLAP = 12;
+/** Width of a letter of this type, as a share of its size. */
+const LETTER = 0.54;
 
 /** A line of its own below each sticker. Larger letters only grow a little: otherwise the leaf would have to scroll. */
 export const NAME = { line: 20, gap: 2 } as const;
@@ -139,5 +150,5 @@ const styles = StyleSheet.create({
 /** The longest name decides for all: four in a row on a small phone would run into each other in big letters. */
 export const lettersFor = (names: readonly string[], room: number): number => {
   const longest = Math.max(1, ...names.map((name) => name.length));
-  return Math.min(15, Math.max(11.6, (room + OVERLAP / 2) / (longest * 0.54)));
+  return Math.min(15, Math.max(11.6, (room + OVERLAP / 2) / (longest * LETTER)));
 };

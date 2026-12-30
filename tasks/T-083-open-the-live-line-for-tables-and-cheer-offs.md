@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 01:06
 by: 2026-12-30-a
 needs: []
-files: [apps/server/src/routes/line.ts (new), apps/server/src/services/lines.ts (new), apps/server/src/services/parties.ts (new), apps/server/src/services/notices.ts, apps/server/src/services/index.ts, apps/server/src/routes/index.ts, apps/server/src/http/errors.ts, apps/server/test/live-line/* (new), apps/server/README.md, docs/ARCHITECTURE.md]
+files: [apps/server/src/routes/line.ts (new), apps/server/src/services/lines.ts (new), apps/server/src/services/line.ts (new), apps/server/src/services/line-messages.ts (new), apps/server/src/services/parties.ts (new), apps/server/src/services/party-table.ts (new), apps/server/src/services/cheer-offs.ts (new), apps/server/src/services/notices.ts, apps/server/src/services/index.ts, apps/server/src/routes/index.ts, apps/server/src/http/errors.ts, apps/server/test/live-line/* (new), apps/server/README.md, docs/ARCHITECTURE.md]
 verify: npx vitest run --project server live-line/
 parts: [live//v1/ws]
 ---
@@ -88,10 +88,11 @@ same moment for everybody. Without the line nothing is lost, everything only arr
 **Works, all six steps:** `routes/line.ts`; in `services/`: `line.ts` (one line), `lines.ts` (all lines), `line-messages.ts` (what a phone may say), `party-table.ts`, `parties.ts` (tables), `cheer-offs.ts` (the match and writing down a
 win); `notices.onGap`; the chapter "The open line" in `apps/server/README.md`; ARCHITECTURE section 6; the table in T-052.
 - `familySetup` and `leaveLane` (T-055) and `familiesMayMeet` (T-080) were there already and are used as they are.
-- The tests in `test/live-line/` are green in memory and on a real PostgreSQL 16. `storm.test.ts` lets eight phones press whatever they like while a friendship comes and goes: `ROUNDS=1000 SEED=7 npx vitest run --project server live-line/storm`.
+- The 59 tests in `test/live-line/` and all others of the server are green (30 December, in parts). About fifty mistakes were made on purpose; three are not noticed: `uids = []` at the end of a match and `win.busy` have a second guard behind
+  them, and `sits` in the list of winners only matters in the instant in which somebody changes tables. `live-line/` is green in memory and on a real PostgreSQL 16. `storm.test.ts` lets eight phones press whatever they like while a friendship comes and goes: `ROUNDS=1000 SEED=7 npx vitest run --project server live-line/storm`.
 - The real client of the app (`createRealtime` and `createParty`) was tried by hand against this server: two phones, one of them in a tunnel, won together.
 
-**Missing:** the second pair of eyes (box 3), and two real phones (box 1), which need `coop` (T-052).
+**Missing:** the second pair of eyes (box 3), two real phones (box 1), which need `coop` (T-052), and `npm run check` in one go (box 4). The table in T-052 is corrected.
 **Look at first:** `Parties.sitDown` and `remove` (a player may still have the old chair at one table while sitting at the next one: `tableOf` is the truth), `CheerOffs.book` and `isBooked`, `Parties.friendshipChanged`.
 
 **Not in the list of files above:** `docs/legal/DATA_MAP.md`, part E, belongs to T-080 and still says that playing on several phones is not built. Its row says "One Cheer-Off ... until it ends"; true is: a table is in memory until the last

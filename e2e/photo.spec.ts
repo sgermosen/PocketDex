@@ -41,12 +41,26 @@ const THREE: Friend[] = [
   { speciesId: 'fortling', size: 'tiny' },
   { speciesId: 'plumpo', size: 'big' },
 ];
+/** A sticker may lie on a friend: that is what it is for. */
+const ON_FRIENDS = [/^"\w+\. (Another|Otra) pose" and ".*" lie on top/];
 const checked = (game: Game, name: string): Locator => game.page.getByRole('checkbox', { name });
 /** Presses the big button and waits until the paper lies there. */
 async function shoot(game: Game): Promise<void> {
   await game.tap('Take the picture');
   await expect(game.control('Another one')).toBeVisible({ timeout: 40_000 });
 }
+/** The picture is thrown away in the moment in which it has been saved, so the pretend phone makes itself a copy, as a real one does. */
+const copySaved = (game: Game): Promise<void> =>
+  game.do((g) => {
+    const { saveImage } = g.services.device;
+    g.services.device.saveImage = async (uri) => {
+      const blob = await (await fetch(uri)).blob();
+      (globalThis as { kept?: string }).kept = URL.createObjectURL(blob);
+      return saveImage(uri);
+    };
+  });
+const copyOf = (game: Game): Promise<string> => game.page.evaluate(() => (globalThis as { kept?: string }).kept ?? '');
+
 /** Writes the picture that the phone would save beside the pictures of the screen, and tells how large it is. */
 async function develop(
   game: Game,
@@ -149,10 +163,9 @@ test('another globe, eight stickers and every frame', async ({ game }) => {
     await plate.scrollIntoViewIfNeeded();
     await plate.click();
   }
-  // a sticker may lie on a friend: that is what it is for
   await game.picture('eight-stickers', {
     also: ['small', 'tablet'],
-    fine: [/^"\w+\. (Another|Otra) pose" and ".*" lie on top/],
+    fine: ON_FRIENDS,
   });
 
   // a finger drags one, a touch chooses it
@@ -184,7 +197,7 @@ test('another globe, eight stickers and every frame', async ({ game }) => {
     ['sprouts', 'Sprouts'],
   ] as const) {
     await game.page.getByRole('radio', { name: title }).click();
-    await game.picture(`frame-${name}`, { languages: ['en'] });
+    await game.picture(`frame-${name}`, { languages: ['en'], fine: ON_FRIENDS });
   }
 });
 
@@ -205,13 +218,14 @@ test('without a yes of a grown-up nothing leaves, with it one picture is kept, a
 
   await game.do((g) => g.grownUp('no'));
   await game.tap('Keep it');
-  await game.tap('Show it to somebody');
+  await game.tap('Show it');
   await game.settled();
   expect(await game.do((g) => [...g.diary().saved, ...g.diary().shared])).toEqual([]);
   await expect(game.control('Another one')).toBeVisible();
 
+  await copySaved(game);
   await game.do((g) => g.grownUp('yes'));
-  await game.tap('Show it to somebody');
+  await game.tap('Show it');
   await expect.poll(() => game.do((g) => g.diary().shared.length)).toBe(1);
   // the door is closed again behind every answer
   expect((await game.state()).device.parentOpen).toBe(false);
@@ -220,7 +234,7 @@ test('without a yes of a grown-up nothing leaves, with it one picture is kept, a
   expect((await game.state()).device.parentOpen).toBe(false);
   const saved = await game.do((g) => [...g.diary().saved]);
   expect(saved).toHaveLength(1);
-  const { width, height, bytes, copy } = await develop(game, saved[0]!, 'kept-painted');
+  const { width, height, bytes, copy } = await develop(game, await copyOf(game), 'kept-painted');
   expect(width).toBe(1440);
   expect(height / width).toBeGreaterThanOrEqual(1);
   expect(height / width).toBeLessThanOrEqual(1.25);
@@ -253,14 +267,13 @@ for (const [name, friends, me] of [
     await game.page.getByRole('button', { name: 'Heart', exact: true }).click();
     await game.tap('Frame');
     await game.page.getByRole('radio', { name: 'Felt' }).click();
+    await copySaved(game);
     await game.do((g) => g.grownUp('yes'));
     await shoot(game);
     await game.picture(`${name}-print`);
     await game.tap('Keep it');
     await expect.poll(() => game.do((g) => g.diary().saved.length)).toBe(1);
-    const uri = await game.do((g) => g.diary().saved[0]!);
-    // the address lives a few seconds longer than the picture on the screen, so a copy is made first
-    const { width, copy } = await develop(game, uri, `kept-${name}`);
+    const { width, copy } = await develop(game, await copyOf(game), `kept-${name}`);
     expect(width).toBe(1440);
     await expect(game.text('Kept. You find it with your photos.')).toBeHidden({ timeout: 40_000 });
     await game.settled();
@@ -273,12 +286,16 @@ test('whoever leaves has thrown the picture away', async ({ game }) => {
   await game.open({ age: 'kid' });
   await open(game, THREE.slice(0, 2));
   await game.do((g) => {
-    const { temporary } = g.services.assets;
+    const { temporary, discard } = g.services.assets;
     const files: Record<string, number> = {};
     (globalThis as { files?: typeof files }).files = files;
     g.services.assets.temporary = (name, data) => {
       files[name] = data.length;
       return temporary(name, data);
+    };
+    g.services.assets.discard = (name) => {
+      delete files[name];
+      return discard(name);
     };
   });
   const size = (): Promise<number | undefined> =>
@@ -289,12 +306,12 @@ test('whoever leaves has thrown the picture away', async ({ game }) => {
   await game.do((g) => g.nav.back());
   await expect(game.control('Take the picture')).toBeVisible();
   await game.at('photo');
-  expect(await size()).toBe(0);
+  expect(await size()).toBeUndefined();
   await shoot(game);
   expect(await size()).toBeGreaterThan(10_000);
   await game.do((g) => g.nav.reset('globe'));
   await game.at('globe');
-  await expect.poll(size).toBe(0);
+  await expect.poll(size).toBeUndefined();
 });
 
 test('when the phone does not take it, or it got blurry, somebody says so kindly', async ({ game }) => {

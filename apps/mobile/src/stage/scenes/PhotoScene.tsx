@@ -48,7 +48,7 @@ export function PhotoScene({ scene }: { scene: Extract<StageScene, { kind: 'phot
   const distance = useFit(group.width, Math.max(group.height, group.width), 34, SHARE);
   useShot(
     // a wide group leaves room above and below: most of it belongs to the sky, not to the ground in front of the feet
-    { target: [0, Math.max(group.height * 0.48, group.width * 0.38), 0], yaw: 0, pitch: 7, distance, fov: 34 },
+    { target: [0, Math.max(group.height * 0.48, group.width * 0.46), 0], yaw: 0, pitch: 7, distance, fov: 34 },
     { yaw: 40, pitch: [3, 30], zoom: [0.55, 1.35] },
   );
   const clear = Math.round(distance + 1.5);
