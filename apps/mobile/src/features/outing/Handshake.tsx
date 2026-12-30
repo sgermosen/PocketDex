@@ -137,7 +137,8 @@ export function HandshakeScreen() {
 
   // the camera puts the lantern into the middle of what is left between the bubble and the thumbs
   const lantern: Spot = { x: width / 2, y: (covers.top + height - covers.bottom) / 2 };
-  const glass = Math.min(168, Math.max(72, height - covers.top - covers.bottom - SPACE.normal));
+  const free = height - covers.top - covers.bottom - SPACE.normal;
+  const glass = Math.min(168, Math.max(72, free));
   // beside the portrait and the cross one word stands below the other: there the bubble gets a row of its own
   const narrow = width < 360 || fontScale > 1.2;
   const roomy = Math.min(1, Math.max(0.78, Math.min(width / 390, height / 760)));
@@ -158,7 +159,7 @@ export function HandshakeScreen() {
           />
         ) : null,
       )}
-      {noPicture ? (
+      {noPicture && free >= 48 ? (
         <View
           style={[styles.lantern, { left: lantern.x - glass / 2, top: lantern.y - glass / 2 }]}
           pointerEvents="none"

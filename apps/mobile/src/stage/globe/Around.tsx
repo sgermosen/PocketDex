@@ -13,7 +13,7 @@ import { loop } from '../loop.ts';
 import { useCalm } from '../use-quality.ts';
 import type { Walk } from './follow.ts';
 import type { GlassLook } from './glass.ts';
-import { CLEAR_GLASS, edgeDense, glassColour, glassLook } from './glass.ts';
+import { CLEAR_GLASS, edgeLight, glassColour, glassLook } from './glass.ts';
 import { glassOf } from './view.ts';
 
 /** From here on the edge begins to shimmer. */
@@ -27,9 +27,9 @@ export function useGlass(): GlassLook {
   const calm = useCalm();
   useEffect(() => {
     const show = (seconds: number | null): void => {
-      const [r, g, b] = glassColour(look, seconds);
-      paint('glass', 'stage_glass', [r, g, b, look.dense]);
-      paint('dome', 'stage_glass', [r, g, b, edgeDense(look)]);
+      const colour = glassColour(look, seconds);
+      paint('glass', 'stage_glass', [...colour, look.dense]);
+      paint('dome', 'stage_glass', [...edgeLight(colour), 1]);
     };
     show(null);
     return look.second && !calm ? loop.onFrame(({ time }) => show(time)) : undefined;

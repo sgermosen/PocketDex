@@ -409,8 +409,12 @@ export const BALANCE = {
      * Nobody has to have quick fingers.
      */
     steadyTiming: 0.7,
-    /** Wick's advice: how much a soft spot counts for a friend, and how much a grumble counts against it. */
-    advice: { soft: 0.35, prickly: 0.15 },
+    /**
+     * Wick's advice: how much each guest with a soft spot for a friend counts for it, and each grumble against it. More
+     * than 0.2 is bad advice, because a small friend is tired before its soft spots help: with 0.35 Wick sent sweet
+     * friends of level 13 against guests of level 27, and one child tried 22 times.
+     */
+    advice: { soft: 0.2, prickly: 0.15 },
   },
 } as const;
 

@@ -1,4 +1,4 @@
-import type { Species } from '@game/core';
+import type { ElementId, Species } from '@game/core';
 import { SOFT_SPOTS } from '@game/core';
 import { useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -27,6 +27,7 @@ import {
   Row,
   Rows,
   realmColours,
+  SHADOW,
   SPACE,
   Tag,
   ThemeProvider,
@@ -111,10 +112,17 @@ function Spread({ picture, children }: { picture: React.ReactNode; children: Rea
 /** The sticker on a round piece of felt in its own colour. */
 function Hero({ species, colour, children }: { species: Species; colour: string; children: React.ReactNode }) {
   const t = useText();
-  const soft = mix(colour, colours.paper, 0.62);
   return (
     <View style={styles.hero}>
-      <View style={[styles.felt, { backgroundColor: soft, borderColor: mix(colour, colours.paper, 0.35) }]} />
+      <View
+        style={[
+          styles.felt,
+          {
+            borderColor: mix(colour, colours.paper, 0.4),
+            backgroundImage: `radial-gradient(circle at 50% 50%, ${colours.paperLight} 30%, ${mix(colour, colours.paper, 0.68)} 100%)`,
+          },
+        ]}
+      />
       {children}
       <View style={styles.number}>
         <Tag label={t('album.species.number', { number: species.no })} colour={colour} />
@@ -181,18 +189,10 @@ function Friend({ species, look, onOpen }: BodyProps) {
         <Words kind="strong" align="center">
           {t('album.species.softSpots')}
         </Words>
-        <Rows>
-          <Row
-            icon={`element-${first.needs}`}
-            title={t(`common.element.${first.needs}`)}
-            text={t(`common.because.${element}.first`)}
-          />
-          <Row
-            icon={`element-${second.needs}`}
-            title={t(`common.element.${second.needs}`)}
-            text={t(`common.because.${element}.second`)}
-          />
-        </Rows>
+        <View style={styles.spots}>
+          <SoftSpot needs={first.needs} text={t(`common.because.${element}.first`)} />
+          <SoftSpot needs={second.needs} text={t(`common.because.${element}.second`)} />
+        </View>
       </View>
       <Rows>
         {treat ? <Row icon={iconOr(treat.icon, 'treats')} title={treat.name} text={t('album.species.treat')} /> : null}
@@ -274,6 +274,21 @@ const Feeling = ({ mood }: Pick<Species, 'mood'>) => {
   );
 };
 
+function SoftSpot({ needs, text }: { needs: ElementId; text: string }) {
+  const t = useText();
+  return (
+    <View style={styles.spot}>
+      <Icon name={`element-${needs}`} size={60} />
+      <Words kind="strong" align="center">
+        {t(`common.element.${needs}`)}
+      </Words>
+      <Words kind="label" color="soft" align="center">
+        {text}
+      </Words>
+    </View>
+  );
+}
+
 /** What it did, and what it does now: the same place in the picture book twice. */
 function Then({ species, look, title, text }: { species: Species; look: Look; title: string; text: string }) {
   return (
@@ -304,7 +319,7 @@ function Talk({ species, talked }: { species: Species; talked: boolean }) {
   };
   return (
     <Card look="felt" style={styles.talk}>
-      <Icon name="talk" size={48} />
+      <GrownUpLine text={t('album.species.talk')} />
       <Words kind="story" align="center">
         {species.askTogether}
       </Words>
@@ -323,7 +338,6 @@ function Talk({ species, talked }: { species: Species; talked: boolean }) {
           testID="talk"
         />
       )}
-      <GrownUpLine text={t('album.species.talk')} />
     </Card>
   );
 }
@@ -373,6 +387,17 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   words: { flex: 1 },
   group: { gap: SPACE.small },
+  spots: { flexDirection: 'row', gap: SPACE.medium },
+  spot: {
+    flex: 1,
+    alignItems: 'center',
+    gap: SPACE.tiny,
+    paddingVertical: SPACE.medium,
+    paddingHorizontal: SPACE.small,
+    borderRadius: ROUND.large,
+    backgroundColor: colours.paperLight,
+    boxShadow: SHADOW.low,
+  },
   clue: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   talk: { alignItems: 'center', gap: SPACE.medium },
   after: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small, minHeight: 56 },

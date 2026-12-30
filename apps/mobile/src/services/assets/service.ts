@@ -11,6 +11,7 @@ export interface AssetDeps extends Pick<PackDeps, 'files' | 'local' | 'addressOf
   net(): NetService;
   now(): number;
   temporary: AssetService['temporary'];
+  discard: AssetService['discard'];
 }
 export interface AssetServiceWithSounds extends AssetService {
   open(): Promise<void>;
@@ -31,7 +32,7 @@ function isBuiltIn(pack: string): boolean {
   return members.length > 0 && members.every((s) => builtIn.MODELS[s.id] !== undefined);
 }
 
-export function createAssets({ files, local, addressOf, net, now, temporary }: AssetDeps): AssetServiceWithSounds {
+export function createAssets({ files, local, addressOf, net, now, temporary, discard }: AssetDeps): AssetServiceWithSounds {
   let list: { at: number; manifest: AssetManifest } | null = null;
 
   async function manifest(): Promise<AssetManifest> {
@@ -78,5 +79,6 @@ export function createAssets({ files, local, addressOf, net, now, temporary }: A
     ensure: (id) => (isBuiltIn(id) ? Promise.resolve() : packs.ensure(id)),
     onChange: packs.onChange,
     temporary,
+    discard,
   };
 }

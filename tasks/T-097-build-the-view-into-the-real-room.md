@@ -5,7 +5,9 @@ phase: 1
 tier: opus
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-30 01:22
+by: 2026-12-30-a
 needs: [T-021, T-066]
 files: [apps/mobile/src/stage/ar/RealRoom.tsx (new), apps/mobile/src/stage/ar/RoomScene.tsx (new), apps/mobile/src/stage/ar/RoomSigns.tsx (new), apps/mobile/src/stage/ar/PretendRoom.tsx (new), apps/mobile/src/stage/ar/useRealRoom.ts (new), apps/mobile/src/stage/ar/entrance.ts (new), apps/mobile/src/stage/ar/room.ts (new), apps/mobile/src/stage/ar/floor.ts (new), apps/mobile/src/stage/clock.ts (new), apps/mobile/src/stage/scenes/EncounterCast.tsx (new), apps/mobile/src/services/harness/room.ts (new), apps/mobile/src/features/gallery/pages/Room.tsx (new), apps/mobile/test/stage/room.test.ts (new), e2e/room.spec.ts (new), apps/mobile/src/stage/Stage.tsx, apps/mobile/src/stage/Root.tsx, apps/mobile/src/stage/index.ts, apps/mobile/src/stage/hooks.ts, apps/mobile/src/stage/director.ts, apps/mobile/src/stage/picture.ts, apps/mobile/src/stage/picture.native.ts, apps/mobile/src/stage/actors/cast.ts, apps/mobile/src/stage/effects/Mist.tsx, apps/mobile/src/stage/effects/Ribbon.tsx, apps/mobile/src/stage/scenes/EncounterScene.tsx, apps/mobile/src/stage/look/materials.ts, apps/mobile/src/stage/look/moods.ts, apps/mobile/src/contracts/stage.ts, apps/mobile/src/contracts/services.ts, apps/mobile/src/services/create.ts, apps/mobile/src/services/create.native.ts, apps/mobile/src/services/assemble.ts, apps/mobile/src/services/assets/service.ts, apps/mobile/src/services/phone/files.ts, apps/mobile/src/services/harness/browser.ts, apps/mobile/src/debug/controls.ts, apps/mobile/src/Root.tsx, apps/mobile/src/features/gallery/Gallery.tsx, apps/mobile/src/ui/surfaces/Dialog.tsx, packages/i18n/src/en/ar.ts, packages/i18n/src/es/ar.ts, apps/mobile/test/stage/director.test.ts, docs/guides/ADD_A_SCREEN.md, docs/ARCHITECTURE.md, docs/COMPLIANCE.md]
 verify: npx vitest run --project mobile stage/room stage/director && npm run e2e -- room
@@ -125,3 +127,6 @@ to three friends for a photo), and everything that has to be asked before the ca
 - [ ] Looked at in both languages: searching, Mist, true colours, three friends, every sign, camera refused. Five times in and out without an error in the console, and the Mist still thins afterwards
 - [ ] `npm run status -- --details`: in `room` only `tabletop` is missing, and `ar` is no longer in the list of texts
 - [ ] `docs/ARCHITECTURE.md` (AR replaces the stage) and G10 in `docs/COMPLIANCE.md` are up to date. A push with `[native]` builds both apps; real phones are T-005
+
+## Where it stands
+Just started.

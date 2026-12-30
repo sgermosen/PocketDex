@@ -21,7 +21,7 @@ export const album = {
   postman: 'El cartero duerme. Los colores llegan más tarde.',
 
   clue: {
-    guardian: 'Cuida {globe}. El viaje lleva hasta allí.',
+    guardian: 'Cuida {globe}. El viaje lleva hasta allá.',
     legendAsleep: 'Cuando {globe} vuelva a brillar, saldrá al borde del globo.',
     legendAwake: 'A veces pasea por el borde de {globe}.',
     festivalLegend: 'Espera al final del camino. Festival: {festival}.',
@@ -37,7 +37,7 @@ export const album = {
     },
     daypart: {
       dawn: 'Su hora favorita es la mañana temprano.',
-      day: 'Su hora favorita es el pleno día.',
+      day: 'Su hora favorita es en pleno día.',
       dusk: 'Su luz favorita es la del atardecer.',
       night: 'Le encanta la oscuridad. A veces también anda de día.',
     },
@@ -52,14 +52,14 @@ export const album = {
     softSpots: 'Sus debilidades',
     treat: 'Golosina favorita',
     home: 'Dónde le gusta estar',
-    clue: 'Una pequeña pista',
+    clue: 'Una pista',
     family: 'Su familia',
     somebody: 'Alguien que conocerás algún día',
     shimmer: 'Colores que brillan',
     own: 'Vive contigo',
-    talk: 'Para conversar',
-    talked: 'Ya lo conversamos',
-    after: 'Lo conversaron',
+    talk: 'Para contarnos',
+    talked: 'Ya lo hablamos',
+    after: 'Ya lo hablaron',
   },
   unknown: {
     title: 'Esta página todavía no está en nuestro álbum',

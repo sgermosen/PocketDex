@@ -52,7 +52,7 @@ async function develop(
   game: Game,
   uri: string,
   name: string,
-): Promise<{ width: number; height: number; bytes: number }> {
+): Promise<{ width: number; height: number; bytes: number; copy: string }> {
   const { data, width, height } = await game.page.evaluate(async (address) => {
     const blob = await (await fetch(address)).blob();
     const image = await createImageBitmap(blob);
@@ -65,7 +65,30 @@ async function develop(
   mkdirSync(dirname(file), { recursive: true });
   const bytes = Buffer.from(data, 'base64');
   writeFileSync(file, bytes);
-  return { width, height, bytes: bytes.length };
+  return { width, height, bytes: bytes.length, copy: `data:image/jpeg;base64,${data}` };
+}
+
+/** How far the picture on the screen and the file are from each other, as the mean over 24 x 24 patches. 0 = the same, 255 = black and white. */
+async function apart(game: Game, uri: string): Promise<number> {
+  const clip = (await game.page.getByTestId('photo-window').boundingBox())!;
+  const screen = (await game.page.screenshot({ clip })).toString('base64');
+  return game.page.evaluate(
+    async ([address, seen]) => {
+      const patches = async (from: string): Promise<Uint8ClampedArray> => {
+        const image = await createImageBitmap(await (await fetch(from)).blob());
+        const canvas = new OffscreenCanvas(24, 24);
+        const paint = canvas.getContext('2d')!;
+        paint.imageSmoothingQuality = 'high';
+        paint.drawImage(image, 0, 0, 24, 24);
+        return paint.getImageData(0, 0, 24, 24).data;
+      };
+      const [a, b] = await Promise.all([patches(address!), patches(`data:image/png;base64,${seen}`)]);
+      let sum = 0;
+      for (let i = 0; i < a.length; i++) sum += Math.abs(a[i]! - b[i]!);
+      return sum / (24 * 24 * 3);
+    },
+    [uri, screen] as const,
+  );
 }
 
 test('one, two, three friends and the keeper, and a fourth takes the place of the first', async ({ game }) => {
@@ -77,9 +100,8 @@ test('one, two, three friends and the keeper, and a fourth takes the place of th
   await expect(checked(game, 'Snoozle')).toHaveAttribute('aria-checked', 'true');
   await game.do((g) => g.nav.back());
 
-  await open(game, [...THREE, { speciesId: 'humbeedle', prismatic: true }]);
+  await open(game, [...THREE, { speciesId: 'hellolo', prismatic: true }]);
   await game.picture('three', { also: ['small', 'tablet'] });
-  await game.do((g) => g.stores.game.getState().player.creatures);
   const fourth = game.page.getByRole('checkbox').last();
   await fourth.click();
   await expect(fourth).toHaveAttribute('aria-checked', 'true');
@@ -193,7 +215,7 @@ test('without a yes of a grown-up nothing leaves, with it one picture is kept, a
   expect((await game.state()).device.parentOpen).toBe(false);
   const saved = await game.do((g) => [...g.diary().saved]);
   expect(saved).toHaveLength(1);
-  const { width, height, bytes } = await develop(game, saved[0]!, 'kept-painted');
+  const { width, height, bytes, copy } = await develop(game, saved[0]!, 'kept-painted');
   expect(width).toBe(1440);
   expect(height / width).toBeGreaterThanOrEqual(1);
   expect(height / width).toBeLessThanOrEqual(1.25);
@@ -201,7 +223,44 @@ test('without a yes of a grown-up nothing leaves, with it one picture is kept, a
   // the friends are there again, with their stickers
   await expect(game.control('Take the picture')).toBeVisible();
   await expect(game.control('Heart, top left')).toBeVisible();
+  // and what the family has kept is what the child has seen
+  await game.settled();
+  expect(await apart(game, copy)).toBeLessThan(8);
 });
+
+for (const [name, friends, me] of [
+  ['stage-three', THREE, false],
+  ['stage-two-and-me', [{ speciesId: 'snoozle' }, { speciesId: 'fortling' }], true],
+] as const) {
+  test(`with the 3D picture: ${name}`, async ({ game }) => {
+    test.setTimeout(240_000);
+    await game.open({ age: 'kid', stage: true });
+    await open(game, [...friends]);
+    if (me) await game.tap(/^Me$/);
+    expect(await game.do((g) => g.stage(90_000))).toBe(true);
+    await game.settled(4_000);
+    await game.picture(name, { also: ['small', 'tablet'], languages: ['en'] });
+    await game.tap('Another pose');
+    await game.settled(1_500);
+    await game.picture(`${name}-waving`, { languages: ['en'] });
+    await game.tap('Stickers');
+    await game.page.getByRole('button', { name: 'Heart', exact: true }).click();
+    await game.tap('Frame');
+    await game.page.getByRole('radio', { name: 'Felt' }).click();
+    await game.do((g) => g.grownUp('yes'));
+    await shoot(game);
+    await game.picture(`${name}-print`);
+    await game.tap('Keep it');
+    await expect.poll(() => game.do((g) => g.diary().saved.length)).toBe(1);
+    const uri = await game.do((g) => g.diary().saved[0]!);
+    // the address lives a few seconds longer than the picture on the screen, so a copy is made first
+    const { width, copy } = await develop(game, uri, `kept-${name}`);
+    expect(width).toBe(1440);
+    await game.settled(2_000);
+    // they breathe and look around, so it is never quite the same
+    expect(await apart(game, copy)).toBeLessThan(16);
+  });
+}
 
 test('whoever leaves has thrown the picture away', async ({ game }) => {
   await game.open({ age: 'kid' });

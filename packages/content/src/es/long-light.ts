@@ -1,13 +1,15 @@
 /**
  * Festival 6 in Spanish.
  *
+ * - "La luz larga" is the high beam of a car. The sun that stays up late is a joke for both halves of the world: where it goes to bed
+ *   early, it is up on the other side.
  * - Half of our players have winter now: never write as if "here" were summer.
  * - Two bent proverbs: "por el humo se sabe dónde está el fuego" and "más vale tarde que nunca".
  */
 import type { FestivalText } from '../translate.ts';
 
 export const festival: FestivalText = {
-  name: 'La Luz Larga',
+  name: 'El Sol Trasnochador',
   tagline: 'Tardes largas de un lado, noches largas del otro y una fogata para todo el mundo',
   description: 'En una mitad del mundo el sol no quiere irse a la cama. En la otra se va tempranito. Y en todas partes alguien enciende una fogata y alguien más se acerca un poquito.',
   quests: {

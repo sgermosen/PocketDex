@@ -3,7 +3,7 @@ import { rawContent } from '@game/content';
 import type { CosmeticDef } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import { KNOWN_RIBBONS, ribbonLook, ribbonTint } from '../../src/fx/ribbon-look.ts';
-import { CLEAR_GLASS, glassColour, glassLook, KNOWN_GLASSES, SWING_S } from '../../src/stage/globe/glass.ts';
+import { CLEAR_GLASS, edgeLight, glassColour, glassLook, KNOWN_GLASSES, SWING_S } from '../../src/stage/globe/glass.ts';
 import { slotIcons } from '../../src/ui/icons/clothes.ts';
 import { cosmeticDrawing, KNOWN_EFFECTS } from '../../src/ui/icons/cosmetics.ts';
 
@@ -68,6 +68,8 @@ describe('the glass around the globe', () => {
       }
       // the shader shows a twentieth of it in the middle of the ball
       expect(dense * 0.05).toBeLessThan(0.2);
+      // and close by even the darkest one is light
+      expect(Math.max(...edgeLight(rgb))).toBeCloseTo(1);
     }
   });
 

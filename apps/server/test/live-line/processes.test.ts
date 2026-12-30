@@ -119,7 +119,8 @@ describe('after a gap', () => {
         throw new Error('still away');
       };
       for (const resume of lost) resume();
-      await expect.poll(() => asked).toBeGreaterThan(0);
+      // the live configuration asks as well
+      await expect.poll(() => asked).toBe(2);
       await other.services.background.idle();
       base.db.query = query;
       other.services.lines.tick();

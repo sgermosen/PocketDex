@@ -159,7 +159,6 @@ export class Lines {
     const { sessions } = this.p;
     const { t: _, ...signed } = message;
     const { session } = await sessions.authenticate({ method: 'GET', path: LINE_PATH, bodyHash: '', ...signed });
-    if (session.suspended) throw refuse('suspended');
     if (!line.open) return;
     const { id: sessionId, playerId, familyId } = session;
     line.who = { sessionId, playerId, familyId };

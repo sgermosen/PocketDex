@@ -141,7 +141,7 @@ export interface Grid {
   sticker: number;
 }
 /** A sticker is never smaller than a thumb and never bigger than its picture is sharp. */
-export const STICKER = { least: 56, most: 132 } as const;
+export const STICKER = { least: 56, most: 164 } as const;
 /** Between two stickers, and between a name and the next sticker. */
 const AIR = 8;
 /** Every row has the middle of the leaf as its middle, so three, two and three lie there like stickers and not like a table. */

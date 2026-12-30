@@ -20,7 +20,7 @@ Open the file of its globe, `packages/content/src/realms/<globe>.ts`, or of its 
 
 ```ts
 ...single({ element: 'dream', mood: 'sleepy', seal: 'circle', treat: 'mint-leaf', ring: 0, build: 'zippy' }, {
-  id: 'yawnder', name: 'Yawnder', tint: ['#f4a3b8', '#7d86d8'], rarity: 'common',
+  id: 'yawnder', name: 'Yawnder', tint: ['#86d3c6', '#7d86d8'], rarity: 'common',
   moment: 'Born from one yawn that travelled around the whole table.',
   mischief: 'Jumps from face to face. You are doing it now, are you not?',
   gift: 'Tells you kindly that it is bedtime.',

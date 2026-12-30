@@ -10,6 +10,8 @@ import type { Margins } from './camera/shots.ts';
 import { NO_MARGINS } from './camera/shots.ts';
 
 export type Phase = 'open' | 'closing' | 'building' | 'opening';
+/** What draws: the stage, or the camera with friends in the real room. Never both: two engines and two clocks would run. */
+export type Engine = 'stage' | 'room';
 
 export interface StageState {
   /** What stands on the stage. */
@@ -22,10 +24,10 @@ export interface StageState {
   next: StageScene | null;
   phase: Phase;
   margins: Margins;
-  /** Nobody can see the stage (app in the background, full page above it, AR open). */
+  /** Nobody can see the stage (app in the background, full page above it). */
   covered: boolean;
-  /** AR is open: the models of the stage make room for it. */
-  away: boolean;
+  /** 'none' = the pause between two engines, always behind the curtain. */
+  engine: Engine | 'none';
   /** There is no 3D view on this phone: nothing is built, so nobody waits. */
   absent: boolean;
 }
@@ -37,6 +39,8 @@ export const PATIENCE_MS = 3500;
 /** Lets the engine draw a new set once behind the curtain: shaders are compiled in the first frame. */
 const SETTLE_MS = 120;
 const CUE_KEEPS_MS = 4000;
+/** An engine that goes throws all its materials away. The next one must not take them before that has happened. */
+export const PAUSE_MS = 250;
 
 /** Scenes with the same name share one set. */
 export function setOf(scene: StageScene): string {
@@ -72,13 +76,16 @@ export function createDirector(first: StageScene = { kind: 'empty' }) {
     phase: 'open',
     margins: NO_MARGINS,
     covered: false,
-    away: false,
+    engine: 'stage',
     absent: false,
   }));
   let wishes: Wish[] = [];
   let nextId = 1;
   let inPhase = 0;
+  /** The part of it in which the engine has drawn. */
+  let drawn = 0;
   let clock = 0;
+  let engine: Engine = 'stage';
   /** What is still on its way, and since when. */
   const loading = new Map<symbol, number>();
   /** Everything that was asked for and is not there yet, also what nobody waits for. */
@@ -90,6 +97,7 @@ export function createDirector(first: StageScene = { kind: 'empty' }) {
   const wanted = (): Wish | undefined => wishes[wishes.length - 1];
   const enter = (phase: Phase, change: Partial<StageState> = {}): void => {
     inPhase = 0;
+    drawn = 0;
     store.setState({ phase, ...change });
   };
   const ready = (): boolean => {
@@ -109,28 +117,29 @@ export function createDirector(first: StageScene = { kind: 'empty' }) {
     const set = setOf(wish.scene);
     if (state.absent)
       return void store.setState({ scene: wish.scene, set, margins: wish.margins, next: null, phase: 'open' });
+    // in the real room nobody sees the set: it is only remembered, for later
+    const unseen = state.engine === 'none' || (state.engine === 'room' && state.phase !== 'closing');
+    if (unseen) return void store.setState({ scene: wish.scene, set, margins: wish.margins, next: null });
     if (set === state.set) {
-      const calledBack = state.phase === 'closing';
+      // while the engines change places the curtain stays closed, whatever the screens want
+      const calledBack = state.phase === 'closing' && state.engine === engine;
       if (state.scene !== wish.scene || state.margins !== wish.margins || calledBack) {
         store.setState({ scene: wish.scene, margins: wish.margins, next: null });
       }
       if (calledBack) enter('opening');
       return;
     }
-    if (state.phase === 'building') build(wish);
+    if (state.phase === 'building') build();
     else if (state.phase !== 'closing') enter('closing', { next: wish.scene });
     else store.setState({ next: wish.scene });
   }
 
-  function build(wish: Wish): void {
+  /** The newest wish is built, or once more what was there. */
+  function build(change: Partial<StageState> = {}): void {
     waiting = waiting.filter((w) => clock - w.at < CUE_KEEPS_MS);
-    enter('building', {
-      scene: wish.scene,
-      set: setOf(wish.scene),
-      margins: wish.margins,
-      next: null,
-      visit: store.getState().visit + 1,
-    });
+    const state = store.getState();
+    const { scene, margins } = wanted() ?? state;
+    enter('building', { scene, set: setOf(scene), margins, next: null, visit: state.visit + 1, ...change });
   }
 
   return {
@@ -154,18 +163,24 @@ export function createDirector(first: StageScene = { kind: 'empty' }) {
       };
     },
 
-    /** Called once per frame, and by a slow timer while the engine sleeps. */
-    step(ms: number): void {
+    /** Called once per frame, and by a slow timer while there are no frames (`frame` = false). */
+    step(ms: number, frame = true): void {
       clock += ms;
       inPhase += ms;
+      if (frame) drawn += ms;
       // a file that never answers must not lock the stage for ever
       for (const [mark, since] of loading) if (clock - since > PATIENCE_MS) loading.delete(mark);
-      const { phase } = store.getState();
+      const state = store.getState();
+      const { phase } = state;
+      // an engine that never draws must not keep the curtain closed for ever
+      const settled = drawn >= SETTLE_MS || inPhase >= PATIENCE_MS;
       if (phase === 'closing' && inPhase >= CLOSE_MS) {
-        const wish = wanted();
-        if (wish) build(wish);
+        if (state.engine !== engine) enter('building', { engine: 'none', next: null });
+        else if (wanted()) build();
         else enter('opening', { next: null });
-      } else if (phase === 'building' && inPhase >= SETTLE_MS && (loading.size === 0 || inPhase >= PATIENCE_MS * 2)) {
+      } else if (phase === 'building' && state.engine === 'none') {
+        if (inPhase >= PAUSE_MS) build({ engine });
+      } else if (phase === 'building' && settled && (loading.size === 0 || inPhase >= PATIENCE_MS * 2)) {
         enter('opening');
       } else if (phase === 'opening' && inPhase >= OPEN_MS) {
         enter('open');
@@ -215,19 +230,27 @@ export function createDirector(first: StageScene = { kind: 'empty' }) {
 
     /** The engine does not work on this phone. The game goes on without its picture: scenes count as ready, cues are gone at once. */
     missing(): void {
-      store.setState({ absent: true });
+      engine = 'stage';
+      store.setState({ absent: true, engine, phase: 'open', next: null });
       waiting = [];
       follow();
     },
     cover(covered: boolean): void {
       if (store.getState().covered !== covered) store.setState({ covered });
     },
-    /** Frees the models while AR is open and builds the set again afterwards. */
-    leave(away: boolean): void {
+    /** The stage makes room for the real room, or comes back: the curtain closes, one engine goes, and after a pause the other one comes. */
+    switchTo(next: Engine): void {
       const state = store.getState();
-      if (state.away === away) return;
-      if (away) store.setState({ away });
-      else enter('building', { away, visit: state.visit + 1 });
+      if (state.absent || next === engine) return;
+      engine = next;
+      if (state.phase === 'building') {
+        if (state.engine !== 'none') enter('building', { engine: 'none' });
+      } else if (state.phase !== 'closing') enter('closing');
+      // called back before anything has gone
+      else if (state.engine === engine) {
+        if (engine === 'room' || !state.next) enter('opening', { next: null });
+        follow();
+      }
     },
   };
 }

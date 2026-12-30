@@ -46,11 +46,11 @@ export const LINK_TEXTS: Record<'en' | 'es', LinkTexts> = {
       label: 'Contraseña nueva',
       button: 'Guardar contraseña',
       done: 'Tu contraseña nueva está guardada.',
-      next: 'Por seguridad se ha cerrado la sesión en todos los teléfonos de esta cuenta. Vuelve al juego y entra.',
+      next: 'Por seguridad cerramos la sesión en todos los teléfonos de esta cuenta. Vuelve al juego y entra.',
       short: `Usa al menos ${min} caracteres.`,
     },
     token: 'Este enlace ya no funciona. Puedes pedir otro en el juego.',
     weak: 'Esta contraseña es demasiado fácil de adivinar. Elige otra, por favor.',
-    problem: 'No ha funcionado. Inténtalo de nuevo en un momento.',
+    problem: 'Eso no funcionó. Prueba otra vez en un momento.',
   },
 };

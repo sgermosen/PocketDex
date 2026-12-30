@@ -31,7 +31,7 @@ const GLASSES: Record<string, Make | undefined> = {
   leaves: (first, second) => ({
     rgb: mix3(first, second, 0.7),
     dense: 2.6,
-    inside: { kind: 'leaves', amount: 90, size: 0.1, colors: ['#a8322a', '#ffd84f'] },
+    inside: { kind: 'leaves', amount: 90, size: 0.1, colors: ['#ff3d1c', '#ffc21f'] },
   }),
   frost: (first, second) => ({
     rgb: mix3(first, second, 0.25),
@@ -50,8 +50,14 @@ export function glassLook(style: CosmeticDef['style'] | undefined): GlassLook {
   return { ...CLEAR_GLASS, ...make(first, light(style.colors[1] ?? style.colors[0]!)) };
 }
 
-/** From close by the edge fills the whole picture, so it stays thinner than the ball on the table. */
-export const edgeDense = ({ dense }: GlassLook): number => 1 + (dense - 1) * 0.2;
+/**
+ * From close by the edge fills the whole picture and shines by itself: the same colour as light, or the dark blue of the stars would
+ * lie over the map like dirt.
+ */
+export const edgeLight = (rgb: V3): V3 => {
+  const most = Math.max(...rgb, 0.01);
+  return [rgb[0] / most, rgb[1] / most, rgb[2] / most];
+};
 
 /** The colour at a moment. Without time it stands still in the middle. */
 export function glassColour({ rgb, second }: GlassLook, seconds: number | null): V3 {

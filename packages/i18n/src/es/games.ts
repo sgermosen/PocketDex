@@ -8,7 +8,7 @@ export const games = {
   slowly: 'Despacito... muy despacito...',
 
   'big-breaths': {
-    say: 'Presiona si crece y suelta si se encoge.',
+    say: 'Presiona cuando crece, suelta cuando se encoge.',
     in: 'Inhala',
     out: 'Exhala',
     pad: 'Mantén presionado aquí para inhalar',
@@ -19,7 +19,7 @@ export const games = {
   },
   statue: {
     say: 'Apoya un dedo aquí. Muy, muy quieto...',
-    look: 'Manos quietas... ¿Quién se asoma?',
+    look: 'Sin tocar... ¿Quién se asoma?',
     hand: 'Apoya un dedo aquí sin moverlo',
   },
   'night-lights': {

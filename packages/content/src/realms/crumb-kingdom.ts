@@ -417,7 +417,7 @@ export const realm: RealmDef = {
   stages: [
     {
       id: 'ck-01', title: 'Follow Your Nose', kind: 'walk',
-      goals: [{ kind: 'walk', meters: 1000 }],
+      goals: [{ kind: 'walk', meters: 700 }],
       bonus: [{ kind: 'purify', count: 2 }, { kind: 'together', count: 1 }],
       intro: [{ speaker: 'wick', face: 'surprised', text: 'That river is maple syrup! Do you see the duck? It has been landing since Tuesday.' }],
       rewards: [{ type: 'buttons', amount: 90 }, { type: 'item', id: 'strawberry', qty: 3 }],
@@ -461,14 +461,14 @@ export const realm: RealmDef = {
     },
     {
       id: 'ck-06', title: 'Down the Syrup River', kind: 'walk',
-      goals: [{ kind: 'walk', meters: 2600 }, { kind: 'purify', count: 3 }],
+      goals: [{ kind: 'walk', meters: 1700 }, { kind: 'purify', count: 3 }],
       bonus: [{ kind: 'well', count: 3 }, { kind: 'ribbon', count: 2, seal: 'spiral' }],
       intro: [{ speaker: 'nana', face: 'laughing', text: 'Nobody rushes on this river. My grandson tried it this morning. Now the river has his left shoe.' }],
       rewards: [{ type: 'item', id: 'wind-chime', qty: 1 }, { type: 'cosmetic', id: 'hat-chef' }],
     },
     {
       id: 'ck-07', title: 'The Jam Situation', kind: 'match',
-      goals: [{ kind: 'walk', meters: 1200 }, { kind: 'match', count: 1 }],
+      goals: [{ kind: 'walk', meters: 900 }, { kind: 'match', count: 1 }],
       bonus: [{ kind: 'purify', count: 2, element: 'sweet' }, { kind: 'levelup', count: 2 }],
       match: { id: 'ck-07-m', name: 'Jam Cheer-Off', foes: [{ speciesId: 'ketchuproar', level: 13 }, { speciesId: 'skidget', level: 13 }, { speciesId: 'jamuscle', level: 14 }] },
       intro: [{ speaker: 'rushling', face: 'surprised', text: 'Next bite! Next bite! Next... oh. Is that jam?' }],
@@ -492,7 +492,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'ck-10', title: 'Thirty Whole Seconds', kind: 'match',
-      goals: [{ kind: 'walk', meters: 1600 }, { kind: 'match', count: 1 }],
+      goals: [{ kind: 'walk', meters: 1000 }, { kind: 'match', count: 1 }],
       bonus: [{ kind: 'purify', count: 2, element: 'zap' }, { kind: 'softspot', count: 3 }],
       match: { id: 'ck-10-m', name: 'Microwave Cheer-Off', foes: [{ speciesId: 'insomnibat', level: 15 }, { speciesId: 'swapwich', level: 15 }, { speciesId: 'toastuvius', level: 16 }] },
       intro: [{ speaker: 'hurry', face: 'grumpy', text: 'Thirty seconds in the microwave? THIRTY? In thirty seconds I can be late three times!' }],
@@ -504,7 +504,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'ck-11', title: 'Bring Your Own Chair', kind: 'together',
-      goals: [{ kind: 'together', count: 3 }, { kind: 'walk', meters: 1700 }],
+      goals: [{ kind: 'together', count: 3 }, { kind: 'walk', meters: 1000 }],
       bonus: [{ kind: 'purify', count: 4 }, { kind: 'hearts', count: 2 }],
       intro: [
         { speaker: 'nana', face: 'calm', text: 'He does not rise for a timer. He rises for company. So bring somebody, and bring a chair.' },
@@ -514,11 +514,11 @@ export const realm: RealmDef = {
     },
     {
       id: 'ck-12', title: 'The Bread That Would Not Rise', kind: 'guardian',
-      goals: [{ kind: 'walk', meters: 2500 }, { kind: 'match', count: 1 }, { kind: 'purify', count: 1, speciesId: 'loafenstein' }],
+      goals: [{ kind: 'walk', meters: 1600 }, { kind: 'match', count: 1 }, { kind: 'purify', count: 1, speciesId: 'loafenstein' }],
       bonus: [{ kind: 'softspot', count: 4 }, { kind: 'together', count: 3 }],
       match: {
         id: 'ck-12-m', name: 'Loafenstein', guardian: true,
-        foes: [{ speciesId: 'napkindly', level: 16 }, { speciesId: 'refillippa', level: 17 }, { speciesId: 'loafenstein', level: 18, toughness: 2.5 }],
+        foes: [{ speciesId: 'napkindly', level: 16 }, { speciesId: 'refillippa', level: 17 }, { speciesId: 'loafenstein', level: 18, toughness: 2.2 }],
       },
       intro: [
         { speaker: 'hurry', face: 'grumpy', text: 'Bread needs a whole DAY to rise! Who has a day? So: Mist! No chairs, no table, no waiting!' },

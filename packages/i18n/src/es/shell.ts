@@ -18,7 +18,7 @@ export const shell = {
     readAloud: 'Léemelo',
   },
   door: {
-    stillHere: 'Pasaron cinco minutos. ¿Sigue aquí una persona adulta? En esta página no se pierde nada.',
+    stillHere: 'Pasaron cinco minutos. ¿Sigue aquí un adulto? En esta página no se pierde nada.',
   },
   outside: {
     title: 'Este teléfono no puede abrirlo. Esta es la dirección:',
@@ -26,7 +26,7 @@ export const shell = {
   scan: {
     why: 'Para leer el código, este teléfono usa la cámara. No guarda ninguna imagen, y ninguna sale del teléfono.',
     open: 'Abrir la cámara',
-    tip: 'Sostenlo a un palmo de distancia.\nLa buena luz ayuda.',
+    tip: 'Sostenlo a una mano de distancia.\nLa buena luz ayuda.',
     locked: 'La cámara está bloqueada para esta aplicación.',
     settings: 'Abrir los ajustes',
     stuck: 'La cámara no se abre en este momento.',

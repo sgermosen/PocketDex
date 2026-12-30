@@ -85,7 +85,7 @@ const cosmetics: SharedText['cosmetics'] = {
 
   // Hats
   'hat-sun': { name: 'Sombrerote de sol', description: 'Sombra para dos. ¿A quién invitas?' },
-  'hat-rain': { name: 'Capucha de lluvia', description: 'Amarilla, porque la lluvia también merece su sol.' },
+  'hat-rain': { name: 'Sombrero de lluvia', description: 'Amarillo, porque la lluvia también merece su sol.' },
   'hat-party': { name: 'Gorro de fiesta', description: 'Siempre es el cumpleaños de alguien.' },
   'hat-flower': { name: 'Corona de margaritas', description: 'Hecha sin prisa y con las rodillas verdes.' },
   'hat-frog': { name: 'Gorro de rana', description: 'Trae dos ojos de repuesto.' },

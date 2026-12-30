@@ -72,9 +72,9 @@ export const leavingMail = letter<{ deleteAfter: number }>({
   es: ({ deleteAfter }) => ({
     subject: `Tu acceso se borrará el ${date(deleteAfter, 'es')}`,
     body: [
-      'Nos has pedido borrar tu propio acceso: tu perfil, tus criaturas, tu álbum y esta dirección de correo.',
+      'Nos pediste borrar tu propio acceso: tu perfil, tus criaturas, tu álbum y esta dirección de correo.',
       'Las demás personas de tu familia lo conservan todo.',
-      `Lo haremos el ${date(deleteAfter, 'es')}. Hasta entonces puedes entrar y elegir «Conservar mi cuenta». ¿No has sido tú? Entonces entra, conserva la cuenta y cambia tu contraseña.`,
+      `Lo haremos el ${date(deleteAfter, 'es')}. Hasta entonces puedes entrar y elegir “Conservar mi cuenta”. ¿No fuiste tú? Entonces entra, conserva la cuenta y cambia tu contraseña.`,
     ],
   }),
 });
@@ -98,9 +98,9 @@ export const goneMail = letter<{ family: boolean }>({
     subject: family ? 'Todo está borrado' : 'Tu acceso está borrado',
     body: [
       ...(family
-        ? ['Hoy hemos borrado tu cuenta familiar: perfiles, criaturas, álbumes y esta dirección.']
+        ? ['Hoy borramos tu cuenta familiar: perfiles, criaturas, álbumes y esta dirección.']
         : [
-            'Hoy hemos borrado tu propio acceso: tu perfil, tus criaturas, tu álbum y esta dirección.',
+            'Hoy borramos tu propio acceso: tu perfil, tus criaturas, tu álbum y esta dirección.',
             'Las demás personas de tu familia lo conservan todo.',
           ]),
       'Las copias de seguridad cifradas lo olvidan en un máximo de 14 días. Los recibos se quedan el tiempo que pide la ley fiscal, sin ninguna relación contigo.',
@@ -122,9 +122,9 @@ export const knownAddressMail = letter<Record<string, never>>({
   es: () => ({
     subject: `Ya tienes una cuenta de ${brand.game}`,
     body: [
-      'Alguien, seguramente tú, ha intentado crear una cuenta nueva con esta dirección de correo. Ya existe una, así que no ha cambiado nada.',
-      'Entra con ella. Si no recuerdas tu contraseña, elige «Olvidé mi contraseña» en el juego.',
-      '¿No has sido tú? Entonces no tienes que hacer nada.',
+      'Alguien, seguramente tú, intentó crear una cuenta nueva con esta dirección de correo. Ya existe una, así que no cambió nada.',
+      'Entra con ella. Si no recuerdas tu contraseña, elige “Olvidé mi contraseña” en el juego.',
+      '¿No fuiste tú? Entonces no tienes que hacer nada.',
     ],
   }),
 });

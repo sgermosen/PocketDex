@@ -32,7 +32,7 @@ export const festival: FestivalText = {
     latecomet: {
       // cometa + tarde, and "come tarde": the last one at the table
       name: 'Cometarde',
-      moment: 'Nació de la visita que siempre llega al final, con el hielo y un regalo sin nombre.',
+      moment: 'Nació de la visita que siempre llega al final, con nieve en el abrigo y un regalo sin nombre.',
       mischief: 'Escribe "¡ya estoy llegando!" desde la otra punta del cielo.',
       gift: 'Llega justo cuando la fiesta empieza a bostezar.',
       askTogether: '¿Quién llega siempre tarde, y por qué se lo perdonamos?',

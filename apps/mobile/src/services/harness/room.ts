@@ -1,0 +1,22 @@
+/** The room around a pretend phone: what its camera would see. Changed by __game.room(...), shown by stage/ar/PretendRoom.tsx. */
+import { createStore } from 'zustand/vanilla';
+
+export interface PretendRoom {
+  /** Can this phone do it at all? Without a wish of a test: no, like most phones. */
+  support: 'full' | 'none';
+  /** Does it find the floor, and the table? */
+  floor: boolean;
+  table: boolean;
+  /** As the phone measures it: 1000 = a normal room, 100 = a lamp far away. */
+  light: number;
+  /** What the phone says about its own eyes. */
+  sight: 'good' | 'fast' | 'bare' | 'dark' | 'none';
+}
+
+export const pretendRoom = createStore<PretendRoom>(() => ({
+  support: 'none',
+  floor: true,
+  table: true,
+  light: 1000,
+  sight: 'good',
+}));

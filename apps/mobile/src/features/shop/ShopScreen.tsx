@@ -50,9 +50,10 @@ const WORN: ReadonlySet<CosmeticSlot> = new Set(['hat', 'outfit', 'pack']);
 export function ShopScreen({ params }: { params: Screens['shop'] }) {
   const t = useText();
   const { leftHanded } = useTheme();
-  const { height } = useWindowDimensions();
+  const { height, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const low = height - insets.top - insets.bottom < LOW;
+  // large letters make every phone lower
+  const low = height - insets.top - insets.bottom < LOW * Math.min(1.5, Math.max(1, fontScale));
   const stage = useStageApi();
   const noPicture = useStageMissing();
   const player = useGame((g) => g.player);
@@ -131,7 +132,7 @@ export function ShopScreen({ params }: { params: Screens['shop'] }) {
           testID="buy"
         />
       );
-    if (state.is === 'saving') return <Saving offer={offer} missing={state.missing} />;
+    if (state.is === 'saving') return <Saving offer={offer} missing={state.missing} low={low} />;
     if (state.is === 'asleep')
       return <KindLine icon="sign-lock" text={t('shop.line.asleep', { level: state.level })} />;
     if (state.is === 'enough') return <KindLine icon="moon" text={t('common.error.dailyCap')} />;
@@ -166,16 +167,24 @@ export function ShopScreen({ params }: { params: Screens['shop'] }) {
 
   const speaks = !thing || suits;
   const card = thing ? <Chosen offer={thing.offer} low={low} /> : null;
-  /** On a small phone the card takes the place of the title and of Nana Mira. */
-  const cardAbove = low && card !== null && !speaks;
+  /** On a small phone the card takes the place of the title, so that the keeper can still be seen. */
+  const above = low && card !== null;
+  const nana = speaks && shelf && (
+    <Speaker
+      who="nana"
+      face="happy"
+      size={above ? 52 : 72}
+      text={t(suits ? 'shop.nana.suitsYou' : `shop.nana.${shelf.id}`)}
+    />
+  );
   const bigSize = low ? 92 : 132;
 
   return (
     <OnStage
       scene={{ kind: 'showcase', subject: { keeper: { avatar, equipped: wears } }, realm: player.realm }}
-      {...(cardAbove ? {} : { title: t('shop.title'), onBack: nav.back })}
+      {...(above ? {} : { title: t('shop.title'), onBack: nav.back })}
       under={
-        cardAbove ? (
+        above ? (
           <View style={styles.above}>
             <IconButton
               icon="sign-back"
@@ -184,11 +193,11 @@ export function ShopScreen({ params }: { params: Screens['shop'] }) {
               onPress={nav.back}
               testID="back"
             />
-            <Card style={styles.card}>{card}</Card>
+            {nana ? <View style={styles.beside}>{nana}</View> : <Card style={styles.card}>{card}</Card>}
           </View>
-        ) : speaks && shelf ? (
-          <Speaker who="nana" face="happy" text={t(suits ? 'shop.nana.suitsYou' : `shop.nana.${shelf.id}`)} />
-        ) : null
+        ) : (
+          nana
+        )
       }
       panel={low ? null : card}
       footer={
@@ -233,7 +242,7 @@ export function ShopScreen({ params }: { params: Screens['shop'] }) {
       testID="shop"
     >
       {look && !noPicture && NOT_ON_PODIUM.has(look.slot) ? (
-        <View style={[styles.beside, leftHanded ? styles.left : styles.right]} pointerEvents="none">
+        <View style={[styles.big, leftHanded ? styles.left : styles.right]} pointerEvents="none">
           <BigPicture look={look} size={bigSize} />
         </View>
       ) : null}
@@ -243,11 +252,12 @@ export function ShopScreen({ params }: { params: Screens['shop'] }) {
 
 const styles = StyleSheet.create({
   above: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.small },
+  beside: { flex: 1 },
   card: { flex: 1, padding: SPACE.medium },
   counter: { gap: SPACE.small },
   counterLow: { paddingVertical: SPACE.medium, gap: SPACE.tiny },
   instead: { flexDirection: 'row', alignItems: 'center', gap: SPACE.normal },
-  beside: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' },
+  big: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' },
   left: { left: SPACE.normal },
   right: { right: SPACE.normal },
 });

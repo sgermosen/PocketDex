@@ -85,6 +85,8 @@ export function Shelf<T>({
           <View style={{ width: plate, marginRight: i < items.length - 1 ? SPACE.small : 0 }}>{draw(item)}</View>
         )}
         getItemLayout={layout}
+        // a whole drawer at once: while the 3D picture is busy the rest would come late, and a finger would push emptiness
+        initialNumToRender={24}
         showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         scrollEventThrottle={32}

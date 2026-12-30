@@ -55,6 +55,8 @@ export const StickerPlace = memo(function StickerPlace({
   const place = useAnimatedStyle(() => ({ transform: [{ scale: 1 - 0.06 * down.value }] }));
 
   const inner = Math.round(size * 0.94);
+  // four in a row on a small phone: a long name gets smaller letters instead of running into the next one
+  const letters = friend ? Math.min(15, Math.max(11.6, room / (species.name.length * 0.56))) : 15;
   return (
     <Pressable
       accessibilityRole="button"
@@ -66,7 +68,7 @@ export const StickerPlace = memo(function StickerPlace({
         down.value = glide(0, calm, 'pop');
       }}
       onPress={() => onOpen(species.id)}
-      style={styles.touch}
+      style={[styles.touch, { width: room }]}
       testID={`sticker-${species.id}`}
     >
       <View style={{ width: size, height: size }} aria-hidden>
@@ -96,7 +98,7 @@ export const StickerPlace = memo(function StickerPlace({
         lines={1}
         maxFontSizeMultiplier={NAME_GROWS}
         color={friend ? 'ink' : 'soft'}
-        style={[styles.name, { width: friend ? room + 6 : room }]}
+        style={[styles.name, { fontSize: letters, width: room + OVERLAP }]}
         aria-hidden
       >
         {friend ? species.name : species.no}
@@ -104,6 +106,9 @@ export const StickerPlace = memo(function StickerPlace({
     </Pressable>
   );
 });
+
+/** A long name may use the gap to the next one. */
+const OVERLAP = 12;
 
 /** A line of its own below each sticker. Larger letters only grow a little: otherwise the leaf would have to scroll. */
 export const NAME = { line: 20, gap: 2 } as const;
@@ -127,5 +132,5 @@ const styles = StyleSheet.create({
     backgroundColor: colours.paperLight,
     boxShadow: SHADOW.low,
   },
-  name: { fontSize: 15, lineHeight: NAME.line, marginTop: NAME.gap },
+  name: { lineHeight: NAME.line, marginTop: NAME.gap },
 });

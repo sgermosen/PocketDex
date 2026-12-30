@@ -21,7 +21,7 @@ export const problems = {
     'Este teléfono no pudo mostrar que tiene la aplicación original. Cierra la aplicación, ábrela de nuevo y prueba otra vez.',
 
   credentials: 'La dirección de correo o la contraseña no es correcta. Míralas otra vez.',
-  notAdult: 'Solo una persona adulta puede abrir una cuenta familiar.',
+  notAdult: 'Solo un adulto puede abrir una cuenta familiar.',
   emailTaken: 'Esta dirección no se puede usar. Quizá ya tiene una cuenta.',
   weakPassword: 'Esa contraseña es muy fácil de adivinar. Elige una más larga, sin nada de tu dirección.',
   emailUnverified: 'Primero confirma tu dirección de correo. El enlace está en la carta que te enviamos.',

@@ -441,7 +441,7 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ guardian and legend
     carouselle: {
-      // the old nursery song: "Caballito blanco, llévame de aquí"
+      // the old nursery song: "Caballito blanco, llévame de aquí". Who does not know it hears a child on a carousel, and that is enough
       moment: 'Nació cuando, después de tanto "caballito blanco, llévame de aquí", alguien le preguntó al oído: "¿Y TÚ adónde quieres ir?".',
       mischief: 'La vida da muchas vueltas, y la suya más: galopa con la maleta lista, y el mar nunca está más cerca.',
       gift: 'Te pasea cuarenta veces frente a la misma persona que te saluda. Y las cuarenta son bonitas.',

@@ -185,7 +185,7 @@ export const common = {
       second: 'Con un gorro de musgo, cualquier piedra se siente elegante.',
     },
     frost: { first: '¡Brrr! Necesita un abrazo calentito.', second: 'Un rayito de sol y se pone a brillar.' },
-    zap: { first: 'Algo firme a lo que agarrarse.', second: 'Hasta las pilas necesitan descansar.' },
+    zap: { first: 'Algo firme a lo que agarrarse.', second: 'Hasta las baterías necesitan descansar.' },
     tune: { first: 'Las canciones viajan con el viento.', second: 'Toda canción necesita un ritmo firme.' },
     sweet: { first: '¡El helado tiene que estar bien frío!', second: 'Un pastel espera su canción de cumpleaños.' },
     dream: {
@@ -196,7 +196,7 @@ export const common = {
       first: 'Las estrellas necesitan la noche para que las vean.',
       second: 'Una chispita y se enciende.',
     },
-    play: { first: 'Los juguetes necesitan pilas nuevas.', second: '¡Pausa! Hora de un bocadito.' },
+    play: { first: 'Los juguetes necesitan baterías nuevas.', second: '¡Pausa! Hora de un bocadito.' },
   },
   grumble: {
     cozy: 'Los calcetines mojados son lo peor.',

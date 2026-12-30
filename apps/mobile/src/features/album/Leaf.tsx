@@ -131,9 +131,22 @@ export const Leaf = memo(function Leaf({
             {box.width
               ? leaf.groups.map((group) =>
                   group.festival ? (
-                    <View key={group.festival.id} style={styles.festival}>
+                    <View
+                      key={group.festival.id}
+                      style={[
+                        styles.festival,
+                        !tight && {
+                          paddingVertical: PANEL,
+                          backgroundColor: mix(
+                            group.festival.def?.theme.accent ?? colours.honey,
+                            colours.paperLight,
+                            0.84,
+                          ),
+                        },
+                      ]}
+                    >
                       <FestivalHead group={group} tight={tight} height={head} />
-                      {draw(group, group.stickers.length, half - head)}
+                      {draw(group, group.stickers.length, half - head - (tight ? 0 : 2 * PANEL))}
                     </View>
                   ) : (
                     <View key="globe" style={styles.whole}>
@@ -194,6 +207,8 @@ function Stickers({ stickers, places, width, height, news, open, labelOf, onOpen
   );
 }
 
+/** Air inside of the coloured patch of a festival. */
+const PANEL = 10;
 const HEAD = { tight: 38, roomy: 56 } as const;
 
 function FestivalHead({ group: { festival }, tight, height }: { group: Group; tight: boolean; height: number }) {
@@ -277,8 +292,8 @@ const styles = StyleSheet.create({
   rows: { flex: 1, justifyContent: 'space-evenly' },
   row: { flexDirection: 'row', justifyContent: 'center' },
   place: { alignItems: 'center' },
-  festival: { flex: 1 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small, paddingHorizontal: SPACE.tiny },
+  festival: { flex: 1, borderRadius: ROUND.medium },
+  head: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small, paddingHorizontal: SPACE.small },
   medal: { alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
   words: { flex: 1 },
   low: { lineHeight: 17 },

@@ -8,7 +8,7 @@ import { createAudio } from './phone/audio.ts';
 import { camera } from './phone/camera.ts';
 import { compass } from './phone/compass.ts';
 import { createDevice } from './phone/device.ts';
-import { packFiles, temporary } from './phone/files.ts';
+import { discard, packFiles, temporary } from './phone/files.ts';
 import { haptics } from './phone/haptics.ts';
 import { createIntegrity } from './phone/integrity.ts';
 import { local } from './phone/local.ts';
@@ -65,6 +65,7 @@ export function createServices(): { services: Services; backstage: Backstage } {
     audio: createAudio,
     packFiles,
     temporary,
+    discard,
     fetch: (url, init) => fetch(url, init),
     socket: (url) => new WebSocket(url) as unknown as Socket,
     random: getRandomBytes,

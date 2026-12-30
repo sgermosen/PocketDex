@@ -417,7 +417,7 @@ export const realm: RealmDef = {
   stages: [
     {
       id: 'bw-01', title: 'Into the Long Grass', kind: 'walk',
-      goals: [{ kind: 'walk', meters: 800 }],
+      goals: [{ kind: 'walk', meters: 600 }],
       bonus: [{ kind: 'purify', count: 1 }, { kind: 'together', count: 1 }],
       intro: [{ speaker: 'wick', face: 'happy', text: 'The grass is taller than a bus in here! I have counted one blade already. There are more.' }],
       rewards: [{ type: 'buttons', amount: 80 }, { type: 'item', id: 'apple-slice', qty: 3 }],
@@ -458,7 +458,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'bw-06', title: 'The Long Way Round the Pond', kind: 'walk',
-      goals: [{ kind: 'walk', meters: 2200 }, { kind: 'purify', count: 3 }],
+      goals: [{ kind: 'walk', meters: 1600 }, { kind: 'purify', count: 3 }],
       bonus: [{ kind: 'well', count: 3 }, { kind: 'ribbon', count: 2, seal: 'triangle' }],
       outro: [
         { speaker: 'wick', face: 'surprised', text: 'Look, an old stone under the new ones! With a very small footprint in it. Whose is it?' },
@@ -468,7 +468,7 @@ export const realm: RealmDef = {
     },
     {
       id: 'bw-07', title: 'The Great Snail Race', kind: 'match',
-      goals: [{ kind: 'walk', meters: 1000 }, { kind: 'match', count: 1 }],
+      goals: [{ kind: 'walk', meters: 800 }, { kind: 'match', count: 1 }],
       bonus: [{ kind: 'purify', count: 3 }, { kind: 'levelup', count: 2 }],
       match: { id: 'bw-07-m', name: 'Snail Cheer-Off', foes: [{ speciesId: 'escargogo', level: 7 }, { speciesId: 'pebblob', level: 7 }, { speciesId: 'slimousine', level: 8 }] },
       intro: [
@@ -512,14 +512,14 @@ export const realm: RealmDef = {
     },
     {
       id: 'bw-11', title: 'Everybody Breathe In', kind: 'together',
-      goals: [{ kind: 'together', count: 3 }, { kind: 'walk', meters: 1600 }],
+      goals: [{ kind: 'together', count: 3 }, { kind: 'walk', meters: 1100 }],
       bonus: [{ kind: 'purify', count: 4 }, { kind: 'hearts', count: 2 }],
       intro: [{ speaker: 'nana', face: 'calm', text: 'Big breath in, slow breath out. That is how you blow a dandelion. It is also how you talk to a knight.' }],
       rewards: [{ type: 'item', id: 'firefly-jar', qty: 3 }, { type: 'buttons', amount: 170 }],
     },
     {
       id: 'bw-12', title: 'The Last Dandelion', kind: 'guardian',
-      goals: [{ kind: 'walk', meters: 2400 }, { kind: 'match', count: 1 }, { kind: 'purify', count: 1, speciesId: 'mossquire' }],
+      goals: [{ kind: 'walk', meters: 1600 }, { kind: 'match', count: 1 }, { kind: 'purify', count: 1, speciesId: 'mossquire' }],
       bonus: [{ kind: 'softspot', count: 4 }, { kind: 'together', count: 2 }],
       match: {
         id: 'bw-12-m', name: 'Mossquire', guardian: true,

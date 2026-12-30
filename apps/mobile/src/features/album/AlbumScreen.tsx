@@ -162,6 +162,7 @@ function Book({ book, sides, chapter, turning }: BookProps) {
                   page={page}
                   turn={turn}
                   beneath={page !== at}
+                  fold={tight ? 20 : 34}
                   corners={{ back: page > 0, next: page < sides.length - 1 }}
                 >
                   <Leaf
@@ -190,8 +191,7 @@ function Book({ book, sides, chapter, turning }: BookProps) {
             testID="page-back"
           />
           <View style={styles.middle}>
-            {tight ? count : null}
-            <Below side={side} tight={tight} />
+            <Below side={side} count={tight ? count : null} />
           </View>
           <IconButton
             icon="sign-next"
@@ -229,8 +229,8 @@ function Bookmark({ chapter, chosen, onPress }: { chapter: Chapter; chosen: bool
   );
 }
 
-/** Which page this is. While its colours are on their way, a ribbon; without a network one quiet line. */
-function Below({ side: { chapter, number, leaf }, tight }: { side: Side; tight: boolean }) {
+/** Which page this is, and on a small phone also how many friends there are. While its colours are on their way, a ribbon; without a network one quiet line. */
+function Below({ side: { chapter, number, leaf }, count }: { side: Side; count: React.ReactNode }) {
   const t = useText();
   const content = useGame((g) => g.content);
   const wanted = useMemo(() => {
@@ -258,16 +258,16 @@ function Below({ side: { chapter, number, leaf }, tight }: { side: Side; tight: 
   const coming = shares.filter((share) => share >= 0 && share < 1);
   const asleep = here.some((id, i) => shares[i] === -1 && late.includes(id));
 
-  if (!leaf) return null;
+  if (!leaf) return count;
   const page = t('album.page', { page: number + 1, pages: chapter.leaves.length });
   if (asleep)
     return (
       <View style={styles.postman} testID="postman">
-        {tight ? null : <Icon name="postman" size={36} />}
+        {count ? null : <Icon name="postman" size={36} />}
         <Words
           kind="label"
           color="soft"
-          align={tight ? 'center' : 'left'}
+          align={count ? 'center' : 'left'}
           style={styles.line}
           accessibilityLiveRegion="polite"
         >
@@ -277,6 +277,7 @@ function Below({ side: { chapter, number, leaf }, tight }: { side: Side; tight: 
     );
   return (
     <>
+      {count}
       <Words kind="label" color="soft" align="center" lines={1}>
         {page}
       </Words>

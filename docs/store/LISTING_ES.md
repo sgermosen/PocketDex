@@ -89,7 +89,7 @@ Gracias por escribirnos. Cada Brumigo sigue justo donde estaba.
 ```
 
 ```text both.update.festival
-Empiezan los Días de Estar Juntos: cuatro Brumigos nuevos para abrazos enormes y fotos movidas. Uno parpadea en todas las fotos, otro siempre cuelga torcido, otro enseña el techo en la videollamada y el último pregunta antes de abrazar.
+Empiezan los Días de Mesa Larga: cuatro Brumigos nuevos para abrazos enormes y fotos movidas. Uno parpadea en todas las fotos, otro siempre cuelga torcido, otro enseña el techo en la videollamada y el último pregunta antes de abrazar.
 
 ¿Este año no hay tiempo? Vuelven todos los años.
 ```
@@ -109,7 +109,7 @@ supporter_pack | Apoyo al proyecto | Un gorro, un lazo y un globo, con cariño.
 ## In-app event
 
 ```text apple.event
-Días de Estar Juntos
+Días de Mesa Larga
 Cuatro amigos nuevos para abrazos y fotos movidas
 Sal de paseo y conoce a los cuatro Brumigos de los abrazos. ¿Este año no hay tiempo? Vuelven todos los años.
 ```

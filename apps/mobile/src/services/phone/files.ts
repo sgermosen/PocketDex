@@ -42,21 +42,34 @@ export const packFiles: PackFiles = {
   space: () => Paths.availableDiskSpace,
 };
 
+const made = (): Directory => new Directory(Paths.cache, 'made');
+function partsOf(name: string): { safe: string; ending: string } {
+  const [, base = name, ending = 'glb'] = /^(.*)\.([a-z0-9]+)$/i.exec(name) ?? [];
+  return { safe: base.replace(/[^a-z0-9_-]+/gi, '-'), ending };
+}
+
 /**
  * The 3D view remembers files by their address, so changed bytes need a new name. The older versions are deleted: what
  * is on the screen has already been read.
  */
 export async function temporary(name: string, bytes: Uint8Array): Promise<AssetSource> {
-  const folder = new Directory(Paths.cache, 'made');
+  const folder = made();
   folder.create({ intermediates: true, idempotent: true });
-  const [, base = name, ending = 'glb'] = /^(.*)\.([a-z0-9]+)$/i.exec(name) ?? [];
-  const safe = base.replace(/[^a-z0-9_-]+/gi, '-');
+  const { safe, ending } = partsOf(name);
   const file = new File(folder, `${safe}.${fingerprint(bytes)}.${ending}`);
   if (!file.exists || file.size !== bytes.length) await file.write(bytes);
   for (const old of folder.list()) {
     if (old instanceof File && old.name.startsWith(`${safe}.`) && old.name !== file.name) old.delete();
   }
   return { uri: file.uri };
+}
+
+/** All versions of it. */
+export async function discard(name: string): Promise<void> {
+  const folder = made();
+  if (!folder.exists) return;
+  const { safe } = partsOf(name);
+  for (const old of folder.list()) if (old instanceof File && old.name.startsWith(`${safe}.`)) old.delete();
 }
 
 /** Pictures of the stage are JPEG, drawn ones PNG. */
