@@ -9,9 +9,11 @@ import { doors, newsOf, reasonOf } from '../../src/features/parents/doors.ts';
 import {
   bars,
   dayName,
+  dayOf,
   daysOf,
   dayText,
   hint,
+  inOrder,
   isEmpty,
   lastWalk,
   lastWalkText,
@@ -68,10 +70,10 @@ describe('the last walk', () => {
   it.each([
     [TODAY, 'Last walk: today', 'Último paseo: hoy'],
     ['2026-12-29', 'Last walk: yesterday', 'Último paseo: ayer'],
-    ['2026-12-27', 'Last walk: Sunday', 'Último paseo: domingo'],
+    ['2026-12-27', 'Last walk: Sunday', 'Último paseo: el domingo'],
     // on the same weekday as today, one week ago, "Wednesday" would be wrong
-    ['2026-12-23', 'Last walk: December 23', 'Último paseo: 23 de diciembre'],
-    ['2026-12-01', 'Last walk: December 1', 'Último paseo: 1 de diciembre'],
+    ['2026-12-23', 'Last walk: December 23', 'Último paseo: el 23 de diciembre'],
+    ['2026-12-01', 'Last walk: December 1', 'Último paseo: el 1 de diciembre'],
     // a whole month without a walk is nobody's business
     ['2026-11-30', null, null],
   ])('on %s is called "%s"', (when, english, spanish) => {
@@ -86,6 +88,15 @@ describe('one day', () => {
     expect(today(report, 'somebody')).toBeNull();
     expect(today(null, 'kid')).toBeNull();
     expect(daysOf(family({ kid: [] }), 'kid')).toBeNull();
+  });
+
+  it('is called "today" by the report, but not when its numbers are of yesterday and there is no connection', () => {
+    const report = family({ kid: week({ meters: 40 }) });
+    expect(dayOf(null, TODAY, true)).toBe(TODAY);
+    // the phone of a traveller may be a day ahead or behind
+    expect(dayOf(report, '2026-12-31', true)).toBe(TODAY);
+    expect(dayOf(report, '2026-12-29', false)).toBe(TODAY);
+    expect(dayOf(report, '2026-12-31', false)).toBe('2026-12-31');
   });
 
   it('of a guest is the one on the phone, and only if it is still the same day', () => {
@@ -120,6 +131,16 @@ describe('one day', () => {
       plain(measureText(en, 'minutes', 34)),
       measureText(en, 'talks', 2),
     ]).toEqual(['1.2 km', '34 min', '2 talks together']);
+  });
+});
+
+describe('the people', () => {
+  it('stand in their order: children, whoever holds this phone, the others', () => {
+    const one = (playerId: string, role: 'adult' | 'kid') => ({ playerId, role });
+    const [dad, mum, leo, mia] = [one('dad', 'adult'), one('mum', 'adult'), one('leo', 'kid'), one('mia', 'kid')];
+    expect(inOrder([dad!, leo!, mum!, mia!], 'mum')).toEqual([leo, mia, mum, dad]);
+    // two grown-ups without children: the first card is their own
+    expect(inOrder([dad!, mum!], 'mum')[0]).toEqual(mum);
   });
 });
 

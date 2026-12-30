@@ -217,6 +217,8 @@ test('the ring: a finger anywhere below, measured when it comes down, and a ques
   expect((await game.state()).player.stats.matchesWon).toBe(1);
   // the hand has shown it once, that is enough
   expect((await game.state()).player.flags['tip:match.ring']).toBe(1);
+  await pass(game, 3);
+  await game.picture('won-presents', { also: ['small', 'tablet'] });
 });
 
 test('nobody touches the wind: a soft cheer, no second ring and not a word about it', async ({ game }) => {

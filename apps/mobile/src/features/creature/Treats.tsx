@@ -24,7 +24,8 @@ export interface TreatsProps {
   low: boolean;
   /** Is this spot close enough to the mouth? */
   reaches: (at: Spot) => boolean;
-  onFeed: (item: ItemDef, from?: Spot) => void;
+  /** false = it was not taken, and goes back to the shelf. */
+  onFeed: (item: ItemDef, from?: Spot) => boolean;
 }
 
 /** What is in the bag and tastes good, and three little plates that tell how much of it was eaten today. */
@@ -117,8 +118,7 @@ function Treat({ treat: { item, count, favourite }, size, resting, carry, reache
     },
     onUpdate: ({ absoluteX, absoluteY }) => carry.move({ x: absoluteX, y: absoluteY }),
     onDeactivate: ({ absoluteX, absoluteY }) => {
-      if (reaches({ x: absoluteX, y: absoluteY })) onFeed(item);
-      else carry.putBack(home.current);
+      if (!reaches({ x: absoluteX, y: absoluteY }) || !onFeed(item)) carry.putBack(home.current);
     },
   });
   const name = { name: item.name, count };
@@ -130,7 +130,7 @@ function Treat({ treat: { item, count, favourite }, size, resting, carry, reache
           role="button"
           feeling={null}
           onPress={() => {
-            if (!carried.current) where((at) => onFeed(item, at));
+            if (!carried.current) where((at) => void onFeed(item, at));
           }}
           style={{ height: size }}
           testID={`treat-${item.id}`}

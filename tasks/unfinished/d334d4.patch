@@ -1,386 +1,738 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
 
-diff --git a/apps/mobile/src/features/parents/Bars.tsx b/apps/mobile/src/features/parents/Bars.tsx
-index 8e47c8fc8b3f46fbd11aec01c28228350df7b585..895ae512a8c5a490bf9469c3fccc38318f189987 100644
---- a/apps/mobile/src/features/parents/Bars.tsx
-+++ b/apps/mobile/src/features/parents/Bars.tsx
-@@ -17,20 +17,20 @@ const LINE = 3;
- const ARROW = 10;
- 
- export interface BarsProps {
--  /** Oldest first, the last one is today. */
-+  /** Oldest first. The last one is today, or an older day while there is no connection. */
-   days: readonly ReportDay[];
-+  now: string;
-   measure: Measure;
- }
- 
- /** One bar for each day, and one line in words about the day below the finger. No scale, no goal, no average: a picture of days, not a race. */
--export function Bars({ days, measure }: BarsProps) {
-+export function Bars({ days, now, measure }: BarsProps) {
-   const t = useText();
-   const { accent, calm } = useTheme();
-   const [width, setWidth] = useState(0);
-   const last = days.length - 1;
--  const now = days[last]!.dayKey;
-   // by its name, not by its place: with 30 days instead of 7 the same day stays chosen
--  const [day, setDay] = useState(now);
-+  const [day, setDay] = useState(days[last]!.dayKey);
-   const found = days.findIndex((one) => one.dayKey === day);
-   const chosen = found < 0 ? last : found;
- 
-@@ -46,6 +46,9 @@ export function Bars({ days, measure }: BarsProps) {
-   }, [shape, calm, grown]);
-   const grows = useAnimatedStyle(() => ({ transform: [{ scaleY: grown.value }] }));
- 
-+  const said = days.map((one) => dayText(t, one));
-+  const longest = said.reduce((a, b) => (b.length > a.length ? b : a));
+diff --git a/e2e/store.spec.ts b/e2e/store.spec.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..d91421b5369c89b7e1a1043f9b7a7e1e2345d6b2
+--- /dev/null
++++ b/e2e/store.spec.ts
+@@ -0,0 +1,506 @@
++/** The family store: who may come in, a limit before anything else, one clear step for each purchase, and no price anywhere else in the game. */
++import type { OrderInfo } from '@game/core';
++import type { Locator } from '@playwright/test';
++import { largeLetters } from './support/evening.ts';
++import { addKid, confirm, pair, signUp } from './support/family.ts';
++import type { Game, Size } from './support/game.ts';
++import { expect, test } from './support/game.ts';
 +
-   const part = width / days.length;
-   const thick = Math.min(28, part * 0.68);
-   const everyDay = days.length <= 7;
-@@ -60,14 +63,21 @@ export function Bars({ days, measure }: BarsProps) {
- 
-   return (
-     <View style={styles.all}>
--      {/* two lines on every day, so that nothing below jumps under the finger */}
-+      {/* as high as the longest day needs, so that the bars stay where they are while a finger slides over them */}
-       <View testID="day-line" accessible accessibilityRole="text" accessibilityLiveRegion="polite">
-         <Words kind="label" align="center" color="soft" lines={1}>
-           {dayName(t, days[chosen]!.dayKey, now)}
-         </Words>
--        <Words kind="strong" align="center">
--          {dayText(t, days[chosen]!)}
--        </Words>
-+        <View>
-+          <Words kind="strong" align="center" style={styles.room} aria-hidden>
-+            {longest}
-+          </Words>
-+          <View style={styles.said}>
-+            <Words kind="strong" align="center">
-+              {said[chosen]}
-+            </Words>
-+          </View>
-+        </View>
-       </View>
-       {/* one place to touch for all days: thirty of them are too thin for a thumb, but a finger can slide over them */}
-       <View
-@@ -104,7 +114,7 @@ export function Bars({ days, measure }: BarsProps) {
-                         fill={
-                           share === 0
-                             ? colours.paperEdge
--                            : i === last
-+                            : days[i]!.dayKey === now
-                               ? accent.face
-                               : mix(accent.face, colours.paperLight, 0.45)
-                         }
-@@ -146,7 +156,7 @@ export function Bars({ days, measure }: BarsProps) {
-                 {t.date(days[0]!.dayKey, 'short')}
-               </Words>
-               <Words kind="label" color="soft">
--                {t.date(now, 'short')}
-+                {t.date(days[last]!.dayKey, 'short')}
-               </Words>
-             </>
-           )}
-@@ -158,6 +168,8 @@ export function Bars({ days, measure }: BarsProps) {
- 
- const styles = StyleSheet.create({
-   all: { gap: SPACE.medium },
-+  room: { opacity: 0 },
-+  said: { ...StyleSheet.absoluteFillObject, justifyContent: 'center' },
-   touch: { alignSelf: 'stretch' },
-   window: { height: HIGH + ARROW },
-   bars: { height: HIGH, transformOrigin: 'bottom' },
-diff --git a/apps/mobile/src/features/parents/ChildCard.tsx b/apps/mobile/src/features/parents/ChildCard.tsx
-index 05d562329a1ae736d4792bc6c269219d4b936215..6c8301fc342d4a8ef7598399a5273b9528196524 100644
---- a/apps/mobile/src/features/parents/ChildCard.tsx
-+++ b/apps/mobile/src/features/parents/ChildCard.tsx
-@@ -6,8 +6,8 @@ import type { Person } from './use-days.ts';
- 
- export interface ChildCardProps {
-   person: Person;
--  /** null = not known (yet). */
--  days: readonly ReportDay[] | null;
-+  /** Today. null = not known (yet). */
-+  day: ReportDay | null;
-   loading: boolean;
-   question: string | null;
-   /** To the report of this child. */
-@@ -15,10 +15,9 @@ export interface ChildCardProps {
- }
- 
- /** One child on one card: the face, the day in one line, and something to ask before the light goes out. */
--export function ChildCard({ person, days, loading, question, onPress }: ChildCardProps) {
-+export function ChildCard({ person, day, loading, question, onPress }: ChildCardProps) {
-   const t = useText();
-   const name = t.nickname(person.nickname);
--  const day = days?.at(-1);
-   const numbers = day ? todayText(t, day) : loading ? t('common.network.loading') : null;
-   const talks = day && day.talks > 0 ? t('parents.talks', { count: day.talks }) : null;
-   const said = [name, numbers, talks, question && t('parents.tonightIs', { question })].filter(Boolean).join('. ');
-diff --git a/apps/mobile/src/features/parents/News.tsx b/apps/mobile/src/features/parents/News.tsx
-index f9b04ddf299adb7ca179e541bd2bf4792e3e6582..874fa253bbbfa02de99243b2d54d4f26b69cfab1 100644
---- a/apps/mobile/src/features/parents/News.tsx
-+++ b/apps/mobile/src/features/parents/News.tsx
-@@ -77,14 +77,14 @@ export function NewsCard({ news }: { news: News }) {
-   );
- }
- 
--/** Offline or refused. Everything that is known stays where it is. */
--export function NoNumbers({ again }: { again(): void }) {
-+/** Offline or refused. Everything that is known stays where it is. old = there are numbers on this page, from before. */
-+export function NoNumbers({ again, old }: { again(): void; old: boolean }) {
-   const t = useText();
-   return (
-     <Card style={styles.none} testID="no-numbers">
-       <View style={styles.why}>
-         <Icon name="sign-offline" size={30} color={colours.navy} />
--        <Words style={styles.words}>{t('parents.later')}</Words>
-+        <Words style={styles.words}>{t(old ? 'parents.older' : 'parents.later')}</Words>
-       </View>
-       <Button label={t('common.button.tryAgain')} icon="sign-again" kind="secondary" onPress={again} />
-     </Card>
-diff --git a/apps/mobile/src/features/parents/ParentsScreen.tsx b/apps/mobile/src/features/parents/ParentsScreen.tsx
-index 5fcc122b9263136dbd8c187edcee44c0722b6b3e..738158706c581656e3d33ce40ccb36d32e1740ae 100644
---- a/apps/mobile/src/features/parents/ParentsScreen.tsx
-+++ b/apps/mobile/src/features/parents/ParentsScreen.tsx
-@@ -53,7 +53,9 @@ export function ParentsScreen() {
-       {last ? (
-         <View style={styles.last} accessible accessibilityRole="text" accessibilityLabel={last} testID="last-walk">
-           <Icon name="steps" size={28} />
--          <Words kind="strong">{last}</Words>
-+          <Words kind="strong" style={styles.shrink}>
-+            {last}
-+          </Words>
-         </View>
-       ) : null}
- 
-@@ -61,13 +63,13 @@ export function ParentsScreen() {
-         <NewsCard key={one} news={one} />
-       ))}
-       {/* whoever has to sign in again first, or is paused, has read already why there are no numbers */}
--      {family.state === 'problem' && !reasonOf(news) ? <NoNumbers again={family.again} /> : null}
-+      {family.state === 'problem' && !reasonOf(news) ? <NoNumbers again={family.again} old={family.report !== null} /> : null}
- 
-       {shown.map((person) => (
-         <ChildCard
-           key={person.playerId}
-           person={person}
--          days={family.daysOf(person.playerId)}
-+          day={family.daysOf(person.playerId)?.findLast((one) => one.dayKey === now) ?? null}
-           loading={family.state === 'loading'}
-           question={questionFor(person.playerId, now, species)}
-           {...(holder === 'child'
-@@ -109,4 +111,5 @@ export function ParentsScreen() {
- 
- const styles = StyleSheet.create({
-   last: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
-+  shrink: { flexShrink: 1 },
- });
-diff --git a/apps/mobile/src/features/parents/ReportScreen.tsx b/apps/mobile/src/features/parents/ReportScreen.tsx
-index ff5ab2c5bda28d64c054385af7e697a14499d4b6..74603c9e0f6c71dde9aef9f039c8ec6a05c41e79 100644
---- a/apps/mobile/src/features/parents/ReportScreen.tsx
-+++ b/apps/mobile/src/features/parents/ReportScreen.tsx
-@@ -51,7 +51,7 @@ export function ReportScreen() {
-         <Alone person={person} />
-       )}
- 
--      {family.state !== 'problem' ? null : reason ? <NewsCard news={reason} /> : <NoNumbers again={family.again} />}
-+      {family.state !== 'problem' ? null : reason ? <NewsCard news={reason} /> : <NoNumbers again={family.again} old={days !== null} />}
- 
-       {!days ? (
-         family.state === 'loading' ? (
-@@ -61,12 +61,16 @@ export function ReportScreen() {
-         ) : null
-       ) : guest ? (
-         <>
--          <Card style={styles.card}>
--            <Words kind="heading" align="center">
--              {t('parents.report.today')}
--            </Words>
--            <Numbers days={days} />
--          </Card>
-+          {days.every(isEmpty) ? (
-+            <Quiet words={t('parents.report.hint.restDay')} />
-+          ) : (
-+            <Card style={styles.card}>
-+              <Words kind="heading" align="center">
-+                {t('parents.report.today')}
-+              </Words>
-+              <Numbers days={days} />
-+            </Card>
-+          )}
-           <Rows>
-             <Row
-               icon="calendar"
-@@ -77,13 +81,13 @@ export function ReportScreen() {
-           </Rows>
-         </>
-       ) : (
--        <Days key={person.playerId} days={days} span={span} onSpan={setSpan} />
-+        <Days key={person.playerId} days={days} now={family.now} span={span} onSpan={setSpan} />
-       )}
- 
-       <View style={styles.nobody}>
-         <Icon name="sign-lock" size={22} color={colours.inkSoft} />
-         {/* two short sentences on two lines, on every phone */}
--        <Words kind="label" color="soft" style={{ maxWidth: 225 * Math.min(fontScale, 1.5) }}>
-+        <Words kind="label" color="soft" style={{ flexShrink: 1, maxWidth: 225 * Math.min(fontScale, 1.5) }}>
-           {t('parents.report.nobodyKnows')}
-         </Words>
-       </View>
-@@ -93,7 +97,13 @@ export function ReportScreen() {
- 
- const MEASURES: readonly Measure[] = ['meters', 'minutes', 'talks'];
- 
--function Days({ days: all, span, onSpan }: { days: readonly ReportDay[]; span: Span; onSpan(span: Span): void }) {
-+interface DaysProps {
-+  days: readonly ReportDay[];
-+  now: string;
-+  span: Span;
-+  onSpan(span: Span): void;
-+}
-+function Days({ days: all, now, span, onSpan }: DaysProps) {
-   const t = useText();
-   const [measure, setMeasure] = useState<Measure>('meters');
-   const days = all.slice(-SPAN[span]);
-@@ -114,13 +124,7 @@ function Days({ days: all, span, onSpan }: { days: readonly ReportDay[]; span: S
-         onChange={onSpan}
-       />
-       {days.every(isEmpty) ? (
--        // four zeros and a picture without bars would look like a reproach
--        <Card style={styles.quiet} testID="hint">
--          <Icon name="parents" size={92} />
--          <Words kind="heading" align="center">
--            {words}
--          </Words>
--        </Card>
-+        <Quiet words={words} />
-       ) : (
-         <>
-           <Card style={styles.card}>
-@@ -133,7 +137,7 @@ function Days({ days: all, span, onSpan }: { days: readonly ReportDay[]; span: S
-               value={measure}
-               onChange={setMeasure}
-             />
--            <Bars days={days} measure={measure} />
-+            <Bars days={days} now={now} measure={measure} />
-           </Card>
-           <View style={styles.hint} testID="hint">
-             <Icon name="parents" size={40} />
-@@ -145,6 +149,18 @@ function Days({ days: all, span, onSpan }: { days: readonly ReportDay[]; span: S
-   );
- }
- 
-+/** Nothing happened. Four zeros and a picture without bars would look like a reproach. */
-+function Quiet({ words }: { words: string }) {
-+  return (
-+    <Card style={styles.quiet} testID="hint">
-+      <Icon name="parents" size={92} />
-+      <Words kind="heading" align="center">
-+        {words}
-+      </Words>
-+    </Card>
-+  );
++/** The newest one: below the rules or a text the store is still there. */
++const at = (game: Game, id: string): Locator => game.page.getByTestId(id).filter({ visible: true }).last();
++const touch = (game: Game, id: string): Promise<void> => at(game, id).click();
++const isSeen = (game: Game, words: string | RegExp): Promise<void> => expect(game.text(words)).toBeVisible();
++/** "9,99", "$4.99", "MX$59", "€10": what money looks like in any store. */
++const MONEY = /[€$]|\d[.,]\d\d(?!\d)/;
++const readable = (game: Game): Promise<string> =>
++  // biome-ignore lint/performance/useDomNodeTextContent: only what somebody could read, not what is hidden
++  game.page.evaluate(() => document.body.innerText);
++const noMoney = async (game: Game): Promise<void> => expect(await readable(game)).not.toMatch(MONEY);
++
++/** The page is longer than a phone: brings one part of it to the middle before the picture is taken. */
++async function show(
++  game: Game,
++  name: string,
++  id: string,
++  { also = [], block = 'center' }: { also?: Size[]; block?: 'center' | 'start' } = {},
++): Promise<void> {
++  await at(game, id).evaluate((part, where) => part.scrollIntoView({ block: where }), block);
++  await game.picture(name, { also });
 +}
 +
- /** Four plain numbers, two by two. */
- function Numbers({ days }: { days: readonly ReportDay[] }) {
-   const t = useText();
-@@ -160,11 +176,14 @@ function Numbers({ days }: { days: readonly ReportDay[] }) {
++const openStore = (game: Game): Promise<void> =>
++  game.do((g) => {
++    g.grownUp('yes');
++    g.nav.push('familyStore');
++  });
++/** Purchases are on, with the limit that everybody begins with. */
++async function openShelves(game: Game): Promise<void> {
++  await openStore(game);
++  await touch(game, 'store-on');
++  await expect(at(game, 'buy-keeper-pass-30')).toBeVisible();
++}
++/** A phone from Mexico: other money, and prices that nobody can calculate from ours. */
++const inPesos = (game: Game): Promise<void> =>
++  game.do((g) => {
++    const cost: Record<string, number> = {
++      'family-outfit-dragon': 59,
++      'family-outfit-bee': 59,
++      'family-lantern-toast': 39,
++      'family-pack-cloud': 39,
++      'keeper-pass-30': 99,
++      'cloud-rides-5': 39,
++      'supporter-pack': 199,
++    };
++    g.services.store.prices = async (ids) =>
++      Object.fromEntries(
++        ids.map((id) => [id, { text: `MX$${cost[id]!.toFixed(2)}`, amount: cost[id]!, currency: 'MXN' }]),
++      );
++  });
++const sellShortcuts = (game: Game, yes: boolean): Promise<void> =>
++  game.do((g, on) => {
++    g.stores.game.setState(({ content }) => ({
++      content: { ...content, live: { ...content.live, flags: { ...content.live.flags, sellShortcuts: on } } },
++    }));
++  }, yes);
++const own = async (game: Game): Promise<string> => (await game.state()).session.playerId!;
++const orders = (game: Game): Promise<OrderInfo[]> => game.do((g) => g.services.net.call('GET /v1/shop/orders'));
++/** Multiplies like a grown-up and taps the answer. */
++async function answer(game: Game): Promise<void> {
++  const { factors } = (await game.do((g) => g.question()))!;
++  for (const digit of String(factors[0] * factors[1])) await game.page.getByTestId(`grown-up-key-${digit}`).click();
++  await game.page.getByTestId('grown-up-key-sign-check').click();
++}
++
++test('a guest, an unopened letter and the phone of a child: the reason, a way on, and no price', async ({
++  game: mum,
++  anotherPhone,
++}) => {
++  await mum.open();
++  await openStore(mum);
++  await isSeen(mum, 'Things that you buy belong to a family account');
++  await noMoney(mum);
++  await mum.picture('door-guest', { also: ['small', 'tablet'] });
++  await touch(mum, 'store-account');
++  await mum.at('account');
++  await isSeen(mum, 'What it is good for');
++  await mum.do((g) => g.nav.reset('globe'));
++
++  const { email } = await signUp(mum, { confirmed: false });
++  await openStore(mum);
++  await isSeen(mum, 'Confirm your email address first.');
++  await noMoney(mum);
++  await mum.picture('door-letter', { also: ['small'] });
++  await touch(mum, 'store-letter');
++  await mum.at('account');
++  await confirm(mum, email);
++  await mum.do((g) => g.nav.back());
++  await isSeen(mum, 'The whole game is free');
++
++  const kid = await anotherPhone({ age: 'kid' });
++  await pair(kid, await addKid(mum));
++  await openStore(kid);
++  await isSeen(kid, 'This works on the phone of a grown-up.');
++  await noMoney(kid);
++  await kid.picture('door-child', { also: ['small'] });
++});
++
++test('nobody comes in without a grown-up', async ({ game }) => {
++  await game.open({ age: 'kid' });
++  await game.do((g) => {
++    g.grownUp('no');
++    g.nav.push('familyStore');
++  });
++  await game.page.waitForTimeout(500);
++  expect((await game.state()).screen).toBe('globe');
++});
++
++test('the first visit: what it is, a limit in the money of the family, and off again at once', async ({
++  game: mum,
++}) => {
++  await mum.open();
++  await signUp(mum);
++  await inPesos(mum);
++  await openStore(mum);
++  await isSeen(mum, 'There is no subscription.');
++  await expect(at(mum, 'store-limit')).toContainText('US$10');
++  await isSeen(mum, 'Here that is about MX$200.');
++  await mum.picture('off', { also: ['small', 'tablet'] });
++
++  // less counts at once, more waits for one night
++  await mum.tap('Less');
++  await isSeen(mum, 'Here that is about MX$180.');
++  await expect(mum.page.getByText(/From tomorrow/)).toHaveCount(0);
++  await mum.tap('More');
++  await mum.tap('More');
++  await isSeen(mum, /From tomorrow, .* Until then the limit is US\$10/);
++  await mum.picture('off-more', { also: ['small'] });
++  await touch(mum, 'store-on');
++  await isSeen(mum, 'This month: about MX$0 of MX$200');
++  await expect.poll(() => mum.do((g) => g.stores.session.getState().nextCap?.cents)).toBe(1100);
++  await mum.picture('open', { also: ['small', 'tablet'] });
++
++  await touch(mum, 'store-switch-off');
++  await isSeen(mum, 'The whole game is free');
++  await expect(mum.page.getByTestId('dialog')).toHaveCount(0);
++  await expect(at(mum, 'store-on')).toBeVisible();
++});
++
++test('every price as the store writes it, what each thing is not, and nobody is recommended', async ({ game: mum }) => {
++  test.setTimeout(150_000);
++  await mum.open();
++  await signUp(mum);
++  await inPesos(mum);
++  await openShelves(mum);
++  const prices = mum.page.getByTestId(/^buy-/);
++  await expect(prices).toHaveText(['MX$59.00', 'MX$59.00', 'MX$39.00', 'MX$39.00', 'MX$99.00', 'MX$199.00']);
++  await show(mum, 'offer-look', 'offer-family-outfit-bee', { also: ['small', 'tablet'] });
++  await show(mum, 'offer-pass', 'offer-keeper-pass-30', { also: ['small'] });
++  await show(mum, 'offer-thanks', 'offer-supporter-pack', { also: ['small'] });
++
++  // the switch in the console
++  await sellShortcuts(mum, true);
++  await expect(prices).toHaveCount(7);
++  await isSeen(mum, 'Never needed. One ride a week is free for everybody.');
++  await show(mum, 'offer-rides', 'offer-cloud-rides-5');
++  // the server sells none: the page says so, and nothing was ordered
++  await mum.do((g) => g.pay('approve'));
++  await touch(mum, 'buy-cloud-rides-5');
++  await isSeen(mum, 'Not on sale right now, or already there.');
++  await show(mum, 'refused-not-on-sale', 'offer-cloud-rides-5');
++  expect(await orders(mum)).toEqual([]);
++  await sellShortcuts(mum, false);
++  await expect(prices).toHaveCount(6);
++
++  // how the money comes back can be read before anything is bought
++  await touch(mum, 'store-refunds');
++  await mum.at('legal');
++  await isSeen(mum, 'Purchases and refunds');
++  await isSeen(mum, /You can get your money back/);
++  await mum.do((g) => g.nav.back());
++  await touch(mum, 'store-terms');
++  await mum.at('legal');
++  await mum.do((g) => g.nav.back());
++  await touch(mum, 'store-month');
++  await mum.at('safety');
++});
++
++test('a look for a child: one question, one sheet, and it lies in the wardrobe of the child', async ({
++  game: mum,
++  anotherPhone,
++}) => {
++  test.setTimeout(150_000);
++  await mum.open();
++  await signUp(mum);
++  const leo = await addKid(mum, { name: 'Brave Lantern' });
++  await addKid(mum, { name: 'Curious Kite', ageBand: 'little' });
++  const kid = await anotherPhone({ age: 'kid' });
++  await pair(kid, leo);
++  await openShelves(mum);
++  await mum.picture('family', { also: ['small', 'tablet'] });
++
++  // a price before a face: one touch answers for whom
++  await touch(mum, 'buy-family-outfit-bee');
++  await expect(at(mum, `store-who-first-${leo.id}`)).toBeVisible();
++  await mum.picture('for-whom', { also: ['small', 'tablet'] });
++  await touch(mum, `store-who-first-${leo.id}`);
++  await expect(mum.page.getByTestId('sandbox-payment')).toBeVisible();
++  await expect(at(mum, 'buy-keeper-pass-30')).toBeDisabled();
++  await mum.page.getByTestId('sandbox-approve').click();
++  await isSeen(mum, 'Brave Lantern finds it in the wardrobe.');
++  await mum.picture('there', { also: ['small', 'tablet'] });
++  await touch(mum, 'dialog-yes');
++  await isSeen(mum, 'Brave Lantern has this already.');
++  await isSeen(mum, 'This month: about €3 of €10');
++  await expect(at(mum, 'buy-family-outfit-bee')).toHaveCount(0);
++  await show(mum, 'has-it', 'offer-family-outfit-bee');
++  await show(mum, 'bought', 'store-orders', { also: ['small', 'tablet'] });
++  await isSeen(mum, /^Brave Lantern, /);
++
++  const wardrobe = async (): Promise<string[]> => {
++    await kid.do((g) => g.stores.game.getState().syncNow());
++    return (await kid.state()).player.wardrobe.owned;
++  };
++  await expect.poll(wardrobe).toContain('outfit-bee');
++  // the others do not have it
++  await touch(mum, `store-who-${await own(mum)}`);
++  await expect(at(mum, 'buy-family-outfit-bee')).toBeVisible();
++});
++
++test('a pass for the own lantern says its days, and never a date', async ({ game: mum }) => {
++  await mum.open();
++  await signUp(mum);
++  await openShelves(mum);
++  await mum.do((g) => g.pay('approve'));
++  await touch(mum, 'buy-keeper-pass-30');
++  await isSeen(mum, /has more room in the lantern now, for 30 days with a walk/);
++  await mum.picture('there-pass');
++  await touch(mum, 'dialog-yes');
++  await isSeen(mum, 'The pass still has 30 days with a walk.');
++  await expect(at(mum, 'buy-keeper-pass-30')).toBeVisible();
++  await show(mum, 'pass-again', 'offer-keeper-pass-30', { also: ['small'] });
++  expect((await mum.state()).player.passDays).toBe(30);
++
++  // 4.99 are gone, a second pass still fits, and a big one does not: no question, no order, and the way to the rules
++  await touch(mum, 'buy-supporter-pack');
++  await isSeen(mum, 'This would be more than your limit for this month.');
++  await show(mum, 'refused-limit', 'offer-supporter-pack', { also: ['small'] });
++  expect(await orders(mum)).toHaveLength(1);
++  await touch(mum, 'store-rules');
++  await mum.at('safety');
++  await mum.do((g) => g.nav.back());
++  await touch(mum, 'buy-keeper-pass-30');
++  await touch(mum, 'dialog-yes');
++  await isSeen(mum, 'The pass still has 60 days with a walk.');
++  await isSeen(mum, 'This month: about €10 of €10');
++});
++
++test('the server has the last word about the limit', async ({ game: mum }) => {
++  await mum.open();
++  await signUp(mum);
++  await openShelves(mum);
++  // bought a moment ago on the phone of the other grown-up: this page does not know it yet
++  await mum.page.route('**/v1/shop/orders', async (route) => {
++    if (route.request().method() !== 'POST') return route.fallback();
++    await route.fulfill({ status: 403, json: { error: 'monthlyCap', message: '' } });
++  });
++  await touch(mum, 'buy-family-outfit-bee');
++  await isSeen(mum, 'This would be more than your limit for this month.');
++  // another error comes in the words of the family
++  await mum.do((g) => g.offline(true));
++  await touch(mum, 'buy-family-lantern-toast');
++  await isSeen(mum, 'The postman is asleep.');
++  await show(mum, 'refused-offline', 'offer-family-lantern-toast');
++});
++
++test('whoever changes their mind hears nothing, and two purchases ask twice', async ({ game: mum }) => {
++  await mum.open();
++  await signUp(mum);
++  await openShelves(mum);
++  await mum.do((g) => {
++    g.pay('cancel');
++    g.grownUp('ask');
++  });
++  const question = mum.page.getByTestId('grown-up-question');
++  // no to the question
++  await touch(mum, 'buy-family-outfit-bee');
++  await expect(question).toBeVisible();
++  await expect(question).toContainText(/Bee.*€2\.99/);
++  await mum.picture('question', { also: ['small'] });
++  await mum.tap('Cancel');
++  await expect(question).toHaveCount(0);
++  expect(await orders(mum)).toEqual([]);
++  // yes to the question, no to the sheet of the store
++  await touch(mum, 'buy-family-outfit-bee');
++  await answer(mum);
++  await expect.poll(async () => (await orders(mum)).map(({ status }) => status)).toEqual(['expired']);
++  await expect(at(mum, 'buy-family-outfit-bee')).toBeEnabled();
++  await expect(mum.page.getByTestId('dialog')).toHaveCount(0);
++  await expect(mum.page.getByTestId('store-refusal')).toHaveCount(0);
++  await expect(mum.page.getByTestId('store-orders')).toHaveCount(0);
++  await isSeen(mum, 'This month: about €0 of €10');
++
++  await mum.do((g) => g.pay('approve'));
++  for (const id of ['family-lantern-toast', 'family-pack-cloud']) {
++    await touch(mum, `buy-${id}`);
++    await expect(question).toBeVisible();
++    await answer(mum);
++    await isSeen(mum, 'It is there');
++    await touch(mum, 'dialog-yes');
++    await expect(mum.page.getByTestId('dialog')).toHaveCount(0);
++  }
++  expect((await mum.state()).player.wardrobe.owned).toEqual(expect.arrayContaining(['lantern-toast', 'pack-cloud']));
++});
++
++test('fingers that drum on a price buy it once', async ({ game: mum }) => {
++  await mum.open();
++  await signUp(mum);
++  await openShelves(mum);
++  await mum.do((g) => g.pay('approve'));
++  await at(mum, 'buy-keeper-pass-30').evaluate((one: HTMLElement) => {
++    one.click();
++    one.click();
++  });
++  await isSeen(mum, 'It is there');
++  await touch(mum, 'dialog-yes');
++  await expect(mum.page.getByTestId('dialog')).toHaveCount(0);
++  expect(await orders(mum)).toHaveLength(1);
++});
++
++test('somebody else agrees later, and it comes by itself', async ({ game: mum }) => {
++  await mum.open();
++  await signUp(mum);
++  await openShelves(mum);
++  await mum.do((g) => g.pay('later'));
++  await touch(mum, 'buy-family-outfit-bee');
++  await isSeen(mum, 'Somebody else has to agree first');
++  await mum.picture('later', { also: ['small'] });
++  await touch(mum, 'dialog-yes');
++  await isSeen(mum, 'Not finished yet');
++  await expect(at(mum, 'buy-family-outfit-bee')).toBeVisible();
++  await mum.do((g) => g.agreeLater());
++  await expect(at(mum, 'store-order')).toContainText('It is there');
++  await expect(at(mum, 'offer-family-outfit-bee')).toContainText('has this already.');
++  expect((await mum.state()).player.wardrobe.owned).toContain('outfit-bee');
++});
++
++test('a payment that nobody confirms, one that the store cannot do, and money that came back', async ({
++  game: mum,
++}) => {
++  await mum.open();
++  await signUp(mum);
++  await openShelves(mum);
++  // the server refuses the receipt: money may have moved, so nobody says that it has not
++  await mum.do((g) => g.pay('decline'));
++  await touch(mum, 'buy-family-outfit-bee');
++  await isSeen(mum, /If it took money, write to \S+@\S+/);
++  await mum.picture('declined', { also: ['small'] });
++  await touch(mum, 'dialog-yes');
++  await isSeen(mum, 'This did not work');
++
++  await mum.do((g) => {
++    g.services.store.buy = async () => ({ status: 'failed', message: 'Billing is not available' });
++  });
++  await touch(mum, 'buy-family-lantern-toast');
++  await isSeen(mum, 'It costs nothing.');
++  await expect(mum.page.getByText('Billing is not available')).toHaveCount(0);
++  await mum.picture('failed', { also: ['small'] });
++  await touch(mum, 'dialog-yes');
++
++  await mum.page.route('**/v1/shop/orders', async (route) => {
++    const response = await route.fetch();
++    const list = (await response.json()) as OrderInfo[];
++    const [newest] = list;
++    const old = (n: number, some: Partial<OrderInfo>): OrderInfo => ({
++      ...newest!,
++      id: `old-${n}`,
++      createdAt: newest!.createdAt - n * 40 * 86_400_000,
++      ...some,
++    });
++    const before = [
++      old(1, { status: 'refunded', offerId: 'supporter-pack' }),
++      old(2, { status: 'granted', offerId: 'keeper-pass-30' }),
++      old(3, { status: 'paid', offerId: 'gone', forPlayerId: 'gone' }),
++    ];
++    await route.fulfill({ response, json: [...list, ...before] });
++  });
++  await touch(mum, 'store-missing');
++  await isSeen(mum, /We have asked the store again/);
++  await isSeen(mum, 'Money came back');
++  await mum.tap('Show all');
++  await isSeen(mum, /^Somebody from before, /);
++  await show(mum, 'orders', 'store-orders', { also: ['small'] });
++});
++
++test('no connection, and a store that does not answer', async ({ game: mum }) => {
++  await mum.open();
++  await signUp(mum);
++  await mum.do((g) => g.offline(true));
++  await openStore(mum);
++  await isSeen(mum, 'The postman is asleep.');
++  await mum.picture('offline', { also: ['small'] });
++  await mum.do((g) => g.offline(false));
++  await isSeen(mum, 'The whole game is free');
++  await mum.do((g) => {
++    const { store } = g.services;
++    const { prices } = store;
++    store.prices = async () => {
++      throw new Error('The store of this phone is not available');
++    };
++    (g as unknown as { repair(): void }).repair = () => {
++      store.prices = prices;
++    };
++  });
++  // the limit can be chosen all the same, in dollars
++  await expect(mum.page.getByText(/Here that is about/)).toHaveCount(0);
++  await touch(mum, 'store-on');
++  await isSeen(mum, 'The store of this phone is not answering.');
++  await isSeen(mum, 'This month: 0 of 10 US dollars');
++  await mum.picture('silent', { also: ['small', 'tablet'] });
++  await mum.do((g) => (g as unknown as { repair(): void }).repair());
++  await mum.tap('Try again');
++  await expect(at(mum, 'buy-keeper-pass-30')).toBeVisible();
++});
++
++test('no screen that everybody can open shows a price in real money', async ({ game: mum, anotherPhone }) => {
++  test.setTimeout(150_000);
++  await mum.open();
++  await signUp(mum);
++  const kid = await anotherPhone({ age: 'kid' });
++  await pair(kid, await addKid(mum));
++  await openShelves(mum);
++  // the texts of this very store, in both languages
++  const priceTexts = (game: Game): Promise<string[]> =>
++    game.do(async (g) => {
++      const ids = g.stores.game.getState().content.offers.map(({ id }) => id);
++      return Object.values(await g.stores.payments.prices(ids)).map(({ text }) => text);
++    });
++  const real = await priceTexts(mum);
++  expect(real).toHaveLength(7);
++  for (const price of real.filter((one) => one !== real[5])) expect(await readable(mum)).toContain(price);
++
++  for (const phone of [mum, kid]) {
++    await phone.do((g) => {
++      g.parent(false);
++      g.grownUp('no');
++    });
++    for (const locale of ['en', 'es'] as const) {
++      await phone.do((g, tongue) => g.stores.device.getState().change({ locale: tongue }), locale);
++      const texts = await priceTexts(phone);
++      const open = await phone.do((g) =>
++        (
++          [
++            'shop',
++            'wardrobe',
++            'family',
++            'globe',
++            'garden',
++            'album',
++            'saga',
++            'bag',
++            'quests',
++            'settings',
++            'friends',
++            'familyStore',
++            'legal',
++          ] as const
++        ).filter((id) => g.nav.has(id)),
++      );
++      expect(open).toEqual(expect.arrayContaining(['shop', 'wardrobe', 'familyStore']));
++      for (const id of open) {
++        await phone.do((g, screen) => {
++          g.nav.reset('globe');
++          if (screen === 'legal') g.nav.push('legal', { text: 'refunds' });
++          else if (screen !== 'globe') g.nav.push(screen as 'shop');
++        }, id);
++        await phone.settled(600);
++        const words = await readable(phone);
++        for (const price of texts) expect(words, `${id} in ${locale}`).not.toContain(price);
++        expect(words, `${id} in ${locale}`).not.toMatch(MONEY);
++      }
++    }
++  }
++});
++
++test('large letters on the smallest phone', async ({ game: mum }) => {
++  test.setTimeout(120_000);
++  await mum.open({ size: 'small' });
++  await signUp(mum);
++  await addKid(mum, { name: 'Curious Kite', ageBand: 'little' });
++  await inPesos(mum);
++  for (const locale of ['en', 'es'] as const) {
++    await mum.do((g, tongue) => g.stores.device.getState().change({ locale: tongue }), locale);
++    await openStore(mum);
++    await expect(at(mum, 'store-on')).toBeVisible();
++    await largeLetters(mum);
++    await mum.picture(`large-off-${locale}`, { languages: [locale] });
++    await touch(mum, 'store-on');
++    await expect(at(mum, 'buy-keeper-pass-30')).toBeVisible();
++    await largeLetters(mum);
++    await at(mum, 'offer-keeper-pass-30').evaluate((part) => part.scrollIntoView({ block: 'center' }));
++    await mum.picture(`large-offer-${locale}`, { languages: [locale] });
++    await touch(mum, 'store-switch-off');
++    await expect(at(mum, 'store-on')).toBeVisible();
++    await mum.do((g) => g.nav.back());
++    await expect(mum.page.getByTestId('store-off')).toHaveCount(0);
++  }
++});
+diff --git a/packages/core/src/api.ts b/packages/core/src/api.ts
+index 97bfd32f0f3e5566ad448d2043dbc9e6d05b9db4..b3c083fc754c6ebb24743a5382b4e52acb46b8d2 100644
+--- a/packages/core/src/api.ts
++++ b/packages/core/src/api.ts
+@@ -485,10 +485,19 @@ export interface AtlasPack {
+   buildings: Array<{ h: number; p: number[] }>;
+   /** Public, walkable places where wells and gates may stand. */
+   spots: Array<{ x: number; y: number; k: SpotKind }>;
++  /** Here nobody waits: circles in metres around places that are not safe. Missing when there is none. */
++  quiet?: QuietCircle[];
+   attribution: string;
+   fetchedAt: number;
  }
- /** "12 h 34 min" has to fit beside its picture on the narrowest phone. */
- const NARROW = 360;
-+/** Points for letters of the normal size. Below that "Brumigos" does not fit into half a card, and every number gets a line of its own. */
-+const TWO = 250;
- function Plain({ icon, value, text }: { icon: IconName; value: string; text: string }) {
--  const narrow = useWindowDimensions().width < NARROW;
-+  const { width, fontScale } = useWindowDimensions();
-+  const narrow = width < NARROW;
-   return (
-     <View
--      style={[styles.number, narrow && styles.close]}
-+      style={[styles.number, narrow && styles.close, width / fontScale < TWO && styles.whole]}
-       accessible
-       accessibilityRole="text"
-       accessibilityLabel={`${value} ${text}`}
-@@ -201,6 +220,7 @@ const styles = StyleSheet.create({
-   numbers: { flexDirection: 'row', flexWrap: 'wrap', rowGap: SPACE.normal, columnGap: SPACE.small },
-   number: { flexBasis: '46%', flexGrow: 1, flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.small },
-   close: { gap: 6 },
-+  whole: { flexBasis: '100%', alignItems: 'center' },
-   big: { fontSize: 23, lineHeight: 28 },
-   grow: { flex: 1, minWidth: 0 },
-   quiet: { alignItems: 'center', gap: SPACE.medium, paddingVertical: SPACE.large },
-diff --git a/apps/mobile/src/features/parents/report.ts b/apps/mobile/src/features/parents/report.ts
-index f2a8e56b7b8ce9dce7b32cedc2428fd116554490..ddb8ee97c8f4222768e77d32fe8e67ef863141e4 100644
---- a/apps/mobile/src/features/parents/report.ts
-+++ b/apps/mobile/src/features/parents/report.ts
-@@ -19,6 +19,24 @@ export const daysOf = (report: FamilyReport | null, playerId: string | null): re
- export const today = (report: FamilyReport | null, playerId: string | null): ReportDay | null =>
-   daysOf(report, playerId)?.at(-1) ?? null;
  
++/** Middle and radius in metres. The middle may lie outside of the square. */
++export interface QuietCircle {
++  x: number;
++  y: number;
++  r: number;
++}
++
+ // ---------------------------------------------------------------- realtime
+ 
+ export interface PartyMember {
+diff --git a/packages/globe/src/index.ts b/packages/globe/src/index.ts
+index ca07ede4d2c38d2348fd8728a877cba411217a00..a09f107d62c4080be846235bb7d25a2eba438ee9 100644
+--- a/packages/globe/src/index.ts
++++ b/packages/globe/src/index.ts
+@@ -2,6 +2,8 @@ export { neighbours, wellsNear } from './around.ts';
+ export { buildGlobeMap, emptyGlobeMap, isDry, packsFor, walkable } from './map/build.ts';
+ export { personalPlace } from './map/personal.ts';
+ export { placesNear } from './map/places.ts';
++export type { QuietSpot } from './map/quiet.ts';
++export { quietSpot } from './map/quiet.ts';
+ export { heightAt } from './map/relief.ts';
+ export type { MapModelOptions, MapModelStep } from './models/build.ts';
+ export { buildMapModels, mapModelSteps } from './models/build.ts';
+diff --git a/packages/globe/src/map/build.ts b/packages/globe/src/map/build.ts
+index 917ba0f073f6e61fcef31deca3174fb32b1d6156..2f24dcacb801b5fa949d3cde009d12886a02fe01 100644
+--- a/packages/globe/src/map/build.ts
++++ b/packages/globe/src/map/build.ts
+@@ -57,8 +57,12 @@ export const packsFor = (globe: PlacedGlobe): string[] => {
+ 
+ export const walkable = (map: GlobeMap, pos: Vec2): boolean => groundOf(map).walkable(pos.x, pos.y);
+ 
+-/** Nothing that children run to stands closer to water than this. Creatures and wells keep the distance by themselves. */
 +/**
-+ * Which day is "today". The report says it, because the days come from other phones. Only numbers of yesterday that are still here without a
-+ * connection must not be called "today": then the clock of this phone (`here`) is right.
++ * For everything that children run to, such as the gate: a few big steps away from water, and not where a place is not safe. Creatures
++ * and wells keep away by themselves.
 + */
-+export function dayOf(report: FamilyReport | null, here: string, fresh: boolean): string {
-+  const told = report?.members[0]?.days.at(-1)?.dayKey;
-+  return told && (fresh || told > here) ? told : here;
+ export function isDry(map: GlobeMap, { x, y }: Vec2): boolean {
+-  const { water } = groundOf(map);
+-  return !water.inside(x, y) && water.borderDistance(x, y, WATER_CLEAR_M) >= WATER_CLEAR_M;
++  const ground = groundOf(map);
++  const { water } = ground;
++  return !ground.isQuiet(x, y) && !water.inside(x, y) && water.borderDistance(x, y, WATER_CLEAR_M) >= WATER_CLEAR_M;
+ }
+diff --git a/packages/globe/src/map/ground.ts b/packages/globe/src/map/ground.ts
+index cc4de459ffe3fcf138b5e73e9087dbf8224d5f4b..92f69d177895f962ad3cbfb2d745f5075c06f5c0 100644
+--- a/packages/globe/src/map/ground.ts
++++ b/packages/globe/src/map/ground.ts
+@@ -299,10 +299,16 @@ export class Ground {
+     return this.onRoad(x, y, SIDEWALK_M + 0.1, (c) => c !== 'major');
+   }
+ 
++  /** Somebody has said that this place is not safe. Nobody waits here, but people may walk through. */
++  isQuiet(x: number, y: number): boolean {
++    return this.map.quiet.some((c) => hypot(x - c.x, y - c.y) < c.r);
++  }
++
+   /** A creature or a well may stand here: walkable, not on a street, and a few big steps away from water and big roads. */
+   standable(x: number, y: number, houseMargin = 1): boolean {
+     return (
+       hypot(x, y) <= this.radiusM - 4 &&
++      !this.isQuiet(x, y) &&
+       !this.inHouse(x, y, houseMargin) &&
+       !this.water.inside(x, y) &&
+       !this.onRoad(x, y, 0.8, (c) => c === 'street') &&
+diff --git a/packages/globe/src/map/join.ts b/packages/globe/src/map/join.ts
+index d82588e0566a043b7bbb73e26a238ca33766cb6c..bb4c024cdd3ed4b971a42345a1480d1745ee0f8f 100644
+--- a/packages/globe/src/map/join.ts
++++ b/packages/globe/src/map/join.ts
+@@ -1,5 +1,5 @@
+ /** Puts region packs together: one flat plane in metres around the centre of the globe. */
+-import type { AtlasPack, RoadClass, SpotKind, Vec2 } from '@game/core';
++import type { AtlasPack, LatLng, QuietCircle, RoadClass, SpotKind, Vec2 } from '@game/core';
+ import { project } from '@game/core';
+ import type { Box } from '../geometry/lines.ts';
+ import { cutLineToBox, cutLineToDisc, exact, hypot, lengthOf } from '../geometry/lines.ts';
+@@ -13,6 +13,7 @@ export interface Joined {
+   water: number[][];
+   buildings: Array<{ h: number; p: number[] }>;
+   spots: Array<{ pos: Vec2; k: SpotKind }>;
++  quiet: QuietCircle[];
+   attribution: string;
+ }
+ 
+@@ -32,20 +33,32 @@ const mover = (globe: PlacedGlobe, origin: AtlasPack['origin']): ((p: readonly n
+   return (p) => p.map((v, i) => exact(i % 2 ? v + at.y : v * scale + at.x));
+ };
+ 
+-/** The tile of a pack in metres around the centre, or null for a pack that is not a tile. */
+-function tileBox(globe: PlacedGlobe, pack: AtlasPack): Box | null {
+-  const match = /^(\d+)\/(\d+)\/(\d+)$/.exec(pack.id);
++/** The edges of a tile in degrees and how wide it is, or null for a name that is not a tile. */
++function edgesOf(id: string): { south: number; west: number; north: number; degrees: number } | null {
++  const match = /^(\d+)\/(\d+)\/(\d+)$/.exec(id);
+   if (!match) return null;
+   const [z, x, y] = match.slice(1).map(Number) as [number, number, number];
+   const n = 2 ** z;
+   const latOf = (row: number): number => Math.atan(Math.sinh(Math.PI * (1 - (2 * row) / n))) / RAD;
+-  const west = (x / n) * 360 - 180;
+-  const south = latOf(y + 1);
++  return { south: latOf(y + 1), west: (x / n) * 360 - 180, north: latOf(y), degrees: 360 / n };
 +}
 +
-+/** Children first, then whoever holds this phone: in a family without children the first card is their own. */
-+export const inOrder = <One extends { playerId: string; role: 'adult' | 'kid' }>(
-+  members: readonly One[],
-+  own: string,
-+): One[] => {
-+  const place = ({ playerId, role }: One): number => (role === 'kid' ? 0 : playerId === own ? 1 : 2);
-+  return [...members].sort((a, b) => place(a) - place(b));
-+};
++/** Where the metres of a tile begin: its corner in the south-west. */
++export function cornerOf(id: string): LatLng | null {
++  const tile = edgesOf(id);
++  return tile && { lat: tile.south, lng: tile.west };
++}
 +
- /** The day that lies on this phone, for a guest and on the phone of a child. A new day begins with the first thing that somebody does. */
- export function ownDay(day: PlayerState['day'], dayKey: string): ReportDay {
-   const { meters, activeMs, purified, talks } = day;
-diff --git a/apps/mobile/src/features/parents/use-days.ts b/apps/mobile/src/features/parents/use-days.ts
-index 14d55a73da657504b0242a28f82ebcbcbb905d15..46c29e068900e14d093a49b6d7e9142fe1ae9f24 100644
---- a/apps/mobile/src/features/parents/use-days.ts
-+++ b/apps/mobile/src/features/parents/use-days.ts
-@@ -9,7 +9,7 @@ import { createLoaded } from '../../state/loaded.ts';
- import { useLoaded } from '../../state/use-loaded.ts';
- import type { Holder } from './doors.ts';
- import { holderOf } from './doors.ts';
--import { daysOf, ownDay, SPAN } from './report.ts';
-+import { dayOf, daysOf, inOrder, ownDay, SPAN } from './report.ts';
++/** The tile of a pack in metres around the centre, or null for a pack that is not a tile. */
++function tileBox(globe: PlacedGlobe, pack: AtlasPack): Box | null {
++  const tile = edgesOf(pack.id);
++  if (!tile) return null;
++  const { south, west, degrees } = tile;
+   const off = Math.abs(((pack.origin.lng - west + 540) % 360) - 180) + Math.abs(pack.origin.lat - south);
+   if (off > 0.01) return null;
+   const a = project(globe.center, { lat: south, lng: west });
+-  const width = (360 / n) * project({ lat: globe.center.lat, lng: 0 }, { lat: globe.center.lat, lng: 1 }).x;
+-  const north = project(globe.center, { lat: latOf(y), lng: west }).y;
++  const width = degrees * project({ lat: globe.center.lat, lng: 0 }, { lat: globe.center.lat, lng: 1 }).x;
++  const north = project(globe.center, { lat: tile.north, lng: west }).y;
+   return { x0: exact(a.x), y0: exact(a.y), x1: exact(a.x + width), y1: exact(north) };
+ }
  
- const report = createLoaded<FamilyReport | null>(null, () =>
-   // the server tells these numbers to grown-ups only: the phone of a child does not ask
-@@ -21,12 +21,12 @@ const report = createLoaded<FamilyReport | null>(null, () =>
- export type Person = Pick<MemberInfo, 'playerId' | 'nickname' | 'avatar' | 'role'>;
- export interface Family {
-   holder: Holder;
--  /** Children first, then the grown-ups. A guest and the phone of a child know only themselves. */
-+  /** Children first, then whoever holds this phone, then the others. A guest and the phone of a child know only themselves. */
-   people: readonly Person[];
-   report: FamilyReport | null;
-   state: 'loading' | 'ready' | 'problem';
-   again(): void;
--  /** Today here, for the words "today" and "yesterday" and for the question of tonight. Numbers never use it as long as there is a report. */
-+  /** Today, for the words "today" and "yesterday" and for the question of tonight. */
-   now: string;
-   /** Oldest first. null = the numbers are not there yet. */
-   daysOf(playerId: string): readonly ReportDay[] | null;
-@@ -43,10 +43,10 @@ export function useFamily(): Family {
-   const people = useMemo((): readonly Person[] => {
-     const self: Person = { playerId: id, ...profile, role: role ?? 'adult' };
-     if (holder !== 'grownUp' || !members?.length) return [self];
--    return [...members].sort((a, b) => Number(a.role === 'adult') - Number(b.role === 'adult'));
-+    return inOrder(members, id);
-   }, [holder, members, id, profile, role]);
+@@ -160,6 +173,7 @@ export function joinPacks(globe: PlacedGlobe, packs: readonly AtlasPack[]): Join
+   const parks: number[][] = [];
+   const water: number[][] = [];
+   const spots: Joined['spots'] = [];
++  const quiet: QuietCircle[] = [];
+   packs.forEach((pack, k) => {
+     const move = mover(globe, pack.origin);
+     const box = several ? boxes[k] : null;
+@@ -177,6 +191,13 @@ export function joinPacks(globe: PlacedGlobe, packs: readonly AtlasPack[]): Join
+       if (!spots.some((o) => o.k === s.k && hypot(o.pos.x - x, o.pos.y - y) < SEAM_M))
+         spots.push({ pos: { x, y }, k: s.k });
+     }
++    for (const { x: east, y: north, r } of pack.quiet ?? []) {
++      if (![east, north, r].every(Number.isFinite)) continue;
++      const [x, y] = move([east, north]) as [number, number];
++      // a circle at a seam is in both squares
++      const known = quiet.some((o) => o.r >= r && hypot(o.x - x, o.y - y) < SEAM_M);
++      if (!known && hypot(x, y) < radiusM + r) quiet.push({ x, y, r });
++    }
+   });
+   if (several) roads = stitch(roads, boxes);
+   const unite = { radiusM, closeM: SEAM_M, minAreaM2: 40 };
+@@ -190,6 +211,7 @@ export function joinPacks(globe: PlacedGlobe, packs: readonly AtlasPack[]): Join
+     water: uniteRings(water, { ...unite, stepM: WATER_STEP_M }),
+     buildings: joinBuildings(globe, packs, boxes),
+     spots,
++    quiet,
+     attribution: [...new Set(packs.map((p) => p.attribution).filter(Boolean))].join(' · '),
+   };
+ }
+diff --git a/packages/globe/src/map/meadow.ts b/packages/globe/src/map/meadow.ts
+index 5a2692e3bf7af723d76f315695355180ebc2fa34..4c9c5d1602217284e73aa3d191a143feadb89959 100644
+--- a/packages/globe/src/map/meadow.ts
++++ b/packages/globe/src/map/meadow.ts
+@@ -125,5 +125,5 @@ export function inventMeadow(globe: PlacedGlobe): Joined {
+         ),
+       );
+   });
+-  return { roads, parks, water, buildings: [], spots: [], attribution: '' };
++  return { roads, parks, water, buildings: [], spots: [], quiet: [], attribution: '' };
+ }
+diff --git a/packages/globe/src/map/quiet.ts b/packages/globe/src/map/quiet.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..9b4122af267f1313fdd6e6b1c5f633d3393a3768
+--- /dev/null
++++ b/packages/globe/src/map/quiet.ts
+@@ -0,0 +1,19 @@
++/** "Not here": what a grown-up has touched on the own phone, as a circle that stays where it is when the globe is moved. */
++import type { AtlasPack, QuietCircle, Vec2 } from '@game/core';
++import { atlasPacks, project, unproject } from '@game/core';
++import { settle } from '../placement.ts';
++import type { PlacedGlobe } from '../types.ts';
++import { cornerOf } from './join.ts';
++
++export interface QuietSpot extends QuietCircle {
++  /** The square in whose metres the circle is written down, '12/x/y'. */
++  id: AtlasPack['id'];
++}
++
++/** `pos` in metres from the middle of the globe. The answer tells where a family walks: it never leaves the phone. */
++export function quietSpot(globe: PlacedGlobe, pos: Vec2, radiusM: number): QuietSpot {
++  const place = unproject(settle(globe).center, pos);
++  const id = atlasPacks(place, 0)[0]!;
++  const { x, y } = project(cornerOf(id)!, place);
++  return { id, x: Math.round(x), y: Math.round(y), r: radiusM };
++}
+diff --git a/packages/globe/src/types.ts b/packages/globe/src/types.ts
+index 40b8a404a1d3574981b992cc58395de411c91bd8..4556b61e1ba497620895c5caa12b89583ddbd449 100644
+--- a/packages/globe/src/types.ts
++++ b/packages/globe/src/types.ts
+@@ -1,5 +1,5 @@
+ /** Public shapes of the package. Positions are metres from the centre of the globe: +x east, +y north. */
+-import type { LatLng, PersonalSpawn, Ring, RoadClass, SpotKind, Vec2, WildSpawn } from '@game/core';
++import type { LatLng, PersonalSpawn, QuietCircle, Ring, RoadClass, SpotKind, Vec2, WildSpawn } from '@game/core';
+ import type { GlbDocument } from '@game/glb';
  
--  const now = value?.members[0]?.days.at(-1)?.dayKey ?? dayKey({ now: services.clock.now(), tz: services.clock.tz() });
-+  const now = dayOf(value, dayKey({ now: services.clock.now(), tz: services.clock.tz() }), state === 'ready');
-   return {
-     holder,
-     people,
+ /** Where the grown-up placed the globe. Stays on the family's phones: never send, log or store it anywhere else. */
+@@ -32,6 +32,8 @@ export interface GlobeMap {
+   parks: number[][];
+   water: number[][];
+   buildings: Array<{ h: number; p: number[] }>;
++  /** Here nobody waits: a nest, a building site, a bank that has broken away. People walk there as before. */
++  quiet: QuietCircle[];
+   places: Place[];
+ }
+ 

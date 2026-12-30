@@ -122,16 +122,13 @@ function Friend({ creature, species }: { creature: Creature; species: Species })
     toast({ text, icon, key: 'creature' });
   }
 
-  function feed(item: ItemDef, from?: Spot): void {
+  function feed(item: ItemDef, from?: Spot): boolean {
     const at = mouth();
     const allHearts = heartsOf(creature.love) >= 5;
     const result = run({ type: 'creature.feed', uid, item: item.id });
     if (!result.ok) {
-      if (at) carry.eat(item, at, from);
-      return refuse(
-        result.error === 'dailyCap' ? t('creature.treats.full') : t(`common.error.${result.error}`),
-        'treats',
-      );
+      refuse(result.error === 'dailyCap' ? t('creature.treats.full') : t(`common.error.${result.error}`), 'treats');
+      return false;
     }
     if (at) carry.eat(item, at, from);
     later(() => cheer(result.events), calm ? 0 : FLIGHT_MS);
@@ -142,6 +139,7 @@ function Friend({ creature, species }: { creature: Creature; species: Species })
     AccessibilityInfo.announceForAccessibility(
       have >= TREATS_A_DAY ? t('creature.treats.full') : t('creature.treats.eaten', { have, need: TREATS_A_DAY }),
     );
+    return true;
   }
   function grow(): void {
     const result = run({ type: 'creature.level', uid });

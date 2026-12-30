@@ -77,14 +77,14 @@ export function NewsCard({ news }: { news: News }) {
   );
 }
 
-/** Offline or refused. Everything that is known stays where it is. */
-export function NoNumbers({ again }: { again(): void }) {
+/** Offline or refused. Everything that is known stays where it is. old = there are numbers on this page, from before. */
+export function NoNumbers({ again, old }: { again(): void; old: boolean }) {
   const t = useText();
   return (
     <Card style={styles.none} testID="no-numbers">
       <View style={styles.why}>
         <Icon name="sign-offline" size={30} color={colours.navy} />
-        <Words style={styles.words}>{t('parents.later')}</Words>
+        <Words style={styles.words}>{t(old ? 'parents.older' : 'parents.later')}</Words>
       </View>
       <Button label={t('common.button.tryAgain')} icon="sign-again" kind="secondary" onPress={again} />
     </Card>

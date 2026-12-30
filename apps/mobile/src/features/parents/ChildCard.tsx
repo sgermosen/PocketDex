@@ -6,8 +6,8 @@ import type { Person } from './use-days.ts';
 
 export interface ChildCardProps {
   person: Person;
-  /** null = not known (yet). */
-  days: readonly ReportDay[] | null;
+  /** Today. null = not known (yet). */
+  day: ReportDay | null;
   loading: boolean;
   question: string | null;
   /** To the report of this child. */
@@ -15,10 +15,9 @@ export interface ChildCardProps {
 }
 
 /** One child on one card: the face, the day in one line, and something to ask before the light goes out. */
-export function ChildCard({ person, days, loading, question, onPress }: ChildCardProps) {
+export function ChildCard({ person, day, loading, question, onPress }: ChildCardProps) {
   const t = useText();
   const name = t.nickname(person.nickname);
-  const day = days?.at(-1);
   const numbers = day ? todayText(t, day) : loading ? t('common.network.loading') : null;
   const talks = day && day.talks > 0 ? t('parents.talks', { count: day.talks }) : null;
   const said = [name, numbers, talks, question && t('parents.tonightIs', { question })].filter(Boolean).join('. ');

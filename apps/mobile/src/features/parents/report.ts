@@ -19,6 +19,24 @@ export const daysOf = (report: FamilyReport | null, playerId: string | null): re
 export const today = (report: FamilyReport | null, playerId: string | null): ReportDay | null =>
   daysOf(report, playerId)?.at(-1) ?? null;
 
+/**
+ * Which day is "today". The report says it, because the days come from other phones. Only numbers of yesterday that are still here without a
+ * connection must not be called "today": then the clock of this phone (`here`) is right.
+ */
+export function dayOf(report: FamilyReport | null, here: string, fresh: boolean): string {
+  const told = report?.members[0]?.days.at(-1)?.dayKey;
+  return told && (fresh || told > here) ? told : here;
+}
+
+/** Children first, then whoever holds this phone: in a family without children the first card is their own. */
+export const inOrder = <One extends { playerId: string; role: 'adult' | 'kid' }>(
+  members: readonly One[],
+  own: string,
+): One[] => {
+  const place = ({ playerId, role }: One): number => (role === 'kid' ? 0 : playerId === own ? 1 : 2);
+  return [...members].sort((a, b) => place(a) - place(b));
+};
+
 /** The day that lies on this phone, for a guest and on the phone of a child. A new day begins with the first thing that somebody does. */
 export function ownDay(day: PlayerState['day'], dayKey: string): ReportDay {
   const { meters, activeMs, purified, talks } = day;

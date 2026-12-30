@@ -17,20 +17,20 @@ const LINE = 3;
 const ARROW = 10;
 
 export interface BarsProps {
-  /** Oldest first, the last one is today. */
+  /** Oldest first. The last one is today, or an older day while there is no connection. */
   days: readonly ReportDay[];
+  now: string;
   measure: Measure;
 }
 
 /** One bar for each day, and one line in words about the day below the finger. No scale, no goal, no average: a picture of days, not a race. */
-export function Bars({ days, measure }: BarsProps) {
+export function Bars({ days, now, measure }: BarsProps) {
   const t = useText();
   const { accent, calm } = useTheme();
   const [width, setWidth] = useState(0);
   const last = days.length - 1;
-  const now = days[last]!.dayKey;
   // by its name, not by its place: with 30 days instead of 7 the same day stays chosen
-  const [day, setDay] = useState(now);
+  const [day, setDay] = useState(days[last]!.dayKey);
   const found = days.findIndex((one) => one.dayKey === day);
   const chosen = found < 0 ? last : found;
 
@@ -46,6 +46,10 @@ export function Bars({ days, measure }: BarsProps) {
   }, [shape, calm, grown]);
   const grows = useAnimatedStyle(() => ({ transform: [{ scaleY: grown.value }] }));
 
+  const said = days.map((one) => dayText(t, one));
+  const name = dayName(t, days[chosen]!.dayKey, now);
+  const longest = said.reduce((a, b) => (b.length > a.length ? b : a));
+
   const part = width / days.length;
   const thick = Math.min(28, part * 0.68);
   const everyDay = days.length <= 7;
@@ -60,14 +64,27 @@ export function Bars({ days, measure }: BarsProps) {
 
   return (
     <View style={styles.all}>
-      {/* two lines on every day, so that nothing below jumps under the finger */}
-      <View testID="day-line" accessible accessibilityRole="text" accessibilityLiveRegion="polite">
+      {/* as high as the longest day needs, so that the bars stay where they are while a finger slides over them */}
+      <View
+        testID="day-line"
+        accessible
+        accessibilityRole="text"
+        accessibilityLabel={t('parents.report.day', { day: name, numbers: said[chosen]! })}
+        accessibilityLiveRegion="polite"
+      >
         <Words kind="label" align="center" color="soft" lines={1}>
-          {dayName(t, days[chosen]!.dayKey, now)}
+          {name}
         </Words>
-        <Words kind="strong" align="center">
-          {dayText(t, days[chosen]!)}
-        </Words>
+        <View>
+          <Words kind="strong" align="center" style={styles.room} aria-hidden>
+            {longest}
+          </Words>
+          <View style={styles.said}>
+            <Words kind="strong" align="center">
+              {said[chosen]}
+            </Words>
+          </View>
+        </View>
       </View>
       {/* one place to touch for all days: thirty of them are too thin for a thumb, but a finger can slide over them */}
       <View
@@ -104,7 +121,7 @@ export function Bars({ days, measure }: BarsProps) {
                         fill={
                           share === 0
                             ? colours.paperEdge
-                            : i === last
+                            : days[i]!.dayKey === now
                               ? accent.face
                               : mix(accent.face, colours.paperLight, 0.45)
                         }
@@ -146,7 +163,7 @@ export function Bars({ days, measure }: BarsProps) {
                 {t.date(days[0]!.dayKey, 'short')}
               </Words>
               <Words kind="label" color="soft">
-                {t.date(now, 'short')}
+                {t.date(days[last]!.dayKey, 'short')}
               </Words>
             </>
           )}
@@ -158,6 +175,8 @@ export function Bars({ days, measure }: BarsProps) {
 
 const styles = StyleSheet.create({
   all: { gap: SPACE.medium },
+  room: { opacity: 0 },
+  said: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, justifyContent: 'center' },
   touch: { alignSelf: 'stretch' },
   window: { height: HIGH + ARROW },
   bars: { height: HIGH, transformOrigin: 'bottom' },
