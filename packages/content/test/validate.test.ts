@@ -1,4 +1,4 @@
-import type { RawContent } from '@game/core';
+import type { ItemEffect, RawContent } from '@game/core';
 import { ELEMENTS } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import { rawContent, rawContentIn, translations, validateContent } from '../src/index.ts';
@@ -249,6 +249,18 @@ describe('the shop stays kind', () => {
   ];
   it.each(mistakes)('%s', (_, breakIt, message) => {
     expect(problemsAfter(breakIt).join('\n')).toContain(message);
+  });
+
+  it('and asks what a thing does, not what it calls itself', () => {
+    const soldAsATreat = (effect: ItemEffect['type']) =>
+      problemsAfter((raw) => {
+        const thing = first(raw.items, (i) => i.effect.type === effect);
+        thing.kind = 'treat';
+        Object.assign(realPrice(raw), { grants: [{ type: 'item', id: thing.id, qty: 1 }] });
+      }).join('\n');
+    expect(soldAsATreat('seed')).toContain('random content is never sold');
+    expect(soldAsATreat('ride')).toContain('must be marked as shortcut');
+    expect(soldAsATreat('gate')).toContain('money never replaces a walk');
   });
 });
 

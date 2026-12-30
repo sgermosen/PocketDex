@@ -98,6 +98,10 @@
   font-size: 34px;
 }
 
+.steer .small {
+  text-wrap: pretty;
+}
+
 .steer-bar {
   position: relative;
   display: block;
@@ -198,6 +202,10 @@
 .together > .muted {
   margin-top: auto;
   font-size: 13.5px;
+}
+
+.together > .too-few + .muted {
+  margin-top: 14px;
 }
 
 .side-by-side {

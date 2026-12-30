@@ -23,7 +23,8 @@ const wild = (key: string, x: number, more: Partial<Neighbour> = {}): Neighbour 
 const own = (key: string, x: number, more: Partial<PersonalSpawn> = {}): Neighbour =>
   wild(key, x, { from: { kind: 'personal', id: key }, spawn: more as PersonalSpawn });
 /** Came by Cloud Ride or Memory Lantern. */
-const visitor = (key: string, x: number): Neighbour => own(key, x, { kind: 'called', atHome: true });
+const visitor = (key: string, x: number, bornAt = 1): Neighbour =>
+  own(key, x, { kind: 'called', atHome: true, bornAt });
 const well = (key: string, x: number, more: Partial<WellPlace> = {}): WellPlace =>
   ({ key, pos: { x, y: 0 }, at: { kind: 'map', slot: 1 }, ...more }) as WellPlace;
 const around = (near: Neighbour[], wells: WellPlace[] = [], chosen: string | null = null) =>
@@ -61,6 +62,16 @@ describe('who is close', () => {
     // nobody has to say hello: a few steps further on the others have their turn
     expect(around([wild('a', 5), visitor('mine', 46)]).creature?.item.key).toBe('a');
     expect(around([visitor('mine', 46)]).creature).toMatchObject({ item: { key: 'mine' }, reach: true });
+  });
+
+  it('of two visitors the one who came last is the one whom a child has just chosen', () => {
+    const [brothers, mine] = [visitor('of my brother', 12, 1), visitor('mine', 28, 2)];
+    expect(around([brothers, mine]).creature?.item.key).toBe('mine');
+    expect(around([visitor('mine', 12, 2), visitor('of my brother', 28, 1)]).creature?.item.key).toBe('mine');
+    // greeted, or left behind: then it is the turn of the other one
+    expect(around([brothers]).creature?.item.key).toBe('of my brother');
+    expect(around([brothers, visitor('mine', 46, 2)]).creature?.item.key).toBe('of my brother');
+    expect(around([brothers, mine], [], 'of my brother').creature?.item.key).toBe('of my brother');
   });
 
   it('talks about what can be done now, then about friends, then about water', () => {

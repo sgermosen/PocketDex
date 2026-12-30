@@ -44,7 +44,7 @@ export const t = {
   asTwo: 'Set out as two',
   asTwoText: 'Outings that began with two thumbs, a big one and a small one.',
   campfire: 'Ended at the campfire',
-  campfireText: (hours: number): string => `The others ended by themselves, ${hours} hours after the last step.`,
+  campfireText: (hours: number): string => `The others ended by themselves, ${hours}\u00a0hours after the last step.`,
   pace: 'Metres per screen minute',
   paceText: 'The way for each minute with the game in front. The phone belongs in the pocket, so more is better.',
   weekSix: 'Week 6 against week 2',

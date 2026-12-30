@@ -34,11 +34,18 @@ function best<T extends { key: string; pos: Vec2 }>(
 }
 
 /**
- * Called with a Cloud Ride or a Memory Lantern: a child who greets whoever stands closer has missed its own visitor.
+ * Called with a Cloud Ride or a Memory Lantern: a child who greets whoever stands closer has missed its own visitor. Of two of them
+ * the one who came last is the one whom a child has just chosen, wherever the other one stands.
  * When the family walks on without a hello, the others have their turn until it has come along.
  */
-const isVisitor = ({ spawn, pos }: Neighbour, keeper: Vec2): boolean =>
-  'atHome' in spawn && spawn.atHome === true && distance(pos, keeper) <= interactM;
+function visitorOf(near: readonly Neighbour[], keeper: Vec2): string | null {
+  let last: { key: string; bornAt: number } | null = null;
+  for (const { key, spawn, pos } of near) {
+    if (!('atHome' in spawn) || !spawn.atHome || distance(pos, keeper) > interactM) continue;
+    if (!last || spawn.bornAt > last.bornAt) last = { key, bornAt: spawn.bornAt };
+  }
+  return last?.key ?? null;
+}
 
 export function aroundOf(
   { near, wells, pos }: { near: readonly Neighbour[]; wells: readonly WellPlace[]; pos: Vec2 },
@@ -46,9 +53,9 @@ export function aroundOf(
 ): Around {
   // a heap of snow is a surprise: nobody talks about it before it is open
   const seen = near.filter(({ hidden }) => !hidden);
-  const wanted = seen.find(({ key }) => key === chosen) ?? seen.find((one) => isVisitor(one, pos));
+  const wanted = seen.some(({ key }) => key === chosen) ? chosen : visitorOf(seen, pos);
   return {
-    creature: best(seen, pos, wanted?.key ?? null, ({ from }) => from.kind === 'personal'),
+    creature: best(seen, pos, wanted, ({ from }) => from.kind === 'personal'),
     well: best(wells, pos, chosen, ({ at }) => at.kind === 'walkby'),
   };
 }

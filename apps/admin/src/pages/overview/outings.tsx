@@ -2,20 +2,13 @@
 import { DayChartCard } from '../../charts/chart-card.tsx';
 import type { Series } from '../../charts/day-chart.tsx';
 import { number, short } from '../../lib/format.ts';
+import { Card } from '../../ui/card.tsx';
 import type { Day, Period, Reading } from './numbers.ts';
 import { average, columnsOf } from './numbers.ts';
 import { t } from './texts.ts';
 
 const WANTED = 'var(--chart-1)';
 const QUIET = 'var(--chart-quiet)';
-
-type Kind = 'campfires' | 'outingsTogether';
-const withoutThose =
-  (kind: Kind): Reading =>
-  (day: Day) => {
-    const wanted = day[kind];
-    return day.ended === null || wanted === null ? null : day.ended - wanted;
-  };
 
 export const OutingCards = ({ period }: { period: Period }) => (
   <>
@@ -35,21 +28,21 @@ function Outings({
 }: {
   period: Period;
   title: string;
-  kind: Kind;
+  kind: 'campfires' | 'outingsTogether';
   wanted: string;
   others: string;
 }) {
-  const below = columnsOf(days, (day) => day[kind], t.weekOf);
-  const above = columnsOf(days, withoutThose(kind), t.weekOf);
-  const [some, all] = [average(days, (day) => day[kind]), average(days, (day) => day.ended)];
+  const read: Reading = (day) => day[kind];
+  const readOthers = ({ ended, [kind]: some }: Day) => (ended === null || some === null ? null : ended - some);
+  const [some, all] = [average(days, read), average(days, (day) => day.ended)];
   return (
-    <Guarded
+    <GuardedCard
       title={title}
-      days={below}
-      figure={some !== null && all !== null && [number(some), t.ofEach(number(all))]}
-      series={[
-        { label: wanted, color: WANTED, values: below.values },
-        { label: others, color: QUIET, values: above.values },
+      days={days}
+      figure={some === null || all === null ? null : [number(some), t.ofEach(number(all))]}
+      parts={[
+        { label: wanted, color: WANTED, read },
+        { label: others, color: QUIET, read: readOthers },
       ]}
     />
   );
@@ -57,53 +50,57 @@ function Outings({
 
 /** Without an arrow, because more of them are nothing to be glad about. */
 function Minutes({ period: { days } }: { period: Period }) {
-  const minutes = columnsOf(days, (day) => day.screenMinutes, t.weekOf);
-  const each = average(days, (day) => day.screenMinutes);
+  const read: Reading = (day) => day.screenMinutes;
+  const each = average(days, read);
   return (
-    <Guarded
+    <GuardedCard
       title={t.minutesTitle}
       text={t.minutesText}
-      days={minutes}
-      figure={each !== null && [number(each), t.each]}
-      series={[{ label: '', color: QUIET, values: minutes.values }]}
+      days={days}
+      figure={each === null ? null : [number(each), t.each]}
+      parts={[{ label: '', color: QUIET, read }]}
     />
   );
 }
 
 /** A day on which only a few families were out stays empty: the server does not say what they did. */
-function Guarded({
+function GuardedCard({
   title,
   text,
   days,
   figure,
-  series,
+  parts,
 }: {
   title: string;
   text?: string;
-  days: ReturnType<typeof columnsOf>;
-  figure: false | readonly [value: string, what: string];
-  series: readonly Series[];
+  days: readonly Day[];
+  figure: readonly [value: string, what: string] | null;
+  parts: ReadonlyArray<Omit<Series, 'values'> & { read: Reading }>;
 }) {
-  const texts = [text, days.values.includes(null) && t.fewDays].filter(Boolean).join(' ');
+  if (!figure)
+    return (
+      <Card title={title}>
+        <p className="too-few">{t.tooFew}</p>
+      </Card>
+    );
+  const columns = parts.map(({ read, ...part }) => ({ ...part, ...columnsOf(days, read, t.weekOf) }));
+  const [{ places, weekly }] = columns as [(typeof columns)[number]];
+  const hasGaps = columns.some(({ values }) => values.includes(null));
   return (
     <DayChartCard
       title={title}
+      text={[text, hasGaps && t.fewDays].filter(Boolean).join(' ')}
       label={title}
-      {...(texts ? { text: texts } : {})}
       kind="columns"
       height={168}
-      firstColumn={days.weekly ? t.week : t.day}
+      firstColumn={weekly ? t.week : t.day}
       figure={
-        figure ? (
-          <>
-            {figure[0]} <small>{figure[1]}</small>
-          </>
-        ) : (
-          t.tooFew
-        )
+        <>
+          {figure[0]} <small>{figure[1]}</small>
+        </>
       }
-      places={days.places}
-      series={series}
+      places={places}
+      series={columns}
       format={number}
       formatAxis={short}
       empty={t.fewThatDay}

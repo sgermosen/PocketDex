@@ -58,7 +58,7 @@ export default function OverviewPage() {
 
 const WaitingGrid = () => (
   <div className="grid">
-    <Skeleton height={250} />
+    <Skeleton height={276} />
     <div className="grid tiles">
       {[1, 2, 3, 4].map((i) => (
         <Skeleton key={i} height={132} />

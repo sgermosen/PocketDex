@@ -2,7 +2,7 @@
  * Checks authored data: links, numbers, lengths, words and fairness rules. Used by `npm run content:check`, by the
  * tests and by the admin console before a live change is saved.
  */
-import type { Grant, Objective, RawContent, Species } from '@game/core';
+import type { Grant, ItemEffect, Objective, RawContent, Species } from '@game/core';
 import { CHARACTERS, charmEffect, ELEMENTS, GROUND_PATTERNS, matchesPurify, MOODS, RARITIES, SEALS, TRICKS } from '@game/core';
 import { FORBIDDEN_WORDS, forbiddenWord, heardInName, WHY_NOT } from './words.ts';
 
@@ -267,11 +267,13 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
     if (real && o.eventId) error(at, 'is sold for money and ends with a festival: nothing in the family store may run out');
     if (o.eventId && !events.has(o.eventId)) error(at, `is only sold during an unknown festival "${o.eventId}"`);
     if (real && o.grants.some((g) => g.type === 'buttons' || g.type === 'thread' || g.type === 'light' || g.type === 'xp')) error(at, 'sells progress for money');
-    if (real && o.grants.some((g) => g.type === 'item' && items.get(g.id)?.kind === 'seed')) error(at, 'sells a mystery seed: random content is never sold');
+    // what a thing does counts, whatever it calls itself
+    const sells = (what: ItemEffect['type']): boolean => real && o.grants.some((g) => g.type === 'item' && items.get(g.id)?.effect.type === what);
+    if (sells('seed')) error(at, 'sells a mystery seed: random content is never sold');
     if (o.shortcut && !o.dailyCap) error(at, 'replaces walking and therefore needs a dailyCap');
-    if (real && !o.shortcut && o.grants.some((g) => g.type === 'item' && items.get(g.id)?.kind === 'ride')) error(at, 'must be marked as shortcut');
+    if (sells('ride') && !o.shortcut) error(at, 'must be marked as shortcut');
     // a ride replaces the rain. The game does not know the weather, so a key would replace the walk on a dry day as well
-    if (real && o.grants.some((g) => g.type === 'item' && items.get(g.id)?.kind === 'gate')) error(at, 'sells a key, which opens a gate on a dry day as well: money never replaces a walk');
+    if (sells('gate')) error(at, 'sells a key, which opens a gate on a dry day as well: money never replaces a walk');
   }
   for (const q of [...raw.quests, ...raw.events.flatMap((e) => e.quests)]) {
     const at = `quest ${q.id}`;
