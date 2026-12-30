@@ -20,6 +20,7 @@ import type {
   AttestDeviceResponse,
   AuditRow,
   ChallengeResponse,
+  ChangeKidRequest,
   ConfirmOrderRequest,
   CreateKidRequest,
   CreateOrderRequest,
@@ -127,6 +128,8 @@ export interface ApiRoutes {
   'DELETE /v1/sessions/:id': { reply: Ok };
   'PATCH /v1/family': { body: { name: string }; reply: FamilyInfo };
   'POST /v1/family/kids': { body: CreateKidRequest; reply: MemberInfo };
+  /** A grown-up corrects the name, the figure or the age group of a child. */
+  'PATCH /v1/family/players/:id': { body: ChangeKidRequest; reply: MemberInfo };
   'DELETE /v1/family/players/:id': { body: { password: string }; reply: Ok };
   /** For a child's phone. */
   'POST /v1/family/players/:id/pair-code': { reply: PairCode };

@@ -235,8 +235,14 @@ export class Players {
     return result;
   }
 
-  /** A command of the server itself: gift, trade, purchase, refund. The caller knows who asks. Throws when the rules say no. */
-  give(row: PlayerRow, cmd: SystemCommand | Extract<Command, { type: 'safety.update' }>): GameEvent[] {
+  /**
+   * A command of the server itself: gift, trade, purchase, refund, and what a grown-up decides for a child. The caller knows who asks.
+   * Throws when the rules say no.
+   */
+  give(
+    row: PlayerRow,
+    cmd: SystemCommand | Extract<Command, { type: 'safety.update' | 'profile.update' }>,
+  ): GameEvent[] {
     const result = this.apply(row, cmd, { parent: true, confirmed: true });
     if (!result.ok) throw refuseGame(result.error, result.message);
     return result.events;

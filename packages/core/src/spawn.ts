@@ -168,9 +168,8 @@ export function rollCreature(
   const shareOf = (rarity: Rarity): number =>
     rows.reduce((sum, r) => sum + (r.species.rarity === rarity ? r.share : 0), 0);
   const rarity = dice('rarity').choose(RARITIES, String, shareOf);
-  const equals = rows.filter((r) => r.species.rarity === rarity);
   const { species } = dice('species').choose(
-    equals,
+    rows.filter((r) => r.species.rarity === rarity),
     (r) => r.species.id,
     (r) => r.share,
   );
@@ -239,14 +238,14 @@ export function rideGuests(content: GameContent, state: PlayerState, clock: Cloc
   const rows = chancesNow(content, { ...state, echoes: undefined }, clockOfDay(day), ring).filter(
     (r) => !isLegend(r.species) && r.species.stage === 1,
   );
-  return new Rng(hash32(state.id, 'ride', day, state.realm))
-    .order(
-      rows,
-      (r) => r.species.id,
-      (r) => r.share,
-    )
+  const queue = new Rng(hash32(state.id, 'ride', day, state.realm)).order(
+    rows,
+    (r) => r.species.id,
+    (r) => r.share,
+  );
+  // a festival can invite somebody who lives in this globe anyway
+  return [...new Set(queue.map((r) => r.species.id))]
     .slice(0, places + shortcutsPerDay)
-    .map((r) => r.species.id)
     .filter((id) => !state.day.uses[`guest:${id}`])
     .slice(0, places);
 }

@@ -243,6 +243,24 @@ describe('the carnival', () => {
 });
 
 describe('Cloud Ride guests', () => {
+  it('are never the same one twice, also when a festival invites somebody from this globe', () => {
+    const window = { start: '10-01', end: '10-31' };
+    const party: EventDef = {
+      ...toyRaw.events[1]!,
+      id: 'party',
+      window,
+      species: ['kite'],
+      spawnShare: 0.9,
+      quests: [],
+    };
+    const p = new Play({ content: toyWith({ events: [party] }) });
+    for (let i = 0; i < 14; i++) {
+      p.toNextDay().tick();
+      const guests = rideGuests(p.content, p.state, p, 2);
+      expect(new Set(guests).size).toBe(BALANCE.limits.rideGuests);
+    }
+  });
+
   it('are three, known before, the same all day, never a legend', () => {
     const p = new Play();
     p.tick();
