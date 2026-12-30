@@ -68,6 +68,26 @@ describe('an order', () => {
     expect(await stranger.ok('GET /v1/shop/orders')).toEqual([]);
   });
 
+  it('is not made any more by somebody who is paused in this very moment', async () => {
+    const parent = await buyer(world);
+    const kid = await world.kid(parent);
+    let answer!: Awaited<ReturnType<typeof order>>;
+    await duringChange(
+      world.db,
+      [
+        `WITH held AS (SELECT p.id FROM families f JOIN players p ON p.family_id = f.id WHERE p.id = $1 FOR NO KEY UPDATE OF f)
+         UPDATE players SET suspended = TRUE, paused_at = 1, paused_why = 'contact' WHERE id IN (SELECT id FROM held)`,
+        [parent.id],
+      ],
+      async () => {
+        // for the child, who is not paused: nothing else would stop it
+        answer = await order(parent, outfit(world).id, kid.id);
+      },
+    );
+    expect(answer).toMatchObject({ status: 403, error: 'suspended' });
+    expect(await world.db.query('SELECT id FROM orders WHERE player_id = $1', [kid.id])).toEqual([]);
+  });
+
   it('is only possible for things that are on sale for money right now', async () => {
     const parent = await buyer(world);
     const { live } = world.services;

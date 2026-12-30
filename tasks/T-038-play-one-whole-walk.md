@@ -75,6 +75,7 @@ Small things that nobody owns, from 2026-12-30-a. Look at each of them in the ru
 - On small phones the round button of the quest board lies on top of a creature that stands at the right edge of the globe
 - *"... moves into your garden"* (`ui/shell/Toasts.tsx`) covers the bookmarks of the album for a few seconds, if somebody opens it right after a friend has come along
 - The tab *Friends* was cut on the smallest phone in English. T-046 made the letters of tabs shrink (`ui/text/shrink.ts`): see whether every row of tabs uses it
+- In the game *statue* the clock of the phone is white on the pale Mist, so nobody can read it (`game-statue`, real Android app, 14:40 UTC on 30 December). `SystemBar` in `App.tsx` asks how light the picture of the engine is, and this Mist is painted by the game (`games/toys/Statue.tsx`) and covers everything. The game could say so as long as the Mist is thick, beside `settle` in `stage/look/upper-edge.ts`
 
 ## Where it stands
 **Not begun yet** (30 December, 05:15 UTC): it waits for the last fresh eyes on T-030, T-033, T-034, T-036 and T-028, because two people must not change these screens at the same time.

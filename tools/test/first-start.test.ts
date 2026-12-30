@@ -1,5 +1,6 @@
 /** The first start of production, and every new version after it, with stand-ins for Docker: what do setup.sh and deploy.sh tell the owner? */
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
 import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,10 +12,17 @@ const example = readFileSync(join(source, 'production.env.example'), 'utf8');
 const PUBLISHED = 'ghcr.io/owner/repo/server:1.2.0';
 let folder: string;
 
-/** Writes down what it was asked. ONLINE: the registry gives the image. LOCAL: this machine has one of that name already. FULL: its disk is full. */
+/**
+ * Writes down what it was asked. ONLINE: the registry gives the image. LOCAL: this machine has one of that name already.
+ * FULL: its disk is full. SICK: this server does not become healthy. ENDS: the signal that everybody gets while the first
+ * server starts, HUP when the connection breaks, INT for Ctrl+C.
+ */
 const docker = `echo "$*" >>"$CALLS"
 case "$*" in
-  *--services*) echo server-1 ;;
+  *--services*) printf 'server-1\\nserver-2\\n' ;;
+  *--force-recreate*)
+    [ -z "$ENDS" ] || case "$*" in *server-1) kill -s "$ENDS" 0 ;; esac
+    case "$*" in *"$SICK") grep -q "server:1.2.0" infra/production.env production.env 2>/dev/null && exit 1 ;; esac ;;
   *'backup run') [ "$FULL" != yes ] ;;
   pull*) [ "$ONLINE" = yes ] ;;
   'image inspect mirabrilla-backup') ;;
@@ -31,7 +39,15 @@ beforeEach(() => {
   return () => rmSync(folder, { recursive: true, force: true });
 });
 
-const run = (command: string[], settings: string, { online = 'yes', local = 'no', full = 'no' } = {}) => {
+interface Machine {
+  online?: string;
+  local?: string;
+  full?: string;
+  sick?: string;
+  ends?: 'HUP' | 'INT';
+}
+
+const prepare = (settings: string, { online = 'yes', local = 'no', full = 'no', sick = 'nobody', ends }: Machine) => {
   const calls = join(folder, 'calls');
   const file = join(folder, 'infra/production.env');
   writeFileSync(calls, '');
@@ -42,14 +58,23 @@ const run = (command: string[], settings: string, { online = 'yes', local = 'no'
     ONLINE: online,
     LOCAL: local,
     FULL: full,
+    SICK: sick,
+    ENDS: ends ?? '',
   };
-  const [script = '', ...rest] = command;
+  const read = () => ({
+    image: /^SERVER_IMAGE=(.*)$/m.exec(readFileSync(file, 'utf8'))?.[1],
+    calls: readFileSync(calls, 'utf8'),
+  });
+  return { env: { ...process.env, ...stage }, read };
+};
+
+const run = ([script = '', ...rest]: string[], settings: string, machine: Machine = {}) => {
+  const { env, read } = prepare(settings, machine);
   const { status, stdout, stderr } = spawnSync('sh', [join(folder, 'infra', script), ...rest], {
     encoding: 'utf8',
-    env: { ...process.env, ...stage },
+    env,
   });
-  const image = /^SERVER_IMAGE=(.*)$/m.exec(readFileSync(file, 'utf8'))?.[1];
-  return { code: status, out: stdout + stderr, image, calls: readFileSync(calls, 'utf8') };
+  return { code: status, out: stdout + stderr, ...read() };
 };
 
 describe('setup.sh production', () => {
@@ -107,8 +132,7 @@ describe('setup.sh production', () => {
 
 describe('deploy.sh', () => {
   const old = `SERVER_IMAGE=${PUBLISHED.replace('1.2.0', '1.1.0')}\n`;
-  const deploy = (image: string, machine: { online?: string; local?: string; full?: string }) =>
-    run(['deploy.sh', image], old, machine);
+  const deploy = (image: string, machine: Machine) => run(['deploy.sh', image], old, machine);
 
   it('takes the image of the registry, also when this machine has built one of the same name', () => {
     const { code, calls, image } = deploy(PUBLISHED, { local: 'yes' });
@@ -141,6 +165,48 @@ describe('deploy.sh', () => {
     expect({ code, image: `SERVER_IMAGE=${image}\n` }).toEqual({ code: 1, image: old });
     expect(out).toContain('Nothing has changed, ghcr.io/owner/repo/server:1.1.0 goes on. Is the disk full?');
     expect(calls).not.toMatch(/migrate|--force-recreate/);
+  });
+
+  describe('when somebody is gone in the middle of it', () => {
+    /** As in a terminal: everybody in it gets the signal. listens: whether anybody still reads the words. */
+    const leave = async (machine: Machine, listens: boolean) => {
+      const { env, read } = prepare(old, machine);
+      const update = spawn('sh', [join(folder, 'infra/deploy.sh'), PUBLISHED], { env, detached: true });
+      let out = '';
+      for (const words of [update.stdout, update.stderr])
+        if (listens) words.on('data', (part) => (out += part));
+        else words.destroy();
+      const [code] = await once(update, listens ? 'close' : 'exit');
+      const started = read().calls.match(/(?<=--force-recreate.*)server-\d$/gm);
+      return { code, out, started, image: read().image };
+    };
+
+    it('goes on to the last server, because the connection only took the words along', async () => {
+      const { code, started, image } = await leave({ ends: 'HUP' }, false);
+      expect({ code, started, image }).toEqual({ code: 0, started: ['server-1', 'server-2'], image: PUBLISHED });
+    });
+
+    it('also finds the way back alone when the new version is ill', async () => {
+      const { started, image } = await leave({ ends: 'HUP', sick: 'server-2' }, false);
+      expect(started).toEqual(['server-1', 'server-2', 'server-1', 'server-2']);
+      expect(`SERVER_IMAGE=${image}\n`).toBe(old);
+    });
+
+    // Linux has it, a Mac does not. The machine of the families is a Linux
+    it.runIf(spawnSync('flock', ['--version']).status === 0)('lets nobody begin a second one meanwhile', () => {
+      const { env, read } = prepare(old, {});
+      const infra = join(folder, 'infra');
+      const second = ['sh', join(infra, 'deploy.sh'), PUBLISHED];
+      const { status, stderr } = spawnSync('flock', [infra, ...second], { encoding: 'utf8', env });
+      expect({ status, calls: read().calls }).toEqual({ status: 1, calls: '' });
+      expect(stderr).toContain('An update is still going on');
+    });
+
+    it('says which way leads on and which one back after Ctrl+C', async () => {
+      const { code, out, started } = await leave({ ends: 'INT' }, true);
+      expect({ code, started }).toEqual({ code: 130, started: ['server-1'] });
+      expect(out).toContain(`The way on: sh infra/deploy.sh ${PUBLISHED}. The way back: sh infra/deploy.sh ghcr.io`);
+    });
   });
 
   it('asks no registry for a name that only this machine knows', () => {

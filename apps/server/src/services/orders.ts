@@ -118,6 +118,7 @@ export class Orders {
     const now = this.base.clock.now();
     return this.base.db.tx(async (t) => {
       const family = await this.families.lock(t, session.familyId);
+      await this.families.needAwake(t, session.playerId);
       await this.families.needVerified(t, session.playerId);
       if (family.purchases !== 'on') throw refuse('purchasesOff');
       const target = await this.players.lockOne(t, request.forPlayerId);

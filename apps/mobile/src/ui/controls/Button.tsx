@@ -135,7 +135,8 @@ const styles = StyleSheet.create({
   wide: { alignSelf: 'stretch' },
   hug: { alignSelf: 'center', maxWidth: '100%' },
   face: { flexDirection: 'row', gap: SPACE.small, paddingVertical: 6 },
-  label: { flexShrink: 1 },
+  // minWidth: in a browser a word would keep its width and push the picture aside, a phone makes its letters smaller
+  label: { flexShrink: 1, minWidth: 0 },
   underlined: { textDecorationLine: 'underline', textDecorationColor: colours.inkFaint },
   price: {
     flexDirection: 'row',
