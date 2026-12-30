@@ -4,7 +4,17 @@ import { createContent, DEFAULT_LIVE, FESTIVAL_REALM, newPlayer } from '@game/co
 import { createTranslator } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
 import type { Chapter, Side } from '../../src/features/album/book.ts';
-import { bookOf, gridFor, lookOf, openAt, packsOf, placeIn, STICKER, sidesOf } from '../../src/features/album/book.ts';
+import {
+  bookOf,
+  gridFor,
+  lookOf,
+  openAt,
+  packsOf,
+  placeIn,
+  STICKER,
+  sidesOf,
+  wide,
+} from '../../src/features/album/book.ts';
 import { clueOf, homeOf, tellClue } from '../../src/features/album/clues.ts';
 import type { Now } from '../../src/features/album/turning.ts';
 import { fallBack, goalOf, goOver, land, lift } from '../../src/features/album/turning.ts';
@@ -222,6 +232,24 @@ it.each(['en', 'es'])('every page has all of its texts: %s', (language) => {
       one.id,
     ).toContain(one.id);
   }
+});
+
+describe('the names below the stickers', () => {
+  it('knows that an M needs more room than an i, as the font has it', () => {
+    // measured in the file of the font
+    for (const [name, real] of Object.entries({
+      Muchocolate: 5.81,
+      Mallowink: 4.62,
+      Castillojín: 4.5,
+      Gorretera: 4.46,
+      Cocoamoo: 4.75,
+      Espaguediente: 6.71,
+    })) {
+      const share = wide(name) / real;
+      expect(share, name).toBeGreaterThan(0.93);
+      expect(share, name).toBeLessThan(1.15);
+    }
+  });
 });
 
 describe('turning the pages', () => {

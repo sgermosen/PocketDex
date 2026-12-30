@@ -10,8 +10,11 @@ import { AreaIndex, areaOf } from './areas.ts';
 import { openParks, seaIn, townAround } from './land.ts';
 import type { RoughPack } from './limits.ts';
 import { fitIntoLimit } from './limits.ts';
+import type { NamedWay } from './names.ts';
+import { namesOn } from './names.ts';
 import { withHoles } from './rings.ts';
 import { band, cleanRoads } from './roads.ts';
+import type { Found } from './sort.ts';
 import { sortOut, TOLERANCE } from './sort.ts';
 import { spotsIn } from './spots.ts';
 import type { Area, OsmElement } from './types.ts';
@@ -38,9 +41,10 @@ export async function convertOsm(
   const parks = new AreaIndex([...openPark.values()]);
   await letOthersWork();
   const { gates, yards } = found;
+  const isTown = townAround(found);
   const roads = await cleanRoads(
     found.roads,
-    { closed, parks, gates, yards, isTown: townAround(found) },
+    { closed, parks, gates, yards, isTown },
     tile,
     TOLERANCE,
   );
@@ -49,6 +53,11 @@ export async function convertOsm(
   const water = new AreaIndex(lakes);
   const spots = spotsIn(tile, found, openPark, { roads, parks, water, closed });
 
+  await letOthersWork();
+  const names = namesOn(signsOf(found, isTown), tile).filter(
+    // the way there is gone, see cleanRoads
+    ({ c, x, y }) => c !== 'path' || !closed.at({ x, y }),
+  );
   await letOthersWork();
   const rough: RoughPack = {
     id: tile.id,
@@ -64,10 +73,17 @@ export async function convertOsm(
     ],
     buildings: found.houses.flatMap(({ area, h }) => house(area, h, tile)),
     spots,
+    ...(names.length ? { names } : {}),
     attribution: OSM_ATTRIBUTION,
     fetchedAt: now,
   };
   return fitIntoLimit(rough, tile, maxBytes);
+}
+
+/** Nobody knows from the map alone whether some streets are quiet: in a town they are, as in cleanRoads. */
+function* signsOf({ named }: Found, isTown: (p: Vec2) => boolean): Generator<NamedWay> {
+  for (const { c, isUnclear, name, line } of named)
+    yield { c: isUnclear && isTown(line[line.length >> 1]!) ? 'street' : c, name, line };
 }
 
 /** The same place always gives exactly the same numbers, so lines that met before still do. */
