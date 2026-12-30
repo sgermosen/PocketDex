@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { befriend, end as endFriendship, noticesOf } from '../friends/support.ts';
 import type { Phone } from '../support/phone.ts';
 import type { LineWorld, Talk } from './support.ts';
-import { call, gone, holdQuestions, MINUTE, pass, SECOND, sitDown, startLineWorld } from './support.ts';
+import { call, gone, holdQuestions, MINUTE, pass, quiet, SECOND, sitDown, startLineWorld } from './support.ts';
 
 let world: LineWorld;
 beforeAll(async () => {
@@ -16,8 +16,7 @@ async function home(kids: number): Promise<{ phones: Phone[]; talks: Talk[] }> {
   const parent = await world.parent();
   const phones = [parent];
   for (let i = 0; i < kids; i++) phones.push(await world.kid(parent));
-  // that the family has grown may arrive later than the answer: nobody here should hear it in the middle of something else
-  await noticesOf(world, async () => {});
+  await quiet(world);
   const talks: Talk[] = [];
   for (const phone of phones) talks.push(await call(world, phone));
   return { phones, talks };
@@ -495,6 +494,8 @@ describe('who may sit together', () => {
     const [a, b] = [await home(0), await home(0)];
     await befriend(world, a.phones[0]!, b.phones[0]!);
     await sitDown(a.talks[0]!, b.talks[0]!);
+    // nobody asks about the new friendship any more, only about its end
+    await quiet(world);
     const { friends } = world.services;
     const real = friends.familiesMayMeet.bind(friends);
     let asked = 0;

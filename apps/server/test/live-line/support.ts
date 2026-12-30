@@ -9,7 +9,7 @@ import { expect } from 'vitest';
 import { WebSocket } from 'ws';
 import type { Services } from '../../src/services/index.ts';
 import { LINE_PATH, Lines } from '../../src/services/lines.ts';
-import { hand } from '../friends/support.ts';
+import { hand, noticesOf } from '../friends/support.ts';
 import type { Phone } from '../support/phone.ts';
 import type { World, WorldOptions } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
@@ -184,6 +184,19 @@ export async function sitDown(host: Talk, ...others: Talk[]): Promise<string> {
     for (const talk of [host, ...others.slice(0, i + 1)]) await talk.next('party', (p) => p.members.length === i + 2);
   }
   return code;
+}
+
+/**
+ * Nothing from before is on its way any more. News takes another road than the answers and may come later, and then a
+ * phone hears in the middle of a test that its family has grown.
+ */
+export async function quiet(world: World): Promise<void> {
+  // what goes on behind an answer has news as well
+  await world.settled();
+  await noticesOf(world, async () => {});
+  // a line deals with it one turn later
+  await new Promise((resolve) => setImmediate(resolve));
+  await world.settled();
 }
 
 /** Waits until the server has noticed that a line is gone. */

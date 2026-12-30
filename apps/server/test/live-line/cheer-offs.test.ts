@@ -13,6 +13,7 @@ import {
   pass,
   playOut,
   prepare,
+  quiet,
   SECOND,
   STAGE,
   sitDown,
@@ -43,11 +44,11 @@ async function family(size: number, level = 10): Promise<Player[]> {
   const parent = await world.parent();
   const phones = [parent];
   for (let i = 1; i < size; i++) phones.push(await world.kid(parent));
+  const uids: string[][] = [];
+  for (const [i, phone] of phones.entries()) uids.push(await prepare(world, phone, { open: i === 0, level }));
+  await quiet(world);
   const players: Player[] = [];
-  for (const [i, phone] of phones.entries()) {
-    const uids = await prepare(world, phone, { open: i === 0, level });
-    players.push({ phone, uids, talk: await call(world, phone) });
-  }
+  for (const [i, phone] of phones.entries()) players.push({ phone, uids: uids[i]!, talk: await call(world, phone) });
   await sitDown(players[0]!.talk, ...players.slice(1).map((p) => p.talk));
   return players;
 }
