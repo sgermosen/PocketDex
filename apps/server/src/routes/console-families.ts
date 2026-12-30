@@ -13,6 +13,9 @@ const cursor = z.string().regex(CURSOR, 'is not the end of a page').optional();
 
 /** What cannot be seen could hide something from the next person who reads it, or break the database. */
 const readable = (typed: string): string => typed.replace(/[\s\p{Cc}\p{Cs}\p{Bidi_Control}]+/gu, ' ').trim();
+/** Some of these hold an emoji together, so they stay in the text. But nothing except them is no reason. */
+const withoutInvisible = (text: string): string =>
+  text.replace(/[\p{C}\p{Default_Ignorable_Code_Point}\u2800]/gu, '').trim();
 const tooLong = 'write at most 300 characters';
 /** The audit log keeps it for 24 months, longer than an account that ends. The family reads it in its export. */
 const reason = z
@@ -22,8 +25,8 @@ const reason = z
   .pipe(
     z
       .string()
-      .min(5, 'write at least 5 characters')
       .max(300, tooLong)
+      .refine((text) => withoutInvisible(text).length >= 5, 'write at least 5 characters')
       .refine((text) => !/\S@\S/.test(text), 'leave out email addresses, because the log is kept for a long time'),
   );
 

@@ -60,10 +60,14 @@ export function Picture({ parcel: { emote }, size }: { parcel: GiftInfo; size: n
 
 /** So wide is a letter of the largest kind. */
 const LETTER = 19;
+/** On a very small phone the largest letters grow less: the picture, its word, the name and the treat are one moment, and nobody scrolls to its end. */
+const USUAL = { satchel: 64, treat: 52, letters: TYPE.strong.grow };
+const SMALL = { satchel: 52, treat: 42, letters: 1.25 };
 
 export function Inside({ parcel: { emote, grants }, name }: { parcel: GiftInfo; name: string }) {
   const t = useText();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
+  const { letters } = isLow(height) ? SMALL : USUAL;
   const letter = LETTER * Math.max(1, Math.min(fontScale, TYPE.display.grow));
   const { language, readAloud } = useTheme();
   const content = useGame((g) => g.content);
@@ -83,7 +87,7 @@ export function Inside({ parcel: { emote, grants }, name }: { parcel: GiftInfo; 
       <Words kind={word.length * letter > width - 2 * SPACE.normal ? 'title' : 'display'} align="center">
         {word}
       </Words>
-      <Words align="center" color="soft">
+      <Words align="center" color="soft" maxFontSizeMultiplier={letters}>
         {t('gifts.from', { name })}
       </Words>
       {treats.map((treat, i) => (
@@ -93,8 +97,6 @@ export function Inside({ parcel: { emote, grants }, name }: { parcel: GiftInfo; 
   );
 }
 
-const USUAL = { satchel: 64, treat: 52, letters: TYPE.strong.grow };
-const SMALL = { satchel: 52, treat: 42, letters: 1.25 };
 /** The treat hops into a small satchel and looks out of it. The bag of the screen below may be hidden. */
 function IntoBag({ treat, text }: { treat: RewardPicture; text: string }) {
   const { calm } = useTheme();
