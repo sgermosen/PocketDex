@@ -112,7 +112,8 @@ colours and one clear shape.
 ## Where it stands
 - **How these recipes are built, for all three globes:** every part has its own `nu` and `nv` and the recipe has `"detail": 1`, so that the sum stays near 3,600. The advice above to leave the two out makes a thing with
   many parts coarse: round things get corners. Soft boxes (`ball` with `sq` 5 or 6) need `nu` 16 and `nv` 8, or their corners are cut off.
-  Flat boards (covers of books, a cornice) are a `ball` with `"sq": [24, 9]`, `nu` 8 and `nv` 5: with `nv` 4 one ring lies exactly at the waist, and the board ends in a blade.
+  The cheapest flat board with straight edges and blunt ends is a `lathe` with a square section: `"sec": 20`, `nu` 8, `stretch` to pull it flat, `rot` [90, 0, 0] to lay it down, every point of the profile with a third number `0`
+  (64 triangles, see the books of `book-canyon-wall`). A round stick whose open ends hide in other parts is a `lathe` with two points (36 triangles with `nu` 6, see `rolling-library-ladder`).
 - **Echo Attic: 7 of 7 finished** (`feather-duster-tree`, `dust-sheet-chair`, `hatbox-tower`, `birdcage-lamp`, `photo-lily-pad`, `tv-aerial`, `suitcase-cliff`), all without a warning, seen from all sides, small and on their ground.
   Decided: the lamp in the birdcage is a glowing egg in a nest, because a ball in a cage could be anything. The bird on the television aerial has the blue of the lost feather below the birdcage: it moved there. The bird has no
   eyes (no faces). The photo shows a big and a small round shape with a balloon. The fallen feather of the duster is coral and lies flat, because in ochre it was a banana.
@@ -120,16 +121,15 @@ colours and one clear shape.
   eight looked at. Decided: no string between the two mittens on the snowball, because with it they made a smiling face; two leaves
   stick to its back, because one walks around it. The scarf of the bollard ends wide and with six tassels, because a narrow end with four looked like
   an arm with a hand. The duck has one icicle on its beak: two were fangs. Arches of the house have their own corners, because the outline `arch` loses its
-  corners at few segments. The cornice of the house hides the seam between wall and gable. Its roof is a `ball` that lies on its side, so that its large face can be painted: the cat has left a track in the snow, and slipped once at the edge. Weakest: the steam of the chimney is a little solid.
+  corners at few segments. The cornice of the house hides the seam between wall and gable. Its roof is a `ball` that lies on its side, so that its large face can be painted: the cat has left a track in the snow, and slipped once at the edge.
 - **Dreamlight Library: 8 of 8 finished** (`page-leaf-tree`, `potted-star`, `rolling-library-ladder`, `open-book-bench`, `lidded-telescope`, `inkwell-boat`, `page-corner-moon`, `book-canyon-wall`), all without a warning, one
   sheet with all eight looked at. Decided: the pages of the bench follow a wave and have lines at their edges, because flat pages made a laptop. The boat has a row of lit portholes instead of a label (the label was an eye)
   and writes a line of ink on the water. The moon is a flat tube, not a `slab` (a slab fills the bay of a crescent), and gold is its reverse, so the folded tip shows the reverse as real paper does. The two books in the
-  middle of the wall lean together like a tent, so the light between them can be seen from both sides. Weakest: from exactly the
-  side the tree is narrower than from the front, although some of its pages were turned that way.
+  middle of the wall lean together like a tent, so the light between them can be seen from both sides.
 - **The two wells: finished** (`well-snowdrift-lane`, `well-dreamlight-library`), no warnings, looked at from all sides. Decided: the pot carries a knitted row of snowflakes (`nordic`), and one slice of carrot is a heart, because this
   is a wishing well. The inkwell stands on a letter, because dark blue glass disappears on the dark blue ground of the library; the inside of its lid is a night sky, so the open lid says something from the front as well.
   With this all 25 recipes exist.
-- **Movement:** sixteen things have one part with `move`, where it tells something: the top mitten waves, the nightcap of the telescope breathes, the moon rocks on its books, the cat moves its tail. The ice duck has none on
+- **Movement:** sixteen things have a part with `move` (chimney and soup pot have two, their waves of steam), where it tells something: the top mitten waves, the nightcap of the telescope breathes, the moon rocks on its books, the cat moves its tail. The ice duck has none on
   purpose, it is frozen. Looked at with `--clips`: nothing tears off. All 25 were drawn again afterwards and stand as before.
 - **Second pair of eyes, Echo Attic (30 December):** all seven looked at again, large and from five sides, and repaired; they stay without a warning. Five of them were built below full quality without saying so (`hatbox-tower` with 0.79,
   `birdcage-lamp` 0.80, `suitcase-cliff` 0.83): as soon as the sum is above 3,600, the factory makes every part coarser. That was where the cut corners came from; now all seven are built at 1.0. What costs too much: a profile
@@ -141,4 +141,9 @@ colours and one clear shape.
   everything stands on one patch of snow. `puzzled-ice-duck`: tail, back, breast and neck are one skin (a collar was where three parts met), the ice is bluer (#a6e2fb instead of #bfe4f5, which turned grey in the warm light of the pictures).
   Steam: a closed curl was read as a trunk or as a hook, stacked puffs as snowballs. `hat-chimney` and `well-snowdrift-lane` now have two soft waves each, as one draws them above a hot cup, and they sway. The soup of the pot reaches the
   rim from below, so the inner wall is gone. Unchanged, because every look was at least a 4: `mitten-tree`, `too-big-snowball`, `scarf-bollard`, `gold-lantern-post`, `gold-window-house`.
+- **Second pair of eyes, Dreamlight Library (30 December):** nine looked at, eight changed. `page-leaf-tree`: the pages were strips of paper that all looked to the front; now three pages sit at the tip of every branch, turned by 120 degrees
+  to each other, so that one can read them from every side, with two columns of print and a star, a moon or a heart. A `slab` with a `bevel` below 0.015 costs half as much, that paid for them. `rolling-library-ladder`: steps are boards one can
+  stand on, not bars, and the castors have a brass hood. `book-canyon-wall` and `page-corner-moon`: the covers were thin wedges with pointed corners, now they are soft boards with blunt edges, the pages have flat ends, and the ladder that shows
+  how large the books are is thick enough for a phone. `inkwell-boat`: `gloss` instead of `jelly` and a deeper ink, because boat and well had the same blue; now the lit portholes glow. `lidded-telescope`: round at full quality. `open-book-bench`:
+  the page no longer pokes through the ribbon, the painted moon stays inside of its frame. Unchanged: `potted-star`, `well-dreamlight-library`.
 - **Next step:** run the `verify` command above (it was not run here, because twelve agents shared this computer and the pictures came from `npm run preview`), then look at one of the three globes in the app.

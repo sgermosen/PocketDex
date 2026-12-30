@@ -351,6 +351,6 @@
       "shape": { "lid": 0.14, "tilt": 0.32, "look": [-0.1, -0.1] }
     },
     "mouth": "shy", "happy": "open", "sad": "wobble", "mouthY": -0.272, "mouthSize": 0.2, "blush": "#ff9470",
-    "blushX": 0.335, "blushY": -0.16
+    "blushX": 0.335, "blushY": -0.16, "skin": "#cda37c"
   }
 }

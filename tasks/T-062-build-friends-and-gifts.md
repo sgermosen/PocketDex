@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-30 03:07
+by: 2026-12-29-a
 needs: [T-021, T-054, T-064, T-069, T-080]
 files: [apps/mobile/src/features/friends/index.ts (new), apps/mobile/src/features/friends/FriendsScreen.tsx (new), apps/mobile/src/features/friends/FindFriend.tsx (new), apps/mobile/src/features/friends/GiftsScreen.tsx (new), apps/mobile/src/features/friends/Parcel.tsx (new), apps/mobile/src/features/friends/GiveGift.tsx (new), apps/mobile/src/features/friends/friends.ts (new), apps/mobile/src/features/friends/gifts.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/friends.ts, packages/i18n/src/es/friends.ts, packages/i18n/src/en/gifts.ts, packages/i18n/src/es/gifts.ts, apps/mobile/test/features/friends.test.ts (new), e2e/friends.spec.ts (new), e2e/gifts.spec.ts (new)]
 verify: npx vitest run --project mobile features/friends && npm run e2e -- friends gifts
@@ -64,9 +66,15 @@ strangers, and nobody ever has to answer. Every sentence here is written for som
 - One shake, one request: keep the ids that are on their way. After an unclear answer (`timeout`) the same request again is harmless: the server gives the content only once. `notFound` = the friendship has ended meanwhile, put the parcel away without a word.
 - Family members can give each other gifts without any friendship. `peopleOf` handles that.
 - `family: true` rows in `GET /v1/friends` never appear on this screen.
+- **Three documents wait for this task** (found by the builder of T-080): the rules that are shown before the first friend say "one small gift a day", but it is one a day **for each friend**, five in all: `docs/legal/{en,es}/community-rules.md`, with the version of that day
+  (`docs/legal/README.md` says how). And `docs/legal/STORE_FORMS.md` and `docs/store/README.md` still say that friends and gifts are not built.
+- `FriendInfo.level` is 0 until both families have said yes; the privacy notice promises the level only to friends. When a player is deleted, friends see it with the next `GET /v1/friends`, nobody gets a message about it.
 
 ## Done when
 - [ ] A child who cannot read opens a parcel and sends one without help.
 - [ ] Release checklist 6.1 to 6.4 can be played with two phones.
 - [ ] Ending a friendship takes three touches at most and never needs the network of the other side.
 - [ ] All states were looked at in both languages; `npm run check` is green.
+
+## Where it stands
+Just started.

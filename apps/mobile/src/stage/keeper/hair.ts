@@ -2,7 +2,7 @@
 import type { AvatarLook, HairStyle } from '@game/core';
 import { HAIR_COLORS } from '@game/core';
 import type { Modeller, Placed, Tint } from '../clay/kit.ts';
-import { blend, curve } from '../clay/kit.ts';
+import { blend, curve, toLinear } from '../clay/kit.ts';
 import type { V3 } from '../math.ts';
 import { seeded, smooth } from '../math.ts';
 import type { Build } from './build.ts';
@@ -20,15 +20,15 @@ export const onHead = (b: Build, azimuth: number, elevation: number, out = 1): V
 };
 
 export function addHair(kit: Modeller, b: Build, look: AvatarLook, underHat: boolean): void {
-  const main = HAIR_COLORS[look.hairColor];
+  const main = toLinear(HAIR_COLORS[look.hairColor]);
   const style = look.hair;
   const h = b.head;
-  const strands: Tint = ([x, y, z]) =>
-    blend(
-      main,
-      '#ffffff',
-      0.05 + 0.09 * smooth(0.2, 1, (y - b.face) / h) + 0.03 * Math.sin(Math.atan2(x, z) * 26 + y * 9),
-    );
+  /** Light strands of its own colour: a little white in it would turn black hair grey. */
+  const strands: Tint = ([x, y, z]) => {
+    const light = 0.1 + 0.45 * smooth(0.2, 1, (y - b.face) / h) + 0.15 * Math.sin(Math.atan2(x, z) * 26 + y * 9);
+    const lit = (v: number): number => v + v * (1 - v) * light;
+    return [lit(main[0]), lit(main[1]), lit(main[2])];
+  };
   const hair: Placed = { color: strands, joint: J.head, shade: 0.3 };
   // a hat presses the hair down
   const flat = underHat ? 0.86 : 1;
@@ -90,14 +90,15 @@ export function addHair(kit: Modeller, b: Build, look: AvatarLook, underHat: boo
     ponytail: () => {
       cap();
       fringe(40, 4, 0.36);
-      const root: V3 = [0, b.face + h * 0.5, -h * 1.12];
+      // on one side, as in the drawing: at the back nobody would see it who looks at their own face
+      const root = onHead(b, 122, underHat ? 8 : 38, 1.1);
       tie(root, h * 0.2);
       rope(
         [
           root,
-          [0, root[1] + h * 0.12, root[2] - h * 0.42],
-          [0, root[1] - h * 0.65, root[2] - h * 0.56],
-          [0, root[1] - h * 1.45, root[2] - h * 0.3],
+          [root[0] + h * 0.44, root[1] + h * 0.14, root[2] - h * 0.1],
+          [root[0] + h * 0.66, root[1] - h * 0.62, root[2] - h * 0.02],
+          [root[0] + h * 0.42, root[1] - h * 1.42, root[2] + h * 0.16],
         ],
         (t) => h * (0.12 + 0.2 * Math.sin(Math.PI * Math.min(1, t * 1.12)) + 0.02 * (1 - t)),
       );
@@ -190,7 +191,7 @@ export function addHair(kit: Modeller, b: Build, look: AvatarLook, underHat: boo
     },
     headscarf: () => {
       const cloth: Placed = {
-        color: ([x, y, z]) => blend(main, '#ffffff', 0.12 + 0.07 * Math.sin(Math.atan2(x, z) * 9 + y * 34)),
+        color: ([x, y, z]) => blend(look.color, '#ffffff', 0.12 + 0.07 * Math.sin(Math.atan2(x, z) * 9 + y * 34)),
         joint: J.head,
         finish: 'cloth',
         shade: 0.35,

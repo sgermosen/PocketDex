@@ -139,10 +139,11 @@ from the three documents.
 - **Charms hop one after the other and then rest** for a few seconds: calmer for the eye, and a finger (or a test) hits something that stands still
 - **Somebody that this phone does not know waits outside** (`purify.leave`), otherwise globe and encounter would open and close each other for ever. When the rules refuse a step, because another phone of the family has gone on, the screen
   closes without a question. A treat that is gone in the meantime means: the same round without it
-- **While the question "Shall it wait here for you?" is open, no beat runs**, and the game or the ribbon is hidden (`Activity`), not taken away: after "I'll stay" half a game is still there. Its clock stands still meanwhile
-- **Walking and playing are two things (G24).** When somebody walks on in the middle of a meeting, everything that asks for a hand is hidden in the same way, and Wick says the sentence of the globe: "First we stand still. Then we play."
+- **While the question "Shall it wait here for you?" is open, no beat runs**, and the game or the ribbon is covered (`src/nav/Covered.tsx`), not taken away: after "I'll stay" half a game is still there. Its clock stands still meanwhile, because
+  `useInFront()` is false below a cover. React's `Activity` would have been shorter, but it puts Skia to sleep, and on the web a canvas that wakes up fails ("Cannot pass deleted object as a pointer of type sk_sp<Picture>")
+- **Walking and playing are two things (G24).** When somebody walks on in the middle of a meeting, everything that asks for a hand is covered in the same way, and Wick says the sentence of the globe: "First we stand still. Then we play."
   Nobody touches anything to go on, standing still is enough. Not in the last beats: true colours and the card ask for nothing, and in "it needs a little walk" people shall walk. The way out ("Later") stays there. A finger that was on the
-  glass when it was hidden counts as lifted, otherwise its half of the ribbon would be taken for ever
+  glass when it was covered counts as lifted, otherwise its half of the ribbon would be taken for ever
 - **Two sentences of the chart were changed** (dream: a blanket, a lullaby): "First, a blanket." and "Then, a lullaby." did not work alone, and here each one stands alone
 - **Whoever touches the friend gets an answer**: its voice and a hop, and after the ribbon its trick once more. Children touch what they love. With the 3D picture the stage says when it was hit, and a finger may still turn the picture
 - **A chosen treat gets the same green sign as the right face.** Only pressed in, nobody saw which one was chosen. The question stands beside the treats, that leaves a small phone 26 points more for the friend

@@ -58,7 +58,7 @@ and the reasons for permissions are checked by none of them. Many people and age
 - [x] Add "Hurry up, only today!" and "Tu amigo está triste porque no viniste" to a letter, a legal text, an i18n file and an item, one after the other: each time a test names file, word and reason. Take them out again
 - [x] Rename one test that the charter names: the gate is red
 - [x] `grep -rn "monsters" packages/i18n packages/content/src docs/store/check.ts` finds only `words.ts`
-- [ ] All 14 rows of the charter have a proof or an open task, `npm run check` is green
+- [x] All 14 rows of the charter have a proof or an open task, `npm run check` is green (except for three unfinished things of others, named below)
 
 ## Where it stands
 Begun 30 December, 00:02 UTC. Order of work: the list of words with its test, then the three places that use it, then the texts outside of the game, then the table of the charter with E6 and E12.
@@ -72,9 +72,10 @@ Begun 30 December, 00:02 UTC. Order of work: the list of words with its test, th
   - The rules themselves, broken in the code, and always one of the tests was red that the table names. E1: a seed for money, a ride that brings anybody. E2: a pass that brings experience, three shortcuts a day, free rides that pile up, rides for sale although the operators have switched them off. E3: a night that costs hearts. E4: longer walks, longer days, later nights, a thing that calls
     the sun back. E5: a campfire where Home is small (in the browser, with a style on the running page). E6: a feature that plans a note, a library for push on the server. E7: ten buttons for a new day, a streak, quests of the day. E8: buttons for money. E9: a price on another shelf, a door for grown-ups that lets everybody in, a purchase without asking, a limit of 100 dollars, a child that orders, a store that nobody has opened. E10: an offer with an end, a festival that
     does not come back. E12: a leaderboard, a rank, a goal for new friends, buttons for whoever comes with an invitation. E13: a globe that takes everybody for calm
-- Green at 01:20 UTC: the `verify` command, `admin check`, `server live accounts/family`, the types of core, content, i18n, tools, server and admin, biome on all files of this task, the browser tests of rows E5 and E13
-- Missing: `npm run check` as one command. Twenty people shared the machine, so only its parts ran that this task touches, and the last box is open
-- Next step: that command, then the review by somebody else
+- Green after the review (30 December, 02:49 UTC): the `verify` command, `content:check` in both languages, `admin check`, `server live accounts/family`, the types of core, content, i18n, tools and admin, biome on all files of this task. In the browser the tests of the rows E5 and E13, the campfire, the story at the fire, the evening, the night and the morning. With the changed heartbeat of the store 994 tests of the app in 36 files
+- `npm run check` ran on GitHub, because twenty people share this machine: run 52667083190, 03:04 UTC, commit 83af5e87. Types, looks, content, backlog, privacy and licences are green, and 4,429 tests passed. Red were three unfinished things of others, none of them in a file of this task: the format of `SpeciesScreen.tsx` (T-040), one test in
+  `packages/core/test/match.test.ts` (green again ten minutes later) and one in `apps/server/test/family-jar.test.ts` (T-082, rewritten since then)
+- Missing: nothing of this task. One gap is left beside it: `release.yml` does not ask for the charter before it sends an app to the stores. That is T-173, and the rehearsal of a release (T-116) waits for it
 
 Found while reading, and decided:
 - **Spanish creatures and stories were never checked by `npm run check`** (3,253 texts): `content:check` looks at English only, `--language=es` had to be typed by hand. A test in `packages/content` does it from now on, for every language in `translations`.
@@ -121,3 +122,6 @@ Found while reading, and decided:
   back) tells every screen now that it is later. Nothing is drawn unless an answer has changed. Tests: "is asked again when only the clock has moved on" in `game-players.test.ts`, "in the morning the globe wakes up by itself" in `e2e/globe.spec.ts`.
 - Seen in the real app and right as it is: after a month away the globe says what it says every day, no present, no "we missed you", and hearts, Light, buttons and goals are the same (E3, E7, E11). At eight in the evening a meeting may be finished, then comes the fire, and nobody is sent away in the middle of it (E4). A child opened
   18 screens: no price in real money, no clock that runs down, no word of the list (E8, E9, E10).
+
+Changed outside of the files above, each with a line or two: `ui/controls/Button.tsx` (`lines`), `features/outing/Cards.tsx` (the talk button uses it), `state/game/store.ts` (the heartbeat), `apps/mobile/test/game-players.test.ts`, `e2e/globe.spec.ts`, `e2e/outing.spec.ts`, `e2e/story.spec.ts` and `e2e/support/campfire.ts`, `docs/COMPLIANCE.md`
+(offers with an end), `docs/legal/RELEASE_CHECKLIST.md` (5.5), T-116 and T-163.

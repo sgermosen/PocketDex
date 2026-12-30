@@ -144,6 +144,8 @@ export class Farewell {
 
   async eraseFamily(t: Tx, familyId: string): Promise<void> {
     await t.query("SELECT set_config('game.erase', 'on', TRUE)");
+    // by id like everywhere (players.ts): a DELETE takes them as they lie on the disk, and two would wait in a circle
+    await t.query('SELECT 1 FROM players WHERE family_id = $1 ORDER BY id FOR UPDATE', [familyId]);
     await this.notices.send(t, { ended: { family: familyId } });
     await t.query('UPDATE orders SET receipt_enc = NULL WHERE family_id = $1', [familyId]);
     await t.query('DELETE FROM families WHERE id = $1', [familyId]);

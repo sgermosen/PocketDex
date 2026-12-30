@@ -236,6 +236,7 @@
   "face": {
     "on": ["block", "muzzle"], "x": -0.027, "y": 1.404, "roll": 6, "gap": 0.47,
     "eye": { "kind": "puppy", "size": 0.195, "ink": "k", "glow": "#ffb347" }, "mouth": "grin", "happy": "open",
-    "sad": "wobble", "mouthY": -0.185, "mouthSize": 0.15, "blush": "#ff9d7a", "blushX": 0.345, "blushY": -0.14
+    "sad": "wobble", "mouthY": -0.185, "mouthSize": 0.15, "blush": "#ff9d7a", "blushX": 0.345, "blushY": -0.14,
+    "skin": "#f7d79a"
   }
 }

@@ -142,7 +142,9 @@ All eight were looked at on 320, 390 and 820 points, normal, big and calm, in bo
 - **statue:** two shy eyes blink in the Mist while it hides, so nobody thinks that the picture is broken, and it waves at each peek. With big buttons an eye lies where the hand print was, and no glove comes: doing nothing is right
 - **tickle-bubbles:** the first bubble laughs already, it hovers and waits for a finger; before that the picture was empty for up to four seconds. A finger only has to come near (two thirds of a bubble), and when two are near it means
   the nearest. Every bubble that pops sounds a little higher than the one before
-- **Screen readers** get the main toy of every game as one button with `activate`. There is no way to detect one in the browser, so this is always there and nothing else changes
+- **Screen readers** get the main toy of every game as one button with `activate` (`parts/Handle.tsx`); what is held with a finger is a switch that says whether it is held. There is no way to detect a reader in the browser, so this is
+  always there and nothing else changes
+- **warm-heart:** the golden dust has a canvas only as high as it needs. Every canvas as large as the screen costs a weak phone, and the Mist is one already
 - **The gallery page** starts `games/<id>` at once, over the real scene of a meeting; mood, helper and rarity can be chosen after the first round
 - **The room knows the window.** The upper corners belong to the way out of the meeting (72 points), and they are counted from the edge of the window: in the meeting the game begins below the header, and counted twice they pushed
   Wick 80 points down on the smallest phone. The night, the evening and the Mist cover the whole window and not only the place of the game, so there is no hard edge; the header of the meeting lies above them (`OnStage`)

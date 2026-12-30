@@ -13,7 +13,7 @@ first. Two answers still need a decision, see part 3.
 
 | Question                               | Answer  | Reason                                                                                                                                                                                                                                           |
 | -------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Parental controls                      | **Yes** | Minutes, quiet hours, purchases, friends, trading, ways to walk                                                                                                                                                                                  |
+| Parental controls                      | **Yes** | Minutes, quiet hours, purchases, a yes for each friend, trading, ways to walk                                                                                                                                                                                  |
 | Age assurance                          | **Yes** | Adult check before the parents' area. The age signal of the phone is not built yet; California asks for it from 1 January 2027 ([research 02](../research/02-child-privacy-and-store-policy.md))                                                 |
 | Unrestricted web access                | No      | No browser. Links open outside, behind the adult check                                                                                                                                                                                           |
 | User-generated content                 | No      | Nothing can be published. Names of players come from lists. Names of creatures are typed, but only the own family may ever see them: check it in the build ([safety concept](../legal/SAFETY_CONCEPT.md#3-people-who-could-bother-a-child), G23) |
@@ -43,7 +43,7 @@ first. Two answers still need a decision, see part 3.
 | Random paid items?                                             | No                                                                                                                            |
 | Offers with a time limit or a limited number?                  | No                                                                                                                            |
 | Rewards for coming back every day, or a loss for staying away? | **No.** Quests, goals and the family quest wait until they are done, a new day gives nothing, a pause costs nothing. If the form asks about seasons: four weeks of a festival, the same one again next year |
-| Can the player switch off purchases, friends and playing time? | Yes, and purchases and friends start switched off                                                                             |
+| Can the player switch off purchases, friends and playing time? | Purchases: yes, they start switched off. Playing time: yes. Friends: there are none until a grown-up in both families has said yes to this one friend, and every friendship can be ended at any time. There is no switch for all of them at once |
 
 ## 3. Decisions
 
