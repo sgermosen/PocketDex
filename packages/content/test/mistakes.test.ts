@@ -219,7 +219,7 @@ describe('the check of own soft spots refuses', () => {
     ['what makes it grumble', wish('splash'), 'is "splash", and "cozy" grumbles at that'],
     ['an unknown one', wish('fire'), 'unknown element fire'],
     ['one without a reason', wish('shine', ''), 'own soft spot: is empty'],
-    ['a reason that does not fit into a story line', wish('shine', 'x'.repeat(141)), 'at most 140 are allowed'],
+    ['a reason that leaves no room for the face', wish('shine', 'x'.repeat(61)), 'at most 60 are allowed'],
     [
       'a reason that puts pressure on people',
       wish('shine', 'Last chance to help it!'),

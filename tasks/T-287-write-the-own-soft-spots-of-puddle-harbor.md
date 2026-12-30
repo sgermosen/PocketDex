@@ -54,3 +54,5 @@ The last column is what is allowed: the two that the element needs anyway, its g
 
 ## Where it stands
 Just started.
+
+**Seen from outside** (2026-12-30-a, T-279, 11:10 UTC): a sentence has **at most 60 letters, in English and in Spanish**, and `npm run content:check` refuses a longer one. On the smallest phone it stands between the friend and five charms, and each line more takes away a piece of the face.

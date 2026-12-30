@@ -47,3 +47,5 @@ The last column is what is allowed: the two that the element needs anyway, its g
 - [ ] Each sentence was read aloud and fits only this one
 - [ ] No charm is the own soft spot of more than five
 - [ ] The page of three of them in the album was looked at (`npm run dev`, or the picture `friend-middle` of `npm run e2e -- album` as the example)
+
+**Seen from outside** (2026-12-30-a, T-279, 11:10 UTC): a sentence has **at most 60 letters, in English and in Spanish**, and `npm run content:check` refuses a longer one. On the smallest phone it stands between the friend and five charms, and each line more takes away a piece of the face.

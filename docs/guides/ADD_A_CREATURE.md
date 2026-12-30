@@ -51,7 +51,7 @@ new globe or as a festival creature. The `id` of a released creature stays for e
 
 Its element already gives it two soft spots, which it shares with many. `wish` is the third one, and only this one has it. Read its `moment`, `mischief` and `gift` first, then ask: *what would help exactly this one?* Wick says the sentence when the charm has worked, and it stands alone.
 
-- **A tiny joke or a tender truth, at most 60 characters or so.** Test: would it also fit its neighbour? Then it is not good enough. *"Half a marshmallow"*, *"the third stair"*, *"the good vase"* fit nobody else
+- **A tiny joke or a tender truth, at most 60 characters, in Spanish too** (it shares the smallest phone with five charms and the face). Test: would it also fit its neighbour? Then it is not good enough. *"Half a marshmallow"*, *"the third stair"*, *"the good vase"* fit nobody else
 - **The element has to make sense by itself**, because a child sees the picture of the charm before it hears the reason: flowers for bloom, a glass of water for splash, slippers or two warm hands for cozy
 - **Not** its own element, **not** one of the two that this element needs anyway, **not** what it grumbles at (`packages/core/src/chart.ts`). No two forms of a family need the same. In one globe nobody has the same sentence, every charm is somebody's own soft spot, and none belongs to more than five
 - It is about a need, never about a mistake. It shames nobody, frightens nobody, and passes the copy test of the story bible

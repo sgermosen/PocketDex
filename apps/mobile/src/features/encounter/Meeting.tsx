@@ -12,7 +12,7 @@ import { useAwake, useInFront, useMusic } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { OnStage, RoomSigns, useRealRoom, useStageApi, useStageMissing } from '../../stage/index.ts';
 import { useGame, useWorld } from '../../state/index.ts';
-import { Button, FirstMoments, GrownUpLine, IconButton, Speaker, useText, useTheme } from '../../ui/index.ts';
+import { Button, FirstMoments, GrownUpLine, IconButton, Speaker, TOUCH, useText, useTheme } from '../../ui/index.ts';
 import { Answer } from './Answer.tsx';
 import { canWait, helpFor, mistShown } from './beats.ts';
 import { Colours } from './Colours.tsx';
@@ -229,6 +229,6 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   middle: { ...StyleSheet.absoluteFill, flexDirection: 'row', justifyContent: 'center' },
-  // as wide as somebody, so that the hint beside it has its own place
-  friend: { width: '50%', maxWidth: 300 },
+  // as wide as somebody, so that the hint beside it has its own place. Behind a high card on a low screen a finger still finds it
+  friend: { width: '50%', maxWidth: 300, minHeight: TOUCH },
 });

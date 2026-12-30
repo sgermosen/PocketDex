@@ -157,51 +157,44 @@ export async function pixelsPerPoint(game: Game, scale: number): Promise<void> {
 }
 const cameras = new WeakMap<Page, CDPSession>();
 
-/** A part of the screen, in shares of its width and height. */
-export interface Part {
+/** A part of the screen, in shares of its width and height. Mist is white: when it has drifted away the part is darker than `below`, 0 to 255. */
+export interface Clear {
   left: number;
   right: number;
   top: number;
   bottom: number;
+  below: number;
 }
-/** Mist is white and lies in front of everything: the darker a part is, the less of it is there. */
-const clearness = (table: Page, picture: string, part: Part): Promise<number> =>
-  table.evaluate(
-    async ({ picture, part }) => {
-      const image = Object.assign(new Image(), { src: picture });
-      await image.decode();
-      const [width, height] = [96, 96];
-      const canvas = Object.assign(document.createElement('canvas'), { width, height });
-      const pen = canvas.getContext('2d')!;
-      const [w, h] = [image.naturalWidth, image.naturalHeight];
-      const [x, y] = [part.left * w, part.top * h];
-      pen.drawImage(image, x, y, part.right * w - x, part.bottom * h - y, 0, 0, width, height);
-      const { data } = pen.getImageData(0, 0, width, height);
-      let light = 0;
-      for (let i = 0; i < data.length; i += 4) light += data[i]! + data[i + 1]! + data[i + 2]!;
-      return -light / data.length;
-    },
-    { picture, part },
-  );
+const brightness = (table: Page, picture: string): Promise<number> =>
+  table.evaluate(async (picture) => {
+    const image = Object.assign(new Image(), { src: picture });
+    await image.decode();
+    const [width, height] = [64, 64];
+    const canvas = Object.assign(document.createElement('canvas'), { width, height });
+    const pen = canvas.getContext('2d')!;
+    pen.drawImage(image, 0, 0, width, height);
+    const { data } = pen.getImageData(0, 0, width, height);
+    let light = 0;
+    for (let i = 0; i < data.length; i += 4) light += data[i]! + data[i + 1]! + data[i + 2]!;
+    return light / (width * height * 3);
+  }, picture);
 
 const photo = async (game: Game): Promise<string> =>
   address(await game.page.screenshot({ timeout: 240_000 * PATIENCE }));
 
-/**
- * Waits for the moment in which this part is as clear as it gets. Looked for in small pictures, one of them takes no second: the first ones say how
- * clear that is, and then the next one counts that is nearly as good. The stage moves on by a blink until the picture is sharp.
- */
-async function clearMoment(game: Game, part: Part): Promise<void> {
+/** Waits until the Mist has drifted away from this part. Looked for in small pictures: the stage moves on by no more than a blink until it is sharp. */
+async function clearMoment(game: Game, { left, right, top, bottom, below }: Clear): Promise<void> {
   await pixelsPerPoint(game, 1);
+  const { width, height } = game.page.viewportSize()!;
+  const clip = { x: left * width, y: top * height, width: (right - left) * width, height: (bottom - top) * height };
   const table = await game.page.context().newPage();
-  let best = Number.NEGATIVE_INFINITY;
-  for (let take = 0; take < 90; take++) {
+  let light = 255;
+  for (let take = 0; take < 60 && light > below; take++) {
     await game.page.bringToFront();
-    await game.page.waitForTimeout(250);
-    const seen = await clearness(table, await photo(game), part);
-    if (take >= 30 && seen >= best - 4) break;
-    best = Math.max(best, seen);
+    await game.page.waitForTimeout(150);
+    light = await brightness(table, address(await game.page.screenshot({ clip })));
   }
+  console.log(`  the Mist is ${light > below ? 'STILL THERE' : 'away'}: ${Math.round(light)}`);
   await table.close();
 }
 
@@ -219,7 +212,7 @@ export async function shoot(
     still?: number;
     pose?: () => Promise<unknown>;
     /** Something drifts through the picture: the photo waits until this part is seen well. */
-    clear?: Part;
+    clear?: Clear;
   } = {},
 ): Promise<void> {
   const { store, shape } = shapeNow();
