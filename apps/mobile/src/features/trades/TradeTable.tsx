@@ -1,13 +1,25 @@
 import type { AvatarLook, OfferedCreature, TradeInfo } from '@game/core';
 import { DEFAULT_AVATAR } from '@game/core';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { NetError } from '../../contracts/services.ts';
 import { playFx } from '../../fx/index.ts';
 import { nav, useAwake } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useGame } from '../../state/index.ts';
-import { ask, Button, feel, Note, Page, Portrait, SPACE, useSaid, useText, Words } from '../../ui/index.ts';
+import {
+  ask,
+  Button,
+  feel,
+  Note,
+  Page,
+  Portrait,
+  SPACE,
+  useFreeWindow,
+  useSaid,
+  useText,
+  Words,
+} from '../../ui/index.ts';
 import { Lights } from './Lights.tsx';
 import { Moves } from './Moves.tsx';
 import { refusal } from './refusal.ts';
@@ -34,7 +46,7 @@ const isConflict = (error: unknown): boolean => error instanceof NetError && err
 /** One table on two phones: who lies there, how far the two have come, and one step. Whoever has had enough leaves at any time. */
 export function TradeTable({ trade, me, kids, face, keeper, onChoose, onBack }: TradeTableProps) {
   const t = useText();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useFreeWindow();
   const low = height < 640;
   const own = useGame((g) => g.player.profile.avatar);
   const level = useGame((g) => g.player.level);

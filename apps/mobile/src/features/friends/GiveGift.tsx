@@ -1,7 +1,7 @@
 import type { EmoteId, ItemId } from '@game/core';
 import { dayKey } from '@game/core';
 import { useMemo, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { create } from 'zustand';
 import { NetError } from '../../contracts/services.ts';
 import { nav } from '../../nav/index.ts';
@@ -24,6 +24,7 @@ import {
   problemText,
   SPACE,
   Trouble,
+  useFreeWindow,
   useSaid,
   useText,
   Words,
@@ -102,7 +103,7 @@ function Pages({
   friendsAgain,
 }: GiveGiftProps & { people: Person[]; friendsAgain(): void }) {
   const t = useText();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useFreeWindow();
   const own = useGame((g) => g.player.profile.avatar);
   const content = useGame((g) => g.content);
   const given = useGiven();

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -14,7 +14,19 @@ import { askOnce, useAwake, useInFront } from '../../nav/index.ts';
 import { watchForeground } from '../../state/foreground.ts';
 import { useSession } from '../../state/index.ts';
 import type { ButtonProps } from '../../ui/index.ts';
-import { Button, colours, Icon, ROUND, SHADOW, SPACE, useSaid, useText, useTheme, Words } from '../../ui/index.ts';
+import {
+  Button,
+  colours,
+  Icon,
+  ROUND,
+  SHADOW,
+  SPACE,
+  useFreeWindow,
+  useSaid,
+  useText,
+  useTheme,
+  Words,
+} from '../../ui/index.ts';
 import { services } from '../index.ts';
 import { sleep } from '../shared/timing.ts';
 // a phone has another file for this, so the import has no ending
@@ -49,7 +61,7 @@ const SHUT = { unasked: 'why', denied: 'locked', unavailable: 'stuck', stuck: 's
 export function ScanWindow({ hint, said, onCode, paused = false }: ScanWindowProps) {
   const t = useText();
   const inFront = useInFront();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useFreeWindow();
   /** null = we are still asking; 'stuck' = we may use it, but it does not open. */
   const [camera, setCamera] = useState<Permission | 'stuck' | null>(null);
   const [asking, setAsking] = useState(false);

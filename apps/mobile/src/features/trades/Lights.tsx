@@ -1,6 +1,6 @@
 import type { TradeInfo } from '@game/core';
 import { useEffect } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -11,7 +11,19 @@ import Animated, {
 } from 'react-native-reanimated';
 import { T } from '../../ui/icons/draw.ts';
 import { brumigo } from '../../ui/icons/things.ts';
-import { colours, Drawn, glide, Icon, inSentences, mix, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
+import {
+  colours,
+  Drawn,
+  glide,
+  Icon,
+  inSentences,
+  mix,
+  SPACE,
+  useFreeWindow,
+  useText,
+  useTheme,
+  Words,
+} from '../../ui/index.ts';
 import { LARGE_LETTERS } from './table.ts';
 import type { Light } from './trades.ts';
 import { lights, STEPS } from './trades.ts';
@@ -23,7 +35,7 @@ const SECOND = brumigo(T.violet);
 /** How far the two have come. It counts nothing and hurries nobody: a light that is on stays on. */
 export function Lights({ trade }: { trade: TradeInfo }) {
   const t = useText();
-  const { width, height, fontScale } = useWindowDimensions();
+  const { width, height, fontScale } = useFreeWindow();
   const low = height < 640;
   const large = width > 700;
   // on a very small phone, and with large letters, the hands need the room. The pictures say the same
