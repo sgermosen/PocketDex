@@ -27,10 +27,10 @@ import type { Friend, Line, Order, Tie } from './friends.ts';
 import { friendOf, isFestival, keeps, linesOf, sorted, threadFor } from './friends.ts';
 
 const SIGNS: Record<Tie, IconName> = { favourite: 'heart', buddy: 'buddy', team: 'team' };
-const STICKER = 72;
 /** The widest sheet. */
 const SHEET = 640;
-const columnsOf = (width: number): number => (width < 380 ? 3 : width < 600 ? 4 : 6);
+/** Three on a phone: a fourth one would cut the longest names. */
+const columnsOf = (width: number): number => (width < 600 ? 3 : 5);
 /** Long enough to read why somebody stays. */
 const SAID_MS = 5_000;
 
@@ -239,6 +239,7 @@ interface CellProps {
 }
 const Cell = memo(function Cell({ friend: { creature, species, name }, tie, mark, onTouch }: CellProps) {
   const t = useText();
+  const size = useWindowDimensions().width < 380 ? 72 : 88;
   const level = t('common.word.level', { level: creature.level });
   const stays = mark !== null && tie !== null;
   return (
@@ -251,7 +252,7 @@ const Cell = memo(function Cell({ friend: { creature, species, name }, tie, mark
       testID={`friend-${creature.uid}`}
     >
       <View style={stays && styles.stays}>
-        <Portrait species={species} size={STICKER} prismatic={creature.prismatic} />
+        <Portrait species={species} size={size} prismatic={creature.prismatic} />
       </View>
       {tie ? (
         <View style={styles.tie}>
@@ -287,7 +288,7 @@ const styles = StyleSheet.create({
   says: { minHeight: 56, justifyContent: 'center' },
   row: { flexDirection: 'row', gap: SPACE.small },
   globe: { marginTop: SPACE.small },
-  cell: { flex: 1 },
+  cell: { flex: 1, minWidth: 0 },
   friend: {
     alignItems: 'center',
     gap: SPACE.hair,
@@ -304,7 +305,8 @@ const styles = StyleSheet.create({
   tie: {
     position: 'absolute',
     top: 4,
-    right: 4,
+    left: '50%',
+    marginLeft: 14,
     width: 32,
     height: 32,
     borderRadius: 16,
@@ -317,7 +319,8 @@ const styles = StyleSheet.create({
   tick: {
     position: 'absolute',
     top: 4,
-    right: 4,
+    left: '50%',
+    marginLeft: 14,
     width: 30,
     height: 30,
     borderRadius: 15,

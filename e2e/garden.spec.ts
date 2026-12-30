@@ -173,9 +173,9 @@ test('a ready pot waits, and whoever was inside says hello', async ({ game }) =>
   // drumming opens it once and skips nothing
   await drum(game, 'step-open');
   await expect(id(game, 'newcomer')).toContainText('Grandoze');
-  await expect(id(game, 'newcomer')).toContainText('A new page in your album');
+  await expect(id(game, 'newcomer')).toContainText('A new page');
   await expect(id(game, 'hello')).toHaveAttribute('aria-label', 'Hello, Grandoze!');
-  expect(await spokenNow(spoken)).toMatch(/^Grandoze\. A new page in your album\. /);
+  expect(await spokenNow(spoken)).toMatch(/^Grandoze\. A new page\. /);
   await game.picture('hatched', ALL);
   // a touch beside it ends the celebration, and the friend stands in the meadow
   await id(game, 'painted-ground').click({ position: { x: 5, y: 5 } });

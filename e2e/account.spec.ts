@@ -333,6 +333,9 @@ test('a grown-up looks after the family: names, phones, what we know, and a chil
   // one more child begins at its first question, and a second phone of this one with its code
   await touch(mum, 'account-add-child');
   await expect(at(mum, 'pairing-age')).toBeVisible();
+  // over the page that asks whose phone it is
+  await mum.do((g) => g.nav.back());
+  await expect(at(mum, 'pairing-add')).toBeVisible();
   await mum.do((g) => g.nav.back());
   await mum.at('account');
   await touch(mum, `account-child-${added.id}`);
