@@ -54,6 +54,11 @@ About 85 % of the picture is one plain peach. It is the screen in which a family
 - Real maps get the new ground, but no new things beside the way: those are T-266
 - The colours of a theme are used in encounters, Cheer-Offs and the garden as well (`apps/mobile/src/stage/scenes/colours.ts`): look at those pictures, too
 
+**Seen from outside** (2026-12-29-a, T-053, 11:10 UTC), for the look at the iPhone in the fourth box below: **the walk has no way, no trees and no things there, and that is neither your work nor a fault of iPhones.** `globe-walk` of 10:43 and `globe-asleep` of 10:49 UTC show bare ground with one creature.
+The map is built in slices of 14 ms per **drawn** frame (`mapWork.step(…)` in `stage/globe/MapLayer.tsx`). Counted with the meadow of today: the ground is there after 2 frames, the surroundings of the walker after 37, everything after 75. A phone needs a second or two for that. The simulator of GitHub has no graphics card and draws about
+one frame a minute while it reckons the light, so in four minutes it never comes beyond the ground. Not tried, only read: with `mapWork.step(50)` in the loop of `stage()` in `debug/controls.ts`, whenever `whole` is not `false`, the parade would build the map without waiting for frames (it asks every 50 ms), and this simulator could show your
+quilt as well. Large triangles that reach out of the picture stay missing there (T-224).
+
 ## Done when
 - [ ] The tests of step 4 are green
 - [ ] In the pictures of `npm run e2e -- stage -g "globe-walk"` there are at least three different things of Cozy Hollow, a ground that is a quilt, round trees and hills that can be told from the ground, by day and at night

@@ -150,3 +150,16 @@ On GitHub so far: `cosmetics` whole (8 of 8), and green again are `garden:159, 2
 - `pairing.spec.ts:618` (part 6): the test. A page that is covered before its first moments are over keeps its shield as long as it sleeps, and the test counted that one, too. **Repaired** since in `settled()` of `e2e/support/game.ts`: only shields that can be seen count
 
 **Twelve parts are not enough any more.** Parts 2, 3, 8 and 11 were stopped after 54 minutes, and 39 tests were never played. Nine parts have 6.2 hours of tests in them. The longest files: `stage` 41 minutes, `everybody` 35, `room` 27, `bag` 19, `games` 18, `gifts` 18, `rest` 17, `garden` 17. The request for sixteen parts lies with T-089, which has `ci.yml`.
+
+**Seen from outside** (2026-12-29-a, lane "friends", 11:15 UTC): **most of the slowness was one switch of ours, and it is gone since 10:56 UTC** (commit `62cae31`). `e2e/playwright.config.ts` started the browser with `--use-angle=swiftshader`. Chromium then draws *every page* with the slow stand-in for a graphics card, letters and all, and not
+only the 3D picture. Nobody could see it here: the browser of our containers takes that switch out by itself (its start script says so). On a page where something moves, one picture took a quarter of a minute there; that is why `gifts.spec.ts:43` stood at 7.6 minutes in two complete runs and `gifts.spec.ts:99` at 4.3, with 57 and 19 seconds here.
+Measured here, with the switch left in and without it:
+
+| | With it | Without it |
+|---|---|---|
+| Six pictures of a parcel with a moving hand on it | not ready after 100 seconds | 7 seconds |
+| A new account on one phone (`signUp`) | 11 seconds | 2 seconds |
+| A garden with the 3D picture (`garden.spec.ts:516`), patience of GitHub | 3.2 minutes | 2.4 minutes |
+
+WebGL works as before, with the same SwiftShader (`SystemInfo.getInfo`: compositing and raster in software, the canvas by SwiftShader). So read the times of the first complete run after that commit before anything is divided further or gets more time: sixteen parts and some of the longer limits may not be needed any more.
+The browser of GitHub can be had here, for whoever looks for a fault that is only seen there: `CI=1 CHROMIUM_HEADLESS_SHELL=playwright CHROMIUM_KEEP_GL_SWITCHES=1 CHROMIUM_WEBGL_RENDERER=swiftshader CHROMIUM_WEBGL_RENDERER_FIRST=swiftshader npm run e2e -- <file>`.

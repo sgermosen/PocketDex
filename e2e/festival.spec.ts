@@ -1,4 +1,6 @@
 /** The poster of a festival. It makes everybody look forward to a walk, and it never says how long there is time. */
+import { nameless, whereabouts } from '../tools/finger/reading.ts';
+import { bodyOf } from './support/finger.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 import { unlikeOnAPhone } from './support/phone-layout.ts';
@@ -91,6 +93,12 @@ async function inSight(game: Game, card: string): Promise<void> {
     )
     .toBe(true);
 }
+/** What answers to a touch and would only be called "button" by the screen reader of an Android phone. */
+async function mute(game: Game): Promise<string[]> {
+  const { hand } = await bodyOf(game);
+  const things = (await hand.look()).flatMap((pane) => pane.things);
+  return nameless(things).map((one) => whereabouts(things, one));
+}
 const player = async (game: Game) => (await game.state()).player;
 const sounds = (game: Game) => game.do((g) => g.diary().sounds);
 const COLLECT = /^Collect$/;
@@ -137,6 +145,7 @@ test('whoever cannot read touches the path and hears it', async ({ game }) => {
   await expect(game.page.getByTestId('card-hl-1')).toBeVisible();
   const stops = game.page.locator('[data-testid^="task-"]');
   await expect(stops).toHaveCount(5);
+  expect(await mute(game)).toEqual([]);
   await stops.nth(2).click();
   await expect(game.page.getByTestId('card-hl-3')).toBeInViewport({ ratio: 1 });
   expect(await last()).toBe('Set the Table. Give 6 treats. 2 of 6.');
@@ -151,6 +160,9 @@ test('whoever cannot read touches the path and hears it', async ({ game }) => {
   expect(await last()).toBe('Somebody waits at the end of the path');
   await game.page.getByTestId('listen').click();
   expect(await last()).toMatch(/^Candles, balconies, windows\./);
+  // the picture is glad about a finger, and says what stands around it
+  await game.page.getByTestId('print').click();
+  expect(await last()).toBe('Festival of Home Lights. A light for everyone who is still on the way');
   await game.page.getByTestId('back').click();
   await expect.poll(last, { message: 'the voice goes with the poster' }).toBeNull();
 });

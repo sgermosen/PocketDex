@@ -19,6 +19,8 @@ async function openGifts(game: Game): Promise<void> {
 }
 const give = (game: Game, to: string, emote: EmoteId, item?: string) =>
   game.do((g, body) => g.services.net.call('POST /v1/gifts', { body }), { to, emote, ...(item ? { item } : {}) });
+/** What the server keeps for this player until it is opened. */
+const waiting = (game: Game) => game.do((g) => g.services.net.call('GET /v1/gifts'));
 const endFriendship = (game: Game, other: string) =>
   game.do((g, id) => g.services.net.call('DELETE /v1/friends/:id', { params: { id } }), other);
 
@@ -40,8 +42,10 @@ async function mumAndKid(mum: Game, anotherPhone: (options?: { age?: 'kid' }) =>
   return kid;
 }
 
-test('a parcel is packed on one phone and shaken open on the other', async ({ game: mum, anotherPhone }) => {
-  test.setTimeout(150_000);
+test('a picture and a treat are packed, and the parcel lies on the other phone', async ({
+  game: mum,
+  anotherPhone,
+}) => {
   await mum.open();
   await mum.do((g) =>
     g.give([
@@ -50,7 +54,7 @@ test('a parcel is packed on one phone and shaken open on the other', async ({ ga
     ]),
   );
   const kid = await mumAndKid(mum, anotherPhone);
-  const [before, bag] = [await inBag(mum, 'strawberry'), await inBag(kid, 'strawberry')];
+  const before = await inBag(mum, 'strawberry');
 
   // only one person is there: nobody has to choose
   await openGifts(mum);
@@ -70,6 +74,23 @@ test('a parcel is packed on one phone and shaken open on the other', async ({ ga
   await mum.picture('on-its-way', all);
   await at(mum, 'lovely').click();
   await mum.at('globe');
+  expect(await waiting(kid)).toMatchObject([
+    { from: { playerId: await playerOf(mum) }, emote: 'hug', grants: [{ type: 'item', id: 'strawberry', qty: 1 }] },
+  ]);
+
+  // one a day for each person: said before anything is packed
+  await openGifts(mum);
+  await expect(at(mum, 'note')).toContainText('One parcel a day for each person');
+  await expect(at(mum, 'next')).toHaveCount(0);
+  await mum.picture('enough-for-today', all);
+});
+
+test('a parcel is shaken open, and the treat is in the bag', async ({ game: mum, anotherPhone }) => {
+  await mum.open();
+  await mum.do((g) => g.give([{ type: 'item', id: 'strawberry', qty: 1 }]));
+  const kid = await mumAndKid(mum, anotherPhone);
+  const bag = await inBag(kid, 'strawberry');
+  await give(mum, await playerOf(kid), 'hug', 'strawberry');
 
   await openGifts(kid);
   await expect(kid.text('Shake it!')).toBeVisible();
@@ -88,12 +109,6 @@ test('a parcel is packed on one phone and shaken open on the other', async ({ ga
   // the post is empty, and here is a place to pack one. No word says that somebody should
   await expect(at(kid, 'give-picture')).toBeVisible();
   await expect(at(kid, 'parcel')).toHaveCount(0);
-
-  // one a day for each person: said before anything is packed
-  await openGifts(mum);
-  await expect(at(mum, 'note')).toContainText('One parcel a day for each person');
-  await expect(at(mum, 'next')).toHaveCount(0);
-  await mum.picture('enough-for-today', all);
 });
 
 test('a closed sheet keeps the loose paper, and a lost connection closes it again', async ({

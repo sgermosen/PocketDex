@@ -718,9 +718,21 @@ test('a child whose phone was disconnected comes back to its own chair, with eve
   await isSeen(kid, 'Everything on this phone is still there.');
   await kid.picture('read-again', { also: ['small'] });
   await openPairing(mum, { kid: child.id });
-  await at(kid, 'pairing-typed').fill(await readAloud(mum));
+  const code = await readAloud(mum);
+  await at(kid, 'pairing-typed').fill(code);
   await isSeen(kid, 'Is this the code on the other phone?');
   await isSeen(kid, 'Everything on this phone is still there.');
+  // on the smallest phone "back" leads to the field, and from there to the camera. What it has seen stands on the screen without scrolling
+  await kid.page.setViewportSize(SIZES.small);
+  await kid.do((g) => g.nav.back());
+  await expect(at(kid, 'pairing-typed')).toHaveValue(code);
+  await kid.do((g) => g.nav.back());
+  await expect(at(kid, 'code-scanner')).toBeVisible();
+  await kid.do((g, text) => g.scan(text), link(code));
+  await expect(kid.text('This is the code from before.')).toBeInViewport({ ratio: 1 });
+  await kid.picture('read-again-before', { also: ['small'] });
+  await kid.page.setViewportSize(SIZES.phone);
+  await touch(kid, 'next');
   await touch(kid, 'pairing-yes');
   await isSeen(kid, `Hello, ${name}!`);
   expect((await kid.state()).session).toMatchObject({ problem: null, playerId: child.id });

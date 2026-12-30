@@ -48,13 +48,16 @@ export const PrintPicture = memo(function PrintPicture({ print, width, says }: P
   };
   const box = { width, height };
   return (
-    <Heard text={says} onHear={cheer}>
-      <Animated.View style={[box, jump]}>
-        {print.layers.map((layer, i) => (
-          <Sheet key={i} layer={layer} lives={!calm} time={time} joy={joy} {...box} />
-        ))}
-      </Animated.View>
-    </Heard>
+    // for a screen reader it is not there: the name stands above it, its sentence below, and the story tells what it shows
+    <View testID="print" aria-hidden>
+      <Heard text={says} onHear={cheer}>
+        <Animated.View style={[box, jump]}>
+          {print.layers.map((layer, i) => (
+            <Sheet key={i} layer={layer} lives={!calm} time={time} joy={joy} {...box} />
+          ))}
+        </Animated.View>
+      </Heard>
+    </View>
   );
 });
 

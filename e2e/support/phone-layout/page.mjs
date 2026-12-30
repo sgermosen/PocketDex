@@ -29,6 +29,11 @@ function* componentsOf(element) {
     yield { name: nameOf(at.type), props: at.memoizedProps };
 }
 
+/** So much larger than usual are these letters: `Words` writes both sizes, the usual one and, where somebody needs large letters, a second one behind it. */
+function grownIn(style) {
+  const sizes = [style].flat(Number.POSITIVE_INFINITY).flatMap((one) => one?.fontSize ?? []);
+  return Math.max(1, sizes.at(-1) / sizes[0] || 1);
+}
 /** What a phone would make of it. null = a wrapper or a drawing that only the browser has. */
 function nativeOf(element) {
   for (const { name, props } of componentsOf(element)) {
@@ -37,7 +42,7 @@ function nativeOf(element) {
     // what moves has written its newest size into the element
     for (const key of ['width', 'height', 'top', 'left', 'right', 'bottom'])
       if (typeof style[key] === 'number') style[key] = length(element.style[key]) ?? style[key];
-    return { kind: name, style, shrinks: !!props.adjustsFontSizeToFit };
+    return { kind: name, style, shrinks: !!props.adjustsFontSizeToFit, grown: grownIn(props.style) };
   }
   return null;
 }
@@ -84,7 +89,7 @@ function build(element, above, rules, yoga, pieces) {
   }
   if (native?.kind === 'Text') {
     piece.ask = twinOf(element);
-    box.setMeasureFunc(ruler(piece.ask));
+    box.setMeasureFunc(ruler(piece.ask, { grown: native.grown }));
     return [box];
   }
   if (native?.kind === 'TextInput') {
@@ -112,14 +117,15 @@ function build(element, above, rules, yoga, pieces) {
 }
 
 /** How far the phone is off, in points: { width: 34, left: -17 }. */
-function differences({ element, box, above, kind }) {
+function differences({ element, box, above, kind, shrinks, grown }) {
   // what nobody sees needs no place either: a picture for which there is no room at all, a note that has not come yet
   if (element.offsetWidth === undefined || !isSeen(element)) return [];
   const { left, top, width, height } = box.getComputedLayout();
   const off = { width: width - element.offsetWidth, height: height - element.offsetHeight };
-  // here the longest word stands out of a box that is too narrow, a phone makes its letters smaller (apps/mobile/src/ui/text/whole.native.ts)
-  const standsOut =
-    kind === 'Text' && off.width < 0 && element.offsetWidth <= longestWord(element) + 1 ? -off.width : 0;
+  // here the longest word stands out of a box that is too narrow. A phone makes its letters smaller, usual ones only when they have a single line
+  const word = kind === 'Text' && off.width < 0 ? longestWord(element) : 0;
+  const mayShrink = shrinks || width * grown > word - 1;
+  const standsOut = word && mayShrink && element.offsetWidth <= word + 1 ? -off.width : 0;
   if (standsOut) off.width = 0;
   const around = above?.element;
   if (kind && around && element.offsetParent === around) {
@@ -163,7 +169,7 @@ function dotsIn(pieces, layOut) {
     const heard = (height) => {
       piece.room = Math.min(piece.room, height);
     };
-    piece.box.setMeasureFunc(ruler(piece.ask, piece.line / line || 1, heard));
+    piece.box.setMeasureFunc(ruler(piece.ask, { grown: piece.grown, higher: piece.line / line || 1, heard }));
     piece.box.markDirty();
   }
   layOut();

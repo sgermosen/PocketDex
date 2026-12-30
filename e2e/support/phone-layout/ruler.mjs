@@ -40,15 +40,23 @@ export function twinOf(text) {
 }
 
 /**
- * ask: the twin. higher: 1.01 = every line is a hundredth higher than it is written.
- * heard: is told how much room there is for the height, each time that there is an end to it.
+ * A phone takes back what it has enlarged until the longest word fits into its line (apps/mobile/src/ui/text/whole.native.ts): as many lines as if the
+ * line were as wide as that word. grown: 2 = the letters are twice as large as usual, and smaller than usual they never get.
  */
-export function ruler(ask, higher = 1, heard = () => undefined) {
+const roomIn = (ask, width, grown) => Math.max(1, width, Math.min(ask('min-content').width, width * grown));
+
+/**
+ * ask: the twin. grown: how much larger than usual its letters are. higher: 1.01 = every line is a hundredth higher than it is written.
+ * heard: is told how much room there is for the height, each time that there is an end to it.
+ * @param {(width: string) => { width: number, height: number }} ask
+ * @param {{ grown?: number, higher?: number, heard?: (height: number) => void }} [options]
+ */
+export function ruler(ask, { grown = 1, higher = 1, heard } = {}) {
   return (width, how, height, howHigh) => {
-    if (howHigh !== MeasureMode.Undefined) heard(height);
+    if (howHigh !== MeasureMode.Undefined) heard?.(height);
     const free = ask('max-content');
     const fits = how === MeasureMode.Undefined || free.width <= width + 0.05;
-    const lines = higher * (fits ? free : ask(`${Math.max(1, width)}px`)).height;
+    const lines = higher * (fits ? free : ask(`${roomIn(ask, width, grown)}px`)).height;
     const most = howHigh === MeasureMode.AtMost ? Math.min(lines, height) : lines;
     return {
       width: how === MeasureMode.Exactly || !fits ? width : free.width,
