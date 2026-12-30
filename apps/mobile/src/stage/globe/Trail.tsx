@@ -100,7 +100,7 @@ function Marks({ look, walker, ground }: { look: TrailLook } & Omit<TrailProps, 
   );
   if (!ready) return null;
   return Array.from({ length: MARKS }, (_, i) => {
-    const material = spriteMaterial(look.sprite, look.colors[i % look.colors.length]!, look.blend);
+    const material = ready && spriteMaterial(look.sprite, look.colors[i % look.colors.length]!, look.blend);
     return (
       <ViroNode
         key={i}

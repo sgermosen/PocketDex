@@ -45,7 +45,8 @@ function One({ i, color, sprite, blend, move, turned }: Omit<SwarmProps, 'colors
       }),
     [i],
   );
-  const material = spriteMaterial(sprite, color, blend);
+  const ready = useSprites([sprite]);
+  const material = ready && spriteMaterial(sprite, color, blend);
   return material ? (
     <ViroNode
       ref={node as RefObject<ViroNode>}
