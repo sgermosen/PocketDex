@@ -6,7 +6,7 @@ export const wardrobe = {
   title: 'Ropero',
   drawers: 'Cajones',
   me: 'Yo',
-  dice: 'Sorpréndeme',
+  dice: 'Una sorpresa',
   undo: 'Como antes',
   photo: 'Tomar una foto',
   idle: {
@@ -21,8 +21,8 @@ export const wardrobe = {
   waits: {
     stall: 'En el puesto de Nana',
     level: 'Desde el nivel {level} de Guardafarol',
-    stage: 'Espera al final de «{stage}», en {globe}',
-    festival: 'Llega cada año con «{festival}»',
+    stage: 'Espera al final de “{stage}”, en {globe}',
+    festival: 'Llega cada año con “{festival}”',
   },
   toStall: 'Al puesto de Nana',
 } as const satisfies Translation<typeof source>;

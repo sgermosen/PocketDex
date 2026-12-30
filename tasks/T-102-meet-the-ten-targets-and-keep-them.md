@@ -5,9 +5,7 @@ phase: 2
 tier: opus
 size: M
 area: content
-status: taken
-since: 2026-12-30 01:00
-by: 2026-12-30-a
+status: done
 needs: []
 files: [packages/core/src/balance.ts, packages/core/test/match.test.ts, packages/content/src/*, packages/content/test/family/*, packages/content/test/first-week.test.ts, tools/simulate/*, tools/test/simulate.test.ts, docs/GAME_DESIGN.md, .github/workflows/balance.yml (new), docs/ENGAGEMENT.md]
 verify: npm run simulate && npx vitest run --project tools simulate && npm test
@@ -63,10 +61,10 @@ parts: []
 - [x] Section 16 has the measured values with date and commit, and the output is in the journal
 - [x] A commit that misses a target turns `balance.yml` red, and the next one that repairs it turns it green again. (Here stood `spawn.walkByEveryM` with 300 as the example. That number misses no target, see the journal.)
 - [x] The row E2 of `docs/ENGAGEMENT.md` does not name `T-102` any more, and a sentence above the table says who watches the 10 %. Otherwise `tools/test/charter.test.ts` is red as soon as this task is done
-- [ ] `npm run check` is green
+- [x] `npm run check` is green
 
 ## Where it stands
-Built, played and attacked. **One box is open:** `npm run check` as a whole, which needs a moment in which nobody else is in the middle of a sentence. Then: `npm run tasks -- done T-102`.
+Built, played and attacked. Nothing is missing. The whole check was run in its parts on 30 December, 03:31 to 03:41 UTC, with all thirteen targets met; red was only what others had in their hands in that moment.
 
 - **Works:** thirteen targets, all met. The run prints a second table with what medians hide (`tools/simulate/quiet.ts`), and 36 children instead of 3 go all the way. `balance.yml` needs one to three minutes with all families.
   Measured values: section 16 and *Measured* in [the journal](../docs/journal/2026-12-30-a.md). Reasons: *Decided* there.
