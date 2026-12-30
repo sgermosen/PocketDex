@@ -9,7 +9,7 @@ export { hillsWidth } from './models/island.ts';
 export { CHUNK_M, MAX_CHUNK_TRIANGLES, MAX_TRIANGLES } from './models/plan.ts';
 export { propPlacements } from './models/props.ts';
 export { decodeShare, encodeShare, flavourOf, newSalt } from './placement.ts';
-export { sunsetAt } from './sun.ts';
+export { isNight, sunsetAt } from './sun.ts';
 export type * from './types.ts';
 export type { GpsFix, GpsWalkerOptions } from './walk/gps.ts';
 export { GpsWalker } from './walk/gps.ts';

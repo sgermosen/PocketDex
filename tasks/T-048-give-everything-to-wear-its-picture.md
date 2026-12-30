@@ -82,18 +82,18 @@ The game has 71 things to wear and to hold. Today a shelf with five hats would s
 - [ ] `npm run check` is green, and `docs/ARCHITECTURE.md` names `assets:cosmetics` where it explains how models and stickers are made (the document does; the whole check was not run by the builder)
 
 ## Where it stands
-**Works:** steps 1 to 8, 10 and 11; step 9 is handed on. `CosmeticPicture` with 50 rendered pictures (0.4 MB) and 21 drawn effects, `npm run assets:cosmetics`, the gallery page `cosmetics`, the five glasses in the overview and at the edge, the ribbons in the gallery page `effects/ribbon`, unit tests and
+**Works:** steps 1 to 8, 10 and 11; step 9 is handed on. `CosmeticPicture` with 50 rendered pictures (0.4 MB) and 21 drawn effects, `npm run assets:cosmetics`, the gallery page `cosmetics`, the five glasses in the overview (at our own edge only the clear and the starry one were looked at), the ribbons in the gallery page `effects/ribbon`, unit tests and
 `e2e/cosmetics.spec.ts`.
 
 **Missing:** the encounter does not hand the ribbon on yet. T-033 was still in work on another machine, so nobody wrote in its files: [T-175](T-175-tie-the-own-ribbon-around-a-friend.md) says what to do, about eight lines.
 
-**Look first at:** `.shots/cosmetics/` after `npm run e2e -- cosmetics`. No real phone has shown the leaves, stars and snow inside the glass: they are particles below a node that shrinks with the distance (`Around.tsx`), look at their size there.
+**Look first at:** `.shots/cosmetics/` after `npm run e2e -- cosmetics`. No real phone has shown the leaves, stars and snow inside the glass: they are particles below a node that shrinks with the distance (`Around.tsx`), look at their size there. Then at the keeper from behind: the pictures show front and side only, and the leaf backpack was modelled again.
 
 ### Decisions
 - **Outfits without head and hands**, and from a tall figure: on a plate the head took more room than the coat. The lantern is taken out of the picture as well
 - **Hats, backpacks and lanterns are built where they are worn and only then moved to the middle** (`cosmetic-pictures.ts`), so a pattern is the same as on the keeper
 - **The light in a lantern is darker in the picture than on the phone.** In a bright studio it was a pale spot
 - **Small repairs of the models in `stage/keeper`**, because the pictures showed them: handles of nine lanterns ended in the air, knitted brims and collars had a slit, patterns of lanterns turned around the keeper instead of the lantern (the quilt had no patches), and the leaf looked like a melon
-- **Coloured glass is much denser than step 6 said** (2.6 to 3.8 instead of 1.6): with 1.6 berry and clear could not be told apart. Its middle is still 81 % clear or more
+- **Coloured glass is much denser than step 6 said** (2.6 to 3.8 instead of 1.6): with 1.6 berry and clear could hardly be told apart. The limit in the unit test went from 0.12 to 0.2 with it. Its middle is still 81 % clear or more
 - **Close to our own edge the glass is only coloured, never denser, and always light** (`edgeLight`): dark blue lay over the map like dirt
-- **Leaves in the autumn glass are red and yellow** (`Air` has `colors` now): orange ones were lost over an orange globe
+- **Leaves in the autumn glass have their own strong colours** (`Air` has `colors` now): orange ones were lost over an orange globe

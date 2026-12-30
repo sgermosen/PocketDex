@@ -147,7 +147,7 @@ test('at the door a grown-up hears when the sun goes down before everybody is ho
 test('after sunset the door says what to take along', async ({ game }) => {
   await winterEvening(game, '2027-01-18T17:20');
   await game.do((g) => g.nav.push('handshake'));
-  await expect(game.text(/It is dark outside/)).toBeVisible();
+  await expect(game.text(/The sun is asleep/)).toBeVisible();
   await game.picture('handshake-dark', { also: ['small'] });
   await game.page.setViewportSize(SIZES.small);
   await largeLetters(game);
@@ -160,5 +160,5 @@ test('in summer the door asks about the weather, at the same hour', async ({ gam
   await winterEvening(game, '2027-06-18T16:35');
   await game.do((g) => g.nav.push('handshake'));
   await expect(game.text(/How is the weather/)).toBeVisible();
-  await expect(game.text(/The sun goes down soon|It is dark outside/)).toHaveCount(0);
+  await expect(game.text(/The sun goes down soon|The sun is asleep/)).toHaveCount(0);
 });

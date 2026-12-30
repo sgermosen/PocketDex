@@ -20,6 +20,15 @@ beforeAll(async () => {
 });
 afterAll(() => world?.close());
 
+/** A storm that stands still says where. */
+async function inTime<T>(what: string, work: Promise<T>): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`Stands still: ${what}`)), 30_000);
+  });
+  return Promise.race([work, late]).finally(() => clearTimeout(timer));
+}
+
 interface Player {
   phone: Phone;
   family: number;
@@ -120,14 +129,18 @@ it(`tells everybody the same story in ${ROUNDS} waves (seed ${SEED})`, async () 
       news.push(bcKnow ? endFriendship(b, c) : befriend(world, b, c));
       bcKnow = !bcKnow;
     }
-    await Promise.all(news);
+    await inTime(`the news of wave ${round}`, Promise.all(news));
     await allGone();
     if (random() < 0.3) for (const p of players) if (!p.talk) talks.push((p.talk = await call(world, p.phone)));
-    if (random() < 0.3) await pass(world, 20 * SECOND);
+    if (random() < 0.3) await inTime(`the clock of wave ${round}`, pass(world, 20 * SECOND));
     // on a real PostgreSQL notices travel on a line of their own: wait until all of them have arrived
-    await noticesOf(world, async () => {});
+    await inTime(
+      `the notices of wave ${round}`,
+      noticesOf(world, async () => {}),
+    );
     // twice, because what one phone says may still travel to the others
-    for (let twice = 0; twice < 2; twice++) for (const p of players) await p.talk?.answered(world);
+    for (let twice = 0; twice < 2; twice++)
+      for (const p of players) if (p.talk) await inTime(`the answers of wave ${round}`, p.talk.answered(world));
 
     const there = players.filter((p) => p.talk).map((p) => ({ ...p, view: screen(p.talk!) }));
     for (const { phone, view } of there) {

@@ -2,7 +2,7 @@
 
 import { largeLetters } from './support/evening.ts';
 import type { Game } from './support/game.ts';
-import { expect, SIZES, test } from './support/game.ts';
+import { expect, test } from './support/game.ts';
 import { listen } from './support/voice.ts';
 
 const MAY = '2026-05-25T15:00';
@@ -214,6 +214,9 @@ test('everything is read aloud to whoever wishes it, and every control says what
   await expect.poll(spoken).toContain('Third Dream Pot. And a third. Wakes up when you are keeper level 10.');
 });
 
+/** The number of the keeper level in the HUD, which does not grow on a real phone. */
+const LEVEL = /a text is cut: "1"/;
+
 test('large letters on the smallest phone: nothing is cut and the button can be reached', async ({ game }) => {
   await game.open({ age: 'adult', at: MAY, size: 'small' });
   await buttons(game, 3000);
@@ -223,21 +226,23 @@ test('large letters on the smallest phone: nothing is cut and the button can be 
     await game.page.getByTestId('offer-market-basket').click();
     await game.settled();
     await largeLetters(game);
-    await game.picture(`large-letters-basket-${locale}`, { languages: [locale] });
+    await game.picture(`large-letters-basket-${locale}`, { languages: [locale], fine: [LEVEL] });
     await game.page.getByTestId('back').click();
     await game.at('globe');
     await open(game, 'seeds');
     await game.page.getByTestId('offer-second-pot').click();
     await game.settled();
     await largeLetters(game);
-    await game.picture(`large-letters-asleep-${locale}`, { languages: [locale] });
+    await expect(game.control('Clothes').or(game.control('Ropa')).first()).toBeInViewport({ ratio: 1 });
+    await expect(game.page.getByTestId('shelf')).toBeInViewport({ ratio: 1 });
+    await game.picture(`large-letters-asleep-${locale}`, { languages: [locale], fine: [LEVEL] });
     await game.page.getByTestId('back').click();
     await game.at('globe');
     await open(game, 'wardrobe');
     await game.page.getByTestId('offer-wardrobe-outfit-star-pyjamas').click();
     await game.settled();
     await largeLetters(game);
-    await game.picture(`large-letters-clothes-${locale}`, { languages: [locale] });
+    await game.picture(`large-letters-clothes-${locale}`, { languages: [locale], fine: [LEVEL] });
     await game.page.getByTestId('back').click();
     await game.at('globe');
   }

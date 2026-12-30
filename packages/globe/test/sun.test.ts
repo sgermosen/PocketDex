@@ -1,7 +1,7 @@
 import type { LatLng } from '@game/core';
 import { DAY, HOUR, MINUTE } from '@game/core';
 import { describe, expect, it } from 'vitest';
-import { sunsetAt } from '../src/index.ts';
+import { isNight, sunsetAt } from '../src/index.ts';
 
 /**
  * Upper edge of the sun at -0.833 degrees, calculated with the numerical ephemeris DE421 of the Jet Propulsion Laboratory
@@ -39,6 +39,14 @@ const TOWNS: Array<{ town: string; place: LatLng; tz: [winter: number, summer: n
     place: { lat: 69.6492, lng: 18.9553 },
     tz: [60, 120],
     sunsets: ['2027-03-28T17:33', '2027-09-23T16:44', '2027-11-01T13:45'],
+  },
+  {
+    // from the official table of the Royal Observatory of Belgium: 21:23, 19:44 and 16:37 on the clocks there
+    // https://robinfo.oma.be/en/astro-info/sun/sunrise-and-sunset-in-2027/
+    town: 'Uccle',
+    place: { lat: 50.798, lng: 4.359 },
+    tz: [60, 120],
+    sunsets: ['2027-05-14T19:23', '2027-09-21T17:44', '2027-12-16T15:37'],
   },
   {
     // almost at the end of the promise of two minutes, and the sun goes down after midnight in June
@@ -104,5 +112,24 @@ describe('sunset', () => {
     expect(sunsetAt(TROMSO, afternoon('2027-06-21', 120))).toBeNull();
     expect(sunsetAt(TROMSO, afternoon('2027-12-21', 60))).toBeNull();
     expect(sunsetAt({ lat: 90, lng: 0 }, afternoon('2027-06-21', 0))).toBeNull();
+  });
+});
+
+describe('night', () => {
+  it('is when the sun stands six degrees below the horizon, as the ephemeris DE421 sees it', () => {
+    const at = (place: LatLng, time: string) => isNight(place, Date.parse(`${time}Z`));
+    const dublin = { lat: 53.35, lng: -6.26 };
+    // the sun goes down at 16:08 in Dublin, and the street lamps are needed about forty minutes later
+    expect(at(dublin, '2027-12-21T16:10')).toBe(false);
+    expect(at(dublin, '2027-12-21T17:00')).toBe(true);
+    expect(at(dublin, '2027-12-21T07:30')).toBe(true);
+    expect(at(dublin, '2027-12-21T08:20')).toBe(false);
+    // the middle of the day in a winter without sun, and midnight in a summer without night
+    expect(at(TROMSO, '2027-12-21T11:00')).toBe(false);
+    expect(at(TROMSO, '2027-12-21T16:00')).toBe(true);
+    expect(at(TROMSO, '2027-06-21T23:00')).toBe(false);
+    // on the date line it is the same moment on both sides
+    for (const now of [0, 6, 12, 18].map((hour) => Date.parse('2027-03-28T00:00Z') + hour * HOUR))
+      expect(isNight({ lat: -17, lng: 180 }, now)).toBe(isNight({ lat: -17, lng: -180 }, now));
   });
 });

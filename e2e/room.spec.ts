@@ -18,14 +18,14 @@ async function open(game: Game, page: 'room' | 'room/photo', around: Partial<Pre
   expect(await game.do((g) => g.stage(40_000))).toBe(true);
 }
 /** Through the safety sentences into the room. */
-async function goIn(game: Game): Promise<void> {
+async function goIn(game: Game, whole = true): Promise<void> {
   await enter(game).click();
   await expect(dialog(game).getByText(SAFETY)).toBeVisible();
   await yes(game).click();
   await expect(signs(game)).toBeVisible();
   // the curtain, the other engine, and the models once more
-  await game.page.waitForTimeout(1_500);
-  expect(await game.do((g) => g.stage(40_000, 1))).toBe(true);
+  await game.page.waitForTimeout(1_200);
+  expect(await game.do((g, longer) => g.stage(40_000, longer), whole && 1)).toBe(true);
 }
 const says = (game: Game, line: string | RegExp) =>
   expect(signs(game).getByText(line)).toBeVisible({ timeout: 25_000 * PATIENCE });
@@ -224,7 +224,8 @@ test('five times in and out, and the Mist still thins', async ({ game }) => {
   test.setTimeout(420_000);
   await open(game, 'room');
   for (let i = 0; i < 5; i++) {
-    await goIn(game);
+    // from the second time on a child is quicker than the last model
+    await goIn(game, i === 0);
     await game.page.getByTestId('room-leave').click();
     await expect(enter(game)).toBeVisible();
     await game.page.waitForTimeout(1_200);

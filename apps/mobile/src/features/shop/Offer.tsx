@@ -22,6 +22,9 @@ import {
 import type { Inside, OfferState } from './shelves.ts';
 import { insideOf, lookOf, priceOf } from './shelves.ts';
 
+/** On a low phone the words of the card and of the line may grow so far, and everything still has its place: the letters are 22 points high then. */
+const GROWS = 1.3;
+
 export function OfferPicture({ offer, size }: { offer: OfferDef; size: number }) {
   const content = useGame((g) => g.content);
   const look = lookOf(offer, content);
@@ -98,10 +101,16 @@ export function Chosen({ offer, low, pictured }: { offer: OfferDef; low: boolean
   if (low)
     return (
       <View style={styles.chosenLow} testID="chosen">
-        <Words kind="strong" ref={heading}>
+        <Words kind="strong" maxFontSizeMultiplier={GROWS} ref={heading}>
           {offer.name}
         </Words>
-        {several ? <Pictures inside={inside} size={26} /> : <Words kind="label">{offer.description}</Words>}
+        {several ? (
+          <Pictures inside={inside} size={26} />
+        ) : (
+          <Words kind="label" maxFontSizeMultiplier={GROWS}>
+            {offer.description}
+          </Words>
+        )}
       </View>
     );
   return (
@@ -180,8 +189,8 @@ export function KindLine({ icon, text, low, children }: Line & { low: boolean; c
     <Honey low={low}>
       {children}
       <View style={styles.line} accessible>
-        <Icon name={icon} size={34} color={colours.ink} />
-        <Words kind="strong" style={styles.words}>
+        <Icon name={icon} size={low ? 28 : 34} color={colours.ink} />
+        <Words kind="strong" style={styles.words} {...(low ? { maxFontSizeMultiplier: GROWS } : {})}>
           {text}
         </Words>
       </View>

@@ -121,7 +121,9 @@ export function OnStage({
 function Instead({ children }: { children: React.ReactNode }) {
   const [room, setRoom] = useState<number | null>(null);
   const [own, setOwn] = useState<number | null>(null);
-  const share = own && room ? Math.min(1, Math.max(0.2, (room - 2 * SPACE.small) / own)) : 1;
+  const share = own && room !== null ? Math.min(1, (room - 2 * SPACE.small) / own) : 1;
+  // as small as a button it says nothing any more, and with no room at all it would lie behind the words
+  const hidden = own === null || room === null || share < 0.2;
   return (
     <View
       style={styles.instead}
@@ -129,7 +131,7 @@ function Instead({ children }: { children: React.ReactNode }) {
       onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout.height)}
     >
       <View
-        style={{ opacity: own === null || room === null ? 0 : 1, transform: [{ scale: share }] }}
+        style={{ opacity: hidden ? 0 : 1, transform: [{ scale: Math.max(0.2, share) }] }}
         onLayout={({ nativeEvent }) => setOwn(nativeEvent.layout.height)}
       >
         {children}

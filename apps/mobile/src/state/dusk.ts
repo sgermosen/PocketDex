@@ -5,7 +5,7 @@
 import type { Clock } from '@game/core';
 import { BALANCE, MINUTE } from '@game/core';
 import type { PlacedGlobe } from '@game/globe';
-import { sunsetAt } from '@game/globe';
+import { isNight, sunsetAt } from '@game/globe';
 import { useEffect, useReducer } from 'react';
 import { services } from '../services/index.ts';
 import { useDevice } from './index.ts';
@@ -20,8 +20,12 @@ export function duskOfDay(sunset: number | null, now: number, minutes: number = 
 }
 
 /** Without a globe it is always light: nobody guesses the place from the language or the time zone. */
-export const duskAt = (globe: Pick<PlacedGlobe, 'center'> | null, clock: Clock, minutes?: number): Dusk =>
-  globe ? duskOfDay(sunsetAt(globe.center, clock), clock.now, minutes) : 'light';
+export function duskAt(globe: Pick<PlacedGlobe, 'center'> | null, clock: Clock, minutes?: number): Dusk {
+  if (!globe) return 'light';
+  const evening = duskOfDay(sunsetAt(globe.center, clock), clock.now, minutes);
+  // on the way to school in December, after midnight, and in a winter without any sun
+  return evening === 'light' && isNight(globe.center, clock.now) ? 'dark' : evening;
+}
 
 /** Looks at the clock every minute. */
 export function useDusk(minutes?: number): Dusk {

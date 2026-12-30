@@ -196,8 +196,9 @@ function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGon
                 {asked.link ? (
                   <Button
                     label={asked.link.label}
-                    icon="sign-next"
+                    {...(grownUp || tight ? {} : { icon: 'sign-next' })}
                     kind="quiet"
+                    wide
                     onPress={asked.link.onPress}
                     testID="dialog-link"
                   />

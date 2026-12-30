@@ -17,6 +17,8 @@ export interface ButtonProps {
   label: string;
   /** Every action has a picture. Only plain dialogs for grown-ups may leave it out. */
   icon?: IconName;
+  /** The very thing that it is about, in the place of the icon: this hat, not any hat. */
+  picture?: React.ReactNode;
   kind?: ButtonKind;
   /** big = the next step of the screen, 72 dp high. */
   size?: 'normal' | 'big';
@@ -49,6 +51,7 @@ export const toyColour = (kind: ButtonKind, accent: Vinyl, own?: string): Vinyl 
 export function Button({
   label,
   icon,
+  picture,
   kind = 'primary',
   size = 'normal',
   price,
@@ -97,7 +100,11 @@ export function Button({
         { minHeight: height - (flat ? 0 : big ? 8 : 6), paddingHorizontal: big ? SPACE.large : SPACE.normal },
       ]}
     >
-      {busy ? <ActivityIndicator color={made.on} /> : icon ? <Icon name={icon} size={big ? 40 : 30} /> : null}
+      {busy ? (
+        <ActivityIndicator color={made.on} />
+      ) : (
+        (picture ?? (icon ? <Icon name={icon} size={big ? 40 : 30} /> : null))
+      )}
       <Words
         kind={big ? 'buttonBig' : 'button'}
         lines={2}
