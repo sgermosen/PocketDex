@@ -1,0 +1,29 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
+
+diff --git a/apps/mobile/src/ui/text/letters.ts b/apps/mobile/src/ui/text/letters.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..c8994def2e45aacad2679516fef77130afb39c3e
+--- /dev/null
++++ b/apps/mobile/src/ui/text/letters.ts
+@@ -0,0 +1,20 @@
++/**
++ * Only for the test harness: browsers do not know the text size of a phone. Here a test chooses it, and every text grows as it does on a phone,
++ * so that a picture from the harness shows what somebody with large letters sees. On phones letters.native.ts takes the place of this file.
++ */
++import { Dimensions, useWindowDimensions } from 'react-native';
++
++let chosen = 1;
++/** Everybody who asks useWindowDimensions() for fontScale hears the same number: React Native's version for browsers always says 1. */
++Dimensions.addEventListener('change', ({ window: glass, screen }) => {
++  glass.fontScale = chosen;
++  screen.fontScale = chosen;
++});
++/** 1 = as drawn, 2 = the largest letters of most phones. Until the page is loaded again. */
++export function setLetters(times: number): void {
++  chosen = times;
++  (window.visualViewport ?? window).dispatchEvent(new Event('resize'));
++}
++
++/** How much larger a text has to be written by ourselves. grow = as far as it may. */
++export const useLarger = (grow: number): number => Math.min(useWindowDimensions().fontScale, grow);
