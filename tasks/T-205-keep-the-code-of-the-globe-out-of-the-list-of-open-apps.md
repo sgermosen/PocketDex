@@ -9,8 +9,8 @@ status: taken
 since: 2026-12-30 09:23
 by: 2026-12-30-a
 needs: [T-071]
-files: [apps/mobile/package.json, package-lock.json, apps/mobile/plugins/unwanted-permissions.json, apps/mobile/src/contracts/services.ts, apps/mobile/src/services/phone/device.ts, apps/mobile/src/services/create.ts, apps/mobile/src/nav/hooks.ts, apps/mobile/src/nav/index.ts, apps/mobile/src/features/place-globe/CopyGlobe.tsx, e2e/place-globe.spec.ts, docs/legal/SAFETY_CONCEPT.md]
-verify: npm run typecheck -- mobile && node apps/mobile/scripts/check-privacy.mjs && npm run e2e -- place-globe
+files: [apps/mobile/modules/hidden-window/ (new), apps/mobile/plugins/unwanted-permissions.json, apps/mobile/scripts/check-privacy.mjs, apps/mobile/src/contracts/services.ts, apps/mobile/src/services/phone/device.ts, apps/mobile/src/services/create.ts, apps/mobile/src/services/harness/diary.ts, apps/mobile/src/nav/hidden.ts (new), apps/mobile/src/nav/hide.ts (new), apps/mobile/src/nav/hooks.ts, apps/mobile/src/nav/index.ts, apps/mobile/src/features/place-globe/CopyGlobe.tsx, apps/mobile/src/features/gallery/pages/Code.tsx (new), apps/mobile/src/features/gallery/Gallery.tsx, apps/mobile/src/debug/parade.ts, tools/parade.mjs, tools/test/parade.test.ts, apps/mobile/test/ui/hidden.test.ts (new), e2e/place-globe.spec.ts, docs/legal/SAFETY_CONCEPT.md, docs/ARCHITECTURE.md, docs/guides/ADD_A_SCREEN.md]
+verify: npm run typecheck -- mobile && npx vitest run --project mobile ui/hidden && npx vitest run --project tools parade && node apps/mobile/scripts/check-privacy.mjs && npm run e2e -- place-globe
 parts: []
 ---
 
@@ -40,6 +40,27 @@ of open apps:** the phone takes it in the moment in which somebody leaves the ap
 - [ ] A screenshot and the list of open apps of an Android phone show no code.
 - [ ] The finished app asks for no permission more than before (`tools/native-privacy.mjs`).
 - [ ] Every other page can be photographed as before.
+- [ ] `npm run check` is green.
 
 ## Where it stands
-Just started.
+**Written and tried in the browser on 30 December. No build of the real app has had it inside yet, so the first two boxes are open.**
+
+**What is there**
+- `apps/mobile/modules/hidden-window`: our own Expo module, 40 lines of Kotlin, no package from npm, no permission. Expo links everything in `modules/` by itself (`expo-modules-autolinking resolve --platform android` names it, `--platform apple` does not). `hide(on)` sets or clears `FLAG_SECURE` on the main thread and answers with what the window
+  says about itself afterwards. When Android has made the activity anew in between, the new window is told before it is drawn.
+- **Why not `expo-screen-capture`:** three permissions and a listener for screenshots, for one flag.
+- **iPhone: no module, and nothing changes in its build.** No iPhone app can refuse a screenshot, and the code covers itself as soon as the app is *inactive*, which is before the picture for the list of open apps. `device.hidden()` answers false there and the code is drawn all the same.
+- `nav/hidden.ts` decides when. On: the code is drawn only when the phone has answered. **Off: only when the app is in front again and has drawn two pictures without the code.** React Native draws nothing while an app goes away, so in that moment the code is still in the window although the page has covered itself, and just then Android takes its picture.
+- `useHidden(on)` in `nav/`, used by `ShowCode` alone.
+- `check-privacy.mjs` reads the manifests of our own modules too. `DETECT_SCREEN_CAPTURE` is among the unwanted permissions.
+
+**How it was tried:** the unit tests, the browser test of the code (a phone that answers late, another app in front, back again, the page closed), and the Kotlin was compiled against the sources of the installed `expo-modules-core` with Kotlin 2.2.0 and Android 15: no complaint about our file. Gradle has not seen it.
+
+**The very next step: a new native build** (a commit with `[native]` in its message, or *Native apps* by hand), because `look -- phone` puts new JavaScript into the last finished app, and that one has no such module. Then `npm run look -- phone -g "code-"`. Three pictures in `.shots/phone`:
+| Scene | Right is |
+|---|---|
+| `code-hidden` | black or empty: Android refuses the picture. The code of the globe in it is a fault |
+| `code-list` | the list of open apps, taken from outside (`tools/parade.mjs` presses its button and calls the app back). An empty card |
+| `code-after` | the bag, as in every other picture |
+
+The log beside them (`.shots/phone/log.txt`) says `The window shall be hidden: true. It is: true` before the first picture and `… false. It is: false` before the third. *It is: false* behind *true* means that the app has no such module: it is an old build. `tools/native-privacy.mjs` runs in the native build by itself and answers the second box.

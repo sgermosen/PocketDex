@@ -5,6 +5,7 @@ import type { MusicId } from '@game/sound-factory/ids';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { StageTap } from '../../contracts/stage.ts';
 import { SunsetWash } from '../../fx/index.ts';
 import { nav, useAwake, useInFront, useLeaveGuard, useMusic } from '../../nav/index.ts';
@@ -21,6 +22,7 @@ import {
   SPACE,
   Speaker,
   useCrowded,
+  useRoom,
   useText,
   useTheme,
   Words,
@@ -80,8 +82,11 @@ export function GlobeScreen() {
   const { mode, modes, choose } = useWay();
   useSensors(outing !== null, mode);
   const sleepyBattery = useSleepyBattery();
-  // while they walk nobody touches the phone, and in the dark some phones stop counting steps. What is left for calling matters more
-  useAwake(outing !== null && !sleepyBattery);
+  // while they walk nobody touches the phone, and in the dark some phones stop counting steps. What is left for calling matters more.
+  // And everybody bends over the globe on the table: nobody touches the phone there either
+  useAwake((outing !== null && !sleepyBattery) || table.open);
+  // the shelf slides away then, and the button takes its place, far from the globe
+  const shelf = useRoom().bottom - useSafeAreaInsets().bottom;
 
   const near = useWorld((w) => w.near);
   const wells = useWorld((w) => w.wells);
@@ -205,7 +210,12 @@ export function GlobeScreen() {
 
   let panel: React.ReactNode = null;
   let footer: React.ReactNode = null;
-  if (table.open) footer = <RoomSigns room={table} />;
+  if (table.open)
+    footer = (
+      <View style={{ marginBottom: -Math.max(0, shelf) }}>
+        <RoomSigns room={table} />
+      </View>
+    );
   else if (moment === 'asleep')
     // before they put on their shoes, not half an hour later
     footer = (

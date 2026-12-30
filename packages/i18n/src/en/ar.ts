@@ -44,6 +44,8 @@ export const ar = {
     tap: 'Tap the floor, and it comes over.',
     tapMany: 'Tap the floor, and they come over.',
     table: 'Show me a table or a free spot on the floor.',
+    /** Nothing there for a while. The way back is the globe on the screen. */
+    noTable: 'I cannot find a good spot. Shall we go back to our globe?',
     snow: 'Tap the glass.',
   },
   broken: {

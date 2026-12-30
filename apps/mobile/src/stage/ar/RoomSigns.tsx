@@ -11,16 +11,17 @@ export interface RoomSignsProps {
 export function RoomSigns({ room: { open, hint, leave }, small = false }: RoomSignsProps) {
   const t = useText();
   if (!open || (small && !hint)) return null;
+  const asks = hint === 'nothing' || hint === 'noTable';
   return (
     <View style={styles.signs} pointerEvents="box-none" testID="room-signs">
       {hint ? <Speaker text={hint === 'stand' ? t('ar.stand') : t(`ar.sign.${hint}`)} /> : null}
-      {small && hint !== 'nothing' ? null : (
+      {small && !asks ? null : (
         <Button
           label={t('ar.button.leave')}
           icon="sign-close"
           // on paper, because nobody knows what the camera sees behind it. And when Wick has just asked whether we go on with the
           // picture, this is the next step
-          kind={hint === 'nothing' ? 'primary' : 'secondary'}
+          kind={asks ? 'primary' : 'secondary'}
           feeling="close"
           onPress={leave}
           style={styles.button}

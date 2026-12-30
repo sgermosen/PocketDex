@@ -155,14 +155,18 @@ function Glass() {
   );
 }
 
-/** Our own place: a little light over the roofs, and its glow on the street. It says nothing else, and nobody else has one. */
+/**
+ * Our own place: a little light over the roofs, and its glow on the street. It says nothing else, and nobody else has one. By day a glow alone
+ * is lost between red roofs, so the flame has an edge.
+ */
 function Here({ map, small }: { map: GlobeMap; small: number }) {
   const [{ x, z }] = useState(playerSpot);
   const calm = useCalm();
   const node = useRef<ViroNode>(null);
   const ready = useSprites(['glow', 'dot']);
   const halo = ready && spriteMaterial('glow', '#ff9d42', 'shine');
-  const core = ready && spriteMaterial('dot', '#ffe2a1', 'cover');
+  const rim = ready && spriteMaterial('dot', '#d9540f', 'cover');
+  const core = ready && spriteMaterial('dot', '#fff1b8', 'cover');
   useEffect(() => {
     if (calm) return;
     return loop.onFrame(({ time }) => {
@@ -188,7 +192,8 @@ function Here({ map, small }: { map: GlobeMap; small: number }) {
             <ViroQuad {...flat} width={0.045} height={0.045} opacity={0.8} materials={[halo]} renderingOrder={6} />
           ) : null}
         </ViroNode>
-        {core ? <ViroQuad {...flat} width={0.007} height={0.007} materials={[core]} renderingOrder={7} /> : null}
+        {rim ? <ViroQuad {...flat} width={0.018} height={0.018} materials={[rim]} renderingOrder={7} /> : null}
+        {core ? <ViroQuad {...flat} width={0.011} height={0.011} materials={[core]} renderingOrder={8} /> : null}
       </ViroNode>
     </ViroNode>
   );

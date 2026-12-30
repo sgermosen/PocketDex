@@ -12,7 +12,18 @@ import { planeOf, spotFor, tableFor } from './floor.ts';
 export type RoomState = 'closed' | 'searching' | 'here' | 'lost';
 /** A line of Wick: ar.sign.<hint>, only "stand" is ar.stand. */
 export type RoomHint =
-  'search' | 'slower' | 'bare' | 'dark' | 'nothing' | 'stand' | 'lost' | 'tap' | 'tapMany' | 'table' | 'snow';
+  | 'search'
+  | 'slower'
+  | 'bare'
+  | 'dark'
+  | 'nothing'
+  | 'stand'
+  | 'lost'
+  | 'tap'
+  | 'tapMany'
+  | 'table'
+  | 'noTable'
+  | 'snow';
 /** left = a finger or the screen, eclipse = the moon covers the sun, walk = nobody stands still any more, fast = a car or a bicycle, broken = the phone cannot do it now. */
 export type ClosedBy = 'left' | 'eclipse' | 'walk' | 'fast' | 'broken';
 
@@ -46,6 +57,8 @@ export const SURE_OF_THE_CARPET_MS = 2_500;
 const REASON_MS = 1_200;
 const LINE_MS = 3_500;
 const TAP_LINE_MS = 9_000;
+/** The meeting waits until this is said. */
+const TAP_LINE_OF_A_MEETING_MS = 5_000;
 /** Below this light iPhones see nothing either, but only Android says so. */
 const DARK = 120;
 
@@ -56,6 +69,7 @@ const WISHES: Record<Exclude<ArMode['mode'], 'tabletop'>, SpotWish> = {
 
 /** What Wick asks for first. */
 const searches = (mode: ArMode | null): RoomHint => (mode?.mode === 'tabletop' ? 'table' : 'search');
+const tapLine = (mode: ArMode | null): number => (mode?.mode === 'encounter' ? TAP_LINE_OF_A_MEETING_MS : TAP_LINE_MS);
 /** Good news. It interrupts whatever he says. */
 const ARRIVED: ReadonlySet<RoomHint | null> = new Set(['tap', 'tapMany', 'snow']);
 
@@ -88,7 +102,7 @@ export function createRoom(switchTo: (engine: Engine) => void) {
     if (since.restless >= RESTLESS_MS) return 'stand';
     if (state === 'lost') return 'lost';
     if (state === 'here') {
-      if (tapped || since.state >= TAP_LINE_MS) return null;
+      if (tapped || since.state >= tapLine(mode)) return null;
       if (mode?.mode === 'tabletop') return 'snow';
       return mode?.mode === 'photo' && mode.creatures.length > 1 ? 'tapMany' : 'tap';
     }
@@ -99,7 +113,7 @@ export function createRoom(switchTo: (engine: Engine) => void) {
     const trouble = sure ? reason : undefined;
     const dark = trouble === 'dark' || light < DARK;
     if (dark) return 'dark';
-    if (since.state >= NOTHING_FOUND_MS) return 'nothing';
+    if (since.state >= NOTHING_FOUND_MS) return mode?.mode === 'tabletop' ? 'noTable' : 'nothing';
     return trouble ?? searches(mode);
   }
   function speak(ms: number): void {

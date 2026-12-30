@@ -54,7 +54,7 @@ export const MapView = memo(function MapView(props: MapViewProps) {
   const [size, frame] = useSize();
   const [center, setCenter] = useState(ground);
   const streets = useStreets(ground, squares);
-  const { laid, paint } = streets;
+  const { laid, letters, paint } = streets;
   const still = busy || stands !== 'no';
   const { x, y, scale, held, gesture, go } = useMoving({
     ground,
@@ -75,11 +75,11 @@ export const MapView = memo(function MapView(props: MapViewProps) {
   }, [squares, center, radiusM, size]);
   useEffect(() => () => squares.stop(), [squares]);
   const here = useStore(squares.store, (state) => state.here);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only streets that have just come call for this, movements paint by themselves
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only streets that have just come and letters of another size call for this, movements paint by themselves
   useEffect(() => {
     const scaled = scaleFor(radiusM, Math.min(size.width, size.height));
     if (scaled > 0 && here.length) void paint({ middle: { x: x.value, y: y.value }, scale: scaled, ...size });
-  }, [here]);
+  }, [here, letters]);
 
   const seen = useSharedValue(0);
   const painted = laid !== null;

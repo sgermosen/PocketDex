@@ -73,8 +73,8 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
     await camera.enter();
     setEntering(false);
   };
-  /** Wick still looks for the floor, and says so. One sentence at a time. */
-  const looks = camera.open && !camera.there;
+  /** Wick still looks for the floor, or tells what a finger on it does. One sentence at a time. */
+  const looks = camera.open && (!camera.there || camera.hint === 'tap');
 
   const { asking, away } = useLater(canWait(beat), over, camera);
   const walksOn = useWorld((w) => !w.calm) && canWait(beat);

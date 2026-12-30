@@ -8,8 +8,8 @@ import { MARK_R } from './marks.ts';
 
 /** Points. It grows with the letters of the phone, but on a map there is not room for the largest ones. */
 export const WORD = { size: 11, grow: 1.45 } as const;
-/** From so many points per metre on, a globe of 1 km, the quiet streets have names as well. */
-const STREETS_FROM = 0.105;
+/** From so many points per metre on the quiet streets have names as well: a globe of 1.2 km on most phones, the usual 800 m on the smallest one. */
+const STREETS_FROM = 0.09;
 /** Points of air: before and behind a word, above and below it, and around a sign. */
 const AIR = { ends: 6, sides: 2, sign: 3 } as const;
 /** From middle to middle. A long street says its name again, but not in every block. */

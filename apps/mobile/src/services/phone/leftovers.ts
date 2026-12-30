@@ -1,7 +1,8 @@
 /**
  * The 3D engine never reads a model where it lies. It copies it first, also one that is on the phone already, and forgets the copy
  * (`VROGLTFLoader::loadGLTFFromResource`). A family that walks a lot would lose gigabytes that way, and the streets around a home would stay on the
- * phone when the globe has long gone from there.
+ * phone when the globe has long gone from there. And a photo of the own room begins as a file of the engine: when the app dies in that moment, nobody
+ * else would ever take it away.
  */
 import { Directory, File, Paths } from 'expo-file-system';
 import { AppState, Platform } from 'react-native';
@@ -20,20 +21,43 @@ const START_MS = 10_000;
 const copies = (): Directory =>
   Platform.OS === 'ios' ? new Directory(Paths.cache.parentDirectory.parentDirectory, 'tmp') : Paths.cache;
 
-function sweep(): void {
+/** The engine calls a photo of the own room like this, and `stage/picture.native.ts` takes it away a moment later. */
+export const ROOM_PICTURE = 'stage-room';
+/**
+ * Where that file lies (looked up in 3.6.0, `MediaCapture.getAppMediaDir`). Android: in the folder for pictures that the phone gives to every app,
+ * outside of our own ones, and Expo has no name for it. iPhones: beside the copies.
+ */
+function placesOfPictures(): Directory[] {
+  if (Platform.OS === 'ios') return [copies()];
+  const [, user = '0', app] = /\/data\/(?:user\/(\d+)|data)\/([^/]+)/.exec(Paths.document.uri) ?? [];
+  const pictures = new Directory(`file:///storage/emulated/${user}/Android/data/${app}/files/Pictures`);
+  return [...(app ? [pictures] : []), Paths.document];
+}
+
+/** A clock that was wrong once must not keep them for years. */
+const isOld = (file: File): boolean => Math.abs(Date.now() - (file.lastModified ?? 0)) > SPARE_MS;
+function clear(folder: () => Directory, goes: (file: File) => boolean): void {
   try {
-    for (const file of copies().list()) {
-      if (!(file instanceof File) || !COPY.test(file.name)) continue;
-      // a clock that was wrong once must not keep them for years
-      if (Math.abs(Date.now() - (file.lastModified ?? 0)) > SPARE_MS) file.delete();
-    }
+    for (const file of folder().list()) if (file instanceof File && goes(file)) file.delete();
   } catch {
     // the next time
   }
 }
 
+/** Nobody has made a photo since then: what was there before belongs to an app that has died. */
+let began = 0;
+function sweep(): void {
+  clear(copies, (file) => COPY.test(file.name) && isOld(file));
+  for (const place of placesOfPictures())
+    clear(
+      () => place,
+      (file) => file.name.startsWith(`${ROOM_PICTURE}.`) && (isOld(file) || (file.lastModified ?? 0) < began),
+    );
+}
+
 /** Sweeps now, for what a crash has left, then every few minutes, whenever the app leaves the front, and at once when the phone is full. */
 export function keepSwept(): void {
+  began = Date.now();
   setTimeout(sweep, START_MS);
   setInterval(sweep, EVERY_MS);
   noRoom.add(sweep);

@@ -105,7 +105,8 @@ test('names that nobody can draw are left out, and the map is the one that it wa
   const look = async (): Promise<string> => {
     await lookAt(game, 'madrid', /^Madrid\. Spain/);
     const picture = await mapPicture(game);
-    await game.do((g) => g.nav.back());
+    await game.do((g) => g.nav.reset('globe'));
+    await game.at('globe');
     return picture;
   };
   const named = await look();
