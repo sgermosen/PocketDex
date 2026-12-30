@@ -53,13 +53,14 @@
         -0.33
       ],
       "c": [
-        "b-2",
-        "b+16"
+        "b+8",
+        "b+30"
       ],
       "mat": "glow",
       "glow": 0.35,
       "bone": "body",
-      "nu": 48
+      "nu": 48,
+      "loose": true
     },
     {
       "id": "torso",
