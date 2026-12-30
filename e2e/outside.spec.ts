@@ -52,3 +52,25 @@ test('a link asks once, a quick finger types nothing into the question, and a pa
   await game.tap('OK');
   await expect(game.page.getByTestId('dialog')).toHaveCount(0);
 });
+
+test('after three wrong answers the keys rest for a while, and the question says so', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await game.do((g) => {
+    g.grownUp('ask');
+    g.nav.push('gallery', { page: 'type/refunds' });
+  });
+  const link = game.control(/^Google Play/).last();
+  const note = game.page.getByTestId('grown-up-again');
+  await link.click();
+  for (const says of ['Try again', 'Try again', 'One moment...']) {
+    await game.page.getByTestId('grown-up-key-1').click();
+    await game.page.getByTestId('grown-up-key-sign-check').click();
+    await expect(note).toHaveText(says);
+  }
+  await game.picture('resting', { also: ['small'] });
+  // asked anew it has not forgotten, and it still says why its keys are pale
+  await game.tap('Cancel');
+  await expect(game.page.getByTestId('grown-up-question')).toHaveCount(0);
+  await link.click();
+  await expect(note).toHaveText('One moment...');
+});

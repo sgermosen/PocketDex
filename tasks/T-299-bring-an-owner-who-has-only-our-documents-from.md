@@ -6,7 +6,7 @@ tier: sonnet
 size: M
 area: ops
 status: taken
-since: 2026-12-30 13:39
+since: 2026-12-30 14:18
 by: 2026-12-30-a
 needs: []
 files: [README.md, infra/setup.sh, infra/deploy.sh, infra/production.env.example, infra/compose.production.yml, infra/test.sh, infra/README.md, docs/DEPLOYMENT.md, docs/store/REVIEW_NOTES.md, docs/store/README.md, tools/release/play-upload.mjs, tools/test/play-upload.test.ts, .github/workflows/release.yml, apps/mobile/eas.json]

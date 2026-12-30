@@ -4,8 +4,10 @@
  * so there is no special case that can break it.
  */
 
+import type { Steps } from '../steps.ts';
+import { finish } from '../steps.ts';
 import { hypot, simplifyRing } from './lines.ts';
-import { followLinks, LINKS } from './march.ts';
+import { followSteps, LINKS } from './march.ts';
 import { signedArea, tidyRing } from './rings.ts';
 
 export interface UniteOptions {
@@ -19,8 +21,17 @@ export interface UniteOptions {
   minAreaM2: number;
 }
 
+/** So many lines of the grid between two pauses. */
+const PAUSE = 24;
+
 /** Sorted [start, end, start, end, ...] of the inside along every grid line. axis 0 = lines along x. */
-function scan(rings: readonly number[][], axis: 0 | 1, first: number, lines: number, o: UniteOptions): number[][] {
+function* scan(
+  rings: readonly number[][],
+  axis: 0 | 1,
+  first: number,
+  lines: number,
+  o: UniteOptions,
+): Steps<number[][]> {
   const found: number[][] = Array.from({ length: lines }, () => []);
   const hits: Array<Array<[at: number, turn: number]>> = Array.from({ length: lines }, () => []);
   for (const ring of rings) {
@@ -49,29 +60,37 @@ function scan(rings: readonly number[][], axis: 0 | 1, first: number, lines: num
       }
       hits[k] = [];
     }
+    yield;
   }
-  return found.map((spans, k) => {
-    const line = first + k * o.stepM;
-    const reach = o.radiusM * o.radiusM - line * line;
-    if (!spans.length || reach <= 0) return [];
-    const chord = Math.sqrt(reach);
-    const pairs: Array<[number, number]> = [];
-    for (let i = 0; i < spans.length; i += 2) pairs.push([spans[i]!, spans[i + 1]!]);
-    pairs.sort((p, q) => p[0] - q[0]);
-    const merged: number[] = [];
-    for (const [a, b] of pairs) {
-      const last = merged.length - 1;
-      if (last > 0 && a - merged[last]! <= o.closeM) merged[last] = Math.max(merged[last]!, b);
-      else merged.push(a, b);
-    }
-    const out: number[] = [];
-    for (let i = 0; i < merged.length; i += 2) {
-      const a = Math.max(-chord, merged[i]!);
-      const b = Math.min(chord, merged[i + 1]!);
-      if (b > a) out.push(a, b);
-    }
-    return out;
-  });
+  const out: number[][] = [];
+  for (const [k, spans] of found.entries()) {
+    if (k % PAUSE === 0) yield;
+    out.push(insideOf(spans, first + k * o.stepM, o));
+  }
+  return out;
+}
+
+/** One line of the grid: what overlaps becomes one, and whatever lies outside of the disc goes. */
+function insideOf(spans: readonly number[], line: number, o: UniteOptions): number[] {
+  const reach = o.radiusM * o.radiusM - line * line;
+  if (!spans.length || reach <= 0) return [];
+  const chord = Math.sqrt(reach);
+  const pairs: Array<[number, number]> = [];
+  for (let i = 0; i < spans.length; i += 2) pairs.push([spans[i]!, spans[i + 1]!]);
+  pairs.sort((p, q) => p[0] - q[0]);
+  const merged: number[] = [];
+  for (const [a, b] of pairs) {
+    const last = merged.length - 1;
+    if (last > 0 && a - merged[last]! <= o.closeM) merged[last] = Math.max(merged[last]!, b);
+    else merged.push(a, b);
+  }
+  const out: number[] = [];
+  for (let i = 0; i < merged.length; i += 2) {
+    const a = Math.max(-chord, merged[i]!);
+    const b = Math.min(chord, merged[i + 1]!);
+    if (b > a) out.push(a, b);
+  }
+  return out;
 }
 
 /** Where the area around the inside point ends on its way to the outside point. */
@@ -80,6 +99,15 @@ function borderBetween(spans: readonly number[], inside: number, outside: number
     if (spans[i]! <= inside && inside <= spans[i + 1]!) return outside > inside ? spans[i + 1]! : spans[i]!;
   }
   return (inside + outside) / 2;
+}
+
+const ALL_INSIDE = 0x01010101;
+/** The four cells from this node on have the same on all sides, inside or outside: no border runs through them. */
+function isEven(fours: Uint32Array, mask: Uint8Array, node: number, n: number): boolean {
+  const word = fours[node >> 2]!;
+  if (word !== fours[(node + n) >> 2]! || (word !== 0 && word !== ALL_INSIDE)) return false;
+  const side = word & 1;
+  return mask[node + 4] === side && mask[node + n + 4] === side;
 }
 
 /** Gives back the corners that the grid has cut off. */
@@ -115,35 +143,45 @@ function squareCorners(ring: number[], reach: number): number[] {
 }
 
 /** Clean outlines that do not overlap: areas counter-clockwise, holes clockwise. */
-export function uniteRings(rings: readonly number[][], o: UniteOptions): number[][] {
+export const uniteRings = (rings: readonly number[][], o: UniteOptions): number[][] => finish(uniteSteps(rings, o));
+
+/** The same with pauses. Same outlines, exactly the same result. */
+export function* uniteSteps(rings: readonly number[][], o: UniteOptions): Steps<number[][]> {
   const usable = rings.map((r) => tidyRing(r)).filter((r) => r.length >= 6);
   if (!usable.length) return [];
   const step = o.stepM;
   // a crooked start keeps grid lines away from round input numbers
   const first = -o.radiusM - step * 1.3137;
-  const n = Math.ceil((2 * o.radiusM) / step) + 4;
-  const rows = scan(usable, 0, first, n, o);
-  const columns = scan(usable, 1, first, n, o);
+  // four nodes are looked at together below
+  const n = Math.ceil((2 * o.radiusM) / step / 4 + 1) * 4;
+  const rows = yield* scan(usable, 0, first, n, o);
+  const columns = yield* scan(usable, 1, first, n, o);
   const mask = new Uint8Array(n * n);
-  rows.forEach((spans, j) => {
+  for (const [j, spans] of rows.entries()) {
+    if (j % PAUSE === 0) yield;
     for (let k = 0; k < spans.length; k += 2) {
       const from = Math.ceil((spans[k]! - first) / step);
       const to = Math.floor((spans[k + 1]! - first) / step);
       if (to >= from) mask.fill(1, j * n + from, j * n + to + 1);
     }
-  });
-  columns.forEach((spans, i) => {
+  }
+  for (const [i, spans] of columns.entries()) {
+    if (i % PAUSE === 0) yield;
     for (let k = 0; k < spans.length; k += 2) {
       const to = Math.floor((spans[k + 1]! - first) / step);
       for (let j = Math.ceil((spans[k]! - first) / step); j <= to; j++) mask[j * n + i] = 1;
     }
-  });
+  }
 
   // edge numbers: even = along x from node (i, j), odd = along y from node (i, j)
   const next = new Map<number, number>();
+  const fours = new Uint32Array(mask.buffer);
   for (let j = 0; j + 1 < n; j++) {
+    if (j % PAUSE === 0) yield;
     const row = j * n;
     for (let i = 0; i + 1 < n; i++) {
+      // the largest globe has seven million cells, and nearly all of them lie far away from any border
+      while (i % 4 === 0 && i + 4 < n && isEven(fours, mask, row + i, n)) i += 4;
       const a = mask[row + i]!;
       const d = mask[row + n + i]!;
       const code = a + mask[row + i + 1]! * 2 + mask[row + n + i + 1]! * 4 + d * 8;
@@ -153,7 +191,9 @@ export function uniteRings(rings: readonly number[][], o: UniteOptions): number[
     }
   }
   const out: number[][] = [];
-  for (const loop of followLinks(next).closed) {
+  const { closed } = yield* followSteps(next);
+  for (const loop of closed) {
+    yield;
     const ring: number[] = [];
     for (const edge of loop) {
       const node = edge >> 1;

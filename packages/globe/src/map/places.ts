@@ -5,6 +5,7 @@ import { Buckets } from '../geometry/buckets.ts';
 import type { Box } from '../geometry/lines.ts';
 import { cutLineToBox, hypot } from '../geometry/lines.ts';
 import { cellGrid, SlotCode } from '../slots.ts';
+import type { Steps } from '../steps.ts';
 import type { GlobeMap, Place } from '../types.ts';
 import type { Ground } from './ground.ts';
 import { MAJOR_CLEAR_M, ROAD_HALF_M, SIDEWALK_M } from './ground.ts';
@@ -43,7 +44,7 @@ interface Candidate {
 }
 
 /** `openLand`: nobody owns the ground, so a place may be anywhere on it (invented meadow). */
-export function findPlaces(ground: Ground, spots: Joined['spots'], openLand = false): Place[] {
+export function* findPlaces(ground: Ground, spots: Joined['spots'], openLand = false): Steps<Place[]> {
   const { map, radiusM } = ground;
   const { salt } = map.globe;
   const grid = cellGrid(radiusM);
@@ -62,27 +63,30 @@ export function findPlaces(ground: Ground, spots: Joined['spots'], openLand = fa
     if (hypot(x0 + middle, y0 + middle) > radiusM + grid.sizeM * 0.71) continue;
     const box = { x0, y0, x1: x0 + grid.sizeM, y1: y0 + grid.sizeM };
     const rng = new Rng(hash32(salt, 'place', cell));
+    yield;
     cells.push({ cell, box, pos: bestIn(ground, box, rng, spotCells.get(cell) ?? [], openLand) });
   }
   const taken = cells.flatMap(({ pos }) => pos ?? []);
   for (const one of cells) {
     if (one.pos) continue;
+    yield;
     one.pos = atBorderOf(ground, one.box, taken);
     if (one.pos) taken.push(one.pos);
   }
-  const places = cells.flatMap(({ cell, pos }): Place[] => {
-    if (!pos) return [];
+  const places: Place[] = [];
+  for (const [n, { cell, pos }] of cells.entries()) {
+    if (n % 32 === 0) yield;
+    if (!pos) continue;
     const spot = spotAt(ground, pos, spots);
-    return [
-      {
-        slot: code.slotOf(cell),
-        pos,
-        ring: ringOf(hypot(pos.x, pos.y), radiusM),
-        well: false,
-        ...(spot ? { spot } : {}),
-      },
-    ];
-  });
+    places.push({
+      slot: code.slotOf(cell),
+      pos,
+      ring: ringOf(hypot(pos.x, pos.y), radiusM),
+      well: false,
+      ...(spot ? { spot } : {}),
+    });
+  }
+  yield;
   chooseWells(places, radiusM);
   return places;
 }
