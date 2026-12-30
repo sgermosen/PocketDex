@@ -73,12 +73,15 @@ const MOST = BALANCE.limits.monthlyCeilingCents / DOLLAR;
 const USUAL = BALANCE.limits.monthlyCapCents;
 const asMoney = (dollars: number): string => `US$${dollars}`;
 const LOW = 700;
+/** Here the picture goes: what a limit is worth, and from when it counts, matters more. */
+const TINY = 600;
 
 /** Purchases are off. First what this is, then the limit, and both together switch them on (charter E9). */
 export function Off({ capCents, children }: { capCents: number; children: React.ReactNode }) {
   const t = useText();
   const { realm } = useTheme();
-  const low = useWindowDimensions().height < LOW;
+  const { height } = useWindowDimensions();
+  const low = height < LOW;
   const [cents, setCents] = useState(capCents >= DOLLAR ? Math.min(capCents, USUAL) : USUAL);
   const [busy, setBusy] = useState(false);
   const about = useAbout(cents)?.[0];
@@ -125,20 +128,22 @@ export function Off({ capCents, children }: { capCents: number; children: React.
       }
     >
       <View style={styles.what}>
-        <View
-          style={[
-            styles.patch,
-            {
-              width: size,
-              height: size,
-              borderRadius: size / 2,
-              backgroundColor: mix(realm.accent, colours.paperLight, 0.8),
-              borderColor: mix(realm.accent, colours.paper, 0.4),
-            },
-          ]}
-        >
-          <Icon name="purse" size={Math.round(size * 0.64)} />
-        </View>
+        {height < TINY ? null : (
+          <View
+            style={[
+              styles.patch,
+              {
+                width: size,
+                height: size,
+                borderRadius: size / 2,
+                backgroundColor: mix(realm.accent, colours.paperLight, 0.8),
+                borderColor: mix(realm.accent, colours.paper, 0.4),
+              },
+            ]}
+          >
+            <Icon name="purse" size={Math.round(size * 0.64)} />
+          </View>
+        )}
         <Words kind="title" align="center">
           {t('familyStore.off.title')}
         </Words>

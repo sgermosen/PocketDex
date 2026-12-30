@@ -17,6 +17,9 @@ export function tableState({
   return family ? 'family' : 'loading';
 }
 
+/** So high is a phone on which the table and a long card below it do not fit. */
+export const LOWEST = 640;
+
 // ---------------------------------------------------------------- people
 
 /** A name and a face. Nothing else about a person is shown here, so nothing else comes along. */
@@ -221,6 +224,17 @@ export function nameCards(names: readonly string[], count: number, width: number
   };
 }
 export const NAME_PADDING = PADDING;
+
+/** A usual letter, not a wide one: whatever would just fit stays in one line. */
+const USUAL = 0.5;
+/** A long name breaks where both lines are about as long. A text that wraps by itself keeps a card as wide as it can be, with empty paper. */
+export function inLines(name: string, { width, letters }: NameCards): string {
+  const words = name.split(' ');
+  if (words.length < 2 || name.length * USUAL * letters <= width - 2 * PADDING.side) return name;
+  const broken = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')]);
+  const longest = (lines: string[]): number => Math.max(...lines.map((line) => line.length));
+  return broken.reduce((best, one) => (longest(one) < longest(best) ? one : best)).join('\n');
+}
 export const lineOf = (letters: number): number => Math.round(letters * LABEL.line);
 
 // ---------------------------------------------------------------- jar

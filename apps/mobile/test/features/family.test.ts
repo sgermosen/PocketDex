@@ -17,6 +17,7 @@ import type { Seat } from '../../src/features/family/table.ts';
 import {
   CHAIR_ABOVE,
   emptyChairs,
+  inLines,
   jarOf,
   jarSize,
   layTable,
@@ -196,6 +197,13 @@ describe('the names', () => {
     expect(letters(1.2)).toBe(18);
     expect(letters(2)).toBe(letters(1.5));
     expect(letters(1.5)).toBeGreaterThan(20);
+  });
+  it('break in the middle when they are too long, and only then', () => {
+    const card = { width: 123, height: 46, letters: 15 };
+    expect(inLines('Fideo Plateado', card)).toBe('Fideo Plateado');
+    expect(inLines('Helecho Saltarín', card)).toBe('Helecho\nSaltarín');
+    expect(inLines('Gotita de Brisa', { ...card, width: 90 })).toBe('Gotita\nde Brisa');
+    expect(inLines('Constantinopolitana', card)).toBe('Constantinopolitana');
   });
   it('take a second line only when they need one', () => {
     expect(nameCards(['Brave Kite'], 4, 382, 1).height).toBeLessThan(

@@ -331,17 +331,20 @@ test('a place that is not safe, without a network, on the smallest phone with la
   }).toPass();
   await game.picture('not-here-nobody', { also: ['phone'] });
 
+  // somebody whom the family knows has a face and a name. Chance may have sent a second one of them
+  const friend = game.page.getByTestId(/^waits-p:p-test-snoozle/);
   await expect(async () => {
     await game.do((g) => g.nav.reset('globe'));
     await game.tap('¿Cómo caminamos?');
     await game.tap(/¿Hay aquí un lugar que no es seguro/);
-    await expect(game.control(/^Snoozle\. a unos/)).toBeVisible({ timeout: 2_000 });
+    await expect(friend).toBeVisible({ timeout: 2_000 });
   }).toPass();
+  await expect(friend).toHaveAccessibleName(/^Snoozle\. a unos/);
   await game.settled();
   await largeLetters(game);
   await game.settled(300);
   await game.page.screenshot({ path: '.shots/globe/not-here-large-letters.es.png' });
-  await game.control(/^Snoozle\. a unos/).click();
+  await friend.click();
   await game.tap('Que nadie espere aquí');
   await expect(game.text('Listo, en este teléfono')).toBeVisible();
   await game.settled();

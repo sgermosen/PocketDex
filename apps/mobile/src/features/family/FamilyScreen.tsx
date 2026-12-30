@@ -1,5 +1,5 @@
 import type { ComponentRef } from 'react';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { playFx } from '../../fx/index.ts';
 import { nav, useInFront } from '../../nav/index.ts';
@@ -23,13 +23,14 @@ import { JarCard, Letter, SeenLine, Unplugged } from './Cards.tsx';
 import { Doors } from './Doors.tsx';
 import { Jar } from './Jar.tsx';
 import { Table } from './Table.tsx';
-import { emptyChairs, jarOf, jarSize, layTable, nameCards, piecesIn, sittingAt, tableState } from './table.ts';
+import { emptyChairs, jarOf, jarSize, LOWEST, layTable, nameCards, piecesIn, sittingAt, tableState } from './table.ts';
 
 /** On a lower phone, and that is nearly all of them, the doors make room for the one big step. */
 const LOW = 900;
-const LOWEST = 640;
 /** So close to the edge of the phone the table may come: names need the width more than the paper does. */
 const EDGE = 4;
+/** Where the big button was, there are doors now. Small fingers drum, and nobody wanted to go through one of them. */
+const DRUMMING_MS = 900;
 
 /** Who is here, and what do we do together? A kitchen table with everybody around it, and a jar that all of them fill. */
 export function FamilyScreen() {
@@ -68,11 +69,24 @@ export function FamilyScreen() {
 
   const jar = useMemo(() => jarOf({ quests }, content), [quests, content]);
   const full = jar?.full ?? false;
+  const [drumming, setDrumming] = useState(false);
+  useEffect(() => {
+    if (!drumming) return;
+    const timer = setTimeout(() => setDrumming(false), DRUMMING_MS);
+    return () => clearTimeout(timer);
+  }, [drumming]);
+  // somebody else has put in the last piece: whoever does not see the glow hears it
+  const wasFull = useRef(full);
+  useEffect(() => {
+    if (full && !wasFull.current && inFront) AccessibilityInfo.announceForAccessibility(t('family.jar.full'));
+    wasFull.current = full;
+  }, [full, inFront, t]);
   const glass = useRef<ComponentRef<typeof View>>(null);
   function open(): void {
     if (!jar?.full) return;
     const result = useGame.getState().run({ type: 'quest.claim', id: jar.quest.id });
     if (!result.ok) return feel.softNo();
+    setDrumming(true);
     // sound, note and flying rewards come by themselves
     glass.current?.measureInWindow((x, y, w, h) => playFx('confetti', { at: { x: x + w / 2, y: y + h / 4 } }));
     AccessibilityInfo.announceForAccessibility(
@@ -90,7 +104,7 @@ export function FamilyScreen() {
   }
 
   /** Stays at the bottom while the table scrolls: nobody has to look for it. */
-  const ways =
+  const under =
     state === 'away' || state === 'paused' ? (
       <Unplugged state={state} role={role} />
     ) : state === 'guest' ? (
@@ -98,6 +112,7 @@ export function FamilyScreen() {
     ) : (
       <Doors />
     );
+  const ways = <View pointerEvents={drumming ? 'none' : 'auto'}>{under}</View>;
   // the letter is long, and the jar is more important to a child than a letter to somebody else
   const crowded = (full && height < LOW) || (state === 'guest' && height < LOWEST);
   const big = full ? (
@@ -118,7 +133,7 @@ export function FamilyScreen() {
         />
       }
       footer={
-        big || ways ? (
+        big || !crowded ? (
           <>
             {big}
             {crowded ? null : ways}

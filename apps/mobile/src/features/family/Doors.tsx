@@ -6,7 +6,7 @@ import { services } from '../../services/index.ts';
 import { createLoaded } from '../../state/loaded.ts';
 import { useLoaded } from '../../state/use-loaded.ts';
 import type { IconName } from '../../ui/index.ts';
-import { IconButton, READING_WIDTH, SPACE, useText, Words } from '../../ui/index.ts';
+import { IconButton, READING_WIDTH, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
 import { lineOf, wholeWords, wishedLetters } from './table.ts';
 
 const parcels = createLoaded<readonly GiftInfo[]>([], () => services.net.call('GET /v1/gifts'));
@@ -25,6 +25,7 @@ export function Doors() {
   // whatever goes wrong with the post is no news for a kitchen table
   const waiting = state === 'ready' ? value.length : 0;
   const { width, fontScale } = useWindowDimensions();
+  const { bigButtons } = useTheme();
   const doors = DOORS.filter(({ screen }) => nav.has(screen)).map((door) => ({
     ...door,
     label: t(`family.door.${door.id}`),
@@ -36,6 +37,9 @@ export function Doors() {
     column,
     wishedLetters(fontScale),
   );
+  const usual = width < 360 ? 58 : width > 700 ? 84 : 64;
+  // as much larger as its neighbour allows
+  const size = bigButtons ? Math.max(usual, Math.min(usual + 16, Math.floor(column) - 2)) : usual;
   return (
     <View style={styles.row} testID="doors">
       {doors.map(({ id, screen, icon, label }) => (
@@ -43,7 +47,7 @@ export function Doors() {
           <IconButton
             icon={icon}
             label={label}
-            size={width < 360 ? 58 : width > 700 ? 84 : 64}
+            size={size}
             {...(id === 'gift' && waiting ? { badge: waiting } : {})}
             onPress={() => nav.push(screen)}
             testID={`door-${id}`}
