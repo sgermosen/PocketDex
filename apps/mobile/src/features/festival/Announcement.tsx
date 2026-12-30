@@ -5,8 +5,8 @@ import type { IconName } from '../../ui/index.ts';
 import { Icon, mix, SPACE, Words } from '../../ui/index.ts';
 import { useCrowded } from '../../ui/text/crowded.ts';
 import { readableUnder } from '../../ui/theme/colour-math.ts';
-import { EVEN } from './even.ts';
 import { PAPER } from './on-paper.ts';
+import { Printed } from './Printed.tsx';
 import type { Inks } from './prints/print.ts';
 
 /** The one sentence of a festival, on a printed ribbon below its picture. */
@@ -18,16 +18,15 @@ export function Ribbon({ text, inks, large }: { text: string; inks: Inks; large:
       <Tail colour={back} fold={mix(inks.key, '#000000', 0.45)} right />
       <View style={[styles.face, { backgroundColor: inks.key }]}>
         <View style={[styles.line, { borderColor: inks.second }]} />
-        <Words
-          {...EVEN}
+        <Printed
           kind={large ? 'heading' : 'strong'}
           align="center"
           color="cream"
           accessibilityRole="text"
-          style={[EVEN.style, large && styles.spoken]}
+          style={[large && styles.spoken]}
         >
           {text}
-        </Words>
+        </Printed>
       </View>
     </View>
   );

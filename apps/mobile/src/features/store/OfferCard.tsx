@@ -139,6 +139,7 @@ const styles = StyleSheet.create({
   not: { flexGrow: 1, flexShrink: 1 },
   // a whole line for a sentence with a name in it
   has: { flexBasis: '100%', flexDirection: 'row', alignItems: 'center', gap: SPACE.small },
-  price: { minWidth: 112, marginLeft: 'auto' },
+  // flexShrink: a phone never wraps a row in which only one thing may both grow and shrink (docs/guides/ADD_A_SCREEN.md, 15)
+  price: { minWidth: 112, marginLeft: 'auto', flexShrink: 1 },
   shrink: { flexShrink: 1 },
 });

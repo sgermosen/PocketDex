@@ -1,8 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 import type { IconName } from '../../ui/index.ts';
-import { Icon, mix, SPACE, Words } from '../../ui/index.ts';
-import { EVEN } from './even.ts';
+import { Icon, mix, SPACE } from '../../ui/index.ts';
 import { PAPER } from './on-paper.ts';
+import { Printed } from './Printed.tsx';
 import type { Inks } from './prints/print.ts';
 
 /** What everybody gets a little more of these days, on a ticket as at the entrance of a fair. */
@@ -11,9 +11,9 @@ export function Ticket({ icon, text, inks }: { icon: IconName; text: string; ink
     <View style={[styles.ticket, { backgroundColor: mix(inks.second, PAPER, 0.62), borderColor: inks.key }]}>
       <Icon name={icon} size={34} />
       <View style={[styles.tear, { borderColor: inks.key }]} />
-      <Words {...EVEN} kind="strong" color={inks.key} style={[EVEN.style, styles.words]}>
+      <Printed kind="strong" color={inks.key} style={styles.words}>
         {text}
-      </Words>
+      </Printed>
       <View style={[styles.notch, styles.left, { borderColor: inks.key }]} />
       <View style={[styles.notch, styles.right, { borderColor: inks.key }]} />
     </View>

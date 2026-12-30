@@ -22,7 +22,13 @@ export const SIGNAL_POINTS = {
 } as const;
 export type SignalRule = keyof typeof SIGNAL_POINTS;
 
-/** At most one row per player, rule and day, so that a loop in a program cannot fill the table. */
+/** From so many points on, a person of the support team looks at somebody. */
+export const RISK_QUEUE_FROM = 40;
+
+/**
+ * At most one row per player, rule and day, so that a loop in a program cannot fill the table. A row that somebody has
+ * called harmless does not count: what happens afterwards is new.
+ */
 export async function signal(
   t: Queryable,
   playerId: string,
@@ -32,7 +38,9 @@ export async function signal(
 ): Promise<void> {
   await t.query(
     `INSERT INTO signals (player_id, at, rule, points, detail)
-     SELECT $1, $2, $3, $4, $5 WHERE NOT EXISTS (SELECT 1 FROM signals WHERE player_id = $1 AND rule = $3 AND at > $6)`,
+     SELECT $1, $2, $3, $4, $5 WHERE NOT EXISTS (
+       SELECT 1 FROM signals WHERE player_id = $1 AND rule = $3
+         AND at > GREATEST($6, (SELECT risk_cleared_at FROM players WHERE id = $1)))`,
     [playerId, now, rule, SIGNAL_POINTS[rule], detail.slice(0, 200), now - 86_400_000],
   );
 }
