@@ -15,10 +15,12 @@ export interface Table {
   asked: FriendInfo[];
   close: FriendInfo[];
 }
-const PLACES = { incoming: 'asking', waitingParent: 'waiting', outgoing: 'asked', friend: 'close' } as const satisfies Record<
-  FriendInfo['status'],
-  keyof Table
->;
+const PLACES = {
+  incoming: 'asking',
+  waitingParent: 'waiting',
+  outgoing: 'asked',
+  friend: 'close',
+} as const satisfies Record<FriendInfo['status'], keyof Table>;
 
 /** By name and by nothing else: nobody is a better friend than another. The own family sits at a table of its own. */
 export function sorted(friends: readonly FriendInfo[], t: Pick<Translator, 'nickname' | 'locale'>): Table {
@@ -28,6 +30,13 @@ export function sorted(friends: readonly FriendInfo[], t: Pick<Translator, 'nick
     group.sort((a, b) => t.nickname(a.nickname).localeCompare(t.nickname(b.nickname), t.locale));
   return table;
 }
+
+/** A name may take two lines, but no word of it is torn apart: the longest one is so wide, written as a label. */
+const SEAT = 88;
+export const BETWEEN_SEATS = 8;
+/** How many sit side by side. letters = how much larger than usual they are. */
+export const seatsIn = (width: number, letters: number): number =>
+  Math.max(1, Math.floor((width + BETWEEN_SEATS) / (SEAT * letters + BETWEEN_SEATS)));
 
 /** What somebody held in front of the camera, or typed. null = not one of ours. */
 export type Read = { code: string } | { family: true } | null;
@@ -45,7 +54,9 @@ export type Outcome = 'relative' | 'already' | 'made' | 'sent';
 export function outcomeOf(answer: FriendInfo, before: readonly FriendInfo[]): Outcome {
   if (answer.family) return 'relative';
   if (answer.status !== 'friend') return 'sent';
-  return before.some(({ playerId, status }) => playerId === answer.playerId && status === 'friend') ? 'already' : 'made';
+  return before.some(({ playerId, status }) => playerId === answer.playerId && status === 'friend')
+    ? 'already'
+    : 'made';
 }
 
 const { friendsMax, friendRequestsOpen } = BALANCE.limits;

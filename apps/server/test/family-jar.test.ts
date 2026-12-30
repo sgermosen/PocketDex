@@ -387,6 +387,22 @@ describe('who comes', () => {
 });
 
 describe('who is away', () => {
+  it('since a release without family quests: gets the jar like everybody, and stops it for nobody', async () => {
+    const [mum, kid] = (await family()) as [Phone, Phone];
+    await walk(mum, 300);
+    await world.db.query(
+      `UPDATE players SET state = jsonb_set(
+         state #- '{quests,family}' #- '{quests,familyNumber}' #- '{quests,familyWeek}', '{schema}', '0') WHERE id = $1`,
+      [kid.id],
+    );
+    expect(await mum.ok('GET /v1/family/quest')).toMatchObject({ byMember: { [mum.id]: 300, [kid.id]: 0 } });
+    await walk(mum, 300);
+    expect(await jars(mum, kid)).toEqual([
+      [600, 0],
+      [0, 600],
+    ]);
+  });
+
   it('hears the news, and the numbers of the last day stay deleted', async () => {
     const [mum, kid] = (await family()) as [Phone, Phone];
     const days = () => world.db.query('SELECT day, meters FROM player_days WHERE player_id = $1', [kid.id]);

@@ -71,7 +71,9 @@ describe('the audit log', () => {
       await signIn(world.phone(), mia.email, mia.password, '918273');
       const { secret, uri } = await mia.phone.ok('POST /admin/api/otp/setup');
       const otp = codeNow(world, secret);
-      const { recoveryCodes } = await mia.phone.ok('POST /admin/api/otp/confirm', { body: { otp } });
+      const { recoveryCodes } = await mia.phone.ok('POST /admin/api/otp/confirm', {
+        body: { otp, password: mia.password },
+      });
       const { oneTimePassword } = (await change(boss, mia.id, { newPassword: true })).body;
       await invite(boss, 'somebody@example.com');
       await boss.phone.ok('GET /admin/api/staff');

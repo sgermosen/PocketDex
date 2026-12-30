@@ -110,6 +110,9 @@ Decisions, each with its reason:
   its very first frame, so on a computer that paints one picture in two seconds short ones are never seen
 - *Without a buddy the oldest friend stands in front*: somebody always looks at us
 - *A hatched friend stays standing in its pot* as long as we look at it (at least 5 s), and goes home later: this is the moment that everybody waited for, nothing hides it there, and everybody sees where it came from
+- *The model of whoever grows in a pot is fetched while it grows* (`fetchModel`): it may come from a globe that is not on this phone yet, and then an egg would climb out in the moment that everybody waited for. Nothing on the screen tells
+  that it is on its way
+- *The empty pot waits unseen under the flower*: when the friend climbed out there was no pot for a moment, until its file was loaded, and the friend stood in the air
 - *A focus looks for the free side* (`freeView`): up to 36 degrees around the friend, or a little more from above
 - *Walkers take one bend around others, and never cross the way of another walker*. With straight lines two friends walked through each other every few minutes
 - *Butterflies*: also a garden with one single friend has something that moves

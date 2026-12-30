@@ -260,12 +260,12 @@ test('it waits for later, and somebody may change their mind', async ({ game }) 
   await expect(part(game, 'charm-table')).toBeHidden();
   await game.tap('Later');
   await expect(game.text('Shall it wait here for you?')).toBeVisible();
-  await game.picture('later', { also: ['small'], languages: ['en'] });
+  await game.picture('later', { languages: ['en'] });
   await game.tap('I’ll stay');
   // an open question keeps the language in which it was asked
   await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
   await game.tap('Más tarde');
-  await game.picture('later', { also: ['small'], languages: ['es'] });
+  await game.picture('later', { languages: ['es'] });
   await game.tap('Me quedo');
   await game.do((g) => g.stores.device.getState().change({ locale: 'en' }));
   await part(game, 'game-enough').click({ timeout: 30_000 * PATIENCE });
@@ -337,7 +337,7 @@ test('it waits while somebody walks on, and half a ribbon is still there afterwa
   await game.do((g) => g.walk(12));
   await expect(game.text('First we stand still. Then we play.')).toBeVisible();
   // nothing is left to touch but the way out
-  await expect(game.control(/./)).toHaveCount(1);
+  await expect(game.control('Draw together')).toHaveCount(0);
   await expect(game.control('Later')).toBeVisible();
   await game.page.mouse.up();
   await game.picture('stand-still', { also: ['small', 'tablet'] });

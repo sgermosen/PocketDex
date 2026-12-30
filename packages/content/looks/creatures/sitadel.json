@@ -226,8 +226,8 @@
     }
   ],
   "face": {
-    "y": 0.63, "gap": 0.48, "eye": { "kind": "puppy", "size": 0.195, "ink": "k", "glow": "#e0964a" }, "mouth": false,
-    "blush": "#ef8f72", "blushX": 0.37, "blushY": -0.13
+    "y": 0.65, "gap": 0.5, "eye": { "kind": "puppy", "size": 0.235, "ink": "k", "glow": "#e0964a" }, "mouth": false,
+    "blush": "#ef8f72", "blushX": 0.385, "blushY": -0.16, "skin": "#fdf6e4"
   },
   "life": { "hop": 0.12, "speed": 0.7 }
 }
