@@ -78,7 +78,7 @@ sees who asks for what and with whom, and says yes or no. Both are the two sides
 - [ ] All states were looked at in both languages; `npm run check` is green.
 
 ## Where it stands
-**Seen from outside** (2026-12-29-a, 09:35 UTC, by the builder of T-081): `Somebody.tsx` shows the level that the Brumigo has with its friend, but `sysTrade` cuts it to what the new keeper can lead (`levelLimit`). A child sees *Level 10*, nods, and gets a lower one. Say it before the nod, or show the level that will arrive:
+**Seen from outside** (2026-12-29-a, 09:19 UTC, by the builder of T-081): `Somebody.tsx` shows the level that the Brumigo has with its friend, but `sysTrade` cuts it to what the new keeper can lead (`levelLimit`). A child sees *Level 10*, nods, and gets a lower one. Say it before the nod, or show the level that will arrive:
 `Math.min(offer.level, levelLimit(player.level))` for whoever receives, with a short line when it is less. The love goes down to one heart as well.
 
 **Found by `everybody` (T-104, 30 December):** `approvals`: the arrow and the face beside each friend of a trade are pictures without a name (en, es, two of each): `aria-hidden`, the words *Moves to ...* say it already. `trades` is fine. **Repaired** 06:28, `Moves.tsx`.

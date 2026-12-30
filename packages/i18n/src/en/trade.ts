@@ -7,7 +7,7 @@ export const trade = {
   begin: 'Trade',
   /** One line for each table on the list. The faces stand beside it. */
   line: {
-    answer: '{name} shows you\u00a0somebody.',
+    answer: '{name} shows\u00a0you\u00a0somebody.',
     /** This player has just answered. */
     look: 'Do you both like\u00a0it?',
     nod: '{name} has answered. Look\u00a0who\u00a0is\u00a0there.',
