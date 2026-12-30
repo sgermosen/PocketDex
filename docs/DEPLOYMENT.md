@@ -233,8 +233,8 @@ own computer. It holds no secret and needs none.
    - **`--edge` is only for an island**, or when the map service has read more than this outline, for example all of Europe. Otherwise leave it out: behind the border it knows nothing, and a family there would
      get half a town. Without `--edge` it says how many squares are missing. Whoever lives in one of them has a meadow without streets, or only the streets of the squares beside it.
      And when another country lies close behind the water, take an extract that has both. Otherwise its coast is empty in this folder, and in step 4 these empty squares go over the good ones of that country.
-   - **_"Is this the sea?"_ Open the three links that stand below it, before you go on to step 4.** They lead to squares in which it has found nothing. Is there open sea in the middle? Then all is well. **Is it
-     land?** Then the extract is smaller than the outline, and a part of the country would have no streets, without any error. Get the right extract (step 6, then 2), throw the folder away
+   - **_"Is this the sea?"_ Open the three links that stand below it, before you go on to step 4.** They lead to squares in which it has found nothing. Open sea in the middle, or ice? Then all is well.
+     **Are there streets?** Then the extract is smaller than the outline, and a part of the country would have none, without any error. Get the right extract (step 6, then 2), throw the folder away
      (`sudo rm -r infra/maps/ireland`) and make all of it again: the squares at the border of the small extract are only half full, and nobody can see which ones.
    - _"The map service knows no streets here"_: the extract and the outline do not belong together. Nothing wrong was saved.
    - _"… had streets before and have none now"_: the old maps stay, and nobody loses anything. Open the links. **There are streets?** Then this extract is too small or broken. Get another one, or leave it like this for
