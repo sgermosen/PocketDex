@@ -1,7 +1,8 @@
 import type { Match, MatchAction, Species } from '@game/core';
+import { useLayoutEffect } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { IconButton, READING_WIDTH, SPACE, useText } from '../../ui/index.ts';
+import { IconButton, READING_WIDTH, SPACE, useSize, useText } from '../../ui/index.ts';
 import type { View as Sight } from './beats.ts';
 import { guestKey } from './beats.ts';
 import { CheerTable } from './CheerTable.tsx';
@@ -54,6 +55,10 @@ export function PlayTable(props: PlayTableProps) {
   const { low, row } = measures;
   const below = belowOf(insets.bottom);
   const saysAt = below + row + plateOf(low) + SPACE.small + 2;
+  const [{ height: high }, top] = useSize();
+  useLayoutEffect(() => {
+    if (high) onTop(high);
+  }, [high, onTop]);
   const guest = guests[view.foe];
   const friend = team[view.active];
   if (!guest || !friend) return null;
@@ -70,11 +75,7 @@ export function PlayTable(props: PlayTableProps) {
           testID="match-sooner"
         />
       ) : null}
-      <View
-        style={[styles.top, { paddingTop: insets.top + SPACE.small }]}
-        onLayout={({ nativeEvent }) => onTop(nativeEvent.layout.height)}
-        pointerEvents="box-none"
-      >
+      <View {...top} style={[styles.top, { paddingTop: insets.top + SPACE.small }]} pointerEvents="box-none">
         <View style={styles.head} pointerEvents="box-none">
           <IconButton
             icon="sign-back"

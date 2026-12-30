@@ -9,7 +9,7 @@ import { nav, useAwake, useInFront, useMusic } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useStage, useStageApi, useStageMissing } from '../../stage/index.ts';
 import { useGame, useWorld } from '../../state/index.ts';
-import { feel, READING_WIDTH, SPACE, say, toast, useText, useTheme } from '../../ui/index.ts';
+import { feel, READING_WIDTH, SPACE, say, toast, useSize, useText, useTheme } from '../../ui/index.ts';
 import { useNotesBelow } from '../../ui/shell/toasts.ts';
 import type { Beat } from './beats.ts';
 import { beatsOf, NOBODY_YET, viewOf } from './beats.ts';
@@ -171,7 +171,8 @@ export function CheerOff({ realm, def, match }: { realm: RealmDef; def: StageDef
 
   const { low, row } = measuresOf(height);
   const [top, setTop] = useState(0);
-  const [end, setEnd] = useState(0);
+  const [{ height: high }, card] = useSize();
+  const end = high ? high + insets.bottom + SPACE.normal : 0;
   const below = belowOf(insets.bottom) + row + plateOf(low) + SPACE.small;
   const covers = playing ? { top, bottom: below } : ended ? { top: insets.top, bottom: end } : {};
   useNotesBelow(playing ? Math.max(0, top - insets.top) : null);
@@ -233,10 +234,7 @@ export function CheerOff({ realm, def, match }: { realm: RealmDef; def: StageDef
           ]}
           showsVerticalScrollIndicator={false}
         >
-          <View
-            style={styles.card}
-            onLayout={({ nativeEvent }) => setEnd(nativeEvent.layout.height + insets.bottom + SPACE.normal)}
-          >
+          <View {...card} style={styles.card}>
             <EndCard
               outcome={spoken(outcome, useGame.getState().player, content)}
               content={content}

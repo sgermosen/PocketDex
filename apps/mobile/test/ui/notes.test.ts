@@ -7,6 +7,7 @@ import {
   noteLine,
   noteNow,
   noteShape,
+  noteSpot,
   sendAway,
   takeBack,
   toast,
@@ -30,10 +31,23 @@ it('never covers whoever talks, whichever screen it is', () => {
 });
 
 /** The bag is open on the smallest phone. */
-const BAG: NotePlace = { sheet: true, stage: true, typing: false, leftHanded: false, width: 320, height: 568 };
+const BAG: NotePlace = {
+  sheet: true,
+  hud: true,
+  stage: true,
+  typing: false,
+  leftHanded: false,
+  width: 320,
+  height: 568,
+  letters: 1,
+};
 const GLOBE: NotePlace = { ...BAG, sheet: false };
+const MEETING: NotePlace = { ...GLOBE, hud: false };
+const PHONE = { width: 390, height: 844 };
+const TABLET = { width: 820, height: 1180 };
 
 it('keeps a note over a sheet above the way back: first smaller letters, then beside it', () => {
+  expect(noteSpot(BAG)).toBe('sheet');
   expect(noteShape(BAG, {}), 'nobody has measured it yet').toBe('free');
   expect(noteShape(BAG, { free: 65 }), 'one line').toBe('free');
   expect(noteShape(BAG, { free: 69 }), 'two lines').toBe('small');
@@ -49,19 +63,37 @@ it('has less room over a sheet that a keyboard has pushed up', () => {
   expect(noteShape({ ...BAG, typing: true }, { free: 65, small: 65 })).toBe('toRight');
 });
 
-it('leaves the round buttons of a low globe alone, at the edge of either thumb', () => {
-  expect(noteShape(GLOBE, { free: 65 })).toBe('toLeft');
-  expect(noteShape({ ...GLOBE, leftHanded: true }, { free: 65 })).toBe('toRight');
+it('lies over the HUD where the buttons of the screen itself begin right below it', () => {
+  expect(noteSpot(GLOBE), 'the toys of a low globe or garden').toBe('hud');
+  expect(noteSpot({ ...GLOBE, ...PHONE }), 'a high phone has a free sky below the bar').toBe('below');
+  expect(noteSpot({ ...GLOBE, ...PHONE, letters: 2 }), 'large letters need that sky').toBe('hud');
+  expect(noteSpot({ ...GLOBE, ...PHONE, stage: false }), 'the kitchen table, the album, the journey').toBe('hud');
+  expect(noteSpot({ ...GLOBE, ...TABLET, stage: false }), 'there the middle of the HUD is empty').toBe('hud');
+  expect(noteSpot({ ...GLOBE, ...TABLET })).toBe('below');
+});
+
+it('never reaches the button to the campfire below the HUD: the letters give way', () => {
+  expect(noteShape(GLOBE, { free: 69 }), 'two lines').toBe('free');
+  expect(noteShape(GLOBE, { free: 93 }), 'three lines').toBe('small');
+  expect(noteShape(GLOBE, { free: 144, small: 111 }), 'three large lines').toBe('tight');
+});
+
+it('leaves the round buttons of a low screen without a HUD alone, at the edge of either thumb', () => {
+  expect(noteSpot(MEETING)).toBe('below');
+  expect(noteShape(MEETING, { free: 65 })).toBe('toLeft');
+  expect(noteShape({ ...MEETING, leftHanded: true }, { free: 65 })).toBe('toRight');
+});
+
+it('leaves the field alone in which somebody types: it covers the name of the page, and not the way back', () => {
+  const form = { ...MEETING, stage: false };
+  expect([noteSpot(form), noteShape(form, { free: 69 })]).toEqual(['below', 'free']);
+  expect([noteSpot({ ...form, typing: true }), noteShape({ ...form, typing: true }, {})]).toEqual(['title', 'toRight']);
 });
 
 it('leaves a note as it is where nothing is in its way', () => {
-  for (const place of [
-    { ...GLOBE, width: 390, height: 844 },
-    { ...GLOBE, stage: false },
-    { ...BAG, width: 820, height: 1180 },
-    { ...GLOBE, width: 840, height: 640 },
-  ])
-    expect(noteShape(place, { free: 117 })).toBe('free');
+  expect(noteShape({ ...GLOBE, ...PHONE }, { free: 69 })).toBe('free');
+  expect(noteShape({ ...BAG, ...TABLET }, { free: 117 })).toBe('free');
+  expect(noteShape({ ...GLOBE, ...TABLET }, { free: 117 })).toBe('free');
 });
 
 const FREE = { asking: false, quiet: false };

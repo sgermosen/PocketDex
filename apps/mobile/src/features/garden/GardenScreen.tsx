@@ -23,6 +23,7 @@ import {
   TOUCH_BIG,
   toast,
   useRoom,
+  useSize,
   useText,
   useTheme,
   Words,
@@ -67,7 +68,8 @@ export function GardenScreen() {
 
   const { arrival, begin, end, isComing } = useArrival(painted, useLeft());
   const [touched, setTouched] = useState<string | null>(null);
-  const [room, setRoom] = useState<Box | null>(null);
+  const [free, middle] = useSize();
+  const room = free.height ? free : null;
   // traded or sent home meanwhile: whoever is gone is not looked at any more
   const star = friendOf(player, content, arrival?.uid ?? touched ?? '');
   const newcomer = arrival && star ? arrival : null;
@@ -200,11 +202,7 @@ export function GardenScreen() {
         }
         testID="garden"
       >
-        <View
-          style={StyleSheet.absoluteFill}
-          pointerEvents="box-none"
-          onLayout={({ nativeEvent: { layout } }) => setRoom({ width: layout.width, height: layout.height })}
-        >
+        <View {...middle} style={StyleSheet.absoluteFill} pointerEvents="box-none">
           {room && painted ? (
             <Painted
               room={{

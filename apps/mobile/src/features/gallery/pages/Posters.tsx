@@ -4,12 +4,12 @@
  */
 import type { EventDef, SpeciesId } from '@game/core';
 import type { ComponentRef } from 'react';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { nav } from '../../../nav/index.ts';
 import { useGame } from '../../../state/index.ts';
-import { IconButton, SPACE } from '../../../ui/index.ts';
+import { IconButton, SPACE, useSize } from '../../../ui/index.ts';
 import { Gate } from '../../festival/Gate.tsx';
 import { Guests } from '../../festival/Guests.tsx';
 import { colourOf, PAPER } from '../../festival/on-paper.ts';
@@ -107,14 +107,11 @@ function walked(event: EventDef, legend: SpeciesId, whole: boolean): PosterOf {
 }
 
 function Smaller({ width, height, children }: { width: number; height?: number; children: React.ReactNode }) {
-  const [long, setLong] = useState(0);
+  const [{ height: long }, paper] = useSize();
   const scale = width / PHONE;
   return (
     <View style={[styles.cut, { width, height: height ?? long * scale }]}>
-      <View
-        style={[styles.whole, { transform: [{ scale }] }]}
-        onLayout={({ nativeEvent }) => setLong(nativeEvent.layout.height)}
-      >
+      <View {...paper} style={[styles.whole, { transform: [{ scale }] }]}>
         {children}
       </View>
     </View>

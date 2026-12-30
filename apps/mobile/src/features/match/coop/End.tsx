@@ -16,6 +16,7 @@ import {
   Speaker,
   say,
   toSay,
+  useSize,
   useText,
   useTheme,
   Words,
@@ -60,8 +61,8 @@ export function End({ stage, won: seen, smiles, before, people, team, content, o
   const low = height < LOW;
   const insets = useSafeAreaInsets();
   /** How much is free above the card. */
-  const [middle, setMiddle] = useState(0);
-  const [card, setCard] = useState(0);
+  const [{ height: middle }, free] = useSize();
+  const [{ height: card }, paper] = useSize();
   const top = insets.top + SPACE.normal;
   const bottom = top + (card ? middle - card : 0);
   useStage(smiles?.scene ?? null, { covers: { top, bottom: height - bottom } });
@@ -134,9 +135,9 @@ export function End({ stage, won: seen, smiles, before, people, team, content, o
         </>
       }
     >
-      <View style={styles.middle} onLayout={({ nativeEvent }) => setMiddle(nativeEvent.layout.height)}>
+      <View {...free} style={styles.middle}>
         <Animated.View
-          onLayout={({ nativeEvent }) => setCard(nativeEvent.layout.height)}
+          {...paper}
           entering={calm ? FadeIn.duration(250) : FadeInDown.springify().damping(17).stiffness(190)}
         >
           <Card style={[styles.card, low && styles.lowCard]}>

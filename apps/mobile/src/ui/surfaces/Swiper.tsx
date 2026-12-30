@@ -1,13 +1,14 @@
 import type { ComponentRef } from 'react';
 import { Children, useEffect, useRef, useState } from 'react';
-import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import type { NativeScrollEvent, NativeSyntheticEvent, ScrollView } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { IconButton } from '../controls/IconButton.tsx';
 import { feel } from '../feel.ts';
 import { useText } from '../text/useText.ts';
 import { colours } from '../theme/colours.ts';
 import { useTheme } from '../theme/theme.tsx';
 import { SPACE } from '../theme/tokens.ts';
+import { Scroller } from './Scroller.tsx';
 
 export interface SwiperProps {
   /** One child per card. */
@@ -50,7 +51,7 @@ export function Swiper({ children, onCard, edge = SPACE.normal }: SwiperProps) {
 
   return (
     <View style={styles.box}>
-      <ScrollView
+      <Scroller
         ref={scroller}
         horizontal
         pagingEnabled
@@ -72,7 +73,7 @@ export function Swiper({ children, onCard, edge = SPACE.normal }: SwiperProps) {
             {width ? card : null}
           </View>
         ))}
-      </ScrollView>
+      </Scroller>
       <View style={[styles.foot, tight && styles.tight]}>
         <IconButton
           icon="sign-back"

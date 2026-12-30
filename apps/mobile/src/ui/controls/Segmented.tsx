@@ -41,13 +41,7 @@ export function Segmented<Id extends string>({ choices, value, onChange, label, 
   const tile = useAnimatedStyle(() => ({ transform: [{ translateX: at.value * part }] }));
 
   return (
-    <View
-      {...slot}
-      testID={testID}
-      style={styles.slot}
-      accessibilityRole="tablist"
-      accessibilityLabel={label}
-    >
+    <View {...slot} testID={testID} style={styles.slot} accessibilityRole="tablist" accessibilityLabel={label}>
       {part ? (
         <Animated.View
           style={[

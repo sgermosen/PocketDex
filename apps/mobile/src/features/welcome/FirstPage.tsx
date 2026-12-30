@@ -1,6 +1,6 @@
 import type { Species } from '@game/core';
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PageShine } from '../../fx/index.ts';
@@ -13,6 +13,7 @@ import {
   Portrait,
   RibbonTitle,
   ROUND,
+  Scroller,
   SoftEdges,
   SPACE,
   say,
@@ -81,7 +82,7 @@ export function FirstPage({ species, onTalk }: FirstPageProps) {
           <RibbonTitle title={species.name} colour={species.tint[0]} />
         </View>
         <View>
-          <ScrollView
+          <Scroller
             style={{ maxHeight: height - insets.top - insets.bottom - AROUND }}
             contentContainerStyle={[styles.page, { gap }]}
             showsVerticalScrollIndicator={false}
@@ -119,7 +120,7 @@ export function FirstPage({ species, onTalk }: FirstPageProps) {
                 testID="meeting-talked"
               />
             )}
-          </ScrollView>
+          </Scroller>
           <SoftEdges above={above} below={below} />
         </View>
         <PageShine run={1} delay={STICK_MS + 420} round={ROUND.large} />

@@ -29,10 +29,12 @@ import {
 import { HudBar, Notes, Tabs } from './nav/ShellBars.tsx';
 import { codeOf, remember } from './nav/stumbles.ts';
 import { services } from './services/index.ts';
+import { useStageMissing } from './stage/hooks.ts';
+import { useLightEdge } from './stage/look/upper-edge.ts';
 import { useDevice, useGame } from './state/index.ts';
 import { startStores } from './state/start.ts';
 import { connectUi } from './ui/bridge.ts';
-import { measureFloor } from './ui/keyboard.ts';
+import { useFloor } from './ui/keyboard.ts';
 import { fingerAt } from './ui/shell/flights.ts';
 import { RewardFlights } from './ui/shell/RewardFlight.tsx';
 import { Dialogs, useAsking } from './ui/surfaces/Dialog.tsx';
@@ -47,13 +49,17 @@ connectScreens(screens);
 debugTargets.nav = nav;
 debugTargets.screens = screens;
 
+/** As large as the app, and nothing else: the keyboard is measured against it. */
+const Floor = () => <View {...useFloor()} collapsable={false} pointerEvents="none" style={StyleSheet.absoluteFill} />;
+
 export function App() {
   const letters = useLetters();
   const phase = useGame((g) => g.phase);
   const tripped = useStart();
   const ready = letters && phase !== 'loading';
   return (
-    <GestureHandlerRootView style={styles.app} onTouchStart={touched} onLayout={measureFloor}>
+    <GestureHandlerRootView style={styles.app} onTouchStart={touched}>
+      <Floor />
       <Look>
         <Careful where="app">
           <Backdrop />
@@ -153,7 +159,9 @@ function Behind({ children }: { children: React.ReactNode }) {
 function SystemBar() {
   const { realm } = useTheme();
   const paper = useStageHidden();
-  return <StatusBar style={paper || luminance(realm.sky[0]) > 0.36 ? 'dark' : 'light'} />;
+  const painted = useStageMissing();
+  const light = useLightEdge();
+  return <StatusBar style={paper || (painted ? luminance(realm.sky[0]) > 0.36 : light) ? 'dark' : 'light'} />;
 }
 
 // sheets and toys hang over the edge. A browser scrolls there even when it is hidden, as soon as something shall come into view

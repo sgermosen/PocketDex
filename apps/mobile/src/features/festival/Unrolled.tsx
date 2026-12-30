@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { colours, feel, mix, SHADOW } from '../../ui/index.ts';
+import { colours, feel, mix, SHADOW, useSize } from '../../ui/index.ts';
 import { PAPER } from './on-paper.ts';
 
 const UNROLL_MS = 1_300;
@@ -22,7 +22,7 @@ export interface UnrolledProps {
  * to be drawn anew on the way.
  */
 export function Unrolled({ rolled, window, onOpen, children }: UnrolledProps) {
-  const [height, setHeight] = useState(0);
+  const [{ height }, paper] = useSize();
   const [open, setOpen] = useState(!rolled);
   const shown = useSharedValue(0);
   const full = Math.min(height, window);
@@ -46,10 +46,7 @@ export function Unrolled({ rolled, window, onOpen, children }: UnrolledProps) {
   return (
     <View>
       <Animated.View style={open ? undefined : [styles.window, !height && styles.hidden, glides]}>
-        <Animated.View
-          style={open ? undefined : stays}
-          onLayout={({ nativeEvent }) => setHeight(Math.round(nativeEvent.layout.height))}
-        >
+        <Animated.View {...paper} style={open ? undefined : stays}>
           {children}
         </Animated.View>
       </Animated.View>

@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:15
 by: 2026-12-30-a
 needs: []
-files: [apps/mobile/src/debug/parade.ts (new), apps/mobile/src/debug/controls.ts, apps/mobile/src/stage/Root.tsx, apps/mobile/src/stage/camera/seen.ts (new), apps/mobile/src/stage/camera/shots.ts, apps/mobile/test/stage/moved.test.ts (new), e2e/camera.spec.ts (new), tools/parade.mjs (new), tools/look.mjs, tools/test/look.test.ts, .github/workflows/look.yml, AGENTS.md]
+files: [apps/mobile/src/debug/parade.ts (new), apps/mobile/src/stage/look/upper-edge.ts (new), apps/mobile/src/stage/look/Weather.tsx, apps/mobile/test/stage/upper-edge.test.ts (new), apps/mobile/src/debug/controls.ts, apps/mobile/src/stage/Root.tsx, apps/mobile/src/stage/camera/seen.ts (new), apps/mobile/src/stage/camera/shots.ts, apps/mobile/test/stage/moved.test.ts (new), e2e/camera.spec.ts (new), tools/parade.mjs (new), tools/look.mjs, tools/test/look.test.ts, .github/workflows/look.yml, AGENTS.md]
 verify: npx vitest run --project tools look && npm run typecheck -- mobile
 parts: []
 ---
@@ -91,7 +91,8 @@ too far away, and on the walk the keeper stood at the right edge.
 - `title-lit` was photographed before its two blue beams were there: it is the first scene of the run. The same app shows them in `screen-handshake` and in the pictures of the finger (T-265)
 - In `globe-walk` the card hides the keeper, here and in the browser. That belongs to the test and not to the game: `g.scene(…)` without `covers` does not tell the camera how high the card is. In a played walk the keeper stands above it
 - `phone-my9uitcf` ended after seven of twenty pictures, because the emulator had ended by itself (`device offline`). Since 08:28 UTC the parade switches it on again and goes on at the first missing scene (`revive` in `tools/parade.mjs`, held by `tools/test/parade.test.ts`)
-- The white clock of the phone is hard to read on a light sky (`screen-match`, `screen-creature`). It is dark on paper only
+- The white clock of the phone was hard to read on a light sky (walk, garden, Cheer-Off), and those are the scenes in which grown-ups look at it. Repaired 08:42 UTC: `stage/look/upper-edge.ts` computes how light the sky is behind it, `SystemBar` in `App.tsx` asks for dark letters. `e2e/camera.spec.ts` compares the rule with the painted sky
+- Every tray (settings, bag, ways, stage) had a hair of dark veil at both sides. Android makes round paper with a border 0.8 pixels smaller (`BackgroundDrawable`, `pathAdjustment`). Repaired 08:41 UTC: the light edge of the tray is an inner shadow now, and no border (`ui/surfaces/Sheet.tsx`)
 
 **Next:** five scenes in the real iPhone app (`iphone-my9ucjpp`), the thirteen screens that are left on Android (`phone-my9vhspy`), then four with the largest letters: `npm run look -- phone -g "large letters: screen-settings|screen-credits|screen-legal|screen-bag"`.
 

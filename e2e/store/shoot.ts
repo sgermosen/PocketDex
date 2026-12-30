@@ -132,8 +132,8 @@ export async function withoutNotes(game: Game): Promise<void> {
  */
 export async function pixelsPerPoint(game: Game, scale: number): Promise<void> {
   const { width, height } = game.page.viewportSize()!;
-  let eyes = cameras.get(game.page);
-  if (!eyes) cameras.set(game.page, (eyes = await game.page.context().newCDPSession(game.page)));
+  const eyes = cameras.get(game.page) ?? (await game.page.context().newCDPSession(game.page));
+  cameras.set(game.page, eyes);
   // the stage measures itself only when its size changes
   for (const more of [1, 0]) {
     const size = { width, height: height + more, deviceScaleFactor: scale, mobile: false };

@@ -92,6 +92,8 @@ export const stayFor = (text: string, waiting: number): number =>
 export interface NotePlace {
   /** A sheet lies in front: its way back is at the upper left. */
   sheet: boolean;
+  /** Keeper, Light and buttons are at the top: ways that are always there and that nobody needs in this very moment. */
+  hud: boolean;
   /** A screen that says where its own top ends: most lie over the 3D picture, and their round buttons stand one above the other at the edge of the thumb. */
   stage: boolean;
   /** A keyboard is open, and a sheet stands higher. */
@@ -99,20 +101,49 @@ export interface NotePlace {
   leftHanded: boolean;
   width: number;
   height: number;
+  /** The text size of the phone. */
+  letters: number;
 }
-/** free = in the middle. small = there too, in smaller letters. toLeft and toRight are small as well and leave the buttons at the other edge alone. */
-export type NoteShape = 'free' | 'small' | 'toLeft' | 'toRight';
-/** So high may a note be before it touches the way back of the highest sheet that there can be. */
-const OVER_A_SHEET = 66;
 /** From here on a note in the middle reaches no button at an edge. */
 const WIDE = 600;
-/** Below this the round buttons reach up to the notes. */
+/** Below this the round buttons reach up to the notes. Large letters make every phone lower. */
 const LOW = 700;
+const isLow = ({ height, letters }: NotePlace): boolean => height / Math.max(1, letters) < LOW;
+
+/**
+ * Where a note comes in. below = under the line where the top of the screen ends. hud = over the HUD: what begins below it belongs to this
+ * screen, and somebody may be about to touch it. title = over the name of the page, above the field in which somebody types.
+ */
+export type NoteSpot = 'below' | 'hud' | 'title' | 'sheet';
+export function noteSpot(place: NotePlace): NoteSpot {
+  if (place.sheet) return 'sheet';
+  if (place.hud) return place.stage && !(place.width < WIDE && isLow(place)) ? 'below' : 'hud';
+  return place.typing && !place.stage ? 'title' : 'below';
+}
+
+/**
+ * free = in the middle. small = there too, in smaller letters. tight = small, and large letters grow only a little. toLeft and toRight are small as
+ * well and leave the buttons at the other edge alone.
+ */
+export type NoteShape = 'free' | 'small' | 'tight' | 'toLeft' | 'toRight';
+/** So high may a note be before it touches the way back of the highest sheet that there can be. */
+const OVER_A_SHEET = 66;
+/** And so high over the HUD: right below it a walk has the button to the campfire. */
+const OVER_THE_HUD = 101;
+/** Two lines of normal letters. */
+const TWO_LINES = 72;
 
 export function noteShape(place: NotePlace, high: Partial<Record<NoteShape, number>>): NoteShape {
-  const { sheet, stage, typing, leftHanded, width, height } = place;
+  const { stage, typing, leftHanded, width } = place;
+  const spot = noteSpot(place);
+  const { free = 0, small = 0 } = high;
+  if (spot === 'title') return 'toRight';
   if (width >= WIDE) return 'free';
-  if (!sheet) return stage && height < LOW ? (leftHanded ? 'toRight' : 'toLeft') : 'free';
-  const room = typing ? OVER_A_SHEET - 16 : OVER_A_SHEET;
-  return (high.free ?? 0) <= room ? 'free' : (high.small ?? 0) <= room ? 'small' : 'toRight';
+  if (spot === 'sheet') {
+    const room = typing ? OVER_A_SHEET - 16 : OVER_A_SHEET;
+    return free <= room ? 'free' : small <= room ? 'small' : 'toRight';
+  }
+  if (spot === 'hud') return free <= TWO_LINES ? 'free' : small <= OVER_THE_HUD ? 'small' : 'tight';
+  if (stage && isLow(place)) return leftHanded ? 'toRight' : 'toLeft';
+  return free <= TWO_LINES ? 'free' : 'small';
 }

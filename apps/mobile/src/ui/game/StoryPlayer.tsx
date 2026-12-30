@@ -1,5 +1,5 @@
 import type { StoryBeat } from '@game/core';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   FadeIn,
@@ -15,6 +15,7 @@ import { IconButton } from '../controls/IconButton.tsx';
 import { feel } from '../feel.ts';
 import { CAST_COLOURS } from '../icons/cast.ts';
 import { FirstMoments } from '../surfaces/FirstMoments.tsx';
+import { useSize } from '../surfaces/use-size.ts';
 import { useText } from '../text/useText.ts';
 import { Words } from '../text/Words.tsx';
 import { colours } from '../theme/colours.ts';
@@ -61,9 +62,16 @@ export function StoryPlayer({ beats, speciesOf, misted, onDone, onSkip, onBeat, 
   const [parts, setParts] = useState(0);
   const [speaking, setSpeaking] = useState(false);
   /** Points of the whole place, and the most that a speaker and its bubble have needed of it, with the edge around both. */
-  const [place, setPlace] = useState({ whole: 0, taken: 0 });
+  const [{ height: whole }, scene] = useSize();
+  const [{ height: needs }, bubble] = useSize();
+  const [taken, setTaken] = useState(0);
+  useLayoutEffect(() => {
+    if (!needs) return;
+    onHeight?.(needs);
+    setTaken((old) => Math.max(old, needs));
+  }, [needs, onHeight]);
   /** No button fits above the faces. */
-  const full = place.whole > 0 && place.whole - place.taken + SPACE.normal < TOUCH + SPACE.small;
+  const full = whole > 0 && whole - taken + SPACE.normal < TOUCH + SPACE.small;
   const beat = beats[Math.min(index, beats.length - 1)];
   const text = beat?.text ?? '';
   const shown = calm ? text.length : revealed(text, letters);
@@ -144,21 +152,10 @@ export function StoryPlayer({ beats, speciesOf, misted, onDone, onSkip, onBeat, 
   };
 
   return (
-    <View
-      style={styles.scene}
-      onLayout={({ nativeEvent: { layout } }) => setPlace((old) => ({ ...old, whole: layout.height }))}
-      testID="story"
-    >
+    <View {...scene} style={styles.scene} testID="story">
       {/* the whole picture turns the page; the arrow is the button for screen readers */}
       <Pressable style={StyleSheet.absoluteFill} onPress={forward} accessible={false} importantForAccessibility="no" />
-      <View
-        style={styles.box}
-        pointerEvents="box-none"
-        onLayout={({ nativeEvent: { layout } }) => {
-          onHeight?.(layout.height);
-          setPlace((old) => ({ ...old, taken: Math.max(old.taken, layout.height) }));
-        }}
-      >
+      <View {...bubble} style={styles.box} pointerEvents="box-none">
         <Animated.View
           key={`who-${speaker}`}
           entering={calm ? FadeIn : ZoomIn.springify().damping(15).stiffness(260)}

@@ -1,6 +1,6 @@
 import type { Species } from '@game/core';
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PageShine } from '../../fx/index.ts';
@@ -14,6 +14,7 @@ import {
   Icon,
   RibbonTitle,
   ROUND,
+  Scroller,
   SoftEdges,
   SPACE,
   say,
@@ -81,7 +82,7 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
           <RibbonTitle title={species.name} colour={species.tint[0]} />
         </View>
         <View>
-          <ScrollView
+          <Scroller
             style={{ maxHeight: height - insets.top - insets.bottom - REST - (asks ? TALK : 0) }}
             contentContainerStyle={[styles.page, low && styles.lowPage]}
             showsVerticalScrollIndicator={false}
@@ -104,7 +105,7 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
                 {closing}
               </Words>
             </Card>
-          </ScrollView>
+          </Scroller>
           <SoftEdges above={above} below={below} />
         </View>
         {asks ? (

@@ -1,7 +1,6 @@
 import type { ComponentRef } from 'react';
 import { useLayoutEffect, useRef, useState } from 'react';
-import type { LayoutChangeEvent } from 'react-native';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { StageScene } from '../contracts/stage.ts';
 import { useNotesBelow } from '../ui/shell/toasts.ts';
@@ -9,6 +8,7 @@ import { Card } from '../ui/surfaces/Card.tsx';
 import { useRoom } from '../ui/surfaces/room.ts';
 import type { ScreenHeaderProps } from '../ui/surfaces/ScreenHeader.tsx';
 import { ScreenHeader } from '../ui/surfaces/ScreenHeader.tsx';
+import { Scroller } from '../ui/surfaces/Scroller.tsx';
 import { SoftEdges, useEdges } from '../ui/surfaces/SoftEdges.tsx';
 import { useSize } from '../ui/surfaces/use-size.ts';
 import { SpokenTitle } from '../ui/text/SpokenTitle.tsx';
@@ -61,9 +61,9 @@ export function OnStage({
   const { height } = useWindowDimensions();
   const { leftHanded } = useTheme();
   const missing = useStageMissing();
-  const [headHeight, headView] = useHeight();
-  const [panelHeight, panelView] = useHeight();
-  const [footHeight, footView] = useHeight();
+  const [{ height: headHeight }, headView] = useSize();
+  const [{ height: panelHeight }, panelView] = useSize();
+  const [{ height: footHeight }, footView] = useSize();
 
   const top = insets.top + room.top + SPACE.small;
   const bottom = (room.bottom || insets.bottom) + SPACE.normal;
@@ -106,7 +106,7 @@ export function OnStage({
         <View {...panelView} style={styles.part} pointerEvents="box-none">
           <Card style={styles.card}>
             <View style={styles.window}>
-              <ScrollView
+              <Scroller
                 style={{ maxHeight: panelMost - 2 * SEAM }}
                 contentContainerStyle={styles.panel}
                 showsVerticalScrollIndicator={false}
@@ -114,7 +114,7 @@ export function OnStage({
                 {...scrolls}
               >
                 {panel}
-              </ScrollView>
+              </Scroller>
               <SoftEdges above={above} below={below} inset={SEAM} />
             </View>
           </Card>
@@ -130,18 +130,6 @@ export function OnStage({
 }
 
 type Box = ComponentRef<typeof View>;
-/**
- * How high a view is, and what the view needs for that. Its height is also asked for, not only waited for: Android can lose the report of a view
- * that has just come when an animation moves something in the same moment, and then the camera looks at what lies behind the panel.
- */
-function useHeight(): [number, { ref: React.RefObject<Box | null>; onLayout(event: LayoutChangeEvent): void }] {
-  const ref = useRef<Box>(null);
-  const [height, setHeight] = useState(0);
-  useLayoutEffect(() => {
-    if (ref.current) setHeight(ref.current.offsetHeight);
-  });
-  return [height, { ref, onLayout: ({ nativeEvent }) => setHeight(Math.round(nativeEvent.layout.height)) }];
-}
 /** How far the round buttons come into the middle, counted from the edge of the screen. */
 function reachOf(place: Box | null, leftHanded: boolean): number {
   if (!place) return 0;

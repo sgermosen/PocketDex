@@ -1,7 +1,8 @@
 import { languageOf } from '@game/i18n';
+import type { ComponentRef } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { LayoutChangeEvent, ScrollViewInstance } from 'react-native';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { LEGAL } from '../../generated/legal.ts';
 import { nav } from '../../nav/index.ts';
@@ -14,8 +15,11 @@ import {
   READING_WIDTH,
   Row,
   Rows,
+  Scroller,
   SoftEdges,
   SPACE,
+  sizeOf,
+  useAskForSizes,
   useEdges,
   useSamePlace,
   useText,
@@ -62,7 +66,7 @@ export function SettingsScreen() {
       }
     >
       <View style={styles.window}>
-        <ScrollView
+        <Scroller
           ref={place.list}
           {...scrolls}
           onScroll={(event) => {
@@ -73,7 +77,7 @@ export function SettingsScreen() {
           showsVerticalScrollIndicator={false}
           testID="settings-list"
         >
-          <View style={styles.part} onLayout={place.onAbove}>
+          <View {...place.above} style={styles.part}>
             <MeCard />
             <Group title={t('settings.sound.title')}>
               <Rows>
@@ -132,7 +136,7 @@ export function SettingsScreen() {
           <Words kind="label" color="soft" align="center" testID="version">
             {version}
           </Words>
-        </ScrollView>
+        </Scroller>
         <SoftEdges above={above} below={below} />
       </View>
     </Page>
@@ -157,13 +161,18 @@ function useKeptPlace(language: string) {
   const list = useRef<ScrollViewInstance>(null);
   const at = useRef(0);
   const before = useRef({ language, height: 0 });
-  const onAbove = ({ nativeEvent: { layout } }: LayoutChangeEvent): void => {
-    const { height, ...old } = before.current;
-    before.current = { language, height: layout.height };
+  const above = useRef<ComponentRef<typeof View>>(null);
+  const look = (): void => {
+    const { height } = sizeOf(above.current);
+    const old = before.current;
+    // the words of the other language may come one picture later
+    if (!height || height === old.height) return;
+    before.current = { language, height };
     if (old.language !== language && at.current > 0)
-      list.current?.scrollTo({ y: at.current + layout.height - height, animated: false });
+      list.current?.scrollTo({ y: at.current + height - old.height, animated: false });
   };
-  return { list, at, onAbove };
+  useAskForSizes(look);
+  return { list, at, above: { ref: above, onLayout: look } };
 }
 
 const styles = StyleSheet.create({

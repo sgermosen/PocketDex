@@ -1,6 +1,6 @@
 import type { EventDef } from '@game/core';
 import { useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Confetti } from '../../fx/index.ts';
 import { nav } from '../../nav/index.ts';
@@ -13,6 +13,7 @@ import {
   mix,
   READING_WIDTH,
   realmColours,
+  Scroller,
   SoftEdges,
   SPACE,
   ThemeProvider,
@@ -22,6 +23,7 @@ import {
   useGuide,
   useRoom,
   useSamePlace,
+  useSize,
   useText,
 } from '../../ui/index.ts';
 import { useNotesBelow } from '../../ui/shell/toasts.ts';
@@ -98,7 +100,8 @@ export function PosterOnWall({ event, poster, several, onTurn }: PosterOnWallPro
   const top = insets.top + room.top + HEADER;
   useNotesBelow(room.top + HEADER);
   const bottom = (room.bottom || insets.bottom) + SPACE.normal;
-  const [footer, setFooter] = useState(bottom + TOUCH_BIG);
+  const [{ height: foot }, footView] = useSize();
+  const footer = foot || bottom + TOUCH_BIG;
   const sheet = Math.min(width - 2 * (width < 360 ? 6 : 10), WIDEST);
   const sides = (width - sheet) / 2;
   const skyAt = (y: number): string => mix(look.sky[0], look.sky[1], y / height);
@@ -130,7 +133,7 @@ export function PosterOnWall({ event, poster, several, onTurn }: PosterOnWallPro
           </View>
         </View>
         <View ref={guide.window} collapsable={false} style={[styles.window, { marginTop: top }]}>
-          <ScrollView
+          <Scroller
             ref={guide.list}
             {...both(scrolls, same)}
             showsVerticalScrollIndicator={false}
@@ -154,14 +157,11 @@ export function PosterOnWall({ event, poster, several, onTurn }: PosterOnWallPro
                 />
               </Unrolled>
             </View>
-          </ScrollView>
+          </Scroller>
           <SoftEdges above={above} inset={sides} paper={skyAt(top)} />
           <SoftEdges below={below} inset={sides} paper={skyAt(height - footer)} />
         </View>
-        <View
-          style={[styles.footer, { paddingBottom: bottom }]}
-          onLayout={({ nativeEvent }) => setFooter(Math.ceil(nativeEvent.layout.height))}
-        >
+        <View {...footView} style={[styles.footer, { paddingBottom: bottom }]}>
           <NextStep step={step} busy={collected !== null} onCollect={collect} />
         </View>
         {party ? <Confetti tints={paper} onDone={onPartyOver} /> : null}

@@ -1,5 +1,5 @@
 import type { AvatarLook, OfferedCreature } from '@game/core';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing,
@@ -22,6 +22,7 @@ import {
   ROUND,
   SPACE,
   seam,
+  useSize,
   useText,
   useTheme,
   Words,
@@ -56,13 +57,10 @@ const FELT = colours.teal;
 /** Two open hands over a table, the own one below. Whoever stands on them is all that there is to see: no value, no sign that says "good". */
 export function TwoHands({ mine, other, swapped = false, onChoose }: TwoHandsProps) {
   const { width, fontScale } = useWindowDimensions();
-  const [height, setHeight] = useState(0);
+  const [{ height }, felt] = useSize();
   const table = useMemo(() => tableIn(width, height, fontScale), [width, height, fontScale]);
   return (
-    <View
-      style={[styles.table, { width, marginHorizontal: -SPACE.normal }]}
-      onLayout={({ nativeEvent }) => setHeight(nativeEvent.layout.height)}
-    >
+    <View {...felt} style={[styles.table, { width, marginHorizontal: -SPACE.normal }]}>
       <View style={styles.felt} aria-hidden>
         {/* large words need all of the felt, and a seam behind letters is hard on weak eyes */}
         {table.tight ? null : <View style={seam(mix(FELT, colours.paper, 0.4), 7, ROUND.huge)} />}

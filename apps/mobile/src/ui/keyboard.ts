@@ -3,12 +3,14 @@
  * and only the one in which somebody types: nothing may move because a keyboard from somewhere else is just closing.
  */
 import type { ComponentRef, RefObject } from 'react';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent, LayoutChangeEvent, ScrollView, View } from 'react-native';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { KeyboardEvent, ScrollView, View } from 'react-native';
 import { AppState, Keyboard, Platform } from 'react-native';
 import { create } from 'zustand';
 import type { KeyboardFrame } from './keyboard-room.ts';
 import { coveredBy, scrollNeeded } from './keyboard-room.ts';
+import type { Sized } from './surfaces/use-size.ts';
+import { useSize } from './surfaces/use-size.ts';
 import { useTheme } from './theme/theme.tsx';
 import { SPACE } from './theme/tokens.ts';
 
@@ -20,9 +22,14 @@ interface Place {
 const usePlace = create<Place>(() => ({ keyboard: null, floor: 0, width: 0 }));
 const pointsOf = ({ keyboard, floor, width }: Place): number => coveredBy(keyboard, { floor, width });
 
-/** onLayout of the root of the app: how far down we draw. */
-export const measureFloor = ({ nativeEvent: { layout } }: LayoutChangeEvent): void =>
-  usePlace.setState({ floor: layout.height, width: layout.width });
+/** For a view as large as the app: how far down we draw. */
+export function useFloor(): Sized {
+  const [{ width, height }, view] = useSize();
+  useLayoutEffect(() => {
+    if (height) usePlace.setState({ floor: height, width });
+  }, [width, height]);
+  return view;
+}
 
 let listening = false;
 function listen(): void {

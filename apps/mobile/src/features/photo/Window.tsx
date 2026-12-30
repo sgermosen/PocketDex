@@ -1,7 +1,7 @@
 import type { RealmTheme } from '@game/core';
 import { Image } from 'expo-image';
 import type { ComponentRef, RefObject } from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector, useExclusiveGestures, usePanGesture, useTapGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, ZoomIn } from 'react-native-reanimated';
@@ -16,6 +16,7 @@ import {
   SHADOW,
   SPACE,
   TOUCH,
+  useSize,
   useText,
   useTheme,
 } from '../../ui/index.ts';
@@ -54,8 +55,8 @@ export interface WindowProps {
 
 /** The part of the free middle that will be the picture. What lies outside is paler. Fingers go through to the stage, except on a sticker. */
 export function Window({ glass, onShape, hill, frame, accent, stickers, ...hands }: WindowProps) {
-  const [free, setFree] = useState<{ width: number; height: number } | null>(null);
-  const box = useMemo(() => (free ? windowOf(free) : null), [free]);
+  const [free, middle] = useSize();
+  const box = useMemo(() => (free.height ? windowOf(free) : null), [free]);
   const tall = box?.width ? box.height / box.width : 1;
   useEffect(() => {
     if (box?.width) onShape(box.height / box.width);
@@ -65,12 +66,8 @@ export function Window({ glass, onShape, hill, frame, accent, stickers, ...hands
   const picked = stickers.find((one) => one.id === hands.chosen);
 
   return (
-    <View
-      style={StyleSheet.absoluteFill}
-      pointerEvents="box-none"
-      onLayout={({ nativeEvent: { layout } }) => setFree({ width: layout.width, height: layout.height })}
-    >
-      {free && box?.width ? (
+    <View {...middle} style={StyleSheet.absoluteFill} pointerEvents="box-none">
+      {box?.width ? (
         <>
           <Veil free={free} box={box} />
           <View

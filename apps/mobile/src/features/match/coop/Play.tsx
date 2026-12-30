@@ -9,7 +9,7 @@ import { nav, useInFront, useMusic } from '../../../nav/index.ts';
 import { services } from '../../../services/index.ts';
 import { useStage, useStageApi, useStageMissing } from '../../../stage/index.ts';
 import { useGame, useWorld } from '../../../state/index.ts';
-import { Button, Card, Icon, READING_WIDTH, SPACE, say, useText, useTheme, Words } from '../../../ui/index.ts';
+import { Button, Card, Icon, READING_WIDTH, SPACE, say, useSize, useText, useTheme, Words } from '../../../ui/index.ts';
 import { useNotesBelow } from '../../../ui/shell/toasts.ts';
 import type { Beat, View as Sight } from '../beats.ts';
 import { Duo } from '../Duo.tsx';
@@ -134,7 +134,8 @@ export function Play({ start, stage: here, content, others, me, emotes, line, as
 
   const { low, row } = measuresOf(height);
   const [top, setTop] = useState(0);
-  const [under, setUnder] = useState(0);
+  const [{ height: high }, paper] = useSize();
+  const under = high ? high + belowOf(insets.bottom) + SPACE.small : 0;
   const { rests: sendingRests, send } = useSending();
   const { open: pictures, toggle, close } = useTray();
   const face = low ? 32 : 44;
@@ -209,11 +210,9 @@ export function Play({ start, stage: here, content, others, me, emotes, line, as
           ? {
               instead: (
                 <Animated.View
+                  {...paper}
                   entering={FadeInDown.duration(260)}
                   style={[styles.instead, { bottom: belowOf(insets.bottom) }]}
-                  onLayout={({ nativeEvent }) =>
-                    setUnder(nativeEvent.layout.height + belowOf(insets.bottom) + SPACE.small)
-                  }
                 >
                   {panel}
                 </Animated.View>

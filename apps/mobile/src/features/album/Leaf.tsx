@@ -1,10 +1,22 @@
 import type { GameContent } from '@game/core';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import type { LayoutChangeEvent } from 'react-native';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { PageShine } from '../../fx/index.ts';
 import { services } from '../../services/index.ts';
-import { alpha, colours, Icon, iconOr, mix, ROUND, SHADOW, SPACE, seam, useText, Words } from '../../ui/index.ts';
+import {
+  alpha,
+  colours,
+  Icon,
+  iconOr,
+  mix,
+  ROUND,
+  SHADOW,
+  SPACE,
+  seam,
+  useSize,
+  useText,
+  Words,
+} from '../../ui/index.ts';
 import { Asleep } from './Asleep.tsx';
 import type { Group, Side, Sticker } from './book.ts';
 import { gridFor, STICKER } from './book.ts';
@@ -70,10 +82,7 @@ export const Leaf = memo(function Leaf({
   }, [open, news]);
 
   const name = chapter.name ?? t('album.festivals');
-  const [box, setBox] = useState({ width: 0, height: 0 });
-  // a sleeping screen has no size, but its leaf keeps its pattern
-  const measure = ({ nativeEvent: { layout } }: LayoutChangeEvent): void =>
-    setBox((old) => (layout.width ? { width: layout.width, height: layout.height } : old));
+  const [box, body] = useSize();
   const draw = (group: Group, places: number, height: number) => (
     <Stickers
       stickers={group.stickers}
@@ -113,7 +122,7 @@ export const Leaf = memo(function Leaf({
               </View>
             </View>
           )}
-          <View style={styles.body} onLayout={measure}>
+          <View {...body} style={styles.body}>
             {box.width
               ? leaf.groups.map((group) =>
                   group.festival ? (
@@ -144,7 +153,7 @@ export const Leaf = memo(function Leaf({
           </View>
         </>
       ) : (
-        <View style={styles.body} onLayout={measure}>
+        <View {...body} style={styles.body}>
           {box.width ? <Asleep chapter={chapter} content={content} open={open} {...box} /> : null}
         </View>
       )}
