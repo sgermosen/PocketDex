@@ -37,7 +37,7 @@ export const festival: FestivalText = {
       mischief: 'Explica en cada puerta: "No soy un sofá. Soy un tomate con abrigo".',
       gift: 'Por una noche te deja ser otra persona. Y a casa vuelves siendo tú.',
       askTogether: 'Si nadie te reconociera durante un día, ¿qué harías?',
-      trick: 'Zip... ¡y era un tomate!',
+      trick: 'Sin abrigo... ¡y es un tomate!',
     },
     // ------------------------------------------------------------ soup
     ladleship: {

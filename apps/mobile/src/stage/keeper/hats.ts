@@ -512,15 +512,15 @@ export const HATS: Record<string, (hat: HatStand) => void> = {
     // sits lower than a hat: around the eyes
     const cloth: Placed = { color: '#5b8def', finish: 'cloth', shade: 0.12 };
     for (const side of [-1, 1]) {
-      // two rings side by side: wide enough for a mask, open enough for the eyes
-      for (const [r, thick, out] of [
-        [0.31, 0.075, 0.035],
-        [0.42, 0.09, 0.02],
+      // two rings side by side: wide enough for a mask, open enough for the eyes, and the smile stays free
+      for (const [r, thick, out, up, tall] of [
+        [0.3, 0.07, 0.035, -0.14, 1.02],
+        [0.41, 0.085, 0.02, -0.06, 0.86],
       ] as const)
         hat.tube(
           Array.from({ length: 26 }, (_, i): V3 => {
             const a = (i / 24) * Math.PI * 2;
-            return onFace(side * 0.43 + Math.cos(a) * r, -0.15 + Math.sin(a) * r * 1.02, out);
+            return onFace(side * 0.43 + Math.cos(a) * r, up + Math.sin(a) * r * tall, out);
           }),
           thick,
           cloth,
@@ -534,7 +534,7 @@ export const HATS: Record<string, (hat: HatStand) => void> = {
       hat.tube(
         Array.from({ length: 26 }, (_, i): V3 => {
           const a = (i / 24) * Math.PI * 2;
-          return onFace(side * 0.43 + Math.cos(a) * 0.36, -0.15 + Math.sin(a) * 0.37, 0.11);
+          return onFace(side * 0.43 + Math.cos(a) * 0.36, -0.1 + Math.sin(a) * 0.33, 0.115);
         }),
         0.022,
         { color: '#fff3df', finish: 'cloth', shade: 0 },

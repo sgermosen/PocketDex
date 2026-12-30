@@ -19,7 +19,7 @@ export const species = inFestival('kind-masks', 361, [
       mischief: 'Explains at every door: "I am not a sofa. I am a tomato in an anorak."',
       gift: 'Lets you be somebody else for one evening and brings you home as yourself.',
       askTogether: 'If nobody could recognise you for one day, what would you do?',
-      trick: ['peekaboo', 'Unzip, Ta-Da!'], needs: { hearts: 3, thread: 200, when: 'walked1km' },
+      trick: ['peekaboo', 'Coat Off, Ta-Da!'], needs: { hearts: 3, thread: 200, when: 'walked1km' },
     },
   ]),
   // ------------------------------------------------------------ soup

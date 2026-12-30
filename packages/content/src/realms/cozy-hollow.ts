@@ -34,7 +34,7 @@ export const species = inRealm('cozy-hollow', 1, [
   // ------------------------------------------------------------ the odd sock
   ...family({ element: 'cozy', mood: 'curious', seal: 'wave', treat: 'cheese-moon', ring: 0, build: 'zippy' }, [
     {
-      id: 'soxolo', name: 'Soxolo', tint: ['#e4574c', '#fff1dc'],
+      id: 'soxolo', name: 'Soxolo', tint: ['#e4574c', '#3c5fa8'],
       moment: 'Born the morning one sock of the pair decided to see the world.',
       mischief: 'Hides one sock of every pair and pretends to be surprised.',
       gift: 'Warms your left foot, then your right foot, then asks to swap.',
@@ -62,7 +62,7 @@ export const species = inRealm('cozy-hollow', 1, [
   // ------------------------------------------------------------ cocoa
   ...family({ element: 'sweet', mood: 'gloomy', seal: 'drop', treat: 'marshmallow', ring: 0, build: 'sturdy' }, [
     {
-      id: 'mallowink', name: 'Mallowink', tint: ['#fff3ec', '#f4a6b4'],
+      id: 'mallowink', name: 'Mallowink', tint: ['#fff3e2', '#e39a35'],
       moment: 'Born when the last marshmallow in the bag was cut in half to be fair.',
       mischief: 'Falls asleep in every cup and slowly disappears.',
       gift: 'Always leaves you the bigger half.',
@@ -134,7 +134,7 @@ export const species = inRealm('cozy-hollow', 1, [
       trick: ['notes', 'Creaky Song'],
     },
     {
-      id: 'boogentle', name: 'Boogentle', tint: ['#6e5aa8', '#ffb7c9'],
+      id: 'boogentle', name: 'Boogentle', tint: ['#8f78cc', '#e9bd84'],
       moment: 'Born when a child told the thing in the wardrobe: "You can stay, but you have to be nice."',
       mischief: 'Says "Boo", then "Sorry, was that too loud?"',
       gift: 'Sits next to your bed and is afraid with you, until nobody is.',
@@ -250,7 +250,7 @@ export const species = inRealm('cozy-hollow', 1, [
       trick: ['glow', 'Little Glow'],
     },
     {
-      id: 'lampadour', name: 'Lampadour', tint: ['#e8b04a', '#3d3a78'],
+      id: 'lampadour', name: 'Lampadour', tint: ['#e8b04a', '#8f9be6'],
       moment: 'Born from the lamp everyone finds ugly and nobody is allowed to throw away.',
       mischief: 'Spends an hour on its lampshade and then turns the light off.',
       gift: 'Makes everyone look good, especially when they are tired.',
@@ -329,9 +329,9 @@ export const species = inRealm('cozy-hollow', 1, [
     trick: ['rainbow', 'Now You See Me'],
   }),
   ...single({ element: 'play', mood: 'gloomy', seal: 'heart', treat: 'honey-toast', ring: 1, build: 'sturdy' }, {
-    id: 'hugworn', name: 'Hugworn', tint: ['#c9a27e', '#7fa7d1'], rarity: 'rare',
+    id: 'hugworn', name: 'Hugworn', tint: ['#e2a3a8', '#7fa7d1'], rarity: 'rare',
     moment: 'Born from the soft toy that went everywhere, until it was hugged completely flat.',
-    mischief: 'Loses an eye and looks at you with the other one.',
+    mischief: 'Loses an ear and listens to you with the other one.',
     gift: 'Remembers every story you ever told it. Even the one about the spoon.',
     askTogether: 'Who was your very first soft friend?',
     trick: ['hearts', 'Flat Hug'],
@@ -353,7 +353,7 @@ export const species = inRealm('cozy-hollow', 1, [
     trick: ['petals', 'Tuck and Fold'],
   }),
   ...single({ element: 'sweet', mood: 'grumpy', seal: 'circle', treat: 'cinnamon-star', ring: 2, daypart: 'dawn', build: 'sturdy' }, {
-    id: 'cinnamonk', name: 'Cinnamonk', tint: ['#c98548', '#f3d9b0'], rarity: 'rare',
+    id: 'cinnamonk', name: 'Cinnamonk', tint: ['#b8733a', '#f3d9b0'], rarity: 'rare',
     moment: 'Born from the smell that wakes up the whole house, one nose after the other.',
     mischief: 'Says "patience" and then eats the middle first.',
     gift: 'Breathes in slowly, breathes out cinnamon.',
@@ -371,7 +371,7 @@ export const species = inRealm('cozy-hollow', 1, [
     trick: ['float', 'Patchwork Wings'],
   }),
   ...legend({ element: 'dream', mood: 'sleepy', seal: 'wave', treat: 'warm-milk', daypart: 'night', build: 'bright' }, {
-    id: 'hushabye', name: 'Hushabye', tint: ['#2b2f6b', '#ffe9a8'],
+    id: 'hushabye', name: 'Hushabye', tint: ['#e79c8c', '#ffe9a8'],
     moment: 'Born from the very first lullaby. Nobody remembers the words, everybody remembers the voice.',
     mischief: 'Hums half a song and falls asleep before the end.',
     gift: 'Yawns, and new stars come out.',

@@ -44,7 +44,7 @@ export const festival: FestivalText = {
     // ------------------------------------------------------------ the round moon
     moondesto: {
       moment: 'Nació cuando salió la luna más grande del año, toda la calle le tomó fotos y en todas quedó igual: un puntito blanco.',
-      mischief: 'Se esconde de los teléfonos detrás de una chimenea. La chimenea solo le tapa la nariz.',
+      mischief: 'Se esconde de los teléfonos detrás de una chimenea. La chimenea solo le tapa una mejilla.',
       gift: 'Guardas el teléfono, y ahí sigue. Diez veces más grande.',
       askTogether: '¿Qué viste alguna vez que no cabe en una foto?',
       trick: 'Puntito blanco',

@@ -32,6 +32,8 @@ const girth = (t: number): number =>
   t < 0.45 ? mix(0.128, 0.117, t / 0.45) : mix(0.117, 0.066, ((t - 0.45) / 0.55) ** 1.7);
 /** Same, but coats go on below the hips. */
 const girthBelow = (t: number): number => (t < 0 ? 0.128 - t * 0.075 : girth(t));
+/** Who sits in a wheelchair has no use for a long coat. */
+const hemOf = (b: Build, long: number): number => (b.wheels ? b.hip - 0.02 : mix(b.hip - 0.035, 0.075, long));
 /** Place on the front of the body: x in half widths, t from hips to neck. */
 export const onChest = (b: Build, x: number, t: number, out = 0.004): V3 => {
   const r = girth(t) + out;
@@ -70,13 +72,15 @@ function sprinkle(kit: Modeller, b: Build, color: string, rows: number, low = 0.
     }
   }
 }
-/** Sewn-on stars all around, every row between those of the row below. */
-function stars(kit: Modeller, b: Build, color: string, rows: readonly number[], size: number, count = 6): void {
+/** Sewn-on stars all around, every row between those of the row below. Below the hips -1 is the hem of a coat that is so `long`. */
+function stars(kit: Modeller, b: Build, color: string, rows: readonly number[], size: number, long = 0): void {
+  const count = 6;
   rows.forEach((t, row) => {
     for (let i = 0; i < count; i++) {
       const a = ((i + (row % 2) * 0.5 + 0.25) / count) * Math.PI * 2;
-      const r = girthBelow(t) + 0.005;
-      const middle: V3 = [Math.sin(a) * r, mix(b.hip, b.neck, t), Math.cos(a) * r * DEPTH];
+      const r = (t < 0 ? 0.128 - t * long * 0.062 : girth(t)) + 0.005;
+      const y = t < 0 ? mix(b.hip, hemOf(b, long), -t) : mix(b.hip, b.neck, t);
+      const middle: V3 = [Math.sin(a) * r, y, Math.cos(a) * r * DEPTH];
       for (let point = 0; point < 5; point++)
         kit.lathe(
           [
@@ -412,7 +416,7 @@ const CUTS: Record<string, (look: AvatarLook) => Cut> = {
     long: 0.86,
     collar: 'cape',
     extra(kit, b) {
-      stars(kit, b, '#ffd87a', [-0.62, -0.3, 0.44], 0.026);
+      stars(kit, b, '#ffd87a', [-0.8, -0.38, 0.48], 0.026, 0.86);
       // the moon has the best place
       const [, y, z] = onChest(b, 0, 0.1, 0.012);
       kit.tube(
@@ -466,7 +470,7 @@ export function addClothes(kit: Modeller, b: Build, look: AvatarLook, outfit: st
   const fat = 1 + puffy;
   const cloth = (color: Tint, joint: number): Placed => ({ color, joint, finish, shade: 0.34 });
   const skin: Placed = { color: SKIN_TONES[look.skin], joint: J.head, shade: 0.1 };
-  const hem = b.wheels ? b.hip - 0.02 : mix(b.hip - 0.035, 0.075, long);
+  const hem = hemOf(b, long);
   const flare = 0.128 + long * 0.062;
 
   const line = [0.02, 0.2, 0.42, 0.62, 0.78, 0.9, 1].map((t): [number, number] => [

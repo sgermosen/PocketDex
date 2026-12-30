@@ -6,7 +6,7 @@ export const species = inFestival('moon-journey', 345, [
   // ------------------------------------------------------------ the cardboard rocket
   ...family({ element: 'play', mood: 'jumpy', seal: 'triangle', treat: 'popcorn', ring: 0 }, [
     {
-      id: 'boxtimist', name: 'Boxtimist', tint: ['#c89b66', '#4aa8e0'], rarity: 'uncommon',
+      id: 'boxtimist', name: 'Boxtimist', tint: ['#c89b66', '#e5533f'], rarity: 'uncommon',
       moment: 'Born ten minutes after the big present was unpacked, when everybody was playing with the box.',
       mischief: 'Sits in the hall, says "I am a rocket" and waits for take-off.',
       gift: 'Is sure that it will work. That is already half a rocket.',
@@ -24,7 +24,7 @@ export const species = inFestival('moon-journey', 345, [
   ]),
   // ------------------------------------------------------------ courage
   ...single({ element: 'sweet', mood: 'scared', seal: 'zigzag', treat: 'strawberry', ring: 1, build: 'sturdy' }, {
-    id: 'bravelly', name: 'Bravelly', tint: ['#ea4a7a', '#9fe0e6'], rarity: 'rare',
+    id: 'bravelly', name: 'Bravelly', tint: ['#a3d63c', '#9fe0e6'], rarity: 'rare',
     moment: 'Born on the ladder of the big slide, from two knees like jelly that went up anyway.',
     mischief: 'Stands at the top and lets everybody else go first. The twins, the baby, a pigeon.',
     gift: 'Wobbles next to you all the way up. Two wobbles make one brave.',

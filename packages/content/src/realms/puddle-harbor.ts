@@ -154,7 +154,7 @@ export const species = inRealm('puddle-harbor', 81, [
       trick: ['split', 'Crunch'],
     },
     {
-      id: 'sandalune', name: 'Sandalune', tint: ['#a9683a', '#f2dba0'], seal: 'moon',
+      id: 'sandalune', name: 'Sandalune', tint: ['#e8403c', '#ffeeb0'], seal: 'moon',
       moment: 'Born long after summer, when somebody turned a sandal over and a small beach fell out.',
       mischief: 'Leaves a dune in every room. The other shoe has seen nothing.',
       gift: 'Gives you back one minute of summer on a grey Tuesday.',
@@ -329,15 +329,15 @@ export const species = inRealm('puddle-harbor', 81, [
     trick: ['stars', 'Five Stars'],
   }),
   ...single({ element: 'pebble', mood: 'gloomy', seal: 'heart', treat: 'cinnamon-star', ring: 1, daypart: 'dusk', build: 'sturdy' }, {
-    id: 'stayfish', name: 'Stayfish', tint: ['#d9772f', '#2e8c86'], rarity: 'rare',
+    id: 'stayfish', name: 'Stayfish', tint: ['#ff9a35', '#2e8c86'], rarity: 'rare',
     moment: 'Born at the words "Time to go", when a small person lay down in the sand and became as heavy as a piano.',
-    mischief: 'Says "I live here now" and holds on with all five arms.',
+    mischief: 'Says "I live here now" and has already put a door in the stone.',
     gift: 'Says goodbye properly: to this wave, and this one, and this one.',
     askTogether: 'Which place is the hardest to leave?',
     trick: ['spin', 'Slow Cartwheel'],
   }),
   ...single({ element: 'tune', mood: 'silly', seal: 'wave', treat: 'mint-leaf', ring: 1, build: 'bright' }, {
-    id: 'foghankie', name: 'Foghankie', tint: ['#cf3f4f', '#d6a943'],
+    id: 'foghankie', name: 'Foghankie', tint: ['#3f74c8', '#dba63c'],
     moment: 'Born the day grandpa blew his nose at the harbour, and two ships answered.',
     mischief: 'Honks into the quietest moment, then folds itself up as if nothing had happened.',
     gift: 'Always has one dry corner left for you.',
@@ -371,7 +371,7 @@ export const species = inRealm('puddle-harbor', 81, [
     trick: ['splash', 'Captain’s Fountain'],
   }),
   ...legend({ element: 'tune', mood: 'shy', seal: 'wave', treat: 'mango-cube', daypart: 'dusk', build: 'bright' }, {
-    id: 'tidelia', name: 'Tidelia', tint: ['#c4ece6', '#8a6bd0'],
+    id: 'tidelia', name: 'Tidelia', tint: ['#2fb5a3', '#ff7f63'],
     moment: 'Born far from any beach, when somebody handed you a shell and said: "Listen." And there was the whole sea.',
     mischief: 'Whispers so quietly that the harbour has to hold its breath.',
     gift: 'Puts the sea to your ear, in the middle of town, in the middle of a Monday.',

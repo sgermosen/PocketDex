@@ -296,8 +296,7 @@ export class Ground {
    */
   isPublic(x: number, y: number): boolean {
     if (this.openLand || this.parks.inside(x, y)) return true;
-    const road = this.nearestRoad(x, y, ROAD_HALF_M.street + SIDEWALK_M + 1, (c) => c !== 'major');
-    return road !== null && road.distance <= ROAD_HALF_M[road.c] + SIDEWALK_M + 0.1;
+    return this.onRoad(x, y, SIDEWALK_M + 0.1, (c) => c !== 'major');
   }
 
   /** A creature or a well may stand here: walkable, not on a street, and a few big steps away from water and big roads. */
