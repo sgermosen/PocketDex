@@ -17,5 +17,8 @@ export function setLetters(times: number): void {
   (window.visualViewport ?? window).dispatchEvent(new Event('resize'));
 }
 
-/** How much larger a text has to be written by ourselves. grow = as far as it may. */
-export const useLarger = (grow: number): number => Math.min(useWindowDimensions().fontScale, grow);
+/** grow = how far a text may be enlarged. asked = how far it is, by = how much of that we have to do ourselves. */
+export function useLetters(grow: number): { asked: number; by: number } {
+  const asked = Math.min(useWindowDimensions().fontScale, grow);
+  return { asked, by: asked };
+}

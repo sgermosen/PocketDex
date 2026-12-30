@@ -7,7 +7,7 @@ import { useInk, useTheme } from '../theme/theme.tsx';
 import type { TypeName } from '../theme/type.ts';
 import { TYPE } from '../theme/type.ts';
 // a phone has other files for these two, so the imports have no ending
-import { useLarger } from './letters';
+import { useLetters } from './letters';
 import { useShrink } from './shrink';
 
 export interface WordsProps extends Omit<TextProps, 'style'> {
@@ -15,13 +15,13 @@ export interface WordsProps extends Omit<TextProps, 'style'> {
   /** soft = second line; accent = colour of the globe. Any '#rrggbb' works too. */
   color?: 'ink' | 'soft' | 'cream' | 'accent' | 'good' | 'careful' | 'stop' | (string & {});
   align?: 'left' | 'center' | 'right';
-  /** Longest number of lines. The text shrinks a little before it is cut. */
+  /** Longest number of lines. One line shrinks a little before it is cut. Several become more of them where somebody needs large letters. */
   lines?: number;
   style?: TextStyle | (TextStyle | undefined | false)[];
   ref?: Ref<ComponentRef<typeof Text>> | undefined;
 }
 
-/** One line may shrink to this share before it is cut. */
+/** One line may shrink to this share before it is cut. What was enlarged may give all of that back: a word that fits with small letters fits with large ones, too. */
 const LEAST = 0.78;
 const HEADERS: ReadonlySet<TypeName> = new Set(['display', 'title', 'heading']);
 
@@ -39,11 +39,12 @@ export const Words = memo(function Words({ kind = 'body', color, align, lines, s
     careful: colours.careful,
     stop: colours.stop,
   };
-  const larger = useLarger(rest.maxFontSizeMultiplier ?? grow);
+  const { asked, by } = useLetters(rest.maxFontSizeMultiplier ?? grow);
+  const least = (rest.minimumFontScale ?? LEAST) / Math.max(1, asked);
   // grown-up places read like a letter, not like a toy
   const drawn = { ...type, ...(grownUp && kind === 'body' ? GROWN_UP : null), ...StyleSheet.flatten(style) };
-  const fontSize = drawn.fontSize * larger;
-  const text = useShrink(ref, fontSize, lines === 1 ? (rest.minimumFontScale ?? LEAST) : null);
+  const fontSize = drawn.fontSize * by;
+  const text = useShrink(ref, fontSize, lines === 1 ? least : null);
   return (
     <Text
       ref={text}
@@ -51,14 +52,17 @@ export const Words = memo(function Words({ kind = 'body', color, align, lines, s
       {...(HEADERS.has(kind) ? { accessibilityRole: 'header' as const } : {})}
       {...(lines === undefined
         ? {}
-        : { numberOfLines: lines, adjustsFontSizeToFit: lines === 1, minimumFontScale: LEAST })}
+        : lines === 1
+          ? { numberOfLines: 1, adjustsFontSizeToFit: true }
+          : { numberOfLines: Math.ceil(lines * Math.max(1, asked)) })}
       {...rest}
+      {...(lines === 1 ? { minimumFontScale: least } : {})}
       style={[
         FLAT,
         { color: color ? (named[color] ?? color) : surface },
         align && { textAlign: align },
         drawn,
-        larger !== 1 && { fontSize, lineHeight: drawn.lineHeight * larger },
+        by !== 1 && { fontSize, lineHeight: drawn.lineHeight * by },
       ]}
     />
   );

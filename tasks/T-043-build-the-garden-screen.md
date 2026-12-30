@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:32
 by: 2026-12-30-a
 needs: [T-021, T-028]
-files: [apps/mobile/src/features/garden/index.ts (new), apps/mobile/src/features/garden/GardenScreen.tsx (new), apps/mobile/src/features/garden/PotTray.tsx (new), apps/mobile/src/features/garden/Everybody.tsx (new), apps/mobile/src/features/garden/pots.ts (new), apps/mobile/src/features/garden/friends.ts (new), apps/mobile/src/features/garden/places.ts (new), apps/mobile/src/features/garden/PotChips.tsx (new), apps/mobile/src/features/garden/Painted.tsx (new), apps/mobile/src/features/garden/Newcomer.tsx (new), apps/mobile/src/features/garden/use-arrival.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/contracts/stage.ts, packages/i18n/src/en/garden.ts, packages/i18n/src/es/garden.ts, apps/mobile/test/features/garden.test.ts (new), e2e/garden.spec.ts (new)]
+files: [apps/mobile/src/features/garden/index.ts (new), apps/mobile/src/features/garden/GardenScreen.tsx (new), apps/mobile/src/features/garden/PotTray.tsx (new), apps/mobile/src/features/garden/Everybody.tsx (new), apps/mobile/src/features/garden/pots.ts (new), apps/mobile/src/features/garden/friends.ts (new), apps/mobile/src/features/garden/places.ts (new), apps/mobile/src/features/garden/PotChips.tsx (new), apps/mobile/src/features/garden/Painted.tsx (new), apps/mobile/src/features/garden/Meadow.tsx (new), apps/mobile/src/features/garden/Newcomer.tsx (new), apps/mobile/src/features/garden/use-arrival.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/contracts/stage.ts, packages/i18n/src/en/garden.ts, packages/i18n/src/es/garden.ts, apps/mobile/test/features/garden.test.ts (new), e2e/garden.spec.ts (new)]
 verify: npx vitest run --project mobile features/garden && npm run e2e -- garden
 parts: [screens/garden, texts/garden]
 ---
@@ -81,12 +81,20 @@ there is always one kind thing to do and nothing that has to be done.
 - [ ] `npm run check` is green (not run as a whole: several people worked in one folder. Types, biome, the tests of the garden, of the rules in the app and of all texts are green)
 
 ## Where it stands
-**Works:** every step above, on phones with and without the 3D picture, both hands, both languages. All tests of `e2e/garden.spec.ts` pass, and the pictures were looked at.
-A visit opens the page of a friend (T-041), the round buttons lead to everybody, stall, wardrobe and photo spot.
+**Works:** every step above, on phones with and without the 3D picture, both hands, both languages. All 17 browser tests of `e2e/garden.spec.ts` pass, and the pictures were looked at.
 
-**Weak spots, for the second pair of eyes:**
-- Lowest phones (568 points) with four pots and a long name on the big button ("Look after Linenoceros"): the button takes two lines, and the round buttons stand in two columns. The painted photo makes room for them, in the 3D picture they lie on the pots at the right.
-- On the same phones the moment of a newcomer is a line longer than its card: it scrolls, as `frameOf` in `stage/on-stage.ts` wants it.
-- Never seen on a real phone: how the hatching in the 3D picture and the card below it follow each other (`use-arrival.ts`), and whether TalkBack finds the pots in a good order.
+**Looked at by 2026-12-30-a**, who had not built it. Played as five people, repaired, each mistake with a test:
+- The round buttons lay on the friends and pots at the right of the 3D picture, with four pots on every phone. Now they are one row: on the grass above the big button, on phones lower than 720 points in the sky below the HUD
+  (`onGrass` in `places.ts`). The column at the edge and its second column for the lowest phones are gone. This differs from step 4; the reason is in the journal. The one closest to the thumb is *Everybody*, for both hands.
+- A finger on the picture while somebody was coming out of a pot skipped its name and story. Two fingers on two ready pots opened both, and the first friend was never seen. Now nothing in the picture answers until "Hello" is there (`isComing` in
+  `use-arrival.ts`); the round button back and the back of the phone always do.
+- Screen readers heard "?" 86 times below every seed, and "Back to the garden" twice. A garden without any friend was an empty sky; it says now who will live there.
+- Phones without the 3D picture have a painted garden (`Meadow.tsx`): grass, fence, lamps that shine in the evening, stars. The number of seeds is a badge as in the bag.
 
-**First thing to look at:** `npm run e2e -- garden`, then `.shots/garden/stage-hatched.en.png` and `four-pots.small.*.png`. Then `npm run check`.
+**Missing:** one whole `npm run check`, by whoever may run it. Its parts are green: types, biome on these files, the tests of the garden and of all texts. In the tests of the app only `rules.test.ts` was red, for `WardrobeScreen.tsx` (T-045).
+
+**Weak spots:**
+- On phones of 568 points the moment of a newcomer can be a line longer than its card and scrolls (*Grandoze* in English), as `frameOf` in `stage/on-stage.ts` wants it. The note "Keeper level 2!" lies on the friend there for the first two seconds.
+- Never seen on a real phone: how the hatching in the 3D picture and the card below it follow each other (`use-arrival.ts`), and in which order TalkBack finds the pots.
+
+**First thing to look at:** `npm run e2e -- garden`, then `.shots/garden/stage-four-pots.*.png`, `four-pots.*.png` and `night.*.png`.
