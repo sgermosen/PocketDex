@@ -63,7 +63,7 @@ npm run simulate -- --globe=<globe>     # only yours, in seconds: outings per st
 npm run simulate                        # the judge, about a minute: all habits, all globes, every target must stay green
 npm run assets && npm run dev           # then walk through it in the harness
 npx vitest run --project mobile stage/miniature   # nothing in the little world touches the glass, the path or something else
-npm run e2e -- stage -g "little world"  # pictures of all globes from outside in .shots/stage: is it clear in one second what this one is about?
+E2E_GLOBES=<globe> npm run e2e -- stage -g "little world"   # pictures of it from outside in .shots/stage: is it clear in one second what it is about?
 ```
 
 Read the table of your globe from top to bottom. A stage that takes more than three outings, or a Cheer-Off that needs more than five tries, is a wall:

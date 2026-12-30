@@ -177,7 +177,6 @@ export function Lullaby({ round, room, creature }: ToysProps<State, LullabyInput
         label={t('games.lullaby.cradle')}
         onPress={() => push(store.getState().game.cushion)}
       />
-      <Glass room={room} gesture={gesture} />
       {big
         ? SIDES.map((name, i) => (
             <Cushion
@@ -192,6 +191,7 @@ export function Lullaby({ round, room, creature }: ToysProps<State, LullabyInput
             />
           ))
         : null}
+      <Glass room={room} gesture={gesture} />
       <Coach
         round={round}
         room={room}
@@ -252,8 +252,8 @@ interface CushionProps {
   onPress(side: 0 | 1): void;
 }
 /**
- * Two cushions, one after the other. The one that is next shines as soon as the cradle has arrived on the other side. A finger goes
- * through them to the glass, so `onPress` is only for screen readers and keys.
+ * Two cushions, one after the other. The one that is next shines as soon as the cradle has arrived on the other side. The glass above
+ * them takes the finger, so `onPress` is only for screen readers and keys.
  */
 function Cushion({ side, at, size, label, held, round: { store }, onPress }: CushionProps) {
   const next = useStore(store, ({ game }) => game.cushion === side && game.time - game.touched >= game.slow);
@@ -261,7 +261,7 @@ function Cushion({ side, at, size, label, held, round: { store }, onPress }: Cus
   return (
     <>
       <Shine at={at} size={size * 1.7} light={light} />
-      <View style={{ position: 'absolute', left: at.x - size / 2, top: at.y - size / 2 }} pointerEvents="none">
+      <View style={{ position: 'absolute', left: at.x - size / 2, top: at.y - size / 2 }}>
         <Toy
           label={label}
           onPress={() => onPress(side)}

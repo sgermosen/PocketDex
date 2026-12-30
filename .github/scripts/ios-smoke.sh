@@ -31,7 +31,7 @@ asked=yes
 invitation() {
   local start=$SECONDS seen=
   xcrun simctl openurl "$device" "$scheme://join?code=BCDFGHJK" || opened=no
-  while [ $((SECONDS - start)) -lt 480 ]; do
+  while [ $((SECONDS - start)) -lt 600 ]; do
     sleep 10
     picture "$1" || true
     seen=$(node tools/question-in-picture.mjs "smoke/$1.png" || true)

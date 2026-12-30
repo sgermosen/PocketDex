@@ -9,8 +9,8 @@ status: taken
 since: 2026-12-30 04:11
 by: 2026-12-29-a
 needs: [T-096]
-files: [tools/native-privacy.mjs, tools/native-privacy/* (new), tools/test/native-privacy.test.ts, tools/test/native-privacy-ios.test.ts (new), apps/mobile/privacy-rules.json, apps/mobile/src/Root.tsx, .github/workflows/native.yml, .github/workflows/release.yml, .github/scripts/android-smoke.sh, .github/scripts/ios-smoke.sh, apps/mobile/README.md (new), docs/legal/RELEASE_CHECKLIST.md, docs/DEPLOYMENT.md, tasks/T-005-test-augmented-reality-on-real-phones.md]
-verify: npx vitest run --project tools native-privacy
+files: [tools/native-privacy.mjs, tools/native-privacy/* (new), tools/test/native-privacy.test.ts, tools/test/native-privacy-ios.test.ts (new), tools/question-in-picture.mjs (new), tools/test/question-in-picture.test.ts (new), apps/mobile/privacy-rules.json, apps/mobile/src/Root.tsx, .github/workflows/native.yml, .github/workflows/release.yml, .github/scripts/android-smoke.sh, .github/scripts/ios-smoke.sh, apps/mobile/README.md (new), docs/legal/RELEASE_CHECKLIST.md, docs/DEPLOYMENT.md, tasks/T-005-test-augmented-reality-on-real-phones.md]
+verify: npx vitest run --project tools native-privacy question-in-picture
 parts: []
 ---
 
@@ -92,12 +92,13 @@ library is off; no cloud backup, no open connections, not debuggable; the app st
 - [ ] `npm run check` is green
 
 ## Where it stands
-**30 December, 05:34 UTC.** Steps 1, 2, 3, 5, 7, 8, 9 and 10 are done: `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 36 tests, the page for real phones and the documents.
+**30 December, 05:45 UTC.** Steps 1, 2, 3, 5, 7, 8, 9 and 10 are done: `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 36 tests, the page for real phones and the documents.
 **Run 52682720824 is green in all jobs with all new steps** (05:26 UTC). The check has read both real apps: Android 26 to 36, OpenGL ES 3.0, everything else optional, all 46 libraries on pages of 16 KB or more; iPhone from 16.4, SDK 26.5, nine
 kinds of data and the three known ones of the AR library, seven questions in both languages. Without the position: three merged manifests, none asks for it.
-**But step 4 is not proven, although it was green.** The system hands the link over on both phones (`Status: ok`, `openurl` without a fault), and the pictures `4-invitation` show the welcome **without** the question for a grown-up. On the iPhone nothing at all had moved
-on the screen for 100 seconds (its simulator needs that long for one 3D picture), so eight seconds of waiting say nothing. Either the machines were too slow, or an invitation really gets lost during the welcome. **Next step:** the scripts wait until they
-see the question, say how long it took, and are red without it. Then the next `[native]` run tells which of the two it is.
+**But its step 4 had proven nothing, although it was green.** The system handed the link over on both phones (`Status: ok`, `openurl` without a fault), and the pictures `4-invitation` showed the welcome **without** the question for a grown-up. On the iPhone nothing
+at all had moved on the screen for 100 seconds (its simulator needs that long for one 3D picture), so eight seconds of waiting said nothing. The way of the link through Expo, React Native and `useInvitations` is right as far as it can be read, and the browser test
+*an invitation is heard at any time* plays its second half. Now both scripts wait until the question is there, say how long it took, and are red without it: `tools/question-in-picture.mjs` looks for its card in the picture. Tried with pretended phones in five
+cases each (all well, no question, the app dies, an unknown link, the page of the family opens without a question). **Next step:** the second `[native]` run tells whether the machines were slow or an invitation really gets lost.
 **After that** step 6, `release.yml`. It waits for T-173 of the other account, which rehearses with this file right now. It is ready and tried in a copy; two small places:
 - job `android`, step *Build*: `./gradlew :app:bundleRelease :app:assembleRelease …`, and right after it, before the signature and the upload, the step *What the finished app asks for, contains and tells the store*, in
   `apps/mobile/android/app/build/outputs`: `node "$GITHUB_WORKSPACE/tools/native-privacy.mjs" --apk="$(ls apk/release/*.apk)" --mapping=mapping/release/mapping.txt`
@@ -125,4 +126,9 @@ Decisions, with their reason:
 - Gradle does not know that `EXPO_PUBLIC_…` belongs to its inputs (read in `BundleHermesCTask.kt`): a build after a change of such a variable packs the old program. Written on the page. GitHub always builds in an empty folder.
 - The words for the way without a cable stand in `docs/DEPLOYMENT.md` 1.3, where the owner begins, and only a link to them in the README.
 - **Package and link of both smoke scripts come out of `brand.json`,** too: they had the old name written out, and T-001 promises that a new name needs no other file.
-- Whether the question for a grown-up lies over an opened invitation is seen in a picture, not demanded by the script: the words of a 3D app cannot be read from outside reliably. The script demands that the system hands the link to us.
+- **The scripts demand the question for a grown-up, not only the link.** Only a picture was planned, and the first run showed what that is worth: green, and nobody had been asked. The words of an app cannot be read from outside on an iPhone, so its paper is: the
+  question is a card with free edges (28 % paper on a phone, none at the sides), the welcome has 1 to 5 %, and each page of the family is paper up to the edge. So a page that opens **without** the question is red, too. The reader says a word instead of an exit code:
+  in the first try it had done nothing at all, and the script took that for a yes.
+- **Two ways, two invitations:** one into the open game (`useInvitations` hears it), one that starts the game (`startedWith`). Expo and React Native bring them along different ways. The first game has to be alive before it is closed for the second one, otherwise a
+  crash would be healed by the link and the run would be green.
+- `tools/finger` (T-265, begun at 05:16 UTC) reads every word on the emulator. It is not used here: it belongs to the other account, is being built, and the iPhone would need a second way anyway.

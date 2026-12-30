@@ -168,8 +168,10 @@ the statue up to the edges.
 - **The finger that plays, not the first one** (`fingers.ts`, `parts/finger.ts`): a pan only tells when the first finger comes down. Whoever taps with two thumbs in turn, or holds the phone with a thumb on the glass, touched
   in vain. A mouse in the browser never shows that. Where things are touched, every finger that comes down counts. Where something is held or moved, the one nearest to it plays, and a thumb that brushes the edge takes nothing out of
   the hand. It is a manual gesture that never becomes active, as for the ribbons of the meeting: an active one switches off all ordinary buttons on Android as long as the finger rests (read in the library, not tried on a phone)
-- **copycat and lullaby:** the glass finds the arrows and cushions as it finds the lanterns, and a finger goes through the buttons to it. So a swipe can begin on the arrows, where the thumb lies anyway (the button swallowed it), and
-  two thumbs can press in turn, which ordinary buttons cannot. An arrow counts when the finger leaves it without a swipe, a cushion at once. The buttons are still there for screen readers and keys
+- **copycat and lullaby:** the glass lies above the arrows and cushions and finds them as it finds the lanterns. So a swipe can begin on the arrows, where the thumb lies anyway (the button swallowed it), and two thumbs can press in
+  turn, which ordinary buttons cannot. An arrow counts when the finger leaves it without a swipe, a cushion at once. The buttons are still there for screen readers and keys
+- **What a screen reader needs lies below the glass, never with `pointerEvents="none"`.** Android passes nothing on to such a view, not even the finger that looks for something to be read out (`dispatchGenericMotionEvent` in
+  `ReactViewGroup.kt`), so a blind child would only have found the toys by swiping through all of them
 - **tickle-bubbles:** a finger that slides from one bubble to the next pops what laughs, as small hands do. The one with a cold is spared then: only a finger that comes down on it means it
 - **night-lights:** a lantern that is lit flickers when it is touched once more, and then it shines on. It went dark, although it still counted
 - **lullaby:** the glove takes hold of the moon itself, not of the air beside it
