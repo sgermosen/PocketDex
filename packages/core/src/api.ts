@@ -466,7 +466,7 @@ export type SpotKind = 'park' | 'playground' | 'plaza' | 'library' | 'fountain' 
 /**
  * Region pack: simplified OpenStreetMap geometry for one web-mercator tile at zoom 12
  * (95 km2 at the equator, 43 in Munich, 24 in Oslo, so that asking for it does not reveal where a family lives).
- * Downloaded once by a grown-up when the globe is placed, then kept on the device.
+ * Downloaded when a grown-up places the globe, then kept on the device. Once a day the phone asks whether there is a newer one.
  */
 export interface AtlasPack {
   /** "12/x/y" */
