@@ -1,5 +1,5 @@
 import type { AtlasPack, LatLng, QuietCircle, Vec2 } from '@game/core';
-import { BALANCE, distance, project, unproject } from '@game/core';
+import { distance, project, unproject } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import type { GlobeMap, PlacedGlobe } from '../src/index.ts';
 import { buildGlobeMap, emptyGlobeMap, isDry, packsFor, personalPlace, quietSpot, walkable } from '../src/index.ts';
@@ -83,7 +83,10 @@ describe('a place that is not safe', () => {
   });
 
   it('ignores what is no circle', () => {
-    const broken = [{ x: 1, y: Number.NaN, r: 9 }, { x: 1, y: 1 }] as QuietCircle[];
+    const broken = [
+      { x: 1, y: Number.NaN, r: 9 },
+      { x: 1, y: 1 },
+    ] as QuietCircle[];
     expect(
       buildGlobeMap(
         GLOBE,
@@ -144,8 +147,7 @@ describe('"not here" on the own phone', () => {
     expect(distance(drawn(moved), { x: pos.x - 300, y: pos.y - 200 })).toBeLessThan(1);
   });
 
-  it('is further away than the arm of a child reaches', () => {
-    // whoever stands at the edge of the circle of an operator can still greet everybody outside
+  it('sends away whoever was touched', () => {
     const { pos: friend } = town.places.find((p) => Math.hypot(p.pos.x, p.pos.y) < 400)!;
     const { id, ...circle } = quietSpot(GLOBE, friend, 40);
     const map = buildGlobeMap(
@@ -153,6 +155,6 @@ describe('"not here" on the own phone', () => {
       PACKS.map((pack) => (pack.id === id ? { ...pack, quiet: [circle] } : pack)),
     );
     expect(groundOf(map).standable(friend.x, friend.y)).toBe(false);
-    expect(BALANCE.reach.interactM).toBeGreaterThanOrEqual(circle.r);
+    expect(waitingIn(map, friend, 38)).toEqual([]);
   });
 });

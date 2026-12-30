@@ -83,11 +83,11 @@ export const publicRoutes: Area = ({ app, router, services }) => {
   router.route('GET /v1/atlas/12/:x/:y', {
     access: 'public',
     params: z.object({ x: tileNumber, y: tileNumber }),
-    // grown-ups place a globe a few times a year; whole towns share an address of their mobile network
-    limits: [{ by: 'network', max: 120, windowS: 3_600 }],
+    // every phone asks once a day for one to four squares; whole towns share an address of their mobile network
+    limits: [{ by: 'network', max: 600, windowS: 3_600 }],
     async handler({ params, request, reply }) {
       const tile = await atlas.tile(Number(params.x), Number(params.y));
-      reply.header('cache-control', 'public, max-age=86400').header('vary', 'accept-encoding');
+      reply.header('cache-control', 'public, max-age=3600').header('vary', 'accept-encoding');
       if (alreadyHas(request, reply, tile.etag)) return reply.send();
       const accepted = String(request.headers['accept-encoding'] ?? '');
       const encoding = /\bbr\b/.test(accepted) ? 'br' : /\bgzip\b/.test(accepted) ? 'gzip' : null;

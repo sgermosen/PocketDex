@@ -1,16 +1,46 @@
 /** The garden: one kind next step, dream pots that grow with real steps, everybody who lives there, and a goodbye that is asked for once. */
+import { content } from '@game/content';
 import { largeLetters } from './support/evening.ts';
 import type { Game, Size } from './support/game.ts';
 import { expect, test } from './support/game.ts';
-import { makeFriends } from './support/journey.ts';
+import { makeFriends as befriend } from './support/journey.ts';
 import { listen } from './support/voice.ts';
 
 const MAY = '2026-05-25T15:00';
 const ALL: { also: Size[] } = { also: ['small', 'tablet'] };
-const FAMILY = ['snoozle', 'soxolo', 'mallowink', 'plumpo', 'fortling', 'grandoze', 'pillowatt'];
+const FAMILY = ['snoozle', 'soxolo', 'mallowink', 'plumpo', 'fortling', 'grandoze', 'escargogo'];
+
+/** The first one as a new player gets it. The others have lived here for a while: no note about each of them lies on the pictures. */
+async function makeFriends(game: Game, species: readonly string[]): Promise<string[]> {
+  const [first] = await befriend(game, species.slice(0, 1));
+  const note = game.page.getByText(/ moves into your garden$/);
+  await expect(note).toBeVisible();
+  await expect(note).toHaveCount(0);
+  return game.do(
+    (g, { first, others }) => {
+      const { player, content } = g.stores.game.getState();
+      const one = player.creatures[first]!;
+      const more = others.map((speciesId, i) => {
+        if (!content.speciesById.has(speciesId)) throw new Error(speciesId);
+        return { ...one, uid: `friend-${i}`, speciesId, metAt: one.metAt - 1_000 * (i + 1) };
+      });
+      g.stores.game.setState({
+        player: { ...player, creatures: { ...player.creatures, ...Object.fromEntries(more.map((x) => [x.uid, x])) } },
+      });
+      return [first, ...more.map(({ uid }) => uid)];
+    },
+    { first: first!, others: species.slice(1) },
+  );
+}
 
 const garden = (game: Game) => game.do((g) => g.nav.reset('garden'));
-const id = (game: Game, name: string) => game.page.getByTestId(name);
+/** While one garden goes and the next one comes both are there for a moment. */
+const id = (game: Game, name: string) => game.page.getByTestId(name).last();
+/** A small finger drums. Not dblclick(): in a browser that marks the words. */
+const drum = async (game: Game, name: string): Promise<void> => {
+  const { x, y, width, height } = (await id(game, name).boundingBox())!;
+  for (let i = 0; i < 3; i++) await game.page.mouse.click(x + width / 2, y + height / 2);
+};
 const seeds = (game: Game, qty: number, item = 'seed-small') =>
   game.do((g, grant) => void g.give([{ type: 'item', ...grant }]), { id: item, qty });
 /** One more pot is a present of the journey or of the stall. */
@@ -100,8 +130,8 @@ test('a child plants, walks, opens and visits: every step is the big button', as
   await expect(game.text(/^Somebody of these/)).not.toHaveText(words!);
   await id(game, 'choose-seed-small').click();
   // a small finger drums: one seed is planted, and nobody goes for a walk by accident
-  await id(game, 'plant').dblclick();
-  await expect(id(game, 'left')).toHaveText('Another 800 m');
+  await drum(game, 'plant');
+  await expect(id(game, 'left')).toHaveText(/^Another 800\sm$/);
   await game.settled();
   await game.at('garden');
   await game.picture('planted', ALL);
@@ -122,7 +152,7 @@ test('a child plants, walks, opens and visits: every step is the big button', as
   const left = await leftIn(game);
   expect(left).toBeLessThan(500);
   await garden(game);
-  await expect(id(game, 'pot-1')).toHaveAttribute('aria-label', /^Dream pot, another \d+ m$/);
+  await expect(id(game, 'pot-1')).toHaveAttribute('aria-label', /^Dream pot, another \d+\sm$/);
   await game.do((g) => void g.run({ type: 'outing.end' }));
 });
 
@@ -141,7 +171,7 @@ test('a ready pot waits, and whoever was inside says hello', async ({ game }) =>
   await game.picture('ready', ALL);
 
   // drumming opens it once and skips nothing
-  await id(game, 'step-open').dblclick();
+  await drum(game, 'step-open');
   await expect(id(game, 'newcomer')).toContainText('Grandoze');
   await expect(id(game, 'newcomer')).toContainText('A new page in your album');
   await expect(id(game, 'hello')).toHaveAttribute('aria-label', 'Hello, Grandoze!');
@@ -170,7 +200,7 @@ test('four pots: empty, growing, nearly there and ready, for both hands', async 
   await seeds(game, 1);
   await grow(game, [null, 380, 12, 0]);
   await garden(game);
-  await expect(id(game, 'pot-3')).toHaveAttribute('aria-label', 'Dream pot, another 12 m');
+  await expect(id(game, 'pot-3')).toHaveAttribute('aria-label', /^Dream pot, another 12\sm$/);
   await game.settled(4_000);
   await game.picture('four-pots', ALL);
   await game.do((g) => g.stores.device.getState().change({ leftHanded: true, bigButtons: true }));
@@ -178,7 +208,7 @@ test('four pots: empty, growing, nearly there and ready, for both hands', async 
   await game.do((g) => g.stores.device.getState().change({ leftHanded: false, bigButtons: false }));
 
   await id(game, 'pot-2').click();
-  await expect(id(game, 'left')).toHaveText('Another 380 m');
+  await expect(id(game, 'left')).toHaveText(/^Another 380\sm$/);
   await expect(game.text('The pot counts your steps outside, not the sofa.')).toBeVisible();
   await game.picture('growing', ALL);
   // legs that need rest: no word about the sofa
@@ -202,7 +232,7 @@ test('a seed with a name on it shows who sleeps inside', async ({ game }) => {
   await expect(game.text('Soxolo is asleep inside.')).toBeVisible();
   await game.picture('named', ALL);
   await id(game, 'plant').click();
-  await expect(id(game, 'left')).toHaveText('Another 800 m');
+  await expect(id(game, 'left')).toHaveText(/^Another 800\sm$/);
   await expect(game.text('Soxolo is asleep inside.')).toBeVisible();
 });
 
@@ -224,24 +254,22 @@ test('a mystery stays one: the pot never tells, shows or loads who is inside', a
 test('forty friends: sorted three ways, and two of them go home', async ({ game }) => {
   test.setTimeout(240_000);
   await game.open({ age: 'kid', at: MAY });
-  const uids = await game.do((g) => {
-    const { content } = g.stores.game.getState();
-    const wanted = content.species.filter((_, i) => i % 9 === 0).slice(0, 39);
-    g.give(wanted.map(({ id: speciesId }) => ({ type: 'creature' as const, speciesId })));
+  const wanted = content.species.filter((_, i) => i % 9 === 0).slice(0, 39);
+  const uids = await makeFriends(game, ['snoozle', ...wanted.map((species) => species.id)]);
+  await game.do((g) =>
     g.stores.game.setState(({ player }) => ({
       player: {
         ...player,
         creatures: Object.fromEntries(
           Object.entries(player.creatures).map(([uid, one], i) => [
             uid,
-            { ...one, metAt: 1_000 + i, level: 1 + (i % 12), prismatic: i % 11 === 5, favourite: i === 30 },
+            { ...one, metAt: 1_000 - i, level: 1 + (i % 12), prismatic: i % 11 === 5, favourite: i === 5 },
           ]),
         ),
       },
-    }));
-    return Object.keys(g.state().player.creatures);
-  });
-  const [pal, helper, , ...others] = uids.toReversed();
+    })),
+  );
+  const [pal, helper, , ...others] = uids;
   await buddy(game, pal!);
   await game.do((g, uid) => void g.run({ type: 'creature.team', uids: [uid] }), helper!);
   await garden(game);

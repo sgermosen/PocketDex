@@ -88,6 +88,7 @@ async function start(): Promise<void> {
       quietly(payments.settle());
     }
     if (useDevice.getState().region === 'missing') quietly(device.loadRegions());
+    else quietly(device.renewRegions());
     if (services.clock.now() - lastLive < LIVE_MS) return;
     lastLive = services.clock.now();
     quietly(game.refreshLive());
@@ -138,6 +139,11 @@ async function start(): Promise<void> {
     if (useDevice.getState().globe) quietly(device.loadRegions());
   });
 
+  // what our server has taken out of the map during the walk
+  useGame.subscribe((now, before) => {
+    if (before.player.outing && !now.player.outing) quietly(device.renewRegions());
+  });
+
   line();
   // drawing the map takes a moment; the first screen comes first
   setTimeout(() => {
@@ -149,10 +155,14 @@ async function start(): Promise<void> {
     );
     if (useDevice.getState().globe) {
       quietly(
-        device.loadRegions().catch((error: unknown) => {
-          world.setMap(useDevice.getState().globe, []);
-          throw error;
-        }),
+        device
+          .loadRegions()
+          .catch((error: unknown) => {
+            world.setMap(useDevice.getState().globe, []);
+            throw error;
+          })
+          // the map of the phone first, the question afterwards
+          .then(() => device.renewRegions()),
       );
     } else world.setMap(null, []);
     news();

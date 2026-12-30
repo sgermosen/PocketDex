@@ -1,6 +1,6 @@
 /** Web-mercator tiles at zoom 12, the unit in which maps are asked for: 95 km² at the equator, 43 in Munich, 24 in Oslo. */
 import type { LatLng } from '@game/core';
-import { M_PER_DEG, project } from '@game/core';
+import { atlasPacks, M_PER_DEG, project } from '@game/core';
 import type { Box } from './geometry.ts';
 
 export const ZOOM = 12;
@@ -31,6 +31,9 @@ export function tileAt(x: number, y: number): Tile {
   const height = (latitudeOfLine(y) - origin.lat) * M_PER_DEG;
   return { x, y, id: `${ZOOM}/${x}/${y}`, origin, width, height, areaKm2: (width * height) / 1e6 };
 }
+
+/** The square in which a place lies, as "12/x/y". */
+export const squareOf = (place: LatLng): string => atlasPacks(place, 0, ZOOM)[0]!;
 
 /** South, west, north, east in degrees, with a margin so that nothing at the border is cut in half. */
 export function boundsOf(tile: Tile, marginM: number): [south: number, west: number, north: number, east: number] {

@@ -33,6 +33,7 @@ import { Orders } from './orders.ts';
 import { Outbox } from './outbox.ts';
 import { Parties } from './parties.ts';
 import { Players } from './players.ts';
+import { Quiet } from './quiet.ts';
 import type { PlayerSession } from './sessions.ts';
 import { Sessions } from './sessions.ts';
 import { Settlement } from './settlement.ts';
@@ -74,6 +75,8 @@ export interface Services {
   settlement: Settlement;
   assets: Assets;
   atlas: AtlasCache;
+  /** Public places where nobody waits, written down with `game quiet`. */
+  quiet: Quiet;
   jobs: JobRunner;
   /** Encrypted columns, so that a new data key reaches all of them. */
   sealedColumns: SealedColumn[];
@@ -142,6 +145,7 @@ export function createServices(
   const approvals = new Approvals(base, accounts, families, outbox, notices);
   const friends = new Friends(base, players, families, approvals, attempts, notices);
   const audit = new AuditLog(base);
+  const quiet = new Quiet(base);
   const familiesMayMeet: Services['familiesMayMeet'] = (a, b) => friends.familiesMayMeet(a, b);
   const isOurWord = ourWords(() => live.content);
   const lines = new Lines({ base, sessions, notices, limiter, background, isOurWord });
@@ -170,7 +174,8 @@ export function createServices(
     sync: new Sync(base, players, live, families),
     guestImport: new GuestImport(base, players, live, familyNews),
     assets: new Assets(base),
-    atlas: new AtlasCache(base, adapters.atlas),
+    atlas: new AtlasCache(base, adapters.atlas, quiet),
+    quiet,
     jobs: new JobRunner(base),
     sealedColumns: [...SEALED_COLUMNS],
     audit,

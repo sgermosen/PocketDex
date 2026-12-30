@@ -264,6 +264,10 @@ describe('the walk through the globe', () => {
       world.setMap(elsewhere, []);
       expect(now().sensors).toBe('ok');
       expect(sensors.fixes.size).toBe(1);
+      // but too few places are left on its streets: now there is a meadow, and real feet do not follow its paths
+      world.setMap(elsewhere, DESERT);
+      expect(now().sensors).toBe('noMap');
+      expect(sensors.fixes.size).toBe(0);
     });
 
     it('nobody can be met while walking, and a moment later they can', async () => {

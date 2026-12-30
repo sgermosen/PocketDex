@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { asText, PHONE, readLog, wish, wishesIn } from '../look.mjs';
-import { heard, troubles } from '../parade.mjs';
+import { fate, heard, troubles } from '../parade.mjs';
 import { alone } from '../save.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -96,6 +96,26 @@ describe('a look at the real app on an emulator', () => {
       '\n',
     );
     expect(troubles(log)).toEqual(['2 × E Viro    : Unable to load texture 0x…']);
+  });
+
+  it('knows from the phone who has closed the app, or came to the front instead of it', () => {
+    const app = 'com.example.mirabrilla';
+    const killed = `12-30 03:33:49.100   601   640 I ActivityManager: Killing 2598:${app}/u0a201 (adj 0): stop com.google.android.gms`;
+    const other =
+      '12-30 03:33:48.400   601  1200 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[HOME]}';
+    const crash = '12-30 03:33:49.000  2598  2598 F libc    : Fatal signal 11 (SIGSEGV), code 1 in tid 2695 (GLThread)';
+    expect(fate(killed, app, '2598')).toBe(killed);
+    expect(fate(other, app, '2598')).toBe(other);
+    expect(fate(crash, app, '2598')).toBe(crash);
+    expect(fate(crash, app, '9999')).toBeNull();
+    expect(
+      fate(
+        '12-30 03:33:49.100   601   640 I ActivityManager: Killing 77:com.android.chrome (adj 900): empty',
+        app,
+        '2598',
+      ),
+    ).toBeNull();
+    expect(fate(`12-30 03:33:44.466  2598  2598 I Choreographer: Skipped 30 frames!`, app, '2598')).toBeNull();
   });
 });
 

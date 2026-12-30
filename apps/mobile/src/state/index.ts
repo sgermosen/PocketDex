@@ -51,7 +51,7 @@ const game = createGame({
   },
   ...(HARNESS ? { testing: () => testing } : {}),
 });
-const regions = createRegions(local, net);
+const regions = createRegions({ local, net, secure: () => services.secure, now: () => services.clock.now() });
 /** The face that unlocks a phone may be the child's own: whoever plays as a child gets the question for grown-ups. */
 const isKid = (): boolean =>
   vault.current()?.role === 'kid' || game.store.getState().player.profile.ageBand !== 'adult';

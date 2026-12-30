@@ -19,7 +19,7 @@ What can go wrong when families walk with our game, what we do about it, and who
 4. **Every outing ends by itself**, after 25 minutes. For children there are also 60 minutes a day and quiet hours at night.
 5. **Turning round costs nothing.** No countdown, no loss, and somebody waits on this side of the street, too.
 6. **Everybody can play everything:** slowly, on wheels, or from the sofa.
-7. **When the map is wrong, we repair it within days.** This does not work yet: G11.
+7. **When the map is wrong, we take the place out of the game within a day**, and a grown-up does it at once on the own phone. The map itself is repaired within days.
 
 ## 2. Dangers outside
 
@@ -35,7 +35,7 @@ What can go wrong when families walk with our game, what we do about it, and who
 | **Strangers** | See section 3 | Come to the grown-up. Do not go along, do not show the phone | - |
 | **Dogs, wild animals** | - | Stand still, do not run. Ask the human before you touch | - |
 | **Water** | Built: nothing waits in water, at a ford, on stepping stones, or within 5 m of a river, canal, ditch, pond or the sea. Better nobody in this place than somebody closer | Grown-up within reach of an arm. We do not play at the edge | The map can be wrong: [checklist 9.1](RELEASE_CHECKLIST.md#9-outside) |
-| **Private and closed ground** | Built: nothing waits in private gardens, schools, nurseries, hospitals, cemeteries, building sites, farms, industry, military land, or close to railways. What the map does not call public is left out. Who stands in a garden gets a visitor at the street in front of it. Only when there is no street, path or park within 70 m, somebody comes to where the family already is | Stay outside. A fence is a fence | **G11:** the map can be old. A new building site needs a list of "quiet places" ([roadmap](../ROADMAP.md#5-under-the-hood)) |
+| **Private and closed ground** | Built: nothing waits in private gardens, schools, nurseries, hospitals, cemeteries, building sites, farms, industry, military land, or close to railways. What the map does not call public is left out. Who stands in a garden gets a visitor at the street in front of it. Only when there is no street, path or park within 70 m, somebody comes to where the family already is | Stay outside. A fence is a fence | The map can be old: a new building site is not on it until somebody tells us. Then it is a [quiet place](../../infra/README.md#a-wrong-or-dangerous-place-on-the-map) within a day |
 | **Falling, in AR** | Designed: AR is a choice, never needed | Look around first: steps, tables. Then stand still | **G10:** two sentences each time AR opens |
 | **Tired legs** | Built: goals fit the age and wait until next time, so nobody has to finish one today. For children 60 minutes a day are the end. The globe of a small child ends after 400 m | The youngest legs decide | - |
 | **Walking alone too early** | Built: ages 4 to 9 start with the handshake of two people | [Doctors in the USA](../research/05-health-learning-value.md#3-safe-walking) want an adult with most children under ten | **G25:** also switch the handshake on by default for 7 to 9 |
@@ -172,7 +172,8 @@ Sentences 4 and 6 are from the UX blueprint. The sentence for AR is in [STORE_FO
 | What | How fast it works |
 |---|---|
 | A creature, a festival, a product, trades, gifts, new friends, new accounts, one player, everything on the server | [A minute](../DEPLOYMENT.md#8-emergency-switches). Phones that are online take it over |
-| A place on the map | **Not possible today** (G11). Correct it [in OpenStreetMap](https://www.openstreetmap.org/fixthemap) and delete the square in the server's map folder: after an hour the server makes a new one. **Phones that already have the square never ask for it again** (`apps/mobile/src/state/regions.ts`) |
+| A place on the map, for everybody | **A day**, also on phones that have the map already: [`game quiet add`](../../infra/README.md#a-wrong-or-dangerous-place-on-the-map). Phones ask once a day, when the app is opened and no walk is running. Without network they keep the old map |
+| A place on the map, on one phone | At once: _How shall we walk?_ → _Is a place here not safe?_ A grown-up says it by whoever waits there. It stays on this phone, so we also need [a letter](en/before-the-first-walk.md) |
 | Something in the app itself | New version in the stores: 1 to 3 days |
 
 ### The record
