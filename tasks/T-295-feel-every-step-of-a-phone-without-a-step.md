@@ -6,7 +6,7 @@ tier: sonnet
 size: M
 area: app
 status: taken
-since: 2026-12-30 11:43
+since: 2026-12-30 11:48
 by: 2026-12-30-a
 needs: []
 files: [apps/mobile/modules/motion/ (new), apps/mobile/src/services/phone/motion.ts (new), apps/mobile/src/services/phone/steps.ts, apps/mobile/src/services/phone/compass.ts, apps/mobile/test/steps.test.ts, apps/mobile/test/compass.test.ts, apps/mobile/test/motion.test.ts (new), docs/ARCHITECTURE.md, docs/COMPLIANCE.md, tasks/T-119-settle-what-only-the-owner-can-settle.md]
