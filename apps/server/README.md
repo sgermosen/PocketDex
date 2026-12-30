@@ -182,9 +182,9 @@ PostgreSQL, each file in a database of its own. `FAMILIES=200 npx vitest run --p
 and compares the server with the phone after every sync.
 
 The database in memory has one connection, so two people never really meet there: run whatever two of them can press at the same moment on
-both. `duringChange` in `test/support/during.ts` starts something while the change of somebody else is written, but not yet committed.
-`test/support/waiting.ts` does the same without a sleep: it asks PostgreSQL who waits, so a slow machine cannot turn the test into one that
-proves nothing. `watchCircles` there counts transactions that had to begin again because two of them waited for each other.
+both. `whileChanging` in `test/support/waiting.ts` starts something while the change of somebody else is written, but not yet committed. The
+commit comes when PostgreSQL says that somebody waits for it: with a sleep instead, a slow machine turns the test into one that proves
+nothing. `watchCircles` there counts transactions that had to begin again because two of them waited for each other.
 
 ## Downloads
 

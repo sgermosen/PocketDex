@@ -81,7 +81,7 @@ or be shown one and given another. The screens are T-063.
 
 ## Done when
 - [x] Release checklist 6.2, 6.4 and 6.5 are played by tests for trades
-- [ ] The tests are green on a real PostgreSQL, twice in a row
+- [x] The tests are green on a real PostgreSQL, twice in a row
 - [ ] A second agent has read `atTheTable`, `check` and `finish` and looked for a way to double or lose a Brumigo
 - [x] T-063 has been read again: `getUid` in the nod, a trade that comes back as `cancelled`, `notReady` for "not possible right now"
 - [ ] `npm run check` is green
@@ -99,9 +99,11 @@ a storm of 3,200 random steps of four people, eight at once, without one Brumigo
 The kind `purchase` is gone. The documents of step 10 say it, and so do `COMPLIANCE` (G4, G23), `MASTER_PLAN`, `DEPLOYMENT` 8 and the guide of the server.
 **The tests can turn red:** 71 rules of `trades.ts`, `trades-table.ts`, `routes/trades.ts` and `jobs/cleaning.ts` were broken one after the other in a copy, on PostgreSQL. 65 were found at once, five after sharper tests (each of them seen red since then). The last one changed nothing: whether a step needs the original app is decided by `PROOF_ROUTES`, not by the route.
 
-**Missing:** everything once more on PostgreSQL, twice in a row, with the tests that came last; the whole check; the second pair of eyes.
+**Seen green at the end** (30 December, 07:22 to 07:26 UTC): `trades/ friends/` twice in a row on PostgreSQL (144 tests), once in memory (143, one of them needs PostgreSQL), the rest of `verify`, `accounts/ db jobs adapters/mail`, the tests of the documents, the types of all parts, the lint of these files.
 
-**The very next step:** `TEST_DATABASE_URL=... npx vitest run --project server trades/ friends/ --maxWorkers=2`, twice. If both are green, tick the box and read what the whole check says.
+**Missing:** what `npm run check` says as a whole, and the second pair of eyes.
+
+**The very next step:** `npm run check`. Then somebody who has not built this attacks it.
 
 **For whoever attacks it:** `check` (before somebody lies on a table), `pair` (can both still move?) and `finish` in `services/trades.ts`. Ideas: a `uid` that means somebody else, a nod that arrives late, a yes for something that has changed, the limit of a day, two tables of the same two people,
 somebody who is deleted meanwhile, what the other family learns from an error, a time or an order.

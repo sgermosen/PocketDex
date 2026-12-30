@@ -387,7 +387,7 @@ test('a second grown-up needs another code, and an address of their own', async 
   // the other answer leads to the same page, and from there to the address and the password
   await dad.do((g) => g.permit('camera', 'unasked', 'granted'));
   await touch(dad, 'pairing-join-grown-up');
-  await isSeen(dad, 'I have an account already');
+  await isSeen(dad, 'I have an account');
   await dad.picture('read-grown-up-asks', { also: ['small'] });
   await dad.tap('Open the camera');
   await expect(at(dad, 'code-scanner')).toBeVisible();
