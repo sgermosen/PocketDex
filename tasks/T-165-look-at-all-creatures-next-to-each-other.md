@@ -96,12 +96,12 @@ what is different now. **MUST** comes first; for all others the line names the e
 - [x] shelterella (done: all drops at the hem are blue and shaped like drops): All drops blue.
 
 **Crumb Kingdom**
-- [ ] falsalarma: **MUST.** Not a white round cat with an ornament at one ear. A smoke alarm that cries over every slice of toast: grey or mint plastic with slits, a red lamp on the forehead, no cat's ears, no flower. The kitchen towels that fan air stay.
-- [ ] ketchuproar: **MUST.** It looks like blood. Ketchup and roar: a laughing lion whose mane is made of golden chips, the body a bottle or sachet with a white label and a green cap; one flat splash with a chip in it, no drops in the air, no spikes.
+- [x] falsalarma: **MUST.** Not a white round cat with an ornament at one ear. A smoke alarm that cries over every slice of toast: grey or mint plastic with slits, a red lamp on the forehead, no cat's ears, no flower. The kitchen towels that fan air stay. **Now:** a mint green smoke alarm: slits all around the rim, a red lamp on the forehead, no ears and no flower; the tea towels stay. Its younger self Insomnibat has the same plastic.
+- [x] ketchuproar: **MUST.** It looks like blood. Ketchup and roar: a laughing lion whose mane is made of golden chips, the body a bottle or sachet with a white label and a green cap; one flat splash with a chip in it, no drops in the air, no spikes. **Now:** a laughing lion: a red sachet with a round cream label as its face, a mane of golden chips, a green tomato leaf as a crown; one small flat splash with a chip in it, nothing flies.
 - [ ] beaterix: **MUST.** Two dark brown heads on metal hoops. Light dough (vanilla and strawberry), at first sight the two beaters of one mixer, on one body.
 - [ ] scoopberg: No grey patch at the eye and no crumbs at the mouth, it looks beaten. The sauce runs over the top, a biscuit or a cherry sits there.
 - [ ] kneezer: A cool bag of frozen peas for a bruised knee: smooth, tied at the top, peas printed on it, both eyes at one height, clean ice crystals. No warts, no white spots like mould.
-- [ ] bananope: The round blue sticker belongs to a brand: make it a green star, lower down.
+- [x] bananope: The round blue sticker belongs to a brand: make it a green star, lower down. **Now:** a green star, lower down between the freckles.
 - [ ] scorchibald: Only the rim and one corner are toasted dark, the arms have the colour of bread, no smoke from the head. It is proud of its crust, with a checked scarf.
 - [ ] nothinoodle: The fork is a hairpin with noodles wound around it, or lies in its hand: never rammed into the head. The mouth can be seen.
 - [ ] insomnibat: It hangs by its feet, but its face stands upright for us, because upside down everybody takes it for a mistake. The wings join the body.

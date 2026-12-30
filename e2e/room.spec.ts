@@ -227,6 +227,8 @@ test('little ones hear the safety sentences without any setting', async ({ game 
 test('five times in and out, and the Mist still thins', async ({ game }) => {
   test.setTimeout(540_000);
   await open(game, 'room');
+  // it is about the engines that come and go, not about beauty
+  await game.do((g) => g.quality('low'));
   for (let i = 0; i < 5; i++) {
     // from the second time on a child is quicker than the last model
     await goIn(game, i === 0);

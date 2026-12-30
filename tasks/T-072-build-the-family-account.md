@@ -6,7 +6,7 @@ tier: sonnet
 size: L
 area: app
 status: taken
-since: 2026-12-30 02:46
+since: 2026-12-30 02:47
 by: 2026-12-30-a
 needs: [T-021, T-064, T-066]
 files: [apps/mobile/src/features/account/index.ts (new), apps/mobile/src/features/account/AccountScreen.tsx (new), apps/mobile/src/features/account/Register.tsx (new), apps/mobile/src/features/account/Login.tsx (new), apps/mobile/src/features/account/Letter.tsx (new), apps/mobile/src/features/account/Manage.tsx (new), apps/mobile/src/features/account/Leave.tsx (new), apps/mobile/src/features/account/account.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/account.ts, packages/i18n/src/es/account.ts, apps/mobile/test/features/account.test.ts (new), e2e/account.spec.ts (new)]

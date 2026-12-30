@@ -219,7 +219,7 @@ export const HATS: Record<string, (hat: HatStand) => void> = {
         hat.ball(
           [0.1, 0.06, 0.03],
           { at: [at[0] + z * c, at[1] + s, at[2] - x * c], turn: [0, angle, turn], color: '#ffffff' },
-          6,
+          5,
         );
       }
       hat.ball(0.085, { at: [x * 1.2, at[1], z * 1.2], color: '#ffc93d' }, 7);

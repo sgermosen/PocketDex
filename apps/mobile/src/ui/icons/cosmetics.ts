@@ -74,6 +74,7 @@ const SIGNS = {
   spark: (c) => solid(star(24, 24, 23, 8.4, 4, 3), c, { rim: RIM * 0.8, depth: DEPTH }),
 } satisfies Record<string, Sign>;
 
+const GLEAM = '#ffd84a';
 /** Beside the bow, for ribbons that leave something behind. */
 const BESIDE: Record<string, [Sign, Tone] | undefined> = {
   notes: [SIGNS.note, T.violet],
@@ -82,7 +83,9 @@ const BESIDE: Record<string, [Sign, Tone] | undefined> = {
   hearts: [SIGNS.heart, T.red],
 };
 function ribbon(fx: string | undefined, colours: readonly string[]): Drawing {
-  const [light, main] = [colours[0] ?? '#eef4ff', colours[1] ?? '#9fb7d9'];
+  const [light, plain] = [colours[0] ?? '#eef4ff', colours[1] ?? '#9fb7d9'];
+  // dark gold is brown on paper; in the hand it gleams as well (fx/ribbon-look.ts)
+  const main = fx === 'gold' ? mix(plain, GLEAM, 0.6) : plain;
   if (colours.length > 2) return bow(tone(shadow(colours.at(-1)!, 0.1)), tone('#fff3d9'), colours);
   const beside = BESIDE[fx ?? ''];
   return [

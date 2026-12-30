@@ -45,6 +45,30 @@ test('globe-walk and globe-overview', async ({ game }) => {
   await game.picture('globe-overview', { languages: ['en'] });
 });
 
+test('globe-water: a real town has people beside its river, and nobody at the edge', async ({ game }) => {
+  await game.open({ age: 'adult', stage: true });
+  await game.do(async (g) => {
+    await g.place();
+    g.run({ type: 'outing.start', together: false });
+    await g.move('steps');
+    // the spot on the bank from which most can be seen
+    const { world } = g.stores;
+    const { map } = world.getState();
+    const shore = (map?.water ?? []).flatMap((ring) =>
+      Array.from({ length: ring.length / 2 }, (_, i) => ({ x: ring[i * 2]!, y: ring[i * 2 + 1]! })),
+    );
+    const seen = (at: { x: number; y: number }): number =>
+      (map?.places ?? []).filter(({ pos }) => Math.hypot(pos.x - at.x, pos.y - at.y) < 60).length;
+    const best = shore.sort((a, b) => seen(b) - seen(a) || a.x - b.x || a.y - b.y)[0];
+    if (!best) throw new Error('the town of the tests has no water');
+    world.setState({ pos: best });
+    g.scene({ kind: 'globe', view: 'follow' });
+  });
+  expect(await game.do((g) => g.stage(40_000))).toBe(true);
+  await game.page.waitForTimeout(2_500);
+  await game.picture('globe-water', { languages: ['en'] });
+});
+
 test('showcase-keeper and campfire', async ({ game }) => {
   await game.open({ age: 'kid', stage: true });
   const keeper = await game.do((g) => {

@@ -19,6 +19,6 @@
     {"use": "puddle", "at": [-0.5, 0.02, 0.4], "r": [0.34, 0.24], "seed": 5, "c": "a", "ripple": "a+14"},
     {"id": "dip", "bone": "ground", "shape": "slab", "out": "rect", "radius": 0.02, "size": [0.12, 0.46], "depth": 0.12, "bevel": 0.018, "at": [-0.56, 0.12, 0.44], "rot": [-70, 20, 58], "c": "y", "side": "y-6", "mat": "matte"}
   ],
-  "face": {"y": 0.82, "gap": 0.42, "eye": {"kind": "round", "size": 0.185, "ink": "#4a2014", "glow": "#ffb347"}, "mouth": "laugh", "happy": "laugh", "sad": "wobble", "mouthY": -0.24, "mouthSize": 0.17, "blush": "#ff9d7a", "blushX": 0.3, "blushY": -0.13, "blushSize": 0.08},
+  "face": {"y": 0.82, "gap": 0.42, "eye": {"kind": "round", "size": 0.185, "ink": "#4a2014", "glow": "#ffb347"}, "skin": "b", "mouth": "laugh", "happy": "laugh", "sad": "wobble", "mouthY": -0.24, "mouthSize": 0.17, "blush": "#ff9d7a", "blushX": 0.3, "blushY": -0.13, "blushSize": 0.08},
   "life": {"speed": 1.2, "hop": 0.42}
 }
