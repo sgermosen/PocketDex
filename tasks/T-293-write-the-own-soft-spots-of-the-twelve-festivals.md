@@ -71,3 +71,13 @@ The last column is what is allowed: the two that the element needs anyway, its g
 - Brownbow gets the chocolate of a bakery, Pleasket a second cherry. Neither has the gloomy feeling; keep it that way
 
 **Next step:** look at the page of three of them in the album (the open box), then `done`. Since 11:15 UTC `npm run content:check` has no warning for any globe, so whoever says `done` to the last of the eight tasks can turn the warning in `packages/content/src/validate.ts` into an error (see above; `validate.test.ts` names it, too).
+
+**Looked at by 2026-12-30-a:** an editor who had not written them read all 48 in both languages and rewrote four: glowrinkle, wettermelon, pleasket, ascensorry. No charm was changed. The others were already good: nothing in them is about the feast or the people who celebrate it.
+
+| | Before | After |
+|---|---|---|
+| wettermelon | Some ice on a hot quarrel: psssss! Look, they laugh. | Some ice... psssss! It was not a quarrel. It was only hot. |
+| ascensorry | Look, the right button shines! The other one says sorry. | Look at the little lights: 3... 2... 1... It came back! |
+| pleasket | And what do we say? "More!" And what else? "More, please!" | Another cherry! And what do we say? "Two more, please!" |
+
+All the ribbons of the later forms fit their stories; none was changed. The box about the page in the album is the only thing between this task and `done`: it is for the lead.

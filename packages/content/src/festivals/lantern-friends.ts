@@ -19,7 +19,7 @@ export const species = inFestival('lantern-friends', 325, [
       moment: 'Born the evening the answer came: "Yes! I thought you would never ask." The note became a lantern.',
       mischief: 'Reads the answer out loud to the whole street. Twice. With feeling.',
       gift: 'Shines brightest where it was crumpled most.',
-      wish: ['tune', 'Twice out loud? The third time, the whole street sings it!'],
+      wish: ['tune', '"Yes! Yes! Yes!" The shortest song, and the best.'],
       askTogether: 'What is the nicest thing a friend ever said to you?',
       trick: ['float', 'Up and Aglow'], needs: { when: 'together' },
     },

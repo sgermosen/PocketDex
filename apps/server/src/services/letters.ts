@@ -113,6 +113,29 @@ export const goneMail = letter<{ family: boolean; othersStay: boolean }>({
   }),
 });
 
+/**
+ * Somebody has come in with an invitation. It is made in a minute, also by somebody who has only borrowed a phone, so the
+ * other grown-ups hear of it where that phone cannot hide it.
+ */
+export const joinedMail = letter<{ name: string; at: number }>({
+  en: ({ name, at }, day) => ({
+    subject: `One more grown-up in your ${brand.game} family`,
+    body: [
+      `On ${day(at)} ${name} joined your family, with a code that was made on the phone of one of its grown-ups.`,
+      'Every grown-up of a family sees how far and how long the children play, and can change their rules.',
+      'You know who it is? Then you do not have to do anything. None of you has invited anybody? Write to us, and a person looks at it with you.',
+    ],
+  }),
+  es: ({ name, at }, day) => ({
+    subject: `Un adulto más en tu familia de ${brand.game}`,
+    body: [
+      `El ${day(at)}, ${name} entró en tu familia con un código hecho en el teléfono de un adulto de la familia.`,
+      'Cada adulto de una familia ve cuánto y por cuánto tiempo juegan los menores, y puede cambiar sus reglas.',
+      '¿Sabes quién es? Entonces no tienes que hacer nada. ¿Nadie de ustedes ha invitado a nadie? Escríbenos, y una persona lo mira con ustedes.',
+    ],
+  }),
+});
+
 /** Somebody tried to register with an address that has an account. Usually the owner, who forgot about it. */
 export const knownAddressMail = letter<Record<string, never>>({
   en: () => ({

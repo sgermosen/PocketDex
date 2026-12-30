@@ -33,7 +33,7 @@ export const festival: FestivalText = {
       moment: 'Nació la tarde en que llegó la respuesta: "¡Sí! ¡Pensé que nunca me lo ibas a preguntar!". Y la notita se volvió farol.',
       mischief: 'Le lee la respuesta en voz alta a toda la calle. Dos veces. Con mucho sentimiento.',
       gift: 'Donde más se arrugó, más brilla.',
-      wish: 'Dos veces la leyó. ¡A la tercera, la calle entera la canta!',
+      wish: '"¡Sí, sí, sí!". La canción más corta, y la más bonita.',
       askTogether: '¿Qué es lo más bonito que te han dicho tus amigos?',
       trick: 'Flota, farolito',
     },

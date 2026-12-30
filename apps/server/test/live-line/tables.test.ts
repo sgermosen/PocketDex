@@ -392,6 +392,51 @@ describe('who may sit together', () => {
     await bye(...a.talks, ...both);
   });
 
+  it('are not opened to a whole family by somebody whom the support has paused', async () => {
+    const [a, b] = [await home(1), await home(1)];
+    const [ours, theirs] = [a.talks[1]!, b.talks[1]!];
+    const stranger = b.phones[0]!;
+    await befriend(world, a.phones[1]!, stranger);
+    const code = await sitDown(ours, theirs);
+    const pause = (suspended: boolean) =>
+      world.db.query('UPDATE players SET suspended = $2 WHERE id = $1', [stranger.id, suspended]);
+    await pause(true);
+    await world.services.notices.send(world.db, { ended: { player: stranger.id } });
+    // the other player of that family goes at once and does not come back with the same code
+    await theirs.next('party.closed');
+    expect((await ours.next('party', (p) => p.members.length === 1)).members[0]!.playerId).toBe(a.phones[1]!.id);
+    theirs.say({ t: 'party.join', code });
+    expect(await theirs.no()).toBe('forbidden');
+    // nothing is lost when it was a mistake
+    await pause(false);
+    theirs.say({ t: 'party.join', code });
+    expect((await theirs.next('party')).members).toHaveLength(2);
+    await bye(ours, theirs);
+    await a.talks[0]!.hangUp();
+  });
+
+  it('see the invented name and the figure of everybody there, and not how far somebody has come', async () => {
+    const [a, b] = [await home(1), await home(1)];
+    await befriend(world, a.phones[0]!, b.phones[0]!);
+    // these two are no friends themselves: only their grown-ups are
+    const [kid, other] = [a.phones[1]!, b.phones[1]!];
+    const { players } = world.services;
+    await world.db.tx(async (t) => {
+      const row = await players.lockOne(t, kid.id);
+      row.state.level = 7;
+      row.changed = true;
+      await players.save(t, row);
+    });
+    await sitDown(a.talks[1]!, b.talks[1]!);
+    const table = b.talks[1]!.heard.findLast((m) => m.t === 'party');
+    const { nickname, avatar } = (await kid.ok('GET /v1/me')).me;
+    expect(table?.t === 'party' && table.members).toMatchObject([
+      { playerId: kid.id, nickname, avatar, level: 0 },
+      { playerId: other.id, level: 0 },
+    ]);
+    await bye(...a.talks, ...b.talks);
+  });
+
   it('forgets a friendship that a child has taken along', async () => {
     const [a, b] = [await home(1), await home(0)];
     const [mum, kid] = a.phones as [Phone, Phone];

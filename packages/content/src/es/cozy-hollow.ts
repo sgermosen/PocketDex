@@ -349,7 +349,7 @@ export const globe: GlobeText = {
       moment: 'Nació de una pregunta bajita: "¿Me dejas la luz encendida? ¿Solo un poquito?".',
       mischief: 'Se enciende a las 3 de la mañana para ver si falta alguien.',
       gift: 'Encoge la oscuridad. Solo un pasito, pero se nota.',
-      wish: 'A las 3 de la mañana, hasta una lucecita se queda sin pila.',
+      wish: 'A las 3 de la mañana, hasta una luz se queda sin batería.',
       askTogether: '¿Cuál es tu luz favorita de la casa?',
       trick: 'Lucecita',
     },

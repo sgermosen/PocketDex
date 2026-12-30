@@ -165,7 +165,7 @@ export class Families {
     return !!row && (row.verified || this.base.config.emailVerification === 'optional');
   }
 
-  /** Children, purchases and the live map need a grown-up whose address was confirmed. */
+  /** Children and their rules, purchases and the live map need a grown-up whose address was confirmed. */
   async needVerified(db: Queryable, playerId: string): Promise<void> {
     if (!(await this.isVerified(db, playerId))) throw refuse('emailUnverified');
   }
@@ -217,6 +217,7 @@ export class Families {
       const kid = rows.find((r) => r.id === kidId);
       if (!kid) throw refuse('notFound');
       if (kid.role !== 'kid') throw refuse('invalid', 'Grown-ups change their own profile');
+      await this.needVerified(t, session.playerId);
       this.players.give(kid, { type: 'profile.update', patch });
       await this.players.save(t, kid, { tell: true });
       await this.notices.send(t, { topic: 'family', family: session.familyId });
@@ -298,7 +299,8 @@ export class Families {
       const rows = await this.players.lockFamily(t, session.familyId);
       const target = rows.find((r) => r.id === playerId);
       if (!target) throw refuse('notFound');
-      if (own.modes?.gps && !target.state.safety.modes.gps) await this.needVerified(t, session.playerId);
+      const opensMap = own.modes?.gps && !target.state.safety.modes.gps;
+      if (target.role === 'kid' || opensMap) await this.needVerified(t, session.playerId);
       if (Object.keys(own).length) this.players.give(target, { type: 'safety.update', patch: own });
       await this.saveMirrored(t, rows, family);
       return target.state.safety;

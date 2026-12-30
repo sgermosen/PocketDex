@@ -29,7 +29,7 @@ export const festival: FestivalText = {
       moment: 'Nació en el mercado, de una cereza de regalo. "¿Cómo se dice?", preguntó alguien. La respuesta fue: "¡Más!".',
       mischief: 'Se planta delante de cada puesto y pone su mejor cara de canasta vacía.',
       gift: 'Pide por ti cuando te da vergüenza pedir. Y hasta dice "por favor".',
-      wish: '¿Cómo se dice? "¡Más!". ¿Y qué más? "¡Más, por favor!".',
+      wish: '¡Otra cereza! ¿Cómo se dice? "¡Dos más, por favor!".',
       askTogether: '¿Cuáles son las palabras mágicas de nuestra casa?',
       trick: '¡Más, más, más!',
     },

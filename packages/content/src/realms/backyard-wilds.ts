@@ -121,7 +121,7 @@ export const species = inRealm('backyard-wilds', 41, [
       moment: 'Born the minute all forty flower pots had been watered by hand, and it began to rain.',
       mischief: 'Waits until the car is clean, the picnic is ready and the washing is out.',
       gift: 'Does your watering for you. Now you can lie in the grass. It is only a bit wet.',
-      wish: ['cozy', 'The picnic moves indoors. It never rains on the sofa.'],
+      wish: ['cozy', 'Picnic on the sofa! It never rains in the living room.'],
       askTogether: 'If you could order the weather for tomorrow, what would it be?',
       trick: ['rainbow', 'Sorry Rainbow'],
     },

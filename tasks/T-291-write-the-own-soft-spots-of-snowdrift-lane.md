@@ -58,6 +58,14 @@ The last column is what is allowed: the two that the element needs anyway, its g
 Written (2026-12-30-a): forty soft spots in English and forty in Spanish, none longer than 60 letters (the limit that `content:check` holds since T-279). The charms: play 5, bloom 5, tune 5, breeze 4, sweet 4, shine 4, frost 3, splash 3, pebble 3, dream 2, cozy 1, zap 1.
 New ribbons: yaybell `infinity`, sledward `wave`, tobogganza `circle`, spoutfit `wave`, goosebye `spiral`, byelong `wave`, stubberg `triangle`, yarnstick `zigzag`, frousers `triangle`.
 
-**An editor looks here first:** stubberg (a heap of snow that melts, told as a journey to the seaside: gentle enough?), spoutfit (who pours, if you wear the hat of the pot?), and mittamigo: "lucha" is a forbidden word in Spanish, so the thumbs run a race in both languages.
+**Left:** the page of three of them in the album (the open box above), then `done`. The warning in `validate.ts` belongs to whoever finishes the last of the eight tasks.
 
-**Left for the editor:** the page of three of them in the album (the open box above), then `done`. The warning in `validate.ts` belongs to whoever finishes the last of the eight tasks.
+**Looked at by 2026-12-30-a:** an editor who had not written them read all forty in both languages and rewrote eight: mittamigo, traytor, notyettle, spoutfit, byelong, stubberg, slosheep, avalaunt. No charm was changed. Stubberg no longer goes away: its gift is that it is still there, so now it only practises for the seaside.
+
+| | Before | After |
+|---|---|---|
+| stubberg | Drop by drop, it is off to the seaside. Not melting. Going. | That puddle? It is only practising for the seaside. |
+| byelong | With a light behind it, you can see it wave from the corner. | One car flashed its lights. It waved back! It WAVED BACK! |
+| slosheep | One sheep... one sheep... one sheep... zzz. | In its dream there are TWO sheep. Which one goes first? |
+
+All the ribbons of the later forms fit their stories; none was changed. The box about the page in the album is the only thing between this task and `done`: it is for the lead.

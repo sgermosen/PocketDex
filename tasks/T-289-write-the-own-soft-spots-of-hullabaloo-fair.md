@@ -57,10 +57,20 @@ The last column is what is allowed: the two that the element needs anyway, its g
 ## Where it stands
 **Written** (2026-12-30-a, 11:14 UTC): all forty in English and in Spanish, each at most 60 letters. All twelve charms are used: cozy, bloom, splash and tune 5 each; breeze 4; shine, frost and dream 3 each; pebble, play and sweet 2 each; zap 1. No family has a charm twice. New ribbons: Letgorilla `heart`, Tantadrum `circle`, Paragraffe `spiral`, Boardquake `zigzag`, Discolander `star`, Conicorn `triangle`. The feelings are as they were.
 
-**What the editor looks at first:**
+**Good to know about the sentences:**
 - Spanish goes its own way where it has the better joke: Clawmost ("no se agarra con garra: se abraza"), Boardquake ("no hay camión que valga"), Tiglitter (brilla, mantequilla), Conicorn, Fantenor
-- Conicorn plays with the "point" of its mischief in English. A child hears a game of rings, the grown-up hears the rest
+- Conicorn: a traffic cone is of course the very best thing for a game of rings. A child sees the game, the grown-up hears the rest
 - Tutuboot thinks of a famous ballet with swans, without its name
 - Cardbeep and Blankespeare get something sweet. Neither has the gloomy feeling; keep it that way. Clawmost is gloomy and gets a cuddle
+
+**Looked at by 2026-12-30-a:** an editor who had not written them read all forty of Hullabaloo Fair, 11:20 UTC: eight of the forty sentences are new in one language or in both. Before and after:
+
+| Who | Before | After |
+|---|---|---|
+| Pedalican | It looked around the corner for you. There are flowers! | Report from round the corner: one dog, two ducks, flowers! |
+| Conicorn | Ring toss! At last somebody sees the point. | Three rings on one horn! Would a traffic cone manage that? |
+| Letgorilla, Spanish | Tantas cuadras con los brazos abiertos piden un abrazo. | Tanto correr con los brazos abiertos pide un abrazo. |
+
+The others: Cardbeep, Bumpardon (pardon number forty-two), Discolander, Nosewhere (the waffles of its story are back), Encora. In Spain a "cuadra" is a stable, so it is not in the sentence of Letgorilla any more. No charm was changed. All six new ribbons fit: open arms, a round drum, a neck as long as the rules, a quake, stars on the ceiling, a cone. In each language at most two sentences begin with the same word. Checks for the globe and for Spanish, the content tests and biome are green.
 
 **Next step:** look at the page of three of them in the album (the open box), then `done`.
