@@ -217,7 +217,7 @@ export const maps: CliCommand = {
     );
     if (empty.length)
       say(
-        `Is this the sea?\n${onTheMap(empty)}\nWhere there is land in the middle, the map service has not read all of this country. How to go on: docs/DEPLOYMENT.md, section 2.5`,
+        `Is this the sea?\n${onTheMap(empty)}\nWhere there are streets in the middle, the map service has not read all of this country. How to go on: docs/DEPLOYMENT.md, section 2.5`,
       );
     if (lost.length)
       complain(

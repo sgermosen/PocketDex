@@ -84,4 +84,14 @@ app with accounts. Whoever can read the letters of an address owns the account: 
   Nobody loses a right by that: the link in the first letter is one touch away, and the deletion of the own account needs no confirmed address
 
 ## Where it stands
-Just started.
+**Works:** nothing yet, the plan stands.
+**Missing:** everything below.
+**Next step:** `006_letters.sql`, the four routes in `packages/core/src/routes.ts` together with their handlers in `routes/auth.ts` (the check of the backlog refuses a route that nobody answers, and then nobody's work is saved), `services/consents.ts`, `accounts.ts`, `farewell.ts`, the job; then letters, pages, tests, browser, documents.
+
+**Decided while building:**
+- *The name of the child in the answer to the look is the one of the letter*: already in the language of the account. The page may be open in another language, and a parent has to recognise the child.
+- *A letter only goes to somebody who is there to read it*: `given_by`, otherwise the grown-ups who are left, and only with a confirmed address where confirming is asked for. An address that nobody has confirmed was promised that we do not write again. Rows without such a reader wait: they are not marked as told, and they must not stand in the way of the others.
+- *Every row is locked behind its family*, like in `removeKid` and `deleteDue`: family, players, everything else. Otherwise a parent who deletes and the job wait for each other in a circle.
+- *A letter that asks whether somebody wants to leave is counted for the day, too*, not only for the hour: a stranger who types the address of somebody else must not fill the mailbox for ever.
+- *A link to leave does not confirm the address.* It ends an account, it does not begin one.
+- *Dates on the pages are days of the browser*, dates in letters are days of the reader (`mailDay`), as the attacker of T-078 found out.
