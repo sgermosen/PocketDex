@@ -54,7 +54,7 @@ Release: ________ Reviewer: ________ Date: ________
 - [ ] **4.5 No trace in the logs.** Load a new map, then search the output of the server and of Caddy for `atlas/12/` and for your internet address: nothing.
 - [ ] **4.6 No trace in a backup.** iPhone: restore a backup to another phone, the globe is not there. Android: 1.1 checks it.
 - [ ] **4.7 The code with the place of the globe** is only in the grown-ups' area, with its warning ([SAFETY_CONCEPT, section 3](SAFETY_CONCEPT.md#3-people-who-could-bother-a-child)).
-- [ ] **4.8 No real map, no live map.** Place a globe, delete the map, go offline: the app offers steps instead. (G26)
+- [ ] **4.8 No real map, no live map.** Place a globe, delete the map, go offline: the app offers steps instead.
 
 ## 5. A child's profile
 
@@ -96,7 +96,7 @@ Leave out while friends, gifts and trades are switched off.
 ## 9. Outside
 
 - [ ] **9.1 One kilometre in a real town.** Write down every place where something waits: not on a road, not within 5 m of water, not behind a fence, not at a
-      school. (G28)
+      school.
 - [ ] **9.2 Stand still to play.** Tap "Say hello" while walking: the game asks to stand still. (G24)
 - [ ] **9.3 As a passenger in a car:** the live map sleeps within half a minute, and does not wake up at a red light.
 - [ ] **9.4 Phone in the pocket for ten minutes:** the metres arrive, on both phones. If not, change rule 1 in the page for families.
@@ -106,6 +106,8 @@ Leave out while friends, gifts and trades are switched off.
 - [ ] **9.8 No flashing.** Film the true colours, the Glow-Up and the Cheer-Off in slow motion: never more than three flashes in one second. Calm mode is calm.
 - [ ] **9.9 Eclipse.** Clock of the phone on 2 August 2027, 10:45 in Spain: the globe sleeps. (G12)
 - [ ] **9.10 For everybody.** One outing each with: large text, screen reader, without colours, one hand, gentle mode.
+- [ ] **9.11 One walk into the evening in winter.** Set out an hour before sunset and stay out: the globe says once that it gets dark soon, about twenty minutes before the sun
+      is gone, and the walk goes on. Set out again after sunset: the door says what to take along.
 
 ## 10. Rights and time limits
 

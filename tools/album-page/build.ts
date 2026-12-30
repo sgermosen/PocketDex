@@ -96,7 +96,7 @@ for (const { id, creatures } of album.chapters) {
 writeFileSync(`${out}/album.json`, JSON.stringify(album));
 const page = readFileSync(new URL('./page.html', import.meta.url), 'utf8').replace(
   /\{\{(\w+)\}\}/g,
-  (_, key: string) => words[key] ?? key,
+  (_, key: string) => ({ ...words, language })[key] ?? key,
 );
 writeFileSync(`${out}/index.html`, page);
 console.log(`${out}: ${raw.species.length} creatures, ${copied} stickers`);

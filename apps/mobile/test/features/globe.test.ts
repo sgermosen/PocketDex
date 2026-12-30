@@ -3,7 +3,9 @@ import { MINUTE } from '@game/core';
 import type { Neighbour, WellPlace } from '@game/globe';
 import { describe, expect, it } from 'vitest';
 import { aroundOf, focusOf, roughly, wander } from '../../src/features/globe/around.ts';
-import { daylightOf, duskOf, momentOf, presentsIn, sunOf, troubleOf } from '../../src/features/globe/now.ts';
+import type { DuskWatch } from '../../src/features/globe/now.ts';
+import { daylightOf, duskOf, momentOf, presentsIn, sunOf, troubleOf, watchDusk } from '../../src/features/globe/now.ts';
+import type { Dusk } from '../../src/state/dusk.ts';
 
 const HERE: Vec2 = { x: 0, y: 0 };
 const wild = (key: string, x: number, more: Partial<Neighbour> = {}): Neighbour =>
@@ -83,10 +85,62 @@ describe('the light of a walk', () => {
   });
 
   it('says only the most important trouble', () => {
-    expect(troubleOf({ tooFast: true, sensors: 'denied', outside: true })).toBe('tooFast');
-    expect(troubleOf({ tooFast: false, sensors: 'weak', outside: true })).toBe('weak');
-    expect(troubleOf({ tooFast: false, sensors: 'ok', outside: true })).toBe('outside');
-    expect(troubleOf({ tooFast: false, sensors: 'idle', outside: false })).toBeNull();
+    expect(troubleOf({ tooFast: true, sensors: 'denied', outside: true, dusk: true })).toBe('tooFast');
+    expect(troubleOf({ tooFast: false, sensors: 'weak', outside: true, dusk: true })).toBe('weak');
+    expect(troubleOf({ tooFast: false, sensors: 'ok', outside: true, dusk: true })).toBe('outside');
+    expect(troubleOf({ tooFast: false, sensors: 'ok', outside: false, dusk: true })).toBe('dusk');
+    expect(troubleOf({ tooFast: false, sensors: 'idle', outside: false, dusk: false })).toBeNull();
+  });
+});
+
+describe('a word before it gets dark', () => {
+  type Look = { walk?: number | null; dusk: Dusk; onTheSofa?: boolean };
+  const follow = (looks: Look[], from: DuskWatch | null = null): DuskWatch | null =>
+    looks.reduce((watch, { walk = 1, dusk, onTheSofa = false }) => watchDusk(watch, { walk, dusk, onTheSofa }), from);
+
+  it('is said when the light changes during the walk', () => {
+    expect(follow([{ walk: null, dusk: 'soon' }])).toBeNull();
+    expect(follow([{ dusk: 'light' }])?.note).toBe('none');
+    expect(follow([{ dusk: 'light' }, { dusk: 'soon' }])?.note).toBe('waits');
+  });
+
+  it('is said once, and again on the next walk', () => {
+    const over: DuskWatch = { walk: 1, last: 'soon', note: 'over' };
+    expect(follow([{ dusk: 'light' }, { dusk: 'soon' }], over)?.note).toBe('over');
+    expect(
+      follow(
+        [
+          { walk: 2, dusk: 'light' },
+          { walk: 2, dusk: 'soon' },
+        ],
+        over,
+      )?.note,
+    ).toBe('waits');
+  });
+
+  it('was said at the door when the walk begins late, or when the app was closed in between', () => {
+    expect(follow([{ dusk: 'soon' }, { dusk: 'soon' }])?.note).toBe('none');
+    expect(follow([{ dusk: 'dark' }])?.note).toBe('none');
+  });
+
+  it('is never true too late', () => {
+    expect(follow([{ dusk: 'light' }, { dusk: 'soon' }, { dusk: 'dark' }])?.note).toBe('over');
+    expect(follow([{ dusk: 'light' }, { dusk: 'dark' }])?.note).toBe('none');
+  });
+
+  it('is not for the sofa, but for whoever leaves it', () => {
+    const sofa = follow([
+      { dusk: 'light', onTheSofa: true },
+      { dusk: 'soon', onTheSofa: true },
+    ]);
+    expect(sofa?.note).toBe('none');
+    expect(follow([{ dusk: 'soon' }], sofa)?.note).toBe('waits');
+    expect(follow([{ dusk: 'light' }, { dusk: 'soon' }, { dusk: 'soon', onTheSofa: true }])?.note).toBe('none');
+  });
+
+  it('does not wake the screen up when nothing has changed', () => {
+    const watch = follow([{ dusk: 'light' }]);
+    expect(watchDusk(watch, { walk: 1, dusk: 'light', onTheSofa: false })).toBe(watch);
   });
 });
 

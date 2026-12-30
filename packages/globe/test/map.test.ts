@@ -293,16 +293,19 @@ describe('water', () => {
 
   it('leaves a small island empty', () => {
     const roads = [
-      { c: 'street' as const, p: [-500, 150, 500, 150] },
-      { c: 'path' as const, p: [0, 150, 0, -60] },
-      { c: 'path' as const, p: [-40, 0, 40, 0] },
+      { c: 'street' as const, p: [-500, 170, 500, 170] },
+      { c: 'path' as const, p: [-40, 170, -40, 30, 40, 30] },
     ];
     const island = (half: number): GlobeMap => {
-      const land = [-40, -half, -40, half, 40, half, 40, -half];
-      return mapOf({ roads, water: [[...box(-200, -100, 200, 100), -200, -100, ...land, -40, -half, -200, -100]] });
+      const [low, high] = [30 - half, 30 + half];
+      const shore = [...box(-200, -100, 200, 140), -200, -100];
+      return mapOf({ roads, water: [[...shore, -60, low, -60, high, 60, high, 60, low, -60, low]] });
     };
-    const on = (map: GlobeMap) => map.places.filter(({ pos }) => Math.abs(pos.x) < 45 && Math.abs(pos.y) < 45);
-    expect(on(island(4.5))).toEqual([]);
+    const on = (map: GlobeMap) => map.places.filter(({ pos }) => pos.y < 140);
+    const small = island(4.5);
+    expect(small.attribution).not.toBe('');
+    expect(walkable(small, { x: 50, y: 28 })).toBe(true);
+    expect(on(small)).toEqual([]);
     expect(on(island(20)).length).toBeGreaterThan(0);
   });
 

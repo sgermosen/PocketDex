@@ -140,7 +140,8 @@ export function stick(stickers: readonly Sticker[], icon: StickerIcon, tall: num
   const kept = stickers.slice(-(MOST_STICKERS - 1));
   const away = ([x, y]: readonly [number, number]): number =>
     Math.min(9, ...kept.map((one) => Math.hypot(one.x - x, one.y - y * tall)));
-  const spot = SPOTS.find((one) => away(one) > 0.2) ?? SPOTS.reduce((best, one) => (away(one) > away(best) ? one : best));
+  const spot =
+    SPOTS.find((one) => away(one) > 0.2) ?? SPOTS.reduce((best, one) => (away(one) > away(best) ? one : best));
   const made: Sticker = {
     id: String(number),
     icon,
@@ -155,12 +156,8 @@ const change = (stickers: readonly Sticker[], id: string, how: (one: Sticker) =>
   stickers.map((one) => (one.id === id ? how(one) : one));
 
 /** by = shares of the width. */
-export const move = (
-  stickers: readonly Sticker[],
-  id: string,
-  by: { x: number; y: number },
-  tall: number,
-): Sticker[] => change(stickers, id, (one) => inside({ ...one, x: one.x + by.x, y: one.y + by.y }, tall));
+export const move = (stickers: readonly Sticker[], id: string, by: { x: number; y: number }, tall: number): Sticker[] =>
+  change(stickers, id, (one) => inside({ ...one, x: one.x + by.x, y: one.y + by.y }, tall));
 export const resize = (stickers: readonly Sticker[], id: string, tall: number): Sticker[] =>
   change(stickers, id, (one) => {
     const next = (SIZES.indexOf(one.size as (typeof SIZES)[number]) + 1) % SIZES.length;

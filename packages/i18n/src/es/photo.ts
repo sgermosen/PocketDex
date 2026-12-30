@@ -12,7 +12,7 @@ export const photo = {
   tabs: {
     friends: 'Amigos',
     globe: 'Globo',
-    stickers: 'Pegatinas',
+    stickers: 'Stickers',
     frame: 'Marco',
   },
   frame: {

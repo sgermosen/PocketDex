@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{language}}">
 <head>
 <meta charset="utf-8">
 <title>{{title}}</title>
@@ -19,7 +19,7 @@ header h1{font-size:clamp(34px,7vw,64px);max-width:16ch;margin:0 auto;text-shado
 header p{font-size:clamp(16px,2.2vw,19px);max-width:52ch;margin:14px auto 0}
 .globe{position:relative;width:min(92vw,820px);aspect-ratio:2/1;margin:22px auto -1px}
 .globe::before{content:'';position:absolute;inset:6% 4% -92%;border-radius:50%;background:radial-gradient(circle at 32% 22%,#ffffff8c 0,#ffffff1f 14%,#ffffff0d 45%,#ffe7b733 100%);box-shadow:inset 0 0 60px #fff6,0 0 80px #ffcf8a88}
-.globe img{position:absolute;bottom:0;width:25%;filter:drop-shadow(0 10px 8px #2314)}
+.globe img{position:absolute;bottom:0;width:25%;height:auto;filter:drop-shadow(0 10px 8px #2314)}
 nav{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:12px 16px;background:#231c4af2;scrollbar-width:none}
 nav a{flex:none;color:#fff;text-decoration:none;font-weight:800;font-size:15px;padding:9px 16px;border-radius:99px;background:var(--c);text-shadow:0 1px 2px #0007}
 nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid #ffcf5a;outline-offset:2px}
@@ -44,7 +44,7 @@ dialog{border:0;padding:0;border-radius:30px;width:min(94vw,880px);max-height:92
 dialog::backdrop{background:#140f30cc}
 .card{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 .photo{background:radial-gradient(circle at 40% 30%,#fff8,transparent 60%),linear-gradient(var(--a),var(--b));display:grid;place-items:center;padding:18px;position:relative;min-height:300px}
-.photo img{width:min(100%,380px);filter:drop-shadow(0 16px 12px #2b254055)}
+.photo img{width:min(100%,380px);height:auto;aspect-ratio:1;filter:drop-shadow(0 16px 12px #2b254055)}
 .photo em{position:absolute;left:18px;top:14px;font-style:normal;font-weight:800;color:#fff;text-shadow:0 1px 4px #0009}
 .facts{padding:24px 24px 20px;overflow:auto;display:grid;gap:12px;align-content:start}
 .facts h3{font-size:38px}

@@ -6,13 +6,14 @@ export const shop = {
   title: 'El puesto de Nana',
   shelves: 'Estantes',
   shelf: {
-    treats: 'Golosinas',
+    // "Golosinas" is wider than a quarter of a small phone
+    treats: 'Comida',
     helpers: 'Ayudas',
     garden: 'Jardín',
     clothes: 'Ropa',
   },
   nana: {
-    treats: '¡Golosinas! Cada quien tiene su favorita. ¿Sabes a quién le encantan las palomitas?',
+    treats: 'Cada quien tiene su golosina favorita. ¿De quién son las palomitas?',
     helpers: 'Esto te ayuda en los paseos. El dedal era mío.',
     garden: 'Una maceta más es un sueño más.',
     clothes: 'Pruébatelo, mi cielo. Mirar no cuesta nada.',

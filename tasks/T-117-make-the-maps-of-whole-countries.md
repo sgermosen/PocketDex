@@ -62,6 +62,7 @@ It is also better for privacy. Today the folder of the server shows in which squ
 - At Geofabrik the Canary Islands are not part of Spain, they are an extract of their own under Africa. Two million people live there. Look at the outline of every country before you run it
 - A real map machine must never be the machine of the families: reading an extract takes all of its memory and disk
 - Sessions in the cloud often cannot reach `download.geofabrik.de`. Then an agent does steps 1 to 9, and step 10 is done on a rented machine by whoever has one. Write the exact lines under *Where it stands* and `leave` the task
+- **`overpass` only with one server process.** The queue, the pause between two questions and the lock "somebody is fetching this square already" live in the memory of one process (`atlas/`). Production runs two, so both would ask at the same moment, and turning one big answer into squares holds a process for more than half a second. With `files` neither matters: say so beside `ATLAS_PROVIDER` in `production.env.example`
 - The servers remember squares for up to two hours and longer. After a copy: `sh infra/deploy.sh`
 - No list of squares in a log of the server, also not in the new `info` line: there it is again what a family asked for. The command may print them, nobody has asked
 - A square on the sea is 200 bytes. Keep it, otherwise families at the coast have no streets

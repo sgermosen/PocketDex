@@ -27,11 +27,11 @@ const light = (hex: string): V3 => {
 type Make = (first: V3, second: V3) => Partial<GlassLook>;
 const GLASSES: Record<string, Make | undefined> = {
   clear: () => CLEAR_GLASS,
-  tint: (first, second) => ({ rgb: mix3(first, second, 0.5), dense: 1.7 }),
-  leaves: (first, second) => ({ rgb: mix3(first, second, 0.4), dense: 1.4, inside: { kind: 'leaves', amount: 1 } }),
-  frost: (first, second) => ({ rgb: mix3(first, second, 0.2), dense: 1.6, inside: { kind: 'snow', amount: 0.35 } }),
-  aurora: (first, second) => ({ rgb: first, dense: 1.6, second }),
-  stars: (first) => ({ rgb: first, dense: 1.8, inside: { kind: 'stars', amount: 1 } }),
+  tint: (first, second) => ({ rgb: mix3(first, second, 0.75), dense: 3.2 }),
+  leaves: (first, second) => ({ rgb: mix3(first, second, 0.7), dense: 2.6, inside: { kind: 'leaves', amount: 1 } }),
+  frost: (first, second) => ({ rgb: mix3(first, second, 0.25), dense: 3.4, inside: { kind: 'snow', amount: 0.35 } }),
+  aurora: (first, second) => ({ rgb: first, dense: 3.2, second }),
+  stars: (first) => ({ rgb: first, dense: 3.8, inside: { kind: 'stars', amount: 1 } }),
 };
 
 /** Whatever this version of the app does not know is clear. */

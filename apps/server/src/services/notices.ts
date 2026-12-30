@@ -15,6 +15,7 @@ const CHANNEL = 'notices';
 export class Notices {
   private readonly db: Db;
   private readonly listeners = new Set<(notice: Notice) => void>();
+  private readonly gapListeners = new Set<() => void>();
   private stop: (() => Promise<void>) | undefined;
 
   constructor(db: Db) {
@@ -32,14 +33,27 @@ export class Notices {
     return () => this.listeners.delete(listener);
   }
 
+  /** Notices may be lost: the connection to the database was down for a while. Whoever counts on them looks again. */
+  onGap(listener: () => void): () => void {
+    this.gapListeners.add(listener);
+    return () => this.gapListeners.delete(listener);
+  }
+
   async start(): Promise<void> {
-    this.stop = await this.db.listen(CHANNEL, (payload) => {
-      for (const listener of this.listeners) listener(payload as Notice);
-    });
+    this.stop = await this.db.listen(
+      CHANNEL,
+      (payload) => {
+        for (const listener of this.listeners) listener(payload as Notice);
+      },
+      () => {
+        for (const listener of this.gapListeners) listener();
+      },
+    );
   }
 
   async close(): Promise<void> {
     await this.stop?.();
     this.listeners.clear();
+    this.gapListeners.clear();
   }
 }

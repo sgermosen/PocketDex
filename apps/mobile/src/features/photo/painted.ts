@@ -37,7 +37,11 @@ export function backdropOf({ sky, ground, groundAlt, accent }: RealmTheme, tall:
         [58, 0.1, 0.7],
       ].flatMap(([x, y, k]) =>
         fill(
-          [oval(x! - 6 * k!, high * y! + 0.8 * k!, 6 * k!, 3 * k!), oval(x! + 1 * k!, high * y! - 1.6 * k!, 6 * k!, 4.4 * k!), oval(x! + 7 * k!, high * y! + k!, 5.4 * k!, 2.8 * k!)].join(''),
+          [
+            oval(x! - 6 * k!, high * y! + 0.8 * k!, 6 * k!, 3 * k!),
+            oval(x! + 1 * k!, high * y! - 1.6 * k!, 6 * k!, 4.4 * k!),
+            oval(x! + 7 * k!, high * y! + k!, 5.4 * k!, 2.8 * k!),
+          ].join(''),
           '#ffffff',
           0.7,
         ),
@@ -150,13 +154,19 @@ export function paintedLayers(
         ...spots.flatMap(({ x, y, size, turn }, i) => {
           const feet = (PLACES[spots.length]![i]!.down - 0.012) * high;
           const jump = feet - (y + size / 2) * GRID;
-          return fill(oval(x * GRID, feet, size * GRID * (turn ? 0.36 : 0.38) - jump * 0.6, size * GRID * 0.07), '#2a2348', 0.22);
+          return fill(
+            oval(x * GRID, feet, size * GRID * (turn ? 0.36 : 0.38) - jump * 0.6, size * GRID * 0.07),
+            '#2a2348',
+            0.22,
+          );
         }),
       ],
     },
   ];
   // whoever stands behind is painted first
-  const order = spots.map((spot, i) => ({ spot, i })).sort((a, b) => a.spot.y + a.spot.size / 2 - (b.spot.y + b.spot.size / 2));
+  const order = spots
+    .map((spot, i) => ({ spot, i }))
+    .sort((a, b) => a.spot.y + a.spot.size / 2 - (b.spot.y + b.spot.size / 2));
   for (const { spot, i } of order) {
     const { picture } = friends[i]!;
     const { x, y, size, turn } = spot;

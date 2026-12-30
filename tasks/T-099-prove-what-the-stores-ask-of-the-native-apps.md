@@ -62,6 +62,7 @@ library is off; no cloud backup, no open connections, not debuggable; the app st
 7. **`apps/mobile/README.md`**, which T-005 refers to: how a real phone gets the game, and the sheet, one column for an iPhone, a good and a cheap Android phone.
    - A "development client" is simply the debug build: `npx expo run:android --device`, `npx expo run:ios --device` in `apps/mobile` (iPhone: Mac, Xcode and an Apple account). There is no extra library for it. Only a debug build
      accepts the pretend shop and the pretend proof of `src/config.ts`. How the phone reaches the server on the computer (`EXPO_PUBLIC_API_URL`, `adb reverse tcp:8787 tcp:8787`). Mark every line that nobody has tried yet.
+   - *Packs*: after the first walk switch the network off, kill the app and start the phone anew. Globe, creatures and sounds must still be there. Then an update of the app over the old one. The storage for packs was only ever tried in a browser
    - *AR*, in a bright room, a dark room and outdoors: seconds until the floor is found, true size, shadow, lost tracking, encounter, three friends, globe on the table, camera **and** creature on a saved picture. With T-097 the
      developer menu of the phone opens the page `room` directly
    - *Body*: temperature and battery after ten minutes of AR and after thirty minutes of walking; steps in a pocket; compass; haptics; both hands, big letters, screen reader
@@ -72,6 +73,7 @@ library is off; no cloud backup, no open connections, not debuggable; the app st
 
 ## Easy to get wrong
 - Every check is a pure function over text or bytes with its own test: once accepted, once refused. The sentence in the log says what to do, not only what is wrong
+- The AR library brings its own privacy manifest with three lines about analytics (`docs/legal/STORE_FORMS.md` 2). They are known: the check names them as allowed with this reason, and is red for a fourth
 - `aapt2` changes its words between versions (`sdkVersion` or `minSdkVersion`). Look at the real output of a run first and accept both
 - The build of `native.yml` has unpacked libraries and one processor type, the one for the stores has not: the alignment is checked in both, `armeabi-v7a` does not matter for it. All libraries were fine on 29 December 2026
 - Only the simulator is built without a signature: entitlements are not in that app. That is why the file of the project is read

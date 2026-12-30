@@ -99,6 +99,8 @@ a grumble, the little walk, Later, a shaky ribbon, two people, big buttons.
 
 **Next step:** play those (`npm run e2e -- encounter -g "goes on where it was"`), look at each picture in `.shots/encounter/`, repair what is not beautiful.
 
+**From T-048:** `RibbonStroke` now knows the ribbons of the wardrobe (`look={ribbonLook(style)}`). The board does not hand it on yet: that is [T-175](T-175-tie-the-own-ribbon-around-a-friend.md), after this task, so that nobody writes in your files.
+
 ### Decisions
 - Taken although T-047 is not marked `done` yet: its work is finished, only the review is missing
 - **The pieces in `src/meet/` play their own sounds and touches** (`feeling-right`, `feeling-hint`, `ribbon-draw`, `duet-joined`), because the encounter and the welcome need the same

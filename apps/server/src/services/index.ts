@@ -4,6 +4,7 @@ import type { Adapters, StoreVerifier } from '../adapters.ts';
 import type { ServerConfig } from '../config.ts';
 import type { Db } from '../db/index.ts';
 import { Attempts, Limiter } from '../http/limits.ts';
+import { ourWords } from '../http/our-words.ts';
 import type { SealedColumn } from '../jobs/keys.ts';
 import { SEALED_COLUMNS } from '../jobs/keys.ts';
 import { JobRunner } from '../jobs/runner.ts';
@@ -24,10 +25,12 @@ import { Farewell } from './farewell.ts';
 import { Friends } from './friends.ts';
 import { Gifts } from './gifts.ts';
 import { GuestImport } from './import.ts';
+import { Lines } from './lines.ts';
 import { LiveStore } from './live.ts';
 import { Notices } from './notices.ts';
 import { Orders } from './orders.ts';
 import { Outbox } from './outbox.ts';
+import { Parties } from './parties.ts';
 import { Players } from './players.ts';
 import type { PlayerSession } from './sessions.ts';
 import { Sessions } from './sessions.ts';
@@ -78,6 +81,10 @@ export interface Services {
   pendingApprovals: (session: PlayerSession) => Promise<number>;
   /** May these two families sit at one table? The same family, or a friendship between them. */
   familiesMayMeet: (familyA: string, familyB: string) => Promise<boolean>;
+  /** Phones that are listening right now, in this process. */
+  lines: Lines;
+  /** The tables at which they sit, in this process. */
+  parties: Parties;
   /** Who did what in the operations console. */
   audit: AuditLog;
   /** The people behind it. `staff.guard` stands behind `access` of all its routes. */
@@ -130,6 +137,10 @@ export function createServices(
   const approvals = new Approvals(base, accounts, families, outbox, notices);
   const friends = new Friends(base, players, families, approvals, attempts, notices);
   const audit = new AuditLog(base);
+  const familiesMayMeet: Services['familiesMayMeet'] = (a, b) => friends.familiesMayMeet(a, b);
+  const isOurWord = ourWords(() => live.content);
+  const lines = new Lines({ base, sessions, notices, limiter, background, isOurWord });
+  const table = { base, lines, players, live, attempts, limiter, background, mayMeet: familiesMayMeet };
 
   return {
     base,
@@ -162,6 +173,8 @@ export function createServices(
     friends,
     gifts: new Gifts(base, live, players, friends, notices),
     pendingApprovals: async (session) => (await approvals.open(session)).length,
-    familiesMayMeet: (a, b) => friends.familiesMayMeet(a, b),
+    familiesMayMeet,
+    lines,
+    parties: new Parties(table),
   };
 }

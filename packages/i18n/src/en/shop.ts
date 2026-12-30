@@ -10,7 +10,7 @@ export const shop = {
   },
   /** What Nana Mira says when a shelf is opened. Never about money, never about hurry. */
   nana: {
-    treats: 'Treats! Everybody has a favourite. Do you know who loves popcorn?',
+    treats: 'Everybody has a favourite treat. Who loves popcorn?',
     helpers: 'These help you on a walk. The thimble used to be mine.',
     garden: 'One more pot is one more dream.',
     clothes: 'Try it on, dear. Looking costs nothing.',

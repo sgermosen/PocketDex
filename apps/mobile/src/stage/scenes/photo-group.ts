@@ -65,9 +65,9 @@ export function groupOf(friends: readonly Size[], keeper: boolean): Group {
   let own: Place | null = null;
   if (keeper) {
     const alone = boxes.length === 0;
-    // half hidden behind the shoulder of the first friend
-    const x = alone ? 0 : Math.min(...boxes.map((box) => box.left)) - KEEPER.wide * 0.08;
-    own = { at: { x, z: alone ? 0 : -0.55, yaw: alone ? 0 : 10 }, raised: 0 };
+    // behind the shoulder of the first friend. From where the camera stands it comes a little nearer to the middle than it is
+    const x = alone ? 0 : Math.min(...boxes.map((box) => box.left)) - KEEPER.wide / 6 - 0.14;
+    own = { at: { x, z: alone ? 0 : -0.35, yaw: alone ? 0 : 10 }, raised: 0 };
     boxes.push({ left: x - KEEPER.wide / 2, right: x + KEEPER.wide / 2, top: KEEPER.tall });
   }
   if (boxes.length === 0) return { friends: [], keeper: null, podium: null, width: 1, height: 1 };

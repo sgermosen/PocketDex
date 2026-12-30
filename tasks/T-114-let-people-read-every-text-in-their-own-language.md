@@ -6,7 +6,7 @@ tier: human
 size: M
 area: translation
 status: open
-needs: [T-078]
+needs: [T-078, T-164]
 files: [tools/reading-sheet.ts (new), tools/test/reading-sheet.test.ts (new), package.json, packages/content/src/es/*, packages/content/src/realms/*, packages/content/src/festivals/*, packages/i18n/src/es/*, packages/i18n/src/en/*, docs/legal/es/*, docs/legal/en/*, docs/store/LISTING_ES.md, docs/store/LISTING_EN.md, apps/server/src/mail/texts.ts, apps/server/src/services/letters.ts, apps/server/src/routes/link-texts.ts, apps/mobile/plugins/texts/es.json, tools/album-page/words.json, docs/guides/TRANSLATE.md]
 verify: npx vitest run --project tools reading-sheet && npx vitest run --project i18n && npm run content:check -- --language=es && npm run store:check && npm run legal && npm run typecheck
 parts: []
@@ -24,6 +24,7 @@ About 55,000 Spanish words and as many English ones were written by people and m
 - Every text exists in both languages with the same keys; tests find missing ones, wrong placeholders and forbidden words (`packages/i18n/test/texts.test.ts`, `npm run content:check`)
 - **Decided** (TRANSLATE.md): one Spanish for everybody, neutral Latin American, "tú" and "ustedes", finished things in the simple past, no word that is rude somewhere
 - **Not kept everywhere**: `letters.ts` ("¿No has sido tú?", six places) and `link-texts.ts` (two) speak like Spain. In the legal texts and globes look at each *has/ha/hemos + -ado/-ido*: with "todavía" it is right everywhere
+- **Before the readers**, one editor goes through all of it: T-164. Part 1 may be read earlier, when the first families are waiting for their letter
 - Order of the words: legal 5,900, letters and web pages 2,800, interface 4,600 (more with every new screen), store 1,200, creatures and stories 40,700
 
 ## Steps

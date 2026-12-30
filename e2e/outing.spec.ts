@@ -1,6 +1,7 @@
 /** A whole walk from the handshake to the good night, with everything that can happen on the way. */
 import { homeIsTheBiggest } from './support/campfire.ts';
-import { expect, test } from './support/game.ts';
+import { largeLetters, winterEvening } from './support/evening.ts';
+import { expect, SIZES, test } from './support/game.ts';
 
 const BOTH = ['Big thumb', 'Little thumb'];
 
@@ -120,4 +121,44 @@ test('a small walk without anybody is fine too', async ({ game }) => {
   await game.tap('Next');
   await expect(game.text(/Nobody peeked out/)).toBeVisible();
   await game.picture('campfire-nobody');
+});
+
+test('at the door a grown-up hears when the sun goes down before everybody is home', async ({ game }) => {
+  await winterEvening(game);
+  await game.do((g) => g.nav.push('handshake'));
+  await expect(game.text(/The sun goes down soon. A short round today/)).toBeVisible();
+  await expect(game.text(/How is the weather/)).toHaveCount(0);
+  await game.picture('handshake-evening', { also: ['small'] });
+
+  // the door stays open, and the weather is asked on the next walk of this week. The server cannot see the difference
+  await game.hold(BOTH, 2_600);
+  await game.at('globe');
+  expect((await game.state()).player.flags['tip:weather']).toBeGreaterThan(0);
+  await game.do(async (g) => {
+    g.run({ type: 'outing.end' });
+    await g.setTime('2027-01-19T15:00');
+    g.nav.reset('globe');
+    g.nav.push('handshake');
+  });
+  await expect(game.text(/How is the weather/)).toBeVisible();
+  await expect(game.text(/The sun goes down soon/)).toHaveCount(0);
+});
+
+test('after sunset the door says what to take along', async ({ game }) => {
+  await winterEvening(game, '2027-01-18T17:20');
+  await game.do((g) => g.nav.push('handshake'));
+  await expect(game.text(/It is dark outside/)).toBeVisible();
+  await game.picture('handshake-dark', { also: ['small'] });
+  await game.page.setViewportSize(SIZES.small);
+  await largeLetters(game);
+  await game.picture('handshake-dark-large-letters', { languages: ['en'] });
+  await game.hold(BOTH, 2_600);
+  await expect(game.text(/I’m awake/)).toBeVisible();
+});
+
+test('in summer the door asks about the weather, at the same hour', async ({ game }) => {
+  await winterEvening(game, '2027-06-18T16:35');
+  await game.do((g) => g.nav.push('handshake'));
+  await expect(game.text(/How is the weather/)).toBeVisible();
+  await expect(game.text(/The sun goes down soon|It is dark outside/)).toHaveCount(0);
 });

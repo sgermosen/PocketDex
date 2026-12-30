@@ -309,6 +309,10 @@ export const BALANCE = {
     defaultOutingMinutes: 25,
     outingExtendMinutes: 15,
     duskWarningMinutes: 5,
+    /** The real sun, not the light of the walk: "soon it gets dark" is said so long before it goes down. Said, never enforced. */
+    duskMinutes: 20,
+    /** A walk is not over when the lantern sleeps: people still have to walk home. */
+    wayHomeMinutes: 15,
     quietFrom: 20 * 60,
     quietTo: 7 * 60,
     /** Default family cap once a grown-up turns purchases on, and the hard ceiling for everyone. */

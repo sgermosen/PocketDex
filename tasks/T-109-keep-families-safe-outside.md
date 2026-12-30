@@ -43,6 +43,9 @@ Three gaps have to be closed before the first family from outside walks with us 
 3. Tests in `map.test.ts`: every place of the town is at least 5 m from water, and there are still more than 300. A canal through a town (10 m wide, a street on both sides, their middle 9 m from the shore) keeps at least 80 % of the places that the same town has without the canal. A street with a ditch along each side, 4 m from its middle: no place beside it, and the map still works. A small
    island with less than 10 m of land: empty. The same map twice, with the packs in another order. In `around.test.ts`: visitors at a river, 200 seeds, all 5 m away.
 
+   **Small streams vanish on large globes, and then nothing keeps a distance to them.** Measured on 30 December: a stream 3 m wide (`STREAMS` in `apps/server/src/atlas/osm/rules.ts:171`) loses about half of its length as soon as the globe is larger than 1,400 m, because `join.ts:180` then draws with `stepM: 3`; with 1,400 m or less nothing is lost. Either `stepM: 2` for the water on every globe (look at the time limits in the
+   test), or no stream narrower than 5 m on the server. Test: twelve streams of 200 m in different directions on a globe of 2,000 m are still there. Ponds are fine: 50 m² survived in all of 1,600 tries, and whatever is below 40 m² is dropped on purpose.
+
 **B. No real feet on an invented map**
 4. `start('gps')` also answers `noMap` when the map that is there has no `attribution`. The sentence `noMap` in `home.ts` has to be right for both cases, streets that are still on their way and streets that do not exist: *"We have no streets here on our map yet. So we count steps."* / *"Todavía no tenemos calles aquí en el mapa. Así que contamos pasos."* Test: `gps` on a globe whose region has no roads → `noMap`, `steps` works.
 

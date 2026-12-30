@@ -2,21 +2,49 @@
 import type { Outing, QuestState } from '@game/core';
 import { BALANCE, MINUTE, questDone } from '@game/core';
 import type { WorldStore } from '../../contracts/state.ts';
+import type { Dusk } from '../../state/dusk.ts';
 
 export type Moment = 'asleep' | 'walking' | 'sunset';
 export const momentOf = (outing: Pick<Outing, 'sunset'> | null): Moment =>
   outing ? (outing.sunset ? 'sunset' : 'walking') : 'asleep';
 
-export type Trouble = 'tooFast' | 'denied' | 'asking' | 'noMap' | 'weak' | 'outside';
+export type Trouble = 'tooFast' | 'denied' | 'asking' | 'noMap' | 'weak' | 'outside' | 'dusk';
 /** Only the one thing that has to be said first. Whoever rides a bicycle does not need to know about satellites. */
 export function troubleOf({
   tooFast,
   sensors,
   outside,
-}: Pick<WorldStore, 'tooFast' | 'sensors' | 'outside'>): Trouble | null {
+  dusk,
+}: Pick<WorldStore, 'tooFast' | 'sensors' | 'outside'> & { dusk: boolean }): Trouble | null {
   if (tooFast) return 'tooFast';
   if (sensors === 'denied' || sensors === 'asking' || sensors === 'noMap' || sensors === 'weak') return sensors;
-  return outside ? 'outside' : null;
+  if (outside) return 'outside';
+  return dusk ? 'dusk' : null;
+}
+
+/** What is known about the evening of one walk. */
+export interface DuskWatch {
+  /** When the walk has begun: another walk is told again. */
+  walk: number;
+  last: Dusk;
+  note: 'none' | 'waits' | 'over';
+}
+/**
+ * The note comes when the light changes during a walk, once. Whoever sets out in the evening has heard it at the door already, and
+ * whoever walks from the sofa sits in the light until the phone goes outside.
+ */
+export function watchDusk(
+  before: DuskWatch | null,
+  { walk, dusk, onTheSofa }: { walk: number | null; dusk: Dusk; onTheSofa: boolean },
+): DuskWatch | null {
+  if (walk === null) return null;
+  const last = onTheSofa ? 'light' : dusk;
+  if (before?.walk !== walk) return { walk, last, note: 'none' };
+  let { note } = before;
+  if (note === 'none' && before.last === 'light' && last === 'soon') note = 'waits';
+  // nobody could read it in time: "soon" would not be true any more
+  else if (note === 'waits' && last !== 'soon') note = last === 'dark' ? 'over' : 'none';
+  return note === before.note && last === before.last ? before : { walk, last, note };
 }
 
 type Light = Pick<Outing, 'activeMs' | 'daylightMs' | 'sunset'>;

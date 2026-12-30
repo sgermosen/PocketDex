@@ -128,10 +128,10 @@ describe('what can be done with a thing', () => {
       }
   });
 
-  it('a third pot sleeps until its level, and no more pots than the garden holds', () => {
+  it('both pots are there for whoever has walked far enough, once each', () => {
     let who = player(10_000, { level: 10 });
     who = buy(buy(who, 'second-pot', MAY), 'third-pot', MAY);
-    expect(who.pots).toHaveLength(BALANCE.garden.maxPots);
+    expect(who.pots).toHaveLength(BALANCE.garden.startPots + 2);
     expect(state('third-pot', who)).toEqual({ is: 'yours' });
   });
 });

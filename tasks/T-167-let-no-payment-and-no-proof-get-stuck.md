@@ -1,0 +1,42 @@
+---
+id: T-167
+title: Let no payment and no proof of a phone get stuck when a store does not answer
+phase: 2
+tier: sonnet
+size: M
+area: server
+status: open
+needs: [T-078]
+files: [apps/server/src/services/devices.ts, apps/server/src/services/settlement.ts, apps/server/src/adapters.ts, apps/server/src/store/google.ts, apps/server/src/config.ts, apps/server/test/adapters/google-store.test.ts, apps/server/test/adapters/fake-google.ts, apps/server/test/accounts/login.test.ts, apps/server/test/shop/settlement.test.ts, apps/server/test/config.test.ts, apps/server/test/db.test.ts, apps/server/test/build.test.ts, apps/server/README.md]
+verify: npx vitest run --project server adapters shop config accounts/login && npm run typecheck
+parts: []
+---
+
+## Goal
+Three small holes, all found by reading the code. A family that has paid must keep what it bought, also when its phone falls into the sea a second later. And a phone must not be refused because Apple or Google had a bad minute.
+
+## Read first
+- `apps/server/src/services/settlement.ts`, all of it. `purchaseNotice` in `apps/server/src/store/google.ts`
+- `attest`, `takeChallenge` and `verifyProof` in `apps/server/src/services/devices.ts`
+- Step 8 of [T-085](T-085-help-families-from-the-console.md): `again` in the same `StoreNotice`
+
+## Steps
+1. **A store service that is silent is no bad phone.** `attest()` uses up the challenge first and then calls `verifier.register` without a `catch`: when Google does not answer, the family gets an error 500 and the challenge is gone. Do it like `verifyProof`: log it, `throw refuse('busy', undefined, { retryAfter: 5 })`, and give the challenge back (put the same row in again, with its old end). Use it up **before** the call as today, otherwise two requests at the same moment could use it twice.
+2. **Google purchases whose phone never comes back.** Google pays back a purchase that nobody has acknowledged after three days. We acknowledge in `finish(order, receipt)`, and only with a receipt from the phone. When Google's own message says "bought", `settlement.notice` grants the order without a receipt, so nobody acknowledges it: the family has the content, and three days later the money, and then loses the content.
+   - `StoreNotice` gets `receipt?: StoreReceipt`. `purchaseNotice` fills it: `{ provider: 'google', productId, purchaseToken }`
+   - `notice()` hands it to `paid`, `finish` runs as after a purchase from the phone, and the job `orders` repeats it when it fails
+   - **Careful:** in `grant()` a refunded order stays refunded when there **is** a receipt. So Google's message is safe as soon as it brings its receipt. Whoever does T-085 first or second: afterwards only `again` (Apple's `REFUND_REVERSED`) may bring a refunded order back. Test: "bought" after "refunded" changes nothing
+3. **`APPLE_APP_ID`.** Production purchases of Apple cannot be checked without it. Today `createAppleStore` throws in the middle of the start. `productionProblems` in `config.ts` should say it together with all the others, when `STORE_PROVIDERS` contains `apple` and `APPLE_STORE_ENVS` contains `production`: *"APPLE_APP_ID is missing: the number of the app in App Store Connect, General, App Information"*.
+4. **Two tests that are red on a busy computer** and right on a quiet one: "protects the folder of the embedded database from a second process" (`test/db.test.ts`, 20 seconds are too short) and the second Ctrl+C after 20 ms in `test/build.test.ts` (wait for the line in the log, not for a time). Never skip them.
+5. README of the server: one line about step 2, where it says how an order is finished.
+
+## Easy to get wrong
+- `finish` may run twice for the same order, from the phone and from the message: Google answers the second time with an error that means "done already"
+- `receipt_enc` is sealed. The token of a purchase never stands in a log
+- T-111 (alarms) changes `settlement.ts` too. When somebody has it, wait or agree through the journal
+
+## Done when
+- [ ] A test in which the service of the phone maker is silent once: first answer `busy`, second try with the same challenge works
+- [ ] A test in which only Google's message arrives: granted, and acknowledged at the pretended Google. When that fails the first time, the job does it
+- [ ] The production settings without `APPLE_APP_ID` are refused with the sentence, `infra/production.env.example` says so beside the line
+- [ ] The verify command is green, and both tests of step 4 are green three times in a row while something else uses all processors

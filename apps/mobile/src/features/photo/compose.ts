@@ -25,7 +25,12 @@ import { GRID } from './picture.ts';
 
 /** Pixels. Enough for a frame on the wall. */
 const WIDTH = 1440;
-export const FILE = 'photo.jpg';
+const FILE = 'photo.jpg';
+
+/** The picture goes, not only its address: an empty file takes its place, and the older one is deleted with it. */
+export async function throwAway(name: string = FILE): Promise<void> {
+  await services.assets.temporary(name, new Uint8Array(0)).catch(() => undefined);
+}
 
 export interface Parts {
   /** The whole 3D picture, and which points of the screen belong to the picture. */
@@ -75,7 +80,13 @@ export async function compose({ shot, painted, marks, tall }: Parts): Promise<st
       const colours = painted.sky.map((colour) => Skia.Color(colour));
       sky.setShader(
         keep(
-          Skia.Shader.MakeLinearGradient(Skia.Point(0, 0), Skia.Point(0, height * HORIZON), colours, null, TileMode.Clamp),
+          Skia.Shader.MakeLinearGradient(
+            Skia.Point(0, 0),
+            Skia.Point(0, height * HORIZON),
+            colours,
+            null,
+            TileMode.Clamp,
+          ),
         ),
       );
       canvas.drawRect(whole, sky);
@@ -112,6 +123,9 @@ export async function compose({ shot, painted, marks, tall }: Parts): Promise<st
     if (__DEV__) console.warn('The picture could not be put together', error);
     return null;
   } finally {
+    // the whole 3D picture has done its work. In a browser it is only an address in memory
+    const raw = shot && /stage-picture-\d+/.exec(shot.uri)?.[0];
+    if (raw) void throwAway(`${raw}.jpg`);
     for (const one of rubbish.reverse()) one.dispose();
   }
 }

@@ -159,6 +159,8 @@ export function gridFor(width: number, height: number, name: number, count: numb
   const sizeIn = (rows: readonly number[]): number =>
     Math.min(width / Math.max(...rows) - AIR, height / rows.length - name - AIR);
   const patterns = PATTERNS[count] ?? [inParts(Array.from({ length: count }), 4).map((row) => row.length)];
-  const best = patterns.reduce((a, b) => (Math.min(sizeIn(b), STICKER.most) > Math.min(sizeIn(a), STICKER.most) ? b : a));
+  const best = patterns.reduce((a, b) =>
+    Math.min(sizeIn(b), STICKER.most) > Math.min(sizeIn(a), STICKER.most) ? b : a,
+  );
   return { rows: best, sticker: Math.floor(Math.min(STICKER.most, Math.max(STICKER.least, sizeIn(best)))) };
 }

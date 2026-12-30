@@ -80,7 +80,8 @@ export const refuseGame = (error: GameErrorCode, message: string): HttpError =>
 /** Lock timeout, statement timeout, too many connections: the caller may simply try again. */
 const DATABASE_BUSY = new Set(['55P03', '57014', '53300', '40P01', '40001', '57P03', '08006']);
 
-function toHttpError(error: unknown): HttpError | null {
+/** What somebody outside may know about an error. null: our mistake, which belongs into the log. */
+export function toHttpError(error: unknown): HttpError | null {
   if (error instanceof HttpError) return error;
   if (error instanceof ZodError) {
     const first = error.issues[0];
