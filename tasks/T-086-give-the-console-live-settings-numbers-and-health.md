@@ -6,7 +6,7 @@ tier: sonnet
 size: M
 area: admin
 status: taken
-since: 2026-12-30 01:14
+since: 2026-12-30 12:18
 by: 2026-12-29-a
 needs: [T-084]
 files: [packages/content/src/live-check.ts (new), packages/content/src/index.ts, packages/content/test/live-check.test.ts (new), packages/core/src/balance.ts, apps/admin/src/live/check.ts, apps/admin/src/live/config.ts, apps/admin/src/live/diff.ts, apps/admin/test/fake/handlers.ts, apps/server/src/services/live.ts, apps/server/src/services/live-schema.ts (new), apps/server/src/services/grant-schema.ts (new), apps/server/src/services/numbers.ts (new), apps/server/src/services/index.ts, apps/server/src/jobs/runner.ts, apps/server/src/jobs/index.ts, apps/server/src/services/outbox.ts, apps/server/src/routes/console-game.ts (new), apps/server/src/routes/public.ts, apps/server/src/routes/index.ts, apps/server/test/console/game.test.ts (new), apps/server/test/live.test.ts, apps/server/test/jobs.test.ts, apps/server/README.md, apps/admin/README.md]
