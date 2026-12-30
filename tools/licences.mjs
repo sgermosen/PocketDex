@@ -36,7 +36,6 @@ export const ALLOWED = new Set([
   'Python-2.0',
   'Zlib',
   'OFL-1.1',
-  'WTFPL',
   'PostgreSQL',
   // Only asks to publish changes to its own files; we use it unchanged (CSS tool inside the bundlers, list of web addresses in OkHttp).
   'MPL-2.0',
@@ -47,6 +46,8 @@ export const ALLOWED = new Set([
   'libpng-2.0',
   'dtoa',
   'blessing',
+  // Asks for nothing. Its text here is one plain sentence, because its own words do not belong into a game for children.
+  'WTFPL',
   // A finished program only has to carry one sentence of these four. Their texts are that sentence and the way to the rest.
   'FTL',
   'IJG',

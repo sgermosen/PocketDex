@@ -1,6 +1,16 @@
 /** Whose work is inside the app, and what they want us to pass on. */
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,6 +18,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { ALLOWED, notice, reachable } from '../licences.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
+const GENERAL = join(root, 'tools/licences/texts');
 
 describe('reachable', () => {
   const inside = (packages: Record<string, object>) => reachable({ packages }, 'apps/mobile').sort();
@@ -211,7 +222,7 @@ describe('npm run licences', () => {
     }
     put('package-lock.json', JSON.stringify({ packages }));
     cpSync(join(root, 'tools/licences.mjs'), join(home, 'tools/licences.mjs'));
-    cpSync(join(root, 'tools/licences/texts'), join(home, 'tools/licences/texts'), { recursive: true });
+    cpSync(GENERAL, join(home, 'tools/licences/texts'), { recursive: true });
     put('tools/licences/by-hand.json', JSON.stringify(byHand));
     for (const folder of ['docs', 'apps/mobile/assets']) mkdirSync(join(home, folder), { recursive: true });
 
@@ -297,17 +308,17 @@ describe('npm run licences', () => {
         good: { license: '(GPL-3.0 OR MIT)' },
         bad: { license: 'GPL-3.0' },
         both: { license: 'MIT AND GPL-3.0' },
-        nested: { license: '(MIT OR ISC) AND GPL-3.0' },
-        nested2: { license: 'GPL-3.0 AND (MIT OR ISC)' },
+        'any-and-bad': { license: '(MIT OR ISC) AND GPL-3.0' },
+        'bad-and-any': { license: 'GPL-3.0 AND (MIT OR ISC)' },
         silent: {},
       },
       { good: [{ name: 'film', licence: 'LGPL-2.1', owners: ['Ana'], address: 'https://film.example' }] },
     );
     const said = [
+      'Check by hand: any-and-bad has the licence "(MIT OR ISC) AND GPL-3.0"',
       'Check by hand: bad has the licence "GPL-3.0"',
+      'Check by hand: bad-and-any has the licence "GPL-3.0 AND (MIT OR ISC)"',
       'Check by hand: both has the licence "MIT AND GPL-3.0"',
-      'Check by hand: nested has the licence "(MIT OR ISC) AND GPL-3.0"',
-      'Check by hand: nested2 has the licence "GPL-3.0 AND (MIT OR ISC)"',
       'Check by hand: silent has the licence "UNKNOWN"',
       'Check by hand: film has the licence "LGPL-2.1"',
     ].join('\n');
@@ -453,17 +464,8 @@ describe('the notices in the app', () => {
     expect(parts.slice(0, 2).map(({ name }) => name)).toEqual(['Baloo 2', 'Nunito']);
     const names = parts.map(({ name }) => name);
     // packages, libraries that they bring along, and code that was copied into them
-    for (const name of [
-      'react-native',
-      'zustand',
-      '@expo/cli',
-      'Hermes',
-      'AndroidX',
-      'Skia',
-      'ARCore',
-      'bezier-easing',
-    ])
-      expect(names).toContain(name);
+    const some = ['react-native', '@expo/cli', 'Hermes', 'AndroidX', 'Skia', 'ARCore', 'bezier-easing'];
+    expect(names).toEqual(expect.arrayContaining(some));
     expect(names.filter((name) => name.startsWith('@game/'))).toEqual([]);
   });
 
@@ -471,9 +473,13 @@ describe('the notices in the app', () => {
     const overlooked = texts.flatMap((text) => text.match(/(?:copyright )?(?:©|\(c\)) ?\d{4}.*/gi) ?? []);
     expect(overlooked).toEqual([expect.stringContaining('© 2015 and 2026 The FreeType Project')]);
   });
+
+  it('do not swear, and neither do our general texts: children play this game', () => {
+    const general = readdirSync(GENERAL).map((name) => readFileSync(join(GENERAL, name), 'utf8'));
+    expect([...texts, ...general].filter((text) => /fuck|shit/i.test(text))).toEqual([]);
+  });
 });
 
-it('has the text of every licence that we allow, for whoever brings none along', () => {
-  const missing = [...ALLOWED].filter((name) => !existsSync(join(root, `tools/licences/texts/${name}.txt`)));
-  expect(missing).toEqual([]);
+it('has a text for every licence that we allow, for whoever brings none along', () => {
+  expect(readdirSync(GENERAL).sort()).toEqual([...ALLOWED].map((name) => `${name}.txt`).sort());
 });

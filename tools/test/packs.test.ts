@@ -52,6 +52,11 @@ describe('the list of packs of a server', () => {
       'was changed after it had been signed',
     ],
     ['has a broken signature', { ...signed(full, ours), signature: 'AAAA' }, 'was changed after'],
+    [
+      'has a strange letter in its signature',
+      { ...signed(full, ours), signature: signed(full, ours).signature.replace(/^.{9}/, '$&*') },
+      'was changed after',
+    ],
   ])('is refused, by phones too, when it %s', (_, list, sentence) => {
     expect(packProblems(list, ours.publicKey)).toEqual([expect.stringContaining(sentence)]);
     expect(phoneTakes(list)).toBe(false);
@@ -65,6 +70,7 @@ describe('the list of packs of a server', () => {
     full.replace('"v"', '1'),
     full.replace('"createdAt":1,', ''),
     full.replaceAll('ab', 'xy'),
+    full.replace(/"sha256":("\w+")/, '"sha256":[$1]'),
     '{"version":"v","createdAt":1,"packs":[{"id":"puddle-harbor"}]}',
     full.replace('"id":"puddle-harbor"', '"id":7'),
     full.replaceAll('"bytes":7}', '"bytes":-7}'),

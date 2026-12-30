@@ -59,7 +59,7 @@ the child gives him Tock back. He sits down. He stays for dinner. Hurry was the 
 | album | album | álbum | sticker album with one page spread per globe |
 | `chime` | wind chime | campanilla | calls Brumigos while you walk |
 
-**Never write** words of other games ("catch the monster"), of hurry ("last chance, buy now") or of guilt ("it misses you").
+**Never write** words of other games ("catch the monster"), of hurry ("last chance, 3 days left") or of guilt ("it misses you").
 Tests read every text with one list that knows them all, in every language: [`words.ts`](../packages/content/src/words.ts), and
 [good and bad sentences](../packages/content/test/support/sentences.ts) for each of them. Two things only people can see: no place
 on the map is a "stop", and no currency is called "candy".

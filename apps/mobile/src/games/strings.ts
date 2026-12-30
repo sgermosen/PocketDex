@@ -1,5 +1,4 @@
 /** Where the lanterns hang. No React: a test looks at every number of lanterns in every room. */
-
 import type { Line } from './hanging.ts';
 import { onLine } from './hanging.ts';
 import type { Room, Spot } from './room.ts';
