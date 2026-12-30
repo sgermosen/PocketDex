@@ -72,7 +72,7 @@ try it by hand once. By hand it will be forgotten. After this task every push pr
 
 ## Done when
 - [ ] The job is green on the shared branch. The number of the run stands in your page of the journal, and its log shows the two tests of step 2 as passed
-- [ ] You have seen that it catches a forgotten lock. Take `FOR UPDATE` out of `Families.lock`: the test of step 3 must be red with `TEST_DATABASE_URL` and green without. Put it back, then the same with `Players.lock` and "is safe when the same queue arrives many times at once" (`test/play/sync.test.ts`). This was read from the code and not tried: if one of them stays green, find out why and
+- [x] You have seen that it catches a forgotten lock. Take `FOR UPDATE` out of `Families.lock`: the test of step 3 must be red with `TEST_DATABASE_URL` and green without. Put it back, then the same with `Players.lock` and "is safe when the same queue arrives many times at once" (`test/play/sync.test.ts`). This was read from the code and not tried: if one of them stays green, find out why and
       write a test that turns red. Without a database on your computer: on a branch of your own, which you delete afterwards
 - [ ] `npm run check` is green
 
@@ -81,16 +81,28 @@ try it by hand once. By hand it will be forgotten. After this task every push pr
 - `apps/server/test/accounts/leaving.test.ts:89` once: friends with the same time come in another order. Say an order in the query, or compare without one
 
 ## Where it stands
-**Begun at 10:43 UTC on 30 December.** Works: nothing of its own yet. Next step: the tests of steps 2 and 3, then the job.
+**Works (11:55 UTC on 30 December):**
+- The job `database` in `ci.yml` runs on the shared branch and is green when nobody's half of something else is on its way: runs 52741268273, 52741892129 and 52742475134, each 1,322 tests passed and none skipped, among them the three "on a real PostgreSQL". Three minutes in all.
+- `db.test.ts`: two transactions are open at the same moment, a real deadlock ends well, and whoever waits is counted. `orders.test.ts`: the month belongs to the family, also when four orders arrive at once. `tables.test.ts`: both places are repaired.
+- The README of the server, `ARCHITECTURE.md` and `e2e/support/stand.mjs`.
+
+**Next step:** every test against a slow and moody network (each question and each notice waits a random time), because it finds what a slower machine of GitHub would find by luck. The first run found one more in `tables.test.ts`. Then the number of the last run into the journal, `npm run check`, done.
 
 **Decided, each with its reason:**
 - *A line is broken on purpose only in memory, never in this folder*: about twelve people work here, and every few minutes a script pushes what lies there. A plugin of Vite changes the text of the file while the tests load it.
 - *`untilOthersWait` counts everybody in `pg_locks` who waits, not in `pg_stat_activity`*, as it was suggested below. Tried on PostgreSQL 16 with four connections: the old question saw 1 of 2 and 2 of 3 who waited, the new one sees all. `pg_stat_activity` stands still inside of a transaction, so whoever connects after the first look is never seen.
+- *The four orders wait at one door (`atOnce`), and not only in one `Promise.all`*, as step 3 says. Without the lock that test was red three times out of three in the whole file, but alone once in thirty: a cold pool needs longer to connect than the first order to finish. With the door it is red 15 times out of 15.
+- *The job cannot be green for nothing*: in it the tests "on a real PostgreSQL" run in any case, and the first thing that they ask is which database this is. With a mistake in the name of the variable they would only be skipped.
+- *The log names every test* (`--reporter=verbose`), because vitest hides the names on a machine for tests, and nobody could see whether these three were passed or skipped.
+- *One run of the job at a time, and only the newest one waits*, like `check`: with a push every minute it would otherwise take all machines away from the others.
+
+**Seen that a forgotten lock is caught**, on PostgreSQL 16: `Families.lock` without `FOR UPDATE`: "belongs to the whole family" red 15 of 15 (four orders in place of two), green in memory. `Players.lock` without it: "is safe when the same queue arrives many times at once" red 12 of 12, green in memory.
+The second try after a deadlock taken away: two tests of `db.test.ts` red. The repaired tests of the tables still find what they were written for: a phone that hears of a table before it knows where it sits, a present that jumps the queue, a line that stays open after the logout.
 
 **Measured before the first change**, on PostgreSQL 16: `live-line/tables` and `accounts/leaving` twelve times, 3 of 12 red, always `tables.test.ts:308`. What the phone heard there was right (`ready, party, state, emote, gift, party`): the scene had not begun as the test believed.
 
 **Done already, by the lead of the page 2026-12-29-a (10:25 UTC), of what is asked for below:** `ci.yml` plays the whole game in sixteen parts, eight at a time, and installs the browser without `--with-deps`; `e2e/support/stand.mjs` and `tools/dev.mjs` write the legal texts of the app before they look whether anything is new, and
-`tools/legal-texts.mjs` leaves its file alone when no word has changed. Still open from below: `untilOthersWait`.
+`tools/legal-texts.mjs` leaves its file alone when no word has changed. `untilOthersWait` is repaired as well.
 
 **Seen from outside** (2026-12-30-a, 04:50 UTC), because `ci.yml` is yours: in run 52679300544 the line `npx playwright install --with-deps chromium` took **eleven minutes**, all of it waiting for system packages, and the tests began after thirteen. `look.yml` has played the same tests
 without `--with-deps` since midnight, because the machine brings those packages. So both places in `ci.yml` can lose the two words; `assets.yml` and `release.yml` have lost them already.

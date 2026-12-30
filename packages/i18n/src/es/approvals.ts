@@ -2,8 +2,8 @@ import type { approvals as source } from '../en/approvals.ts';
 import type { Translation } from '../types.ts';
 
 export const approvals = {
-  friend: '{kid} quiere hacer amistad con {other}.',
-  trade: '{kid} quiere intercambiar con {other}.',
+  friend: '{kid} quiere hacer amistad\u00a0con {other}.',
+  trade: '{kid} quiere intercambiar\u00a0con {other}.',
   tradeWithYou: '{kid} quiere intercambiar contigo.',
   newer: 'Después de una actualización, este teléfono puede mostrar lo que quiere {kid}.',
   moves: 'Se muda con {name}',

@@ -8,10 +8,10 @@ import type { RefObject } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { loop } from '../loop.ts';
 import { size } from '../place.ts';
-import { cameraNow } from './now.ts';
+import { cameraNow, TRUE_M } from './now.ts';
 
-/** Up to this distance in metres one unit is one metre. */
-export const TRUE_M = 64;
+export { TRUE_M };
+
 /** The more the camera is away, the closer it comes to a small model. */
 export const scaleFor = (distance: number): number => (distance <= TRUE_M ? 1 : (TRUE_M / distance) ** 1.6);
 

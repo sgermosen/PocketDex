@@ -637,6 +637,11 @@ test('two people draw it together', async ({ game }) => {
   await expect(part(game, 'encounter-card')).toBeVisible({ timeout: 20_000 * PATIENCE });
   await expect(game.text('Drawn together')).toBeVisible();
   await game.picture('card-together', { also: ['small'] });
+  // on the smallest phone too the question is there at once, for both of them
+  await game.page.setViewportSize({ width: 320, height: 568 });
+  await game.settled();
+  const question = await boxOf(game.text(known('blankito').askTogether));
+  expect(question.y + question.height).toBeLessThan((await boxOf(part(game, 'encounter-talked'))).y);
   expect((await game.do((g) => g.diary())).sounds).toContain('duet-joined');
 });
 

@@ -180,14 +180,33 @@ const mia = await colleague(world, 'support');               // test/support/sta
 await mia.phone.ok('GET /admin/api/players');
 ```
 
-`TEST_DATABASE_URL=postgres://user@localhost/postgres npx vitest run --project server --maxWorkers=2` runs the same tests on a real
-PostgreSQL, each file in a database of its own. `FAMILIES=200 npx vitest run --project server same-result` plays more random families
-and compares the server with the phone after every sync.
+`FAMILIES=200 npx vitest run --project server same-result` plays more random families and compares the server with the phone after every sync.
 
-The database in memory has one connection, so two people never really meet there: run whatever two of them can press at the same moment on
-both. `whileChanging` in `test/support/waiting.ts` starts something while the change of somebody else is written, but not yet committed. The
-commit comes when PostgreSQL says that somebody waits for it: with a sleep instead, a slow machine turns the test into one that proves
-nothing. `watchCircles` there counts transactions that had to begin again because two of them waited for each other.
+The same tests run on a real PostgreSQL, each file in a database of its own. GitHub does that after every push:
+
+```bash
+docker compose -f infra/compose.test.yml up -d --wait db
+TEST_DATABASE_URL=postgres://postgres:test@127.0.0.1:54319/postgres npx vitest run --project server --maxWorkers=2
+```
+
+The database in memory has one connection, so two people never really meet there. A test that is red only on the real one has found two
+requests that meet: run whatever two people can press at the same moment on both.
+
+Without docker an installed PostgreSQL 16 does it too. As root, on Debian and Ubuntu:
+
+```bash
+pg_lsclusters                     # says: 16 main 5432 down
+pg_ctlcluster 16 main start
+runuser -u postgres -- psql -c "ALTER ROLE postgres PASSWORD 'test'"
+TEST_DATABASE_URL=postgres://postgres:test@127.0.0.1:5432/postgres npx vitest run --project server --maxWorkers=2
+```
+
+Two requests in one `Promise.all` do not meet yet: the first is often done before the second one has a connection, and a forgotten lock is
+found once in thirty runs. `whileChanging` in `test/support/waiting.ts` starts something while the change of somebody else is written, but not
+yet committed, and `atOnce` in `test/trades/at-once.ts` keeps several requests at one door until all of them are there. The door opens when
+PostgreSQL says that they wait: with a sleep instead, a slow machine turns the test into one that proves nothing. `watchCircles` counts
+transactions that had to begin again because two of them waited for each other. News for the phones travels on a connection of its own and may
+arrive after the answer: `noticesOf` in `test/friends/support.ts` waits for it.
 
 ## Downloads
 
