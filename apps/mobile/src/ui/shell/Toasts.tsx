@@ -101,6 +101,8 @@ function Note({ note, others, rests, place, way }: NoteProps) {
       'worklet';
       scheduleOnRN(gone);
     });
+    // another screen may come before it has arrived outside
+    return gone;
   }, [over, here, id]);
   useEffect(() => {
     if (rests) {

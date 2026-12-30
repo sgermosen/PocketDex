@@ -69,7 +69,7 @@ not seen stay longer the next time. A walk that counts nothing after 120 steps s
 
 5. (06:41 UTC) It hung after the lantern, and its machine was taken away after 50 minutes with everything it knew
 6. **(07:26 to 08:03 UTC, `finger-my9sl3hu`, the app of 07:24 UTC) It has played.** The whole attic, then the first friend up to the Mist, in the app as a family has it: lantern, who plays, keeper, story, three friends, three feelings, three charms. No crash, no question of the system, every screen complete. Then the 34 minutes of its
-   day were over: 17 of them went into the story. Every look asked the phone for one thing after the other (about a hundred on a screen), and a phone answers only between two pictures, which take about a second each on that machine.
+   day were over: 17 of them went into the story. The reason is a guess, nothing had measured it: every look asked the phone for one thing after the other, and a phone answers only between two pictures. The seventh try measures.
    Seen in its pictures: the old fault of the camera (T-261, repaired at 07:54): the page of the keeper shows only the podium, the story only the legs of the lamp. `wake` answered to the third touch only, `friend-snoozle` to the second
 
 **Since then (08:15 UTC):** `Finger.java` asks for fifty things with one question (Android 13 and later) and forgets what it saw before, so that nothing is old. Each chapter says how many looks it took, how long one takes and who keeps the processor busy. The day may last 75 minutes, the machine stays for 95 (`look.yml`).

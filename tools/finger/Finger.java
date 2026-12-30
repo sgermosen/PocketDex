@@ -32,8 +32,8 @@ public final class Finger {
           | AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS
           | AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS;
   /**
-   * Fifty things with one question (Android 13 and later). A phone answers only between two pictures, and an emulator needs a second for one
-   * picture: asked for one thing after the other, a page of the story took longer than somebody needs to read it aloud.
+   * Fifty things with one question (Android 13 and later). A phone answers only between two pictures, and an emulator is slow with those:
+   * the more questions, the longer one look takes.
    */
   private static final int TOGETHER =
       AccessibilityNodeInfo.FLAG_PREFETCH_DESCENDANTS_DEPTH_FIRST | AccessibilityNodeInfo.FLAG_PREFETCH_UNINTERRUPTIBLE;
