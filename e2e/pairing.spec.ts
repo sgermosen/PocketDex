@@ -352,6 +352,7 @@ test('somebody types the code, and the game of this phone comes along', async ({
   await kid.do((g) => g.permit('camera', 'denied'));
   await touch(kid, 'pairing-join-child');
   await isSeen(kid, 'Or type the letters');
+  await notesAreGone(kid);
   await kid.picture('read-locked', { also: ['small'] });
 
   // the smallest phones have room for one way at a time: a button leads to the field, and "back" to the camera
@@ -397,7 +398,6 @@ test('somebody types the code, and the game of this phone comes along', async ({
   await field.fill('bcdf-ghjk');
   await isSeen(kid, 'Is this the code on the other phone?');
   await isSeen(kid, 'What was found here comes along.');
-  await notesAreGone(kid);
   await kid.picture('check-guest', { also: ['small', 'tablet'] });
   // whoever compares the letters and sees a wrong one goes back to them
   await touch(kid, 'pairing-other');
