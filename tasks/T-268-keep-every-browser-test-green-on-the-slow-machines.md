@@ -50,7 +50,7 @@ after the mother has switched it on. Three of three.
 - Do not touch `ci.yml`, it belongs to T-089. When this is done the sum is about 290 minutes, so eight machines need 37 each
 
 ## Done when
-- [ ] All six files are green twice in a row on machines of GitHub
+- [x] All six files are green twice in a row on machines of GitHub
 - [x] Every fault of the app has a test that is red without the repair
 - [ ] `npm run check` is green
 
@@ -88,10 +88,18 @@ at the very end one commit with `[whole game]` in its message.
 - `story:103` and `story:127`: written into T-036, both are the test. `wardrobe:161` and `wardrobe:193`: written into T-045, the second one is repaired
 
 What each of them was, and what was done. The lines at which the garden stopped on GitHub (193, 254, 467) say the same. The new tests were played here in a copy with the old code as well: red there, green with the repair (album, garden, door of the store).
-On GitHub so far: `cosmetics` whole (8 of 8), and green again are `garden:159, 225, 440`, `album:138`, `photo:526`, `store:536`. Whole files there, 08:20 UTC:
-- `garden` (17), `cosmetics` (8) and `store` (20): **green twice in a row**
-- `shell`: green once as a whole file (19). In the round before only *a long note* was red, which has been written anew since. In the round of 08:20 only *nobody misses a note* was red, which T-183 was writing at that minute and finished at 08:32. Green again as a whole file at 08:44 (20), the second one in a row is on its way
-- `album` and `photo`: **green twice in a row** at 08:32 and 08:44 (28). Before that `album` was red in seven places because of what others had changed meanwhile (last line of the table). Repaired
+On GitHub so far: `cosmetics` whole (8 of 8), and green again are `garden:159, 225, 440`, `album:138`, `photo:526`, `store:536`. **All six files were green twice in a row as whole files there**, each with the code of its hour, because everybody goes on changing the app (names for `npm run look -- --answer`):
+- `garden` (17): web-garden-my9saffb, web-garden-my9tk63k
+- `cosmetics` (8): cosmetics-my9qcy8m, cosmetics-my9rddc6
+- `store` (20): store-my9r6bp3, web-shell-my9tiwvz
+- `album` and `photo` (28): web-album-my9uxd4u, web-photo-my9v6lbb
+- `shell` (20 and 22): web-shell-my9vshjz, web-shell-my9w2ijc
+
+**Still open**
+- `npm run check` was not played as a whole. Its parts that touch these files are green: types of mobile and e2e, biome, and the unit tests of i18n, album, garden, store, session, nav and the worklets
+- The commit with `[whole game]` in its message, which plays all files at once
+- `stage:77`, `encounter:285` and `match:262` (above) were not touched: their files are in other hands
+- **For the second pair of eyes:** open a pot from its tray, look at the celebration, lay the settings over it, leave with "Hello" and turn round at once. That is where the first repair was wrong. Then leaf through the album with three fast fingers on a real phone
 
 `album:138` also touched the book before the shield of the first moments was gone, and so the first finger was lost on purpose: the test waits for it now.
 
