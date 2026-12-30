@@ -27,7 +27,7 @@ export const match = {
     snackLeft: 'Un bocadito para {name}. Quedan: {count}',
     soft: 'Justo lo que necesita',
     prickly: 'Hace refunfuñar al invitado',
-    ring: 'Toca cuando el aro se cierre.',
+    ring: 'Toca al cerrarse el aro.',
     now: '¡Ahora!',
     puff: 'Abraza el viento',
     whirl: 'Abraza el gran viento',

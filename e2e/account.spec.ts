@@ -622,23 +622,49 @@ test('a Spanish family without a network reads what is the matter, and nothing i
   expect(await game.do((g) => g.stores.session.getState().deleteAfter)).toBeNull();
 });
 
-test('what a screen reader says, in which order', async ({ game }) => {
+test('whoever only listens hears where they are, what it is about, and then what they can do', async ({ game }) => {
   await game.open();
-  const heard = async (name: string) => console.log(name, await at(game, 'account').ariaSnapshot());
-  await openAccount(game);
-  await heard('choose');
-  await touch(game, 'account-make');
-  await heard('why');
+  await openAccount(game, 'register');
   await touch(game, 'account-next');
-  await heard('year');
-  await game.do((g) => g.nav.back());
-  await game.do((g) => g.nav.back());
-  const { password } = await signUp(game);
-  expect(password).toBeTruthy();
+  await expect(at(game, 'account')).toMatchAriaSnapshot(`
+    - button "Back"
+    - heading "A new account"
+    - img "Page 2 of 4"
+    - heading "When were you born?"
+    - text: We look at it once and do not store it.
+    - textbox "Year of birth"
+    - button "Next"
+  `);
+  await signUp(game);
   await expect(at(game, 'account-delete')).toBeVisible();
-  await heard('manage');
+  // the name of a person is said once, although it also belongs to the picture beside it
+  await expect(at(game, 'account')).toMatchAriaSnapshot(`
+    - button "Back"
+    - heading "Account"
+    - heading "Family"
+    - button /Name of the family/
+    - text: /Your address .+@family.test/
+    - heading "Phones"
+    - text: /^\\w+ \\w+ Phone, last used on \\w+ \\d+ This phone$/
+    - heading "What we have"
+    - button /^Export. Everything/
+    - button "Privacy notice"
+    - button "Terms of use"
+    - heading "Leave"
+    - button /^Sign out on this phone/
+    - button /^Delete. Your account/
+  `);
   await touch(game, 'account-delete');
-  await heard('leave');
+  await expect(at(game, 'account')).toMatchAriaSnapshot(`
+    - button "Back"
+    - heading "Delete the account"
+    - heading "What goes away"
+    - heading "When"
+    - heading "What stays"
+    - textbox "Your password"
+    - button "Show the password"
+    - button "Delete"
+  `);
 });
 
 test('large letters, big buttons and calm pictures fit on the smallest phone as well', async ({ game }) => {

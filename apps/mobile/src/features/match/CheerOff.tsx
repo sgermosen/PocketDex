@@ -18,7 +18,7 @@ import { Duo } from './Duo.tsx';
 import type { Outcome } from './EndCard.tsx';
 import { EndCard } from './EndCard.tsx';
 import { measuresOf } from './measures.ts';
-import { heartsNow, outcomeOf } from './outcome.ts';
+import { heartsNow, outcomeOf, spoken } from './outcome.ts';
 import { belowOf, PlayTable, plateOf } from './PlayTable.tsx';
 import type { Friend } from './people.ts';
 import { friendsOf, guestOnStage, onStage } from './people.ts';
@@ -161,7 +161,14 @@ export function CheerOff({ realm, def, match }: { realm: RealmDef; def: StageDef
   const below = belowOf(insets.bottom) + row + plateOf(low) + SPACE.small;
   const covers = playing ? { top, bottom: below } : ended ? { top: insets.top, bottom: end } : {};
   useNotesBelow(playing ? Math.max(0, top - insets.top) : null);
-  const team = solo ? round.team : [];
+  // with the names of today: somebody may change the language in the middle of it
+  const team = solo
+    ? friendsOf(
+        round.team.map(({ uid }) => uid),
+        useGame.getState().player,
+        content,
+      )
+    : [];
   const scene = ((): StageScene | null => {
     const preview = friendsOf(chosen, useGame.getState().player, content);
     const own = (solo ? team : preview).map(onStage);
@@ -216,7 +223,14 @@ export function CheerOff({ realm, def, match }: { realm: RealmDef; def: StageDef
             style={styles.card}
             onLayout={({ nativeEvent }) => setEnd(nativeEvent.layout.height + insets.bottom + SPACE.normal)}
           >
-            <EndCard outcome={outcome} content={content} met={met} low={low} onGoOn={nav.back} onAgain={again} />
+            <EndCard
+              outcome={spoken(outcome, useGame.getState().player, content)}
+              content={content}
+              met={met}
+              low={low}
+              onGoOn={nav.back}
+              onAgain={again}
+            />
           </View>
         </ScrollView>
       ) : (

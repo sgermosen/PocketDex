@@ -97,7 +97,7 @@ function Note({ note, others }: { note: WaitingToast; others: number }) {
             )}
           </View>
           <Ink value={colours.ink}>
-            <Words kind="strong" lines={3} style={styles.text}>
+            <Words kind="strong" lines={4} style={styles.text}>
               {note.text}
             </Words>
           </Ink>

@@ -167,18 +167,20 @@ function Chairs({
   const t = useText();
   return (
     <Card style={styles.table}>
-      <Words kind="heading" align="center">
-        {t('match.team.ask')}
-      </Words>
+      {advice ? (
+        <Speaker who="wick" face="happy" text={advice} size={52} />
+      ) : (
+        <Words kind="heading" align="center">
+          {t('match.team.ask')}
+        </Words>
+      )}
       <View style={styles.chairs}>
         {CHAIRS.map((chair) => {
           const friend = friends.find(({ uid }) => uid === chosen[chair]);
           return <Chair key={chair} friend={friend} onPress={onToggle} />;
         })}
       </View>
-      {advice ? (
-        <Speaker who="wick" face="happy" text={advice} size={56} />
-      ) : (
+      {advice ? null : (
         <Button
           label={t('match.team.advice')}
           icon="wick"

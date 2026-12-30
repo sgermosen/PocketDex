@@ -106,9 +106,18 @@ index 4abe664afef67ef1bc5dcf172c82d507e63a4769..edeef522cc069d9f8ecb0de8a1b96832
        return prices;
      },
 diff --git a/apps/mobile/src/state/index.ts b/apps/mobile/src/state/index.ts
-index c4c6759ccfaa4e5e070de5ef3888afd95b6683d0..25aa38f6033e08d245141d41c722fec45125e3aa 100644
+index c4c6759ccfaa4e5e070de5ef3888afd95b6683d0..7fc7ad81c095ff9574c5a7551eeb92e240c89f8e 100644
 --- a/apps/mobile/src/state/index.ts
 +++ b/apps/mobile/src/state/index.ts
+@@ -9,7 +9,7 @@ import { useStore } from 'zustand';
+ import type { StoreApi } from 'zustand/vanilla';
+ import { HARNESS } from '../config.ts';
+ import { backstage, services } from '../services/index.ts';
+-import { speak } from '../services/language.ts';
++import { speak, texts } from '../services/language.ts';
+ import { learnWords } from '../services/net/our-words.ts';
+ import { toBase64Url } from '../services/shared/base64.ts';
+ import { createDeviceStore } from './device.ts';
 @@ -102,6 +102,7 @@ export const payments = createPayments({
    net,
    store: () => services.store,
@@ -243,3 +252,31 @@ index 18769659bbb603062e2b19a1af3730b5f1e7e953..294c7c814781d36e750610f8f2cd4c0e
        if (outcome.status !== 'paid') return outcome;
        const result = await deliver(order.orderId, outcome.paid);
        if (result.status === 'checking') later.within(AGAIN_MS / 6);
+diff --git a/apps/mobile/src/state/use-about.ts b/apps/mobile/src/state/use-about.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..66e01a5c680780a570972e6b3259f2c2b4f34cae
+--- /dev/null
++++ b/apps/mobile/src/state/use-about.ts
+@@ -0,0 +1,22 @@
++/** The limit of the month and its sum in the money of this app store. For grown-ups only, and always with the word "about". */
++import { useEffect, useState } from 'react';
++import { payments, useDevice } from './index.ts';
++
++/** One text for each amount in our cents. null = the store does not say it, or not yet: then say it in US dollars. */
++export function useAbout(...cents: number[]): readonly string[] | null {
++  const language = useDevice((d) => d.locale);
++  const wanted = `${language} ${cents.join(' ')}`;
++  const [known, setKnown] = useState<{ wanted: string; texts: readonly (string | null)[] } | null>(null);
++  useEffect(() => {
++    let asking = true;
++    const amounts = wanted.split(' ').slice(1).map(Number);
++    void Promise.all(amounts.map((one) => payments.about(one))).then((texts) => {
++      if (asking) setKnown({ wanted, texts });
++    });
++    return () => {
++      asking = false;
++    };
++  }, [wanted]);
++  const texts = known?.wanted === wanted ? known.texts.filter((one) => one !== null) : [];
++  return texts.length === cents.length ? texts : null;
++}

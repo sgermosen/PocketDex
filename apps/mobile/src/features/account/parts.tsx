@@ -114,7 +114,7 @@ function Steps({ have, need }: { have: number; need: number }) {
     <View
       style={styles.steps}
       accessible
-      accessibilityRole="text"
+      accessibilityRole="image"
       accessibilityLabel={t('account.register.step', { have, need })}
     >
       {Array.from({ length: need }, (_, i) => (
