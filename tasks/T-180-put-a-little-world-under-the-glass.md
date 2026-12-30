@@ -6,7 +6,7 @@ tier: opus
 size: M
 area: app
 status: taken
-since: 2026-12-30 03:34
+since: 2026-12-30 11:10
 by: 2026-12-29-a
 needs: [T-029]
 files: [apps/mobile/src/stage/globe/Miniature.tsx (new), apps/mobile/src/stage/globe/miniature.ts (new), apps/mobile/src/stage/globe/SmallLife.tsx (new), apps/mobile/src/stage/globe/Shaken.tsx (new), apps/mobile/src/stage/globe/lamp-light.ts (new), apps/mobile/src/stage/globe/RoomLights.tsx (new), apps/mobile/src/stage/globe/AtHome.tsx (new), apps/mobile/src/stage/globe/small-moves.ts (new), apps/mobile/src/stage/globe/flight.ts (new), apps/mobile/src/stage/globe/rising.ts (new), apps/mobile/src/stage/globe/use-globe-view.ts (new), apps/mobile/src/stage/globe/use-unit.ts (new), apps/mobile/src/stage/clay/little-world.ts (new), apps/mobile/src/stage/clay/outside.ts, apps/mobile/src/stage/OnStage.tsx, packages/globe/src/models/island.ts, packages/globe/test/models.test.ts, packages/globe/test/surface.ts, apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/globe/Landmarks.tsx, apps/mobile/src/stage/globe/view.ts, apps/mobile/src/stage/place.ts, apps/mobile/src/stage/actors/Figure.tsx, apps/mobile/src/stage/globe/Wild.tsx, apps/mobile/src/stage/look/shaders.ts, apps/mobile/test/stage/miniature.test.ts (new), apps/mobile/test/stage/miniature-flight.test.ts (new), apps/mobile/test/stage/miniature-life.test.ts (new), apps/mobile/test/stage/miniature-view.test.ts (new), e2e/stage.spec.ts, e2e/on-stage.spec.ts, docs/guides/ADD_A_GLOBE.md]
