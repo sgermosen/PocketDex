@@ -25,3 +25,4 @@ test('try grandmother', async ({ game }) => {
   await game.do((g) => g.stage(undefined, true));
   await game.picture('try-grandmother-me', { also: ['phone'], languages: ['en'] });
 });
+// look 1

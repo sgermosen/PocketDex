@@ -24,7 +24,7 @@ export function sorted(player: Home, content: GameContent, by: Order, locale: st
     b.creature.metAt - a.creature.metAt || (a.creature.uid < b.creature.uid ? -1 : 1);
   if (by === 'newest') return all.sort(newest);
   if (by === 'name') {
-    // one for all of them: on a phone, localeCompare builds a new one for every pair
+    // one for all of them: localeCompare may build a new one for every pair, and families have hundreds of friends
     const { compare } = new Intl.Collator(locale);
     return all.sort((a, b) => compare(a.name, b.name) || newest(a, b));
   }
