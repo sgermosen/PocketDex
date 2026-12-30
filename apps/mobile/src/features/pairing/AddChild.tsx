@@ -44,7 +44,6 @@ export function AddChild({ onAdded, onLeave }: AddChildProps) {
       <Leaf
         title={t('pairing.who.add')}
         back={() => onLeave('back')}
-        middle
         heading={t('pairing.child.age')}
         text={t('pairing.child.ageText')}
         testID="pairing-age"
@@ -109,7 +108,6 @@ function NameAndFace({ name, avatar, onOtherName, onOtherFace, onBack, onNext }:
     <Leaf
       title={t('pairing.who.add')}
       back={onBack}
-      middle
       heading={t('pairing.child.name')}
       text={t('pairing.child.nameText')}
       footer={

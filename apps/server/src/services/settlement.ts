@@ -120,7 +120,7 @@ export class Settlement {
     return { player, order: order! };
   }
 
-  /** Until the store has heard of the delivery. Never again for somebody who has left: it names their account there. */
+  /** A receipt names an account at the store. A late message must not bring it back for somebody who has left. */
   private async keepReceipt(t: Tx, orderId: string, receipt: StoreReceipt): Promise<void> {
     await t.query('UPDATE orders SET receipt_enc = $2 WHERE id = $1 AND ordered_by IS NOT NULL', [
       orderId,
@@ -227,27 +227,27 @@ export class Settlement {
       }
     }
     const done = `${expired.count} expired, ${delivered} of ${waiting.length} delivered later, ${reported} of ${open.length} reported to the store`;
-    if (broken) throw new Error(`${broken} paid orders could not be delivered, the log names them. ${done}`);
+    if (broken) throw new Error(`Paid but not delivered: ${broken}, the log names them. ${done}`);
     return done;
   }
 
-  /** Twice a day: refunds whose notification was lost. A store that is silent does not hide those of the other one. */
+  /** Twice a day: refunds whose notification was lost. A store that is silent must not hide those of the other one. */
   async findRefunds(): Promise<string> {
     const { clock, log } = this.base;
     let found = 0;
-    const silent: StoreProvider[] = [];
+    const missing: StoreProvider[] = [];
     for (const [provider, store] of this.stores) {
       try {
         const list = (await store.refundsSince?.(clock.now() - 3 * DAY - HOUR)) ?? [];
         for (const notice of list) await this.notice(provider, notice);
         found += list.length;
       } catch (error) {
-        silent.push(provider);
-        log.error({ err: error, provider }, 'the refunds of a store could not be looked up');
+        missing.push(provider);
+        log.error({ err: error, provider }, 'the refunds of a store were not looked through to the end');
       }
     }
     const done = `${found} refunds in the last days`;
-    if (silent.length) throw new Error(`No answer about refunds from ${silent.join(', ')}. ${done}`);
+    if (missing.length) throw new Error(`Refunds not looked through: ${missing.join(', ')}, the log says why. ${done}`);
     return done;
   }
 

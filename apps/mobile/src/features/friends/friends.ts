@@ -2,8 +2,10 @@
 import type { FriendInfo } from '@game/core';
 import { BALANCE } from '@game/core';
 import type { Translator } from '@game/i18n';
+import type { LegalBlock, LegalDocument } from '../../contracts/legal.ts';
 import { NetError } from '../../contracts/services.ts';
 import { codeFromLink, familyCode } from '../../nav/invite.ts';
+import { plain } from '../../ui/text/legal.ts';
 import { problemText } from '../../ui/text/problem.ts';
 
 export interface Table {
@@ -76,6 +78,16 @@ export function outcomeOf(answer: FriendInfo, before: readonly FriendInfo[]): Ou
 /** Nobody has answered, so the same question may be asked once more. A no stays a no. */
 export const mayTryAgain = (error: unknown): boolean =>
   error instanceof NetError && (error.code === 'offline' || error.code === 'timeout' || error.status >= 500);
+
+/** A text of docs/legal for people who read it together: the rules come first, and the line with the day of the text last. */
+export function forReading({ blocks, version }: LegalDocument): { title: string; blocks: readonly LegalBlock[] } {
+  const [title, ...text] = blocks;
+  const isDay = (block: LegalBlock): boolean => block.kind === 'text' && plain(block.words).includes(version);
+  return {
+    title: title && 'words' in title ? plain(title.words) : '',
+    blocks: [...text.filter((block) => !isDay(block)), ...text.filter(isDay)],
+  };
+}
 
 const { friendsMax, friendRequestsOpen } = BALANCE.limits;
 /** Some codes of the server mean something else here than on other pages. */

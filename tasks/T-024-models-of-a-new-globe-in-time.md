@@ -78,6 +78,10 @@ their stories in their own scenery. The egg turns into the figure as soon as its
 
 **Next step:** `npx vitest run --project mobile packs && npx vitest run --project server public`, `npm run check`, then `done`.
 
+**Seen from outside** (30 December, 04:12, by the second pair of eyes of T-064)
+- `hear()` in `apps/mobile/src/state/start.ts`: the topic `state` only sends what waits. But the server says `state` whenever the live line has opened again, so everything that was said on `family` and `approval` while it was closed is lost: a child who joined, a yes of a grown-up. The lists of T-064 load on `state` since
+  today; the session should do the same (`refresh()` and `refreshApprovals()`, quietly). Test: `test/state/start.test.ts` or where `hear` is tested, one case for each of the two.
+
 **Decisions**
 - *The keeper is asked with the heart-beat of the app (every 30 seconds in front) instead of watching the player* (step 6 said: when `realms`, `creatures` or the day are another object). With nothing to do it only compares a few names, so it is cheap, no change
   can be forgotten, and an attempt that broke off in the middle of a walk goes on by itself. With events only, the return of the network within the minute after an error would have been ignored, and nobody would have asked again.

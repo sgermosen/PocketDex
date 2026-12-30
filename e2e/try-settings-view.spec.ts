@@ -8,7 +8,7 @@ import type { Game, Size } from './support/game.ts';
 import { SIZES, test } from './support/game.ts';
 import { root } from './support/ports.mjs';
 
-const folder = join(root, '.shots', 'zz-settings-look');
+const folder = join(root, '.shots', 'zz-settings-view');
 const wrong: string[] = [];
 
 async function shoot(game: Game, name: string, sizes: Size[] = ['phone', 'small', 'tablet'], tongues: Array<'en' | 'es'> = ['en', 'es']) {
@@ -27,12 +27,13 @@ async function shoot(game: Game, name: string, sizes: Size[] = ['phone', 'small'
 const scroll = (game: Game, id: string, y: number) =>
   game.page.getByTestId(id).evaluate((list, to) => list.scrollTo({ top: to }), y);
 
+test.use({ actionTimeout: 9_000 });
 test.afterEach(() => {
   for (const one of wrong.splice(0)) console.log(`? ${one}`);
 });
 
 test('settings', async ({ game }) => {
-  test.setTimeout(170_000);
+  test.setTimeout(80_000);
   await game.open({ age: 'kid' });
   await game.do((g) => g.nav.push('settings'));
   await game.at('settings');
@@ -48,11 +49,11 @@ test('settings', async ({ game }) => {
 });
 
 test('settings with everything on', async ({ game }) => {
-  test.setTimeout(170_000);
+  test.setTimeout(80_000);
   await game.page.emulateMedia({ reducedMotion: 'reduce' });
   await game.open({ age: 'little' });
   await game.do(async (g) => {
-    g.room({ support: 'full' });
+    g.room({ support: 'full', phone: 'ios' });
     g.run({ type: 'profile.update', patch: { helper: 'little' } });
     g.stores.device.getState().change({ bigButtons: true, leftHanded: true, readAloud: true, music: 0, sounds: 1 });
     await g.services.local.set('stumbles', [
@@ -82,7 +83,7 @@ test('settings with everything on', async ({ game }) => {
 });
 
 test('help', async ({ game }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(60_000);
   await game.open({ age: 'kid' });
   await game.do((g) => g.nav.push('settings'));
   await game.page.getByTestId('to-help').click();
@@ -93,9 +94,18 @@ test('help', async ({ game }) => {
 });
 
 test('what we know about you', async ({ game }) => {
-  test.setTimeout(170_000);
+  test.setTimeout(80_000);
   await game.open({ age: 'little' });
-  await game.do((g) => g.nav.push('legal', { text: 'privacy-for-children' }));
+  for (const text of ['terms-of-use', 'privacy-notice', 'community-rules', 'privacy-for-children'] as const) {
+    const ms = await game.page.evaluate(async (id) => {
+      const start = performance.now();
+      globalThis.__game!.nav.push('legal', { text: id });
+      while (!document.querySelector(`[data-testid=text-${id}]`)) await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+      return performance.now() - start;
+    }, text);
+    console.log(`? ${text} opens in ${Math.round(ms)} ms`);
+  }
   await game.at('legal');
   await shoot(game, 'child-1');
   for (let i = 2; i <= 8; i++) {
@@ -107,7 +117,7 @@ test('what we know about you', async ({ game }) => {
 });
 
 test('the texts', async ({ game }) => {
-  test.setTimeout(170_000);
+  test.setTimeout(80_000);
   await game.open({ age: 'adult' });
   for (const text of ['community-rules', 'before-the-first-walk', 'privacy-notice', 'terms-of-use', 'parental-consent'] as const) {
     await game.do((g, id) => g.nav.push('legal', { text: id }), text);
@@ -127,7 +137,7 @@ test('the texts', async ({ game }) => {
 });
 
 test('credits', async ({ game }) => {
-  test.setTimeout(170_000);
+  test.setTimeout(80_000);
   await game.open({ age: 'adult' });
   await game.do((g) => g.nav.push('credits'));
   await shoot(game, 'credits');
@@ -144,7 +154,7 @@ test('credits', async ({ game }) => {
 });
 
 test('the phone of a child', async ({ game: mum, anotherPhone }) => {
-  test.setTimeout(170_000);
+  test.setTimeout(80_000);
   await mum.open({ age: 'adult' });
   await signUp(mum);
   const kid = await anotherPhone({ age: 'kid' });

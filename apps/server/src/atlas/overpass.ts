@@ -4,6 +4,7 @@
  * https://wiki.openstreetmap.org/wiki/Overpass_API  https://dev.overpass-api.de/overpass-doc/en/preface/commons.html
  */
 import { setTimeout as sleep } from 'node:timers/promises';
+import { PlainError } from '../lib/plain-error.ts';
 import type { OsmElement } from './osm/types.ts';
 import type { Report } from './problems.ts';
 import { AtlasUnavailable } from './problems.ts';
@@ -13,6 +14,8 @@ export interface OverpassOptions {
   url: string;
   /** Names the operator of this game server and how to reach them. Never a browser, never changed to avoid a limit. */
   userAgent: string;
+  /** Rest after each question. None at all when this server works for nobody else. */
+  pauseMs?: number | undefined;
 }
 
 /** Replaced in tests. */
@@ -43,9 +46,10 @@ export class OverpassClient {
   private refused = false;
 
   constructor(options: OverpassOptions, tools: OverpassTools = {}) {
-    if (!/^https?:\/\//.test(options.url)) throw new Error('The address of the Overpass server is not a web address');
+    if (!/^https?:\/\//.test(options.url))
+      throw new PlainError('The address of the Overpass server is not a web address (ATLAS_OVERPASS_URL)');
     if (options.userAgent.trim().length < 5)
-      throw new Error('Overpass servers need to know who is asking (ATLAS_USER_AGENT)');
+      throw new PlainError('Overpass servers need to know who is asking (ATLAS_USER_AGENT)');
     this.options = options;
     this.tools = {
       fetch: tools.fetch ?? ((url, init) => fetch(url, init)),
@@ -77,7 +81,7 @@ export class OverpassClient {
       await this.rest();
       if (this.refused) throw this.silence();
       const answer = await this.send(query).finally(() => {
-        this.restUntil = this.tools.now() + PAUSE_MS;
+        this.restUntil = this.tools.now() + (this.options.pauseMs ?? PAUSE_MS);
       });
       if ('elements' in answer) return answer.elements;
       if (REFUSED.includes(answer.status)) {

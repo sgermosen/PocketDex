@@ -1,6 +1,7 @@
 /** Google's servers, as far as the adapters need them: exchange of signed statements for access tokens, and answers. */
 import type { KeyPairKeyObjectResult } from 'node:crypto';
-import { generateKeyPairSync, sign, verify } from 'node:crypto';
+import { generateKeyPairSync, randomUUID, sign, verify } from 'node:crypto';
+import type { CreateOrderResponse } from '@game/core';
 import type { Fetch, ServiceAccount } from '../../src/integrity/google-api.ts';
 
 const newPair = (): KeyPairKeyObjectResult => generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -17,6 +18,38 @@ export const PUSH = {
   serviceAccount: 'push@mirabrilla-test.iam.gserviceaccount.com',
 };
 
+type PaidOrder = Pick<CreateOrderResponse, 'orderId' | 'productId'>;
+/** A purchase as Google Play shows it: paid, and nobody has told Google yet that it was delivered. */
+export const playPurchase = ({ orderId, productId }: PaidOrder, number = 'GPA.3345-1234-5678-90123') => ({
+  kind: 'androidpublisher#productPurchaseV2',
+  orderId: number,
+  obfuscatedExternalAccountId: orderId,
+  regionCode: 'ES',
+  purchaseCompletionTime: '2026-12-24T11:58:00.123Z',
+  acknowledgementState: 'ACKNOWLEDGEMENT_STATE_PENDING',
+  purchaseStateContext: { purchaseState: 'PURCHASED' },
+  productLineItem: [
+    {
+      productId,
+      productOfferDetails: {
+        quantity: 1,
+        refundableQuantity: 1,
+        consumptionState: 'CONSUMPTION_STATE_YET_TO_BE_CONSUMED',
+      },
+    },
+  ],
+});
+export type PlayPurchase = ReturnType<typeof playPurchase>;
+
+/** Body of a push message with this news about our app. */
+export const pushMessage = (packageName: string, news: object) => ({
+  message: {
+    data: Buffer.from(JSON.stringify({ version: '1.0', packageName, ...news })).toString('base64'),
+    messageId: '1',
+  },
+  subscription: 'projects/p/subscriptions/s',
+});
+
 type Answer = Response | Promise<Response>;
 export interface Call {
   method: string;
@@ -29,7 +62,9 @@ export class FakeGoogle {
   /** Statements that were exchanged for a token. */
   readonly statements: Array<Record<string, unknown>> = [];
   readonly calls: Call[] = [];
-  answer: (call: Call) => Answer = () => Response.json({ error: { message: 'not found' } }, { status: 404 });
+  /** What was paid in Google Play, by purchase token. */
+  readonly purchases = new Map<string, PlayPurchase>();
+  answer: (call: Call) => Answer = (call) => this.play(call);
   /** Tokens that Google no longer accepts. */
   readonly withdrawn = new Set<string>();
   tokenAnswer: (() => Answer) | undefined;
@@ -50,6 +85,32 @@ export class FakeGoogle {
     this.calls.push(call);
     return this.answer(call);
   };
+
+  /** Somebody pays. Returns the purchase token, which the phone gets and Google's message names. */
+  pay(order: PaidOrder): string {
+    const purchaseToken = `purchase-${randomUUID()}`;
+    this.purchases.set(purchaseToken, playPurchase(order, `GPA.${randomUUID()}`));
+    return purchaseToken;
+  }
+
+  isConsumed(purchaseToken: string): boolean {
+    const [item] = this.purchases.get(purchaseToken)!.productLineItem;
+    return item?.productOfferDetails.consumptionState === 'CONSUMPTION_STATE_CONSUMED';
+  }
+
+  /** Google Play. A purchase can be finished once: whoever comes second is refused, as if something were wrong with it. */
+  play({ method, url }: Call): Response {
+    const [, token = '', action] = /\/tokens\/([^:]+)(?::(\w+))?$/.exec(url) ?? [];
+    const purchase = this.purchases.get(decodeURIComponent(token));
+    if (!purchase) return Response.json({ error: { message: 'not found' } }, { status: 404 });
+    if (method === 'GET') return Response.json(purchase);
+    if (purchase.acknowledgementState !== 'ACKNOWLEDGEMENT_STATE_PENDING')
+      return Response.json({ error: { message: 'The product purchase is not owned by the user.' } }, { status: 400 });
+    purchase.acknowledgementState = 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED';
+    if (action === 'consume')
+      purchase.productLineItem[0]!.productOfferDetails.consumptionState = 'CONSUMPTION_STATE_CONSUMED';
+    return Response.json({});
+  }
 
   private publishedKeys(): Answer {
     this.keysLoaded++;

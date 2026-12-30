@@ -14,10 +14,7 @@ interface Ring {
   /** In degrees: x is the longitude, y the latitude. */
   points: Vec2[];
 }
-export interface Outline {
-  name: string;
-  rings: readonly Ring[];
-}
+export type Outline = readonly Ring[];
 
 export function readOutline(text: string): Outline {
   const lines = text
@@ -27,9 +24,10 @@ export function readOutline(text: string): Outline {
   const broken = (number: number, why: string) => new PlainError(`Line ${number} of the outline: ${why}`);
   const rings: Ring[] = [];
   let ring: Ring | null = null;
+  // the first line is a name, often just "none"
   for (const { words, number } of lines.slice(1)) {
     if (words === 'END') {
-      if (!ring) return { name: lines[0]!.words, rings };
+      if (!ring) return rings;
       if (ring.points.length < 3) throw broken(number, 'a ring has at least three points');
       rings.push(ring);
       ring = null;
@@ -56,15 +54,15 @@ export interface Squares {
 const TOLERANCE = 1e-6;
 const AROUND = [-1, 0, 1].flatMap((dx) => [-1, 0, 1].map((dy) => [dx, dy] as const));
 
-export function squaresOf({ rings }: Outline): Squares {
+export function squaresOf(outline: Outline): Squares {
   const inside: Tile[] = [];
   const cut: Tile[] = [];
-  const { bottom, top } = boxOf(rings.flatMap(({ points }) => points));
+  const { bottom, top } = boxOf(outline.flatMap(({ points }) => points));
   for (let y = 0; y < TILES; y++) {
     const [south, , north] = boundsOf(tileAt(0, y), MARGIN_M);
     if (north < bottom || south > top) continue;
     // a whole row first, and only then its squares: a country has thousands of points and thousands of squares
-    const row = rings
+    const row = outline
       .map(({ hole, points }) => ({
         sign: hole ? -1 : 1,
         points: clipRing(points, { left: -180, bottom: south, right: 180, top: north }),

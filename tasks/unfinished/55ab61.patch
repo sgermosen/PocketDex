@@ -1,0 +1,459 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
+
+diff --git a/apps/mobile/src/features/pairing/CodePage.tsx b/apps/mobile/src/features/pairing/CodePage.tsx
+index 9758cc958ffa27f8751e62bd695383a95d170a1c..4553eba68f9c19855849ed30887e6a8d6d22ac64 100644
+--- a/apps/mobile/src/features/pairing/CodePage.tsx
++++ b/apps/mobile/src/features/pairing/CodePage.tsx
+@@ -29,7 +29,7 @@ import {
+ import type { Arrival } from './arrival.ts';
+ import { watchFor } from './arrival.ts';
+ import type { Guest } from './pairing.ts';
+-import { Leaf, Letters, Note, useRoomFor, wayToPhones } from './parts.tsx';
++import { Leaf, Letters, Note, useRoomFor, useTile, wayToPhones } from './parts.tsx';
+ 
+ /** Without the live line somebody is noticed this late at most. */
+ const LOOK_MS = 5_000;
+@@ -50,7 +50,9 @@ export interface CodePageProps {
+ export function CodePage({ guest, back }: CodePageProps) {
+   const t = useText();
+   const { now, again } = useCode(guest);
++  const { high } = useRoomFor();
+   const name = guest === 'grownUp' ? null : t.nickname(guest.nickname);
++  const failed = now.at === 'problem';
+   useAwake(now.at === 'code');
+ 
+   if (now.at === 'here') return <Here who={now.who} back={back} />;
+@@ -58,10 +60,12 @@ export function CodePage({ guest, back }: CodePageProps) {
+     <Leaf
+       title={t('pairing.title')}
+       back={back}
++      icon={failed ? 'postman' : undefined}
++      top={!failed && !high}
+       heading={name ? t('pairing.code.child', { name }) : t('pairing.code.grownUp')}
+       testID="pairing-code"
+     >
+-      {now.at === 'problem' ? (
++      {failed ? (
+         <>
+           <Note icon="sign-info" text={problemText(t, now.error)} important />
+           <Button label={t('common.button.tryAgain')} icon="sign-again" onPress={again} testID="pairing-again" />
+@@ -71,7 +75,7 @@ export function CodePage({ guest, back }: CodePageProps) {
+       ) : (
+         <Shown {...(now.at === 'code' ? now : {})} />
+       )}
+-      {now.at === 'problem' ? null : <OnTheOtherPhone />}
++      {failed ? null : <OnTheOtherPhone />}
+     </Leaf>
+   );
+ }
+@@ -142,21 +146,22 @@ function useCode(guest: Guest): { now: Now; again(): void } {
+   return { now, again: () => setNow({ at: 'making' }) };
+ }
+ 
++/** The patch around the picture: air, and a sewn edge. */
++const AROUND = 2 * (SPACE.medium + 2.5);
+ /** The picture is as large as it can be without pushing the letters off the screen. */
+ function usePictureSize(): number {
+   const { width, height, high } = useRoomFor();
+-  // the patch around it: air, and a sewn edge
+-  const around = 2 * (SPACE.medium + 2.5);
+-  return Math.floor(Math.min(high ? 340 : 240, width - around, height * 0.36));
++  return Math.floor(Math.min(high ? 340 : 240, width - AROUND, height * 0.36));
+ }
+ 
+ /** Without a code: the place where it will be, so that nothing jumps when it comes. */
+ function Shown({ code, expiresAt }: { code?: string; expiresAt?: number }) {
+   const t = useText();
+   const size = usePictureSize();
++  const tile = useTile();
+   if (!code || expiresAt === undefined)
+     return (
+-      <View style={[styles.place, { minHeight: size + PATCH }]}>
++      <View style={[styles.place, { height: size + AROUND + tile.height + LINE + 2 * SPACE.medium }]}>
+         <Loading />
+       </View>
+     );
+@@ -170,7 +175,8 @@ function Shown({ code, expiresAt }: { code?: string; expiresAt?: number }) {
+     </View>
+   );
+ }
+-const PATCH = 2 * (SPACE.medium + 2.5);
++/** The time below the letters. */
++const LINE = 24;
+ 
+ /** Nobody was too slow. The picture has gone to sleep, and one touch wakes up another one. */
+ function Asleep({ onAgain }: { onAgain(): void }) {
+@@ -178,7 +184,7 @@ function Asleep({ onAgain }: { onAgain(): void }) {
+   const size = usePictureSize();
+   return (
+     <View style={styles.shown}>
+-      <View style={[styles.asleep, { width: size + PATCH, minHeight: size + PATCH }]} testID="pairing-over">
++      <View style={[styles.asleep, { width: size + AROUND, minHeight: size + AROUND }]} testID="pairing-over">
+         <Icon name="lantern-asleep" size={Math.round(size * 0.4)} />
+         <Words kind="heading" align="center" accessibilityLiveRegion="polite">
+           {t('pairing.code.over')}
+@@ -247,7 +253,6 @@ function Here({ who, back }: { who: MemberInfo; back: (() => void) | null }) {
+     <Leaf
+       title={t('pairing.title')}
+       back={back}
+-      middle
+       picture={
+         <View ref={place} collapsable={false} style={styles.who}>
+           <Animated.View style={jump}>
+diff --git a/apps/mobile/src/features/pairing/Consent.tsx b/apps/mobile/src/features/pairing/Consent.tsx
+index 942ef4a78929e765a202d6fad662b41be539a2f7..1d1f7a9810a98ae2421a3c51835d6ee38136b5d0 100644
+--- a/apps/mobile/src/features/pairing/Consent.tsx
++++ b/apps/mobile/src/features/pairing/Consent.tsx
+@@ -21,7 +21,7 @@ import {
+   useTheme,
+   Words,
+ } from '../../ui/index.ts';
+-import { Leaf, Note, useRoomFor } from './parts.tsx';
++import { Leaf, Note, useRoomFor, wait } from './parts.tsx';
+ 
+ export interface ConsentProps {
+   child: Pick<CreateKidRequest, 'nickname' | 'ageBand' | 'avatar'>;
+@@ -71,11 +71,15 @@ export function Consent({ child, add, back, onAdded, onNotNow }: ConsentProps) {
+   return (
+     <Leaf
+       title={t('pairing.who.add')}
+-      back={busy ? null : back}
++      back={busy ? wait : back}
+       picture={
+         <View style={styles.child}>
+           <KeeperMedallion avatar={child.avatar} size={low ? 72 : 96} label={name} />
+-          {draft ? <Tag label={t('pairing.child.draft')} icon="sign-edit" /> : null}
++          {draft ? (
++            <View>
++              <Tag label={t('settings.legal.draft')} icon="sign-edit" />
++            </View>
++          ) : null}
+         </View>
+       }
+       testID="pairing-consent"
+diff --git a/apps/mobile/src/features/pairing/JoinFamilyScreen.tsx b/apps/mobile/src/features/pairing/JoinFamilyScreen.tsx
+index 9912c43fc544d30fb6c58600b91ce1e203761d8c..35dca79770d2a7329c66a2a8bb25347a159306bf 100644
+--- a/apps/mobile/src/features/pairing/JoinFamilyScreen.tsx
++++ b/apps/mobile/src/features/pairing/JoinFamilyScreen.tsx
+@@ -9,7 +9,7 @@ import type { Joining } from './joining.tsx';
+ import { useJoining } from './joining.tsx';
+ import type { Answer, Face } from './pairing.ts';
+ import { hasFound, joinStep } from './pairing.ts';
+-import { FigureCard, Leaf, Letters, Note, useRoomFor } from './parts.tsx';
++import { FigureCard, Leaf, Letters, Note, useRoomFor, wait } from './parts.tsx';
+ import { ReadCode } from './ReadCode.tsx';
+ 
+ /** The phone that comes to the table. A code does not say for whom it is, so the first question saves one of the few tries. */
+@@ -50,8 +50,7 @@ export function JoinFamilyScreen({ params }: { params: Screens['joinFamily'] })
+         />
+       </ReadCode>
+     );
+-  if (!code)
+-    return <ReadCode back={back} onCode={setCode} {...(status === 'guest' ? {} : { text: t('pairing.join.again') })} />;
++  if (!code) return <ReadCode back={back} onCode={setCode} again={status !== 'guest'} />;
+   return (
+     <IsItRight
+       code={code}
+@@ -68,7 +67,7 @@ export function JoinFamilyScreen({ params }: { params: Screens['joinFamily'] })
+ function WhoPlaysHere({ onAnswer }: { onAnswer(who: Answer): void }) {
+   const t = useText();
+   return (
+-    <Leaf title={t('pairing.join.title')} back={null} middle heading={t('pairing.join.who')} testID="pairing-join">
++    <Leaf title={t('pairing.join.title')} back={null} heading={t('pairing.join.who')} testID="pairing-join">
+       <FigureCard
+         looks={[FIGURES.kid.look, FIGURES.little.look]}
+         colour={FIGURES.little.colour}
+@@ -107,10 +106,9 @@ function IsItRight({ code, now, onJoin, onOther }: IsItRightProps) {
+   return (
+     <Leaf
+       title={t('pairing.join.title')}
+-      back={busy ? null : onOther}
++      back={busy ? wait : onOther}
+       icon="phone-pair"
+-      middle
+-      heading={t('pairing.join.check')}
++      heading={t(wrong ? 'pairing.join.wrong' : 'pairing.join.check')}
+       footer={
+         wrong ? (
+           <Button
+@@ -137,11 +135,11 @@ function IsItRight({ code, now, onJoin, onOther }: IsItRightProps) {
+     >
+       <Letters code={code} />
+       {error ? (
+-        <Note icon="sign-info" text={wrong ? t('pairing.join.wrong') : problemText(t, error)} important />
++        <Note icon="sign-info" text={wrong ? t('pairing.join.wrongText') : problemText(t, error)} important />
+       ) : found ? (
+         <Note icon="sign-heart" text={t('pairing.join.comes')} />
+       ) : guest ? null : (
+-        <Note icon="sign-heart" text={t('pairing.join.again')} />
++        <Note icon="sign-heart" text={t('pairing.join.stays')} />
+       )}
+       {wrong ? null : (
+         <Button
+@@ -190,7 +188,7 @@ function WhoAreYou({ mine, theirs, onChosen }: { mine: Face; theirs: Face; onCho
+     );
+   };
+   return (
+-    <Leaf title={t('pairing.join.title')} back={null} middle heading={t('pairing.join.face')} testID="pairing-faces">
++    <Leaf title={t('pairing.join.title')} back="none" heading={t('pairing.join.face')} testID="pairing-faces">
+       <View style={styles.faces}>
+         {card(mine, t('pairing.join.mine'), 'pairing-mine')}
+         {card(theirs, t('pairing.join.theirs'), 'pairing-theirs')}
+@@ -208,7 +206,6 @@ function AtTable() {
+       title={t('pairing.join.title')}
+       back={null}
+       icon="tab-family"
+-      middle
+       heading={family ? t('pairing.join.atTable', { family: family.name }) : t('pairing.join.atATable')}
+       text={t('pairing.join.atTableText')}
+       footer={
+diff --git a/apps/mobile/src/features/pairing/ReadCode.tsx b/apps/mobile/src/features/pairing/ReadCode.tsx
+index 9981faac01642581b9d314a838a8fab2e7bc5a57..22ea3364cbdcdf50c5b77a5fd513153da80e8d0a 100644
+--- a/apps/mobile/src/features/pairing/ReadCode.tsx
++++ b/apps/mobile/src/features/pairing/ReadCode.tsx
+@@ -4,11 +4,11 @@ import { codeFromLink, familyCode } from '../../nav/index.ts';
+ import { ScanWindow } from '../../services/scanner/index.ts';
+ import { feel, SPACE, TextField, useText } from '../../ui/index.ts';
+ import { strayLetter } from './pairing.ts';
+-import { Leaf, wayToPhones } from './parts.tsx';
++import { Leaf, useRoomFor, wayToPhones } from './parts.tsx';
+ 
+ export interface ReadCodeProps {
+-  /** One sentence for whoever comes back: nothing was lost. */
+-  text?: string;
++  /** This phone sat at the table before: nothing on it was lost. */
++  again?: boolean;
+   back: (() => void) | null;
+   /** A code that looks right. Nobody has joined anything yet. */
+   onCode(code: string): void;
+@@ -16,8 +16,10 @@ export interface ReadCodeProps {
+ }
+ 
+ /** The code of the other phone, by camera or by hand. Both ways are on one page: whoever has no camera sees at once that it works without. */
+-export function ReadCode({ text, back, onCode, children }: ReadCodeProps) {
++export function ReadCode({ again = false, back, onCode, children }: ReadCodeProps) {
+   const t = useText();
++  const { low, high } = useRoomFor();
++  const way = wayToPhones(t);
+   const [typed, setTyped] = useState('');
+   /** The camera has read something else: a code of a friend, or the one on a box of cereals. */
+   const [strange, setStrange] = useState(false);
+@@ -51,8 +53,10 @@ export function ReadCode({ text, back, onCode, children }: ReadCodeProps) {
+     <Leaf
+       title={t('pairing.join.title')}
+       back={back}
+-      heading={t('pairing.join.look')}
+-      text={text ?? t('pairing.join.where', wayToPhones(t))}
++      top={!high}
++      // on the smallest phone one sentence says both, so that the second way in is still on the screen
++      heading={low ? undefined : t('pairing.join.look')}
++      text={again ? t('pairing.join.again', way) : t(low ? 'pairing.join.whereInShort' : 'pairing.join.where', way)}
+       testID="pairing-read"
+     >
+       <ScanWindow hint={hint} onCode={scanned} />
+diff --git a/apps/mobile/src/features/pairing/parts.tsx b/apps/mobile/src/features/pairing/parts.tsx
+index b2776076e088bdb4f057a8d2f8374c9a22657272..f35835f1ea653195b7d4fd761e8b24ec8c64156e 100644
+--- a/apps/mobile/src/features/pairing/parts.tsx
++++ b/apps/mobile/src/features/pairing/parts.tsx
+@@ -39,34 +39,23 @@ export function useRoomFor(): { width: number; height: number; low: boolean; hig
+ 
+ export interface LeafProps {
+   title: string;
+-  /** Goes to the page before, inside of this screen. null = "back" leaves the screen. */
+-  back: (() => void) | null;
++  /** Goes to the page before, inside of this screen. null = "back" leaves the screen. 'none' = there is only the way on. */
++  back: (() => void) | null | 'none';
+   /** The picture on top, and below it the one thing that this page is about. */
+-  icon?: IconName;
++  icon?: IconName | undefined;
+   picture?: React.ReactNode;
+-  heading?: string;
+-  text?: string;
++  heading?: string | undefined;
++  text?: string | undefined;
+   footer?: React.ReactNode;
+-  /** Little to read: it stands in the middle of the page and not at its upper edge. */
+-  middle?: boolean;
++  /** Begins at the upper edge and not in the middle, because something on it grows while people look at it. */
++  top?: boolean;
+   testID: string;
+   children?: React.ReactNode;
+ }
+ /** One page: calm paper, a picture, one thing at a time. The way back of the phone and the button do the same. */
+-export function Leaf({
+-  title,
+-  back,
+-  icon,
+-  picture,
+-  heading,
+-  text,
+-  footer,
+-  middle = false,
+-  testID,
+-  children,
+-}: LeafProps) {
++export function Leaf({ title, back, icon, picture, heading, text, footer, top = false, testID, children }: LeafProps) {
+   const { calm } = useTheme();
+-  const { low } = useRoomFor();
++  const { low, high } = useRoomFor();
+   const there = useSharedValue(0);
+   useEffect(() => {
+     there.value = glide(1, calm, 'settle');
+@@ -79,19 +68,21 @@ export function Leaf({
+   useLeaveGuard(
+     back &&
+       (() => {
+-        back();
++        if (back !== 'none') back();
+         return false;
+       }),
+   );
+   return (
+-    <Page title={title} ground="paper" onBack={nav.back} footer={footer} testID={testID}>
+-      <Animated.View style={[styles.leaf, low && styles.tight, middle && styles.middle, comes]}>
+-        {picture ?? (icon ? <Patch icon={icon} size={low ? 76 : 124} /> : null)}
+-        {heading ? (
++    <Page title={title} ground="paper" onBack={back === 'none' ? undefined : nav.back} footer={footer} testID={testID}>
++      <Animated.View style={[styles.leaf, low && styles.tight, top || styles.middle, comes]}>
++        {picture ?? (icon ? <Patch icon={icon} size={low ? 76 : high ? 168 : 124} /> : null)}
++        {heading || text ? (
+           <View style={styles.words}>
+-            <Words kind="title" align="center">
+-              {heading}
+-            </Words>
++            {heading ? (
++              <Words kind="title" align="center">
++                {heading}
++              </Words>
++            ) : null}
+             {text ? (
+               <Words align="center" color="soft" style={styles.text}>
+                 {text}
+@@ -105,8 +96,11 @@ export function Leaf({
+   );
+ }
+ 
++/** For `back` while an answer is on its way: whoever goes now would never hear it. */
++export const wait = (): void => undefined;
++
+ /** Something drawn on a round piece of felt, as in a question. */
+-export function Patch({ icon, size }: { icon: IconName; size: number }) {
++function Patch({ icon, size }: { icon: IconName; size: number }) {
+   const { accent } = useTheme();
+   return (
+     <View
+@@ -142,13 +136,19 @@ export function Note({ icon, text, important = false }: { icon: IconName; text:
+ const GAP = 6;
+ const MIDDLE = 18;
+ const WIDEST = 48;
+-/** The letters of a code like wooden tiles, so that two people can compare them one by one. */
+-export function Letters({ code }: { code: string }) {
++const LETTERS = 8;
++/** All eight stand on one line, also on the smallest phone. */
++export function useTile(): { width: number; height: number } {
+   const { width, high } = useRoomFor();
+-  const fits = Math.floor((width - MIDDLE - (code.length - 2) * GAP) / code.length);
++  const fits = Math.floor((width - MIDDLE - (LETTERS - 2) * GAP) / LETTERS);
+   const tile = Math.min(high ? WIDEST * 1.25 : WIDEST, fits);
+-  const size = { width: tile, height: Math.round(tile * 1.28), borderRadius: Math.round(tile * 0.24) };
+-  const letters = { fontSize: Math.round(tile * 0.7), lineHeight: Math.round(tile * 0.95) };
++  return { width: tile, height: Math.round(tile * 1.28) };
++}
++/** The letters of a code like wooden tiles, so that two people can compare them one by one. */
++export function Letters({ code }: { code: string }) {
++  const tile = useTile();
++  const size = { ...tile, borderRadius: Math.round(tile.width * 0.24) };
++  const letters = { fontSize: Math.round(tile.width * 0.7), lineHeight: Math.round(tile.width * 0.95) };
+   return (
+     <View
+       style={styles.halves}
+diff --git a/packages/i18n/src/en/pairing.ts b/packages/i18n/src/en/pairing.ts
+index 77467d8548db16bedb6d24d7a7fd79365b61c21b..c7b628809c99102e27c95660649093801f223405 100644
+--- a/packages/i18n/src/en/pairing.ts
++++ b/packages/i18n/src/en/pairing.ts
+@@ -51,8 +51,6 @@ export const pairing = {
+     /** Why the first button sleeps. */
+     both: 'First tick both boxes.',
+     changed: 'This text has changed. Please update the game first.',
+-    /** Never in a store build. */
+-    draft: 'A draft. No lawyer has read it yet.',
+   },
+ 
+   code: {
+@@ -62,7 +60,7 @@ export const pairing = {
+     picture: 'The code as a picture, for the camera of the other phone',
+     until: 'Works until {time}',
+     other: 'On the other phone',
+-    open: 'Open the game.',
++    open: 'Open the game, and wake the lantern.',
+     already: 'Touch “{button}”.',
+     /** For a phone on which somebody plays already. */
+     inside: 'Somebody plays there already? Then {family}, {grownUps}, “{join}”.',
+@@ -85,8 +83,11 @@ export const pairing = {
+ 
+     look: 'Now look at the other phone',
+     where: 'The code is there under {family}, {grownUps}, {phones}.',
++    /** Both in one sentence, for the smallest phones. */
++    whereInShort: 'The code is on the other phone, under {family}, {grownUps}, {phones}.',
+     /** A child whose session has ended. */
+-    again: 'Everything on this phone is still there. A new code brings it back to the table.',
++    again: 'Everything on this phone is still there. A new code brings it back: {family}, {grownUps}, {phones}.',
++    stays: 'Everything on this phone is still there.',
+     hint: 'Hold it in front of the picture with the code',
+     different: 'This is a different picture. Look for the one under “{phones}”.',
+     type: 'Or type the letters',
+@@ -99,8 +100,8 @@ export const pairing = {
+       'What was found here comes along. Only when this child already plays on another phone, that game goes on here, and this one ends.',
+     yes: 'Join the family',
+     other: 'Another code',
+-    wrong:
+-      'This code does not fit. It is older than ten minutes, or it is one for a grown-up. Let the other phone show a new one.',
++    wrong: 'This code does not fit',
++    wrongText: 'It is older than ten minutes, or it is one for a grown-up. Let the other phone show a new one.',
+ 
+     atTable: 'This phone sits at the table of {family}',
+     atATable: 'This phone sits at a table already',
+diff --git a/packages/i18n/src/es/pairing.ts b/packages/i18n/src/es/pairing.ts
+index 7f49ca71bc1ec9eba35a1567edfc4d2bafb462f2..1ced297b3eb0d3341cdc2f0341c6e711bbdacb5d 100644
+--- a/packages/i18n/src/es/pairing.ts
++++ b/packages/i18n/src/es/pairing.ts
+@@ -45,7 +45,6 @@ export const pairing = {
+     notNow: 'Ahora no, jugar sin esto',
+     both: 'Primero marca las dos casillas.',
+     changed: 'Este texto cambió. Por favor, actualiza primero el juego.',
+-    draft: 'Es un borrador. Todavía no lo leyó ningún abogado.',
+   },
+ 
+   code: {
+@@ -54,7 +53,7 @@ export const pairing = {
+     picture: 'El código como dibujo, para la cámara del otro teléfono',
+     until: 'Sirve hasta: {time}',
+     other: 'En el otro teléfono',
+-    open: 'Abre el juego.',
++    open: 'Abre el juego y despierta el farol.',
+     already: 'Toca “{button}”.',
+     inside: '¿Alguien ya juega ahí? Entonces {family}, {grownUps}, “{join}”.',
+     hold: 'Ponlo frente a este dibujo, o escribe las letras.',
+@@ -75,7 +74,9 @@ export const pairing = {
+ 
+     look: 'Ahora mira el otro teléfono',
+     where: 'El código está allí en {family}, {grownUps}, {phones}.',
+-    again: 'Todo lo de este teléfono sigue aquí. Un código nuevo lo trae de vuelta a la mesa.',
++    whereInShort: 'El código está en el otro teléfono, en {family}, {grownUps}, {phones}.',
++    again: 'Todo lo de este teléfono sigue aquí. Un código nuevo lo trae de vuelta: {family}, {grownUps}, {phones}.',
++    stays: 'Todo lo de este teléfono sigue aquí.',
+     hint: 'Ponlo frente al dibujo con el código',
+     different: 'Este dibujo es otro. Busca el que está en “{phones}”.',
+     type: 'O escribe las letras',
+@@ -87,8 +88,8 @@ export const pairing = {
+       'Lo que se encontró aquí también viene. Solo si este menor ya juega en otro teléfono, aquí sigue esa partida y esta termina.',
+     yes: 'Unirse a la mesa',
+     other: 'Otro código',
+-    wrong:
+-      'Este código no sirve. Tiene más de diez minutos, o es uno para un adulto. Pide uno nuevo en el otro teléfono.',
++    wrong: 'Este código no sirve',
++    wrongText: 'Tiene más de diez minutos, o es uno para un adulto. Pide uno nuevo en el otro teléfono.',
+ 
+     atTable: 'Este teléfono está en la mesa de {family}',
+     atATable: 'Este teléfono ya está en una mesa',

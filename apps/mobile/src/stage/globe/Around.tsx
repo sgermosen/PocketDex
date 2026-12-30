@@ -1,7 +1,7 @@
 /** The glass around the world: its inside, seen from close by, and the whole snow globe on its foot, seen from far away. */
 import { writeGlb } from '@game/glb';
 import { ViroNode, ViroSphere } from '@reactvision/react-viro';
-import type { RefObject } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { useGame } from '../../state/index.ts';
 import { Made } from '../actors/Model.tsx';
@@ -9,12 +9,14 @@ import { useFar } from '../camera/world.ts';
 import { edge, globeFoot, globeTable } from '../clay/outside.ts';
 import { Air } from '../look/Air.tsx';
 import { engineName, materialInUse, paint, painted } from '../look/materials.ts';
+import type { AirKind } from '../look/moods.ts';
 import { loop } from '../loop.ts';
 import { useCalm } from '../use-quality.ts';
 import type { Walk } from './follow.ts';
 import { frostFace } from './frost-face.ts';
 import type { GlassLook } from './glass.ts';
 import { CLEAR_GLASS, edgeLight, glassColour, glassLook } from './glass.ts';
+import { Shaken } from './Shaken.tsx';
 import { glassOf } from './view.ts';
 
 /** From here on the edge begins to shimmer. */
@@ -79,8 +81,19 @@ function FrostFace() {
   return <Made name="frost-face" build={() => writeGlb(frostFace().document('face'))} material="flat" shadow={false} />;
 }
 
-/** The whole snow globe. Unit of its parts: the radius of the glass. */
-export function SnowGlobe({ radiusM, accent, look }: { radiusM: number; accent: string; look: GlassLook }) {
+interface SnowGlobeProps {
+  radiusM: number;
+  accent: string;
+  look: GlassLook;
+  /** What whirls up in it when somebody shakes it. */
+  air: AirKind;
+  /** Degrees: its brass plate looks there. */
+  facing: number;
+  /** What stands under the glass. Unit: its radius. */
+  children: ReactNode;
+}
+/** The whole snow globe on its table. Unit of its parts: the radius of the glass. */
+export function SnowGlobe({ radiusM, accent, look, air, facing, children }: SnowGlobeProps) {
   const glass = glassOf(radiusM);
   const far = useFar();
   useEffect(() => materialInUse('glass'), []);
@@ -99,19 +112,24 @@ export function SnowGlobe({ radiusM, accent, look }: { radiusM: number; accent: 
         />
       ) : null}
       <ViroNode visible={far} scale={[glass, glass, glass]}>
-        <Made name={`globe-foot-${accent.slice(1)}`} build={() => writeGlb(globeFoot(accent).document('foot'))} />
         <Made name="globe-table" build={() => writeGlb(globeTable('#8a5a44').document('table'))} shadow={false} />
-        {look.face ? <FrostFace /> : null}
-        <ViroSphere
-          radius={1}
-          widthSegmentCount={72}
-          heightSegmentCount={44}
-          materials={[engineName('glass')]}
-          opacity={0.98}
-          renderingOrder={20}
-          shadowCastingBitMask={0}
-          ignoreEventHandling
-        />
+        <Shaken glass={glass} air={inside?.kind ?? air} colors={inside?.colors}>
+          <ViroNode rotation={[0, facing, 0]}>
+            <Made name={`globe-foot-${accent.slice(1)}`} build={() => writeGlb(globeFoot(accent).document('foot'))} />
+            {children}
+          </ViroNode>
+          {look.face ? <FrostFace /> : null}
+          <ViroSphere
+            radius={1}
+            widthSegmentCount={72}
+            heightSegmentCount={44}
+            materials={[engineName('glass')]}
+            opacity={0.98}
+            renderingOrder={20}
+            shadowCastingBitMask={0}
+            ignoreEventHandling
+          />
+        </Shaken>
       </ViroNode>
     </>
   );

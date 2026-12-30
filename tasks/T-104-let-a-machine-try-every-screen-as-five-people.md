@@ -56,6 +56,9 @@ parts: []
 8. **Never more than three flashes in a second.** `flashes.test.ts` reads all `withRepeat` in `apps/mobile/src`: a full cycle under 334 ms needs a line in a small list with the reason (the only one today: the bobbing of a speaker in `CharacterPortrait.tsx` is a movement, not a light). Look at `fx/Celebrations.tsx`, `fx/Washes.tsx`, `stage/effects/*` by hand: a large bright area may come and go once.
 9. **Guide and checklist.** ADD_A_SCREEN 15: a new screen gets its line in `everybody.ts`, and `npm run e2e -- everybody -g "<screen>"` shows it as five people. RELEASE_CHECKLIST 9.10: what a machine has done, what a person still does (a real phone with its own large text and its own screen reader, see the sheet in `apps/mobile/README.md`, T-099).
 
+**Seen by the second pair of eyes of T-064 (30 December):** `ui/controls/Toy.tsx`, `ui/surfaces/Card.tsx`, `ui/surfaces/Row.tsx`, `ui/game/Badges.tsx` and `ui/game/ThumbPad.tsx` say "chosen" and "resting" only through `accessibilityState`. A phone reads that, the browser version of React Native ignores it, so step 5 "Ears only" would hear
+no difference. `Toggle`, `Segmented`, `TabBar` and `LookPicker` show how it is done: `aria-checked`, `aria-selected`, `aria-disabled` work on both.
+
 ## Easy to get wrong
 - Letters of the phone up to 200 % are normal in families with grandparents. A text that is cut is worse than a page that scrolls. Never lower `grow` to make a test green
 - "Big buttons" means **without a gesture**, not only bigger: hold, draw, swipe and rhythm have a way with single touches. In a duet both people may touch one after the other

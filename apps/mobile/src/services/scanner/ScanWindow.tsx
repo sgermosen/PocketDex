@@ -28,7 +28,7 @@ export interface ScanWindowProps {
   paused?: boolean;
 }
 
-/** Longest side, and never more than this share of the height: the other way in stands below it. */
+/** As wide as this, on a tablet half of the screen, and never more than this share of the height: the other way in stands below it. */
 const SIDE = 320;
 const SHARE = 0.45;
 /** Without a code for this long, a tip comes. */
@@ -90,7 +90,8 @@ export function ScanWindow({ hint, onCode, paused = false }: ScanWindowProps) {
     look();
   }
 
-  const side = Math.floor(Math.min(SIDE, width - 2 * SPACE.normal, height * SHARE));
+  const wide = Math.floor(Math.min(Math.max(SIDE, width / 2), width - 2 * SPACE.normal));
+  const side = Math.floor(Math.min(wide, height * SHARE));
   return (
     <View style={styles.all}>
       {open ? (
@@ -101,9 +102,7 @@ export function ScanWindow({ hint, onCode, paused = false }: ScanWindowProps) {
           <Stitches colour={colours.cream} inset={FRAME + 8} looking={!paused} />
         </View>
       ) : (
-        <View
-          style={[styles.window, styles.shut, { width: Math.min(SIDE, width - 2 * SPACE.normal), minHeight: side }]}
-        >
+        <View style={[styles.window, styles.shut, { width: wide, minHeight: side }]}>
           <Stitches colour={colours.stitch} inset={10} />
           {camera === 'unasked' ? (
             <Shut

@@ -7,7 +7,7 @@ import type { AirKind } from './moods.ts';
 import { FOR_PARTICLES, useSprites } from './sprite-materials.ts';
 import type { SpriteName } from './sprites.ts';
 
-interface Drift {
+export interface Drift {
   sprite: SpriteName;
   colors: [string, string];
   /** Compared with the usual size. */
@@ -24,7 +24,7 @@ interface Drift {
   above: number;
   see: number;
 }
-const DRIFTS: Record<Exclude<AirKind, 'none'>, Drift> = {
+export const DRIFTS: Record<Exclude<AirKind, 'none'>, Drift> = {
   petals: {
     sprite: 'petal',
     colors: ['#ffc9da', '#fff3f6'],

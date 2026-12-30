@@ -47,9 +47,8 @@ export function LetterTray({ params: { friend } }: { params: { friend: FriendInf
         to={friend.avatar}
         signs={here ? ['parents', null] : ['sign-check', 'parents']}
         words={here ? t('friends.waiting') : t('friends.asked')}
-      >
-        <Icon name="envelope" size={68} />
-      </UnderWay>
+        travels={(size) => <Icon name="envelope" size={size} />}
+      />
     </Page>
   );
 }

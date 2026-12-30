@@ -97,7 +97,7 @@ function WhoIsNext({ family, without, onChosen, onAdd }: WhoIsNextProps) {
   };
   if (paused)
     return (
-      <Leaf title={t('pairing.title')} back={null} icon="phone-pair" middle testID="pairing-paused">
+      <Leaf title={t('pairing.title')} back={null} icon="phone-pair" testID="pairing-paused">
         <Note icon="sign-info" text={problemText(t, 'suspended')} />
       </Leaf>
     );
@@ -163,7 +163,7 @@ function NoFamilyYet() {
   }, []);
   useEffect(ask, [ask]);
   return (
-    <Leaf title={t('pairing.title')} back={null} middle testID="pairing-loading">
+    <Leaf title={t('pairing.title')} back={null} testID="pairing-loading">
       {error ? (
         <>
           <Note icon="sign-cloud" text={problemText(t, error)} important />
@@ -184,7 +184,6 @@ function NeedsAccount({ expired }: { expired: boolean }) {
       title={t('pairing.title')}
       back={null}
       icon="tab-family"
-      middle
       heading={t(expired ? 'account.again.title' : 'pairing.account.title')}
       text={t(expired ? 'account.again.text' : 'pairing.account.text')}
       footer={
@@ -220,7 +219,6 @@ function NotHere() {
       title={t('pairing.title')}
       back={null}
       icon="phone"
-      middle
       heading={t('pairing.notHere.title')}
       text={t('pairing.notHere.text', wayToPhones(t))}
       footer={

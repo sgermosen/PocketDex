@@ -62,7 +62,6 @@ export function Letter() {
       title={t('pairing.title')}
       back={null}
       icon="envelope"
-      middle
       heading={t('pairing.letter.title')}
       text={email ? t('account.letter.textTo', { email }) : t('account.letter.text')}
       footer={

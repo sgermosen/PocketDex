@@ -331,6 +331,9 @@ export function loadConfig(
 
   if (e.STORE_PROVIDERS.includes('apple') && !e.APPLE_TEAM_ID)
     problems.push('STORE_PROVIDERS contains apple, but APPLE_TEAM_ID is missing');
+  // receipts of the sandbox name no app
+  if (e.STORE_PROVIDERS.includes('apple') && e.APPLE_STORE_ENVS.includes('production') && !e.APPLE_APP_ID)
+    problems.push('APPLE_APP_ID is missing: the number of the app in App Store Connect, General, App Information');
   if (e.STORE_PROVIDERS.includes('google') && !e.GOOGLE_SERVICE_ACCOUNT)
     problems.push('STORE_PROVIDERS contains google, but GOOGLE_SERVICE_ACCOUNT is missing');
   if (e.ATLAS_PROVIDER === 'overpass' && !e.ATLAS_OVERPASS_URL)

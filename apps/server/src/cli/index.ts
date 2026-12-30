@@ -9,6 +9,7 @@ import type { CliCommand, Setting } from './command.ts';
 import { UsageError } from './command.ts';
 import { createAdmin } from './create-admin.ts';
 import { keys } from './keys.ts';
+import { maps } from './maps.ts';
 import { migrateDatabase } from './migrate.ts';
 import { quietPlaces } from './quiet.ts';
 import { reconcile } from './reconcile.ts';
@@ -19,6 +20,7 @@ export const COMMANDS: readonly CliCommand[] = [
   migrateDatabase,
   reconcile,
   createAdmin,
+  maps,
   seedDemoFamily,
   quietPlaces,
 ];

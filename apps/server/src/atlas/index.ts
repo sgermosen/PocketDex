@@ -5,6 +5,7 @@
 import { join } from 'node:path';
 import type { AtlasPack } from '@game/core';
 import type { AtlasService } from '../adapters.ts';
+import { PlainError } from '../lib/plain-error.ts';
 import type { PackStore } from './cache.ts';
 import { packFolder } from './cache.ts';
 import { convertOsm } from './osm/convert.ts';
@@ -48,12 +49,12 @@ const HOUR = 60 * 60_000;
 const REMEMBERED = 6;
 /** Counts up when the conversion changes, so that old packs are made again. */
 const CACHE_VERSION = 'v1';
+/** Their operators ask commercial and automated users to run their own server. */
+const PUBLIC_SERVERS = /(^|\.)(overpass-api\.de|kumi\.systems|private\.coffee|openstreetmap\.(ru|fr)|osm\.(ch|jp))$/i;
+
 /** Right on the open sea. Everywhere else it is the answer of a map service that has not read this region. */
 export const isEmpty = ({ roads, parks, water, buildings, spots }: AtlasPack): boolean =>
   [roads, parks, water, buildings, spots].every((things) => things.length === 0);
-
-/** Their operators ask commercial and automated users to run their own server. */
-const PUBLIC_SERVERS = /(^|\.)(overpass-api\.de|kumi\.systems|private\.coffee|openstreetmap\.(ru|fr)|osm\.(ch|jp))$/i;
 
 export function createAtlasService(options: AtlasOptions, tools: AtlasTools = {}): AtlasService {
   const { provider, cacheDir, filesDir } = options.atlas;
@@ -70,23 +71,38 @@ export function createAtlasService(options: AtlasOptions, tools: AtlasTools = {}
       return pack;
     });
   }
-  const { overpassUrl: url, userAgent, refreshDays } = options.atlas;
-  if (!url) throw new Error('Maps from Overpass need the address of your own Overpass server (ATLAS_OVERPASS_URL)');
-  if (URL.canParse(url) && PUBLIC_SERVERS.test(new URL(url).hostname)) {
-    const message = 'Public Overpass servers do not allow this use. Run your own one (ATLAS_OVERPASS_URL).';
-    if (options.env === 'production' || options.env === 'staging') throw new Error(message);
-    report('warning', message);
-  }
-  const client = new OverpassClient({ url, userAgent }, { ...tools, report });
-  const fetchPack = async (tile: Tile): Promise<AtlasPack> =>
-    convertOsm(tile, await client.ask(overpassQuery(tile)), { now: now() });
-  const keeper = new Keeper(tools.store ?? packFolder(kept), fetchPack, {
+  const isTrial = options.env !== 'production' && options.env !== 'staging';
+  const make = squareMaker({ ...options.atlas, isTrial }, { ...tools, report });
+  const keeper = new Keeper(tools.store ?? packFolder(kept), make, {
     now,
     report,
-    refreshMs: refreshDays * DAY,
+    refreshMs: options.atlas.refreshDays * DAY,
     patienceMs: tools.patienceMs ?? 25_000,
   });
   return remembering((tile) => keeper.pack(tile), now, HOUR);
+}
+
+export interface MakerOptions extends Pick<AtlasOptions['atlas'], 'overpassUrl' | 'userAgent'> {
+  pauseMs?: number;
+  /** A developer tries something out: a public server may answer a question or two. */
+  isTrial?: boolean;
+}
+
+/** Makes a square of the map. The server does it when somebody asks, the command `maps` does it for whole countries: both make the same. */
+export function squareMaker(
+  { overpassUrl: url, userAgent, pauseMs, isTrial = false }: MakerOptions,
+  tools: OverpassTools = {},
+): (tile: Tile) => Promise<AtlasPack> {
+  if (!url)
+    throw new PlainError('Maps from Overpass need the address of your own Overpass server (ATLAS_OVERPASS_URL)');
+  if (URL.canParse(url) && PUBLIC_SERVERS.test(new URL(url).hostname)) {
+    const message = 'Public Overpass servers do not allow this use. Run your own one (ATLAS_OVERPASS_URL).';
+    if (!isTrial) throw new PlainError(message);
+    tools.report?.('warning', message);
+  }
+  const { now = Date.now } = tools;
+  const client = new OverpassClient({ url, userAgent, pauseMs }, tools);
+  return async (tile) => convertOsm(tile, await client.ask(overpassQuery(tile)), { now: now() });
 }
 
 interface KeeperOptions {
@@ -196,5 +212,6 @@ function remembering(
   };
 }
 
+export type { PackStore } from './cache.ts';
 export { packFolder } from './cache.ts';
 export { AtlasUnavailable } from './problems.ts';

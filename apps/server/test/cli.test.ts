@@ -37,7 +37,8 @@ describe('the command line', () => {
   it('lists its commands and refuses unknown ones', async () => {
     const good = terminal();
     expect(await runCli([], good)).toBe(0);
-    for (const name of ['keys', 'migrate', 'reconcile', 'create-admin', 'seed-demo']) expect(good.out).toContain(name);
+    for (const name of ['keys', 'migrate', 'reconcile', 'create-admin', 'maps', 'seed-demo'])
+      expect(good.out).toContain(name);
     const bad = terminal();
     expect(await runCli(['drop-everything'], bad)).toBe(2);
     expect(bad.err).toContain('There is no command "drop-everything"');

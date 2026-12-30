@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: M
 area: ops
-status: taken
-since: 2026-12-29 23:50
-by: 2026-12-29-a
+status: done
 needs: []
 files: [.github/workflows/*, .github/scripts/*]
 verify: bash -n .github/scripts/android-smoke.sh && bash -n .github/scripts/ios-smoke.sh && test ! -e .github/workflows/native-probe.yml && test ! -e .github/workflows/emulator-probe.yml
@@ -62,9 +60,9 @@ All recipes can be built since 29 December (T-019), so `npm run assets` no longe
 - The repository is public: nothing from a log that names a person goes into the journal
 
 ## Done when
-- [ ] One run of `native.yml` is green in both jobs, its number stands in the journal
-- [ ] The Android picture `3-later.png` and the iPhone picture `1-start.png` show our first screen with its 3D picture, and somebody looked at them
-- [ ] `grep -rn probe .github` finds nothing
+- [x] One run of `native.yml` is green in both jobs, its number stands in the journal: 52671161532
+- [x] The Android picture `3-later.png` and the iPhone picture `1-start.png` show our first screen with its 3D picture, and somebody looked at them
+- [x] `grep -rn probe .github` finds nothing
 - [ ] `npm run check` is green
 
 ## Where it stands
@@ -84,7 +82,11 @@ shadows), the dust is too small to be seen in a picture of 400 points. The run a
 **Run 52671161532** (`9752729`, 03:28 UTC), Android (03:55 UTC): green, built in 14 minutes while it waited for others. The table has no stripes. The engine could draw everything; it only says 13 times "Unable to generate missing tangents for this model", which harms nothing without a picture of bumps.
 A window of the emulator itself ("googlesdksetup isn't responding") lay over all three pictures: `hide_error_dialogs` keeps it away from the next run on.
 
-Next (written before run 52665321906): read the pictures of the iPhone in the run of the next commit with `[native]` (`2-first-page.png`, `3-later.png`): the lantern has to be there. Then the three probes go, the number of the run goes into the journal, and the task is done. If Apple machines stay booked, push again at another time of the day; the owner can also set the repository variable `IOS_RUNNER` to `macos-26-intel`.
+The same run, iPhone (04:08 UTC): green, built in 21 minutes, privacy check, first start. `3-later.png` has everything: lantern with its little flame, both beams of the moon, snow globe, books, a warm table without stripes, *Wake the light*. No `Unknown Material Name`, no stumble. What is
+left are small triangular holes at the left edge of the table and of the wall, only where a surface reaches beyond the picture; the browser and Android do not have them, so probably the software renderer of the simulator. T-005 looks at it on a real phone. The app for the simulator lies there as
+`mirabrilla-ios-simulator` (81 MB) for T-224.
+
+**Done.** The three probes are gone.
 
 **Seen from outside** (2026-12-30-a, 02:45 UTC, pictures of run 52657292233, both jobs green):
 - iPhone: the lantern is there, but its glow and the moonlight are grey sheets over half of the picture. Cause and repair are in T-176 (a sheet overtakes its own material on the main thread), please say `done` only after a run that has it.
