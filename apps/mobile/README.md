@@ -173,3 +173,4 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 | S3 | `src/ui/keyboard-room.ts` and `src/ui/keyboard.ts` |
 | V1 | `src/stage/look/sprite-materials.ts` for sheets. Holes: the simulator of iPhones leaves out large triangles that reach far beyond the picture, one piece of the sky or every other one of the ground of the globe ([T-224](../../tasks/T-224-see-every-scene-in-the-real-iphone-app.md)). A real graphics chip cuts them. If it does not: `SKY_RADIUS` in `src/stage/look/Weather.tsx`, the walls of the attic and the ground of the globe need smaller pieces |
 | V9 | `src/ui/surfaces/FirstMoments.tsx`: a gesture on Android looks for its goal without asking what lies above it |
+| V10 | `src/features/place-globe/use-moving.ts` for the fingers, `use-streets.ts` beside it for a map that stays blurred |
