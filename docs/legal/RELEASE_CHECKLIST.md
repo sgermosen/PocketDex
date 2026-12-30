@@ -113,6 +113,8 @@ Leave out while friends, gifts and trades are switched off.
 - [ ] **9.8 No flashing.** Film the true colours, the Glow-Up and the Cheer-Off in slow motion: never more than three flashes in one second. Calm mode is calm.
 - [ ] **9.9 Eclipse.** Clock of the phone on 2 August 2027, 10:45 in Spain: the globe sleeps. (G12)
 - [ ] **9.10 For everybody.** One outing each with: large text, screen reader, without colours, one hand, gentle mode.
+      A machine opens every screen like this with each push (`e2e/everybody.spec.ts`, pictures and spoken texts in `.shots/everybody/`): text that is cut or torn, controls without a name or too small, what moves in calm mode, a second touch, a phone that folds.
+      A person still does: a real phone with **its own** text size and **its own** screen reader, on both systems, on the sheet in `apps/mobile/README.md`; the 3D picture in calm mode; and whether the spoken words make sense.
 - [ ] **9.11 One walk into the evening in winter.** Set out an hour before sunset and stay out: the globe says once that it gets dark soon, about twenty minutes before the sun
       is gone, and the walk goes on. Set out again after sunset: the door says what to take along.
 

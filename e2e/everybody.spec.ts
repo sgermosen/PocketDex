@@ -16,6 +16,9 @@ import { expect, SIZES, test } from './support/game.ts';
 import { root } from './support/ports.mjs';
 import { quickFinger } from './support/quick-finger.ts';
 
+// the machines of GitHub share the files among them, and this one is long: so each person may go to another machine
+test.describe.configure({ mode: 'parallel' });
+
 const SHOTS = join(root, '.shots/everybody');
 /** -g with the name of a screen finds everybody by these marks, and `wanted` then goes only there. */
 const everyScreen = { tag: ALL_SCREENS.map((id) => `@${id}`) };
@@ -70,6 +73,14 @@ for (const locale of ['en', 'es'] as const)
     );
   });
 
+/** Calm is not dead. What may still move, and why nobody gets dizzy from it. */
+const MAY_MOVE: Partial<Record<ScreenId, string>> = {
+  welcome: 'a third of the dust floats in the moonlight: specks of three points, slower than breath',
+  encounter: 'the Mist drifts at a third of its speed. It says that somebody is in there',
+  festival: 'a third of the confetti falls, once, when a festival is seen for the first time',
+  gifts:
+    'a hand shows how to shake the parcel, at two thirds of its speed. Whoever cannot read learns it from nobody else',
+};
 /** Two pictures with two seconds between them. What is not the same is named by what lies in the middle of the change. */
 async function whatMoves(game: Game, first: Buffer): Promise<string[]> {
   await game.page.waitForTimeout(2_000);
@@ -119,7 +130,7 @@ for (const [who, asks] of [
       async (screen) => {
         await settled(game);
         const first = await shoot(game, `calm-${asks}`, screen);
-        return whatMoves(game, first);
+        return MAY_MOVE[screen] ? [] : whatMoves(game, first);
       },
       async () => {
         if (asks === 'switch') await calm(game);
