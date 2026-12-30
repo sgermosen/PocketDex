@@ -13,30 +13,33 @@ import { droplet } from './nature.ts';
 
 const SEAM = 2;
 
-/** Three winds: one in the trees, one around the corner of the house and one that whistles through the fence. */
+/**
+ * A light wind: grass that rustles, and two voices that hum around the corner of the house and through the fence. Each of them breathes for itself,
+ * and nothing rumbles. A noise that grows for seconds and goes again is a car that passes by, and whoever walks outside has to hear the real ones.
+ */
 function wind(random: Random): Mono {
   const seconds = loopSeconds(24);
   const total = seconds + SEAM;
-  const gusts = drift(random.fork('gusts'), seconds, 0.45, true);
-  const flutter = drift(random.fork('flutter'), seconds, 2.6, true);
-  const strength = (t: number): number => smooth(0.45 + 0.42 * gusts(t % seconds) + 0.13 * flutter(t % seconds));
-  const trees = pinkNoise(total, random.fork('trees'));
-  sweep(trees, 'low', (t) => 190 + 620 * strength(t), 0.6);
-  const corner = pinkNoise(total, random.fork('corner'));
-  sweep(corner, 'band', (t) => 330 + 420 * strength(t) + 45 * flutter(t % seconds), 9);
-  const fence = pinkNoise(total, random.fork('fence'));
-  sweep(fence, 'band', (t) => 560 + 700 * strength(t) + 80 * flutter(t % seconds), 14);
-  const leaves = highpass(lowpass(whiteNoise(total, random.fork('leaves')), 5200, 0.6), 1800, 0.6);
+  const breath = (name: string, perSecond: number): ((t: number) => number) => {
+    const line = drift(random.fork(name), seconds, perSecond, true);
+    return (t) => line(t % seconds);
+  };
+  const noise = (name: string): Mono => pinkNoise(total, random.fork(name));
+  const [stalks, blades] = [breath('stalks', 2.4), breath('blades', 0.8)];
+  const grass = highpass(lowpass(noise('grass'), 3400, 0.6), 900, 0.6);
+  const [low, lowNote] = [breath('low', 0.9), breath('low note', 0.8)];
+  const corner = sweep(noise('corner'), 'band', (t) => 520 + 110 * lowNote(t), 7);
+  const [high, highNote] = [breath('high', 1.2), breath('high note', 1)];
+  const fence = sweep(noise('fence'), 'band', (t) => 980 + 230 * highNote(t), 11);
   const out = mono(total);
   for (let i = 0; i < out.length; i++) {
-    const s = strength(i / SAMPLE_RATE);
+    const t = i / SAMPLE_RATE;
     out[i] =
-      trees[i]! * (0.18 + 0.82 * s) +
-      corner[i]! * 1.5 * s ** 1.5 +
-      fence[i]! * 0.8 * s ** 2.4 +
-      leaves[i]! * 0.03 * s ** 2;
+      grass[i]! * 0.55 * (1 + 0.3 * stalks(t) + 0.2 * blades(t)) +
+      corner[i]! * (1 + 0.55 * low(t)) +
+      fence[i]! * 0.9 * (1 + 0.55 * high(t));
   }
-  return closeLoop(out, seconds, SEAM);
+  return closeLoop(highpass(out, 280, 0.7), seconds, SEAM);
 }
 
 /** Rain on a window: a soft curtain far away, and drops that hit the glass and the sill close to the ear. */
@@ -228,7 +231,7 @@ function snowHush(random: Random): Mono {
 }
 
 export const weatherSounds = {
-  'weather-wind': loopEffect(-34, wind),
+  'weather-wind': loopEffect(-37, wind),
   'weather-rain': loopEffect(-34, rain, 1.1),
   'weather-birds': loopEffect(-33, birds),
   'weather-crickets': loopEffect(-37, crickets),

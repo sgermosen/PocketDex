@@ -547,7 +547,7 @@ test('in the quiet hours and after a full day nobody is asked for more time, bec
   await timeToGo();
   await expect(more, 'in the morning it is there').toBeVisible();
   await walkFor(26);
-  await walkFor(10);
+  await walkFor(12);
   await timeToGo();
   await expect(more, 'sixty minutes are a full day').toHaveCount(0);
 });

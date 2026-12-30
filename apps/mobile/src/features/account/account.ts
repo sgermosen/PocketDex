@@ -42,10 +42,10 @@ export function backward(who: Who, trail: Trail): Trail | null {
 }
 
 /**
- * The page that is open inside of the account, and whom it is about: a child, or whoever holds this phone and wants to go. Ids, not people: whoever is
- * deleted on another phone is gone here as well. letter: the one with a new password is on its way, and that password signs out this phone.
+ * The page that lies on the overview, and whom it is about: a child, or whoever holds this phone and wants to go. Ids, not people: whoever is deleted on
+ * another phone is gone here as well.
  */
-export type Inside = { page: 'child' | 'figure' | 'leave'; who: string; letter?: true } | null;
+export type Inside = { page: 'child' | 'figure' | 'leave'; who: string } | null;
 /** Without `kid`: the own account. null = that page is about nobody any more, for example because somebody else has signed in meanwhile. */
 export function whose(
   inside: Inside,
@@ -56,6 +56,18 @@ export function whose(
   if (inside.page === 'leave' && inside.who === playerId) return deleteAfter === null ? {} : null;
   const kid = family?.members.find((one) => one.playerId === inside.who && one.role === 'kid');
   return kid ? { kid } : null;
+}
+/**
+ * What is on the screen, which is not always what was asked for last. Whoever has asked for a letter with a new password (`letter`) knows why this phone
+ * is signed out by now: the page that explains it would only stand in the way of the login. And behind the login they stand where they were.
+ */
+export function onScreen(
+  { problem }: Who,
+  trail: Trail,
+  { inside, letter }: { inside: Inside; letter: boolean },
+): Trail {
+  if (problem === 'expired') return letter ? ['login'] : trail;
+  return inside ? ['manage'] : trail;
 }
 
 // ---------------------------------------------------------------- what people type

@@ -70,10 +70,11 @@ describe.each(languages)('what costs money, in %s', (language) => {
     expect(packs.length).toBeGreaterThan(0);
     for (const { id, name, description, grants } of packs) {
       const inside = Object.fromEntries(grants.flatMap(isThing).map((grant) => [grant.id, grant.qty]));
-      expect(said(description), 'the shop').toEqual(inside);
-      expect(said(listing(storeProductId(id))), 'the stores').toEqual(inside);
-      expect(said(row(`legal/${language}/refunds.md`, name)), 'the rules for refunds').toEqual(inside);
-      if (language === 'en') expect(said(row('GAME_DESIGN.md', name)), 'the game design').toEqual(inside);
+      // soft: whoever changes the pack hears of every text at once
+      expect.soft(said(description), 'the shop').toEqual(inside);
+      expect.soft(said(listing(storeProductId(id))), 'the stores').toEqual(inside);
+      expect.soft(said(row(`legal/${language}/refunds.md`, name)), 'the rules for refunds').toEqual(inside);
+      if (language === 'en') expect.soft(said(row('GAME_DESIGN.md', name)), 'the game design').toEqual(inside);
     }
   });
 

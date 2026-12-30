@@ -2,12 +2,11 @@ import type { Assembly, Piece } from '../assemble.ts';
 import { add, normalize, type Vec3 } from '../geometry/math.ts';
 import type { Patch } from '../geometry/patch.ts';
 import { raycast, sticker } from '../geometry/surface.ts';
-import type { FaceMeasures } from '../kit/fit.ts';
 import type { FaceSpec, Look, StickerSpec } from '../look/types.ts';
 import type { ColorLookup, Rgb } from '../paint/color.ts';
 import { css, luminance, mix } from '../paint/color.ts';
-import { drawEye, type EyeArt, type EyeFrame, type Side, type Socket, socketOf } from '../paint/eyes.ts';
-import { CHEEK, drawCheekMarks, drawMouth } from '../paint/mouths.ts';
+import { drawEye, type EyeArt, type EyeFrame, type Side, socketOf } from '../paint/eyes.ts';
+import { CHEEK, drawCheekMarks, drawMouth, type MouthArt } from '../paint/mouths.ts';
 import { paintLayers } from '../paint/patterns.ts';
 import { type Canvas2d, Pen } from '../paint/pen.ts';
 import { type Airbrush, airbrush } from './airbrush.ts';
@@ -108,32 +107,16 @@ class Sheet {
   }
 }
 
-function eyeArt(
-  assembly: Assembly,
-  { size }: FaceMeasures,
-  face: FaceSpec,
-  color: ColorLookup,
-): EyeArt & { size: number; dy: number } {
-  const eye = { kind: 'oval', size, ...(typeof face.eye === 'string' ? { kind: face.eye } : face.eye) };
-  const hostColour = assembly.piecesOf([face.on ?? 'body'].flat()[0]).at(-1)?.spec.c ?? 'a';
-  const skin = face.skin ?? (Array.isArray(hostColour) ? hostColour[1] : hostColour);
-  return {
-    kind: eye.kind,
-    shape: eye.shape,
-    size: eye.size,
-    dy: eye.dy ?? 0,
-    ink: color(eye.ink ?? INK),
-    ...(eye.chalk ? { chalk: color(eye.chalk) } : {}),
-    glow: color(eye.glow ?? GLOW),
-    ...(eye.iris ? { iris: color(eye.iris) } : {}),
-    skin: color(skin),
-  };
+/** The kind may stand alone, or with changes of its own. */
+function eyeOf(face: FaceSpec, size: number) {
+  return { kind: 'oval', size, ...(typeof face.eye === 'string' ? { kind: face.eye } : face.eye) };
 }
 
+const colourOf = ({ spec: { c = 'a' } }: Piece, color: ColorLookup): Rgb => color(Array.isArray(c) ? c[1] : c);
+
 /** The colour for lines on a dark part, where the ink would not be seen. */
-function chalkOn({ spec }: Piece, ink: Rgb, color: ColorLookup): Rgb | undefined {
-  const { c = 'a' } = spec;
-  const ground = color(Array.isArray(c) ? c[1] : c);
+function chalkOn(host: Piece, ink: Rgb, color: ColorLookup): Rgb | undefined {
+  const ground = colourOf(host, color);
   return Math.max(luminance(ground), luminance(ink)) < DARK ? mix(ground, [1, 1, 1], 0.7) : undefined;
 }
 
@@ -157,9 +140,11 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
   const { eyesApart } = fit;
   const eyeHosts = eyesApart ? ids.slice(0, 1) : ids;
   const skinHosts = eyesApart ? (ids.length > 1 ? ids.slice(1) : ['body']) : ids;
-  const art = eyeArt(assembly, fit.face, face, color);
-  const { size } = art;
-  const given = typeof face.eye === 'object' ? face.eye : {};
+  const given = eyeOf(face, fit.face.size);
+  const { size, dy = 0 } = given;
+  const ink = color(given.ink ?? INK);
+  // brows of wool or wood stay the only ones, also in a mood
+  const built = main && assembly.pieces.some(({ group }) => group === 'brows');
   const { x: middle, y: height, gap, mouthY, mouthSize: natural } = fit.face;
   const span = (size * 2) / 1.2; // the eye fills 60 % of its cell
   const turned = ((face.roll ?? 0) * Math.PI) / 180;
@@ -184,7 +169,7 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
   };
   const alone = face.eyes === 1;
   const eyes = (alone ? [0] : [-1, 1]).map((place) => {
-    const eye = at(eyeHosts, (place * gap) / 2, art.dy * place, {
+    const eye = at(eyeHosts, (place * gap) / 2, dy * place, {
       w: span * (place > 0 ? (given.odd ?? 1) : 1),
       h: span * (place > 0 ? (given.odd ?? 1) : 1),
       roll: (given.roll ?? 0) * place,
@@ -193,9 +178,17 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
       res: cells.eye,
       hug: given.hug,
     });
-    return { ...eye, side: alone ? sideOfOne(assembly.look, middle, size, eye.host) : (place as Side) };
+    const art: EyeArt = {
+      kind: given.kind,
+      shape: built ? { brow: false, ...given.shape } : given.shape,
+      ink,
+      glow: color(given.glow ?? GLOW),
+      iris: given.iris ? color(given.iris) : undefined,
+      skin: face.skin ? color(face.skin) : colourOf(eye.host, color),
+      chalk: given.chalk ? color(given.chalk) : chalkOn(eye.host, ink, color),
+    };
+    return { ...eye, art, side: alone ? sideOfOne(assembly.look, middle, size, eye.host) : (place as Side) };
   });
-  art.chalk ??= chalkOn(eyes[0].host, art.ink, color);
   // whoever always keeps one eye shut winks with the other one
   const winking = face.wink ? -face.wink : 1;
   const mouthSize = face.mouthSize ?? natural;
@@ -210,29 +203,28 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
           res: cells.mouth,
           hug: 0.9,
         });
-  const lips = {
-    ink: art.ink,
-    chalk: mouth && chalkOn(mouth.host, art.ink, color),
+  const lips: MouthArt = {
+    ink,
+    chalk: mouth && chalkOn(mouth.host, ink, color),
     tongue: color(face.tongue ?? '#f0838c'),
     line: face.line,
   };
-  // faces that look the same share their pictures
-  const look = JSON.stringify([art, lips]);
   const faces = new Map(
     names.map((name) => {
-      const parts: Pending[] = eyes.map(({ side, patch, host }) => {
+      const parts: Pending[] = eyes.map(({ side, patch, host, art }) => {
         const shut = name === 'wink' ? alone || side === winking : side === face.wink && EYES_OF[name] === 'open';
         const frame = shut ? 'happy' : EYES_OF[name];
         // strokes without highlights are painted once and mirrored
         const shared = side !== 0 && MIRRORED.includes(frame);
         const drawn = shared ? 1 : side;
-        const job = sheet.add(`eye ${frame} ${drawn} ${look}`, EYE_PIXELS, EYE_PIXELS, (c, w, h) =>
+        // eyes that look the same share their picture
+        const job = sheet.add(`eye ${frame} ${drawn} ${JSON.stringify(art)}`, EYE_PIXELS, EYE_PIXELS, (c, w, h) =>
           drawEye(c, w, h, frame, drawn, art),
         );
         return { patch, host, job, flip: shared && side < 0, role: 'eye' };
       });
       if (mouth) {
-        const job = sheet.add(`mouth ${mouths[name]} ${look}`, MOUTH_PIXELS, MOUTH_PIXELS, (c, w, h) =>
+        const job = sheet.add(`mouth ${mouths[name]} ${JSON.stringify(lips)}`, MOUTH_PIXELS, MOUTH_PIXELS, (c, w, h) =>
           drawMouth(c, w, h, mouths[name], lips),
         );
         parts.push({ ...mouth, job, role: 'mouth' });
@@ -242,10 +234,11 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
   );
 
   const hosts = [...new Set([...eyeHosts, ...skinHosts])].flatMap((id) => assembly.piecesOf(id));
-  const socket = socketOf(art);
-  const brushes = (socket ? eyes : []).map(({ patch }) => {
-    const { rx, ry, color: shadow, stops } = socket as Socket;
-    return airbrush(patch, { hosts, rx: (rx * span) / 2, ry: (ry * span) / 2, color: shadow, stops });
+  const brushes = eyes.flatMap(({ patch, art }) => {
+    const socket = socketOf(art);
+    if (!socket) return [];
+    const { rx, ry, color: shadow, stops } = socket;
+    return [airbrush(patch, { hosts, rx: (rx * span) / 2, ry: (ry * span) / 2, color: shadow, stops })];
   });
   const marks: Pending[] = [];
   if (face.blush !== false) {

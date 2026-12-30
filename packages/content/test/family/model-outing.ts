@@ -146,14 +146,14 @@ function wells(p: ModelPlayer, meters: number, ring: Ring, radiusM: number, rout
   }
 }
 
-/** Lantern Keys and Cloud Rides: free ones are for a rainy day, bought ones are used whenever they are allowed. */
+/** What is free waits for a rainy day: Lantern Keys, which nobody can buy, and the Cloud Ride of the week. Bought rides are used whenever they are allowed. */
 function shortcuts(p: ModelPlayer, sofa: boolean): void {
-  if (!sofa && !p.habit.orders) return;
   const inBag = (type: 'ride' | 'gate'): string | undefined =>
     p.content.items.find((i) => i.effect.type === type && p.state.bag[i.id])?.id;
   const allowed = (): boolean => (p.state.day.uses.shortcut ?? 0) < limits.shortcutsPerDay;
-  const key = inBag('gate');
+  const key = sofa && inBag('gate');
   if (key && allowed() && gateM(p) > WORTH_A_KEY_M) p.run({ type: 'item.use', item: key });
+  if (!sofa && !p.habit.orders) return;
   for (let ride = inBag('ride'); ride && allowed(); ride = inBag('ride')) {
     const guests = rideGuests(p.content, p.state, p, 2);
     const guest = guests.find((id) => !p.met(id)) ?? guests[0];

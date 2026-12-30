@@ -448,7 +448,8 @@
    "kind": "round",
    "size": 0.25,
    "ink": "#4a2a18",
-   "glow": "#ffb347"
+   "glow": "#ffb347",
+   "shape": { "brow": false }
   },
   "mouth": "o",
   "happy": "open",

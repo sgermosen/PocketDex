@@ -349,11 +349,15 @@ describe('the quests of a festival', () => {
 
   it('give each creature once: ten of the same legend would wait on the map otherwise', () => {
     const again = (id: string): string => `gives "${id}" once more: a festival gives each of its creatures once`;
-    const both: Grant[] = [
-      { type: 'meet', speciesId: own },
-      { type: 'seed', speciesId: own, meters: 800 },
+    const meet: Grant = { type: 'meet', speciesId: own };
+    const seed: Grant = { type: 'seed', speciesId: own, meters: 800 };
+    const twice: Grant[][] = [
+      [meet, meet],
+      [meet, seed],
+      [seed, meet],
+      [seed, seed],
     ];
-    expect(errors(changed({ rewards: both }))).toEqual([at + again(own)]);
+    for (const rewards of twice) expect(errors(changed({ rewards }))).toEqual([at + again(own)]);
     // nor in two different quests
     expect(errors(changed({ rewards: [legend] }))).toEqual([
       `quest ${last.id}: ${again(legend.type === 'meet' ? legend.speciesId : '')}`,
@@ -449,7 +453,7 @@ describe('festivals that share a day', () => {
     ['the same day of every year', yearly('03-01', '03-10'), yearly('03-10', '03-12'), ['b']],
     ['a day after New Year', yearly('12-28', '01-03'), once('2028-01-03', '2028-01-20'), ['b']],
     ['a day of this year', once('2027-02-10', '2027-03-02'), yearly('03-01', '03-05'), ['b']],
-    ['a day of the next one', once('2027-05-10', '2028-03-02'), yearly('03-01', '03-05'), ['b']],
+    ['a day of the next one', once('2028-05-10', '2029-03-02'), yearly('03-01', '03-05'), ['b']],
     ['a day that comes every four years', once('2027-03-05', '2028-03-01'), yearly('02-29', '02-29'), ['b']],
   ])('give together what one of them may give: %s', (_, a, b, later) => {
     expect(errors({ events: [fair('a', a, half), fair('b', b, half)] })).toEqual([]);
@@ -488,10 +492,18 @@ describe('festivals that share a day', () => {
   it('do not count as long as they give what is shipped, on the shipped days and for the same deed', () => {
     const shipped = rawContent.events[0]!;
     const beside = fair('a', shipped.window, amount);
-    expect(errors({ events: [{ ...shipped, tagline: 'A light for everybody' }, beside] })).toEqual([]);
+    const reworded = { ...shipped, tagline: 'A light for everybody' };
+    expect(errors({ events: [reworded, beside] })).toEqual([]);
+    // nor is it to blame for two others on the same days
+    expect(errors({ events: [reworded, beside, fair('b', shipped.window, 1)] })).toEqual([
+      refused('a', 'b'),
+      refused('b', 'a'),
+    ]);
     const easier = shipped.quests.map((q) => ({ ...q, objective: { kind: 'walk', meters: 1 } as const }));
-    const longer = 'start' in shipped.window ? { ...shipped.window, end: shipped.window.start } : shipped.window;
-    for (const patch of [{ quests: easier }, { window: longer }])
+    const [quest, ...others] = shipped.quests;
+    const richer = [{ ...quest!, rewards: [...quest!.rewards, { type: 'buttons', amount: 1 } as const] }, ...others];
+    const shorter = 'start' in shipped.window ? { ...shipped.window, end: shipped.window.start } : shipped.window;
+    for (const patch of [{ quests: easier }, { quests: richer }, { window: shorter }])
       expect(errors({ events: [{ ...shipped, ...patch }, beside] })).toContain(
         `festival ${shipped.id}: gives together with "Fair a" on the same day ${TOO_MUCH}`,
       );

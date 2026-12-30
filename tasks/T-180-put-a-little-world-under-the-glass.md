@@ -5,9 +5,7 @@ phase: 1
 tier: opus
 size: M
 area: app
-status: taken
-since: 2026-12-30 11:10
-by: 2026-12-29-a
+status: done
 needs: [T-029]
 files: [apps/mobile/src/stage/globe/Miniature.tsx (new), apps/mobile/src/stage/globe/miniature.ts (new), apps/mobile/src/stage/globe/SmallLife.tsx (new), apps/mobile/src/stage/globe/Shaken.tsx (new), apps/mobile/src/stage/globe/lamp-light.ts (new), apps/mobile/src/stage/globe/RoomLights.tsx (new), apps/mobile/src/stage/globe/AtHome.tsx (new), apps/mobile/src/stage/globe/small-moves.ts (new), apps/mobile/src/stage/globe/flight.ts (new), apps/mobile/src/stage/globe/rising.ts (new), apps/mobile/src/stage/globe/use-globe-view.ts (new), apps/mobile/src/stage/globe/use-unit.ts (new), apps/mobile/src/stage/globe/Veil.tsx (new), apps/mobile/src/stage/clay/little-world.ts (new), apps/mobile/src/stage/clay/outside.ts, apps/mobile/src/stage/OnStage.tsx, packages/globe/src/models/island.ts, packages/globe/test/models.test.ts, packages/globe/test/surface.ts, apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/globe/Landmarks.tsx, apps/mobile/src/stage/globe/view.ts, apps/mobile/src/stage/place.ts, apps/mobile/src/stage/actors/Figure.tsx, apps/mobile/src/stage/globe/Wild.tsx, apps/mobile/src/stage/look/shaders.ts, apps/mobile/src/stage/look/materials.ts, apps/mobile/src/stage/look/Weather.tsx, apps/mobile/src/stage/camera/rig.ts, apps/mobile/src/stage/camera/now.ts, apps/mobile/src/stage/camera/world.ts, apps/mobile/test/stage/rig.test.ts, apps/mobile/test/stage/miniature.test.ts (new), apps/mobile/test/stage/miniature-flight.test.ts (new), apps/mobile/test/stage/miniature-life.test.ts (new), apps/mobile/test/stage/miniature-view.test.ts (new), e2e/stage.spec.ts, e2e/on-stage.spec.ts, apps/mobile/src/debug/parade.ts, docs/guides/ADD_A_GLOBE.md]
 verify: npx vitest run --project mobile stage/miniature && npm run typecheck -- mobile && npm run e2e -- stage -g globe
@@ -69,6 +67,9 @@ Built from 03:33 UTC on, 30 December. **Looked at by 2026-12-29-a** (somebody wh
 **Looked at**: all eight globes in the evening from three sides and by day; three later globes on a new phone without any of their files; every glass of the wardrobe; the globe screen on 320x568, 360x780, 390x844, 400x640, 820x1180, 840x840, 840x1120 and 1024x1366 in both languages, with and without a friend, with the largest letters, big buttons, left hand, calm and read aloud, at night; twelve quick
 touches; a walk through the real door that is closed in the middle of the flight and goes on, home again, midnight and the next morning; every single picture of the flight in both directions, for calm eyes too; the real Android app and the real iPhone app (`screen-globe` in both).
 **Only a real phone in somebody's hand can prove** how fluent it is: nothing here has a graphics card (T-005). `npm run look -- iphone -g screen-globe` brings the right picture and is red all the same, because that simulator paints one picture a minute and the flight takes four seconds (T-224).
+
+**The checks** (15:05 UTC): `vitest stage/miniature` and the types are green, and so is every test of `stage -g globe` on a machine of GitHub. The check of everybody with all changes of this task (commit `abbca12`) had two red tests, both of others who were writing at that moment: `gestures.test.ts` (T-037) and
+`secure.test.ts`. Both are green since.
 
 What the globe from outside costs, before and after (browser without a graphics card, 390 x 844, measured twice, 07:55 UTC). The time is that of the processor for painting one picture, so it does not matter what else the machine does; pictures per second
 said something else on every machine of GitHub (before 4.42 on `low` and 2.96 on `normal`, after 3.18 and 1.41 on a slower one):

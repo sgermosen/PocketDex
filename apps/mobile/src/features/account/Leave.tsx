@@ -3,11 +3,12 @@ import type { Translator } from '@game/i18n';
 import { useRef, useState } from 'react';
 import { NetError } from '../../contracts/services.ts';
 import { services } from '../../services/index.ts';
+import { tellAboutLetter } from '../../state/forgotten.ts';
 import { useSession } from '../../state/index.ts';
 import type { TextFieldHandle } from '../../ui/index.ts';
-import { Button, PasswordField, problemText, toast, useText, Words } from '../../ui/index.ts';
+import { ask, Button, PasswordField, problemText, toast, useText, Words } from '../../ui/index.ts';
 import { farewellText, lastDayFrom } from './account.ts';
-import { Leaf, Lines, Paper } from './parts.tsx';
+import { Leaf, Lines, Note, Paper } from './parts.tsx';
 
 const whyNot = (t: Translator, error: unknown): string =>
   error instanceof NetError && error.code === 'credentials' ? t('account.field.passwordWrong') : problemText(t, error);
@@ -16,18 +17,21 @@ export interface LeaveProps {
   /** Left out: the account of whoever holds this phone. */
   kid?: MemberInfo;
   back(): void;
+  /** Sends the letter with which somebody chooses a new password. This page opens again when they have signed in with it. */
+  forgotten(email: string): Promise<void>;
   onGone(): void;
 }
 /**
  * Leaving is as easy as coming. The page says what goes, when, and what stays, and keeps saying it while somebody types. It does not ask for a
  * reason, offers nothing, and nobody on it is sad.
  */
-export function Leave({ kid, back, onGone }: LeaveProps) {
+export function Leave({ kid, back, forgotten, onGone }: LeaveProps) {
   const t = useText();
-  const { family, playerId } = useSession();
+  const { family, playerId, email } = useSession();
   const [password, setPassword] = useState('');
-  const [problem, setProblem] = useState<{ error: unknown } | null>(null);
-  const [busy, setBusy] = useState(false);
+  /** The password was refused, or the letter with a new one could not go out. */
+  const [problem, setProblem] = useState<{ at: 'field' | 'letter'; error: unknown } | null>(null);
+  const [busy, setBusy] = useState<'leave' | 'letter' | null>(null);
   const field = useRef<TextFieldHandle>(null);
   const name = kid ? t.nickname(kid.nickname) : '';
   const tz = services.clock.tz();
@@ -38,7 +42,7 @@ export function Leave({ kid, back, onGone }: LeaveProps) {
     if (busy) return;
     // the field lies below the explanation, on a small phone outside of the screen: a pale button would not say what it waits for
     if (!password) return field.current?.focus();
-    setBusy(true);
+    setBusy('leave');
     setProblem(null);
     const body = { password };
     try {
@@ -57,11 +61,36 @@ export function Leave({ kid, back, onGone }: LeaveProps) {
       onGone();
     } catch (error) {
       setPassword('');
-      setProblem({ error });
+      setProblem({ at: 'field', error });
       // brings the field with the reason into view
       field.current?.focus();
     } finally {
-      setBusy(false);
+      setBusy(null);
+    }
+  }
+  async function forgot(address: string): Promise<void> {
+    if (busy) return;
+    const yes = await ask({
+      title: t('account.leave.forgotAsk'),
+      text: t('account.leave.forgotText', { email: address }),
+      icon: 'envelope',
+      yes: { label: t('account.leave.forgotYes'), icon: 'sign-mail' },
+      no: true,
+      grownUp: true,
+    });
+    if (!yes) return;
+    setBusy('letter');
+    setProblem(null);
+    try {
+      await forgotten(address);
+      setBusy(null);
+      // the next one that is typed here is the new one
+      setPassword('');
+      await tellAboutLetter(t('account.leave.forgotSent'));
+    } catch (error) {
+      setProblem({ at: 'letter', error });
+    } finally {
+      setBusy(null);
     }
   }
 
@@ -70,16 +99,22 @@ export function Leave({ kid, back, onGone }: LeaveProps) {
       title={kid ? t('account.leave.titleChild', { name }) : t('account.leave.title')}
       back={busy ? () => undefined : back}
       footer={
-        <Button
-          label={t('account.leave.button')}
-          icon="sign-trash"
-          kind="danger"
-          size="big"
-          wide
-          busy={busy}
-          onPress={() => void go()}
-          testID="account-delete-now"
-        />
+        <>
+          {/* not at the field: with the password itself nothing is wrong */}
+          {problem?.at === 'letter' ? (
+            <Note icon="sign-careful" text={problemText(t, problem.error)} important />
+          ) : null}
+          <Button
+            label={t('account.leave.button')}
+            icon="sign-trash"
+            kind="danger"
+            size="big"
+            wide
+            busy={busy === 'leave'}
+            onPress={() => void go()}
+            testID="account-delete-now"
+          />
+        </>
       }
     >
       <Lines
@@ -128,10 +163,21 @@ export function Leave({ kid, back, onGone }: LeaveProps) {
             setPassword(text);
             if (text) setProblem(null);
           }}
-          problem={problem ? whyNot(t, problem.error) : undefined}
+          problem={problem?.at === 'field' ? whyNot(t, problem.error) : undefined}
           onSubmit={() => void go()}
         />
       </Paper>
+      {/* without a connection nobody knows the address, and no letter leaves this phone */}
+      {email ? (
+        <Button
+          label={t('account.login.forgot')}
+          icon="sign-mail"
+          kind="quiet"
+          busy={busy === 'letter'}
+          onPress={() => void forgot(email)}
+          testID="account-forgot"
+        />
+      ) : null}
     </Leaf>
   );
 }

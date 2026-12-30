@@ -122,7 +122,10 @@
     }
   ],
   "face": {
-    "y": 1.27, "gap": 0.42, "eye": { "kind": "stern", "size": 0.16, "ink": "#141a2b", "glow": "#ffb25e", "dy": 0.02 },
+    "y": 1.27, "gap": 0.42,
+    "eye": {
+      "kind": "stern", "size": 0.16, "ink": "#141a2b", "glow": "#ffb25e", "dy": 0.02, "shape": { "brow": false }
+    },
     "mouth": false, "blush": "#8a7fe0", "blushX": 0.3, "blushY": -0.13, "blushSize": 0.07
   },
   "pose": { "head": [-4, 0, -5] }

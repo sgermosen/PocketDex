@@ -16,24 +16,25 @@ export interface Heard {
 
 /** A new ground does not compile before somebody has listened to it. */
 const STEPS: Record<GroundPattern, Heard> = {
-  quilt: { id: 'footstep-grass', volume: 0.3, rate: 0.84 },
-  mown: { id: 'footstep-grass', volume: 0.36, rate: 1 },
-  sand: { id: 'footstep-puddle', volume: 0.22, rate: 1 },
-  check: { id: 'footstep-path', volume: 0.3, rate: 1 },
-  tent: { id: 'footstep-path', volume: 0.3, rate: 1 },
-  boards: { id: 'footstep-wood', volume: 0.26, rate: 1 },
-  page: { id: 'footstep-wood', volume: 0.22, rate: 1 },
-  drifts: { id: 'footstep-snow', volume: 0.32, rate: 1 },
+  quilt: { id: 'footstep-grass', volume: 0.3, rate: 0.8 },
+  mown: { id: 'footstep-grass', volume: 0.33, rate: 1 },
+  sand: { id: 'footstep-puddle', volume: 0.2, rate: 1 },
+  check: { id: 'footstep-path', volume: 0.28, rate: 1 },
+  tent: { id: 'footstep-path', volume: 0.25, rate: 0.94 },
+  boards: { id: 'footstep-wood', volume: 0.24, rate: 1 },
+  page: { id: 'footstep-wood', volume: 0.2, rate: 0.92 },
+  drifts: { id: 'footstep-snow', volume: 0.29, rate: 1 },
 };
 /** A globe without a ground of its own is made of felt, like the quilt. */
 export const stepOn = (floor: RealmTheme['floor']): Heard => STEPS[floor?.pattern ?? 'quilt'];
 
+/** About equally loud over a whole minute: from one to the next nothing grows. */
 const AROUND = {
-  wind: { id: 'weather-wind', volume: 1, rate: 1 },
-  rain: { id: 'weather-rain', volume: 1, rate: 1 },
-  snow: { id: 'weather-snow', volume: 1, rate: 1 },
-  birds: { id: 'weather-birds', volume: 1, rate: 1 },
-  crickets: { id: 'weather-crickets', volume: 1, rate: 1 },
+  wind: { id: 'weather-wind', volume: 0.8, rate: 1 },
+  rain: { id: 'weather-rain', volume: 0.7, rate: 1 },
+  snow: { id: 'weather-snow', volume: 0.8, rate: 1 },
+  birds: { id: 'weather-birds', volume: 0.65, rate: 1 },
+  crickets: { id: 'weather-crickets', volume: 0.9, rate: 1 },
 } satisfies Record<string, Heard>;
 /** Where the sun stands when the picture lights its lanterns: `dark` in stage/globe/GlobeScene.tsx. */
 const LANTERNS = 0.75;

@@ -348,7 +348,7 @@
     "y": 0.875, "gap": 0.49,
     "eye": {
       "kind": "wise", "size": 0.27, "ink": "#2a1712", "glow": "#ffb04a",
-      "shape": { "lid": 0.14, "tilt": 0.32, "look": [-0.1, -0.1] }
+      "shape": { "lid": 0.14, "tilt": 0.32, "look": [-0.1, -0.1], "brow": false }
     },
     "mouth": "shy", "happy": "open", "sad": "wobble", "mouthY": -0.272, "mouthSize": 0.2, "blush": "#ff9470",
     "blushX": 0.335, "blushY": -0.16, "skin": "#cda37c"
