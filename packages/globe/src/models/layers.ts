@@ -25,7 +25,7 @@ import type { Mesh } from './mesh.ts';
 import { Noise } from './noise.ts';
 import type { Palette } from './palette.ts';
 import type { Pattern } from './pattern.ts';
-import type { Edge, ReliefOptions } from './relief.ts';
+import type { Cloth, Edge, ReliefOptions } from './relief.ts';
 import { relief } from './relief.ts';
 
 export interface Layers {
@@ -165,19 +165,18 @@ export function* drawLayers(mesh: Mesh, l: Layers, p: Palette, detail: 0 | 1, se
     relief(mesh, grid, field, edges, { tolerance, ...more });
 
   draw(move(land, HEM_M), flatAt(0, SEAM_Z, detail ? p.farGround : p.seam));
-  const soft = detail === 0 && pattern.puffy;
-  const [low, high] = [-0.045, 0.03].map((by) => p.floor.map((c) => (soft ? tone(c, by, 1 - by) : c))) as [
-    Colour[],
-    Colour[],
-  ];
-  const tint = (x: number, y: number, c: Colour): Colour => low[pattern.colourAt(x, y)] ?? c;
+  const cloths = p.floor.map((plain) =>
+    detail === 0 && pattern.puffy
+      ? { plain, rim: tone(plain, -0.045, 1.05), heart: tone(plain, 0.03, 0.97) }
+      : { plain },
+  );
+  const cloth = (x: number, y: number): Cloth => cloths[pattern.colourAt(x, y)] ?? { plain: p.ground };
   for (const [i, piece] of l.pieces.entries()) {
     yield;
     draw(least(land, piece), flatAt(0, 0, p.ground), {
-      tint,
+      cloth,
       // the grid would cut the corners of a piece
       ...(detail ? {} : { exact: pattern.pieces[i]! }),
-      ...(soft ? { middle: (x, y, c) => high[pattern.colourAt(x, y)] ?? c } : {}),
     });
   }
   yield;

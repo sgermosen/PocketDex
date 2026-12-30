@@ -45,6 +45,7 @@ export interface Palette {
 const LEAF = colour('#7fbf6a');
 const CREAM = colour('#fff4e0');
 const LAMP = colour('#ffd98a');
+const HONEY = colour('#d9a066');
 const SNOW = colour('#fbfdff');
 /** Painted plaster: cream, butter, rose, sky, mint. */
 const PLASTER = ['#fff0d6', '#ffdf9e', '#f9bfae', '#b9d8f2', '#cbe6b8'].map(colour);
@@ -71,14 +72,15 @@ export function paletteOf(theme: RealmTheme): Palette {
   const wallLight = dark ? 0.84 : 0.93;
   const kerb = apartFrom(tone(mix(path, CREAM, 0.5), 0.02), land, 0.14);
   const street = apartFrom(dark ? mix(path, ground, 0.3) : mix(path, alt, 0.34), [...land, kerb], 0.06);
-  // lighter than anything beside it: whoever looks at the picture for one second knows where the way goes
+  // lighter than anything beside it: whoever looks at the picture for one second knows where the way goes. Where the ground is as light as
+  // snow or a tablecloth, the way has the colour of honey instead
   const brightest = Math.max(...land.map(lightness));
-  const way = mix(path, CREAM, 0.35);
-  const trail = apartFrom(
-    atLightness(way, Math.min(0.965, Math.max(lightness(way), brightest + 0.05))),
-    [...land, green],
-    0.065,
-  );
+  const pale = mix(path, CREAM, 0.35);
+  const way =
+    brightest > 0.89
+      ? atLightness(mix(path, HONEY, 0.6), 0.83)
+      : atLightness(pale, Math.max(lightness(pale), brightest + 0.05));
+  const trail = apartFrom(way, [...land, green], 0.065);
   return {
     ground,
     farGround: middle,

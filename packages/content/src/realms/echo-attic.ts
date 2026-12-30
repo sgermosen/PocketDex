@@ -390,7 +390,7 @@ export const realm: RealmDef = {
     sky: ['#1f4a54', '#f7d28a'],
     ground: '#a0719c',
     groundAlt: '#885b85',
-    floor: { pattern: 'boards', colours: ['#a0719c', '#8f6190', '#b083a6', '#976a86'] },
+    floor: { pattern: 'boards', colours: ['#a0719c', '#8a5d8b', '#b088a8', '#966883'] },
     path: '#fdeec9',
     water: '#4aa39f',
     accent: '#f4b02e',
