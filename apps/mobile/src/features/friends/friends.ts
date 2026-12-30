@@ -1,0 +1,68 @@
+/** Who stands where on the page of the friends, and what a picture in front of the camera says. Nothing here knows React. */
+import type { FriendInfo } from '@game/core';
+import { BALANCE } from '@game/core';
+import type { Translator } from '@game/i18n';
+import { NetError } from '../../contracts/services.ts';
+import { codeFromLink, familyCode } from '../../nav/invite.ts';
+import { problemText } from '../../ui/text/problem.ts';
+
+export interface Table {
+  /** They ask, and a grown-up over there has agreed already. */
+  asking: FriendInfo[];
+  /** This player has said yes, and the own grown-up decides. */
+  waiting: FriendInfo[];
+  /** This side is complete, the other one is not. */
+  asked: FriendInfo[];
+  close: FriendInfo[];
+}
+const PLACES = { incoming: 'asking', waitingParent: 'waiting', outgoing: 'asked', friend: 'close' } as const satisfies Record<
+  FriendInfo['status'],
+  keyof Table
+>;
+
+/** By name and by nothing else: nobody is a better friend than another. The own family sits at a table of its own. */
+export function sorted(friends: readonly FriendInfo[], t: Pick<Translator, 'nickname' | 'locale'>): Table {
+  const table: Table = { asking: [], waiting: [], asked: [], close: [] };
+  for (const friend of friends) if (!friend.family) table[PLACES[friend.status]].push(friend);
+  for (const group of Object.values(table) as FriendInfo[][])
+    group.sort((a, b) => t.nickname(a.nickname).localeCompare(t.nickname(b.nickname), t.locale));
+  return table;
+}
+
+/** What somebody held in front of the camera, or typed. null = not one of ours. */
+export type Read = { code: string } | { family: true } | null;
+export function readCode(text: string): Read {
+  const code = familyCode(text);
+  if (code) return { code };
+  return codeFromLink(text) ? { family: true } : null;
+}
+
+/** Four and four, as people say it to each other. */
+export const inHalves = (code: string): string => `${code.slice(0, 4)} ${code.slice(4)}`;
+
+/** What has become of a letter: the answer of the server, and whether they were friends before it. */
+export type Outcome = 'relative' | 'already' | 'made' | 'sent';
+export function outcomeOf(answer: FriendInfo, before: readonly FriendInfo[]): Outcome {
+  if (answer.family) return 'relative';
+  if (answer.status !== 'friend') return 'sent';
+  return before.some(({ playerId, status }) => playerId === answer.playerId && status === 'friend') ? 'already' : 'made';
+}
+
+const { friendsMax, friendRequestsOpen } = BALANCE.limits;
+/** Some codes of the server mean something else here than on other pages. */
+export function whyNot(t: Translator, error: unknown): string {
+  // 503 is a server with too much to do, and says "busy" as well
+  const code = error instanceof NetError && error.status !== 503 ? error.code : null;
+  switch (code) {
+    case 'code':
+      return t('friends.find.code');
+    case 'invalid':
+      return t('friends.find.own');
+    case 'busy':
+      return t('friends.find.open', { count: friendRequestsOpen });
+    case 'lifetimeCap':
+      return t('friends.find.full', { count: friendsMax });
+    default:
+      return problemText(t, error);
+  }
+}

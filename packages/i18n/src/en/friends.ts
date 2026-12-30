@@ -1,2 +1,90 @@
-/** Texts for friends and friend codes. Same keys in src/es/friends.ts. */
-export const friends = {} as const;
+/**
+ * Texts for friends in other families. Nobody is pulled here: a question without an answer simply stays in its place, and a no
+ * needs no reason. Same keys in src/es/friends.ts.
+ */
+export const friends = {
+  title: 'Friends',
+  yours: 'Your friends',
+  /** The own code, as a picture and as eight signs. It is held out to somebody who stands beside you. */
+  card: {
+    show: 'Show this to somebody you know.',
+    picture: 'Your picture. Its signs are {code}.',
+  },
+  /** While nobody is there yet. */
+  nobody: 'Friends are people we know. A grown-up says yes to each of them.',
+
+  asks: {
+    /** Below the name of somebody who asks. */
+    question: 'Do you know each other?',
+    yes: 'Yes, please',
+    no: 'No, thanks',
+  },
+  /** The yes of a child is one half. The other half is said by its grown-up. */
+  waiting: 'Your grown-up still says yes or no.',
+  asked: 'Your letter is on its way.',
+  takeBack: 'Take it back',
+
+  find: {
+    button: 'Find somebody you know',
+    title: 'Somebody you know',
+    hint: 'Hold the other phone in front of it.',
+    read: 'We have read it together',
+    grownUpTypes: 'A grown-up can type the code',
+    field: 'The eight signs',
+    short: 'A code has eight signs: letters and numbers.',
+    look: 'Send the letter',
+    /** Why this code does not lead to somebody. */
+    code: 'Nobody has this code. Look at the picture again.',
+    own: 'That is your own picture. Hold the other phone in front of it.',
+    stranger: 'That is another kind of picture. The right one is on this page of the other phone.',
+    /** The invitation with which a phone joins a family looks the same. */
+    familyKey: 'That one is for joining a family. The picture for friends is on this page of the other phone.',
+    open: '{count} letters are on their way already. Let one arrive first, or take one back.',
+    full: 'Your table is full: {count} friends.',
+    relative: '{name} belongs to your family already.',
+    already: '{name} is your friend already.',
+  },
+  sent: {
+    /** A child has asked, and a grown-up on each side decides. */
+    both: 'Now a grown-up says yes on both sides.',
+    /** A grown-up has asked: this side is complete. */
+    other: 'Now they say yes or no on the other side.',
+    made: '{name} sits at your table now.',
+    lovely: 'Lovely!',
+    /** For screen readers, who do not see the ticks beside the faces. */
+    saidYes: '{who}: yes',
+    decides: '{who}: not yet',
+    me: 'You',
+    myGrownUp: 'Your grown-up',
+    theirGrownUp: 'A grown-up on the other side',
+  },
+
+  friend: {
+    gift: 'Send a gift',
+    end: 'End the friendship',
+    ask: 'End the friendship with {name}?',
+    /** Whoever wants to get rid of somebody must not be afraid of an answer. */
+    text: 'Nobody gets a message. You can start again whenever both want to.',
+    yes: 'End it',
+    no: 'Stay friends',
+    ended: 'The friendship has ended.',
+  },
+
+  /** On the phone of a grown-up. */
+  child: {
+    title: 'Friends of {name}',
+    text: 'You can end each of these friendships at any time, just as easily as you said yes.',
+    nobody: '{name} has no friends in other families yet.',
+    waits: 'Waits for your answer.',
+    asks: 'Would like to be friends.',
+    answer: 'Answer',
+    end: 'End',
+    ask: 'End the friendship between {kid} and {name}?',
+  },
+
+  /** Friends and gifts need the server. */
+  guest:
+    'Friends and gifts come with a family account. A grown-up makes it, and everything that you have found stays with you.',
+  /** A grown-up without a confirmed address cannot sign for anybody. */
+  letter: 'To our letter',
+} as const;
