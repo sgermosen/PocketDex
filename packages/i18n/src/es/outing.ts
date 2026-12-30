@@ -17,7 +17,7 @@ export const outing = {
     weather: '¿Cómo está el tiempo? Con mucho calor, hielo o tormenta, hoy jugamos en casa.',
     evening: {
       soon: 'El sol se pone pronto. ¿Hoy solo una vuelta corta?',
-      dark: 'Ya es de noche. Solo por calles con luz, y con algo que brille.',
+      dark: 'El sol duerme. Solo por calles con luz, y con algo que brille.',
     },
   },
 

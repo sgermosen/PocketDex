@@ -181,7 +181,7 @@ export function ShopScreen({ params }: { params: Screens['shop'] }) {
         <Button
           label={t(WORN.has(look.slot) ? 'shop.putOn' : 'shop.useIt')}
           hint={offer.name}
-          icon={`slot-${look.slot}`}
+          picture={<BigPicture look={look} size={low ? 40 : 50} />}
           size={low ? 'normal' : 'big'}
           wide
           onPress={() => putOn(look)}

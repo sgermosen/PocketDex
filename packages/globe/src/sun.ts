@@ -10,6 +10,8 @@ const RAD = Math.PI / 180;
 const EPOCH = Date.UTC(2000, 0, 1, 12);
 /** The upper edge of the sun touches the horizon, and the air bends its light. */
 const HORIZON = Math.sin(-0.833 * RAD);
+/** So far below the horizon a street without lamps is dark: the end of the civil twilight. */
+const NIGHT = Math.sin(-6 * RAD);
 const DEGREES_PER_MS = 360 / DAY;
 /** The sun moves on between noon and evening. After three looks the answer stands still to the second. */
 const LOOKS = 3;
@@ -26,6 +28,15 @@ function sunAt(ms: number): { declination: number; ahead: number } {
     declination: Math.asin(Math.sin(tilt) * Math.sin(longitude)),
     ahead: ((((mean - ascension + 180) % 360) + 360) % 360) - 180,
   };
+}
+
+/** Is it dark there, in the evening, before the sun comes up, or in the middle of a winter without any sun? */
+export function isNight({ lat, lng }: LatLng, now: number): boolean {
+  const { declination, ahead } = sunAt(now);
+  const sundial = (((now % DAY) - DAY / 2) * DEGREES_PER_MS + lng + ahead) * RAD;
+  const height =
+    Math.sin(lat * RAD) * Math.sin(declination) + Math.cos(lat * RAD) * Math.cos(declination) * Math.cos(sundial);
+  return height < NIGHT;
 }
 
 /** The moment of sunset on the local day of this clock, in milliseconds. null = the sun stays up or stays down all day. */

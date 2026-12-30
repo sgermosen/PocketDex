@@ -17,7 +17,8 @@ export const outing = {
     /** In the place of the weather, when the real sun would go down before everybody is home. Sentences 10 and 11. */
     evening: {
       soon: 'The sun goes down soon. A short round today?',
-      dark: 'It is dark outside. Only where the street is bright, and with something that shines.',
+      // also right after sunset and early in the morning, when "it is night" would not be true
+      dark: 'The sun is asleep. Only where the street is bright, and with something that shines.',
     },
   },
 

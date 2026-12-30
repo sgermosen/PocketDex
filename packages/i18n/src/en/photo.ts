@@ -69,7 +69,8 @@ export const photo = {
     ready: 'Your picture',
     another: 'Another one',
     keep: 'Keep it',
-    show: 'Show it',
+    // the two words stay together on the smallest phone
+    show: 'Show\u00a0it',
     /** For the grown-up. */
     onlyHere: 'It is still only here. When you go on, it is gone.',
     kept: 'Kept. You find it with your photos.',

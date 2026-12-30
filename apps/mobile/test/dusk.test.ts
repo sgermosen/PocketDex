@@ -28,7 +28,17 @@ describe('the real daylight', () => {
   it('never ends when the sun stays up or down all day', () => {
     expect(duskOfDay(null, SUNSET)).toBe('light');
     const tromso = { center: { lat: 69.65, lng: 18.96 } };
-    expect(duskAt(tromso, { now: Date.parse('2026-12-21T16:00Z'), tz: 60 })).toBe('light');
+    expect(duskAt(tromso, { now: Date.parse('2026-12-21T11:00Z'), tz: 60 })).toBe('light');
+    expect(duskAt(tromso, { now: Date.parse('2027-06-21T22:00Z'), tz: 120 })).toBe('light');
+  });
+
+  it('knows the dark that is not the evening: before the morning, after midnight, in a winter without sun', () => {
+    const dublin = { center: { lat: 53.35, lng: -6.26 } };
+    const at = (time: string) => duskAt(dublin, { now: Date.parse(`2027-01-18T${time}Z`), tz: 0 });
+    // the quiet hours of the children end at seven, the sun comes up at half past eight
+    expect(['00:10', '07:05', '08:20', '12:00'].map(at)).toEqual(['dark', 'dark', 'light', 'light']);
+    const tromso = { center: { lat: 69.65, lng: 18.96 } };
+    expect(duskAt(tromso, { now: Date.parse('2026-12-21T16:00Z'), tz: 60 })).toBe('dark');
   });
 
   it('belongs to the place of the globe, and to nothing else', () => {
@@ -43,7 +53,7 @@ describe('the real daylight', () => {
       'dark',
       'dark',
     ]);
-    expect(duskAt(madrid, { now: at('23:59').now + 2 * MINUTE, tz: 60 })).toBe('light');
+    expect(duskAt(madrid, { now: at('23:59').now + 2 * MINUTE, tz: 60 })).toBe('dark');
     for (const time of ['15:00', '18:00', '23:59']) expect(duskAt(null, at(time))).toBe('light');
   });
 });
