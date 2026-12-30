@@ -352,7 +352,7 @@ Everything from `../../ui/index.ts`. Buttons are toys, panels are paper: no own 
 | `Rows`, `Row` | A list on one card | `title text`, `icon` or `picture`, `end` (toggle, value, button), `onPress` (the whole line) |
 | `EmptyState`, `Loading` | Nothing here, not here yet. In the middle of a page that has nothing else on it | `title text icon`, `action` (props of a `Button`) · `text`, `share` 0-1 |
 | `Trouble`, `Note` | The server gave no answer: lies above what was known before, with *Try again* · one soft sentence in the middle of a page: a refusal, a hint | `error`, `again` · `text`, `icon` (the sleeping postman) |
-| `Tag`, `RibbonTitle`, `ScreenHeader` | Small label, titles without a `Page` | `label icon colour strong` · `title icon` |
+| `Tag`, `RibbonTitle`, `ScreenHeader` | Small label, titles without a `Page` | `label icon colour strong lines` (`lines={2}` where a name of a player has little room) · `title icon` |
 | `Button` | Every action | `label icon`, `kind` 'primary' 'secondary' 'quiet' 'danger', `size="big"` (the one next step), `price` {text, icon, said} (*said* = for the ear: "70 buttons"), `picture` = the very thing instead of an icon, `busy disabled wide colour hint` |
 | `IconButton` | A round toy with a picture | `icon`, `label` (spoken), `caption` (shows it), `badge` number or true, `held size kind` |
 | `Toy` | An own shape that goes down under the finger | `label`, `colour` = `vinyl(hex)`, `round`, `thick`, `onPress` |

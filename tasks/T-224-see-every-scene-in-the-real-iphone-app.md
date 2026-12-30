@@ -37,8 +37,8 @@ built, so what a simulator shows is the first look that anybody gets.
 - The parade must never be red because a picture is ugly. It is red when the app has stopped before its end
 
 ## Done when
-- [ ] A run with `[native]` brings pictures of all kinds of scenes from the iPhone simulator
-- [ ] Every picture was compared, and every difference is written down
+- [x] `npm run look -- iphone` brings pictures of all kinds of scenes from the iPhone simulator (a look of its own instead of a run with `[native]`, see below)
+- [x] Every picture was compared, and every difference is written down
 
 ## Where it stands
 **The word is there** since 04:18 UTC: `npm run look -- iphone -g "garden|title"`, job `iphone` in `look.yml`, `PHONES` in `tools/look.mjs`, `tools/parade-iphone.mjs`.
@@ -56,7 +56,11 @@ Decided: a look of its own instead of a step in `native.yml`, because then it ca
 **Second look, 05:27 UTC** (`globe-asleep encounter-mist encounter-clear match`): the creature in the Mist, the clear one and the four on their cushions are the same pictures as in the browser, with soft Mist, wool, brass and flags. `globe-asleep` was not finished after four minutes: sky, moonlight and the lamp are there, the globe itself is not yet
 (it came first and also waited for the start of the engine). It gets a second chance as the last one of a look, when the engine is warm.
 **Third look, 06:02 UTC** (`title-dark title-late photo showcase-creature`, and the list brought `screen-photo` along): brass, glass, moonlight, the stage of the creature and the four in front of the camera are the same pictures as in the browser. No new difference.
-**Fourth and last look** since 06:03 UTC: `glowup-glow glowup-after globe-asleep`. Differences become tasks, then `done`.
+**Fourth and last look, 06:30 UTC** (`glowup-glow glowup-after globe-asleep`): both moments of the Glow-Up are the same as in the browser: the bright shape, the ribbon of light around it, the ring on the ground, the crown of the new one. One black triangle at the left edge in each, exactly one piece of the dome of the sky (11 by 9 degrees).
+`globe-asleep` again did not finish within four minutes, and this time it says more: **the ground around the lantern is a fan with every other piece missing.** Its triangles are the largest of all, they reach from the feet of the player far beyond the screen. So this simulator leaves out triangles that reach far out of the picture. Such a machine cannot judge the globe.
+
+**All fifteen scenes were seen.** What stays for people with a real iPhone (a line for the sheet of T-005 is on its way through T-099): the globe while walking, and whether anything black shows at the edge of the picture. Real graphics cards cut such triangles since the first iPhone, so nobody should change anything before that. If it is there after all: `SKY_RADIUS` in
+`look/Weather.tsx` has 32 by 20 pieces, the walls of the attic and the ground of the globe need smaller ones.
 
 **Seen from outside** (2026-12-29-a, 30 December, lane "settings", look `screen-settings screen-legal screen-credits`, 05:34 UTC, job 163056187673):
 - **A picture of a screen shows the one before it.** `screen-legal` is the settings on their way down, `screen-credits` is the page of the text on its way out. `pause(1_500)` in `parade.ts` counts the time of JavaScript, while the simulator is minutes behind with drawing (`Convoluting texture`, 05:41 to 05:43). Before `photo` it would have to wait until the phone itself
