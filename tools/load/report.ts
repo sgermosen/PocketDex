@@ -155,6 +155,8 @@ export interface Result {
   phones: number;
   book: Book;
   samples: readonly Sample[];
+  /** Everything at once, on purpose: how busy the machine was says nothing about a Saturday. */
+  isRush?: boolean;
 }
 
 /** What is wrong with the rehearsal or was lost: these must never happen. */
@@ -226,11 +228,11 @@ export function markdown(result: Result): string {
     thousands(r.errors),
   ];
   const bad = failures(result);
-  const slow = limits(result);
+  const slow = result.isRush ? [] : limits(result);
   const perSecond = total.count / Math.max(1, result.seconds);
   const parts = [
     `### ${result.title}`,
-    `${new Date(result.startedAt).toISOString().slice(0, 16).replace('T', ' ')} UTC, version ${result.version}, ${Math.round(result.seconds / 60)} minutes, ${thousands(result.phones)} phones. ` +
+    `${new Date(result.startedAt).toISOString().slice(0, 16).replace('T', ' ')} UTC, version ${result.version.slice(0, 7)}, ${Math.round(result.seconds / 60)} minutes, ${thousands(result.phones)} phones. ` +
       `${perSecond.toFixed(1)} requests a second, ${book.busiest().toFixed(1)} in the busiest ten seconds.` +
       (book.bytes ? ` ${(book.bytes / 1e6 / Math.max(1, result.seconds)).toFixed(1)} MB a second.` : ''),
     table(

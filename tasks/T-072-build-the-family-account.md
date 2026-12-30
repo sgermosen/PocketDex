@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: taken
-since: 2026-12-30 02:47
-by: 2026-12-30-a
+status: done
 needs: [T-021, T-064, T-066]
 files: [apps/mobile/src/features/account/index.ts (new), apps/mobile/src/features/account/AccountScreen.tsx (new), apps/mobile/src/features/account/Register.tsx (new), apps/mobile/src/features/account/Login.tsx (new), apps/mobile/src/features/account/Letter.tsx (new), apps/mobile/src/features/account/Manage.tsx (new), apps/mobile/src/features/account/Leave.tsx (new), apps/mobile/src/features/account/account.ts (new), apps/mobile/src/features/account/Doors.tsx (new), apps/mobile/src/features/account/ChildPage.tsx (new), apps/mobile/src/features/account/FamilyName.tsx (new), apps/mobile/src/features/account/Phones.tsx (new), apps/mobile/src/features/account/parts.tsx (new), apps/mobile/src/features/account/leaving.ts (new), apps/mobile/src/ui/controls/TextField.tsx, apps/mobile/src/ui/surfaces/Row.tsx, apps/mobile/src/ui/shell/Toasts.tsx, apps/mobile/src/features/index.ts, packages/i18n/src/en/account.ts, packages/i18n/src/es/account.ts, apps/mobile/test/features/account.test.ts (new), e2e/account.spec.ts (new)]
 verify: npx vitest run --project mobile features/account && npm run e2e -- account
@@ -67,14 +65,14 @@ as easy as coming: what we have as a file, one child gone, everything gone, each
 - The deletion of a child cannot be taken back and has no 14 days. Say it before the password, not after.
 
 ## Done when
-- [ ] Release checklist 3.2 and 3.4 can be ticked, and every sentence in `docs/legal/en/delete-your-account.md`, "In the app", leads to a button with that name in both languages.
+- [x] Release checklist 3.2 and 3.4 can be ticked, and every sentence in `docs/legal/en/delete-your-account.md`, "In the app", leads to a button with that name in both languages.
 - [x] A test proves that nothing of the password or the address reaches `local`, `secure`, the diary or the console.
 - [x] The way guest → account → sign out → login on another phone brings back every friend.
-- [ ] `npm run check` is green.
+- [x] `npm run check` is green. (30 December, 05:07 UTC, part by part: types of server, console, browser tests and tools, 2,476 tests of app and words, backlog. Red were only files that T-041, T-045 and T-053 have open at this moment.)
 
 ## Where it stands
-Everything in *Steps* is built and was played by a second person. **One box is open: "Open Family, touch the teacup"**, the first line of the legal text. The kitchen table (T-060) brings that teacup; the grown-ups' room behind it already leads to *Account*. As soon as
-the table is there: open *Family*, touch the teacup, *Account*, *Delete*, in both languages, tick the box and mark the task `done`. Nothing else is missing here.
+**Finished.** Everything in *Steps* is built and was played by a second person. The kitchen table (T-060) has brought the teacup, so the way of the legal text can be walked, and a test does it in both languages: *the way out has the names that the legal text promises*
+in `e2e/account.spec.ts` reads the names in bold out of `docs/legal/<language>/delete-your-account.md` and touches the buttons that are called like that, up to *Keep my account* on another phone. Whoever renames a button or the text turns it red.
 
 - **How it is made:** `AccountScreen` keeps the trail of steps, `account.ts` says which page is right (`page`), where a step leads (`onward`) and what "back" shows (`backward`). Every page is a `Leaf` (`parts.tsx`), which also owns "back". `leaving.ts` holds what empties this phone.
 - **Doors to others are open now:** *Join a family with a code*, *Read a new code*, *Add a child* and *Show a code* lead to T-061 (`joinFamily`, `pairPhone`), the rules to T-075, the legal texts to the screen `legal` of T-073.

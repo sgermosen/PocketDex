@@ -52,7 +52,7 @@ test('a tray closes with its handle and with every way back, and its screen is s
   await game.tap('A tray, always tall');
   await expect(tray).toBeVisible();
   await game.settled();
-  const handle = (await tray.getByRole('button', { name: 'Close' }).nth(1).boundingBox())!;
+  const handle = (await tray.getByRole('button', { name: 'Close' }).first().boundingBox())!;
   const x = handle.x + handle.width / 2;
   await game.page.mouse.move(x, handle.y + 20);
   await game.page.mouse.down();

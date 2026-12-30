@@ -126,8 +126,7 @@ test('two touches in one moment are one: they come before the glass has changed'
   // the ground of the sheet
   await game.page
     .getByTestId('screen-bag')
-    .getByRole('button', { name: 'Close' })
-    .first()
+    .getByTestId('sheet-veil')
     .evaluate((one: HTMLElement) => {
       one.click();
       one.click();

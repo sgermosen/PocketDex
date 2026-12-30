@@ -1,7 +1,7 @@
 import type { Creature, Species } from '@game/core';
 import type { Translator } from '@game/i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import type { Screens } from '../../contracts/nav.ts';
 import type { StageCreature } from '../../contracts/stage.ts';
@@ -13,14 +13,17 @@ import { useGame } from '../../state/index.ts';
 import {
   Button,
   Card,
+  Heard,
   realmColours,
   SPACE,
   say,
   Tag,
   ThemeProvider,
   ThumbPad,
+  TOUCH_BIG,
   toast,
   toSay,
+  useSaid,
   useText,
   useTheme,
   Words,
@@ -32,10 +35,12 @@ import { PaintedGlow } from './PaintedGlow.tsx';
 export const GLOW_MS = 3_600;
 /** Time to see who has come out of the light, before words are written about it. */
 const LOOK_MS = 1_200;
+/** Whoever drums on the glass would sweep the great moment away: first there are the words, then comes the button. */
+const READ_MS = 900;
 /** So long both thumbs lie there. */
 const HOLD_MS = 1_000;
 
-type Phase = 'before' | 'glow' | 'after' | 'card';
+type Phase = 'before' | 'glow' | 'after' | 'card' | 'hello';
 type Thumb = 'big' | 'small';
 
 /** The great moment: somebody grows up in a coat of light. */
@@ -132,18 +137,22 @@ function Moment({
     return () => clearTimeout(timer);
   }, [phase]);
   useEffect(() => {
-    if (phase !== 'after') return;
-    const timer = setTimeout(() => setPhase('card'), LOOK_MS);
+    if (phase !== 'after' && phase !== 'card') return;
+    const timer = phase === 'after' ? setTimeout(setPhase, LOOK_MS, 'card') : setTimeout(setPhase, READ_MS, 'hello');
     return () => clearTimeout(timer);
   }, [phase]);
+  const waiting = phase === 'before';
+  const card = phase === 'card' || phase === 'hello';
+  const question = t('creature.glowUp.ready', { name });
+  useSaid(waiting && !forTwo ? question : null);
   const words = next ? toSay(next.name, next.moment) : '';
   useEffect(() => {
-    if (phase !== 'card' || !words) return;
+    if (!card || !words) return;
     AccessibilityInfo.announceForAccessibility(words);
     if (!readAloud) return;
     const stop = say({ text: words, language });
     return stop;
-  }, [phase, words, readAloud, language]);
+  }, [card, words, readAloud, language]);
 
   const from: StageCreature = {
     key: uid,
@@ -152,19 +161,13 @@ function Moment({
     size: creature.size,
   };
   if (!next) return null;
-  const waiting = phase === 'before';
-  const card = phase === 'card';
   return (
     <View style={styles.screen} pointerEvents="box-none">
       {noPicture ? <View style={styles.dusk} pointerEvents="none" /> : null}
       <OnStage
         testID="glow-up-screen"
         scene={{ kind: 'glowup', from, to: next.id, step: card ? 'after' : phase }}
-        {...(waiting
-          ? { title: t('creature.glowUp.ready', { name }), onBack: nav.back }
-          : card
-            ? { title: next.name }
-            : {})}
+        {...(waiting ? { title: question, onBack: nav.back } : card ? { title: next.name } : {})}
         instead={
           <PaintedGlow
             from={species}
@@ -185,11 +188,11 @@ function Moment({
                   <Tag label={t('creature.glowUp.newPage')} icon="tab-album" colour="#f2a93b" strong />
                 </Animated.View>
               ) : null}
-              <Pressable accessible={false} onPress={() => say({ text: words, language })}>
+              <Heard text={words}>
                 <Words kind={low ? 'body' : 'story'} align="center">
                   {next.moment}
                 </Words>
-              </Pressable>
+              </Heard>
             </Animated.View>
           ) : null
         }
@@ -212,16 +215,21 @@ function Moment({
                 <NotNow />
               </>
             )
+          ) : phase === 'hello' ? (
+            <Animated.View entering={calm ? FadeIn.duration(150) : ZoomIn.springify().damping(14).stiffness(240)}>
+              <Button
+                label={t('creature.glowUp.hello', { name: called })}
+                icon="emote-hi"
+                size="big"
+                wide
+                feeling="success"
+                onPress={nav.back}
+                testID="glow-hello"
+              />
+            </Animated.View>
           ) : card ? (
-            <Button
-              label={t('creature.glowUp.hello', { name: called })}
-              icon="emote-hi"
-              size="big"
-              wide
-              feeling="success"
-              onPress={nav.back}
-              testID="glow-hello"
-            />
+            // the picture keeps its place until the button comes
+            <View style={styles.soon} />
           ) : null
         }
       >
@@ -257,13 +265,17 @@ function TwoThumbs({ onBoth, low }: { onBoth: () => void; low: boolean }) {
     }
     setHeld((now) => (now[thumb] === on ? now : { ...now, [thumb]: on }));
   };
+  const line = t(
+    both ? 'creature.glowUp.both' : held.big || held.small ? 'creature.glowUp.one' : 'creature.glowUp.two',
+  );
+  useSaid(line);
   const thumbs: Thumb[] = leftHanded ? ['small', 'big'] : ['big', 'small'];
   const share = low ? 0.74 : 1;
   return (
     <View style={styles.two}>
       <Card stitched={false} round={22} style={styles.line}>
         <Words kind="strong" align="center" accessibilityLiveRegion="polite">
-          {t(both ? 'creature.glowUp.both' : held.big || held.small ? 'creature.glowUp.one' : 'creature.glowUp.two')}
+          {line}
         </Words>
       </Card>
       <View style={styles.pads}>
@@ -294,6 +306,7 @@ const styles = StyleSheet.create({
   },
   card: { gap: SPACE.small },
   page: { alignSelf: 'center' },
+  soon: { height: TOUCH_BIG },
   two: { alignItems: 'center', gap: SPACE.medium },
   line: { paddingVertical: SPACE.small, paddingHorizontal: SPACE.normal },
   pads: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.huge },

@@ -3,7 +3,7 @@ import { FESTIVAL_REALM, heartsOf } from '@game/core';
 import type { Translator } from '@game/i18n';
 import type { ComponentRef } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { Screens } from '../../contracts/nav.ts';
 import { playFx } from '../../fx/index.ts';
 import { nav, useInFront, useMusic } from '../../nav/index.ts';
@@ -15,6 +15,7 @@ import {
   Card,
   colours,
   feel,
+  Heard,
   Icon,
   IconButton,
   realmColours,
@@ -32,17 +33,18 @@ import { Carried, FLIGHT_MS, useCarry } from './carry.tsx';
 import { Gone } from './Gone.tsx';
 import { Growing } from './Growing.tsx';
 import { LevelButton } from './LevelButton.tsx';
+import { middleBeside, mouthReach } from './mouth.ts';
 import type { Move } from './Painted.tsx';
 import { PaintedFriend } from './Painted.tsx';
 import { BreakTray, GlowTray, MoreTray } from './Trays.tsx';
 import { Treats } from './Treats.tsx';
 import { readClock, useClock } from './use-clock.ts';
 
-/** Points around the middle of the friend that count as its mouth. Children aim at the whole creature. */
-const MOUTH = 110;
 /** Below this the round buttons, the treats and the big step get smaller, so that the friend keeps its room. */
 const LOW = 640;
 const BUDDY_TIP = 'tip:buddy';
+/** One level, one celebration. A small hand that drums on the button would spend everything that the family has collected. */
+const LEVEL_REST_MS = 1_000;
 
 /** The page of one friend: how it is, what it likes, and what it could need next. */
 export function CreatureScreen({ params: { uid } }: { params: Screens['creature'] }) {
@@ -67,10 +69,9 @@ export function CreatureScreen({ params: { uid } }: { params: Screens['creature'
   );
 }
 
-const middleOf = (box: ComponentRef<typeof View> | null): Spot | null => {
-  if (!box) return null;
-  const { left, top, width, height } = box.getBoundingClientRect();
-  return width ? { x: left + width / 2, y: top + height / 2 } : null;
+const placeOf = (box: ComponentRef<typeof View> | null): DOMRect | null => {
+  const place = box?.getBoundingClientRect();
+  return place?.width ? place : null;
 };
 
 interface Why {
@@ -93,8 +94,8 @@ function whyNot(t: Translator, refusal: GameErrorCode, missing: LevelStep['missi
 
 function Friend({ creature, species }: { creature: Creature; species: Species }) {
   const t = useText();
-  const { calm } = useTheme();
-  const { height, fontScale } = useWindowDimensions();
+  const { calm, leftHanded } = useTheme();
+  const { width, height, fontScale } = useWindowDimensions();
   const low = height < LOW;
   const stage = useStageApi();
   const noPicture = useStageMissing();
@@ -108,7 +109,12 @@ function Friend({ creature, species }: { creature: Creature; species: Species })
 
   const free = useRef<ComponentRef<typeof View>>(null);
   const painted = useRef<ComponentRef<typeof View>>(null);
-  const mouth = (): Spot | null => (noPicture ? middleOf(painted.current) : null) ?? middleOf(free.current);
+  const mouth = (): Spot | null => {
+    const drawn = noPicture ? placeOf(painted.current) : null;
+    if (drawn) return { x: drawn.left + drawn.width / 2, y: drawn.top + drawn.height / 2 };
+    const middle = placeOf(free.current);
+    return middle && middleBeside(middle, leftHanded);
+  };
 
   const [move, setMove] = useState<Move>({ times: 0, what: 'hop' });
   const act = (what: Move['what']): void => setMove(({ times }) => ({ times: times + 1, what }));
@@ -137,6 +143,18 @@ function Friend({ creature, species }: { creature: Creature; species: Species })
     if (noPicture) playFx('hearts', { at: mouth() ?? undefined });
     else stage.cue({ cue: 'hearts', key: uid });
   }
+  /** Somebody has touched the friend itself. In the 3D picture it hops by itself. */
+  const greet = (): void => {
+    feel.tap();
+    act('hop');
+  };
+  useEffect(
+    () =>
+      stage.onTap((tap) => {
+        if (tap.on === 'creature' && tap.key === uid) feel.tap();
+      }),
+    [stage, uid],
+  );
   function refuse(text: string, icon: IconName): void {
     feel.softNo();
     toast({ text, icon, key: 'creature' });
@@ -161,9 +179,13 @@ function Friend({ creature, species }: { creature: Creature; species: Species })
     );
     return true;
   }
+  const grownAt = useRef(0);
   function grow(): void {
+    if (Date.now() - grownAt.current < LEVEL_REST_MS) return feel.tap();
     const result = run({ type: 'creature.level', uid });
     if (!result.ok) return refuse(t(`common.error.${result.error}`), 'medal');
+    grownAt.current = Date.now();
+    feel.success();
     cheer(result.events);
     playFx('burst', { at: mouth() ?? undefined, tints: [species.tint[1], '#fff3cf', species.tint[0]] });
     AccessibilityInfo.announceForAccessibility(t('common.word.level', { level: creature.level + 1 }));
@@ -206,6 +228,7 @@ function Friend({ creature, species }: { creature: Creature; species: Species })
   );
   const { missing, keeperLevel, refusal } = level;
   const why: Why | null = refusal ? whyNot(t, refusal, missing, keeperLevel) : null;
+  const reason = why?.how ? `${why.text} ${why.how}` : (why?.text ?? '');
 
   return (
     <View style={styles.screen} pointerEvents="box-none">
@@ -268,9 +291,10 @@ function Friend({ creature, species }: { creature: Creature; species: Species })
             low={low && fontScale < 1.3}
             reaches={(at) => {
               const middle = mouth();
-              return !!middle && Math.hypot(at.x - middle.x, at.y - middle.y) <= MOUTH;
+              return !!middle && Math.hypot(at.x - middle.x, at.y - middle.y) <= mouthReach(width);
             }}
             onFeed={feed}
+            onFull={() => cheer([])}
           />
         }
         footer={
@@ -298,21 +322,32 @@ function Friend({ creature, species }: { creature: Creature; species: Species })
             </View>
           ) : why ? (
             // where the button was: whoever looks for it finds the reason
-            <Card stitched={false} round={24} style={styles.why} testID="level-why">
-              <Icon name={why.icon} size={low ? 30 : 40} />
-              <Words
-                kind={low ? 'label' : 'body'}
-                style={styles.words}
-                accessibilityLiveRegion="polite"
-                accessibilityLabel={why.how ? `${why.text} ${why.how}` : why.text}
-              >
-                {why.how && !low ? `${why.text} ${why.how}` : why.text}
-              </Words>
-            </Card>
+            <Heard text={reason}>
+              <Card stitched={false} round={24} style={styles.why} testID="level-why">
+                <Icon name={why.icon} size={low ? 30 : 40} />
+                <Words
+                  kind={low ? 'label' : 'body'}
+                  style={styles.words}
+                  accessibilityLiveRegion="polite"
+                  accessibilityLabel={reason}
+                >
+                  {low ? why.text : reason}
+                </Words>
+              </Card>
+            </Heard>
           ) : null
         }
       >
-        <View ref={free} collapsable={false} style={styles.free} pointerEvents="none" testID="creature-middle" />
+        <View
+          ref={free}
+          collapsable={false}
+          style={styles.free}
+          pointerEvents={noPicture ? 'box-none' : 'none'}
+          testID="creature-middle"
+        >
+          {/* a short cut for hands, like the hop in the 3D picture: whoever listens has the button with its trick */}
+          {noPicture ? <Pressable style={styles.free} accessible={false} focusable={false} onPress={greet} /> : null}
+        </View>
       </OnStage>
       <Carried carry={carry} />
     </View>

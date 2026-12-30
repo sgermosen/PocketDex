@@ -43,6 +43,12 @@ export function drawingOf({ room, own, beside }: { room: Size; own: Size; beside
   return { scale, shift: Math.max(0, (room.width + own.width * scale) / 2 + AIR - free) };
 }
 
+/** One column of round buttons lies beside the subject, two would lie on it. */
+const ONE_COLUMN = 100;
+/** Where a low middle needs a second column of round buttons, the camera makes room for them. beside = as in drawingOf. */
+export const coveredBeside = (beside: number, leftHanded: boolean): { left?: number; right?: number } =>
+  beside <= ONE_COLUMN ? {} : { [leftHanded ? 'left' : 'right']: beside };
+
 /** panelMost = text on the panel; at least half of what is free belongs to the picture, longer texts scroll. covers = what the camera has to avoid. */
 export function frameOf({ height, top, bottom, head, panel, foot }: Measures): {
   panelMost: number;

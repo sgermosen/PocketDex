@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { drawingOf, frameOf } from '../../src/stage/on-stage.ts';
+import { coveredBeside, drawingOf, frameOf } from '../../src/stage/on-stage.ts';
 
 const phone = { height: 844, top: 135, bottom: 122, head: 64, panel: 120, foot: 84 };
 /** Border of the paper and the gap below it. */
@@ -24,6 +24,15 @@ describe('the frame of a screen over the 3D picture', () => {
     const { panelMost } = frameOf(small);
     expect(panelMost).toBe(128);
     expect(568 - 88 - 72 - panelMost - EDGE - 80 - 94).toBeGreaterThanOrEqual(90);
+  });
+});
+
+describe('round buttons beside the 3D picture', () => {
+  it('make the camera step aside only where a second column would lie on the friend', () => {
+    expect(coveredBeside(0, false)).toEqual({});
+    expect(coveredBeside(72, false)).toEqual({});
+    expect(coveredBeside(136, false)).toEqual({ right: 136 });
+    expect(coveredBeside(136, true)).toEqual({ left: 136 });
   });
 });
 

@@ -258,3 +258,39 @@ test('a real family: mum sees her child sit down, and a parcel waits', async ({ 
   await at(mum, 'teacup').click();
   await mum.at('parents');
 });
+
+test('without a network the table is laid as it was the last time', async ({ game }) => {
+  await game.open({ age: 'kid', size: 'small' });
+  await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
+  await fill(game, 13);
+  await sitDown(game, 5, { role: 'kid' });
+  await toTheTable(game);
+  await expect(at(game, 'jar-goal')).toContainText('13 de 20');
+  // nobody at the table is asked about the network, and no door has a number that is not true
+  await expect(at(game, 'door-gift')).toHaveAccessibleName('Regalo');
+  await expect(at(game, 'away')).toHaveCount(0);
+  await expect(at(game, 'paused')).toHaveCount(0);
+  await at(game, 'door-gift').click();
+  await game.at('gifts');
+  await game.do((g) => g.nav.back());
+  await game.at('family');
+  await expect(game.page.getByRole('listitem')).toHaveCount(5);
+});
+
+test('whoever listens hears the place, the people, the jar and the doors, in this order', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await fill(game, 11);
+  await sitDown(game, 3, { role: 'kid' });
+  await toTheTable(game);
+  await expect(at(game, 'family')).toMatchAriaSnapshot(`
+    - heading "Cosy Kettle"
+    - button "For grown-ups"
+    - list "At the table":
+      - listitem "You"
+      - listitem "Merry Kite"
+      - listitem "Bouncy Fern"
+    - text: A Street Full of Friends
+    - link /Never where/
+    - button "Gift"
+  `);
+});

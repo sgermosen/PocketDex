@@ -78,11 +78,14 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
       aria-modal={open}
     >
       <Animated.View style={[StyleSheet.absoluteFill, !clear && styles.veil, veil]}>
+        {/* a short cut for hands: whoever listens has the grip, and the cross of the page */}
         <Pressable
           style={StyleSheet.absoluteFill}
+          accessible={false}
+          focusable={false}
+          aria-hidden
           onPress={close}
-          accessibilityLabel={closeLabel}
-          accessibilityRole="button"
+          testID="sheet-veil"
         />
       </Animated.View>
       <Animated.View
