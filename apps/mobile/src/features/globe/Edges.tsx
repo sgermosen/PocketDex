@@ -102,10 +102,10 @@ export function Sunset({ extended, tight }: { extended: boolean; tight: boolean 
 /** Every point of height that the pictures give away is one for the words. */
 const eclipseLook = (tight: boolean) => ({
   title: tight ? <View style={styles.sign}>{ECLIPSE_SIGN}</View> : ECLIPSE_SIGN,
-  ...(tight ? { size: 52 } : {}),
+  ...(tight ? { size: 44 } : {}),
 });
 
 const styles = StyleSheet.create({
   // glasses are wide and not high
-  sign: { marginVertical: -SPACE.medium },
+  sign: { marginVertical: -SPACE.normal },
 });

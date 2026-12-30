@@ -2,10 +2,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { SealId } from '@game/core';
-import { BALANCE, SEAL_PATHS } from '@game/core';
+import { BALANCE, miniGameFor, Rng, SEAL_PATHS } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
+import { lullaby } from '../../apps/mobile/src/games/models/lullaby.ts';
 import { AccelerationSteps } from '../../apps/mobile/src/services/shared/step-meter.ts';
+import { toyOn } from '../finger/games.ts';
 import { order } from '../finger/hand.ts';
 import { STEP_MS, swing } from '../finger/legs.ts';
 import { onGlass, sealIn } from '../finger/meeting.ts';
@@ -84,6 +86,35 @@ describe('the fingers', () => {
     }
   });
 
+  it('know a toy by its words', () => {
+    for (const locale of ['en', 'es'] as const) {
+      const cradle = thing({ press: true, label: createTranslator(locale)('games.lullaby.cradle') });
+      expect(toyOn([thing({ id: 'game-glass' }), cradle])?.thing).toBe(cradle);
+    }
+    expect(toyOn([thing({ id: 'game-glass' }), thing({ press: true, label: 'Bag' })])).toBeUndefined();
+  });
+
+  it.each([16, 100, 500, 1_000])('rock the moon until it sleeps, on a phone with a picture every %i ms', (picture) => {
+    const label = createTranslator('en')('games.lullaby.cradle');
+    const toy = toyOn([thing({ press: true, label, at: [100, 500, 260, 640] })])!;
+    const density = 0.875;
+    const asleep = [1, 2, 4, 8].some((patience) => {
+      const { ms, line } = toy.hand(toy.thing, density, patience);
+      let moon = lullaby.begin(miniGameFor('sleepy', 'classic', 'common'), new Rng(0), false);
+      let before = line[0]!.x;
+      for (let now = picture; now <= ms && moon.swings < moon.steps; now += picture) {
+        const [corner, part] = [Math.floor((now / ms) * (line.length - 1)), ((now / ms) * (line.length - 1)) % 1];
+        const from = line[corner]!.x;
+        const x = from + ((line[corner + 1]?.x ?? from) - from) * part;
+        // the app counts at most a tenth of a second for each picture
+        moon = lullaby.advance(lullaby.touch(moon, { move: (x - before) / density }), Math.min(100, picture));
+        before = x;
+      }
+      return moon.swings === moon.steps;
+    });
+    expect(asleep).toBe(true);
+  });
+
   it('find on the way only what the app really has', () => {
     const wanted = readFileSync(join(root, 'tools/finger/play.ts'), 'utf8').matchAll(
       /\.(?:tap|see|there|within|hold)\(([^\n]*)/g,
@@ -115,9 +146,16 @@ describe('the legs', () => {
 });
 
 it('knows who keeps the phone busy, now and not since it was switched on', () => {
-  const top =
-    ' 12.0 com.example.mirabrilla\n  3.1 system_server\n\n  187 com.example.mirabrilla\n 35.5 system_server -v\n  4.0 logcat\n';
-  expect(busiest(top)).toBe('187 % com.example.mirabrilla, 35.5 % system_server, 4.0 % logcat');
+  const now = [
+    '98.3 mqt_v_js        com.example.mirabrilla',
+    ' 187 GLThread 211',
+    '  35 surfaceflinger  surfaceflinger',
+    ' 4.0 logcat',
+  ];
+  const top = ['12.0 main            com.example.mirabrilla', ' 3.1 logcat', '', ...now, ''].join('\n');
+  expect(busiest(top)).toBe(
+    '98.3 % mqt_v_js com.example.mirabrilla, 187 % GLThread 211, 35 % surfaceflinger surfaceflinger, 4.0 % logcat',
+  );
   expect(busiest('')).toBe('');
 });
 

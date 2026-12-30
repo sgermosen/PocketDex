@@ -28,6 +28,8 @@ export class Player {
   readonly said: string[] = [];
   /** What a screen reader has no words for: name of the thing, and the pictures on which it was seen. */
   readonly mute = new Map<string, string[]>();
+  /** Everything that was there at the last look. A busy phone needs half a minute for one. */
+  seen: Thing[] = [];
   private pictures = 0;
   private readonly bedtime = Date.now() + DAY_MS;
 
@@ -58,6 +60,7 @@ export class Player {
       const before = all.length;
       all.push(...things.map((one) => ({ ...one, in: one.in < 0 ? -1 : one.in + before })));
     }
+    this.seen = all;
     return all;
   }
 
@@ -152,12 +155,11 @@ export class Player {
   }
 
   /** For our eyes a picture, for everybody else the names of what can be touched on it. */
-  async picture(name: string): Promise<void> {
+  async picture(name: string, seen?: readonly Thing[]): Promise<void> {
     const file = `${String(++this.pictures).padStart(2, '0')}-${name}`;
     const png = execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e9 });
     writeFileSync(join(this.folder, `${file}.png`), png);
-    const things = await this.things().catch((): Thing[] => []);
-    for (const thing of nameless(things)) {
+    for (const thing of nameless(seen ?? (await this.things().catch((): Thing[] => [])))) {
       const what = thing.id ?? `something at ${thing.at.slice(0, 2).join(',')}`;
       this.mute.set(what, [...(this.mute.get(what) ?? []), file]);
     }

@@ -16,6 +16,30 @@ export async function loseSizes(game: Game): Promise<void> {
   await game.page.evaluate(lose);
 }
 
+/** The next phones all throw the same dice: the same invented name, the same quests. Without it two of them could never be laid side by side. */
+export async function sameDice(game: Game): Promise<void> {
+  await game.page.addInitScript(() => {
+    const dice = (seed: number) => (): number => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+    };
+    // two of them: how often something that only moves has asked must not change the name of the player
+    Math.random = dice(1);
+    const next = dice(2);
+    crypto.getRandomValues = (<T extends ArrayBufferView>(into: T): T => {
+      const bytes = new Uint8Array(into.buffer, into.byteOffset, into.byteLength);
+      for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(next() * 256);
+      return into;
+    }) as typeof crypto.getRandomValues;
+    crypto.randomUUID = () => {
+      const hex = Array.from({ length: 32 }, () => Math.floor(next() * 16).toString(16)).join('');
+      return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20)}`;
+    };
+  });
+}
+
 /** One thing on the screen: what it is, where it lies, and how large it is. */
 export interface Thing {
   name: string;
