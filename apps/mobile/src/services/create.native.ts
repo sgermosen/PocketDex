@@ -47,7 +47,7 @@ export function createServices(): { services: Services; backstage: Backstage } {
   // families whose phone has a wrong clock play by the time of the server
   let wrongBy = 0;
   return assemble({
-    clock: { now: () => Date.now() + wrongBy, tz: () => -new Date().getTimezoneOffset() },
+    clock: { now: () => Date.now() + wrongBy, tz: (at = Date.now()) => -new Date(at).getTimezoneOffset() },
     correctClock(ms) {
       wrongBy += ms;
     },

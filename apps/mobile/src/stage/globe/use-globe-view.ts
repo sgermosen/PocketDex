@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { StageScene } from '../../contracts/stage.ts';
 import { useGame, useWorld } from '../../state/index.ts';
 import { cameraNow } from '../camera/now.ts';
+import type { Limits } from '../camera/rig.ts';
 import { rig } from '../camera/rig.ts';
 import type { Shot } from '../camera/shots.ts';
 import { TRUE_M } from '../camera/world.ts';
@@ -39,8 +40,8 @@ const LOOK_S = 0.8;
 const BEGINS_MS = 15_000;
 const BEGINS_M = 3;
 
-const OUTSIDE = { yaw: null, pitch: [14, 78] as [number, number], zoom: [0.3, 1.12] as [number, number] };
-const INSIDE = { yaw: null, pitch: [6, 66] as [number, number], zoom: FOLLOW_ZOOM };
+const OUTSIDE: Limits = { yaw: null, pitch: [14, 78], zoom: [0.3, 1.12], table: true };
+const INSIDE: Limits = { yaw: null, pitch: [6, 66], zoom: FOLLOW_ZOOM };
 
 /** Turn of the camera towards somebody near. null = nobody, or so close that every direction is right. */
 function towards(key: string | undefined, { x, z }: Readonly<Walk>): number | null {
@@ -69,6 +70,8 @@ export interface GlobeView {
   outside: boolean;
   /** The snow globe turns on its table, and the light of the room stays where it is. */
   globe: RefObject<ViroNode | null>;
+  /** Degrees: from there the camera looks at the table. */
+  table: number;
   fog: RefObject<[number, number]>;
 }
 
@@ -196,6 +199,7 @@ export function useGlobeView(
       }
       showWorlds(veil);
       shown += (front - shown) * ease(0.05, dt);
+      worldsNow.turned = shown;
       turn(globe, [0, shown, 0]);
 
       const { distance } = rig.shot;
@@ -213,5 +217,5 @@ export function useGlobeView(
     };
   }, [follower, first]);
 
-  return { outside, globe, fog };
+  return { outside, globe, table: first.table, fog };
 }

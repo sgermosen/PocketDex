@@ -10,7 +10,7 @@ import { cameraNow } from '../camera/now.ts';
 import { useWorldNode } from '../camera/world.ts';
 import { director } from '../director.ts';
 import { Air } from '../look/Air.tsx';
-import { paint, paintAll } from '../look/materials.ts';
+import { paintAll } from '../look/materials.ts';
 import { asleep, mixHex, outdoors } from '../look/moods.ts';
 import { Weather } from '../look/Weather.tsx';
 import { loop } from '../loop.ts';
@@ -24,8 +24,10 @@ import { Edge, SnowGlobe, useGlass } from './Around.tsx';
 import type { Walk } from './follow.ts';
 import { createFollower } from './follow.ts';
 import { Home, Props, Well } from './Landmarks.tsx';
+import { useLampLight } from './lamp-light.ts';
 import { mapWork, useMap } from './MapLayer.tsx';
 import { Miniature } from './Miniature.tsx';
+import { RoomLights } from './RoomLights.tsx';
 import { useRising } from './rising.ts';
 import { Trail } from './Trail.tsx';
 import { useGlobeView } from './use-globe-view.ts';
@@ -90,9 +92,11 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
     () => (daylight === null ? asleep(theme, { id }) : outdoors(theme, daylight, { id, reach: 0.3 })),
     [theme, id, daylight],
   );
-  useEffect(() => paint('lamp', 'stage_lamp', [dark ? 1 : 0.6, 0, 0, 0]), [dark]);
 
-  const { outside, globe, fog } = useGlobeView(scene, map.radiusM, ground, follower);
+  const { outside, globe, table, fog } = useGlobeView(scene, map.radiusM, ground, follower);
+  const swell = useLampLight(dark, outside);
+  /** Nobody walks: the whole globe lies in the hands of somebody. */
+  const held = scene.view === 'overview';
   const [streets, standing] = useRising('streets');
   const unit = useUnit(glassOf(map.radiusM), 0.2);
   // whoever comes down into the streets needs them behind the curtain already
@@ -115,10 +119,8 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
   );
   useEffect(() => () => paintAll('stage_hole', [0, 0, 0, 0]), []);
 
-  useGround((at) => {
-    const { scale } = cameraNow;
-    return { on: 'ground', pos: { x: at[0] / scale, y: -at[2] / scale } };
-  });
+  // from outside there are no streets to walk to
+  useGround((at) => (cameraNow.scale < 1 ? null : { on: 'ground', pos: { x: at[0], y: -at[2] } }));
 
   const guests = useMemo(() => {
     const { pos } = useWorld.getState();
@@ -138,8 +140,16 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
         fogAt={fog}
       />
       <ViroNode ref={world}>
-        <SnowGlobe radiusM={map.radiusM} accent={theme.accent} look={glass} air={theme.particles} globe={globe}>
-          {outside && toys ? <Miniature realm={toys} dark={dark} glass={glassOf(map.radiusM)} /> : null}
+        <SnowGlobe
+          radiusM={map.radiusM}
+          accent={theme.accent}
+          look={glass}
+          air={theme.particles}
+          globe={globe}
+          onTouch={held ? swell : undefined}
+          room={outside && quality.level !== 'low' ? <RoomLights theme={theme} dark={dark} yaw={table} /> : null}
+        >
+          {outside && toys ? <Miniature realm={toys} dark={dark} held={held} glass={glassOf(map.radiusM)} /> : null}
         </SnowGlobe>
         <ViroNode ref={streets} visible={standing}>
           {look ? <KeeperOutside look={look} follower={follower} ground={ground} /> : null}

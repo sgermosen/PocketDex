@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
-import Animated, { interpolate, useAnimatedReaction, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { feel } from '../feel.ts';
@@ -11,7 +11,6 @@ import { colours } from '../theme/colours.ts';
 import { glide } from '../theme/motion.ts';
 import { Ink, useTheme } from '../theme/theme.tsx';
 import { ROUND, SHADOW, SPACE } from '../theme/tokens.ts';
-import { SECOND_TOUCH_MS } from './FirstMoments.tsx';
 
 export interface SheetProps {
   /** false plays the way out and then calls onGone. */
@@ -43,21 +42,6 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
     const gone = (): void => onGone?.();
     away.value = open ? glide(0, calm, 'settle') : glide(own.value + 40, calm, 'settle', () => scheduleOnRN(gone));
   }, [open, calm, away, own, onGone]);
-
-  /**
-   * When it could be seen for the first time. <FirstMoments> counts from the moment when a screen is made; a slow phone needs a while until
-   * the first picture of it, and small fingers do not wait.
-   */
-  const since = useRef(Number.POSITIVE_INFINITY);
-  const seen = (): void => {
-    since.current = Date.now();
-  };
-  useAnimatedReaction(
-    () => away.value < own.value * 0.3,
-    (up, before) => {
-      if (up && !before) scheduleOnRN(seen);
-    },
-  );
 
   const latest = useRef(open);
   latest.current = open;
@@ -96,9 +80,7 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
       <Animated.View style={[StyleSheet.absoluteFill, !clear && styles.veil, veil]}>
         <Pressable
           style={StyleSheet.absoluteFill}
-          onPress={() => {
-            if (Date.now() - since.current > SECOND_TOUCH_MS) close();
-          }}
+          onPress={close}
           accessibilityLabel={closeLabel}
           accessibilityRole="button"
         />

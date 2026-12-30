@@ -47,7 +47,7 @@ const INSIDE = 0.93;
 
 type Spot = readonly [x: number, z: number, tall: number, room: number, turn: number];
 const HOME: Spot = [-0.42, -0.06, 0.47, 0.25, 24];
-const LANDMARK: Spot = [0.09, -0.5, 0.68, 0.3, 0];
+const LANDMARK: Spot = [0.09, -0.5, 0.7, 0.34, 0];
 /** On the hill at the right, below it, and at the front. */
 const THINGS: readonly Spot[] = [
   [0.61, -0.4, 0.36, 0.17, -30],

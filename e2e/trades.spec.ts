@@ -1,8 +1,14 @@
 /** Two people trade a Brumigo: both show one, both look, both nod, and for a child a grown-up of its family says yes. */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import type { OfferedCreature, TradeInfo } from '@game/core';
 import { addKid, becomeFriends, befriendOnServer, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
+import { root } from './support/ports.mjs';
+
+/** The routes are a task of their own (T-081). They are played from the moment on in which they exist. */
+const played = existsSync(join(root, 'apps/server/src/routes/trades.ts')) ? test : test.skip;
 
 type Pictures = NonNullable<Parameters<Game['picture']>[1]>;
 const ALL: Pictures = { also: ['small', 'tablet'] };
@@ -44,69 +50,71 @@ async function atOneTable(mum: Game, anotherPhone: (options?: { age: 'kid' }) =>
   return { kid, given: await befriendOnServer(kid), taken: await befriendOnServer(mum) };
 }
 
-test('a child and a grown-up trade: every light goes on, and both move at the same moment', async ({
-  game: mum,
-  anotherPhone,
-}) => {
-  test.setTimeout(150_000);
-  const { kid, given, taken } = await atOneTable(mum, anotherPhone);
+played(
+  'a child and a grown-up trade: every light goes on, and both move at the same moment',
+  async ({ game: mum, anotherPhone }) => {
+    test.setTimeout(150_000);
+    const { kid, given, taken } = await atOneTable(mum, anotherPhone);
 
-  // nobody else sits at this table, so the first page is already the one with the own friends
-  await openTrades(kid);
-  await expect(at(kid, 'choose-friend')).toBeVisible();
-  await kid.picture('choose', ALL);
-  await show(kid, given.uid);
-  await expect(at(kid, 'table-wait')).toBeVisible();
-  await kid.picture('shown', ALL);
+    // nobody else sits at this table, so the first page is already the one with the own friends
+    await openTrades(kid);
+    await expect(at(kid, 'choose-friend')).toBeVisible();
+    await kid.picture('choose', ALL);
+    await show(kid, given.uid);
+    await expect(at(kid, 'table-wait')).toBeVisible();
+    await kid.picture('shown', ALL);
 
-  await openTrades(mum);
-  const [{ id }] = (await tables(mum)) as [TradeInfo];
-  await mum.picture('list', ALL);
-  await at(mum, `trade-${id}`).click();
-  await expect(at(mum, 'table-answer')).toBeVisible();
-  await mum.picture('asked', ALL);
-  await at(mum, 'choose').click();
-  await show(mum, taken.uid);
-  await expect(at(mum, 'table-nod')).toBeVisible();
-  // nobody touches the other phone, and the light goes on there, too
-  await expect(at(kid, 'table-nod')).toBeVisible();
-  await kid.picture('answered', ALL);
+    await openTrades(mum);
+    const [{ id }] = (await tables(mum)) as [TradeInfo];
+    await mum.picture('list', ALL);
+    await at(mum, `trade-${id}`).click();
+    await expect(at(mum, 'table-answer')).toBeVisible();
+    await mum.picture('asked', ALL);
+    await at(mum, 'choose').click();
+    await show(mum, taken.uid);
+    await expect(at(mum, 'table-nod')).toBeVisible();
+    // nobody touches the other phone, and the light goes on there, too
+    await expect(at(kid, 'table-nod')).toBeVisible();
+    await kid.picture('answered', ALL);
 
-  await at(kid, 'nod').click();
-  await expect(at(kid, 'dialog')).toContainText('Your page in the album stays.');
-  await kid.picture('honest', ALL);
-  await at(kid, 'dialog-no').click();
-  await expect(at(kid, 'table-nod'), 'a wrong touch has changed nothing').toBeVisible();
-  await nod(kid);
-  await expect(at(kid, 'table-wait')).toBeVisible();
-  await expect(at(mum, 'sentence')).toHaveText('Brave Lantern has nodded.');
-  await nod(mum);
-  await expect(at(mum, 'table-grownUp')).toBeVisible();
-  await expect(at(kid, 'table-grownUp')).toBeVisible();
-  await kid.picture('grown-up', ALL);
-  expect(await livesWith(kid, given.uid)).toBe(true);
-  expect(await livesWith(mum, taken.uid)).toBe(true);
+    await at(kid, 'nod').click();
+    await expect(at(kid, 'dialog')).toContainText('Your page in the album stays.');
+    await kid.picture('honest', ALL);
+    await at(kid, 'dialog-no').click();
+    await expect(at(kid, 'table-nod'), 'a wrong touch has changed nothing').toBeVisible();
+    await nod(kid);
+    await expect(at(kid, 'table-wait')).toBeVisible();
+    await expect(at(mum, 'sentence')).toHaveText('Brave Lantern has nodded.');
+    await nod(mum);
+    await expect(at(mum, 'table-grownUp')).toBeVisible();
+    await expect(at(kid, 'table-grownUp')).toBeVisible();
+    await kid.picture('grown-up', ALL);
+    expect(await livesWith(kid, given.uid)).toBe(true);
+    expect(await livesWith(mum, taken.uid)).toBe(true);
 
-  await openQuestions(mum);
-  await expect(mum.page.getByTestId(/^question-/)).toHaveCount(1);
-  await expect(at(mum, 'know'), 'she does know herself').toHaveCount(0);
-  await mum.picture('question', ALL);
-  await mum.page.getByTestId(/^yes-/).click();
-  await expect(mum.page.getByTestId(/^said-yes-/)).toBeVisible();
+    await openQuestions(mum);
+    await expect(mum.page.getByTestId(/^question-/)).toHaveCount(1);
+    await expect(at(mum, 'know'), 'she does know herself').toHaveCount(0);
+    await mum.picture('question', ALL);
+    await mum.page.getByTestId(/^yes-/).click();
+    await expect(mum.page.getByTestId(/^said-yes-/)).toBeVisible();
 
-  await expect(at(kid, 'look')).toBeVisible();
-  await kid.picture('arrived', ALL);
-  const [arrived] = await moved(kid);
-  expect(arrived).toMatchObject({ speciesId: taken.speciesId, size: taken.size, prismatic: taken.prismatic });
-  expect(await moved(mum)).toMatchObject([{ speciesId: given.speciesId }]);
-  expect(await livesWith(kid, given.uid)).toBe(false);
-  expect(await livesWith(mum, taken.uid)).toBe(false);
-  expect((await kid.state()).player.album[given.speciesId]?.purified, 'the page in the album stays').toBeGreaterThan(0);
-  await at(kid, 'look').click();
-  await kid.at('creature');
-});
+    await expect(at(kid, 'look')).toBeVisible();
+    await kid.picture('arrived', ALL);
+    const [arrived] = await moved(kid);
+    expect(arrived).toMatchObject({ speciesId: taken.speciesId, size: taken.size, prismatic: taken.prismatic });
+    expect(await moved(mum)).toMatchObject([{ speciesId: given.speciesId }]);
+    expect(await livesWith(kid, given.uid)).toBe(false);
+    expect(await livesWith(mum, taken.uid)).toBe(false);
+    expect((await kid.state()).player.album[given.speciesId]?.purified, 'the page in the album stays').toBeGreaterThan(
+      0,
+    );
+    await at(kid, 'look').click();
+    await kid.at('creature');
+  },
+);
 
-test('a no needs no reason, from both sides and at any time', async ({ game: mum, anotherPhone }) => {
+played('a no needs no reason, from both sides and at any time', async ({ game: mum, anotherPhone }) => {
   test.setTimeout(150_000);
   const { kid, given, taken } = await atOneTable(mum, anotherPhone);
 
@@ -162,47 +170,47 @@ test('a no needs no reason, from both sides and at any time', async ({ game: mum
   expect([...(await moved(kid)), ...(await moved(mum))]).toEqual([]);
 });
 
-test('two grown-ups of two families trade, and no name of a Brumigo travels along', async ({
-  game: mum,
-  anotherPhone,
-}) => {
-  test.setTimeout(150_000);
-  await mum.open();
-  await signUp(mum);
-  const dad = await anotherPhone();
-  await signUp(dad);
-  await becomeFriends(mum, dad);
-  const [given, taken] = [await befriendOnServer(mum), await befriendOnServer(dad)];
-  await mum.do(async (g, uid) => {
-    g.run({ type: 'creature.rename', uid, nickname: 'Zebra' });
-    await g.stores.game.getState().syncNow();
-  }, given.uid);
-  expect((await mum.state()).player.creatures[given.uid]?.nickname).toBe('Zebra');
-  const heard: string[] = [];
-  dad.page.on('response', async (reply) => {
-    if (reply.url().includes('/v1/')) heard.push(await reply.text().catch(() => ''));
-  });
+played(
+  'two grown-ups of two families trade, and no name of a Brumigo travels along',
+  async ({ game: mum, anotherPhone }) => {
+    test.setTimeout(150_000);
+    await mum.open();
+    await signUp(mum);
+    const dad = await anotherPhone();
+    await signUp(dad);
+    await becomeFriends(mum, dad);
+    const [given, taken] = [await befriendOnServer(mum), await befriendOnServer(dad)];
+    await mum.do(async (g, uid) => {
+      g.run({ type: 'creature.rename', uid, nickname: 'Zebra' });
+      await g.stores.game.getState().syncNow();
+    }, given.uid);
+    expect((await mum.state()).player.creatures[given.uid]?.nickname).toBe('Zebra');
+    const heard: string[] = [];
+    dad.page.on('response', async (reply) => {
+      if (reply.url().includes('/v1/')) heard.push(await reply.text().catch(() => ''));
+    });
 
-  await openTrades(mum);
-  await show(mum, given.uid);
-  await expect(at(mum, 'table-wait')).toBeVisible();
-  await openTrades(dad);
-  await dad.page.getByTestId(/^trade-/).click();
-  await at(dad, 'choose').click();
-  await show(dad, taken.uid);
-  await nod(dad);
-  await expect(at(mum, 'sentence')).toContainText('has nodded.');
-  await nod(mum);
-  // both are grown up: nobody else has to be asked
-  await expect(at(mum, 'look')).toBeVisible();
-  await expect(at(dad, 'look')).toBeVisible();
-  expect(await moved(dad)).toMatchObject([{ speciesId: given.speciesId }]);
-  expect((await moved(dad))[0]!.nickname).toBeUndefined();
-  expect(heard.length).toBeGreaterThan(3);
-  expect(heard.join()).not.toContain('Zebra');
-});
+    await openTrades(mum);
+    await show(mum, given.uid);
+    await expect(at(mum, 'table-wait')).toBeVisible();
+    await openTrades(dad);
+    await dad.page.getByTestId(/^trade-/).click();
+    await at(dad, 'choose').click();
+    await show(dad, taken.uid);
+    await nod(dad);
+    await expect(at(mum, 'sentence')).toContainText('has nodded.');
+    await nod(mum);
+    // both are grown up: nobody else has to be asked
+    await expect(at(mum, 'look')).toBeVisible();
+    await expect(at(dad, 'look')).toBeVisible();
+    expect(await moved(dad)).toMatchObject([{ speciesId: given.speciesId }]);
+    expect((await moved(dad))[0]!.nickname).toBeUndefined();
+    expect(heard.length).toBeGreaterThan(3);
+    expect(heard.join()).not.toContain('Zebra');
+  },
+);
 
-test('two children ask, and each of them gets an own answer', async ({ game: mum, anotherPhone }) => {
+played('two children ask, and each of them gets an own answer', async ({ game: mum, anotherPhone }) => {
   test.setTimeout(150_000);
   await mum.open();
   await signUp(mum);

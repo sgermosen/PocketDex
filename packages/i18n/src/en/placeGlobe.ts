@@ -4,7 +4,7 @@ export const placeGlobe = {
 
   first: {
     title: 'A globe over your streets',
-    text: 'From then on, the streets outside are the streets in the game. At the edge of the glass the game ends.',
+    text: 'The streets outside become the streets in the game. At the edge of the glass it ends.',
     promise: 'The place stays on this phone. We never get to know it.',
     here: 'Here, where we are',
     town: 'Find our town',
@@ -30,7 +30,7 @@ export const placeGlobe = {
     title: 'Find our town',
     /** The question of the phone was answered with "no". */
     denied: 'No problem',
-    deniedText: 'Your town is enough. Find it in this list.',
+    deniedText: 'Your town is enough. Type its name.',
     lost: 'Not this time',
     lostText: 'This phone cannot tell where it is right now. Your town is enough.',
     settings: 'Allow it in the settings',
@@ -60,10 +60,12 @@ export const placeGlobe = {
       one: '{distance}, about {count} minute to the edge',
       other: '{distance}, about {count} minutes to the edge',
     },
-    own: 'For {name} the globe ends at {distance}. You can change that in the rules.',
+    /** A player whose rules end earlier than the globe. */
+    own: '{name}: up to {distance}',
+    ownText: 'You can change that in the rules.',
     place: 'Place it here',
     leave: 'Leave it where it was',
-    elsewhere: 'Somewhere else',
+    elsewhere: 'Put it somewhere else',
     show: 'Show the code',
   },
 
@@ -87,7 +89,7 @@ export const placeGlobe = {
     how: 'The other phone opens the same page and touches “Copy from another phone”.',
     /** For the ear. */
     label: 'Code with the place of your globe',
-    covered: 'The code is covered, so that nobody reads it by the way.',
+    covered: 'The code is covered, so that nobody scans it in passing.',
     again: 'Show it again',
   },
   copy: {

@@ -78,16 +78,16 @@ export function PlaceGlobeScreen() {
     const { globe } = useDevice.getState();
     go(onMap({ center, radiusM: globe?.radiusM ?? BALANCE.reach.defaultGlobeM }));
   };
-  const place = async (where: Place): Promise<boolean> => {
+  const place = async (where: Place): Promise<void> => {
     const old = useDevice.getState().globe;
     try {
       const outcome = await put({ device: useDevice, askGrownUp }, where, squares.packs());
-      if (outcome === 'closed') return false;
+      if (outcome === 'closed') return;
       if (outcome === 'stands') {
         const { id } = here;
         // the page stays the same one: the glass comes down where it has been all the time
         setWay([{ ...onMap(where, 'now', old !== null), id } as Stop]);
-        return true;
+        return;
       }
       await tell({
         icon: 'place-globe',
@@ -99,7 +99,6 @@ export function PlaceGlobeScreen() {
     } catch (error) {
       toast({ text: problemText(t, error) });
     }
-    return false;
   };
   const takeAway = async (): Promise<void> => {
     const yes = await ask({
@@ -145,12 +144,7 @@ export function PlaceGlobeScreen() {
     case 'show':
       return <ShowCode />;
     case 'read':
-      return (
-        <ReadCode
-          onGlobe={async (globe) => void (await place(globe))}
-          onWithout={() => setWay([...start(), stop({ on: 'first' })])}
-        />
-      );
+      return <ReadCode onGlobe={place} onWithout={() => setWay([...start(), stop({ on: 'first' })])} />;
     case 'map':
       return (
         <MapPage
@@ -164,6 +158,7 @@ export function PlaceGlobeScreen() {
           onLeave={() => setWay(start())}
           onElsewhere={() => go({ on: 'first' })}
           onShow={() => go({ on: 'show' })}
+          onCopy={() => go({ on: 'read' })}
           onAway={() => void takeAway()}
         />
       );

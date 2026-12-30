@@ -74,19 +74,17 @@ export function FindTown({ because, onChosen, onAllowed }: FindTownProps) {
         testID="place-typed"
       />
       {towns.length ? (
-        <Card style={styles.list}>
-          <Rows>
-            {towns.map(({ name, country, near, center }) => (
-              <Row
-                key={`${name}|${country}|${near ?? ''}|${center.lat}`}
-                title={name}
-                text={near ? t('placeGlobe.town.near', { country, town: near }) : country}
-                icon="sign-place"
-                onPress={() => onChosen(center)}
-              />
-            ))}
-          </Rows>
-        </Card>
+        <Rows>
+          {towns.map(({ name, country, near, center }) => (
+            <Row
+              key={`${name}|${country}|${near ?? ''}|${center.lat}`}
+              title={name}
+              text={near ? t('placeGlobe.town.near', { country, town: near }) : country}
+              icon="sign-place"
+              onPress={() => onChosen(center)}
+            />
+          ))}
+        </Rows>
       ) : nothing ? (
         <Card look="felt" colour={colours.navy} style={styles.nothing}>
           <Icon name="sign-place" size={26} color={colours.navy} />
@@ -112,7 +110,6 @@ export function FindTown({ because, onChosen, onAllowed }: FindTownProps) {
 }
 
 const styles = StyleSheet.create({
-  list: { paddingVertical: SPACE.tiny },
   nothing: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.medium },
   words: { flex: 1, gap: SPACE.tiny },
 });

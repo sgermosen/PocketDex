@@ -7,18 +7,22 @@ import type { ReactNode } from 'react';
 import { useMemo } from 'react';
 import { services } from '../../services/index.ts';
 import { Made } from '../actors/Model.tsx';
+import { cameraNow } from '../camera/now.ts';
+import type { Modeller } from '../clay/kit.ts';
 import { SOLID } from '../clay/kit.ts';
-import { clayTree, littleHouse, littleLand } from '../clay/little-world.ts';
+import { clayBush, clayTree, littleHouse, littleLand } from '../clay/little-world.ts';
 import { wishingWell } from '../clay/outside.ts';
 import { useModel } from '../files/models.ts';
 import { LAMPS } from '../look/groups.ts';
 import { spriteMaterial, useSprites } from '../look/sprite-materials.ts';
 import type { V3 } from '../math.ts';
 import { Thing } from '../scenes/Scenery.tsx';
+import { useTarget } from '../targets.ts';
 import { useQuality } from '../use-quality.ts';
+import { useBounce } from './Landmarks.tsx';
 import type { Piece } from './miniature.ts';
 import { heightOf, miniatureOf } from './miniature.ts';
-import { useRising } from './rising.ts';
+import { useRising, worldsNow } from './rising.ts';
 import { Asleep, Smoke } from './SmallLife.tsx';
 import { useUnit } from './use-unit.ts';
 
@@ -27,8 +31,18 @@ const FEW_TREES = 3;
 /** Metres that our own well is tall. */
 const WELL_M = 3;
 const WARM = '#ffa552';
+const MIDDLE: V3 = [0, 0, 0];
+const RAD = Math.PI / 180;
 
-export function Miniature({ realm, dark, glass }: { realm: RealmDef; dark: boolean; glass: number }) {
+interface MiniatureProps {
+  realm: RealmDef;
+  dark: boolean;
+  /** Somebody holds the globe, so its gate can be touched. */
+  held: boolean;
+  /** Metres from the middle of the glass to its edge. */
+  glass: number;
+}
+export function Miniature({ realm, dark, held, glass }: MiniatureProps) {
   const [node, stands] = useRising('little');
   const { level } = useQuality();
   const plan = useMemo(() => miniatureOf(realm), [realm]);
@@ -39,14 +53,19 @@ export function Miniature({ realm, dark, glass }: { realm: RealmDef; dark: boole
   const paint = theme.accent.slice(1) + theme.water.slice(1);
   let trees = 0;
   const pieces = plan.pieces.filter(({ role }) => role !== 'tree' || level !== 'low' || ++trees <= FEW_TREES);
-  const [sin, cos] = [Math.sin((home.turn * Math.PI) / 180), Math.cos((home.turn * Math.PI) / 180)];
+  const lantern = pieces.find(({ role }) => role === 'lantern');
+  const [sin, cos] = [Math.sin(home.turn * RAD), Math.cos(home.turn * RAD)];
   const before = (away: number, up: number): V3 => [home.at[0] + sin * away, home.at[1] + up, home.at[2] + cos * away];
   return (
     <ViroNode ref={node} visible={stands}>
       <Made name={`little-land-${land}`} build={() => writeGlb(littleLand(plan, theme, realm.id).document('land'))} />
-      {pieces.map((piece, i) => (
-        <Standing key={i} piece={piece} realm={realm} />
-      ))}
+      {pieces.map((piece, i) =>
+        piece.role === 'gate' ? (
+          <LittleGate key={i} piece={piece} realm={realm} held={held} glass={glass} dark={dark} />
+        ) : (
+          <Standing key={i} piece={piece} realm={realm} />
+        ),
+      )}
       <ViroNode position={home.at} rotation={[0, home.turn, 0]} scale={[home.height, home.height, home.height]}>
         <Made name={`little-house-${paint}`} build={() => writeGlb(littleHouse(theme).document('house', SOLID))} />
         <Made
@@ -63,35 +82,63 @@ export function Miniature({ realm, dark, glass }: { realm: RealmDef; dark: boole
           <DoorLight at={before(0.3, 0.2)} glass={glass} />
           <Glow at={before(0.17, 0.12)} width={0.5} opacity={0.5} />
           <Glow at={before(0.26, 0.022)} width={0.62} opacity={0.42} flat />
+          {lantern ? <Glow at={lampOf(lantern)} width={0.2} opacity={0.75} /> : null}
         </>
       ) : null}
     </ViroNode>
   );
 }
 
-/** One thing of the globe in its place, or something round of clay as long as it is on its way. */
-function Standing({ piece, realm: { theme } }: { piece: Piece; realm: RealmDef }) {
-  const { role, at, turn, height } = piece;
+/** Where the light of a lantern is that hangs on a post. */
+const lampOf = ({ at: [x, y, z], height }: Piece): V3 => [x, y + height * 0.62, z];
+
+/** The way to the next chapter, as in the streets. */
+function LittleGate({ piece, realm, held, glass, dark }: { piece: Piece } & MiniatureProps) {
+  const { at, height } = piece;
+  const { node, bounce } = useBounce();
+  useTarget(() => {
+    if (!held || cameraNow.scale >= 1) return null;
+    const [sin, cos] = [Math.sin(worldsNow.turned * RAD), Math.cos(worldsNow.turned * RAD)];
+    const unit = glass * cameraNow.scale;
+    return {
+      at: [(at[0] * cos + at[2] * sin) * unit, (at[1] + height * 0.5) * unit, (at[2] * cos - at[0] * sin) * unit],
+      radius: height * 0.55 * unit,
+      tap: { on: 'gate' },
+      onTap: bounce,
+    };
+  });
+  return (
+    <ViroNode position={at}>
+      <ViroNode ref={node}>
+        <Standing piece={piece} realm={realm} here />
+      </ViroNode>
+      {dark ? <Glow at={[0, height * 0.52, 0]} width={0.34} opacity={0.4} /> : null}
+    </ViroNode>
+  );
+}
+
+/** One thing of the globe in its place, or something round of clay as long as it is on its way. `here` = the place is around it already. */
+function Standing({ piece, realm: { theme }, here = false }: { piece: Piece; realm: RealmDef; here?: boolean }) {
+  const { role, at, turn, height, room } = piece;
   const found = useModel(piece.model);
   const well = useModel('wishing-well');
   const model = role === 'well' && !found && well ? 'wishing-well' : piece.model;
   const tall = heightOf(piece, services.assets.info(model)?.bounds);
-  const instead = (tallest: number, name: string, build: () => Uint8Array): ReactNode => (
-    <ViroNode scale={[height / tallest, height / tallest, height / tallest]}>
-      <Made name={name} build={build} />
+  const green = theme.groundAlt.slice(1) + theme.water.slice(1);
+  const instead = (scale: number, name: string, build: () => Modeller): ReactNode => (
+    <ViroNode scale={[scale, scale, scale]}>
+      <Made name={name} build={() => writeGlb(build().document(name, SOLID))} />
     </ViroNode>
   );
   return (
-    <Thing key={model} id={model} at={at} yaw={turn} height={tall}>
+    <Thing key={model} id={model} at={here ? MIDDLE : at} yaw={turn} height={tall}>
       {role === 'tree' || role === 'landmark'
-        ? instead(1, `clay-tree-${theme.groundAlt.slice(1)}${theme.water.slice(1)}`, () =>
-            writeGlb(clayTree(theme).document('tree')),
-          )
-        : role === 'well'
-          ? instead(WELL_M, `well-${theme.accent.slice(1)}`, () =>
-              writeGlb(wishingWell(theme.accent).document('well', SOLID)),
-            )
-          : null}
+        ? instead(height, `clay-tree-${green}`, () => clayTree(theme))
+        : role === 'thing' || role === 'post'
+          ? instead(room * 1.5, `clay-bush-${green}`, () => clayBush(theme))
+          : role === 'well'
+            ? instead(height / WELL_M, `well-${theme.accent.slice(1)}`, () => wishingWell(theme.accent))
+            : null}
     </Thing>
   );
 }

@@ -62,7 +62,7 @@ const GOLD: Layer = {
 const useTargetInTheStreets: typeof useTarget = (read) => useTarget(() => (cameraNow.scale < 1 ? null : read()));
 
 /** A tap makes it bounce. */
-function useBounce(): { node: RefObject<ViroNode | null>; bounce(): void } {
+export function useBounce(): { node: RefObject<ViroNode | null>; bounce(): void } {
   const node = useRef<ViroNode>(null);
   const [spring] = useState(() => createSpring(170, 11));
   useEffect(

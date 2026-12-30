@@ -667,6 +667,205 @@ index 8806d4d4943038f1ded6b027af5bc5f75a82158f..ef388fc28a4ea11b52f53e8ee0c188f3
 +  { id, theme }: Pick<EventDef, 'id' | 'theme'>,
 +  look: { accent: string; sky: readonly [string, string] },
 +): Print => printOf(id) ?? generalPrint(DRAWINGS[iconOr(theme.icon, 'sun')], look);
+diff --git a/apps/mobile/src/services/harness/browser.ts b/apps/mobile/src/services/harness/browser.ts
+index fbe44a9f44fde6960d908c5723e2a363fa179fd8..cdf06bd3afda2f1783cc8fbae7e6d6a6737a3bd2 100644
+--- a/apps/mobile/src/services/harness/browser.ts
++++ b/apps/mobile/src/services/harness/browser.ts
+@@ -130,13 +130,8 @@ export const haptics: HapticsService = {
+   },
+ };
+ 
+-let allowed: Permission = 'unasked';
+ export const notifications: NotificationService = {
+-  status: async () => allowed,
+-  async request() {
+-    allowed = 'granted';
+-    return allowed;
+-  },
++  ...simulation.notes,
+   async schedule(note) {
+     diary.notes = [...diary.notes.filter((n) => n.id !== note.id), note];
+   },
+diff --git a/apps/mobile/src/state/index.ts b/apps/mobile/src/state/index.ts
+index ca918f0d954ce3d3341f04068fe604a4ca367110..5a3defe869a788197d76f8fc4eacb739df84c07c 100644
+--- a/apps/mobile/src/state/index.ts
++++ b/apps/mobile/src/state/index.ts
+@@ -17,6 +17,7 @@ import { createGame } from './game/store.ts';
+ import { createParty } from './party/store.ts';
+ import { createPayments } from './payments.ts';
+ import { createRegions } from './regions.ts';
++import { createReminder } from './reminder.ts';
+ import { createSession } from './session/store.ts';
+ import { testing } from './testing.ts';
+ import { createWorld } from './world/store.ts';
+@@ -109,5 +110,8 @@ export const payments = createPayments({
+   confirm: (reason) => device.confirm(reason),
+ });
+ 
++/** The reminder of a walk that a grown-up may switch on. Nothing else makes a phone ring. */
++export const reminder = createReminder({ services, game: game.store, device: device.store });
++
+ /** For src/state/start.ts and src/debug only. */
+ export const engine = { game, device, session, world, party };
+diff --git a/apps/mobile/src/state/reminder.ts b/apps/mobile/src/state/reminder.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..0b8e7dee7d2d5f7ab228ed9bec38a1ab55d1b184
+--- /dev/null
++++ b/apps/mobile/src/state/reminder.ts
+@@ -0,0 +1,132 @@
++/**
++ * The one reminder of this game: a grown-up has asked for it, on this phone, for one or two days of the week (charter, E6). Only the next four
++ * notes are written, and anew whenever the game is open. Whoever does not come back hears four of them and then never again: it cannot call
++ * anybody back. No other file may plan a note, tools/test/charter.test.ts holds that.
++ */
++import { DAY, dayKey, MINUTE } from '@game/core';
++import { createTranslator } from '@game/i18n';
++import type { StoreApi } from 'zustand/vanilla';
++import type { NotificationService, Services } from '../contracts/services.ts';
++import type { DeviceStore, GameStore, WalkReminder } from '../contracts/state.ts';
++
++const MOST_DAYS = 2;
++const NOTES = ['walk-1', 'walk-2', 'walk-3', 'walk-4'] as const;
++
++/** What the switch begins with. */
++export const SUGGESTION: WalkReminder = { days: [6, 0], minute: 10 * 60 };
++
++/** Minutes after midnight between which it may ring. Nobody is called out of bed, and nobody out of school. */
++export const hoursFor = (days: readonly number[]): { from: number; to: number } => ({
++  from: days.some((day) => day >= 1 && day <= 5) ? 16 * 60 : 8 * 60,
++  to: 19 * 60,
++});
++
++/** When it rings: at the hour of the wish, or as near to it as these days allow. Without the school day the wish counts again. */
++export function minuteOf({ days, minute }: WalkReminder): number {
++  const { from, to } = hoursFor(days);
++  return Math.min(to, Math.max(from, minute));
++}
++
++/** A day goes on or off. One too many takes the place of the day that was chosen first. */
++export const chooseDay = (days: readonly number[], day: number): number[] =>
++  days.includes(day) ? days.filter((one) => one !== day) : [...days, day].slice(-MOST_DAYS);
++
++export interface ReminderClock {
++  now: number;
++  tz(at: number): number;
++}
++
++/** The next four moments. `without`: a day that needs no reminder, because there was a walk already. */
++export function nextReminders(reminder: WalkReminder | null, { now, tz }: ReminderClock, without = ''): number[] {
++  if (!reminder) return [];
++  const wish = { ...reminder, days: reminder.days.slice(-MOST_DAYS) };
++  const today = Math.floor((now + tz(now) * MINUTE) / DAY);
++  const moments: number[] = [];
++  for (let day = today; day <= today + 7 * NOTES.length && moments.length < NOTES.length; day++) {
++    const midnight = day * DAY;
++    if (!wish.days.includes(new Date(midnight).getUTCDay())) continue;
++    const onTheWall = midnight + minuteOf(wish) * MINUTE;
++    // clocks are changed at night: an hour before or after this moment they show the same difference
++    const at = onTheWall - tz(onTheWall - tz(onTheWall) * MINUTE) * MINUTE;
++    if (at > now && dayKey({ now: midnight, tz: 0 }) !== without) moments.push(at);
++  }
++  return moments;
++}
++
++export async function planReminders(
++  service: Pick<NotificationService, 'schedule' | 'cancel'>,
++  moments: readonly number[],
++  text: { title: string; body: string },
++): Promise<void> {
++  // all old ones first: when the phone refuses the new ones, nothing that nobody wants stays behind
++  await Promise.all(NOTES.map((id) => service.cancel(id)));
++  await Promise.all(NOTES.slice(0, moments.length).map((id, i) => service.schedule({ id, ...text, at: moments[i]! })));
++}
++
++export interface Reminder {
++  /** May this phone ring at all? Asks nobody. */
++  allowed(): Promise<boolean>;
++  /** The phone shows its question, if it still does. Only while a grown-up touches the switch. */
++  ask(): Promise<boolean>;
++  /** Writes the notes anew. By itself after everything that the stores know, and from outside whenever the game was opened. */
++  plan(): Promise<void>;
++}
++
++const isGrownUp = ({ phase, player }: GameStore): boolean =>
++  phase === 'playing' && player.profile.ageBand === 'adult';
++const lastWalk = ({ player }: GameStore): string => (player.outing ? 'going on' : player.trail.lastDay);
++
++export function createReminder({
++  services,
++  game,
++  device,
++}: {
++  services: Pick<Services, 'notifications' | 'clock'>;
++  game: StoreApi<GameStore>;
++  device: StoreApi<DeviceStore>;
++}): Reminder {
++  async function write(): Promise<void> {
++    const known = game.getState();
++    if (known.phase === 'loading') return;
++    const { settings, locale } = device.getState();
++    const clock = { now: services.clock.now(), tz: (at: number) => services.clock.tz(at) };
++    // nobody rings in the middle of a walk either
++    const without = known.player.outing ? dayKey({ ...clock, tz: clock.tz(clock.now) }) : known.player.trail.lastDay;
++    const t = createTranslator(locale);
++    await planReminders(
++      services.notifications,
++      isGrownUp(known) ? nextReminders(settings.reminder, clock, without) : [],
++      { title: t('common.word.game'), body: t('parents.reminder.note') },
++    );
++  }
++
++  /** One after the other, each with what is true by then: a plan that is overtaken by the next one would leave its notes behind. */
++  let line: Promise<unknown> = Promise.resolve();
++  let next: Promise<void> | null = null;
++  function plan(): Promise<void> {
++    next ??= line.then(() => {
++      next = null;
++      return write();
++    });
++    line = next.catch(() => undefined);
++    return next;
++  }
++  /** When it fails, it is tried again the next time the game is opened. */
++  const again = (): void => void plan().catch(() => undefined);
++
++  device.subscribe((now, before) => {
++    if (now.settings.reminder !== before.settings.reminder || now.locale !== before.locale) again();
++  });
++  game.subscribe((now, before) => {
++    const stays = isGrownUp(now);
++    // whoever has asked for it does not play here any more, and nobody else has asked
++    if (isGrownUp(before) && !stays && device.getState().settings.reminder) device.getState().change({ reminder: null });
++    if (stays !== isGrownUp(before) || lastWalk(now) !== lastWalk(before)) again();
++  });
++
++  return {
++    allowed: async () => (await services.notifications.status()) === 'granted',
++    ask: async () => (await services.notifications.request()) === 'granted',
++    plan,
++  };
++}
+diff --git a/apps/mobile/src/state/start.ts b/apps/mobile/src/state/start.ts
+index 97770322211dd52c245cbdfd039bb62b3c23781c..47244b56c72f8cccc81b0bdfaa35cffc94fedf29 100644
+--- a/apps/mobile/src/state/start.ts
++++ b/apps/mobile/src/state/start.ts
+@@ -5,7 +5,7 @@ import { backstage, services } from '../services/index.ts';
+ import { watchForeground } from './foreground.ts';
+ import { emptyVaultOfFreshInstallation } from './fresh-installation.ts';
+ import { hearNotice } from './hear.ts';
+-import { engine, payments, useDevice, useGame, useSession, useWorld } from './index.ts';
++import { engine, payments, reminder, useDevice, useGame, useSession, useWorld } from './index.ts';
+ import { createPackKeeper, packsFor } from './packs.ts';
+ 
+ const { game, device, session, world, party } = engine;
+@@ -77,6 +77,7 @@ async function start(): Promise<void> {
+   function news(): void {
+     game.sendSoon(0);
+     quietly(figures.look());
++    quietly(reminder.plan());
+     if (signedIn()) {
+       quietly(useSession.getState().refresh());
+       quietly(payments.settle());
 diff --git a/apps/mobile/test/features/place-globe.test.ts b/apps/mobile/test/features/place-globe.test.ts
 index f1190a2723e5ca0406cc8e08d47a793cff304585..081c3bd707e00d9e3d4ed7c0f2606e7195c0f5b0 100644
 --- a/apps/mobile/test/features/place-globe.test.ts

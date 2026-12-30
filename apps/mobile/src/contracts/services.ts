@@ -26,8 +26,8 @@ export type Permission = 'granted' | 'denied' | 'unasked' | 'unavailable';
 
 export interface ClockService {
   now(): number;
-  /** Minutes to add to UTC to get local time. */
-  tz(): number;
+  /** Minutes to add to UTC to get local time. Now, or at another moment: next Sunday it may be summer time. */
+  tz(at?: number): number;
 }
 
 export interface GpsFix extends LatLng {
@@ -124,6 +124,7 @@ export interface NotificationService {
   request(): Promise<Permission>;
   /** Local notifications only; ids replace each other. */
   schedule(note: { id: string; title: string; body: string; at: number }): Promise<void>;
+  /** Also takes it away when it lies on the screen of the phone already. */
   cancel(id: string): Promise<void>;
 }
 

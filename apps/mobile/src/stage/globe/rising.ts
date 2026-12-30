@@ -6,8 +6,8 @@ import { loop } from '../loop.ts';
 import { size } from '../place.ts';
 import type { Worlds } from './flight.ts';
 
-/** What can be seen right now. Written by the camera of the globe in every frame. */
-export const worldsNow: Worlds = { little: 0, streets: 1, mist: 0 };
+/** What can be seen right now, and how far the globe is turned on its table in degrees. Written by the camera of the globe in every frame. */
+export const worldsNow: Worlds & { turned: number } = { little: 0, streets: 1, mist: 0, turned: 0 };
 
 /** Flatter than this it is not drawn. */
 const FLAT = 0.02;
