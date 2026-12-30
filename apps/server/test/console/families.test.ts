@@ -234,8 +234,12 @@ describe('one player', () => {
     const seen = async () => (await linesAbout(parent.id)).map((l) => [l.staff_id, l.action, l.detail]);
     const answers = await Promise.all(Array.from({ length: 5 }, () => look(parent.id)));
     expect(statuses(answers)).toEqual([200, 200, 200, 200, 200]);
-    await look(parent.id.toUpperCase());
     expect(await seen()).toEqual([[mia.id, 'player.view', null]]);
+    // the same player: the log keeps ids as texts, so capital letters would be somebody else there
+    expect(await look(parent.id.toUpperCase())).toMatchObject({ status: 200, body: { playerId: parent.id } });
+    expect(await world.db.query('SELECT target FROM audit WHERE lower(target) = $1', [parent.id])).toEqual([
+      { target: parent.id },
+    ]);
     await look(parent.id, boss);
     world.clock.advance(HOUR - 1);
     await look(parent.id);
@@ -341,7 +345,11 @@ describe('orders', () => {
     for (const mine of await parent.ok('GET /v1/shop/orders')) expect(mine).not.toHaveProperty('note');
 
     // the money of the first one goes back, and what the second one has brought stays
-    expect((await refund(first.orderId)).body).toMatchObject({ status: 'refunded', note: 'refunded by support' });
+    expect((await refund(first.orderId.toUpperCase())).body).toMatchObject({
+      status: 'refunded',
+      note: 'refunded by support',
+    });
+    expect(await linesAbout(first.orderId)).toHaveLength(1);
     const worn = (offer.grants[0] as { id: string }).id;
     expect((await parent.ok('GET /v1/player')).state.wardrobe.owned).toContain(worn);
   });
