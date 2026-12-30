@@ -57,6 +57,12 @@ curl --silent --parallel --output /dev/null --output /dev/null \
 compose logs --no-color caddy >front-door.log
 grep -q '"uri":"/v1/atlas/"' front-door.log || { echo 'The front door has not written about its trouble' >&2; exit 1; }
 if grep -E 'parent%40|2200/1343' front-door.log; then echo 'The front door writes down what somebody asks for' >&2; exit 1; fi
+# the command of infra/README.md for a backup from before the last version. Here nothing is missing
+compose run --rm --no-deps -e DATABASE_URL=postgres://mirabrilla@db:5432/mirabrilla_restored server migrate
+if compose run --rm -e PGDATABASE=postgres restore forget mirabrilla_restored yes; then
+  echo 'It has asked a database without families, and believes that everybody has left' >&2
+  exit 1
+fi
 compose run --rm restore forget mirabrilla_restored | tee counted.txt
 compose run --rm restore forget mirabrilla_restored yes | tee done.txt
 [ "$(head -n 4 counted.txt)" = "$(head -n 4 done.txt)" ] || { echo 'It counts something else than it does' >&2; exit 1; }
