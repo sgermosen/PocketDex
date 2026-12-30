@@ -86,4 +86,8 @@ haircut in real life finds the same thing here, so the figure can always be the 
 - [ ] Pictures in both languages were looked at on `phone`, `small` and `tablet`; the look-over has no complaints; `npm run check` is green
 
 ## Where it stands
-Just started.
+Built, the pictures are being looked at.
+
+- **There:** `features/wardrobe/` (`drawers.ts` pure, `use-dressing.ts` = what is worn, a breath ahead of the store, `Things.tsx`, `WardrobeScreen.tsx`), words in both languages, `CosmeticMedallion` in the UI kit (it came out of the stall, which uses it as well), the sign `sign-undo`,
+  `apps/mobile/test/features/wardrobe.test.ts`, `e2e/wardrobe.spec.ts`.
+- **Next step:** `npm run e2e -- wardrobe`, look at `.shots/wardrobe/`.

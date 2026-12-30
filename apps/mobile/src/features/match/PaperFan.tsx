@@ -129,11 +129,12 @@ const styles = StyleSheet.create({
   hand: { position: 'absolute', left: -4, top: -4, alignItems: 'center', transformOrigin: '50% 84%' },
   rib: { position: 'absolute', bottom: '14%', transformOrigin: '50% 100%' },
   pin: { position: 'absolute', bottom: '10%' },
-  element: { position: 'absolute', left: -12, top: -10 },
+  // beside the handle: above them the ribs need the room
+  element: { position: 'absolute', left: -14, bottom: -8 },
   sign: {
     position: 'absolute',
     right: -14,
-    top: -10,
+    bottom: -8,
     borderRadius: 40,
     alignItems: 'center',
     justifyContent: 'center',

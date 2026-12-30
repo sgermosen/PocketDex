@@ -20,12 +20,6 @@ async function until(game: Game, somebody: Locator): Promise<void> {
   for (let step = 0; step < 150 && !(await somebody.isVisible()); step++) await pass(game, 0.2);
   await expect(somebody).toBeVisible();
 }
-/** The big toy is there and answers again. */
-async function myTurn(game: Game): Promise<void> {
-  await until(game, toy(game, 'cheer'));
-  for (let step = 0; step < 100 && !(await toy(game, 'cheer').isEnabled()); step++) await pass(game, 0.2);
-  await expect(toy(game, 'cheer')).toBeEnabled();
-}
 /** 0 = the ring has just come, 1 = it lies exactly on the seam. It begins 2.25 times as wide, see WIDE in ClosingRing.tsx. */
 const ringWay = async (game: Game): Promise<number> =>
   1 - ((await toy(game, 'light').evaluate((light) => new DOMMatrix(getComputedStyle(light).transform).a)) - 1) / 1.25;
@@ -40,6 +34,15 @@ async function hitRing(game: Game, offMs: number = BALANCE.match.ring.lateMs): P
   await game.page.mouse.down();
   await pass(game, 0.1);
   await game.page.mouse.up();
+}
+const answers = async (game: Game, id: string): Promise<boolean> =>
+  (await toy(game, id).count()) > 0 && (await toy(game, id).isEnabled());
+/** Whatever this side did, a wind may follow: hugs it, until the big toy answers again. */
+async function myTurn(game: Game): Promise<void> {
+  for (let step = 0; step < 150 && !(await answers(game, 'cheer')); step++)
+    if (await ring(game).count()) await hitRing(game);
+    else await pass(game, 0.2);
+  await expect(toy(game, 'cheer')).toBeEnabled();
 }
 /** Notes about new friends lie over everything for a moment. */
 const notesAreGone = (game: Game) =>
@@ -96,7 +99,7 @@ async function playToTheEnd(
     else if (await toy(game, 'sooner').count()) await page.mouse.click(300, 330);
     else
       for (const id of ['guard', 'special', 'cheer'])
-        if ((await toy(game, id).count()) && (await toy(game, id).isEnabled())) {
+        if (await answers(game, id)) {
           await toy(game, id).click();
           break;
         }
@@ -107,7 +110,7 @@ async function playToTheEnd(
 }
 
 test('tray, snack, wind and special', async ({ game }) => {
-  test.setTimeout(420_000);
+  test.setTimeout(240_000);
   await game.open({ age: 'kid' });
   await makeFriends(game, ['fortling', 'plumpo', 'snoozle'], { level: 9, hearts: 2 });
   await toTheCheerOff(game, 'ch-12');
@@ -120,35 +123,27 @@ test('tray, snack, wind and special', async ({ game }) => {
   await toy(game, 'friend-snoozle').click();
   await expect(game.text('Your turn, Snoozle!')).toBeVisible();
 
+  // the guest does not wait while they change places
   await hold(game);
+  await until(game, ring(game));
+  await pass(game, 0.6);
+  await game.picture('wind', { also: ['small', 'tablet'] });
+  // a little early: a good hug, and a bit of the wind is still felt
+  await hitRing(game, -130);
+  await until(game, game.page.getByTestId('fan-great'));
+  await pass(game, 0.4);
+  await game.picture('hug', { also: ['small'] });
   await myTurn(game);
-  let windSeen = false;
-  let snackSeen = false;
-  for (let turn = 0; turn < 12 && !(await toy(game, 'special').isEnabled()); turn++) {
-    if (windSeen && !snackSeen) {
-      await toy(game, 'more').click();
-      await toy(game, 'snack').click();
-      await until(game, game.text(/Mmm! That was good/));
-      await myTurn(game);
-      snackSeen = true;
-    }
+  await toy(game, 'more').click();
+  await toy(game, 'snack').click();
+  await until(game, game.text(/Mmm! That was good/));
+  await myTurn(game);
+  for (let turn = 0; turn < 6 && !(await answers(game, 'special')); turn++) {
     await toy(game, 'cheer').click();
     await hitRing(game);
-    await until(game, game.page.getByTestId('fan-closed'));
-    if (!windSeen) {
-      await until(game, ring(game));
-      await pass(game, 0.6);
-      await game.picture('wind', { also: ['small', 'tablet'] });
-      // somewhere in between: the hug is there, but its wind is still felt
-      await hitRing(game, -130);
-      await until(game, game.page.getByTestId('fan-great'));
-      await pass(game, 0.4);
-      await game.picture('hug', { also: ['small'] });
-      windSeen = true;
-    } else await hitRing(game);
+    await pass(game, 1);
     await myTurn(game);
   }
-  expect(snackSeen).toBe(true);
   await expect(toy(game, 'special')).toBeEnabled();
   await pass(game, 1);
   await game.picture('special-ready', { also: ['small', 'tablet'] });
@@ -182,9 +177,10 @@ test('big buttons: no ring, won, and the presents are there at once', async ({ g
 test('the ring: a finger anywhere below, measured when it comes down, and a question in between costs nothing', async ({
   game,
 }) => {
-  test.setTimeout(420_000);
+  test.setTimeout(240_000);
   await game.open({ age: 'kid' });
-  await makeFriends(game, STRONG_TEAM, STRONG);
+  // strong enough to win, and the first cheer is not the last one
+  await makeFriends(game, ['fortling', 'plumpo', 'snoozle'], { level: 14, hearts: 2 });
   await toTheCheerOff(game, 'ch-04');
   await toy(game, 'start').click();
   await expect(toy(game, 'cheer')).toBeEnabled({ timeout: 10_000 });
@@ -308,7 +304,7 @@ test('without a friend, and before the other goals are met', async ({ game }) =>
 });
 
 test('with the 3D picture', async ({ game }) => {
-  test.setTimeout(420_000);
+  test.setTimeout(240_000);
   await game.open({ age: 'kid', stage: true });
   await makeFriends(game, ['fortling', 'plumpo', 'snoozle'], { level: 9, hearts: 2 });
   await toTheCheerOff(game, 'ch-04');
