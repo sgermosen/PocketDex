@@ -94,6 +94,8 @@ export interface ServerConfig {
   mail: MailConfig;
   /** Name, address, phone and email of whoever runs the game, as parents read it in the first letter. Only all four count. */
   operator: string | null;
+  /** So long the tax law wants a bill. The legal texts tell families the same number. */
+  receiptYears: number;
   atlas: AtlasConfig;
   /** Children and purchases wait until the grown-up has confirmed the email address. */
   emailVerification: 'required' | 'optional';
@@ -206,6 +208,7 @@ const schema = z.object({
   OPERATOR_ADDRESS: line.optional(),
   OPERATOR_PHONE: line.optional(),
   PRIVACY_EMAIL: z.email().optional(),
+  RECEIPT_YEARS: whole.min(1).max(30).default(10),
   WORK_BITS: whole.max(28).optional(),
   RATE_LIMIT_SCALE: z.coerce.number().positive().default(1),
 });
@@ -273,6 +276,8 @@ function publicProblems(e: Env, raw: Record<string, string>, publicUrl: string):
   return out;
 }
 
+const isExample = (value: string): boolean => /example\.(com|org)/.test(value);
+
 function productionProblems(e: Env): string[] {
   const out: string[] = [];
   if (e.INTEGRITY_MODE !== 'enforce') out.push('INTEGRITY_MODE must be enforce');
@@ -296,12 +301,13 @@ function productionProblems(e: Env): string[] {
     );
   if (e.MAIL_PROVIDER !== 'smtp')
     out.push('MAIL_PROVIDER must be smtp: nobody could confirm an address or reset a password');
+  if (isExample(e.MAIL_FROM)) out.push('MAIL_FROM is still the example: no letter would arrive');
   for (const name of OPERATOR) {
     if (!e[name])
       out.push(
         `${name} is missing: the first letter to a parent has to say who we are. Fill in infra/operator.env: \`node infra/pages.mjs\` creates it`,
       );
-    else if (/example\.(com|org)/.test(e[name])) out.push(`${name} is still an example`);
+    else if (isExample(e[name])) out.push(`${name} is still an example`);
   }
   if (e.RATE_LIMIT_SCALE > 4) out.push('RATE_LIMIT_SCALE is for tests');
   if (e.WORK_BITS !== undefined && e.WORK_BITS < 12) out.push('WORK_BITS must be at least 12');
@@ -415,6 +421,7 @@ export function loadConfig(
       ...(smtpServer ? { smtp: smtpServer } : {}),
     },
     operator: operator.every(Boolean) ? operator.join(', ') : null,
+    receiptYears: e.RECEIPT_YEARS,
     atlas: {
       provider: e.ATLAS_PROVIDER,
       ...(e.ATLAS_OVERPASS_URL ? { overpassUrl: e.ATLAS_OVERPASS_URL } : {}),

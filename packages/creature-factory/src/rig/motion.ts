@@ -1,5 +1,7 @@
+import type { Bone } from '../assemble.ts';
 import { clamp, radians, smooth, TAU, type Vec3 } from '../geometry/math.ts';
 import type { LifeSpec, Move } from '../look/types.ts';
+import { type Greeting, greetingTurn } from './greeting.ts';
 import { aroundAxis, fromAngles, multiply, NO_TURN, type Quaternion, rotate } from './quaternion.ts';
 import type { Joint, Skeleton } from './skeleton.ts';
 
@@ -26,8 +28,9 @@ export interface Drive {
   droop: number;
   /** Strength of the small motions of ears, tails, wings. */
   energy: number;
-  /** Extra lift of the first arm (or wing) in degrees. */
+  /** 0..1, the first arm or wing goes up to greet; -1..1 while it waves. */
   hand: number;
+  beat: number;
   /** Height of the two feet above the ground. */
   stepLeft: number;
   stepRight: number;
@@ -49,6 +52,7 @@ export const REST: Drive = {
   droop: 0,
   energy: 1,
   hand: 0,
+  beat: 0,
   stepLeft: 0,
   stepRight: 0,
 };
@@ -88,6 +92,8 @@ export interface RigContext {
   middle: number;
   life: Required<LifeSpec>;
   pose: Record<string, number[]>;
+  /** What every greeting arm has to do, by its bone. */
+  greetings: ReadonlyMap<string, Greeting>;
 }
 
 const listOf = (move: Move | Move[] | undefined): Move[] =>
@@ -112,7 +118,7 @@ export function poseJoints(rig: RigContext, drive: Drive, springs: Springs, mome
     if (bone.name === 'body') return poseBody(drive, offset, pose.body);
     if (bone.name === 'head') return poseHead(drive, offset, pose.head);
     if (bone.kind === 'foot') return poseFoot(joint, drive, pose[bone.name]);
-    return poseLimb(joint, drive, springs, moment, pose);
+    return poseLimb(joint, drive, springs, moment, rig);
   });
 }
 
@@ -160,24 +166,26 @@ function poseFoot(joint: Joint, d: Drive, pose: readonly number[] = [0, 0, 0]): 
   };
 }
 
+/** The turn that the pose of the recipe gives to a limb. A tail shares it between its links. */
+export function restOf({ name, links }: Bone, pose: Record<string, number[]>): Quaternion {
+  const own = pose[name] ?? (links ? pose[name.replace(/_\d+$/, '')] : undefined);
+  const k = 1 / (links || 1);
+  return own ? fromAngles(radians(own[0] * k), radians(own[1] * k), radians(own[2] * k)) : NO_TURN;
+}
+
 function poseLimb(
   joint: Joint,
   d: Drive,
   springs: Springs,
   { seconds: t, cycle }: Moment,
-  poses: Record<string, number[]>,
+  { pose, greetings }: RigContext,
 ): JointPose {
   const { bone, offset } = joint;
   const links = bone.links ?? 0;
   const link = bone.link ?? 0;
-  const own = poses[bone.name] ?? (links ? poses[bone.name.replace(/_\d+$/, '')] : undefined);
-  let turn: Quaternion = NO_TURN;
+  let turn = restOf(bone, pose);
   const move: Vec3 = [...offset];
   let scale: Vec3 = [1, 1, 1];
-  if (own) {
-    const k = links ? 1 / links : 1;
-    turn = fromAngles(radians(own[0] * k), radians(own[1] * k), radians(own[2] * k));
-  }
   const flip = bone.mirrored ? -1 : 1;
   // mirrored parts turn the other way
   const twist = (axis: number, angle: number) => {
@@ -188,9 +196,8 @@ function poseLimb(
   };
   towards(bone.cheer, d.cheer);
   towards(bone.droop, d.droop);
-  if (d.hand && bone.cheer && (bone.kind === 'arm' || bone.kind === 'wing') && !bone.mirrored && !links) {
-    twist(2, radians(d.hand));
-  }
+  const greeting = greetings.get(bone.name);
+  if (d.hand && greeting) turn = multiply(greetingTurn(greeting, d.hand, d.beat), turn);
   const lag = springs.up;
   const swing = springs.side * flip;
   const lively = d.energy;

@@ -4,7 +4,7 @@ import { nav } from '../../nav/index.ts';
 import { askForNewPassword, tellAboutLetter } from '../../state/forgotten.ts';
 import { useSession } from '../../state/index.ts';
 import type { TextFieldHandle } from '../../ui/index.ts';
-import { Button, Card, PasswordField, problemText, useText } from '../../ui/index.ts';
+import { Button, Card, PasswordField, problemText, Together, useText } from '../../ui/index.ts';
 import { Leaf, useRoomFor, wait } from './parts.tsx';
 
 export interface PasswordProps {
@@ -75,35 +75,37 @@ export function Password({ back, onTyped }: PasswordProps) {
       testID="pairing-password"
     >
       <Card>
-        <PasswordField
-          ref={field}
-          kind="current"
-          label={t('account.field.passwordAgain')}
-          value={password}
-          onChange={(text) => {
-            setPassword(text);
-            if (text) setProblem(null);
-          }}
-          problem={
-            problem
-              ? isWrong(problem.error)
-                ? t('account.field.passwordWrong')
-                : problemText(t, problem.error)
-              : undefined
-          }
-          onSubmit={() => void show()}
-        />
+        <Together>
+          <PasswordField
+            ref={field}
+            kind="current"
+            label={t('account.field.passwordAgain')}
+            value={password}
+            onChange={(text) => {
+              setPassword(text);
+              if (text) setProblem(null);
+            }}
+            problem={
+              problem
+                ? isWrong(problem.error)
+                  ? t('account.field.passwordWrong')
+                  : problemText(t, problem.error)
+                : undefined
+            }
+            onSubmit={() => void show()}
+          />
+          {email ? (
+            <Button
+              label={t('account.login.forgot')}
+              icon="sign-mail"
+              kind="quiet"
+              busy={busy === 'letter'}
+              onPress={() => void forgot(email)}
+              testID="pairing-forgot"
+            />
+          ) : null}
+        </Together>
       </Card>
-      {email ? (
-        <Button
-          label={t('account.login.forgot')}
-          icon="sign-mail"
-          kind="quiet"
-          busy={busy === 'letter'}
-          onPress={() => void forgot(email)}
-          testID="pairing-forgot"
-        />
-      ) : null}
     </Leaf>
   );
 }

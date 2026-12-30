@@ -1,10 +1,13 @@
 /** What can be done with a thing right now. The rules are asked, nothing happens. Pure. */
 import type { Clock, Creature, GameContent, GameErrorCode, ItemDef, PlayerState, SpeciesId } from '@game/core';
 import { currentStage, dayKey, execute, MINUTE, peekStage, rideGuests, targetOf } from '@game/core';
+import { POCKET_OF } from './pockets.ts';
 
 /** Why it stays in the bag for now. Each of them has one kind sentence. */
 export type Why =
   | 'walk'
+  /** Like 'walk' for whatever is made for a rainy day: the lantern has to be awake, and everybody can stay at home. */
+  | 'home'
   | 'full'
   | 'gate'
   | 'visitors'
@@ -69,7 +72,7 @@ function today(player: PlayerState, content: GameContent, clock: Clock): PlayerS
 function whyOf(item: ItemDef, code: GameErrorCode): Why {
   switch (code) {
     case 'noOuting':
-      return 'walk';
+      return POCKET_OF[item.kind] === 'rainy' ? 'home' : 'walk';
     case 'notReady':
       return item.kind === 'light' ? 'full' : item.kind === 'gate' ? 'gate' : 'visitors';
     case 'busy':

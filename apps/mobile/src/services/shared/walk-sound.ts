@@ -126,6 +126,8 @@ export function createWalkSound(audio: Pick<AudioService, 'play' | 'loop'>, time
 
 /** How long the flat globe lets its keeper glide to a new place: `STEP_MS` in stage/flat/place.ts. */
 const GLIDE = { shortest: 150, longest: 900 };
+/** Metres per second. Slower than this the keeper of the 3D picture lifts no foot either: `STARTS` in stage/globe/follow.ts. */
+const SETS_OUT = 0.42;
 /** For the picture that has no frames: a clock takes the steps for as long as the keeper is on its way. */
 export function createGlide(walk: WalkSound['walk'], now: () => number, timers: Timers = realTimers) {
   let last = now();
@@ -141,11 +143,13 @@ export function createGlide(walk: WalkSound['walk'], now: () => number, timers: 
     if (clock === null) clock = timers.set(step, STEP_S * 1_000);
   }
   return {
-    /** The keeper sets out for a new place. */
-    go(): void {
+    /** The keeper has a new place, so many metres away. */
+    go(metres: number): void {
       const since = now() - last;
       last = now();
-      arrives = last + Math.min(GLIDE.longest, Math.max(GLIDE.shortest, since * 1.1));
+      const lasts = Math.min(GLIDE.longest, Math.max(GLIDE.shortest, since * 1.1));
+      if (metres / (lasts / 1_000) < SETS_OUT) return;
+      arrives = last + lasts;
       goOn();
     },
     stop(): void {

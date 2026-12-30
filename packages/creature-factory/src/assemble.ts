@@ -133,6 +133,12 @@ export class Assembly {
     return new Fit({ ...this.look, face }, this.byId, this.pieces);
   }
 
+  /** Height of the ground under it. Whoever hovers is `life.float` above it, and what reaches deeper than 0 stands on its lowest point. */
+  get ground(): number {
+    const { float } = this.look.life ?? {};
+    return float ? this.base - float : Math.min(0, this.base);
+  }
+
   get triangles(): number {
     return this.pieces.reduce((sum, p) => sum + p.patch.triangles, 0);
   }

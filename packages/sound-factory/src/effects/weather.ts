@@ -14,8 +14,9 @@ import { droplet } from './nature.ts';
 const SEAM = 2;
 
 /**
- * A light wind: grass that rustles, and two voices that hum around the corner of the house and through the fence. Each of them breathes for itself,
- * and nothing rumbles. A noise that grows for seconds and goes again is a car that passes by, and whoever walks outside has to hear the real ones.
+ * A light wind: leaves that flutter, and a breath around the corner of the house and through the fence. A noise that grows for seconds and goes
+ * again is a car that passes by, and whoever walks outside has to hear the real ones: so each of the three breathes for itself, and nothing
+ * rumbles. The two breaths are wide bands, because narrow ones howl like a ghost.
  */
 function wind(random: Random): Mono {
   const seconds = loopSeconds(24);
@@ -25,21 +26,25 @@ function wind(random: Random): Mono {
     return (t) => line(t % seconds);
   };
   const noise = (name: string): Mono => pinkNoise(total, random.fork(name));
-  const [stalks, blades] = [breath('stalks', 2.4), breath('blades', 0.8)];
-  const grass = highpass(lowpass(noise('grass'), 3400, 0.6), 900, 0.6);
+  const [gust, flutter] = [breath('gust', 0.5), breath('flutter', 7)];
+  const leaves = highpass(
+    sweep(noise('leaves'), 'low', (t) => 3300 * (1 + 0.2 * gust(t)), 0.7),
+    900,
+    0.6,
+  );
   const [low, lowNote] = [breath('low', 0.9), breath('low note', 0.8)];
-  const corner = sweep(noise('corner'), 'band', (t) => 520 + 110 * lowNote(t), 7);
+  const corner = sweep(noise('corner'), 'band', (t) => 520 + 110 * lowNote(t), 3.5);
   const [high, highNote] = [breath('high', 1.2), breath('high note', 1)];
-  const fence = sweep(noise('fence'), 'band', (t) => 980 + 230 * highNote(t), 11);
+  const fence = sweep(noise('fence'), 'band', (t) => 980 + 230 * highNote(t), 5);
   const out = mono(total);
   for (let i = 0; i < out.length; i++) {
     const t = i / SAMPLE_RATE;
     out[i] =
-      grass[i]! * 0.55 * (1 + 0.3 * stalks(t) + 0.2 * blades(t)) +
-      corner[i]! * (1 + 0.55 * low(t)) +
-      fence[i]! * 0.9 * (1 + 0.55 * high(t));
+      leaves[i]! * 1.1 * (1 + 0.12 * gust(t) + 0.35 * flutter(t)) +
+      corner[i]! * 0.6 * (1 + 0.45 * low(t)) +
+      fence[i]! * 0.45 * (1 + 0.45 * high(t));
   }
-  return closeLoop(highpass(out, 280, 0.7), seconds, SEAM);
+  return closeLoop(highpass(out, 300, 0.7), seconds, SEAM);
 }
 
 /** Rain on a window: a soft curtain far away, and drops that hit the glass and the sill close to the ear. */

@@ -50,14 +50,16 @@ After this task the way sounds like a way: quiet steps on what lies below, birds
 - [ ] `npm run e2e -- globe` is green
 
 ## Where it stands
-**15:15 UTC, 30 December: built, tested without a phone, and tuned by measuring; it plays in the browser for the first time now.** The very next step is number 5.
-1. Done: `services/shared/walk-sound.ts` (pure: tables, edge, fader, feet, and a clock for the flat globe), `stage/globe/sound.ts` (the one instance), `features/globe/use-walk-sound.ts` and its line in `GlobeScreen.tsx`, the feet in `Walkers.tsx`, 19 tests in `test/walk-sound.test.ts`
+**15:35 UTC, 30 December: built, tuned by measuring, and it plays in the browser; what the browser really plays was recorded and measured, too.** The very next step is number 5.
+1. Done: `services/shared/walk-sound.ts` (pure: tables, edge, fader, feet, and a clock for the flat globe), `stage/globe/sound.ts` (the one instance), `features/globe/use-walk-sound.ts` and its line in `GlobeScreen.tsx`, the feet in `Walkers.tsx`, 20 tests in `test/walk-sound.test.ts`
 2. Done: `mixer.ts`: a loop that was opened before the first touch starts with it, and comes back softly after a call; with the sounds switched off no loop runs (before, it went on at volume 0 and cost battery). 5 new tests
-3. Done: **the wind sounded like a car that passes by**: it rose by 19 dB within six seconds and fell again, most of it below 800 Hz. It is a new recipe in `packages/sound-factory/src/effects/weather.ts`, and a test in `effects.test.ts` allows no weather to swell like that (the old wind has 17.7 dB there, the limit is 8, the new one has 5.3)
+3. Done: **the wind sounded like a car that passes by**: it rose by 19 dB within six seconds and fell again, most of it below 800 Hz. It is a new recipe in `packages/sound-factory/src/effects/weather.ts`, and a test in `effects.test.ts` allows no weather to swell like that (the old wind has 17.7 dB there, the limit is 8, the new one has 3.7).
+   The first repair had two narrow voices that howled (13 dB above everything around them, a ghost for a small child); now they are wide bands, and leaves flutter over them
 4. Done: the volumes in `walk-sound.ts`, measured in the whole mix of every globe (music at 0.6 and sounds at 0.85, as on a new phone): music -22.5 LUFS, the loudest moment of a step -40 to -42, a loop over a minute -43 to -46. With both of them the whole is less than 0.15 dB louder than the music alone
-5. In work: `e2e/globe-sound.spec.ts` on port 38000: the app opened again in the middle of an outing, one loop, none after leaving, silence at 0, steps in the flat and in the 3D picture. The diary of the pretend phone has the pages `loops` and `steps` for it (`services/create.ts`, `services/harness/diary.ts`); steps do not stand in `sounds`, because other tests count what is there
-6. `packages/sound-factory/README.md` and `docs/guides/ADD_A_GLOBE.md` say where the ten sounds are played
-7. "Seen from outside" for T-284 (festival particles) and T-037 (the times of the glide), then `npm run look -- globe` once
+5. In work: `e2e/globe-sound.spec.ts`, six tests, on port 38000: the app opened again in the middle of an outing, one loop, none after leaving, silence at 0, steps in the flat and in the 3D picture. Four of them were green at 15:25 UTC; the fifth found steps of a keeper that stands (its place was told once more), which is repaired and has a test. The diary of the pretend phone has the pages `loops` and `steps` for it (`services/create.ts`, `services/harness/diary.ts`); steps do not stand in `sounds`, because other tests count what is there
+6. Done: `packages/sound-factory/README.md` and `docs/guides/ADD_A_GLOBE.md` say where the ten sounds are played, and what a new ground or weather needs
+7. Done: "Seen from outside" in T-284 (festival particles) and in T-037 (the times of the glide)
+8. `npm run look -- globe` once on a machine of GitHub, then delete the two scratch tests `e2e/zz-T-281-*`
 
 Decided so far, with the reason:
 - **The sound of a step comes from `theme.floor.pattern`** (T-280), as a `Record<GroundPattern, ...>`: a new pattern does not compile before somebody has said how it sounds. No list of globes. Lawn = grass, sand = puddles, boards and book pages = wood, drifts = snow, tiles with crumbs and the floor of the tent = path, quilt (and a globe without a floor, which is felt) = grass, lower and quieter
@@ -71,4 +73,6 @@ Decided so far, with the reason:
 - **After the first touch, a call or a change in the settings the mixer brings a loop back softly** (`back` in `mixer.ts`), and it stops all of them at once when the app is put away. The hook needs no logic of its own for that
 - **The wind is quieter by 3 dB at the factory** (-37 instead of -34): the old one was mostly silence between two cars, the new one is there all the time
 - **Rain is turned down to 0.7:** it was the only sound that came through the music all the time
-- **The flat globe has steps, too:** its keeper glides from place to place, and a clock takes a step every 0.36 s while it is on its way (the times are those of `STEP_MS` in `stage/flat/place.ts`, a file of T-037). With the battery saver it jumps, and then nobody walks
+- **The flat globe has steps, too:** its keeper glides from place to place, and a clock takes a step every 0.36 s while it is on its way (the times are those of `STEP_MS` in `stage/flat/place.ts`, a file of T-037). With the battery saver it jumps, and then nobody walks.
+  Slower than 0.42 m/s it makes no step, as in the 3D picture (`STARTS` in `stage/globe/follow.ts`): satellites wander a little while a family stands
+- **By steps nobody comes closer to the glass than about 40 m**, because the figure turns round by itself (`SHORE_M` in `packages/globe/src/walk/steps.ts`). So the wind is heard for half a minute at the edge of a large globe, and hardly ever in the smallest one. That is meant so: a small globe would be nothing but edge

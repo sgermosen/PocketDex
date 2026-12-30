@@ -1,7 +1,7 @@
 import type { Assembly, Piece } from '../assemble.ts';
-import type { Vec3 } from '../geometry/math.ts';
 import { boundsOf } from '../geometry/patch.ts';
 import { raycast, socket } from '../geometry/surface.ts';
+import { tipOf } from '../rig/greeting.ts';
 import type { Skeleton } from '../rig/skeleton.ts';
 import type { AttachPoint } from './info.ts';
 
@@ -22,19 +22,5 @@ export function attachPoints(assembly: Assembly, skeleton: Skeleton): Record<str
 
 function handOf(pieces: readonly Piece[], skeleton: Skeleton): AttachPoint | undefined {
   const arm = skeleton.joints.find((j) => j.bone.kind === 'arm' && !j.bone.mirrored)?.bone;
-  if (!arm) return undefined;
-  let far = 0;
-  let at: Vec3 = arm.pivot;
-  for (const { bone, patch } of pieces) {
-    if (bone !== arm.name) continue;
-    const p = patch.positions;
-    for (let k = 0; k < p.length; k += 3) {
-      const d = Math.hypot(p[k] - arm.pivot[0], p[k + 1] - arm.pivot[1], p[k + 2] - arm.pivot[2]);
-      if (d > far) {
-        far = d;
-        at = [p[k], p[k + 1], p[k + 2]];
-      }
-    }
-  }
-  return { joint: arm.name, at };
+  return arm && { joint: arm.name, at: tipOf(arm, pieces) };
 }

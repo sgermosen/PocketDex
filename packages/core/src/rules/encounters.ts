@@ -11,9 +11,10 @@ import { fail, need } from '../errors.ts';
 import type { ElementId, MoodId, Ring, SpeciesId, StageId } from '../ids.ts';
 import { ELEMENTS, MOODS, WALK_MODES } from '../ids.ts';
 import { gradeOf } from '../ribbon.ts';
-import { isFree, MAX_SLOTS, spawnWindow, wildAt, windowEnd, windowStart } from '../spawn.ts';
+import { hash32 } from '../rng.ts';
+import { isFree, spawnWindow, wildAt, windowEnd, windowStart } from '../spawn.ts';
 import type { Encounter, EncounterPhase, SizeClass, SpawnKind } from '../state.ts';
-import { MINUTE } from '../time.ts';
+import { dayKey, MINUTE } from '../time.ts';
 import { metEnoughAtHome, needOuting, ringOf, SOFA, share } from './guards.ts';
 import { putBack } from './trails.ts';
 
@@ -23,7 +24,14 @@ const GRACE = 2 * MINUTE;
 /** Used spawns are remembered longer than anybody can meet them. */
 const MEMORY = 5 * MINUTE;
 /** The numbers of those who wait on the map lie far above all that are counted. */
-const WILD_NUMBERS = 1e10;
+const WILD_NUMBERS = 1e15;
+/**
+ * Phone and server find the same number, whatever each of them has counted meanwhile. It becomes the name of a friend and
+ * stays as long as this one does, so nobody may read from it in which half hour and in which cell of the map a child was:
+ * it says nothing without the seed of that day, which is deleted. With 51 bits no two friends get the same one.
+ */
+const wildNumber = (seed: number, slot: number, window: number): number =>
+  WILD_NUMBERS + hash32(seed, 'name', slot, window) * 2 ** 19 + (hash32(seed, 'more', slot, window) >>> 13);
 
 /** What the player remembers of somebody who was met on the map, so that nobody is met twice. */
 const claimOf = ({ slot, window }: { slot: number; window: number }): [key: string, until: number] => [
@@ -63,7 +71,8 @@ function meetWild(g: Engine, from: Extract<CommandOf<'purify.start'>['from'], { 
   need(spawn, 'notFound', 'Nobody is here');
   g.s.claims[claim] = until;
   const { speciesId, prismatic, size } = spawn;
-  const number = WILD_NUMBERS + window * MAX_SLOTS + slot;
+  const seed = g.s.seeds[dayKey({ now: windowStart(window), tz: g.ctx.tz })]!;
+  const number = wildNumber(seed, slot, window);
   return { number, speciesId, prismatic, size, ring, kind: 'wild', mistShare: 1, free: false };
 }
 

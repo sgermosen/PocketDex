@@ -78,7 +78,9 @@ with the child, and nobody is asked again when the grown-up who said yes leaves 
 - **The name of a friend** (found on the way): since commit `59afe66` the number in the name (`uid`) of everybody who was met on the map was `window * 4096 + slot`: every saved game said for ever in which half hour and in which cell of the map a child had been, and a trade told it to the other family. DATA_MAP promises minutes to hours for these numbers.
   Now the seed of that day is mixed in (`wildNumber` in `rules/encounters.ts`): phone and server still find the same name without asking each other, and the seed is deleted after 30 days. Two tests in `old-times.test.ts`, all 592 tests of `core` are green
 
-**Next step:** `RECEIPT_YEARS`, the command, the new yes on `/link/consent`, the export, the documents and the test of the tables.
+- Step 2: `RECEIPT_YEARS` is one number for the server and the texts (`config.receiptYears`, `settlement.forgetOld`, `infra/compose.production.yml`), tested with 1, 10 and 30 years. Production does not start with the `MAIL_FROM` of the example, and `.env.example` says where the way to the service account stands (second letter below)
+
+**Next step** (15:40 UTC): the letter of 15:10 UTC below, points 1 to 6 first, because `farewell.ts` belongs to T-222 afterwards. Then the command, the new yes on `/link/consent` with points 7 and 8, the export of the proofs, the documents with point 9, and the test of the tables.
 
 **Decided, with the reason**
 - `008`, because 007 belongs to T-272 by now and 009 is promised to T-111. On a new database it runs before 010 to 021, on an old one after them, so it only touches tables of 001 to 007.

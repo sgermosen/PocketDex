@@ -36,6 +36,7 @@ const production = (): Record<string, string> => ({
   GOOGLE_PUBSUB_AUDIENCE: 'https://play.example.com',
   GOOGLE_PUBSUB_ACCOUNT: 'play-push@example.iam.gserviceaccount.com',
   MAIL_PROVIDER: 'smtp',
+  MAIL_FROM: 'Mirabrilla <hello@mirabrilla.test>',
   SMTP_URL: 'smtps://user%40example.com:p%2Fw@mail.example.com',
   OPERATOR_NAME: 'Ada Otter',
   OPERATOR_ADDRESS: 'Lantern Lane 5, 12345 Willowbrook',
@@ -130,6 +131,7 @@ describe('who runs the game', () => {
   it('reaches the production server one by one, because MAIL_PROVIDER of the same file is a company', () => {
     const compose = readFileSync(join(projectRoot(), 'infra/compose.production.yml'), 'utf8');
     for (const name of names) expect(compose).toContain(`    ${name}: \${${name}:-}\n`);
+    expect(compose).toContain(`    RECEIPT_YEARS: \${RECEIPT_YEARS:-10}\n`);
     expect(compose).toContain('    MAIL_PROVIDER: smtp\n');
     expect(compose).not.toMatch(/env_file:.*operator/);
   });
@@ -151,6 +153,19 @@ describe('who runs the game', () => {
     } finally {
       rmSync(folder, { recursive: true });
     }
+  });
+});
+
+describe('the years that a bill is kept', () => {
+  it('are ten, or as many as the tax law of this country wants', () => {
+    expect(loadConfig({}).receiptYears).toBe(10);
+    for (const years of [1, 6, 30]) expect(loadConfig({ RECEIPT_YEARS: `${years}` }).receiptYears).toBe(years);
+  });
+
+  it('are a whole number that a law could mean', () => {
+    // 0 would delete every bill in the next night
+    for (const wrong of ['0', '-1', '31', '7.5', 'ten'])
+      expect(problems({ RECEIPT_YEARS: wrong })[0], wrong).toMatch(/^RECEIPT_YEARS: /);
   });
 });
 
@@ -196,6 +211,12 @@ describe('in production', () => {
     ],
     ['with the test harness', { HARNESS_ORIGINS: 'http://localhost:8081' }, 'HARNESS_ORIGINS is only for development'],
     ['without a mail server', { MAIL_PROVIDER: 'console' }, 'MAIL_PROVIDER must be smtp'],
+    ['without a sender', { MAIL_FROM: undefined }, 'MAIL_FROM is still the example: no letter would arrive'],
+    [
+      'with the sender of the example',
+      { MAIL_FROM: 'Mirabrilla <hello@example.com>' },
+      'MAIL_FROM is still the example',
+    ],
     ['without the name of the operator', { OPERATOR_NAME: undefined }, 'OPERATOR_NAME is missing'],
     ['without the address of the operator', { OPERATOR_ADDRESS: '' }, 'OPERATOR_ADDRESS is missing'],
     ['without the phone of the operator', { OPERATOR_PHONE: ' ' }, 'OPERATOR_PHONE is missing'],

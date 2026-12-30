@@ -520,6 +520,43 @@ describe('the repair job', () => {
   });
 });
 
+describe('the bill of a purchase', () => {
+  const bills = async (where: World) =>
+    (await where.db.query<{ id: string }>('SELECT id FROM orders')).map(({ id }) => id);
+
+  it.each([1, 30])('stays for as many years as the setting says, here %i', async (years) => {
+    const shop = await startWorld({ env: { RECEIPT_YEARS: `${years}` } });
+    try {
+      const { id } = await buy(shop, await buyer(shop), pass(shop).id);
+      shop.clock.advance(years * 365 * DAY);
+      expect(await shop.services.settlement.forgetOld()).toBe('0 orders removed');
+      expect(await bills(shop)).toEqual([id]);
+      shop.clock.advance(years * DAY);
+      expect(await shop.services.settlement.forgetOld()).toBe('1 orders removed');
+      expect(await bills(shop)).toEqual([]);
+    } finally {
+      await shop.close();
+    }
+  });
+
+  it('stays without the family that has left, and what nobody has paid goes with it', async () => {
+    const parent = await buyer(world);
+    const { id } = await buy(world, parent, pass(world).id);
+    const unpaid = (await order(parent, outfit(world).id)).body.orderId;
+    await world.services.settlement.forgetOld();
+    expect(await bills(world)).toEqual(expect.arrayContaining([id, unpaid]));
+    const familyId = (await parent.ok('GET /v1/me')).family.id;
+    await world.db.tx((t) => world.services.farewell.eraseFamily(t, familyId));
+    await world.services.settlement.forgetOld();
+    const left = await bills(world);
+    expect(left).toContain(id);
+    expect(left).not.toContain(unpaid);
+    const [bill] = await world.db.query('SELECT * FROM orders WHERE id = $1', [id]);
+    // nothing leads from here to anybody
+    expect(bill).toMatchObject({ family_id: null, player_id: null, ordered_by: null, receipt_enc: null, note: null });
+  });
+});
+
 describe('a purchase in Google Play whose phone never comes back', () => {
   // everything is real except for Google: from its message to our word that the purchase was delivered
   const PACKAGE = 'org.example.walk';

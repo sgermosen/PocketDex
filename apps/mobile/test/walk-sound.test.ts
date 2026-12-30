@@ -298,7 +298,7 @@ describe('the steps of a keeper that glides', () => {
   it('go on as long as new places come in, and end where it stands', async () => {
     for (let i = 0; i < 10; i++) {
       await time.pass(1_000);
-      glide.go();
+      glide.go(1.3);
     }
     // satellites speak once a second: about as many as in the 3D picture
     expect(steps).toBeGreaterThan(20);
@@ -310,9 +310,20 @@ describe('the steps of a keeper that glides', () => {
     expect(time.waiting).toBe(0);
   });
 
-  it('are none for a keeper that has only been put straight', async () => {
+  it('are none for a keeper that stands, although its satellites wander', async () => {
+    // the same place, told once more
+    glide.go(0);
+    for (let i = 0; i < 60; i++) {
+      await time.pass(1_000);
+      glide.go((i % 7) * 0.05);
+    }
+    expect(steps).toBe(0);
+    expect(time.waiting).toBe(0);
+  });
+
+  it('end at once when the globe is left', async () => {
     await time.pass(5_000);
-    glide.go();
+    glide.go(1.3);
     glide.stop();
     await time.pass(5_000);
     expect(steps).toBe(0);
@@ -322,9 +333,10 @@ describe('the steps of a keeper that glides', () => {
   it('end with the last word of a figure on the sofa', async () => {
     for (let i = 0; i < 30; i++) {
       await time.pass(100);
-      glide.go();
+      glide.go(0.13);
     }
     const all = steps;
+    expect(all).toBeGreaterThan(5);
     await time.pass(1_000);
     expect(steps - all).toBeLessThanOrEqual(1);
   });

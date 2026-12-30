@@ -89,6 +89,7 @@ export { Plate, Shelf } from './surfaces/Shelf.tsx';
 export { SoftEdges, useEdges } from './surfaces/SoftEdges.tsx';
 export { Swiper } from './surfaces/Swiper.tsx';
 export { Tag } from './surfaces/Tag.tsx';
+export { Together } from './surfaces/Together.tsx';
 export { Trouble } from './surfaces/Trouble.tsx';
 export { useGuide } from './surfaces/use-guide.ts';
 export { both, useSamePlace } from './surfaces/use-same-place.ts';

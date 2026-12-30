@@ -46,7 +46,7 @@ export function Age({ player, onChange }: AgeProps) {
       text: [rules, ...(child ? [] : [t('rules.age.askChild')])].join('\n\n'),
       ...(crowded
         ? {}
-        : { picture: <KeeperMedallion avatar={FIGURES[ageBand].look} size={height < LOW ? 72 : 104} label={age} /> }),
+        : { picture: <KeeperMedallion avatar={FIGURES[ageBand].look} size={height < LOW ? 72 : 104} label="" /> }),
       yes: { label: t('rules.age.yes'), icon: 'sign-check' },
       no: true,
       grownUp: true,

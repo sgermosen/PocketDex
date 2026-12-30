@@ -39,6 +39,7 @@ const PART_OF_IT = 74;
 
 const WHY: Record<Why, IconName> = {
   walk: 'walk',
+  home: 'home',
   full: 'lantern',
   gate: 'lantern-key',
   visitors: 'emote-hi',
@@ -58,8 +59,8 @@ const COMMON = {
   gone: 'common.error.notEnoughItems',
   later: 'common.error.notReady',
 } as const satisfies Partial<Record<Why, string>>;
-/** Here a walk helps. */
-const GO: ReadonlySet<Why> = new Set(['walk', 'visitors']);
+/** Here the globe helps, and this is what it is needed for. */
+const GO: Partial<Record<Why, IconName>> = { walk: 'walk', home: 'lantern', visitors: 'walk' };
 
 export function useWhy(): (why: Why) => string {
   const t = useText();
@@ -205,17 +206,19 @@ function Next({ thing, step, onUse }: Pick<ChosenProps, 'thing' | 'step' | 'onUs
         />
       );
     }
-    case 'wait':
+    case 'wait': {
+      const go = GO[step.why];
       return (
         <>
           <Heard text={why(step.why)}>
             <Line icon={WHY[step.why]} text={why(step.why)} />
           </Heard>
-          {GO.has(step.why) ? (
-            <Button {...big} label={t('common.button.letsGo')} icon="walk" onPress={() => nav.reset('globe')} />
+          {go ? (
+            <Button {...big} label={t('common.button.letsGo')} icon={go} onPress={() => nav.reset('globe')} />
           ) : null}
         </>
       );
+    }
   }
 }
 
