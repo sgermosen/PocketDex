@@ -71,6 +71,8 @@ export async function drawDuet(game: Game, seal: SealId): Promise<void> {
 
 /** Below this a timer is not a beat: the app looks around, or something is being drawn. */
 const BEAT_MS = 500;
+/** Above this neither: the phone calls the server every 25 seconds, and a line that is silent for 75 is closed. Six pictures can take longer. */
+const LONGEST_BEAT_MS = 21_000;
 
 /**
  * Beats that end by themselves last so many times longer from now on, also those that have begun since the first call. What moves keeps
@@ -78,7 +80,7 @@ const BEAT_MS = 500;
  */
 export const takeTime = (game: Game, times: number): Promise<void> =>
   game.page.evaluate(
-    ([longer, beat]) => {
+    ([longer, beat, longest]) => {
       const page = window as unknown as { clock?: { longer: number } };
       if (page.clock) {
         page.clock.longer = longer;
@@ -91,7 +93,7 @@ export const takeTime = (game: Game, times: number): Promise<void> =>
       /** A beat is a chain of short timers. The first one gives it its name, this is the one that runs now. */
       const running = new Map<number, number>();
       const later = (then: () => void, ms = 0, ...rest: unknown[]): number => {
-        if (ms < beat) return start(then, ms, ...rest) as unknown as number;
+        if (ms < beat || ms > longest) return start(then, ms, ...rest) as unknown as number;
         let left = ms;
         let before = performance.now();
         const look = (): void => {
@@ -112,7 +114,7 @@ export const takeTime = (game: Game, times: number): Promise<void> =>
         running.delete(name ?? -1);
       }) as typeof window.clearTimeout;
     },
-    [times, BEAT_MS] as const,
+    [times, BEAT_MS, LONGEST_BEAT_MS] as const,
   );
 
 /**

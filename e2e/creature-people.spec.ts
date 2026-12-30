@@ -40,13 +40,22 @@ const open = (game: Game, options: OpenOptions = {}): Promise<void> =>
 const friend = (game: Game, uid: string): Promise<Creature | undefined> =>
   game.do((g, id) => g.state().player.creatures[id], uid);
 const toy = (game: Game, id: string) => game.page.getByTestId(id).last();
-/** A small finger on one place of the glass, again and again, whatever lies below it. */
+/**
+ * A small finger on one place of the glass, again and again, whatever lies below it. It lives inside the page: from outside, three taps
+ * take so long on a slow machine that the button has rested in between, and then the next level is right.
+ */
 async function drum(game: Game, id: string, times: number, pause = 90): Promise<void> {
   const box = (await toy(game, id).boundingBox())!;
-  for (let i = 0; i < times; i++) {
-    await game.page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    await game.page.waitForTimeout(pause);
-  }
+  await game.page.evaluate(
+    async ([x, y, times, pause]) => {
+      for (let i = 0; i < times; i++) {
+        const below = document.elementFromPoint(x, y);
+        (below?.closest<HTMLElement>('button, [role="button"], [tabindex]') ?? (below as HTMLElement | null))?.click();
+        await new Promise((then) => setTimeout(then, pause));
+      }
+    },
+    [box.x + box.width / 2, box.y + box.height / 2, times, pause] as const,
+  );
 }
 /** Fingers in the same moment, before the screen has changed. */
 const together = (game: Game, ...ids: string[]): Promise<void> =>
