@@ -2,7 +2,7 @@
 id: T-222
 title: Let nobody wait in a circle in the database, and keep small promises that the builders of friends and console found broken
 phase: 2
-tier: sonnet
+tier: opus
 size: M
 area: server
 status: open
@@ -32,7 +32,7 @@ second try costs time exactly when many families are there, and a circle that ha
 | **1 of 5 runs of the job `database`** on GitHub since 12:24 UTC on 30 December: that is how often it is red by luck now (run 52749844364) | a pause of a whole family (`pauses.ts`, `family`: `players.lockFamily`) against a purchase that is delivered to a child (`settlement.ts`, `grant`) | the same as in the line above. The pause holds the grown-up and waits for the child; `grant` holds the child, writes its order a second time and then wants the grown-up, because of `ordered_by`. **Shown on purpose**, see below: 1 circle today, 0 with `FOR NO KEY UPDATE` in `lockFamily` alone |
 | 3 | two colleagues who change each other in the same moment (`staff.ts`, `audit.ts`) | each holds the row of the other one with `FOR UPDATE`, and the line in the log has a foreign key to its own row |
 
-**The newest one on purpose** (T-089, 13:00 UTC on 30 December). It needs no storm and no luck, and is ready for `test/circles.test.ts`: red with the locks of today, green with the weaker one. It asks the grown-up to come first in the order of the ids, otherwise the pause waits before it holds anybody:
+**The newest one on purpose** (T-089, 13:02 UTC on 30 December). It needs no storm and no luck, and is ready for `test/circles.test.ts`: red with the locks of today, green with the weaker one. It asks the grown-up to come first in the order of the ids, otherwise the pause waits before it holds anybody:
 
 ```ts
 /** The transaction that writes this line stops behind it until somebody waits. */
