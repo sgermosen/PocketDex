@@ -31,6 +31,8 @@ A note at the top of the screen never lies on a button that somebody needs at th
 - [x] No picture of `shell` and of `globe -g "evening comes"` has a complaint
 - [ ] `npm run check` is green
 
+**Seen from outside** (08:18 UTC, review of the rules): on the small phone a note that comes while a sheet is open lies on the grip of that sheet for some seconds. The cross stays free, so nobody is locked in. `e2e/bag.spec.ts` was red now and then because of it (the note of the quest *Two Is More* after the handshake) and waits for it now.
+
 ## Where it stands
 **What works.** `noteShape` in `toasts.ts` decides where a note lies, `Toasts.tsx` measures it and draws it:
 - over a sheet: in the middle; too high for the room above the way back = smaller letters; still too high (three lines, large letters, a keyboard) = it begins right of the way back

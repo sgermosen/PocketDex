@@ -66,6 +66,10 @@ at the very end one commit with `[whole game]` in its message.
 - The other six, 06:09 UTC (`garden-my9ph3wr`, code of 05:42): **green** are `match:234`, `pairing:120`, `photo:526` and `store:537` (the father in Mexico, 30 s). **Red** are `garden:159` and `:225` (the newcomer and *"Hello, Grandoze!"* stay after the touch on it, for 45 s), `garden:443` with the 3D picture (*Open the pot* is still there after twelve minutes, `back-to-garden` never comes)
   and `creature:262` (picture `left-handed`: something is cut or covered at the end, T-041 is being played by somebody else at the moment)
 
+**Seen from outside** (08:18 UTC, two reports of other builders), red by chance and not from their work:
+- `e2e/encounter.spec.ts:285` (*it needs a little walk when the last round was not enough*), found by the review of the rules. Play it ten times in a row before you believe that it is green
+- `e2e/match.spec.ts:262` expects two chairs that are taken and gets three: after the touch on the first friend everybody moves up, and for 0.4 seconds no chair answers (`rests` in `features/match/TeamTable.tsx`). It is being played on its own at the moment, the result comes here
+
 ## Where it stands
 **Seen from outside (07:05 UTC), two things for `e2e/support/game.ts`:**
 - After `picture(name, { also: [...] })` the helper waits 300 ms, but a list takes every movement within 500 ms after a change of the size for the phone's own and goes back (`HANDS_BUSY_MS` in `apps/mobile/src/ui/surfaces/same-place.ts`). So `offer-pass`, `offer-thanks` and `offer-rides` of `e2e/store.spec.ts` show the suits at the top of the store, and the
