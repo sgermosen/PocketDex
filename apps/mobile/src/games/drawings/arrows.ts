@@ -11,6 +11,7 @@ const UP: readonly Point[] = [
   [14.4, 24.6],
   [4, 24.6],
 ];
+const DUSK = '#3a1e30';
 /** The same arrow a little smaller, where the seam is. */
 const SEAM: readonly Point[] = [
   [24, 8.4],
@@ -22,12 +23,16 @@ const SEAM: readonly Point[] = [
   [11.2, 21.8],
 ];
 
-function arrow(tone: Tone, quarters: number): Drawing {
-  const turn = ([x, y]: Point): Point => {
+const turned =
+  (quarters: number) =>
+  ([x, y]: Point): Point => {
     let [a, b] = [x - 24, y - 24];
     for (let i = 0; i < quarters; i++) [a, b] = [-b, a];
     return [24 + a, 24 + b];
   };
+
+function arrow(tone: Tone, quarters: number): Drawing {
+  const turn = turned(quarters);
   const [cx, cy] = turn([24, 23]);
   return [
     ...solid(poly(UP.map(turn), 3.6), tone, { depth: 3 }),
@@ -40,5 +45,10 @@ function arrow(tone: Tone, quarters: number): Drawing {
 }
 
 export const ARROWS: readonly Drawing[] = [T.honey, T.coral, T.sky, T.lime].map(arrow);
+/** What an arrow in the air throws on the scene. It is drawn, because the iPhone only knows shadows of boxes. */
+export const ARROW_SHADES: readonly Drawing[] = ARROWS.map((_, quarters) => {
+  const shape = poly(UP.map(turned(quarters)), 3.6);
+  return [...stroke(shape, DUSK, 5, 0.08), ...stroke(shape, DUSK, 2.5, 0.1), ...fill(shape, DUSK, 0.2)];
+});
 /** For sparks and dust of the same colour. */
 export const ARROW_COLOURS = [T.honey, T.coral, T.sky, T.lime].map(({ base }) => base);

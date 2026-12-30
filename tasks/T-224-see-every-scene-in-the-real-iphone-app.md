@@ -5,9 +5,7 @@ phase: 2
 tier: opus
 size: M
 area: tools
-status: taken
-since: 2026-12-30 03:31
-by: 2026-12-29-a
+status: done
 needs: [T-261]
 files: [tools/parade-iphone.mjs (new), tools/look.mjs, .github/workflows/look.yml, .github/workflows/native.yml, tools/test/look.test.ts, AGENTS.md]
 verify: npx vitest run --project tools look
