@@ -68,4 +68,9 @@ depth test, and nothing of it gets into the picture of the glow. In the little w
 pushes the camera 15 m away, and `GROUND` in `stage/scenes/CampfireScene.tsx` has a radius of 9 m. With 14 m the edge lies below the screen (computed with `poseOf` and `project`). It is not changed yet, because the radius is also the seed for tufts and pebbles: look at the picture afterwards
 
 ## Where it stands
-Just started.
+**15:35 UTC, written and tested without a browser; no picture of it was looked at yet:**
+- Light: `comesLast` in `materials.ts`. Whatever wears `lamp` is painted after everything solid (`Model.tsx`), so a window behind a roof leaves no glow. The extra node in `Miniature.tsx` is gone
+- Behind a creature: `arrange` in `scenery.ts` gives every thing one place before anything comes twice, keeps to its real size (never below 0.6 of it), and has another picture for each meeting. `EncounterScene` hands in the key of the meeting
+- Globe: groups (`models/groups.ts`, `props.ts`), things on real roofs (`roofTopOf` in `house.ts`), the edge measured from the front of a thing, holes between ways closed (`closeHoles` in `grid.ts`). Small things are drawn only close by (`nearby.ts`), so there are more of them and fewer models at a time
+
+**Next:** look at the "before" and "after" of `e2e/try-scenery-eyes.spec.ts` (scratch, goes away at the end), then trees, then the two lines in `Piece` of `MapLayer.tsx`, then a real Android phone.

@@ -276,7 +276,10 @@ test('campfire', async ({ game }) => {
   await camera.open(EVENING);
   await camera.everybody();
   await game.do((g) => g.nav.push('campfire'));
-  await camera.pass(0.5);
+  for (let i = 0; i < 8; i++) {
+    console.log('screen', (await game.state()).screen, game.trouble.join());
+    await camera.pass(0.1);
+  }
   await camera.everybody(1.5);
   await film(camera, 'campfire', { strokes: [tap(await camera.spot('campfire-home'), 1_000)] });
 });

@@ -1,24 +1,19 @@
 /** What both phones share: one frame, one kind of note, and the letters of a code. */
-import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { nav, useLeaveGuard } from '../../nav/index.ts';
-import type { IconName } from '../../ui/index.ts';
+import type { IconName, LeafProps as PaperProps } from '../../ui/index.ts';
 import {
   Card,
   colours,
   FirstMoments,
-  glide,
   Icon,
-  mix,
-  Page,
+  Leaf as PaperLeaf,
   READING_WIDTH,
   SHADOW,
   SPACE,
   useCrowded,
   type useText,
-  useTheme,
   Words,
 } from '../../ui/index.ts';
 import { halves, LETTERS, spelt } from './pairing.ts';
@@ -53,43 +48,18 @@ export function useRoomFor(): Room {
   };
 }
 
-/** A tablet lies on the table: people sit further away from it than from the phone in their hand. */
-export const FAR = { fontSize: 20, lineHeight: 29 } as const;
-const FAR_TITLE = { fontSize: 32, lineHeight: 39 } as const;
-
-export interface LeafProps {
-  title: string;
+export interface LeafProps extends Omit<PaperProps, 'onBack' | 'above' | 'middle' | 'testID'> {
   /** Goes to the page before, inside of this screen. null = "back" leaves the screen. 'none' = there is only the way on. */
   back: (() => void) | null | 'none';
-  /** The picture on top, and below it the one thing that this page is about. */
-  icon?: IconName | undefined;
-  picture?: React.ReactNode;
-  heading?: string | undefined;
-  text?: string | undefined;
-  footer?: React.ReactNode;
   /** Begins at the upper edge and not in the middle, because something on it grows while people look at it. */
   top?: boolean;
   /** For a page that shows one thing after the other: another word each time that other buttons come to lie at the same place. */
   state?: string;
   testID: string;
-  children?: React.ReactNode;
 }
-/** One page: calm paper, a picture, one thing at a time. The way back of the phone and the button do the same. */
-export function Leaf(leaf: LeafProps) {
-  const { title, back, icon, picture, heading, text, footer, top = false, state, testID, children } = leaf;
-  const { calm } = useTheme();
-  const { low, high, crowded } = useRoomFor();
-  // answers stand below the question, and there the words need the room more than the picture
-  const drawn = icon && !(low && crowded && children) ? icon : null;
-  const there = useSharedValue(0);
-  useEffect(() => {
-    there.value = glide(1, calm, 'settle');
-  }, [there, calm]);
-  // not `entering`: in a browser that holds on to the width of the first moment, also when the window changes
-  const comes = useAnimatedStyle(() => ({
-    opacity: Math.min(1, there.value),
-    transform: [{ translateY: calm ? 0 : (1 - there.value) * 18 }],
-  }));
+/** One page of the two phones. The way back of the phone and the button do the same. */
+export function Leaf({ back, icon, top = false, state, children, ...leaf }: LeafProps) {
+  const { low, crowded } = useRoomFor();
   useLeaveGuard(
     back &&
       (() => {
@@ -99,37 +69,15 @@ export function Leaf(leaf: LeafProps) {
   );
   return (
     <>
-      <Page
-        title={title}
-        ground="paper"
+      <PaperLeaf
+        {...leaf}
+        // answers stand below the question, and there the words need the room more than the picture
+        icon={low && crowded && children ? undefined : icon}
+        middle={!top}
         onBack={back === 'none' ? undefined : nav.back}
-        footer={footer}
-        testID={testID}
       >
-        <Animated.View style={[styles.leaf, low && styles.tight, !top && styles.middle, comes]}>
-          {picture ?? (drawn ? <Patch icon={drawn} size={low ? 76 : high ? 168 : 124} /> : null)}
-          {heading || text ? (
-            <View style={styles.words}>
-              {heading ? (
-                <Words kind="title" align="center" style={[styles.text, high && FAR_TITLE]}>
-                  {heading}
-                </Words>
-              ) : null}
-              {text ? (
-                <Words
-                  kind={heading ? 'body' : 'strong'}
-                  align="center"
-                  color={heading ? 'soft' : 'ink'}
-                  style={[styles.text, high && FAR]}
-                >
-                  {text}
-                </Words>
-              ) : null}
-            </View>
-          ) : null}
-          {children}
-        </Animated.View>
-      </Page>
+        {children}
+      </PaperLeaf>
       {/* the pages of a screen take each other's place: where "A child" was lies an age now, and nobody would see that it was chosen */}
       <FirstMoments key={state} />
     </>
@@ -139,36 +87,15 @@ export function Leaf(leaf: LeafProps) {
 /** For `back` while an answer is on its way: whoever goes now would never hear it. */
 export const wait = (): void => undefined;
 
-/** Something drawn on a round piece of felt, as in a question. */
-function Patch({ icon, size }: { icon: IconName; size: number }) {
-  const { accent } = useTheme();
-  return (
-    <View
-      style={[
-        styles.patch,
-        {
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          backgroundColor: mix(accent.face, colours.paperLight, 0.8),
-          borderColor: mix(accent.face, colours.paper, 0.4),
-        },
-      ]}
-    >
-      <Icon name={icon} size={Math.round(size * 0.64)} />
-    </View>
-  );
-}
-
 /** One calm sentence with its picture. `important`: a screen reader says it by itself. */
 export function Note({ icon, text, important = false }: { icon: IconName; text: string; important?: boolean }) {
-  const { high, crowded } = useRoomFor();
+  const { crowded } = useRoomFor();
   return (
     <Card style={crowded ? styles.stacked : styles.note}>
       <Icon name={icon} size={30} color={colours.navy} />
       <Words
         align={crowded ? 'center' : 'left'}
-        style={[!crowded && styles.grow, high && FAR]}
+        style={[!crowded && styles.grow]}
         {...(important ? { accessibilityLiveRegion: 'polite' as const } : {})}
       >
         {text}
@@ -225,13 +152,6 @@ export const wayToPhones = (t: ReturnType<typeof useText>): { family: string; gr
 });
 
 const styles = StyleSheet.create({
-  leaf: { alignItems: 'stretch', gap: SPACE.normal, flexGrow: 1 },
-  middle: { justifyContent: 'center' },
-  tight: { gap: SPACE.medium },
-  words: { gap: SPACE.small, alignItems: 'center' },
-  // without it a long address reaches over both edges of the screen
-  text: { maxWidth: '100%' },
-  patch: { alignSelf: 'center', alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderStyle: 'dashed' },
   note: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   stacked: { alignItems: 'center', gap: SPACE.small },
   grow: { flex: 1, minWidth: 0 },

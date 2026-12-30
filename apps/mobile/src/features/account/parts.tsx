@@ -1,45 +1,22 @@
 /** What the pages of the account share: one frame, one kind of note, and the field for an address. */
 import type { Ref } from 'react';
-import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { nav, useLeaveGuard } from '../../nav/index.ts';
-import type { IconName, TextFieldHandle } from '../../ui/index.ts';
-import { Card, colours, glide, Icon, mix, Page, SPACE, TextField, useText, useTheme, Words } from '../../ui/index.ts';
+import type { IconName, LeafProps as PaperProps, TextFieldHandle } from '../../ui/index.ts';
+import { Card, colours, Icon, Leaf as PaperLeaf, SPACE, TextField, useText, useTheme, Words } from '../../ui/index.ts';
 
 /** Less than this: the picture gets smaller, so that the words and the next step stand on the screen together. */
 const LOW = 700;
 export const useLow = (): boolean => useWindowDimensions().height < LOW;
 
-export interface LeafProps {
-  title: string;
+export interface LeafProps extends Omit<PaperProps, 'onBack' | 'above' | 'testID'> {
   /** Goes to the page before, inside of this screen. null = "back" leaves the screen. */
   back: (() => void) | null;
-  /** The picture on top, and below it the one thing that this page is about. */
-  icon?: IconName;
-  picture?: React.ReactNode;
-  heading?: string;
-  text?: string;
   /** Page so many of so many. */
   step?: { have: number; need: number };
-  footer?: React.ReactNode;
-  /** Little to read: it stands in the middle of the page and not at its upper edge. */
-  middle?: boolean;
-  children?: React.ReactNode;
 }
-/** One page of the account: calm paper, a picture, one thing at a time. The way back of the phone and the button do the same. */
-export function Leaf({ title, back, icon, picture, heading, text, step, footer, middle = false, children }: LeafProps) {
-  const { calm } = useTheme();
-  const low = useLow();
-  const there = useSharedValue(0);
-  useEffect(() => {
-    there.value = glide(1, calm, 'settle');
-  }, [there, calm]);
-  // not `entering`: in a browser that holds on to the width of the first moment, also when the window changes
-  const comes = useAnimatedStyle(() => ({
-    opacity: Math.min(1, there.value),
-    transform: [{ translateY: calm ? 0 : (1 - there.value) * 18 }],
-  }));
+/** One page of the account. The way back of the phone and the button do the same. */
+export function Leaf({ back, step, ...leaf }: LeafProps) {
   useLeaveGuard(
     back &&
       (() => {
@@ -47,48 +24,7 @@ export function Leaf({ title, back, icon, picture, heading, text, step, footer, 
         return false;
       }),
   );
-  return (
-    <Page title={title} ground="paper" onBack={nav.back} footer={footer} testID="account">
-      <Animated.View style={[styles.leaf, low && styles.tight, middle && styles.middle, comes]}>
-        {step ? <Steps {...step} /> : null}
-        {picture ?? (icon ? <Patch icon={icon} size={low ? 76 : 124} /> : null)}
-        {heading ? (
-          <View style={styles.words}>
-            <Words kind="title" align="center">
-              {heading}
-            </Words>
-            {text ? (
-              <Words align="center" color="soft" style={styles.text}>
-                {text}
-              </Words>
-            ) : null}
-          </View>
-        ) : null}
-        {children}
-      </Animated.View>
-    </Page>
-  );
-}
-
-/** Something drawn on a round piece of felt, as in a question. */
-export function Patch({ icon, size }: { icon: IconName; size: number }) {
-  const { accent } = useTheme();
-  return (
-    <View
-      style={[
-        styles.patch,
-        {
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          backgroundColor: mix(accent.face, colours.paperLight, 0.8),
-          borderColor: mix(accent.face, colours.paper, 0.4),
-        },
-      ]}
-    >
-      <Icon name={icon} size={Math.round(size * 0.64)} />
-    </View>
-  );
+  return <PaperLeaf {...leaf} onBack={nav.back} above={step ? <Steps {...step} /> : null} testID="account" />;
 }
 
 function Steps({ have, need }: { have: number; need: number }) {
@@ -189,12 +125,6 @@ export function AddressField({ value, onChange, problem, onSubmit, autoFocus = f
 }
 
 const styles = StyleSheet.create({
-  leaf: { alignItems: 'stretch', gap: SPACE.normal, flexGrow: 1 },
-  middle: { justifyContent: 'center' },
-  tight: { gap: SPACE.medium },
-  words: { gap: SPACE.small, alignItems: 'center' },
-  text: { maxWidth: 440 },
-  patch: { alignSelf: 'center', alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderStyle: 'dashed' },
   steps: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: SPACE.small },
   dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: colours.paperEdge },
   here: { width: 28 },

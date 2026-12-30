@@ -94,6 +94,8 @@ test('three treats: by touch, by hand to its mouth, and then it is full and happ
   await fingers(popcorn, [
     [1, 'down', 0, 0],
     [1, 'move', 0, -20],
+    // the first point outside of the plate only says that the finger has left it
+    [1, 'move', right, down - 9],
     [1, 'move', right, down],
     [1, 'cancel', right, down],
   ]);

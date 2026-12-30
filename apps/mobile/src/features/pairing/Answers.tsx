@@ -2,7 +2,7 @@
 import type { AvatarLook } from '@game/core';
 import { StyleSheet, View } from 'react-native';
 import { Card, colours, Drawn, FIGURES, Icon, keeperDrawing, SPACE, useText, Words } from '../../ui/index.ts';
-import { FAR, useRoomFor } from './parts.tsx';
+import { useRoomFor } from './parts.tsx';
 
 export interface FigureCardProps {
   looks: readonly AvatarLook[];
@@ -18,7 +18,7 @@ export interface FigureCardProps {
 export function FigureCard({ looks, places = 1, colour, title, text, onPress, testID }: FigureCardProps) {
   const { low, high, crowded } = useRoomFor();
   const size = low ? 60 : high ? 148 : 108;
-  const words = <Words style={[high && FAR]}>{text}</Words>;
+  const words = <Words>{text}</Words>;
   return (
     <Card
       look="felt"
