@@ -21,6 +21,7 @@ export const deviceRoutes: Area = ({ router, services: { devices } }) => {
       attestation: z.string().max(60_000).optional(),
       token: z.string().max(20_000).optional(),
     }),
+    bodyLimit: 96 * 1024,
     limits: [
       { by: 'device', max: 10, windowS: 3_600 },
       { by: 'network', max: 600, windowS: 3_600 },

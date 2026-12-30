@@ -303,9 +303,18 @@ export type RealmRuleId =
   /** Lucky hour: twice as many sparkling creatures. */
   | 'carnival';
 
-/** What the ground of a globe is made of, seen from above. `pattern.ts` in packages/globe draws them. */
-export const GROUND_PATTERNS = ['quilt', 'mown', 'sand', 'check', 'tent', 'boards', 'drifts', 'stars'] as const;
-export type GroundPattern = (typeof GROUND_PATTERNS)[number];
+/** What the ground of a globe is made of, seen from above, and how many colours it needs. `pattern.ts` in packages/globe draws them. */
+export const GROUND_PATTERNS = {
+  quilt: 4,
+  mown: 2,
+  sand: 3,
+  check: 3,
+  tent: 2,
+  boards: 4,
+  drifts: 3,
+  page: 1,
+} as const;
+export type GroundPattern = keyof typeof GROUND_PATTERNS;
 
 export interface RealmTheme {
   sky: [top: string, bottom: string];

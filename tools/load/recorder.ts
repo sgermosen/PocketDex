@@ -45,7 +45,8 @@ export class Recorder extends ModelPlayer {
   }
 
   override spend(seconds: number): void {
-    this.now += seconds * 1_000;
+    // the server only knows whole milliseconds
+    this.now += Math.round(seconds * 1_000);
   }
 
   override report(): void {

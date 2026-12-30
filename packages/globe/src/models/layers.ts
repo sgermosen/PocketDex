@@ -174,7 +174,9 @@ export function* drawLayers(
   const draw = (field: Field, edges: Edge[], more: Partial<ReliefOptions> = {}): void =>
     relief(mesh, grid, field, edges, { tolerance, ...more });
 
-  draw(move(land, HEM_M), flatAt(0, SEAM_Z, !pattern.covers ? p.floor[0]! : detail ? p.farGround : p.seam));
+  const between = detail ? p.farGround : p.seam;
+  const base = pattern.covers ? between : pattern.marginM && !detail ? p.line : p.floor[0]!;
+  draw(move(land, HEM_M), flatAt(0, SEAM_Z, base));
   const cloths = p.floor.map((plain) =>
     detail === 0 && pattern.puffy
       ? { plain, rim: tone(plain, -0.045, 1.05), heart: tone(plain, 0.03, 0.97) }

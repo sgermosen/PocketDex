@@ -21,6 +21,8 @@ export interface Pattern {
   far: number;
   /** Every piece is a cushion: darker where it is sewn on, light in the middle. */
   puffy?: boolean;
+  /** What is seen between the pieces is no dark seam but a pale line, and every so many metres a line of warm thread crosses them. */
+  marginM?: number;
   /** Size of the squares when thread is sewn along the seams between them. */
   sewnM?: number;
 }
@@ -169,12 +171,13 @@ function mown(): Pattern {
   const band = bands(17, 0.5, (u) => 5 * Math.sin(u / 46));
   return { pieces: [band], far: 1, colourAt: (x, y) => (band(x, y) > 0 ? 1 : 0) };
 }
-/** The roof of a big tent, with a scalloped hem. */
+
+/** The roof of a big tent: straight, and all stripes equally wide. */
 function tent(): Pattern {
-  const band = bands(19, 0.5, () => 0);
-  const hem: Pieces = (x, y) => band(x, y) + 1.1 * Math.abs(Math.sin((along(x, y) * Math.PI) / 6.5)) - 0.55;
-  return { pieces: [hem], far: 1, colourAt: (x, y) => (hem(x, y) > 0 ? 1 : 0) };
+  const band = bands(16, 0.5, () => 0);
+  return { pieces: [band], far: 1, colourAt: (x, y) => (band(x, y) > 0 ? 1 : 0) };
 }
+
 /** What the last wave has left behind. */
 function sand(): Pattern {
   const swing = (u: number, v: number): number =>
@@ -186,39 +189,28 @@ function sand(): Pattern {
     colourAt: (x, y) => (wide(x, y) > 0 ? 1 : thin(x, y) > 0 ? 2 : 0),
   };
 }
-/** Blown together by the wind: long soft waves, no two alike. */
+
+/** Blown together by the wind: long soft waves, no two alike, and never on top of each other. */
 function drifts(): Pattern {
   const swing = (u: number, v: number): number =>
     9 * Math.sin(u / 31 + 1.7 * Math.sin(v / 53)) + 4 * Math.sin(u / 13 + v / 29);
-  const thick = (x: number, y: number): number => 2.6 * Math.sin(along(x, y) / 17 + across(x, y) / 23);
-  const [deep, crest] = [bands(31, 0.4, swing), bands(31, 0.27, (u, v) => swing(u, v) + 11)];
-  const [a, b]: Pieces[] = [(x, y) => deep(x, y) + thick(x, y), (x, y) => crest(x, y) + thick(x, y) * 0.5];
-  return { pieces: [a!, b!], far: 2, colourAt: (x, y) => (a!(x, y) > 0 ? 1 : b!(x, y) > 0 ? 2 : 0) };
+  const thick = (x: number, y: number): number => 2 * Math.sin(along(x, y) / 17 + across(x, y) / 23);
+  const [deep, crest] = [bands(31, 0.4, swing), bands(31, 0.25, (u, v) => swing(u, v) + 15)];
+  const low: Pieces = (x, y) => deep(x, y) + thick(x, y);
+  const high: Pieces = (x, y) => crest(x, y) + thick(x, y) * 0.5;
+  return { pieces: [low, high], far: 2, colourAt: (x, y) => (low(x, y) > 0 ? 1 : high(x, y) > 0 ? 2 : 0) };
 }
-/** A carpet with the sky of the night in it. */
-function stars(): Pattern {
-  const [every, big] = [27, 6.4];
-  const star = (u: number, v: number, r: number): number => {
-    const l = hypot(u, v);
-    const a = Math.abs((((((Math.atan2(u, v) / (2 * Math.PI)) * 5) % 1) + 1.5) % 1) - 0.5) * 2;
-    return r * (0.52 + 0.48 * a ** 1.5) - l;
-  };
-  const at =
-    (k: number): Pieces =>
-    (x, y) => {
-      const j = 2 * Math.round((across(x, y) / every - k) / 2) + k;
-      const i = Math.round(along(x, y) / every - k / 2);
-      const seed = dice(i, j);
-      const [u, v] = [along(x, y) - (i + k / 2) * every, across(x, y) - j * every];
-      const t = (seed % 63) / 10;
-      return star(
-        u * Math.cos(t) - v * Math.sin(t),
-        u * Math.sin(t) + v * Math.cos(t),
-        big * (0.6 + ((seed >>> 8) % 5) / 10),
-      );
-    };
-  const pieces = [at(0), at(1)];
-  return { pieces, far: 2, colourAt: (x, y) => (pieces[0]!(x, y) > 0 ? 1 : pieces[1]!(x, y) > 0 ? 2 : 0) };
+
+/** A page of an exercise book at night: thin pale lines, and one of warm thread at the margin of every sheet. */
+function page(): Pattern {
+  const row = 7.5;
+  const half = (row - 0.42) / 2;
+  const rows = [0.5, 1.5].map(
+    (k): Pieces =>
+      (x, y) =>
+        half - fold(across(x, y), k * row, 2 * row),
+  );
+  return { pieces: rows, far: 0, colourAt: () => 0, marginM: 60 };
 }
 
 /** Two kinds of felt, for a theme that names no pattern. */
@@ -236,7 +228,7 @@ const PATTERNS: Record<GroundPattern | 'felt', () => Pattern> = {
   tent,
   boards,
   drifts,
-  stars,
+  page,
   felt,
 };
 const made = new Map<string, Pattern>();

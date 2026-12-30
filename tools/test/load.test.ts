@@ -2,13 +2,14 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { content } from '@game/content';
-import type { QueuedCommand, SyncRequest } from '@game/core';
+import type { QueuedCommand } from '@game/core';
 import { MINUTE, newPlayer } from '@game/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PretendServer } from '../../apps/mobile/test/support/server.ts';
 import { ManualTime, WEDNESDAY } from '../../apps/mobile/test/support/time.ts';
 import type { ClientCommand } from '../../apps/server/src/services/command-schema.ts';
 import { admit, newGuard } from '../../apps/server/src/services/guard.ts';
+import { syncSchema } from '../../apps/server/src/services/sync.ts';
 import { longSaves, minutesUntilEvening, noonFor, proveRehearsal } from '../load/families.ts';
 import { megabytes, readUse } from '../load/machine.ts';
 import { Phone } from '../load/phone.ts';
@@ -40,7 +41,7 @@ async function setOut(state = newcomer(), lateMs = 0) {
   const letters: Array<{ at: number; commands: QueuedCommand[] }> = [];
   server.before = (route, body) => {
     if (route !== 'POST /v1/player/sync') return;
-    const { commands } = body as SyncRequest;
+    const { commands } = syncSchema.parse(body);
     letters.push({ at: time.now, commands });
     for (const queued of commands) {
       if (seen.has(queued.id)) continue;

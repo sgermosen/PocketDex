@@ -85,6 +85,7 @@ export const shopRoutes: Area = ({ router, services }) => {
   router.route('POST /v1/store/apple/notifications', {
     access: 'public',
     body: z.object({ signedPayload: z.string().max(200_000) }),
+    bodyLimit: 256 * 1024,
     handler: ({ body, request }) => receive('apple', request.headers, body),
   });
 

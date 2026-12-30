@@ -13,6 +13,7 @@ import Fastify, { LogController } from 'fastify';
 import type { Adapters } from './adapters.ts';
 import type { ServerConfig } from './config.ts';
 import type { Db } from './db/index.ts';
+import { SMALL_BODY, takeBodies } from './http/bodies.ts';
 import { HttpError, refuse, sendError } from './http/errors.ts';
 import { loggerOptions, logRequests } from './http/log.ts';
 import { shortAddress, trustHops } from './http/network.ts';
@@ -21,7 +22,6 @@ import { createRouter } from './http/route.ts';
 import { addJobs } from './jobs/index.ts';
 import type { ServerClock } from './lib/clock.ts';
 import { systemClock } from './lib/clock.ts';
-import { sha256Hex } from './lib/crypto.ts';
 import { registerAreas } from './routes/index.ts';
 import type { Base } from './services/base.ts';
 import type { Services } from './services/index.ts';
@@ -59,7 +59,7 @@ export async function buildApp(
     // our own line per request is written in http/log.ts
     logController: new LogController({ disableRequestLogging: true }),
     trustProxy: typeof config.trustProxy === 'number' ? trustHops(config.trustProxy) : config.trustProxy,
-    bodyLimit: 256 * 1024,
+    bodyLimit: SMALL_BODY,
     genReqId: () => randomBytes(8).toString('base64url'),
     requestTimeout: 60_000,
     // longer than the pause that a load balancer in front keeps its lines open
@@ -79,7 +79,7 @@ export async function buildApp(
     throw refuse('notFound');
   });
   logRequests(app);
-  readBodies(app);
+  takeBodies(app);
   await protect(app, config, services);
   await serveFiles(app, config);
 
@@ -97,19 +97,6 @@ export async function buildApp(
     await services.notices.close();
   });
   return app;
-}
-
-/** JSON only. The hash of the raw bytes is part of the signature, so it is taken before anything is parsed. */
-function readBodies(app: FastifyInstance): void {
-  const parse = app.getDefaultJsonParser('error', 'error');
-  app.decorateRequest('bodyHash', '');
-  app.removeAllContentTypeParsers();
-  app.addContentTypeParser('application/json', { parseAs: 'buffer' }, (request, body, done) => {
-    const bytes = body as Buffer;
-    if (!bytes.length) return done(null, undefined);
-    request.bodyHash = sha256Hex(bytes);
-    parse(request, bytes.toString('utf8'), done);
-  });
 }
 
 async function protect(app: FastifyInstance, config: ServerConfig, { limiter }: Services): Promise<void> {

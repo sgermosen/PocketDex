@@ -106,10 +106,13 @@ all answer 0. A change of the length alone, long after the fold (same width, mor
 - `WAITS` in `everybody.spec.ts` is empty: what was found in screens that others were building is repaired. A new screen that is not ready yet gets its line there, with the number of its task
 
 **Missing**
-- In calm mode the camera still glides and a creature still hops as quickly as without it, in `stage/scenes/use-shot.ts` and `stage/actors/Body.tsx`: the wish stands in T-042, whose files they are
+- (Settled by T-042: in calm mode the camera takes twice as long and a creature hops half as far, all numbers in `stage/moves.ts`)
 - (09:06 UTC, `phone-my9wfq53`) *settings*, *bag*, *legal* and *credits* on a real Android app with the largest letters: no word is torn and nothing is cut. What was found there stands under *Seen from the lead* below
 - `npm run check` as a whole
 - `e2e/phone-layout.spec.ts` was not played after `Row` got its `flexShrink: 1`: `yoga-layout` came into `package.json` later than the packages of this machine. `rows-that-wrap.test.ts` is green
+
+**Looked at by 2026-12-30-a (10:36 UTC, going on):** the machine was attacked: `complaints` saw only the upper picture of a page, a flicker of five per second fits exactly into two seconds, no visited page had a field to write in, "Yes" after "Yes"
+was one button for the quick finger, and "?" was a name. Repaired in `everybody.spec.ts`, `support/hearing.ts`, `support/everybody.ts` (`more`: further pages of a screen), `support/quick-finger.ts`; the test *it says no* proves each of them. What is still running is written here next.
 
 **Next step:** a second pair of eyes: `npm run e2e -- everybody`, the sheets of `letters-es.*`, then *Missing* above.
 

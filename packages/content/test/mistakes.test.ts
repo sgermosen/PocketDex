@@ -81,7 +81,28 @@ describe('the check of the creatures refuses', () => {
 });
 
 describe('the check of the globes refuses', () => {
+  const floor = (raw: RawContent) => globe(raw).theme.floor!;
   check([
+    [
+      'a globe without a ground of its own',
+      (raw) => plant(globe(raw).theme, { floor: undefined }),
+      'has no ground of its own',
+    ],
+    [
+      'a ground that nobody can draw',
+      (raw) => plant(floor(raw), { pattern: 'lava' }),
+      'unknown ground "lava". There are: quilt, mown',
+    ],
+    [
+      'a quilt of two colours',
+      (raw) => plant(floor(raw), { colours: ['#aabbcc', '#ccbbaa'] }),
+      'the ground "quilt" needs 4 colours',
+    ],
+    [
+      'a ground in a colour with a name',
+      (raw) => plant(floor(raw), { colours: ['red', 'sage', 'rose', 'cream'] }),
+      'the colours of the ground must be hex colours',
+    ],
     [
       'a globe without a guardian',
       (raw) =>
