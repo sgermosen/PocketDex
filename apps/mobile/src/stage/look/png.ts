@@ -65,11 +65,28 @@ function squeeze(bytes: Uint8Array): Uint8Array {
   return Uint8Array.from(out);
 }
 
-/** pixels = RGBA, 8 bits each, top row first. */
-export function encodePng(width: number, height: number, pixels: Uint8Array): Uint8Array {
-  const rows = new Uint8Array(height * (width * 4 + 1));
-  for (let y = 0; y < height; y++)
-    rows.set(pixels.subarray(y * width * 4, (y + 1) * width * 4), y * (width * 4 + 1) + 1);
+type Chunk = readonly [name: string, bytes: Uint8Array];
+const paletteChunks = (palette: Uint8Array): [colours: Chunk, clear: Chunk] => [
+  ['PLTE', Uint8Array.from({ length: 768 }, (_, i) => palette[Math.floor(i / 3) * 4 + (i % 3)]!)],
+  ['tRNS', Uint8Array.from({ length: 256 }, (_, i) => palette[i * 4 + 3]!)],
+];
+/** Writes one chunk at `at` and answers where the next one begins. */
+function put(file: Uint8Array, at: number, [name, bytes]: Chunk): number {
+  const body = new Uint8Array(4 + bytes.length);
+  body.set([...name].map((letter) => letter.charCodeAt(0)));
+  body.set(bytes, 4);
+  const out = new DataView(file.buffer, at);
+  out.setUint32(0, bytes.length);
+  file.set(body, at + 4);
+  out.setUint32(4 + body.length, crc(body));
+  return at + 8 + body.length;
+}
+
+/** pixels = RGBA, 8 bits each, top row first. With a palette (256 times RGBA) one number for every point. */
+export function encodePng(width: number, height: number, pixels: Uint8Array, palette?: Uint8Array): Uint8Array {
+  const line = width * (palette ? 1 : 4);
+  const rows = new Uint8Array(height * (line + 1));
+  for (let y = 0; y < height; y++) rows.set(pixels.subarray(y * line, (y + 1) * line), y * (line + 1) + 1);
   const packed = squeeze(rows);
   const data = new Uint8Array(packed.length + 6);
   data.set([0x78, 0x01]);
@@ -80,25 +97,25 @@ export function encodePng(width: number, height: number, pixels: Uint8Array): Ui
   const view = new DataView(head.buffer);
   view.setUint32(0, width);
   view.setUint32(4, height);
-  head.set([8, 6, 0, 0, 0], 8);
+  head.set([8, palette ? 3 : 6, 0, 0, 0], 8);
 
-  const chunks = [
+  const chunks: Chunk[] = [
     ['IHDR', head],
+    ...(palette ? paletteChunks(palette) : []),
     ['IDAT', data],
     ['IEND', new Uint8Array(0)],
-  ] as const;
+  ];
   const file = new Uint8Array(8 + chunks.reduce((sum, [, bytes]) => sum + 12 + bytes.length, 0));
   file.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   let at = 8;
-  for (const [name, bytes] of chunks) {
-    const body = new Uint8Array(4 + bytes.length);
-    body.set([...name].map((letter) => letter.charCodeAt(0)));
-    body.set(bytes, 4);
-    const out = new DataView(file.buffer, at);
-    out.setUint32(0, bytes.length);
-    file.set(body, at + 4);
-    out.setUint32(4 + body.length, crc(body));
-    at += 8 + body.length;
-  }
+  for (const chunk of chunks) at = put(file, at, chunk);
   return file;
+}
+
+/** The same picture in other colours: only its palette changes, which is a hundred times less work than drawing it. */
+export function repaint(file: Uint8Array, palette: Uint8Array): Uint8Array {
+  const copy = file.slice();
+  let at = 8 + 25; // behind the signature and the head
+  for (const chunk of paletteChunks(palette)) at = put(copy, at, chunk);
+  return copy;
 }

@@ -7,8 +7,10 @@ import { promisify } from 'node:util';
 import { brotliCompress, constants, gunzip, gzip } from 'node:zlib';
 import type { AtlasService } from '../adapters.ts';
 import { AtlasUnavailable } from '../atlas/index.ts';
+import { tileAt } from '../atlas/tile.ts';
 import { refuse } from '../http/errors.ts';
 import type { Base } from './base.ts';
+import type { Quiet } from './quiet.ts';
 
 export interface PackedTile {
   etag: string;
@@ -27,14 +29,16 @@ const unzip = promisify(gunzip);
 export class AtlasCache {
   private readonly base: Base;
   private readonly source: AtlasService;
+  private readonly quiet: Pick<Quiet, 'of'>;
   /** Oldest use first. */
   private readonly tiles = new Map<string, PackedTile>();
   private readonly loading = new Map<string, Promise<PackedTile>>();
   private bytes = 0;
 
-  constructor(base: Base, source: AtlasService) {
+  constructor(base: Base, source: AtlasService, quiet: Pick<Quiet, 'of'>) {
     this.base = base;
     this.source = source;
+    this.quiet = quiet;
   }
 
   async tile(x: number, y: number): Promise<PackedTile> {
@@ -61,7 +65,10 @@ export class AtlasCache {
   private async load(id: string, x: number, y: number): Promise<PackedTile> {
     let text: string;
     try {
-      text = JSON.stringify(await this.source.pack(x, y));
+      const pack = await this.source.pack(x, y);
+      // never kept with the map, and never forgotten: without this list there is no map either
+      const quiet = await this.quiet.of(tileAt(x, y));
+      text = JSON.stringify(quiet.length ? { ...pack, quiet } : pack);
     } catch (error) {
       // without the tile: a log line must not say which town somebody was looking at
       this.base.log.error({ reason: (error as Error).name }, 'a region pack could not be made');

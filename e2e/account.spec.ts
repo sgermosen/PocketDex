@@ -631,7 +631,7 @@ test('whoever only listens hears where they are, what it is about, and then what
     - heading "A new account"
     - img "Page 2 of 4"
     - heading "When were you born?"
-    - text: We look at it once and do not store it.
+    - text: We look at it once and do not store it. Year of birth
     - textbox "Year of birth"
     - button "Next"
   `);
