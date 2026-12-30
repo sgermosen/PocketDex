@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-30 06:59
+by: 2026-12-30-a
 needs: [T-097, T-031, T-046]
 files: [apps/mobile/src/stage/ar/TableGlobe.tsx (new), apps/mobile/src/stage/ar/*, apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/effects/recipes.ts, apps/mobile/src/stage/hooks.ts, apps/mobile/src/features/globe/*, apps/mobile/src/features/encounter/*, apps/mobile/src/features/photo/*, apps/mobile/src/features/gallery/pages/Room.tsx (new), apps/mobile/test/stage/room.test.ts (new), e2e/room.spec.ts (new), docs/UX_BLUEPRINT.md, docs/COMPLIANCE.md]
 verify: npx vitest run --project mobile stage/room && npm run e2e -- room
