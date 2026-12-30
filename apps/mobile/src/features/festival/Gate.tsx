@@ -7,10 +7,10 @@ import { nav } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
 import type { Drawing } from '../../ui/icons/draw.ts';
 import { DRAWINGS } from '../../ui/icons/names.ts';
-import { DURATION, feel, Heard, iconOr, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
-import { EVEN } from './even.ts';
+import { DURATION, feel, Heard, iconOr, SPACE, useText, useTheme } from '../../ui/index.ts';
 import { Figure } from './Figure.tsx';
 import { Inked } from './Inked.tsx';
+import { Printed } from './Printed.tsx';
 import type { Poster } from './poster.ts';
 import { whereIsLegend } from './poster.ts';
 import { DOORWAY, GATE, gateOf, HINGES, WAY } from './prints/gate.ts';
@@ -94,9 +94,9 @@ export function Gate({ poster, legend, closed = false, width, inks, accent, colo
         ))}
         {sheet(print.step)}
       </View>
-      <Words {...EVEN} kind="heading" align="center" color={inks.key} accessibilityRole="text">
+      <Printed kind="heading" align="center" color={inks.key} accessibilityRole="text">
         {words}
-      </Words>
+      </Printed>
     </>
   );
   return met ? (

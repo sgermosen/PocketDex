@@ -4,6 +4,7 @@ import { BALANCE } from '@game/core';
 import { z } from 'zod';
 
 type Kind = Grant['type'];
+type Of<K extends Kind> = Extract<Grant, { type: K }>;
 
 /** Whether something with this id exists is decided by the rules. */
 const id = z.string().min(1).max(80);
@@ -11,7 +12,6 @@ const count = z.number().int().min(1).max(BALANCE.limits.grantMax);
 const object = <K extends Kind, S extends z.ZodRawShape>(type: K, shape: S) =>
   z.strictObject({ type: z.literal(type), ...shape });
 
-/** A new kind in core does not compile here until it has its form. */
 const forms = {
   item: object('item', { id, qty: count }),
   buttons: object('buttons', { amount: count }),
@@ -24,8 +24,15 @@ const forms = {
   seed: object('seed', { speciesId: id, meters: count }),
   pot: object('pot', {}),
   pass: object('pass', { days: count }),
-} satisfies { [K in Kind]: z.ZodType<Extract<Grant, { type: K }>> };
+} satisfies { [K in Kind]: z.ZodType<Of<K>> };
 type Form = (typeof forms)[Kind];
+
+/** Compile-time alarm: names a kind here when core gave it a new field that this file does not know. */
+type Forgotten = {
+  [K in Kind]: Exclude<keyof Of<K>, keyof z.infer<(typeof forms)[K]>> extends never ? never : K;
+}[Kind];
+const nothingForgotten: [Forgotten] extends [never] ? true : Forgotten = true;
+void nothingForgotten;
 
 export const grantSchema = z.discriminatedUnion(
   'type',

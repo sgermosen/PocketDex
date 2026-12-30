@@ -8,6 +8,7 @@ import { stripOf } from '../../src/features/festival/prints/edge.ts';
 import { PRINTED, printFor, printOf } from '../../src/features/festival/prints/index.ts';
 import { SHEET } from '../../src/features/festival/prints/press.ts';
 import type { Life } from '../../src/features/festival/prints/print.ts';
+import { tied } from '../../src/features/festival/tied.ts';
 import { canBeSet, headlineOf } from '../../src/features/festival/type/headline.ts';
 import { contrast } from '../../src/ui/theme/colour-math.ts';
 
@@ -129,6 +130,22 @@ describe('the name in wooden letters', () => {
     expect(canBeSet('お祭り')).toBe(false);
     expect(canBeSet(' ')).toBe(false);
     expect(canBeSet("Grandma's Fair"), 'typed on a keyboard').toBe(true);
+  });
+});
+
+describe('the lines of a poster', () => {
+  it('do not end with a word of one letter, or with the first small word of a sentence', () => {
+    expect(tied('Sé quien quieras. Eso sí: vuelve para la sopa.')).toBe(
+      'Sé\u00a0quien quieras. Eso\u00a0sí: vuelve para la sopa.',
+    );
+    expect(tied('se derrite igual. ¿Y dónde? En invierno, y a nadie le importa')).toBe(
+      'se derrite igual. ¿Y\u00a0dónde? En\u00a0invierno, y\u00a0a\u00a0nadie le importa',
+    );
+  });
+  it('still say the same', () => {
+    for (const language of ['en', 'es'] as const)
+      for (const { tagline, description } of rawContentIn(language).events)
+        for (const text of [tagline, description]) expect(tied(text).replaceAll('\u00a0', ' ')).toBe(text);
   });
 });
 

@@ -101,9 +101,12 @@ The kind `purchase` is gone. The documents of step 10 say it, and so do `COMPLIA
 
 **Seen green at the end** (30 December, 07:22 to 07:26 UTC): `trades/ friends/` twice in a row on PostgreSQL (144 tests), once in memory (143, one of them needs PostgreSQL), the rest of `verify`, `accounts/ db jobs adapters/mail`, the tests of the documents, the types of all parts, the lint of these files.
 
-**Missing:** what `npm run check` says as a whole, and the second pair of eyes.
+**The whole check** (07:31 to 07:41 UTC, each part to its end): types, looks, content and tasks green. 5,964 tests green, three red and one file not formatted, none of them about trades: `outing/Handshake.tsx` took two files of the globe, `release.yml` was not formatted (both repaired since then);
+`e2e/stage.spec.ts` takes `garden-guests.ts`, which leads to core (its builder is in the middle of it); `play/import.test.ts`, "has room for everybody", needs 6 seconds alone and more than its 20 when the machine is full. So the last box stays open.
 
-**The very next step:** `npm run check`. Then somebody who has not built this attacks it.
+**Missing:** the second pair of eyes.
+
+**The very next step:** somebody who has not built this attacks it.
 
 **For whoever attacks it:** `check` (before somebody lies on a table), `pair` (can both still move?) and `finish` in `services/trades.ts`. Ideas: a `uid` that means somebody else, a nod that arrives late, a yes for something that has changed, the limit of a day, two tables of the same two people,
 somebody who is deleted meanwhile, what the other family learns from an error, a time or an order.

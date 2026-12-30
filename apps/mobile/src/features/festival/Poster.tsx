@@ -16,15 +16,14 @@ import {
   ThemeProvider,
   useText,
   useTheme,
-  Words,
 } from '../../ui/index.ts';
 import { Dates, Divider, Ribbon } from './Announcement.tsx';
-import { EVEN } from './even.ts';
 import { Gate } from './Gate.tsx';
 import { Guests } from './Guests.tsx';
 import { Headline } from './Headline.tsx';
 import { colourOf } from './on-paper.ts';
 import { EDGE, PosterPaper } from './PosterPaper.tsx';
+import { Printed } from './Printed.tsx';
 import { PrintPicture } from './PrintPicture.tsx';
 import type { Poster as PosterOf, Task } from './poster.ts';
 import { datesOf, guestsOf } from './poster.ts';
@@ -126,9 +125,9 @@ export function Poster({
               testID="listen"
             />
           </Divider>
-          <Words {...EVEN} align="center" style={[EVEN.style, wide && styles.large]}>
+          <Printed align="center" style={[wide && styles.large]}>
             {event.description}
-          </Words>
+          </Printed>
         </View>
       </View>
       {poster ? (
