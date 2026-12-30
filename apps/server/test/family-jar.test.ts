@@ -52,6 +52,8 @@ async function family(kids = 1, quest = QUEST): Promise<Phone[]> {
       await players.save(t, row);
     }
   });
+  // this was news as well, and whoever still tells it would carry the first steps of the story along
+  await world.settled();
   return phones;
 }
 const idsOf = (phones: readonly Phone[]): string[] => phones.map((phone) => phone.id);

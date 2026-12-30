@@ -19,8 +19,8 @@ jobs:
       # somebody pushes to the shared branch every few minutes: a run that is always stopped never says anything
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
-    # five minutes are normal. On 30 December the servers of Ubuntu were so slow that 20 were not enough, and nobody saw the result
-    timeout-minutes: 40
+    # five minutes are normal
+    timeout-minutes: 20
     outputs:
       whole: ${{ steps.whole.outputs.due }}
     steps:
@@ -54,7 +54,9 @@ jobs:
       # the tests of the two factories draw a creature in a browser and listen to a sound with ffmpeg. The machine brings the packages that the browser needs
       - run: npx playwright install chromium
         if: ${{ !cancelled() }}
-      - run: sudo apt-get install -y --no-install-recommends ffmpeg
+      # 15 seconds are normal. On 30 December a server of Ubuntu took more than 40 minutes, and the checks of everybody waited behind this one. A second try
+      # keeps what has arrived, and without ffmpeg only the tests that listen are red
+      - run: for try in 1 2 3; do sudo timeout 80 apt-get install -y --no-install-recommends ffmpeg && break; done
         if: ${{ !cancelled() }}
       - run: npm test
         if: ${{ !cancelled() }}
