@@ -100,7 +100,6 @@ export function TheKeeper({ draft, onChange, onDone, onFoot }: TheKeeperProps) {
               icon="dice"
               label={t('onboarding.keeper.otherName')}
               feeling={null}
-              size={48}
               onPress={rename}
               testID="keeper-rename"
             />

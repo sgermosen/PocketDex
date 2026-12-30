@@ -55,9 +55,9 @@ const FELT = colours.teal;
 
 /** Two open hands over a table, the own one below. Whoever stands on them is all that there is to see: no value, no sign that says "good". */
 export function TwoHands({ mine, other, swapped = false, onChoose }: TwoHandsProps) {
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
   const [height, setHeight] = useState(0);
-  const table = useMemo(() => tableIn(width, height), [width, height]);
+  const table = useMemo(() => tableIn(width, height, fontScale), [width, height, fontScale]);
   return (
     <View
       style={[styles.table, { width, marginHorizontal: -SPACE.normal }]}
@@ -96,6 +96,7 @@ function Side({ seat, table, width, up, swapped, onChoose }: SideProps) {
   const mirrored = up ? 1 : -1;
   const low = table.build === 'low';
   const large = table.build === 'large';
+  const little = low || table.tight;
   const side = low ? 'left' : 'center';
 
   /** It comes in from its own side of the window. */
@@ -170,7 +171,7 @@ function Side({ seat, table, width, up, swapped, onChoose }: SideProps) {
       >
         <MarkedFace avatar={avatar} size={table.face} sign={nodded ? 'sign-check' : null} />
         <View style={low && styles.narrow}>
-          <Words kind={large ? 'strong' : 'label'} align={side} lines={low ? 1 : 2}>
+          <Words kind={large ? 'strong' : 'label'} align={side} lines={little ? 1 : 2}>
             {name}
           </Words>
           {offer && !swapped ? (
@@ -179,8 +180,8 @@ function Side({ seat, table, width, up, swapped, onChoose }: SideProps) {
               <Words kind={low ? 'strong' : large ? 'title' : 'heading'} align={side} lines={1}>
                 {species}
               </Words>
-              <Words kind={large ? 'body' : 'label'} color="soft" align={side} lines={2}>
-                {low ? brief : facts}
+              <Words kind={large ? 'body' : 'label'} color="soft" align={side} lines={table.tight ? 1 : 2}>
+                {little ? brief : facts}
               </Words>
             </>
           ) : null}

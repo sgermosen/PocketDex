@@ -114,6 +114,7 @@ proved by the server tests of T-080 (`test/friends/gifts.test.ts`, "Zebra123" an
 - Parcels wear the favourite colour of whoever has sent them, and the face hangs on a tag: a child who cannot read sees from whom it is.
 - Sending takes at least 750 ms: a fast answer would take away the moment in which the bow is tied.
 - A refusal while scanning takes the place of the hint below the window: always visible, and nothing jumps.
+- Whoever was chosen may leave the table while the parcel is packed. Then nobody is chosen any more and the first page comes back: before, the big button at the end did nothing at all (`GiveGift.tsx`, played in `e2e/gifts.spec.ts`, "friends of other families").
 - `dailyCap` is remembered on the phone for this player and this day, so that the first page says it before somebody packs for nothing. The server still decides.
 - **For everybody:** a `<LongList>` above a footer now runs out softly at its lower edge, as a page does (`ui/surfaces/room.ts`, `Page.tsx`, `LongList.tsx`). Before, faces and cards were cut hard there; this also concerns `garden/Everybody.tsx` and `match/TeamTable.tsx`. The window of the scanner takes half of
   the screen on a tablet, before it was a stamp of 320 points there.

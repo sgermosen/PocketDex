@@ -49,8 +49,6 @@ const beyond = async (game: Game): Promise<string[]> =>
  * deletes the line here; a repaired one that is still in this list makes nothing red. Nothing new comes in here for a finished screen.
  */
 const WAITS: ReadonlyArray<readonly [task: string, screen: ScreenId, what: RegExp]> = [
-  ['T-030', 'welcome', /"(Language|Idioma)" is only 48 x 56/],
-  ['T-030', 'welcome', /there is no heading/],
   ['T-033', 'encounter', /there is no heading/],
   ['T-041', 'creature', /"(What it can grow into|En quién se puede convertir)" is only/],
   ['T-043', 'garden', /there is no heading/],

@@ -152,6 +152,17 @@ describe('the first visit', () => {
       expect(await failureOf(link(guess))).toMatchObject({ kind: 'refused', code: 'credentials' });
     expect((await link(PASSWORD)).recoveryCodes).toHaveLength(10);
   });
+
+  it('ends for everybody else who is signed in with this account when the app is linked', async () => {
+    const { client, server, signIn } = openConsole();
+    await signIn('viewer');
+    await signIn('viewer');
+    expect(server.store.sessions.size).toBe(2);
+    await client.call('POST /admin/api/otp/setup');
+    await client.call('POST /admin/api/otp/confirm', { body: { otp: CODE, password: PASSWORD } });
+    expect(server.store.sessions.size).toBe(1);
+    expect(await client.call('GET /admin/api/me')).toMatchObject({ email: emailOf('viewer') });
+  });
 });
 
 describe('the team', () => {

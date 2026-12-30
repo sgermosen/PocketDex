@@ -166,22 +166,25 @@ describe('mails', () => {
     const owner = await world.parent();
     await owner.ok('POST /v1/auth/verify-email', { body: { token: await firstLink(owner) } });
     const before = world.mails.length;
-    const start = world.clock.now();
-    for (const email of [owner.email, 'nobody.at.all@example.com']) {
-      const ask = () => world.phone().call('POST /v1/auth/leave-link', { body: { email } });
-      world.clock.set(start);
-      for (let hour = 0; hour < 2; hour++) {
-        for (let i = 0; i < 4; i++) expect(await ask()).toMatchObject({ status: 200, body: { ok: true } });
-        expect(await ask()).toMatchObject({ status: 429, error: 'slowDown' });
-        world.clock.advance(3_600_000);
-      }
-      expect(await ask()).toMatchObject({ status: 429, error: 'slowDown' });
-      world.clock.advance(22 * 3_600_000);
-      expect(await ask()).toMatchObject({ status: 200 });
+    /** Somebody asks for the address of the owner, and for one that nobody has. */
+    const both = async (answer: object): Promise<void> => {
+      for (const email of [owner.email, 'nobody.at.all@example.com'])
+        expect(await world.phone().call('POST /v1/auth/leave-link', { body: { email } })).toMatchObject(answer);
+    };
+    const [fine, tooOften] = [
+      { status: 200, body: { ok: true } },
+      { status: 429, error: 'slowDown' },
+    ];
+    for (let hour = 0; hour < 2; hour++) {
+      for (let i = 0; i < 4; i++) await both(fine);
+      await both(tooOften);
+      world.clock.advance(3_600_000);
     }
+    await both(tooOften);
+    world.clock.advance(22 * 3_600_000);
+    await both(fine);
     await world.settled();
-    expect(world.mails).toHaveLength(before + 9);
-    expect(world.mails.at(-1)!.to).toBe(owner.email);
+    expect(world.mails.slice(before).map((mail) => mail.to)).toEqual(Array(9).fill(owner.email));
   });
 
   it('with a link to leave are left out when an address that nobody has confirmed has had enough for today', async () => {

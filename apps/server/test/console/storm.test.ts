@@ -1,7 +1,8 @@
 /**
  * A whole team does everything at once and at random: signs in and out, changes each other, saves passwords, links
  * apps. Whatever comes first, at the end every account is exactly what the log says, nobody who is switched off is still
- * in, an owner is left, and no two requests have waited for each other. On a real PostgreSQL they overlap:
+ * in, nor anybody who came before the app was linked, an owner is left, and no two requests have waited for each other.
+ * On a real PostgreSQL they overlap:
  *
  *   ROUNDS=300 SEED=7 TEST_DATABASE_URL=... npx vitest run --project server console/storm
  */
@@ -120,13 +121,18 @@ it('leaves every account as the log says after a storm of requests', async () =>
     if (action === 'otp.linked') now.linked = true;
     told.set(id, now);
   }
-  const team = await world.db.query<{ id: string; role: string; disabled: boolean; sessions: number }>(
+  const team = await world.db.query<{ id: string; role: string; disabled: boolean; sessions: number; older: number }>(
     `SELECT id, role, disabled, must_change, otp_enc IS NOT NULL AS linked,
-       (SELECT count(*) FROM staff_sessions s WHERE s.staff_id = p.id) AS sessions FROM staff p`,
+       (SELECT count(*) FROM staff_sessions s WHERE s.staff_id = p.id) AS sessions,
+       (SELECT count(*) FROM staff_sessions s WHERE s.staff_id = p.id AND s.created_at <
+         (SELECT max(at) FROM audit WHERE staff_id = p.id AND action = 'otp.linked')) AS older
+     FROM staff p`,
   );
-  for (const { id, sessions, ...row } of team) {
+  for (const { id, sessions, older, ...row } of team) {
     expect(row, id).toEqual(told.get(id));
     expect(sessions).toBeLessThanOrEqual(row.disabled ? 0 : 5);
+    // the one that has linked the app
+    expect(older, id).toBeLessThanOrEqual(1);
   }
   expect(team.filter(({ role, disabled }) => role === 'owner' && !disabled).length).toBeGreaterThan(0);
 

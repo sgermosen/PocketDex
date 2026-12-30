@@ -239,7 +239,7 @@ function Moment({
       >
         {noPicture && phase === 'after' ? <LightBurst tints={['#fff3cf', species.tint[1], next.tint[0]]} /> : null}
       </OnStage>
-      {phase === 'hello' ? <FirstMoments /> : null}
+      {(waiting && !forTwo) || phase === 'hello' ? <FirstMoments key={phase} /> : null}
     </View>
   );
 }
@@ -251,7 +251,7 @@ const NotNow = () => {
   );
 };
 
-/** Two places, two people, one second. */
+/** Two places, two people, one second. A thumb counts from the first moment on (`holds` in index.ts), one short touch does not. */
 function TwoThumbs({ onBoth, low }: { onBoth: () => void; low: boolean }) {
   const t = useText();
   const { bigButtons, leftHanded } = useTheme();
@@ -296,8 +296,12 @@ function TwoThumbs({ onBoth, low }: { onBoth: () => void; low: boolean }) {
             testID={`thumb-${thumb}`}
           />
         ))}
+        {bigButtons ? <FirstMoments /> : null}
       </View>
-      <NotNow />
+      <View>
+        <NotNow />
+        <FirstMoments />
+      </View>
     </View>
   );
 }

@@ -1,5 +1,15 @@
 /** Texts for the first five minutes: lantern, language, look, first friend, first walk. Same keys in src/es/onboarding.ts. */
 export const onboarding = {
+  /** Where somebody is who hears the game instead of seeing it: one for each of the seven scenes. */
+  scene: {
+    lantern: 'In the attic',
+    who: 'Who is playing?',
+    keeper: 'Your keeper',
+    story: 'The globe on the table',
+    friends: 'Three friends in the Mist',
+    meeting: 'The first meeting',
+    door: 'At the door',
+  },
   /** The small flame talks. It has been asleep for a very long time. */
   lantern: {
     wake: 'Wake the light',

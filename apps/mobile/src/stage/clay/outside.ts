@@ -379,7 +379,9 @@ export function globeTable(color: string, mat: string): Modeller {
       [2.9, -0.78],
       [2.94, -0.7],
       [2.86, -0.625],
-      [0, -0.62],
+      [2.2, -0.62],
+      // nobody ever sees what lies under the mat, and a phone would paint it all the same
+      [1.4, -0.62],
     ]),
     { finish: 'clay', shade: 0, color: ([x, , z]) => wood(x, z) },
     72,
@@ -402,27 +404,29 @@ export function globeTable(color: string, mat: string): Modeller {
     90,
   );
   /** A ring of small round pieces, one beside the other. */
-  const ring = (away: number, half: number, wide: number, up: number, thin: number, corners: number): void => {
+  const ring = (away: number, half: number, wide: number, thin: number, corners: number): void => {
     for (let i = 0; i < bows; i++) {
       const a = ((i + half) / bows) * Math.PI * 2;
       const [x, z] = [Math.sin(a) * away, Math.cos(a) * away];
-      kit.lathe(
-        [
-          [wide, -0.6195],
-          [wide * 0.9, -0.609 + up],
-          [0, -0.6085 + up],
-        ],
-        { at: [x, 0, z], finish: 'cloth', shade: 0, color: wool(x, z, thin) },
-        corners,
-      );
+      const outline: Array<[number, number]> = thin
+        ? [
+            [wide, -0.6052],
+            [0, -0.605],
+          ]
+        : [
+            [wide, -0.6195],
+            [wide * 0.9, -0.609],
+            [0, -0.6085],
+          ];
+      kit.lathe(outline, { at: [x, 0, z], finish: 'cloth', shade: 0, color: wool(x, z, thin) }, corners);
     }
   };
-  ring(rim, 0, 0.158, 0, 0, 18);
+  ring(rim, 0, 0.158, 0, 18);
   // one looks through its stitches at the wood
-  ring(rim + 0.07, 0, 0.034, 0.002, 0.62, 10);
-  ring(rim - 0.01, 0.5, 0.026, 0.004, 0.62, 9);
-  ring(rim - 0.01, 0, 0.026, 0.004, 0.62, 9);
-  ring(rim - 0.1, 0.5, 0.03, 0.004, 0.62, 9);
-  ring(rim - 0.17, 0, 0.022, 0.004, 0.62, 8);
+  ring(rim + 0.07, 0, 0.032, 0.62, 10);
+  ring(rim - 0.01, 0.5, 0.025, 0.62, 9);
+  ring(rim - 0.01, 0, 0.025, 0.62, 9);
+  ring(rim - 0.1, 0.5, 0.029, 0.62, 9);
+  ring(rim - 0.17, 0, 0.021, 0.62, 8);
   return kit;
 }

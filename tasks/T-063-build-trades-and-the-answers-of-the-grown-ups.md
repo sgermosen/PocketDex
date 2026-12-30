@@ -78,7 +78,7 @@ sees who asks for what and with whom, and says yes or no. Both are the two sides
 - [ ] All states were looked at in both languages; `npm run check` is green.
 
 ## Where it stands
-**Found by `everybody` (T-104, 30 December):** `approvals`: the arrow and the face beside each friend of a trade are pictures without a name (en, es, two of each): `aria-hidden`, the words *Moves to ...* say it already. `trades` is fine.
+**Found by `everybody` (T-104, 30 December):** `approvals`: the arrow and the face beside each friend of a trade are pictures without a name (en, es, two of each): `aria-hidden`, the words *Moves to ...* say it already. `trades` is fine. **Repaired** 06:28, `Moves.tsx`.
 
 2026-12-30, 06:10 UTC (lane "friends", after T-062).
 
@@ -105,5 +105,9 @@ core: `confirm` takes `{ getUid }`, `BALANCE.limits.tradesOpen` and `tradeDays`,
 - *Not this time* and the big step are always equally high, also when only one of them needs two lines. On a small phone the day until which a table stays is left out while the player has something to do: the hands need the room.
 - Names of two words stay together in the heading of a question, where the page is wide enough: "with Whistling / Tortoise" reads like two people.
 - **A grown-up who trades with a child of the own family** finds *Say yes or no* right at the table, after both have nodded (`kidsOf`, the turn `sign`). Mother and child is the trade that happens most, and her own nod felt like the yes already: she would have waited for somebody else.
+- A question about a trade with the grown-up who is asked says "with you", and *Moves to you*: nobody has to know that the invented name on the card is the own one.
+- **Large letters** (more than 1.15 times the usual size, `LARGE_LETTERS` in `table.ts`): on the table every text has one line, the rainbow is seen and not said, and the lights lose their small labels and grow instead. Otherwise the words of both sides ran into each
+  other. In a question the words stand below the pictures then, with the whole width for them.
+- The name of a species is always one line: all 368 are one long word, in both languages, and `lines={2}` tears it apart ("Swoonflowe / r"). One line shrinks a little instead.
 - A page without any open table shows the empty one with the own hand below what was before, and a *Not this time* has no message of its own: the list says the same words at the same moment.
 - A question stays in its place until the page is left, answered or not, also when the server has forgotten it meanwhile: otherwise another card slides under a finger that is on its way.

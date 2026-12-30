@@ -17,7 +17,6 @@ export function BackButton() {
       icon="sign-back"
       label={t('common.button.back')}
       feeling="back"
-      size={48}
       onPress={nav.back}
       style={styles.back}
       testID="welcome-back"

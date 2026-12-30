@@ -9,7 +9,7 @@ export const trade = {
   line: {
     answer: '{name} shows you\u00a0somebody.',
     /** This player has just answered. */
-    look: 'Do you both like it?',
+    look: 'Do you both like\u00a0it?',
     nod: '{name} has answered. Look\u00a0who\u00a0is\u00a0there.',
     nodToo: '{name} has\u00a0nodded.',
     waitAnswer: '{name} is\u00a0choosing.',
@@ -47,7 +47,7 @@ export const trade = {
   notThisTime: 'Not this time',
   /** Before the nod. {mine} and {theirs} are species. */
   honest: {
-    title: 'Do you both like it?',
+    title: 'Do you both like\u00a0it?',
     text: '{mine} moves in with {name}. {theirs} moves in with you: without its name, and it gets to know you from the start. Your page in the album stays.',
     notYet: 'Not yet',
   },

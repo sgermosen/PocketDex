@@ -333,7 +333,7 @@ test('nothing floats: the keeper is as tall as somebody says, and stands on the 
       await expect(async () => {
         const [edge, stands] = [(await box('attic-table')).y, await foot(id)];
         expect(edge, `${id}, ${size}`).toBeLessThan(stands - 12);
-        expect(edge, `${id}, ${size}`).toBeGreaterThan(stands - 180);
+        expect(edge, `${id}, ${size}`).toBeGreaterThan(stands - SIZES[size].height / 3);
       }).toPass({ timeout: 5_000 });
     }
     await game.page.setViewportSize(SIZES.phone);

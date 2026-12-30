@@ -93,11 +93,14 @@ export class Staff {
     return { secret, uri: otpUri(secret, `${brand.game} Console`, email) };
   }
 
-  /** The recovery codes leave the server only here. */
+  /**
+   * The recovery codes leave the server only here. Whoever else is signed in is out: a session that began while no app
+   * was linked has never shown a code, and would now be a whole one.
+   */
   async linkApp(who: StaffSession, { otp, password }: NewApp): Promise<{ recoveryCodes: string[] }> {
     const { base, attempts, audit } = this.p;
     const { vault, clock, lookup } = base;
-    const { staffId } = who;
+    const { id, staffId } = who;
     const known = password === undefined ? null : await this.checkPassword(staffId, password);
     const codes = Array.from({ length: RECOVERY_CODES }, () => newCode(10));
     const linked = await attempts.guess([[`staff:app:${staffId}`, LIMITS.newApp]], () =>
@@ -122,6 +125,7 @@ export class Staff {
             codes.map((code) => recoveryHash(lookup, staffId, code)),
           ],
         );
+        await this.endSessions(t, staffId, id);
         await audit.write(t, { staff: staffId }, 'otp.linked');
         return true;
       }),

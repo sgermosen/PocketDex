@@ -8,7 +8,7 @@ export const approvals = {
   newer: 'Después de una actualización, este teléfono puede mostrar lo que quiere {kid}.',
   moves: 'Se muda con {name}',
   movesToYou: 'Se muda contigo',
-  know: 'Di que sí solo si conoces a esta familia.',
+  know: 'Di que sí solo si conoces a\u00a0esta\u00a0familia.',
   yes: 'Sí',
   no: 'No',
 
