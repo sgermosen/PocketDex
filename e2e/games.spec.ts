@@ -5,6 +5,7 @@
 import type { MiniGameId, MoodId } from '@game/core';
 import { MINI_GAMES, miniGameFor } from '@game/core';
 import type { Locator } from '@playwright/test';
+import { MODELS } from '../apps/mobile/src/games/models/index.ts';
 import { TAPS } from '../apps/mobile/src/games/numbers.ts';
 import { roomOf } from '../apps/mobile/src/games/room.ts';
 import type { Game, Size } from './support/game.ts';
@@ -94,7 +95,9 @@ for (const mood of moods)
     test.setTimeout(120_000 * PATIENCE);
     await game.open({ age: 'kid' });
     await holdTime(game);
-    for await (const _ of play(game, { ...(await start(game, mood)), reader: true }));
+    // a phone knows that a screen reader is on, a browser does not
+    const played = await start(game, mood, MODELS[MINI_GAMES[mood]].readerIsBig ? 'big' : 'gesture');
+    for await (const _ of play(game, { ...played, reader: true }));
     expect(await score(game)).toBeGreaterThanOrEqual(0.8);
   });
 

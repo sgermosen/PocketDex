@@ -102,7 +102,8 @@ back, with all the Mist you already cleared still gone. A trail waits as long as
 | curious | *Copycat*: repeat its little dance | attention |
 | sleepy | *Lullaby*: rock it left and right with slow swipes | slowness |
 
-Every game also has a **big-button version** (accessibility and the youngest) and finishes by itself with a score of at least 0.2.
+Every game also has a **big-button version** (accessibility and the youngest) and finishes by itself with a score of at least 0.2. With a
+screen reader *Tippy Tap* takes that version by itself: nobody can hear a ring, but it counts aloud. All others can be heard as they are.
 
 **Rewards** depend on rarity, new pages and what the child *understood* (feeling, soft spot), never on accuracy or speed.
 

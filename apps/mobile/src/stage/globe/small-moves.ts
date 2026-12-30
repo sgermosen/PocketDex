@@ -9,7 +9,7 @@ const SWELLS_S = 0.6;
 /** After a touch the light in the windows swells and calms down again: 0 to 1 and back. */
 export const swellAt = (seconds: number): number => smooth(0, SWELLS_S, seconds) * smooth(3, 1, seconds);
 
-/** The touches that the light still answers. One that comes while it swells changes nothing, and for each other one it keeps what it has. */
+/** The last two touches: the light of the first one goes on until the second one is brighter. A touch that comes while the light still swells changes nothing. */
 export const touchedAt = (touches: readonly number[], now: number): readonly number[] =>
   now - (touches.at(-1) ?? Number.NEGATIVE_INFINITY) < SWELLS_S ? touches : [...touches.slice(-1), now];
 /** How far the light has swollen, 0 to 1. It never flickers, however wildly somebody drums on the glass. */
