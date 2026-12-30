@@ -1,0 +1,177 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
+
+diff --git a/apps/mobile/test/command-queue.test.ts b/apps/mobile/test/command-queue.test.ts
+index 8f10065cb3c4b8d929d5b3e6b56177f4e732269a..b5baecf1140d4f8782854fa5ece4608c1317fe74 100644
+--- a/apps/mobile/test/command-queue.test.ts
++++ b/apps/mobile/test/command-queue.test.ts
+@@ -218,6 +218,49 @@ describe('the queue', () => {
+       expect(lost.plain().map((e) => minute(e.at))).toEqual([5 - day, 6 - day, 30, 31]);
+     });
+ 
++    it('goes back by whole days first when nobody is sure: a walk of the afternoon was not at night', () => {
++      const day = 24 * 60;
++      const minute = (time: number) => (time - WEDNESDAY) / MINUTE;
++      const made = [day + 5, day + 30, day + 60];
++      // five hours after the walk somebody has put the clock right. It seems to have been wrong by nineteen hours at least
++      const queue = queueOf(made);
++      queue.noLaterThan(WEDNESDAY + 5 * HOUR, { ms: 20 * HOUR, isSure: false });
++      expect(queue.plain().map((e) => minute(e.at))).toEqual([5, 30, 60]);
++      // the server has measured it: then it was so
++      const sure = queueOf(made);
++      sure.noLaterThan(WEDNESDAY + 5 * HOUR, { ms: 20 * HOUR, isSure: true });
++      expect(sure.plain().map((e) => minute(e.at))).toEqual([245, 270, 300]);
++    });
++
++    it('stays after what the server knows when the clock was turned once more after the walk', () => {
++      const minute = (time: number) => (time - WEDNESDAY) / MINUTE;
++      const entries = queueOf([200, 201, 230]).plain();
++      const queue = new CommandQueue(entries, WEDNESDAY + 10 * MINUTE);
++      // three hours ahead for the walk, and nine hours ahead when the server was heard
++      queue.noLaterThan(WEDNESDAY + 60 * MINUTE, { ms: 9 * HOUR, isSure: true });
++      const at = queue.plain().map((e) => minute(e.at));
++      expect(at[0]).toBeGreaterThanOrEqual(10);
++      expect(at.at(-1)).toBeLessThanOrEqual(60);
++      expect(at.map((time) => time - at[0]!)).toEqual([0, 1, 30]);
++    });
++
++    it('was played in the time that there was: a clock that jumps is no hour of play', () => {
++      const entries = queueOf([0, 180, 181]).plain();
++      entries[1]!.cmd = { type: 'tick', activeMs: 180 * MINUTE };
++      const queue = new CommandQueue(entries, WEDNESDAY);
++      queue.noLaterThan(WEDNESDAY + 2 * MINUTE, { ms: 179 * MINUTE, isSure: true });
++      expect(queue.plain()[1]!.cmd).toEqual({ type: 'tick', activeMs: MINUTE });
++    });
++
++    it('leaves alone what may have arrived already, when it was sent and no answer came', () => {
++      const queue = queueOf([0, 1, 200, 201]);
++      const sent = queue.take(2);
++      queue.noLaterThan(WEDNESDAY + 30 * MINUTE, { ms: 171 * MINUTE, isSure: true });
++      expect(queue.plain().slice(0, 2)).toEqual(sent);
++      expect(queue.after).toBe(WEDNESDAY + MINUTE);
++      expect(queue.plain().map((e) => (e.at - WEDNESDAY) / MINUTE)).toEqual([0, 1, 29, 30]);
++    });
++
+     it('does not become one with a walk of the right time', () => {
+       phone.run(walk(10));
+       phone.queue.noLaterThan(phone.now - DAY);
+diff --git a/apps/server/test/play/cheating.test.ts b/apps/server/test/play/cheating.test.ts
+index e69e1bc74d4c13ebbd52dc92d7c65734e068db23..893cc8377c68ae889feb37019c02cd825f6b756a 100644
+--- a/apps/server/test/play/cheating.test.ts
++++ b/apps/server/test/play/cheating.test.ts
+@@ -256,6 +256,66 @@ describe('a clock that was ahead, as somebody says', () => {
+     expect(await send(phone, phone.queue([tick, start, first!]))).toEqual([undefined, undefined, 'alreadyClaimed']);
+   });
+ 
++  it('is needed for a half hour that has not come, and does not reach into another year', async () => {
++    const phone = await walker();
++    const { state } = await load(phone);
++    const now = world.clock.now();
++    const start: Command = { type: 'outing.start', together: false };
++    const tick: Command = { type: 'tick', activeMs: 0 };
++    const [tomorrow] = wildIn(state, now + DAY, 1);
++    // not without the mark, not with one of another day, and not with one that lies behind
++    for (const ahead of [null, 3 * DAY, -DAY]) {
++      const queue = phone.queue([tick, start, tomorrow!]);
++      const errors = await send(phone, ahead === null ? queue : shown(queue, ahead));
++      expect(errors.at(-1), String(ahead)).toBe('notFound');
++    }
++    const far: Command = {
++      type: 'purify.start',
++      from: { kind: 'wild', slot: 1, window: spawnWindow(now + 365 * DAY), ring: 0 },
++      mode: 'steps',
++    };
++    for (const ahead of [0, 365 * DAY])
++      expect((await send(phone, shown(phone.queue([tick, start, far]), ahead))).at(-1)).toBe('notFound');
++    for (const window of [-1, 0.5, 2 ** 53, 1e308]) {
++      const strange = {
++        type: 'purify.start',
++        from: { kind: 'wild', slot: 1, window, ring: 0 },
++        mode: 'steps',
++      } as const;
++      const [error] = await send(phone, shown(phone.queue([strange]), DAY));
++      expect(['invalid', 'notFound']).toContain(error);
++    }
++    expect((await load(phone)).state.stats.purified).toBe(0);
++    expect((await load(phone)).state.encounter).toBeNull();
++  });
++
++  it('means nothing to everything that has nothing to do with the map', async () => {
++    const phone = await walker();
++    const { content } = world.services.live;
++    const basket = content.offers.find((x) => x.dailyCap && x.price.currency === 'buttons')!;
++    await world.db.query(`UPDATE players SET state = jsonb_set(state, '{wallet,buttons}', '5000') WHERE id = $1`, [
++      phone.id,
++    ]);
++    const uid = Object.keys((await load(phone)).state.creatures)[0]!;
++    const often: Command[] = [
++      { type: 'shop.buy', offer: basket.id },
++      { type: 'creature.rename', uid, nickname: 'Pudding' },
++      { type: 'safety.update', patch: { purchases: true } } as unknown as Command,
++      { type: 'sys.grant', grants: [{ type: 'buttons', amount: 1 }], reason: 'gift' } as unknown as Command,
++    ];
++    let bought = 0;
++    for (const ahead of [0, DAY, 2 * DAY, 9 * DAY, 400 * DAY, 8.6e15 - world.clock.now()]) {
++      world.clock.advance(MINUTE);
++      const [shop, , , forged] = await send(phone, shown(phone.queue([...often, ...often]), ahead));
++      if (shop === undefined) bought++;
++      expect(forged).toBe('forbidden');
++    }
++    expect(bought).toBeLessThanOrEqual(basket.dailyCap!);
++    const { state } = await load(phone);
++    expect(state.wallet.buttons).toBe(5000 - basket.price.amount * basket.dailyCap!);
++    expect(state.updatedAt).toBeLessThanOrEqual(world.clock.now());
++  });
++
+   it('brings nothing that an honest family has not, however often it says that another day has come', async () => {
+     const { campfiresPerDay } = BALANCE.limits;
+     const outing: Command[] = [
+diff --git a/packages/core/test/clock-ahead.test.ts b/packages/core/test/clock-ahead.test.ts
+index bcbc72e23fa623f04689467963994bf2f560594b..c113393e9ff373d85d1a24a3245a01770782e7eb 100644
+--- a/packages/core/test/clock-ahead.test.ts
++++ b/packages/core/test/clock-ahead.test.ts
+@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
+ import type { Ctx } from '../src/index.ts';
+ import {
+   BALANCE,
++  claimsIn,
+   DAY,
+   dayKey,
+   execute,
+@@ -17,6 +18,7 @@ import {
+   spawnWindow,
+   wildAt,
+   windowEnd,
++  withClockPutBack,
+ } from '../src/index.ts';
+ import { Play, WEDNESDAY } from './support/play.ts';
+ import { later, likelyCommand } from './support/random-play.ts';
+@@ -251,4 +253,28 @@ it('whatever somebody writes there, the player stays whole and nobody has two fr
+       expect(next.ok && brokenPromises(next.state, toy, p.now), `family ${seed}, command ${i}`).toEqual([]);
+     }
+   }
++  // four thousand commands: alone this takes three seconds, on a busy machine more than twice as long
++}, 30_000);
++
++describe('a phone that puts its own player right', () => {
++  it('keeps what everything had left, and knows whom the family has met', () => {
++    const p = Phone.withAccount();
++    const { now } = p;
++    p.set((s) => {
++      s.boosts = [{ stat: 'thread', multiplier: 2, until: now + DAY + 10 * MINUTE }];
++      s.claims = { 'w:1': now + DAY + HOUR, 's:3:1': now + HOUR };
++    });
++    const before = structuredClone(p.state);
++    const from = { kind: 'wild', slot: 4, window: spawnWindow(now + DAY), ring: 0 } as const;
++    const [[key, until]] = claimsIn({ type: 'purify.start', from, mode: 'steps' }) as [[string, number]];
++    const right = withClockPutBack(p.state, DAY, now, { [key]: until });
++    expect(right.boosts[0]!.until).toBe(now + 10 * MINUTE);
++    expect(right.claims).toEqual({ 'w:1': now + HOUR, 's:3:1': now + HOUR, [key]: until });
++    expect(until).toBeGreaterThan(now + DAY);
++    expect(right.updatedAt).toBe(now);
++    // the walk goes on where it really is
++    expect(right.outing).toMatchObject({ seenAt: now, aheadBy: DAY });
++    expect(right).toMatchObject({ wallet: before.wallet, creatures: before.creatures, day: before.day });
++    expect(p.state).toEqual(before);
++  });
+ });

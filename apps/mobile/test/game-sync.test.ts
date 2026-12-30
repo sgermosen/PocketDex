@@ -319,6 +319,52 @@ describe('a walk without network', () => {
     expect(phone.store.wentBack).toBeNull();
   });
 
+  it.each([3 * MINUTE, HOUR, DAY])(
+    'asks for the time once more when the clock jumps beside the game (%i ms)',
+    async (ahead) => {
+      const phone = await outside();
+      phone.server.online = true;
+      phone.game.sendSoon(0);
+      await phone.time.pass(10);
+      const before = phone.server.requests.length;
+      phone.ahead = ahead;
+      phone.game.beat(true);
+      if (!phone.player.outing) phone.run({ type: 'outing.start', together: true });
+      phone.run({ type: 'flag', key: 'onboarded', value: 1 });
+      await phone.time.pass(5_000);
+      const letters = phone.server.requests.slice(before).map((r) => (r.body as SyncRequest)?.commands ?? []);
+      expect(letters[0]).toEqual([]);
+      for (const { at } of letters.flat()) expect(at).toBeLessThanOrEqual(phone.time.now);
+      expect(phone.server.state.flags.onboarded).toBe(1);
+      expect(phone.store.wentBack).toBeNull();
+    },
+  );
+
+  it('does not send the same thing with another time when the answer was lost and the app was closed', async () => {
+    const phone = await outside();
+    phone.ahead = DAY;
+    phone.game.beat(true);
+    if (!phone.player.outing) phone.run({ type: 'outing.start', together: true });
+    await meet(phone, 4);
+    const friends = friendsOf(phone.player);
+    phone.server.online = true;
+    // the greeting is answered, and the answer to the walk is lost
+    phone.server.onTheWay = () => {
+      if (!(phone.server.requests.at(-1)?.body as SyncRequest)?.commands.length) return;
+      phone.server.loseReplies = 1;
+      phone.server.onTheWay = () => undefined;
+    };
+    await phone.game.settle();
+    phone.time.now += 4 * HOUR;
+    await phone.restart();
+    await comeHome(phone);
+    const times = new Map<string, Set<number>>();
+    for (const { id, at } of phone.server.requests.flatMap((r) => (r.body as SyncRequest)?.commands ?? []))
+      times.set(id, (times.get(id) ?? new Set()).add(at));
+    expect([...times.values()].filter((all) => all.size > 1)).toEqual([]);
+    expect(friendsOf(phone.server.state)).toEqual(friends);
+  });
+
   it('moves nothing when somebody has put a clock right that the phone knew to be wrong', async () => {
     const phone = await outside();
     phone.server.online = true;

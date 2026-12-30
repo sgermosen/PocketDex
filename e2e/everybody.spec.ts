@@ -475,6 +475,12 @@ test('it says no: every kind of mistake is found, also at the lower end of a pag
       /"grown-ups" is torn apart/,
     ],
     [
+      'a question mark alone in its line',
+      block('width:100px;overflow-wrap:anywhere;font-size:20px', '<span id="word">caminamos</span>'),
+      () => torn(front(game)),
+      /"caminamos\?" is torn apart/,
+    ],
+    [
       'a button that nobody can reach',
       '<div style="height:60px;overflow:hidden"><div role="button" aria-label="Far" style="margin-top:90px;height:60px"></div></div>',
       () => unreachable(front(game)),

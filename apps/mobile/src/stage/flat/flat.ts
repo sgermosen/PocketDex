@@ -25,7 +25,9 @@ export function flatView(kind: 'follow' | 'overview', screen: Screen, margins: M
     kind === 'follow'
       ? clamp(Math.min(free.width, free.height * 1.4) / 2 / BESIDE_M, ...SCALES)
       : (IN_THE_HAND * Math.min(free.width, free.height)) / 2 / radiusM;
-  return { scale, x: free.x + free.width / 2, y: free.y + free.height / 2 };
+  // on a low phone the free part is a little less than what counts as free at least: nobody shall stand half behind the panel
+  const height = clamp(screen.height - margins.top - margins.bottom, SIZE.keeper, free.height);
+  return { scale, x: free.x + free.width / 2, y: free.y + height / 2 };
 }
 
 export const toScreen = (view: FlatView, middle: Vec2, pos: Vec2): { x: number; y: number } => ({
@@ -188,13 +190,26 @@ export function apart<T extends { pos: Vec2; points: number }>(things: readonly 
   return placed;
 }
 
-/** Nobody stands behind the keeper either: whoever is closer than `least` points is drawn beside it, in the same direction. */
-export function besideKeeper(dx: number, dy: number, least: number): { x: number; y: number } {
+/** The buddy walks at the side of the keeper. Points, y down. */
+export const BUDDY_AT = { x: -34, y: 25 } as const;
+/** From the middle of the buddy to the middle of whoever stands behind it. */
+const BUDDY_ROOM = (SIZE.small + SIZE.creature) / 2 - 7;
+
+/**
+ * Nobody stands behind the keeper either, or behind its buddy: whoever is closer than `least` points is drawn beside them, in the same direction.
+ */
+export function besideKeeper(dx: number, dy: number, least: number, withBuddy: boolean): { x: number; y: number } {
   'worklet';
   const away = Math.hypot(dx, dy);
-  if (away >= least) return { x: dx, y: dy };
-  if (away < 0.5) return { x: 0, y: -least };
-  return { x: (dx / away) * least, y: (dy / away) * least };
+  const [ux, uy] = away < 0.5 ? [0, -1] : [dx / away, dy / away];
+  let room = least;
+  if (withBuddy) {
+    // how far out this direction leaves the circle around the buddy
+    const along = ux * BUDDY_AT.x + uy * BUDDY_AT.y;
+    const inside = along * along - BUDDY_AT.x ** 2 - BUDDY_AT.y ** 2 + BUDDY_ROOM ** 2;
+    if (inside > 0) room = Math.max(least, along + Math.sqrt(inside));
+  }
+  return away >= room ? { x: dx, y: dy } : { x: ux * room, y: uy * room };
 }
-/** Closer than this a thing may have to make room for the keeper. */
-export const CLOSE_M = 42;
+/** Closer than this a thing may have to make room for them. */
+export const CLOSE_M = 60;

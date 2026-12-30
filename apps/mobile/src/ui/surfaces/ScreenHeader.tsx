@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: SPACE.tiny,
+    gap: SPACE.small,
     minHeight: TOUCH + 8,
   },
   // a title with several lines fills all the room it gets, and the tail of its ribbon would touch the round button

@@ -5,6 +5,7 @@ import type { StageTap } from '../../contracts/stage.ts';
 import type { Screen } from '../camera/shots.ts';
 import { gatePlace, homePlace } from '../globe/places.ts';
 import { HIDE_M, PEEK_M } from '../globe/view.ts';
+import { clamp } from '../math.ts';
 import type { FlatView } from './flat.ts';
 import { apart, CLOSE_M, SIZE, toScreen } from './flat.ts';
 
@@ -63,7 +64,11 @@ export function standingAround({ kind, map, keeper, near, wells, view, screen, s
     close: false,
   });
   // in the hand everybody sleeps, and only the light of home is seen through the glass
-  if (kind === 'overview') return [{ ...place('home', home), close: true }];
+  if (kind === 'overview') {
+    // on a small phone the globe is not much larger than three drawings
+    const points = clamp(map.radiusM * view.scale * 0.17, 14, SIZE.place / 2);
+    return [{ ...place('home', home), points, close: true }];
+  }
 
   const inSight = ({ pos }: { pos: Vec2 }): boolean => {
     const { x, y } = toScreen(view, keeper, pos);
@@ -108,7 +113,9 @@ export function standingAround({ kind, map, keeper, near, wells, view, screen, s
     ...water.sort(byKey),
     ...creatures.sort(byKey),
   ];
-  return apart(all, view.scale)
+  // a lantern is taller than a face: it needs a little more air
+  const airy = all.map((one) => (one.drawing === 'home' ? { ...one, points: one.points + 7 } : one));
+  return apart(airy, view.scale)
     .map((one) => ({ ...one, close: metresTo(one.pos) < CLOSE_M }))
     .sort((a, b) => metresTo(b.pos) - metresTo(a.pos));
 }
@@ -116,6 +123,9 @@ export function standingAround({ kind, map, keeper, near, wells, view, screen, s
 /** Changes only when something has to be drawn anew. */
 export const asText = (things: readonly Standing[]): string =>
   things
-    .map(({ key, drawing, close, pos }) => `${key} ${drawing} ${close} ${pos.x.toFixed(1)} ${pos.y.toFixed(1)}`)
+    .map(
+      ({ key, drawing, close, pos, points }) =>
+        `${key} ${drawing} ${close} ${points.toFixed()} ${pos.x.toFixed(1)} ${pos.y.toFixed(1)}`,
+    )
     .sort()
     .join();

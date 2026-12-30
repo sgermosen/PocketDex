@@ -8,7 +8,7 @@ import type { FlatView } from './flat.ts';
 
 const RIM = 7;
 /** Height of the foot below the glass, in radii. */
-const FOOT = 0.4;
+const FOOT = 0.34;
 const AIR = 24;
 
 /** Where little room is left the foot stands behind the panel: everybody wants to see the world, and nobody the wood. */
@@ -27,8 +27,8 @@ export function Ball({ view, radiusM }: { view: FlatView; radiusM: number }) {
   const high = middle + r * (1 + FOOT) + 10;
   /** The wood, seen from the front: it holds the glass like a hand, and is wide on the table. */
   const bottom = middle + r + foot - 6;
-  const [side, down] = [r * 0.8, r * 0.6];
-  const base = r * 0.98;
+  const [side, down] = [r * 0.72, r * 0.694];
+  const base = r * 0.84;
   const wood = [
     `M${middle - side} ${middle + down}A${r} ${r} 0 0 0 ${middle + side} ${middle + down}`,
     `L${middle + base} ${bottom - 12}Q${middle + base + 4} ${bottom} ${middle + base - 10} ${bottom}`,

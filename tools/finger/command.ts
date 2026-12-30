@@ -43,9 +43,10 @@ async function day(apk: string, shots: string): Promise<boolean> {
   const listens = spawn('adb', ['logcat', '-v', 'threadtime', '-T', '1'], { stdio: ['ignore', 'pipe', 'inherit'] });
   createInterface({ input: listens.stdout }).on('line', (line) => log.push(line));
   const player = new Player(there, shots, await hand(), await legs());
+  const unrepaired = opensSessions(readFileSync(apk));
   const listener = ear(there.app);
   const well = await play(player).finally(listener.stop);
-  const headphones = verdict(await listener.end(log), opensSessions(readFileSync(apk)));
+  const headphones = verdict(await listener.end(log), unrepaired);
   player.hand.end();
   player.legs.end();
   listens.kill();

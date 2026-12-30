@@ -7,6 +7,7 @@ import { freeArea } from '../../src/stage/camera/shots.ts';
 import type { FlatThing } from '../../src/stage/flat/flat.ts';
 import {
   apart,
+  BUDDY_AT,
   besideKeeper,
   cut,
   flatTap,
@@ -69,6 +70,12 @@ describe('the view from above', () => {
     expect(north).toBeGreaterThanOrEqual(free.y);
     expect(south).toBeLessThanOrEqual(free.y + free.height);
   });
+});
+
+it('keeps the keeper out of the panel of the lowest phone', () => {
+  // as the globe says it while somebody is close: 48 points are left between the lines at the top and the panel
+  const { y } = flatView('follow', { width: 320, height: 568 }, { top: 200, bottom: 320, left: 0, right: 190 }, 1000);
+  expect(y).toBe(230);
 });
 
 describe('the ground', () => {
@@ -202,8 +209,17 @@ describe('drawings that would lie on each other', () => {
     expect(Math.hypot(one!.pos.x - two!.pos.x, one!.pos.y - two!.pos.y)).toBeGreaterThan(20);
   });
   it('do not lie on the keeper, and stay in their direction', () => {
-    expect(besideKeeper(100, 0, 54)).toEqual({ x: 100, y: 0 });
-    expect(besideKeeper(-10, 0, 54).x).toBe(-54);
-    expect(besideKeeper(0, 0, 54)).toEqual({ x: 0, y: -54 });
+    expect(besideKeeper(100, 0, 54, false)).toEqual({ x: 100, y: 0 });
+    expect(besideKeeper(-10, 0, 54, false).x).toBe(-54);
+    expect(besideKeeper(0, 0, 54, false)).toEqual({ x: 0, y: -54 });
+  });
+  it('do not lie behind the buddy either', () => {
+    for (let degrees = 0; degrees < 360; degrees += 15) {
+      const [x, y] = [Math.cos((degrees * Math.PI) / 180) * 20, Math.sin((degrees * Math.PI) / 180) * 20];
+      const at = besideKeeper(x, y, 54, true);
+      expect(Math.hypot(at.x, at.y)).toBeGreaterThan(53.9);
+      expect(Math.hypot(at.x - BUDDY_AT.x, at.y - BUDDY_AT.y)).toBeGreaterThan(40);
+      expect(Math.atan2(at.y, at.x)).toBeCloseTo(Math.atan2(y, x));
+    }
   });
 });

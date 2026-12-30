@@ -103,10 +103,22 @@ function Sheet({ question }: { question: OpenQuestion }) {
         style={[StyleSheet.absoluteFill, styles.veil]}
       />
       <View style={[styles.middle, { paddingTop: insets.top + around, paddingBottom: insets.bottom + around }]}>
-        <Animated.View style={[styles.card, tight && styles.cardTight, { maxHeight: free - 2 * around }, shaken]}>
+        <Animated.View
+          style={[
+            styles.card,
+            tight && styles.cardTight,
+            cramped && styles.cardCramped,
+            { maxHeight: free - 2 * around },
+            shaken,
+          ]}
+        >
           <Ink value={colours.ink}>
             {/* only the words scroll, on a small phone with large letters: the keys and the way out are always there */}
-            <ScrollWindow style={styles.window} contentStyle={styles.words} soft={{ above: true, below: true }}>
+            <ScrollWindow
+              style={styles.window}
+              contentStyle={[styles.words, cramped && styles.wordsCramped]}
+              soft={{ above: true, below: true }}
+            >
               <View style={[styles.head, tight && styles.headTight]}>
                 {cramped ? null : <Icon name="grown-up-gate" size={tight ? 28 : 56} />}
                 <Words kind="heading" align="center" style={styles.title} {...line}>
@@ -238,8 +250,11 @@ const styles = StyleSheet.create({
     gap: SPACE.small,
   },
   cardTight: { paddingVertical: SPACE.small },
+  // the buttons have room of their own around their signs: what goes here is a whole line of the reason
+  cardCramped: { gap: SPACE.tiny },
   window: { flexShrink: 1 },
   words: { alignItems: 'center', gap: SPACE.small },
+  wordsCramped: { gap: SPACE.tiny },
   // as wide as the card and no wider: only then a long title knows that it has to shrink
   head: { alignSelf: 'stretch', alignItems: 'center', gap: SPACE.small },
   headTight: { flexDirection: 'row', justifyContent: 'center' },
