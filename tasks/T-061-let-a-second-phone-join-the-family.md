@@ -90,7 +90,7 @@ wrong phone, a finger that touches everything twice), and the whole way once mor
 **Every picture was looked at** on a small phone, a phone and a tablet, and every page also with the bars of eight real phones and on three that fold (closed, square, like a book): what can be touched stands above the lower edge. Two exceptions: the consent is read to its end anyway, and *Or type the letters* (see
 "Most phones show one way at a time"). All 29 states were laid out a second time as a real phone does it (`unlikeOnAPhone`, on 320 points with letters of 2, on 360, on 390 with 1.3, and on a tablet): nothing is different. The first page of both screens was also seen in the real Android app.
 
-**Waits in T-062**, which holds `ScanWindow.tsx`: on a phone of 640 points with bars (cheap Android phones, one that folds) two buttons at the lower edge cover the sentence below the window of the camera. The remark there says which line, and what was tried.
+**On phones of 640 points** (cheap Android phones, one that folds) two buttons at the lower edge covered the sentence below the window of the camera. T-062 has repaired it (`useFreeWindow` in `ScanWindow.tsx`, 12:20 UTC), and it was looked at again on all eight phones.
 
 **Missing, and only a hand can find it out:** nobody has held two real phones side by side yet. That is line S4 of the sheet in [`apps/mobile/README.md`](../apps/mobile/README.md#the-sheet). Look there also: does the camera find the picture on a screen that is turned down in the evening, does the
 way back come after the mails (`AppState` of a real phone, not of a browser), and does a parent need more than two minutes for a new child?

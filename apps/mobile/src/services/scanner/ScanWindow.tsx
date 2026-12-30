@@ -43,9 +43,13 @@ export interface ScanWindowProps {
   paused?: boolean;
 }
 
-/** As wide as this, on a tablet half of the screen, and never more than this share of the height: a sentence and the other way in stand below it. */
+/** As wide as this, on a tablet half of the screen. */
 const SIDE = 320;
+/** Never more than this share of the height, and less with large letters: a sentence and the other way in stand below it, and both are read without scrolling. */
 const share = (height: number): number => (height < 640 ? 0.38 : 0.45);
+const FOR_LETTERS = 160;
+/** Nobody can aim through a smaller one. */
+const LEAST = 144;
 /** Without a code for this long, a tip comes. */
 const PATIENCE_MS = 20_000;
 /** A new try has to be seen, even when it ends like the last one. */
@@ -61,7 +65,7 @@ const SHUT = { unasked: 'why', denied: 'locked', unavailable: 'stuck', stuck: 's
 export function ScanWindow({ hint, said, onCode, paused = false }: ScanWindowProps) {
   const t = useText();
   const inFront = useInFront();
-  const { width, height } = useFreeWindow();
+  const { width, height, fontScale } = useFreeWindow();
   /** null = we are still asking; 'stuck' = we may use it, but it does not open. */
   const [camera, setCamera] = useState<Permission | 'stuck' | null>(null);
   const [asking, setAsking] = useState(false);
@@ -122,7 +126,8 @@ export function ScanWindow({ hint, said, onCode, paused = false }: ScanWindowPro
   useSaid(said ?? (shut ? t(`shell.scan.${shut}`) : slow ? tip : camera ? hint : null));
 
   const wide = Math.floor(Math.min(Math.max(SIDE, width / 2), width - 2 * SPACE.normal));
-  const side = Math.floor(Math.min(wide, height * share(height)));
+  const high = height * share(height) - FOR_LETTERS * Math.max(0, fontScale - 1);
+  const side = Math.floor(Math.min(wide, Math.max(LEAST, high)));
   return (
     <View style={styles.all}>
       {open ? (

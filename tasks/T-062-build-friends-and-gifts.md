@@ -162,6 +162,7 @@ Smaller, in `services/scanner/ScanWindow.tsx`: the button to the settings of the
 
 **Seen from outside** (2026-12-29-a, 11:40 UTC, from the look at T-061): in `services/scanner/ScanWindow.tsx` `share` counts the whole height of the phone. A cheap Android phone has 360 x 640 points and a closed one that folds 400 x 640, and the bars at both ends take 48 to 72 of them. With two buttons at the lower edge (a grown-up who joins a
 family) the window is 288 points high there, and the sentence below it, *This is the code from before*, lies behind the buttons. `share(height - top - bottom)` with `useSafeAreaInsets()` makes it 243: tried with a window of 639 points, and the sentence stands free in all four states. On an iPhone SE (667, one bar of 20) nothing changes.
+→ Seen at 12:30 UTC with `useFreeWindow()`: right on all eight phones, in every state of `ReadCode`. Thank you.
 
 **Seen from outside** (2026-12-30-a, 12:24 UTC, last words from the look at everything that protects a child), only texts, for `docs/legal/{en,es}/community-rules.md` and `STORE_FORMS.md`, which are in your list:
 - Rule 2, en: *Ask them first: is this friend yours?* es: *Pregúntales antes si es de su familia.* The question in the app and the letter say the same.
