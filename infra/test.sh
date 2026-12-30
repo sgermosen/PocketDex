@@ -24,7 +24,7 @@ trap finish EXIT
 
 step 'Settings and secrets'
 mkdir "$work/infra"
-for part in setup.sh compose.base.yml compose.staging.yml staging.env.example caddy postgres backup; do cp -R "$source/$part" "$work/infra/"; done
+for part in setup.sh compose.base.yml compose.maps.yml compose.staging.yml staging.env.example caddy postgres backup; do cp -R "$source/$part" "$work/infra/"; done
 cd "$work/infra"
 sh setup.sh staging
 sed -i.old "s/^HTTP_PORT=.*/HTTP_PORT=18080/; s/^HTTPS_PORT=.*/HTTPS_PORT=18443/; s/^MAIL_PORT=.*/MAIL_PORT=18025/" staging.env

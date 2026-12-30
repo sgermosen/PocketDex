@@ -202,6 +202,8 @@ without a restart. Without a folder the list is empty and the app plays with wha
   counts after 24 hours; the reply shows what counts now, and `nextCap` in `GET /v1/me` what waits.
 - An order that nobody has paid counts for this limit for an hour. `DELETE /v1/shop/orders/:id` gives it back at once: call it when the
   payment sheet was closed, never while the store still decides. A late receipt is honoured all the same.
+- An order is delivered and finished by whatever comes first, the receipt of the phone or Google's own message, and the job `orders` repeats
+  what fails. So the phone may hear from Google that its purchase is finished already: once our server says `granted`, that is no error.
 - An address that nobody confirms is forgotten 14 days after the last letter, and the family with it when nobody else is there. Then this phone
   hears `session` (401), like after a logout from afar.
 - While a player is paused, everything answers `suspended` except the account itself: `GET /v1/me` says it in a field, and export, deletion

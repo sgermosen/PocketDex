@@ -1,6 +1,6 @@
 /** Neighbours on a poster: small and big ones, printed with the same few blocks. */
 import type { Drawing, Point } from '../../../ui/icons/draw.ts';
-import { arc, blob, curve, oval, scallop } from '../../../ui/icons/draw.ts';
+import { arc, blob, box, curve, oval, scallop } from '../../../ui/icons/draw.ts';
 import type { Press } from './press.ts';
 
 export type Cut = 'short' | 'bob' | 'curls' | 'bun' | 'tails' | 'bald' | 'scarf' | 'hat';
@@ -73,7 +73,11 @@ export function head(
       behind.push(...piece(blob([[x, y - r * 1.3], [x + r * 1.26, y - r * 0.5], [x + r * 1.36, y + r * 0.7], [x + r * 1.1, y + r * 1.6], [x - r * 1.1, y + r * 1.6], [x - r * 1.36, y + r * 0.7], [x - r * 1.26, y - r * 0.5]]), hair, width));
       break;
     case 'hat':
-      top.push(...piece(`M${x - r * 1.1} ${y - r * 0.2}C${x - r * 1.1} ${y - r * 1.7} ${x + r * 1.1} ${y - r * 1.7} ${x + r * 1.1} ${y - r * 0.2}Z`, hair, width), ...piece(oval(x, y - r * 0.24, r * 1.16, r * 0.24), hair, width), ...piece(oval(x, y - r * 1.46, r * 0.32), '#fff3d9', width));
+      top.push(
+        ...piece(`M${x - r * 1.08} ${y - r * 0.5}C${x - r * 1.05} ${y - r * 1.8} ${x + r * 1.05} ${y - r * 1.8} ${x + r * 1.08} ${y - r * 0.5}Z`, hair, width),
+        ...piece(box(x - r * 1.18, y - r * 0.74, r * 2.36, r * 0.42, r * 0.2), hair, width),
+        ...piece(oval(x, y - r * 1.62, r * 0.3), '#fff3d9', width),
+      );
       break;
   }
   const small = r * 0.34;

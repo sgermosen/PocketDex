@@ -59,6 +59,8 @@ export function createLife(dice: () => number, garden: () => Garden) {
   let all: Somebody[] = [];
   let buddy: string | null = null;
   let watched: string | null = null;
+  /** Whoever we look at follows us with its eyes, until it has something else to look at for a moment. */
+  let looksAtUs = false;
   let calm = false;
   let time = 0;
   let next = 1.4;
@@ -295,7 +297,7 @@ export function createLife(dice: () => number, garden: () => Garden) {
       const there = Math.max(0, who.walks - time);
       plans = plans.filter(({ idea, at }) => idea.uid !== uid || (idea.do === 'walk' && at <= who.walks));
       if (who.asleep) wake(who);
-      plan(there + 0.05, who.uid, { do: 'look', at: 'us' });
+      looksAtUs = true;
       plan(there + 0.6, who.uid, { do: 'play', clip: 'wave' });
       sign = time + there + WATCHED_EVERY_S;
     },
@@ -317,7 +319,10 @@ export function createLife(dice: () => number, garden: () => Garden) {
       }
       const due = plans.filter(({ at }) => at <= time);
       if (due.length > 0) plans = plans.filter(({ at }) => at > time);
-      return due.sort((a, b) => a.at - b.at).map(({ idea }) => idea);
+      const ideas = due.sort((a, b) => a.at - b.at).map(({ idea }) => idea);
+      for (const idea of ideas) if (idea.uid === watched && idea.do === 'look') looksAtUs = idea.at === 'us';
+      if (looked && looksAtUs) ideas.push({ uid: looked.uid, do: 'look', at: 'us' });
+      return ideas;
     },
     get asleep(): string[] {
       return all.filter((who) => who.asleep).map(({ uid }) => uid);

@@ -29,7 +29,7 @@ import {
 import type { Arrival } from './arrival.ts';
 import { watchFor } from './arrival.ts';
 import type { Guest } from './pairing.ts';
-import { Leaf, Letters, Note, useRoomFor, wayToPhones } from './parts.tsx';
+import { Leaf, Letters, Note, useRoomFor, useTile, wayToPhones } from './parts.tsx';
 
 /** Without the live line somebody is noticed this late at most. */
 const LOOK_MS = 5_000;
@@ -50,7 +50,9 @@ export interface CodePageProps {
 export function CodePage({ guest, back }: CodePageProps) {
   const t = useText();
   const { now, again } = useCode(guest);
+  const { high } = useRoomFor();
   const name = guest === 'grownUp' ? null : t.nickname(guest.nickname);
+  const failed = now.at === 'problem';
   useAwake(now.at === 'code');
 
   if (now.at === 'here') return <Here who={now.who} back={back} />;
@@ -58,10 +60,12 @@ export function CodePage({ guest, back }: CodePageProps) {
     <Leaf
       title={t('pairing.title')}
       back={back}
+      icon={failed ? 'postman' : undefined}
+      top={!failed && !high}
       heading={name ? t('pairing.code.child', { name }) : t('pairing.code.grownUp')}
       testID="pairing-code"
     >
-      {now.at === 'problem' ? (
+      {failed ? (
         <>
           <Note icon="sign-info" text={problemText(t, now.error)} important />
           <Button label={t('common.button.tryAgain')} icon="sign-again" onPress={again} testID="pairing-again" />
@@ -71,7 +75,7 @@ export function CodePage({ guest, back }: CodePageProps) {
       ) : (
         <Shown {...(now.at === 'code' ? now : {})} />
       )}
-      {now.at === 'problem' ? null : <OnTheOtherPhone />}
+      {failed ? null : <OnTheOtherPhone />}
     </Leaf>
   );
 }
@@ -142,21 +146,22 @@ function useCode(guest: Guest): { now: Now; again(): void } {
   return { now, again: () => setNow({ at: 'making' }) };
 }
 
+/** The patch around the picture: air, and a sewn edge. */
+const AROUND = 2 * (SPACE.medium + 2.5);
 /** The picture is as large as it can be without pushing the letters off the screen. */
 function usePictureSize(): number {
   const { width, height, high } = useRoomFor();
-  // the patch around it: air, and a sewn edge
-  const around = 2 * (SPACE.medium + 2.5);
-  return Math.floor(Math.min(high ? 340 : 240, width - around, height * 0.36));
+  return Math.floor(Math.min(high ? 340 : 240, width - AROUND, height * 0.36));
 }
 
 /** Without a code: the place where it will be, so that nothing jumps when it comes. */
 function Shown({ code, expiresAt }: { code?: string; expiresAt?: number }) {
   const t = useText();
   const size = usePictureSize();
+  const tile = useTile();
   if (!code || expiresAt === undefined)
     return (
-      <View style={[styles.place, { minHeight: size + PATCH }]}>
+      <View style={[styles.place, { height: size + AROUND + tile.height + LINE + 2 * SPACE.medium }]}>
         <Loading />
       </View>
     );
@@ -170,7 +175,8 @@ function Shown({ code, expiresAt }: { code?: string; expiresAt?: number }) {
     </View>
   );
 }
-const PATCH = 2 * (SPACE.medium + 2.5);
+/** The time below the letters. */
+const LINE = 24;
 
 /** Nobody was too slow. The picture has gone to sleep, and one touch wakes up another one. */
 function Asleep({ onAgain }: { onAgain(): void }) {
@@ -178,7 +184,7 @@ function Asleep({ onAgain }: { onAgain(): void }) {
   const size = usePictureSize();
   return (
     <View style={styles.shown}>
-      <View style={[styles.asleep, { width: size + PATCH, minHeight: size + PATCH }]} testID="pairing-over">
+      <View style={[styles.asleep, { width: size + AROUND, minHeight: size + AROUND }]} testID="pairing-over">
         <Icon name="lantern-asleep" size={Math.round(size * 0.4)} />
         <Words kind="heading" align="center" accessibilityLiveRegion="polite">
           {t('pairing.code.over')}
@@ -247,7 +253,6 @@ function Here({ who, back }: { who: MemberInfo; back: (() => void) | null }) {
     <Leaf
       title={t('pairing.title')}
       back={back}
-      middle
       picture={
         <View ref={place} collapsable={false} style={styles.who}>
           <Animated.View style={jump}>

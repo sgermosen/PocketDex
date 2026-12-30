@@ -45,7 +45,6 @@ export const pairing = {
     notNow: 'Ahora no, jugar sin esto',
     both: 'Primero marca las dos casillas.',
     changed: 'Este texto cambió. Por favor, actualiza primero el juego.',
-    draft: 'Es un borrador. Todavía no lo leyó ningún abogado.',
   },
 
   code: {
@@ -54,7 +53,7 @@ export const pairing = {
     picture: 'El código como dibujo, para la cámara del otro teléfono',
     until: 'Sirve hasta: {time}',
     other: 'En el otro teléfono',
-    open: 'Abre el juego.',
+    open: 'Abre el juego y despierta el farol.',
     already: 'Toca “{button}”.',
     inside: '¿Alguien ya juega ahí? Entonces {family}, {grownUps}, “{join}”.',
     hold: 'Ponlo frente a este dibujo, o escribe las letras.',
@@ -75,7 +74,9 @@ export const pairing = {
 
     look: 'Ahora mira el otro teléfono',
     where: 'El código está allí en {family}, {grownUps}, {phones}.',
-    again: 'Todo lo de este teléfono sigue aquí. Un código nuevo lo trae de vuelta a la mesa.',
+    whereInShort: 'El código está en el otro teléfono, en {family}, {grownUps}, {phones}.',
+    again: 'Todo lo de este teléfono sigue aquí. Un código nuevo lo trae de vuelta: {family}, {grownUps}, {phones}.',
+    stays: 'Todo lo de este teléfono sigue aquí.',
     hint: 'Ponlo frente al dibujo con el código',
     different: 'Este dibujo es otro. Busca el que está en “{phones}”.',
     type: 'O escribe las letras',
@@ -87,8 +88,8 @@ export const pairing = {
       'Lo que se encontró aquí también viene. Solo si este menor ya juega en otro teléfono, aquí sigue esa partida y esta termina.',
     yes: 'Unirse a la mesa',
     other: 'Otro código',
-    wrong:
-      'Este código no sirve. Tiene más de diez minutos, o es uno para un adulto. Pide uno nuevo en el otro teléfono.',
+    wrong: 'Este código no sirve',
+    wrongText: 'Tiene más de diez minutos, o es uno para un adulto. Pide uno nuevo en el otro teléfono.',
 
     atTable: 'Este teléfono está en la mesa de {family}',
     atATable: 'Este teléfono ya está en una mesa',

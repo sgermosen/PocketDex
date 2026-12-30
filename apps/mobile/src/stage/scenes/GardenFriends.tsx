@@ -149,12 +149,8 @@ export function GardenFriends({ friends, buddy, pots, garden, time, watched }: P
   useEffect(() => life.watch(watched), [life, watched]);
   useEffect(() => {
     if (!opened) return;
-    // whoever we look at follows us with its eyes, until it has something else to look at for a moment
-    let looksAtUs = true;
     return loop.onFrame(({ dt }) => {
-      if (watched && looksAtUs) carryOut({ uid: watched, do: 'look', at: 'us' }, watched);
       for (const idea of life.step(dt)) {
-        if (idea.uid === watched && idea.do === 'look') looksAtUs = idea.at === 'us';
         if (idea.do === 'doze' || idea.do === 'wake') setAsleep(life.asleep);
         else if (idea.do === 'trick') {
           const friend = known.current.guests.find((guest) => guest.friend.uid === idea.uid)?.friend;

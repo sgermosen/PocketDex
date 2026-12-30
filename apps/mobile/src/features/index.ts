@@ -23,6 +23,7 @@ import { screens as outing } from './outing/index.ts';
 import { screens as pairing } from './pairing/index.ts';
 import { screens as parents } from './parents/index.ts';
 import { screens as photo } from './photo/index.ts';
+import { screens as placeGlobe } from './place-globe/index.ts';
 import { screens as quests } from './quests/index.ts';
 import { screens as safety } from './safety/index.ts';
 import { screens as saga } from './saga/index.ts';
@@ -48,6 +49,7 @@ const FEATURES: readonly ScreenTable[] = [
   pairing,
   parents,
   photo,
+  placeGlobe,
   quests,
   safety,
   saga,

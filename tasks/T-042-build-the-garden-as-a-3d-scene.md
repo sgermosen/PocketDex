@@ -114,8 +114,8 @@ Decisions, each with its reason:
   that it is on its way
 - *The empty pot waits unseen under the flower*: when the friend climbed out there was no pot for a moment, until its file was loaded, and the friend stood in the air
 - *A focus looks for the free side* (`freeView`): up to 48 degrees around the friend, or a little more from above. It tries 27 views with the real projection of the camera and takes the cheapest (`COST`): hidden parts of the friend cost most,
-  then others who fill the picture in front of it (a flower pot filled the corner of one picture, somebody's hat that of another), then every degree beside the straight view. About half of all views stay straight
-- *The camera stands in nobody and in front of the fence* (`ROOM`, `FENCE`): with more sides to choose from it once stood in the middle of a flower, and once a picket and the end of the lawn came into the picture
+  then others who fill the picture in front of it (a flower pot filled the corner of one picture, somebody's hat that of another), then every degree beside the straight view. Four of five views stay straight: short flights, and the home is always in the background
+- *The camera stands in nobody and stays between the arms of the fence* (`ROOM`, `ASIDE_M`): with more sides to choose from it once stood in the middle of a flower, and once a picket and the end of the lawn came into the picture
 - *Whoever we look at follows us with its eyes* (`rig.stand`): the camera flies around it, and with the place where the camera was at the beginning the friend looked past us. It also turns to us when a finger turns the picture. All who wave look there, too
 - *Walkers take one bend around others, and never cross the way of another walker*. With straight lines two friends walked through each other every few minutes
 - *Butterflies*: also a garden with one single friend has something that moves

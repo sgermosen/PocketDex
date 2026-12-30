@@ -24,8 +24,8 @@ import { Edge, SnowGlobe, useGlass } from './Around.tsx';
 import type { Walk } from './follow.ts';
 import { createFollower } from './follow.ts';
 import { Home, Props, Well } from './Landmarks.tsx';
-import { Miniature } from './Miniature.tsx';
 import { mapWork, useMap } from './MapLayer.tsx';
+import { Miniature } from './Miniature.tsx';
 import { useRising } from './rising.ts';
 import { Trail } from './Trail.tsx';
 import { useGlobeView } from './use-globe-view.ts';
@@ -57,7 +57,9 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
   const world = useWorldNode();
   const realm = useGame((state) => state.player?.realm) ?? '';
   const theme = themeOf(realm || undefined);
-  const toys = useGame((state) => state.content.realms.find(({ id }) => id === state.player?.realm) ?? state.content.realms[0]);
+  const toys = useGame(
+    (state) => state.content.realms.find(({ id }) => id === state.player?.realm) ?? state.content.realms[0],
+  );
   const profile = useGame((state) => state.player?.profile);
   const equipped = useGame((state) => state.player?.wardrobe?.equipped);
   const buddyId = useGame((state) => state.player?.buddy);

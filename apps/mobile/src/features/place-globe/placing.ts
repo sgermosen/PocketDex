@@ -1,6 +1,6 @@
 /** Where the globe comes to stand, in numbers. The one file that knows how points on the screen and metres in the streets belong together. */
 import type { LatLng, Vec2 } from '@game/core';
-import { atlasPacks, BALANCE, unproject } from '@game/core';
+import { atlasPacks, BALANCE, project, unproject } from '@game/core';
 
 /** The glass takes this share of the shorter side of the map, whatever size the globe has: the streets get smaller, not the glass larger. */
 export const GLASS_SHARE = 0.72;
@@ -112,3 +112,19 @@ export const minutesToEdge = (radiusM: number): number => Math.round(radiusM / B
 
 /** Where the globe ends for somebody whose rules end earlier than the glass. null = for this player it is all of it. */
 export const ownEdge = (radiusM: number, allowedM: number): number | null => (allowedM < radiusM ? allowedM : null);
+
+/** Closer than a metre it is the same middle: so far apart are two numbers after a way there and back. */
+export function isSameGlobe(globe: PlacedSize, other: PlacedSize): boolean {
+  const { x, y } = project(globe.center, other.center);
+  return globe.radiusM === other.radiusM && Math.hypot(x, y) < 1;
+}
+interface PlacedSize {
+  center: LatLng;
+  radiusM: number;
+}
+
+/** From here on the flat ground around `ground` and the round Earth would not fit together any more. */
+export function isFarAway(ground: LatLng, center: LatLng): boolean {
+  const { x, y } = project(ground, center);
+  return Math.hypot(x, y) > 20_000;
+}

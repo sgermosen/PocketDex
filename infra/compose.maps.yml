@@ -6,8 +6,24 @@
 name: mirabrilla-maps
 
 services:
+  # Your own copy of a piece of OpenStreetMap. The first start takes hours.
   maps:
-    extends: { file: compose.base.yml, service: maps }
+    image: wiktorn/overpass-api:v0.7.62.11@sha256:aa5f8e2a62ab89fc866ae0b6911166757551a5d2c9d072faa235a71781fd2ec9
+    restart: unless-stopped
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "5" } }
+    environment:
+      OVERPASS_MODE: init
+      OVERPASS_META: "no"
+      OVERPASS_PLANET_URL: ${MAPS_EXTRACT_URL:-}
+      OVERPASS_DIFF_URL: ${MAPS_UPDATES_URL:-}
+      # Geofabrik delivers .pbf, Overpass reads .bz2
+      OVERPASS_PLANET_PREPROCESS: mv /db/planet.osm.bz2 /db/planet.osm.pbf && osmium cat -o /db/planet.osm.bz2 /db/planet.osm.pbf && rm /db/planet.osm.pbf
+      OVERPASS_USE_AREAS: "false"
+      OVERPASS_UPDATE_SLEEP: "86400"
+      OVERPASS_STOP_AFTER_INIT: "false"
+      # both game servers may ask the same question at the same time
+      OVERPASS_ALLOW_DUPLICATE_QUERIES: "yes"
+    volumes: [maps-data:/db]
 
   # `game maps` in the image of the server, so that the squares are the same as the server's own.
   squares:

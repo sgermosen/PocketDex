@@ -75,19 +75,18 @@ Without them the store pages must not open (gaps G3, G20 and G21 in `docs/COMPLI
 
 ## Where it stands
 **Being attacked since 30 December 03:15 by 2026-12-29-a (somebody else than the builder).** Repaired so far, each with a test: a letter named the day in London, not the day where the family lives; an address that nobody
-has confirmed could get 97 letters a day; two parents who leave together were told the opposite of what happens; the letter to a known address named a button that does not exist. Decisions about these below, marked *(attack)*.
-Next step: the tests of `accounts/ jobs config mail` on both databases, then all tests of the server once.
+has confirmed could get 97 letters a day; two parents who leave together were told the opposite of what happens; the letter to a known address named a button that does not exist; a letter that could not be counted was
+missing without a word. Decisions about these below, marked *(attack)*. Tried for real: three storms and fifty times the case of GitHub on a real PostgreSQL, nobody with a confirmed address was lost.
+Next step: break one line after the other in a copy and see whether a test notices it; then the verify command on both databases, all tests of the server once, and `npm run tasks -- done T-078`.
 
 **Works:** all six steps, with tests. Tried by hand: `setup.sh`, `stack.sh` and `pages.mjs` in a copy with the real parser of
 `docker compose`; `main.ts` in production mode without the four settings (names each one and stops); `backup.sh run`, `restore`, `forget` with real psql and age; 24 rounds in which 16 families confirm,
 log in, leave, play and export in the very second in which three jobs erase them (PostgreSQL): nobody who was told "confirmed" was gone, no error 500. Then each of 27 requests of the app while the deletion
-of its family is written, but not yet committed: one is left that answers 500, see *Missing*.
+of its family is written, but not yet committed: one was left that answered 500, see *Missing*.
 **Checked on 30 December:** all tests of the server in memory (850, one red: a measurement of time in `test/lib.test.ts`, repaired since) and on a real PostgreSQL (851, two red: `live-line/tables.test.ts` of
 T-083), the other projects (3,516), `e2e/family-phones`, looks, content and backlog; the races of this task six times in a row on PostgreSQL. `npm run check` is red only in files of others: types in
 `apps/mobile/test/ui/legal.test.ts` (T-069) and `e2e/outside.spec.ts` (T-066), format in `SpeciesScreen.tsx` (T-040). So the last box is still open.
-**Missing:** one line in a file of T-082: `pairCode` in `families.ts` does not lock the family first, as
-`invite` does, so in that second the code for the phone of a child ends with an error 500 (tried out: `await this.lock(t, session.familyId);` as its first line cures it). Next step: read `eraseOne` in
-`farewell.ts` and try to lose a confirmed family.
+**Missing:** nothing of this task. `pairCode` in `families.ts` locks the family first now (T-082), so the code for the phone of a child no longer ends with an error 500 in that second.
 
 Decisions, each with its reason:
 

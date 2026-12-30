@@ -1,7 +1,7 @@
 /** The address under which the 3D engine may load a model: see unpack.ts. */
 import { useEffect, useRef, useState } from 'react';
 import type { AssetSource } from '../../contracts/services.ts';
-import { copyOut } from './copy-out.ts';
+import { copyOut } from './copy-out';
 import { createUnpacker } from './unpack.ts';
 
 const unpacker = createUnpacker(copyOut);

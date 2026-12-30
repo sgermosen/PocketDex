@@ -70,7 +70,10 @@ export function wayBetween(from: number, to: number, glass: number): Way {
     seconds,
     distance(at) {
       const t = clamp(at, 0, seconds);
-      const i = Math.max(1, times.findIndex((time) => time >= t));
+      const i = Math.max(
+        1,
+        times.findIndex((time) => time >= t),
+      );
       const long = times[i]! - times[i - 1]!;
       const s = (t - times[i - 1]!) / long;
       const [a, b, p, q] = [places[i - 1]!, places[i]!, slopes[i - 1]! * long, slopes[i]! * long];

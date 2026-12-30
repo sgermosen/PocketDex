@@ -66,6 +66,8 @@ jobs:
           docker compose -f infra/compose.test.yml down
       - name: Staging, backup, restore
         run: sh infra/test.sh
+      - name: Maps of a whole country
+        run: sh infra/test-maps.sh
       - name: Known weaknesses
         # the npm packages are inside the bundle, where a scan of the image cannot see them
         run: |

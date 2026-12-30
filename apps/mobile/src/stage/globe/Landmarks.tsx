@@ -5,6 +5,7 @@ import { ViroNode, ViroQuad } from '@reactvision/react-viro';
 import type { RefObject } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Made } from '../actors/Model.tsx';
+import { cameraNow } from '../camera/now.ts';
 import { modeller, SOLID } from '../clay/kit.ts';
 import { addLantern, wick } from '../clay/lantern.ts';
 import { GATE, HOME_LANTERN, homeLantern, lampSpot, lanternGate, paperLantern, wishingWell } from '../clay/outside.ts';
@@ -56,6 +57,9 @@ const GOLD: Layer = {
   ],
   shine: true,
 };
+
+/** Whoever holds the whole globe touches its glass, and not what lies deep below it. */
+const useTargetInTheStreets: typeof useTarget = (read) => useTarget(() => (cameraNow.scale < 1 ? null : read()));
 
 /** A tap makes it bounce. */
 function useBounce(): { node: RefObject<ViroNode | null>; bounce(): void } {
@@ -129,7 +133,12 @@ export function Well({
   const near = useNear(walker, x, z);
   const { node, bounce } = useBounce();
   const sprites = useSprites(['spark']);
-  useTarget(() => ({ at: [x, y + WELL_M * 0.45, z], radius: WELL_M * 0.6, tap: { on: 'well', key }, onTap: bounce }));
+  useTargetInTheStreets(() => ({
+    at: [x, y + WELL_M * 0.45, z],
+    radius: WELL_M * 0.6,
+    tap: { on: 'well', key },
+    onTap: bounce,
+  }));
   return (
     <ViroNode position={[x, y, z]}>
       <ViroNode ref={node}>
@@ -203,8 +212,13 @@ export function Home({
   const found = useModel('home-lantern');
   const gateFound = useModel('lantern-gate');
   const sprites = useSprites(['glow']);
-  useTarget(() => ({ at: [home.x, y + 2.2, -home.y], radius: 2.4, tap: { on: 'home' }, onTap: lantern.bounce }));
-  useTarget(() => ({
+  useTargetInTheStreets(() => ({
+    at: [home.x, y + 2.2, -home.y],
+    radius: 2.4,
+    tap: { on: 'home' },
+    onTap: lantern.bounce,
+  }));
+  useTargetInTheStreets(() => ({
     at: [gate.pos.x, gateY + 2.2, -gate.pos.y],
     radius: 2.4,
     tap: { on: 'gate' },

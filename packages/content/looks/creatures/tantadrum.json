@@ -90,19 +90,19 @@
     },
     {
       "id": "string", "bone": "head", "shape": "tube",
-      "path": [[0.055, 1.498, 0.395], [0.149, 1.467, 0.412], [0.26, 1.427, 0.412], [0.361, 1.368, 0.412]], "r": 0.015,
+      "path": [[0.055, 1.498, 0.395], [0.159, 1.464, 0.412], [0.279, 1.418, 0.412], [0.379, 1.355, 0.412]], "r": 0.015,
       "c": "a-10", "mat": "cloth", "nu": 6, "nv": 10
     },
     {
-      "id": "heart", "at": [0.361, 1.368, 0.412], "move": ["dangle", 12, 0.8],
+      "id": "heart", "at": [0.379, 1.355, 0.412], "move": ["dangle", 9, 0.8],
       "parts": [
         {
-          "shape": "tube", "path": [[0, 0, 0], [0.04, -0.06, 0.012], [0.075, -0.13, 0.008]], "r": 0.015, "c": "a-10",
+          "shape": "tube", "path": [[0, 0, 0], [0.04, -0.045, 0.012], [0.075, -0.09, 0.008]], "r": 0.015, "c": "a-10",
           "mat": "cloth", "nu": 6, "nv": 5
         },
         {
           "shape": "slab", "out": "heart", "size": [0.23, 0.22], "depth": 0.08, "bevel": 0.035, "puff": 0.015,
-          "at": [0.1, -0.215, 0.018], "rot": [0, 0, -10], "c": "a", "mat": "gloss", "nu": 22
+          "at": [0.1, -0.17, 0.018], "rot": [0, 0, -10], "c": "a", "mat": "gloss", "nu": 22
         }
       ]
     },
@@ -146,9 +146,9 @@
     }
   ],
   "face": {
-    "y": 0.99, "gap": 0.47, "eye": { "kind": "round", "size": 0.28, "glow": "#e8862a", "ink": "#3a1f1c" },
-    "mouth": "bucktooth", "happy": "bucktooth", "sad": "wobble", "mouthY": -0.29, "mouthSize": 0.44,
-    "blush": "#ff9d8f", "blushX": 0.4, "blushY": -0.2
+    "y": 1.02, "gap": 0.47, "eye": { "kind": "round", "size": 0.28, "glow": "#e8862a", "ink": "#3a1f1c" },
+    "mouth": "bucktooth", "happy": "bucktooth", "sad": "wobble", "mouthY": -0.32, "mouthSize": 0.44,
+    "blush": "#ff9d8f", "blushX": 0.4, "blushY": -0.23
   },
   "pose": { "head": [-5, 0, -4] },
   "life": { "speed": 1.2 },

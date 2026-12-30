@@ -92,4 +92,4 @@ library is off; no cloud backup, no open connections, not debuggable; the app st
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started.
+Just started (04:20 UTC, 30 December): everything was read, no code yet. **Next step:** look at what `expo prebuild` and the release bundle really contain on this machine, then step 1 (`tools/native-privacy.mjs`, Android).

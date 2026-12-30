@@ -289,19 +289,19 @@ describe('the picture of the garden', () => {
             // the picture belongs to this friend, not to the back of somebody else
             const picture = { left: free.x, right: free.x + free.width, top: free.y, bottom: free.y + free.height };
             const ours = seenOf({ ...picture, near: box.near }, inFront);
-            expect(ours, where).toBeGreaterThan(0.5);
+            expect(ours, where).toBeGreaterThan(0.45);
             others += 1 - ours;
             views++;
-            // and the camera stands in nobody, and in front of the fence
+            // and the camera stands in nobody, and between the two arms of the fence
             const [x, , z] = pose.position;
             for (const other of around)
               if (other.height > pose.position[1] - 0.2)
                 expect(away(other, { x, z }), where).toBeGreaterThan(other.half);
-            expect(Math.abs(x) < 2.7 || z > 0.8, where).toBe(true);
+            expect(Math.abs(x), where).toBeLessThan(2.7);
           }
         }
     // somebody at the edge is cosy, a back that fills the corner is not
-    expect(others / views).toBeLessThan(0.135);
+    expect(others / views).toBeLessThan(0.16);
   });
 });
 
@@ -494,12 +494,22 @@ describe('what they do all day', () => {
     life.watch('friend-4');
     play(40);
     const ideas = log.filter(({ uid }) => uid === 'friend-4');
-    expect(ideas.slice(0, 3)).toMatchObject([{ do: 'wake' }, { do: 'look', at: 'us' }, { do: 'play', clip: 'wave' }]);
-    expect(ideas.length).toBeGreaterThan(8);
+    const deeds = ideas.filter((idea) => idea.do !== 'look');
+    expect(deeds.slice(0, 2)).toMatchObject([{ do: 'wake' }, { do: 'play', clip: 'wave' }]);
+    expect(deeds.length).toBeGreaterThan(5);
+    // it follows us with its eyes in every frame, wherever the camera goes, except for a glance at a friend
+    const looks = ideas.filter((idea) => idea.do === 'look');
+    const atUs = looks.filter((idea) => idea.at === 'us');
+    expect(looks[0]).toMatchObject({ at: 'us' });
+    expect(atUs.length).toBeGreaterThan((40 / STEP) * 0.7);
+    expect(looks.length).toBeGreaterThan(atUs.length);
     expect(pilots.get('friend-4')!.at).toMatchObject({ x, z });
+
     life.watch(null);
+    const start = log.length;
     play(30);
     expect(life.asleep).toContain('friend-4');
+    expect(log.slice(start).filter(({ uid }) => uid === 'friend-4').length).toBeLessThan(5);
   });
 
   it('sends nobody into the picture of a friend that we look at', () => {

@@ -63,5 +63,13 @@ enough for everybody, one touch is enough for the own phone, and a map that some
 - [ ] A second agent has read what leaves the phone in this change
 - [ ] `npm run check` is green, pictures of the sheet in both languages were looked at
 
+## Seen from outside
+**Seen from outside** (2026-12-29-a, T-117). These things have changed today, in files that you name as well. All of it is pushed, and I do not touch these code files any more:
+- `services/atlas.ts`, `load`: a square that nobody has made answers **404 `notFound`** at once, without `retryAfter`. For `regions.renew` it is a failure like every other one: the old pack stays.
+- `services/net/client.ts`: a `retryAfter` above 60 seconds ends a call at once (`LONGEST_WAIT_S`). `renew` should go through the same loop.
+- `state/device.ts`: `show(globe, packs)` instead of `maps.emit(globe, packs)`. It remembers what can be seen, so that a slow network never puts the meadow over streets.
+- **Production reads files from now on** (`ATLAS_PROVIDER=files`): the squares of a country are made beforehand with `game maps`, and a corrected map comes with the next run, every half year. So your command is the only quick way. In `infra/README.md`, "A wrong or dangerous place on the map", I change only how the corrected map gets to the server. The beginning of the section is yours.
+- An empty square (the open sea, or a region that the map service did not know) counts as fresh for one day at the server, so with your step 5 a family gets its streets a day later without doing anything. Please keep asking for empty squares, too.
+
 ## Where it stands
 Just started.

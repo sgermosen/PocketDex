@@ -30,7 +30,10 @@ const RINGS = [
 export function littleLand(world: Miniature, theme: Colours, key: string): Modeller {
   const { home, pieces, pond, hills, paths, ground } = world;
   const kit = modeller();
-  const feet = [{ ...home, room: home.room * 1.05 }, ...pieces.filter(({ role }) => role !== 'boat' && role !== 'roof')];
+  const feet = [
+    { ...home, room: home.room * 1.05 },
+    ...pieces.filter(({ role }) => role !== 'boat' && role !== 'roof'),
+  ];
   /** A soft shadow under everything that stands here, and along the paths. */
   const shaded = (c: V3, x: number, z: number): V3 => {
     let light = 1;
@@ -53,7 +56,10 @@ export function littleLand(world: Miniature, theme: Colours, key: string): Model
       color: ([x, , z], [, up]) => {
         let c = shaded(between(low, high, 0.35 + 0.5 * smooth(0.2, 0.8, patch(x, z))), x, z);
         for (const hill of hills)
-          c = times(c, 1 - 0.3 * (1 - smooth(hill.radius * 0.96, hill.radius * 1.16, Math.hypot(x - hill.x, z - hill.z))));
+          c = times(
+            c,
+            1 - 0.3 * (1 - smooth(hill.radius * 0.96, hill.radius * 1.16, Math.hypot(x - hill.x, z - hill.z))),
+          );
         return times(c, 0.72 + 0.28 * smooth(0.55, 0.98, up));
       },
     },
@@ -65,10 +71,13 @@ export function littleLand(world: Miniature, theme: Colours, key: string): Model
     const tone = i % 2 ? blend(theme.groundAlt, theme.accent, 0.1) : blend(theme.ground, '#ffffff', 0.2);
     const edge = [0, 0.012, 0.03, 0.05, 0.07].map((d) => radius - d);
     kit.lathe(
-      [[radius, -0.08], ...[...edge, ...[0.7, 0.45, 0.2, 0].map((t) => (radius - 0.07) * t)].map((r): [number, number] => {
-        const inside = Math.min(1, (radius - r) / 0.07);
-        return [r, top * Math.sqrt(1 - (1 - inside) ** 2)];
-      })],
+      [
+        [radius, -0.08],
+        ...[...edge, ...[0.7, 0.45, 0.2, 0].map((t) => (radius - 0.07) * t)].map((r): [number, number] => {
+          const inside = Math.min(1, (radius - r) / 0.07);
+          return [r, top * Math.sqrt(1 - (1 - inside) ** 2)];
+        }),
+      ],
       {
         at: [a, 0, b],
         finish: 'cloth',
@@ -119,7 +128,14 @@ export function littleLand(world: Miniature, theme: Colours, key: string): Model
 
 /** A flat roll of clay with a stone at every step along its edges. */
 const FLAT = 0.2;
-function pathOf(kit: Modeller, line: V3[], wide: number, { ground, pond }: Miniature, theme: Colours, dice: () => number): void {
+function pathOf(
+  kit: Modeller,
+  line: V3[],
+  wide: number,
+  { ground, pond }: Miniature,
+  theme: Colours,
+  dice: () => number,
+): void {
   kit.tube(
     line.map(([x, y, z]): V3 => [x, (y + 0.002) / FLAT, z]),
     (t) => (wide / 2) * mix(0.86, 1.1, t),
@@ -179,7 +195,9 @@ function tufts(kit: Modeller, world: Miniature, theme: Colours, dice: () => numb
   const taken: Array<[x: number, z: number, room: number]> = [
     [home.at[0], home.at[2], home.room],
     [pond.x, pond.z, pond.radius * 1.25],
-    ...pieces.filter(({ role }) => role !== 'boat').map((one): [number, number, number] => [one.at[0], one.at[2], one.room * 0.8]),
+    ...pieces
+      .filter(({ role }) => role !== 'boat')
+      .map((one): [number, number, number] => [one.at[0], one.at[2], one.room * 0.8]),
     ...paths.flatMap(({ wide, line }) => line.map(([x, , z]): [number, number, number] => [x, z, wide * 0.72])),
   ];
   const bush = [blend(theme.ground, '#ffffff', 0.5), blend(theme.accent, '#ffffff', 0.45)];
@@ -207,7 +225,12 @@ function tufts(kit: Modeller, world: Miniature, theme: Colours, dice: () => numb
         const [fx, fz] = [x + Math.sin(a) * wide * 0.7, z + Math.cos(a) * wide * 0.7];
         kit.ball(
           [0.0115, 0.009, 0.0115],
-          { at: [fx, ground(fx, fz) + 0.007, fz], color: petals[(made + i) % petals.length]!, finish: 'gloss', shade: 0 },
+          {
+            at: [fx, ground(fx, fz) + 0.007, fz],
+            color: petals[(made + i) % petals.length]!,
+            finish: 'gloss',
+            shade: 0,
+          },
           4,
         );
       }
@@ -240,7 +263,12 @@ export function littleHouse(theme: Colours): Modeller {
   kit.box([HALF * 2, WALL, DEEP * 2], 0.05, wall, 2);
   // the wall under the roof is the upper half of a box that stands on its corner
   const side = HALF * Math.SQRT2;
-  kit.box([side, side, DEEP * 2 - 0.004], 0.03, { ...wall, at: [side / Math.SQRT2 / 2, WALL - side / Math.SQRT2 / 2, 0], turn: [0, 0, 45] }, 1);
+  kit.box(
+    [side, side, DEEP * 2 - 0.004],
+    0.03,
+    { ...wall, at: [side / Math.SQRT2 / 2, WALL - side / Math.SQRT2 / 2, 0], turn: [0, 0, 45] },
+    1,
+  );
 
   // a roof of thick soft rolls
   const rolls = 6;
@@ -311,7 +339,12 @@ function windowAt(kit: Modeller, at: V3, turn: number, wide: number, tall: numbe
     at[2] - Math.sin(a) * aside + Math.cos(a) * out,
   ];
   const level: V3 = [0, turn, 0];
-  kit.box([wide + 0.05, tall + 0.05, 0.03], 0.012, { at: put(0, -0.025, 0.004), turn: level, color: CREAM, shade: 0 }, 1);
+  kit.box(
+    [wide + 0.05, tall + 0.05, 0.03],
+    0.012,
+    { at: put(0, -0.025, 0.004), turn: level, color: CREAM, shade: 0 },
+    1,
+  );
   kit.box([wide, tall, 0.03], 0.01, { at: put(0, 0, 0.012), turn: level, color: LIGHT, finish: 'glow' }, 1);
   const bar: Placed = { color: WOOD, shade: 0 };
   kit.tube([put(0, 0, 0.03), put(0, tall, 0.03)], 0.011, bar, 4);
