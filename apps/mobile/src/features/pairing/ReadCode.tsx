@@ -111,6 +111,9 @@ export function ReadCode({
             />
             {atEdge ? children : null}
           </>
+        ) : isNew ? (
+          // the last letter has led on already. Whoever comes back finds the whole code here, and goes on with one touch
+          <Button label={t('common.button.next')} icon="sign-next" size="big" wide onPress={finish} testID="next" />
         ) : undefined
       }
       state={only ?? 'both'}
