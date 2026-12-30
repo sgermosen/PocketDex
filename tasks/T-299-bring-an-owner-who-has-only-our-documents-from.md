@@ -22,7 +22,7 @@ something was ready although it was not. An owner who stumbles here loses days, 
 - `docs/DEPLOYMENT.md` from the first line to the last, as if you knew nothing. `infra/README.md`. T-160, T-119 (step 4), T-118, T-116
 
 ## Steps
-**A. In files that are free: being repaired now, together with what three small models stumbled over**
+**A. Repaired on 30 December, see *Where it stands***
 1. `infra/setup.sh production` says "nothing, you can start it" while letters would come from `hello@example.com`, no alarm is set (`CHECK_PING_URL`), everybody can open the sign-in page of the console (`ADMIN_NETWORKS`) and the image is not the one that GitHub has published (`SERVER_IMAGE`). It has to name all four.
 2. `infra/deploy.sh` looks for the image on the machine first and never asks the registry again: an image that was built there by accident, without models, stays for ever. Always fetch a name with a slash, use the local copy only when that fails, and say so.
 3. `tools/release/play-upload.mjs` sends `completed`. Developers report that Google refuses this until the app has been published for the first time ("Only releases with status draft may be created on draft app"). When this answer comes: send the same release once more as `draft` and say where a person presses the button.
@@ -56,4 +56,10 @@ something was ready although it was not. An owner who stumbles here loses days, 
 - [ ] Every sentence about a store or GitHub in 3, 10, 14 and 16 has its source beside it, or says that nobody has tried it
 
 ## Where it stands
-Since 13:40 UTC on 30 December part A is in work. Part B begins when T-099, T-106, T-112 and T-298 have let go of their files.
+Part A is done since 30 December, 13:55 UTC. `tools/test/first-start.test.ts` plays `setup.sh production` and `deploy.sh` with stand-ins for Docker, `play-upload.test.ts` a Google that takes only drafts, `promises.test.ts` counts the products in the notes for the testers.
+In `eas.json` the number is a sentence now: whoever forgets to replace it is stopped by `app.config.ts` before the build. Part B, 20 loses the place of `GOOGLE_CERT_SHA256` in `production.env.example`; the same words still stand in `.env.example`.
+
+Part B begins when T-099, T-106, T-112 and T-298 have let go of their files. Sources that are already found:
+- 3: no page of Google, only [developers](https://github.com/googlesamples/android-play-publisher-api/issues/47)
+- 10: no page of Apple says which role is enough. Developers: [App Manager is refused, Admin works](https://kobersky.eu/post/ios-ci-cloud-signing-admin-key), [the question at Apple](https://developer.apple.com/forums/thread/698117)
+- 14: a yes counts for one job, and every job with the environment asks again: [discussion at GitHub](https://github.com/orgs/community/discussions/174381). [GitHub's own page](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) speaks of "the job" only

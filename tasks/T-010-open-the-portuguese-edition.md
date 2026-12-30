@@ -2,27 +2,31 @@
 id: T-010
 title: Open the Portuguese edition
 phase: 5
-tier: haiku
-size: S
+tier: sonnet
+size: M
 area: translation
 status: open
 needs: []
-files: [packages/content/src/pt/index.ts (new), packages/content/src/pt/shared.ts (new), packages/content/src/languages.ts, packages/content/src/es/shared.ts, packages/content/src/words.ts, packages/content/src/validate.ts, packages/content/test/support/sentences.ts]
-verify: npm run typecheck && npx vitest run --project content words && npx tsx tools/content-check.ts --language=pt
+files: [docs/guides/TRANSLATE.md, packages/content/src/pt/index.ts (new), packages/content/src/pt/shared.ts (new), packages/content/src/languages.ts, packages/content/src/words.ts, packages/content/src/validate.ts, packages/content/test/support/sentences.ts]
+verify: npm run typecheck -- content && npx vitest run --project content words && npx tsx tools/content-check.ts --language=pt --only=shared
 ---
 
 ## Goal
-Brazil is one of the largest markets for family games. This task creates the frame that the eight globe tasks fill.
+Brazil is one of the largest markets for family games. This task decides the words of the Portuguese edition and creates the frame that the eight globe tasks fill. Nobody sees it yet: the app offers a language only when it is in `LANGUAGES`, and that comes last.
 
 ## Steps
 1. Read `docs/guides/TRANSLATE.md` and `packages/content/src/translate.ts`.
-2. Copy `packages/content/src/es/index.ts` and `es/shared.ts` to `pt/`. Leave the maps `globes` and `festivals` empty for now.
-3. Translate `shared.ts` (items, looks, offers, quests, seed pools) from the English source in `items.ts`, `cosmetics.ts`, `offers.ts`, `quests.ts`.
-4. Add `pt` to `translations` in `packages/content/src/languages.ts` and to `ROOM` in `validate.ts` how much longer than English a text may be. The words that we never write in Portuguese come into `FORBIDDEN_WORDS` in `packages/content/src/words.ts`, for all four reasons,
-   and for each of them a bad and a good sentence into `packages/content/test/support/sentences.ts`. A test is red as long as a language has no list.
-5. **Four places outside of the two packages** that need the language too: `apps/mobile/src/services/grown-up/number-words.ts` (a test tells), `apps/mobile/plugins/texts/pt.json` (the questions of the phone), the letters and link pages of the server (`apps/server/src/services/letters.ts`, `routes/link-texts.ts`, `mail/texts.ts`), `WORDS` in `infra/pages.mjs`. `docs/guides/TRANSLATE.md` lists them (T-164). Letters may stay English at first, the other three may not.
-6. Add the language to `LANGUAGES` in `packages/i18n/src/locale.ts` and translate `packages/i18n/src/en/common.ts` into `pt/common.ts`.
+2. **Decide the words first**, in a table *Words that are fixed in Portuguese* in `docs/guides/TRANSLATE.md`: the same rows as the Spanish one, the twelve elements, the eight moods, the three rings. Small models copy these words 320 times. Write behind each doubtful one why.
+   On 30 December 2026 a small model chose without a table: its lantern was a "farol", which is a lighthouse, a headlight or a traffic light in Brazil, and its soft spot was a weak girl.
+3. Copy `packages/content/src/es/index.ts` and `es/shared.ts` to `pt/`. Leave the maps `globes` and `festivals` empty for now.
+4. Translate `shared.ts` (items, looks, offers, quests, seed pools) from the English source in `items.ts`, `cosmetics.ts`, `offers.ts`, `quests.ts`. Every word of the table exactly.
+5. Add `pt` to `translations` in `packages/content/src/languages.ts` and to `ROOM` in `validate.ts` how much longer than English a text may be.
+6. The words that we never write in Portuguese come into `FORBIDDEN_WORDS` and `HEARD_IN_NAMES` in `packages/content/src/words.ts`, for every reason in `WHY_NOT`, as step 4 of the guide says. The test is red until `EVERY_KIND` has a Portuguese sentence for each kind and the list refuses it.
+   That same list let these through: "Apresse-se!", "Restam só 3 horas!", "Seu Brumigo está com saudades de você.", "Volte todos os dias para ganhar um presente." And it refused "Uma planta que cresce depressa", which is innocent.
+
+## Not in this task
+The twelve festivals, the interface, the letters, the legal texts, the other places of step 8 in the guide, and at the very end `LANGUAGES`. Before that a native speaker reads the table and both lists of words.
 
 ## Done when
-- [ ] The checker lists only missing globes and festivals
-- [ ] The language can be chosen in the settings screen
+- [ ] `--language=pt` lists only missing globes and festivals, `--only=shared` nothing
+- [ ] The table has every row of the Spanish one, and `shared.ts` uses exactly its words
