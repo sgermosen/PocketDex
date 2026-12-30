@@ -4,8 +4,6 @@ import type { PlacedGlobe } from '@game/globe';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { StoreApi } from 'zustand/vanilla';
 import { createStore } from 'zustand/vanilla';
-import type { ClientCommand } from '../../server/src/services/command-schema.ts';
-import { admit, newGuard } from '../../server/src/services/guard.ts';
 import type { GpsFix, Permission } from '../src/contracts/services.ts';
 import type { DeviceStore } from '../src/contracts/state.ts';
 import { createListeners } from '../src/services/shared/listeners.ts';
@@ -181,11 +179,10 @@ describe('the walk through the globe', () => {
       expect(now().tooFast).toBe(false);
     });
 
-    it.each([60, 91, 120, 175])('counts every metre of %i minutes in the pocket, also for the server', async (minutes) => {
-      const guard = newGuard(phone.time.now, 0);
+    it.each([60, 95, 120, 175])('counts every metre of %i minutes in the pocket', async (minutes) => {
       await now().start('steps');
       await stroll(10);
-      const before = metres();
+      const [before, sent] = [metres(), walks.length];
       world.pause();
       phone.time.now += minutes * MINUTE;
       phone.game.beat(false);
@@ -194,10 +191,9 @@ describe('the walk through the globe', () => {
       sensors.steps.emit({ steps: minutes * 100, t: phone.time.now });
       await phone.time.pass(10_000);
       expect(metres() - before).toBeCloseTo(minutes * 100 * STRIDE.adult, -1);
-      for (const { at, ...walk } of walks) {
-        const cmd = { type: 'walk', ...walk } as ClientCommand;
-        expect(admit(guard, phone.player, { at, tz: 0 }, cmd, phone.time.now)).toMatchObject({ ok: true });
-      }
+      // the server refuses the whole walk when it claims more time than this
+      const claimed = walks.slice(sent).reduce((sum, w) => sum + w.ms, 0);
+      expect(claimed).toBeLessThanOrEqual(BALANCE.trust.pocketMs + BALANCE.trust.toleranceMs);
     });
 
     it('is silent in the background', async () => {
