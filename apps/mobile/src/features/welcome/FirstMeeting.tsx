@@ -63,6 +63,8 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
   const [charm, setCharm] = useState<ElementId | null>(null);
   const [played, setPlayed] = useState(0);
   const mist = mistIn(step, played);
+  /** It has what it needed. Nobody can draw around somebody who hops or turns away. */
+  const still = step === 'ribbon' || step === 'colours' || step === 'page';
 
   const moves = usePainted();
   const { play } = moves;
@@ -157,7 +159,7 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
   const scene: StageScene = {
     kind: 'encounter',
     realm,
-    creature: { key: KEY, speciesId: species.id },
+    creature: { key: KEY, speciesId: species.id, ...(still ? { clip: 'idle' } : {}) },
     mist,
     ...(charm === soft && step !== 'page' ? { charm: soft } : {}),
   };
@@ -168,7 +170,7 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
           <Meadow light="inside" />
           {step === 'page' && room && room.height < NO_ROOM ? null : (
             <Animated.View style={StyleSheet.absoluteFill} exiting={FadeOut.duration(300)} pointerEvents="none">
-              <Painted species={species} prismatic={false} mist={mist} moves={moves} room={room} />
+              <Painted species={species} prismatic={false} mist={mist} moves={moves} still={still} room={room} />
             </Animated.View>
           )}
         </>

@@ -82,9 +82,9 @@ or be shown one and given another. The screens are T-063.
 ## Done when
 - [x] Release checklist 6.2, 6.4 and 6.5 are played by tests for trades
 - [x] The tests are green on a real PostgreSQL, twice in a row
-- [ ] A second agent has read `atTheTable`, `check` and `finish` and looked for a way to double or lose a Brumigo
+- [x] A second agent has read `atTheTable`, `check` and `finish` and looked for a way to double or lose a Brumigo
 - [x] T-063 has been read again: `getUid` in the nod, a trade that comes back as `cancelled`, `notReady` for "not possible right now"
-- [ ] `npm run check` is green
+- [x] `npm run check` is green
 
 ## Seen from outside
 **From the lane of T-063** (2026-12-29-a, 30 December 04:33 UTC): the screens needed four small things of your first step, so they are in the code already, exactly as this task describes them: `body: { getUid }` of `POST /v1/trades/:id/confirm` in `routes.ts` with its example in
@@ -94,35 +94,26 @@ or be shown one and given another. The screens are T-063.
 or make the dice friendlier: a storm in which eight trades are finished proves little. → It blows now until 20 trades have come to a good end, somebody has left and refusals were heard, at most 20 times as many rounds as asked for; and the dice are friendlier.
 
 ## Where it stands
-**Works,** seen in tests in memory and on a real PostgreSQL: all five routes, the question to the grown-ups and the yes of each family; both move in one moment or nobody does; every race of step 9 twenty times (`same-moment.test.ts`);
-a storm of 3,200 random steps of four people, eight at once, without one Brumigo more, less or changed (`ROUNDS=400 SEED=7`, `storm.test.ts`); the jobs, the export, somebody who leaves (`afterwards.test.ts`); what a grown-up reads, and the names of checklist 6.2 (`questions.test.ts`).
-The kind `purchase` is gone. The documents of step 10 say it, and so do `COMPLIANCE` (G4, G23), `MASTER_PLAN`, `DEPLOYMENT` 8 and the guide of the server.
-**The tests can turn red:** 71 rules of `trades.ts`, `trades-table.ts`, `routes/trades.ts` and `jobs/cleaning.ts` were broken one after the other in a copy, on PostgreSQL. 65 were found at once, five after sharper tests (each of them seen red since then). The last one changed nothing: whether a step needs the original app is decided by `PROOF_ROUTES`, not by the route.
+**Done.** All five routes, the question to the grown-ups and the yes of each family, the jobs, the export, somebody who leaves. Both move in one moment, or nobody does. The kind `purchase` is gone. The documents of step 10 say it, and so do `COMPLIANCE` (G4, G23), `MASTER_PLAN`,
+`DEPLOYMENT` 8 and the guide of the server.
 
-**Seen green at the end** (30 December, 07:22 to 07:26 UTC): `trades/ friends/` twice in a row on PostgreSQL (144 tests), once in memory (143, one of them needs PostgreSQL), the rest of `verify`, `accounts/ db jobs adapters/mail`, the tests of the documents, the types of all parts, the lint of these files.
+**Which file has what:** `services/trades-table.ts` the row and its picture for the players, `services/trades.ts` the rules (`check` before anybody lies on the table, `pair` whether both can still move, `finish` the moment itself), `services/approval-texts.ts` the sentence for a grown-up,
+`routes/trades.ts` the five routes. In `test/trades/`: `support.ts` everything that a test needs, `at-once.ts` several requests in the very same moment, `same-moment.test.ts` two of them, `crowd.test.ts` many, `storm.test.ts` all of it at random, `attacks.test.ts` what the second pair of eyes tried.
 
-**The whole check** (07:31 to 07:41 UTC, each part to its end): types, looks, content and tasks green. 5,964 tests green, three red and one file not formatted, none of them about trades: `outing/Handshake.tsx` took two files of the globe, `release.yml` was not formatted (both repaired since then);
-`e2e/stage.spec.ts` takes `garden-guests.ts`, which leads to core (its builder is in the middle of it); `play/import.test.ts`, "has room for everybody", needs 6 seconds alone and more than its 20 when the machine is full. So the last box stays open.
+**Seen green** (30 December, 09:28 to 09:47 UTC): `verify` on PostgreSQL (162 tests of the server) and in memory (161, one of them needs PostgreSQL), the whole server in memory (1,246 tests), and every part of `npm run check` to its end, one after the other: types, lint, 5,042 other tests, looks, content,
+tasks. Three storms of 3,200 random steps on PostgreSQL (`ROUNDS=400`, `SEED` 11, 12 and 13). **The tests can turn red:** 71 rules were broken one after the other in a copy by the one who built this, and 23 more by the second one. One of these was noticed by no test and is not needed: that `lock` in the desk asks for
+`waitingParent`, because a question is never open in any other state that is not over.
 
-**The second pair of eyes** (somebody who has not built this, 30 December, from 08:00 UTC) found four holes. Each one gets a test in `test/trades/attacks.test.ts`:
+**The second pair of eyes** (somebody who has not built this, 30 December, 08:00 to 09:50 UTC) found no way to double or lose a Brumigo, to get one without the yes of a grown-up, or to find out whether somebody exists. It found four smaller holes, and all four are repaired, each with a test:
 - **The exact time at which the other child nodded** stood in the question to the grown-ups (`createdAt`) and in the export (`askedAt`), while DATA_MAP promises the day and never the time. Decided: a question shows noon of its day, all kinds alike, because
-  the phone sorts by it and the list comes in the right order anyway; the export tells the day of a question about a trade, and still the time of one about a friendship, because there only the own child has done something
+  the phone sorts by it and the list comes in the right order anyway; the export tells the day of a question about a trade (`askedOn`), and still the time of one about a friendship, because there only the own child has done something. The moment in which both move stays in both games: a creature knows since when it lives there
 - **Asking again and again:** 120 tables an hour with the same Brumigo for the same friend who always says no. Its list was 100 lines of "Not this time", its phone was called 240 times in this hour, and every row stays for 90 days. Decided: a new number `tradeAsksPerDay` (20 within 24 hours for the same person,
   whatever became of them), counted in `trades`. 20 and not less, because whoever shows somebody else needs a new table every time, and children love to show. The answer is `notReady`: the phone says "That is not possible with {name} right now", and that is true and blames nobody
-- **Everybody whom the second one has shown on a table** (`to_shown`) was stored, and neither the export nor DATA_MAP said so
+- **Everybody whom the second one has shown on a table** (`to_shown`) was stored, and neither the export nor DATA_MAP said so. Now both do, for the own family only
 - **An answer in the very last millisecond of its week** ended with `500`: `decide` asked for the time once more, and between two statements it had run out. Nothing was lost, but a grown-up read that our server is broken. Decided: the time counts at the moment
   in which the table is locked (`lock`), and whoever came in the last moment has come in time
 
-**All four are repaired,** each with a test that was seen red without the repair (`test/trades/attacks.test.ts`, `afterwards.test.ts`). What nobody had played yet is in `crowd.test.ts`: ten offers and seven last nods at once, two grown-ups of one family, a family or the grown-up who signs is
-deleted meanwhile, somebody moves out for ever, a pause, the job at the last moment, everybody does everything. `attacks.test.ts` also ends the server between any two statements of every step: nothing has happened then, and the same again works. The helpers for "at once" are in `at-once.ts` now.
-
-**The very next step:** the verify command on both databases, the whole project once, then the last two boxes.
-
-**For whoever attacks it:** `check` (before somebody lies on a table), `pair` (can both still move?) and `finish` in `services/trades.ts`. Ideas: a `uid` that means somebody else, a nod that arrives late, a yes for something that has changed, the limit of a day, two tables of the same two people,
-somebody who is deleted meanwhile, what the other family learns from an error, a time or an order.
-
-**Which file has what:** `services/trades-table.ts` the row and its picture for the players, `services/trades.ts` the rules (`check` before anybody lies on the table, `pair` whether both can still move, `finish` the moment itself),
-`services/approval-texts.ts` the sentence for a grown-up, `routes/trades.ts` the five routes, `test/trades/support.ts` everything that a test needs.
+**Left as it is, on purpose:** the list and the export name somebody with whom the friendship has ended for 7 and 90 days, by the invented name of today. A table whose Brumigo has had a Glow-Up since can only end as `cancelled`: whoever wants to offer it again leaves that table first.
 
 **Decided** (2026-12-29-a):
 - **`dailyCap` is counted in `trades`, not in `player_days`.** `services/day-book.ts` books a trade on `state.day.dayKey`, the last day on which somebody *played*, because a command of the server never begins a day; and it books nothing for
