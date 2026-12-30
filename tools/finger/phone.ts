@@ -111,8 +111,10 @@ export function pushes(sensors: string, app: string): string[] {
     if (/: last \d+ events$/.test(line)) ours = /accelerometer/i.test(line);
     else if (ours && /^\d+ \(/.test(line)) felt.push(line);
   }
+  // Android writes down the class that listens in place of the app: our own module (apps/mobile/modules/motion), or the library of Expo
+  const isOurs = (line: string): boolean => line.includes(app) || /package=(game|expo)\./.test(line);
   return [
-    ...lines.filter((line) => line.includes(app) && line.includes('samplingPeriod')).slice(0, 8),
+    ...lines.filter((line) => isOurs(line) && line.includes('samplingPeriod')).slice(0, 8),
     ...felt.slice(-12),
   ];
 }
