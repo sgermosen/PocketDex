@@ -137,6 +137,8 @@ export const globe: GlobeText = {
       trick: 'Silencio, grabando',
     },
     mixtapir: {
+      // casete + tapir
+      name: 'Casetapir',
       moment: 'Nació cuando al casete se le salió la cinta, como una lengua larguísima, y solo un lápiz supo qué hacer.',
       mischief: 'Se come la cinta en la mejor parte y tararea el resto con la boca llena.',
       gift: 'Tiene una canción para cada cosa que no te atreves a decir.',
@@ -172,6 +174,8 @@ export const globe: GlobeText = {
       trick: 'Largo... ¡y corto!',
     },
     answerling: {
+      // contestador, a small one
+      name: 'Contestín',
       moment: 'Nació del único mensaje que nadie borra: "Soy yo, nada más. No era nada. Bueno, un beso. Adiós. Adiós, adiós".',
       mischief: 'Tocas la puerta y contestan seis voces a la vez: "¡No hay nadie en casa! Oye, ¿ya está grabando?".',
       gift: 'Guarda una voz que quieres mucho y te la pone todas las veces que haga falta.',
@@ -190,6 +194,8 @@ export const globe: GlobeText = {
       trick: 'Un buen soplido',
     },
     unpluggle: {
+      // desenchufado
+      name: 'Desenchufín',
       moment: 'Nació cuando la voz más bajita de la sala preguntó: "¿Y yo?". Le dieron un control. No estaba conectado. Nadie dijo nada.',
       mischief: 'Salta, grita y gana todas las partidas que no está jugando.',
       gift: 'Siempre encuentra otro control. Y este sí está conectado.',
@@ -197,6 +203,8 @@ export const globe: GlobeText = {
       trick: '¡Todos los botones!',
     },
     highscorpion: {
+      // récord + escorpión
+      name: 'Recorpión',
       moment: 'Nació el día en que el control sí estaba conectado, y la persona más pequeña le ganó a todo el mundo, hasta al tío que practica.',
       mischief: 'Nunca pierde. Fue culpa del control. O del sol. O de que respiraste.',
       gift: 'Te da el control bueno y se queda con el pegajoso.',
@@ -206,6 +214,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ packing
     satchling: {
+      // mochila, still a baby
+      name: 'Mochilín',
       moment: 'Nació de la primera mochila que alguien hizo sin ayuda, para dormir en casa del abuelo: cinco peluches y cero cepillos de dientes.',
       mischief: 'Lleva desde el martes junto a la puerta. El viaje es el sábado.',
       gift: 'Huele a tu casa, duermas donde duermas.',
@@ -213,6 +223,8 @@ export const globe: GlobeText = {
       trick: 'Peluche número seis',
     },
     packodile: {
+      // empacar + cocodrilo
+      name: 'Empacodrilo',
       moment: 'Nació debajo de tres personas sentadas en una maleta que no quería cerrar. Una manga de pijama todavía dice adiós.',
       mischief: 'Primero se traga los pasaportes. Después pregunta: "¿Quién tiene los pasaportes?".',
       gift: 'Vuelve con una piedrita, un boleto usado y una historia por persona.',
@@ -230,6 +242,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the wobbly tooth
     danglodon: {
+      // (diente) flojo + mastodonte
+      name: 'Flojodonte',
       moment: 'Nació de un diente flojo que bailó nueve días. Lo vio todo el mundo, hasta el señor del gas.',
       mischief: 'Si alguien dice "¡ay, no puedo mirar!", se descuelga un poquito más.',
       gift: 'Se va cuando le toca y le deja el lugar a algo más grande.',
@@ -238,6 +252,8 @@ export const globe: GlobeText = {
       trick: 'Pendiente de un hilo',
     },
     spaghettooth: {
+      // espagueti + diente
+      name: 'Espaguediente',
       moment: 'Nació en el almuerzo, cuando la ventanita nueva entre los dientes resultó medir exactamente un espagueti.',
       mischief: 'Sorbe fideos con la boca cerrada y silba en todasss las essses.',
       gift: 'Te hace reír con la boca abierta de par en par, ventanita incluida.',
@@ -254,6 +270,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ letters
     inkvisible: {
+      // invisible + tinta
+      name: 'Invisitinta',
       moment: 'Nació de una carta invisible, escrita con jugo de limón. Al día siguiente llegó la respuesta: "Se te olvidó escribir algo".',
       mischief: 'Te enseña una hoja en blanco y pregunta si necesitas lentes.',
       gift: 'Cuando alguien le da un poco de calor, le salen todas las palabras.',
@@ -268,6 +286,8 @@ export const globe: GlobeText = {
       trick: 'Por avión',
     },
     locketale: {
+      // relicario + cuento
+      name: 'Relicuento',
       moment: 'Nació de la historia de cómo se conocieron. Hay dos versiones, y las dos se cuentan al mismo tiempo.',
       mischief: 'Sus dos mitades se interrumpen: "Llovía". "No llovía". "¿Y el paraguas?". "¿Qué paraguas?".',
       gift: 'En el final siempre están de acuerdo: "Y entonces llegaste tú".',
@@ -277,6 +297,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ pencil marks on the door frame
     tiptoad: {
+      // (de) puntitas + sapo
+      name: 'Puntisapo',
       moment: 'Nació en el marco de la puerta, mientras medían a alguien. Dos talones, qué casualidad, no tocaban el suelo.',
       mischief: 'Se mide con sombrero, con peinado alto y con un saltito.',
       gift: 'Se da cuenta de que creciste, aunque nadie más lo note.',
@@ -284,6 +306,8 @@ export const globe: GlobeText = {
       trick: '¡Talones arriba!',
     },
     overgran: {
+      // alta + abuela
+      name: 'Altabuela',
       moment: 'Nació el día en que la rayita nueva quedó más alta que la de la abuela, y la abuela se lo contó a toda la calle.',
       mischief: 'Les tiene miedo a las alturas. Sobre todo a la suya.',
       gift: 'Le baja las cosas del estante de arriba a quien antes te las bajaba a ti.',
@@ -291,6 +315,8 @@ export const globe: GlobeText = {
       trick: '¡Hola, allá abajo!',
     },
     carrydoor: {
+      // puerta + ambulante
+      name: 'Puertambulante',
       moment: 'Nació el día de la mudanza. El sofá se quedó. El marco de la puerta vino en el camión, por las rayitas de lápiz.',
       mischief: 'Se para en medio del campo y exige que toques antes de pasar.',
       gift: 'Te muestra lo poquito que medías y lo mucho que ya eras tú.',
@@ -338,6 +364,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the clay present
     claybe: {
+      // quizás + barro
+      name: 'Quizabarro',
       moment: 'Nació de un regalo de barro. Tiene tres patas, un agujero y ningún nombre. Adentro viven las llaves.',
       mischief: 'No es un hipopótamo. No es una tetera. Y le duele que tengas que preguntar.',
       gift: 'Es lo que te haga falta hoy: un platito para las llaves, un barco o, está bien, un hipopótamo.',
@@ -345,6 +373,8 @@ export const globe: GlobeText = {
       trick: '¿Así o al revés?',
     },
     vasterpiece: {
+      // obra + -ísima
+      name: 'Obrísima',
       moment: 'Nació veinte años después, cuando el artista volvió de visita, ya con barba, y la cosa de barro seguía en el mejor estante.',
       mischief: 'Se rodea de un cordón de terciopelo y susurra: "Por favor, no tocar".',
       gift: 'Se hace a un ladito, para que quepa lo próximo que hagas.',
@@ -354,6 +384,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ batteries not included
     zappyjama: {
+      // eléctrico + pijama
+      name: 'Electrijama',
       moment: 'Nació en un cumpleaños, mucho antes del desayuno, cuando el robot pedía cuatro baterías y en casa había una. Quizás.',
       mischief: 'Pasa la tarde sin batería. A la hora de dormir está al cien por ciento.',
       gift: 'Te encuentra un último saltito, justo cuando creías que ya no te quedaban.',
@@ -362,6 +394,8 @@ export const globe: GlobeText = {
       trick: '¡Vuelta a la cama!',
     },
     borrowatt: {
+      // prestar + vatio
+      name: 'Prestavatio',
       moment: 'Nació cuando el reloj, la linterna y el timbre prestaron una batería cada uno, y fueron las diez y diez toda la semana.',
       mischief: 'Todavía le debe la batería al timbre. Las visitas tienen que hacer "¡ding dong!" con la boca.',
       gift: 'Te presta su última chispita y nunca te la pide de vuelta.',
@@ -392,6 +426,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the empty living room
     hellolo: {
+      // "hola", and what the wall answers
+      name: 'Holaola',
       moment: 'Nació en una casa nueva sin muebles, cuando alguien gritó "¡hola!" y la sala contestó.',
       mischief: 'Repite tu última palabra. Labra. Abra.',
       gift: 'Te contesta cuando todavía no hay nadie en casa. Casa. Asa.',
@@ -399,6 +435,8 @@ export const globe: GlobeText = {
       trick: '¡Eco, eco, co!',
     },
     housewarble: {
+      // canta + casa
+      name: 'Cantacasa',
       moment: 'Nació la noche en que la casa nueva se llenó de tanta gente que el eco no pudo decir ni pío.',
       mischief: 'Invita a cenar a todo el vecindario y te avisa cuando ya suena el timbre.',
       gift: 'Llena un cuarto vacío hasta que suena a tu casa.',
@@ -432,6 +470,8 @@ export const globe: GlobeText = {
       trick: 'Clic... ¡y clic!',
     },
     capsoon: {
+      // cápsula + "¿ya?"
+      name: 'Capsuyá',
       moment: 'Nació de una cápsula del tiempo: "¡No abrir en cien años!". La abrieron el viernes, por culpa del sándwich de atún.',
       mischief: 'Entierra las tijeras buenas para las generaciones futuras.',
       gift: 'Guarda una cosita de hoy hasta que se vuelve un tesoro.',
@@ -439,6 +479,8 @@ export const globe: GlobeText = {
       trick: '¿Ya se puede abrir?',
     },
     waithare: {
+      // liebre + espera
+      name: 'Liebrespera',
       moment: 'Nació cuando alguien dijo: "Tú escóndete, que yo te busco". Eso fue en 1994. Va ganando.',
       mischief: 'Cuando pasas junto a su escondite, susurra: "Frío... frío... congelado...".',
       gift: 'Tiene todo el tiempo del mundo, y detrás de la cortina cabe alguien más.',
@@ -456,6 +498,8 @@ export const globe: GlobeText = {
       trick: 'Desde la primera página',
     },
     rewindle: {
+      // rebobinar + linda
+      name: 'Rebobinda',
       moment: 'Nació de doce segundos de video movido: los tres primeros pasos de alguien, y toda la familia gritando detrás de la cámara.',
       mischief: 'Pone el día hacia atrás, y la sopa vuelve volando a la olla.',
       gift: 'Rebobina tu día hasta la parte buena y la pone de nuevo.',

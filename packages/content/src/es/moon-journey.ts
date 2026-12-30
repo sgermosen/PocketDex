@@ -19,6 +19,8 @@ export const festival: FestivalText = {
   creatures: {
     // ------------------------------------------------------------ the cardboard rocket
     boxtimist: {
+      // optimista + caja
+      name: 'Optimicaja',
       moment: 'Nació diez minutos después de abrir el regalo grande. El regalo, en un rincón. Y todo el mundo, jugando con la caja.',
       mischief: 'Se sienta en el pasillo, dice "soy un cohete" y espera el despegue.',
       gift: 'Dice que querer es volar. Y con eso ya tienes medio cohete.',
@@ -26,6 +28,8 @@ export const festival: FestivalText = {
       trick: 'Vuelo de prueba',
     },
     cartonaut: {
+      // cartón + astronauta
+      name: 'Cartonauta',
       moment: 'Nació en el "tres, dos, uno... ¡cero!", cuando el colador era un casco y el sofá quedaba lejos, lejísimos, allá abajo.',
       mischief: 'Llama a la Tierra cada dos minutos. No pide la luna: pide galletas.',
       gift: 'Tiene un segundo asiento para tu adulto. Las rodillas van junto a las orejas.',
@@ -34,6 +38,8 @@ export const festival: FestivalText = {
     },
     // ------------------------------------------------------------ courage
     bravelly: {
+      // valiente + gelatina
+      name: 'Valientina',
       moment: 'Nació en la escalera del tobogán grande, de dos rodillas de gelatina que subieron de todos modos.',
       mischief: 'Se queda arriba y deja pasar a todo el mundo: a los gemelos, al bebé, a una hormiga.',
       gift: 'Sube temblando a tu lado. Temblor más temblor, igual a valor.',

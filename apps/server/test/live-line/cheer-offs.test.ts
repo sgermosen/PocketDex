@@ -281,6 +281,61 @@ describe('a Cheer-Off', () => {
     await hangUp(players);
   });
 
+  it('is written once by a slow database, and given up after a minute without any', async () => {
+    const players = await family(2);
+    const [host] = players as [Player, Player];
+    const { players: book, lines } = world.services;
+    const save = book.save.bind(book);
+    const together = async () => (await stateOf(world, host.phone)).stats.together;
+    const before = await together();
+    const win = async (): Promise<void> => {
+      const starts = await begin(host.talk, players);
+      expect(await playOut(players.map((p, i) => ({ talk: p.talk, start: starts[i]! })))).toBe(true);
+    };
+    book.save = async (...args) => {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      return save(...args);
+    };
+    await win();
+    for (let i = 0; i < 5; i++) lines.tick();
+    await world.settled();
+    expect(await together()).toBe(before + 1);
+
+    let tries = 0;
+    book.save = async () => {
+      tries++;
+      throw new Error('the database is away');
+    };
+    await win();
+    await world.settled();
+    await pass(world, MINUTE, 20 * SECOND);
+    for (const p of players) await p.talk.answered(world);
+    expect(tries).toBe(4);
+    book.save = save;
+    await pass(world, 5 * SECOND, SECOND);
+    expect(await together()).toBe(before + 1);
+    await hangUp(players);
+  });
+
+  it('is easier when the host has tried alone before', async () => {
+    const players = await family(2);
+    const [host] = players as [Player, Player];
+    const patience = async (): Promise<number> => {
+      const [start] = await begin(host.talk, players);
+      for (const p of players) p.talk.say({ t: 'party.leave' });
+      for (const p of players) await p.talk.next('party.closed');
+      await sitDown(host.talk, players[1]!.talk);
+      return start!.match.foes[0]!.courageMax;
+    };
+    const first = await patience();
+    await world.db.query("UPDATE players SET state = jsonb_set(state, ARRAY['flags', $2::TEXT], '3') WHERE id = $1", [
+      host.phone.id,
+      `match:${STAGE}`,
+    ]);
+    expect(await patience()).toBeLessThan(first);
+    await hangUp(players);
+  });
+
   it('goes on when somebody leaves, without having it harder', async () => {
     const players = await family(3);
     const [host, a, b] = players as [Player, Player, Player];

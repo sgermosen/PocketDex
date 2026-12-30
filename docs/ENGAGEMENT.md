@@ -23,13 +23,17 @@ The last column names the tests that hold a rule, or the task that will bring on
 named test is gone, renamed or switched off, and when a named task is done: whoever finishes it writes its test into the table. A name can be the one of a test, of a
 group of tests or of a row in a table of examples. Several stand with a comma between them, and a name without a file belongs to the file before it.
 
+The 10 % of E2 is the average of many families, so no single test can prove it. `npm run simulate` plays those who pay next to those who do not, and
+[a workflow](../.github/workflows/balance.yml) does so after every change of a number or of the content: it turns red when the 10 % are passed. The last measurement
+stands in [section 16 of the game design](GAME_DESIGN.md).
+
 The words of E10 and E11 are one list, `packages/content/src/words.ts`. Pictures have no test: that nobody in them suffers is looked at
 [before a creature is handed in](../packages/content/looks/README.md#14-before-you-hand-it-in).
 
 | # | Rule | Proven by |
 |---|---|---|
 | E1 | No paid randomness, ever | `packages/content/test/validate.test.ts`: "random content is never sold", `packages/content/test/finish.test.ts`: "sell nothing that is left to luck, for buttons or for money", `packages/core/test/charter.test.ts`: "whoever comes with a Cloud Ride is known before" |
-| E2 | Money never buys strength. The one shortcut (Cloud Ride) replaces rain, not effort: at most two a day, one free a week, can be switched off. After 30 days a family that pays has met at most 10 % more Brumigos | `packages/core/test/charter.test.ts`: "what can be bought is a look, room for Light, or less rain", "two shortcuts a day are the end, whatever is in the bag", `packages/core/test/calendar.test.ts`: "brings one free Cloud Ride that does not pile up", `apps/server/test/shop/orders.test.ts`: "for something that replaces walking is only possible when the operators sell such things", T-102 |
+| E2 | Money never buys strength. The one shortcut (Cloud Ride) replaces rain, not effort: at most two a day, one free a week, can be switched off. After 30 days a family that pays has met at most 10 % more Brumigos | `packages/core/test/charter.test.ts`: "what can be bought is a look, room for Light, or less rain", "two shortcuts a day are the end, whatever is in the bag", `packages/core/test/calendar.test.ts`: "brings one free Cloud Ride that does not pile up", `apps/server/test/shop/orders.test.ts`: "for something that replaces walking is only possible when the operators sell such things" |
 | E3 | Rest costs nothing. After 30 days away everything is as it was | `packages/core/test/charter.test.ts`: "after a month away every friend, every heart and every goal is as it was", `packages/core/test/calendar.test.ts`: "takes nothing away" |
 | E4 | Every outing ends: sunset at 25 minutes by default, 60 minutes a day, quiet hours | `packages/core/test/outings.test.ts`: "lasts 25 active minutes, announces dusk once and ends with a sunset", "sixty minutes for a child, no limit for a grown-up", "quiet hours end a running outing, kindly", `packages/core/test/charter.test.ts`: "sunset cannot be bought away or tapped away" |
 | E5 | The campfire's biggest button is **Home** | `e2e/outing.spec.ts`: "the campfire tells the day, and its biggest button is Home" |

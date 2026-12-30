@@ -32,6 +32,8 @@ export const festival: FestivalText = {
       trick: 'Azul que te quiero azul',
     },
     rainblep: {
+      // arcoíris + ¡blep!
+      name: 'Arcoblep',
       moment: 'Nació después de los helados, frente al espejo del baño: cinco lenguas, cinco colores. La más larga, la de la abuela.',
       mischief: 'Te pide el helado "solo para probar" y te devuelve la servilleta. Es que goteaba.',
       gift: 'Desenrolla la lengua como una alfombra para una reina, y hasta la gente más seria le contesta: "¡Blep!".',

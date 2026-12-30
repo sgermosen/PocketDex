@@ -106,7 +106,7 @@ test('in calm motion the aurora stands still', async ({ game }) => {
   expect((await edge()).equals(before)).toBe(true);
 });
 
-test('on the keeper, from the front and from behind', async ({ game }) => {
+test('on the keeper, from the front and from the side', async ({ game }) => {
   test.setTimeout(150_000);
   await game.open({ age: 'kid', stage: true });
   await game.do((g) => {
@@ -122,5 +122,5 @@ test('on the keeper, from the front and from behind', async ({ game }) => {
   await mouse.move(330, 400, { steps: 12 });
   await mouse.up();
   await game.page.waitForTimeout(1_500);
-  await game.picture('worn-back', { languages: ['en'] });
+  await game.picture('worn-side', { languages: ['en'] });
 });

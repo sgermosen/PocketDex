@@ -7,8 +7,9 @@
  *   grammar is in a hurry. When he is sad, the line breaks off.
  * - His helpers are "las Prisitas". When they play, the P falls off and only "risitas" (giggles) are left.
  * - Quotes: a capital letter after a colon, a small one inside the sentence, the full stop after the closing mark.
- * - A new name only where a child would miss the joke or could not say the old one, with the pun beside it. That is about one in
- *   three. The others are left alone because they work: Mallowink, Triplop and Escargogo are as silly in Spanish as in English.
+ * - A child who speaks no English must hear the joke in the name and be able to say it. So about three in four have a new one, at
+ *   most 14 letters long, with the pun beside it. The others stay because they work: Mallowink, Triplop and Escargogo are as
+ *   silly in Spanish as in English, and Recordito or Postalgia are even better.
  * - "Una persona adulta" sounds like a form to fill in. Say what is seen: "alguien de pies grandes", "quien leía el cuento".
  * - Words with a rude cousin somewhere stay out, however innocent they look: palito, bolita (except for rice), pija-, chorrito.
  */
@@ -79,7 +80,7 @@ export const globe: GlobeText = {
     },
     'ch-12': {
       title: 'La colcha olvidada',
-      match: 'Quiltimoth',
+      match: 'Mantariposa',
       intro: [
         /* hurry */ '¡Camisetas viejas! ¡No sirven! Lo cubrí todo de Bruma. Muy eficiente.',
         /* quiltimoth */ 'Tantos retazos... y no conozco ni uno.',
@@ -98,6 +99,8 @@ export const globe: GlobeText = {
       trick: 'Toc, toc',
     },
     blanketeer: {
+      // manta + centinela
+      name: 'Mantinela',
       moment: 'Nació cuando al fuerte le hacía falta un guardia y al guardia le hacía falta una capa.',
       mischief: 'Exige la contraseña. Se le olvidó la contraseña.',
       gift: 'Cuida la puerta y deja pasar a toda la gente buena.',
@@ -105,6 +108,8 @@ export const globe: GlobeText = {
       trick: 'Remolino de capa',
     },
     cushtellan: {
+      // castillo + cojín
+      name: 'Castillojín',
       moment: 'Nació la noche en que toda la familia durmió en el fuerte, hasta quien dijo: "Solo cinco minutos".',
       mischief: 'Junta todos los cojines de la casa y dice que es un reino.',
       gift: 'Sostiene el techo toda la noche para que nadie tenga que despertarse.',
@@ -128,6 +133,8 @@ export const globe: GlobeText = {
       trick: 'Pensamiento profundo',
     },
     pairadise: {
+      // pareja + paraíso
+      name: 'Parejaíso',
       moment: 'Nació en el fondo de la canasta de la ropa, cuando un calcetín perdido encontró a su media naranja.',
       mischief: 'Te ata un zapato con el otro para que nunca se separen.',
       gift: 'Enrolla a dos personas en un solo ovillo, bien calentito.',
@@ -144,6 +151,8 @@ export const globe: GlobeText = {
       trick: 'Aterrizaje suave',
     },
     cocoamoo: {
+      // ¡muuu! + chocolate, and there is always mucho
+      name: 'Muchocolate',
       moment: 'Nació un día de lluvia, cuando la familia entera llegó hecha una sopa y nadie quería hablar todavía.',
       mischief: 'Dice que está muuuy triste hasta que la leche se sale de la olla.',
       gift: 'No se enfría hasta que terminas de contarlo todo.',
@@ -151,6 +160,8 @@ export const globe: GlobeText = {
       trick: 'Muuu de vapor',
     },
     cocoamoose: {
+      // chocolate + alce
+      name: 'Chocoalce',
       moment: 'Nació cuando llegó tanta visita que el chocolate se hizo en la olla grande.',
       mischief: 'Se le enredan los cuernos en la lámpara de la cocina. Siempre.',
       gift: 'Le sirve una taza a cada visita y nunca derrama una gota. Bueno, casi nunca.',
@@ -167,6 +178,8 @@ export const globe: GlobeText = {
       trick: 'Hacerse un ovillo',
     },
     duvetta: {
+      // edredón + doña
+      name: 'Edredoña',
       moment: 'Nació cuando alguien llegó a desayunar arrastrando el edredón entero, como una reina con su capa.',
       mischief: 'No sale de la cama. Y a la cama tampoco la deja salir.',
       gift: 'Te envuelve tan bien que solo queda un rollito con cara.',
@@ -174,6 +187,8 @@ export const globe: GlobeText = {
       trick: 'Entrada de reina',
     },
     grandoze: {
+      // siesta + sillón
+      name: 'Siestón',
       moment: 'Nació cuando alguien dijo "solo voy a descansar los ojos" y roncó la película entera.',
       mischief: 'Dice "¡pero si no estoy durmiendo!" y sigue roncando.',
       gift: 'Te guarda el sueño donde lo dejaste, para que puedas volver.',
@@ -192,6 +207,8 @@ export const globe: GlobeText = {
       trick: 'Ojitos de periscopio',
     },
     creakle: {
+      // escalón + cruje, and nearly an escalofrío
+      name: 'Escalocruje',
       moment: 'Nació del tercer escalón, el chismoso, ese que siempre te delata.',
       mischief: 'Cruje más fuerte cuando llevas una galleta.',
       gift: 'Dice "soy yo, nada más" para que cada ruido tenga nombre.',
@@ -199,6 +216,8 @@ export const globe: GlobeText = {
       trick: 'Canción crujiente',
     },
     boogentle: {
+      // ¡bu! + gentil
+      name: 'Bugentil',
       moment: 'Nació cuando alguien de cinco años le dijo a la cosa del armario: "Te puedes quedar, pero pórtate bien".',
       mischief: 'Dice "¡bu!" y enseguida: "Perdón, ¿fue muy fuerte?".',
       gift: 'Se sienta junto a tu cama y tiene miedo contigo, hasta que a nadie le queda.',
@@ -222,6 +241,8 @@ export const globe: GlobeText = {
       trick: 'Doble voltereta',
     },
     stackaroo: {
+      // canguro + panqueque
+      name: 'Canguqueque',
       moment: 'Nació un domingo de "uno más y ya", "uno más y ya", "uno más y ya"... Nadie llevaba la cuenta.',
       mischief: 'Se va a saltos, como un canguro, con el desayuno en el bolsillo.',
       gift: 'Guarda un panqueque en el bolsillo para emergencias exactamente como esta.',
@@ -238,6 +259,8 @@ export const globe: GlobeText = {
       trick: 'Nube de plumas',
     },
     pillowallop: {
+      // what every child calls it already
+      name: 'Almohadazo',
       moment: 'Nació cuando ganó la persona más pequeña, porque el resto ya no podía levantarse de la risa.',
       mischief: 'Ensaya su gran almohadazo justo al lado del jarrón bueno.',
       gift: 'Te enseña a reír con toda la barriga.',
@@ -245,6 +268,8 @@ export const globe: GlobeText = {
       trick: 'Tormenta de plumas',
     },
     plumpion: {
+      // pluma + campeón
+      name: 'Plumpeón',
       moment: 'Nació cuando cayó la última pluma y dos personas se quedaron dormidas en medio de todo.',
       mischief: 'Lleva cinturón de campeón y dice: "Aprieta aquí. ¡Puro relleno!".',
       gift: 'Le da su trofeo a quien más lo necesita hoy.',
@@ -254,6 +279,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the biscuit tin
     tinpostor: {
+      // lata + impostor
+      name: 'Latimpostor',
       moment: 'Nació cuando una mano llena de esperanza abrió la lata de galletas... y solo había hilos y botones.',
       mischief: 'Suena a galletas. Nunca son galletas.',
       gift: 'Tiene justo el botón que perdiste el año pasado.',
@@ -272,6 +299,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the missing piece
     pieceful: {
+      // pieza + feliz, as in its question
+      name: 'Piezafeliz',
       moment: 'Nació un domingo de lluvia, cuando solo faltaba la pieza 500 de 500.',
       mischief: 'Se esconde bajo la alfombra, feliz de que nadie hable de otra cosa.',
       gift: 'Aparece en el momento justo y encaja.',
@@ -279,6 +308,8 @@ export const globe: GlobeText = {
       trick: 'Encaje perfecto',
     },
     jigsawyer: {
+      // knows all about pieces, like a geólogo about stones
+      name: 'Piezólogo',
       moment: 'Nació cuando nadie quería perderse la última pieza, y la pusieron a cuatro manos.',
       mischief: 'Desarma rompecabezas "para revisar una cosita".',
       gift: 'Sabe cómo encajan las cosas. Y las personas también.',
@@ -342,6 +373,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the midnight snack
     nibblin: {
+      // mordisco
+      name: 'Mordisquín',
       moment: 'Nació de la galleta que "ya estaba rota", así que no contaba.',
       mischief: 'Le da un mordisquito a cada cosa, con mucha educación.',
       gift: 'Sabe dónde están las galletas buenas y te lo dice al oído.',
@@ -378,6 +411,8 @@ export const globe: GlobeText = {
       trick: 'Abrazo planito',
     },
     yawnder: {
+      // bostezo + cama: there is a bed in its mouth
+      name: 'Bostecama',
       moment: 'Nació de un bostezo que le dio la vuelta a toda la mesa.',
       mischief: 'Salta de cara en cara. Tú ya estás bostezando, ¿verdad?',
       gift: 'Te avisa con cariño que ya es hora de dormir.',
@@ -385,6 +420,8 @@ export const globe: GlobeText = {
       trick: 'Bostezo gigante',
     },
     tuckatoo: {
+      // arropar + cacatúa
+      name: 'Arropatúa',
       moment: 'Nació de un "arrópame otra vez, pero ahora bien".',
       mischief: 'Arropa todo lo que ve: las cucharas, los zapatos, el perro de al lado.',
       gift: 'Te dobla la manta bajo los pies para que no se cuele el frío.',
@@ -392,6 +429,8 @@ export const globe: GlobeText = {
       trick: 'Doblar y arropar',
     },
     cinnamonk: {
+      // canela + monje
+      name: 'Canelonje',
       moment: 'Nació del olor que despierta a toda la casa, nariz por nariz.',
       mischief: 'Dice "paciencia, paciencia" y se come primero el centro.',
       gift: 'Inhala despacio... y exhala canela.',
@@ -401,6 +440,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ guardian and legend
     quiltimoth: {
+      // manta + mariposa
+      name: 'Mantariposa',
       moment: 'Nació cuando todas las camisetas que se quedaron pequeñas se cosieron en una sola colcha.',
       mischief: 'Dobla las alas y olvida todos los nombres que lleva cosidos por dentro.',
       gift: 'Abre las alas sobre la cama, y cada retazo cuenta un año.',

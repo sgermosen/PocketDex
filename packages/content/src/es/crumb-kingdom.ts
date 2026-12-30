@@ -9,7 +9,7 @@
  * - Food has another name in every country. We write pan, miel, helado, pastel, papa, banana, refrigerador. Only the peas
  *   keep all three of their names, because that is the joke.
  *   Two foods follow the picture, not the English word: the river is amber, so it is honey (few of us grew up with maple syrup), and
- *   the golden triangle that Swapwich got for his sandwich is an empanada.
+ *   the golden triangle that Cambiwich got for his sandwich is an empanada.
  * - Some innocent kitchen sentences make grown-ups laugh for the wrong reason. Read a new one twice before it stays.
  */
 import type { GlobeText } from '../translate.ts';
@@ -150,6 +150,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ licking the spoon
     stirlock: {
+      // cuchara + lupa, what every detective carries
+      name: 'Cucharlupa',
       moment: 'Nació en una cuchara de madera, entre "solo una probadita" y la probadita número siete.',
       // "con las manos en la masa" (hands in the dough): red-handed. Here it is the tongue.
       mischief: 'Lo encuentras con la lengua en la masa y dice que está investigando.',
@@ -158,6 +160,8 @@ export const globe: GlobeText = {
       trick: 'Caso cerrado',
     },
     beaterix: {
+      // batir + Beatriz
+      name: 'Batitriz',
       moment: 'Nació cuando dos personas se repartieron las varillas de la batidora, y cada una juraba que la otra tenía más chocolate.',
       mischief: 'Tiene dos cabezas, y las dos gritan al mismo tiempo: "¡No es justo!".',
       gift: 'Reparte por los dos lados a la vez, hasta que dos narices se encuentran en el medio.',
@@ -165,6 +169,8 @@ export const globe: GlobeText = {
       trick: 'Nariz con nariz',
     },
     bowliver: {
+      // tazón + Óliver, who asked for more
+      name: 'Tazóliver',
       moment: 'Nació el día en que un tazón quedó tan bien lamido que alguien lo guardó sin lavarlo.',
       mischief: 'Grita "¿hay más?" dentro de su tazón, y el eco le da la razón: "Más, más, más".',
       gift: 'Donde tú ves un tazón vacío, encuentra una última cucharada.',
@@ -192,6 +198,8 @@ export const globe: GlobeText = {
       trick: 'Soy un tomate',
     },
     refillippa: {
+      // rellenar + Jennifer
+      name: 'Rellenifer',
       moment: 'Nació cuando alguien dijo "gracias, ya no puedo más" y en su plato aparecieron otras tres cucharadas.',
       mischief: 'Dice: "¡Mira, un colibrí!". Cuando vuelves a mirar, tu plato está lleno otra vez.',
       gift: 'Sabe que "¿ya comiste?" es otra forma de decir "te quiero".',
@@ -227,6 +235,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the packed lunch
     sandwish: {
+      // sándwich + beso
+      name: 'Sandbeso',
       moment: 'Nació en la cajita del almuerzo, de una nota debajo del sándwich: un corazón, un beso y una huella de mantequilla.',
       mischief: 'Lee tu notita antes que tú y se la cuenta a la manzana.',
       gift: 'Viaja en tu mochila, para que al mediodía tengas un pedacito de casa.',
@@ -234,6 +244,8 @@ export const globe: GlobeText = {
       trick: 'Huella de mantequilla',
     },
     swapwich: {
+      // cambiar + sándwich
+      name: 'Cambiwich',
       moment: 'Nació en el recreo, cuando un sándwich de queso se cambió por dos empanadas. De los dos lados pensaron lo mismo: "¡Gané!".',
       mischief: 'Cambia almuerzos, gorros y, los viernes, la izquierda por la derecha.',
       gift: 'Con un solo bocado te lleva de visita a otra casa.',
@@ -253,6 +265,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ something cold on a hot day
     oopsorbet: {
+      // ¡ups! + sorbete
+      name: 'Upsorbete',
       // "del plato a la boca se cae la sopa": between the plate and the mouth the soup falls
       moment: 'Nació en el viaje de la mano a la boca. Era el último bocado de helado. No llegó.',
       mischief: 'Se agarra fuerte con los dos brazos, dice "esta vez no me caigo" y se resbala igual.',
@@ -270,6 +284,8 @@ export const globe: GlobeText = {
       trick: 'Panzazo al charco',
     },
     scoopberg: {
+      // helado + iceberg
+      name: 'Heladoberg',
       moment: 'Nació la noche de más calor, cuando toda la familia se sentó en el suelo de la cocina con un solo helado y cinco cucharas.',
       mischief: 'Se come todo el chocolate y le echa la culpa a la vainilla.',
       gift: 'Guarda una cuchara para quien no pueda dormir.',
@@ -279,6 +295,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the table
     napkindly: {
+      // servilleta + leal
+      name: 'Servilleal',
       moment: 'Nació debajo de la pata corta de la mesa: una servilleta doblada, solo por esa noche. De eso hace nueve años.',
       mischief: 'Se toma el día libre, y toda la sopa se va para un lado.',
       // to know "de qué pata cojea" somebody (which leg is lame): to know their weak spot
@@ -287,6 +305,8 @@ export const globe: GlobeText = {
       trick: 'Estornudo de nueve años',
     },
     tablittle: {
+      // chiquita + mesa
+      name: 'Chiquimesa',
       moment: 'Nació en la mesa chiquita, porque en la grande ya no cabía nadie. Era más baja, más ruidosa y mucho más divertida.',
       mischief: 'Cuenta su mejor chiste justo cuando estás tomando leche.',
       gift: 'Guarda una sillita para cualquier adulto que prefiera sentarse aquí.',
@@ -294,6 +314,8 @@ export const globe: GlobeText = {
       trick: '¡No me hagas reír!',
     },
     sitadel: {
+      // sentada + ciudadela
+      name: 'Sentadela',
       moment: 'Nació cuando doce personas se sentaron a una mesa para seis: en sillas de jardín, en un banquito y en una maleta.',
       mischief: 'Juega a las sillas musicales sin nadie más. Y pierde.',
       // more guests than soup? Add water.
@@ -304,6 +326,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ before and after the first coffee
     grumpresso: {
+      // gruñir + expreso
+      name: 'Gruñexpreso',
       moment: 'Nació a las 6:58, de alguien que antes del café solo sabía decir "mmf".',
       mischief: 'Contesta "mmf" a todo. Hasta a "¿cómo te llamas?".',
       gift: 'Por la mañana se queda a tu lado y no te pregunta absolutamente nada.',
@@ -311,6 +335,8 @@ export const globe: GlobeText = {
       trick: 'Mmf',
     },
     cappucheery: {
+      // capuchino + chispa
+      name: 'Capuchispa',
       moment: 'Nació con el segundo sorbo de café, cuando alguien levantó la vista de la taza y dijo: "¡Buenos días! ¿Hace mucho que me hablas?".',
       mischief: 'Habla tan rápido que ya contestó tu próxima pregunta.',
       gift: 'Le dibuja un corazón en la espuma a quien tiene más cara de sueño.',
@@ -339,6 +365,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the brown banana
     bananope: {
+      // banana + "no, no"
+      name: 'Bananono',
       moment: 'Nació en el frutero, de una banana. El lunes todo el mundo dijo: "Todavía no". El martes todo el mundo dijo: "Ya no".',
       mischief: 'Le sale otra peca cada vez que alguien dice "mañana".',
       gift: 'Se pone más dulce cada día, y solo de descansar.',
@@ -394,6 +422,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the drawer full of sachets
     ketchuproar: {
+      // kétchup + ¡pum!
+      name: 'Ketchupum',
       moment: 'Nació cuando el kétchup no salía, no salía, no salía... y salió. Todo. En una camisa blanca recién lavada.',
       mischief: 'Dice "abrir aquí". Dónde queda "aquí", eso ya no lo dice.',
       gift: 'Le pinta una sonrisa a cada papa aburrida.',
@@ -412,6 +442,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ singles: already exactly right
     tortillow: {
+      // tortilla + manta
+      name: 'Tortimanta',
       moment: 'Nació entre las tortillas de maíz, en su servilleta tibia, cuando una mano entró por una y salió con tres.',
       mischief: 'Envuelve todo lo que tiene cerca: queso, arroz, un primo pequeño.',
       // "a falta de pan, tortillas": when there is no bread
@@ -429,6 +461,8 @@ export const globe: GlobeText = {
       trick: '¡Pop! Adiós, tapa',
     },
     kneezer: {
+      // rodilla + hielo
+      name: 'Rodihielo',
       // three names for one pea, from Argentina to Spain to Mexico
       moment: 'Nació de un paquete congelado de arvejas. O guisantes. O chícharos. Da igual: nadie lo cocina, porque vive curando rodillas.',
       mischief: 'Dice "¡ay!" antes que tú.',
@@ -438,6 +472,8 @@ export const globe: GlobeText = {
       trick: 'Sana, sana',
     },
     kimcheeky: {
+      // kimchi + chillón
+      name: 'Kimchillón',
       moment: 'Nació un segundo después de un "no pica nada", cuando tres personas corrieron por la leche.',
       mischief: 'Promete que casi no pica. Le sale humo por las orejas.',
       gift: 'Te da calorcito por dentro, hasta el meñique del pie.',
@@ -445,6 +481,8 @@ export const globe: GlobeText = {
       trick: 'Casi no pica',
     },
     zesterday: {
+      // limón + ayer
+      name: 'Limonayer',
       moment: 'Nació en la puerta del refrigerador, del medio limón que alguien iba a usar ayer. Y la semana pasada. Y en mayo.',
       // "¿y yo qué soy?": what everybody says who was overlooked. Here the answer is easy.
       mischief: 'Cada vez que alguien corta un limón nuevo, suspira: "¿Y yo qué soy? ¿Medio limón?". Bueno, sí.',
@@ -464,6 +502,8 @@ export const globe: GlobeText = {
       trick: 'De la masa a la mesa',
     },
     wishember: {
+      // deseo + vela, and it stays awake (se desvela)
+      name: 'Desevela',
       moment: 'Nació del primer deseo de cumpleaños del mundo. Se apagaron todas las velitas, menos una. Esa se quedó a escuchar.',
       mischief: 'Sabe lo que pediste y casi, casi lo dice en voz alta.',
       gift: 'Te guarda el deseo calentito hasta que esté en su punto.',

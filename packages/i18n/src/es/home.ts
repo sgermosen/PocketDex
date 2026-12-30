@@ -34,7 +34,8 @@ export const home = {
   well: {
     title: 'Un pozo de los deseos',
     open: 'Abrir el pozo',
-    rests: 'Se está llenando. Listo a las {time}',
+    // Not "a las {time}": at one o'clock it is "a la una"
+    rests: 'Se está llenando. Próximo deseo: {time}',
     found: '¡Mira lo que salió!',
   },
   ways: {

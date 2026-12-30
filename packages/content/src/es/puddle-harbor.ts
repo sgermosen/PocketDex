@@ -4,9 +4,9 @@
  * - "El charco" is also what families on both shores call the ocean between them. Olalejos lives from that.
  * - Many jokes here are sayings that every grandparent knows, bent a little: "al mal tiempo, buenas botas", "poner su
  *   granito de arena", "el mundo es un pañuelo", "llegar a buen puerto". Change the sentence and the joke is gone.
- * - Two old nursery songs hide in Skippaper (the little boat that could not sail) and Dunevan (the keys at the bottom of the sea).
+ * - Two old nursery songs hide in Papelitán (the little boat that could not sail) and Dunevan (the keys at the bottom of the sea).
  *   They are sung on both shores, and both sentences are funny without the song: a boat that will not sail, keys in a dune.
- * - A bucket is a "balde", because of Pailgrim: "en balde" means "in vain".
+ * - A bucket is a "balde", because of Baldegrino: "en balde" means "in vain".
  * - Ducks are always "patitos" and shells always "caracolas". The shorter words are rude in some countries.
  *   A caracola is what one holds to the ear. The flat shell on top of Castlump is not one, so it is "un regalito del mar".
  */
@@ -124,6 +124,8 @@ export const globe: GlobeText = {
       trick: 'Chof, dos, tres',
     },
     splajesty: {
+      // charco + majestad, and it sounds like a carcajada
+      name: 'Charcajestad',
       moment: 'Nació el día en que alguien con corbata miró a la izquierda, miró a la derecha... y saltó también.',
       mischief: 'Toma tanto impulso que tiene que empezar en la calle de al lado.',
       gift: 'Deja que los adultos vuelvan a tener seis años. Justo lo que dura un salto.',
@@ -151,6 +153,8 @@ export const globe: GlobeText = {
       trick: 'Más largo todavía',
     },
     seahoy: {
+      // "¡mar a la vista!"
+      name: 'Maralavista',
       moment: 'Nació en la última colina: "¡El mar! ¡Yo lo vi primero!". Quien manejaba el autobús, que lo ve primero todos los días, no dijo nada.',
       mischief: 'Grita "¡el mar!" cada vez que ve un charco, un lavamanos o un vaso de agua.',
       gift: 'Te sube bien alto para que, esta vez, de verdad lo veas tú primero.',
@@ -174,6 +178,8 @@ export const globe: GlobeText = {
       trick: 'Burbujas en el foso',
     },
     castleaway: {
+      // castillo + lejos
+      name: 'Castilejos',
       moment: 'Nació cuando la marea se llevó el castillo y alguien, en vez de llorar, le dijo adiós con la mano.',
       mischief: 'Se va sin avisar y manda postales empapadas.',
       gift: 'Te enseña que algo puede irse y seguir siendo tuyo.',
@@ -183,6 +189,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ songs in the car
     hummit: {
+      // tararear + cangrejo ermitaño
+      name: 'Tarareño',
       moment: 'Nació un lunes, cuando alguien tarareó en el autobús. El viernes ya tarareaba todo el autobús.',
       mischief: 'Se muda a tu oreja y no paga alquiler.',
       gift: 'Cuando no hay nadie más, te hace la segunda voz.',
@@ -297,6 +305,8 @@ export const globe: GlobeText = {
       trick: 'Barba de espuma',
     },
     armaduck: {
+      // flota (a fleet, and it floats) + ¡cuac!
+      name: 'Flotacuac',
       moment: 'Nació el día en que el patito de la bañera vio el mar por primera vez y preguntó: "¿Quién dejó el agua corriendo?".',
       mischief: 'Dice que es una flota. Es uno solo, pero flotar, flota.',
       gift: 'Cuando algo es muy grande y muy nuevo, va nadando delante de ti.',
@@ -306,6 +316,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ paper boats
     skippaper: {
+      // papelito + capitán
+      name: 'Papelitán',
       moment: 'Nació de una lista de compras doblada en forma de barquito. Nadie se acordó de la leche.',
       mischief: 'Es un barquito chiquitito que no quiere, que no quiere navegar. Ya vio lo que el agua le hace al papel.',
       gift: 'Se lleva tus preocupaciones a bordo. Por ti, hasta se moja.',
@@ -340,6 +352,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ the bucket with a hole
     leakaboo: {
+      // balde + ¡cucú!
+      name: 'Baldecucú',
       moment: 'Nació a medio camino entre el mar y el castillo de arena, cuando de repente el balde ya no pesaba nada.',
       mischief: 'Viene corriendo desde el mar, llega con tres gotas y susurra: "Tarán".',
       gift: 'Deja un hilito de agua en el camino para que siempre sepas volver.',
@@ -347,6 +361,8 @@ export const globe: GlobeText = {
       trick: 'Hola, hoyo',
     },
     pailgrim: {
+      // balde + peregrino
+      name: 'Baldegrino',
       moment: 'Nació en el viaje número treinta con el balde, porque el hoyo de la arena todavía tenía sed.',
       mischief: 'Sube el mar a la playa, balde por balde. El mar se vuelve a bajar solito.',
       gift: 'Sabe que basta con un balde a la vez, y que ningún viaje es en balde.',
@@ -374,6 +390,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ carrying everything
     portakid: {
+      // cargar + cabrita, the little one of Cargabra
+      name: 'Cargabrita',
       moment: 'Nació de un "¡yo llevo la maleta!". Cincuenta pasos después, alguien llevaba la maleta... y a ti.',
       mischief: 'Empaca una ramita, tres piedras y media galleta "para el camino".',
       gift: 'Lleva la cosa más pequeña del mundo como si fuera de oro.',
@@ -381,6 +399,8 @@ export const globe: GlobeText = {
       trick: '¡Qué fuerza!',
     },
     cargoat: {
+      // cargar + cabra
+      name: 'Cargabra',
       moment: 'Nació camino a la playa, cuando una sola persona cargó con todo. Hacer dos viajes es de principiantes.',
       mischief: 'Dice "yo cargo, yo cargo" y pierde una toalla cada diez pasos.',
       gift: 'Agarra lo más pesado y nunca dice cuánto pesa.',
@@ -399,6 +419,8 @@ export const globe: GlobeText = {
       trick: 'Cinco estrellas',
     },
     stayfish: {
+      // ¡me quedo! + estrella
+      name: 'Quedestrella',
       moment: 'Nació de un "ya es hora de irnos", cuando una persona pequeña se acostó en la arena y empezó a pesar como un piano.',
       mischief: 'Dice "yo ya vivo aquí" y se agarra con los cinco brazos.',
       gift: 'Se despide como se debe: de esta ola, y de esta, y de esta otra.',
@@ -424,6 +446,8 @@ export const globe: GlobeText = {
       trick: 'Perdón, fue el tapón',
     },
     ringadinghy: {
+      // remo + remolino + lindo
+      name: 'Remolindo',
       moment: 'Nació en un bote que solo daba vueltas: alguien remaba, alguien cantaba y alguien cuidaba las galletas.',
       mischief: 'Le pregunta el camino a un patito. Siempre es el mismo patito.',
       gift: 'Te da vueltas y más vueltas hasta que llegas justo adonde querías: aquí.',
