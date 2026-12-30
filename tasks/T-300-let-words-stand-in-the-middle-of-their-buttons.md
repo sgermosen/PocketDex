@@ -43,7 +43,7 @@ Baloo 2 asks for lines of 1.6 times its size, because it writes Hindi as well. A
 ## Done when
 - [x] The copies are those of the packages with lower lines, no line of `TYPE` is lower than what they ask for, and no accent sticks out of its line (`apps/mobile/test/ui/fonts.test.ts`)
 - [ ] In photos of the real iPhone app the words of buttons, titles and pills stand where they stand on Android, and *Álbum* has its whole accent
-- [ ] Slanted words are slanted there
+- [x] Slanted words are slanted there
 
 ## Where it stands
 Built on 30 December, 13:50 UTC. The very next step: photos of the real iPhone app (`npm run look -- iphone -g "without 3D: …"`), measured against those from before.
@@ -53,3 +53,6 @@ Built on 30 December, 13:50 UTC. The very next step: photos of the real iPhone a
 
 **(30 December, 14:20 UTC)** `iphone-mya680pm` is back with 28 of 60 screens, all looked at: apart from the words that stand too high in titles, buttons and pills they are right, *grown-ups* stays whole, and U+2060 leaves neither box nor gap on an iPhone. It had no time for the rest, because `parade.ts` waited 75 seconds for a 3D picture that "without 3D" does not have. Repaired.
 The other 38 screens are asked for with the new letters (`iphone-mya81cak`). The very first photo of a simulator came so late that it showed the next screen; it takes one for nobody first now.
+
+**(30 December, 14:43 UTC) The repair works on the real iPhone app.** `iphone-mya771ja` is back with the same 27 screens in the new letters, laid side by side with the old ones: titles stand in the middle of their ribbons, words in the middle of their buttons, numbers and prices beside their pictures, as on Android (the sign *Cozy Hollow* is one point lower there than on Android). *For the grown-up who reads along* is slanted in `screen-legal`. Nothing else has moved.
+Missing: *Álbum* in Spanish, the welcome, the games and the rest of the screens. They come with `iphone-mya8lydk`, sent again at 14:35 UTC because GitHub had no Mac for the first one.
