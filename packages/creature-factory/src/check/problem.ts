@@ -2,10 +2,16 @@
 export interface Problem {
   level: 'error' | 'warning';
   message: string;
+  /** The message without its advice and details: so much has to stand in "meant" when somebody wants it like that. */
+  finding?: string;
 }
 
 export const error = (message: string): Problem => ({ level: 'error', message });
-export const warning = (message: string): Problem => ({ level: 'warning', message });
+export const warning = (finding: string, more = ''): Problem => ({
+  level: 'warning',
+  message: finding + more,
+  finding,
+});
 export const percent = (share: number): string => `${Math.round(share * 100)} %`;
 
 function distance(a: string, b: string): number {

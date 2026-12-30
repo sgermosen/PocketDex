@@ -17,15 +17,19 @@ function read(text: string): { words: string; amounts: number[] } {
 const isAbout = (a: number, b: number): boolean => Math.max(a, b) <= Math.min(a, b) * ABOUT;
 
 /**
- * The warnings that are left when somebody has looked at the others and wants them like that: "meant" in the recipe repeats them
- * word for word. A new warning is seen again this way, also when a part that may cover the mouth a little now covers all of it.
+ * The warnings that are left when somebody has looked at the others and wants them like that: "meant" in the recipe repeats what
+ * they have found, word for word. A new warning is seen again this way, also when a part that may cover the mouth a little now
+ * covers all of it.
  */
-export function undecided(problems: readonly Problem[], meant: readonly string[] = []): Problem[] {
-  const decided = meant.map((text) => ({ text, ...read(text) }));
+export function undecided(problems: readonly Problem[], meant?: unknown): Problem[] {
+  // a list that is none, or holds something else, is an error of its own
+  const texts = Array.isArray(meant) ? meant.filter((text) => typeof text === 'string') : [];
+  const decided = texts.map((text) => ({ text, ...read(text) }));
   const found = new Set<string>();
   const left = problems.flatMap((problem) => {
     const { words, amounts } = read(problem.message);
-    const same = decided.filter((d) => problem.level === 'warning' && d.words === words);
+    const short = read(problem.finding ?? problem.message).words;
+    const same = decided.filter((d) => problem.level === 'warning' && (d.words === short || d.words === words));
     for (const { text } of same) found.add(text);
     if (same.some((d) => d.amounts.every((amount, i) => isAbout(amount, amounts[i])))) return [];
     return [same.length ? warning(`${problem.message} (more or less than what is "meant")`) : problem];

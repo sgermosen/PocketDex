@@ -280,7 +280,7 @@ export class NameCheck {
     if (id) {
       if (top && part.id && this.#ids.has(part.id)) {
         this.problems.push(
-          warning(`${where}: the id "${part.id}" is used twice; "on" and "extends" only find the first one`),
+          warning(`${where}: the id "${part.id}" is used twice`, '; "on" and "extends" only find the first one'),
         );
       }
       this.#ids.add(id);

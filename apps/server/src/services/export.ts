@@ -176,7 +176,7 @@ export class Export {
       [id],
     );
     const days = await db.query(
-      `SELECT day, meters, active_ms, purified, talks, outings, trades, species
+      `SELECT day, meters, active_ms, purified, talks, outings, ended, campfires, together, species
        FROM player_days WHERE player_id = $1 ORDER BY day`,
       [id],
     );

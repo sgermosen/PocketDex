@@ -55,7 +55,7 @@ const WHY: Record<Why, IconName> = {
   gone: 'bag',
   later: 'moon',
 };
-/** The same words as on the globe. */
+/** The globe and other screens say it in the same words. */
 const COMMON = {
   night: 'common.error.quietHours',
   fullDay: 'home.asleep.fullDay',

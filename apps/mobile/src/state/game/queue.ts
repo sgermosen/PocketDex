@@ -2,7 +2,7 @@
  * Commands that the server has not confirmed yet. Neighbouring walks and ticks become one command, as long as that
  * makes no difference to anybody: an afternoon outside would otherwise be thousands of them.
  */
-import type { Command, GameContent, PlayerState, QueuedCommand } from '@game/core';
+import type { Command, GameContent, PlayerState, QueuedCommand, RealmId } from '@game/core';
 import { claimsIn, execute, MINUTE } from '@game/core';
 import type { Ahead } from '../../services/shared/clock.ts';
 import { LONGEST_TICK, NOBODY_KNOWS, putRight, timeOf } from './put-right.ts';
@@ -35,6 +35,9 @@ export function joined(first: Command, second: Command): Walk | Tick | null {
 /** Metres towards the next Light depend on how a walk is cut while the lantern is full. Nobody can see that. */
 const alike = (a: PlayerState, b: PlayerState): boolean =>
   a.light.current === b.light.current && samePlayer({ ...a, light: b.light }, b);
+
+/** Steps count for the globe where they were made, and whoever was met there lives nowhere else. */
+const belongsToTheGlobe = ({ cmd }: QueuedCommand): boolean => cmd.type === 'walk' || cmd.type === 'purify.start';
 
 const shown = ({ shownAt }: QueuedCommand) => (shownAt === undefined ? {} : { shownAt });
 const plain = (e: QueuedCommand): QueuedCommand => ({ id: e.id, at: e.at, tz: e.tz, cmd: e.cmd, ...shown(e) });
@@ -118,6 +121,20 @@ export class CommandQueue {
     // what has been sent may have arrived, and then the server has written down its time
     const fixed = this.entries.findLastIndex((entry) => entry.at <= heard) + 1;
     return putRight(this.entries.slice(fixed), heard, now, aheadBy);
+  }
+
+  /**
+   * All of this was played on the globe `here`, while another phone of the same player has travelled to a different one. So the server comes
+   * back first, or it would look for our friends in the wrong place. Whoever has travelled on this phone has said so already.
+   */
+  startOn(here: RealmId, { realm, encounter }: Pick<PlayerState, 'realm' | 'encounter'>, id: () => string): void {
+    const [first] = this.entries;
+    if (!first || realm === here || !this.entries.some(belongsToTheGlobe)) return;
+    if (this.entries.some(({ cmd }) => cmd.type === 'realm.select')) return;
+    const before = (cmd: Command): Entry => ({ id: id(), at: first.at, tz: first.tz, cmd });
+    // nobody can travel in the middle of a meeting, and this one belongs to the other phone
+    if (encounter) this.entries.unshift(before({ type: 'purify.leave' }), before({ type: 'realm.select', realm: here }));
+    else this.entries.unshift(before({ type: 'realm.select', realm: here }));
   }
 
   /** The next commands for the server. From now on they stay as they are. */

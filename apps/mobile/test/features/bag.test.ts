@@ -49,6 +49,7 @@ const uidOf = (state: PlayerState, speciesId: string): string =>
 const outside = (state: PlayerState): PlayerState => must(state, { type: 'outing.start', together: false });
 const sunset = (state: PlayerState): PlayerState => ({ ...state, outing: { ...state.outing!, sunset: true } });
 const step = (state: PlayerState, id: string, clock = MAY): Step => stepFor(state, content, item(id), clock);
+const said = (next: Step): string => (next.do === 'wait' ? next.why : next.do);
 
 describe('the pockets', () => {
   it('hold everything there is exactly once, in the order of the content', () => {
@@ -117,10 +118,7 @@ describe('what a thing can do now', () => {
   });
 
   it('says why something stays inside', () => {
-    const why = (state: PlayerState, id: string) => {
-      const next = step(state, id);
-      return next.do === 'wait' ? next.why : next.do;
-    };
+    const why = (state: PlayerState, id: string) => said(step(state, id));
     expect(why(friends, 'wind-chime')).toBe('walk');
     expect(why(friends, 'cloud-ride')).toBe('home');
     expect(why(friends, 'firefly-jar')).toBe('use');
@@ -154,6 +152,27 @@ describe('what a thing can do now', () => {
     const { id, speciesId } = home.personal.at(-1)!;
     const met = must(home, { type: 'purify.start', from: { kind: 'personal', id }, mode: 'steps' });
     expect(met.encounter).toMatchObject({ speciesId });
+  });
+
+  it('sends nobody to a globe that sleeps: it says good night as the globe does, and light needs no walk', () => {
+    const { safety } = newPlayer(content, { id: 'p2', now: MAY.now, guest: true, profile: { ageBand: 'kid' } });
+    const child = { ...friends, safety };
+    const tired = { ...child, day: { ...child.day, activeMs: safety.dailyMinutes * MINUTE } };
+    const moments: Array<[Step, PlayerState, Clock]> = [
+      [{ do: 'wait', why: 'night' }, child, at('2026-05-25T20:30')],
+      [{ do: 'wait', why: 'fullDay' }, tired, MAY],
+      [{ do: 'wait', why: 'eclipse' }, child, at('2027-08-02T10:00')],
+    ];
+    const waiting = content.items.map(({ id }) => id).filter((id) => /^(walk|home)$/.test(said(step(child, id))));
+    expect(waiting).toEqual(expect.arrayContaining(['wind-chime', 'cloud-ride', 'memory-lantern']));
+    for (const [good, state, clock] of moments) {
+      expect(run(state, { type: 'outing.start', together: true }, clock).ok, said(good)).toBe(false);
+      for (const id of waiting) expect(step(state, id, clock), id).toEqual(good);
+      expect(step(state, 'firefly-jar', clock), said(good)).toEqual({ do: 'use' });
+    }
+    // the next morning, and for a family that has no quiet hours
+    expect(step(child, 'cloud-ride', at('2026-05-26T08:00'))).toEqual({ do: 'wait', why: 'home' });
+    expect(step(friends, 'cloud-ride', at('2026-05-25T20:30'))).toEqual({ do: 'wait', why: 'home' });
   });
 
   it('sends nobody else while four are waiting at the door', () => {

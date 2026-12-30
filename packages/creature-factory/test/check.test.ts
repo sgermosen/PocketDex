@@ -332,6 +332,28 @@ describe('the checker of recipes', () => {
       expect(messages(fringe(both.map((m) => m.replaceAll('"', ''))))).toEqual([]);
     });
 
+    it('are repeated without the advice that follows them', () => {
+      const flag: Change = (l) =>
+        l.parts.push({ id: 'flag', move: ['sway', 9, 1], parts: [{ shape: 'ball', r: 0.1, at: [0, 1.1, 0] }] });
+      expect(messages(flag).join()).toMatch(/away from it: place it with "at" or set "pivot"/);
+      const decided = (text: string) =>
+        messages((l) => {
+          flag(l);
+          l.meant = [text];
+        });
+      expect(decided('flag moves around a point 1.00 away from it')).toEqual([]);
+      expect(decided('flag moves around a point')).toHaveLength(2);
+    });
+
+    it('do no harm when they are no list', () => {
+      expect(messages((l) => Object.assign(l, { meant: 'fringe covers it' }))).toEqual([
+        expect.stringMatching(/^error: .*meant/),
+      ]);
+      expect(messages((l) => Object.assign(l, { meant: [7, null] }))).toEqual([
+        expect.stringMatching(/^error: .*meant/),
+      ]);
+    });
+
     it('come back when it gets worse', () => {
       const once = both.map((m) => m.replace(/\d+ %/, '10 %'));
       expect(messages(fringe(once))[0]).toMatch(

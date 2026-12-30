@@ -87,7 +87,7 @@ export function twins(id: string, outline: Silhouette, others: ReadonlyMap<strin
   return [...others].flatMap(([other, its]) => {
     const alike = other === id ? 0 : likeness(outline, its);
     return alike > TOO_SIMILAR
-      ? [warning(`its outline is ${Math.round(alike * 100)} % the same as "${other}": change the body`)]
+      ? [warning(`its outline is ${Math.round(alike * 100)} % the same as "${other}"`, ': change the body')]
       : [];
   });
 }
@@ -111,14 +111,14 @@ function limits(assembly: Assembly, kind: Kind): Problem[] {
     const names = new Set(merged.map((bone) => partOf(assembly, bone)));
     problems.push(
       warning(
-        `more moving parts than the ${MOST_JOINTS} joints allow; these will stand still: ${[...names].join(', ')}. ` +
-          'Take "move" away from small parts, or use fewer "chain" joints',
+        `more moving parts than the ${MOST_JOINTS} joints allow; these will stand still: ${[...names].join(', ')}`,
+        '. Take "move" away from small parts, or use fewer "chain" joints',
       ),
     );
   }
   const { size } = assembly.fit.face;
   if (assembly.look.face && size / (assembly.top - assembly.base) < 0.055) {
-    problems.push(warning('the eyes are tiny: on a phone the face cannot be read'));
+    problems.push(warning('the eyes are tiny', ': on a phone the face cannot be read'));
   }
   return problems;
 }
@@ -160,6 +160,6 @@ function colours(look: Look, [main]: readonly string[]): Problem[] {
   const wanted = hexToRgb(main);
   const nearest = Math.min(...Object.values(look.pal).map((c) => hueDistance(hexToRgb(c), wanted)));
   return nearest > 0.42
-    ? [warning(`no colour of the palette is close to ${main}, the colour of this creature on its card`)]
+    ? [warning(`no colour of the palette is close to ${main}`, ', the colour of this creature on its card')]
     : [];
 }

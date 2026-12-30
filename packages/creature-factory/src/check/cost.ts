@@ -68,14 +68,14 @@ export function tooMuch({ detail, triangles, most, sharp, largest }: Cost, kind:
   } else if (detail < COARSE) {
     problems.push(
       warning(
-        `so many parts that all are built at ${percent(detail)} of their detail to fit into ` +
-          `${BUDGET[kind].triangles} triangles; most of them are in ${list(most.map(([name]) => name))}`,
+        `so many parts that all are built at ${percent(detail)} of their detail`,
+        ` to fit into ${BUDGET[kind].triangles} triangles; most of them are in ${list(most.map(([name]) => name))}`,
       ),
     );
   }
   if (sharp < BLURRED) {
     problems.push(
-      warning(`so many painted parts that patterns are ${percent(sharp)} sharp; the largest are ${list(largest)}`),
+      warning(`so many painted parts that patterns are ${percent(sharp)} sharp`, `; the largest are ${list(largest)}`),
     );
   }
   return problems;

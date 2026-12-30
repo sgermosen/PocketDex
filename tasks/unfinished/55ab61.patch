@@ -41,8 +41,29 @@ index 9809b91941031482f6e7554efb7dcff44a258750..c80fc9710773048ae5082b0dbc0ee88a
 +  const message = problem?.message ?? `The server answered ${reply.status}`;
 +  return new NetError(code, message, reply.status, wait, problem?.alone);
  }
+diff --git a/apps/mobile/src/state/game/saved.ts b/apps/mobile/src/state/game/saved.ts
+index 6c8e9b990e8234a89f1a5ace6faef376d99abe24..c5687189e8a50cfa68badf6404264d322e8ba551 100644
+--- a/apps/mobile/src/state/game/saved.ts
++++ b/apps/mobile/src/state/game/saved.ts
+@@ -18,6 +18,8 @@ export interface SavedGame {
+   /** When the last thing happened that the server knows of. */
+   after?: number;
+   live: LiveConfig;
++  /** Version of the app that has written this down. A newer one asks for the whole player: the old one may have left somebody out. */
++  app?: string;
+   /**
+    * Somebody has signed in, but the player has not arrived yet (no network in that moment).
+    * import = the progress of this phone moves into the account. load = the account has its own.
+@@ -38,6 +40,7 @@ export function readSaved(value: unknown): SavedGame | null {
+     queue: Array.isArray(saved.queue) ? saved.queue : [],
+     ...(Number.isFinite(saved.after) ? { after: saved.after! } : {}),
+     live: saved.live ?? DEFAULT_LIVE,
++    ...(typeof saved.app === 'string' ? { app: saved.app } : {}),
+     ...(saved.joining === 'import' || saved.joining === 'load' ? { joining: saved.joining } : {}),
+   };
+ }
 diff --git a/apps/mobile/src/state/game/store.ts b/apps/mobile/src/state/game/store.ts
-index dc6fc211b8a1353ab9d549d8a6cdf0e3e8867688..7a66a5257beed914fe0405090ef82014350ac2da 100644
+index dc6fc211b8a1353ab9d549d8a6cdf0e3e8867688..b4780af5e64961ebd2b4741a44be3825004df1d4 100644
 --- a/apps/mobile/src/state/game/store.ts
 +++ b/apps/mobile/src/state/game/store.ts
 @@ -23,12 +23,14 @@ import {
@@ -91,7 +112,18 @@ index dc6fc211b8a1353ab9d549d8a6cdf0e3e8867688..7a66a5257beed914fe0405090ef82014
    /** One conversation with the server at a time: two answers about the same player must never overtake each other. */
    function exclusive<T>(job: () => Promise<T>): Promise<T> {
      const next = lane.then(job);
-@@ -122,6 +131,7 @@ export function createGame(deps: GameDeps): Game {
+@@ -112,7 +121,9 @@ export function createGame(deps: GameDeps): Game {
+ 
+   function everything(): SavedGame {
+     const { player, content } = store.getState();
+-    return { v: 1, owner, state: player, rev, queue: queue.plain(), after: queue.after, live: content.live };
++    const { live } = content;
++    const { version: app } = deps.app();
++    return { v: 1, owner, state: player, rev, queue: queue.plain(), after: queue.after, live, app };
+   }
+   async function write(): Promise<void> {
+     if (store.getState().phase !== 'playing') return;
+@@ -122,6 +133,7 @@ export function createGame(deps: GameDeps): Game {
  
    function syncState(): GameStore['sync'] {
      if (!deps.session()) return 'guest';
@@ -99,7 +131,7 @@ index dc6fc211b8a1353ab9d549d8a6cdf0e3e8867688..7a66a5257beed914fe0405090ef82014
      if (!deps.net().online()) return 'offline';
      return queue.length || joining ? 'waiting' : 'synced';
    }
-@@ -180,7 +190,7 @@ export function createGame(deps: GameDeps): Game {
+@@ -180,7 +192,7 @@ export function createGame(deps: GameDeps): Game {
      let next = result.state;
      if (owner !== GUEST) {
        next = queue.add({ id: deps.id(), at: now, tz, cmd }, player, next, content);
@@ -108,7 +140,7 @@ index dc6fc211b8a1353ab9d549d8a6cdf0e3e8867688..7a66a5257beed914fe0405090ef82014
      }
      keepTime(next);
      store.setState({ player: next, sync: syncState() });
-@@ -229,6 +239,36 @@ export function createGame(deps: GameDeps): Game {
+@@ -229,6 +241,36 @@ export function createGame(deps: GameDeps): Game {
    async function refreshLive(): Promise<void> {
      const { live } = await deps.net().call('GET /v1/live');
      takeLive(live);
@@ -145,7 +177,7 @@ index dc6fc211b8a1353ab9d549d8a6cdf0e3e8867688..7a66a5257beed914fe0405090ef82014
    }
  
    /** The server has sent the whole player. Commands that it does not know yet run again on top. */
-@@ -236,6 +276,7 @@ export function createGame(deps: GameDeps): Game {
+@@ -236,6 +278,7 @@ export function createGame(deps: GameDeps): Game {
      const playerId = deps.session()?.playerId;
      // an order for another member of the family answers with that member
      if (!playerId || reply.state.id !== playerId) return;
@@ -153,7 +185,7 @@ index dc6fc211b8a1353ab9d549d8a6cdf0e3e8867688..7a66a5257beed914fe0405090ef82014
      if (owner !== playerId) queue.clear();
      const content = takeLive(reply.live);
      const arrived = owner !== playerId;
-@@ -243,7 +284,7 @@ export function createGame(deps: GameDeps): Game {
+@@ -243,7 +286,7 @@ export function createGame(deps: GameDeps): Game {
      rev = reply.rev;
      joining = undefined;
      shelf = null;
@@ -162,7 +194,7 @@ index dc6fc211b8a1353ab9d549d8a6cdf0e3e8867688..7a66a5257beed914fe0405090ef82014
      // it may be a new day since this player was seen last
      if (arrived) run({ type: 'tick', activeMs: 0 });
      showSync();
-@@ -276,6 +317,10 @@ export function createGame(deps: GameDeps): Game {
+@@ -276,6 +319,10 @@ export function createGame(deps: GameDeps): Game {
      const comesBack = owner !== GUEST;
      const here = await onlyHere();
      if (mine !== epoch) return;
@@ -173,7 +205,7 @@ index dc6fc211b8a1353ab9d549d8a6cdf0e3e8867688..7a66a5257beed914fe0405090ef82014
      let reply: PlayerResponse;
      let left = false;
      if (joining === 'import' && here) {
-@@ -283,13 +328,13 @@ export function createGame(deps: GameDeps): Game {
+@@ -283,13 +330,13 @@ export function createGame(deps: GameDeps): Game {
          .call('POST /v1/player/import', { body: { state: here().state } })
          .catch(async (error: unknown) => {
            if (!(error instanceof NetError && NO_IMPORT.has(error.code))) throw error;
@@ -189,7 +221,7 @@ index dc6fc211b8a1353ab9d549d8a6cdf0e3e8867688..7a66a5257beed914fe0405090ef82014
        // a guest has read that the account counts before signing in. Whoever had an account was only asked for the same address
        left = comesBack && here !== null && !hasAll(reply.state, store.getState().player);
      }
-@@ -302,13 +347,23 @@ export function createGame(deps: GameDeps): Game {
+@@ -302,13 +349,23 @@ export function createGame(deps: GameDeps): Game {
  
    /** Sends what is waiting and takes over what the server says. Also useful with an empty queue: is there anything new? */
    async function talk(): Promise<void> {
@@ -214,7 +246,7 @@ index dc6fc211b8a1353ab9d549d8a6cdf0e3e8867688..7a66a5257beed914fe0405090ef82014
      }
      if (queue.length) store.setState({ wentBack: null });
      let size: number = BALANCE.trust.batch;
-@@ -339,7 +394,10 @@ export function createGame(deps: GameDeps): Game {
+@@ -339,10 +396,16 @@ export function createGame(deps: GameDeps): Game {
        }
        if (mine !== epoch) return;
        if (!greeted) {
@@ -224,8 +256,15 @@ index dc6fc211b8a1353ab9d549d8a6cdf0e3e8867688..7a66a5257beed914fe0405090ef82014
 +        refusesUs = false;
          // this answer may contain something that was sent before and never confirmed: the next one is clear about it
          if (queue.length) {
-           if (reply.state) rev = 0;
-@@ -359,10 +417,11 @@ export function createGame(deps: GameDeps): Game {
+-          if (reply.state) rev = 0;
++          if (reply.state) {
++            rev = 0;
++            queue.startOn(store.getState().player.realm, reply.state, deps.id);
++          }
+           continue;
+         }
+       }
+@@ -359,10 +422,11 @@ export function createGame(deps: GameDeps): Game {
    function settle(ids: string[], reply: SyncResponse): void {
      const { player: before, content } = store.getState();
      const { since = Number.POSITIVE_INFINITY } = queue;
@@ -238,7 +277,7 @@ index dc6fc211b8a1353ab9d549d8a6cdf0e3e8867688..7a66a5257beed914fe0405090ef82014
        // nobody whom the family has met just now disappears without a word
        const species = Object.values(before.creatures)
          .filter((one) => one.metAt >= since && !player.creatures[one.uid])
-@@ -414,11 +473,12 @@ export function createGame(deps: GameDeps): Game {
+@@ -414,11 +478,12 @@ export function createGame(deps: GameDeps): Game {
      onServer: (call) =>
        exclusive(async () => {
          // the server has to know what was found a moment ago before somebody gives it away
@@ -254,7 +293,7 @@ index dc6fc211b8a1353ab9d549d8a6cdf0e3e8867688..7a66a5257beed914fe0405090ef82014
          return reply;
        }),
      async forget() {
-@@ -476,9 +536,10 @@ export function createGame(deps: GameDeps): Game {
+@@ -476,9 +541,10 @@ export function createGame(deps: GameDeps): Game {
        await keep();
        failures = 0;
        refusedImport = false;
@@ -266,7 +305,7 @@ index dc6fc211b8a1353ab9d549d8a6cdf0e3e8867688..7a66a5257beed914fe0405090ef82014
          throw error;
        });
        return { refused: refusedImport };
-@@ -515,13 +576,20 @@ export function createGame(deps: GameDeps): Game {
+@@ -515,13 +581,20 @@ export function createGame(deps: GameDeps): Game {
        // some answers of the rules change with the clock alone: at seven the globe wakes up. So every screen asks again
        if (store.getState().player === player) store.setState({});
      },
@@ -290,6 +329,14 @@ index dc6fc211b8a1353ab9d549d8a6cdf0e3e8867688..7a66a5257beed914fe0405090ef82014
        await Promise.all([saver.flush(), sender.flush()]);
        // the conversation may have changed something once more
        await saver.flush();
+@@ -534,6 +607,7 @@ export function createGame(deps: GameDeps): Game {
+   function restore(saved: SavedGame, content: GameContent): void {
+     epoch++;
+     ({ owner, rev, joining } = saved);
++    if (saved.app !== deps.app().version) rev = 0;
+     queue = new CommandQueue(saved.queue, saved.after);
+     shelf = null;
+     begin(migrate(saved.state, content));
 diff --git a/apps/mobile/src/state/game/types.ts b/apps/mobile/src/state/game/types.ts
 index 61965623115caeb1d8fc4fbac9a5944b55ff3ebf..28e709533ed8dc5aff23cb297a2119b5c2f83d6c 100644
 --- a/apps/mobile/src/state/game/types.ts
@@ -384,6 +431,404 @@ index bae9b5754dcc6287038eb28c1780a071f9b9e37c..8539fdac5e953b7ac765e5b73eccb8e0
      quietly(figures.look());
      quietly(reminders.plan());
      if (signedIn()) {
+diff --git a/apps/mobile/test/game-sync-too-old.test.ts b/apps/mobile/test/game-sync-too-old.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..c7bdf8fa23e30a5e7fff9253f5dcea0e8358c603
+--- /dev/null
++++ b/apps/mobile/test/game-sync-too-old.test.ts
+@@ -0,0 +1,392 @@
++/** An app that is too old for our server: the five ways to find out, and in none of them a step or a friend gets lost. */
++import type { Creature, LiveConfig, PlayerState } from '@game/core';
++import { createContent, DAY, DEFAULT_LIVE, defaultSafety, HOUR, SCHEMA_VERSION } from '@game/core';
++import { beforeEach, describe, expect, it, vi } from 'vitest';
++import type { SavedGame } from '../src/state/game/saved.ts';
++import { GAME_KEY, LEFT_KEY } from '../src/state/game/saved.ts';
++import { Phone } from './support/phone.ts';
++import { friendsOf, meetUntil } from './support/walk.ts';
++
++/** The last release has brought a globe with everybody who lives there. The server has it, the app gets it with its update. */
++const release = vi.hoisted(() => ({ globe: '', somebody: '', other: '', isInTheApp: false }));
++vi.mock('@game/content', async (original) => {
++  const real = await original<typeof import('@game/content')>();
++  const globe = real.rawContent.realms.at(-1)!.id;
++  const [somebody, other] = real.rawContent.species.filter((one) => one.realm === globe);
++  Object.assign(release, { globe, somebody: somebody!.id, other: other!.id });
++  return {
++    ...real,
++    // only a phone asks in the language of somebody
++    contentWith(live: LiveConfig, language?: string) {
++      if (language === undefined || release.isInTheApp) return real.contentWith(live, language);
++      const raw = real.rawContentIn(language);
++      const species = raw.species.filter((one) => one.realm !== globe);
++      return createContent({ ...raw, species, realms: raw.realms.filter(({ id }) => id !== globe) }, live);
++    },
++  };
++});
++beforeEach(() => {
++  release.isInTheApp = false;
++});
++
++const SYNC = 'POST /v1/player/sync';
++/** Only apps from this version on are good enough for the server. */
++const liveFrom = (oldest: string, version = 2): LiveConfig => ({
++  ...DEFAULT_LIVE,
++  version,
++  apps: { ios: { newest: '1.1.0', oldest } },
++});
++const family = async (): Promise<Phone> => {
++  const phone = new Phone();
++  await phone.signIn();
++  phone.run({ type: 'outing.start', together: true });
++  await phone.time.pass(5_000);
++  return phone;
++};
++/** Somebody presses "update" in the store and opens the game again. */
++async function update(phone: Phone): Promise<void> {
++  await phone.game.settle();
++  release.isInTheApp = true;
++  phone.version = '1.1.0';
++  phone.server.outdated = null;
++  await phone.restart();
++  await phone.time.pass(1_000);
++}
++const saved = (phone: Phone): Promise<SavedGame | null> => phone.local.get<SavedGame>(GAME_KEY);
++const stranger = (over: Partial<Creature> = {}): Creature => ({
++  uid: 'gift-1',
++  speciesId: release.somebody,
++  level: 1,
++  love: 0,
++  prismatic: false,
++  size: 'normal',
++  metAt: 0,
++  metRealm: release.globe,
++  origin: 'gift',
++  buddyMeters: 0,
++  sinceGlowUp: 0,
++  ...over,
++});
++const seedOf = (speciesId: string) => ({ speciesId, pool: [], meters: 500, walked: 0, plantedAt: 0 });
++
++interface Way {
++  begins(phone: Phone): void | Promise<void>;
++  /** What makes it right again besides the update. */
++  ends?(phone: Phone): void;
++  /** And this is there afterwards. */
++  brings?(state: PlayerState): unknown;
++}
++const WAYS: Record<string, Way> = {
++  'the number in the live settings': {
++    async begins(phone) {
++      phone.server.live = liveFrom('1.1.0');
++      phone.server.outdated = {};
++      await phone.game.refreshLive();
++    },
++  },
++  'the server refuses': {
++    begins(phone) {
++      phone.server.outdated = {};
++    },
++  },
++  'a save in a newer form': {
++    begins(phone) {
++      phone.server.change((state) => ({ ...state, schema: SCHEMA_VERSION + 1 }));
++    },
++    // the constant is the one of this version, so the form goes back instead
++    ends(phone) {
++      phone.server.change((state) => ({ ...state, schema: SCHEMA_VERSION }));
++    },
++  },
++  'a friend whom this app does not know': {
++    begins(phone) {
++      phone.server.change((state) => ({ ...state, creatures: { ...state.creatures, 'gift-1': stranger() } }));
++    },
++    brings: (state) => state.creatures['gift-1'],
++  },
++  'somebody unknown who grows in a pot': {
++    begins(phone) {
++      const [first, ...pots] = phone.server.state.pots;
++      const seed = seedOf(release.somebody);
++      phone.server.change((state) => ({ ...state, pots: [{ ...first!, seed }, ...pots] }));
++    },
++    brings: (state) => state.pots[0]!.seed,
++  },
++  'a globe that this app does not know': {
++    // the child has travelled there on a tablet with a newer app
++    begins(phone) {
++      const { globe } = release;
++      phone.server.change((state) => ({
++        ...state,
++        realm: globe,
++        realms: { ...state.realms, [globe]: { ...state.realms[globe]!, unlocked: true, introSeen: true } },
++      }));
++    },
++    brings: (state) => state.realms[release.globe]!.introSeen,
++  },
++};
++
++describe.each(Object.entries(WAYS))('too old, because: %s', (_, { begins, ends, brings }) => {
++  it('plays on with everything, is silent, and after the update all of it is on the server', async () => {
++    const phone = await family();
++    meetUntil(phone, 2);
++    await phone.time.pass(60_000);
++    expect(phone.store.sync).toBe('synced');
++
++    await begins(phone);
++    const before = phone.player;
++    meetUntil(phone, 5);
++    const { realm, stats } = phone.player;
++    const friends = friendsOf(phone.player);
++    await phone.time.pass(2 * 60_000);
++    expect(phone.store.sync).toBe('outdated');
++    expect(friendsOf(phone.player)).toEqual(friends);
++    expect(phone.player).toMatchObject({ realm, stats, schema: SCHEMA_VERSION });
++    expect(stats.meters).toBeGreaterThan(before.stats.meters);
++
++    // nobody asks again by itself, whatever is played and however often the phone goes into the pocket
++    const asked = phone.server.requests.length;
++    meetUntil(phone, 6);
++    phone.game.sendSoon(0);
++    await phone.time.pass(HOUR);
++    await phone.game.settle();
++    expect(phone.server.requests).toHaveLength(asked);
++    expect((await saved(phone))!.queue.length).toBeGreaterThan(20);
++    expect(phone.store.sync).toBe('outdated');
++    const all = friendsOf(phone.player);
++    const { meters } = phone.player.stats;
++
++    ends?.(phone);
++    await update(phone);
++    expect(phone.store.sync).toBe('synced');
++    expect(friendsOf(phone.server.state)).toEqual(expect.arrayContaining(all));
++    expect(phone.server.state.stats.meters).toBeCloseTo(meters, 5);
++    expect(phone.agrees).toBe(true);
++    if (brings) expect(brings(phone.player)).toBeTruthy();
++    expect(phone.store.wentBack).toBeNull();
++  });
++});
++
++describe('an app that is too old', () => {
++  /** Twenty moves that wait, and an answer that says no. */
++  async function tooOld(alone: Phone['server']['outdated'] = {}): Promise<Phone> {
++    const phone = await family();
++    phone.server.outdated = alone;
++    for (let i = 0; i < 10; i++) {
++      phone.run({ type: 'flag', key: 'onboarded', value: i });
++      phone.walk(20);
++    }
++    await phone.time.pass(2 * 60_000);
++    expect(phone.store.sync).toBe('outdated');
++    return phone;
++  }
++
++  it('sends everything as soon as the operators put the limit back, without a new start', async () => {
++    const phone = await tooOld();
++    phone.server.outdated = null;
++    await phone.game.refreshLive();
++    await phone.time.pass(1);
++    expect(phone.store.sync).toBe('synced');
++    expect(phone.server.state.stats.meters).toBeCloseTo(200, 5);
++    expect(phone.agrees).toBe(true);
++    // and from now on as usual
++    phone.run({ type: 'flag', key: 'onboarded', value: 99 });
++    await phone.time.pass(2_000);
++    expect(phone.server.state.flags.onboarded).toBe(99);
++  });
++
++  it('asks once for every good reason: the app comes to the front, or somebody waits for the answer', async () => {
++    const phone = await tooOld();
++    const asked = phone.server.count(SYNC);
++    phone.game.ask();
++    await phone.time.pass(HOUR);
++    expect(phone.server.count(SYNC)).toBe(asked + 1);
++    await phone.store.syncNow();
++    await phone.time.pass(HOUR);
++    expect(phone.server.count(SYNC)).toBe(asked + 2);
++    // and never with a move in the letter
++    expect(phone.server.letters.slice(-2)).toEqual([[], []]);
++    phone.server.outdated = null;
++    phone.game.ask();
++    await phone.time.pass(1);
++    expect(phone.agrees).toBe(true);
++  });
++
++  it('gets the seeds of the coming days with every no, so that somebody waits on the map', async () => {
++    const phone = await tooOld({ seeds: { '2026-10-20': 20 } });
++    expect(phone.player.seeds).toMatchObject({ '2026-10-14': 7, '2026-10-15': 8, '2026-10-20': 20 });
++    phone.server.outdated = { seeds: { '2026-10-29': 29 } };
++    await phone.time.pass(9 * DAY);
++    phone.game.ask();
++    await phone.time.pass(1);
++    expect(phone.player.seeds).toMatchObject({ '2026-10-29': 29 });
++    // what the server gave does not wait in the queue as something that was played here
++    await phone.game.settle();
++    expect((await saved(phone))!.queue.every(({ cmd }) => !cmd.type.startsWith('sys.'))).toBe(true);
++  });
++
++  it('follows the rules of the grown-up, who may have changed them on another phone', async () => {
++    const phone = await tooOld();
++    const strict = { ...defaultSafety('teen'), radiusM: 300, trading: 'off' as const };
++    phone.server.outdated = { safety: strict };
++    phone.game.ask();
++    await phone.time.pass(1);
++    expect(phone.player.safety).toEqual(strict);
++    expect(phone.store.sync).toBe('outdated');
++  });
++
++  it.each([
++    { seeds: { tomorrow: 'x' }, safety: { radiusM: 'far' } },
++    { seeds: [], safety: null },
++    'something else',
++  ])('stays with what it has when it cannot read what comes along: %j', async (alone) => {
++    const phone = await family();
++    const { seeds, safety } = phone.player;
++    phone.server.outdated = alone as never;
++    phone.run({ type: 'flag', key: 'onboarded', value: 1 });
++    await phone.time.pass(2_000);
++    expect(phone.store.sync).toBe('outdated');
++    expect(phone.player).toMatchObject({ seeds, safety });
++    expect(phone.player.flags.onboarded).toBe(1);
++  });
++
++  it('knows its age without a network, too, also after a new start', async () => {
++    const phone = await family();
++    phone.server.live = liveFrom('1.1.0');
++    await phone.game.refreshLive();
++    expect(phone.store.sync).toBe('outdated');
++    await phone.game.settle();
++    phone.server.online = false;
++    await phone.restart();
++    expect(phone.store.sync).toBe('outdated');
++    phone.version = '1.1.0';
++    await phone.restart();
++    expect(phone.store.sync).toBe('offline');
++  });
++
++  it('does nothing in the account any more, and says why', async () => {
++    const phone = await tooOld();
++    const call = vi.fn(async () => undefined);
++    await expect(phone.store.onServer(call)).rejects.toMatchObject({ code: 'outdated', status: 426 });
++    expect(call).not.toHaveBeenCalled();
++    phone.server.outdated = null;
++    await phone.store.onServer(call);
++    expect(call).toHaveBeenCalledOnce();
++    expect(phone.store.sync).toBe('synced');
++  });
++
++  it('never calls something a failure that the server has done', async () => {
++    const phone = await family();
++    phone.server.routes['POST /v1/gifts/:id/open'] = () => {
++      phone.server.change((state) => ({ ...state, creatures: { ...state.creatures, 'gift-1': stranger() } }));
++      return { gift: 'gift-1', player: phone.server.view() };
++    };
++    const open = () => phone.server.net.call('POST /v1/gifts/:id/open', { params: { id: 'gift-1' } });
++    expect(await phone.store.onServer(open)).toMatchObject({ gift: 'gift-1' });
++    expect(phone.store.sync).toBe('outdated');
++    await update(phone);
++    expect(phone.player.creatures['gift-1']).toMatchObject({ speciesId: release.somebody });
++  });
++});
++
++describe('what a release brings for everybody', () => {
++  it('makes no app too old: a globe that is asleep, quests, things and clothes', async () => {
++    const phone = await family();
++    // the server gives it to every player on the day of a release
++    expect(phone.server.state.realms[release.globe]).toMatchObject({ unlocked: false });
++    phone.server.change((state) => ({
++      ...state,
++      bag: { ...state.bag, 'star-net': 2 },
++      wardrobe: { ...state.wardrobe, owned: [...state.wardrobe.owned, 'hat-of-tomorrow'] },
++      quests: {
++        ...state.quests,
++        walk: [
++          { id: 'q-of-tomorrow', objective: { type: 'walk', meters: 300 }, progress: 0, claimed: false },
++          ...state.quests.walk.slice(1),
++        ],
++      },
++    }));
++    phone.game.sendSoon(0);
++    await phone.time.pass(1);
++    expect(phone.store.sync).toBe('synced');
++    expect(phone.player.bag['star-net']).toBe(2);
++    phone.walk(100);
++    await phone.time.pass(60_000);
++    expect(phone.agrees).toBe(true);
++  });
++
++  it('leaves out whoever is only passing by and has no picture here, and forgets nobody else', async () => {
++    const phone = await family();
++    const visitor = { kind: 'walkby', ring: 0, prismatic: false, size: 'normal', placeSeed: 1, bornAt: 0 } as const;
++    const expiresAt = phone.time.now + DAY;
++    const trail = { ring: 0, prismatic: false, size: 'normal', metersLeft: 100, mistShare: 1, expiresAt } as const;
++    const [known, unknown] = [phone.store.content.species[0]!.id, release.other];
++    phone.server.change((state) => ({
++      ...state,
++      personal: [
++        { ...visitor, id: 'p1', speciesId: unknown, expiresAt },
++        { ...visitor, id: 'p2', speciesId: known, expiresAt },
++      ],
++      trails: [
++        { ...trail, id: 't1', speciesId: unknown },
++        { ...trail, id: 't2', speciesId: known },
++      ],
++      seedBox: [
++        { id: 's1', speciesId: unknown, meters: 500 },
++        { id: 's2', speciesId: known, meters: 500 },
++      ],
++    }));
++    phone.game.sendSoon(0);
++    await phone.time.pass(1);
++    expect(phone.store.sync).toBe('synced');
++    const here = ({ personal, trails, seedBox }: PlayerState) => [personal, trails, seedBox].map((l) => l.map((x) => x.id));
++    expect(here(phone.player)).toEqual([['p2'], ['t2'], ['s2']]);
++    expect(here(phone.server.state)).toEqual([['p1', 'p2'], ['t1', 't2'], ['s1', 's2']]);
++    await update(phone);
++    expect(here(phone.player)).toEqual([['p1', 'p2'], ['t1', 't2'], ['s1', 's2']]);
++  });
++});
++
++describe('a guest', () => {
++  it('has nothing to do with the server, and never hears that the app is too old', async () => {
++    const phone = new Phone();
++    await phone.game.open('en');
++    phone.store.startGuest({ ageBand: 'kid' });
++    phone.server.live = liveFrom('9.0.0');
++    phone.server.outdated = {};
++    await phone.game.refreshLive();
++    phone.walk(50);
++    await phone.time.pass(HOUR);
++    expect(phone.store.sync).toBe('guest');
++    expect(phone.server.requests.map(({ route }) => route)).toEqual(['GET /v1/live']);
++  });
++
++  it('keeps the own game when the player of the account needs a newer app, and gets both right after the update', async () => {
++    const phone = new Phone();
++    await phone.game.open('en');
++    phone.store.startGuest({ ageBand: 'adult' });
++    phone.run({ type: 'outing.start', together: true });
++    meetUntil(phone, 3);
++    const here = friendsOf(phone.player);
++    phone.server.imported = true;
++    phone.server.change((state) => ({ ...state, creatures: { 'gift-1': stranger() } }));
++
++    phone.session = { playerId: phone.server.state.id, role: 'adult' };
++    const signsIn = phone.game.join(phone.server.state.id, 'import', async () => undefined);
++    await expect(signsIn).rejects.toMatchObject({ code: 'outdated' });
++    expect(phone.store).toMatchObject({ sync: 'outdated', phase: 'playing' });
++    expect(friendsOf(phone.player)).toEqual(here);
++    expect(await phone.local.get(LEFT_KEY)).toBeNull();
++    phone.walk(20);
++    await phone.time.pass(HOUR);
++    expect(friendsOf(phone.player)).toEqual(here);
++
++    await update(phone);
++    await phone.time.pass(2 * 60_000);
++    expect(phone.store.sync).toBe('synced');
++    expect(Object.keys(phone.player.creatures)).toEqual(['gift-1']);
++    // the account had a game of its own, so the one of the guest waits here, as always
++    expect(friendsOf((await phone.local.get<SavedGame>(LEFT_KEY))!.state)).toEqual(here);
++    expect(phone.outside).toBe(1);
++  });
++});
 diff --git a/apps/mobile/test/hear.test.ts b/apps/mobile/test/hear.test.ts
 index 37f352de275dc223e2d81d7997b19846751e5880..fbb4c4eb777e80a259b5b968756aad451acffedc 100644
 --- a/apps/mobile/test/hear.test.ts
@@ -438,6 +883,48 @@ index 7dcf2fa74c60f662faa8c93ac5f70026c78091f1..c3183c46f4b1be4dafaec0550c7d8ba6
        session: () => this.session,
        confirmed: () => this.confirmed,
        paused: () => {
+diff --git a/apps/mobile/test/support/server.ts b/apps/mobile/test/support/server.ts
+index d5ad27240d2a0ffca7fc08c8abe621aefc805f61..88ae436354437d56416c45f6e6c94f72984546d4 100644
+--- a/apps/mobile/test/support/server.ts
++++ b/apps/mobile/test/support/server.ts
+@@ -4,6 +4,7 @@
+  */
+ import { contentWith } from '@game/content';
+ import type {
++  ApiError,
+   GameErrorCode,
+   LiveConfig,
+   PlayerResponse,
+@@ -18,6 +19,8 @@ import { NetError } from '../../src/contracts/services.ts';
+ import { createListeners } from '../../src/services/shared/listeners.ts';
+ 
+ type Outcome = SyncResponse['results'][number];
++/** What an app may ask that is too old for everything else. */
++const FROM_OLD_APPS: ReadonlySet<RouteId> = new Set(['GET /v1/live', 'GET /v1/me']);
+ interface Options {
+   body?: unknown;
+   params?: Record<string, string>;
+@@ -40,6 +43,8 @@ export class PretendServer {
+   onTheWay: () => void = () => undefined;
+   /** The work is done, but the phone never hears about it. */
+   loseReplies = 0;
++  /** The app of this phone is too old for the server, which says so and gives this along. null = it is fine. */
++  outdated: NonNullable<ApiError['alone']> | null = null;
+   readonly routes: Partial<Record<RouteId, (options: Options) => unknown>> = {};
+   private readonly known = new Map<string, Outcome>();
+   private readonly changes = createListeners<[boolean]>();
+@@ -96,6 +101,11 @@ export class PretendServer {
+     const body: unknown = options.body === undefined ? undefined : JSON.parse(JSON.stringify(options.body));
+     this.requests.push({ route, body });
+     await this.before(route, body);
++    if (this.outdated && !FROM_OLD_APPS.has(route)) {
++      this.tellTime(this.clock());
++      const alone = JSON.parse(JSON.stringify(this.outdated)) as typeof this.outdated;
++      throw new NetError('outdated', 'This app is too old', 426, undefined, alone);
++    }
+     const reply = this.work(route, { ...options, body });
+     const written = this.clock();
+     this.onTheWay();
 diff --git a/apps/server/src/http/route.ts b/apps/server/src/http/route.ts
 index 5e4fbdb159ec39b98534189741e26e2486f38778..1be3a2d3b6d63cc60bf18e44a896b1c3d16e4f74 100644
 --- a/apps/server/src/http/route.ts
@@ -612,3 +1099,55 @@ index def20218f99522c34752a42477a62f60638d269f..97bc5e96377e356deeb60bfcca982a3c
 +    seedBox: state.seedBox.filter(exists),
 +  };
  }
+diff --git a/tools/test/safety-words.test.ts b/tools/test/safety-words.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..5cfc752b7cc7d105cc187e12af74a25cff573f8f
+--- /dev/null
++++ b/tools/test/safety-words.test.ts
+@@ -0,0 +1,46 @@
++/**
++ * The safety sentences are promises to parents, to the stores and to a lawyer. docs/legal/SAFETY_CONCEPT.md, section 6, and
++ * docs/legal/STORE_FORMS.md, section 6, show them, and the game says them: nobody changes one of the two alone.
++ */
++import { readFileSync } from 'node:fs';
++import { createTranslator, LANGUAGES, type TextKey } from '@game/i18n';
++import { describe, expect, it } from 'vitest';
++
++/** The name of a language at the head of a table. A new language brings its own column. */
++const COLUMN: Record<string, string> = { en: 'English', es: 'Spanish' };
++
++/** The table of one section, a line for each row: what stands at the head of the column, and what stands below it. */
++function tableOf(file: string, section: number): Array<Record<string, string>> {
++  const text = readFileSync(new URL(`../../docs/legal/${file}`, import.meta.url), 'utf8');
++  const part = text.split(/^## /m).find((one) => one.startsWith(`${section}. `)) ?? '';
++  const rows = part.split('\n').filter((line) => line.startsWith('|'));
++  const [head = [], , ...body] = rows.map((line) =>
++    line
++      .split('|')
++      .slice(1, -1)
++      .map((cell) => cell.trim()),
++  );
++  return body.map((cells) => Object.fromEntries(head.map((name, at) => [name, cells[at] ?? ''])));
++}
++
++describe.each(LANGUAGES.map(({ id }) => id))('what we say so that nobody gets hurt, in %s', (language) => {
++  const t = createTranslator(language);
++  const column = COLUMN[language]!;
++
++  it.each(tableOf('SAFETY_CONCEPT.md', 6))('$When', (row) => {
++    const keys = [...(row['In the game'] ?? '').matchAll(/`([^`]+)`/g)].map(([, key]) => key as TextKey);
++    const said = keys.map((key) => t(key));
++    // three pictures say one sentence together, or the same sentence is said in two places
++    const whole = said.length > 0 && said.every((one) => one === said[0]) ? said[0] : said.join(' ');
++    expect(whole).toBe(row[column]);
++  });
++
++  it('before the camera opens', () => {
++    const [everyTime] = tableOf('STORE_FORMS.md', 6);
++    expect(everyTime?.[column]).toBe(`**"${t('ar.safety.words')}"**`);
++  });
++});
++
++it('leaves no sentence out', () => {
++  expect(tableOf('SAFETY_CONCEPT.md', 6)).toHaveLength(13);
++});

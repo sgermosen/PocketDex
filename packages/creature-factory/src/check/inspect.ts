@@ -99,7 +99,7 @@ function floating(pieces: readonly Piece[]): Problem[] {
         }
       }
     });
-    return [warning(`"${name}" floats ${gap.toFixed(2)} away from the rest (write "loose": true if it should)`)];
+    return [warning(`"${name}" floats ${gap.toFixed(2)} away from the rest`, ' (write "loose": true if it should)')];
   });
 }
 
@@ -122,7 +122,8 @@ function pivots({ bones, pieces }: Assembly): Problem[] {
     return far > 0.15
       ? [
           warning(
-            `"${bone.name}" moves around a point ${far.toFixed(2)} away from it: place it with "at" or set "pivot"`,
+            `"${bone.name}" moves around a point ${far.toFixed(2)} away from it`,
+            ': place it with "at" or set "pivot"',
           ),
         ]
       : [];
@@ -139,11 +140,13 @@ function ground({ base, look, pieces }: Assembly, onWater: boolean): Problem[] {
   if (look.life?.float) return [];
   const [place, highest] = onWater ? ['water', 0.01] : ['ground', 0.05];
   if (base > highest) {
-    return [warning(`the model hovers ${base.toFixed(2)} above the ${place}: lower it, add feet or set life.float`)];
+    return [
+      warning(`the model hovers ${base.toFixed(2)} above the ${place}`, ': lower it, add feet or set life.float'),
+    ];
   }
   if (onWater || base > -0.04) return [];
   const lowest = nameOf(pieces.reduce((a, b) => (lowEnd(b) < lowEnd(a) ? b : a)));
   const standing = pieces.find((p) => Math.abs(lowEnd(p)) < 0.03 && nameOf(p) !== lowest);
   if (!standing) return [];
-  return [warning(`"${lowest}" reaches ${(-base).toFixed(2)} below the ground: "${nameOf(standing)}" will hover`)];
+  return [warning(`"${lowest}" reaches ${(-base).toFixed(2)} below the ground`, `: "${nameOf(standing)}" will hover`)];
 }

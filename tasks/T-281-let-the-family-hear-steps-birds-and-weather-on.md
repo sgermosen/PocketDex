@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 10:26
 by: 2026-12-29-a
 needs: []
-files: [apps/mobile/src/stage/globe/Walkers.tsx, apps/mobile/src/stage/globe/Trail.tsx, apps/mobile/src/features/globe/GlobeScreen.tsx, apps/mobile/src/features/globe/use-walk-sound.ts (new), apps/mobile/src/services/shared/walk-sound.ts (new), apps/mobile/test/walk-sound.test.ts (new), apps/mobile/src/services/shared/mixer.ts, packages/sound-factory/README.md, apps/mobile/test/mixer.test.ts, apps/mobile/src/stage/globe/sound.ts (new), apps/mobile/test/support/voice.ts (new), packages/sound-factory/src/effects/weather.ts, packages/sound-factory/test/effects.test.ts, apps/mobile/src/services/create.ts, apps/mobile/src/services/harness/diary.ts, e2e/globe-sound.spec.ts (new), docs/guides/ADD_A_GLOBE.md, apps/mobile/README.md, apps/mobile/src/services/phone/audio.ts]
+files: [apps/mobile/src/stage/globe/Walkers.tsx, apps/mobile/src/stage/globe/Trail.tsx, apps/mobile/src/features/globe/GlobeScreen.tsx, apps/mobile/src/features/globe/use-walk-sound.ts (new), apps/mobile/src/services/shared/walk-sound.ts (new), apps/mobile/test/walk-sound.test.ts (new), apps/mobile/src/services/shared/mixer.ts, packages/sound-factory/README.md, apps/mobile/test/mixer.test.ts, apps/mobile/src/stage/globe/sound.ts (new), apps/mobile/test/support/voice.ts (new), packages/sound-factory/src/effects/weather.ts, packages/sound-factory/test/effects.test.ts, apps/mobile/src/services/create.ts, apps/mobile/src/services/harness/diary.ts, e2e/globe-sound.spec.ts (new), e2e/bag.spec.ts, docs/guides/ADD_A_GLOBE.md, apps/mobile/README.md, apps/mobile/src/services/phone/audio.ts]
 verify: npx vitest run --project mobile walk-sound mixer
 parts: []
 ---
@@ -100,4 +100,5 @@ Played with exactly these lines in the exported app of my own port: "right besid
 - The verify command is green as it was handed over: 34 tests
 - The ten sounds, measured in the built files (`apps/mobile/assets/sounds`): the loudness is what the recipes promise, no tone howls in wind, rain or snow, no band below 1000 Hz swells like a car, and every loop closes without a jump
 - Six of the seven browser tests were green at 16:21, the one about wheels was red by one step. The game is right: whoever gets up while the keeper still glides walks the rest. The test waits now until it has arrived
-- Next: see the new test of the visitor red (`e2e/bag.spec.ts`, "the visitor is the newest wish"), then put the four lines of T-181 into `GlobeScreen.tsx` and see it green; then attack the screen
+- Done (16:28 UTC): the four lines of T-181 stand in `GlobeScreen.tsx`. Their lasting test is "the visitor is the newest wish" in `e2e/bag.spec.ts`: red before, green now. Nothing in it is left to chance: it takes a seed of the day with which somebody lives 74 m north of the start, touches that one on the map, and then calls a visitor out of the real bag
+- Next: attack the screen with `e2e/zz-T-281-*.spec.ts` (wild tapping, all eight globes by day and at night, missing sound files, the sofa, the quiet hours, large letters)

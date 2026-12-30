@@ -2,7 +2,7 @@
 import type { RealmDef, RealmTheme } from '@game/core';
 import type { StageScene } from '../../contracts/stage.ts';
 import { useGame } from '../../state/index.ts';
-import { gardenMood } from './garden-mood.ts';
+import { fogBehind } from './curtain.ts';
 import { daytime } from './use-daytime.ts';
 
 const FALLBACK: RealmTheme = {
@@ -28,25 +28,6 @@ export function themeOf(realm?: string): RealmTheme {
 export const realmOf = (id: string): RealmDef | undefined =>
   useGame.getState().content.realms.find((realm) => realm.id === id);
 
-/** The curtain has the colour of the fog that waits behind it. */
-export function curtainColor(scene: StageScene): string {
-  switch (scene.kind) {
-    case 'empty':
-    case 'title':
-      return '#171a3a';
-    case 'campfire':
-      return '#232a63';
-    case 'glowup':
-      return '#4a4380';
-    case 'encounter':
-    case 'match':
-    case 'photo':
-      return themeOf(scene.realm).fog;
-    case 'showcase':
-      return themeOf(scene.realm).fog;
-    case 'garden':
-      return gardenMood(themeOf(), daytime().part).fog.color;
-    default:
-      return themeOf().fog;
-  }
-}
+/** For the curtain in front of this scene. */
+export const curtainColor = (scene: StageScene): string =>
+  fogBehind(scene, themeOf('realm' in scene ? scene.realm : undefined), daytime().part);

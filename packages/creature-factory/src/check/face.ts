@@ -63,6 +63,9 @@ function overTheEdge({ role, patch: { alpha, uvs } }: Feature): Problem[] {
   });
   if (on >= all * 0.9) return [];
   return [
-    warning(`the ${role} hangs over the edge of its host (${percent(on / all)} on the skin): smaller "gap" or "size"`),
+    warning(
+      `the ${role} hangs over the edge of its host (${percent(on / all)} on the skin)`,
+      ': smaller "gap" or "size"',
+    ),
   ];
 }

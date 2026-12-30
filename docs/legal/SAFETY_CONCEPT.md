@@ -9,7 +9,7 @@ What can go wrong when families walk with our game, what we do about it, and who
 |---|---|
 | **Responsible** | {{OPERATOR_NAME}}, and a deputy. Both names are in the vault, not in this file |
 | **Read again** | Before every release, every spring, and after every incident of class S1 |
-| **Words in the tables** | **Built** = in the code, with a test. **Designed** = in the [UX blueprint](../UX_BLUEPRINT.md), there is no screen yet. **G** = gap in [COMPLIANCE.md](../COMPLIANCE.md#8-what-is-missing) |
+| **Words in the tables** | **Built** = in the game, with a test. Played on 30 December 2026 in the running app. **G** = gap in [COMPLIANCE.md](../COMPLIANCE.md#8-what-is-missing) |
 
 ## 1. Seven basic decisions
 
@@ -38,13 +38,13 @@ What can go wrong when families walk with our game, what we do about it, and who
 | **Water** | Built: nothing waits in water, at a ford, on stepping stones, or within 5 m of a river, canal, ditch, pond, pool, fountain or the sea. Water that dries up in summer counts as well. Pools in private gardens are only known where somebody may wait close by. Better nobody in this place than somebody closer | Grown-up within reach of an arm. We do not play at the edge | The map can be wrong: [checklist 9.1](RELEASE_CHECKLIST.md#9-outside) |
 | **Steep edges** | Built, for whatever the map knows: nothing waits within 10 m of a cliff, a retaining wall, a quarry, a dam, a weir, a waterfall, a cave, a mine shaft, a viewpoint or a road being built, above or below, nor in the middle of a dam or a slope that is drawn as an area. 6 m of an earth bank, an embankment, a town wall, a quay, a pier or the way out of a garage, and of a wall that the map calls lower than 2 m. Below 1 m it is a step. And nothing waits on a bridge or on steps. A visitor comes on this side of the edge as long as there is room. People still walk there: the game only waits further on, and somebody may wait below a cliff. "Say hello" works from 45 m, so nobody has to climb down | Hand in hand near an edge. Stand still, then look at the phone | The map does not know every wall: [checklist 9.1](RELEASE_CHECKLIST.md#9-outside) |
 | **Private and closed ground** | Built: nothing waits in private gardens, schools, nurseries, hospitals, cemeteries, building sites, farms, industry, military land, on golf courses, shooting grounds and ski slopes, or close to railways. What the map does not call public is left out. Who stands in a garden gets a visitor at the street in front of it. Only when there is no street, path or park within 70 m, somebody comes to where the family already is | Stay outside. A fence is a fence | The map can be old: a new building site is not on it until somebody tells us. Then it is a [quiet place](../../infra/README.md#a-wrong-or-dangerous-place-on-the-map) within a day |
-| **Falling, in AR** | Designed: AR is a choice, never needed | Look around first: steps, tables. Then stand still | **G10:** two sentences each time AR opens |
+| **Falling, in AR** | Built: AR is a choice, never needed. Each time, right before the camera opens, the [sentences about steps, tables and streets](STORE_FORMS.md#6-words-that-a-store-wants-to-see-inside-the-app) come, said aloud to those who cannot read. It opens only while everybody stands still, says so when feet move, and closes when somebody walks on | Look around first: steps, tables. Then stand still | How soon a real phone notices feet: [T-005](../../tasks/T-005-test-augmented-reality-on-real-phones.md) |
 | **Tired legs** | Built: goals fit the age and wait until next time, so nobody has to finish one today. For children 60 minutes a day are the end. The globe of a small child ends after 400 m | The youngest legs decide | - |
-| **Walking alone too early** | Built: ages 4 to 9 start with the handshake of two people | [Doctors in the USA](../research/05-health-learning-value.md#3-safe-walking) want an adult with most children under ten | **G25:** also switch the handshake on by default for 7 to 9 |
+| **Walking alone too early** | Built: ages 4 to 9 start with the handshake of two people, until a grown-up allows in the rules that the child may go alone | [Doctors in the USA](../research/05-health-learning-value.md#3-safe-walking) want an adult with most children under ten | - |
 | **Empty battery** | Built: below 15 % the globe says once in a walk that the rest is for calling (sentence 7), then a small sign stays beside the metres and the screen may go dark. The door says it before the walk begins. It is a hint and never a ban. Battery saver in the settings. Offline play works | Charged phone. Keep the rest for calling | - |
 | **We lose each other** | On purpose **no** "where is my child": the position would have to leave the phone | "Stay there and wait for me" | - |
 | **Eclipse** | Built: no walk and no camera while the moon covers the sun, see section 4 | Phone away, special glasses | The list ends with 2030 |
-| **Flashing light** | Designed: calm mode. Never more than [three flashes a second](https://www.w3.org/TR/WCAG22/#three-flashes-or-below-threshold) | - | Test: [checklist 9.8](RELEASE_CHECKLIST.md#9-outside) |
+| **Flashing light** | Built: *Calm pictures* in the settings, by itself when the phone asks for less movement. Nothing that repeats does it more than [three times a second](https://www.w3.org/TR/WCAG22/#three-flashes-or-below-threshold): a test reads every turn in the code | - | Nobody has filmed it yet: [checklist 9.8](RELEASE_CHECKLIST.md#9-outside) |
 | **Cannot stop** | Built: end of the day, no streaks, no loss. [Charter](../ENGAGEMENT.md) | Minutes are your decision | - |
 
 ### Everybody can play
@@ -125,27 +125,28 @@ Only glasses with the mark ISO 12312-2 are safe ([American Astronomical Society]
 
 A smaller number for safety is a small change. **A larger one needs the yes of the responsible person.**
 
-## 6. Sentences for the app
+## 6. The sentences of the game
 
-Ready for `packages/i18n`. Short, calm, never a threat.
+Short, calm, never a threat. They stand in `packages/i18n` under the name in the last column, and `tools/test/safety-words.test.ts` compares both languages word by word: **whoever changes one changes both.**
 
-| # | Moment | English | Spanish |
-|---|---|---|---|
-| 1 | Before the first walk, with three pictures | Eyes up. Hand in hand at the street. Stand still to play. | La vista arriba. En la calle, de la mano. Para jugar, nos paramos. |
-| 2 | Map, first time | The map is a picture, not a guide. Take any safe path: friends turn up everywhere. | El mapa es un dibujo, no una guía. Elige un camino seguro: hay amigos por todas partes. |
-| 3 | "Say hello" while moving, and walking on in an encounter | First we stand still. Then we play. | Primero nos paramos. Luego jugamos. |
-| 4 | Too fast | We wait until you walk again. Never play while riding or driving. | Esperamos hasta que vuelvas a caminar. Nunca juegues al conducir ni en bicicleta. |
-| 5 | At the handshake, about once a week | How is the weather? Too hot, icy or stormy: today we play at home. | ¿Qué tiempo hace? Con mucho calor, hielo o tormenta, hoy jugamos en casa. |
-| 6 | Five minutes before the end | Time to walk home. The light comes with us. | Hora de volver a casa. La luz viene con nosotros. |
-| 7 | Battery below 15 % | The battery is getting sleepy. Let us keep the rest for calling. | La batería tiene sueño. Guardamos lo que queda para llamar. |
-| 8 | Edge of the globe | Here our globe ends. Shall we turn round? | Aquí termina nuestro globo. ¿Damos la vuelta? |
-| 9 | Eclipse day | Today the moon covers the sun. Put me away, and look up only with eclipse glasses. | Hoy la Luna tapa el Sol. Guárdame, y mira arriba solo con gafas de eclipse. |
-| 10 | At the handshake, when the sun goes down before everybody is home | The sun goes down soon. A short round today? | El sol se pone pronto. ¿Hoy solo una vuelta corta? |
-| 11 | At the handshake, after sunset and before it gets light in the morning | The sun is asleep. Only where the street is bright, and with something that shines. | El sol duerme. Solo por calles con luz, y con algo que brille. |
-| 12 | On the way, once, 20 minutes before sunset | Soon it gets dark. Shall we walk home? | Pronto será de noche. ¿Volvemos a casa? |
+| # | When | English | Spanish | In the game |
+|---|---|---|---|---|
+| 1 | At the end of the welcome, with three pictures | Eyes up. Hand in hand at the street. Stand still to play. | La vista arriba. En la calle, de la mano. Para jugar, nos paramos. | `onboarding.door.eyes`, `onboarding.door.hands`, `onboarding.door.still` |
+| 2 | The first 30 m of the very first walk | The map is a picture, not a guide. Take any safe path: friends turn up everywhere. | El mapa es un dibujo, no una guía. Elige un camino seguro: hay amigos por todas partes. | `home.tip` |
+| 3 | Somebody is close and we still walk. We walk on in a meeting, or with the camera open | First we stand still. Then we play. | Primero nos paramos. Luego jugamos. | `home.near.standStill`, `ar.stand` |
+| 4 | Too fast, on the globe and with the camera | We wait until you walk again. Never play while riding or driving. | Esperamos hasta que vuelvas a caminar. Nunca juegues al volante ni en bicicleta. | `home.trouble.tooFast`, `ar.fast` |
+| 5 | At the handshake, about once a week | How is the weather? Too hot, icy or stormy: today we play at home. | ¿Cómo está el tiempo? Con mucho calor, hielo o tormenta, hoy jugamos en casa. | `outing.handshake.weather` |
+| 6 | The minutes of the walk are used up | Time to walk home. The light comes with us. | Hora de volver a casa. La luz viene con nosotros. | `home.sunset.home` |
+| 7 | Battery below 15 %: once in a walk, and at the handshake | The battery is getting sleepy. Let us keep the rest for calling. | La batería tiene sueño. Guardamos lo que queda para llamar. | `home.trouble.battery` |
+| 8 | Edge of the globe | Here our globe ends. Shall we turn round? | Aquí termina nuestro globo. ¿Damos la vuelta? | `home.trouble.outside` |
+| 9 | Eclipse day | Today the moon covers the sun. Put me away, and look up only with eclipse glasses. | Hoy la Luna tapa el Sol. Guárdame, y mira arriba solo con gafas de eclipse. | `common.error.eclipse` |
+| 10 | At the handshake, when the sun goes down before everybody is home | The sun goes down soon. A short round today? | El sol se pone pronto. ¿Hoy solo una vuelta corta? | `outing.handshake.evening.soon` |
+| 11 | At the handshake, after sunset and before it gets light in the morning | The sun is asleep. Only where the street is bright, and with something that shines. | El sol duerme. Solo por calles con luz, y con algo que brille. | `outing.handshake.evening.dark` |
+| 12 | On the way, once, 20 minutes before sunset | Soon it gets dark. Shall we walk home? | Pronto será de noche. ¿Volvemos a casa? | `home.trouble.dusk` |
+| 13 | Five minutes before the minutes of the walk are used up, as a small note | The sun is getting low. Time for the way home. | El sol está bajando. Hora de volver a casa. | `shell.note.dusk` |
 
-Sentences 4 and 6 are from the UX blueprint. Sentence 7 is said on the globe, once in a walk, and at the handshake, where it takes the place of sentence 5. Sentence 9 is said wherever a walk would begin (globe, handshake), instead of sentence 6
-when it catches a family on the way, and when somebody wants to open the camera. The sentence for AR is in [STORE_FORMS.md](STORE_FORMS.md#6-words-that-a-store-wants-to-see-inside-the-app).
+At the handshake there is room for one of them: first 10 or 11, then 7, then 5. Sentence 9 is said wherever a walk would begin (globe, handshake), instead of sentence 6 when it catches a family on the way, and when somebody wants to open
+the camera. The sentences before the camera opens are in [STORE_FORMS.md](STORE_FORMS.md#6-words-that-a-store-wants-to-see-inside-the-app).
 
 ## 7. When something happens
 

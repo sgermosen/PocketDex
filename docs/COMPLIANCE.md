@@ -35,14 +35,14 @@ where it lives. **When a feature breaks a principle, the feature goes.**
 
 | Word | Meaning |
 |---|---|
-| **Built** | In the code on 24 December 2026, with a test |
+| **Built** | In the game, with a test |
 | **Designed** | Decided and written down, not in the code yet |
 | **G1 ... G29** | Something is missing: [section 8](#8-what-is-missing) |
 | **L1 ... L25** | Question for the lawyer: [section 9](#9-questions-for-the-lawyer) |
 | **-** | Nothing open that we know of |
 
-**Most screens did not exist on that day.** A file name in the tables means: this is code. Everything that a family sees or taps is the design of the
-[UX blueprint](UX_BLUEPRINT.md), if the table does not say "built".
+**All screens of the walk are there now.** What the tables say about the walk was compared with the running game on 30 December 2026. A file name in the tables means: this is code.
+How the game behaves in each place stands in the [UX blueprint](UX_BLUEPRINT.md).
 
 **About the sources.** We opened the pages of developer.apple.com and developer.android.com. The network blocked all other sites: what stands here about them comes from search
 extracts. The lawyer reads the original.
@@ -117,7 +117,7 @@ disagree. **For our game the number does not matter:** only an adult opens an ac
 | Step | What happens | Today |
 |---|---|---|
 | 1 | The child plays as a guest. We store nothing | Built |
-| 2 | "Hand the phone to your grown-up": question, year of birth, email, password | Server built. Screens: G6 |
+| 2 | "Hand the phone to your grown-up": question, year of birth, email, password | Built: `account`, proved by `e2e/account.spec.ts` |
 | 3 | First email: who we are, what we want to store, how to say no. The link confirms the address | Built |
 | 4 | "Add a child": text, two empty boxes, two answers of the same look. Version and time are stored | Built: `pairPhone`, proved by `e2e/pairing.spec.ts` |
 | 5 | Second email a day later: what was agreed, and how to take it back | Built: `services/consents.ts` on the server, proved by `e2e/letters.spec.ts` |
@@ -143,11 +143,11 @@ disagree. **For our game the number does not matter:** only an adult opens an ac
 | 4 | Clear words | Eight sentences with pictures, read aloud | G6 |
 | 5 | No harmful use of data | Used for the game and for nothing else | - |
 | 6 | Keep your own rules | [Rules](legal/en/community-rules.md), answer times in the safety concept | - |
-| 7 | Strict start values | All off. Handshake of two people at the start | G25 |
+| 7 | Strict start values | All off. A child under ten starts each walk with the handshake of two people, until a grown-up allows it to go alone | - |
 | 8 | Little data | DATA_MAP | - |
 | 9 | Sharing | With nobody. Friends only after two parents said yes. Names that a child has typed stay in the family | - |
-| 10 | [Location](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services/10-geolocation/) off, and an obvious sign when it is on | No live map in a child's profile | G2, G27 |
-| 11 | Tell the child what parents can see | In the notice for children. A sign in the app is designed | G27 |
+| 10 | [Location](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services/10-geolocation/) off, and an obvious sign when it is on | No live map in a child's profile. The grown-up who uses it sees *Live map* beside the metres, as long as it is on | - |
+| 11 | Tell the child what parents can see | In the notice for children, and in the same words in its settings and on the page of the family | - |
 | 12 | Profiling off | None. The risk score only looks for robots | - |
 | 13 | No nudging | No countdown, no guilt, no streaks | - |
 | 14 | Connected toys | We have none | - |
