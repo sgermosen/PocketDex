@@ -217,7 +217,7 @@ test('read to me: a sleeping globe, and every goal after a touch', async ({ game
   await expect.poll(async () => (await spoken()).at(-1), { message: 'a closed card is quiet' }).toBeNull();
 });
 
-test('a Spanish family without network, somebody who has everything, and a phone that lies on its side of the table', async ({
+test('a Spanish family without network, somebody who has everything, and a tablet that lies on its side', async ({
   game,
 }) => {
   await game.open({ age: 'kid', size: 'small' });
@@ -244,7 +244,11 @@ test('a Spanish family without network, somebody who has everything, and a phone
   await game.do((g) => g.stores.game.setState(({ player: now }) => ({ player: { ...now, personal: [] } })));
   await expect(next(game)).toHaveAccessibleName('Al Duelo de Ánimos');
   await expect(game.page.getByText(/te espera en el próximo paseo/)).toHaveCount(0);
-  await game.page.setViewportSize({ width: SIZES.phone.height, height: SIZES.phone.width });
+  // large screens of Android turn, whatever the app asks for
+  await game.page.setViewportSize({ width: SIZES.tablet.height, height: SIZES.tablet.width });
   await game.settled();
   await expect(next(game)).toBeInViewport({ ratio: 1 });
+  await game.do((g) => g.nav.back());
+  await game.at('saga');
+  await game.picture('turned', { languages: ['es'] });
 });

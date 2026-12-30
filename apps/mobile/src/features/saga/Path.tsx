@@ -1,7 +1,7 @@
 import type { RealmDef } from '@game/core';
 import { Image } from 'expo-image';
 import type { ComponentRef } from 'react';
-import { useEffect, useMemo, useRef } from 'react';
+import { Fragment, useEffect, useMemo, useRef } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Path as Line } from 'react-native-svg';
 import { MistVeil } from '../../fx/index.ts';
@@ -10,6 +10,7 @@ import { useGame } from '../../state/index.ts';
 import { markerOf } from '../../state/stories.ts';
 import { IconButton, mix, READING_WIDTH, usePicture, useText, useTheme } from '../../ui/index.ts';
 import { Landscape } from './Landscape.tsx';
+import { onlyOn } from './one-touch.ts';
 import { friendsBeside, STEP, stopsOf, untoldIn, wayThrough } from './path.ts';
 import { Beside, StopPatch, Title } from './Stop.tsx';
 
@@ -91,7 +92,7 @@ export function Path({ realm, height, sign }: PathProps) {
         icon="story"
         label={t(beats === 'intro' ? 'story.before' : 'story.after')}
         {...(markerOf({ beats, realm: realm.id }, player, content) ? { badge: true as const } : {})}
-        onPress={() => nav.push('story', { beats, realm: realm.id })}
+        onPress={onlyOn('saga', () => nav.push('story', { beats, realm: realm.id }))}
         testID={`book-${beats}`}
       />
     </View>
@@ -122,23 +123,27 @@ export function Path({ realm, height, sign }: PathProps) {
         />
         <Scenery realm={realm} width={width} top={start} seen={seen.length} />
         {book('intro')}
-        {friends.map((species, i) => (
-          <Beside key={species.id} species={species} stop={seen[i]!} next={seen[i + 1]!} width={width} top={start} />
-        ))}
-        {seen.map((stop, i) => (
-          <Title key={stop.stage.id} stop={stop} last={i === stops.length - 1} width={width} top={start} />
-        ))}
-        {seen.map((stop, i) => (
-          <StopPatch
-            key={stop.stage.id}
-            stop={stop}
-            guardian={i === stops.length - 1 ? content.speciesById.get(realm.guardian) : undefined}
-            untold={untold.has(stop.stage.id)}
-            hops={arrived}
-            width={width}
-            top={start}
-          />
-        ))}
+        {/* one stop after the other, so that a screen reader walks along the way */}
+        {seen.map((stop, i) => {
+          const friend = friends[i];
+          const beyond = seen[i + 1];
+          return (
+            <Fragment key={stop.stage.id}>
+              <Title stop={stop} last={i === stops.length - 1} width={width} top={start} />
+              <StopPatch
+                stop={stop}
+                guardian={i === stops.length - 1 ? content.speciesById.get(realm.guardian) : undefined}
+                untold={untold.has(stop.stage.id)}
+                hops={arrived}
+                width={width}
+                top={start}
+              />
+              {friend && beyond ? (
+                <Beside species={friend} stop={stop} next={beyond} width={width} top={start} />
+              ) : null}
+            </Fragment>
+          );
+        })}
         {cleared ? book('outro') : null}
       </View>
       {misty ? (
@@ -150,7 +155,10 @@ export function Path({ realm, height, sign }: PathProps) {
           testID="mist"
         >
           <Bank width={window} />
-          <View style={styles.thick}>{inFront ? <MistVeil amount={1} /> : null}</View>
+          <View style={styles.thick}>
+            {inFront ? <MistVeil amount={1} /> : null}
+            <View style={styles.edge} />
+          </View>
         </View>
       ) : null}
     </ScrollView>
@@ -269,4 +277,13 @@ const styles = StyleSheet.create({
   mist: { position: 'absolute', left: 0, right: 0 },
   bank: { position: 'absolute', left: 0, top: -14 },
   thick: { position: 'absolute', left: 0, right: 0, top: 44, bottom: 0, backgroundColor: '#dce8f5' },
+  // the bank of clouds runs out into the Mist without a line
+  edge: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    height: 56,
+    backgroundImage: 'linear-gradient(180deg, #dce8f5, rgba(220,232,245,0))',
+  },
 });

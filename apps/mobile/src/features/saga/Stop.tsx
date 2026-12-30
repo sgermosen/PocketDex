@@ -30,6 +30,7 @@ import {
   Words,
 } from '../../ui/index.ts';
 import { Figure } from './Figure.tsx';
+import { onlyOn } from './one-touch.ts';
 import type { Stop } from './path.ts';
 import { STEP } from './path.ts';
 
@@ -44,7 +45,7 @@ interface Placed {
   /** The middle of the first stop in the picture. */
   top: number;
 }
-const open = (stop: Stop): void => nav.push('stage', { id: stop.stage.id });
+const open = (stop: Stop): void => onlyOn('saga', () => nav.push('stage', { id: stop.stage.id }))();
 
 /** What can be seen of a stop is said in one sentence. */
 function useSpoken(stop: Stop, untold: boolean): string {
@@ -222,6 +223,7 @@ export const Title = memo(function Title({ stop, last, width, top }: Placed & { 
             kind={here ? 'strong' : 'label'}
             color={here || last ? 'ink' : 'soft'}
             align={last ? 'center' : 'left'}
+            maxFontSizeMultiplier={GROWS}
           >
             {stage.title}
           </Words>
@@ -232,6 +234,8 @@ export const Title = memo(function Title({ stop, last, width, top }: Placed & { 
 });
 /** Titles with three lines fit in here without touching the friends above and below. */
 const ROW = STEP - 40;
+/** More, and the names of two stops would touch. On the postcard they grow as far as every heading. */
+const GROWS = 1.3;
 
 /** A friend who lives in this globe stands beside the way, between two stops. */
 export const Beside = memo(function Beside({
@@ -248,10 +252,10 @@ export const Beside = memo(function Beside({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={species.name}
-      onPress={() => {
+      onPress={onlyOn('saga', () => {
         feel.open();
         nav.push('species', { id: species.id });
-      }}
+      })}
       style={({ pressed }) => [
         styles.friend,
         { left: x * width - FRIEND / 2, top: top + stop.y + STEP / 2 - FRIEND / 2 + 4 },

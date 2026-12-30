@@ -38,4 +38,7 @@ that: rings on the ground, beams over wells, soft shadows, footprints, the fire.
 - [ ] No picture of the browser has changed
 
 ## Where it stands
-Just started.
+**Works:** `stage/look/heard.ts` knows which names the engine has really heard of. The stage opens when that is true for ours, and a sheet with light on it is drawn when that is true for its material (`useSprites`, `spriteMaterial`). Four unit tests, one of them
+looks at every place that uses `spriteMaterial`. In the browser the attic, the lantern, the walk and the overview look as before (`stage`, four tests green, pictures looked at on 30 December).
+**Missing:** the pictures of the real apps with this change (run 52665321906 of "Native apps"). On Android the beams and the dust were missing completely before; if they still are, that is another mistake than this one, and the lines of the log named in T-096 are needed.
+**Next step:** read the pictures in the log of the jobs "Android" and "iOS simulator" (`PICTURE smoke/…`), then tick the boxes.

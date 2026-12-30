@@ -3,6 +3,7 @@ import { BALANCE, charmEffect } from '@game/core';
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
+import type { IconName } from '../../ui/index.ts';
 import {
   Button,
   CoachMark,
@@ -20,6 +21,7 @@ import { ClosingRing } from './ClosingRing.tsx';
 import type { Measures } from './measures.ts';
 import { PaperFan } from './PaperFan.tsx';
 import type { Friend } from './people.ts';
+import { SayLine } from './SayLine.tsx';
 import type { Move } from './solo.ts';
 import { CheerToy, FriendToy, SideToy, SnackToy, SpecialToy } from './Toys.tsx';
 
@@ -48,8 +50,13 @@ export interface CheerTableProps {
   /** From the lower edge of the screen to the lower edge of the toys, and where a finger may come down for the ring. */
   below: number;
   reach: number;
+  /** From the lower edge of the screen: where the words for the ring go. null = somebody else is talking there. */
+  wordsAt: number | null;
   onMove(move: Move): void;
 }
+
+/** Two words beside the fan need all the room that such a phone has. */
+const NARROW = 360;
 
 type Aim = 'cheer' | 'special';
 
@@ -60,13 +67,14 @@ type Aim = 'cheer' | 'special';
 export function CheerTable(props: CheerTableProps) {
   const { view, lane, legal, guest, team, waits, on, walks, steady, tolerance, hint, teaches, measures, below, reach } =
     props;
-  const { onMove } = props;
+  const { wordsAt, onMove } = props;
   const t = useText();
   const { leftHanded } = useTheme();
   const { width, height } = useWindowDimensions();
   const [aim, setAim] = useState<Aim | null>(null);
   const [tray, setTray] = useState(false);
   const { big, side, row } = measures;
+  const narrow = width < NARROW;
 
   // the toy stays in the middle until its cheer has arrived
   const [waited, setWaited] = useState(waits);
@@ -102,14 +110,13 @@ export function CheerTable(props: CheerTableProps) {
     const words = t(wind.move === 'whirl' ? 'match.play.whirl' : 'match.play.puff');
     const feels =
       effect === 'soft' ? t('match.play.windSoft') : effect === 'prickly' ? t('match.play.windPrickly') : null;
-    const fan = <PaperFan fan={wind} effect={effect} size={big} />;
     if (steady && wind.hug === null)
       return (
         <View style={[styles.place, styles.wide, place]}>
-          {fan}
+          <PaperFan fan={wind} effect={effect} size={narrow ? side : big} />
           <Button
             label={words}
-            icon="emote-hug"
+            {...(narrow ? {} : { icon: 'emote-hug' as const })}
             size="big"
             disabled={!guards}
             {...(feels ? { hint: feels } : {})}
@@ -123,9 +130,8 @@ export function CheerTable(props: CheerTableProps) {
       <>
         <View style={[styles.place, styles.column, place]} pointerEvents="none">
           <Animated.View entering={ZoomIn.springify().damping(14).stiffness(260)} exiting={FadeOut.duration(140)}>
-            {fan}
+            <PaperFan fan={wind} effect={effect} size={big} />
           </Animated.View>
-          {wind.hug === null ? <Below>{words}</Below> : null}
         </View>
         {guards ? (
           <ClosingRing
@@ -135,6 +141,7 @@ export function CheerTable(props: CheerTableProps) {
           />
         ) : null}
         {guards ? hand : null}
+        {wind.hug === null && wordsAt !== null ? <Prompt text={words} icon="emote-hug" bottom={wordsAt} /> : null}
       </>
     );
   }
@@ -153,12 +160,14 @@ export function CheerTable(props: CheerTableProps) {
               <SpecialToy size={big} sparks={waits ? sparks : 3} ready waits={waits} />
             )}
           </Animated.View>
-          {waits ? null : <Below>{t('match.play.ring')}</Below>}
         </View>
         {waits ? null : (
           <ClosingRing {...ring} label={t('match.play.now')} onTap={(timing) => onMove({ do: aim, timing })} />
         )}
         {waits ? null : hand}
+        {teaches && !waits && wordsAt !== null ? (
+          <Prompt text={t('match.play.ring')} icon="spark" bottom={wordsAt} />
+        ) : null}
       </>
     );
 
@@ -226,12 +235,10 @@ export function CheerTable(props: CheerTableProps) {
   );
 }
 
-/** The words below the thing in the middle, on a piece of paper: ink on the picture could not be read. */
-const Below = ({ children }: { children: string }) => (
-  <View style={styles.below}>
-    <Words kind="label" align="center" lines={1} maxFontSizeMultiplier={1.2}>
-      {children}
-    </Words>
+/** What the ring asks for. Above everything that a closing ring covers. */
+const Prompt = ({ text, icon, bottom }: { text: string; icon: IconName; bottom: number }) => (
+  <View style={[styles.place, styles.prompt, { bottom }]} pointerEvents="none">
+    <SayLine text={text} icon={icon} />
   </View>
 );
 
@@ -259,15 +266,8 @@ const styles = StyleSheet.create({
   tray: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
   wide: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.normal },
   hug: { flexShrink: 1 },
+  prompt: { alignItems: 'center' },
   hand: { ...StyleSheet.absoluteFill, zIndex: 5 },
-  below: {
-    marginTop: SPACE.tiny + 2,
-    paddingHorizontal: SPACE.medium,
-    paddingVertical: 2,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255,253,246,0.94)',
-    boxShadow: SHADOW.low,
-  },
   sign: {
     alignItems: 'center',
     justifyContent: 'center',

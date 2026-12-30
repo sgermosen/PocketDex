@@ -33,18 +33,22 @@ interface Spot {
   y: number;
   size: number;
 }
-/** On a tablet the two do not stand miles apart. */
-const WIDEST = 620;
+const WIDEST = 660;
+const HIGHEST = 620;
 const RINGS = [0, 1, 2];
 
 export function Duo({ team, guests, view, moves, top, bottom }: DuoProps) {
   const { width } = useWindowDimensions();
-  const high = Math.max(80, bottom - top);
+  // on a tablet they do not stand miles apart, and no phone has room to waste
+  const high = Math.min(HIGHEST, Math.max(80, bottom - top));
+  const upper = top + Math.max(0, bottom - top - high) * 0.6;
   const wide = Math.min(width, WIDEST);
   const left = (width - wide) / 2;
-  const size = Math.min(210, high * 0.56, wide * 0.44);
-  const own: Spot = { x: left + wide * 0.29, y: bottom - size * 0.62, size };
-  const foe: Spot = { x: left + wide * 0.73, y: top + size * 0.86 * 0.6, size: size * 0.86 };
+  const size = Math.min(250, high * 0.56, wide * 0.44);
+  // what is said comes in below the feet, as soon as there is room for it
+  const words = Math.min(34, Math.max(0, high - size * 1.86));
+  const own: Spot = { x: left + wide * 0.31, y: upper + high - size * 0.62 - words, size };
+  const foe: Spot = { x: left + wide * 0.72, y: upper + size * 0.86 * 0.6, size: size * 0.86 };
   const friend = team[view.active];
   const guest = guests[view.foe];
   const { accent, realm } = useTheme();
@@ -110,9 +114,9 @@ const Rug = ({ at, colour }: { at: Spot; colour: string }) => (
       styles.at,
       styles.rug,
       {
-        left: at.x - at.size * 0.66,
+        left: at.x - at.size * 0.62,
         top: at.y + at.size * 0.26,
-        width: at.size * 1.32,
+        width: at.size * 1.24,
         height: at.size * 0.42,
         borderRadius: at.size,
         backgroundColor: mix(colour, colours.paperLight, 0.18),

@@ -45,7 +45,7 @@ test('globe-walk and globe-overview', async ({ game }) => {
   await game.picture('globe-overview', { languages: ['en'] });
 });
 
-test('globe-water: a real town has people beside its river, and nobody at the edge', async ({ game }) => {
+test('globe-water: the water of a town, and nobody at its edge', async ({ game }) => {
   await game.open({ age: 'adult', stage: true });
   await game.do(async (g) => {
     await g.place();
