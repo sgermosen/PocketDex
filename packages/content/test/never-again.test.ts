@@ -37,6 +37,34 @@ const NEVER_AGAIN: Array<[why: string, lines: Record<string, Line>]> = [
       es: ['Espera en la tostadora, sin hacer ruido, hasta que asomas la nariz.', /\btostadora\b[^.]*\bnariz\b/i],
     },
   ],
+  [
+    'nobody blows into a toaster either',
+    {
+      en: ['Blows into everything that does not work: the toaster, the lift.', /\bblows?\b[^.]*\btoaster\b/i],
+      es: ['Sopla todo lo que no funciona: la tostadora, el ascensor.', /\bsopla\b[^.]*\btostadora\b/i],
+    },
+  ],
+  [
+    'stairs are no slide',
+    {
+      en: ['Rolls down the stairs and calls it transport.', /\b(?:rolls?|slides?) down the stairs\b/i],
+      es: ['Baja rodando la escalera.', /\brodando\b[^.]*\bescaleras?\b/i],
+    },
+  ],
+  [
+    'whoever climbs into a freezer cannot open it from inside',
+    {
+      en: ['Knocks from inside the freezer.', /\binside the (?:freezer|fridge)\b/i],
+      es: ['Toca desde adentro del congelador.', /\badentro del (?:congelador|refrigerador)\b/i],
+    },
+  ],
+  [
+    'nobody sits in a washing machine',
+    {
+      en: ['Rides along in the washing machine.', /\brides?\b[^.]*\bwashing machine\b/i],
+      es: ['Se cuela en la lavadora y la hace despegar.', /\bse (?:cuela|mete|sube) (?:en|a) la lavadora\b/i],
+    },
+  ],
   ['a bicycle needs both hands', { en: ['No Hands!', /\bno hands\b/i], es: ['¡Mira, sin manos!', /\bsin manos\b/i] }],
   [
     'a lunch that is swapped at school is a danger for a child with an allergy',
