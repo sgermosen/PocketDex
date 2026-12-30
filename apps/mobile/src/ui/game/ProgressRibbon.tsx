@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
+import { useSize } from '../surfaces/use-size.ts';
 import { Words } from '../text/Words.tsx';
 import { colours, vinyl } from '../theme/colours.ts';
 import { glide } from '../theme/motion.ts';
@@ -27,7 +28,7 @@ export function ProgressRibbon({ value, label, text, icon, colour, height = 24 }
   const { accent, calm } = useTheme();
   const c = colour ? vinyl(colour) : accent;
   const share = Math.min(1, Math.max(0, value));
-  const [width, setWidth] = useState(0);
+  const [{ width }, box] = useSize();
   const at = useSharedValue(share);
   useEffect(() => {
     at.value = glide(share, calm, 'settle');
@@ -48,7 +49,7 @@ export function ProgressRibbon({ value, label, text, icon, colour, height = 24 }
       accessibilityLabel={label}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(share * 100), text: label }}
     >
-      <View style={[styles.box, { height: roll }]} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+      <View {...box} style={[styles.box, { height: roll }]}>
         <View style={[styles.groove, { height, borderRadius: height / 2 }]}>
           {width ? (
             <Animated.View

@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture, useSimultaneousGestures, useTapGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { feel } from '../feel.ts';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
+import { useSize } from '../surfaces/use-size.ts';
 import { colours } from '../theme/colours.ts';
 import { glide } from '../theme/motion.ts';
 import { useTheme } from '../theme/theme.tsx';
@@ -52,7 +53,7 @@ export function Slider({
   testID,
 }: SliderProps) {
   const { accent, calm } = useTheme();
-  const [width, setWidth] = useState(0);
+  const [{ width }, string] = useSize();
   const last = useRef(value);
   const at = useSharedValue((value - min) / (max - min));
   const held = useSharedValue(0);
@@ -134,9 +135,9 @@ export function Slider({
       {less ? sign(less, -1) : null}
       <GestureDetector gesture={both} touchAction="pan-y">
         <View
+          {...string}
           testID={testID}
           style={styles.touch}
-          onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
           accessible
           accessibilityRole="adjustable"
           accessibilityLabel={label}

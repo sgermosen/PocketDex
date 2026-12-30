@@ -1,9 +1,10 @@
 import type { AvatarLook } from '@game/core';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { feel } from '../feel.ts';
 import { Icon } from '../icons/Icon.tsx';
+import { useSize } from '../surfaces/use-size.ts';
 import { useText } from '../text/useText.ts';
 import { Words } from '../text/Words.tsx';
 import { glide } from '../theme/motion.ts';
@@ -33,11 +34,12 @@ export interface PeoplePickerProps {
 /** Faces to choose from. Nobody has to read, and whoever is the only one is chosen at once. */
 export function PeoplePicker({ people, value, onChange, label, testID }: PeoplePickerProps) {
   const screen = useWindowDimensions();
-  const [own, setOwn] = useState(0);
+  const [{ width: own }, row] = useSize();
   // the first guess is right for a picker that lies directly on a page, so nothing jumps there
   const width = Math.min(own || screen.width - 2 * SPACE.normal, WIDEST);
   const { across, size } = rowIn(width, Math.min(screen.fontScale, TYPE.label.grow));
-  const place = Math.floor((width - (across - 1) * GAP) / across);
+  // half a point less: the width comes in whole points, and the last face may never fall into the next row
+  const place = Math.floor((width - 0.5 - (across - 1) * GAP) / across);
 
   const only = people.length === 1 ? people[0]!.playerId : null;
   useEffect(() => {
@@ -46,10 +48,10 @@ export function PeoplePicker({ people, value, onChange, label, testID }: PeopleP
 
   return (
     <View
+      {...row}
       testID={testID}
       accessibilityRole="radiogroup"
       accessibilityLabel={label}
-      onLayout={(event) => setOwn(event.nativeEvent.layout.width)}
       style={styles.people}
     >
       {people.map((person) => (

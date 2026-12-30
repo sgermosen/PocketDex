@@ -133,9 +133,9 @@ const styles = StyleSheet.create({
     backgroundColor: colours.paper,
     borderTopLeftRadius: ROUND.huge,
     borderTopRightRadius: ROUND.huge,
-    borderTopWidth: 3,
-    borderColor: colours.paperLight,
-    boxShadow: SHADOW.high,
+    // its light edge is no border: Android makes round paper with a border a hair smaller, and the dark veil would shine through at both sides
+    paddingTop: 3,
+    boxShadow: `inset 0px 3px 0px ${colours.paperLight}, ${SHADOW.high}`,
   },
   grip: { height: 48, alignItems: 'center', justifyContent: 'center' },
   toggle: {
