@@ -120,7 +120,7 @@ test('a child plants, walks, opens and visits: every step is the big button', as
   await seeds(game, 2);
   await seeds(game, 1, 'seed-grand');
   await garden(game);
-  await game.tap('Plant a dream seed');
+  await game.tap('Plant a seed');
   await expect(game.text(/^Somebody of these \d+ is asleep inside\.$/)).toBeVisible();
   await expect(id(game, 'sleepers').getByLabel('Snoozle')).toHaveCount(1);
   await game.picture('seeds', ALL);
@@ -228,7 +228,7 @@ test('a seed with a name on it shows who sleeps inside', async ({ game }) => {
   await seeds(game, 1);
   await game.do((g) => void g.give([{ type: 'seed', speciesId: 'soxolo', meters: 800 }]));
   await garden(game);
-  await game.tap('Plant a dream seed');
+  await game.tap('Plant a seed');
   await expect(game.text('Soxolo is asleep inside.')).toBeVisible();
   await game.picture('named', ALL);
   await id(game, 'plant').click();

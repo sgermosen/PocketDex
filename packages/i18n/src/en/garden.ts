@@ -5,9 +5,9 @@
 export const garden = {
   /** The big button: one kind thing that can be done next. */
   step: {
-    open: 'Open the dream pot',
+    open: 'Open the pot',
     glowUp: '{name} is ready to glow',
-    plant: 'Plant a dream seed',
+    plant: 'Plant a seed',
     care: 'Look after {name}',
   },
   /** Somebody was touched in the meadow. */

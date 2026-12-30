@@ -10,6 +10,8 @@ const BUTTON_TALL = 61;
 export const EDGE = 16;
 const AIR = 8;
 
+/** Screens lower than this have to be sparing. */
+export const LOW_PHONE = 640;
 /** On a low phone the round buttons need every point above them: there the small ones lie as deep on the grass as they can. */
 const LOW = 340;
 

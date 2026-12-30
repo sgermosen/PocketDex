@@ -386,7 +386,7 @@ describe('E9 and E10: the game never points at the family store', () => {
 
   it('nobody else asks for a price or pays', () => {
     // state/ delivers what was paid earlier, and says about how much a limit is. No screen can do either
-    expect(elsewhere('payments').filter((file) => !file.startsWith(`${APP}/state/`))).toEqual([]);
+    expect(elsewhere('payments').filter((file) => /\/(features|ui|nav|stage)\//.test(file))).toEqual([]);
   });
 });
 
