@@ -199,3 +199,7 @@ T-053 (`check-privacy`: a function of `features/festival/use-fetching.ts` is cal
 and has `alignSelf: 'center'` hugs its content in a browser, and it is empty; a phone gives it the whole height. Right in both is a rail around it: `<View style={{ ...StyleSheet.absoluteFill, flexDirection: 'row', justifyContent: 'center' }} pointerEvents="box-none">` with `width: '50%', maxWidth: 300` left for the friend
 (tried with Yoga and in Chromium, 320 to 820 points wide). `e2e/phone-layout.spec.ts` makes an exception for it until then (`FINE`).
 **Repaired (09:15 UTC)** with that rail (`styles.middle`), the exception is gone. Before: 195 points wide, 0 high, and the friend stayed silent; now a finger on its face in `encounter.spec.ts` hears its voice (*a face that does not fit*).
+
+**Seen from outside** (2026-12-30-a, 10:19 UTC), nothing to repair, but two things follow you:
+- **Nobody has a picture of the light itself.** Every picture of the true colours was taken after the burst (`stage-true-colours`). Please look once at six held moments, 0, 0.3, 0.6, 1.0, 1.5 and 2.5 seconds after it, for a small creature and a legend. If you do not come to it, T-283 does it as its step 5
+- T-282 (voice, mischief and the name of the trick) and T-283 (legends, guardians, shimmering colours) wait for this task, because they need the same files

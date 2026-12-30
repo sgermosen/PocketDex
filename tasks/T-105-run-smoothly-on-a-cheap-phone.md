@@ -7,7 +7,7 @@ size: L
 area: app
 status: open
 needs: [T-029, T-039, T-099]
-files: [apps/mobile/src/stage/quality.ts, apps/mobile/src/stage/use-quality.ts, apps/mobile/src/stage/speed.ts (new), apps/mobile/src/stage/globe/work.ts, apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/features/gallery/Gallery.tsx, apps/mobile/src/features/gallery/pages/Speed.tsx (new), packages/globe/src/map/build.ts, apps/mobile/src/state/world/store.ts, apps/mobile/src/contracts/services.ts, apps/mobile/src/services/phone/*, apps/mobile/test/stage/quality.test.ts (new), .github/workflows/native.yml, apps/mobile/README.md (new), docs/ARCHITECTURE.md]
+files: [apps/mobile/src/stage/quality.ts, apps/mobile/src/stage/use-quality.ts, apps/mobile/src/stage/speed.ts (new), apps/mobile/src/stage/globe/work.ts, apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/features/gallery/Gallery.tsx, apps/mobile/src/features/gallery/pages/Speed.tsx (new), packages/globe/src/map/build.ts, apps/mobile/src/state/world/store.ts, apps/mobile/src/contracts/services.ts, apps/mobile/src/services/phone/*, apps/mobile/test/stage/quality.test.ts (new), .github/workflows/native.yml, apps/mobile/README.md (new), docs/ARCHITECTURE.md, apps/mobile/src/features/welcome/*]
 verify: npx vitest run --project mobile stage && npx vitest run --project globe && npm run typecheck
 parts: []
 ---
@@ -55,6 +55,9 @@ In most families the child gets the old phone. Everything was built and looked a
 8. **What runs in the pocket.** Go through everything that has a timer or a sensor (`state/world/*`, `services/phone/*`, `useSignsOfLife` in `nav/Screens.tsx`): with the screen off only the step counter works, with the app in the background nothing of ours does. Write the list into `docs/ARCHITECTURE.md` 5.
 9. **Sizes, watched by a machine:** `native.yml` writes the size of the package into the summary and fails above 120 MB; `tools/release/play-upload.mjs` is not touched.
 10. **A person** with three phones opens the page `speed` in a release build (`EXPO_PUBLIC_HARNESS=1`, how: step 7 of T-099), before and after ten minutes of globe, and fills in the sheet. Without phones: write that into *Where it stands* and leave the task; steps 1 to 9 are pushed anyway.
+11. **Nobody is asked about somebody who has not come yet.** On a slow phone the stage opens its curtain after 8 seconds, whatever is missing, and the question comes after 9 (`PATIENCE_MS` in `features/welcome/use-curtain.ts`). In the real Android app on a slow emulator (`npm run look -- finger`, 30 December) four pictures in a row stood empty: *Is this you?* without the keeper,
+   *How does it feel?* in front of Mist with nobody in it, the door with an empty podium, the first garden without the friend. As long as the model is missing, its painted portrait stands at the same place (the encounter without a 3D picture does it already: `meet/Painted.tsx`; the keeper has its picture in `ui/game`), and the model takes over when it is there, without a jump.
+   `stage.ready()` alone does not say who is there: the actor has to tell it. Places: `FirstMeeting.tsx`, `TheKeeper.tsx`, `Door.tsx`, `JoinsUs.tsx`, and the garden with its first friend.
 
 ## Easy to get wrong
 - **The curtain has the colour of nobody.** A phone that needs more than 3.5 seconds for the first 3D picture sees a light, sandy page with one button between the dark opening and the dark attic of the first start (Android emulator in run
@@ -70,5 +73,6 @@ In most families the child gets the old phone. Everything was built and looked a
 - [ ] `quality.test.ts` proves that every field of `Quality` is used: a level with other numbers changes what is handed to the stage
 - [ ] The largest globe is built without a slice above 20 ms in the test, and the result is the same as before
 - [ ] The numbers stand in `docs/ARCHITECTURE.md`, and three real phones have a filled column in the sheet, or the task says that it waits for them
+- [ ] A model that never comes (test: its file is held back) leaves no question alone: a portrait stands there in the welcome, at the door and in the first garden
 
 **Seen from outside** (2026-12-29-a, 09:21 UTC, by the builder of the games): while the *statue* is played, two sheets of Mist as large as the screen are painted at once, the one of the meeting and the one of the game (`games/toys/Statue.tsx`). Measure that moment first on a cheap phone: one of the two could wait.

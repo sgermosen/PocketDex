@@ -39,7 +39,8 @@ export function Swiper({ children, onCard, edge = SPACE.normal }: SwiperProps) {
     scroller.current?.scrollTo({ x: to * width, animated: !calm });
   };
   const settle = (event: NativeSyntheticEvent<NativeScrollEvent>): void => {
-    if (width <= 0) return;
+    // a page that fell asleep while its cards still moved has no width, and says that it stands at 0
+    if (width <= 0 || event.nativeEvent.layoutMeasurement.width <= 0) return;
     const next = Math.min(last, Math.max(0, Math.round(event.nativeEvent.contentOffset.x / width)));
     if (next !== index) setIndex(next);
   };

@@ -156,11 +156,53 @@ export async function pixelsPerPoint(game: Game, scale: number): Promise<void> {
 }
 const cameras = new WeakMap<Page, CDPSession>();
 
+/** A part of the screen, in shares of its width and height. */
+export interface Part {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+/** How much there is to see in this part: mist makes everything one colour, eyes and a mouth do not. */
+const clearness = (table: Page, picture: string, part: Part): Promise<number> =>
+  table.evaluate(
+    async ({ picture, part }) => {
+      const image = Object.assign(new Image(), { src: picture });
+      await image.decode();
+      const [width, height] = [96, 96];
+      const canvas = Object.assign(document.createElement('canvas'), { width, height });
+      const pen = canvas.getContext('2d')!;
+      const [w, h] = [image.naturalWidth, image.naturalHeight];
+      const [x, y] = [part.left * w, part.top * h];
+      pen.drawImage(image, x, y, part.right * w - x, part.bottom * h - y, 0, 0, width, height);
+      const { data } = pen.getImageData(0, 0, width, height);
+      const light = Array.from(
+        { length: width * height },
+        (_, i) => data[i * 4]! + data[i * 4 + 1]! + data[i * 4 + 2]!,
+      );
+      const middle = light.reduce((sum, one) => sum + one, 0) / light.length;
+      return light.reduce((sum, one) => sum + (one - middle) ** 2, 0);
+    },
+    { picture, part },
+  );
+const TAKES = 10;
+
 /** The state that is on the screen, as picture `number` of the listing, in both languages. */
 export async function shoot(
   game: Game,
   number: number,
-  { fingers, still = 700, pose }: { fingers?: Finger[]; still?: number; pose?: () => Promise<unknown> } = {},
+  {
+    fingers,
+    still = 700,
+    pose,
+    clear,
+  }: {
+    fingers?: Finger[];
+    still?: number;
+    pose?: () => Promise<unknown>;
+    /** Something drifts through the picture: of ten photos the one counts in which this part is seen best. */
+    clear?: Part;
+  } = {},
 ): Promise<void> {
   const { store, shape } = shapeNow();
   await withoutTools(game);
@@ -171,8 +213,19 @@ export async function shoot(
     await game.settled(still);
     // "and now smile"
     await pose?.();
-    const picture = address(await game.page.screenshot({ timeout: 240_000 * PATIENCE }));
+    const photo = async () => address(await game.page.screenshot({ timeout: 240_000 * PATIENCE }));
+    let picture = await photo();
     const table = await game.page.context().newPage();
+    if (clear) {
+      let best = await clearness(table, picture, clear);
+      for (let take = 1; take < TAKES; take++) {
+        await game.page.bringToFront();
+        await game.page.waitForTimeout(600);
+        const next = await photo();
+        const seen = await clearness(table, next, clear);
+        if (seen > best) [best, picture] = [seen, next];
+      }
+    }
     write(
       placeOf(language, store, String(number)),
       await frame(table, picture, { line: lines[language][number - 1]!, shape, ...(fingers ? { fingers } : {}) }),

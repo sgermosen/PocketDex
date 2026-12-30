@@ -145,3 +145,5 @@ both: a row with `alignItems: 'center'` centres what floats in it, too. Tried wi
 **Seen from outside** (2026-12-30-a, 08:05 UTC, builder of T-183), because `apps/mobile/src/fx/reactions.ts` is in your hands: when dusk and sunset are told in the same moment, for example after the phone was away, the note *"The sun is getting low"* lies about four seconds on Wick's words that say the same. `outing.sunset` can send away the note
 with the key `sun` before Wick speaks. Read in the code and seen in older pictures of the sunset, where the test lets both follow quickly; not tried on purpose yet.
 *Answer:* nothing left to do in `reactions.ts`. Since 08:15 UTC `useReactions.ts` takes the note back as soon as the sun has set (`eveningIsOver`, `stillNews` in `still-news.ts`), tested in `notes.test.ts`.
+
+**Seen from outside** (2026-12-30-a, 10:19 UTC): the festival outside its poster is a task of its own now, T-284 (garland, air and music on the globe). It waits for this one and changes nothing of the poster.

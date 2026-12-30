@@ -56,6 +56,13 @@ of open apps:** the phone takes it in the moment in which somebody leaves the ap
 
 **How it was tried:** the unit tests, the browser test of the code (a phone that answers late, another app in front, back again, the page closed), all 15 tests of `place-globe` green on GitHub at 10:05 UTC and the three with the code once more here after the last change (the height of the empty place), and the Kotlin was compiled against the sources of the installed `expo-modules-core` with Kotlin 2.2.0 and Android 15: no complaint about our file. Gradle has not seen it.
 
+**Looked at by 2026-12-30-a:** the Kotlin and the order of on and off against the sources of `expo-modules-core` and React Native. Found and repaired:
+- When the JavaScript of the app starts anew, no activity is known any more in `OnDestroy`: the flag would have stayed for the rest of the game. The module now remembers the window itself.
+- A page that asked again before the flag was off got the old answer, perhaps about a window that Android had made anew since. Now everybody asks the phone (`nav/hidden.ts`).
+- The flag goes off 0.3 seconds after the page was drawn without the code, not two frames after: a slow phone shows a picture some frames later (`nav/hide.ts`).
+- Whoever opens the page and leaves in the same moment finds it covered: until now nobody was listening yet, which matters on an iPhone.
+- The warning jumped when the code was covered; now both states are equally high. A screen reader hears what has come after *Show it again*. The covered page is checked with the largest letters too.
+
 **The very next step: a new native build** (a commit with `[native]` in its message, or *Native apps* by hand), because `look -- phone` puts new JavaScript into the last finished app, and that one has no such module. Then `npm run look -- phone -g "code-"`. Three pictures in `.shots/phone`:
 | Scene | Right is |
 |---|---|
