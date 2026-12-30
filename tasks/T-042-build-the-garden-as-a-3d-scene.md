@@ -81,7 +81,8 @@ stand and the photo spot. The scene only shows and tells what was touched. All b
 
 ## Where it stands
 **Asked for by `everybody` (T-104, 30 December), done at 06:18 UTC:** calm mode had a camera that cuts and shakes nothing, but glided as quickly as without it. Now the way of the camera takes twice as long there, in every set that uses `useShot`, and whoever is touched or stands in a warm
-wind swings less than half as far, pots and doors of the garden, too. All numbers for both moods are in `stage/moves.ts`, `moves.test.ts` holds them. Nobody has watched it with calm eyes yet, a picture does not show speed.
+wind swings less than half as far, pots and doors of the garden, too. All numbers for both moods are in `stage/moves.ts`, `moves.test.ts` holds them. Seen at 06:57 in the browser with calm mode: the garden, half of the way to a friend, and its face at the end. A flight there takes 2.3 instead of 1.1
+seconds (computed). Whether that feels calm only somebody with a phone in the hand can say.
 
 **Works, seen in pictures:** twelve friends by day (phone, small, tablet) and at night (phone, small, tablet), one friend (phone, small, tablet), dusk, 300 friends with four pots, also with low quality and in calm mode, planting and hatching while somebody looks, a new friend who walks in from
 the side, somebody who was let go and walks out, close-ups of friends and pots, the gardens of all eight globes, friends who are still eggs, letters that rise from every sleeper. Meadow, fence, hills, things of the globe, stall, wardrobe, photo spot, string of lights, mushrooms that shine in the evening, picnic quilt, butterflies; pots empty, growing,
