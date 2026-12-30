@@ -1,7 +1,7 @@
 import type { AvatarLook, OfferedCreature } from '@game/core';
 import { StyleSheet, View } from 'react-native';
-import { colours, Icon, inSentences, KeeperMedallion, SPACE, useFreeWindow, useText, Words } from '../../ui/index.ts';
-import { writingIn } from './questions.ts';
+import { colours, Icon, inSentences, KeeperMedallion, SPACE, useText, Words } from '../../ui/index.ts';
+import type { Writing } from './questions.ts';
 import { Somebody, useFacts } from './Somebody.tsx';
 
 export interface Move {
@@ -14,12 +14,19 @@ export interface Move {
   begins?: number | null;
 }
 
+export interface MovesProps {
+  moves: readonly Move[];
+  size?: number;
+  /** Only for moves with a text. */
+  writing?: Writing;
+}
+
 /** Who moves to whom, one line for each of the two. */
-export function Moves({ moves, size = 72 }: { moves: readonly Move[]; size?: number }) {
+export function Moves({ moves, size = 72, writing = 'beside' }: MovesProps) {
   return (
     <View style={styles.moves}>
       {moves.map((move) => (
-        <Line key={move.offer.uid} move={move} size={size} />
+        <Line key={move.offer.uid} move={move} size={size} writing={writing} />
       ))}
     </View>
   );
@@ -28,12 +35,10 @@ export function Moves({ moves, size = 72 }: { moves: readonly Move[]; size?: num
 /** "Bellota / del Sol" instead of "Bellota del / Sol": a short last word is not left alone in a line. */
 const held = (text: string): string => text.replace(/ (\S{1,5})$/, '\u00a0$1');
 
-function Line({ move: { offer, to, text, begins }, size }: { move: Move; size: number }) {
+function Line({ move: { offer, to, text, begins }, size, writing }: { move: Move; size: number; writing: Writing }) {
   const t = useText();
   const { name, facts, said } = useFacts(offer);
   const lower = begins ? t('approvals.begins', { level: begins }) : null;
-  const { width, height, fontScale } = useFreeWindow();
-  const writing = writingIn(width, height, fontScale);
   const short = writing === 'short';
   const below = writing === 'below';
   const align = below ? 'center' : 'left';

@@ -1,7 +1,12 @@
-/** Adds up the numbers of all players per day. The sums contain no reference to anybody and stay for ever. */
+/**
+ * Adds up the numbers of all players per day. The sums contain no reference to anybody and stay for ever. A family that
+ * leaves takes its own days along, but what has been added up once does not become less: a day of last week was what it
+ * was. Only money can go down again, when a store pays it back.
+ */
 import { DAY } from '@game/core';
 import { addDays, utcDay } from '../lib/clock.ts';
 import type { Base } from '../services/base.ts';
+import { REPORT_DAYS } from './cleaning.ts';
 
 const ROLL_UP = `
 WITH played AS (
@@ -26,20 +31,42 @@ SELECT $1::DATE,
   (SELECT COALESCE(jsonb_object_agg(key, n), '{}') FROM met),
   $5
 ON CONFLICT (day) DO UPDATE SET
-  active_players = EXCLUDED.active_players, active_families = EXCLUDED.active_families, together_families = EXCLUDED.together_families,
-  new_families = GREATEST(m.new_families, EXCLUDED.new_families), meters = EXCLUDED.meters, purified = EXCLUDED.purified, talks = EXCLUDED.talks,
-  trades = EXCLUDED.trades, revenue_cents = EXCLUDED.revenue_cents, species = EXCLUDED.species, updated_at = EXCLUDED.updated_at`;
+  active_players = GREATEST(m.active_players, EXCLUDED.active_players),
+  active_families = GREATEST(m.active_families, EXCLUDED.active_families),
+  together_families = GREATEST(m.together_families, EXCLUDED.together_families),
+  new_families = GREATEST(m.new_families, EXCLUDED.new_families),
+  meters = GREATEST(m.meters, EXCLUDED.meters),
+  purified = GREATEST(m.purified, EXCLUDED.purified),
+  talks = GREATEST(m.talks, EXCLUDED.talks),
+  trades = GREATEST(m.trades, EXCLUDED.trades),
+  revenue_cents = EXCLUDED.revenue_cents,
+  species = (SELECT COALESCE(jsonb_object_agg(most.key, most.n), '{}') FROM (
+    SELECT key, max(value::BIGINT) AS n
+    FROM (SELECT * FROM jsonb_each_text(m.species) UNION ALL SELECT * FROM jsonb_each_text(EXCLUDED.species)) AS counts
+    GROUP BY key) AS most),
+  updated_at = EXCLUDED.updated_at`;
 
-/** Days that can still change: local days run ahead of and behind UTC, and phones may have been offline for a week. */
-const OPEN_DAYS = [1, 0, -1, -2, -3, -4, -5, -6, -7, -8];
+/** Local days run ahead of and behind UTC, and most phones without a network find one within a week. */
+const OPEN_DAYS = { from: -8, to: 1 };
+/**
+ * A phone may come back from a longer holiday, and a store may pay back after weeks. Days that the cleaning job has thrown
+ * away would add up to nothing, so nobody asks for them again.
+ */
+const OLD_DAYS = { from: -REPORT_DAYS, to: OPEN_DAYS.from - 1 };
 
-export async function rollUpMetrics({ db, clock, config }: Base): Promise<string> {
+async function addUp({ db, clock, config }: Base, days: { from: number; to: number }): Promise<string> {
   const now = clock.now();
   const today = utcDay(now);
-  for (const n of OPEN_DAYS) {
+  for (let n = days.to; n >= days.from; n--) {
     const day = addDays(today, n);
     const start = Date.parse(`${day}T00:00:00Z`);
     await db.query(ROLL_UP, [day, start, start + DAY, config.env !== 'production', now]);
   }
-  return `${OPEN_DAYS.length} days added up`;
+  return `${days.to - days.from + 1} days added up`;
 }
+
+/** Every few minutes: the days that still change all the time. */
+export const rollUpMetrics = (base: Base): Promise<string> => addUp(base, OPEN_DAYS);
+
+/** Once a day: all others that somebody can still bring something for. */
+export const rollUpOldDays = (base: Base): Promise<string> => addUp(base, OLD_DAYS);

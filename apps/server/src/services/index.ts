@@ -30,6 +30,7 @@ import { GuestImport } from './import.ts';
 import { Lines } from './lines.ts';
 import { LiveStore } from './live.ts';
 import { Notices } from './notices.ts';
+import { AdminNumbers } from './numbers.ts';
 import { Orders } from './orders.ts';
 import { Outbox } from './outbox.ts';
 import { Parties } from './parties.ts';
@@ -104,6 +105,8 @@ export interface Services {
   staff: Staff;
   /** What they can do for one family. */
   support: Support;
+  /** How everybody together is doing. */
+  numbers: AdminNumbers;
 }
 
 export function createServices(
@@ -204,6 +207,7 @@ export function createServices(
     audit,
     staff: new Staff({ base, attempts, background, audit }),
     support: new Support({ base, live, players, settlement, audit, pauses, limiter }),
+    numbers: new AdminNumbers(base, live),
     approvals,
     friends,
     gifts: new Gifts(base, live, players, friends, notices),

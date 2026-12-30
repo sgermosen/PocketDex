@@ -89,15 +89,19 @@ An editor plans a festival, everybody on the team sees how the game is doing, an
 ## Where it stands
 Begun 30 December, 12:20 UTC, after everything named above was read. Order of work: the check in `packages/content` with its test, the console and its pretend server on top of it, then `LiveStore` with `liveSchema`, jobs and mails, numbers, the routes, the tests on both databases, the pages in a real browser, the documents.
 
-- Works: the check for both sides (`packages/content/src/live-check.ts`, `live-gifts.ts`), the console and its pretend server on top of it, `check.test.ts` unchanged and green
-- Missing: `LiveStore`, `liveSchema`, jobs and mails, numbers, routes, their tests, the pages in a browser, the documents
-- Next step: `apps/server/src/services/live-schema.ts`, then `check` and `save` in `services/live.ts`
+- Works (compiles, not tested yet unless it says so): the check for both sides (`packages/content/src/live-check.ts`, `live-gifts.ts`, tested), the console and its pretend server on top of it (`check.test.ts` unchanged and green), `LiveStore` with `also`, `liveSchema`, what "late" means, the job `mail`, the sums of the day, `AdminNumbers`, the five routes
+- Missing: the tests of the server, both databases, the pages in a browser, the documents
+- Next step: `apps/server/test/console/game.test.ts`
 
 Decided:
 - **`translations` moves into `packages/content/src/languages.ts`**, and `index.ts` hands it on. The check names the other languages of the app, and an import back into `index.ts` would go in a circle, which the bundler of the phones complains about. Nothing of the check may run while the package is loaded: a phone loads it, too, and has no `Intl.DisplayNames`.
 - **More rules for offers than the three of step 2**, because `finish.test.ts` holds the charter (E1, E2, E8) for shipped offers only and nobody held it for typed ones: for buttons no named seed (a creature comes out of it, `needsSecondPerson` calls it large), nothing that is left to luck (`seed`, `memory`), no buttons for buttons; for money only looks, the pass, `ride` and `gate`. No shipped offer is touched by it.
 - **Quests of a changed festival have the same hole as offers**, so they give at most what one person may give alone (`BALANCE.support`), looks, and creatures of this very festival to meet or to grow. No pass, no creature that simply joins, no pot. They have to be marked as quests of their festival: with another `tier` they would fill the button card.
 - **Every list of words has its say about every typed text**, not only about announcements: the texts exist once, and families who play in Spanish read them, too. Measured before: the Spanish list refuses none of the 3,621 shipped English texts and none of the 1,721 of the app, and the English one no Spanish text. In news the words about secrets count as well, because they speak to children.
+
+- **Sums of a day never become less** (`GREATEST` in `jobs/metrics.ts`): step 6 believes they do not fall when a family leaves, but the job took the days of the last week down again within ten minutes. Money can still go down, when a store pays back.
+- **A second job, `old metrics`, looks once a day at all older days that `player_days` still has** (to 90 days ago). That answers the note below: a phone may come back after any time without a network. It also takes late refunds out of the money of their day, which nobody did after the eighth day.
+- **`mail` turns red after 30 minutes also for a single letter** that a mail server refuses for ever, for example to an address with a slip in it. It is red until the letter is given up, about 22 hours later. Step 7 wants it so, and T-111 builds on it.
 
 **Seen from outside** (2026-12-30-a, 08:08 UTC, review of the rules): commands that are older than seven days count now when they cannot have been played before (`services/guard.ts`, a holiday without network). So `player_days` may change later than eight days afterwards, and `metrics_days` is rewritten only for tomorrow to eight days ago.
 Let whoever writes an old day say which days have changed, or let the job look at a month once a day.

@@ -430,31 +430,37 @@ describe('the questions for a grown-up', () => {
   });
 
   it('write who moves where so that both answers are seen, on low phones and with large letters', () => {
-    // width and height without the bars of the phone, and how large its letters are
-    const written = {
+    // width and height without the bars of the phone, how large its letters are, and how many further lines the question has
+    const written: Record<string, Parameters<typeof writingIn>> = {
       'the smallest phone': [320, 568, 1],
       'a cheap phone of 640 points, less its two bars': [360, 568, 1],
       'the same with larger letters': [360, 568, 1.3],
       'a longer one': [360, 692, 1],
+      'a longer one, a family that nobody knows': [360, 692, 1, 2],
+      'a longer one, and both begin at a lower level there': [360, 692, 1, 4],
       'an iPhone SE': [375, 647, 1],
+      'an iPhone SE, a family that nobody knows': [375, 647, 1, 2],
       'an iPhone SE with larger letters': [375, 647, 1.3],
-      'most phones': [390, 763, 1],
+      'most phones': [390, 763, 1, 4],
       'most phones with larger letters': [390, 763, 1.3],
-      'a phone that folds': [400, 568, 1],
-      'a tablet with the largest letters': [820, 1132, 2],
-    } as const;
-    expect(
-      Object.fromEntries(Object.entries(written).map(([phone, [w, h, letters]]) => [phone, writingIn(w, h, letters)])),
-    ).toEqual({
+      'a phone that folds': [400, 588, 1, 2],
+      'a phone that folds, and both begin at a lower level there': [400, 588, 1, 4],
+      'a tablet with the largest letters': [820, 1132, 2, 4],
+    };
+    expect(Object.fromEntries(Object.entries(written).map(([phone, sizes]) => [phone, writingIn(...sizes)]))).toEqual({
       'the smallest phone': 'short',
       'a cheap phone of 640 points, less its two bars': 'short',
       'the same with larger letters': 'short',
       'a longer one': 'below',
+      'a longer one, a family that nobody knows': 'below',
+      'a longer one, and both begin at a lower level there': 'short',
       'an iPhone SE': 'below',
+      'an iPhone SE, a family that nobody knows': 'short',
       'an iPhone SE with larger letters': 'short',
       'most phones': 'beside',
       'most phones with larger letters': 'below',
       'a phone that folds': 'beside',
+      'a phone that folds, and both begin at a lower level there': 'short',
       'a tablet with the largest letters': 'beside',
     });
     // where the longest species has no room beside the pictures, it stands below them

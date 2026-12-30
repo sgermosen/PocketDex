@@ -21,6 +21,7 @@ import {
   Words,
 } from '../../ui/index.ts';
 import { TYPE } from '../../ui/theme/type.ts';
+import type { Move } from './Moves.tsx';
 import { Moves } from './Moves.tsx';
 import type { Said } from './questions.ts';
 import { isStranger, writingIn } from './questions.ts';
@@ -41,7 +42,6 @@ export function Question({ question, onSaid }: QuestionProps) {
   const t = useText();
   const { width, height, fontScale } = useFreeWindow();
   const large = width > 700;
-  const small = width < 360 || writingIn(width, height, fontScale) === 'short';
   const family = useSession((s) => s.family);
   const me = useSession((s) => s.playerId);
   const { id, kind, kid, other, trade } = question;
@@ -59,6 +59,26 @@ export function Question({ question, onSaid }: QuestionProps) {
   const about = other && (kind === 'friend' || (kind === 'trade' && trade)) ? kind : null;
   /** A child asks its mother about the trade with her. Nobody has to know that the invented name on the card is the own one. */
   const withMe = kind === 'trade' && other?.playerId === me;
+  const stranger = isStranger(question, family);
+  const moves: Move[] =
+    trade && other
+      ? [
+          {
+            offer: trade.give,
+            to: other.avatar,
+            text: withMe ? t('approvals.movesToYou') : t('approvals.moves', { name: names.other }),
+            begins: beginsAt(trade.give, keepers.get(other.playerId)),
+          },
+          {
+            offer: trade.get,
+            to: child,
+            text: t('approvals.moves', { name: names.kid }),
+            begins: beginsAt(trade.get, keepers.get(kid.playerId)),
+          },
+        ]
+      : [];
+  const further = (stranger ? 2 : 0) + moves.filter(({ begins }) => begins).length;
+  const writing = writingIn(width, height, fontScale, further);
   const [doing, setDoing] = useState<'yes' | 'no' | null>(null);
   const [note, setNote] = useState<string | null>(null);
 
@@ -116,24 +136,8 @@ export function Question({ question, onSaid }: QuestionProps) {
           {question.title}
         </Words>
       )}
-      {trade && other ? (
-        <Moves
-          size={large ? 100 : small ? 60 : 72}
-          moves={[
-            {
-              offer: trade.give,
-              to: other.avatar,
-              text: withMe ? t('approvals.movesToYou') : t('approvals.moves', { name: names.other }),
-              begins: beginsAt(trade.give, keepers.get(other.playerId)),
-            },
-            {
-              offer: trade.get,
-              to: child,
-              text: t('approvals.moves', { name: names.kid }),
-              begins: beginsAt(trade.get, keepers.get(kid.playerId)),
-            },
-          ]}
-        />
+      {moves.length ? (
+        <Moves moves={moves} writing={writing} size={large ? 100 : width < 360 || writing === 'short' ? 60 : 72} />
       ) : null}
       {known ? null : (
         <Words kind="strong" align="center">
@@ -141,7 +145,7 @@ export function Question({ question, onSaid }: QuestionProps) {
         </Words>
       )}
       {about === 'friend' ? <Words align="center">{t('approvals.cheer')}</Words> : null}
-      {isStranger(question, family) ? (
+      {stranger ? (
         <Words align="center" testID="know">
           {about === 'friend' ? t('approvals.knowFirst', { other: names.other }) : t('approvals.know')}
         </Words>

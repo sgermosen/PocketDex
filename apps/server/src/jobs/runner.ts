@@ -2,6 +2,7 @@
  * Background work. Every server process looks for work that is due; a lease in the table `jobs` makes sure that only
  * one of them does it. A job may be cut off at any moment and must simply go on next time.
  */
+import { every } from '../lib/spans.ts';
 import type { Base } from '../services/base.ts';
 
 export interface Job {
@@ -13,6 +14,7 @@ export interface Job {
 }
 export interface JobStatus {
   name: string;
+  /** Missing: it has not run yet. */
   lastRun?: number;
   ok: boolean;
   detail?: string;
@@ -20,17 +22,21 @@ export interface JobStatus {
 
 /** A process that died in the middle of a job blocks it for this long. */
 const LEASE_MS = 10 * 60_000;
+/** A job that is due waits this long at most, also when a process has died with it. After that something stands still. */
+const LATE_MS = LEASE_MS + 5 * 60_000;
 const LOOK_EVERY_MS = 10_000;
 
 export class JobRunner {
   private readonly base: Base;
   private readonly jobs: Job[] = [];
+  private readonly startedAt: number;
   private timer: NodeJS.Timeout | undefined;
   private round: Promise<void> | undefined;
   private stopping = false;
 
   constructor(base: Base) {
     this.base = base;
+    this.startedAt = base.clock.now();
   }
 
   add(...jobs: Job[]): void {
@@ -100,19 +106,35 @@ export class JobRunner {
     }
   }
 
-  /** For the health page of the console. */
+  /**
+   * For the health page of the console: the jobs of this version, whichever process has run them. A row of the table that
+   * no job belongs to any more is left out: it would stand there for ever.
+   */
   async status(): Promise<JobStatus[]> {
-    const rows = await this.base.db.query<{
+    const { db, clock } = this.base;
+    const now = clock.now();
+    const rows = await db.query<{
       name: string;
+      lease_until: number | null;
       last_run: number | null;
       last_ok: boolean | null;
       detail: string | null;
-    }>('SELECT name, last_run, last_ok, detail FROM jobs ORDER BY name');
-    return rows.map((r) => ({
-      name: r.name,
-      ok: r.last_ok ?? true,
-      ...(r.last_run === null ? {} : { lastRun: r.last_run }),
-      ...(r.detail ? { detail: r.detail } : {}),
-    }));
+    }>('SELECT name, lease_until, last_run, last_ok, detail FROM jobs');
+    const byName = new Map(rows.map((row) => [row.name, row]));
+    return this.jobs
+      .map((job): JobStatus => {
+        const { lease_until, last_run = null, last_ok, detail } = byName.get(job.name) ?? {};
+        const due = last_run === null ? this.startedAt : last_run + job.everyMs;
+        // an old result says nothing about today, whether it was good or bad
+        const isLate = now > due + LATE_MS && (lease_until ?? 0) <= now;
+        const says = isLate ? `Is late: should run ${every(job.everyMs)}` : detail;
+        return {
+          name: job.name,
+          ok: !isLate && (last_ok ?? true),
+          ...(last_run === null ? {} : { lastRun: last_run }),
+          ...(says ? { detail: says } : {}),
+        };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
   }
 }

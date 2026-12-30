@@ -1,8 +1,10 @@
 /** Routes that anybody may call, without a session: health, live settings, the list of assets and region packs. */
+import type { HealthResponse } from '@game/core';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { refuse } from '../http/errors.ts';
 import { shortAddress } from '../http/network.ts';
+import type { Base } from '../services/base.ts';
 import type { Area } from './index.ts';
 
 /** true when the client already has this version; the reply is then a 304. */
@@ -16,6 +18,17 @@ export function alreadyHas(request: FastifyRequest, reply: FastifyReply, etag: s
 
 const within = <T>(ms: number, work: Promise<T>, late: T): Promise<T> =>
   Promise.race([work, new Promise<T>((resolve) => setTimeout(() => resolve(late), ms).unref())]);
+
+/** How this process is doing. Whoever asks has little patience: a database that thinks for two seconds counts as away. */
+export async function healthOf({ config, db: database }: Base): Promise<HealthResponse> {
+  const answer = database.query('SELECT 1').then(
+    () => true,
+    () => false,
+  );
+  const db = await within(2_000, answer, false);
+  return { ok: db, version: config.version, db, uptimeS: Math.round(process.uptime()) };
+}
+
 const tileNumber = z
   .string()
   .regex(/^(0|[1-9]\d{0,3})$/)
@@ -27,16 +40,9 @@ export const publicRoutes: Area = ({ app, router, services }) => {
   router.route('GET /healthz', {
     access: 'public',
     async handler({ reply }) {
-      const db = await within(
-        2_000,
-        base.db.query('SELECT 1').then(
-          () => true,
-          () => false,
-        ),
-        false,
-      );
-      if (!db) reply.code(503);
-      return { ok: db, version: base.config.version, db, uptimeS: Math.round(process.uptime()) };
+      const health = await healthOf(base);
+      if (!health.ok) reply.code(503);
+      return health;
     },
   });
 
