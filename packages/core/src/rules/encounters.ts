@@ -11,7 +11,7 @@ import { fail, need } from '../errors.ts';
 import type { ElementId, MoodId, Ring, SpeciesId, StageId } from '../ids.ts';
 import { ELEMENTS, MOODS, WALK_MODES } from '../ids.ts';
 import { gradeOf } from '../ribbon.ts';
-import { isFree, spawnWindow, wildAt, windowStart } from '../spawn.ts';
+import { isFree, MAX_SLOTS, spawnWindow, wildAt, windowStart } from '../spawn.ts';
 import type { Encounter, EncounterPhase, SizeClass, SpawnKind } from '../state.ts';
 import { MINUTE } from '../time.ts';
 import { metEnoughAtHome, needOuting, ringOf, share } from './guards.ts';
@@ -22,8 +22,12 @@ const P = BALANCE.purify;
 const GRACE = 2 * MINUTE;
 /** Used spawns are remembered longer than anybody can meet them. */
 const MEMORY = 5 * MINUTE;
+/** The numbers of those who wait on the map lie far above all that are counted. */
+const WILD_NUMBERS = 1e10;
 
 interface Met {
+  /** See Engine.numberOf(). */
+  number: number;
   speciesId: SpeciesId;
   ring: Ring;
   prismatic: boolean;
@@ -48,7 +52,8 @@ function meetWild(g: Engine, from: Extract<CommandOf<'purify.start'>['from'], { 
   need(spawn, 'notFound', 'Nobody is here');
   g.s.claims[claim] = spawn.expiresAt + MEMORY;
   const { speciesId, prismatic, size } = spawn;
-  return { speciesId, prismatic, size, ring, kind: 'wild', mistShare: 1, free: false };
+  const number = WILD_NUMBERS + window * MAX_SLOTS + slot;
+  return { number, speciesId, prismatic, size, ring, kind: 'wild', mistShare: 1, free: false };
 }
 
 function meetPersonal(g: Engine, id: string): Met {
@@ -57,6 +62,7 @@ function meetPersonal(g: Engine, id: string): Met {
   g.s.personal = g.s.personal.filter((x) => x.id !== id);
   const { speciesId, prismatic, size, ring, kind, stageId, atHome = false, mistShare = 1 } = p;
   return {
+    number: g.numberOf(id),
     speciesId,
     prismatic,
     size,
@@ -69,8 +75,8 @@ function meetPersonal(g: Engine, id: string): Met {
   };
 }
 
-function offerCharms(g: Engine, species: Species, count: number): ElementId[] {
-  const rng = g.rng('charms');
+function offerCharms(g: Engine, species: Species, count: number, id: string, round: number): ElementId[] {
+  const rng = g.rng('charms', `${id}:${round}`);
   const soft = rng.shuffle(softSpotsOf(species.element));
   const rest = rng.shuffle(ELEMENTS.filter((e) => !soft.includes(e)));
   // one soft spot is always there; explorers see both
@@ -81,10 +87,12 @@ function offerCharms(g: Engine, species: Species, count: number): ElementId[] {
 
 export function purifyStart(g: Engine, cmd: CommandOf<'purify.start'>): void {
   const { s } = g;
-  if (s.encounter) fail('busy', 'You are already with a Brumigo');
   if (!WALK_MODES.includes(cmd.mode)) fail('invalid', 'Unknown mode');
   if (!s.safety.modes[cmd.mode]) fail('forbidden', 'This way of moving is switched off');
   needOuting(g);
+  // Whoever greets somebody else says goodbye to the first one, who waits right here. A server that could not follow one
+  // meeting to its end would otherwise refuse all that come after it
+  leaveEncounter(g);
 
   const met = cmd.from.kind === 'wild' ? meetWild(g, cmd.from) : meetPersonal(g, cmd.from.id);
   const species = g.species(met.speciesId);
@@ -100,12 +108,13 @@ export function purifyStart(g: Engine, cmd: CommandOf<'purify.start'>): void {
 
   const helper = P.helper[s.profile.helper];
   const mistMax = Math.round(P.mist[species.rarity] * helper.mist);
-  const rng = g.rng('feelings');
+  const id = `e${met.number.toString(36)}`;
+  const rng = g.rng('feelings', id);
   const others = rng.shuffle(MOODS.filter((m) => m !== species.mood)).slice(0, P.feelingChoices - 1);
   s.album[species.id] ??= { seen: 0, purified: 0, prismatic: 0 };
   s.album[species.id]!.seen++;
   s.encounter = {
-    id: `e${(s.nextUid++).toString(36)}`,
+    id,
     speciesId: species.id,
     kind: met.kind,
     ring: met.ring,
@@ -118,7 +127,7 @@ export function purifyStart(g: Engine, cmd: CommandOf<'purify.start'>): void {
     phase: 'feel',
     feelings: rng.shuffle<MoodId>([species.mood, ...others]),
     feeling: null,
-    charms: offerCharms(g, species, helper.charms),
+    charms: offerCharms(g, species, helper.charms, id, 1),
     softHits: 0,
     bestScore: 0,
     startedAt: g.now,
@@ -199,7 +208,7 @@ export function purifyRound(g: Engine, cmd: CommandOf<'purify.round'>): void {
   }
   if (e.round >= e.rounds) return wanderOff(g, e);
   e.round++;
-  e.charms = offerCharms(g, species, P.helper[s.profile.helper].charms);
+  e.charms = offerCharms(g, species, P.helper[s.profile.helper].charms, e.id, e.round);
 }
 
 /** Its rounds are over and it needs a little walk. Nothing is lost: it waits with the Mist already cleared. */
@@ -224,16 +233,18 @@ export function purifySeal(g: Engine, cmd: CommandOf<'purify.seal'>): void {
   const e = encounterOf(g, 'ribbon');
   const quality = share(cmd.quality, 'quality');
   const species = g.species(e.speciesId);
-  const creature = addCreature(s, {
-    speciesId: species.id,
-    origin: e.kind,
-    realm: s.realm,
-    now: g.now,
-    level: joinLevel(s.level, e.atHome ? 0 : e.ring),
-    prismatic: e.prismatic,
-    size: e.size,
-    love: (e.softHits + (e.feeling === 'right' ? 1 : 0)) * BALANCE.creature.joinLove,
-  });
+  const creature = g.as(g.numberOf(e.id), () =>
+    addCreature(s, {
+      speciesId: species.id,
+      origin: e.kind,
+      realm: s.realm,
+      now: g.now,
+      level: joinLevel(s.level, e.atHome ? 0 : e.ring),
+      prismatic: e.prismatic,
+      size: e.size,
+      love: (e.softHits + (e.feeling === 'right' ? 1 : 0)) * BALANCE.creature.joinLove,
+    }),
+  );
   const isNew = markAlbum(s, species.id, g.now, e.prismatic);
   s.encounter = null;
   rememberEcho(g, species.element);

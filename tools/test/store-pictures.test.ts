@@ -1,0 +1,89 @@
+/** What can go wrong with the pictures for the stores before anybody has drawn one: sizes, lines and colours. */
+import { describe, expect, it } from 'vitest';
+import { boxes } from '../../docs/store/boxes.ts';
+import type { Colour, ShapeName } from '../../e2e/store/frame.ts';
+import { bandOf, contrast, inTwo, letterSize, partsOf, pixels, READABLE, SHAPES } from '../../e2e/store/frame.ts';
+
+const names = Object.keys(SHAPES) as ShapeName[];
+const captions = (file: string): string[] => boxes(file).get('both.captions')!.split('\n');
+const lines = [...captions('LISTING_EN.md'), ...captions('LISTING_ES.md')];
+
+describe('the sizes of the stores', () => {
+  it.each([
+    ['iphone', 1320, 2868],
+    ['ipad', 2064, 2752],
+    ['play', 1080, 1920],
+    ['fold-square', 1680, 1680],
+    ['fold-book', 1680, 2240],
+    ['fold-closed', 1200, 1920],
+  ] as const)('%s is %i × %i', (name, width, height) => {
+    expect(pixels(SHAPES[name])).toEqual({ width, height });
+  });
+
+  it.each(names)('%s: band and app fill it without half a pixel', (name) => {
+    const shape = SHAPES[name];
+    const { band, app } = partsOf(shape);
+    expect(band + app.height).toBe(shape.height);
+    expect(app.width).toBe(shape.width);
+    expect(Number.isInteger(app.height * shape.scale)).toBe(true);
+    expect(band / shape.height).toBeGreaterThan(0.165);
+    expect(band / shape.height).toBeLessThan(0.18);
+  });
+});
+
+describe('the line above the picture', () => {
+  it('there is one for each of the eight, in both languages', () => {
+    expect(captions('LISTING_EN.md')).toHaveLength(8);
+    expect(captions('LISTING_ES.md')).toHaveLength(8);
+  });
+
+  it.each(lines)('"%s" stands in at most two lines, and no word is lost', (line) => {
+    const two = inTwo(line);
+    expect(two.length).toBeLessThanOrEqual(2);
+    expect(two.join(' ')).toBe(line);
+    expect(Math.max(...two.map((one) => one.length))).toBeLessThanOrEqual(27);
+  });
+
+  it('breaks where somebody takes a breath, not in the exact middle', () => {
+    expect(inTwo('How does it feel? Ask each other.')).toEqual(['How does it feel?', 'Ask each other.']);
+    expect(inTwo('One ribbon, two fingers: one big, one small')).toEqual([
+      'One ribbon, two fingers:',
+      'one big, one small',
+    ]);
+    expect(inTwo('Home')).toEqual(['Home']);
+  });
+
+  it.each(names)('%s: the letters fit into the band, and are large', (name) => {
+    const shape = SHAPES[name];
+    const { band } = partsOf(shape);
+    // letters of Baloo 2 in extra bold are a little more than half as wide as they are high
+    for (const line of lines.map((one) => inTwo(one))) {
+      const widest = Math.max(...line.map((one) => one.length)) * 0.53;
+      const size = letterSize(shape, line.length, widest);
+      expect(size * widest).toBeLessThanOrEqual(shape.width - 40);
+      expect(size * line.length).toBeLessThan(band * 0.8);
+      expect(size).toBeGreaterThanOrEqual(26);
+    }
+  });
+});
+
+describe('the colours of the band', () => {
+  const EDGES: Record<string, Colour> = {
+    'sky of the afternoon': [88, 94, 160],
+    'orange sky': [250, 190, 130],
+    'white mist': [232, 236, 250],
+    night: [28, 32, 72],
+    paper: [255, 248, 232],
+    grey: [128, 128, 128],
+  };
+  it.each(Object.entries(EDGES))('%s: the line can be read from top to bottom', (_, edge) => {
+    const { above, below, ink } = bandOf(edge);
+    expect(contrast(above, ink)).toBeGreaterThanOrEqual(READABLE);
+    expect(contrast(below, ink)).toBeGreaterThanOrEqual(READABLE);
+  });
+
+  it('counts contrast as everybody does', () => {
+    expect(contrast([0, 0, 0], [255, 255, 255])).toBeCloseTo(21, 5);
+    expect(contrast([255, 255, 255], [118, 118, 118])).toBeCloseTo(4.54, 1);
+  });
+});

@@ -56,4 +56,7 @@ friend, two thumbs, a walk, somebody in the Mist, campfire, opened again, garden
 
 **Since then:** the finger is an ordinary guest of the cable and not root (only the clock needs that, for a moment, `turnTheClock`), an accident in a helper thread is printed and ends nothing, the first word is tried three times, and `lastWords()` reads the whole log for the tags that matter.
 
+**Found before the finger could find it (06:20 UTC):** a phone without a step counter gets its steps from the accelerometer (`services/phone/steps.ts`), and we asked *our* clock when a push had happened. While a busy phone draws, a second of walking arrives in one bunch: every step but one was thrown away as shaking. Now the
+clock of the sensor counts (`test/steps.test.ts`). The emulator has such a sensor, too.
+
 **Next step:** read the fourth try. If it dies again and the reason does not help: `uiautomator dump` for the eyes and `input motionevent` for one finger work everywhere, two thumbs need `InputManager.injectInputEvent` from `Finger.java` alone, without `UiAutomation`.

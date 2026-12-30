@@ -33,7 +33,8 @@ services:
       - ./site:/srv/site:ro
       - caddy-data:/data
       - caddy-config:/config
-    deploy: { resources: { limits: { cpus: "1", memory: 256M } } }
+    # every open line needs 100 KB here. With 256 MB the front door broke down under 2,000 phones (infra/README.md, "More players")
+    deploy: { resources: { limits: { cpus: "2", memory: 1G } } }
     healthcheck:
       test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:2019/config/"]
       interval: 30s

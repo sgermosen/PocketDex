@@ -79,7 +79,7 @@ export function openLine({ server, network, book }: Address, session: () => Sess
       const route = `LINE ${REALTIME_PATH}`;
       let isReady = false;
       let isOver = false;
-      const over = (why: string): void => {
+      const over = (why: string | number): void => {
         if (isOver) return;
         isOver = true;
         if (isReady) book.brokenLines += wanted ? 1 : 0;
@@ -90,7 +90,7 @@ export function openLine({ server, network, book }: Address, session: () => Sess
         book.answered(route, performance.now() - start, 101, Date.now());
       });
       socket.once('unexpected-response', (_, reply) => {
-        over(String(reply.statusCode));
+        over(reply.statusCode ?? 'broken');
         socket.terminate();
       });
       // without somebody who listens, node ends the whole program

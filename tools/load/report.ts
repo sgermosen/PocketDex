@@ -265,6 +265,8 @@ export function markdown(result: Result): string {
     parts.push(
       `${thousands(book.commands)} commands, ${percent(book.refusedShare(), 2)} refused. ${thousands(book.finished)} of ${thousands(result.phones)} phones have finished, ${book.lost.length} have lost something.`,
     );
+  const refused = [...book.refused, ...book.gone];
+  if (refused.length) parts.push(`Refused: ${refused.map(([name, n]) => `${n} × ${name}`).join(', ')}.`);
   if (book.brokenLines) parts.push(`${thousands(book.brokenLines)} open lines broke off and came back.`);
   parts.push(
     bad.length

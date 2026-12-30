@@ -284,7 +284,7 @@ export const species = inRealm('cozy-hollow', 1, [
     {
       id: 'blankito', name: 'Blankito', tint: ['#e8c9a0', '#6aa889'],
       moment: 'Born when somebody was rolled into a blanket and nobody knew where the feet were.',
-      mischief: 'Rolls down the stairs and calls it transport.',
+      mischief: 'Rolls down the hall and calls it transport.',
       gift: 'Leaves one side open, in case you want to come in.',
       askTogether: 'What is the cosiest spot at home?',
       trick: ['shrink', 'Roll Up'],

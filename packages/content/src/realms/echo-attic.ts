@@ -64,7 +64,7 @@ export const species = inRealm('echo-attic', 201, [
     {
       id: 'pufftridge', name: 'Pufftridge', tint: ['#6257d6', '#ff9d93'], build: 'balanced',
       moment: 'Born when a game would not start, so somebody blew into it like a mouth organ. Nobody knows why that helps.',
-      mischief: 'Blows into everything that does not work: the toaster, the lift, your homework.',
+      mischief: 'Blows into everything that does not work: the remote control, the lift, your homework.',
       gift: 'Takes one deep breath with you. Then you both try again.',
       askTogether: 'What do you try first when something will not work?',
       trick: ['puff', 'One Good Puff'],

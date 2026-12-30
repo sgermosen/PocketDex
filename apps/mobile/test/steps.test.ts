@@ -1,0 +1,58 @@
+import { beforeEach, expect, it, vi } from 'vitest';
+
+type Push = { x: number; y: number; z: number; timestamp: number };
+/** A phone without a step counter, and whoever listens to its accelerometer. */
+const phone = vi.hoisted(() => ({ feels: (_push: Push): void => {}, listening: false }));
+vi.mock('expo-sensors', () => ({
+  Pedometer: { isAvailableAsync: async () => false },
+  Accelerometer: {
+    isAvailableAsync: async () => true,
+    setUpdateInterval: () => {},
+    addListener: (listener: typeof phone.feels) => {
+      phone.feels = listener;
+      phone.listening = true;
+      return { remove: () => void (phone.listening = false) };
+    },
+  },
+}));
+
+const { steps } = await import('../src/services/phone/steps.ts');
+
+/** One step in 550 ms, felt every 40 ms. Seconds since the phone was switched on, as both systems count them. */
+const walk = (count: number): Push[] =>
+  Array.from({ length: Math.floor((count * 550) / 40) }, (_, i) => ({
+    x: 0,
+    y: 0,
+    z: 1 + 0.35 * Math.sin((2 * Math.PI * i * 40) / 550),
+    timestamp: 5_000 + (i * 40) / 1000,
+  }));
+
+let counted = 0;
+let stop = (): void => {};
+beforeEach(async () => {
+  counted = 0;
+  stop = steps.watch((event) => {
+    counted += event.steps;
+  });
+  await vi.waitUntil(() => phone.listening);
+});
+
+it('needs no permission where the phone only feels that it moves', async () => {
+  expect(await steps.status()).toBe('granted');
+  stop();
+});
+
+it('counts every step of a busy phone, which hears of a whole second at once', () => {
+  // nothing in between: for our own clock, all of it happens in the same moment
+  for (const push of walk(40)) phone.feels(push);
+  expect(counted).toBeGreaterThan(36);
+  expect(counted).toBeLessThan(42);
+  stop();
+});
+
+it('says nothing any more after somebody has stopped listening', () => {
+  stop();
+  expect(phone.listening).toBe(false);
+  for (const push of walk(20)) phone.feels(push);
+  expect(counted).toBe(0);
+});

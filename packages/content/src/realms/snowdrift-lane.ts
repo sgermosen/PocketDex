@@ -312,7 +312,7 @@ export const species = inRealm('snowdrift-lane', 241, [
     {
       id: 'snowvenir', name: 'Snowvenir', tint: ['#7db8e8', '#d6edfa'], mood: 'curious', treat: 'strawberry',
       moment: 'Born behind the frozen peas, half a year later, when somebody found the very same snowball.',
-      mischief: 'Knocks from inside the freezer: "Is it winter yet?"',
+      mischief: 'Whispers from the ice-cube tray: "Is it winter yet?"',
       gift: 'Keeps one handful of winter for the day when you need it most.',
       askTogether: 'If you could keep one day in the freezer, which one would it be?',
       trick: ['snowfall', 'Snow in Summer'], needs: { when: 'day' },

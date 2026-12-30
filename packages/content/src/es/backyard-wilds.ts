@@ -129,7 +129,7 @@ export const globe: GlobeText = {
       // piedra + recuerdo
       name: 'Piedrecuerdo',
       moment: 'Nació de la piedra perfecta para lanzar al agua. Tan perfecta que se fue a casa en un bolsillo.',
-      mischief: 'Se cuela en la lavadora y la hace despegar como un helicóptero.',
+      mischief: 'Se esconde en un bolsillo el día de lavar la ropa, y la lavadora suena a helicóptero.',
       gift: 'Vive en el bolsillo de tu abrigo. Cuando metes la mano, ya está calentito.',
       askTogether: '¿Qué ves en el suelo y siempre tienes que recoger?',
       trick: 'Calor de bolsillo',
