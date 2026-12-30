@@ -1,6 +1,5 @@
 /** Where everything of copycat lies. No React: a test looks at every row in every room. */
 import type { Room, Spot } from './room.ts';
-import { HEAD } from './room.ts';
 
 export interface DanceFloor {
   /** Width of one arrow button, and the height of its moulded edge. */
@@ -29,7 +28,7 @@ const DANCER = 96;
 
 export function danceFloor(
   steps: number,
-  { width, height, top, hands, middle, scale }: Room,
+  { width, height, head, hands, middle, scale }: Room,
   leftHanded: boolean,
 ): DanceFloor {
   const button = Math.round(Math.max(LEAST, 62 * scale));
@@ -56,7 +55,7 @@ export function danceFloor(
   const far = { x: Math.min(width * 0.35, 190 * scale), y: Math.min(height * 0.165, 190 * scale) };
   const dancer = DANCER * scale;
   // no arrow dances behind what Wick says, nor behind "That is enough". It still goes up, also where that leaves little room
-  const highest = Math.min(top + HEAD + dancer / 2, middle.y - dancer * 0.4);
+  const highest = Math.min(head + dancer / 2, middle.y - dancer * 0.4);
   return {
     button,
     thick,

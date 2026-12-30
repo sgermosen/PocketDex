@@ -11,6 +11,8 @@ export interface Box {
   height: number;
   /** The whole window, and what the phone itself needs at its upper and lower edge. */
   window: { width: number; height: number; above: number; below: number };
+  /** Large letters on a narrow phone. */
+  crowded?: boolean;
 }
 export interface Room {
   /** For effects that are drawn over the whole screen. */
@@ -21,6 +23,8 @@ export interface Room {
   height: number;
   /** The meeting has its round buttons in the two upper corners. Everything of the game begins below them. */
   top: number;
+  /** So far down reach what Wick says and "That is enough". Both lie above everything that plays. */
+  head: number;
   /** The creature stands here. */
   middle: Spot;
   /** Where hands play: the lower third. */
@@ -35,23 +39,25 @@ const EDGE = 12;
 const LEAST = 144;
 /** The room that all measures of the games are made for. */
 const USUAL = { width: 390, height: 690 };
-/** Two lines of Wick and "That is enough" under them need so much below the corners. They lie above everything that plays. */
-export const HEAD = 156;
+/** Two lines of Wick with "That is enough" below them. In large letters it can be three lines, and the button lies beside his face. */
+const HEAD = { usual: 156, crowded: 236 };
 
 export const clamp = (value: number, least: number, most: number): number => Math.min(most, Math.max(least, value));
 
-export function roomOf({ origin, width, height, window }: Box): Room {
+export function roomOf({ origin, width, height, window, crowded = false }: Box): Room {
   // a parent that keeps its own distance from the edges needs no second one
   const bottom = Math.round(Math.min(height, window.height - window.below - EDGE - origin.y));
-  const top = clamp(bottom - LEAST, 0, Math.round((height * 2) / 3));
+  const lowerThird = clamp(bottom - LEAST, 0, Math.round((height * 2) / 3));
+  const top = Math.max(0, window.above + CORNER - origin.y);
   return {
     origin,
     screen: { left: 0 - origin.x, top: 0 - origin.y, width: window.width, height: window.height },
     width,
     height,
-    top: Math.max(0, window.above + CORNER - origin.y),
+    top,
+    head: top + (crowded ? HEAD.crowded : HEAD.usual),
     middle: { x: width / 2, y: height / 2 },
-    hands: { top, bottom, middle: { x: width / 2, y: (top + bottom) / 2 } },
+    hands: { top: lowerThird, bottom, middle: { x: width / 2, y: (lowerThird + bottom) / 2 } },
     scale: clamp(Math.min(width / USUAL.width, height / USUAL.height), 0.76, 1.8),
   };
 }

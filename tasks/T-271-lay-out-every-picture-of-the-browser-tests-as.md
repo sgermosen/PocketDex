@@ -26,11 +26,10 @@ first moment of each screen, 38 of them. The browser tests photograph about 800 
 - With `{ toys: false }` it lays out as if the toys had no rules of their own (`Layout` in `ui/controls/Toy.tsx`): there you see how it looks when it finds something
 - Every row of the app that wraps was looked through on 30 December. Four of 47 never wrap on a phone: the bottom of an offer is repaired, `Row` stands in T-104, `Trouble` in T-062, the row `who` of the garden in T-268. `apps/mobile/test/ui/rows-that-wrap.test.ts` holds that, but it cannot see what a row gets from outside (`{children}`)
 
-- It also says where a line is higher than its box: on a phone such a word ends as a dot. The screens as they open are clean. Behind a touch three such words were found only by reading the code: on a parcel (T-062) and on the lantern of `big-breaths` (T-034), both repaired, and in a ribbon, in the offer of the shop and in the trays of a creature (T-274).
+- It also says where a line is higher than its box: on a phone such a word ends as a dot. Behind a touch three such words were found only by reading the code: on a parcel (T-062) and on the lantern of `big-breaths` (T-034), both repaired, and in a ribbon, in the offer of the shop and in the trays of a creature (T-274).
   Set one of them back for a moment: your first run has to find it
 
-- **One difference is known:** every page of the gallery is 9 points lower on a phone, because of its three rows of round buttons. `IconButton` asks for `height: size + 5`, a toy has `minHeight: 56`, and Yoga measures a row with the first number and draws it with the second. So it needs a `size` under 51 in a row that wraps, and only pages of the workshop have
-  that. `minHeight: size + thick` in `ui/controls/IconButton.tsx` repairs it, and these buttons are really round then: today they are 3 points higher than wide (also the arrows on the map of *Where the globe stands*)
+- **Every screen as it opens agrees** on a usual phone with letters of 1, 1.15 and 1.3 and on a small one with 2, and so do the pages with every building block (`e2e/gallery.spec.ts`, since 10:13 UTC). Those were 9 points lower on a phone: a round button of 48 asked for a `height` under the smallest height of a toy (the guide, section 15, third exception)
 - Borders of half a point and rounded lines are no differences any more: a name drawn by lot (17 of 480) fitted here and not in the second layout. All 480 agree since 09:51 UTC
 
 ## Steps

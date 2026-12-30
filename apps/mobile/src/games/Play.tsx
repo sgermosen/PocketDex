@@ -172,6 +172,7 @@ function useRoomOfGame() {
   const arrived = useArrived();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
+  const crowded = useCrowded();
   const [size, setSize] = useState<Pick<Box, 'origin' | 'width' | 'height'> | null>(null);
   const measure = useCallback((): void => {
     ref.current?.measureInWindow((x, y, width, height) => {
@@ -190,8 +191,8 @@ function useRoomOfGame() {
   const { top, bottom } = insets;
   // the same room as long as nothing has changed: the toys hang on it
   const room = useMemo(
-    () => size && roomOf({ ...size, window: { width, height, above: top, below: bottom } }),
-    [size, top, bottom, width, height],
+    () => size && roomOf({ ...size, window: { width, height, above: top, below: bottom }, crowded }),
+    [size, top, bottom, width, height, crowded],
   );
   return { room, view };
 }

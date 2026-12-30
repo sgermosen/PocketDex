@@ -450,9 +450,10 @@ as arguments; icon names come from `../../ui/icons/names.ts`.
 ## 15. The flow in the browser
 
 The real app in headless Chromium against a real server with an empty database. `npm run e2e -- bag` runs the files with "bag" in their name, `-g "empty"` the tests with that title. Two runs at once: `E2E_PORT=30100 npm run e2e -- bag`.
-**A phone lays out like this browser, with two exceptions.** `e2e/phone-layout.spec.ts` looks for both on every screen as it opens, with large letters on a small phone.
+**A phone lays out like this browser, with three exceptions.** `e2e/phone-layout.spec.ts` looks for them on every screen as it opens, with large letters on a small phone, and `e2e/gallery.spec.ts` on the pages with every building block.
 1. A box without a height of its own takes all the room there is as soon as something in it has `flexGrow` or `flex: 1`. Toys have taken care of that (`Layout` in `ui/controls/Toy.tsx`), in your own boxes nothing may grow that has no height given.
 2. A row with `flexWrap: 'wrap'` never wraps when exactly one thing in it has both `flexGrow` and `flexShrink` (or `flex: 1`): the words get what is left beside the button, with large letters one letter per line. Give the thing beside it `flexShrink: 1` as well, then it wraps as it does here (`price` in `features/store/OfferCard.tsx`). `apps/mobile/test/ui/rows-that-wrap.test.ts` reads every such row.
+3. Nothing asks for a `height` under its own `minHeight`. A phone measures a row that wraps with the first number and draws it with the second, so what comes below begins too early. Every toy is at least 56 points high: whoever needs a smaller one gives both numbers (`ui/controls/IconButton.tsx`).
 
 **One habit of phones this browser has learned** (`ui/text/shrink.ts`): a text with `lines={1}` becomes smaller until it fits, also into the **height** of its box, and a line with a `lineHeight` never gets lower. In a box that is too low it ends as a dot, first of all for the child who needs large letters.
 So a box around words has a `minHeight` and no `height`. Where it has to stay small, its words grow less (`maxFontSizeMultiplier`), until the largest line is half a point lower than the room in the box: the level in `ui/game/KeeperMedallion.tsx`.

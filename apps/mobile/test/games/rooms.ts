@@ -14,13 +14,24 @@ const SCREENS = {
 const ROW = 77;
 const AIR = 16;
 
-export const ROOMS: ReadonlyArray<[name: string, room: Room]> = Object.entries(SCREENS).flatMap(
-  ([name, { width, height, above, below }]): Array<[string, Room]> => {
-    const window = { width, height, above, below };
-    const y = above + ROW;
-    return [
-      [name, roomOf({ origin: { x: 0, y: 0 }, width, height, window })],
-      [`${name}, in a meeting`, roomOf({ origin: { x: 0, y }, width, height: height - y - below - AIR, window })],
-    ];
-  },
-);
+type Rooms = ReadonlyArray<[name: string, room: Room]>;
+type Screen = (typeof SCREENS)[keyof typeof SCREENS];
+
+function inMeeting({ width, height, above, below }: Screen, crowded = false): Room {
+  const y = above + ROW;
+  const window = { width, height, above, below };
+  return roomOf({ origin: { x: 0, y }, width, height: height - y - below - AIR, window, crowded });
+}
+
+export const ROOMS: Rooms = Object.entries(SCREENS).flatMap(([name, screen]): Array<[string, Room]> => {
+  const { width, height, above, below } = screen;
+  return [
+    [name, roomOf({ origin: { x: 0, y: 0 }, width, height, window: { width, height, above, below } })],
+    [`${name}, in a meeting`, inMeeting(screen)],
+  ];
+});
+
+/** What Wick says needs more room there. */
+export const LARGE_LETTERS: Rooms = Object.entries(SCREENS)
+  .filter(([, { width }]) => width < 480)
+  .map(([name, screen]) => [`${name}, in large letters`, inMeeting(screen, true)]);
