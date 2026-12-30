@@ -570,7 +570,16 @@ test('a phone that lies around invites nobody: another grown-up may do everythin
   await touch(mum, 'pairing-new-code');
   await isSeen(mum, 'First your password');
   await expect(at(mum, 'account-password')).toHaveValue('');
-  // the clock of the server decides, and somebody still comes in with the first code while this one types
+  // the clock of the server decides: somebody still comes in with the first code while the second one is on its way
+  let go = (): void => undefined;
+  const held = new Promise<void>((resolve) => {
+    go = resolve;
+  });
+  await mum.page.route('**/v1/family/invite', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await tellPassword(mum);
   const aunt = await anotherPhone();
   await inRealTime(aunt);
   await aunt.do((g, me) => g.stores.session.getState().register({ ...me, birthYear: 1983 }), {
@@ -578,6 +587,11 @@ test('a phone that lies around invites nobody: another grown-up may do everythin
     password: 'three little lanterns',
     familyCode: old,
   });
+  await expect(at(mum, 'pairing-here')).toBeVisible();
+  const second = mum.page.waitForResponse((reply) => reply.url().endsWith('/v1/family/invite') && reply.ok());
+  go();
+  await second;
+  await mum.settled(300);
   await expect(at(mum, 'pairing-here')).toBeVisible();
 });
 

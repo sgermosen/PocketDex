@@ -71,7 +71,7 @@ try it by hand once. By hand it will be forgotten. After this task every push pr
 - `describe.runIf` is right only for the two tests of step 2. A test about our own rules runs on both databases
 
 ## Done when
-- [ ] The job is green on the shared branch. The number of the run stands in your page of the journal, and its log shows the two tests of step 2 as passed
+- [x] The job is green on the shared branch. The number of the run stands in your page of the journal, and its log shows the two tests of step 2 as passed
 - [x] You have seen that it catches a forgotten lock. Take `FOR UPDATE` out of `Families.lock`: the test of step 3 must be red with `TEST_DATABASE_URL` and green without. Put it back, then the same with `Players.lock` and "is safe when the same queue arrives many times at once" (`test/play/sync.test.ts`). This was read from the code and not tried: if one of them stays green, find out why and
       write a test that turns red. Without a database on your computer: on a branch of your own, which you delete afterwards
 - [ ] `npm run check` is green
@@ -82,15 +82,15 @@ try it by hand once. By hand it will be forgotten. After this task every push pr
 
 ## Where it stands
 **Works (13:05 UTC on 30 December):**
-- The job `database` in `ci.yml` runs on the shared branch, three to four minutes each time. 52741268273 was the first green run, **52754199729** (commit `3a86547`, 12:59 UTC) is the thirteenth: 1,476 tests in 89 files, none skipped, among them the three "on a real PostgreSQL".
+- The job `database` in `ci.yml` runs on the shared branch, three to four minutes each time. 52741268273 was the first green run, **52755047218** (commit `019dda6`, 13:03 UTC, with everything of this task) is the fourteenth: 1,477 tests in 89 files, none skipped, among them the three "on a real PostgreSQL".
 - `db.test.ts`: two transactions are open at the same moment, a real deadlock ends well, and whoever waits is counted. `orders.test.ts`: the month belongs to the family, also when four orders arrive at once. `tables.test.ts`: both places from below are repaired.
 - The README of the server, `ARCHITECTURE.md` and `e2e/support/stand.mjs`. Tried with a server that stands beside a `.env` with a foreign `DATABASE_URL`: before it went there, with the empty one it does not.
 - The fast check of everybody no longer waits for a slow server of Ubuntu: run 52738517346 hung for 40 minutes in the download of ffmpeg, and all others behind it. It uses the shared step of the other page now (asked for below at 11:58 UTC), and after ten minutes it goes on without: then only the tests that listen are red.
 
-**It has found a real one:** `console/support-storm` is red by luck since a whole family can be paused in it (T-088), in 1 of 5 runs on GitHub (52749844364). Two transactions wait for each other in a circle, and `tx` begins one of them again, so nobody loses anything. It is the kind that T-222 repairs. How to bring it about without luck stands there, with the cure that was
+**It has found a real one:** `console/support-storm` is red by luck since a whole family can be paused in it (T-088), in 1 of 6 runs on GitHub (52749844364). Two transactions wait for each other in a circle, and `tx` begins one of them again, so nobody loses anything. It is the kind that T-222 repairs. How to bring it about without luck stands there, with the cure that was
 tried: one word in `players.ts`. It is not repaired here, because T-106 and T-285 have that file. The job stays as it is until then: **whoever sees `expected 1 to be +0` in `support-storm` has not broken anything.** When the job is red, its log begins with who waited for whom.
 
-**Red for a reason of its own**, each time in the half of something that somebody was just building: `adapters/atlas-*` (T-296, runs 52740851338 and 52750607365), `play/cheating` (T-285, 52742932881), `console/health` (T-086, 52753711803).
+**Red for a reason of its own**, each time in the half of something that somebody was just building: `adapters/atlas-*` (52740851338, the pools and ponds of the map; 52750607365, T-296), `play/cheating` (52742932881, T-285), `console/health` (52753711803, T-086).
 
 **All tests against a slow and moody network**, twice: a setup file outside of this folder lets each question to `pg` wait 0 to 8 ms, once in twenty times 40 to 120 ms (`Client.prototype.query`, in the order of each connection), and each notice twice as long (`emit('notification')`). That found five tests which a slower machine would have turned red by luck, all repaired:
 "comes with the next step of anybody" (`family-jar.test.ts`), "keeps the chair for three minutes" and "notices a friendship that ends while somebody sits down" (`tables.test.ts`), "reaches the phones spread over half a minute" (`processes.test.ts`), "two children: the question to the grown-ups and their answers" (`trades/attacks.test.ts`).
@@ -105,6 +105,9 @@ None of them was a mistake of the server: each began before the work or the news
 - *The job cannot be green for nothing*: in it the tests "on a real PostgreSQL" run in any case, and the first thing that they ask is which database this is. With a mistake in the name of the variable they would only be skipped.
 - *The log names every test* (`--reporter=verbose`), because vitest hides the names on a machine for tests, and nobody could see whether these three were passed or skipped.
 - *One run of the job at a time, and only the newest one waits*, like `check`: with a push every minute it would otherwise take all machines away from the others.
+- *When the job is red, its log shows first who waited for whom*, and only then the last 200 lines: those held half a minute, nearly all of it checkpoints, and nothing of the circle in run 52749844364. It had to be brought about here once more to see its two sides.
+- *The circle goes to T-222 and not into this task*, because two others have `players.ts` in their hands. T-222 is `opus` now: its step 2 makes the lock weaker that stands in front of every purchase, gift and trade.
+- *Ten minutes for ffmpeg, not the twelve that were suggested*: all that comes after it needs up to seven, and the whole job has twenty.
 
 **Seen that a forgotten lock is caught**, on PostgreSQL 16: `Families.lock` without `FOR UPDATE`: "belongs to the whole family" red 15 of 15 (four orders in place of two), green in memory. `Players.lock` without it: "is safe when the same queue arrives many times at once" red 12 of 12, green in memory.
 The second try after a deadlock taken away: two tests of `db.test.ts` red. The repaired tests of the tables still find what they were written for: a phone that hears of a table before it knows where it sits, a present that jumps the queue, a line that stays open after the logout.
@@ -112,7 +115,7 @@ The second try after a deadlock taken away: two tests of `db.test.ts` red. The r
 **Measured before the first change**, on PostgreSQL 16: `live-line/tables` and `accounts/leaving` twelve times, 3 of 12 red, always `tables.test.ts:308`. What the phone heard there was right (`ready, party, state, emote, gift, party`): the scene had not begun as the test believed.
 
 **Done already, by the lead of the page 2026-12-29-a (10:25 UTC), of what is asked for below:** `ci.yml` plays the whole game in sixteen parts, eight at a time, and installs the browser without `--with-deps`; `e2e/support/stand.mjs` and `tools/dev.mjs` write the legal texts of the app before they look whether anything is new, and
-`tools/legal-texts.mjs` leaves its file alone when no word has changed. `untilOthersWait` is repaired as well.
+`tools/legal-texts.mjs` leaves its file alone when no word has changed. `untilOthersWait` is repaired as well, and `check` takes ffmpeg from the shared step (11:58 UTC).
 
 **Seen from outside** (2026-12-30-a, 04:50 UTC), because `ci.yml` is yours: in run 52679300544 the line `npx playwright install --with-deps chromium` took **eleven minutes**, all of it waiting for system packages, and the tests began after thirteen. `look.yml` has played the same tests
 without `--with-deps` since midnight, because the machine brings those packages. So both places in `ci.yml` can lose the two words; `assets.yml` and `release.yml` have lost them already.

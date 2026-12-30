@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 12:18
 by: 2026-12-29-a
 needs: [T-084]
-files: [packages/content/src/live-check.ts (new), packages/content/src/index.ts, packages/content/test/live-check.test.ts (new), packages/core/src/balance.ts, apps/admin/src/live/check.ts, apps/admin/src/live/config.ts, apps/admin/src/live/diff.ts, apps/admin/test/fake/handlers.ts, apps/server/src/services/live.ts, apps/server/src/services/live-schema.ts (new), apps/server/src/services/grant-schema.ts (new), apps/server/src/services/numbers.ts (new), apps/server/src/services/index.ts, apps/server/src/jobs/runner.ts, apps/server/src/jobs/index.ts, apps/server/src/services/outbox.ts, apps/server/src/routes/console-game.ts (new), apps/server/src/routes/public.ts, apps/server/src/routes/index.ts, apps/server/test/console/game.test.ts (new), apps/server/test/console/live-form.test.ts (new), apps/server/test/console/numbers.test.ts (new), apps/server/test/console/health.test.ts (new), apps/server/src/jobs/metrics.ts, apps/server/src/jobs/mail.ts (new), apps/server/src/lib/spans.ts (new), packages/content/src/live-gifts.ts (new), packages/content/src/languages.ts (new), apps/server/test/live.test.ts, apps/server/test/jobs.test.ts, apps/server/README.md, apps/admin/README.md]
+files: [packages/content/src/live-check.ts (new), packages/content/src/index.ts, packages/content/test/live-check.test.ts (new), packages/core/src/balance.ts, apps/admin/src/live/check.ts, apps/admin/src/live/config.ts, apps/admin/src/live/diff.ts, apps/admin/test/fake/handlers.ts, apps/server/src/services/live.ts, apps/server/src/services/live-schema.ts (new), apps/server/src/services/grant-schema.ts (new), apps/server/src/services/numbers.ts (new), apps/server/src/services/index.ts, apps/server/src/jobs/runner.ts, apps/server/src/jobs/index.ts, apps/server/src/services/outbox.ts, apps/server/src/routes/console-game.ts (new), apps/server/src/routes/public.ts, apps/server/src/routes/index.ts, apps/server/test/console/game.test.ts (new), apps/server/test/console/live-form.test.ts (new), apps/server/test/console/numbers.test.ts (new), apps/server/test/console/health.test.ts (new), apps/server/src/jobs/metrics.ts, apps/server/src/jobs/mail.ts (new), apps/server/src/lib/spans.ts (new), packages/content/src/live-gifts.ts (new), packages/content/src/languages.ts (new), apps/server/test/live.test.ts, apps/server/test/jobs.test.ts, apps/server/README.md, apps/admin/README.md, apps/server/src/jobs/cleaning.ts, apps/server/test/lib.test.ts, apps/admin/src/charts/day-chart.tsx, apps/admin/src/ui/texts.ts, docs/SECURITY.md, docs/guides/ADD_A_FESTIVAL.md]
 verify: npx vitest run --project content live-check && npx vitest run --project server console/ live jobs public && npx vitest run --project admin
 parts: [routes/GET /admin/api/live, routes/PUT /admin/api/live, routes/GET /admin/api/metrics, routes/GET /admin/api/assets, routes/GET /admin/api/health]
 ---
@@ -81,7 +81,7 @@ An editor plans a festival, everybody on the team sees how the game is doing, an
 - No number about one family and no names on this page: it is open for the lowest role
 
 ## Done when
-- [ ] The pages Overview, Live and Assets work in `npm run dev`; a festival that starts today is in the app within a minute
+- [x] The pages Overview, Live and Assets work in `npm run dev`; a festival that starts today is in the app within a minute
 - [ ] All mistakes are refused by the server with the same words that the page shows
 - [ ] The tests are green on both databases (`docker compose -f infra/compose.test.yml up -d --wait db`, then `TEST_DATABASE_URL=postgres://postgres:test@127.0.0.1:54319/postgres npx vitest run --project server console/ live jobs --maxWorkers=2`)
 - [ ] `npm run check` is green and the five routes are gone from `npm run status -- --details`
@@ -90,8 +90,10 @@ An editor plans a festival, everybody on the team sees how the game is doing, an
 Begun 30 December, 12:20 UTC, after everything named above was read. Order of work: the check in `packages/content` with its test, the console and its pretend server on top of it, then `LiveStore` with `liveSchema`, jobs and mails, numbers, the routes, the tests on both databases, the pages in a real browser, the documents.
 
 - Works, tested in memory and on PostgreSQL: the check for both sides (`packages/content/src/live-check.ts`, `live-gifts.ts`), the console and its pretend server on top of it (`check.test.ts` unchanged and green), `LiveStore` with `also`, `liveSchema`, all five routes, what "late" means, the job `mail`, the sums of the day, `AdminNumbers`
-- Missing: the pages in a browser in front of the real server, the documents, one run of `npm run check`
-- Next step: start the real server with the console (own ports) and look at Overview, Live and Assets
+- Seen in a real browser in front of the real server, 30 December, 13:00 UTC: Overview, Live and Assets, on an empty server and with the demo family. A festival published in the page was on the open phone
+  of a signed-in family after 11 seconds, with its poster; a shipped festival that was switched off was gone from it after 31 (a notice for everybody goes out over half a minute). A guest has no open line and sees it when the app comes to the front again
+- Missing: one run of `npm run check`
+- Next step: spoil the code in a few places to see whether the tests notice it, then the types of all packages and `npm run check`
 
 Decided:
 - **`translations` moves into `packages/content/src/languages.ts`**, and `index.ts` hands it on. The check names the other languages of the app, and an import back into `index.ts` would go in a circle, which the bundler of the phones complains about. Nothing of the check may run while the package is loaded: a phone loads it, too, and has no `Intl.DisplayNames`.
@@ -101,7 +103,9 @@ Decided:
 - **Two entries with one id, and an offer without contents, are refused**: the page shows the first of two, the game plays the second one.
 - **Texts lose what nobody sees before the check looks at them**, so that a forbidden word cannot hide behind a sign without a width. Emoji stay whole.
 - **Every list of words has its say about every typed text**, not only about announcements: the texts exist once, and families who play in Spanish read them, too. Measured before: the Spanish list refuses none of the 3,621 shipped English texts and none of the 1,721 of the app, and the English one no Spanish text. In news the words about secrets count as well, because they speak to children.
-
+- **A festival that is switched off may keep its share of wild creatures although nobody is left to come.** Whoever has to take out a festival and all its creatures in an emergency would otherwise be refused.
+  Every switch of "Emergency switches" in `docs/DEPLOYMENT.md` that lives in the live settings has a test.
+- **An empty chart says why** ("The first whole day is not over yet.", `charts/day-chart.tsx`): on the first day of the game seven cards of the overview were white, and that looks broken.
 - **Sums of a day never become less** (`GREATEST` in `jobs/metrics.ts`): step 6 believes they do not fall when a family leaves, but the job took the days of the last week down again within ten minutes. Money can still go down, when a store pays back.
 - **A second job, `old metrics`, looks once a day at all older days that `player_days` still has** (to 90 days ago). That answers the note below: a phone may come back after any time without a network. It also takes late refunds out of the money of their day, which nobody did after the eighth day.
 - **`mail` turns red after 30 minutes also for a single letter** that a mail server refuses for ever, for example to an address with a slip in it. It is red until the letter is given up, about 22 hours later. Step 7 wants it so, and T-111 builds on it.
