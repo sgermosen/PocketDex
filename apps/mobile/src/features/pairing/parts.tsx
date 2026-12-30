@@ -34,12 +34,14 @@ export interface Room {
   crowded: boolean;
 }
 export function useRoomFor(): Room {
-  const { width, height } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
+  const high = height >= HIGH && width > READING_WIDTH;
   return {
     width: Math.min(width, READING_WIDTH + 2 * SPACE.normal) - 2 * SPACE.normal,
     height,
-    low: height < LOW,
-    high: height >= HIGH && width > READING_WIDTH,
+    // with large letters every phone is a small one
+    low: !high && height < LOW * Math.min(1.5, Math.max(1, fontScale)),
+    high,
     crowded: useCrowded(),
   };
 }

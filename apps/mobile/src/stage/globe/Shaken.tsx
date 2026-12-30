@@ -1,7 +1,7 @@
 /** A snow globe wants to be shaken: a tap lets it rock on its table, and what lies in it whirls up and settles again. */
 import { ViroNode } from '@reactvision/react-viro';
 import type { ReactNode } from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { services } from '../../services/index.ts';
 import { cameraNow } from '../camera/now.ts';
 import { Particles } from '../effects/Effects.tsx';
@@ -33,9 +33,11 @@ interface ShakenProps {
   floating: number;
   /** A finger has touched the glass. Without it the glass gives no answer. */
   onTouch?: (() => void) | undefined;
+  /** Counts how often somebody has gone through the glass: that makes a breath of wind. */
+  passed: number;
   children: ReactNode;
 }
-export function Shaken({ glass, air, colors, floating, onTouch, children }: ShakenProps) {
+export function Shaken({ glass, air, colors, floating, onTouch, passed, children }: ShakenProps) {
   const calm = useCalm();
   const { level } = useQuality();
   const node = useRef<ViroNode>(null);
@@ -45,13 +47,21 @@ export function Shaken({ glass, air, colors, floating, onTouch, children }: Shak
   const until = useRef(0);
   const side = useRef(1);
 
+  const whirl = useCallback((): void => {
+    until.current = loop.frame.time + SETTLES_S;
+    setWhirls((n) => n + 1);
+  }, []);
   const push = (strength: number): void => {
     if (calm) return;
     side.current = -side.current;
     spring.push(PUSH * Math.min(1, strength) * side.current);
-    until.current = loop.frame.time + SETTLES_S;
-    setWhirls((n) => n + 1);
+    whirl();
   };
+  useEffect(() => {
+    if (!passed) return;
+    services.audio.play('wind-chime', { volume: 0.7 });
+    whirl();
+  }, [passed, whirl]);
   useCue((cue) => {
     if (cue.cue === 'shake') push(cue.strength);
   });

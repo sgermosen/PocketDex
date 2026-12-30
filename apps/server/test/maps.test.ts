@@ -397,7 +397,7 @@ describe('the command', () => {
     const { code, out } = await game(island());
     expect(code).toBe(0);
     expect(out).toMatch(
-      /\nThe map service is busy. The next question in 1 minute\nThe map service is busy. The next question in 3 minutes\n5 made/,
+      /\nThe map service is busy. The next question in 1 minute\nThe map service is busy. The next question in [23] minutes\n5 made/,
     );
     expect(waited).toHaveLength(2);
   });

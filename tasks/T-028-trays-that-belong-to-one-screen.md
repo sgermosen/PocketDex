@@ -94,6 +94,8 @@ sheet closed it again. Repaired for all screens at once (`e2e/shell.spec.ts`, "s
   so nobody can have read anything before. No screen has to think about it, and the guards that both accounts had built into `Sheet.tsx` are gone.
 - **The time begins with the first picture**, not when the screen is made (seen by the other account, T-050): a slow phone needs longer than 0.4 seconds for that picture, and the second touch waits in front of it. So the shield counts on the thread that
   draws. And it has a colour that nobody can see: gestures on Android look for sliders and for the stage behind everything that has none.
+- **Where thumbs are held a quick one counts** (`holds: true` in `outing/index.ts`): a child who knows the way lays its thumb down before the picture is there. It would have lain on the shield, and nothing would have happened until it was lifted: in the very
+  moment in which every walk begins. A short touch does nothing on such a place anyway, so only what answers to one touch has its shield there: "I walk alone today", "Garden", and the thumbs with big buttons.
 - **A page that is closed already takes no touch either** (`inFront` in `ui/surfaces/room.ts`): a slow phone shows it a little longer, and the second touch on its *Back* would have closed the next one. Not a rule in `nav.back()`: some screens close two at once on purpose.
 - **The same question is asked once**, even when its button was touched twice before anybody could see it. The one answer belongs to the first touch.
 - **Notes lie above the title of a sheet**, not on it and on its way back (`Notes` in `nav/ShellBars.tsx`).

@@ -67,6 +67,8 @@ export const sideOf = ({ from, to }: Trade, playerId: string): Side | null =>
 
 /** Done, taken back, or out of time: that counts from the moment on in which it is true, not when a job writes it down. */
 export const isOver = ({ endedAt, expiresAt }: Trade, now: number): boolean => endedAt !== null || expiresAt <= now;
+export const statusOf = (trade: Trade, now: number): TradeInfo['status'] =>
+  trade.endedAt === null && isOver(trade, now) ? 'expired' : trade.status;
 
 const noonOf = (at: number): number => clockOfDay(utcDay(at)).now;
 
@@ -83,7 +85,7 @@ export function tradeInfo(trade: Trade, nicknames: Record<Side, string>, now: nu
     from: seat(trade.from, nicknames.from),
     to: seat(trade.to, nicknames.to),
     ...(trade.wants ? { wants: trade.wants } : {}),
-    status: trade.endedAt === null && isOver(trade, now) ? 'expired' : trade.status,
+    status: statusOf(trade, now),
     createdAt: noonOf(trade.createdAt),
     expiresAt: noonOf(trade.expiresAt),
   };

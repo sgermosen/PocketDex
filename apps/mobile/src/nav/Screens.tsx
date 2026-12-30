@@ -25,10 +25,14 @@ export function Screens({ kind }: { kind: 'full' | 'sheet' }) {
     .map((entry) => <Layer key={entry.key} entry={entry} shown={isShown(stack, entry)} front={entry === top} />);
 }
 
-/** A screen that has just come to the front takes no touch for a moment, neither the new one nor the one to which somebody goes back. */
+/**
+ * A screen that has just come to the front takes no touch for a moment, neither the new one nor the one to which somebody goes back. Except where
+ * thumbs are held: one that is quicker than the picture would lie on the shield, and nothing would happen until it is lifted.
+ */
 export function BetweenScreens() {
-  const inFront = useStore(navStore, ({ stack }) => front(stack)?.key);
-  return <FirstMoments key={inFront} />;
+  const inFront = useStore(navStore, ({ stack }) => front(stack));
+  if (!inFront || (nav.define(inFront.id)?.holds && !inFront.tray)) return null;
+  return <FirstMoments key={inFront.key} />;
 }
 
 /** The back button of Android phones, and the gesture that stands for it. */

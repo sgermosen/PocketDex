@@ -106,6 +106,53 @@ test('a slow phone counts from the first picture of what is new: before that nob
   await expect(game.page.getByTestId('first-moments')).toHaveCount(0);
 });
 
+/** The middle of these places as soon as they are there, long before anybody can have seen them. */
+const middlesOf = (game: Game, ...ids: string[]): Promise<Array<{ x: number; y: number; id: number }>> =>
+  game.page.evaluate(async (wanted) => {
+    const find = (id: string) => document.querySelector(`[data-testid=${id}]`);
+    while (!wanted.every(find)) await new Promise(requestAnimationFrame);
+    return wanted.map((id, finger) => {
+      const { x, y, width, height } = find(id)!.getBoundingClientRect();
+      return { x: x + width / 2, y: y + height / 2, id: finger };
+    });
+  }, ids);
+const touchAtOnce = async (game: Game, id: string): Promise<void> => {
+  const [middle] = await middlesOf(game, id);
+  await game.page.evaluate(({ x, y }) => (document.elementFromPoint(x, y) as HTMLElement).click(), middle!);
+};
+
+test('where thumbs are held a quick one counts, and still no second touch sends anybody out alone', async ({
+  game,
+}) => {
+  await game.open({ age: 'tween' });
+  await game.tap('Start our walk');
+  await touchAtOnce(game, 'handshake-alone');
+  await game.settled();
+  expect((await game.state()).player.outing, 'nobody has seen "I walk alone today" yet').toBeNull();
+  await game.do((g) => g.nav.back());
+  await game.at('globe');
+  await game.settled();
+
+  const hand = await game.page.context().newCDPSession(game.page);
+  await game.tap('Start our walk');
+  const touchPoints = await middlesOf(game, 'thumb-big', 'thumb-small');
+  await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints });
+  await expect(game.text(/I’m awake/)).toBeVisible();
+  await hand.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  expect((await game.state()).player.outing).toMatchObject({ together: true });
+});
+
+test('with big buttons one touch is a whole thumb, so there a quick one does not count', async ({ game }) => {
+  await game.open({ age: 'little' });
+  await game.do((g) => g.stores.device.getState().change({ bigButtons: true }));
+  await game.tap('Start our walk');
+  await touchAtOnce(game, 'thumb-big');
+  await game.settled();
+  await expect(game.text(/Two thumbs, please/)).toBeVisible();
+  await game.tap('Big thumb');
+  await expect(game.text(/one warm thumb/)).toBeVisible();
+});
+
 test('two touches in one moment are one: they come before the glass has changed', async ({ game }) => {
   const twice = (id: string): Promise<void> =>
     game.page

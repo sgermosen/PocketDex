@@ -13,6 +13,7 @@ import { useGame } from '../../state/index.ts';
 import { wayOf } from '../../state/way.ts';
 import {
   Button,
+  FirstMoments,
   GrownUpLine,
   Icon,
   IconButton,
@@ -194,13 +195,15 @@ export function HandshakeScreen() {
         pointerEvents="box-none"
       >
         {refused ? (
-          <Button
-            label={t(nav.has('garden') ? 'shell.tabs.garden' : 'common.button.back')}
-            icon={nav.has('garden') ? 'tab-garden' : 'moon'}
-            size="big"
-            onPress={() => (nav.has('garden') ? nav.reset('garden') : nav.back())}
-            testID="handshake-leave"
-          />
+          <OneTouch>
+            <Button
+              label={t(nav.has('garden') ? 'shell.tabs.garden' : 'common.button.back')}
+              icon={nav.has('garden') ? 'tab-garden' : 'moon'}
+              size="big"
+              onPress={() => (nav.has('garden') ? nav.reset('garden') : nav.back())}
+              testID="handshake-leave"
+            />
+          </OneTouch>
         ) : awake ? null : (
           <Animated.View exiting={FadeOut.duration(260)} style={styles.play}>
             <View
@@ -237,6 +240,7 @@ export function HandshakeScreen() {
                   testID={`thumb-${thumb}`}
                 />
               ))}
+              {bigButtons ? <FirstMoments /> : null}
             </View>
             {evening !== 'light' ? (
               <GrownUpLine text={t(`outing.handshake.evening.${evening}`)} />
@@ -244,13 +248,15 @@ export function HandshakeScreen() {
               <GrownUpLine text={t('outing.handshake.weather')} />
             ) : null}
             {mustBeTwo ? null : (
-              <Button
-                label={t('outing.handshake.alone')}
-                icon="walk"
-                kind="secondary"
-                onPress={() => setOut(false)}
-                testID="handshake-alone"
-              />
+              <OneTouch>
+                <Button
+                  label={t('outing.handshake.alone')}
+                  icon="walk"
+                  kind="secondary"
+                  onPress={() => setOut(false)}
+                  testID="handshake-alone"
+                />
+              </OneTouch>
             )}
           </Animated.View>
         )}
@@ -265,6 +271,16 @@ export function HandshakeScreen() {
           testID="handshake-close"
         />
       )}
+    </View>
+  );
+}
+
+/** A thumb counts from the first moment on (`holds` in index.ts). What one short touch sets off waits until everybody can have seen it. */
+function OneTouch({ children }: { children: React.ReactNode }) {
+  return (
+    <View>
+      {children}
+      <FirstMoments />
     </View>
   );
 }

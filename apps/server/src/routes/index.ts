@@ -17,6 +17,7 @@ import { linkPages } from './links.ts';
 import { playerRoutes } from './player.ts';
 import { publicRoutes } from './public.ts';
 import { shopRoutes } from './shop.ts';
+import { tradeRoutes } from './trades.ts';
 
 export interface AreaParts {
   app: FastifyInstance;
@@ -36,6 +37,7 @@ const AREAS: readonly Area[] = [
   playerRoutes,
   shopRoutes,
   friendRoutes,
+  tradeRoutes,
   consoleTeamRoutes,
   // last: the plugin for open lines writes the path of an upgrade into the log for every route that comes after it
   lineRoutes,

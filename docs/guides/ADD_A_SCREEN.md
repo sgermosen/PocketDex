@@ -156,6 +156,7 @@ With parameters: `export function SpeciesScreen({ params }: { params: Screens['s
 | `tab: 'garden'` | Only globe, garden, album, saga, family: tab bar and HUD are there, no way back |
 | `hud: true`, `false`, `'thread'` | HUD without a tab, none, or thread instead of Light |
 | `grownUp: true` | Asks first, looks calm (`useTheme().grownUp`), closes together with the parent area |
+| `holds: true` | Thumbs are held on it, and one that is quicker than the picture counts. Lay `<FirstMoments />` over what answers to one short touch yourself (`features/outing/Handshake.tsx`) |
 
 - **What nobody can see goes to sleep:** state and scrolling stay, effects are cleaned up and run again when it wakes. So an effect can run many times. Work that must happen once belongs into a handler.
   A screen under a sheet stays awake: `useInFront()` is false then.

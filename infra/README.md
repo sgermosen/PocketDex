@@ -347,8 +347,8 @@ Does it have to be sooner? Then make this one square again, on another machine a
    rm infra/maps/great-britain/12/2047/1362.json.gz
    ```
 
-3. Then steps 2 to 4 of that section. The outline and the long line are the same as the first time, so only this square is made. As extract the region around the place is enough. It has to be newer than the
-   correction: Geofabrik has a new one every day. At the end `sh infra/deploy.sh`, because the servers remember what they had.
+3. Then steps 2 to 4 of that section. The outline and the long line are the same as the first time, so only this square is made. As extract the region around the place is enough, when it does not end close
+   to it: a square that lies on the border of an extract is only half full. And it has to be newer than the correction: Geofabrik has a new one every day. At the end `sh infra/deploy.sh`, because the servers remember what they had.
 4. Is the new map right? Then `game quiet remove ID`.
 
 On staging, with `ATLAS_PROVIDER=overpass`, the server makes the square itself as soon as the old one is gone, if the map service runs:

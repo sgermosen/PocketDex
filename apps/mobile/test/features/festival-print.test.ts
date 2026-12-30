@@ -105,11 +105,13 @@ describe('the name in wooden letters', () => {
       const [xs, ys] = [places.map(([x]) => x), places.map(([, y]) => y)];
       expect(Math.min(...xs)).toBeGreaterThanOrEqual(-0.5);
       expect(Math.max(...xs)).toBeLessThanOrEqual(width + 0.5);
-      expect(Math.max(...xs) - Math.min(...xs), 'the longest line reaches from side to side').toBeGreaterThan(
-        width * 0.9,
-      );
-      expect(Math.min(...ys)).toBeGreaterThanOrEqual(-1);
-      expect(Math.max(...ys)).toBeLessThanOrEqual(height + 1);
+      // on a tablet the picture is more important, and stars fill what the letters leave free
+      const least = width > 600 ? 0.8 : 0.9;
+      expect(Math.max(...xs) - Math.min(...xs), 'from side to side').toBeGreaterThan(width * least);
+      // round letters reach a little over their line
+      const over = 1 + height * 0.015;
+      expect(Math.min(...ys)).toBeGreaterThanOrEqual(-over);
+      expect(Math.max(...ys)).toBeLessThanOrEqual(height + over);
       expect(height, `${width}`).toBeLessThan(width * 0.5);
     }
   });
