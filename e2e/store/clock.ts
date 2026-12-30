@@ -236,6 +236,7 @@ export function filmClock({ begins, lengths }: ClockOptions): void {
 
   const heard: Heard[] = [];
   let voices = 0;
+  // no #names in here: the test runner turns them into helpers that the page does not know
   class Speaker extends EventTarget {
     readonly voice = ++voices;
     paused = true;
@@ -246,100 +247,100 @@ export function filmClock({ begins, lengths }: ClockOptions): void {
     crossOrigin: string | null = null;
     error = null;
     readyState = 4;
-    #src = '';
-    #volume = 1;
-    #rate = 1;
+    private source = '';
+    private loud = 1;
+    private speed = 1;
     /** Where it stood, and when that was. */
-    #from = 0;
-    #since = 0;
-    #end = 0;
+    private stood = 0;
+    private since = 0;
+    private end = 0;
     constructor(src = '') {
       super();
       this.src = src;
     }
     get src(): string {
-      return this.#src;
+      return this.source;
     }
     set src(value: string) {
-      this.#src = value;
-      if (value) start(() => this.#tell('loadeddata'), 0, false, []);
+      this.source = value;
+      if (value) start(() => this.tell('loadeddata'), 0, false, []);
     }
     get file(): string {
-      return decodeURIComponent(this.#src.split('?')[0]!.split('/').pop()!).replace(/(\.[0-9a-f]{32})?\.m4a$/, '');
+      return decodeURIComponent(this.source.split('?')[0]!.split('/').pop()!).replace(/(\.[0-9a-f]{32})?\.m4a$/, '');
     }
     get duration(): number {
       return lengths[this.file] ?? 1;
     }
     get currentTime(): number {
-      const at = this.paused ? this.#from : this.#from + ((now - this.#since) / 1000) * this.#rate;
+      const at = this.paused ? this.stood : this.stood + ((now - this.since) / 1000) * this.speed;
       return this.loop ? at % this.duration : Math.min(at, this.duration);
     }
     set currentTime(value: number) {
-      this.#from = value;
-      this.#since = now;
-      if (!this.paused) this.#note('play', value);
-      this.#plan();
-      this.#tell('seeked');
+      this.stood = value;
+      this.since = now;
+      if (!this.paused) this.note('play', value);
+      this.plan();
+      this.tell('seeked');
     }
     get volume(): number {
-      return this.#volume;
+      return this.loud;
     }
     set volume(value: number) {
-      if (value === this.#volume) return;
-      this.#volume = value;
-      this.#note('volume', value);
+      if (value === this.loud) return;
+      this.loud = value;
+      this.note('volume', value);
     }
     get playbackRate(): number {
-      return this.#rate;
+      return this.speed;
     }
     set playbackRate(value: number) {
       const at = this.currentTime;
-      this.#from = at;
-      this.#since = now;
-      this.#rate = value;
-      this.#note('rate', value);
-      this.#plan();
+      this.stood = at;
+      this.since = now;
+      this.speed = value;
+      this.note('rate', value);
+      this.plan();
     }
     async play(): Promise<void> {
       if (!this.paused) return;
-      if (this.ended) this.#from = 0;
+      if (this.ended) this.stood = 0;
       this.ended = false;
       this.paused = false;
-      this.#since = now;
-      this.#note('play', this.#from);
-      this.#plan();
-      this.#tell('play');
+      this.since = now;
+      this.note('play', this.stood);
+      this.plan();
+      this.tell('play');
     }
     pause(): void {
       if (this.paused) return;
-      this.#from = this.currentTime;
+      this.stood = this.currentTime;
       this.paused = true;
-      stop(this.#end);
-      this.#note('stop', this.#from);
-      this.#tell('pause');
+      stop(this.end);
+      this.note('stop', this.stood);
+      this.tell('pause');
     }
     load(): void {}
     setAttribute(): void {}
     removeAttribute(): void {}
-    #note(does: Heard['does'], value: number): void {
+    private note(does: Heard['does'], value: number): void {
       heard.push({ at: now, voice: this.voice, file: this.file, does, value, loop: this.loop });
     }
-    #plan(): void {
-      stop(this.#end);
+    private plan(): void {
+      stop(this.end);
       if (this.paused || this.loop) return;
-      const left = ((this.duration - this.currentTime) / this.#rate) * 1000;
-      this.#end = start(
+      const left = ((this.duration - this.currentTime) / this.speed) * 1000;
+      this.end = start(
         () => {
           this.pause();
           this.ended = true;
-          this.#tell('ended');
+          this.tell('ended');
         },
         left,
         false,
         [],
       );
     }
-    #tell(name: string): void {
+    private tell(name: string): void {
       const event = new Event(name);
       (this as unknown as Record<string, ((event: Event) => void) | null>)[`on${name}`]?.(event);
       this.dispatchEvent(event);
@@ -386,7 +387,9 @@ export function filmClock({ begins, lengths }: ClockOptions): void {
       }
       return until?.() ?? true;
     },
-    beats: (run) => void (beats = run),
+    beats(run) {
+      beats = run;
+    },
     drawn: () => new Promise((done) => realFrame(() => realFrame(() => done()))),
     dots(all) {
       while (lights.length < all.length) {
