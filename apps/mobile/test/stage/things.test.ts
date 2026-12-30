@@ -1,7 +1,9 @@
+import { rawContent } from '@game/content';
+import type { RealmDef } from '@game/core';
 import type { PropPlacement } from '@game/globe';
 import { describe, expect, it } from 'vitest';
 import { nearby } from '../../src/stage/globe/nearby.ts';
-import { ownLife } from '../../src/stage/scenes/scenery.ts';
+import { arrange, ownLife, SMALLEST_SHARE } from '../../src/stage/scenes/scenery.ts';
 
 /** Lamps along a street that leads to the north, one every ten metres. */
 const street: PropPlacement[] = Array.from({ length: 30 }, (_, i) => ({
@@ -47,5 +49,59 @@ describe('the own life of a thing', () => {
     expect(new Set(times).size).toBeGreaterThan(20);
     expect(Math.max(...times)).toBeLessThanOrEqual(1800);
     expect(ownLife({ idle: 5 }, '_r_1_').late).toBe(times[1]);
+  });
+});
+
+describe('the globe behind a creature', () => {
+  /** Meetings are numbered. */
+  const pictures = (realm: RealmDef, most = 60) =>
+    Array.from({ length: most }, (_, i) => arrange(realm, 'encounter', 1, `e${(i + 1).toString(36)}`));
+  /** What an upright phone shows at least half of: the camera stands 4.7 m in front of the creature and sees 0.17 m to each side per metre. */
+  const onPhone = ({ at: [x, , z] }: { at: readonly [number, number, number] }) => Math.abs(x) < 0.17 * (4.7 - z);
+
+  it.each(rawContent.realms.map((r) => [r.id, r] as const))(
+    '%s: shows everything before something comes twice',
+    (_, realm) => {
+      const dry = realm.props.filter((prop) => prop.on !== 'water' && prop.on !== 'roof');
+      for (const layout of ['encounter', 'garden', 'match', 'camp'] as const) {
+        for (const [i] of pictures(realm).entries()) {
+          const things = arrange(realm, layout, 1, `e${i.toString(36)}`);
+          const times = dry.map(({ id }) => things.filter((thing) => thing.id === id).length);
+          if (Math.max(...times) > 1 && layout !== 'match' && layout !== 'camp')
+            expect(Math.min(...times)).toBeGreaterThan(0);
+          for (const { on, id } of dry)
+            if (on === 'edge') expect(things.filter((thing) => thing.id === id).length).toBeLessThan(2);
+        }
+      }
+    },
+  );
+  it.each(rawContent.realms.map((r) => [r.id, r] as const))(
+    '%s: shows a phone every thing within ten meetings',
+    (_, realm) => {
+      const dry = realm.props.filter((prop) => prop.on !== 'water' && prop.on !== 'roof').map(({ id }) => id);
+      const seen = pictures(realm).map((things) => new Set(things.filter(onPhone).map(({ id }) => id)));
+      for (let first = 0; first + 10 <= seen.length; first++) {
+        const ten = seen.slice(first, first + 10);
+        expect(dry.filter((id) => !ten.some((one) => one.has(id)))).toEqual([]);
+      }
+    },
+  );
+  it('makes nobody a toy, and nobody larger than it is', () => {
+    for (const realm of rawContent.realms) {
+      for (const { id, height } of pictures(realm).flat()) {
+        const [least, most] = realm.props.find((prop) => prop.id === id)!.size;
+        expect(height, id).toBeGreaterThanOrEqual(least * SMALLEST_SHARE - 1e-9);
+        expect(height, id).toBeLessThanOrEqual(most);
+      }
+    }
+  });
+  it('looks the same when the app is opened again, and different at the next meeting', () => {
+    const realm = rawContent.realms[0]!;
+    expect(arrange(realm, 'encounter', 1, 'e7')).toEqual(arrange(realm, 'encounter', 1, 'e7'));
+    expect(arrange(realm, 'encounter', 1, 'e7')).not.toEqual(arrange(realm, 'encounter', 1, 'e8'));
+  });
+  it('puts nothing right behind the head', () => {
+    for (const realm of rawContent.realms)
+      for (const { id, at } of pictures(realm).flat()) if (at[2] < 0) expect(Math.abs(at[0]), id).toBeGreaterThan(0.35);
   });
 });

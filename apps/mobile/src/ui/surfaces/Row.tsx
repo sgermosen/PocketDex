@@ -4,6 +4,7 @@ import { feel } from '../feel.ts';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
 import { useCrowded } from '../text/crowded.ts';
+import { useFar } from '../text/far.ts';
 import { toSay } from '../text/sentences.ts';
 import { Words } from '../text/Words.tsx';
 import { colours } from '../theme/colours.ts';
@@ -43,11 +44,13 @@ export function Row({
 }: RowProps) {
   const { fontScale } = useWindowDimensions();
   const crowded = useCrowded();
+  const far = useFar();
   // room for the longest words; with large letters the right side moves below them
-  const words = { flexBasis: Math.round(100 * Math.min(fontScale, 1.7)) };
+  const words = { flexBasis: Math.round(100 * far * Math.min(fontScale, 1.7)) };
+  const height = far > 1 && { minHeight: Math.round((TOUCH + 8) * far) };
   const inside = (
     <>
-      {picture ?? (icon ? <Icon name={icon} size={crowded ? 30 : 40} /> : null)}
+      {picture ?? (icon ? <Icon name={icon} size={Math.round((crowded ? 30 : 40) * far)} /> : null)}
       <View style={[styles.words, words]}>
         <Words kind="strong">{title}</Words>
         {text ? (
@@ -59,13 +62,13 @@ export function Row({
       {end ? (
         <View style={styles.end}>{end}</View>
       ) : onPress ? (
-        <Icon name="sign-next" size={22} color={colours.inkSoft} />
+        <Icon name="sign-next" size={Math.round(22 * far)} color={colours.inkSoft} />
       ) : null}
     </>
   );
   if (!onPress) {
     return (
-      <View testID={testID} style={[styles.row, !!end && styles.wraps, crowded && styles.close, style]}>
+      <View testID={testID} style={[styles.row, height, !!end && styles.wraps, crowded && styles.close, style]}>
         {inside}
       </View>
     );
@@ -85,6 +88,7 @@ export function Row({
       }}
       style={({ pressed }) => [
         styles.row,
+        height,
         styles.touch,
         !!end && styles.wraps,
         crowded && styles.close,

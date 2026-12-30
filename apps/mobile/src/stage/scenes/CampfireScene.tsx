@@ -29,7 +29,8 @@ import { Scenery } from './Scenery.tsx';
 import { stageHeight } from './sizes.ts';
 import { useFit, useShot } from './use-shot.ts';
 
-const GROUND = { radius: 9, flat: 2.2 };
+/** On a low phone the card of the day sends the camera 15 m away: the edge has to lie below the picture there as well. */
+const GROUND = { radius: 14, flat: 2.2 };
 const SPARKS: Layer = {
   sprite: 'glow',
   colors: ['#ffb54d', '#ff7a2e'],

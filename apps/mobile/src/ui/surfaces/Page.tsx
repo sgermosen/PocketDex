@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { IconName } from '../icons/names.ts';
 import { TypingProvider, useRoomToType } from '../keyboard.ts';
+import { FAR, FarProvider, useBigScreen } from '../text/far.ts';
 import { colours } from '../theme/colours.ts';
 import { Ink } from '../theme/theme.tsx';
 import { READING_WIDTH, SPACE } from '../theme/tokens.ts';
@@ -40,10 +41,11 @@ export function Page({ title, icon, ground = 'clear', scroll = true, footer, tes
   const covered = sheet ? 0 : type.covered;
   const top = sheet ? 0 : insets.top + room.top + SPACE.small;
   const bottom = (sheet || covered ? 0 : room.bottom || insets.bottom) + SPACE.normal;
+  const far = useBigScreen() ? FAR : 1;
   const body = (
     <View style={[styles.column, scroll ? styles.grow : grows ? styles.fill : styles.shrink]}>
       {title ? <ScreenHeader title={title} {...(icon ? { icon } : {})} {...header} /> : null}
-      {children}
+      <FarProvider value={far}>{children}</FarProvider>
     </View>
   );
   const paper = sheet || ground === 'paper';
@@ -73,7 +75,11 @@ export function Page({ title, icon, ground = 'clear', scroll = true, footer, tes
       <TypingProvider value={type.typing}>
         <Ink value={colours.ink}>
           {content}
-          {footer ? <View style={[styles.footer, { paddingBottom: bottom }]}>{footer}</View> : null}
+          {footer ? (
+            <View style={[styles.footer, { paddingBottom: bottom }]}>
+              <FarProvider value={far}>{footer}</FarProvider>
+            </View>
+          ) : null}
         </Ink>
       </TypingProvider>
     </View>

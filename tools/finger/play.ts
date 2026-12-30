@@ -1,4 +1,5 @@
 /** The first day of a family with this app, and the next time that they open it. Every chapter begins where the one before it has ended. */
+import { setTimeout as sleep } from 'node:timers/promises';
 import { BALANCE } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { comfort } from './meeting.ts';
@@ -10,6 +11,8 @@ const FRIEND = 'snoozle';
 const HOLD_MS = [9_000, 25_000, 60_000];
 /** Somebody has to come within so many steps. */
 const MOST_STEPS = 1_500;
+/** The first four steps only show that somebody walks. */
+const LEAST = 0.85;
 /** After so many the app has to show the first metres. */
 const FIRST_STEPS = 120;
 
@@ -64,6 +67,14 @@ async function thumbs(p: Player): Promise<void> {
   await p.picture('globe');
 }
 
+/** What the app has counted. A busy phone draws the last steps long after the feet stand still, and a look at it is old when it comes. */
+async function countedOf(p: Player, walked: number): Promise<number> {
+  for (const end = Date.now() + p.phone.patience; ; await sleep(1_000)) {
+    const counted = metres(await p.words('metres'));
+    if (counted >= walked * LEAST || Date.now() > end) return counted;
+  }
+}
+
 async function walk(p: Player): Promise<void> {
   p.legs.walk();
   while (!(await p.within(5_000, 'say-hello'))) {
@@ -73,11 +84,10 @@ async function walk(p: Player): Promise<void> {
   }
   await p.picture('somebody');
   await p.legs.stand();
-  const counted = metres(await p.words('metres'));
   const walked = p.legs.steps() * BALANCE.movement.strideM[AGE];
+  const counted = await countedOf(p, walked);
   p.say(`  · ${p.legs.steps()} steps are ${Math.round(walked)} m, and the app says ${counted} m`);
-  // the first four steps only show that somebody walks
-  if (counted >= walked * 0.85 && counted <= walked * 1.1) return;
+  if (counted >= walked * LEAST && counted <= walked * 1.1) return;
   for (const line of p.phone.felt()) p.say(`    ${line}`);
   p.stuck('it has not counted what was walked');
 }

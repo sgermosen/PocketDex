@@ -6,6 +6,7 @@ import { colours, vinyl } from '../theme/colours.ts';
 import { useInk, useTheme } from '../theme/theme.tsx';
 import type { TypeName } from '../theme/type.ts';
 import { TYPE } from '../theme/type.ts';
+import { useFar } from './far.ts';
 import { plainText } from './hyphens.ts';
 // a phone has other files for these five, so the imports have no ending
 import { useLetters } from './letters';
@@ -49,7 +50,12 @@ export const Words = memo(function Words({
 }: WordsProps) {
   const { accent, grownUp } = useTheme();
   const surface = useInk();
-  const { grow, ...type } = TYPE[kind];
+  const { grow, ...usual } = TYPE[kind];
+  const far = useFar();
+  const type =
+    far === 1
+      ? usual
+      : { ...usual, fontSize: steady(usual.fontSize * far), lineHeight: Math.round(usual.lineHeight * far) };
   const named: Record<string, string> = {
     ink: colours.ink,
     soft: surface === colours.ink ? colours.inkSoft : surface,

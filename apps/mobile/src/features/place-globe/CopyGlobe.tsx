@@ -6,8 +6,8 @@ import { useAwake, useHidden, useInFront } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { ScanWindow } from '../../services/scanner/index.ts';
 import { useDevice } from '../../state/index.ts';
-import { ask, Button, Card, colours, feel, Icon, QrCode, SPACE, useText, Words } from '../../ui/index.ts';
-import { Leaf, Patch, useRoomFor } from './parts.tsx';
+import { ask, Button, Card, colours, feel, Icon, Patch, QrCode, SPACE, useText, Words } from '../../ui/index.ts';
+import { Leaf, useRoomFor } from './parts.tsx';
 import type { Place } from './put.ts';
 
 /** The code stands here as long as somebody looks at this page, and not one moment longer. */

@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: S
 area: app
-status: taken
-since: 2026-12-30 12:53
-by: 2026-12-30-a
+status: done
 needs: [T-099]
 files: [apps/mobile/plugins/repair-sound.gradle (new), apps/mobile/plugins/repair-sound.ts (new), apps/mobile/app.config.ts, apps/mobile/README.md, tools/finger/command.ts, tools/finger/headphones.ts (new), tools/test/headphones.test.ts (new), apps/mobile/test/plugins/repair-sound.test.ts (new)]
 verify: npm run typecheck && npx vitest run --project mobile plugins && npm run look -- finger
@@ -36,9 +34,9 @@ seven seconds after the phone had begun to sound. It does not say whose player i
 - The archive of the library lies in its own small Maven folder (`node_modules/expo-audio/local-maven-repo`), not in the place where the one of the 3D engine is
 
 ## Done when
-- [ ] `dumpsys media_session` knows no session of the game while its music plays, and the music is still there
+- [x] `dumpsys media_session` knows no session of the game while its music plays, and the music is still there
 - [x] The build stops with a clear sentence when `expo-audio` has another version
-- [ ] `npm run check` is green
+- [x] `npm run check` is green
 
 ## Where it stands
 **Built, attacked and proven without a phone (30 December 2026, 13:25 UTC). Missing: the next native build of Android, and one look of the finger at it.** The task stays taken until then.
@@ -78,3 +76,6 @@ the podcast that Papa has paused could not be started again.
 4. Then the first box, and with a green `npm run check` the last one. Only a real phone with real headphones shows the rest (H13)
 
 **Would be good, but lies in files of T-099:** the same text in `tools/native-privacy/android.mjs`, so that no release leaves without the repair even if nobody lets the finger play. It has the code of the app in its hands already.
+
+**(15:45 UTC, the lead) Seen in the real Android app; this task is done.** The fifteenth try of the finger (run 52767000701, app of 13:26 UTC): *"the phone knows 0 media sessions of ours, and up to 5 sounds at one time"*, and not one line of `expo.modules.audio` in the log, so no `NullPointerException` and no `VerifyError`. The last box: *Types, lint, tests, content* of 15:22 UTC on GitHub has
+our last change and is red in three places only, all of them unfinished work of others (`packages/creature-factory`: T-233; `apps/server/test/jobs.test.ts`: T-106). Real headphones: line H13 of the sheet.

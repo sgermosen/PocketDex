@@ -30,7 +30,7 @@ import type { Arrival } from './arrival.ts';
 import { watchFor } from './arrival.ts';
 import { Password } from './Password.tsx';
 import type { Guest } from './pairing.ts';
-import { FAR, Leaf, Letters, Note, useRoomFor, useTile, wayToPhones } from './parts.tsx';
+import { Leaf, Letters, Note, useRoomFor, useTile, wayToPhones } from './parts.tsx';
 
 /** Without the live line somebody is noticed this late at most. */
 const LOOK_MS = 5_000;
@@ -235,7 +235,7 @@ function OnTheOtherPhone() {
       {steps.map(({ icon, text }, i) => (
         <View key={icon} style={styles.step} accessible accessibilityLabel={`${i + 1}. ${text}`}>
           <Icon name={icon} size={high ? 52 : 40} />
-          <Words style={[styles.grow, high && FAR]}>{text}</Words>
+          <Words style={styles.grow}>{text}</Words>
         </View>
       ))}
       <Words kind={high ? 'strong' : 'label'} color="soft">

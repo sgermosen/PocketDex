@@ -91,7 +91,7 @@ phone: first the page behind this one (`useWayBack`, new in `nav/hooks.ts`), the
 
 Still only for a real phone (H8): what TalkBack and VoiceOver make of it.
 
-**Seen from outside** (2026-12-30-a, T-271, 15:50 UTC), for whoever has `ui/text/Words.tsx` open: `minWidth: 0` for every text in the browser, `FLAT = Platform.select({ android: {…}, web: { minWidth: 0 }, default: {} })`. Beside a picture a browser never makes a text narrower than its longest word and pushes the picture aside; a phone makes the
+**Seen from outside** (2026-12-30-a, T-271, 15:28 UTC), for whoever has `ui/text/Words.tsx` open: `minWidth: 0` for every text in the browser, `FLAT = Platform.select({ android: {…}, web: { minWidth: 0 }, default: {} })`. Beside a picture a browser never makes a text narrower than its longest word and pushes the picture aside; a phone makes the
 letters smaller. `Button.tsx`, `Toasts.tsx` and `Tag.tsx` say it for themselves. On a phone nothing changes.
 Tests (15:35 UTC): `e2e/ears.spec.ts` 3 of 3, *ears only*, all 613 tests of `ui`, and 45 more in account, dialog, match, place-globe, rest, settings, story and welcome.
 Left with its owner as *Seen from outside*: one sentence on the card of a new friend (`FriendCard.tsx`, T-033).

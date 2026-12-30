@@ -41,7 +41,7 @@ export function EncounterScene({ scene }: { scene: Extract<StageScene, { kind: '
     <>
       <Weather mood={mood} shadowWidth={7} shadowMap={quality.shadowMap} />
       <Island theme={theme} id={scene.realm} shape={GROUND} horizon={9.5} />
-      {realm ? <Scenery realm={realm} layout="encounter" /> : null}
+      {realm ? <Scenery realm={realm} layout="encounter" meeting={creature.key} /> : null}
       <ViroNode visible={!painted}>
         <EncounterCast
           creature={creature}

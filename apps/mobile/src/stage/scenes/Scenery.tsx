@@ -49,8 +49,15 @@ export function Thing({ id, at, yaw = 0, height, waits = true, still = false, ch
   );
 }
 
-export function Scenery({ realm, layout, room = 1 }: { realm: RealmDef; layout: Layout; room?: number }) {
-  const things = useMemo(() => arrange(realm, layout, room), [realm, layout, room]);
+interface SceneryProps {
+  realm: RealmDef;
+  layout: Layout;
+  room?: number;
+  /** Another picture for each of them. */
+  meeting?: string;
+}
+export function Scenery({ realm, layout, room, meeting }: SceneryProps) {
+  const things = useMemo(() => arrange(realm, layout, room, meeting), [realm, layout, room, meeting]);
   return (
     <>
       {things.map(({ key, ...thing }) => (

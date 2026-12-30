@@ -21,6 +21,8 @@ const HERO: SpeciesId = 'soxolo';
 const hero = content.speciesById.get(HERO)!;
 const AFTERNOON = '2026-05-30T17:30';
 const EVENING = '2026-05-30T20:30';
+/** The app is opened again a little later: its time never runs backwards. */
+const LATER = { afternoon: '2026-05-30T17:35', evening: '2026-05-30T20:50' };
 
 const language = (process.env.FILM_LANGUAGE ?? 'en') as Language;
 const wanted = process.env.FILM_SHOTS?.split(',');
@@ -51,10 +53,17 @@ async function outside(game: Game, at: string): Promise<void> {
       const equipped = { ...player.wardrobe.equipped, hat: 'hat-frog', outfit: 'outfit-raincoat' };
       return { player: { ...player, wardrobe: { ...player.wardrobe, equipped } } };
     });
+    // three charms on the table, and not five
+    g.stores.game.setState(({ player }) => ({
+      player: { ...player, profile: { ...player.profile, helper: 'classic' } },
+    }));
     g.run({ type: 'outing.start', together: true });
     await g.move('steps');
   }, language);
 }
+
+/** Whom the family has met today. */
+const FRIENDS: SpeciesId[] = ['snoozle', 'mallowink', 'plumpo', HERO];
 
 /** A short touch in the middle of something. */
 const tap = (at: Spot, from: number): Stroke => ({ from, to: from + 140, at: () => at });
@@ -65,7 +74,7 @@ const FACES = ['sleepy', hero.mood, 'grumpy'] as const satisfies readonly MoodId
 test('meeting', async ({ game }) => {
   const camera = await cameraOf(game);
   await outside(game, AFTERNOON);
-  await camera.open(AFTERNOON);
+  await camera.open(LATER.afternoon);
   await camera.everybody();
   await game.do(
     (g, { id, faces }) => {
@@ -109,12 +118,12 @@ test('charm', async ({ game }) => {
   const camera = await cameraOf(game);
   await outside(game, AFTERNOON);
   await soothe(game, { calm: false });
-  await camera.open(AFTERNOON);
+  await camera.open(LATER.afternoon);
   await game.at('encounter');
   await camera.everybody(1);
   const { charms } = (await game.state()).player.encounter!;
   const soft = softSpotsFor(hero).find((one) => charms.includes(one))!;
-  await film(camera, 'choose', { strokes: [tap(await camera.spot(`charm-${soft}`), 550)] });
+  await film(camera, 'choose', { strokes: [tap(await camera.spot(`charm-${soft}`), 750)] });
   await camera.pass(0.5);
   const { helper } = (await game.state()).player.profile;
   for await (const _ of play(game, { spec: miniGameFor(hero.mood, helper, hero.rarity) }));
@@ -125,7 +134,7 @@ test('ribbon', async ({ game }) => {
   const camera = await cameraOf(game);
   await outside(game, AFTERNOON);
   await soothe(game, { calm: true });
-  await camera.open(AFTERNOON);
+  await camera.open(LATER.afternoon);
   await game.at('encounter');
   await camera.everybody(1);
   await camera.play([tap(await camera.spot('ribbon-hands'), 0)], 1.2);
@@ -151,6 +160,9 @@ test('ribbon', async ({ game }) => {
   await film(camera, 'ribbon', { strokes });
   expect((await game.state()).player.encounter, 'the ribbon should be tied').toBeNull();
 });
+
+/** Whoever sits in the Mist peeks out when the keeper is nearer than 85 metres of the map (stage/globe/view.ts). */
+const AWAY_M = 30;
 
 /** Every globe has houses in other colours and trees in other places. In this one they leave the street free. */
 const SALT = 'tukcT4K16BtOgbTnGk2Asw';
@@ -199,10 +211,10 @@ test('street', async ({ game }) => {
   const camera = await cameraOf(game);
   await outside(game, AFTERNOON);
   await placeGlobe(game);
-  await camera.open(AFTERNOON);
+  await camera.open(LATER.afternoon);
   await town(game, camera, { x: -127.1, y: 111.9, heading: 273, before: 6 });
   await daylight(game, 0.45, 640);
-  const seed = await seedAt(game, 273, { ahead: 17, side: -5.3 });
+  const seed = await seedAt(game, 273, { ahead: AWAY_M, side: 5.2 });
   await game.do((g, { id, placeSeed }) => void g.call(id, { placeSeed }), { id: HERO, placeSeed: seed });
   await camera.everybody(6);
   await withoutNote(game);
@@ -211,22 +223,23 @@ test('street', async ({ game }) => {
   await film(camera, 'street');
 });
 
-test('home', async ({ game }) => {
+test('garden', async ({ game }) => {
   const camera = await cameraOf(game);
-  await outside(game, EVENING);
-  await placeGlobe(game);
-  await game.do((g, id) => {
-    const friend = g.befriend(id);
-    g.run({ type: 'creature.buddy', uid: friend.uid });
+  await outside(game, AFTERNOON);
+  await game.do((g, friends) => {
+    for (const id of friends) g.befriend(id);
+  }, FRIENDS);
+  await camera.open(LATER.afternoon);
+  await camera.everybody();
+  await game.do((g) => g.nav.reset('garden'));
+  await camera.pass(0.5);
+  await camera.everybody(3);
+  const sock = await game.do((g, id) => {
+    const { uid } = Object.values(g.state().player.creatures).find(({ speciesId }) => speciesId === id)!;
+    const { x, y } = g.touchables().find(({ tap }) => tap.on === 'creature' && tap.key === uid)!;
+    return { x, y };
   }, HERO);
-  await camera.open(EVENING);
-  await town(game, camera, { x: 0, y: -34, heading: 0, before: 4 });
-  await daylight(game, 0.9, 1_380);
-  await camera.everybody(6);
-  await withoutNote(game);
-  await game.do((g) => void g.walk(12, 0, { live: true, speed: 2.4 }));
-  await camera.pass(1.1);
-  await film(camera, 'home');
+  await film(camera, 'garden', { strokes: [tap(sock, 700)] });
 });
 
 async function placeGlobe(game: Game): Promise<void> {
@@ -266,14 +279,11 @@ async function seedAt(game: Game, heading: number, { ahead, side }: { ahead: num
 test('campfire', async ({ game }) => {
   const camera = await cameraOf(game);
   await outside(game, EVENING);
-  await game.do(
-    async (g, friends) => {
-      await g.walk(840, 45);
-      for (const id of friends) g.befriend(id);
-    },
-    ['snoozle', 'mallowink', 'plumpo', HERO] as SpeciesId[],
-  );
-  await camera.open(EVENING);
+  await game.do(async (g, friends) => {
+    await g.walk(840, 45);
+    for (const id of friends) g.befriend(id);
+  }, FRIENDS);
+  await camera.open(LATER.evening);
   await camera.everybody();
   await game.do((g) => g.nav.push('campfire'));
   await camera.pass(0.5);

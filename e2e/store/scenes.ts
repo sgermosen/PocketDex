@@ -18,7 +18,7 @@ export const PLAYS = {
   charm: ['choose', 'answer'],
   /** Two fingers, one second of silence, and the colours. */
   ribbon: ['ribbon'],
-  home: ['home'],
+  garden: ['garden'],
   campfire: ['campfire'],
 } as const;
 export type Play = keyof typeof PLAYS;
@@ -44,7 +44,7 @@ export const SCENES: readonly Scene[] = [
   },
   { pieces: [{ shot: 'ribbon', seconds: 2.9 }] },
   { pieces: [{ shot: 'ribbon', seconds: 4 }] },
-  { pieces: [{ shot: 'home', seconds: 2.9 }] },
+  { pieces: [{ shot: 'garden', seconds: 2.9 }] },
   { pieces: [{ shot: 'campfire', seconds: 2.8 }] },
 ];
 export const SECONDS = 25;
