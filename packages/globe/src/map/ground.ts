@@ -7,6 +7,8 @@ import type { GlobeMap } from '../types.ts';
 
 /** Half the width of the carriageway or path as the map shows it. */
 export const ROAD_HALF_M: Record<RoadClass, number> = { major: 5, street: 3.4, path: 1.4 };
+/** Small children run ahead to whoever they see, so nobody waits closer to water than this. */
+export const WATER_CLEAR_M = 5;
 
 const BUCKET_M = 32;
 const CLASSES: readonly RoadClass[] = ['major', 'street', 'path'];
@@ -282,13 +284,14 @@ export class Ground {
     return !this.water.inside(x, y) || this.onRoad(x, y, 0.6, () => true);
   }
 
-  /** A creature or a well may stand here: walkable, dry, and not on a street. */
+  /** A creature or a well may stand here: walkable, not on a street, and a few big steps away from water. */
   standable(x: number, y: number, houseMargin = 1): boolean {
     return (
       hypot(x, y) <= this.radiusM - 4 &&
       !this.inHouse(x, y, houseMargin) &&
       !this.water.inside(x, y) &&
-      !this.onRoad(x, y, 0.8)
+      !this.onRoad(x, y, 0.8) &&
+      this.water.borderDistance(x, y, WATER_CLEAR_M) >= WATER_CLEAR_M
     );
   }
 

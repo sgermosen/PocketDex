@@ -1,8 +1,9 @@
 /** Everything the keeper carries: glasses, hearing aid, wheelchair, backpacks and the lantern with the ribbon. */
 import type { AvatarLook } from '@game/core';
-import type { Modeller, Placed, Tint } from '../clay/kit.ts';
+import type { Modeller, Placed } from '../clay/kit.ts';
 import { blend, curve, soften } from '../clay/kit.ts';
 import type { V3 } from '../math.ts';
+import { clamp } from '../math.ts';
 import type { Build } from './build.ts';
 import { onHead } from './hair.ts';
 import type { HatStand } from './hats.ts';
@@ -193,19 +194,48 @@ const strap = (kit: Modeller, b: Build, color: string): void => {
 /** The origin is where a backpack touches the back; one unit is 0.1 of the figure. */
 export const PACKS: Record<string, (pack: HatStand) => void> = {
   'pack-leaf'(pack) {
-    const green: Tint = ([x, y]) => blend('#6fb35c', '#a6d97c', 0.5 + 0.5 * Math.cos(x * 90 + Math.abs(y * 40)));
-    pack.ball([0.98, 1.25, 0.42], { at: [0, -0.1, -0.36], color: green });
+    const wide = (y: number): number =>
+      0.98 * Math.sqrt(clamp((y + 1.42) / 1.1, 0, 1)) * clamp((1.5 - y) / 1.55, 0, 1) ** 0.8;
+    const back = (x: number, y: number): number => -0.3 - 0.46 * Math.sqrt(Math.max(0, wide(y) ** 2 - x ** 2)) - 0.02;
+    pack.lathe(
+      Array.from({ length: 23 }, (_, i): [number, number] => {
+        const y = -1.42 + (i / 22) * 2.92;
+        return [wide(y), y];
+      }),
+      { at: [0, 0, -0.3], scale: [1, 1, 0.46], color: '#7cc05e', shade: 0.4 },
+    );
+    const vein: Placed = { color: '#d3efa2', shade: 0 };
     pack.tube(
-      [
-        [0, -1.5, -0.4],
-        [0, -0.4, -0.8],
-        [0, 1.2, -0.5],
-        [0.16, 1.6, -0.3],
-      ],
-      0.055,
+      Array.from({ length: 13 }, (_, i): V3 => {
+        const y = -1.3 + (i / 12) * 2.6;
+        return [0, y, back(0, y)];
+      }),
+      0.05,
+      vein,
+    );
+    for (const s of [-1, 1])
+      for (const y of [-0.9, -0.35, 0.2])
+        pack.tube(
+          Array.from({ length: 7 }, (_, i): V3 => {
+            const [x, up] = [s * (i / 6) * wide(y + 0.42) * 0.8, y + (i / 6) * 0.42];
+            return [x, up, back(x, up)];
+          }),
+          0.036,
+          vein,
+        );
+    // the stalk is its handle
+    pack.tube(
+      curve(
+        [
+          [0, 1.3, -0.3],
+          [0.05, 1.66, -0.34],
+          [0.3, 1.86, -0.34],
+        ],
+        4,
+      ),
+      0.07,
       { color: '#4f8f48' },
     );
-    pack.box([0.5, 0.3, 0.2], 0.08, { at: [0, -0.5, -0.86], color: '#c98a55' });
   },
   'pack-teddy'(pack) {
     const fur: Placed = { color: '#c08a58', finish: 'cloth' };
@@ -312,16 +342,19 @@ export const PACKS: Record<string, (pack: HatStand) => void> = {
 
 const BRASS = '#dba24a';
 const EMBER: Placed = { color: '#ffd37a', finish: 'ember', shade: 0 };
-/** Hangs from its handle at the origin; one unit is a tenth of the figure. The light inside is the same Wick in every lantern. */
-function framed(lamp: HatStand, frame: Placed, cage: () => void): void {
+/**
+ * Hangs from its handle at the origin; one unit is a tenth of the figure. The light inside is the same Wick in every lantern.
+ * The handle ends `wide` beside the middle at the height `low`: inside the body, or it would float above it.
+ */
+function framed(lamp: HatStand, frame: Placed, cage: () => void, { wide = 0.42, low = -0.72 } = {}): void {
   lamp.tube(
     curve(
       [
-        [-0.42, -0.72, 0],
-        [-0.36, -0.2, 0],
+        [-wide, low, 0],
+        [-wide * 0.86, low * 0.28, 0],
         [0, 0.03, 0],
-        [0.36, -0.2, 0],
-        [0.42, -0.72, 0],
+        [wide * 0.86, low * 0.28, 0],
+        [wide, low, 0],
       ],
       5,
     ),
@@ -408,111 +441,141 @@ export const LANTERNS: Record<string, (lamp: HatStand) => void> = {
     });
   },
   'lantern-seashell'(lamp) {
-    framed(lamp, { color: '#f4c9b8', finish: 'gloss' }, () => {
-      for (let i = 0; i < 7; i++)
-        lamp.ball([0.5 - i * 0.055, 0.17, 0.5 - i * 0.055], {
-          at: [0, -1.86 + i * 0.17, 0],
-          turn: [0, 0, i * 3],
-          color: i % 2 ? '#ffe3d6' : '#f7b79f',
-          finish: 'gloss',
-        });
-      lamp.ball([0.26, 0.34, 0.14], { ...EMBER, at: [0, -1.42, 0.38] }, 10);
-    });
+    framed(
+      lamp,
+      { color: '#f4c9b8', finish: 'gloss' },
+      () => {
+        for (let i = 0; i < 7; i++)
+          lamp.ball([0.5 - i * 0.055, 0.17, 0.5 - i * 0.055], {
+            at: [0, -1.86 + i * 0.17, 0],
+            turn: [0, 0, i * 3],
+            color: i % 2 ? '#ffe3d6' : '#f7b79f',
+            finish: 'gloss',
+          });
+        lamp.ball([0.26, 0.34, 0.14], { ...EMBER, at: [0, -1.42, 0.38] }, 10);
+      },
+      { wide: 0.3, low: -1.26 },
+    );
   },
   'lantern-toast'(lamp) {
-    framed(lamp, { color: '#c7d0de', finish: 'metal' }, () => {
-      lamp.box([1.05, 0.72, 0.66], 0.16, { at: [0, -1.95, 0], color: '#e4574c', finish: 'gloss' });
-      for (const z of [-0.14, 0.14]) lamp.box([0.62, 0.5, 0.12], 0.06, { ...EMBER, at: [0, -1.4, z] });
-      lamp.ball(0.09, { at: [0.58, -1.6, 0], color: '#fff3df', finish: 'gloss' }, 8);
-    });
+    framed(
+      lamp,
+      { color: '#c7d0de', finish: 'metal' },
+      () => {
+        lamp.box([1.05, 0.72, 0.66], 0.16, { at: [0, -1.95, 0], color: '#e4574c', finish: 'gloss' });
+        for (const z of [-0.14, 0.14]) lamp.box([0.62, 0.5, 0.12], 0.06, { ...EMBER, at: [0, -1.4, z] });
+        lamp.ball(0.09, { at: [0.58, -1.6, 0], color: '#fff3df', finish: 'gloss' }, 8);
+      },
+      { low: -1.32 },
+    );
   },
   'lantern-star'(lamp) {
-    framed(lamp, { color: BRASS, finish: 'metal' }, () => {
-      for (let i = 0; i < 5; i++) {
-        const a = (i / 5) * Math.PI * 2;
-        lamp.lathe(
-          [
-            [0.3, 0],
-            [0, 0.72],
-          ],
-          {
-            at: [Math.sin(a) * 0.2, -1.34 + Math.cos(a) * 0.2, 0],
-            turn: [0, 0, (-a * 180) / Math.PI],
-            scale: [1, 1, 0.62],
-            color: '#ffcf4d',
-            finish: 'gloss',
-          },
-          4,
-        );
-      }
-      lamp.ball([0.3, 0.3, 0.3], { ...EMBER, at: [0, -1.34, 0] }, 10);
-    });
+    framed(
+      lamp,
+      { color: BRASS, finish: 'metal' },
+      () => {
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2;
+          lamp.lathe(
+            [
+              [0.3, 0],
+              [0, 0.72],
+            ],
+            {
+              at: [Math.sin(a) * 0.2, -1.34 + Math.cos(a) * 0.2, 0],
+              turn: [0, 0, (-a * 180) / Math.PI],
+              scale: [1, 1, 0.62],
+              color: '#ffcf4d',
+              finish: 'gloss',
+            },
+            4,
+          );
+        }
+        lamp.ball([0.3, 0.3, 0.3], { ...EMBER, at: [0, -1.34, 0] }, 10);
+      },
+      { low: -1.14 },
+    );
   },
   'lantern-quilt'(lamp) {
-    framed(lamp, { color: '#8a5236' }, () => {
-      const patches = ['#ff8fa3', '#ffd166', '#7cc7ff', '#8fd07a', '#c4a0ff'];
-      lamp.lathe(
-        soften([
-          [0, -1.95],
-          [0.5, -1.93],
-          [0.62, -1.4],
-          [0.48, -0.86],
-          [0, -0.8],
-        ]),
-        {
-          color: ([x, y, z]) =>
-            patches[(Math.floor((Math.atan2(x, z) / Math.PI) * 4 + 8) * 3 + Math.floor(y * 34 + 100)) % 5]!,
-          finish: 'cloth',
-        },
-        24,
-      );
-      lamp.ball(0.16, { ...EMBER, at: [0, -0.74, 0] }, 9);
-      lamp.ball(0.16, { ...EMBER, at: [0, -2, 0] }, 9);
-    });
+    framed(
+      lamp,
+      { color: '#8a5236' },
+      () => {
+        const patches = ['#ff8fa3', '#ffd166', '#7cc7ff', '#8fd07a', '#c4a0ff'];
+        lamp.lathe(
+          soften([
+            [0, -1.95],
+            [0.5, -1.93],
+            [0.62, -1.4],
+            [0.48, -0.86],
+            [0, -0.8],
+          ]),
+          {
+            color: ([x, y, z]) =>
+              patches[(Math.floor((Math.atan2(x, z) / Math.PI) * 4 + 8) * 3 + Math.floor(y * 34 + 100)) % 5]!,
+            finish: 'cloth',
+          },
+          24,
+        );
+        lamp.ball(0.16, { ...EMBER, at: [0, -0.74, 0] }, 9);
+        lamp.ball(0.16, { ...EMBER, at: [0, -2, 0] }, 9);
+      },
+      { low: -1 },
+    );
   },
   'lantern-dewdrop'(lamp) {
-    framed(lamp, { color: '#8fcf6b' }, () => {
-      lamp.lathe(
-        soften([
-          [0, -1.98],
-          [0.44, -1.8],
-          [0.5, -1.4],
-          [0.24, -0.94],
-          [0, -0.66],
-        ]),
-        { color: '#bfeaf7', finish: 'gloss', shade: 0 },
-        22,
-      );
-      lamp.ball([0.3, 0.36, 0.2], { ...EMBER, at: [0, -1.5, 0.32] }, 10);
-      lamp.ball([0.3, 0.06, 0.16], { at: [0.24, -0.66, 0], turn: [0, 0, 24], color: '#8fcf6b' }, 8);
-    });
+    framed(
+      lamp,
+      { color: '#8fcf6b' },
+      () => {
+        lamp.lathe(
+          soften([
+            [0, -1.98],
+            [0.44, -1.8],
+            [0.5, -1.4],
+            [0.24, -0.94],
+            [0, -0.66],
+          ]),
+          { color: '#bfeaf7', finish: 'gloss', shade: 0 },
+          22,
+        );
+        lamp.ball([0.3, 0.36, 0.2], { ...EMBER, at: [0, -1.5, 0.32] }, 10);
+        lamp.ball([0.3, 0.06, 0.16], { at: [0.24, -0.66, 0], turn: [0, 0, 24], color: '#8fcf6b' }, 8);
+      },
+      { wide: 0.3, low: -1.16 },
+    );
   },
   'lantern-lighthouse'(lamp) {
-    framed(lamp, { color: '#8a5236' }, () => {
-      lamp.lathe(
-        soften([
-          [0, -2.0],
-          [0.5, -2.0],
-          [0.42, -1.6],
-          [0.34, -1.16],
-          [0.4, -1.12],
-          [0, -1.1],
-        ]),
-        { color: ([, y]) => blend('#ffffff', '#e4574c', Math.sin(y * 210) > 0 ? 1 : 0), finish: 'gloss' },
-        22,
-      );
-      flame(lamp, -1.12, 0.62);
-      lamp.lathe(
-        soften([
-          [0.36, -0.72],
-          [0.4, -0.68],
-          [0, -0.42],
-        ]),
-        { color: '#e4574c', finish: 'gloss' },
-        20,
-      );
-      posts(lamp, { color: '#fff3df' }, 0.3, -1.1, -0.7);
-    });
+    framed(
+      lamp,
+      { color: '#8a5236' },
+      () => {
+        lamp.lathe(
+          soften([
+            [0, -2.0],
+            [0.5, -2.0],
+            [0.42, -1.6],
+            [0.34, -1.16],
+            [0.4, -1.12],
+            [0, -1.1],
+          ]),
+          { color: ([, y]) => blend('#ffffff', '#e4574c', Math.sin(y * 210) > 0 ? 1 : 0), finish: 'gloss' },
+          22,
+        );
+        flame(lamp, -1.12, 0.62);
+        lamp.lathe(
+          soften([
+            [0.36, -0.72],
+            [0.4, -0.68],
+            [0, -0.42],
+          ]),
+          { color: '#e4574c', finish: 'gloss' },
+          20,
+        );
+        posts(lamp, { color: '#fff3df' }, 0.3, -1.1, -0.7);
+      },
+      { wide: 0.34 },
+    );
   },
   'lantern-jam'(lamp) {
     framed(lamp, { color: '#c7d0de', finish: 'metal' }, () => {
@@ -564,35 +627,45 @@ export const LANTERNS: Record<string, (lamp: HatStand) => void> = {
     });
   },
   'lantern-radio'(lamp) {
-    framed(lamp, { color: '#6b4030' }, () => {
-      lamp.box([1.1, 0.84, 0.44], 0.14, { at: [0, -1.92, 0], color: '#c98a55', finish: 'gloss' });
-      lamp.ball([0.27, 0.27, 0.06], { ...EMBER, at: [-0.22, -1.5, 0.23] }, 12);
-      for (const y of [-1.36, -1.6])
-        lamp.ball([0.1, 0.1, 0.06], { at: [0.32, y, 0.24], color: '#fff3df', finish: 'gloss' }, 8);
-      lamp.tube(
-        [
-          [0.44, -1.1, 0],
-          [0.62, -0.6, 0],
-        ],
-        0.026,
-        { color: '#c7d0de', finish: 'metal' },
-      );
-    });
+    framed(
+      lamp,
+      { color: '#6b4030' },
+      () => {
+        lamp.box([1.1, 0.84, 0.44], 0.14, { at: [0, -1.92, 0], color: '#c98a55', finish: 'gloss' });
+        lamp.ball([0.27, 0.27, 0.06], { ...EMBER, at: [-0.22, -1.5, 0.23] }, 12);
+        for (const y of [-1.36, -1.6])
+          lamp.ball([0.1, 0.1, 0.06], { at: [0.32, y, 0.24], color: '#fff3df', finish: 'gloss' }, 8);
+        lamp.tube(
+          [
+            [0.44, -1.1, 0],
+            [0.62, -0.6, 0],
+          ],
+          0.026,
+          { color: '#c7d0de', finish: 'metal' },
+        );
+      },
+      { low: -1.16 },
+    );
   },
   'lantern-snowglobe'(lamp) {
-    framed(lamp, { color: '#c7d0de', finish: 'metal' }, () => {
-      base(lamp, { color: '#8a5236', finish: 'gloss' }, 0.5, -1.98, 0.26);
-      lamp.ball(0.52, { at: [0, -1.34, 0], color: '#d8eefb', finish: 'gloss', shade: 0 }, 18);
-      lamp.lathe(
-        [
-          [0.26, 0],
-          [0, 0.6],
-        ],
-        { at: [0, -1.62, 0.3], color: '#4f8f6a' },
-        10,
-      );
-      lamp.ball(0.13, { ...EMBER, at: [0, -1.02, 0.42] }, 9);
-    });
+    framed(
+      lamp,
+      { color: '#c7d0de', finish: 'metal' },
+      () => {
+        base(lamp, { color: '#8a5236', finish: 'gloss' }, 0.5, -1.98, 0.26);
+        lamp.ball(0.52, { at: [0, -1.34, 0], color: '#d8eefb', finish: 'gloss', shade: 0 }, 18);
+        lamp.lathe(
+          [
+            [0.26, 0],
+            [0, 0.6],
+          ],
+          { at: [0, -1.62, 0.3], color: '#4f8f6a' },
+          10,
+        );
+        lamp.ball(0.13, { ...EMBER, at: [0, -1.02, 0.42] }, 9);
+      },
+      { low: -1.1 },
+    );
   },
   'lantern-moon'(lamp) {
     lamp.tube(
@@ -610,18 +683,23 @@ export const LANTERNS: Record<string, (lamp: HatStand) => void> = {
     lamp.tube(crescent, (t) => 0.04 + 0.18 * Math.sin(Math.PI * t), { ...EMBER }, 12);
   },
   'lantern-paper'(lamp) {
-    framed(lamp, { color: '#6b4030' }, () => {
-      lamp.lathe(
-        Array.from({ length: 15 }, (_, i): [number, number] => [
-          (0.3 + 0.3 * Math.sin((i / 14) * Math.PI)) * (i % 2 ? 0.93 : 1),
-          -1.94 + i * 0.078,
-        ]),
-        { ...EMBER, color: '#ffdca0' },
-        24,
-      );
-      base(lamp, { color: '#e4574c' }, 0.32, -2.0, 0.12);
-      base(lamp, { color: '#e4574c' }, 0.32, -0.88, 0.12);
-    });
+    framed(
+      lamp,
+      { color: '#6b4030' },
+      () => {
+        lamp.lathe(
+          Array.from({ length: 15 }, (_, i): [number, number] => [
+            (0.3 + 0.3 * Math.sin((i / 14) * Math.PI)) * (i % 2 ? 0.93 : 1),
+            -1.94 + i * 0.078,
+          ]),
+          { ...EMBER, color: '#ffdca0' },
+          24,
+        );
+        base(lamp, { color: '#e4574c' }, 0.32, -2.0, 0.12);
+        base(lamp, { color: '#e4574c' }, 0.32, -0.88, 0.12);
+      },
+      { wide: 0.27, low: -0.86 },
+    );
   },
   'lantern-golden'(lamp) {
     const gold: Placed = { color: '#ffcf4d', finish: 'metal' };

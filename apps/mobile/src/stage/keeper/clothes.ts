@@ -522,8 +522,9 @@ export function addClothes(kit: Modeller, b: Build, look: AvatarLook, outfit: st
 function addCollar(kit: Modeller, b: Build, { collar = 'roll', trim, top, finish = 'cloth' }: Cut): void {
   const y = b.neck - 0.012;
   const ring = (radius: number, thick: number, color: Tint, height = y, back = 0): void => {
+    // the last step lies on the first one, so that there is no slit
     const path = Array.from(
-      { length: 25 },
+      { length: 26 },
       (_, i): V3 => [
         Math.sin((i / 24) * Math.PI * 2) * radius,
         height + Math.cos((i / 24) * Math.PI * 2) * -0.014 + back * Math.max(0, -Math.cos((i / 24) * Math.PI * 2)),

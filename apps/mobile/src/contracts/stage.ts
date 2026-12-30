@@ -48,7 +48,9 @@ export type StageScene =
       foe: StageCreature | null;
       resting: string[];
     }
-  | { kind: 'campfire'; friends: StageCreature[]; keeper: KeeperLook };
+  | { kind: 'campfire'; friends: StageCreature[]; keeper: KeeperLook }
+  /** Friends side by side for a picture, up to three. With `keeper` the player stands behind them. */
+  | { kind: 'photo'; creatures: StageCreature[]; realm: RealmId; keeper?: KeeperLook };
 
 /** One-off effects and moves. Colours come from the creature's tint or the element. */
 export type StageCue =

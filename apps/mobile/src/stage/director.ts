@@ -49,6 +49,8 @@ export function setOf(scene: StageScene): string {
       return `glowup:${scene.from.key}:${scene.to}`;
     case 'match':
       return `match:${scene.realm}`;
+    case 'photo':
+      return `photo:${scene.realm}`;
     default:
       return scene.kind;
   }

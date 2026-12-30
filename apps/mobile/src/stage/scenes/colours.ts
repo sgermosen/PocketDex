@@ -40,6 +40,7 @@ export function curtainColor(scene: StageScene): string {
       return '#4a4380';
     case 'encounter':
     case 'match':
+    case 'photo':
       return themeOf(scene.realm).fog;
     case 'showcase':
       return themeOf(scene.realm).fog;

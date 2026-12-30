@@ -17,6 +17,7 @@ export { ElementBadge, MoodFace, RarityButton, RibbonShape } from './game/Badges
 export { CharacterPortrait } from './game/CharacterPortrait.tsx';
 export type { Gesture } from './game/CoachMark.tsx';
 export { CoachMark } from './game/CoachMark.tsx';
+export { CosmeticPicture } from './game/CosmeticPicture.tsx';
 export type { GoalPatchProps, GoalRowProps, RewardsProps } from './game/Goal.tsx';
 export { GoalPatch, GoalRow, Rewards } from './game/Goal.tsx';
 export { GrownUpLine } from './game/GrownUpLine.tsx';
@@ -62,6 +63,8 @@ export { Row, Rows } from './surfaces/Row.tsx';
 export { useCoversStage, useRoom } from './surfaces/room.ts';
 export { ScreenHeader } from './surfaces/ScreenHeader.tsx';
 export { Sheet } from './surfaces/Sheet.tsx';
+export type { PlateProps, ShelfProps } from './surfaces/Shelf.tsx';
+export { Plate, Shelf } from './surfaces/Shelf.tsx';
 export { SoftEdges, useEdges } from './surfaces/SoftEdges.tsx';
 export { Swiper } from './surfaces/Swiper.tsx';
 export { Tag } from './surfaces/Tag.tsx';

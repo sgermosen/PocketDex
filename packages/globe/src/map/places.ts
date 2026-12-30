@@ -17,6 +17,8 @@ const SIDEWALK_M = 1.8;
 const MAJOR_CLEAR_M = ROAD_HALF_M.major + 5;
 const MAJOR_CALM_M = 22;
 const SPOT_REACH_M = 25;
+/** How closely a piece of road is searched when none of the nice points can be used. */
+const SEARCH_M = 8;
 /** Two wells are never closer than this. */
 const WELL_APART_M = BALANCE.well.spacingM / 2;
 
@@ -107,6 +109,15 @@ function bestIn(
   for (const s of spots) add(s.x, s.y, 0, 0.1);
 
   const p = ground.pieces;
+  const off = ROAD_HALF_M.street + SIDEWALK_M;
+  const pieces: Array<{ isPath: boolean; ax: number; ay: number; dx: number; dy: number; l: number }> = [];
+  /** A point on a path, or on both sides of a street. */
+  const addAlong = ({ isPath, ax, ay, dx, dy, l }: (typeof pieces)[number], t: number): void => {
+    const x = ax + dx * t;
+    const y = ay + dy * t;
+    if (isPath) add(x, y, 8, 0.5);
+    else for (const side of [-1, 1]) add(x - (dy / l) * off * side, y + (dx / l) * off * side, 24, 0.5);
+  };
   const seen = new Set<number>();
   ground.roads.near(box.x0, box.y0, box.x1, box.y1, (i) => {
     if (seen.has(i)) return;
@@ -121,13 +132,9 @@ function bestIn(
       const l = hypot(dx, dy);
       if (l < 1) continue;
       const best = Math.min(1, Math.max(0, ((tx - ax) * dx + (ty - ay) * dy) / (l * l)));
-      const off = ROAD_HALF_M.street + SIDEWALK_M;
-      for (const t of [best, 0.1, 0.9]) {
-        const x = ax + dx * t;
-        const y = ay + dy * t;
-        if (c === 2) add(x, y, 8, 0.5);
-        else for (const side of [-1, 1]) add(x - (dy / l) * off * side, y + (dx / l) * off * side, 24, 0.5);
-      }
+      const piece = { isPath: c === 2, ax, ay, dx, dy, l };
+      pieces.push(piece);
+      for (const t of [best, 0.1, 0.9]) addAlong(piece, t);
     }
   });
   for (let i = 0; i < 6; i++) {
@@ -137,6 +144,16 @@ function bestIn(
     else if (openLand) add(x, y, 24, 0.4);
   }
 
+  const nice = cheapest(ground, found);
+  if (nice) return nice;
+  // a canal, a row of houses: look at the whole length of the same roads, without dice, so that nothing else moves
+  found.length = 0;
+  for (const piece of pieces) for (let m = SEARCH_M / 2; m < piece.l; m += SEARCH_M) addAlong(piece, m / piece.l);
+  return cheapest(ground, found);
+}
+
+/** The best of these points where somebody may stand. */
+function cheapest(ground: Ground, found: Candidate[]): Vec2 | null {
   for (const c of found) {
     const major = ground.nearestRoad(c.x, c.y, MAJOR_CALM_M, (k) => k === 'major');
     if (major) c.cost += major.distance < MAJOR_CLEAR_M ? Number.POSITIVE_INFINITY : 20;

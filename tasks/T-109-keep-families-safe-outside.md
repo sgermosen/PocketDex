@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-30 01:04
+by: 2026-12-30-a
 needs: [T-031, T-032]
 files: [packages/globe/src/map/ground.ts, packages/globe/src/map/places.ts, packages/globe/src/sun.ts (new), packages/globe/src/index.ts, packages/globe/test/map.test.ts, packages/globe/test/around.test.ts, packages/globe/test/sun.test.ts (new), packages/core/src/balance.ts, apps/mobile/src/state/world/store.ts, apps/mobile/src/state/dusk.ts (new), apps/mobile/src/state/index.ts, apps/mobile/src/features/globe/now.ts, apps/mobile/src/features/globe/Trouble.tsx, apps/mobile/src/features/globe/GlobeScreen.tsx, apps/mobile/src/features/outing/Handshake.tsx, apps/mobile/test/world-loop.test.ts, apps/mobile/test/dusk.test.ts (new), apps/mobile/test/features/globe.test.ts, packages/i18n/src/en/home.ts, packages/i18n/src/es/home.ts, packages/i18n/src/en/outing.ts, packages/i18n/src/es/outing.ts, e2e/globe.spec.ts, e2e/outing.spec.ts, docs/COMPLIANCE.md, docs/legal/SAFETY_CONCEPT.md, docs/legal/RELEASE_CHECKLIST.md, docs/ROADMAP.md]
 verify: npx vitest run --project globe && npx vitest run --project mobile world-loop dusk features/globe && npm run e2e -- globe outing
@@ -78,3 +80,6 @@ Three gaps have to be closed before the first family from outside walks with us 
 - [ ] The test that counts commands and requests fails when somebody adds a `run({ type: 'flag', … })` to the note (try it)
 - [ ] Pictures of the door and of the note were looked at on the smallest phone, with large text
 - [ ] G16, G26 and G28 are *Done* in COMPLIANCE, `npm run check` is green
+
+## Where it stands
+Just started.

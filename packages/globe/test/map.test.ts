@@ -1,13 +1,14 @@
-import type { AtlasPack, LatLng } from '@game/core';
+import type { AtlasPack, LatLng, Vec2 } from '@game/core';
 import { BALANCE, distance, project, unproject, wellAt } from '@game/core';
 import { describe, expect, it, vi } from 'vitest';
 import { lengthOf } from '../src/geometry/lines.ts';
 import { isSimple, signedArea } from '../src/geometry/rings.ts';
 import type { GlobeMap, PlacedGlobe } from '../src/index.ts';
 import { buildGlobeMap, emptyGlobeMap, placesNear, walkable } from '../src/index.ts';
-import { groundOf } from '../src/map/ground.ts';
+import { groundOf, WATER_CLEAR_M } from '../src/map/ground.ts';
 import { cellGrid } from '../src/slots.ts';
 import { patient, timed } from './clock.ts';
+import type { Town } from './town.ts';
 import { makeTown, packsOf } from './town.ts';
 
 patient();
@@ -29,6 +30,12 @@ const reach = (map: GlobeMap): number => {
   for (const p of [...map.roads.map((r) => r.p), ...map.parks, ...map.water, ...map.buildings.map((b) => b.p)])
     for (let i = 0; i < p.length; i += 2) far = Math.max(far, Math.hypot(p[i]!, p[i + 1]!));
   return far;
+};
+
+/** Metres to the closest shore, also from the middle of the water. */
+const toShore = (map: GlobeMap, { x, y }: Vec2): number => {
+  const { water } = groundOf(map);
+  return water.inside(x, y) ? 0 : water.borderDistance(x, y, 40);
 };
 
 const town = makeTown(800);
@@ -222,6 +229,90 @@ describe('an island in a lake', () => {
     // the path to the island is a bridge
     expect(walkable(map, { x: 0, y: 150 })).toBe(true);
     for (const p of map.places) expect(ground.water.inside(p.pos.x, p.pos.y)).toBe(false);
+  });
+});
+
+describe('water', () => {
+  const nothing: Town = { roads: [], water: [], parks: [], buildings: [], spots: [] };
+  const box = (x0: number, y0: number, x1: number, y1: number): number[] => [x0, y0, x1, y0, x1, y1, x0, y1];
+  const every = (from: number, to: number, step: number): number[] =>
+    Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
+  const mapOf = (what: Partial<Town>, center = MADRID, radiusM = 400): GlobeMap =>
+    buildGlobeMap(globeAt(center, radiusM), packsOf({ ...nothing, ...what }, center, radiusM));
+
+  /** Streets every hundred metres, with rows of houses right at the pavement and narrow gaps between them. */
+  const quays = [-14, 14];
+  const rows = [...every(-514, -114, 100), ...quays, ...every(114, 514, 100)];
+  const oldTown: Partial<Town> = {
+    roads: [
+      ...rows.map((y) => ({ c: 'street' as const, p: [-500, y, 500, y] })),
+      ...every(-450, 450, 100).map((x) => ({ c: 'street' as const, p: [x, -500, x, 500] })),
+    ],
+    buildings: rows.flatMap((y) =>
+      every(-436, 414, 17).map((x) => ({
+        h: 9,
+        p: y < 0 ? box(x, y - 18, x + 13, y - 6) : box(x, y + 6, x + 13, y + 18),
+      })),
+    ),
+  };
+  const canal = [box(-600, -5, 600, 5)];
+
+  it('has nobody closer than five metres to it, and the town is as full as before', () => {
+    expect(WATER_CLEAR_M).toBe(5);
+    expect(madrid.places.length).toBeGreaterThan(300);
+    const closest = madrid.places.map(({ pos }) => toShore(madrid, pos));
+    expect(Math.min(...closest)).toBeGreaterThanOrEqual(5);
+    // the river does lead through the town: some wait where it can be seen
+    expect(closest.filter((d) => d < 25).length).toBeGreaterThan(5);
+  });
+
+  it('lets a town with a canal keep its creatures', () => {
+    const dry = mapOf(oldTown);
+    const wet = mapOf({ ...oldTown, water: canal });
+    const beside = (map: GlobeMap) => map.places.filter(({ pos }) => Math.abs(pos.y) < 40);
+    expect(dry.water).toHaveLength(0);
+    expect(area(wet.water)).toBeGreaterThan(7_000);
+    expect(beside(dry).length).toBeGreaterThan(10);
+    expect(beside(wet).length / beside(dry).length).toBeGreaterThanOrEqual(0.8);
+    expect(wet.places.length / dry.places.length).toBeGreaterThanOrEqual(0.8);
+    for (const { pos } of wet.places) expect(toShore(wet, pos)).toBeGreaterThanOrEqual(5);
+    // squares that the canal does not touch look exactly as they did
+    const far = (map: GlobeMap) =>
+      map.places.filter(({ pos }) => Math.abs(pos.y) > 70).map(({ slot, pos }) => [slot, pos]);
+    expect(far(wet)).toEqual(far(dry));
+  });
+
+  it('has nobody beside a street between two ditches, and people at the next street', () => {
+    const ditches = [4, -7].map((y) => box(-600, y, 600, y + 3));
+    const streets = [-150, 0, 150].map((y) => ({ c: 'street' as const, p: [-500, y, 500, y] }));
+    const map = mapOf({ roads: streets, water: ditches });
+    expect(map.attribution).not.toBe('');
+    expect(map.places.length).toBeGreaterThan(8);
+    expect(map.places.filter(({ pos }) => Math.abs(pos.y) < 30)).toEqual([]);
+  });
+
+  it('leaves a small island empty', () => {
+    const roads = [
+      { c: 'street' as const, p: [-500, 150, 500, 150] },
+      { c: 'path' as const, p: [0, 150, 0, -60] },
+      { c: 'path' as const, p: [-40, 0, 40, 0] },
+    ];
+    const island = (half: number): GlobeMap => {
+      const land = [-40, -half, -40, half, 40, half, 40, -half];
+      return mapOf({ roads, water: [[...box(-200, -100, 200, 100), -200, -100, ...land, -40, -half, -200, -100]] });
+    };
+    const on = (map: GlobeMap) => map.places.filter(({ pos }) => Math.abs(pos.x) < 45 && Math.abs(pos.y) < 45);
+    expect(on(island(4.5))).toEqual([]);
+    expect(on(island(20)).length).toBeGreaterThan(0);
+  });
+
+  it('is kept away from on every phone in the same way', () => {
+    const corner = cornerOf(2005, 1544);
+    const packs = packsOf({ ...nothing, ...oldTown, water: canal }, corner, 400);
+    expect(packs).toHaveLength(4);
+    const map = buildGlobeMap(globeAt(corner, 400), packs);
+    expect(map.places.length).toBeGreaterThan(50);
+    expect(buildGlobeMap(globeAt(corner, 400), [...packs].reverse())).toEqual(map);
   });
 });
 

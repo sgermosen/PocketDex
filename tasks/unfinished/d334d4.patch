@@ -1,0 +1,24 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
+
+diff --git a/apps/mobile/src/stage/Root.tsx b/apps/mobile/src/stage/Root.tsx
+index 3bdcb23f6e6a50f4623df3f18dbf9999f824465c..6452cc642d1a7337ef3471a7cdb9665b0258d4a2 100644
+--- a/apps/mobile/src/stage/Root.tsx
++++ b/apps/mobile/src/stage/Root.tsx
+@@ -21,6 +21,7 @@ import { EncounterScene } from './scenes/EncounterScene.tsx';
+ import { GardenScene } from './scenes/GardenScene.tsx';
+ import { GlowupScene } from './scenes/GlowupScene.tsx';
+ import { MatchScene } from './scenes/MatchScene.tsx';
++import { PhotoScene } from './scenes/PhotoScene.tsx';
+ import { ShowcaseScene } from './scenes/ShowcaseScene.tsx';
+ import { TitleScene } from './scenes/TitleScene.tsx';
+ import { useMeter } from './use-quality.ts';
+@@ -43,6 +44,8 @@ function StageSet({ scene }: { scene: StageScene }) {
+       return <CampfireScene scene={scene} />;
+     case 'garden':
+       return <GardenScene scene={scene} />;
++    case 'photo':
++      return <PhotoScene scene={scene} />;
+     default:
+       return null;
+   }
