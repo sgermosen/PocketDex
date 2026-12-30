@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { DayChartProps } from '../src/charts/day-chart.tsx';
 import { DayChart } from '../src/charts/day-chart.tsx';
-import { change, evenShares, groupDays, labelledPlaces, niceTicks, sum } from '../src/charts/scale.ts';
+import { change, evenShares, groupsOf, labelledPlaces, niceTicks, sum } from '../src/charts/scale.ts';
 import type { Day } from '../src/pages/overview/numbers.ts';
 import { columnsOf, dayPlaces, figureOf, splitDays } from '../src/pages/overview/numbers.ts';
 
@@ -54,11 +54,12 @@ describe('the axis', () => {
 describe('sums', () => {
   it('put days together from the end and leave out a week that is not complete', () => {
     const days = ['1', '2', '3', '4', '5', '6', '7', '8'];
-    expect(groupDays(days, [1, 2, 3, 4, 5, 6, 7, 8], 3)).toEqual([
-      { day: '3', length: 3, value: 12 },
-      { day: '6', length: 3, value: 21 },
+    expect(groupsOf(days, 3)).toEqual([
+      ['3', '4', '5'],
+      ['6', '7', '8'],
     ]);
-    expect(groupDays([], [], 7)).toEqual([]);
+    expect(groupsOf(days, 1)).toEqual(days.map((day) => [day]));
+    expect(groupsOf([], 7)).toEqual([]);
   });
 
   it('make shares that still add up to one after rounding', () => {

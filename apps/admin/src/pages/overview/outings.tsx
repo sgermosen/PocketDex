@@ -63,7 +63,7 @@ function Minutes({ period: { days } }: { period: Period }) {
   );
 }
 
-/** A day on which only a few families were out stays empty: the server does not say what they did. */
+/** About a day on which only a few families were out the server says nothing. */
 function GuardedCard({
   title,
   text,
@@ -83,13 +83,17 @@ function GuardedCard({
         <p className="too-few">{t.tooFew}</p>
       </Card>
     );
-  const columns = parts.map(({ read, ...part }) => ({ ...part, ...columnsOf(days, read, t.weekOf) }));
+  // a week is an average as well. As a sum it would look like a quiet one when some of its days are not known
+  const columns = parts.map(({ read, ...part }) => ({
+    ...part,
+    ...columnsOf(days, (group) => average(group, read), t.weekEach),
+  }));
   const { places, weekly } = columns[0]!;
-  const hasGaps = columns.some(({ values }) => values.includes(null));
+  const hasGaps = days.some((day) => parts.some(({ read }) => read(day) === null));
   return (
     <DayChartCard
       title={title}
-      text={[text, hasGaps && (weekly ? t.fewWeeks : t.fewDays)].filter(Boolean).join(' ')}
+      text={[text, hasGaps && t.fewDays].filter(Boolean).join(' ')}
       label={title}
       kind="columns"
       height={168}

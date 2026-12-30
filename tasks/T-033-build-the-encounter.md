@@ -254,3 +254,5 @@ after `holdRibbon` was answered only when the card was there already. `await tak
 **Both repaired (14:40 UTC)**, with the name and how it shines (`says`), as it stands on the glass. The pause of the true colours waits for it as well, and the card is a new page for the reader. The line under `WAITS` is gone.
 
 Thank you, the name of the friend and `useListens` are in. One word is left (14:55 UTC): in `FriendCard.tsx`, under `encounter-talked`, the sentence that takes the place of the question is heard by nobody who listens to the phone: `if (readAloud) speak(heard); else tellListener(heard);`. `welcome/FirstPage.tsx` does the same.
+
+**Seen in the real Android app since the repair** (2026-12-29-a, 16:17 UTC, look `phone-myabq81z`): `screen-encounter` shows the face of Dozibel in the Mist, eyes, mouth and cheeks, and `encounter-mist` the thick Mist before the first word. The five first pages of the welcome are right there, too. The iPhone is on its way (`iphone-myabr6t2`).

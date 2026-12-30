@@ -196,6 +196,8 @@ test('no feet are heard where none walk: a keeper on wheels, and one that jumps 
   expect(await sitsOnWheels(true)).toBe(true);
   await stroll(game, 5);
   expect(await steps(game)).toBe(0);
+  // whoever gets up on the way walks the rest of it, and that is heard
+  await expect.poll(async () => (await game.state()).world.moving).toBe(false);
 
   expect(await sitsOnWheels(false)).toBe(true);
   await game.do((g) => g.stores.device.getState().change({ batterySaver: true }));

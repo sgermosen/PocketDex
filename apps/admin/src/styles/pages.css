@@ -65,6 +65,11 @@
   font-weight: 550;
 }
 
+.steer .muted,
+.together .muted {
+  text-wrap: pretty;
+}
+
 /* The four numbers of the charter share one card, because the period above does not change them. */
 .steer {
   display: grid;
@@ -96,10 +101,6 @@
 
 .steer .tile-value {
   font-size: 34px;
-}
-
-.steer .small {
-  text-wrap: pretty;
 }
 
 .steer-bar {

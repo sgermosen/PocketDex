@@ -175,19 +175,15 @@ export const REACTIONS: Table = {
           }),
         }
       : null,
-  'creature.joined': ({ creature, reason }, s) =>
-    // the welcome has shown the page of the first friend, and it walks beside the keeper when the globe comes
-    reason === 'starter'
-      ? null
-      : {
-          sound: 'new-page',
-          touch: 'success',
-          note: {
-            text: s.t('shell.note.joined', { name: nameOf(s, creature.uid) }),
-            key: `joined:${creature.uid}`,
-            ...speciesOf(s, creature.uid),
-          },
-        },
+  'creature.joined': ({ creature }, s) => ({
+    sound: 'new-page',
+    touch: 'success',
+    note: {
+      text: s.t('shell.note.joined', { name: nameOf(s, creature.uid) }),
+      key: `joined:${creature.uid}`,
+      ...speciesOf(s, creature.uid),
+    },
+  }),
   'pot.planted': () => ({ sound: 'pot-plant', touch: 'light' }),
   'pot.ready': (_, s) => ({
     sound: 'pot-ready',

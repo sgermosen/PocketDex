@@ -1,6 +1,6 @@
 import type { GameEvent } from '@game/core';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { eveningIsOver, stillNews } from '../../src/fx/still-news.ts';
+import { eveningIsOver, stillNews, waitsAfter } from '../../src/fx/still-news.ts';
 import { readFor } from '../../src/ui/shell/reading.ts';
 import type { NotePlace } from '../../src/ui/shell/toasts.ts';
 import {
@@ -162,6 +162,12 @@ it('sends nobody home who is there already, and says nothing twice when the phon
   expect(stillNews([level, dusk, home])).toEqual([level, home]);
   expect(stillNews([home, dusk]), 'the next walk has its own evening').toEqual([home, dusk]);
   expect([[dusk], [sunset], [home]].map(eveningIsOver)).toEqual([false, true, true]);
+});
+
+const joined = { type: 'creature.joined', reason: 'starter' } as GameEvent;
+it('does not tell on the first walk that the first friend moves in: the welcome has shown its page', () => {
+  expect(waitsAfter('welcome', [joined, level])).toEqual([level]);
+  expect(waitsAfter('encounter', [joined, level]), 'anywhere else it is news').toEqual([joined, level]);
 });
 
 /** Time as a phone has it: usually a look every quarter of a second, and a long pause while it is busy. */

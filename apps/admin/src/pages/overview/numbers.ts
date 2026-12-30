@@ -1,7 +1,6 @@
 /** Turns the daily numbers of the server into what the overview shows. */
 import type { AdminMetrics } from '@game/core';
-import type { DayValues } from '../../charts/scale.ts';
-import { change, groupDays, sum } from '../../charts/scale.ts';
+import { change, groupsOf, sum } from '../../charts/scale.ts';
 import { dayOfShort, dayOfWeek } from '../../lib/format.ts';
 
 export type Day = AdminMetrics['days'][number];
@@ -43,10 +42,10 @@ export function figureOf(period: Period, key: DayNumber, how: 'sum' | 'average')
   return { value: of(values), before: old.length ? of(old) : undefined, change: change(of(values), of(old)), values };
 }
 
-/** For a day, over the days that we may see. */
+/** For a day, over all those about which something may be said. */
 export function average(days: readonly Day[], read: Reading): number | null {
-  const seen = days.map(read).filter((value) => value !== null);
-  return seen.length ? sum(seen) / seen.length : null;
+  const known = days.map(read).filter((value) => value !== null);
+  return known.length ? sum(known) / known.length : null;
 }
 
 export interface Place {
@@ -60,16 +59,19 @@ export const dayPlaces = (days: readonly Day[]): Place[] =>
 /** Columns for single days, or for whole weeks when there would be too many of them. */
 export function columnsOf(
   days: readonly Day[],
-  read: DayNumber | Reading,
+  /** What adds up, or what else to make of the days of one column. */
+  read: DayNumber | ((days: readonly Day[]) => number | null),
   weekText: (from: string, to: string) => string,
 ): { places: Place[]; values: Array<number | null>; weekly: boolean } {
-  const values = days.map((d) => (typeof read === 'string' ? d[read] : read(d)));
-  if (days.length <= 45) return { places: dayPlaces(days), values, weekly: false };
-  const keys = days.map((d) => d.dayKey);
-  const groups: DayValues[] = groupDays(keys, values, 7);
-  const places = groups.map((g) => {
-    const last = keys[keys.indexOf(g.day) + g.length - 1]!;
-    return { short: dayOfShort(g.day), long: weekText(dayOfShort(g.day), dayOfShort(last)) };
-  });
-  return { places, values: groups.map((g) => g.value), weekly: true };
+  const weekly = days.length > 45;
+  const groups = groupsOf(days, weekly ? 7 : 1);
+  const placeOf = (week: readonly Day[]): Place => {
+    const [from, to] = [dayOfShort(week[0]!.dayKey), dayOfShort(week.at(-1)!.dayKey)];
+    return { short: from, long: weekText(from, to) };
+  };
+  return {
+    places: weekly ? groups.map(placeOf) : dayPlaces(days),
+    values: groups.map(typeof read === 'string' ? (group) => sum(group.map((d) => d[read])) : read),
+    weekly,
+  };
 }

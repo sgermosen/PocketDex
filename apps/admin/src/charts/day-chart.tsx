@@ -34,6 +34,10 @@ const BOTTOM = 26;
 /** Room for half of the last label. */
 const RIGHT = 22;
 
+/** Nothing is known about this place. */
+export const isEmpty = (series: readonly Series[], place: number): boolean =>
+  series.every((s) => (s.values[place] ?? null) === null);
+
 /** What is written for a value, also for one that is not there. */
 export const written =
   (format: (value: number) => string, empty = '–') =>
@@ -71,9 +75,8 @@ export function DayChart({
     setActive(i >= 0 && i < count && at >= -8 ? i : null);
   };
   const write = written(format, empty);
-  const isEmpty = (i: number): boolean => series.every((s) => s.values[i] === null);
   const reading = (i: number): string =>
-    `${places[i]!.long}: ${isEmpty(i) ? write(null) : series.map((s) => `${write(s.values[i])} ${s.label}`).join(', ')}`;
+    `${places[i]!.long}: ${isEmpty(series, i) ? write(null) : series.map((s) => `${write(s.values[i])} ${s.label}`).join(', ')}`;
 
   return (
     <div
@@ -128,7 +131,7 @@ export function DayChart({
           {shown !== null && (
             <Tooltip
               place={places[shown]!.long}
-              rows={isEmpty(shown) ? [] : series.map((s) => ({ ...s, text: write(s.values[shown]) }))}
+              rows={isEmpty(series, shown) ? [] : series.map((s) => ({ ...s, text: write(s.values[shown]) }))}
               empty={write(null)}
               x={x(shown)}
               width={width}

@@ -98,4 +98,6 @@ Played with exactly these lines in the exported app of my own port: "right besid
 
 ### The second look (from 16:16 UTC)
 - The verify command is green as it was handed over: 34 tests
-- Next: measure the ten sounds, play the seven browser tests, then attack the screen; repair the paragraph of T-181 above
+- The ten sounds, measured in the built files (`apps/mobile/assets/sounds`): the loudness is what the recipes promise, no tone howls in wind, rain or snow, no band below 1000 Hz swells like a car, and every loop closes without a jump
+- Six of the seven browser tests were green at 16:21, the one about wheels was red by one step. The game is right: whoever gets up while the keeper still glides walks the rest. The test waits now until it has arrived
+- Next: see the new test of the visitor red (`e2e/bag.spec.ts`, "the visitor is the newest wish"), then put the four lines of T-181 into `GlobeScreen.tsx` and see it green; then attack the screen

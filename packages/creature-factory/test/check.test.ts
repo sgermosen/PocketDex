@@ -151,6 +151,23 @@ describe('the checker of recipes', () => {
     expect(messages(change).join('\n')).toMatch(expected);
   });
 
+  it('lets smoke rise from wherever it is', () => {
+    const smoke =
+      (move: unknown[]): Change =>
+      (l) =>
+        l.parts.push({ id: 'smoke', move, parts: [{ shape: 'ball', r: 0.1, at: [0, 1.1, 0] }] });
+    expect(messages(smoke(['bob', 0.02, 0.4]))).toEqual([]);
+    expect(messages(smoke(['pulse', 0.2, 0.4])).join()).toMatch(/moves around a point/);
+  });
+
+  it('knows that a kit part without its mirror leaves the other side free', () => {
+    const arm = (id: string | undefined, x: number, mirror?: boolean) => ({ id, use: 'arm', at: [x, 0.6, 0], mirror });
+    const two: Change = (l) => l.parts.push(arm(undefined, 0.4, false), arm('armL', -0.4, false));
+    expect(messages(two).join()).not.toMatch(/used twice/);
+    const three: Change = (l) => l.parts.push(arm(undefined, 0.4), arm('armL', -0.4, false));
+    expect(messages(three).join()).toMatch(/warning: armL: the id "armL" is used twice/);
+  });
+
   it('understands a colour that is made lighter or darker several times', () => {
     expect(messages((l) => l.parts.push({ use: 'leaf', on: 'top', c: 'b-12' }))).toEqual([]);
   });

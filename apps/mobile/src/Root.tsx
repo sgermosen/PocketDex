@@ -17,6 +17,7 @@ function testTools(): Tools {
   }
   if (process.env.EXPO_PUBLIC_HARNESS === '1') {
     (require('./debug/controls.ts') as typeof import('./debug/controls.ts')).installControls();
+    (require('./debug/view.ts') as typeof import('./debug/view.ts')).installView();
     tools.push(
       (require('./debug/PretendedKeyboard.tsx') as typeof import('./debug/PretendedKeyboard.tsx')).PretendedKeyboard,
       (require('./debug/HarnessPanel.tsx') as typeof import('./debug/HarnessPanel.tsx')).HarnessPanel,

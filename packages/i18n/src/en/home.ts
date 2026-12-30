@@ -1,7 +1,7 @@
 /** Texts for the globe, the screen where a family is while it walks. Read in a second, in the middle of a street. Same keys in src/es/home.ts. */
 export const home = {
   asleep: {
-    hello: 'Shh, everybody is asleep in here. Shall we wake the lantern and go for a walk?',
+    hello: 'Shh, everybody is asleep. Shall we wake the lantern?',
     fullDay: 'That was a full day. Good night!',
     go: 'Start our walk',
     garden: 'To the garden',

@@ -117,13 +117,13 @@
   container-type: inline-size;
 }
 
-/* In a row of cards all charts stand on the same line, however long the words above them are. */
-.columns-3 > .chart-card {
+/* Side by side all charts stand on the same line, however long the words above them are. A table would push them too far down. */
+.columns-3:not(:has(.chart-table)) > .chart-card {
   display: flex;
   flex-direction: column;
 }
 
-.columns-3 > .chart-card > .chart {
+.columns-3:not(:has(.chart-table)) > .chart-card > .chart {
   margin-top: auto;
 }
 

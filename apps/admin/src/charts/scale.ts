@@ -26,25 +26,10 @@ export function labelledPlaces(count: number, width: number, space = 64): number
   return places;
 }
 
-export interface DayValues {
-  /** First day of the group. */
-  day: string;
-  /** Number of days that were added up. */
-  length: number;
-  value: number | null;
-}
-
-/**
- * Adds daily values up in groups of `size` days, counted from the end, so that the newest group is complete. When one of
- * its days is not known, the group is not known either: the sum would look like a quiet week.
- */
-export function groupDays(days: readonly string[], values: ReadonlyArray<number | null>, size: number): DayValues[] {
-  const groups: DayValues[] = [];
-  for (let end = days.length; end > 0; end -= size) {
-    const start = Math.max(0, end - size);
-    const value = values.slice(start, end).reduce((sum, v) => (sum === null || v === null ? null : sum + v), 0);
-    if (end - start === size) groups.unshift({ day: days[start]!, length: size, value });
-  }
+/** Groups of `size`, counted from the end, so that the newest one is complete. What is left over at the beginning goes. */
+export function groupsOf<T>(list: readonly T[], size: number): T[][] {
+  const groups: T[][] = [];
+  for (let end = list.length; end >= size; end -= size) groups.unshift(list.slice(end - size, end));
   return groups;
 }
 

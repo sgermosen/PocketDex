@@ -83,13 +83,6 @@ describe('answers to what happens in the game', () => {
     ]);
   });
 
-  it('the first friend is not announced again on the first walk: the welcome has shown its page', () => {
-    const joined = (reason: string) =>
-      answerTo([{ type: 'creature.joined', creature: friend, isNew: true, reason }] as GameEvent[], scene());
-    expect(joined('trade')).toMatchObject({ sounds: [{ id: 'new-page' }], notes: [{ key: 'joined:c1' }] });
-    expect(joined('starter')).toMatchObject({ sounds: [], touch: null, notes: [] });
-  });
-
   it('nobody says good night when the moon covers the sun', () => {
     const covered = [{ type: 'sleepy', reason: 'eclipse' }] as GameEvent[];
     // there Wick says it

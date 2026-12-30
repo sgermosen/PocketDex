@@ -24,9 +24,7 @@
         { "shape": "ring", "R": [0.155, 0.14], "r": 0.024, "at": [0, -0.075, 0], "c": "g", "mat": "cloth" }
       ]
     },
-    {
-      "use": "bow", "at": [0.42, 0.93, 0.16], "rot": [0, 18, 14], "size": 0.19, "c": "g", "tails": 0.9, "mat": "cloth"
-    },
+    { "use": "bow", "at": [0.5, 0.98, 0.13], "rot": [0, 18, 14], "size": 0.19, "c": "g", "tails": 0.9, "mat": "cloth" },
     {
       "id": "shin", "mirror": true, "bone": "root", "at": [0.34, 0.36, 0],
       "parts": [

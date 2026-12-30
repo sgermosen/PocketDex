@@ -154,12 +154,6 @@ test('a family with an account: no place, no street and no direction ever leaves
   await game.at('globe');
   await expect.poll(async () => (await game.state()).world).toMatchObject({ mode: 'gps', sensors: 'ok' });
   await go(70, 143.27);
-  // PRETEND
-  await game.do(async (g) => {
-    const { lat, lng } = g.stores.device.getState().globe!.center;
-    await fetch(`${'http://localhost'}:${location.port}/healthz?spot=${lat.toFixed(3)}`).catch(() => {});
-    g.run({ type: 'flag', key: 'tip:map', value: lng });
-  });
   await walkToSomebody(game);
   const first = await meet(game, {
     talks: true,

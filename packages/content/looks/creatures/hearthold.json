@@ -16,8 +16,8 @@
       "c": ["a-8", "a+8"], "paint": [{ "p": "bricks", "c": "a-30", "nu": 18, "nv": 12, "vary": 0.14, "w": 0.08 }]
     },
     {
-      "id": "frame", "shape": "loop", "out": "arch", "size": [0.6, 0.6], "r": 0.062, "asp": [1, 0.9],
-      "at": [0, 0.32, 0.565], "c": "c", "mat": "stone"
+      "id": "frame", "shape": "loop", "out": "arch", "size": [0.6, 0.55], "r": 0.062, "asp": [1, 0.9],
+      "at": [0, 0.34, 0.565], "c": "c", "mat": "stone"
     },
     {
       "id": "inside", "shape": "slab", "out": "arch", "size": [0.58, 0.58], "depth": 0.08, "bevel": 0.02,

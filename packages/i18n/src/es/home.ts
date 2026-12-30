@@ -4,7 +4,7 @@ import type { Translation } from '../types.ts';
 
 export const home = {
   asleep: {
-    hello: 'Shhh, aquí adentro todo el mundo duerme. ¿Despertamos el farol y salimos a caminar?',
+    hello: 'Shhh, todos duermen. ¿Despertamos el farol?',
     fullDay: 'Fue un día completo. ¡Buenas noches!',
     go: '¡A caminar!',
     garden: 'Al jardín',

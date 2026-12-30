@@ -71,8 +71,7 @@ export const t = {
   minutesTitle: 'Minutes on the screen',
   minutesText: 'Good only when the way grows as well.',
   fewThatDay: 'too few families',
-  fewDays: 'Days with too few families stay empty.',
-  fewWeeks: 'A week stays empty when one of its days had too few families.',
+  fewDays: 'Days with too few families are left out.',
 
   activeTitle: 'Active every day',
   activeText: 'Everybody who took at least one step in the game.',
@@ -88,6 +87,9 @@ export const t = {
   day: 'Day',
   week: 'Week',
   weekOf: (from: string, to: string): string => `${from} to ${to}`,
+  weekEach: (from: string, to: string): string =>
+    // in a narrow table the line may only break between the two dates
+    `${from.replace(' ', '\u00a0')} to ${to.replace(' ', '\u00a0')}, a\u00a0day`,
 
   topTitle: 'Most befriended',
   topText: 'Since the start, all globes and festivals.',

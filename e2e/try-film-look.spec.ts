@@ -5,6 +5,7 @@ import { content } from '@game/content';
 import type { SpeciesId, Vec2 } from '@game/core';
 import { ELEMENTS, effectOn, SEAL_PATHS } from '@game/core';
 import type { CDPSession, Page } from '@playwright/test';
+import type {} from '../apps/mobile/src/debug/view.ts';
 import { EDGE } from '../apps/mobile/src/meet/edge.ts';
 import { filmClock } from './store/clock.ts';
 import type { Game } from './support/game.ts';
@@ -73,7 +74,7 @@ async function look([ms, from, whole]: readonly [number, number, boolean]): Prom
       parts.push(`${one.getAttribute('data-testid')}@${Math.round(box.top)}`);
     }
   }
-  const { scene, phase, position, rotation } = g.view();
+  const { scene, phase, position, rotation } = globalThis.__view!();
   return {
     now: film.now(),
     scene,

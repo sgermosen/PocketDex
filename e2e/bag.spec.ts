@@ -42,6 +42,26 @@ async function quiet(game: Game, names: readonly string[]): Promise<void> {
     await expect(note).toHaveCount(0);
   }
 }
+/** Who lives around a player is chosen by chance. Here one waits a few houses further on, in the upper half of the picture, and nobody else is there. */
+async function onlySomebodyFurtherOn(game: Game): Promise<void> {
+  await expect.poll(async () => (await game.state()).world.map).not.toBeNull();
+  await game.do((g) => {
+    const { game: store, world } = g.stores;
+    const change = (part: Partial<ReturnType<typeof g.state>['player']>): void =>
+      store.setState(({ player: before }) => ({ player: { ...before, ...part } }));
+    for (let seed = 1; seed < 500; seed++) {
+      change({ seeds: Object.fromEntries(Object.keys(g.state().player.seeds).map((day) => [day, seed])) });
+      const { near, pos } = world.getState();
+      const one = near.find((it) => it.pos.y - pos.y > 50 && it.pos.y - pos.y < 80 && Math.abs(it.pos.x - pos.x) < 60);
+      if (!one) continue;
+      const met = near.flatMap(({ key, from }) =>
+        key !== one.key && from.kind === 'wild' ? [`s:${from.slot}:${from.window}`] : [],
+      );
+      return change({ claims: Object.fromEntries(met.map((key) => [key, Number.MAX_SAFE_INTEGER])) });
+    }
+    throw new Error('Nobody lives there');
+  });
+}
 const chosen = (game: Game) => game.page.getByTestId('chosen');
 const button = (game: Game) => game.page.getByTestId('do');
 
@@ -243,6 +263,34 @@ test('on a rainy day a Cloud Ride sends nobody outside', async ({ game }) => {
   const { encounter, outing } = await player(game);
   expect(encounter).toMatchObject({ kind: 'called', atHome: true, phase: 'feel' });
   expect(outing).toMatchObject({ meters: 0 });
+});
+
+test('the visitor is the newest wish: whom the child has touched on the map before can wait', async ({ game }) => {
+  await game.open({ age: 'kid', at: MAY });
+  await fill(game, { 'cloud-ride': 1 });
+  await game.do((g) => g.run({ type: 'flag', key: 'tip:map', value: 1 }));
+  await walk(game);
+  await onlySomebodyFurtherOn(game);
+  const mist = game.page.getByTestId('flat-mist');
+  await expect(mist).toHaveCount(1);
+  await game.settled();
+  const { x, y } = await mist.evaluate((node) => node.getBoundingClientRect().toJSON() as DOMRect);
+  await game.page.mouse.click(x, y);
+  expect(await game.do((g) => g.touched().at(-1))).toMatchObject({ on: 'creature' });
+  await expect(game.text(/^about \d+ m away$/)).toBeVisible();
+  await expect(game.control('Say hello')).toHaveCount(0);
+
+  await open(game, 'cloud-ride');
+  await button(game).click();
+  await game.page
+    .getByTestId(/^guest-/)
+    .first()
+    .click();
+  await game.page.getByTestId('invite').click();
+  await game.at('globe');
+  await expect(game.text('right beside you')).toBeVisible();
+  await game.tap('Say hello');
+  expect((await player(game)).encounter).toMatchObject({ kind: 'called', atHome: true });
 });
 
 test('somebody from before is a friend, and six of a day are plenty for the sofa', async ({ game }) => {

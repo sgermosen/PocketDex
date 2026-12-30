@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { IconButton } from '../ui/button.tsx';
 import { t } from '../ui/texts.ts';
 import type { DayChartProps } from './day-chart.tsx';
-import { DayChart, written } from './day-chart.tsx';
+import { DayChart, isEmpty, written } from './day-chart.tsx';
 
 export function ChartCard({
   title,
@@ -83,11 +83,17 @@ export function DayTable({
           .map((place, i) => (
             <tr key={place.long}>
               <td>{place.long}</td>
-              {series.map((s) => (
-                <td key={s.label} className="cell-number">
-                  {write(s.values[i])}
+              {isEmpty(series, i) ? (
+                <td className="cell-number" colSpan={series.length}>
+                  {write(null)}
                 </td>
-              ))}
+              ) : (
+                series.map((s) => (
+                  <td key={s.label} className="cell-number">
+                    {write(s.values[i])}
+                  </td>
+                ))
+              )}
             </tr>
           ))
           .reverse()}

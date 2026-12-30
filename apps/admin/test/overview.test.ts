@@ -126,10 +126,10 @@ describe('the outings of each day', () => {
   it('a day on which only a few families were out stays empty, and does not count as a quiet one', () => {
     const all = cards([day(0), day(1, unknown), day(2)]);
     expect(all).toHaveLength(3);
-    for (const card of all) expect(words(card)).toContain('Days with too few families stay empty.');
+    for (const card of all) expect(words(card)).toContain('Days with too few families are left out.');
     expect(words(all[0]!)).toContain('14 of 20 a day on average');
     expect(count(all[2]!, '<path class="chart-column"')).toBe(2);
-    expect(words(cards([day(0), day(1)])[0]!)).not.toContain('stay empty');
+    expect(words(cards([day(0), day(1)])[0]!)).not.toContain('left out');
   });
 
   it('nobody hears anything when it was like that all the time', () => {
@@ -138,17 +138,17 @@ describe('the outings of each day', () => {
     expect(all.join()).not.toMatch(/<svg class="chart|chart-column|average/);
   });
 
-  it('a week is not known either when one of its days is not', () => {
-    const days = Array.from({ length: 63 }, (_, i) => day(i, i === 12 ? unknown : {}));
-    const { values, weekly } = columnsOf(
-      days,
-      (d) => d.ended,
-      () => '',
-    );
-    expect(weekly).toBe(true);
-    expect(values).toEqual([140, null, 140, 140, 140, 140, 140, 140, 140]);
-    expect(average(days, (d) => d.ended)).toBe(20);
-    expect(words(cards(days)[0]!)).toContain('A week stays empty when one of its days had too few families.');
+  it('a week is what a day of it was like, and a day that nobody may talk about does not make it a quiet one', () => {
+    const quiet = (i: number): boolean => i === 12 || i >= 56;
+    const days = Array.from({ length: 63 }, (_, i) => day(i, quiet(i) ? unknown : { ended: i < 7 ? 30 : 20 }));
+    const ended = (group: readonly Day[]) => average(group, (d) => d.ended);
+    expect(columnsOf(days, ended, () => '')).toMatchObject({
+      weekly: true,
+      values: [30, 20, 20, 20, 20, 20, 20, 20, null],
+    });
+    const [card] = cards(days);
+    expect(words(card!)).toContain('Days with too few families are left out.');
+    expect(card!.replaceAll('\u00a0', ' ')).toContain('aria-valuetext="26 Feb to 4 Mar, a day: too few families"');
   });
 
   it('days from before anybody counted are zeros', () => {
@@ -211,9 +211,12 @@ describe('a chart of several parts', () => {
         places,
         format: String,
         empty: 'nobody knows',
-        series: [{ label: 'at the campfire', color: 'red', values: [3, null, 0] }],
+        series: [
+          { label: 'at the campfire', color: 'red', values: [3, null, 0] },
+          { label: 'by themselves', color: 'red', values: [1, null, 2] },
+        ],
       }),
     );
-    expect(words(table)).toContain('Wed 0 Tue nobody knows Mon 3');
+    expect(words(table)).toContain('Wed 0 2 Tue nobody knows Mon 3 1');
   });
 });

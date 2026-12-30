@@ -11,7 +11,7 @@ import { takeBack, toast } from '../ui/shell/toasts.ts';
 import { playFx } from './FxHost.tsx';
 import type { Scene } from './reactions.ts';
 import { answerTo, UNDISTURBED, wentBackNote } from './reactions.ts';
-import { eveningIsOver, stillNews } from './still-news.ts';
+import { eveningIsOver, stillNews, waitsAfter } from './still-news.ts';
 
 /** Another picture first, then the news. */
 const LATER_MS = 700;
@@ -70,7 +70,7 @@ export function useReactions(): void {
       // rewards may take off at once: they wait by themselves until the HUD is there
       void flyRewards(answerTo(events, scene()).fly);
       if (eveningIsOver(events)) takeBack('sun');
-      if (UNDISTURBED.has(nav.current)) kept.push(...events);
+      if (UNDISTURBED.has(nav.current)) kept.push(...waitsAfter(nav.current, events));
       else tell(stillNews(events));
     });
     const stopScreens = navStore.subscribe(() => {
