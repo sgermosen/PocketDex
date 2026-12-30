@@ -50,6 +50,30 @@ export function whirlOf(drift: Drift, colors: readonly [string, string] | undefi
   return [layer(100, 0.32, [0.22, 0.4], 0.125, 6.4), layer(110, 0.52, [0.12, 0.22], 0.08, 5.2)];
 }
 
+/** Seconds until the last flake of a cloud lies still. */
+const SETTLES_S = 8;
+/** As many clouds are in the air at once, however wildly somebody drums on the glass. */
+const CLOUDS = 3;
+
+/** Flakes that one push has whirled up. */
+export interface Cloud {
+  id: number;
+  /** Seconds. */
+  since: number;
+}
+/** One more push. What is in the air already goes on falling, and a new cloud comes when there is room for it. */
+export function pushed(clouds: readonly Cloud[], now: number): readonly Cloud[] {
+  const last = clouds.at(-1);
+  if (last && now - last.since < SETTLES_S / CLOUDS) return clouds;
+  return [...clouds, { id: (last?.id ?? 0) + 1, since: now }];
+}
+/** Without those whose flakes lie on the ground. The same list as long as nothing has changed. */
+export function inTheAir(clouds: readonly Cloud[], now: number): readonly Cloud[] {
+  return clouds.some(({ since }) => now - since > SETTLES_S)
+    ? clouds.filter(({ since }) => now - since <= SETTLES_S)
+    : clouds;
+}
+
 const RAD = Math.PI / 180;
 /** A place of the little world in the room, when the globe is turned by so many degrees and a unit measures so many metres there. */
 export function turnedBy(degrees: number, [x, y, z]: V3, unit: number): V3 {

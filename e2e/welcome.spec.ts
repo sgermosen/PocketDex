@@ -82,6 +82,16 @@ async function twice({ page }: Game, where: Locator): Promise<void> {
   await page.mouse.click(x + width / 2, y + height / 2);
   await page.waitForTimeout(500);
 }
+/** A game ends in the middle of its touches, and the fingers of a child go on for a while. */
+async function drumOn({ page }: Game, where: Locator): Promise<void> {
+  await where.click({ trial: true });
+  const { x, y, width, height } = (await where.boundingBox())!;
+  const began = Date.now();
+  while (Date.now() - began < 900) {
+    await page.mouse.click(x + width / 2, y + height / 2);
+    await page.waitForTimeout(120);
+  }
+}
 /** Where somebody is who does not go for a walk: in the garden, as soon as this build has one. */
 const atHome = (game: Game): Promise<void> =>
   expect.poll(async () => (await game.state()).screen).toMatch(/^(garden|globe)$/);
@@ -360,7 +370,7 @@ test('a finger that touches everything twice opens nothing and misses nothing', 
   await twice(game, part(game, 'friends-come'));
   await part(game, `feeling-${known('plumpo').mood}`).click();
   await give(game, 'plumpo');
-  await twice(game, part(game, 'game-enough'));
+  await drumOn(game, part(game, 'game-enough'));
   // what helped, and why
   await expect(part(game, 'meeting-because')).toBeVisible();
   await expect(part(game, 'ribbon-glass')).toBeVisible({ timeout: 20_000 });

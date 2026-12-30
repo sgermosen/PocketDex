@@ -15,12 +15,11 @@ import { useCue } from '../scenes/use-cue.ts';
 import { createSpring } from '../spring.ts';
 import { useTarget } from '../targets.ts';
 import { useCalm, useQuality } from '../use-quality.ts';
-import { SPECK, whirlOf } from './small-moves.ts';
+import type { Cloud } from './small-moves.ts';
+import { inTheAir, pushed, SPECK, whirlOf } from './small-moves.ts';
 
 /** The foot stands so far below the middle of the glass. */
 const FOOT = 0.62;
-/** Seconds until the last flake lies still. */
-const SETTLES_S = 8;
 /** Degrees per second of the first push. */
 const PUSH = 42;
 
@@ -42,15 +41,10 @@ export function Shaken({ glass, air, colors, floating, onTouch, passed, children
   const { level } = useQuality();
   const node = useRef<ViroNode>(null);
   const [spring] = useState(() => createSpring(60, 3.4));
-  /** Counts the pushes. 0 = everything lies still. */
-  const [whirls, setWhirls] = useState(0);
-  const until = useRef(0);
+  const [clouds, setClouds] = useState<readonly Cloud[]>([]);
   const side = useRef(1);
 
-  const whirl = useCallback((): void => {
-    until.current = loop.frame.time + SETTLES_S;
-    setWhirls((n) => n + 1);
-  }, []);
+  const whirl = useCallback((): void => setClouds((old) => pushed(old, loop.frame.time)), []);
   const push = (strength: number): void => {
     if (calm) return;
     side.current = -side.current;
@@ -83,10 +77,7 @@ export function Shaken({ glass, air, colors, floating, onTouch, passed, children
           const by = spring.step(dt);
           turn(node, [by * 0.35, 0, by]);
         }
-        if (until.current && time > until.current) {
-          until.current = 0;
-          setWhirls(0);
-        }
+        setClouds((old) => inTheAir(old, time));
       }),
     [spring],
   );
@@ -102,10 +93,12 @@ export function Shaken({ glass, air, colors, floating, onTouch, passed, children
         {flakes && floating ? (
           <Air kind={air} room={[0.55, 0.3, 0.55]} at={[0, 0.36, 0]} size={SPECK} amount={floating} />
         ) : null}
-        {flakes && whirls && drift && files
-          ? whirlOf(drift, colors).map((layer, i) => (
-              <Particles key={`${whirls}-${i}`} layer={layer} file={files[drift.sprite]!} height={1} grow={1} />
-            ))
+        {flakes && drift && files
+          ? clouds.flatMap(({ id }) =>
+              whirlOf(drift, colors).map((layer, i) => (
+                <Particles key={`${id}-${i}`} layer={layer} file={files[drift.sprite]!} height={1} grow={1} />
+              )),
+            )
           : null}
       </ViroNode>
     </ViroNode>

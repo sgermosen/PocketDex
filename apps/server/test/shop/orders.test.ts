@@ -184,7 +184,7 @@ describe('the monthly limit', () => {
       world,
       0,
       familyOf(parent),
-      family.map(({ id }) => () => order(parent, offer.id, id)),
+      family.map((member) => () => order(parent, offer.id, member.id)),
     );
     expect(answers.filter((a) => a.status === 200)).toHaveLength(possible);
     expect(answers.flatMap((a) => a.error ?? [])).toEqual(Array(family.length - possible).fill('monthlyCap'));

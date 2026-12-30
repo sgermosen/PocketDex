@@ -58,3 +58,7 @@ depth test, and nothing of it gets into the picture of the glow. In the little w
   of it, and the windows that one sees are sharper. It is not in the shared tree, because T-098 of the other account names this file, too
 - **A lamp inside a model of the factory** has no node of its own, so the same has to be tried at the material `lamp` (`materials.ts`, T-176)
 - What stays: far away the fog swallows the houses, but not the glow of their windows. A row of soft lights hangs in front of the hill then. It looks like a town at night, so look at it before you repair it
+
+## Seen from outside (2026-12-29-a, the second look at the welcome, 30 December 11:30 UTC)
+**On a low phone the ground of the campfire ends inside of the picture:** beside the card of the day an edge goes through the picture, and under it there is only the colour of the sky (320 x 568 at 235 points, 360 x 640 with its bars at 289; on 390 x 844 nobody sees it). The high card
+pushes the camera 15 m away, and `GROUND` in `stage/scenes/CampfireScene.tsx` has a radius of 9 m. With 14 m the edge lies below the screen (computed with `poseOf` and `project`). It is not changed yet, because the radius is also the seed for tufts and pebbles: look at the picture afterwards

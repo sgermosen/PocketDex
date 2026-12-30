@@ -66,8 +66,8 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
   /** It has what it needed. Nobody can draw around somebody who hops or turns away. */
   const still = step === 'ribbon' || step === 'colours' || step === 'page';
 
-  const moves = usePainted();
   const [room, setRoom] = useState<{ middle: number; height: number } | null>(null);
+  const moves = usePainted(room);
 
   const mood = t(`common.mood.${species.mood}`);
   const because = t(`common.because.${species.element}.first`);
@@ -102,7 +102,7 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
         : step === 'need' && charm === soft
           ? PACE.chosen
           : step === 'because'
-            ? pauseFor(because, readAloud)
+            ? pauseFor(because)
             : null;
   const onward = useCallback(
     () => setStep((now) => (now === 'cloud' ? 'feel' : now === 'feel' ? 'need' : now === 'need' ? 'game' : 'ribbon')),

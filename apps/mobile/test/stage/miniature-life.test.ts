@@ -2,7 +2,8 @@ import { content } from '@game/content';
 import { describe, expect, it } from 'vitest';
 import { CHIMNEY } from '../../src/stage/clay/little-world.ts';
 import { miniatureOf } from '../../src/stage/globe/miniature.ts';
-import { puffAt, swellAt, turnedBy, whirlOf } from '../../src/stage/globe/small-moves.ts';
+import type { Cloud } from '../../src/stage/globe/small-moves.ts';
+import { inTheAir, puffAt, pushed, swellAt, turnedBy, whirlOf } from '../../src/stage/globe/small-moves.ts';
 
 const steps = (from: number, to: number, n: number): number[] =>
   Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n);
@@ -61,6 +62,37 @@ describe('what moves in the little world', () => {
       whirlOf({ ...SNOW, many }, undefined).reduce((sum, { count }) => sum + count, 0);
     expect(all(0.5)).toBe(all(1) / 2);
     expect(all(1)).toBeGreaterThan(150);
+  });
+
+  it('lets the flakes in the air go on falling when somebody drums on the glass, and never throws up too many', () => {
+    const life = Math.max(...whirlOf(SNOW, undefined).map((layer) => (layer.over ?? 0) + layer.life[1]));
+    /** Two touches a second for so long, and then nobody any more. */
+    const drum = (seconds: number): Array<{ now: number; clouds: readonly Cloud[] }> => {
+      let clouds: readonly Cloud[] = [];
+      return steps(0, seconds + 12, (seconds + 12) * 10).map((now, i) => {
+        clouds = inTheAir(clouds, now);
+        if (i % 5 === 0 && now <= seconds) clouds = pushed(clouds, now);
+        return { now, clouds };
+      });
+    };
+    const moments = drum(20);
+    for (const [i, { now, clouds }] of moments.entries()) {
+      const names = clouds.map(({ id }) => id);
+      expect(new Set(names).size).toBe(names.length);
+      expect(names.length).toBeLessThanOrEqual(3);
+      // a cloud only goes when its last flake lies on the ground
+      const gone = moments[i - 1]?.clouds.filter(({ id }) => !names.includes(id)) ?? [];
+      for (const { since } of gone) expect(now - since).toBeGreaterThan(life);
+    }
+    // the first touch and every pause are answered at once, and the air never gets empty in between
+    expect(moments[0]!.clouds).toHaveLength(1);
+    expect(moments.filter(({ now }) => now > 6 && now < 20).every(({ clouds }) => clouds.length > 1)).toBe(true);
+    expect(moments.at(-1)!.clouds).toEqual([]);
+    expect(pushed([], 40)).toHaveLength(1);
+    // nothing is drawn anew while nothing changes
+    const { clouds } = moments[3]!;
+    expect(inTheAir(clouds, 0.4)).toBe(clouds);
+    expect(pushed(clouds, 0.4)).toBe(clouds);
   });
 
   it('knows where a place of the little world is while the globe turns', () => {

@@ -63,12 +63,15 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
   const speak = (...lines: string[]): void => {
     stop.current = say({ text: toSay(...lines), language });
   };
+  const greeting = t(isNew ? 'encounter.card.newPage' : 'encounter.card.again');
   const read = (): void => speak(species.moment, closing);
-  const first = useRef({ read, readAloud, isNew });
+  /** Whoever cannot read has not heard yet who it is. */
+  const introduce = (): void => speak(species.name, greeting, species.moment, closing);
+  const first = useRef({ introduce, readAloud, isNew });
   useEffect(() => {
     const now = first.current;
     services.audio.play(now.isNew ? 'new-page' : 'sticker-press');
-    if (now.readAloud) now.read();
+    if (now.readAloud) now.introduce();
     return () => stop.current?.();
   }, []);
 
@@ -89,11 +92,7 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
             {...scrolls}
           >
             <View style={styles.tags}>
-              {isNew ? (
-                <Tag icon="tab-album" label={t('encounter.card.newPage')} colour={colours.honey} />
-              ) : (
-                <Tag icon="emote-hi" label={t('encounter.card.again')} colour={colours.honey} />
-              )}
+              <Tag icon={isNew ? 'tab-album' : 'emote-hi'} label={greeting} colour={colours.honey} />
               {duet ? <Tag icon="hand-in-hand" label={t('encounter.card.together')} colour={species.tint[1]} /> : null}
             </View>
             <Words kind={low ? 'strong' : 'story'} align="center" onPress={read}>

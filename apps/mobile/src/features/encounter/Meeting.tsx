@@ -42,8 +42,8 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
   const music = useGame((g) => (g.content.realmById.get(g.player.realm)?.theme.music ?? null) as MusicId | null);
   const { helper, ageBand } = useGame((g) => g.player.profile);
 
-  const moves = usePainted();
   const [room, setRoom] = useState<Room | null>(null);
+  const moves = usePainted(room);
   const { scene, step, go, over, guess, touched, found, soothe, seal, talk } = useMeeting(first, species, cue);
   const { beat, e } = scene;
   const mist = mistShown(scene);

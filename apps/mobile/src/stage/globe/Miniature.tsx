@@ -18,9 +18,9 @@ import { spriteMaterial, useSprites } from '../look/sprite-materials.ts';
 import type { V3 } from '../math.ts';
 import { Thing } from '../scenes/Scenery.tsx';
 import { useTarget } from '../targets.ts';
+import { useBounce } from '../use-bounce.ts';
 import { useQuality } from '../use-quality.ts';
 import { AtHome } from './AtHome.tsx';
-import { useBounce } from './Landmarks.tsx';
 import type { Piece } from './miniature.ts';
 import { heightOf, miniatureOf } from './miniature.ts';
 import { inTheRoom, useRising } from './rising.ts';
@@ -114,7 +114,8 @@ function LittleGate({ piece, realm, held, glass, dark }: { piece: Piece } & Omit
   const { node, bounce } = useBounce();
   useTarget(() => {
     const { at: middle, unit } = inTheRoom([at[0], at[1] + height * 0.5, at[2]], glass);
-    return held && unit ? { at: middle, radius: height * 0.55 * unit, tap: { on: 'gate' }, onTap: bounce } : null;
+    if (!held || !unit) return null;
+    return { at: middle, radius: height * 0.55 * unit, tap: { on: 'gate' }, onTap: () => bounce() };
   });
   return (
     <ViroNode position={at}>

@@ -3,7 +3,7 @@ import { writeGlb } from '@game/glb';
 import type { GlobeMap, PropPlacement, WellPlace } from '@game/globe';
 import { ViroNode, ViroQuad } from '@reactvision/react-viro';
 import type { RefObject } from 'react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Made } from '../actors/Model.tsx';
 import { cameraNow } from '../camera/now.ts';
 import { modeller, SOLID } from '../clay/kit.ts';
@@ -15,11 +15,10 @@ import { useModel } from '../files/models.ts';
 import { spriteMaterial, useSprites } from '../look/sprite-materials.ts';
 import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
-import { size } from '../place.ts';
 import { GroundRing } from '../scenes/GroundRing.tsx';
 import { Thing } from '../scenes/Scenery.tsx';
-import { createSpring } from '../spring.ts';
 import { useTarget } from '../targets.ts';
+import { useBounce } from '../use-bounce.ts';
 import type { Walk } from './follow.ts';
 import { MOVES_M, nearby } from './nearby.ts';
 import { gatePlace, homePlace } from './places.ts';
@@ -60,22 +59,6 @@ const GOLD: Layer = {
 
 /** Whoever holds the whole globe touches its glass, and not what lies deep below it. */
 const useTargetInTheStreets: typeof useTarget = (read) => useTarget(() => (cameraNow.scale < 1 ? null : read()));
-
-/** A tap makes it bounce. */
-export function useBounce(): { node: RefObject<ViroNode | null>; bounce(): void } {
-  const node = useRef<ViroNode>(null);
-  const [spring] = useState(() => createSpring(170, 11));
-  useEffect(
-    () =>
-      loop.onFrame(({ dt }) => {
-        if (spring.quiet) return;
-        const by = spring.step(dt);
-        size(node, [1 - by * 0.4, 1 + by, 1 - by * 0.4]);
-      }),
-    [spring],
-  );
-  return { node, bounce: () => spring.push(3.4) };
-}
 
 /** Seconds until somebody looks again what stands around the player. */
 const LOOK_AGAIN_S = 0.7;
@@ -137,7 +120,7 @@ export function Well({
     at: [x, y + WELL_M * 0.45, z],
     radius: WELL_M * 0.6,
     tap: { on: 'well', key },
-    onTap: bounce,
+    onTap: () => bounce(),
   }));
   return (
     <ViroNode position={[x, y, z]}>
@@ -216,13 +199,13 @@ export function Home({
     at: [home.x, y + 2.2, -home.y],
     radius: 2.4,
     tap: { on: 'home' },
-    onTap: lantern.bounce,
+    onTap: () => lantern.bounce(),
   }));
   useTargetInTheStreets(() => ({
     at: [gate.pos.x, gateY + 2.2, -gate.pos.y],
     radius: 2.4,
     tap: { on: 'gate' },
-    onTap: arch.bounce,
+    onTap: () => arch.bounce(),
   }));
   const { foot, scale } = HOME_LANTERN;
   const flame = scale * 0.98;

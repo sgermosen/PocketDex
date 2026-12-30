@@ -567,7 +567,7 @@ test('somebody who is known already has a present instead of the question', asyn
   await game.picture('card-again', { also: ['small'] });
 });
 
-test('whoever only listens hears the page and the answer, and the voice leaves together with the card', async ({
+test('whoever only listens hears the name, the page and the answer, and the voice leaves together with the card', async ({
   game,
 }) => {
   const spoken = await listen(game);
@@ -577,12 +577,14 @@ test('whoever only listens hears the page and the answer, and the voice leaves t
   await walk(game);
   await playTo(game, 'ribbon', 'snoozle');
   await expect.poll(last).toBe('Draw along the light.');
-  const { seal, moment, askTogether } = known('snoozle');
+  const { name, seal, moment, askTogether } = known('snoozle');
   await drawRibbon(game, seal);
-  await expect.poll(last, { timeout: 20_000 * PATIENCE }).toBe(`${moment} ${askTogether}`);
+  await expect
+    .poll(last, { timeout: 20_000 * PATIENCE })
+    .toBe(`${name}. A new page in your album. ${moment} ${askTogether}`);
   // the second touch lies on the words that have moved there, and does not begin all over again
   await twice(game, await middleOf(game.control('We talked about it')));
-  await expect.poll(last).toBe(`${known('snoozle').name} heard every word.`);
+  await expect.poll(last).toBe(`${name} heard every word.`);
   await game.tap('On we go');
   await expect.poll(last).toBeNull();
 });
