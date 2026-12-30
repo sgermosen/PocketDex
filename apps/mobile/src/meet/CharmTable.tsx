@@ -43,18 +43,19 @@ export interface CharmTableProps {
 }
 
 const SIZE = 96;
-/** Two rows on a low phone: there has to be room for somebody above them. */
-const LOW = { below: 700, size: 76 };
+/** Two rows on a low phone: there has to be room for somebody above them. With large letters the words need more of it as well. */
+const LOW = { below: 700, letters: 1.2, size: 76 };
 const GAP = SPACE.medium;
 
 /** What could it need? Every charm is a toy that a child knows from home. */
 export function CharmTable({ charms, glow = null, chosen = null, onChoose, beside }: CharmTableProps) {
-  const { width, height } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const room = Math.min(width, READING_WIDTH) - SPACE.normal * 2;
   // three lie side by side on every phone; five need a second row there
-  const low = charms.length > 3 && height < LOW.below;
+  const low = charms.length > 3 && height < LOW.below * Math.min(LOW.letters, Math.max(1, fontScale));
   const size = Math.min(low ? LOW.size : SIZE, Math.floor((room - GAP * 2) / 3));
-  const gap = low && room < (size + GAP) * charms.length - GAP ? room - (size + GAP) * (charms.length - 3) : null;
+  const below = charms.length - Math.floor((room + GAP) / (size + GAP));
+  const gap = low && below > 0 ? room - (size + GAP) * below : null;
   return (
     <>
       <View style={styles.table} testID="charm-table">

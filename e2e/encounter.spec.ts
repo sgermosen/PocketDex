@@ -364,6 +364,15 @@ test('the longest reason leaves room for the face, also above five charms', asyn
   await game.settled();
   expect((await part(game, 'encounter-friend').boundingBox())!.height).toBeGreaterThan(60);
   await game.picture('long-reason', { also: ['small'] });
+  // with the largest letters on the phone that most people have
+  await game.do((g) => {
+    g.give([{ type: 'item', id: 'popcorn', qty: 2 }]);
+    g.letters(2);
+  });
+  await game.page.setViewportSize({ width: 360, height: 740 });
+  await game.settled();
+  expect((await boxOf(part(game, 'encounter-friend'))).height).toBeGreaterThan(100);
+  await game.picture('long-reason-large', { languages: ['es'] });
 });
 
 /** The sixty letters that a reason may have. */
