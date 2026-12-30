@@ -65,7 +65,7 @@ there is always one kind thing to do and nothing that has to be done.
    Grants for `g.give`: `{ type: 'creature', speciesId }`, `{ type: 'item', id: 'seed-small', qty: 1 }`, `{ type: 'pot' }`, `{ type: 'seed', speciesId: 'soxolo', meters: 800 }`. A ready pot: write `walked` with `g.stores.game.setState`
 
 ## Easy to get wrong
-- **`seed.speciesId` of a mystery seed is a secret** that lies in the state: never show, load, log or say it when `pool.length > 1`. Not even the pack: `services.assets.ensure` would tell
+- **`seed.speciesId` of a mystery seed is a secret** that lies in the state: never show, load, log or say it when `pool.length > 1`. (Its pack is loaded all the same, without a word on the screen: `state/packs.ts`. Otherwise somebody would hatch as an egg.)
 - Metres that are missing are "another 400 m", never "only", and no time. A ready pot does not run away, dry out or call
 - The dot on the tab, the note and the big step are enough: nothing opens by itself when the garden is entered, no card, no question
 - `player.pots` can change while the tray is open (metres arrive): compute from `player` each time, keep only the id
