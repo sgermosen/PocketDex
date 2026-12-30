@@ -111,6 +111,16 @@ const MAY_MOVE: Partial<Record<ScreenId, string>> = {
   gifts:
     'a hand shows how to shake the parcel, at two thirds of its speed. Whoever cannot read learns it from nobody else',
 };
+/** Pictures from the network, a sentence of Wick and what was just earned have come and gone: that takes four seconds at most. */
+async function atRest(game: Game): Promise<void> {
+  let before = await game.page.screenshot();
+  for (let i = 0; i < 8; i++) {
+    await game.page.waitForTimeout(500);
+    const now = await game.page.screenshot();
+    if (now.equals(before)) return;
+    before = now;
+  }
+}
 /** Two pictures with two seconds between them. What is not the same is named by what lies in the middle of the change. */
 async function whatMoves(game: Game, first: Buffer): Promise<string[]> {
   await game.page.waitForTimeout(2_000);
@@ -159,6 +169,7 @@ for (const [who, asks] of [
       {},
       async (screen) => {
         await settled(game);
+        await atRest(game);
         const first = await shoot(game, `calm-${asks}`, screen);
         return MAY_MOVE[screen] ? [] : whatMoves(game, first);
       },

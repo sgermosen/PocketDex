@@ -71,6 +71,17 @@ describe('POST /v1/player/import', () => {
     expect(results.every((r) => r.ok)).toBe(true);
   });
 
+  it('has room for everybody whom a guest has met in three years', async () => {
+    const save = copy(guest().state);
+    const [friend] = Object.values(save.creatures);
+    for (let i = 0; Object.keys(save.creatures).length < 10_000; i++)
+      save.creatures[`${i}-1q2w3e4`] = { ...friend!, uid: `${i}-1q2w3e4`, nickname: 'Sunny Pocket' };
+    expect(JSON.stringify(save).length).toBeGreaterThan(2_000_000);
+    const { status, body } = await bring(await world.parent(), save);
+    expect(status).toBe(200);
+    expect(Object.keys(body.state.creatures)).toHaveLength(Math.min(LIMIT.creatures, 10_000));
+  });
+
   it('joins the quest that the family is working on, and leaves the live map to the account', async () => {
     const phone = await world.parent();
     await phone.play({ type: 'tick', activeMs: 0 });

@@ -133,7 +133,7 @@ export function Button({
 
 const styles = StyleSheet.create({
   wide: { alignSelf: 'stretch' },
-  hug: { alignSelf: 'center' },
+  hug: { alignSelf: 'center', maxWidth: '100%' },
   face: { flexDirection: 'row', gap: SPACE.small, paddingVertical: 6 },
   label: { flexShrink: 1 },
   underlined: { textDecorationLine: 'underline', textDecorationColor: colours.inkFaint },

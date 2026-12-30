@@ -39,6 +39,6 @@ A note at the top of the screen never lies on a button that somebody needs at th
 - tests: `ui/notes`; `shell` "a long note over a full bag" (letters 1 and 2, both languages, the way back is touched while the note is there); `globe` "the evening comes" watches the note picture by picture from the first to the last
 
 **What is missing, outside of these files.** When the phone was away and dusk and sunset are told in the same moment, the note "The sun is getting low" lies for four seconds on the words of Wick that say the same. The answer to `outing.sunset` in
-`fx/reactions.ts` should send away the note with the key `sun`; T-053 and T-060 have that file.
+`fx/reactions.ts` should send away the note with the key `sun`; T-053 has that file.
 
 **Look at first:** `.shots/shell/a-long-note*.png` and `.shots/globe/dusk-note.*.png`.
