@@ -23,6 +23,7 @@ a one-time password that replaced one that somebody else knew is gone: the old p
 
 ## What is there already
 - `forget NEW_DB` asks the living database and repairs the restored one, everything in one transaction, and without `yes` it only counts. Today: who has left, and who has confirmed the address. T-222 adds the friendships that have ended with a second table; do it the same way
+- **T-298 has built since then:** pauses, `accounts.password_hash` with the sessions that began with the old one, children's sessions, friendships, and `SQL_DIR` from the environment. One line `take …` in `forget` brings one more table. `apps/server/test/support/backup.ts` plays it without the programs of PostgreSQL. Left here: the team, the mail address, single sessions of grown-ups. Both documents name T-142 as the border: take that out
 - Sealed columns depend only on `DATA_KEYS` and the id of the person. Both are the same after a restore, so a whole row can be copied as it is
 - The programs of PostgreSQL work without containers, and a world of the tests with `TEST_DATABASE_URL` is a database of its own (`SELECT current_database()`):
   `createdb <new>`, `pg_dump --no-unlogged-table-data --format=custom --file=<file>`, change something in the world, `pg_restore --dbname=<new> --no-owner <file>`, then

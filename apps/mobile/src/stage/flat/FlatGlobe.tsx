@@ -10,6 +10,7 @@ import { StyleSheet, View } from 'react-native';
 import { GestureDetector, useTapGesture } from 'react-native-gesture-handler';
 import type { SharedValue } from 'react-native-reanimated';
 import Animated, { FadeIn, useAnimatedStyle, useDerivedValue, useSharedValue } from 'react-native-reanimated';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useStore } from 'zustand';
 import type { StageScene } from '../../contracts/stage.ts';
 import { useGame, useWorld } from '../../state/index.ts';
@@ -20,7 +21,7 @@ import { useMap } from '../globe/use-map.ts';
 import { themeOf } from '../scenes/colours.ts';
 import { Ball, footOf } from './Ball.tsx';
 import type { FlatView } from './flat.ts';
-import { besideKeeper, flatTap, flatView, frameOf, SIZE } from './flat.ts';
+import { besideKeeper, flatTap, flatView, frameOf, SIZE, toScreen } from './flat.ts';
 import { ground, lookOf, outsideOf } from './ground.ts';
 import { buddyAt, Keeper } from './Keeper.tsx';
 import type { Kind, OnHop, Place } from './place.ts';
@@ -46,6 +47,7 @@ export function FlatGlobe({ screen, scene, margins }: FlatGlobeProps) {
   const theme = themeOf(realm);
   const asleep = useGame((state) => !state.player?.outing);
   const kind = scene.view;
+  const buddy = useGame((state) => kind === 'follow' && !!state.player?.buddy);
   const { radiusM } = map;
   const view = useMemo(() => {
     const flat = flatView(kind, screen, margins, radiusM);
@@ -74,13 +76,13 @@ export function FlatGlobe({ screen, scene, margins }: FlatGlobeProps) {
       listen((point) => {
         const { things: there, view: from, kind: how } = latest.current;
         const { pos } = useWorld.getState();
+        const { buddy } = useGame.getState().player;
         const middle = how === 'follow' ? pos : { x: 0, y: 0 };
         const touchable = there.flatMap(({ key, tap: means, points, pos: at, close }) => {
           const least = points + keeperOf(how) / 2 - 4;
-          const drawn = close ? shownAt(at, pos, from.scale, least) : at;
+          const drawn = close ? shownAt(at, pos, from.scale, least, how === 'follow' && !!buddy) : at;
           return means ? [{ key, tap: means, points, pos: drawn }] : [];
         });
-        const { buddy } = useGame.getState().player;
         const own = [
           { key: 'keeper', tap: { on: 'keeper' } as const, pos, points: keeperOf(how) / 2 },
           ...(buddy && how === 'follow'
@@ -125,11 +127,27 @@ export function FlatGlobe({ screen, scene, margins }: FlatGlobeProps) {
         testID="flat-globe"
       >
         <Ground kind={kind} map={map} realm={realm} place={place} />
+        {asleep ? (
+          <Night
+            screen={screen}
+            light={kind === 'overview' ? things[0]?.pos : undefined}
+            view={view}
+            r={radiusM * view.scale}
+          />
+        ) : null}
+        {/* the night is in the glass, and the wood stands in a warm room */}
         {kind === 'overview' ? <Ball view={view} radiusM={radiusM} /> : <Haze />}
-        {asleep ? <View style={[StyleSheet.absoluteFill, styles.night]} /> : null}
         <Moving place={place}>
           {things.map((thing) => (
-            <Thing key={thing.key} thing={thing} place={place} keeper={keeperOf(kind)} night={asleep} onHop={hop} />
+            <Thing
+              key={thing.key}
+              thing={thing}
+              place={place}
+              keeper={keeperOf(kind)}
+              buddy={buddy}
+              night={asleep}
+              onHop={hop}
+            />
           ))}
         </Moving>
         <Keeper place={place} kind={kind} onHop={hop} />
@@ -139,8 +157,8 @@ export function FlatGlobe({ screen, scene, margins }: FlatGlobeProps) {
 }
 
 /** Where something that stands close is drawn, in metres. */
-function shownAt(pos: Vec2, keeper: Vec2, scale: number, least: number): Vec2 {
-  const beside = besideKeeper((pos.x - keeper.x) * scale, (keeper.y - pos.y) * scale, least);
+function shownAt(pos: Vec2, keeper: Vec2, scale: number, least: number, withBuddy: boolean): Vec2 {
+  const beside = besideKeeper((pos.x - keeper.x) * scale, (keeper.y - pos.y) * scale, least, withBuddy);
   return { x: keeper.x + beside.x / scale, y: keeper.y - beside.y / scale };
 }
 
@@ -162,11 +180,17 @@ function useThings({
   }, [kind, map, view, screen, seen]);
   const [things, setThings] = useState(look);
   useEffect(() => {
-    const again = (): void =>
-      setThings((old) => {
+    const again = (): void => {
+      try {
         const next = look();
-        return asText(next) === asText(old) ? old : next;
-      });
+        setThings((old) => (asText(next) === asText(old) ? old : next));
+      } catch (error) {
+        // whoever walks tells this step to everybody who listens: a mistake in a picture must not stop them, it belongs to the boundary around it
+        setThings(() => {
+          throw error;
+        });
+      }
+    };
     again();
     return useWorld.subscribe((now, before) => {
       if (now.pos !== before.pos || now.near !== before.near || now.wells !== before.wells) again();
@@ -263,6 +287,25 @@ function Way({ scale, colour }: { scale: SharedValue<number>; colour: string }) 
       <Circle cx={endX} cy={endY} r={ring} color="#ffffff" />
       <Circle cx={endX} cy={endY} r={core} color={colour} />
     </>
+  );
+}
+
+/** Night, but for the light around the lantern of home. */
+function Night({ screen, light, view, r }: { screen: Screen; light: Vec2 | undefined; view: FlatView; r: number }) {
+  if (!light) return <View style={[StyleSheet.absoluteFill, styles.night]} />;
+  const { x, y } = toScreen(view, { x: 0, y: 0 }, light);
+  return (
+    <Svg width={screen.width} height={screen.height} style={StyleSheet.absoluteFill}>
+      <Defs>
+        <RadialGradient id="flat-night" cx={x} cy={y} r={r * 1.15} gradientUnits="userSpaceOnUse">
+          <Stop offset="0" stopColor="#ffca6b" stopOpacity={0.3} />
+          <Stop offset="0.24" stopColor="#a8644e" stopOpacity={0.2} />
+          <Stop offset="0.6" stopColor="#25285c" stopOpacity={0.42} />
+          <Stop offset="1" stopColor="#171a3a" stopOpacity={0.56} />
+        </RadialGradient>
+      </Defs>
+      <Rect width={screen.width} height={screen.height} fill="url(#flat-night)" />
+    </Svg>
   );
 }
 

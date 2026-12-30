@@ -8,7 +8,7 @@ import type { FlatView } from './flat.ts';
 
 const RIM = 7;
 /** Height of the foot below the glass, in radii. */
-const FOOT = 0.4;
+const FOOT = 0.34;
 const AIR = 24;
 
 /** Where little room is left the foot stands behind the panel: everybody wants to see the world, and nobody the wood. */
@@ -27,15 +27,16 @@ export function Ball({ view, radiusM }: { view: FlatView; radiusM: number }) {
   const high = middle + r * (1 + FOOT) + 10;
   /** The wood, seen from the front: it holds the glass like a hand, and is wide on the table. */
   const bottom = middle + r + foot - 6;
-  const [side, down] = [r * 0.8, r * 0.6];
-  const base = r * 0.98;
+  const [side, down] = [r * 0.72, r * 0.694];
+  const base = r * 0.84;
   const wood = [
     `M${middle - side} ${middle + down}A${r} ${r} 0 0 0 ${middle + side} ${middle + down}`,
     `L${middle + base} ${bottom - 12}Q${middle + base + 4} ${bottom} ${middle + base - 10} ${bottom}`,
     `H${middle - base + 10}Q${middle - base - 4} ${bottom} ${middle - base} ${bottom - 12}Z`,
   ].join('');
   const plate = { width: r * 0.52, height: Math.min(26, foot * 0.42) };
-  const plateAt = middle + r + (bottom - middle - r) / 2 + 1;
+  /** Close to the glass: on a low screen something always lies on the lower part of the wood. */
+  const plateAt = middle + r + plate.height / 2 + Math.min(12, foot * 0.16);
   return (
     <View style={{ position: 'absolute', left: view.x - middle, top: view.y - middle, width: box, height: high }}>
       <Svg width={box} height={high} style={StyleSheet.absoluteFill}>

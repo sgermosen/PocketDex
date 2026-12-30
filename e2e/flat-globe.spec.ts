@@ -104,7 +104,9 @@ test('the lantern asks about the way home, the own face about the way to walk, a
 test('from the sofa a touch of the ground is the way there', async ({ game }) => {
   await game.open({ age: 'adult' });
   await walking(game, true);
-  await game.do((g) => g.move('stroll'));
+  await game.tap('How shall we walk?');
+  await game.tap(/^From the sofa/);
+  await game.at('globe');
   await onlyWhoWasCalled(game);
   const { x, y } = await middleOf(game, 'flat-keeper');
   const before = (await game.state()).world.pos;
@@ -195,7 +197,22 @@ test('a broken picture is no picture: the painted sky and every button stay', as
   await painted(game);
   await expect(flat(game)).toBeVisible();
   // and a map that makes no sense at all takes only the picture away
-  await game.do((g) => g.stores.world.setState({ near: [null] as never }));
+  await game.do((g) => {
+    const { map } = g.stores.world.getState();
+    g.stores.world.setState({ map: map && { ...map, roads: null as never } });
+    setTimeout(() => g.stores.world.setState({ map }), 500);
+  });
   await expect(flat(game)).toHaveCount(0);
   await expect(game.control('To the campfire')).toBeVisible();
+  await game.at('globe');
+  // the phone notes what kind of mistake it was, and not one word of what stood in it
+  const notes = game.trouble.splice(0).filter((line) => line.includes('Stumble'));
+  expect(notes.length).toBeGreaterThan(0);
+  for (const line of notes) expect(line).toMatch(/Stumble \w{5} in stage: Error: The flat globe broke: \w+$/);
+  // the next visit begins with a new sheet of felt
+  await game.do((g) => g.nav.push('gallery'));
+  await game.at('gallery');
+  await expect(flat(game)).toHaveCount(0);
+  await game.do((g) => g.nav.back());
+  await expect(flat(game)).toBeVisible();
 });

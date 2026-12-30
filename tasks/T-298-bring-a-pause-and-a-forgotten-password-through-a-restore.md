@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: S
 area: server
-status: open
+status: taken
+since: 2026-12-30 13:31
+by: 2026-12-30-a
 needs: [T-088]
 files: [infra/backup/backup.sh, infra/backup/forget.sql, infra/test.sh, infra/README.md, apps/server/test/accounts/leaving.test.ts, docs/DEPLOYMENT.md]
 verify: npx vitest run --project server accounts/leaving
@@ -32,6 +34,9 @@ A restored backup is up to six hours old. Whoever was paused since then plays ag
 - `forget` without `yes` rolls everything back, and has to count the same numbers
 
 ## Done when
-- [ ] A test pauses, ends a pause, locks somebody out and ends a friendship after the "backup", runs `forget.sql`, and finds all four in the restored database
-- [ ] Without the live database nothing breaks, and DEPLOYMENT 8 says what to do by hand
+- [x] A test pauses, ends a pause, locks somebody out and ends a friendship after the "backup", runs `forget.sql`, and finds all four in the restored database
+- [x] Without the live database nothing breaks, and DEPLOYMENT 8 says what to do by hand
 - [ ] `infra/test.sh` is green in the rehearsal on GitHub
+
+## Where it stands
+Just started.

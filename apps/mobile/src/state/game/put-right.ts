@@ -55,7 +55,7 @@ export function putRight(queue: QueuedCommand[], heard: number, now: number, ahe
     }
     guess = NOBODY_KNOWS;
   }
-  if (changed) queue.forEach(onlyTimeThatWas);
+  if (changed) for (const [i, entry] of queue.entries()) onlyTimeThatWas(entry, queue[i - 1]?.at ?? heard);
   return changed;
 }
 
@@ -126,9 +126,8 @@ function closeUp(queue: QueuedCommand[], last: number, heard: number): void {
 }
 
 /** The pause in which somebody has turned the clock was shorter than it seemed, and nobody has played in a time that never was. */
-function onlyTimeThatWas(entry: QueuedCommand, i: number, queue: QueuedCommand[]): void {
-  const before = queue[i - 1];
-  if (entry.cmd.type !== 'tick' || entry.shownAt === undefined || !before) return;
-  const passed = Math.max(0, entry.at - before.at);
+function onlyTimeThatWas(entry: QueuedCommand, before: number): void {
+  if (entry.cmd.type !== 'tick' || entry.shownAt === undefined) return;
+  const passed = Math.max(0, entry.at - before);
   if (entry.cmd.activeMs > passed) entry.cmd = { ...entry.cmd, activeMs: passed };
 }

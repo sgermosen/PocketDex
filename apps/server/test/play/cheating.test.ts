@@ -256,6 +256,67 @@ describe('a clock that was ahead, as somebody says', () => {
     expect(await send(phone, phone.queue([tick, start, first!]))).toEqual([undefined, undefined, 'alreadyClaimed']);
   });
 
+  it('is needed for a half hour that has not come, and does not reach into another year', async () => {
+    const phone = await walker();
+    const { state } = await load(phone);
+    const now = world.clock.now();
+    const start: Command = { type: 'outing.start', together: false };
+    const tick: Command = { type: 'tick', activeMs: 0 };
+    const [tomorrow] = wildIn(state, now + DAY, 1);
+    // not without the mark, not with one of another day, and not with one that lies behind
+    for (const ahead of [null, 3 * DAY, -DAY]) {
+      const queue = phone.queue([tick, start, tomorrow!]);
+      const errors = await send(phone, ahead === null ? queue : shown(queue, ahead));
+      expect(errors.at(-1), String(ahead)).toBe('notFound');
+    }
+    const far: Command = {
+      type: 'purify.start',
+      from: { kind: 'wild', slot: 1, window: spawnWindow(now + 365 * DAY), ring: 0 },
+      mode: 'steps',
+    };
+    for (const ahead of [0, 365 * DAY])
+      expect((await send(phone, shown(phone.queue([tick, start, far]), ahead))).at(-1)).toBe('notFound');
+    for (const window of [-1, 0.5, 2 ** 53, 1e308]) {
+      const strange = {
+        type: 'purify.start',
+        from: { kind: 'wild', slot: 1, window, ring: 0 },
+        mode: 'steps',
+      } as const;
+      const [error] = await send(phone, shown(phone.queue([strange]), DAY));
+      expect(['invalid', 'notFound']).toContain(error);
+    }
+    expect((await load(phone)).state.stats.purified).toBe(0);
+    expect((await load(phone)).state.encounter).toBeNull();
+  });
+
+  it('means nothing to everything that has nothing to do with the map', async () => {
+    const phone = await walker();
+    const { content } = world.services.live;
+    const basket = content.offers.find((x) => x.dailyCap && x.price.currency === 'buttons')!;
+    await world.db.query(`UPDATE players SET state = jsonb_set(state, '{wallet,buttons}', '5000') WHERE id = $1`, [
+      phone.id,
+    ]);
+    const uid = Object.keys((await load(phone)).state.creatures)[0]!;
+    const often: Command[] = [
+      { type: 'shop.buy', offer: basket.id },
+      { type: 'creature.rename', uid, nickname: 'Pudding' },
+      { type: 'safety.update', patch: { purchases: true } } as unknown as Command,
+      { type: 'sys.grant', grants: [{ type: 'buttons', amount: 1 }], reason: 'gift' } as unknown as Command,
+    ];
+    let bought = 0;
+    for (const ahead of [0, DAY, 2 * DAY, 9 * DAY, 400 * DAY, 8.6e15 - world.clock.now()]) {
+      world.clock.advance(MINUTE);
+      const [shop, , , forged] = await send(phone, shown(phone.queue([...often, ...often]), ahead));
+      if (shop === undefined) bought++;
+      expect(forged).toBe('forbidden');
+    }
+    expect(bought).toBeLessThanOrEqual(basket.dailyCap!);
+    const { state } = await load(phone);
+    const cost = basket.price.currency === 'buttons' ? basket.price.amount : Number.NaN;
+    expect(state.wallet.buttons).toBe(5000 - cost * basket.dailyCap!);
+    expect(state.updatedAt).toBeLessThanOrEqual(world.clock.now());
+  });
+
   it('brings nothing that an honest family has not, however often it says that another day has come', async () => {
     const { campfiresPerDay } = BALANCE.limits;
     const outing: Command[] = [

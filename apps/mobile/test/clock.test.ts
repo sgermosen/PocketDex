@@ -186,6 +186,41 @@ describe('the time of the game', () => {
     expect(again.aheadBy().ms).toBe(0);
   });
 
+  it('is not sure when somebody has put the clock back before the server was heard', async () => {
+    let says = NOON + 5 * DAY;
+    const { clock, notBefore, correctClock, aheadBy } = createClock({ now: () => says, tz: () => 60 }, local, {
+      get: async () => 'a session',
+    });
+    await settled();
+    notBefore(NOON + 5 * DAY);
+    says = NOON;
+    // nobody can know yet which of the two is right
+    expect(clock.now()).toBe(NOON + 5 * DAY);
+    correctClock(NOON - clock.now());
+    expect(clock.now()).toBe(NOON);
+    expect(aheadBy()).toEqual({ ms: 5 * DAY, isSure: false });
+    const again = createClock({ now: () => says, tz: () => 60 }, local, { get: async () => 'a session' });
+    await settled();
+    expect(again.aheadBy()).toEqual({ ms: 5 * DAY, isSure: false });
+  });
+
+  it('never goes back behind an answer or what the server has heard of, whatever becomes of the clock then', async () => {
+    let says = NOON + 3 * HOUR;
+    const phone = { now: () => says, tz: () => 60 };
+    const { clock, notBefore, correctClock } = createClock(phone, local, { get: async () => 'a session' });
+    await settled();
+    notBefore(NOON + 3 * HOUR);
+    correctClock(-3 * HOUR);
+    // put right by hand: without the answer it would be nine in the morning now
+    says = NOON + MINUTE;
+    expect(clock.now()).toBeGreaterThanOrEqual(NOON);
+    // the app is closed before the walk has moved back, and only the server's part of it is over
+    const again = createClock(phone, local, { get: async () => 'a session' });
+    await settled();
+    again.notBefore(NOON + 3 * HOUR, NOON - MINUTE);
+    expect(again.clock.now()).toBe(NOON + MINUTE);
+  });
+
   it('believes an answer of the server more than what it remembers', async () => {
     opened(3 * HOUR).correctClock(-3 * HOUR);
     await settled();

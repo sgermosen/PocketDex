@@ -15,7 +15,7 @@ import { expect, test } from '../support/game.ts';
 import { goOn, stopTime } from '../support/meet.ts';
 import { closer, pull } from './camera.ts';
 import type { Finger } from './shoot.ts';
-import { begin, pixelsPerPoint, shoot, shootKitchen } from './shoot.ts';
+import { begin, noFileMissing, pixelsPerPoint, shoot, shootKitchen } from './shoot.ts';
 
 const known = (id: SpeciesId) => content.speciesById.get(id)!;
 const part = (game: Game, id: string | RegExp): Locator => game.page.getByTestId(id).filter({ visible: true });
@@ -28,7 +28,8 @@ const CAST: Record<string, readonly SpeciesId[]> = {
   4: ['quiltimoth'],
   5: ['blankito'],
 };
-test.beforeEach(({ browserName: _ }, info) => {
+test.beforeEach(({ game }, info) => {
+  noFileMissing(game);
   const number = Number.parseInt(info.title, 10);
   begin(number, CAST[number] ?? []);
 });
@@ -118,9 +119,9 @@ const STREET = { x: -127.1, y: 111.9, heading: 273 };
  * turns to whoever is nearest, and that is the one on the left.
  */
 const AROUND = {
-  upright: { left: { ahead: 20, side: -5.3 }, right: { ahead: 24, side: 5.2 }, well: { ahead: 29, side: -5.2 } },
+  upright: { left: { ahead: 18, side: -5.3 }, right: { ahead: 20, side: 5.2 }, well: { ahead: 27, side: -5.2 } },
   // as wide as it is high: the way ahead lies behind the day at the upper edge, and there is room to both sides
-  square: { left: { ahead: 11, side: -5.5 }, right: { ahead: 13, side: 5.5 }, well: { ahead: 17, side: -5.5 } },
+  square: { left: { ahead: 11, side: -6 }, right: { ahead: 14, side: 5.2 }, well: { ahead: 14, side: -9 } },
 };
 
 test('2 · the globe', async ({ game }) => {
@@ -184,6 +185,9 @@ test('2 · the globe', async ({ game }) => {
   await game.do((g, heading) => g.stores.world.setState({ headingDeg: heading }), (STREET.heading + 150) % 360);
   // it has come a long way, and a new part of the town is drawn. The camera takes its time
   await everything(game, 9);
+  // it looks at the one on the left. A little to the right, and nobody is cut in half at the edge
+  await pull(game, 36, 0, 0.42);
+  await everything(game, 0.5);
   // "An invented town, not a real map" is for people who test, and it speaks only English
   await game.page.getByText(map.attribution).evaluateAll((notes) => {
     for (const note of notes) (note as HTMLElement).style.visibility = 'hidden';
@@ -191,7 +195,6 @@ test('2 · the globe', async ({ game }) => {
   await shoot(game, 2, { keeper: true });
 });
 
-const PULL = Number(process.env.TRY_PULL ?? 45);
 test('3 · the campfire', async ({ game }) => {
   await outside(game, '2026-05-30T20:30');
   await game.do(async (g, friends) => {
@@ -206,7 +209,7 @@ test('3 · the campfire', async ({ game }) => {
   await game.tap('Next');
   await closer(game, 1.4, 0.2);
   // a little to the left of the middle: from here nobody hides behind the keeper or the fire
-  await pull(game, PULL, 0, 0.2);
+  await pull(game, 45, 0, 0.2);
   await pull(game, 0, 50, 0.2);
   await everything(game, 2);
   await shoot(game, 3);

@@ -41,29 +41,37 @@ seven seconds after the phone had begun to sound. It does not say whose player i
 - [ ] `npm run check` is green
 
 ## Where it stands
-**Built and proven without a phone (30 December 2026, 13:05 UTC). Missing: the next native build of Android, and one look of the finger at it.**
+**Built, attacked and proven without a phone (30 December 2026, 13:25 UTC). Missing: the next native build of Android, and one look of the finger at it.** The task stays taken until then.
 
 **What works**
-- `plugins/repair-sound.ts` writes one line into the Gradle project and stops when `expo-audio` is not 58.0.12: *"expo-audio 58.0.13 is new here: does it still need plugins/repair-sound.ts?"* (seen in a real `expo prebuild`, in a copy of the folder)
+- `plugins/repair-sound.ts` writes one line into the Gradle project and stops when `expo-audio` is not 58.0.12: *"expo-audio 58.0.13 is new here: does it still need plugins/repair-sound.ts?"*
 - `plugins/repair-sound.gradle` takes the archive out of the Maven folder inside of the package, changes 13 places in six classes, writes the folder anew to `android/repaired/expo-audio` (with true check sums) and points every project of the build there. It stops when it does not find exactly these places, when there is not exactly one archive, and when no
   project looks for the library in its own folder any more (for example because somebody builds it from its source)
-- **Proven on the real archive** with Gradle 9.4.1, the version of the app, and 8.14.3: a small project that links the folder exactly as the settings plugin of Expo does (`SettingsManager.kt`, `linkLocalMavenRepository`) gets the repaired copy. A second run writes nothing. `javap` shows only the wanted changes. The verifier of Java accepts all six changed classes: it refuses the same 10 of
-  375 with and without the repair, and none of these is changed (they fail because Android, media3 and React were empty stand-ins; Google's Maven cannot be reached from here). The changed methods were run: a new player gets no session, closing none does nothing, closing a real one still closes it
-- The finger asks the phone once a minute and at its end (`tools/finger/headphones.ts`): how many sessions have our name, how many have begun in the log of Android (one that is closed at once counts, too), and how many sounds of ours can be heard. One session is red. A game that nobody has heard is red as well, because then the zero proves nothing
+- The finger looks into the app before it judges (`opensSessions`: a text that only the old library leaves in the code) and asks the phone once a minute and at its end: how many sessions have our name, how many have begun in the log of Android (one that is closed at once counts, too), and how many sounds of ours can be heard. Red is one session, an app
+  without the repair, a phone that never listed its sessions, and a game that nobody has heard, because then the zero proves nothing
 - `apps/mobile/README.md`: line H13 of the sheet for real phones, and where to look when it is wrong
 
 **Why not closed at once, as this page wanted it first:** Android looks for the owner of the buttons in the moment in which a session is made (`MediaSessionStack.addSession`), and that is us, because we made the last sound. Then it forgets every app that is paused (`cleanUpAudioPlaybackUids`), and when our session is closed the buttons belong to nobody (`removeSession`). So
-the podcast that Papa has paused could not be started again. Read in the source of Android 14 and 15.
+the podcast that Papa has paused could not be started again.
 
-**What else in `expo-audio` uses the session, and why none is safe there**
-- `AudioPlayer.kt` 69 and 261, `AudioPlaylist.kt` 46 and 252: kept when a player is made, closed when it goes. Both accept that there is none. Playing, pausing, volume, speed and loop go to the player itself and never through the session
-- `AudioPlayer.kt` 204, `AudioPlaylist.kt` 200 (`assignBasicMediaSession`): only when a player gives the lock screen back
-- `AudioControlsService.kt` 449 to 653 (`setActiveForLockScreen`): makes a session of its own and closes the one before. That still works, and we never call it; a test looks that nobody in `src` does
-- The music, its volume and its pause when the app goes away: `mixer.pause()` at `background` in `services/phone/audio.ts`, and `OnActivityEntersBackground` in `AudioModule.kt`. Neither knows the session. What is gone is only `requestPlay` from outside, the way in which *play* could start our music in the background
+**Looked at by 2026-12-30-a: the decision is right, and the build takes the repaired copy and nothing else.**
+- *The decision, with the code of Android 15 itself* (`MediaSessionStack` and `MediaSessionRecord` out of the archive for tests, run on a computer; only the sounds were pretended). A podcast is paused, then the game clicks. With a session for each player the buttons belong to the game, with one that is closed at once to nobody, without one to the podcast, also while both sound
+- *The graph of Gradle 9.4.1*, with the `build.gradle` of a fresh `expo prebuild` (without its lines for the Android plugin, which Google's Maven would have to give) and the real list of libraries from `expo-modules-autolinking`: (Kotlin's part of Expo's settings plugin could not be fetched here, so the few lines of `SettingsManager.kt` about these folders were written down in Groovy) every project gets the repaired copy, also one that names the folder of the library once more by itself, and also when the caches knew the original.
+  An archive that was cut off is written anew, and two builds at the same time are both right
+- *Libraries as they could come*, made for this: the method twice, the method with another name, a second place that makes a session, two archives. Each one stops the build with a sentence that names the script
+- *R8 8.9.35 and D8* translate the repaired archive (without media3, React and Expo at hand, so it knew less than in the real build). In the smaller app a player that goes away closes its session through `closeSession`, which asks whether there is one. The text `ExpoAudioBasicMediaSession_` is in the code of the old library and gone in the new one, in both
+- *What `release()` of media3 1.9.1 does to a player that goes on playing* (`MediaSessionImpl.java` 309): it takes its listener off and closes the session. It neither stops nor releases the player, and a second time does nothing. We do not need it any more: without a session nobody but us holds the player
+- *Other doors:* no other library of ours makes a session, listens to `MEDIA_BUTTON` or asks for the focus (looked for in all sources and in the classes of all archives in `node_modules`), and the manifest of media3's sessions is empty. The service of `expo-audio` is not in our manifest (`enableBackgroundPlayback: false`), so not even the lock screen could bring a session back. No sound asks for the focus either, because `mixWithOthers` stands for none; a test holds on to that now. React Native only tells JavaScript about such keys
+  and passes them on. An app with sound and without a session is what every game is: Android shows no card for it, and the volume keys turn the music up and down as before
+- *iPhones* (`node_modules/expo-audio/ios`): only `MediaController.swift` 76 to 97 listens to the buttons, and only for a player that `setActiveForLockScreen` hands over (`AudioPlayer.swift` 174 to 183, `AudioPlaylist.swift` 260 to 269). A player that is made or plays never goes there. And our sounds have the category *ambient* (`AudioModule.swift` 877), which never becomes what is
+  *now playing*
+- **Changed:** the script also counts who else makes a session (two places for the lock screen, a third one stops the build: before, it would have gone through in silence). It writes each file in one move, so no other build ever reads half an archive. The finger says in plain words whether the app is too old or somebody new opens sessions, no longer takes the silence of a
+  busy phone for a zero, stops asking when the phone has ended, and `log.txt` keeps the lines of `MediaSessionStack`. Its tests read what the code of Android 15 has written
 
-**The very next step**
-1. Send a native build. Its log has to say *"expo-audio: no player opens a media session, the buttons of the headphones stay with the music of the family"*
-2. `npm run look -- finger`. The line to look for: *"the phone knows 0 media sessions of ours, and up to N sounds at one time"*. **Until that build is there the finger is red in this one line**, because it plays with the last finished app: that is step 1 of this page, and it says how many there are today. T-265 should know that
-3. Then the first box and, with `npm run check`, the last one. This check was not run as a whole here: types, Biome and the tests of both parts are green
+**What the lead has to look at in the next native build**
+1. In the log of *Build*: *"expo-audio: no player opens a media session, the buttons of the headphones stay with the music of the family"*. If it stops there instead, its sentence says why
+2. In the finished app, a second later and without a phone: `unzip -p app-release.apk 'classes*.dex' | grep -ac ExpoAudioBasicMediaSession_` says 0
+3. `npm run look -- finger`: *"the phone knows 0 media sessions of ours, and up to N sounds at one time"*. With an older app this one line is red and says *"This app was built without plugins/repair-sound.gradle"*. In `log.txt` of its pictures stands no `NullPointerException` or `VerifyError` with `expo.modules.audio`
+4. Then the first box, and with a green `npm run check` the last one. Only a real phone with real headphones shows the rest (H13)
 
-**For the second pair of eyes:** the code that nobody has run on a phone is `ear()` in `headphones.ts` (tried with a pretended `adb`) and the repaired archive under R8, which makes the app smaller. If a sound were missing there, the log would say `NullPointerException` or `VerifyError` with `expo.modules.audio`.
+**Would be good, but lies in files of T-099:** the same text in `tools/native-privacy/android.mjs`, so that no release leaves without the repair even if nobody lets the finger play. It has the code of the app in its hands already.

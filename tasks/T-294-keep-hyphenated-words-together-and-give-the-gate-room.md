@@ -25,8 +25,8 @@ Three small things in the kit, seen from outside while T-104 was built. Nothing 
 3. **The title and the way back** (`ScreenHeader.tsx`) with letters of 2.0 on 320 points: the tail of the ribbon nearly touches the round button (`.shots/everybody/letters-es.legal-grownUps.png`).
 
 ## Done when
-- [ ] *grown-up* and *grown-ups* stand on one line on 320 points in both languages, and no text is cut
-- [ ] The gate shows at least two lines of its reason on the smallest phone with letters of 1.3
+- [x] *grown-up* and *grown-ups* stand on one line on 320 points in both languages, and no text is cut
+- [x] The gate shows at least two lines of its reason on the smallest phone with letters of 1.3
 - [ ] `npm run check` is green, and the pictures were looked at
 
 ## Where it stands
@@ -42,3 +42,9 @@ Just started.
 
 **Seen from outside (2026-12-30-a, 13:16 UTC): two things of the hyphens in the bubble of a story, both repaired.** On GitHub *with the 3D picture: the guardian waits in the Mist* (`e2e/story.spec.ts:380`) was red with *"T-shirts for the Mist. Very efficient."* (1) React complained about a missing key: what stands side by side in a `<Words>` needs none, but `inWords` made a list of it, and
 `Children.toArray` remembers that there was no key. Now `keyed` in `hyphens.ts` gives them, with a test that really renders (`test/ui/hyphens.test.ts`). (2) `unwritten` in `story.spec.ts` looked for the only element in the bubble, and "T-shirts" is one now, too: it takes the last one. Please look whether another test counts elements inside of a text.
+- **Tests (13:19 UTC):** green on GitHub: everybody (*large letters*, *letters a step larger*, *it says no*), settings (the texts, eight pictures, twice as large), shell (*after five minutes*), dialog (*finds the way out*), place-globe (largest letters). The whole `npm run check` was not run by whoever built this, so its box is open. In the tests of the app only `gestures.test.ts` was red:
+  `stage/flat/FlatGlobe.tsx` of T-037 is missing in its list.
+
+**Seen from outside** (the lead, 13:32 UTC), two things about your files:
+- **The sign U+2060 is invisible on a real Android phone.** `phone -g "without 3D: screen-hyphens"` (look `phone-mya5zb0b`, a new scene in `src/debug/parade.ts`): *Privacy notice for / grown-ups* stands in two lines, "grown-ups" is whole, with no box and no gap behind the hyphen. The gate (`question-grown-up`) is right there, too. The same on an iPhone waits for a free Mac.
+- The same picture showed the dots of a list in the middle of their paragraph instead of beside its first line. `FLAT` in `Words.tsx` said `textAlignVertical: 'center'`, which only Android knows: words in a box that is taller than they are stood somewhere else than on an iPhone and in the browser. It is gone, and a test in `words.test.ts` keeps it out. All screens of the real app are being photographed again.

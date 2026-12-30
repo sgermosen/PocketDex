@@ -5,16 +5,18 @@
 import type { ComponentRef, Ref } from 'react';
 import { useCallback, useLayoutEffect, useRef } from 'react';
 import type { Text } from 'react-native';
+import { CLOSING, OPENING } from './hyphens.ts';
 import { SMALLER } from './torn.ts';
 
 type Node = ComponentRef<typeof Text>;
 
-/** A word that has letters in two lines. */
+const WORD = new RegExp(`${OPENING}[\\p{L}\\p{N}]{2,}${CLOSING}`, 'gu');
+/** A word that has letters in two lines, or has lost the sign behind it to the next one. */
 function tearsIn(node: HTMLElement): boolean {
   const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
   const part = document.createRange();
   for (let one = walker.nextNode(); one; one = walker.nextNode())
-    for (const word of (one.textContent ?? '').matchAll(/[\p{L}\p{N}]{2,}/gu)) {
+    for (const word of (one.textContent ?? '').matchAll(WORD)) {
       part.setStart(one, word.index);
       part.setEnd(one, word.index + word[0].length);
       const boxes = [...part.getClientRects()].filter((box) => box.width > 0);

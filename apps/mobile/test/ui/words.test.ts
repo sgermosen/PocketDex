@@ -26,9 +26,19 @@ describe('numbers in the HUD', () => {
   });
 });
 
-describe('large letters', () => {
-  const source = resolve(import.meta.dirname, '../../src');
+const source = resolve(import.meta.dirname, '../../src');
 
+describe('words in a box that is taller than they are', () => {
+  it('stand at its top on every phone, as they do in the browser', () => {
+    // only Android knows this style: neither a picture of the browser nor an iPhone would show what it moves
+    const moved = globSync('**/*.{ts,tsx}', { cwd: source }).filter((file) =>
+      readFileSync(join(source, file), 'utf8').includes('textAlignVertical:'),
+    );
+    expect(moved).toEqual([]);
+  });
+});
+
+describe('large letters', () => {
   it('are ours on Android as long as React Native forgets there that the height of a line has the same limit as its letters', () => {
     const android = join(
       dirname(createRequire(import.meta.url).resolve('react-native/package.json')),

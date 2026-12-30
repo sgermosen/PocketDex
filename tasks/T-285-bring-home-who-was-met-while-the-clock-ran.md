@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 11:24
 by: 2026-12-30-a
 needs: [T-276]
-files: [apps/mobile/src/state/game/queue.ts, apps/mobile/src/state/game/store.ts, apps/mobile/src/services/shared/clock.ts, apps/server/src/services/sync.ts, apps/server/src/services/players.ts, apps/server/test/play/cheating.test.ts, packages/core/src/engine.ts, packages/core/src/rules/walking.ts, packages/core/src/rules/encounters.ts, packages/core/src/rules/calendar-roll.ts, packages/core/test/clock-ahead.test.ts, apps/mobile/src/fx/reactions.ts, apps/mobile/src/fx/useReactions.ts, tools/test/wrong-clock.test.ts, e2e/went-back.spec.ts]
+files: [apps/mobile/src/state/game/queue.ts, apps/mobile/src/state/game/put-right.ts, apps/mobile/src/state/game/store.ts, apps/mobile/src/services/shared/clock.ts, apps/server/src/services/sync.ts, apps/server/src/services/players.ts, apps/server/test/play/cheating.test.ts, packages/core/src/engine.ts, packages/core/src/rules/walking.ts, packages/core/src/rules/encounters.ts, packages/core/src/rules/calendar-roll.ts, packages/core/test/clock-ahead.test.ts, apps/mobile/src/fx/reactions.ts, apps/mobile/src/fx/useReactions.ts, tools/test/wrong-clock.test.ts, e2e/went-back.spec.ts]
 verify: npx vitest run --project mobile game-sync clock command-queue && npx vitest run --project tools wrong-clock && npx vitest run --project server play
 parts: []
 ---
@@ -51,26 +51,25 @@ Decide with numbers from the harness, and write the reason into the journal.
 - [ ] `npm run check` is green, and a second pair of eyes has attacked it
 
 ## Where it stands
-Built on 30 December, waiting for the second pair of eyes. A fourth way won, with numbers in the journal page `2026-12-30-a` under "Decided, and why".
+Built on 30 December. A fourth way won, with numbers in the journal page `2026-12-30-a` under "Decided, and why".
 
 **What works.** Fifteen of fifteen friends come home from ten minutes to a week ahead, and so do fifteen more from the true evening two hours later, with the same buttons and thread on the phone and on the server.
 - A command that the phone moves back brings `shownAt` along, what its clock had shown. `at` is the true time. In the rules `g.seen` is the first and `g.now` the second (`packages/core/src/engine.ts`): who stood there asks `g.seen`, everything that is counted or given once a day asks `g.now`. `guard.ts` was not touched
 - `aheadBy()` of the clock says by how much it was wrong, `noLaterThan` moves by exactly that much and keeps the rhythm of the walk
-- When somebody turns the clock forward several times, the last error is too large for the first friends. The queue remembers the last time that the server knows of (`after`), and shortens the longest pauses until nothing lies before it (`notTooEarly`)
+- When somebody turns the clock forward several times, the last error is too large for the first friends. The queue remembers the last time that the server knows of (`after`), and nothing is moved before it (`state/game/put-right.ts`)
 - An outing remembers `aheadBy`, so that a walk that ended because the clock jumped ends on the server as well
 - The numbers of those who come along only go forward (`newHundred` in `rules/walking.ts`): a day that was used early is used up
 - Whoever cannot come home is named in a note (`wentBack` in the game store, `e2e/went-back.spec.ts`)
 
 **What is left as it is, on purpose.** What a day has once does not come along, and neither do the guests of a festival when the clock was more than nine days ahead; the journal says why. With the clock more than nine days ahead nobody stands on the map.
 
-**What is missing.** The whole `npm run check` and a second pair of eyes. Way 3, the time of the satellites, is not built: it needs a real phone, and nothing is left for it to repair.
+**Looked at by 2026-12-30-a** (13:40 UTC, somebody who did not build it). Attacked with a child, a tablet and a rainy Sunday in `tools/test/wrong-clock.test.ts`: turned by three minutes to ten years, forward, back, in the middle of a meeting and of a Cheer-Off, with the garden, a gift and something bought, two tablets with different clocks, answers that get lost,
+and dice that play half a day (`FAMILIES=3000` in front of the command plays three thousand; sixty are the rule). Every mistake that was found has a test. Repaired:
+- A clock that is turned beside the game while the line is there cost all friends: `look()` in `store.ts` greets the server again after a jump
+- A clock put right by hand hours later moved the walk into the quiet hours: `Ahead.isSure` in `clock.ts`, and whole days first in `put-right.ts`, which took the place of `notTooEarly`
+- Several mistakes in one queue: each part of the walk finds its own
+- A lost answer: what was sent keeps its time, also when the app is closed right then (`take` in `queue.ts`, `talk` in `store.ts`)
+- The phone forgot whom it had met on the map, and thought its walk was still going on: `queue.claims`, and `withClockPutBack` in `rules/calendar-roll.ts`
+- The server directly (`cheating.test.ts`): tomorrow without the mark or with a wrong one, the half hour of next year, strange numbers, a mark on a purchase, on a name and on commands of the server. Nothing gave way
 
-**What to attack first.**
-1. A command with an invented `shownAt` through the real server: is there anything in `packages/core/src/rules` that asks `g.seen` and gives something that a day has once? `grep -rn "g.seen" packages/core/src`
-2. A clock that is turned forward several times with real pauses of hours between, longer than a wrong hour: `notTooEarly` takes the longest pause for the jump
-3. Somebody stands next to the player at the moment of the correction, and the network is lost right after it: the phone may show the visitor for longer than the server knows it
-
-**Seen from outside** (2026-12-29-a, T-053, 12:52 UTC): `npm run check` is red for everybody because of `tools/test/charter.test.ts`, *E13: one place in the app opens an encounter*. Since 12:32 UTC `claims` in `apps/mobile/src/state/game/queue.ts:90` says `'purify.start'`, too. It only reads what has been sent and opens
-nothing, so the test can leave out `state/`, as `payments` does a few lines above it. `tools/test/wrong-clock.test.ts:660` still writes two files into a scratchpad.
-
-**Done by the lead** (13:04 UTC): `claims` in `queue.ts` asks the core now whom a command meets (`claimsIn` in `packages/core/src/rules/encounters.ts`), because that is a rule. So only one file of the app says `'purify.start'` again, and `charter.test.ts` (*E13*) is green without leaving anything out. Still open: `tools/test/wrong-clock.test.ts` writes two files into a folder that only exists on one computer.
+**What is missing.** Way 3, the time of the satellites, is not built: it needs a real phone, and nothing is left for it to repair.

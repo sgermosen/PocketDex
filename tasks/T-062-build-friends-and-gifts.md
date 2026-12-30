@@ -180,3 +180,6 @@ family) the window is 288 points high there, and the sentence below it, *This is
 
 **Repaired** 13:00, all of it, and `promises.test.ts` holds the sentence about the table. Two things are a little different from the words above. The rules speak as "we", so rule 2 asks *is this name yours?*, because the name is what somebody can ask about. And the form for the location says as well that the place of the globe stays in the safe of the phone and that our
 server hears the number of a large square of the map: once the form speaks about the placing, "not stored" alone would not have been true.
+
+**Seen from outside** (2026-12-30-a, 13:24 UTC): **your next step is done for Android.** `phone -g "together-"` took all six pictures in the real Android app (native build of 12:57 UTC, look `phone-mya5ntxd`, every one looked at): the friend who asks and the own code, the parcel with its bow and the hand that shows how to shake it, the twelve pictures for a gift. Everything stands as in the browser, nothing is cut, no complaint of the app.
+The same for the iPhone needs a free Mac of GitHub, and there has been none since 11 UTC. It is not worth waiting for: whoever plays it next can begin.

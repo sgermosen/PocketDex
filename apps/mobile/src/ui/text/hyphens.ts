@@ -9,12 +9,15 @@ import { cloneElement, isValidElement } from 'react';
 
 export const JOINER = '\u2060';
 
-const HYPHENATED = /[\p{L}\p{M}\p{N}’']+(?:-[\p{L}\p{M}\p{N}’']+)+/gu;
+/** Signs that belong to the word before them: a "?" alone in a line is a riddle. A full stop only where no address goes on behind it. */
+export const CLOSING = '(?:[?!…,;:)»”]|\\.(?![\\p{L}\\p{N}]))*';
+export const OPENING = '[¿¡(«“]*';
+const HYPHENATED = new RegExp(`${OPENING}[\\p{L}\\p{M}\\p{N}’']+(?:-[\\p{L}\\p{M}\\p{N}’']+)+${CLOSING}`, 'gu');
 /** Addresses are long, and may end a line where they like. */
 const BEFORE = /[/@.]$/;
 const AFTER = /^(?:[/@]|\.[\p{L}\p{N}])/u;
 
-/** The text in pieces: every second one, from the second on, is a word with a hyphen. A single piece = there is none. */
+/** The text in pieces: every second one, from the second on, is a word with a hyphen and the signs around it. A single piece = there is none. */
 export function pieces(text: string): string[] {
   const found: string[] = [];
   let from = 0;
@@ -44,4 +47,14 @@ export function inWords(children: ReactNode, change: (text: string) => ReactNode
   const inside = element.props.children;
   const next = inWords(inside, change);
   return next === inside ? children : cloneElement(element, undefined, next);
+}
+
+/** All words of it, one after the other. null = there is more in it than plain words: a part that is bold, or that leads somewhere. */
+export function plainText(children: ReactNode): string | null {
+  if (children === null || children === undefined || typeof children === 'boolean') return '';
+  if (Array.isArray(children)) {
+    const all = children.map(plainText);
+    return all.includes(null) ? null : all.join('');
+  }
+  return typeof children === 'object' ? null : String(children);
 }

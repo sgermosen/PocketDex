@@ -6,7 +6,7 @@ import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { useGame } from '../../state/index.ts';
 import { colours, Drawn, keeperDrawing, Portrait, SHADOW } from '../../ui/index.ts';
-import { SIZE } from './flat.ts';
+import { BUDDY_AT, SIZE } from './flat.ts';
 import type { Kind, OnHop, Place } from './place.ts';
 import { keeperOf, useHop } from './place.ts';
 
@@ -66,8 +66,7 @@ export function Keeper({ place, kind, onHop }: { place: Place; kind: Kind; onHop
     </Animated.View>
   );
 }
-/** Middle of the friend, seen from the middle of the keeper. */
-const BUDDY_AT = { x: -34, y: 25 } as const;
+/** On the map. */
 export const buddyAt = (keeper: Vec2, scale: number): Vec2 => ({
   x: keeper.x + BUDDY_AT.x / scale,
   y: keeper.y - BUDDY_AT.y / scale,

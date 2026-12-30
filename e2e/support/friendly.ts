@@ -140,6 +140,7 @@ export const complaints = (page: Page, thumbs = { child: 44, grownUp: 44 }): Pro
 
 /**
  * Words that are broken in the middle because they are longer than their line, and words such as "grown-up" that end a line behind their hyphen.
+ * A sign belongs to its word: "caminamos" and a "?" alone in the next line is torn, too.
  * An address and a number with its unit may break.
  * And words that end at the edge of the screen or in three dots where `complaints` does not look: a screen reader hears them from somebody else.
  */
@@ -168,7 +169,9 @@ export const torn = (layer: Locator): Promise<string[]> =>
         if (part.getClientRects().length === 1 && part.getBoundingClientRect().width > box.width + 0.01)
           found.add(`a text is cut: "${text.trim().slice(0, 50)}"`);
       }
-      for (const word of text.matchAll(/[\p{L}\p{M}\p{N}’']+(?:-[\p{L}\p{M}\p{N}’']+)*/gu)) {
+      for (const word of text.matchAll(
+        /[¿¡(«“]*[\p{L}\p{M}\p{N}’']+(?:-[\p{L}\p{M}\p{N}’']+)*(?:[?!…,;:)»”]|\.(?![\p{L}\p{N}]))*/gu,
+      )) {
         if (word[0].length < 2) continue;
         // part of an address
         const end = word.index + word[0].length;

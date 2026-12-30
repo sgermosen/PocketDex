@@ -11,9 +11,9 @@ import { joined, together } from '../../src/ui/text/together.native.ts';
 const kept = (text: string): string[] => pieces(text).filter((_, i) => i % 2);
 
 describe('a word with a hyphen', () => {
-  it('is found with all its parts, and nothing gets lost around it', () => {
+  it('is found with all its parts and the signs around it, and nothing gets lost around it', () => {
     const text = '(Grown-ups) carry Whisper-weight, a merry-go-round and 2026-12-30.';
-    expect(kept(text)).toEqual(['Grown-ups', 'Whisper-weight', 'merry-go-round', '2026-12-30']);
+    expect(kept(text)).toEqual(['(Grown-ups)', 'Whisper-weight,', 'merry-go-round', '2026-12-30.']);
     expect(pieces(text).join('')).toBe(text);
   });
 
@@ -22,7 +22,7 @@ describe('a word with a hyphen', () => {
       expect(pieces(text), text).toEqual([text]);
     for (const text of ['help@night-lamp.test', 'www.night-lamp.test/one', 'night-lamp.test', 'night-lamp@home.test'])
       expect(pieces(text), text).toEqual([text]);
-    expect(kept('Ask a grown-up.')).toEqual(['grown-up']);
+    expect(kept('Ask a grown-up.')).toEqual(['grown-up.']);
   });
 });
 

@@ -198,3 +198,6 @@ Decisions, with their reason:
 - `tools/finger` (T-265, begun at 05:16 UTC) reads every word on the emulator. It is not used here: it belongs to the other account, is being built, and the iPhone would need a second way anyway.
 
 **Seen from outside** (2026-12-30-a, 12:24 UTC): two lines for your sheets. H9 in `apps/mobile/README.md` (reading aloud): *Once more in flight mode: it still speaks* (the phone chooses the voice, and some need a network). Checklist 9.1: *not within 5 m of water, also of a fountain, a pool and a pond that is dry today* (T-296 adds steep edges there).
+
+**Seen from outside** (2026-12-30-a, 13:26 UTC), a wish for `tools/native-privacy/android.mjs`, which has the code of the finished app in its hands already: refuse an app in which the text `ExpoAudioBasicMediaSession_` stands (`forbiddenCode` looks for names of classes, this one is a text in the code). Only the old `expo-audio` leaves it there, and with it every click of ours takes the buttons of the
+headphones away from the podcast of the family (T-275). `opensSessions` in `tools/finger/headphones.ts` looks for it in the same way. Then no release leaves without the repair, also when nobody lets the finger play.

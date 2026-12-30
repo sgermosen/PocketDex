@@ -5,13 +5,13 @@
  * What is played: play.ts. The pictures: .shots/finger
  */
 import { spawn } from 'node:child_process';
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { dumped, fate, obituary, pack, revive, switchedOn, troubles } from '../parade.mjs';
 import { hand } from './hand.ts';
-import { ear, verdict } from './headphones.ts';
+import { ear, opensSessions, verdict } from './headphones.ts';
 import { legs } from './legs.ts';
 import { phone } from './phone.ts';
 import { play } from './play.ts';
@@ -43,9 +43,10 @@ async function day(apk: string, shots: string): Promise<boolean> {
   const listens = spawn('adb', ['logcat', '-v', 'threadtime', '-T', '1'], { stdio: ['ignore', 'pipe', 'inherit'] });
   createInterface({ input: listens.stdout }).on('line', (line) => log.push(line));
   const player = new Player(there, shots, await hand(), await legs());
+  const unrepaired = opensSessions(readFileSync(apk));
   const listener = ear(there.app);
-  const well = await play(player);
-  const headphones = verdict(await listener.end(log));
+  const well = await play(player).finally(listener.stop);
+  const headphones = verdict(await listener.end(log), unrepaired);
   player.hand.end();
   player.legs.end();
   listens.kill();
@@ -58,7 +59,9 @@ async function day(apk: string, shots: string): Promise<boolean> {
   const complaints = troubles(log.join('\n'));
   if (complaints.length)
     console.log(`\nWhat the app and the engine complained about:\n${complaints.slice(0, 40).join('\n')}`);
-  const own = log.filter((line) => /ReactNative|AndroidRuntime| E /.test(line) || ends.includes(line));
+  const own = log.filter(
+    (line) => /ReactNative|AndroidRuntime|MediaSessionStack| E /.test(line) || ends.includes(line),
+  );
   writeFileSync(join(shots, 'log.txt'), `${own.map((line) => line.slice(0, 300)).join('\n')}\n`.slice(-1_500_000));
   return well && player.mute.size === 0 && old === 0 && headphones.well;
 }

@@ -6,6 +6,7 @@ import { colours, vinyl } from '../theme/colours.ts';
 import { useInk, useTheme } from '../theme/theme.tsx';
 import type { TypeName } from '../theme/type.ts';
 import { TYPE } from '../theme/type.ts';
+import { plainText } from './hyphens.ts';
 // a phone has other files for these four, so the imports have no ending
 import { useLetters } from './letters';
 import { useShrink } from './shrink';
@@ -60,7 +61,9 @@ export const Words = memo(function Words({
   // whoever copies a code wants nothing in it that cannot be seen
   const joined = several && !rest.selectable ? together(children) : children;
   const hyphens = joined !== children;
-  const whole = useWhole(children, most, asked, several, hyphens);
+  const said = plainText(children);
+  // several pieces are a new list with every picture, and a new text begins with large letters again
+  const whole = useWhole(said ?? children, most, asked, several, hyphens);
   const by = ours ? Math.min(asked, whole.most) : 1;
   const least = (rest.minimumFontScale ?? LEAST) / Math.max(1, asked);
   // grown-up places read like a letter, not like a toy
@@ -84,7 +87,7 @@ export const Words = memo(function Words({
           ? { numberOfLines: 1, adjustsFontSizeToFit: true }
           : { numberOfLines: Math.ceil(lines * Math.max(1, asked)) })}
       // the sign that keeps a word together is for the eyes, and not every voice knows it
-      {...(hyphens && typeof children === 'string' && Platform.OS !== 'web' ? { accessibilityLabel: children } : {})}
+      {...(hyphens && said && Platform.OS !== 'web' ? { accessibilityLabel: said } : {})}
       {...rest}
       allowFontScaling={!ours}
       maxFontSizeMultiplier={whole.most}
@@ -104,8 +107,11 @@ export const Words = memo(function Words({
   );
 });
 
-/** Android adds empty space above and below letters; without it text sits in the middle of buttons on both systems. */
-const FLAT: TextStyle = Platform.OS === 'android' ? { includeFontPadding: false, textAlignVertical: 'center' } : {};
+/**
+ * Android adds empty space above and below letters; without it text sits in the middle of buttons on both systems. Never `textAlignVertical`:
+ * only Android knows it, and in a box that is taller than its words they would stand somewhere else than on an iPhone and in the browser.
+ */
+const FLAT: TextStyle = Platform.OS === 'android' ? { includeFontPadding: false } : {};
 /** Android cuts a shadow at the edge of its text, and a glow becomes a box. */
 const GLOWS: TextStyle = Platform.OS === 'android' ? { overflow: 'visible' } : {};
 const GROWN_UP: TextStyle = { fontSize: 16, lineHeight: 23 };

@@ -185,6 +185,8 @@ export const PARADE: Record<string, Step> = {
   // mostly letters
   'screen-settings': screen('settings'),
   'screen-legal': screen('legal', { text: 'privacy-for-children' }),
+  // full of words with a hyphen, which a phone keeps together with a sign that nobody may see (ui/text/hyphens.ts)
+  'screen-hyphens': screen('legal', { text: 'privacy-notice' }),
   'screen-credits': screen('credits'),
   'screen-gallery': screen('gallery'),
   /** Without a server the map stays empty and says so. */
