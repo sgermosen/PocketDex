@@ -12,7 +12,7 @@ import { useArrived } from '../nav/index.ts';
 import { services } from '../services/index.ts';
 import { useStageApi, useStageMissing } from '../stage/index.ts';
 import { useGame } from '../state/index.ts';
-import { Button, READING_WIDTH, SPACE, Speaker, TOUCH, useCrowded, useSize, useText, useTheme } from '../ui/index.ts';
+import { Button, READING_WIDTH, SPACE, Speaker, TOUCH, useSize, useText, useTheme } from '../ui/index.ts';
 import { useClock } from './clock.ts';
 import type { Model, Timed } from './models/model.ts';
 import { FRAME } from './numbers.ts';
@@ -137,7 +137,7 @@ function Head<State extends Timed, Input>({
 }: { round: Round<State, Input>; room: Room } & Pick<PlayProps<State, Input>, 'say'>) {
   const t = useText();
   const { leftHanded } = useTheme();
-  const crowded = useCrowded();
+  const { below } = room.head;
   const words = useStore(round.store, ({ game }) => say(game, round.big));
   const enough = useStore(round.store, (now) => now.enough);
   const stop = enough ? (
@@ -157,10 +157,10 @@ function Head<State extends Timed, Input>({
       <Speaker
         text={t(words)}
         size={Math.round(WICK * clamp(room.scale, 0.8, 1.3))}
-        // large words need all of the width and hide much of the picture: then it finds a place beside his face, from the beginning
-        title={crowded ? <View style={styles.beside}>{stop}</View> : null}
+        // the place of the button is there from the beginning, so nothing moves when it comes
+        title={below ? <View style={styles.beside}>{stop}</View> : null}
       />
-      {crowded ? null : stop}
+      {below ? null : stop}
     </View>
   );
 }
@@ -171,8 +171,7 @@ function useRoomOfGame() {
   const { ref } = view;
   const arrived = useArrived();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
-  const crowded = useCrowded();
+  const { width, height, fontScale } = useWindowDimensions();
   const [size, setSize] = useState<Pick<Box, 'origin' | 'width' | 'height'> | null>(null);
   const measure = useCallback((): void => {
     ref.current?.measureInWindow((x, y, width, height) => {
@@ -191,8 +190,8 @@ function useRoomOfGame() {
   const { top, bottom } = insets;
   // the same room as long as nothing has changed: the toys hang on it
   const room = useMemo(
-    () => size && roomOf({ ...size, window: { width, height, above: top, below: bottom }, crowded }),
-    [size, top, bottom, width, height, crowded],
+    () => size && roomOf({ ...size, window: { width, height, above: top, below: bottom }, letters: fontScale }),
+    [size, top, bottom, width, height, fontScale],
   );
   return { room, view };
 }

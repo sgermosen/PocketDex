@@ -187,7 +187,8 @@ describe('the lines of a poster', () => {
     );
   });
   it('do not leave a short word alone at the end', () => {
-    expect(tied('Yes, over the costume. Yes, with a hat.')).toBe('Yes, over the costume. Yes, with a\u00a0hat.');
+    expect(tied('Yes, over the costume. Yes, with a hat.')).toBe('Yes, over the costume. Yes, with\u00a0a\u00a0hat.');
+    expect(tied('But Put a Coat On')).toBe('But Put a\u00a0Coat\u00a0On');
     expect(tied('¿Cuál es la más azul?')).toBe('¿Cuál es la más\u00a0azul?');
     expect(tied('Big Shoes'), 'two words are free').toBe('Big Shoes');
   });

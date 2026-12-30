@@ -75,9 +75,9 @@ describe.each([...ROOMS, ...LARGE_LETTERS])('the arrows that dance on %s', (name
     expect(right!.x - x).toBeGreaterThan(60);
     expect(x - left!.x).toBeGreaterThan(60);
     // a whole screen without a meeting around it is only in the gallery
-    if (name.endsWith('in a meeting')) expect(up!.y - dancer / 2).toBeGreaterThanOrEqual(room.head);
+    if (name.endsWith('in a meeting')) expect(up!.y - dancer / 2).toBeGreaterThanOrEqual(room.head.bottom);
     // the smallest phones have no room for large words and a whole arrow: more than half of it can be seen
-    else if (name.endsWith('in large letters')) expect(up!.y).toBeGreaterThan(room.top + LARGE_WORDS);
+    else if (name.includes('in letters of')) expect(up!.y).toBeGreaterThan(room.top + LARGE_WORDS);
     else expect(up!.y - dancer / 2).toBeGreaterThanOrEqual(room.top + WORDS);
     expect(left!.x - dancer / 2).toBeGreaterThanOrEqual(0);
     expect(right!.x + dancer / 2).toBeLessThanOrEqual(room.width);

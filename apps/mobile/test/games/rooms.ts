@@ -17,10 +17,10 @@ const AIR = 16;
 type Rooms = ReadonlyArray<[name: string, room: Room]>;
 type Screen = (typeof SCREENS)[keyof typeof SCREENS];
 
-function inMeeting({ width, height, above, below }: Screen, crowded = false): Room {
+function inMeeting({ width, height, above, below }: Screen, letters = 1): Room {
   const y = above + ROW;
   const window = { width, height, above, below };
-  return roomOf({ origin: { x: 0, y }, width, height: height - y - below - AIR, window, crowded });
+  return roomOf({ origin: { x: 0, y }, width, height: height - y - below - AIR, window, letters });
 }
 
 export const ROOMS: Rooms = Object.entries(SCREENS).flatMap(([name, screen]): Array<[string, Room]> => {
@@ -31,7 +31,9 @@ export const ROOMS: Rooms = Object.entries(SCREENS).flatMap(([name, screen]): Ar
   ];
 });
 
-/** What Wick says needs more room there. */
+/** What Wick says needs more room there. 1.3 is the largest that many phones know, 2 the largest of all. */
 export const LARGE_LETTERS: Rooms = Object.entries(SCREENS)
   .filter(([, { width }]) => width < 480)
-  .map(([name, screen]) => [`${name}, in large letters`, inMeeting(screen, true)]);
+  .flatMap(([name, screen]) =>
+    [1.3, 2].map((letters): [string, Room] => [`${name}, in letters of ${letters}`, inMeeting(screen, letters)]),
+  );

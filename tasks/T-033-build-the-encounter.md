@@ -85,7 +85,7 @@ should talk while they do it. Nothing depends on luck, and nothing can be lost.
 - [x] `e2e/support/meet.ts` has `drawRibbon(game, seal)` (mouse along `SEAL_PATHS`) and `drawDuet(game, seal)` (two fingers with `Input.dispatchTouchEvent`, as `game.hold` in `e2e/support/game.ts` does it). T-030 and T-038 use them
 - [x] Pictures of every beat, `little` and `explorer`, also `small` and `tablet`, in both languages; meet, colours and card with `stage: true`; looked at
 - [x] The encounter asks people to stand still like the globe does (`calm` of the world store): then the mark (G24) goes from row 9.2 of `docs/legal/RELEASE_CHECKLIST.md`, and G24 in `docs/COMPLIANCE.md` is done
-- [ ] `npm run check` is green
+- [x] `npm run check` is green
 
 ## Seen from outside
 - **The door into the real room is in** (T-098, 07:20 UTC): `Meeting.tsx` has `camera = useRealRoom(...)`, `TopRow` the button in the empty corner (inside it closes the camera), and `useLater` answers `{ asking, away }`: "back" closes the camera first, `away()` is for buttons that mean the whole screen. Beats wait while questions are open and until
@@ -125,20 +125,18 @@ colours and the card.
 
 The meeting waits while somebody walks on (`StandStill.tsx`), G24 is written into the documents (04:00 UTC).
 
-**Missing:** `npm run check` at the end.
+**Missing:** nothing of this task. `npm run check` is green (30 December, 10:23 UTC, every part by itself: types, lint, 6336 tests in 349 files, recipes, content, backlog).
 
 A second touch of the same finger decides nothing (`FirstMoments` in `Meeting.tsx`, `Treats.tsx`, `FriendCard.tsx` and `meet/RibbonBoard.tsx`); the tests touch twice at those places (`twice` in `e2e/encounter.spec.ts`). Played without
 the first moments, the same touches used up the guess with a wrong face, took "Draw together" back, and closed the card at once.
 
-**Known fault next door (T-034):** when the window gets smaller in the middle of the lullaby (a phone that is folded), the cradle has a negative size for one frame, and the browser complains `<svg> attribute width: A negative value is not
-valid. ("-74")`. `games/room.ts:42` takes the lower edge from the new window while height and origin are still those of the old box, so in `games/nursery.ts:39` there is less than no room. The test asks "Shall it wait here for you?" on the
-small phone at the charms, where no game runs, and over the game only on the usual one.
+**Every test of `e2e/encounter.spec.ts` was played once more on 30 December**, each one for the last time after the last change of what it touches: the 3D picture (Mist, need, card) between 08:07 and 08:25 UTC, ribbon and colours in 3D at 09:46,
+everything without it between 09:47 and 10:30. The meeting as five people (large letters, calm, left hand with big buttons, only by ear, without colours, a hurried finger, a phone that is folded in the middle of it): 08:12 to 08:30.
 
-**Next step:** all tests of `e2e/encounter.spec.ts` are being played once more (07:15 UTC), because T-098 has built its door into `Meeting.tsx`, `TopRow.tsx` and `use-later.ts` since the last whole round (06:18 UTC, all green). Then
-somebody who has not built it plays it (it is an `opus` task).
+**The faces in 3D wait for the factory (T-233).** The engine shows only the first and the last change of face of a clip: Snoozle never shuts its eyes in the Mist, nobody blinks, and 208 of 365 have no face at all for a moment in the middle of their
+trick, which is the best moment of this screen. The finished change with its proof lies in the task of the factory. Nothing has to change here, and the pictures get better by themselves.
 
-**`npm run check`, 05:32 UTC:** nothing of this task is red. Red were unfinished tasks of others: T-117 (`apps/server/src/cli/maps.ts` with its tests, `tools/test/maps-alarm.test.ts`, `packs-alarm.test.ts`), T-071 (`e2e/place-globe.spec.ts`),
-T-053 (`check-privacy`: a function of `features/festival/use-fetching.ts` is called `fetch`), T-041 and T-045 (`Date.now()` in `CreatureScreen.tsx` and `WardrobeScreen.tsx`), T-104 (lint in `flashes.test.ts`), T-233 (lint in `assemble.ts`).
+**Next step:** somebody who has not built it plays it (it is an `opus` task). Nobody has held it in the hand on a real phone yet: how the ribbon follows a finger, how the silence before the colours feels, and whether it runs smoothly there is not known.
 
 **From T-048:** `RibbonStroke` now knows the ribbons of the wardrobe (`look={ribbonLook(style)}`). The board does not hand it on yet: that is [T-175](T-175-tie-the-own-ribbon-around-a-friend.md), after this task, so that nobody writes in your files.
 

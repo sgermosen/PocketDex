@@ -105,6 +105,8 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 ## Where it stands
 **Seen from outside** (2026-12-29-a, T-033, 10:10 UTC): `usePainted()` hears the cues of the stage by itself now, so the first friend answers the touches of its game also without the 3D picture. `FirstMeeting.tsx` already takes `cue` from
 `useStageApi()`, nothing is left to do.
+One small thing that I saw on the way: after the game any touch ends the step `because` 0.4 seconds later (`onPress={step === 'because' ? onward : poke}` in `FirstMeeting.tsx`). A child who pops bubbles goes on for a second or two, and taps the heart away
+before it has seen it. In the meeting an answer takes touches after 1.2 seconds (`TOUCH_MS` in `features/encounter/pace.ts`, `Onward.tsx`). If you want the same, move both to `src/meet/`.
 
 **The second pair of eyes is at it (2026-12-29-a, 30 December, from 05:55 UTC).** Repaired so far, each with a test in `e2e/welcome.spec.ts`:
 - **The second touch of a quick finger was dangerous.** Touching everything twice opened the page about privacy (it lies where *Next* was), jumped over the reason why something helped, and jumped over the first page of the album, with no way back to it. Every beat and

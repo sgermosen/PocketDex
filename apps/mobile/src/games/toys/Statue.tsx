@@ -138,7 +138,7 @@ export function Statue({ round, room, creature }: ToysProps<State, StatueInput>)
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
       <MistVeil amount={veil} style={room.screen} />
       <Eyes
-        at={{ x: middle.x, y: Math.max(middle.y - room.height * 0.02, room.head + eyes * 0.28) }}
+        at={{ x: middle.x, y: Math.max(middle.y - room.height * 0.02, room.head.bottom + eyes * 0.28) }}
         size={eyes}
         mood={mood}
       />

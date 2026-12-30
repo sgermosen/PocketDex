@@ -5,6 +5,7 @@
 import type { MiniGameId, MoodId } from '@game/core';
 import { MINI_GAMES, miniGameFor } from '@game/core';
 import type { Locator } from '@playwright/test';
+import { roomOf } from '../apps/mobile/src/games/room.ts';
 import type { Game, Size } from './support/game.ts';
 import { expect, PATIENCE, SIZES, test } from './support/game.ts';
 import type { Played } from './support/games.ts';
@@ -232,6 +233,46 @@ test('with the largest letters the way out lies beside Wick, and the shy one pee
   // they are half as high as the square that they are drawn in
   expect(eyes.y + eyes.height / 4).toBeGreaterThan(still.y + still.height);
   await game.picture('shy-eyes-in-large-letters');
+});
+
+test('however large the letters are, what Wick says ends where the games expect it', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await holdTime(game);
+  // no other game has longer lines
+  await start(game, 'grumpy');
+  await pass(game, 8);
+  const lowest = async (thing: Locator) => {
+    const { y, height } = (await thing.boundingBox())!;
+    return y + height;
+  };
+  for (const [width, height, letters] of [
+    [320, 568, 1],
+    [320, 568, 1.15],
+    [320, 568, 1.3],
+    [360, 640, 1.3],
+    [360, 640, 1.5],
+    [390, 844, 1.5],
+    [390, 844, 2],
+  ] as const) {
+    await game.page.setViewportSize({ width, height });
+    await game.do((g, times) => g.letters(times), letters);
+    const { head } = roomOf({
+      origin: { x: 0, y: 0 },
+      width,
+      height,
+      window: { width, height, above: 0, below: 0 },
+      letters,
+    });
+    for (const [locale, words] of [
+      ['en', /let go as it shrinks/],
+      ['es', /Se encoge/],
+    ] as const) {
+      await game.do((g, now) => g.stores.device.getState().change({ locale: now }), locale);
+      await pass(game, 0.2);
+      const ends = [await lowest(game.text(words)), await lowest(game.page.getByTestId('game-enough'))];
+      expect(Math.max(...ends), `${width} points, letters of ${letters}, ${locale}`).toBeLessThanOrEqual(head.bottom);
+    }
+  }
 });
 
 test('a child who rocks wildly hears every sentence of Wick to its end', async ({ game }) => {

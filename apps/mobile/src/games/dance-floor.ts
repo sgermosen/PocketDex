@@ -55,7 +55,7 @@ export function danceFloor(
   const far = { x: Math.min(width * 0.35, 190 * scale), y: Math.min(height * 0.165, 190 * scale) };
   const dancer = DANCER * scale;
   // no arrow dances behind what Wick says, nor behind "That is enough". It still goes up, also where that leaves little room
-  const highest = Math.min(head + dancer / 2, middle.y - dancer * 0.4);
+  const highest = Math.min(head.bottom + dancer / 2, middle.y - dancer * 0.4);
   return {
     button,
     thick,
