@@ -195,6 +195,28 @@ describe('when an account is cut off', () => {
   );
 });
 
+describe('a note for the next commit', () => {
+  it(
+    'waits for something new, but a wish for a machine of GitHub does not',
+    () => {
+      const one = account('a');
+      const said = () => git(GITHUB, 'log', '-1', '--format=%B', 'shared').trim();
+      one.put('../said/a.md', 'The rope holds.\n');
+      expect(one.run('save', '--notes', '../said').says).toMatch(/no news/);
+      expect(said()).toBe('first');
+      expect(one.read('../said/a.md'), 'it is still waiting').toBe('The rope holds.\n');
+
+      one.put('../said/a.md', 'Look well-1: well\n');
+      expect(one.run('save', '--notes', '../said', '--trailer', 'Signed-off-by: a').says).toMatch(
+        /is on GitHub, 0 files/,
+      );
+      expect(said()).toBe('Look well-1: well\n\nSigned-off-by: a');
+      expect(one.read('../said/a.md'), 'it was heard').toBeNull();
+    },
+    SLOW,
+  );
+});
+
 describe('when two accounts work at the same time', () => {
   it(
     'only one of them gets a task, also when they ask in the same second',
