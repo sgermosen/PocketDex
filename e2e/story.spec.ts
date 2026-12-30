@@ -100,6 +100,23 @@ test('a small child touches whoever speaks, and does not close the story when so
   }
 });
 
+test('who is still in the Mist looks like it, and keeps its name to itself', async ({ game }) => {
+  const story = game.page.getByTestId('story');
+  await game.open({ age: 'kid' });
+  await game.do((g) => g.nav.push('story', { beats: 'intro', stage: 'ea-12' }));
+  await hear(game, /Now her own name is gone/);
+  await touchTheStory(game);
+  await hear(game, /You I know/);
+  await expect(story.getByText('Somebody in the Mist')).toBeVisible();
+  await expect(story.getByText('Memorabelle')).toHaveCount(0);
+  await game.picture('misted', { also: ['small', 'tablet'] });
+  await game.tap('Skip');
+  await game.at('globe');
+  await game.do((g) => g.nav.push('story', { beats: 'outro', stage: 'ea-12' }));
+  await hear(game, /The man with the goose/);
+  await expect(story.getByText('Memorabelle')).toBeVisible();
+});
+
 test('a stage without a story opens nothing', async ({ game }) => {
   await game.open({ age: 'kid' });
   await game.do((g) => g.nav.push('story', { beats: 'outro', stage: 'ch-05' }));

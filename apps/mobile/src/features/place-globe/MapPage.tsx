@@ -1,5 +1,6 @@
 /** The page with the map: look for the place, choose the size, and put the globe down. Or, when it stands already, what else can be done with it. */
 import type { LatLng } from '@game/core';
+import { BALANCE } from '@game/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { useStore } from 'zustand';
@@ -19,7 +20,7 @@ import { JustPlaced, Standing } from './Standing.tsx';
 import type { Squares } from './squares.ts';
 
 /** Points that everything above and below the map takes. The map gets the rest, and it never moves when the words around it change. */
-const AROUND = { low: 264, high: 400, wayBack: 64 } as const;
+const AROUND = { low: 264, high: 400, wayBack: 64, rules: 68 } as const;
 const [LEAST, MOST] = [240, 700];
 
 export interface MapPageProps extends Place, StandingProps {
@@ -55,6 +56,8 @@ export function MapPage({ squares, stands, moved, onPlace, onLeave, ...start }: 
         : { share: endsAt / radiusM, label: t('placeGlobe.map.own', { name, distance: t.distance(endsAt) }) },
     [endsAt, radiusM, name, t],
   );
+  /** Also when the globe is still small enough for this player: the slider would push the map away otherwise. */
+  const hasRules = allowedM < BALANCE.reach.maxGlobeM && nav.has('safety');
   const put = stands !== 'no';
   const same = globe !== null && isSameGlobe(globe, { center, radiusM });
 
@@ -91,6 +94,7 @@ export function MapPage({ squares, stands, moved, onPlace, onLeave, ...start }: 
       ? t(streets === 'none' ? 'placeGlobe.stands.none' : 'placeGlobe.stands.meadow')
       : t(region === 'ready' ? 'placeGlobe.stands.text' : 'placeGlobe.map.coming')
     : t(same ? 'placeGlobe.map.stands' : 'placeGlobe.map.find');
+  const around = low ? AROUND.low : AROUND.high + (hadOne ? AROUND.wayBack : 0) + (hasRules ? AROUND.rules : 0);
   const wayBack = { label: t('placeGlobe.map.leave'), icon: 'sign-undo', disabled: busy, onPress: onLeave } as const;
 
   return (
@@ -139,10 +143,7 @@ export function MapPage({ squares, stands, moved, onPlace, onLeave, ...start }: 
         )}
         <MapCard
           key={`${ground.lat} ${ground.lng}`}
-          height={Math.min(
-            MOST,
-            Math.max(LEAST, height - (low ? AROUND.low : AROUND.high + (hadOne ? AROUND.wayBack : 0))),
-          )}
+          height={Math.min(MOST, Math.max(LEAST, height - around))}
           note={low && !put ? say : null}
           ground={ground}
           radiusM={radiusM}
@@ -150,11 +151,12 @@ export function MapPage({ squares, stands, moved, onPlace, onLeave, ...start }: 
           old={put || same ? null : globe}
           own={own}
           stands={stands}
+          meadow={put && region === 'missing'}
           onRest={setCenter}
           onRadius={setRadiusM}
         />
         {put ? null : <HowFar radiusM={radiusM} onRadius={setRadiusM} />}
-        {own && nav.has('safety') && !put && (same || !low) ? (
+        {own && hasRules && !put && (same || !low) ? (
           <Button
             label={t('placeGlobe.map.rules', { name })}
             icon="safety"

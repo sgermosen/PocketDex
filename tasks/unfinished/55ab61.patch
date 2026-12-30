@@ -1,8 +1,192 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
 
+diff --git a/apps/server/src/cli/maps.ts b/apps/server/src/cli/maps.ts
+index 0334213470f67d6157c07bcbb1e4e9757ec3478a..57f1ae78375193df81b2ac8be0ea76f366309da6 100644
+--- a/apps/server/src/cli/maps.ts
++++ b/apps/server/src/cli/maps.ts
+@@ -12,12 +12,15 @@ import type { PackStore } from '../atlas/index.ts';
+ import { isEmpty, packFolder, squareMaker } from '../atlas/index.ts';
+ import { readOutline, squaresOf } from '../atlas/outline.ts';
+ import type { Tile } from '../atlas/tile.ts';
++import { boundsOf } from '../atlas/tile.ts';
+ import { PlainError } from '../lib/plain-error.ts';
+ import type { CliCommand } from './command.ts';
+ import { UsageError } from './command.ts';
+ 
+ /** So many in a row, and nobody is there. */
+ const MOST_FAILURES = 10;
++/** A map service that has to start again is back within minutes. Without a rest ten questions into the void take less than a second. */
++const REST_MS = 30_000;
+ /** So many without a single street, and the map service has read another region. */
+ const MOST_EMPTY = 100;
+ 
+@@ -25,23 +28,28 @@ export interface Workshop {
+   make(tile: Tile): Promise<AtlasPack>;
+   store: PackStore;
+   now(): number;
++  /** A while without questions, when two in a row were not answered. */
++  rest(): Promise<unknown>;
+   /** Older squares are made again. Without it every square that is there is kept. */
+   keepMs?: number;
+ }
++/** Every square is in exactly one of them. */
+ export interface Tally {
+   made: number;
+   kept: number;
+-  /** Made as well, but nothing is in them. */
+-  empty: number;
+   failed: number;
++  /** Nothing is in them, whether they are new or were here before. */
++  empty: Tile[];
++  /** Had streets before and have none now. */
++  lost: Tile[];
+ }
+ 
+ export async function makeSquares(
+   tiles: readonly Tile[],
+-  { make, store, now, keepMs = Number.POSITIVE_INFINITY }: Workshop,
++  { make, store, now, rest, keepMs = Number.POSITIVE_INFINITY }: Workshop,
+   say: (text: string) => void,
+ ): Promise<Tally> {
+-  const tally: Tally = { made: 0, kept: 0, empty: 0, failed: 0 };
++  const tally: Tally = { made: 0, kept: 0, failed: 0, empty: [], lost: [] };
+   let failures = 0;
+   let withoutStreets = 0;
+   let knowsStreets = false;
+@@ -51,7 +59,7 @@ export async function makeSquares(
+   const sea: AtlasPack[] = [];
+ 
+   async function saveSea(): Promise<void> {
+-    if (!knowsStreets && known) knowsStreets = !isEmpty(await make(known));
++    if (!knowsStreets && known) knowsStreets = !isEmpty(await make(known).catch(noAnswer));
+     if (!knowsStreets)
+       throw new PlainError(
+         'The map service knows no streets here. Has it read the right extract? Nothing without streets was saved.\nOnly when these are a few small islands far out at sea: start again, every time it begins at another place.',
+@@ -61,15 +69,19 @@ export async function makeSquares(
+ 
+   async function add(tile: Tile): Promise<void> {
+     const old = await store.read(tile.id);
+-    if (old && now() - old.fetchedAt < keepMs) {
+-      tally.kept++;
+-      if (!isEmpty(old)) known = tile;
++    // a date in the future comes from a machine with a wrong clock, and says nothing
++    if (old && Math.abs(now() - old.fetchedAt) < keepMs) {
++      if (isEmpty(old)) tally.empty.push(tile);
++      else {
++        tally.kept++;
++        known = tile;
++      }
+       return;
+     }
++    if (failures > 1) await rest();
+     const pack = await make(tile).catch((error: Error) => void say(`${tile.id} could not be made: ${error.message}`));
+     failures = pack ? 0 : failures + 1;
+-    if (failures === MOST_FAILURES)
+-      throw new PlainError('The map service does not answer. What is made stays: start again as soon as it does.');
++    if (failures === MOST_FAILURES) noAnswer();
+     if (!pack) {
+       tally.failed++;
+       return;
+@@ -81,10 +93,10 @@ export async function makeSquares(
+     } else {
+       withoutStreets++;
+       if (old && !isEmpty(old)) {
+-        tally.failed++;
++        tally.lost.push(tile);
+         say(`${tile.id} had streets before and has none now. The old map stays`);
+       } else {
+-        tally.empty++;
++        tally.empty.push(tile);
+         sea.push(pack);
+       }
+     }
+@@ -99,15 +111,32 @@ export async function makeSquares(
+     told = now();
+     const left = tiles.length - i - 1;
+     const still = howLong((left * (now() - start)) / (i + 1));
+-    say(`${count(tally.made + tally.empty)} made, ${count(left)} left, about ${still} to go`);
++    say(`${count(i + 1)} done, ${count(left)} left, about ${still} to go`);
+   }
+   if (sea.length) await saveSea();
+   return tally;
+ }
+ 
++function noAnswer(): never {
++  throw new PlainError('The map service does not answer. What is made stays: start again as soon as it does.');
++}
++
+ const count = (n: number): string => n.toLocaleString('en');
+-const howLong = (ms: number): string =>
+-  ms < 2 * HOUR ? `${Math.ceil(ms / MINUTE)} minutes` : `${Math.round(ms / HOUR)} hours`;
++const howLong = (ms: number): string => {
++  const minutes = Math.ceil(ms / MINUTE);
++  if (ms >= 2 * HOUR) return `${Math.round(ms / HOUR)} hours`;
++  return minutes === 1 ? '1 minute' : `${minutes} minutes`;
++};
++
++/** Whether there is really nothing, only a person can see. Three are enough to look at, because the squares come in a random order. */
++const onTheMap = (tiles: readonly Tile[]): string =>
++  tiles
++    .slice(0, 3)
++    .map((tile) => {
++      const [south, west, north, east] = boundsOf(tile, 0);
++      return `  https://www.openstreetmap.org/#map=13/${((south + north) / 2).toFixed(3)}/${((west + east) / 2).toFixed(3)}`;
++    })
++    .join('\n');
+ 
+ /**
+  * Not from west to east: the first hundred squares of Ireland are the Atlantic, and nobody would know yet whether the map service has the right
+@@ -145,13 +174,16 @@ export const maps: CliCommand = {
+   name: 'maps',
+   takes: '<outline> <folder> [--edge] [--older <days>]',
+   about: 'Makes all squares of the map of a country for ATLAS_PROVIDER=files. What is there already is kept.',
+-  async run(args, { config, say, complain }) {
++  async run(args, { config, say, complain, wait = (ms) => sleep(ms) }) {
+     const { outline, folder, edge, ...rest } = readArguments(args);
+     const make = squareMaker(
+       { ...config().atlas, pauseMs: 0 },
+       {
+-        // the pauses of the server do not keep a program alive
+-        wait: (ms) => sleep(ms),
++        // the pauses of the server do not keep a program alive, and here somebody watches
++        wait(ms) {
++          say(`The map service is busy. The next question in ${howLong(ms)}`);
++          return wait(ms);
++        },
+         report: (level, message) => level === 'error' && complain(message),
+       },
+     );
+@@ -175,15 +207,23 @@ export const maps: CliCommand = {
+           throw new PlainError(`A map could not be saved: ${error.message}`);
+         }),
+     };
+-    const { made, kept, empty, failed } = await makeSquares(
++    const { made, kept, failed, empty, lost } = await makeSquares(
+       shuffled(tiles),
+-      { make, store, now: Date.now, ...rest },
++      { make, store, now: Date.now, rest: () => wait(REST_MS), ...rest },
+       say,
+     );
+     say(
+-      `${count(made)} made, ${count(kept)} kept, ${count(empty)} without anything in them: right on the open sea only`,
++      `${count(made)} made, ${count(kept)} kept, ${count(empty.length)} without anything in them: right on the open sea only`,
+     );
++    if (empty.length)
++      say(
++        `Is this the sea?\n${onTheMap(empty)}\nWhere there is land in the middle, the map service has not read all of this country. How to go on: docs/DEPLOYMENT.md, section 2.5`,
++      );
++    if (lost.length)
++      complain(
++        `${count(lost.length)} had streets before and have none now. The old maps stay. Is there really nothing any more?\n${onTheMap(lost)}\nHow to go on: docs/DEPLOYMENT.md, section 2.5`,
++      );
+     if (failed) complain(`${count(failed)} could not be made. Start again: it makes only these.`);
+-    return failed ? 1 : 0;
++    return failed || lost.length ? 1 : 0;
+   },
+ };
 diff --git a/e2e/place-globe.spec.ts b/e2e/place-globe.spec.ts
-index d6cc22f851f1d181ff280b7409bda2dc040d741d..708c8a7c179ff334a7d8d89d0ac264839a9035f6 100644
+index d6cc22f851f1d181ff280b7409bda2dc040d741d..29fa5e1b22d5b04bcf620430d2dc66250a689e74 100644
 --- a/e2e/place-globe.spec.ts
 +++ b/e2e/place-globe.spec.ts
 @@ -6,7 +6,8 @@ import type { LatLng } from '@game/core';
@@ -73,6 +257,15 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..708c8a7c179ff334a7d8d89d0ac26483
    await at(game, 'dialog-yes').click();
  
    const sent = listen(game);
+@@ -125,7 +146,7 @@ test('the phone looks once where it is, and only the numbers of large squares le
+   expect(Math.abs(x - 80 * metres)).toBeLessThan(5 * metres);
+   expect(Math.abs(y - 40 * metres)).toBeLessThan(5 * metres);
+   expect(globe.radiusM).toBe(defaultGlobeM);
+-  await expect(game.text('Now your own streets are waiting for you.')).toBeVisible();
++  await expect(game.text('Now your own streets are waiting.')).toBeVisible();
+   await game.picture('stands', { also: ['small', 'tablet'] });
+   // the second look was the one of this test
+   expect(await game.page.evaluate(() => (globalThis as unknown as { looks: object }).looks)).toEqual({
 @@ -199,9 +220,13 @@ test('a phone that does not know where it is asks for the town, and one that can
    await game.open();
    await enter(game);
@@ -98,20 +291,39 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..708c8a7c179ff334a7d8d89d0ac26483
    await expect(at(game, 'place-town')).toBeVisible();
    await expect(at(game, 'place-here')).toHaveCount(0);
    await game.picture('no-position', { also: ['small'] });
-@@ -245,9 +270,9 @@ test('the size is said in minutes, and moves with the bead and with two fingers'
+@@ -245,17 +270,18 @@ test('the size is said in minutes, and moves with the bead and with two fingers'
      { x: x + apart, y, id: 1 },
    ];
    const hand = await game.page.context().newCDPSession(game.page);
 -  await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(140).slice(0, 1) });
 -  await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(140) });
 -  for (let apart = 135; apart >= 70; apart -= 5) {
-+  await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(100).slice(0, 1) });
-+  await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(100) });
-+  for (let apart = 95; apart >= 50; apart -= 5) {
++  await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(120).slice(0, 1) });
++  await hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(120) });
++  for (let apart = 115; apart >= 40; apart -= 5) {
      await hand.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(apart) });
      await game.page.waitForTimeout(16);
    }
-@@ -332,9 +357,10 @@ test('a second phone reads the same globe from a code, and the code covers itsel
+   await hand.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+   await hand.detach();
+   const { radiusM } = await place(game);
++  // three times as many streets, less what the fingers need until it is clear that they mean it
+   expect(radiusM).toBeGreaterThan(300);
+-  expect(radiusM).toBeLessThan(500);
++  expect(radiusM).toBeLessThanOrEqual(600);
+ });
+ 
+ test('without a network the globe stands in a meadow, and the streets come by themselves', async ({ game }) => {
+@@ -275,7 +301,7 @@ test('without a network the globe stands in a meadow, and the streets come by th
+   expect((await game.state()).world.map?.attribution).toBe('');
+ 
+   await game.do((g) => g.offline(false));
+-  await expect(at(game, 'place-say')).toHaveText('Now your own streets are waiting for you.');
++  await expect(at(game, 'place-say')).toHaveText('Now your own streets are waiting.');
+   await expect.poll(async () => (await game.state()).world.map?.attribution).not.toBe('');
+ });
+ 
+@@ -332,9 +358,10 @@ test('a second phone reads the same globe from a code, and the code covers itsel
    expect(await second.do((g) => g.scan('https://example.com/not-a-globe'))).toBe(true);
    await expect(second.text('This is not a globe.')).toBeVisible();
    await second.picture('not-a-globe', { languages: ['es'] });
@@ -124,7 +336,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..708c8a7c179ff334a7d8d89d0ac26483
    await at(second, 'dialog-yes').click();
    await expect(at(second, 'place-go')).toBeVisible();
    const copy = (await globeOf(second))!;
-@@ -373,7 +399,7 @@ test('after a move the other phones of the family are not forgotten, and nothing
+@@ -373,7 +400,7 @@ test('after a move the other phones of the family are not forgotten, and nothing
    expect(project(before.center, after.center).x).toBeCloseTo(before.radiusM / 4, 0);
    expect(after.salt).not.toBe(before.salt);
    expect(await at(game, 'place-map').boundingBox()).toEqual(map);
@@ -133,7 +345,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..708c8a7c179ff334a7d8d89d0ac26483
    await game.picture('others', { also: ['small', 'tablet'] });
    await at(game, 'place-show').click();
    await expect(game.page.getByRole('img', { name: 'Code with the place of your globe' })).toBeVisible();
-@@ -399,11 +425,12 @@ test('the fourth move of a day waits until tomorrow, but another size and the ne
+@@ -399,11 +426,12 @@ test('the fourth move of a day waits until tomorrow, but another size and the ne
    const last = (await globeOf(game))!;
  
    await enter(game);
@@ -150,7 +362,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..708c8a7c179ff334a7d8d89d0ac26483
    await at(game, 'dialog-yes').click();
    expect(await globeOf(game)).toEqual(last);
    await expect(at(game, 'place-say')).toHaveText('Here it stands. Move the map if it should stand somewhere else.');
-@@ -433,7 +460,7 @@ test('on the phone of a small child it asks for a grown-up, and says where the g
+@@ -433,7 +461,7 @@ test('on the phone of a small child it asks for a grown-up, and says where the g
    await streetsAreThere(game);
    await expect(at(game, 'place-own')).toContainText('up to 400 m');
    await game.picture('small-child', { also: ['small', 'tablet'] });
@@ -159,7 +371,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..708c8a7c179ff334a7d8d89d0ac26483
    await game.at('safety');
    await game.do((g) => g.nav.back());
    await game.at('placeGlobe');
-@@ -454,9 +481,8 @@ test('the globe can be taken away, and the phone forgets the place', async ({ ga
+@@ -454,9 +482,8 @@ test('the globe can be taken away, and the phone forgets the place', async ({ ga
    await game.do((g) => g.place());
    await enter(game);
    await streetsAreThere(game);

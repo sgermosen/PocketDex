@@ -68,7 +68,7 @@ export const placeGlobe = {
   },
 
   stands: {
-    title: 'Tu globo ya está en su lugar.',
+    title: 'Aquí está tu globo.',
     text: 'Ahora te esperan tus propias calles.',
     meadow: 'Las calles llegan en cuanto haya conexión. Hasta entonces es una pradera.',
     none: 'Todavía no tenemos un mapa de este lugar. Hasta entonces es una pradera.',

@@ -7,6 +7,7 @@ import { nav } from '../../nav/index.ts';
 import { colours, Icon, READING_WIDTH, ROUND, SHADOW, SPACE, useText, Words } from '../../ui/index.ts';
 import type { MapViewProps } from './MapView.tsx';
 import { MapView } from './MapView.tsx';
+import { GROUND } from './painter.ts';
 
 /** A tablet shows more of the town, but nobody needs a map as wide as a table. */
 const WIDEST = 860;
@@ -38,11 +39,13 @@ export function MapCard({ height, note, onRest, ...map }: MapCardProps) {
   );
   const waiting = streets === 'here' || map.stands !== 'no' ? null : t(`placeGlobe.map.${streets}`);
   const wider = Math.max(0, Math.min(width - 2 * SPACE.large, WIDEST) - READING_WIDTH);
+  const noted = note !== null && !touched;
+  const small = width < ONE_LINE ? styles.small : styles.fromAfar;
   return (
     <View style={[styles.frame, { height, marginHorizontal: -wider / 2 }]}>
       <View style={styles.map}>
-        <MapView {...map} onHeld={hold} onRest={rest} />
-        {note && !touched ? (
+        <MapView {...map} own={noted ? null : map.own} onHeld={hold} onRest={rest} />
+        {noted ? (
           <View style={styles.note}>
             <Icon name="pointing-hand" size={30} />
             <Words kind="label" style={styles.grow} testID="place-say">
@@ -51,9 +54,9 @@ export function MapCard({ height, note, onRest, ...map }: MapCardProps) {
           </View>
         ) : null}
       </View>
-      <View style={[styles.strip, { minHeight: width < ONE_LINE ? 38 : 22 }]}>
+      <View style={[styles.strip, { minHeight: width < ONE_LINE ? 38 : 26 }, !waiting && !credit && styles.empty]}>
         {waiting ? (
-          <Words kind="label" color="soft" style={styles.small} testID="place-streets">
+          <Words kind="label" color="soft" style={small} testID="place-streets">
             {waiting}
           </Words>
         ) : null}
@@ -61,7 +64,7 @@ export function MapCard({ height, note, onRest, ...map }: MapCardProps) {
           <Words
             kind="label"
             color="soft"
-            style={[styles.small, styles.credit]}
+            style={[small, styles.credit]}
             onPress={() => (nav.has('credits') ? nav.push('credits') : undefined)}
             testID="place-credit"
           >
@@ -110,6 +113,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACE.small,
     paddingVertical: 3,
   },
+  empty: { backgroundColor: GROUND },
   small: { fontSize: 12, lineHeight: 16 },
+  fromAfar: { fontSize: 14, lineHeight: 20 },
   credit: { marginLeft: 'auto', textAlign: 'right' },
 });

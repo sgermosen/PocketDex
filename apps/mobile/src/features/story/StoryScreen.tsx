@@ -91,6 +91,7 @@ export function StoryScreen({ params }: { params: Screens['story'] }) {
           <StoryPlayer
             beats={beats}
             speciesOf={(id) => content.speciesById.get(id)}
+            misted={free ? undefined : place.realm.guardian}
             onDone={nav.back}
             onSkip={nav.back}
             onBeat={listen}

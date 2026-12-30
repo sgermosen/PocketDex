@@ -13,6 +13,8 @@ export const shell = {
   },
   story: {
     readAloud: 'Read it to me',
+    /** Instead of the name of a Brumigo that has not found its way out of the Mist yet. */
+    misted: 'Somebody in the Mist',
   },
   /** The rooms of the grown-ups close after a while. Shown above the question that only a grown-up can answer. */
   door: {

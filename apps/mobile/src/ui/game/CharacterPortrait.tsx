@@ -26,6 +26,9 @@ export const isCast = (speaker: string): speaker is CastId => Object.hasOwn(CAST
 export const sideOf = (speaker: string): 'left' | 'right' =>
   speaker === 'hurry' || speaker === 'rushling' ? 'right' : 'left';
 
+/** Of somebody who is still in the Mist: its own colour would give away who it is. */
+export const MISTY = '#a3b8d8';
+
 /** Their shoulders run out of the picture, also while they bob. */
 const BUSTS: ReadonlySet<CastId> = new Set(['nana', 'hurry']);
 
@@ -35,6 +38,8 @@ export interface CharacterPortraitProps {
   /** Needed when a Brumigo speaks. */
   species?: PortraitSpecies | undefined;
   face?: Face | undefined;
+  /** A Brumigo that is still in the Mist: silver-blue, with its feeling. */
+  misted?: boolean;
   /** Bobs while it talks. */
   speaking?: boolean;
   size?: number;
@@ -46,6 +51,7 @@ export function CharacterPortrait({
   speaker,
   species,
   face = 'happy',
+  misted = false,
   speaking = false,
   size = 104,
   label,
@@ -74,7 +80,7 @@ export function CharacterPortrait({
   const source = usePicture(cast ? `${cast}.${face}` : speaker);
   const drawing = useMemo(() => (cast ? castDrawing(cast, face) : null), [cast, face]);
   const bust = cast !== null && BUSTS.has(cast);
-  const tint = cast ? CAST_COLOURS[cast] : (species?.tint[0] ?? colours.wood);
+  const tint = cast ? CAST_COLOURS[cast] : misted ? MISTY : (species?.tint[0] ?? colours.wood);
   return (
     <View
       style={[
@@ -94,7 +100,7 @@ export function CharacterPortrait({
       <View style={[styles.seam, { borderRadius: size / 2 }]} />
       <Animated.View style={move}>
         {!cast && species ? (
-          <Portrait species={species} size={size * 0.86} bare />
+          <Portrait species={species} look={misted ? 'misted' : 'friend'} size={size * 0.86} bare />
         ) : source ? (
           <Image source={source} style={{ width: size * 0.9, height: size * 0.9 }} contentFit="contain" />
         ) : drawing ? (

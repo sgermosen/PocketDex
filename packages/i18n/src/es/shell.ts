@@ -16,6 +16,7 @@ export const shell = {
   },
   story: {
     readAloud: 'Léemelo',
+    misted: 'Alguien en la Bruma',
   },
   door: {
     stillHere: 'Pasaron cinco minutos. ¿Sigue aquí un adulto? Entonces todo queda como está.',

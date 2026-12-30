@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
-import { nav } from '../../nav/index.ts';
+import { nav, useInFront } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { OnStage, useStageMissing } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
@@ -53,16 +53,18 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
   const friend = useGame((g) => (g.player.buddy ? g.player.creatures[g.player.buddy] : undefined));
   const species = useGame((g) => (friend ? g.content.speciesById.get(friend.speciesId) : undefined));
   const missing = useStageMissing();
+  const inFront = useInFront();
   const [late, setLate] = useState(isLate);
   const [asks, setAsks] = useState(false);
 
+  // whoever has read the text for grown-ups comes back later than they went
   useEffect(() => {
+    if (!inFront) return;
     const look = (): void => setLate(isLate());
-    // whoever has read the text for grown-ups comes back later than they went
     look();
     const timer = setInterval(look, LOOK_MS);
     return () => clearInterval(timer);
-  }, []);
+  }, [inFront]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: another language does not begin the three pictures again
   useEffect(() => {
     if (asks) return;

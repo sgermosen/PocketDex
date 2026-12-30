@@ -69,8 +69,11 @@ test('one phone looks at the other, a grown-up on each side says yes, and then t
   await expect(letter).toContainText('Your letter is on its way.');
   await expect(at(dad, `asks-${kidId}`)).toBeVisible();
   await dad.picture('asking', all);
+  await letter.click();
+  await expect(at(kid, 'take-back')).toBeVisible();
   await at(dad, `yes-${kidId}`).click();
   await expect(at(dad, `friend-${kidId}`)).toBeVisible();
+  await expect(at(kid, 'take-back'), 'nobody ends the new friendship with a late touch').toHaveCount(0);
   await expect(at(kid, `friend-${dadId}`)).toBeVisible();
   await expect(letter).toHaveCount(0);
 
