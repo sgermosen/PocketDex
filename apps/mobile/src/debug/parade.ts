@@ -4,6 +4,7 @@
  * npm run look -- phone -g "garden|encounter" (tools/parade.mjs reads the log and takes the pictures)
  */
 import { Linking } from 'react-native';
+import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 import type { ScreenId, Screens } from '../contracts/nav.ts';
 import type { KeeperLook, StageCreature, StageScene } from '../contracts/stage.ts';
 import { navStore } from '../nav/nav.ts';
@@ -21,6 +22,20 @@ const scene =
   (wanted: StageScene): Step =>
   (g) =>
     g.scene(wanted);
+/** An emulator can be half a minute behind with what it was told to draw, so its drawing thread counts some pictures before one is taken. */
+const drawn = (): Promise<void> =>
+  new Promise((done) => {
+    scheduleOnUI(() => {
+      'worklet';
+      let left = 6;
+      const next = (): void => {
+        left -= 1;
+        if (left > 0) requestAnimationFrame(next);
+        else scheduleOnRN(done);
+      };
+      requestAnimationFrame(next);
+    });
+  });
 /** Nothing plays its way out any more: a sheet that comes while another one still goes down would be photographed as the other one. */
 async function nobodyLeaves(): Promise<void> {
   for (let i = 0; i < 300 && navStore.getState().stack.some((one) => one.leaving); i++) await pause(200);
@@ -197,7 +212,10 @@ export async function parade(g: GameControls, wanted: string): Promise<void> {
     } catch (error) {
       say(`stumbles ${name} ${error instanceof Error ? error.message : String(error)}`);
     }
+    // a page tells the clock of the phone only when it has arrived that it is made of paper: first our own pictures, then those of the phone
+    await Promise.race([drawn(), pause(PATIENCE)]);
     await pause(1_500);
+    await Promise.race([drawn(), pause(PATIENCE)]);
     say(`photo ${name} ${Math.round((Date.now() - start) / 1000)}${g.state().stageRests ? ' s, on paper' : ' s'}`);
     await pause(STILL);
   }

@@ -2,7 +2,7 @@ Somebody was in the middle of this when it was saved: it did not pass the type c
 To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
 
 diff --git a/packages/core/test/calendar.test.ts b/packages/core/test/calendar.test.ts
-index 49a0ff68d5f45aceaf718f2a73e44cb4a6f6770f..341e03ed080fcda94451a7471a4aa03ba2573ff1 100644
+index 49a0ff68d5f45aceaf718f2a73e44cb4a6f6770f..16c96c974c7d222adbaecb8b1dfb6ae6c4d566a8 100644
 --- a/packages/core/test/calendar.test.ts
 +++ b/packages/core/test/calendar.test.ts
 @@ -19,9 +19,10 @@ import {
@@ -49,20 +49,14 @@ index 49a0ff68d5f45aceaf718f2a73e44cb4a6f6770f..341e03ed080fcda94451a7471a4aa03b
    it('a broken clock is refused', () => {
      const p = new Play();
      p.now = Number.NaN;
-@@ -400,6 +426,28 @@ describe('a month without the game', () => {
+@@ -400,6 +426,22 @@ describe('a month without the game', () => {
    });
  });
  
 +describe('a look that comes with an update', () => {
-+  const more = toyWith(
-+    {},
-+    {
-+      cosmetics: [3, 9].reduce(
-+        (all, level) => [...all, { ...all.find((x) => x.id === 'hat-level')!, id: `hat-${level}`, unlockLevel: level }],
-+        toyRaw.cosmetics,
-+      ),
-+    },
-+  );
++  const hat = toy.cosmeticById.get('hat-level')!;
++  const news = [3, 9].map((unlockLevel) => ({ ...hat, id: `hat-${unlockLevel}`, unlockLevel }));
++  const more = toyWith({}, { cosmetics: [...toyRaw.cosmetics, ...news] });
 +  it('is there for everybody who is past its level already, once', () => {
 +    const p = new Play();
 +    p.run({ type: 'sys.grant', grants: [{ type: 'xp', amount: 2_000 }], reason: 'x' });
