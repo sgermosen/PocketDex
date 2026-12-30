@@ -66,7 +66,7 @@ vi.mock('react-native-reanimated', () => ({
             const before = phone.ways.get(shared);
             phone.ways.delete(shared);
             before?.done?.(false);
-            if (typeof next === 'object') phone.ways.set(shared, next as Way);
+            if (typeof next === 'object' && next && 'done' in next) phone.ways.set(shared, next as Way);
             else now = next;
           };
           if (phone.inApp) phone.toFingers.push(put);
@@ -92,6 +92,7 @@ vi.mock('../../src/ui/index.ts', () => ({
 }));
 
 // here nothing is drawn, so this is a function like any other
+import { follow, goesOver } from '../../src/features/album/turning.ts';
 import { useTurning as openBook } from '../../src/features/album/use-turning.ts';
 
 const PAGES = 6;
@@ -221,6 +222,27 @@ describe('leafing on a phone that is busy', () => {
     expect(seen()).toEqual(onPage(PAGES - 2));
   });
 
+  it('turns three pages for three fingers that slow down before they leave the glass', () => {
+    // the speeds with which three fingers of the browser lost a page: they had only ever gone forwards
+    for (const velocityX of [206_152, 1_758, 2_933]) {
+      touches(1);
+      finger((pan) => pan.onUpdate({ translationX: -203 }));
+      finger((pan) => pan.onDeactivate({ velocityX }));
+    }
+    rest();
+    expect(seen()).toEqual(onPage(3));
+  });
+
+  it('keeps the page of a finger that comes back quickly, however far it was', () => {
+    for (const velocityX of [900, -900]) {
+      touches(1);
+      finger((pan) => pan.onUpdate({ translationX: -150 }));
+      finger((pan) => pan.onDeactivate({ velocityX }));
+      rest();
+      expect(seen()).toEqual(onPage(0));
+    }
+  });
+
   /** Eight things in a row that come to a small hand. The same ones every time. */
   function* chances() {
     let seed = 7;
@@ -261,6 +283,36 @@ describe('leafing on a phone that is busy', () => {
     for (const { play, story } of chances()) {
       play();
       expect(seen(), story.join(', ')).toEqual(onPage(seen().page));
+    }
+  });
+});
+
+describe('where a finger is going', () => {
+  const course = (...path: number[]) => path.reduce(follow, { way: 1, edge: 0 }).way;
+
+  it('is told by its way over the glass', () => {
+    expect(course(20, 90, 200)).toBe(1);
+    // it rolls a little when it lets go
+    expect(course(20, 90, 200, 196, 190)).toBe(1);
+    expect(course(20, 90, 200, 180)).toBe(-1);
+    // back in many small steps
+    expect(course(100, 95, 90, 85)).toBe(-1);
+    // and on again, although it does not come as far as before
+    expect(course(20, 100, 60, 80)).toBe(1);
+    // to the other side of where it began
+    expect(course(10, -10)).toBe(-1);
+  });
+
+  it('counts for whoever is quick, and the page itself for whoever is slow', () => {
+    const on = { way: 1, edge: 0 } as const;
+    const back = { way: -1, edge: 0 } as const;
+    for (const speed of [900, -900]) {
+      expect(goesOver(on, speed, 0.1)).toBe(true);
+      expect(goesOver(back, speed, 0.9)).toBe(false);
+    }
+    for (const slow of [on, back]) {
+      expect(goesOver(slow, 100, 0.3)).toBe(false);
+      expect(goesOver(slow, 100, 0.4)).toBe(true);
     }
   });
 });

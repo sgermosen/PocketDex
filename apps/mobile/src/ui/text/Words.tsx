@@ -7,10 +7,11 @@ import { useInk, useTheme } from '../theme/theme.tsx';
 import type { TypeName } from '../theme/type.ts';
 import { TYPE } from '../theme/type.ts';
 import { plainText } from './hyphens.ts';
-// a phone has other files for these four, so the imports have no ending
+// a phone has other files for these five, so the imports have no ending
 import { useLetters } from './letters';
 import { useLive, wordsOf } from './live.ts';
 import { useShrink } from './shrink';
+import { steady } from './steady';
 import { together } from './together';
 import { useWhole } from './whole';
 
@@ -75,7 +76,7 @@ export const Words = memo(function Words({
   const least = (rest.minimumFontScale ?? LEAST) / Math.max(1, asked);
   // grown-up places read like a letter, not like a toy
   const drawn = { ...type, ...(grownUp && kind === 'body' ? GROWN_UP : null), ...StyleSheet.flatten(style) };
-  const fontSize = drawn.fontSize * by;
+  const fontSize = several ? drawn.fontSize * by : steady(drawn.fontSize * by);
   const lineHeight = drawn.lineHeight * by;
   // also with several lines: a long word that is torn apart is harder to read than a smaller one
   const text = useShrink(
@@ -107,7 +108,7 @@ export const Words = memo(function Words({
         align && { textAlign: align },
         drawn,
         !!drawn.textShadowRadius && GLOWS,
-        by !== 1 && { fontSize, lineHeight },
+        (by !== 1 || fontSize !== drawn.fontSize) && { fontSize, lineHeight },
       ]}
     >
       {whole.apart ? children : joined}

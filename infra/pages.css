@@ -110,31 +110,45 @@ td {
     min-width: 120px;
   }
 }
-/* On paper: the page "Before the first walk" is made for the door of the fridge, so it has to fit on one sheet, with room for one more line.
-   tools/test/first-walk-paper.test.ts prints it. No size of the paper here: every printer knows its own, and America has another one. */
+/* a line to write on, for the number of the own country */
+.write {
+  display: inline-block;
+  width: 7em;
+  border-bottom: 1px solid var(--ink);
+}
+/* No size of the paper here: every printer knows its own, and America has another one. */
 @media print {
   @page {
-    margin: 9mm 14mm;
+    /* at the top there is room for the line with the date that a browser prints there */
+    margin: 11mm 13mm 9mm;
   }
   :root {
     color-scheme: light;
     --page: #fff;
     --card: #fff;
     --ink: #000;
-    --soft: #333;
-    --line: #bbb;
+    --soft: #000;
+    --line: #999;
     --accent: #000;
     --alarm: #000;
   }
   body {
+    position: relative;
     padding: 0;
     background: none;
-    /* without Verdana: its wide letters need a second sheet */
+    /* without Verdana: its wide letters need a second sheet for the page on the fridge */
     font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
-    font-size: 9.5pt;
-    line-height: 1.25;
+    font-size: 10.5pt;
+    line-height: 1.35;
   }
-  header,
+  /* whoever finds the sheet knows which game it belongs to */
+  header {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 0;
+    line-height: 20pt;
+  }
   .draft {
     display: none;
   }
@@ -144,33 +158,111 @@ td {
     border-radius: 0;
   }
   h1 {
-    margin: 0 0 3pt;
-    font-size: 17pt;
-    line-height: 1.1;
+    margin: 0 0 5pt;
+    padding-right: 7em;
+    font-size: 18pt;
+    line-height: 20pt;
   }
   h2 {
-    margin: 7pt 0 1.5pt;
-    font-size: 12pt;
+    margin: 12pt 0 3pt;
+    font-size: 13pt;
     line-height: 1.2;
     break-after: avoid;
   }
-  tr {
+  tr,
+  li {
     break-inside: avoid;
   }
   p,
   ul,
   ol {
-    margin: 2.5pt 0;
+    margin: 5pt 0;
+    orphans: 2;
+    widows: 2;
+  }
+  p:has(+ ul) {
+    break-after: avoid;
   }
   li {
-    margin: 0.5pt 0;
+    margin: 2pt 0;
   }
   table {
-    font-size: 9pt;
-    line-height: 1.2;
+    font-size: 10pt;
+    line-height: 1.25;
   }
   th,
   td {
-    padding: 2pt 8pt 2pt 0;
+    padding: 3pt 8pt 3pt 0;
+  }
+
+  /* "Before the first walk" is made for the door of the fridge: one sheet, with room for one more line. The three rules are read from the table,
+     the rest from close by. tools/test/first-walk-paper.test.ts prints it. */
+  .before-the-first-walk {
+    font-size: 9.5pt;
+    line-height: 1.25;
+  }
+  .before-the-first-walk h1 {
+    margin-bottom: 2pt;
+  }
+  /* the version and "One page, three minutes" share a line */
+  .before-the-first-walk h1 + p,
+  .before-the-first-walk h1 + p + p {
+    display: inline;
+  }
+  .before-the-first-walk h1 + p::after {
+    content: " · ";
+  }
+  .before-the-first-walk h2 {
+    margin: 7pt 0 1.5pt;
+    font-size: 12pt;
+  }
+  .before-the-first-walk :is(p, ul) {
+    margin: 2.5pt 0;
+  }
+  .before-the-first-walk li {
+    margin: 0.5pt 0;
+  }
+  .before-the-first-walk table {
+    font-size: 9pt;
+    line-height: 1.2;
+  }
+  .before-the-first-walk td {
+    padding: 1.6pt 8pt 1.6pt 0;
+  }
+  .before-the-first-walk td:first-child {
+    width: 31%;
+    font-weight: bold;
+  }
+  /* "If ... then ..." says the headline above it already */
+  .before-the-first-walk thead {
+    display: none;
+  }
+  /* the three rules: a frame and no colour, because most printers at home leave a background out */
+  .before-the-first-walk h2:first-of-type + .table {
+    margin: 3pt 0 5pt;
+    padding: 3pt 9pt;
+    border: 1.5pt solid var(--ink);
+    border-radius: 9pt;
+  }
+  .before-the-first-walk h2:first-of-type + .table td {
+    width: auto;
+    padding: 2.5pt 0;
+    font-size: 11pt;
+    vertical-align: baseline;
+  }
+  .before-the-first-walk h2:first-of-type + .table td:first-child {
+    padding-right: 12pt;
+    font-size: 14pt;
+    white-space: nowrap;
+  }
+  .before-the-first-walk h2:first-of-type + .table tr:last-child td {
+    border-bottom: 0;
+  }
+  /* the numbers to call */
+  .before-the-first-walk h2:last-of-type + p strong {
+    font-size: 11pt;
+  }
+  .before-the-first-walk .write {
+    width: 5em;
   }
 }

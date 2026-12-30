@@ -5,12 +5,9 @@ import type { SharedValue } from 'react-native-reanimated';
 import { Easing, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { feel, glide, useTheme } from '../../ui/index.ts';
-import type { Now } from './turning.ts';
-import { fallBack, goalOf, goOver, land, lift } from './turning.ts';
+import type { Course, Now } from './turning.ts';
+import { fallBack, follow, goalOf, goesOver, goOver, land, lift } from './turning.ts';
 
-/** So far, or with a flick, and it goes over by itself. Otherwise it falls back. */
-const OVER = 0.35;
-const FLICK = 600;
 const TURN_MS = 480;
 /** Calm mode: one page fades into the other. */
 const FADE_MS = 160;
@@ -43,6 +40,7 @@ export function useTurning(first: number, count: number, width: number) {
   const aim = useSharedValue(first);
   /** The direction in which a finger pulls: 0 = nothing that turns a page. */
   const pull = useSharedValue(0);
+  const course = useSharedValue<Course>({ way: 1, edge: 0 });
   /** A finger pulls sideways, but nobody knows yet which way. */
   const asked = useSharedValue(false);
   /** So many times an arrow or a bookmark has turned a page, and of so many the thread of the fingers knows. */
@@ -118,9 +116,13 @@ export function useTurning(first: number, count: number, width: number) {
         page.value = goal;
         way.value = step;
         amount.value = 0;
+        course.value = { way: 1, edge: 0 };
         scheduleOnRN(lifted, heard.value, step);
       }
-      if (pull.value) amount.value = Math.min(0.98, Math.max(0, (-translationX * pull.value) / (width * 0.85)));
+      if (!pull.value) return;
+      const pulled = -translationX * pull.value;
+      course.value = follow(course.value, pulled);
+      amount.value = Math.min(0.98, Math.max(0, pulled / (width * 0.85)));
     },
     onDeactivate: (event) => {
       'worklet';
@@ -128,9 +130,8 @@ export function useTurning(first: number, count: number, width: number) {
       asked.value = false;
       if (!step) return;
       pull.value = 0;
-      // a flick back is a change of mind, however far the page has come
-      const flick = -event.velocityX * step;
-      if (flick < -FLICK || (amount.value < OVER && flick < FLICK)) {
+      // whoever comes back quickly has changed their mind, however far the page has come
+      if (!goesOver(course.value, event.velocityX, amount.value)) {
         amount.value = glide(0, calm, 'settle', fellBack);
         return;
       }

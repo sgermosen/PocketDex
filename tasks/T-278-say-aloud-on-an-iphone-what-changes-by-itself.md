@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 13:56
 by: 2026-12-30-a
 needs: [T-104]
-files: [apps/mobile/src/ui/text/live.ts (new), apps/mobile/src/ui/text/Live.tsx (new), apps/mobile/src/ui/text/Words.tsx, apps/mobile/src/ui/index.ts, apps/mobile/src/ui/game/Speaker.tsx, apps/mobile/src/ui/game/StoryPlayer.tsx, apps/mobile/src/ui/controls/Stepper.tsx, apps/mobile/src/ui/controls/TextField.tsx, apps/mobile/src/ui/surfaces/Note.tsx, apps/mobile/src/ui/surfaces/Quiet.tsx, apps/mobile/src/ui/surfaces/Sheet.tsx, apps/mobile/src/ui/game/ThumbPad.tsx, apps/mobile/src/features/friends/Parcel.tsx, apps/mobile/src/features/photo/Window.tsx, apps/mobile/test/ui/gestures.test.ts, apps/mobile/src/services/grown-up/GrownUpQuestion.tsx, apps/mobile/src/features/match/use-ease.ts, apps/mobile/test/ui/live.test.ts (new), docs/guides/ADD_A_SCREEN.md]
+files: [apps/mobile/src/ui/text/live.ts (new), apps/mobile/src/ui/text/Live.tsx (new), apps/mobile/src/ui/text/Words.tsx, apps/mobile/src/ui/index.ts, apps/mobile/src/ui/game/Speaker.tsx, apps/mobile/src/ui/game/StoryPlayer.tsx, apps/mobile/src/ui/controls/Stepper.tsx, apps/mobile/src/ui/controls/TextField.tsx, apps/mobile/src/ui/surfaces/Note.tsx, apps/mobile/src/ui/surfaces/Quiet.tsx, apps/mobile/src/ui/surfaces/Sheet.tsx, apps/mobile/src/ui/game/ThumbPad.tsx, apps/mobile/src/features/friends/Parcel.tsx, apps/mobile/src/features/photo/Window.tsx, apps/mobile/test/ui/gestures.test.ts, apps/mobile/src/services/grown-up/GrownUpQuestion.tsx, apps/mobile/src/features/match/use-ease.ts, apps/mobile/test/ui/live.test.ts (new), docs/guides/ADD_A_SCREEN.md, apps/mobile/README.md, apps/mobile/src/ui/reader.ts (new), apps/mobile/src/games/parts/reader.ts, apps/mobile/src/ui/surfaces/room.ts, apps/mobile/src/nav/Layer.tsx, apps/mobile/src/App.tsx, apps/mobile/src/features/safety/Rule.tsx, apps/mobile/src/features/welcome/JoinsUs.tsx, apps/mobile/src/features/settings/MeCard.tsx, apps/mobile/src/features/settings/voice.ts, apps/mobile/src/features/parents/Bars.tsx, apps/mobile/src/features/outing/Handshake.tsx, apps/mobile/src/features/globe/Panel.tsx, apps/mobile/src/features/globe/Trouble.tsx, apps/mobile/src/features/match/coop/CodePictures.tsx, apps/mobile/src/features/match/Chairs.tsx, apps/mobile/src/features/creature/CreatureScreen.tsx, apps/mobile/src/features/garden/Everybody.tsx, apps/mobile/src/stage/ar/useRealRoom.ts, apps/mobile/test/support/threads.ts, e2e/story.spec.ts]
 verify: npx vitest run --project mobile ui && npm run e2e -- everybody -g "ears only"
 parts: []
 ---
@@ -53,7 +53,23 @@ A keeper who cannot see the screen plays with the voice of the phone (VoiceOver,
 - [ ] No live region stands anywhere else than in the two files of the kit, and a test holds that
 - [ ] Everything that a finger can open, close or hold answers to a double tap of both readers, and a test reads that
 - [ ] The texts of "ears only" are the same as before
-- [ ] ADD_A_SCREEN and the sheet for real phones say how it works
+- [x] ADD_A_SCREEN and the sheet for real phones say how it works
 
 ## Where it stands
 Just started.
+
+## Where it stands
+**Built (14:15 UTC).** What works:
+- `ui/text/live.ts` (`useLive`, `tellListener`) and `<Live says>`: every live region goes through them, also those of `Words`. Kit: `Speaker`, `StoryPlayer`, `Stepper`, `Note`, `Loading`, `TextField`. Features: walk panel and troubles of the globe, handshake, the stepper of the rules, own name, days of the report, code of the table, *joins us*.
+- **More than the steps asked for:** *not the first text* alone would have left an iPhone silent about everything that appears late (*the password is not right*, a refusal of the store, a creature that comes near). So a first text is news as soon as the screen stands (`stands` in `ui/surfaces/room.ts`, set by `nav/Layer.tsx` when the reader was sent to the title).
+  Android has the same gap, read in its `View.java`: a region that arrives together with its text tells nobody. Such a one becomes a region 100 ms later.
+- `StoryPlayer` has no live region any more: its words come letter by letter. It tells the reader each bubble itself, on both systems. The browser tests find the bubble by `story-words`.
+- A reader and *Read to me* never speak at once: `ui/reader.ts` (`readerIsOn`, `useReader`), decided in `App.tsx` for `readAloud` of the theme.
+- Nothing twice: *full* (`CreatureScreen`) and *stays with you* (`garden/Everybody`) come from the live line; the handler speaks only when the same words come again. `FamilyScreen` had no second one.
+- `doubleTap()` in `ThumbPad`, `Sheet` and `photo/Window`, and `gestures.test.ts` refuses a half of it.
+
+**Missing, and only because somebody is at work there** (the exact lines stand at the end of those tasks, and the names under `WAITS` in the two tests):
+- `features/encounter/Colours.tsx`: T-033, the name of the new friend
+- `features/friends/Parcel.tsx`: T-062, the double tap that opens a parcel
+
+**Look at first:** nobody has *heard* any of this. A browser has no reader, so what is proven is what the app tells the phone, not what comes out of it. H8 in `apps/mobile/README.md` says what to listen to on a real one.
