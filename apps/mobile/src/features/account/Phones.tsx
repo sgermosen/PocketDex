@@ -46,9 +46,7 @@ export function PhoneRow({ phone, member, named = false, onGone }: PhoneRowProps
 
   return (
     <Row
-      {...(named
-        ? { picture: <KeeperMedallion avatar={member.avatar} size={52} label="" /> }
-        : { icon: 'phone' })}
+      {...(named ? { picture: <KeeperMedallion avatar={member.avatar} size={52} label="" /> } : { icon: 'phone' })}
       title={named ? name : kind}
       text={named ? `${kind}, ${used}` : used}
       end={

@@ -134,3 +134,6 @@ Let whoever writes an old day say which days have changed, or let the job look a
 
 **Seen from outside** (2026-12-30-a, 13:21 UTC): `apps/server/test/console/health.test.ts:136` is red by chance, twice today (last in run 52756520671). The log must not contain `550`, but every line of it has a time in milliseconds and a request number, and one of them now and then has these three digits in it (`"time":1798636550189`). `/rose|otto|example\.com|550 no|mailbox/` says the same
 about the answer of the mail server and is never red by chance. **Repaired** at 13:40 UTC: the error of that pretend mail server has no number any more.
+
+**Seen from outside** (2026-12-29-a, 15:08 UTC, [T-181](T-181-decide-whether-a-key-opens-a-gate-on-a-dry-day.md)): a Lantern Key is never sold for money any more, because it opens a gate on a dry day as well. So the decision above is one word shorter: for money only looks, the pass and `ride`, no `gate`. Changed for it, and **nothing is left for you to do**: `isSold` and its sentence in `live-gifts.ts`, the two
+sentences about `sellShortcuts` in `apps/admin/src/pages/live/texts.ts`, and in `live-check.test.ts` a new test for the key and "for money never gives less than the stores promise", which takes "one of several things is missing" from the Keeper Pass now: the Rainy-Day Pack holds only one thing.

@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Screens } from '../../contracts/nav.ts';
+import { nav } from '../../nav/index.ts';
+import { askForNewPassword } from '../../state/forgotten.ts';
 import { useSession } from '../../state/index.ts';
-import type { Step, Trail } from './account.ts';
-import { backward, onward, page } from './account.ts';
+import type { Inside, Step, Trail } from './account.ts';
+import { backward, onScreen, onward, page, whose } from './account.ts';
 import { Again, Child, Choose } from './Doors.tsx';
 import { Letter } from './Letter.tsx';
 import { Login } from './Login.tsx';
@@ -18,24 +20,54 @@ export function AccountScreen({ params }: { params: Screens['account'] }) {
   const who = useSession();
   const { problem } = who;
   const [trail, setTrail] = useState<Trail>([params?.step]);
-  const go = (step: Step): void => setTrail(onward(who, trail, step));
-  const before = backward(who, trail);
+  /** Not in Manage: that is not on the screen while somebody signs in again. */
+  const [opened, setInside] = useState<Inside>(params?.leave ? { page: 'leave', who: params.leave } : null);
+  /** Somebody has asked here for a letter with a new password. */
+  const [letter, setLetter] = useState(params?.leave !== undefined);
+  const inside = whose(opened, who) ? opened : null;
+  const shown = onScreen(who, trail, { inside, letter });
+  const go = (step: Step): void => setTrail(onward(who, shown, step));
+  const before = backward(who, shown);
   const back = before && (() => setTrail(before));
+  const latest = useRef(inside);
+  latest.current = inside;
   useEffect(() => {
     if (problem === 'importRefused') tellRefused();
   }, [problem]);
+  // otherwise the way out would open again by itself as soon as somebody keeps the account after all
+  useEffect(() => {
+    if (opened && !inside) setInside(null);
+  }, [opened, inside]);
 
-  switch (page(who, trail.at(-1))) {
+  async function forgotten(email: string): Promise<void> {
+    await askForNewPassword(email, () => {
+      // whoever has left that page meanwhile is not led to it again
+      const last = latest.current;
+      nav.push('account', { step: 'login', ...(last?.page === 'leave' ? { leave: last.who } : {}) });
+    });
+    setLetter(true);
+  }
+
+  switch (page(who, shown.at(-1))) {
     case 'choose':
       return <Choose onStep={go} />;
     case 'register':
       return <Register back={back} code={params?.code} />;
     case 'login':
-      return <Login back={back} again={problem === 'expired'} onRegister={() => go('register')} />;
+      return (
+        <Login
+          back={back}
+          again={problem === 'expired'}
+          address={letter ? who.email : null}
+          onRegister={() => go('register')}
+        />
+      );
     case 'letter':
       return <Letter back={back} onManage={() => go('manage')} />;
     case 'manage':
-      return <Manage back={back} onLetter={() => go('letter')} />;
+      return (
+        <Manage back={back} onLetter={() => go('letter')} inside={inside} setInside={setInside} forgotten={forgotten} />
+      );
     case 'child':
       return <Child />;
     case 'again':

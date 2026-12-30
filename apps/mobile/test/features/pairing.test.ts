@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { CreateKidRequest, DeviceSession, FamilyInfo, MemberInfo } from '@game/core';
-import { DEFAULT_AVATAR, FAMILY_CHAIRS, MINUTE, newProfile, nickname, ONBOARDED_FLAG } from '@game/core';
+import { DEFAULT_AVATAR, FAMILY_CHAIRS, newProfile, nickname, ONBOARDED_FLAG } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { describe, expect, it, vi } from 'vitest';
 import { NetError } from '../../src/contracts/services.ts';

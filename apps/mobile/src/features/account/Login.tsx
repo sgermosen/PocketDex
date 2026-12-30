@@ -17,13 +17,15 @@ export interface LoginProps {
   back: (() => void) | null;
   /** The session of this phone is over, and its game waits for the same address. */
   again: boolean;
+  /** That address, when somebody comes back with a new password for it: that is all that is missing then. */
+  address?: string | null;
   onRegister(): void;
 }
 /** Signing in. A guest with friends reads first what happens to them, and the other way stands right there. */
-export function Login({ back, again, onRegister }: LoginProps) {
+export function Login({ back, again, address, onRegister }: LoginProps) {
   const t = useText();
   const hasFriends = useGame((g) => g.phase === 'playing' && Object.keys(g.player.creatures).length > 0);
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(address ?? '');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState<'login' | 'forgot' | null>(null);
   const [problem, setProblem] = useState<Problem>(null);
@@ -44,6 +46,8 @@ export function Login({ back, again, onRegister }: LoginProps) {
     setProblem(null);
     try {
       await useSession.getState().login({ email: email.trim(), password });
+      // they stand where they were, as it was said here
+      if (address) return;
       // the flags of the account came along, and with them the first screen may have changed: only a question is still seen
       const { nickname } = useGame.getState().player.profile;
       await tell({
@@ -88,7 +92,7 @@ export function Login({ back, again, onRegister }: LoginProps) {
       title={t('account.login.title')}
       back={busy ? () => undefined : back}
       {...(replaces ? {} : { picture: <Host who="wick" />, heading: t('account.login.welcome') })}
-      {...(again ? { text: t('account.login.sameAddress') } : {})}
+      {...(again ? { text: t(address ? 'account.login.newPassword' : 'account.login.sameAddress') } : {})}
       footer={
         <>
           {/* beside the button that was touched: the upper end of the page may be far away */}

@@ -19,47 +19,57 @@ import {
   useText,
   Words,
 } from '../../ui/index.ts';
-import { asFile, dayOf, FILE, phonesOf } from './account.ts';
+import type { Inside } from './account.ts';
+import { asFile, dayOf, FILE, phonesOf, whose } from './account.ts';
 import { ChildPage } from './ChildPage.tsx';
 import { FamilyName } from './FamilyName.tsx';
+import type { LeaveProps } from './Leave.tsx';
 import { Leave } from './Leave.tsx';
 import { signOut } from './leaving.ts';
 import { NameAndFigure } from './NameAndFigure.tsx';
 import { PhoneRow, usePhones } from './Phones.tsx';
 import { Leaf, Note } from './parts.tsx';
 
-/** A page inside of this one. Ids, not people: whoever is deleted on another phone is gone here as well. */
-type Inside = { page: 'child' | 'figure' | 'leave'; kid?: string } | null;
-
+export interface ManageProps {
+  back: (() => void) | null;
+  onLetter(): void;
+  /** The page that lies on this one. */
+  inside: Inside;
+  setInside(next: Inside): void;
+  forgotten: LeaveProps['forgotten'];
+}
 /** For grown-ups: the family, its phones, what we know, and the way out. Everything that leaves is two touches away. */
-export function Manage({ back, onLetter }: { back: (() => void) | null; onLetter(): void }) {
-  const [inside, setInside] = useState<Inside>(null);
-  const member = useSession((s) => s.family?.members.find((one) => one.playerId === inside?.kid));
-  if (inside?.page === 'leave' && (member || !inside.kid))
+export function Manage({ back, onLetter, inside, setInside, forgotten }: ManageProps) {
+  const session = useSession();
+  const about = whose(inside, session);
+  const kid = about?.kid;
+  const show = (page: 'child' | 'figure' | 'leave', who: string): void => setInside({ page, who });
+  const close = (): void => setInside(null);
+  if (inside?.page === 'leave' && about)
     return (
       <Leave
-        {...(member ? { kid: member } : {})}
-        back={() => setInside(member ? { page: 'child', kid: member.playerId } : null)}
-        onGone={() => setInside(null)}
+        {...about}
+        back={() => (kid ? show('child', kid.playerId) : close())}
+        forgotten={forgotten}
+        onGone={close}
       />
     );
-  if (inside?.page === 'figure' && member)
-    return <NameAndFigure kid={member} back={() => setInside({ page: 'child', kid: member.playerId })} />;
-  if (inside?.page === 'child' && member)
+  if (inside?.page === 'figure' && kid) return <NameAndFigure kid={kid} back={() => show('child', kid.playerId)} />;
+  if (inside?.page === 'child' && kid)
     return (
       <ChildPage
-        kid={member}
-        back={() => setInside(null)}
-        onFigure={() => setInside({ page: 'figure', kid: member.playerId })}
-        onDelete={() => setInside({ page: 'leave', kid: member.playerId })}
+        kid={kid}
+        back={close}
+        onFigure={() => show('figure', kid.playerId)}
+        onDelete={() => show('leave', kid.playerId)}
       />
     );
   return (
     <Overview
       back={back}
       onLetter={onLetter}
-      onChild={({ playerId }) => setInside({ page: 'child', kid: playerId })}
-      onLeave={() => setInside({ page: 'leave' })}
+      onChild={({ playerId }) => show('child', playerId)}
+      onLeave={() => session.playerId && show('leave', session.playerId)}
     />
   );
 }

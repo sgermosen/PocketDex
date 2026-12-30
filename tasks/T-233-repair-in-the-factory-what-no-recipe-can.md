@@ -311,10 +311,15 @@ To put it in: `sed -n '/^```diff$/,/^```$/p' tasks/T-233-*.md | sed '1d;$d' | pa
 ```
 
 ## Where it stands
-**14:50 UTC, 30 December: reading is done, no line of the program is changed yet.** The first builder was stopped at 05:32 by a mistake in our own set-up, not by the task. What it had found out:
+**15:10 UTC, 30 December: the forms are done, the faces are half done.** On the machine of 2026-12-29-a the program and all recipes as they were at 05:30 are kept in `/tmp/claude-0/s/282883215684/scratchpad/lanes/T-233/before-repo`; `pair.mts` next to it draws every creature with the old and the new program side by side.
 
-- `files` names the whole package and all recipes: a word like `"meant"` touches the names, the types, the check, the preview and the recipes.
-- On the machine of 2026-12-29-a the program and all recipes as they were at 05:30 are kept in `/tmp/claude-0/s/282883215684/scratchpad/lanes/T-233/before-repo`, pictures and numbers of "before" in `.../T-233/before`. `sheet.mts` there draws the same sheet with the old and the new program.
+- **Done, with tests:** the lost corner of `arch` (points of an outline that lie on each other count once: five more outlines of recipes profit); the closed `row` (its last leg takes the short way over the seam); the baked shadow of open shapes (an open shape is a wall one cell thick, not a filled block; 27 of 456 recipes get
+  visibly cleaner, most of all `covertorch`, `well-dreamlight-library`, `kindspector`)
+- **Done, tests are still missing:** white of large eyes (every cell is drawn 4 times larger and shrunk, because a canvas without a page clips along whole pixels; no file grows); the shade behind a closed eye (a soft rim, the middle stays free); `"brow": false` holds in every mood; one eye alone knows whether it is left, right or in the
+  middle; `wink` in the face and the trick `wink` shut exactly one eye; the mouth `whistle` without the curve below it
+- **New word `chalk`** (in `eye`): lines of closed eyes, brows and thin mouths are light on a dark part, by itself (`holedini`, `tentimid`, `capsoon`, `undabed`, `fizzper`, `midnibble`, `yadapack`, `zuccolosso`, `chronocle` had closed eyes that nobody could see). Reason: `ink` colours pupils and lines alike, so no recipe could
+  repair it. `noonight` and `siestory` had chosen a light ink and got blind white pupils in `sad` and `grumpy`: they have dark ink with `chalk` now
+- **Colours of the skin come from the part on which each eye really lies** (`hatishoo`, `mittamigo`, `siestory`, `sledward`, `swapwich` had the shade of the wrong part)
 
 **The plan, in this order:** outline `arch`, closed `row`, baked shadow (forms) → brows, one eye alone, wink, `whistle`, shade, white of large eyes, the faces of the clips (faces) → greeting, `float`, nobody below the ground (movement) → the check looks at movements, sharpness, quality, boats, and understands `meant` →
 all warnings with pictures → both READMEs, T-166 → all sheets again.

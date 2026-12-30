@@ -449,7 +449,7 @@
   "face": {
     "y": 0.8, "gap": 0.45,
     "eye": {
-      "kind": "wide", "size": 0.215, "ink": "k", "glow": "#8a5a34", "iris": "#8a5a34", "shape": { "worry": false }
+      "kind": "wide", "size": 0.215, "ink": "k", "glow": "#8a5a34", "iris": "#8a5a34", "shape": { "brow": false }
     },
     "mouth": "chatter", "mouthY": -0.24, "mouthSize": 0.205, "skin": "#d8b794", "happy": "open", "sad": "wobble",
     "calm": "wobble", "blush": "#ff8a70"

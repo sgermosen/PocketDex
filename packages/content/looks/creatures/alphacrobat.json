@@ -159,7 +159,9 @@
   ],
   "face": {
     "y": 0.73, "gap": 0.44, "roll": 180,
-    "eye": { "kind": "round", "size": 0.21, "ink": "#2a1a4a", "glow": "#ff9ac0", "shape": { "look": [0, 0.2] } },
+    "eye": {
+      "kind": "round", "size": 0.21, "ink": "#2a1a4a", "glow": "#ff9ac0", "shape": { "look": [0, 0.2], "brow": false }
+    },
     "mouth": "o", "mouthSize": 0.05, "happy": "open", "blush": "#ff9ab8", "blushX": 0.36
   },
   "life": { "speed": 1.2, "hop": 0.4 }

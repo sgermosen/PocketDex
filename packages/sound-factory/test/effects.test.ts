@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { decibels, FRAME, peakOf, SAMPLE_RATE, samples } from '../src/dsp/basics.ts';
-import { loudestMoment, truePeakOf } from '../src/dsp/loudness.ts';
+import { lowpass } from '../src/dsp/filters.ts';
+import { loudestMoment, loudnessOf, truePeakOf } from '../src/dsp/loudness.ts';
 import { Random } from '../src/dsp/random.ts';
 import { EFFECTS } from '../src/effects/index.ts';
 import { Canvas, readNotes, trim, wrapLoop } from '../src/effects/kit.ts';
@@ -99,6 +100,16 @@ describe('loops', () => {
       ...['campfire-crackle', 'mist-loop', 'ribbon-draw', 'handshake-heartbeat'],
       ...['weather-wind', 'weather-rain', 'weather-birds', 'weather-crickets', 'weather-snow'],
     ]);
+  });
+
+  it.each(LOOPS.filter((id) => id.startsWith('weather-')))('%s never passes by like a car', (id) => {
+    const sound = EFFECTS[id].render(new Random(`${id}/0`), 0);
+    // what an ear knows a car by: low noise that grows for seconds and goes again
+    const low = lowpass(lowpass(sound, 1000), 1000);
+    const heard = Array.from({ length: Math.floor(low.length / SAMPLE_RATE) }, (_, second) =>
+      loudnessOf(low.slice(samples(second), samples(second + 1))),
+    );
+    expect(Math.max(...heard) - Math.min(...heard)).toBeLessThan(8);
   });
 
   it.each(LOOPS)('%s closes without a seam', (id) => {
