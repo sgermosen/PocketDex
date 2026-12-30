@@ -85,9 +85,10 @@ A child gets its own chair at the table without an address, a password or a name
 
 **Looked at by 2026-12-29-a** (30 December, somebody who had not built it): played with two phones, attacked, and repaired. What was wrong stands below, each with its reason.
 
-**Works**, on both phones and in both languages. All 14 tests of `e2e/pairing.spec.ts` are green with the last change (on a machine of GitHub, 30 December, 12:30 UTC), and so is everything else that reads a code: `friends`, `place-globe`, `scanner` (28 tests, with the change of the scanner). They play the whole way
-with two phones (picture, typing, a guest whose game comes along, a second grown-up, a disconnected child that comes back), everything that can go wrong on it (no account yet, a letter that was not opened, a code that is too old, a wrong code, a lost answer, no network, a full table, the
-wrong phone, a finger that touches everything twice), and the whole way once more with the largest letters and big buttons on 320 x 568.
+**Works**, on both phones and in both languages. All 16 tests of `e2e/pairing.spec.ts` are green with the last change (30 December, 13:25 UTC on a machine of GitHub; *with a full table* was red there because of a race in the test itself, and is green since 13:26). Everything else that reads a code is, too:
+`friends`, `place-globe`, `scanner` (28 tests, with the change of the scanner), and `everybody` and `sizes` for both screens (16 tests, 13:28 UTC, now also with the page of the password). The sixteen play the whole way with two phones (picture, typing, a guest whose game comes along, a second grown-up, a disconnected
+child that comes back), everything that can go wrong on it (no account yet, a letter that was not opened, a password that is wrong or forgotten, a code that is too old, a wrong code, a lost answer, no network, a full table, the wrong phone, a finger that touches everything twice), and the whole way once more
+with the largest letters and big buttons on 320 x 568.
 **Every picture was looked at** on a small phone, a phone and a tablet, and every page also with the bars of eight real phones and on three that fold (closed, square, like a book): what can be touched stands above the lower edge. Two exceptions: the consent is read to its end anyway, and *Or type the letters* (see
 "Most phones show one way at a time"). All 29 states were laid out a second time as a real phone does it (`unlikeOnAPhone`, on 320 points with letters of 2, on 360, on 390 with 1.3, and on a tablet): nothing is different. The first page of both screens was also seen in the real Android app, on an emulator.
 
@@ -120,7 +121,8 @@ seen by a camera.
   places at the edge: *Or type the letters* waits above them then, on low phones below the edge, because the camera has just shown that it works. `belowTheEdge` in `e2e/support/bars.ts` looks for the same on any page.
 - **Whoever comes back reads once that nothing was lost.** After "back" the shorter sentence stands there: the long one pushed *This is the code from before* below the button.
 - **A code for another grown-up needs the password of whoever invites** (`Password.tsx`; asked for by the look at everything that protects a child, see *Seen from outside* at the end). Whoever joins with it may do everything, so a phone that somebody has lent or left on a table is not enough.
-  Every new code asks again: after ten minutes somebody else may hold the phone, and the password is kept nowhere. A wrong one is emptied; after a broken connection what was typed stays. Whoever still comes in with the first code while this phone asks is noticed at once.
+  Every new code asks again: after ten minutes somebody else may hold the phone, and the password is kept nowhere. A wrong one is emptied; after a broken connection what was typed stays. Whoever still comes in with the first code while this phone asks for the next one is noticed at once, and the
+  new code does not push that good news aside.
 - **The way to a new password stands below the field, in sight on every phone.** People stay signed in for months, so many have forgotten it. That is why small phones have no picture on this page. The letter goes to the address of the account; the new password ends every session, also the one of
   this phone, and *Sign in again* leads straight to the fields now and no longer over a second page that says the same.
 - **A new password forgives the wrong guesses at the old one** (`clearEverywhere` in `apps/server/src/http/limits.ts`). Whoever tried six old ones, read our letter and typed the new one was told to wait for a quarter of an hour.
@@ -153,10 +155,11 @@ seen by a camera.
   question once lay over the page that it wants to lead to.
 - **While an answer is on its way, "back" does nothing**: whoever went away would never hear whether the child sits at the table. On *Who do you want to be?* there is no way back at all: the phone has joined already.
 
-**The checks:** GitHub was green for 92f32ad, which has the last change of this task (12:26 UTC: types, lint, 6688 tests, recipes, content, backlog, privacy, licences). 3.4 to 3.6 of the release checklist are proved by *first an account, then an opened letter* and *nothing leaves the phone before a real yes* in
+**The checks:** on GitHub, ef35609 has the last change of the code (13:29 UTC: types, lint, 7095 tests, recipes, content, backlog). One test is red in it, `ui/gestures.test.ts`: it wants to know the other way for the new tap in `stage/flat/FlatGlobe.tsx`, that is the unfinished T-037. 92f32ad was green
+altogether (12:26 UTC), before the password. 3.4 to 3.6 of the release checklist are proved by *first an account, then an opened letter* and *nothing leaves the phone before a real yes* in
 `e2e/pairing.spec.ts`, and by `apps/server/test/accounts/consent.test.ts`.
 
-**The very next step:** the runs on GitHub with the password (`pairing`; `account friends play-on coop`; `everybody sizes`; started 13:06 UTC) and the check job. After that nothing in the code: two real phones side by side, line S4.
+**The very next step:** nothing in the code. Two real phones side by side, line S4.
 
 **Seen from outside** (2026-12-30-a, 12:24 UTC), please before you say `done`: **an invitation for a second grown-up asks for the password of whoever invites**, as `DELETE /v1/family/players/:id` does. Everything around it is built since 12:20: every other grown-up with a confirmed address gets a letter when somebody joins, and until the new one has
 confirmed an address nothing about a child can be changed (`families.ts`, `accounts.ts`). The recipe: `packages/core/src/routes.ts` gives `POST /v1/family/invite` the body `{ password: string }`; `apps/server/src/routes/family.ts` reads `z.strictObject({ password: givenPassword })` and calls `accounts.needPassword(session.playerId, body.password)`
