@@ -5,7 +5,9 @@ phase: 1
 tier: opus
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-30 02:28
+by: 2026-12-30-a
 needs: [T-021, T-054, T-055]
 files: [apps/mobile/src/features/match/index.ts (new), apps/mobile/src/features/match/MatchScreen.tsx (new), apps/mobile/src/features/match/TeamTable.tsx (new), apps/mobile/src/features/match/CheerTable.tsx (new), apps/mobile/src/features/match/ClosingRing.tsx (new), apps/mobile/src/features/match/PaperFan.tsx (new), apps/mobile/src/features/match/EndCard.tsx (new), apps/mobile/src/features/match/solo.ts (new), apps/mobile/src/features/match/beats.ts (new), apps/mobile/src/features/match/use-show.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/match.ts, packages/i18n/src/es/match.ts, apps/mobile/test/features/match.test.ts (new), e2e/match.spec.ts (new)]
 verify: npx vitest run --project mobile features/match && npm run e2e -- match
@@ -92,3 +94,6 @@ uses the same table, ring and fan later, so keep them free of everything that is
 - [ ] Losing leads to a friend and another try, and to nothing that can be bought or used up
 - [ ] Pictures of all states in both languages, on the small phone and on a tablet, were looked at; two of them with the 3D picture
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.

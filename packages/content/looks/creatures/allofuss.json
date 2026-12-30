@@ -1,494 +1,113 @@
 {
- "id": "allofuss",
- "name": "Allofuss",
- "memory": "The crooked one, with a thumb in the corner. It is the only one with all of us.",
- "pal": {
-  "a": "#2fb9ae",
-  "b": "#8e3b62",
-  "c": "#f2715a",
-  "w": "#fff3e2",
-  "y": "#ffcb4a",
-  "v": "#a98be0",
-  "s": "#cdd3dc",
-  "k": "#3b2230"
- },
- "mat": "vinyl",
- "yaw": -12,
- "life": {
-  "hop": 0.24,
-  "speed": 0.95,
-  "breath": 0.5
- },
- "parts": [
-  {
-   "id": "frame",
-   "at": [
-    -0.1,
-    0.9,
-    0
-   ],
-   "rot": [
-    -4,
-    0,
-    9
-   ],
-   "bone": "body",
-   "soft": false,
-   "parts": [
+  "id": "allofuss",
+  "name": "Allofuss",
+  "memory": "The crooked one, with a thumb in the corner. It is the only one with all of us.",
+  "pal": {
+    "a": "#2fb9ae", "b": "#8e3b62", "c": "#f2715a", "w": "#fff3e2", "y": "#ffcb4a", "v": "#a98be0", "s": "#cdd3dc",
+    "k": "#3b2230"
+  },
+  "mat": "vinyl",
+  "yaw": -12,
+  "life": { "hop": 0.24, "speed": 0.95, "breath": 0.5 },
+  "parts": [
     {
-     "id": "back",
-     "shape": "slab",
-     "out": "rect",
-     "radius": 0.05,
-     "size": [
-      1.3,
-      1.12
-     ],
-     "depth": 0.1,
-     "bevel": 0.02,
-     "at": [
-      0,
-      0,
-      -0.03
-     ],
-     "c": [
-      "w-8",
-      "w"
-     ],
-     "mat": "paper",
-     "soft": false
-    },
-    {
-     "id": "rim",
-     "shape": "loop",
-     "out": "rect",
-     "radius": 0.14,
-     "size": [
-      1.36,
-      1.16
-     ],
-     "r": 0.125,
-     "asp": [
-      1,
-      0.85
-     ],
-     "c": "a",
-     "mat": "gloss",
-     "nu": 64
-    },
-    {
-     "id": "body",
-     "shape": "slab",
-     "out": "rect",
-     "radius": 0.24,
-     "size": [
-      0.94,
-      0.8
-     ],
-     "depth": 0.26,
-     "bevel": 0.1,
-     "puff": 0.03,
-     "at": [
-      -0.05,
-      0.12,
-      0.1
-     ],
-     "c": [
-      "c-6",
-      "c+8"
-     ],
-     "soft": false,
-     "nu": 52
-    },
-    {
-     "id": "plate",
-     "shape": "slab",
-     "half": true,
-     "out": "rect",
-     "radius": 0.18,
-     "size": [
-      0.8,
-      0.66
-     ],
-     "depth": 0.08,
-     "bevel": 0.035,
-     "at": [
-      -0.05,
-      0.12,
-      0.22
-     ],
-     "c": "w",
-     "bone": "body",
-     "soft": false,
-     "nu": 52
-    },
-    {
-     "use": "lens",
-     "at": [
-      -0.05,
-      0.13,
-      0.25
-     ],
-     "r": 0.085,
-     "long": 0.08,
-     "c": "c",
-     "rim": "w-6",
-     "glass": "#57c4c4"
-    },
-    {
-     "id": "gran",
-     "shape": "ball",
-     "r": [
-      0.27,
-      0.25,
-      0.2
-     ],
-     "sq": 2.3,
-     "at": [
-      0.4,
-      -0.3,
-      0.27
-     ],
-     "c": [
-      "v-6",
-      "v+8"
-     ],
-     "bone": "body",
-     "soft": false
-    },
-    {
-     "id": "bun",
-     "shape": "ball",
-     "r": [
-      0.13,
-      0.11,
-      0.12
-     ],
-     "at": [
-      0.47,
-      -0.05,
-      0.24
-     ],
-     "c": "v+30",
-     "mat": "flock",
-     "bone": "body",
-     "soft": false
-    },
-    {
-     "id": "kid",
-     "shape": "ball",
-     "r": [
-      0.23,
-      0.21,
-      0.18
-     ],
-     "sq": 2.3,
-     "at": [
-      -0.46,
-      -0.36,
-      0.28
-     ],
-     "c": [
-      "y-6",
-      "y+8"
-     ],
-     "bone": "body",
-     "soft": false
-    },
-    {
-     "id": "curl",
-     "shape": "tube",
-     "path": [
-      [
-       -0.47,
-       -0.17,
-       0.27
-      ],
-      [
-       -0.5,
-       -0.04,
-       0.27
-      ],
-      [
-       -0.42,
-       -0.01,
-       0.29
+      "id": "frame", "at": [-0.1, 0.9, 0], "rot": [-4, 0, 9], "bone": "body", "soft": false,
+      "parts": [
+        {
+          "id": "back", "shape": "slab", "out": "rect", "radius": 0.05, "size": [1.3, 1.12], "depth": 0.1,
+          "bevel": 0.02, "at": [0, 0, -0.03], "c": ["w-8", "w"], "mat": "paper", "soft": false
+        },
+        {
+          "id": "rim", "shape": "loop", "out": "rect", "radius": 0.14, "size": [1.36, 1.16], "r": 0.125,
+          "asp": [1, 0.85], "c": "a", "mat": "gloss", "nu": 64
+        },
+        {
+          "id": "body", "shape": "slab", "out": "rect", "radius": 0.24, "size": [0.94, 0.8], "depth": 0.26,
+          "bevel": 0.1, "puff": 0.03, "at": [-0.05, 0.12, 0.1], "c": ["c-6", "c+8"], "soft": false, "nu": 52
+        },
+        {
+          "id": "plate", "shape": "slab", "half": true, "out": "rect", "radius": 0.18, "size": [0.8, 0.66],
+          "depth": 0.08, "bevel": 0.035, "at": [-0.05, 0.12, 0.22], "c": "w", "bone": "body", "soft": false, "nu": 52
+        },
+        {
+          "use": "lens", "at": [-0.05, 0.13, 0.25], "r": 0.085, "long": 0.08, "c": "c", "rim": "w-6",
+          "glass": "#57c4c4"
+        },
+        {
+          "id": "gran", "shape": "ball", "r": [0.27, 0.25, 0.2], "sq": 2.3, "at": [0.4, -0.3, 0.27],
+          "c": ["v-6", "v+8"], "bone": "body", "soft": false
+        },
+        {
+          "id": "bun", "shape": "ball", "r": [0.13, 0.11, 0.12], "at": [0.47, -0.05, 0.24], "c": "v+30",
+          "mat": "flock", "bone": "body", "soft": false
+        },
+        {
+          "id": "kid", "shape": "ball", "r": [0.23, 0.21, 0.18], "sq": 2.3, "at": [-0.46, -0.36, 0.28],
+          "c": ["y-6", "y+8"], "bone": "body", "soft": false
+        },
+        {
+          "id": "curl", "shape": "tube", "path": [[-0.47, -0.17, 0.27], [-0.5, -0.04, 0.27], [-0.42, -0.01, 0.29]],
+          "r": [0.035, 0.03, 0.04], "c": "y-16", "bone": "body", "soft": false, "nu": 9
+        },
+        {
+          "id": "thumb", "bone": "body", "soft": false, "at": [0.54, 0.45, 0.17], "rot": [0, 0, 128],
+          "parts": [
+            { "shape": "ball", "r": [0.15, 0.3, 0.1], "sq": 2.4, "at": [0, 0, 0], "c": ["b+22", "b+8"] },
+            {
+              "shape": "ball", "r": [0.09, 0.11, 0.03], "sq": 2.6, "at": [0, 0.15, 0.085], "c": "b+60", "mat": "gloss"
+            }
+          ]
+        },
+        {
+          "id": "string", "shape": "tube", "path": [[-0.5, 0.66, -0.02], [0.12, 1, -0.02], [0.5, 0.66, -0.02]],
+          "r": 0.024, "c": "k+20", "mat": "cloth", "nu": 7, "bone": "body", "soft": false
+        },
+        {
+          "id": "nail", "at": [0.12, 1, -0.03], "rot": [70, 0, -8], "bone": "body", "soft": false,
+          "parts": [
+            {
+              "shape": "tube", "path": [[0, -0.14, 0], [0, 0.1, 0]], "r": [0.008, 0.024], "c": "s", "mat": "steel",
+              "nu": 9
+            },
+            { "shape": "ball", "r": [0.062, 0.02, 0.062], "at": [0, 0.11, 0], "c": "s+6", "mat": "steel" }
+          ]
+        }
       ]
-     ],
-     "r": [
-      0.035,
-      0.03,
-      0.04
-     ],
-     "c": "y-16",
-     "bone": "body",
-     "soft": false,
-     "nu": 9
     },
     {
-     "id": "thumb",
-     "bone": "body",
-     "soft": false,
-     "at": [
-      0.54,
-      0.45,
-      0.17
-     ],
-     "rot": [
-      0,
-      0,
-      128
-     ],
-     "parts": [
-      {
-       "shape": "ball",
-       "r": [
-        0.15,
-        0.3,
-        0.1
-       ],
-       "sq": 2.4,
-       "at": [
-        0,
-        0,
-        0
-       ],
-       "c": [
-        "b+22",
-        "b+8"
-       ]
-      },
-      {
-       "shape": "ball",
-       "r": [
-        0.09,
-        0.11,
-        0.03
-       ],
-       "sq": 2.6,
-       "at": [
-        0,
-        0.15,
-        0.085
-       ],
-       "c": "b+60",
-       "mat": "gloss"
-      }
-     ]
-    },
-    {
-     "id": "string",
-     "shape": "tube",
-     "path": [
-      [
-       -0.5,
-       0.66,
-       -0.02
+      "id": "square", "at": [0.86, 0.27, 0.3], "rot": [-9, -10, -8], "move": ["sway", 3, 0.35, 0.7],
+      "pivot": [0, -0.25, 0],
+      "parts": [
+        {
+          "id": "squarePic", "shape": "slab", "out": "rect", "size": [0.36, 0.36], "depth": 0.05, "bevel": 0.015,
+          "c": "w", "mat": "paper",
+          "paint": [{ "p": "hem", "c": "a", "out": "heart", "inset": 0.24, "w": 0.03, "dash": 0.05, "gap": 0.04 }],
+          "loose": true
+        },
+        {
+          "shape": "loop", "out": "rect", "radius": 0.06, "size": [0.42, 0.42], "r": 0.06, "asp": [1, 0.9], "c": "c",
+          "mat": "gloss", "nu": 40
+        }
       ],
-      [
-       0.12,
-       1.0,
-       -0.02
-      ],
-      [
-       0.5,
-       0.66,
-       -0.02
-      ]
-     ],
-     "r": 0.024,
-     "c": "k+20",
-     "mat": "cloth",
-     "nu": 7,
-     "bone": "body",
-     "soft": false
+      "loose": true
+    }
+  ],
+  "face": {
+    "on": "plate", "x": -0.17, "y": 1.12, "gap": 0.46, "roll": 9,
+    "eye": { "kind": "round", "size": 0.135, "ink": "k", "glow": "#57c4c4" }, "mouth": "laugh", "happy": "laugh",
+    "mouthY": -0.2, "mouthSize": 0.13, "blush": "#ff9c8c", "blushY": -0.1
+  },
+  "faces": [
+    {
+      "on": "gran", "x": 0.34, "y": 0.69, "gap": 0.22, "roll": 9,
+      "eye": { "kind": "bean", "size": 0.085, "ink": "k", "glow": "#ff9db8" }, "mouth": "open", "happy": "laugh",
+      "mouthSize": 0.075, "blush": "#ff9cc0"
     },
     {
-     "id": "nail",
-     "at": [
-      0.12,
-      1.0,
-      -0.03
-     ],
-     "rot": [
-      70,
-      0,
-      -8
-     ],
-     "bone": "body",
-     "soft": false,
-     "parts": [
-      {
-       "shape": "tube",
-       "path": [
-        [
-         0,
-         -0.14,
-         0
-        ],
-        [
-         0,
-         0.1,
-         0
-        ]
-       ],
-       "r": [
-        0.008,
-        0.024
-       ],
-       "c": "s",
-       "mat": "steel",
-       "nu": 9
-      },
-      {
-       "shape": "ball",
-       "r": [
-        0.062,
-        0.02,
-        0.062
-       ],
-       "at": [
-        0,
-        0.11,
-        0
-       ],
-       "c": "s+6",
-       "mat": "steel"
-      }
-     ]
+      "on": "kid", "x": -0.5, "y": 0.5, "gap": 0.19, "roll": 9,
+      "eye": { "kind": "round", "size": 0.078, "ink": "k", "glow": "#ff9d5a" }, "mouth": "gap", "happy": "laugh",
+      "mouthSize": 0.075, "blush": "#ff9a5a"
     }
-   ]
-  },
-  {
-   "id": "square",
-   "at": [
-    0.86,
-    0.27,
-    0.3
-   ],
-   "rot": [
-    -9,
-    -10,
-    -8
-   ],
-   "move": [
-    "sway",
-    3,
-    0.35,
-    0.7
-   ],
-   "pivot": [
-    0,
-    -0.25,
-    0
-   ],
-   "parts": [
-    {
-     "id": "squarePic",
-     "shape": "slab",
-     "out": "rect",
-     "size": [
-      0.36,
-      0.36
-     ],
-     "depth": 0.05,
-     "bevel": 0.015,
-     "c": "w",
-     "mat": "paper",
-     "paint": [
-      {
-       "p": "hem",
-       "c": "a",
-       "out": "heart",
-       "inset": 0.24,
-       "w": 0.03,
-       "dash": 0.05,
-       "gap": 0.04
-      }
-     ],
-     "loose": true
-    },
-    {
-     "shape": "loop",
-     "out": "rect",
-     "radius": 0.06,
-     "size": [
-      0.42,
-      0.42
-     ],
-     "r": 0.06,
-     "asp": [
-      1,
-      0.9
-     ],
-     "c": "c",
-     "mat": "gloss",
-     "nu": 40
-    }
-   ],
-   "loose": true
-  }
- ],
- "face": {
-  "on": "plate",
-  "x": -0.17,
-  "y": 1.12,
-  "gap": 0.46,
-  "roll": 9,
-  "eye": {
-   "kind": "round",
-   "size": 0.135,
-   "ink": "k",
-   "glow": "#57c4c4"
-  },
-  "mouth": "laugh",
-  "happy": "laugh",
-  "mouthY": -0.2,
-  "mouthSize": 0.13,
-  "blush": "#ff9c8c",
-  "blushY": -0.1
- },
- "faces": [
-  {
-   "on": "gran",
-   "x": 0.34,
-   "y": 0.69,
-   "gap": 0.22,
-   "roll": 9,
-   "eye": {
-    "kind": "bean",
-    "size": 0.085,
-    "ink": "k",
-    "glow": "#ff9db8"
-   },
-   "mouth": "open",
-   "happy": "laugh",
-   "mouthSize": 0.075,
-   "blush": "#ff9cc0"
-  },
-  {
-   "on": "kid",
-   "x": -0.5,
-   "y": 0.5,
-   "gap": 0.19,
-   "roll": 9,
-   "eye": {
-    "kind": "round",
-    "size": 0.078,
-    "ink": "k",
-    "glow": "#ff9d5a"
-   },
-   "mouth": "gap",
-   "happy": "laugh",
-   "mouthSize": 0.075,
-   "blush": "#ff9a5a"
-  }
- ],
- "pose": {
-  "head": [
-   0,
-   0,
-   0
-  ]
- }
+  ],
+  "pose": { "head": [0, 0, 0] }
 }

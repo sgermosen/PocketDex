@@ -199,6 +199,7 @@ function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGon
                     {...(grownUp || tight ? {} : { icon: 'sign-next' })}
                     kind="quiet"
                     wide
+                    style={styles.link}
                     onPress={asked.link.onPress}
                     testID="dialog-link"
                   />
@@ -237,6 +238,8 @@ function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGon
 }
 
 const styles = StyleSheet.create({
+  // a link has no face, so its letters may stand where the letters of the text stand
+  link: { marginHorizontal: -SPACE.normal },
   veil: { backgroundColor: colours.veil },
   middle: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: SPACE.large },
   card: {

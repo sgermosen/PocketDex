@@ -24,7 +24,7 @@ export const species = inFestival('harvest-thanks', 357, [
   ]),
   // ------------------------------------------------------------ the round moon
   ...single({ element: 'shine', mood: 'shy', seal: 'moon', treat: 'cheese-moon', ring: 1, daypart: 'dusk', build: 'bright' }, {
-    id: 'moondesto', name: 'Moondesto', tint: ['#f9a95e', '#fff1cf'], rarity: 'rare',
+    id: 'moondesto', name: 'Moondesto', tint: ['#ffe58c', '#c9573f'], rarity: 'rare',
     moment: 'Born when the biggest moon of the year rose over the roofs and was a tiny white dot in every photo.',
     mischief: 'Hides from every phone behind a chimney that is much too thin for it.',
     gift: 'Is still there when the phone is back in the pocket, and ten times as big.',

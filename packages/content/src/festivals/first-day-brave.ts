@@ -24,7 +24,7 @@ export const species = inFestival('first-day-brave', 353, [
   ]),
   // ------------------------------------------------------------ new shoes
   ...single({ element: 'zap', mood: 'jumpy', seal: 'infinity', treat: 'honey-toast', ring: 1, build: 'zippy' }, {
-    id: 'zippato', name: 'Zippato', tint: ['#ffd21f', '#1f3a78'],
+    id: 'zippato', name: 'Zippato', tint: ['#ffd21f', '#16a39a'],
     moment: 'Born in the shoe shop, on the test run to the door and back. In new shoes you really are faster.',
     mischief: 'Takes every corner at full speed and asks: "Did you see that?" You did not see it.',
     gift: 'Always has a little room at the front, for everything you are still going to become.',

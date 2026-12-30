@@ -2,7 +2,7 @@
   "id": "cartonaut",
   "name": "Cartonaut",
   "memory": "Behind the word zero sits somebody small in a big box, and the sofa is very far down.",
-  "pal": { "a": "#f0f3f8", "b": "#e9573f", "c": "#c89b66", "d": "#4aa8e0", "s": "#c3cbd6", "f": "#ff9238", "y": "#ffd257", "n": "#3b4a63" },
+  "pal": { "a": "#f0f3f8", "b": "#e9573f", "c": "#c89b66", "s": "#c3cbd6", "f": "#ff9238", "y": "#ffd257", "n": "#3b4a63" },
   "mat": "paper",
   "yaw": -24,
   "parts": [
@@ -11,7 +11,7 @@
     { "id": "top", "shape": "lathe", "sec": 9, "stretch": [1, 0.92], "nu": 40, "at": [0.01, 1.36, 0], "rot": [0, -9, 2], "prof": [[0, 0], [0.36, 0, 0.03], [0.35, 0.3, 0.03], [0, 0.3]], "c": "a", "paint": [{ "p": "patch", "c": "b", "seam": "b", "at": [0.5, 0.42], "size": [0.44, 0.13], "roll": 3 }] },
     { "id": "face", "shape": "ball", "r": [0.33, 0.32, 0.13], "sq": [3, 2.6], "at": [0, 1.03, 0.31], "c": ["c-4", "c+8"], "bone": "head" },
     { "id": "frame", "shape": "loop", "out": "circle", "size": [0.71, 0.71], "r": 0.045, "asp": [1, 1.1], "at": [0, 1.04, 0.45], "c": "n", "mat": "rubber", "nu": 40 },
-    { "id": "belt", "shape": "ring", "R": [0.522, 0.449], "r": 0.062, "asp": [0.24, 1], "sec": 4, "plan": 9, "nu": 48, "at": [0, 0.69, 0], "c": "d", "mat": "satin" },
+    { "id": "belt", "shape": "ring", "R": [0.522, 0.449], "r": 0.062, "asp": [0.24, 1], "sec": 4, "plan": 9, "nu": 48, "at": [0, 0.69, 0], "c": "b", "mat": "satin", "paint": [{ "p": "dots", "c": "y+40", "nu": 15, "nv": 1, "r": 0.04, "shape": "flower", "stagger": 0 }] },
     { "id": "sieve", "on": { "p": "top", "at": "top", "sink": 0.19 }, "rot": [4, 0, -9], "move": ["hopper", 0.5], "mat": "steel", "parts": [
       { "id": "dome", "shape": "lathe", "prof": [[0.46, 0.0, 0.012], [0.48, 0.03, 0.012], [0.43, 0.045, 0.02], [0.41, 0.16, 0.12], [0.3, 0.33, 0.14], [0.14, 0.4, 0.04], [0, 0.405]], "c": "s", "paint": [{ "p": "dots", "c": "n", "nu": 18, "nv": 6, "r": 0.02, "v": [0.3, 0.86] }] },
       { "shape": "ring", "R": 0.15, "r": 0.024, "at": [0, 0.415, 0], "c": "s-8" },

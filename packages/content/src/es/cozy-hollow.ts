@@ -405,13 +405,13 @@ export const globe: GlobeText = {
       // abrazo + corazón
       name: 'Abrazón',
       moment: 'Nació del peluche que iba a todas partes, hasta que quedó planito de tantos abrazos.',
-      mischief: 'Se le cae un ojo y te mira con el otro.',
+      mischief: 'Se le cae una oreja y te escucha con la otra.',
       gift: 'Recuerda todos los cuentos que le contaste. Hasta el de la cuchara.',
       askTogether: '¿Quién fue tu primer amigo de peluche?',
       trick: 'Abrazo planito',
     },
     yawnder: {
-      // bostezo + cama: there is a bed in its mouth
+      // bostezo + cama: it wears its own bed, and yawns in it
       name: 'Bostecama',
       moment: 'Nació de un bostezo que le dio la vuelta a toda la mesa.',
       mischief: 'Salta de cara en cara. Tú ya estás bostezando, ¿verdad?',

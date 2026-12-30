@@ -82,18 +82,18 @@ Three people who had never seen a Brumigo looked at the sheets without names on 
 what is different now. **MUST** comes first; for all others the line names the effect, and a better idea that keeps the joke is welcome. (22 more are being drawn in T-090 to T-092: what was said about them stands there, under *Seen from outside*.)
 
 **The festivals**
-- [ ] zippato: **MUST.** Everybody sees a bare bottom. A shoe from the front: one round toe cap with the whole face on it, the tongue of the shoe up behind it, the bow on top. No two halves, no crease.
-- [ ] bravigate: **MUST.** Everybody sees gravestones. A gate of a school: two wings of pointed pickets in yellow, red and blue with hinges, holding hands where the latch is, a paper garland below the bell. No slab with a round top, no tear.
-- [ ] costumato: **MUST.** No pins near a face. A tomato in a costume that was sewn at home: big buttons, a measuring tape as a scarf, felt leaves, clothes pegs. It smiles.
-- [ ] moondesto: **MUST.** Everybody sees a bottom with a chimney in it. A pale yellow moon with craters (not the colour of skin), its face whole and in the middle; it is too modest to shine and peeps out from behind a small roof with the chimney beside it.
-- [ ] wettermelon: No leaf in front of the body, no two balls: a melon that laughs under its leaf as an umbrella; flat cheeks.
-- [ ] allofuss: All eyes open, everybody laughs and squeezes into one frame in a bright colour. No golden ovals, they look like pictures of the dead.
-- [ ] boxtimist: **MUST.** A brown parcel with a wide smile and light blue tape belongs to a shop. Red and white string or tape with flowers, an open laughing mouth, windows and a sun painted on by children.
-- [ ] bravelly: The strawberry sits high up where the heart is, the legs stand apart, the body in lemon or green.
-- [ ] tomanorak: The anorak is closed with toggles; a bright tomato with a leaf as a fringe looks out of the hood. No laced chest.
-- [ ] crumplet: Unfinished: eyes in the proportion of all others, clear ears, one sees at once what it is made of.
-- [ ] wobbolt: Say at once what it is. No mask, no blades, nothing that is not joined.
-- [ ] shelterella: All drops blue.
+- [x] zippato (done: a yellow high-top shoe from the front: the round toe cap is the whole face, behind it three red laces, the tongue and a big red bow; sole in cream and sea green instead of navy): **MUST.** Everybody sees a bare bottom. A shoe from the front: one round toe cap with the whole face on it, the tongue of the shoe up behind it, the bow on top. No two halves, no crease.
+- [x] bravigate (done: two wings of pointed pickets in yellow, red and blue with hinges between green posts; the tall yellow one holds hands with the small red one, paper flags beside the bell, no tear): **MUST.** Everybody sees gravestones. A gate of a school: two wings of pointed pickets in yellow, red and blue with hinges, holding hands where the latch is, a paper garland below the bell. No slab with a round top, no tear.
+- [x] costumato (done: no pins and no needle: big buttons, a measuring tape, clothes pegs on the felt leaves, an open laugh): **MUST.** No pins near a face. A tomato in a costume that was sewn at home: big buttons, a measuring tape as a scarf, felt leaves, clothes pegs. It smiles.
+- [x] moondesto (done: a pale yellow moon with craters that holds a small blue roof in front of its tummy; the chimney stands beside the whole face and hides one cheek): **MUST.** Everybody sees a bottom with a chimney in it. A pale yellow moon with craters (not the colour of skin), its face whole and in the middle; it is too modest to shine and peeps out from behind a small roof with the chimney beside it.
+- [x] wettermelon (done: laughs under a leaf that it holds up like an umbrella; flat cheeks, knot and drops at the side): No leaf in front of the body, no two balls: a melon that laughs under its leaf as an umbrella; flat cheeks.
+- [x] allofuss (done: one bright turquoise frame with three laughing faces, all eyes open, and a small empty coral frame beside it; no gold): All eyes open, everybody laughs and squeezes into one frame in a bright colour. No golden ovals, they look like pictures of the dead.
+- [x] boxtimist (done: red gift tape with white flowers, an open laughing mouth, a painted sun, rocket windows and painted flames; Cartonaut wears the same tape now): **MUST.** A brown parcel with a wide smile and light blue tape belongs to a shop. Red and white string or tape with flowers, an open laughing mouth, windows and a sun painted on by children.
+- [x] bravelly (done: lime jelly, the strawberry high where the heart is, legs apart, both fists up): The strawberry sits high up where the heart is, the legs stand apart, the body in lemon or green.
+- [x] tomanorak (done: wooden toggles, a bright red face with the leaves as a fringe, the red sheet looks out below the hem, a striped paper lantern; the trick is called "Coat Off, Ta-Da!"): The anorak is closed with toggles; a bright tomato with a leaf as a fringe looks out of the hood. No laced chest.
+- [x] crumplet (done: writing paper with blue lines, two corners of the sheet as ears, eyes in the usual size, a pink heart on the forehead): Unfinished: eyes in the proportion of all others, clear ears, one sees at once what it is made of.
+- [x] wobbolt (done: a brass screw with a wide slotted head, a thread down to its tip and a loose nut; a slice of toast sticks in the slot, no band over the eyes): Say at once what it is. No mask, no blades, nothing that is not joined.
+- [x] shelterella (done: all drops at the hem are blue and shaped like drops): All drops blue.
 
 **Crumb Kingdom**
 - [ ] falsalarma: **MUST.** Not a white round cat with an ornament at one ear. A smoke alarm that cries over every slice of toast: grey or mint plastic with slits, a red lamp on the forehead, no cat's ears, no flower. The kitchen towels that fan air stay.
@@ -131,11 +131,11 @@ what is different now. **MUST** comes first; for all others the line names the e
 - [x] muchlonger: Nothing like bowels: a wind sock or hose in clear stripes of yellow, white and blue, a clean ring at the end, awake eyes. **Now:** yellow, white and blue in three tidy loops, a clean blue ring, no tongue, big awake eyes; the snail overtakes beside it.
 - [x] armaduck: No pipe. A ring for soap bubbles or a spyglass. **Now:** the dark bath plug is gone, it holds a brass spyglass away from its beak.
 - [x] spadoodle: The face is free: arms down, eyes with their white, the handle in a second colour. **Now:** fists on its hips, eyes with their white, the handle is yellow on both spades.
-- [ ] stayfish: It stays because it is so comfortable: it leans on its stone, face twice as large and happy, sunny orange with light spots.
-- [ ] foghankie: **MUST.** Not a covered person of whom one sees only the eyes. A handkerchief with four knotted corners as a cap, the whole face free, the horn in the hand beside the mouth, blue and white.
-- [ ] tidelia: So pale that it disappears. Strong colours from sea green to coral, a clear face.
-- [ ] sandalune: The moon in a sandal: the moon pale yellow, the sandal bright red or blue with a buckle, a larger face.
-- [ ] paragusto: Parasol and gust: one joke only, and one sees a sunshade that the wind has turned inside out.
+- [x] stayfish: It stays because it is so comfortable: it leans on its stone, face twice as large and happy, sunny orange with light spots. **Now:** sits upright and leans on its stone, light spots, a face twice as large that grins; the stone has a little front door, its text says so.
+- [x] foghankie: **MUST.** Not a covered person of whom one sees only the eyes. A handkerchief with four knotted corners as a cap, the whole face free, the horn in the hand beside the mouth, blue and white. **Now:** a plump bean of blue cotton, a checked handkerchief with four knots as a cap, the whole face free, the horn in its hand beside the mouth.
+- [x] tidelia: So pale that it disappears. Strong colours from sea green to coral, a clear face. **Now:** solid and strong: coral, gold and sea green, a crest of foam above large violet eyes, a striped shell.
+- [x] sandalune: The moon in a sandal: the moon pale yellow, the sandal bright red or blue with a buckle, a larger face. **Now:** a pale yellow crescent moon sits in a bright red sandal with a golden buckle, the face on the thick part of the moon.
+- [x] paragusto: Parasol and gust: one joke only, and one sees a sunshade that the wind has turned inside out. **Now:** an umbrella turned inside out in violet and yellow panels on its pole and curved handle; legs, socks, tail and struts are gone, a real sparrow stands in the puddle.
 
 **Backyard Wilds**
 - [ ] earlyberry: **MUST.** In a dark round face the short thick orange-red beak reads as lips, and that is an old insulting picture of black people. A long, slim, pointed, clearly yellow beak without any red, a thin yellow ring around each eye, night blue instead of black, the wings well visible.
@@ -161,17 +161,17 @@ what is different now. **MUST** comes first; for all others the line names the e
 - [ ] toldyousocket: Sockets must not invite small fingers: each one wears the plastic cover for children, in the shape of a flower. So the picture itself teaches it.
 
 **Cozy Hollow**
-- [ ] soxolo: The star of the game: it is on the first picture of every shop page. At first sight a classic sock: toe AND heel in the cobalt blue of its boots instead of cream, the toe flatter and turned to the side, a knitted seam across it. Face, bundle and story stay.
-- [ ] mallowink: Nothing that looks like flesh: the threads are golden caramel, the filling cream. It lifts its top like a hat, and it laughs.
-- [ ] boogentle: A wardrobe at first sight: light wood, two open doors with knobs, a rail with a hanger and a striped shirt. No bow tie. The little tooth may stay.
-- [ ] lampadour: One glance must say lamp: the shade no larger than the body, a warm glow below it, one clear foot, the face lighter.
-- [ ] blankito: Cosy, never tied up: a zip or buttons instead of laces, both hands look out, the eyes awake and cheeky.
-- [ ] hugworn: The most loved rabbit of the house, not the doll of a frightening film: two living eyes, no cross, no loose thread, a soft smile instead of stitches, a heart as a patch instead of the long seam, cloth in faded rose or blue check instead of brown. Worn from being hugged: one thin ear, bald spots, open arms.
-- [ ] yawnder: A yawn, not a mouth that eats: the opening smaller and rosy, a lit night lamp inside, no teeth, both arms stretch.
-- [ ] cinnamonk: Keep the bun and the habit. Take away the disc behind the head and the crossed legs, they belong to a religion: it stands, with a cinnamon stick to lean on, and its eyes are open.
-- [ ] hushabye: Not a blue bear with stars on a moon. Colour first: warm honey or rosy plush, the stars only on a blanket, the moon hangs like a cradle or a hammock.
-- [ ] flaplet: It is the twin of Hoptoast (globe Crumb Kingdom). Another outline and another colour: look what it is meant to be and make exactly that visible.
-- [ ] ouchitect: The small golden pieces at the upper left float in the air: join them or take them away. One glance must say what kind of house it is.
+- [x] soxolo: **done.** toe and heel in the cobalt of its boots with a cream knitted seam, a sharp heel, a longer foot that points to the side. Pairadise follows: each sock wears toe and heel of the other colour.
+- [x] mallowink: **done.** cream marshmallow filled with golden caramel, no pink, no strings: it lifts its upper half like a hat with a band, and laughs.
+- [x] boogentle: **done.** a wardrobe of light wood with two open doors, gold knobs, a rail, a striped shirt on a hanger and a suitcase on top; the purple one sits on the edge and lets its legs hang. No bow tie.
+- [x] lampadour: **done.** one round gold foot, a light blue belly with painted flowers, a yellow glow under a shade that is as wide as the body, pompoms; the mirror stays.
+- [x] blankito: **done.** a zip and one flap that is folded open, both hands hold the rim, awake eyes, a curl of hair; one foot still comes out in the wrong place.
+- [x] hugworn: **done.** rose check, two living eyes, a smile, a blue heart as a patch, one ear hugged thin and one new one of blue stripes, open arms. Its text now loses an ear, not an eye.
+- [x] yawnder: **done.** a small rosy mouth with a glowing moon as a night lamp, no teeth, both arms stretch, its pillow behind it and the star blanket in front: the bed is outside now.
+- [x] cinnamonk: **done.** it stands in habit and sandals and leans on a cinnamon stick, eyes open, the bun is its hair, the middle of the one in its hand is eaten. No disc behind the head.
+- [x] hushabye: **done.** rosy plush, the stars only on the blanket, the moon is a cradle that hangs from a cloud on two cords.
+- [x] flaplet: **done.** a round golden pancake with a pale rim and blueberries instead of butter; a small burnt one has run away at its corner. The walkthrough in the README of the recipes follows.
+- [x] ouchitect: **done.** a house of toy blocks: natural wood with a blue frame, red gable, green chimney, printed blocks below; the stars sit on wires on the roof, the plaster is one slanted strip in skin colour on the raised foot.
 
 **Dreamlight Library**
 - [ ] justaminnow: It has its own little sea in there: it laughs, the tail looks out at the top, water and bubbles instead of sand that buries it.

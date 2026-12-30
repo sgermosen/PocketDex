@@ -67,14 +67,14 @@ Open the finished ones before you start, picture and recipe side by side: `sockr
 
 The brief: *Flaplet was born from the first pancake, the one that never looks right. Silly. Trick: a backflip.*
 
-**Minute 1: the outline.** A pancake is a disc, and a disc is boring. The joke is that it went wrong: lopsided, one burnt corner, and a bit of batter has run
-away and become an arm. That is the outline and the character at the same time.
+**Minute 1: the outline.** A pancake is a disc, and a disc is boring. The joke is that it went wrong: lopsided, a second small one has run away at the corner and got burnt, and a bit of
+batter has become an arm. That is the outline and the character at the same time.
 
 **Minute 2: the body.** A flat thing with an own outline is a `slab`. `out` is a list of corners `[x, y, rounding]` between -0.5 and 0.5. `side` is the pale edge.
 
 ```json
-{ "id": "body", "shape": "slab", "at": [0, 0.62, 0], "out": [[0.02, -0.5, 0.3], [0.4, -0.42, 0.2], "..."],
-  "size": [1.24, 1.06], "depth": 0.34, "bevel": 0.14, "puff": 0.05, "c": "b", "side": "a" }
+{ "id": "body", "shape": "slab", "at": [-0.02, 0.7, 0], "out": [[0, -0.5, 0.22], [0.3, -0.42, 0.22], "..."],
+  "size": [1.2, 1.08], "depth": 0.25, "bevel": 0.1, "puff": 0.05, "c": "b", "side": "a" }
 ```
 
 **Minute 3: the face.** `"face": { "eye": "round", "mouth": "tongue" }` already works: the factory measures the body and finds the place. Look at it with the preview, then make it
@@ -83,12 +83,12 @@ yours: one eye smaller (`odd`), ink in a very dark brown instead of black, laugh
 **Minute 5: limbs from the kit.** `{ "use": "foot", "c": "a" }` stands under the body by itself. The arm exists only once (`"mirror": false`), the other one is the batter:
 a `tube` with a path, two joints (`"chain": 2`) and a movement (`dangle`).
 
-**Minute 7: the topping.** Butter is a `ball` with `"sq": 5` (a soft box), syrup is a short `tube` with the finish `jelly`. The butter gets `["hopper", 0.6]`: it is thrown up
-when the pancake jumps.
+**Minute 7: the topping.** Two blueberries are a `ball` each, their juice is a short `tube` with the finish `jelly`. Blue, because everything else is golden: butter would make it look like toast.
+The berries get `["hopper", 0.6]`: they are thrown up when the pancake jumps.
 
-**Minute 8: surface.** Two soft clouds of colour (`spray`) make it look baked, `speckle` adds the pores, the deformer `lump` takes away the last perfect line.
+**Minute 8: surface.** A soft cloud of colour (`spray`) makes it look baked, `spots` and `speckle` add the pores, the deformer `lump` takes away the last perfect line.
 
-**Minute 9: look from all sides** (`--angles`) and at the movement (`--clips`). The butter had hovered, the third arm looked like a mistake: fixed.
+**Minute 9: look from all sides** (`--angles`) and at the movement (`--clips`). The berries had hovered, the small pancake did not touch the big one: fixed.
 
 This is the complete recipe:
 
@@ -98,45 +98,57 @@ This is the complete recipe:
   "id": "flaplet",
   "name": "Flaplet",
   "memory": "The first pancake never looks right. It tastes best.",
-  "pal": { "a": "#ffe6b0", "b": "#eeb25c", "c": "#a9571f", "d": "#ffd34f", "e": "#c9641f" },
+  "pal": { "a": "#ffefc2", "b": "#f3c56c", "c": "#a9571f", "d": "#4a5fb0", "e": "#cf8436" },
   "mat": "vinyl",
-  "yaw": -20,
+  "yaw": -14,
   "parts": [
     {
-      "id": "body", "shape": "slab", "at": [0, 0.62, 0], "rot": [-4, 0, 3],
+      "id": "body", "shape": "slab", "at": [-0.02, 0.7, 0], "rot": [-6, 0, 4],
       "out": [
-        [0.02, -0.5, 0.3], [0.4, -0.42, 0.2], [0.42, 0, 0.3], [0.5, 0.4, 0.12], [0.2, 0.3, 0.2], [-0.2, 0.5, 0.3],
-        [-0.5, 0.2, 0.3], [-0.42, -0.36, 0.25]
+        [0, -0.5, 0.22], [0.3, -0.42, 0.22], [0.47, -0.2, 0.22], [0.46, 0.08, 0.22], [0.34, 0.36, 0.22],
+        [0.06, 0.47, 0.22], [-0.24, 0.46, 0.22], [-0.44, 0.26, 0.22], [-0.5, -0.04, 0.22], [-0.4, -0.34, 0.22]
       ],
-      "size": [1.24, 1.06], "depth": 0.34, "bevel": 0.14, "puff": 0.05, "c": "b", "side": "a",
+      "size": [1.2, 1.08], "depth": 0.25, "bevel": 0.1, "c": "b", "side": "a",
       "paint": [
-        { "p": "spray", "c": "e", "at": [0.46, 0.5], "r": 0.5, "a": 0.6 },
-        { "p": "spray", "c": "c", "at": [0.94, 0.82], "r": 0.3, "a": 0.95 },
-        { "p": "speckle", "cs": ["c", "e"], "n": 60, "r": [0.007, 0.024], "a": 0.6 }
+        { "p": "spray", "c": "e", "at": [0.5, 0.5], "r": 0.55, "a": 0.35 },
+        {
+          "p": "spots", "c": "e",
+          "at": [[0.14, 0.5, 0.06], [0.6, 0.12, 0.07], [0.86, 0.3, 0.06], [0.66, 0.84, 0.06], [0.36, 0.84, 0.05]],
+          "wob": 0.4, "a": 0.6
+        },
+        { "p": "speckle", "cs": ["e", "c"], "n": 36, "r": [0.007, 0.02], "a": 0.5 }
       ],
-      "deform": [["lump", 0.035, 1.7, 11]]
+      "deform": [["lump", 0.045, 1.5, 11]], "puff": 0.05
     },
     {
-      "id": "batter", "shape": "tube", "r": [0.15, 0.09, 0.07, 0.1], "c": ["a", "b"], "chain": 2,
+      "id": "runaway", "shape": "slab", "at": [0.46, 1.1, -0.01], "rot": [0, 0, -20], "out": "circle",
+      "size": [0.44, 0.4], "depth": 0.19, "bevel": 0.08, "puff": 0.04, "c": "c", "side": "a",
+      "paint": [{ "p": "spray", "c": "b", "at": [0.25, 0.2], "r": 0.2, "a": 0.9 }], "deform": [["lump", 0.03, 2.5, 4]]
+    },
+    {
+      "id": "batter", "shape": "tube", "r": [0.12, 0.075, 0.06, 0.09], "c": ["b", "a"], "chain": 2,
       "wave": ["dangle", 10, 0.6],
-      "path": [[-0.4, 0.56, 0], [-0.62, 0.46, 0.02], [-0.72, 0.3, 0.05], [-0.74, 0.16, 0.06]]
+      "path": [[-0.52, 0.72, 0.02], [-0.72, 0.62, 0.04], [-0.8, 0.42, 0.06], [-0.81, 0.22, 0.08]]
     },
-    { "use": "arm", "mirror": false, "len": 0.28, "c": "a" },
-    { "use": "foot", "c": "a" },
+    { "use": "arm", "mirror": false, "len": 0.32, "r": 0.07, "c": "a", "up": 20, "cheer": [0, 0, 20] },
+    { "use": "foot", "c": "a", "x": 0.24 },
     {
-      "id": "syrup", "shape": "tube",
-      "path": [[-0.24, 1.09, 0.03], [-0.29, 1.06, 0.17], [-0.31, 0.96, 0.215], [-0.31, 0.86, 0.22]],
-      "r": [0.07, 0.062, 0.045, 0.06], "c": "e", "mat": "jelly"
+      "id": "jam", "shape": "tube",
+      "path": [[-0.24, 1.22, 0.02], [-0.27, 1.2, 0.13], [-0.28, 1.1, 0.175], [-0.28, 1, 0.18]],
+      "r": [0.08, 0.07, 0.048, 0.062], "c": "d", "mat": "jelly"
     },
     {
-      "id": "butter", "shape": "ball", "sq": 5, "r": [0.17, 0.065, 0.14], "at": [-0.21, 1.165, 0.03],
-      "rot": [8, 24, 8], "c": "d", "mat": "gloss", "move": ["hopper", 0.6]
+      "id": "berry", "at": [-0.22, 1.29, 0.02], "move": ["hopper", 0.6],
+      "parts": [
+        { "shape": "ball", "r": 0.115, "at": [0, 0.02, 0], "c": ["d-10", "d+10"], "mat": "gloss" },
+        { "shape": "ball", "r": 0.09, "at": [0.17, -0.03, 0.02], "c": ["d-10", "d+6"], "mat": "gloss" },
+        { "use": "star", "at": [0, 0.115, 0.03], "rot": [-60, 0, 0], "size": 0.1, "c": "d-18", "mat": "matte" }
+      ]
     }
   ],
   "face": {
-    "y": 0.64, "gap": 0.42,
-    "eye": { "kind": "round", "size": 0.165, "odd": 0.76, "ink": "#4a2412", "glow": "#e08a3a" }, "mouth": "tongue",
-    "happy": "laugh", "mouthSize": 0.12
+    "y": 0.68, "gap": 0.46, "eye": { "kind": "round", "size": 0.17, "odd": 0.76, "ink": "#4a2412", "glow": "#e08a3a" },
+    "mouth": "tongue", "happy": "laugh", "mouthSize": 0.12, "x": -0.02
   }
 }
 ```

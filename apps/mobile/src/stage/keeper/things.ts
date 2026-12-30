@@ -628,7 +628,7 @@ export const LANTERNS: Record<string, (lamp: HatStand) => void> = {
           { color: ([, y]) => blend('#9ad8f2', '#dcf5fc', clamp(y / 0.128 + 2, 0, 1)), finish: 'gloss', shade: 0 },
           32,
         );
-        glimmer(lamp, -1.8, 0.36, 0.86);
+        glimmer(lamp, -1.79, 0.43, 0.66);
         // the light of the morning on it, and the leaf from which it hangs
         lamp.ball([0.07, 0.14, 0.05], { at: [-0.3, -1.34, 0.32], turn: [0, -40, -14], color: '#ffffff', shade: 0 }, 9);
         for (const s of [-1, 1])
@@ -693,7 +693,7 @@ export const LANTERNS: Record<string, (lamp: HatStand) => void> = {
         22,
       );
       base(lamp, { color: '#fff3df', finish: 'cloth' }, 0.5, -0.96, 0.24);
-      glimmer(lamp, -1.8, 0.44, 0.94);
+      glimmer(lamp, -1.78, 0.5, 0.84);
       // a strawberry on the lid tells what is in it
       lamp.lathe(
         soften([
