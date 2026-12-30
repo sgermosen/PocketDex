@@ -96,7 +96,7 @@ export const pairing = {
 
     check: '¿Es este el código del otro teléfono?',
     comes:
-      'Lo que se encontró aquí también viene. Solo si quien va a jugar aquí ya tiene una partida en otro teléfono, sigue esa y esta termina.',
+      'Lo que se encontró aquí también viene. Solo si quien va a jugar aquí ya tiene una partida en otro teléfono, sigue esa y esta espera.',
     yes: 'Unirse a la mesa',
     other: 'Otro código',
     wrong: 'Este código no sirve',

@@ -406,6 +406,8 @@ test('nothing floats: the keeper is as tall as somebody says, and stands on the 
   await onTheTable('lantern-drawn', ['phone', 'tablet']);
   await part(game, 'age-little').click();
   await onTheTable('keeper-drawn');
+  // the window has had three sizes a moment ago: only a picture at rest can be compared
+  await game.settled();
   const small = await box('keeper-drawn');
   await part(game, 'look-body').click();
   await part(game, 'look-body-tall').click();

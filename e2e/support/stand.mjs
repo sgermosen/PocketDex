@@ -16,6 +16,7 @@ import {
 } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, relative } from 'node:path';
+import { write as writeLegalTexts } from '../../tools/legal-texts.mjs';
 import { folders, ports, root, urls } from './ports.mjs';
 
 const app = join(root, 'apps/mobile');
@@ -48,6 +49,8 @@ const run = (command, args, options) =>
     );
   });
 
+// they are not in git: whoever has pulled a new promise would test the old one
+writeLegalTexts();
 const fresh = sources();
 if (!existsSync(note) || readFileSync(note, 'utf8') !== fresh) {
   const start = Date.now();

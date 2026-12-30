@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:34
 by: 2026-12-29-a
 needs: [T-029]
-files: [apps/mobile/src/stage/globe/Miniature.tsx (new), apps/mobile/src/stage/globe/miniature.ts (new), apps/mobile/src/stage/globe/SmallLife.tsx (new), apps/mobile/src/stage/globe/Shaken.tsx (new), apps/mobile/src/stage/globe/lamp-light.ts (new), apps/mobile/src/stage/globe/RoomLights.tsx (new), apps/mobile/src/stage/globe/AtHome.tsx (new), apps/mobile/src/stage/globe/small-moves.ts (new), apps/mobile/src/stage/globe/flight.ts (new), apps/mobile/src/stage/globe/rising.ts (new), apps/mobile/src/stage/globe/use-globe-view.ts (new), apps/mobile/src/stage/globe/use-unit.ts (new), apps/mobile/src/stage/clay/little-world.ts (new), apps/mobile/src/stage/clay/outside.ts, apps/mobile/src/stage/OnStage.tsx, packages/globe/src/models/island.ts, apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/globe/Landmarks.tsx, apps/mobile/src/stage/globe/view.ts, apps/mobile/src/stage/place.ts, apps/mobile/src/stage/actors/Figure.tsx, apps/mobile/src/stage/globe/Wild.tsx, apps/mobile/src/stage/look/shaders.ts, apps/mobile/test/stage/miniature.test.ts (new), apps/mobile/test/stage/miniature-flight.test.ts (new), apps/mobile/test/stage/miniature-life.test.ts (new), apps/mobile/test/stage/miniature-view.test.ts (new), e2e/stage.spec.ts, e2e/on-stage.spec.ts, docs/guides/ADD_A_GLOBE.md]
+files: [apps/mobile/src/stage/globe/Miniature.tsx (new), apps/mobile/src/stage/globe/miniature.ts (new), apps/mobile/src/stage/globe/SmallLife.tsx (new), apps/mobile/src/stage/globe/Shaken.tsx (new), apps/mobile/src/stage/globe/lamp-light.ts (new), apps/mobile/src/stage/globe/RoomLights.tsx (new), apps/mobile/src/stage/globe/AtHome.tsx (new), apps/mobile/src/stage/globe/small-moves.ts (new), apps/mobile/src/stage/globe/flight.ts (new), apps/mobile/src/stage/globe/rising.ts (new), apps/mobile/src/stage/globe/use-globe-view.ts (new), apps/mobile/src/stage/globe/use-unit.ts (new), apps/mobile/src/stage/clay/little-world.ts (new), apps/mobile/src/stage/clay/outside.ts, apps/mobile/src/stage/OnStage.tsx, packages/globe/src/models/island.ts, packages/globe/test/models.test.ts, packages/globe/test/surface.ts, apps/mobile/src/stage/globe/MapLayer.tsx, apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/globe/Landmarks.tsx, apps/mobile/src/stage/globe/view.ts, apps/mobile/src/stage/place.ts, apps/mobile/src/stage/actors/Figure.tsx, apps/mobile/src/stage/globe/Wild.tsx, apps/mobile/src/stage/look/shaders.ts, apps/mobile/test/stage/miniature.test.ts (new), apps/mobile/test/stage/miniature-flight.test.ts (new), apps/mobile/test/stage/miniature-life.test.ts (new), apps/mobile/test/stage/miniature-view.test.ts (new), e2e/stage.spec.ts, e2e/on-stage.spec.ts, docs/guides/ADD_A_GLOBE.md]
 verify: npx vitest run --project mobile stage/miniature && npm run typecheck -- mobile && npm run e2e -- stage -g globe
 ---
 
@@ -43,9 +43,9 @@ door to the edge, two or three things that exist only in this globe. A child wan
 - The glass of the wardrobe (`useGlass`) stays on top of it
 
 ## Done when
-- [ ] All eight globes look like a place, not like a map, from every side and in both kinds of light
-- [ ] The way into the walk has no gap, no flash and no moment with two worlds
-- [ ] It stays fluent: the numbers of the picture per second and triangles before and after stand here
+- [x] All eight globes look like a place, not like a map, from every side and in both kinds of light
+- [x] The way into the walk has no gap, no flash and no moment with two worlds
+- [x] It stays fluent: the numbers of the picture per second and triangles before and after stand here
 - [ ] Somebody who did not build it has looked at the pictures
 
 ## Where it stands
@@ -56,8 +56,10 @@ dark, smoke and "z" (`globe/SmallLife.tsx`), the shaking (`globe/Shaken.tsx`), t
 globe, a film of the way in and back out with held time, the calm way (06:39 to 07:32 UTC). No two worlds, no flash, no gap. Then every glass of the wardrobe, the story and the first evening with it: 13 tests, all green (08:03), and the seven tests of the globe on the
 stage with the land that throws no shadow (08:21). In the real Android app the globe is as beautiful as in the browser and stands above Wick with its whole foot (08:08, look `phone-my9uecux`: globe, garden, first page and encounter).
 **The last look at everything together** on machines of GitHub, with the heart of the plate and the closed horizon: `stage -g globe` 7 of 7 (08:57), and the screens that share the frame with the globe 18 of 18 (09:01: encounter, wardrobe, stall, globe, `on-stage`, handshake and campfire).
-**On its way (09:22 UTC):** all eight globes once more in both lights and from three sides, the real screens in both languages, and the globe in the real Android app with the frame that asks with `useSize` since 08:43.
-**The very next step:** look at these pictures, delete `e2e/zz-little-world-*`. Then somebody who did not build it looks at the pictures (last box):
+**Once more at the very end** (09:30 to 10:23 UTC): all eight globes in the evening from three sides and by day (8 tests), the globe screen on phone, small and tablet and the first page of the story in both languages (5 tests), and the globe in the real Android app with the
+frame that asks with `useSize` since 08:43 (look `phone-my9wq5h7`). Nothing left to repair in any of these pictures.
+**Still open:** the globe from outside in the real iPhone app. The first run was cancelled by GitHub, the second one is called `iphone-my9zmqzr` (10:25 UTC, `npm run look -- --answer iphone-my9zmqzr`). And the last box.
+**The very next step:** somebody who did not build it looks at the pictures:
 `E2E_GLOBES=cozy-hollow,backyard-wilds,puddle-harbor,crumb-kingdom,hullabaloo-fair,echo-attic,snowdrift-lane,dreamlight-library npm run e2e -- stage -g "little world"`, and `npm run look -- phone -g "^screen-globe$"`.
 Repaired on the way, because they were red on slow machines of GitHub and waited for a time instead of for what happens: `turnCard` in `e2e/support/campfire.ts`, the held ribbon in `e2e/less-motion.spec.ts`, the double touches in `e2e/story.spec.ts`.
 

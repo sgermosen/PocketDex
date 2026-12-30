@@ -178,15 +178,15 @@ export function operator() {
   return { DELETION_URL: `${values.WEBSITE}/delete-account`, ...values };
 }
 
+/** The file keeps its time when no word has changed: a new time makes the browser tests build the whole app again. */
 export function write() {
   const { texts, problems } = library(path('docs/legal'), operator());
   problems.push(...cutOff(operatorFile()));
   const file = path('apps/mobile/src/generated/legal.ts');
+  const source = `/** Written by tools/legal-texts.mjs from docs/legal, never by hand: \`npm run legal\`. */\nimport type { LegalLibrary } from '../contracts/legal.ts';\n\nexport const LEGAL: LegalLibrary = ${JSON.stringify(texts, null, 1)};\n`;
+  if (existsSync(file) && readFileSync(file, 'utf8') === source) return problems;
   mkdirSync(path('apps/mobile/src/generated'), { recursive: true });
-  writeFileSync(
-    file,
-    `/** Written by tools/legal-texts.mjs from docs/legal, never by hand: \`npm run legal\`. */\nimport type { LegalLibrary } from '../contracts/legal.ts';\n\nexport const LEGAL: LegalLibrary = ${JSON.stringify(texts, null, 1)};\n`,
-  );
+  writeFileSync(file, source);
   return problems;
 }
 

@@ -81,7 +81,8 @@ try it by hand once. By hand it will be forgotten. After this task every push pr
 - `apps/server/test/accounts/leaving.test.ts:89` once: friends with the same time come in another order. Say an order in the query, or compare without one
 
 ## Where it stands
-Just started.
+Just started. **Done already, by the lead of the page 2026-12-29-a (10:25 UTC), of what is asked for below:** `ci.yml` plays the whole game in sixteen parts, eight at a time, and installs the browser without `--with-deps`; `e2e/support/stand.mjs` and `tools/dev.mjs` write the legal texts of the app before they look whether anything is new, and
+`tools/legal-texts.mjs` leaves its file alone when no word has changed. Still open from below: `untilOthersWait`.
 
 **Seen from outside** (2026-12-30-a, 04:50 UTC), because `ci.yml` is yours: in run 52679300544 the line `npx playwright install --with-deps chromium` took **eleven minutes**, all of it waiting for system packages, and the tests began after thirteen. `look.yml` has played the same tests
 without `--with-deps` since midnight, because the machine brings those packages. So both places in `ci.yml` can lose the two words; `assets.yml` and `release.yml` have lost them already.
