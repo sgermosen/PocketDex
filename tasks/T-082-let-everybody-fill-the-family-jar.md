@@ -81,7 +81,7 @@ Still open, from the attack on T-078 (30 December, read in the code, not tried):
 Nothing is lost. Leave out a family that is gone.
 
 ## Seen from outside
-**Decided** (2026-12-29-a, 05:50 UTC, for the fresh eyes): `byMember` leaves the contract (`FamilyQuestInfo` in `packages/core/src/api.ts`), the route and `DATA_MAP.md`. What no screen may ever show does not travel to the phones of brothers and sisters, where it needs only one curious look to become a ranking. `progress` says everything that a jar needs. Nothing asks for the route
+**Decided** (2026-12-29-a, 05:42 UTC, for the fresh eyes): `byMember` leaves the contract (`FamilyQuestInfo` in `packages/core/src/api.ts`), the route and `DATA_MAP.md`. What no screen may ever show does not travel to the phones of brothers and sisters, where it needs only one curious look to become a ranking. `progress` says everything that a jar needs. Nothing asks for the route
 today, so nothing breaks; `familyQuestInfo` gets shorter, and its test says that the answer names nobody. The line about it in T-060 belongs to the other account and is only a hint, leave it.
 
 ## Where it stands

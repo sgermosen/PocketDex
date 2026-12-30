@@ -75,3 +75,18 @@ grown-up finger touches it), so the scene opens it.
 
 **Seen from outside** (2026-12-29-a, T-061): the pages that bring a second phone into the family have only been seen in a browser. Two lines would show them on the real Android app, both work without a server:
 `'screen-join': async (g) => { g.grownUp('yes'); await screen('joinFamily')(g); }` (two cards with drawn people) and `'screen-pair': async (g) => { g.grownUp('yes'); await screen('pairPhone')(g); }` (a guest reads that a family account comes first).
+
+**Seen from outside** (2026-12-29-a, T-030, 05:45 UTC): of the welcome, the first five minutes of every family, a phone has only ever shown the dark attic, and the label below the lantern has moved since then. Four lines would show the beats that
+can be reached without a finger. All four were tried in the browser at 411 x 914, in this order. The last one takes the player away, so it stands at the very end, or `g.guest({ ageBand: 'kid' })` comes after it:
+
+```ts
+const welcome = (g: GameControls): void => {
+  g.nav.reset('globe');
+  g.nav.reset('welcome');
+};
+'welcome-keeper': welcome,
+'welcome-friends': (g) => { g.run({ type: 'flag', key: 'ui:welcome', value: 5 }); welcome(g); },
+'welcome-door': async (g) => { g.run({ type: 'starter.choose', speciesId: 'plumpo' }); welcome(g); await pause(5_000); },
+// the hand with the label comes after four seconds, and the label has to stand below the foot of the lantern
+'welcome-lantern': async (g) => { await g.stores.game.getState().forget(); await pause(8_000); },
+```

@@ -80,6 +80,8 @@ app with accounts. Whoever can read the letters of an address owns the account: 
 - A second grown-up who was invited, but has never confirmed the address, can delete a child for ever, at once and with nothing but the own password (`removeKid` in `farewell.ts` asks for no confirmed address). The invitation came from a parent who had confirmed, so this may be right. Decide it when you build the letter
   about it: the parent who said yes for this child should at least hear of it
 - `goneMail` now also asks whether others stay (`othersStay`), and "Keep my account" sends a new link only when the last one is dead (`accounts.renewLink`)
+- **Decided** (2026-12-29-a, 05:44 UTC): `removeKid` asks for a confirmed address, exactly like adding a child does (`families.ts:163`, answer `emailUnverified`, the sentence of the app exists). It cannot be undone, so it must not hang on an invitation that nobody has answered yet. The parent who said yes for this child gets the letter about it, whoever of the two deleted.
+  Nobody loses a right by that: the link in the first letter is one touch away, and the deletion of the own account needs no confirmed address
 
 ## Where it stands
 Just started.

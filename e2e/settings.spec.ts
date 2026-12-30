@@ -4,7 +4,7 @@ import { createTranslator } from '@game/i18n';
 import type { Locator } from '@playwright/test';
 import type { LegalId } from '../apps/mobile/src/contracts/legal.ts';
 import type { DeviceSettings } from '../apps/mobile/src/contracts/state.ts';
-import { picturesOf, titleIn, unbroken } from '../apps/mobile/src/features/settings/settings.ts';
+import { breakable, picturesOf, titleIn, unbroken } from '../apps/mobile/src/features/settings/settings.ts';
 import { LEGAL } from '../apps/mobile/src/generated/legal.ts';
 import brand from '../brand.json' with { type: 'json' };
 import { addKid, pair, signUp } from './support/family.ts';
@@ -367,7 +367,7 @@ test('the thank you needs no network, and every part tells who made it and what 
   await touch(game, 'to-credits');
   await game.at('credits');
   await game.picture('credits', { also: ['small', 'tablet'] });
-  await expect(game.text('© OpenStreetMap contributors')).toBeVisible();
+  await expect(at(game, 'credit-map')).toContainText(breakable('© OpenStreetMap contributors'));
   await game.do((g) => g.grownUp('yes'));
   for (const id of ['credit-code', 'credit-map', 'credit-lens', 'credit-towns', 'credit-licence'])
     await touch(game, id);
