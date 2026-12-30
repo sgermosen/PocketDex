@@ -82,3 +82,6 @@ try it by hand once. By hand it will be forgotten. After this task every push pr
 
 ## Where it stands
 Just started.
+
+**Seen from outside** (2026-12-30-a, 04:50 UTC), because `ci.yml` is yours: in run 52679300544 the line `npx playwright install --with-deps chromium` took **eleven minutes**, all of it waiting for system packages, and the tests began after thirteen. `look.yml` has played the same tests
+without `--with-deps` since midnight, because the machine brings those packages. So both places in `ci.yml` can lose the two words; `assets.yml` and `release.yml` have lost them already.

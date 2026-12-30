@@ -7,6 +7,7 @@ import { useStage } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
 import {
   Button,
+  colours,
   feel,
   Icon,
   iconOr,
@@ -171,8 +172,10 @@ function Seeds({
                 {wants}
               </Words>
               {count > 1 ? (
-                <View style={styles.count}>
-                  <Words kind="number">{t.number(count)}</Words>
+                <View style={styles.count} aria-hidden>
+                  <Words kind="label" lines={1} color={colours.ink} maxFontSizeMultiplier={1.1}>
+                    {count > 99 ? '99+' : t.number(count)}
+                  </Words>
                 </View>
               ) : null}
             </Plate>
@@ -240,7 +243,15 @@ function Sleepers({ sleepers, isFriend }: { sleepers: readonly Species[]; isFrie
         role="list"
         label={t('garden.pot.who')}
         testID="sleepers"
-        draw={(species) => <Portrait species={species} size={48} look={isFriend(species) ? 'friend' : 'shape'} />}
+        draw={(species) => {
+          const met = isFriend(species);
+          // the sentence above has said how many they are: nobody has to hear a question mark eighty times
+          return (
+            <View aria-hidden={!met}>
+              <Portrait species={species} size={48} look={met ? 'friend' : 'shape'} />
+            </View>
+          );
+        }}
       />
     </View>
   );
@@ -251,7 +262,20 @@ const styles = StyleSheet.create({
   wait: { height: 72 },
   none: { alignItems: 'center', gap: SPACE.small, paddingBottom: SPACE.small },
   seed: { padding: SPACE.small, gap: SPACE.hair },
-  count: { position: 'absolute', top: 6, right: 10 },
+  count: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    minWidth: 28,
+    height: 28,
+    paddingHorizontal: 6,
+    borderRadius: 14,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderColor: colours.paperLight,
+    backgroundColor: colours.honey,
+  },
   way: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   ribbon: { flex: 1, gap: SPACE.tiny },
   alone: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.medium },

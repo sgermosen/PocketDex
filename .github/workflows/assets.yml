@@ -27,7 +27,7 @@ jobs:
       # would get the old list with its old time from the cache, so the list of a real release is always a new one.
       - if: inputs.environment != ''
         run: rm -f build/assets/manifest.json
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install chromium
       - run: sudo apt-get install -y ffmpeg
       # without the secret a key is made up for this run
       - run: npm run assets

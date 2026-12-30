@@ -68,6 +68,13 @@ describe('a look at the real app on an emulator', () => {
     expect(iphones).toEqual([{ name: 'c', files: 'iphone', titles: '' }]);
   });
 
+  it('takes the newest app, because the list of GitHub is not in the order of time', () => {
+    const workflow = readFileSync(join(root, '.github/workflows/look.yml'), 'utf8');
+    const asked = workflow.split('\n').filter((line) => line.includes('/actions/artifacts?name='));
+    expect(asked).toHaveLength(2);
+    for (const line of asked) expect(line).toContain('max_by(.created_at)');
+  });
+
   it('leaves out what an emulator mumbles in between', () => {
     const log = [
       'LOOK BEGINS',

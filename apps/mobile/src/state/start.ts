@@ -7,6 +7,7 @@ import { emptyVaultOfFreshInstallation } from './fresh-installation.ts';
 import { hearNotice } from './hear.ts';
 import { engine, payments, useDevice, useGame, useSession, useWorld } from './index.ts';
 import { createPackKeeper, packsFor } from './packs.ts';
+import { createReminders } from './reminder.ts';
 
 const { game, device, session, world, party } = engine;
 
@@ -64,6 +65,8 @@ async function start(): Promise<void> {
     now: () => services.clock.now(),
   });
 
+  const reminders = createReminders({ services, device: useDevice, game: useGame });
+
   const signedIn = (): boolean => useSession.getState().status === 'signedIn';
   /** Nobody is at the other end for a session that has expired or an account that is paused. */
   const heard = (): boolean => {
@@ -77,6 +80,7 @@ async function start(): Promise<void> {
   function news(): void {
     game.sendSoon(0);
     quietly(figures.look());
+    quietly(reminders.plan());
     if (signedIn()) {
       quietly(useSession.getState().refresh());
       quietly(payments.settle());
@@ -137,6 +141,8 @@ async function start(): Promise<void> {
   useGame.subscribe((now, before) => {
     if (before.player.outing && !now.player.outing) quietly(device.renewRegions());
   });
+
+  reminders.watch(() => quietly(reminders.plan()));
 
   line();
   // drawing the map takes a moment; the first screen comes first

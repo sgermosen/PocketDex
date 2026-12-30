@@ -1,0 +1,22 @@
+# Staging with two servers, as in production: for the rehearsal of a sunny Saturday (infra/load.sh). Only together with the other file:
+#
+#   docker compose -f compose.staging.yml -f compose.load.yml up -d --wait
+#
+# Letters stay in the catcher, payments are pretended, and the front door believes the pretended networks of the tool: never for real families.
+name: mirabrilla-load
+
+x-second-hop: &second-hop # phone → tool → Caddy: the tool says from which network a pretended phone comes, and Caddy passes it on (see load.sh)
+  TRUST_PROXY: "2"
+
+services:
+  caddy:
+    environment: { SERVERS: "server:8787 server-2:8787" }
+    depends_on: [server, server-2]
+
+  server:
+    environment: *second-hop
+
+  server-2:
+    extends: { file: compose.staging.yml, service: server }
+    environment: *second-hop
+    depends_on: { server: { condition: service_healthy } }

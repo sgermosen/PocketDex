@@ -20,10 +20,14 @@ const scene =
   (wanted: StageScene): Step =>
   (g) =>
     g.scene(wanted);
+/** Alone above the globe, and with the time that a sheet needs to come up where the processor draws. */
 const screen =
   <S extends ScreenId>(id: S, params?: Screens[S]): Step =>
-  ({ nav }) =>
+  async ({ nav }) => {
+    nav.reset('globe');
     (nav.push as (screen: ScreenId, params?: unknown) => void)(id, params);
+    await pause(4_000);
+  };
 
 async function goForAWalk(g: GameControls): Promise<void> {
   if (!g.state().player.outing) g.run({ type: 'outing.start', together: true });
@@ -106,6 +110,8 @@ export const PARADE: Record<string, Step> = {
   'screen-encounter': (g) => {
     if (!g.state().player.outing) g.run({ type: 'outing.start', together: true });
     g.run({ type: 'purify.start', from: { kind: 'personal', id: g.call('snoozle') }, mode: 'steps' });
+    g.nav.reset('globe');
+    g.nav.push('encounter');
   },
 };
 

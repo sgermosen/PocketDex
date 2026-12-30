@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { nav } from '../../nav/index.ts';
 import { useDevice, useGame, useWorld } from '../../state/index.ts';
 import {
   Button,
   EmptyState,
+  FirstMoments,
   Icon,
   Page,
   Portrait,
@@ -35,11 +36,22 @@ function Picture({ creature }: Pick<Waiting, 'creature'>) {
  * go on walking, and nobody may change places under a finger.
  */
 export function NotHere({ onBack }: { onBack: () => void }) {
+  const [isDone, setDone] = useState(false);
+  return (
+    <>
+      {isDone ? <Done /> : <Choose onBack={onBack} onDone={() => setDone(true)} />}
+      {/* "Nobody waits here" comes up exactly where the finger has just been, and "Tell us" as well */}
+      <FirstMoments key={String(isDone)} />
+    </>
+  );
+}
+
+function Choose({ onBack, onDone }: { onBack: () => void; onDone: () => void }) {
   const t = useText();
   const [waiting] = useState(() => waitingAround(useWorld.getState()));
   /** Almost always it is the one in front of them. */
   const [chosen, setChosen] = useState(waiting[0]);
-  const [step, setStep] = useState<'choose' | 'busy' | 'done'>('choose');
+  const [busy, setBusy] = useState(false);
   const species = useGame((g) => g.content.speciesById);
   const album = useGame((g) => g.player.album);
 
@@ -50,46 +62,18 @@ export function NotHere({ onBack }: { onBack: () => void }) {
     return friend?.name ?? t('home.near.somebody');
   };
   const keepAway = async (): Promise<void> => {
-    if (!chosen) return;
-    setStep('busy');
+    if (!chosen || busy) return;
+    setBusy(true);
     try {
       await useDevice.getState().keepQuiet(chosen.pos);
-      setStep('done');
+      AccessibilityInfo.announceForAccessibility(`${t('home.notHere.done.title')}. ${t('home.notHere.done.text')}`);
+      onDone();
     } catch (error) {
-      setStep('choose');
+      setBusy(false);
       toast({ text: problemText(t, error), key: 'not-here' });
     }
   };
 
-  if (step === 'done')
-    return (
-      <Page
-        title={t('home.notHere.done.title')}
-        onBack={nav.back}
-        backSign="close"
-        testID="not-here-done"
-        footer={
-          <>
-            <Button
-              label={t('home.notHere.tell')}
-              icon="envelope"
-              size="big"
-              wide
-              onPress={() => nav.push('legal', { text: 'before-the-first-walk' })}
-              testID="tell-us"
-            />
-            <Button label={t('home.notHere.back')} kind="quiet" onPress={nav.back} />
-          </>
-        }
-      >
-        <View style={styles.done} accessible accessibilityLiveRegion="polite">
-          <Icon name="parents" size={84} />
-          <Words kind="body" align="center" style={styles.words}>
-            {t('home.notHere.done.text')}
-          </Words>
-        </View>
-      </Page>
-    );
   if (!waiting.length)
     return (
       <Page title={t('home.notHere.title')} onBack={onBack} testID="not-here">
@@ -107,7 +91,7 @@ export function NotHere({ onBack }: { onBack: () => void }) {
           icon="parents"
           size="big"
           wide
-          busy={step === 'busy'}
+          busy={busy}
           onPress={() => void keepAway()}
           testID="nobody-waits-here"
         />
@@ -131,6 +115,38 @@ export function NotHere({ onBack }: { onBack: () => void }) {
           />
         ))}
       </Rows>
+    </Page>
+  );
+}
+
+function Done() {
+  const t = useText();
+  return (
+    <Page
+      title={t('home.notHere.done.title')}
+      onBack={nav.back}
+      backSign="close"
+      testID="not-here-done"
+      footer={
+        <>
+          <Button
+            label={t('home.notHere.tell')}
+            icon="envelope"
+            size="big"
+            wide
+            onPress={() => nav.push('legal', { text: 'before-the-first-walk' })}
+            testID="tell-us"
+          />
+          <Button label={t('home.notHere.back')} kind="quiet" onPress={nav.back} />
+        </>
+      }
+    >
+      <View style={styles.done} accessible>
+        <Icon name="parents" size={84} />
+        <Words kind="body" align="center" style={styles.words}>
+          {t('home.notHere.done.text')}
+        </Words>
+      </View>
     </Page>
   );
 }

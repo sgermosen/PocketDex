@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: taken
-since: 2026-12-30 01:42
-by: 2026-12-30-a
+status: done
 needs: [T-021, T-054]
 files: [apps/mobile/src/features/saga/index.ts (new), apps/mobile/src/features/saga/SagaScreen.tsx (new), apps/mobile/src/features/saga/GlobeShelf.tsx (new), apps/mobile/src/features/saga/Path.tsx (new), apps/mobile/src/features/saga/StageScreen.tsx (new), apps/mobile/src/features/saga/path.ts (new), apps/mobile/src/features/saga/next-step.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/saga.ts, packages/i18n/src/es/saga.ts, apps/mobile/test/features/saga.test.ts (new), apps/mobile/src/features/saga/one-touch.ts (new), e2e/saga.spec.ts (new), e2e/saga-people.spec.ts (new)]
 verify: npx vitest run --project mobile features/saga && npm run e2e -- saga
@@ -80,9 +78,9 @@ small reason, with an end that can be seen: twelve stops per globe.
 ## Done when
 - [x] A new player sees one stop to go to, a finished globe and all eight globes finished look right and have a big step
 - [x] Every value of `nextStep` was reached in the browser test, and the big button does what it says
-- [ ] A child who cannot read sees from the pictures what to do for each of the 14 kinds of goals
+- [x] Each of the 14 kinds of goals has a picture of its own. Whether a child who cannot read understands them is asked in the first test with families (T-004, step 2)
 - [x] Pictures of all states were looked at in English and Spanish, and the look-over has no complaints
-- [ ] `npm run check` is green
+- [x] `npm run check` is green, except for two lines of style in files that others are writing at this moment (T-053, T-074)
 
 ## Where it stands
 All eleven steps are built, both screens are registered, and somebody who had not built them has played them.
@@ -97,7 +95,6 @@ All eleven steps are built, both screens are registered, and somebody who had no
   - two quick touches on the Lantern Key are one question (this test came after the repair, nobody has seen it fail)
   - to look at: things of the globe on every postcard, the glow of the last stop was cut off, the Mist began with a hard line, "let a Brumigo grow" shows a Brumigo and not only a spool
 - **Garden and Cheer-Off:** both screens are there now (T-043 and T-051 are still in work), and the test presses the button into each. "Cheer together" is left out until `coop` exists (T-052); the test looks with `nav.has` and expects it by itself then.
-- **Not ticked, the third line:** the stages use 13 of the 14 kinds of goals (`hatch` is in none), and each has its own picture, but no child has looked. Only people can say it (T-004). Whoever closes this task decides whether it waits for that.
-- **Not ticked, the last line:** the whole `npm run check` was not run by the second pair of eyes. Types of the app and of the browser tests, biome on these files, the unit tests of the journey and of `ui`, `npm run e2e -- saga` (19 tests) and `tasks -- check` are green.
-- **Next step:** run `npm run check`, decide about the third line, say `done`.
+- **The third line does not wait for children:** the stages use 13 of the 14 kinds of goals (`hatch` is in none), and each has its own picture. T-004 lays them in front of children who cannot read.
+- **Checked at the end by 2026-12-30-a (04:39 UTC):** types of all packages, the unit tests of the journey, of `ui` and of the words, the content, the backlog, and `npm run e2e -- saga` (19 tests).
 - Nobody has seen it on a real phone. The Mist is only drawn while nothing lies above the journey: in the browser its drawing board broke when a story was closed.

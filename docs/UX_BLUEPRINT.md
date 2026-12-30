@@ -131,6 +131,7 @@ Opened by the teacup in the corner of `family` and `settings`; asks for the face
 without a lock, for the answer to a multiplication.
 
 - `parents`: one card per child (minutes and metres of today, number of talks, one question for tonight), things to approve, and doors to the rest. On top: *"Last walk: Sunday"*. No red numbers.
+  Below the doors, only for the profile of a grown-up: *Remind me of a walk*, off at first. A sheet with one or two days, an hour and the sentence that the phone will say; after four times without the game it is silent.
   *Done, give the phone back* at the bottom. Whoever leaves the last of these pages in any way locks the door behind them: the next one is asked again.
 - `placeGlobe`: map with a dome. *Here, where we are* (one position, stays on this phone) or choose a town from a list that is inside the app. Drag the dome, radius slider 200-2000 m with walking time.
   Buttons: *Copy to another family phone* (code on the screen, scanned by the other phone).

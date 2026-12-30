@@ -1,5 +1,5 @@
 import type { AtlasPack } from '@game/core';
-import { DAY, unproject } from '@game/core';
+import { DAY, dayKey, unproject } from '@game/core';
 import type { PlacedGlobe } from '@game/globe';
 import { decodeShare, encodeShare, flavourOf, packsFor } from '@game/globe';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -52,7 +52,7 @@ describe('what belongs to this phone', () => {
         local: () => phone.local,
         net: () => phone.server.net,
         secure: () => secure,
-        now: () => phone.time.now,
+        today: () => dayKey({ now: phone.time.now, tz: 0 }),
       }),
       isKid: () => kid,
       random: (n) => new Uint8Array(n).fill(++salts),

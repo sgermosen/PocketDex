@@ -51,6 +51,24 @@ export const parents = {
     join: { title: 'Join a family with a code', text: 'Somebody of your family shows it to you.' },
     privacy: { title: 'Privacy', text: 'What we know, and what nobody knows.' },
   },
+  /** One reminder of a walk, on the phone of a grown-up who has asked for it. */
+  remind: {
+    title: 'Remind me of a walk',
+    off: 'Off',
+    /** "Saturday and Sunday, 10:00 AM" */
+    when: '{days}, {time}',
+    /** What the phone says. Always this sentence: nobody asks, waits or misses anybody. */
+    note: 'You asked me to remind you: a little walk together?',
+    switch: 'Remind me',
+    silent: 'Only on this phone. If nobody opens the game any more, it stops by itself.',
+    days: 'Which days? One or two',
+    hour: 'At what time?',
+    earlier: 'Earlier',
+    later: 'Later',
+    school: 'From Monday to Friday it comes after school: {time} or later.',
+    how: 'This is what you will read',
+    quiet: 'Your phone keeps us quiet. You can change that in its settings.',
+  },
   /** Closes the room behind it. */
   giveBack: 'Done, give the phone back',
 

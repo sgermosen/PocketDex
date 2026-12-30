@@ -143,6 +143,7 @@ test('away, paused and loading: the table stays, and the jar still works', async
   await game.open({ age: 'kid' });
   await fill(game, 9);
   await sitDown(game, 3, { role: 'kid' });
+  await game.do((g) => g.grownUp('yes'));
   await game.do((g) => g.stores.session.setState({ problem: 'expired' }));
   await toTheTable(game);
   await expect(at(game, 'away')).toBeVisible();
@@ -151,7 +152,6 @@ test('away, paused and loading: the table stays, and the jar still works', async
   await at(game, 'back-to-the-table').click();
   await game.at('joinFamily');
   await game.do((g) => {
-    g.grownUp('yes');
     g.stores.session.setState({ role: 'adult' });
   });
   await toTheTable(game);

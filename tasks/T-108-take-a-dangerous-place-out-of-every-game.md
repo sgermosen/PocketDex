@@ -41,7 +41,7 @@ enough for everybody, one touch is enough for the own phone, and a map that some
    folder. These are public places that a person of our team has written down, never the place of a family; who told us stands nowhere.
 4. **`game quiet`** (`cli/quiet.ts`): `quiet add LATITUDE LONGITUDE METRES WHY [UNTIL]`, `quiet list`, `quiet remove ID`. 10 to 300 metres. `WHY` is one of `building water traffic animals crowd private other`, no free text. Without `UNTIL` one year; `list` marks what ends within 30 days. After `add` it prints the square, a link with a pin at openstreetmap.org to look again, and "On all phones
    within a day". An `UNTIL` that has passed counts as removed.
-5. **Phones ask once a day.** `NetService.renew(route, options, tag)` → `{ reply, tag } | null`: sends `if-none-match`, `null` for 304; same repeats, same time limits as `call`. `regions.renew(globe)` asks for each square whose last question is 20 hours old, remembers tag and time under `region/news`, keeps the old pack when anything fails, and answers `null` when nothing is new. `news()` calls
+5. **Phones ask once a day.** `NetService.renew(route, options, tag)` → `{ reply, tag } | null`: sends `if-none-match`, `null` for 304; same repeats, same time limits as `call`. `regions.renew(globe)` asks for each square whose last question is 20 hours old (now: that nobody has asked for on this day), remembers tag and time under `region/news`, keeps the old pack when anything fails, and answers `null` when nothing is new. `news()` calls
    it only with `region: 'ready'` and **without a running outing**: nobody disappears in front of a child. New packs → `maps.emit`. The limit of the route: 120 an hour was meant for "a few times a year"; 600 now.
 6. **"Not here", on this phone at once.** At the end of `WaysSheet`, only while the live map runs: a row with the teacup of the grown-ups, *"Is a place here not safe?"* → `askOnce()` → `NotHere` in the same sheet: everybody within 150 m, nearest first, portrait or well with the distance, button *"Nobody waits here"*. `quietSpot(globe, pos, 40)` (`packages/globe/src/map/quiet.ts`) → `{ id, x, y, r }`, a circle in
    metres of its square, so it stays right when the globe is moved. It is kept under `region/quiet`. `regions.load` puts it into the pack. The map is drawn anew at once. Then: *"Done, on this phone. Tell us, too, then it is true for everybody."* → `nav.push('legal', { text: 'before-the-first-walk' })`. A second row *"Forget my quiet places"* appears when there are any.
@@ -60,7 +60,7 @@ enough for everybody, one touch is enough for the own phone, and a map that some
 ## Done when
 - [x] Checklist 9.5 played on a real phone or in the browser harness with a moved clock: `quiet add` on Monday, on Tuesday nobody waits there, the phone had the map before. Write down what you did in your page of the journal
 - [x] `git grep -n "never asks\|never ask for it again\|same square twice"` finds nothing that is no longer true
-- [ ] A second agent has read what leaves the phone in this change
+- [x] A second agent has read what leaves the phone in this change
 - [ ] `npm run check` is green, pictures of the sheet in both languages were looked at
 
 ## Seen from outside
@@ -79,4 +79,13 @@ Everything of steps 1 to 8 is built: the command, the circles in the map, asking
 **Files outside of the list above:** `packages/globe/src/map/meadow.ts`, `packages/globe/README.md`, `packages/globe/test/relief.test.ts`, `packages/core/src/api.ts`, `apps/server/src/atlas/tile.ts` (`squareOf`), `apps/server/README.md`,
 `apps/mobile/src/contracts/state.ts` and `state/index.ts` (`quietPlaces`, `keepQuiet`, `forgetQuiet`), `state/world/store.ts`, `features/globe/around.ts` with its test, the tests `device`, `world-loop`, `ui/outside`, `docs/guides/ADD_A_SCREEN.md`.
 
-**Next:** a second agent reads what leaves the phone (`apps/mobile/src/state/regions.ts`, `renew` in `services/net/client.ts`, the two tests in `e2e/globe.spec.ts`), then `npm run check`.
+**Looked at by 2026-12-30-a (second pair of eyes):**
+- *What leaves the phone:* read line by line. The daily question carries the number of the square, the name of the last answer (the same for everybody who has this square) and the version of the app; no session, no own place. Nothing of it is
+  written down, neither at the front door (all headers are left out there) nor in the server. The own places are read in `regions.ts` only and end in the map in memory.
+- *Repaired, each with a test in `apps/mobile/test/regions.test.ts`:* a phone asks once on every calendar day instead of every 20 hours, otherwise Monday's danger could last until Wednesday; a globe with one square that nobody has made lost all its
+  streets at a start without a network, and "Nobody waits here" waited for that square; a full phone did not draw the new map; a square that arrived after its globe was removed was still written down.
+- *Repaired in the sheet:* a double tap on "Is a place here not safe?" also touched "Nobody waits here" below the same finger (`FirstMoments`, now in `ui/index.ts`). VoiceOver and TalkBack hear that it is done. Spanish said "nobody else waits
+  there"; hint, button and "straight ahead" are clearer.
+- *New in `e2e/globe.spec.ts`:* double taps, and the whole way in Spanish on the smallest phone without a network, left-handed, calm, large letters, a known friend in the list, and nobody close by.
+
+**Not tried:** a real phone (T-005). `npm run check` as a whole is run by the lead; types, biome and the unit tests of globe, server, mobile and i18n for these files are green.

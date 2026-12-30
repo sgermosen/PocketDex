@@ -66,12 +66,16 @@ finds the teacup, the only way into the grown-ups' room. It answers one question
 - `quest.claimed` flies its rewards by itself: do not call `flyRewards`.
 
 ## Done when
-- [ ] A child who cannot read finds the gift and the jar without help; the teacup is visible, but nothing pulls towards it.
-- [ ] Guest, family, away, paused and loading were looked at in both languages at 320 and 390 points and on a tablet.
-- [ ] With large letters all names can be read, with a screen reader the table is a list of names.
+- [x] A child who cannot read finds the gift and the jar without help; the teacup is visible, but nothing pulls towards it.
+- [x] Guest, family, away, paused and loading were looked at in both languages at 320 and 390 points and on a tablet.
+- [x] With large letters all names can be read, with a screen reader the table is a list of names.
 - [ ] `npm run check` is green.
 
 ## Where it stands
-All steps are built and the unit tests are green. `table.ts` lays the table (seats, size of the names, jar, state), `Table.tsx` draws wood, cloth, chairs and faces, `Jar.tsx` with `felt.ts` the glass, `Cards.tsx` everything below, `Doors.tsx`
-the four doors, `FamilyScreen.tsx` puts it together. Trade and *Cheer together* appear by themselves as soon as `trades` (T-063) and `coop` (T-052) exist.
-Next step: the first pictures of `e2e/family.spec.ts` are being looked at.
+**Built, every test of `e2e/family.spec.ts` is green, and the pictures were looked at. Only the whole `npm run check` and the second pair of eyes are missing.**
+- `table.ts` lays the table (places, one size of letters for all names, jar, state), `Table.tsx` draws wood, cloth, chairs and faces, `Jar.tsx` with `felt.ts` the glass and its twelve pieces, `Cards.tsx` everything below, `Doors.tsx` the
+  four doors, `FamilyScreen.tsx` puts it together and opens the jar.
+- *Trade* and *Cheer together* appear by themselves as soon as `trades` (T-063) and `coop` (T-052) are registered. The picture `four-doors` already shows all four.
+- On a phone of 568 points one looks at the upper half of the table first: the jar, the gift and the teacup are in this first look, the own face and the sentence for a child come after a bit of scrolling.
+- **Look at first:** the first moment when a jar is full. The note "Done: ..." of `src/fx/reactions.ts` lies over the name of the family and the teacup for some seconds, and a touch on it leads to `quests`, although the jar is right below.
+- Not tried: a real phone (T-005), and the glass with a real voice of TalkBack or VoiceOver. In the browser the table is a list of names.

@@ -4,6 +4,7 @@
  *   const light = useGame((g) => g.player.light.current);
  *   useGame.getState().run({ type: 'outing.start', together: true });
  */
+import { dayKey } from '@game/core';
 import { languageOf } from '@game/i18n';
 import { useStore } from 'zustand';
 import type { StoreApi } from 'zustand/vanilla';
@@ -51,7 +52,12 @@ const game = createGame({
   },
   ...(HARNESS ? { testing: () => testing } : {}),
 });
-const regions = createRegions({ local, net, secure: () => services.secure, now: () => services.clock.now() });
+const regions = createRegions({
+  local,
+  net,
+  secure: () => services.secure,
+  today: () => dayKey({ now: services.clock.now(), tz: services.clock.tz() }),
+});
 /** The face that unlocks a phone may be the child's own: whoever plays as a child gets the question for grown-ups. */
 const isKid = (): boolean =>
   vault.current()?.role === 'kid' || game.store.getState().player.profile.ageBand !== 'adult';

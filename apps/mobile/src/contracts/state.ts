@@ -51,6 +51,11 @@ export interface GameStore {
   forget(): Promise<void>;
 }
 
+/** days as in Date.getDay(), 0 = Sunday, the one that was chosen first in front. minute = after midnight. */
+export interface Reminder {
+  days: number[];
+  minute: number;
+}
 export interface DeviceSettings {
   locale: Locale | 'auto';
   music: number;
@@ -65,6 +70,8 @@ export interface DeviceSettings {
   /** Prefer the real room (AR) for encounters when the phone can do it. */
   arEncounters: boolean;
   batterySaver: boolean;
+  /** Reminder of a walk that a grown-up has asked for. Belongs to this phone. null = off. */
+  reminder: Reminder | null;
 }
 /** useDevice: what belongs to this phone and never leaves it. */
 export interface DeviceStore {

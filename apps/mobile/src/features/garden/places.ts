@@ -3,17 +3,21 @@
 export const CHIP = 58;
 /** From the middle of one small button to the next one. */
 const PITCH = 64;
-export const ROUND_BUTTON = 56;
-/** With its moulded edge. */
-const BUTTON_TALL = 61;
+/** A free middle that is higher than this has points to spare. */
+const ROOMY = 360;
+/** Height of a round button with its moulded edge. */
+export const ROUND_BUTTON = 61;
 /** Distance to the edges of the screen, as everywhere. */
 export const EDGE = 16;
-const AIR = 8;
 
-/** Screens lower than this have to be sparing. */
+/** Screens lower than this have to be sparing with words and lines. */
 export const LOW_PHONE = 640;
-/** On a low phone the round buttons need every point above them: there the small ones lie as deep on the grass as they can. */
-const LOW = 340;
+/**
+ * From this height on the round buttons lie on the grass, right above the big one: the garden is as wide as the phone, and there is room to
+ * spare below it. On lower phones the garden would get smaller for them, until its pots stand too close for a finger. There they hang in the sky.
+ */
+const GRASS_FROM = 720;
+export const onGrass = (height: number): boolean => height >= GRASS_FROM;
 
 export interface Box {
   width: number;
@@ -30,26 +34,17 @@ export interface Point {
  */
 export function chipsAt(count: number, room: Box, pots: readonly Point[] | null): Point[] {
   const lowest = Math.max(0, room.height - CHIP);
-  const low = room.height < LOW;
+  // on the painted lawn they keep a little distance from the round buttons below them
+  const painted = Math.max(0, lowest - (room.height > ROOMY ? 10 : 0));
   const half = CHIP / 2 + 4;
   return Array.from({ length: count }, (_, i) => {
     const pot = pots?.[i];
     const x = pot?.x ?? room.width / 2 + (i - (count - 1) / 2) * PITCH;
     return {
       x: Math.min(room.width - half, Math.max(half, x)),
-      y: pot && !low ? Math.min(lowest, Math.max(0, pot.y + 2)) : lowest,
+      y: pot ? Math.min(lowest, Math.max(0, pot.y + 2)) : painted,
     };
   });
-}
-
-/** The round buttons at the edge of the thumb: how far they stand above the lower edge, in how many columns, and the gap between them. */
-export function sideAt(buttons: number, room: Box, chips: readonly Point[], leftHanded: boolean) {
-  const inner = leftHanded ? EDGE + ROUND_BUTTON : room.width - EDGE - ROUND_BUTTON;
-  const meets = chips.some(({ x }) => (leftHanded ? x - CHIP / 2 < inner + 4 : x + CHIP / 2 > inner - 4));
-  const bottom = meets ? room.height - Math.min(...chips.map(({ y }) => y)) + AIR / 2 : AIR;
-  const spare = room.height - bottom - buttons * BUTTON_TALL;
-  if (spare < 0) return { bottom, columns: 2, gap: 0 };
-  return { bottom, columns: 1, gap: buttons > 1 ? Math.min(AIR, spare / (buttons - 1)) : 0 };
 }
 
 export interface Seat extends Point {

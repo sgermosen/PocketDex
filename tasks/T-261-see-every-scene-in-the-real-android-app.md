@@ -54,7 +54,12 @@ is short. Since then `tools/parade.mjs` keeps the whole log, looks every ten sec
 that kills it twice.
 **The rest of the scenes goes in parts,** because one emulator needs two to four minutes for a scene.
 **A small flaw:** two looks that are started in the same moment need something new each, otherwise the second one says that nothing is new since the last save and ends with 3.
-**04:38 UTC:** a new Android app with the repaired light (run 52677084281) is there, and T-140 is done. `phone-my9n7s70` shows attic, meeting and campfire in it, the first run with the new guard. Eight more screens are in the list: garden, family, wardrobe, bag, a meeting, and the three
+**`phone-my9n7s70` and `phone-my9n9bjr`** (04:37 to 04:50 UTC, both green, the first runs with the new guard): attic, meeting, campfire and eight screens. `title-late` and `title-dark` both have the beam of the moon now, soft and blue, so the first mount was never at fault.
+Lantern, table, tent, fire, friends, letters, signs and buttons are the same as in the browser. The dust was still large and white, **because it was the app from before the repair**: GitHub does not sort its list of artifacts by time, and `look.yml` took the first one. It takes
+the newest one now (`max_by(.created_at)`, held by a test).
+Of the screens each one lay above the one before, so `screen-settings` and `screen-legal` were photographed while they were still rising. Since then every screen stands alone above the globe and gets four seconds. A meeting does not open by itself (`GlobeScreen` does that when a
+grown-up finger touches it), so the scene opens it.
+**Next:** the same scenes again in the newest app (run 52677084281). Eight more screens are in the list: garden, family, wardrobe, bag, a meeting, and the three
 that are mostly letters (settings, a legal text, credits), as T-073 has asked for.
 **Missing:** step 5 for the rest.
 

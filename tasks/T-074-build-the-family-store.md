@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:48
 by: 2026-12-30-a
 needs: [T-021, T-048, T-064, T-223]
-files: [apps/mobile/src/features/store/index.ts (new), apps/mobile/src/features/store/FamilyStoreScreen.tsx (new), apps/mobile/src/features/store/OfferCard.tsx (new), apps/mobile/src/features/store/Orders.tsx (new), apps/mobile/src/features/store/store.ts (new), apps/mobile/src/features/store/use-till.ts (new), apps/mobile/src/features/store/Doors.tsx (new), apps/mobile/src/features/store/Open.tsx (new), apps/mobile/src/features/store/Below.tsx (new), apps/mobile/src/features/store/Who.tsx (new), apps/mobile/src/state/use-about.ts (new), apps/mobile/src/state/index.ts, apps/mobile/src/features/safety/Money.tsx, apps/mobile/src/features/index.ts, apps/mobile/src/contracts/services.ts, apps/mobile/src/services/phone/store.ts, apps/mobile/src/services/harness/sandbox-store.ts, apps/mobile/src/state/payments.ts, packages/i18n/src/en/familyStore.ts (new), packages/i18n/src/es/familyStore.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/payments.test.ts, apps/mobile/test/features/store.test.ts (new), e2e/store.spec.ts (new), docs/ENGAGEMENT.md]
+files: [apps/mobile/src/features/store/index.ts (new), apps/mobile/src/features/store/FamilyStoreScreen.tsx (new), apps/mobile/src/features/store/OfferCard.tsx (new), apps/mobile/src/features/store/Orders.tsx (new), apps/mobile/src/features/store/store.ts (new), apps/mobile/src/features/store/use-till.ts (new), apps/mobile/src/features/store/Doors.tsx (new), apps/mobile/src/features/store/Open.tsx (new), apps/mobile/src/features/store/Below.tsx (new), apps/mobile/src/features/store/Who.tsx (new), apps/mobile/src/state/use-about.ts (new), apps/mobile/src/state/index.ts, apps/mobile/src/features/safety/Money.tsx, apps/mobile/src/features/index.ts, apps/mobile/src/contracts/services.ts, apps/mobile/src/services/phone/store.ts, apps/mobile/src/services/harness/sandbox-store.ts, apps/mobile/src/state/payments.ts, packages/i18n/src/en/familyStore.ts (new), packages/i18n/src/es/familyStore.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/payments.test.ts, apps/mobile/test/features/store.test.ts (new), e2e/store.spec.ts (new), docs/ENGAGEMENT.md, docs/legal/DATA_MAP.md, tools/test/charter.test.ts, apps/mobile/src/ui/controls/Button.tsx]
 verify: npx vitest run --project mobile features/store payments && npm run e2e -- store
 parts: [screens/familyStore]
 ---
@@ -77,4 +77,12 @@ The note of T-167 is done: a payment that our server has closed at Google first 
 - No real store of Apple or Google was asked yet, and nobody has seen the page on a real phone.
 - `npm run check` as a whole, and the second pair of eyes.
 
-**Look at first:** two purchases one after the other for two children, and a phone that loses the network while the sheet for paying is open.
+**Looked at by 2026-12-30-a (second pair of eyes):** played as four people in `store.spec.ts` (a tired mother, a child of nine, a father with pesos, a grandfather) and attacked the money. Changed:
+- An order that waits for a bank, for cash or for somebody else disappeared from the list after an hour, and the price could be touched again: paid twice. `payments.onItsWay()` remembers it on the phone for three days, the list shows it, and a second touch asks first (*I will wait*).
+- What was paid and waits for its receipt still had a price button. It has none any more.
+- An open order counted against itself in the limit, and the limit used the clock and the orders of the moment when the page was drawn: wrong after midnight at the end of a month, and when the other grown-up had changed something. `fits` and `booksNow`.
+- After *Not now* the list could show an order that was just being given back. A purchase that failed before the sheet of the store was open is given back, too.
+- Every refusal says *Nothing was paid*; after a failure of the store it says what happens if money was taken all the same.
+- An offer that was switched off while *For whom?* was open vanished without a word. Now a note says it.
+- Whoever is alone in the family no longer sees *For whom?* open and close by itself. The price button says to the ear what is bought, for whom and for how much.
+- Two tests in `tools/test/charter.test.ts`: one door leads to the store, and no other screen touches prices or payments.

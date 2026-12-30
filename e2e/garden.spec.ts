@@ -2,7 +2,7 @@
 import { content } from '@game/content';
 import { largeLetters } from './support/evening.ts';
 import type { Game, Size } from './support/game.ts';
-import { expect, test } from './support/game.ts';
+import { expect, SIZES, test } from './support/game.ts';
 import { makeFriends as befriend } from './support/journey.ts';
 import { listen } from './support/voice.ts';
 
@@ -222,6 +222,70 @@ test('four pots: empty, growing, nearly there and ready, for both hands', async 
   await expect(id(game, 'hello')).toBeVisible();
 });
 
+test('small fingers everywhere: nobody comes out of a pot without a hello', async ({ game }) => {
+  await game.open({ age: 'little', at: MAY });
+  const [first] = await makeFriends(game, ['snoozle']);
+  await morePots(game, 1);
+  await grow(game, [0, 0]);
+  await garden(game);
+  await game.settled();
+  // two fingers on two pots in the same moment: one opens, the other one waits
+  await game.page.evaluate(() => {
+    for (const pot of ['pot-1', 'pot-2']) document.querySelector<HTMLElement>(`[data-testid="${pot}"]`)!.click();
+  });
+  await expect(id(game, 'newcomer')).toBeVisible();
+  expect((await game.state()).player.pots.map(({ seed }) => seed !== null)).toEqual([false, true]);
+  // a finger on the picture skips neither the name nor the story
+  const uid = Object.keys((await game.state()).player.creatures).find((one) => one !== first)!;
+  await game.page.evaluate((testid) => {
+    document.querySelector<HTMLElement>(`[data-testid="${testid}"]`)!.click();
+    document.querySelector<HTMLElement>('[data-testid="painted-ground"]')!.click();
+  }, `painted-${uid}`);
+  await expect(id(game, 'hello')).toBeVisible();
+  await game.at('garden');
+  // back is always a way out, and the second pot is next
+  await game.do((g) => g.nav.back());
+  await expect(id(game, 'step-open')).toBeVisible();
+  await id(game, 'step-open').click();
+  await id(game, 'hello').click();
+  await game.at('creature');
+  // the celebration is over when they come home
+  await game.do((g) => g.nav.back());
+  await expect(id(game, 'step-care')).toBeVisible();
+  await expect(id(game, 'newcomer')).toHaveCount(0);
+});
+
+test('a screen reader hears every way once and no row of question marks', async ({ game }) => {
+  await game.open({ age: 'adult', at: MAY });
+  const [first] = await makeFriends(game, ['snoozle']);
+  await seeds(game, 1);
+  await garden(game);
+  await id(game, `painted-${first}`).click();
+  await expect(game.page.getByRole('button', { name: 'Back to the garden' })).toHaveCount(1);
+  await id(game, 'back-to-garden').click();
+  await id(game, 'pot-1').click();
+  await expect(id(game, 'sleepers').getByRole('img', { name: 'Snoozle' })).toHaveCount(1);
+  await expect(id(game, 'sleepers').getByRole('img', { name: '?', exact: true })).toHaveCount(0);
+});
+
+test('a garden in which nobody lives yet says who will', async ({ game }) => {
+  await game.open({ age: 'kid', at: MAY });
+  await garden(game);
+  await expect(game.text('Whoever you help on a walk moves in here.')).toBeVisible();
+  await expect(id(game, 'step-walk')).toBeVisible();
+  await game.picture('nobody-yet', ALL);
+  await id(game, 'everybody').click();
+  await expect(game.text('Room for everybody')).toBeVisible();
+});
+
+test('the painted garden at night has its lamps on', async ({ game }) => {
+  await game.open({ age: 'kid', at: '2026-05-25T22:00' });
+  await makeFriends(game, FAMILY);
+  await garden(game);
+  await game.settled(4_000);
+  await game.picture('night', { ...ALL, languages: ['en'] });
+});
+
 test('a seed with a name on it shows who sleeps inside', async ({ game }) => {
   await game.open({ age: 'kid', at: MAY });
   await makeFriends(game, ['snoozle']);
@@ -402,6 +466,28 @@ test.describe('with the 3D picture', () => {
     await expect(id(game, 'hello')).toBeVisible({ timeout: 20_000 });
     await game.do((g) => g.stage(60_000, 1));
     await game.picture('stage-hatched', { languages: ['en'] });
+  });
+
+  test('stage: the round buttons cover nobody and no pot, on a usual and on a small phone', async ({ game }) => {
+    await game.open({ age: 'kid', at: MAY, stage: true });
+    await makeFriends(game, ['linenoceros', ...FAMILY.slice(1, 5)]);
+    await morePots(game, 3);
+    await grow(game, [null, 380, 12, 500]);
+    await garden(game);
+    expect(await game.do((g) => g.stage(120_000, true)), 'everybody should be there').toBe(true);
+    await game.picture('stage-four-pots', { also: ['small', 'tablet'], languages: ['en'] });
+    for (const size of ['phone', 'small'] as const) {
+      await game.page.setViewportSize(SIZES[size]);
+      await game.settled(1_500);
+      await game.do((g) => g.stage(60_000, 1));
+      const ways = (await id(game, 'garden-ways').boundingBox())!;
+      const things = await game.do((g) =>
+        g.touchables().filter(({ tap }) => tap.on === 'pot' || tap.on === 'creature'),
+      );
+      expect(things.length).toBeGreaterThan(6);
+      for (const { x, y, tap } of things)
+        expect(y < ways.y || y > ways.y + ways.height, `${size}: ${JSON.stringify(tap)} at ${x},${y}`).toBe(true);
+    }
   });
 
   test('stage: a pot from close by, and the garden at night', async ({ game }) => {

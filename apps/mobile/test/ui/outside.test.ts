@@ -1,4 +1,5 @@
 /** Links lead out of the app, and one yes of a grown-up counts for one thing. With the real door and the real pile of screens. */
+import { dayKey } from '@game/core';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { ScreenTable } from '../../src/contracts/nav.ts';
 import type { Services } from '../../src/contracts/services.ts';
@@ -59,7 +60,7 @@ beforeEach(async () => {
       local: () => phone.local,
       net: () => phone.server.net,
       secure: () => new MemorySecure(),
-      now: () => phone.time.now,
+      today: () => dayKey({ now: phone.time.now, tz: 0 }),
     }),
     isKid: () => true,
     random: (n) => new Uint8Array(n),
