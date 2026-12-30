@@ -6,9 +6,11 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector, useExclusiveGestures, usePanGesture, useTapGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, ZoomIn } from 'react-native-reanimated';
 import { services } from '../../services/index.ts';
-import { doubleTap, alpha,
+import {
+  alpha,
   colours,
   Drawn,
+  doubleTap,
   feel,
   glide,
   IconButton,
@@ -17,7 +19,8 @@ import { doubleTap, alpha,
   TOUCH,
   useSize,
   useText,
-  useTheme } from '../../ui/index.ts';
+  useTheme,
+} from '../../ui/index.ts';
 import type { FrameId } from './frames.ts';
 import { frameMarks } from './frames.ts';
 import { Marks } from './Marks.tsx';

@@ -175,9 +175,9 @@ function Friend({ creature, species }: { creature: Creature; species: Species })
     if (low && allHearts) toast({ text: t('creature.treats.allHearts'), icon: 'heart', key: 'creature' });
     const after = useGame.getState().player.creatures[uid];
     const have = after ? eatenToday(after, readClock()) : 0;
-    AccessibilityInfo.announceForAccessibility(
-      have >= TREATS_A_DAY ? t('creature.treats.full') : t('creature.treats.eaten', { have, need: TREATS_A_DAY }),
-    );
+    // "full" is said by the line above the treats
+    if (have < TREATS_A_DAY)
+      AccessibilityInfo.announceForAccessibility(t('creature.treats.eaten', { have, need: TREATS_A_DAY }));
     return true;
   }
   const [rest] = useState(() => createRest(LEVEL_REST_MS, () => readClock().now));

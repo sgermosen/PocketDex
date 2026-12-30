@@ -9,7 +9,19 @@ import { nav, useInFront, useMusic } from '../../../nav/index.ts';
 import { services } from '../../../services/index.ts';
 import { useStage, useStageApi, useStageMissing } from '../../../stage/index.ts';
 import { useGame, useWorld } from '../../../state/index.ts';
-import { tellListener, Button, Card, Icon, READING_WIDTH, SPACE, say, useSize, useText, useTheme, Words } from '../../../ui/index.ts';
+import {
+  Button,
+  Card,
+  Icon,
+  READING_WIDTH,
+  SPACE,
+  say,
+  tellListener,
+  useSize,
+  useText,
+  useTheme,
+  Words,
+} from '../../../ui/index.ts';
 import { useNotesBelow } from '../../../ui/shell/toasts.ts';
 import type { Beat, View as Sight } from '../beats.ts';
 import { Duo } from '../Duo.tsx';

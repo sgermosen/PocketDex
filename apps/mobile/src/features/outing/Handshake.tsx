@@ -12,12 +12,14 @@ import { useSleepyBattery } from '../../state/battery.ts';
 import { useDusk } from '../../state/dusk.ts';
 import { useGame } from '../../state/index.ts';
 import { wayOf } from '../../state/way.ts';
-import { Live, Button,
+import {
+  Button,
   ECLIPSE_SIGN,
   FirstMoments,
   GrownUpLine,
   Icon,
   IconButton,
+  Live,
   READING_WIDTH,
   ReadOn,
   SPACE,
@@ -27,7 +29,8 @@ import { Live, Button,
   useCrowded,
   useSize,
   useText,
-  useTheme } from '../../ui/index.ts';
+  useTheme,
+} from '../../ui/index.ts';
 import type { Spot } from './LightRun.tsx';
 import { LightRun } from './LightRun.tsx';
 

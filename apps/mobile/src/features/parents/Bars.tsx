@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { services } from '../../services/index.ts';
-import { Live, colours, glide, mix, SPACE, useSize, useText, useTheme, Words } from '../../ui/index.ts';
+import { colours, glide, Live, mix, SPACE, useSize, useText, useTheme, Words } from '../../ui/index.ts';
 import type { Measure } from './report.ts';
 import { bars, dayName, dayText, measureText } from './report.ts';
 

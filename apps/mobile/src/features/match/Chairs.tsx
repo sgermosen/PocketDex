@@ -67,7 +67,9 @@ export function Chairs({ match, guests, chosen, walks, content, onChoose, onStar
           <Card style={styles.still} testID="match-still">
             <Icon name="stand-still" size={44} />
             <View style={styles.words}>
-              <Words kind="strong">{t('match.play.still')}</Words>
+              <Words kind="strong" accessibilityLiveRegion="polite">
+                {t('match.play.still')}
+              </Words>
             </View>
           </Card>
         ) : (

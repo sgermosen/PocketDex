@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
-import { Live, Card,
+import {
+  Card,
   colours,
   feel,
   Icon,
+  Live,
   Page,
   ROUND,
   SHADOW,
@@ -14,7 +16,8 @@ import { Live, Card,
   toyColour,
   useText,
   useTheme,
-  Words } from '../../../ui/index.ts';
+  Words,
+} from '../../../ui/index.ts';
 import { LOW } from '../measures.ts';
 import { useAloud } from '../use-ease.ts';
 import type { Sign } from './signs.ts';
@@ -166,11 +169,11 @@ export function SignPad({
           ))}
         </Live>
         <Live says={words ?? t('together.pad.ask')}>
-        <Animated.View key={words} entering={FadeIn.duration(calm ? 0 : 180)}>
-          <Words kind="strong" align="center" testID="pad-says">
-            {words ?? t('together.pad.ask')}
-          </Words>
-        </Animated.View>
+          <Animated.View key={words} entering={FadeIn.duration(calm ? 0 : 180)}>
+            <Words kind="strong" align="center" testID="pad-says">
+              {words ?? t('together.pad.ask')}
+            </Words>
+          </Animated.View>
         </Live>
       </Card>
       <View style={[styles.pad, { width: room }]}>

@@ -1,7 +1,7 @@
 import type { Species } from '@game/core';
 import type { MusicId } from '@game/sound-factory/ids';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import type { StageCue } from '../../contracts/stage.ts';
 import { COLOURS, pauseFor } from '../../meet/index.ts';

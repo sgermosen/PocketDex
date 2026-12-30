@@ -5,7 +5,8 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStage, useStageMissing } from '../../../stage/index.ts';
 import { useGame } from '../../../state/index.ts';
-import { tellListener, Button,
+import {
+  Button,
   Card,
   KeeperMedallion,
   Page,
@@ -14,11 +15,13 @@ import { tellListener, Button,
   SPACE,
   Speaker,
   say,
+  tellListener,
   toSay,
   useSize,
   useText,
   useTheme,
-  Words } from '../../../ui/index.ts';
+  Words,
+} from '../../../ui/index.ts';
 import { Duo } from '../Duo.tsx';
 import { LOW } from '../measures.ts';
 import { friendOf } from '../people.ts';

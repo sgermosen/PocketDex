@@ -7,7 +7,7 @@ import { services } from '../../services/index.ts';
 import { useGame } from '../../state/index.ts';
 import { iconOr } from '../../ui/icons/names.ts';
 import type { IconName } from '../../ui/index.ts';
-import { Icon, IconButton, Portrait, SPACE, useText, Words } from '../../ui/index.ts';
+import { Icon, IconButton, Live, Portrait, SPACE, toSay, useText, Words } from '../../ui/index.ts';
 import type { Close } from './around.ts';
 import { roughly } from './around.ts';
 
@@ -26,13 +26,14 @@ function Line({ picture, title, text, other }: LineProps) {
   return (
     <View style={styles.line}>
       {tight && other ? null : picture(small ? 64 : 72)}
-      <View style={styles.words} accessible accessibilityLiveRegion="polite">
+      {/* the way is told in tens of metres, so an ear hears every ten steps or so that they come closer */}
+      <Live style={styles.words} accessible says={toSay(title, text)}>
         {/* a name is one word and cannot go on in a second line: it gets smaller */}
         <Words kind="heading" lines={tight && title.includes(' ') ? 2 : 1}>
           {title}
         </Words>
         <Words kind="body">{text}</Words>
-      </View>
+      </Live>
       {other}
     </View>
   );
@@ -123,7 +124,14 @@ export function Found({ grants }: { grants: Grant[] }) {
     return [{ icon: iconOr(item?.icon ?? grant.id, 'gift'), name: item?.name ?? '', count: grant.qty }];
   });
   return (
-    <View style={styles.found} accessible accessibilityLiveRegion="polite">
+    <Live
+      style={styles.found}
+      accessible
+      says={toSay(
+        t('home.well.found'),
+        t.list(things.map(({ count, name }) => t('common.timesItem', { count, item: name }))),
+      )}
+    >
       <Words kind="heading" align="center">
         {t('home.well.found')}
       </Words>
@@ -140,7 +148,7 @@ export function Found({ grants }: { grants: Grant[] }) {
           </View>
         ))}
       </View>
-    </View>
+    </Live>
   );
 }
 

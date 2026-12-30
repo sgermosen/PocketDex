@@ -9,7 +9,7 @@ import { nav, useAwake, useInFront, useMusic } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useStage, useStageApi, useStageMissing } from '../../stage/index.ts';
 import { useGame, useWorld } from '../../state/index.ts';
-import { tellListener, feel, READING_WIDTH, SPACE, say, toast, useSize, useText, useTheme } from '../../ui/index.ts';
+import { feel, READING_WIDTH, SPACE, say, tellListener, toast, useSize, useText, useTheme } from '../../ui/index.ts';
 import { useNotesBelow } from '../../ui/shell/toasts.ts';
 import type { Beat } from './beats.ts';
 import { beatsOf, NOBODY_YET, viewOf } from './beats.ts';

@@ -13,8 +13,7 @@ export type How = 'polite' | 'assertive';
 
 /** Tells whoever listens, from the handler of a touch or because of something that nobody can see. */
 export function tellListener(text: string, how: How = 'polite'): void {
-  if (Platform.OS === 'ios')
-    AccessibilityInfo.announceForAccessibilityWithOptions(text, { queue: how === 'polite' });
+  if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibilityWithOptions(text, { queue: how === 'polite' });
   else AccessibilityInfo.announceForAccessibility(text);
 }
 

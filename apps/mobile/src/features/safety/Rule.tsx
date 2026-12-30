@@ -1,7 +1,20 @@
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { IconName } from '../../ui/index.ts';
-import { Live, colours, feel, Icon, IconButton, Rows, Slider, SPACE, TOUCH, Toggle, useText, Words } from '../../ui/index.ts';
+import {
+  colours,
+  feel,
+  Icon,
+  IconButton,
+  Live,
+  Rows,
+  Slider,
+  SPACE,
+  TOUCH,
+  Toggle,
+  useText,
+  Words,
+} from '../../ui/index.ts';
 
 export interface RuleProps {
   icon: IconName;

@@ -65,7 +65,10 @@ export const Words = memo(function Words({
   const said = plainText(children);
   const region = rest.accessibilityLiveRegion;
   const isLive = region === 'polite' || region === 'assertive';
-  const live = useLive(isLive ? (rest.accessibilityLabel ?? said ?? wordsOf(children)) : null, isLive ? region : 'polite');
+  const live = useLive(
+    isLive ? (rest.accessibilityLabel ?? said ?? wordsOf(children)) : null,
+    isLive ? region : 'polite',
+  );
   // several pieces are a new list with every picture, and a new text begins with large letters again
   const whole = useWhole(said ?? children, most, asked, several, hyphens);
   const by = ours ? Math.min(asked, whole.most) : 1;

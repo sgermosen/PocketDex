@@ -5,9 +5,9 @@ import { Platform, StyleSheet, TextInput, View } from 'react-native';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
 import { useTyping } from '../keyboard.ts';
+import { Live } from '../text/Live.tsx';
 // a phone has another file for this, so the import has no ending
 import { useLetters } from '../text/letters';
-import { Live } from '../text/Live.tsx';
 import { Words } from '../text/Words.tsx';
 import { colours } from '../theme/colours.ts';
 import { SHADOW, SPACE, TOUCH } from '../theme/tokens.ts';
