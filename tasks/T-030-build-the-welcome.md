@@ -121,6 +121,8 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
   pane of the ribbon never came, and nobody can go on without it, in no encounter either; in the first picture nobody said *Wake the light*. `meet/glass.ts`, `Lantern.tsx` and `TheKeeper.tsx` ask for their sizes now (`useSize`), and so do two that
   belong to everybody: `Shelf.tsx` (an empty card below the keeper) and `Instead` in `OnStage.tsx` (no lantern and no keeper on phones without the 3D picture)
 - **With letters a third larger the first friend was 75 points small on the smallest phone**, below four lines of question. On low screens the question comes without its first sentence (`LOW` in `FirstMeeting.tsx`)
+- **In the real Android app the name of the game stood in a row of brown boxes:** a phone cuts the glow of a letter at the edge of its text (seen in the pictures of the finger, T-265, 08:15 UTC). `GlowingName.tsx` gives each letter a larger box, which is all that an iPhone needs, and
+  `Words.tsx` lets every text with a shadow draw over its edge on Android. Read in the sources of React Native 0.88; nobody has looked at it on a phone since
 - **Nobody who only hears the game knew where they were:** each of the seven scenes has a heading for screen readers now (`onboarding.scene.*`)
 - **On the day of an eclipse the door invited to a walk, and the first of its rules was "Eyes up"**, the worst sentence of all for that day (hint of the builder of T-039). `question.ts` knows a fourth answer, *covered*: no rules, no invitation, but the sentence of the
   safety concept with the picture of the glasses, and the way to the garden. When it is over, the door asks as always

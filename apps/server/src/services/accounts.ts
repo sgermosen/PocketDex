@@ -55,6 +55,8 @@ const LIMITS = {
    * A link to leave lives as long as this window, so there the last of the eight letters still works.
    */
   mailDay: { max: 8, windowS: 24 * 60 * 60 },
+  /** Of these eight, letters to an unconfirmed address that anybody who knows it can cause. */
+  mailDayAnybody: { max: 4, windowS: 24 * 60 * 60 },
   knownMail: { max: 1, windowS: 24 * 60 * 60 },
 } as const;
 
@@ -65,7 +67,8 @@ const codeLimits = ({ deviceId, network }: Visitor): Counted[] => [
 ];
 
 /** The key under which the letters of one day are counted. */
-const lettersToday = (kind: 'verify' | 'deletion', playerId: string): string => `mail:${kind}:day:${playerId}`;
+const lettersToday = (kind: 'verify' | 'deletion' | 'anybody', playerId: string): string =>
+  `mail:${kind}:day:${playerId}`;
 
 export const normalEmail = (typed: string): string => typed.normalize('NFKC').trim().toLowerCase();
 const emailContext = (playerId: string): string => `email:${playerId}`;
@@ -175,10 +178,13 @@ export class Accounts {
     });
   }
 
-  /** The account with this address. It stays until the end of the transaction: farewell.ts waits so long. */
+  /**
+   * The account with this address. It stays until the end of the transaction: farewell.ts waits so long, and so does the
+   * next letter to this address, because it ends the link of this one.
+   */
   private async byAddress(t: Tx, hash: string): Promise<{ player_id: string } | undefined> {
     const [row] = await t.query<{ player_id: string }>(
-      'SELECT player_id FROM accounts WHERE email_hash = $1 FOR KEY SHARE',
+      'SELECT player_id FROM accounts WHERE email_hash = $1 FOR NO KEY UPDATE',
       [hash],
     );
     return row;
@@ -419,13 +425,14 @@ export class Accounts {
     if (problem) throw refuse('weakPassword', problem);
     const passwordHash = await passwords.hash(password);
     await base.db.tx(async (t) => {
-      const { count } = await t.query('DELETE FROM email_tokens WHERE token_hash = $1', [tokenHash(token)]);
-      if (count === 0) throw refuse('token');
-      await t.query("DELETE FROM email_tokens WHERE player_id = $1 AND purpose = 'reset'", [row.player_id]);
+      // the account before its links, like in writeTo(): otherwise two of them wait for each other
       await t.query(
         'UPDATE accounts SET password_hash = $2, verified_at = COALESCE(verified_at, $3), verify_sent_at = NULL WHERE player_id = $1',
         [row.player_id, passwordHash, now],
       );
+      const { count } = await t.query('DELETE FROM email_tokens WHERE token_hash = $1', [tokenHash(token)]);
+      if (count === 0) throw refuse('token');
+      await this.endLinks(t, 'reset', row.player_id);
       await sessions.revokeAll(t, row.player_id);
     });
   }
@@ -454,15 +461,20 @@ export class Accounts {
 
   /**
    * As long as nobody has confirmed an address, it may be a stranger's, who was promised that we do not write again. So a
-   * link for a new password or for leaving comes out of the same eight a day as the link that confirms. Nobody can lock
-   * the owner out with that: each of these letters lets the owner in, and whoever is in can also leave.
+   * link for a new password or for leaving comes out of the same eight a day as the link that confirms. At most four of
+   * them, because anybody can ask for these letters: the others stay for the grown-up who is logged in. Without a new
+   * link to confirm the address we would forget the whole account after two weeks.
    */
   private async isEnough(hash: string): Promise<boolean> {
     const [row] = await this.p.base.db.query<{ player_id: string }>(
       'SELECT player_id FROM accounts WHERE email_hash = $1 AND verified_at IS NULL',
       [hash],
     );
-    return row !== undefined && !(await this.isAllowed(lettersToday('verify', row.player_id), LIMITS.mailDay));
+    if (!row) return false;
+    const isAllowed =
+      (await this.isAllowed(lettersToday('anybody', row.player_id), LIMITS.mailDayAnybody)) &&
+      (await this.isAllowed(lettersToday('verify', row.player_id), LIMITS.mailDay));
+    return !isAllowed;
   }
 
   /** For a letter that is simply left out: nobody hears of it. */

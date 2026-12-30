@@ -22,6 +22,9 @@ export function Moves({ moves, size = 72 }: { moves: readonly Move[]; size?: num
   );
 }
 
+/** "Bellota / del Sol" instead of "Bellota del / Sol": a short last word is not left alone in a line. */
+const held = (text: string): string => text.replace(/ (\S{1,5})$/, '\u00a0$1');
+
 /** On a page that has less room for each letter than this, the words get its whole width, below the pictures. */
 const CROWDED = 380;
 
@@ -43,7 +46,7 @@ function Line({ move: { offer, to, text }, size }: { move: Move; size: number })
       </Words>
       {short ? null : (
         <Words kind="label" align={align}>
-          {text}
+          {held(text)}
         </Words>
       )}
     </View>

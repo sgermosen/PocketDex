@@ -158,12 +158,12 @@ const en: MailWords = {
     subject: `The profile of ${nickname} is deleted`,
     title: 'The profile is deleted',
     body: [
-      `On ${date} a grown-up of your family deleted the profile of ${nickname} in the game: Brumigos, album and garden. Nobody can bring it back.`,
+      `On ${date} a grown-up of your family deleted the profile of ${nickname}: Brumigos, album and garden. Nobody can bring it back.`,
       `With it the yes for ${nickname} has ended. The child can go on playing on the phone, without an account.`,
     ],
     notes: [
       'The encrypted safety copies forget it within 14 days.',
-      'It was you? Then you do not have to do anything. It was neither you nor another grown-up of your family? Then somebody knows a password: choose a new one in the game.',
+      'It was you? Then you do not have to do anything. It was neither you nor another grown-up of your family? Then somebody knows a password or can read your emails: choose new passwords, for the game and for your mailbox.',
     ],
   }),
 
@@ -297,12 +297,12 @@ const es: MailWords = {
     subject: `El perfil de ${nickname} está borrado`,
     title: 'El perfil está borrado',
     body: [
-      `El ${date}, un adulto de tu familia borró en el juego el perfil de ${nickname}: Brumigos, álbum y jardín. Nadie puede traerlo de vuelta.`,
+      `El ${date}, un adulto de tu familia borró el perfil de ${nickname}: Brumigos, álbum y jardín. Nadie puede traerlo de vuelta.`,
       `Con él terminó también el sí para ${nickname}. Podrá seguir jugando en el teléfono, sin cuenta.`,
     ],
     notes: [
       'Las copias de seguridad cifradas lo olvidan en un máximo de 14 días.',
-      '¿Fuiste tú? Entonces no tienes que hacer nada. ¿No fuiste tú ni otro adulto de tu familia? Entonces alguien conoce una contraseña: elige otra en el juego.',
+      '¿Fuiste tú? Entonces no tienes que hacer nada. ¿No fuiste tú ni otro adulto de tu familia? Entonces alguien conoce una contraseña o puede leer tus correos: elige contraseñas nuevas, para el juego y para tu correo.',
     ],
   }),
 

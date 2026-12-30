@@ -7,6 +7,7 @@ import type { IconName } from '../../ui/index.ts';
 import {
   Card,
   colours,
+  FirstMoments,
   glide,
   Icon,
   mix,
@@ -62,11 +63,14 @@ export interface LeafProps {
   footer?: React.ReactNode;
   /** Begins at the upper edge and not in the middle, because something on it grows while people look at it. */
   top?: boolean;
+  /** For a page that shows one thing after the other: another word each time that other buttons come to lie at the same place. */
+  state?: string;
   testID: string;
   children?: React.ReactNode;
 }
 /** One page: calm paper, a picture, one thing at a time. The way back of the phone and the button do the same. */
-export function Leaf({ title, back, icon, picture, heading, text, footer, top = false, testID, children }: LeafProps) {
+export function Leaf(leaf: LeafProps) {
+  const { title, back, icon, picture, heading, text, footer, top = false, state, testID, children } = leaf;
   const { calm } = useTheme();
   const { low, high, crowded } = useRoomFor();
   // answers stand below the question, and there the words need the room more than the picture
@@ -88,31 +92,41 @@ export function Leaf({ title, back, icon, picture, heading, text, footer, top = 
       }),
   );
   return (
-    <Page title={title} ground="paper" onBack={back === 'none' ? undefined : nav.back} footer={footer} testID={testID}>
-      <Animated.View style={[styles.leaf, low && styles.tight, !top && styles.middle, comes]}>
-        {picture ?? (drawn ? <Patch icon={drawn} size={low ? 76 : high ? 168 : 124} /> : null)}
-        {heading || text ? (
-          <View style={styles.words}>
-            {heading ? (
-              <Words kind="title" align="center" style={[styles.text, high && FAR_TITLE]}>
-                {heading}
-              </Words>
-            ) : null}
-            {text ? (
-              <Words
-                kind={heading ? 'body' : 'strong'}
-                align="center"
-                color={heading ? 'soft' : 'ink'}
-                style={[styles.text, high && FAR]}
-              >
-                {text}
-              </Words>
-            ) : null}
-          </View>
-        ) : null}
-        {children}
-      </Animated.View>
-    </Page>
+    <>
+      <Page
+        title={title}
+        ground="paper"
+        onBack={back === 'none' ? undefined : nav.back}
+        footer={footer}
+        testID={testID}
+      >
+        <Animated.View style={[styles.leaf, low && styles.tight, !top && styles.middle, comes]}>
+          {picture ?? (drawn ? <Patch icon={drawn} size={low ? 76 : high ? 168 : 124} /> : null)}
+          {heading || text ? (
+            <View style={styles.words}>
+              {heading ? (
+                <Words kind="title" align="center" style={[styles.text, high && FAR_TITLE]}>
+                  {heading}
+                </Words>
+              ) : null}
+              {text ? (
+                <Words
+                  kind={heading ? 'body' : 'strong'}
+                  align="center"
+                  color={heading ? 'soft' : 'ink'}
+                  style={[styles.text, high && FAR]}
+                >
+                  {text}
+                </Words>
+              ) : null}
+            </View>
+          ) : null}
+          {children}
+        </Animated.View>
+      </Page>
+      {/* the pages of a screen take each other's place: where "A child" was lies an age, and where "Next" was a yes for the lawyers */}
+      <FirstMoments key={state} />
+    </>
   );
 }
 

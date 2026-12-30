@@ -90,10 +90,14 @@ export class Consents {
     return readers.length;
   }
 
-  /** Before a grown-up deletes a child in the app. The caller holds the family. */
-  async tellDeleted(t: Tx, kid: { playerId: string; nickname: string }): Promise<void> {
-    for (const { reader } of await this.readers(t, kid.playerId))
-      await this.outbox.add(t, childDeletedMail(reader, { nickname: kid.nickname, at: this.base.clock.now() }));
+  /**
+   * Before a grown-up deletes a child. The caller holds the family. `except`: who does it with the link of a letter, and
+   * reads on the page that it is done.
+   */
+  async tellDeleted(t: Tx, kid: { playerId: string; nickname: string }, except?: string): Promise<void> {
+    for (const { id, reader } of await this.readers(t, kid.playerId))
+      if (id !== except)
+        await this.outbox.add(t, childDeletedMail(reader, { nickname: kid.nickname, at: this.base.clock.now() }));
   }
 
   /** Who hears about the yes to this version of the text, without a version: about the last one. */
@@ -126,14 +130,16 @@ export class Consents {
     return { nickname: nameFor({ locale }, nickname), at, yours };
   }
 
-  /** The profile of the child goes at once, and the link with it. Without a letter: the page says that it is done. */
+  /** The profile of the child goes at once, and every link that speaks of it. */
   async takeBack(token: string): Promise<void> {
     const { db } = this.base;
     const { familyId } = await this.behind(db, token);
     await db.tx(async (t) => {
       await t.query('SELECT 1 FROM families WHERE id = $1 FOR UPDATE', [familyId]);
       // read again behind the lock: somebody taps twice, or deletes the profile in the app in this very second
-      const { kidId } = await this.behind(t, token);
+      const { kidId, nickname, holderId } = await this.behind(t, token);
+      // when the parent who said yes has gone, each of the others has such a link
+      await this.tellDeleted(t, { playerId: kidId, nickname }, holderId);
       await this.erase(t, { playerId: kidId, familyId });
     });
   }
@@ -142,7 +148,15 @@ export class Consents {
   private async behind(
     db: Queryable,
     token: string,
-  ): Promise<{ kidId: string; familyId: string; nickname: string; locale: string; at: number; yours: boolean }> {
+  ): Promise<{
+    holderId: string;
+    kidId: string;
+    familyId: string;
+    nickname: string;
+    locale: string;
+    at: number;
+    yours: boolean;
+  }> {
     const { playerId, familyId, about } = await this.accounts.holderOf(db, 'consent', token);
     const [yes] = await db.query<{ kidId: string; nickname: string; locale: string; at: number; yours: boolean }>(
       `SELECT k.id AS "kidId", k.nickname, g.state -> 'profile' ->> 'locale' AS locale, c.at,
@@ -152,6 +166,6 @@ export class Consents {
       [playerId, about],
     );
     if (!yes) throw refuse('token');
-    return { familyId, ...yes };
+    return { holderId: playerId, familyId, ...yes };
   }
 }
