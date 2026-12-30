@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: L
 area: content
-status: open
+status: taken
+since: 2026-12-30 10:25
+by: 2026-12-30-a
 needs: []
 files: [packages/core/src/chart.ts, packages/core/src/content-types.ts, packages/core/src/rules/encounters.ts, packages/core/test/chart.test.ts, packages/core/test/encounters.test.ts, packages/content/src/define.ts, packages/content/src/translate.ts, packages/content/src/validate.ts, packages/content/src/realms/cozy-hollow.ts, packages/content/src/es/cozy-hollow.ts, apps/mobile/src/features/encounter/beats.ts, apps/mobile/src/features/encounter/wick.ts, apps/mobile/src/features/album/SpeciesScreen.tsx, apps/admin/src/pages/content/creature.tsx, docs/GAME_DESIGN.md, docs/guides/ADD_A_CREATURE.md]
 verify: npx vitest run --project core chart encounters && npm run content:check && npm run simulate
@@ -66,3 +68,6 @@ After this task every Brumigo of Cozy Hollow, the globe that everybody sees firs
 - [ ] `npm run simulate` meets all targets without a change in `balance.ts`
 - [ ] `npm run e2e -- encounter` is green, and the picture of the answer with the own reason was looked at
 - [ ] The tasks for the other globes and the festivals exist
+
+## Where it stands
+Just started.
