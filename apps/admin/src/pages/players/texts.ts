@@ -44,6 +44,19 @@ export const t = {
   pausedText:
     'Progress is not saved on the server, and trades, gifts and purchases are refused. Export and deletion still work.',
 
+  changeReason: 'It is worse',
+  worseTitle: (name: string): string => `Is it worse with ${name}?`,
+  worseFamilyTitle: (name: string): string => `Is it worse with the family of ${name}?`,
+  worseEffects: {
+    stays: 'The account stays paused the whole time. Only the reason changes.',
+    family: 'Everybody who was paused together stays paused the whole time. Only the reason changes.',
+    letter: 'The grown-ups get one more letter, with the new reason.',
+    silent: 'From now on nobody gets a letter, also not at the end of the pause.',
+  },
+  reasonWorse: 'What do we know now?',
+  confirmWorse: 'Change the reason',
+  worse: 'The reason is changed.',
+
   belongings: 'Belongings',
   buttons: 'Buttons',
   thread: 'Thread',

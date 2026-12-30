@@ -26,7 +26,7 @@ import { CharacterPortrait, isCast, MISTY, sideOf } from './CharacterPortrait.ts
 import type { PortraitSpecies } from './Portrait.tsx';
 import type { ReadOnHandle } from './ReadOn.tsx';
 import { ReadOn } from './ReadOn.tsx';
-import { revealed } from './reveal.ts';
+import { lettersIn, revealed } from './reveal.ts';
 import { SpeechBubble } from './SpeechBubble.tsx';
 
 export interface StoryPlayerProps {
@@ -45,8 +45,8 @@ export interface StoryPlayerProps {
   onHeight?: (points: number) => void;
 }
 
-/** Letters per step and time per step: slow enough to follow with a finger, fast enough for readers. */
-const PACE = { step: 45, letters: 2 };
+/** Milliseconds between two looks at how far the words are. */
+const STEP_MS = 45;
 /** On a short phone the speaker leaves more room for the picture behind it. */
 const FACE = { usual: 116, short: 88 };
 const SHORT_PHONE = 620;
@@ -115,13 +115,17 @@ export function StoryPlayer({ beats, speciesOf, misted, onDone, onSkip, onBeat, 
   useEffect(() => {
     if (complete) return;
     let step = 0;
+    let before = performance.now();
     const timer = setInterval(() => {
       step++;
-      setLetters((n) => n + PACE.letters);
+      const now = performance.now();
+      const more = lettersIn(now - before);
+      before = now;
+      setLetters((n) => n + more);
       // Wick crackles while it talks, except when the real voice is speaking
       if (!speaking && step % 5 === 1 && (speaker === 'wick' || speaker === 'rushling'))
         uiServices()?.audio.play('wick-talks', { rate: speaker === 'wick' ? 1 : 1.35, volume: 0.6 });
-    }, PACE.step);
+    }, STEP_MS);
     return () => clearInterval(timer);
   }, [complete, speaking, speaker]);
 

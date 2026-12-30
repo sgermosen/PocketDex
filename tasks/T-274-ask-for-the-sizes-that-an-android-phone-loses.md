@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 08:36
 by: 2026-12-30-a
 needs: []
-files: [apps/mobile/src/ui/surfaces/use-size.ts (new), apps/mobile/src/ui/surfaces/Swiper.tsx, apps/mobile/src/ui/surfaces/Shelf.tsx, apps/mobile/src/ui/surfaces/Sheet.tsx, apps/mobile/src/ui/surfaces/SoftEdges.tsx, apps/mobile/src/ui/surfaces/ScrollWindow.tsx, apps/mobile/src/ui/controls/Segmented.tsx, apps/mobile/src/ui/controls/Slider.tsx, apps/mobile/src/ui/game/ProgressRibbon.tsx, apps/mobile/src/ui/game/StoryPlayer.tsx, apps/mobile/src/ui/game/PeoplePicker.tsx, apps/mobile/src/ui/shell/Toasts.tsx, apps/mobile/src/stage/OnStage.tsx, apps/mobile/src/ui/surfaces/Scroller.tsx (new), apps/mobile/src/ui/keyboard.ts, apps/mobile/test/ui/sizes.test.ts (new), e2e/sizes.spec.ts (new), e2e/support/sizes.ts (new), docs/guides/ADD_A_SCREEN.md]
+files: [apps/mobile/src/ui/surfaces/use-size.ts (new), apps/mobile/src/ui/surfaces/Swiper.tsx, apps/mobile/src/ui/surfaces/Shelf.tsx, apps/mobile/src/ui/surfaces/Sheet.tsx, apps/mobile/src/ui/surfaces/SoftEdges.tsx, apps/mobile/src/ui/surfaces/ScrollWindow.tsx, apps/mobile/src/ui/controls/Segmented.tsx, apps/mobile/src/ui/controls/Slider.tsx, apps/mobile/src/ui/game/ProgressRibbon.tsx, apps/mobile/src/ui/game/StoryPlayer.tsx, apps/mobile/src/ui/game/PeoplePicker.tsx, apps/mobile/src/ui/shell/Toasts.tsx, apps/mobile/src/stage/OnStage.tsx, apps/mobile/src/ui/surfaces/Scroller.tsx (new), apps/mobile/src/ui/keyboard.ts, apps/mobile/test/ui/sizes.test.ts (new), e2e/sizes.spec.ts (new), e2e/support/sizes.ts (new), docs/guides/ADD_A_SCREEN.md, apps/mobile/src/nav/Layer.tsx, apps/mobile/src/ui/surfaces/use-same-place.ts, apps/mobile/src/ui/surfaces/same-place.ts, apps/mobile/test/ui/same-place.test.ts, e2e/keyboard.spec.ts]
 verify: npm run e2e -- sizes on-stage
 parts: []
 ---
@@ -119,3 +119,19 @@ only asks a phone that was never folded. Whoever types has a hand on this page: 
 **Seen from outside** (2026-12-29-a, T-053, 12:58 UTC), for `SoftEdges.tsx`: in the real Android app one row of pixels stays free below the lower edge. On the poster of a festival, where the sky fades over bright paper, it was a line from side to side right above the button. Yoga rounds where a box begins relative to its parent and its
 height from its absolute edges, so what has `bottom: 0` ends one row before its parent on one phone in eight, and one row after it on another one (calculated with `yoga-layout` for seven densities, iPhones too). On a page it only leaves a thin slice of a letter or a card. The poster has a frame with `bottom: -1` around both edges now
 (`edges` in `PosterOnWall.tsx`). When `SoftEdges` goes one point further itself, every page has it, and that frame can go.
+
+### Looked at by 2026-12-30-a (second pair of eyes, 30 December, 13:10 UTC)
+**Attacked:** all 38 screens on a phone that loses every second report (390 x 844 in Spanish, tablet in English) and on one that tells only its first size, late (320 x 568 in Spanish, a phone folded with letters of 1.5); every control of every screen pressed, scrolled to the end and unfolded with the sheet open, on a phone that tells and on one that
+does not; notes over sheets on a silent phone; who still asks when nothing happens (nobody, except two questions in three seconds in `coop` and `gifts`: no loop). All 38 screens laid beside the app of 08:36, before this work: what differs came with other tasks or is something that breathes.
+
+**Found and repaired, each with a test:**
+1. **A page did not notice that a card inside of it had opened.** The receipts of the family store ended in a hard cut above the button, because only the card drew itself. After every touch everybody asks once more now (`askAgainSoon` in `use-size.ts`, called by `nav/Layer.tsx`). `sizes.spec.ts`, *a card deep inside ...*, is red without it
+2. **After folding, the keyboard hid the field** (the remark of 12:55 UTC above). The memory of the fold is over as soon as somebody types on the page. `keyboard.spec.ts`, *a phone that was folded a moment ago ...*, is red without it: the field ended at 488, the button began at 220
+3. **An unfolded phone would have stood between two cards**: `Swiper` goes back to its card when its width changes. Read in the code of the native list; a browser does this by itself, so the test *a phone that is opened or closed in front of a card* cannot be red there
+4. `sizes.test.ts` excused a plain `onLayout` when the same file used `useSize` somewhere else. Not any more
+
+**The two red comparisons of 12:50 UTC:** the name of the portrait is known now. The campfire was not about the walk: the game never lets its clock run backwards, so on a machine that needs more than a minute for a screen, setting the next minute did nothing. The steps are six minutes wide now.
+
+**Tried, and no mistake:** an old size that arrives late takes nothing back (new test, ten screens): it changes something, so all is asked again.
+
+**Not known:** what asking costs on a real phone; why `coop.spec.ts:337` once stood still on GitHub. **Seen in the code only:** `PageShine` shines once more when its width changes, for example when a phone is unfolded.

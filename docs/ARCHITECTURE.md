@@ -90,6 +90,8 @@ apps/mobile/
   dark. What covers (`'cover'`) may be transparent and needs a hard edge.
 - **One class of the engine is repaired when the Android app is built** (`apps/mobile/plugins/repair-engine.gradle`): it handed the colours of
   particles over 255 times too bright. A new version of react-viro stops the build until somebody has looked whether the repair is still needed.
+- **The library for sound is repaired when the Android app is built** (`apps/mobile/plugins/repair-sound.gradle`): it opened a media session for every
+  player, and so the buttons of the headphones obeyed the game and not the podcast of the family. Now no player has one. Another version of expo-audio stops the build
 - **The iPhone app takes a cure of the engine when it starts** (`apps/mobile/plugins/repair-engine.ts`). Without it, whatever is put *between* others below one `ViroNode` is not drawn until that node changes by itself, and the app may stop:
   React Native keeps it waiting. The engine takes this cure only when the camera room opens.
 - **Two small things of Android are our own Kotlin** (`apps/mobile/modules`, Expo links that folder by itself). `hidden-window` hides the window while the

@@ -122,3 +122,5 @@ another name, a game without an end, a page that waits for somebody) is found th
    now: 0 of 40 steps without the repair, all of them with it. When steps are missing the finger writes down what the sensor felt and who listens to it (`pushes` in `phone.ts`)
 
 **Next step:** read the twelfth try (sent 11:40 UTC). It has the walk, the second friend in the Mist and the campfire to show.
+
+**Seen from outside (T-275, 13:05 UTC):** the finger now also counts the media sessions of the game, which take the buttons of the headphones away from a podcast. Until a native build with `plugins/repair-sound.gradle` is there, this one line is red ("the phone knew N media sessions of ours") although every chapter may be green. That is the fault of the old app and not of your play.

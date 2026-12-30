@@ -76,7 +76,7 @@ const logIn = async (phone: Phone, password = phone.password) => {
 describe('the letter about a pause', () => {
   const WHY = {
     robot: ['two thumbs', 'dos pulgares'],
-    app: ['has changed the app', 'cambia la aplicación'],
+    app: ['has changed the app', 'modifica la aplicación'],
     receipt: ['belongs to another purchase', 'es de otra compra'],
     contact: ['a contact with another family', 'un contacto con otra familia'],
     takenOver: ['somebody else was using this account', 'otra persona usaba esta cuenta'],
@@ -99,7 +99,7 @@ describe('the letter about a pause', () => {
       expect(to).toBe(parent.email);
       expect(subject).toMatch(locale === 'en' ? /^We have paused the account of / : /^Pusimos en pausa la cuenta de /);
       expect(text).toMatch(new RegExp(WHY[why][at]));
-      expect(text).toContain(locale === 'en' ? 'within 14 days' : 'en 14 días');
+      expect(text).toContain(locale === 'en' ? 'within 14 days' : 'en un plazo de 14 días');
       expect(text).toContain(locale === 'en' ? 'download your data' : 'descargar tus datos');
       // only this reason, and never what the colleague has written
       for (const other of Object.keys(WHY) as Array<keyof typeof WHY>)
@@ -146,9 +146,22 @@ describe('the letter about a pause', () => {
     expect(replies.map((r) => r.letters).sort()).toEqual([0, 0, 1]);
     expect(lettersTo(parent)).toHaveLength(1);
     expect(await linesOf(parent)).toHaveLength(1);
-    // another reason later on is no second pause
-    expect(await pause(parent, 'takenOver')).toEqual({ ok: true, letters: 0 });
-    expect((await parent.call('GET /v1/me')).status).toBe(200);
+    // another reason later on is no second pause: only the two worse ones count, see below
+    expect(await pause(parent, 'contact')).toEqual({ ok: true, letters: 0 });
+    expect(await linesOf(parent)).toHaveLength(1);
+  });
+
+  it('says that the others play on only when somebody does', async () => {
+    const alone = await confirmed();
+    await pause(alone);
+    expect(lettersTo(alone)[0]!.text).not.toContain('plays on');
+    const parent = await confirmed({ locale: 'es' });
+    const kid = await world.kid(parent);
+    await pause(kid);
+    expect(lettersTo(parent)[0]!.text).toContain('El resto de la familia sigue jugando.');
+    world.mails.length = 0;
+    await pause(parent);
+    expect(lettersTo(parent)[0]!.text).not.toContain('sigue jugando');
   });
 
   it('about the end comes only to whoever could read about the beginning', async () => {
@@ -175,8 +188,8 @@ describe('when somebody else got into an account', () => {
     const invitation = await stranger.invite();
 
     expect((await pause(parent, 'takenOver')).letters).toBe(2);
-    expect(lettersTo(parent)[0]!.text).toContain('"New password"');
-    expect(lettersTo(partner)[0]!.text).not.toContain('"New password"');
+    expect(lettersTo(parent)[0]!.text).toContain('Choose "New password" in the game');
+    expect(lettersTo(partner)[0]!.text).toContain('Sunny Otter can choose a new one');
     for (const phone of [parent, stranger]) {
       expect(await phone.call('GET /v1/me')).toMatchObject({ status: 401, error: 'session' });
       expect(await phone.call('GET /v1/account/export')).toMatchObject({ status: 401, error: 'session' });
@@ -254,6 +267,66 @@ describe('when somebody else got into an account', () => {
   });
 });
 
+// ---------------------------------------------------------------- it is worse than we thought
+
+describe('somebody who is paused already, and then it is worse', () => {
+  const pauseOf = async (who: Phone) => (await mia.phone.ok('GET /admin/api/players/:id', params(who))).pause;
+
+  it('is logged out without playing again in between, with one letter about it', async () => {
+    const parent = await confirmed();
+    await pause(parent, 'robot');
+    const { at } = (await pauseOf(parent))!;
+    world.clock.advance(60_000);
+    world.mails.length = 0;
+    const tom = await colleague(world, 'support');
+    const body = { suspended: true, reason: REASON, why: 'takenOver' } as const;
+    const replies = await Promise.all(
+      [mia, tom].map(({ phone }) => phone.ok('POST /admin/api/players/:id/suspend', { ...params(parent), body })),
+    );
+    await world.settled();
+    expect(replies.map((r) => r.letters).sort()).toEqual([0, 1]);
+    expect(lettersTo(parent)).toHaveLength(1);
+    expect(lettersTo(parent)[0]!.text).toContain('somebody else was using this account');
+    expect((await parent.call('GET /v1/account/export')).error).toBe('session');
+    expect((await logIn(parent)).error).toBe('credentials');
+    // still the same pause
+    expect(await pauseOf(parent)).toEqual({ at, why: 'takenOver' });
+    expect((await linesOf(parent)).map(({ detail }) => detail['why'])).toEqual(['robot', 'takenOver']);
+    // and no way back to a reason that is less
+    expect(await pause(parent, 'robot')).toEqual({ ok: true, letters: 0 });
+    expect(await pauseOf(parent)).toEqual({ at, why: 'takenOver' });
+  });
+
+  it('a danger is silent from then on, and stays one when somebody got in as well', async () => {
+    const parent = await confirmed();
+    await pause(parent, 'contact');
+    world.mails.length = 0;
+    expect(await pause(parent, 'danger')).toEqual({ ok: true, letters: 0 });
+    expect(await pauseOf(parent)).toMatchObject({ why: 'danger' });
+    expect(await pause(parent, 'takenOver')).toEqual({ ok: true, letters: 0 });
+    expect((await parent.call('GET /v1/me')).error).toBe('session');
+    expect(await pauseOf(parent)).toMatchObject({ why: 'danger' });
+    expect((await linesOf(parent)).at(-1)!.detail).toMatchObject({ why: 'danger', loggedOut: true, letters: 0 });
+    expect(await goOn(parent)).toEqual({ ok: true, letters: 0 });
+    expect(world.mails).toEqual([]);
+  });
+
+  it('holds for a whole family that was paused together', async () => {
+    const parent = await confirmed();
+    const kid = await world.kid(parent);
+    await pause(kid, 'contact', true);
+    world.mails.length = 0;
+    expect(await pause(kid, 'takenOver', true)).toEqual({ ok: true, letters: 1 });
+    expect(await pause(kid, 'takenOver', true)).toEqual({ ok: true, letters: 0 });
+    for (const phone of [parent, kid]) {
+      expect((await phone.call('GET /v1/me')).error).toBe('session');
+      expect(await pauseOf(phone)).toMatchObject({ why: 'takenOver', family: true });
+    }
+    expect(await goOn(parent, true)).toEqual({ ok: true, letters: 1 });
+    expect(await Promise.all([parent, kid].map(isPaused))).toEqual([false, false]);
+  });
+});
+
 // ---------------------------------------------------------------- a whole family
 
 describe('a pause for a whole family', () => {
@@ -275,7 +348,7 @@ describe('a pause for a whole family', () => {
     expect(world.mails).toHaveLength(2);
     expect(lettersTo(parent)[0]!.subject).toMatch(/^We have paused your .* family$/);
     expect(lettersTo(parent)[0]!.text).not.toContain('plays on');
-    expect(lettersTo(partner)[0]!.subject).toMatch(/^Pusimos en pausa a tu familia de /);
+    expect(lettersTo(partner)[0]!.subject).toMatch(/^Pusimos en pausa las cuentas de tu familia de /);
     // nobody comes in through the back door
     await expect(world.parent({ familyCode: code })).rejects.toThrow();
     const seen = await mia.phone.ok('GET /admin/api/players/:id', params(parent));
@@ -312,6 +385,22 @@ describe('a pause for a whole family', () => {
     expect(await Promise.all([parent, kid, sibling].map(isPaused))).toEqual([false, true, false]);
     await goOn(kid);
     expect(await isPaused(kid)).toBe(false);
+  });
+
+  it('says at the end who stays paused, but never of somebody who was paused in silence', async () => {
+    const parent = await confirmed();
+    const [kid, sibling] = [
+      await world.kid(parent, { nickname: 'Brave Marmot' }),
+      await world.kid(parent, { nickname: 'Sunny Otter' }),
+    ];
+    await pause(kid, 'robot');
+    await pause(sibling, 'danger');
+    await pause(parent, 'contact', true);
+    world.mails.length = 0;
+    expect(await goOn(parent, true)).toEqual({ ok: true, letters: 1 });
+    const { text } = lettersTo(parent)[0]!;
+    expect(text).toContain('Only the account of Brave Marmot stays paused');
+    expect(text).not.toContain('Sunny Otter');
   });
 
   it('locks out every phone when somebody got in, also of whoever was paused before', async () => {
@@ -382,6 +471,52 @@ describe('a grown-up who is paused', () => {
     expect(whole.onlyYou).toBeUndefined();
   });
 
+  it('comes in by no other door: not with a code of just before, and with no child that is made in this moment', async () => {
+    const parent = await confirmed();
+    const kid = await world.kid(parent);
+    const invitation = await parent.invite();
+    const { code } = await parent.ok('POST /v1/family/players/:id/pair-code', params(kid));
+    // the pause of a child leaves the codes of its family alone
+    const sibling = await world.kid(parent);
+    const { familyId } = await world.services.players.read(world.db, parent.id);
+    const codes = () => world.db.query('SELECT 1 FROM pair_codes WHERE family_id = $1', [familyId]);
+    const before = (await codes()).length;
+    await pause(sibling);
+    expect(await codes()).toHaveLength(before);
+
+    await pause(parent, 'danger');
+    expect(await codes()).toEqual([]);
+    await expect(world.parent({ familyCode: invitation })).rejects.toThrow();
+    const phone = world.phone();
+    const pairing = { code, deviceId: phone.deviceId };
+    expect(await phone.call('POST /v1/auth/pair', { body: pairing as never })).not.toMatchObject({ status: 200 });
+    const { families } = world.services;
+    const session = { playerId: parent.id, familyId } as Parameters<typeof families.addKid>[0];
+    const child = { nickname: 'Brave Marmot', ageBand: 'kid', consentVersion: 'x' } as Parameters<
+      typeof families.addKid
+    >[1];
+    await expect(families.addKid(session, child)).rejects.toMatchObject({ code: 'suspended' });
+  });
+
+  it('does not get more out of a pause for the whole family when somebody could be in danger', async () => {
+    const parent = await confirmed();
+    const partner = await partnerOf(parent);
+    const kid = await world.kid(parent);
+    await pause(kid, 'danger', true);
+    for (const phone of [parent, partner]) {
+      const file = (await phone.ok('GET /v1/account/export')) as unknown as {
+        players: Array<{ playerId: string }>;
+        devices: Array<{ playerId: string }>;
+      };
+      expect(file.players.map((p) => p.playerId)).toEqual([phone.id]);
+      expect(file.devices.map((d) => d.playerId)).toEqual([phone.id]);
+      const body = { password: phone.password };
+      expect(await phone.call('DELETE /v1/family/players/:id', { ...params(kid), body })).toMatchObject({
+        error: 'suspended',
+      });
+    }
+  });
+
   it('deletes a child only when no other grown-up can decide about it', async () => {
     const parent = await confirmed();
     const partner = await partnerOf(parent);
@@ -444,6 +579,25 @@ describe('the export', () => {
       { at: expect.any(String), action: 'player.resume', reason: null },
     ]);
     expect(JSON.stringify(file.players)).not.toMatch(/danger/);
+  });
+});
+
+describe('the export after a danger', () => {
+  it('keeps silent for the others as well when the one it was about has left', async () => {
+    const parent = await confirmed();
+    const [kid, sibling] = [await world.kid(parent), await world.kid(parent)];
+    await mia.phone.ok('GET /admin/api/players/:id', params(sibling));
+    const looked = async () => {
+      const { players } = (await parent.ok('GET /v1/account/export')) as unknown as {
+        players: Array<{ playerId: string; support: { looked: unknown[] } }>;
+      };
+      return players.find((p) => p.playerId === sibling.id)!.support.looked.length;
+    };
+    expect(await looked()).toBe(1);
+    await pause(kid, 'danger');
+    expect(await looked()).toBe(0);
+    await parent.ok('DELETE /v1/family/players/:id', { ...params(kid), body: { password: parent.password } });
+    expect(await looked()).toBe(0);
   });
 });
 

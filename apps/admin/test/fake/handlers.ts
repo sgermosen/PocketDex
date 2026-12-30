@@ -67,6 +67,9 @@ function give(store: Store, playerId: string, grants: Grant[], reason: string): 
   if (problem) throw new Refusal(400, 'invalid', problem);
 }
 
+/** What goes over any other reason, also while somebody is paused already. */
+const isWorse = (why: PauseReason): boolean => why === 'takenOver' || why === 'danger';
+
 /** One letter for each grown-up, none when nothing changes, and none about a danger. */
 function changePause(
   store: Store,
@@ -77,15 +80,23 @@ function changePause(
   if (request.suspended && !PAUSE_REASONS.includes(request.why))
     throw new Refusal(400, 'invalid', 'why: choose one of the reasons');
   const those = players.filter((p) => p.suspended !== request.suspended);
+  const worse =
+    request.suspended && isWorse(request.why) ? players.filter((p) => p.pause && p.pause.why !== request.why) : [];
+  // a danger stays one
+  const renamed = worse.filter((p) => p.pause?.why !== 'danger');
+  if (worse.length && !renamed.length && !those.length) return { letters: 0, why: 'danger' };
   const why = request.suspended ? request.why : those.find((p) => p.pause?.why)?.pause?.why;
+  if (request.suspended) for (const p of renamed) p.pause = { ...p.pause!, why: request.why };
   for (const p of those) {
     p.suspended = request.suspended;
     delete p.pause;
     if (request.suspended) p.pause = { at: store.now(), why: request.why, ...(family ? { family } : {}) };
   }
-  const readers = store.players.filter((p) => p.role === 'adult' && p.familyId === those[0]?.familyId);
-  return { letters: why && why !== 'danger' ? readers.length : 0, ...(why ? { why } : {}) };
+  const told = why !== undefined && why !== 'danger' ? [...those, ...renamed] : [];
+  return { letters: adultsOf(store, told), ...(why ? { why } : {}) };
 }
+const adultsOf = (store: Store, [one]: FakePlayer[]): number =>
+  store.players.filter((p) => p.role === 'adult' && p.familyId === one?.familyId).length;
 
 const publicStaff = (s: FakeStaff) => ({
   id: s.id,
@@ -270,7 +281,7 @@ export const handlers: Handlers = {
     const reason = reasonOf(body.reason);
     const { familyId } = playerOf(store, params.id);
     const those = store.players.filter(
-      (p) => p.familyId === familyId && (body.suspended ? !p.suspended : p.pause?.family),
+      (p) => p.familyId === familyId && (p.pause?.family || (body.suspended && !p.suspended)),
     );
     const { letters, why } = changePause(store, those, body, true);
     for (const p of those)

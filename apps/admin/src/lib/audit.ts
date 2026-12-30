@@ -69,6 +69,11 @@ function describe(key: string, value: unknown): string | undefined {
       return `Reason: ${words.pauseReasons[value as PauseReason] ?? String(value)}`;
     case 'letters':
       return value === 1 ? '1 letter' : `${String(value)} letters`;
+    case 'loggedOut':
+      return value ? 'Logged out of all phones, password forgotten' : undefined;
+    case 'family':
+      // only so that the export keeps silent, see services/pauses.ts of the server
+      return undefined;
     case 'requestedBy':
       return `Asked for by ${String(value)}`;
     default:

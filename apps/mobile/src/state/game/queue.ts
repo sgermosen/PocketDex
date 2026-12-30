@@ -3,7 +3,7 @@
  * makes no difference to anybody: an afternoon outside would otherwise be thousands of them.
  */
 import type { Command, GameContent, PlayerState, QueuedCommand } from '@game/core';
-import { claimOf, execute, MINUTE } from '@game/core';
+import { claimsIn, execute, MINUTE } from '@game/core';
 import type { Ahead } from '../../services/shared/clock.ts';
 import { LONGEST_TICK, NOBODY_KNOWS, putRight, timeOf } from './put-right.ts';
 import { samePlayer } from './same.ts';
@@ -71,11 +71,7 @@ export class CommandQueue {
 
   /** Whom the family has met on the map since the server has heard of them. */
   get claims(): PlayerState['claims'] {
-    return Object.fromEntries(
-      this.entries.flatMap(({ cmd }) =>
-        cmd.type === 'purify.start' && cmd.from.kind === 'wild' ? [claimOf(cmd.from)] : [],
-      ),
-    );
+    return Object.fromEntries(this.entries.flatMap(({ cmd }) => claimsIn(cmd)));
   }
 
   /** Exactly what the server gets, in the order in which it happened. */

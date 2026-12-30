@@ -2,7 +2,7 @@ import { globSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { revealed } from '../../src/ui/game/reveal.ts';
+import { lettersIn, revealed } from '../../src/ui/game/reveal.ts';
 import { clearToasts, dropToast, stayFor, toast, useToasts } from '../../src/ui/shell/toasts.ts';
 import { titleLook } from '../../src/ui/surfaces/title-look.ts';
 import { shortNumber } from '../../src/ui/text/short-number.ts';
@@ -57,6 +57,16 @@ describe('text that is being told', () => {
     expect(revealed(text, 11)).toBe(text.length);
     expect(revealed(text, 999)).toBe(text.length);
     expect(revealed('', 0)).toBe(0);
+  });
+  it('comes as fast on a slow phone as on a fast one, a few words at a time at the most', () => {
+    const inOneSecond = (pictureMs: number): number => (1000 / pictureMs) * lettersIn(pictureMs);
+    expect(inOneSecond(45)).toBeCloseTo(44);
+    expect(inOneSecond(100)).toBeCloseTo(44);
+    expect(inOneSecond(250)).toBeCloseTo(44);
+    // the phone was in a pocket, or it draws one picture in five seconds
+    expect(lettersIn(5_000)).toBe(18);
+    expect(lettersIn(600_000)).toBe(18);
+    expect(lettersIn(0)).toBe(1);
   });
 });
 

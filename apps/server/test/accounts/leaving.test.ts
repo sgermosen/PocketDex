@@ -321,7 +321,7 @@ describe('a letter that sends somebody back into the game', () => {
     const quoted = (mail: Mail) =>
       [...mail.text.replace(/\s+/g, ' ').matchAll(/["“](.+?)["”]/g)].map(([, words]) => words);
     expect(quoted(knownAddressMail(reader, {}))).toEqual([t('account.login.forgot')]);
-    for (const who of ['adult', 'family'] as const)
+    for (const who of ['adult', 'otherAdult', 'family'] as const)
       expect(quoted(pausedMail(reader, { nickname: 'Sunny Otter', why: 'takenOver', who }))).toEqual([
         t('account.login.forgot'),
       ]);

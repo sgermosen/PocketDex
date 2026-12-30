@@ -68,14 +68,14 @@ Both stores want eight pictures per language and size, and they must show **the 
 - Whether the screens work on an opened folding phone is tested in T-104. Does a picture look empty in the square shape? Then repair the screen, not the picture
 
 ## Done when
-- [ ] `npm run store:pictures` makes 3 × 2 × 8 pictures (one framed as "missing" until somebody has taken the photo), 2 × 3 for folding phones, 7 for the testers, graphic and icon, all in the exact size
+- [x] `npm run store:pictures` makes 3 × 2 × 8 pictures (one framed as "missing" until somebody has taken the photo), 2 × 3 for folding phones, 7 for the testers, graphic and icon, all in the exact size
 - [ ] You looked at every one of them, in full size and as a thumbnail, and at the graphic at 200 points of width
 - [x] A wrong button name in REVIEW_NOTES.md makes `npm run store:check -- --release` fail (test it by hand once)
 - [ ] `docs/store/README.md` 7, step 5 names the command. `npm run check` is green
 
 ## Where it stands
-(30 December, 12:45 UTC) **Built.** `npm run store:pictures` makes 3 sets of eight in two languages, three shapes for folding phones, seven products for the testers of Apple, graphic and icon. Everything was made once in full size on the shared machine, one
-project per turn, and looked at. Picture 6 stays `6-is-missing.png` until a person puts a photo into `.data/store/kitchen.png` (T-005 has the phones).
+(30 December, 13:10 UTC) **Built.** `npm run store:pictures` makes 3 sets of eight in two languages, three shapes for folding phones, seven products for the testers of Apple, graphic and icon. All 63 files were made in their exact size on the shared machine, in
+several turns and not in one single run. Picture 6 stays `6-is-missing.png` until a person puts a photo into `.data/store/kitchen.png` (T-005 has the phones).
 
 - **States:** `e2e/store/eight.pictures.ts`, testers and graphic: `rest.pictures.ts`, frame and sizes: `frame.ts`, two fingers for the camera: `camera.ts`, the photo itself: `shoot.ts`
 - **Repaired after the first run on GitHub** (52705246393, all four parts red because we did not wait long enough): everything is played with one pixel per point and only the photo is taken with all of them, every wait counts with `PATIENCE`, and the
@@ -83,5 +83,7 @@ project per turn, and looked at. Picture 6 stays `6-is-missing.png` until a pers
 - **Look at this first:** pictures 1, 2 and 4 of every set. In 2 the camera follows the nearest creature: whoever moves somebody in `AROUND` moves the camera too. In 4 the Mist drifts, and the photo waits until the face is free: the list says "the Mist is away", or "STILL THERE" when it was not lucky
 - **Seen and not explained:** once in twenty-four photos of the globe the whole scene stood there black, without its light, and was fine a second before and after (`globe`, 1320 pixels wide, 12:22 UTC). The photo is now proven by a second one. Whether
   families can see that flicker belongs to the stage (`stage/look/Weather.tsx` sets the light), not to this task
+- **Still open in "Done when":** every picture was looked at on sheets, 400 to 900 pixels wide, and one set per language as thumbnails, the graphic at 200 points. Not every one was opened at 1:1. `npm run check` was not run for this task.
+  The weakest picture is `es/ipad/4.png`: some Mist lies over one eye
 - **Button names** in the notes for the testers: `docs/store/buttons.ts`. A wrong one was tried by hand on 30 December: `npm run store:check -- --release` failed
 - The job `pictures` stands in `release.yml` since 07:16 UTC (put in by the lead)
