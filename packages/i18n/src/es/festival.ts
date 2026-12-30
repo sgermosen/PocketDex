@@ -4,6 +4,7 @@ import type { Translation } from '../types.ts';
 
 export const festival = {
   dates: 'Del {from}\nal {to}',
+  day: 'El {date}',
   yearly: 'Vuelve cada año',
   begins: 'Empieza el\n{date}',
   listen: 'Leer en voz alta',

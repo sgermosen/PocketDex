@@ -115,7 +115,7 @@ All eight games are built, and somebody who had not built them has played them. 
 - **Gentle for eyes, hands and ears:** all lanterns together never flash more than three times in a second (`ROW.flashes`, [safety concept](../docs/legal/SAFETY_CONCEPT.md)), the hand feels one touch every 80 ms at most (`parts/nudge.ts`), and Wick ends every sentence (`LULLABY.whispers`)
 - **Canvases that fall asleep forget their picture** (`src/fx/forget-pictures.ts`): a screen that woke up drew one that was thrown away, and stumbled. That helps every screen with Mist on it
 
-**The second pair of eyes** (30 December, 08:30 to 11:30 UTC) played all eight in real meetings: as a little helper, left-handed, in calm motion with big buttons, with letters from 1.15 to 2 times, read aloud, on 320, 360, 390 and 820 points, folded, square and lying, in both languages, and once each over the real 3D stage. In the gallery it played calm motion to the end as well. The
+**The second pair of eyes** (30 December, 08:30 to 12:10 UTC) played all eight in real meetings: as a little helper, left-handed, in calm motion with big buttons, with letters from 1.15 to 2 times, read aloud, on 320, 360, 390 and 820 points, folded, square and lying, in both languages, and once each over the real 3D stage. In the gallery it played calm motion to the end as well. The
 app was closed in the middle, somebody walked on, said *Later* and came back, touched everything twice, and played without network over midnight and while the globe fell asleep: all of this was well. Repaired, each with a test:
 - the glove pointed at the bubble with a cold for a sixth of the time; the last step and the joy were two touches in the hand at once; bubbles and the arrow that dances up went behind "That is enough"
 - lanterns and cradle had a size below nothing for one picture when a window changed; the word on the lantern was a dot on phones with the largest letters; night and Mist went out like a lamp when nobody had played
@@ -129,5 +129,5 @@ them again; the lullaby is still missing, because that emulator ended by itself 
 
 **Checks.** The verify command is green, in parts because the machine is shared: 609 unit tests of the games and all 46 tests of `e2e/games.spec.ts`, and with them the welcome with the largest letters and three meetings of `e2e/encounter.spec.ts`. The green `npm run check` above has all of it.
 
-**Not known yet:** nobody has held a game in the hand on a real phone (V6, H6 and H7 of the sheet in `apps/mobile/README.md`), heard it with a real screen reader or seen it in the iPhone app (`npm run look -- iphone -g "game-warm-heart|game-statue|game-tippy-tap|game-copycat"`, then the other four). Four places outside of the games
+**Not known yet:** nobody has held a game in the hand on a real phone (V6, H6 and H7 of the sheet in `apps/mobile/README.md`), heard it with a real screen reader (H8) or seen it in the iPhone app (`npm run look -- iphone -g "game-warm-heart|game-statue|game-tippy-tap|game-copycat"`, then the other four). Four places outside of the games
 still tell the double tap to one of the two systems only: T-278 has them.

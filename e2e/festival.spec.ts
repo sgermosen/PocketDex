@@ -355,6 +355,52 @@ test('two festivals at once: the present comes first, and a touch turns to the o
   await game.picture('made-up', { languages: ['en'], also: ['small', 'tablet'] });
 });
 
+test('operators may fill in their form as they like: one day, white, a long name, and more presents than fit into a line', async ({
+  game,
+}) => {
+  await game.open({ age: 'kid', size: 'small' });
+  await game.do((g) => {
+    const day = g.state().player.day.dayKey;
+    g.stores.game.setState(({ content }) => {
+      const grants = (['buttons', 'thread', 'light', 'xp'] as const).map((type) => ({ type, amount: 1_250 }));
+      const task = {
+        id: 'np-1',
+        tier: 'event' as const,
+        eventId: 'neighbours',
+        title: 'Bring a Chair',
+        text: 'Go for a walk and ask at every door.',
+        objective: { kind: 'walk' as const, meters: 800 },
+        rewards: grants,
+      };
+      const party = {
+        id: 'neighbours',
+        name: 'Neighbourhood Lantern and Pumpkin Parade',
+        tagline: 'Everybody brings a chair, a cake and somebody whom the others do not know yet',
+        description: 'The street belongs to everybody today.',
+        window: { from: day, to: day },
+        theme: { icon: 'sofa', accent: '#ffffff' },
+        species: [],
+        spawnShare: 0,
+        quests: [task],
+      };
+      return {
+        content: { ...content, events: [party], questById: new Map([...content.questById, [task.id, task]]) },
+      };
+    });
+    g.run({ type: 'tick', activeMs: 0 });
+  });
+  await seenBefore(game, 'neighbours');
+  await walked(game, ['full']);
+  await open(game);
+  await expect(game.page.getByLabel('On May 30')).toBeAttached();
+  await inSight(game, 'card-np-1');
+  // the look-over finds what sticks out of the screen
+  await game.picture('any-form', { also: ['phone', 'tablet'] });
+  expect(await unlikeOnAPhone(game.page)).toEqual([]);
+  await game.page.setViewportSize(LONG);
+  await game.picture('any-form-whole', { languages: ['en'] });
+});
+
 for (const third of [0, 1, 2])
   test(`all twelve posters, ${third + 1} of 3`, async ({ game }) => {
     test.setTimeout(120_000);

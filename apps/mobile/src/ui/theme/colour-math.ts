@@ -110,7 +110,10 @@ export function readableUnder(background: string, text: string, ratio: number): 
   const { h, s, l } = toHsl(background);
   const strength = (1 - Math.abs(2 * l - 1)) * s;
   let out = background;
-  for (let at = l; at > 0.05 && contrast(out, text) < ratio; at -= 0.01)
-    out = fromHsl({ h, s: Math.min(Math.max(s, 0.6), (strength * 0.97) / (1 - Math.abs(2 * at - 1))), l: at });
+  for (let at = l; at > 0.05 && contrast(out, text) < ratio; at -= 0.01) {
+    // pure white has no room for any strength
+    const room = 1 - Math.abs(2 * at - 1);
+    out = fromHsl({ h, s: room > 0 ? Math.min(Math.max(s, 0.6), (strength * 0.97) / room) : 0, l: at });
+  }
   return out;
 }

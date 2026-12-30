@@ -87,7 +87,14 @@ An editor plans a festival, everybody on the team sees how the game is doing, an
 - [ ] `npm run check` is green and the five routes are gone from `npm run status -- --details`
 
 ## Where it stands
-Just started.
+Begun 30 December, 12:20 UTC, after everything named above was read. Order of work: the check in `packages/content` with its test, the console and its pretend server on top of it, then `LiveStore` with `liveSchema`, jobs and mails, numbers, the routes, the tests on both databases, the pages in a real browser, the documents.
+
+- Works: nothing yet
+- Missing: everything
+- Next step: `packages/content/src/live-check.ts`
+
+Decided:
+- **`translations` moves into `packages/content/src/languages.ts`**, and `index.ts` hands it on. The check names the other languages of the app, and an import back into `index.ts` would go in a circle, which the bundler of the phones complains about. Nothing of the check may run while the package is loaded: a phone loads it, too, and has no `Intl.DisplayNames`.
 
 **Seen from outside** (2026-12-30-a, 08:08 UTC, review of the rules): commands that are older than seven days count now when they cannot have been played before (`services/guard.ts`, a holiday without network). So `player_days` may change later than eight days afterwards, and `metrics_days` is rewritten only for tomorrow to eight days ago.
 Let whoever writes an old day say which days have changed, or let the job look at a month once a day.

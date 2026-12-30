@@ -144,7 +144,7 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 | V3 | Leaves, stars and snow around clothes, the Mist, the glass of the wardrobe | Small and soft, in the same size as in the browser | – | – | – |
 | V4 | Album: turn pages with a finger from the edge | The page follows, and the gesture "back" of the system never gets in between | – | – | – |
 | V5 | Two thumbs of two people: wake the lantern, the glow-up. Bring a treat to a mouth | Both are felt at the same time, no window of the system opens | – | – | – |
-| V6 | All eight soothing games | The picture follows the finger, and nobody loses because the phone was slow. The felt heart that gets warm, the Mist of the shy one and all sparks are there: no emulator could draw them | – | – | – |
+| V6 | All eight soothing games | The picture follows the finger, and nobody loses because the phone was slow. The felt heart that gets warm, the Mist of the shy one and all sparks are there: over the 3D picture no emulator could draw them | – | – | – |
 | V7 | Cheer-Off: touch when the ring fits | It counts as you have seen it. Otherwise change `lateMs` in `balance.ts` | – | – | – |
 | V8 | Count the seconds from the touch on the icon to the first page, and on to the globe | The limits stand in T-105 | – | – | – |
 | V9 | Fingers that are quicker than the glass: touch the Light at the top twice as fast as you can, *Back* twice, the ground beside a sheet twice | Each time one thing happens, not two. On Android no friend hops behind it and no slider moves in the first moment | – | – | – |

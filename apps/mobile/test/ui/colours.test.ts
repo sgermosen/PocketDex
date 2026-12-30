@@ -80,6 +80,11 @@ describe('colour sums', () => {
     expect(contrast(dark, '#ffffff')).toBeLessThan(5.2);
     expect(readableUnder('#102030', '#ffffff', 4.5)).toBe('#102030');
   });
+  it('white gets grey, and not a colour that does not exist', () => {
+    const grey = readableUnder('#ffffff', '#ffffff', 4.5);
+    expect(grey).toMatch(/^#([0-9a-f]{2})\1\1$/);
+    expect(contrast(grey, '#ffffff')).toBeGreaterThanOrEqual(4.5);
+  });
 });
 
 describe('colours of the globes', () => {
