@@ -47,7 +47,7 @@ const INSIDE = 0.93;
 
 type Spot = readonly [x: number, z: number, tall: number, room: number, turn: number];
 const HOME: Spot = [-0.42, -0.06, 0.47, 0.25, 24];
-const LANDMARK: Spot = [0.09, -0.49, 0.6, 0.3, 0];
+const LANDMARK: Spot = [0.09, -0.5, 0.68, 0.3, 0];
 /** On the hill at the right, below it, and at the front. */
 const THINGS: readonly Spot[] = [
   [0.61, -0.4, 0.36, 0.17, -30],
@@ -145,8 +145,7 @@ export function miniatureOf(realm: Pick<RealmDef, 'id' | 'props'>): Miniature {
     [door(0.13), door(0.24), [-0.13 * side, 0.3], [0.07 * side, 0.4], [0.15 * side, 0.57], [gx, gz], [gx * 1.17, gz * 1.17]],
     9,
   );
-  const [lx, lz] = [LANDMARK[0] * side, LANDMARK[1]];
-  const lane = line([[0.06 * side, 0.37], [0.13 * side, 0.16], [0.1 * side, -0.04], [lx, lz + 0.24]], 8);
+  const lane = line([[0.06 * side, 0.37], [0.13 * side, 0.18], [0.09 * side, 0.02], [0.115 * side, -0.115]], 8);
 
   const hills = HILLS.map((hill): Hill => ({ ...hill, x: hill.x * side }));
   const ground = (x: number, z: number): number => {

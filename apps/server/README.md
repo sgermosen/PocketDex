@@ -139,7 +139,7 @@ the database answers slowly. `attacks.test.ts` has what somebody else tried; `ho
 | Export | `services.exporter.exporters.set('friends', (db, playerId) => ...)`: a family may see all that we store |
 | Sealed columns | Their name ends with `_enc`, and `services.sealedColumns.push({ table, id, column, context })`: otherwise a new `DATA_KEYS` entry never reaches them. `test/jobs.test.ts` finds one that was forgotten |
 | Background work | `services.jobs.add({ name, everyMs, run })`; only one process runs it. It can be cut off at any time |
-| Letters | `outbox.add(t, mail)` in the transaction of the change. One that an account can cause again and again asks `accounts.mayWrite` first: the address may be a stranger's |
+| Letters | `outbox.add(t, mail)` in the transaction of the change. One that an account can cause again and again asks `accounts.mayWrite` first: the address may be a stranger's. A day in a letter is the one where its reader lives: `day(at)` in `services/letters.ts`, `mailDay` in `src/mail` |
 | Yes of a grown-up | `approvals.desks.set('trade', { describe, lock, decide })`, then in one transaction `approvals.hold(t, familyId)`, `players.lock`, `approvals.ask(t, { kid, kind, subject })`. The list, the number in `GET /v1/me` and the mail come by themselves |
 | Console accounts | `services.staff`. What remembers a colleague keeps the id, never the address: `addressesOf` in `services/staff-table.ts` puts it in while somebody reads |
 | What a colleague does | `services.audit.write(t, { staff: session.staffId }, 'player.suspend', playerId, { reason })` in the transaction of the change: an error takes both back. Ids only. The words for a new action go into `ACTIONS` in `apps/admin/src/lib/audit.ts` |

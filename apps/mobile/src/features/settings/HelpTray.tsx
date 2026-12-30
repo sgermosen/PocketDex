@@ -2,7 +2,8 @@ import type { Profile } from '@game/core';
 import { StyleSheet, View } from 'react-native';
 import { nav } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
-import { Icon, Page, Plate, SPACE, Speaker, say, toSay, useText, useTheme, Wick, Words } from '../../ui/index.ts';
+import { Icon, Page, Plate, SPACE, Speaker, toSay, useText, Wick, Words } from '../../ui/index.ts';
+import { useAnswer } from './voice.ts';
 
 type Helper = Profile['helper'];
 const ANSWERS: readonly Helper[] = ['little', 'classic', 'explorer'];
@@ -10,13 +11,12 @@ const ANSWERS: readonly Helper[] = ['little', 'classic', 'explorer'];
 /** Wick asks how much he may help. Whoever cannot read counts the flames, and one of them sleeps until it is needed. */
 export function HelpTray() {
   const t = useText();
-  const { language, readAloud } = useTheme();
+  const answer = useAnswer();
   const helper = useGame((g) => g.player.profile.helper);
 
   const choose = (next: Helper): void => {
     if (next !== helper) useGame.getState().run({ type: 'profile.update', patch: { helper: next } });
-    if (readAloud)
-      say({ text: toSay(t(`settings.help.${next}.name`), t(`settings.help.${next}.text`)), who: 'wick', language });
+    answer(toSay(t(`settings.help.${next}.name`), t(`settings.help.${next}.text`)), 'wick');
   };
   return (
     <Page title={t('settings.help.title')} onBack={nav.back} backSign="close" testID="help">

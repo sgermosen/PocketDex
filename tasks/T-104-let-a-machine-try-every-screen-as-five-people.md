@@ -23,14 +23,14 @@ parts: []
 ## What is there already
 - `complaints(page)` runs with every `game.picture`: a control without a name, smaller than 44 points, on top of another one, out of the screen; a text that is cut, unfinished or smaller than 11.5
 - `useTheme()` → `calm` (also when the **phone** asks for less motion), `leftHanded`, `bigButtons`, `readAloud`. Switches: `g.stores.device.getState().change({ calmMotion: true, bigButtons: true, leftHanded: true })`
-- **Hole:** the 3D side asks `useCalm()` in `apps/mobile/src/stage/use-quality.ts`, which only knows the switch of the game and not the wish of the phone. `useQuality()` in the same file reads the switch again
+- `useCalm()` in `apps/mobile/src/stage/use-quality.ts` for the 3D side, and `useQuality()` with it: the switch of the game or the wish of the phone (step 1, repaired with T-073 on 30 December 2026, because the settings say *Your phone asks for this.*)
 - `Words` gives `maxFontSizeMultiplier={TYPE[kind].grow}` (1.15 for numbers up to 1.7 for reading text). `Row.tsx` reads `fontScale` itself
 - `TOUCH` = 56 and `TOUCH_BIG` = 72 in `ui/theme/tokens.ts`; the look-over has a number of its own, 44
 - `apps/mobile/test/ui/colours.test.ts`: every pair of ink and surface has a contrast of at least 4.5. `nav/Layer.tsx` moves the reader of the screen to the first heading
 - Playwright 1.63: `page.emulateMedia({ reducedMotion: 'reduce' })`, `locator.ariaSnapshot()`, and with `context.newCDPSession(page)` the command `Emulation.setEmulatedVisionDeficiency { type: 'achromatopsia' }`
 
 ## Steps
-1. **Calm is calm:** `useCalm()` = switch of the game **or** `useReducedMotion()` of `react-native-reanimated`; `useQuality()` uses `useCalm()`.
+1. **Calm is calm:** done, see above.
 2. **Large letters in a browser.** `letters.ts`: `useLetterScale()` and `enlarged(size, grow, scale)`; on a phone the first returns `useWindowDimensions().fontScale` and the second returns `size` unchanged, because the system enlarges by itself. In the browser the value comes from a small store that `g.letters(2)` sets, and `Words` enlarges `fontSize` and `lineHeight` up to `grow`, before `useShrink`. `Row.tsx` uses the same hook.
    `game.open({ letters: 2 })`.
 3. **One number for a thumb:** `THUMB` of the look-over is `TOUCH` from `tokens.ts` for screens of children, and 48 for screens with `grownUp` in their `ScreenDef`. What fails becomes bigger. A control may stay smaller only when the same thing can be done with a big one beside it: `fine` with that reason.

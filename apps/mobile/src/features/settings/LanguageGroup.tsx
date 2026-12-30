@@ -2,8 +2,9 @@ import type { Locale } from '@game/i18n';
 import { createTranslator, LANGUAGES, languageOf } from '@game/i18n';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useDevice } from '../../state/index.ts';
-import { Icon, Plate, SPACE, say, useText, useTheme, Words } from '../../ui/index.ts';
+import { Icon, Plate, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
 import { Group } from './Line.tsx';
+import { useAnswer } from './voice.ts';
 
 /** The word "language" in every language, the one of this moment first: somebody else may have changed it, and wants to find the way back. */
 function inAllLanguages(now: Locale): string {
@@ -13,14 +14,15 @@ function inAllLanguages(now: Locale): string {
 
 export function LanguageGroup() {
   const t = useText();
-  const { language, readAloud } = useTheme();
+  const { language } = useTheme();
+  const answer = useAnswer();
   const { fontScale } = useWindowDimensions();
   const chosen = useDevice((d) => d.settings.locale);
 
   const choose = (locale: 'auto' | Locale, name: string): void => {
     if (locale === chosen) return;
     useDevice.getState().change({ locale });
-    if (readAloud) say({ text: name, language: useDevice.getState().locale });
+    answer(name, undefined, useDevice.getState().locale);
   };
   const plate = (id: 'auto' | Locale, name: string) => (
     <Plate

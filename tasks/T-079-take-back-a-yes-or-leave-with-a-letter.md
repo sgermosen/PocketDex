@@ -71,8 +71,13 @@ app with accounts. Whoever can read the letters of an address owns the account: 
 **Seen from outside** (page 2026-12-29-a, 03:35 UTC, by the builder of T-078):
 - `docs/legal/{en,es}/delete-your-account.md:24` say that with two grown-ups the others keep playing. True only when the second one has confirmed the address: say so
 - `apps/server/test/adapters/mail.test.ts:66`: the comment "nobody deletes the address yet" is outdated since T-078
-- Whoever opens an account with a stranger's address can still make us write: four password links an hour (`accounts.ts`, `forgot`), and a new first letter every 13 days keeps the account. One budget for all letters to an address that nobody has confirmed closes it. No day limit for the
-  password letter alone: a stranger could then lock the owner out
+- *Done in the attack on T-078:* until somebody confirms the address, links for a new password come out of the eight a day of the first letter (`isEnough` in `accounts.ts`). `writeTo` has to ask it for both kinds of letters. What stays: a new first letter every 13 days keeps the account
+
+**Seen from outside** (page 2026-12-29-a, 30 December, by the attacker of T-078):
+- **`/link/verify` confirms as soon as a page is opened** (`routes/links.ts`, `kind === 'verify'`): the filter of a company that opens every link in a real browser says yes instead of the parent, and an address whose owner did nothing stays for ever. It needs a button like the new pages: *This is my address* / *Es mi
+  dirección*. `confirm` in `e2e/support/family.ts` and `openLetter` in `e2e/account.spec.ts` (T-072) then have to press it, and `public.test.ts` says that the script sends nothing before
+- **Days in letters are days where the reader lives, no longer in UTC** (step 7 said "like in the letters"): `mailDay(at, reader)` in `mail/texts.ts`. `accounts.account()` returns `tz` for it, `readerOf()` in `letters.ts` makes the reader. A web page knows the day of its own browser: `toLocaleDateString` without a time zone
+- `goneMail` now also asks whether others stay (`othersStay`), and "Keep my account" sends a new link only when the last one is dead (`accounts.renewLink`)
 
 ## Where it stands
 Just started.
