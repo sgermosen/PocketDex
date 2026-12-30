@@ -35,6 +35,9 @@ Not here: `outing:160` and `globe:34` held two thumbs for a number of millisecon
 `confirm()` in `e2e/support/family.ts` opens the link, waits for the answer of the server and asks once more who this is (`GET /v1/me`). `Closed` in `Doors.tsx` asks again when it appears, and never after that. So both answers were lost or old. Two ideas: an older question that is still on its way is answered last (`refresh()` in
 `state/session/store.ts` takes whatever comes last), or a question that failed is forgotten quietly. In both cases a parent who confirms the address on another machine sits in front of a closed door. `account/Letter.tsx` and `pairing/Letter.tsx` listen for the app coming back to the front, `Doors.tsx` does not.
 
+**Answered at 06:09 UTC, by the lead:** nobody had opened his letter in the test, neither idea was true. Three fathers were listened to on a machine of GitHub, every question and every answer (code of 05:47 UTC, with `confirm()`): the server says `emailVerified: true`, the phone believes it in the same second, and the store is there 0.7 seconds
+after the mother has switched it on. Three of three.
+
 ## Steps
 1. One file after the other: `npm run look -- <file> -g "<title>"` plays it on such a machine and brings back what it said and all pictures. Reproduce it first, here with a slow processor (`Emulation.setCPUThrottlingRate`, see `e2e/support`) if that is quicker
 2. Decide: the app or the test. A test must never be made patient where a child would have to be

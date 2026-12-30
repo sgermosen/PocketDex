@@ -32,8 +32,10 @@ export function sysSeeds(g: Engine, cmd: CommandOf<'sys.seeds'>): void {
   }
   const last = s.day.dayKey;
   // a flight west brings the day before back, and the first half hour of a day begins in the one before that
-  const played = Object.entries(s.seeds).filter(([day]) => !last || daysBetween(last, day) >= -2);
-  const held = played.sort(byDay).slice(0, BALANCE.limits.seedDays + 1);
+  const held = Object.entries(s.seeds)
+    .filter(([day]) => !last || daysBetween(last, day) >= -2)
+    .sort(byDay)
+    .slice(0, BALANCE.limits.seedDays + 1);
   s.seeds = Object.fromEntries([...held, ...seeds].sort(byDay));
 }
 

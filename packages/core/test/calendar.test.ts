@@ -20,7 +20,7 @@ import {
   weekKey,
   weekOf,
 } from '../src/index.ts';
-import { only, Play } from './support/play.ts';
+import { only, Play, WEDNESDAY } from './support/play.ts';
 import { toy, toyWith } from './support/toy-content.ts';
 
 const at = (iso: string, tz = 0) => ({ now: Date.parse(iso), tz });
@@ -435,19 +435,42 @@ describe('seeds of the day', () => {
     }
   });
 
-  it('a family gets them from the server, the newest ones, enough for everything that may arrive late', () => {
-    const p = new Play({ guest: false });
-    p.tick();
-    expect(p.state.seeds).toEqual({});
-    const { limits, trust } = BALANCE;
-    const day = (n: number) => dayKey({ now: p.now + n * DAY, tz: 0 });
-    const late = trust.maxAgeMs / DAY + 1;
-    const days = Array.from({ length: late + 5 }, (_, n) => day(2 - n));
-    p.run({ type: 'sys.seeds', seeds: Object.fromEntries(days.map((d, n) => [d, n])) });
-    expect(Object.keys(p.state.seeds)).toEqual(days.slice(0, limits.seedDays).reverse());
-    for (const n of [2, 0, -late]) expect(p.state.seeds).toHaveProperty([day(n)]);
-    expect(p.refused({ type: 'sys.seeds', seeds: { tomorrow: 1 } })).toBe('invalid');
-    expect(p.refused({ type: 'sys.seeds', seeds: { '2026-10-14': 0.5 } })).toBe('invalid');
+  describe('of a family come from the server', () => {
+    const day = (n: number): string => dayKey({ now: WEDNESDAY + n * DAY, tz: 0 });
+    /** What the server sends on day n: yesterday, today and the days ahead. */
+    const sent = (n: number) => ({
+      type: 'sys.seeds' as const,
+      seeds: Object.fromEntries(Array.from({ length: BALANCE.limits.seedDays }, (_, i) => [day(n + i - 1), i])),
+    });
+    const days = (p: Play) => Object.keys(p.state.seeds);
+
+    it('and reach far enough for a holiday without network', () => {
+      const p = new Play({ guest: false });
+      p.tick();
+      expect(p.state.seeds).toEqual({});
+      p.run(sent(0));
+      expect(days(p)[0]).toBe(day(-1));
+      expect(days(p).at(-1)! >= day(7)).toBe(true);
+      expect(p.refused({ type: 'sys.seeds', seeds: { tomorrow: 1 } })).toBe('invalid');
+      expect(p.refused({ type: 'sys.seeds', seeds: { '2026-10-14': 0.5 } })).toBe('invalid');
+    });
+
+    it('and stay as long as a phone may still be playing with them', () => {
+      const p = new Play({ guest: false });
+      p.tick();
+      p.run(sent(0));
+      const held = days(p);
+      // somebody else of the family is at home and online every day, this phone comes back after three weeks
+      p.wait(21 * DAY).run(sent(21));
+      expect(days(p)).toEqual([...held, ...Object.keys(sent(21).seeds)]);
+      p.tick();
+      p.wait(DAY).run(sent(22));
+      expect(days(p)[0]).toBe(day(20));
+      // whoever only looks in every morning does not collect them for ever
+      for (let n = 23; n < 80; n++) p.wait(DAY).run(sent(n));
+      expect(days(p).length).toBeLessThan(3 * BALANCE.limits.seedDays);
+      expect(days(p)[0]).toBe(day(20));
+    });
   });
 
   it('a message of the server does not start the day of a sleeping player', () => {

@@ -77,6 +77,8 @@ phone.** Whoever does not want to give a position finds the town in a list. Whoe
 - `placeGlobe.meadow`, *"The streets come as soon as there is a connection"*, is not true there. It needs a second sentence, for example *"We have no map of this place yet. Until then it is a meadow."* (`home.noMap` says it in a similar way.)
 
 ## Where it stands
+**Found by `everybody` (T-104, 30 December):** `placeGlobe`: nothing is wrong, also with letters of 2.0 on 320 x 568 in both languages.
+
 **In work (lane "place", 30 December 2026).**
 
 **Works** (type-checked, unit tests green, pictures looked at): the store (`placeGlobe`, `lookAround`), `placing.ts`, the words in both languages, the map (`cells.ts`, `marks.ts`, `squares.ts`, `painter.ts`, `use-streets.ts`, `use-moving.ts`,

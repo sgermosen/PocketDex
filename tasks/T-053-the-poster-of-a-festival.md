@@ -78,6 +78,8 @@ people look forward and never afraid to miss something: whatever is not done com
 - [ ] Every state above has a picture that was looked at; `npm run check` is green
 
 ## Where it stands
+**Found by `everybody` (T-104, 30 December):** `festival`: with letters of 2.0 on 320 x 568 the poster, its name and *Let's go!* can be reached (en, es); nothing is cut. Its confetti still falls for three seconds over the next screen when somebody leaves at once.
+
 A builder works on it since 03:48 UTC (30 December), then somebody else plays it.
 
 **Works:** the whole screen: wall, sheet, name, moving picture, ribbon, dates with the stamp, story by ear, path, card, gate, guests, ticket, footer, the first visit, two festivals at once, the poster between two festivals. Tested by

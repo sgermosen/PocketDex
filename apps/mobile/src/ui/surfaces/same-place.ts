@@ -3,8 +3,10 @@
  * moment jumps to its beginning. So its place is remembered as a share of the way, and only a finger changes it. Pure.
  */
 export interface Sizes {
-  /** Of the content. It comes with every message of the list, the size of the phone would come earlier or later. */
+  /** Of the window in which the list scrolls. */
   wide: number;
+  /** Width of what lies in it, which may stick out a little. Sometimes it tells of a fold before the window does. */
+  inner: number;
   /** Of the window in which the list scrolls. */
   room: number;
   length: number;
@@ -17,9 +19,11 @@ export interface SamePlace {
 const NEAR = 2;
 /** So long after a fold nobody scrolls: whatever moves the list then is the phone or the browser that pushes it into its new size. */
 const HANDS_BUSY_MS = 500;
+const sameShape = (a: Sizes, b: Sizes): boolean =>
+  Math.abs(a.wide - b.wide) < NEAR && Math.abs(a.inner - b.inner) < NEAR;
 /** One says whole points and the other one fractions of them. */
 const alike = (a: Sizes, b: Sizes): boolean =>
-  Math.abs(a.wide - b.wide) < NEAR && Math.abs(a.room - b.room) < NEAR && Math.abs(a.length - b.length) < NEAR;
+  sameShape(a, b) && Math.abs(a.room - b.room) < NEAR && Math.abs(a.length - b.length) < NEAR;
 
 export function createSamePlace(): SamePlace {
   let share = 0;
@@ -33,7 +37,7 @@ export function createSamePlace(): SamePlace {
       known = { ...sizes };
       const way = Math.max(0, sizes.length - sizes.room);
       const same = before !== null && alike(before, sizes);
-      if (before && Math.abs(before.wide - sizes.wide) >= NEAR) folded = true;
+      if (before && !sameShape(before, sizes)) folded = true;
       if (folded) {
         const there = share * way;
         if (!same) {

@@ -109,6 +109,8 @@ All four were the tests, and are repaired: the first one said hello on the globe
 `e2e/support/meet.ts` waits now); `playTo` takes a charm that never leads to a slip; every waiting time of this file is multiplied with `PATIENCE`, and the pictures with the 3D engine need seconds now instead of minutes (see the decisions).
 
 ## Where it stands
+**Found by `everybody` (T-104, 30 December):** `encounter`: a screen reader finds no heading (en, es). `OnStage` takes `spoken="..."` now, for screens whose picture is their title; without `OnStage` use `<SpokenTitle>`. With letters of 2.0 on 320 x 568 everything can be read.
+
 **Works:** the whole meeting can be played from the Mist to the card, with and without the 3D picture, and the globe opens it by itself. `src/meet/` with all its pieces (the welcome uses them too), all texts in both languages,
 unit tests for `beats.ts`, `tracing.ts` and `pane.ts` with the real rules, `e2e/support/meet.ts` (`drawLine`, `drawRibbon`, `drawDuet`, `stopTime`, `goOn`). In the browser were played and looked at: a new friend, a face that does not fit,
 a grumble, the little walk, Later, closed and opened again in every phase, a shaky ribbon, two people, big buttons, little ones, somebody who is known already. With the 3D picture: the Mist, the face in it, the charms, the ribbon, the

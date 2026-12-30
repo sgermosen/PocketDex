@@ -55,14 +55,31 @@ export function useNotesBelow(points: number | null): void {
 export const stayFor = (text: string, waiting: number): number =>
   Math.min(6500, (1500 + text.length * 62) * (waiting > 1 ? 0.7 : 1));
 
-export type NoteShape = 'free' | 'small' | 'beside';
-/** Points above the way back of the highest sheet that there can be. */
+/** What a note finds where it comes in. */
+export interface NotePlace {
+  /** A sheet lies in front: its way back is at the upper left. */
+  sheet: boolean;
+  /** A screen that says where its own top ends: most lie over the 3D picture, and their round buttons stand one above the other at the edge of the thumb. */
+  stage: boolean;
+  /** A keyboard is open, and a sheet stands higher. */
+  typing: boolean;
+  leftHanded: boolean;
+  width: number;
+  height: number;
+}
+/** free = in the middle. small = there too, in smaller letters. toLeft and toRight are small as well and leave the buttons at the other edge alone. */
+export type NoteShape = 'free' | 'small' | 'toLeft' | 'toRight';
+/** So high may a note be before it touches the way back of the highest sheet that there can be. */
 const OVER_A_SHEET = 66;
-/** From here on a note in the middle reaches neither of the two corners. */
+/** From here on a note in the middle reaches no button at an edge. */
 const WIDE = 600;
-/** How high a note may be before it touches the way back. A sheet with a keyboard under it begins still higher. */
-export const roomAbove = ({ sheet, typing, width }: { sheet: boolean; typing: boolean; width: number }): number =>
-  !sheet || width >= WIDE ? Number.POSITIVE_INFINITY : typing ? OVER_A_SHEET - 16 : OVER_A_SHEET;
-/** A note that is too high for its room first takes smaller letters, and then it begins right of the way back. */
-export const noteShape = (room: number, high: Partial<Record<NoteShape, number>>): NoteShape =>
-  (high.free ?? 0) <= room ? 'free' : (high.small ?? 0) <= room ? 'small' : 'beside';
+/** Below this the round buttons reach up to the notes. */
+const LOW = 700;
+
+export function noteShape(place: NotePlace, high: Partial<Record<NoteShape, number>>): NoteShape {
+  const { sheet, stage, typing, leftHanded, width, height } = place;
+  if (width >= WIDE) return 'free';
+  if (!sheet) return stage && height < LOW ? (leftHanded ? 'toRight' : 'toLeft') : 'free';
+  const room = typing ? OVER_A_SHEET - 16 : OVER_A_SHEET;
+  return (high.free ?? 0) <= room ? 'free' : (high.small ?? 0) <= room ? 'small' : 'toRight';
+}

@@ -80,6 +80,8 @@ stand and the photo spot. The scene only shows and tells what was touched. All b
 - [ ] `npm run check` is green, `npm run status` counts all scenes (9 of 9 by now)
 
 ## Where it stands
+**Found by `everybody` (T-104, 30 December):** calm mode: the camera cuts nothing and shakes nothing, but it glides as quickly as without calm mode. Wish: `use-shot.ts` COME_IN and FOLLOW with about twice the half-life in calm mode, and in `Body.tsx` a smaller hop (`spring.push(4.5)`: 2) and a smaller push (-170: -60).
+
 **Works, seen in pictures:** twelve friends by day (phone, small, tablet) and at night (phone, small, tablet), one friend (phone, small, tablet), dusk, 300 friends with four pots, also with low quality and in calm mode, planting and hatching while somebody looks, a new friend who walks in from
 the side, somebody who was let go and walks out, close-ups of friends and pots, the gardens of all eight globes, friends who are still eggs, letters that rise from every sleeper. Meadow, fence, hills, things of the globe, stall, wardrobe, photo spot, string of lights, mushrooms that shine in the evening, picnic quilt, butterflies; pots empty, growing,
 ready. In calm mode nobody moved a single point in 8 seconds (measured with `__game.touchables()`).

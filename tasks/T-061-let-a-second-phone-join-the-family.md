@@ -73,6 +73,8 @@ A child gets its own chair at the table without an address, a password or a name
 - [ ] Release checklist 3.4 to 3.6 can be ticked for the app side. `npm run check` is green.
 
 ## Where it stands
+**Found by `everybody` (T-104, 30 December):** `joinFamily`, `pairPhone`: nothing is wrong, also with letters of 2.0 on 320 x 568 in both languages.
+
 **Works**, on both phones and in both languages. `e2e/pairing.spec.ts` was played on a machine of GitHub at 05:07 UTC on 30 December: 10 of 10 tests are green. They play the whole way with two phones (picture, typing, a guest whose game comes along, a second grown-up,
 a disconnected child that comes back), and everything that can go wrong on it (no account yet, a letter that was not opened, a code that is too old, a wrong code, a lost answer, no network, a full table, the wrong phone). All pictures were looked at in three sizes.
 

@@ -78,6 +78,8 @@ sees who asks for what and with whom, and says yes or no. Both are the two sides
 - [ ] All states were looked at in both languages; `npm run check` is green.
 
 ## Where it stands
+**Found by `everybody` (T-104, 30 December):** `approvals`: the arrow and the face beside each friend of a trade are pictures without a name (en, es, two of each): `aria-hidden`, the words *Moves to ...* say it already. `trades` is fine.
+
 2026-12-30, 06:10 UTC (lane "friends", after T-062).
 
 **Works:** both screens are registered. `trades.ts` and `questions.ts` hold what can be right or wrong, without React, and are tested (24 tests). `use-trades.ts` loads the list, looks every five seconds while a table is open, and makes the four calls.

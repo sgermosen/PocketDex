@@ -18,7 +18,7 @@ Our own web search found no conflict for *Mirabrilla* and *Brumigos*, but only a
 1. Give a trademark lawyer the two names, the backup name in `brand.json` and the classes 9, 28 and 41 for the countries of the launch.
 2. Ask for a design and patent check of the game mechanics described in `docs/research/01-references-and-ip.md`.
 3. If a name must change: edit `brand.json` and the two locale files, nothing else.
-4. **The names of creatures.** We only searched the web, in English. These sound like a person, a figure or a product of somebody else, the closest first. Ask whether a joke on the name is allowed for a game that is also sold as an album:
+4. **The names of creatures.** These sound like a person, a figure or a product of somebody else, the closest first. Ask whether a joke on the name is allowed for a game that is also sold as an album:
 
    | Why | Names (Spanish name, where it is the reason) |
    |---|---|
@@ -28,7 +28,58 @@ Our own web search found no conflict for *Mirabrilla* and *Brumigos*, but only a
 
    Second names for the Spanish edition, ready to use: Pankenstein: **Panorme** (pan + enorme) · Shakespera: **Esperapera** (espera + pera) · Avalantía: **Nevatía** (nevada + tía). Most of the others in this table have a name of their own in Spanish now (Stirlock is Cucharlupa, Stayborg is Quedatrón, Grumpresso is Gruñexpreso), so there the reason is gone.
 
-   **Nobody has searched the 298 Spanish names yet**, neither for brands nor for a word that is rude in one country (*asale.org* cannot be reached from our machines). The list: `rawContentIn('es').species` of `@game/content`.
+   **What a web search found on 30 December 2026.** Somebody uses these names already, or one that sounds like them. We keep them until you have answered, and the second name is searched and ready:
+
+   | Name | Who has it | Second name |
+   |---|---|---|
+   | Seed and Spark, a festival (Spanish *Semilla y Chispa* is free) | [SEED & SPARK](https://trademarks.justia.com/857/12/seed-85712108.html), a platform for films, registered in the United States | Plant and Patch |
+   | Woolcano (Spanish *Volcalana* is free) | [Clothes of merino wool](https://www.decathlon.es/es/brands/woolcano) | Volcardigan. Look at *Volcom*, too |
+   | *Biblioteca Duermevela*, Spanish name of globe 8 | [A picture book](https://www.tiposinfames.com/libros/duermevela/39847/). The word itself is an old one | Biblioteca Pasaluna |
+   | Zippato | [Zipato](https://apps.apple.com/app/id1297937720), smart things for the home | Zapazum |
+   | Postalgia | [Postalgia Ink](https://clutch.co/profile/postalgia-ink), letters written by machines | Nostaletter |
+   | *Valientina*, Spanish only | [Valentina](https://infonegocios.info/plus/valentina-vuelve-la-marca-que-fue-furor-entre-las-ninas-de-los-2000-regresa-con-mas-de-100-productos-y-mira-a-latinoamerica), a girl on school things in Argentina | none yet |
+   | Pieceful (Spanish *Piezafeliz* is free) | [PIECEFUL SOLUTIONS](https://trademarks.justia.com/owners/pieceful-solutions-728567), puzzles, 1995 | none yet |
+   | Sockrates | [A maker of socks with a logo](https://asicentral.com/wp-content/uploads/2025/08/Sockrates-Success-Story.pdf) | Keep. No socks with this name before the answer |
+   | Hushabye | [HUSHABYE BABY](https://trademarks.justia.com/category/toys-and-sporting-goods/2008/june/12/), toys, 2008. The word is an old lullaby | Keep |
+   | *Reino de las Buenas Migas*, Spanish name of globe 4 | [Buenas Migas](https://trademarks.justia.com/790/21/buenas-79021832.html), restaurants in Barcelona | Keep |
+   | Encora | [Software companies](https://trademark.justia.com/902/56/encora-90256795.html) | Keep |
+
+   Weak, we would keep all of them: Nibblin ([NIBBLEKIN](https://trademark.justia.com/879/31/nibblekin-87931850.html)), Mallowink ([Mellowkins](https://www.karkkainen.com/en/wild-republic-mellowkins-eco-sloth-sloth)),
+   Memorabelle ([MEMORABELL](https://markinton.com/trademark/memorabell-86065416)), Flipjack ([Flipjacks](https://thegamecrafter.com/games/flipjacks)), Rebanana ([Barnana](https://well.ca/brand/barnana.html)),
+   *Preguntragón* ([Preguntados](https://etermax.com/news/el-futuro-del-conocimiento-interactivo-preguntados-presenta-una-identidad-de-marca-renovada)), *Nochedía* ([NOCHE Y DIA](https://trademarks.justia.com/884/76/noche-y-88476297.html)),
+   *Almohadazo* ([a column in a newspaper](https://www.chilango.com/ocio/sexo/el-almohadazo/)), Creakle ([a teacher in *David Copperfield*](https://www.sparknotes.com/lit/copperfield/characters/)).
+
+   **Given up**, because a toy or a game had the name, or because people hear something else in it. [A test](../tools/test/given-up-names.test.ts) reads this table, so none of them comes back:
+
+   | In | Given up | Now | Why |
+   |---|---|---|---|
+   | en | Stackaroo | Pancaroo | [Stack-a-Roos](https://thetoyinsider.com/toys/stack-a-roos), animals to stack for toddlers |
+   | en | Blockle | Blockturnal | [A game of 2017](https://www.gamespot.com/games/blockle/) and [two in the browser](https://playgama.com/game/blockle) |
+   | es | Blockle | Tropezoide | The same |
+   | en | Dreamlight Library | Moonpage Library | [Disney Dreamlight Valley](https://en.wikipedia.org/wiki/Disney_Dreamlight_Valley), also a world that has forgotten who it is |
+   | es | Bamboleta | Bicilante | [Bamboletta](https://madeinca.ca/?p=71690), dolls |
+   | es | Mojabundo | Empapabundo | "Mojado" is an insult for people who crossed a border |
+   | es | Todopack | Todochila | "El pack" are naked pictures that somebody passes on, and schools warn of it |
+   | es | Nadapack | Nadachila | The same. In English the name stays |
+   | es | Ysigrifo | Ysivuela | "Grifo" is somebody who smoked too much, in Mexico and Central America |
+   | es | Pulgarchón | Pulgarabato | "Garchar" is vulgar in Argentina and Uruguay |
+   | es | Elefamano | Manofante | "Lefa" is vulgar in Spain |
+   | es | Canguqueque | Pancanguro | "Queque" is a behind in Chile |
+   | es | Deseachís | Soplideseo | One sound away from "desea hachís" |
+
+   **Snoozle has to go, too.** [Snoozles](https://www.target.com/p/aurora-large-dragon-snoozles-laid-back-stuffed-animal-blue-18/-/A-1001191721) are sleeping plush animals, and SNOOZLE is registered in the United States in
+   [classes 24 and 41](https://markinton.com/trademark/snoozle-98337693) and in [class 16](https://markinton.com/trademark/snoozle-98575365), which is the class of an album. The new names: **Dozibel** (doze + decibel; ask about
+   [DOZIEES](https://trademark.justia.com/792/24/doziees-79224578.html)), in Spanish **Despertarde** (despertar + tarde). It is one of the three first friends and stands in the browser tests of many screens, so it changes **in one go,
+   while nobody works on them, and before the pictures for the stores (T-113)**:
+
+   ```bash
+   git grep -l Snoozle -- . ':!docs/journal' ':!tasks' ':!packages/content/looks' | xargs sed -i 's/Snoozle/Dozibel/g'
+   ```
+
+   Then the Spanish name with its pun in `packages/content/src/es/cozy-hollow.ts` (`snoozle`) and in the one Spanish line of `e2e/globe.spec.ts`, two rows in the table above, `npm run check` and the browser tests that `git diff --stat` names.
+
+   **Not searched yet:** about 260 English names. All Spanish names and 71 English ones were searched. The quickest way is one name for each search, only in trademarks.justia.com, trademark.justia.com, markinton.com and
+   trademarkelite.com. The dictionaries (*dle.rae.es*, *asale.org*, *wiktionary.org*) cannot be reached from our machines, only what a web search quotes from them. The list: `rawContent.species` of `@game/content`.
 
    For each: keep, keep with another picture, or change. Have a second name ready for the first two rows. A new name changes the globe file, the Spanish file and the texts that say it (`git grep`), never the `id`.
 5. **Two names that a lawyer cannot judge.** *Kimcheeky*: somebody who speaks Korean reads name, texts and picture. *Halfalion*: somebody who knows the lion dance. And one question about songs: the Spanish texts quote three nursery songs (*Caballito blanco*, *¿Dónde están las llaves?*, *Un barquito chiquitito*). We believe that they are traditional; nobody has checked it legally.

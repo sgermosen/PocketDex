@@ -81,6 +81,8 @@ there is always one kind thing to do and nothing that has to be done.
 - [ ] `npm run check` is green (not run as a whole: several people worked in one folder. Types, biome, the tests of the garden, of the rules in the app and of all texts are green)
 
 ## Where it stands
+**Found by `everybody` (T-104, 30 December):** `garden`: a screen reader finds no heading (en, es): give `OnStage` `spoken={t('shell.tabs.garden')}`, it is new.
+
 **Works:** every step above, on phones with and without the 3D picture, both hands, both languages. All 17 browser tests of `e2e/garden.spec.ts` pass, and the pictures were looked at.
 
 **Looked at by 2026-12-30-a**, who had not built it. Played as five people, repaired, each mistake with a test:

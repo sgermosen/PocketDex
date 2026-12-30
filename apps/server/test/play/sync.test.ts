@@ -1,9 +1,10 @@
 /** The ordinary life of a queue: commands arrive once, twice, late, from two phones, or after a change of the game. */
 import { randomUUID } from 'node:crypto';
 import type { Command } from '@game/core';
-import { BALANCE, DEFAULT_LIVE, dayKey, execute, HOUR, MAX_SLOTS, MINUTE, spawnWindow, wildAt } from '@game/core';
+import { BALANCE, DAY, DEFAULT_LIVE, dayKey, execute, HOUR, MAX_SLOTS, MINUTE, spawnWindow, wildAt } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { compareLedger } from '../../src/services/ledger.ts';
+import { forgetOldCommands } from '../../src/services/sync.ts';
 import type { Phone } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
@@ -25,7 +26,8 @@ describe('GET /v1/player', () => {
     const stranger = await world.parent();
     const [a, b, c] = await Promise.all([load(parent), load(kid), load(stranger)]);
     const days = Object.keys(a.state.seeds).sort();
-    expect([days[0], days.at(-1)]).toEqual(['2027-03-02', '2027-03-12']);
+    // yesterday for a phone in another time zone, and more than a week ahead for a holiday without network
+    expect([days[0], days.at(-1)]).toEqual(['2027-03-09', '2027-03-19']);
     expect(days).toHaveLength(BALANCE.limits.seedDays);
     expect(b.state.seeds).toEqual(a.state.seeds);
     expect(Object.values(c.state.seeds)).not.toEqual(Object.values(a.state.seeds));
@@ -144,8 +146,8 @@ describe('POST /v1/player/sync', () => {
     const { body } = await phone.sync(rev, commands);
     expect(body.results.every((r) => r.ok)).toBe(true);
     const seeds = body.state!.seeds;
-    const today = new Date(world.clock.now()).toISOString().slice(0, 10);
-    expect(Object.keys(seeds).sort().at(-3)).toBe(today);
+    const last = dayKey({ now: world.clock.now() + (BALANCE.limits.seedDays - 2) * DAY, tz: 0 });
+    expect(Object.keys(seeds).sort().at(-1)).toBe(last);
     // seeds that were given out once stay the same for ever
     const [day] = Object.keys(state.seeds).sort().slice(-1);
     const [stored] = await world.db.query<{ seed: number }>(
@@ -185,6 +187,67 @@ describe('POST /v1/player/sync', () => {
     const { body } = await phone.sync(0, commands);
     expect(body.results).toEqual(commands.map(({ id }) => ({ id, ok: true })));
     for (const id of met) expect(body.state!.album[id]?.seen).toBeGreaterThan(0);
+  });
+
+  it('takes in three weeks without network from the first day to the last', async () => {
+    const phone = await world.kid(await world.parent());
+    const { rev, state } = await phone.play(starter());
+    const { content } = world.services.live;
+    const start = world.clock.now() + HOUR;
+    const known = Object.keys(state.seeds);
+    let mine = state;
+    const wild: string[] = [];
+    const commands = Array.from({ length: 21 }, (_, day) => {
+      const at = start + day * DAY;
+      const window = spawnWindow(at);
+      const somebody = known.includes(dayKey({ now: at, tz: 0 }))
+        ? Array.from({ length: MAX_SLOTS }, (_, slot) => wildAt(content, mine, 0, slot, window, 0)).find(
+            (x) => x && content.speciesById.get(x.speciesId)!.rarity === 'common',
+          )
+        : undefined;
+      const meet = (slot: number): Command[] => [
+        { type: 'purify.start', from: { kind: 'wild', slot, window, ring: 0 }, mode: 'steps' },
+        { type: 'purify.leave' },
+      ];
+      if (somebody) wild.push(somebody.speciesId);
+      const queue = [
+        ...phone.queue([{ type: 'outing.start', together: true }, ...(somebody ? meet(somebody.slot) : [])], at),
+        // twice in the same millisecond, as a phone in a hurry does it
+        ...phone.queue([walk(300, 5 * MINUTE), walk(300, 5 * MINUTE), { type: 'outing.end' }], at + 10 * MINUTE),
+      ];
+      for (const { cmd, at: now, tz } of queue) {
+        const result = execute(mine, cmd, { now, tz, content });
+        if (!result.ok) throw new Error(`${cmd.type}: ${result.message}`);
+        mine = result.state;
+      }
+      return queue;
+    }).flat();
+    // the map was full of life for more than a week
+    expect(wild.length).toBeGreaterThan(7);
+
+    world.clock.advance(21 * DAY);
+    // the app says hello first, and the queue is longer than one letter: the second one leaves two days later
+    await phone.sync(rev, []);
+    const half = commands.slice(0, 50);
+    expect((await phone.sync(0, half)).body.results).toEqual(half.map(({ id }) => ({ id, ok: true })));
+    world.clock.advance(2 * DAY);
+    const rest = commands.slice(50);
+    const { body } = await phone.sync(0, rest);
+    expect(body.results).toEqual(rest.map(({ id }) => ({ id, ok: true })));
+    expect(body.state).toMatchObject({ stats: { meters: 21 * 600, outings: 21 }, trail: { outings: 21 } });
+    expect(JSON.parse(JSON.stringify({ ...body.state, seeds: 0 }))).toEqual(
+      JSON.parse(JSON.stringify({ ...mine, seeds: 0, seq: body.state!.seq, updatedAt: body.state!.updatedAt })),
+    );
+    expect(await world.db.query('SELECT rule FROM signals WHERE player_id = $1', [phone.id])).toEqual([]);
+
+    // The answer to the second letter was lost, and the phone lay in a drawer until nobody remembers what was in it.
+    // What it says now could have been played before, so it does not count again; what is new does
+    world.clock.advance(12 * DAY);
+    await forgetOldCommands(world.db, world.clock.now());
+    const fresh = phone.queue([{ type: 'outing.start', together: true }]);
+    const again = await phone.sync(0, [...rest, ...fresh]);
+    expect(again.body.results.map((r) => r.error)).toEqual([...rest.map(() => 'invalid'), undefined]);
+    expect(again.body.state!.stats).toMatchObject({ meters: 21 * 600, outings: 21 });
   });
 
   it('uses the live settings of the server and tells the phone about a new version', async () => {

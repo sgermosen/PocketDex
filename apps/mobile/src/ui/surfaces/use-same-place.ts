@@ -27,11 +27,11 @@ export function useSamePlace(goTo: (y: number) => void): Tells {
   latest.current = goTo;
   return useMemo(() => {
     const place = createSamePlace();
-    const now = { at: 0, wide: 0, room: 0, length: 0 };
+    const now = { at: 0, wide: 0, inner: 0, room: 0, length: 0 };
     const look = (change: Partial<typeof now>): void => {
       Object.assign(now, change);
       // before both are known there is no way that it could be a share of
-      if (!now.room || !now.length) return;
+      if (!now.room || !now.length || !now.inner) return;
       const there = place.look(now.at, now, performance.now());
       if (there === null) return;
       now.at = there;
@@ -41,12 +41,12 @@ export function useSamePlace(goTo: (y: number) => void): Tells {
       onScroll: ({ nativeEvent: { contentOffset, layoutMeasurement, contentSize } }) =>
         look({
           at: contentOffset.y,
-          wide: contentSize.width,
+          wide: layoutMeasurement.width,
           room: layoutMeasurement.height,
           length: contentSize.height,
         }),
       onLayout: ({ nativeEvent: { layout } }) => look({ wide: layout.width, room: layout.height }),
-      onContentSizeChange: (wide, length) => look({ wide, length }),
+      onContentSizeChange: (inner, length) => look({ inner, length }),
     };
   }, []);
 }

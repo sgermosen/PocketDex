@@ -4,6 +4,7 @@ import { feel } from '../feel.ts';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
 import { useCrowded } from '../text/crowded.ts';
+import { toSay } from '../text/sentences.ts';
 import { Words } from '../text/Words.tsx';
 import { colours } from '../theme/colours.ts';
 import { ROUND, SPACE, TOUCH } from '../theme/tokens.ts';
@@ -73,7 +74,7 @@ export function Row({
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={text ? `${title}. ${text}` : title}
+      accessibilityLabel={text ? `${toSay(title)} ${text}` : title}
       {...(hint ? { accessibilityHint: hint } : {})}
       // unlike accessibilityState, browsers hear this as well
       aria-selected={selected}
