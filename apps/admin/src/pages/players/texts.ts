@@ -36,7 +36,11 @@ export const t = {
   give: 'Give something',
   pause: 'Pause the account',
   resume: 'Take the pause back',
+  pauseFamily: 'Pause this whole family',
+  resumeFamily: 'Let the whole family play again',
   pausedNote: 'This account is paused',
+  pausedSince: (day: string, why: string): string => `Since ${day}. Reason: ${why}.`,
+  pausedTogether: 'The whole family was paused.',
   pausedText:
     'Progress is not saved on the server, and trades, gifts and purchases are refused. Export and deletion still work.',
 
@@ -126,8 +130,13 @@ export const t = {
   noCreatureFitsText: 'Try a shorter word.',
 
   friendsCaption: 'Friends in other families',
-  friendStatus: { friend: 'Friends', waiting: 'Not yet' } as const,
+  friendStatus: { friend: 'Friends', waiting: 'Not yet', ended: 'Ended' } as const,
   friendsSince: 'Since',
+  friendsUntil: 'Until',
+  endedBy: 'by',
+  /** Whoever has bothered a child ends the friendship first. */
+  endedText:
+    'A friendship that has ended stays in this list for 90 days. Only our team sees it: neither of the two families can.',
   yesHere: 'Yes from this family',
   yesThere: 'Yes from the other family',
   yesMissing: 'nobody yet',
@@ -191,16 +200,27 @@ export const t = {
     keeps: 'Nothing is deleted. The family can still export or delete the account.',
     back: 'You can take this back at any time.',
     person: 'Only this one player is paused, not the rest of the family.',
+    family: (n: number): string =>
+      `${n === 1 ? 'One player of this family is' : `${n} players of this family are`} paused at once. Whoever is paused already stays so.`,
   },
   reasonPause: 'Why is the account paused?',
   confirmPause: 'Pause the account',
+  pauseFamilyTitle: (name: string): string => `Pause ${name} and the whole family?`,
+  confirmPauseFamily: 'Pause the whole family',
+  pausedFamily: (name: string): string => `The whole family of ${name} is paused.`,
   paused: (name: string): string => `${name} is paused.`,
   resumeTitle: (name: string): string => `Let ${name} play again?`,
   resumeEffects: {
     works: 'Saving, trades, gifts and purchases work again right away.',
+    familyWorks: 'Saving, trades, gifts and purchases work again right away, for everybody in the family.',
+    alone: 'Whoever was paused alone before stays paused.',
+    letter: 'Whoever got a letter about the pause gets one about its end.',
     signals: 'The old signals stay in the list, so that the next person can read what happened.',
   },
   reasonResume: 'Why is the pause taken back?',
   confirmResume: 'Let them play again',
+  resumeFamilyTitle: (name: string): string => `Let the whole family of ${name} play again?`,
+  confirmResumeFamily: 'Let them all play again',
+  resumedFamily: (name: string): string => `The family of ${name} can play again.`,
   resumed: (name: string): string => `${name} can play again.`,
 } as const;

@@ -33,6 +33,7 @@ import { Notices } from './notices.ts';
 import { Orders } from './orders.ts';
 import { Outbox } from './outbox.ts';
 import { Parties } from './parties.ts';
+import { Pauses } from './pauses.ts';
 import { Players } from './players.ts';
 import { Quiet } from './quiet.ts';
 import type { PlayerSession } from './sessions.ts';
@@ -154,6 +155,19 @@ export function createServices(
   const approvals = new Approvals(base, accounts, families, outbox, notices);
   const friends = new Friends(base, players, families, approvals, attempts, notices);
   const audit = new AuditLog(base);
+  const trades = new Trades(base, live, players, friends, approvals, notices);
+  const pauses = new Pauses({
+    base,
+    players,
+    families,
+    accounts,
+    sessions,
+    approvals,
+    trades,
+    audit,
+    notices,
+    outbox,
+  });
   const quiet = new Quiet(base);
   const familiesMayMeet: Services['familiesMayMeet'] = (a, b) => friends.familiesMayMeet(a, b);
   const isOurWord = ourWords(() => live.content);
@@ -190,11 +204,11 @@ export function createServices(
     sealedColumns: [...SEALED_COLUMNS],
     audit,
     staff: new Staff({ base, attempts, background, audit }),
-    support: new Support({ base, live, players, settlement, audit, notices }),
+    support: new Support({ base, live, players, settlement, audit, pauses }),
     approvals,
     friends,
     gifts: new Gifts(base, live, players, friends, notices),
-    trades: new Trades(base, live, players, friends, approvals, notices),
+    trades,
     pendingApprovals: async (session) => (await approvals.open(session)).length,
     familiesMayMeet,
     lines,

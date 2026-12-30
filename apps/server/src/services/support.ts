@@ -22,9 +22,9 @@ import { utcDay } from '../lib/clock.ts';
 import { newId } from '../lib/ids.ts';
 import type { AuditLog } from './audit.ts';
 import type { Base } from './base.ts';
-import { iso } from './export.ts';
+import { dangerIn, iso } from './export.ts';
 import type { LiveStore } from './live.ts';
-import type { Notices } from './notices.ts';
+import type { Pauses, Told } from './pauses.ts';
 import type { PlayerRow, Players } from './players.ts';
 import type { Settlement } from './settlement.ts';
 import type { StaffSession } from './staff-door.ts';
@@ -51,7 +51,7 @@ export interface SupportParts {
   players: Players;
   settlement: Settlement;
   audit: AuditLog;
-  notices: Notices;
+  pauses: Pauses;
 }
 
 export class Support {
@@ -172,35 +172,26 @@ export class Support {
     });
   }
 
-  // ---------------------------------------------------------------- pause
+  // ---------------------------------------------------------------- pause, see pauses.ts
 
   suspend(
     who: StaffSession,
     playerId: string,
-    { suspended, reason }: RouteBody<'POST /admin/api/players/:id/suspend'>,
-  ): Promise<void> {
-    return this.pause(who, playerId, suspended, suspended ? 'player.suspend' : 'player.resume', { reason });
+    request: RouteBody<'POST /admin/api/players/:id/suspend'>,
+  ): Promise<Told> {
+    const { pauses } = this.p;
+    const words = { reason: request.reason };
+    return request.suspended
+      ? pauses.begin(who, playerId, request.why, { action: 'player.suspend', words })
+      : pauses.end(who, playerId, { action: 'player.resume', words });
   }
 
-  /**
-   * One player, never the family. The sessions stay: with them the phone can still export and delete everything. An open
-   * line ends, and the same phone hears `suspended` when it asks for the next one.
-   */
-  private async pause(
-    { staffId }: StaffSession,
+  suspendFamily(
+    who: StaffSession,
     playerId: string,
-    suspended: boolean,
-    action: string,
-    detail: object,
-  ): Promise<void> {
-    const { base, players, audit, notices } = this.p;
-    await base.db.tx(async (t) => {
-      const row = await players.lockOne(t, playerId);
-      if (row.suspended === suspended) return;
-      await t.query('UPDATE players SET suspended = $2 WHERE id = $1', [row.id, suspended]);
-      if (suspended) await notices.send(t, { ended: { player: row.id } });
-      await audit.write(t, { staff: staffId }, action, row.id, detail);
-    });
+    request: RouteBody<'POST /admin/api/players/:id/suspend-family'>,
+  ): Promise<Told> {
+    return this.p.pauses.family(who, playerId, request);
   }
 
   // ---------------------------------------------------------------- suspicions
@@ -210,18 +201,17 @@ export class Support {
   }
 
   /** Harmless: all points until now are forgotten. The signals stay, so that the next person can read them. */
-  async settle(
-    who: StaffSession,
-    playerId: string,
-    { decision, note }: RouteBody<'POST /admin/api/risk/:id'>,
-  ): Promise<void> {
-    if (decision === 'suspend') return this.pause(who, playerId, true, 'risk.suspend', { note });
-    const { base, players, audit } = this.p;
+  async settle(who: StaffSession, playerId: string, request: RouteBody<'POST /admin/api/risk/:id'>): Promise<Told> {
+    const { base, players, audit, pauses } = this.p;
+    const words = { note: request.note };
+    if (request.decision === 'suspend')
+      return pauses.begin(who, playerId, request.why, { action: 'risk.suspend', words });
     await base.db.tx(async (t) => {
       const row = await players.lockOne(t, playerId);
       await t.query('UPDATE players SET risk_cleared_at = $2 WHERE id = $1', [row.id, base.clock.now()]);
-      await audit.write(t, { staff: who.staffId }, 'risk.clear', row.id, { note });
+      await audit.write(t, { staff: who.staffId }, 'risk.clear', row.id, words);
     });
+    return { letters: 0 };
   }
 
   // ---------------------------------------------------------------- orders
@@ -245,6 +235,10 @@ export class Support {
    * What the team has done for this player and why, without a word about who it was. A gift that a second person has
    * to look at says so: it has not arrived. A family may also know on which days somebody has only looked, and what
    * for (European Court of Justice, C-579/21).
+   *
+   * After a pause because somebody could be in danger there are neither the words of the colleague nor these days: either
+   * could show to one person of the family that another one has asked us for help (Art. 15(4) GDPR). The first lines of
+   * every export say that we leave out such things, so that they betray nothing about this one.
    */
   async stored(db: Queryable, playerId: string): Promise<object> {
     const waiting = await db.query<Pick<GrantRow, 'created_at' | 'grants' | 'reason'>>(
@@ -252,16 +246,24 @@ export class Support {
       [playerId],
     );
     const lines = await db.query<{ at: number; action: string; reason: string | null; status: string | null }>(
-      `SELECT at, action, COALESCE(detail ->> 'reason', detail ->> 'note') AS reason, detail ->> 'status' AS status FROM audit
+      `SELECT at, action, detail ->> 'status' AS status,
+         CASE WHEN detail ->> 'why' = 'danger' THEN NULL ELSE COALESCE(detail ->> 'reason', detail ->> 'note') END AS reason
+       FROM audit
        WHERE target = ANY ($1::TEXT || ARRAY(SELECT id::TEXT FROM orders WHERE player_id = $1::UUID)) ORDER BY id`,
       [playerId],
     );
-    const days = new Set(lines.filter(isLook).map(({ at }) => utcDay(at)));
+    const quiet = await dangerIn(db, playerId);
+    const days = new Set(quiet ? [] : lines.filter(isLook).map(({ at }) => utcDay(at)));
     return {
       waiting: waiting.map(({ created_at, ...request }) => ({ at: iso(created_at), ...request })),
       done: lines
         .filter((line) => !isLook(line))
-        .map(({ at, status, ...line }) => ({ at: iso(at), ...line, ...(status === null ? {} : { status }) })),
+        .map(({ at, action, status, reason }) => ({
+          at: iso(at),
+          action,
+          reason,
+          ...(status === null ? {} : { status }),
+        })),
       looked: [...days].map((day) => ({ day, why: LOOKED })),
     };
   }

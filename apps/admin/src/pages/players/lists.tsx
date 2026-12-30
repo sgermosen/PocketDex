@@ -38,21 +38,51 @@ const FRIENDS: ReadonlyArray<Column<AdminFriend>> = [
     cell: (f) => <Badge tone={f.status === 'friend' ? 'good' : 'outline'}>{t.friendStatus[f.status]}</Badge>,
   },
   { key: 'since', title: t.friendsSince, time: true, cell: (f) => date(f.since) },
-  { key: 'here', title: t.yesHere, cell: (f) => <Yes yes={f.yesHere} /> },
-  { key: 'there', title: t.yesThere, cell: (f) => <Yes yes={f.yesThere} /> },
+  { key: 'here', title: t.yesHere, cell: (f) => (f.ended ? '–' : <Yes yes={f.yesHere} />) },
+  { key: 'there', title: t.yesThere, cell: (f) => (f.ended ? '–' : <Yes yes={f.yesThere} />) },
 ];
-
-export const FriendList = ({ player }: { player: AdminPlayerDetail }) => (
-  <Card flush>
-    {player.friends.length ? (
-      <Table caption={t.friendsCaption} columns={FRIENDS} rows={player.friends} rowKey={(f) => f.playerId} />
+const UNTIL: Column<AdminFriend> = {
+  key: 'until',
+  title: t.friendsUntil,
+  cell: ({ ended }) =>
+    ended ? (
+      <span className="two-lines">
+        <span className="nums">{date(ended.at)}</span>
+        <br />
+        <span>
+          {t.endedBy} {ended.by ? <PlayerName {...ended.by} /> : t.yesHasLeft}
+        </span>
+      </span>
     ) : (
-      <Empty icon="together" title={t.noFriends}>
-        {t.noFriendsText}
-      </Empty>
-    )}
-  </Card>
-);
+      '–'
+    ),
+};
+const FRIENDS_AND_ENDED = [...FRIENDS.slice(0, 3), UNTIL, ...FRIENDS.slice(3)];
+/** The same two can have been friends more than once. */
+const friendKey = (f: AdminFriend): string => `${f.playerId} ${f.ended?.at ?? ''}`;
+
+export function FriendList({ player: { friends } }: { player: AdminPlayerDetail }) {
+  const hasEnded = friends.some((f) => f.ended);
+  return (
+    <div className="stack">
+      {hasEnded && <Note tone="info">{t.endedText}</Note>}
+      <Card flush>
+        {friends.length ? (
+          <Table
+            caption={t.friendsCaption}
+            columns={hasEnded ? FRIENDS_AND_ENDED : FRIENDS}
+            rows={friends}
+            rowKey={friendKey}
+          />
+        ) : (
+          <Empty icon="together" title={t.noFriends}>
+            {t.noFriendsText}
+          </Empty>
+        )}
+      </Card>
+    </div>
+  );
+}
 
 const LEDGER: ReadonlyArray<Column<Entry>> = [
   { key: 'when', title: t.when, time: true, cell: (e) => dateTime(e.at) },

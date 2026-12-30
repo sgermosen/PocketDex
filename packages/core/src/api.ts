@@ -605,6 +605,19 @@ export interface AdminMetrics {
   topSpecies: Array<{ speciesId: SpeciesId; count: number }>;
   rarity: Record<Rarity, number>;
 }
+/**
+ * Why somebody is paused. It chooses the letter to the family: `danger` sends none, because it could harm somebody.
+ * `takenOver` also logs out every phone of this player and forgets the password.
+ */
+export const PAUSE_REASONS = ['robot', 'app', 'receipt', 'contact', 'takenOver', 'danger'] as const;
+export type PauseReason = (typeof PAUSE_REASONS)[number];
+export interface PauseInfo {
+  at: number;
+  /** Missing: somebody was paused before we wrote letters. */
+  why?: PauseReason;
+  /** Paused together with everybody in the family, and plays again together with them. */
+  family?: true;
+}
 export interface AdminPlayerRow {
   playerId: string;
   familyId: string;
@@ -614,6 +627,8 @@ export interface AdminPlayerRow {
   createdAt: number;
   lastDay?: string;
   suspended: boolean;
+  /** While `suspended`. */
+  pause?: PauseInfo;
   /** 0-100, see the anomaly rules in docs/SECURITY.md. */
   risk: number;
 }
@@ -629,14 +644,19 @@ export interface GrownUpYes {
 }
 /** Somebody of another family whom this player knows, and which grown-ups have agreed to that. */
 export interface AdminFriend extends Pick<AdminPlayerRow, 'playerId' | 'nickname'> {
-  status: 'friend' | 'waiting';
+  /** ended: they were friends until not long ago. The line stays for 90 days, and nobody but the support team sees it. */
+  status: 'friend' | 'waiting' | 'ended';
   /** When they became friends, or when the first of the two has asked. */
   since: number;
+  /** Only when it has ended. `by` is one of the two, or a grown-up for an own child. Missing: they have left the game. */
+  ended?: { at: number; by?: Pick<AdminPlayerRow, 'playerId' | 'nickname'> };
   /** In the family of this player, and in the other one. Missing: nobody there has said yes yet. */
   yesHere?: GrownUpYes;
   yesThere?: GrownUpYes;
 }
 export interface AdminPlayerDetail extends AdminPlayerRow {
+  /** How many players the family has, how many of them are not paused, and whether somebody was paused with all of them. */
+  household: { players: number; playing: number; paused: boolean };
   state: PlayerState;
   friends: AdminFriend[];
   orders: AdminOrder[];

@@ -34,7 +34,9 @@ export function useCounts(): Waiting {
         client.call('GET /admin/api/grants', { signal }),
         client.call('GET /admin/api/risk', { signal }),
       ]).then(
-        ([grants, risk]) => setCounts({ grants: grants.length, risk: risk.length }),
+        ([grants, risk]) =>
+          // whoever is paused stands on that page as well, but somebody has decided about them already
+          setCounts({ grants: grants.length, risk: risk.filter((p) => !p.suspended).length }),
         // The pages themselves explain errors; the numbers simply stay as they were.
         () => undefined,
       );

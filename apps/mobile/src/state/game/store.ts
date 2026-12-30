@@ -186,11 +186,13 @@ export function createGame(deps: GameDeps): Game {
     if (!queue.noLaterThan(now, deps.aheadBy?.())) return;
     rev = 0;
     movedBack = true;
+    keepTime(store.getState().player);
+    saver.within(0);
   }
 
   /** The server never lets the time of a player go back. A guest plays by the clock of the phone, whatever happens to it. */
   function keepTime(player: PlayerState): void {
-    deps.notBefore?.(owner === GUEST ? 0 : player.updatedAt);
+    deps.notBefore?.(owner === GUEST ? 0 : (queue.last?.at ?? player.updatedAt));
   }
 
   function begin(player: PlayerState): void {
@@ -357,7 +359,9 @@ export function createGame(deps: GameDeps): Game {
     }
     // the game that is still saved has a time that has not come yet. Closed now and opened again, the app would believe it
     saver.within(movedBack ? 0 : SOON.save);
-    if (!queue.length) movedBack = false;
+    if (queue.length) return;
+    movedBack = false;
+    keepTime(store.getState().player);
   }
 
   const store = createStore<GameStore>()(() => ({

@@ -11,6 +11,7 @@ import type {
   GameContent,
   ItemDef,
   LiveConfig,
+  PauseInfo,
   PlayerState,
   RiskSignal,
   Species,
@@ -44,6 +45,8 @@ export interface FakePlayer {
   createdAt: number;
   lastDay: string;
   suspended: boolean;
+  /** While `suspended`. */
+  pause?: PauseInfo;
   risk: number;
   /** A person has looked at the signals and found them harmless. */
   cleared: boolean;
@@ -78,6 +81,7 @@ export const rowOf = (p: FakePlayer): AdminPlayerRow => ({
   createdAt: p.createdAt,
   lastDay: p.lastDay,
   suspended: p.suspended,
+  ...(p.pause ? { pause: p.pause } : {}),
   risk: p.risk,
 });
 
@@ -293,8 +297,19 @@ function addFriends(rng: Rng, players: readonly FakePlayer[], now: number): void
     one.friends.push({ ...person(other), status, since, yesHere: mine, ...(theirs ? { yesThere: theirs } : {}) });
     other.friends.push({ ...person(one), status, since, ...(theirs ? { yesHere: theirs } : {}), yesThere: mine });
   }
-  // as the real server shows them: friends before requests, and the newest first
-  for (const p of players) p.friends.sort((a, b) => a.status.localeCompare(b.status) || b.since - a.since);
+  // some of these friendships are over. Whoever has ended it, both sides show it in the same way
+  for (const one of players.filter((p) => p === players[0] || rng.chance(0.15))) {
+    const other = rng.pick(players);
+    if (other.familyId === one.familyId || one.friends.some((f) => f.playerId === other.state.id)) continue;
+    const since = Math.round(rng.range(Math.max(one.createdAt, other.createdAt), now));
+    const ended = { at: Math.round(rng.range(Math.max(since, now - 90 * DAY), now)), by: person(other) };
+    one.friends.push({ ...person(other), status: 'ended', since, ended });
+    other.friends.push({ ...person(one), status: 'ended', since, ended });
+  }
+  // as the real server shows them: friends, then requests, then what is over, and the newest first
+  const order = ['friend', 'waiting', 'ended'];
+  for (const p of players)
+    p.friends.sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || b.since - a.since);
 }
 
 /** The words of the real server. */
@@ -364,7 +379,18 @@ export function makeWorld(now: number, families = 58, seed = 20): World {
       addSignals(rng, p, i < 4 ? 3 : 2, now);
     });
   for (const p of players) if (!p.signals.length && rng.chance(0.12)) addSignals(rng, p, 1, now);
-  adults.at(-2)!.suspended = true;
+  const pause = (p: FakePlayer | undefined, days: number, more: Omit<PauseInfo, 'at'>): void => {
+    if (p && !p.suspended) {
+      const at = Math.max(p.createdAt, now - days * DAY);
+      Object.assign(p, { suspended: true, pause: { at, ...more } });
+    }
+  };
+  pause(adults.at(-2), 12, { why: 'robot' });
+  // before there were letters
+  pause(adults.at(-5), 40, {});
+  // a whole family, but never the newest one: the walk through the pages opens it
+  const { familyId: bothers } = adults.at(-8) ?? {};
+  for (const p of players) if (p.familyId === bothers) pause(p, 3, { why: 'contact', family: true });
   players.sort((a, b) => b.createdAt - a.createdAt);
   const orders = makeOrders(rng, players, now);
   addFriends(rng, players, now);

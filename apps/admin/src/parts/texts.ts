@@ -1,4 +1,5 @@
 /** Words of the parts that several pages share. */
+import type { PauseReason } from '@game/core';
 import { BALANCE } from '@game/core';
 
 export const t = {
@@ -43,4 +44,40 @@ export const t = {
   refundPlaceholder: 'Bought twice by accident',
   refundConfirm: (price: string): string => `Refund ${price}`,
   refunded: (offer: string): string => `"${offer}" is refunded.`,
+
+  pauseWhy: 'What do we write to the family?',
+  pauseChoose: 'Please choose',
+  pauseWhyMissing: 'Please choose what we write.',
+  pauseReasons: {
+    robot: 'Play that no person can do',
+    app: 'A changed app',
+    receipt: 'A receipt of another purchase',
+    contact: 'A question about contact with another family',
+    takenOver: 'Somebody else got into the account',
+    danger: 'No letter: somebody could be in danger',
+  } satisfies Record<PauseReason, string>,
+  /** The same reasons where they stand behind a name, in a list or in the log. */
+  pauseUnknown: 'not written down',
+  pauseHints: {
+    none: 'Every grown-up of the family with a confirmed address gets a letter with this reason, and can answer it.',
+    letter: {
+      adult: 'The letter says this reason and nothing else. It never says who has told us something.',
+      kid: 'The grown-ups get the letter. It says this reason and nothing else, and never who has told us something.',
+      family:
+        'One letter for the whole family. It says this reason and nothing else, and never who has told us something.',
+    },
+    takenOver: {
+      adult:
+        'Also logs out all phones of this player and forgets the password. Only somebody who can read the mailbox gets in again, with a new password.',
+      kid: 'Also logs out the phones of this child. The grown-ups connect them again with a new code after the pause.',
+      family:
+        'Also logs out every phone of the family and forgets all passwords. Only somebody who can read the mailbox gets in again, with a new password.',
+    },
+    danger: 'Nobody gets a letter. Only when a letter could harm somebody. Write down who decided it.',
+  },
+  pauseLogOnly:
+    'Goes into the audit log together with your name. These words stay out of the export of the family, and so do the days on which we have looked.',
+  letters: (n: number): string => (n === 1 ? '1 letter is on its way.' : `${n} letters are on their way.`),
+  lettersNone: 'Nobody gets a letter, as you have chosen.',
+  lettersNobody: 'Nobody got a letter: no grown-up of this family has confirmed an address.',
 } as const;

@@ -70,7 +70,10 @@ export function createClock(
       if (typeof ms === 'number') wrongBy = ms;
       if (typeof fell === 'number') behind = fell;
       if (ahead) ({ ms: aheadBy, isSure } = ahead);
-      if (latest) notBefore(latest);
+      // it was believed before anybody knew by how much the clock was ahead
+      const time = latest;
+      latest = 0;
+      if (time) notBefore(time);
     })
     .catch(() => undefined)
     .finally(() => {
@@ -106,8 +109,9 @@ export function createClock(
   }
   function notBefore(time: number): void {
     const isFromTheFuture = aheadBy > 0 && time > phone.now() + wrongBy + A_MOMENT;
-    latest = isFromTheFuture ? 0 : time;
-    if (!aheadBy || isFromTheFuture) return;
+    if (isFromTheFuture) return;
+    latest = time && Math.max(latest, time);
+    if (!aheadBy) return;
     aheadBy = 0;
     isSure = true;
     keep(AHEAD_BY, { ms: 0, isSure });
@@ -118,7 +122,8 @@ export function createClock(
       const wasTurnedBack = behind > 0;
       wrongBy += behind + ms;
       heard = true;
-      latest = 0;
+      // whatever somebody does with the clock now, it cannot be earlier than this
+      latest = phone.now() + wrongBy;
       keep(WRONG_BY, wrongBy);
       behind = 0;
       keep(BEHIND, 0);

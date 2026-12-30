@@ -48,13 +48,13 @@ export function Scroller({ ref, onLayout, onContentSizeChange, ...rest }: Scroll
       onLayout={(event) => {
         const { width, height } = event.nativeEvent.layout;
         const now = roomNow();
-        if (isNew(now, { width, height })) return tellRoom(now);
+        if (width < 0 && isNew(now, { width, height })) return tellRoom(now);
         if (width || height) told.current.room = { width, height };
         onLayout?.(event);
       }}
       onContentSizeChange={(width, height) => {
         const now = innerNow();
-        if (isNew(now, { width, height })) return tellInner(now);
+        if (width < 0 && isNew(now, { width, height })) return tellInner(now);
         if (width || height) told.current.inner = { width, height };
         onContentSizeChange?.(width, height);
       }}

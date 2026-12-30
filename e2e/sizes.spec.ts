@@ -15,7 +15,7 @@ import type { Game, OpenOptions } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
 import { root } from './support/ports.mjs';
 import type { Thing } from './support/sizes.ts';
-import { loseSizes, sameDice, thingsOn, unlike } from './support/sizes.ts';
+import { loseSizes, sameDice, tellOldSizes, thingsOn, unlike } from './support/sizes.ts';
 
 test.describe.configure({ mode: 'parallel' });
 
@@ -193,39 +193,55 @@ test('a screen that slept while the phone was unfolded wakes up in the new size'
   expect(wrong).toEqual([]);
 });
 
+/** Somebody who has bought twelve things opens the family store. Only the list of receipts knows how many there are. */
+async function openReceipts(game: Game, size: OpenOptions['size'] & string): Promise<void> {
+  await game.open(openAs({ size }));
+  await game.do((g) => g.stores.device.getState().change({ calmMotion: true }));
+  await everywhere(game, ['familyStore'], async () => {
+    await game.do((g) => {
+      const { net } = g.services;
+      const real = net.call.bind(net) as (...all: unknown[]) => Promise<unknown>;
+      const orders = Array.from({ length: 12 }, (_, i) => ({
+        id: `o${i}`,
+        offerId: g.stores.game.getState().content.offers[i % 4]!.id,
+        forPlayerId: 'p1',
+        provider: 'apple',
+        status: 'granted',
+        createdAt: g.now() - i * 864e5,
+      }));
+      net.call = ((route: string, ...rest: unknown[]) =>
+        route === 'GET /v1/shop/orders' ? Promise.resolve(orders) : real(route, ...rest)) as never;
+      g.nav.reset('globe');
+      g.nav.push('familyStore');
+    });
+    await expect(game.page.getByTestId('store-order')).toHaveCount(3);
+    await game.settled();
+  });
+}
+
 test('a card deep inside of a page gets longer after a touch, and the page around it hears of it', async ({ game }) => {
   test.setTimeout(240_000);
   const seen: Thing[][] = [];
   for (const silent of [false, true]) {
     if (silent) await loseSizes(game);
-    await game.open(openAs({ size: 'tablet' }));
-    await game.do((g) => g.stores.device.getState().change({ calmMotion: true }));
-    await everywhere(game, ['familyStore'], async () => {
-      await game.do((g) => {
-        const { net } = g.services;
-        const real = net.call.bind(net) as (...all: unknown[]) => Promise<unknown>;
-        const orders = Array.from({ length: 12 }, (_, i) => ({
-          id: `o${i}`,
-          offerId: g.stores.game.getState().content.offers[i % 4]!.id,
-          forPlayerId: 'p1',
-          provider: 'apple',
-          status: 'granted',
-          createdAt: g.now() - i * 864e5,
-        }));
-        net.call = ((route: string, ...rest: unknown[]) =>
-          route === 'GET /v1/shop/orders' ? Promise.resolve(orders) : real(route, ...rest)) as never;
-        g.nav.reset('globe');
-        g.nav.push('familyStore');
-      });
-      await expect(game.page.getByTestId('store-order')).toHaveCount(3);
-      await game.settled();
-      // only the list of receipts draws itself anew: nobody else knows that somebody wants to see all of them
-      await game.control('Show all').tap();
-      await expect(game.page.getByTestId('store-order')).toHaveCount(12);
-      await game.settled(1_600);
-      seen.push(await thingsOn(game));
-      await game.page.screenshot({ path: join(SHOTS, `receipts${silent ? '' : '.told'}.png`) });
-    });
+    await openReceipts(game, 'tablet');
+    await game.control('Show all').tap();
+    await expect(game.page.getByTestId('store-order')).toHaveCount(12);
+    await game.settled(1_600);
+    seen.push(await thingsOn(game));
+    await game.page.screenshot({ path: join(SHOTS, `receipts${silent ? '' : '.told'}.png`) });
+  }
+  expect(unlike(seen[0]!, seen[1]!), 'the last line runs out softly above the button').toEqual([]);
+});
+
+test('an old size that comes late takes nothing back', async ({ game }) => {
+  test.setTimeout(240_000);
+  const seen: Thing[][] = [];
+  for (const late of [false, true]) {
+    if (late) await tellOldSizes(game);
+    // the receipts come a moment after the page, which was short until then
+    await openReceipts(game, 'phone');
+    seen.push(await thingsOn(game));
   }
   expect(unlike(seen[0]!, seen[1]!)).toEqual([]);
 });

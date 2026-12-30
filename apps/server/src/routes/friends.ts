@@ -85,6 +85,7 @@ export const friendRoutes: Area = ({ router, services }) => {
 
   exporter.exporters
     .set('friends', (db, playerId) => friends.stored(db, playerId))
+    .set('endedFriends', (db, playerId) => friends.storedEnded(db, playerId))
     .set('gifts', (db, playerId) => gifts.stored(db, playerId))
     .set('questions', (db, playerId) => approvals.stored(db, playerId))
     .set('lastQuestionMail', (db, playerId) => approvals.lastMail(db, playerId));

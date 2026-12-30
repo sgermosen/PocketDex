@@ -57,9 +57,10 @@ describe('rubbish', () => {
       const actions: Array<[method: 'GET' | 'POST', path: (id: string) => string, body?: object]> = [
         ['GET', (id) => `players/${id}`],
         ['POST', (id) => `players/${id}/grant`, { grants: [good()], reason: REASON }],
-        ['POST', (id) => `players/${id}/suspend`, { suspended: true, reason: REASON }],
+        ['POST', (id) => `players/${id}/suspend`, { suspended: true, reason: REASON, why: 'robot' }],
+        ['POST', (id) => `players/${id}/suspend-family`, { suspended: true, reason: REASON, why: 'robot' }],
         ['POST', (id) => `grants/${id}`, { approve: true }],
-        ['POST', (id) => `risk/${id}`, { decision: 'suspend', note: REASON }],
+        ['POST', (id) => `risk/${id}`, { decision: 'suspend', note: REASON, why: 'app' }],
         ['POST', (id) => `orders/${id}/refund`, { reason: REASON }],
       ];
       const ids = [
@@ -157,8 +158,9 @@ describe('rubbish', () => {
       for (const [typed, says] of wrong)
         for (const [path, body] of [
           [`players/${parent.id}/grant`, { grants: [good()], reason: typed }],
-          [`players/${parent.id}/suspend`, { suspended: true, reason: typed }],
-          [`risk/${parent.id}`, { decision: 'suspend', note: typed }],
+          [`players/${parent.id}/suspend`, { suspended: true, reason: typed, why: 'robot' }],
+          [`players/${parent.id}/suspend-family`, { suspended: true, reason: typed, why: 'robot' }],
+          [`risk/${parent.id}`, { decision: 'suspend', note: typed, why: 'app' }],
           [`orders/${orderId}/refund`, { reason: typed }],
         ] as const) {
           const answer = await send('POST', path, body);
@@ -182,7 +184,17 @@ describe('rubbish', () => {
           `players/${parent.id}/suspend`,
           { suspended: v, reason: REASON },
         ]),
-        [`players/${parent.id}/suspend`, { suspended: true, reason: REASON, family: true }],
+        // the family must be told something, or a person has to say why not
+        ...[undefined, null, '', 'spam', 'Danger', 1, ['robot']].flatMap(
+          (v): Array<[string, object]> => [
+            [`players/${parent.id}/suspend`, { suspended: true, reason: REASON, why: v }],
+            [`players/${parent.id}/suspend-family`, { suspended: true, reason: REASON, why: v }],
+            [`risk/${parent.id}`, { decision: 'suspend', note: REASON, why: v }],
+          ],
+        ),
+        [`players/${parent.id}/suspend`, { suspended: false, reason: REASON, why: 'robot' }],
+        [`players/${parent.id}/suspend`, { suspended: true, reason: REASON, why: 'robot', family: true }],
+        [`risk/${parent.id}`, { decision: 'clear', note: REASON, why: 'robot' }],
         ...[undefined, null, 'delete', 'CLEAR', ['clear']].map((v): [string, object] => [
           `risk/${parent.id}`,
           { decision: v, note: REASON },

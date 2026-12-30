@@ -1,8 +1,19 @@
 /** What the server does for every admin route, on the data in memory. The types come from the contract. */
 import { randomBytes, randomInt } from 'node:crypto';
 import { content, rawContent, validateContent } from '@game/content';
-import type { AdminRouteId, Grant, LiveConfig, Page, RouteBody, RouteParams, RouteQuery, RouteReply } from '@game/core';
-import { ADMIN_ROLES, HOUR, MINUTE, needsSecondPerson, PASSWORD_LENGTH } from '@game/core';
+import type {
+  AdminRouteId,
+  Grant,
+  LiveConfig,
+  Page,
+  PauseReason,
+  PauseRequest,
+  RouteBody,
+  RouteParams,
+  RouteQuery,
+  RouteReply,
+} from '@game/core';
+import { ADMIN_ROLES, HOUR, MINUTE, needsSecondPerson, PASSWORD_LENGTH, PAUSE_REASONS } from '@game/core';
 import { DEMO_CODE } from '../../src/pages/sign-in/demo-accounts.ts';
 import { Refusal } from './guard.ts';
 import type { FakeStaff, Store } from './store.ts';
@@ -55,6 +66,26 @@ function give(store: Store, playerId: string, grants: Grant[], reason: string): 
     store.live,
   );
   if (problem) throw new Refusal(400, 'invalid', problem);
+}
+
+/** One letter for each grown-up, none when nothing changes, and none about a danger. */
+function changePause(
+  store: Store,
+  players: FakePlayer[],
+  request: PauseRequest,
+  family = false,
+): { letters: number; why?: PauseReason } {
+  if (request.suspended && !PAUSE_REASONS.includes(request.why))
+    throw new Refusal(400, 'invalid', 'why: choose one of the reasons');
+  const those = players.filter((p) => p.suspended !== request.suspended);
+  const why = request.suspended ? request.why : those.find((p) => p.pause?.why)?.pause?.why;
+  for (const p of those) {
+    p.suspended = request.suspended;
+    delete p.pause;
+    if (request.suspended) p.pause = { at: store.now(), why: request.why, ...(family ? { family } : {}) };
+  }
+  const readers = store.players.filter((p) => p.role === 'adult' && p.familyId === those[0]?.familyId);
+  return { letters: why && why !== 'danger' ? readers.length : 0, ...(why ? { why } : {}) };
 }
 
 const publicStaff = (s: FakeStaff) => ({
@@ -210,8 +241,14 @@ export const handlers: Handlers = {
   },
   'GET /admin/api/players/:id': ({ store, params }) => {
     const p = playerOf(store, params.id);
+    const family = store.players.filter((q) => q.familyId === p.familyId);
     return {
       ...rowOf(p),
+      household: {
+        players: family.length,
+        playing: family.filter((q) => !q.suspended).length,
+        paused: family.some((q) => q.pause?.family),
+      },
       state: p.state,
       friends: p.friends,
       orders: store.orders.filter((o) => o.forPlayerId === params.id),
@@ -240,9 +277,24 @@ export const handlers: Handlers = {
   },
   'POST /admin/api/players/:id/suspend': ({ store, staff, params, body }) => {
     const reason = reasonOf(body.reason);
-    playerOf(store, params.id).suspended = body.suspended;
-    log(store, staff.email, body.suspended ? 'player.suspend' : 'player.resume', params.id, { reason });
-    return { ok: true };
+    const { letters, why } = changePause(store, [playerOf(store, params.id)], body);
+    log(store, staff.email, body.suspended ? 'player.suspend' : 'player.resume', params.id, { reason, why, letters });
+    return { ok: true, letters };
+  },
+  'POST /admin/api/players/:id/suspend-family': ({ store, staff, params, body }) => {
+    const reason = reasonOf(body.reason);
+    const { familyId } = playerOf(store, params.id);
+    const those = store.players.filter(
+      (p) => p.familyId === familyId && (body.suspended ? !p.suspended : p.pause?.family),
+    );
+    const { letters, why } = changePause(store, those, body, true);
+    for (const p of those)
+      log(store, staff.email, body.suspended ? 'family.suspend' : 'family.resume', p.state.id, {
+        reason,
+        why,
+        letters,
+      });
+    return { ok: true, letters };
   },
   'GET /admin/api/grants': ({ store }) => store.pending,
   'POST /admin/api/grants/:id': ({ store, staff, params, body }) => {
@@ -263,16 +315,24 @@ export const handlers: Handlers = {
   },
   'GET /admin/api/risk': ({ store }) =>
     store.players
-      .filter((p) => p.risk >= RISK_FROM && !p.cleared && !p.suspended)
-      .sort((a, b) => b.risk - a.risk)
+      .filter((p) => p.suspended || (p.risk >= RISK_FROM && !p.cleared))
+      .sort(
+        (a, b) =>
+          Number(a.suspended) - Number(b.suspended) ||
+          (a.suspended ? (a.pause?.at ?? 0) - (b.pause?.at ?? 0) : b.risk - a.risk),
+      )
       .map((p) => ({ ...rowOf(p), signals: p.signals })),
   'POST /admin/api/risk/:id': ({ store, staff, params, body }) => {
     const note = reasonOf(body.note);
     const player = playerOf(store, params.id);
-    if (body.decision === 'suspend') player.suspended = true;
-    else Object.assign(player, { cleared: true, risk: 0 });
-    log(store, staff.email, `risk.${body.decision}`, params.id, { note });
-    return { ok: true };
+    if (body.decision === 'clear') {
+      Object.assign(player, { cleared: true, risk: 0 });
+      log(store, staff.email, 'risk.clear', params.id, { note });
+      return { ok: true, letters: 0 };
+    }
+    const { letters, why } = changePause(store, [player], { suspended: true, reason: note, why: body.why });
+    log(store, staff.email, 'risk.suspend', params.id, { note, why, letters });
+    return { ok: true, letters };
   },
   'GET /admin/api/orders': ({ store, query }) =>
     page(

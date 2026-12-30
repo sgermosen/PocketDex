@@ -117,18 +117,24 @@ export class CommandQueue {
    * else in the true time. Returns whether anything was changed.
    */
   noLaterThan(now: number, { ms: aheadBy, isSure }: Ahead = { ms: 0, isSure: false }): boolean {
+    // a time that has not come yet is no time to hold on to
+    const floor = this.after <= now ? this.after : 0;
     let next = now;
     let ahead = 0;
+    let earliest = this.entries.reduce((time, entry) => time + timeOf(entry), floor);
     let changed = false;
     for (let i = this.entries.length - 1; i >= 0; i--) {
       const entry = this.entries[i]!;
+      const start = earliest;
+      earliest -= timeOf(entry);
       // here is a pause that is longer than the clock was wrong, or everything before it was made with the right time
       if (entry.at <= next) ahead = 0;
       else {
         const isFirst = !ahead;
-        ahead = Math.max(ahead, aheadBy, entry.at - next);
+        // it was wrong by less when this was played, if everything before it does not fit in otherwise
+        ahead = Math.max(ahead, isFirst ? Math.min(aheadBy, entry.at - start) : aheadBy, entry.at - next);
         const days = Math.ceil(ahead / DAY) * DAY;
-        if (isFirst && !isSure && ahead > WRONG_DAY && this.hasRoom(i, days)) ahead = days;
+        if (isFirst && !isSure && ahead > WRONG_DAY && this.hasRoom(i, days, floor)) ahead = days;
       }
       if (ahead) {
         changed = true;
@@ -137,24 +143,23 @@ export class CommandQueue {
       }
       next = entry.at;
     }
-    if (ahead) this.notTooEarly();
+    if (ahead) this.notTooEarly(floor);
     return changed;
   }
 
   /** Can the walk that ends here have been so much earlier? Not when it would have begun before something that came before it. */
-  private hasRoom(last: number, ahead: number): boolean {
+  private hasRoom(last: number, ahead: number, floor: number): boolean {
     for (let i = last; i > 0; i--) if (this.entries[i - 1]!.at <= this.entries[i]!.at - ahead) return true;
-    return this.entries[0]!.at - ahead >= this.after;
+    return this.entries[0]!.at - ahead >= floor;
   }
 
   /**
    * Somebody has put the clock forward more than once. What was played before the last time was moved too far then, by days before the
    * walk began. The pause in which the clock was turned is the longest one there, so that one was not so long.
    */
-  private notTooEarly(): void {
+  private notTooEarly(floor: number): void {
     const { entries } = this;
-    if (entries.at(-1)!.at < this.after) return;
-    for (let missing = this.after - entries[0]!.at; missing > 0; missing = this.after - entries[0]!.at) {
+    for (let missing = floor - entries[0]!.at; missing > 0; missing = floor - entries[0]!.at) {
       let pause = 0;
       let longest = 0;
       for (let i = 1; i < entries.length; i++) {

@@ -32,7 +32,14 @@ describe('roles', () => {
         ...player,
         body: { grants: [{ type: 'buttons', amount: 5 }], reason: 'Lost a reward' },
       },
-      'POST /admin/api/players/:id/suspend': { ...player, body: { suspended: true, reason: 'Three in turns' } },
+      'POST /admin/api/players/:id/suspend': {
+        ...player,
+        body: { suspended: true, reason: 'Three in turns', why: 'robot' },
+      },
+      'POST /admin/api/players/:id/suspend-family': {
+        ...player,
+        body: { suspended: false, reason: 'It was a mistake' },
+      },
       'POST /admin/api/grants/:id': { params: { id: theirGrant.id }, body: { approve: true } },
       'POST /admin/api/risk/:id': { ...player, body: { decision: 'clear', note: 'Shared phone' } },
       'POST /admin/api/orders/:id/refund': { params: { id: paid.id }, body: { reason: 'Bought twice' } },
@@ -336,7 +343,8 @@ describe('data', () => {
         ...p.signals,
         ...p.ledger,
         ...Object.values(p.state.creatures).map((c) => ({ at: c.metAt })),
-        ...p.friends.map((f) => ({ at: f.since })),
+        ...p.friends.flatMap((f) => [{ at: f.since }, ...(f.ended ? [f.ended] : [])]),
+        ...(p.pause ? [p.pause] : []),
       ];
       for (const { at } of times) {
         expect(at).toBeGreaterThanOrEqual(p.createdAt);
@@ -344,7 +352,7 @@ describe('data', () => {
       }
     }
     const friendships = store.players.flatMap((p) => p.friends.map((f) => f.status));
-    expect(new Set(friendships)).toEqual(new Set(['friend', 'waiting']));
+    expect(new Set(friendships)).toEqual(new Set(['friend', 'waiting', 'ended']));
     for (const order of store.orders) {
       const { createdAt } = store.players.find((p) => p.state.id === order.forPlayerId)!;
       expect(order.createdAt).toBeGreaterThanOrEqual(createdAt);

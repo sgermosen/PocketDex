@@ -43,6 +43,7 @@ import type {
   OrderInfo,
   PairCode,
   PairRequest,
+  PauseReason,
   PlayerResponse,
   RegisterRequest,
   RiskSignal,
@@ -88,6 +89,10 @@ export interface StaffMember {
   disabled: boolean;
   createdAt: number;
 }
+/** `reason`: words for our log, which the family can read in its export. */
+export type PauseRequest = { suspended: true; reason: string; why: PauseReason } | { suspended: false; reason: string };
+/** How many letters are on their way to grown-ups of the family. */
+export type PauseReply = Ok & { letters: number };
 export interface RiskRow extends AdminPlayerRow {
   signals: RiskSignal[];
 }
@@ -200,11 +205,18 @@ export interface ApiRoutes {
   'GET /admin/api/players': { query: { query?: string; cursor?: string }; reply: Page<AdminPlayerRow> };
   'GET /admin/api/players/:id': { reply: AdminPlayerDetail };
   'POST /admin/api/players/:id/grant': { body: AdminGrantRequest; reply: { status: 'granted' | 'pending' } };
-  'POST /admin/api/players/:id/suspend': { body: { suspended: boolean; reason: string }; reply: Ok };
+  /** One player, never the family. `reason` is for our log and never for the letter, `why` chooses the letter. */
+  'POST /admin/api/players/:id/suspend': { body: PauseRequest; reply: PauseReply };
+  /** Everybody in the family of this player. Whoever was paused alone before stays paused when the family plays again. */
+  'POST /admin/api/players/:id/suspend-family': { body: PauseRequest; reply: PauseReply };
   'GET /admin/api/grants': { reply: PendingGrant[] };
   'POST /admin/api/grants/:id': { body: { approve: boolean }; reply: Ok };
+  /** Whoever a person should look at, most points first, and behind them everybody who is paused, the longest pause first. */
   'GET /admin/api/risk': { reply: RiskRow[] };
-  'POST /admin/api/risk/:id': { body: { decision: 'clear' | 'suspend'; note: string }; reply: Ok };
+  'POST /admin/api/risk/:id': {
+    body: { decision: 'suspend'; note: string; why: PauseReason } | { decision: 'clear'; note: string };
+    reply: PauseReply;
+  };
   'GET /admin/api/orders': { query: { status?: string; cursor?: string }; reply: Page<AdminOrder> };
   'POST /admin/api/orders/:id/refund': { body: { reason: string }; reply: AdminOrder };
   'GET /admin/api/live': { reply: LiveConfig };
@@ -305,6 +317,7 @@ export const ADMIN_ACCESS: Record<Exclude<AdminRouteId, 'POST /admin/api/login'>
   'GET /admin/api/players/:id': 'support',
   'POST /admin/api/players/:id/grant': 'support',
   'POST /admin/api/players/:id/suspend': 'support',
+  'POST /admin/api/players/:id/suspend-family': 'support',
   'GET /admin/api/grants': 'support',
   'POST /admin/api/grants/:id': 'support',
   'GET /admin/api/risk': 'support',

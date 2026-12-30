@@ -1,5 +1,6 @@
 /** The codes of ledger and risk signals in words. Codes that are not known here stay readable as they are. */
 import { content, rawContent } from '@game/content';
+import { dayOf } from './format.ts';
 import { cosmeticName, itemName, offerName, speciesName, title } from './names.ts';
 
 /** 'store-refunds' -> 'Store refunds' */
@@ -115,6 +116,8 @@ const RULES: Record<string, string> = {
   malformed: 'Commands that our app cannot write',
   receipt: 'Receipt of somebody else',
   save: 'More in the save than anybody can have',
+  awake: 'Played for almost a whole day and night',
+  phones: 'Many families on one phone',
 };
 export const ruleName = (rule: string): string => RULES[rule] ?? spaced(rule);
 
@@ -126,6 +129,8 @@ export function signalText({ rule, detail }: { rule: string; detail: string }): 
       return `Command "${detail}"`;
     case 'daily':
       return `Too many ${detail}`;
+    case 'awake':
+      return dayOf(detail);
     default:
       return title(detail);
   }
