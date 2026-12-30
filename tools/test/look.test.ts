@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { alone } from '../alone.mjs';
-import { asText, onePhone, PHONES, readLog, wish, wishesIn } from '../look.mjs';
+import { asText, nobodyCame, onePhone, PHONES, readLog, wish, wishesIn } from '../look.mjs';
 import { dumped, fate, heard, troubles, whiteClock } from '../parade.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -17,6 +17,16 @@ describe('a look at a screen on a machine of GitHub', () => {
     const whole = { name: 'saga-mb2', files: 'saga', titles: '' };
     const message = ['Work in progress: T-040', wish(wanted), 'Look at all 368 Brumigos', wish(whole), 'Signed: me'];
     expect(wishesIn(message.join('\n\n'))).toEqual([wanted, whole]);
+  });
+
+  it('knows a machine that never came from one that somebody has stopped', () => {
+    const busy = [
+      'The job was not acquired by Runner of type hosted even after multiple attempts',
+      'Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.',
+    ];
+    expect(nobodyCame(busy.map((message) => ({ message })))).toBe(true);
+    expect(nobodyCame([{ message: 'The job has exceeded the maximum execution time of 1h0m0s' }])).toBe(false);
+    expect(nobodyCame([])).toBe(false);
   });
 
   it('takes nothing that could be a command or a path', () => {

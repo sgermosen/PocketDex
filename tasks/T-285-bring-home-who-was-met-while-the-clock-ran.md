@@ -56,6 +56,7 @@ Built on 30 December, waiting for the second pair of eyes. A fourth way won, wit
 **What works.** Fifteen of fifteen friends come home from ten minutes to a week ahead, and so do fifteen more from the true evening two hours later, with the same buttons and thread on the phone and on the server.
 - A command that the phone moves back brings `shownAt` along, what its clock had shown. `at` is the true time. In the rules `g.seen` is the first and `g.now` the second (`packages/core/src/engine.ts`): who stood there asks `g.seen`, everything that is counted or given once a day asks `g.now`. `guard.ts` was not touched
 - `aheadBy()` of the clock says by how much it was wrong, `noLaterThan` moves by exactly that much and keeps the rhythm of the walk
+- When somebody turns the clock forward several times, the last error is too large for the first friends. The queue remembers the last time that the server knows of (`after`), and shortens the longest pauses until nothing lies before it (`notTooEarly`)
 - An outing remembers `aheadBy`, so that a walk that ended because the clock jumped ends on the server as well
 - The numbers of those who come along only go forward (`newHundred` in `rules/walking.ts`): a day that was used early is used up
 - Whoever cannot come home is named in a note (`wentBack` in the game store, `e2e/went-back.spec.ts`)
@@ -66,5 +67,5 @@ Built on 30 December, waiting for the second pair of eyes. A fourth way won, wit
 
 **What to attack first.**
 1. A command with an invented `shownAt` through the real server: is there anything in `packages/core/src/rules` that asks `g.seen` and gives something that a day has once? `grep -rn "g.seen" packages/core/src`
-2. The clock goes ahead, back by hand and ahead again, twice, before the network comes; with a second phone of the same family playing meanwhile
+2. A clock that is turned forward several times with real pauses of hours between, longer than a wrong hour: `notTooEarly` takes the longest pause for the jump
 3. Somebody stands next to the player at the moment of the correction, and the network is lost right after it: the phone may show the visitor for longer than the server knows it

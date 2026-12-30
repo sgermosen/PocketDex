@@ -9,8 +9,8 @@ status: taken
 since: 2026-12-30 11:48
 by: 2026-12-30-a
 needs: []
-files: [apps/mobile/modules/motion/ (new), apps/mobile/src/services/phone/motion.ts (new), apps/mobile/src/services/phone/steps.ts, apps/mobile/src/services/phone/compass.ts, apps/mobile/test/steps.test.ts, apps/mobile/test/compass.test.ts, apps/mobile/test/motion.test.ts (new), docs/ARCHITECTURE.md, docs/COMPLIANCE.md, tasks/T-119-settle-what-only-the-owner-can-settle.md]
-verify: npm run typecheck -- mobile && npx vitest run --project mobile steps compass motion && node apps/mobile/scripts/check-privacy.mjs
+files: [apps/mobile/modules/motion/ (new), apps/mobile/src/services/phone/motion.ts (new), apps/mobile/src/services/phone/steps.ts, apps/mobile/src/services/phone/compass.ts, apps/mobile/test/steps.test.ts, apps/mobile/test/compass.test.ts, apps/mobile/test/motion.test.ts (new), apps/mobile/src/services/shared/step-meter.ts, apps/mobile/test/sensors.test.ts, apps/mobile/src/state/world/guides.ts, packages/globe/src/walk/steps.ts, packages/globe/test/steps.test.ts, docs/ARCHITECTURE.md, docs/COMPLIANCE.md, tasks/T-119-settle-what-only-the-owner-can-settle.md]
+verify: npm run typecheck -- mobile && npx vitest run --project mobile steps compass motion sensors && npx vitest run --project globe steps && node apps/mobile/scripts/check-privacy.mjs
 parts: []
 ---
 
@@ -54,12 +54,12 @@ A of T-119 (`HIGH_SAMPLING_RATE_SENSORS`) disappears, because nobody needs it.
 - [ ] A native build is green, and the finger walks with it: the metres on the globe are what was walked
 
 ## Where it stands
-**Built on 30 December 2026, 12:00 UTC. What is missing is the native build and the finger.** Next step: a commit message with `[native]`, then `npm run look -- finger`.
+**Built on 30 December 2026, 12:00 UTC, looked at and repaired at 12:20. What is missing is the native build and the finger.** A build that was sent before 12:20 has the older Kotlin and loses metres when it is busy. Next step: a commit message with `[native]`, then `npm run look -- finger`.
 
 **(12:09 UTC, the lead)** The native build is on its way. `pushes()` in `tools/finger/phone.ts` looks for `package=game.` and `package=expo.` as well now, so the log of the finger will say how often we listen. The finger follows as soon as the build is there.
 
 **What is there**
-- `apps/mobile/modules/motion`: `MotionModule.kt`, 170 lines, no permission. Its thread begins with the first wish and ends with the module. Every change of a sensor happens on that thread; only the thread itself and the end are behind a lock, so nothing is said to a JavaScript that is being taken apart. Events `pushes` and `turned` carry
+- `apps/mobile/modules/motion`: `MotionModule.kt`, 185 lines, no permission. Its thread begins with the first wish and ends with the module. Every change of a sensor happens on that thread; only the thread itself and the end are behind a lock, so nothing is said to a JavaScript that is being taken apart. Events `pushes` and `turned` carry
   `{ values: number[] }`, or `{ values: null }` when Android did not switch the sensor on
 - `turned` begins with the time of the sensor and then has the three angles of `DeviceMotionModule.kt`. Some phones tell more often than they were asked: whatever comes less than 38 ms after the last one is left out, by the clock of the sensor
 - `services/phone/motion.ts` is the only file that touches the accelerometer, the magnetic field and `DeviceMotion`. `steps.ts` keeps `Pedometer` for phones with a step counter
@@ -72,8 +72,26 @@ A of T-119 (`HIGH_SAMPLING_RATE_SENSORS`) disappears, because nobody needs it.
 - `expo-modules-autolinking resolve` names the module for Android and not for Apple. `check-privacy.mjs` is green
 - The browser app still starts: two tests of `e2e/shell.spec.ts` green on GitHub at 12:05 UTC. It never loads these files
 
+**Looked at by 2026-12-30-a (12:20 UTC, somebody who did not build it).** Read as the compiler and as Android would, compiled and played again with the stand-ins, five things repaired. What is TypeScript has a test that was seen red without the repair; the Kotlin was played with the stand-ins, 24 situations and 200 ends in the middle of a word:
+- **The steps arrived, but the globe threw their metres away.** `StepWalker` judged each second by itself. When the phone draws for three seconds, the steps of these seconds come in the next one, and that looked like 20 km/h: of 200 steps of 400 ms, 60 % became metres with a pause of 3 seconds in every 10, and 31 % with 6 seconds.
+  It now keeps the seconds that no metre has used, at most 20, and never claims more time than has passed (the server adds it up). It also knows since when it counts, so the steps of the first second are not lost. Every phone gains from this, also one whose own step counter speaks only every few seconds
+- A sensor whose clock stands still made a bundle that grew without an end: at most 100 pushes now. A clock that jumps back silenced the compass and the step meter until the old time came round again: a new beginning now
+- Android's `getOrientation` takes the arc sine of a rounded number: a phone that stands exactly upright can answer *not a number*, and `HeadingFilter` would never have forgotten it. `compass.ts` leaves it out (with the library as well)
+- Expo tells an event to everybody who listened when it began. Whoever stopped in the moment of a refusal would have left the accelerometer of the library on
+- An app that only went away and came back began our thread although nobody had wished for anything
+
+**What arrives now**, computed with the real step meter, guide and walker: walks of 200 steps whose length varies by 6 %, a second bump in every step and a sensor that hisses. Steps: 40 walks for each number. Metres: one walk each, in bundles of 480 ms. `motion.test.ts` plays 400 ms with 3 seconds through all files from the module to the globe:
+
+| A step of | 350 ms | 400 ms | 450 ms | 500 ms | 600 to 1,000 ms |
+|---|---|---|---|---|---|
+| steps, every 200 ms (before): mean, worst walk | 70, 68 % | 80, 62 % | 91, 88 % | 98, 96 % | 98 to 100, 98 % |
+| steps, every 40 ms (now): mean, worst walk | 99, 99 % | 100, 100 % | 100 % | 100 % | 100 % |
+| metres, busy for 3 of every 10 seconds: before, now | 60, 99 % | 60, 99 % | 60, 100 % | 60, 100 % | 78 to 100, 100 % |
+| metres, busy for 6 of every 10 seconds: before, now | 30, 99 % | 31, 100 % | 30, 100 % | 31, 100 % | 29 to 36, 100 % |
+
 **What the next one should look at first**
 1. `tools/native-privacy.mjs` in the native build: no new permission (second box above, its other half)
-2. In the log of the finger, the last pushes: `ts` 0.04 apart instead of 0.2. The line with `samplingPeriod` will be missing: Android writes the class that listens there (`package=game.motion.MotionModule`, for the library `package=expo.modules.sensors.SensorSubscription` or alike) and not the name of the app, and `pushes()` in
-   `tools/finger/phone.ts` (T-265) looks for the name of the app. With `|| line.includes('game.motion')` it would say 40000us. Read in `SystemSensorManager` of Android 15
-3. The metres of the walk on the globe, and the picture of the globe while the phone is turned
+2. In the log of the finger, the last pushes: `ts` 0.04 apart instead of 0.2. In *Previous Registrations*, the line with `samplingPeriod=40000us batchingPeriod=500000us` is ours. Look for these numbers and not for a name: Android writes down the class that listens, and the finished app has short names for its classes (R8), so
+   `package=game.motion.MotionModule` may read like `package=a1.b`, and `pushes()` in `tools/finger/phone.ts` (T-265) may leave it out. If `samplingPeriod=200000us` is there for the accelerometer instead, the library was taken: then `Motion` is missing in the app or Android has refused
+3. The metres of the walk on the globe: at least 95 of 100 of what the legs walked, also on this slow machine, and no *You are hurrying* on the way. Then the picture of the globe while the phone is turned: no jerks, north stays north
+4. The app goes away and comes back in the middle of the walk, and is ended: no crash in a thread called `game.motion`
