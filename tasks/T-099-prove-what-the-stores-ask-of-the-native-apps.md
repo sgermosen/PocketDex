@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 04:11
 by: 2026-12-29-a
 needs: [T-096]
-files: [tools/native-privacy.mjs, tools/test/native-privacy.test.ts, apps/mobile/privacy-rules.json, .github/workflows/native.yml, .github/workflows/release.yml, .github/scripts/android-smoke.sh, .github/scripts/ios-smoke.sh, apps/mobile/README.md (new), docs/legal/RELEASE_CHECKLIST.md, docs/DEPLOYMENT.md, tasks/T-005-test-augmented-reality-on-real-phones.md]
+files: [tools/native-privacy.mjs, tools/native-privacy/* (new), tools/test/native-privacy.test.ts, tools/test/native-privacy-ios.test.ts (new), apps/mobile/privacy-rules.json, apps/mobile/src/Root.tsx, .github/workflows/native.yml, .github/workflows/release.yml, .github/scripts/android-smoke.sh, .github/scripts/ios-smoke.sh, apps/mobile/README.md (new), docs/legal/RELEASE_CHECKLIST.md, docs/DEPLOYMENT.md, tasks/T-005-test-augmented-reality-on-real-phones.md]
 verify: npx vitest run --project tools native-privacy
 parts: []
 ---
@@ -86,15 +86,16 @@ library is off; no cloud backup, no open connections, not debuggable; the app st
 - No secret, no address and no name in a log or in the sheet: this repository is public
 
 ## Done when
-- [ ] The tests refuse a camera that is required, a library with 4 KB pages, a missing Spanish text, a tenth kind of data and a bundle with `__game`
+- [x] The tests refuse a camera that is required, a library with 4 KB pages, a missing Spanish text, a tenth kind of data and a bundle with `__game`
 - [ ] A run with `[native]` is green with all new steps, its number stands in your journal page
-- [ ] `apps/mobile/README.md` has the sheet, and T-005 points to it
+- [x] `apps/mobile/README.md` has the sheet, and T-005 points to it
 - [ ] `npm run check` is green
 
 ## Where it stands
-**30 December, 04:35 UTC.** Steps 1, 2 and 3 work: `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 36 tests. Tried here from end to end on two folders that look like our apps (made
-from the generated projects, with the real `aapt2` and stand-ins for `plutil` and `otool`), and with two real release bundles: ours is accepted, one of the test harness is refused. **Not yet seen on a real app.**
-**Next step:** the workflows: `native.yml` (entitlements before they are emptied, job without the position), the links in both smoke scripts, `release.yml`.
+**30 December, 04:47 UTC.** Steps 1, 2, 3, 7, 8, 9 and 10 are done: `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 36 tests, the page for real phones and the documents. Tried here from end to end on two
+folders that look like our apps (made from the generated projects, with the real `aapt2` and stand-ins for `plutil` and `otool`), and with two real release bundles: ours is accepted, one of the test harness is refused.
+Steps 4 and 5 (links, build without the position) are written and **not yet seen in a run**: the first `[native]` run starts as soon as run 52677084281 is finished, because it would cancel that one.
+**Next step:** read that run (jobs, pictures `4-invitation`), then step 6, `release.yml`. T-173 of the other account changes the same file (only its job `texts`), so only the two build jobs are touched, line by line.
 
 Decisions, with their reason:
 - The tool is split like `tools/simulate.ts`: the command stays where it is, its parts lie in `tools/native-privacy/`. One file would have 450 lines.
@@ -109,3 +110,9 @@ Decisions, with their reason:
 - **The old check of the iPhone could not see most trackers.** It read the names of frameworks, but with Expo nearly every library is built into the program itself and has no framework of its own. Now the names of
   the classes in the machine code are read, too (`ios.forbiddenCode`), and with them the only door to the advertising number (`ASIdentifierManager`), which such libraries look up by name.
 - Two more things that a store refuses and that cost one line each: the SDK with which the iPhone app was built (row "Uploads need Xcode 26" in `docs/DEPLOYMENT.md`), and the lowest iOS.
+- **`apps/mobile/README.md` knows five apps, A to E,** because not one of them can do everything: the one from GitHub has no server, the debug build says nothing about warmth, the one with test controls pretends the steps. Each group of the sheet names
+  its app. A cell says `–` as long as nobody has tried it, so today the whole sheet does, and so do the five ways themselves.
+- Lines have names (`R3`), so that a task can say "R3 on the cheap phone". What T-005, T-023, T-025, T-029, T-040, T-041, T-043, T-048, T-051, T-066, T-069, T-096 and T-097 had left for a real phone stands there now, and T-005 is short.
+- The menu for programmers of a debug build has *Gallery* now, beside *Real room* (`src/Root.tsx`): the page *Typing*, which T-005 wants to see on three phones, could not be reached on a phone at all.
+- Gradle does not know that `EXPO_PUBLIC_…` belongs to its inputs (read in `BundleHermesCTask.kt`): a build after a change of such a variable packs the old program. Written on the page. GitHub always builds in an empty folder.
+- The words for the way without a cable stand in `docs/DEPLOYMENT.md` 1.3, where the owner begins, and only a link to them in the README.

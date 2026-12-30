@@ -132,7 +132,7 @@ test('nothing leaves the phone before a real yes', async ({ game }) => {
 
   // the text of the lawyers is one touch away
   await game.tap('Read the whole privacy notice');
-  await isSeen(game, 'Privacy notice for grown-ups');
+  await expect(at(game, 'text-privacy-notice')).toBeVisible();
   await game.do((g) => g.nav.back());
 
   // no is as good an answer as yes, and it leads somewhere

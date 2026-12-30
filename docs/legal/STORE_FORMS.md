@@ -63,9 +63,9 @@ Ready answers for the privacy forms of Apple and Google, and for the small forms
 
 | Step | How |
 |---|---|
-| Our own manifest | `ios.privacyManifests` in `apps/mobile/app.config.ts`: tracking `false`, the same data as above. **Change both together** |
-| Check it | Xcode → *Product → Archive* → Control-click → [*Generate Privacy Report*](https://developer.apple.com/documentation/bundleresources/describing-data-use-in-privacy-manifests) |
-| **Three lines that we did not write** | The AR library declares *Device ID*, *Product Interaction* and *Other Diagnostic Data* for analytics. They stay in the report even when its ping is off. The form still says what the app really does. Keep the network recording of checklist 1.3 as proof |
+| Our own manifest | `ios.privacyManifests` in `apps/mobile/app.config.ts`: tracking `false`, the same data as above. The list stands once more in `apps/mobile/privacy-rules.json`, each kind with its reason. **Change all three together** |
+| Check it | Every build compares the finished app with that list (`tools/native-privacy.mjs`). By hand: Xcode → *Product → Archive* → Control-click → [*Generate Privacy Report*](https://developer.apple.com/documentation/bundleresources/describing-data-use-in-privacy-manifests) |
+| **Three lines that we did not write** | The AR library declares *Device ID*, *Product Interaction* and *Other Diagnostic Data* for analytics. They stay in the report even when its ping is off, and every build lets exactly these three pass. The form still says what the app really does. Keep the network recording of checklist 1.3 as proof |
 
 ## 3. Google: Data safety
 
