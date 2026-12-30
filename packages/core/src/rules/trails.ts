@@ -64,8 +64,8 @@ export function putBack(g: Engine, e: Encounter, meters: number, leastMist = 0):
 }
 
 /**
- * A finished family quest shows the way to a legend once the guardian of its globe is free: first the one of this
- * globe, then one that is still missing in the album.
+ * A finished family quest shows the way to a legend once the guardian of its globe is free: first to one that is still
+ * missing in the album, if possible the one of this globe.
  */
 export function legendTrail(g: Engine): void {
   const { s, c } = g;

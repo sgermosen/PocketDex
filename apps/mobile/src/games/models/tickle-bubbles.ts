@@ -5,7 +5,7 @@ import type { Model, Timed } from './model.ts';
 
 export interface Bubble {
   id: number;
-  /** Seconds on the clock of the game. */
+  /** Seconds on the clock of the game. The first one is a little older than the game. */
   born: number;
   /** Seconds until it is gone by itself. */
   life: number;
@@ -59,6 +59,10 @@ export const tickleBubbles: Model<Bubbles, BubbleInput> = {
     // in fixed places only so many can be popped as can come
     const rounds = Math.floor((seconds - 1) / (life + BUBBLES.pause));
     const most = Math.floor((rounds * BUBBLES.places * (BUBBLES.sneezy - 1)) / BUBBLES.sneezy);
+    // one is there from the beginning: it hovers in the middle and waits for the first finger
+    const first: Bubble = big
+      ? { id: 0, born: 0, life, x: 1, cold: false }
+      : { id: 0, born: -life * BUBBLES.hovers, life, x: 0.5, cold: false };
     return {
       time: 0,
       seconds,
@@ -66,8 +70,8 @@ export const tickleBubbles: Model<Bubbles, BubbleInput> = {
       fixed: big,
       life,
       coming: guests(rng),
-      born: 0,
-      air: [],
+      born: 1,
+      air: [first],
       next: big ? Array.from({ length: BUBBLES.places }, (_, i) => i * 0.45) : [0],
       popped: 0,
       sneezed: 0,

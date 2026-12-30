@@ -36,8 +36,8 @@ export interface TextFieldProps
 }
 
 /**
- * Only for grown-ups. Children never type: names are chosen from lists, codes are pictures. That is why this field
- * looks like a form and not like a toy.
+ * Only for grown-ups. Children choose names from lists and hold codes in front of the camera; where a code can be typed
+ * as well, the question for the grown-up comes first. That is why this field looks like a form and not like a toy.
  */
 export function TextField({ label, hint, problem, icon, ref, ...input }: TextFieldProps) {
   const [focused, setFocused] = useState(false);

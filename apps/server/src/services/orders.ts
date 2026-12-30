@@ -123,6 +123,18 @@ export class Orders {
   }
 
   /**
+   * The payment sheet was closed, so the money of this order is free again. One statement decides: a payment that
+   * arrives at the same moment wins, and a late receipt is still honoured.
+   */
+  async cancel(session: PlayerSession, orderId: string): Promise<void> {
+    const { count } = await this.base.db.query(
+      "UPDATE orders SET status = CASE status WHEN 'created' THEN 'expired' ELSE status END WHERE id = $1 AND family_id = $2",
+      [orderId, session.familyId],
+    );
+    if (!count) throw refuse('notFound');
+  }
+
+  /**
    * The offer, when this player can have it right now. Throws 'offerUnavailable' otherwise. There is no question about
    * festivals here: the content check refuses everything that is sold for money and ends with one.
    */

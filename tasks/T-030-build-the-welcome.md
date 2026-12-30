@@ -90,12 +90,13 @@ question of the phone. Everything for grown-ups comes after the first smile.
 - [ ] `npm run check` is green
 
 ## Where it stands
-**Works:** `nav/first.ts` with its test and in `App.tsx` · `features/welcome/beats.ts` (which beat, one beat back) and `rehearsal.ts` (three feelings, three charms) with their tests · all words in both languages (`onboarding.ts`) ·
-`LookPicker` in the UI kit (`ui/game/look.ts` = what can be chosen and what the dice do, `ui/icons/look.ts` = the six small pictures).
+**Works:** the whole welcome can be played, from the dark attic to the door, with and without the 3D picture: `features/welcome/` is registered in `features/index.ts`.
+Beat 1 `Lantern.tsx`, 2 `WhoPlays.tsx`, 3 `TheKeeper.tsx`, 4 `ShelfStory.tsx`, 5 `FriendsToChoose.tsx`, 6 `FirstMeeting.tsx`, 7 `Door.tsx`. What is decided without a picture has tests (`nav/first.ts`, `beats.ts`,
+`keeper.ts`, `meeting.ts`, `rehearsal.ts`, `ui/game/look.ts`).
 
-**Missing:** the seven beats themselves, the entry in `features/index.ts`, `e2e/welcome.spec.ts`, the pictures.
+**Missing:** `e2e/welcome.spec.ts`, pictures with `stage: true`, a look at big buttons, calm motion, left hand and read-aloud, `npm run check`.
 
-**Next step:** `WelcomeScreen.tsx` and the beats 1 to 5 and 7, one file each, then beat 6.
+**Next step:** the pictures with the 3D engine, then the browser tests.
 
 Decisions:
 - Taken by hand although T-033 is not `done`: its pieces in `src/meet/` were built at the same moment, only beat 6 needs them.
@@ -104,3 +105,13 @@ Decisions:
 - In the first question of beat 6 no feeling stands beside one that looks almost the same (shy and scared, sleepy and gloomy ...): the first answer of a small child should be right.
 - The body starts with the age (4 to 6 small, 18 or older tall) as long as nobody has changed anything: a first picture that already looks like the child.
 - Going back from beat 2 shows Wick awake. Nobody has to wake the light twice.
+- **Rubbing without letting go counts as well** (every 120 points), because the glove shows it. A screen reader needs only one activation.
+- **The unsaved keeper lives in the screen, not in the beat:** going back to the age and forward again loses nothing.
+- Read-aloud goes on with "4 to 6 years", and off again when that was a mistake. For everybody else it is left as it is.
+- **Phones without the 3D picture get painted places** (`Attic.tsx`, `ShelfGlobe.tsx`, `Meadow.tsx`): the welcome is the first thing they see of the game, and an empty sky is no attic. The house and the trees in the small globe of
+  beat 4 are the ones that stand around the first friend in beat 6.
+- Beat 5: a touch lets it jump out of the Mist, larger than its cushion; the name stays known afterwards. Nothing is chosen before the big button.
+- Beat 6 says the sentences of the encounter (`encounter.*`): one place for the same words. When a face does not fit, Wick says what the body does instead of "almost".
+- Beat 6 without the 3D picture uses `Painted`, `usePainted` and `COLOURS` from `src/meet/index.ts`. They began in the encounter and moved to `src/meet/` for this, the encounter takes them from there as well.
+- **A gesture of a screen reader for "back" led from the welcome to the globe, without a player.** Repaired in `nav/create.ts` (T-028 had finished): nothing lies behind the welcome.
+- Beat 7: the three pictures come before the question, also in the evening. Both answers are pictures of the same size (sofa, shoe), because a child decides here.

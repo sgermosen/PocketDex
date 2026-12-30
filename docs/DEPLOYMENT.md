@@ -161,7 +161,7 @@ The credit "© OpenStreetMap contributors" is in the app and must stay there ([l
 | **Vault** = your password manager    | Everything, also what exists nowhere else: the upload key of Android, the private key of the backups, recovery codes | You and **one** person you trust. If you alone have it and something happens to you, the game is lost |
 | `infra/secrets/production/`          | What the server needs. One file per secret                                                                           | Whoever can log in to the machine                                                                     |
 | GitHub environment `stores`          | What the release workflow needs. GitHub never shows it again                                                         | The workflow, after your "yes"                                                                        |
-| `brand.json`, `infra/production.env` | Names and numbers that are not secret                                                                                | Public, or whoever can log in                                                                         |
+| `brand.json`, `infra/production.env`, `infra/operator.env` | Names, addresses and numbers that are not secret. Only `brand.json` is in Git                  | Public, or whoever can log in                                                                         |
 
 Never in Git, mail or chat. One key for one purpose. When a person leaves: remove the account and [change the keys](../infra/README.md#keys) that the person could read.
 
@@ -408,7 +408,8 @@ sh infra/setup.sh production       # run it again and again: it says what is sti
 nano infra/production.env          # DOMAIN, SERVER_IMAGE and the values of section 3
 ```
 
-Copy the files of section 3 into `infra/secrets/production/`: `smtp_url`, `apple_api_private_key`, `google_service_account`, `backup_public_key`. Then:
+Copy the files of section 3 into `infra/secrets/production/`: `smtp_url`, `apple_api_private_key`, `google_service_account`, `backup_public_key`. Copy `infra/operator.env`
+(6.4, step 2) as well: the first letter to a parent says who runs the game, so the server does not start without your name, address, phone and privacy email. Then:
 
 ```bash
 sh infra/setup.sh production       # now it must say: nothing, you can start it
@@ -437,8 +438,9 @@ Privacy notice, terms, "delete your account" and the others come from [`docs/leg
 
 1. A lawyer approves the texts. Then the line `status:` at the top of each file becomes `status: APPROVED`.
 2. `node infra/pages.mjs` creates `infra/operator.env`, the **only** place for your real name and address. Fill it in; Git ignores it.
-   [What each line means](legal/README.md#3-placeholders).
-3. `node infra/pages.mjs` again writes the pages to `infra/site`. No Node on the machine? Do it on your laptop and copy the folder.
+   [What each line means](legal/README.md#3-placeholders). A value with a `#` needs quotes: `OPERATOR_ADDRESS="Calle 5 #12, 68000 Oaxaca"`.
+   Four of the lines also stand in the letters to parents. The server reads them when it starts, so after a change: `sh infra/deploy.sh`. A copy goes into the vault.
+3. `node infra/pages.mjs` again writes the pages to `infra/site`. No Node on the machine? Do steps 2 and 3 on your laptop and copy the folder and `infra/operator.env`.
 4. The app shows the same texts. They are built into it (section 4), so a changed text also needs a new version of the app.
 
 | Page                                       | Address                                                        | Who asks for it          |
@@ -531,7 +533,7 @@ They never stand in this repository.
 
 | What                                                          | Where it goes                                             | List                                                         |
 | ------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------ |
-| Name, address, phone, representatives, companies that help us | `infra/operator.env`, and GitHub `stores`: `OPERATOR_ENV` | [Legal texts, section 3](legal/README.md#3-placeholders)     |
+| Name, address, phone, representatives, companies that help us | `infra/operator.env` on the laptop and on the server, and GitHub `stores`: `OPERATOR_ENV` | [Legal texts, section 3](legal/README.md#3-placeholders) |
 | Contact and demo family for the store testers                 | Only in the two consoles                                  | [Store documents, section 1](store/README.md#1-placeholders) |
 | Domain, mail sender, store numbers                            | `infra/production.env`                                    | [`production.env.example`](../infra/production.env.example)  |
 | Secrets                                                       | `infra/secrets/`, GitHub `stores`, vault                  | Section [3](#3-accounts-and-credentials)                     |

@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import type { IconName } from '../ui/index.ts';
-import { glide, Icon, SHADOW, useTheme, vinyl, Words } from '../ui/index.ts';
+import { glide, Icon, SHADOW, SPACE, useTheme, vinyl, Words } from '../ui/index.ts';
 
 export interface HoldButtonProps {
   label: string;
@@ -66,15 +66,17 @@ export function HoldButton({ label, icon, colour, onHold, onActivate, testID }: 
           </Animated.View>
         </View>
       </GestureDetector>
-      <Words kind="label" color="cream" align="center" style={styles.word} aria-hidden>
-        {label}
-      </Words>
+      <View style={styles.word} aria-hidden>
+        <Words kind="label" align="center">
+          {label}
+        </Words>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  column: { alignItems: 'center', gap: 2 },
+  column: { alignItems: 'center', gap: SPACE.tiny },
   touch: { width: SIZE, height: SIZE + THICK },
   lip: {
     position: 'absolute',
@@ -94,5 +96,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  word: { textShadowColor: 'rgba(20,14,40,0.8)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
+  word: { paddingHorizontal: SPACE.small, borderRadius: 12, backgroundColor: 'rgba(255,253,246,0.9)' },
 });

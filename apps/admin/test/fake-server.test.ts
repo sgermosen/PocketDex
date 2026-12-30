@@ -3,12 +3,13 @@
  * say nothing about the real one.
  */
 import { content } from '@game/content';
-import type { AdminRole, Grant, Page } from '@game/core';
+import type { AdminRole, Grant, Page, RouteBody } from '@game/core';
 import { ADMIN_ACCESS, ADMIN_ROLES, adminMay, DAY, HEADERS, MINUTE } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import type { GuardedRoute } from '../src/api/context.tsx';
 import type { Failure } from '../src/api/failure.ts';
 import { signedHeaders } from '../src/api/sign.ts';
+import { describeDetail } from '../src/lib/audit.ts';
 import { oneTimeCode } from './fake/totp.ts';
 import { applyCommand } from './fake/world.ts';
 import { createFakeServer } from './fake-server.ts';
@@ -139,6 +140,42 @@ describe('the first visit', () => {
     expect(await failureOf(login(next))).toMatchObject({ code: 'credentials' });
     expect(await login(next, recoveryCodes[0]!)).toMatchObject({ needsOtpSetup: false });
     expect(await failureOf(login(next, recoveryCodes[0]!))).toMatchObject({ code: 'credentials' });
+  });
+});
+
+describe('the team', () => {
+  const start = async () => {
+    const opened = openConsole();
+    const person = (role: AdminRole) => opened.server.store.staff.find((s) => s.email === emailOf(role))!;
+    const change = (role: AdminRole, body: RouteBody<'PATCH /admin/api/staff/:id'>) =>
+      opened.client.call('PATCH /admin/api/staff/:id', { params: { id: person(role).id }, body });
+    return { ...opened, person, change };
+  };
+
+  it('gets a new password from an owner: shown once, nobody stays signed in, and the app is still linked', async () => {
+    const { client, server, signIn, person, change } = await start();
+    await signIn('viewer');
+    await signIn('owner');
+    const { oneTimePassword, ...member } = await change('viewer', { newPassword: true });
+    expect(member).toMatchObject({ email: emailOf('viewer'), role: 'viewer', otp: true, disabled: false });
+    expect([...server.store.sessions.values()].map((s) => s.staffId)).toEqual([person('owner').id]);
+    const [line] = (await client.call('GET /admin/api/audit')).rows;
+    expect(line).toMatchObject({ action: 'staff.change', target: member.id, detail: { newPassword: true } });
+    expect(describeDetail(line!)).toEqual(['New one-time password']);
+
+    const login = (password: string, otp?: string) =>
+      client.call('POST /admin/api/login', { body: { email: member.email, password, ...(otp ? { otp } : {}) } });
+    expect(await failureOf(login(PASSWORD, CODE))).toMatchObject({ code: 'credentials' });
+    expect(await failureOf(login(oneTimePassword!))).toMatchObject({ code: 'credentials' });
+    expect(await login(oneTimePassword!, CODE)).toMatchObject({ needsPasswordChange: true, needsOtpSetup: false });
+    expect(await change('viewer', { role: 'support' })).not.toHaveProperty('oneTimePassword');
+  });
+
+  it('keeps its last owner, and nobody changes the own account', async () => {
+    const { signIn, change } = await start();
+    await signIn('owner');
+    expect(await failureOf(change('owner', { role: 'viewer' }))).toMatchObject({ kind: 'conflict' });
+    expect(await failureOf(change('owner', { newPassword: true }))).toMatchObject({ kind: 'forbidden' });
   });
 });
 

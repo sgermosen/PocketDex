@@ -57,6 +57,8 @@ function describe(key: string, value: unknown): string | undefined {
       return value ? 'Account switched off' : 'Account switched on';
     case 'resetOtp':
       return value ? 'Authenticator app unlinked' : undefined;
+    case 'newPassword':
+      return value ? 'New one-time password' : undefined;
     case 'requestedBy':
       return `Asked for by ${String(value)}`;
     default:

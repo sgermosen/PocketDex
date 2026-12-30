@@ -75,6 +75,8 @@ const publicStaff = (s: FakeStaff) => ({
   createdAt: s.createdAt,
 });
 
+const newPassword = (): string => randomBytes(12).toString('base64url');
+
 function endSessions(store: Store, staffId: string, except?: string): void {
   for (const [token, session] of store.sessions)
     if (session.staffId === staffId && token !== except) store.sessions.delete(token);
@@ -137,8 +139,9 @@ export const handlers: Handlers = {
       needsPasswordChange: staff.mustChangePassword,
     };
   },
-  'POST /admin/api/logout': ({ store, token }) => {
+  'POST /admin/api/logout': ({ store, staff, token }) => {
     store.sessions.delete(token);
+    log(store, staff.email, 'logout');
     return { ok: true };
   },
   'GET /admin/api/me': ({ staff }) => ({
@@ -320,7 +323,7 @@ export const handlers: Handlers = {
       throw new Refusal(400, 'invalid', 'Email or role is not right.');
     if (store.staff.some((s) => s.email === email))
       throw new Refusal(409, 'emailTaken', 'This address already has an account.');
-    const oneTimePassword = randomBytes(12).toString('base64url');
+    const oneTimePassword = newPassword();
     const member: FakeStaff = {
       id: uuid(store.rng),
       email,
@@ -335,7 +338,7 @@ export const handlers: Handlers = {
       lockedUntil: 0,
     };
     store.staff.push(member);
-    log(store, staff.email, 'staff.create', member.id, { email, role: body.role });
+    log(store, staff.email, 'staff.create', member.id, { role: body.role });
     return { member: publicStaff(member), oneTimePassword };
   },
   'PATCH /admin/api/staff/:id': ({ store, staff, params, body }) => {
@@ -346,12 +349,15 @@ export const handlers: Handlers = {
     const losesOwner = member.role === 'owner' && (body.disabled || (body.role && body.role !== 'owner'));
     if (losesOwner && store.staff.filter((s) => s.role === 'owner' && !s.disabled).length < 2)
       throw new Refusal(409, 'conflict', 'The last owner has to stay.');
+    if (member === staff) throw new Refusal(403, 'forbidden', 'Another owner has to change your account.');
+    const oneTimePassword = body.newPassword ? newPassword() : undefined;
     if (body.role) member.role = body.role;
     if (body.disabled !== undefined) member.disabled = body.disabled;
     if (body.resetOtp) Object.assign(member, { otp: false, secret: undefined, recoveryCodes: [] });
-    if (body.role || body.disabled || body.resetOtp) endSessions(store, member.id);
+    if (oneTimePassword) Object.assign(member, { password: oneTimePassword, mustChangePassword: true });
+    if (body.role || body.disabled || body.resetOtp || oneTimePassword) endSessions(store, member.id);
     log(store, staff.email, 'staff.change', member.id, body);
-    return publicStaff(member);
+    return { ...publicStaff(member), ...(oneTimePassword ? { oneTimePassword } : {}) };
   },
   'GET /admin/api/assets': ({ store }) => store.assets.manifest,
 };

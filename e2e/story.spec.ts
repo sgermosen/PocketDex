@@ -185,3 +185,21 @@ test('read to me: each line is spoken when it is its turn, and only once', async
   expect((await spoken()).at(-1), 'the story is over, and nobody says it again').toBeNull();
   expect(await times(/This patch/)).toBe(2);
 });
+
+test('behind it stands the guardian, in the Mist until its last stage is over', async ({ game }) => {
+  test.setTimeout(170_000);
+  await game.open({ age: 'kid', stage: true });
+  for (const [name, story] of [
+    ['stage-mist', { beats: 'intro', stage: 'ch-12' }],
+    ['stage-free', { beats: 'outro', realm: 'cozy-hollow' }],
+  ] as const) {
+    await game.do((g, wanted) => g.nav.push('story', wanted), story);
+    await game.at('story');
+    await touchTheStory(game);
+    expect(await game.do((g) => g.stage(40_000, true)), 'the scene should be ready').toBe(true);
+    await game.settled(3_000);
+    await game.picture(name, { languages: ['es'], also: ['small', 'tablet'] });
+    await game.tap('Skip');
+    await game.at('globe');
+  }
+});

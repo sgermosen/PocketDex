@@ -107,11 +107,11 @@ describe('before the first steps are done', () => {
         });
     }
   };
-  const start = async (): Promise<{ phone: Phone; email: string; password: string }> => {
-    const person = await invited(world, 'owner');
+  const start = async (): Promise<{ phone: Phone; password: string }> => {
+    const { email, password } = await invited(world, 'owner');
     const phone = world.phone();
-    use(phone, await phone.ok('POST /admin/api/login', { body: person }));
-    return { phone, ...person };
+    use(phone, await phone.ok('POST /admin/api/login', { body: { email, password } }));
+    return { phone, password };
   };
   const linkApp = async (phone: Phone): Promise<void> => {
     const { secret } = await phone.ok('POST /admin/api/otp/setup');

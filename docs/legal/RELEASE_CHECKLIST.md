@@ -36,12 +36,13 @@ Release: ________ Reviewer: ________ Date: ________
 
 - [ ] **3.1 A child does not get through the door.** Child's phone with the child's own code: the app asks the multiplication, not the face. Try it as a guest, too.
 - [ ] **3.2 The year of birth is not filled in.** Under 18: a kind no. After two tries the phone has to wait a day.
-- [ ] **3.3 The first email is the notice for parents.** It says what we want to store about a child, why, for how long, how to say no, and who we are. (G3)
+- [ ] **3.3 The first email is the notice for parents.** It says what we want to store about a child, why, for how long, how to say no, and who we are. Two tests compare it with the
+      legal text: `mail.test.ts` and `unconfirmed.test.ts` in `apps/server/test`. By hand: register with an address of your own in production and read name, address and phone.
 - [ ] **3.4 Without a confirmed address** nobody can add a child, a friend or a purchase.
 - [ ] **3.5 Every child has a consent.** Text on the screen = [parental-consent.md](en/parental-consent.md), the box is empty at first, the table `consents` holds its version.
-- [ ] **3.6 Only the current text counts.** An invented `consentVersion` is refused. (G20)
+- [ ] **3.6 Only a real text counts.** An invented `consentVersion` is refused, and the newest one is the text of today: `apps/server/test/accounts/consent.test.ts`.
 - [ ] **3.7 The second email** comes about a day later and says how to take the consent back. (G3)
-- [ ] **3.8 Never confirmed = gone after 14 days.** Put the clock of staging forward, or see the test. (G3)
+- [ ] **3.8 Never confirmed = gone after 14 days,** and confirmed = stays: `apps/server/test/accounts/unconfirmed.test.ts`. In the console the job `unconfirmed` is green.
 
 ## 4. Position
 

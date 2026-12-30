@@ -80,24 +80,30 @@ stand and the photo spot. The scene only shows and tells what was touched. All b
 - [ ] `npm run check` is green, `npm run status` counts 8 of 8 scenes
 
 ## Where it stands
-**Works, seen in pictures** (phone, small, tablet, day and night, one friend and sixteen): the whole scene. Meadow, fence, hills, things of the globe, stall, wardrobe, photo spot, string of lights, mushrooms that shine in the evening, picnic
-blanket; pots empty, growing, ready; friends that stroll, chat, wave, nap; night with sleepers; camera that puts everything into the free part of every screen.
-**Written, but not yet seen:** focus on a friend and on a pot, planting and hatching while somebody looks, letting go, `quality('low')`, calm mode, 300 friends, other globes.
-**Missing:** tests (`test/stage/garden.test.ts`, one test in `e2e/stage.spec.ts`), row in the guide.
-**Next step:** see the things of the second list in pictures (`e2e/zz-garden-scene-look.spec.ts` is a scratch file for that, delete it at the end), then the tests.
+**Works, seen in pictures** (phone, small, tablet, day and night, one friend and twelve): the whole scene. Meadow, fence, hills, things of the globe, stall, wardrobe, photo spot, string of lights, mushrooms that shine in the evening, picnic
+quilt, butterflies; pots empty, growing, ready; planting and hatching while somebody looks; close-up of a friend; friends that stroll, chat, wave, nap; night with sleepers; a camera that puts everything into the free part of every screen.
+**Works in unit tests** (`test/stage/garden.test.ts`, 31 tests): places, guests, five minutes of daily life for four families, camera on four screens, furniture closed and small, lawn green in every globe.
+**Written, but not yet seen:** somebody new from the side, letting go, `quality('low')`, calm mode, 300 friends, other globes.
+**Missing:** one test in `e2e/stage.spec.ts`, row in the guide.
+**Next step:** see the things of the third list in pictures (`e2e/zz-garden-scene-look.spec.ts` is a scratch file for that, delete it at the end), then the browser test.
 
-How it is put together: `garden-places.ts` (where), `garden-guests.ts` (who), `garden-life.ts` (what they do), `garden-view.ts` (where the camera stands) are pure; `GardenScene.tsx`, `GardenFriends.tsx`, `GardenFriend.tsx`, `GardenPots.tsx`,
-`GardenLights.tsx` only carry out.
+How it is put together: `garden-places.ts` (where), `garden-ways.ts` (how to get there), `garden-guests.ts` (who), `garden-life.ts` (what they do), `garden-view.ts` (where the camera stands), `garden-butterflies.ts` are pure; `GardenScene.tsx`,
+`GardenFriends.tsx`, `GardenFriend.tsx`, `GardenPots.tsx`, `GardenLights.tsx`, `Butterflies.tsx` only carry out.
 
 Decisions, each with its reason:
 - *Meadow of its own* (`clay/meadow.ts`) instead of the plain `Island`: a garden should be green, but the ground of the first globe is beige. The lawn takes a fifth of its colour from the globe
-- *Rules of the life are pure modules, components only carry them out*: only so ten minutes of a garden can be played in a unit test
+- *Rules of the life are pure modules, components only carry them out*: only so a quarter of an hour of a garden can be played in a unit test
 - *Friends are 0.74 m tall*, not 0.62: they are the stars of this place, and on a phone they were too small to be recognised
-- *22 spots and at most 18 friends at once*, not 25: a few places stay free, otherwise nobody could stroll anywhere; everybody can be seen, and the doors come closer to us
-- *Pots stand 1.6 m in front of the first row*: a flower of 1.10 m hides whoever stands right behind it
-- *The camera is computed from the corners of everything* (`wholeGarden`), not from a width and a height: only so all four screens are full and nothing is cut. A tall screen looks more from above. 60 points below the pots stay free for the chips of T-043
+- *20 spots and at most 16 friends at once*, not 25: a few places stay free, otherwise nobody could stroll anywhere, and everybody can be seen
+- *The rows depend on the number of pots* (`gardenWith(pots)`): friends stand in the gaps between the pots. A flower of 1.10 m hides whoever stands right behind it, on a small phone even two metres behind it
+- *Everybody takes the free place with the most room around it*, not a place by chance: twelve friends stood in one heap, while half of the meadow was empty
+- *The camera is computed from the corners of everything* (`wholeGarden`), not from a width and a height: only so all four screens are full and nothing is cut. A tall screen looks more from above. 60 points below the pots stay free for the
+  chips of T-043
 - *Own clay seedling in the empty pot* instead of `dream-pot-sprout`: that model contains the pot, which would shrink with the plant. The bud is pink for everybody and tells nothing about who is inside
 - *Letters "z" rise from sleepers*, and mushrooms shine at night: a child who cannot read sees at once that everybody sleeps, and nobody is in the dark
 - *Without a buddy the oldest friend stands in front*: somebody always looks at us
-- *A hatched friend stops between the pots for a while* and goes to its own place later: this is the moment that everybody waited for, so it happens in full view
-- *A focus looks for the free side*: up to 36 degrees around the friend, so that nobody stands in the picture
+- *A hatched friend stays standing in its pot* as long as we look at it (at least 5 s), and goes home later: this is the moment that everybody waited for, nothing hides it there, and everybody sees where it came from
+- *A focus looks for the free side* (`freeView`): up to 36 degrees around the friend, or a little more from above
+- *Walkers take one bend around others, and never cross the way of another walker*. With straight lines two friends walked through each other every few minutes
+- *Butterflies*: also a garden with one single friend has something that moves
+- *`director.complete()` and `__game.stage(ms, true)`*: the curtain opens after 3.5 s, on a computer without a graphics card half of the models are still on their way then. Pictures for people wait until the last file is there

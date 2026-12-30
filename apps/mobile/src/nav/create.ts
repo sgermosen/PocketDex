@@ -32,7 +32,7 @@ export interface NavDeps {
 }
 
 export const HOME: ScreenId = 'globe';
-/** From here the phone's back button leaves the app. */
+/** Nothing lies behind these: here the phone's back button leaves the app. */
 const ENDS: ReadonlySet<ScreenId> = new Set([HOME, 'welcome']);
 
 export function createNav({ table, allow, missing }: NavDeps): {
@@ -76,7 +76,7 @@ export function createNav({ table, allow, missing }: NavDeps): {
   /** The last open screen gives way to the globe: there is always a way home. */
   function close({ key, id }: Entry): void {
     if (pile.alive(store.getState().stack).length > 1) change((stack) => pile.pop(stack, key));
-    else if (id !== HOME) nav.reset(HOME);
+    else if (!ENDS.has(id)) nav.reset(HOME);
   }
   /** One question at a time: a second "back" while the first one is still being answered does nothing. */
   async function leave(top: Entry, guard: LeaveGuard): Promise<void> {

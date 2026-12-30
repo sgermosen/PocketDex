@@ -30,6 +30,14 @@ async function askForAr(): Promise<'full' | 'none'> {
   return 'none';
 }
 
+/** false = no share sheet on this phone. Closing the sheet again is no mistake. */
+async function share(uri: string, type: string): Promise<boolean> {
+  if (!(await isAvailableAsync())) return false;
+  // iPhones look at the ending of the file, and would add a second one if they were told
+  await shareAsync(uri, Platform.OS === 'android' ? { mimeType: type } : {});
+  return true;
+}
+
 /** Android 11 and newer let an app add its own pictures. Before, that needed the right to change all files of the phone. */
 const canAddPictures = Platform.OS === 'ios' || Number(Platform.Version) >= 30;
 
@@ -77,11 +85,7 @@ export function createDevice(secure: SecureStorage): DeviceService {
         return grownUpGate.ask(reason);
       return answer.success;
     },
-    async shareImage(uri) {
-      if (!(await isAvailableAsync())) return;
-      // iPhones look at the ending of the file, and would add a second one if they were told
-      await shareAsync(uri, Platform.OS === 'android' ? { mimeType: pictureType(uri) } : {});
-    },
+    shareImage: async (uri) => void (await share(uri, pictureType(uri))),
     async saveImage(uri) {
       try {
         if (!canAddPictures) return await copyToChosenFolder(uri);
@@ -94,6 +98,16 @@ export function createDevice(secure: SecureStorage): DeviceService {
         return false;
       }
     },
+    async openLink(url) {
+      try {
+        // canOpenURL() is no help: new phones answer "no" to it although the page opens
+        await Linking.openURL(url);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    shareFile: share,
     openSettings() {
       Linking.openSettings().catch(() => undefined);
     },

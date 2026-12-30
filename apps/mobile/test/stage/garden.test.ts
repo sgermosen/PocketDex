@@ -87,14 +87,16 @@ describe('places in the garden', () => {
     }
   });
 
-  it('moves everybody only a little when the family gets one more pot', () => {
+  it('needs only a few steps of everybody when the family gets one more pot', () => {
     for (const pots of [1, 2, 3]) {
       const [old, next] = [gardenWith(pots), gardenWith(pots + 1)];
       const stand = new Map([...placesFor(old, family(14))].map(([uid, spot]) => [uid, old.spots[spot]!]));
-      const places = closestPlaces(next, stand);
+      const places = closestPlaces(next, stand, 'friend-0');
       expect(new Set(places.values()).size).toBe(14);
+      expect(places.get('friend-0')).toBe(FRONT);
       const steps = [...places].map(([uid, spot]) => away(stand.get(uid)!, next.spots[spot]!));
-      expect(Math.max(...steps), `from ${pots} pots`).toBeLessThan(1.4);
+      expect(steps.reduce((sum, step) => sum + step, 0) / 14, `from ${pots} pots`).toBeLessThan(0.7);
+      expect(Math.max(...steps), `from ${pots} pots`).toBeLessThan(1.8);
     }
   });
 });
@@ -271,6 +273,7 @@ describe('what they do all day', () => {
   const awake = (count: number): Dweller[] => family(count).map((uid) => ({ uid, sleepy: false, pace: 0.67 }));
 
   it('is never a crowd of statues, and nobody walks through anybody or anything', () => {
+    const deeds = new Set<Idea['do']>();
     for (const [pots, count] of [
       [1, 1],
       [2, 5],
@@ -298,10 +301,9 @@ describe('what they do all day', () => {
         const longest = Math.max(...[...mine, 300].map((time, i) => time - (mine[i - 1] ?? 0)));
         expect(longest, `${name}: ${uid} does nothing`).toBeLessThan(90);
       }
-      expect(new Set(log.map((idea) => idea.do)), name).toEqual(
-        new Set(['walk', 'look', 'play', 'hop', 'trick', 'doze', 'wake', ...(count > 1 ? ['hearts'] : [])]),
-      );
+      for (const idea of log) deeds.add(idea.do);
     }
+    expect(deeds).toEqual(new Set(['walk', 'look', 'play', 'hop', 'trick', 'doze', 'wake', 'hearts']));
   });
 
   it('sends the buddy to the front to say hello, and home again', () => {

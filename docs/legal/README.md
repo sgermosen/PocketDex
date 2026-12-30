@@ -63,15 +63,20 @@ in one file, `infra/operator.env`, which git ignores. `node infra/pages.mjs` cre
 | `{{DISPUTE_STATEMENT}}` | One sentence: do you take part in consumer arbitration, yes or no. No link to the old EU platform: [it closed on 20 July 2025](https://eur-lex.europa.eu/eli/reg/2024/3228) | Terms |
 | `{{OPERATOR_COUNTRY_ES}}`, `{{HOSTING_COUNTRY_ES}}`, `{{MAIL_COUNTRY_ES}}`, `{{GOVERNING_LAW_ES}}`, `{{DISPUTE_STATEMENT_ES}}` | The same as without `_ES`, but in Spanish: "Alemania" for "Germany" | Spanish privacy, terms |
 
-Words in single braces such as `{nickname}`, `{date}`, `{hours}` and `{link}` are filled in by the app or the server for each family. The consent screen and the two emails
-also need the name, address and phone of the operator, so the app and the mail server have to read them from their settings, too.
+Words in single braces such as `{nickname}`, `{date}`, `{hours}` and `{link}` are filled in by the app or the server for each family.
+
+The letters to parents name the operator, too. The production server takes `OPERATOR_NAME`, `OPERATOR_ADDRESS`, `OPERATOR_PHONE` and `PRIVACY_EMAIL` from the same file and does not
+start without them ([DEPLOYMENT, 6.4](../DEPLOYMENT.md#64-the-web-pages-that-both-stores-ask-for)). The app gets them when it is built.
+
+**A value with a `#` needs quotes:** `OPERATOR_ADDRESS="Calle 5 #12, 68000 Oaxaca"`. Without them everything behind the `#` is a comment.
 
 **Another name for the game?** The texts say "Mirabrilla". If `brand.json` changes, search and replace it here too.
 
 ## 4. Versions and dates
 
 - The date in the header is the **version**. It is the same in both languages.
-- `consentVersion` in `POST /v1/family/kids` is the version of `parental-consent.md`, for example `2026-12-24`. The server stores it for each child (table `consents`).
+- `consentVersion` in `POST /v1/family/kids` is the version of `parental-consent.md`, for example `2026-12-24`. The server stores it for each child (table `consents`) and refuses
+  every other word. A new version goes to the front of `CONSENT_VERSIONS` in `apps/server/src/services/consent-versions.ts`; the old one stays there as long as phones show it.
 - **Never change a text that families have accepted.** Copy it, give it a new date, and keep the old one in the same folder with its date in the file name
   (`parental-consent-2026-12-24.md`): then both versions stay readable at `/consent/<version>`.
 

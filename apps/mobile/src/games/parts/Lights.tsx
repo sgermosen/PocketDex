@@ -46,13 +46,14 @@ export function Lights({ at, radius, lit, size = 18 }: LightsProps) {
           strokeLinecap="round"
         />
       </Svg>
-      {lit.map((on, i) => {
-        const { x, y } = spot(i * gap - spread / 2);
-        return <Bulb key={i} x={x} y={y} on={on} size={size} />;
-      })}
+      <Bulbs spots={lit.map((_, i) => spot(i * gap - spread / 2))} lit={lit} size={size} />
     </View>
   );
 }
+
+/** Only the bulbs, wherever they are. */
+export const Bulbs = ({ spots, lit, size }: { spots: readonly Spot[]; lit: readonly boolean[]; size: number }) =>
+  spots.map(({ x, y }, i) => <Bulb key={i} x={x} y={y} on={lit[i] ?? false} size={size} />);
 
 function Bulb({ x, y, on, size }: Spot & { on: boolean; size: number }) {
   const { calm } = useTheme();

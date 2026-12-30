@@ -63,7 +63,7 @@ Apple Server Notifications v2 / Google real-time notifications ─► refunds an
 
 | Data | Stored | How | Kept |
 |---|---|---|---|
-| Grown-up's email | server | AES-256-GCM, plus a keyed hash (HMAC) for look-up | until deletion |
+| Grown-up's email | server | AES-256-GCM, plus a keyed hash (HMAC) for look-up | until deletion; 14 days when nobody confirms it |
 | Password | server | scrypt with a unique salt and a pepper from the environment (`apps/server/src/lib/passwords.ts`) | until deletion |
 | Child | server | generated nickname, age band, figure, progress | until deletion; inactive families 12 months |
 | Position, route, home | **device only**, secure storage, excluded from backups | never sent, blocked by schema and test | until the globe is moved |

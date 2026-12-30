@@ -37,14 +37,16 @@ export interface CharmTableProps {
 }
 
 const SIZE = 96;
+/** Two rows on a low phone: there has to be room for somebody above them. */
+const LOW = { below: 700, size: 76 };
 const GAP = SPACE.medium;
 
 /** What could it need? Every charm is a toy that a child knows from home. */
 export function CharmTable({ charms, glow = null, chosen = null, onChoose }: CharmTableProps) {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const room = Math.min(width, READING_WIDTH) - SPACE.normal * 2;
   // three lie side by side on every phone; five need a second row there
-  const size = Math.min(SIZE, Math.floor((room - GAP * 2) / 3));
+  const size = Math.min(charms.length > 3 && height < LOW.below ? LOW.size : SIZE, Math.floor((room - GAP * 2) / 3));
   return (
     <View style={styles.table} testID="charm-table">
       {charms.map((charm, i) => (

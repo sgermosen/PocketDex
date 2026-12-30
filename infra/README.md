@@ -100,7 +100,7 @@ For people who write migrations:
 | What                  | The whole database, except values that live for minutes                                                                                                       |
 | Encrypted             | With [age](https://age-encryption.org) and a public key. The private key is **only in the vault**: who steals the server cannot read old backups              |
 | Kept                  | Two days everything, then one a day, 14 days in all. A deleted family waits 14 days and is then at most 14 days in backups: 28 of the 30 days that we promise |
-| **Not** in the backup | Settings and secrets → vault. Certificates and maps → come again by themselves                                                                                |
+| **Not** in the backup | Settings, `operator.env` and secrets → vault. Certificates and maps → come again by themselves                                                                                |
 | You can lose          | The last 6 hours. `BACKUP_EVERY_HOURS=1` costs nothing. Even less: [a provider's database](#more-players)                                                     |
 
 **A copy on another machine.** A backup on the same disk dies with the disk. The second machine **fetches** the files, so nobody on the server can delete them there:
@@ -133,8 +133,8 @@ sh infra/stack.sh production up -d --wait                                  # the
 : > infra/secrets/production/backup_private_key                            # take the key away again
 ```
 
-- `forget` keeps our promise to people who deleted their account after the backup. Without `yes` it only counts. Is the number far too high? Then the live database is
-  broken: **do not say yes**, and ask the families that write to us.
+- `forget` keeps our promise to people who deleted their account after the backup, and remembers who has confirmed the address since then. Without `yes` it only counts. Is the
+  number far too high? Then the live database is broken: **do not say yes**, and ask the families that write to us.
 - Everything since the backup is gone, also purchases. Look into the two store consoles and give them again: console → Grants.
 - The former database is still there as `mirabrilla_before_…`. Delete it within 14 days: `DROP DATABASE "mirabrilla_before_…"`.
 
@@ -206,7 +206,7 @@ Look at these **once a week** in the console, page Overview:
 
 | Look at    | Think about it when                                                                                     |
 | ---------- | ------------------------------------------------------------------------------------------------------- |
-| Jobs       | One is red, or has not run for a day. `mail`: families wait for their links. `orders`, `refunds`: money |
+| Jobs       | One is red, or has not run for a day. `mail`: families wait for their links. `orders`, `refunds`: money. `deletions`, `unconfirmed`: a day that we have promised to a family |
 | Numbers    | Fewer families come back than last week                                                                 |
 | Risk queue | It grows                                                                                                |
 | Orders     | "Paid" but not "delivered" for more than an hour                                                        |
@@ -293,10 +293,11 @@ A danger for many people? Do not wait for step 1: `CLOSED_PATHS=/v1/atlas/*` ([h
 
 Also the plan for the day on which the machine is gone.
 
-1. New machine as in [DEPLOYMENT.md, 6.1 to 6.3](../docs/DEPLOYMENT.md#6-production), but take `infra/production.env` and `infra/secrets/production/` **from the vault**.
+1. New machine as in [DEPLOYMENT.md, 6.1 to 6.3](../docs/DEPLOYMENT.md#6-production), but take `infra/production.env`, `infra/operator.env` and `infra/secrets/production/` **from the vault**.
 2. Copy the newest `.dump.age` and its `.list` file into `infra/backups/production/`.
 3. `sh infra/stack.sh production up -d --wait`. The game starts with an empty database.
-4. [Restore](#backups-and-restore), without `forget`: the empty database does not know who has left.
+4. [Restore](#backups-and-restore), without `forget`: the empty database does not know who has left. It does not know either who has confirmed the address after the backup. So
+   `restore` gives everybody who has not 14 new days before the address is forgotten; these parents need a new link before they can add a child or buy something.
 5. Change the address at the domain seller. Caddy fetches the certificate when the name points to the new machine.
 6. `sh infra/check.sh`, cron lines, second machine for the backups.
 

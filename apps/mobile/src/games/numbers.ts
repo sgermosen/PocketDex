@@ -78,6 +78,8 @@ export const ROW = {
 export const BUBBLES = {
   /** From the lower edge to the upper one, divided by `speed`. */
   rise: 3.2,
+  /** The first one waits for a finger at this share of its way. */
+  hovers: 0.38,
   most: 5,
   /** With fewer than this many in the air the next one comes sooner. */
   few: 3,

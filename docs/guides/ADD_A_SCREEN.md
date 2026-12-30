@@ -312,7 +312,7 @@ Everything from `../../ui/index.ts`. Buttons are toys, panels are paper: no own 
 | `Toy` | An own shape that goes down under the finger | `label`, `colour` = `vinyl(hex)`, `round`, `thick`, `onPress` |
 | `Segmented`, `Toggle` | 2 to 4 choices, on and off | `choices` [{id, label, icon?}] · `value onChange label` |
 | `Slider`, `Stepper` | About, exactly | `value onChange min max step label`, `onDone`, `spoken(value)` · `lessLabel moreLabel format(value)` |
-| `TextField` | Grown-ups only. Children never type | `label hint problem value onChangeText` and the usual ones of a `TextInput` |
+| `TextField` | For grown-ups. In a screen for children it appears only after the question for the grown-up | `label hint problem value onChangeText` and the usual ones of a `TextInput` |
 | `Words`, `Countless` | Every text · a number that runs | `kind` (section 10), `color` 'ink' 'soft' 'cream' 'accent' 'good' 'careful' 'stop', `align`, `lines` · `value`, `format={t.number}` |
 | `Icon`, `Drawn` | A picture by name (`apps/mobile/src/ui/icons/names.ts`), a drawing made of data | `name size label`. A name from the content: `iconOr(item.icon)` · `drawing={keeperDrawing(avatar)} size` |
 | `Portrait`, `KeeperMedallion` | A Brumigo as a sticker · a player | `species size`, `look` 'friend' 'misted' 'shape' (not met), `prismatic named nickname element rarity bare` · `avatar level share size label` |

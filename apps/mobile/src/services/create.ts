@@ -34,6 +34,14 @@ const device: Services['device'] = {
     write('saved', uri);
     return true;
   },
+  async openLink(url) {
+    write('opened', url);
+    return true;
+  },
+  async shareFile(uri) {
+    write('shared', uri);
+    return true;
+  },
   openSettings: () => undefined,
 };
 

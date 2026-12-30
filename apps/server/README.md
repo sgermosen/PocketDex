@@ -33,14 +33,15 @@ A route exists in `ApiRoutes` (`packages/core/src/routes.ts`) first. The compile
 An area is one file in `src/routes/` and one line in `AREAS` in `src/routes/index.ts`:
 
 ```ts
-export const giftRoutes: Area = ({ router, services }) => {
-  const gifts = new Gifts(services.base, services.players, services.notices);
-
+export const friendRoutes: Area = ({ router, services: { gifts } }) => {
   router.route('POST /v1/gifts', {
     access: 'proof',                                          // public | player | adult | proof | a function of your own
-    body: z.strictObject({ to: uuid, emote: z.enum(EMOTES), item: z.string().max(80).optional() }),
+    body: z.strictObject({ to: id, emote: z.enum(EMOTES), item: z.string().max(80).optional() }),
     limits: [{ by: 'family', max: 60, windowS: 3_600 }],      // by session, family, device or network
-    handler: ({ session, body }) => gifts.send(session, body),
+    async handler({ session, body }) {
+      await gifts.send(session, body);
+      return { ok: true };
+    },
   });
 };
 ```
@@ -98,7 +99,7 @@ gives it the next version and tells everybody. Never import `@game/content` dire
 | Export | `services.exporter.exporters.set('friends', (db, playerId) => ...)`: a family may see all that we store |
 | Sealed columns | `services.sealedColumns.push({ table, id, column, context })`: otherwise a new `DATA_KEYS` entry never reaches them |
 | Background work | `services.jobs.add({ name, everyMs, run })`; only one process runs it. It can be cut off at any time |
-| Approvals | set `services.pendingApprovals`: the number in `GET /v1/me` |
+| Yes of a grown-up | `approvals.desks.set('trade', { describe, lock, decide })`, then `approvals.ask(t, { kid, kind, subject })` while you hold the family and the players. The list, the number in `GET /v1/me` and the mail come by themselves |
 | Console accounts | set `services.staff`: `create-admin` uses it |
 | Suspicion | `signal(t, playerId, rule, detail, now)`; rules and points in `services/signals.ts`. It never blocks anybody |
 
@@ -109,6 +110,7 @@ These decisions are younger than some documents and task texts. They count.
 | | |
 |---|---|
 | Family quest | There is no weekly quest any more. It waits until the jar is full: `familyQuest(content, number)` says which one, `familyNews(members)` returns one `sys.family` command (or null) per member. Use it after every sync that changed progress, and when somebody joins or leaves the family |
+| Who may meet | Families with a friendship between them: `services.familiesMayMeet(a, b)`. Two players: lock both, then ask `friends.related(t, a, b)` again. What has to stop with a friendship goes into `friends.ending` |
 | Names | Words that a child typed never reach another family. A trade shows `offeredCreature(creature)`, a Cheer-Off team carries only species. One test for each |
 | How long | Gifts and trades: 90 days after the end. Approvals: 90 days after the answer. Friends: until somebody ends it. Shared rooms: only in memory. Add the tables to `jobs/cleaning.ts`: [DATA_MAP](../../docs/legal/DATA_MAP.md), part E, is a promise |
 | Pressure | No countdown in a lobby, no "last chance", no message that a friend is waiting for a child. A grown-up may get a mail about an approval, at most one a day |

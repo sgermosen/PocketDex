@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import type { StageCue } from '../../contracts/stage.ts';
-import { COLOURS } from '../../meet/pace.ts';
+import { COLOURS } from '../../meet/index.ts';
 import { services } from '../../services/index.ts';
 import { RibbonTitle, SPACE, useText, useTheme } from '../../ui/index.ts';
 

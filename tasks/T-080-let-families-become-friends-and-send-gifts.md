@@ -98,8 +98,8 @@ grown-ups are built here so that trades (T-081) only add a second kind. The scre
 - [ ] `npm run check` is green and the documents of step 10 say what the code does
 
 ## Where it stands
-**Works:** steps 1 to 7: contract, both migrations, `services/approvals.ts`, `friends.ts`, `gifts.ts`, all nine routes. A first test plays the whole way of two children.
-**Missing:** cleaning (step 8), the tests (step 9), the documents (step 10). **Next step:** `apps/server/test/friends/friends.test.ts`, then `approvals`, `gifts`, `cleaning`.
+**Works:** all ten steps are written. `test/friends/` (56 tests) and `leaving` (20) are green in memory and on a real PostgreSQL (30 December).
+**Missing:** reading the locks once more as an attacker, the pictures of the edge cases below, `npm run check`. **Next step:** `npx vitest run --project server friends/ leaving jobs http` and `npm run typecheck`, then somebody else attacks the task (box 3).
 
 **Decisions** (each with its reason):
 - `level` in `FriendInfo` is 0 until the friendship exists: the privacy notice promises the level to *friends* only. Name and figure are needed before, so that both see whom they mean.
@@ -110,3 +110,8 @@ grown-ups are built here so that trades (T-081) only add a second kind. The scre
 - The counter "who asked whom" holds a keyed hash of the pair, not the two ids: it has no foreign key and would outlive a deleted child by up to a week.
 - The question to the grown-up does not say whether the other one plays as a child or as a grown-up: anybody can lie about it, so it would give false safety, and the privacy notice promises that nothing more than name, figure and level is shown.
 - Emergency switch: `CLOSED_PATHS=/v1/friends /v1/friends/*` at the front door like for gifts (docs/DEPLOYMENT.md section 8), so no flag in the live configuration.
+- The day of a gift never goes back (`dayOf` in `gifts.ts`): otherwise whoever changes the time zone gets five more.
+- What nobody has opened is never cleaned up: rest must not cost anything. It goes with the friendship or the account.
+- `GET /v1/approvals` shows at most 100 at once: every question is looked up by itself, also for `GET /v1/me`.
+- The export says on which *day* a friendship began and a gift came, and never when the other child opened something: at what time another child plays is nobody's business.
+- Only the other side of a request that is visible is told `friend`; `remove` in `friends.ts` compares before and after, too.

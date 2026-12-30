@@ -5,11 +5,11 @@ import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { useClient } from '../../api/context.tsx';
 import { Button } from '../../ui/button.tsx';
-import { CopyButton } from '../../ui/copy.tsx';
 import { Dialog, DialogBody, DialogFoot, Effects, useAction } from '../../ui/dialog.tsx';
 import { TextField } from '../../ui/field.tsx';
-import { FailureNote, Note } from '../../ui/states.tsx';
+import { FailureNote } from '../../ui/states.tsx';
 import { t as shared } from '../../ui/texts.ts';
+import { OneTimePassword } from './one-time-password.tsx';
 import { RoleChoice } from './role-choice.tsx';
 import { t } from './texts.ts';
 
@@ -36,24 +36,7 @@ export function AddDialog({ onAdded, onClose }: { onAdded: (member: StaffMember)
   };
 
   if (added) {
-    return (
-      <Dialog title={t.created(added.member.email)} onClose={onClose}>
-        <DialogBody>
-          <Note tone="warn" title={t.oneTime}>
-            <p>{t.oneTimeText}</p>
-          </Note>
-          <div className="one-time">
-            <code>{added.oneTimePassword}</code>
-            <CopyButton text={added.oneTimePassword} />
-          </div>
-        </DialogBody>
-        <DialogFoot>
-          <Button kind="primary" onClick={onClose}>
-            {t.done}
-          </Button>
-        </DialogFoot>
-      </Dialog>
-    );
+    return <OneTimePassword title={t.created(added.member.email)} password={added.oneTimePassword} onClose={onClose} />;
   }
   return (
     <Dialog title={t.addTitle} onClose={onClose}>

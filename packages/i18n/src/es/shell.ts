@@ -20,6 +20,9 @@ export const shell = {
   door: {
     stillHere: 'Pasaron cinco minutos. ¿Sigue aquí una persona adulta? En esta página no se pierde nada.',
   },
+  outside: {
+    title: 'Este teléfono no puede abrirlo. Esta es la dirección:',
+  },
   tripped: {
     title: 'Me tropecé. ¿Probamos otra vez?',
     text: 'Todo lo que encontraste está a salvo.',

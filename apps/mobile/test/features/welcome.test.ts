@@ -1,8 +1,13 @@
 import { content } from '@game/content';
-import { charmEffect, ONBOARDED_FLAG, STARTER_FLAG } from '@game/core';
+import type { AgeBand } from '@game/core';
+import { charmEffect, DEFAULT_AVATAR, ONBOARDED_FLAG, STARTER_FLAG } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import type { Beat } from '../../src/features/welcome/beats.ts';
 import { BEAT_FLAG, beatBefore, beatOf } from '../../src/features/welcome/beats.ts';
+import type { Draft } from '../../src/features/welcome/keeper.ts';
+import { lookOf, readAloudFor, UNTOUCHED, withLook } from '../../src/features/welcome/keeper.ts';
+import type { Step } from '../../src/features/welcome/meeting.ts';
+import { canGoBack, mistIn } from '../../src/features/welcome/meeting.ts';
 import { rehearsalFor } from '../../src/features/welcome/rehearsal.ts';
 
 const playing = (flags: Record<string, number> = {}): Beat => beatOf({ phase: 'playing', flags });
@@ -86,5 +91,73 @@ describe('the first meeting', () => {
 
   it('never puts a face beside the right one that looks nearly the same', () => {
     for (const player of players) expect(rehearsalFor(starters[0]!, player).feelings).not.toContain('scared');
+  });
+});
+
+describe('the keeper before "That is me"', () => {
+  const profile = (ageBand: AgeBand, avatar = DEFAULT_AVATAR) => ({ ageBand, avatar });
+  /** Somebody touches a choice of the picker. */
+  const touch = (draft: Draft, ageBand: AgeBand, change: Partial<typeof DEFAULT_AVATAR>): Draft => {
+    const before = lookOf(profile(ageBand), draft);
+    return withLook(draft, before, { ...before, ...change });
+  };
+
+  it('begins as tall as the age that somebody has said', () => {
+    const bodies = (['little', 'kid', 'tween', 'adult'] as const).map((age) => lookOf(profile(age), UNTOUCHED).body);
+    expect(bodies).toEqual(['small', 'medium', 'medium', 'tall']);
+  });
+
+  it('keeps every touch when somebody goes back and says another age, and the body still follows', () => {
+    const draft = touch(touch(UNTOUCHED, 'little', { hair: 'puffs' }), 'little', { aid: 'glasses' });
+    const now = lookOf(profile('adult'), draft);
+    expect(now).toMatchObject({ hair: 'puffs', aid: 'glasses', body: 'tall' });
+  });
+
+  it('never changes a body that somebody has chosen', () => {
+    const draft = touch(UNTOUCHED, 'little', { body: 'tall' });
+    expect(lookOf(profile('kid'), draft).body).toBe('tall');
+    expect(lookOf(profile('little'), touch(draft, 'little', { hair: 'bun' })).body).toBe('tall');
+  });
+
+  it('believes a keeper that was made before more than the age', () => {
+    const made = { ...DEFAULT_AVATAR, body: 'medium' as const, hair: 'braids' as const };
+    expect(lookOf(profile('adult', made), UNTOUCHED)).toEqual(made);
+  });
+
+  it('keeps the name while the look changes', () => {
+    expect(touch({ look: {}, name: 'Sunny Robin' }, 'kid', { color: '#3f86d8' }).name).toBe('Sunny Robin');
+  });
+
+  it('reads aloud to whoever cannot read yet, and is quiet again when the age was a mistake', () => {
+    expect(readAloudFor(null, 'little')).toBe(true);
+    expect(readAloudFor('little', 'kid')).toBe(false);
+  });
+
+  it('leaves the voice alone for everybody else: somebody may have switched it on', () => {
+    expect(readAloudFor(null, 'adult')).toBeNull();
+    expect(readAloudFor('kid', 'tween')).toBeNull();
+  });
+});
+
+describe('the steps of the first meeting', () => {
+  const steps: readonly Step[] = ['cloud', 'feel', 'need', 'game', 'because', 'ribbon', 'colours', 'page'];
+
+  it('take a little of the Mist away each, and never give any back', () => {
+    const seen = steps.flatMap((step) =>
+      step === 'game' ? [mistIn(step), mistIn(step, 0.5), mistIn(step, 1)] : mistIn(step),
+    );
+    expect(seen).toEqual([...seen].sort((a, b) => b - a));
+    expect(seen[0]).toBe(1);
+    expect(seen.at(-1)).toBe(0);
+  });
+
+  it('leave enough of it for the big moment, whatever a game says about itself', () => {
+    expect(mistIn('game', 40)).toBeGreaterThanOrEqual(mistIn('ribbon'));
+    expect(mistIn('game', -3)).toBe(mistIn('game'));
+    expect(mistIn('ribbon')).toBeGreaterThan(0.3);
+  });
+
+  it('can be left until the ribbon is tied', () => {
+    expect(steps.filter((step) => !canGoBack(step))).toEqual(['colours', 'page']);
   });
 });

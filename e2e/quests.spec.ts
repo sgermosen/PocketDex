@@ -151,7 +151,7 @@ test('something else instead: at once, or after a question when it was begun', a
   await putUp(game, [
     ['walk-two-wells', 1],
     ['clear-shy', 0],
-    ['care-hatch', 0],
+    ['care-feed-three', 0],
     ['together-twice', 0],
   ]);
   await game.do((g) => g.nav.push('quests'));
@@ -159,7 +159,7 @@ test('something else instead: at once, or after a question when it was begun', a
   const [walk, purify, ...others] = await ids(game);
   expect(walk).toBe('walk-two-wells');
   expect(purify).not.toBe('clear-shy');
-  expect(others).toEqual(['care-hatch', 'together-twice']);
+  expect(others).toEqual(['care-feed-three', 'together-twice']);
 
   await game.tap('Something else instead of Thirsty Shoes');
   await expect(game.text('Something else instead?')).toBeVisible();

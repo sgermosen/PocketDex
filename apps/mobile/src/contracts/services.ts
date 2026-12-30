@@ -197,6 +197,10 @@ export interface DeviceService {
   confirmGrownUp(reason: string, options?: { question?: boolean }): Promise<boolean>;
   shareImage(uri: string): Promise<void>;
   saveImage(uri: string): Promise<boolean>;
+  /** Opens a web page or a new letter outside of the app. Only openOutside() of nav/index.ts calls it: it asks a grown-up first. false = nothing on this phone can do that. */
+  openLink(url: string): Promise<boolean>;
+  /** The share sheet of the phone: save to files, send by mail. type = 'application/json'. false = this phone has none. */
+  shareFile(uri: string, type: string): Promise<boolean>;
   openSettings(): void;
 }
 

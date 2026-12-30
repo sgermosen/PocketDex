@@ -90,13 +90,13 @@ function Meeting({ first, species }: { first: Encounter; species: Species }) {
   const says = wickSays(scene, species, { helper, helped: help > 0, aloud: readAloud }, t);
   const soft = helpFor(species.element, e.charms);
 
+  /** A sentence that is read to somebody is never cut off. */
+  const heard = readAloud && says ? pauseFor(says.text, true) : 0;
   const pause =
     beat === 'meet'
-      ? readAloud && says
-        ? pauseFor(says.text, true)
-        : MEET_MS
+      ? Math.max(MEET_MS, heard)
       : beat === 'feel' && scene.found
-        ? FOUND_MS
+        ? Math.max(FOUND_MS, heard)
         : beat === 'soothe' && scene.charm
           ? CHOSEN_MS
           : beat === 'answer' && says
@@ -152,9 +152,17 @@ function Meeting({ first, species }: { first: Encounter; species: Species }) {
   };
   const leave = useCallback(() => cue({ cue: 'leave', key: first.id }), [cue, first.id]);
 
+  /** It has what it needed. Nobody can draw around somebody who stomps. */
+  const still = beat === 'ribbon' || beat === 'colours' || beat === 'card';
   const picture: StageScene = {
     kind: 'encounter',
-    creature: { key: e.id, speciesId: e.speciesId, prismatic: e.prismatic, size: e.size },
+    creature: {
+      key: e.id,
+      speciesId: e.speciesId,
+      prismatic: e.prismatic,
+      size: e.size,
+      ...(still ? { clip: 'idle' } : {}),
+    },
     mist,
     realm,
     ...(scene.charm ? { charm: scene.charm } : {}),
@@ -203,7 +211,9 @@ function Meeting({ first, species }: { first: Encounter; species: Species }) {
 
   return (
     <View style={styles.screen} pointerEvents="box-none">
-      {missing ? <Painted species={species} prismatic={e.prismatic} mist={mist} moves={moves} room={room} /> : null}
+      {missing ? (
+        <Painted species={species} prismatic={e.prismatic} mist={mist} moves={moves} still={still} room={room} />
+      ) : null}
       <OnStage
         scene={picture}
         under={

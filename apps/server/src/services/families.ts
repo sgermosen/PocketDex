@@ -67,13 +67,22 @@ export class Families {
   }
 
   /** Locks the family. Everything that counts members or money starts with this. */
-  async lock(t: Tx, id: string): Promise<FamilyRow> {
-    const [row] = await t.query<{
+  lock(t: Tx, id: string): Promise<FamilyRow> {
+    return this.load(t, id, 'FOR UPDATE');
+  }
+
+  /** Without a lock, only for showing it. */
+  read(db: Queryable, id: string): Promise<FamilyRow> {
+    return this.load(db, id, '');
+  }
+
+  private async load(db: Queryable, id: string, lock: 'FOR UPDATE' | ''): Promise<FamilyRow> {
+    const [row] = await db.query<{
       purchases: boolean;
       cap_cents: number;
       next_cap_cents: number | null;
       next_cap_at: number | null;
-    }>('SELECT purchases, cap_cents, next_cap_cents, next_cap_at FROM families WHERE id = $1 FOR UPDATE', [id]);
+    }>(`SELECT purchases, cap_cents, next_cap_cents, next_cap_at FROM families WHERE id = $1 ${lock}`, [id]);
     if (!row) throw refuse('notFound');
     const raise =
       row.next_cap_cents !== null && row.next_cap_at !== null
@@ -88,17 +97,18 @@ export class Families {
     };
   }
 
-  async info(db: Queryable, familyId: string): Promise<FamilyInfo> {
+  async info(db: Queryable, familyId: string, reader: MemberRole = 'kid'): Promise<FamilyInfo> {
     const [family] = await db.query<{ name_enc: string }>('SELECT name_enc FROM families WHERE id = $1', [familyId]);
     if (!family) throw refuse('notFound');
     return {
       id: familyId,
       name: this.base.vault.open(family.name_enc, nameContext(familyId)),
-      members: await this.members(db, familyId),
+      members: await this.members(db, familyId, reader),
     };
   }
 
-  async members(db: Queryable, familyId: string): Promise<MemberInfo[]> {
+  /** Who is paused is for grown-ups: whoever forgets to say who reads it gets the answer for a child. */
+  async members(db: Queryable, familyId: string, reader: MemberRole = 'kid'): Promise<MemberInfo[]> {
     const rows = await db.query<{
       id: string;
       role: MemberRole;
@@ -107,8 +117,10 @@ export class Families {
       avatar: AvatarLook;
       level: number;
       last_day: string | null;
+      suspended: boolean;
     }>(
-      'SELECT id, role, nickname, age_band, avatar, level, last_day FROM players WHERE family_id = $1 ORDER BY role, created_at, id',
+      `SELECT id, role, nickname, age_band, avatar, level, last_day, suspended
+       FROM players WHERE family_id = $1 ORDER BY role, created_at, id`,
       [familyId],
     );
     return rows.map((r) => ({
@@ -119,6 +131,7 @@ export class Families {
       avatar: r.avatar,
       level: r.level,
       ...(r.last_day ? { lastDay: r.last_day } : {}),
+      ...(r.suspended && reader === 'adult' ? { suspended: true } : {}),
     }));
   }
 
@@ -129,7 +142,7 @@ export class Families {
         this.base.vault.seal(name, nameContext(session.familyId)),
       ]);
       await this.notices.send(t, { topic: 'family', family: session.familyId });
-      return this.info(t, session.familyId);
+      return this.info(t, session.familyId, session.role);
     });
   }
 

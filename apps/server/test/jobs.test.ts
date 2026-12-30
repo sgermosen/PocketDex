@@ -174,61 +174,47 @@ describe('cleaning up', () => {
     expect(await days()).toBe(0);
   });
 
-  it('forgets what a colleague did after 24 months, and who has left with the last line about them', async () => {
+  it('ends the sessions of the console', async () => {
+    await colleague(world, 'viewer');
+    world.clock.advance(8 * HOUR - 1);
+    await removeExpired(world.services.base);
+    expect(await count('staff_sessions')).toBe(1);
+    world.clock.advance(1);
+    await removeExpired(world.services.base);
+    expect(await count('staff_sessions')).toBe(0);
+  });
+
+  it('forgets what colleagues did after 24 months, and who has left with the last line about them', async () => {
     const { audit, base } = world.services;
     const boss = await colleague(world, 'owner');
-    expect(await count('staff_sessions')).toBe(1);
-    world.clock.advance(8 * HOUR);
-    await removeExpired(base);
-    expect(await count('staff_sessions')).toBe(0);
-
-    // three have left: one did something, one was changed, one had asked for something. One only makes a break
-    const [did, changed, asked] = await Promise.all(
-      (['a', 'b', 'c'] as const).map((n) => invited(world, 'viewer', `${n}@example.com`)),
-    );
-    const ids = await world.db.query<{ id: string }>("SELECT id FROM staff WHERE role = 'viewer'");
-    expect([did, changed, asked]).toHaveLength(ids.length);
-    const [one, two, three] = ids.map((row) => row.id) as [string, string, string];
+    const did = await invited(world, 'viewer');
+    const changed = await invited(world, 'viewer');
+    const asked = await invited(world, 'viewer');
     await world.db.query("UPDATE staff SET disabled = TRUE WHERE role = 'viewer'");
-    const { email } = await invited(world, 'editor');
-    const people = async () =>
-      (await world.db.query<{ id: string }>('SELECT id FROM staff')).map((row) => row.id).sort();
     const start = world.clock.now();
-    const write = async (
-      days: number,
-      ...line: Parameters<typeof audit.write> extends [unknown, ...infer L] ? L : never
-    ) => {
-      world.clock.set(start + days * DAY);
-      await audit.write(base.db, ...line);
-    };
-    await write(10, { staff: one }, 'config', undefined, { version: 1 });
-    await write(20, { staff: boss.id }, 'staff.change', two, { role: 'viewer' });
-    await write(30, { staff: boss.id }, 'grant.approve', 'somebody', { requestedBy: three });
+    const onDay = (day: number) => world.clock.set(start + day * DAY);
+    onDay(10);
+    await audit.write(base.db, { staff: did.id }, 'config');
+    onDay(20);
+    await audit.write(base.db, { staff: boss.id }, 'staff.change', changed.id, { role: 'viewer' });
+    onDay(30);
+    await audit.write(base.db, { staff: boss.id }, 'grant.approve', 'somebody', { requestedBy: asked.id });
 
-    const everybody = await people();
-    expect(everybody).toHaveLength(5);
-    const at = async (days: number) => {
-      world.clock.set(start + days * DAY);
-      const detail = await removeOld(base);
-      return { detail, gone: everybody.filter((id) => !left.includes(id)) };
-    };
-    let left = everybody;
-    const after = async (days: number) => {
-      const { detail } = await at(days);
-      left = await people();
-      return { detail, gone: everybody.filter((id) => !left.includes(id)), lines: await count('audit') };
+    const names = new Map(Object.entries({ boss, did, changed, asked }).map(([name, { id }]) => [id, name]));
+    const left = async (day: number) => {
+      onDay(day);
+      await removeOld(base);
+      const people = await world.db.query<{ id: string }>('SELECT id FROM staff');
+      return { lines: await count('audit'), people: people.map(({ id }) => names.get(id)).sort() };
     };
     const lines = await count('audit');
-    expect(await after(730)).toMatchObject({ gone: [], lines });
-    expect(await after(731)).toMatchObject({ gone: [], lines: 3 });
-    expect((await after(740)).gone).toEqual([]);
-    expect(await after(741)).toMatchObject({ gone: [one], lines: 2 });
-    expect(await after(751)).toMatchObject({ gone: [one, two].sort(), lines: 1 });
-    expect(await after(761)).toMatchObject({ gone: [one, two, three].sort(), lines: 0 });
-    // whoever still works here stays, with or without a line, and the log is closed again
-    expect(left).toContain(boss.id);
-    expect(await world.db.query('SELECT 1 FROM staff')).toHaveLength(2);
-    expect(email).toContain('editor');
+    expect(await left(730)).toEqual({ lines, people: ['asked', 'boss', 'changed', 'did'] });
+    expect(await left(740)).toEqual({ lines: 3, people: ['asked', 'boss', 'changed', 'did'] });
+    expect(await left(741)).toEqual({ lines: 2, people: ['asked', 'boss', 'changed'] });
+    expect(await left(751)).toEqual({ lines: 1, people: ['asked', 'boss'] });
+    // whoever still works here stays without any line
+    expect(await left(761)).toEqual({ lines: 0, people: ['boss'] });
+    // and the log is closed again
     await audit.write(base.db, { staff: boss.id }, 'config');
     await expect(world.db.query('DELETE FROM audit')).rejects.toThrow('append-only');
   });

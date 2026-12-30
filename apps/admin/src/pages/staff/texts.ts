@@ -30,7 +30,7 @@ export const t = {
   created: (email: string): string => `${email} is on the team`,
   oneTime: 'One-time password',
   oneTimeText:
-    'It is shown only now. Pass it on in person, by phone or in an encrypted message, never together with the email address.',
+    'It is shown only now and works for seven days. Pass it on in person, by phone or in an encrypted message, never together with the email address.',
   done: 'I have passed it on',
 
   // ---- changing
@@ -38,6 +38,16 @@ export const t = {
   roleSave: 'Save the role',
   roleSaved: (email: string, role: string): string => `${email} now has the role ${role}.`,
   signedOut: 'The person is signed out everywhere and has to sign in again.',
+  passwordTitle: 'Forgot the password?',
+  passwordText: 'Make a one-time password. At the next sign-in the person chooses an own one. The app stays linked.',
+  passwordOff: 'Switch the account on first.',
+  passwordButton: 'New password',
+  passwordConfirmTitle: (email: string): string => `Make a new password for ${email}?`,
+  passwordEffects: {
+    old: 'The old password stops working right away.',
+    check: 'You pass the new one on yourself. Make sure that it is really this person who asks.',
+  },
+  passwordDone: (email: string): string => `New password for ${email}`,
   appTitle: 'Lost the phone?',
   appText: 'Unlink the authenticator app. The person links a new one at the next sign-in.',
   appNone: 'No authenticator app is linked yet.',

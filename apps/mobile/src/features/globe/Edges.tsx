@@ -1,7 +1,7 @@
 /** The lower edge of the globe before the walk and after it. */
 import type { GameErrorCode } from '@game/core';
 import { useState } from 'react';
-import { askGrownUp, nav } from '../../nav/index.ts';
+import { askOnce, nav } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
 import { Button, Speaker, useText } from '../../ui/index.ts';
 
@@ -47,7 +47,7 @@ export function Sunset({ extended }: { extended: boolean }) {
   const t = useText();
   const [refused, setRefused] = useState<GameErrorCode | null>(null);
   const more = async (): Promise<void> => {
-    if (!(await askGrownUp())) return;
+    if (!(await askOnce())) return;
     const longer = useGame.getState().run({ type: 'outing.extend' });
     if (!longer.ok) setRefused(longer.error);
   };

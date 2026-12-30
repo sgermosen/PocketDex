@@ -20,6 +20,10 @@ import { glide, Portrait, usePicture, useTheme } from '../ui/index.ts';
 import { ACTING_S, poseOf } from './acting.ts';
 
 const SIZE = 200;
+/** On a tablet a friend may be as big as the room around it. */
+const WIDE = { from: 700, size: 300 };
+/** One breath. It fits into ACTING_S without a rest. */
+const BREATH_S = 3.75;
 /** From the cue to the second in which the Mist bursts, as on the stage. */
 const BURST_MS = 1_100;
 
@@ -93,6 +97,8 @@ export interface PaintedProps {
   /** 0-1 */
   mist: number;
   moves: ReturnType<typeof usePainted>;
+  /** It has what it needed: it sits still and only breathes, so that somebody can draw around it. */
+  still?: boolean;
   /** Middle and height of what is free between the edges of the screen. null until it is known. */
   room: { middle: number; height: number } | null;
 }
@@ -103,9 +109,10 @@ const coverOf = (mist: number): number => 0.36 + 0.56 * mist;
 const VEIL = 0.62;
 
 /** Lies behind the screen, so that the Mist fills the whole picture and no button lies in it. */
-export function Painted({ species, prismatic, mist, moves, room }: PaintedProps) {
+export function Painted({ species, prismatic, mist, moves, still = false, room }: PaintedProps) {
   const { calm } = useTheme();
   const { width } = useWindowDimensions();
+  const side = width < WIDE.from ? SIZE : WIDE.size;
   const { mood } = species;
   const { jump, shiver, swell, spin, away, friend } = moves;
   // without its pictures there are only drawings, and two drawn faces do not fit on each other
@@ -116,9 +123,12 @@ export function Painted({ species, prismatic, mist, moves, room }: PaintedProps)
   const fit = useSharedValue(0);
   const clock = useSharedValue(0);
   const cover = useSharedValue(1);
+  // calm motion keeps the pose and loses the haste; a friend has nothing to act any more
+  const acts = friend || still ? 0 : calm ? 0.4 : 1;
+  const much = useSharedValue(acts);
   const known = useRef(false);
   const to = room?.middle ?? 0;
-  const size = room ? Math.min(1, Math.max(0.4, (room.height - 12) / SIZE)) : 0;
+  const size = room ? Math.min(1, Math.max(0.4, (room.height - 12) / side)) : 0;
   useEffect(() => {
     if (!size) return;
     // the first place is simply there, afterwards it glides as the camera would
@@ -132,31 +142,33 @@ export function Painted({ species, prismatic, mist, moves, room }: PaintedProps)
     return () => cancelAnimation(clock);
   }, [clock]);
   useEffect(() => {
+    much.value = withTiming(acts, { duration: 600 });
+  }, [acts, much]);
+  useEffect(() => {
     cover.value = withTiming(friend ? 0 : coverOf(mist), { duration: friend ? 420 : 900 });
   }, [friend, mist, cover]);
 
   const place = useAnimatedStyle(() => {
     const act = poseOf(mood, clock.value);
-    // calm motion keeps the pose and loses the haste; a friend has nothing to act any more
-    const much = friend ? 0 : calm ? 0.4 : 1;
+    const breath = calm ? 0 : 0.012 * Math.sin((clock.value * Math.PI * 2) / BREATH_S);
     return {
       opacity: fit.value === 0 ? 0 : 1 - away.value,
       transform: [
-        { translateX: away.value * width * 0.55 + shiver.value * 9 + act.x * SIZE * much },
-        { translateY: middle.value - SIZE / 2 + jump.value + act.y * SIZE * much },
-        { rotate: `${spin.value * 360 + away.value * 14 + act.turn * much}deg` },
-        { scaleX: fit.value * swell.value * (1 + (act.wide - 1) * much) },
-        { scaleY: fit.value * swell.value * (1 + (act.high - 1) * much) },
+        { translateX: away.value * width * 0.55 + shiver.value * 9 + act.x * side * much.value },
+        { translateY: middle.value - side / 2 + jump.value + act.y * side * much.value },
+        { rotate: `${spin.value * 360 + away.value * 14 + act.turn * much.value}deg` },
+        { scaleX: fit.value * swell.value * (1 + (act.wide - 1) * much.value - breath) },
+        { scaleY: fit.value * swell.value * (1 + (act.high - 1) * much.value + breath) },
       ],
     };
   });
   const grey = useAnimatedStyle(() => ({ opacity: cover.value }));
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none" aria-hidden testID="painted-friend">
-      <Animated.View style={[styles.friend, place]}>
-        {face || friend ? <Portrait species={species} size={SIZE} prismatic={prismatic && friend} /> : null}
+      <Animated.View style={[styles.friend, { width: side, height: side }, place]}>
+        {face || friend ? <Portrait species={species} size={side} prismatic={prismatic && friend} /> : null}
         <Animated.View style={[styles.grey, face || friend ? grey : null]}>
-          <Portrait species={species} size={SIZE} look="misted" />
+          <Portrait species={species} size={side} look="misted" />
         </Animated.View>
       </Animated.View>
       <MistVeil amount={friend ? 0 : mist * VEIL} />
@@ -184,6 +196,6 @@ export function Middle({ onRoom }: { onRoom(room: { middle: number; height: numb
 }
 
 const styles = StyleSheet.create({
-  friend: { position: 'absolute', top: 0, alignSelf: 'center', width: SIZE, height: SIZE },
+  friend: { position: 'absolute', top: 0, alignSelf: 'center' },
   grey: { position: 'absolute', top: 0, left: 0 },
 });

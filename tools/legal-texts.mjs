@@ -155,16 +155,23 @@ export function library(folder, values) {
 }
 
 const path = (name) => fileURLToPath(new URL(`../${name}`, import.meta.url));
+const operatorFile = () =>
+  existsSync(path('infra/operator.env')) ? readFileSync(path('infra/operator.env'), 'utf8') : '';
+
+/** Half an address looks like a whole one: without quotes, everything behind a # is a comment. */
+export const cutOff = (file) =>
+  [...file.matchAll(/^([A-Z_]+)=[^"'`\n]*#/gm)].map(
+    ([, name]) => `${name} in infra/operator.env needs quotes, everything behind the # is lost without them`,
+  );
 
 /** Values of the operator: brand.json, then infra/operator.env, then the environment. */
 export function operator() {
   const brand = JSON.parse(readFileSync(path('brand.json'), 'utf8'));
-  const own = existsSync(path('infra/operator.env')) ? parseEnv(readFileSync(path('infra/operator.env'), 'utf8')) : {};
   const values = {
     WEBSITE: brand.website,
     SUPPORT_EMAIL: brand.supportEmail,
     SOURCE_CODE_URL: brand.repository,
-    ...Object.fromEntries(Object.entries(own).filter(([, value]) => value)),
+    ...Object.fromEntries(Object.entries(parseEnv(operatorFile())).filter(([, value]) => value)),
   };
   for (const [key, value] of Object.entries(process.env))
     if (/^LEGAL_[A-Z_]+$/.test(key) && value) values[key.slice('LEGAL_'.length)] = value;
@@ -173,6 +180,7 @@ export function operator() {
 
 export function write() {
   const { texts, problems } = library(path('docs/legal'), operator());
+  problems.push(...cutOff(operatorFile()));
   const file = path('apps/mobile/src/generated/legal.ts');
   mkdirSync(path('apps/mobile/src/generated'), { recursive: true });
   writeFileSync(

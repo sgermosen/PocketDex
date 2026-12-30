@@ -6,9 +6,10 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { playFx } from '../../fx/index.ts';
+import { services } from '../../services/index.ts';
 import { useGame } from '../../state/index.ts';
 import type { Vinyl } from '../../ui/index.ts';
-import { Card, colours, glide, Rewards, SHADOW, SPACE, useText, useTheme, vinyl } from '../../ui/index.ts';
+import { Card, colours, feel, glide, Rewards, SHADOW, SPACE, useText, useTheme, vinyl } from '../../ui/index.ts';
 
 const PLACES = BALANCE.quests.stitchesPerCard;
 const { buttons, thread } = BALANCE.reward.buttonCard;
@@ -34,17 +35,14 @@ export function ButtonCard({ stitches, full }: { stitches: number; full: boolean
   const place = useRef<ComponentRef<typeof View>>(null);
   const sewn = full ? PLACES : stitches;
 
+  const before = useRef(sewn);
   useEffect(() => {
-    if (!full) return;
-    const timer = setTimeout(
-      () =>
-        place.current?.measureInWindow((x, y, width, height) =>
-          playFx('confetti', { at: { x: x + width / 2, y: y + height / 2 } }),
-        ),
-      SEWN_MS,
-    );
+    const more = sewn > before.current;
+    before.current = sewn;
+    if (!more) return;
+    const timer = setTimeout(() => (full ? feast(place.current) : press()), SEWN_MS);
     return () => clearTimeout(timer);
-  }, [full]);
+  }, [sewn, full]);
 
   return (
     <View ref={place} collapsable={false} testID="button-card">
@@ -67,6 +65,17 @@ export function ButtonCard({ stitches, full }: { stitches: number; full: boolean
       </Card>
     </View>
   );
+}
+
+/** One more button sits. */
+function press(): void {
+  services.audio.play('sticker-press');
+  services.haptics.play('light');
+}
+
+function feast(card: ComponentRef<typeof View> | null): void {
+  feel.success();
+  card?.measureInWindow((x, y, width, height) => playFx('confetti', { at: { x: x + width / 2, y: y + height / 2 } }));
 }
 
 function Thread({ sewn }: { sewn: boolean }) {

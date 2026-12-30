@@ -83,10 +83,10 @@ The order comes from the [marketing plan](MARKETING.md#6-launch-in-four-waves). 
 |---|---|---|---|
 | [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj) Art. 5, 25 | Little data, one purpose, protected from the first day | One line per field: [DATA_MAP](legal/DATA_MAP.md). No position leaves the phone: `services/net/privacy-gate.ts` in the app, `http/privacy.ts` on the server. Strict start values: `defaultSafety` in `packages/core/src/player.ts` | G5, G18 |
 | Art. 6 | A legal reason for each use | Grown-up: contract. Child: consent of the parent. Security: legitimate interest | L3 |
-| Art. 7, 8 | A parent says yes for a child. We can prove it. Taking it back is as easy | Only adults open an account. "Add a child" stores the version of the text and the time (`consents`). Removing the child takes the yes back, at once | G3, G17, G20 · L2, L17 |
+| Art. 7, 8 | A parent says yes for a child. We can prove it. Taking it back is as easy | Only adults open an account. "Add a child" stores the version of the text and the time (`consents`), and takes only a text that exists. Removing the child takes the yes back, at once | G3, G17 · L2, L17 |
 | Art. 9 | No data about health without a clear yes | We ask nothing about health. *Gentle mode*, or a figure with a hearing aid or wheelchair, could be read as a hint | L3 |
 | Art. 12-14 | Information that people understand, children too | [Notice for grown-ups](legal/en/privacy-notice.md), [eight sentences for children](legal/en/privacy-for-children.md), English and Spanish | G6 |
-| Art. 15-20 | See, correct, take along, delete | Built on the server: export, delete a family, delete one child. Letters: answer within one month | G6, G7, G21 |
+| Art. 15-20 | See, correct, take along, delete | Built on the server: export, delete a family, delete one child, a letter when everything is gone. Questions by letter: answer within one month | G6, G7 |
 | Art. 22 | No machine decides alone | The risk score blocks nobody. A person decides in the console | - |
 | Art. 27, 37 | Representative in the EU, data protection officer | Placeholders in the notice | L5 |
 | Art. 28, 44 | Contracts with helpers. Data leaves the EU only under conditions | Two helpers: hosting and mail. Choose both in the EU | Owner |
@@ -118,10 +118,10 @@ disagree. **For our game the number does not matter:** only an adult opens an ac
 |---|---|---|
 | 1 | The child plays as a guest. We store nothing | Built |
 | 2 | "Hand the phone to your grown-up": question, year of birth, email, password | Server built. Screens: G6 |
-| 3 | First email: who we are, what we want to store, how to say no. The link confirms the address | Email built, words missing: G3 |
+| 3 | First email: who we are, what we want to store, how to say no. The link confirms the address | Built |
 | 4 | "Add a child": text, empty box, button. Version and time are stored | Server built. Screen: G6 |
 | 5 | Second email a day later: what was agreed, and how to take it back | Missing: G3 |
-| 6 | No answer? After 14 days everything is gone | Missing: G3 |
+| 6 | No answer? After 14 days everything is gone, without another letter | Built |
 | 7 | New data or a new use: we ask every parent again | [Rule](legal/README.md#4-versions-and-dates) |
 
 ### 4.2 United Kingdom
@@ -160,8 +160,8 @@ disagree. **For our game the number does not matter:** only an adult opens an ac
 | Rule | What it asks | Where we do it | Open |
 |---|---|---|---|
 | [COPPA](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312), new version in force for everybody since 22 April 2026 | A parent's yes before collecting data of a child under 13 | Guest: we collect nothing. The position: what "[is stored on the device and is never transmitted](https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions)" is not collected, says the FTC | L1 |
-| [§ 312.4](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.4) notice | Direct notice to the parent, notice on the web, with time limits and reasons for technical numbers | First email, privacy notice sections 2, 6 and 10 | G3 |
-| § 312.5 way of consent | Email and a second step are enough only if a child's data is **not shown to others** | Without friends: yes. With friends, others see an invented name, a figure and a level | L2 |
+| [§ 312.4](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.4) notice | Direct notice to the parent, notice on the web, with time limits and reasons for technical numbers | First email, privacy notice sections 2, 6 and 10 | - |
+| § 312.5 way of consent | Email and a second step are enough only if a child's data is **not shown to others** | Without friends: yes. With friends, others see an invented name, a figure and a level | G3 · L2 |
 | § 312.6, 312.7 | Parents see and delete. Never ask a child for more than the game needs | Export, delete. The guest has the whole game | - |
 | [§ 312.8](https://www.law.cornell.edu/cfr/text/16/312.8) security | A written programme, a named person, a yearly check, written promises of the helpers | Material: SECURITY.md | Owner |
 | [§ 312.10](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.10) time limits | Never keep for ever. The FTC [wrote to four companies](https://www.ftc.gov/news-events/news/press-releases/2026/12/ftc-warns-four-companies-about-compliance-childrens-privacy-law) about this on 22 December 2026 | DATA_MAP section 6, notice section 2 | G4 |
@@ -207,7 +207,7 @@ Numbers belong to the [App Review Guidelines](https://developer.apple.com/app-st
 | 3.1.1 | Everything digital is bought through Apple | `services/phone/store.ts`. Receipts are checked on the server | - |
 | 4.5.4 | The game works without notifications | Off at first, for grown-ups only, made on the phone | - |
 | 5.1.1(i) | Privacy notice in the store **and in the app**, with time limits | Text ready | G6 |
-| 5.1.1(v) | Play without an account. [Delete the account in the app](https://developer.apple.com/support/offering-account-deletion-in-your-app/), and say when it is done | Guest. Deletion on the server | G6, G21 |
+| 5.1.1(v) | Play without an account. [Delete the account in the app](https://developer.apple.com/support/offering-account-deletion-in-your-app/), and say when it is done | Guest. Deletion on the server, with a letter when it is done | G6 |
 | 5.1.2(i) | Never force a permission | Without location: steps. Without steps: sofa. Without camera: 3D picture | - |
 | 5.1.2(vi), 5.1.3 | Nothing from camera, AR or motion for advertising | Camera and steps stay on the phone. Metres are used only in the game | - |
 | [App Privacy](https://developer.apple.com/app-store/app-privacy-details/) | Declare what is stored | [STORE_FORMS, section 2](legal/STORE_FORMS.md#2-apple-app-privacy). **Metres per day are "Fitness"** | Owner |
@@ -327,7 +327,7 @@ not be enough: somebody from PEGI also named reasons to come back ["at seasonal 
 | # | What is missing | What to do | Where | Before |
 |---|---|---|---|---|
 | G1 | *Done.* Ages 13 to 17 counted as grown-ups | Third card "10 to 17". Grown-up means 18 | `packages/core/src/ids.ts`, `packages/i18n` | B |
-| G3 | First email without the notice. No second email. Sign-ups that nobody confirmed stay for ever | Words are ready: [parental-consent.md](legal/en/parental-consent.md). A job after 14 days | `mail/texts.ts`, `jobs/cleaning.ts` on the server | B |
+| G3 | *Done, with tests:* the first email is the notice and says who we are; an address that nobody confirms is forgotten after 14 days. Missing: the second email, a day after the yes | [T-079](../tasks/T-079-take-back-a-yes-or-leave-with-a-letter.md). Words are ready: [parental-consent.md](legal/en/parental-consent.md), text 3 | `services/letters.ts` on the server | B |
 | G4 | Time limits. *Done:* numbers of a day, opened gifts, answered questions and unfinished requests go after 90 days. Missing: trades when they come, logs, bills | 90 days after the end, too. The [weekly line](DEPLOYMENT.md#63-the-first-start) in the `crontab`. Years for bills = `{{RECEIPT_YEARS}}` | `jobs/cleaning.ts`, `services/settlement.ts` | B |
 | G5 | *Done:* the build test knows the two texts of [section 5.3](#53-a-reason-for-every-permission) and refuses them when a library puts in its own words, and it refuses Google's scanner. Missing: nobody has watched a real phone | Watch the network of a real phone: [1.3](legal/RELEASE_CHECKLIST.md#1-the-build) | `apps/mobile/privacy-rules.json` | A |
 | G6 | The texts are in the app (`npm run legal`, `contracts/legal.ts`), and `nav.ts` has the screens `legal` and `credits`. The screens themselves are missing | Build them: notice (two versions), consent, terms, refunds, rules, first walk, credits with licences | `apps/mobile/src/features` | B. First walk: A |
@@ -343,8 +343,8 @@ not be enough: somebody from PEGI also named reasons to come back ["at seasonal 
 | G17 | The proof of a yes disappears with the child. `given_by` gets empty when that grown-up leaves. *Done:* the export is complete | Decide with L17 | `consents` in `001_accounts.sql` | B |
 | G18 | *Done in the saved game:* exact times older than 90 days become noon of their day. The list of bookings on the server (`ledger`) still keeps them | The same for `ledger` | `apps/server/src/db/migrations` | Launch |
 | G19 | *Done, with a test.* A new installation empties the keychain of an iPhone first | - | `apps/mobile/src/state/fresh-installation.ts` | - |
-| G20 | The server takes any word as the version of the consent | Accept only the version of today | `routes/family.ts` | B |
-| G21 | No email "everything is deleted" | One more text. Apple asks for it | `services/farewell.ts` | B |
+| G20 | *Done, with a test.* The server took any word as the version of the consent | A new text goes into `CONSENT_VERSIONS`: [versions](legal/README.md#4-versions-and-dates) | `services/consent-versions.ts` | - |
+| G21 | *Done, with a test.* There was no email "everything is deleted" | - | `services/farewell.ts` | - |
 | G22 | *Done.* Comments said that a map square has 50 to 95 km². In the north it is less: 43 at 48°, 24 at 60° | - | `api.ts`, `geo.ts`, `tile.ts`, `client.ts`, ARCHITECTURE, ADR 003 | - |
 | G25 | *Done.* The handshake of two people was on at first only for ages 4 to 6 | Also for 7 to 9: [doctors](research/05-health-learning-value.md#3-safe-walking) want an adult with most children under ten | `packages/core/src/player.ts` | A |
 | G27 | *Done:* the sign "Live map" beside the metres of the walk. Missing: "your grown-ups see how far you walked" | [SECURITY.md](SECURITY.md#6-children-online) promises it | Screens `globe`, `family` | B |

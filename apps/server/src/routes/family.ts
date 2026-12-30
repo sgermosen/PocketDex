@@ -18,7 +18,7 @@ const familyName = z
   );
 
 export const familyRoutes: Area = ({ router, services }) => {
-  const { base, families, farewell, players } = services;
+  const { accounts, base, families, farewell, players } = services;
 
   router.route('GET /v1/me', {
     access: 'player',
@@ -26,20 +26,22 @@ export const familyRoutes: Area = ({ router, services }) => {
     async handler({ session }) {
       const { db } = base;
       const row = await players.read(db, session.playerId);
-      const family = await families.info(db, session.familyId);
-      const [account] = await db.query<{ verified: boolean; delete_after: number | null }>(
-        'SELECT verified_at IS NOT NULL AS verified, delete_after FROM accounts WHERE player_id = $1',
-        [session.playerId],
-      );
+      const family = await families.info(db, session.familyId, session.role);
+      const { purchases, monthlyCapCents, raise } = await families.read(db, session.familyId);
+      // children have no address, and money that waits is nothing for them
+      const account = session.role === 'adult' ? await accounts.account(db, session.playerId) : null;
       return {
         me: family.members.find((m) => m.playerId === session.playerId)!,
         family,
-        safety: row.state.safety,
-        // children have no address; for them nothing is waiting
-        emailVerified: account?.verified ?? true,
+        // a higher limit counts from the first second; the copy in the state follows a few minutes later
+        safety: { ...row.state.safety, purchases, monthlyCapCents },
+        emailVerified: !account || (await families.isVerified(db, session.playerId)),
         friendCode: row.friendCode,
         pendingApprovals: await services.pendingApprovals(session),
-        ...(account?.delete_after ? { deleteAfter: account.delete_after } : {}),
+        ...(account ? { email: account.email } : {}),
+        ...(account && raise ? { nextCap: raise } : {}),
+        ...(account?.deleteAfter ? { deleteAfter: account.deleteAfter } : {}),
+        ...(row.suspended ? { suspended: true } : {}),
       };
     },
   });

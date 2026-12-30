@@ -20,7 +20,7 @@ import { atHome, changed, sleepsAt } from './garden-guests.ts';
 import type { Idea, Life } from './garden-life.ts';
 import { createLife } from './garden-life.ts';
 import type { Garden } from './garden-places.ts';
-import { away, closestPlaces, placesFor } from './garden-places.ts';
+import { away, closestPlaces, FRONT, placesFor } from './garden-places.ts';
 import { gateFor } from './garden-ways.ts';
 import type { Daytime } from './use-daytime.ts';
 
@@ -123,10 +123,11 @@ export function GardenFriends({ friends, buddy, pots, garden, time, watched }: P
     const next = changed(before, friends, opened);
     const stand = new Map(before.map(({ friend: { uid }, home }) => [uid, life.where(uid) ?? home]));
     const uids = next.filter(({ leaves }) => !leaves).map(({ friend }) => friend.uid);
+    const front = [...life.spots].find(([, spot]) => spot === FRONT)?.[0];
     const places =
       ground.current === garden
         ? life.spots
-        : closestPlaces(garden, new Map([...stand].filter(([uid]) => uids.includes(uid))));
+        : closestPlaces(garden, new Map([...stand].filter(([uid]) => uids.includes(uid))), front);
     ground.current = garden;
     const spots = placesFor(garden, uids, buddy, places);
     life.people(dwellersOf(next, time), spots, buddy);

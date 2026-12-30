@@ -25,6 +25,7 @@ import type { QualityLevel } from '../stage/quality.ts';
 import { measured } from '../stage/use-quality.ts';
 import { engine, payments, useDevice, useGame, useParty, useSession, useWorld } from '../state/index.ts';
 import { testing } from '../state/testing.ts';
+import { pretendKeyboard } from '../ui/keyboard.ts';
 import type { Air } from './registry.ts';
 import { debugTargets, useDebugWeather } from './registry.ts';
 
@@ -153,6 +154,8 @@ export const controls = {
     }
     return false;
   },
+  /** Opens a keyboard of this height, as a phone does when somebody types. 0 closes it. */
+  keyboard: (points: number): void => pretendKeyboard(points),
   /** What the phone answers when it asks for a grown-up: 'ask' shows the real question. */
   grownUp(answer: 'ask' | 'yes' | 'no'): void {
     grownUpAnswer.current = answer;

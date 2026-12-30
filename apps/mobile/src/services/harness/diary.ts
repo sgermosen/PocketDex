@@ -1,4 +1,4 @@
-/** What a pretend phone has played, shaken, shown and shared, so that tests can look it up. */
+/** What a pretend phone has played, shaken, shown, shared and opened, so that tests can look it up. */
 export interface Diary {
   sounds: string[];
   music: Array<string | null>;
@@ -6,10 +6,21 @@ export interface Diary {
   notes: Array<{ id: string; title: string; body: string; at: number }>;
   shared: string[];
   saved: string[];
+  /** Pages and letters that would have left the app. */
+  opened: string[];
   /** true = the screen was told to stay on, false = it may go dark. */
   awake: boolean[];
 }
-export const diary: Diary = { sounds: [], music: [], haptics: [], notes: [], shared: [], saved: [], awake: [] };
+export const diary: Diary = {
+  sounds: [],
+  music: [],
+  haptics: [],
+  notes: [],
+  shared: [],
+  saved: [],
+  opened: [],
+  awake: [],
+};
 
 export function write<K extends keyof Diary>(page: K, entry: Diary[K][number]): void {
   const list = diary[page] as Array<Diary[K][number]>;

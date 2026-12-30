@@ -17,7 +17,14 @@ import { firstScreen } from './nav/first.ts';
 import { useStageHidden } from './nav/hooks.ts';
 import { connectScreens, nav, navStore } from './nav/nav.ts';
 import { Opening, SPLASH } from './nav/Opening.tsx';
-import { Screens, useGrownUpDoor, useInvitations, useSignsOfLife, useSystemBack } from './nav/Screens.tsx';
+import {
+  Screens,
+  useEndOfTyping,
+  useGrownUpDoor,
+  useInvitations,
+  useSignsOfLife,
+  useSystemBack,
+} from './nav/Screens.tsx';
 import { HudBar, Tabs } from './nav/ShellBars.tsx';
 import { codeOf, remember } from './nav/stumbles.ts';
 import { services } from './services/index.ts';
@@ -104,6 +111,7 @@ function Game() {
   const met = useFirstScreen();
   useSystemBack();
   useSignsOfLife();
+  useEndOfTyping();
   useGrownUpDoor();
   useInvitations(met);
   useReactions();

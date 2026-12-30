@@ -11,6 +11,7 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
+import { cutOff } from '../tools/legal-texts.mjs';
 
 const path = (name) => fileURLToPath(new URL(name, import.meta.url));
 const read = (name) => readFileSync(path(name), 'utf8');
@@ -60,10 +61,8 @@ if (!existsSync(path('operator.env'))) {
   );
   console.log('Created infra/operator.env. Fill it in.');
 }
-const operatorFile = read('operator.env');
-for (const [, name] of operatorFile.matchAll(/^([A-Z_]+)=[^"'`\n]*#/gm))
-  problems.push(`${name} in infra/operator.env needs quotes, everything behind the # is lost without them`);
-const filledIn = Object.entries(parseEnv(operatorFile)).filter(([, value]) => value);
+problems.push(...cutOff(read('operator.env')));
+const filledIn = Object.entries(parseEnv(read('operator.env'))).filter(([, value]) => value);
 const own = {
   WEBSITE: brand.website,
   SUPPORT_EMAIL: brand.supportEmail,

@@ -124,6 +124,9 @@ describe('the way back of the phone', () => {
     finish();
     expect(nav.systemBack()).toBe(false);
     expect(open()).toEqual(['welcome']);
+    // a screen reader has a gesture of its own for "back", and that one never leaves the app
+    nav.back();
+    expect(open()).toEqual(['welcome']);
   });
 });
 

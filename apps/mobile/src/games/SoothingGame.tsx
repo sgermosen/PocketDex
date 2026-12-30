@@ -3,6 +3,7 @@ import type { MiniGameId, MiniGameSpec } from '@game/core';
 import { bigBreaths } from './models/big-breaths.ts';
 import { lullaby } from './models/lullaby.ts';
 import { copycat, nightLights } from './models/row.ts';
+import { statue } from './models/statue.ts';
 import { tippyTap } from './models/tippy-tap.ts';
 import { warmHeart } from './models/warm-heart.ts';
 import { LULLABY } from './numbers.ts';
@@ -11,6 +12,7 @@ import { BigBreaths } from './toys/BigBreaths.tsx';
 import { Copycat } from './toys/Copycat.tsx';
 import { Lullaby } from './toys/Lullaby.tsx';
 import { NightLights } from './toys/NightLights.tsx';
+import { Statue } from './toys/Statue.tsx';
 import { TippyTap } from './toys/TippyTap.tsx';
 import { WarmHeart } from './toys/WarmHeart.tsx';
 
@@ -36,7 +38,9 @@ const breathe = (props: SoothingGameProps) => (
 const GAMES: Record<MiniGameId, (props: SoothingGameProps) => React.ReactElement> = {
   'big-breaths': breathe,
   'warm-heart': (props) => <Play {...props} model={warmHeart} Toys={WarmHeart} say={() => 'games.warm-heart.say'} />,
-  statue: breathe,
+  statue: (props) => (
+    <Play {...props} model={statue} Toys={Statue} say={(_, big) => (big ? 'games.statue.look' : 'games.statue.say')} />
+  ),
   'night-lights': (props) => (
     <Play
       {...props}

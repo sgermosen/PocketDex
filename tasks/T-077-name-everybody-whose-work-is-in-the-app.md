@@ -53,4 +53,13 @@ enough to be carried along (gap G6 in `docs/COMPLIANCE.md`).
 - [ ] A new dependency without a licence file still gets an entry, and one with a forbidden licence still fails as before.
 
 ## Where it stands
-Just started.
+**Works:** nothing in the repository yet. The research is done for the most part: which native parts are inside, and where their licences are.
+**Missing:** everything under *Steps*. Next step: `reachable` and `notice` in `tools/licences.mjs` with `tools/test/licences.test.ts`.
+
+What the research found, 30 December 2026 (sources: `raw.githubusercontent.com` can be reached from here, Maven of Google cannot):
+
+- **The list of the pods on the iPhone is known** from the log of the build of 24 December: DoubleConversion, RCT-Folly, SocketRocket, ViroKit, Yoga, boost, fast_float, fmt, glog, hermes-engine, OpenIAP (Swift package) and,
+  inside of `expo-image`, SDWebImage with its AVIF, SVG and WebP coders, libavif, libdav1d. ZXingObjC is not in the app: `barcodeScannerEnabled` is false.
+- **The podspec of DoubleConversion says MIT, its source says BSD-3-Clause.** So the licence is taken from the source, never from a podspec.
+- **The 3D engine carries others along** (names of functions in `libviro_renderer.so`, sources in `ReactVision/virocore`): Bullet, FreeType, Protocol Buffers, Poly2Tri, tinygltf, tinyobjloader, stb_image, JSON for Modern C++,
+  GLM, GIFLIB, the Google VR SDK, the OpenXR loader and the ARCore SDK.

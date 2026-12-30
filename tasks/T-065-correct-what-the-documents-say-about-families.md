@@ -66,8 +66,20 @@ Why each new sentence is true (look, do not believe):
 
 ## Done when
 - [ ] The verify command is green, and the grep of step 5 finds nothing else.
-- [ ] Both refund pages have the same new date in all four places.
-- [ ] Somebody who speaks Spanish every day has it on the list to read (`docs/legal/README.md` section 5): write it into your page of the journal.
+- [x] Both refund pages have the same new date in all four places.
+- [x] Somebody who speaks Spanish every day has it on the list to read (`docs/legal/README.md` section 5): write it into your page of the journal.
 
 ## Where it stands
-Just started.
+Begun 30 December, 00:00 UTC.
+
+- **Works:** steps 1 to 4: the sentences in UX_BLUEPRINT 11, SECURITY 6, ENGAGEMENT E9 and ADD_A_SCREEN, both refund pages (version 2026-12-30), the comments, the title *Tied Together*, the line for a Spanish reader in the journal
+- **Missing:** the verify command
+- **Next step:** the verify command, then read the whole change once more
+
+Decided, and why:
+- Two rows of the table were repaired before this task began: UX_BLUEPRINT 12 "No network" and COMPLIANCE 5.4 `expo-camera`. They say something true in other words, so they stay as they are
+- The new date is 2026-12-30: the day of the change in UTC, like all times of this backlog
+- `rules/trails.ts`: the second half of the same sentence was wrong as well. It said "first the one of this globe, then one that is still missing in the album". The rule and its test ("first to the one that is missing in the album",
+  `packages/core/test/quests.test.ts`) do it the other way round, so the sentence says that now
+- `TextField.tsx`: the last sentence of the comment ("looks like a form and not like a toy") stays, because only the part about typing was wrong
+- The grep still finds two lines on purpose: the page of the journal of 24 December tells how it was, and `docs/research/03-engagement-psychology.md` gives an advice about families, it does not describe our quest

@@ -46,10 +46,11 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 
 | Data | Field | Why | Basis | Kept | Sees |
 |---|---|---|---|---|---|
-| Email address | `accounts.email_enc` (encrypted), `email_hash` | Log in, ask for consent, write about the account | C | Profile. Never confirmed: 14 days (G3) | Own export. Staff can search for an address that they already know; the console never shows one |
+| Email address | `accounts.email_enc` (encrypted), `email_hash` | Log in, ask for consent, write about the account | C | Profile. Never confirmed: 14 days after the last letter, and the family with it when nobody else is there | Own export. Staff can search for an address that they already know; the console never shows one |
 | Password | `accounts.password_hash` | Log in | C | Profile | Nobody, not even we |
 | "Is an adult" | `players.role`. The year of birth is asked, never stored | Only adults open an account | L | Profile | Family, support |
 | When the terms were accepted, account opened, email confirmed | `terms_at`, `created_at`, `verified_at` | Proof | C | Profile | Own export |
+| When we last wrote to an address that is not confirmed | `accounts.verify_sent_at` | The letter says "after 14 days", and they begin with it | C | Until the address is confirmed or forgotten | Own export |
 | Wish to delete the account | `delete_after` | 14 days to change one's mind | C | 14 days | Own |
 | **Consent**: which text, for which child, by whom, when | `consents` | Proof: Art. 7(1) GDPR, COPPA | L | Until the child's profile is deleted (G17) | Own export |
 | Family name, free text up to 30 characters | `families.name_enc` (encrypted) | Find each other | C | Profile | Family |
@@ -116,7 +117,7 @@ Friends, questions and gifts are built, trades and playing on several phones not
 |---|---|---|---|---|---|
 | Purchases on or off, monthly limit | `families.purchases`, `cap_cents`, `next_cap_*` | Protection | C | Profile | Parents |
 | Order: product, price, times, state, who ordered, for whom | `orders` | Deliver, refund, taxes | C, L | 10 years in the code. Must be the same as `{{RECEIPT_YEARS}}` | Parents, support |
-| Receipt of the store. No card, no name | `orders.receipt_enc` (encrypted) | Proof, refund | C, L | Deleted with the family | Nobody |
+| Receipt of the store. No card, no name | `orders.receipt_enc` (encrypted) | Proof, refund | C, L | Deleted with the family, or with the grown-up who has paid | Nobody |
 | Number of the payment | `orders.transaction_id` | A receipt works only once, taxes | I, L | Like the order. Stays without a link when the family is deleted | Own export |
 
 ### G. Phones and security
@@ -177,7 +178,7 @@ above the 3 km² which [Google calls "approximate"](https://developer.android.co
 | Backups 14 days | `BACKUP_KEEP_DAYS` | Yes |
 | 12 months without playing: letter after 11 months, then deleted | `farewell.deleteInactive` | Yes |
 | Numbers per day: 90 days | `REPORT_DAYS` in `jobs/cleaning.ts` | Yes |
-| Address never confirmed: 14 days | - | **No job** (G3) |
+| Address never confirmed: 14 days, without another letter | `farewell.forgetUnconfirmed` | Yes. After a restored backup these days begin again (`infra/backup/backup.sh`) |
 | Signs of automatic play: 180 days | `SIGNAL_DAYS` | Yes |
 | Phones without a login: 60 days | `DEVICE_DAYS` | Yes |
 | Moves: 8 days, seeds: 30 days, codes: minutes to 72 hours, counters: up to 7 days | `removeExpired`, `removeOld` | Yes |
@@ -192,7 +193,7 @@ COPPA wants a written rule like this one [inside the notice for parents](https:/
 | Deleted | Goes at once or after 14 days | Stays |
 |---|---|---|
 | One child | Profile, saved game, days, list of things, consent, logins | Orders, without the child |
-| One of two grown-ups | Only the own part | The family and the children. **Who is now the parent who agreed?** L17 |
+| One of two grown-ups | Only the own part, and the receipts of what this one has paid | The family and the children. **Who is now the parent who agreed?** L17 |
 | The last grown-up | The whole family | Order, price, dates, payment number, without a link to a person |
 
 The export (`GET /v1/account/export`) shows the same data to the grown-up, without passwords, keys and the receipts of the stores. New areas must register their data in

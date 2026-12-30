@@ -92,11 +92,12 @@ Looked at by somebody who builds nothing here (30 December, 00:05 UTC). Repair i
 - Same card: below the question the upper edge of the next thing peeks out right above the seam and looks like a leftover. Either enough of it is visible to say "there is more", or nothing
 
 ## Where it stands
-**Works:** `src/meet/` with its three pieces (types and unit tests; not looked at in the app yet), `e2e/support/meet.ts`, all texts in both languages, `beats.ts` and `pace.ts` with tests that play by the real rules.
+**Works:** the whole meeting can be played from the Mist to the card, with and without the 3D picture, and the globe opens it by itself. `src/meet/` with all its pieces (the welcome uses them too), all texts in both languages,
+unit tests for `beats.ts` and `tracing.ts` with the real rules, `e2e/support/meet.ts` (`drawLine`, `drawRibbon`, `drawDuet`, `takeTime`).
 
-**Missing:** the screen itself (`features/encounter/`), its registration, `e2e/encounter.spec.ts`, every picture.
+**Missing:** `e2e/encounter.spec.ts` is written but not every test of it has been played yet. Pictures with the 3D picture for feel, ribbon, colours and card have not been looked at. `npm run check` at the end.
 
-**Next step:** `EncounterScreen.tsx` with one component for each beat, then the first pictures.
+**Next step:** play `e2e/encounter.spec.ts` in parts (`npm run e2e -- encounter -g "a new friend"`), look at each picture in `.shots/encounter/`, repair what is not beautiful.
 
 ### Decisions
 - Taken although T-047 is not marked `done` yet: its work is finished, only the review is missing
@@ -110,3 +111,15 @@ Looked at by somebody who builds nothing here (30 December, 00:05 UTC). Repair i
 - **Big buttons and a duet go together:** two buttons, one for each hand. A screen reader can let the ribbon draw itself
 - **The Mist that is seen never grows:** `0.35 + 0.65 x mist / mistMax`. With the plain share a friend with 5 % left would have got more Mist again in the ribbon, where 0.35 are shown
 - **The pause after a round follows its sentence** (at least 1.8 s, longer for long ones and when it is read aloud). With 1.8 s for all of them a child that cannot read would only hear the beginning
+- **The Mist is whole only in the first beat.** Then it parts to 0.62: with more of it the stage shows a grey cloud, and nobody can tell the feeling of a cloud. From there it goes down to 0.35 with every round
+- **The painted friend is its true portrait below a grey one.** The picture in the Mist (`<id>.mist`) has no face. It acts its feeling with the whole sticker (`acting.ts`), with the same moves that the hints talk about.
+  Before the ribbon it has what it needed, so it sits still: nobody can draw around somebody who stomps
+- **The painted pieces and the pauses of the big moment live in `src/meet/`**, because the welcome needs them as well and features never import each other
+- **One Wick stays in his place from the first beat to the last answer**, only his words change (`wick.ts`). In a game, over the ribbon and in front of true colours he is silent. During the ribbon his words lie above the pane, where no hand
+  covers them, and the buttons below it
+- **The card lies in `footer`, not in `panel`**: a panel gets at most half of the height, and "We talked about it" would have been hidden. No second portrait in it, the friend itself sits above
+- **Charms hop one after the other and then rest** for a few seconds: calmer for the eye, and a finger (or a test) hits something that stands still
+- **Somebody that this phone does not know waits outside** (`purify.leave`), otherwise globe and encounter would open and close each other for ever. When the rules refuse a step, because another phone of the family has gone on, the screen
+  closes without a question. A treat that is gone in the meantime means: the same round without it
+- **While the question "Shall it wait here for you?" is open, no beat runs** and the game is taken away. After "I'll stay" it begins again, but the Mist that it had thinned does not come back
+- **Two sentences of the chart were changed** (dream: a blanket, a lullaby): "First, a blanket." and "Then, a lullaby." did not work alone, and here each one stands alone

@@ -14,9 +14,11 @@ import {
   Icon,
   RibbonTitle,
   ROUND,
+  SoftEdges,
   SPACE,
   say,
   Tag,
+  useEdges,
   useText,
   useTheme,
   Words,
@@ -39,6 +41,7 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
   const { readAloud, language, calm } = useTheme();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const { above, below, scrolls } = useEdges();
   const { isNew, duet } = friend;
   // the album remembers it at once, but the question stays until this card is closed
   const [knew] = useState(() => useGame.getState().player.album[species.id]?.talked === true);
@@ -60,43 +63,47 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
         <View style={styles.name}>
           <RibbonTitle title={species.name} colour={species.tint[0]} />
         </View>
-        <ScrollView
-          style={{ maxHeight: height - insets.top - insets.bottom - REST }}
-          contentContainerStyle={styles.page}
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={styles.tags}>
-            {isNew ? (
-              <Tag icon="tab-album" label={t('encounter.card.newPage')} colour={colours.honey} />
-            ) : (
-              <Tag icon="emote-hi" label={t('encounter.card.again')} colour={colours.honey} />
-            )}
-            {duet ? <Tag icon="hand-in-hand" label={t('encounter.card.together')} colour={species.tint[1]} /> : null}
-          </View>
-          <Words kind="story" align="center" onPress={read}>
-            {species.moment}
-          </Words>
-          <Card look="felt" colour={species.tint[0]} stitched={false} style={styles.talk}>
-            <Icon name={talked ? 'heart' : knew ? 'gift' : 'talk'} size={40} />
-            <Words kind="strong" style={styles.words} onPress={read}>
-              {talked ? t('encounter.card.heard', { name: species.name }) : closing}
+        <View>
+          <ScrollView
+            style={{ maxHeight: height - insets.top - insets.bottom - REST }}
+            contentContainerStyle={styles.page}
+            showsVerticalScrollIndicator={false}
+            {...scrolls}
+          >
+            <View style={styles.tags}>
+              {isNew ? (
+                <Tag icon="tab-album" label={t('encounter.card.newPage')} colour={colours.honey} />
+              ) : (
+                <Tag icon="emote-hi" label={t('encounter.card.again')} colour={colours.honey} />
+              )}
+              {duet ? <Tag icon="hand-in-hand" label={t('encounter.card.together')} colour={species.tint[1]} /> : null}
+            </View>
+            <Words kind="story" align="center" onPress={read}>
+              {species.moment}
             </Words>
-          </Card>
-          {knew || talked ? null : (
-            <Button
-              label={t('encounter.card.talked')}
-              icon="emote-hug"
-              kind="secondary"
-              wide
-              feeling={null}
-              onPress={() => {
-                setTalked(true);
-                onTalk();
-              }}
-              testID="encounter-talked"
-            />
-          )}
-        </ScrollView>
+            <Card look="felt" colour={species.tint[0]} stitched={false} style={styles.talk}>
+              <Icon name={talked ? 'heart' : knew ? 'gift' : 'talk'} size={40} />
+              <Words kind="strong" style={styles.words} onPress={read}>
+                {talked ? t('encounter.card.heard', { name: species.name }) : closing}
+              </Words>
+            </Card>
+            {knew || talked ? null : (
+              <Button
+                label={t('encounter.card.talked')}
+                icon="emote-hug"
+                kind="secondary"
+                wide
+                feeling={null}
+                onPress={() => {
+                  setTalked(true);
+                  onTalk();
+                }}
+                testID="encounter-talked"
+              />
+            )}
+          </ScrollView>
+          <SoftEdges above={above} below={below} />
+        </View>
         {isNew ? <PageShine run={1} delay={700} round={ROUND.large} /> : null}
       </Card>
     </Animated.View>

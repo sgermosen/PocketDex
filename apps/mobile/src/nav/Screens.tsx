@@ -12,8 +12,8 @@ import { awake } from './bright.ts';
 import { createDoor } from './door.ts';
 import { codeFromLink } from './invite.ts';
 import { Layer } from './Layer.tsx';
-import { askGrownUp, moves, nav, navStore } from './nav.ts';
-import { alive, front, isShown } from './stack.ts';
+import { askGrownUp, grownUpsInside, moves, nav, navStore } from './nav.ts';
+import { front, isShown } from './stack.ts';
 
 /** All open screens of one kind. App.tsx puts HUD and tab bar between the two kinds. */
 export function Screens({ kind }: { kind: 'full' | 'sheet' }) {
@@ -63,11 +63,10 @@ export function useSignsOfLife(): void {
 /** Whoever gets the phone back finds no open page of the grown-ups. */
 export function useGrownUpDoor(): void {
   useEffect(() => {
-    const inside = (): boolean => alive(navStore.getState().stack).some((one) => one.grownUp);
     const door = createDoor({
       now: () => services.clock.now(),
       timers: realTimers,
-      inside,
+      inside: grownUpsInside,
       ask() {
         const { askGrownUp: askAgain, locale } = useDevice.getState();
         return askAgain(createTranslator(locale)('shell.door.stillHere'));
@@ -78,7 +77,7 @@ export function useGrownUpDoor(): void {
     const stop = useDevice.subscribe((now, before) => {
       if (now.parentUntil === before.parentUntil) return;
       door.follow(now.parentUntil);
-      if (now.parentUntil > 0 || !inside()) return;
+      if (now.parentUntil > 0 || !grownUpsInside()) return;
       moves.dropGrownUp();
       // a question that belonged to these pages has nobody left who could answer it
       grownUpGate.cancel();

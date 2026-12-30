@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { LegalBlock, LegalId, LegalLibrary, LegalWords } from '../../apps/mobile/src/contracts/legal.ts';
-import { blocks, DOCUMENTS, document, library, words } from '../legal-texts.mjs';
+import { blocks, cutOff, DOCUMENTS, document, library, words } from '../legal-texts.mjs';
 
 const FOLDER = new URL('../../docs/legal', import.meta.url).pathname;
 const read = (name: string) => readFileSync(`${FOLDER}/${name}`, 'utf8');
@@ -76,6 +76,15 @@ describe('a store build', () => {
       missing: [],
       text: { draft: false, version: '2026-12-24' },
     });
+  });
+  it('notices an address that would be cut at a # without a word', () => {
+    const file = (address: string) =>
+      `# Never commit this file. A # needs quotes\nOPERATOR_NAME=Ada Otter\nOPERATOR_ADDRESS=${address}\n`;
+    for (const address of ['Calle 5 #12', 'Calle 5#12']) {
+      expect(cutOff(file(address))).toEqual([expect.stringMatching(/^OPERATOR_ADDRESS in .* needs quotes/)]);
+      for (const quote of ['"', "'"]) expect(cutOff(file(`${quote}${address}${quote}`))).toEqual([]);
+    }
+    expect(cutOff(file('Lantern Lane 5'))).toEqual([]);
   });
   it('names every problem of the real texts once', () => {
     const { problems } = library(FOLDER, {}) as { problems: string[] };

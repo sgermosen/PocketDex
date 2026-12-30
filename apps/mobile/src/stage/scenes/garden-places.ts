@@ -66,7 +66,7 @@ const ROWS: Record<'odd' | 'even', readonly Row[]> = {
     [0.2, [0, -0.93, 0.93]],
     [-0.55, [-0.48, 0.48, -1.42, 1.42]],
     [-1.3, [0, -0.95, 0.95, -1.88, 1.88]],
-    [-2, [-0.5, 0.5, -1.47, 1.47, -2.2, 2.2]],
+    [-2, [-0.48, 0.48, -1.4, 1.4, -2.26, 2.26]],
     LOUNGE,
   ],
 };
@@ -144,15 +144,19 @@ export function placesFor(
   return places;
 }
 
-/** The family has one pot more: everybody takes the nearest of the new places. */
-export function closestPlaces({ spots }: Garden, stand: ReadonlyMap<string, Point>): Map<string, number> {
-  const places = new Map<string, number>();
-  const free = new Set(spots.keys());
-  for (const [uid, at] of stand) {
-    const [nearest] = [...free].sort((a, b) => away(spots[a]!, at) - away(spots[b]!, at));
-    if (nearest === undefined) break;
-    places.set(uid, nearest);
-    free.delete(nearest);
+/** The family has one pot more: everybody takes one of the nearest new places, and whoever was in front stays in front. */
+export function closestPlaces(
+  { spots }: Garden,
+  stand: ReadonlyMap<string, Point>,
+  front?: string,
+): Map<string, number> {
+  const places = new Map<string, number>(front !== undefined && stand.has(front) ? [[front, FRONT]] : []);
+  const taken = new Set(places.values());
+  const pairs = [...stand].flatMap(([uid, at]) => spots.map((spot, i) => ({ uid, i, far: away(spot, at) })));
+  for (const { uid, i } of pairs.sort((a, b) => a.far - b.far)) {
+    if (places.has(uid) || taken.has(i)) continue;
+    places.set(uid, i);
+    taken.add(i);
   }
   return places;
 }

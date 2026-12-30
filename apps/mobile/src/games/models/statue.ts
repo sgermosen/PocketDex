@@ -1,11 +1,8 @@
 /** Shy: it peeks out of the Mist as long as nothing moves. */
 import { STATUE } from '../numbers.ts';
+import type { Spot } from '../room.ts';
 import type { Model, Timed } from './model.ts';
 
-export interface Spot {
-  x: number;
-  y: number;
-}
 export interface Statue extends Timed {
   steps: number;
   seconds: number;

@@ -18,6 +18,10 @@ export const shell = {
   door: {
     stillHere: 'Five minutes are over. Is a grown-up still here? Nothing on this page gets lost.',
   },
+  /** A page or a letter that nothing on this phone can open. Below it stands the address. */
+  outside: {
+    title: 'This phone cannot open it. Here is the address:',
+  },
   /** Something in the app went wrong. Nothing the player did. */
   tripped: {
     title: 'I tripped. Again?',
