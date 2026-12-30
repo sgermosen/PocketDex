@@ -8,6 +8,7 @@ import {
   enoughToday,
   fits,
   forMoney,
+  isComing,
   kindOf,
   latest,
   left,
@@ -106,6 +107,35 @@ describe('on its way', () => {
     // it may still cost money, so it counts for the limit, like on the server
     expect(spentThisMonth([seen!], NOON)).toBe(299);
     expect(fits(BEE, 'leo', [seen!], 597, NOON)).toBe(false);
+  });
+
+  it('is known from the server when another grown-up has chosen to pay with cash', () => {
+    const cash = asking({ status: 'expired', createdAt: NOON - 2 * DAY, waits: true });
+    const seen = withNews([cash], {});
+    expect(latest(seen, NOON).map(({ status }) => status)).toEqual(['created']);
+    expect(spentThisMonth(seen, NOON)).toBe(299);
+    expect(fits(BEE, 'leo', seen, 597, NOON)).toBe(false);
+    // the same for the same child asks first. For a sister, or for something else, nobody asks
+    expect(onItsWay(BEE, 'leo', seen, NOON)).toBe(true);
+    expect(onItsWay(BEE, 'mia', seen, NOON)).toBe(false);
+    expect(onItsWay(PASS, 'leo', seen, NOON)).toBe(false);
+    // given up, or three days are over: it is sold again
+    const { waits: _, ...over } = cash;
+    expect(onItsWay(BEE, 'leo', withNews([over], {}), NOON)).toBe(false);
+    expect(spentThisMonth(withNews([over], {}), NOON)).toBe(0);
+    // the phone that has paid knows more than the server
+    expect(withNews([cash], { cash: 'paid' })[0]!.status).toBe('paid');
+  });
+
+  it('is never called paid while it only waits, nor when another one has arrived', () => {
+    const leo = { playerId: 'leo' };
+    const waiting = withNews([asking({ waits: true })], {});
+    expect(isComing(BEE, leo, waiting, NOON)).toBe(false);
+    expect(isComing(BEE, leo, [...waiting, order({ status: 'paid' })], NOON)).toBe(true);
+    // one of the two was paid, and the cash may still come
+    const both = [...waiting, order()];
+    expect(mine(BEE, leo, both, NOON)).toBe(true);
+    expect(isComing(BEE, leo, both, NOON)).toBe(false);
   });
 
   it('is there already when it was paid and only the receipt is missing: nobody pays twice', () => {

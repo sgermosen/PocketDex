@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 14:01
 by: 2026-12-30-a
 needs: []
-files: [packages/core/src/api.ts, apps/server/src/services/orders.ts, apps/mobile/src/features/store/store.ts, apps/server/test/shop/waiting.test.ts, apps/mobile/test/features/store.test.ts, docs/SECURITY.md, apps/server/README.md]
+files: [packages/core/src/api.ts, apps/server/src/services/orders.ts, apps/mobile/src/features/store/store.ts, apps/server/test/shop/waiting.test.ts, apps/mobile/test/features/store.test.ts, docs/SECURITY.md, apps/server/README.md, apps/mobile/src/features/store/Open.tsx, packages/i18n/src/en/familyStore.ts, packages/i18n/src/es/familyStore.ts, e2e/store.spec.ts, docs/legal/DATA_MAP.md]
 verify: npx vitest run --project server shop/waiting && npx vitest run --project mobile features/store
 ---
 
@@ -31,9 +31,14 @@ That parent pays as well, then the cash arrives: paid twice. Google gives the se
 5. One sentence in `docs/SECURITY.md`, section 3, and in `apps/server/README.md`.
 
 ## Done when
-- [ ] A test on the server: the second grown-up of the family sees `waits: true` two days later, and no longer after three days or after the first one gave up. Nobody outside of the family sees it
-- [ ] A test in the app: `withNews(orders that wait, {})` counts for *This month*, and asks "again?" before the same thing is sold for the same child
+- [x] A test on the server: the second grown-up of the family sees `waits: true` two days later, and no longer after three days or after the first one gave up. Nobody outside of the family sees it
+- [x] A test in the app: `withNews(orders that wait, {})` counts for *This month*, and asks "again?" before the same thing is sold for the same child
 - [ ] You have looked at the store of the second parent in both languages while a payment waits
 
 ## Where it stands
-Just started.
+**Built (30 December, 14:06 UTC).** Server, `withNews`, words and documents are in; the tests of the server and of the app are green. Beyond the steps:
+- `buy()` in `Open.tsx` loads the orders before **every** payment, and pays nothing when no answer comes: the page of the second parent may have been open since before the first one chose cash.
+- "Paid, and on its way" stood on the card also when something had arrived and a second payment only waited. `isComing()` decides that now.
+- The question before a second payment (`familyStore.again`) is true for both parents: "Somebody in your family has chosen it."
+
+**Next step:** `npm run e2e -- store`, then look at `father-again`, `father-month` and `father-waits` in `.shots/store`, in both languages.

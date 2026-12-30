@@ -68,9 +68,9 @@ li {
 }
 /* the empty box to tick is the point of its line */
 .boxes {
-  padding-left: 1.4em;
+  padding-left: 1.2em;
   list-style: none;
-  text-indent: -1.4em;
+  text-indent: -1.2em;
 }
 .table {
   overflow-x: auto;

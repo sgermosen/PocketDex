@@ -11,10 +11,14 @@ import { type Browser, chromium, type Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const repository = fileURLToPath(new URL('../../', import.meta.url));
-const PAPER = { A4: 210, Letter: 215.9 } as const;
+/** In Europe and in America. A sheet of A4 is 595 points wide, one of Letter 612. */
+const PAPER = ['A4', 'Letter'] as const;
+type Paper = (typeof PAPER)[number];
+const MARGIN_MM = 14;
 const LANGUAGES = { English: '', Spanish: 'es/' } as const;
 const SMALLEST_LETTERS_PT = 9;
-const px = (mm: number): number => (mm * 96) / 25.4;
+/** Points in a pixel of the browser. */
+const PT = 72 / 96;
 
 let folder: string;
 let browser: Browser;
@@ -41,25 +45,28 @@ async function open(address: string): Promise<Page> {
   await page.addStyleTag({ path: join(site, 'style.css') });
   return page;
 }
-const sheets = async (page: Page, format: keyof typeof PAPER): Promise<number> =>
-  (await page.pdf({ format, preferCSSPageSize: true })).toString('latin1').match(/\/Type\s*\/Page\b/g)?.length ?? 0;
+/** The paper of every sheet that comes out of the printer. */
+async function print(page: Page, format: Paper): Promise<Paper[]> {
+  const pdf = (await page.pdf({ format, preferCSSPageSize: true })).toString('latin1');
+  return [...pdf.matchAll(/\/MediaBox \[0 0 ([\d.]+) /g)].map(([, width]) => (Number(width) < 604 ? 'A4' : 'Letter'));
+}
 
 describe.each(Object.entries(LANGUAGES))('"Before the first walk" on paper, in %s', (_, prefix) => {
-  it.each(Object.keys(PAPER) as (keyof typeof PAPER)[])('is one sheet of %s', async (format) => {
+  it.each(PAPER)('is one sheet of %s', async (format) => {
     const page = await open(`${prefix}first-walk`);
-    expect(await sheets(page, format)).toBe(1);
-    // and it is really counted: with everything twice there is a second one
-    await page.evaluate(() => document.querySelector('main')?.append(...document.querySelectorAll('main .table')));
+    expect(await print(page, format)).toEqual([format]);
+    // the counting itself: with its long table twice it needs a second one
     await page.evaluate(() => {
-      for (const table of [...document.querySelectorAll('main .table')]) table.after(table.cloneNode(true));
+      const table = [...document.querySelectorAll('.table')].at(-1);
+      table?.after(table.cloneNode(true));
     });
-    expect(await sheets(page, format)).toBeGreaterThan(1);
+    expect(await print(page, format)).toEqual([format, format]);
   });
 
   it('has no letters that a grandparent cannot read, and nothing is cut on the right', async () => {
     const page = await open(`${prefix}first-walk`);
     await page.emulateMedia({ media: 'print' });
-    await page.setViewportSize({ width: Math.floor(px(PAPER.A4 - 2 * 14)), height: 900 });
+    await page.setViewportSize({ width: Math.floor(595 / PT - (2 * MARGIN_MM * 96) / 25.4), height: 900 });
     const { smallest, tooWide } = await page.evaluate(() => {
       const all = [...document.querySelectorAll('main, main *')];
       return {
@@ -67,7 +74,7 @@ describe.each(Object.entries(LANGUAGES))('"Before the first walk" on paper, in %
         tooWide: all.filter((part) => part.scrollWidth > part.clientWidth && part.clientWidth > 0).length,
       };
     });
-    expect((smallest * 72) / 96).toBeGreaterThanOrEqual(SMALLEST_LETTERS_PT);
+    expect(smallest * PT).toBeGreaterThanOrEqual(SMALLEST_LETTERS_PT);
     expect(tooWide).toBe(0);
   });
 });

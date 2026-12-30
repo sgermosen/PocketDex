@@ -44,7 +44,7 @@ const WAYS: Record<string, OtherWay> = {
   'features/friends/Parcel.tsx': {
     how: 'a touch pushes the parcel',
     file: 'features/friends/Parcel.tsx',
-    has: 'accessibilityActions',
+    has: 'push',
   },
   'features/photo/Window.tsx': {
     how: 'a sticker is laid on by a touch; a button makes it larger and takes it off',
@@ -94,6 +94,19 @@ it('has a way without a gesture for every gesture', () => {
     .filter((file) => /\buse\w+Gesture\(/.test(readFileSync(resolve(SOURCE, file), 'utf8')))
     .sort();
   expect(found, 'write its other way into this list').toEqual(Object.keys(WAYS).sort());
+});
+
+/** Somebody is at work there, and the line that is missing stands in that task. Whoever writes it deletes the one here. */
+const WAITS: Record<string, string> = { 'features/friends/Parcel.tsx': 'T-062' };
+
+it('answers to the double tap of both readers: Android tells it in another way than an iPhone, and doubleTap() knows both', () => {
+  const halves = globSync('**/*.{ts,tsx}', { cwd: SOURCE })
+    .filter((file) => file !== 'ui/double-tap.ts' && !(file in WAITS))
+    .filter((file) => /onAccessibilityTap|name: 'activate'/.test(readFileSync(resolve(SOURCE, file), 'utf8')));
+  expect(halves, 'one of the two readers can do nothing there').toEqual([]);
+  // whatever follows a finger is a gesture or a responder: a slider, two thumbs, the grip of a sheet
+  for (const file of ['ui/surfaces/Sheet.tsx', 'ui/game/ThumbPad.tsx', 'features/photo/Window.tsx'])
+    expect(readFileSync(resolve(SOURCE, file), 'utf8'), file).toContain('{...doubleTap(');
 });
 
 for (const [file, { how, file: where, has }] of Object.entries(WAYS))
