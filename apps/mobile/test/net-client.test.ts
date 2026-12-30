@@ -181,6 +181,23 @@ describe('the door to the network', () => {
     expect(seen).toHaveLength(1);
   });
 
+  it('waits as long as the server asks for, but nobody sleeps for an hour', async () => {
+    const busy = (retryAfter: number): Answer => ({ status: 503, body: { error: 'busy', retryAfter } });
+    const square = () => net.call('GET /v1/atlas/12/:x/:y', { params: { x: '1', y: '2' } });
+    answers = [busy(30), { body: { id: '12/1/2' } }];
+    const patient = square();
+    await time.pass(29_000);
+    expect(seen).toHaveLength(1);
+    await time.pass(1_000);
+    expect(await patient).toEqual({ id: '12/1/2' });
+
+    seen = [];
+    answers = [busy(3_600)];
+    expect(await failure(square(), 0)).toMatchObject({ code: 'busy', retryAfter: 3_600 });
+    await time.pass(3 * 3_600_000);
+    expect(seen).toHaveLength(1);
+  });
+
   it('gives up after a while', async () => {
     answers = ['silence'];
     expect(await failure(net.call('POST /v1/gifts', { body: { to: 'x', emote: 'hi' } }))).toMatchObject({

@@ -71,6 +71,11 @@ phone.** Whoever does not want to give a position finds the town in a list. Whoe
 - [ ] The whole way works without location permission, without camera and without a network.
 - [ ] All states were looked at in both languages at 320 and 390 points and on a tablet; `npm run check` is green.
 
+## Seen from outside
+**Seen from outside** (2026-12-29-a, T-117). **A region without a map answers 404 `notFound` now**, at once and without `retryAfter`. In production the squares are files that were made before (`ATLAS_PROVIDER=files`), so asking again does not bring any. Two things on your page depend on it:
+- `squares.ts` asks again for every square that did not come, in the end once a minute. A network has 120 questions an hour (`GET /v1/atlas/12/:x/:y`). A grown-up who looks for half an hour at four squares without a map uses them up, and then the next town has no streets either. So `notFound` is final until the page is opened again; everything else is asked for again as it is.
+- `placeGlobe.meadow`, *"The streets come as soon as there is a connection"*, is not true there. It needs a second sentence, for example *"We have no map of this place yet. Until then it is a meadow."* (`home.noMap` says it in a similar way.)
+
 ## Where it stands
 **In work (lane "place", 30 December 2026).** Order: store, `placing.ts`, words, the map, the pages, the copy, taking the globe away, pictures, browser test, documents.
 

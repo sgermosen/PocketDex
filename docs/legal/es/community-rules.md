@@ -1,13 +1,13 @@
 ---
 document: community-rules
-version: 2026-12-24
+version: 2026-12-30
 language: es
 status: BORRADOR. No lo ha aprobado ningún abogado. No publicar.
 ---
 
 # Cómo nos tratamos
 
-Versión 2026-12-24 · válida desde {{EFFECTIVE_DATE}} · [English](../en/community-rules.md) · [Antes del primer paseo](before-the-first-walk.md)
+Versión 2026-12-30 · válida desde {{EFFECTIVE_DATE}} · [English](../en/community-rules.md) · [Antes del primer paseo](before-the-first-walk.md)
 
 Para leer en familia. Es corto.
 
@@ -20,7 +20,8 @@ Para leer en familia. Es corto.
 7. **Dejamos cada sitio como estaba.** Sin basura, sin plantas rotas, sin ruido por la noche. Los jardines privados son privados.
 8. **Lo contamos.** Si algo parece raro, se lo decimos a nuestro adulto, y nuestro adulto se lo dice al equipo del juego.
 
-En el juego no hay chat. Las amistades pueden mandar doce dibujos fijos, un regalo pequeño al día y un intercambio. Nada más.
+En el juego no hay chat. A cada amistad le podemos mandar un paquete pequeño al día: uno de doce dibujos fijos y, si queremos, una golosina. En total, cinco paquetes al día. Y con
+las amistades podemos intercambiar criaturas. Nada más.
 
 ## Cuéntanoslo
 

@@ -44,6 +44,8 @@ export interface NetClient extends NetService {
 }
 
 const REPEATS = 2;
+/** Somebody waits for the answer. When the server needs longer than this they get the error at once and ask again later. */
+const LONGEST_WAIT_S = 60;
 const RETRY_STATUS = new Set([502, 503, 504]);
 const PROBE = { first: 3_000, max: 60_000 };
 /** Smaller differences are normal and may come from the Date header itself, which has whole seconds only. */
@@ -177,9 +179,10 @@ export function createNet(deps: NetDeps): NetClient {
           continue;
         }
         if (error.code === 'session' && error.status === 401 && deps.session()) signedOut.emit();
-        const passing = error.status === 0 || RETRY_STATUS.has(error.status);
+        const wait = error.retryAfter ?? 0;
+        const passing = (error.status === 0 || RETRY_STATUS.has(error.status)) && wait <= LONGEST_WAIT_S;
         if (!passing || !isRepeatable(attempt.route) || repeats >= REPEATS) throw error;
-        await sleep(Math.max(backoff(repeats++, 500, 4_000), (error.retryAfter ?? 0) * 1000), timers);
+        await sleep(Math.max(backoff(repeats++, 500, 4_000), wait * 1000), timers);
       }
     }
   }

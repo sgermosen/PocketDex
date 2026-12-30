@@ -81,6 +81,25 @@ describe('answers to what happens in the game', () => {
     expect(s.go).toHaveBeenCalledWith('garden');
   });
 
+  it('a task of a festival leads to its poster, everything else to the board', () => {
+    const done = (id: string, screen: ScreenId = 'globe') => {
+      const s = scene(screen);
+      const [note] = answerTo([{ type: 'quest.done', id }], s).notes;
+      note?.onPress?.();
+      return { icon: note?.icon, open: vi.mocked(s.open).mock.calls };
+    };
+    const walk = content.quests.find(({ tier }) => tier === 'walk')!;
+    expect(done(walk.id)).toEqual({ icon: 'quests', open: [['quests']] });
+    expect(done(walk.id, 'festival').open).toEqual([['quests']]);
+    expect(done(walk.id, 'quests').icon).toBeUndefined();
+    for (const { theme, quests } of content.events)
+      for (const { id } of quests) expect(done(id), id).toEqual({ icon: theme.icon, open: [['festival']] });
+    const [task] = content.events[0]!.quests;
+    // the poster shows it already. The board does not have it
+    expect(done(task!.id, 'festival').icon).toBeUndefined();
+    expect(done(task!.id, 'quests').open).toEqual([['festival']]);
+  });
+
   it('a nickname is used when a creature has one', () => {
     const s = scene();
     s.player.creatures.c1!.nickname = 'Pancake';

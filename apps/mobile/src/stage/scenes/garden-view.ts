@@ -1,10 +1,10 @@
 /** Where the camera of the garden stands, so that on every phone everybody and everything is in the picture. Pure. */
-import type { Margins, Screen, Shot } from '../camera/shots.ts';
+import type { Margins, Pose, Screen, Shot } from '../camera/shots.ts';
 import { focalLength, freeArea, poseOf, project } from '../camera/shots.ts';
 import type { V3 } from '../math.ts';
-import { clamp, mix, smooth } from '../math.ts';
+import { mix, smooth } from '../math.ts';
 import type { Garden, Point } from './garden-places.ts';
-import { BALL, BASKET, DOORS, gardenWith, POT } from './garden-places.ts';
+import { away, BALL, BASKET, DOORS, gardenWith, POT } from './garden-places.ts';
 
 export const FOV = 42;
 /** Grass below the pots that stays free: the screen lays one small button there for each pot. Points of the screen. */
@@ -72,8 +72,6 @@ export interface Size {
 export const FACE = 0.6;
 /** Air around somebody that we look at. */
 const AIR = { beside: 0.36, above: 0.4 };
-/** So much of the ground in front of it is in the picture, too. */
-const BELOW = 0.6;
 export const CLOSE_SHARE = 0.9;
 /** What has to fit into the picture when we look at one friend or pot. */
 export const closeUp = ({ tall, wide }: Size): { width: number; height: number } => ({
@@ -92,61 +90,75 @@ export const thingsInFront = ({ pots }: Garden, grows: (pot: number) => boolean)
   ...pots.map(({ x, z }, i) => ({ x, z, height: grows(i) ? BLOOM.tall : POT.rim, half: POT.half })),
   ...[BASKET, BALL].map(({ x, z, tall, wide }) => ({ x, z, height: tall, half: wide })),
 ];
+interface Box {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+/** Around somebody on the lawn, on the screen. null = it stands behind the camera. */
+function boxOf({ x, z, height, half }: Obstacle, pose: Pose, screen: Screen): Box | null {
+  const yaw = pose.rotation[1] * RAD;
+  const corner = (side: number, y: number) =>
+    project([x + side * half * Math.cos(yaw), y, z - side * half * Math.sin(yaw)], pose, screen);
+  const [a, b] = [corner(-1, 0), corner(1, height)];
+  return a && b ? { left: a.x, right: b.x, top: b.y, bottom: a.y } : null;
+}
+/** Share of `box` that `other` lies on. */
+function shareOf(box: Box, other: Box): number {
+  const width = Math.min(box.right, other.right) - Math.max(box.left, other.left);
+  const height = Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top);
+  return (Math.max(0, width) * Math.max(0, height)) / ((box.right - box.left) * (box.bottom - box.top));
+}
+
 /** How the camera may look at one friend: from which side, and how much from above. */
 const SIDES = [0, -12, 12, -24, 24, -36, 36, -48, 48];
 const HEIGHTS = [15, 26, 36];
-/** Of the straight view, for every degree. */
-const PRICE = { aside: 0.0012, above: 0.006 };
+/** What a view costs. 1 = the friend is hidden completely. */
+const COST = {
+  /** Every degree beside the straight view, and above it: from up there one sees less of a face. */
+  aside: 0.004,
+  above: 0.01,
+  /** Somebody in front takes the whole picture, but hides nothing of our friend. */
+  inFront: 0.7,
+  never: 10,
+};
 /** The fence comes around both sides up to here. Beyond it the camera would look through the pickets. */
-const FENCE = { x: 3.1, z: 0.9 };
+const FENCE = { x: 2.6, z: 0.9 };
 /** The camera needs room of its own: so far away from everybody, or so far above them. */
 const ROOM = { beside: 0.25, above: 0.4 };
-/** What a view costs that nobody may ever get. */
-const NEVER = 10;
-/** Somebody large in front spoils the picture also when it covers nothing of our friend: so much less than when it does. */
-const IN_FRONT = 0.2;
 
 /**
  * The view of this place that nobody else covers, with as little as possible of the others in front, and as close to straight ahead as
- * possible. `distance` = of the camera.
+ * possible. `distance` = of the camera, `margins` = the covers of the screen.
  */
 export function freeView(
   place: Point,
   { tall, wide }: Size,
   others: readonly Obstacle[],
   distance: number,
+  screen: Screen,
+  margins: Margins,
 ): { yaw: number; pitch: number } {
-  const picture = closeUp({ tall, wide });
-  const trouble = (yaw: number, pitch: number): number => {
-    const [ax, az] = [Math.sin(yaw * RAD), Math.cos(yaw * RAD)];
-    const [eye, reach] = [tall * FACE + Math.sin(pitch * RAD) * distance, Math.cos(pitch * RAD) * distance];
-    const outside = Math.abs(place.x + ax * reach) > FENCE.x && place.z + az * reach < FENCE.z;
-    return others.reduce(
-      (sum, other) => {
-        const [dx, dz] = [other.x - place.x, other.z - place.z];
-        const along = dx * ax + dz * az;
-        const aside = Math.abs(dx * az - dz * ax);
-        if (Math.hypot(reach - along, aside) < other.half + ROOM.beside && other.height > eye - ROOM.above)
-          return sum + NEVER;
-        const behindUs = along > reach;
-        if (along < 0.15 || behindUs) return sum;
-        // whatever stands closer to us covers more
-        const bigger = reach / Math.max(0.1, reach - along);
-        const beside = aside * bigger;
-        const half = other.half * bigger;
-        const top = eye + (other.height - eye) * bigger;
-        const covers = clamp(half + wide / 2 - beside, 0, wide) * clamp(top, 0, tall);
-        const inFront =
-          clamp(half + picture.width / 2 - beside, 0, half * 2) * clamp(top + BELOW, 0, picture.height + BELOW);
-        return sum + covers + inFront * IN_FRONT;
-      },
-      outside ? NEVER : 0,
-    );
+  const free = freeArea(screen, margins);
+  const picture: Box = { left: free.x, right: free.x + free.width, top: free.y, bottom: free.y + free.height };
+  const target: V3 = [place.x, tall * FACE, place.z];
+  const hidden = (yaw: number, pitch: number): number => {
+    const pose = poseOf({ target, yaw, pitch, distance, fov: FOV }, screen, margins);
+    const [x, eye, z] = pose.position;
+    if (Math.abs(x) > FENCE.x && z < FENCE.z) return COST.never;
+    const friend = boxOf({ ...place, height: tall, half: wide / 2 }, pose, screen)!;
+    return others.reduce((sum, other) => {
+      if (away(other, { x, z }) < other.half + ROOM.beside && other.height > eye - ROOM.above) return sum + COST.never;
+      const closer = (other.x - place.x) * Math.sin(yaw * RAD) + (other.z - place.z) * Math.cos(yaw * RAD);
+      const box = closer > 0.15 ? boxOf(other, pose, screen) : null;
+      return box ? sum + shareOf(friend, box) + shareOf(picture, box) * COST.inFront : sum;
+    }, 0);
   };
   return HEIGHTS.flatMap((pitch) => SIDES.map((yaw) => ({ yaw, pitch })))
     .map((view) => ({
       ...view,
-      cost: trouble(view.yaw, view.pitch) + Math.abs(view.yaw) * PRICE.aside + (view.pitch - HEIGHTS[0]!) * PRICE.above,
+      cost: hidden(view.yaw, view.pitch) + Math.abs(view.yaw) * COST.aside + (view.pitch - HEIGHTS[0]!) * COST.above,
     }))
     .sort((a, b) => a.cost - b.cost)[0]!;
 }

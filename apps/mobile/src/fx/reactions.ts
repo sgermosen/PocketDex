@@ -181,19 +181,21 @@ export const REACTIONS: Table = {
 
   // ---------------------------------------------------------------- quests and journey
   'quest.done': ({ id }, s) => {
-    const quest = s.content.questById.get(id)?.title;
-    return quest
-      ? {
-          sound: 'goal-reached',
-          touch: 'success',
-          ...unless(s, 'quests', {
-            text: s.t('shell.note.questDone', { quest }),
-            icon: 'quests',
-            key: `quest:${id}`,
-            onPress: () => s.open('quests'),
-          }),
-        }
-      : null;
+    const quest = s.content.questById.get(id);
+    if (!quest) return null;
+    // the tasks of a festival hang on its poster, all others on the board
+    const festival = s.content.events.find((event) => event.id === quest.eventId);
+    const place = festival ? 'festival' : 'quests';
+    return {
+      sound: 'goal-reached',
+      touch: 'success',
+      ...unless(s, place, {
+        text: s.t('shell.note.questDone', { quest: quest.title }),
+        icon: festival ? iconOr(festival.theme.icon, 'quests') : 'quests',
+        key: `quest:${id}`,
+        onPress: () => s.open(place),
+      }),
+    };
   },
   'quest.claimed': () => ({ sound: 'reward', touch: 'success' }),
   'stage.star': ({ stage }, s) => ({

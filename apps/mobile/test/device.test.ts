@@ -57,6 +57,7 @@ describe('what belongs to this phone', () => {
       isKid: () => kid,
       random: (n) => new Uint8Array(n).fill(++salts),
       speak: (locale) => spoken.push(locale),
+      timers: phone.time,
     });
     device.onMap((globe, packs) => maps.push({ globe, packs: packs.length }));
     await device.open();
@@ -237,6 +238,66 @@ describe('what belongs to this phone', () => {
       await device.loadRegions();
       expect(now().region).toBe('ready');
       expect(maps.at(-1)!.packs).toBeGreaterThan(0);
+    });
+
+    describe('when its streets take their time', () => {
+      const needed = packsFor(GLOBE).length;
+      const meadow = { globe: GLOBE, packs: 0 };
+      const streets = { globe: GLOBE, packs: needed };
+      let arrive: () => void;
+      beforeEach(async () => {
+        const later = new Promise<void>((done) => (arrive = done));
+        phone.server.before = () => later;
+        secure.items.set(SECURE.globe, JSON.stringify(GLOBE));
+        await open();
+      });
+
+      it('is a calm meadow after three seconds', async () => {
+        const loading = device.loadRegions();
+        await phone.time.pass(2_900);
+        expect(maps).toEqual([]);
+        await phone.time.pass(100);
+        expect(maps).toEqual([meadow]);
+        expect(now().region).toBe('loading');
+        arrive();
+        await loading;
+        expect(maps).toEqual([meadow, streets]);
+        expect(now().region).toBe('ready');
+        await phone.time.pass(60_000);
+        expect(maps).toHaveLength(2);
+      });
+
+      it('never loses streets that can be seen already', async () => {
+        arrive();
+        await device.loadRegions();
+        phone.local.items.clear();
+        phone.server.before = () => new Promise(() => undefined);
+        // a grown-up has changed the size of the globe
+        void device.loadRegions();
+        await phone.time.pass(60_000);
+        expect(maps).toEqual([streets]);
+      });
+
+      it('waits for the streets of the globe that stands now, not for those of the last one', async () => {
+        void device.loadRegions();
+        await phone.time.pass(1_000);
+        await now().removeGlobe();
+        await phone.time.pass(60_000);
+        expect(maps).toEqual([{ globe: null, packs: 0 }]);
+      });
+
+      it('has a meadow already when there is no map of this region', async () => {
+        delete phone.server.routes[ATLAS];
+        const loading = device.loadRegions();
+        await phone.time.pass(5_000);
+        arrive();
+        await expect(loading).rejects.toMatchObject({ code: 'notFound' });
+        expect(now().region).toBe('missing');
+        // asked again when the network comes back: nothing moves in front of the children
+        await expect(device.loadRegions()).rejects.toBeInstanceOf(NetError);
+        await phone.time.pass(60_000);
+        expect(maps).toEqual([meadow]);
+      });
     });
 
     it('leaves no trace of the old place', async () => {

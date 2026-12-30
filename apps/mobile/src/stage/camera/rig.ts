@@ -118,6 +118,15 @@ export function createRig() {
     get shot(): Readonly<Shot> {
       return now;
     },
+    /** The place on the ground where the camera is going to stand. Whoever looks at us looks there, also while the camera is still flying. */
+    get stand(): { x: number; z: number } {
+      const { target, yaw, pitch, distance } = wish();
+      const away = Math.cos((pitch * Math.PI) / 180) * distance;
+      return {
+        x: target[0] + Math.sin((yaw * Math.PI) / 180) * away,
+        z: target[2] + Math.cos((yaw * Math.PI) / 180) * away,
+      };
+    },
 
     step(dt: number): Shot {
       time += dt;

@@ -233,6 +233,8 @@ describe('the picture of the garden', () => {
         { tall: 0.74, wide: 0.7 },
         others.map((other) => ({ ...other, half: 0.34 })),
         3.4,
+        SCREENS.phone!,
+        MARGINS,
       );
     const straight = { yaw: 0, pitch: 15 };
     expect(viewWith()).toMatchObject(straight);
@@ -263,7 +265,7 @@ describe('the picture of the garden', () => {
               ...spots.filter((other) => other !== spot).map(({ x, z }) => ({ x, z, height: 0.74, half: 0.37 })),
               ...things,
             ];
-            const view = freeView(spot, { tall, wide }, others, distance);
+            const view = freeView(spot, { tall, wide }, others, distance, screen, MARGINS);
             const shot = { target: [spot.x, tall * FACE, spot.z] as V3, ...view, distance, fov: FOV };
             const pose = poseOf(shot, screen, MARGINS);
             const box = boxOf(spot, [0, tall], wide / 2, pose, screen)!;
