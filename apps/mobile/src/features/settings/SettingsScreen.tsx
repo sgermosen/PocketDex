@@ -22,7 +22,7 @@ import {
 } from '../../ui/index.ts';
 import { BrokenCard } from './BrokenCard.tsx';
 import { LanguageGroup } from './LanguageGroup.tsx';
-import { Group, SwitchLine, VolumeLine } from './Line.tsx';
+import { Drawing, Group, SwitchLine, VolumeLine } from './Line.tsx';
 import { MeCard } from './MeCard.tsx';
 import { MUSIC, rowsOf, SOUNDS, titleIn } from './settings.ts';
 
@@ -97,7 +97,7 @@ export function SettingsScreen() {
               {read.map(({ id, icon, words }) => (
                 <Row
                   key={id}
-                  icon={icon}
+                  picture={<Drawing name={icon} />}
                   title={titleIn(texts[id].blocks)}
                   text={t(`settings.know.${words}`)}
                   onPress={() => nav.push('legal', { text: id })}
@@ -105,7 +105,7 @@ export function SettingsScreen() {
                 />
               ))}
               <Row
-                icon="emote-heart"
+                picture={<Drawing name="emote-heart" />}
                 title={t('settings.credits.title')}
                 text={t('settings.know.credits')}
                 onPress={() => nav.push('credits')}
@@ -115,7 +115,7 @@ export function SettingsScreen() {
           </Group>
           <Rows>
             <Row
-              icon="parents"
+              picture={<Drawing name="parents" />}
               title={t('settings.grownUps.title')}
               text={t('settings.grownUps.text')}
               onPress={() => nav.push('parents')}

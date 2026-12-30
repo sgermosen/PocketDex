@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { services } from '../../services/index.ts';
 import { useDevice } from '../../state/index.ts';
+import type { IconName } from '../../ui/index.ts';
 import { Heard, hush, Icon, Row, Slider, SPACE, Toggle, toSay, useText, vinyl, Words } from '../../ui/index.ts';
 import type { Look, SwitchRow } from './settings.ts';
 import { useAnswer } from './voice.ts';
@@ -23,6 +24,13 @@ export function Badge({ sign, colour }: Look) {
     </View>
   );
 }
+
+/** A picture as wide as a badge, so that the words of all lines begin below each other. */
+export const Drawing = ({ name }: { name: IconName }) => (
+  <View style={styles.drawing}>
+    <Icon name={name} size={40} />
+  </View>
+);
 
 /** Lines that belong together. The picture in front of the title is for everybody who does not read it. */
 export function Group({
@@ -117,6 +125,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  drawing: { width: BADGE, alignItems: 'center' },
   group: { gap: SPACE.small },
   title: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small, marginLeft: SPACE.tiny },
   words: { flexShrink: 1 },

@@ -5,6 +5,7 @@ import type { Stumble } from '../../nav/index.ts';
 import { openOutside, STUMBLES } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { Button, Row, Rows, SPACE, useText, Words } from '../../ui/index.ts';
+import { Drawing } from './Line.tsx';
 import { dayText, mishapsOf } from './mishaps.ts';
 
 /** What went wrong lately. The list is a help and no must: a phone that cannot read it shows the button alone. */
@@ -32,7 +33,7 @@ export function BrokenCard() {
   return (
     <Rows>
       <Row
-        icon="wick-hurt"
+        picture={<Drawing name="wick-hurt" />}
         title={t('settings.broken.title')}
         text={t(mishaps.length > 0 ? 'settings.broken.codes' : 'settings.broken.text')}
       />

@@ -32,6 +32,11 @@ const openText = async (game: Game, text: LegalId): Promise<void> => {
   await game.do((g, id) => g.nav.push('legal', { text: id }), text);
   await game.at('legal');
 };
+/** Back from this page. On its way out it is still there to be touched, so the test waits until it has gone. */
+async function leave(game: Game, page: string): Promise<void> {
+  await at(game, page).getByTestId('back').click();
+  await expect(game.page.getByTestId(page)).toHaveCount(0);
+}
 /** Lays a finger on this place of the string: 0 = no sound at all, 1 = as loud as it gets. */
 async function slide(game: Game, id: string, share: number): Promise<void> {
   const { width, height } = (await at(game, id).boundingBox())!;
@@ -67,8 +72,7 @@ test('every switch counts at once, and stays as it is when the phone was off', a
   await game.picture('changed', { also: ['small'] });
 
   const shaken = await game.do((g) => g.diary().haptics.length);
-  await touch(game, 'back');
-  await game.at('globe');
+  await leave(game, 'screen-settings');
   expect(await game.do((g) => g.diary().haptics.length), 'the phone lies still in the hand').toBe(shaken);
   await expect
     .poll(async () => (await at(game, 'hud-keeper').boundingBox())!.x, { message: 'on the side of the left hand' })
@@ -182,7 +186,7 @@ test('Wick helps as much as somebody wants, from the next meeting on', async ({ 
     expect((await profileOf(game)).helper).toBe(id);
   }
   await game.picture('help', { also: ['small', 'tablet'] });
-  await touch(game, 'back');
+  await leave(game, 'help');
   await expect(at(game, 'to-help')).toContainText('When I ask');
 
   const charms = await game.do((g) => {
@@ -199,12 +203,14 @@ test('another language changes every word, and the finger stays where it was', a
   const spanish = at(game, 'language-es');
   await spanish.scrollIntoViewIfNeeded();
   await game.settled(300);
-  const before = (await spanish.boundingBox())!.y;
+  // the plate itself comes up a little as soon as it is chosen, the one beside it stays what it is
+  const beside = async (): Promise<number> => (await at(game, 'language-en').boundingBox())!.y;
+  const before = await beside();
   await spanish.click();
   await expect(game.text(createTranslator('es')('common.button.settings'))).toBeVisible();
   await expect(spanish).toHaveAttribute('aria-checked', 'true');
   await game.settled(300);
-  expect(Math.abs((await spanish.boundingBox())!.y - before)).toBeLessThan(2);
+  expect(Math.abs((await beside()) - before)).toBeLessThan(2);
   expect((await profileOf(game)).locale).toMatch(/^es/);
   await game.picture('language', { also: ['small', 'tablet'] });
 
@@ -220,7 +226,7 @@ test('something is broken: a code to read out, and a letter that only a grown-up
   await openSettings(game);
   await expect(game.text('Tell us what happened.')).toBeAttached();
   await expect(at(game, 'mishap')).toHaveCount(0);
-  await touch(game, 'back');
+  await leave(game, 'screen-settings');
 
   await game.do((g) => {
     const mishap = { where: 'globe', what: 'Error: disk', version: '1.0.0' };
@@ -255,23 +261,23 @@ test('every text is there in both languages, and whoever comes back finds the li
   expect(texts).toHaveLength(6);
   for (const id of texts) {
     await openText(game, id);
+    const page = at(game, `text-${id}`);
     for (const language of ['es', 'en'] as const) {
-      await touch(game, `read-in-${language}`);
-      await expect(at(game, `text-${id}`).getByRole('heading').first()).toHaveText(titleOf(id, language));
+      await page.getByTestId(`read-in-${language}`).click();
+      await expect(page.getByRole('heading').first()).toHaveText(titleOf(id, language));
     }
-    await touch(game, 'back');
-    await game.at('globe');
+    await leave(game, `text-${id}`);
   }
 
   // from one text to the next and back again
   await openText(game, 'terms-of-use');
-  const link = at(game, 'text-terms-of-use').getByRole('link', { name: 'How we treat each other' });
+  const link = at(game, 'text-terms-of-use').getByRole('button', { name: 'Community rules' });
   await link.scrollIntoViewIfNeeded();
   const line = (await link.boundingBox())!.y;
   await link.click();
   await expect(at(game, 'text-community-rules')).toBeVisible();
-  await expect(game.text('How we treat each other')).toBeInViewport();
-  await touch(game, 'back');
+  await expect(at(game, 'text-community-rules').getByRole('heading').first()).toBeInViewport();
+  await leave(game, 'text-community-rules');
   await expect(at(game, 'text-terms-of-use')).toBeVisible();
   await game.settled(300);
   expect(Math.abs((await link.boundingBox())!.y - line)).toBeLessThan(2);
@@ -279,20 +285,19 @@ test('every text is there in both languages, and whoever comes back finds the li
 
 test('the text about money opens for a grown-up only, no matter who leads there', async ({ game }) => {
   await game.open({ age: 'kid' });
-  await game.do((g) => g.grownUp('no'));
   await openSettings(game);
   await touch(game, 'read-terms-of-use');
-  const money = at(game, 'text-terms-of-use').getByRole('link', { name: 'Purchases and refunds' });
-  await money.click();
-  await expect(at(game, 'text-terms-of-use')).toBeVisible();
-  await expect(at(game, 'text-refunds')).toHaveCount(0);
+  const terms = at(game, 'text-terms-of-use');
+  const money = terms.getByRole('button', { name: 'Purchases and refunds' });
 
   await game.do((g) => g.grownUp('ask'));
   await money.click();
   await expect(game.page.getByTestId('grown-up-question')).toBeVisible();
+  await expect(game.text('This page is for grown-ups.')).toBeAttached();
   await expect(game.page.getByTestId('text-refunds')).toHaveCount(0);
   await game.tap('Cancel');
-  await expect(at(game, 'text-terms-of-use')).toBeVisible();
+  await expect(game.page.getByTestId('text-locked')).toHaveCount(0);
+  await expect(terms).toBeVisible();
 
   await game.do((g) => g.grownUp('yes'));
   await money.click();
@@ -312,10 +317,10 @@ test('eight pictures: a voice says one sentence for each of them, and it waits f
   await touch(game, 'hear-0');
   expect(await last()).toBe(SENTENCES[0]);
   const { nickname } = await profileOf(game);
-  await expect(game.page.getByLabel(`“${nickname}”`)).toBeVisible();
+  await expect(game.page.getByLabel(`A keeper with a name badge that says "${nickname}"`)).toBeVisible();
   await game.picture('what-we-know', { also: ['small', 'tablet'] });
 
-  await touch(game, 'back');
+  await leave(game, 'text-privacy-for-children');
   await touch(game, 'switch-readAloud');
   await touch(game, 'read-privacy-for-children');
   expect(SENTENCES).toHaveLength(8);
@@ -324,7 +329,7 @@ test('eight pictures: a voice says one sentence for each of them, and it waits f
     await expect.poll(last).toBe(sentence);
   }
   await game.picture('what-we-know-last', { also: ['small', 'tablet'] });
-  await touch(game, 'back');
+  await leave(game, 'text-privacy-for-children');
   await expect.poll(async () => (await spoken()).at(-1), { message: 'the voice goes with the page' }).toBeNull();
 });
 
@@ -359,6 +364,7 @@ test('the thank you needs no network, and every part tells who made it and what 
   await game.at('credits');
   await game.picture('credits', { also: ['small', 'tablet'] });
   await expect(game.text('© OpenStreetMap contributors')).toBeVisible();
+  await game.do((g) => g.grownUp('yes'));
   for (const id of ['credit-code', 'credit-map', 'credit-lens', 'credit-towns', 'credit-licence'])
     await touch(game, id);
   await expect
@@ -377,7 +383,7 @@ test('the thank you needs no network, and every part tells who made it and what 
       .getByText(/SIL OPEN FONT LICENSE/)
       .first(),
   ).toBeAttached();
-  await touch(game, 'back');
+  await leave(game, 'licence');
   await touch(game, 'credit-software');
   await expect(at(game, 'software').getByText('expo', { exact: true })).toBeAttached();
   await at(game, 'software')

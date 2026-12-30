@@ -1,13 +1,13 @@
 ---
 document: privacy-notice
-version: 2026-12-24
+version: 2026-12-30
 language: en
 status: DRAFT. A lawyer has not approved it. Do not publish.
 ---
 
 # Privacy notice for grown-ups
 
-Version 2026-12-24 · valid from {{EFFECTIVE_DATE}} · [Español](../es/privacy-notice.md) · [For children](privacy-for-children.md)
+Version 2026-12-30 · valid from {{EFFECTIVE_DATE}} · [Español](../es/privacy-notice.md) · [For children](privacy-for-children.md)
 
 ## In short
 
@@ -70,8 +70,8 @@ We never receive these things, and we cannot look at them:
 The app never uses the microphone, your contacts, your calendar or an advertising number.
 
 **What the phone asks our server for, also without an account:** news of the game, the 3D figures, and the map. For the map it names a large square with sides of about 5
-to 10 kilometres, or up to four of them when you live near a border between two squares. That says which town, not which street. The request carries no name and no
-account, and we do not write it down.
+to 10 kilometres, or up to four of them when you live near a border between two squares. On the page where a grown-up looks for the place of the globe, it names the
+squares that can be seen there. That says which town, not which street. The request carries no name and no account, and we do not write it down.
 
 **What your phone does itself:** the system of your phone works out the position and counts the steps. On Android, the view into the real room runs on Google Play
 Services for AR (ARCore), which is provided by Google and governed by the [Google Privacy Policy](https://policies.google.com/privacy). On iPhone it is part of
