@@ -12,6 +12,7 @@ export type { TextFieldHandle } from './controls/TextField.tsx';
 export { TextField } from './controls/TextField.tsx';
 export { Toggle } from './controls/Toggle.tsx';
 export { Toy } from './controls/Toy.tsx';
+export { doubleTap } from './double-tap.ts';
 export type { Feeling } from './feel.ts';
 export { feel } from './feel.ts';
 export { ElementBadge, MoodFace, RarityButton, RibbonShape } from './game/Badges.tsx';

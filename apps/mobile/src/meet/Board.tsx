@@ -1,7 +1,7 @@
 import type { SealId } from '@game/core';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeIn, useAnimatedStyle, withTiming } from 'react-native-reanimated';
-import { READING_WIDTH, SPACE, Speaker, useText, useTheme } from '../ui/index.ts';
+import { doubleTap, READING_WIDTH, SPACE, Speaker, useText, useTheme } from '../ui/index.ts';
 import { EDGE } from './edge.ts';
 import type { Glass } from './glass.ts';
 
@@ -47,8 +47,7 @@ export function Board({ seal, glass, word, closing, children, buttons, touch, on
       accessible
       accessibilityRole="image"
       accessibilityLabel={t('encounter.ribbon.glass', { shape: t(`common.ribbon.${seal}`) })}
-      accessibilityActions={[{ name: 'activate', label: t('encounter.ribbon.button.itself') }]}
-      onAccessibilityAction={onItself}
+      {...doubleTap(onItself, t('encounter.ribbon.button.itself'))}
       testID="ribbon-glass"
     >
       <Animated.View style={StyleSheet.absoluteFill} entering={FadeIn.duration(300)}>

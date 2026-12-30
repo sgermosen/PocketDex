@@ -7,7 +7,7 @@ size: L
 area: ops
 status: open
 needs: [T-117]
-files: [docs/DEPLOYMENT.md, infra/compose.maps.yml, infra/README.md]
+files: [docs/DEPLOYMENT.md, infra/compose.maps.yml, infra/README.md, apps/server/src/atlas/osm/query.ts, apps/server/src/atlas/overpass.ts]
 verify: grep -Eq '^. Malta +. +[0-9]' docs/DEPLOYMENT.md && grep -Eq '^. Ireland +. +[0-9]' docs/DEPLOYMENT.md && grep -Eq '^. Spain +. +[0-9]' docs/DEPLOYMENT.md
 parts: []
 ---
@@ -23,6 +23,7 @@ It is a `human` task because it needs a rented machine and real phones. An agent
 - `infra/compose.maps.yml`
 
 ## What is there already
+- What was built, attacked and decided, and why: *Where it stands* in [T-117](T-117-make-the-maps-of-whole-countries.md)
 - `game maps OUTLINE FOLDER [--edge] [--older DAYS]`, the services `maps` and `squares`, and the copy into a running server. It can be stopped and started again at any time, also twice at once
 - It stops by itself when the map service is silent or knows no streets at all, and never puts nothing over a square with streets. **What no program sees:** that the extract is a little too small. For that it prints links to look at
 
@@ -48,6 +49,3 @@ It is a `human` task because it needs a rented machine and real phones. An agent
 - [ ] The table in DEPLOYMENT 2.5 has a row with numbers for Malta, Ireland, Spain and the Canary Islands, and "Nobody has done this with a real country yet" is gone
 - [ ] A globe in two towns of each country shows the real streets on a real phone
 - [ ] 2.5 says how the EU is made, and the `.tar` files lie at two places
-
-## Where it stands
-Nothing is begun. Steps 1 to 9 of T-117 are what it stands on; everything that was decided there, and why, is in that file.

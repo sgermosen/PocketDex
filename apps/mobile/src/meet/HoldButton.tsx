@@ -4,7 +4,7 @@ import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useInFront } from '../nav/index.ts';
 import type { IconName } from '../ui/index.ts';
-import { glide, Icon, SHADOW, SPACE, useTheme, vinyl, Words } from '../ui/index.ts';
+import { doubleTap, glide, Icon, SHADOW, SPACE, useTheme, vinyl, Words } from '../ui/index.ts';
 
 export interface HoldButtonProps {
   label: string;
@@ -55,8 +55,7 @@ export function HoldButton({ label, icon, colour, onHold, onActivate, testID }: 
           accessible
           accessibilityRole="button"
           accessibilityLabel={label}
-          accessibilityActions={[{ name: 'activate' }]}
-          onAccessibilityAction={onActivate}
+          {...doubleTap(onActivate)}
           testID={testID}
         >
           <View style={[styles.lip, { backgroundColor: toy.lip, borderColor: toy.rim }]} />

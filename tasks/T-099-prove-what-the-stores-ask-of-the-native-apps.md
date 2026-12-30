@@ -92,7 +92,7 @@ library is off; no cloud backup, no open connections, not debuggable; the app st
 - [ ] `npm run check` is green
 
 ## Where it stands
-**30 December, 05:45 UTC.** Steps 1, 2, 3, 5, 7, 8, 9 and 10 are done: `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 36 tests, the page for real phones and the documents.
+**30 December, 05:45 UTC.** Steps 1, 2, 3, 5, 7, 8, 9 and 10 are done: `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 38 tests, the page for real phones and the documents.
 **Run 52682720824 is green in all jobs with all new steps** (05:26 UTC). The check has read both real apps: Android 26 to 36, OpenGL ES 3.0, everything else optional, all 46 libraries on pages of 16 KB or more; iPhone from 16.4, SDK 26.5, nine
 kinds of data and the three known ones of the AR library, seven questions in both languages. Without the position: three merged manifests, none asks for it.
 **But its step 4 had proven nothing, although it was green.** The system handed the link over on both phones (`Status: ok`, `openurl` without a fault), and the pictures `4-invitation` showed the welcome **without** the question for a grown-up. On the iPhone nothing
@@ -129,6 +129,8 @@ Decisions, with their reason:
 - **The scripts demand the question for a grown-up, not only the link.** Only a picture was planned, and the first run showed what that is worth: green, and nobody had been asked. The words of an app cannot be read from outside on an iPhone, so its paper is: the
   question is a card with free edges (28 % paper on a phone, none at the sides), the welcome has 1 to 5 %, and each page of the family is paper up to the edge. So a page that opens **without** the question is red, too. The reader says a word instead of an exit code:
   in the first try it had done nothing at all, and the script took that for a yes.
+- **"Nothing forbidden found" counts only after something was found that is always there** (`unread` in `tools/native-privacy/shared.mjs`): the bridge of React Native among the classes, `RCTLinkingManager` in the machine code, `getInitialURL` in the JavaScript, at
+  least one permission. Otherwise the day on which an app is packed in a new way, or `aapt2` finds new words, would make the check blind and every build green. It came in after run 52688954238 had begun, so the next one is the first that tries it on the real apps.
 - **Two ways, two invitations:** one into the open game (`useInvitations` hears it), one that starts the game (`startedWith`). Expo and React Native bring them along different ways. The first game has to be alive before it is closed for the second one, otherwise a
   crash would be healed by the link and the run would be green.
 - `tools/finger` (T-265, begun at 05:16 UTC) reads every word on the emulator. It is not used here: it belongs to the other account, is being built, and the iPhone would need a second way anyway.

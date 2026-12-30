@@ -2,7 +2,7 @@ Somebody was in the middle of this when it was saved: it did not pass the type c
 To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
 
 diff --git a/e2e/place-globe.spec.ts b/e2e/place-globe.spec.ts
-index d6cc22f851f1d181ff280b7409bda2dc040d741d..60853154ec891c8e821c8a58330c8076c258f630 100644
+index d6cc22f851f1d181ff280b7409bda2dc040d741d..55444630c6c22b54e4d5abbefedc3961ba595f9e 100644
 --- a/e2e/place-globe.spec.ts
 +++ b/e2e/place-globe.spec.ts
 @@ -6,7 +6,8 @@ import type { LatLng } from '@game/core';
@@ -162,7 +162,27 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..60853154ec891c8e821c8a58330c8076
    await at(second, 'dialog-yes').click();
    await expect(at(second, 'place-go')).toBeVisible();
    const copy = (await globeOf(second))!;
-@@ -373,7 +403,7 @@ test('after a move the other phones of the family are not forgotten, and nothing
+@@ -344,6 +374,19 @@ test('a second phone reads the same globe from a code, and the code covers itsel
+   await expect.poll(async () => (await second.state()).world.map).toEqual((await game.state()).world.map);
+ });
+ 
++test('a closed camera is no dead end: without a code it goes on with the town', async ({ game }) => {
++  await game.open();
++  await game.do((g) => g.permit('camera', 'denied'));
++  await enter(game);
++  await at(game, 'place-copy').click();
++  await expect(game.text('The camera is locked for this app.')).toBeVisible();
++  await game.picture('no-camera', { also: ['small'] });
++  await at(game, 'place-without').click();
++  await expect(at(game, 'place-first')).toBeVisible();
++  await chooseTown(game, 'bogota', /^Bogotá\. Colombia/);
++  await streetsAreThere(game);
++});
++
+ test('after a move the other phones of the family are not forgotten, and nothing jumps on the way', async ({
+   game,
+ }) => {
+@@ -373,10 +416,15 @@ test('after a move the other phones of the family are not forgotten, and nothing
    expect(project(before.center, after.center).x).toBeCloseTo(before.radiusM / 4, 0);
    expect(after.salt).not.toBe(before.salt);
    expect(await at(game, 'place-map').boundingBox()).toEqual(map);
@@ -171,7 +191,15 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..60853154ec891c8e821c8a58330c8076
    await game.picture('others', { also: ['small', 'tablet'] });
    await at(game, 'place-show').click();
    await expect(game.page.getByRole('img', { name: 'Code with the place of your globe' })).toBeVisible();
-@@ -384,9 +414,9 @@ test('the fourth move of a day waits until tomorrow, but another size and the ne
++  // it has come to stand only once: whoever comes back from the code hears and sees nothing of it any more
++  await game.do((g) => g.nav.back());
++  await expect(at(game, 'place-map')).toBeVisible();
++  await game.settled(800);
++  expect((await game.do((g) => g.diary().sounds)).filter((sound) => sound === 'wind-chime')).toHaveLength(1);
+ });
+ 
+ test('the fourth move of a day waits until tomorrow, but another size and the next street do not', async ({ game }) => {
+@@ -384,9 +432,9 @@ test('the fourth move of a day waits until tomorrow, but another size and the ne
    const { globeMovesPerDay } = BALANCE.limits;
    await game.do((g) => g.place());
    const home = (await globeOf(game))!;
@@ -183,7 +211,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..60853154ec891c8e821c8a58330c8076
      const center = { lat: home.center.lat + i * 0.1, lng: home.center.lng };
      const last = areas.at(-1) ?? home.center;
      if (flavourOf(center) !== flavourOf(last)) areas.push(center);
-@@ -399,11 +429,12 @@ test('the fourth move of a day waits until tomorrow, but another size and the ne
+@@ -399,11 +447,12 @@ test('the fourth move of a day waits until tomorrow, but another size and the ne
    const last = (await globeOf(game))!;
  
    await enter(game);
@@ -200,7 +228,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..60853154ec891c8e821c8a58330c8076
    await at(game, 'dialog-yes').click();
    expect(await globeOf(game)).toEqual(last);
    await expect(at(game, 'place-say')).toHaveText('Here it stands. Move the map if it should stand somewhere else.');
-@@ -419,6 +450,14 @@ test('on the phone of a small child it asks for a grown-up, and says where the g
+@@ -419,6 +468,14 @@ test('on the phone of a small child it asks for a grown-up, and says where the g
  }) => {
    await game.open({ age: 'little' });
    await game.do((g) => g.place());
@@ -215,7 +243,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..60853154ec891c8e821c8a58330c8076
    await game.do((g) => {
      g.parent(false);
      g.grownUp('ask');
-@@ -426,27 +465,31 @@ test('on the phone of a small child it asks for a grown-up, and says where the g
+@@ -426,27 +483,31 @@ test('on the phone of a small child it asks for a grown-up, and says where the g
    });
    await expect.poll(() => game.do((g) => g.question() !== null)).toBe(true);
    await expect(at(game, 'place-map')).toHaveCount(0);
@@ -257,7 +285,7 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..60853154ec891c8e821c8a58330c8076
  });
  
  test('the globe can be taken away, and the phone forgets the place', async ({ game }) => {
-@@ -454,9 +497,8 @@ test('the globe can be taken away, and the phone forgets the place', async ({ ga
+@@ -454,20 +515,31 @@ test('the globe can be taken away, and the phone forgets the place', async ({ ga
    await game.do((g) => g.place());
    await enter(game);
    await streetsAreThere(game);
@@ -267,4 +295,31 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..60853154ec891c8e821c8a58330c8076
 -  await game.picture('away', { also: ['small'] });
    await at(game, 'dialog-no').click();
    expect(await globeOf(game)).not.toBeNull();
-   await at(game, 'place-away').click();
+-  await at(game, 'place-away').click();
+-  await at(game, 'dialog-yes').click();
++
++  await question(game, 'gone', async () => {
++    // for the second language there has to be a globe again
++    if (!(await globeOf(game))) {
++      await game.do(async (g) => {
++        g.nav.back();
++        await g.place();
++      });
++      await enter(game);
++    }
++    await at(game, 'place-away').click();
++    await at(game, 'dialog-yes').click();
++    await expect(at(game, 'dialog-no')).toHaveCount(0);
++  });
+   await expect(game.text('Now you play in the meadow.')).toBeVisible();
+-  await game.picture('gone', { also: ['small'] });
+   await at(game, 'dialog-yes').click();
+   await expect(at(game, 'place-first')).toBeVisible();
+   expect(await globeOf(game)).toBeNull();
+   const { world, device } = await game.state();
+-  expect(world.map).toBeNull();
++  // the meadow of the game, which nobody has drawn after a real place
++  expect(world.map?.attribution).toBe('');
+   expect(device.region).toBe('none');
+ });
+ 

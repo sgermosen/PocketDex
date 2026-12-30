@@ -1,4 +1,5 @@
 import { View } from 'react-native';
+import { doubleTap } from '../../ui/index.ts';
 import type { Spot } from '../room.ts';
 
 export interface HandleProps {
@@ -21,7 +22,6 @@ export const Handle = ({ at, size, label, held, onPress }: HandleProps) => (
     accessibilityRole={held === undefined ? 'button' : 'switch'}
     accessibilityLabel={label}
     aria-checked={held}
-    accessibilityActions={[{ name: 'activate' }]}
-    onAccessibilityAction={onPress}
+    {...doubleTap(onPress)}
   />
 );
