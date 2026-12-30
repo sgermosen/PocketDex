@@ -90,7 +90,11 @@ app with accounts. Whoever can read the letters of an address owns the account: 
 Twenty-six lines were broken on purpose, one after the other (who gets the letter, when, how often, whose child, how long, the limits, the locks, what a page does by itself): a test noticed each of them.
 **Missing:** a look at everything by somebody who has not built it. And one half sentence of text 3 is not true before T-068 is done: *"The child can go on playing on the phone, without an account"* (without it the phone gets no new days).
 **Worth a thought:** text 3 says *"or simply answer this email"*, and that answer goes to `MAIL_FROM`. So `docs/DEPLOYMENT.md` 3.6 and `infra/production.env.example` ask for a mailbox there that somebody reads. A `Reply-To` with `PRIVACY_EMAIL` would make the promise true by itself (`config.ts` joins the four values of the operator into one text today, `overSmtp` in `mail/index.ts` would send it).
-**Next step:** the attack: try to delete somebody else's child or account, and to find out whether an address is known.
+**The attack** (30 December, by somebody who did not build it; probes in the scratch folder, nothing of them is needed). Proved so far, each to be repaired with a test in `accounts/letters.test.ts` or `accounts/limits.test.ts`:
+1. A stranger who only knows an address could make us delete a new account: `leave-link` or `forgot` eight times a day used up the eight letters of an address that nobody has confirmed, the owner got `429` for a new first letter every day, and after 14 days the address was forgotten.
+2. On PostgreSQL two requests for a link at the same moment left two links that work, although only the newest should.
+3. When the parent who said yes has gone and one of the others takes the yes back with the link, nobody told the rest of them. In the app they get a letter.
+**Next step:** repair these three, then go on: rubbish, limits of time, everything at the same moment on PostgreSQL, what stays in the tables, the documents sentence by sentence.
 
 **Decided while building:**
 - *Every ten minutes at most 200 second letters*, not 200 an hour: all letters leave through one queue, one after the other. More at once, and somebody who waits for a link to a new password stands behind thousands of them. Fewer in a day (4,800), and a busy day would promise "a day later" and write after three.

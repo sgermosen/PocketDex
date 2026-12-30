@@ -93,6 +93,10 @@ phone.** Whoever does not want to give a position finds the town in a list. Whoe
 - **The code covers itself as well when the time of the grown-ups is over** and somebody is asked whether one is still here: the phone may lie on a table, and it was kept bright. And on an iPhone already when the app is *inactive*, because that is when the picture for the list of open apps is taken.
 - **"It stays where it was"** was not true when the globe had been taken away meanwhile: then it says *"Enough for today"*.
 - **Taking the globe away forgets the place first** (`device.ts`). If the phone cannot do that, the page says so and nothing has changed: before, the globe would have been back at the next start.
+- **A phone further north than every map** opened a map on which it could place a globe that the game refuses to make, after the page had said that it stands. It opens on the last place that maps have (`onTheMap` in `placing.ts`).
+- **The picture on *Here* is larger on a tablet, and no line ends with a single short word**, in both languages.
+- **What a second pair of eyes has played besides the tests:** everything switched on at once in Spanish (big buttons, left hand, calm motion, reading aloud, letters of 1.3) on 390 and 320 points; a foldable phone closed and open, a square window, a tablet; the question for a grown-up while somebody types a town,
+  looks for the street or shows the code (what was typed stays); a server that needs five seconds; the way back while the phone still looks; the app closed right after the globe was placed; a globe on the 180th meridian; the evening, midnight and a walk that is under way. Nothing was lost in any of them.
 
 **All steps are built, played in the browser and looked at (lane "place", 30 December 2026).** The task stays taken until somebody who has not built it has played it.
 
