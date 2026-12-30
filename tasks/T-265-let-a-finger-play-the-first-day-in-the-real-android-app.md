@@ -114,4 +114,6 @@ another name, a game without an end, a page that waits for somebody) is found th
    second, and it measured only on the globe and in the garden, so the slowest phones of all kept shadows and glow for ever, and nobody was measured in the first minutes. **Repaired (10:22 UTC):** eight pictures in a row that take a fifth of a second each, in whatever set, and the answer is *low* at once (`stage/quality.ts`, two tests). In a browser without a
    graphics card *low* paints the globe two and a half times as fast (T-180)
 
-**Next step:** read the tenth try (sent 10:25 UTC). If a look during a meeting takes much less than half a minute now, the walk with the second friend fits into the day.
+10. **(10:25 to 10:32 UTC)** The emulator switched itself off after six minutes, in the attic. Since then `tools/parade.mjs` and `tools/finger/command.ts` switch it on again, three times at most, and the day begins anew
+
+**Next step:** read the eleventh try (sent 10:38 UTC, playing since 10:41, `node tools/look.mjs --answer finger-mya05igu`). If a look during a meeting takes much less than half a minute now, the walk with the second friend fits into the day.

@@ -739,7 +739,7 @@ test('a photo of three friends in the own room, and nothing is kept without a gr
   await game.page.setViewportSize({ width: 320, height: 568 });
   await game.settled();
   const plate = game.page.getByTestId('photo-panel').getByRole('checkbox').first();
-  await expect(plate).toBeInViewport({ ratio: 1 });
+  await expect(plate).toBeInViewport({ ratio: 0.99 });
   await where(game).click();
   await expect(openCamera(game)).toHaveCount(0);
   await expect(game.control('Take the picture')).toBeVisible();

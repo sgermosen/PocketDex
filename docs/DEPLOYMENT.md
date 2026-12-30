@@ -633,6 +633,8 @@ For the first launch. What has to be true for **every** version is in the [relea
 - [ ] `node infra/smoke.mjs https://play.example.com --packs KEY` (6.3) says "All well" and names every later globe and every festival
 - [ ] Bought, refunded and deleted once in each store with a build from the **test track**, not from your cable
 - [ ] `INTEGRITY_MODE=enforce`: a trade and a purchase work with that build, and are refused with a build from your cable
+- [ ] Rehearsed once more against a rented machine of the same size, with the phones on another one: `sh infra/load.sh parts=wait`, then 1,000 families for 25 minutes and the day of an update
+      ([infra/README.md, _More players_](../infra/README.md#more-players)). Before a real family is on it, and never on the machine that they use
 - [ ] Restore drill done **by the second person**, with nothing but the vault
 - [ ] An alarm really reached you: stop the server for ten minutes and wait for the message
 - [ ] The console opens only from your network. Every person has an own account with a one-time code

@@ -22,6 +22,7 @@ All commands run on the machine, in the folder of the project (`/srv/mirabrilla`
 | `smoke.mjs ADDRESS`                               | Plays the first steps from outside, like a phone. With `--packs KEY` it also wants all models          |
 | `backup/`                                         | Encrypted backups, restore, drill                                                                      |
 | `test.sh`, `test-maps.sh`                         | The whole life of a server with invented data, and the way of the maps to it. Need only Docker and Node |
+| `load.sh`                                         | How many families does a machine carry? Pretended phones with the code of the app: [More players](#more-players) |
 | `compose.maps.yml`                                | Makes the maps of whole countries, on another machine: [DEPLOYMENT.md, 2.5](../docs/DEPLOYMENT.md#2-staging-in-one-evening) |
 | `pages.mjs`, `store-products.ts`                  | Web pages for the stores, product table of DEPLOYMENT.md. `/first-walk` is made for paper: one sheet for the door of the fridge |
 | `compose.*.yml`, `docker/`, `caddy/`, `postgres/` | What runs, and how                                                                                     |
