@@ -75,7 +75,7 @@ What works, tried in a small folder: `e2e/playwright.config.ts` still knows the 
 
 **Seen from outside** (2026-12-29-a, T-053): after a fold a list that is led by `useGuide` is pulled back, until a finger has scrolled it once. `ui/surfaces/same-place.ts` stays `folded` for as long as nobody scrolls. When something in the list gets higher minutes later (another card opens on the
 poster of a festival, a present was collected on the board of quests), `look` answers with the old place and begins its 500 ms anew, and in these 500 ms every step of `guide.show()` is taken back. Tried with `createSamePlace` alone: fold at 1 s, 40 points more at 11 s, then `look(20)`, `look(60)`, `look(120)`
-all answer 0. A change of the length alone, long after the fold (same width, more than `HANDS_BUSY_MS` since the last change), could end `folded`; or `useGuide` says that it leads.
+all answer 0. A change of the length alone, long after the fold (same width, more than `HANDS_BUSY_MS` since the last change), could end `folded`; or `useGuide` says that it leads. Until then `useGuide` helps itself (since 07:42 UTC): it looks once more after 0.65 s and leads again when the list is still where it was.
 
 ## Easy to get wrong
 - Letters of the phone up to 200 % are normal in families with grandparents. A text that is cut is worse than a page that scrolls. Never lower `grow` to make a test green
