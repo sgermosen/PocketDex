@@ -1,6 +1,7 @@
 import { clamp, lerp, randomFrom, range, splinePointAt, steps, TAU, vec3 } from './math.ts';
 import { Patch } from './patch.ts';
 import {
+  aroundRibs,
   type Flute,
   fluteAt,
   lengthParameters,
@@ -157,7 +158,7 @@ export function lathe(given: LatheSpec, quality: number): Patch {
   let vs = lengthParameters(rows);
   [rows, vs] = withCuts(rows, vs, s.cuts);
   const flute = s.flute;
-  const wanted = flute ? Math.min(flute.n * (flute.fine ?? 4), 112) : 0;
+  const wanted = flute ? Math.min(aroundRibs(flute, flute.fine ?? 4, q), 112) : 0;
   const nu = onRibs(flute, segments(s.nu, Math.max(segmentsAround(widest * Math.max(sx, sz), q), wanted), q, 6)) + 1;
   const us = steps(nu);
   const patch = new Patch(us, vs, {
@@ -234,7 +235,8 @@ export function ring(s: RingSpec, quality: number): Patch {
   const q = tuneQuality(quality, widest * 0.8);
   const plan = s.plan ?? 2;
   const corners = plan > 2.5 ? 1.5 : 1;
-  const wanted = Math.max(Math.round(segmentsAround(widest + s.r, q) * corners), s.flute ? s.flute.n * 5 : 0);
+  const ribs = s.flute ? aroundRibs(s.flute, 5, q) : 0;
+  const wanted = Math.max(Math.round(segmentsAround(widest + s.r, q) * corners), ribs);
   const nu = onRibs(s.flute, segments(s.nu, wanted, q, 8)) + 1;
   const nv = segments(s.nv, Math.max(6, Math.round(segmentsAround(s.r * 1.2, q) * 0.7)), q, 5) + 1;
   const us = steps(nu);

@@ -99,8 +99,14 @@ Small things that nobody owns, from 2026-12-30-a. Look at each of them in the ru
 *On its way:* three scratch tests on GitHub (`e2e/zz-charter-*.spec.ts`, answer: `npm run look -- --answer web-try-charter-claims-myabzzz2`) play every line of the charter and the points 2, 3 and 4 of *Seen from outside*; the real Android app shows the three little games
 (`npm run look -- --answer phone-myacb6h5`). **Very next step:** correct the safety concept, then judge each line of the charter with what these runs say, and delete the scratch tests.
 
-**family** (30 December, begun 16:10 UTC). Read so far: the task, the helpers of `e2e/support`, the controls of the pretend phone, everything that sends (`services/net`, `privacy-gate.ts`, ADR 003), the rules of a meeting and of a trail. Nothing is changed yet. Very next step:
-`e2e/support/leaks.ts`, the detector that reads every request and every frame of the live line, and test 5 in `e2e/whole-walk-family.spec.ts`: first with a pretend request that carries a number of the globe, so that it is red.
+**family** (30 December, begun 16:10 UTC). `e2e/support/leaks.ts` reads every address, header, body, word on the live line and line in the log as a stranger in the middle would, and names whatever is a place: the names of the task and their relatives, the numbers of the globe
+(cut, rounded, without a point), positions and directions inside of it, its salt, its code, its square, the names of its streets, also when they are packed into each other. It does not ask our own two gates, because they are what it looks after.
+- *Proved first (16:36 UTC):* a pretend request (`/healthz?spot=44.592`) and a real command with an innocent name (`flag tip:map` = the longitude) turned test 5 red, and it named both. Without them it finds nothing. The proof stays: a table with 21 ways to smuggle a place out, and a list of
+  everything that a walk may tell the server (`MAY_LEAVE`), so that a new field needs a thought about privacy first
+- *Decision:* the pretend phone lives half a degree north of the equator, where half of all scores look like its latitude. Test 5 takes it into another ocean first, so that no number can be met by chance
+- *Decision:* after the tunnel the test asks for the answer (`syncNow`). By itself the app looks for the network after 3, 6, 12, 24 and 48 seconds, so a family that comes out of a long tunnel waits for up to a minute; that is meant and costs nothing, but a test should not wait for it
+
+Test 5 plays the walk with satellites, one meeting without a network and the way after it. Very next step: somebody who waits at a place of the globe (slot, window and ring leave the phone only there), *Is a place here not safe?*, the campfire, and the answer of the server; then test 2.
 
 **hands** (30 December, begun 16:02 UTC). `e2e/support/whole-walk.ts` is there for everybody: the beats of the welcome, two thumbs or alone, `walkToSomebody`, `openAWell`, `collectAPresent`, `meet` with everything that can go another way (`guess: 'wrong'`,
 `charms: ['prickly']`, `ribbon: 'held'`, `talks`, `look` between the phases; it returns `slipped`), `untilSunset`, `toTheFire`, `tellTheDay`, and the checks of step 2 (`remember` before `game.open()`, `everythingIsTold`, `noCountdown`, `lookBack`). It finds

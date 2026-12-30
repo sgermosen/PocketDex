@@ -690,6 +690,305 @@ index 50e8e55bd4a7375db69b81957dc0097dbab208d7..aea121fabfaac6211ea609dd9d0085b1
      ) : (
        <>
          <p className="together-value">{percent(share)}</p>
+diff --git a/apps/admin/test/charts.test.ts b/apps/admin/test/charts.test.ts
+index dad21737318d4ace44424b5a7bb9f1f7965cdd2c..13a7968ce3bda4f296fd71f8214b81795c650f5d 100644
+--- a/apps/admin/test/charts.test.ts
++++ b/apps/admin/test/charts.test.ts
+@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
+ import type { DayChartProps } from '../src/charts/day-chart.tsx';
+ import { DayChart } from '../src/charts/day-chart.tsx';
+ import { change, evenShares, groupsOf, labelledPlaces, niceTicks, sum } from '../src/charts/scale.ts';
+-import type { Day } from '../src/pages/overview/numbers.ts';
++import type { Day, Reading } from '../src/pages/overview/numbers.ts';
+ import { columnsOf, dayPlaces, figureOf, splitDays } from '../src/pages/overview/numbers.ts';
+ 
+ describe('the axis', () => {
+@@ -102,6 +102,9 @@ describe('the overview', () => {
+       trades: 1,
+       revenueCents: 499,
+     }));
++  const players: Reading = (day) => day.activePlayers;
++  const walked: Reading = (day) => day.kilometres;
++  const revenue: Reading = (day) => day.revenueCents;
+ 
+   it('leaves the running day out, because it is not over yet', () => {
+     const all = daysWith(61);
+@@ -117,32 +120,48 @@ describe('the overview', () => {
+     expect(period.days).toHaveLength(30);
+     expect(period.before).toEqual([]);
+     expect(period.today).toBeUndefined();
+-    expect(figureOf(period, 'kilometres', 'sum')).toMatchObject({ value: 3000, before: undefined, change: undefined });
++    expect(figureOf(period, revenue, 'sum')).toMatchObject({ value: 30 * 499, before: null, change: undefined });
+   });
+ 
+   it('adds up what happened and averages who was there', () => {
+     const period = splitDays(daysWith(4), 2, 'z');
+-    expect(figureOf(period, 'kilometres', 'sum')).toMatchObject({ value: 200, before: 200, change: 0 });
+-    expect(figureOf(period, 'activePlayers', 'average')).toMatchObject({ value: 12.5, before: 10.5, values: [12, 13] });
++    expect(figureOf(period, revenue, 'sum')).toMatchObject({ value: 998, before: 998, change: 0 });
++    expect(figureOf(period, players, 'average')).toMatchObject({ value: 12.5, before: 10.5, values: [12, 13] });
+   });
+ 
+-  it('works on the first day of the game', () => {
+-    const period = splitDays([], 30, '2026-01-01');
+-    expect(figureOf(period, 'activePlayers', 'average')).toEqual({
+-      value: 0,
+-      before: undefined,
++  it('a day that says nothing is no day without kilometres', () => {
++    const days = daysWith(6).map((day, i) => ({ ...day, kilometres: [10, null, 30, null, 50, null][i]! }));
++    expect(figureOf(splitDays(days, 3, 'z'), walked, 'average')).toEqual({
++      value: 50,
++      before: 20,
++      change: 1.5,
++      values: [50],
++    });
++    expect(figureOf(splitDays(days, 1, 'z'), walked, 'average')).toMatchObject({
++      value: null,
++      before: 50,
+       change: undefined,
+-      values: [],
+     });
+-    expect(columnsOf([], 'kilometres', () => '')).toEqual({ places: [], values: [], weekly: false });
++    expect(figureOf(splitDays(days, 2, days[5]!.dayKey), walked, 'average')).toMatchObject({ value: 50, before: 30 });
++    expect(figureOf(splitDays(days.slice(3), 1, days[5]!.dayKey), walked, 'average')).toMatchObject({ before: null });
++  });
++
++  it('works on the first day of the game', () => {
++    const period = splitDays([], 30, '2026-01-01');
++    const nothing = { value: 0, before: null, change: undefined, values: [] };
++    expect(figureOf(period, players, 'average')).toEqual(nothing);
++    expect(figureOf(period, walked, 'average')).toEqual(nothing);
++    expect(figureOf(period, revenue, 'sum')).toEqual(nothing);
++    expect(columnsOf([], walked, () => '')).toEqual({ places: [], values: [], weekly: false });
+   });
+ 
+-  it('draws whole weeks when there would be too many days', () => {
++  it('draws whole weeks when there would be too many days, each as high as a day of it', () => {
+     const week = (from: string, to: string): string => `${from} to ${to}`;
+-    expect(columnsOf(daysWith(45), 'kilometres', week)).toMatchObject({ weekly: false, places: { length: 45 } });
+-    const weekly = columnsOf(daysWith(90), 'kilometres', week);
++    expect(columnsOf(daysWith(45), walked, week)).toMatchObject({ weekly: false, places: { length: 45 } });
++    const weekly = columnsOf(daysWith(90), players, week);
+     expect(weekly.weekly).toBe(true);
+-    expect(weekly.values).toEqual(Array(12).fill(700));
++    // 90 days are twelve weeks and six days: the first six are left out, and the seventh has 16 players
++    expect(weekly.values).toEqual(Array.from({ length: 12 }, (_, i) => 19 + 7 * i));
+     expect(weekly.places.at(-1)).toEqual({ short: '25 Mar', long: '25 Mar to 31 Mar' });
+     expect(dayPlaces(daysWith(1))).toEqual([{ short: '1 Jan', long: 'Thu 1 Jan' }]);
+   });
+diff --git a/apps/admin/test/overview.test.ts b/apps/admin/test/overview.test.ts
+index e41d49aa39c44a7be716bb37f305e055d846d6ec..c96b0ba252255efcf1ae3981f8178b37ecaa214c 100644
+--- a/apps/admin/test/overview.test.ts
++++ b/apps/admin/test/overview.test.ts
+@@ -1,17 +1,18 @@
+ /**
+- * The first row of the overview and the cards behind it: what is good, what is not there yet, and what nobody may say
+- * because only a few families were out. More minutes on the screen are never praised (docs/ENGAGEMENT.md, E14).
++ * The overview: what is good, what is not there yet, and what nobody may say because only a few families were out. More
++ * minutes on the screen are never praised (docs/ENGAGEMENT.md, E14).
+  */
+ import type { AdminMetrics } from '@game/core';
+ import { createElement } from 'react';
+ import { renderToStaticMarkup } from 'react-dom/server';
+-import { describe, expect, it, vi } from 'vitest';
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+ import { DayTable } from '../src/charts/chart-card.tsx';
+ import { DayChart } from '../src/charts/day-chart.tsx';
+ import { Charter } from '../src/pages/overview/charter.tsx';
+ import type { Day } from '../src/pages/overview/numbers.ts';
+-import { average, columnsOf, splitDays } from '../src/pages/overview/numbers.ts';
++import { columnsOf, splitDays } from '../src/pages/overview/numbers.ts';
+ import { OutingCards } from '../src/pages/overview/outings.tsx';
++import { Numbers } from '../src/pages/overview/overview.tsx';
+ import { Together } from '../src/pages/overview/together.tsx';
+ 
+ // a page that nobody looks at has no width, and then no chart is drawn
+@@ -24,16 +25,52 @@ const words = (markup: string): string =>
+     .replaceAll('&#x27;', "'");
+ const count = (markup: string, part: string | RegExp): number => markup.split(part).length - 1;
+ 
++const charter: AdminMetrics['charter'] = {
++  together: 0.68,
++  campfire: 0.65,
++  metersPerMinute: 52.41,
++  metersPerMinuteBefore: 50.6,
++  weekSix: { share: 0.574, families: 1621 },
++};
++const noCharter: AdminMetrics['charter'] = {
++  together: null,
++  campfire: null,
++  metersPerMinute: null,
++  metersPerMinuteBefore: null,
++  weekSix: null,
++};
++/** The i-th day of 2027. */
++const day = (i: number, change: Partial<Day> = {}): Day => ({
++  dayKey: new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10),
++  activePlayers: 20,
++  activeFamilies: 9,
++  newFamilies: 1,
++  revenueCents: 499,
++  kilometres: 40,
++  screenMinutes: 900,
++  ended: 20,
++  campfires: 14,
++  outingsTogether: 12,
++  purified: 40,
++  talks: 3,
++  trades: 1,
++  ...change,
++});
++/** What the server says about what was done on a day on which only a few families were out. */
++const unknown = {
++  kilometres: null,
++  screenMinutes: null,
++  ended: null,
++  campfires: null,
++  outingsTogether: null,
++  purified: null,
++  talks: null,
++  trades: null,
++};
++
+ describe('what we steer by', () => {
+-  const known: AdminMetrics['charter'] = {
+-    together: 0.68,
+-    campfire: 0.65,
+-    metersPerMinute: 52.41,
+-    metersPerMinuteBefore: 50.6,
+-    weekSix: { share: 0.574, families: 1621 },
+-  };
+-  const row = (change: Partial<typeof known> = {}): string =>
+-    renderToStaticMarkup(createElement(Charter, { charter: { ...known, ...change } }));
++  const row = (change: Partial<typeof charter> = {}): string =>
++    renderToStaticMarkup(createElement(Charter, { charter: { ...charter, ...change } }));
+ 
+   it('says of each share from where on it is good, and whether it has got there', () => {
+     const said = words(row());
+@@ -61,13 +98,7 @@ describe('what we steer by', () => {
+   });
+ 
+   it('says that there are too few families, and why, instead of a number about one of them', () => {
+-    const none = row({
+-      together: null,
+-      campfire: null,
+-      metersPerMinute: null,
+-      metersPerMinuteBefore: null,
+-      weekSix: null,
+-    });
++    const none = row(noCharter);
+     expect(count(none, 'Too few families to say')).toBe(4);
+     expect(none).not.toMatch(/\d%|role="img"|data-up|data-good/);
+     expect(words(none)).toContain('A number needs at least 5 families.');
+@@ -86,23 +117,6 @@ describe('what we steer by', () => {
+ });
+ 
+ describe('the outings of each day', () => {
+-  const day = (i: number, change: Partial<Day> = {}): Day => ({
+-    dayKey: new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10),
+-    activePlayers: 20,
+-    activeFamilies: 9,
+-    newFamilies: 1,
+-    kilometres: 40,
+-    screenMinutes: 900,
+-    ended: 20,
+-    campfires: 14,
+-    outingsTogether: 12,
+-    purified: 40,
+-    talks: 3,
+-    trades: 1,
+-    revenueCents: 499,
+-    ...change,
+-  });
+-  const unknown = { screenMinutes: null, ended: null, campfires: null, outingsTogether: null };
+   const cards = (days: Day[]): string[] => {
+     const period = splitDays(days, days.length, 'z');
+     return renderToStaticMarkup(createElement(OutingCards, { period })).split(/(?=<section)/);
+@@ -141,11 +155,13 @@ describe('the outings of each day', () => {
+   it('a week is what a day of it was like, and a day that nobody may talk about does not make it a quiet one', () => {
+     const quiet = (i: number): boolean => i === 12 || i >= 56;
+     const days = Array.from({ length: 63 }, (_, i) => day(i, quiet(i) ? unknown : { ended: i < 7 ? 30 : 20 }));
+-    const ended = (group: readonly Day[]) => average(group, (d) => d.ended);
+-    expect(columnsOf(days, ended, () => '')).toMatchObject({
+-      weekly: true,
+-      values: [30, 20, 20, 20, 20, 20, 20, 20, null],
+-    });
++    const { weekly, values } = columnsOf(
++      days,
++      (d) => d.ended,
++      () => '',
++    );
++    expect(weekly).toBe(true);
++    expect(values).toEqual([30, 20, 20, 20, 20, 20, 20, 20, null]);
+     const [card] = cards(days);
+     expect(words(card!)).toContain('Days with too few families are left out.');
+     expect(card!.replaceAll('\u00a0', ' ')).toContain('aria-valuetext="26 Feb to 4 Mar, a day: too few families"');
+@@ -157,6 +173,65 @@ describe('the outings of each day', () => {
+   });
+ });
+ 
++describe('the whole page', () => {
++  /** Noon of the 31st day. */
++  beforeEach(() => void vi.useFakeTimers({ now: Date.UTC(2027, 0, 31, 12) }));
++  afterEach(() => void vi.useRealTimers());
++
++  const month = (change: Partial<Day> = {}): Day[] => Array.from({ length: 31 }, (_, i) => day(i, change));
++  const many: AdminMetrics = {
++    days: month(),
++    totals: { players: 40, families: 12, revenueCents: 15_469, kilometres: 1_240, purified: 1_240 },
++    playedTogetherShare: 0.7,
++    charter,
++    topSpecies: [{ speciesId: 'soxolo', count: 31 }],
++    rarity: { common: 900, uncommon: 300, rare: 40, epic: 0, legendary: 0 },
++  };
++  const page = (data: AdminMetrics, length = 7): string =>
++    renderToStaticMarkup(createElement(Numbers, { data, length }));
++
++  it('says how far everybody walked on a day, and what is different from the days before', () => {
++    const days = month().map((d, i) => (i >= 23 && i < 30 ? { ...d, kilometres: 50 } : d));
++    const said = words(page({ ...many, days }));
++    expect(said).toContain('Walked a day 50 km 25% more from 40 km');
++    expect(said).toContain('New families 7 Like before (7)');
++    expect(said).toContain('Kilometres walked 50 km a day on average');
++    expect(said).toContain('Today so far 9 families 40 km 40 Brumigos helped $4.99');
++    expect(said).not.toContain('Too few');
++  });
++
++  it('says of a few families how many they are and what was paid, and nothing about what they did', () => {
++    const quiet: AdminMetrics = {
++      days: month({ ...unknown, activeFamilies: 4, activePlayers: 7 }),
++      totals: { players: 9, families: 4, revenueCents: 15_469, kilometres: null, purified: null },
++      playedTogetherShare: null,
++      charter: noCharter,
++      topSpecies: null,
++      rarity: null,
++    };
++    for (const length of [7, 90]) {
++      const markup = page(quiet, length);
++      const said = words(markup);
++      expect(said).toContain('Active families a day 4');
++      expect(said).toContain('Today so far 4 families too few to say what they did $4.99');
++      expect(said).toContain(
++        'Since the start Families 4 Players 9 Walked too few families Brumigos helped too few families',
++      );
++      // four numbers to steer by, the tile, played together, seven cards, the creatures and how rare they are
++      expect(count(markup, 'Too few families to say')).toBe(15);
++      expect(said).not.toMatch(/\d km|null|NaN|undefined|Nobody has befriended/);
++    }
++  });
++
++  it('opens on the first day, when no day is over yet', () => {
++    const none = { ...many, days: [day(30, { ...unknown, activeFamilies: 1, activePlayers: 2 })], charter: noCharter };
++    const said = words(page(none, 30));
++    expect(said).toContain('Walked a day 0 km Nothing earlier to compare with');
++    expect(said).toContain('Today so far 1 family too few to say what they did');
++    expect(count(said, 'The first whole day is not over yet.')).toBe(10);
++  });
++});
++
+ describe('a chart of several parts', () => {
+   const places = ['Mon', 'Tue', 'Wed'].map((long) => ({ short: long, long }));
+   const chart = (kind: 'columns' | 'lines', ...values: Array<Array<number | null>>): string =>
 diff --git a/apps/mobile/src/contracts/services.ts b/apps/mobile/src/contracts/services.ts
 index 0198fd9d30cede061075e8d88833411f1fcf9952..8c22b88af08b0424e635e6e269f815f7805679cb 100644
 --- a/apps/mobile/src/contracts/services.ts
@@ -1964,6 +2263,43 @@ index 34e9bd727b8f747a53c72fa9d3059424c3b925aa..08c0913040db163e04c47cf3e7835c3c
      expect(await count()).toEqual(before);
  
      // the code still works, and so does the password
+diff --git a/e2e/encounter.spec.ts b/e2e/encounter.spec.ts
+index a1e88ad6b6ce5b24e2f8a32630b2a301111aa629..be3c3f845afda958bb67e1460bdd60deec26975b 100644
+--- a/e2e/encounter.spec.ts
++++ b/e2e/encounter.spec.ts
+@@ -534,6 +534,32 @@ test('it waits for later, and somebody may change their mind', async ({ game })
+   expect(mist).toBeLessThan(100);
+ });
+ 
++test('whoever leaves takes the whole meeting along: nothing of it lies over the globe for a blink', async ({
++  game,
++}) => {
++  await meetAt(game, 'feel');
++  await expect(part(game, 'feeling-question')).toBeVisible();
++  await game.page.evaluate(() => {
++    const left: string[] = [];
++    Object.assign(globalThis, { leftBehind: left });
++    // in a browser the library goes on with a copy of what fades out (src/fx/take-along.ts)
++    new MutationObserver((changes) => {
++      for (const { addedNodes } of changes)
++        for (const one of addedNodes as NodeListOf<HTMLElement & { isDummy?: boolean }>) {
++          if (!one.isDummy || !one.checkVisibility({ opacityProperty: true })) continue;
++          const { width, height } = one.getBoundingClientRect();
++          if (height > innerHeight / 2) left.push(`${width} x ${height}`);
++        }
++    }).observe(document.body, { childList: true, subtree: true });
++  });
++  await game.tap('Later');
++  await game.tap('See you soon');
++  await game.at('globe');
++  await expect(part(game, 'screen-encounter')).toHaveCount(0);
++  await game.settled(400);
++  expect(await game.page.evaluate(() => (globalThis as unknown as { leftBehind: string[] }).leftBehind)).toEqual([]);
++});
++
+ test('goes on where it was after the game was closed', async ({ game }) => {
+   test.setTimeout(120_000);
+   await meet(game);
 diff --git a/packages/core/src/api.ts b/packages/core/src/api.ts
 index 70f25f51a2971cdc073b5107f2e7e40fff9c7864..baf34133222941bfcab21e82c870f47b8847603b 100644
 --- a/packages/core/src/api.ts

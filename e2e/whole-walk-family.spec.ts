@@ -121,6 +121,19 @@ function readSigns({ page }: Game): () => Promise<string[]> {
   ];
 }
 
+/** The way to whoever waits at a place of this globe. The others have come along and stand beside the family, wherever it is. */
+const wayToAPlace = (game: Game): Promise<{ metres: number; heading: number } | undefined> =>
+  game.do((g) => {
+    const { near, pos } = g.stores.world.getState();
+    return near
+      .filter(({ from, hidden }) => from.kind === 'wild' && !hidden)
+      .map(({ pos: { x, y } }) => ({
+        metres: Math.hypot(x - pos.x, y - pos.y),
+        heading: (Math.atan2(x - pos.x, y - pos.y) * 180) / Math.PI,
+      }))
+      .sort((a, b) => a.metres - b.metres)[0];
+  });
+
 test('a family with an account: no place, no street and no direction ever leaves the phone', async ({ game }) => {
   test.slow();
   const letters = readLetters(game);
@@ -142,14 +155,21 @@ test('a family with an account: no place, no street and no direction ever leaves
   const lookAround = async () => {
     inside.push(
       ...(await game.do((g) => {
-        const { pos, headingDeg, near, wells } = g.stores.world.getState();
-        return [headingDeg, ...[{ pos }, ...near, ...wells].flatMap(({ pos: { x, y } }) => [x, y])];
+        const { pos, headingDeg, near, wells, map } = g.stores.world.getState();
+        const places = [pos, ...near.map((one) => one.pos), ...wells.map((one) => one.pos), ...map!.quiet];
+        return [headingDeg, ...places.flatMap(({ x, y }) => [x, y])];
       })),
     );
   };
-  /** A quick step: an account lives in the real time, and this way the pretend phone does not run far ahead of it. */
+  /** An account lives in the real time, so the pretend phone takes quick steps, and hears from the server what time it is. */
   const go = async (metres: number, heading: number) => {
-    await game.do((g, [way, to]) => g.walk(way, to, { speed: 2.5 }), [metres, heading] as const);
+    await game.do(
+      async (g, [way, to]) => {
+        await g.walk(way, to, { speed: 2.5 });
+        await g.stores.game.getState().syncNow();
+      },
+      [metres, heading] as const,
+    );
     await lookAround();
   };
 
@@ -161,25 +181,80 @@ test('a family with an account: no place, no street and no direction ever leaves
   await expect.poll(async () => (await game.state()).world).toMatchObject({ mode: 'gps', sensors: 'ok' });
   await go(70, 143.27);
   await walkToSomebody(game);
-  const first = await meet(game, {
-    talks: true,
+
+  // in the middle of the meeting they come into a tunnel, and walk on without a network
+  const { who, news } = await meet(game, {
     look: async (phase) => {
       if (phase === 'soothe') await game.do((g) => g.offline(true));
     },
   });
   await go(100, 251.63);
-  expect((await game.state()).sync).not.toBe('synced');
-  await game.do((g) => g.offline(false));
-  await everythingIsTold(memory, first.news);
-  await expect.poll(async () => (await game.state()).sync, { timeout: 40_000 }).toBe('synced');
+  expect((await game.state()).sync).toBe('offline');
+  await game.do(async (g) => {
+    g.offline(false);
+    await g.stores.game.getState().syncNow();
+  });
+  await everythingIsTold(memory, news);
+
+  // somebody who waits at a place of this globe: the only one for whom two numbers and the part of the globe leave the phone
+  for (let next = await wayToAPlace(game); next && next.metres > 5; next = await wayToAPlace(game))
+    await go(next.metres, next.heading);
+  await sayHello(game);
+  await part(game, 'encounter-later').click();
+  await part(game, 'dialog-yes').click();
+  await game.at('globe');
+
+  // the only moment in which a walk writes down a place: a grown-up says that it is not safe
+  await game.do((g) => g.grownUp('yes'));
+  await part(game, 'ways').click();
+  await part(game, 'not-safe').click();
+  await part(game, 'nobody-waits-here').click();
+  await expect(part(game, 'not-here-done')).toBeVisible();
   await lookAround();
-  console.log(JSON.stringify((await game.state()).world.near), first);
+  await game.do((g) => g.nav.reset('globe'));
+
+  await toTheFire(game);
+  await tellTheDay(game);
+  await memory.reopen();
+  await game.do((g) => g.stores.game.getState().syncNow());
+  const { sync, player } = await game.state();
+  expect(sync).toBe('synced');
+  const { state } = await game.do((g) => g.services.net.call('GET /v1/player'));
+  expect(state.stats.meters).toBe(player.stats.meters);
+  expect(state.album[who]).toMatchObject({ purified: 1 });
+  expect(Object.values(state.creatures).map(({ speciesId }) => speciesId)).toContain(who);
   await lookBack(game, memory, { friends: 1 });
+
   const all = await letters();
   const here = { globe, numbers: inside, words: await signs() };
   console.log(here.words.length, inside.length, all.length, placed, commandsIn(all));
-  console.log([...new Set(all.map(({ to }) => to))].join('\n'));
+  expect(here.words.length, 'this town has names for its streets').toBeGreaterThan(10);
   expect(placesIn(all, here)).toEqual([]);
   expect(commandsIn(all).filter((one) => !MAY_LEAVE.includes(one))).toEqual([]);
-  void [noCountdown, playerOf, sayHello, tellTheDay, toTheFire, squareOf];
+  expect(commandsIn(all), 'the walk has said what it may say').toEqual(
+    expect.arrayContaining([
+      'walk meters mode ms ring',
+      'purify.start from.kind from.ring from.slot from.window mode',
+      'purify.seal duet quality',
+    ]),
+  );
+  for (const { diary } of await memory.lives())
+    expect([...diary.shared, ...diary.saved, ...diary.opened], 'nothing went to another app').toEqual([]);
+
+  // the map is asked for when the globe is placed: with the number of a whole region, without a name, and never on a walk
+  const squares = all.filter(squareOf);
+  expect(squares.map(squareOf).sort()).toEqual(packsFor(globe).sort());
+  expect(all.slice(placed).filter(squareOf)).toEqual([]);
+  for (const { headers, body } of squares) {
+    expect(body).toBe('');
+    expect(Object.keys(headers).filter((name) => /^(authorization|cookie|x-game-(?!client$))/.test(name))).toEqual([]);
+  }
+
+  // all of this is worth something only because a letter that does tell a place is found
+  await game.do(
+    (g, address) => fetch(`${address}/?n=${g.stores.device.getState().globe!.center.lat.toFixed(3)}`),
+    urls.app,
+  );
+  expect(placesIn((await letters()).slice(all.length), here)).toHaveLength(1);
+  void [noCountdown, playerOf];
 });

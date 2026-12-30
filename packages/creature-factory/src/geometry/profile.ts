@@ -42,6 +42,10 @@ export const segments = (wanted: number | undefined, automatic: number, quality:
 export const roundings = (full: number, quality: number, least = 1): number =>
   Math.max(least, Math.min(full, Math.ceil(full * quality - 0.25)));
 
+/** Columns that all ribs need together: `each` for every one at full detail, fewer in pairs of crest and valley. */
+export const aroundRibs = ({ n }: Flute, each: number, quality: number): number =>
+  n * (quality < 1 ? 2 * Math.max(1, Math.round((each * Math.sqrt(quality)) / 2)) : each);
+
 /** Ribs only stay crisp when the grid is a multiple of their number. */
 export const onRibs = (flute: Flute | undefined, n: number): number =>
   flute && flute.n > 5 ? Math.max(2, Math.round(n / flute.n)) * flute.n : n;

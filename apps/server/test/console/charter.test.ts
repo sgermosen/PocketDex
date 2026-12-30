@@ -110,6 +110,7 @@ it('nothing is said about fewer than five families, neither for the month nor fo
     expect(few.days.find((d) => d.dayKey === yesterday)).toMatchObject({
       activePlayers: 5,
       activeFamilies: 4,
+      kilometres: null,
       screenMinutes: null,
       ended: null,
       campfires: null,
@@ -129,6 +130,7 @@ it('nothing is said about fewer than five families, neither for the month nor fo
     });
     expect(enough.days.find((d) => d.dayKey === yesterday)).toMatchObject({
       activeFamilies: 5,
+      kilometres: 7,
       screenMinutes: 125,
       ended: 11,
       campfires: 6,
@@ -290,7 +292,7 @@ it('children can be left out of all sums with one line', () =>
       const { activePlayers, kilometres, purified, talks, trades } = days[0]!;
       const [weeks] = await world.db.query('SELECT walked, meters FROM metrics_weeks WHERE week = 1');
       const day = { activePlayers, kilometres, purified, talks, trades };
-      return { ...day, players: totals.players, playedTogetherShare, helped: topSpecies[0]?.count, weeks };
+      return { ...day, players: totals.players, playedTogetherShare, helped: topSpecies?.[0]?.count, weeks };
     };
     await rollUpMetrics(base, ['adult']);
     expect(await seen(new AdminNumbers(base, live, ['adult']))).toEqual({
@@ -324,5 +326,8 @@ it('a trade is no day of play, for neither of the two', () =>
     await befriend(world, mia, tom);
     await nodded(world, mia, tom);
     expect(await world.db.query('SELECT day FROM player_days')).toEqual([]);
-    expect((await numbers(world)).days.at(-1)).toMatchObject({ activePlayers: 0, activeFamilies: 0, trades: 1 });
+    expect((await numbers(world)).days.at(-1)).toMatchObject({ activePlayers: 0, activeFamilies: 0 });
+    // it is counted. But nobody is told about a trade on a day on which nobody else was out
+    expect(await world.db.query('SELECT trades FROM metrics_days WHERE trades > 0')).toEqual([{ trades: 1 }]);
+    expect((await numbers(world)).days.at(-1)).toMatchObject({ trades: null });
   }));

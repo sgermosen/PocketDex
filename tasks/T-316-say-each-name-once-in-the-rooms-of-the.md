@@ -41,7 +41,7 @@ Four small things that the second look at the other phones (T-061) found in room
 - [ ] The verify command is green
 
 ## Where it stands
-2026-12-30, 16:45 UTC, by 2026-12-29-a.
+2026-12-30, 16:31 UTC, by 2026-12-29-a.
 
 **Works**, all four steps. The whole files `account`, `parents` and `pairing` are green on a machine of GitHub (51 tests, 16:20 UTC), the unit tests as well, and all pictures of the pages that were touched were looked at in both languages and on three sizes:
 - Step 2: the picture is silent (`label=""`, which hides it from the reader) in `ChildPage`, `Manage`, `Phones`, `NameAndFigure`, `ChildCard`, `ReportScreen`, in the question about the age (`safety/Age.tsx`) and on the page of a child (`Doors.tsx`, `Child`). It speaks where it stands alone (`Again`).

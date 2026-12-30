@@ -26,9 +26,17 @@ const nothing = {
   ...noOutings,
 };
 
-describe('the numbers of two families', () => {
-  const first = utcDay(START);
-  const day = (n: number): string => addDays(first, n);
+const first = utcDay(START);
+const day = (n: number): string => addDays(first, n);
+/** 20:00 on the n-th day. */
+const evening = ({ clock }: World, n: number): void => clock.set(START + n * DAY + 11 * HOUR);
+const parents = async (world: World, count: number): Promise<Phone[]> => {
+  const all: Phone[] = [];
+  while (all.length < count) all.push(await world.parent());
+  return all;
+};
+
+describe('the numbers of two families, and of four who only talk', () => {
   let world: World;
   let viewer: Colleague;
   let ana: Phone;
@@ -36,8 +44,11 @@ describe('the numbers of two families', () => {
   let cleo: Phone;
   let dan: Phone;
   let cents: number;
-  /** 20:00 on the n-th day. */
-  const evening = (n: number): void => world.clock.set(START + n * DAY + 11 * HOUR);
+  let four: Phone[];
+  /** About fewer than five families nobody would hear what they did. So these four are always there as well. */
+  const talk = async (n: number): Promise<void> => {
+    for (const who of four) await play(world, who, day(n), { talks: 1 });
+  };
   const numbers = async (days?: number): Promise<AdminMetrics> => {
     await rollUpMetrics(world.services.base);
     // a session of the console lasts a working day
@@ -67,22 +78,26 @@ describe('the numbers of two families', () => {
 
   it('begin on the first day on which somebody joined, have no gap, and end today', async () => {
     // one evening for the account, and the first walk on the next day
-    evening(1);
+    evening(world, 1);
     ana = await buyer(world);
-    evening(2);
+    four = await parents(world, 4);
+    evening(world, 2);
     bo = await world.kid(ana);
     const passes = pass(world);
     cents = passes.cents;
     await buy(world, ana, passes.id);
     await play(world, ana, day(2), { meters: 1_250, purified: 3, talks: 2, species: { [common]: 2, [rare]: 1 } });
     await play(world, bo, day(2), { meters: 800, purified: 1, species: { [common]: 1, 'from-a-newer-server': 9 } });
+    await talk(2);
     await numbers();
-    evening(4);
+    evening(world, 4);
     cleo = await world.parent();
     dan = await world.kid(cleo);
     await play(world, cleo, day(4), { meters: 5_040, purified: 2, species: { [second]: 2 } });
-    evening(5);
+    await talk(4);
+    evening(world, 5);
     await play(world, dan, day(5), { meters: 60, talks: 1 });
+    await talk(5);
     // far in the east the next morning has begun
     await play(world, bo, day(6), { meters: 1_000, purified: 1, species: { [rare]: 1 } });
     await numbers();
@@ -90,47 +105,47 @@ describe('the numbers of two families', () => {
     await world.db.query('DELETE FROM metrics_days WHERE day = $1', [day(3)]);
     const { days, totals } = await viewer.phone.ok('GET /admin/api/metrics');
     expect(days).toEqual([
-      { ...nothing, dayKey: day(1), newFamilies: 1, trades: 0, revenueCents: 0 },
+      { ...nothing, dayKey: day(1), newFamilies: 5, trades: 0, revenueCents: 0 },
       {
         dayKey: day(2),
-        activePlayers: 2,
-        activeFamilies: 1,
+        activePlayers: 6,
+        activeFamilies: 5,
         newFamilies: 0,
         kilometres: 2.1,
         ...noOutings,
         purified: 4,
-        talks: 2,
+        talks: 6,
         trades: 0,
         revenueCents: cents,
       },
       { ...nothing, dayKey: day(3), trades: 0, revenueCents: 0 },
       {
         dayKey: day(4),
-        activePlayers: 1,
-        activeFamilies: 1,
+        activePlayers: 5,
+        activeFamilies: 5,
         newFamilies: 1,
         kilometres: 5,
         ...noOutings,
         purified: 2,
-        talks: 0,
+        talks: 4,
         trades: 0,
         revenueCents: 0,
       },
       {
         dayKey: day(5),
-        activePlayers: 1,
-        activeFamilies: 1,
+        activePlayers: 5,
+        activeFamilies: 5,
         newFamilies: 0,
         kilometres: 0.1,
         ...noOutings,
         purified: 0,
-        talks: 1,
+        talks: 5,
         trades: 0,
         revenueCents: 0,
       },
     ]);
     // everything that was ever added up, also what is not in the picture yet
-    expect(totals).toEqual({ players: 4, families: 2, kilometres: 8.2, purified: 7, revenueCents: cents });
+    expect(totals).toEqual({ players: 8, families: 6, kilometres: 8.2, purified: 7, revenueCents: cents });
   });
 
   it('are as many as somebody asks for', async () => {
@@ -154,44 +169,14 @@ describe('the numbers of two families', () => {
     expect(rarity).toEqual({ ...Object.fromEntries(RARITIES.map((r) => [r, 0])), common: 5, rare: 2 });
   });
 
-  it('say how many families go out together: big and small on the same day', async () => {
-    const share = async () => (await numbers()).playedTogetherShare;
-    // of two families nobody hears anything, and of four neither
-    expect(await share()).toBeNull();
-    const [last, ...others] = [await world.parent(), await world.parent(), await world.parent(), await world.parent()];
-    for (const who of others) await play(world, who, day(5), { meters: 10 });
-    await play(world, last!, day(5), { ended: 1 });
-    // she has only opened the game, so that a walk of yesterday came to its end
-    expect(await share()).toBe(1 / 5);
-    await play(world, last!, day(4), { meters: 10 });
-    // Ana and Bo on the third day. Cleo and Dan both played, but not on the same day
-    expect(await share()).toBe(1 / 6);
-    await play(world, cleo, day(5), { meters: 10 });
-    expect(await share()).toBe(2 / 6);
-    // two children are not enough, and neither is a grown-up whose walk of yesterday ends
-    evening(9);
-    await play(world, dan, day(9), { talks: 1 });
-    await play(world, await world.kid(cleo), day(9), { talks: 1 });
-    await play(world, cleo, day(9), { ended: 1 });
-    // the last seven days are 3 to 9: Bo alone, and Cleo with Dan
-    expect(await share()).toBe(1 / 6);
-    evening(11);
-    for (const who of [last!, ...others]) await play(world, who, day(11), { meters: 10 });
-    expect(await share()).toBe(1 / 6);
-    evening(12);
-    // now they are 6 to 12: Bo alone on one, two children on another
-    expect(await share()).toBe(0);
-    evening(30);
-    expect(await share()).toBeNull();
-  });
-
   it('keep what a family has done when it leaves, although the job adds up the same days again', async () => {
-    evening(6);
+    evening(world, 6);
     // the other family met the same creature on the day of Bo's last walk, so of this day only a part goes away
     await play(world, dan, day(6), { meters: 500, purified: 2, talks: 1, species: { [rare]: 2 } });
+    await talk(6);
     const before = await numbers(400);
-    expect(before.days.at(-1)).toMatchObject({ activePlayers: 2, activeFamilies: 2, kilometres: 1.5, purified: 3 });
-    expect(before.topSpecies[0]).toEqual({ speciesId: rare, count: 4 });
+    expect(before.days.at(-1)).toMatchObject({ activePlayers: 6, activeFamilies: 6, kilometres: 1.5, purified: 3 });
+    expect(before.topSpecies![0]).toEqual({ speciesId: rare, count: 4 });
     const [family] = await world.db.query<{ family_id: string }>('SELECT family_id FROM players WHERE id = $1', [
       ana.id,
     ]);
@@ -203,16 +188,116 @@ describe('the numbers of two families', () => {
     expect(after.topSpecies).toEqual(before.topSpecies);
     expect(after.rarity).toEqual(before.rarity);
     // who is not here any more goes out with nobody
-    expect([before.playedTogetherShare, after.playedTogetherShare]).toEqual([2 / 6, 1 / 5]);
+    expect([before.playedTogetherShare, after.playedTogetherShare]).toEqual([1 / 6, 0]);
   });
 });
 
+it('say how many families go out together: big and small on the same day', () =>
+  office(async (world) => {
+    const [ana, cleo] = (await parents(world, 2)) as [Phone, Phone];
+    const [bo, dan] = [await world.kid(ana), await world.kid(cleo)];
+    const share = async (n: number) => {
+      evening(world, n);
+      return (await world.services.numbers.of(1)).playedTogetherShare;
+    };
+    await play(world, ana, day(2), { meters: 1_250 });
+    await play(world, bo, day(2), { talks: 1 });
+    await play(world, cleo, day(4), { purified: 1 });
+    await play(world, dan, day(5), { minutes: 1 });
+    await play(world, bo, day(6), { meters: 1_000 });
+    // of two families nobody hears anything, and of four neither
+    expect(await share(5)).toBeNull();
+    const [last, ...others] = (await parents(world, 4)) as [Phone, ...Phone[]];
+    for (const who of others) await play(world, who, day(5), { meters: 10 });
+    await play(world, last, day(5), { ended: 1 });
+    // she has only opened the game, so that a walk of yesterday came to its end
+    expect(await share(5)).toBe(1 / 5);
+    await play(world, last, day(4), { meters: 10 });
+    // Ana and Bo on the third day. Cleo and Dan both played, but not on the same day
+    expect(await share(5)).toBe(1 / 6);
+    await play(world, cleo, day(5), { meters: 10 });
+    expect(await share(5)).toBe(2 / 6);
+    // two children are not enough, and neither is a grown-up whose walk of yesterday ends
+    evening(world, 9);
+    await play(world, dan, day(9), { talks: 1 });
+    await play(world, await world.kid(cleo), day(9), { talks: 1 });
+    await play(world, cleo, day(9), { ended: 1 });
+    // the last seven days are 3 to 9: Bo alone, and Cleo with Dan
+    expect(await share(9)).toBe(1 / 6);
+    for (const who of [last, ...others]) await play(world, who, day(11), { meters: 10 });
+    expect(await share(11)).toBe(1 / 6);
+    // now they are 6 to 12: Bo alone on one, two children on another
+    expect(await share(12)).toBe(0);
+    expect(await share(30)).toBeNull();
+  }));
+
+it('say of fewer than five families how many they are and what was paid, and nothing about what they did', () =>
+  office(async (world) => {
+    const { services } = world;
+    const numbers = async (): Promise<AdminMetrics> => {
+      await rollUpMetrics(services.base);
+      return services.numbers.of(3);
+    };
+    const four = [await buyer(world), ...(await parents(world, 3))];
+    const { id, cents } = pass(world);
+    await buy(world, four[0]!, id);
+    const [soxolo] = rawContent.species;
+    const usual = { meters: 1_000, minutes: 20, purified: 2, talks: 1, ended: 1, species: { [soxolo!.id]: 2 } };
+    for (const who of four) await play(world, who, day(0), usual);
+    const secret = {
+      kilometres: null,
+      screenMinutes: null,
+      ended: null,
+      campfires: null,
+      outingsTogether: null,
+      purified: null,
+      talks: null,
+      trades: null,
+    };
+    const quiet = {
+      dayKey: day(0),
+      activePlayers: 4,
+      activeFamilies: 4,
+      newFamilies: 4,
+      revenueCents: cents,
+      ...secret,
+    };
+    expect(await numbers()).toMatchObject({
+      days: [quiet],
+      totals: { players: 4, families: 4, revenueCents: cents, kilometres: null, purified: null },
+      topSpecies: null,
+      rarity: null,
+    });
+
+    // a fifth family alone on the next day: whoever knows what the four did would know everything about it
+    evening(world, 1);
+    const fifth = await world.parent();
+    await play(world, fifth, day(1), usual);
+    const alone = await numbers();
+    expect(alone.days).toEqual([
+      quiet,
+      { dayKey: day(1), activePlayers: 1, activeFamilies: 1, newFamilies: 1, revenueCents: 0, ...secret },
+    ]);
+    expect(alone.totals).toMatchObject({ families: 5, kilometres: null, purified: null });
+    expect([alone.topSpecies, alone.rarity]).toEqual([null, null]);
+
+    // all five on the same day. What was silent stays silent
+    evening(world, 2);
+    for (const who of [...four, fifth]) await play(world, who, day(2), usual);
+    const group = await numbers();
+    expect(group.days).toMatchObject([quiet, { dayKey: day(1), ...secret }, { kilometres: 5, purified: 10, talks: 5 }]);
+    expect(group.totals).toMatchObject({ kilometres: 10, purified: 20 });
+    expect(group.topSpecies).toEqual([{ speciesId: soxolo!.id, count: 20 }]);
+    expect(group.rarity).toMatchObject({ [soxolo!.rarity]: 20 });
+  }));
+
 it('list ten creatures and no more', () =>
   office(async (world) => {
-    const parent = await world.parent();
+    const [parent, ...others] = await parents(world, 5);
     const { phone } = await colleague(world, 'viewer');
     const species = Object.fromEntries(rawContent.species.slice(0, 25).map(({ id }, i) => [id, 100 - i]));
-    await play(world, parent, utcDay(START), { species });
+    await play(world, parent!, day(0), { purified: 1, species });
+    for (const who of others) await play(world, who, day(0), { talks: 1 });
     await rollUpMetrics(world.services.base);
     const { topSpecies, rarity } = await phone.ok('GET /admin/api/metrics');
     expect(topSpecies).toEqual(
@@ -222,7 +307,7 @@ it('list ten creatures and no more', () =>
     );
     // but every one of them counts for how rare they are
     const all = Object.values(species).reduce((sum, count) => sum + count, 0);
-    expect(Object.values(rarity).reduce((sum, count) => sum + count, 0)).toBe(all);
+    expect(Object.values(rarity!).reduce((sum, count) => sum + count, 0)).toBe(all);
   }));
 
 it('want a whole number of days from 1 to 400', () =>
