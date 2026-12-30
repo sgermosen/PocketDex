@@ -1,7 +1,7 @@
 /** The way of the butterflies: from one resting place to the next, always a little drunk. Pure. */
 import { hash01 } from '@game/core';
 import type { V3 } from '../math.ts';
-import { mix, smooth } from '../math.ts';
+import { clamp, distance, mix, smooth } from '../math.ts';
 import type { Garden } from './garden-places.ts';
 import { BASKET, MUSHROOMS, POT } from './garden-places.ts';
 
@@ -15,6 +15,11 @@ export interface Flight {
 const SIT_S = 3.6;
 const FLY_S = 5.4;
 const OVER_OUR_HEADS = 0.95;
+
+/** They are large enough to be seen from the other end of the garden. Right in front of our eyes one of them would hide a whole friend. */
+const FAR = 6;
+/** Scale of a butterfly: on the screen it never gets larger than from so far away. */
+export const sizeSeenFrom = (eye: V3, at: V3): number => clamp(distance(eye, at) / FAR, 0.01, 1);
 
 /** Mushrooms, the basket and the edges of the pots. */
 export const perchesOf = ({ pots }: Garden): V3[] => [

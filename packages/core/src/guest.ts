@@ -17,7 +17,7 @@ import { clampSafety, lightCap, newPlayer, newRealmProgress, xpToNext } from './
 import { OWN_TIERS } from './quests.ts';
 import { hash32 } from './rng.ts';
 import type { AlbumEntry, Creature, PlayerState, QuestState, RealmProgress, SizeClass } from './state.ts';
-import { DAY } from './time.ts';
+import { DAY, weekKey } from './time.ts';
 
 const LIMIT = BALANCE.guestLimits;
 
@@ -30,6 +30,12 @@ const number = (v: unknown, max: number, min = 0): number =>
 const whole = (v: unknown, max: number, min = 0): number => Math.floor(number(v, max, min));
 const dayOr = (v: unknown, other: string): string => (typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) ? v : other);
 const weekOr = (v: unknown, other: string): string => (typeof v === 'string' && /^\d{4}-W\d\d$/.test(v) ? v : other);
+/** A week that has begun somewhere on Earth. In a family the latest week counts, so a clock that was ahead stays behind. */
+const begunWeek = (v: unknown, now: number): string => {
+  const last = weekKey({ now: now + DAY, tz: 0 });
+  const week = weekOr(v, '');
+  return week > last ? last : week;
+};
 
 /** Looks that were earned. What only the family store sells was never paid by a guest. */
 function earnedLooks(content: GameContent, owned: unknown, level: number): string[] {
@@ -211,7 +217,7 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
     stitches: whole(old.quests['stitches'], BALANCE.quests.stitchesPerCard - 1),
     family: takeQuests(content, old.quests['family'], ['family']).slice(0, 1),
     familyNumber: whole(old.quests['familyNumber'], 1e4),
-    familyWeek: weekOr(old.quests['familyWeek'], ''),
+    familyWeek: begunWeek(old.quests['familyWeek'], time),
     weekKey: weekOr(old.quests['weekKey'], ''),
     // only the festivals of these days: a made-up run would hand out its rewards again
     events: Object.fromEntries(

@@ -3,12 +3,13 @@ import { writeGlb } from '@game/glb';
 import { ViroNode } from '@reactvision/react-viro';
 import { useEffect, useMemo, useRef } from 'react';
 import { Made } from '../actors/Model.tsx';
+import { cameraNow } from '../camera/now.ts';
 import { butterflyBody, butterflyWing } from '../clay/garden.ts';
 import { loop } from '../loop.ts';
 import type { V3 } from '../math.ts';
-import { place, turn } from '../place.ts';
+import { place, size, turn } from '../place.ts';
 import { useCalm } from '../use-quality.ts';
-import { flight, perchesOf } from './garden-butterflies.ts';
+import { flight, perchesOf, sizeSeenFrom } from './garden-butterflies.ts';
 import type { Garden } from './garden-places.ts';
 
 const COLORS = ['#ffc94d', '#ff9ec4', '#8ec9ff'];
@@ -22,7 +23,9 @@ function Butterfly({ i, color, perches }: { i: number; color: string; perches: r
     () =>
       loop.onFrame(({ time }) => {
         const { at, yaw, wings } = flight(i, time, perches, calm);
+        const big = sizeSeenFrom(cameraNow.position, at);
         place(all, at);
+        size(all, [big, big, big]);
         turn(all, [0, yaw, 0]);
         turn(right, [0, 0, wings]);
         turn(left, [0, 0, 180 - wings]);
