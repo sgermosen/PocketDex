@@ -110,7 +110,12 @@ export function QuestCard({ entry, onCollect, onSwap }: QuestCardProps) {
       <Told entry={entry} />
       <View style={styles.foot}>
         <View style={styles.corner}>{below ? arrow : null}</View>
-        <Rewards grants={quest.rewards} content={content} size={28} style={styles.presents} />
+        <Heard
+          text={inSentences([t.list(quest.rewards.map((grant) => rewardOf(grant, content, t).label))])}
+          style={styles.presents}
+        >
+          <Rewards grants={quest.rewards} content={content} size={28} />
+        </Heard>
         {below ? null : arrow}
       </View>
     </Card>

@@ -73,6 +73,8 @@ test('four small ideas wait, and whoever cannot read touches them and hears them
 
   await game.text('Three Hellos').click();
   expect((await spoken()).at(-1)).toBe('Three Hellos. Help 3 Brumigos remember. 1 of 3.');
+  await game.page.getByTestId('quest-walk-long-way-home').getByLabel('60 buttons').click();
+  expect((await spoken()).at(-1), 'nobody knows a present by its picture alone').toBe('60 buttons and Wind Chime.');
   await game.page.getByLabel(/^1 of 3 buttons on the card/).click();
   expect((await spoken()).at(-1)).toBe('1 of 3 buttons on the card. A full card brings a present.');
 

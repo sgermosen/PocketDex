@@ -62,6 +62,8 @@ earlier this is done, the fewer screens have to be looked at again.**
   than the test had guessed. It now uses what the browser test has measured.
 - **A long panel ends softly**, inside of its seam (`SoftEdges`, new in the UI kit; `Page` and `LongList` have it, too). A line that was cut in half across the thread looked broken, and nobody would have pulled.
 - **`instead` gets smaller by itself** when the middle is low. Small phones have the lowest middle, and they are the ones without a 3D picture. Screens need no calculation of their own for it.
+- **`instead` makes room for the round buttons** (repaired on 30 December, `drawingOf` in `stage/on-stage.ts`): on a phone of 320 points two or three columns of them lay on the drawing, at worst nearly the whole of it was hidden. It moves only as far as it
+  has to, and one column on a normal phone changes nothing. The 3D picture does not move: there the buttons lie on the landscape.
 - **Titles:** the empty corner beside a short title gives way when the title needs it. "The frame" with a picture was cut to "The fra..." at 320 points.
 - **Notes come in where the top is really free:** `OnStage` tells it always, not only with `under`. At the campfire of a small phone a note lay on the title of the only card.
 - The free middle of the gallery page is drawn with a dashed line, so that everybody sees what the camera has.

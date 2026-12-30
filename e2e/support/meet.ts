@@ -11,14 +11,22 @@ import { EDGE } from '../../apps/mobile/src/meet/edge.ts';
 import type { Game } from './game.ts';
 import { expect } from './game.ts';
 
-/** From the square of the shape, 0-1, to points of the screen. */
+/** From the square of the shape, 0-1, to points of the screen. The pane moves with the window, so this waits until it stands still. */
 async function places(game: Game): Promise<(p: Vec2) => Vec2> {
   const glass = game.page.getByTestId('ribbon-glass').filter({ visible: true });
   await expect(glass).toBeVisible();
-  const box = await glass.boundingBox();
+  let box = await glass.boundingBox();
+  await expect
+    .poll(async () => {
+      const before = JSON.stringify(box);
+      box = await glass.boundingBox();
+      return JSON.stringify(box) === before;
+    })
+    .toBe(true);
   if (!box) throw new Error('There is no glass to draw on');
-  const size = box.width - EDGE * 2;
-  return ({ x, y }) => ({ x: box.x + EDGE + x * size, y: box.y + EDGE + y * size });
+  const { x: left, y: top, width } = box;
+  const size = width - EDGE * 2;
+  return ({ x, y }) => ({ x: left + EDGE + x * size, y: top + EDGE + y * size });
 }
 
 /** Every second point is enough: a finger is not faster either. */
@@ -63,8 +71,8 @@ export async function drawDuet(game: Game, seal: SealId): Promise<void> {
 const BEAT_MS = 500;
 
 /**
- * Beats that end by themselves last so many times longer from now on, also those that have begun already. What moves keeps its speed.
- * 1 = as in the game.
+ * Beats that end by themselves last so many times longer from now on, also those that have begun since the first call. What moves keeps
+ * its speed. 1 = as in the game.
  */
 export const takeTime = (game: Game, times: number): Promise<void> =>
   game.page.evaluate(
@@ -105,6 +113,9 @@ export const takeTime = (game: Game, times: number): Promise<void> =>
     [times, BEAT_MS] as const,
   );
 
-/** Time for pictures in both languages: no beat ends by itself until goOn(), and then each one runs on from where it was. */
+/**
+ * Time for pictures in both languages: no beat ends by itself until goOn(), and then each one runs on from where it was. To stop in the
+ * middle of a beat, call goOn() once before it begins.
+ */
 export const stopTime = (game: Game): Promise<void> => takeTime(game, Number.POSITIVE_INFINITY);
 export const goOn = (game: Game): Promise<void> => takeTime(game, 1);

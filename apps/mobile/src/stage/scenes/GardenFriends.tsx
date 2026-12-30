@@ -17,7 +17,7 @@ import { atHome, changed, sleepsAt } from './garden-guests.ts';
 import type { Idea, Life } from './garden-life.ts';
 import { createLife } from './garden-life.ts';
 import type { Garden } from './garden-places.ts';
-import { away, closestPlaces, FRONT, placesFor } from './garden-places.ts';
+import { away, closestPlaces, FRONT, glance, placesFor } from './garden-places.ts';
 import { elbowOf, gateFor } from './garden-ways.ts';
 import type { Daytime } from './use-daytime.ts';
 
@@ -45,10 +45,11 @@ function carryOut(idea: Idea): void {
     case 'walk':
       return member?.pilot.go(idea.to);
     case 'look': {
+      if (!member) return;
       const { position, scale } = cameraNow;
-      return member?.pilot.face(
-        idea.at === 'us' ? [position[0] / scale, 0, position[2] / scale] : [idea.at.x, 0, idea.at.z],
-      );
+      const us = { x: position[0] / scale, z: position[2] / scale };
+      const { x, z } = idea.at === 'us' ? us : glance(member.pilot.at, idea.at, us);
+      return member.pilot.face([x, 0, z]);
     }
     case 'play':
       if (!member?.pilot.walking) actor?.once(idea.clip);
