@@ -50,6 +50,7 @@ const game = createGame({
       .refresh()
       .catch(() => undefined);
   },
+  stayedOutside: () => session.importRefused(),
   ...(HARNESS ? { testing: () => testing } : {}),
 });
 const regions = createRegions({

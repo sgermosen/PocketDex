@@ -16,13 +16,14 @@ import { expect, test } from '../support/game.ts';
 import { goOn, stopTime } from '../support/meet.ts';
 import { closer, pull } from './camera.ts';
 import type { Finger } from './shoot.ts';
-import { shoot, shootKitchen } from './shoot.ts';
+import { pixelsPerPoint, shoot, shootKitchen } from './shoot.ts';
 
 const known = (id: SpeciesId) => content.speciesById.get(id)!;
 const part = (game: Game, id: string | RegExp): Locator => game.page.getByTestId(id).filter({ visible: true });
 
 /** Out for a walk together, in front of the painted sky: the 3D picture comes when everything is ready for it. */
 async function outside(game: Game, at: string): Promise<void> {
+  await pixelsPerPoint(game, 1);
   await game.open({ age: 'adult', at });
   await game.do(async (g) => {
     g.sandbox(true);
@@ -96,7 +97,7 @@ test('1 · born from a sock', async ({ game }) => {
 /** A street of the invented town that runs west, with a well at its end and lights in the windows. */
 const STREET = { x: -127.1, y: 111.9, heading: 273 };
 /** Meters from the keeper: `ahead` along the street, `side` to the right. */
-const AROUND = { left: { ahead: 14, side: -6 }, right: { ahead: 17, side: 0 }, well: { ahead: 25, side: 3 } };
+const AROUND = { left: { ahead: 14, side: -3 }, right: { ahead: 17, side: 2 }, well: { ahead: 26, side: 4.5 } };
 
 test('2 · the globe', async ({ game }) => {
   await outside(game, '2026-05-30T17:30');

@@ -86,7 +86,14 @@ too far away, and on the walk the keeper stood at the right edge.
 - **Whoever looks at a picture does not see such a thing at once, so the engine is asked now:** `g.camera()` (`stage/camera/seen.ts`, only in test builds) says how far its camera is from the place where the game has sent it. The parade is red when that is more than a twentieth of the way or three degrees, half a minute after the scene was ready. `e2e/camera.spec.ts` holds
   that the question itself is right
 
-**Next:** the scenes once more in both real apps with the repaired camera, and the four games that are missing. Look at the pictures, compare them with those of the browser.
+**Proven in the real Android app, 08:30 UTC.** 22 pictures with the repaired camera, each one laid beside the same scene of the browser, and in all of them everything stands where it should: attic, meeting with and without Mist, friend on the podium, Cheer-Off, campfire, photo, walk, whole globe, garden, *Tickle Bubbles*, *Tippy Tap*,
+*Copycat*, *Lullaby* and the page of a meeting (`phone-my9uc0v9`), ways to play, handshake, screens *campfire*, *creature*, *glow-up*, *Cheer-Off stage* and *Cheer-Off* (`phone-my9uitcf`). The parade asked the camera of the engine each time and had no complaint. What was noticed besides:
+- `title-lit` was photographed before its two blue beams were there: it is the first scene of the run. The same app shows them in `screen-handshake` and in the pictures of the finger (T-265)
+- In `globe-walk` the card hides the keeper, here and in the browser. That belongs to the test and not to the game: `g.scene(…)` without `covers` does not tell the camera how high the card is. In a played walk the keeper stands above it
+- `phone-my9uitcf` ended after seven of twenty pictures, because the emulator had ended by itself (`device offline`). Since 08:28 UTC the parade switches it on again and goes on at the first missing scene (`revive` in `tools/parade.mjs`, held by `tools/test/parade.test.ts`)
+- The white clock of the phone is hard to read on a light sky (`screen-match`, `screen-creature`). It is dark on paper only
+
+**Next:** five scenes in the real iPhone app (`iphone-my9ucjpp`), the thirteen screens that are left on Android (`phone-my9vhspy`), then four with the largest letters: `npm run look -- phone -g "large letters: screen-settings|screen-credits|screen-legal|screen-bag"`.
 
 **Seen from outside** (2026-12-29-a, lane "settings", 04:36 UTC): the parade has no page yet that is mostly letters. Three lines would show one of each kind on the real Android app: `'screen-settings': screen('settings')`, `'screen-legal': screen('legal', { text: 'privacy-for-children' })` and
 `'screen-credits': screen('credits')`. What could look different there: the shadow and the tail of the bubble, dashed circles, the hyphen that does not break in the ribbon (U+2011 is not in our two fonts), and the string of the volume.
@@ -131,3 +138,4 @@ would show *settings*, *credits* and all the others that way, and line H7 of the
 **Seen from outside** (2026-12-29-a, lane "settings", 08:25 UTC): **the photos show the legal texts of an older day.** `phone-my9uuzo3` (08:17) has the code of 08:10, but its page `screen-legal` says *Version 2026-12-24*, and `docs/legal` of that commit says *2026-12-30*. The reason: `cp -R lists/. apps/mobile/` in `look.yml` (twice)
 lays the whole `src/generated` of the last native build over what `npm ci` has just written, `legal.ts` as well. Repaired at the root: since 08:22 `assets.yml` hands over only `assets.ts` of that folder. That counts from the next native build on; whoever wants it earlier writes `npm run legal` behind the copy. Native builds and releases
 were never wrong: they build everything from one commit, and `release.yml` writes the texts once more.
+**Answer (08:36 UTC):** thank you. Both places in `look.yml` run `npm run legal` behind the copy now, so the next photos have the texts of their own commit.

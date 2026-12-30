@@ -90,8 +90,8 @@ at the very end one commit with `[whole game]` in its message.
 What each of them was, and what was done. The lines at which the garden stopped on GitHub (193, 254, 467) say the same. The new tests were played here in a copy with the old code as well: red there, green with the repair (album, garden, door of the store).
 On GitHub so far: `cosmetics` whole (8 of 8), and green again are `garden:159, 225, 440`, `album:138`, `photo:526`, `store:536`. Whole files there, 08:20 UTC:
 - `garden` (17), `cosmetics` (8) and `store` (20): **green twice in a row**
-- `shell`: green once as a whole file (19). In the round before only *a long note* was red, which has been written anew since. One more round is on its way
-- `album` and `photo`: green once, then `album` was red in seven places because of what others had changed meanwhile (last line of the table). Repaired, two more rounds are on their way
+- `shell`: green once as a whole file (19). In the round before only *a long note* was red, which has been written anew since. In the round of 08:20 only *nobody misses a note* was red, which T-183 was writing at that minute and finished at 08:32. One more round is on its way
+- `album` and `photo`: green once and again at 08:32 (28). In between `album` was red in seven places because of what others had changed meanwhile (last line of the table). Repaired, one more round is on its way
 
 `album:138` also touched the book before the shield of the first moments was gone, and so the first finger was lost on purpose: the test waits for it now.
 

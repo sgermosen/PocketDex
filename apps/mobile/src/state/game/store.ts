@@ -27,7 +27,8 @@ import { GAME_KEY, GUEST, LEFT_KEY, readSaved } from './saved.ts';
 import { createSoon } from './soon.ts';
 import type { Game, GameDeps } from './types.ts';
 
-const SOON = { save: 1_000, saveWalk: 15_000, send: 2_000, sendWalk: 60_000 };
+// Only metres wait two minutes. Whoever leaves the app has them kept at once, and a crash costs two minutes of a walk at most
+const SOON = { save: 1_000, saveWalk: 2 * 60_000, send: 2_000, sendWalk: 60_000 };
 const RETRY = { first: 5_000, max: 5 * 60_000 };
 /** The step counter of a phone needs some seconds to tell what has happened in the pocket. */
 const WAKING_MS = 12_000;
@@ -245,6 +246,7 @@ export function createGame(deps: GameDeps): Game {
     if (mine !== epoch) return;
     refusedImport = left;
     take(reply);
+    if (left) deps.stayedOutside?.();
   }
 
   /** Sends what is waiting and takes over what the server says. Also useful with an empty queue: is there anything new? */

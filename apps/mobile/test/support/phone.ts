@@ -17,6 +17,8 @@ export class Phone {
   testing: { sandbox: boolean } | null = null;
   /** How often the server has said that this account is paused. */
   pauses = 0;
+  /** How often the game of this phone had to wait outside of the account. */
+  outside = 0;
   /** The clock of this phone is wrong by so many milliseconds, until the server answers. */
   ahead = 0;
   game: Game;
@@ -51,6 +53,9 @@ export class Phone {
       confirmed: () => this.confirmed,
       paused: () => {
         this.pauses++;
+      },
+      stayedOutside: () => {
+        this.outside++;
       },
       timers: this.time,
       testing: () => this.testing,

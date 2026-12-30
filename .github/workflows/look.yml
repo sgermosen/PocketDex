@@ -71,6 +71,8 @@ jobs:
           gh run download "$run" --name mirabrilla-android --dir app
           # npm ci has written empty lists there, and gh never writes over a file
           gh run download "$run" --name app-assets --dir lists && cp -R lists/. apps/mobile/ || echo "the lists of its models are gone: everybody will be an egg"
+          # older apps bring more lists along than those of the models
+          npm run legal
       - name: Give it the JavaScript of this commit
         run: |
           if [ "${{ matrix.kind }}" = finger ]; then npx tsx tools/finger/command.ts --pack "$(ls app/*.apk)"
@@ -112,6 +114,8 @@ jobs:
           gh run download "$run" --name mirabrilla-ios-simulator --dir app && tar -xzf app/*.tar.gz -C app
           # npm ci has written empty lists there, and gh never writes over a file
           gh run download "$run" --name app-assets --dir lists && cp -R lists/. apps/mobile/ || echo "the lists of its models are gone: everybody will be an egg"
+          # older apps bring more lists along than those of the models
+          npm run legal
       - name: Give it the scenes of this commit
         run: node tools/parade-iphone.mjs --pack app/*.app "$(node tools/look.mjs --titles iphone)"
       - run: node tools/look.mjs --iphone app/*.app

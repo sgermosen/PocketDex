@@ -103,13 +103,13 @@ How it hangs together, in `features/match/coop/`:
 **Different from the steps, and why:** the touched postcard comes before the own open stage; leaving an empty table has its own sentence; an end that nobody has seen has a card without a verdict (journal of 2026-12-30-a). On a low phone the twelve pictures lie over
 the toys while they are open, and go away by themselves when a wind comes.
 
-**Looked at by 2026-12-30-a:** played on four real phones at one table: one child drums on everything, one is in a hurry with the ring, one has big buttons, and the host has to go in the middle. All of it is in `e2e/coop.spec.ts` now, with the ring instead of big buttons.
-Repaired, each with a test:
+**Looked at by 2026-12-30-a:** played on four phones of the browser test at one table against the real server: one child drums on everything, one is in a hurry with the ring, one has big buttons, and the host has to go in the middle. All of it is in `e2e/coop.spec.ts` now, with the ring instead of big buttons.
+Repaired. The tests are *a quick finger never undoes what it has just done*, *a line that loses words and takes its time* and *four phones at one table*, and one more in `party.test.ts` and in `cheer-offs.test.ts`:
 - A knock at the door, the guests of the host and "We are ready" could get lost in a tunnel, and then nobody got any further. The door says it after six seconds, the host lays the guests again by itself, buttons wait four seconds at the most
 - A slow server that needed more than half a second after a tunnel made "The Cheer-Off is over" out of a match that was running. `use-line.ts` waits for the sentence about the table now, not for a time
 - When the host left before the start, the others were ready and read "{name} says when it starts" for ever. Now the guests go home with the host (`cheer-offs.ts` of the server, `store.ts`), and the new host chooses
 - The second touch of a quick finger: it undid "We are ready", closed the twelve pictures, sent a friend away behind *Swap*, wrote a second picture on the pad, and "Done" took the last card away from a child that drummed on. `FirstMoments`, `useTray`, `TWICE_MS` and `DRUMS_MS` hold that
-- An old refusal ("Nobody has these pictures") was said again to somebody who then laid a table. Friends that were changed while "We are ready" was on its way stay the changed ones
+- An old refusal ("Nobody has these pictures") was said again to somebody who then laid a table. Friends that were changed while "We are ready" was on its way stay the changed ones (this one has no test of its own)
 - Lovelier: the door shows the table with four empty plates, and *I know the four pictures* shows four pictures and no dice; the small loudspeaker stands beside the last letter and no longer on the edge of the wood; three faces move together on a small phone where the Spanish plate touched them
 
 **Known and kept:** a new host without any Cheer-Off reads "Whoever has a Cheer-Off open lays the table": the others have to get up for that, and they sit in the same room.

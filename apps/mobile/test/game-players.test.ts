@@ -67,6 +67,22 @@ describe('a guest', () => {
     expect(phone.player.flags.onboarded).toBe(1);
   });
 
+  it('is written three times at most in five minutes of steps, and the last metre is kept when the app leaves the front', async () => {
+    const phone = await guest();
+    await phone.time.pass(1_000);
+    const before = phone.local.writes;
+    for (let i = 0; i < 60; i++) {
+      phone.walk(6);
+      await phone.time.pass(5_000);
+    }
+    expect(phone.local.writes - before).toBeLessThanOrEqual(3);
+    phone.walk(6);
+    await phone.game.settle();
+    const { meters } = phone.player.stats;
+    await phone.restart();
+    expect(phone.player.stats.meters).toBe(meters);
+  });
+
   it('survives a record that nobody can read', async () => {
     const phone = new Phone();
     await phone.local.set(GAME_KEY, { v: 99, something: 'else' });
@@ -135,6 +151,24 @@ describe('a guest who gets an account', () => {
     phone.session = null;
     await phone.store.forget();
     expect(phone.player.stats.meters).toBeCloseTo(500, 5);
+  });
+
+  it('says it as well when the account answers long after signing in', async () => {
+    const phone = await guest();
+    phone.walk(500);
+    phone.server.imported = true;
+    const joining = phone.game.join('player-1', 'import', async () => {
+      await keep(phone)();
+      phone.server.online = false;
+    });
+    await expect(joining).rejects.toMatchObject({ code: 'offline' });
+    expect(phone.outside).toBe(0);
+    phone.server.online = true;
+    phone.game.sendSoon(0);
+    await phone.time.pass(10);
+    expect(phone.player.id).toBe('player-1');
+    expect(phone.outside).toBe(1);
+    expect(phone.local.items.has(LEFT_KEY)).toBe(true);
   });
 
   it('says nothing about two games when only the answer to the move got lost', async () => {

@@ -278,6 +278,7 @@ test('the largest letters, big buttons and calm pictures on the smallest phone: 
       g.call('snoozle');
     });
     await expect(note(game)).toBeVisible();
+    await expect(game.page.getByTestId('toast')).toHaveCount(0);
     await aboveTheShelf(game, 'say-hello');
     await game.picture('large-battery', { languages: [tongue] });
     await game.do((g) =>
