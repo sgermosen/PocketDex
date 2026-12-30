@@ -11,6 +11,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDevice } from '../../state/index.ts';
 import { Button } from '../../ui/controls/Button.tsx';
 import { Toy } from '../../ui/controls/Toy.tsx';
@@ -32,6 +33,8 @@ const DIGITS = 3;
 const ROWS = ['123', '456', '789'];
 /** Below this height, or with letters so large that it is worth no more, the picture stands beside the title. */
 const ROOMY = 640;
+/** Below this one everything moves closer together: the keys stay as high as a thumb needs, and the reason needs more than one line. */
+const CRAMPED = 500;
 const PAPER_KEY = { ...vinyl(colours.paperLight), lip: colours.paperEdge, rim: '#b9a27a' };
 
 export function GrownUpQuestion() {
@@ -51,7 +54,11 @@ function Sheet({ question }: { question: OpenQuestion }) {
   const { calm, language } = useTheme();
   const { height, fontScale } = useWindowDimensions();
   const [typed, setTyped] = useState('');
-  const tight = height / fontScale < ROOMY;
+  const insets = useSafeAreaInsets();
+  const free = height - insets.top - insets.bottom;
+  const tight = free / fontScale < ROOMY;
+  const cramped = free / fontScale < CRAMPED;
+  const around = cramped ? SPACE.small : SPACE.normal;
   const resting = useResting(question.restUntil);
   const nudge = useSharedValue(0);
   const shaken = useAnimatedStyle(() => ({ transform: [{ translateX: nudge.value }] }));
@@ -93,9 +100,15 @@ function Sheet({ question }: { question: OpenQuestion }) {
         exiting={FadeOut.duration(120)}
         style={[StyleSheet.absoluteFill, styles.veil]}
       />
-      <View style={styles.middle}>
+      <View style={[styles.middle, { paddingTop: insets.top + around, paddingBottom: insets.bottom + around }]}>
         <Animated.View
-          style={[styles.card, tight && styles.cardTight, { maxHeight: height - 2 * SPACE.normal }, shaken]}
+          style={[
+            styles.card,
+            tight && styles.cardTight,
+            cramped && styles.closer,
+            { maxHeight: free - 2 * around },
+            shaken,
+          ]}
         >
           <Ink value={colours.ink}>
             {/* only the words scroll, on a small phone with large letters: the keys and the way out are always there */}
@@ -112,13 +125,13 @@ function Sheet({ question }: { question: OpenQuestion }) {
                 </Words>
               ) : null}
             </ScrollWindow>
-            <View style={styles.sum} accessible accessibilityLabel={sum}>
+            <View style={[styles.sum, cramped && styles.sumCramped]} accessible accessibilityLabel={sum}>
               <Words kind={tight ? 'heading' : 'title'} align="center" testID="grown-up-sum">
                 {sum}
               </Words>
-              <View style={styles.answer} accessibilityLiveRegion="polite">
+              <View style={[styles.answer, cramped && styles.answerCramped]} accessibilityLiveRegion="polite">
                 {typed || resting || question.round === 0 ? (
-                  <Words kind="title" align="center" testID="grown-up-answer">
+                  <Words kind={cramped ? 'heading' : 'title'} align="center" testID="grown-up-answer">
                     {typed || ' '}
                   </Words>
                 ) : (
@@ -128,7 +141,7 @@ function Sheet({ question }: { question: OpenQuestion }) {
                 )}
               </View>
             </View>
-            <View style={[styles.keys, resting && styles.resting]} pointerEvents={resting ? 'none' : 'auto'}>
+            <View style={[styles.keys, cramped && styles.closer, resting && styles.resting]} pointerEvents={resting ? 'none' : 'auto'}>
               {ROWS.map((row) => (
                 <View key={row} style={styles.row}>
                   {[...row].map((key) => (
@@ -215,7 +228,7 @@ function useResting(until: number): boolean {
 const styles = StyleSheet.create({
   front: { zIndex: 1000 },
   veil: { backgroundColor: colours.veil },
-  middle: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: SPACE.normal },
+  middle: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: SPACE.normal },
   card: {
     width: '100%',
     maxWidth: 380,
@@ -228,6 +241,7 @@ const styles = StyleSheet.create({
     gap: SPACE.small,
   },
   cardTight: { paddingVertical: SPACE.small },
+  closer: { gap: SPACE.tiny },
   window: { flexShrink: 1 },
   words: { alignItems: 'center', gap: SPACE.small },
   head: { alignItems: 'center', gap: SPACE.small },
@@ -245,6 +259,8 @@ const styles = StyleSheet.create({
     backgroundColor: colours.paperLight,
     boxShadow: SHADOW.pressedIn,
   },
+  sumCramped: { gap: SPACE.tiny, paddingVertical: 0 },
+  answerCramped: { minHeight: 40 },
   keys: { alignSelf: 'stretch', gap: SPACE.small },
   resting: { opacity: 0.35 },
   row: { flexDirection: 'row', gap: SPACE.small },

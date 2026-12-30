@@ -139,7 +139,8 @@ export const complaints = (page: Page, thumbs = { child: 44, grownUp: 44 }): Pro
   }, thumbs);
 
 /**
- * Words that are broken in the middle because they are longer than their line. A hyphen, an address and a number with its unit may break.
+ * Words that are broken in the middle because they are longer than their line, and words such as "grown-up" that end a line behind their hyphen.
+ * An address and a number with its unit may break.
  * And words that end at the edge of the screen or in three dots where `complaints` does not look: a screen reader hears them from somebody else.
  */
 export const torn = (layer: Locator): Promise<string[]> =>
@@ -167,9 +168,12 @@ export const torn = (layer: Locator): Promise<string[]> =>
         if (part.getClientRects().length === 1 && part.getBoundingClientRect().width > box.width + 0.01)
           found.add(`a text is cut: "${text.trim().slice(0, 50)}"`);
       }
-      for (const word of text.matchAll(/[\p{L}\p{M}\p{N}’']{2,}/gu)) {
+      for (const word of text.matchAll(/[\p{L}\p{M}\p{N}’']+(?:-[\p{L}\p{M}\p{N}’']+)*/gu)) {
+        if (word[0].length < 2) continue;
         // part of an address
-        if (/[/@.]\p{L}/u.test(text.slice(word.index - 1, word.index + 1))) continue;
+        const end = word.index + word[0].length;
+        if (/[/@.]\p{L}/u.test(text.slice(word.index - 1, word.index + 1)) || /^(?:[/@]|\.\p{L})/u.test(text.slice(end, end + 2)))
+          continue;
         part.setStart(node, word.index);
         part.setEnd(node, word.index + word[0].length);
         const tops = [...part.getClientRects()].filter((box) => box.width > 0).map((box) => box.top);

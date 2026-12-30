@@ -29,7 +29,7 @@ export function ScreenHeader({ title, icon, onBack, backSign = 'back', action }:
   // empty corners keep a short title in the middle. They give way when it needs their room
   const corners = look.lines === 1;
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, !corners && styles.apart]}>
       {onBack || corners ? (
         <View style={[styles.side, !onBack && styles.empty]}>
           {onBack ? (
@@ -66,6 +66,8 @@ const styles = StyleSheet.create({
     gap: SPACE.tiny,
     minHeight: TOUCH + 8,
   },
+  // a title with several lines fills all the room it gets, and the tail of its ribbon would touch the round button
+  apart: { gap: SPACE.medium },
   side: { width: TOUCH, alignItems: 'flex-start' },
   right: { alignItems: 'flex-end' },
   // so much more than the name that the name keeps its last fraction of a point: without it a word would end in three dots

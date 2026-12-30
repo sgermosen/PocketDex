@@ -4,7 +4,7 @@ import { createTranslator } from '@game/i18n';
 import type { Locator } from '@playwright/test';
 import type { LegalId } from '../apps/mobile/src/contracts/legal.ts';
 import type { DeviceSettings } from '../apps/mobile/src/contracts/state.ts';
-import { picturesOf, titleIn, unbroken } from '../apps/mobile/src/features/settings/settings.ts';
+import { picturesOf, titleIn } from '../apps/mobile/src/features/settings/settings.ts';
 import { LEGAL } from '../apps/mobile/src/generated/legal.ts';
 import brand from '../brand.json' with { type: 'json' };
 import { addKid, pair, signUp } from './support/family.ts';
@@ -21,7 +21,7 @@ const opened = (game: Game): Promise<string[]> => game.do((g) => g.diary().opene
 
 /** What the ribbon of a text says: it speaks of any child. */
 const titleOf = (id: LegalId, language: Locale): string =>
-  unbroken(titleIn(LEGAL[language][id].blocks, { nickname: createTranslator(language)('settings.legal.child') }));
+  titleIn(LEGAL[language][id].blocks, { nickname: createTranslator(language)('settings.legal.child') });
 const SENTENCES = picturesOf(LEGAL.en['privacy-for-children'].blocks).map((told) => told.sentence);
 
 async function openSettings(game: Game): Promise<void> {
@@ -377,8 +377,7 @@ test('eight pictures: a voice says one sentence for each of them, and it waits f
   for (const [i, sentence] of SENTENCES.entries()) {
     if (i > 0) await touch(game, 'card-next');
     await expect.poll(last).toBe(sentence);
-    // the eyes get a hyphen that keeps "grown-up" in one line, the voice gets the one of every other text
-    await expect(at(game, 'text-privacy-for-children')).toContainText(unbroken(sentence));
+    await expect(at(game, 'text-privacy-for-children')).toContainText(sentence);
   }
   await game.picture('what-we-know-last', { also: ['small', 'tablet'] });
   await touch(game, 'card-back');

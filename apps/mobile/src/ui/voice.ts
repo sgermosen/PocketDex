@@ -4,6 +4,7 @@
  */
 import * as Speech from 'expo-speech';
 import { AppState, Platform } from 'react-native';
+import { JOINER } from './text/hyphens.ts';
 
 interface Manner {
   pitch: number;
@@ -57,8 +58,8 @@ export function say({ text, who = 'narrator', language, onDone, onStopped }: Spo
   };
   void Speech.stop();
   const manner = MANNERS[who] ?? PLAIN;
-  // the hyphen that keeps "grown-up" in one line is a sign for the eyes, and not every voice knows it
-  Speech.speak(text.replaceAll('\u2011', '-'), {
+  // what keeps "grown-up" in one line is for the eyes, and not every voice knows it
+  Speech.speak(text.replaceAll('\u2011', '-').replaceAll(JOINER, ''), {
     language: languageFor(language),
     pitch: manner.pitch,
     rate: manner.rate,

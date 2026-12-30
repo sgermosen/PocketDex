@@ -103,6 +103,13 @@ function studioOf(
 
 const NIGHT = '#1b2350';
 
+/** 0-1: the ground is snow or ink. In the light of a warm evening it would look like sand. */
+function coldness({ floor, ground }: RealmTheme): number {
+  const colours = (floor?.colours ?? [ground]).map(parse);
+  const blue = colours.reduce((sum, [r, , b]) => sum + b - r, 0) / colours.length;
+  return clamp(blue / 40, 0, 1);
+}
+
 /** Outdoors. daylight 1 = the walk has just begun, 0 = the sun has set. */
 export function outdoors(
   theme: RealmTheme,
@@ -120,10 +127,13 @@ export function outdoors(
   // out in the streets far away is cooler and lighter than near by: the hills stand out from the ground
   const wide = options.near === undefined;
   const cool = mixHex(haze, mixHex(top, '#ffffff', 0.76), 0.45);
-  const fog = mixHex(wide ? cool : haze, mixHex(warm, theme.fog, 0.35), evening * (wide ? 0.75 : 1));
+  const cold = coldness(theme);
+  const fog = mixHex(wide ? cool : haze, mixHex(warm, theme.fog, 0.35), evening * (wide ? mix(0.7, 0.35, cold) : 1));
   const height = mix(17, 52, smooth(0, 0.8, day));
   const azimuth = mix(-62, 38, smooth(0, 0.8, day));
   const sunColor = mixHex('#fff0d2', '#ffb066', evening);
+  // the ground keeps its own colours until the end of the day: they say which globe this is
+  const onTheGround = wide ? mixHex('#fff0d2', mixHex('#ffbe88', '#ffd2ca', cold), evening) : sunColor;
   const brightness = mix(0.62, 0.86, 1 - evening);
   return {
     name: `out-${options.id}-${Math.round(day * 8)}`,
@@ -138,7 +148,7 @@ export function outdoors(
       sunGlow: mix(0.5, 1, evening),
     },
     fog: { color: fog, from: options.near ?? 45, to: options.far ?? 170, most: options.most ?? (wide ? 0.84 : 1) },
-    key: { color: sunColor, intensity: mix(430, 560, 1 - evening), from: lampAt(azimuth, height), shadow: 0.62 },
+    key: { color: onTheGround, intensity: mix(430, 560, 1 - evening), from: lampAt(azimuth, height), shadow: 0.62 },
     studio: studioOf(
       mixHex(skyTop, '#ffffff', 0.35),
       mixHex(fog, '#ffffff', 0.2),

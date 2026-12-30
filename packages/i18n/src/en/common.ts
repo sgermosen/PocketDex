@@ -34,7 +34,7 @@ export const common = {
     home: 'Home',
     letsGo: 'Let’s go!',
     // a hyphen that never breaks: a button has room for few words in a line, and "grown-/up" is none of them
-    askGrownUp: 'Ask your grown\u2011up',
+    askGrownUp: 'Ask your grown-up',
   },
 
   /** The words of the game. Never write them by hand in another text file. */

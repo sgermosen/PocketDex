@@ -91,9 +91,6 @@ export function titleIn(blocks: readonly LegalBlock[], values: Readonly<Record<s
   return first && 'words' in first ? plain(first.words) : '';
 }
 
-/** A ribbon and a bubble have room for few words in a line, and "grown-/ups" is none of them. */
-export const unbroken = (text: string): string => text.replaceAll('-', '\u2011');
-
 export interface Told {
   /** What the picture shows, for somebody who does not see it. */
   label: string;
