@@ -7,7 +7,7 @@ Step-by-step recipes. Each one ends with a command that says "right" or "wrong",
 | add or change a creature | [ADD_A_CREATURE.md](ADD_A_CREATURE.md) | `haiku` |
 | add a new globe (world) with 12 stages | [ADD_A_GLOBE.md](ADD_A_GLOBE.md) | `sonnet`, in ten `haiku` pieces |
 | add a festival | [ADD_A_FESTIVAL.md](ADD_A_FESTIVAL.md) | `haiku` |
-| add an item, a quest, clothes or an offer | [ADD_ITEMS_AND_QUESTS.md](ADD_ITEMS_AND_QUESTS.md) | `local` |
+| add an item, a quest, clothes or an offer | [ADD_ITEMS_AND_QUESTS.md](ADD_ITEMS_AND_QUESTS.md) | `local` for quests and shelves, `haiku` for whatever needs a drawing |
 | translate | [TRANSLATE.md](TRANSLATE.md) | `local` |
 | build a screen of the app | [ADD_A_SCREEN.md](ADD_A_SCREEN.md) | `sonnet` |
 
