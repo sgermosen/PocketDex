@@ -40,7 +40,7 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
 
   useEffect(() => {
     const gone = (): void => onGone?.();
-    away.value = open ? glide(0, calm, 'settle') : glide(own.value + 40, calm, 'settle', () => scheduleOnRN(gone));
+    away.value = open ? glide(0, calm, 'settle') : glide(own.value + 40, calm, 'settle', gone);
   }, [open, calm, away, own, onGone]);
 
   const latest = useRef(open);
