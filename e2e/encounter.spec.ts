@@ -767,6 +767,29 @@ test.describe('with the 3D picture', () => {
     await game.picture('stage-true-colours', { languages: ['es'] });
   });
 
+  // for example on a new phone that is taken for a walk at once
+  test('somebody whose model has not come yet is painted, and nobody has to ask an egg how it feels', async ({
+    game,
+  }) => {
+    const packs = '**/v1/assets/**';
+    await game.page.route(packs, (route) => route.abort());
+    await onStage(game, 'ribbon', { who: 'azulolly' });
+    const painted = part(game, 'painted-friend');
+    await expect(painted).toBeVisible();
+    await game.picture('stage-painted', { languages: ['es'] });
+    await holdRibbon(game);
+    await expect(part(game, 'encounter-name')).toBeVisible({ timeout: 40_000 * PATIENCE });
+    // the model comes in the middle of the light. It has not heard of it, so the painted friend shines until the end
+    await stopTime(game);
+    await game.page.unroute(packs);
+    await game.do((g) => g.services.assets.ensure('ice-pop-parade'));
+    expect(await game.do((g) => g.services.assets.model('azulolly') !== null)).toBe(true);
+    await expect(painted).toBeVisible();
+    await goOn(game);
+    await expect(part(game, 'encounter-card')).toBeVisible({ timeout: 60_000 * PATIENCE });
+    await expect(painted).toHaveCount(0);
+  });
+
   test('the card', async ({ game }) => {
     await onStage(game, 'ribbon');
     await holdRibbon(game);

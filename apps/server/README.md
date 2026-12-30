@@ -193,7 +193,8 @@ TEST_DATABASE_URL=postgres://postgres:test@127.0.0.1:54319/postgres npx vitest r
 ```
 
 The database in memory has one connection, so two people never really meet there. A test that is red only on the real one has found two
-requests that meet: run whatever two people can press at the same moment on both.
+requests that meet: run whatever two people can press at the same moment on both. When the job is red, its last step shows who waited for
+whom in a circle.
 
 Without docker an installed PostgreSQL 16 does it too. Some cloud containers of agents bring one, switched off. As root:
 
