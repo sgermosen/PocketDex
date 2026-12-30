@@ -107,6 +107,44 @@ test('says hello only to those who stand still', async ({ game }) => {
   expect(player.light.current).toBe(before - cost);
 });
 
+test('a visitor who has to wait until tomorrow does not hold up the walk: outside the others are greeted', async ({
+  game,
+}) => {
+  await game.open({ age: 'kid' });
+  await game.do(async (g) => {
+    g.run({ type: 'flag', key: 'tip:map', value: 1 });
+    g.run({ type: 'outing.start', together: true });
+    await g.move('steps');
+    // it came with a Cloud Ride, and after it six new faces on the sofa. Then the rain has stopped
+    g.call('snoozle', { kind: 'called', atHome: true });
+    const met = g
+      .state()
+      .world.near.flatMap(({ from }) => (from.kind === 'wild' ? [`s:${from.slot}:${from.window}`] : []));
+    const claims = Object.fromEntries(met.map((key) => [key, Number.MAX_SAFE_INTEGER]));
+    g.stores.game.setState(({ player }) => ({
+      player: { ...player, claims, day: { ...player.day, strollPurified: 6 } },
+    }));
+  });
+  const visitor = game.page.getByTestId('flat-creature');
+  await expect(visitor).toHaveCount(1);
+  await expect(game.text('Walk a little. Somebody always comes by.')).toBeVisible();
+  await expect(game.control('Say hello')).toHaveCount(0);
+
+  // the finger that touches it hears why, and nothing more is said about it
+  await game.settled();
+  const { x, y } = await visitor.evaluate((node) => node.getBoundingClientRect().toJSON() as DOMRect);
+  await game.page.mouse.click(x, y);
+  await expect(game.text('That is plenty for the sofa today. The others will come another day.')).toBeVisible();
+  await game.picture('visitor-waits', { also: ['small'] });
+  expect((await game.state()).player.encounter).toBeNull();
+  await expect(game.text('Walk a little. Somebody always comes by.')).toBeVisible();
+
+  await game.do((g) => g.walk(60, 45));
+  await game.do((g) => void g.call('fortling'));
+  await game.tap('Say hello');
+  expect((await game.state()).player.encounter).toMatchObject({ speciesId: 'fortling' });
+});
+
 test('opens a well and shows what came up', async ({ game }) => {
   await game.open({ age: 'kid' });
   await game.do(async (g) => {
