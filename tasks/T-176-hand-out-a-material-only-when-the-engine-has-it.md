@@ -42,5 +42,7 @@ that: rings on the ground, beams over wells, soft shadows, footprints, the fire.
 looks at every place that uses `spriteMaterial`. In the browser the attic, the lantern, the walk and the overview look as before (`stage`, four tests green, pictures looked at on 30 December).
 **Android, run 52665321906 (commit `35e2835`), picture `3-later.png`:** the warm glow around the lantern is there now, soft, over wall and table; before, nothing was. No complaint of the engine in the log. The blue beam below the window is still missing, and the wall is
 darker than in the browser. Perhaps the picture was taken a moment too early, because both beams are drawn after the glow. The parade (T-261, `npm run look -- phone -g title`) shows the same scene later and says when it was ready.
-**Missing:** the iPhone of the same run, and the beam on Android.
-**Next step:** read the picture of the job "iOS simulator" (`PICTURE smoke/…`) and `.shots/phone/title-dark.png`, then tick the boxes.
+**iPhone, same run, all three pictures:** two soft blue beams and a warm glow, exactly like the browser, and no `Unknown Material Name` any more. (The lantern and the table came a minute later than the light, and planks and walls have gaps: a simulator draws on the processor, that is
+another matter, T-005 and T-224.)
+**Missing:** the beam on Android.
+**Next step:** read `.shots/phone/title-dark.png` of the parade, then tick the boxes.

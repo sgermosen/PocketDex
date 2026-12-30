@@ -37,9 +37,7 @@ function say(t: Translator, news: News, { approvals, deleteAfter }: SessionStore
     case 'ending':
       return {
         icon: 'calendar',
-        title: t('parents.news.ending', {
-          date: t.date(dayKey({ now: deleteAfter ?? 0, tz: services.clock.tz() }), 'full'),
-        }),
+        title: t('parents.news.ending', { date: t.date(dayKey({ now: deleteAfter ?? 0, tz: services.clock.tz() })) }),
         text: t('parents.news.endingText'),
         onPress: () => nav.push('account', { step: 'manage' }),
       };

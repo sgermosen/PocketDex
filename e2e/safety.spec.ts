@@ -205,7 +205,7 @@ test('the live map: for grown-ups, and only when the phone says yes as well', as
   await openRules(mum, mumId);
   await mum.do((g) => g.permit('location', 'denied'));
   await touch(mum, 'rule-gps-switch');
-  await isSeen(mum, 'The phone keeps its position to itself');
+  await isSeen(mum, 'The phone says no');
   await mum.picture('live-map-denied', { also: ['small'] });
   await touch(mum, 'dialog-no');
   await isOn(mum, 'rule-gps', false);
@@ -241,20 +241,20 @@ test('money: never without a limit, less counts at once, more from tomorrow', as
 
   await touch(mum, 'rule-purchases-switch');
   const dialog = mum.page.getByTestId('dialog');
-  await expect(dialog.getByText('10', { exact: true })).toBeVisible();
+  await expect(dialog.getByText('US$10', { exact: true })).toBeVisible();
   await mum.picture('money-limit', { also: ['small', 'tablet'] });
   await dialog.getByRole('button', { name: 'More' }).click();
-  await expect(dialog.getByText(/From tomorrow, .* Until then the limit is \$10\.00/)).toBeVisible();
+  await expect(dialog.getByText(/From tomorrow, .* Until then the limit is US\$10/)).toBeVisible();
   await mum.picture('money-limit-more', { also: ['small'] });
   await touch(mum, 'dialog-yes');
   await isOn(mum, 'rule-purchases');
-  await isSeen(mum, /From tomorrow, .* Until then the limit is \$10\.00/);
+  await isSeen(mum, /From tomorrow, .* Until then the limit is US\$10/);
   await show(mum, 'money-on', 'rule-limit', ['small', 'tablet']);
   await expect.poll(() => mum.do((g) => g.stores.session.getState().nextCap?.cents)).toBe(1100);
   await expect.poll(() => ownRules(mum)).toMatchObject({ purchases: 'on', monthlyCapCents: 1000 });
 
   for (let i = 0; i < 3; i++) await at(mum, 'rules-limit').getByRole('button', { name: 'Less' }).click();
-  await expect(at(mum, 'rules-limit')).toHaveText('8');
+  await expect(at(mum, 'rules-limit')).toHaveText('US$8');
   await expect(mum.page.getByText('From tomorrow')).toHaveCount(0);
   await expect.poll(async () => (await ownRules(mum)).monthlyCapCents).toBe(800);
 
@@ -275,5 +275,5 @@ test('before the letter is opened, the page says what is missing', async ({ game
   await isSeen(mum, 'Confirm your email address first.');
   await isOn(mum, 'rule-purchases', false);
   await slide(mum, 'rule-outing', 1);
-  await isSeen(mum, /Every new outing: 1 h, then the campfire/);
+  await isSeen(mum, /Every new outing: 1.h, then the campfire/);
 });

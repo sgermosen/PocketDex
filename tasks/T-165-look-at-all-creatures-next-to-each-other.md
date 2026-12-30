@@ -150,15 +150,15 @@ what is different now. **MUST** comes first; for all others the line names the e
 
 **Echo Attic**
 - [x] waithare: **MUST.** Rings on its flank look like a target. A red heart or a flower is painted there, no spider; it looks out for somebody, hopeful and not afraid. **Now:** a red heart painted on the thigh, no rings, spider or scarf; one paw shades its open eyes, the other holds out its own red cord; it has waited so long that the wood has sprouted two green leaves.
-- [ ] pufftridge: The two pink balls read as a bottom: cheeks smaller, higher, apart, in the colour of the cartridge.
-- [ ] mixtapir: A real tapir: dark in front, light saddle, short trunk, in plum or teal with cream. No brown bear with a player in its belly. The tape shines violet or gold and is worn as a scarf, it never hangs out of nose or mouth.
-- [ ] packodile: What hangs out is a flat empty sleeve with buttons, no leg. A suitcase first: cognac leather with corners and stickers, so that it is no twin of Boardquake (globe Hullabaloo Fair).
-- [ ] satchling: What looks out of its zip is a pencil, a ruler or an apple, no roll in the colour of skin.
-- [ ] housewarble: A gable roof with a chimney, no cone (with laughing slits as eyes it can be taken for an insult); open eyes.
-- [ ] anecdodo: Eyes with light in them like everybody else's; the ring becomes a pocket watch or spectacles.
-- [ ] onoffrey: A clear wink with a curved line instead of a hanging lid; the knob in the middle yellow and marked like a switch.
-- [ ] modemoiselle: She stands upright and elegant; the spiral cable is her curls; a small light blinks. One must see a telephone modem or at least a machine with a voice.
-- [ ] toldyousocket: Sockets must not invite small fingers: each one wears the plastic cover for children, in the shape of a flower. So the picture itself teaches it.
+- [x] pufftridge: The two pink balls read as a bottom: cheeks smaller, higher, apart, in the colour of the cartridge. **Now:** two small violet cheeks with a rosy glow, high up at the edges and far apart, no pink; a tiny pursed mouth directly on the plastic.
+- [x] mixtapir: A real tapir: dark in front, light saddle, short trunk, in plum or teal with cream. No brown bear with a player in its belly. The tape shines violet or gold and is worn as a scarf, it never hangs out of nose or mouth. **Now:** a plum tapir with a cream middle and a short trunk; the cassette lies over its back as a saddlebag, the golden tape is a scarf with a curl; open eyes. Recordito's curl of tape is golden, too, and so is the tape in the text.
+- [x] packodile: What hangs out is a flat empty sleeve with buttons, no leg. A suitcase first: cognac leather with corners and stickers, so that it is no twin of Boardquake (globe Hullabaloo Fair). **Now:** a cognac suitcase with brass corners, sea-green lining and three travel stickers; a flat striped sleeve with cuff and two buttons hangs over the edge; the eyes are more open.
+- [x] satchling: What looks out of its zip is a pencil, a ruler or an apple, no roll in the colour of skin. **Now:** the mouth is a closed, wavy zip; a whole sky-blue teddy looks out at the top under one high handle (its text speaks of teddies, so no pencil).
+- [x] housewarble: A gable roof with a chimney, no cone (with laughing slits as eyes it can be taken for an insult); open eyes. **Now:** a gable roof with a brick chimney that wears the party hat, the bulb hangs under the gable, two round windows with open eyes, the tongue is a red carpet.
+- [x] anecdodo: Eyes with light in them like everybody else's; the ring becomes a pocket watch or spectacles. **Now:** two open, sparkling eyes behind round golden glasses, light lids, a brighter blue; a big pocket watch hangs from its wing on the red dog lead.
+- [x] onoffrey: A clear wink with a curved line instead of a hanging lid; the knob in the middle yellow and marked like a switch. **Now:** one round eye and one clear curved wink, a yellow lever in a cream frame with a sun above and a moon below, an open mouth, the fingerprint small and low.
+- [x] modemoiselle: She stands upright and elegant; the spiral cable is her curls; a small light blinks. One must see a telephone modem or at least a machine with a voice. **Now:** she stands upright in green dancing shoes, one violet telephone cable is her head of curls with the plug at its end, a necklace of five lamps of which one blinks, loudspeaker slots, and the striped paper with the cat's ears runs out of her front.
+- [x] toldyousocket: Sockets must not invite small fingers: each one wears the plastic cover for children, in the shape of a flower. So the picture itself teaches it. **Now:** every socket is closed with a child-proof cover in the shape of a flower (yellow, orange, sea green), no hole is seen, no spark at the plug, a small sure smile.
 
 **Cozy Hollow**
 - [x] soxolo: **done.** toe and heel in the cobalt of its boots with a cream knitted seam, a sharp heel, a longer foot that points to the side. Pairadise follows: each sock wears toe and heel of the other colour.
@@ -188,11 +188,11 @@ what is different now. **MUST** comes first; for all others the line names the e
 - [x] lullawolf (done: no red: a soft blue blanket with stars in one paw, the straw house is a night lamp with a ring and a lit window, only two small teeth): What it carries in its paw is a soft blue blanket, nothing red. The little house is a night lamp.
 
 **Hullabaloo Fair**
-- [ ] letgorilla: **MUST.** One forearm up with the other hand in the bend of the arm is an insult in half of Europe and America. It lets go: both arms high, palms open, above it the swing or the strings of the balloons.
-- [ ] hatishoo: The face of the rabbit looks out and sneezes, the lining is light and starry; the hat does not swallow anybody.
-- [ ] cardbeep: With Robstacle: a bare brown box with a box as a head belongs to somebody. Painted cardboard (turquoise, yellow, drawn dials and buttons), a head that is no box (a colander, a round tin, a funnel), eyes like everybody else's without red.
-- [ ] robstacle: See Cardbeep. They are one family, so change both together; it sulks, it is not evil.
-- [ ] boalero: Feathers, not coils: long loose loops hung over a hook, pink with plum tips. No heap.
+- [x] letgorilla: **done.** both long arms go up together, palms open and fingers spread, one shoe lost; dusty blue with a peach face instead of violet, forehead of a gorilla.
+- [x] hatishoo: **done.** the hat stands upright, a pink rabbit with the red nose looks out in the middle of Ah... ah..., lilac lining with golden stars, the handkerchief is the endless chain of silk scarves.
+- [x] cardbeep: **done.** a round turquoise biscuit tin as head with the biscuit under its lid, a yellow painted shoebox with dial and buttons, big eyes on the tin; the red bottle caps are its ears. The text says biscuit tin now, in English and Spanish.
+- [x] robstacle: **done.** same tin head with the lid pulled down over a sulking face, a wide yellow box with the stripe of a road barrier and a meter that is low on hugs. Stayborg got the same tin and paint, so that the three stay a family.
+- [x] boalero: **done.** single feathers with plum tips, one long loose loop over a coat stand, a crest, grandpa's bowler hat on the other hook; no heap.
 
 **Remarks of the lead about the redrawn ones** (30 December, sheets of the festivals, the harbour, the kitchen, the cosy globe, the garden, the snow and the library; for whoever finishes this task, together with what the strangers say):
 - *kneezer:* the printed pea pod between the legs reads as a big mouth with green teeth. Put it higher and smaller, or on the side of the bag.

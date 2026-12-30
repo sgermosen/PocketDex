@@ -31,13 +31,13 @@ import type { Box, Pose, Sticker } from './picture.ts';
 import {
   cornerOf,
   guestsFor,
-  inside,
   invite,
   marksOf,
   move,
   nextPose,
   peel,
   reframe,
+  reshape,
   resize,
   shelfOf,
   stick,
@@ -142,8 +142,9 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
     if (keeperOn) wave();
   }
   const shape = useCallback((next: number): void => {
+    const before = now.current.tall;
     setTall(next);
-    setStickers((old) => old.map((one) => inside(one, next)));
+    setStickers((old) => reshape(old, before, next));
   }, []);
   function hang(next: FrameId): void {
     const framed = next !== 'none';

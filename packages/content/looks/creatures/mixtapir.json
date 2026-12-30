@@ -71,7 +71,7 @@
               ]
             },
             {
-              "id": "key", "at": [0.22, 0.03, 0.15], "move": ["spin", 0, 0.18, 0, 2],
+              "id": "key", "at": [0.22, 0.03, 0.15], "move": ["spin", 0, 0.18, 0.75, 2],
               "parts": [
                 {
                   "id": "keyhub", "at": [0, 0, 0],
@@ -171,7 +171,7 @@
   ],
   "face": {
     "on": ["body"], "y": 1, "gap": 0.46, "eye": { "kind": "round", "size": 0.2, "ink": "#2a1438", "glow": "#ff9d6b" },
-    "mouth": false, "blush": "#ff8a8a", "blushX": 0.33, "blushY": -0.17, "blushSize": 0.09, "skin": "e+30"
+    "mouth": false, "blush": "#ff8a8a", "blushX": 0.33, "blushY": -0.17, "blushSize": 0.09, "skin": "m"
   },
   "pose": { "head": [0, 0, 5] },
   "life": { "speed": 0.9, "hop": 0.22 }

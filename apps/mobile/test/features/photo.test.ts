@@ -15,6 +15,7 @@ import {
   nextPose,
   peel,
   reframe,
+  reshape,
   resize,
   SIZES,
   STICKERS,
@@ -139,6 +140,12 @@ describe('stickers', () => {
       expect(back[i]!.x).toBeCloseTo(one.x);
       expect(back[i]!.y).toBeCloseTo(one.y);
     }
+  });
+  it('keep their places when the picture gets another shape', () => {
+    const all = glue(MOST_STICKERS);
+    const back = reshape(reshape(all, TALL, 1), 1, TALL);
+    for (const [i, one] of all.entries()) expect(Math.abs(back[i]!.y - one.y)).toBeLessThan(0.02);
+    expect(reshape(all, TALL, 1).map((one) => cornerOf(one, 1))).toEqual(all.map((one) => cornerOf(one, TALL)));
   });
   it('a ninth makes the oldest one go, and takes its place', () => {
     const [oldest, ...others] = glue(MOST_STICKERS);

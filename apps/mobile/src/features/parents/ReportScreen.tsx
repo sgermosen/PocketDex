@@ -1,6 +1,6 @@
 import type { ReportDay } from '@game/core';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { nav } from '../../nav/index.ts';
 import { useSession } from '../../state/index.ts';
 import type { IconName } from '../../ui/index.ts';
@@ -28,6 +28,7 @@ import { choose, useChosen, useFamily } from './use-days.ts';
 /** One player and the last days in plain numbers. No marks, no goals, and nobody is compared with anybody. */
 export function ReportScreen() {
   const t = useText();
+  const { fontScale } = useWindowDimensions();
   const family = useFamily();
   const paused = useSession((s) => s.problem);
   const person = useChosen(family.people);
@@ -80,7 +81,8 @@ export function ReportScreen() {
 
       <View style={styles.nobody}>
         <Icon name="sign-lock" size={22} color={colours.inkSoft} />
-        <Words kind="label" color="soft" style={styles.shrink}>
+        {/* two short sentences on two lines, on every phone */}
+        <Words kind="label" color="soft" style={{ maxWidth: 225 * Math.min(fontScale, 1.5) }}>
           {t('parents.report.nobodyKnows')}
         </Words>
       </View>
@@ -143,19 +145,29 @@ function Numbers({ days }: { days: readonly ReportDay[] }) {
     </View>
   );
 }
-const Plain = ({ icon, value, text }: { icon: IconName; value: string; text: string }) => (
-  <View style={styles.number} accessible accessibilityRole="text" accessibilityLabel={`${value} ${text}`}>
-    <Icon name={icon} size={36} />
-    <View style={styles.grow}>
-      <Words kind="number" style={styles.big} lines={1}>
-        {value}
-      </Words>
-      <Words kind="label" color="soft">
-        {text}
-      </Words>
+/** "12 h 34 min" has to fit beside its picture on the narrowest phone. */
+const NARROW = 360;
+function Plain({ icon, value, text }: { icon: IconName; value: string; text: string }) {
+  const narrow = useWindowDimensions().width < NARROW;
+  return (
+    <View
+      style={[styles.number, narrow && styles.close]}
+      accessible
+      accessibilityRole="text"
+      accessibilityLabel={`${value} ${text}`}
+    >
+      <Icon name={icon} size={narrow ? 28 : 36} />
+      <View style={styles.grow}>
+        <Words kind="number" style={[!narrow && styles.big]} lines={1}>
+          {value}
+        </Words>
+        <Words kind="label" color="soft">
+          {text}
+        </Words>
+      </View>
     </View>
-  </View>
-);
+  );
+}
 
 /** Nobody to choose from: whose days these are. */
 function Alone({ person }: { person: Person }) {
@@ -174,10 +186,10 @@ function Alone({ person }: { person: Person }) {
 const styles = StyleSheet.create({
   card: { gap: SPACE.normal },
   numbers: { flexDirection: 'row', flexWrap: 'wrap', rowGap: SPACE.normal, columnGap: SPACE.small },
-  number: { flexBasis: '46%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: SPACE.small },
+  number: { flexBasis: '46%', flexGrow: 1, flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.small },
+  close: { gap: 6 },
   big: { fontSize: 23, lineHeight: 28 },
   grow: { flex: 1, minWidth: 0 },
-  shrink: { flexShrink: 1 },
   hint: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium, paddingHorizontal: SPACE.small },
   nobody: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
   alone: { alignItems: 'center', gap: SPACE.small },

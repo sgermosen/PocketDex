@@ -1,7 +1,7 @@
 import type { SafetySettings } from '@game/core';
 import { BALANCE, DAY, dayKey, minuteOfDay } from '@game/core';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { services } from '../../services/index.ts';
 import { payments, useSession } from '../../state/index.ts';
 import { ask, feel, problemText, SPACE, Stepper, toast, useText, Words } from '../../ui/index.ts';
@@ -12,6 +12,8 @@ const DOLLAR = 100;
 const MOST = BALANCE.limits.monthlyCeilingCents / DOLLAR;
 const USUAL = BALANCE.limits.monthlyCapCents / DOLLAR;
 const dollars = (cents: number): number => Math.round(cents / DOLLAR);
+/** Never only a number, and never only a sign that means something else in Mexico. */
+const asMoney = (value: number): string => `US$${value}`;
 
 /** What so many of our cents are in the money of this app store. null = the store does not say, or cannot say it yet (T-074). */
 function useAbout(cents: number): string | null {
@@ -38,7 +40,7 @@ function useRaise(): (at: number, now: number) => string {
     const clock = { now: services.clock.now(), tz: services.clock.tz() };
     const then = { ...clock, now: at };
     const day = dayKey(then) === dayKey(clock) ? 'today' : 'tomorrow';
-    return t(`rules.money.${day}`, { time: t.time(minuteOfDay(then)), now: t.price(current, 'USD') });
+    return t(`rules.money.${day}`, { time: t.time(minuteOfDay(then)), now: asMoney(dollars(current)) });
   };
 }
 
@@ -66,6 +68,7 @@ function Limit({
         value={dollars(cents)}
         min={1}
         max={MOST}
+        format={asMoney}
         onChange={(next) => onChange(next * DOLLAR)}
         testID="rules-limit"
       />
@@ -107,6 +110,7 @@ export function Money({ rules: { purchases, monthlyCapCents: current }, askedCap
   const raise = useRaise();
   const next = useSession((s) => s.nextCap);
   const confirmed = useSession((s) => s.emailVerified);
+  const { height } = useWindowDimensions();
   const on = purchases === 'on';
   const wanted = askedCap ?? next?.cents ?? current;
 
@@ -127,7 +131,8 @@ export function Money({ rules: { purchases, monthlyCapCents: current }, askedCap
     );
     const yes = await ask({
       title: t('rules.money.ask'),
-      icon: 'purse',
+      // on a low phone every sentence about the money comes before the picture
+      ...(height < 700 ? {} : { icon: 'purse' as const }),
       field,
       yes: { label: t('rules.money.askYes') },
       no: true,

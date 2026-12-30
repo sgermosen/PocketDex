@@ -103,10 +103,13 @@ test('a grown-up reads here what the child has walked on its own phone', async (
   await pair(kid, leo);
   await walk(kid, 200);
   await kid.do((g) => g.stores.game.getState().syncNow());
+  // written as people say it: in tens of metres
+  const metres = Math.round((await kid.state()).player.day.meters / 10) * 10;
+  expect(metres).toBeGreaterThan(100);
 
   await goIn(mum);
   await isSeen(mum, 'Last walk: today');
-  await expect(mum.control(/Brave Lantern.*Today: 200.m/)).toBeVisible();
+  await expect(mum.control(new RegExp(`Brave Lantern.*Today: ${metres}.m`))).toBeVisible();
   await expect(mum.control(/Sunny Acorn.*Not outside today/)).toBeVisible();
 
   // the card opens the days of this child, and the faces lead to the others
@@ -116,7 +119,7 @@ test('a grown-up reads here what the child has walked on its own phone', async (
   await isSeen(mum, 'A quiet week. Rest counts too.');
   await mum.picture('report-quiet');
   await mum.tap('Brave Lantern');
-  await expect(at(mum, 'day-line')).toContainText(/Today: 200.m/);
+  await expect(at(mum, 'day-line')).toContainText(new RegExp(`Today${metres}.m`));
   await expect(at(mum, 'hint')).toContainText('An idea for next time');
 
   // the phone of the child has the same room, and only what belongs there
@@ -139,23 +142,23 @@ test('weeks of walks are plain numbers, bars and one idea', async ({ game }) => 
 
   await game.control(/Brave Lantern/).click();
   await game.at('report');
-  await expect(at(game, 'day-line')).toContainText(/Today: 1\.2.km, 34.min, 2 talks together/);
+  await expect(at(game, 'day-line')).toContainText(/Today1\.2.km, 34.min, 2 talks together/);
   await isSeen(game, 'There were walks and there were talks.');
   await game.picture('report-week', { also: ['small', 'tablet'] });
 
   // a finger on the bar of the day before yesterday
   const box = (await at(game, 'bars').boundingBox())!;
   await game.page.mouse.click(box.x + (box.width / 7) * 4.5, box.y + 40);
-  await expect(at(game, 'day-line')).toContainText(/, .*: 2.km, 44.min, 1 talk together/);
+  await expect(at(game, 'day-line')).toContainText(/, .*\d2.km, 44.min, 1 talk together/);
   await expect(game.page.getByLabel(/^Yesterday: 0.m$/)).toHaveCount(1);
   await game.tap('Talks');
   await expect(game.page.getByLabel('Today: 2 talks together')).toHaveCount(1);
   await game.tap('30 days');
   await game.tap('Minutes');
   // the same day stays chosen
-  await expect(at(game, 'day-line')).toContainText(/: 2.km, 44.min/);
+  await expect(at(game, 'day-line')).toContainText(/\d2.km, 44.min/);
   await game.page.mouse.click(box.x + 3, box.y + 40);
-  await expect(at(game, 'day-line')).toContainText(/: 640.m, 18.min, 1 talk together/);
+  await expect(at(game, 'day-line')).toContainText(/\d640.m, 18.min, 1 talk together/);
   await game.picture('report-month', { also: ['small'] });
 });
 

@@ -59,8 +59,8 @@ export const rules = {
     gentle: 'Gentle mode',
     gentleText: 'For legs that need rest: the way on the map counts fully. Nobody asks why.',
     /** The phone has said no to the live map. */
-    noPlace: 'The phone keeps its position to itself',
-    noPlaceText: 'The live map needs it. You can allow it in the settings of the phone.',
+    noPlace: 'The phone says no',
+    noPlaceText: 'The live map needs the position. You can allow it in the settings of the phone.',
   },
 
   usual: {
@@ -80,8 +80,7 @@ export const rules = {
     limit: 'Limit for one month',
     less: 'Less',
     more: 'More',
-    /** The number above is in US dollars, like the limit that we store. */
-    dollars: 'US dollars a month, for all of you together',
+    dollars: 'US dollars a month, for the whole family.',
     /** What that is in the money of this app store, for example "MX$197". */
     about: 'Here that is about {price}.',
     /** A higher limit waits for one night. */

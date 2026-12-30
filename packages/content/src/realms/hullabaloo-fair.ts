@@ -14,7 +14,7 @@ export const species = inRealm('hullabaloo-fair', 161, [
       trick: ['dance', 'Big Wobble'],
     },
     {
-      id: 'letgorilla', name: 'Letgorilla', tint: ['#85749c', '#ff9a5c'],
+      id: 'letgorilla', name: 'Letgorilla', tint: ['#6c86b4', '#ff9a5c'],
       moment: 'Born from the words "Yes, I am still holding you!", shouted from the far end of the street.',
       mischief: 'Promises that it is holding on, and waves with both arms.',
       gift: 'Runs along behind you with open arms, long after you need it.',
@@ -34,15 +34,15 @@ export const species = inRealm('hullabaloo-fair', 161, [
   // ------------------------------------------------------------ the cardboard robot
   ...family({ element: 'zap', mood: 'curious', seal: 'zigzag', treat: 'honey-toast', ring: 0, build: 'sturdy' }, [
     {
-      id: 'cardbeep', name: 'Cardbeep', tint: ['#c99a5f', '#ff5a4d'],
-      moment: 'Born from one shoebox, two egg cartons, a whole roll of tape and the word "Beep".',
+      id: 'cardbeep', name: 'Cardbeep', tint: ['#5cc6cb', '#ffc53d'],
+      moment: 'Born from one shoebox, one biscuit tin, a whole roll of tape and the word "Beep".',
       mischief: 'Is asked to tidy up, blinks twice and says: "Does not compute."',
       gift: 'Understands you perfectly, even on days when you only want to say "Beep".',
       askTogether: 'If we built a robot, which job should it do first?',
       trick: ['sparks', 'Beep Beep Boop'],
     },
     {
-      id: 'robstacle', name: 'Robstacle', tint: ['#b3834b', '#8fc7d9'], mood: 'grumpy',
+      id: 'robstacle', name: 'Robstacle', tint: ['#f2b53a', '#5cc6cb'], mood: 'grumpy',
       moment: 'Born at the school gate, when the robot wanted a goodbye hug and its arms did not bend.',
       mischief: 'Stands in the hall with both arms out and lets nobody past without a hug.',
       gift: 'Hugs you with all eight corners.',
@@ -50,7 +50,7 @@ export const species = inRealm('hullabaloo-fair', 161, [
       trick: ['hearts', 'Square Hug'],
     },
     {
-      id: 'stayborg', name: 'Stayborg', tint: ['#d8ae74', '#3f6fb5'], mood: 'sleepy', ring: 1,
+      id: 'stayborg', name: 'Stayborg', tint: ['#86cfcd', '#f3c65e'], mood: 'sleepy', ring: 1,
       moment: 'Born on recycling day, when the old robot was carried out and, ten minutes later, carried back in.',
       mischief: 'Climbs out of the recycling at night, lies down in the hall and beeps in its sleep.',
       gift: 'Knows that nothing you made yourself is ever rubbish.',

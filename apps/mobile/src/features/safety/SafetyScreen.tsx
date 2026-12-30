@@ -7,6 +7,7 @@ import {
   ask,
   Button,
   Card,
+  EmptyState,
   Loading,
   Page,
   PeoplePicker,
@@ -78,7 +79,7 @@ export function SafetyScreen({ params }: { params: Screens['safety'] }) {
           testID="rules-player"
         />
       ) : null}
-      {state === 'problem' ? (
+      {state === 'problem' && rules ? (
         <Card style={styles.problem} testID="rules-problem">
           <Words align="center">{problemText(t, error)}</Words>
           <Button label={t('common.button.tryAgain')} icon="sign-again" kind="secondary" onPress={again} />
@@ -106,16 +107,24 @@ export function SafetyScreen({ params }: { params: Screens['safety'] }) {
           ) : null}
           {mayChange && role === 'adult' ? <Money rules={rules} askedCap={askedCap} change={change} /> : null}
         </>
-      ) : state === 'loading' ? (
-        <View style={styles.loading}>
+      ) : state === 'problem' ? (
+        <View style={styles.nothing} testID="rules-problem">
+          <EmptyState
+            icon="postman"
+            title={problemText(t, error)}
+            action={{ label: t('common.button.tryAgain'), icon: 'sign-again', onPress: again }}
+          />
+        </View>
+      ) : (
+        <View style={styles.nothing}>
           <Loading />
         </View>
-      ) : null}
+      )}
     </Page>
   );
 }
 
 const styles = StyleSheet.create({
   problem: { alignItems: 'center', gap: SPACE.medium },
-  loading: { flexGrow: 1, minHeight: 240 },
+  nothing: { flexGrow: 1, minHeight: 240 },
 });
