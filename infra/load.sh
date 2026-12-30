@@ -128,6 +128,12 @@ rm -f "$results/families.json"
 step 'Do strangers from many networks lock each other out?'
 load doors
 
+step 'Is there room when thirty families bring their whole games at once?'
+load guests
+for name in server server-2; do
+  echo "$name needed at most $(($(compose exec -T $name cat /sys/fs/cgroup/memory.peak) / 1048576)) of 768 MB" || true
+done
+
 step "$most families register"
 load morning --families="$most" --pace="$pace" --mail=http://localhost:18025
 [ -s "$results/families.json" ] || exit 1

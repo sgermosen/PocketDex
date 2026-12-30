@@ -51,7 +51,7 @@ const sunset = (state: PlayerState): PlayerState => ({ ...state, outing: { ...st
 const step = (state: PlayerState, id: string, clock = MAY): Step => stepFor(state, content, item(id), clock);
 
 describe('the pockets', () => {
-  it('hold each of the 49 things exactly once, in the order of the content', () => {
+  it('hold everything there is exactly once, in the order of the content', () => {
     const pockets = pocketsOf(full(), content);
     expect(pockets.map(({ id }) => id)).toEqual(POCKETS.map(({ id }) => id));
     const keys = pockets.flatMap(({ things }) => things.map(({ key }) => key));
@@ -61,7 +61,6 @@ describe('the pockets', () => {
       const order = things.map(({ key }) => content.items.findIndex(({ id }) => id === key));
       expect(order).toEqual([...order].sort((a, b) => a - b));
     }
-    expect(content.items).toHaveLength(49);
     expect(Object.keys(POCKET_OF).sort()).toEqual([...new Set(content.items.map(({ kind }) => kind))].sort());
   });
 

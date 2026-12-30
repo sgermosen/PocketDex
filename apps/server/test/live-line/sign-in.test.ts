@@ -236,6 +236,20 @@ describe('time', () => {
     }
     expect(await seated.end()).toBe(1001);
   });
+
+  it('does not begin all of them anew in the same second, when they are equally old', async () => {
+    const talks: Talk[] = [];
+    for (let i = 0; i < 25; i++) talks.push(await call(world, await world.parent()));
+    for (let minute = 1; minute < 10; minute++) {
+      await pass(world, MINUTE);
+      for (const talk of talks) await talk.answered(world);
+    }
+    await pass(world, MINUTE);
+    const over = () => talks.filter((talk) => talk.code === 1001).length;
+    await expect.poll(over).toBe(20);
+    await pass(world, SECOND);
+    await expect.poll(over).toBe(25);
+  });
 });
 
 describe('too much at once', () => {

@@ -1,19 +1,8 @@
 /** Letters: Baloo 2 for everything that is said with joy, Nunito for everything that is read. */
-import { Baloo2_600SemiBold } from '@expo-google-fonts/baloo-2/600SemiBold';
-import { Baloo2_700Bold } from '@expo-google-fonts/baloo-2/700Bold';
-import { Baloo2_800ExtraBold } from '@expo-google-fonts/baloo-2/800ExtraBold';
-import { Nunito_600SemiBold } from '@expo-google-fonts/nunito/600SemiBold';
-import { Nunito_800ExtraBold } from '@expo-google-fonts/nunito/800ExtraBold';
 import type { TextStyle } from 'react-native';
+// an iPhone has other files, so this import has no ending
+import type { FONTS } from './fonts';
 
-/** For expo-font's useFonts. Only the weights that are used are part of the app. */
-export const FONTS = {
-  'Baloo2-SemiBold': Baloo2_600SemiBold,
-  'Baloo2-Bold': Baloo2_700Bold,
-  'Baloo2-ExtraBold': Baloo2_800ExtraBold,
-  'Nunito-SemiBold': Nunito_600SemiBold,
-  'Nunito-ExtraBold': Nunito_800ExtraBold,
-} as const;
 export type FontName = keyof typeof FONTS;
 
 export interface TypeStyle extends TextStyle {

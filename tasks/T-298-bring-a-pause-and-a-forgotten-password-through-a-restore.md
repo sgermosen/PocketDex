@@ -36,10 +36,10 @@ A restored backup is up to six hours old. Whoever was paused since then plays ag
 ## Done when
 - [x] A test pauses, ends a pause, locks somebody out and ends a friendship after the "backup", runs `forget.sql`, and finds all four in the restored database
 - [x] Without the live database nothing breaks, and DEPLOYMENT 8 says what to do by hand
-- [ ] `infra/test.sh` is green in the rehearsal on GitHub
+- [x] `infra/test.sh` is green in the rehearsal on GitHub
 
 ## Where it stands
-Everything is built, and the rehearsal on GitHub is green on Intel and ARM (30 December, run 52761651057 of the workflow Containers): there a stranger is locked out after the backup and stays out.
+Everything is built, and the rehearsal on GitHub is green on Intel and ARM (30 December, run 52763866606 of the workflow Containers, with everything below): there a stranger is locked out after the backup and stays out.
 
 **Looked at by 2026-12-30-a:** attacked with the real `backup.sh` and up to eight databases on PostgreSQL 16 (two backups, the older one also over the restored newer one, twice in a row, broken questions, a lost and an empty live database, a backup from before migration 022). Repaired:
 

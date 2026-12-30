@@ -20,7 +20,10 @@ export interface PackedTile {
 }
 
 const KEEP_MS = 60 * 60_000;
-const MAX_BYTES = 64 * 1024 * 1024;
+/** About a hundred squares of a town. On the day of an update phones of many towns ask for four each. */
+const MAX_BYTES = 128 * 1024 * 1024;
+/** One step more makes a square smaller by less than 1 % and takes a processor nearly twice as long. */
+const LEVELS = { brotli: 4, gzip: 5 };
 
 const brotli = promisify(brotliCompress);
 const zip = promisify(gzip);
@@ -83,9 +86,9 @@ export class AtlasCache {
     const plain = Buffer.from(text);
     const [br, gz] = await Promise.all([
       brotli(plain, {
-        params: { [constants.BROTLI_PARAM_QUALITY]: 6, [constants.BROTLI_PARAM_SIZE_HINT]: plain.length },
+        params: { [constants.BROTLI_PARAM_QUALITY]: LEVELS.brotli, [constants.BROTLI_PARAM_SIZE_HINT]: plain.length },
       }),
-      zip(plain, { level: 6 }),
+      zip(plain, { level: LEVELS.gzip }),
     ]);
     const tile: PackedTile = {
       etag: `"${createHash('sha256').update(plain).digest('base64url').slice(0, 27)}"`,

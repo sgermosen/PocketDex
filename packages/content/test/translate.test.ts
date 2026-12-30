@@ -2,6 +2,7 @@ import { DEFAULT_LIVE } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import type { ContentTranslation } from '../src/index.ts';
 import { contentWith, missingTexts, rawContent, rawContentIn, translateContent } from '../src/index.ts';
+import { fileOf } from '../src/translate.ts';
 
 /** Under these names stand ids, and an id never changes. */
 const ID_KEYS = /(^|[a-z])(id|ids|Id|Ids)$|^(species|speciesId|guardian|legend|icon|speaker)$/;
@@ -81,6 +82,20 @@ describe('texts in another language', () => {
     expect(missing).toContain(`stage ${globe.stages[1]!.id}`);
     expect(missing).not.toContain(`creature ${one.id}`);
     expect(missing.some((m) => m.startsWith(`globe ${globe.id} intro: 1 lines instead of`))).toBe(true);
+  });
+
+  it('says in which file a missing text belongs', () => {
+    const file = (where: string) => fileOf(rawContent, where);
+    const [festival, item] = [rawContent.events[0]!, rawContent.items[0]!];
+    expect(file(`creature ${one.id} wish`)).toBe(`${globe.id}.ts`);
+    expect(file(`creature ${festival.species[0]} wish`)).toBe(`${festival.id}.ts`);
+    expect(file(`stage ${globe.stages[1]!.id} intro: 0 lines instead of 3`)).toBe(`${globe.id}.ts`);
+    expect(file(`globe ${globe.id} intro: 1 lines instead of 4`)).toBe(`${globe.id}.ts`);
+    expect(file(`quest ${festival.quests[0]!.id}`)).toBe(`${festival.id}.ts`);
+    for (const where of [`quest ${rawContent.quests[0]!.id}`, `item ${item.id}`]) expect(file(where)).toBe('shared.ts');
+    // every file that is named is one that a complete language has
+    const files = [...rawContent.realms, ...rawContent.events].map(({ id }) => `${id}.ts`);
+    expect(new Set(missingTexts(rawContent, empty).map(file))).toEqual(new Set([...files, 'shared.ts']));
   });
 
   it('reaches the engine in the language of the player', () => {

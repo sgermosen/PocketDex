@@ -2,14 +2,22 @@
 import { describe, expect, it } from 'vitest';
 import { FORBIDDEN_WORDS, forbiddenWord, translations, WHY_NOT, type Why } from '../src/index.ts';
 import { HEARD_IN_NAMES, heardInName, pattern } from '../src/words.ts';
-import { NAMES, SENTENCES } from './support/sentences.ts';
+import { EVERY_KIND, NAMES, SENTENCES } from './support/sentences.ts';
 
 const reasons = Object.keys(WHY_NOT) as Why[];
 const languages = Object.keys(FORBIDDEN_WORDS);
+const forgotten = Object.fromEntries(Object.keys(EVERY_KIND.en!).map((kind) => [kind, '']));
 
 it('there is a list for every language of the game', () => {
   expect(languages).toEqual(['en', ...Object.keys(translations)]);
   expect(Object.keys(SENTENCES)).toEqual(languages);
+});
+
+it.each(languages)('the list in %s refuses every kind of sentence that no language may let through', (language) => {
+  // a language without a line in EVERY_KIND is named with all of them
+  const sentences = Object.entries({ ...forgotten, ...EVERY_KIND[language] });
+  const through = sentences.filter(([, sentence]) => !sentence || !forbiddenWord(sentence, language));
+  expect(through.map(([kind, sentence]) => `${kind}: ${sentence || 'no sentence yet'}`)).toEqual([]);
 });
 
 describe.each(languages.flatMap((language) => reasons.map((why) => [language, why] as const)))(
@@ -78,7 +86,7 @@ describe('a forbidden word', () => {
   });
 
   it('is never looked for in the wrong language: one without a list fails', () => {
-    expect(() => forbiddenWord('Olá!', 'pt')).toThrow('no list of forbidden words for "pt"');
+    expect(() => forbiddenWord('Olá!', 'xx')).toThrow('no list of forbidden words for "xx"');
   });
 });
 
@@ -106,5 +114,5 @@ describe.each(languages)('a name in %s', (language) => {
 it('a name is never compared with the list of the wrong language', () => {
   expect(heardInName('Nadapack', 'en')).toBeNull();
   expect(heardInName('Nadapack', 'es')).toBe('pack');
-  expect(() => heardInName('Olá', 'pt')).toThrow('no list of forbidden words for "pt"');
+  expect(() => heardInName('Olá', 'xx')).toThrow('no list of forbidden words for "xx"');
 });

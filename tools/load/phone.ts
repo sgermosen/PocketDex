@@ -115,7 +115,10 @@ export class Phone {
     this.game.sendSoon(0);
     quietly(net.call('GET /v1/me'));
     quietly(this.game.refreshLive());
-    await this.until(() => this.game.store.getState().phase === 'playing');
+    // an outing that is planned without the player of the server would be the one of somebody else
+    const isPlaying = (): boolean => this.game.store.getState().phase === 'playing';
+    if (!(await this.until(isPlaying)) && !(await this.until(isPlaying)))
+      throw new Error('it could not get in for 24 minutes');
   }
 
   /** Does everything in the plan, each thing at its time. */

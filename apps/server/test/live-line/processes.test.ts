@@ -117,7 +117,7 @@ describe('a process that has just started', () => {
     world = await startLineWorld();
     const phone = await world.parent();
     // for the server it is always the same moment, because its clock stands still
-    for (let i = 0; i < 100; i++) await (await call(world, phone)).next('notify');
+    for (let i = 0; i < 40; i++) await (await call(world, phone)).next('notify');
     const late = await call(world, phone);
     await late.next('party.closed');
     await new Promise((resolve) => setTimeout(resolve, 50));

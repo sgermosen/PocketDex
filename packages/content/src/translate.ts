@@ -177,3 +177,17 @@ export function missingTexts(raw: RawContent, t: ContentTranslation): string[] {
   }
   return out;
 }
+
+/** The file of a language in which such a line has to be written: "creature fortling wish" -> "cozy-hollow.ts". */
+export function fileOf(raw: RawContent, where: string): string {
+  const [kind, id = ''] = where.split(/[ :]/);
+  const creature = raw.species.find((s) => s.id === id);
+  const home: Record<string, string | undefined> = {
+    globe: id,
+    festival: id,
+    creature: creature?.eventId ?? creature?.realm,
+    stage: raw.realms.find((r) => r.stages.some((s) => s.id === id))?.id,
+    quest: raw.events.find((e) => e.quests.some((q) => q.id === id))?.id,
+  };
+  return `${home[kind!] ?? 'shared'}.ts`;
+}

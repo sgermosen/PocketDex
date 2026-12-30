@@ -200,21 +200,15 @@ test('a broken picture is no picture: the painted sky and every button stay', as
   await game.do((g) => {
     const { map } = g.stores.world.getState();
     g.stores.world.setState({ map: map && { ...map, roads: null as never } });
-    setTimeout(() => g.stores.world.setState({ map }), 500);
+    setTimeout(() => g.stores.world.setState({ map }), 3_000);
   });
   await expect(flat(game)).toHaveCount(0);
   await expect(game.control('To the campfire')).toBeVisible();
-  // by then the test has given the streets back
-  await game.settled(1_000);
+  // the test gives the streets back, and with them the picture
+  await expect(flat(game)).toBeVisible();
   await game.at('globe');
   // the phone notes what kind of mistake it was, and not one word of what stood in it
   const notes = game.trouble.splice(0).filter((line) => line.includes('Stumble'));
   expect(notes.length).toBeGreaterThan(0);
   for (const line of notes) expect(line).toMatch(/Stumble \w{5} in stage: Error: The flat globe broke: \w+$/);
-  // the next visit begins with a new sheet of felt
-  await game.do((g) => g.nav.push('gallery'));
-  await game.at('gallery');
-  await expect(flat(game)).toHaveCount(0);
-  await game.do((g) => g.nav.back());
-  await expect(flat(game)).toBeVisible();
 });

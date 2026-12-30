@@ -25,7 +25,7 @@
       "extends": "base",
       "distribution": "store",
       "env": {
-        "BUILD_NUMBER": "1",
+        "BUILD_NUMBER": "write a number here, higher than the last one in both consoles",
         "EXPO_PUBLIC_API_URL": "https://play.example.com",
         "EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT": ""
       }

@@ -1,5 +1,5 @@
 import type { PauseReason, RouteBody } from '@game/core';
-import { DAY, HOUR } from '@game/core';
+import { DAY, HOUR, MINUTE } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Mail } from '../../src/adapters.ts';
@@ -580,6 +580,8 @@ describe('a restored backup', () => {
         'players',
         'accounts',
         'sessions',
+        'pair_codes',
+        'email_tokens',
         'friendships',
         'ended_friendships',
         'gifts',
@@ -622,8 +624,14 @@ describe('a restored backup', () => {
     const done = await forget(world.db, restored, true);
     expect(done).toBe(counted);
     expect(done.replace(/\s+/g, ' ')).toContain(
-      'Carried over: 4 pauses that began or changed, 2 that ended, 2 passwords, 3 phones logged out, 1 friendships that ended and 1 requests for one that are over.',
+      'Carried over: 4 pauses that began or changed, 2 that ended, 2 passwords, 3 phones logged out, 0 codes and links that are used up, 1 friendships that ended and 1 requests for one that are over.',
     );
+    // what stands there now has already been carried over, and only numbers are ever printed
+    const twice = (await forget(world.db, restored, true)).replace(/\s+/g, ' ');
+    expect(twice).toContain(
+      '0 pauses that began or changed, 0 that ended, 0 passwords, 0 phones logged out, 0 codes and links that are used up, 0 friend',
+    );
+    expect(`${done}${twice}`).not.toMatch(/[0-9a-f]{8}-|\$|undefined|contact|Zebra/);
 
     const everybody = [bothers, stranger, forgiven, calm].flatMap(({ parent, kid }) => [parent, kid]);
     const pauses = await pausesIn(restored, everybody);
@@ -658,13 +666,47 @@ describe('a restored backup', () => {
       expect(line).toEqual([expect.objectContaining({ ended_by: bothered.kid.id })]);
       expect(await restored.query(ended, [bothers.kid.id])).toEqual(line);
       expect(await restored.query(ended, [calm.kid.id])).toEqual([]);
+    } finally {
+      await again.close();
+    }
+  });
 
-      // what stands there now has already been carried over, and only numbers are ever printed
-      const twice = (await forget(world.db, restored, true)).replace(/\s+/g, ' ');
-      expect(twice).toContain(
-        '0 pauses that began or changed, 0 that ended, 0 passwords, 0 phones logged out, 0 friend',
-      );
-      expect(`${done}${twice}`).not.toMatch(/[0-9a-f]{8}-|\$|undefined|contact|Zebra/);
+  it('opens no door a second time: a stolen phone, a code for one more grown-up, links in letters', async () => {
+    const mia = await colleague(world, 'support');
+    const [robbed, shut, careful, calm] = [
+      await world.parent(),
+      await family(world),
+      await world.parent(),
+      await family(world),
+    ];
+    const stolen = await logIn(world, robbed, robbed.password);
+    expect(stolen.status).toBe(200);
+    const [used, open] = [await shut.parent.invite(), await calm.parent.invite()];
+    await careful.ok('POST /v1/auth/forgot', { body: { email: careful.email } });
+    await world.settled();
+    const token = world.token('reset', careful.email);
+
+    const restored = await restoredCopy(world.db);
+    world.clock.advance(MINUTE);
+    const phones = await robbed.ok('GET /v1/sessions');
+    const other = phones.find(({ current }) => !current)!;
+    await robbed.ok('DELETE /v1/sessions/:id', { params: { id: other.id } });
+    await pause(mia, shut.parent, true, 'contact');
+    await careful.ok('POST /v1/auth/reset', { body: { token, password: 'a new pair of boots' } });
+    // two phones, one of them with the old password. One code, one link
+    expect((await forget(world.db, restored, true)).replace(/\s+/g, ' ')).toContain(
+      '1 passwords, 2 phones logged out, 2 codes and links that are used up',
+    );
+    expect(await restored.query('SELECT 1 FROM sessions WHERE id = $1', [other.id])).toEqual([]);
+
+    const { again, same } = await reopen(restored);
+    try {
+      expect((await same(robbed).ok('GET /v1/sessions')).map(({ current }) => current)).toEqual([true]);
+      const reset = { token, password: 'the boots of a stranger' };
+      expect(await again.phone().call('POST /v1/auth/reset', { body: reset })).toMatchObject({ error: 'token' });
+      await expect(again.parent({ familyCode: used })).rejects.toThrow();
+      // a code that nobody has used or taken back still works
+      expect((await again.parent({ familyCode: open })).id).toBeTruthy();
     } finally {
       await again.close();
     }

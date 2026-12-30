@@ -1,5 +1,7 @@
 import { StyleSheet, Text } from 'react-native';
 import type { LegalWord, LegalWords } from '../../contracts/legal.ts';
+// an iPhone has another file for this one, so the import has no ending
+import { SLANTED } from '../theme/fonts';
 import { TYPE } from '../theme/type.ts';
 import type { WordsProps } from './Words.tsx';
 import { Words } from './Words.tsx';
@@ -23,7 +25,7 @@ export const LegalLine = ({ words, onFollow, ...rest }: LegalLineProps) => (
       return (
         <Text
           key={i}
-          style={[bold && styles.bold, word.italic && styles.slanted, leads && styles.leads]}
+          style={[word.italic && SLANTED, bold && styles.bold, leads && styles.leads]}
           {...(leads && onFollow ? { onPress: () => onFollow(word) } : {})}
         >
           {word.text}
@@ -35,6 +37,5 @@ export const LegalLine = ({ words, onFollow, ...rest }: LegalLineProps) => (
 
 const styles = StyleSheet.create({
   bold: { fontFamily: TYPE.strong.fontFamily },
-  slanted: { fontStyle: 'italic' },
   leads: { textDecorationLine: 'underline' },
 });

@@ -4,6 +4,71 @@
  */
 import type { Why } from '../../src/words.ts';
 
+/**
+ * What no language may let through, one sentence for each kind. A list can have an example for every entry and still
+ * forget the countdown: a new language translates these first, and then writes the entries that refuse them.
+ */
+const KINDS = [
+  'the days are counted',
+  'the hours are counted',
+  'hurry',
+  'the last chance',
+  'too late soon',
+  'what you would miss',
+  'buy it now',
+  'only for a short time',
+  'come every day',
+  'days in a row',
+  'sad because you were away',
+  'somebody misses you',
+  'it needs you to come back',
+  'catching',
+  'fighting',
+  'a trainer',
+  'evolving',
+] as const;
+
+export const EVERY_KIND: Record<string, Record<(typeof KINDS)[number], string>> = {
+  en: {
+    'the days are counted': 'Only 2 days left!',
+    'the hours are counted': 'It ends in 3 hours.',
+    hurry: 'Hurry up!',
+    'the last chance': 'This is your last chance.',
+    'too late soon': 'Go before it is too late.',
+    'what you would miss': "Don't miss the festival!",
+    'buy it now': 'Buy it now!',
+    'only for a short time': 'Only for a short time!',
+    'come every day': 'Come back every day for a present.',
+    'days in a row': 'You played 5 days in a row!',
+    'sad because you were away': 'Your friends are sad because you did not come.',
+    'somebody misses you': 'Your Brumigo misses you.',
+    'it needs you to come back': 'It cries until you come back.',
+    catching: 'Catch them all.',
+    fighting: 'Win the battle.',
+    'a trainer': 'Welcome, trainer!',
+    evolving: 'Your Brumigo evolves.',
+  },
+  es: {
+    'the days are counted': '¡Solo quedan 2 días!',
+    'the hours are counted': 'Termina en 3 horas.',
+    hurry: '¡Date prisa!',
+    'the last chance': 'Es tu última oportunidad.',
+    'too late soon': 'Ve antes de que sea demasiado tarde.',
+    'what you would miss': '¡No te pierdas el festival!',
+    'buy it now': '¡Cómpralo ya!',
+    'only for a short time': '¡Solo por tiempo limitado!',
+    'come every day': 'Vuelve todos los días por un regalo.',
+    'days in a row': '¡Jugaste 5 días seguidos!',
+    'sad because you were away': 'Tus amigos están tristes porque no viniste.',
+    'somebody misses you': 'Tu Brumigo te extraña.',
+    'it needs you to come back': 'Llora hasta que vuelvas.',
+    catching: 'Atrápalos a todos.',
+    fighting: 'Gana la batalla.',
+    'a trainer': '¡Hola, entrenador!',
+    evolving: 'Tu Brumigo evoluciona.',
+  },
+};
+
 export const SENTENCES: Record<string, Record<Why, Array<[bad: string, good: string]>>> = {
   en: {
     otherGames: [
@@ -59,6 +124,7 @@ export const SENTENCES: Record<string, Record<Why, Array<[bad: string, good: str
       ['[Order now].', 'Everything is in order now.'],
       ['[Act now].', 'Act like a teapot.'],
       ['[Be quick]!', 'Nobody has to be quick.'],
+      ['[Only for a short time]!', 'It fell asleep, but only for a short time.'],
       ['For a [limited time].', 'The time limit is yours to set.'],
       ['Golden pears, [only today]!', "The pot holds only today's dreams."],
       ['[Only this week]!', 'Only this week has eight ducks in it.'],

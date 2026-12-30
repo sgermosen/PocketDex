@@ -4,7 +4,7 @@
  */
 import { useFonts } from 'expo-font';
 import { useEffect, useState } from 'react';
-import { FONTS } from './type.ts';
+import { FONTS } from './fonts';
 
 export function useLetters(): boolean {
   const [named] = useFonts(FONTS);

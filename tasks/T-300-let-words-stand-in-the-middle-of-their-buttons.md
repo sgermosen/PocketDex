@@ -9,8 +9,8 @@ status: taken
 since: 2026-12-30 13:43
 by: 2026-12-30-a
 needs: []
-files: [tools/fonts.mjs (new), tools/test/fonts.test.ts (new), apps/mobile/assets/fonts/* (new), apps/mobile/src/ui/theme/fonts.ts (new), apps/mobile/src/ui/theme/fonts.ios.ts (new), apps/mobile/src/ui/theme/type.ts, apps/mobile/src/ui/theme/letters.ts, apps/mobile/src/ui/theme/letters.native.ts, apps/mobile/src/ui/text/LegalLine.tsx, apps/mobile/src/features/place-globe/letters.ts]
-verify: npx vitest run --project tools fonts && npx vitest run --project mobile two-versions ui && npm run typecheck -- mobile
+files: [tools/fonts.ts (new), apps/mobile/test/ui/fonts.test.ts (new), apps/mobile/assets/fonts/* (new), apps/mobile/src/ui/theme/fonts.ts (new), apps/mobile/src/ui/theme/fonts.ios.ts (new), apps/mobile/src/ui/theme/type.ts, apps/mobile/src/ui/theme/letters.ts, apps/mobile/src/ui/theme/letters.native.ts, apps/mobile/src/ui/text/LegalLine.tsx, apps/mobile/src/features/place-globe/letters.ts]
+verify: npx vitest run --project mobile two-versions ui && npm run typecheck -- mobile
 parts: []
 ---
 
@@ -31,17 +31,17 @@ Baloo 2 asks for lines of 1.6 times its size, because it writes Hindi as well. A
 | `buttonBig` 25 / 31 | 17.9 | 22.4 | 3.1 |
 
 ## Steps
-1. `tools/fonts.mjs` writes the same fonts once more for the iPhone, asking for a line of their own size. As much goes away above as below, so the middle stays where Android and browsers have it. Only 24 bytes of a file change.
+1. `tools/fonts.ts` writes the same fonts once more for the iPhone, asking for a line of their own size. As much goes away above as below, so the middle stays where Android and browsers have it. Only 24 bytes of a file change.
 2. `ui/theme/fonts.ios.ts` loads them; everybody else keeps `ui/theme/fonts.ts`. A finished Android app that gets only a new bundle has no new files, so its photos would have lost their letters until the next native build.
 3. An iPhone slants no letters by itself: the slanted words of the legal texts get `Nunito-SemiBoldItalic` there.
 
 ## Easy to get wrong
 - Not in `Words.tsx` with `paddingTop` and a negative margin: it works, but every margin and every coloured box of thirty screens would have to know about it
-- A new version of `@expo-google-fonts` needs `node tools/fonts.mjs` once more; `tools/test/fonts.test.ts` says so
+- A new version of `@expo-google-fonts` needs `npx tsx tools/fonts.ts` once more; `apps/mobile/test/ui/fonts.test.ts` says so
 - The fonts may be changed and passed on (SIL Open Font License, no reserved name), but their licence has to lie beside them
 
 ## Done when
-- [x] The copies are those of the packages with lower lines, no line of `TYPE` is lower than what they ask for, and no accent sticks out of its line (`tools/test/fonts.test.ts`)
+- [x] The copies are those of the packages with lower lines, no line of `TYPE` is lower than what they ask for, and no accent sticks out of its line (`apps/mobile/test/ui/fonts.test.ts`)
 - [ ] In photos of the real iPhone app the words of buttons, titles and pills stand where they stand on Android, and *Álbum* has its whole accent
 - [ ] Slanted words are slanted there
 

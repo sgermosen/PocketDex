@@ -40,7 +40,9 @@ const SPREAD_MS = 30_000;
  * When a process starts anew, all its phones are here within two seconds, and "something may have changed" costs two requests of each. In the
  * rehearsal with 2,000 phones some of them waited twelve seconds (infra/README.md, "More players"). So the word goes to so many a second.
  */
-const WELCOMES = { perS: 100, waitFromMs: 1_000 };
+const WELCOMES = { perS: 40, waitFromMs: 1_000 };
+/** All lines of a process that has started anew are equally old. They begin anew one after the other as well: so many with each tick(). */
+const IDLE_AT_ONCE = 20;
 const COUNT_EVERY_MS = 5 * 60_000;
 
 export type Spoken = Exclude<ClientMessage, { t: 'auth' | 'ping' }>;
@@ -227,6 +229,7 @@ export class Lines {
 
   tick(): void {
     const { now } = this;
+    let rested = 0;
     for (const line of [...this.all]) {
       // somebody who hangs up here may take others along
       if (!this.all.has(line)) continue;
@@ -238,7 +241,7 @@ export class Lines {
       } else {
         if (line.seated) this.sendLater(line, now);
         if (this.desk?.needs(line.who!.playerId)) line.idleSince = now;
-        else if (now - line.idleSince >= IDLE_MS) this.end(line, 1001);
+        else if (now - line.idleSince >= IDLE_MS && rested++ < IDLE_AT_ONCE) this.end(line, 1001);
       }
     }
     if (this.gap) this.lookAfterGap();
