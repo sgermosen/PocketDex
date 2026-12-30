@@ -12,7 +12,7 @@ import type { Letters } from './letters.ts';
 import { readLetters } from './letters.ts';
 import type { Mark, MarkKind } from './marks.ts';
 import { APART, MARK_R, MARKS, withRoom } from './marks.ts';
-import { isNamed, WORD, wordsWithRoom } from './names.ts';
+import { mayFit, WORD, wordsWithRoom } from './names.ts';
 import type { Frame } from './placing.ts';
 
 /** Felt and paper. Quiet, but dark enough for the white streets: somebody looks for the own one here, perhaps without glasses. */
@@ -225,13 +225,14 @@ export function createPainter() {
     drawMarks(canvas, signs);
     if (!letters) return;
     yield;
+    const size = WORD.size * Math.min(WORD.grow, Math.max(1, sheet.letters));
     const names: StreetName[] = [];
     for (const { square, at } of placed) {
-      const seen = square.names.filter(({ c }) => isNamed(c, scale));
+      const seen = square.names.filter((name) => mayFit(name, scale, size));
       for (const name of inPoints(seen, at, BEYOND)) names.push({ ...name, l: name.l * scale });
       yield;
     }
-    yield* drawNames(canvas, names, signs, letters, WORD.size * Math.min(WORD.grow, Math.max(1, sheet.letters)));
+    yield* drawNames(canvas, names, signs, letters, size);
   }
 
   let newest = 0;

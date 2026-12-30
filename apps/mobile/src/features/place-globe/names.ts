@@ -9,7 +9,7 @@ import { MARK_R } from './marks.ts';
 /** Points. It grows with the letters of the phone, but on a map there is not room for the largest ones. */
 export const WORD = { size: 11, grow: 1.45 } as const;
 /** From so many points per metre on, a globe of 1 km, the quiet streets have names as well. */
-const STREETS_FROM = 0.12;
+const STREETS_FROM = 0.105;
 /** Points of air: before and behind a word, above and below it, and around a sign. */
 const AIR = { ends: 6, sides: 2, sign: 3 } as const;
 /** From middle to middle. A long street says its name again, but not in every block. */
@@ -39,8 +39,12 @@ export const namesOf = (names: AtlasPack['names']): StreetName[] =>
     ({ c, t, x, y, a, l }) => Object.hasOwn(ORDER, c) && isLine(t) && [x, y, a, l].every(Number.isFinite),
   );
 
-/** Is this street large enough to be named on a map of this scale? */
-export const isNamed = (c: RoadClass, scale: number): boolean => c === 'major' || scale >= STREETS_FROM;
+/**
+ * Can this name be drawn at all on a map of this scale? Says no to most of them without measuring: even the thinnest letters need more room
+ * than such a short piece of street has.
+ */
+export const mayFit = ({ c, t, l }: StreetName, scale: number, size: number): boolean =>
+  (c === 'major' || scale >= STREETS_FROM) && l * scale >= t.length * size * 0.25;
 
 /** How long a text is when its letters are one point high, or null when there is no picture of one of its letters. */
 export function lengthOf(text: string, advance: (letter: string) => number | null): number | null {
@@ -66,8 +70,6 @@ export function wordsWithRoom(
     (p, q) => ORDER[p.c] - ORDER[q.c] || q.l - p.l || (p.t < q.t ? -1 : p.t > q.t ? 1 : 0),
   );
   for (const { t, x, y, a, l } of inOrder) {
-    // even the thinnest letters need more: most streets are too short, and measuring them takes time
-    if (l < t.length * size * 0.25) continue;
     const length = lengthOf(t, advance);
     if (length === null || length * size > l) continue;
     const word: PlacedWord = { t, x, y, a, long: (length * size) / 2, high: size * 0.45 };

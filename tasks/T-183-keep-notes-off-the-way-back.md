@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 05:47
 by: 2026-12-30-a
 needs: [T-044]
-files: [apps/mobile/src/ui/shell/Toasts.tsx, apps/mobile/src/ui/shell/toasts.ts, apps/mobile/test/ui/notes.test.ts, e2e/shell.spec.ts, e2e/globe.spec.ts, docs/guides/ADD_A_SCREEN.md]
+files: [apps/mobile/src/ui/shell/Toasts.tsx, apps/mobile/src/ui/shell/toasts.ts, apps/mobile/src/nav/ShellBars.tsx, apps/mobile/src/fx/useReactions.ts, apps/mobile/src/fx/still-news.ts (new), apps/mobile/src/features/saga/SagaScreen.tsx, apps/mobile/test/ui/notes.test.ts, apps/mobile/test/ui/words.test.ts, e2e/shell.spec.ts, e2e/globe.spec.ts, docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile ui/notes && npm run e2e -- shell && npm run e2e -- globe -g "evening comes"
 ---
 
@@ -34,16 +34,22 @@ A note at the top of the screen never lies on a button that somebody needs at th
 **Seen from outside** (08:18 UTC, review of the rules): on the small phone a note that comes while a sheet is open lies on the grip of that sheet for some seconds. The cross stays free, so nobody is locked in. `e2e/bag.spec.ts` was red now and then because of it (the note of the quest *Two Is More* after the handshake) and waits for it now.
 
 ## Where it stands
-**What works.** `noteShape` in `toasts.ts` decides where a note lies, `Toasts.tsx` measures it and draws it:
-- over a sheet: in the middle; too high for the room above the way back = smaller letters; still too high (three lines, large letters, a keyboard) = it begins right of the way back
-- over the 3D picture on a phone below 700 points: small letters, and the side of the thumb stays free (the note had covered the bag as well), mirrored for left-handed people
-- **why the campfire was covered**: the note already stood below the bar, but it flew over the button when it came and when it went. Now it takes a small step up from below, and on its way out it no longer catches touches
-- tests: `ui/notes`; `shell` "a long note over a full bag" (four tests: letters 1 and 2, both languages; a finger on the way back finds it while the note lies there); `globe` "the evening comes" watches the note picture by picture from the first to the last
+**What works.** `noteSpot` and `noteShape` in `ui/shell/toasts.ts` decide where a note lies, `Toasts.tsx` measures it and draws it, `Notes` in `nav/ShellBars.tsx` knows the screen:
+- **over the HUD** on every screen that has one: below it begin the buttons of the screen itself. Only on a high phone it lies below the bar, in the free sky of the picture. Long sentences take smaller letters, so that the button to the campfire stays free
+- **over a sheet** in the middle; too high for the room above the way back = smaller letters; still too high = it begins right of the way back
+- **while somebody types** on a page: over its title, right of the way back, never over the field
+- without a HUD on a low phone (wardrobe, a meeting): the side of the thumb stays free, mirrored for left-handed people
+- below a bar it takes a small step up from below instead of flying over the button, and on its way out it no longer catches touches
 
-**What is missing, outside of these files.** When the phone was away and dusk and sunset are told in the same moment, the note "The sun is getting low" lies for four seconds on the words of Wick that say the same. The answer to `outing.sunset` in
-`fx/reactions.ts` should send away the note with the key `sun`; T-053 has that file.
+**Looked at by 2026-12-30-a:** four screens in both text sizes on 320, 360, 375 and 390 points were measured with short and long notes, then all others with a HUD. Found and repaired:
+- a new friend covered the four ways of the garden, the board on the globe while somebody is near, the teacup of the family, the globes of the album and the button of the journey, some of them also on 390 x 844: hence the HUD. `complaints()` sees nothing of it, because a button whose middle is covered does not count there
+- in a row of notes each had 2.6 to 3 seconds. Now two words in a second, and only the pause before it gets shorter
+- a note below a question ran out unseen. Now it waits, and one that lay there already begins its time anew
+- a row of notes from the globe went on in a meeting and at the campfire. News wait there now, and in the settings, where a long one covered the teacup; answers to a touch still come
+- "Time for the way home" could still come after the sunset or at home (`takeBack`, `fx/still-news.ts`). With it the double word at sunset is gone, and `fx/reactions.ts` needed no change
+- words with the same key got lost when they came while the older note was on its way out
+- the Spanish picture of the evening showed an English note, or none: now each language has its own test, the Spanish one with the left hand
 
-**What was run.** All 17 tests of `shell` here; all of `globe` on a machine of GitHub; the five that this task has changed there once more in their last version, all green. In the run on GitHub two tests of `shell` that belong to T-267 and T-268 were red
-("the second touch of a quick finger", "words that a browser writes"), here they are green. `npm run check` as a whole has not been run, only `ui/notes`, `ui/words`, `threads`, types, biome and the backlog.
+**Known and left:** a note over a page without a HUD (the rooms of the grown-ups) lies on the first card for a moment, never on the way back. With large letters a note over a sheet covers the name of the sheet. Seen in the browser only, the look at real phones is T-005.
 
-**Look at first:** `.shots/shell/a-long-note*.png` and `.shots/globe/dusk-note.*.png`.
+**Look at first:** `.shots/shell/a-note-*.png`, `.shots/shell/a-long-note*.png` and `.shots/globe/dusk-note.*.png`.

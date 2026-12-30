@@ -22,9 +22,9 @@ const AGAIN_M = 400;
 /** Metres for every letter. Even on the largest map of a tablet no word fits onto a shorter piece. */
 const LETTER_M = 3.5;
 /** Metres by which a piece may bend and still counts as straight: a long one may bend more, because it is only read from further away. */
-const bend = (length: number): number => Math.min(25, Math.max(3, length * 0.03));
+const bend = (length: number): number => Math.min(40, Math.max(3, length * 0.03));
 /** The word turns with the street around it, so far to both sides, and not with the whole street from one end of the town to the other. */
-const AROUND_M = 250;
+const AROUND_M = 300;
 
 /** The text for the map, or null when nobody could read it. */
 export function cleanName(raw: string): string | null {
