@@ -63,6 +63,10 @@ Without them the store pages must not open (gaps G3, G20 and G21 in `docs/COMPLI
 - [ ] Somebody else has read `forgetUnconfirmed` and tried to delete a confirmed family with it.
 - [ ] `npm run check` is green.
 
+## Seen on GitHub
+- Run 52661397443 (commit `a2a0556`, 02:16 UTC), red once: `apps/server/test/accounts/unconfirmed.test.ts`, "a link that is opened after the job has looked still saves the family": *"2 families and 0 single accounts forgotten"* instead of 1. Either the hook `meanwhile` came too late there, or a family can really be lost
+  although its link was opened in that second. Their machines are faster than ours, so play it fifty times in a row (`--repeats` does not exist in Vitest: a loop around `it`) on both databases before you call it a fault of the test
+
 ## Where it stands
 **Works:** all six steps, with tests. Tried by hand: `setup.sh`, `stack.sh` and `pages.mjs` in a copy with the real parser of
 `docker compose`; `main.ts` in production mode without the four settings (names each one and stops); `backup.sh run`, `restore`, `forget` with real psql and age; 24 rounds in which 16 families confirm,

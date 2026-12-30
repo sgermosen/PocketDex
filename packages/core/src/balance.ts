@@ -42,6 +42,8 @@ export const BALANCE = {
     strollSpeedMs: 2.2,
     /** Stand still to play: encounters open only below this speed. A small child at a stroll makes 2.5 km/h. */
     playBelowKmh: 1.5,
+    /** A family with a child on foot. Only for telling distances. */
+    familyPaceMPerMin: 50,
   },
 
   light: {

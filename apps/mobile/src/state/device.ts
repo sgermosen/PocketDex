@@ -1,7 +1,8 @@
 /** What belongs to this phone and never leaves it: settings, the placed globe and the open door to the parent area. */
-import type { AtlasPack } from '@game/core';
+import type { AtlasPack, LatLng } from '@game/core';
+import { project } from '@game/core';
 import type { PlacedGlobe } from '@game/globe';
-import { flavourOf } from '@game/globe';
+import { flavourOf, newSalt } from '@game/globe';
 import { languageOf, pickLocale } from '@game/i18n';
 import type { StoreApi } from 'zustand/vanilla';
 import { createStore } from 'zustand/vanilla';
@@ -14,6 +15,8 @@ import type { Regions } from './regions.ts';
 const SETTINGS = 'settings';
 /** Long enough to look around in the parent area, short enough that a child who gets the phone back is outside. */
 const PARENT_MS = 5 * 60_000;
+/** Closer than this it is the same middle: the code for the other phones rounds, and so does every way there and back. */
+const SAME_PLACE_M = 1;
 
 export const DEFAULT_SETTINGS: DeviceSettings = {
   locale: 'auto',
@@ -33,6 +36,8 @@ export interface DeviceDeps {
   game: StoreApi<GameStore>;
   regions: Regions;
   isKid(): boolean;
+  /** Bytes that nobody can guess. */
+  random(n: number): Uint8Array;
   /** Tells everything that speaks: services and content. */
   speak(locale: string): void;
 }
@@ -57,7 +62,12 @@ const isGlobe = (v: unknown): v is PlacedGlobe => {
   );
 };
 
-export function createDeviceStore({ services, game, regions, isKid, speak }: DeviceDeps): Device {
+const isSamePlace = (a: LatLng, b: LatLng): boolean => {
+  const { x, y } = project(a, b);
+  return Math.hypot(x, y) < SAME_PLACE_M;
+};
+
+export function createDeviceStore({ services, game, regions, isKid, random, speak }: DeviceDeps): Device {
   const maps = createListeners<[PlacedGlobe | null, AtlasPack[]]>();
   const now = (): number => services.clock.now();
 
@@ -70,12 +80,12 @@ export function createDeviceStore({ services, game, regions, isKid, speak }: Dev
     speak(localeOf(settings));
   }
 
-  async function loadRegions(): Promise<void> {
+  async function loadRegions(seen?: readonly AtlasPack[]): Promise<void> {
     const { globe } = store.getState();
     if (!globe) return;
     store.setState({ region: 'loading' });
     try {
-      const packs = await regions.load(globe);
+      const packs = await regions.load(globe, seen);
       if (store.getState().globe !== globe) return;
       store.setState({ region: 'ready' });
       maps.emit(globe, packs);
@@ -126,8 +136,13 @@ export function createDeviceStore({ services, game, regions, isKid, speak }: Dev
         run({ type: 'profile.update', patch: { locale } });
       }
     },
-    async placeGlobe(globe) {
+    async placeGlobe({ center, radiusM, salt }, seen) {
       if (!isOpen()) throw new Error('Only a grown-up places the globe: call askGrownUp() first');
+      const old = get().globe;
+      const globe: PlacedGlobe =
+        !salt && old && isSamePlace(old.center, center)
+          ? { ...old, radiusM }
+          : { center, radiusM, salt: salt ?? newSalt(random) };
       // first of all: the map must not move while the creatures stay where they were
       const moved = game.getState().run({ type: 'globe.place', flavour: flavourOf(globe.center) });
       if (!moved.ok && moved.error === 'dailyCap') throw moved;
@@ -135,8 +150,9 @@ export function createDeviceStore({ services, game, regions, isKid, speak }: Dev
       set({ globe, region: 'loading' });
       // a calm meadow at once; the streets come as soon as they are here
       maps.emit(globe, []);
-      await loadRegions();
+      await loadRegions(seen);
     },
+    lookAround: (square) => regions.look(square),
     async removeGlobe() {
       set({ globe: null, region: 'none' });
       maps.emit(null, []);
@@ -156,7 +172,7 @@ export function createDeviceStore({ services, game, regions, isKid, speak }: Dev
   return {
     store,
     confirm,
-    loadRegions,
+    loadRegions: () => loadRegions(),
     onMap: (listener) => maps.add(listener),
     async open() {
       const saved = await services.local.get<Partial<DeviceSettings>>(SETTINGS);

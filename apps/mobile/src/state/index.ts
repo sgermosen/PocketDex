@@ -60,6 +60,7 @@ const device = createDeviceStore({
   game: game.store,
   regions,
   isKid,
+  random: (n) => backstage.random(n),
   speak(locale) {
     speak(locale);
     game.speak(languageOf(locale));

@@ -9,8 +9,10 @@ import type { LocalStorage, NetService } from '../contracts/services.ts';
 import { regionKey, regionListKey } from '../services/shared/keys.ts';
 
 export interface Regions {
-  /** Everything that the globe needs, from the phone or from the server. */
-  load(globe: PlacedGlobe): Promise<AtlasPack[]>;
+  /** Everything that the globe needs, from the phone or from the server. `seen`: squares that somebody has just looked at. */
+  load(globe: PlacedGlobe, seen?: readonly AtlasPack[]): Promise<AtlasPack[]>;
+  /** One square, for looking around before the globe stands. Nothing is kept: the phone does not know later where somebody has looked. */
+  look(id: string): Promise<AtlasPack>;
   forget(): Promise<void>;
 }
 
@@ -21,27 +23,36 @@ export function createRegions(local: () => LocalStorage, net: () => NetService):
     return regionKey(x!, y!);
   };
 
-  async function pack(id: string): Promise<AtlasPack> {
-    const kept = await local().get<AtlasPack>(keyOf(id));
-    if (kept?.id === id) return kept;
+  async function kept(id: string): Promise<AtlasPack | null> {
+    const pack = await local().get<AtlasPack>(keyOf(id));
+    return pack?.id === id ? pack : null;
+  }
+  async function fetched(id: string): Promise<AtlasPack> {
     const [, x, y] = id.split('/') as [string, string, string];
     const fresh = await net().call('GET /v1/atlas/12/:x/:y', { params: { x, y } });
     if (fresh.id !== id) throw new Error('The server has sent another region');
+    return fresh;
+  }
+  async function pack(id: string, seen: readonly AtlasPack[]): Promise<AtlasPack> {
+    const old = await kept(id);
+    if (old) return old;
+    const fresh = seen.find((one) => one.id === id) ?? (await fetched(id));
     await local().set(regionListKey, [...new Set([...(await known()), id])]);
     await local().set(keyOf(id), fresh);
     return fresh;
   }
 
   return {
-    async load(globe) {
+    async load(globe, seen = []) {
       const needed = packsFor(globe);
       const packs: AtlasPack[] = [];
-      for (const id of needed) packs.push(await pack(id));
+      for (const id of needed) packs.push(await pack(id, seen));
       const old = (await known()).filter((id) => !needed.includes(id));
       for (const id of old) await local().remove(keyOf(id));
       if (old.length) await local().set(regionListKey, needed);
       return packs;
     },
+    look: async (id) => (await kept(id)) ?? fetched(id),
     async forget() {
       for (const id of await known()) await local().remove(keyOf(id));
       await local().remove(regionListKey);

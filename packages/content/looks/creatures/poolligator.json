@@ -207,6 +207,6 @@
   "face": {
     "on": "eyes", "x": -0.18, "y": 0.8, "gap": 0.465,
     "eye": { "kind": "round", "size": 0.25, "ink": "k", "glow": "#ffd257", "shape": { "worry": true } },
-    "mouth": false, "blush": false, "skin": "a+34"
+    "mouth": false, "blush": false, "skin": "#aee3c1"
   }
 }

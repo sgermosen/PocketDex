@@ -1,7 +1,7 @@
 import type { AtlasPack } from '@game/core';
-import { DAY } from '@game/core';
+import { DAY, unproject } from '@game/core';
 import type { PlacedGlobe } from '@game/globe';
-import { flavourOf, packsFor } from '@game/globe';
+import { decodeShare, encodeShare, flavourOf, packsFor } from '@game/globe';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Services } from '../src/contracts/services.ts';
 import { NetError } from '../src/contracts/services.ts';
@@ -28,6 +28,7 @@ describe('what belongs to this phone', () => {
   let questions: Array<{ reason: string; question: boolean | undefined }>;
   let kid: boolean;
   let maps: Array<{ globe: PlacedGlobe | null; packs: number }>;
+  let salts: number;
   const now = () => device.store.getState();
 
   const open = async (): Promise<void> => {
@@ -52,6 +53,7 @@ describe('what belongs to this phone', () => {
         () => phone.server.net,
       ),
       isKid: () => kid,
+      random: (n) => new Uint8Array(n).fill(++salts),
       speak: (locale) => spoken.push(locale),
     });
     device.onMap((globe, packs) => maps.push({ globe, packs: packs.length }));
@@ -75,6 +77,7 @@ describe('what belongs to this phone', () => {
     spoken = [];
     questions = [];
     maps = [];
+    salts = 0;
     grownUpSays = true;
     kid = false;
     vibrates = null;
@@ -278,6 +281,45 @@ describe('what belongs to this phone', () => {
       expect(phone.player.flavour).toBe(flavourOf(fourth.center));
     });
 
+    describe('its secret, which says where everybody stands', () => {
+      const { center, radiusM } = GLOBE;
+      const secret = () => now().globe!.salt;
+      beforeEach(() => now().askGrownUp('Place the globe'));
+
+      it('is a new one for every new place', async () => {
+        await now().placeGlobe({ center, radiusM });
+        const first = secret();
+        expect(decodeShare(encodeShare(now().globe!))).toEqual(now().globe);
+        await now().placeGlobe({ center: unproject(center, { x: 30, y: 0 }), radiusM });
+        expect(secret()).not.toBe(first);
+        await now().placeGlobe({ center, radiusM });
+        expect(new Set([first, secret()]).size).toBe(2);
+      });
+
+      it('stays with another size, also when the middle has been on a little trip', async () => {
+        await now().placeGlobe({ center, radiusM });
+        const first = now().globe!;
+        await now().placeGlobe({ center, radiusM: 1_200 });
+        expect(now().globe).toEqual({ ...first, radiusM: 1_200 });
+        // there and back again, and what the code for another phone has rounded
+        const north = unproject(center, { x: 0, y: 300 });
+        const east = unproject(north, { x: 300, y: 0 });
+        const back = unproject(unproject(east, { x: 0, y: -300 }), { x: -300, y: 0 });
+        expect(back).not.toEqual(center);
+        await now().placeGlobe({ center: back, radiusM: 400 });
+        expect(now().globe).toEqual({ ...first, radiusM: 400 });
+      });
+
+      it('comes along from another phone of the family', async () => {
+        await now().placeGlobe({ center, radiusM });
+        await now().placeGlobe(ELSEWHERE);
+        expect(now().globe).toEqual(ELSEWHERE);
+        const other = { ...ELSEWHERE, salt: 'b3RoZXJzYWx0b3RoZXJzYQ' };
+        await now().placeGlobe(other);
+        expect(now().globe).toEqual(other);
+      });
+    });
+
     it('can be placed before anybody plays on this phone', async () => {
       await phone.store.forget();
       await now().askGrownUp('Place the globe');
@@ -291,6 +333,52 @@ describe('what belongs to this phone', () => {
       await now().askGrownUp('Place the globe');
       await expect(now().placeGlobe(GLOBE)).rejects.toThrow(/another region/);
       expect(now().region).toBe('missing');
+    });
+
+    describe('looking around before it stands', () => {
+      const [here] = packsFor(GLOBE) as [string];
+      const [there] = packsFor(ELSEWHERE) as [string];
+
+      it('shows a square of the map without a grown-up, and keeps nothing', async () => {
+        const before = [...phone.local.items.keys()];
+        expect(await now().lookAround(there)).toMatchObject({ id: there, attribution: 'OpenStreetMap' });
+        expect(phone.server.requests.filter(({ route }) => route === ATLAS)).toEqual([
+          { route: ATLAS, body: undefined },
+        ]);
+        expect([...phone.local.items.keys()]).toEqual(before);
+        expect(now()).toMatchObject({ globe: null, region: 'none' });
+        expect(maps).toEqual([]);
+      });
+
+      it('takes what the phone has, and leaves it alone', async () => {
+        await now().askGrownUp('Place the globe');
+        await now().placeGlobe(GLOBE);
+        const before = new Map(phone.local.items);
+        phone.server.online = false;
+        expect((await now().lookAround(here)).id).toBe(here);
+        await expect(now().lookAround(there)).rejects.toBeInstanceOf(NetError);
+        expect(phone.local.items).toEqual(before);
+        expect(now().region).toBe('ready');
+      });
+
+      it('refuses a square of another place', async () => {
+        const answer = phone.server.routes[ATLAS]!;
+        phone.server.routes[ATLAS] = (options) => ({ ...(answer(options) as AtlasPack), id: '12/1/1' });
+        await expect(now().lookAround(here)).rejects.toThrow(/another region/);
+      });
+
+      it('loads nothing twice: the streets are there at once, also when the network has gone', async () => {
+        const seen = await Promise.all(packsFor(GLOBE).map((id) => now().lookAround(id)));
+        phone.server.online = false;
+        await now().askGrownUp('Place the globe');
+        await now().placeGlobe(GLOBE, seen);
+        expect(now()).toMatchObject({ globe: GLOBE, region: 'ready' });
+        expect(phone.server.count(ATLAS)).toBe(seen.length);
+        // from now on the phone keeps them
+        await open();
+        await device.loadRegions();
+        expect(now().region).toBe('ready');
+      });
     });
 
     it('can be placed again when the saved one cannot be read', async () => {
