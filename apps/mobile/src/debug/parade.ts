@@ -68,6 +68,28 @@ async function goForAWalk(g: GameControls): Promise<void> {
   await g.walk(40, 20);
 }
 
+/**
+ * A page of the phone that nobody may photograph. The log says what the phone answers to that wish, because a picture that is empty can have other
+ * reasons as well.
+ */
+async function codeOfTheGlobe(g: GameControls): Promise<void> {
+  const { device } = g.services;
+  if (device.hidden !== listening) {
+    const real = device.hidden;
+    listening = async (on) => {
+      const is = await real(on);
+      console.log(`The window shall be hidden: ${on}. It is: ${is}`);
+      return is;
+    };
+    device.hidden = listening;
+  }
+  if (!g.stores.device.getState().globe) await g.place();
+  // longer than the slowest emulator needs: the code covers itself when the rooms of the grown-ups close
+  g.stores.device.setState({ parentUntil: g.now() + 3_600_000 });
+  await screen('gallery', { page: 'code' })(g);
+}
+let listening: GameControls['services']['device']['hidden'] | null = null;
+
 const pause = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
 /** An emulator draws on the processor: the first picture of a scene takes a minute, and nobody is in a hurry here. */
 const PATIENCE = 240_000;
@@ -147,6 +169,16 @@ export const PARADE: Record<string, Step> = {
   'screen-join': screen('joinFamily'),
   'screen-pair': screen('pairPhone'),
   ...rooms(screen, FRIENDS),
+  /** The place of a globe as a code. Android refuses this picture: black is right, and a code in it is a fault. */
+  'code-hidden': codeOfTheGlobe,
+  /** The same page in the list of open apps: tools/parade.mjs presses that button. An empty card is right. */
+  'code-list': codeOfTheGlobe,
+  /** Any other page after it. This picture has to be there again. */
+  'code-after': async (g) => {
+    await screen('bag')(g);
+    if (g.stores.device.getState().globe) await g.stores.device.getState().removeGlobe();
+    g.parent(false);
+  },
   /** The product of two numbers, as a phone without a lock asks for it. Everywhere else the parade answers at once. */
   'question-grown-up': async (g) => {
     g.nav.reset('globe');

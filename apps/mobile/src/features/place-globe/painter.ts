@@ -1,14 +1,18 @@
 /**
- * Paints streets, parks, water and houses into one picture, a little larger than the window through which it is seen. Whoever pushes the map
+ * Paints streets with their names, parks, water and houses into one picture, a little larger than the window through which it is seen. Whoever pushes the map
  * moves this picture and nothing else, so it glides on every phone, however many houses a town has.
  */
-import type { LatLng } from '@game/core';
+import type { LatLng, StreetName, Vec2 } from '@game/core';
 import type { SkCanvas, SkImage, SkPaint, SkPath } from '@shopify/react-native-skia';
-import { PaintStyle, Skia, StrokeCap, StrokeJoin } from '@shopify/react-native-skia';
+import { FontHinting, PaintStyle, Skia, StrokeCap, StrokeJoin } from '@shopify/react-native-skia';
+import { colours } from '../../ui/index.ts';
 import type { Area, Box, Bunch, CutSquare } from './cells.ts';
 import { lying } from './cells.ts';
+import type { Letters } from './letters.ts';
+import { readLetters } from './letters.ts';
 import type { Mark, MarkKind } from './marks.ts';
 import { APART, MARK_R, MARKS, withRoom } from './marks.ts';
+import { isNamed, WORD, wordsWithRoom } from './names.ts';
 import type { Frame } from './placing.ts';
 
 /** Felt and paper. Quiet, but dark enough for the white streets: somebody looks for the own one here, perhaps without glasses. */
@@ -36,12 +40,16 @@ const HOUSE_EDGES_FROM = 0.3;
 const MOST_PIXELS = 8_000_000;
 /** Painting makes a pause after so many milliseconds, so that the slider and everything else that lives beside it goes on. */
 const SLICE_MS = 8;
+/** Points. The middle of a long word may lie so far outside of the picture. */
+const BEYOND = 140;
 
 export interface Sheet extends Frame {
   /** Where the flat ground touches the Earth, on which everything lies. */
   ground: LatLng;
   /** Pixels per point of this screen. */
   density: number;
+  /** How much larger than usual somebody has the letters of this phone. */
+  letters: number;
 }
 
 const line = (colour: string, width: number): SkPaint => {
@@ -65,6 +73,7 @@ const meets = (a: Box, b: Box): boolean =>
 export function createPainter() {
   /** Made when they are seen for the first time: nobody ever looks at most of them. */
   const paths = new Map<Bunch | MarkKind, SkPath>();
+  let reading: Promise<Letters | null> | null = null;
 
   function pathOf(bunch: Bunch, closed: boolean): SkPath {
     const known = paths.get(bunch);
@@ -82,9 +91,9 @@ export function createPainter() {
   }
 
   /** Drawn in points, with y down: the same size on every map. */
-  function drawMarks(canvas: SkCanvas, marks: readonly Mark[], scale: number): void {
+  function drawMarks(canvas: SkCanvas, marks: readonly Mark[]): void {
     const [white, sign] = [fill('#ffffff'), line('#ffffff', 1.5)];
-    for (const { k, x, y } of withRoom(marks, scale)) {
+    for (const { k, x, y } of marks) {
       const { colour, sign: lines } = MARKS[k];
       const face = fill(colour);
       canvas.drawCircle(x, y, MARK_R + 1.5, white);
@@ -102,8 +111,42 @@ export function createPainter() {
     sign.dispose();
   }
 
+  /** Turned as the streets are, on a rim of paper, so that every word can be read over houses and over water. */
+  function* drawNames(
+    canvas: SkCanvas,
+    names: readonly StreetName[],
+    signs: readonly Mark[],
+    { face, advance }: Letters,
+    size: number,
+  ): Generator<void> {
+    const font = Skia.Font(face, size);
+    font.setSubpixel(true);
+    font.setHinting(FontHinting.None);
+    const [rim, ink] = [line(colours.paper, 3 * (size / WORD.size)), fill(colours.inkSoft)];
+    try {
+      const words = wordsWithRoom(names, signs, size, advance);
+      yield;
+      for (const [i, { t, x, y, a, long }] of words.entries()) {
+        canvas.save();
+        canvas.translate(x, y);
+        canvas.rotate(-a, 0, 0);
+        // the middle of a capital letter lies on the street
+        for (const paint of [rim, ink]) canvas.drawText(t, -long, size * 0.35, paint, font);
+        canvas.restore();
+        if (i % 6 === 5) yield;
+      }
+    } finally {
+      for (const one of [rim, ink, font]) one.dispose();
+    }
+  }
+
   /** Stops after every piece: whoever walks through it decides when it goes on. */
-  function* draw(canvas: SkCanvas, squares: readonly CutSquare[], sheet: Sheet): Generator<void> {
+  function* draw(
+    canvas: SkCanvas,
+    squares: readonly CutSquare[],
+    sheet: Sheet,
+    letters: Letters | null,
+  ): Generator<void> {
     const { ground, middle, scale, width, height } = sheet;
     const placed = squares.map((square) => ({ square, at: lying(square, ground) }));
     const [halfWidth, halfHeight] = [width / 2 / scale, height / 2 / scale];
@@ -168,19 +211,27 @@ export function createPainter() {
     }
     canvas.restore();
 
-    const inPoints = placed.flatMap(({ square: { marks }, at }) =>
-      marks.map(({ k, x, y }) => ({
-        k,
-        x: width / 2 + (at.x + x * at.stretch - middle.x) * scale,
-        y: height / 2 - (at.y + y - middle.y) * scale,
-      })),
-    );
+    const inPoints = <T extends Vec2>(things: readonly T[], at: (typeof placed)[number]['at'], beyond: number): T[] =>
+      things.flatMap((thing) => {
+        const x = width / 2 + (at.x + thing.x * at.stretch - middle.x) * scale;
+        const y = height / 2 - (at.y + thing.y - middle.y) * scale;
+        return x > -beyond && y > -beyond && x < width + beyond && y < height + beyond ? [{ ...thing, x, y }] : [];
+      });
     // also those just beyond the edge: otherwise one of two neighbours would come and go with every movement
-    drawMarks(
-      canvas,
-      inPoints.filter(({ x, y }) => x > -APART && y > -APART && x < width + APART && y < height + APART),
+    const signs = withRoom(
+      placed.flatMap(({ square, at }) => inPoints(square.marks, at, APART)),
       scale,
     );
+    drawMarks(canvas, signs);
+    if (!letters) return;
+    yield;
+    const names: StreetName[] = [];
+    for (const { square, at } of placed) {
+      const seen = square.names.filter(({ c }) => isNamed(c, scale));
+      for (const name of inPoints(seen, at, BEYOND)) names.push({ ...name, l: name.l * scale });
+      yield;
+    }
+    yield* drawNames(canvas, names, signs, letters, WORD.size * Math.min(WORD.grow, Math.max(1, sheet.letters)));
   }
 
   let newest = 0;
@@ -193,10 +244,13 @@ export function createPainter() {
       const surface = Skia.Surface.Make(Math.ceil(width * density), Math.ceil(height * density));
       if (!surface) return null;
       try {
+        reading ??= readLetters();
+        const letters = await reading;
+        if (mine !== newest) return null;
         const canvas = surface.getCanvas();
         canvas.scale(density, density);
         let since = performance.now();
-        for (const _ of draw(canvas, squares, sheet)) {
+        for (const _ of draw(canvas, squares, sheet, letters)) {
           if (performance.now() - since < SLICE_MS) continue;
           await new Promise((done) => setTimeout(done, 0));
           if (mine !== newest) return null;
@@ -213,6 +267,7 @@ export function createPainter() {
       newest++;
       for (const path of paths.values()) path.dispose();
       paths.clear();
+      reading = null;
     },
   };
 }

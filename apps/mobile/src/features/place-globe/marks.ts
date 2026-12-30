@@ -1,5 +1,5 @@
 /**
- * Places that a whole neighbourhood knows. The map has no names, so they are what tells a grown-up which of all these streets is the own one.
+ * Places that a whole neighbourhood knows. Together with the names of the streets they tell a grown-up which of all these streets is the own one.
  * Pure: which of them are drawn, and what they look like.
  */
 import type { AtlasPack, SpotKind, Vec2 } from '@game/core';

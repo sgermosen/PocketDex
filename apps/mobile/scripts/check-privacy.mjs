@@ -44,6 +44,9 @@ function sources() {
 
 const rules = read(join(app, 'privacy-rules.json'));
 const packages = packagesOf(read(join(root, 'package-lock.json')), 'apps/mobile');
+// what we have written ourselves is linked without a line in any package.json
+for (const { name } of readdirSync(join(app, 'modules'), { withFileTypes: true }).filter((one) => one.isDirectory()))
+  packages.set(`modules/${name}`, `apps/mobile/modules/${name}`);
 const problems = [...packages.keys()].filter(isTracker).map((name) => `contains the library ${name}`);
 const brought = broughtByLibraries(root, packages);
 const deaf = deafSwitches(

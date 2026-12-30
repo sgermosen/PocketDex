@@ -19,10 +19,12 @@ const MOST_LETTERS = 40;
 const LOOKED_AT = 400;
 /** The same street says its name again after so many metres. */
 const AGAIN_M = 400;
-/** Even on the largest map of a tablet no word fits onto a shorter piece. */
-const SHORTEST_M = 30;
+/** Metres for every letter. Even on the largest map of a tablet no word fits onto a shorter piece. */
+const LETTER_M = 3.5;
 /** Metres by which a piece may bend and still counts as straight: a long one may bend more, because it is only read from further away. */
-const bend = (length: number): number => Math.max(3, length * 0.03);
+const bend = (length: number): number => Math.min(25, Math.max(3, length * 0.03));
+/** The word turns with the street around it, so far to both sides, and not with the whole street from one end of the town to the other. */
+const AROUND_M = 250;
 
 /** The text for the map, or null when nobody could read it. */
 export function cleanName(raw: string): string | null {
@@ -66,7 +68,9 @@ export function namesOn(ways: Iterable<NamedWay>, { width, height }: { width: nu
     const taken = known.get(t) ?? [];
     known.set(t, taken);
     const pieces = joinLines(lines).flatMap(straightPieces);
-    for (const { at, angle, length } of pieces.flatMap(placesOn).sort((a, b) => b.length - a.length)) {
+    for (const { at, angle, length } of pieces
+      .flatMap((p) => placesOn(p, t.length * LETTER_M))
+      .sort((a, b) => b.length - a.length)) {
       // both lanes of a wide street have the same name
       if (taken.some((other) => distanceBetween(other, at) < AGAIN_M * 0.95)) continue;
       taken.push(at);
@@ -104,19 +108,21 @@ interface Place {
 }
 
 /** The middle of a piece, and along a long one every 400 m to both sides of it. */
-function placesOn(piece: Line): Place[] {
+function placesOn(piece: Line, shortest: number): Place[] {
   const length = lineLength(piece);
-  const [a, b] = [piece[0]!, piece[piece.length - 1]!];
-  let angle = Math.round((Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI);
-  // nothing stands on its head
-  if (angle > 90) angle -= 180;
-  else if (angle <= -90) angle += 180;
   const places: Place[] = [];
-  for (let away = 0; length - 2 * away >= SHORTEST_M; away += AGAIN_M) {
+  for (let away = 0; length - 2 * away >= shortest; away += AGAIN_M) {
     for (const walked of away ? [length / 2 - away, length / 2 + away] : [length / 2])
-      places.push({ at: pointOn(piece, walked), angle: angle || 0, length: length - 2 * away });
+      places.push({ at: pointOn(piece, walked), angle: angleAt(piece, walked), length: length - 2 * away });
   }
   return places;
+}
+
+function angleAt(piece: Line, walked: number): number {
+  const [a, b] = [pointOn(piece, Math.max(0, walked - AROUND_M)), pointOn(piece, walked + AROUND_M)];
+  const angle = Math.round((Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI);
+  // nothing stands on its head, and there is no -0
+  return angle > 90 ? angle - 180 : angle <= -90 ? angle + 180 : angle || 0;
 }
 
 function pointOn(line: Line, metres: number): Vec2 {

@@ -6,6 +6,7 @@ import type { Screens } from '../../contracts/nav.ts';
 import { nav } from '../../nav/index.ts';
 import type { IconName } from '../../ui/index.ts';
 import { IconButton, Page, SPACE } from '../../ui/index.ts';
+import { Code } from './pages/Code.tsx';
 import { Controls } from './pages/Controls.tsx';
 import { Cosmetics } from './pages/Cosmetics.tsx';
 import { Effects } from './pages/Effects.tsx';
@@ -42,6 +43,7 @@ export const PAGES = {
   effects: { title: 'Effects', icon: 'mist', component: Effects, whole: true },
   games: { title: 'Soothing games', icon: 'heart', component: Games, whole: true },
   posters: { title: 'Festivals', icon: 'ribbon-star', component: Posters, whole: true },
+  code: { title: 'The place as a code', icon: 'sign-code', component: Code, whole: true },
   shell: { title: 'Shell', icon: 'tab-globe', component: Shell, whole: true },
   icons: { title: 'Icons', icon: 'spark', component: Icons },
   type: { title: 'Letters', icon: 'sign-text-size', component: Type },

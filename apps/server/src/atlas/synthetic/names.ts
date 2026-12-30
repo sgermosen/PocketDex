@@ -2,7 +2,7 @@
 import type { Vec2 } from '@game/core';
 import { hash32 } from '@game/core';
 import type { Line } from '../geometry.ts';
-import { distanceBetween } from '../geometry.ts';
+import { distanceBetween, lineLength } from '../geometry.ts';
 import type { Street } from './plan.ts';
 
 const WORDS =
@@ -20,6 +20,8 @@ function sign(c: 'major' | 'street', number: number): string {
 export const signOfLine = (c: Street['c'], ...where: Array<string | number>): string | null =>
   c === 'path' ? null : sign(c, hash32('sign', ...where));
 
+/** A few houses around a corner have no sign of their own. */
+const SHORTEST_M = 150;
 /** Two pieces that meet like this are one street. */
 const GAP_M = 2;
 const TURN = Math.cos((30 * Math.PI) / 180);
@@ -34,6 +36,7 @@ export function signsOf(streets: readonly Street[], seed: number): Array<{ name:
       for (let next = goesOn(line, open); next; next = goesOn(line, open)) line.push(...next.slice(1));
       line = line.reverse();
     }
+    if (lineLength(line) < SHORTEST_M) continue;
     // a step that has nothing in common with the number of signs meets every one of them before the first comes again
     signs.push({ name: sign('street', (seed + 53 * signs.length) % (WORDS.length * KINDS.street.length)), line });
   }

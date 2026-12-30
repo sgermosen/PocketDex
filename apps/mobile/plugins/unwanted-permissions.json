@@ -7,6 +7,7 @@
   "android.permission.READ_MEDIA_VIDEO": "we never read videos",
   "android.permission.READ_MEDIA_AUDIO": "we never read music",
   "android.permission.READ_MEDIA_VISUAL_USER_SELECTED": "we never read photos",
+  "android.permission.DETECT_SCREEN_CAPTURE": "nobody is told when a family takes a screenshot. The code of the globe refuses one, and that needs no permission",
   "android.permission.ACCESS_MEDIA_LOCATION": "tells where a photo was taken",
   "android.permission.ACCESS_BACKGROUND_LOCATION": "nothing happens while the app is closed",
   "android.permission.FOREGROUND_SERVICE": "nothing happens while the app is closed",

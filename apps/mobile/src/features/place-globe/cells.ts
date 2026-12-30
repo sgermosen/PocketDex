@@ -2,10 +2,11 @@
  * One square of the map, sorted into cells of a kilometre, so that a picture is made only of what it shows: a square of a large town has
  * 50,000 houses, and a neighbourhood a few hundred. Pure.
  */
-import type { AtlasPack, LatLng, RoadClass, Vec2 } from '@game/core';
+import type { AtlasPack, LatLng, RoadClass, StreetName, Vec2 } from '@game/core';
 import { project } from '@game/core';
 import type { Mark } from './marks.ts';
 import { marksOf } from './marks.ts';
+import { namesOf } from './names.ts';
 
 const CELL_M = 1_000;
 
@@ -35,6 +36,8 @@ export interface CutSquare {
   roads: Record<RoadClass, Bunch[]>;
   /** Places that everybody knows, in metres from the origin. */
   marks: Mark[];
+  /** The words of the streets, in metres as well. */
+  names: StreetName[];
 }
 
 const nowhere = (): Box => ({
@@ -97,7 +100,7 @@ function cutInto(cells: Cells, p: readonly number[]): void {
   if (part.length > 2) cells.add((cellX + 0.5) * CELL_M, (cellY + 0.5) * CELL_M, part);
 }
 
-export function cut({ id, origin, roads, parks, water, buildings, spots }: AtlasPack): CutSquare {
+export function cut({ id, origin, roads, parks, water, buildings, spots, names }: AtlasPack): CutSquare {
   const houses = new Cells();
   for (const { p } of buildings) if (p.length >= 6) houses.add(p[0]!, p[1]!, p);
   const ways = { major: new Cells(), street: new Cells(), path: new Cells() };
@@ -111,6 +114,7 @@ export function cut({ id, origin, roads, parks, water, buildings, spots }: Atlas
     houses: houses.all(),
     roads: { major: ways.major.all(), street: ways.street.all(), path: ways.path.all() },
     marks: marksOf(spots),
+    names: namesOf(names),
   };
 }
 

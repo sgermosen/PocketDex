@@ -68,8 +68,11 @@ export const thingsOn = (game: Game): Promise<Thing[]> =>
           name: [kind, where, words.slice(0, 40)].filter(Boolean).join(' · '),
           at: [Math.round(x), Math.round(y), Math.round(width), Math.round(height)],
         });
+      // the hand and its ring move and fade for ever. Where they point has to be right, and the sentence below them
+      const glove = own === 'glove';
+      if (glove) things.push({ name: 'glove', at: [Math.round(x), Math.round(y), 0, 0] });
       // what is drawn inside of a picture belongs to the picture
-      if (one.localName !== 'svg') for (const child of one.children) go(child, where);
+      if (one.localName !== 'svg') for (const child of [...one.children].slice(glove ? 2 : 0)) go(child, where);
     };
     go(document.body, '');
     return things;

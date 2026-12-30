@@ -34,7 +34,7 @@ case "$*" in
   "shell pm list packages -3") echo package:com.example.mirabrilla ;;
   "shell getprop sys.boot_completed") [ -f on ] && echo 1 ;;
   "shell echo here") [ -f on ] && echo here ;;
-  "shell am start"*) echo "$*" >> asked ;;
+  "shell am start"* | "shell input"*) echo "$*" >> asked ;;
   install*) echo install >> asked ;;
 esac
 `;
@@ -85,6 +85,7 @@ function parade(...lives: string[]) {
       PATH: `${join(phone, 'bin')}:${process.env.PATH}`,
       ANDROID_HOME: join(phone, 'sdk'),
       PARADE_SHOTS: join(phone, 'shots'),
+      PARADE_LIST_MS: '1',
       PHONE: phone,
     },
   });
@@ -145,4 +146,16 @@ describe('an emulator that ends in the middle of the parade', () => {
     ]);
     expect(status).toBe(1);
   });
+});
+
+it('the list of open apps is photographed from outside, and then the app is called back', () => {
+  const { status, asked, pictures } = parade(
+    says('begins code-list code-after', 'photo code-list 3 s', 'photo code-after 4 s', 'ends'),
+  );
+  expect(status).toBe(0);
+  expect(pictures.sort()).toEqual(['code-after.png', 'code-list.png']);
+  expect(asked.slice(-2)).toEqual([
+    'shell input keyevent KEYCODE_APP_SWITCH',
+    'shell am start -n com.example.mirabrilla/.MainActivity',
+  ]);
 });
