@@ -130,4 +130,4 @@ touch; all twelve pictures are seen at once on a phone of 360 x 640; the own car
 - Four parts moved into the interface kit because trades need them as well: `<MarkedFace>` (a face with a small sign), `useSaid` (a question that is read aloud), `<Trouble>` (a list that did not come, with *Try again*), `<Note>` (why something was not possible).
 
 **Seen from outside** (2026-12-29-a, T-099, 07:53 UTC), one word in `ui/surfaces/Trouble.tsx`: on a real phone the button *Try again* never moves below the words, and they get what is left beside it, a few letters per line. A row never wraps there when exactly one thing in it may both grow and shrink
-([ADD_A_SCREEN, 15](../docs/guides/ADD_A_SCREEN.md#15-the-flow-in-the-browser)). `style={styles.again}` on the button with `again: { flexShrink: 1 }` repairs it, and the browser shows what it shows today.
+([ADD_A_SCREEN, 15](../docs/guides/ADD_A_SCREEN.md#15-the-flow-in-the-browser)). `style={styles.again}` on the button with `again: { flexShrink: 1 }` repairs it, and the browser shows what it shows today. Then delete its line in `WAITS` of `apps/mobile/test/ui/rows-that-wrap.test.ts`.

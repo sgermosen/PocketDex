@@ -98,4 +98,4 @@ On GitHub so far: `cosmetics` whole (8 of 8), and green again are `garden:159, 2
 | `garden:225`, once more | The test: two questions to the page before the finger that must not count, and on a busy machine the 0.7 s were over | All fingers come in one breath |
 
 **Seen from outside** (2026-12-29-a, T-099, 07:53 UTC), one word in `features/garden/GardenScreen.tsx`, which you hold: on a real phone the row `who` never wraps, so the name of a friend is cut to what level and hearts leave of the line, also with usual letters. A row never wraps there when exactly one thing in it may both grow and shrink
-([ADD_A_SCREEN, 15](../docs/guides/ADD_A_SCREEN.md#15-the-flow-in-the-browser)). `style={styles.level}` on the words with the level and `level: { flexShrink: 1 }` repairs it, and the browser shows what it shows today.
+([ADD_A_SCREEN, 15](../docs/guides/ADD_A_SCREEN.md#15-the-flow-in-the-browser)). `style={styles.level}` on the words with the level and `level: { flexShrink: 1 }` repairs it, and the browser shows what it shows today. Then delete its line in `WAITS` of `apps/mobile/test/ui/rows-that-wrap.test.ts`.

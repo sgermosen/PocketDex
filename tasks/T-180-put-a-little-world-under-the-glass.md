@@ -58,13 +58,19 @@ roofs, faint boxes in the glass by day, a thin whirl, a tiny globe on the smalle
 **Missing:** pictures of these four repairs, a run of `stage`, `cosmetics` and `story`, the numbers "after".
 **The very next step:** play `e2e/zz-little-world-look.spec.ts` again (scratch, is deleted at the end), one globe per test and never more than about 12 minutes in one run, because a run that is cut off after 35 brings no picture back.
 
-What the globe from outside costs (browser without a graphics card on a machine of GitHub, 390 x 844, 12 seconds each):
+What the globe from outside costs, before and after (browser without a graphics card, 390 x 844, measured twice, 07:55 UTC). The time is that of the processor for painting one picture, so it does not matter what else the machine does; pictures per second
+said something else on every machine of GitHub (before 4.42 on `low` and 2.96 on `normal`, after 3.18 and 1.41 on a slower one):
 
-| | pictures per second | triangles | draw calls |
+| | painting one picture | triangles | draw calls |
 |---|---|---|---|
-| before, low | 4.42 | 175,624 | 39 |
-| before, normal | 2.96 | 186,717 | 64 |
-| before, high | 2.94 | 186,717 | 64 |
+| before, `low` | 88 ms | 186,717 | 57 |
+| after, `low` | 110 ms | 107,017 | 42 |
+| before, `normal` | 190 ms | 186,717 | 57 |
+| after, `normal` | 273 ms | 204,201 | 68 |
+
+Read call by call: on `normal` about two fifths of what is new is painting the shadow of the little world, which did not exist before; the rest is looking it up in every point, and land and mat of fine clay. On `low` there is no shadow, two
+fifths of the triangles are gone, and only land and mat are new. The first screen of every day is also the place where a phone finds out what it can do (`useMeter`): whoever cannot afford the shadow is on `low` after 190 pictures. None of this measures a graphics card, and nobody has held it on a real
+phone yet.
 
 Decisions, each with its reason:
 - *One plan for all globes, every other one mirrored*, instead of eight arrangements: the way from the door through the gate is always found at once, and a new globe gets its little world without a line of code
@@ -98,7 +104,6 @@ Decisions, each with its reason:
 - *Whoever flies through the glass makes a breath of wind* (`passed`): the wind chime, and the flakes whirl once around the camera. So the way in belongs to the same toy that one has just touched
 - *The smoke drifts towards the middle*, away from the glass: a test had found that it nearly touched it. For the same reason flakes start closer to the ground and fall more slowly
 - *The picture is composed for globe and foot together* (`overviewShot`): the foot is wider than the glass and reaches further down, so the middle lies a little lower than the ground of the little world
-
 - *Windows are painted last* (`opacity={0.98}` around them in `Miniature.tsx`): the engine collects everything bright in a picture of its own for the soft glow, and a roof that is painted later does not cover it there. So the windows of the back
   shone through the roof as four fuzzy balls. What is not quite solid comes after everything solid, and then a window that nobody sees leaves nothing behind
 - *The lamps of the room cover and do not shine* (`blend="cover"`): the engine writes for every point how much of the film curve it gets. A picture that shines raises this in its clear corners, too, and the glass in front of it mixes it: by day three
@@ -107,6 +112,10 @@ Decisions, each with its reason:
 - *Where little room is left, the foot stands behind the panel* (`overviewShot`): on the smallest phone two rows of buttons and five lines of Wick leave 184 by 133 points, and with its foot the glass was only 115 wide. Everybody wants to see the
   world, and nobody the wood. On every other phone nothing changes
 - *The camera arrives at once when somebody turns the phone*: everything on the screen has another place then, and a slow swing would look like a mistake
+- *Hearts of the friend are 2.4 times as large as in other scenes* (`AtHome.tsx`): it is so small in the globe that nobody recognised them
+- *The inner ring of flakes rises higher than the friend's hill* (`whirlOf`): a shaken globe has to be full to the top, and before that the upper half stayed empty
+- *The land throws no shadow* (`shadow={false}` in `Miniature.tsx`): the shadow of its hills is painted on it, and it is the largest model in the globe (9,278 triangles for a second time in every picture)
+- *Light that shines through roofs in the streets* is the same fault as the one of the little windows. The cure is tried and stands in T-266, not in `MapLayer.tsx`, because T-098 holds that file
 
 ## Seen from outside (04:40 UTC, by somebody who builds nothing here)
 The eight little worlds are lovely, and one recognises each of them at once. Two things to look at before this is finished:
@@ -114,5 +123,5 @@ The eight little worlds are lovely, and one recognises each of them at once. Two
   the house, as in cozy and dreamlight, it is beautiful: let the mirrored plan mirror the reflection too, or put it where only trees are
 - In the pictures `flight-03` to `flight-25` nothing moves any more: on a slow machine the way into the walk is over before the second picture. If you want to judge it, let time stand still (`holdTime`, `pass` in `e2e/support/games.ts`)
 
-**Done** (06:58 UTC): the camera always looks at the table from the same side, so the window lies on the shoulder of the glass in all eight globes, beside the roof and never on the door; in the evening it is half as bright. The way in and the way
+**Done** (06:58 UTC): the camera always looks at the table from the same side, so the window lies on the shoulder of the glass in all eight globes, above or beside the roof and never on the door; in the evening it is half as bright. The way in and the way
 back were looked at with held time, 0.3 seconds from picture to picture.

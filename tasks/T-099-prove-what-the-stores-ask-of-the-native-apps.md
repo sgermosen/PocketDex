@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 04:11
 by: 2026-12-29-a
 needs: [T-096]
-files: [tools/native-privacy.mjs, tools/native-privacy/* (new), tools/test/native-privacy.test.ts, tools/test/native-privacy-ios.test.ts (new), tools/test/native-privacy-builds.test.ts (new), tools/question-in-picture.mjs (new), tools/test/question-in-picture.test.ts (new), apps/mobile/privacy-rules.json, apps/mobile/src/Root.tsx, .github/workflows/native.yml, .github/workflows/release.yml, .github/scripts/android-smoke.sh, .github/scripts/ios-smoke.sh, apps/mobile/README.md (new), docs/legal/RELEASE_CHECKLIST.md, docs/DEPLOYMENT.md, tasks/T-005-test-augmented-reality-on-real-phones.md]
+files: [tools/native-privacy.mjs, tools/native-privacy/* (new), tools/test/native-privacy.test.ts, tools/test/native-privacy-ios.test.ts (new), tools/test/native-privacy-builds.test.ts (new), tools/question-in-picture.mjs (new), tools/test/question-in-picture.test.ts (new), apps/mobile/privacy-rules.json, apps/mobile/src/Root.tsx, apps/mobile/src/ui/controls/Toy.tsx, apps/mobile/test/ui/rows-that-wrap.test.ts (new), e2e/phone-layout.spec.ts (new), e2e/support/phone-layout.ts (new), e2e/support/phone-layout/* (new), package.json, package-lock.json, .github/workflows/native.yml, .github/workflows/release.yml, .github/scripts/android-smoke.sh, .github/scripts/ios-smoke.sh, apps/mobile/README.md (new), docs/legal/RELEASE_CHECKLIST.md, docs/DEPLOYMENT.md, tasks/T-005-test-augmented-reality-on-real-phones.md]
 verify: npx vitest run --project tools native-privacy question-in-picture
 parts: []
 ---
@@ -96,6 +96,26 @@ library is off; no cloud backup, no open connections, not debuggable; the app st
 if not, `SKY_RADIUS` in `src/stage/look/Weather.tsx`, the walls of the attic and the ground of the globe need smaller pieces. *Done, 06:38 UTC: lines V1 and S2 of the sheet and of the table below it.*
 
 ## Where it stands
+**30 December, 08:02 UTC. Built, all ten steps.** `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 41 tests, both workflows, both smoke scripts, the page for real phones and the documents.
+**Under way:** the fourth native run, **52707348363** (commit 51c5d6a), the first one with everything in it, for both systems. It makes the models anew first.
+**Next step:** read it: green in all four jobs, a grown-up is asked twice on each phone, and the card of the question is whole on the iPhone, too. Its number goes into the journal (`2026-12-29-a.md`, *Decided, and why*), box 2 gets its tick, then `npm run check`.
+**Nobody has seen yet:** both steps in `release.yml` at work (the third rehearsal of T-173 runs them), and every line of the sheet in `apps/mobile/README.md`, which needs a hand with a phone.
+
+**What the native runs have shown**
+| Run | Result |
+|---|---|
+| 52682720824, 05:26 UTC | Green. Both real apps are read without a false alarm: Android 26 to 36, OpenGL ES 3.0, everything else optional, all 46 libraries on pages of 16 KB or more; iPhone from 16.4, SDK 26.5, nine kinds of data and the three known ones of the AR library, seven questions in both languages; three merged manifests without the position. **Its step 4 had proven nothing:** the system took the link, and in the picture nobody had been asked |
+| 52688954238, 06:29 UTC | **Green in all four jobs with every step.** Now the scripts wait for the question and are red without it: asked after 24 and 56 seconds on Android, 88 and 15 on the iPhone (first the open game, then the invitation that starts it). Its pictures showed a card as tall as the phone, without title and reason: the fault below |
+| 52695952648, 07:05 UTC | Android green (22 and 23 seconds, the card is whole). **No answer for the iPhone:** GitHub had no Mac ("not acquired by Runner"), so it counts as red |
+
+**A phone does not lay out like the browser in which we build** ([ADD_A_SCREEN, 15](../docs/guides/ADD_A_SCREEN.md#15-the-flow-in-the-browser)). Two habits of React Native, both found here and both held by a test now:
+1. *A box without a height of its own takes all the room as soon as something in it may grow.* The face of every toy does. So a `Button` that hugs its word took the whole page in *settings, stage, species, quests, match, placeGlobe, coop* and *glowUp*, in every question and in *Where the globe stands*, on the very first day. Since 07:12 UTC the box of a toy keeps to the rules of the
+   browser (`Layout` in `ui/controls/Toy.tsx`). Seen in the real Android app at 07:37 UTC (`phone-my9ssftm`): six pages, line for line as in the browser. Between 06:24 and 07:12 the whole app kept to those rules, and that broke *handshake* and *approvals*
+2. *A row that should wrap never does* when exactly one thing in it may both grow and shrink. Four of 47 rows: the bottom of an offer is repaired, `Row` (with large letters no switch moves below its words) stands in T-104, `Trouble` in T-062, the name of a friend in the garden in T-268
+
+`e2e/phone-layout.spec.ts` (`npm run e2e -- phone-layout`, five tests, three to four minutes) lays every screen out a second time with Yoga, the engine of the phones, on a small phone with large letters, and *Where the globe stands* once without the rule of the toys, where it has to find the empty page. It takes the styles that the app has written out of React and lets the
+browser measure the letters (`e2e/support/phone-layout.ts`, `phone-layout/*.mjs`). It needs `yoga-layout` 3.2.1 (MIT, by the makers of React Native, no dependencies, only for tests): `npm ci` once. `apps/mobile/test/ui/rows-that-wrap.test.ts` reads every row. What waits for its holder stands in a list `WAITS` in both. Every picture of all browser tests: T-271.
+
 **Seen from outside (2026-12-30-a, 07:16 UTC): your two places are in `release.yml`** (step 6), word for word as you wrote them. The third rehearsal proves them, its number will stand here. `tools/test/native-privacy-builds.test.ts` is still with you: bring it whenever you like.
 
 **Seen from outside (2026-12-30-a, 06:41 UTC), please take it along before your next native build: one permission is missing, and without it many phones count no steps.** From Android 12 on, an app without `android.permission.HIGH_SAMPLING_RATE_SENSORS` gets the accelerometer every 200 ms at the most, whatever it asks for
@@ -105,37 +125,6 @@ if not, `SKY_RADIUS` in `src/stage/look/Weather.tsx`, the walls of the attic and
 `SensorSubscription.kt`: it slows down the compass, too (5 times a second instead of 20). Nothing is blocked by it since your counter lives with 200 ms. After the yes these are the lines, all together, never only one of them: under `android` in `app.config.ts`
 `permissions: ['android.permission.HIGH_SAMPLING_RATE_SENSORS'],`; in `privacy-rules.json` `"android.permission.HIGH_SAMPLING_RATE_SENSORS": "every step on phones without a step counter, and a map that turns smoothly"`; and a row in COMPLIANCE 5.3: why, *Nobody* is asked, without it up to a quarter fewer steps
 there. No form of a store asks for it.
-
-**30 December, 07:41 UTC.** Steps 1 to 3 and 5 to 10 are done: `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 38 tests, the page for real phones and the documents.
-**Run 52682720824 is green in all jobs with all new steps** (05:26 UTC). The check has read both real apps: Android 26 to 36, OpenGL ES 3.0, everything else optional, all 46 libraries on pages of 16 KB or more; iPhone from 16.4, SDK 26.5, nine
-kinds of data and the three known ones of the AR library, seven questions in both languages. Without the position: three merged manifests, none asks for it.
-**But its step 4 had proven nothing, although it was green.** The system handed the link over on both phones (`Status: ok`, `openurl` without a fault), and the pictures `4-invitation` showed the welcome **without** the question for a grown-up. On the iPhone nothing
-at all had moved on the screen for 100 seconds (its simulator needs that long for one 3D picture), so eight seconds of waiting said nothing. The way of the link through Expo, React Native and `useInvitations` is right as far as it can be read, and the browser test
-*an invitation is heard at any time* plays its second half. Now both scripts wait until the question is there, say how long it took, and are red without it: `tools/question-in-picture.mjs` looks for its card in the picture. Tried with pretended phones in five
-cases each (all well, no question, the app dies, an unknown link, the page of the family opens without a question). **The second run, 52688954238, is green in all four jobs** (06:29 UTC) and answers it: only the machines were slow. A grown-up is asked after 24 seconds in the open game and after 56 when the invitation starts it (Android), after 88 and 15 on the iPhone.
-**And its pictures showed a real fault of the app, on phones only (06:20 UTC):** the card of the question goes from the upper to the lower edge of the screen, its title and the reason are squeezed to nothing, on the iPhone the sum lies behind the camera, and *Cancel* is a button of 846
-points that hangs out below. Calculated with the layout engine of React Native itself (C++ in `node_modules/react-native/ReactCommon/yoga`), to the point the same: React Native lays out with old habits of its own ("errata"), one of them stretches a box that hugs its content (`Button`
-without `wide`) to the whole height that is there as soon as something in it may grow (`face` in `ui/controls/Toy.tsx`). So it meets every such button in every question, tray, footer and page that does not scroll. No browser does that, and all screens were only looked at in the browser.
-**A real page of the very first day was hit as well:** *Where the globe stands* (`screen-place-globe`, photographed on Android before the repair) shows one empty card from the upper edge down to its two big buttons. The picture, the words and *Copy from another phone* are gone. In the browser it is perfect.
-**The first repair (06:24 to 07:12 UTC) switched the whole app to the rules of the browser and was not good enough.** That came out by calculating instead of looking: a scratch tool takes the original styles of every element out of the running app (they hang in the fibres of React), lets the browser
-measure the letters and lays the page out with Yoga, the engine of the phones. Where it says "broken", the real picture is broken in the same way. Every screen in its first moment, 9,000 elements:
-
-| How the app lays out | Broken |
-|---|---|
-| By the habits of React Native (until 06:24 UTC) | *settings, stage, species, quests, match, placeGlobe, coop, glowUp*: each time a `Button` that hugs its word takes all the room |
-| By the rules of the browser everywhere | *handshake, approvals*: a row that hugs a picture and a long text no longer gives way, `GrownUpLine` is 34 points too wide |
-| **By the habits, but the box of every toy by the rules** (since 07:12 UTC, `Layout` in `ui/controls/Toy.tsx`) | none of these. *Festival* has the holes of its tickets 8 points too high, as with the habits |
-
-`tools/question-in-picture.mjs` has a word for the fault (`squeezed`), so both smoke scripts are red when it comes back.
-**The third native run, 52695952648 (07:05 UTC), is green on Android and has no answer for the iPhone:** GitHub had no machine for it ("not acquired by Runner", capacity), so it counts as red. On Android a grown-up is asked after 22 and 23 seconds, the question is whole again (title, reason, sum, keys, *Cancel*),
-and `unread` has nothing to complain about in the real app. It still had the first repair in it.
-**The calculation comes into git as a test:** `e2e/support/phone-layout.ts` with `phone-layout/*.mjs` lays the open page out a second time as a phone does and says in one sentence what is different; `e2e/phone-layout.spec.ts` asks it on every screen, and once without the rule of the toys, where it has to find the empty page.
-It needs `yoga-layout` 3.2.1 (MIT, by the makers of React Native, no dependencies, only for tests). Until it is finished it is called `e2e/zz-T-099-phone.spec.ts`.
-**On the real Android phone the new toy is right (`phone-my9ssftm`, 07:37 UTC):** *Where the globe stands*, *Phones*, *To the table!*, *Quests*, *Settings* and a page of the album look line for line as in the browser.
-**Step 6 is done (07:41 UTC).** The other account has put both steps into `release.yml`, word for word, and `tools/test/native-privacy-builds.test.ts` holds them: every workflow that builds an app reads it before it hands it to anybody. The checklist says so to a person ("checked by every build"), so a test has to. Nobody has
-seen them run yet: the third rehearsal of T-173 does, its number will stand above.
-**Under way (07:41 UTC):** every screen with the tool on a small phone with large letters.
-**Next step:** read it; package, lock file and test into git; then one more native run with the new toy, for both systems (`[native]` in the progress note, when no other native build is under way).
 
 Decisions, with their reason:
 - The tool is split like `tools/simulate.ts`: the command stays where it is, its parts lie in `tools/native-privacy/`. One file would have 450 lines.
