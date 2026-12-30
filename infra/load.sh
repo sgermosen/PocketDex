@@ -99,6 +99,11 @@ sed -i.old "s|^SERVER_IMAGE=.*|SERVER_IMAGE=${SERVER_IMAGE:-mirabrilla-server}|"
 awk '{ print } /^\tpersist_config off$/ { print "\tservers {\n\t\ttrusted_proxies static private_ranges\n\t}" }' "$source/caddy/Caddyfile" >caddy/Caddyfile
 grep -q trusted_proxies caddy/Caddyfile
 
+# the four squares of twenty towns, which the servers read from a folder like the maps of a country
+mkdir maps
+(cd "$source/.." && node --import tsx tools/load/maps.ts "$work/infra/maps")
+chmod -R a+rX maps
+
 step 'Start'
 compose up --detach --no-build --wait db
 # counts how long every statement takes, and costs about one per cent

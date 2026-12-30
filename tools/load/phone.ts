@@ -67,6 +67,8 @@ export class Phone {
   private readonly net: NetService;
   private plan: Plan | null = null;
   private ids = 0;
+  /** Something is just being tapped: it counts for the moment in the plan, even if this program is a little late. */
+  private tapAt: number | null = null;
 
   constructor(deps: PhoneDeps) {
     this.deps = { now: Date.now, timers: realTimers, ...deps };
@@ -76,7 +78,7 @@ export class Phone {
     this.game = createGame({
       local: () => forgetful,
       net: () => this.net,
-      now,
+      now: () => this.tapAt ?? now(),
       tz: () => tz,
       id: () => `load-${run}-${++this.ids}`,
       session: () => ({ playerId, role }),
@@ -124,11 +126,13 @@ export class Phone {
     for (const step of plan.steps) {
       const wait = step.at - now();
       if (wait > 0) await sleep(wait, timers);
+      this.tapAt = step.at;
       if (step.do === 'beat') this.game.beat(true);
       else {
         const answer = this.game.store.getState().run(step.cmd);
         if (!answer.ok) book.impossible(step.cmd.type, answer.error);
       }
+      this.tapAt = null;
     }
   }
 

@@ -109,6 +109,27 @@ describe('news for everybody', () => {
   });
 });
 
+describe('a process that has just started', () => {
+  it('lets the phones ask one after the other what has happened, when all of them come at once', async () => {
+    world = await startLineWorld();
+    const phone = await world.parent();
+    // for the server it is always the same moment, because its clock stands still
+    for (let i = 0; i < 100; i++) await (await call(world, phone)).next('notify');
+    const late = await call(world, phone);
+    await late.next('party.closed');
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(late.heard.map((m) => m.t)).toEqual(['ready', 'party.closed']);
+    await pass(world, SECOND);
+    await late.next('notify', (n) => n.topic === 'state');
+    await late.hangUp();
+    // and whoever comes in a quiet moment hears it at once
+    await pass(world, 10 * SECOND);
+    const next = await call(world, phone);
+    await next.next('notify');
+    await next.hangUp();
+  });
+});
+
 describe('the clock', () => {
   it('is looked at by the server itself, about once a second', async () => {
     world = await startLineWorld();
