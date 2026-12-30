@@ -353,7 +353,9 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
     const after = next.find(({ id }) => id === before.id)!;
     if (cornerOf(after, tall) !== cornerOf(before, tall)) AccessibilityInfo.announceForAccessibility(whereIs(after));
   };
-  const arrows = chosen !== null && (bigButtons || reader);
+  /** The room is chosen, and the camera waits for a finger. */
+  const opens = place === 'room' && !room.open;
+  const arrows = !opens && chosen !== null && (bigButtons || reader);
   return (
     <OnStage
       scene={scene}
@@ -425,18 +427,20 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
       }
       footer={
         <View style={[styles.foot, leftHanded && styles.mirrored]}>
-          <View style={styles.beside}>
-            {arrows ? (
-              // the shelf comes back, for the next sticker
-              <IconButton
-                icon="sign-check"
-                label={t('common.button.done')}
-                onPress={() => setChosen(null)}
-                testID="sticker-done"
-              />
-            ) : null}
-          </View>
-          {place === 'room' && !room.open ? (
+          {opens ? null : (
+            <View style={styles.beside}>
+              {arrows ? (
+                // the shelf comes back, for the next sticker
+                <IconButton
+                  icon="sign-check"
+                  label={t('common.button.done')}
+                  onPress={() => setChosen(null)}
+                  testID="sticker-done"
+                />
+              ) : null}
+            </View>
+          )}
+          {opens ? (
             <Button
               label={t('ar.button.open')}
               icon="camera"
@@ -549,5 +553,5 @@ const styles = StyleSheet.create({
   foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.large },
   mirrored: { flexDirection: 'row-reverse' },
   beside: { width: TOUCH, alignItems: 'center' },
-  opener: { flexShrink: 1 },
+  opener: { flex: 1 },
 });

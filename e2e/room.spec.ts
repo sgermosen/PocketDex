@@ -478,12 +478,13 @@ test('a phone that loses sight again and again, on a tablet', async ({ game }) =
 
 // ---------------------------------------------------------------- the doors in the screens
 
+const leaveMeeting = (game: Game) => game.page.getByTestId('encounter-leave-room');
 const onTable = (game: Game) => game.page.getByTestId('on-our-table');
 /** Whatever a screen has asked first, the safety sentences are the last thing. */
 async function allClear(game: Game, seconds = 40): Promise<void> {
   await expect(dialog(game).getByText(SAFETY)).toBeVisible();
   await yes(game).click();
-  await expect(signs(game)).toBeVisible();
+  await expect(signs(game).or(leaveMeeting(game)).first()).toBeVisible();
   await game.page.waitForTimeout(1_200);
   expect(await game.do((g, ms) => g.stage(ms, 1), seconds * 1_000 * PATIENCE)).toBe(true);
 }
@@ -612,12 +613,12 @@ test('a meeting in the own room, from the Mist to the true colours', async ({ ga
   await goOn(game);
   await expect(part(game, 'encounter-go-on')).toBeVisible({ timeout: 30_000 * PATIENCE });
   await game.page.waitForTimeout(1_500);
-  await expect(signs(game), 'it stays open until the end').toBeVisible();
+  await expect(leaveMeeting(game), 'it stays open until the end').toBeVisible();
   await game.picture('encounter-card', { also: ['small'] });
   // this button means the screen, not only the camera
   await part(game, 'encounter-go-on').click();
   await game.at('globe');
-  await expect(signs(game)).toBeHidden();
+  await expect(leaveMeeting(game)).toBeHidden();
   expect((await game.state()).player.album[WHO]).toMatchObject({ purified: 1 });
 });
 
@@ -632,7 +633,7 @@ test('without the camera the meeting goes on, and the way back closes the camera
   await expect(dialog(game).getByText('The camera is switched off')).toBeVisible();
   await game.page.getByTestId('dialog-no').click();
   await expect(dialog(game)).toBeHidden();
-  await expect(signs(game)).toBeHidden();
+  await expect(leaveMeeting(game)).toBeHidden();
   await goOn(game);
   await part(game, `feeling-${mood}`).click();
   await expect(part(game, 'charm-table')).toBeVisible();
@@ -643,7 +644,7 @@ test('without the camera the meeting goes on, and the way back closes the camera
   await allClear(game);
   await expect(part(game, 'charm-table')).toBeVisible();
   await backButton(game);
-  await expect(signs(game)).toBeHidden();
+  await expect(leaveMeeting(game)).toBeHidden();
   await game.at('encounter');
   await expect(dialog(game), 'nobody asks anything').toBeHidden();
   await expect(encounterDoor(game)).toBeVisible();
@@ -662,7 +663,7 @@ test('without the camera the meeting goes on, and the way back closes the camera
   await expect(game.text('Shall it wait here for you?')).toBeVisible();
   await yes(game).click();
   await game.at('globe');
-  await expect(signs(game)).toBeHidden();
+  await expect(leaveMeeting(game)).toBeHidden();
 });
 
 const openCamera = (game: Game) => game.page.getByTestId('photo-open-camera');
