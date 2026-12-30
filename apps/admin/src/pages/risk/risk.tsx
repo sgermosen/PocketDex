@@ -93,17 +93,17 @@ const PAUSED: ReadonlyArray<Column<RiskRow>> = [
   {
     key: 'why',
     title: t.pausedWhy,
-    cell: ({ pause }) => (
-      <span className="two-lines">
-        <span>{pause?.why ? words.pauseReasons[pause.why] : words.pauseUnknown}</span>
-        {pause?.family && (
-          <>
-            <br />
-            <span>{t.pausedFamily}</span>
-          </>
-        )}
-      </span>
-    ),
+    cell: ({ pause }) => {
+      const why = pause?.why ? words.pauseReasons[pause.why] : words.pauseUnknown;
+      if (!pause?.family) return why;
+      return (
+        <span className="two-lines">
+          <span>{why}</span>
+          <br />
+          <span>{t.pausedFamily}</span>
+        </span>
+      );
+    },
   },
 ];
 

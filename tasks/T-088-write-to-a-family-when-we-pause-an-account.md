@@ -80,15 +80,27 @@ At the end, a small job looks for the two signs of a robot that only show over d
 - The pretend server, its tests and the walk (`flows-families.cjs`) press the same buttons. If `apps/server/test/console/pretend.test.ts` (T-087) is there, its calls need `why`, too
 
 ## Done when
-- [ ] `pause.test.ts`: every reason in both languages; two grown-ups, one of them not confirmed; a child; the same pause twice at the same moment → one letter each; the end after `danger` and after a normal pause; `reason` in no letter; after `takenOver` the old password, the old session, an old code and the export are refused, and *Forgot password* works
-- [ ] Export of a paused grown-up: with a second grown-up without the children, alone with them
-- [ ] `jobs.test.ts`: 19 and 20 hours, a day that arrives late, two runs, three and four families on one phone, a cleared player who stays cleared for the same day
-- [ ] The pictures `player-pause`, `player-paused` and the page Risk queue with both lists were looked at (`npm run walk -w @game/admin`), light and dark, on a tablet
+- [x] `pause.test.ts`: every reason in both languages; two grown-ups, one of them not confirmed; a child; the same pause twice at the same moment → one letter each; the end after `danger` and after a normal pause; `reason` in no letter; after `takenOver` the old password, the old session, an old code and the export are refused, and *Forgot password* works
+- [x] Export of a paused grown-up: with a second grown-up without the children, alone with them
+- [x] `jobs.test.ts`: 19 and 20 hours, a day that arrives late, two runs, three and four families on one phone, a cleared player who stays cleared for the same day
+- [x] The pictures `player-pause`, `player-paused` and the page Risk queue with both lists were looked at (`npm run walk -w @game/admin`), light and dark, on a tablet
 - [ ] Somebody whose first language is Spanish, or a second agent, has read the letters aloud
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started.
+All nine steps are built, and the three wishes of the lead: a pause for a whole family, friendships that have ended (90 days), and what others see of somebody who is paused.
+
+**Where it is:** `services/pauses.ts` (one player, a family, letters, locking out), `022_pause.sql`, `letters.ts`, `jobs/risk.ts`, `parts/pause-why.tsx`; tests in `test/console/pause.test.ts` and `jobs.test.ts`. Why: *Decided* in `docs/journal/2026-12-30-a.md`.
+
+**Tried:** the tests of the console, accounts, friends and trades also on a real PostgreSQL. The storm (`console/support-storm`) found a circle of locks there; it is repaired, and five seeds with 60 rounds were calm.
+
+**Missing**
+- Somebody whose first language is Spanish, or a second agent, reads the letters aloud. They differ from the table in step 4 on purpose: simple past (*pusimos*) and the quotes “ ”, as in all other letters
+- The whole `npm run check`: only its parts for the server, the console and the documents were run
+- After a restored backup, pauses and ended friendships that came later than the backup are missing. `infra/backup/forget.sql` does not know them; DEPLOYMENT 8 says to set the pauses again by hand
+- A code for a phone or an invitation that is made in the very moment of a `takenOver` for one player could survive it for its ten minutes: `families.pairCode` and `invite` trust the session that they were called with
+
+**Look at this first:** pause one player and then the family (and the other way round) in the console, and read `pauses.ts` from `lockOut` on.
 
 **Seen from outside** (the lead, 12:24 UTC), three things for this task, because it has these files now:
 - **Leafing through the lists is written down, too** (the notice says *every step is written down*): the finished recipe stands at the end of T-085 (`list.players`, `list.orders`, never what was typed). The list of suspicions gets the same line.
