@@ -225,6 +225,20 @@ export const householdIcons = {
     ...solid(oval(35.4, 27, 9.4, 8.6), T.berry, { depth: 1.4 }),
     ...solid(oval(35.4, 27, 6, 5.4), tone('#d9f1f7', { light: '#ffffff', rim: '#75194a' }), { rim: 1.4, depth: 1.2 }),
   ],
+  /** Of paper, with black foil: nobody shall take them for sunglasses, which do not help. */
+  'eclipse-glasses': [
+    ...solid('M3.4 20.6L8.6 13.6L12.4 15L8.4 23Z', T.honey, { rim: 1.6, depth: 1 }),
+    ...solid('M44.6 20.6L39.4 13.6L35.6 15L39.6 23Z', T.honey, { rim: 1.6, depth: 1 }),
+    ...solid(
+      'M6 18.4H42Q45.4 18.4 45.4 21.8V30.6Q45.4 36.6 39.4 36.6H33.4Q29 36.6 27.6 32.8L26.4 30Q24 26.6 21.6 30L20.4 32.8Q19 36.6 14.6 36.6H8.6Q2.6 36.6 2.6 30.6V21.8Q2.6 18.4 6 18.4Z',
+      T.honey,
+      { depth: 2 },
+    ),
+    ...solid(box(6.6, 22.4, 13.4, 10, 3), T.ink, { rim: 1.4, depth: 1.2 }),
+    ...solid(box(28, 22.4, 13.4, 10, 3), T.ink, { rim: 1.4, depth: 1.2 }),
+    ...fill('M15.6 24.4A3.2 3.2 0 1 0 17.4 28.6A3.4 3.4 0 0 1 15.6 24.4Z', T.lemon.base),
+    ...fill('M37 24.4A3.2 3.2 0 1 0 38.8 28.6A3.4 3.4 0 0 1 37 24.4Z', T.lemon.base),
+  ],
   'hearing-aid': [
     ...solid(
       blob([

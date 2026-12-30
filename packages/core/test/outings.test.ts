@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AGE_BANDS, BALANCE, DAY, HOUR, MINUTE } from '../src/index.ts';
+import { AGE_BANDS, BALANCE, DAY, ECLIPSES, execute, HOUR, MINUTE, sunIsCovered } from '../src/index.ts';
 import { only, Play } from './support/play.ts';
 
 const L = BALANCE.limits;
@@ -121,6 +121,78 @@ describe('every day has an end', () => {
     p.asParent({ type: 'safety.update', patch: { quietFrom: 22 * 60, quietTo: 6 * 60 } });
     expect(p.refused({ type: 'outing.start', together: true })).toBe('accepted');
     expect(p.wait(HOUR).refused({ type: 'outing.start', together: true })).toBe('quietHours');
+  });
+});
+
+describe('the day of an eclipse', () => {
+  const start = { type: 'outing.start', together: true } as const;
+  const adult = { profile: { ageBand: 'adult' } } as const;
+  const AUGUST = '2027-08-02T07:30:00Z';
+
+  it.each(ECLIPSES)('nobody sets out from $from to $to, wherever they are', ({ from, to }) => {
+    const at = (now: number, tz = 0) => new Play({ now, tz, ...adult }).refused(start);
+    expect(at(from - MINUTE)).toBe('accepted');
+    for (const now of [from, (from + to) / 2, to - MINUTE])
+      for (const tz of [-600, 0, 120, 720]) expect(at(now, tz)).toBe('eclipse');
+    expect(at(to + MINUTE)).toBe('accepted');
+  });
+
+  it('knows whole quarters of an hour, one after the other, and never a whole day', () => {
+    let last = 0;
+    for (const { from, to } of ECLIPSES) {
+      expect(from).toBeGreaterThan(last);
+      expect(to - from).toBeGreaterThan(2 * HOUR);
+      expect(to - from).toBeLessThan(7 * HOUR);
+      for (const time of [from, to]) expect(time % (15 * MINUTE)).toBe(0);
+      last = to;
+    }
+    expect(sunIsCovered(Date.parse('2027-08-02T10:07:00Z'))).toBe(true);
+    expect(sunIsCovered(Date.parse('2027-08-03T10:07:00Z'))).toBe(false);
+  });
+
+  it('ends a walk that is running, kindly: nothing is lost, and nobody gets fifteen minutes more', () => {
+    const p = new Play({ now: Date.parse(AUGUST) - 15 * MINUTE, ...adult }).outside();
+    p.walk(200);
+    p.meet('cozy');
+    p.now = Date.parse(AUGUST) - 2 * MINUTE;
+    minutes(p, 1);
+    expect(p.state.outing!.sunset).toBe(false);
+    minutes(p, 1);
+    expect(p.events('sleepy')).toEqual([{ type: 'sleepy', reason: 'eclipse' }]);
+    expect(p.state.outing!.sunset).toBe(true);
+    expect(p.refused({ type: 'outing.extend' })).toBe('eclipse');
+    p.soothe();
+    // the way home counts
+    p.walk(50);
+    const [ended] = only(p.run({ type: 'outing.end' }), 'outing.ended');
+    expect(ended!.outing.meters).toBeCloseTo(250);
+    expect(ended!.grants).toHaveLength(1);
+    expect(p.state.stats.purified).toBe(1);
+    expect(p.refused(start)).toBe('eclipse');
+  });
+
+  it('is said before the quiet hours and before a full day, and only a walk that is running comes first', () => {
+    // half past eight in the evening in New Zealand
+    const night = new Play({ now: Date.parse(AUGUST) + HOUR, tz: 12 * 60 });
+    expect(night.refused(start)).toBe('eclipse');
+    const p = new Play({ now: Date.parse(AUGUST) - 30 * MINUTE }).outside();
+    p.set((s) => void (s.day.activeMs = (L.defaultDailyMinutes - 30) * MINUTE));
+    minutes(p, 24);
+    p.run({ type: 'outing.extend' });
+    minutes(p, 6);
+    expect(p.events('sleepy')).toEqual([{ type: 'sleepy', reason: 'eclipse' }]);
+    expect(p.refused(start)).toBe('busy');
+    p.run({ type: 'outing.end' });
+    expect(p.refused(start)).toBe('eclipse');
+    // it is no evening: when the sun is whole again, the globe wakes up
+    p.wait(6 * HOUR).set((s) => void (s.day.activeMs = 0));
+    expect(p.refused(start)).toBe('accepted');
+  });
+
+  it('is unknown in the sandbox of the tests, and stops nothing but walks', () => {
+    const p = new Play({ now: Date.parse(AUGUST) + HOUR, ...adult });
+    expect(execute(p.state, start, { ...p.ctx, sandbox: true }).ok).toBe(true);
+    expect(p.refused({ type: 'starter.choose', speciesId: 'cozy' })).toBe('accepted');
   });
 });
 

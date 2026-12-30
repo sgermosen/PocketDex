@@ -2,6 +2,7 @@
 
 import { BALANCE } from '../balance.ts';
 import type { Grant } from '../content-types.ts';
+import { sunIsCovered } from '../eclipses.ts';
 import type { Engine } from '../engine.ts';
 import { fail, need } from '../errors.ts';
 import type { Ring } from '../ids.ts';
@@ -39,6 +40,8 @@ export function ringOf(v: unknown): Ring {
 
 export const quietNow = (g: Engine): boolean =>
   !g.ctx.sandbox && inDailyWindow(minuteOfDay(g.ctx), g.s.safety.quietFrom, g.s.safety.quietTo);
+
+export const sunCovered = (g: Engine): boolean => !g.ctx.sandbox && sunIsCovered(g.now);
 
 export const minutesUsedUp = (g: Engine): boolean =>
   !g.ctx.sandbox && g.s.safety.dailyMinutes > 0 && g.s.day.activeMs >= g.s.safety.dailyMinutes * MINUTE;

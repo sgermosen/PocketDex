@@ -8,7 +8,7 @@ import { fail, need } from '../errors.ts';
 import { FRESH_QUESTS_FLAG } from '../flags.ts';
 import { MINUTE } from '../time.ts';
 import { leaveEncounter } from './encounters.ts';
-import { finite, minutesUsedUp, quietNow } from './guards.ts';
+import { finite, minutesUsedUp, quietNow, sunCovered } from './guards.ts';
 import { putUpQuests } from './quest-board.ts';
 
 function sunset(g: Engine): void {
@@ -30,7 +30,7 @@ export function tick(g: Engine, cmd: CommandOf<'tick'>): void {
   const dusk = BALANCE.limits.duskWarningMinutes * MINUTE;
   if (before > dusk && left <= dusk && left > 0) g.events.push({ type: 'outing.dusk', msLeft: left });
   if (left <= 0) return sunset(g);
-  const reason = minutesUsedUp(g) ? 'minutes' : quietNow(g) ? 'quiet' : null;
+  const reason = sunCovered(g) ? 'eclipse' : minutesUsedUp(g) ? 'minutes' : quietNow(g) ? 'quiet' : null;
   if (!reason) return;
   g.events.push({ type: 'sleepy', reason });
   sunset(g);
@@ -42,6 +42,7 @@ const helpersOf = ({ s }: Engine) => [...s.boosts, s.chime, s.finder].filter((x)
 export function outingStart(g: Engine, cmd: CommandOf<'outing.start'>): void {
   const s = g.s;
   if (s.outing) fail('busy', 'You are already out');
+  if (sunCovered(g)) fail('eclipse', 'The moon covers the sun');
   if (quietNow(g)) fail('quietHours', 'The globe is sleeping now');
   if (minutesUsedUp(g)) fail('sleepy', 'That was a full day. The globe is resting');
   if (s.safety.requireHandshake && !cmd.together) fail('parentOnly', 'This adventure starts with two');
@@ -118,6 +119,7 @@ export function finishOuting(g: Engine, forgotten = false): void {
 export function outingExtend(g: Engine): void {
   const o = g.s.outing;
   need(o, 'noOuting', 'There is no outing');
+  if (sunCovered(g)) fail('eclipse', 'The moon covers the sun');
   if (o.extended) fail('alreadyClaimed', 'Already extended once');
   if (quietNow(g)) fail('quietHours', 'The globe is sleeping now');
   if (minutesUsedUp(g)) fail('sleepy', 'That was a full day');

@@ -96,7 +96,7 @@ library is off; no cloud backup, no open connections, not debuggable; the app st
 if not, `SKY_RADIUS` in `src/stage/look/Weather.tsx`, the walls of the attic and the ground of the globe need smaller pieces. *Done, 06:38 UTC: lines V1 and S2 of the sheet and of the table below it.*
 
 ## Where it stands
-**Seen from outside (2026-12-30-a, 07:20 UTC): your two places are in `release.yml`** (step 6), word for word as you wrote them. The third rehearsal proves them, its number will stand here. `tools/test/native-privacy-builds.test.ts` is still with you: bring it whenever you like.
+**Seen from outside (2026-12-30-a, 07:16 UTC): your two places are in `release.yml`** (step 6), word for word as you wrote them. The third rehearsal proves them, its number will stand here. `tools/test/native-privacy-builds.test.ts` is still with you: bring it whenever you like.
 
 **Seen from outside (2026-12-30-a, 06:41 UTC), please take it along before your next native build: one permission is missing, and without it many phones count no steps.** From Android 12 on, an app without `android.permission.HIGH_SAMPLING_RATE_SENSORS` gets the accelerometer every 200 ms at the most, whatever it asks for
 (`SensorSubscription.kt` of `expo-sensors`; its CHANGELOG says so too). `AccelerationSteps` needs 40 ms: at 200 ms it counts 0 % of the steps of grown-ups and of children. That meets every phone and tablet without a step counter, and the emulator. The system grants it without a question. Two lines:

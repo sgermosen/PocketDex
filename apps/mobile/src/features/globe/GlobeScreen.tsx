@@ -22,6 +22,7 @@ import { Side } from './Side.tsx';
 import { TooFast, TroubleLine, TroubleNote, WaysOut } from './Trouble.tsx';
 import { useDuskNote } from './use-dusk-note.ts';
 import { useSensors, useWay } from './use-sensors.ts';
+import { useBatteryNote, useSleepyBattery } from './use-sleepy-battery.ts';
 import { WAY_ICONS } from './WaysSheet.tsx';
 
 /** Wick explains the map until the family has walked this far for the first time. */
@@ -29,8 +30,8 @@ const FIRST_M = 30;
 const MAP_TIP = 'tip:map';
 /** Long enough to read one sentence. */
 const SAID_MS = 5_000;
-/** The word about the evening: long enough to show it to a grown-up. */
-const DUSK_MS = 12_000;
+/** The words about the evening and about the battery: long enough to show them to a grown-up. */
+const NOTE_MS = 12_000;
 
 /** The neighbourhood as a snow globe: the screen that is open while people really walk. It says one thing at a time. */
 export function GlobeScreen() {
@@ -57,8 +58,9 @@ export function GlobeScreen() {
   );
   const { mode, modes, choose } = useWay();
   useSensors(outing !== null, mode);
-  // while they walk nobody touches the phone, and in the dark some phones stop counting steps
-  useAwake(outing !== null);
+  const sleepyBattery = useSleepyBattery();
+  // while they walk nobody touches the phone, and in the dark some phones stop counting steps. What is left for calling matters more
+  useAwake(outing !== null && !sleepyBattery);
 
   const near = useWorld((w) => w.near);
   const wells = useWorld((w) => w.wells);
@@ -86,15 +88,26 @@ export function GlobeScreen() {
   const evening = useDuskNote(outing, mode);
   const expired = useSession((s) => s.problem === 'expired');
   const cutOff = isCutOff(expired, player.seeds, dayKey({ now: services.clock.now(), tz: services.clock.tz() }));
-  const trouble = moment === 'asleep' ? null : troubleOf({ tooFast, sensors, outside, dusk: evening.waits, cutOff });
+  const forCalling = useBatteryNote(sleepyBattery, outing);
+  const trouble =
+    moment === 'asleep'
+      ? null
+      : troubleOf({ tooFast, battery: forCalling.waits, sensors, outside, dusk: evening.waits, cutOff });
   // the time runs only while people see it, not behind another screen or a more important word
   const saysDusk = inFront && moment === 'walking' && trouble === 'dusk';
   const { said: duskSaid } = evening;
   useEffect(() => {
     if (!saysDusk) return;
-    const timer = setTimeout(duskSaid, DUSK_MS);
+    const timer = setTimeout(duskSaid, NOTE_MS);
     return () => clearTimeout(timer);
   }, [saysDusk, duskSaid]);
+  const saysBattery = inFront && moment === 'walking' && trouble === 'battery';
+  const { said: batterySaid } = forCalling;
+  useEffect(() => {
+    if (!saysBattery) return;
+    const timer = setTimeout(batterySaid, NOTE_MS);
+    return () => clearTimeout(timer);
+  }, [saysBattery, batterySaid]);
   /** Nobody can walk like this: the panel offers a way out. */
   const stuck = trouble === 'denied' || trouble === 'noMap' || trouble === 'asking';
   const species = creature ? content.speciesById.get(creature.item.spawn.speciesId) : undefined;
@@ -247,7 +260,13 @@ export function GlobeScreen() {
         under={
           table.open ? null : outing ? (
             <>
-              <OutingRibbon outing={outing} live={mode === 'gps' && sensors === 'ok'} onHome={goHome} />
+              <OutingRibbon
+                outing={outing}
+                live={mode === 'gps' && sensors === 'ok'}
+                // the sentence first, then only its picture
+                sleepyBattery={sleepyBattery && !(forCalling.waits && moment === 'walking')}
+                onHome={goHome}
+              />
               {moment !== 'walking' || stuck || trouble === 'tooFast' ? null : trouble ? (
                 <TroubleNote
                   trouble={trouble}

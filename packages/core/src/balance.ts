@@ -321,6 +321,9 @@ export const BALANCE = {
     duskMinutes: 20,
     /** A walk is not over when the lantern sleeps: people still have to walk home. */
     wayHomeMinutes: 15,
+    /** Below this share, and not charging, the rest of the battery is for calling. It counts as rested again from the second number on. */
+    batterySleepy: 0.15,
+    batteryRested: 0.2,
     quietFrom: 20 * 60,
     quietTo: 7 * 60,
     /** Default family cap once a grown-up turns purchases on, and the hard ceiling for everyone. */
