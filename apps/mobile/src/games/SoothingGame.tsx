@@ -1,12 +1,6 @@
 /** One small game for each feeling. It fills its parent, lies over the 3D picture and leaves the middle third free for the creature. */
 import type { MiniGameId, MiniGameSpec } from '@game/core';
-import { bigBreaths } from './models/big-breaths.ts';
-import { lullaby } from './models/lullaby.ts';
-import { copycat, nightLights } from './models/row.ts';
-import { statue } from './models/statue.ts';
-import { tickleBubbles } from './models/tickle-bubbles.ts';
-import { tippyTap } from './models/tippy-tap.ts';
-import { warmHeart } from './models/warm-heart.ts';
+import { MODELS } from './models/index.ts';
 import { LULLABY } from './numbers.ts';
 import { Play } from './Play.tsx';
 import { BigBreaths } from './toys/BigBreaths.tsx';
@@ -35,27 +29,34 @@ export interface SoothingGameProps {
 /** Every game with its rules and its picture. */
 const GAMES: Record<MiniGameId, (props: SoothingGameProps) => React.ReactElement> = {
   'big-breaths': (props) => (
-    <Play {...props} model={bigBreaths} Toys={BigBreaths} say={() => 'games.big-breaths.say'} />
+    <Play {...props} model={MODELS['big-breaths']} Toys={BigBreaths} say={() => 'games.big-breaths.say'} />
   ),
-  'warm-heart': (props) => <Play {...props} model={warmHeart} Toys={WarmHeart} say={() => 'games.warm-heart.say'} />,
+  'warm-heart': (props) => (
+    <Play {...props} model={MODELS['warm-heart']} Toys={WarmHeart} say={() => 'games.warm-heart.say'} />
+  ),
   statue: (props) => (
-    <Play {...props} model={statue} Toys={Statue} say={(_, big) => (big ? 'games.statue.look' : 'games.statue.say')} />
+    <Play
+      {...props}
+      model={MODELS.statue}
+      Toys={Statue}
+      say={(_, big) => (big ? 'games.statue.look' : 'games.statue.say')}
+    />
   ),
   'night-lights': (props) => (
     <Play
       {...props}
-      model={nightLights}
+      model={MODELS['night-lights']}
       Toys={NightLights}
       say={({ showing }) => (showing === null ? 'games.night-lights.turn' : 'games.night-lights.say')}
     />
   ),
   'tickle-bubbles': (props) => (
-    <Play {...props} model={tickleBubbles} Toys={TickleBubbles} say={() => 'games.tickle-bubbles.say'} />
+    <Play {...props} model={MODELS['tickle-bubbles']} Toys={TickleBubbles} say={() => 'games.tickle-bubbles.say'} />
   ),
   'tippy-tap': (props) => (
     <Play
       {...props}
-      model={tippyTap}
+      model={MODELS['tippy-tap']}
       Toys={TippyTap}
       say={(_, big) => (big ? 'games.tippy-tap.dots' : 'games.tippy-tap.say')}
     />
@@ -63,7 +64,7 @@ const GAMES: Record<MiniGameId, (props: SoothingGameProps) => React.ReactElement
   copycat: (props) => (
     <Play
       {...props}
-      model={copycat}
+      model={MODELS.copycat}
       Toys={Copycat}
       say={({ showing }) => (showing === null ? 'games.copycat.turn' : 'games.copycat.say')}
     />
@@ -71,7 +72,7 @@ const GAMES: Record<MiniGameId, (props: SoothingGameProps) => React.ReactElement
   lullaby: (props) => (
     <Play
       {...props}
-      model={lullaby}
+      model={MODELS.lullaby}
       Toys={Lullaby}
       say={({ time, whispered }) => (time - whispered < LULLABY.whisper ? 'games.slowly' : 'games.lullaby.say')}
     />

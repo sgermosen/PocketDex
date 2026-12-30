@@ -1,7 +1,7 @@
 /** Grumpy: hold while the paper lantern grows, let go while it shrinks. Nobody can breathe too slowly here. */
 import { BREATHS } from '../numbers.ts';
+import { clamp } from '../room.ts';
 import type { Model, Timed } from './model.ts';
-import { between } from './model.ts';
 
 export interface Breaths extends Timed {
   steps: number;
@@ -48,7 +48,7 @@ const overlap = (from: number, to: number, least: number, most: number): number 
   Math.max(0, Math.min(to, most) - Math.max(from, least));
 
 const scoreOf = ({ held, right, length, grace, answers, big }: Breaths): number => {
-  const byHolding = held ? between(right / (length - grace * 2), 0, 1) : 0;
+  const byHolding = held ? clamp(right / (length - grace * 2), 0, 1) : 0;
   return Math.max(byHolding, big ? (answers.in + answers.out) / 2 : 0);
 };
 

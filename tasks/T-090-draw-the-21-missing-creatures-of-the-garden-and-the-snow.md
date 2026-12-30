@@ -138,8 +138,8 @@ Just started.
   into a knot of noodles when it is small): as a tail, as a collar, as a scarf. Stuckite: both lower quarters are red, so that the face lies on one colour; the look goes up (`look` counts downwards). Ladderador:
   the ladder is turned 54 degrees away and the head looks back at us, only so the A and the face are seen at once. Branchive: the ball wears the cap, one pile instead of two things; the trunk is wide for the face.
 - **snowkay, snowrious, stubberg: finished** (lane snow). What stays: twig arms, carrot or cone, stubbornness. Snowkay has exactly three handfuls of snow (face, head, shoulder) and grass where the
-  second arm belongs; the button is a thing, only the eye on the leaf lives. Snowrious keeps its ruler of a mouth even when it is grumpy (`"sad": "flat"`); its carrot points straight ahead (`rot` 79),
-  because pointing down it lay across the mouth at every nod. Stubberg shrinks in its trick, but the puddle and the dandelion stay: that is the joke, so they hang on `ground`; its folded arms are `soft`.
+  second arm belongs; the button is a thing, only the eye on the leaf lives, and the second button sits on the back of its head: it has put itself back together a little wrong. Snowrious keeps its ruler of a
+  mouth even when it is grumpy (`"sad": "flat"`); its carrot points straight ahead (`rot` 79), because pointing down it lay across the mouth at every nod. Stubberg shrinks in its trick, but the puddle and the dandelion stay: that is the joke, so they hang on `ground`; its folded arms are `soft`.
 - **smallegend, yarnstick, tallegend: finished** (lane snow). What stays: stripes of the same height with one feature on each (brows on red, eyes on white, snow moustache on red, mouth on white), teal
   sleeves and the flat hand. A red top, red sleeves or one big white face made an old man with a red cap out of it: keep the top white. The sticker is `idle` at 0, because the wave would lift the hand that
   measures. Tallegend is a straight pole in the recipe; its bend is the pose (`spine` and `pose.head`), so it can sit up when it is happy. The ladle stands upright and the left arm sits low, because the

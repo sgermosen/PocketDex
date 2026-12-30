@@ -99,7 +99,7 @@ grown-ups are built here so that trades (T-081) only add a second kind. The scre
 
 ## Where it stands
 **Works:** all ten steps. On 30 December `friends/ leaving jobs http` were green in memory and on a real PostgreSQL, and so was `ROUNDS=300 ... friends/storm` (3,000 requests at random, ten at the same moment).
-**What the tests hold:** in a copy, 72 guards were taken away one at a time (in `friends.ts`, `friends-table.ts`, `approvals.ts`, `gifts.ts`, the routes and the cleaning). Five did not turn a test red at first, so the tests are sharper now. Without any effect is only `access: 'proof'` for gifts, because the frame demands the proof for all `PROOF_ROUTES` anyway. Not tried this way: the order of the locks, which `friends/storm` watches on a real PostgreSQL.
+**What the tests hold:** in a copy, 73 guards were taken away one at a time (in `friends.ts`, `friends-table.ts`, `approvals.ts`, `gifts.ts`, the routes and the cleaning). Five did not turn a test red at first, so the tests are sharper now. Without any effect is only `access: 'proof'` for gifts, because the frame demands the proof for all `PROOF_ROUTES` anyway. Not tried this way: the order of the locks, which `friends/storm` watches on a real PostgreSQL.
 **Missing:** somebody else who attacks it (box 3), and `npm run check` over everything. **Next step:** the attack. Start with `friends.ts` (`hold`, `say`, `remove`) and `approvals.ts` (`answer`), then turn `friends/storm.test.ts` up.
 
 **Decisions** (each with its reason):

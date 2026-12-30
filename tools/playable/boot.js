@@ -1,6 +1,7 @@
 /**
- * Runs in front of the game (build.ts puts it into game.html). Models, pictures and voices come in a few packs: many hosts take only so many files, and
- * some refuse models. The game asks for them by `files['<name>']`, or fetches them as if they lay beside the page.
+ * Runs in front of the game (build.ts puts it into game.html). Models, pictures and voices come in a few packs: many hosts take only so many files,
+ * and some refuse models. The game asks for them by `files['<name>']`, or fetches them as if they lay beside the page or on our server: only the
+ * last part of the address counts.
  */
 const packs = ['{{packs}}'];
 const KINDS = {
@@ -9,6 +10,7 @@ const KINDS = {
   glb: 'model/gltf-binary',
   mp3: 'audio/mpeg',
   data: 'application/octet-stream',
+  manifest: 'application/json',
 };
 window.files = {};
 

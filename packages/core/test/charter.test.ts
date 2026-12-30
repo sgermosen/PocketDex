@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Command, GameContent, PlayerState } from '../src/index.ts';
-import { AGE_BANDS, addCreature, BALANCE, DAY, execute, lightCap, rideGuests, statsOf } from '../src/index.ts';
+import { AGE_BANDS, addCreature, BALANCE, DAY, execute, HOUR, lightCap, rideGuests, statsOf } from '../src/index.ts';
 import { cheerOff, only, Play } from './support/play.ts';
 import { toy, toyWith } from './support/toy-content.ts';
 
@@ -28,9 +28,12 @@ function fieldsOf(value: unknown, found = new Set<string>()): Set<string> {
   return found;
 }
 
-/** Somebody in the middle of everything, so that hardly a field of the state is empty. */
-function rich(): Play {
-  const p = new Play({ now: '2026-12-24T10:00:00Z' }).has('chime').has('blanket').has('seed-small').outside(true);
+/** Somebody in the middle of everything, so that hardly a field of the state is empty. before = what happens before the walk. */
+function rich(before?: (p: Play) => void): Play {
+  const p = new Play({ now: '2026-12-24T10:00:00Z' }).has('chime').has('blanket').has('seed-small');
+  before?.(p);
+  // with a full lantern nobody would see how much Light the way brings
+  p.set((s) => void (s.light.current = 0)).outside(true);
   p.run({ type: 'item.use', item: 'chime' });
   p.run({ type: 'item.use', item: 'blanket' });
   p.run({ type: 'pot.plant', pot: 1, item: 'seed-small' });
@@ -127,6 +130,30 @@ describe('E1 and E2: no luck where it matters, and money never buys strength', (
     expect(lightCap(p.state, p.now) - lightCap(new Play().state, p.now)).toBe(BALANCE.light.passCapBonus);
   });
 
+  it('a look and the pass change nothing that a walk brings', () => {
+    // what is used up, like a ride, has its own limit below
+    const lasting = toy.offers.filter(
+      ({ price, grants }) =>
+        price.currency === 'real' && grants.every(({ type }) => type === 'cosmetic' || type === 'pass'),
+    );
+    expect(lasting.map(({ id }) => id)).toEqual(['gold', 'pass']);
+    const walked = (offers: typeof lasting): PlayerState => {
+      const p = rich((shopper) => {
+        for (const { id } of offers) shopper.run({ type: 'sys.purchase', offer: id, orderId: id });
+        for (const { id, slot } of toy.cosmetics)
+          if (shopper.state.wardrobe.owned.includes(id)) shopper.run({ type: 'wardrobe.equip', slot, id });
+      });
+      p.soothe();
+      p.run({ type: 'outing.end' });
+      // still room in the lantern, so the Light of both can be compared
+      expect(p.state.light.current).toBeLessThan(lightCap(new Play().state, p.now));
+      return p.state;
+    };
+    const nothing = walked([]);
+    const { seq, passUntil, wardrobe, flags } = nothing;
+    expect({ ...walked(lasting), seq, passUntil, wardrobe, flags }).toEqual(nothing);
+  });
+
   it('two shortcuts a day are the end, whatever is in the bag', () => {
     const p = new Play().has('ride', 50).has('key', 50).outside();
     let used = 0;
@@ -175,6 +202,22 @@ describe('E3 and E7: rest costs nothing, coming back earns nothing', () => {
     for (const p of [daily, once]) p.tick();
     // only the number of the commands tells the two apart
     expect({ ...daily.state, seq: 0 }).toEqual({ ...once.state, seq: 0 });
+  });
+
+  it('two walks on one day bring the same as two walks on two days', () => {
+    const twice = (pause: number) => {
+      const p = new Play();
+      for (let i = 0; i < 2; i++) {
+        p.outside(true);
+        p.walk(600);
+        p.help('play');
+        p.run({ type: 'outing.end' });
+        p.wait(pause);
+      }
+      const { wallet, xp, level, light, bag, seedBox, trail, stats } = p.state;
+      return { wallet, xp, level, light, bag, seedBox, stats, outings: trail.outings };
+    };
+    expect(twice(DAY)).toEqual(twice(HOUR));
   });
 
   it('after a month away every friend, every heart and every goal is as it was', () => {
@@ -238,21 +281,30 @@ describe('E4 and E10: every outing ends, and nothing hurries anybody', () => {
     const p = new Play({ now: '2026-10-14T08:00:00Z' });
     for (const { id } of toy.items) p.has(id, 9);
     p.set((s) => void (s.wallet = { buttons: 9999, thread: 9999 }));
-    p.outside();
-    for (let i = 0; i < 80; i++) {
-      p.wait(60_000);
-      if (p.state.outing!.sunset) break;
-      p.tick(60_000);
-    }
     const attempts: Command[] = [
       ...toy.items.map(({ id }): Command => ({ type: 'item.use', item: id })),
       ...toy.offers.map(({ id }): Command => ({ type: 'shop.buy', offer: id })),
       ...toy.offers.map(({ id }): Command => ({ type: 'sys.purchase', offer: id, orderId: 'o' })),
     ];
-    for (const cmd of attempts) {
-      const r = execute(p.state, cmd, p.ctx);
-      if (r.ok) expect(r.state.outing).toMatchObject({ sunset: true });
+    /** How many of them do something at all. The daylight stays as it is. */
+    const tryAll = (): number =>
+      attempts.filter((cmd) => {
+        const r = execute(p.state, cmd, p.ctx);
+        if (r.ok) expect({ ...r.state, day: r.state.day.activeMs }, JSON.stringify(cmd)).toMatchObject(daylight());
+        return r.ok;
+      }).length;
+    const daylight = () => ({ outing: p.state.outing, safety: p.state.safety, day: p.state.day.activeMs });
+    p.outside();
+    p.wait(60_000).tick(60_000);
+    expect(tryAll()).toBeGreaterThan(15);
+    for (let i = 0; i < 80; i++) {
+      p.wait(60_000);
+      if (p.state.outing!.sunset) break;
+      p.tick(60_000);
     }
+    p.tick();
+    expect(p.state.outing).toMatchObject({ sunset: true });
+    expect(tryAll()).toBeGreaterThan(5);
   });
 });
 
@@ -268,7 +320,8 @@ describe('E9: the family store', () => {
 });
 
 describe('E12: nobody is ranked, and nobody earns anything by bringing others', () => {
-  const FORBIDDEN = /(?<!p)rank|leader|high_?score|podium|referr|recruit|invit/i;
+  const FORBIDDEN =
+    /(?<!p)rank|leader|score|podium|standings|champion|contest|compet|\b(top|best)(?!ic)|referr|recruit|invit/i;
   const all = (file: string, pattern: RegExp): string[] => [...code(file).matchAll(pattern)].map((m) => m[1]!);
 
   it('no request to the server has to do with ranks or invitations, except the one for a second grown-up', () => {
@@ -280,7 +333,9 @@ describe('E12: nobody is ranked, and nobody earns anything by bringing others', 
   it('nothing that is stored or told about a player says how good somebody is', () => {
     const fields = [...fieldsOf(rich().state), ...['state.ts', 'api.ts'].flatMap((f) => all(f, /\b(\w+)\??:/g))];
     expect(fields).toEqual(expect.arrayContaining(['wallet', 'nickname', 'giveUid']));
-    expect(fields.filter((name) => FORBIDDEN.test(name))).toEqual([]);
+    // the best ribbon is forgotten with its encounter, and the console counts creatures and not children
+    const harmless = ['bestScore', 'topSpecies'];
+    expect(fields.filter((name) => FORBIDDEN.test(name) && !harmless.includes(name))).toEqual([]);
   });
 
   it('no goal is reached with friends, presents or invitations', () => {
