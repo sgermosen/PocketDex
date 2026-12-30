@@ -49,12 +49,12 @@ const HOUR = 60 * 60_000;
 const REMEMBERED = 6;
 /** Counts up when the conversion changes, so that old packs are made again. */
 const CACHE_VERSION = 'v1';
+/** Their operators ask commercial and automated users to run their own server. */
+const PUBLIC_SERVERS = /(^|\.)(overpass-api\.de|kumi\.systems|private\.coffee|openstreetmap\.(ru|fr)|osm\.(ch|jp))$/i;
+
 /** Right on the open sea. Everywhere else it is the answer of a map service that has not read this region. */
 export const isEmpty = ({ roads, parks, water, buildings, spots }: AtlasPack): boolean =>
   [roads, parks, water, buildings, spots].every((things) => things.length === 0);
-
-/** Their operators ask commercial and automated users to run their own server. */
-const PUBLIC_SERVERS = /(^|\.)(overpass-api\.de|kumi\.systems|private\.coffee|openstreetmap\.(ru|fr)|osm\.(ch|jp))$/i;
 
 export function createAtlasService(options: AtlasOptions, tools: AtlasTools = {}): AtlasService {
   const { provider, cacheDir, filesDir } = options.atlas;
@@ -93,7 +93,8 @@ export function squareMaker(
   { overpassUrl: url, userAgent, pauseMs, isTrial = false }: MakerOptions,
   tools: OverpassTools = {},
 ): (tile: Tile) => Promise<AtlasPack> {
-  if (!url) throw new PlainError('Maps from Overpass need the address of your own Overpass server (ATLAS_OVERPASS_URL)');
+  if (!url)
+    throw new PlainError('Maps from Overpass need the address of your own Overpass server (ATLAS_OVERPASS_URL)');
   if (URL.canParse(url) && PUBLIC_SERVERS.test(new URL(url).hostname)) {
     const message = 'Public Overpass servers do not allow this use. Run your own one (ATLAS_OVERPASS_URL).';
     if (!isTrial) throw new PlainError(message);
