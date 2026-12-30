@@ -51,7 +51,7 @@ export interface TextFieldProps
 export function TextField({ label, hint, problem, icon, end, ref, ...input }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
   const id = useId();
-  const { by } = useLetters(GROWS);
+  const { asked, ours } = useLetters(GROWS);
   const typing = useTyping();
   const field = useRef<ComponentRef<typeof View>>(null);
   const note = problem ?? hint;
@@ -78,12 +78,13 @@ export function TextField({ label, hint, problem, icon, end, ref, ...input }: Te
           accessibilityLabel={label}
           accessibilityLabelledBy={id}
           {...(note ? { accessibilityHint: note } : {})}
+          allowFontScaling={!ours}
           maxFontSizeMultiplier={GROWS}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           placeholderTextColor={colours.inkFaint}
           selectionColor={colours.navy}
-          style={[styles.input, NO_RING, { fontSize: LETTERS * by }]}
+          style={[styles.input, NO_RING, { fontSize: ours ? LETTERS * asked : LETTERS }]}
         />
         {end}
       </View>

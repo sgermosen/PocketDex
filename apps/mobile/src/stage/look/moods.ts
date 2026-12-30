@@ -119,7 +119,7 @@ export function outdoors(
   const haze = mixHex(theme.fog, low, 0.25);
   // out in the streets far away is cooler and lighter than near by: the hills stand out from the ground
   const wide = options.near === undefined;
-  const cool = mixHex(haze, mixHex(top, '#ffffff', 0.62), 0.52);
+  const cool = mixHex(haze, mixHex(top, '#ffffff', 0.76), 0.52);
   const fog = mixHex(wide ? cool : haze, mixHex(warm, theme.fog, 0.35), evening * (wide ? 0.75 : 1));
   const height = mix(17, 52, smooth(0, 0.8, day));
   const azimuth = mix(-62, 38, smooth(0, 0.8, day));

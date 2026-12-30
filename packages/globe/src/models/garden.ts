@@ -22,9 +22,9 @@ import { spotsIn } from './scatter.ts';
 /** Share of the spots with a tree. The next ones on the roll are for props. */
 export const TREE_SHARE: Record<Site, number> = { green: 0.42, pavement: 0.32, garden: 0.44 };
 /** Trees grow this high beside a way, and higher with every metre they stand away from it: nobody who waits there is hidden behind a crown. */
-const BESIDE_WAY_M = 2.4;
-const HIGHER_PER_M = 0.4;
-const FREE_SIGHT_M = 16;
+const BESIDE_WAY_M = 2.1;
+const HIGHER_PER_M = 0.36;
+const FREE_SIGHT_M = 18;
 /** Up to here a garden spot has a real tree, then a bush. */
 const GARDEN_TREES = 0.2;
 /** Triangles of a tree close to the player, and of the few right beside the player. */

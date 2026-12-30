@@ -48,11 +48,23 @@ export function useStage(scene: StageScene | null, options: StageOptions = {}): 
 const showsTheStreets = (): boolean =>
   roomStore.getState().mode?.mode === 'tabletop' || director.store.getState().scene.kind === 'globe';
 
+/** A friend whose model never arrives must not keep the photo for ever. */
+export const WHOLE_MS = 4_000;
+/** A picture is of everybody, and not of a curtain that is still opening. `ready` is true earlier, because buttons need not wait for that. */
+async function whole(): Promise<void> {
+  const isWhole = (): boolean => director.complete() && director.store.getState().phase === 'open';
+  for (let waited = 0; !isWhole() && waited < WHOLE_MS; waited += 100)
+    await new Promise((goOn) => setTimeout(goOn, 100));
+}
+
 export const stageApi: StageApi = {
   cue: director.cue,
   onTap: director.onTap,
   ready: director.ready,
-  snapshot: async () => (showsTheStreets() ? null : takePicture()),
+  snapshot: async () => {
+    await whole();
+    return showsTheStreets() ? null : takePicture();
+  },
   forgetPicture,
 };
 export const useStageApi = (): StageApi => stageApi;

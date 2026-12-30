@@ -41,9 +41,10 @@ export const Words = memo(function Words({ kind = 'body', color, align, lines, s
     stop: colours.stop,
   };
   const most = rest.maxFontSizeMultiplier ?? grow;
-  const { asked, by } = useLetters(most);
+  const { asked, ours } = useLetters(most);
   const several = lines !== 1;
   const whole = useWhole(rest.children, most, asked, several);
+  const by = ours ? Math.min(asked, whole.most) : 1;
   const least = (rest.minimumFontScale ?? LEAST) / Math.max(1, asked);
   // grown-up places read like a letter, not like a toy
   const drawn = { ...type, ...(grownUp && kind === 'body' ? GROWN_UP : null), ...StyleSheet.flatten(style) };
@@ -66,6 +67,7 @@ export const Words = memo(function Words({ kind = 'body', color, align, lines, s
           ? { numberOfLines: 1, adjustsFontSizeToFit: true }
           : { numberOfLines: Math.ceil(lines * Math.max(1, asked)) })}
       {...rest}
+      allowFontScaling={!ours}
       maxFontSizeMultiplier={whole.most}
       {...(whole.onTextLayout ? { onTextLayout: whole.onTextLayout } : {})}
       {...(lines === 1 ? { minimumFontScale: least } : {})}

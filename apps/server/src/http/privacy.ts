@@ -1,6 +1,7 @@
 /**
  * The privacy guard: refuses every request that carries something like a position, at any depth. The app never
- * sends one; this makes sure that no future version, plugin or mistake does.
+ * sends one; this makes sure that no future version, plugin or mistake does. It sees every text on its way in, so it
+ * also refuses what no database can keep.
  */
 import { refuse } from './errors.ts';
 
@@ -48,6 +49,9 @@ const INSIDE = /latitude|longitude|latlng|latlon|lnglat|lonlat|geohash|geopoint|
 /** "52.5200, 13.4050" or a geo: link inside a text. */
 const PAIR = /-?\d{1,3}\.\d{3,20}\s{0,3}[,;/\s]\s{0,3}-?\d{1,3}\.\d{3,20}|\bgeo:-?\d/i;
 
+/** NUL, or one half of a sign that has two. */
+const BROKEN = /[\0\p{Surrogate}]/u;
+
 const MAX_DEPTH = 40;
 
 /** Names that only look like a place. path: where the name was found, such as "state.creatures". */
@@ -61,6 +65,8 @@ function isPlaceName(key: string): boolean {
   return words.some((w) => WORDS.has(w)) || INSIDE.test(words.join(''));
 }
 
+const brokenText = () => refuse('invalid', 'The request has a text with characters that cannot be kept');
+
 /** [52.52001, 13.40495]: two numbers with street-level precision in the range of a latitude and a longitude. */
 const isPointLike = (list: unknown[]): boolean =>
   list.length === 2 &&
@@ -73,7 +79,10 @@ const isPointLike = (list: unknown[]): boolean =>
  */
 export function findPlace(value: unknown, known: KnownWord = () => false, path = '', depth = 0): string | null {
   if (depth > MAX_DEPTH) throw refuse('invalid', 'The request is nested too deeply');
-  if (typeof value === 'string') return PAIR.test(value) ? path || 'text' : null;
+  if (typeof value === 'string') {
+    if (BROKEN.test(value)) throw brokenText();
+    return PAIR.test(value) ? path || 'text' : null;
+  }
   if (value === null || typeof value !== 'object') return null;
   if (Array.isArray(value)) {
     if (isPointLike(value)) return path || 'list';
@@ -84,6 +93,7 @@ export function findPlace(value: unknown, known: KnownWord = () => false, path =
     return null;
   }
   for (const [key, inner] of Object.entries(value)) {
+    if (BROKEN.test(key)) throw brokenText();
     const here = path ? `${path}.${key}` : key;
     if (isPlaceName(key) && !known(key, path)) return here;
     const found = findPlace(inner, known, here, depth + 1);
