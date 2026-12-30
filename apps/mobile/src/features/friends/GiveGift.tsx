@@ -287,29 +287,33 @@ function Sent({ person, onDone, onAnother }: { person: Person; onDone(): void; o
   const own = useGame((g) => g.player.profile.avatar);
   const name = t.nickname(person.nickname);
   return (
-    <Page
-      title={t('gifts.title')}
-      icon="gift"
-      onBack={nav.back}
-      backSign="close"
-      testID="gift-sent"
-      footer={
-        <>
-          <Button label={t('gifts.lovely')} icon="heart" size="big" wide onPress={onDone} testID="lovely" />
-          {onAnother ? (
-            <Button label={t('gifts.another')} icon="gift" kind="quiet" wide onPress={onAnother} testID="another" />
-          ) : null}
-        </>
-      }
-    >
-      <UnderWay
-        from={own}
-        to={person.avatar}
-        words={t('gifts.onItsWay', { name })}
-        name={name}
-        travels={(size) => <Drawn drawing={parcelArt(own.color).whole} size={size * 1.1} />}
-      />
-    </Page>
+    <>
+      <Page
+        title={t('gifts.title')}
+        icon="gift"
+        onBack={nav.back}
+        backSign="close"
+        testID="gift-sent"
+        footer={
+          <>
+            <Button label={t('gifts.lovely')} icon="heart" size="big" wide onPress={onDone} testID="lovely" />
+            {onAnother ? (
+              <Button label={t('gifts.another')} icon="gift" kind="quiet" wide onPress={onAnother} testID="another" />
+            ) : null}
+          </>
+        }
+      >
+        <UnderWay
+          from={own}
+          to={person.avatar}
+          words={t('gifts.onItsWay', { name })}
+          name={name}
+          travels={(size) => <Drawn drawing={parcelArt(own.color).whole} size={size * 1.1} />}
+        />
+      </Page>
+      {/* whoever touches "Off it goes!" again and again still sees it go */}
+      <FirstMoments />
+    </>
   );
 }
 

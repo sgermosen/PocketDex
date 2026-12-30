@@ -9,15 +9,17 @@ const { minGlobeM, maxGlobeM } = BALANCE.reach;
 
 export interface HowFarProps {
   radiusM: number;
+  /** The globe is just being put down: nobody changes it any more. */
+  busy: boolean;
   onRadius(radiusM: number): void;
 }
-export function HowFar({ radiusM, onRadius }: HowFarProps) {
+export function HowFar({ radiusM, busy, onRadius }: HowFarProps) {
   const t = useText();
   const { low } = useRoomFor();
   const said = (metres: number): string =>
     t('placeGlobe.map.reach', { distance: t.distance(metres), count: minutesToEdge(metres) });
   return (
-    <View style={styles.all}>
+    <View style={[styles.all, busy && styles.untouched]}>
       <Words kind={low ? 'label' : 'strong'} align="center" testID="place-reach">
         {said(radiusM)}
       </Words>
@@ -37,4 +39,4 @@ export function HowFar({ radiusM, onRadius }: HowFarProps) {
   );
 }
 
-const styles = StyleSheet.create({ all: { gap: SPACE.tiny } });
+const styles = StyleSheet.create({ all: { gap: SPACE.tiny }, untouched: { pointerEvents: 'none' } });

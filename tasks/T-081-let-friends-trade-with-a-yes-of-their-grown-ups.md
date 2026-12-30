@@ -104,14 +104,16 @@ The kind `purchase` is gone. The documents of step 10 say it, and so do `COMPLIA
 **The whole check** (07:31 to 07:41 UTC, each part to its end): types, looks, content and tasks green. 5,964 tests green, three red and one file not formatted, none of them about trades: `outing/Handshake.tsx` took two files of the globe, `release.yml` was not formatted (both repaired since then);
 `e2e/stage.spec.ts` takes `garden-guests.ts`, which leads to core (its builder is in the middle of it); `play/import.test.ts`, "has room for everybody", needs 6 seconds alone and more than its 20 when the machine is full. So the last box stays open.
 
-**The second pair of eyes** (somebody who has not built this, 30 December, from 08:00 UTC) found three holes. Each one gets a test in `test/trades/attacks.test.ts`:
+**The second pair of eyes** (somebody who has not built this, 30 December, from 08:00 UTC) found four holes. Each one gets a test in `test/trades/attacks.test.ts`:
 - **The exact time at which the other child nodded** stood in the question to the grown-ups (`createdAt`) and in the export (`askedAt`), while DATA_MAP promises the day and never the time. Decided: a question shows noon of its day, all kinds alike, because
   the phone sorts by it and the list comes in the right order anyway; the export tells the day of a question about a trade, and still the time of one about a friendship, because there only the own child has done something
 - **Asking again and again:** 120 tables an hour with the same Brumigo for the same friend who always says no. Its list was 100 lines of "Not this time", and the table grew without an end. Decided: a new number `tradeAsksPerDay` (20 within 24 hours for the same person,
   whatever became of them), counted in `trades`. 20 and not less, because whoever shows somebody else needs a new table every time, and children love to show. The answer is `notReady`: the phone says "That is not possible with {name} right now", and that is true and blames nobody
 - **Everybody whom the second one has shown on a table** (`to_shown`) was stored, and neither the export nor DATA_MAP said so
+- **An answer in the very last millisecond of its week** ended with `500`: `decide` asked for the time once more, and between two statements it had run out. Nothing was lost, but a grown-up read that our server is broken. Decided: the time counts at the moment
+  in which the table is locked (`lock`), and whoever came in the last moment has come in time
 
-**The very next step:** repair these three, then play the races of `attacks.test.ts` on both databases.
+**The very next step:** all four are repaired in the code. Write `attacks.test.ts` with a test for each of them, then play its races on both databases.
 
 **For whoever attacks it:** `check` (before somebody lies on a table), `pair` (can both still move?) and `finish` in `services/trades.ts`. Ideas: a `uid` that means somebody else, a nod that arrives late, a yes for something that has changed, the limit of a day, two tables of the same two people,
 somebody who is deleted meanwhile, what the other family learns from an error, a time or an order.

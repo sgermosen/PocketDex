@@ -343,7 +343,15 @@ test('the size is said in minutes, and moves with the bead and with two fingers'
   await expect(at(game, 'place-reach')).toHaveText('800 m, about 16 minutes to the edge');
 
   const bead = at(game, 'place-size');
-  const { width, height } = (await bead.boundingBox())!;
+  const { x: left, y: top, width, height } = (await bead.boundingBox())!;
+  // there and back again before the streets of the large globe are painted: they must not be laid down when nobody wants them any more
+  const sharp = await corner(game);
+  await game.page.mouse.click(left + width - 20, top + height / 2);
+  await game.page.mouse.click(left + 19 + (width - 38) / 3, top + height / 2);
+  await expect(at(game, 'place-reach')).toHaveText('800 m, about 16 minutes to the edge');
+  await game.settled(2_000);
+  expect(await difference(game, sharp, await corner(game))).toBeLessThan(5);
+
   await bead.click({ position: { x: width - 20, y: height / 2 } });
   await expect(at(game, 'place-reach')).toHaveText('2 km, about 40 minutes to the edge');
   await streetsAreThere(game);

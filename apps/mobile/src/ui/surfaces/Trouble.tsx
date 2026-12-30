@@ -17,7 +17,13 @@ export function Trouble({ error, again }: { error: unknown; again(): void }) {
       <Words kind="strong" style={styles.words}>
         {problemText(t, error)}
       </Words>
-      <Button label={t('common.button.tryAgain')} icon="sign-again" kind="secondary" onPress={again} />
+      <Button
+        label={t('common.button.tryAgain')}
+        icon="sign-again"
+        kind="secondary"
+        onPress={again}
+        style={styles.again}
+      />
     </Card>
   );
 }
@@ -31,4 +37,6 @@ const styles = StyleSheet.create({
     gap: SPACE.medium,
   },
   words: { flexGrow: 1, flexShrink: 1, flexBasis: 180 },
+  // a phone only looks for a second line when more than one thing in the row may shrink
+  again: { flexShrink: 1 },
 });

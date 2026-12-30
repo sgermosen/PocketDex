@@ -2,6 +2,7 @@
 import type { CreateKidRequest } from '@game/core';
 import { DEFAULT_AVATAR, FAMILY_CHAIRS, nickname, ONBOARDED_FLAG } from '@game/core';
 import type { Locator } from '@playwright/test';
+import { decodeQR } from 'qr/decode.js';
 import type { GameControls } from '../apps/mobile/src/debug/controls.ts';
 import { LEGAL } from '../apps/mobile/src/generated/legal.ts';
 import { front } from './support/everybody.ts';
@@ -40,6 +41,23 @@ async function readAloud(game: Game): Promise<string> {
   return letters!.replace(/[^A-Z0-9]/g, '');
 }
 const link = (code: string): string => `mirabrilla://join?code=${code}`;
+/** What another phone finds in the picture on this screen. Android phones look for it with the same decoder (`read-code.ts`), again and again. */
+async function throughCamera(game: Game): Promise<string> {
+  const picture = game.page.getByRole('img', { name: 'The code as a picture' }).filter({ visible: true });
+  let found = '';
+  await expect(async () => {
+    const photo = (await picture.screenshot()).toString('base64');
+    const points = await game.page.evaluate(async (png) => {
+      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+      const { width, height } = image;
+      const pen = new OffscreenCanvas(width, height).getContext('2d')!;
+      pen.drawImage(image, 0, 0);
+      return { data: pen.getImageData(0, 0, width, height).data, width, height };
+    }, photo);
+    found = decodeQR(points);
+  }).toPass({ timeout: 30_000 });
+  return found;
+}
 /** The phone shows another app for so long, for example the mails, and then the game again. */
 async function lookAway(game: Game, ms = 0): Promise<void> {
   const show = (state: 'hidden' | 'visible'): Promise<void> =>
@@ -224,6 +242,7 @@ test('two phones find each other through a picture', async ({ game: mum, another
   await openPairing(mum);
   await touch(mum, 'pairing-child');
   const code = await readAloud(mum);
+  const picture = await throughCamera(mum);
 
   // a phone that has just been unpacked: the second page of the game has a way in
   const kid = await anotherPhone({ as: 'new' });
@@ -249,9 +268,9 @@ test('two phones find each other through a picture', async ({ game: mum, another
   await kid.do((g) => g.scan('https://example.com/cereals'));
   await isSeen(kid, 'This is a different picture.');
   await kid.picture('read-different', { also: ['small'] });
-  await kid.do((g, text) => g.scan(text), link(code));
+  await kid.do((g, text) => g.scan(text), picture);
 
-  // nobody has joined yet: the last touch belongs to a person
+  // nobody has joined yet: the last touch belongs to a person, who sees the letters of the first phone again
   await isSeen(kid, 'Is this the code on the other phone?');
   expect(await readAloud(kid)).toBe(code);
   expect((await kid.state()).session.status).toBe('guest');
@@ -583,6 +602,7 @@ test('two people with weak eyes find each other: the largest letters and big but
   await expect(at(mum, 'pairing-letters')).toBeVisible();
   await fits(mum, 'the code');
   const code = await readAloud(mum);
+  expect(await throughCamera(mum)).toBe(link(code));
 
   const kid = await anotherPhone({ age: 'kid', ...eyes });
   await help(kid);

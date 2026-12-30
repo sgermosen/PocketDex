@@ -10,11 +10,11 @@ import { useRoom } from '../ui/surfaces/room.ts';
 import type { ScreenHeaderProps } from '../ui/surfaces/ScreenHeader.tsx';
 import { ScreenHeader } from '../ui/surfaces/ScreenHeader.tsx';
 import { SoftEdges, useEdges } from '../ui/surfaces/SoftEdges.tsx';
+import { useSize } from '../ui/surfaces/use-size.ts';
 import { SpokenTitle } from '../ui/text/SpokenTitle.tsx';
 import { useTheme } from '../ui/theme/theme.tsx';
 import { READING_WIDTH, SPACE, TOUCH } from '../ui/theme/tokens.ts';
 import { useStage, useStageMissing } from './hooks.ts';
-import type { Size } from './on-stage.ts';
 import { coveredBeside, drawingOf, frameOf } from './on-stage.ts';
 
 export interface OnStageProps extends Partial<ScreenHeaderProps> {
@@ -156,17 +156,17 @@ function reachOf(place: Box | null, leftHanded: boolean): number {
 /** Small phones have the lowest middle, and they are the ones without a 3D picture. */
 function Instead({ beside, children }: { beside: number; children: React.ReactNode }) {
   const { leftHanded } = useTheme();
-  const [room, setRoom] = useState<Size | null>(null);
-  const [own, setOwn] = useState<Size | null>(null);
-  const { scale, shift } = room && own?.height ? drawingOf({ room, own, beside }) : { scale: 0, shift: 0 };
+  const [room, middle] = useSize();
+  const [own, drawing] = useSize();
+  const { scale, shift } = own.height ? drawingOf({ room, own, beside }) : { scale: 0, shift: 0 };
   return (
-    <View style={styles.instead} pointerEvents="none" onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout)}>
+    <View {...middle} style={styles.instead} pointerEvents="none">
       <View
+        {...drawing}
         style={{
           opacity: scale > 0 ? 1 : 0,
           transform: [{ translateX: leftHanded ? shift : -shift }, { scale: scale || 1 }],
         }}
-        onLayout={({ nativeEvent }) => setOwn(nativeEvent.layout)}
       >
         {children}
       </View>

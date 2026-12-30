@@ -34,7 +34,7 @@ export function useMoving({ ground, radiusM, size, still, streets, onHeld, onRes
   const { calm } = useTheme();
   const { width, height } = size;
   const side = Math.min(width, height);
-  const { shown, busy, paint } = streets;
+  const { shown, busy, last, paint } = streets;
   /** The middle in metres on the flat ground. */
   const x = useSharedValue(0);
   const y = useSharedValue(0);
@@ -48,9 +48,11 @@ export function useMoving({ ground, radiusM, size, still, streets, onHeld, onRes
   const fixed = useRef(still);
   fixed.current = still;
 
+  /** The map rests. A picture for a size or a place that is over already would otherwise be laid down last, and stay. */
   const freshen = (middle: Vec2): void => {
     const window: Frame = { middle, scale: scaleFor(radiusM, side), width, height };
-    if (!shown.value || !isFresh(shown.value, window)) void paint(window);
+    const picture = last();
+    if (!picture || !isFresh(picture, window)) void paint(window);
   };
   /** Back to the place that was meant. */
   const home = (): void => {

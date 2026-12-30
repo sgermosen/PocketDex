@@ -178,6 +178,32 @@ test('a child at the door before breakfast is not sent to bed, and at eight in t
   await game.at('welcome');
 });
 
+test('while the moon covers the sun nobody at the door says "Eyes up", and when it is over the door asks as always', async ({
+  game,
+}) => {
+  await game.open({ as: 'new', at: '2027-08-02T10:00+02:00' });
+  await game.do((g) => {
+    g.stores.game.getState().startGuest({ ageBand: 'kid' });
+    g.run({ type: 'starter.choose', speciesId: 'plumpo' });
+    g.nav.reset('welcome');
+  });
+  await expect(part(game, 'door-garden')).toBeVisible({ timeout: 15_000 });
+  await expect(game.text(/^Today the moon covers the sun/)).toBeVisible();
+  await expect(game.text('Eyes up.')).toHaveCount(0);
+  await expect(part(game, 'door-lets-go')).toHaveCount(0);
+  await game.picture('7-eclipse', { also: ['small', 'tablet'] });
+
+  // the door looks again as soon as somebody comes back to it
+  await game.do((g) => g.nav.push('legal', { text: 'before-the-first-walk' }));
+  await game.at('legal');
+  await game.do((g) => {
+    g.setTime('2027-08-02T14:45+02:00');
+    g.nav.back();
+  });
+  await expect(part(game, 'door-lets-go')).toBeVisible({ timeout: 15_000 });
+  await expect(game.text('Eyes up.')).toBeVisible();
+});
+
 test('a grown-up plays in Spanish, tries the other answers first and stays at home today', async ({ game }) => {
   test.setTimeout(120_000);
   await game.open({ as: 'new' });
@@ -464,7 +490,7 @@ test('the light wakes up for every hand', async ({ game }) => {
   await expect(part(game, 'welcome-next')).toBeVisible();
 });
 
-test('a phone that never tells how large something is shows what to do all the same, and the ribbon can be tied', async ({
+test('a phone that never tells how large something is shows every picture all the same, and the ribbon can be tied', async ({
   game,
 }) => {
   test.setTimeout(120_000);
@@ -472,13 +498,18 @@ test('a phone that never tells how large something is shows what to do all the s
   await game.page.addInitScript(() => {
     ResizeObserver.prototype.observe = () => undefined;
   });
+  // what still waits for its size is there, but nobody sees it
+  const isSeen = (where: Locator) =>
+    expect.poll(() => where.evaluate((node) => node.checkVisibility({ opacityProperty: true }))).toBe(true);
   await game.open({ as: 'new' });
   await expect(game.text('Wake the light')).toBeVisible({ timeout: 8_000 });
-  await game.do((g) => {
-    g.stores.game.getState().startGuest({ ageBand: 'kid' });
-    g.run({ type: 'flag', key: 'ui:welcome', value: 5 });
-    g.nav.reset('welcome');
-  });
+  await isSeen(part(game, 'lantern-drawn'));
+  await wake(game);
+  await part(game, 'age-kid').click();
+  await isSeen(part(game, 'keeper-drawn'));
+  await isSeen(part(game, 'look-picker').getByRole('radio').first());
+  await part(game, 'keeper-done').click();
+  await listen(game);
   await choose(game, 'plumpo');
   await comfort(game, 'plumpo');
   await tie(game, 'plumpo');

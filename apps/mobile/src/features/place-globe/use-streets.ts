@@ -25,6 +25,8 @@ export interface Streets {
   /** For the finger, which lives on another thread: what the picture shows, and whether the next one is on its way already. */
   shown: SharedValue<Frame | null>;
   busy: SharedValue<boolean>;
+  /** What can be seen in the end: the picture that is still being painted, or else the one that is there. */
+  last(): Frame | null;
   /** Paints what can be seen through this window. Whoever asks later wins. */
   paint(window: Frame): Promise<void>;
 }
@@ -34,6 +36,7 @@ export function useStreets(ground: LatLng, squares: Squares): Streets {
   const [laid, setLaid] = useState<Laid | null>(null);
   const image = useRef<SkImage | null>(null);
   const latest = useRef(0);
+  const coming = useRef<Frame | null>(null);
   const shown = useSharedValue<Frame | null>(null);
   const busy = useSharedValue(false);
 
@@ -43,6 +46,7 @@ export function useStreets(ground: LatLng, squares: Squares): Streets {
       const { here } = squares.store.getState();
       const frame = { ...window, width: window.width * ROOM, height: window.height * ROOM };
       busy.value = true;
+      coming.current = frame;
       // without a picture the globe can be placed all the same
       const picture = here.length
         ? await painter.paint(here, { ...frame, ground, density: PixelRatio.get() }).catch(() => null)
@@ -52,6 +56,7 @@ export function useStreets(ground: LatLng, squares: Squares): Streets {
         return;
       }
       busy.value = false;
+      coming.current = null;
       if (!picture) return;
       shown.value = frame;
       retire(image.current);
@@ -70,9 +75,11 @@ export function useStreets(ground: LatLng, squares: Squares): Streets {
       image.current = null;
       shown.value = null;
       busy.value = false;
+      coming.current = null;
       setLaid(null);
     },
     [painter, shown, busy],
   );
-  return { laid, shown, busy, paint };
+  const last = useCallback((): Frame | null => coming.current ?? shown.value, [shown]);
+  return { laid, shown, busy, last, paint };
 }

@@ -199,7 +199,7 @@ describe('the risk queue', () => {
     expect(await rowOf(some)).toBeUndefined();
     expect((await look(some)).risk).toBe(35);
     world.clock.advance(DAY - HOUR);
-    await signInAgain(mia);
+    for (const who of [mia, tom]) await signInAgain(who);
     await collect(some, 'time');
     expect(await rowOf(some)).toBeUndefined();
     // one signal of each kind and day: a loop in a program is not worse than a single mistake

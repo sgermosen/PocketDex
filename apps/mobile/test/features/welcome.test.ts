@@ -165,15 +165,19 @@ describe('the steps of the first meeting', () => {
 
 describe('the question at the door', () => {
   it('invites for a walk whenever the globe is awake, also a grown-up in the middle of the night', () => {
-    expect((['dawn', 'day', 'dusk', 'night'] as const).map((part) => questionAt(false, part))).toEqual(
+    expect((['dawn', 'day', 'dusk', 'night'] as const).map((part) => questionAt(null, part))).toEqual(
       Array.from({ length: 4 }, () => 'walk'),
     );
   });
 
   it('sends a child to bed in the evening, and never before breakfast', () => {
-    expect(questionAt(true, 'dusk')).toBe('late');
-    expect(questionAt(true, 'night')).toBe('late');
-    expect(questionAt(true, 'dawn')).toBe('early');
-    expect(questionAt(true, 'day')).toBe('early');
+    expect(questionAt('quietHours', 'dusk')).toBe('late');
+    expect(questionAt('quietHours', 'night')).toBe('late');
+    expect(questionAt('quietHours', 'dawn')).toBe('early');
+    expect(questionAt('quietHours', 'day')).toBe('early');
+  });
+
+  it('invites nobody while the moon covers the sun', () => {
+    expect(questionAt('eclipse', 'day')).toBe('covered');
   });
 });

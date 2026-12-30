@@ -161,7 +161,7 @@ export function MapPage({ squares, stands, moved, onPlace, onLeave, ...start }: 
           onRadius={setRadiusM}
         />
         {own && largeLetters ? <OwnTag size={1.2}>{own.label}</OwnTag> : null}
-        {put ? null : <HowFar radiusM={radiusM} onRadius={setRadiusM} />}
+        {put ? null : <HowFar radiusM={radiusM} busy={busy} onRadius={setRadiusM} />}
         {own && hasRules && !put && (same || !low) ? (
           <Button
             label={t('placeGlobe.map.rules', { name: name.replaceAll(' ', '\u00a0') })}

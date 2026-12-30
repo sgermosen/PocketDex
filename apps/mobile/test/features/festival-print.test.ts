@@ -136,11 +136,19 @@ describe('the name in wooden letters', () => {
 describe('the lines of a poster', () => {
   it('do not end with a word of one letter, or with the first small word of a sentence', () => {
     expect(tied('Sé quien quieras. Eso sí: vuelve para la sopa.')).toBe(
-      'Sé\u00a0quien quieras. Eso\u00a0sí: vuelve para la sopa.',
+      'Sé quien quieras. Eso\u00a0sí: vuelve para la sopa.',
     );
-    expect(tied('se derrite igual. ¿Y dónde? En invierno, y a nadie le importa')).toBe(
-      'se\u00a0derrite igual. ¿Y\u00a0dónde? En\u00a0invierno, y\u00a0a\u00a0nadie le importa',
+    expect(tied('se derrite igual. ¿Y dónde? Por allá, y a nadie le importa')).toBe(
+      'se derrite igual. ¿Y\u00a0dónde? Por\u00a0allá, y\u00a0a\u00a0nadie le importa',
     );
+  });
+  it('leave long words free, or all letters would have to become smaller for one pair of them', () => {
+    for (const free of [
+      'Los Guardafaroles aprenden más estos días',
+      'A Paraguicienta la conociste aquí',
+      'pan y Paraguicienta',
+    ])
+      expect(tied(free)).toBe(free);
   });
   it('still say the same', () => {
     for (const language of ['en', 'es'] as const)

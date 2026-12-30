@@ -339,8 +339,7 @@ export class Trades {
   private desk(): Desk {
     const lock = async (t: Tx, id: string, by: string): Promise<Table | null> => {
       const seen = await readTradeOf(t, id);
-      const table = seen && (await this.lock(t, seen, [by]));
-      return table && table.trade.status === 'waitingParent' && !this.isOver(table.trade) ? table : null;
+      return seen && this.lock(t, seen, [by]);
     };
     return {
       describe: async (db, { kidId, subject }, language) => {
@@ -370,8 +369,12 @@ export class Trades {
           trade: { give, get },
         };
       },
-      lock: async (t, { subject }, by) => (await lock(t, subject, by)) !== null,
+      lock: async (t, { subject }, by) => {
+        const table = await lock(t, subject, by);
+        return table !== null && table.trade.status === 'waitingParent' && !this.isOver(table.trade);
+      },
       decide: async (t, { subject }, yes, by) => {
+        // held since lock(), so only the time can have changed: whoever came in the last moment has come in time
         const table = (await lock(t, subject, by))!;
         if (!yes) await this.cancelled(t, table.trade);
         else if (await this.allAgree(t, table)) await this.finish(t, table);

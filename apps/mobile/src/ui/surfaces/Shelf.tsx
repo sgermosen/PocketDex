@@ -12,6 +12,7 @@ import { useTheme } from '../theme/theme.tsx';
 import { ROUND, SHADOW, SPACE, TOUCH } from '../theme/tokens.ts';
 import type { PlateRange } from './plate-width.ts';
 import { EDGE, plateWidth } from './plate-width.ts';
+import { useSize } from './use-size.ts';
 
 export interface ShelfProps<T> {
   items: readonly T[];
@@ -44,7 +45,8 @@ export function Shelf<T>({
 }: ShelfProps<T>) {
   const { calm } = useTheme();
   const list = useRef<FlatList<T>>(null);
-  const [room, setRoom] = useState(0);
+  // a sleeping screen has no width, but its shelf stays where it was
+  const [{ width: room }, window] = useSize();
   const [at, setAt] = useState<'fits' | 'start' | 'middle' | 'end'>('fits');
   /** On its way: the second tap of a small finger would land on the neighbour. */
   const [moving, setMoving] = useState(false);
@@ -85,6 +87,7 @@ export function Shelf<T>({
   );
   return (
     <View
+      {...window}
       style={styles.window}
       // a touch ends here and does not fall through to what lies below
       pointerEvents={moving ? 'box-only' : 'auto'}
@@ -110,8 +113,6 @@ export function Shelf<T>({
         keyboardShouldPersistTaps="handled"
         scrollEventThrottle={32}
         onScroll={({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => see(nativeEvent.contentOffset.x)}
-        // a sleeping screen has no width, but its shelf stays where it was
-        onLayout={({ nativeEvent }) => setRoom((old) => nativeEvent.layout.width || old)}
         contentContainerStyle={styles.row}
       />
       {at === 'middle' || at === 'end' ? <View style={[styles.soft, styles.left]} /> : null}

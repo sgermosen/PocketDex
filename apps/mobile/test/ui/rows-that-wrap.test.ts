@@ -16,7 +16,6 @@ const SOURCE = resolve(import.meta.dirname, '../../src');
 const WAITS: Record<string, string> = {
   'features/garden/GardenScreen.tsx': 'T-268',
   'ui/surfaces/Row.tsx': 'T-104',
-  'ui/surfaces/Trouble.tsx': 'T-062',
 };
 
 type Style = Map<string, string | number>;

@@ -8,6 +8,7 @@ import { OnStage, useStageMissing } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
 import {
   Button,
+  ECLIPSE_SIGN,
   GrownUpLine,
   Portrait,
   SPACE,
@@ -28,7 +29,7 @@ import { Wings } from './Wings.tsx';
 /** A phone without a voice for this language never says that it has finished. */
 const VOICE_MOST_MS = 9_000;
 /** Points that the question and its buttons will need, so that nothing jumps when they come. */
-const ANSWER = { walk: 188, late: 152, early: 152 } as const;
+const ANSWER = { walk: 188, late: 152, early: 152, covered: 0 } as const;
 /** Wick, when the line for the grown-up stands beside it. */
 const BESIDE = 56;
 /** How often the door looks whether it has become late, or morning. */
@@ -36,11 +37,14 @@ const LOOK_MS = 30_000;
 
 const questionNow = (): Question =>
   questionAt(
-    useGame.getState().wouldRefuse({ type: 'outing.start', together: true }) === 'quietHours',
+    useGame.getState().wouldRefuse({ type: 'outing.start', together: true }),
     daypart({ now: services.clock.now(), tz: services.clock.tz() }),
   );
 
-/** Beat 7. The door opens. Both answers are good ones, and while the globe sleeps nobody is asked at all. */
+/**
+ * Beat 7. The door opens. Both answers are good ones, and while the globe sleeps nobody is asked at all. While the moon covers the sun there are
+ * no rules for a walk either, because the first of them is "Eyes up".
+ */
 export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
   const t = useText();
   const { calm, readAloud, language } = useTheme();
@@ -53,6 +57,7 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
   const [question, setQuestion] = useState(questionNow);
   const [asks, setAsks] = useState(false);
   const crowded = useCrowded();
+  const covered = question === 'covered';
 
   // whoever has read the text for grown-ups comes back later than they went
   useEffect(() => {
@@ -64,7 +69,7 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
   }, [inFront]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: another language does not begin the three pictures again
   useEffect(() => {
-    if (asks) return;
+    if (asks || covered) return;
     const ask = (): void => setAsks(true);
     let seen = false;
     let heard = !readAloud;
@@ -89,7 +94,7 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
       for (const one of [...pictures, all, late]) clearTimeout(one);
       quiet?.();
     };
-  }, []);
+  }, [covered]);
 
   const walk = (): void => {
     const now = questionNow();
@@ -127,18 +132,18 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
         }
         footer={
           <>
-            <Rules picture={picture} />
-            {crowded ? null : read}
+            {covered ? null : <Rules picture={picture} />}
+            {crowded || covered ? null : read}
             <View style={crowded ? null : { minHeight: ANSWER[question] }}>
-              {asks ? (
+              {asks || covered ? (
                 <Animated.View
                   entering={calm ? FadeIn.duration(200) : FadeInDown.duration(360)}
                   style={crowded ? styles.close : styles.asks}
                 >
                   <Speaker
                     face={question === 'walk' ? 'happy' : 'calm'}
-                    text={t(`onboarding.door.${question}`)}
-                    {...(crowded && read ? { title: read, size: BESIDE } : {})}
+                    text={t(covered ? 'common.error.eclipse' : `onboarding.door.${question}`)}
+                    {...(covered ? { title: ECLIPSE_SIGN } : crowded && read ? { title: read, size: BESIDE } : {})}
                   />
                   {question !== 'walk' ? (
                     <Button
