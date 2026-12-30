@@ -74,6 +74,8 @@ of `docs/legal`, one of them made for children, and `credits` says thank you and
 - **The list holds its place when a phone is folded** (`useSamePlace`, as every other list of the game). The browser does that by itself, so no test had noticed it: the new one switches that off.
 - **The settings have the last word.** With *Read to me*, *Like the phone* was said in the old language with the voice of the new one, and *Español* was cut off by the globe below, whose flame has new words then as well. The answer comes one picture later now, in the new language. The reason lies in `Speaker` and stands in T-104.
 - **On 320 points:** the patch is 124 points instead of 108 and the face on it 78 instead of 60 (the badge had hidden half of it), and the flames of *How much help?* are smaller, so that the third answer can be seen without looking for it. The shadow of the highest bubble ended in a straight line, in every size.
+- **"grown-up" stays in one line in the bubbles of the eight cards** (*"tell your grown-/up."* on 320 points). The sign that keeps it together is for the eyes only: `say()` gives every voice an ordinary hyphen.
+- **Two sentences in Spanish** are shorter or say the same as the English one: *¿Mucha, un poco o cuando la pidas? Me gustan las tres.* and *Un poco menos fluido, para un paseo más largo.*
 
 **Seen from outside (2026-12-30-a, 07:05 UTC), settled at 07:48:** the privacy page for children had a new text and an old date. The test takes the date from the text now, both languages say *2026-12-30*, and the longer sixth sentence was looked at in every size, in both languages and with the largest letters: all eight cards are as high
 as the longest sentence, and the arrows still stand on the first screenful of a phone of 320 x 568.
