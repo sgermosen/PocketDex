@@ -26,11 +26,11 @@
       "radius": 0, "size": [1.24, 0.085], "at": [0, 1.685, 0], "depth": 0.44, "bevel": 0.03, "c": "a", "nu": 8
     },
     {
-      "id": "bumps", "bone": "head", "shape": "ball", "r": [0.2, 0.195, 0.185], "at": [0.262, 1.72, 0.07],
-      "mirror": true, "c": "a", "nu": 32, "nv": 20
+      "id": "bumps", "bone": "head", "shape": "ball", "r": [0.262, 0.254, 0.241], "at": [0.292, 1.755, 0.05],
+      "mirror": true, "c": "b", "nu": 36, "nv": 22
     },
     {
-      "at": [0, 1.9, -0.06], "rot": [0, 6, 0.5],
+      "at": [0.02, 1.999, -0.06], "rot": [0, 8, -2.5],
       "parts": [
         {
           "shape": "slab", "out": [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]], "radius": 0, "rot": [90, 0, 0],
@@ -260,11 +260,12 @@
     }
   ],
   "face": {
-    "on": ["bumps", "body"], "x": 0, "y": 1.74, "gap": 0.524,
+    "on": ["bumps", "body"], "x": 0, "y": 1.74, "gap": 0.584,
     "eye": {
-      "kind": "wise", "size": 0.21, "ink": "#33301f", "glow": "#ffb84d",
-      "shape": { "lid": 0.27, "tilt": 0.2, "arch": 0.2, "low": 0.14 }
+      "kind": "wise", "size": 0.255, "ink": "#33301f", "glow": "#ffb84d",
+      "shape": { "lid": 0.24, "tilt": 0.2, "arch": 0.2, "low": 0.14 }
     },
-    "mouth": "smile", "happy": "grin", "mouthY": -0.325, "mouthSize": 0.2, "line": 0.13, "blush": false
+    "mouth": "smile", "happy": "grin", "mouthY": -0.325, "mouthSize": 0.21, "line": 0.13, "blush": false,
+    "skin": "#bfe4b1"
   }
 }
