@@ -121,6 +121,17 @@ export function hatch(
   return d;
 }
 
+/** Short cuts that lie on the ground, here and there. */
+export function grain(x: number, y: number, w: number, h: number, many: number, seed: number): string {
+  const random = seeded(seed);
+  let d = '';
+  for (let i = 0; i < many; i++) {
+    const [px, py, long] = [x + random() * w, y + random() * h, 6 + random() * 16];
+    d += sliver(px - long / 2, py, px + long / 2, py + (random() - 0.5) * 1.6, 0.6 + random() * 0.7);
+  }
+  return d;
+}
+
 /** Dots of a screen, as in an old newspaper: large in the middle, smaller towards the edge. */
 export function screen(cx: number, cy: number, inner: number, outer: number, gap: number, most: number): string {
   let d = '';

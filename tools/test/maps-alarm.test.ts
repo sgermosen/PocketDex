@@ -48,7 +48,8 @@ const check = (provider: string, health?: string) => {
   const lines = ['DOMAIN=play.example.com', 'SITE_ADDRESS=http://127.0.0.1', `ATLAS_PROVIDER=${provider}`];
   return run('check.sh', [...lines, 'ATLAS_FILES_DIR=/data/maps'].join('\n'), health);
 };
-const PROBLEM = 'PROBLEM  there is not one map in /data/maps: docs/DEPLOYMENT.md, section 2.5\n';
+const PROBLEM =
+  'PROBLEM  the folder with the maps is empty (ATLAS_FILES_DIR=/data/maps): docs/DEPLOYMENT.md, section 2.5\n';
 
 it('check.sh raises the alarm when there is no folder, or nothing in it', () => {
   expect(check('files')).toEqual({ code: 1, out: PROBLEM });

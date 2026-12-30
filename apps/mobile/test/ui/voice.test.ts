@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { hush, say, toSay } from '../../src/ui/voice.ts';
+import { inSentences, toSay } from '../../src/ui/text/sentences.ts';
+import { hush, say } from '../../src/ui/voice.ts';
 
 const heard = vi.hoisted((): string[] => []);
 vi.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
@@ -32,4 +33,10 @@ it('takes a breath after a headline, which has no full stop', () => {
   expect(toSay('Walk home?', 'The sun is getting low')).toBe('Walk home? The sun is getting low.');
   expect(toSay('¿Volvemos a casa?', undefined, ' ')).toBe('¿Volvemos a casa?');
   expect(toSay('He said “hello!”', '')).toBe('He said “hello!”');
+  expect(toSay('Your way home:', 'left')).toBe('Your way home: left.');
+  // a goal, how far it is, and what it brings
+  expect(inSentences(['Thirsty Shoes', 'Visit 2 wishing wells.', '1 of 2', undefined])).toBe(
+    'Thirsty Shoes. Visit 2 wishing wells. 1 of 2.',
+  );
+  expect(inSentences([undefined, 'What Does It Need?', '3 of 3', 'Done'])).toBe('What Does It Need? 3 of 3. Done.');
 });

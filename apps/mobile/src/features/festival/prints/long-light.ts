@@ -1,7 +1,7 @@
 /** The sun that does not want to go to bed, and one fire for everybody. */
 import type { Drawing, Point } from '../../../ui/icons/draw.ts';
 import { arc, curve, drop, inside, line as straight, oval } from '../../../ui/icons/draw.ts';
-import { field, hatch, press, ridges, screen, worn } from './press.ts';
+import { field, grain, hatch, press, ridges, screen, worn } from './press.ts';
 import type { Print } from './print.ts';
 
 const INK = '#4f1a1c';
@@ -113,9 +113,9 @@ export function longLight(): Print {
           ...line(`M${x - 24} ${y + 16}q3 1 5 4M${x + 24} ${y + 16}q-3 1 -5 4`, 2.4),
           ...inside(SKY, [
             ...piece(FAR, DUSK, 2.8),
-            { d: hatch(160, 192, 320, 30, { gap: 7, belly: 1, seed: 15 }), fill: RUST, opacity: 0.8, clip: FAR },
+            { d: grain(4, 180, 312, 40, 50, 15), fill: RUST, clip: FAR },
             ...piece(NEAR, NIGHT, 2.8),
-            { d: hatch(160, 252, 320, 36, { gap: 7, belly: 1, seed: 25 }), fill: DUSK, clip: NEAR },
+            { d: grain(4, 222, 312, 44, 60, 25), fill: DUSK, clip: NEAR },
             { d: screen(160, 232, 24, 92, 8, 3), fill: AMBER, clip: NEAR },
           ]),
           ...limb(straight([124, 258], [186, 244]), WOOD, 9),

@@ -138,6 +138,8 @@ export function Lullaby({ round, room, creature }: ToysProps<State, LullabyInput
   const thick = Math.max(1, room.scale);
   const tie = (x: number): string => `M${cradle / 2} 0L${(x / 48) * cradle} ${cord}`;
   const middle: Spot = { x: pivot.x, y: pivot.y + arm };
+  /** The glove takes hold of the moon here, that far from its middle. */
+  const grip = Math.min(65, cradle * 0.42);
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
       <Night room={room} dark={(swings / steps) * EVENING} />
@@ -188,13 +190,13 @@ export function Lullaby({ round, room, creature }: ToysProps<State, LullabyInput
                 kind: 'path',
                 points: [
                   { x: 0, y: 0 },
-                  { x: 130, y: -8 },
+                  { x: grip * 2, y: -8 },
                   { x: 0, y: 0 },
                 ],
                 ms: 3600,
               }
         }
-        at={big ? place.cushions[0] : { x: middle.x - 65, y: middle.y - cradle * 0.1 }}
+        at={big ? place.cushions[0] : { x: middle.x - grip, y: middle.y - cradle * 0.1 }}
         small
         label={t('games.lullaby.cradle')}
       />

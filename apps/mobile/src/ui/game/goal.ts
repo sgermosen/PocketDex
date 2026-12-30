@@ -167,10 +167,6 @@ const walked = (metres: number): number => {
   return Math.floor(metres / step) * step;
 };
 
-/** For somebody who listens: one sentence after the other. A quest brings its own full stop, the made-up sentences have none. */
-export const inSentences = (parts: ReadonlyArray<string | undefined>): string =>
-  parts.flatMap((part) => (part ? [/[.!?…]$/.test(part) ? part : `${part}.`] : [])).join(' ');
-
 export interface RewardPicture {
   icon: IconName;
   speciesId?: SpeciesId;

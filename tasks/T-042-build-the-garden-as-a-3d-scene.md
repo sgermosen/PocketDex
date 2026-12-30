@@ -115,7 +115,7 @@ Decisions, each with its reason:
 - *The empty pot waits unseen under the flower*: when the friend climbed out there was no pot for a moment, until its file was loaded, and the friend stood in the air
 - *A focus looks for the free side* (`freeView`): up to 48 degrees around the friend, or a little more from above. It tries 27 views with the real projection of the camera and takes the cheapest (`COST`): hidden parts of the friend cost most,
   then others who fill the picture in front of it (a flower pot filled the corner of one picture, somebody's hat that of another), then every degree beside the straight view. Three of five views stay straight, nearly all others turn by 24 degrees at most: short flights, and the home is always in the background
-- *The camera stands in nobody and stays away from the edge of the lawn* (`ROOM`, `ASIDE`): with more sides to choose from it once stood in the middle of a flower, and once a picket and the end of the lawn came into the picture
+- *The camera stands in nobody and stays away from the edge of the lawn* (`ROOM`, `reachAside`): with more sides to choose from it once stood in the middle of a flower, and once a picket and the end of the lawn came into the picture
 - *Whoever we look at follows us with its eyes* (`rig.stand`): the camera flies around it, and with the place where the camera was at the beginning the friend looked past us. It also turns to us when a finger turns the picture. All who wave look there, too
 - *Walkers take one bend around others, and never cross the way of another walker*. With straight lines two friends walked through each other every few minutes
 - *Butterflies*: also a garden with one single friend has something that moves
@@ -131,7 +131,7 @@ Decisions, each with its reason:
   Nearly all of the time is the painting without a graphics card (measured with twelve friends: 590 of 600 ms of every frame, and no function of this scene needs more than 0.7 ms of it)
 - *The very newest friend comes before all favourites* in `guestsOf`: with more favourites than places, a friend that has just hatched would never have been seen
 - *The close-up knows how wide a friend is* (`FoundModel.wide`, from the box that the factory measures): a sofa and a candle both fill the picture. In 2,240 tried
-  cases (four screens, one to four pots, 5 to 14 friends of every width) no face is hidden by more than 24 %. While somebody is looked at, nobody strolls closer than 1.45 m, and the buddy does not come to say hello
+  cases (four screens, one to four pots, 5 to 14 friends of every width) no face is hidden by more than 25 %. While somebody is looked at, nobody strolls closer than 1.45 m, and the buddy does not come to say hello
 - *Friends look at each other with half an eye* (`glance`, at most 50 degrees away from us), as on a stage: in the picture of the tablet four of twelve chatted at the same moment, and a slice of toast from the side is a line that nobody recognises
 - *Walkers leave more room around wide friends* (`elbowOf`), but never more than 0.42 m: otherwise nobody would get past
 - *`potsOnScreen(count, screen, covers)`*: T-043 lays its buttons exactly below the pots. Four pots stand 1 m apart for that, so that four buttons have room side by side on the smallest phone

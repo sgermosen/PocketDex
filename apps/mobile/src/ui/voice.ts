@@ -51,11 +51,5 @@ export function say({ text, who = 'narrator', language, onDone }: SpokenLine): (
     if (line === lines) hush();
   };
 }
-/** The lines of a card in one go. A headline has no full stop, but a voice needs a breath there. */
-export const toSay = (...lines: Array<string | undefined>): string =>
-  lines
-    .filter((line) => line?.trim())
-    .map((line) => (/[.!?…:]["'»”’)]?$/.test(line!) ? line : `${line}.`))
-    .join(' ');
 /** Whoever is speaking stops. */
 export const hush = (): void => void Speech.stop();

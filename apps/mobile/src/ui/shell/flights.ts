@@ -44,12 +44,28 @@ export type Place = ComponentRef<typeof View>;
 const places = new Map<FlightTarget, Place>();
 let screen: { width: number; height: number } = { width: 390, height: 844 };
 let nextId = 1;
+/** So long after a touch what comes was earned by it. */
+const JUST_NOW_MS = 1_500;
+/** They pop out to all sides: from the very edge half of them would be off the glass. */
+const EDGE = 90;
+let finger: (Spot & { at: number }) | null = null;
 /** Few pictures say "many" just as well and keep every phone fast. */
 export const HANDFUL = 7;
 
 export const setFlightScreen = (size: { width: number; height: number }): void => {
   screen = size;
 };
+/** App.tsx tells every touch, so that a present comes out of the button that was touched. */
+export const fingerAt = ({ x, y }: Spot): void => {
+  finger = { x, y, at: performance.now() };
+};
+const middle = (): Spot => ({ x: screen.width / 2, y: screen.height * 0.46 });
+const inside = (place: number, size: number): number => Math.min(size - EDGE, Math.max(EDGE, place));
+/** Where a finger has just been, otherwise a little above the middle: nobody touches the phone while the way brings something. */
+const earnedAt = (): Spot =>
+  finger && performance.now() - finger.at < JUST_NOW_MS
+    ? { x: inside(finger.x, screen.width), y: inside(finger.y, screen.height) }
+    : middle();
 export function registerTarget(target: FlightTarget, view: Place | null): void {
   if (view) places.set(target, view);
   else places.delete(target);
@@ -96,11 +112,12 @@ export function setHudThere(there: boolean): void {
   if (!there || !kept.length) return;
   const waiting = kept;
   kept = [];
-  void takeOff(waiting);
+  // the finger that has just closed the page has nothing to do with them
+  void takeOff(waiting, middle());
 }
 
-/** from: place on the screen, default a little above the middle. Rewards without a visible place are left out. */
-export async function flyRewards(rewards: readonly Reward[], from?: Spot): Promise<void> {
+/** from: place on the screen, default the place that was touched. Rewards without a visible place to land are left out. */
+export async function flyRewards(rewards: readonly Reward[], from: Spot = earnedAt()): Promise<void> {
   const groups = together(rewards);
   if (hudThere) {
     // at once, not after measuring: otherwise the number in the HUD runs before its reward has taken off
@@ -123,8 +140,7 @@ async function spotOf(target: FlightTarget): Promise<Spot | null> {
   return place ? measured(place) : null;
 }
 
-async function takeOff(groups: readonly Reward[], from?: Spot): Promise<void> {
-  const start = from ?? { x: screen.width / 2, y: screen.height * 0.46 };
+async function takeOff(groups: readonly Reward[], from: Spot): Promise<void> {
   const spots = await Promise.all(groups.map((group) => spotOf(group.to)));
   const flying = groups.flatMap((group, order): FlyingThing[] => {
     const at = spots[order];
@@ -133,7 +149,7 @@ async function takeOff(groups: readonly Reward[], from?: Spot): Promise<void> {
       id: nextId++,
       icon: group.icon,
       to: group.to,
-      from: start,
+      from,
       at,
       turn: turn + order * 2,
       first: turn === 0,

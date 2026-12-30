@@ -152,8 +152,20 @@ Nobody can log in any more? The same command makes a new one-time password, unli
 
 **2.5 Real maps**
 
-Staging starts with an invented town. **Nobody may use the _live map_ with it:** its paths lead across real streets. Real maps come from **your own** Overpass server,
-because the public ones do not allow this use.
+Staging starts with an invented town. **Nobody may use the _live map_ with it:** its paths lead across real streets. Real maps come from **your own** map service, a copy of OpenStreetMap
+called Overpass, because the public ones do not allow this use. There are two ways:
+
+|                                     | One region, in an evening                                          | Whole countries                                   |
+| ----------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------- |
+| For                                 | Staging, and a handful of families that you know                   | Production                                        |
+| A square of the map is made         | When the first family of a town asks for it                        | Before the country opens, together with all others |
+| The map service runs                | On the same machine                                                | On another one, for a few days                    |
+| What the folder with the maps tells | In which squares somebody has asked for a map, and since which day | Nothing: every square of the country is in it     |
+| `ATLAS_PROVIDER`                    | `overpass`                                                         | `files`                                           |
+
+The credit "© OpenStreetMap contributors" is in the app and must stay there ([licence](https://www.openstreetmap.org/copyright)).
+
+**One region, in an evening**
 
 1. Choose a region at [download.geofabrik.de](https://download.geofabrik.de). Start small: one city or one island, not a country.
 2. In `infra/staging.env`:
@@ -168,8 +180,71 @@ because the public ones do not allow this use.
 3. `sh infra/stack.sh staging --profile maps up -d`
 4. Wait. `sh infra/stack.sh staging logs -f maps` says "Overpass container ready" when it has read the file. A city takes minutes, a big country hours. Watch the disk.
 
-The server keeps every map that it has fetched once, for half a year. So the map service may be off most of the time.
-The credit "© OpenStreetMap contributors" is in the app and must stay there ([licence](https://www.openstreetmap.org/copyright)).
+The server keeps every map that it has fetched once, for half a year. So the map service may be off most of the time: known towns go on, and a family in a new town plays in a meadow without streets
+until it runs again.
+
+**Whole countries**
+
+A country is made before it opens, and again every half year. **Never on the machine of the families:** reading a country takes all of its memory and disk. Rent another one for a few days, or take your
+own computer. It holds no secret and needs none.
+
+1. Docker and Git as in 2.2, step 2, and the project with the finished image of production, so that the maps are made by the same program that will read them:
+
+   ```bash
+   git clone https://github.com/OWNER/REPO.git /srv/mirabrilla && cd /srv/mirabrilla
+   export SERVER_IMAGE=ghcr.io/OWNER/REPO/server:1.0.0
+   ```
+
+   It asks for a login? 6.2, step 2. No finished image yet? Then without the last line: `docker build -f infra/docker/server.Dockerfile -t mirabrilla-server .`
+2. At [download.geofabrik.de](https://download.geofabrik.de) every country has an extract (`-latest.osm.pbf`) and its outline (`.poly`). **Look at the outline first**, on the small map of that page: is everybody
+   inside? The Canary Islands, for example, are not a part of Spain there but an extract of their own, below Africa, and two million people live on them.
+
+   ```bash
+   curl --fail --location --create-dirs --output infra/maps/ireland.poly https://download.geofabrik.de/europe/ireland-and-northern-ireland.poly
+   export MAPS_EXTRACT_URL=https://download.geofabrik.de/europe/ireland-and-northern-ireland-latest.osm.pbf
+   docker compose -f infra/compose.maps.yml up -d maps
+   docker compose -f infra/compose.maps.yml logs -f maps       # hours, until it says "Overpass container ready"
+   ```
+
+3. Make the squares. It says every minute how long it will still take.
+
+   ```bash
+   docker compose -f infra/compose.maps.yml run --rm squares /maps/ireland.poly /maps/ireland --edge
+   ```
+
+   - **It can be stopped at any time**, also by a connection that breaks. Start the same line again: what is there is kept. The country is finished when nothing "could not be made".
+   - **`--edge` is only for an island**, or when the map service has read more than this outline, for example all of Europe. Otherwise leave it out: behind the border it knows nothing, and a family there would
+     get half a town. Without `--edge` that family has a meadow without streets, and the command says how many squares are missing.
+   - _"The map service knows no streets here"_: the extract and the outline do not belong together. Nothing wrong was saved.
+4. Pack the folder. This file goes to two places: into the server, while the families play, and to the machine with the backups, because **no backup has the maps**.
+
+   ```bash
+   tar -C infra/maps/ireland -cf ireland.tar .
+   ```
+
+   Fetch it to your laptop and send it on from there, so that no key of the server ever lies on a rented machine:
+
+   ```bash
+   scp you@MAP_MACHINE:/srv/mirabrilla/ireland.tar .
+   ssh you@play.example.com 'cd /srv/mirabrilla && sh infra/stack.sh production exec -T server-1 sh -c "mkdir -p /data/maps && tar -xf - -C /data/maps"' <ireland.tar
+   ```
+
+   All countries go into the same folder. New squares are there at once. When squares have **changed**, also `sh infra/deploy.sh`: the servers remember what they had.
+5. Look at it. Put a globe into two towns of this country, one of them at the coast (_Find our town_, nobody has to travel): are these the real streets?
+6. The next country: `docker compose -f infra/compose.maps.yml down --volumes`, then again from step 2. The squares in `infra/maps` stay.
+
+**Every half year** the same with a new extract: step 6, then 2 to 5 with `--older 150` at the end of the long line in step 3. It makes every square again that is older than 150 days. Did the notes of a version say
+that the maps have to be made again? Then `--older 0`.
+
+**Nobody has done this with a real country yet.** The way itself is rehearsed after every push with an invented island (`infra/test-maps.sh`), but these numbers are missing. Whoever makes a country writes them down:
+
+| Country | Squares             | Hours for reading | Hours for the squares | Memory | Disk | Size of the `.tar` | Day |
+| ------- | ------------------- | ----------------- | --------------------- | ------ | ---- | ------------------ | --- |
+| Ireland | about 2,500 on land |                   |                       |        |      |                    |     |
+| Spain   | about 9,000 on land |                   |                       |        |      |                    |     |
+
+With them decide how the EU is made, about 100,000 squares. The suggestion: **one** extract of all of Europe, the outline of one country after the other, and always `--edge`. Then the towns at the borders have their
+streets, too. For the first country begin with 4 processors, 16 GB of memory and 200 GB of disk. That is a guess.
 
 ## 3. Accounts and credentials
 
@@ -272,7 +347,7 @@ no version of the server at all (6.2).
 | **Domain**                         | Any registrar. One name for everything is enough: `play.example.com`                                                              | `DOMAIN`, `website` in `brand.json`                                                         |
 | **Machine**                        | See [6](#6-production). Agreement of Art. 28 GDPR, as for staging                                                                 | -                                                                                           |
 | **Mail sender** (SMTP)             | Any provider that signs the same agreement. Add the SPF, DKIM and DMARC records it shows you; without them our mails land in spam | File `secrets/production/smtp_url`: `smtps://user:password@mail.example.com`. `MAIL_FROM`   |
-| **Maps**                           | Your own Overpass (2.5). No account                                                                                               | `MAPS_EXTRACT_URL`, `MAPS_UPDATES_URL`                                                      |
+| **Maps**                           | A folder with every square of the countries that are open, made on another machine (2.5). No account                              | `ATLAS_PROVIDER=files`, `ATLAS_FILES_DIR=/data/maps`                                        |
 | **GitHub**                         | Settings → Environments → `stores`, with yourself as _required reviewer_                                                          | The secrets above, `ASSET_SIGNING_KEY` from 3.5, and `OPERATOR_ENV`: everything that stands in `infra/operator.env` (6.4) |
 |                                    | Settings → Secrets and variables → Actions → _Variables_                                                                          | `API_URL`: `https://play.example.com`. `GOOGLE_CLOUD_PROJECT`: the number of the Google Cloud project. `ASSET_PUBLIC_KEY`: from 3.5                         |
 | **A call when the server is dead** | Any "dead man's switch", for example healthchecks.io or your own Uptime Kuma                                                      | `CHECK_PING_URL`                                                                            |
@@ -416,8 +491,8 @@ ask for a refund. After the refund the thing disappears from the account.
 
 ### 6.1 The machine
 
-4 processors (Intel, AMD or ARM), 8 GB of memory, 80 GB of disk. That carries two server processes, the database and Caddy. The map service needs more; put it on another machine or
-switch it off when the maps are there (2.5). Prepare the machine like in 2.2, steps 1 to 4, with `play.example.com`.
+4 processors (Intel, AMD or ARM), 8 GB of memory, 80 GB of disk. That carries two server processes, the database and Caddy. The maps of whole countries are made on
+another machine and only copied here (2.5). Prepare the machine like in 2.2, steps 1 to 4, with `play.example.com`.
 
 ### 6.2 The version
 
@@ -448,6 +523,7 @@ Copy the files of section 3 into `infra/secrets/production/`: `smtp_url`, `apple
 ```bash
 sh infra/setup.sh production       # now it must say: nothing, you can start it
 sh infra/stack.sh production up -d --wait
+# now copy the maps into it: 2.5, "Whole countries", step 4. Until then the next line raises the alarm
 sh infra/check.sh
 node infra/smoke.mjs https://play.example.com --packs KEY      # from your laptop; looks only, creates nothing
 ```
@@ -513,7 +589,7 @@ For the first launch. What has to be true for **every** version is in the [relea
 - [ ] The console opens only from your network. Every person has an own account with a one-time code
 - [ ] Mails to Gmail, Outlook and iCloud arrive, not in spam
 - [ ] Privacy, terms and "delete your account" open on a phone in both languages, and nobody finds `{{` in them
-- [ ] The map service has read the launch countries: a globe in two towns of each shows the real streets. `ATLAS_PROVIDER` is **not** `synthetic`
+- [ ] Every launch country is in the folder with the maps, also its islands far away (2.5, _Whole countries_). A globe in two towns of each shows the real streets. `ATLAS_PROVIDER` is `files`
 - [ ] Store pages, age rating and privacy forms as in [`docs/store`](store/README.md), sent for review **three weeks** before the day
 
 **Rules with a date** (looked up on 24 December 2026, look again before you submit)
@@ -582,6 +658,7 @@ They never stand in this repository.
 - No account was opened for this document. The clicks come from the pages of Apple and Google, and both move their buttons often.
 - The help pages of Google (`support.google.com`, `developers.google.com`) could not be opened from this computer. What stands here about them comes from search results and
   needs one look by a person.
+- No map of a real country was made: `download.geofabrik.de` could not be opened from this computer. What 2.5 says about its pages and addresses needs one look, and the numbers in the table are missing.
 - No app was built or sent here, and nothing was uploaded to Expo. Sections 1.3, 2.3 and 4 follow the files of the app and the documentation.
 
 [enroll]: https://developer.apple.com/programs/enroll/

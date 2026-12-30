@@ -184,7 +184,7 @@ From `../../ui/index.ts`, if nothing else is said:
 | A voice | `<Speaker>` and `<StoryPlayer>` read aloud by themselves when the family wants it. Else `const stop = say({ text, who?, language: useTheme().language })`, and `stop()` when the screen goes. It stops only this line: the next screen is speaking by then, so never `hush()` in a cleanup |
 | A story of a globe | `nav.push('story', { beats: 'intro', stage })` or `realm` instead of `stage`, only after a touch. The screen remembers by itself that it was heard. Which stories there are, which of them were told and which one was earned: `state/stories.ts` |
 | A celebration | `playFx('confetti', { at?: { x, y }, tints? })` from `../../fx/index.ts`; also `'burst' 'hearts' 'puffs'`. In the 3D picture: section 8 |
-| A reward that flies | `flyRewards([{ icon: 'light', amount: 5, to: 'light' }], from?)`; a place to land: `useFlightTarget('bag')` |
+| A reward that flies | What a command brings flies by itself, out of the button that was touched. Else `flyRewards([{ icon: 'light', amount: 5, to: 'light' }], from?)`; a place to land: `useFlightTarget('bag')` |
 
 **Most of this happens by itself.** `apps/mobile/src/fx/reactions.ts` answers what the rules report (rewards, level ups, hearts, quests, pots, stages...) with sound, note and flight. Look there before you
 play anything: a second answer is noise. Only these are left to their screens: `encounter.*`, `purified`, `slipped`, `glowup`, `match.result`, `together`, `outing.ended`. While `welcome`, `handshake`,

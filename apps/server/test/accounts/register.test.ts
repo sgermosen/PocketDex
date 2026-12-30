@@ -54,9 +54,11 @@ describe('registration', () => {
     const data = await everything();
     for (const secret of ['lovelace', 'Lovelace', 'difference', phone.session!.token, phone.session!.secret])
       expect(data).not.toContain(secret);
-    // a year stands alone; the same four digits also turn up by chance inside of a time or a hash
-    expect(data).not.toMatch(/\b1987\b/);
-    expect(world.log.join('\n')).not.toMatch(/lovelace|difference|\b1987\b/i);
+    const log = world.log.join('\n');
+    expect(log).not.toMatch(/lovelace|difference/i);
+    // a year stands alone; the same four digits also turn up by chance inside of a time, a hash or an id
+    const year = /(?<![\da-f]-)\b1987\b/;
+    for (const text of [data, log]) expect(text).not.toMatch(year);
   });
 
   it('sends a mail whose link confirms the address', async () => {

@@ -86,5 +86,9 @@ or be shown one and given another. The screens are T-063.
 - [ ] T-063 has been read again: `getUid` in the nod, a trade that comes back as `cancelled`, `notReady` for "not possible right now"
 - [ ] `npm run check` is green
 
+## Seen from outside
+**Seen from outside** (2026-12-29-a, lane of T-063, 30 December 04:33 UTC): the screens needed four small things of your first step, so they are in the code already, exactly as this task describes them: `body: { getUid }` of `POST /v1/trades/:id/confirm` in `routes.ts` with its example in
+`privacy-gate.test.ts`, `BALANCE.limits.tradesOpen` and `tradeDays`, and `tradesWith` in `creature.ts` with a test in `core/test/friends.test.ts`. `stillAsShown` is not there yet. The screens treat a trade that comes back as `cancelled` from any call as normal.
+
 ## Where it stands
 Just started.

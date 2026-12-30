@@ -1,6 +1,7 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Place } from '../../src/ui/shell/flights.ts';
 import {
+  fingerAt,
   flyRewards,
   HANDFUL,
   landed,
@@ -23,6 +24,7 @@ const landAll = (): void => {
 };
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['performance'] });
   useFlights.setState({ flying: [], onTheWay: {}, arrived: {} });
   setFlightScreen({ width: 400, height: 800 });
   setHudThere(true);
@@ -31,6 +33,11 @@ beforeEach(() => {
   registerTarget('keeper', pill(10, 10));
   registerTarget('thread', null);
   registerTarget('bag', null);
+});
+afterEach(() => {
+  // the next test begins long after this touch
+  vi.advanceTimersByTime(60_000);
+  vi.useRealTimers();
 });
 
 describe('rewards on their way', () => {
@@ -68,6 +75,36 @@ describe('rewards on their way', () => {
     expect(state().flying).toEqual([]);
     expect(state().onTheWay.light).toBe(0);
     expect(state().arrived.light).toBe(3);
+  });
+
+  it('come out of the place that was touched, but never from outside of the glass', async () => {
+    const light = [{ icon: 'light', amount: 1, to: 'light' }] as const;
+    fingerAt({ x: 260, y: 500 });
+    vi.advanceTimersByTime(400);
+    await flyRewards(light);
+    fingerAt({ x: 390, y: 795 });
+    await flyRewards(light);
+    // the way brings something while nobody has touched the phone for a while
+    vi.advanceTimersByTime(5_000);
+    await flyRewards(light);
+    // somebody knows better
+    fingerAt({ x: 260, y: 500 });
+    await flyRewards(light, { x: 120, y: 130 });
+    expect(state().flying.map(({ from }) => from)).toEqual([
+      { x: 260, y: 500 },
+      { x: 310, y: 710 },
+      { x: 200, y: 368 },
+      { x: 120, y: 130 },
+    ]);
+  });
+
+  it('have nothing to do with the finger that closes the page where they waited', async () => {
+    setHudThere(false);
+    await flyRewards([{ icon: 'light', amount: 1, to: 'light' }]);
+    fingerAt({ x: 60, y: 60 });
+    setHudThere(true);
+    await new Promise((done) => setTimeout(done, 0));
+    expect(state().flying[0]?.from).toEqual({ x: 200, y: 368 });
   });
 
   it('the HUD knows of them before they have taken off', () => {

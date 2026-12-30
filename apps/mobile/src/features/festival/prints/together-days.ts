@@ -3,7 +3,7 @@ import type { Drawing, Point } from '../../../ui/icons/draw.ts';
 import { arc, box, inside, oval, star } from '../../../ui/icons/draw.ts';
 import type { Neighbour } from './people.ts';
 import { head } from './people.ts';
-import { dot, field, hatch, press, rays, turned, worn } from './press.ts';
+import { dot, field, grain, hatch, press, rays, turned, worn } from './press.ts';
 import type { Print } from './print.ts';
 
 const INK = '#4d1a1f';
@@ -74,7 +74,7 @@ export function togetherDays(): Print {
             { d: wallpaper, fill: BUTTER, opacity: 0.85 },
             // the sideboard, with what always stands on it
             ...piece('M-10 248H330V280H-10Z', '#8a4a3a', 2.8),
-            { d: hatch(160, 260, 320, 10, { gap: 5, belly: 0.9, seed: 3 }), fill: INK, clip: 'M-10 248H330V280H-10Z' },
+            { d: grain(4, 253, 312, 12, 30, 3), fill: INK, clip: 'M-10 248H330V280H-10Z' },
           ]),
           ...piece(oval(160, 20, 5), GOLD, 2.4),
         ],
@@ -88,7 +88,7 @@ export function togetherDays(): Print {
             ...piece(box(42, 48, 236, 186, 8), GOLD, 3.2),
             ...shade(
               box(42, 48, 236, 186, 8),
-              hatch(160, 226, 230, 12, { gap: 4.6, belly: 0.9, seed: 5 }) +
+              grain(48, 226, 224, 7, 34, 5) +
                 hatch(270, 140, 14, 176, { gap: 6, belly: 0.9, seed: 9 }),
             ),
             ...line(box(52, 57, 216, 168, 5), 1.8),

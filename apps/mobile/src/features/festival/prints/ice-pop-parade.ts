@@ -1,7 +1,7 @@
 /** Three ice lollies march through the summer, faster than they melt. */
 import type { Drawing, Point } from '../../../ui/icons/draw.ts';
 import { box, curve, inside, line as straight, oval, poly } from '../../../ui/icons/draw.ts';
-import { field, hatch, press, rays, ridges, screen, worn } from './press.ts';
+import { field, grain, hatch, press, rays, ridges, screen, worn } from './press.ts';
 import type { Print } from './print.ts';
 
 const INK = '#133a58';
@@ -40,6 +40,7 @@ export function icePopParade(): Print {
   ): Drawing => {
     const [w, foot] = [h * 0.62, y - 40];
     const ice = `M${x - w / 2} ${foot - 5}V${foot - h + w / 2}A${w / 2} ${w / 2} 0 0 1 ${x + w / 2} ${foot - h + w / 2}V${foot - 5}Q${x + w / 2} ${foot} ${x + w / 2 - 6} ${foot}H${x - w / 2 + 6}Q${x - w / 2} ${foot} ${x - w / 2} ${foot - 5}Z`;
+    const bite = `M${x + w * 0.62} ${foot - h * 1.08}C${x + w * 0.1} ${foot - h * 1.1} ${x + w * 0.04} ${foot - h * 0.92} ${x + w * 0.17} ${foot - h * 0.9}C${x + w * 0.14} ${foot - h * 0.78} ${x + w * 0.32} ${foot - h * 0.76} ${x + w * 0.36} ${foot - h * 0.81}C${x + w * 0.42} ${foot - h * 0.7} ${x + w * 0.56} ${foot - h * 0.72} ${x + w * 0.66} ${foot - h * 0.76}Z`;
     const melt = `M${x - w / 2 - 4} ${foot - h * 0.42}C${x - w * 0.36} ${foot - h * 0.5} ${x - w * 0.3} ${foot - h * 0.26} ${x - w * 0.16} ${foot - h * 0.3}C${x} ${foot - h * 0.34} ${x + w * 0.04} ${foot - h * 0.14} ${x + w * 0.18} ${foot - h * 0.2}C${x + w * 0.3} ${foot - h * 0.24} ${x + w * 0.34} ${foot - h * 0.44} ${x + w / 2 + 4} ${foot - h * 0.4}V${foot + 8}H${x - w / 2 - 4}Z`;
     const boot = (bx: number, by: number): Drawing =>
       piece(
@@ -92,7 +93,7 @@ export function icePopParade(): Print {
             ...piece(oval(...SUN, 118), APRICOT, 3),
             { d: screen(SUN[0], SUN[1], 60, 116, 8.4, 3), fill: CREAM },
             ...piece(ROAD, SAND, 3),
-            { d: hatch(160, 256, 330, 24, { gap: 7, belly: 1, seed: 19 }), fill: INK, opacity: 0.75, clip: ROAD },
+            { d: grain(4, 222, 312, 44, 60, 19), fill: INK, opacity: 0.6, clip: ROAD },
           ]),
           ...line(curve(ROPE), 2.2),
           ...pennants,

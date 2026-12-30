@@ -127,7 +127,7 @@ Friends, questions and gifts are built, trades and playing on several phones not
 | Random device number, made by the app. No serial number, no advertising number | `devices.id` | Stay logged in, list of phones, slow down misuse | I | With the login, then up to 60 days | Support. Parents see "a phone, iOS, last used on Sunday" |
 | iOS or Android, proof of the genuine app, failed proofs | `devices` | Keep out copies and robots | I | Same | Support, own export |
 | Login | `sessions`: hash of the key, days | Stay logged in | C / P, I | Logout, or 90 days after the last use, 12 months on a child's phone | Parents |
-| Counters against guessing | `attempts` and memory, by device or **shortened** address | Security | I | Minutes to 24 hours. How often somebody has asked the same person to be friends: 7 days, only as a keyed hash of the two | Nobody |
+| Counters against guessing | `attempts` and memory, by player, device or **shortened** address | Security | I | Minutes to 24 hours. How often somebody has asked the same person to be friends: 7 days, only as a keyed hash of the two | Nobody |
 | Line in the log: kind of request, result, duration, shortened address. **Never** a body, a token, a map square | Output of the server | Find errors | I | 7 days, see section 6 | Operator |
 
 ### H. Without a person

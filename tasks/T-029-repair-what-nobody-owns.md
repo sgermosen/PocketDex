@@ -35,8 +35,9 @@ The readers of the backlog found faults between the screens. Each is small, none
 Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else needs the machine: "Somebody is there" is cut in English on the smallest phone, and with large letters on the usual one (`e2e/globe.spec.ts`, four pictures). Since then `Panel.tsx` has been repaired by both accounts; the version with `tight` is on the branch.
 
 ## Seen from outside
+Both repaired on 30 December, 04:22 UTC:
 - `fx/useReactions.ts:55` calls `flyRewards` without `from`, so rewards always start near the middle of the screen, although `flights.ts` promises "from where they were earned" (reviewer of the board, 03:44 UTC)
-- `ui/voice.ts:55` (`toSay`) and `ui/game/goal.ts:171` (`inSentences`) are twins that differ only in closing quotation marks and colons. One is enough; T-050 and T-062 use them, so not while those are being built
+- `ui/voice.ts:55` (`toSay`) and `ui/game/goal.ts:171` (`inSentences`) are twins that differ only in closing quotation marks and colons
 
 ## Where it stands
 - **1, speed:** done. `stage/Root.tsx` calls `useMeter` while the globe or the garden is open and in front. `quality.test.ts` (6). Watched in the browser with the level set free: 124 frames of a globe that is still being built, none of them counted; when
@@ -49,6 +50,7 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 - **6, shared files:** done. `npm run tasks -- check` prints "Careful: ..." and still ends well. `handover.test.ts`.
 - **Seen on GitHub:** repaired in `features/globe/Panel.tsx`, `e2e/globe-near.spec.ts` (new). "Somebody is there" had 167 points and needs 165, so one machine with slightly wider letters was enough. The picture is a little smaller on narrow phones now, a sentence
   may take a second line there, and with a well beside somebody (91 points were left for the words) the picture makes room.
+- **Seen from outside:** done. Rewards come out of the button that was touched (`fingerAt` in `ui/shell/flights.ts`, `flights.test.ts`), and there is one rule for what is read aloud (`ui/text/sentences.ts`, `voice.test.ts`).
 - **Next step:** somebody else looks at it and says `done`. On real phones: step 5 of T-005 (lamps, wells and the voice).
 
 **Decisions**
@@ -64,3 +66,6 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 - *With two things in reach on a narrow phone, or with large letters, the picture goes and not the words*: whoever is meant stands in the middle of the screen anyway, and the big button shows the hand or the well. A name is one word and gets smaller, a sentence gets a second line.
 - *Whoever still walks sees no second button*: there is one thing to do, stand still. The well is offered a moment later.
 - *A missing well counts as missing scenery* although the plain well stands in for it: "in the album of the globe there is a soup pot, and here stands a bucket".
+- *Rewards start where a finger was in the last 1.5 seconds, otherwise a little above the middle*: `App.tsx` hears every touch anyway, so no screen has to measure its button. What had to wait for the HUD (an encounter, a Cheer-Off) starts in the middle: the
+  finger that has just closed that page has nothing to do with it. Never nearer than 90 points to an edge, or half of a handful would pop out of the glass.
+- *`toSay(a, b)` and `inSentences([a, b])` stay side by side as two ways to write the same rule*: a dozen screens use each of them, among them some that are being built right now.

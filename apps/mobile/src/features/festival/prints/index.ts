@@ -2,8 +2,11 @@
 import type { EventId } from '@game/core';
 import { colorDay } from './color-day.ts';
 import { firstDayBrave } from './first-day-brave.ts';
+import { harvestThanks } from './harvest-thanks.ts';
 import { homeLights } from './home-lights.ts';
 import { icePopParade } from './ice-pop-parade.ts';
+import { kindMasks } from './kind-masks.ts';
+import { kindnessWeek } from './kindness-week.ts';
 import { lanternFriends } from './lantern-friends.ts';
 import { longLight } from './long-light.ts';
 import { moonJourney } from './moon-journey.ts';
@@ -21,6 +24,9 @@ const PRESSES: Readonly<Record<EventId, () => Print>> = {
   'moon-journey': moonJourney,
   'ice-pop-parade': icePopParade,
   'first-day-brave': firstDayBrave,
+  'harvest-thanks': harvestThanks,
+  'kind-masks': kindMasks,
+  'kindness-week': kindnessWeek,
 };
 
 const printed = new Map<EventId, Print>();

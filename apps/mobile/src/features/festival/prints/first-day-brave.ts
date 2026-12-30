@@ -1,8 +1,8 @@
 /** Big shoes, a big bag, a wobbly smile, and one hand that is there. */
 import type { Drawing } from '../../../ui/icons/draw.ts';
-import { arc, box, curve, inside, line as straight, oval, poly, star } from '../../../ui/icons/draw.ts';
+import { box, curve, inside, line as straight, oval, poly, star } from '../../../ui/icons/draw.ts';
 import { head } from './people.ts';
-import { field, hatch, press, rays, ridges, worn } from './press.ts';
+import { field, grain, hatch, press, rays, ridges, worn } from './press.ts';
 import type { Print } from './print.ts';
 
 const INK = '#1c2f63';
@@ -54,7 +54,6 @@ export function firstDayBrave(): Print {
             { d: rays(x, 110, 0, 330, 22, { turn: 4 }), fill: LIGHT },
             { d: ridges(x, 110, 120, 240, { rows: 6, per: 32, long: 16, seed: 55 }), fill: CREAM, opacity: 0.7 },
             ...piece(oval(40, 42, 20), LEMON, 2.8),
-            ...line(arc(40, 42, 29, 0, 360), 0),
             { d: rays(40, 42, 25, 34, 12, { share: 0.4 }), fill: LEMON },
             // the school, with a bell instead of a clock
             ...piece(box(206, 106, 104, 122, 2), CREAM, 2.8),
@@ -91,7 +90,7 @@ export function firstDayBrave(): Print {
             ...window(248, 122),
             ...piece(box(246, 176, 26, 52, [12, 0]), TEAL, 2.6),
             ...piece(YARD, GREEN, 3),
-            { d: hatch(160, 256, 330, 26, { gap: 7, belly: 1, seed: 29 }), fill: INK, opacity: 0.7, clip: YARD },
+            { d: grain(4, 226, 312, 40, 56, 29), fill: INK, opacity: 0.6, clip: YARD },
             // balloons at the gate
             ...line('M34 226C30 196 42 176 36 150M52 226C54 200 48 190 58 172', 1.8),
             ...piece(oval(36, 132, 15, 18), RED, 2.6),

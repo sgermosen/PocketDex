@@ -224,6 +224,10 @@ describe('limits', () => {
       const request = (i: number) => kid.call('POST /v1/friends', { body: { code: codes[i]!.code } });
       for (let i = 0; i < friendRequestsOpen; i++) expect((await request(i)).body.status).toBe('waitingParent');
       for (let i = 0; i < 4; i++) expect(await request(5)).toMatchObject({ status: 409, error: 'busy' });
+      // a child who has asked in secret is refused like everybody else, otherwise the answer would tell it
+      const { kid: secret } = await family(strict);
+      await ask(secret, kid);
+      expect(await ask(kid, secret)).toMatchObject({ status: 409, error: 'busy' });
       // whom this child has asked already is not one more
       expect((await request(0)).body.status).toBe('waitingParent');
       await kid.ok('DELETE /v1/friends/:id', { params: { id: codes[0]!.id } });

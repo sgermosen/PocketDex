@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:48
 by: 2026-12-29-a
 needs: [T-021, T-054]
-files: [apps/mobile/src/features/festival/index.ts (new), apps/mobile/src/features/festival/FestivalScreen.tsx (new), apps/mobile/src/features/festival/Poster.tsx (new), apps/mobile/src/features/festival/poster.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/fx/reactions.ts, packages/i18n/src/en/festival.ts (new), packages/i18n/src/es/festival.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/festival.test.ts (new), apps/mobile/test/ui/reactions.test.ts, e2e/festival.spec.ts (new)]
+files: [apps/mobile/src/features/festival/index.ts (new), apps/mobile/src/features/festival/FestivalScreen.tsx (new), apps/mobile/src/features/festival/Poster.tsx (new), apps/mobile/src/features/festival/poster.ts (new), apps/mobile/src/features/festival/* (new), apps/mobile/src/features/festival/prints/* (new), apps/mobile/src/features/festival/type/* (new), tools/letters.mjs (new), apps/mobile/src/features/index.ts, apps/mobile/src/fx/reactions.ts, packages/i18n/src/en/festival.ts (new), packages/i18n/src/es/festival.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/festival.test.ts (new), apps/mobile/test/ui/reactions.test.ts, e2e/festival.spec.ts (new)]
 verify: npx vitest run --project mobile features/festival ui/reactions && npx vitest run --project i18n && npm run e2e -- festival
 parts: [screens/festival]
 ---
@@ -78,4 +78,19 @@ people look forward and never afraid to miss something: whatever is not done com
 - [ ] Every state above has a picture that was looked at; `npm run check` is green
 
 ## Where it stands
-A builder works on it since 03:48 UTC, then somebody else plays it. Its first step is `poster.ts` with its tests. Nothing is there yet.
+A builder works on it since 03:48 UTC (30 December), then somebody else plays it.
+
+**Works:** the model `poster.ts` with its tests; all words in both languages; the note of a finished festival task leads to the poster (`reactions.ts`, tested); the twelve pictures are drawn as data in `features/festival/prints/`
+(one file per festival, `prints/index.ts` hands them out lazily); the names of the festivals are set in wood type (`type/headline.ts`, letters made by `node tools/letters.mjs`).
+
+**Missing:** `FestivalScreen.tsx` is a stub (paper, name, story, "Let's go!"). The sheet itself, the path of patches, the card, the gate, the cast, the footer, the first visit, `e2e/festival.spec.ts`.
+
+**Next step:** `prints/Print.tsx` (layers that live), then the sheet around it.
+
+**Decided, and why**
+- *Every festival has its own print* instead of one large icon: few flat inks a hair beside dark lines, rays, screen dots and gouge marks. A child has to say from across the room what the festival is about, and the owner asked for posters
+  that look printed for exactly this one. A festival made by the operators gets a general print out of its icon and its colours.
+- *The name is made of outlines of our own typeface*, bent and stretched so that each line fills the measure. That needs no new font, looks the same on each phone, and cannot be cut. A letter that is missing falls back to `Words`.
+- *The word for fetching is "Collect"* (`quests.collect`), because the board says so for the same act.
+- *The legend stays a shape until it was met.* Its name is told when the path is done, not before: the surprise belongs to the walk.
+- *Several festivals at once:* the screen opens with the first one that has a present waiting. `festival` has no parameters on purpose, a note cannot name one.

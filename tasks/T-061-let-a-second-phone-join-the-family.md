@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:24
 by: 2026-12-29-a
 needs: [T-021, T-064, T-069]
-files: [apps/mobile/src/features/pairing/index.ts (new), apps/mobile/src/features/pairing/PairPhoneScreen.tsx (new), apps/mobile/src/features/pairing/Letter.tsx (new), apps/mobile/src/features/pairing/AddChild.tsx (new), apps/mobile/src/features/pairing/Consent.tsx (new), apps/mobile/src/features/pairing/CodePage.tsx (new), apps/mobile/src/features/pairing/JoinFamilyScreen.tsx (new), apps/mobile/src/features/pairing/ReadCode.tsx (new), apps/mobile/src/features/pairing/parts.tsx (new), apps/mobile/src/features/pairing/joining.tsx (new), apps/mobile/src/features/pairing/pairing.ts (new), apps/mobile/src/features/pairing/adding.ts (new), apps/mobile/src/features/pairing/arrival.ts (new), apps/mobile/src/ui/game/figures.ts (new), apps/mobile/src/ui/index.ts, apps/mobile/src/contracts/nav.ts, packages/core/src/api.ts, apps/mobile/src/features/index.ts, packages/i18n/src/en/pairing.ts (new), packages/i18n/src/es/pairing.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/pairing.test.ts (new), e2e/pairing.spec.ts (new)]
+files: [apps/mobile/src/features/pairing/index.ts (new), apps/mobile/src/features/pairing/PairPhoneScreen.tsx (new), apps/mobile/src/features/pairing/Letter.tsx (new), apps/mobile/src/features/pairing/AddChild.tsx (new), apps/mobile/src/features/pairing/Answers.tsx (new), apps/mobile/src/features/pairing/Consent.tsx (new), apps/mobile/src/features/pairing/CodePage.tsx (new), apps/mobile/src/features/pairing/JoinFamilyScreen.tsx (new), apps/mobile/src/features/pairing/ReadCode.tsx (new), apps/mobile/src/features/pairing/parts.tsx (new), apps/mobile/src/features/pairing/joining.tsx (new), apps/mobile/src/features/pairing/pairing.ts (new), apps/mobile/src/features/pairing/adding.ts (new), apps/mobile/src/features/pairing/arrival.ts (new), apps/mobile/src/ui/game/figures.ts (new), apps/mobile/src/ui/index.ts, apps/mobile/src/contracts/nav.ts, packages/core/src/api.ts, apps/mobile/src/features/index.ts, packages/i18n/src/en/pairing.ts (new), packages/i18n/src/es/pairing.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/pairing.test.ts (new), e2e/pairing.spec.ts (new)]
 verify: npx vitest run --project mobile features/pairing && npm run e2e -- pairing
 parts: [screens/pairPhone, screens/joinFamily]
 ---
@@ -73,7 +73,8 @@ A child gets its own chair at the table without an address, a password or a name
 - [ ] Release checklist 3.4 to 3.6 can be ticked for the app side. `npm run check` is green.
 
 ## Where it stands
-**In work** since 03:24 UTC, 30 December (page 2026-12-29-a, lane "phones"). Both screens, the pure part and its unit test are written and have no type errors. Nobody has seen them in the browser yet.
+**In work** since 03:24 UTC, 30 December (page 2026-12-29-a, lane "phones"). Everything is written. The first run of `e2e/pairing.spec.ts` on GitHub (04:03 UTC) played 7 of 9 tests to the end; the other two were red because of a tag that stood out of
+the small screen, and because the test looked for a friend under its old id (the server gives new ones when a guest's game moves in). All its pictures were looked at, and everything that was wrong in them is repaired since 04:25 UTC. **Missing:** the second run.
 
 **Decisions**
 - **Both phones ask the same question.** *Who will play on the other phone?* here, *Who will play on this phone?* there. So the list of children is a row of answers and not an administration.
@@ -86,6 +87,11 @@ A child gets its own chair at the table without an address, a password or a name
 - **A code that was read is always shown once more**, also after a scan and after a link from outside: *Is this the code on the other phone?* That is the protection against a link that a stranger has sent.
 - **What ends is said before joining, not afterwards**: only when the child already has a game on another phone, that one goes on and the one of this phone ends. The note stands there only when a guest has something to lose.
 - **For a child of 4 to 6 joining switches on *Read to me***, because the welcome skips the question for the age that does it otherwise.
-- The figures for the ages are in `ui/game/figures.ts`: the same ones as on the first page of the welcome, so that people find themselves again.
+- The figures for the ages are in `ui/game/figures.ts`, and the welcome (T-030, beat 2) takes them from there as well: people find themselves again.
+- **As long as nobody is at the table, both phones show the same two cards** (`Answers.tsx`): a child, a grown-up. Whoever has seen them on the first phone knows them on the second one. With children at the table, their own pictures are the answers, and
+  *Add a child* and *Invite another grown-up* become two rows below them.
+- **Pages with little on them stand in the middle.** Only what grows while people look at it begins at the top: the code, and the window of the camera. On a tablet pictures, cards and letters are larger, because it lies on the table and not in a hand.
+- **The smallest phones get one sentence instead of a title and a sentence** on the page that reads the code: otherwise the field for the letters is out of sight, and whoever has no camera does not know that there is another way.
+- **While an answer is on its way, "back" does nothing**: whoever went away would never hear whether the child sits at the table. On *Who do you want to be?* there is no way back at all: the phone has joined already.
 
-**The very next step:** `npx vitest run --project mobile features/pairing`, then `e2e/pairing.spec.ts` with pictures of every page.
+**The very next step:** `npm run look -- pairing`, look at all pictures again, then the documents once more against what was seen.

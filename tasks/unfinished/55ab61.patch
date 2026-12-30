@@ -2,10 +2,49 @@ Somebody was in the middle of this when it was saved: it did not pass the type c
 To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
 
 diff --git a/apps/mobile/src/App.tsx b/apps/mobile/src/App.tsx
-index c2d93cb5237a0eed52feae7569efa19f38b6fb01..03920288952d56c16cfdd209f7302c08eaf98fc3 100644
+index c2d93cb5237a0eed52feae7569efa19f38b6fb01..26fe16a15ff6eef50fd15dfdc497947042079e22 100644
 --- a/apps/mobile/src/App.tsx
 +++ b/apps/mobile/src/App.tsx
-@@ -96,22 +96,21 @@ function Look({ children }: { children: React.ReactNode }) {
+@@ -3,6 +3,7 @@ import { ONBOARDED_FLAG } from '@game/core';
+ import { reloadAppAsync } from 'expo';
+ import { StatusBar } from 'expo-status-bar';
+ import { useEffect, useMemo, useState } from 'react';
++import type { GestureResponderEvent } from 'react-native';
+ import { Platform, StyleSheet, View } from 'react-native';
+ import { GestureHandlerRootView } from 'react-native-gesture-handler';
+ import { debugTargets } from './debug/registry.ts';
+@@ -32,6 +33,7 @@ import { useDevice, useGame } from './state/index.ts';
+ import { startStores } from './state/start.ts';
+ import { connectUi } from './ui/bridge.ts';
+ import { measureFloor } from './ui/keyboard.ts';
++import { fingerAt } from './ui/shell/flights.ts';
+ import { RewardFlights } from './ui/shell/RewardFlight.tsx';
+ import { Dialogs, useAsking } from './ui/surfaces/Dialog.tsx';
+ import { luminance } from './ui/theme/colour-math.ts';
+@@ -50,7 +52,7 @@ export function App() {
+   const tripped = useStart();
+   const ready = letters && phase !== 'loading';
+   return (
+-    <GestureHandlerRootView style={styles.app} onTouchStart={awake.touched} onLayout={measureFloor}>
++    <GestureHandlerRootView style={styles.app} onTouchStart={touched} onLayout={measureFloor}>
+       <Look>
+         <Careful where="app">
+           <Backdrop />
+@@ -63,6 +65,13 @@ export function App() {
+   );
+ }
+ 
++/** Hears of every finger before anybody else: the phone stays bright, and a present knows where it comes from. */
++function touched({ nativeEvent }: GestureResponderEvent): void {
++  awake.touched();
++  const finger = nativeEvent.changedTouches[0];
++  if (finger) fingerAt({ x: finger.pageX, y: finger.pageY });
++}
++
+ /** The stores read the phone first. When that fails, nobody shall look at the opening picture for ever. */
+ function useStart(): string | null {
+   const [tripped, setTripped] = useState<string | null>(null);
+@@ -96,22 +105,21 @@ function Look({ children }: { children: React.ReactNode }) {
  }
  
  /** The first screen. The welcome ends with a flag, so whoever closed the app in the middle of it sees it again. */
@@ -31,6 +70,100 @@ index c2d93cb5237a0eed52feae7569efa19f38b6fb01..03920288952d56c16cfdd209f7302c08
    useReactions();
    return (
      <>
+diff --git a/apps/mobile/src/features/trades/trades.ts b/apps/mobile/src/features/trades/trades.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..bc679df358d6857f51172a4f1a7296081ce79e91
+--- /dev/null
++++ b/apps/mobile/src/features/trades/trades.ts
+@@ -0,0 +1,88 @@
++/** Whose turn it is at a table where two people trade, and who may lie on it. Nothing here knows React. */
++import type { Creature, GameContent, OfferedCreature, PlayerState, SafetySettings, TradeInfo } from '@game/core';
++import { canTrade, tradesWith } from '@game/core';
++import type { Person } from '../../state/people-of.ts';
++
++/** show = nobody lies on the table yet; grownUp = both have nodded; over = done, taken back or gone to sleep. */
++export type Turn = 'show' | 'answer' | 'nod' | 'wait' | 'grownUp' | 'over';
++
++/** One side of the table. The one who was asked has shown nobody yet. */
++export type Side = TradeInfo['to'];
++export const sidesOf = ({ from, to }: TradeInfo, me: string): { mine: Side; other: Side } =>
++  from.playerId === me ? { mine: from, other: to } : { mine: to, other: from };
++
++/** What this player can do next. null = a trade that begins right now. */
++export function myTurn(trade: TradeInfo | null, me: string): Turn {
++  if (!trade) return 'show';
++  switch (trade.status) {
++    case 'open':
++      return trade.to.playerId === me ? 'answer' : 'wait';
++    case 'answered':
++      return sidesOf(trade, me).mine.confirmed ? 'wait' : 'nod';
++    case 'waitingParent':
++      return 'grownUp';
++    default:
++      return 'over';
++  }
++}
++
++/** The four lights above the table, in their order. */
++export const STEPS = ['show', 'answer', 'nod', 'grownUp'] as const;
++export type Light = 'on' | 'now' | 'off';
++const REACHED: Partial<Record<TradeInfo['status'], number>> = { open: 1, answered: 2, waitingParent: 3, done: 4 };
++/** Whoever took it back or fell asleep leaves a dark table: nothing says how far it had come. */
++export function lights(trade: TradeInfo | null): Light[] {
++  const reached = trade ? REACHED[trade.status] : 0;
++  return STEPS.map((_, i) => (reached === undefined || i > reached ? 'off' : i < reached ? 'on' : 'now'));
++}
++
++/** Whom this player may choose, by the rules of the own family. Whether the other family allows it, the server knows. */
++export const partners = (safety: Pick<SafetySettings, 'trading'>, people: readonly Person[]): Person[] =>
++  people.filter(({ family }) => tradesWith(safety, family ? 'family' : 'friend'));
++
++const isOver = (trade: TradeInfo): boolean => myTurn(trade, '') === 'over';
++
++/** Those of mine that lie on a table already. Nobody can lie on two. */
++export const onTables = (trades: readonly TradeInfo[], me: string): ReadonlySet<string> =>
++  new Set(trades.filter((trade) => !isOver(trade)).flatMap((trade) => sidesOf(trade, me).mine.offer?.uid ?? []));
++
++/** Everybody who could move out: in the order of the album, the highest level first. Whoever is loved most is never among them. */
++export function offers(player: PlayerState, content: GameContent, away: ReadonlySet<string>): Creature[] {
++  const place = new Map(content.species.map(({ id }, i) => [id, i]));
++  const at = ({ speciesId }: Creature): number => place.get(speciesId) ?? content.species.length;
++  return Object.values(player.creatures)
++    .filter((creature) => canTrade(player, creature) && !away.has(creature.uid))
++    .sort((a, b) => at(a) - at(b) || b.level - a.level || a.uid.localeCompare(b.uid));
++}
++
++export interface Tables {
++  /** Something is asked of this player. */
++  mine: TradeInfo[];
++  /** Somebody else decides. */
++  running: TradeInfo[];
++  over: TradeInfo[];
++}
++/** The server sends the newest first, and that order stays. */
++export function sortTrades(trades: readonly TradeInfo[], me: string): Tables {
++  const tables: Tables = { mine: [], running: [], over: [] };
++  for (const trade of trades) {
++    const turn = myTurn(trade, me);
++    tables[turn === 'over' ? 'over' : turn === 'answer' || turn === 'nod' ? 'mine' : 'running'].push(trade);
++  }
++  return tables;
++}
++
++/** Is it still the one that was looked at? A nod is for exactly this one. */
++export const isSame = (a: OfferedCreature | null, b: OfferedCreature | null): boolean => a?.uid === b?.uid;
++
++/** Whoever has just moved in with this player: of this species, by a trade, and not there before. */
++export function movedIn(
++  creatures: PlayerState['creatures'],
++  before: ReadonlySet<string>,
++  speciesId: string,
++): string | null {
++  const found = Object.values(creatures).find(
++    (one) => one.origin === 'trade' && one.speciesId === speciesId && !before.has(one.uid),
++  );
++  return found?.uid ?? null;
++}
 diff --git a/apps/mobile/src/nav/Screens.tsx b/apps/mobile/src/nav/Screens.tsx
 index 120551a4fc9931b2af2737d0e058fa7dc226d1ea..d21d90f8e2208fc9f21246b6dce1ea5c2fdf78e7 100644
 --- a/apps/mobile/src/nav/Screens.tsx
@@ -78,3 +211,105 @@ index 120551a4fc9931b2af2737d0e058fa7dc226d1ea..d21d90f8e2208fc9f21246b6dce1ea5c
 -  }, [ready]);
 +  }, []);
  }
+diff --git a/apps/mobile/test/privacy-gate.test.ts b/apps/mobile/test/privacy-gate.test.ts
+index d22b90e1147004ae8048391c8d380687644aca09..884f54f2f9c61f062fb6a62650a72afa076ed312 100644
+--- a/apps/mobile/test/privacy-gate.test.ts
++++ b/apps/mobile/test/privacy-gate.test.ts
+@@ -85,6 +85,7 @@ const BODIES: { [R in WithBody]: RouteBody<R> } = {
+   'POST /v1/gifts': { to: uuid, emote: 'hug', item: 'marshmallow' },
+   'POST /v1/trades': { to: uuid, giveUid: 'c12', wants: 'fortling' },
+   'POST /v1/trades/:id/answer': { giveUid: 'c12' },
++  'POST /v1/trades/:id/confirm': { getUid: 'c7' },
+   'POST /v1/approvals/:id': { approve: true },
+   'POST /v1/shop/orders': { offerId: 'keeper-pass-30', forPlayerId: uuid, provider: 'google' },
+   'POST /v1/shop/orders/:id/confirm': {
+diff --git a/packages/core/src/api.ts b/packages/core/src/api.ts
+index 7c6dff46b929a4e4a96c1be6ad7564fc84f5656e..8ca3576a721eeba277f851907d496b21e9c4bcdd 100644
+--- a/packages/core/src/api.ts
++++ b/packages/core/src/api.ts
+@@ -349,6 +349,7 @@ export interface GiftInfo {
+   from: { playerId: string; nickname: string };
+   emote: EmoteId;
+   grants: Grant[];
++  /** Noon (UTC) of the day on which it was given: at what time another child plays is nobody's business. */
+   createdAt: number;
+ }
+ 
+diff --git a/packages/core/src/balance.ts b/packages/core/src/balance.ts
+index 0c5ec1ea789b725a763da8e19e6720af691e2193..56dd372d4399dc76fba5579a72eaea18b87daf5a 100644
+--- a/packages/core/src/balance.ts
++++ b/packages/core/src/balance.ts
+@@ -274,6 +274,10 @@ export const BALANCE = {
+     strollLightShare: 0.5,
+     togetherPerDay: 5,
+     tradesPerDay: 5,
++    /** Own offers that still wait for somebody. */
++    tradesOpen: 5,
++    /** So long an offer lies on the table, and once more so long a question for the grown-ups about it. */
++    tradeDays: 7,
+     /** One of them to the same person. */
+     giftsPerDay: 5,
+     /** Friends of one player. Requests to which this player has said yes count as well. */
+diff --git a/packages/core/src/creature.ts b/packages/core/src/creature.ts
+index db8ac0f0513923e49ee5ee52c2ca7062db3fd462..b385c940bec96f472dd25492602bdf0752d59bcf 100644
+--- a/packages/core/src/creature.ts
++++ b/packages/core/src/creature.ts
+@@ -4,7 +4,7 @@ import { BALANCE } from './balance.ts';
+ import type { GameContent, GlowUp, Species } from './content-types.ts';
+ import type { ElementId, SpeciesId } from './ids.ts';
+ import { hash32 } from './rng.ts';
+-import type { Creature, OfferedCreature, PlayerState, SizeClass, SpawnKind } from './state.ts';
++import type { Creature, OfferedCreature, PlayerState, SafetySettings, SizeClass, SpawnKind } from './state.ts';
+ import type { Clock } from './time.ts';
+ import { daypart } from './time.ts';
+ 
+@@ -178,5 +178,9 @@ export function canTrade(state: PlayerState, creature: Creature): boolean {
+   );
+ }
+ 
++/** Whom a player may trade with: somebody of the own family, or a friend whom a grown-up has approved. */
++export const tradesWith = ({ trading }: Pick<SafetySettings, 'trading'>, relation: 'family' | 'friend'): boolean =>
++  trading === 'approved' || (trading === 'family' && relation === 'family');
++
+ export const isSpawnKind = (origin: Creature['origin']): origin is SpawnKind =>
+   origin === 'wild' || origin === 'walkby' || origin === 'trail' || origin === 'called' || origin === 'stage';
+diff --git a/packages/core/src/routes.ts b/packages/core/src/routes.ts
+index e6a8bf8992096786538f92702de60b2a473b98d0..8d3d3cadb5ddaeacc62dd8917e5022787c700759 100644
+--- a/packages/core/src/routes.ts
++++ b/packages/core/src/routes.ts
+@@ -151,7 +151,8 @@ export interface ApiRoutes {
+   'GET /v1/trades': { reply: TradeInfo[] };
+   'POST /v1/trades': { body: CreateTradeRequest; reply: TradeInfo };
+   'POST /v1/trades/:id/answer': { body: { giveUid: string }; reply: TradeInfo };
+-  'POST /v1/trades/:id/confirm': { reply: TradeInfo };
++  /** getUid: who lay on the other side when this player nodded. Somebody else lies there now: conflict. */
++  'POST /v1/trades/:id/confirm': { body: { getUid: string }; reply: TradeInfo };
+   'DELETE /v1/trades/:id': { reply: Ok };
+   'GET /v1/approvals': { reply: ApprovalInfo[] };
+   'POST /v1/approvals/:id': { body: { approve: boolean }; reply: Ok };
+diff --git a/packages/core/test/friends.test.ts b/packages/core/test/friends.test.ts
+index 8a155e7b8c1693045c25a3fe517c77a7303ac586..6636111dc6a10fd510902f211f79691a91729344 100644
+--- a/packages/core/test/friends.test.ts
++++ b/packages/core/test/friends.test.ts
+@@ -11,6 +11,7 @@ import {
+   maxLove,
+   offeredCreature,
+   statsOf,
++  tradesWith,
+ } from '../src/index.ts';
+ import { only, Play } from './support/play.ts';
+ import { toy } from './support/toy-content.ts';
+@@ -329,6 +330,13 @@ describe('a trade', () => {
+     expect(canTrade(p.state, { ...helper, favourite: true })).toBe(false);
+     expect(canTrade(p.state, { ...helper, bound: true })).toBe(false);
+   });
++
++  it('happens only with whom the rules of the family allow', () => {
++    const allowed = (['off', 'family', 'approved'] as const).map((trading) =>
++      (['family', 'friend'] as const).filter((relation) => tradesWith({ trading }, relation)),
++    );
++    expect(allowed).toEqual([[], ['family'], ['family', 'friend']]);
++  });
+ });
+ 
+ describe('the garden', () => {

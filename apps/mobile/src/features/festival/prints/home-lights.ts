@@ -2,7 +2,7 @@
 import type { Drawing } from '../../../ui/icons/draw.ts';
 import { arc, box, curve, drop, inside, line as straight, oval, poly } from '../../../ui/icons/draw.ts';
 import { neighbour } from './people.ts';
-import { field, hatch, press, rays, ridges, screen, worn } from './press.ts';
+import { field, grain, hatch, press, rays, ridges, screen, worn } from './press.ts';
 import type { Print } from './print.ts';
 
 const INK = '#17194a';
@@ -141,7 +141,7 @@ export function homeLights(): Print {
           { d: screen(92, 217, 12, 24, 5.6, 1.7), fill: LIGHT },
           ...inside(SKY, [
             ...piece(box(112, 238, 236, 40, 3), '#b5473f'),
-            { d: hatch(240, 262, 200, 10, { gap: 5, belly: 0.8, seed: 9 }), fill: INK },
+            { d: grain(116, 246, 204, 20, 26, 9), fill: INK, opacity: 0.8 },
           ]),
           ...limb(arc(222, 241, 11, -100, 130), LIGHT, 4.4),
           ...piece('M122 236C122 230 218 230 218 236C218 248 200 252 170 252C140 252 122 248 122 236Z', LIGHT),

@@ -2,7 +2,7 @@
 import type { Drawing } from '../../../ui/icons/draw.ts';
 import { box, curve, heart, inside, line as straight, oval, star } from '../../../ui/icons/draw.ts';
 import { neighbour } from './people.ts';
-import { field, hatch, press, rings, screen, worn } from './press.ts';
+import { field, grain, hatch, press, rings, screen, worn } from './press.ts';
 import type { Print } from './print.ts';
 
 const INK = '#2b184e';
@@ -46,7 +46,7 @@ export function lanternFriends(): Print {
             { d: rings(cx, cy, 82, 330, 7), fill: LILAC, holes: true },
             { d: screen(cx, cy, 56, 104, 8.4, 3.2), fill: AMBER },
             ...piece(HILL, '#3b2a6e', 2.6),
-            { d: hatch(160, 252, 300, 26, { gap: 7, belly: 0.9, seed: 8 }), fill: LILAC, opacity: 0.7, clip: HILL },
+            { d: grain(4, 232, 312, 34, 60, 8), fill: LILAC, clip: HILL },
           ]),
           ...floating(34, 40, 13, ORANGE),
           ...floating(66, 92, 9, AMBER),
