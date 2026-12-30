@@ -112,7 +112,7 @@ function Guests({ guests }: { guests: readonly Species[] }) {
   const size = low ? 44 : guests.length > 3 ? 54 : 66;
   return (
     <Card look="felt" colour={realm.sky[0]} style={[styles.guests, low && styles.lowGuests]}>
-      <View style={styles.row} accessibilityRole="radiogroup">
+      <View style={styles.row} accessibilityRole="radiogroup" accessibilityLabel={t('match.team.guests')}>
         {guests.map((one, i) => {
           const [a, b] = softSpotsOf(one.element);
           const on = i === at;

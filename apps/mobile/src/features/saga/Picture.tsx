@@ -55,7 +55,8 @@ export function Picture({ realm, def, progress }: PictureProps) {
   );
   return (
     <View style={[styles.paper, { height }]}>
-      <View {...print} style={styles.print}>
+      {/* a picture for the eyes: what this stage is about stands in words below its title */}
+      <View {...print} style={styles.print} aria-hidden>
         {width ? <Landscape theme={realm.theme} width={width} height={height} sky={height * 0.62} /> : null}
         {width && things.length > 1 && !crowd && !low
           ? [SPACE.medium, width - THING - SPACE.medium].map((x, i) => (

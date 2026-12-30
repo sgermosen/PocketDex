@@ -9,6 +9,7 @@ import type { CreatureLook } from '../icons/creature.ts';
 import { creatureDrawing } from '../icons/creature.ts';
 import type { Drawing } from '../icons/draw.ts';
 import { drawingToSvg, Icon } from '../icons/Icon.tsx';
+import { useText } from '../text/useText.ts';
 import { Words } from '../text/Words.tsx';
 import { mix } from '../theme/colour-math.ts';
 import { colours } from '../theme/colours.ts';
@@ -60,6 +61,7 @@ export const Portrait = memo(function Portrait({
   bare = false,
   style,
 }: PortraitProps) {
+  const t = useText();
   const source = usePicture(look === 'friend' ? species.id : `${species.id}.mist`);
   const drawing = useMemo(() => (source ? null : creatureDrawing(species, look)), [source, species, look]);
   const [main, accent] = species.tint;
@@ -70,7 +72,12 @@ export const Portrait = memo(function Portrait({
   const small = Math.max(22, Math.round(size * 0.32));
 
   return (
-    <View style={[styles.column, style]} accessible accessibilityRole="image" accessibilityLabel={name}>
+    <View
+      style={[styles.column, style]}
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={met ? name : t('album.species.who')}
+    >
       <View
         style={[
           styles.sticker,

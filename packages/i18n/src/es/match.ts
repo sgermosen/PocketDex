@@ -5,6 +5,7 @@ import type { Translation } from '../types.ts';
 export const match = {
   team: {
     ask: '¿Quién nos acompaña?',
+    guests: 'Los invitados y qué necesitan',
     needs: '{name} necesita {first} y {second}',
     seat: 'Aquí está {name}. Toca para que se levante.',
     free: 'Una silla libre',

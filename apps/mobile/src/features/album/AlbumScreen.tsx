@@ -13,6 +13,7 @@ import {
   feel,
   Icon,
   IconButton,
+  inSentences,
   mix,
   Page,
   Plate,
@@ -153,16 +154,19 @@ function Book({ book, sides, chapter, turning, seen }: BookProps) {
   );
 
   const friends = book.reduce((sum, one) => sum + one.have, 0);
+  const howMany = friends ? t('album.friends', { count: friends }) : t('album.nobody');
   const count = (
     <Words
       ref={heading}
+      // the picture of a book says to the eyes where they are
+      accessibilityLabel={inSentences([t('shell.tabs.album'), howMany])}
       kind={tight ? 'label' : 'heading'}
       align="center"
       // in one line, also on the smallest phone: below it stands the page, and the globe of the tab bar begins there
       lines={1}
       {...(tight ? LOW : {})}
     >
-      {friends ? t('album.friends', { count: friends }) : t('album.nobody')}
+      {howMany}
     </Words>
   );
   const cover = vinyl(mix(accent.face, '#5b3a2a', 0.12));

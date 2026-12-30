@@ -1,7 +1,7 @@
 /** Everything on the map gets its colour from the theme of the globe. */
 import type { RealmTheme } from '@game/core';
 import type { Colour } from './colour.ts';
-import { apartFrom, atLightness, colour, lightness, mix, tone } from './colour.ts';
+import { apartFrom, atLightness, colour, difference, lightness, mix, tone } from './colour.ts';
 
 export interface Palette {
   ground: Colour;
@@ -50,6 +50,17 @@ const SNOW = colour('#fbfdff');
 /** Painted plaster: cream, butter, rose, sky, mint. */
 const PLASTER = ['#fff0d6', '#ffdf9e', '#f9bfae', '#b9d8f2', '#cbe6b8'].map(colour);
 
+/** Paint for a wall: about this light, and never lost in front of the ground, like a white house in the snow. */
+function plaster(c: Colour, light: number, land: readonly Colour[]): Colour {
+  for (let step = 0; step <= 0.14; step += 0.01) {
+    for (const wished of [light + step, light - step]) {
+      const wall = atLightness(c, wished, 1.12);
+      if (wished > 0.79 && wished < 0.975 && land.every((one) => difference(wall, one) > 0.075)) return wall;
+    }
+  }
+  return atLightness(c, light, 1.5);
+}
+
 export function paletteOf(theme: RealmTheme): Palette {
   const [ground, alt, path, water, accent, fog] = [
     theme.ground,
@@ -70,8 +81,7 @@ export function paletteOf(theme: RealmTheme): Palette {
   const snowy = (c: Colour, share: number): Colour => (theme.particles === 'snow' ? mix(c, SNOW, share) : c);
   const green = apartFrom(snowy(mix(tone(LEAF, dark ? -0.12 : 0.02), ground, 0.15), 0.62), land, 0.085);
   const brightest = Math.max(...land.map(lightness));
-  // a white house in the snow would be lost
-  const wallLight = dark ? 0.84 : brightest > 0.9 ? 0.85 : 0.93;
+  const wallLight = dark ? 0.84 : 0.93;
   const kerb = apartFrom(tone(mix(path, CREAM, 0.5), 0.02), land, 0.14);
   const street = apartFrom(dark ? mix(path, ground, 0.3) : mix(path, alt, 0.34), [...land, kerb], 0.06);
   // lighter than anything beside it: whoever looks at the picture for one second knows where the way goes. Where the ground is as light as
@@ -103,7 +113,7 @@ export function paletteOf(theme: RealmTheme): Palette {
     shoreIn: mix(path, water, 0.45),
     shallow: tone(mix(water, CREAM, 0.42), 0.02),
     deep: tone(water, -0.02, 1.15),
-    walls: PLASTER.map((c, i) => atLightness(mix(c, path, 0.18), wallLight - (i ? 0.025 : 0), 1.12)),
+    walls: PLASTER.map((c, i) => plaster(mix(c, path, 0.18), wallLight - (i ? 0.025 : 0), land)),
     roofs: [
       accent,
       mix(accent, skyLow, 0.38),
