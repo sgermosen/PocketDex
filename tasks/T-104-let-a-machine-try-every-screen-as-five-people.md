@@ -107,7 +107,7 @@ all answer 0. A change of the length alone, long after the fold (same width, mor
 
 **Missing**
 - In calm mode the camera still glides and a creature still hops as quickly as without it, in `stage/scenes/use-shot.ts` and `stage/actors/Body.tsx`: the wish stands in T-042, whose files they are
-- No real phone has shown `ui/text/whole.native.ts` yet (a long word in large letters): look at *settings* and *credits* with the largest letters of the system (T-099)
+- (09:06 UTC, `phone-my9wfq53`) *settings*, *bag*, *legal* and *credits* on a real Android app with the largest letters: no word is torn and nothing is cut. What was found there stands under *Seen from the lead* below
 - `npm run check` as a whole
 
 **Next step:** a second pair of eyes: `npm run e2e -- everybody`, the sheets of `letters-es.*`, then *Missing* above.
@@ -136,3 +136,8 @@ Playwright 1.63 and a file of three lines; the filter stays in the process that 
 A phone makes a text with `adjustsFontSizeToFit` smaller until it fits, also into its **height** (Android: `adjustSpannableFontToFit`, `exceedsHeight`, called by `ReactTextView.onDraw`; iPhone: `NSTextStorage+FontScaling.m`, `fitsSize`). The line of that number is 19 × 1.5 = 28.5 points high, the badge has room for 23, and a line with a `lineHeight` stays as high however
 small its letters become. So they end at the smallest size there is, 4 points. `minimumFontScale` does not help: the new engine of React Native reads it on neither system, only `minimumFontSize`, and its `Text` does not hand that one over. So `LEAST` in `Words.tsx` counts in the browser alone. The rule: the box of a line has at least
 `lineHeight × min(font scale, grow)` points, or the text gets a `maxFontSizeMultiplier` with which it fits. I repair the badge (`KeeperMedallion.tsx`, nobody holds it) and teach `e2e/phone-layout.spec.ts` to find all others. The list comes here.
+
+**Seen from the lead (30 December, 09:15 UTC): a line that is higher than its box becomes a dot on every phone, and the browser did not show it.** On the real Android app with the largest letters the number of the level beside the face is four points high. React Native shrinks a line with `adjustsFontSizeToFit` until it fits in width *and in
+height*, and the height of a line does not shrink with its letters. The smallest size should stop it, but neither system asks for `minimumFontScale` any more: Android and the iPhone only know `minimumFontSize`, which React does not let through, and otherwise take four points (`TextLayoutManager.kt`, `RCTTextLayoutManager.mm`).
+Yoga gives a text the inner height of everything around it, up to a page that scrolls or a box that floats. `squeezedBy` in `ui/text/shrink.ts` asks the same question in the browser and makes the same dot, and `complaints()` says *a text is too small to read* then. So *large letters on a small phone* finds every place.
+Two remedies: `minHeight` in place of `height` where the box may grow, or `maxFontSizeMultiplier` where it may not.

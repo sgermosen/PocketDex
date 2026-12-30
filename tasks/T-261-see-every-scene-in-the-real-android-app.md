@@ -5,9 +5,7 @@ phase: 2
 tier: opus
 size: M
 area: tools
-status: taken
-since: 2026-12-30 03:15
-by: 2026-12-30-a
+status: done
 needs: []
 files: [apps/mobile/src/debug/parade.ts (new), apps/mobile/src/stage/look/upper-edge.ts (new), apps/mobile/src/stage/look/Weather.tsx, apps/mobile/test/stage/upper-edge.test.ts (new), apps/mobile/src/debug/controls.ts, apps/mobile/src/stage/Root.tsx, apps/mobile/src/stage/camera/seen.ts (new), apps/mobile/src/stage/camera/shots.ts, apps/mobile/test/stage/moved.test.ts (new), e2e/camera.spec.ts (new), tools/parade.mjs (new), tools/look.mjs, tools/test/look.test.ts, .github/workflows/look.yml, AGENTS.md]
 verify: npx vitest run --project tools look && npm run typecheck -- mobile
@@ -149,3 +147,8 @@ would show *settings*, *credits* and all the others that way, and line H7 of the
 lays the whole `src/generated` of the last native build over what `npm ci` has just written, `legal.ts` as well. Repaired at the root: since 08:22 `assets.yml` hands over only `assets.ts` of that folder. That counts from the next native build on; whoever wants it earlier writes `npm run legal` behind the copy. Native builds and releases
 were never wrong: they build everything from one commit, and `release.yml` writes the texts once more.
 **Answer (08:36 UTC):** thank you. Both places in `look.yml` run `npm run legal` behind the copy now, so the next photos have the texts of their own commit.
+
+**The last two looks (09:06 and 09:08 UTC, both green, no crash):**
+- `phone-my9wfq53`: *settings*, *bag*, *legal* and *credits* with the largest letters of the system. Titles, rows, bubbles, sliders and buttons grow and break between words, nothing is cut, no word is torn. **One fault, on both systems:** the number of the level beside the face is a dot of four points. A phone shrinks a line that is
+  higher than its box, without an end, and `minimumFontScale` is read by neither Android nor the iPhone in React Native 0.88 (`TextLayoutManager.kt`, `RCTTextLayoutManager.mm`). `ui/text/shrink.ts` does the same in the browser since then, so every browser test sees such a line; the repair is in T-104
+- `phone-my9wg7bq`: *match*, *globe-walk*, *garden*, *story*, *gifts*. The clock is dark on the light sky of the first three and white on the evening of the story and above a sheet. The sheet has its own colour up to the last pixel on both sides, the veil is gone. With `cores: 4` a scene took 61 to 145 seconds, about as long as before

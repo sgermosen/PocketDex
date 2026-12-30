@@ -23,6 +23,26 @@ function tearsIn(node: HTMLElement): boolean {
   return false;
 }
 
+/**
+ * A phone also shrinks a line that is higher than the room around it. The height of a line does not shrink with its letters, so nothing stops that
+ * before they are a dot of four points: adjustSpannableFontToFit on Android, scaleFontSizeToFitSize on an iPhone. Neither knows minimumFontScale.
+ * Whatever has a fixed height needs a smallest height instead, or letters that grow less.
+ */
+const DOT = 4;
+/** The box that is too low for this line. A page that scrolls has room without end, and a box that floats does not ask who is around it. */
+function squeezedBy(node: HTMLElement): HTMLElement | null {
+  const line = Number.parseFloat(getComputedStyle(node).lineHeight);
+  for (let box: HTMLElement | null = node; box; box = box.parentElement) {
+    const { display, position, overflowY, paddingTop, paddingBottom } = getComputedStyle(box);
+    if (display === 'contents') continue;
+    if (box !== node && (overflowY === 'auto' || overflowY === 'scroll')) return null;
+    const room = box.clientHeight - Number.parseFloat(paddingTop) - Number.parseFloat(paddingBottom);
+    if (room < line - 0.5) return box;
+    if (room > line * 4 || position === 'absolute' || position === 'fixed') return null;
+  }
+  return null;
+}
+
 /** Several lines: letters may shrink to `least` of their size until no word is torn apart any more. line = height of a line. */
 export interface KeepWhole {
   least: number;
@@ -51,14 +71,21 @@ export function useShrink(
     const fit = (): void => {
       node.style.fontSize = `${size}px`;
       if (node.clientWidth === 0) return;
+      const low = squeezedBy(node);
+      if (low) {
+        node.style.fontSize = `${DOT}px`;
+        // it may only be on its way open
+        watch.observe(low);
+        return;
+      }
       // some browsers round every letter to whole points, so half the size is not half the width: look again after every step
       for (let now = size, left = share(); left < 0.999 && now > size * least; left = share()) {
         now = Math.max(size * least, Math.min(now * left * 0.98, now - 0.25));
         node.style.fontSize = `${now}px`;
       }
     };
-    fit();
     const watch = new ResizeObserver(fit);
+    fit();
     watch.observe(node);
     return () => watch.disconnect();
   });
