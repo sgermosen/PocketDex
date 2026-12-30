@@ -33,6 +33,8 @@ export interface Thing {
 
 /** Everything that is worn at the same time, by drawer. */
 export type Worn = Readonly<PlayerState['wardrobe']['equipped']>;
+/** What goes on, by drawer. null = it comes off. */
+export type Dress = Partial<Record<CosmeticSlot, CosmeticId | null>>;
 type Wardrobe = Pick<PlayerState, 'wardrobe'>;
 
 /** Nobody walks without a lantern, a ribbon and a glass: with nothing chosen it is the one that everybody has. */
@@ -95,7 +97,6 @@ export function inOrder(things: readonly Thing[], order: readonly CosmeticId[]):
 
 /** What the keeper wears where everybody can see it. Footprints and glass belong to the walk, a ribbon to the hand. */
 export const DRESSED = ['hat', 'outfit', 'pack', 'lantern'] as const satisfies readonly CosmeticSlot[];
-type Dress = Partial<Record<(typeof DRESSED)[number], CosmeticId | null>>;
 
 /** Everything that can be put on in this drawer; null = nothing at all. */
 function choicesIn(slot: CosmeticSlot, player: Wardrobe, content: GameContent): Array<CosmeticId | null> {
@@ -128,17 +129,13 @@ export function surprise(look: AvatarLook, seed: number): AvatarLook {
   return rollLook(look, () => rng.next());
 }
 
-/** What has to be sent so that `from` becomes `to`. */
-export const changes = (from: Worn, to: Worn): Array<{ slot: CosmeticSlot; id: CosmeticId | null }> =>
-  COSMETIC_SLOTS.filter((slot) => from[slot] !== to[slot]).map((slot) => ({ slot, id: to[slot] ?? null }));
-
 /** `worn` with these things put on, or with null taken off. The same object when nothing changes: the figure is not built again. */
-export function wear(worn: Worn, dress: Partial<Record<CosmeticSlot, CosmeticId | null>>): Worn {
+export function wear(worn: Worn, dress: Dress): Worn {
   const next = { ...worn };
   for (const slot of COSMETIC_SLOTS) {
     const id = dress[slot];
     if (id) next[slot] = id;
     else if (id === null) delete next[slot];
   }
-  return changes(worn, next).length ? next : worn;
+  return COSMETIC_SLOTS.some((slot) => next[slot] !== worn[slot]) ? next : worn;
 }
