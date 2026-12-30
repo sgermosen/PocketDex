@@ -17,8 +17,6 @@ import { LOOP_MS, stateOf } from './life.ts';
 import { SHEET } from './prints/press.ts';
 import type { Layer, Print } from './prints/print.ts';
 
-const VIEW = [0, 0, SHEET.width, SHEET.height] as const;
-
 export interface PrintPictureProps {
   print: Print;
   width: number;
@@ -69,7 +67,7 @@ interface SheetProps {
 }
 function Sheet({ lives, ...props }: SheetProps & { lives: boolean }) {
   const { layer, width, height } = props;
-  const still = <Inked drawing={layer.marks} view={VIEW} width={width} height={height} />;
+  const still = <Marks layer={layer} width={width} />;
   if (!layer.life) return <View style={styles.layer}>{still}</View>;
   // what passes is followed by the next one, half a way behind it
   const copies = layer.life === 'pass' ? [0, 0.5] : [0];
@@ -115,8 +113,20 @@ function Living({ layer, later, time, joy, width, height }: SheetProps & { later
   const [x, y] = [(about[0] / SHEET.width) * 100, (about[1] / SHEET.height) * 100];
   return (
     <Animated.View style={[styles.layer, { transformOrigin: `${x}% ${y}%` }, moves]}>
-      <Inked drawing={layer.marks} view={VIEW} width={width} height={height} />
+      <Marks layer={layer} width={width} />
     </Animated.View>
+  );
+}
+
+/** What streams comes in from outside. So much more of it is drawn, above or beside the picture. */
+function Marks({ layer: { marks, life, by = [0, 0] }, width }: { layer: Layer; width: number }) {
+  const size = width / SHEET.width;
+  const [x, y] = life === 'stream' ? by : [0, 0];
+  const view = [Math.min(0, -x), Math.min(0, -y), SHEET.width + Math.abs(x), SHEET.height + Math.abs(y)] as const;
+  return (
+    <View style={[styles.layer, { left: view[0] * size, top: view[1] * size }]}>
+      <Inked drawing={marks} view={view} width={view[2] * size} height={view[3] * size} />
+    </View>
   );
 }
 

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { colours, mix, SHADOW } from '../../ui/index.ts';
+import { colours, feel, mix, SHADOW } from '../../ui/index.ts';
 import { PAPER } from './PosterPaper.tsx';
 
 const UNROLL_MS = 1_300;
@@ -34,6 +34,7 @@ export function Unrolled({ rolled, window, onOpen, children }: UnrolledProps) {
       setOpen(true);
       latest.current();
     };
+    feel.page();
     shown.value = withTiming(full, { duration: UNROLL_MS, easing: Easing.bezier(0.45, 0.05, 0.4, 1) }, (whole) => {
       'worklet';
       if (whole) scheduleOnRN(finish);

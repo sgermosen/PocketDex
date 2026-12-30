@@ -82,10 +82,20 @@ test('a slow phone counts from the first picture of what is new: before that nob
     .last()
     .evaluate(async (light: HTMLElement) => {
       const { x, y, width, height } = light.getBoundingClientRect();
+      const made = new Promise<void>((done) => {
+        const watch = new MutationObserver(() => {
+          if (!document.querySelector('[data-testid=screen-bag]')) return;
+          watch.disconnect();
+          // the bag is there, and so long the phone draws its first picture
+          const drawn = performance.now() + 900;
+          while (performance.now() < drawn);
+          done();
+        });
+        watch.observe(document.body, { childList: true, subtree: true });
+      });
       light.click();
-      // so long it draws the first picture. The second touch has been waiting since then
-      const drawn = performance.now() + 900;
-      while (performance.now() < drawn);
+      await made;
+      // the second touch has been waiting since then
       for (let picture = 0; picture < 3; picture++) await new Promise(requestAnimationFrame);
       (document.elementFromPoint(x + width / 2, y + height / 2) as HTMLElement).click();
     });

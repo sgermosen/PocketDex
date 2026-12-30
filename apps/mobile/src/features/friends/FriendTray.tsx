@@ -5,15 +5,17 @@ import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { ask, Button, feel, KeeperMedallion, Page, SPACE, toast, useText } from '../../ui/index.ts';
 import { whyNot } from './friends.ts';
+import { useLeave } from './use-leave.ts';
 
 /** One friend: something nice to do, and a way to end it that is just as easy to find. */
 export function FriendTray({ params: { friend } }: { params: { friend: FriendInfo } }) {
   const t = useText();
+  const leave = useLeave();
   const [busy, setBusy] = useState(false);
   const name = t.nickname(friend.nickname);
   const end = async (): Promise<void> => {
     setBusy(true);
-    if (await endFriendship(t, friend)) nav.back();
+    if (await endFriendship(t, friend)) leave();
     else setBusy(false);
   };
   return (

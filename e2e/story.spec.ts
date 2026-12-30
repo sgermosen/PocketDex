@@ -274,7 +274,7 @@ test('read to me: each line is spoken when it is its turn, and only once', async
   // a touch says it once more, on the words or on the face, and nobody talks on when the phone goes to bed
   await game.text(/This patch/).click();
   expect(await times(/This patch/)).toBe(3);
-  await game.page.getByTestId('campfire-card').getByRole('img', { name: 'Quiltimoth' }).click();
+  await game.page.getByTestId('campfire-card').getByRole('img', { name: 'Quiltimoth' }).first().click();
   expect(await times(/This patch/)).toBe(4);
   expect((await spoken()).at(-1)).toMatch(/This patch/);
   await game.tap('Home');

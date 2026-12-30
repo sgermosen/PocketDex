@@ -156,17 +156,28 @@ test('a grown-up types the code, and the letter can be taken back', async ({ gam
   await expect(at(kid, 'sent-both')).toBeVisible();
   await at(kid, 'lovely').click();
 
-  await decide(mum, true);
-  await openFriends(dad);
-  await at(dad, `no-${await playerOf(kid)}`).click();
-  await expect(at(dad, `no-${await playerOf(kid)}`)).toHaveCount(0);
-  // a no is never told. The letter lies there until somebody takes it back
-  await expect(at(kid, `letter-${dadId}`)).toContainText('Your letter is on its way.');
-  await at(kid, `letter-${dadId}`).click();
+  const letter = at(kid, `letter-${dadId}`);
+  await letter.click();
   await expect(at(kid, 'letter')).toBeVisible();
   await kid.picture('letter', all);
   await at(kid, 'take-back').click();
-  await expect(at(kid, `letter-${dadId}`)).toHaveCount(0);
+  await expect(letter).toHaveCount(0);
+  await kid.at('friends');
+
+  // the second one arrives, and over there somebody says no: it is gone on both phones, and no word says why
+  await kid.do((g, code) => g.services.net.call('POST /v1/friends', { body: { code } }), await codeOf(dad));
+  await decide(mum, true);
+  await expect(letter).toContainText('Your letter is on its way.');
+  await letter.click();
+  await expect(at(kid, 'letter')).toBeVisible();
+  await openFriends(dad);
+  const no = at(dad, `no-${await playerOf(kid)}`);
+  await no.click();
+  await expect(no).toHaveCount(0);
+  await expect(at(kid, 'letter'), 'nobody can take back what is not there any more').toHaveCount(0);
+  await expect(letter).toHaveCount(0);
+  await expect(kid.page.getByRole('alert').filter({ hasText: /\S/ })).toHaveCount(0);
+  await expect(at(kid, 'own-card'), 'only the letter has closed').toBeVisible();
 });
 
 test('a grown-up looks after the friends of a child, and ends one of them', async ({ game: mum, anotherPhone }) => {

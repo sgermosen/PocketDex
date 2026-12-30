@@ -9,7 +9,7 @@ import { services } from '../../services/index.ts';
 import { ask, Button, Card, colours, feel, KeeperMedallion, SPACE, toast, useText, Words } from '../../ui/index.ts';
 import { whyNot } from './friends.ts';
 
-/** Both answers weigh the same: a no is as fine as a yes, and nobody over there hears about it. */
+/** Both answers weigh the same: a no is as fine as a yes. Over there the letter is gone then, and no word says why. */
 export function Asking({ friend, again }: { friend: FriendInfo; again(): void }) {
   const t = useText();
   const { width } = useWindowDimensions();

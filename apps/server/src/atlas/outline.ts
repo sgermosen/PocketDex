@@ -17,16 +17,16 @@ interface Ring {
 export type Outline = readonly Ring[];
 
 export function readOutline(text: string): Outline {
-  // the first line is a name, often just "none" and sometimes nothing at all
   const lines = text
     .split('\n')
     .map((line, i) => ({ words: line.trim(), number: i + 1 }))
-    .slice(1)
     .filter(({ words }) => words);
   const broken = (number: number, why: string) => new PlainError(`Line ${number} of the outline: ${why}`);
   const rings: Ring[] = [];
   let ring: Ring | null = null;
-  for (const { words, number } of lines) {
+  // the first line is the name of all, often just "none". Where it is missing, the first ring begins at once
+  const hasName = !(lines[1] && pointIn(lines[1].words));
+  for (const { words, number } of lines.slice(hasName ? 1 : 0)) {
     const point = pointIn(words);
     if (words === 'END') {
       if (!ring) return rings;

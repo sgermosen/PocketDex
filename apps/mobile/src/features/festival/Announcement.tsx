@@ -41,12 +41,18 @@ export function Dates({ text, again, inks, narrow }: { text: string; again?: str
     <View style={styles.dates}>
       <View style={styles.when}>
         <Rule colour={inks.key} />
-        <Words kind={narrow ? 'strong' : 'heading'} align="center" color={inks.key} accessibilityRole="text">
+        <Words
+          kind={narrow ? 'strong' : 'heading'}
+          align="center"
+          color={inks.key}
+          accessibilityRole="text"
+          style={narrow ? undefined : styles.day}
+        >
           {text}
         </Words>
         <Rule colour={inks.key} below />
       </View>
-      {again ? <Stamp text={again} colour={readableUnder(inks.third, PAPER, 4.8)} size={narrow ? 104 : 116} /> : null}
+      {again ? <Stamp text={again} colour={readableUnder(inks.third, PAPER, 4.8)} size={narrow ? 104 : 112} /> : null}
     </View>
   );
 }
@@ -168,8 +174,10 @@ const styles = StyleSheet.create({
     borderLeftWidth: 11,
     borderLeftColor: 'transparent',
   },
-  dates: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.medium },
+  dates: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
   when: { flexShrink: 1, flexGrow: 1, maxWidth: 420, gap: 6 },
+  // two lines are enough for the longest day beside the stamp
+  day: { fontSize: 20, lineHeight: 26 },
   rule: { height: 6 },
   over: { borderTopWidth: 3, borderBottomWidth: 1 },
   under: { borderTopWidth: 1, borderBottomWidth: 3 },

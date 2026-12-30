@@ -152,6 +152,28 @@ function Hung({ event, poster, several, onTurn }: HungProps) {
   return (
     <ThemeProvider realm={theme}>
       <Wall sky={look.sky} inks={inks}>
+        <View style={[styles.header, { top: insets.top + room.top + SPACE.tiny }]} pointerEvents="box-none">
+          <IconButton
+            icon="sign-back"
+            label={t('common.button.back')}
+            feeling="back"
+            onPress={() => nav.back()}
+            testID="back"
+          />
+          <View style={styles.several} pointerEvents="box-none">
+            {several.map((one) => (
+              <IconButton
+                key={one.id}
+                icon={iconOr(one.theme.icon, 'sun')}
+                label={one.name}
+                held={one.id === event.id}
+                {...(one.id === event.id ? { colour: look.accent } : {})}
+                onPress={() => onTurn(one.id)}
+                testID={`turn-${one.id}`}
+              />
+            ))}
+          </View>
+        </View>
         <View style={{ height: top }} />
         <View ref={guide.window} collapsable={false} style={styles.window}>
           <ScrollView
@@ -215,27 +237,6 @@ function Hung({ event, poster, several, onTurn }: HungProps) {
             />
           )}
         </View>
-        <View style={[styles.header, { top: insets.top + room.top + SPACE.tiny }]} pointerEvents="box-none">
-          <IconButton
-            icon="sign-back"
-            label={t('common.button.back')}
-            feeling="back"
-            onPress={() => nav.back()}
-            testID="back"
-          />
-          <View style={styles.several} pointerEvents="box-none">
-            {several.map((one) => (
-              <IconButton
-                key={one.id}
-                icon={iconOr(one.theme.icon, 'sun')}
-                label={one.name}
-                held={one.id === event.id}
-                onPress={() => onTurn(one.id)}
-                testID={`turn-${one.id}`}
-              />
-            ))}
-          </View>
-        </View>
       </Wall>
     </ThemeProvider>
   );
@@ -271,8 +272,10 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     backgroundColor: colours.paper,
   },
+  // first for whoever listens, and in front of everything
   header: {
     position: 'absolute',
+    zIndex: 1,
     left: 0,
     right: 0,
     flexDirection: 'row',

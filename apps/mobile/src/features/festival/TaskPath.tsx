@@ -99,6 +99,8 @@ function Stop({ task: { quest, state, have, status }, size, turn, chosen, onPres
   useEffect(() => {
     large.value = glide(chosen ? 1 : 0, calm);
   }, [chosen, calm, large]);
+  /** It gives way under the finger. */
+  const down = useSharedValue(0);
   const up = useSharedValue(0);
   // a full one hops once, and is quiet then: it rings like a small bell all the same
   useEffect(() => {
@@ -109,7 +111,7 @@ function Stop({ task: { quest, state, have, status }, size, turn, chosen, onPres
     };
   }, [full, calm, turn, up]);
   const stands = useAnimatedStyle(() => ({
-    transform: [{ translateY: -16 * up.value }, { scale: 1 + large.value * 0.09 }],
+    transform: [{ translateY: -16 * up.value }, { scale: 1 + large.value * 0.09 - down.value * 0.06 }],
   }));
 
   return (
@@ -117,6 +119,12 @@ function Stop({ task: { quest, state, have, status }, size, turn, chosen, onPres
       accessibilityRole="button"
       accessibilityLabel={label}
       aria-selected={chosen}
+      onPressIn={() => {
+        down.value = glide(1, calm, 'press');
+      }}
+      onPressOut={() => {
+        down.value = glide(0, calm, 'pop');
+      }}
       onPress={() => {
         feel.tap();
         onPress();
