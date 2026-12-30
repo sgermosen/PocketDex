@@ -161,6 +161,11 @@ test('the globe speaks about the thread only on the first day without anybody wh
   await isSeen(kid, 'The thread to your family has come off.');
   await kid.picture('thread-asleep', { also: ALL });
   await setOut(kid);
+  // as long as somebody is there who follows the walkers, they matter more
+  await kid.do(async (g) => {
+    g.stores.game.setState(({ player }) => ({ player: { ...player, personal: [] } }));
+    await g.walk(2, 45);
+  });
   await expect(at(kid, 'trouble-thread')).toBeVisible();
   expect(await livesThere(kid)).toBe(0);
   await kid.picture('thread', { also: ALL });

@@ -6,8 +6,8 @@ export interface TopRowProps {
   /** The way out. Not in the last beats, where nothing waits any more. */
   later: boolean;
   onLater(): void;
-  /** Opens the door into the real room. null = this phone or this family has none, or we are in there already. */
-  onRoom: (() => void) | null;
+  /** The door into the real room. null = this phone or this family has none, or it is too late to go in. */
+  door: { open: boolean; onPress(): void } | null;
   /** One lantern for each round. null = not now. */
   rounds: { round: number; rounds: number } | null;
   /** Children under seven only see the lanterns. */
@@ -17,8 +17,8 @@ export interface TopRowProps {
 /** Points. Below this four lanterns and two buttons need to move closer together. */
 const NARROW = 360;
 
-/** The upper edge. In its right corner is the door into the real room. */
-export function TopRow({ later, onLater, onRoom, rounds, numbers }: TopRowProps) {
+/** The upper edge. In its right corner is the door into the real room, and in there the same corner closes the camera. */
+export function TopRow({ later, onLater, door, rounds, numbers }: TopRowProps) {
   const t = useText();
   const narrow = useWindowDimensions().width < NARROW;
   return (
@@ -54,8 +54,14 @@ export function TopRow({ later, onLater, onRoom, rounds, numbers }: TopRowProps)
         </Animated.View>
       ) : null}
       <View style={styles.corner} pointerEvents="box-none">
-        {onRoom ? (
-          <IconButton icon="room" label={t('ar.button.enter')} onPress={onRoom} testID="encounter-room" />
+        {door ? (
+          <IconButton
+            icon={door.open ? 'sign-close' : 'room'}
+            label={t(door.open ? 'ar.button.leave' : 'ar.button.enter')}
+            feeling={door.open ? 'close' : 'tap'}
+            onPress={door.onPress}
+            testID={door.open ? 'encounter-leave-room' : 'encounter-room'}
+          />
         ) : null}
       </View>
     </View>

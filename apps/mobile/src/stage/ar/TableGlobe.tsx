@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { useGame } from '../../state/index.ts';
 import { feel } from '../../ui/index.ts';
+import { SoftShadow } from '../actors/Body.tsx';
 import { director } from '../director.ts';
 import { burst } from '../effects/Effects.tsx';
 import { MIST_PUFF, SNOW } from '../effects/recipes.ts';
@@ -32,6 +33,8 @@ import { room, roomStore } from './room.ts';
 /** Metres on the table: from the middle of the glass to its edge, and from the table to that middle. */
 export const GLASS = 0.2;
 export const MIDDLE = 0.62 * GLASS;
+/** The wooden foot is a little wider than the glass, and so is the dark below it. */
+const FOOT = 0.48;
 /** Milliseconds of building in every frame. While the curtain is closed nobody sees a stutter. */
 const SLICE_MS = 3;
 const HURRY_MS = 14;
@@ -72,6 +75,8 @@ export function TableGlobe() {
   return (
     <>
       <ViroNode ref={whole} scale={[HIDDEN, HIDDEN, HIDDEN]}>
+        {/* also where the phone draws no shadow of the sun, or the globe floats over the table */}
+        <SoftShadow width={FOOT} strength={0.8} />
         <ViroNode position={[0, MIDDLE, 0]}>
           {/* as a prop, because `size` in place.ts leaves out steps that are as small as this number */}
           <ViroNode scale={[small, small, small]}>

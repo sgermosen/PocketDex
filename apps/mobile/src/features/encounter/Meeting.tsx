@@ -147,24 +147,28 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
         // once it has found its way out, its name stands on a ribbon, and that is a heading already
         {...(beat === 'colours' || beat === 'card' ? {} : { spoken: t('shell.story.misted') })}
         under={
-          // the card needs the whole height, and there is nothing left that could wait
+          // the card needs the whole height, and there is nothing left that could wait. Only a camera needs its way back until the end
           beat === 'card' && !camera.open ? null : (
             <>
-              {beat === 'card' ? null : (
-                <TopRow
-                  later={canWait(beat)}
-                  onLater={away}
-                  onRoom={camera.can && !camera.open && canWait(beat) ? () => void enter() : null}
-                  rounds={
-                    beat === 'soothe' || beat === 'answer'
-                      ? { round: Math.min(e.round, e.rounds), rounds: e.rounds }
+              <TopRow
+                later={canWait(beat)}
+                onLater={away}
+                door={
+                  camera.open
+                    ? { open: true, onPress: camera.leave }
+                    : camera.can && canWait(beat)
+                      ? { open: false, onPress: () => void enter() }
                       : null
-                  }
-                  numbers={ageBand !== 'little'}
-                />
-              )}
+                }
+                rounds={
+                  beat === 'soothe' || beat === 'answer'
+                    ? { round: Math.min(e.round, e.rounds), rounds: e.rounds }
+                    : null
+                }
+                numbers={ageBand !== 'little'}
+              />
               {/* on the way the sign with the shoe says it already */}
-              <RoomSigns room={walksOn ? { ...camera, hint: null } : camera} />
+              <RoomSigns room={walksOn ? { ...camera, hint: null } : camera} small />
             </>
           )
         }

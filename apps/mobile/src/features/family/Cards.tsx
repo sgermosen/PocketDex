@@ -163,7 +163,8 @@ const styles = StyleSheet.create({
   words: { flexShrink: 1, flexGrow: 1 },
   unplugged: { alignItems: 'center', gap: SPACE.medium },
   low: { gap: SPACE.small, paddingVertical: SPACE.medium },
-  ways: { alignItems: 'center', gap: SPACE.tiny },
+  // over the inner edge of the card: the second way stands in one line then, and the table keeps its room
+  ways: { alignSelf: 'stretch', alignItems: 'center', gap: SPACE.tiny, marginHorizontal: -SPACE.medium },
   sentence: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   seen: {
     flexDirection: 'row',

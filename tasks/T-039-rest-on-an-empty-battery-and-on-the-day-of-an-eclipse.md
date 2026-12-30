@@ -71,7 +71,7 @@ eye, and it does not hurt when it happens. The page for families already promise
 Just started.
 
 ## Where it stands
-**Seen from outside (the lead, 07:42 UTC), done already, only so that you find your files again:** `features/rules.test.ts` was red on GitHub, because `outing/Handshake.tsx` took two things out of the folder of the globe, and one feature never imports another. What both need lives beside the features now: `useSleepyBattery` in `state/battery.ts` (like the evening in `state/dusk.ts`), `isBatterySleepy` in `services/shared/battery.ts`, `ECLIPSE_SIGN` in `ui/game/eclipse-sign.tsx`. `useBatteryNote` stayed with the globe. All 2,738 tests of the app are green.
+**Seen from outside (the lead, 07:36 UTC), done already, only so that you find your files again:** `features/rules.test.ts` was red on GitHub, because `outing/Handshake.tsx` took two things out of the folder of the globe, and one feature never imports another. What both need lives beside the features now: `useSleepyBattery` in `state/battery.ts` (like the evening in `state/dusk.ts`), `isBatterySleepy` in `services/shared/battery.ts`, `ECLIPSE_SIGN` in `ui/game/eclipse-sign.tsx`. `useBatteryNote` stayed with the globe. All 2,738 tests of the app are green.
 
 **Written and type-correct (07:25 UTC), unit tests green; the browser tests play for the first time.**
 - Rules: ten eclipses from 2027 to 2030 in `packages/core/src/eclipses.ts`. `outing.start`, `outing.extend` and `tick` know them, before quiet hours and a full day. The server needs no list of codes: it takes the type, and `ui/text/problem.ts` says "Something wobbled" for a code that an app does not know

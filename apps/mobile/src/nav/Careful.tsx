@@ -86,7 +86,7 @@ export function Tripped({
               icon="phone"
               kind="quiet"
               wide
-              onPress={() => void setUpAgain(t('common.phone.setUpWhy'))}
+              onPress={() => void setUpAgain(t('common.phone.setUp'))}
               testID="tripped-set-up"
             />
           ) : null}
@@ -100,6 +100,7 @@ export function Tripped({
         </Words>
         {unsure ? null : <Words align="center">{t('shell.tripped.text')}</Words>}
         {trouble ? <Words align="center">{t(`common.phone.${trouble}`)}</Words> : null}
+        {trouble === 'shut' ? <Words align="center">{t('common.phone.setUpWhy')}</Words> : null}
         <Words kind="label" color="soft" align="center" selectable testID="tripped-code">
           {t('shell.tripped.code', { code })}
         </Words>
