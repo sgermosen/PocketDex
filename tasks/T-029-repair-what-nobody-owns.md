@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: S
 area: app
-status: open
+status: taken
+since: 2026-12-30 00:52
+by: 2026-12-29-a
 needs: [T-021]
 files: [apps/mobile/src/Root.tsx, apps/mobile/src/stage/Root.tsx, apps/mobile/src/stage/use-quality.ts, apps/mobile/src/stage/scenes/Scenery.tsx, apps/mobile/src/stage/globe/Landmarks.tsx, apps/mobile/src/ui/surfaces/Dialog.tsx, tools/measure.mjs, tools/tasks.mjs, tools/test/handover.test.ts]
 verify: npx vitest run --project mobile stage ui && npx vitest run --project tools && npm run typecheck

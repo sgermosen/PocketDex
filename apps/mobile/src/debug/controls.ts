@@ -318,6 +318,8 @@ export const controls = {
     before?.end();
   },
   cue: (cue: StageCue): void => director.cue(cue),
+  /** Files that the stage is still waiting for. */
+  awaited: director.awaited,
   /** What can be touched on stage, and where on the screen. Friends walk about: ask again before every touch. */
   touchables,
   /** What the stage has told the screens about touches since the start. */

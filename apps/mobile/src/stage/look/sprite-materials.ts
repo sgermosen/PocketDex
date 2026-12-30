@@ -32,7 +32,7 @@ export function useSprites(names: readonly SpriteName[]): Files | null {
       return;
     }
     let wanted = true;
-    const done = director.loading();
+    const done = director.loading(true, key);
     Promise.all(names.map(spriteFile))
       .then(() => wanted && setFiles({ key, files: read(names) }))
       .catch((error: unknown) => console.warn('The stage could not draw a sprite', error))

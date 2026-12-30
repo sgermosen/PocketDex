@@ -176,8 +176,8 @@ export function createDirector(first: StageScene = { kind: 'empty' }) {
     },
 
     /** Something of the set is still being loaded. Call the result when it is there. waits = the curtain stays closed until then. */
-    loading(waits = true): () => void {
-      const mark = Symbol('loading');
+    loading(waits = true, name = 'something'): () => void {
+      const mark = Symbol(name);
       missing.add(mark);
       if (waits) loading.set(mark, clock);
       return () => {
@@ -187,6 +187,8 @@ export function createDirector(first: StageScene = { kind: 'empty' }) {
     },
     /** Really everything is there. The curtain opens earlier, but a picture for people to judge waits for this. */
     complete: (): boolean => ready() && missing.size === 0,
+    /** Names of what is not there yet, for somebody who wonders why it takes so long. */
+    awaited: (): string[] => [...missing].map(({ description }) => description!),
 
     /** Effects that are asked for during a scene change wait for the new set. */
     cue(cue: StageCue): void {

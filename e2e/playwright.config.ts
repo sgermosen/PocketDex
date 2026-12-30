@@ -7,7 +7,7 @@
  * Pictures of every state: .shots/<file>/<name>.<language>.png
  */
 import { defineConfig } from '@playwright/test';
-import { SIZES } from './support/game.ts';
+import { PATIENCE, SIZES } from './support/game.ts';
 import { folders, urls } from './support/ports.mjs';
 
 const ci = !!process.env.CI;
@@ -16,10 +16,12 @@ export default defineConfig({
   testDir: '.',
   testMatch: '*.spec.ts',
   outputDir: folders.results,
-  timeout: 90_000,
-  expect: { timeout: 15_000 },
-  // the 3D engine draws without a graphics card and needs a processor of its own
-  workers: ci ? 2 : 1,
+  timeout: 90_000 * PATIENCE,
+  expect: { timeout: 15_000 * PATIENCE },
+  // the 3D engine draws without a graphics card and needs all processors for itself
+  workers: 1,
+  // on GitHub several machines share the tests: this way each of them gets the same number, not the same number of files
+  fullyParallel: ci,
   forbidOnly: ci,
   // a test that fails sometimes is a mistake in the game or in the test, and both have to be repaired
   retries: 0,

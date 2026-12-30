@@ -338,7 +338,9 @@ Everything from `../../ui/index.ts`. Buttons are toys, panels are paper: no own 
 | `Hearts`, `ProgressRibbon` | Friendship, a way that fills | `value` 0-5 · `value` 0-1, `text icon`; both `label` |
 | `GoalRow`, `GoalPatch` | What there is to do in a stage, festival or quest · its picture alone | `goal have content`, `quiet` for a bonus, `title words` when it has a name of its own · `goal content size met`. Both: `ringing` while a present waits. Without React: `pictureOf`, `sentenceOf`, `progressOf`, and `inSentences` for what a screen reader says |
 | `Rewards` | What there is to get | `grants content size`, `named` writes the names below, `met={(id) => ...}` keeps whoever was not met a surprise |
-| `QrCode` | For the camera of another phone | `value label`. To read one: `CodeScanner` from `../../services/scanner/index.ts` |
+| `QrCode` | For the camera of another phone | `value label` |
+| `ScanWindow` from `../../services/scanner/index.ts` | Reads a code. Asks for the camera after a touch, says what is wrong with it, and closes it while another screen lies above | `hint` below the window, `onCode(text)`, `paused` while the answer is on the screen. The text can be anything, also the address of a stranger: look whether it is ours (`codeFromLink`, `familyCode` from `nav/`), never show or open it. Beside it stands a second way that needs no camera |
+| `LegalText` | A text of `docs/legal`: consent, notice, rules | `blocks` = `LEGAL[languageOf(language)].refunds.blocks` from `../../generated/legal.ts` (the first one is the title, only the consent has none), `values={{ nickname }}` as people see it, `ticked onTick(index, on)` for the boxes (left out: only drawn), `onDocument(id)`, `onLink={openOutside}` |
 
 Effects from `../../fx/index.ts`: `MistVeil {amount, wipe, onWipe}`, `RibbonStroke {points, colour}` with `addPoint`, `RibbonPath {path, seconds, onDone}`, `Sparkles`, `TrailDust {at}`, `PageShine {run}`, `SunsetWash {amount}`.
 How a gesture feeds them: `apps/mobile/src/features/gallery/pages/Effects.tsx`.
@@ -387,7 +389,7 @@ buttons with it), and `Painted` with `usePainted` and `Middle` for phones withou
 | Waiting | No answer yet | `Loading`. While something is loaded again, the old list stays |
 | Offline | `NetError.code` is `offline` or `timeout` | Nothing, as long as nothing needs the network. Otherwise `problemText(t, error)` and `common.button.tryAgain` with `again`. Only commands are sent later: never promise it for a call to the server |
 | Guest | `useSession((s) => s.status) === 'guest'` | Everything that works without an account. Otherwise an envelope for the grown-up that opens `account` |
-| No permission | `(await services.camera.request()) !== 'granted'` | Why it is needed, another way, and `services.device.openSettings()` |
+| No permission | `(await services.location.request()) !== 'granted'` | Why it is needed, another way, and `services.device.openSettings()`. For the camera `ScanWindow` does it |
 | Broken | The component throws | Every screen has a net: *"I tripped. Again?"* with a code. Never catch a mistake to hide it |
 
 ## 14. Tests without a phone
@@ -450,7 +452,7 @@ Source with comments: `apps/mobile/src/debug/controls.ts`. In the console of `np
 | Phone | `offline(on)` · `permit('steps' \| 'location' \| 'camera', permission)` · `scan(text, timeoutMs?)`* holds a code in front of the camera · `keyboard(points)` opens a keyboard of this height, 0 closes it: touch a field first · `diary()` {sounds music haptics notes shared saved opened awake} · `save()`* |
 | Grown-up | `grownUp('ask' \| 'yes' \| 'no')` what the question answers · `ask(reason)`* · `question()` · `parent(open)` opens the area without a question · `pay('approve' \| 'decline' \| 'cancel' \| 'later' \| null)` · `agreeLater()`* |
 | Game | `ready()` · `guest(profile?)` · `run(command, { parent? }?)` · `give(grants)` guests only · `sandbox(on)` no caps and no quiet hours · `state()` {phase sync player time online device session world screen stageReady} |
-| Look | `nav.push(...)`, `nav.reset(...)`, `nav.back()`, `nav.current` · `scene(scene \| null, covers?)` shows a 3D scene without its screen · `cue(cue)` · `stage(timeoutMs?, whole?)`* waits for the picture, `whole` also for the last file and until the camera stands still · `touchables()` what a finger can touch in the picture now and where on the screen, for `page.mouse.click(x, y)` · `touched()` what the picture has told about touches · `quality(level)` · `weather(air \| null)` |
+| Look | `nav.push(...)`, `nav.reset(...)`, `nav.back()`, `nav.current` · `scene(scene \| null, covers?)` shows a 3D scene without its screen · `cue(cue)` · `stage(timeoutMs?, whole?)`* waits for the picture, `whole` also for the last file and until the camera stands still · `awaited()` names the files that are not there yet · `touchables()` what a finger can touch in the picture now and where on the screen, for `page.mouse.click(x, y)` · `touched()` what the picture has told about touches · `quality(level)` · `weather(air \| null)` |
 | The rest | `stores.game device session world party payments` · `services` |
 
 ## 17. Helpers with their own task
@@ -460,7 +462,6 @@ Do not build these inside a feature. If you need one that is not there yet, add 
 | Helper | Task |
 |---|---|
 | `usePack(id)`: how much of the models of a globe is there | T-040 |
-| `LegalText`, `ScanWindow` | T-069 |
 
 ## 18. Easy to get wrong
 

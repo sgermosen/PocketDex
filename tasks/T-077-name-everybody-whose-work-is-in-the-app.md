@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-29 23:58
 by: 2026-12-29-a
 needs: []
-files: [tools/licences.mjs, tools/test/licences.test.ts (new), apps/mobile/assets/licences.data (new), apps/mobile/src/services/licences.ts (new), docs/THIRD_PARTY.md, .gitattributes]
+files: [tools/licences.mjs, tools/licences/by-hand.json (new), tools/licences/texts/ (new), tools/licences/notices/ (new), tools/test/licences.test.ts (new), apps/mobile/assets/licences.data (new), apps/mobile/src/services/licences.ts (new), apps/mobile/test/licences.test.ts (new), docs/THIRD_PARTY.md, .gitattributes]
 verify: npx vitest run --project tools licences && npm run licences -- --check && npm run typecheck
 parts: []
 ---
@@ -53,15 +53,19 @@ enough to be carried along (gap G6 in `docs/COMPLIANCE.md`).
 - [ ] A new dependency without a licence file still gets an entry, and one with a forbidden licence still fails as before.
 
 ## Where it stands
-**Works:** nothing in the repository yet. The research is done for the most part: which native parts are inside, and where their licences are.
-**Missing:** everything under *Steps*. Next step: `reachable` and `notice` in `tools/licences.mjs` with `tools/test/licences.test.ts`.
+**Works (30 December 2026):** `npm run licences` writes `docs/THIRD_PARTY.md` and `apps/mobile/assets/licences.data` (110 KB, 291 parts, 44 texts), `--check` compares both. `readLicences()` gives them to the app. Tests: `tools/test/licences.test.ts`, `apps/mobile/test/licences.test.ts`.
+**Missing:** a second look at every line of `tools/licences/by-hand.json`, a try with a fresh `npm ci`. Next step: that try, in a folder of its own.
 
-What the research found, 30 December 2026 (sources: `raw.githubusercontent.com` can be reached from here, Maven of Google cannot):
+**Decisions and their reasons**
 
-- **The list of the pods on the iPhone is known** from the log of the build of 24 December: DoubleConversion, RCT-Folly, SocketRocket, ViroKit, Yoga, boost, fast_float, fmt, glog, hermes-engine, OpenIAP (Swift package) and,
-  inside of `expo-image`, SDWebImage with its AVIF, SVG and WebP coders, libavif, libdav1d. ZXingObjC is not in the app: `barcodeScannerEnabled` is false.
-- **What is really in the bundle** (`expo export:embed` for Android and iPhone with source maps, 30 December 2026): 70 packages, the same on both phones. The lock file reaches 68 of them with the patterns of step 1. Missing were `@expo/cli`
-  (its `metro-require/require.js` is the function `require` of every bundle) and `@react-native/js-polyfills`. **Decision:** both are listed, without what they depend on. `metro-runtime` and `@expo/metro-runtime` are not inside.
-- **The podspec of DoubleConversion says MIT, its source says BSD-3-Clause.** So the licence is taken from the source, never from a podspec.
-- **The 3D engine carries others along** (names of functions in `libviro_renderer.so`, sources in `ReactVision/virocore`): Bullet, FreeType, Protocol Buffers, Poly2Tri, tinygltf, tinyobjloader, stb_image, JSON for Modern C++,
-  GLM, GIFLIB, the Google VR SDK, the OpenXR loader and the ARCore SDK.
+- **Two packages are inside although they look like tools:** `@expo/cli` (its `metro-require/require.js` is the function `require` of every bundle) and `@react-native/js-polyfills`. Found with source maps of both phones: 70 packages are in the bundle, the lock file reaches 68 of them with the patterns of step 1.
+  `@reactvision/viro-web-renderer` is a tool on a phone, but it draws the browser version that we show to people (`npm run playable`). The three stand in `ALSO_INSIDE`, without what they depend on.
+- **What libraries carry along** stands in `tools/licences/by-hand.json`, under the package that brings it. The tool complains when that package has left the app, and when a package brings a list of third parties that nobody has looked at. The document shows the list in a second table.
+- **Each notice of a native part is the one from its source** (`tools/licences/notices/`), because the words of BSD differ from project to project. Whoever uses the general words of MIT, ISC, Apache or zlib only has its owners in the list. A podspec is not a source: the one of DoubleConversion says MIT, its source says BSD-3-Clause.
+- **`tools/licences/texts/` has the text of every licence that we allow**, so a new dependency without a licence file always gets one. Without an owner in its files we name the author of its `package.json`, then the package.
+- **FreeType, the Independent JPEG Group and Adobe's DNG SDK only get the sentence that they ask for** and the way to the rest: 15 KB less, and a finished program needs no more.
+- **The libraries of Google that are not open source** (shop, messages, location, "genuine app", AR) are named with the address of their terms. The notices that ARCore and the Google VR SDK carry along are 120 KB and 300 KB long, so we only link to them.
+- **Paragraphs stay** in the texts: somebody reads them on a phone. Two texts are the same when only the heading, line breaks or quotation marks differ.
+- **A forbidden licence stops the tool before it writes**, and every version of a package is looked at: `lru-cache` has two licences, which the old tool did not show.
+
+**Not compared:** the list of the finished apps. The iPhone: names of the pods from the log of the build of 24 December, all of them are in the list. Android: build files and POMs of Maven Central; the Maven of Google and the results of our GitHub runs cannot be reached from the container.

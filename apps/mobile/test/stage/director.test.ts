@@ -55,12 +55,14 @@ describe('the director of the stage', () => {
     const director = createDirector();
     director.wish(GLOBE);
     pass(director, CLOSE_MS + 16);
-    const arrived = director.loading(false);
+    const arrived = director.loading(false, 'fence');
     pass(director, 1_000);
     expect(director.ready()).toBe(true);
     expect(director.complete()).toBe(false);
+    expect(director.awaited()).toEqual(['fence']);
     arrived();
     expect(director.complete()).toBe(true);
+    expect(director.awaited()).toEqual([]);
   });
 
   it('does not wait for ever for a file that never comes', () => {

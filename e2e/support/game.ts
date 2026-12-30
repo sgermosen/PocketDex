@@ -20,6 +20,9 @@ import type { GameControls } from '../../apps/mobile/src/debug/controls.ts';
 import { complaints } from './friendly.ts';
 import { folders, root } from './ports.mjs';
 
+/** The machines of GitHub draw the 3D picture about three times as slowly as ours. Every test gets that much more time there. */
+export const PATIENCE = process.env.CI ? 3 : 1;
+
 /** Points, as the app sees them. small = the smallest phone that we support. */
 export const SIZES = {
   phone: { width: 390, height: 844 },
@@ -218,4 +221,7 @@ export const test = base.extend<Fixtures>({
     ).toEqual([]);
   },
 });
+const giveTime = test.setTimeout;
+test.setTimeout = (ms) => giveTime(ms * PATIENCE);
+
 export { expect };

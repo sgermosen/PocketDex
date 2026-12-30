@@ -12,6 +12,7 @@ import { posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const APP = 'apps/mobile';
+const BY_HAND = 'tools/licences/by-hand.json';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (path) => readFileSync(`${root}${path}`, 'utf8');
@@ -115,8 +116,8 @@ export function notice(file) {
     // speaks about the owner in the line above
     .replace(/\n[\s/*]*(?=all rights reserved\.?$)/gim, ' ')
     .split('\n')
-    // a comment or a quotation
-    .map((line) => line.trim().replace(/^(?:\/\/|>) ?/, ''));
+    // the whole file is a comment
+    .map((line) => line.trim().replace(/^\/\/ ?/, ''));
   const names = lines.filter((line) => OWNER.test(line)).map((line) => line.replace(/^\* /, ''));
   const paragraphs = lines
     .filter((line) => !OWNER.test(line))
@@ -161,9 +162,7 @@ function noticeFiles(place, licence) {
   const files = readdirSync(`${root}${place}`, { withFileTypes: true })
     .filter((file) => file.isFile())
     .map((file) => file.name)
-    .filter(
-      (name) => /^(?:licen[cs]e|copying|notice|third.party)/i.test(name) && !/\.(?:[cm]?[jt]sx?|json)$/i.test(name),
-    )
+    .filter((name) => /^(?:licen[cs]e|copying|notice)/i.test(name) && !/\.(?:[cm]?[jt]sx?|json)$/i.test(name))
     .sort();
   const ofChoice = files.filter((file) => file.toUpperCase().includes(`-${licence.toUpperCase()}`));
   return (ofChoice.length ? ofChoice : files).map((file) => `${place}/${file}`);
@@ -218,10 +217,11 @@ function dataFile(credits) {
 }
 
 /** Everything that npm installs for people who use the app, the server or the console. */
-function shipped(lock) {
+function shipped(lock, places) {
   const rows = new Map();
   for (const [place, info] of Object.entries(lock.packages)) {
-    if (!place.includes('node_modules/') || info.dev || info.devOptional || info.link) continue;
+    const onlyBuilds = info.dev || info.devOptional;
+    if (!place.includes('node_modules/') || info.link || (onlyBuilds && !places.includes(place))) continue;
     const name = nameOf(place, info);
     const row = rows.get(name) ?? { name, versions: new Set(), licences: new Set() };
     row.versions.add(info.version);
@@ -245,7 +245,7 @@ ${packages.map(({ name, versions, licences }) => `| ${name} | ${[...versions].so
 
 ## What packages of the app carry along
 
-npm does not know these, so they are listed by hand in \`tools/licences/by-hand.json\`.
+npm does not know these, so they are listed by hand in \`${BY_HAND}\`.
 
 | Part | Licence | Comes with | Address |
 |---|---|---|---|
@@ -256,21 +256,36 @@ ${Object.entries(carried)
   .join('\n')}
 `;
 
-function main(check) {
-  const lock = JSON.parse(read('package-lock.json'));
-  const carried = JSON.parse(read('tools/licences/by-hand.json'));
-  const packages = shipped(lock);
-  const places = unique([...reachable(lock, APP), ...ALSO_INSIDE.map((name) => placeOf(lock, APP, name))]);
-  const inside = new Set(places.map((place) => nameOf(place, lock.packages[place])));
-
-  const licences = packages.flatMap(({ name, licences }) => [...licences].map((licence) => ({ name, licence })));
-  const problems = [...licences, ...Object.values(carried).flat()]
+const refused = (packages, carried) =>
+  [
+    ...packages.flatMap(({ name, licences }) => [...licences].map((licence) => ({ name, licence }))),
+    ...Object.values(carried).flat(),
+  ]
     .filter(({ licence }) => !chosen(licence))
     .map(({ name, licence }) => `Check by hand: ${name} has the licence "${licence}"`);
-  for (const name of Object.keys(carried))
-    if (!inside.has(name))
-      problems.push(`"${name}" is no longer in the app, but tools/licences/by-hand.json lists what it carries along`);
 
+/** The list by hand must know every package that says it carries others along, and none that has left the app. */
+function unsettled(lock, places, carried) {
+  const inside = new Map(places.map((place) => [nameOf(place, lock.packages[place]), place]));
+  const bringsList = (place) => readdirSync(`${root}${place}`).some((file) => /^third.party/i.test(file));
+  return [
+    ...Object.keys(carried)
+      .filter((name) => !inside.has(name))
+      .map((name) => `${name} is no longer in the app. Take what it carried along out of ${BY_HAND}`),
+    ...[...inside]
+      .filter(([name, place]) => !carried[name] && bringsList(place))
+      .map(([name]) => `${name} brings a list of third parties along. Put them into ${BY_HAND}`),
+  ];
+}
+
+function main(check) {
+  const lock = JSON.parse(read('package-lock.json'));
+  const carried = JSON.parse(read(BY_HAND));
+  const places = unique([...reachable(lock, APP), ...ALSO_INSIDE.map((name) => placeOf(lock, APP, name))]);
+  if (!places.every((place) => existsSync(`${root}${place}`))) throw new Error('Packages are missing. Run: npm ci');
+
+  const packages = shipped(lock, places);
+  const problems = [...refused(packages, carried), ...unsettled(lock, places, carried)];
   if (!problems.length) {
     const files = {
       'docs/THIRD_PARTY.md': documentFile(packages, carried),

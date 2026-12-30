@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs the app on the running emulator, starts it, takes pictures and fails when it crashes.
+# Installs the app on the running emulator, starts it, takes pictures and fails when it stumbles or crashes.
 set -euo pipefail
 mkdir -p smoke
 apk=$(ls apps/mobile/android/app/build/outputs/apk/release/*.apk | head -1)
@@ -27,7 +27,7 @@ echo "--- where the 3D view is"
 grep -iE "viro|vrt|texture|surface" smoke/views.txt | cut -c1-200 | head -40 || true
 echo "--- what the app said"
 if [ -n "$pid" ]; then grep -E " +$pid +" smoke/logcat.txt | grep -vE "TrustedTime|ziparchive|nativeloader" | cut -c1-260 | head -260 || true; fi
-if [ -s smoke/crash.txt ] || grep -qE "ReactNativeJS.*(Error|Invariant)" smoke/logcat.txt; then
+if [ -s smoke/crash.txt ] || grep -qE "ReactNativeJS.*(Error|Invariant|Stumble )" smoke/logcat.txt; then
   echo "--- the app crashed or logged an error"
   tail -150 smoke/crash.txt
   exit 1

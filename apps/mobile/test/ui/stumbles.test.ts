@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Stumble } from '../../src/nav/stumbles.ts';
 import { codeOf, remember, STUMBLES, withoutDetails } from '../../src/nav/stumbles.ts';
 
@@ -13,6 +13,19 @@ function shelf() {
 }
 
 describe('when something has gone wrong', () => {
+  beforeEach(() => void vi.spyOn(console, 'error').mockImplementation(() => undefined));
+  afterEach(() => void vi.restoreAllMocks());
+
+  it('tells the console of the phone, without details', async () => {
+    const error = new Error(
+      "Calling the 'deleteValueWithKeyAsync' function has failed\n→ Caused by: A required entitlement isn't present.",
+    );
+    await remember(shelf(), error, { ...note, where: 'start' });
+    expect(console.error).toHaveBeenCalledExactlyOnceWith(
+      expect.stringMatching(/^Stumble DRW6X in start: Error: Calling the "…" function has failed/),
+    );
+  });
+
   it('no numbers and no names are kept', () => {
     const text = withoutDetails('Cannot read "Emma" of undefined at 52.516274, 13.377704 (user \'papa\')');
     expect(text).toBe('Cannot read "…" of undefined at #, # (user "…")');

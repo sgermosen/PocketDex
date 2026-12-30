@@ -424,6 +424,19 @@ describe('what they do all day', () => {
     expect(life.asleep).toContain('friend-4');
   });
 
+  it('sends nobody into the picture of a friend that we look at', () => {
+    const { life, pilots, log, play } = open({ garden: gardenWith(3), people: awake(10), buddy: 'friend-0' });
+    play(8);
+    const at = { ...pilots.get('friend-3')!.at };
+    const near = (): string[] => [...pilots].filter(([, { goal }]) => away(goal, at) < 1.4).map(([uid]) => uid);
+    const before = near();
+    life.watch('friend-3');
+    const start = log.length;
+    play(240);
+    expect(near().filter((uid) => !before.includes(uid))).toEqual([]);
+    expect(log.slice(start).filter((idea) => idea.do === 'walk').length).toBeGreaterThan(5);
+  });
+
   it('lets a new friend stand in its pot for a while, and out at once when the pot is needed', () => {
     const garden = gardenWith(3);
     const pot = garden.pots[1]!;

@@ -387,12 +387,28 @@ describe('npm run licences', () => {
     expect(texts[place('third')]).toBe(`MIT License\n\nhttps://third.example\n\n${MIT}`);
   });
 
-  it('says when the list by hand speaks about a package that is no longer in the app', () => {
-    const { run } = game({}, { gone: [{ name: 'Bear', licence: 'MIT', address: 'https://bear.example' }] });
+  it('wants the list by hand to fit what is in the app', () => {
+    const parts = [{ name: 'Bear', licence: 'MIT', address: 'https://bear.example' }];
+    const THIRD = { 'THIRD-PARTY-LICENSES.md': 'Bear, MIT' };
+    const { run } = game(
+      { silent: { license: 'MIT', files: THIRD }, known: { license: 'MIT', files: THIRD } },
+      { gone: parts, known: parts },
+    );
     expect(run('--check')).toEqual({
       status: 1,
-      said: '"gone" is no longer in the app, but tools/licences/by-hand.json lists what it carries along',
+      said: [
+        'gone is no longer in the app. Take what it carried along out of tools/licences/by-hand.json',
+        'silent brings a list of third parties along. Put them into tools/licences/by-hand.json',
+      ].join('\n'),
     });
+  });
+
+  it('asks for npm ci when a package is not there', () => {
+    const { home, run } = game({ zebra: { license: 'MIT' } });
+    rmSync(join(home, 'node_modules/zebra'), { recursive: true });
+    const { status, said } = run();
+    expect(status).toBe(1);
+    expect(said).toContain('Packages are missing. Run: npm ci');
   });
 });
 
@@ -421,7 +437,7 @@ describe('the notices in the app', () => {
 
   it('have no owner that was overlooked in the middle of a text', () => {
     const overlooked = texts.flatMap((text) => text.match(/(?:copyright )?(?:©|\(c\)) ?\d{4}.*/gi) ?? []);
-    expect(overlooked).toEqual([expect.stringContaining('© 2026 The FreeType Project')]);
+    expect(overlooked).toEqual([expect.stringContaining('© 2015 and 2026 The FreeType Project')]);
   });
 });
 

@@ -288,6 +288,28 @@ describe('a session', () => {
     expect((await story(world, mia.id)).filter((line) => line === 'password.changed')).toHaveLength(2);
   });
 
+  it('that an owner is just ending cannot save a password of its own any more', async () => {
+    const [boss, mia] = [await colleague(world, 'owner'), await colleague(world, 'viewer')];
+    const { passwords, staff } = world.services;
+    const hash = passwords.hash.bind(passwords);
+    const by = { id: '', staffId: boss.id, email: boss.email, role: 'owner' } as const;
+    let given = '';
+    // the current password was right; now the owner is quicker than the slow hash of the next one
+    vi.spyOn(passwords, 'hash').mockImplementationOnce(async (next) => {
+      given = (await staff.change(by, mia.id, { newPassword: true })).oneTimePassword ?? '';
+      return hash(next);
+    });
+    const next = 'another good sentence';
+    const answer = await mia.phone.call('POST /admin/api/password', { body: { current: mia.password, next } });
+    vi.restoreAllMocks();
+    expect(answer).toMatchObject(wrong);
+    expect(await signIn({ ...mia, password: next, otp: mia.code() })).toMatchObject(wrong);
+    expect(await signIn({ ...mia, password: given, otp: mia.code() })).toMatchObject({
+      status: 200,
+      body: { needsPasswordChange: true },
+    });
+  });
+
   it('does not begin when something has changed while the password was checked', async () => {
     const boss = await colleague(world, 'owner');
     const { passwords, staff } = world.services;

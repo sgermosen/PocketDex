@@ -23,6 +23,8 @@ const CODE = /(?<!`)(`+)(?!`)((?:(?!\n\s*\n)[\s\S])+?)(?<!`)\1(?!`)/g;
 const LINK = /\]\(\s*([^)\s]+)|^\[[^\]]+\]:\s+(\S+)/gm;
 /** The words behind it are only looked at, not taken: the same line may hold another command. */
 const COMMAND = /\bnpm run\s(?=([^\n`|;&]*))/g;
+/** What may stand behind a name: the end of a sentence, of a bracket, of a quotation or of a folder. */
+const BEHIND = /[.,:;!?)"'/]+$/;
 
 /** Empties a part without moving what comes after it, so that the numbers of the lines stay right. */
 const blank = (text) => text.replace(/[^\n]/g, ' ');
@@ -82,7 +84,7 @@ function commandOf(words) {
   for (let i = 0; i < words.length && words[i] !== '--' && words[i] !== '#'; i++) {
     const [option, value] = words[i].split('=');
     if (option === '-w' || option === '--workspace') owner = value ?? words[++i];
-    else if (!option.startsWith('-')) name ||= words[i].replace(/[.,:!?)]+$/, '');
+    else if (!option.startsWith('-')) name ||= words[i].replace(BEHIND, '');
   }
   return { name, owner };
 }
@@ -98,7 +100,7 @@ const pathsIn = (visible) =>
       .filter(([word]) => FROM_THE_ROOT.test(word) && !PLACEHOLDER.test(word))
       .map(({ index: at, 0: word }) => ({
         at: index + mark.length + at,
-        path: word.replace(/[:#].*$/, '').replace(/[.,;)/]+$/, ''),
+        path: word.replace(/[:#].*$/, '').replace(BEHIND, ''),
       })),
   );
 

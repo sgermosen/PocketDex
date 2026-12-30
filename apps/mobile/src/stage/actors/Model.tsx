@@ -39,11 +39,12 @@ export function Model({
   const [loaded, setLoaded] = useState(false);
   const done = useRef<(() => void) | null>(null);
   const finished = useRef(false);
+  const file = JSON.stringify(source);
   useEffect(() => {
     // the engine remembers files: a second copy may be there before this effect runs
-    if (!finished.current) done.current = director.loading(waits);
+    if (!finished.current) done.current = director.loading(waits, file);
     return () => done.current?.();
-  }, [waits]);
+  }, [waits, file]);
   useEffect(() => (loaded ? materialInUse(material) : undefined), [loaded, material]);
   // the engine starts a clip again when it gets a new object, even with the same content
   const [animation] = useState(() => (clip ? { ...LOOP, name: clip } : undefined));

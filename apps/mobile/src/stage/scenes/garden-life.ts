@@ -41,6 +41,8 @@ export const MOST_WALKERS = 3;
 const PAUSE = [1.2, 3] as const;
 const NAP_S = 20;
 const NEIGHBOUR = 1.35;
+/** So much room stays free around somebody that we look at: nobody walks into the picture. */
+const PICTURE = 1.45;
 const FAR = 2.7;
 /** Turning and setting off takes a moment. */
 const SET_OFF_S = 1.2;
@@ -74,6 +76,7 @@ export function createLife(dice: () => number, garden: () => Garden) {
   };
   const walkers = (): Somebody[] => all.filter(({ walks }) => walks > time);
   const mayWalk = (): boolean => walkers().length < MOST_WALKERS;
+  const star = (): Somebody | undefined => all.find(({ uid }) => uid === watched);
   const nearby = (who: Somebody, far: number): Somebody[] =>
     all.filter((other) => other !== who && awake(other) && away(other.at, who.at) < far);
 
@@ -134,7 +137,11 @@ export function createLife(dice: () => number, garden: () => Garden) {
   function stroll(who: Somebody): boolean {
     const room = (at: Point): number =>
       Math.min(...all.filter((other) => other !== who).map((other) => away(at, other.at)));
-    const places = freeSpots().filter((spot) => away(spot, who.at) > 0.5 && away(spot, who.at) < FAR);
+    const looked = star();
+    const places = freeSpots().filter((spot) => {
+      const far = away(spot, who.at);
+      return far > 0.5 && far < FAR && !(looked && away(spot, looked.at) < PICTURE);
+    });
     // most of the time to where there is room, so that nobody ever stands in a crowd
     const [to] = [one(places), one(places)].filter((spot) => spot !== undefined).sort((a, b) => room(b) - room(a));
     const long = to && walk(who, to);
@@ -224,7 +231,7 @@ export function createLife(dice: () => number, garden: () => Garden) {
       plan(0, who.uid, { do: 'look', at: friend && dice() < 0.6 ? friend.at : 'us' });
       return rest(who, 4);
     }
-    if (time >= greeting && greet()) {
+    if (time >= greeting && !watched && greet()) {
       greeting = time + GREET_EVERY_S * mix(0.8, 1.6, dice());
       return;
     }
@@ -306,10 +313,10 @@ export function createLife(dice: () => number, garden: () => Garden) {
         next = mix(...PAUSE, dice()) * clamp(8 / Math.max(1, all.length), 0.45, 1.2);
         think();
       }
-      const star = all.find(({ uid }) => uid === watched);
-      if (star && time >= sign) {
+      const looked = star();
+      if (looked && time >= sign) {
         sign = time + WATCHED_EVERY_S * mix(0.8, 1.5, dice());
-        shine(star);
+        shine(looked);
       }
       const due = plans.filter(({ at }) => at <= time);
       if (due.length > 0) plans = plans.filter(({ at }) => at > time);

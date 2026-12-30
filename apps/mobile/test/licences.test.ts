@@ -21,7 +21,7 @@ it('reads out of the app whose work is in it', async () => {
   expect(texts[zustand?.text ?? -1]).toContain('Permission is hereby granted, free of charge');
   // letters beyond English arrive whole
   expect(parts.find(({ name }) => name === 'FreeType')?.owners).toEqual(['The FreeType Project']);
-  expect(texts.join()).toContain('copyright © 2026 The FreeType Project');
+  expect(texts.join()).toContain('copyright © 2015 and 2026 The FreeType Project');
 
   await readLicences();
   expect(readBytes.mock.calls).toEqual([[77], [77]]);

@@ -65,10 +65,32 @@ the password field and the button below it cannot be seen. In the browser there 
 - Children never type. This task adds no field to a page for children
 
 ## Done when
-- [ ] The tests above are green, and pictures of the gallery page with a pretended keyboard were looked at on the small phone
-- [ ] No screen and no feature imports `Keyboard`, `KeyboardAvoidingView` or `useKeyboard` for a form
-- [ ] *Where it stands* says which phones it was tried on. A real iPhone and one Android phone each before and after version 15 are needed; if you have none, write that and add the check to `tasks/T-005-test-augmented-reality-on-real-phones.md`
+- [x] The tests above are green, and pictures of the gallery page with a pretended keyboard were looked at on the small phone
+- [x] No screen and no feature imports `Keyboard`, `KeyboardAvoidingView` or `useKeyboard` for a form (`apps/mobile/test/features/rules.test.ts` refuses them)
+- [x] *Where it stands* says which phones it was tried on. A real iPhone and one Android phone each before and after version 15 are needed; if you have none, write that and add the check to `tasks/T-005-test-augmented-reality-on-real-phones.md`
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started.
+**Built and tested in the browser and in the layout engine of React Native. No real phone was there: step 4 of T-005 says what to try on an iPhone and on Android before and after version 15.**
+A builder needs nothing but `TextField`. The page, the sheet or the question in which somebody types ends at the keyboard, the next step stands right above it, and the field is seen with its label and its note, also when the note
+appears later. To try it: gallery page `form`, `g.keyboard(336)` after a touch on a field.
+
+- `ui/keyboard-room.ts`: the arithmetic, without React. `ui/keyboard.ts`: listens, and gives frames two hooks: `useRoomToType` (page, sheet, question: how much to keep free) and `useFieldInView` (whatever scrolls).
+- `ui/surfaces/ScrollWindow.tsx`: the scrolling part of `Page` and of `ask()`, soft edges included.
+- `debug/PretendedKeyboard.tsx`: draws the keyboard in the browser, so that a picture shows what is hidden. It takes touches like a real one: a test cannot press what lies below it.
+
+Next step: `npm run check` when the tasks of the others compile, then somebody with phones (T-005).
+
+Decisions:
+- **The upper edge counts, not the height.** The height means something else on both systems, and older Androids make the window smaller by themselves. `floor - screenY` is right for all of them: `floor` is the measured lower edge of
+  the app. So `coveredBy` takes the frame of the keyboard and not `(height, safeEdge, android)`. A keyboard that floats over a tablet hides nothing: people push it aside.
+- **Only the frame in which a field is awake makes room**, not everything that is open. So a page without a field never moves, and nothing jumps on the way from one field to the next. When the back button of Android closes the keyboard
+  the field stays awake: the next touch on it opens the keyboard without a new focus event, and the room is there again.
+- The frame looks after its field, not the field after itself: it is told when its window or what lies in it changes its size. That is also the moment when the note about a mistake appears.
+- iOS says how the keyboard moves, so our change of size moves along (`Keyboard.scheduleLayoutAnimation`). Android says it when the keyboard is there.
+- Air around the field: 24 points like the soft edges, less where there is no room. If the field needs every line, the soft edges go away: on 320 x 568 points they lay over the label.
+- `ask()` got `field`, between the text and the answers. As a `picture` the field stood above the question that it belongs to. With less than 440 points above the keyboard the answers stand beside each other without their icons.
+- Whoever opens another screen, a tray or a question has finished typing: the keyboard goes away. A page below a sheet stays awake and would have kept it over the sheet (`useEndOfTyping`).
+- In the browser the page jumps to its field instead of gliding: Chromium breaks a gliding movement off with the next letter.
+- `returnKeyType="next"` alone keeps the keyboard open on the way to the next field. No second prop for the same thing.
+- The look-over of the pictures (`e2e/support/friendly.ts`) now sees only the part of a control that its scrolling window shows: a button that is scrolled below the handle of a sheet does not lie on it.
