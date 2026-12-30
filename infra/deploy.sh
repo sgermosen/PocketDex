@@ -25,6 +25,14 @@ old=$(sed -n 's/^SERVER_IMAGE=//p' production.env | tail -n 1)
 new=${1:-$old}
 
 echo "1/4 Version $new"
+small=$(echo "${new%:*}" | tr 'A-Z' 'a-z'):${new##*:}
+case $new in
+  */*:*)
+    [ "$new" = "$small" ] || {
+      echo "Docker knows only small letters. Nothing has changed, $old goes on. Try: sh infra/deploy.sh $small" >&2
+      exit 1
+    } ;;
+esac
 # A name with a slash comes from a registry, so ask there even when this machine has an image of that name: one that was
 # built here by accident has no models.
 case $new in */*) docker pull --quiet "$new" || pulled=no ;; esac
@@ -35,7 +43,10 @@ fi
 [ -z "${pulled:-}" ] || echo "The registry did not give $new. This machine has an image of that name and takes it" >&2
 
 echo '2/4 Backup'
-compose exec -T backup backup run
+compose exec -T backup backup run || {
+  echo "No new version without a backup. Nothing has changed, $old goes on. Is the disk full? df -h" >&2
+  exit 1
+}
 
 echo '3/4 Database'
 use "$new"

@@ -73,8 +73,12 @@ if [ "$stage" = production ]; then
   case $(value ADMIN_NETWORKS) in '' | *0.0.0.0/0* | *::/0*)
     note "ADMIN_NETWORKS in infra/production.env: everybody can open the sign-in page of the console. Write your own network there" ;;
   esac
-  case $(value SERVER_IMAGE) in
-    */*) ;;
+  image=$(value SERVER_IMAGE)
+  case $image in
+    */*:*)
+      small=$(echo "${image%:*}" | tr 'A-Z' 'a-z'):${image##*:}
+      [ "$image" = "$small" ] || note "SERVER_IMAGE in infra/production.env: Docker knows only small letters. Write $small" ;;
+    */*) note "SERVER_IMAGE in infra/production.env has no version. Write $image:1.0.0" ;;
     *) note "SERVER_IMAGE in infra/production.env: the version that GitHub has published, docs/DEPLOYMENT.md, section 6.2" ;;
   esac
   case $(value MAIL_FROM) in '' | *example.com*) note "MAIL_FROM in infra/production.env is still the example: no letter would arrive" ;; esac
@@ -89,16 +93,22 @@ if [ "$stage" = production ]; then
     esac
   done
   case $(value STORE_PROVIDERS) in *apple*)
-    [ -n "$(value APPLE_TEAM_ID)" ] && [ -n "$(value APPLE_APP_ID)" ] && [ -n "$(value APPLE_API_ISSUER_ID)" ] && [ -n "$(value APPLE_API_KEY_ID)" ] ||
-      note "APPLE_... in infra/production.env"
+    for name in APPLE_TEAM_ID APPLE_APP_ID APPLE_API_ISSUER_ID APPLE_API_KEY_ID; do
+      [ -n "$(value $name)" ] || note "$name in infra/production.env: docs/DEPLOYMENT.md, section 3.2"
+    done
     [ -s "$secrets/apple_api_private_key" ] || note "infra/$secrets/apple_api_private_key: the .p8 file from App Store Connect" ;;
   esac
   case $(value STORE_PROVIDERS) in *google*)
-    [ -n "$(value GOOGLE_CERT_SHA256)" ] && [ -n "$(value GOOGLE_PUBSUB_AUDIENCE)" ] && [ -n "$(value GOOGLE_PUBSUB_ACCOUNT)" ] ||
-      note "GOOGLE_... in infra/production.env"
+    for name in GOOGLE_CERT_SHA256 GOOGLE_PUBSUB_AUDIENCE GOOGLE_PUBSUB_ACCOUNT; do
+      [ -n "$(value $name)" ] || note "$name in infra/production.env: docs/DEPLOYMENT.md, section 3.3"
+    done
     [ -s "$secrets/google_service_account" ] || note "infra/$secrets/google_service_account: the .json file from Google Cloud" ;;
   esac
-  [ -s "$secrets/backup_public_key" ] || note "infra/$secrets/backup_public_key: see docs/DEPLOYMENT.md, section 3.5"
+  if [ ! -s "$secrets/backup_public_key" ]; then
+    note "infra/$secrets/backup_public_key: see docs/DEPLOYMENT.md, section 3.5"
+  elif grep -q AGE-SECRET-KEY "$secrets/backup_public_key"; then
+    note "infra/$secrets/backup_public_key holds the PRIVATE key. Take it away from this machine, the public one is a single line that begins with age1"
+  fi
   case $(value ATLAS_PROVIDER) in
     # its streets are not where the real ones are
     '' | synthetic) note "ATLAS_PROVIDER in infra/production.env is an invented town: dangerous together with the live map" ;;

@@ -37,7 +37,8 @@ on:
   push:
     branches: ["claude/**", "release/**"]
 concurrency:
-  group: release-${{ github.ref }}-${{ contains(join(github.event.commits.*.message), '[rehearse-release]') }}
+  # of those that wait in one group GitHub keeps only the newest, so the next push would throw a waiting "send" out
+  group: release-${{ github.ref }}-${{ github.event_name }}-${{ contains(join(github.event.commits.*.message), '[rehearse-release]') }}
 permissions:
   contents: read
 env:
@@ -48,6 +49,34 @@ env:
   EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT: ${{ vars.GOOGLE_CLOUD_PROJECT }}
 
 jobs:
+  # Waits for the same "yes" as the models, and answers a minute later. Without it a password with a line break would be found after hours
+  ready:
+    name: Is everything there?
+    if: inputs.mode == 'send'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: stores
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc }
+      - run: node tools/release/ready.mjs "${{ inputs.platforms }}" "${{ inputs.track }}"
+        env: &everything
+          API_URL: ${{ vars.API_URL }}
+          GOOGLE_CLOUD_PROJECT: ${{ vars.GOOGLE_CLOUD_PROJECT }}
+          ASSET_PUBLIC_KEY: ${{ vars.ASSET_PUBLIC_KEY }}
+          ASSET_SIGNING_KEY: ${{ secrets.ASSET_SIGNING_KEY }}
+          OPERATOR_ENV: ${{ secrets.OPERATOR_ENV }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          PLAY_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APP_STORE_KEY_ID: ${{ secrets.APP_STORE_KEY_ID }}
+          APP_STORE_ISSUER_ID: ${{ secrets.APP_STORE_ISSUER_ID }}
+          APP_STORE_PRIVATE_KEY: ${{ secrets.APP_STORE_PRIVATE_KEY }}
+
   assets:
     name: Models and sounds
     if: github.event_name == 'workflow_dispatch' || contains(join(github.event.commits.*.message), '[rehearse-release]')
@@ -152,14 +181,13 @@ jobs:
     timeout-minutes: 90
     environment: ${{ inputs.mode == 'send' && 'stores' || '' }}
     steps:
-      - name: Addresses for the app
-        if: inputs.mode == 'send'
-        run: |
-          [[ "$EXPO_PUBLIC_API_URL" == https://* ]] || { echo "::error::The repository variable API_URL is missing or not https"; exit 1; }
-          [ -n "$EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT" ] || { echo "::error::The repository variable GOOGLE_CLOUD_PROJECT is missing: no purchase would work"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version-file: .nvmrc, cache: npm }
+      # somebody has said yes although the first job was red
+      - run: node tools/release/ready.mjs android "${{ inputs.track }}"
+        if: inputs.mode == 'send'
+        env: *everything
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
@@ -253,13 +281,13 @@ jobs:
     timeout-minutes: 120
     environment: ${{ inputs.mode == 'send' && 'stores' || '' }}
     steps:
-      - name: Addresses for the app
-        if: inputs.mode == 'send'
-        run: |
-          [[ "$EXPO_PUBLIC_API_URL" == https://* ]] || { echo "::error::The repository variable API_URL is missing or not https"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version-file: .nvmrc, cache: npm }
+      # somebody has said yes although the first job was red
+      - run: node tools/release/ready.mjs ios "${{ inputs.track }}"
+        if: inputs.mode == 'send'
+        env: *everything
       - run: npm ci --no-audit --no-fund
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with: { name: app-assets, path: apps/mobile }

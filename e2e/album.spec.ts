@@ -165,77 +165,120 @@ test('whoever is in a hurry leafs with quick fingers, and no touch gets lost', a
   await game.at('species');
 });
 
-test('three fingers that come before a slow phone has drawn once turn three pages', async ({ game }) => {
+type Happens = 'down' | 'move' | 'up' | 'cancel';
+/** Somebody touches the glass: which finger, what it does, and where, in shares of the page. */
+type Story = Array<[finger: number, what: Happens, share: number]>;
+/** One finger along this way. */
+const along = (path: number[], end: Happens = 'up', id = 1): Story => [
+  ...path.map((share, i): Story[number] => [id, i ? 'move' : 'down', share]),
+  [id, end, path.at(-1)!],
+];
+/**
+ * Everything in one breath, so that a phone gets no chance to draw in between, but the gesture is told that 8 ms lie between two things: a slow
+ * computer changes nothing. The mouse of a test is one finger only, and all fingers of its touches leave together. Here each has its own life.
+ */
+const onTheGlass = async (game: Game, story: Story): Promise<number> => {
+  const book = (await game.page.getByTestId('book').boundingBox())!;
+  return game.page.evaluate(
+    async ({ x, y, width, height, story }) => {
+      let pictures = 0;
+      requestAnimationFrame(() => pictures++);
+      // a browser only catches fingers that are really there
+      Element.prototype.setPointerCapture = () => {};
+      Element.prototype.releasePointerCapture = () => {};
+      const start = performance.now();
+      for (const [i, [pointerId, what, share]] of story.entries()) {
+        const clientX = x + width * share;
+        const clientY = y + height * 0.6;
+        const gone = what === 'up' || what === 'cancel';
+        const event = new PointerEvent(`pointer${what}`, {
+          ...{ clientX, clientY, pointerId, buttons: gone ? 0 : 1, button: what === 'move' ? -1 : 0 },
+          ...{ pointerType: 'touch', bubbles: true, isPrimary: pointerId === 1 },
+        });
+        Object.defineProperty(event, 'timeStamp', { value: start + i * 8 });
+        document.elementFromPoint(clientX, clientY)!.dispatchEvent(event);
+        // the gesture tidies up behind itself, which takes no time
+        if (gone) for (let tick = 0; tick < 5; tick++) await Promise.resolve();
+      }
+      return pictures;
+    },
+    { ...book, story },
+  );
+};
+/** The first page of the album, as soon as a finger counts. */
+const openBook = async (game: Game): Promise<void> => {
   await game.open({ age: 'kid' });
   await looked(game);
   await album(game);
   await expect(game.text('Page 1 of 5')).toBeVisible();
   await expect(game.page.getByTestId('first-moments')).toHaveCount(0);
-  const book = (await game.page.getByTestId('book').boundingBox())!;
-  // everything in one breath: the app gets no chance to draw in between, as on a phone that is busy
-  const drawn = await game.page.evaluate(async ({ x, y, width, height }) => {
-    let pictures = 0;
-    requestAnimationFrame(() => pictures++);
-    const finger = (type: string, share: number, buttons: number): void => {
-      const [clientX, clientY] = [x + width * share, y + height * 0.6];
-      const about = { clientX, clientY, buttons, button: type === 'pointermove' ? -1 : 0, pointerId: 1 };
-      const target = document.elementFromPoint(clientX, clientY)!;
-      target.dispatchEvent(new PointerEvent(type, { ...about, pointerType: 'mouse', bubbles: true, isPrimary: true }));
-    };
-    for (let i = 0; i < 3; i++) {
-      finger('pointerdown', 0.9, 1);
-      for (const share of [0.8, 0.7, 0.5, 0.3]) finger('pointermove', share, 1);
-      finger('pointerup', 0.3, 0);
-      // the gesture tidies up behind itself, which takes no time
-      for (let tick = 0; tick < 5; tick++) await Promise.resolve();
-    }
-    return pictures;
-  }, book);
-  expect(drawn).toBe(0);
-  await expect(game.text('Page 4 of 5')).toBeVisible();
+};
+/** The book comes to rest here, and stays there. */
+const restsOn = async (game: Game, page: number): Promise<void> => {
+  await expect(game.text(`Page ${page} of 5`)).toBeVisible();
   await game.settled();
-  await expect(game.text('Page 4 of 5')).toBeVisible();
+  await expect(game.text(`Page ${page} of 5`)).toBeVisible();
+  await game.at('album');
+};
+const QUICK = [0.9, 0.8, 0.7, 0.5, 0.3];
+
+test('three fingers that come before a slow phone has drawn once turn three pages', async ({ game }) => {
+  await openBook(game);
+  expect(await onTheGlass(game, [...along(QUICK), ...along(QUICK), ...along(QUICK)])).toBe(0);
+  await restsOn(game, 4);
 });
 
 test('a finger that slows down before it lets go turns its page, and one that comes back quickly keeps it', async ({
   game,
 }) => {
-  await game.open({ age: 'kid' });
-  await looked(game);
-  await album(game);
-  await expect(game.text('Page 1 of 5')).toBeVisible();
-  await expect(game.page.getByTestId('first-moments')).toHaveCount(0);
-  const book = (await game.page.getByTestId('book').boundingBox())!;
-  /** Where the finger is every 8 ms, in shares of the page. The times are told to the gesture, so a slow computer changes nothing. */
-  const fingers = (path: number[], times: number) =>
-    game.page.evaluate(
-      async ({ x, y, width, height, path, times }) => {
-        const start = performance.now();
-        let moment = 0;
-        const finger = (type: string, share: number, buttons: number): void => {
-          const [clientX, clientY] = [x + width * share, y + height * 0.6];
-          const about = { clientX, clientY, buttons, button: type === 'pointermove' ? -1 : 0, pointerId: 1 };
-          const event = new PointerEvent(type, { ...about, pointerType: 'mouse', bubbles: true, isPrimary: true });
-          Object.defineProperty(event, 'timeStamp', { value: start + moment++ * 8 });
-          document.elementFromPoint(clientX, clientY)!.dispatchEvent(event);
-        };
-        for (let i = 0; i < times; i++) {
-          finger('pointerdown', path[0]!, 1);
-          for (const share of path.slice(1)) finger('pointermove', share, 1);
-          finger('pointerup', path.at(-1)!, 0);
-          for (let tick = 0; tick < 5; tick++) await Promise.resolve();
-        }
-      },
-      { ...book, path, times },
-    );
+  await openBook(game);
   // the gesture believes that this one flies backwards
-  await fingers([0.9, 0.7, 0.54, 0.42, 0.34, 0.3, 0.299, 0.298, 0.297], 3);
-  await expect(game.text('Page 4 of 5')).toBeVisible();
-  await game.settled();
-  await expect(game.text('Page 4 of 5')).toBeVisible();
-  await fingers([0.9, 0.7, 0.5, 0.3, 0.3, 0.36, 0.44, 0.52], 1);
-  await game.settled();
-  await expect(game.text('Page 4 of 5')).toBeVisible();
+  const lazy = along([0.9, 0.7, 0.54, 0.42, 0.34, 0.3, 0.299, 0.298, 0.297]);
+  await onTheGlass(game, [...lazy, ...lazy, ...lazy]);
+  await restsOn(game, 4);
+  await onTheGlass(game, along([0.9, 0.7, 0.5, 0.3, 0.3, 0.36, 0.44, 0.52]));
+  await restsOn(game, 4);
+});
+
+test('a finger of which a slow phone hears once counts, one that trembles gets its page, and one that is taken away gets none', async ({
+  game,
+}) => {
+  await openBook(game);
+  await onTheGlass(game, along([0.9, 0.3]));
+  await restsOn(game, 2);
+  await onTheGlass(game, along([0.1, 0.7]));
+  await restsOn(game, 1);
+  // to the right, where there is no page, and then far to the left
+  await onTheGlass(game, along([0.5, 0.56, 0.6, 0.5, 0.3, 0.1]));
+  await restsOn(game, 2);
+  // the phone goes back when a finger comes from its edge, and a page is no answer to that
+  await onTheGlass(game, along([0.02, 0.1, 0.25, 0.4, 0.6], 'cancel'));
+  await restsOn(game, 2);
+  await onTheGlass(game, along(QUICK));
+  await restsOn(game, 3);
+});
+
+test('two hands that drum turn a page each, and a thumb that holds the phone disturbs nobody', async ({ game }) => {
+  await openBook(game);
+  // the next one is there before the last one has gone
+  const drum = [1, 2, 3].flatMap(
+    (id): Story => [
+      [id, 'down', 0.9],
+      [id, 'move', 0.86],
+      ...(id > 1 ? ([[id - 1, 'up', 0.3]] satisfies Story) : []),
+      ...QUICK.slice(1).map((share): Story[number] => [id, 'move', share - 0.05]),
+    ],
+  );
+  await onTheGlass(game, [...drum, [3, 'up', 0.25]]);
+  await restsOn(game, 4);
+  // the thumb stays, and goes when the page has turned long ago
+  await onTheGlass(game, [[1, 'down', 0.05], ...along([0.9, 0.7, 0.55, 0.4], 'up', 2)]);
+  await restsOn(game, 5);
+  await onTheGlass(game, [
+    [1, 'move', 0.07],
+    [1, 'up', 0.07],
+  ]);
+  await restsOn(game, 5);
 });
 
 test('a globe that sleeps says when it wakes up, and the book stays open when it does', async ({ game }) => {
