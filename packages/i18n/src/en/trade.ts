@@ -62,7 +62,7 @@ export const trade = {
   offText: 'A grown-up can change it in the rules.',
   onlyFamily: 'You trade with your family.',
   onlyFamilyText: 'Trades with friends outside the family: a grown-up can allow them.',
-  nobody: 'First somebody sits down at your table.',
+  nobody: 'First somebody sits down at\u00a0your\u00a0table.',
   guest: 'Trades come with a family account. A grown-up makes one, and everything you have found stays with you.',
 
   no: {

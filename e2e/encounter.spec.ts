@@ -172,6 +172,7 @@ test('a new friend, from the Mist to the page in the album', async ({ game }) =>
   // fingers that still play do not tap it away before its heart has come
   await twice(game, await middleOf(part(game, 'encounter-on')));
   await game.picture('answer', { also: ['small'] });
+  await expect(part(game, 'answer-soft')).toBeVisible();
   await goOn(game);
 
   // nobody has to touch anything to go on

@@ -45,14 +45,16 @@ const GOES_ON_MS = 800;
 /** One parcel at a time, and nothing hurries: how many still lie there is only seen, never counted. */
 export function OpenParcel({ parcel, sender, hands, behind, onShake, onDone, onGive }: OpenParcelProps) {
   const t = useText();
-  const { width, height } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const steady = useSteady();
   const knows = useGame((g) => !!g.player.flags[SHAKEN]);
   const name = t.nickname(parcel.from.nickname);
   const { state, error } = hands;
   const open = state === 'open';
   const idle = useIdle(state);
-  const size = Math.round(Math.max(128, Math.min(330, width * 0.6, height * (isLow(height) ? 0.23 : 0.27))));
+  // on a very small phone large letters need a part of its room
+  const share = isLow(height) ? 0.23 / Math.min(1.2, Math.max(1, fontScale)) : 0.27;
+  const size = Math.round(Math.max(104, Math.min(330, width * 0.6, height * share)));
 
   const shake = (): void => {
     onShake();

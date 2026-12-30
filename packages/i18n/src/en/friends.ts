@@ -28,15 +28,15 @@ export const friends = {
   find: {
     button: 'Find somebody you\u00a0know',
     title: 'Somebody you know',
-    hint: 'Hold the other phone in front of it.',
+    hint: 'Hold the other phone in\u00a0front\u00a0of\u00a0it.',
     read: 'We have read it together',
-    grownUpTypes: 'A grown-up can type the code',
+    grownUpTypes: 'A grown-up can type the\u00a0code',
     field: 'The eight signs',
-    short: 'A code has eight signs: letters and numbers.',
+    short: 'A code has eight signs: letters and\u00a0numbers.',
     send: 'Send the letter',
     /** Why this code does not lead to somebody. */
     code: 'Nobody has this code. Look at the picture again.',
-    own: 'That is your own picture. Hold the other phone in front of it.',
+    own: 'That is your own picture. Hold the other phone in\u00a0front\u00a0of\u00a0it.',
     stranger: 'That is another kind of picture. The right one is on this page of the other phone.',
     /** The invitation with which a phone joins a family looks the same. */
     familyKey: 'That one is for joining a family. The picture for friends is on this page of the other phone.',
@@ -48,7 +48,7 @@ export const friends = {
     both: 'Now a grown-up says yes on both sides.',
     /** A grown-up has asked: this side is complete. */
     other: 'Now they say yes or no on the other side.',
-    made: '{name} sits at your table now.',
+    made: '{name} sits at your table\u00a0now.',
     already: '{name} is your friend already.',
     relative: '{name} belongs to your family already.',
     lovely: 'Lovely!',
@@ -70,7 +70,7 @@ export const friends = {
     title: 'Friends of {name}',
     text: 'You can end each of these friendships at any time, just as easily as you said yes.',
     nobody: '{name} has no friends in other families yet.',
-    waits: 'Needs your yes or no.',
+    waits: 'Needs your yes\u00a0or\u00a0no.',
     asks: 'Would like to be friends. {kid} has not answered yet.',
     asked: '{kid} would like to be friends. Over there nobody has answered yet.',
     answer: 'Answer',

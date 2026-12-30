@@ -16,7 +16,7 @@ export const gifts = {
 
   whom: 'For whom?',
   picture: 'Which picture?',
-  treat: 'Something tasty with it?',
+  treat: 'And a\u00a0treat?',
   noTreats: 'There is no treat in your bag right now. A picture alone is lovely, too.',
   treatCount: '{treat}, {count} in your bag',
   onlyPicture: 'Only the picture',
@@ -27,6 +27,6 @@ export const gifts = {
   enough: 'One parcel a day for each person, and {count} in all. Tomorrow the postman comes again.',
   eaten: 'That treat is not in your bag any more. Take another one.',
   notThere: 'This parcel cannot go there. Choose somebody else.',
-  nobody: 'First somebody sits down at your table.',
+  nobody: 'First somebody sits down at\u00a0your\u00a0table.',
   toFriends: 'To your friends',
 } as const;

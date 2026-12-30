@@ -13,7 +13,7 @@ const LOW = 700;
 const HIGH = 1_000;
 /** From here on somebody has asked for large letters, and a sentence takes twice as many lines. */
 const LARGE = 1.25;
-export function useRoomFor(): { width: number; height: number; low: boolean; high: boolean; largeLetters: boolean } {
+export function useRoomFor() {
   const { width, height, fontScale } = useWindowDimensions();
   const { top, bottom } = useSafeAreaInsets();
   return {
@@ -23,6 +23,8 @@ export function useRoomFor(): { width: number; height: number; low: boolean; hig
     low: height < LOW,
     high: height >= HIGH && width > READING_WIDTH,
     largeLetters: fontScale > LARGE,
+    /** How much larger the letters are than they are drawn. */
+    letters: fontScale,
   };
 }
 

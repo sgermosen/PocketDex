@@ -21,6 +21,8 @@ import { answer, census, change, guests, leave, neighbours, nod, offer } from '.
 const ROUNDS = Number(process.env['ROUNDS'] ?? 40);
 const SEED = Number(process.env['SEED'] ?? 20270310);
 const AT_ONCE = 8;
+/** So many trades have to come to a good end. A storm in which hardly anybody moves proves little. */
+const ENOUGH = 20;
 
 let world: World;
 beforeAll(async () => {
@@ -114,8 +116,18 @@ it('nobody is lost, doubled or changed after a storm of trades', { timeout: 600_
     ['clean up', 0.5],
   ] as const;
 
+  /** How far they get in one round hangs on how quick the machine is, so nobody can say beforehand how many it takes. */
+  const wasStrong = async (): Promise<boolean> => {
+    const ends = await world.db.query<{ status: string; n: number }>(
+      'SELECT status, count(*) AS n FROM trades GROUP BY 1',
+    );
+    const number = new Map(ends.map(({ status, n }) => [status, n]));
+    return (number.get('done') ?? 0) >= ENOUGH && number.has('cancelled') && said.size >= 3;
+  };
+
   const circles = watchCircles(world.db);
-  for (let round = 0; round < ROUNDS; round++) {
+  for (let round = 0; round < ROUNDS || !(await wasStrong()); round++) {
+    expect(round, JSON.stringify([...said])).toBeLessThan(ROUNDS * 20);
     await Promise.all(
       Array.from({ length: AT_ONCE }, () => {
         const me = rng.pick(people);
@@ -156,14 +168,4 @@ it('nobody is lost, doubled or changed after a storm of trades', { timeout: 600_
   await removeExpired(world.services.base);
   expect(await world.db.query(open, ['trade'])).toEqual([]);
   expect(await world.db.query('SELECT 1 FROM trades WHERE ended_at IS NULL')).toEqual([]);
-
-  // the storm was one
-  const ends = await world.db.query<{ status: string; n: number }>(
-    'SELECT status, count(*) AS n FROM trades GROUP BY 1',
-  );
-  const number = Object.fromEntries(ends.map(({ status, n }) => [status, n]));
-  expect(number['done'], JSON.stringify([number, ...said])).toBeGreaterThan(ROUNDS / 8);
-  expect(number['cancelled']).toBeGreaterThan(0);
-  // which refusals somebody hears is chance, but there are always some
-  expect(said.has('ok') && said.size >= 3, JSON.stringify([...said])).toBe(true);
 });

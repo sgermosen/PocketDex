@@ -126,12 +126,14 @@ export const minutesToEdge = (radiusM: number): number => Math.round(radiusM / B
 /** Where the globe ends for somebody whose rules end earlier than the glass. null = for this player it is all of it. */
 export const ownEdge = (radiusM: number, allowedM: number): number | null => (allowedM < radiusM ? allowedM : null);
 
+/** Free of the shadow of the pin. */
+const BELOW_PIN = 8;
 /**
  * Where the words at that line begin, in points below the middle of the glass: the first of their lines lies on it. Close to the ring all of them
  * would leave the glass and end behind an arrow, so there they stand higher.
  */
 export const wordsAt = (glass: number, share: number, high: { firstLine: number; all: number }): number =>
-  Math.min((glass / 2) * share - high.firstLine / 2, glass / 2 - RIM - high.all);
+  Math.max(BELOW_PIN, Math.min((glass / 2) * share - high.firstLine / 2, glass / 2 - RIM - high.all));
 
 /** Closer than a metre it is the same middle: so far apart are two numbers after a way there and back. */
 export function isSameGlobe(globe: PlacedSize, other: PlacedSize): boolean {
