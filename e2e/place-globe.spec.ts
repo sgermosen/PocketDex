@@ -621,8 +621,8 @@ test('a second phone reads the same globe from a code, and the code covers itsel
   const before = (await careful.boundingBox())!.y;
   await at(game, 'place-again').click();
   await expect(code).toBeVisible();
-  // covered or not, nothing around it has jumped
-  expect((await careful.boundingBox())!.y).toBeCloseTo(before, 0);
+  // covered or not, nothing around it has jumped. A browser cuts half a point off a border
+  expect(Math.abs((await careful.boundingBox())!.y - before)).toBeLessThan(1);
   expect(await curtain(game)).toEqual([true, false, true]);
   // whoever opens the page and is gone in the same moment finds it covered
   await game.do((g) => g.nav.back());

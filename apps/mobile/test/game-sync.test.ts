@@ -1,5 +1,5 @@
 import type { Command, QueuedCommand, SyncRequest } from '@game/core';
-import { DAY, DEFAULT_LIVE, HOUR, MINUTE, spawnWindow, wildAt } from '@game/core';
+import { DAY, DEFAULT_LIVE, HOUR, MAX_SLOTS, MINUTE, spawnWindow, wildAt } from '@game/core';
 import { describe, expect, it, vi } from 'vitest';
 import { NetError } from '../src/contracts/services.ts';
 import type { SavedGame } from '../src/state/game/saved.ts';
@@ -197,10 +197,11 @@ describe('a walk without network', () => {
   /** Somebody who waits on the map, as the globe finds them. */
   const onTheMap = ({ player, store, clock }: Phone): From => {
     const window = spawnWindow(clock.clock.now() + 4_000);
-    for (let slot = 0; ; slot++) {
+    for (let slot = 0; slot < MAX_SLOTS; slot++) {
       if (player.claims[`s:${slot}:${window}`] || !wildAt(store.content, player, 0, slot, window, 0)) continue;
       return { kind: 'wild', slot, window, ring: 0 };
     }
+    throw new Error('Nobody is on the map: this phone has no seeds for the day that it believes in');
   };
   const makeFriends = (phone: Phone, from: From): void => {
     play(phone, { type: 'purify.start', from, mode: 'steps' });
