@@ -13,16 +13,7 @@ import type {
   Result,
   SyncResponse,
 } from '@game/core';
-import {
-  BALANCE,
-  DEFAULT_LIVE,
-  execute,
-  HOUR,
-  isSystemCommand,
-  leaveAccount,
-  migrate,
-  newPlayer,
-} from '@game/core';
+import { BALANCE, DEFAULT_LIVE, execute, HOUR, isSystemCommand, leaveAccount, migrate, newPlayer } from '@game/core';
 import { createStore } from 'zustand/vanilla';
 import { NetError } from '../../contracts/services.ts';
 import type { GameStore } from '../../contracts/state.ts';

@@ -151,6 +151,34 @@ describe('the queue', () => {
     expect(queue.length).toBe(confirmed ? 1 : 0);
   });
 
+  describe('of a phone whose clock was ahead', () => {
+    const queueOf = (minutes: number[]) =>
+      new CommandQueue(
+        minutes.map((m, i) => ({ id: `${i}`, at: WEDNESDAY + m * MINUTE, tz: 0, cmd: { type: 'tick', activeMs: 0 } })),
+      );
+    /** The minutes after the clock was put right at `now`. */
+    const putRight = (minutes: number[], now: number): number[] => {
+      const queue = queueOf(minutes);
+      const changed = queue.noLaterThan(WEDNESDAY + now * MINUTE);
+      const right = queue.plain().map((e) => (e.at - WEDNESDAY) / MINUTE);
+      expect(changed).toBe(right.some((m, i) => m !== minutes[i]));
+      return right;
+    };
+
+    it('goes back as a whole: the server does not believe a walk that has happened in one moment', () => {
+      expect(putRight([180, 181, 185, 200], 21)).toEqual([1, 2, 6, 21]);
+      // a walk that took longer than the clock was wrong
+      expect(putRight([40, 60, 80, 100, 120], 85)).toEqual([5, 25, 45, 65, 85]);
+    });
+
+    it('leaves alone what was made with the right time', () => {
+      expect(putRight([0, 10, 20], 20)).toEqual([0, 10, 20]);
+      // before the clock was changed, and after an answer had corrected it
+      expect(putRight([0, 5, 190, 191, 200], 30)).toEqual([0, 5, 20, 21, 30]);
+      expect(putRight([190, 195, 16, 17], 18)).toEqual([11, 16, 16, 17]);
+    });
+  });
+
   it('settles only what the server has answered', () => {
     phone.run(walk(10));
     const [first] = phone.queue.take(1);

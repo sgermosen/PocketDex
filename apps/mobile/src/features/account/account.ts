@@ -1,6 +1,6 @@
 /** What the pages of the family account ask before they show something. Without React, so that a test can go through all of it. */
-import type { DeviceSession, FamilyInfo, MemberInfo } from '@game/core';
-import { DAY, dayKey, PASSWORD_LENGTH } from '@game/core';
+import type { AvatarLook, ChangeKidRequest, DeviceSession, FamilyInfo, MemberInfo } from '@game/core';
+import { DAY, dayKey, nickname, PASSWORD_LENGTH } from '@game/core';
 import type { Translator } from '@game/i18n';
 import { utf8ToBytes } from '@noble/hashes/utils.js';
 import type { LegalBlock, LegalWord } from '../../contracts/legal.ts';
@@ -123,3 +123,28 @@ export const dayOf = (at: number, tz: number): string => dayKey({ now: at, tz })
 export const FILE = 'family.json';
 /** For people, who will open it in an editor. */
 export const asFile = (everything: object): Uint8Array => utf8ToBytes(`${JSON.stringify(everything, null, 2)}\n`);
+
+// ---------------------------------------------------------------- name and figure of a child
+
+/** A throw of the dice always changes something, and nobody at the table gets the name of somebody else. */
+export function otherName(taken: readonly string[], seed = Math.floor(Math.random() * 2 ** 31)): string {
+  for (let next = seed; ; next++) {
+    const thrown = nickname(next);
+    if (!taken.includes(thrown)) return thrown;
+  }
+}
+
+/** Only what is different now, so that nothing is taken back that the child has chosen on the own phone meanwhile. null = nothing. */
+export function whatChanged(
+  kid: Pick<MemberInfo, 'nickname' | 'avatar'>,
+  now: Pick<MemberInfo, 'nickname' | 'avatar'>,
+): ChangeKidRequest | null {
+  const sameLook = (Object.keys(now.avatar) as Array<keyof AvatarLook>).every(
+    (part) => now.avatar[part] === kid.avatar[part],
+  );
+  const patch: ChangeKidRequest = {
+    ...(now.nickname === kid.nickname ? {} : { nickname: now.nickname }),
+    ...(sameLook ? {} : { avatar: now.avatar }),
+  };
+  return Object.keys(patch).length > 0 ? patch : null;
+}

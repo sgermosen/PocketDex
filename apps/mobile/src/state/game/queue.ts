@@ -80,12 +80,22 @@ export class CommandQueue {
 
   /**
    * The clock of this phone was ahead and has been corrected: nothing that is waiting can have happened later than now,
-   * and the server refuses what comes from the future. Returns whether anything was changed.
+   * and the server refuses what comes from the future. The time between two commands stays as it was, or a whole walk would
+   * have happened in one moment, and the server does not believe that either. Returns whether anything was changed.
    */
   noLaterThan(now: number): boolean {
-    const early = this.entries.filter((e) => e.at > now);
-    for (const entry of early) entry.at = now;
-    return early.length > 0;
+    let next = now;
+    let ahead = 0;
+    let changed = false;
+    for (const entry of [...this.entries].reverse()) {
+      // here is a pause that is longer than the clock was wrong, or everything before it was made with the right time
+      if (entry.at <= next) ahead = 0;
+      else ahead = Math.max(ahead, entry.at - next);
+      changed ||= ahead > 0;
+      entry.at -= ahead;
+      next = entry.at;
+    }
+    return changed;
   }
 
   /** The next commands for the server. From now on they stay as they are. */

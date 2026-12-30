@@ -90,6 +90,8 @@ export const account = {
     keep: 'Para conservarlo, crea mejor una cuenta nueva.',
     keepButton: 'Crear una cuenta',
     sameAddress: 'Usa la misma dirección de antes y todo vuelve.',
+    forgotten:
+      'Si nadie abrió el enlace de nuestra carta, olvidamos la dirección, como decía la carta. Sigue sin la cuenta o crea una nueva: la partida de este teléfono viene contigo.',
     go: 'Entrar',
     forgot: 'Nueva contraseña',
     forgotFirst: 'Primero escribe aquí tu dirección. Así sabemos adónde va la carta.',
@@ -139,7 +141,10 @@ export const account = {
   },
   child: {
     rules: 'Reglas',
-    rulesText: 'Minutos, horas de descanso, amistades e intercambios.',
+    rulesText: 'Edad, minutos, horas de descanso, amistades e intercambios.',
+    figure: 'Nombre y figura',
+    figureText: 'Otro nombre, otro pelo u otro color favorito.',
+    figureDone: '¡Listo! {name} lo ve también en su teléfono.',
     code: 'Mostrar un código',
     codeText: 'Trae a la mesa otro teléfono de {name}.',
     deleteText: 'Todo sobre {name}, enseguida.',
@@ -194,6 +199,12 @@ export const account = {
     kid: 'Un código nuevo de tu adulto lo trae de vuelta a la mesa.',
     signIn: 'Entrar otra vez',
     join: 'Leer un código nuevo',
+    playOn: 'Seguir sin la cuenta',
+    playOnAsk: '¿Seguir sin la cuenta?',
+    playOnText:
+      'Todo lo que hay en este teléfono se queda. Ya no es parte de la mesa de la familia. Si lo conectas otra vez más adelante, vale la partida de la cuenta.',
+    playOnYes: 'Seguir jugando',
+    playOnDone: 'Aquí sigue el juego, con todos los que están aquí.',
   },
   refused: { title: 'Se encontraron dos partidas', yes: 'Entendido' },
 } as const satisfies Translation<typeof source>;

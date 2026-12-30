@@ -14,6 +14,7 @@ const SIGN: Record<Trouble, IconName> = {
   noMap: 'map',
   weak: 'cloud',
   dusk: 'moon',
+  thread: 'thread',
 };
 
 export function TroubleLine({ trouble, mode, size = 56 }: { trouble: Trouble; mode: WalkMode; size?: number }) {
@@ -30,12 +31,20 @@ export function TroubleLine({ trouble, mode, size = 56 }: { trouble: Trouble; mo
   );
 }
 
-/** The walk goes on, only something about it is good to know. */
-export const TroubleNote = ({ trouble, mode }: { trouble: Trouble; mode: WalkMode }) => (
-  <Card style={styles.note} round={18}>
-    <TroubleLine trouble={trouble} mode={mode} size={36} />
-  </Card>
-);
+/** The walk goes on, only something about it is good to know. `onPress`: something can be done about it on another screen. */
+export function TroubleNote({ trouble, mode, onPress }: { trouble: Trouble; mode: WalkMode; onPress?: () => void }) {
+  const t = useText();
+  return (
+    <Card
+      style={styles.note}
+      round={18}
+      {...(onPress ? { onPress, label: t(`home.trouble.${trouble}`) } : {})}
+      testID={`trouble-${trouble}`}
+    >
+      <TroubleLine trouble={trouble} mode={mode} size={36} />
+    </Card>
+  );
+}
 
 /** They are on a bike or in a car. Nothing else is on the screen until that is over. */
 export function TooFast() {

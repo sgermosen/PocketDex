@@ -10,6 +10,17 @@ export const rules = {
   on: 'Sí',
   off: 'No',
 
+  age: {
+    title: 'Edad',
+    text: 'De ella salen las reglas habituales y las metas para caminar.',
+    adult: 'En este teléfono juega un adulto. ¿Es de un menor? Entonces elige aquí la edad.',
+    ask: '¿Cambiar la edad?',
+    askText:
+      'Las reglas y las metas para caminar siguen a la nueva edad. Lo que elegiste tú se queda cuando es más estricto.',
+    askChild:
+      'Desde entonces juega un menor en este teléfono, con las reglas de esta edad. Solo una cuenta familiar lo convierte otra vez en el teléfono de un adulto.',
+    yes: 'Cambiarla',
+  },
   time: {
     title: 'Tiempo',
     day: 'Tiempo por día',

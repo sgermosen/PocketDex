@@ -2,6 +2,7 @@
 import { StyleSheet, View } from 'react-native';
 import { nav } from '../../nav/index.ts';
 import { useGame, useSession } from '../../state/index.ts';
+import { playOnHere } from '../../state/play-on.ts';
 import type { IconName } from '../../ui/index.ts';
 import { Button, Card, CharacterPortrait, Icon, KeeperMedallion, SPACE, useText, Words } from '../../ui/index.ts';
 import type { Step } from './account.ts';
@@ -139,25 +140,34 @@ export function Again({ onLogin }: { onLogin(): void }) {
       heading={t('account.again.title')}
       text={t('account.again.text')}
       footer={
-        !kid ? (
+        <>
+          {!kid ? (
+            <Button
+              label={t('account.again.signIn')}
+              icon="lantern"
+              size="big"
+              wide
+              onPress={onLogin}
+              testID="account-again"
+            />
+          ) : nav.has('joinFamily') ? (
+            <Button
+              label={t('account.again.join')}
+              icon="phone-pair"
+              size="big"
+              wide
+              onPress={() => nav.push('joinFamily')}
+              testID="account-join"
+            />
+          ) : null}
           <Button
-            label={t('account.again.signIn')}
-            icon="lantern"
-            size="big"
-            wide
-            onPress={onLogin}
-            testID="account-again"
+            label={t('account.again.playOn')}
+            icon="walk"
+            kind="quiet"
+            onPress={() => void playOnHere()}
+            testID="account-play-on"
           />
-        ) : nav.has('joinFamily') ? (
-          <Button
-            label={t('account.again.join')}
-            icon="phone-pair"
-            size="big"
-            wide
-            onPress={() => nav.push('joinFamily')}
-            testID="account-join"
-          />
-        ) : null
+        </>
       }
     >
       <Words align="center" kind="strong">

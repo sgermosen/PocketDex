@@ -3,6 +3,7 @@ import type { MemberRole } from '@game/core';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { nav } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
+import { playOnHere } from '../../state/play-on.ts';
 import {
   Button,
   Card,
@@ -106,14 +107,25 @@ export function Unplugged({ state, role }: { state: 'away' | 'paused'; role: Mem
           {words}
         </Words>
       </View>
-      {state === 'away' && nav.has(way) ? (
-        <Button
-          label={t('family.back')}
-          icon="sign-again"
-          kind="secondary"
-          onPress={() => (role === 'kid' ? nav.push('joinFamily') : nav.push('account', { step: 'login' }))}
-          testID="back-to-the-table"
-        />
+      {state === 'away' ? (
+        <View style={styles.ways}>
+          {nav.has(way) ? (
+            <Button
+              label={t('family.back')}
+              icon="sign-again"
+              kind="secondary"
+              onPress={() => (role === 'kid' ? nav.push('joinFamily') : nav.push('account', { step: 'login' }))}
+              testID="back-to-the-table"
+            />
+          ) : null}
+          <Button
+            label={t('account.again.playOn')}
+            icon="walk"
+            kind="quiet"
+            onPress={() => void playOnHere()}
+            testID="play-on"
+          />
+        </View>
       ) : null}
     </Card>
   );
@@ -151,6 +163,7 @@ const styles = StyleSheet.create({
   words: { flexShrink: 1, flexGrow: 1 },
   unplugged: { alignItems: 'center', gap: SPACE.medium },
   low: { gap: SPACE.small, paddingVertical: SPACE.medium },
+  ways: { alignItems: 'center', gap: SPACE.tiny },
   sentence: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   seen: {
     flexDirection: 'row',

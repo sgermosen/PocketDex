@@ -5,7 +5,7 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { ScreenId } from '../../contracts/nav.ts';
 import type { StageTap } from '../../contracts/stage.ts';
-import { nav, useInFront, useLeaveGuard, useMusic } from '../../nav/index.ts';
+import { nav, useInFront, useLeaveGuard, useLeft, useMusic } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { OnStage, useStageApi, useStageMissing } from '../../stage/index.ts';
 import { frameOf } from '../../stage/on-stage.ts';
@@ -65,7 +65,7 @@ export function GardenScreen() {
   const content = useGame((g) => g.content);
   useMusic('garden');
 
-  const { arrival, begin, end, isComing } = useArrival(painted, inFront);
+  const { arrival, begin, end, isComing } = useArrival(painted, useLeft());
   const [touched, setTouched] = useState<string | null>(null);
   const [room, setRoom] = useState<Box | null>(null);
   // traded or sent home meanwhile: whoever is gone is not looked at any more

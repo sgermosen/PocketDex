@@ -1,5 +1,5 @@
 import type { DeviceSession, FamilyInfo, MemberInfo } from '@game/core';
-import { DAY, DEFAULT_AVATAR, PASSWORD_LENGTH } from '@game/core';
+import { DAY, DEFAULT_AVATAR, isNickname, nickname, PASSWORD_LENGTH } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
 import type { Trail, Who } from '../../src/features/account/account.ts';
@@ -13,9 +13,11 @@ import {
   farewellText,
   lastDayFrom,
   onward,
+  otherName,
   page,
   passwordNote,
   phonesOf,
+  whatChanged,
   yearOk,
 } from '../../src/features/account/account.ts';
 import { boxesIn, leadsTo, plain } from '../../src/ui/text/legal.ts';
@@ -209,5 +211,26 @@ describe('the names of the buttons', () => {
     expect(t('account.manage.delete')).toBe(remove);
     expect(t('account.leave.button')).toBe(remove);
     expect(t('account.manage.keep')).toBe(keep);
+  });
+});
+
+describe('the name and the figure of a child', () => {
+  const kid = member('child', 'kid');
+
+  it('sends only what is different, so that nothing is undone that the child has chosen meanwhile', () => {
+    expect(whatChanged(kid, { nickname: kid.nickname, avatar: { ...kid.avatar } })).toBeNull();
+    expect(whatChanged(kid, { nickname: 'Swift Otter', avatar: kid.avatar })).toEqual({ nickname: 'Swift Otter' });
+    const avatar = { ...kid.avatar, hair: 'braids' } as const;
+    expect(whatChanged(kid, { nickname: kid.nickname, avatar })).toEqual({ avatar });
+    expect(whatChanged(kid, { nickname: 'Swift Otter', avatar })).toEqual({ nickname: 'Swift Otter', avatar });
+  });
+
+  it('throws a name that nobody at the table has', () => {
+    const taken = [0, 1, 2].map(nickname);
+    for (const seed of [0, 1, 2]) {
+      const thrown = otherName(taken, seed);
+      expect(taken).not.toContain(thrown);
+      expect(isNickname(thrown)).toBe(true);
+    }
   });
 });

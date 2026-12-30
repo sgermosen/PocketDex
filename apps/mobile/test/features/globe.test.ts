@@ -4,7 +4,16 @@ import type { Neighbour, WellPlace } from '@game/globe';
 import { describe, expect, it } from 'vitest';
 import { aroundOf, focusOf, roughly, waitingAround, wander } from '../../src/features/globe/around.ts';
 import type { DuskWatch } from '../../src/features/globe/now.ts';
-import { daylightOf, duskOf, momentOf, presentsIn, sunOf, troubleOf, watchDusk } from '../../src/features/globe/now.ts';
+import {
+  daylightOf,
+  duskOf,
+  isCutOff,
+  momentOf,
+  presentsIn,
+  sunOf,
+  troubleOf,
+  watchDusk,
+} from '../../src/features/globe/now.ts';
 import type { Dusk } from '../../src/state/dusk.ts';
 
 const HERE: Vec2 = { x: 0, y: 0 };
@@ -120,6 +129,18 @@ describe('the light of a walk', () => {
     expect(troubleOf({ tooFast: false, sensors: 'ok', outside: true, dusk: true })).toBe('outside');
     expect(troubleOf({ tooFast: false, sensors: 'ok', outside: false, dusk: true })).toBe('dusk');
     expect(troubleOf({ tooFast: false, sensors: 'idle', outside: false, dusk: false })).toBeNull();
+    // it can wait until they are home
+    expect(troubleOf({ tooFast: false, sensors: 'ok', outside: false, dusk: true, cutOff: true })).toBe('dusk');
+    expect(troubleOf({ tooFast: false, sensors: 'ok', outside: false, dusk: false, cutOff: true })).toBe('thread');
+  });
+
+  it('speaks about the thread to the family only on the first day without anybody', () => {
+    const seeds = { '2026-12-30': 1, '2027-01-01': 2 };
+    expect(isCutOff(true, seeds, '2026-12-30')).toBe(false);
+    expect(isCutOff(true, seeds, '2027-01-01')).toBe(false);
+    expect(isCutOff(true, seeds, '2027-01-02')).toBe(true);
+    // only without a connection: the days come with the next answer
+    expect(isCutOff(false, seeds, '2027-01-02')).toBe(false);
   });
 });
 

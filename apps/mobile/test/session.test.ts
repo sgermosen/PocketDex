@@ -271,4 +271,65 @@ describe('the family account', () => {
     expect(session.store.getState()).toMatchObject({ status: 'signedIn', problem: 'expired' });
     expect(phone.store.phase).toBe('playing');
   });
+
+  describe('playing on without the account', () => {
+    /** Signed in, a walk that the server has never heard of, and then nobody knows this phone any more. */
+    async function goneAfterAWalk(): Promise<void> {
+      await session.store.getState().login({ email: 'parent@example.com', password: 'a long password' });
+      phone.run({ type: 'outing.start', together: true });
+      phone.walk(200);
+      phone.server.before = () => {
+        throw new NetError('session', '', 401);
+      };
+      session.expired();
+    }
+
+    it('makes a guest of this phone, with everything, and forgets the session', async () => {
+      await goneAfterAWalk();
+      await session.store.getState().playOn();
+      expect(session.store.getState()).toMatchObject({ status: 'guest', role: null, playerId: null, family: null });
+      expect(session.store.getState().problem).toBeNull();
+      expect(phone.store.sync).toBe('guest');
+      expect(phone.player.guest).toBe(true);
+      expect(phone.player.stats.meters).toBeCloseTo(200, 5);
+      expect(secure.items.size).toBe(0);
+      expect(vault.current()).toBeNull();
+      const { length } = phone.server.requests;
+      await open();
+      await phone.time.pass(60 * 60_000);
+      expect(session.store.getState().status).toBe('guest');
+      expect(phone.server.requests).toHaveLength(length);
+    });
+
+    it('is refused as long as the account knows this phone, and for somebody who has none', async () => {
+      await expect(session.store.getState().playOn()).rejects.toThrow('still belongs');
+      await session.store.getState().login({ email: 'parent@example.com', password: 'a long password' });
+      const before = phone.player;
+      await expect(session.store.getState().playOn()).rejects.toThrow('still belongs');
+      expect(session.store.getState()).toMatchObject({ status: 'signedIn', playerId: 'player-1' });
+      expect(phone.player).toBe(before);
+    });
+
+    it('never happens by itself, however long the session is over', async () => {
+      await goneAfterAWalk();
+      await phone.time.pass(3 * 24 * 60 * 60_000);
+      await open();
+      expect(session.store.getState()).toMatchObject({ status: 'signedIn', playerId: 'player-1' });
+      expect(phone.player.guest).toBe(false);
+    });
+
+    it('stays possible when the phone could not write it down', async () => {
+      await goneAfterAWalk();
+      phone.local.set = async () => {
+        throw new Error('The phone is full');
+      };
+      await expect(session.store.getState().playOn()).rejects.toThrow('The phone is full');
+      expect(session.store.getState()).toMatchObject({ status: 'signedIn', problem: 'expired' });
+      expect(secure.items.size).toBeGreaterThan(0);
+      Reflect.deleteProperty(phone.local, 'set');
+      await session.store.getState().playOn();
+      expect(session.store.getState().status).toBe('guest');
+      expect(phone.player.stats.meters).toBeCloseTo(200, 5);
+    });
+  });
 });
