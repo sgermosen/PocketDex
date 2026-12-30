@@ -72,6 +72,7 @@ npm run dev          # everything local, no accounts needed: app http://localhos
 npm run check        # types, lint, unit tests, recipes, content, backlog: about 4 minutes, must be green before you say "done"
 npm run e2e          # the real app in headless Chromium against a real server
 npm run look -- album  # the same on a machine of GitHub, for a computer that is busy: saves, runs e2e/album.spec.ts there and brings back what it said and all pictures
+npm run look -- phone -g "garden|title"  # scenes and screens of the real Android app on an emulator there: pictures in .shots/phone (list: apps/mobile/src/debug/parade.ts)
 npm run simulate     # balance targets: run it whenever you change balance.ts
 npm run playable     # the game as plain files for a web page, to show it to people without a phone
 ```

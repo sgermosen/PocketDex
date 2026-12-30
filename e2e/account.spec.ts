@@ -127,24 +127,18 @@ test('every no is kind, and says what to do', async ({ game, anotherPhone }) => 
   expect((await session(game)).status).toBe('guest');
 });
 
-test('a child does not get in: the game goes on, and the phone remembers the answer', async ({ game }) => {
+test('a child does not get in, and the game goes on', async ({ game }) => {
   await game.open({ age: 'kid' });
   await inRealTime(game);
-  game.page.on('response', (r) => {
-    if (r.url().includes('/register')) void r.text().then((x) => console.log('DBG', r.status(), r.request().postData()?.slice(0, 700), x.slice(0, 120)));
-  });
-  for (const _ of [1, 2]) {
+  for (const visit of ['first', 'second']) {
     await openAccount(game, 'register');
     await fillIn(game, { email: newAddress(), year: '2016' });
     await isSeen(game, 'A grown-up has to do this. The game goes on without an account.');
-    if (_ === 1) await game.picture('not-adult', { also: ['small'] });
+    if (visit === 'first') await game.picture('not-adult', { also: ['small'] });
     await touch(game, 'account-no');
     await game.at('globe');
   }
-  // the third time it does not matter any more what somebody writes
-  await openAccount(game, 'register');
-  await fillIn(game, { email: newAddress(), year: '1985' });
-  await expect(at(game, 'account')).toContainText('A grown-up has to do this.');
+  // that a phone has to wait after the second one: apps/server/test/accounts/limits.test.ts. This server is a hundred times more patient
   expect((await session(game)).status).toBe('guest');
 });
 
@@ -191,20 +185,23 @@ test('guest, account, sign out, sign in on another phone: every friend is back, 
   await game.open();
   await makeFriends(game, ['fortling', 'plumpo', 'snoozle']);
   await inRealTime(game);
-  const names = (one: Game) =>
+  /** Everything about them except the number, which the server gives anew. */
+  const friends = (one: Game) =>
     one.do((g) =>
       Object.values(g.state().player.creatures)
-        .map((c) => `${c.uid} ${c.speciesId}`)
+        .map(({ speciesId, level, love, size, prismatic, metAt }) =>
+          JSON.stringify([speciesId, level, love, size, prismatic, metAt]),
+        )
         .sort(),
     );
-  const before = await names(game);
+  const before = await friends(game);
   expect(before.length).toBeGreaterThanOrEqual(3);
 
   const email = newAddress();
   await openAccount(game, 'register');
   await fillIn(game, { email });
   await isSeen(game, 'A letter for you');
-  expect(await names(game)).toEqual(before);
+  expect(await friends(game)).toEqual(before);
   await openLetter(game, email);
   await touch(game, 'account-opened');
   await expect(at(game, 'account-delete')).toBeVisible();
@@ -244,7 +241,7 @@ test('guest, account, sign out, sign in on another phone: every friend is back, 
   await isSeen(phone, /Welcome back/);
   await phone.picture('welcome-back');
   await answer(phone, true);
-  expect(await names(phone)).toEqual(before);
+  expect(await friends(phone)).toEqual(before);
 });
 
 test('signing in: what happens to the game of a guest, a wrong password, and a new one', async ({

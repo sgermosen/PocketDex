@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:15
 by: 2026-12-30-a
 needs: []
-files: [apps/mobile/src/debug/parade.ts (new), apps/mobile/src/debug/controls.ts, tools/parade.mjs (new), tools/look.mjs, tools/test/look.test.ts, .github/workflows/look.yml, docs/TESTING.md]
+files: [apps/mobile/src/debug/parade.ts (new), apps/mobile/src/debug/controls.ts, tools/parade.mjs (new), tools/look.mjs, tools/test/look.test.ts, .github/workflows/look.yml, AGENTS.md]
 verify: npx vitest run --project tools look && npm run typecheck -- mobile
 parts: []
 ---
@@ -29,7 +29,7 @@ it in the browser (T-176). Until now the machines of GitHub show us only the fir
 1. `apps/mobile/src/debug/parade.ts`: the scenes of `e2e/stage.spec.ts`, the garden, the glow-up, the photo and the screens that work without a server.
 2. `tools/parade.mjs --pack` (bundle, exchange, sign) and `--play` (install, start, take pictures).
 3. `look.yml`: a wish for the file `phone` goes to a job with an emulator, all others to the browser as before.
-4. One line in `docs/TESTING.md`.
+4. One line under *Commands* in `AGENTS.md`.
 5. Look at every picture beside the one of the browser. What is different becomes a task or a line in the task of its owner.
 
 ## Easy to get wrong
@@ -41,3 +41,5 @@ it in the browser (T-176). Until now the machines of GitHub show us only the fir
 - [ ] Every picture was compared with the browser, and every difference is written down
 
 ## Where it stands
+**Works on this computer:** the bundle (32 s) and the code of its engine (24 s). Steps 1 to 4 are written, with tests for what the app says and for the wishes.
+**Missing:** the first run on GitHub (`phone-my9ker99`), then step 5.
