@@ -9,8 +9,8 @@ status: taken
 since: 2026-12-30 10:07
 by: 2026-12-30-a
 needs: [T-068]
-files: [apps/mobile/src/state/game/store.ts, apps/mobile/src/state/game/soon.ts, apps/mobile/src/services/shared/clock.ts, apps/mobile/test/game-sync.test.ts, apps/mobile/test/clock.test.ts]
-verify: npx vitest run --project mobile game-sync game-players clock
+files: [apps/mobile/src/state/game/store.ts, apps/mobile/src/state/game/soon.ts, apps/mobile/src/services/shared/clock.ts, apps/mobile/src/services/net/client.ts, apps/mobile/test/game-sync.test.ts, apps/mobile/test/clock.test.ts, apps/mobile/test/net-client.test.ts, apps/mobile/test/support/walk.ts, tools/test/wrong-clock.test.ts]
+verify: npx vitest run --project mobile game-sync game-players clock net-client && npx vitest run --project tools wrong-clock
 parts: []
 ---
 
@@ -45,13 +45,21 @@ right, and nothing has to move. There is no `laterBy`.
 - [ ] `npm run check` is green.
 
 ## Where it stands
-**Built, 30 December, 10:19 UTC. Open: a second pair of eyes, and the whole `npm run check`.** Biome, the types of the app and `game-sync`, `game-players`, `clock`, `command-queue` are green.
+**Looked at by 2026-12-30-a, 10:32 UTC.** Fifteen meetings each, with the code of the app (network, clock, queue) against the real server and its database: `tools/test/wrong-clock.test.ts`, 18 cases. Friends, buttons, thread, metres and the whole player are the same on both sides afterwards. Four real mistakes found and repaired, each with a test that was red before:
+- A clock that the phone **knew** to be behind, and that somebody put right by hand on the way: the difference was added twice, the game ran days ahead, and everybody met afterwards was lost. The same happens when Android puts itself right after our first answer.
+- Three requests at once with a wrong clock: only the first was signed again, the others ended with "the clock of this device is wrong" (`services/net/client.ts`).
+- An hour of sleep between question and answer looked like a clock that is an hour ahead, and the phone remembered that. Now such an answer is recognised.
+- The app closed right after the server had put a clock back, and opened without a network: the new `notBefore` believed the saved time of the future and stayed ahead. `clock.wasAhead` remembers it.
+
+Also: whoever puts a clock right by hand does so not to the second, and that no longer throws the game ahead. Checked and fine: all years since 1970 lost, ten minutes, five hours, a journey over two time zones, the end of summer time.
+
+**Built, 30 December, 10:19 UTC.** Biome, the types of the app and `game-sync`, `game-players`, `clock`, `command-queue` are green.
 - `services/shared/clock.ts`: `notBefore(time)`, and `clock.behind` next to `clock.wrongBy`, so that the hours between two starts of the app count. As soon as the phone itself says a later time than the last command, its own clock counts again: Android puts itself right before our first answer arrives, and then nobody calls `correctClock`.
 - `state/game/store.ts`: `keepTime` after every command and when a saved game is opened. For a guest it says 0: guests play by the clock of the phone.
 - `state/game/soon.ts`: found by the test. After the clock had jumped forward, "send at once" waited for the old timer, up to five minutes.
 - The pretend server of the tests knows the time and the speed limit of `guard.ts` now, and its phone uses the real `createClock`.
 
 **What stays as it is:** (1) A tablet without network whose clock somebody put forward and back again by hand plays on in the later time until the first answer of the server. (2) After an empty battery the hour is the one of the last walk, so the globe may sleep at noon. Setting the clock of the tablet ends that at once. (3) A clock that
-was **ahead**: `noLaterThan` still moves the walk back, because the server takes nothing from the future, and everybody met on the map is lost there for the same reason as above. That needs a task of its own.
+was **ahead**: `noLaterThan` still moves the walk back, and most friends are lost there. Measured and described in T-285, together with (1). (4) A clock that the phone knew to be some hours behind, and that is put right by hand **while the app is closed** and without a network: nothing tells that from hours that have passed, so the game runs ahead until the first answer.
 
-**Look here first:** the block *a walk without network* in `test/game-sync.test.ts`.
+**Look here first:** `tools/test/wrong-clock.test.ts`, then the block *a walk without network* in `test/game-sync.test.ts`.
