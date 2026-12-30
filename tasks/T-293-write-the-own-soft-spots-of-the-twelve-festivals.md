@@ -81,3 +81,5 @@ The last column is what is allowed: the two that the element needs anyway, its g
 | pleasket | And what do we say? "More!" And what else? "More, please!" | Another cherry! And what do we say? "Two more, please!" |
 
 All the ribbons of the later forms fit their stories; none was changed. The box about the page in the album is the only thing between this task and `done`: it is for the lead.
+
+**Decided by the lead** (11:22 UTC): Wobbolt no longer makes a screw a piece of a board game. Nothing in the game invites a family to put small metal parts among the toys, because the little sister puts them into her mouth. It plays musical chairs now, and knows which chair is going to wobble.

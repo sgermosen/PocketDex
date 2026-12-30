@@ -46,7 +46,7 @@ export const festival: FestivalText = {
       moment: 'Nació cuando la tostadora por fin volvió a funcionar... y en la mesa todavía quedaba un tornillo.',
       mischief: 'Rueda por la mesa, se cae y dice: "Yo no sobro. A alguien le falta un tornillo".',
       gift: 'Aparece años después, justo cuando una silla empieza a bailar.',
-      wish: 'Al juego le falta una ficha. ¡Ven, tornillo, eres la roja!',
+      wish: '¡El juego de las sillas! Ya sabe cuál de todas va a bailar.',
       askTogether: '¿Qué desarmaste una vez solo para ver cómo era por dentro?',
       trick: 'Otra vuelta de tuerca',
     },

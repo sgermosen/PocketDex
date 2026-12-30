@@ -15,7 +15,7 @@ export const problems = {
 
   guest: 'This needs a family account. A grown-up can make one.',
   session: 'This phone is not connected with the family any more. Everything on it is still here.',
-  suspended: 'Our support team has paused this family. A grown-up can write to {email}.',
+  suspended: 'Our support team has paused this profile. A grown-up can write to {email}.',
   /** The game of the phone is kept, see forget() in apps/mobile/src/state/game/store.ts. */
   importRefused:
     'The game on this phone could not move into the account, so the account goes on with its own. This one waits here and comes back when you sign out.',
