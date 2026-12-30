@@ -47,3 +47,6 @@ Baloo 2 asks for lines of 1.6 times its size, because it writes Hindi as well. A
 
 ## Where it stands
 Built on 30 December, 13:50 UTC. The very next step: photos of the real iPhone app (`npm run look -- iphone -g "without 3D: …"`), measured against those from before.
+
+**(30 December, 14:13 UTC)** Two looks at the same flat screens of the real iPhone app are on their way: `iphone-mya680pm` with the letters from before, `iphone-mya771ja` with the new ones. Put both side by side: titles, buttons, numbers in pills, *Álbum* with its accent, the slanted words in `screen-legal`, welcome and games.
+`node tools/look.mjs --answer <name>` brings them.

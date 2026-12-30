@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
-import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from 'react-native-svg';
+import Svg, { Ellipse, Path } from 'react-native-svg';
 import { useGame } from '../../state/index.ts';
 import { Icon, Portrait } from '../../ui/index.ts';
 import { besideKeeper, SIZE } from './flat.ts';
@@ -108,22 +108,12 @@ const MOUND = 'M3 37C5 24 12 12.500 22 12.500C29 12.500 31.500 18.500 35 22C39.5
 
 const GLOW = 132;
 /** The light of home. At night it is the only one. */
-function Glow({ strong }: { strong: boolean }) {
-  return (
-    <View style={middle(GLOW)}>
-      <Svg width={GLOW} height={GLOW}>
-        <Defs>
-          <RadialGradient id="flat-glow" cx="0.5" cy="0.5" r="0.5">
-            <Stop offset="0" stopColor="#ffe19a" stopOpacity={strong ? 0.95 : 0.6} />
-            <Stop offset="0.4" stopColor="#ffc864" stopOpacity={strong ? 0.5 : 0.24} />
-            <Stop offset="1" stopColor="#ffb347" stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Circle cx={GLOW / 2} cy={GLOW / 2} r={GLOW / 2} fill="url(#flat-glow)" />
-      </Svg>
-    </View>
-  );
-}
+const Glow = ({ strong }: { strong: boolean }) => (
+  <View style={[middle(GLOW), { backgroundImage: strong ? LIGHT.night : LIGHT.day }]} />
+);
+const glowOf = (core: number, halo: number): string =>
+  `radial-gradient(circle, rgba(255,225,154,${core}) 0%, rgba(255,200,100,${halo}) 28%, rgba(255,179,71,0) 70%)`;
+const LIGHT = { day: glowOf(0.6, 0.24), night: glowOf(0.95, 0.5) };
 
 const middle = (size: number) =>
   ({ position: 'absolute', left: -size / 2, top: -size / 2, width: size, height: size }) as const;

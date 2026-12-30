@@ -4,6 +4,7 @@ import { useStore } from 'zustand';
 import { HARNESS } from '../config.ts';
 import { services } from '../services/index.ts';
 import { director } from '../stage/director.ts';
+import { useBreath } from '../stage/flat/breath.ts';
 import { FlatGlobe } from '../stage/flat/FlatGlobe.tsx';
 import { ground } from '../stage/flat/ground.ts';
 import { Stage } from '../stage/index.ts';
@@ -68,13 +69,14 @@ function Flat({ covered }: { covered: boolean }) {
   const [screen, view] = useSize();
   const scene = useStore(director.store, (state) => state.scene);
   const margins = useStore(director.store, (state) => state.margins);
+  const breathed = useBreath();
   const map = useWorld((state) => state.map);
   // whoever has moved the globe, or gives the phone to somebody else, leaves no streets behind
   // biome-ignore lint/correctness/useExhaustiveDependencies: every other map is a reason
   useEffect(() => () => ground.forget(), [map]);
   return (
     <View {...view} style={StyleSheet.absoluteFill} pointerEvents="box-none">
-      {scene.kind === 'globe' && !covered && screen.width > 0 ? (
+      {scene.kind === 'globe' && breathed && !covered && screen.width > 0 ? (
         <OrNothing map={map}>
           <FlatGlobe screen={screen} scene={scene} margins={margins} />
         </OrNothing>

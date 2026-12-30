@@ -93,3 +93,8 @@ with the child, and nobody is asked again when the grown-up who said yes leaves 
 - `DATA_MAP.md:34`: the position is used twice, when a grown-up places the globe and on the live map. `:68` and question L3 in `COMPLIANCE.md` name glasses, hearing aid and wheelchair, but not headscarf and skin colours of the figure: add both and ask whether that is data of Art. 9 (our proposal: no, it is the choice of a toy).
 - `docs/SECURITY.md`, one row: *Whoever joins as a grown-up: every other grown-up with a confirmed address gets a letter with the invented name and the day. Before the own address is confirmed nothing about a child can be changed (`families.needVerified`).*
 - Notice en:145, es:147, *every step is written down*, is not true for leafing through the lists of the console: T-088 repairs it.
+
+**Seen from outside** (2026-12-30-a, 14:13 UTC, from an owner who began with nothing but our documents), because both files are in your hands:
+- `apps/server/src/config.ts` starts in production with the `MAIL_FROM` of the example (the default comes from `brand.supportEmail`), and then no letter ever arrives. The other examples are refused there already: *"MAIL_FROM is still the example: no letter would arrive"*, and a case in `config.test.ts`
+- `.env.example`, at `GOOGLE_SERVICE_ACCOUNT`: the way stands in `docs/DEPLOYMENT.md`, section 3.3, line 5. "section 3" let somebody search for a quarter of an hour
+- T-222 waits for you: it changes `farewell.ts` and `players.ts` right after this task
