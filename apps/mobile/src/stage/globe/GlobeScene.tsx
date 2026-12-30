@@ -39,6 +39,8 @@ import { Wild } from './Wild.tsx';
 const SHADOW_M = 58;
 /** In radii of the glass: all of the little world. */
 const LITTLE_SHADOW = 2.4;
+/** The foot lies flat on its mat, and a shadow that begins further away leaves a bright strip between them. */
+const LITTLE_BIAS = 0.0008;
 const MIDDLE: V3 = [0, 0, 0];
 /** The light follows the player in steps, so that shadows do not tremble. */
 const SHADOW_STEP_M = 12;
@@ -137,6 +139,7 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
         shadowAt={outside ? MIDDLE : shadowAt}
         shadowWidth={outside ? LITTLE_SHADOW * unit : SHADOW_M}
         shadowMap={quality.shadowMap}
+        shadowBias={outside ? LITTLE_BIAS : undefined}
         fogAt={fog}
       />
       <ViroNode ref={world}>

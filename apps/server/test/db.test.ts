@@ -102,6 +102,8 @@ describe('the database interface', () => {
 // The embedded database has one connection, where nobody ever meets: it would wait here for ever. Rules of our own are tested on both.
 // In the job "database" of ci.yml these run in any case: with a mistake in the name of the variable it would be green for nothing.
 describe.runIf(process.env.TEST_DATABASE_URL || process.env.GITHUB_JOB === 'database')('on a real PostgreSQL', () => {
+  beforeAll(() => expect(db.kind).toBe('postgres'));
+
   /** What one of them does and another one waits for. */
   const moment = () => {
     let now = (): void => {};
@@ -113,7 +115,6 @@ describe.runIf(process.env.TEST_DATABASE_URL || process.env.GITHUB_JOB === 'data
   const lock = (t: Tx, id: number) => t.query('SELECT 1 FROM things WHERE id = $1 FOR UPDATE', [id]);
 
   it('lets two transactions be open at the same moment', async () => {
-    expect(db.kind).toBe('postgres');
     const [begun, written, looked] = [moment(), moment(), moment()];
     const [, meanwhile] = await Promise.all([
       db.tx(async (t) => {

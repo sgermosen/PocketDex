@@ -367,7 +367,7 @@ export const common = {
     sleepy: 'Los Brumigos ya se fueron a la cama. Es hora de la fogata.',
     noOuting: 'Primero salimos de paseo. ¿Vamos?',
     strollCap: 'El sofá ya paseó bastante por hoy. Los demás vendrán otro día.',
-    parentOnly: 'Esto es para tu adulto. ¡Pídele que venga!',
+    parentOnly: 'Esto es para tu adulto. ¡Pídele\u00a0que\u00a0venga!',
     forbidden: 'Esto está apagado. Un adulto puede cambiarlo en los ajustes.',
   },
 } as const satisfies Translation<typeof source> & Vocabulary;

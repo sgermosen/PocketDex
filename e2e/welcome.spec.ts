@@ -134,6 +134,7 @@ test('a small child and a grown-up, from the dark attic to the two thumbs', asyn
     expect.arrayContaining([
       profile.nickname,
       expect.stringContaining('How does it feel?'),
+      'Plumpo comes with you!',
       `${moment} ${askTogether}`,
       'Plumpo heard every word.',
       'Eyes up. Hand in hand at the street. Stand still to play.',
@@ -375,13 +376,20 @@ test('a finger that touches everything twice opens nothing and misses nothing', 
   await expect(part(game, 'meeting-because')).toBeVisible();
   await expect(part(game, 'ribbon-glass')).toBeVisible({ timeout: 20_000 });
   await drawRibbon(game, known('plumpo').seal);
-  await expect(game.text('Plumpo comes with you!')).toBeVisible({ timeout: 20_000 });
+  // whoever cannot stop touching sees who comes along all the same
   const { width, height } = game.page.viewportSize()!;
-  for (let touches = 0; touches < 2; touches++) {
-    await game.page.mouse.click(width / 2, height - 60);
-    await game.page.waitForTimeout(140);
-  }
+  const touchUntil = (there: Locator): Promise<void> =>
+    expect(async () => {
+      await game.page.mouse.click(width / 2, height - 60);
+      expect(await there.isVisible()).toBe(true);
+    }).toPass({ intervals: [140], timeout: 20_000 });
+  const joined = game.text('Plumpo comes with you!');
+  await touchUntil(joined);
+  // a screen reader says only the label of a button, not what stands inside of it
+  expect(await joined.evaluate((words) => words.closest('[role=button], button') === null)).toBe(true);
   // nobody can turn back to the first page of the album
+  await touchUntil(part(game, 'first-page'));
+  await game.page.mouse.click(width / 2, height - 60);
   await expect(part(game, 'first-page')).toBeVisible();
   await game.page.waitForTimeout(500);
   await twice(game, part(game, 'meeting-go-on'));

@@ -45,11 +45,20 @@ export interface WeatherProps {
   shadowAt?: V3;
   shadowWidth: number;
   shadowMap: number;
+  /** How far behind its thing a shadow begins, in 3.5 widths. With too little of it slopes get stripes, with too much of it everything floats. */
+  shadowBias?: number;
   /** Where the fog begins and ends right now, for a camera that flies far away. */
   fogAt?: RefObject<readonly [from: number, to: number] | null>;
 }
 
-export function Weather({ mood, shadowAt = [0, 0, 0], shadowWidth, shadowMap, fogAt }: WeatherProps) {
+export function Weather({
+  mood,
+  shadowAt = [0, 0, 0],
+  shadowWidth,
+  shadowMap,
+  shadowBias = 0.004,
+  fogAt,
+}: WeatherProps) {
   const sky = useRef<ViroNode>(null);
   const shown = useRef<Values | null>(null);
   const studio = useMade(`studio-${mood.name.replace(/[^a-z0-9-]/gi, '')}.hdr`, () => paintStudio(mood.studio));
@@ -115,7 +124,7 @@ export function Weather({ mood, shadowAt = [0, 0, 0], shadowWidth, shadowMap, fo
         shadowOrthographicPosition={from}
         shadowNearZ={far * 0.2}
         shadowFarZ={far * 2.4}
-        shadowBias={0.004}
+        shadowBias={shadowBias}
       />
       <ViroNode ref={sky}>
         <ViroSphere

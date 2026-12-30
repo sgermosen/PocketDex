@@ -5,12 +5,13 @@
 import type { MiniGameId, MoodId } from '@game/core';
 import { MINI_GAMES, miniGameFor } from '@game/core';
 import type { Locator } from '@playwright/test';
+import { TAPS } from '../apps/mobile/src/games/numbers.ts';
 import { roomOf } from '../apps/mobile/src/games/room.ts';
 import type { Game, Size } from './support/game.ts';
 import { expect, PATIENCE, SIZES, test } from './support/game.ts';
 import type { Played } from './support/games.ts';
 import { holdTime, pass, play, restAThumb, touch } from './support/games.ts';
-import { listen } from './support/voice.ts';
+import { doubleTap, listen } from './support/voice.ts';
 
 const WAYS: Record<Way, { title: string; settings: object; sizes: readonly Size[]; whole: boolean }> = {
   gesture: { title: 'with a gesture', settings: {}, sizes: ['phone', 'small', 'tablet'], whole: true },
@@ -46,6 +47,7 @@ async function score(game: Game): Promise<number> {
   await pass(game, 1);
   return Number(await game.page.getByTestId('game-score').textContent());
 }
+const boxOf = async (thing: Locator) => (await thing.first().boundingBox())!;
 
 for (const mood of moods)
   for (const [way, { title, sizes, whole }] of Object.entries(WAYS) as Array<[Way, (typeof WAYS)[Way]]>) {
@@ -86,6 +88,42 @@ for (const mood of ['jumpy', 'grumpy', 'curious'] as const)
     for await (const _ of play(game, played));
     expect(await score(game)).toBeGreaterThanOrEqual(0.8);
   });
+
+for (const mood of moods)
+  test(`${MINI_GAMES[mood]} with a screen reader, by double taps alone`, async ({ game }) => {
+    test.setTimeout(120_000 * PATIENCE);
+    await game.open({ age: 'kid' });
+    await holdTime(game);
+    for await (const _ of play(game, { ...(await start(game, mood)), reader: true }));
+    expect(await score(game)).toBeGreaterThanOrEqual(0.8);
+  });
+
+test('with a screen reader the feet hop and the pads go down, as with a finger', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await holdTime(game);
+  await start(game, 'jumpy');
+  const foot = game.page.getByTestId('paw');
+  const stands = await boxOf(foot);
+  await doubleTap(game.control('Two feet that want to hop'));
+  await pass(game, TAPS.air / 2);
+  expect((await boxOf(foot)).y).toBeLessThan(stands.y - stands.height / 3);
+  await leave(game);
+
+  for (const [mood, hand] of [
+    ['grumpy', 'Hold here to breathe in'],
+    ['shy', 'Rest a finger here'],
+  ] as const) {
+    await start(game, mood);
+    const pad = game.page.getByTestId('pad');
+    const { width } = await boxOf(pad);
+    for (const share of [0.95, 1]) {
+      await doubleTap(game.control(hand));
+      await pass(game, 0.5);
+      expect((await boxOf(pad)).width / width, MINI_GAMES[mood]).toBeCloseTo(share, 2);
+    }
+    await leave(game);
+  }
+});
 
 test('a finger that never lifts pops what laughs and spares the bubble with a cold', async ({ game }) => {
   test.setTimeout(120_000 * PATIENCE);
@@ -216,7 +254,6 @@ test('with the largest letters the way out lies beside Wick, and the shy one pee
 }) => {
   await game.open({ age: 'kid', size: 'small', letters: 2 });
   await holdTime(game);
-  const boxOf = async (thing: Locator) => (await thing.boundingBox())!;
   await start(game, 'grumpy');
   await pass(game, 8);
   const enough = await boxOf(game.page.getByTestId('game-enough'));
@@ -242,7 +279,7 @@ test('however large the letters are, what Wick says ends where the games expect 
   await start(game, 'grumpy');
   await pass(game, 8);
   const lowest = async (thing: Locator) => {
-    const { y, height } = (await thing.boundingBox())!;
+    const { y, height } = await boxOf(thing);
     return y + height;
   };
   for (const [width, height, letters] of [

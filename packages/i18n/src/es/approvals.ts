@@ -10,6 +10,8 @@ export const approvals = {
   movesToYou: 'Se muda contigo',
   begins: 'Empieza en el nivel {level}',
   know: 'Di que sí solo si conoces a\u00a0esta\u00a0familia.',
+  knowFirst: 'Di que sí solo si conoces a esta familia. Pregúntales antes: ¿{other} es\u00a0de\u00a0ustedes?',
+  cheer: 'Después las dos familias también pueden animar juntas, en\u00a0vivo.',
   yes: 'Sí',
   no: 'No',
 

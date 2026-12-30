@@ -139,7 +139,9 @@ export const t = {
   what: 'What',
   why: 'Why',
   amount: 'Amount',
-  ledgerCaption: 'Everything that came and went, newest first',
+  ledgerCaption: 'What came and went, newest first',
+  /** Whoever looks for something of last week must not believe that it never came. */
+  ledgerNewest: 'Only the newest lines are here. Older ones stand in the export of the family.',
   noLedger: 'Nothing yet',
   noLedgerText: 'Every button, item and creature that comes or goes is written down here.',
 

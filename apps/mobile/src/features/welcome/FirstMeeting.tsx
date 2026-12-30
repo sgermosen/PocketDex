@@ -62,6 +62,8 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
   /** Was touched last. The soft one stays in the hand. */
   const [charm, setCharm] = useState<ElementId | null>(null);
   const [played, setPlayed] = useState(0);
+  /** Everybody had time to see why it helped. */
+  const [seen, setSeen] = useState(false);
   const mist = mistIn(step, played);
   /** It has what it needed. Nobody can draw around somebody who hops or turns away. */
   const still = step === 'ribbon' || step === 'colours' || step === 'page';
@@ -140,6 +142,10 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
   useLater(step === 'because', 0, () => services.audio.play(`charm-${soft}`));
   useLater(step === 'because', 320, () => services.audio.play('soft-spot'));
   useLater(step === 'because', 760, () => services.audio.play('mist-thins'));
+  useLater(step === 'because', PACE.seen, () => setSeen(true));
+  const leadOn = (): void => {
+    if (seen) onward();
+  };
 
   const tied = (): void => {
     // first what counts: whoever closes the game in the middle of the celebration has this friend all the same
@@ -193,7 +199,7 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
           ) : step === 'need' ? (
             <CharmTable charms={charms} glow={soft} chosen={charm === soft ? soft : null} onChoose={choose} />
           ) : step === 'because' ? (
-            <CharmTable charms={[soft]} glow={soft} chosen={soft} onChoose={onward} />
+            <CharmTable charms={[soft]} glow={soft} chosen={soft} onChoose={leadOn} />
           ) : step === 'page' ? (
             <>
               <FirstPage species={species} onTalk={talk} />
@@ -214,7 +220,7 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
         {step === 'cloud' || step === 'feel' || step === 'need' || step === 'because' ? (
           <Pressable
             style={StyleSheet.absoluteFill}
-            onPress={step === 'because' ? onward : poke}
+            onPress={step === 'because' ? leadOn : poke}
             pointerEvents={missing || step === 'because' ? 'auto' : 'none'}
             accessibilityRole="button"
             accessibilityLabel={step === 'because' ? t('common.button.next') : t(`encounter.hint.${species.mood}`)}
@@ -237,7 +243,7 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
           <JoinsUs species={species} creature={KEY} music={music} cue={cue} onEnd={() => setStep('page')} />
         ) : null}
       </OnStage>
-      {/* whoever drums in the game would skip why it helped. The game itself begins without anybody: a finger may lie there already */}
+      {/* the game begins without anybody: a finger may lie there already */}
       {step === 'game' ? null : <FirstMoments key={step} />}
     </View>
   );

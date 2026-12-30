@@ -174,6 +174,7 @@ above the 3 km² which [Google calls "approximate"](https://developer.android.co
 | Invented name, figure, level | Own family, friends | Yes | Friends | Yes | No | Stores it |
 | Metres and minutes | Own, and how much all the others together did for the running family quest | **All children** | No | Totals and today | Only sums of everybody | Stores it |
 | Pet names | Own | Export | **No** (G23) | No, only that there is one | No | Stores it |
+| Friends in other families | Own | Yes | Only of themselves | Yes, and which grown-ups have said yes | No | Stores it |
 | Family name | Yes | Yes | No | No | No | Encrypted |
 | Email | No | Own | No | No | No | Mail company |
 | Purchases | No | Yes | No | Yes | Sum of money | Stores it |

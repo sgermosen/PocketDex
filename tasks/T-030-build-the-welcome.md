@@ -103,14 +103,10 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
   began at the door, in the light of the afternoon, and looks at the clock only every 30 seconds. `open()` forgets the phone before now
 
 ## Where it stands
-**Seen from outside** (2026-12-29-a, T-033, 10:10 UTC): `usePainted()` hears the cues of the stage by itself now, so the first friend answers the touches of its game also without the 3D picture. `FirstMeeting.tsx` already takes `cue` from
-`useStageApi()`, nothing is left to do.
-One small thing that I saw on the way: after the game any touch ends the step `because` 0.4 seconds later (`onPress={step === 'because' ? onward : poke}` in `FirstMeeting.tsx`). A child who pops bubbles goes on for a second or two, and taps the heart away
-before it has seen it. In the meeting an answer takes touches after 1.2 seconds (`TOUCH_MS` in `features/encounter/pace.ts`, `Onward.tsx`). If you want the same, move both to `src/meet/`.
-
 **The second pair of eyes is at it (2026-12-29-a, 30 December, from 05:55 UTC).** Repaired so far, each with a test in `e2e/welcome.spec.ts`:
 - **The second touch of a quick finger was dangerous.** Touching everything twice opened the page about privacy (it lies where *Next* was), jumped over the reason why something helped, and jumped over the first page of the album, with no way back to it. Every beat and
   every step of the first meeting now brings `<FirstMoments>` of the kit: what has just come hears nobody for a blink. The game itself has none, because there somebody is drumming on purpose
+- **A child who drums does not stop because the game has ended,** and tapped the reason why it helped away before anybody had seen it (hint of the reviewer of the encounter). It stays for 1.2 seconds at least now (`seen` in `meeting.ts`), as in the encounter; nobody has to touch anything to go on
 - **Things floated on phones without the 3D picture:** the lantern of beat 2 above the table, the globe of beat 4 in the air with its shadow. `Stands.tsx` tells `Attic.tsx` where the foot of a drawing is, and the table comes up to it. It never goes down again below its place
 - **"Small, medium, tall" changed nothing that anybody could see** in the big drawing of beat 3. `DrawnKeeper` in `TheKeeper.tsx` grows from its foot
 - The back button of beat 4 jumped to the far left on a tablet. It is the one of `Talk.tsx` now, in the same column as in all other beats
@@ -119,7 +115,8 @@ before it has seen it. In the meeting an answer takes touches after 1.2 seconds 
   smaller than a thumb is as large as one now: every round button and the six tabs of the look are 56 points wide and high (the tabs lie on a `Shelf`, T-104)
 - **With letters a third larger on that phone** (the size that many grandmothers have) *What we remember* was out of reach as well: the answers of beat 2 give way with letters of any size now, not only with very large ones. A bubble that would be a column of single
   words goes below the face (`Talk.tsx`), and *A new page in your album* takes a second line instead of losing its edges
-- **A child who cannot read did not hear its new name** when the dice brought one, and not the last sentence of the first page (*Plumpo heard every word*). Both are said now, and a touch on the words of the page says what stands there
+- **A child who cannot read did not hear its new name** when the dice brought one, not who comes along (*Plumpo comes with you!* was only written on its ribbon), and not the last sentence of the first page (*Plumpo heard every word*). All three are said now, the great moment waits until
+  its sentence is over, and a touch on the words of the page says what stands there. The ribbon stands beside the button for whoever cannot wait and not inside of it, where a screen reader would not have said it (both as in the encounter, whose reviewer saw it first)
 - **On the most common phones the skins ended exactly at the edge**, five whole faces: nobody saw that there are three more, the darkest of all. A good part of the next face looks in at both ends now, on every phone from 320 to 440 points (the numbers in
   `LookPicker.tsx` were computed for all of them), and all six tabs lie side by side from 390 points on. The soft edges of a `Shelf` follow when a phone is turned or unfolded
 - **On an Android phone the first meeting could end in front of an empty meadow.** Such a phone loses the size of a view that has just come when something moves in the same moment (T-274, seen twice in the real app). Tried in the browser with nobody telling any size: the

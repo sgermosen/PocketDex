@@ -17,6 +17,7 @@ import { MOVES } from '../../apps/mobile/src/games/models/row.ts';
 import { tippyTap } from '../../apps/mobile/src/games/models/tippy-tap.ts';
 import { LULLABY } from '../../apps/mobile/src/games/numbers.ts';
 import type { Game } from './game.ts';
+import { doubleTap } from './voice.ts';
 
 /** One drawn picture stands for so much time, as on a very tired phone. From 100 on the games would count less than has passed. */
 const FRAME_MS = 80;
@@ -74,6 +75,8 @@ export interface Played {
   spec: MiniGameSpec;
   /** With big buttons: touches things instead of the gesture. */
   big?: boolean;
+  /** With a screen reader: hears the names of things, and never knows where they are. */
+  reader?: boolean;
 }
 /** shows = the game shows what has to be repeated. plays = in the middle of it, each hand comes here once. */
 export type Moment = 'shows' | 'plays';
@@ -93,6 +96,8 @@ export async function touch(game: Game, thing: Locator): Promise<void> {
   const { x, y } = await middleOf(thing);
   await game.page.mouse.click(x, y);
 }
+const tap = (game: Game, thing: Locator, reader = false): Promise<void> =>
+  reader ? doubleTap(thing) : touch(game, thing);
 /** The finger lies down on something and stays there. */
 async function layOn(game: Game, thing: Locator): Promise<Vec2> {
   const at = await middleOf(thing);
@@ -134,16 +139,20 @@ async function* watch(game: Game): AsyncGenerator<Moment, number[]> {
 
 const HANDS: Record<MiniGameId, Hand> = {
   /** Holds as long as the lantern says "in". With big buttons it only touches when the word changes. */
-  async *'big-breaths'(game, { big }) {
+  async *'big-breaths'(game, { big, reader }) {
     const { mouse } = game.page;
-    const pad = await middleOf(game.control('Hold here to breathe in'));
-    await mouse.move(pad.x, pad.y);
+    const pad = game.control('Hold here to breathe in');
+    const { x, y } = await middleOf(pad);
+    await mouse.move(x, y);
     let holds = false;
     for (let turn = 0; await plays(game); turn++) {
       const inward = await game.text('Breathe in').isVisible();
       if (inward !== holds) {
-        if (inward || big) await mouse.down();
-        if (!inward || big) await mouse.up();
+        if (reader) await doubleTap(pad);
+        else {
+          if (inward || big) await mouse.down();
+          if (!inward || big) await mouse.up();
+        }
         holds = inward;
       }
       if (turn === 7) yield 'plays';
@@ -153,43 +162,51 @@ const HANDS: Record<MiniGameId, Hand> = {
   },
 
   /** Rubs from side to side, or pats without any hurry. */
-  async *'warm-heart'(game, { big }) {
+  async *'warm-heart'(game, { big, reader }) {
     const { mouse } = game.page;
     const heart = game.control('A cold little heart');
-    const { x, y } = big ? await middleOf(heart) : await layOn(game, heart);
+    const pats = big || reader;
+    const { x, y } = pats ? await middleOf(heart) : await layOn(game, heart);
     for (let turn = 1; await plays(game); turn++) {
-      if (big) await mouse.click(x, y);
+      if (pats) await tap(game, heart, reader);
       else for (const side of [48, -48]) await mouse.move(x + side, y + (turn % 3) * 6);
-      if (turn === (big ? 6 : 11)) yield 'plays';
-      await pass(game, big ? 0.7 : 0.35);
+      if (turn === (pats ? 6 : 11)) yield 'plays';
+      await pass(game, pats ? 0.7 : 0.35);
     }
     await mouse.up();
   },
 
   /** Rests. With big buttons it does not even do that. */
-  async *statue(game, { big }) {
-    if (!big) await layOn(game, game.control('Rest a finger here'));
+  async *statue(game, { big, reader }) {
+    const hand = game.control('Rest a finger here');
+    if (reader) await doubleTap(hand);
+    else if (!big) await layOn(game, hand);
     await pass(game, 2);
     yield 'plays';
     while (await plays(game)) await pass(game, 0.5);
     await game.page.mouse.up();
   },
 
-  async *'night-lights'(game) {
+  async *'night-lights'(game, { reader }) {
     const order = yield* watch(game);
     for (const [i, choice] of order.entries()) {
-      await touch(game, game.control(/ lantern$/).nth(choice));
+      await tap(game, game.control(/ lantern$/).nth(choice), reader);
       await pass(game, 0.4);
       if (i === 1) yield 'plays';
     }
   },
 
   /** Lets the sky fill for a while, then pops everything that laughs. */
-  async *'tickle-bubbles'(game) {
-    await touch(game, seen(game, 'bubble'));
+  async *'tickle-bubbles'(game, { reader }) {
+    const laughs = game.control('A laughing bubble');
+    await tap(game, reader ? laughs : seen(game, 'bubble'), reader);
     await pass(game, 1.7);
     yield 'plays';
     const glass = (await seen(game, 'game-glass').boundingBox())!;
+    while (reader && (await plays(game))) {
+      await doubleTap(laughs);
+      await pass(game, 0.5);
+    }
     while (await plays(game)) {
       for (const bubble of await seen(game, 'bubble').all()) {
         const box = await bubble.boundingBox({ timeout: 500 }).catch(() => null);
@@ -202,20 +219,20 @@ const HANDS: Record<MiniGameId, Hand> = {
   },
 
   /** The first touch starts the rhythm, then one touch in every beat. */
-  async *'tippy-tap'(game, { spec, big = false }) {
+  async *'tippy-tap'(game, { spec, big = false, reader }) {
     const { gap, steps } = tippyTap.begin(spec, new Rng(0), big);
     const feet = game.control('Two feet that want to hop');
-    await touch(game, feet);
+    await tap(game, feet, reader);
     for (let hop = 1; hop <= steps; hop++) {
       await pass(game, gap - 0.16);
       if (hop === 2) yield 'plays';
       await pass(game, 0.16);
-      await touch(game, feet);
+      await tap(game, feet, reader);
     }
   },
 
   /** Swipes over the picture, every second time from the arrow on the other side. With big buttons it presses the arrows. */
-  async *copycat(game, { big }) {
+  async *copycat(game, { big, reader }) {
     const { mouse } = game.page;
     const order = yield* watch(game);
     const arrow = (move: number): Locator => seen(game, `game-${MOVES[move]!}`);
@@ -226,7 +243,9 @@ const HANDS: Record<MiniGameId, Hand> = {
       { x: -1, y: 0 },
     ];
     for (const [i, move] of order.entries()) {
-      if (big) await touch(game, arrow(move));
+      // the arrows are ordinary buttons
+      if (reader) await arrow(move).dispatchEvent('click');
+      else if (big) await touch(game, arrow(move));
       else {
         const { x, y } = await middleOf(i % 2 ? arrow((move + 2) % 4) : seen(game, 'game-glass'));
         await mouse.move(x, y);
@@ -241,11 +260,18 @@ const HANDS: Record<MiniGameId, Hand> = {
   },
 
   /** From side to side, slowly. With big buttons to the moon and to the star. */
-  async *lullaby(game, { spec, big = false }) {
+  async *lullaby(game, { spec, big = false, reader }) {
     const { mouse } = game.page;
     const { slow, steps } = lullaby.begin(spec, new Rng(0), big);
     const [half, parts] = [LULLABY.way * 0.6, 8];
-    const { x, y } = big ? { x: 0, y: 0 } : await layOn(game, game.control('A moon that wants to be rocked'));
+    const moon = game.control('A moon that wants to be rocked');
+    for (let swing = 0; reader && (await plays(game)); swing++) {
+      await doubleTap(moon);
+      if (swing === 2) yield 'plays';
+      await pass(game, slow * 1.15);
+    }
+    if (reader) return;
+    const { x, y } = big ? { x: 0, y: 0 } : await layOn(game, moon);
     let side = -1;
     if (!big) await mouse.move(x - half, y);
     for (let swing = 0; swing <= steps && (await plays(game)); swing++) {

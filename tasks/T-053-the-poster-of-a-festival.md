@@ -81,13 +81,13 @@ people look forward and never afraid to miss something: whatever is not done com
 **Found by `everybody` (T-104, 30 December):** `festival`: with letters of 2.0 on 320 x 568 the poster, its name and *Let's go!* can be reached (en, es); nothing is cut. Its confetti still falls for three seconds over the next screen when somebody leaves at once.
 *Answer:* repaired at 07:05 UTC. The paper is a part of the poster now and leaves together with it.
 
-A builder works on it since 03:48 UTC (30 December), then somebody else plays it.
+**Built** between 03:48 and 11:34 UTC on 30 December. Now somebody else plays it.
 
 **Works:** the whole screen: wall, sheet, name, moving picture, ribbon, dates with the stamp, story by ear, path, card with its presents, gate, guests, ticket, footer, the first visit, two festivals at once, the poster between two
 festivals. The row of a festival on the board of quests leads here (T-035). `festival.test.ts` (model) and `festival-print.test.ts` (prints, names, movement, path, lines) are green, 133 tests together.
-**Played on GitHub** (10:55 UTC, code of 10:31): all 12 stories of `e2e/festival.spec.ts`, among them the twelve posters in both languages, and all twelve posters laid out as phones do it with letters 1, 1.3 and 2 in both languages: no difference. At 10:09 UTC
-everybody's visit (large letters, calm, left hand, ears, grey, a quick finger, a folded phone), 12 of 12; at 08:25 UTC all 15 of `quests`, among them the way from the board to the poster. Every poster was also taken twice, as it is and with nothing cut: only the road
-under its card differs, and that is meant.
+**Played on GitHub** (11:33 UTC, the code of now): all 12 stories of `e2e/festival.spec.ts` and all 15 of `quests`, among them the twelve posters in both languages and the way from the board to the poster: 27 of 27. At 10:55 UTC all twelve posters laid out as phones do it, with letters 1, 1.3 and 2 in both languages: no difference. At
+10:09 UTC everybody's visit (large letters, calm, left hand, ears, grey, a quick finger, a folded phone), 12 of 12; since then the visit has become stricter and is red for the folded phone, and that is the test (T-104, *Seen from outside*, 11:26 UTC). Every poster was also taken twice, as it is and with nothing cut: only the road under
+its card differs, and that is meant.
 **Seen in the real Android app** (08:42 and 10:21 UTC): the wall of the year with gates, guests and both shapes of the ticket, the board of quests with a present, the poster of an evening, the poster with a present waiting. All as they were drawn.
 **Seen in the real iPhone app** (08:49 and 11:03 UTC): the wall (`posters-1`, `posters-3`, `posters-4`), `screen-festival` and `screen-festival-present`, the same pictures as in the browser. With the app of before the last one had stopped in the 3D engine behind the poster; the cure is in the app since run 52723400509 (T-099, *Seen from
 outside*). Only the words in Baloo sit three points too high there, on this screen as on all others: T-104 has the reason and the repair.

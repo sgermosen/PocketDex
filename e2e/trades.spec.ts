@@ -241,7 +241,10 @@ test('two children ask, and each of them gets an own answer', async ({ game: mum
   await expect(questions).toHaveCount(2);
   await expect(questions.nth(0)).toContainText('would like to trade with\u00a0you');
   await expect(questions.nth(1)).toContainText('would like to be friends with');
-  await expect(questions.nth(1).getByTestId('know')).toBeVisible();
+  // the name is an invented one: the card says how to find out who it is, and what the yes opens
+  await expect(questions.nth(1).getByTestId('know')).toContainText(/Ask them first: is .+ yours\?/);
+  await expect(questions.nth(1)).toContainText('both families can also cheer together');
+  await expect(questions.nth(0)).not.toContainText('cheer together');
   await mum.picture('two-questions', ALL);
   // the card gets lower with its answer, and with some names the other "Yes" comes up below the same finger
   const [yes, other] = [questions.nth(0).getByTestId(/^yes-/), questions.nth(1).getByTestId(/^yes-/)];

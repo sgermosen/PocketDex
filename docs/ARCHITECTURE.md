@@ -150,7 +150,7 @@ verified before use. A pack that is on the phone is compared with the list every
 | Name | Start with | Payments | Attestation | Data |
 |---|---|---|---|---|
 | dev | `npm run dev` | sandbox | dev proof | embedded, `.data/` |
-| test | `npm test`, `npm run e2e` | sandbox | dev proof | in memory |
+| test | `npm test`, `npm run e2e` | sandbox | dev proof | in memory; the tests of the server after every push also in a real PostgreSQL (job `database` in `.github/workflows/ci.yml`) |
 | staging | `sh infra/setup.sh staging`, then `sh infra/stack.sh staging up -d --build --wait` | sandbox or store sandbox | monitor | PostgreSQL |
 | production | see [`DEPLOYMENT.md`](DEPLOYMENT.md) | Apple, Google | enforced | PostgreSQL with backups |
 

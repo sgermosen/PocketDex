@@ -111,7 +111,7 @@ for (const [name, size] of [
     await game.page.waitForTimeout(1_500);
     await shoot(game, `close-${name}-1`);
     // nobody touches it for a while
-    await game.do((g, ms) => g.stage(ms, 14), 120_000 * PATIENCE);
+    await game.do((g, ms) => g.stage(ms, 27), 180_000 * PATIENCE);
     await shoot(game, `close-${name}-2`);
   });
 

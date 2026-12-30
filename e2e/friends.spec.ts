@@ -25,6 +25,14 @@ async function look(game: Game): Promise<void> {
   await expect(at(game, 'looking')).toBeVisible();
 }
 const scan = (game: Game, text: string) => game.do((g, code) => g.scan(code), text);
+/** Everything that this phone tells the server about friends from now on. */
+function sentBy({ page }: Game): string[] {
+  const sent: string[] = [];
+  page.on('request', (one) => {
+    if (one.method() !== 'GET' && one.url().includes('/v1/friends')) sent.push(`${one.method()} ${one.url()}`);
+  });
+  return sent;
+}
 /** What the grown-up of a child says to the oldest question. */
 const decide = (game: Game, approve: boolean): Promise<void> =>
   game.do(async (g, yes) => {
@@ -81,6 +89,7 @@ test('one phone looks at the other, a grown-up on each side says yes, and then t
   await dad.page.setViewportSize(SIZES.phone);
   await letter.click();
   await expect(at(kid, 'take-back')).toBeVisible();
+  await dad.do((g) => g.grownUp('yes'));
   await at(dad, `yes-${kidId}`).click();
   await expect(at(dad, `friend-${kidId}`)).toBeVisible();
   await expect(at(kid, 'take-back'), 'nobody ends the new friendship with a late touch').toHaveCount(0);
@@ -148,6 +157,51 @@ test('a wrong picture is nobody’s fault, and the page says which one is right'
   await scan(kid, await codeOf(mum));
   await expect(at(kid, 'sent-relative')).toBeVisible();
   await kid.picture('relative', all);
+});
+
+test('a yes on the phone of a grown-up needs the grown-up, because a child often has it in its hands', async ({
+  game: mum,
+  anotherPhone,
+}) => {
+  await mum.open();
+  await signUp(mum);
+  const aunt = await anotherPhone();
+  await signUp(aunt);
+  const mumId = await playerOf(mum);
+  const [letters, answers] = [sentBy(mum), sentBy(aunt)];
+
+  await openFriends(mum);
+  await look(mum);
+  await mum.do((g) => g.grownUp('no'));
+  await scan(mum, await codeOf(aunt));
+  await expect(at(mum, 'looking')).toContainText('This one is for your grown-up.');
+  await mum.picture('only-a-grown-up', all);
+  expect(letters, 'nothing has left the phone').toEqual([]);
+  // she comes and says yes, but the postman is asleep. The same letter needs no second answer
+  await mum.do((g) => {
+    g.grownUp('yes');
+    g.offline(true);
+  });
+  await expect(at(mum, 'again')).toHaveAccessibleName(/^Ask your grown.up$/);
+  await at(mum, 'again').click();
+  await expect(at(mum, 'looking')).toContainText('The postman is asleep.');
+  await mum.do((g) => {
+    g.grownUp('no');
+    g.offline(false);
+  });
+  await at(mum, 'again').click();
+  await expect(at(mum, 'sent-other')).toBeVisible();
+
+  await openFriends(aunt);
+  await aunt.do((g) => g.grownUp('no'));
+  const yes = at(aunt, `yes-${mumId}`);
+  await yes.click();
+  await aunt.settled();
+  await expect(yes, 'the question stays where it is').toBeEnabled();
+  await aunt.do((g) => g.grownUp('yes'));
+  await yes.click();
+  await expect(at(aunt, `friend-${mumId}`)).toBeVisible();
+  expect(answers, 'only the second touch has said something').toHaveLength(1);
 });
 
 test('a grown-up types the code, and the letter can be taken back', async ({ game: mum, anotherPhone }) => {
@@ -286,6 +340,7 @@ test('whoever cannot read hears who asks, and both grown-ups of a family may hav
   await expect
     .poll(async () => (await said()).at(-1))
     .toMatch(/Would like to be friends\.\sDo you know each\sother\?$/);
+  await mum.do((g) => g.grownUp('yes'));
   await at(mum, `yes-${auntId}`).click();
   await expect(at(mum, `friend-${auntId}`)).toBeVisible();
   // the yes of one is not the yes of the other
