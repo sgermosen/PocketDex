@@ -16,9 +16,10 @@ const CLOSED_MS = 2_500;
 export function useStandIn(names: readonly string[]): boolean {
   const visit = useStore(director.store, (state) => state.visit);
   const open = useStore(director.store, ({ phase }) => phase === 'open' || phase === 'opening');
-  const absent = useStore(director.store, (state) => state.absent);
+  // in the real room the camera has a cast of its own
+  const elsewhere = useStore(director.store, ({ absent, engine }) => absent || engine !== 'stage');
   const here = useStore(arrivals.store, () => arrivals.hasOneOf(names, visit));
-  const waits = !absent && !here && names.length > 0;
+  const waits = !elsewhere && !here && names.length > 0;
   const whom = names.join();
   const [late, setLate] = useState<string | null>(null);
   useEffect(() => {

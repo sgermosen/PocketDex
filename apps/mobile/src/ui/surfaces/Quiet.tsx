@@ -66,7 +66,8 @@ export function EmptyState({ icon = 'spark', picture, large = false, title, text
   const tight = large && room < 480;
   const size = !large ? 132 : tight ? 72 : room < 640 ? 108 : width > 700 ? 232 : 176;
   return (
-    <View style={[styles.middle, tight && styles.tight]}>
+    // it comes when the page has looked for somebody and found nobody, and then the reader of the phone is past the title already
+    <Live style={[styles.middle, tight && styles.tight]} says={toSay(title, text)} silent={!large}>
       {picture ?? (
         <View
           style={[
@@ -91,7 +92,7 @@ export function EmptyState({ icon = 'spark', picture, large = false, title, text
         </Words>
       ) : null}
       {action ? <Button {...action} /> : null}
-    </View>
+    </Live>
   );
 }
 

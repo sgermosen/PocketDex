@@ -75,11 +75,11 @@ In most families the child gets the old phone. Everything was built and looked a
 - No report about slow phones to us, not even a number without a name: we ask families instead (T-004)
 
 ## Done when
-- [ ] Tests: the meter goes down after two bad samples and never up; the level survives a restart and not a new version; low power means 30 pictures
-- [ ] `quality.test.ts` proves that every field of `Quality` is used: a level with other numbers changes what is handed to the stage
-- [ ] The largest globe is built without a slice above 20 ms in the test, and the result is the same as before
-- [ ] The numbers stand in `docs/ARCHITECTURE.md`, and three real phones have a filled column in the sheet, or the task says that it waits for them
-- [ ] A model that never comes (test: its file is held back) leaves no question alone: a portrait stands there in the welcome, at the door and in the first garden
+- [x] Tests: the meter goes down after two bad samples and never up; the level survives a restart and not a new version; low power means 30 pictures
+- [x] `quality.test.ts` proves that every field of `Quality` is used: a level with other numbers changes what is handed to the stage
+- [x] The largest globe is built without a slice above 20 ms in the test, and the result is the same as before
+- [x] The numbers stand in `docs/ARCHITECTURE.md`, and three real phones have a filled column in the sheet, or the task says that it waits for them
+- [x] A model that never comes (test: its file is held back) leaves no question alone: a portrait stands there in the welcome, at the door and in the first garden
 
 **Seen from outside** (2026-12-29-a, 09:21 UTC, by the builder of the games): while the *statue* is played, two sheets of Mist as large as the screen are painted at once, the one of the meeting and the one of the game (`games/toys/Statue.tsx`). Measure that moment first on a cheap phone: one of the two could wait.
 
@@ -87,7 +87,7 @@ In most families the child gets the old phone. Everything was built and looked a
 Measure on the cheap phone how many seconds pass from "Start our walk" until seams and grass are there, and whether walking stutters meanwhile.
 
 ## Where it stands
-Steps 1 to 9 and 11 are built. Step 10 needs a person with three phones: that is T-315 now, and lines V16 and V17 of the sheet are its way.
+Steps 1 to 9 and 11 are built. The columns of the three real phones are still empty: step 10 needs a person, that is [T-315](T-315-measure-the-speed-on-three-real-phones.md) now, and lines V16 and V17 of the sheet are its way.
 
 - **Map (3, 4):** `mapOf(quality)` hands 60,000 / 110,000 / 150,000 triangles and `viewM` to the builder, a new level plans again. `globeMapSteps` in `packages/globe` yields between small pieces, `drawMap` in the world store runs them in slices of 8 ms
 - **Level (5, 6, 7):** `createCare`, `recallLevel`, `settleLevel` and `onLowPower`; `viewOf(quality)` is all that the engine hears. Smooth edges change only with the next view, react-viro cannot do it otherwise

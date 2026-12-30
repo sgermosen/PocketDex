@@ -82,7 +82,6 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
     species,
     creature: e.id,
     busy: beat === 'colours' || beat === 'walk',
-    away: camera.open,
   });
   const painted = noPicture || noModel;
   const [room, setRoom] = useState<Room | null>(null);

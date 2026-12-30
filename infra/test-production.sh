@@ -104,7 +104,12 @@ sh infra/setup.sh production | tee setup.txt
 grep -q 'nothing, you can start it' setup.txt || fail 'Everything is filled in, and setup.sh still misses something'
 
 step 'A version that nobody has published stops the start. Nothing is built here instead'
-if SERVER_IMAGE=$versions:0.9.0 sh infra/stack.sh production create server-1; then fail 'It has started something else'; fi
+if SERVER_IMAGE=$versions:0.9.0 sh infra/stack.sh production create server-1 >refused.txt 2>&1; then fail 'It has started something else'; fi
+cat refused.txt
+# any other mistake would stop it as well
+grep -q 'localhost:1/v2/' refused.txt || fail 'It has not even asked the registry'
+compose config --format json | jq --exit-status '[.services[] | select(.image | startswith("localhost:1/")) | .build] == [null, null]' >/dev/null ||
+  fail 'compose.production.yml knows how to build a server. With a registry that says "denied" the families would get one without models'
 
 step 'The first start: check.sh misses the maps and the models, and nothing else'
 compose up --detach --wait
@@ -117,11 +122,12 @@ grep -q 'the folder with the maps is empty' check.txt
 mkdir -p maps/12/2047 && echo '{}' | gzip >maps/12/2047/2047.json.gz
 tar -C maps -cf - . | compose exec -T server-1 sh -c 'mkdir -p /data/maps && tar -xf - -C /data/maps'
 
-# both servers, each one asked by itself
+# both servers, each one asked by itself. A server that does not answer is not left out: it is called "nobody"
 running() {
   for server in server-1 server-2; do
-    compose exec -T $server wget -q -O - http://127.0.0.1:8787/healthz | jq -r .version
-  done | sort -u
+    answer=$(compose exec -T $server wget -q -O - http://127.0.0.1:8787/healthz | jq -r .version) || true
+    printf '%s ' "${answer:-nobody}"
+  done
 }
 # what a family would notice meanwhile
 ask() {
@@ -144,19 +150,28 @@ step 'A new version, without a pause'
 ask
 sh infra/deploy.sh "$versions:2.0.0"
 answered
-[ "$(running)" = 2.0.0 ] || fail 'The new version does not run on both servers'
+[ "$(running)" = '2.0.0 2.0.0 ' ] || fail "The new version does not run on both servers: $(running)"
 sh infra/check.sh | tee check.txt
 grep -q '^All well$' check.txt
 node "$source/smoke.mjs" $site --packs "$key"
 
 step 'Two broken versions. The old one goes on, or comes back'
-for broken in 3.0.0 4.0.0; do
+broken() { # number, what deploy.sh has to say. Stopped by something else, it would have proved nothing
   ask
-  if sh infra/deploy.sh "$versions:$broken"; then fail "deploy.sh is content with the broken version $broken"; fi
+  if sh infra/deploy.sh "$versions:$1" >deploy.txt 2>&1; then cat deploy.txt; fail "deploy.sh is content with the broken version $1"; fi
+  cat deploy.txt
   answered
-  [ "$(running)" = 2.0.0 ] || fail 'The old version does not run on both servers'
+  grep -qx "$2" deploy.txt || fail "Version $1 was not stopped where it is broken"
+  [ "$(running)" = '2.0.0 2.0.0 ' ] || fail "The old version does not run on both servers: $(running)"
   grep -qx "SERVER_IMAGE=$versions:2.0.0" infra/production.env || fail 'The settings name the broken version'
   sh infra/check.sh
-done
+}
+broken 3.0.0 "Nothing has changed, $versions:2.0.0 goes on"
+broken 4.0.0 "Going back to $versions:2.0.0"
+
+step 'A test that cannot get red proves nothing: a server that is gone has to be noticed'
+compose stop server-1
+[ "$(running)" = 'nobody 2.0.0 ' ] || fail "server-1 is gone, and nobody notices: $(running)"
+if sh infra/check.sh; then fail 'server-1 is gone, and check.sh says that all is well'; fi
 
 step 'All well'

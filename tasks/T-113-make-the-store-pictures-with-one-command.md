@@ -5,9 +5,7 @@ phase: 4
 tier: sonnet
 size: M
 area: tools
-status: taken
-since: 2026-12-30 06:16
-by: 2026-12-30-a
+status: done
 needs: [T-074, T-075]
 files: [e2e/store/playwright.config.ts (new), e2e/store/eight.pictures.ts (new), e2e/store/shoot.ts (new), e2e/store/frame.ts (new), e2e/store/camera.ts (new), e2e/store/rest.pictures.ts (new), docs/store/boxes.ts (new), docs/store/buttons.ts (new), docs/store/check.ts, docs/store/PICTURES.md, docs/store/README.md, docs/ROADMAP.md, apps/mobile/assets/draw/store.mjs (new), .github/workflows/release.yml, tools/test/store-pictures.test.ts (new), package.json, docs/store/REVIEW_NOTES.md, apps/mobile/src/features/parents/doors.ts, packages/i18n/src/en/parents.ts, packages/i18n/src/es/parents.ts, apps/mobile/test/features/parents.test.ts, e2e/parents.spec.ts]
 verify: npx vitest run --project tools store-pictures && npm run store:check && npm run typecheck

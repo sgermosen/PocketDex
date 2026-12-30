@@ -14,6 +14,7 @@ import {
   glide,
   IconButton,
   keeperDrawing,
+  Live,
   LookPicker,
   READING_WIDTH,
   RibbonTitle,
@@ -113,14 +114,15 @@ export function TheKeeper({ draft, onChange, onDone, onFoot }: TheKeeperProps) {
       footer={
         <>
           <View style={styles.name} pointerEvents="box-none">
-            <View
+            <Live
               style={styles.ribbon}
               accessible
               accessibilityLabel={t('onboarding.keeper.name', { name: t.nickname(name) })}
+              says={t('onboarding.keeper.name', { name: t.nickname(name) })}
               testID="keeper-name"
             >
               <RibbonTitle title={t.nickname(name)} />
-            </View>
+            </Live>
             <IconButton
               icon="dice"
               label={t('onboarding.keeper.otherName')}
