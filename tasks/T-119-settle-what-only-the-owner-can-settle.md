@@ -20,7 +20,7 @@ No agent can sign a contract, choose an insurance or answer for a child that stu
 - `docs/legal/SAFETY_CONCEPT.md` 7
 
 ## What is there already
-- All texts for families in both languages as drafts (`docs/legal/en`, `es`), answers for both stores, 22 questions for the lawyer with our own answer beside nearly every one, a preview for the lawyer: `node infra/pages.mjs --draft`
+- All texts for families in both languages as drafts (`docs/legal/en`, `es`), answers for both stores, 25 questions for the lawyer with our own answer beside nearly every one, a preview for the lawyer: `node infra/pages.mjs --draft`
 - `node infra/pages.mjs` and a release for people outside **refuse to work** until each text says `status: APPROVED`. Do not go around that
 - An agent can write every draft. It cannot know your address, your money or your country
 

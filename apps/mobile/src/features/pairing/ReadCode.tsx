@@ -114,21 +114,23 @@ export function ReadCode({
   const next = ready ? (
     <Button label={t('common.button.next')} icon="sign-next" wide onPress={() => onCode(ready)} testID="next" />
   ) : null;
+  /** One of three has to wait below the others, and it is this one: the camera has just shown that it works. */
+  const waits = next !== null && !!children;
   const type =
     only === 'camera' ? (
       <Button
         label={t('pairing.join.type')}
         icon="sign-edit"
-        kind="secondary"
-        wide
+        kind={waits ? 'quiet' : 'secondary'}
+        wide={!waits}
         onPress={() => onByHand(true)}
         testID="pairing-type"
       />
     ) : null;
   // the lower edge has room for two of them. With large letters for one: they would fill the screen from below, and it is better to scroll
   const first = next ?? type;
-  const second = next && !children ? type : children;
-  const third = next && children ? type : null;
+  const second = next && !waits ? type : children;
+  const third = waits ? type : null;
   const atEdge = only === 'camera' && !crowded;
   return (
     <Leaf

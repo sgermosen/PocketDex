@@ -381,6 +381,7 @@ Give the lawyer this page and the folder [legal/](legal/README.md). Ask for answ
 | **L22** | EU Accessibility Act: is the family store a shop in this sense? Do we count as a very small company? | Very small: free of it |
 | **L23** | The 3D engine contains ARCore of Google on both phones, on the iPhone too (seen in its files, not in any document of ours). Do the [additional terms of ARCore](https://developers.google.com/ar/develop/terms) want a sentence in our [terms of use](legal/en/terms-of-use.md), and does the sentence that Android shows belong on the iPhone as well? | Unclear, the terms were not readable from where we work. One sentence more hurts nobody |
 | **L24** | The drawing library Skia contains the *DNG SDK* of Adobe. Its agreement asks whoever sells a product with it to hold Adobe harmless. May we accept that, or do we leave this part out when we build? | We never open such pictures. Harmless for us |
+| **L25** | Somebody of our support team opens the account of a family. The [Court of Justice](https://curia.europa.eu/jcms/upload/docs/application/pdf/2023-06/cp230107en.pdf) (C-579/21) says that the family may learn when and what for. Is a line with the day and "to help" in the export of the data enough, without the name of the colleague? | Yes, the export has it |
 
 ## 10. What only the owner can do
 
