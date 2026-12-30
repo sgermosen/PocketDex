@@ -461,7 +461,6 @@ test('the evening comes, and a grown-up may give fifteen minutes more', async ({
   await game.do((g, ms) => g.passTime(ms), 22 * MINUTE);
   await expect(game.text(/The sun is getting low/)).toBeVisible();
   await game.picture('dusk-note');
-  // the fingertip that lands there hits the button, never the note
   expect(await watched, 'points of the button that the note has ever covered').toBeLessThan(10);
   await game.page.setViewportSize(SIZES.phone);
   await game.picture('dusk', { languages: ['en'] });
