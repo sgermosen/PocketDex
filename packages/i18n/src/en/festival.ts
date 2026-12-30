@@ -4,6 +4,8 @@
  */
 export const festival = {
   dates: 'From {from}\nto {to}',
+  /** A festival of one day. */
+  day: 'On {date}',
   yearly: 'Comes back every year',
   /** On the poster of the next one, while no festival is on. */
   begins: 'Begins on\n{date}',

@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { afterEach, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
 import { buildApp } from '../../src/app.ts';
-import { befriend } from '../friends/support.ts';
+import { befriend, noticesOf } from '../friends/support.ts';
 import type { World } from '../support/world.ts';
 import type { LineWorld } from './support.ts';
 import {
@@ -98,7 +98,8 @@ describe('news for everybody', () => {
     const talks = [await call(world, parent)];
     for (let i = 0; i < 5; i++) talks.push(await call(world, await world.kid(parent)));
     for (const talk of talks) await talk.next('notify');
-    await world.services.notices.send(world.db, { topic: 'live' });
+    // it has arrived when this comes back, and still nobody has been told
+    await noticesOf(world, () => world.services.notices.send(world.db, { topic: 'live' }));
     const told = () => talks.filter((t) => t.heard.some((m) => m.t === 'notify' && m.topic === 'live')).length;
     await expect.poll(() => world.services.lines.size).toBe(6);
     await new Promise((resolve) => setTimeout(resolve, 50));

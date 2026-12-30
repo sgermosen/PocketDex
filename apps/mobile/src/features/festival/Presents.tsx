@@ -13,7 +13,13 @@ export function Presents({ grants, met }: { grants: readonly Grant[]; met: Met }
   const wear = (grant: Grant) => (grant.type === 'cosmetic' ? content.cosmeticById.get(grant.id) : undefined);
   return (
     <View style={styles.presents}>
-      <Rewards grants={grants.filter((grant) => !wear(grant))} content={content} met={met} size={SIZE} />
+      <Rewards
+        grants={grants.filter((grant) => !wear(grant))}
+        content={content}
+        met={met}
+        size={SIZE}
+        style={styles.others}
+      />
       {grants.map((grant) => {
         const cosmetic = wear(grant);
         return cosmetic ? (
@@ -34,4 +40,6 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     gap: SPACE.small,
   },
+  // operators may put more of them on one task than fit into one line
+  others: { flexShrink: 1, justifyContent: 'flex-end' },
 });

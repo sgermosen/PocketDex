@@ -92,6 +92,11 @@ export function Poster({
   const wide = inner >= WIDE;
   const { from, to, yearly } = datesOf(event);
   const icon: IconName = iconOr(event.theme.icon, 'sun');
+  const when = !poster
+    ? t('festival.begins', { date: t.date(from) })
+    : from === to
+      ? t('festival.day', { date: t.date(from) })
+      : t('festival.dates', { from: t.date(from), to: t.date(to) });
   const [extra] = Object.keys(event.bonus ?? {}) as (keyof NonNullable<EventDef['bonus']>)[];
   const bonus = extra ? BONUS[extra] : undefined;
   const guests = useMemo(() => (poster ? guestsOf(poster) : []), [poster]);
@@ -107,11 +112,7 @@ export function Poster({
       </View>
       <View style={[styles.column, { width: column }]}>
         <Dates
-          text={
-            poster
-              ? t('festival.dates', { from: t.date(from), to: t.date(to) })
-              : t('festival.begins', { date: t.date(from) })
-          }
+          text={when}
           {...(yearly ? { again: t('festival.yearly') } : {})}
           inks={inks}
           room={narrow ? 'narrow' : wide ? 'wide' : 'normal'}
