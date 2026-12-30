@@ -3,7 +3,7 @@ import type { SkTypeface } from '@shopify/react-native-skia';
 import { Skia } from '@shopify/react-native-skia';
 import type { AssetSource } from '../../contracts/services.ts';
 import { readBytes } from '../../stage/files/bytes';
-import { FONTS } from '../../ui/theme/type.ts';
+import { FONTS } from '../../ui/theme/fonts';
 
 export interface Letters {
   face: SkTypeface;

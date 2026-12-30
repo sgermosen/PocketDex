@@ -1,5 +1,5 @@
 import { useFonts } from 'expo-font';
-import { FONTS } from './type.ts';
+import { FONTS } from './fonts';
 
 /** true = our letters are there, or cannot be read: without them the game is still better than without the game. */
 export function useLetters(): boolean {

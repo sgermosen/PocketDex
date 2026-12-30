@@ -75,7 +75,7 @@ function Flat({ covered }: { covered: boolean }) {
   return (
     <View {...view} style={StyleSheet.absoluteFill} pointerEvents="box-none">
       {scene.kind === 'globe' && !covered && screen.width > 0 ? (
-        <OrNothing>
+        <OrNothing map={map}>
           <FlatGlobe screen={screen} scene={scene} margins={margins} />
         </OrNothing>
       ) : null}
@@ -84,13 +84,17 @@ function Flat({ covered }: { covered: boolean }) {
 }
 
 /** Everything works without this picture: when it breaks, the painted sky is enough. */
-class OrNothing extends Component<{ children: React.ReactNode }, { broken: boolean }> {
+class OrNothing extends Component<{ map: unknown; children: React.ReactNode }, { broken: boolean }> {
   override state = { broken: false };
   static getDerivedStateFromError = (): { broken: boolean } => ({ broken: true });
   override componentDidCatch(error: unknown): void {
     // only what kind of mistake it was: its words could hold a place
     const kind = new Error(`The flat globe broke: ${error instanceof Error ? error.name : 'unknown'}`);
     void remember(services.local, kind, { where: 'stage', version: services.device.version, at: Date.now() });
+  }
+  /** Another map is another chance. */
+  override componentDidUpdate(before: { map: unknown }): void {
+    if (this.state.broken && before.map !== this.props.map) this.setState({ broken: false });
   }
   override render(): React.ReactNode {
     return this.state.broken ? null : this.props.children;

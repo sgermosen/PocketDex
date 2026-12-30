@@ -101,6 +101,18 @@ it('a child has the same play name on the first picture in every language', () =
     expect(read(`legal/${language}/privacy-for-children.md`)).toContain(createTranslator(language).nickname(badge));
 });
 
+it('the testers of the stores look for as many products as they find: a shortcut is not for sale at first', () => {
+  const cents = rawContent.offers.flatMap(({ price, shortcut }) =>
+    price.currency === 'real' && !shortcut ? [price.cents] : [],
+  );
+  const cost = (cents.reduce((sum, one) => sum + one, 0) / 100).toFixed(2);
+  const word = ['four', 'five', 'six', 'seven', 'eight'][cents.length - 4]!;
+  expect(part('store/REVIEW_NOTES.md', /^4\. \[ \] Purchases on.*$/)).toContain(
+    `all ${word} products together cost ${cost} `,
+  );
+  expect(part('store/REVIEW_NOTES.md', /^Family tab > teacup > Family store\..*$/)).toContain(` ${word} products,`);
+});
+
 describe('the answers for the age rating', () => {
   it('know how long a festival is', () => {
     const days = rawContent.events.map(({ window }) => {

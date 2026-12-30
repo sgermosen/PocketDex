@@ -53,3 +53,6 @@ Three small things in the kit, seen from outside while T-104 was built. Nothing 
 - Titles with one line (*A new account*, *Intercambio*) stood 4 points from the round button; now 8.
 - A text in several pieces began again with its largest letters whenever its page was drawn anew, and was read aloud with the hidden sign in it (`plainText`).
 - In a browser with our own three fonts U+2060 has no width and leaves no gap. The real phone is still to be looked at: `screen-hyphens` stands in `src/debug/parade.ts`, `npm run look -- phone -g screen-hyphens`, then `-- iphone`.
+- **Tests (14:05 UTC), all green on GitHub:** everybody (*large letters*, *letters a step larger*, *it says no*, *one hand, the left*), and eleven tests with large letters or with this question in dialog, pairing, place-globe, settings, shell, story and welcome. Here: typecheck, biome on the files, all tests of the app but `gestures.test.ts:96`, which waits for the
+  line of T-037 (`stage/flat/FlatGlobe.tsx`).
+- **Missing for `done`:** one whole `npm run check`, which nobody was allowed to run in the shared folder. When it is green, tick the last box and run `node tools/tasks.mjs done T-294`.

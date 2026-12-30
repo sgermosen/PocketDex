@@ -16,6 +16,12 @@ import { pathToFileURL } from 'node:url';
 const TRACKS = ['internal', 'alpha', 'beta'];
 const SCOPE = 'https://www.googleapis.com/auth/androidpublisher';
 
+/**
+ * What Google answers until a person has released the app for the first time. No page of Google says so, other developers do:
+ * https://github.com/googlesamples/android-play-publisher-api/issues/47. Nobody has tried it with this project yet.
+ */
+const ONLY_DRAFTS = /only releases with status draft/i;
+
 const base64url = (value) => Buffer.from(value).toString('base64url');
 
 /** Signed statement "I am this service account", exchanged for an access token that lives one hour. */
@@ -85,20 +91,29 @@ export async function uploadBundle({
     }),
     'send bundle',
   );
-  const release = { versionCodes: [String(upload.versionCode)], status: 'completed', releaseNotes: notes };
-  await answer(
-    await fetch(`${api}/${app}/edits/${edit.id}/tracks/${track}`, {
-      method: 'PUT',
-      headers: json,
-      body: JSON.stringify({ track, releases: [release] }),
-    }),
-    'choose track',
-  );
-  await answer(
-    await fetch(`${api}/${app}/edits/${edit.id}:commit`, { method: 'POST', headers: json }),
-    'publish to testers',
-  );
-  return upload.versionCode;
+  /** Puts the bundle on the track and closes the edit. */
+  const release = async (status) => {
+    const releases = [{ versionCodes: [String(upload.versionCode)], status, releaseNotes: notes }];
+    await answer(
+      await fetch(`${api}/${app}/edits/${edit.id}/tracks/${track}`, {
+        method: 'PUT',
+        headers: json,
+        body: JSON.stringify({ track, releases }),
+      }),
+      'choose track',
+    );
+    await answer(
+      await fetch(`${api}/${app}/edits/${edit.id}:commit`, { method: 'POST', headers: json }),
+      'publish to testers',
+    );
+    return { version: upload.versionCode, draft: status === 'draft' };
+  };
+  try {
+    return await release('completed');
+  } catch (refusal) {
+    if (!ONLY_DRAFTS.test(refusal.message)) throw refusal;
+    return await release('draft');
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -112,12 +127,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.exit(1);
   }
   const track = option('track', 'internal');
-  const version = await uploadBundle({
+  const { version, draft } = await uploadBundle({
     account: JSON.parse(readFileSync(keyFile, 'utf8')),
     packageName,
     bundle: readFileSync(file),
     track,
     notes: readNotes(option('notes')),
   });
-  console.log(`Version ${version} is on the track "${track}".`);
+  console.log(
+    draft
+      ? `::warning::Version ${version} is only a draft on the track "${track}", no tester has it yet: Google wants a person for the first release. Play Console, Testing, this track, open the draft and release it.`
+      : `Version ${version} is on the track "${track}".`,
+  );
 }

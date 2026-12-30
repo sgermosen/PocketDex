@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-30 13:56
+by: 2026-12-30-a
 needs: [T-104]
 files: [apps/mobile/src/ui/text/live.ts (new), apps/mobile/src/ui/text/Live.tsx (new), apps/mobile/src/ui/text/Words.tsx, apps/mobile/src/ui/index.ts, apps/mobile/src/ui/game/Speaker.tsx, apps/mobile/src/ui/game/StoryPlayer.tsx, apps/mobile/src/ui/controls/Stepper.tsx, apps/mobile/src/ui/controls/TextField.tsx, apps/mobile/src/ui/surfaces/Note.tsx, apps/mobile/src/ui/surfaces/Quiet.tsx, apps/mobile/src/ui/surfaces/Sheet.tsx, apps/mobile/src/ui/game/ThumbPad.tsx, apps/mobile/src/features/friends/Parcel.tsx, apps/mobile/src/features/photo/Window.tsx, apps/mobile/test/ui/gestures.test.ts, apps/mobile/src/services/grown-up/GrownUpQuestion.tsx, apps/mobile/src/features/match/use-ease.ts, apps/mobile/test/ui/live.test.ts (new), docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile ui && npm run e2e -- everybody -g "ears only"
@@ -52,3 +54,6 @@ A keeper who cannot see the screen plays with the voice of the phone (VoiceOver,
 - [ ] Everything that a finger can open, close or hold answers to a double tap of both readers, and a test reads that
 - [ ] The texts of "ears only" are the same as before
 - [ ] ADD_A_SCREEN and the sheet for real phones say how it works
+
+## Where it stands
+Just started.

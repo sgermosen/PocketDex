@@ -47,7 +47,7 @@ describe('the shelves', () => {
       .at(-1)!
       .offers.map((one) => COSMETIC_SLOTS.indexOf(lookOf(one, content)!.slot));
     expect(drawers).toEqual([...drawers].sort((a, b) => a - b));
-    expect(drawers).toHaveLength(24);
+    expect(drawers).toHaveLength(content.offers.filter(({ section }) => section === 'wardrobe').length);
   });
 
   it('are the same on every day, and for whoever is rich', () => {

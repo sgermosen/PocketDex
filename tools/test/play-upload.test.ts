@@ -10,7 +10,8 @@ let close: (() => void) | undefined;
 afterEach(() => close?.());
 
 /** A tiny Google Play that writes down what it was asked. */
-async function fakePlay(refuse?: string) {
+async function fakePlay(refuse?: string, neverReleased = false) {
+  let status = '';
   const calls: Array<{ line: string; authorization?: string; body: Buffer }> = [];
   const server = createServer((request, response) => {
     const parts: Buffer[] = [];
@@ -19,6 +20,11 @@ async function fakePlay(refuse?: string) {
       const line = `${request.method} ${request.url}`;
       calls.push({ line, authorization: request.headers.authorization, body: Buffer.concat(parts) });
       if (refuse && line.includes(refuse)) return response.writeHead(403).end('{"error":"no permission"}');
+      if (line.startsWith('PUT')) status = JSON.parse(String(calls.at(-1)?.body)).releases[0].status;
+      if (neverReleased && line.includes(':commit') && status !== 'draft')
+        return response
+          .writeHead(400)
+          .end('{"error":{"message":"Only releases with status draft may be created on draft app."}}');
       const answer = line.includes('/token')
         ? { access_token: 'short-lived' }
         : line.includes('/bundles')
@@ -59,7 +65,7 @@ describe('upload to Google Play', () => {
 
   it('starts an edit, sends the bundle, chooses the test track and commits, in this order', async () => {
     const play = await fakePlay();
-    const version = await uploadBundle({
+    const sent = await uploadBundle({
       account: play.account,
       api: play.api,
       packageName: 'com.example.game',
@@ -67,7 +73,7 @@ describe('upload to Google Play', () => {
       track: 'internal',
       notes: [{ language: 'en-US', text: 'Hello' }],
     });
-    expect(version).toBe(42);
+    expect(sent).toEqual({ version: 42, draft: false });
     expect(play.calls.map((c) => c.line)).toEqual([
       'POST /token',
       'POST /androidpublisher/v3/applications/com.example.game/edits',
@@ -83,6 +89,15 @@ describe('upload to Google Play', () => {
     });
   });
 
+  it('leaves a draft when Google takes nothing else, because nobody has released the app yet', async () => {
+    const play = await fakePlay(undefined, true);
+    const order = { account: play.account, api: play.api, packageName: 'com.example.game', bundle: Buffer.from('x') };
+    expect(await uploadBundle({ ...order, track: 'internal' })).toEqual({ version: 42, draft: true });
+    expect(play.calls.filter((c) => c.line.includes('/bundles'))).toHaveLength(1);
+    const tracks = play.calls.filter((c) => c.line.startsWith('PUT')).map((c) => JSON.parse(String(c.body)));
+    expect(tracks.map((t) => t.releases[0].status)).toEqual(['completed', 'draft']);
+  });
+
   it('never publishes to everybody and stops at the first refusal', async () => {
     const play = await fakePlay('/bundles');
     const order = { account: play.account, api: play.api, packageName: 'com.example.game', bundle: Buffer.from('x') };
@@ -92,5 +107,11 @@ describe('upload to Google Play', () => {
       'Google Play refused "send bundle" (403)',
     );
     expect(play.calls.some((c) => c.line.includes(':commit'))).toBe(false);
+    close?.();
+    const closed = await fakePlay(':commit');
+    await expect(
+      uploadBundle({ ...order, account: closed.account, api: closed.api, track: 'internal' }),
+    ).rejects.toThrow('no permission');
+    expect(closed.calls.filter((c) => c.line.startsWith('PUT'))).toHaveLength(1);
   });
 });

@@ -81,7 +81,7 @@ export const FORBIDDEN_WORDS: Record<string, Record<Why, readonly string[]>> = {
       '(buy|claim|download)( it| this| them| yours?)? now', `${START}(buy|get|grab|claim)( it| one| this| them| yours?| (the|your)( keeper)? pass)? (now|today)${notBefore('that|and then')}`, `${START}(shop|subscribe|upgrade|unlock|join|sign up)( it| us)? (now|today)${END}`, `${notAfter('in')}order now`,
       '((special|exclusive|flash|one( |-)time) (offer|deal|sale)|(daily|today\'s) (offer|deal)|(offer|deal|gift|present|reward|quest|challenge|mission) of the (day|week))s?',
       // only for a short time
-      'limited( |-)(time|offers?|editions?|stock|supply|supplies)', "only( for)? (today|tonight)(?!'s)", `only( for)? this (week|weekend|month)${END}`, `(today|tonight|this week|this weekend|this month) only${END}`, `(${START}|available )only (until|till)`,
+      'limited( |-)(time|offers?|editions?|stock|supply|supplies)', "only( for)? (today|tonight)(?!'s)", `only( for)? this (week|weekend|month)${END}`, `(today|tonight|this week|this weekend|this month) only${END}`, `(${START}|available )only (until|till)`, `(${START}only|available( only)?) for a short time${END}`,
       '(offer|sale|deal|discount)s? (is |are )?(ends?|expires?|valid)', '(gift|present|reward|quest|treat)s? (expires?|will expire)', 'end(s|ing) soon', `ends? (today|tonight|tomorrow|at midnight)${END}`, 'while (stocks?|supplies) lasts?', 'selling (fast|out)',
       `${LEFT_EN} (left|remaining|to go)`, `ends? in ${LEFT_EN}`, `${START}(today is )?(the )?(last|final)( few)? (days?|hours?|minutes?|call)${END}`, `only (a few|${NUMBER}) left${END}`, `before (it is|it's|they are|they're) (all )?gone${END}`, `gone tomorrow${END}`,
       // every day
