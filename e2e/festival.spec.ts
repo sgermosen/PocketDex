@@ -99,6 +99,22 @@ async function mute(game: Game): Promise<string[]> {
   const things = (await hand.look()).flatMap((pane) => pane.things);
   return nameless(things).map((one) => whereabouts(things, one));
 }
+/** How much lighter the middle of a picture is than the darkest line in it: 0 = as dark as that, 255 = white. */
+async function paleness(game: Game, id: string): Promise<number> {
+  const seen = (await game.page.getByTestId(id).screenshot()).toString('base64');
+  return game.page.evaluate(async (picture) => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${picture}`)).blob());
+    const { width, height } = image;
+    const paint = new OffscreenCanvas(width, height).getContext('2d')!;
+    paint.drawImage(image, 0, 0);
+    const light = (left: number, top: number, wide: number, high: number): number[] => {
+      const { data } = paint.getImageData(left, top, wide, high);
+      return Array.from({ length: wide * high }, (_, i) => (data[4 * i]! + data[4 * i + 1]! + data[4 * i + 2]!) / 3);
+    };
+    const middle = light(Math.round(width / 2) - 8, Math.round(height / 2) - 8, 16, 16);
+    return Math.round(Math.max(...middle) - Math.min(...light(0, 0, width, height)));
+  }, seen);
+}
 const player = async (game: Game) => (await game.state()).player;
 const sounds = (game: Game) => game.do((g) => g.diary().sounds);
 const COLLECT = /^Collect$/;
@@ -405,6 +421,16 @@ test('operators may fill in their form as they like: one day, white, a long name
   await expect.poll(async () => (await title.boundingBox())!.height, { message: 'one line' }).toBeLessThan(40);
 });
 
+test('a shadow is as dark as the ink, also that of somebody made of jelly', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await game.do((g) => g.festival('moon-journey'));
+  await seenBefore(game, 'moon-journey');
+  await open(game);
+  // the picture of somebody made of jelly or glass is half transparent. Here everybody is
+  await game.page.addStyleTag({ content: '[data-testid^="guest-"] img { opacity: 0.7 }' });
+  await expect.poll(() => paleness(game, 'guest-bravelly')).toBeLessThan(8);
+});
+
 for (const third of [0, 1, 2])
   test(`all twelve posters, ${third + 1} of 3`, async ({ game }) => {
     test.setTimeout(120_000);
@@ -460,6 +486,19 @@ test('no word is too long for its line, and a phone lays everything out as this 
     await game.settled(700);
     expect(await unlikeOnAPhone(game.page), locale).toEqual([]);
   }
+});
+
+test('on the smallest phone the longest ticket has room for its words', async ({ game }) => {
+  await game.open({ age: 'kid', size: 'small' });
+  await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
+  await game.do((g) => g.festival('moon-journey'));
+  await seenBefore(game, 'moon-journey');
+  await open(game);
+  const words = game.page.getByText('Los Guardafaroles aprenden más estos días');
+  const lines = () =>
+    words.evaluate((one) => one.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(one).lineHeight));
+  // the two that belong together were torn apart, and it had four
+  await expect.poll(lines).toBeCloseTo(3, 1);
 });
 
 test('the poster runs out softly above the button, on every phone and with its shadow', async ({ game }) => {
