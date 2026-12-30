@@ -1,0 +1,55 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
+
+diff --git a/packages/core/test/charter.test.ts b/packages/core/test/charter.test.ts
+index 561b65a348416101ec970782cc3be80a0fd0b522..b3bdad62a5facd98cc5a311d7698d4ff5a132b84 100644
+--- a/packages/core/test/charter.test.ts
++++ b/packages/core/test/charter.test.ts
+@@ -172,29 +172,32 @@ describe('E3 and E7: rest costs nothing, coming back earns nothing', () => {
+     for (let i = 0; i < 30; i++) daily.wait(DAY).tick();
+     once.wait(30 * DAY).tick();
+     for (const p of [daily, once]) p.tick();
+-    const { wallet, bag, light, xp, trail, seedBox, wardrobe } = once.state;
+-    expect(daily.state).toMatchObject({ wallet, bag, light, xp, trail, seedBox, wardrobe });
++    // only the number of the commands tells the two apart
++    expect({ ...daily.state, seq: 0 }).toEqual({ ...once.state, seq: 0 });
+   });
+ 
+   it('after a month away every friend, every heart and every goal is as it was', () => {
+     const p = rich();
+     p.run({ type: 'purify.leave' });
+     p.run({ type: 'outing.end' });
+-    const { creatures, album, realms, xp, level, trails, pots, chime, boosts } = p.state;
+-    const waiting = p.state.personal.filter((x) => x.expiresAt > p.now + DAY);
++    const { quests, trail, personal, ...before } = structuredClone(p.state);
+     p.wait(30 * DAY).tick();
+-    expect(p.state).toMatchObject({
+-      creatures,
+-      album,
+-      realms,
+-      xp,
+-      level,
+-      trails,
+-      pots,
+-      chime,
+-      boosts,
+-      personal: waiting,
++    // Whatever is not named here has to be the same, and so does everything that comes new to the state:
++    const { seeds, updatedAt, seq, day, wallet, walkWell } = p.state;
++    expect(p.state).toEqual({
++      ...before,
++      ...{ seeds, updatedAt, seq, day },
++      // buttons for what was finished in a festival are handed over
++      wallet: { ...before.wallet, buttons: expect.any(Number) },
++      quests: { ...quests, weekKey: expect.any(String), events: {} },
++      trail: { ...trail, weekKey: expect.any(String), thisWeek: 0 },
++      // who came along for an hour is gone, who waits on a trail still waits
++      personal: personal.filter((x) => x.expiresAt > p.now),
++      walkWell: null,
+     });
++    expect(wallet.buttons).toBeGreaterThanOrEqual(before.wallet.buttons);
++    expect(walkWell).toBeNull();
++    expect(p.state.trails).toHaveLength(2);
+   });
+ });
+ 

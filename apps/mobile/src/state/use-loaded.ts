@@ -1,14 +1,12 @@
 /** A list of the server on a screen. Not in index.ts, because it knows which screen is in front, and nav/ knows the stores. */
-import type { ServerMessage } from '@game/core';
 import { useCallback, useEffect } from 'react';
 import { useStore } from 'zustand';
 import { useInFront } from '../nav/index.ts';
 import { services } from '../services/index.ts';
 import { watchForeground } from './foreground.ts';
 import { useSession } from './index.ts';
-import type { Loaded, LoadedSource } from './loaded.ts';
-
-type Topic = Extract<ServerMessage, { t: 'notify' }>['topic'];
+import type { Loaded, LoadedSource, Topic } from './loaded.ts';
+import { isNews } from './loaded.ts';
 
 /**
  * Loads when the screen opens or comes to the front again, when the app or the connection comes back, and when the server
@@ -28,7 +26,7 @@ export function useLoaded<T>(source: LoadedSource<T>, topic: Topic): Loaded<T> &
     load();
     const ends = [
       services.realtime.listen((message) => {
-        if (message.t === 'notify' && message.topic === topic) load();
+        if (isNews(message, topic)) load();
       }),
       services.net.onOnline((online) => {
         if (online) load();

@@ -9,11 +9,11 @@ import { expect, SIZES, test } from './support/game.ts';
 import type { Played } from './support/games.ts';
 import { holdTime, pass, play } from './support/games.ts';
 
-/** In every way the first size is played to the end. The others are left in the middle, which has to be possible at any time. */
-const WAYS: Record<Way, { title: string; settings: object; sizes: readonly Size[] }> = {
-  gesture: { title: 'with a gesture', settings: {}, sizes: ['phone', 'small', 'tablet'] },
-  big: { title: 'with big buttons', settings: { bigButtons: true }, sizes: ['phone', 'small'] },
-  calm: { title: 'in calm motion', settings: { calmMotion: true }, sizes: ['phone', 'small'] },
+const WAYS: Record<Way, { title: string; settings: object; sizes: readonly Size[]; whole: boolean }> = {
+  gesture: { title: 'with a gesture', settings: {}, sizes: ['phone', 'small', 'tablet'], whole: true },
+  big: { title: 'with big buttons', settings: { bigButtons: true }, sizes: ['phone', 'small'], whole: true },
+  // only what can be seen is different, so nobody has to play it to the end
+  calm: { title: 'in calm motion', settings: { calmMotion: true }, sizes: ['phone', 'small'], whole: false },
 };
 type Way = 'gesture' | 'big' | 'calm';
 const moods = Object.keys(MINI_GAMES) as MoodId[];
@@ -44,24 +44,26 @@ async function score(game: Game): Promise<number> {
 }
 
 for (const mood of moods)
-  for (const [way, { title, sizes }] of Object.entries(WAYS) as Array<[Way, (typeof WAYS)[Way]]>) {
+  for (const [way, { title, sizes, whole }] of Object.entries(WAYS) as Array<[Way, (typeof WAYS)[Way]]>) {
     const id = MINI_GAMES[mood];
     test(`${id} ${title}`, async ({ game }) => {
       test.setTimeout(120_000);
       await game.open({ age: 'kid' });
       await holdTime(game);
       for (const size of sizes) {
-        const picture = (moment: string, languages?: Array<'en' | 'es'>) =>
+        const picture = (moment: string, languages: Array<'en' | 'es'>) =>
           game.picture([`${id}-${way}-${moment}`, size].filter((part) => part !== 'phone').join('.'), { languages });
         await game.page.setViewportSize(SIZES[size]);
         const played = await start(game, mood, way);
-        await picture('begins', [size === 'small' ? 'es' : 'en']);
+        if (whole) await picture('begins', [size === 'small' ? 'es' : 'en']);
+        const toTheEnd = whole && size === 'phone';
         for await (const moment of play(game, played)) {
-          await picture(moment);
-          if (moment === 'plays' && size !== sizes[0]) break;
+          await picture(moment, size === 'tablet' ? ['es'] : ['en', 'es']);
+          if (moment === 'plays' && !toTheEnd) break;
         }
         await game.page.mouse.up();
-        if (size === sizes[0]) expect(await score(game)).toBeGreaterThanOrEqual(0.8);
+        if (toTheEnd) expect(await score(game)).toBeGreaterThanOrEqual(0.8);
+        // the others are left in the middle, which has to be possible at any time
         await leave(game);
       }
     });

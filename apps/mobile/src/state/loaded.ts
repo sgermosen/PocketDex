@@ -2,6 +2,7 @@
  * Something that lies on the server and is looked at here: friends, parcels, trades. What was there stays visible while it loads again.
  * It belongs to one player: with somebody else on this phone it is gone. Screens take the hook in use-loaded.ts.
  */
+import type { ServerMessage } from '@game/core';
 import type { StoreApi } from 'zustand/vanilla';
 import { createStore } from 'zustand/vanilla';
 import { NetError } from '../contracts/services.ts';
@@ -58,3 +59,10 @@ export function createLoaded<T>(nothing: T, ask: () => Promise<T>): LoadedSource
 
 const unheardOf = (error: unknown): boolean =>
   error instanceof NetError && error.code === 'notFound' && error.status === 404;
+
+/** What a list is about. The server uses the same words. */
+export type Topic = Extract<ServerMessage, { t: 'notify' }>['topic'];
+
+/** 'state' comes whenever the live line has opened again: something may have happened while it was closed, and nobody repeats what. */
+export const isNews = (message: ServerMessage, topic: Topic): boolean =>
+  message.t === 'notify' && (message.topic === topic || message.topic === 'state');

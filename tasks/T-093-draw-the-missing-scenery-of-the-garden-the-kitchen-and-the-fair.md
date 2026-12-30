@@ -113,10 +113,16 @@ fields today: on the map, behind every meeting and in every match. You write one
 - *`nu` and `nv` are used after all*, but only to take triangles **away** from small parts and long tubes. Everything shares 3,600 triangles; without this the factory builds at 40 % and big round things get corners.
   Aim at a quality of 0.75 or more. Petals and biscuits: a `row` of `ball`s on a path of five points from u 0 to u 1 (with `closed` and four points it runs back and leaves a gap).
 - *A part that bends towards the viewer or away needs no `up`*: with one the blade folds where the path turns into its direction.
+- *The clover is three `heart`s with a pale moon each, and the daisy has round leaves at its foot*: the outline `flower` with three petals was a saucer, and a stem that simply stands on the lawn looks stuck in.
 - **Crumb Kingdom is finished** (broccoli-tree, whisk-bush, butter-boulder, salt-shaker-lamp, waiting-chair, toast-raft, loaf-castle, toaster-volcano): four looks passed, one sheet with all eight looked at, no
   warnings, tidy.
-- *The bite of the broccoli is one soft `dent` with a pale `flower` painted into it.* Two sharp dents tore the skin, and a cup of its own looked like an ear.
-- *The paper of the butter is a striped tray with four flaps folded outwards*, not a crumpled skirt: foil became a tin tub with holes. A tongue of melted butter looked like a leg, so it is a puddle now.
+- *The bite of the broccoli is one soft `dent` with round pale spots painted into it* (`icons`, `circle`: one big, six small around it, and the same a little larger in light green below). A painted `flower` had
+  ragged points when seen from the front, two sharp dents tore the skin, and a bowl of its own looked like an ear, later like a hibiscus.
+- *The paper of the butter is a striped tray with four flaps folded outwards*, not a crumpled skirt: foil became a tin tub with holes. In the butter
+  sticks a knife, like the sword in the stone (from `looks/briefs/crumb-kingdom.json`). Melted butter looked like a leg, and as a puddle it told nothing.
+- *The chair has begun to grow cherries.* The twig leaves its back in the red of the chair and turns green; without it the chair was only a chair. The napkin is one flat `tube` that bends over the back: two `sheet`s
+  looked like a roll of kitchen paper.
+- *The jam of the toaster runs down in five tongues of different length*: three equal ones were braces.
 - *The shaker leans a little and stands in a red saucer*, its lower third is filled with salt: upright and in one colour it was a pudding.
 - *Windows and gates have their own four corners* (`[[-0.5,-0.5,0.03],[0.5,-0.5,0.03],[0.5,0.5,0.48],[-0.5,0.5,0.48]]`): the outline `arch` loses its lower left corner as soon as it has fewer than about 35 points.
 - *Boats keep their underside at -0.03*: `y = 0` is the water line, but the check warns from -0.04 on. The app may lower them by a few centimetres.
@@ -129,7 +135,9 @@ fields today: on the map, behind every meeting and in every match. You write one
 - *No bite in the sugar cloud*: a `dent` in pink wool looks like a bruise. The piece on the ground tells the same story.
 - *Five lights hang on the post, but the fifth is a firefly.* It sits on the dark bulb on top; the bulbs have leaves, because they grow. The arms come forward a little, so that the side is not one thin line.
 - *The boot is teal and carries the ticket*: yellow vanished between the brass posts, and a ticket on the ground cannot be seen from a child's height.
-- *The slide consists of two tubes*, a flat floor and a standing rim: one flat band is a thin line from the side. It ends 0.3 above the ground, in the cushions.
+- *The slide consists of two tubes*, a flat floor and a standing rim: one flat band is a thin line from the side. It begins inside the gallery and ends 0.3
+  above the ground, in the cushions.
+- *The popcorn sits on the far seat of the swan, and the wings are lower than the back of the bench*: otherwise neck and wing hide the joke. A black band at the beak instead of a black knob: the knob was a dog's nose.
 - *A `smooth` lathe with few points instead of rounded corners* wherever a round thing is big: `nv` hardly limits the rows of rounded corners, and then everything else gets corners.
 - **The two wells are finished** (well-crumb-kingdom, well-hullabaloo-fair): four looks passed, no warnings, tidy.
 - *A biscuit lies with its pole towards the viewer* (`ball`, flat in y, `rot` [77, angle, 0]): the round rim then costs few triangles, and the jam is simply one `bands`.

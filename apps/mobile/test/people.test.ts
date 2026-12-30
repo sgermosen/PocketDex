@@ -1,8 +1,8 @@
-import type { FriendInfo, MemberInfo } from '@game/core';
+import type { FriendInfo, MemberInfo, ServerMessage } from '@game/core';
 import { DEFAULT_AVATAR } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import { NetError } from '../src/contracts/services.ts';
-import { createLoaded } from '../src/state/loaded.ts';
+import { createLoaded, isNews } from '../src/state/loaded.ts';
 import { peopleOf } from '../src/state/people-of.ts';
 
 const member = (playerId: string): MemberInfo => ({
@@ -145,5 +145,17 @@ describe('a list of the server', () => {
     open[1]!.no(new NetError('notFound', 'Not found', 400));
     await answered();
     expect(see('me').state).toBe('problem');
+  });
+
+  it('loads again when the server names it, and when the live line was away for a while', () => {
+    const said: ServerMessage[] = [
+      { t: 'ready', playerId: 'me' },
+      { t: 'notify', topic: 'gift' },
+      { t: 'notify', topic: 'friend' },
+      // the last thing that the server says when a line opens: whatever came meanwhile was not heard
+      { t: 'notify', topic: 'state' },
+      { t: 'party.closed' },
+    ];
+    expect(said.map((message) => isNews(message, 'friend'))).toEqual([false, false, true, true, false]);
   });
 });

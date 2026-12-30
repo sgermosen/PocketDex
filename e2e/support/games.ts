@@ -18,8 +18,8 @@ import { tippyTap } from '../../apps/mobile/src/games/models/tippy-tap.ts';
 import { LULLABY } from '../../apps/mobile/src/games/numbers.ts';
 import type { Game } from './game.ts';
 
-/** One drawn picture stands for so much time: a phone that is tired. The games themselves allow twice as much. */
-const FRAME_MS = 50;
+/** One drawn picture stands for so much time, as on a very tired phone. From 100 on the games would count less than has passed. */
+const FRAME_MS = 80;
 
 declare global {
   interface Window {
@@ -148,10 +148,10 @@ const HANDS: Record<MiniGameId, Hand> = {
     const heart = game.control('A cold little heart');
     const { x, y } = big ? await middleOf(heart) : await layOn(game, heart);
     for (let turn = 1; await plays(game); turn++) {
-      if (big && turn % 5 === 1) await mouse.click(x, y);
-      if (!big) await mouse.move(x + (turn % 2 ? 48 : -48), y + (turn % 3) * 6);
-      if (turn === 26) yield 'plays';
-      await pass(game, 0.15);
+      if (big) await mouse.click(x, y);
+      else for (const side of [48, -48]) await mouse.move(x + side, y + (turn % 3) * 6);
+      if (turn === (big ? 6 : 11)) yield 'plays';
+      await pass(game, big ? 0.7 : 0.35);
     }
     await mouse.up();
   },

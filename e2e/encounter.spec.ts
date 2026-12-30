@@ -11,7 +11,7 @@ import { expect, test } from './support/game.ts';
 import { drawDuet, drawLine, drawRibbon, goOn, stopTime } from './support/meet.ts';
 
 const known = (id: SpeciesId) => content.speciesById.get(id)!;
-const part = (game: Game, id: string): Locator => game.page.getByTestId(id).filter({ visible: true });
+const part = (game: Game, id: string | RegExp): Locator => game.page.getByTestId(id).filter({ visible: true });
 const encounter = async (game: Game) => (await game.state()).player.encounter;
 
 interface Meeting {
@@ -89,11 +89,8 @@ async function meetAt(
 const softFor = (who: SpeciesId): ElementId[] =>
   ELEMENTS.filter((one) => charmEffect(one, known(who).element) === 'soft');
 
-/** Looks at it, and names what it feels. */
-async function feel(game: Game, mood: MoodId) {
-  await part(game, 'encounter-on').click();
-  await part(game, `feeling-${mood}`).click();
-}
+/** Names what it feels, as soon as the Mist has parted. */
+const feel = (game: Game, mood: MoodId) => part(game, `feeling-${mood}`).click();
 
 /** Takes a charm with this effect into the hand, and ends its game as soon as Wick says that it is enough. */
 async function soothe(game: Game, who: SpeciesId, effect: 'soft' | 'plain' | 'prickly') {
@@ -106,11 +103,11 @@ async function soothe(game: Game, who: SpeciesId, effect: 'soft' | 'plain' | 'pr
   return charm!;
 }
 
-/** More rounds with the right charm, until there is nothing left to do but the ribbon. */
+/** More rounds with the right charm, until there is nothing left to do but the ribbon. The answers end by themselves. */
 async function sootheTheRest(game: Game, who: SpeciesId) {
   while ((await encounter(game))?.phase === 'soothe') {
     await soothe(game, who, 'soft');
-    await part(game, 'encounter-on').click();
+    await expect(part(game, /^answer-/)).toBeVisible();
   }
   await expect(part(game, 'ribbon-glass')).toBeVisible();
 }
@@ -151,8 +148,9 @@ test('a new friend, from the Mist to the page in the album', async ({ game }) =>
   await expect(part(game, 'encounter-name')).toBeVisible();
   await stopTime(game);
   await game.picture('true-colours', { also: ['small', 'tablet'] });
-  await goOn(game);
+  // whoever cannot wait touches the picture
   await part(game, 'encounter-on').click();
+  await goOn(game);
 
   await expect(game.text('A new page in your album')).toBeVisible();
   await game.picture('card', { also: ['small', 'tablet'] });
@@ -236,8 +234,9 @@ test('it needs a little walk when the last round was not enough', async ({ game 
   await expect(part(game, 'encounter-rounds')).toHaveAttribute('aria-label', 'Lantern 4 of 4');
   const { charms } = (await encounter(game))!;
   await soothe(game, 'hushabye', charms.some((one) => charmEffect(one, 'dream') === 'plain') ? 'plain' : 'prickly');
-  await part(game, 'encounter-on').click({ timeout: 30_000 });
-  await expect(game.text(/It needs a little walk. 150 metres, and it will wait for you/)).toBeVisible();
+  await expect(game.text(/It needs a little walk. 150 metres, and it will wait for you/)).toBeVisible({
+    timeout: 30_000,
+  });
   await expect(part(game, 'walk-way')).toBeVisible();
   await game.picture('walk', { also: ['small', 'tablet'] });
   const { player } = await game.state();

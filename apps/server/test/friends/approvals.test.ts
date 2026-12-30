@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Phone } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
-import { accept, ask, confirmAddress, end, family, questionsOf, seenBy, sign } from './support.ts';
+import { accept, ask, confirmAddress, end, family, noticesOf, questionsOf, seenBy, sign } from './support.ts';
 
 let world: World;
 beforeAll(async () => {
@@ -227,6 +227,30 @@ describe('mails about questions', () => {
     await ask(kid, others[2]!);
     await world.settled();
     expect(world.mails.map((m) => m.to).sort()).toEqual([parent.email, spanish.email].sort());
+  });
+
+  it('do not come again when an area asks twice for the same thing', async () => {
+    const { parent, kid } = await family(world);
+    await confirmAddress(world, parent);
+    await ask(kid, await world.parent());
+    const [question] = await world.db.query<{ family_id: string; subject: string }>(
+      'SELECT family_id, subject FROM approvals WHERE kid_id = $1',
+      [kid.id],
+    );
+    await world.settled();
+    world.mails.length = 0;
+    // tomorrow another mail would be fine
+    world.clock.advance(DAY);
+    const { approvals, players } = world.services;
+    const again = () =>
+      world.db.tx(async (t) => {
+        await approvals.hold(t, question!.family_id);
+        await approvals.ask(t, { kid: await players.lockOne(t, kid.id), kind: 'friend', subject: question!.subject });
+      });
+    expect(await noticesOf(world, again)).toEqual([]);
+    await world.settled();
+    expect(world.mails).toEqual([]);
+    expect(await questionsOf(world, kid)).toHaveLength(1);
   });
 
   it('never go to a grown-up whom the support team has paused', async () => {
