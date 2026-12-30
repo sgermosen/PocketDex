@@ -46,7 +46,7 @@ export const bag = {
     touch: 'Toca a quien quieras ver.',
     friend: 'Ya se conocen',
     invite: '¡Que venga {name}!',
-    free: 'Este viaje es un regalo de la semana.',
+    free: 'Este viaje es un regalo.',
   },
   key: {
     title: '¿Abrimos la puerta?',

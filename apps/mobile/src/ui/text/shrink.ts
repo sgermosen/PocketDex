@@ -13,14 +13,21 @@ export function useShrink(ref: Ref<Node> | undefined, size: number, least: numbe
   useLayoutEffect(() => {
     const node = text.current as unknown as HTMLElement | null;
     if (least === null || !node) return;
-    const fit = (): void => {
-      node.style.fontSize = `${size}px`;
-      // clientWidth and scrollWidth are whole points, and half a letter too much is a cut word
-      const words = document.createRange();
+    // clientWidth and scrollWidth are whole points, and half a letter too much is a cut word
+    const words = document.createRange();
+    const share = (): number => {
       words.selectNodeContents(node);
       const [room, long] = [node.getBoundingClientRect().width, words.getBoundingClientRect().width];
-      const share = Math.min(room / long, node.clientWidth / node.scrollWidth);
-      if (node.clientWidth > 0 && share < 0.999) node.style.fontSize = `${size * Math.max(least, share * 0.98)}px`;
+      return Math.min(room / long, node.clientWidth / node.scrollWidth);
+    };
+    const fit = (): void => {
+      node.style.fontSize = `${size}px`;
+      if (node.clientWidth === 0) return;
+      // some browsers round every letter to whole points, so half the size is not half the width: look again after every step
+      for (let now = size, left = share(); left < 0.999 && now > size * least; left = share()) {
+        now = Math.max(size * least, Math.min(now * left * 0.98, now - 0.25));
+        node.style.fontSize = `${now}px`;
+      }
     };
     fit();
     const watch = new ResizeObserver(fit);

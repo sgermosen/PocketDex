@@ -49,7 +49,7 @@ export const bag = {
     touch: 'Touch the one you would like to see.',
     friend: 'A friend',
     invite: 'Invite {name}',
-    free: 'This one is a gift of the week.',
+    free: 'This ride is a present.',
   },
   key: {
     title: 'Open the gate?',
