@@ -9,7 +9,7 @@ import type { PropSpec, RealmTheme, Vec2 } from '@game/core';
 import { hash32 } from '@game/core';
 import type { GlbDocument } from '@game/glb';
 import { writeGlb } from '@game/glb';
-import type { Detail, GlobeMap, MapModelStep, PropPlacement } from '@game/globe';
+import type { Detail, GlobeMap, MapModelOptions, MapModelStep, PropPlacement } from '@game/globe';
 import { mapModelSteps } from '@game/globe';
 import { createStore } from 'zustand/vanilla';
 import type { AssetSource } from '../../contracts/services.ts';
@@ -37,6 +37,8 @@ export interface MapWish {
   map: GlobeMap;
   theme: RealmTheme;
   props: readonly PropSpec[];
+  /** How much this phone can draw. Another answer changes the pieces that stand there, not the whole map. */
+  plan?: Pick<MapModelOptions, 'detailM' | 'maxTriangles'>;
 }
 export interface WorkTools {
   write(name: string, bytes: Uint8Array): Promise<AssetSource>;
@@ -57,6 +59,8 @@ interface Site {
   known: Map<string, Known>;
   /** Where the player was when the details were planned. */
   focus: Vec2;
+  /** The level of the phone has changed since then. */
+  outdated: boolean;
   steps: Generator<MapModelStep, unknown> | null;
   /** Documents that wait for their turn: turning a big one into bytes takes a slice of its own. */
   waiting: Array<{ piece: Omit<MapPiece, 'file'>; doc: GlbDocument }>;
@@ -124,12 +128,21 @@ export function createMapWork({ write, discard, now }: WorkTools) {
   const plan = (which: Site, focus: Vec2): void => {
     const { map, theme, props } = which.wish;
     which.focus = { x: focus.x, y: focus.y };
+    which.outdated = false;
     const shown = [...which.known.values()];
     which.steps = mapModelSteps(map, theme, props, {
       focus: which.focus,
       splitGlow: true,
+      ...which.wish.plan,
       ...(shown.length ? { shown } : {}),
     });
+  };
+  /** A map that is just being built is finished first: the next walk() looks at it once more. */
+  const update = (which: Site, { plan: next }: MapWish): void => {
+    const { detailM, maxTriangles } = which.wish.plan ?? {};
+    if (detailM === next?.detailM && maxTriangles === next?.maxTriangles) return;
+    which.wish = { ...which.wish, ...(next ? { plan: next } : {}) };
+    which.outdated = which.known.size > 0 || which.steps !== null;
   };
   const checkComplete = (which: Site): void => {
     const complete = !which.steps && which.waiting.length === 0 && which.writing === 0;
@@ -179,12 +192,13 @@ export function createMapWork({ write, discard, now }: WorkTools) {
     /** Shows this globe in this dress. Asking again for the same one costs nothing. A globe that stands somewhere else now is forgotten. */
     show(wish: MapWish, focus: Vec2): void {
       const key = keyOf(wish);
-      if (site?.state.key === key) return;
+      if (site?.state.key === key) return update(site, wish);
       site = shelf.find((old) => old.state.key === key) ?? {
         wish,
         state: { ...EMPTY, key },
         known: new Map(),
         focus,
+        outdated: false,
         steps: null,
         waiting: [],
         writing: 0,
@@ -195,12 +209,13 @@ export function createMapWork({ write, discard, now }: WorkTools) {
       store.setState(site.state, true);
       // the first time there may be something from the last time that somebody has played
       if (before.length === 0 || before.some((old) => !shelf.includes(old))) tidy();
+      update(site, wish);
       if (!site.state.complete && !site.steps && site.known.size === 0) plan(site, focus);
     },
     /** The player has moved. */
     walk(to: Vec2): void {
-      if (!site || site.steps || Math.hypot(to.x - site.focus.x, to.y - site.focus.y) < REPLAN_M) return;
-      plan(site, to);
+      if (!site || site.steps) return;
+      if (site.outdated || Math.hypot(to.x - site.focus.x, to.y - site.focus.y) >= REPLAN_M) plan(site, to);
     },
     /** Works for about this long. Something is always done, however short the time is. */
     step(ms: number): void {

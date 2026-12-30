@@ -59,6 +59,8 @@ export interface Facts {
   ar: boolean;
   /** The phone asks every app for less motion. */
   reducedMotion: boolean;
+  /** The phone asks every app to save power. */
+  lowPower: boolean;
   /** The phone of a child that belongs to a family. */
   isKid: boolean;
 }
@@ -67,7 +69,7 @@ export interface SettingsRows {
   comfort: SwitchRow[];
   read: ReadRow[];
 }
-export function rowsOf({ ar, reducedMotion, isKid }: Facts): SettingsRows {
+export function rowsOf({ ar, reducedMotion, lowPower, isKid }: Facts): SettingsRows {
   const row = (id: SwitchId, phoneAsks = false): SwitchRow => ({ id, ...SWITCHES[id], phoneAsks });
   return {
     sound: [row('haptics'), row('readAloud')],
@@ -75,7 +77,7 @@ export function rowsOf({ ar, reducedMotion, isKid }: Facts): SettingsRows {
       row('calmMotion', reducedMotion),
       row('bigButtons'),
       row('leftHanded'),
-      row('batterySaver'),
+      row('batterySaver', lowPower),
       ...(ar ? [row('arEncounters')] : []),
     ],
     // who can see something about a child is said to the child itself, on its own page

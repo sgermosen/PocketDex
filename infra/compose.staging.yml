@@ -14,6 +14,7 @@ services:
 
   server:
     extends: { file: compose.base.yml, service: server }
+    build: { context: .., dockerfile: infra/docker/server.Dockerfile }
     env_file: staging.env
     environment:
       APP_ENV: staging

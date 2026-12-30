@@ -44,7 +44,7 @@ export const settings = {
     calmMotion: { title: 'Calm pictures', text: 'Less sparkle, and nothing shakes or flies about.' },
     bigButtons: { title: 'Big buttons', text: 'You press instead of drawing and pulling.' },
     leftHanded: { title: 'Left hand', text: 'What you touch most moves to the left.' },
-    batterySaver: { title: 'Save battery', text: 'A little less smooth, for a longer walk.' },
+    batterySaver: { title: 'Save battery', text: 'Fewer lights and shadows, for a longer walk.' },
     arEncounters: { title: 'Brumigos right here', text: 'On a walk the camera can show them where you stand.' },
   },
 

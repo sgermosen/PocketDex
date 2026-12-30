@@ -5,6 +5,7 @@ import type { ComponentProps, RefObject } from 'react';
 import { Component, useEffect } from 'react';
 import { Platform, StyleSheet } from 'react-native';
 import { useWorld } from '../../state/index.ts';
+import { viewOf } from '../quality.ts';
 import { useQuality } from '../use-quality.ts';
 import { RoomScene } from './RoomScene.tsx';
 import { room } from './room.ts';
@@ -48,9 +49,7 @@ function Camera({ navigator }: { navigator: RefObject<unknown> }) {
       initialScene={ROOM}
       hdrEnabled
       pbrEnabled
-      bloomEnabled={quality.bloom}
-      shadowsEnabled={quality.shadowMap > 0}
-      multisamplingEnabled
+      {...viewOf(quality)}
       onARSessionError={({ error }) => fail(error)}
       {...pretend}
     />

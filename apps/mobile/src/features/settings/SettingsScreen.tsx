@@ -7,6 +7,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { LEGAL } from '../../generated/legal.ts';
 import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
+import { useLowPower } from '../../state/battery.ts';
 import { useSession } from '../../state/index.ts';
 import {
   both,
@@ -39,7 +40,11 @@ export function SettingsScreen() {
   const isKid = useSession((s) => s.role === 'kid');
   const reducedMotion = useReducedMotion();
   const ar = useRealRoom();
-  const { sound, comfort, read } = useMemo(() => rowsOf({ ar, reducedMotion, isKid }), [ar, reducedMotion, isKid]);
+  const lowPower = useLowPower();
+  const { sound, comfort, read } = useMemo(
+    () => rowsOf({ ar, reducedMotion, lowPower, isKid }),
+    [ar, reducedMotion, lowPower, isKid],
+  );
   const texts = LEGAL[languageOf(language)];
   const { above, below, scrolls: edges } = useEdges();
   const place = useKeptPlace(language);

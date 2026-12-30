@@ -36,7 +36,7 @@ export const home = {
     steps: 'The phone counts your steps. It does not know where you are.',
     gps: 'The map follows you through your real streets. Where you are stays on this phone.',
     stroll: 'Touch the map, and your Keeper walks. For rainy days.',
-    locked: 'A grown-up can switch this on',
+    locked: 'A grown-up can switch this on.',
   },
   /** For the grown-up: a nest, a building site, a bank that has broken away. Calm, and nobody has done anything wrong. */
   notHere: {

@@ -3,6 +3,7 @@ import { ViroCamera, ViroGameLoop, ViroNode, ViroScene } from '@reactvision/reac
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import type { StageCue, StageScene } from '../contracts/stage.ts';
+import { services } from '../services/index.ts';
 import { answerCue } from './actors/cast.ts';
 import { cameraNow } from './camera/now.ts';
 import { rig } from './camera/rig.ts';
@@ -74,7 +75,7 @@ export function Root() {
   const covered = useStore(director.store, (state) => state.covered);
   const open = useStore(director.store, (state) => state.phase === 'open');
   // the two sets with the most in them show what the phone can do. That one is much too slow shows in the attic already
-  useMeter(open && !covered, scene.kind === 'globe' || scene.kind === 'garden', undisturbed);
+  useMeter(open && !covered, scene.kind === 'globe' || scene.kind === 'garden', undisturbed, services);
   const camera = useRef<ViroNode>(null);
   const [fov, setFov] = useState(cameraNow.fov);
 

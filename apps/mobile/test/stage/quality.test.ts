@@ -1,6 +1,10 @@
+import { globSync, readFileSync } from 'node:fs';
+import { content } from '@game/content';
+import { emptyGlobeMap, mapModelSteps } from '@game/globe';
 import { describe, expect, it } from 'vitest';
-import type { QualityLevel } from '../../src/stage/quality.ts';
-import { createMeter } from '../../src/stage/quality.ts';
+import { createLoop } from '../../src/stage/loop.ts';
+import type { Quality, QualityLevel } from '../../src/stage/quality.ts';
+import { createCare, createMeter, levelFrom, mapOf, qualityFor, viewOf } from '../../src/stage/quality.ts';
 
 /** Seconds for one frame, again and again until the meter says something or gives up. */
 function measure(level: QualityLevel, frames: (i: number) => number, count = 400) {
@@ -71,3 +75,134 @@ describe('the meter of the speed', () => {
     expect(push(FAST, 100)).toBe('high');
   });
 });
+
+describe('the care for a hot phone', () => {
+  /** Plays so many seconds and tells after how many of them it said which level. */
+  const walk = (level: QualityLevel, seconds: number, dt: (second: number) => number, full = true) => {
+    const care = createCare(level);
+    for (let t = 0; t < seconds; ) {
+      const frame = dt(t);
+      const answer = care.push(frame, true, full);
+      if (answer) return { answer, after: Math.round(t) };
+      t += frame;
+    }
+    return null;
+  };
+
+  it('lowers the level by one after two bad samples in a row, three minutes after the last answer', () => {
+    const hot = walk('high', 900, () => 0.05);
+    expect(hot?.answer).toBe('normal');
+    expect(hot!.after).toBeGreaterThan(180 + 30);
+    expect(hot!.after).toBeLessThan(180 + 30 + 30);
+  });
+  it('forgives one bad moment', () => {
+    expect(walk('normal', 3_600, (t) => (t > 175 && t < 200 ? 0.05 : FAST))).toBeNull();
+  });
+  it('never gives more to do, however cool the phone is, and never less than the least', () => {
+    expect(walk('normal', 3_600, () => 1 / 120)).toBeNull();
+    expect(walk('low', 3_600, () => 0.4)).toBeNull();
+  });
+  it('says nothing about a small set', () => {
+    expect(walk('high', 1_800, () => 0.05, false)).toBeNull();
+  });
+  it('begins its sample again when the set was away, and its minutes go on', () => {
+    const care = createCare('normal');
+    let answer: QualityLevel | undefined;
+    for (let t = 0; t < 190; t += 0.05) answer ??= care.push(0.05);
+    care.interrupted();
+    // the first pictures after a change of the set are slow on every phone
+    for (let i = 0; i < 100; i++) answer ??= care.push(i < 40 ? 0.05 : FAST);
+    for (let i = 0; i < 3_600; i++) answer ??= care.push(FAST);
+    expect(answer).toBeUndefined();
+  });
+});
+
+describe('the level of the last start', () => {
+  it('is there again, and a new version of the app measures anew', () => {
+    const saved = JSON.parse(JSON.stringify({ version: '1.4.0', level: 'low' }));
+    expect(levelFrom(saved, '1.4.0')).toBe('low');
+    expect(levelFrom(saved, '1.5.0')).toBeNull();
+  });
+  it('is not believed when it is damaged', () => {
+    for (const saved of [null, undefined, 'low', 7, { version: '1.4.0' }, { version: '1.4.0', level: 'best' }])
+      expect(levelFrom(saved, '1.4.0')).toBeNull();
+  });
+});
+
+describe('a phone that saves power', () => {
+  const plain = { savesPower: false, calmMotion: false };
+  it('gets less to draw and 30 steps in a second, however good it is', () => {
+    for (const level of ['high', 'normal', 'low'] as const) {
+      const saving = qualityFor(level, { ...plain, savesPower: true });
+      expect(saving).toMatchObject({ level: 'low', fps: 30, shadowMap: 0, bloom: false, multisampling: false });
+      expect(qualityFor(level, plain)).toMatchObject({ level, fps: null });
+    }
+    const loop = createLoop();
+    let steps = 0;
+    loop.onFrame(() => steps++);
+    loop.limit(qualityFor('high', { ...plain, savesPower: true }).fps);
+    for (let i = 0; i < 60; i++) loop.run(FAST);
+    expect(steps).toBe(30);
+  });
+});
+
+describe('every number of a level', () => {
+  const [low, normal, high] = (['low', 'normal', 'high'] as const).map((level) =>
+    qualityFor(level, { savesPower: false, calmMotion: false }),
+  ) as [Quality, Quality, Quality];
+
+  it('is smaller on a weaker phone', () => {
+    for (const key of ['shadowMap', 'particles', 'lively', 'viewM', 'mapTriangles'] as const) {
+      expect(low[key], key).toBeLessThan(normal[key]);
+      expect(normal[key], key).toBeLessThan(high[key]);
+    }
+  });
+
+  it('is handed to the view of the engine', () => {
+    expect(viewOf(high)).toEqual({ bloomEnabled: true, shadowsEnabled: true, multisamplingEnabled: true });
+    expect(viewOf(low)).toEqual({ bloomEnabled: false, shadowsEnabled: false, multisamplingEnabled: false });
+  });
+
+  it('is handed to the builder of the map, which draws less for it and still every part of the globe', () => {
+    const map = emptyGlobeMap({ center: { lat: 0, lng: 0 }, radiusM: 1000, salt: 'AAECAwQFBgcICQoLDA0ODw' });
+    const built = (quality: Quality) => {
+      const chunks: Array<{ id: string; triangles: number }> = [];
+      const steps = mapModelSteps(map, content.realms[0]!.theme, [], mapOf(quality));
+      for (let step = steps.next(); !step.done; step = steps.next())
+        if (step.value.kind === 'chunk') chunks.push(step.value.chunk);
+      return { ids: chunks.map(({ id }) => id).sort(), triangles: chunks.reduce((sum, c) => sum + c.triangles, 0) };
+    };
+    const [few, some, many] = [built(low), built(normal), built(high)];
+    expect(few.triangles).toBeLessThan(some.triangles);
+    expect(some.triangles).toBeLessThan(many.triangles);
+    expect(few.triangles).toBeLessThanOrEqual(low.mapTriangles);
+    expect(few.ids).toEqual(many.ids);
+  });
+
+  it('is asked for by somebody on stage: a number that nobody reads promises something that never happens', () => {
+    const root = new URL('../../src/stage/', import.meta.url).pathname;
+    const code = globSync('**/*.{ts,tsx}', { cwd: root })
+      .filter((file) => !/(^|\/)(use-)?quality\.ts$/.test(file))
+      .map((file) => readFileSync(root + file, 'utf8'))
+      .join('\n');
+    const readBy = (key: string): boolean =>
+      new RegExp(`quality\\.${key}\\b|\\{[^}]*\\b${key}\\b[^}]*\\} = useQuality\\(\\)`).test(code);
+    const handedOn = { ...viewKeys(), ...mapKeys() };
+    for (const key of Object.keys(high)) expect(key in handedOn || readBy(key), key).toBe(true);
+    expect(code).toContain('viewOf(');
+    expect(code).toContain('mapOf(');
+  });
+});
+/** The numbers that change what viewOf() and mapOf() answer. */
+const changes = (answer: (quality: Quality) => unknown): Record<string, true> => {
+  const whole = qualityFor('high', { savesPower: false, calmMotion: false });
+  const other = qualityFor('low', { savesPower: true, calmMotion: false });
+  const same = JSON.stringify(answer(whole));
+  return Object.fromEntries(
+    Object.keys(whole)
+      .filter((key) => JSON.stringify(answer({ ...whole, [key]: other[key as keyof Quality] })) !== same)
+      .map((key) => [key, true as const]),
+  );
+};
+const viewKeys = () => changes(viewOf);
+const mapKeys = () => changes(mapOf);

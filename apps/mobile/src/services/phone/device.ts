@@ -14,7 +14,7 @@ import { grownUpGate } from '../grown-up/gate.ts';
 import { texts } from '../language.ts';
 import { SECURE } from '../shared/keys.ts';
 import { sleep } from '../shared/timing.ts';
-import { onBattery } from './battery.ts';
+import { onBattery, onLowPower } from './battery.ts';
 import { copyToChosenFolder, pictureType } from './files.ts';
 
 const AWAKE = 'game';
@@ -78,6 +78,7 @@ export function createDevice(secure: SecureStorage): DeviceService {
     },
     hidden: async (on) => (await hiddenWindow?.hide(on).catch(() => false)) ?? false,
     onBattery,
+    onLowPower,
     async confirmGrownUp(reason, options) {
       const level = options?.question
         ? SecurityLevel.NONE

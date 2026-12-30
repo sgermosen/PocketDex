@@ -34,3 +34,21 @@ export const onBattery: DeviceService['onBattery'] = (listener) => {
     for (const one of watching) one.remove();
   };
 };
+
+export const onLowPower: DeviceService['onLowPower'] = (listener) => {
+  // whoever switches it while the first answer is on its way is right
+  let told = false;
+  const watching = Battery.addLowPowerModeListener(({ lowPowerMode }) => {
+    told = true;
+    listener(lowPowerMode);
+  });
+  Battery.isLowPowerModeEnabledAsync()
+    .then((on) => {
+      if (!told) listener(on);
+    })
+    .catch(() => undefined);
+  return () => {
+    told = true;
+    watching.remove();
+  };
+};

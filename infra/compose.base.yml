@@ -45,10 +45,8 @@ services:
   # The game server. Settings come from the .env file, secrets from files (infra/docker/game.sh reads them).
   server:
     <<: *locked
+    # Nothing about building here: when the registry says "denied", production has to stop. Compose would build an image without models instead
     image: ${SERVER_IMAGE:-mirabrilla-server}
-    build:
-      context: ..
-      dockerfile: infra/docker/server.Dockerfile
     init: true
     environment:
       PUBLIC_URL: https://${DOMAIN:?start it with infra/stack.sh, which reads the right .env file}
