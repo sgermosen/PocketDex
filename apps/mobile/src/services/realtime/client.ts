@@ -134,7 +134,8 @@ export function createRealtime(deps: RealtimeDeps): RealtimeService {
     send(message) {
       refusePlaces(message);
       if (state === 'open') socket?.send(JSON.stringify(message));
-      else if (wanted && message.t !== 'ping' && waiting.length < MAX_WAITING) waiting.push(message);
+      // what a guest says is not kept: it would leave after a later sign-in, when nobody means it any more
+      else if (wanted && deps.session() && message.t !== 'ping' && waiting.length < MAX_WAITING) waiting.push(message);
     },
     listen: (listener) => listeners.add(listener),
     state: () => state,

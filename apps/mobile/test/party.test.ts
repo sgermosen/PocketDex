@@ -76,6 +76,26 @@ describe('playing together', () => {
     expect(now().coop!.lane).toBe(0);
   });
 
+  it('forgets the last refusal as soon as the server has opened something', () => {
+    const refuse = (): void => hear({ t: 'error', code: 'notReady', message: 'Not everybody is ready' });
+    refuse();
+    expect(now().problem).toBe('notReady');
+    hear({ t: 'coop.room', stage: 'ch-01' as never, ready: [] });
+    expect(now().problem).toBeNull();
+    refuse();
+    hear({ t: 'coop.start', stage: 'ch-01' as never, match: matchWith('me'), lane: 0 });
+    expect(now().problem).toBeNull();
+  });
+
+  it('begins anew with a new line: the match may have ended in the tunnel', () => {
+    hear({ t: 'party', code: 'FERN', members: [{ playerId: 'me' }] as never });
+    hear({ t: 'coop.start', stage: 'ch-01' as never, match: matchWith('me'), lane: 0 });
+    hear({ t: 'ready', playerId: 'me' });
+    expect(now()).toMatchObject({ code: 'FERN', coop: null });
+    hear({ t: 'coop.start', stage: 'ch-01' as never, match: matchWith('you', 'me'), lane: 1 });
+    expect(now().coop).toMatchObject({ stage: 'ch-01', lane: 1 });
+  });
+
   it('ignores a match that nobody has opened here', () => {
     hear({ t: 'coop.update', match: matchWith('you'), events: [] });
     expect(now().coop).toBeNull();

@@ -3,7 +3,7 @@
  * moment jumps to its beginning. So its place is remembered as a share of the way, and only a finger changes it. Pure.
  */
 export interface Sizes {
-  /** Of the window of the phone. */
+  /** Of the content. It comes with every message of the list, the size of the phone would come earlier or later. */
   wide: number;
   /** Of the window in which the list scrolls. */
   room: number;
@@ -11,31 +11,37 @@ export interface Sizes {
 }
 export interface SamePlace {
   /** It has moved, or it was measured again. Answers where it has to go, or null = it is right where it is. */
-  look(at: number, sizes: Sizes): number | null;
+  look(at: number, sizes: Sizes, now: number): number | null;
 }
 
 const NEAR = 2;
+/** So long after a fold nobody scrolls: whatever moves the list then is the phone or the browser that pushes it into its new size. */
+const HANDS_BUSY_MS = 500;
 /** One says whole points and the other one fractions of them. */
 const alike = (a: Sizes, b: Sizes): boolean =>
-  a.wide === b.wide && Math.abs(a.room - b.room) < NEAR && Math.abs(a.length - b.length) < NEAR;
+  Math.abs(a.wide - b.wide) < NEAR && Math.abs(a.room - b.room) < NEAR && Math.abs(a.length - b.length) < NEAR;
 
 export function createSamePlace(): SamePlace {
   let share = 0;
   let known: Sizes | null = null;
   /** Its way since the phone has changed its shape: nobody has touched it yet. */
   let folded = false;
+  let foldedAt = 0;
   return {
-    look(at, sizes) {
+    look(at, sizes, now) {
       const before = known;
-      known = sizes;
+      known = { ...sizes };
       const way = Math.max(0, sizes.length - sizes.room);
       const same = before !== null && alike(before, sizes);
-      if (before && before.wide !== sizes.wide) folded = true;
+      if (before && Math.abs(before.wide - sizes.wide) >= NEAR) {
+        folded = true;
+        foldedAt = now;
+      }
       if (folded) {
         const there = share * way;
         if (Math.abs(at - there) <= NEAR) return null;
-        if (!same) return there;
-        // nothing has changed its size, so it was a finger
+        if (!same || now - foldedAt < HANDS_BUSY_MS) return there;
+        // nothing has changed its size for a while, so it was a finger
         folded = false;
       }
       share = way > 0 ? Math.min(1, Math.max(0, at / way)) : 0;

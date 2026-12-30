@@ -90,11 +90,16 @@ export function createSession({ net, local, deviceId, vault, attestation, game, 
     store.setState({ approvals });
   }
 
+  /** Counts the questions, and which of them was answered last. */
+  let [questions, answered] = [0, 0];
   async function refresh(): Promise<void> {
     const mine = vault.current();
     if (!mine) return;
+    const question = ++questions;
     const reply = await net().call('GET /v1/me');
-    if (vault.current() !== mine) return;
+    // on a slow network an older question may be answered last, and it does not know yet that the address is confirmed
+    if (vault.current() !== mine || question < answered) return;
+    answered = question;
     const known: Known = {
       family: reply.family,
       friendCode: reply.friendCode,

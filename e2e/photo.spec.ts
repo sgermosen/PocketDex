@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import type { Locator } from '@playwright/test';
 import { largeLetters } from './support/evening.ts';
 import type { Game } from './support/game.ts';
-import { expect, test } from './support/game.ts';
+import { expect, PATIENCE, test } from './support/game.ts';
 import { root, urls } from './support/ports.mjs';
 
 const FOLDER = join(root, '.shots/photo');
@@ -531,7 +531,7 @@ test('three friends and a heart: three touches with pictures on them, and nothin
   await game.page.getByRole('tab').nth(2).click();
   await game.page.getByTestId('photo-panel').getByRole('button').first().click();
   await game.page.getByTestId('photo-take').click();
-  await expect(game.page.getByTestId('photo-print')).toBeVisible({ timeout: 55_000 });
+  await expect(game.page.getByTestId('photo-print')).toBeVisible({ timeout: 55_000 * PATIENCE });
   // also here, where the 3D picture is drawn without a graphics card
-  expect(Date.now() - began).toBeLessThan(60_000);
+  expect(Date.now() - began).toBeLessThan(60_000 * PATIENCE);
 });

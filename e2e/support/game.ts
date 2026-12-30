@@ -205,6 +205,20 @@ export class Game {
     await this.settled(300);
     expect(wrong, `picture "${name}"`).toEqual([]);
   }
+  /**
+   * Waits until the last model is in the 3D picture and the camera stands still. longer = and so many seconds of the stage more. How long a machine
+   * without a graphics card draws at it says nothing about the game: `seconds` are those of a quick one.
+   */
+  async everythingOnStage({
+    seconds = 40,
+    longer = true,
+  }: {
+    seconds?: number;
+    longer?: number | true;
+  } = {}): Promise<void> {
+    const there = await this.do((g, [ms, more]) => g.stage(ms, more), [seconds * 1_000 * PATIENCE, longer] as const);
+    expect(there, 'the scene should be ready').toBe(true);
+  }
   /** Models are loaded, letters are there, and panels have finished their way. */
   async settled(ms = 700): Promise<void> {
     await this.do((g) => g.stage(20_000));

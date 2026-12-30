@@ -57,6 +57,11 @@ export function createParty({ realtime, clock, playerId }: PartyDeps): Party {
         : { stage: change.stage, ready: [], lane: 0, match: null, events: [], result: null };
     store.setState({ coop: { ...base, ...change } });
   };
+  /** The same as an answer to what this phone has asked for: the last refusal is forgotten. */
+  const answer = (change: Partial<Coop> & Pick<Coop, 'stage'>): void => {
+    room(change);
+    store.setState({ problem: null });
+  };
   /** The own lane comes from the server when the match starts; a phone that was in a tunnel finds it by its player. */
   const laneIn = (match: Match, known: number): number => {
     const mine = match.lanes.findIndex((l) => l.playerId === playerId());
@@ -71,6 +76,10 @@ export function createParty({ realtime, clock, playerId }: PartyDeps): Party {
     store,
     hear(message) {
       switch (message.t) {
+        case 'ready':
+          // the line is new: right after this the server tells the whole situation once more, and a match may have ended meanwhile
+          store.setState({ coop: null });
+          break;
         case 'party':
           store.setState({ code: message.code, members: message.members, problem: null });
           break;
@@ -84,10 +93,10 @@ export function createParty({ realtime, clock, playerId }: PartyDeps): Party {
           break;
         }
         case 'coop.room':
-          room({ stage: message.stage, ready: message.ready, match: null, events: [], result: null });
+          answer({ stage: message.stage, ready: message.ready, match: null, events: [], result: null });
           break;
         case 'coop.start':
-          room({ stage: message.stage, match: message.match, lane: message.lane, events: [], result: null });
+          answer({ stage: message.stage, match: message.match, lane: message.lane, events: [], result: null });
           break;
         case 'coop.update':
           update(message.match, message.events);

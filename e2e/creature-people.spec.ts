@@ -298,7 +298,7 @@ test('by ear: every sheet in the order in which it is read', async ({ game }) =>
   // whoever cannot read is told the one thing that is missing, what to do with the thumbs, and who came out of the light
   const lines = (await spoken()).filter((one) => one !== null);
   expect(lines).toEqual([
-    '1 km side by side. It counts while it is your buddy.',
+    '1\u00a0km side by side. It counts while it is your buddy.',
     'Two thumbs: yours and somebody you love.',
     'One thumb is there. Now the other one!',
     'Hold on, both of you...',

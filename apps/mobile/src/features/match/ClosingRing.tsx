@@ -5,7 +5,6 @@ import { GestureDetector, useTapGesture } from 'react-native-gesture-handler';
 import Animated, {
   cancelAnimation,
   Easing,
-  ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
@@ -64,17 +63,14 @@ export function ClosingRing({ size, middle, reach, tolerance, on, label, onTap }
     const nobody = (): void => latest.current(0);
     way.value = 0;
     open.value = true;
-    // Never: a phone that wants less motion would otherwise put the ring at its end at once, and every cheer would be a soft one
-    const reduceMotion = ReduceMotion.Never;
     way.value = withDelay(
       BLINK_MS,
-      withTiming(end, { duration: closeMs * end, easing: Easing.linear, reduceMotion }, (finished) => {
+      withTiming(end, { duration: closeMs * end, easing: Easing.linear }, (finished) => {
         'worklet';
         if (!finished || !open.value) return;
         open.value = false;
         scheduleOnRN(nobody);
       }),
-      reduceMotion,
     );
     return () => {
       open.value = false;

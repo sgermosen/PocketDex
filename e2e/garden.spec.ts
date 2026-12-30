@@ -2,7 +2,7 @@
 import { content } from '@game/content';
 import { largeLetters } from './support/evening.ts';
 import type { Game, Size } from './support/game.ts';
-import { expect, SIZES, test } from './support/game.ts';
+import { expect, PATIENCE, SIZES, test } from './support/game.ts';
 import { makeFriends as befriend } from './support/journey.ts';
 import { listen } from './support/voice.ts';
 
@@ -460,13 +460,15 @@ test.describe('with the 3D picture', () => {
     await expect(async () => {
       const [friend] = await game.do((g) => g.touchables().filter(({ tap }) => tap.on === 'creature'));
       await game.page.mouse.click(friend!.x, friend!.y);
-      await expect(id(game, 'visit')).toBeVisible({ timeout: 4_000 });
-    }).toPass({ timeout: 40_000 });
+      await expect(id(game, 'visit')).toBeVisible({ timeout: 4_000 * PATIENCE });
+    }).toPass({ timeout: 40_000 * PATIENCE });
     await game.do((g) => g.stage(60_000, 1));
     await game.picture('stage-friend', { languages: ['en'] });
-    await id(game, 'back-to-garden').click();
+    // nobody touches anything for a while: the whole meadow comes back by itself. A slow machine still draws the picture then
+    await expect(id(game, 'step-open')).toBeVisible({ timeout: 40_000 * PATIENCE });
+    await expect(id(game, 'visit')).toHaveCount(0);
     await id(game, 'step-open').click();
-    await expect(id(game, 'hello')).toBeVisible({ timeout: 20_000 });
+    await expect(id(game, 'hello')).toBeVisible();
     await game.do((g) => g.stage(60_000, 1));
     await game.picture('stage-hatched', { languages: ['en'] });
   });

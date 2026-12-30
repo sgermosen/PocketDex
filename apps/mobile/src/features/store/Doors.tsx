@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { nav, useInFront } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
+import { watchForeground } from '../../state/foreground.ts';
 import { useSession } from '../../state/index.ts';
 import { useAbout } from '../../state/use-about.ts';
 import {
@@ -26,17 +27,30 @@ import {
 import type { Door } from './store.ts';
 import { changeRules } from './use-till.ts';
 
+/** Whoever stands in front of the closed door has the letter open on the computer beside the phone. */
+const LOOK_AGAIN_MS = 10_000;
+
 /** Nobody can buy on this phone: says why, and where it goes on. */
 export function Closed({ door }: { door: Extract<Door, 'account' | 'child' | 'letter'> }) {
   const t = useText();
   const inFront = useInFront();
   useEffect(() => {
-    // somebody may have opened the letter on another machine
-    if (inFront && door === 'letter')
+    if (!inFront || door !== 'letter') return;
+    // the link opens in the browser or on another machine, and the shelves come by themselves as soon as it was opened
+    const look = (): void =>
       void useSession
         .getState()
         .refresh()
         .catch(() => undefined);
+    look();
+    const again = setInterval(look, LOOK_AGAIN_MS);
+    const stop = watchForeground((here) => {
+      if (here) look();
+    });
+    return () => {
+      clearInterval(again);
+      stop();
+    };
   }, [inFront, door]);
   const parts = {
     account: {

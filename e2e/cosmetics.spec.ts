@@ -57,10 +57,6 @@ test('every ribbon in the hand', async ({ game }) => {
   await game.picture('rainbow-ribbon-calm', { languages: ['en'] });
 });
 
-/** The whole snow globe on its table, as it waits for a family before the handshake. */
-async function overview(game: Game): Promise<void> {
-  expect(await game.do((g) => g.stage(40_000, true)), 'the scene should be ready').toBe(true);
-}
 const GLASSES = ['globe-classic', 'globe-berry', 'globe-autumn', 'globe-frosted', 'globe-aurora', 'globe-starry'];
 
 test('every glass around the globe', async ({ game }) => {
@@ -70,7 +66,7 @@ test('every glass around the globe', async ({ game }) => {
   for (const id of GLASSES) {
     const answer = await game.do((g, id) => g.run({ type: 'wardrobe.equip', slot: 'globe', id }), id);
     expect(answer, id).toBeTruthy();
-    await overview(game);
+    await game.everythingOnStage();
     await game.page.waitForTimeout(3_000);
     await game.picture(id, { languages: ['en'], also: ['small'] });
   }
@@ -92,7 +88,7 @@ test('glass that this version does not know is clear', async ({ game }) => {
       },
     }));
   });
-  await overview(game);
+  await game.everythingOnStage();
   // a small finger drums on the shelf, and the globe goes away in the middle of it
   await game.do(async (g) => {
     g.give([{ type: 'cosmetic', id: 'globe-starry' }]);
@@ -104,7 +100,7 @@ test('glass that this version does not know is clear', async ({ game }) => {
     }
     g.run({ type: 'wardrobe.equip', slot: 'globe', id: 'globe-berry' });
   });
-  await overview(game);
+  await game.everythingOnStage();
   await game.picture('globe-unknown', { languages: ['en'] });
 });
 
@@ -121,7 +117,7 @@ test('our own edge from close by', async ({ game }) => {
   await game.do((g) => g.scene({ kind: 'globe', view: 'follow' }));
   for (const id of GLASSES) {
     await game.do((g, id) => g.run({ type: 'wardrobe.equip', slot: 'globe', id }), id);
-    expect(await game.do((g) => g.stage(40_000, true)), 'the scene should be ready').toBe(true);
+    await game.everythingOnStage();
     await game.picture(`edge-${id}`, { languages: ['en'] });
   }
 });
@@ -143,7 +139,7 @@ test('in calm motion the aurora stands still', async ({ game }) => {
     g.give([{ type: 'cosmetic', id: 'globe-aurora' }]);
     g.run({ type: 'wardrobe.equip', slot: 'globe', id: 'globe-aurora' });
   });
-  expect(await game.do((g) => g.stage(40_000, true)), 'the scene should be ready').toBe(true);
+  await game.everythingOnStage();
   await game.picture('globe-aurora-calm', { languages: ['en'] });
   // the upper edge of the ball, where nothing else moves
   const edge = () => game.page.screenshot({ clip: { x: 120, y: 176, width: 150, height: 40 } });
@@ -160,7 +156,7 @@ test('on the keeper, from the front, from the side and from behind', async ({ ga
     const { avatar } = g.state().player.profile;
     g.scene({ kind: 'showcase', subject: { keeper: { avatar, equipped } }, realm: 'cozy-hollow' });
   });
-  expect(await game.do((g) => g.stage(40_000, true)), 'the scene should be ready').toBe(true);
+  await game.everythingOnStage();
   await game.picture('worn-front', { languages: ['en'] });
   const { mouse } = game.page;
   for (const view of ['side', 'back']) {
