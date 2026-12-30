@@ -3,17 +3,16 @@ import type { Creature, GameContent, PlayerState, SafetySettings, TradeInfo } fr
 import { canTrade, tradesWith } from '@game/core';
 import type { Person } from '../../state/people-of.ts';
 
-/** show = nobody lies on the table yet; grownUp = both have nodded; over = done, taken back or gone to sleep. */
-export type Turn = 'show' | 'answer' | 'nod' | 'wait' | 'grownUp' | 'over';
+/** wait = the other one is next; grownUp = both have nodded; over = done, taken back or gone to sleep. */
+export type Turn = 'answer' | 'nod' | 'wait' | 'grownUp' | 'over';
 
 /** One side of the table. The one who was asked has shown nobody yet. */
 export type Side = TradeInfo['to'];
 export const sidesOf = ({ from, to }: TradeInfo, me: string): { mine: Side; other: Side } =>
   from.playerId === me ? { mine: from, other: to } : { mine: to, other: from };
 
-/** What this player can do next. null = a trade that begins right now. */
-export function myTurn(trade: TradeInfo | null, me: string): Turn {
-  if (!trade) return 'show';
+/** What this player can do next. */
+export function myTurn(trade: TradeInfo, me: string): Turn {
   switch (trade.status) {
     case 'open':
       return trade.to.playerId === me ? 'answer' : 'wait';
@@ -31,8 +30,8 @@ export const STEPS = ['show', 'answer', 'nod', 'grownUp'] as const;
 export type Light = 'on' | 'now' | 'off';
 const REACHED: Partial<Record<TradeInfo['status'], number>> = { open: 1, answered: 2, waitingParent: 3, done: 4 };
 /** Whoever took it back or fell asleep leaves a dark table: nothing says how far it had come. */
-export function lights(trade: TradeInfo | null): Light[] {
-  const reached = trade ? REACHED[trade.status] : 0;
+export function lights(trade: TradeInfo): Light[] {
+  const reached = REACHED[trade.status];
   return STEPS.map((_, i) => (reached === undefined || i > reached ? 'off' : i < reached ? 'on' : 'now'));
 }
 

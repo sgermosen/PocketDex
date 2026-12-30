@@ -8,13 +8,14 @@ npm run tasks                                  # everything that is open, by pha
 npm run tasks -- next [haiku]                  # what to do now (for this tier), with full text
 npm run tasks -- take T-030 --by 2026-12-29-a  # it is yours, at once on GitHub; the name is your page in docs/journal
 npm run tasks -- leave T-030                   # you stop before it is finished
+npm run tasks -- new "Dig the well"            # something new to do: a file with a number that nobody else has. Then write it
 npm run tasks -- done T-030
 npm run tasks -- stopped 2026-12-29-a          # an account has stopped: its tasks are free again
 npm run tasks -- check                         # validates the files, and warns when two people change the same one
 npm run save                                   # brings everything to GitHub
 ```
 
-`take` writes on GitHub by itself, so that two accounts never begin the same task. The other commands only change files. **Save at once:** what is not on GitHub is invisible for the others.
+`take` and `new` write on GitHub by themselves, so that two accounts never begin the same task or use the same number. The other commands only change files. **Save at once:** what is not on GitHub is invisible for the others.
 
 **The number of a task says nothing about its importance.** First comes what *Next* in the newest page of the [journal](../docs/journal/README.md) names, then what somebody has begun and left, then
 the order of phase and number. `next` knows all of that, and leaves out tasks that share files with one that is in work.

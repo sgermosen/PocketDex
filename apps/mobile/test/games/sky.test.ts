@@ -41,4 +41,13 @@ describe.each(ROOMS)('bubbles on %s', (_, room) => {
     const near = bubbleAt(close, 1.5, place);
     expect(touchedBubble([right, close], near, 1.5, place)).toBe(close);
   });
+
+  it('a finger that slides from one to the next pops what laughs and spares the one with a cold', () => {
+    const place = sky(12, false, room);
+    const [laughs, sneezes] = [bubble(0, 0.2), { ...bubble(1, 0.8), cold: true }];
+    const air = [laughs, sneezes];
+    expect(touchedBubble(air, bubbleAt(laughs, 1.5, place), 1.5, place, true)).toBe(laughs);
+    expect(touchedBubble(air, bubbleAt(sneezes, 1.5, place), 1.5, place, true)).toBeNull();
+    expect(touchedBubble(air, bubbleAt(sneezes, 1.5, place), 1.5, place)).toBe(sneezes);
+  });
 });

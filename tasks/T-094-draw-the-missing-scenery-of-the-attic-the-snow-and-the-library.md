@@ -5,9 +5,7 @@ phase: 1
 tier: haiku
 size: M
 area: art
-status: taken
-since: 2026-12-29 23:48
-by: 2026-12-29-a
+status: done
 needs: []
 files: [packages/content/looks/props/feather-duster-tree.json (new), packages/content/looks/props/dust-sheet-chair.json (new), packages/content/looks/props/hatbox-tower.json (new), packages/content/looks/props/birdcage-lamp.json (new), packages/content/looks/props/photo-lily-pad.json (new), packages/content/looks/props/tv-aerial.json (new), packages/content/looks/props/suitcase-cliff.json (new), packages/content/looks/props/mitten-tree.json (new), packages/content/looks/props/too-big-snowball.json (new), packages/content/looks/props/snow-fort.json (new), packages/content/looks/props/scarf-bollard.json (new), packages/content/looks/props/gold-lantern-post.json (new), packages/content/looks/props/puzzled-ice-duck.json (new), packages/content/looks/props/hat-chimney.json (new), packages/content/looks/props/gold-window-house.json (new), packages/content/looks/props/page-leaf-tree.json (new), packages/content/looks/props/potted-star.json (new), packages/content/looks/props/rolling-library-ladder.json (new), packages/content/looks/props/open-book-bench.json (new), packages/content/looks/props/lidded-telescope.json (new), packages/content/looks/props/inkwell-boat.json (new), packages/content/looks/props/page-corner-moon.json (new), packages/content/looks/props/book-canyon-wall.json (new), packages/content/looks/props/well-snowdrift-lane.json (new), packages/content/looks/props/well-dreamlight-library.json (new)]
 verify: npm run build -w @game/creature-factory -- --only=feather-duster-tree,dust-sheet-chair,hatbox-tower,birdcage-lamp,photo-lily-pad,tv-aerial,suitcase-cliff,mitten-tree,too-big-snowball,snow-fort,scarf-bollard,gold-lantern-post,puzzled-ice-duck,hat-chimney,gold-window-house,page-leaf-tree,potted-star,rolling-library-ladder,open-book-bench,lidded-telescope,inkwell-boat,page-corner-moon,book-canyon-wall,well-snowdrift-lane,well-dreamlight-library
@@ -107,7 +105,7 @@ colours and one clear shape.
 ## Done when
 - [x] The verify command ends without an error and without a warning
 - [x] Every thing passed the four looks of step 4, and one sheet per globe shows all its things together
-- [ ] All files are tidy, have a `memory`, and are pushed
+- [x] All files are tidy, have a `memory`, and are pushed
 
 ## Where it stands
 - **How these recipes are built, for all three globes:** every part has its own `nu` and `nv` and the recipe has `"detail": 1`, so that the sum stays near 3,600. The advice above to leave the two out makes a thing with
@@ -160,4 +158,7 @@ colours and one clear shape.
 - **Not repaired, because it is not in these files:** things at the edge stand 2.5 to 6.5 metres behind the line of the globe, whatever their size, so the front of a thing of 7 metres (rug of the suitcases, light of the book wall, steps of the
   house) comes through the misty wall (`edge()` in `packages/globe/src/models/props.ts`). Roofs that carry something are rare (0 to 3 of 422 things), and 1 to 1.8 metres are little for a moon up there. In an encounter `arrange()` calls only
   suitcases and duster `big` in the attic (limit 0.45 of the tallest = 3.15 metres; the armchair has 3.0), so one sees the suitcases four times and the armchair 0.4 metres high.
+  Two more things that one sees next to these: lit windows shine through roofs and tree tops, because only the material `lamp` writes into the engine's picture of the glow and nothing in front of it wipes that away
+  (`apps/mobile/src/stage/look/materials.ts`), and where several ways meet around a well, small slivers of bare ground stay between them, blue like holes in the library (`layersOf()` in `packages/globe/src/models/layers.ts`: `dropScraps` takes the
+  green away there, but the way does not fill the place).
 - **Next step:** none. All boxes are true.

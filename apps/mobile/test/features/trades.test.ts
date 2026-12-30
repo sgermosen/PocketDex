@@ -68,7 +68,6 @@ const both = { mine: MINE, theirs: THEIRS };
 
 describe('whose turn it is', () => {
   it('goes from one side to the other, and nobody can do two things at once', () => {
-    expect(myTurn(null, 'me')).toBe('show');
     expect(myTurn(begun(), 'me')).toBe('wait');
     expect(myTurn(asked(), 'me')).toBe('answer');
     const answered = { status: 'answered', ...both } as const;
@@ -112,7 +111,6 @@ describe('the one sentence about a table', () => {
 
 describe('the four lights', () => {
   it('go on one after the other', () => {
-    expect(lights(null)).toEqual(['now', 'off', 'off', 'off']);
     expect(lights(begun())).toEqual(['on', 'now', 'off', 'off']);
     expect(lights(begun({ status: 'answered', ...both }))).toEqual(['on', 'on', 'now', 'off']);
     expect(lights(begun({ status: 'waitingParent', ...both }))).toEqual(['on', 'on', 'on', 'now']);

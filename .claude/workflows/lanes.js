@@ -1,7 +1,7 @@
 export const meta = {
   name: 'lanes',
   description: 'Lanes of tasks from tasks/: each task is built by one agent, then played, attacked and repaired by somebody who did not build it',
-  whenToUse: 'One session leads, many agents build. docs/guides/LEAD_A_TEAM.md says how to choose the lanes. args: { by: "2026-12-31-a", lanes: [{ name: "flat", port: 36000, numbers: "T-270 to T-272", steps: [{ task: "T-037", more: "what only the leader knows" }] }] }',
+  whenToUse: 'One session leads, many agents build. docs/guides/LEAD_A_TEAM.md says how to choose the lanes. args: { by: "2026-12-31-a", lanes: [{ name: "flat", port: 36000, steps: [{ task: "T-037", more: "what only the leader knows" }] }] }',
   phases: [
     { title: 'Build', detail: 'one task after the other in each lane' },
     { title: 'Fresh eyes', detail: 'somebody who did not build it plays, attacks and repairs it' },
@@ -11,8 +11,8 @@ export const meta = {
 const { by, lanes = [] } = args ?? {}
 if (!/^\d{4}-\d\d-\d\d-[a-z]$/.test(by ?? '')) throw new Error('args.by is your page in docs/journal, for example 2026-12-31-a')
 if (!lanes.length) throw new Error('args.lanes is empty: docs/guides/LEAD_A_TEAM.md')
-for (const { name, port, numbers, steps } of lanes)
-  if (!name || !port || !numbers || !steps?.length || !steps.every(({ task }) => /^T-\d{3}$/.test(task))) throw new Error(`A lane needs name, port, numbers and steps with a task: ${name}`)
+for (const { name, port, steps } of lanes)
+  if (!name || !port || !steps?.length || !steps.every(({ task }) => /^T-\d{3}$/.test(task))) throw new Error(`A lane needs a name, a port and steps with a task: ${name}`)
 
 const COMMON = `You work on Mirabrilla, a walking game for families with small children. AGENTS.md is already in your context and holds for you. Others work AT THE SAME TIME in this same folder and on this same branch, each on other tasks; a second account of the owner may work on another machine, and its commits arrive here every few
 minutes. The owner has asked for the complete game, made with great care: quality and safety count more than speed.
@@ -28,7 +28,8 @@ WORKING TOGETHER
 - Whenever something works, append ONE line to .notes/<task>.md, for example "- T-101: a server without models raises an alarm". It becomes the message of the next commit.
 - You can be cut off at any moment, in the middle of a sentence. So "## Where it stands" of your task file is always true: what works, what is missing, the very next step, and every decision with its reason IN THE MOMENT you make it. The task is taken already, by ${by}. Tick the boxes under "Done when" as they become true. Leave it "taken"
   when you finish: the fresh eyes say "done".
-- A fault in code that is not yours: repair it when it is small and nobody works on that file; otherwise write it into your answer with file and line.
+- A fault in code that is not yours: repair it when it is small and nobody works on that file; otherwise write it into your answer with file and line. What is too big for your task becomes a task of its own: node tools/tasks.mjs new "A short sentence with a verb" makes a file with a number that nobody else has. Then write it, so that somebody who
+  knows nothing of this can do it.
 
 THE MACHINE belongs to all of you: think first, then run once.
 - Heavy commands wait for their turn: node tools/turn.mjs <command> (give your shell tool ten minutes). Never more than one of your own at a time, never "npm run check" or a whole test suite before the very end.
@@ -57,7 +58,6 @@ const ANSWER = { type: 'object', properties, required: Object.keys(properties) }
 
 const build = (lane, { task, more = '' }) => `${COMMON}
 YOUR TASK: ${task} (lane "${lane.name}", port ${lane.port}). ${more}
-Something too big for this task becomes a task file of its own: "node tools/tasks.mjs check" knows the format, and your free numbers are ${lane.numbers}.
 "bestPictures" are the paths of up to six pictures that show the result best, empty when there is nothing to see.`
 
 const look = (lane, { task }, built) => `${COMMON}
@@ -70,7 +70,7 @@ ${JSON.stringify(built ?? 'They were cut off. "Where it stands" in the task file
    document word by word at night and has never seen the project.
 3. Look at every picture of every state yourself, as an art director who would be ashamed to show it in a shop window when it is not good.
 4. Check each line of "Easy to get wrong" and each box of "Done when" for real, and that the documents say what the code does.
-5. REPAIR what you find, in the same style, with a test for every behaviour that was wrong. Real faults and ugly places only, no matters of taste, nothing beyond the task. What is too big becomes a task file; your free numbers are ${lane.numbers}.
+5. REPAIR what you find, in the same style, with a test for every behaviour that was wrong. Real faults and ugly places only, no matters of taste, nothing beyond the task.
 6. Run the verify command of the task. When every box is true: node tools/tasks.mjs done ${task}, and "Where it stands" says in a few lines what is there, what was decided and why. When a box is not true, leave the task taken and say exactly what is missing. A box that only a person or a machine outside can make true: say so in the box, and
    name the task that takes it over.
 "works" = what you have seen working yourself, "decisions" = what you changed and why.`

@@ -109,7 +109,8 @@ export function WarmHeart({ round, room }: ToysProps<Warmth, WarmthInput>) {
         lean.value = withSpring({ x: 0, y: 0 }, SPRING.pop);
       },
     },
-    { at, size },
+    // two thumbs can pat it in turn
+    big ? null : { at, size },
   );
 
   const canvas = size * ROOM;

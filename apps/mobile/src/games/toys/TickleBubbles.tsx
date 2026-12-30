@@ -33,6 +33,8 @@ import { bubbleAt, sky, touchedBubble } from '../sky.ts';
 
 /** So many can burst at the same time. */
 const POPS = [0, 1, 2] as const;
+/** A finger that slides is told again after so many points. */
+const STROKE = 10;
 /** The creature laughs so hard that it hops, but not every time. */
 const HOPS = 3;
 const colourOf = (id: number): string => TINTS[id % TINTS.length]!;
@@ -80,14 +82,22 @@ export function TickleBubbles({ round, clock, room }: ToysProps<Bubbles, BubbleI
     if (bubble.cold) sneeze(bubble, at);
     else laugh(bubble, at);
   };
-  const poke = (x: number, y: number): void => {
+  const poke = (at: Spot, slides: boolean): void => {
     const { phase, game } = store.getState();
-    if (phase === 'waits' || phase === 'plays') pop(touchedBubble(game.air, { x, y }, game.time, place));
+    if (phase === 'waits' || phase === 'plays') pop(touchedBubble(game.air, at, game.time, place, slides));
   };
+  const told = useSharedValue<Spot>(room.middle);
   const gesture = useFinger(room, {
-    down: ({ x, y }) => {
+    down: (at) => {
       'worklet';
-      scheduleOnRN(poke, x, y);
+      told.value = at;
+      scheduleOnRN(poke, at, false);
+    },
+    move: (at) => {
+      'worklet';
+      if (Math.hypot(at.x - told.value.x, at.y - told.value.y) < STROKE) return;
+      told.value = at;
+      scheduleOnRN(poke, at, true);
     },
   });
 

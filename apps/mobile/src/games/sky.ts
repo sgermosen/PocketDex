@@ -68,11 +68,21 @@ export function bubbleAt(
   return { x: left + x * wide + Math.sin(way * 6 + id * 2.1) * sway, y: from + (to - from) * way };
 }
 
-/** The bubble under a finger. The nearest one, when there are two. */
-export function touchedBubble(air: readonly Bubble[], finger: Spot, time: number, place: Sky): Bubble | null {
+/**
+ * The bubble under a finger. The nearest one, when there are two. Small hands also slide from one to the next: that pops what laughs, and
+ * only a finger that comes down on it means the one with a cold.
+ */
+export function touchedBubble(
+  air: readonly Bubble[],
+  finger: Spot,
+  time: number,
+  place: Sky,
+  slides = false,
+): Bubble | null {
   let found: Bubble | null = null;
   let least = place.reach;
   for (const bubble of air) {
+    if (slides && bubble.cold) continue;
     const at = bubbleAt(bubble, time, place);
     const far = Math.hypot(at.x - finger.x, at.y - finger.y);
     if (far > least) continue;

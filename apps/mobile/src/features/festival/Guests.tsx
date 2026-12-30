@@ -4,7 +4,8 @@ import { nav } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
 import { feel, Portrait, SPACE, useText, Words } from '../../ui/index.ts';
 
-const NARROW = 280;
+const SIZE = { most: 88, least: 72 } as const;
+const GAP = SPACE.small;
 
 /** Who can be met on any walk while the festival is on. Whoever was not met yet stays a shape. */
 export function Guests({ ids, width, ink }: { ids: readonly SpeciesId[]; width: number; ink: string }) {
@@ -13,6 +14,9 @@ export function Guests({ ids, width, ink }: { ids: readonly SpeciesId[]; width: 
   const album = useGame((g) => g.player.album);
   const guests = ids.flatMap((id) => content.speciesById.get(id) ?? []);
   if (!guests.length) return null;
+  // all of them side by side, as far as they stay large enough to be recognised
+  const fits = Math.floor((width - GAP * (guests.length - 1)) / guests.length);
+  const size = Math.max(SIZE.least, Math.min(SIZE.most, fits));
   return (
     <View style={styles.whole}>
       <Words kind="heading" align="center" color={ink}>
@@ -33,12 +37,7 @@ export function Guests({ ids, width, ink }: { ids: readonly SpeciesId[]; width: 
               testID={`guest-${species.id}`}
             >
               <View aria-hidden>
-                <Portrait
-                  species={species}
-                  size={width < NARROW ? 78 : 88}
-                  look={met ? 'friend' : 'shape'}
-                  named={met}
-                />
+                <Portrait species={species} size={size} look={met ? 'friend' : 'shape'} named={met} />
               </View>
             </Pressable>
           );
@@ -50,5 +49,5 @@ export function Guests({ ids, width, ink }: { ids: readonly SpeciesId[]; width: 
 
 const styles = StyleSheet.create({
   whole: { gap: SPACE.medium },
-  row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: SPACE.medium },
+  row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: GAP, rowGap: SPACE.medium },
 });

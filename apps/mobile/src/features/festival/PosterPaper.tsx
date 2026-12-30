@@ -3,12 +3,15 @@ import { memo, useMemo, useState } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import { alpha, colours, mix, SHADOW, seam, vinyl } from '../../ui/index.ts';
+import { readableUnder } from '../../ui/theme/colour-math.ts';
 import { Inked } from './Inked.tsx';
 import { stripOf } from './prints/edge.ts';
 import type { Inks } from './prints/print.ts';
 
 /** The paper that all posters are printed on: older and warmer than that of the pages. */
 export const PAPER = '#fbf0d6';
+/** The colour of a festival, as deep as it has to be to be seen on this paper. */
+export const onPaper = (colour: string): string => readableUnder(colour, PAPER, 1.6);
 /** Thread, then the strip of ornaments, then a line. */
 const THREAD = 4;
 const STRIP = 16;
@@ -29,15 +32,16 @@ export interface PosterPaperProps {
 /** A sheet of paper on the wall: sewn on with the thread of the festival, printed all around, folded once, held by two pins. */
 export function PosterPaper({ id, inks, accent, width, air, children }: PosterPaperProps) {
   const [height, setHeight] = useState(0);
+  const thread = onPaper(accent);
   const measure = ({ nativeEvent }: LayoutChangeEvent): void => setHeight(Math.round(nativeEvent.layout.height));
   return (
     <View style={[styles.paper, { width, padding: EDGE + air }]} onLayout={measure}>
       <View style={[styles.fold, { left: width / 2 }]} />
-      <View style={seam(accent, THREAD, 10)} />
+      <View style={seam(thread, THREAD, 10)} />
       {height ? <Frame id={id} inks={inks} width={width} height={height} /> : null}
       {children}
-      <Pin colour={accent} style={styles.left} />
-      <Pin colour={accent} style={styles.right} />
+      <Pin colour={thread} style={styles.left} />
+      <Pin colour={thread} style={styles.right} />
     </View>
   );
 }

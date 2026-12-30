@@ -141,6 +141,6 @@
     "mouth": "frown", "happy": "smirk", "sad": "pout", "mouthY": -0.29, "mouthSize": 0.125, "blush": "#ff9a86",
     "blushY": -0.15, "blushSize": 0.09
   },
-  "pose": { "body": [0, 0, -2], "head": [-7, -7, 9] },
+  "pose": { "body": [0, 0, -2], "head": [-7, -3, 9] },
   "life": { "breath": 1.3, "sway": 1.6, "speed": 0.9, "hop": 0.16 }
 }

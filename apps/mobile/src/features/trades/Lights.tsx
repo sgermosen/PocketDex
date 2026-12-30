@@ -20,7 +20,7 @@ const FIRST = brumigo(T.leaf);
 const SECOND = brumigo(T.violet);
 
 /** How far the two have come. It counts nothing and hurries nobody: a light that is on stays on. */
-export function Lights({ trade }: { trade: TradeInfo | null }) {
+export function Lights({ trade }: { trade: TradeInfo }) {
   const t = useText();
   const { width, height } = useWindowDimensions();
   // on a very small phone the hands need the room, and the pictures say the same

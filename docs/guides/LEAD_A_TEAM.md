@@ -25,8 +25,8 @@ Workflow({
   args: {
     by: '2026-12-31-a',
     lanes: [
-      { name: 'flat', port: 36000, numbers: 'T-270 to T-272', steps: [{ task: 'T-037' }, { task: 'T-039', more: 'T-037 has just been finished: read its "Where it stands".' }] },
-      { name: 'news', port: 36100, numbers: 'T-273', steps: [{ task: 'T-163' }] },
+      { name: 'flat', port: 36000, steps: [{ task: 'T-037' }, { task: 'T-039', more: 'T-037 has just been finished: read its "Where it stands".' }] },
+      { name: 'news', port: 36100, steps: [{ task: 'T-163' }] },
     ],
   },
 })
@@ -36,7 +36,6 @@ Workflow({
 |---|---|
 | `by` | your page in the journal |
 | `port` | the browser tests of this lane use it, so every lane needs its own |
-| `numbers` | free numbers for tasks that the lane finds on its way. Look into `tasks/` first, and keep them apart |
 | `more` | only what stands neither in the task nor in the code: what has just changed, who works next door |
 
 Every task is built by one agent and then played, attacked and repaired by another one, who says `done`. Do not save on the second one: a builder is kind to its own work, and fresh eyes found something real in almost every task.

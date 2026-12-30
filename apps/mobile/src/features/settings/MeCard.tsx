@@ -1,6 +1,6 @@
 import { nickname, xpToNext } from '@game/core';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
@@ -19,6 +19,7 @@ import {
   useTheme,
   Words,
 } from '../../ui/index.ts';
+import { TYPE } from '../../ui/theme/type.ts';
 import { HelpPicture, HelpTray } from './HelpTray.tsx';
 import { useAnswer } from './voice.ts';
 
@@ -28,6 +29,15 @@ function otherThan(name: string): string {
     const thrown = nickname(Math.floor(Math.random() * 2 ** 31));
     if (thrown !== name) return thrown;
   }
+}
+
+/** Points: what stands beside a name, and the longest word of all names, "Champiñón". */
+const BESIDE = 208;
+const LONGEST_WORD = 108;
+/** With large letters no word of a name fits beside the medallion of a small phone any more, so it moves below. */
+function useNameBelow(): boolean {
+  const { width, fontScale } = useWindowDimensions();
+  return width - BESIDE < LONGEST_WORD * Math.min(fontScale, TYPE.heading.grow);
 }
 
 /** Who plays here: name, clothes, and how much Wick helps. */
@@ -51,14 +61,15 @@ export function MeCard() {
     rename(otherThan(name));
   };
   const levelText = t('common.word.keeperLevel', { level });
+  const below = useNameBelow();
   return (
     <Rows>
       <View>
         <View style={styles.me}>
           <Heard text={t.nickname(name)} style={styles.who}>
-            <View style={styles.inside}>
+            <View style={below ? styles.oneBelowTheOther : styles.inside}>
               <KeeperMedallion avatar={avatar} level={level} share={xp / xpToNext(level)} size={72} label={levelText} />
-              <View style={styles.names}>
+              <View style={below ? undefined : styles.names}>
                 <Animated.View
                   key={name}
                   entering={old === null || calm ? FadeIn.duration(200) : ZoomIn.springify().damping(12).stiffness(260)}
@@ -139,6 +150,7 @@ const styles = StyleSheet.create({
   },
   who: { flex: 1, minWidth: 0 },
   inside: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
+  oneBelowTheOther: { alignItems: 'flex-start', gap: SPACE.small },
   names: { flex: 1, minWidth: 0, gap: 2 },
   old: { paddingBottom: SPACE.small },
   picture: { width: 72, minHeight: TOUCH - 12, alignItems: 'center', justifyContent: 'center' },

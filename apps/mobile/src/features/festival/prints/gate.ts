@@ -1,15 +1,17 @@
-/** The gate at the end of the path, printed with the inks of the festival. Closed it has two low doors, and somebody looks over them. */
+/** The gate at the end of the path, printed with the inks of the festival: a shadow stands in it, behind two low doors that open. */
 import type { Drawing } from '../../../ui/icons/draw.ts';
 import { box, heart, oval, place, poly, line as straight } from '../../../ui/icons/draw.ts';
 import { mix } from '../../../ui/theme/colour-math.ts';
 import { grain, press, rays, screen } from './press.ts';
 import type { Inks } from './print.ts';
 
-export const GATE = { width: 320, height: 200 } as const;
+export const GATE = { width: 320, height: 204 } as const;
 /** Where somebody stands in it: the middle, and how large. */
-export const DOORWAY = { x: 160, y: 118, size: 84 } as const;
-/** The path comes from above, passes on the left, and ends in front of the doors. */
-export const WAY = 'M160 -4C158 26 92 26 54 56C18 84 26 134 70 158C104 176 140 178 160 184';
+export const DOORWAY = { x: 160, y: 131, size: 94 } as const;
+/** The path comes from above, passes on the left, and ends at the doorstep. */
+export const WAY = 'M160 -4C158 26 92 26 54 56C18 84 26 134 66 160C88 174 108 180 132 189';
+/** Where the two doors hang on their posts. */
+export const HINGES = [114, 206] as const;
 
 const PAPER = '#fff6e2';
 const LIGHT = '#ffd873';
@@ -19,25 +21,27 @@ export interface GatePrint {
   ground: Drawing;
   /** In front of the path, behind whoever stands in it. */
   arch: Drawing;
-  /** In front of everybody. */
-  doors: Drawing;
+  /** In front of whoever stands in it: left and right. They swing on their hinges. */
+  doors: readonly [Drawing, Drawing];
+  /** Over the end of the path and the lower edge of the doors. */
+  step: Drawing;
 }
 
-export function gateOf({
-  inks: { key, second },
-  accent,
-  sign,
-  open,
-}: {
+export interface GateLook {
   inks: Inks;
   accent: string;
+  /** Of the evening behind the gate. */
+  sky: string;
+  /** The picture on the keystone. */
   sign: Drawing;
   open: boolean;
-}): GatePrint {
+}
+
+export function gateOf({ inks: { key, second }, accent, sky, sign, open }: GateLook): GatePrint {
   const { flat, line, piece, limb, dark } = press(key);
   const stone = mix(accent, PAPER, 0.18);
-  const meadow = 'M4 184C60 170 260 170 316 184V198C260 202 60 202 4 198Z';
-  /** Joints between the stones of the arch: [degrees], and of the posts: [y]. */
+  const meadow = 'M4 186C60 172 260 172 316 186V200C260 204 60 204 4 200Z';
+  /** Joints between the stones of the arch, by degrees, and between those of the posts. */
   const joints =
     [196, 222, 246, 294, 318, 344]
       .map((degrees) => {
@@ -48,7 +52,7 @@ export function gateOf({
       .join('') + [112, 134, 156].map((y) => `M91 ${y}H113M207 ${y}H229`).join('');
   const lantern = (x: number): Drawing => [
     ...limb(`M${x < 160 ? 92 : 228} 74H${x}V84`, stone, 3, 2),
-    ...(open ? [{ d: screen(x, 102, 14, 34, 6, 2.2), fill: LIGHT }] : []),
+    ...(open ? [{ d: screen(x, 104, 13, 34, 6, 2.2), fill: LIGHT }] : []),
     ...piece(
       poly(
         [
@@ -61,53 +65,41 @@ export function gateOf({
       stone,
       2.4,
     ),
-    ...piece(box(x - 9, 94, 18, 20, 3), open ? LIGHT : mix(key, PAPER, 0.72), 2.4),
+    ...piece(box(x - 9, 94, 18, 20, 3), open ? LIGHT : mix(sky, PAPER, 0.6), 2.4),
     ...(open ? [{ d: oval(x, 105, 3, 5), fill: PAPER }] : []),
     ...dark(box(x - 11, 113, 22, 4.6, 1.6)),
   ];
   const door = (x: number): Drawing => [
     ...piece(
-      `M${x} 178V150Q${x + 7} 138 ${x + 14} 150V178ZM${x + 14} 178V150Q${x + 21} 138 ${x + 28} 150V178ZM${x + 28} 178V150Q${x + 35} 138 ${x + 42} 150V178Z`,
+      `M${x} 182V152Q${x + 7.5} 139 ${x + 15} 152V182ZM${x + 15} 182V152Q${x + 22.5} 139 ${x + 30} 152V182ZM${x + 30} 182V152Q${x + 37.5} 139 ${x + 45} 152V182Z`,
       second,
       2.4,
     ),
-    ...line(`M${x} 170H${x + 42}`, 2.4),
-    ...flat(heart(x + 21, 159.6, 9), key),
+    ...flat(heart(x + 22.5, 163, 10), key),
   ];
-  /** Swung open to the front. */
-  const leaf = (side: -1 | 1): Drawing =>
-    piece(
-      poly(
-        [
-          [160 + side * 46, 146],
-          [160 + side * 70, 156],
-          [160 + side * 70, 196],
-          [160 + side * 46, 180],
-        ],
-        2,
-      ),
-      second,
-      2.4,
-    );
   return {
     ground: [
-      ...(open
-        ? [{ d: rays(160, 112, 50, 176, 26, { turn: 3 }), fill: second, opacity: 0.5, clip: 'M-10 -4H330V180H-10Z' }]
-        : [{ d: screen(160, 104, 60, 104, 8, 2.2), fill: second, opacity: 0.8 }]),
+      open
+        ? { d: rays(160, 112, 50, 180, 26, { turn: 3 }), fill: second, opacity: 0.5, clip: 'M-10 -4H330V184H-10Z' }
+        : { d: screen(160, 104, 60, 104, 8, 2.2), fill: second, opacity: 0.8 },
       ...piece(meadow, mix(second, PAPER, 0.42), 2.6),
-      { d: grain(8, 180, 304, 17, 34, 3), fill: key, opacity: 0.5, clip: meadow },
+      { d: grain(8, 182, 304, 17, 34, 3), fill: key, opacity: 0.5, clip: meadow },
     ],
     arch: [
-      ...flat('M114 180V94A46 46 0 0 1 206 94V180Z', open ? '#ffe9ae' : mix(key, second, 0.12)),
+      ...flat('M114 184V94A46 46 0 0 1 206 94V184Z', open ? '#fff0c4' : mix(sky, PAPER, 0.24)),
+      ...(open
+        ? []
+        : [{ d: screen(160, 78, 6, 60, 7, 2.2), fill: PAPER, clip: 'M114 184V94A46 46 0 0 1 206 94V184Z' }]),
       ...lantern(70),
       ...lantern(250),
-      ...piece('M90 180V94A70 70 0 0 1 230 94V180H206V94A46 46 0 0 0 114 94V180Z', stone, 3),
+      ...piece('M90 184V94A70 70 0 0 1 230 94V184H206V94A46 46 0 0 0 114 94V184Z', stone, 3),
       ...line(joints, 1.8),
-      ...piece(box(84, 174, 36, 13, 3), stone, 2.6),
-      ...piece(box(200, 174, 36, 13, 3), stone, 2.6),
+      ...piece(box(84, 176, 34, 14, 3), stone, 2.6),
+      ...piece(box(202, 176, 34, 14, 3), stone, 2.6),
       ...piece(oval(160, 25, 22), PAPER, 2.8),
       ...place(sign, 160, 25, 33),
     ],
-    doors: open ? [...leaf(-1), ...leaf(1)] : [...door(117), ...door(161)],
+    doors: [door(HINGES[0]), door(HINGES[1] - 45)],
+    step: piece(box(104, 182, 112, 13, 4), mix(stone, PAPER, 0.4), 2.6),
   };
 }

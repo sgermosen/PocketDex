@@ -29,18 +29,17 @@ const INSTEAD: Record<string, Record<string, string>> = {
 
 interface Import {
   from: string;
-  /** '*' for the whole module. */
+  /** '*' for the whole module. Without the types: they show nothing and ask nobody. */
   names: string[];
 }
 function importsOf(source: string): Import[] {
   const sentence = /\b(?:import|export)\b([^'";]*?)\bfrom\s*'([^']+)'|\bimport\s*\(?\s*'([^']+)'/g;
   return [...source.matchAll(sentence)].map(([, what = '*', from, alone]) => ({
     from: (from ?? alone)!,
-    names: what
-      .replace(/\btype\s/g, '')
+    names: (/^\s*type\s/.test(what) ? '' : what)
       .split(/[{},]/)
       .map((name) => name.trim().split(/\s+as\s+/)[0]!)
-      .filter(Boolean),
+      .filter((name) => name && !/^type\s/.test(name)),
   }));
 }
 const withoutComments = (source: string): string =>
@@ -125,6 +124,8 @@ describe('the rules of a feature', () => {
       // the sheet of the bag. Never Date.now()
       import type { ItemId } from '@game/core';
       import { StyleSheet, type TextStyle, useWindowDimensions, View } from 'react-native';
+      import { type Keyboard, Platform } from 'react-native';
+      import type { Text } from 'react-native';
       import type { SheetProps } from '../../ui/index.ts';
       import { Button, Page, Words } from '../../ui/index.ts';
       import { nav } from '../../nav/index.ts';

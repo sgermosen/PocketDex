@@ -218,7 +218,7 @@ function Hung({ index, hook, size, round: { store }, touched, time }: HungProps)
         testID={mood === 'shown' ? `game-shows-${index}` : undefined}
       >
         <Drawn drawing={DARK_LANTERNS[name]} size={size} />
-        <Animated.View style={[StyleSheet.absoluteFill, awake]}>
+        <Animated.View style={[StyleSheet.absoluteFill, awake]} testID="lantern-light">
           <Drawn drawing={LIT_LANTERNS[name]} size={size} />
         </Animated.View>
       </Animated.View>
