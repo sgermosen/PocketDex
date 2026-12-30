@@ -35,7 +35,8 @@ export function Ball({ view, radiusM }: { view: FlatView; radiusM: number }) {
     `H${middle - base + 10}Q${middle - base - 4} ${bottom} ${middle - base} ${bottom - 12}Z`,
   ].join('');
   const plate = { width: r * 0.52, height: Math.min(26, foot * 0.42) };
-  const plateAt = middle + r + (bottom - middle - r) / 2 + 1;
+  /** Close to the glass: on a low screen something always lies on the lower part of the wood. */
+  const plateAt = middle + r + plate.height / 2 + Math.min(12, foot * 0.16);
   return (
     <View style={{ position: 'absolute', left: view.x - middle, top: view.y - middle, width: box, height: high }}>
       <Svg width={box} height={high} style={StyleSheet.absoluteFill}>

@@ -180,11 +180,17 @@ function useThings({
   }, [kind, map, view, screen, seen]);
   const [things, setThings] = useState(look);
   useEffect(() => {
-    const again = (): void =>
-      setThings((old) => {
+    const again = (): void => {
+      try {
         const next = look();
-        return asText(next) === asText(old) ? old : next;
-      });
+        setThings((old) => (asText(next) === asText(old) ? old : next));
+      } catch (error) {
+        // whoever walks tells this step to everybody who listens: a mistake in a picture must not stop them, it belongs to the boundary around it
+        setThings(() => {
+          throw error;
+        });
+      }
+    };
     again();
     return useWorld.subscribe((now, before) => {
       if (now.pos !== before.pos || now.near !== before.near || now.wells !== before.wells) again();
