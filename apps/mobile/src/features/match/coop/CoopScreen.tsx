@@ -5,7 +5,6 @@ import type { PartyStore } from '../../../contracts/state.ts';
 import { nav, useAwake, useLeaveGuard } from '../../../nav/index.ts';
 import { useGame, useParty, useSession } from '../../../state/index.ts';
 import { ask, Loading, Page, problemText, realmColours, ThemeProvider, useText } from '../../../ui/index.ts';
-import { friendsOf } from '../people.ts';
 import { useEmotes } from './Bubble.tsx';
 import { SignPad } from './CodePictures.tsx';
 import { Door, Guest } from './Door.tsx';
@@ -74,10 +73,10 @@ export function CoopScreen({ params }: { params: Screens['coop'] }) {
   );
   const people = useMemo(() => seated(members, playerId), [members, playerId]);
   const emotes = useEmotes((id) => t.nickname(members.find((one) => one.playerId === id)?.nickname ?? ''));
-  const [team, setTeam] = useState(() => {
-    const { player, content } = useGame.getState();
-    return friendsOf(player.team, player, content).map(({ uid }) => uid);
-  });
+  /** null = the friends who walk along anyway. With a new account all of them have other uids. */
+  const [chosen, setChosen] = useState<string[] | null>(null);
+  const walking = useGame((g) => g.player.team);
+  const team = chosen ?? walking;
   /** A page inside of this one: the pad with the pictures, or the chairs of the own friends. "Back" closes it first. */
   const [inside, setInside] = useState<'pad' | 'team' | null>(null);
   const [asked, setAsked] = useState<{ what: 'create' | 'join'; times: number } | null>(null);
@@ -236,7 +235,7 @@ export function CoopScreen({ params }: { params: Screens['coop'] }) {
         }
         choosing={inside === 'team'}
         content={content}
-        onTeam={setTeam}
+        onTeam={setChosen}
         onChoosing={(on) => setInside(on ? 'team' : null)}
         onBack={nav.back}
       />

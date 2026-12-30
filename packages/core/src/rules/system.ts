@@ -6,7 +6,7 @@ import { addCreature, levelLimit, markAlbum } from '../creature.ts';
 import type { Engine } from '../engine.ts';
 import { fail } from '../errors.ts';
 import type { SizeClass } from '../state.ts';
-import { isDayKey } from '../time.ts';
+import { daysBetween, isDayKey } from '../time.ts';
 import { checkGrants, finite, owned } from './guards.ts';
 
 const SIZES: readonly SizeClass[] = ['tiny', 'normal', 'big'];
@@ -18,13 +18,23 @@ export function sysGrant(g: Engine, cmd: CommandOf<'sys.grant'>): void {
   g.grant(cmd.grants, reason, reason.startsWith('store:'));
 }
 
-/** Seeds of the day. The older ones stay for a while: a phone without network tells later whom it met. */
+const byDay = ([a]: [string, number], [b]: [string, number]): number => (a < b ? -1 : 1);
+
+/**
+ * Seeds of the day, for some days ahead. Those that the player had from the own last day on stay next to them: a phone
+ * without network goes on playing with them and may tell us only weeks later whom it met.
+ */
 export function sysSeeds(g: Engine, cmd: CommandOf<'sys.seeds'>): void {
+  const { s } = g;
   const seeds = Object.entries(cmd.seeds ?? {});
   if (!seeds.length || !seeds.every(([day, seed]) => isDayKey(day) && Number.isInteger(seed))) {
     fail('invalid', 'Not a list of seeds');
   }
-  g.s.seeds = Object.fromEntries(seeds.sort(([a], [b]) => (a < b ? -1 : 1)).slice(-BALANCE.limits.seedDays));
+  const last = s.day.dayKey;
+  // a flight west brings the day before back, and the first half hour of a day begins in the one before that
+  const played = Object.entries(s.seeds).filter(([day]) => !last || daysBetween(last, day) >= -2);
+  const held = played.sort(byDay).slice(0, BALANCE.limits.seedDays + 1);
+  s.seeds = Object.fromEntries([...held, ...seeds].sort(byDay));
 }
 
 /** Both families have agreed. The new friend starts a new friendship: one heart at most, and no name. */

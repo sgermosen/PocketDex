@@ -1,0 +1,93 @@
+/**
+ * What the stores, a lawyer and the families read about money, friends and festivals, compared with the game itself. Whoever changes
+ * an offer or a rule sees only the code: this test names the sentence that is no longer true.
+ */
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { rawContent, rawContentIn } from '@game/content';
+import type { Grant } from '@game/core';
+import { daysBetween } from '@game/core';
+import { createTranslator, LANGUAGES } from '@game/i18n';
+import { describe, expect, it } from 'vitest';
+
+const read = (file: string): string => readFileSync(fileURLToPath(new URL(`../../docs/${file}`, import.meta.url)), 'utf8');
+/** The part of a document that says something. It has to be there, and only once. */
+function part(file: string, pattern: RegExp): string {
+  const found = [...read(file).matchAll(new RegExp(pattern, 'gmu'))];
+  expect(found, `${file} has no single part like ${pattern}`).toHaveLength(1);
+  return found[0]![0].toLowerCase();
+}
+
+/** The words that a text needs for each language. A new language brings its own. */
+const WORDS: Record<string, { friends: RegExp[]; room: RegExp }> = {
+  en: { friends: [/picture/, /treat/, /trade/], room: /room for/ },
+  es: { friends: [/dibujo/, /golosina/, /intercambi/], room: /caben/ },
+};
+
+const languages = LANGUAGES.map(({ id }) => id);
+
+describe.each(languages)('what costs money, in %s', (language) => {
+  const { items, cosmetics, offers } = rawContentIn(language);
+  const forSale = offers.filter((offer) => offer.section === 'family');
+  const listing = (id: string) => part(`store/LISTING_${language.toUpperCase()}.md`, new RegExp(`^${id} \\|.*$`));
+
+  it('comes back when the game ends', () => {
+    const terms = part(`legal/${language}/terms-of-use.md`, /^## 9\.[^#]*/);
+    const things = (grant: Grant) =>
+      grant.type === 'item' ? items.filter((item) => item.id === grant.id).map((item) => item.plural.toLowerCase()) : [];
+    const sold = forSale.flatMap((offer) => offer.grants.flatMap(things));
+    expect(sold.length).toBeGreaterThan(0);
+    expect(sold.filter((plural) => !terms.replace(/\s+/g, ' ').includes(plural))).toEqual([]);
+  });
+
+  it('has the name that the wardrobe gives it: nobody buys "a globe"', () => {
+    const [glass] = cosmetics.filter((look) => look.id === 'globe-starry').map((look) => look.name.toLowerCase());
+    const [pack] = forSale.filter((offer) => offer.id === 'supporter-pack');
+    const refunds = part(`legal/${language}/refunds.md`, new RegExp(`^\\| \\*\\*${pack!.name}\\*\\*.*$`));
+    for (const text of [pack!.description.toLowerCase(), listing('supporter_pack'), refunds]) expect(text).toContain(glass);
+  });
+
+  it('gives room for Light, never Light itself', () => {
+    expect(listing('keeper_pass_30')).toMatch(WORDS[language]!.room);
+  });
+});
+
+it.each([
+  ['en', 'store/REVIEW_NOTES.md', /\bFriends can [^.]*\./],
+  ['en', 'store/AGE_RATING.md', /^\| Can players interact .*$/],
+  ['en', 'legal/en/community-rules.md', /^There is no chat [^#]*/],
+  ['es', 'legal/es/community-rules.md', /^En el juego no hay chat[^#]*/],
+  ['en', 'legal/en/privacy-for-children.md', /"Friends can [^"]*"/],
+  ['es', 'legal/es/privacy-for-children.md', /«Tus amistades [^»]*»/],
+  ['en', 'legal/en/privacy-notice.md', /A friend sees[^#]*?Nothing more\./],
+  ['es', 'legal/es/privacy-notice.md', /Una amistad ve[^#]*?Nada más\./],
+])('friends exchange pictures, treats and creatures: %s, %s', (language, file, pattern) => {
+  const text = part(file, pattern);
+  for (const word of WORDS[language]!.friends) expect(text).toMatch(word);
+});
+
+it('a child has the same play name on the first picture in every language', () => {
+  const badge = /badge that says "([^"]+)"/.exec(read('legal/en/privacy-for-children.md'))![1]!;
+  for (const language of languages)
+    expect(read(`legal/${language}/privacy-for-children.md`)).toContain(createTranslator(language).nickname(badge));
+});
+
+describe('the answers for the age rating', () => {
+  it('know how long a festival is', () => {
+    const days = rawContent.events.map(({ window }) => {
+      if (!('start' in window)) throw new Error('A festival of the game comes back every year');
+      const { start, end } = window;
+      return 1 + daysBetween(`2026-${start}`, `${end < start ? 2027 : 2026}-${end}`);
+    });
+    expect(read('store/AGE_RATING.md')).toContain(`${Math.min(...days)} to ${Math.max(...days)} days of a festival`);
+  });
+
+  it('are right that no dream seed is sold', () => {
+    const seeds = new Set(rawContent.items.filter((item) => item.kind === 'seed').map((item) => item.id));
+    const sold = rawContent.offers.filter((offer) =>
+      offer.grants.some((grant) => grant.type === 'seed' || (grant.type === 'item' && seeds.has(grant.id))),
+    );
+    expect(sold.map((offer) => offer.id)).toEqual([]);
+    expect(part('store/AGE_RATING.md', /^\| Loot boxes .*$/)).toContain('dream seeds are never sold');
+  });
+});

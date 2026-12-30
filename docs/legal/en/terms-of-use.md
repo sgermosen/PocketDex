@@ -1,13 +1,13 @@
 ---
 document: terms-of-use
-version: 2026-12-24
+version: 2026-12-30
 language: en
 status: DRAFT. A lawyer has not approved it. Do not publish.
 ---
 
 # Terms of use
 
-Version 2026-12-24 · valid from {{EFFECTIVE_DATE}} · [Español](../es/terms-of-use.md) · [Privacy notice](privacy-notice.md)
+Version 2026-12-30 · valid from {{EFFECTIVE_DATE}} · [Español](../es/terms-of-use.md) · [Privacy notice](privacy-notice.md)
 
 ## In short
 
@@ -78,7 +78,7 @@ are wrong? Answer us. Somebody looks at it again and replies within 14 days. You
 
 - You can stop on any day: delete the account in the app or here: {{DELETION_URL}}.
 - If we end the game, we tell you at least 90 days before and stop selling on the same day. You can export your data until the end. You get money back for the days of a Keeper
-  Pass that are left and for Cloud Rides that you bought and did not use.
+  Pass that are left and for Cloud Rides and Lantern Keys that you bought and did not use.
 
 ## 10. If we change these terms
 

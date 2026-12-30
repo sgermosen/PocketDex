@@ -101,9 +101,9 @@ family_outfit_dragon | Pijama de dragón | Con una cola que no perdona ni un vas
 family_outfit_bee | Traje de abejorro | En teoría no puede volar. No se lo digas.
 family_lantern_toast | Farol tostadora | Brilla, brilla y... ¡tin!
 family_pack_cloud | Mochila de nube | Pesa menos que nada.
-keeper_pass_30 | Pase Guardafarol, 30 días | 10 de Luz más, páginas doradas. No se renueva
+keeper_pass_30 | Pase Guardafarol, 30 días | Caben 10 más de Luz. No se renueva.
 cloud_rides_5 | Paquete para días de lluvia | 5 viajes en nube y 2 llaves del farol
-supporter_pack | Apoyo al proyecto | Un gorro, un lazo y un globo, con cariño.
+supporter_pack | Apoyo al proyecto | Gorro, lazo y cristal de estrellas. Gracias.
 ```
 
 ## In-app event

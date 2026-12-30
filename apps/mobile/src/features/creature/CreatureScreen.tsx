@@ -181,10 +181,10 @@ function Friend({ creature, species }: { creature: Creature; species: Species })
   }
   const grownAt = useRef(0);
   function grow(): void {
-    if (Date.now() - grownAt.current < LEVEL_REST_MS) return feel.tap();
+    if (readClock().now - grownAt.current < LEVEL_REST_MS) return feel.tap();
     const result = run({ type: 'creature.level', uid });
     if (!result.ok) return refuse(t(`common.error.${result.error}`), 'medal');
-    grownAt.current = Date.now();
+    grownAt.current = readClock().now;
     feel.success();
     cheer(result.events);
     playFx('burst', { at: mouth() ?? undefined, tints: [species.tint[1], '#fff3cf', species.tint[0]] });

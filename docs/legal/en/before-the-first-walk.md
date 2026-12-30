@@ -1,13 +1,13 @@
 ---
 document: before-the-first-walk
-version: 2026-12-24
+version: 2026-12-30
 language: en
 status: DRAFT. A lawyer has not approved it. Do not publish.
 ---
 
 # Before the first walk
 
-Version 2026-12-24 · [Español](../es/before-the-first-walk.md) · [Community rules](community-rules.md)
+Version 2026-12-30 · [Español](../es/before-the-first-walk.md) · [Community rules](community-rules.md)
 
 One page, three minutes. Read it together.
 
@@ -16,7 +16,7 @@ One page, three minutes. Read it together.
 | | |
 |---|---|
 | **1. Eyes up** | The street comes before the screen. No headphones. Steps count in the pocket. |
-| **2. Hand in hand at the street** | Phone away. Stop, look, listen, look again. No Brumigo is worth a street. |
+| **2. Hand in hand at the street** | Phone away. Stop, look, listen, look again. No Brumigo is worth a run across the street. |
 | **3. Stand still to play** | First find a good place to stand. Then say hello. |
 
 **The map in the game is a picture, not a guide:** we take any safe path, friends turn up everywhere. **One plays, one looks around:** the grown-up is the lookout. Then you

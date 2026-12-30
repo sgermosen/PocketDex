@@ -202,6 +202,9 @@ describe('the names', () => {
     const card = { width: 123, height: 46, letters: 15 };
     expect(inLines('Fideo Plateado', card)).toBe('Fideo Plateado');
     expect(inLines('Helecho Saltarín', card)).toBe('Helecho\nSaltarín');
+    // few letters, but wide ones
+    expect(inLines('Nube Amable', { ...card, width: 106 })).toBe('Nube\nAmable');
+    expect(inLines('Merry Kite', { ...card, width: 106 })).toBe('Merry Kite');
     expect(inLines('Gotita de Brisa', { ...card, width: 90 })).toBe('Gotita\nde Brisa');
     expect(inLines('Constantinopolitana', card)).toBe('Constantinopolitana');
   });

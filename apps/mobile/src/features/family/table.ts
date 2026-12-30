@@ -225,12 +225,17 @@ export function nameCards(names: readonly string[], count: number, width: number
 }
 export const NAME_PADDING = PADDING;
 
-/** A usual letter, not a wide one: whatever would just fit stays in one line. */
-const USUAL = 0.5;
+/** Width of a line as a share of the size of its letters, close enough to know whether it fits. */
+const lengthOf = (line: string): number =>
+  [...line].reduce(
+    (sum, one) =>
+      sum + (/[mwMW]/.test(one) ? 0.86 : /[ fijlrtíI']/.test(one) ? 0.32 : /\p{Lu}/u.test(one) ? 0.66 : 0.56),
+    0,
+  );
 /** A long name breaks where both lines are about as long. A text that wraps by itself keeps a card as wide as it can be, with empty paper. */
 export function inLines(name: string, { width, letters }: NameCards): string {
   const words = name.split(' ');
-  if (words.length < 2 || name.length * USUAL * letters <= width - 2 * PADDING.side) return name;
+  if (words.length < 2 || lengthOf(name) * letters <= width - 2 * PADDING.side) return name;
   const broken = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')]);
   const longest = (lines: string[]): number => Math.max(...lines.map((line) => line.length));
   return broken.reduce((best, one) => (longest(one) < longest(best) ? one : best)).join('\n');

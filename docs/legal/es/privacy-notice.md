@@ -84,8 +84,8 @@ es parte del sistema de Apple.
 2. **Con cuenta**, guardamos los datos del apartado 2 solo después de que digas que sí para ese menor. No tienes que aceptar.
 3. No pedimos nada que el juego no necesite.
 4. **Amistades.** Un menor no tiene amistades fuera de la familia hasta que tú dices que sí a cada una. La persona adulta de la otra familia también tiene que decir que
-   sí. Una amistad ve el nombre inventado, la figura, el nivel, doce mensajes fijos con dibujos y la criatura que se ofrece en un intercambio. Nada más. Nadie puede
-   escribirle un texto a tu hijo o hija, y un menor no puede hacer nada público.
+   sí. Una amistad ve el nombre inventado, la figura, el nivel, doce mensajes fijos con dibujos, la golosina que los acompaña y la criatura que se ofrece en un
+   intercambio. Nada más. Nadie puede escribirle un texto a tu hijo o hija, y un menor no puede hacer nada público.
 5. **Tú puedes ver** cuánto caminó y cuánto tiempo jugó. Se lo decimos también al menor.
 6. **El mapa en vivo con tu posición** existe solo para personas adultas. Los menores caminan con el contador de pasos.
 
