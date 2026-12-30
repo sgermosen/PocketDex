@@ -52,11 +52,11 @@ door to the edge, two or three things that exist only in this globe. A child wan
 **In work** since 03:33 UTC, 30 December (page 2026-12-29-a, lane "little-world").
 **Works in the real engine:** the little world of all eight globes (`globe/miniature.ts` = who stands where, pure; `clay/little-world.ts` = land, hills, paths, pond, house; `globe/Miniature.tsx`), windows and light in front of the door when it is
 dark, smoke and "z" (`globe/SmallLife.tsx`), the shaking (`globe/Shaken.tsx`), the way through the glass (`globe/flight.ts`, `rising.ts`, `use-globe-view.ts`). Unit tests: `stage/miniature*.test.ts` (18).
-**Looked at on machines of GitHub, 06:39 to 06:52 UTC:** all eight globes in the evening, turned by a quarter and by a half, and by day (phone, normal), the same on small and tablet (low), the globe screen with all its panels in both languages, the
-story page, shaking with and without the pack of the globe, a film of the way in and back out with held time, and the calm way. No two worlds, no flash, no gap. Repaired after that and not seen in the engine yet: windows that shone through
-roofs, faint boxes in the glass by day, a thin whirl, a tiny globe on the smallest phone.
-**Missing:** pictures of these four repairs, a run of `stage`, `cosmetics` and `story`, the numbers "after".
-**The very next step:** play `e2e/zz-little-world-look.spec.ts` again (scratch, is deleted at the end), one globe per test and never more than about 12 minutes in one run, because a run that is cut off after 35 brings no picture back.
+**Looked at on machines of GitHub:** all eight globes in the evening, turned by a quarter and by a half, and by day (phone, small, tablet), the globe screen with all its panels in both languages, the story page, shaking with and without the pack of the
+globe, a film of the way in and back out with held time, the calm way (06:39 to 07:32 UTC). No two worlds, no flash, no gap. Then every glass of the wardrobe, the story and the first evening with it: 13 tests, all green (08:03). In the real Android app
+the globe is as beautiful as in the browser (07:48), but it stood too low there, its foot behind Wick.
+**On its way (08:05 UTC):** the repair of that (`useHeight` in `stage/OnStage.tsx`: the height of the panels is asked for, because Android does not always tell it) in the real Android app, and the tests of everything that shares this frame.
+**The very next step:** look at `.shots/phone/screen-globe.png` of the look `phone-my9uecux`: the top of the glass belongs to about 256 of 1200 pixels, it was at 390.
 
 What the globe from outside costs, before and after (browser without a graphics card, 390 x 844, measured twice, 07:55 UTC). The time is that of the processor for painting one picture, so it does not matter what else the machine does; pictures per second
 said something else on every machine of GitHub (before 4.42 on `low` and 2.96 on `normal`, after 3.18 and 1.41 on a slower one):

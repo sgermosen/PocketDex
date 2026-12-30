@@ -49,6 +49,8 @@ for (const [name, scene] of Object.entries(SCENES))
   test(name, async ({ game }) => {
     await game.open({ age: 'kid', stage: true });
     await show(game, scene);
+    // the camera comes in through the glass
+    if (scene.kind === 'globe') await game.everythingOnStage({ seconds: 60 });
     await game.picture(name, { languages: ['en'] });
   });
 
@@ -79,7 +81,7 @@ test('globe-walk and globe-overview', async ({ game }) => {
   await stroll(game);
   await game.picture('globe-walk', { languages: ['en'] });
   await game.do((g) => g.scene({ kind: 'globe', view: 'overview' }));
-  await game.page.waitForTimeout(2_500);
+  await game.everythingOnStage({ seconds: 60 });
   await game.picture('globe-overview', { languages: ['en'] });
 });
 
@@ -116,8 +118,7 @@ test('globe-water: the water of a town, and nobody at its edge', async ({ game }
     await g.walk(5, 0);
     g.scene({ kind: 'globe', view: 'follow' });
   });
-  expect(await game.do((g, ms) => g.stage(ms), 40_000 * PATIENCE)).toBe(true);
-  await game.page.waitForTimeout(2_500);
+  await game.everythingOnStage({ seconds: 60 });
   await game.picture('globe-water', { languages: ['en'] });
 });
 
@@ -287,7 +288,8 @@ test.describe('garden', () => {
       game.do(
         async (g, [focus, ms]) => {
           g.scene({ kind: 'garden', focus }, { top: 20, bottom: 40 });
-          await g.stage(ms, 0.3);
+          // the last finger wide of its way takes the calm camera three seconds
+          await g.stage(ms, 3);
         },
         [focus, 40_000 * PATIENCE] as const,
       );
@@ -363,14 +365,24 @@ test.describe('garden', () => {
         },
         [time, 60_000 * PATIENCE] as const,
       );
+    const rests = async () => (await game.state()).stageRests;
 
+    // whoever belongs to the team is there every day, all others take turns
+    await game.do((g) => g.run({ type: 'creature.team', uids: [] }));
+    await at('2026-05-25T20:30');
     const here = await guests();
     expect(here.length).toBeLessThan(FAMILY.length);
-    await at('2026-05-25T20:30');
     const grown = await lawn();
-    // everybody has a turn, another one each day: but nobody is sent away in front of a child
-    for (const day of [26, 27, 28]) await at(`2026-05-${day}T20:30`);
+    // but nobody is sent away in front of a child
+    await at('2026-05-26T20:30');
     expect(await guests()).toEqual(here);
+    // whoever looks into the album and comes back is there for another visit
+    await game.do((g) => g.nav.reset('album'));
+    await expect.poll(rests, { timeout: 20_000 * PATIENCE }).toBe(true);
+    await game.do((g) => g.nav.reset('globe'));
+    await expect.poll(rests, { timeout: 20_000 * PATIENCE }).toBe(false);
+    await game.everythingOnStage({ longer: 3 });
+    const invited = await guests();
 
     await game.do(async (g, ms) => {
       g.scene({ kind: 'showcase', subject: { creature: { key: 'one', speciesId: 'snoozle' } } });
@@ -378,6 +390,7 @@ test.describe('garden', () => {
       g.scene({ kind: 'garden' }, { top: 20, bottom: 40 });
       await g.stage(ms, 1);
     }, 60_000 * PATIENCE);
+    expect(await guests()).toEqual(invited);
     // sand in the light of a blue moon looks like mud: the lawn wears blue as if it had been night from the beginning
     for (const [i, colour] of (await lawn()).entries()) expect(Math.abs(colour - grown[i]!)).toBeLessThan(10);
   });
@@ -442,6 +455,8 @@ test.describe('the globe from outside', () => {
       return thing!;
     };
     const touch = async (on: StageTap['on']): Promise<void> => {
+      // look() has just changed the size of the window, and on a slow machine nothing was drawn since then
+      await game.do((g, ms) => g.stage(ms, 0.2), 20_000 * PATIENCE);
       const { x, y } = await where(on);
       await game.page.mouse.click(x, y);
       await expect.poll(async () => (await game.do((g) => g.touched())).at(-1)?.on, { timeout: 20_000 }).toBe(on);
