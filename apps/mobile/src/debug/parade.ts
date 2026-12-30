@@ -4,7 +4,7 @@
  * npm run look -- phone -g "garden|encounter" (tools/parade.mjs reads the log and takes the pictures)
  */
 import { targetOf } from '@game/core';
-import { AppState, Linking, Platform } from 'react-native';
+import { AppState, Dimensions, Linking, Platform } from 'react-native';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 import type { ScreenId, Screens } from '../contracts/nav.ts';
 import type { KeeperLook, StageCreature, StageScene } from '../contracts/stage.ts';
@@ -351,6 +351,11 @@ export async function parade(g: GameControls, wanted: string): Promise<void> {
   });
   await g.setTime('2026-05-30T15:00');
   say(`begins ${chosen.map(([name]) => name).join(' ')}`);
+  // what the app hears when the phone unfolds (tools/parade.mjs)
+  Dimensions.addEventListener('change', (now: { window: { width: number; height: number; fontScale: number } }) => {
+    const { width, height, fontScale } = now.window;
+    say(`window ${Math.round(width)} x ${Math.round(height)} points, letters ${fontScale.toFixed(1)}`);
+  });
   for (const [name, step] of chosen) {
     const start = Date.now();
     try {

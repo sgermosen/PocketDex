@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: M
 area: app
-status: taken
-since: 2026-12-30 13:56
-by: 2026-12-30-a
+status: done
 needs: [T-104]
 files: [apps/mobile/src/ui/text/live.ts (new), apps/mobile/src/ui/text/Live.tsx (new), apps/mobile/src/ui/text/Words.tsx, apps/mobile/src/ui/index.ts, apps/mobile/src/ui/game/Speaker.tsx, apps/mobile/src/ui/game/StoryPlayer.tsx, apps/mobile/src/ui/controls/Stepper.tsx, apps/mobile/src/ui/controls/TextField.tsx, apps/mobile/src/ui/surfaces/Note.tsx, apps/mobile/src/ui/surfaces/Quiet.tsx, apps/mobile/src/ui/surfaces/Sheet.tsx, apps/mobile/src/ui/game/ThumbPad.tsx, apps/mobile/src/features/friends/Parcel.tsx, apps/mobile/src/features/photo/Window.tsx, apps/mobile/test/ui/gestures.test.ts, apps/mobile/src/services/grown-up/GrownUpQuestion.tsx, apps/mobile/src/features/match/use-ease.ts, apps/mobile/test/ui/live.test.ts (new), docs/guides/ADD_A_SCREEN.md, apps/mobile/README.md, apps/mobile/src/ui/reader.ts (new), apps/mobile/src/games/parts/reader.ts, apps/mobile/src/ui/surfaces/room.ts, apps/mobile/src/nav/Layer.tsx, apps/mobile/src/App.tsx, apps/mobile/src/features/safety/Rule.tsx, apps/mobile/src/features/welcome/JoinsUs.tsx, apps/mobile/src/features/settings/MeCard.tsx, apps/mobile/src/features/settings/voice.ts, apps/mobile/src/features/parents/Bars.tsx, apps/mobile/src/features/outing/Handshake.tsx, apps/mobile/src/features/globe/Panel.tsx, apps/mobile/src/features/globe/Trouble.tsx, apps/mobile/src/features/match/coop/CodePictures.tsx, apps/mobile/src/features/match/Chairs.tsx, apps/mobile/src/features/creature/CreatureScreen.tsx, apps/mobile/src/features/garden/Everybody.tsx, apps/mobile/src/stage/ar/useRealRoom.ts, apps/mobile/test/support/threads.ts, e2e/story.spec.ts, apps/mobile/src/ui/listens.ts (new), apps/mobile/src/debug/ears.ts (new), apps/mobile/src/debug/controls.ts, e2e/ears.spec.ts (new), apps/mobile/src/ui/surfaces/ScreenHeader.tsx, apps/mobile/src/ui/surfaces/Dialog.tsx, apps/mobile/src/features/match/EndCard.tsx, apps/mobile/src/features/saga/AsleepNote.tsx, apps/mobile/src/features/welcome/Door.tsx, apps/mobile/src/features/welcome/FirstPage.tsx, apps/mobile/src/features/welcome/TheKeeper.tsx, apps/mobile/src/features/globe/NotHere.tsx, apps/mobile/src/features/place-globe/MapPage.tsx]
 verify: npx vitest run --project mobile ui && npm run e2e -- ears && npm run e2e -- everybody -g "ears only"
@@ -92,3 +90,5 @@ Still only for a real phone (H8): what TalkBack and VoiceOver make of it.
 
 **Seen from outside** (2026-12-30-a, T-271, 15:50 UTC), for whoever has `ui/text/Words.tsx` open: `minWidth: 0` for every text in the browser, `FLAT = Platform.select({ android: {…}, web: { minWidth: 0 }, default: {} })`. Beside a picture a browser never makes a text narrower than its longest word and pushes the picture aside; a phone makes the
 letters smaller. `Button.tsx`, `Toasts.tsx` and `Tag.tsx` say it for themselves. On a phone nothing changes.
+Tests (15:35 UTC): `e2e/ears.spec.ts` 3 of 3, *ears only*, all 613 tests of `ui`, and 45 more in account, dialog, match, place-globe, rest, settings, story and welcome.
+Left with its owner as *Seen from outside*: one sentence on the card of a new friend (`FriendCard.tsx`, T-033).

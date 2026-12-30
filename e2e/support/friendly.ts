@@ -220,3 +220,38 @@ export const unreachable = (layer: Locator): Promise<string[]> =>
     for (const [one, top] of places) one.scrollTop = top;
     return found;
   });
+
+/** About so many letters of a line can be read without losing the place, and wider than so many points a button is a beam. */
+const LINE = { letters: 75, button: 600 };
+/** On a tablet: a line of text that is too long to be read, and a button that is as wide as the table. */
+export const stretched = (layer: Locator): Promise<string[]> =>
+  layer.evaluate((root, most) => {
+    const found = new Set<string>();
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const line = document.createRange();
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node.textContent ?? '';
+      if (text.length <= most.letters || !node.parentElement?.checkVisibility({ visibilityProperty: true })) continue;
+      let [begins, top] = [0, Number.NaN];
+      for (let i = 0; i <= text.length; i++) {
+        line.setStart(node, Math.min(i, text.length - 1));
+        line.setEnd(node, Math.min(i + 1, text.length));
+        const now = i === text.length ? Number.POSITIVE_INFINITY : line.getBoundingClientRect().top;
+        if (now === top) continue;
+        if (Math.abs(now - top) > 4 && text.slice(begins, i).trim().length > most.letters)
+          found.add(
+            `a line of ${text.slice(begins, i).trim().length} letters: "${text.slice(begins, begins + 40)}..."`,
+          );
+        if (!(Math.abs(now - top) <= 4)) [begins, top] = [i, now];
+      }
+    }
+    for (const one of root.querySelectorAll<HTMLElement>('[role=button],[role=switch],[role=slider],input')) {
+      const { width, height } = one.getBoundingClientRect();
+      // a picture that can be touched as a whole is no button: it is as high as wide
+      if (width > most.button && height < 160 && one.checkVisibility({ visibilityProperty: true }))
+        found.add(
+          `"${(one.getAttribute('aria-label') ?? one.textContent ?? '').slice(0, 40)}" is ${Math.round(width)} points wide`,
+        );
+    }
+    return [...found];
+  }, LINE);

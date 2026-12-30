@@ -2,14 +2,19 @@ import { rawContent } from '@game/content';
 import type { PropSpec, Vec2 } from '@game/core';
 import { distance } from '@game/core';
 import { describe, expect, it } from 'vitest';
+import { centreOf, contains } from '../src/geometry/rings.ts';
 import type { PropPlacement } from '../src/index.ts';
 import { buildGlobeMap, buildMapModels, emptyGlobeMap, heightAt, placesNear, propPlacements } from '../src/index.ts';
 import { groundOf, ROAD_HALF_M } from '../src/map/ground.ts';
 import { colour, difference, lightness } from '../src/models/colour.ts';
 import { highest, treesIn } from '../src/models/garden.ts';
+import { Grid } from '../src/models/grid.ts';
+import { drawHouse } from '../src/models/house.ts';
+import { Mesh } from '../src/models/mesh.ts';
 import { paletteOf } from '../src/models/palette.ts';
 import type { ChunkCell } from '../src/models/plan.ts';
 import { cellsOf } from '../src/models/plan.ts';
+import { siteOf } from '../src/models/town.ts';
 import { crossOver, triangulate } from '../src/models/triangulate.ts';
 import { patient } from './clock.ts';
 import { makeTown, packsOf } from './town.ts';
@@ -89,6 +94,23 @@ describe('triangles', () => {
   });
 });
 
+/** The highest triangle above or below a place. */
+function heightAbove(mesh: Mesh, { x, y }: Vec2): number {
+  const { positions: p, indices } = mesh.part(0)!;
+  let top = Number.NEGATIVE_INFINITY;
+  for (let k = 0; k < indices.length; k += 3) {
+    const [a, b, c] = [indices[k]! * 3, indices[k + 1]! * 3, indices[k + 2]! * 3];
+    const [ax, az, bx, bz, cx, cz] = [p[a]!, p[a + 2]!, p[b]!, p[b + 2]!, p[c]!, p[c + 2]!];
+    const whole = (bx - ax) * (cz - az) - (bz - az) * (cx - ax);
+    if (Math.abs(whole) < 1e-9) continue;
+    const u = ((x - ax) * (cz - az) - (-y - az) * (cx - ax)) / whole;
+    const v = ((bx - ax) * (-y - az) - (bz - az) * (x - ax)) / whole;
+    if (u < -1e-3 || v < -1e-3 || u + v > 1.001) continue;
+    top = Math.max(top, p[a + 1]! + u * (p[b + 1]! - p[a + 1]!) + v * (p[c + 1]! - p[a + 1]!));
+  }
+  return top;
+}
+
 function treesOf(land: typeof ground, cell: ChunkCell): Vec2[] {
   const steps = treesIn(land, { ...cell, detail: 0, limit: 0 });
   for (;;) {
@@ -96,6 +118,30 @@ function treesOf(land: typeof ground, cell: ChunkCell): Vec2[] {
     if (step.done) return step.value;
   }
 }
+
+describe('ways', () => {
+  it('have no slivers of bare ground where they meet, and keep a real lawn between them', () => {
+    const grid = new Grid(0, 0, 64, 2);
+    const hole = (x0: number, x1: number, y0: number, y1: number) => (x: number, y: number) =>
+      x > x0 && x < x1 && y > y0 && y < y1 ? -1 : 1;
+    const bare = (f: Float32Array): number => f.filter((v) => v <= 0).length;
+    const sliver = grid.fill(hole(20, 25, 20, 29));
+    expect(bare(sliver)).toBeGreaterThan(5);
+    expect(bare(grid.closeHoles(sliver, 8))).toBe(0);
+    const lawn = grid.fill(hole(20, 50, 20, 26));
+    expect(bare(grid.closeHoles(lawn, 8))).toBe(bare(grid.fill(hole(20, 50, 20, 26))));
+    // what goes on behind the end of the grid may be large, only the next chunk would know
+    const corner = grid.fill((x, y) => (x < -10 && y < -10 ? -1 : 1));
+    expect(bare(corner)).toBeGreaterThan(0);
+    expect(bare(grid.closeHoles(corner, 8))).toBe(bare(corner));
+  });
+
+  it('close the same holes on both sides of a border between two chunks', () => {
+    const field = (x: number, y: number): number => (Math.hypot(x - 64, y - 30) < 3.5 ? -1 : 1);
+    const [west, east] = [new Grid(0, 0, 64, 2), new Grid(64, 0, 64, 2)];
+    for (const grid of [west, east]) expect(grid.closeHoles(grid.fill(field), 8).every((v) => v > 0)).toBe(true);
+  });
+});
 
 describe('trees', () => {
   it('beside a way are so low that nobody who waits there is hidden', () => {
@@ -147,10 +193,51 @@ describe('decoration', () => {
       expect(ground.inHouse(p.pos.x, p.pos.y, 0)).toBe(true);
       expect(p.y).toBeGreaterThan(3);
     }
-    
     for (const p of all)
       if (p.id !== 'nest' && p.id !== 'gate' && p.id !== 'boat') expect(p.y).toBeCloseTo(heightAt(town, p.pos), 6);
     for (const id of ['lantern', 'bench', 'mushroom', 'boat', 'gate']) expect(of(id).length).toBeGreaterThan(3);
+  });
+
+  it('stays outside of the line of the globe with every part of it', () => {
+    // the deepest one of the 64 things reaches 0.57 of its height from its middle to the front
+    for (const radiusM of [150, 300, 800]) {
+      const map = emptyGlobeMap({ ...GLOBE, radiusM });
+      for (const { id, props } of rawContent.realms) {
+        const kinds = new Set(props.filter((p) => p.on === 'edge').map((p) => p.id));
+        // one of them also stands beside the first ways, as a sight
+        const outside = propPlacements(map, props).filter((p) => kinds.has(p.id) && p.y === 2.1);
+        expect(outside.length, id).toBeGreaterThan(2);
+        for (const p of outside)
+          expect(distance(p.pos, { x: 0, y: 0 }) - p.size * 0.57, `${p.id} at ${radiusM} m`).toBeGreaterThan(radiusM);
+      }
+    }
+  });
+
+  it('a street of every globe tells something: two different things stand together', () => {
+    for (const { id, props } of rawContent.realms) {
+      const kinds = new Set(props.filter((p) => p.on === 'pavement').map((p) => p.id));
+      const there = propPlacements(town, props).filter((p) => kinds.has(p.id));
+      const besides = there.map((p) => there.filter((q) => q !== p && distance(p.pos, q.pos) < 6));
+      const pairs = besides.filter((others) => others.length > 0).length;
+      const mixed = there.filter((p, i) => besides[i]!.some((q) => q.id !== p.id)).length;
+      expect(pairs / there.length, id).toBeGreaterThan(0.6);
+      expect(mixed / pairs, id).toBeGreaterThan(0.95);
+    }
+  });
+
+  it('stands on a roof, neither in the air nor inside of the house', () => {
+    const nests = of('nest');
+    expect(nests.length).toBeGreaterThan(20);
+    for (const nest of nests) {
+      const i = town.buildings.findIndex(({ p }) => contains(p, nest.pos.x, nest.pos.y));
+      const { p, h } = town.buildings[i]!;
+      const mesh = new Mesh();
+      drawHouse({ mesh, glow: mesh }, siteOf(ground, p, h, centreOf(p)), paletteOf(rawContent.realms[0]!.theme), 1);
+      // it reaches a little into the roof, as a chimney does
+      const above = nest.y - heightAbove(mesh, nest.pos);
+      expect(above, `house ${i}`).toBeLessThan(-0.1);
+      expect(above, `house ${i}`).toBeGreaterThan(-0.6);
+    }
   });
 
   it('never stands in the way: free space around every place, every tree and every group', () => {
