@@ -9,7 +9,6 @@ export const familyStore = {
   off: {
     title: 'The whole game is free',
     text: 'Nothing here makes anybody stronger. There is no subscription.',
-    button: 'Switch purchases on',
   },
   /** Somebody who cannot buy anything on this phone. No price anywhere. */
   door: {

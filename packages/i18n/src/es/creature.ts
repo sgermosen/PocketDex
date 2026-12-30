@@ -38,12 +38,14 @@ export const creature = {
   level: {
     up: 'Al nivel {level}',
     keeper: 'Seguirá creciendo cuando tu Guardafarol llegue al nivel {level}.',
-    thread: 'Faltan {thread} de hilo. Cada Brumigo al que ayudas trae un poco.',
+    thread: 'Faltan {thread} de hilo.',
     buttons: {
-      one: 'Falta {count} botón. Cada Brumigo al que ayudas trae algunos.',
-      other: 'Faltan {count} botones. Cada Brumigo al que ayudas trae algunos.',
+      one: 'Falta {count} botón.',
+      other: 'Faltan {count} botones.',
     },
-    both: 'Faltan {thread} de hilo y {buttons} botones. Cada Brumigo al que ayudas trae un poco.',
+    both: 'Faltan {thread} de hilo y {buttons} botones.',
+    /** Follows one of the three lines above, where there is room. */
+    how: 'Cada Brumigo al que ayudas trae un poco.',
     most: 'Ya no puede brillar más.',
   },
 

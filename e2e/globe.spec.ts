@@ -205,7 +205,7 @@ const inTheMiddle = (game: Game, metres: number): Promise<string[]> =>
 test('a grown-up says that a place is not safe: nobody waits there any more, at once and only on this phone', async ({
   game,
 }) => {
-  await game.open({ age: 'kid' });
+  await game.open({ age: 'adult' });
   await game.do(async (g) => {
     g.run({ type: 'flag', key: 'tip:map', value: 1 });
     await g.place();
@@ -224,7 +224,7 @@ test('a grown-up says that a place is not safe: nobody waits there any more, at 
   await expect(game.control(/Forget my quiet places/)).toBeHidden();
   await game.picture('ways-live', { also: ['small'] });
 
-  // a child who touches it does not get further
+  // a child who holds this phone does not get further
   await game.do((g) => g.grownUp('no'));
   await game.tap(/Is a place here not safe/);
   await expect(game.text('Who waits there?')).toBeHidden();

@@ -38,11 +38,22 @@ export const match = {
   say: {
     soft: 'Un ánimo suavecito. También cuenta.',
     happy: '{name} ya está feliz.',
+    warms: '{name} empieza a sonreír.',
     comes: 'Y aquí viene {name}.',
+    guardian: '{name} cuida de este globo.',
     pause: '{name} necesita un descanso.',
     swap: '¡Te toca, {name}!',
     snack: '¡Mmm! Qué rico, {name}.',
-    hug: { nice: '¡Un abrazo!', great: '¡Qué abrazo!', perfect: '¡El mejor abrazo!' },
+    grade: {
+      nice: { a: '¡Qué bonito!', b: '¡Suena muy bien!', c: '¡Qué amable!' },
+      great: { a: '¡Precioso!', b: '¡Vaya ánimos!', c: '¡Qué calidez!' },
+      perfect: { a: '¡Cómo brilla!', b: '¡Todos se suman!', c: '¡Como una canción!' },
+    },
+    hug: {
+      nice: { a: '¡Un abrazo!', b: '¡Ya está!', c: '¡Un abracito!' },
+      great: { a: '¡Qué abrazo!', b: '¡Bien fuerte!', c: '¡Un gran abrazo!' },
+      perfect: { a: '¡El mejor abrazo!', b: '¡Ya es solo una brisa!', c: '¡Suave como una almohada!' },
+    },
   },
   leave: { ask: '¿Dejamos de animar?', text: 'No se pierde nada.', yes: 'Dejarlo', no: 'Seguir animando' },
   end: {

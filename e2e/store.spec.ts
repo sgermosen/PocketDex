@@ -284,7 +284,7 @@ test('whoever changes their mind hears nothing, and two purchases ask twice', as
   // no to the question
   await touch(mum, 'buy-family-outfit-bee');
   await expect(question).toBeVisible();
-  await expect(question).toContainText(/Bee.*€2\.99/);
+  await expect(question).toContainText(/Bumblebee Suit for .*: €2\.99/);
   await mum.picture('question', { also: ['small'] });
   await mum.tap('Cancel');
   await expect(question).toHaveCount(0);
@@ -341,6 +341,21 @@ test('somebody else agrees later, and it comes by itself', async ({ game: mum })
   await expect(at(mum, 'store-order')).toContainText('It is there');
   await expect(at(mum, 'offer-family-outfit-bee')).toContainText('has this already.');
   expect((await mum.state()).player.wardrobe.owned).toContain('outfit-bee');
+
+  // paid, and the store has not told our server yet
+  const receipts = '**/v1/shop/orders/*/confirm';
+  await mum.page.route(receipts, (route) =>
+    route.fulfill({ status: 503, json: { error: 'receiptPending', message: '' } }),
+  );
+  await mum.do((g) => g.pay('approve'));
+  await touch(mum, 'buy-family-lantern-toast');
+  await isSeen(mum, 'We are still waiting for the receipt.');
+  await mum.picture('checking', { also: ['small'] });
+  await touch(mum, 'dialog-yes');
+  await mum.page.unroute(receipts);
+  await touch(mum, 'store-missing');
+  await expect.poll(async () => (await mum.state()).player.wardrobe.owned).toContain('lantern-toast');
+  await expect(at(mum, 'offer-family-lantern-toast')).toContainText('has this already.');
 });
 
 test('a payment that nobody confirms, one that the store cannot do, and money that came back', async ({
@@ -394,12 +409,6 @@ test('a payment that nobody confirms, one that the store cannot do, and money th
 test('no connection, and a store that does not answer', async ({ game: mum }) => {
   await mum.open();
   await signUp(mum);
-  await mum.do((g) => g.offline(true));
-  await openStore(mum);
-  await isSeen(mum, 'The postman is asleep.');
-  await mum.picture('offline', { also: ['small'] });
-  await mum.do((g) => g.offline(false));
-  await isSeen(mum, 'The whole game is free');
   await mum.do((g) => {
     const { store } = g.services;
     const { prices } = store;
@@ -410,6 +419,12 @@ test('no connection, and a store that does not answer', async ({ game: mum }) =>
       store.prices = prices;
     };
   });
+  await mum.do((g) => g.offline(true));
+  await openStore(mum);
+  await isSeen(mum, 'The postman is asleep.');
+  await mum.picture('offline', { also: ['small'] });
+  await mum.do((g) => g.offline(false));
+  await isSeen(mum, 'The whole game is free');
   // the limit can be chosen all the same, in dollars
   await expect(mum.page.getByText(/Here that is about/)).toHaveCount(0);
   await touch(mum, 'store-on');

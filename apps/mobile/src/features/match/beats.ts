@@ -34,12 +34,20 @@ export interface View {
 /** Only ids: whoever shows them has the words. */
 export type Say =
   | { say: 'effect'; effect: 'soft' | 'prickly' }
-  | { say: 'grade'; grade: Grade }
+  /** take = which of the lines for it. Thirty-one Cheer-Offs with the same three words would be a machine. */
+  | { say: 'grade'; grade: Grade; take: Take }
   | { say: 'trick'; species: SpeciesId }
-  | { say: 'happy' | 'comes'; species: SpeciesId }
-  | { say: 'hug'; grade: Exclude<Grade, 'miss'> }
+  | { say: 'happy' | 'comes' | 'warms'; species: SpeciesId }
+  | { say: 'hug'; grade: Exclude<Grade, 'miss'>; take: Take }
   /** key = the uid of a friend: it may have a name of its own. */
   | { say: 'break' | 'swap' | 'snack'; key: string; species: SpeciesId };
+
+/** Only for those who listen to the screen: what the others see. */
+export type Ear =
+  /** key = the uid of a friend, null = the guest. */
+  | { ear: 'courage'; key: string | null; species: SpeciesId; share: number }
+  | { ear: 'wind'; move: Wind; element: ElementId; to: ElementId };
+export type Take = 0 | 1 | 2;
 
 export type Touch = 'tick' | 'soft' | 'light' | 'medium' | 'success';
 export interface Beat {
@@ -49,6 +57,7 @@ export interface Beat {
   sound?: SoundId;
   touch?: Touch;
   words?: Say;
+  ear?: Ear;
 }
 
 /** The engine calls its guests "0", "1"... On the stage nobody else may have that key. */
@@ -89,13 +98,20 @@ export const TRAVEL_MS = 930;
 
 type Tricks = (species: SpeciesId) => TrickId | undefined;
 
-/** `before` and `after` are what the rules knew around these events. Only what this side of the table sees is told. */
+/** From here on a guest cannot hide any more that it likes it. */
+const WARM = 0.5;
+
+/**
+ * `before` and `after` are what the rules knew around these events. Only what this side of the table sees is told. `known`: this friend
+ * has cheered for this guest before, so everybody has heard already what it does to it, and the cheer itself gets the praise.
+ */
 export function beatsOf(
   before: Match,
   events: readonly MatchEvent[],
   after: Match,
   laneIndex: number,
   trickOf: Tricks,
+  known = false,
 ): Beat[] {
   const end = viewOf(after, laneIndex);
   const team = after.lanes[laneIndex]!.team;
@@ -111,6 +127,12 @@ export function beatsOf(
   });
   const rests = (key: string): Pick<View, 'resting'> => ({ resting: [...view.resting, key] });
   const friend = () => team[view.active]!;
+  const take = (before.log % 3) as Take;
+  /** Whoever waits and is awake hops along. */
+  const crowd = (): StageCue[] =>
+    team.flatMap(({ key }, i) =>
+      i === view.active || view.resting.includes(key) ? [] : [{ cue: 'clip' as const, key, clip: 'happy' as const }],
+    );
 
   const ourCheer = (hit: Hit): void => {
     const key = guestKey(hit.target);
@@ -124,7 +146,7 @@ export function beatsOf(
         700,
         { sparkle: 0 },
         {
-          ...(trick ? { cue: { cue: 'trick', key: own, trick } } : {}),
+          cue: [...(trick ? [{ cue: 'trick' as const, key: own, trick }] : []), ...crowd()],
           sound: 'cheer-special',
           touch: 'medium',
           words: { say: 'trick', species: speciesId },
@@ -135,14 +157,27 @@ export function beatsOf(
       TRAVEL_MS,
       { sparkle: friend().sparkle },
       {
-        cue: { cue: 'cheer', side: 'own', element: hit.element, power },
+        cue: [
+          { cue: 'cheer', side: 'own', element: hit.element, power },
+          ...(hit.grade === 'perfect' && !special ? crowd() : []),
+        ],
         sound: CHEER_SOUND[hit.grade],
         touch: hit.grade === 'perfect' ? 'success' : 'light',
       },
     );
+    const [was, is] = [view.courage[key] ?? 0, end.courage[key] ?? 0];
+    const warms = was > WARM && is <= WARM && is > 0;
+    const species = after.foes[Number(hit.target)]!.speciesId;
     beat(500, now(key), {
       ...(hit.effect === 'soft' ? { sound: 'soft-spot' } : hit.effect === 'prickly' ? { sound: 'grumble' } : {}),
-      words: hit.effect === 'plain' ? { say: 'grade', grade: hit.grade } : { say: 'effect', effect: hit.effect },
+      ...(warms ? { cue: { cue: 'clip', key, clip: 'happy' } } : {}),
+      words:
+        hit.effect !== 'plain' && !known
+          ? { say: 'effect', effect: hit.effect }
+          : warms
+            ? { say: 'warms', species }
+            : { say: 'grade', grade: hit.grade, take },
+      ear: { ear: 'courage', key: null, species, share: is },
     });
   };
 
@@ -157,10 +192,13 @@ export function beatsOf(
         cue: { cue: 'cheer', side: 'foe', element: hit.element, power: WIND_POWER[move] },
         ...(hit.grade === 'miss'
           ? { touch: 'soft' }
-          : { sound: 'hug-the-wind', touch: 'light', words: { say: 'hug', grade: hit.grade } }),
+          : { sound: 'hug-the-wind', touch: 'light', words: { say: 'hug', grade: hit.grade, take } }),
       },
     );
-    beat(500, now(hit.target));
+    const { key, speciesId } = friend();
+    beat(500, now(hit.target), {
+      ear: { ear: 'courage', key, species: speciesId, share: end.courage[key] ?? 0 },
+    });
   };
 
   for (const event of events) {
@@ -180,6 +218,7 @@ export function beatsOf(
           {
             sound: 'gust-incoming',
             touch: move === 'whirl' ? 'medium' : 'soft',
+            ear: { ear: 'wind', move, element, to: friend().element },
           },
         );
         break;

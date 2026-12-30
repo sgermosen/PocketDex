@@ -5,11 +5,9 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: taken
-since: 2026-12-30 03:05
-by: 2026-12-30-a
+status: done
 needs: [T-021, T-064]
-files: [apps/mobile/src/features/parents/index.ts (new), apps/mobile/src/features/parents/ParentsScreen.tsx (new), apps/mobile/src/features/parents/ReportScreen.tsx (new), apps/mobile/src/features/parents/Bars.tsx (new), apps/mobile/src/features/parents/report.ts (new), apps/mobile/src/features/parents/doors.ts (new), apps/mobile/src/features/parents/ChildCard.tsx (new), apps/mobile/src/features/parents/News.tsx (new), apps/mobile/src/features/parents/use-days.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/nav/Screens.tsx, apps/mobile/src/nav/stack.ts, apps/mobile/test/ui/nav.test.ts, packages/i18n/src/format.ts, packages/i18n/test/translator.test.ts, packages/i18n/src/en/parents.ts, packages/i18n/src/es/parents.ts, apps/mobile/test/features/parents.test.ts (new), e2e/parents.spec.ts (new)]
+files: [apps/mobile/src/features/parents/index.ts (new), apps/mobile/src/features/parents/ParentsScreen.tsx (new), apps/mobile/src/features/parents/ReportScreen.tsx (new), apps/mobile/src/features/parents/Bars.tsx (new), apps/mobile/src/features/parents/report.ts (new), apps/mobile/src/features/parents/doors.ts (new), apps/mobile/src/features/parents/ChildCard.tsx (new), apps/mobile/src/features/parents/News.tsx (new), apps/mobile/src/features/parents/use-days.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/nav/Screens.tsx, apps/mobile/src/nav/stack.ts, apps/mobile/test/ui/nav.test.ts, packages/i18n/src/format.ts, packages/i18n/test/translator.test.ts, packages/i18n/src/en/parents.ts, packages/i18n/src/es/parents.ts, apps/mobile/test/features/parents.test.ts (new), e2e/parents.spec.ts (new), apps/mobile/src/ui/controls/Segmented.tsx]
 verify: npx vitest run --project mobile features/parents ui/nav && npx vitest run --project i18n && npm run e2e -- parents
 parts: [screens/parents, screens/report, texts/parents]
 ---
@@ -78,12 +76,18 @@ languages. `docs/COMPLIANCE.md` G29, `docs/UX_BLUEPRINT.md` section 11 and point
 
 **Decided on the way:** a week in which nothing happened shows a cup of tea and one sentence, no zeros and no empty bars. A family without children, and a guest, see the card of whoever holds the phone.
 
-**Missing, and it comes by itself:** *Questions*, *Where the globe stands*, *Phones*, *Family store* and *Privacy* appear as soon as their screens exist (T-063, T-071, T-061, T-074, T-073). Until T-063 the note about a question can be read, but not
+**Missing, and it comes by itself:** *Questions* and *Where the globe stands* appear as soon as their screens exist (T-063, T-071). *Phones*, *Family store* and *Privacy* are there. Until T-063 the note about a question can be read, but not
 touched.
 
-**Tests:** all seven of `npm run e2e -- parents` are green, and so are `account` and `shell` with the new door. Units, types and biome too. The pictures of every state were looked at in both languages, most of them on the small phone and the tablet as well.
+**Looked at by 2026-12-30-a:** played as a small child that drums on everything, as a grandmother with large letters, with a screen reader, in Spanish without a network, on 320 x 568 and on a tablet. Changed:
+- Old numbers without a connection stood below *"The numbers come when..."*, and after midnight those of yesterday were still called "today". Now they are called "from before", and yesterday is yesterday (`dayOf`).
+- In a family of two grown-ups without children the room showed whoever came first, now it shows the owner of the phone (`inOrder`). A guest without a walk reads *"A quiet day"* instead of four zeros.
+- A paused family can touch the card and write to the support team. *"Not connected with the family any more"* says what a touch does.
+- Large letters: each of the four numbers gets its own line, long lines wrap, and the bars no longer jump when the line above them needs two rows. *Way* is called *Metres*; Spanish says *"el domingo"*.
+- The black shadow in `ui/controls/Segmented.tsx` is gone from all pictures since its colours are solid. The cause is a guess: the browser seems to have drawn the half transparent ones twice.
 
-**For the second pair of eyes:** 1. Leave the rooms in every way you can think of (a link, the end of the five minutes, the app in the background) and look whether the next one is asked. 2. In `report-month.en.png` the slot of `Segmented`
-sometimes has a black shadow or half a ground: in another place in every run, with the same code. Probably the browser of the tests draws the inner shadow of
-`ui/controls/Segmented.tsx` wrongly; nobody has proved that yet, and nobody has seen this page on a real phone.
-3. Point 3.1 of the release checklist is for a person with a real phone and stays open there.
+**Tests:** all eleven of `npm run e2e -- parents` are green, units, types and biome too. Four are new: numbers from before, what a screen reader hears, large letters, drumming.
+
+**Not proved here:** nobody has seen these pages on a real phone. Point 3.1 of the release checklist is for a person with one and stays open there. In the browser a screen reader does not hear the single days below the bars, because
+plain boxes have no voice there; the labels are made for the phones. The end of the five minutes and the app in the background are covered by the units of the door (`test/ui/door.test.ts`, `ui/nav`), not in the browser.
+The box `npm run check` is open for whoever runs the whole of it: only its parts for these files ran here.

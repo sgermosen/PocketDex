@@ -6,7 +6,7 @@ tier: sonnet
 size: M
 area: app
 status: taken
-since: 2026-12-30 02:46
+since: 2026-12-30 04:14
 by: 2026-12-30-a
 needs: [T-021, T-054, T-064]
 files: [apps/mobile/src/features/family/index.ts (new), apps/mobile/src/features/family/FamilyScreen.tsx (new), apps/mobile/src/features/family/Table.tsx (new), apps/mobile/src/features/family/Jar.tsx (new), apps/mobile/src/features/family/table.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/family.ts, packages/i18n/src/es/family.ts, apps/mobile/test/features/family.test.ts (new), e2e/family.spec.ts (new)]

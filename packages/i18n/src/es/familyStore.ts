@@ -8,7 +8,6 @@ export const familyStore = {
   off: {
     title: 'Todo el juego es gratis',
     text: 'Nada de lo que hay aquí hace más fuerte a nadie. No hay suscripción.',
-    button: 'Encender las compras',
   },
   door: {
     account: {

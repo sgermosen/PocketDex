@@ -145,6 +145,12 @@ test('large letters, big buttons and calm: a grandmother reads everything on the
       await game.settled();
       await largeLetters(game);
       await game.picture(`large-way-${id}-${locale}`, { languages: [locale], fine: [LEVEL] });
+      // the name beside the stop lies above the big button, or it is left out because the button says it
+      const beside = game.page.getByTestId(`title-${id}`).getByText(/./);
+      if ((await beside.count()) > 0) {
+        const name = (await beside.first().boundingBox())!;
+        expect(name.y + name.height).toBeLessThan((await big(game).boundingBox())!.y);
+      }
       await game.do((g, stage) => g.nav.push('stage', { id: stage }), id);
       await game.settled();
       await largeLetters(game);

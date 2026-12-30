@@ -1,5 +1,5 @@
 import type { CosmeticDef, OfferDef } from '@game/core';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useGame } from '../../state/index.ts';
 import {
   Button,
@@ -12,7 +12,6 @@ import {
   ROUND,
   SPACE,
   useText,
-  useTheme,
   Words,
 } from '../../ui/index.ts';
 import { kindOf } from './store.ts';
@@ -22,7 +21,6 @@ const PLATE = 92;
 /** The very things that somebody gets, or the sign of the offer. Nothing shines and nothing moves: this is a list, no window of a shop. */
 export function OfferPicture({ offer, size = PLATE }: { offer: OfferDef; size?: number }) {
   const looks = useGame((g) => g.content.cosmeticById);
-  const { accent } = useTheme();
   const things =
     kindOf(offer) === 'look'
       ? offer.grants
@@ -31,14 +29,7 @@ export function OfferPicture({ offer, size = PLATE }: { offer: OfferDef; size?: 
       : [];
   const several = things.length > 1;
   return (
-    <View
-      aria-hidden
-      style={[
-        styles.plate,
-        { width: size, height: size, backgroundColor: mix(accent.face, colours.paperLight, 0.84) },
-        several && { padding: size * 0.05 },
-      ]}
-    >
+    <View aria-hidden style={[styles.plate, { width: size, height: size }, several && { padding: size * 0.05 }]}>
       {things.length === 0 ? <Icon name={iconOr(offer.icon, 'gift')} size={Math.round(size * 0.72)} /> : null}
       {things.map((one) => (
         <CosmeticPicture key={one.id} cosmetic={one} size={Math.round(size * (several ? 0.44 : 0.8))} />
@@ -66,6 +57,9 @@ export interface OfferCardProps {
 /** One quiet thing: what it is, what it is not, and what it costs. All cards look the same, none of them is recommended. */
 export function OfferCard({ offer, price, instead, more, busy, resting, onBuy, children }: OfferCardProps) {
   const t = useText();
+  const { fontScale } = useWindowDimensions();
+  // what it is not stands beside the price as long as there is room for it, and above it with large letters
+  const beside = { flexBasis: Math.round(130 * Math.min(fontScale, 1.7)) };
   return (
     <Card style={styles.card} testID={`offer-${offer.id}`}>
       <View style={styles.top}>
@@ -73,22 +67,15 @@ export function OfferCard({ offer, price, instead, more, busy, resting, onBuy, c
         <View style={styles.words}>
           <Words kind="heading">{offer.name}</Words>
           <Words>{offer.description}</Words>
+          {more ? <Words kind="strong">{more}</Words> : null}
         </View>
       </View>
-      <View style={styles.not}>
-        <Icon name="sign-info" size={22} color={colours.inkSoft} />
-        <Words kind="label" color="soft" style={styles.grow}>
+      <View style={styles.bottom}>
+        <Words kind="label" color="soft" style={[styles.not, beside]}>
           {t(`familyStore.not.${kindOf(offer)}`)}
         </Words>
-      </View>
-      <View style={styles.bottom}>
-        {more ? (
-          <Words kind="label" style={styles.grow}>
-            {more}
-          </Words>
-        ) : null}
         {instead ? (
-          <View style={[styles.has, styles.grow]}>
+          <View style={styles.has}>
             <Icon name="sign-check" size={24} color={colours.inkSoft} />
             <Words kind="strong" color="soft" style={styles.shrink}>
               {instead}
@@ -122,20 +109,23 @@ const styles = StyleSheet.create({
     alignContent: 'center',
     justifyContent: 'center',
     borderRadius: ROUND.large,
+    // the same warm felt under everything: no colour says that one of them is better
+    backgroundColor: mix(colours.honey, colours.paperLight, 0.74),
   },
   words: { flex: 1, minWidth: 0, gap: SPACE.tiny },
-  not: {
+  bottom: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: SPACE.small,
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: SPACE.medium,
     borderTopWidth: 2,
     borderStyle: 'dashed',
     borderColor: colours.paperEdge,
     paddingTop: SPACE.medium,
   },
-  bottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: SPACE.medium },
-  has: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small, minHeight: 40 },
-  price: { minWidth: 112 },
-  grow: { flex: 1, minWidth: 0 },
+  not: { flexGrow: 1, flexShrink: 1 },
+  // a whole line for a sentence with a name in it
+  has: { flexBasis: '100%', flexDirection: 'row', alignItems: 'center', gap: SPACE.small },
+  price: { minWidth: 112, marginLeft: 'auto' },
   shrink: { flexShrink: 1 },
 });
