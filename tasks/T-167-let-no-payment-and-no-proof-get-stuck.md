@@ -53,6 +53,8 @@ Three small holes, all found by reading the code. A family that has paid must ke
 - One refund that could not be booked hid all others of its store, twice a day until they were too old to be found. Each stands for itself now, the job is red and the log names the order
 - A second payment for an order that is delivered already was called `granted` when the phone brought it, so the phone finished it and Google kept the money. `confirm` asks the store about every receipt now and answers `receiptUsed`
 - Half of an emoji as purchase token looked like a store that does not answer, in the log and for the phone
+- A production server with Google Play but without `GOOGLE_PUBSUB_AUDIENCE` or `GOOGLE_PUBSUB_ACCOUNT` started without a word and refused every message of Google: the purchase whose phone never comes back was lost after all. It does not start any more, like without `APPLE_APP_ID`. Staging may do without
+- A receipt that had to wait for a store left its reason only in the database. The log says it now (`a receipt has to wait`), and `infra/README.md` has a row for each sentence of this task that somebody may search for at night, with what to do and how much time there is
 
 **What the builder wrote:**
 - **Steps 1, 2, 3 and 5** work. 04:50 UTC: `adapters shop config accounts/login` 416 tests green in memory, `shop accounts/login config test/db.test` 117 green on a real PostgreSQL. `npm run typecheck` at 04:58: everything is fine except for `e2e/place-globe.spec.ts`, on which T-071 is working at this moment

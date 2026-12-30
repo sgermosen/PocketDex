@@ -262,9 +262,13 @@ describe('messages from the store', () => {
       [parent.id, `refund:${id}`, `item:${item.id}`],
     );
     expect(taken!.delta).toBe(-(item.qty - 1));
-    // the old receipt does not bring it back
+    // the old receipt does not bring it back, and the support team still sees who gave the money back
     expect(await confirm(parent, id, receipt)).toMatchObject({ status: 200, body: { order: { status: 'refunded' } } });
+    await confirm(parent, id, { ...receipt, purchaseToken: 'nobody knows it' });
     expect((await stateOf(parent)).bag[item.id] ?? 0).toBe(0);
+    expect(await world.db.query('SELECT note FROM orders WHERE id = $1', [id])).toEqual([
+      { note: 'refunded by the store' },
+    ]);
   });
 
   it('about a refund that the store has taken back deliver once more', async () => {

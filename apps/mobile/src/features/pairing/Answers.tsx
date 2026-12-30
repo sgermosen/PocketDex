@@ -16,28 +16,32 @@ export interface FigureCardProps {
   testID: string;
 }
 export function FigureCard({ looks, places = 1, colour, title, text, onPress, testID }: FigureCardProps) {
-  const { low, high } = useRoomFor();
+  const { low, high, crowded } = useRoomFor();
   const size = low ? 60 : high ? 148 : 108;
+  const words = <Words style={[high && FAR]}>{text}</Words>;
   return (
     <Card
       look="felt"
       colour={colour}
-      style={[styles.card, low && styles.tight]}
+      style={[styles.card, low && styles.narrow]}
       testID={testID}
       {...(onPress ? { onPress, label: `${title}. ${text}` } : {})}
     >
-      <View style={{ width: size * (places === 2 ? 1.3 : 1), height: size }}>
-        {looks.map((look, i) => (
-          <View key={i} style={[styles.one, i > 0 ? styles.right : looks.length > 1 ? styles.left : styles.alone]}>
-            <Drawn drawing={keeperDrawing(look)} size={size * (look.body === 'small' ? 0.74 : 1)} />
-          </View>
-        ))}
+      <View style={[styles.line, low && styles.tight]}>
+        <View style={{ width: size * (places === 2 ? 1.3 : 1), height: size }}>
+          {looks.map((look, i) => (
+            <View key={i} style={[styles.one, i > 0 ? styles.right : looks.length > 1 ? styles.left : styles.alone]}>
+              <Drawn drawing={keeperDrawing(look)} size={size * (look.body === 'small' ? 0.74 : 1)} />
+            </View>
+          ))}
+        </View>
+        <View style={styles.words}>
+          <Words kind={high ? 'title' : 'button'}>{title}</Words>
+          {crowded ? null : words}
+        </View>
+        {onPress ? <Icon name="sign-next" size={low ? 20 : 24} color={colours.inkSoft} /> : null}
       </View>
-      <View style={styles.words}>
-        <Words kind={high ? 'title' : 'button'}>{title}</Words>
-        <Words style={[high && FAR]}>{text}</Words>
-      </View>
-      {onPress ? <Icon name="sign-next" size={low ? 20 : 24} color={colours.inkSoft} /> : null}
+      {crowded ? words : null}
     </Card>
   );
 }
@@ -71,8 +75,10 @@ export function ChildOrGrownUp({ child, grownUp }: { child: Answer; grownUp: Ans
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium, paddingVertical: SPACE.medium },
-  tight: { gap: SPACE.small, paddingHorizontal: SPACE.medium },
+  card: { gap: SPACE.tiny, paddingVertical: SPACE.medium },
+  narrow: { paddingHorizontal: SPACE.medium },
+  line: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
+  tight: { gap: SPACE.small },
   one: { position: 'absolute', bottom: 0 },
   left: { left: 0 },
   right: { right: 0 },

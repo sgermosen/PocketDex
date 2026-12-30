@@ -84,7 +84,8 @@ if [ "$stage" = production ]; then
     [ -s "$secrets/apple_api_private_key" ] || note "infra/$secrets/apple_api_private_key: the .p8 file from App Store Connect" ;;
   esac
   case $(value STORE_PROVIDERS) in *google*)
-    [ -n "$(value GOOGLE_CERT_SHA256)" ] || note "GOOGLE_... in infra/production.env"
+    [ -n "$(value GOOGLE_CERT_SHA256)" ] && [ -n "$(value GOOGLE_PUBSUB_AUDIENCE)" ] && [ -n "$(value GOOGLE_PUBSUB_ACCOUNT)" ] ||
+      note "GOOGLE_... in infra/production.env"
     [ -s "$secrets/google_service_account" ] || note "infra/$secrets/google_service_account: the .json file from Google Cloud" ;;
   esac
   [ -s "$secrets/backup_public_key" ] || note "infra/$secrets/backup_public_key: see docs/DEPLOYMENT.md, section 3.5"

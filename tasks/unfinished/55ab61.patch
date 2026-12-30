@@ -2,7 +2,7 @@ Somebody was in the middle of this when it was saved: it did not pass the type c
 To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
 
 diff --git a/e2e/place-globe.spec.ts b/e2e/place-globe.spec.ts
-index d6cc22f851f1d181ff280b7409bda2dc040d741d..39e30e8f70806596d9d046e53b095040285216df 100644
+index d6cc22f851f1d181ff280b7409bda2dc040d741d..60853154ec891c8e821c8a58330c8076c258f630 100644
 --- a/e2e/place-globe.spec.ts
 +++ b/e2e/place-globe.spec.ts
 @@ -6,7 +6,8 @@ import type { LatLng } from '@game/core';
@@ -171,6 +171,18 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..39e30e8f70806596d9d046e53b095040
    await game.picture('others', { also: ['small', 'tablet'] });
    await at(game, 'place-show').click();
    await expect(game.page.getByRole('img', { name: 'Code with the place of your globe' })).toBeVisible();
+@@ -384,9 +414,9 @@ test('the fourth move of a day waits until tomorrow, but another size and the ne
+   const { globeMovesPerDay } = BALANCE.limits;
+   await game.do((g) => g.place());
+   const home = (await globeOf(game))!;
+-  // more than one cell of five kilometres apart, and each of them another area for the rules
++  // more than one cell of five kilometres apart, and each of them another area for the rules. The first place of the day counts as well
+   const areas: LatLng[] = [];
+-  for (let i = 1; areas.length < globeMovesPerDay; i++) {
++  for (let i = 1; areas.length < globeMovesPerDay - 1; i++) {
+     const center = { lat: home.center.lat + i * 0.1, lng: home.center.lng };
+     const last = areas.at(-1) ?? home.center;
+     if (flavourOf(center) !== flavourOf(last)) areas.push(center);
 @@ -399,11 +429,12 @@ test('the fourth move of a day waits until tomorrow, but another size and the ne
    const last = (await globeOf(game))!;
  
@@ -188,7 +200,30 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..39e30e8f70806596d9d046e53b095040
    await at(game, 'dialog-yes').click();
    expect(await globeOf(game)).toEqual(last);
    await expect(at(game, 'place-say')).toHaveText('Here it stands. Move the map if it should stand somewhere else.');
-@@ -433,7 +464,7 @@ test('on the phone of a small child it asks for a grown-up, and says where the g
+@@ -419,6 +450,14 @@ test('on the phone of a small child it asks for a grown-up, and says where the g
+ }) => {
+   await game.open({ age: 'little' });
+   await game.do((g) => g.place());
++  /** What only somebody can answer who has learned to multiply. */
++  const answer = async (): Promise<void> => {
++    await expect.poll(() => game.do((g) => g.question() !== null)).toBe(true);
++    const { factors } = (await game.do((g) => g.question()))!;
++    for (const digit of String(factors[0] * factors[1])) await at(game, `grown-up-key-${digit}`).click();
++    await at(game, 'grown-up-key-sign-check').click();
++  };
++  const timeIsOver = (): Promise<void> => game.do((g) => g.stores.device.setState({ parentUntil: g.now() + 100 }));
+   await game.do((g) => {
+     g.parent(false);
+     g.grownUp('ask');
+@@ -426,27 +465,31 @@ test('on the phone of a small child it asks for a grown-up, and says where the g
+   });
+   await expect.poll(() => game.do((g) => g.question() !== null)).toBe(true);
+   await expect(at(game, 'place-map')).toHaveCount(0);
+-  const { factors } = (await game.do((g) => g.question()))!;
+-  for (const digit of String(factors[0] * factors[1])) await at(game, `grown-up-key-${digit}`).click();
+-  await at(game, 'grown-up-key-sign-check').click();
++  await answer();
+   await game.at('placeGlobe');
    await streetsAreThere(game);
    await expect(at(game, 'place-own')).toContainText('up to 400 m');
    await game.picture('small-child', { also: ['small', 'tablet'] });
@@ -197,7 +232,32 @@ index d6cc22f851f1d181ff280b7409bda2dc040d741d..39e30e8f70806596d9d046e53b095040
    await game.at('safety');
    await game.do((g) => g.nav.back());
    await game.at('placeGlobe');
-@@ -454,9 +485,8 @@ test('the globe can be taken away, and the phone forgets the place', async ({ ga
+ 
+-  // looking for the own street takes longer than the parent area stays open
++  // looking for the own street takes longer than the rooms of the grown-ups stay open: they ask, and the map waits as it is
++  const before = (await globeOf(game))!;
+   await at(game, 'place-north').click();
+-  await game.do((g) => g.parent(false));
+-  await at(game, 'place-it').click();
++  await expect(at(game, 'place-it')).toBeVisible();
++  await timeIsOver();
++  await answer();
++  const after = await place(game);
++  expect(project(before.center, after.center).y).toBeCloseTo(before.radiusM / 4, 0);
++
++  // without an answer the page is gone, and the globe stays where it is
++  await timeIsOver();
+   await expect.poll(() => game.do((g) => g.question() !== null)).toBe(true);
+-  const before = await globeOf(game);
+   await game.tap('Cancel');
+-  await expect(at(game, 'place-it')).toBeVisible();
+-  expect(await globeOf(game)).toEqual(before);
++  await game.at('globe');
++  expect(await globeOf(game)).toEqual(after);
+ });
+ 
+ test('the globe can be taken away, and the phone forgets the place', async ({ game }) => {
+@@ -454,9 +497,8 @@ test('the globe can be taken away, and the phone forgets the place', async ({ ga
    await game.do((g) => g.place());
    await enter(game);
    await streetsAreThere(game);

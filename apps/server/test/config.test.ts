@@ -30,6 +30,8 @@ const production = (): Record<string, string> => ({
   GOOGLE_PACKAGE_NAME: 'org.example.game',
   GOOGLE_CERT_SHA256: 'AA:BB:CC',
   GOOGLE_SERVICE_ACCOUNT: ACCOUNT,
+  GOOGLE_PUBSUB_AUDIENCE: 'https://play.example.com',
+  GOOGLE_PUBSUB_ACCOUNT: 'play-push@example.iam.gserviceaccount.com',
   MAIL_PROVIDER: 'smtp',
   SMTP_URL: 'smtps://user%40example.com:p%2Fw@mail.example.com',
   OPERATOR_NAME: 'Ada Otter',
@@ -203,6 +205,11 @@ describe('in production', () => {
     ['without the certificate of the app', { GOOGLE_CERT_SHA256: '' }, 'GOOGLE_CERT_SHA256 is missing'],
     ['with test keys of Apple', { APPLE_ATTEST_ENV: 'development' }, 'APPLE_ATTEST_ENV must be production'],
     [
+      'when it would not understand the messages of Google',
+      { GOOGLE_PUBSUB_ACCOUNT: '' },
+      'GOOGLE_PUBSUB_AUDIENCE or GOOGLE_PUBSUB_ACCOUNT is missing',
+    ],
+    [
       'without any app store',
       { APPLE_TEAM_ID: '', GOOGLE_SERVICE_ACCOUNT: '', STORE_PROVIDERS: 'apple' },
       'Neither APPLE_TEAM_ID nor GOOGLE_SERVICE_ACCOUNT',
@@ -225,6 +232,13 @@ describe('in production', () => {
     expect(problems({ ...nameless, APP_ENV: 'staging' })).toEqual([reason]);
     expect(problems({ ...nameless, APPLE_STORE_ENVS: 'sandbox' })).toEqual([]);
     expect(problems({ ...nameless, STORE_PROVIDERS: 'google' })).toEqual([]);
+  });
+
+  it('needs the messages of Google only when it sells through Google Play', () => {
+    const deaf = { ...production(), GOOGLE_PUBSUB_AUDIENCE: undefined, GOOGLE_PUBSUB_ACCOUNT: undefined };
+    expect(problems(deaf)).toHaveLength(1);
+    expect(problems({ ...deaf, STORE_PROVIDERS: 'apple' })).toEqual([]);
+    expect(problems({ ...deaf, APP_ENV: 'staging' })).toEqual([]);
   });
 
   it('is what the image means when nobody says it', () => {

@@ -39,6 +39,7 @@ import { Sessions } from './sessions.ts';
 import { Settlement } from './settlement.ts';
 import { Staff } from './staff.ts';
 import { Sync } from './sync.ts';
+import { Trades } from './trades.ts';
 
 /** What the area of the operations console offers to others. */
 export interface StaffAccounts {
@@ -83,6 +84,7 @@ export interface Services {
   approvals: Approvals;
   friends: Friends;
   gifts: Gifts;
+  trades: Trades;
   /** Questions that wait for this grown-up: as many as `GET /v1/approvals` shows. */
   pendingApprovals: (session: PlayerSession) => Promise<number>;
   /** May these two families sit at one table? The same family, or a friendship between them. */
@@ -183,6 +185,7 @@ export function createServices(
     approvals,
     friends,
     gifts: new Gifts(base, live, players, friends, notices),
+    trades: new Trades(base, live, players, friends, approvals, notices),
     pendingApprovals: async (session) => (await approvals.open(session)).length,
     familiesMayMeet,
     lines,
