@@ -597,6 +597,9 @@ test('two people with weak eyes find each other: the largest letters and big but
   await kid.do((g) => g.permit('camera', 'unasked', 'granted'));
   await notesAreGone(kid);
   await fits(kid, 'who joins');
+  await touch(kid, 'pairing-join-grown-up');
+  await fits(kid, 'the invitation of a grown-up');
+  await kid.do((g) => g.nav.back());
   await touch(kid, 'pairing-join-child');
   await fits(kid, 'the window before the camera');
   await kid.picture('large-read', { languages: ['es'] });

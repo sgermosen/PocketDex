@@ -106,7 +106,7 @@ if not, `SKY_RADIUS` in `src/stage/look/Weather.tsx`, the walls of the attic and
 `permissions: ['android.permission.HIGH_SAMPLING_RATE_SENSORS'],`; in `privacy-rules.json` `"android.permission.HIGH_SAMPLING_RATE_SENSORS": "every step on phones without a step counter, and a map that turns smoothly"`; and a row in COMPLIANCE 5.3: why, *Nobody* is asked, without it up to a quarter fewer steps
 there. No form of a store asks for it.
 
-**30 December, 07:37 UTC.** Steps 1, 2, 3, 5, 7, 8, 9 and 10 are done: `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 38 tests, the page for real phones and the documents.
+**30 December, 07:36 UTC.** Steps 1, 2, 3, 5, 7, 8, 9 and 10 are done: `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 38 tests, the page for real phones and the documents.
 **Run 52682720824 is green in all jobs with all new steps** (05:26 UTC). The check has read both real apps: Android 26 to 36, OpenGL ES 3.0, everything else optional, all 46 libraries on pages of 16 KB or more; iPhone from 16.4, SDK 26.5, nine
 kinds of data and the three known ones of the AR library, seven questions in both languages. Without the position: three merged manifests, none asks for it.
 **But its step 4 had proven nothing, although it was green.** The system handed the link over on both phones (`Status: ok`, `openurl` without a fault), and the pictures `4-invitation` showed the welcome **without** the question for a grown-up. On the iPhone nothing
