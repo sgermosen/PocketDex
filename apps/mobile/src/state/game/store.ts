@@ -75,6 +75,7 @@ export function createGame(deps: GameDeps): Game {
         console.error('The game could not be sent', error);
         return RETRY.max;
       }
+      if (error.code === 'suspended') deps.paused?.();
       // nothing changes by itself: somebody has to sign in again
       if (error.status === 401 || error.code === 'suspended') return null;
       return Math.max(backoff(failures++, RETRY.first, RETRY.max), (error.retryAfter ?? 0) * 1000);

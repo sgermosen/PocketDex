@@ -106,11 +106,13 @@ failed (`apps/mobile/test/features/encounter.test.ts`, `apps/server/test/jobs.te
 - 47 mistakes made on purpose, two of them not noticed. `leaveLane` without rounding: the guests of the toy world happen to have numbers that need none, so `match-table.test.ts` now looks in the middle of a game
   too. And `leaveLane` without "at least 1": with a `laneToughness` of 0.8 nobody can get below it, so no test can tell; it stays for the day when that number changes.
 - `npm run simulate`: 99 % won at the first try, all targets met.
+- T-083 has begun meanwhile (`apps/server/src/services/cheer-offs.ts`) and calls `familySetup` and `leaveLane` as they are meant. It relies on one thing that nobody had promised: when an empty chair is left,
+  `leaveLane` gives back the very same match, and the server tells nobody. That is now written at the function and tested with `toBe`.
 - Known and left as it is, because nobody meets it in an ordinary game: a friend that gets a new level or another look on a **second** phone during these two minutes still changes the replay (only hearts and
   newcomers come by themselves, everything else is a touch of the same player); and more than 600 moves are refused. An ordinary Cheer-Off has 28 moves, one with wild touches 40; only somebody who swaps two
   quick friends to and fro for twenty minutes gets there.
 
-**Found:** T-083 has not started, so step 4 is built here. The comment on `toughness` (step 5) is right already: the content uses 2, 2.2, 2.5 and 2.8.
+**Found:** T-083 had not started, so step 4 is built here. The comment on `toughness` (step 5) is right already: the content uses 2, 2.2, 2.5 and 2.8.
 
 **Decided**
 - **Fewer hearts than friends are accepted, more are refused.** The task says "with the length of the team", but the team can grow by itself: `addCreature` puts whoever joins on a free chair, for example when two

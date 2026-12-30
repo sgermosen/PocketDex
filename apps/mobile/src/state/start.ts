@@ -71,8 +71,13 @@ async function start(): Promise<void> {
   });
 
   const signedIn = (): boolean => useSession.getState().status === 'signedIn';
+  /** Nobody is at the other end for a session that has expired or an account that is paused. */
+  const heard = (): boolean => {
+    const { problem } = useSession.getState();
+    return signedIn() && problem !== 'expired' && problem !== 'suspended';
+  };
   function line(): void {
-    if (inFront && signedIn()) services.realtime.connect();
+    if (inFront && heard()) services.realtime.connect();
     else services.realtime.close();
   }
   function news(): void {

@@ -54,7 +54,8 @@ every check calls an empty shelf "well". A family that wakes its second globe in
      3.6: the comment in `assets.yml` points here, so say in one sentence that the packs travel inside the image
    - `infra/README.md`, "way back": **an older version also brings the older list of packs, and every phone that has seen the newer one refuses it** (`NEWEST` in `apps/mobile/src/services/assets/service.ts`; that is on purpose, nobody shall
      bring old files back). Phones keep what they have, new globes wait. So after a way back the repaired version should follow within days. New row in "Alarms" and in "When something is wrong" ("Eggs instead of creatures")
-6. Try it: push a tag `v0.0.1-packs` on a copy of the repository or ask the owner for it. Write the number of the run into your page of the journal, and delete the package version afterwards.
+6. Try it: push a tag `v0.0.1-packs` on a copy of the repository or ask the owner for it. Write the number of the run into your page of the journal, and delete the package version afterwards. **Moved to
+   [T-220](T-220-publish-a-trial-version-and-look-into-it.md)**: only the owner can do it.
 
 ## Easy to get wrong
 - **Decided: the packs travel inside the image**, not in a volume and not from another host. One version is one thing to publish, to sign and to bring back; the Dockerfile was made for it. A CDN stays the fourth step of "More players"
@@ -66,72 +67,43 @@ every check calls an empty shelf "well". A family that wakes its second globe in
 
 ## Done when
 - [x] The test shows all kinds of bad lists, and `node infra/smoke.mjs http://localhost:8787 --packs …` fails against `npm run dev:server` with an empty `ASSETS_DIR`
-- [ ] A run for a tag is green, and `docker run --rm --entrypoint ls IMAGE build/assets` shows `manifest.json`, `creatures` and `props`
+- [ ] A run for a tag is green, and `docker run --rm --entrypoint ls IMAGE build/assets` shows `manifest.json`, `creatures` and `props`. **Only the owner can push a tag and say "yes" to the key:
+      [T-220](T-220-publish-a-trial-version-and-look-into-it.md) takes this over**
 - [x] `docs/DEPLOYMENT.md` and `infra/README.md` say where the packs come from and what happens on the way back
 - [ ] `npm run check` is green
 
 ## Where it stands
-**Attacked by somebody else on 30 December, still in work.** Found and repaired so far, each with a test:
-- *The smoke test said "All well" for an image that had lost all models of things, all stickers or all pictures in the Mist* (shown with the real 19 packs): it only asked for the biggest file of a pack, and that is always a creature. No phone finishes
-  a pack when one file is missing. Now it asks for the biggest file of each kind in each pack: 65 requests.
-- *A repair of the server locked phones out of the next models.* v1.3.0 waits on staging with new models, v1.2.1 is made after it and goes to production first: since each release has a younger list, every phone then refused v1.3.0, and all tools said "All well". Now the age
-  that a phone remembers does not rise when the files are the same (`service.ts`), and `smoke.mjs --replaces https://play.example.com` fails on staging when a version was overtaken.
+*Looked at by 2026-12-29-a*: another agent that had not seen how it was built tried to break it. What it found is repaired, see below. **Still open: `npm run check` as a whole.**
+
+**What is there.** `infra/packs.mjs` says whether phones will take the models of a server. GitHub asks it before a version is published (`containers.yml`, job `publish`), people ask it with `infra/smoke.mjs ADDRESS --packs KEY`. At night
+`infra/check.sh` notices a production server without models. Documents: `docs/DEPLOYMENT.md` 1.1, 2.3, 3.5, 3.6, ways B and C, 6.2, 6.3, 7; `infra/README.md` from "New version, and the way back" to "When something is wrong".
+
+**Seen.** The real server with the 19 packs of this machine, without models, with a damaged list, with a list of another key, without the models of things: smoke test and alarm say what is true. 956 damaged lists compared between the gate and the code of a phone: no
+difference any more. 26 mistakes made on purpose in scripts, workflows and app: the tests notice each one. **Not seen:** the job `publish` itself, there is no Docker here and only the owner may push a tag (T-220).
+
+**Found by the second pair of eyes, and repaired, each with a test**
+- *The smoke test said "All well" for an image without any model of a thing, any sticker or any picture in the Mist.* It asked for the biggest file of each pack, and that is always a creature. A phone finishes a pack only when every file is there, so
+  all families would have stood among eggs. Now it asks for the biggest file of each kind in each pack: 65 requests.
+- *A repair of the server could lock phones out of the next models.* v1.3.0 waits on staging with new models, v1.2.1 is made after it and goes to production first. Each release has a younger list, so every phone then refused v1.3.0, and all tools said
+  "All well". Now the age that a phone remembers does not rise while the files stay the same (`service.ts`). For the rest, families that came in between or a repair of a model, `smoke.mjs --replaces https://play.example.com` fails on staging and
+  says what to do: a new number.
 - *Two lists passed the gate that no phone takes*: a hash inside of a list, a strange letter in the signature.
-- *The smoke test waited five minutes at every question* when a server takes the call and says nothing. Now 20 seconds.
+- *The smoke test waited five minutes with every question* for a server that takes the call and says nothing. Now 20 seconds.
+- *The handbook* let people start `smoke.mjs` on the machine, which has no Node; did not say "first the server, then the app"; copied a folder to the CDN that is only inside the image; and after a merge DEPLOYMENT 2.2 and 2.3 told two stories.
 
-**Next step:** the documents (the machine has no Node; first the server, then the app; the two places about staging that contradict each other after a merge), then `npm run check`.
-
-**Works:** `infra/packs.mjs`, `smoke.mjs --packs KEY` and the alarm in `check.sh`, with `tools/test/packs.test.ts` (each kind of bad list, compared with what a phone says) and `tools/test/packs-alarm.test.ts` (both scripts against a pretend server).
-Tried with two real servers and PostgreSQL, one with the 19 packs of this machine and one without.
-
-`containers.yml` is written: `actionlint` 1.7.12 finds nothing, and the shell parts were run here with a right, a wrong and a missing key. `.dockerignore` lets all 985 files through (compared by a small script).
-
-A phone takes an older list when its version is the one that it knows (`service.ts`, two tests in `asset-packs.test.ts`), so most ways back disturb nobody.
-
-Both documents are written: `docs/DEPLOYMENT.md` 1.1, 2.3, 3.5, 3.6, ways B and C, 6.2, 6.3 and 7; `infra/README.md` "New version, and the way back", "Keys", "Alarms", "More players", "When something is wrong".
-
-Seen on this machine: `npm run dev:server` with an empty `ASSETS_DIR` fails with `--packs` and passes without; the built server, with the folders of the image and all 19 packs at the default place, passes with `--packs`; 26 mistakes put into a copy
-on purpose (gate, smoke test, alarm, both workflows, app) are all noticed by the tests. Green on 30 December: all 266 tests of the project `tools`, those of the packs in the app and in the console, the linter on every file of this task, the types of
-`tools`, `apps/mobile` and `apps/admin`. `npm run check` as a whole was not run: twenty others were in the middle of their files.
-
-**Missing:** step 6. Nobody has seen the job `publish` run yet: there is no Docker here, and only the owner may push a tag.
-
-**Next step:** the review by somebody else, then the owner:
-
-**Step 6, about half an hour, most of it waiting**
-1. Once, if it is not there yet ([3.5](../docs/DEPLOYMENT.md#35-keys-that-you-make-yourself), [3.6](../docs/DEPLOYMENT.md#36-everything-else)): make the key pair. Environment `stores` with yourself as _required reviewer_ and the secret `ASSET_SIGNING_KEY`; repository
-   variable `ASSET_PUBLIC_KEY`. If the environment only allows chosen branches, add the tags `v*`.
-2. A tag on the shared branch, **not** on `master`:
-   ```bash
-   git fetch origin && git tag v0.0.1-packs origin/claude/hopeful-lamport-b1xenn && git push origin v0.0.1-packs
-   ```
-3. _Actions → Containers_ → the run of `v0.0.1-packs` → _Review deployments_ → `stores` → _Approve and deploy_. These have to become green: _Build and rehearse_ (Intel and ARM), _Models and sounds_ (7.5 minutes on 30 December, run 52640766194), _Publish_.
-   When the two keys are not a pair, _Publish_ ends red at its first step and nothing is published.
-4. Look inside. The package is private at first, so `docker login ghcr.io` comes before; the exact name stands on the page of the run:
-   ```bash
-   docker run --rm --entrypoint ls ghcr.io/OWNER/REPO/server:0.0.1-packs build/assets      # audio, creatures, index.json, manifest.json, props
-   ```
-5. Tick the second box and write the number of the run into the journal.
-6. Take it away again: _Package settings → Delete this package_ (there is nothing else in it), and `git push origin --delete v0.0.1-packs && git tag -d v0.0.1-packs`. So the repository can still get its new name before the first real version (T-119).
-
-**Decisions**
+**Decided**
 - *A list with nothing but the pack `core` counts as empty.* The app brings `core` along, so such a server gives families as little as an empty one.
-- *`--packs ''` fails.* The workflow and people take the key from a variable. When the variable is missing, the check must not be left out quietly.
-- *With `--packs`, the smoke test also asks for the biggest file of each kind in every pack.* The file that it loaded until now is always a picture, so an image that has lost all models would have passed. Asking for all 983 files was tried and is too much: four runs within a
-  minute reach our own limit of 3,000 requests per network. List and files are made in one go, so only something systematic can be lost (a pattern in `.dockerignore`, a wrong folder), and 65 requests find that.
-- *`packs.test.ts` asks the app as well* (`openManifest`): whatever a phone refuses must be refused here.
-- *The key check in `publish` also asks whether the variable is there at all.* Without it and without models, "nothing" was equal to "nothing" and the step said yes.
-- *The build arguments are made once* (`steps.name.outputs.arguments`) and used for the image that is tried and for the one that is published, so nobody can change only one of them.
-- *A real release throws the cached list away before it builds* (`assets.yml`). Played through with the real code: a look is changed, released, and taken back later; the cache then returns the list of the first day with its old time, and every phone that has seen
-  the version between refuses it, while the server looks well. Now each release has a younger list than all before it.
-- *`packProblems` also knows which names, kinds and sizes of files a phone takes* (the same patterns as `manifest.ts` of the app, compared by a test). One file of a new kind, and every phone refuses the whole list: exactly what has to be found before a version is published.
-- *A phone takes an older list when its version is the one that it knows* (`service.ts`, not in the steps). The version is made from the files, so nothing old can come back with it. Since every release has a younger list, each way back would otherwise be refused, although
-  most versions do not change a single model. Tried: a creature and a prop, built twice from nothing on this machine, have the same bytes (models and pictures) and the same version, only the time is another one.
-- *`smoke.mjs` shows the version of the list.* After a way back it answers the only question that counts: are these the same models as before?
-- *`docs/DEPLOYMENT.md` 1.1 has one more command, `node tools/bundle-assets.mjs`*, and the ways B and C ask for `ASSET_SIGNING_KEY`. Nobody runs the first one by itself, so an app from the old steps had no model and no key; and an app from way B or C would have
-  trusted only the key of that laptop: eggs on production until the next version from the store.
-- *"More players", step 4, said to copy `build/assets` to a CDN.* The app asks for `<address>/<sha256>` (`assemble.ts`), so the files need these names there.
-- *The registry is opened only after the trial*, and the page of the run ends with the two commands for production, with the key in them: nobody has to look for it at night.
+- *An empty key fails*, in the smoke test and in `publish`: a variable that nobody has set must not switch the check off. Without key and models "nothing" was equal to "nothing", and the step said yes.
+- *65 files, not all 983*: four runs within a minute would reach our own limit of 3,000 requests per network. List and files are made in one go, so only something with a rule behind it can be lost: a folder, an ending, a size.
+- *The gate knows which names, kinds and sizes of files a phone takes*, and `packs.test.ts` asks the code of the app each time. One file of a new kind, and every phone refuses the whole list; apps that are out already keep the rule of their day.
+- *A real release throws the cached list away before it builds* (`assets.yml`). A look that is changed, released and taken back would otherwise get the list of the first day with its old time, and every phone that has seen the version between would refuse it.
+- *A phone takes an older list when its version is the one that it knows* (`service.ts`). The version is made from the files, so nothing old can come back with it, and most ways back disturb nobody. Tried: built twice from nothing on this machine, a creature and a
+  prop have the same bytes. Whether two machines of GitHub agree as well, T-220 finds out.
+- *`smoke.mjs` shows version and time of the list.* After a way back that answers the only question that counts: are these the same models as before?
+- *The arguments of the image are made once* and used for the one that is tried and for the one that is published. The registry is opened only after the trial, and the page of the run ends with the two commands for production, with the key in them.
+- *`node tools/bundle-assets.mjs` stands in DEPLOYMENT 1.1, and the ways B and C ask for `ASSET_SIGNING_KEY`.* Nobody runs the first by itself, so an app from the old steps had no model and no key; an app from way B or C trusted only the key of that laptop.
 - *`check.sh` says nothing about models when the list does not arrive at all.* `/healthz` has complained already then, or somebody has closed the path on purpose (`CLOSED_PATHS`).
-- *`build/assets/audio` (at most 14 MB) travels along*, although the app brings its sounds itself. A filter would be one more thing that can lose files.
-- *The console no longer asks an operator to upload packs* (`apps/admin/src/pages/assets/texts.ts`, four sentences). There is no upload: whoever sees "No packs yet" there has to start a version that GitHub has published.
+- *`build/assets/audio` and `cosmetics` travel along*, although the app brings them itself. A filter would be one more thing that can lose files.
+- *The console no longer asks an operator to upload packs* (`apps/admin/src/pages/assets/texts.ts`). There is no upload: whoever sees "No packs yet" has to start a version that GitHub has published.
+
+**Next step:** `npm run check`, then `node tools/tasks.mjs done T-101`.

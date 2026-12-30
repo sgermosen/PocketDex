@@ -42,6 +42,13 @@ const game = createGame({
   id: () => toBase64Url(backstage.random(12)),
   session: () => vault.current(),
   confirmed: () => vault.current()?.role === 'adult' && session.store.getState().emailVerified,
+  // the pages say why nothing works any more, not only after the next start
+  paused() {
+    session.store
+      .getState()
+      .refresh()
+      .catch(() => undefined);
+  },
   ...(HARNESS ? { testing: () => testing } : {}),
 });
 const regions = createRegions(local, net);

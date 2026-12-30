@@ -109,8 +109,6 @@ async function everybody(game: Game, alive = false): Promise<void> {
 }
 /** The garden without a screen in front of it, but with the camera that leaves room for one. */
 async function garden(game: Game, focus?: string): Promise<void> {
-  // a small picture is painted fast: so everybody arrives sooner
-  await game.page.setViewportSize({ width: 240, height: 360 });
   await game.page.addStyleTag({
     content: `body * { visibility: hidden !important }
       canvas, [data-testid="stage-touch"] { visibility: visible !important }`,
@@ -136,6 +134,8 @@ async function look(game: Game, name: string): Promise<void> {
 test.describe('garden', () => {
   // each of the friends is a file of its own
   test.setTimeout(170_000);
+  // a small picture is painted fast, so they arrive sooner. look() makes it big
+  test.use({ viewport: { width: 240, height: 360 } });
 
   test('garden by day: everybody is at home, and answers a finger', async ({ game }) => {
     await game.open({ age: 'kid', stage: true });

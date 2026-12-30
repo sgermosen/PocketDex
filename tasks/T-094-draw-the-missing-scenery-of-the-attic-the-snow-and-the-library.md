@@ -112,13 +112,15 @@ colours and one clear shape.
 ## Where it stands
 - **How these recipes are built, for all three globes:** every part has its own `nu` and `nv` and the recipe has `"detail": 1`, so that the sum stays near 3,600. The advice above to leave the two out makes a thing with
   many parts coarse: round things get corners. Soft boxes (`ball` with `sq` 5 or 6) need `nu` 16 and `nv` 8, or their corners are cut off.
+  Flat boards (covers of books, a cornice) are a `ball` with `"sq": [24, 9]`, `nu` 8 and `nv` 5: with `nv` 4 one ring lies exactly at the waist, and the board ends in a blade.
 - **Echo Attic: 7 of 7 finished** (`feather-duster-tree`, `dust-sheet-chair`, `hatbox-tower`, `birdcage-lamp`, `photo-lily-pad`, `tv-aerial`, `suitcase-cliff`), all without a warning, seen from all sides, small and on their ground.
   Decided: the lamp in the birdcage is a glowing egg in a nest, because a ball in a cage could be anything. The bird on the television aerial has the blue of the lost feather below the birdcage: it moved there. The bird has no
   eyes (no faces). The photo shows a big and a small round shape with a balloon. The fallen feather of the duster is coral and lies flat, because in ochre it was a banana.
 - **Snowdrift Lane: 8 of 8 finished** (`mitten-tree`, `too-big-snowball`, `snow-fort`, `scarf-bollard`, `gold-lantern-post`, `puzzled-ice-duck`, `hat-chimney`, `gold-window-house`), all without a warning, one sheet with all
-  eight looked at. Decided: no string between the two mittens on the snowball, because with it they made a smiling face. The scarf of the bollard ends wide and with six tassels, because a narrow end with four looked like
+  eight looked at. Decided: no string between the two mittens on the snowball, because with it they made a smiling face; two leaves
+  stick to its back, because one walks around it. The scarf of the bollard ends wide and with six tassels, because a narrow end with four looked like
   an arm with a hand. The duck has one icicle on its beak: two were fangs. Arches of the house have their own corners, because the outline `arch` loses its
-  corners at few segments. Its roof is a `ball` that lies on its side, so that its large face can be painted: the cat has left a track in the snow, and slipped once at the edge. Weakest: the steam of the chimney is a little solid.
+  corners at few segments. The cornice of the house hides the seam between wall and gable. Its roof is a `ball` that lies on its side, so that its large face can be painted: the cat has left a track in the snow, and slipped once at the edge. Weakest: the steam of the chimney is a little solid.
 - **Dreamlight Library: 8 of 8 finished** (`page-leaf-tree`, `potted-star`, `rolling-library-ladder`, `open-book-bench`, `lidded-telescope`, `inkwell-boat`, `page-corner-moon`, `book-canyon-wall`), all without a warning, one
   sheet with all eight looked at. Decided: the pages of the bench follow a wave and have lines at their edges, because flat pages made a laptop. The boat has a row of lit portholes instead of a label (the label was an eye)
   and writes a line of ink on the water. The moon is a flat tube, not a `slab` (a slab fills the bay of a crescent), and gold is its reverse, so the folded tip shows the reverse as real paper does. The two books in the

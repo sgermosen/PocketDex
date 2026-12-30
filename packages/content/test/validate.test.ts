@@ -22,11 +22,13 @@ describe('every text of the content', () => {
   it('is compared with the list of forbidden words, also one of a new kind', () => {
     const kinds = [...new Map(pens(rawContent)).keys()];
     expect(kinds).toEqual(expect.arrayContaining(['species.*.name', 'realms.*.stages.*.title', 'items.*.plural']));
-    const isRead = (kind: string) =>
-      problemsAfter((raw) => new Map(pens(raw)).get(kind)!('Hurry up!')).some((problem) =>
-        problem.includes('"Hurry up"'),
-      );
-    expect(kinds.filter((kind) => !isRead(kind))).toEqual([]);
+    // every kind gets a number of its own, so one look at all of them tells which one was not read
+    const problems = problemsAfter((raw) => {
+      const write = new Map(pens(raw));
+      for (const [number, kind] of kinds.entries()) write.get(kind)!(`It ends in ${number} days.`);
+    });
+    const isRead = (number: number) => problems.some((problem) => problem.includes(`"ends in ${number} days"`));
+    expect(kinds.filter((_, number) => !isRead(number))).toEqual([]);
   });
 });
 

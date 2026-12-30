@@ -245,7 +245,9 @@ export class Families {
       [playerId, session.familyId],
     );
     if (!row) throw refuse('notFound');
-    return row.safety;
+    // the job writes a raise into the players a few minutes later, the family knows it from the first second
+    const { purchases, monthlyCapCents } = await this.read(this.base.db, session.familyId);
+    return { ...row.safety, purchases, monthlyCapCents };
   }
 
   /**

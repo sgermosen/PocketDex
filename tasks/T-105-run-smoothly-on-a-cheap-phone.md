@@ -54,6 +54,8 @@ In most families the child gets the old phone. Everything was built and looked a
 10. **A person** with three phones opens the page `speed` in a release build (`EXPO_PUBLIC_HARNESS=1`, how: step 7 of T-099), before and after ten minutes of globe, and fills in the sheet. Without phones: write that into *Where it stands* and leave the task; steps 1 to 9 are pushed anyway.
 
 ## Easy to get wrong
+- **The curtain has the colour of nobody.** A phone that needs more than 3.5 seconds for the first 3D picture sees a light, sandy page with one button between the dark opening and the dark attic of the first start (Android emulator in run
+  52651852451, `1-start.png`). `apps/mobile/src/nav/Opening.tsx` (`PATIENCE_MS`) opens it. The curtain should take its colour from the scene that is coming, or the opening should wait as long as the scene is still loading
 - Never measure while the curtain is closed or the map is being built: every phone looks slow then
 - Fewer triangles must not take away what one needs: roads, water, the well, the creatures and the way home stay on every level. Look at pictures of the globe on `low` (`g.quality('low')`)
 - 30 pictures a second that are even look better than 45 that jump. When `low` still misses 40 ms on the weak phone, give `low` a limit of 30
