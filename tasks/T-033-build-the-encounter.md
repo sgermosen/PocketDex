@@ -80,9 +80,9 @@ should talk while they do it. Nothing depends on luck, and nothing can be lost.
 - Guardians and gifts of a stage (`kind: 'stage'`) play exactly the same
 
 ## Done when
-- [ ] Unit tests: every way through `beats.ts`, including wrong face, slip, ready in round 1, restart in each phase; the ten shapes drawn perfectly, shaky and as another shape; both halves of all ten duets
+- [x] Unit tests: every way through `beats.ts`, including wrong face, slip, ready in round 1, restart in each phase; the ten shapes drawn perfectly, shaky and as another shape; both halves of all ten duets
 - [ ] e2e, starting with `outing.start`, `const id = g.call('snoozle')`, `purify.start` with `{ from: { kind: 'personal', id }, mode: 'steps' }`, `g.nav.push('encounter')`: win; wrong face; prickly charm; slip (last round on the screen); later; reopened in each phase; duet; big buttons
-- [ ] `e2e/support/meet.ts` has `drawRibbon(game, seal)` (mouse along `SEAL_PATHS`) and `drawDuet(game, seal)` (two fingers with `Input.dispatchTouchEvent`, as `game.hold` in `e2e/support/game.ts` does it). T-030 and T-038 use them
+- [x] `e2e/support/meet.ts` has `drawRibbon(game, seal)` (mouse along `SEAL_PATHS`) and `drawDuet(game, seal)` (two fingers with `Input.dispatchTouchEvent`, as `game.hold` in `e2e/support/game.ts` does it). T-030 and T-038 use them
 - [ ] Pictures of every beat, `little` and `explorer`, also `small` and `tablet`, in both languages; meet, colours and card with `stage: true`; looked at
 - [ ] The encounter asks people to stand still like the globe does (`calm` of the world store): then the mark (G24) goes from row 9.2 of `docs/legal/RELEASE_CHECKLIST.md`, and G24 in `docs/COMPLIANCE.md` is done
 - [ ] `npm run check` is green
@@ -92,18 +92,14 @@ Looked at by somebody who builds nothing here (30 December, 00:05 UTC). Both are
 seam. The card has soft edges: when it has to scroll, its last line fades out. That only happens on 320 x 568 with the longest texts, and half of the button is still there to be touched.
 
 ## Seen on GitHub
-Run 52651515490 (commit `d0b84dd`, 30 December 00:58 UTC), where nobody else needs the machine. Five of the fifteen tests in `e2e/encounter.spec.ts` are red there, ten are green. Look whether the newest run still says so before you repair anything:
-- `:114` and `:298`: the ribbon is drawn, but the encounter stays in `phase: 'ribbon'` (45 seconds). In `:298` the text "Go on from the light." never comes after the first half. A mouse there moves much faster than on this machine: a stroke may
-  arrive as three or four points, or before the board listens
-- `:276`: after the game was opened again, `feeling-sleepy` is never there. `:401`: `encounter-on` never comes after the picture of the true colours (eight minutes)
-- `:363`: `encounter(game)` is null one moment too early (`Cannot read properties of null (reading 'phase')`, line 371)
+Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else needs the machine: all tests of `e2e/encounter.spec.ts` are green. (In the run before, five were red: they raced with the clock.)
 
 ## Where it stands
 **Works:** the whole meeting can be played from the Mist to the card, with and without the 3D picture, and the globe opens it by itself. `src/meet/` with all its pieces (the welcome uses them too), all texts in both languages,
 unit tests for `beats.ts`, `tracing.ts` and `pane.ts` with the real rules, `e2e/support/meet.ts` (`drawLine`, `drawRibbon`, `drawDuet`, `stopTime`, `goOn`). In the browser were played and looked at: a new friend, a face that does not fit,
-a grumble, the little walk, Later, a shaky ribbon, two people, big buttons.
+a grumble, the little walk, Later, a shaky ribbon, two people, big buttons, little ones. With the 3D picture: the Mist and the face in it.
 
-**Missing:** the tests "goes on where it was", "little ones", "somebody who is known already" and the two with the 3D picture have not passed yet, and their pictures have not been looked at. `npm run check` at the end.
+**Missing:** the tests "goes on where it was", "somebody who is known already" and three of the four with the 3D picture have not passed yet, and their pictures have not been looked at. `npm run check` at the end.
 
 **Next step:** play those (`npm run e2e -- encounter -g "goes on where it was"`), look at each picture in `.shots/encounter/`, repair what is not beautiful.
 

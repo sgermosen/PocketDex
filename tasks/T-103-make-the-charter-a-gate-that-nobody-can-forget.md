@@ -98,3 +98,15 @@ Found while reading, and decided:
 - **E2, "at most 10 % more encounters"** moved from "Proven by" into the rule, it is a promise. No machine runs the simulator yet, so the row names T-102.
 - **E12:** a goal of a quest may not be a friend, a present or a trade either: that would be a reward for inviting.
 - The test "opening the game every day for a month gives nothing" counted six days. Now it counts thirty, because the charter names it.
+
+**Looked at by 2026-12-29-a** (30 December, from 01:20 UTC), another agent that had not seen how it was built. Repaired, each with a test that was red before:
+- **The Spanish word for brother opened the list.** "Tu hermano está triste porque te fuiste" went through, because *hermano* ends like a "no", and "nobody is sad" is allowed. The same with *vecino*, *abuelo Bruno* and an English *knot*. A "no" has to be a whole word now, and after an "and" or a comma somebody else begins:
+  "Nobody came, and Mofflin cried because you were away" is guilt.
+- **A text full of spaces kept the check busy for half a minute** (800 spaces; a thousand for a minute), and the server runs this check on whatever the console sends, up to 256 KB. Gaps become one space before anything is compared, and a number has at most nine digits: the longest request takes a third of a second.
+- **Of 429 typical sentences of other games 129 were found, now 324**: "Final chance!", "Only this week!", "Ends today!", "Don't wait!", "Join now", "Your daily gift", "5 days in a row", "Long time no see!", "Did you forget us?", "¡Termina hoy!", "Faltan 3 días", "No se pierdan la feria", "Olvidaste a Mofflin", "¡Quédate, por favor!".
+  What Spanish refused and English did not is the same in both now. The other 105 stay allowed on purpose, because a good text can say them: "Mofflin is sad", "Somebody is waiting for you", "Quick!", "almost gone" (the Mist), "Where are you?" (a game of hiding), "You forgot me" (the joke of a leftover), a code that expires.
+  No text of today turned red (9,178 with the plural forms, letters, pages, legal texts and stores).
+- **Kind sentences were refused**: "It isn't sad because you were away", "You don't miss anything when you take a break", "Nothing here is your fault", "Nada de esto es culpa tuya", "No estaba solo mientras no estabas". They are allowed.
+- **The gate did not see three ways to switch a test off**: `{ skip: true }` behind its name, `context.skip()` in the middle of it, and a table of examples whose `it.each` is gone. And it knew the folders by heart; now it reads them from `vitest.config.ts`, so a package that is taken out of there is noticed as well.
+- **The proof of E3 compared ten fields of a player.** An emptied wardrobe, a friend at your side who goes home, a team that falls apart or quests that are gone after a month were green. Now everything has to be the same that is not named in the test, also a field that comes new; "every day for a month" compares everything as well. Ten ways to break the
+  rule were tried in a copy: six of them were green before, none is now.

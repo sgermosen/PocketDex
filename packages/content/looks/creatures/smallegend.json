@@ -2,9 +2,7 @@
   "id": "smallegend",
   "name": "Smallegend",
   "memory": "Grandpa says the snow came up to HERE. Over the years, here has moved a little.",
-  "pal": {
-    "a": "#e0524a", "b": "#f6f3ea", "s": "#a9c6e6", "w": "#f3f8fd", "m": "#2f9a8c", "k": "#38202c"
-  },
+  "pal": { "a": "#e0524a", "b": "#f6f3ea", "s": "#a9c6e6", "w": "#f3f8fd", "m": "#2f9a8c", "k": "#38202c" },
   "mat": "satin",
   "yaw": -12,
   "portrait": { "clip": "idle", "at": 0 },

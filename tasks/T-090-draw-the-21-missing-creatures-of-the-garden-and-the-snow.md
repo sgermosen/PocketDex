@@ -116,25 +116,33 @@ families cannot be seen growing up. You write one recipe (a JSON file) for each 
 ## Where it stands
 Just started.
 - **knozzle, wateringo, pouradox: finished** (lane garden). Brass and water blue stay in all three. Knozzle: the warning *lips covers 15 % of the mouth* is meant, the mouth is the hole of the nozzle and the lips are
-  its rim. Wateringo looks to the right (`yaw` 8), because its head sits on the left and would look out of the picture otherwise. Pouradox hides the handle of the tap behind its back, seen only from behind.
+  its rim. Wateringo looks to the right (`yaw` 8), because its head sits on the left and would look out of the picture otherwise. Pouradox hides the handle of the tap behind its back, seen only from behind;
+  its face sits high on the cloud, lower down the mouth disappears when it nods in the Mist.
 - **thirstle, swoonflower, geraniumph: finished** (lane garden). What stays: the terracotta pot with its thick rim, the plaster on the rim, and the red bud that turns into a flower and then into a ball of
   flowers; the round leaves keep their dark ring. Everything that is glued to the rim (brows, plaster) hangs on `head`, otherwise it sinks in when the pot nods. Thirstle's folded arms are two dry leaves. Of
   Swoonflower's petals the two lowest are missing on purpose, they would lie in the cushion. Geraniumph has two short trouser legs, so that the pot is seen as shorts; `wise` eyes look tired and kind,
-  `brave` ones looked angry under the flowers.
+  `brave` ones looked angry under the flowers. Repaired after a second look at all movements: Swoonflower lies on the left, because `wink` always leans to the right of the picture and pressed the head
+  through the cushion; now it lifts the head, winks and lies down again. Its pot hangs on `root`, stem, arm and flower on `body` (on `head` they nod four times as much). Geraniumph's arms `sway` around
+  axis 0, forwards and backwards; sideways they went through the flowers.
 - **floppool, patchlantic, poolligator: finished** (lane garden). What stays: the yellow valve as nose, crisp stripes across fat glossy tubes, blue water. The pools are closed `tube`s and no lathes, because
   only a tube can be fat on one side and flat on the other; both ends lie in each other under a yellow stripe. Floppool's back is higher than its front, so that one looks into the pool; the frog sits where
-  the rim is flat. Patchlantic has exactly eleven patches, six in front and five behind. Poolligator has no painted mouth, because it holds its tail: its feelings are only in the eyes and brows.
+  the rim is flat. Patchlantic has exactly eleven patches, six in front and five behind; its elbows stand away from the ring, so that one sees arms in the Mist. Poolligator has no painted mouth, because it holds its tail: its feelings are only in the eyes and brows.
 - **stuckite, ladderador, branchive: finished** (lane garden). What stays: the red kite tail with exactly three cream bows and red knots (two hollow `lathe` cones and a ball, because the kit part `bow` turns
   into a knot of noodles when it is small): as a tail, as a collar, as a scarf. Stuckite: both lower quarters are red, so that the face lies on one colour; the look goes up (`look` counts downwards). Ladderador:
   the ladder is turned 54 degrees away and the head looks back at us, only so the A and the face are seen at once. Branchive: the ball wears the cap, one pile instead of two things; the trunk is wide for the face.
 - **snowkay, snowrious, stubberg: finished** (lane snow). What stays: twig arms, carrot or cone, stubbornness. Snowkay has exactly three handfuls of snow (face, head, shoulder) and grass where the
-  second arm belongs; the button is a thing, only the eye on the leaf lives. Snowrious keeps its ruler of a mouth even when it is grumpy (`"sad": "flat"`); the warning *carrot covers 14 % of the mouth*
-  is only the empty edge of the picture. Stubberg shrinks in its trick, but the puddle and the dandelion stay: that is the joke, so they hang on `ground`.
+  second arm belongs; the button is a thing, only the eye on the leaf lives. Snowrious keeps its ruler of a mouth even when it is grumpy (`"sad": "flat"`); its carrot points straight ahead (`rot` 79),
+  because pointing down it lay across the mouth at every nod. Stubberg shrinks in its trick, but the puddle and the dandelion stay: that is the joke, so they hang on `ground`; its folded arms are `soft`.
 - **smallegend, yarnstick, tallegend: finished** (lane snow). What stays: stripes of the same height with one feature on each (brows on red, eyes on white, snow moustache on red, mouth on white), teal
   sleeves and the flat hand. A red top, red sleeves or one big white face made an old man with a red cap out of it: keep the top white. The sticker is `idle` at 0, because the wave would lift the hand that
-  measures. Tallegend is a straight pole in the recipe; its bend is the pose (`spine` and `pose.head`), so it can sit up when it is happy.
+  measures. Tallegend is a straight pole in the recipe; its bend is the pose (`spine` and `pose.head`), so it can sit up when it is happy. The ladle stands upright and the left arm sits low, because the
+  head sinks onto them in the Mist. Its body has an odd number of segments (`q` 1.58): with an even number an edge runs down the middle of the painted mouth and pokes through.
 - **palmitten, avalaunt, snowsolo: finished** (lane snow). Palmitten: a crown needs a clear fan, seven tips about 35 degrees apart; the fronds are flat tubes with painted veins, because seven slabs cost
-  4,000 triangles. Avalaunt: heaps of snow beside the hem looked like feet and are gone; the shawl is a turned shape with `drip` and two tongues, which gives it a point in front and at the back; the
-  windows have their own corners, because the outline `arch` loses its lower left corner when it is built small. Snowsolo: all six arms carry the same pair of twigs near the middle, only their ends differ,
-  otherwise nobody sees a snowflake. Its brows are worried, not brave: with brave brows it looked angry. No `glass`, the tips disappeared on the light page.
-- The two warnings that are left in lane snow (*carrot covers 14 %*, *moustacheR covers 16 % of the mouth*) are the empty edge of the mouth picture; every expression was looked at.
+  4,000 triangles; the two in front hold its cheeks. It has worried brows of its own, because the painted ones are too thin for somebody who freezes and grins; the price is a double brow when it is grumpy, and
+  a `scared` creature hardly ever is. Its `skin` is much lighter than the trunk, otherwise brown clouds lie around closed eyes, and no ring of the trunk runs through the mouth or the brows. Avalaunt: heaps
+  of snow beside the hem looked like feet and are gone; the shawl is a turned shape with `drip` and two tongues, which gives it a point in front and at the back; the windows have their own corners, because the
+  outline `arch` loses its lower left corner when it is built small. They go all the way round, and one at the back is dark: somebody is already asleep. Snowsolo: all six arms carry the same pair of twigs near
+  the middle, only their ends differ, otherwise nobody sees a snowflake. Bold lids with worried brows make it determined and afraid at once; brave brows looked angry. No `glass`, the tips disappeared on the light page.
+- The one warning that is left in lane snow (*moustacheR covers 16 % of the mouth*, tallegend) is meant: the smile sits under the moustache, and every expression was looked at.
+- What the card does not show: a scarf, a shawl or folded arms below the mouth ride stiffly on `body` and slide over the mouth when the head sinks, in the Mist and in sleep. `"soft": true` on each of their
+  parts repairs it, and `--clips --size 512` shows it.

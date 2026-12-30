@@ -22,6 +22,11 @@ export const UNCONFIRMED_DAYS = 14;
 const INACTIVE_DAYS = 365;
 /** The warning arrives this long before. */
 const WARNING_DAYS = 30;
+/**
+ * In one run of a job. A few networks are enough to register hundreds of strangers in an hour, and every address has to
+ * go on the day that we have promised. Each takes some milliseconds, so a run stays far below the lease of its job.
+ */
+const MOST_AT_ONCE = 10_000;
 
 /** One that fails must not keep the others here. The job says so at the end and tries again next time. */
 async function each<T>(list: readonly T[], work: (item: T) => Promise<void>): Promise<void> {
@@ -160,7 +165,7 @@ export class Farewell {
   private async eraseAll(over: string, time: number): Promise<{ families: number; members: number }> {
     const { db } = this.base;
     const found = await db.query<{ player_id: string; family_id: string }>(
-      `SELECT a.player_id, p.family_id FROM accounts a JOIN players p ON p.id = a.player_id WHERE ${over} LIMIT 200`,
+      `SELECT a.player_id, p.family_id FROM accounts a JOIN players p ON p.id = a.player_id WHERE ${over} LIMIT ${MOST_AT_ONCE}`,
       [time],
     );
     const erased = { families: 0, members: 0 };
@@ -204,7 +209,7 @@ export class Farewell {
     const now = clock.now();
     const today = utcDay(now);
     const quiet = await db.query<{ id: string }>(
-      'SELECT id FROM families WHERE warned_at IS NULL AND last_day <= $1 LIMIT 200',
+      `SELECT id FROM families WHERE warned_at IS NULL AND last_day <= $1 LIMIT ${MOST_AT_ONCE}`,
       [addDays(today, WARNING_DAYS - INACTIVE_DAYS)],
     );
     await each(quiet, ({ id }) =>
@@ -225,7 +230,7 @@ export class Farewell {
       }),
     );
     const gone = await db.query<{ id: string }>(
-      'SELECT id FROM families WHERE warned_at <= $1 AND last_day <= $2 LIMIT 200',
+      `SELECT id FROM families WHERE warned_at <= $1 AND last_day <= $2 LIMIT ${MOST_AT_ONCE}`,
       [now - WARNING_DAYS * DAY, addDays(today, -INACTIVE_DAYS)],
     );
     await each(gone, ({ id }) =>

@@ -97,11 +97,8 @@ both files with exactly this interface. T-033 and T-030 may need them before the
 - [ ] `npm run check` is green
 
 ## Seen on GitHub
-Run 52651515490 (commit `d0b84dd`, 30 December 00:58 UTC), where nobody else needs the machine. Look whether the newest run still says so before you repair anything:
-- **A real mistake, also on the phone:** `<svg> attribute width: A negative value is not valid` with -16 (`night-lights`), -40 (`tickle-bubbles`), -56 and -26 (`lullaby`). A picture is drawn with "what is left" before the box around it has been measured (0 - 40).
-  Draw nothing until there is a size, or take the size from the plan of the game
-- `night-lights` by gesture ends with 0.5 instead of 0.8: on a fast machine the driver of the test is quicker than the game
-- `:87` "a game waits while something else lies over it": "Rest a finger here" is never found (`e2e/support/games.ts:88`), four and a half minutes
+Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else needs the machine: seven games are green, also the pictures with a negative size are gone. Still red: "a game waits while something else lies over it" (`e2e/games.spec.ts:110`): "Rest a finger here" is never found (`e2e/support/games.ts:87`), four and a
+half minutes.
 
 ## Where it stands
 **Works:** all eight games can be played for real (`src/games/SoothingGame.tsx`, table `GAMES`), each of them with gestures and with big buttons. Rules in `models/` with their numbers in `numbers.ts`; layouts that a test can

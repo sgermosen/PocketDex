@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 00:52
 by: 2026-12-29-a
 needs: [T-021]
-files: [apps/mobile/src/Root.tsx, apps/mobile/src/stage/Root.tsx, apps/mobile/src/stage/use-quality.ts, apps/mobile/src/stage/scenes/Scenery.tsx, apps/mobile/src/stage/globe/Landmarks.tsx, apps/mobile/src/ui/surfaces/Dialog.tsx, tools/measure.mjs, tools/tasks.mjs, tools/test/handover.test.ts]
+files: [apps/mobile/src/features/globe/Panel.tsx, apps/mobile/src/Root.tsx, apps/mobile/src/stage/Root.tsx, apps/mobile/src/stage/use-quality.ts, apps/mobile/src/stage/scenes/Scenery.tsx, apps/mobile/src/stage/globe/Landmarks.tsx, apps/mobile/src/ui/surfaces/Dialog.tsx, tools/measure.mjs, tools/tasks.mjs, tools/test/handover.test.ts, e2e/globe-near.spec.ts (new)]
 verify: npx vitest run --project mobile stage ui && npx vitest run --project tools && npm run typecheck
 parts: []
 ---
@@ -32,8 +32,7 @@ The readers of the backlog found faults between the screens. Each is small, none
 - [ ] `npm run check` is green
 
 ## Seen on GitHub
-Run 52651515490 (commit `d0b84dd`, 30 December 00:58 UTC), where nobody else needs the machine: two pictures of `e2e/globe.spec.ts` are refused, "walking" (`:38`) and "somebody" (`:75`), both with
-`small, en: a text is cut: "Somebody is there"`. In Spanish and on the larger phones everything fits. The label needs a second line or a shorter English text.
+Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else needs the machine: "Somebody is there" is cut in English on the smallest phone, and with large letters on the usual one (`e2e/globe.spec.ts`, four pictures). Since then `Panel.tsx` has been repaired by both accounts; the version with `tight` is on the branch.
 
 ## Where it stands
 - **1, speed:** done. `stage/Root.tsx` calls `useMeter` while the globe or the garden is open and in front. `quality.test.ts` (6). Watched in the browser with the level set free: 124 frames of a globe that is still being built, none of them counted; when
@@ -44,6 +43,8 @@ Run 52651515490 (commit `d0b84dd`, 30 December 00:58 UTC), where nobody else nee
 - **4, the start:** done. `App.tsx` caught it already and shows "I tripped"; the second call in `Root.tsx`, the one without a catch, is gone. `e2e/shell.spec.ts`, "when the phone cannot be read".
 - **5, wells:** done. Each globe plans `props/well-<globe>`; the parts of T-093 and T-094 name theirs. `handover.test.ts`.
 - **6, shared files:** done. `npm run tasks -- check` prints "Careful: ..." and still ends well. `handover.test.ts`.
+- **Seen on GitHub:** repaired in `features/globe/Panel.tsx`, `e2e/globe-near.spec.ts` (new). "Somebody is there" had 167 points and needs 165, so one machine with slightly wider letters was enough. The picture is a little smaller on narrow phones now, a sentence
+  may take a second line there, and with a well beside somebody (91 points were left for the words) the picture makes room.
 - **Next step:** `npm run check`, then somebody else may look at it and say `done`.
 
 **Decisions**
@@ -56,4 +57,6 @@ Run 52651515490 (commit `d0b84dd`, 30 December 00:58 UTC), where nobody else nee
 - *A dialog says title and text, not its answers*: "OK" after every sentence would be silly, and the answers have a colour and a picture. A touch on the words says them again, as with everybody who speaks in this game. `toSay` puts a full stop after a headline, otherwise the voice runs on without a breath.
 - *`stop()` of `say` instead of `hush()`*: a dialog that closes must not take the voice of the page that opens in the same moment.
 - *A start that fails is tested in a browser whose database makes one mistake*: the only place where the real `App.tsx` runs. A second complaint about the same mistake fails the test, so nobody can start the stores twice without a catch again.
+- *With two things in reach on a narrow phone, or with large letters, the picture goes and not the words*: whoever is meant stands in the middle of the screen anyway, and the big button shows the hand or the well. A name is one word and gets smaller, a sentence gets a second line.
+- *Whoever still walks sees no second button*: there is one thing to do, stand still. The well is offered a moment later.
 - *A missing well counts as missing scenery* although the plain well stands in for it: "in the album of the globe there is a soup pot, and here stands a bucket".
