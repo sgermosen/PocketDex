@@ -6,7 +6,7 @@ import { useStore } from 'zustand';
 import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useDevice, useGame } from '../../state/index.ts';
-import { Button, IconButton, Page, Row, Rows, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
+import { Button, IconButton, Page, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
 import type { GlassProps } from './Glass.tsx';
 import { LANDS_MS } from './Glass.tsx';
 import { HowFar } from './HowFar.tsx';
@@ -14,13 +14,15 @@ import { MapCard } from './MapCard.tsx';
 import { useRoomFor } from './parts.tsx';
 import { isFarAway, isSameGlobe, ownEdge } from './placing.ts';
 import type { Place } from './put.ts';
+import type { StandingProps } from './Standing.tsx';
+import { JustPlaced, Standing } from './Standing.tsx';
 import type { Squares } from './squares.ts';
 
 /** Points that everything above and below the map takes. The map gets the rest, and it never moves when the words around it change. */
-const AROUND = { low: 264, high: 385, wayBack: 64 } as const;
-const [LEAST, MOST] = [240, 780];
+const AROUND = { low: 264, high: 400, wayBack: 64 } as const;
+const [LEAST, MOST] = [240, 700];
 
-export interface MapPageProps extends Place {
+export interface MapPageProps extends Place, StandingProps {
   squares: Squares;
   /** now, already = the globe has been put down here. */
   stands: GlassProps['stands'];
@@ -29,28 +31,23 @@ export interface MapPageProps extends Place {
   onPlace(place: Place): Promise<void>;
   /** Back to where the globe stands now. */
   onLeave(): void;
-  onElsewhere(): void;
-  onShow(): void;
-  onCopy(): void;
-  onAway(): void;
 }
 
-export function MapPage({ squares, stands, moved, onPlace, onLeave, ...page }: MapPageProps) {
+export function MapPage({ squares, stands, moved, onPlace, onLeave, ...start }: MapPageProps) {
   const t = useText();
   const { calm } = useTheme();
   const { height, low } = useRoomFor();
-  const [ground, setGround] = useState(page.center);
-  const [center, setCenter] = useState<LatLng>(page.center);
-  const [radiusM, setRadiusM] = useState(page.radiusM);
+  const [ground, setGround] = useState(start.center);
+  const [center, setCenter] = useState<LatLng>(start.center);
+  const [radiusM, setRadiusM] = useState(start.radiusM);
   const [busy, setBusy] = useState(false);
   const globe = useDevice((d) => d.globe);
   const [hadOne] = useState(globe !== null);
   const region = useDevice((d) => d.region);
   const streets = useStore(squares.store, (s) => s.streets);
-  const endsAt = ownEdge(
-    radiusM,
-    useGame((g) => g.player.safety.radiusM),
-  );
+  const name = t.nickname(useGame((g) => g.player.profile.nickname));
+  const allowedM = useGame((g) => g.player.safety.radiusM);
+  const endsAt = ownEdge(radiusM, allowedM);
   const put = stands !== 'no';
   const same = globe !== null && isSameGlobe(globe, { center, radiusM });
 
@@ -144,46 +141,31 @@ export function MapPage({ squares, stands, moved, onPlace, onLeave, ...page }: M
           radiusM={radiusM}
           squares={squares}
           old={put || same ? null : globe}
-          own={endsAt === null ? null : endsAt / radiusM}
+          own={
+            endsAt === null
+              ? null
+              : { share: endsAt / radiusM, label: t('placeGlobe.map.own', { name, distance: t.distance(endsAt) }) }
+          }
           stands={stands}
           onRest={setCenter}
           onRadius={setRadiusM}
         />
         {put ? null : <HowFar radiusM={radiusM} onRadius={setRadiusM} />}
+        {endsAt !== null && nav.has('safety') && !put && (same || !low) ? (
+          <Button
+            label={t('placeGlobe.map.rules', { name })}
+            icon="safety"
+            kind="quiet"
+            onPress={() => nav.push('safety')}
+            testID="place-rules"
+          />
+        ) : null}
         {low && put ? (
           <Words align="center" color="soft" testID="place-say">
             {say}
           </Words>
         ) : null}
-        {put ? (
-          <Rows>
-            <Row
-              title={t(moved ? 'placeGlobe.stands.newCode' : 'placeGlobe.map.show')}
-              text={t(moved ? 'placeGlobe.stands.others' : 'placeGlobe.map.showText')}
-              icon={moved ? 'phone-pair' : 'sign-code'}
-              onPress={page.onShow}
-              testID="place-show"
-            />
-          </Rows>
-        ) : same ? (
-          <Rows>
-            <Row
-              title={t('placeGlobe.map.show')}
-              text={t('placeGlobe.map.showText')}
-              icon="sign-code"
-              onPress={page.onShow}
-              testID="place-show"
-            />
-            <Row title={t('placeGlobe.first.copy')} icon="phone-pair" onPress={page.onCopy} testID="place-copy" />
-            <Row
-              title={t('placeGlobe.map.elsewhere')}
-              icon="sign-place"
-              onPress={page.onElsewhere}
-              testID="place-elsewhere"
-            />
-            <Row title={t('placeGlobe.away.button')} icon="sign-trash" onPress={page.onAway} testID="place-away" />
-          </Rows>
-        ) : null}
+        {put ? <JustPlaced moved={moved} onShow={start.onShow} /> : same ? <Standing {...start} /> : null}
       </View>
     </Page>
   );

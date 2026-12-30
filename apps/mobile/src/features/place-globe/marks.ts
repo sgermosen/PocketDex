@@ -26,8 +26,10 @@ export type MarkKind = keyof typeof MARKS;
 
 /** Points. */
 export const MARK_R = 8.5;
-/** From middle to middle. A district with a playground at every corner is not covered with them. */
-export const APART = 27;
+/** From middle to middle. A few of them help, a hundred are only a pattern. */
+export const APART = 64;
+/** From so many points per metre on. In a neighbourhood a playground helps, in half a town only the large houses do. */
+const FROM: Record<MarkKind, number> = { library: 0, museum: 0, playground: 0.1, fountain: 0.2 };
 
 export interface Mark extends Vec2 {
   k: MarkKind;
@@ -36,10 +38,10 @@ const ORDER = Object.keys(MARKS) as MarkKind[];
 const isMark = (spot: AtlasPack['spots'][number]): spot is Mark => spot.k in MARKS;
 export const marksOf = (spots: AtlasPack['spots']): Mark[] => spots.filter(isMark);
 
-/** Those that find room, measured in points. */
-export function withRoom(marks: readonly Mark[]): Mark[] {
+/** Those that find room on a map of this scale, with their places in points. */
+export function withRoom(marks: readonly Mark[], scale: number): Mark[] {
   const shown: Mark[] = [];
-  for (const kind of ORDER)
+  for (const kind of ORDER.filter((one) => scale >= FROM[one]))
     for (const mark of marks)
       if (mark.k === kind && shown.every(({ x, y }) => Math.hypot(x - mark.x, y - mark.y) >= APART)) shown.push(mark);
   return shown;

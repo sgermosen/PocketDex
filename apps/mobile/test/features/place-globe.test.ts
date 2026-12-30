@@ -280,10 +280,18 @@ describe('places that everybody knows', () => {
   });
 
   it('never cover each other: the library stays, and the fountain in front of it gives way', () => {
-    expect(withRoom(marksOf(spots)).map(({ k }) => k)).toEqual(['library', 'playground']);
+    expect(withRoom(marksOf(spots), 1).map(({ k }) => k)).toEqual(['library', 'playground']);
     // the same ones seen from closer
-    const closer = marksOf(spots).map((mark) => ({ ...mark, x: mark.x * 4, y: mark.y * 4 }));
-    expect(withRoom(closer).map(({ k }) => k)).toEqual(['library', 'playground', 'fountain']);
+    const closer = marksOf(spots).map((mark) => ({ ...mark, x: mark.x * 8, y: mark.y * 8 }));
+    expect(withRoom(closer, 1).map(({ k }) => k)).toEqual(['library', 'playground', 'fountain']);
+  });
+
+  it('are only the large houses when half a town can be seen', () => {
+    const apart = marksOf(spots).map((mark, i) => ({ ...mark, x: i * 500 }));
+    const kinds = (radiusM: number): string[] => withRoom(apart, scaleFor(radiusM, 350)).map(({ k }) => k);
+    expect(kinds(maxGlobeM)).toEqual(['library']);
+    expect(kinds(defaultGlobeM)).toEqual(['library', 'playground']);
+    expect(kinds(minGlobeM)).toEqual(['library', 'playground', 'fountain']);
   });
 });
 
