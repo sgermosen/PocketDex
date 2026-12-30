@@ -5,7 +5,9 @@ phase: 2
 tier: opus
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-30 11:24
+by: 2026-12-30-a
 needs: [T-276]
 files: [apps/mobile/src/state/game/queue.ts, apps/mobile/src/state/game/store.ts, apps/mobile/src/services/shared/clock.ts, apps/server/src/services/guard.ts, tools/test/wrong-clock.test.ts]
 verify: npx vitest run --project mobile game-sync clock command-queue && npx vitest run --project tools wrong-clock && npx vitest run --project server play
