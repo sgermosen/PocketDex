@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 10:26
 by: 2026-12-29-a
 needs: []
-files: [apps/mobile/src/stage/globe/Walkers.tsx, apps/mobile/src/stage/globe/Trail.tsx, apps/mobile/src/features/globe/GlobeScreen.tsx, apps/mobile/src/features/globe/use-walk-sound.ts (new), apps/mobile/src/services/shared/walk-sound.ts (new), apps/mobile/test/walk-sound.test.ts (new), apps/mobile/src/services/shared/mixer.ts, packages/sound-factory/README.md]
+files: [apps/mobile/src/stage/globe/Walkers.tsx, apps/mobile/src/stage/globe/Trail.tsx, apps/mobile/src/features/globe/GlobeScreen.tsx, apps/mobile/src/features/globe/use-walk-sound.ts (new), apps/mobile/src/services/shared/walk-sound.ts (new), apps/mobile/test/walk-sound.test.ts (new), apps/mobile/src/services/shared/mixer.ts, packages/sound-factory/README.md, apps/mobile/test/mixer.test.ts, apps/mobile/src/stage/globe/feet.ts (new), apps/mobile/src/services/create.ts, apps/mobile/src/services/harness/diary.ts, e2e/globe-sound.spec.ts (new), docs/guides/ADD_A_GLOBE.md]
 verify: npx vitest run --project mobile walk-sound mixer
 parts: []
 ---
@@ -50,13 +50,19 @@ After this task the way sounds like a way: quiet steps on what lies below, birds
 - [ ] `npm run e2e -- globe` is green
 
 ## Where it stands
-**14:50 UTC, 30 December: read and measured, nothing built yet.** The first builder was stopped at 10:34 by a mistake in our own set-up, not by the task. Its plan, in this order:
+**14:55 UTC, 30 December: everything is read and measured, the code begins now.** The very next step is number 1.
 1. `services/shared/walk-sound.ts` (pure) with `test/walk-sound.test.ts`: the table ground -> step, `loopFor(...)`, a counter of feet and a small fader that holds one loop at most
-2. `mixer.ts`: two gaps that this task needs closed. `unlock()` starts only the music, so **a loop that was opened before the first touch never starts**. And a loop plays on at volume 0 when the sounds are switched off, which costs battery. Look first: T-275 (other account) may have changed the mixer since
+2. `mixer.ts`: two gaps that this task needs closed. `unlock()` starts only the music, so **a loop that was opened before the first touch never starts**. And a loop plays on at volume 0 when the sounds are switched off, which costs battery (T-275 has not touched the mixer, seen on 30 December)
 3. The hook `features/globe/use-walk-sound.ts` and its one line in `GlobeScreen.tsx`
-4. The feet in `stage/globe/Walkers.tsx`
-5. In the browser: the app opened again in the middle of an outing, one loop, none after leaving, silence at 0
+4. The feet in `stage/globe/Walkers.tsx`, and on the flat globe
+5. The diary of the pretend phone (`services/create.ts`, `services/harness/diary.ts`): loops and steps get pages of their own, other tests count what stands in `sounds`
+6. In the browser: `e2e/globe-sound.spec.ts`. The app opened again in the middle of an outing, one loop, none after leaving, silence at 0
 
-Decided so far:
-- **The sound of a step comes from `theme.floor.pattern`** (T-280), as a `Record<GroundPattern, ...>`: a new pattern does not compile before somebody has said how it sounds. No list of globes
+Decided so far, with the reason:
+- **The sound of a step comes from `theme.floor.pattern`** (T-280), as a `Record<GroundPattern, ...>`: a new pattern does not compile before somebody has said how it sounds. No list of globes. Lawn = grass, sand = puddles, boards and book pages = wood, drifts = snow, tiles with crumbs and the floor of the tent = path, quilt (and a globe without a floor, which is felt) = grass, lower and quieter
 - **No step for a keeper on wheels.** The figure rolls (`ROLLING` in `stage/keeper/moves.ts`), feet would be wrong
+- **A foot lands every 0.36 s**, because both keys of the clip `walk` (0.72 s) that have the body at its lowest are at 0 and at 0.5. The first one comes 0.36 s after the start
+- **Every step stays below the quietest answer to a touch** (`feel.step`, a tap at 0.35: about -36 LUFS) and about 16 dB below the music
+- **The loop follows what is seen:** rain and snow are heard as long as they fall; otherwise wind close to the edge; otherwise birds while it is light, crickets as soon as the picture lights its lanterns, and in the little world that sleeps under the glass. Under the stars of Moonpage Library it is always night. The air comes from the theme and not from the mood: that one has fireflies in every sleeping globe, and crickets would sing in the snow
+- **Two loops never overlap:** the old one goes in less than a second, then the new one comes in within two. The fader lives outside of React, because a screen that is covered is cleaned up at once and could not fade any more
+- **Nothing at all while the family is too fast** (a veil lies over the picture), with a meeting, or under any sheet

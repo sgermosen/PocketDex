@@ -269,10 +269,10 @@ export function checkLive(live: LiveConfig, raw: RawContent, now: number): LiveC
     ...changed.events.flatMap((e) =>
       byId(live.events, e.id) || e.species.some((id) => live.disabledSpecies.includes(id)) ? festivalProblems(e, raw, live) : [],
     ),
-    // whoever switches one off to make room for another one gets the room
-    ...festivalsTogether(live.events.filter((e) => !live.disabledEvents.includes(e.id) && !windowProblem(e.window)), raw),
     ...live.offers.flatMap((offer) => offerProblems(offer, raw)),
-    ...offersTogether(live.offers, raw),
+    // whoever takes one out to make room for another one gets the room
+    ...festivalsTogether(live.events.filter((e) => !live.disabledEvents.includes(e.id) && !windowProblem(e.window)), raw),
+    ...offersTogether(live.offers.filter((o) => !live.hiddenOffers.includes(o.id)), raw),
     ...announcementProblems(live, now),
     ...creatureProblems(live, raw),
     ...unknownIds(live, raw),

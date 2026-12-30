@@ -57,6 +57,8 @@ const INK = '#33202c';
 const GLOW = '#c98a5a';
 const EYE_PIXELS = 148;
 const MOUTH_PIXELS = 100;
+/** A canvas without a page clips along whole pixels. Drawn this much larger and shrunk again, the white of an eye has a smooth edge. */
+const FINER = 4;
 /** Every expression has a mesh of its own, so these grids count eight times. */
 const CELLS = { eye: 6, mouth: 4 };
 /** Faces on hats, bags and small companions are small themselves. */
@@ -85,15 +87,15 @@ class Sheet {
   paint(largest: number): { texture: Canvas2d; window(job: number, flip?: boolean): number[] } {
     const { width, height, places } = pack(this.#jobs, [largest, largest]);
     const texture = makeCanvas(width, height);
+    texture.imageSmoothingQuality = 'high';
     this.#jobs.forEach(({ draw }, i) => {
       const at = places[i];
-      texture.save();
-      texture.beginPath();
-      texture.rect(at.x - PADDING / 2, at.y - PADDING / 2, at.w + PADDING, at.h + PADDING);
-      texture.clip();
-      texture.translate(at.x, at.y);
-      draw(texture, at.w, at.h);
-      texture.restore();
+      const [w, h] = [at.w + PADDING, at.h + PADDING];
+      const large = makeCanvas(w * FINER, h * FINER);
+      large.scale(FINER, FINER);
+      large.translate(PADDING / 2, PADDING / 2);
+      draw(large, at.w, at.h);
+      texture.drawImage(large.canvas, at.x - PADDING / 2, at.y - PADDING / 2, w, h);
     });
     const window = (job: number, flip = false): number[] => {
       const at: Placed = places[job];

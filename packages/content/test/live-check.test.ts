@@ -169,6 +169,8 @@ describe('an offer', () => {
     ]);
     // one that is refused already is not the fault of the others
     expect(errors({ offers: [...most, small('three', items + 1)] })).toEqual([`offer three: gives ${TOO_MUCH}`]);
+    // nobody can buy what is hidden: whoever takes one out of the shop gets its room
+    expect(errors({ offers: [...most, small('three', 1)], hiddenOffers: ['one'] })).toEqual([]);
   });
 
   it('never gives so much at once that it would be a present', () => {

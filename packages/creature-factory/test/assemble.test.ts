@@ -57,8 +57,10 @@ describe('a mirrored part', () => {
 
 describe('a row', () => {
   const beads = (path: number[][], more = {}) =>
-    new Assembly(look([{ id: 'beads', shape: 'row', n: 12, path, item: { shape: 'ball', r: 0.03, c: 'b' }, ...more }]))
-      .pieces.filter((p) => p.name === 'beads')
+    new Assembly(
+      look([{ id: 'beads', shape: 'row', n: 12, path, item: { shape: 'ball', r: 0.03, c: 'b' }, ...more }]),
+    ).pieces
+      .filter((p) => p.name === 'beads')
       .map((p) => {
         const box = p.patch.bounds();
         return [0, 1, 2].map((k) => (box[k] + box[k + 3]) / 2);

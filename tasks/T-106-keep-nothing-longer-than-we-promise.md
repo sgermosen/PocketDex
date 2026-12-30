@@ -66,9 +66,13 @@ with the child, and nobody is asked again when the grown-up who said yes leaves 
 - [ ] `npm run check` is green
 
 ## Where it stands
-**Works:** `008_limits.sql` is begun (14:50 UTC, 30 December; the first builder was stopped at 11:00 by a mistake in our own set-up, not by the task). Everything is read.
+**Works** (15:05 UTC, 30 December)
+- Step 1: `008_limits.sql` is complete and on GitHub, so it is never changed any more; whatever else the database needs gets the next free number. `forgetHours` in `jobs/cleaning.ts` with its tests in `jobs.test.ts` and `db.test.ts`
 
-**Next step:** `008_limits.sql` with `forgetHours`, then `RECEIPT_YEARS`, the proofs, the command, the new yes on `/link/consent`, the documents and the test of the tables.
+**Next step:** `farewell.ts` with the proofs (`Consents.keepProof`, `accounts/proofs.test.ts`), then `players.ts`, then a line to T-222 that both are free. After that `RECEIPT_YEARS`, the command, the new yes on `/link/consent`, the documents and the test of the tables.
+
+**Found while counting columns against the notice:** the saved game forgets its hours only on the first visit of a day (`forgetHours` in `calendar-roll.ts`). Of a child who does not come any more, while the rest of the family plays on, the exact times of the last 90 days, the numbers of the last day
+and the used map numbers stay for ever. A job has to look after whoever stays away: that is why `players.ts` is in the list.
 
 **Decided, with the reason**
 - `008`, because 007 belongs to T-272 by now and 009 is promised to T-111. On a new database it runs before 010 to 021, on an old one after them, so it only touches tables of 001 to 007.
