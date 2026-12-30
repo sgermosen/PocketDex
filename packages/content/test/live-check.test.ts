@@ -351,17 +351,21 @@ describe('words', () => {
     'http://192.0.2.1',
     'somebody@home',
     '(somebody@home.example)',
-  ])('never lead to a stranger: %s', (address) => {
-    const message = `contains "${address}": web and mail addresses do not belong here, because nobody sees whose they are`;
-    expect(errors(announcement({ body: `Write to ${address} now` }))).toEqual([
-      `announcement "Hello!" text: ${message}`,
-    ]);
+    '612345678',
+    '+34 612 345 678',
+    '(555) 123-4567',
+    '+49 (0) 30 1234567',
+    '0900/123.456',
+    '٠١٢٣ ٤٥٦ ٧٨٩',
+  ])('never lead to a stranger: %s', (way) => {
+    const message = `contains "${way}": addresses and telephone numbers do not belong here, because nobody sees whose they are`;
+    expect(errors(announcement({ body: `Write to ${way} now` }))).toEqual([`announcement "Hello!" text: ${message}`]);
   });
 
   it('with an address are refused wherever somebody can type them', () => {
     const bad = 'Look at evil.example';
     const message =
-      'contains "evil.example": web and mail addresses do not belong here, because nobody sees whose they are';
+      'contains "evil.example": addresses and telephone numbers do not belong here, because nobody sees whose they are';
     expect(errors(announcement({ title: bad }))).toEqual([`announcement "${bad}" title: ${message}`]);
     for (const part of ['name', 'tagline', 'description'] as const)
       expect(errors({ events: [{ ...festival, [part]: bad }] })).toEqual([
@@ -378,7 +382,9 @@ describe('words', () => {
     'From 10.30am on, 1.5.2027 at the latest.',
     'Version 1.4.2 is here, for 4.99 as always, e.g. for tablets.',
     'En EE.UU. abre a las 9.00 h, p. ej. el martes… ¡y ya!',
-  ])('with points in them stay what they are: %s', (body) => {
+    'From 10/03/2027 to 12-03-2027, or 2027-03-10 – 2027-03-12.',
+    'After 1.000.000 steps: 5, 4, 3, 2, 1, 0, 1, 2, 3, 4, 5!',
+  ])('with points and numbers in them stay what they are: %s', (body) => {
     expect(errors(announcement({ body }))).toEqual([]);
   });
 

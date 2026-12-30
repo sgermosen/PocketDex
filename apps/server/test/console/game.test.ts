@@ -211,7 +211,7 @@ describe('the live settings', () => {
       [
         'the way to a stranger',
         news('Hello!', 'Look at evil\u200b.example'),
-        'announcement "Hello!" text: contains "evil.example": web and mail addresses do not belong here, because nobody sees whose they are',
+        'announcement "Hello!" text: contains "evil.example": addresses and telephone numbers do not belong here, because nobody sees whose they are',
       ],
       [
         'the Keeper Pass for a few buttons',
