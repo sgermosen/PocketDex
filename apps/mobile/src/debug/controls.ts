@@ -151,8 +151,8 @@ export const controls = {
 
   /** true = no network. */
   offline: (on: boolean): void => airplane.switch(on),
-  /** answer: what somebody taps when the phone asks. 'unasked' = "no, but ask me again", as on Android after a first "no". */
-  permit: (which: 'steps' | 'location' | 'camera', permission: Permission, answer?: Permission): void =>
+  /** notes = reminders. answer: what somebody taps when the phone asks. 'unasked' = "no, but ask me again", as on Android after a first "no". */
+  permit: (which: 'steps' | 'location' | 'camera' | 'notes', permission: Permission, answer?: Permission): void =>
     simulation.setPermission(which, permission, answer),
   /** Holds a QR code in front of the camera. Waits until a scanner is open; false = none was opened. */
   async scan(text: string, timeoutMs = 5_000): Promise<boolean> {

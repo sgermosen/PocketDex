@@ -1,13 +1,16 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
-import { feel, glide, Portrait, useText, useTheme } from '../../ui/index.ts';
+import { feel, glide, Portrait, useTheme } from '../../ui/index.ts';
 import type { Friend } from './friends.ts';
 import type { Box } from './places.ts';
-import { familyPhoto } from './places.ts';
+import { EDGE, familyPhoto } from './places.ts';
+
+/** Above and below the stickers. */
+const AIR = 6;
 
 export interface PaintedProps {
   /** What is free for them. */
-  room: Box & { left: number };
+  room: Box & { top: number };
   /** The ones that everybody sees first: the buddy, the team, the newest. */
   friends: readonly Friend[];
   /** The one that we look at. */
@@ -19,26 +22,25 @@ export interface PaintedProps {
 
 /** The meadow on phones without the 3D picture: a family photo made of stickers. A touch brings one of them to the front, as in the real garden. */
 export function Painted({ room, friends, star, onFriend, onGround }: PaintedProps) {
-  const t = useText();
-  const seats = familyPhoto(star ? 1 : friends.length, room);
-  const big = star ? Math.max(0, Math.min(room.width > 500 ? 320 : 208, room.height - 12, room.width)) : 0;
+  const free = { width: room.width - 2 * EDGE, height: room.height - room.top - 2 * AIR };
+  const seats = familyPhoto(star ? 1 : friends.length, free);
+  const big = star ? Math.max(0, Math.min(room.width > 500 ? 320 : 208, free.height, free.width)) : 0;
   return (
     <>
       {star ? (
+        // the round button and the way back of the phone do the same and have a name, so nobody hears it twice
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={onGround}
-          accessibilityRole="button"
-          accessibilityLabel={t('garden.back')}
+          accessible={false}
+          focusable={false}
+          aria-hidden
           testID="painted-ground"
         />
       ) : null}
-      <View
-        style={[styles.meadow, { left: room.left, width: room.width, height: room.height }]}
-        pointerEvents="box-none"
-      >
+      <View style={[styles.meadow, { top: room.top + AIR, ...free }]} pointerEvents="box-none">
         {star ? (
-          <Sticker friend={star} size={big} x={room.width / 2} y={room.height / 2} turn={0} onPress={onFriend} />
+          <Sticker friend={star} size={big} x={free.width / 2} y={free.height / 2} turn={0} onPress={onFriend} />
         ) : (
           friends.map((friend, i) => (
             <Sticker key={friend.creature.uid} friend={friend} {...seats[i]!} onPress={onFriend} />
@@ -89,6 +91,6 @@ function Sticker({ friend, size, x, y, turn, onPress }: StickerProps) {
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 const styles = StyleSheet.create({
-  meadow: { position: 'absolute', top: 0 },
+  meadow: { position: 'absolute', left: EDGE },
   sticker: { position: 'absolute' },
 });

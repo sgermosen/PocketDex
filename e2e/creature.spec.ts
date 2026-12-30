@@ -160,6 +160,7 @@ test('a level, and every reason why the next one waits', async ({ game }) => {
   await game.picture('waits-for-keeper', ALL_SIZES);
   await put(5, { thread: 110, buttons: 900 });
   await expect(game.text('30 more thread. Every Brumigo you help brings some.')).toBeVisible();
+  await game.picture('waits-for-thread-only', ALL_SIZES);
   await put(5, { thread: 900, buttons: 197 });
   await expect(game.text(/^1 more button\./)).toBeVisible();
   await game.picture('waits-for-one-button', ALL_SIZES);
@@ -275,8 +276,13 @@ test('Pieceful grows up with two thumbs, and with two touches for big buttons', 
 
   await game.do((g) => g.nav.reset('globe'));
   await game.do((g) => g.stores.device.getState().change({ bigButtons: true, calmMotion: true, leftHanded: true }));
-  const second = await visit(game, setting);
+  const second = await visit(game, { ...setting, player: { ...BAG, ...RICH } });
   await game.picture('left-handed');
+  // one touch each: nothing has to be pulled or held
+  await game.tap(/^Marshmallow/);
+  await expect.poll(async () => (await friend(game, second))!.fedCount).toBe(1);
+  await game.tap(/^To level 2/);
+  expect((await friend(game, second))!.level).toBe(2);
   await game.page.getByTestId('glow-up').last().click();
   await game.tap('One thumb');
   await expect(game.text('One thumb is there. Now the other one!')).toBeVisible();
@@ -293,13 +299,20 @@ test('the clock strikes five while somebody is still thinking', async ({ game })
   const early = await game.do(
     (g) => g.stores.game.getState().content.species.find((one) => one.glowUp?.when === 'day')!.id,
   );
-  for (const [language, day, line, size] of [
-    ['en', '2026-05-25', 'Not yet. Everything in its own time.', 'phone'],
-    ['es', '2026-05-26', 'Todavía no. Cada cosa a su tiempo.', 'small'],
-  ] as const) {
+  const lines = { en: 'Not yet. Everything in its own time.', es: 'Todavía no. Cada cosa a su tiempo.' };
+  for (const [i, [language, size]] of (
+    [
+      ['en', 'phone'],
+      ['es', 'phone'],
+      ['en', 'small'],
+      ['es', 'small'],
+      ['en', 'tablet'],
+      ['es', 'tablet'],
+    ] as const
+  ).entries()) {
     await game.do((g, locale) => g.stores.device.getState().change({ locale }), language);
     await game.page.setViewportSize(SIZES[size]);
-    await game.do((g, at) => g.setTime(at), `${day}T16:58`);
+    await game.do((g, at) => g.setTime(at), `2026-05-${25 + i}T16:58`);
     const uid = await visit(game, { speciesId: early, creature: { love: HEARTS[2] }, player: RICH });
     await expect(game.page.getByTestId('glow-up').last()).toBeVisible({ timeout: 20_000 });
     await game.page.getByTestId('glow-up').last().click();
@@ -307,8 +320,9 @@ test('the clock strikes five while somebody is still thinking', async ({ game })
     await game.do((g) => g.setTime('17:01'));
     await game.page.getByTestId('glow-start').last().click();
     await game.at('creature');
-    await expect(game.text(line)).toBeVisible();
-    await game.page.screenshot({ path: `.shots/creature/too-late.${language}.png` });
+    await expect(game.text(lines[language])).toBeVisible();
+    await game.page.waitForTimeout(600);
+    await game.page.screenshot({ path: `.shots/creature/too-late.${size}.${language}.png` });
     expect((await friend(game, uid))!.speciesId).toBe(early);
     await expect(game.page.getByTestId('glow-up')).toHaveCount(0, { timeout: 20_000 });
     await game.do((g) => g.nav.reset('globe'));

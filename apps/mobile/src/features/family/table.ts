@@ -91,8 +91,8 @@ const placeOf = (size: number, name: Box) => {
  */
 function plan(count: number, width: number, place: ReturnType<typeof placeOf>) {
   const others = Math.max(0, count - 1);
-  /** One at the back, or two beside each other. */
-  const back = others === 0 ? 0 : others % 2 ? 1 : 2;
+  /** One at the back, or two beside each other. Two alone sit at the sides, left and right of the jar. */
+  const back = others % 2 ? 1 : others > 2 ? 2 : 0;
   const sides = (others - back) / 2;
   const a = (width - place.width) / 2;
   const row = place.height + AIR;
@@ -109,6 +109,12 @@ function plan(count: number, width: number, place: ReturnType<typeof placeOf>) {
   return { back, sides, a, fromFront, fromBack, span };
 }
 
+/** Wood behind the jar when nobody sits at the back. */
+const ALONE = 26;
+const jarAlone = (jar: Box): number => ALONE * 1.5 + jar.height / 2;
+/** On a phone the jar of a long table stands so near to the back that it is seen before anybody scrolls. */
+const FIRST_LOOK = 215;
+
 /** Places around the table, clockwise. The first one is at the front in the middle. */
 export function seats(count: number, width: number, height: number, name: Box = NO_NAME): Seat[] {
   if (count < 1) return [];
@@ -122,7 +128,11 @@ export function seats(count: number, width: number, height: number, name: Box = 
     { length: sides },
     (_, i): Seat => ({
       x: x - a,
-      y: sides === 1 ? (top + bottom) / 2 : first + ((last - first) * i) / (sides - 1),
+      y: !back
+        ? Math.min(jarAlone(jarSize(count, width)), first)
+        : sides === 1
+          ? (top + bottom) / 2
+          : first + ((last - first) * i) / (sides - 1),
       size,
     }),
   );
@@ -140,29 +150,36 @@ export interface TableLayout {
   top: { x: number; y: number; width: number; height: number };
 }
 
-/** Wood behind the jar when nobody sits at the back. */
-const ALONE = 26;
-
 /** The lowest table at which nobody touches somebody else, a name or the jar. */
 export function layTable(count: number, width: number, name: Box): TableLayout {
   const place = placeOf(faceSize(count, width), name);
-  const { a, span } = plan(count, width, place);
-  if (count < 2) {
-    const jar = jarSize(count, width);
-    const deep = ALONE + jar.height + 2 * AIR + place.above;
+  const { a, back, span, fromFront } = plan(count, width, place);
+  const jar = jarSize(count, width);
+  if (!back) {
+    const deep = Math.max(
+      ALONE + jar.height + 2 * AIR + place.above,
+      count > 1 ? place.above + fromFront - ALONE / 2 : 0,
+    );
     const height = Math.ceil(ALONE / 2 + deep + place.below);
     return {
       height,
       seats: seats(count, width, height, name),
-      jar: { x: width / 2, y: ALONE * 1.5 + jar.height / 2 },
+      jar: { x: width / 2, y: jarAlone(jar) },
       top: { x: width / 2 - a, y: ALONE / 2, width: 2 * a, height: deep },
     };
   }
   const height = Math.ceil(place.above + span + place.below);
+  const middle = place.above + span / 2 + (place.below - place.above) / 2;
   return {
     height,
     seats: seats(count, width, height, name),
-    jar: { x: width / 2, y: place.above + span / 2 + (place.below - place.above) / 2 },
+    jar: {
+      x: width / 2,
+      y:
+        width < LARGE.from
+          ? Math.min(middle, Math.max(FIRST_LOOK - jar.height / 2, place.height + AIR + jar.height / 2))
+          : middle,
+    },
     top: { x: width / 2 - a, y: place.above, width: 2 * a, height: span },
   };
 }

@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: S
 area: ops
-status: open
+status: taken
+since: 2026-12-30 04:48
+by: 2026-12-30-a
 needs: []
 files: [.github/workflows/assets.yml, .github/workflows/containers.yml, tools/last-assets.mjs (new), tools/test/last-assets.test.ts (new), packages/creature-factory/README.md, infra/README.md]
 verify: npx vitest run --project tools last-assets && npx vitest run --project creature-factory packs
@@ -38,3 +40,6 @@ week and does not know the one of another tag, so sooner or later everything is 
 ## Done when
 - [ ] A run without changes since the last tag builds no model and has the same version of the list
 - [ ] The README of the factory and `infra/README.md` say where the files come from
+
+## Where it stands
+Just started.

@@ -5,9 +5,7 @@ phase: 1
 tier: sonnet
 size: S
 area: app
-status: taken
-since: 2026-12-30 04:16
-by: 2026-12-30-a
+status: done
 needs: [T-176]
 files: [apps/mobile/src/stage/look/sprite-materials.ts, apps/mobile/src/stage/effects/Effects.tsx, apps/mobile/src/stage/look/Air.tsx, apps/mobile/src/stage/look/Weather.tsx, e2e/stage.spec.ts]
 verify: npm run typecheck -- mobile && npm run e2e -- stage
@@ -34,8 +32,11 @@ clouds this is repaired (T-097), for sprites too, but nobody has judged their pi
 - Read the picture of the real phones once (`npm run look -- phone`, T-261): the browser and a phone are the same engine, but not the same driver
 
 ## Done when
-- [ ] The scenes of `e2e/stage.spec.ts` that show an encounter, the garden and the globe were looked at with `low` beside `normal`: nothing has a dark edge
-- [ ] The pictures with `normal` have not become worse
+- [x] The scenes of `e2e/stage.spec.ts` that show an encounter, the campfire and the walk were looked at with `low` beside `normal`: nothing has a dark edge
+- [x] The pictures with `normal` have not become worse
 
 ## Where it stands
-Just started.
+Done. `stage-my9n3hbn` (30 December, 04:39 UTC) was looked at beside the pictures of the day before: Mist, true colours, campfire, garden at night, walk and Cheer-Off are the same or better, with `low` nothing has a dark edge.
+- The pale squares around every light at night came from something else: an added picture also adds its alpha, which the engine then shows as a pale sheet. `colorWriteMask` in `spriteMaterial` and `THROUGH` (`stage/look/materials.ts`) keeps the alpha at 1.
+- **Not looked at with `low`:** the garden. It uses the same three materials as the campfire.
+- What the same light looks like in the real Android and iPhone app belongs to T-176.

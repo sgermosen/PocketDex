@@ -5,7 +5,6 @@
  * Once a day the phone asks whether a square is still the same: a dangerous place may have been taken out of it.
  */
 import type { AtlasPack } from '@game/core';
-import { HOUR } from '@game/core';
 import type { PlacedGlobe, QuietSpot } from '@game/globe';
 import { packsFor } from '@game/globe';
 import type { LocalStorage, NetService, SecureStorage } from '../contracts/services.ts';
@@ -19,7 +18,7 @@ export interface Regions {
    */
   load(globe: PlacedGlobe, seen?: readonly AtlasPack[]): Promise<AtlasPack[]>;
   /**
-   * Asks for each square whose last question is most of a day old. The same as `load` when something has changed, null when nothing is
+   * Asks for each square that nobody has asked for on this day. The same as `load` when something has changed, null when nothing is
    * new. A map that is here stays when the server cannot be reached.
    */
   renew(globe: PlacedGlobe): Promise<AtlasPack[] | null>;
@@ -34,17 +33,22 @@ export interface RegionDeps {
   local(): LocalStorage;
   net(): NetService;
   secure(): SecureStorage;
-  now(): number;
+  /**
+   * The day of the family, 'YYYY-MM-DD'. A day and not 24 hours: what was written down on Monday counts on Tuesday from the first
+   * minute, also for whoever plays in the afternoon today and in the morning tomorrow.
+   */
+  today(): string;
 }
-
-/** A little less than a day, so that a family that plays every afternoon asks every afternoon. */
-const ASK_AGAIN_MS = 20 * HOUR;
 
 interface News {
   /** null = the square came with an older version of the app, or from somewhere without a name. */
   tag: string | null;
-  asked: number;
+  /** The last day on which somebody has answered. Any other day asks again, so a clock that was wrong once does no harm. */
+  day: string;
+  /** Nobody had made a map of this square: the open sea, or a country that comes later. */
+  none?: true;
 }
+const isNone = (error: unknown): boolean => error instanceof NetError && error.code === 'notFound';
 
 const isSpot = (v: unknown): v is QuietSpot => {
   const spot = v as Partial<QuietSpot> | null;
@@ -57,17 +61,24 @@ function isNear(a: string, b: string): boolean {
   return Math.abs(ax! - bx!) <= 1 && Math.abs(ay! - by!) <= 1;
 }
 
-export function createRegions({ local, net, secure, now }: RegionDeps): Regions {
+export function createRegions({ local, net, secure, today }: RegionDeps): Regions {
   /** The names of the answers in memory. A square that somebody has looked at and then keeps is not asked for twice. */
   const tags = new WeakMap<AtlasPack, string>();
   /** Counts whatever changes which squares belong here. A slow answer never brings back a square that has gone. */
   let turn = 0;
+  /** The squares of the globe that stands now. Nothing else is written down, however late it arrives. */
+  let wanted: readonly string[] = [];
 
   const known = async (): Promise<string[]> => (await local().get<string[]>(regionListKey)) ?? [];
   const news = async (): Promise<Record<string, News>> =>
     (await local().get<Record<string, News>>(regionNewsKey)) ?? {};
-  const note = async (id: string, tag: string | null): Promise<void> =>
-    local().set(regionNewsKey, { ...(await news()), [id]: { tag, asked: now() } satisfies News });
+  /** On a phone without room it stays unsaid, and the square is asked for once more the next time. */
+  const note = async (id: string, what: Omit<News, 'day'>): Promise<void> => {
+    const all = { ...(await news()), [id]: { ...what, day: today() } satisfies News };
+    await local()
+      .set(regionNewsKey, all)
+      .catch(() => undefined);
+  };
   const keyOf = (id: string): string => {
     const [, x, y] = id.split('/').map(Number);
     return regionKey(x!, y!);
@@ -76,6 +87,17 @@ export function createRegions({ local, net, secure, now }: RegionDeps): Regions 
   async function kept(id: string): Promise<AtlasPack | null> {
     const pack = await local().get<AtlasPack>(keyOf(id));
     return pack?.id === id ? pack : null;
+  }
+  async function write(fresh: AtlasPack): Promise<void> {
+    const { id } = fresh;
+    try {
+      const ids = await known();
+      if (!ids.includes(id)) await local().set(regionListKey, [...ids, id]);
+      await local().set(keyOf(id), fresh);
+      await note(id, { tag: tags.get(fresh) ?? null });
+    } catch {
+      // a full phone. The map is in memory, that is enough for today, and it is asked for once more the next time
+    }
   }
   /** null = still the same as the one with this tag. */
   async function ask(id: string, tag: string | null): Promise<AtlasPack | null> {
@@ -97,13 +119,23 @@ export function createRegions({ local, net, secure, now }: RegionDeps): Regions 
     underWay.set(id, answer);
     return answer;
   }
-  async function pack(id: string, seen: readonly AtlasPack[]): Promise<AtlasPack> {
+  /** null = nobody has made a map of this square. */
+  async function pack(id: string, seen: readonly AtlasPack[], mayWait: boolean): Promise<AtlasPack | null> {
     const old = await kept(id);
     if (old) return old;
-    const fresh = seen.find((one) => one.id === id) ?? (await fetched(id));
-    await local().set(regionListKey, [...new Set([...(await known()), id])]);
-    await local().set(keyOf(id), fresh);
-    await note(id, tags.get(fresh) ?? null);
+    let fresh = seen.find((one) => one.id === id);
+    const last = (await news())[id];
+    // renew() asks for it tomorrow. Nobody stands at a dangerous place and waits for a slow network because of the sea
+    if (!fresh && last?.none && mayWait && last.day === today()) return null;
+    try {
+      fresh ??= await fetched(id);
+    } catch (error) {
+      // without a network it is what it was
+      if (!isNone(error) && !last?.none) throw error;
+      if (isNone(error) && wanted.includes(id)) await note(id, { tag: null, none: true });
+      return null;
+    }
+    if (wanted.includes(id)) await write(fresh);
     return fresh;
   }
 
@@ -132,27 +164,26 @@ export function createRegions({ local, net, secure, now }: RegionDeps): Regions 
     async load(globe, seen = []) {
       turn++;
       const needed = packsFor(globe);
-      const packs: AtlasPack[] = [];
-      let refused: unknown;
-      for (const id of needed) {
-        try {
-          packs.push(await pack(id, seen));
-        } catch (error) {
-          // nobody has made a map of this square: the streets of the others are better than a meadow
-          if (!(error instanceof NetError && error.code === 'notFound')) throw error;
-          refused = error;
+      wanted = needed;
+      let packs: AtlasPack[] = [];
+      // the streets of the other squares are better than a meadow. When there is no other, it is asked for in any case
+      for (const mayWait of [true, false]) {
+        packs = [];
+        for (const id of needed) {
+          const one = await pack(id, seen, mayWait);
+          if (one) packs.push(one);
         }
+        if (packs.length) break;
       }
-      if (packs.length === 0) throw refused;
+      if (!packs.length) throw new NetError('notFound', 'Nobody has made a map of this region yet', 404);
+      // there is another globe by now, or none: whatever lies here belongs to that one
+      if (wanted !== needed) return withOwn(packs);
       const old = (await known()).filter((id) => !needed.includes(id));
       for (const id of old) await local().remove(keyOf(id));
-      if (old.length) {
-        await local().set(regionListKey, needed);
-        await local().set(
-          regionNewsKey,
-          Object.fromEntries(Object.entries(await news()).filter(([id]) => needed.includes(id))),
-        );
-      }
+      if (old.length) await local().set(regionListKey, needed);
+      const all = Object.entries(await news());
+      const rest = all.filter(([id]) => needed.includes(id));
+      if (rest.length < all.length) await local().set(regionNewsKey, Object.fromEntries(rest));
       const spots = await quiet();
       const here = spots.filter(({ id }) => needed.some((one) => isNear(id, one)));
       if (here.length < spots.length) await keepQuiet(here);
@@ -164,28 +195,26 @@ export function createRegions({ local, net, secure, now }: RegionDeps): Regions 
       let changed = false;
       for (const id of packsFor(globe)) {
         const old = await kept(id);
-        if (mine !== turn) return null;
-        // nobody had made a map of this square, or it is not here yet: that is the work of load(). The others are looked after all the same
-        if (!old) continue;
-        packs.push(old);
         const last = (await news())[id];
-        // a clock that was wrong once must not keep a phone silent for years
-        const since = now() - (last?.asked ?? Number.NEGATIVE_INFINITY);
-        if ((since >= 0 && since < ASK_AGAIN_MS) || !net().online()) continue;
-        let fresh: AtlasPack | null;
+        if (mine !== turn) return null;
+        // not here yet: that is the work of load(). The others are looked after all the same
+        if (!old && !last?.none) continue;
+        if (old) packs.push(old);
+        if (last?.day === today() || !net().online()) continue;
+        let fresh: AtlasPack | null = null;
         try {
-          fresh = await ask(id, last?.tag ?? null);
-        } catch {
+          fresh = await ask(id, old ? (last?.tag ?? null) : null);
+        } catch (error) {
           // offline, or a server that is busy: the map stays, and the next time somebody opens the app it is asked for again
-          continue;
+          if (old || !isNone(error)) continue;
         }
         if (mine !== turn) return null;
         if (fresh) {
-          await local().set(keyOf(id), fresh);
-          packs[packs.length - 1] = fresh;
+          if (old) packs.pop();
+          packs.push(fresh);
           changed = true;
-        }
-        await note(id, fresh ? (tags.get(fresh) ?? null) : (last?.tag ?? null));
+          await write(fresh);
+        } else await note(id, old ? { tag: last?.tag ?? null } : { tag: null, none: true });
       }
       return changed ? withOwn(packs) : null;
     },
@@ -194,6 +223,7 @@ export function createRegions({ local, net, secure, now }: RegionDeps): Regions 
     keepQuiet,
     async forget() {
       turn++;
+      wanted = [];
       for (const id of await known()) await local().remove(keyOf(id));
       await local().remove(regionListKey);
       await local().remove(regionNewsKey);

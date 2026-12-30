@@ -84,9 +84,9 @@ The journey sends children here for four kinds of goals (treats, hearts, levels,
 - A pet name stays in this family: never in a trade, a gift, a Cheer-Off or a log
 
 ## Done when
-- [ ] The doors "Lives with you" on the page of a species (`features/album/Living.tsx`, T-040) appear by themselves now that `creature` exists: a test in `e2e/creature.spec.ts` goes through one, and its picture was looked at
+- [x] The doors "Lives with you" on the page of a species (`features/album/Living.tsx`, T-040) appear by themselves now that `creature` exists: a test in `e2e/creature.spec.ts` goes through one, and its picture was looked at
 - [ ] A child who cannot read feeds, levels and starts a Glow-Up by pictures alone; everything also works with `bigButtons`, with a screen reader and without the 3D picture
-- [ ] Every line of `glowSteps` and every refusal was seen in both languages on `small`, `phone` and `tablet`, and two pictures of each screen were taken with `stage: true` and looked at
+- [x] Every line of `glowSteps` and every refusal was seen in both languages on `small`, `phone` and `tablet`, and two pictures of each screen were taken with `stage: true` and looked at
 - [ ] `npm run check` is green
 
 ## Where it stands
@@ -94,4 +94,7 @@ The journey sends children here for four kinds of goals (treats, hearts, levels,
   name, photo, album page, sending home, a friend who is gone, the Glow-Up alone and for two (also with `bigButtons` and in the last second before five). `e2e/creature.spec.ts` plays all of it, the unit tests are in `apps/mobile/test/features/creature.test.ts`.
 - **Moved:** `ThumbPad` lives in `ui/game/` now, the handshake takes it from there.
 - **Missing:** a second pair of eyes, and one look at a real phone: the treat in the hand and two thumbs at once were only played in the browser.
+- **Two boxes are open on purpose:** nobody has listened to the page with a real screen reader yet (names and roles of every button are played in the browser, treats, level and Glow-Up with `bigButtons` as well), and the whole `npm run check` was
+  not run at the end, only its parts for these files: types of all packages, `biome`, the unit tests of `mobile` for this page and the rules, `i18n`.
 - **Look first at:** a small phone *with* the 3D picture (`stage.small.en.png`): the round button of the team lies over the edge of the podium, because `OnStage` tells the camera nothing about the buttons at the side. All three sizes keep 160 points for the friend.
+- **Seen once:** with the 3D picture the Glow-Up screen can stand there for a moment before the friend has arrived (`stage-glow-before.en.png`). The button works already and the light has its own clock, so nobody gets stuck.

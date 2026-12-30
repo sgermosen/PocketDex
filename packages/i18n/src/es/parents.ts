@@ -43,6 +43,21 @@ export const parents = {
     join: { title: 'Unirse a una familia con un código', text: 'Alguien de tu familia te lo muestra.' },
     privacy: { title: 'Privacidad', text: 'Lo que sabemos, y lo que nadie sabe.' },
   },
+  remind: {
+    title: 'Recordarme un paseo',
+    off: 'No',
+    when: '{days}, {time}',
+    note: 'Me pediste que te lo recordara: ¿un paseíto en familia?',
+    switch: 'Recuérdame',
+    silent: 'Solo en este teléfono. Si ya nadie abre el juego, se calla solo.',
+    days: '¿Qué días? Uno o dos',
+    hour: '¿A qué hora?',
+    earlier: 'Más temprano',
+    later: 'Más tarde',
+    school: 'De lunes a viernes llega después de la escuela: {time} o más tarde.',
+    how: 'Esto es lo que vas a leer',
+    quiet: 'Tu teléfono no nos deja sonar. Puedes cambiarlo en sus ajustes.',
+  },
   giveBack: 'Listo, devolver el teléfono',
 
   report: {

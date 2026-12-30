@@ -1,6 +1,6 @@
 /** The map on the phone: asked for once a day, never changed during a walk, and the places that a grown-up has taken out. */
 import type { AtlasPack, QuietCircle, Vec2 } from '@game/core';
-import { DAY, HOUR, MINUTE, project, unproject } from '@game/core';
+import { DAY, dayKey, HOUR, MINUTE, project, unproject } from '@game/core';
 import type { PlacedGlobe } from '@game/globe';
 import { packsFor } from '@game/globe';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -46,7 +46,7 @@ async function start(): Promise<void> {
       local: () => phone.local,
       net: () => phone.server.net,
       secure: () => secure,
-      now: () => phone.time.now,
+      today: () => dayKey({ now: phone.time.now, tz: 0 }),
     }),
     isKid: () => false,
     random: (n) => new Uint8Array(n),
@@ -89,11 +89,11 @@ beforeEach(async () => {
 
 describe('the map of a phone', () => {
   it('is asked for once a day, square by square', async () => {
-    await device.renewRegions();
-    later(19 * HOUR);
+    // the last minute of the day on which the globe was placed, and the first one of the next
+    later(DAY - 1 - (phone.time.now % DAY));
     await device.renewRegions();
     expect(asked()).toBe(0);
-    later(1 * HOUR);
+    later(1);
     await device.renewRegions();
     expect(asked()).toBe(SQUARES.length);
     for (let i = 0; i < 5; i++) await device.renewRegions();
@@ -145,6 +145,52 @@ describe('the map of a phone', () => {
     later(DAY);
     await device.renewRegions();
     expect(quietOf(maps.at(-1)!)).toEqual([{ x: 5, y: 6, r: 80 }]);
+  });
+
+  it('is there without a network although nobody has made one of its squares, and "not here" waits for nobody', async () => {
+    const answer = phone.server.routes[ATLAS]!;
+    phone.server.routes[ATLAS] = (question) => {
+      if (`12/${question.params!.x}/${question.params!.y}` === SQUARES[0])
+        throw new NetError('notFound', 'no map', 404);
+      return answer(question);
+    };
+    await now().removeGlobe();
+    await now().placeGlobe(GLOBE);
+    phone.server.requests.length = 0;
+    // a slow network outside: whoever says "not safe" does not stand there and wait for a square that is not there
+    await now().keepQuiet(POS);
+    expect(asked()).toBe(0);
+    expect(maps.at(-1)!.map(({ id }) => id)).toEqual(SQUARES.slice(1));
+
+    later(DAY);
+    phone.server.online = false;
+    await start();
+    await device.loadRegions();
+    expect(now().region).toBe('ready');
+    expect(maps.at(-1)!.map(({ id }) => id)).toEqual(SQUARES.slice(1));
+
+    // somebody has made it: it comes on the next day without anybody doing anything
+    phone.server.online = true;
+    phone.server.routes[ATLAS] = answer;
+    await device.renewRegions();
+    expect(maps.at(-1)!.map(({ id }) => id)).toEqual(SQUARES);
+  });
+
+  it('is drawn without the dangerous place also when the phone has no room left to write it down', async () => {
+    taken[SQUARES[0]!] = [{ x: 5, y: 6, r: 80 }];
+    later(DAY);
+    const { set } = phone.local;
+    phone.local.set = async (key, value) => {
+      if (key.startsWith('region/')) throw new Error('No space left on device');
+      return set.call(phone.local, key, value);
+    };
+    await device.renewRegions();
+    expect(quietOf(maps.at(-1) ?? [])).toHaveLength(1);
+    phone.local.set = set;
+    // it was not written down, so it is asked for once more
+    phone.server.requests.length = 0;
+    await device.renewRegions();
+    expect(asked()).toBeGreaterThan(0);
   });
 
   it('stays when nobody answers, and is asked for as soon as somebody does', async () => {
@@ -222,6 +268,20 @@ describe('the map of a phone', () => {
     await device.renewRegions();
     expect([...phone.local.items.keys()].filter((key) => key.startsWith('region/'))).toEqual([]);
     expect(maps.flat()).toEqual([]);
+  });
+
+  it('that was still on its way is not written down any more when the globe has gone', async () => {
+    await now().removeGlobe();
+    let arrive = (): void => undefined;
+    phone.server.before = () => new Promise<void>((done) => void (arrive = done));
+    const placing = now().placeGlobe(GLOBE);
+    await expect.poll(() => asked()).toBe(1);
+    await now().removeGlobe();
+    phone.server.before = () => undefined;
+    arrive();
+    await placing;
+    expect([...phone.local.items.keys()].filter((key) => key.startsWith('region/'))).toEqual([]);
+    expect(now()).toMatchObject({ globe: null, region: 'none' });
   });
 
   it('is asked for again when the clock of the phone was years ahead once', async () => {

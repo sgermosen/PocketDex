@@ -3,7 +3,7 @@ import type { Clock, Command, Creature, GameContent, PlayerState, Pot } from '@g
 import { BALANCE, execute, FESTIVAL_REALM, newPlayer } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import { friendOf, inFrontOf, keeps, linesOf, sorted, threadFor } from '../../src/features/garden/friends.ts';
-import { CHIP, chipsAt, familyPhoto, sideAt } from '../../src/features/garden/places.ts';
+import { CHIP, chipsAt, familyPhoto, onGrass, ROUND_BUTTON } from '../../src/features/garden/places.ts';
 import type { Step } from '../../src/features/garden/pots.ts';
 import { keyOf, nextStep, potsOf, seedsOf, sleepersIn } from '../../src/features/garden/pots.ts';
 import { potsOnScreen } from '../../src/stage/scenes/garden-view.ts';
@@ -211,39 +211,32 @@ describe('everybody', () => {
 });
 
 describe('the places on the screen', () => {
+  /** top = edge of the phone and HUD, edge = of the phone below the tab bar. */
   const PHONES = [
-    { width: 320, height: 568, top: 88, foot: 80 },
-    { width: 390, height: 844, top: 135, foot: 80 },
-    { width: 820, height: 1180, top: 112, foot: 80 },
+    { width: 320, height: 568, top: 88, edge: 0 },
+    { width: 375, height: 667, top: 108, edge: 0 },
+    { width: 360, height: 740, top: 112, edge: 24 },
+    { width: 390, height: 844, top: 135, edge: 34 },
+    { width: 820, height: 1180, top: 112, edge: 20 },
   ];
-  it.each(PHONES)('keep all buttons apart on $width x $height, for both hands', ({ width, height, top, foot }) => {
-    const bottom = 78 + 16 + foot;
-    const room = { width, height: height - top - bottom };
-    for (const leftHanded of [false, true])
-      for (const count of [1, 2, 3, 4])
-        for (const painted of [false, true]) {
-          const covers = { top: Math.ceil(top / 40) * 40, bottom: Math.ceil(bottom / 40) * 40, left: 0, right: 0 };
-          const seen = potsOnScreen(count, { width, height }, covers).map(({ x, y }) => ({ x, y: y - top }));
-          const chips = chipsAt(count, room, painted ? null : seen);
-          const side = sideAt(4, room, chips, leftHanded);
-          for (const [i, { x, y }] of chips.entries()) {
+  it.each(PHONES)('are free for every button and every pot on $width x $height', ({ width, height, top, edge }) => {
+    // one line or two on the big button
+    for (const big of [80, 96])
+      for (const count of [1, 2, 3, 4]) {
+        const bottom = 78 + edge + 16 + big + (onGrass(height) ? ROUND_BUTTON + 8 : 0);
+        const room = { width, height: height - top - bottom };
+        const covers = { top: Math.ceil(top / 40) * 40, bottom: Math.ceil(bottom / 40) * 40, left: 0, right: 0 };
+        const seen = potsOnScreen(count, { width, height }, covers).map(({ x, y }) => ({ x, y: y - top }));
+        for (const pots of [null, seen])
+          for (const [i, { x, y }] of chipsAt(count, room, pots).entries()) {
             expect(x - CHIP / 2).toBeGreaterThanOrEqual(0);
             expect(x + CHIP / 2).toBeLessThanOrEqual(width);
             expect(y + CHIP).toBeLessThanOrEqual(room.height);
-            if (i) expect(x - chips[i - 1]!.x).toBeGreaterThanOrEqual(CHIP);
-            const beside = leftHanded ? x - CHIP / 2 >= 72 : x + CHIP / 2 <= width - 72;
-            expect(beside || room.height - side.bottom <= y, `pot ${i + 1} of ${count}`).toBe(true);
+            if (i) expect(x - chipsAt(count, room, pots)[i - 1]!.x).toBeGreaterThanOrEqual(CHIP);
+            // the button never lies on its own pot
+            if (pots) expect(y).toBeGreaterThan(pots[i]!.y - 2);
           }
-          expect(side.columns).toBe(1);
-          expect(side.bottom + 4 * 61 + 3 * side.gap).toBeLessThanOrEqual(room.height);
-        }
-  });
-
-  it('put the round buttons into two columns when a phone is too low for one', () => {
-    const room = { width: 320, height: 262 };
-    const chips = chipsAt(4, room, null);
-    expect(sideAt(4, room, chips, false)).toEqual({ bottom: CHIP + 4, columns: 2, gap: 0 });
-    expect(sideAt(4, room, chipsAt(1, room, null), false).columns).toBe(1);
+      }
   });
 
   it('let nobody on the photo stand outside of it or in front of a face', () => {
