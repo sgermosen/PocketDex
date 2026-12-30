@@ -36,7 +36,10 @@ export function PaintedFire() {
   return (
     <View>
       <Animated.View style={[styles.light, light]} />
-      <Icon name="campfire" size={168} />
+      {/* a browser draws what has no place of its own below what has one */}
+      <View>
+        <Icon name="campfire" size={168} />
+      </View>
     </View>
   );
 }

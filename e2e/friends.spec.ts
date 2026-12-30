@@ -228,6 +228,8 @@ test('without an account there is one letter for the grown-up, and one without a
   game,
 }) => {
   await game.open({ age: 'kid' });
+  // both ways lead through the door of the grown-ups
+  await game.do((g) => g.grownUp('yes'));
   await openFriends(game);
   await expect(at(game, 'guest-letter')).toBeVisible();
   await expect(at(game, 'find')).toHaveCount(0);

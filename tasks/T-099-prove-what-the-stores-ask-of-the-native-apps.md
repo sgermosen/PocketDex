@@ -92,10 +92,13 @@ library is off; no cloud backup, no open connections, not debuggable; the app st
 - [ ] `npm run check` is green
 
 ## Where it stands
-**30 December, 05:04 UTC.** Steps 1, 2, 3, 5, 7, 8, 9 and 10 are done: `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 36 tests, the page for real phones and the documents. Tried here from end to end on two
-folders that look like our apps (made from the generated projects, with the real `aapt2` and stand-ins for `plutil` and `otool`), and with two real release bundles: ours is accepted, one of the test harness is refused.
-Run 52682720824 is the first one with all new steps. Its job *Android without the position* is green (3 minutes, three merged manifests read); *Android* and *iOS simulator* are building.
-**Next step:** read that run (both jobs, pictures `4-invitation`). Then step 6, `release.yml`. It waits for T-173 of the other account, which rehearses with this file right now. It is ready and tried in a copy; two small places:
+**30 December, 05:34 UTC.** Steps 1, 2, 3, 5, 7, 8, 9 and 10 are done: `tools/native-privacy.mjs` with its parts in `tools/native-privacy/`, the rules, 36 tests, the page for real phones and the documents.
+**Run 52682720824 is green in all jobs with all new steps** (05:26 UTC). The check has read both real apps: Android 26 to 36, OpenGL ES 3.0, everything else optional, all 46 libraries on pages of 16 KB or more; iPhone from 16.4, SDK 26.5, nine
+kinds of data and the three known ones of the AR library, seven questions in both languages. Without the position: three merged manifests, none asks for it.
+**But step 4 is not proven, although it was green.** The system hands the link over on both phones (`Status: ok`, `openurl` without a fault), and the pictures `4-invitation` show the welcome **without** the question for a grown-up. On the iPhone nothing at all had moved
+on the screen for 100 seconds (its simulator needs that long for one 3D picture), so eight seconds of waiting say nothing. Either the machines were too slow, or an invitation really gets lost during the welcome. **Next step:** the scripts wait until they
+see the question, say how long it took, and are red without it. Then the next `[native]` run tells which of the two it is.
+**After that** step 6, `release.yml`. It waits for T-173 of the other account, which rehearses with this file right now. It is ready and tried in a copy; two small places:
 - job `android`, step *Build*: `./gradlew :app:bundleRelease :app:assembleRelease …`, and right after it, before the signature and the upload, the step *What the finished app asks for, contains and tells the store*, in
   `apps/mobile/android/app/build/outputs`: `node "$GITHUB_WORKSPACE/tools/native-privacy.mjs" --apk="$(ls apk/release/*.apk)" --mapping=mapping/release/mapping.txt`
 - job `ios`, between *Archive for real devices* and *Send to TestFlight*, a step of the same name:

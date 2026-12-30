@@ -12,11 +12,16 @@ let folder: string;
 /** The folder with the maps, as the server sees it. */
 let maps: string;
 
-/** Stand-ins for the programs of the machine. What docker executes in the server runs here, with the maps of the test. */
+/**
+ * Stand-ins for the programs of the machine. What docker executes in the server runs here, with the maps of the test, and like docker it takes
+ * quotes and remarks out of the settings.
+ */
 const programs = {
   docker: `case "$*" in
   *--services*) echo server-1 ;;
-  *' exec '*) for command; do :; done; ATLAS_FILES_DIR=$MAPS sh -c "$command" ;;
+  *' exec '*)
+    for command; do :; done
+    ATLAS_PROVIDER=$(sed -n 's/^ATLAS_PROVIDER=//p' "$SETTINGS" | sed "s/ #.*//; s/[\"']//g") ATLAS_FILES_DIR=$MAPS sh -c "$command" ;;
   *) echo "server-1 $HEALTH" ;;
 esac`,
   curl: 'exit 0',
@@ -37,10 +42,12 @@ beforeEach(() => {
 });
 
 const run = (script: string, settings: string, health = 'healthy') => {
-  writeFileSync(join(folder, 'infra/production.env'), settings);
+  const file = join(folder, 'infra/production.env');
+  writeFileSync(file, settings);
+  const stage = { PATH: `${join(folder, 'bin')}:${process.env.PATH}`, MAPS: maps, HEALTH: health, SETTINGS: file };
   const { status, stdout, stderr } = spawnSync('sh', [join(folder, 'infra', script), 'production'], {
     encoding: 'utf8',
-    env: { ...process.env, PATH: `${join(folder, 'bin')}:${process.env.PATH}`, MAPS: maps, HEALTH: health },
+    env: { ...process.env, ...stage },
   });
   return { code: status, out: stdout + stderr };
 };
@@ -57,6 +64,10 @@ it('check.sh raises the alarm when there is no folder, or nothing in it', () => 
   expect(check('files')).toEqual({ code: 1, out: PROBLEM });
   writeFileSync(join(maps, '12/2040/1300.json.gz'), '');
   expect(check('files')).toEqual({ code: 0, out: 'All well\n' });
+});
+
+it.each(['"files"', "'files'", 'files # maps'])('check.sh asks the server and not the file, where it may say %s', (provider) => {
+  expect(check(provider)).toEqual({ code: 1, out: PROBLEM });
 });
 
 it('check.sh does not expect a folder when the maps are made one by one', () => {
