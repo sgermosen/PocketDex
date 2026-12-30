@@ -78,7 +78,7 @@ in `e2e/account.spec.ts` reads the names in bold out of `docs/legal/<language>/d
 - **Doors to others are open now:** *Join a family with a code*, *Read a new code*, *Add a child* and *Show a code* lead to T-061 (`joinFamily`, `pairPhone`), the rules to T-075, the legal texts to the screen `legal` of T-073.
 - **While a family is paused** the server refuses `DELETE /v1/family/players/:id`, although *What is there already* says that it works. The page says so kindly; the change is step 5 of T-088, which owns that file. The whole account can be deleted in a pause.
 - **3.2 and 3.4 of the release checklist hold:** `limits`, `family`, `codes`, `orders` and `consent` in `apps/server/test` are green, and the page offers no child before the letter was opened.
-- **An app that is closed over the open share sheet** leaves `family.json` in its cache until the page is opened again. One word in `PICTURES` of `services/assemble.ts` clears it at every start; that file belongs to T-097 and T-024 at the moment.
+- **An app that is closed over the open share sheet** left `family.json` in its cache until the page was opened again. Since 08:20 UTC on 30 December every start of the app throws it away (`FOR_A_MOMENT` in `services/assemble.ts`).
 - **Look here first on a real phone:** the keyboard of a small phone on the page with address and password, and the share sheet of *Export*. The browser has neither.
 
 **Looked at by 2026-12-30-a:** played as a drumming child, somebody in a hurry, a grandmother with large letters in Spanish on 320 x 568, somebody who only listens, and a family without a network. Repaired, each with a test:

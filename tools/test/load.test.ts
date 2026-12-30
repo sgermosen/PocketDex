@@ -29,7 +29,7 @@ const planFor = (state = newcomer()): Plan =>
   planOuting(content, state, { start: WEDNESDAY, tz: 0, minutes: MINUTES, route: 'a family' });
 
 /** A phone in front of a pretend server that believes no time that has not passed, like the real one. */
-async function setOut(state = newcomer()) {
+async function setOut(state = newcomer(), lateMs = 0) {
   const time = new ManualTime();
   const server = new PretendServer();
   server.state = state;
@@ -57,10 +57,10 @@ async function setOut(state = newcomer()) {
     book,
     tz: 0,
     now: () => time.now,
-    timers: time,
+    timers: { set: (run, ms) => time.set(run, ms + lateMs), clear: (id) => time.clear(id) },
   });
   const opened = phone.open();
-  await time.pass(1_000);
+  await time.pass(1_000 + 2 * lateMs);
   await opened;
   const plan = planOuting(phone.content, phone.player, { start: time.now, tz: 0, minutes: MINUTES, route: 'a family' });
   return { time, server, book, phone, plan, letters, doubted };
@@ -71,7 +71,7 @@ async function playAll({ time, phone, plan }: Outing, during?: () => void): Prom
   const playing = phone.play(plan);
   await time.pass((MINUTES / 2) * MINUTE);
   during?.();
-  await time.pass(plan.steps.at(-1)!.at - time.now + 1);
+  await time.pass(plan.steps.at(-1)!.at - time.now + 1_000);
   await playing;
   const compared = phone.compare();
   await time.pass(15 * MINUTE);
@@ -144,6 +144,17 @@ describe('a pretended phone', () => {
     // neighbouring steps travel as one walk
     const walks = plan.steps.filter((s) => s.do === 'run' && s.cmd.type === 'walk').length;
     expect(book.commands).toBeLessThan(plan.steps.length - walks / 2);
+  });
+
+  it('taps at the moment of the plan, even if the computer with a thousand phones is late', async () => {
+    const outing = await setOut(newcomer(), 900);
+    expect(await playAll(outing)).toBeNull();
+    const planned = new Set(outing.plan.steps.map((step) => step.at));
+    // the first one is the app itself: it has just been opened
+    const [, ...said] = outing.letters.flatMap(({ commands }) => commands);
+    expect(said.length).toBeGreaterThan(50);
+    expect(said.filter(({ at }) => !planned.has(at))).toEqual([]);
+    expect([...outing.book.gone]).toEqual([]);
   });
 
   it('loses nothing when the server is away for a while, and with two months of play behind it', async () => {
