@@ -86,10 +86,11 @@ difference any more. 26 mistakes made on purpose in scripts, workflows and app: 
   all families would have stood among eggs. Now it asks for the biggest file of each kind in each pack: 65 requests.
 - *A repair of the server could lock phones out of the next models.* v1.3.0 waits on staging with new models, v1.2.1 is made after it and goes to production first. Each release has a younger list, so every phone then refused v1.3.0, and all tools said
   "All well". Now the age that a phone remembers does not rise while the files stay the same (`service.ts`). For the rest, families that came in between or a repair of a model, `smoke.mjs --replaces https://play.example.com` fails on staging and
-  says what to do: a new number.
+  says what to do: a new number. The price: a phone that has slept through a version which we took back would still take it later. These are files that we have signed, and only our own server hands them out.
 - *Two lists passed the gate that no phone takes*: a hash inside of a list, a strange letter in the signature.
 - *The smoke test waited five minutes with every question* for a server that takes the call and says nothing. Now 20 seconds.
-- *The handbook* let people start `smoke.mjs` on the machine, which has no Node; did not say "first the server, then the app"; copied a folder to the CDN that is only inside the image; and after a merge DEPLOYMENT 2.2 and 2.3 told two stories.
+- *The documents* let people start `smoke.mjs` on the machine, which has no Node; did not say "first the server, then the app"; and copied a folder to the CDN that is only inside the image. In DEPLOYMENT 2.2 the copying of the models was a remark
+  inside a block that everybody pastes as a whole: staging was then built without them, and nothing complained.
 
 **Decided**
 - *A list with nothing but the pack `core` counts as empty.* The app brings `core` along, so such a server gives families as little as an empty one.
@@ -98,7 +99,7 @@ difference any more. 26 mistakes made on purpose in scripts, workflows and app: 
 - *The gate knows which names, kinds and sizes of files a phone takes*, and `packs.test.ts` asks the code of the app each time. One file of a new kind, and every phone refuses the whole list; apps that are out already keep the rule of their day.
 - *A real release throws the cached list away before it builds* (`assets.yml`). A look that is changed, released and taken back would otherwise get the list of the first day with its old time, and every phone that has seen the version between would refuse it.
 - *A phone takes an older list when its version is the one that it knows* (`service.ts`). The version is made from the files, so nothing old can come back with it, and most ways back disturb nobody. Tried: built twice from nothing on this machine, a creature and a
-  prop have the same bytes. Whether two machines of GitHub agree as well, T-220 finds out.
+  prop have the same bytes. Whether two machines agree as well, nobody has seen yet: [T-221](T-221-find-out-whether-two-machines-draw-the-same-bytes.md).
 - *`smoke.mjs` shows version and time of the list.* After a way back that answers the only question that counts: are these the same models as before?
 - *The arguments of the image are made once* and used for the one that is tried and for the one that is published. The registry is opened only after the trial, and the page of the run ends with the two commands for production, with the key in them.
 - *`node tools/bundle-assets.mjs` stands in DEPLOYMENT 1.1, and the ways B and C ask for `ASSET_SIGNING_KEY`.* Nobody runs the first by itself, so an app from the old steps had no model and no key; an app from way B or C trusted only the key of that laptop.

@@ -51,7 +51,7 @@ export const games = {
   },
   /** Curious: repeat its little dance. */
   copycat: {
-    say: 'Watch the little dance...',
+    say: 'Watch the dance...',
     turn: 'And now you dance it!',
     up: 'Up',
     right: 'Right',

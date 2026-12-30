@@ -136,6 +136,14 @@ describe('smoke.mjs', () => {
     expect(out).toContain('ok      phones take these models after those that they know');
     expect(code).toBe(0);
   });
+
+  it('--replaces: says which server it could not ask', async () => {
+    const closed = await start(createServer((_, response) => response.writeHead(503).end('{"error":"closed"}')));
+    const { port } = await startServer(full);
+    const { code, out } = await smoke(port, '--replaces', `http://127.0.0.1:${closed}`);
+    expect(out).toContain(`http://127.0.0.1:${closed} does not show its list (503)`);
+    expect(code).toBe(1);
+  });
 });
 
 describe('smoke.mjs --packs', () => {

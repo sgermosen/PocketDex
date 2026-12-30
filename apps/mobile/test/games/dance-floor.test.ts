@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { danceFloor, MAT } from '../../src/games/dance-floor.ts';
+import { danceFloor, MAT, WORDS } from '../../src/games/dance-floor.ts';
 import { MOVES, swiped } from '../../src/games/models/row.ts';
 import { ROOMS } from './rooms.ts';
 
@@ -58,6 +58,21 @@ describe.each(ROOMS)('the felt below the arrows on %s', (_, room) => {
     expect(air).toBeGreaterThanOrEqual(8);
     expect(right!.x + felt).toBeLessThanOrEqual(room.width);
     expect(left!.x - felt).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe.each(ROOMS)('the arrows that dance on %s', (_, room) => {
+  it('go in their own direction, stay on the screen and never cover what Wick says', () => {
+    const { stages, dancer } = danceFloor(5, room, false);
+    const [up, right, down, left] = stages;
+    const { x, y } = room.middle;
+    expect(y - up!.y).toBeGreaterThan(60);
+    expect(down!.y - y).toBeGreaterThan(60);
+    expect(right!.x - x).toBeGreaterThan(60);
+    expect(x - left!.x).toBeGreaterThan(60);
+    expect(up!.y - dancer / 2).toBeGreaterThanOrEqual(room.top + WORDS);
+    expect(left!.x - dancer / 2).toBeGreaterThanOrEqual(0);
+    expect(right!.x + dancer / 2).toBeLessThanOrEqual(room.width);
   });
 });
 

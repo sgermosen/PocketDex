@@ -179,6 +179,7 @@ From `../../ui/index.ts`, if nothing else is said:
 | A sound | `services.audio.play('sticker-press')`. Loop: `const loop = services.audio.loop('ribbon-draw'); loop.set({ rate: 1.2 }); loop.stop()`. Ids: `packages/sound-factory/src/ids.ts` |
 | A tick in the hand | `services.haptics.play('tick')`, `'soft' 'light' 'medium' 'success' 'warning'`; `const stop = services.haptics.heartbeat(onBeat?)`, a beat every 0.91 seconds |
 | A voice | `<Speaker>` and `<StoryPlayer>` read aloud by themselves when the family wants it. Else `const stop = say({ text, who?, language: useTheme().language })`, and `stop()` when the screen goes. It stops only this line: the next screen is speaking by then, so never `hush()` in a cleanup |
+| A story of a globe | `nav.push('story', { beats: 'intro', stage })` or `realm` instead of `stage`, only after a touch. The screen remembers by itself that it was heard. Which stories there are, which of them were told and which one was earned: `state/stories.ts` |
 | A celebration | `playFx('confetti', { at?: { x, y }, tints? })` from `../../fx/index.ts`; also `'burst' 'hearts' 'puffs'`. In the 3D picture: section 8 |
 | A reward that flies | `flyRewards([{ icon: 'light', amount: 5, to: 'light' }], from?)`; a place to land: `useFlightTarget('bag')` |
 

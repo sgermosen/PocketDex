@@ -13,8 +13,9 @@ export interface DanceFloor {
   /** Middle of the button that shows everything again, and its width. */
   again: Spot;
   other: number;
-  /** Where the arrows dance around the creature: up, right, down, left. */
+  /** Where the arrows dance around the creature: up, right, down, left. And how large they are. */
   stages: readonly Spot[];
+  dancer: number;
 }
 
 const GAP = 8;
@@ -23,10 +24,13 @@ const EDGE = 8;
 export const MAT = 7;
 const LEAST = 56;
 const REACH = 520;
+const DANCER = 96;
+/** Two lines of Wick need so much below the corners. No arrow dances behind his words. */
+export const WORDS = 88;
 
 export function danceFloor(
   steps: number,
-  { width, height, hands, middle, scale }: Room,
+  { width, height, top, hands, middle, scale }: Room,
   leftHanded: boolean,
 ): DanceFloor {
   const button = Math.round(Math.max(LEAST, 62 * scale));
@@ -51,6 +55,8 @@ export function danceFloor(
   const wide = slot + 4;
 
   const far = { x: Math.min(width * 0.35, 190 * scale), y: Math.min(height * 0.165, 190 * scale) };
+  const dancer = DANCER * scale;
+  const highest = top + WORDS + dancer / 2;
   return {
     button,
     thick,
@@ -65,10 +71,11 @@ export function danceFloor(
     again: mirror(again),
     other,
     stages: [
-      { x: middle.x, y: middle.y - far.y },
+      { x: middle.x, y: Math.max(highest, middle.y - far.y) },
       { x: middle.x + far.x, y: middle.y },
       { x: middle.x, y: middle.y + far.y },
       { x: middle.x - far.x, y: middle.y },
     ],
+    dancer,
   };
 }
