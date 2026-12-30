@@ -2,6 +2,7 @@
 
 import { contentWith, content as shipped } from '@game/content';
 import type {
+  AdminOrder,
   AdminPlayerRow,
   AgeBand,
   Command,
@@ -9,7 +10,6 @@ import type {
   GameContent,
   ItemDef,
   LiveConfig,
-  OrderInfo,
   PlayerState,
   RiskSignal,
   Species,
@@ -54,7 +54,7 @@ export interface FakePlayer {
 
 export interface World {
   players: FakePlayer[];
-  orders: OrderInfo[];
+  orders: AdminOrder[];
 }
 
 /** New York, without daylight saving: only for the invented days. */
@@ -273,15 +273,22 @@ function makePlayer(
   };
 }
 
-function makeOrders(rng: Rng, players: readonly FakePlayer[], now: number): OrderInfo[] {
+/** The words of the real server. */
+const NOTES: Partial<Record<AdminOrder['status'], string>> = {
+  paid: 'lifetimeCap: Paid twice: it was there already',
+  refunded: 'refunded by the store',
+  failed: 'payment was declined',
+};
+
+function makeOrders(rng: Rng, players: readonly FakePlayer[], now: number): AdminOrder[] {
   const family = shipped.offers.filter((o) => o.section === 'family');
   const buyers = players.filter((p) => p.risk < 40);
-  return Array.from({ length: 132 }, (): OrderInfo => {
+  return Array.from({ length: 132 }, (): AdminOrder => {
     const buyer = rng.pick(buyers);
     const offer = rng.pick(family);
     const createdAt = Math.round(now - rng.next() ** 1.4 * Math.min(75 * DAY, now - buyer.createdAt));
     const old = now - createdAt > 2 * DAY;
-    const status = rng.weighted<OrderInfo['status']>([
+    const status = rng.weighted<AdminOrder['status']>([
       ['granted', 80],
       ['refunded', 5],
       ['failed', 4],
@@ -297,6 +304,7 @@ function makeOrders(rng: Rng, players: readonly FakePlayer[], now: number): Orde
       status,
       createdAt,
       provider,
+      ...(NOTES[status] ? { note: NOTES[status] } : {}),
     };
   }).sort((a, b) => b.createdAt - a.createdAt);
 }

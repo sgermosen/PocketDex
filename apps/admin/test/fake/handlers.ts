@@ -299,7 +299,7 @@ export const handlers: Handlers = {
         store.now(),
         store.live,
       );
-    order.status = 'refunded';
+    Object.assign(order, { status: 'refunded', note: 'refunded by support' });
     log(store, staff.email, 'order.refund', order.id, { reason });
     return { ...order };
   },

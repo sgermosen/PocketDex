@@ -1,5 +1,5 @@
 /** What the pages of the support team show, and how somebody is found. Whatever changes something is in support.ts. */
-import type { AdminPlayerDetail, AdminPlayerRow, MemberRole, OrderInfo, Page, PlayerState, RiskRow } from '@game/core';
+import type { AdminOrder, AdminPlayerDetail, AdminPlayerRow, MemberRole, Page, PlayerState, RiskRow } from '@game/core';
 import type { Queryable } from '../db/index.ts';
 import { refuse } from '../http/errors.ts';
 import type { Lookup } from '../lib/crypto.ts';
@@ -54,12 +54,25 @@ async function page<R extends { id: string; created_at: number }, T>(
   };
 }
 
-export const findOrders = ({ db }: Base, status?: string, cursor?: string): Promise<Page<OrderInfo>> =>
-  page(
-    db,
-    { from: `SELECT ${ORDER_COLUMNS} FROM orders`, only: status ? ['status = $1', status] : undefined, cursor },
-    (row: OrderRow) => orderInfo(row),
-  );
+// ---------------------------------------------------------------- orders
+
+type OrderLine = OrderRow & { note: string | null };
+const ORDERS = `SELECT ${ORDER_COLUMNS}, note FROM orders`;
+
+/** With the note: a family that has paid and got nothing asks for the reason. */
+const adminOrder = (row: OrderLine): AdminOrder => ({
+  ...orderInfo(row),
+  ...(row.note === null ? {} : { note: row.note }),
+});
+
+export const findOrders = ({ db }: Base, status?: string, cursor?: string): Promise<Page<AdminOrder>> =>
+  page(db, { from: ORDERS, only: status ? ['status = $1', status] : undefined, cursor }, adminOrder);
+
+export async function readOrder({ db }: Base, id: string): Promise<AdminOrder> {
+  const [row] = await db.query<OrderLine>(`${ORDERS} WHERE id = $1`, [id]);
+  if (!row) throw refuse('notFound');
+  return adminOrder(row);
+}
 
 // ---------------------------------------------------------------- players
 
@@ -124,8 +137,8 @@ export async function readPlayer({ db, clock }: Base, players: Players, id: stri
   const [line] = await db.query<PlayerLine>(`${PLAYERS} WHERE p.id = $1`, [id]);
   if (!line) throw refuse('notFound');
   const { state } = await players.read(db, id);
-  const orders = await db.query<OrderRow>(
-    `SELECT ${ORDER_COLUMNS} FROM orders WHERE player_id = $1 ORDER BY created_at DESC, id DESC LIMIT ${SHOWN.orders}`,
+  const orders = await db.query<OrderLine>(
+    `${ORDERS} WHERE player_id = $1 ORDER BY created_at DESC, id DESC LIMIT ${SHOWN.orders}`,
     [id],
   );
   const ledger = await db.query<AdminPlayerDetail['ledger'][number]>(
@@ -145,7 +158,7 @@ export async function readPlayer({ db, clock }: Base, players: Players, id: stri
   return {
     ...playerRow(line),
     state: withoutPetNames(state),
-    orders: orders.map(orderInfo),
+    orders: orders.map(adminOrder),
     ledger,
     signals,
     devices: phones.map(({ last_day, ...phone }) => ({ ...phone, lastDay: last_day })),
