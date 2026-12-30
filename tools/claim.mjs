@@ -11,7 +11,7 @@ const TRIES = 8;
 const MISSED = /rejected|non-fast-forward|fetch first|cannot lock ref/i;
 
 /** The file as this commit has it, or null. Not gitIn: that one cuts off the last line break. */
-function fileAt(root, commit, path) {
+export function fileAt(root, commit, path) {
   try {
     return execFileSync('git', ['cat-file', 'blob', `${commit}:${path}`], {
       cwd: root,

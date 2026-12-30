@@ -24,8 +24,11 @@ const SHIMMER_M = 75;
 /** Specks of the globe that float under clear glass. */
 const FLOATING = 16;
 
+/** In the evening the glass is clearer: a pale veil in front of lit windows looks like dust. */
+const CLEARER = 0.78;
+
 /** The glass that the family has chosen in the wardrobe, on both of its materials. */
-export function useGlass(): GlassLook {
+export function useGlass(dark: boolean): GlassLook {
   const id = useGame((state) => state.player?.wardrobe?.equipped?.globe);
   const style = useGame((state) => (id ? state.content.cosmetics.find((one) => one.id === id)?.style : undefined));
   const look = useMemo(() => glassLook(style), [style]);
@@ -33,12 +36,12 @@ export function useGlass(): GlassLook {
   useEffect(() => {
     const show = (seconds: number | null): void => {
       const colour = glassColour(look, seconds);
-      paint('glass', 'stage_glass', [...colour, look.dense]);
+      paint('glass', 'stage_glass', [...colour, look.dense * (dark ? CLEARER : 1)]);
       paint('dome', 'stage_glass', [...edgeLight(colour), 1]);
     };
     show(null);
     return look.second && !calm ? loop.onFrame(({ time }) => show(time)) : undefined;
-  }, [look, calm]);
+  }, [look, calm, dark]);
   // other scenes have glass of their own
   useEffect(
     () => () => {

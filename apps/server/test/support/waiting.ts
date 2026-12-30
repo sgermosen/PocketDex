@@ -19,6 +19,26 @@ export async function untilOthersWait(db: Db, t: Queryable, count = 1): Promise<
   throw new Error('Nobody waits for this transaction');
 }
 
+/**
+ * How often two transactions wait for each other from now on: only then does `tx` begin its work a second time, see
+ * db/client.ts. The function that comes back ends the watch and says the number.
+ */
+export function watchCircles(db: Db): () => number {
+  const { tx } = db;
+  let circles = 0;
+  db.tx = (work) => {
+    let runs = 0;
+    return tx((t) => {
+      if (runs++) circles++;
+      return work(t);
+    });
+  };
+  return () => {
+    db.tx = tx;
+    return circles;
+  };
+}
+
 /** Starts `work` after a change of the database, and commits the change when so many requests of `work` wait for it. */
 export async function whileChanging(
   db: Db,

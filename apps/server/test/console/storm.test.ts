@@ -10,6 +10,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 import type { Phone } from '../support/phone.ts';
 import type { Colleague } from '../support/staff.ts';
 import { codeNow, colleague, use } from '../support/staff.ts';
+import { watchCircles } from '../support/waiting.ts';
 import type { World } from '../support/world.ts';
 import { startWorld } from '../support/world.ts';
 import type { Change } from './support.ts';
@@ -41,17 +42,7 @@ it('leaves every account as the log says after a storm of requests', async () =>
     people.push({ ...person, desks: [person.phone], words: 0 });
   }
 
-  // a transaction only runs a second time when two of them have waited for each other (db/client.ts)
-  let circles = 0;
-  const { tx } = world.db;
-  world.db.tx = (work) => {
-    let runs = 0;
-    return tx((t) => {
-      if (runs++) circles++;
-      return work(t);
-    });
-  };
-
+  const circles = watchCircles(world.db);
   const heard = new Map<string, number>();
   const note = <A extends { status: number; error?: string | undefined }>(what: string, answer: A): A => {
     const key = `${what} ${answer.error ?? answer.status}`;
@@ -107,9 +98,8 @@ it('leaves every account as the log says after a storm of requests', async () =>
     world.clock.advance(MINUTE);
     await Promise.all(Array.from({ length: AT_ONCE }, step));
   }
-  world.db.tx = tx;
   await world.settled();
-  expect(circles).toBe(0);
+  expect(circles()).toBe(0);
 
   // the log, read from the beginning, tells what every account is now
   const lines = await world.db.query<{

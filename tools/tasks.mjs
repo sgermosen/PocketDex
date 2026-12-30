@@ -21,7 +21,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { alone } from './alone.mjs';
 import { catchUp } from './catch-up.mjs';
-import { claim } from './claim.mjs';
+import { claim, fileAt } from './claim.mjs';
 import { gitIn } from './git.mjs';
 import { lastWord, PAGE } from './journal.mjs';
 import { measure } from './measure.mjs';
@@ -199,6 +199,9 @@ async function take(task, by, { now, trailers }) {
   const page = `docs/journal/${by}.md`;
   const isNew = local(page) === null;
   const firstPage = local(page) ?? local('docs/journal/TEMPLATE.md');
+  // somebody has said here that the other one has stopped, and GitHub does not know it yet
+  const before = parse(task.file, fileAt(root, 'HEAD', file) ?? '');
+  const isFreed = (there) => task.status === 'open' && before.status === 'taken' && before.by === there.by;
   let refused = '';
   const decide = (read) => {
     const text = read(file) ?? local(file);
@@ -207,7 +210,7 @@ async function take(task, by, { now, trailers }) {
       refused = `${page} is on GitHub already: take the next letter, or git pull --no-rebase when it is your own.`;
     else if (there.status === 'done' && task.status !== 'done')
       refused = `Somebody has just finished ${task.id}: git pull --no-rebase.`;
-    else refused = now ? '' : refusal(there, by);
+    else refused = now || isFreed(there) ? '' : refusal(there, by);
     if (refused) throw new Error(refused);
     return { [file]: taken(text, by), ...(read(page) === null ? { [page]: firstPage } : {}) };
   };

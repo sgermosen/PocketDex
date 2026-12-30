@@ -31,7 +31,7 @@ export interface Hill extends Pond {
 }
 export interface Miniature {
   home: Stand;
-  /** In front of the door: here the friend of the family waits for the next walk. */
+  /** At the front, where nothing hides it: here the friend of the family waits for the next walk. */
   friend: Stand;
   pieces: Piece[];
   pond: Pond;
@@ -49,13 +49,13 @@ const INSIDE = 0.93;
 
 type Spot = readonly [x: number, z: number, tall: number, room: number, turn: number];
 const HOME: Spot = [-0.42, -0.06, 0.47, 0.25, 24];
-const FRIEND: Spot = [-0.41, 0.36, 0.17, 0.1, 12];
+const FRIEND: Spot = [-0.24, 0.49, 0.21, 0.115, 14];
 const LANDMARK: Spot = [0.09, -0.5, 0.7, 0.34, 0];
-/** On the hill at the right, below it, and at the front. */
+/** On the hill at the right, below it, and in front of the house. */
 const THINGS: readonly Spot[] = [
   [0.61, -0.4, 0.36, 0.17, -30],
   [0.76, 0.0, 0.28, 0.125, -48],
-  [-0.23, 0.53, 0.17, 0.1, 28],
+  [-0.43, 0.37, 0.15, 0.09, 28],
 ];
 /** The best places first: half of them is enough for a slow phone. */
 const TREES: readonly Spot[] = [

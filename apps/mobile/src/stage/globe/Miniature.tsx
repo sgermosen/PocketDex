@@ -149,9 +149,9 @@ function DoorLight({ at, glass }: { at: V3; glass: number }) {
     <ViroOmniLight
       position={at}
       color={WARM}
-      intensity={0.1 * unit * unit}
+      intensity={0.16 * unit * unit}
       attenuationStartDistance={0.15 * unit}
-      attenuationEndDistance={1.1 * unit}
+      attenuationEndDistance={1.4 * unit}
       influenceBitMask={LAMPS}
     />
   );
