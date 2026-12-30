@@ -37,7 +37,10 @@ export function createSamePlace(): SamePlace {
       known = { ...sizes };
       const way = Math.max(0, sizes.length - sizes.room);
       const same = before !== null && alike(before, sizes);
-      if (before && !sameShape(before, sizes)) folded = true;
+      const turned = before !== null && !sameShape(before, sizes);
+      if (turned) folded = true;
+      // long after the fold a card has opened, or a present is gone from the list: that is no reason to pull it anywhere
+      else if (!same && now - changedAt >= HANDS_BUSY_MS) folded = false;
       if (folded) {
         const there = share * way;
         if (!same) {

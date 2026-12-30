@@ -45,3 +45,15 @@ it('does not pull anybody away when the list becomes longer or the keyboard come
   // half a point more or less is nothing
   expect(place.look(400, { ...CLOSED, room: 260.6 }, 0)).toBeNull();
 });
+
+it('leaves the list alone when a card opens in it long after the fold, also when somebody shows the way there', () => {
+  const place = createSamePlace();
+  place.look(500, CLOSED, 0);
+  expect(place.look(0, SQUARE, LATER)).toBe(100);
+  place.look(100, SQUARE, LATER);
+  const longer = { ...SQUARE, length: 1_000 };
+  expect(place.look(100, longer, 11_000)).toBeNull();
+  // step by step, as useGuide() goes
+  for (const at of [120, 160, 220]) expect(place.look(at, longer, 11_050)).toBeNull();
+  expect(place.look(220, CLOSED, 12_000)).toBe(550);
+});
