@@ -419,6 +419,14 @@ test.describe('with the 3D picture', () => {
     });
     await complete(game);
   };
+  /** Holds the big button until the ribbon has drawn itself. A finger needs fifty steps, and here each one waits for a picture of the stage. */
+  const holdRibbon = async (game: Game) => {
+    await game.do((g) => g.stores.device.getState().change({ bigButtons: true }));
+    await part(game, 'ribbon-hold-1').hover();
+    await game.page.mouse.down();
+    await expect.poll(() => encounter(game), { timeout: 60_000 * PATIENCE }).toBeNull();
+    await game.page.mouse.up();
+  };
 
   test('the Mist, and the face in it', async ({ game }) => {
     await meet(game, { stage: true, stopped: true });
@@ -437,7 +445,7 @@ test.describe('with the 3D picture', () => {
   test('the ribbon, and the colours', async ({ game }) => {
     await onStage(game, 'ribbon');
     await game.picture('stage-ribbon', { languages: ['en'] });
-    await drawRibbon(game, known('snoozle').seal);
+    await holdRibbon(game);
     await expect(part(game, 'encounter-name')).toBeVisible({ timeout: 40_000 * PATIENCE });
     await stopTime(game);
     await game.picture('stage-true-colours', { languages: ['es'] });
@@ -445,8 +453,9 @@ test.describe('with the 3D picture', () => {
 
   test('the card', async ({ game }) => {
     await onStage(game, 'ribbon');
-    await drawRibbon(game, known('snoozle').seal);
+    await holdRibbon(game);
     await expect(part(game, 'encounter-card')).toBeVisible({ timeout: 60_000 * PATIENCE });
+    await game.do((g) => g.stores.device.getState().change({ bigButtons: false }));
     await complete(game);
     await game.picture('stage-card');
   });

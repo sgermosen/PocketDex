@@ -135,9 +135,11 @@ function takeQuests(content: GameContent, board: unknown, tiers: ReadonlyArray<Q
     taken.add(def.id);
     const target = targetOf(def.objective);
     const asked = dict(q['objective']);
-    // the walking goal was fitted to the legs of the player; everything else is taken from the content
+    // a walking goal was fitted to the legs of the player; everything else is taken from the content, like a jar that
+    // the whole family fills
     const meters = whole(asked['meters'], target * 2, target / 4);
-    const objective = def.objective.kind === 'walk' ? { ...def.objective, meters } : def.objective;
+    const fitted = def.objective.kind === 'walk' && def.tier !== 'family';
+    const objective = fitted ? { ...def.objective, meters } : def.objective;
     return [
       { id: def.id, objective, progress: number(q['progress'], targetOf(objective)), claimed: q['claimed'] === true },
     ];

@@ -131,7 +131,7 @@ of the mouth* (the smile sits under the moustache, every expression was looked a
 
 ### What the judge changed, and why
 The first six answer *Seen from outside*.
-- **Pouradox**: every leg of rain ends in a flower pot that runs over, the puddle is gone, the eyes look up like those of a dog that has watered your slippers. It overdid something, it did not have an accident.
+- **Pouradox**: every leg of rain ends in a flower pot that runs over, the puddle is gone, and the eyes look up and hope that you are not angry. It meant well and overdid it, nothing has happened to it.
 - **Swoonflower**: two dreamy eyes, one of them peeps, and a small smirk. It plays a faint. Larger flower, smaller pot.
 - **Patchlantic**: no cross of plasters any more, but eleven outlines a child can name (star, circle, square, heart, drop, triangle in front, five more behind). The wave is an open quiff and no whirl, the mouth smiles.
 - **Floppool**: the back wall is still full of air and carries the face above its own water, the right side has melted, the frog leans against the last bit of air. The valve is a small nose, the plug a tongue, so there is one mouth.

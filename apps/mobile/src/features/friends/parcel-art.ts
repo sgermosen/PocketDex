@@ -1,7 +1,7 @@
 /** A parcel in pieces, so that each of them can fall away by itself. Drawings without React, on the grid of the icons. */
 import type { Drawing, Tone } from '../../ui/icons/draw.ts';
 import { box, cord, fill, inside, oval, shine, solid, star, stroke, T, tone } from '../../ui/icons/draw.ts';
-import { mix } from '../../ui/theme/colour-math.ts';
+import { mix, toHsl } from '../../ui/theme/colour-math.ts';
 
 const BODY = box(7, 21, 34, 24, 3);
 const LID = box(4.4, 14.4, 39.2, 9.4, 3);
@@ -47,6 +47,8 @@ export function parcelArt(colour: string): ParcelArt {
   if (known) return known;
   const paper = tone(colour);
   const print = mix(paper.light, '#ffffff', 0.35);
+  const thread = threadFor(colour);
+  const band = (d: string): Drawing => solid(d, thread, { rim: 1.5, depth: 1.2 });
   const body = [
     ...solid(BODY, paper, { depth: 3 }),
     ...inside(BODY, printed(STARS, 2.1, print)),
@@ -70,15 +72,19 @@ export function parcelArt(colour: string): ParcelArt {
       ...shine(9.2, 16.8, 2.2, 0.9, 0, 0.6),
     ],
     bow: [
-      ...ENDS.flatMap((d) => cord(d, T.honey, 2.6)),
-      ...LOOPS.flatMap((d) => solid(d, T.honey, { rim: 1.9, depth: 1.8 })),
-      ...stroke('M13 8.8C15.4 9 18 10.4 20.4 11.8M35 8.8C32.6 9 30 10.4 27.6 11.8', T.honey.rim, 1.2, 0.55),
-      ...solid(oval(24, 13, 3.4, 3.1), T.honey, { rim: 1.9, depth: 1 }),
+      ...ENDS.flatMap((d) => cord(d, thread, 2.6)),
+      ...LOOPS.flatMap((d) => solid(d, thread, { rim: 1.9, depth: 1.8 })),
+      ...stroke('M13 8.8C15.4 9 18 10.4 20.4 11.8M35 8.8C32.6 9 30 10.4 27.6 11.8', thread.rim, 1.2, 0.55),
+      ...solid(oval(24, 13, 3.4, 3.1), thread, { rim: 1.9, depth: 1 }),
     ],
   };
   made.set(colour, art);
   return art;
 }
 
-const band = (d: string): Drawing => solid(d, T.honey, { rim: 1.5, depth: 1.2 });
+/** Yellow thread cannot be seen on yellow paper. */
+const threadFor = (paper: string): Tone => {
+  const { h, s } = toHsl(paper);
+  return s > 0.3 && h > 22 && h < 62 ? T.berry : T.honey;
+};
 const dark = (paper: Tone): Tone => tone(mix(paper.rim, '#2b2540', 0.35));
