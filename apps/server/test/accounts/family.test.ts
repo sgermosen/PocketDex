@@ -1,6 +1,7 @@
 import type { ChangeKidRequest, Command } from '@game/core';
 import { DAY, DEFAULT_AVATAR } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { confirmAddress } from '../friends/support.ts';
 import { duringChange } from '../support/during.ts';
 import type { Phone } from '../support/phone.ts';
 import type { World } from '../support/world.ts';
@@ -158,6 +159,72 @@ describe('second grown-up', () => {
     expect(
       await phone.call('POST /v1/auth/pair', { body: { code: forAdult.code, deviceId: phone.deviceId } }),
     ).toMatchObject({ status: 403, error: 'code' });
+  });
+});
+
+/** An invitation is made in a minute, also by somebody who has only borrowed the phone. */
+describe('a grown-up who has just come in', () => {
+  let strict: World;
+  beforeAll(async () => {
+    strict = await startWorld({ env: { EMAIL_VERIFICATION: 'required' } });
+  });
+  afterAll(() => strict?.close());
+
+  const invitedBy = async (parent: Phone) => ({ familyCode: (await parent.ok('POST /v1/family/invite')).code });
+  async function confirmed(more: Parameters<World['parent']>[0] = {}): Promise<Phone> {
+    const parent = await strict.parent(more);
+    await confirmAddress(strict, parent);
+    return parent;
+  }
+
+  it('is named in a letter to every other grown-up, each in the own language', async () => {
+    const mum = await confirmed();
+    const grandma = await confirmed({ ...(await invitedBy(mum)), locale: 'es' });
+    // nobody has confirmed this address, and we have promised not to write to it again
+    const uncle = await strict.parent(await invitedBy(mum));
+    await strict.settled();
+    strict.mails.length = 0;
+
+    const dad = await strict.parent({ ...(await invitedBy(mum)), nickname: 'Quiet Teapot' });
+    await strict.settled();
+    const letterTo = (who: Phone) => strict.mails.filter(({ to }) => to === who.email);
+    expect(letterTo(uncle)).toEqual([]);
+    expect(letterTo(mum)).toHaveLength(1);
+    expect(letterTo(mum)[0]).toMatchObject({
+      subject: 'One more grown-up in your Mirabrilla family',
+      text: expect.stringContaining('Quiet Teapot'),
+    });
+    expect(letterTo(grandma)).toHaveLength(1);
+    expect(letterTo(grandma)[0]!.subject).toBe('Un adulto más en tu familia de Mirabrilla');
+    // the invented name in the words of the reader, and never the address of the new one
+    expect(letterTo(grandma)[0]!.text).not.toContain('Quiet Teapot');
+    expect(JSON.stringify([letterTo(mum), letterTo(grandma)])).not.toContain(dad.email);
+    // the new one gets the letter that everybody gets
+    expect(letterTo(dad).map(({ subject }) => subject)).toEqual(["Your yes or no for your child's game"]);
+  });
+
+  it('decides nothing about a child before the own address is confirmed', async () => {
+    const mum = await confirmed();
+    const kid = await strict.kid(mum, { ageBand: 'little' });
+    const dad = await strict.parent(await invitedBy(mum));
+    const params = { id: kid.id };
+    const looser = { radiusM: 2000, quietFrom: 0, quietTo: 0, dailyMinutes: 0, requireHandshake: false };
+    const change = () => dad.call('PUT /v1/family/players/:id/safety', { params, body: looser });
+    const before = (await kid.ok('GET /v1/player')).state;
+    for (const answer of [
+      await change(),
+      await dad.call('PATCH /v1/family/players/:id', { params, body: { ageBand: 'tween' } }),
+      await dad.call('DELETE /v1/family/players/:id', { params, body: { password: dad.password } }),
+    ])
+      expect(answer).toMatchObject({ status: 403, error: 'emailUnverified' });
+    const { profile, safety } = (await kid.ok('GET /v1/player')).state;
+    expect({ profile, safety }).toEqual({ profile: before.profile, safety: before.safety });
+    // the own rules are nobody else's business
+    const own = { params: { id: dad.id }, body: { radiusM: 300 } };
+    expect((await dad.ok('PUT /v1/family/players/:id/safety', own)).radiusM).toBe(300);
+
+    await confirmAddress(strict, dad);
+    expect(await change()).toMatchObject({ status: 200, body: looser });
   });
 });
 

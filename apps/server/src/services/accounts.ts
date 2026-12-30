@@ -9,13 +9,13 @@ import { cleanCode } from '../lib/codes.ts';
 import { randomToken, tokenHash } from '../lib/crypto.ts';
 import type { Passwords } from '../lib/passwords.ts';
 import { passwordProblem } from '../lib/passwords.ts';
-import { leaveMail, resetPasswordMail, verifyEmailMail } from '../mail/index.ts';
+import { leaveMail, nameFor, resetPasswordMail, verifyEmailMail } from '../mail/index.ts';
 import type { Base } from './base.ts';
 import type { Devices } from './devices.ts';
 import type { Families } from './families.ts';
 import type { FamilyNews } from './family-news.ts';
 import { UNCONFIRMED_DAYS } from './farewell.ts';
-import { knownAddressMail, readerOf } from './letters.ts';
+import { joinedMail, knownAddressMail, readerOf } from './letters.ts';
 import type { Notices } from './notices.ts';
 import type { Outbox } from './outbox.ts';
 import type { Players } from './players.ts';
@@ -159,12 +159,27 @@ export class Accounts {
     if (code !== null) {
       families.mirrorMoney(row, family);
       await players.save(t, row);
+      await this.tellOthers(t, familyId, { id: row.id, nickname });
       await this.p.notices.send(t, { topic: 'family', family: familyId });
       t.afterCommit(() => this.p.familyNews.look(familyId));
     }
     if (!confirmed) await this.sendVerification(t, { id: row.id, email, locale });
     await devices.remember(t, visitor.deviceId, visitor.platform);
     return sessions.create(t, { id: row.id, role: 'adult' }, visitor.deviceId);
+  }
+
+  /** The other grown-ups of the family read who has come in. An address that nobody has confirmed gets no other letter. */
+  private async tellOthers(t: Tx, familyId: string, who: { id: string; nickname: string }): Promise<void> {
+    const { base, outbox } = this.p;
+    const others = await t.query<{ id: string }>(
+      `SELECT p.id FROM players p JOIN accounts a ON a.player_id = p.id
+       WHERE p.family_id = $1 AND p.id <> $2 AND a.verified_at IS NOT NULL ORDER BY p.id`,
+      [familyId, who.id],
+    );
+    for (const { id } of others) {
+      const reader = readerOf(await this.account(t, id));
+      await outbox.add(t, joinedMail(reader, { name: nameFor(reader, who.nickname), at: base.clock.now() }));
+    }
   }
 
   /** Most often it is the owner, who has forgotten about the account. At most one mail per day. */

@@ -315,7 +315,7 @@ export const species = inRealm('hullabaloo-fair', 161, [
       moment: 'Born when the politest person in the family got into a bumper car and said "Pardon!" forty-one times.',
       mischief: 'Bumps into you, lifts its hat, backs up politely, and does it again.',
       gift: 'Makes bumping into somebody feel like saying hello.',
-      wish: ['frost', 'On ice, everybody bumps and everybody says pardon.'],
+      wish: ['frost', 'Ice is slippery! And that was pardon number forty-two.'],
       askTogether: 'Who would you be happy to bump into today?',
       trick: ['backflip', 'Bump and Bow'],
     },

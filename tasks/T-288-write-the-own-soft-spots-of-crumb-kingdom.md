@@ -55,10 +55,20 @@ The last column is what is allowed: the two that the element needs anyway, its g
 ## Where it stands
 **Written** (2026-12-30-a, 11:14 UTC): all forty in English and in Spanish, each at most 60 letters. All twelve charms are used: bloom, play and dream 5 each; breeze, splash and tune 4 each; cozy, shine and pebble 3 each; sweet 2; zap and frost 1 each. No family has a charm twice. No later form had the feeling and the ribbon of the form before it, so nothing changed there.
 
-**What the editor looks at first:**
+**Good to know about the sentences:**
 - Spanish goes its own way where it has the better joke: Leftoverlord (yesterday's rice enters with trumpets), Refillippa (the hummingbird of its mischief), Picnicolas (the name of its trick), Slicely
 - Three of them need the voice of whoever reads: Insomnibat (cold and warmer, as in hide and seek), Grumpresso (from "Mmh" to "Mmmmm"), Falsalarma
 - Tiltoria smiles at a famous leaning tower without its name
 - Grumpresso gets a biscuit and Unlabella hopes for a cake. Neither has the gloomy feeling; keep it that way
+
+**Looked at by 2026-12-30-a:** an editor who had not written them read all forty of Crumb Kingdom, 11:20 UTC: eleven of the forty sentences are new in one language or in both. Before and after:
+
+| Who | Before | After |
+|---|---|---|
+| Tortillow | Plate, spoon and blanket. Only the dream was missing. | Shh! The small cousin is asleep in the tortilla. |
+| Wishember | Birthday wishes are like dough: they grow overnight. | It talks in its sleep: "You wished for a... for a... zzz." |
+| Loafenstein, Spanish | No se levanta con el despertador. Se levanta con el sol. | Sube el sol, sube la masa. ¡Y ahora, siéntense a la mesa! |
+
+The others: Hoptoast, Stirlock (its gift is in it now: the chocolate on your nose), Beaterix, Picnicolas, Sitadel (nobody is told to open a window any more: small children live on high floors, too), Bananagain, Wasagna, Ketchuproar. No charm was changed. In each language at most two sentences begin with the same word. Checks for the globe and for Spanish, the content tests and biome are green.
 
 **Next step:** look at the page of three of them in the album (the open box), then `done`.

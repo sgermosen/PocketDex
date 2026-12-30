@@ -10,7 +10,7 @@ export const species = inFestival('harvest-thanks', 357, [
       moment: 'Born at the market, from a free cherry. "And what do we say?" asked a grown-up. The answer was: "More!"',
       mischief: 'Holds itself out at every stall and looks very, very empty.',
       gift: 'Asks for you when you are too shy to ask. It even says please.',
-      wish: ['sweet', 'And what do we say? "More!" And what else? "More, please!"'],
+      wish: ['sweet', 'Another cherry! And what do we say? "Two more, please!"'],
       askTogether: 'Which words work like magic at our home?',
       trick: ['juggle', 'More, More, More'],
     },

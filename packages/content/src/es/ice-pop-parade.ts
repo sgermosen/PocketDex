@@ -49,7 +49,7 @@ export const festival: FestivalText = {
       moment: 'Nació de una hora llenando globos de agua y un minuto lanzándolos. ¡Pero qué minuto!',
       mischief: 'Se esconde entre las sandías del mercado. Nadie le avisó que a las sandías se les hace "toc, toc".',
       gift: 'Cae justo donde más calor hace: entre dos personas que ya echan humo.',
-      wish: 'Dos personas echando humo, un poco de hielo... ¡pssssss!',
+      wish: 'Hielo, por favor... ¡pssss! No era enojo. Era calor.',
       askTogether: '¿Qué te gusta más: salpicar o que te salpiquen?',
       trick: 'Toc, toc... ¡splash!',
     },

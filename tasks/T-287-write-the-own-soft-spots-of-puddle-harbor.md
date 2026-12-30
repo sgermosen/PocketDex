@@ -55,11 +55,21 @@ The last column is what is allowed: the two that the element needs anyway, its g
 ## Where it stands
 **Written** (2026-12-30-a, 11:10 UTC): all forty in English and in Spanish, each at most 60 letters. All twelve charms are used: sweet and bloom 5 each; cozy, dream, zap and shine 4 each; splash and play 3 each; pebble, tune, breeze and frost 2 each. No family has a charm twice. Chorustacean now has the ribbon `infinity`: its chorus never ends.
 
-**What the editor looks at first:**
+**Good to know about the sentences:**
 - Spanish goes its own way where it has the better joke: Muchlonger (Faltamucho: "ya no falta nada"), Wheezebra, Stayfish ("¿Hora de irnos?" repeats its moment)
 - Brrmuda only works read aloud: with chattering teeth in the water, without them in the towel
 - Zap is a full battery, a spark in a button, an electric pump. No socket and no cable anywhere, and it stays like that
 - Tidelia: toes in water, in Spanish a "balde". Never deeper
+
+**Looked at by 2026-12-30-a:** an editor who had not written them read all forty of Puddle Harbor, 11:20 UTC: nine of the forty sentences are new in one language or in both. Before and after:
+
+| Who | Before | After |
+|---|---|---|
+| Armaduck | Even a fleet of one likes to see a lighthouse. | First the tap, now the sun! Who left that on? |
+| Umbrellope | Phew! Five people out of breath, one cool patch of shade. | That tiny umbrella in the ice cream has not run off. Yet. |
+| Bootswain, Spanish | Una bota vieja con flores adentro ya no tiene que zarpar. | Nunca zarpa. ¡Claro! Con tantas flores ya echó raíces. |
+
+The others: Plippet, Castlump, Grittle (sand in the eyes is "arenita", because "granitos" are also pimples), Dunevan, Helloyster, Portakid. No charm was changed. The lying eight of Chorustacean fits a chorus that never ends. In each language at most two sentences begin with the same word. Checks for the globe and for Spanish, the content tests and biome are green.
 
 **Next step:** look at the page of three of them in the album (the open box), then `done`. The verify command was green at 11:10 UTC. If it is red later, first look whose creature it names: it checks all globes.
 

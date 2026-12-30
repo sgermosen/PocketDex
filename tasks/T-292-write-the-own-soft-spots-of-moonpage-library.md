@@ -61,6 +61,15 @@ Ribbons of the seven later forms: Pageturnip `spiral` (it grows round and round)
 **What the editor looks at first:**
 - Spanish goes its own way where it has the better joke: Leerábano ("hojas" are leaves and pages), Hipocóptero (a glass of water against hiccups), Prometalvez ("consultarlo con la almohada"), Matriokoala ("tallas" are sizes of clothes), Lejosleo (reads the word "postre" without a long arm)
 - Vocabulorry is the only one who needs `zap`, and its sentence names a battery
-- Idunnocorn, Shineanigan and Everybodear are the quietest of the forty
 
 **Next step:** look at the page of three of them in the album (the open box), then `done`.
+
+**Looked at by 2026-12-30-a:** an editor who had not written them read all forty in both languages and rewrote seven: readish (only in English), shineanigan, whyvern, idunnocorn, winkatato, soapiter, chronocle; gimmestar has other words in Spanish. No charm was changed. Everybodear stays as it is: the choir is the reason for seventeen tickets.
+
+| | Before | After |
+|---|---|---|
+| shineanigan | Snore, page, snore, page: that is nearly a song. | If you are really asleep, why are you humming along? |
+| whyvern | Thirty-one whys fit under a blanket. And one more, too. | "Why a blanket?" "It is cold." "Why?" "Come under here." |
+| chronocle | Twenty-seven o’clock, and the sun is still up. Perfect! | The sun says it is early. And the sun was here first. |
+
+All the ribbons of the later forms fit their stories; none was changed. The box about the page in the album is the only thing between this task and `done`: it is for the lead.

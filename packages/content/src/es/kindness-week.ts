@@ -45,7 +45,7 @@ export const festival: FestivalText = {
       moment: 'Nació en el ascensor, cuando alguien muy amable quiso abrirle la puerta a la vecina... y apretó el botón de cerrar.',
       mischief: 'Se cierra leeento, leeento, mientras la vecina y tú se miran con cara de "perdón".',
       gift: 'Vuelve a bajar, abre de par en par y dice: "¿Lo intentamos otra vez?".',
-      wish: 'Brilla el botón correcto. El otro todavía pide perdón.',
+      wish: 'Mira las lucecitas: 3... 2... 1... ¡Volvió por la vecina!',
       askTogether: '¿Cuándo quisiste ayudar y todo salió al revés?',
       trick: 'Perdón, piso equivocado',
     },

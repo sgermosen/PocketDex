@@ -55,10 +55,20 @@ The last column is what is allowed: the two that the element needs anyway, its g
 ## Where it stands
 **Written** (2026-12-30-a, 11:10 UTC): all forty in English and in Spanish, each at most 60 letters. All twelve charms are used: dream 5; cozy, play, shine and pebble 4 each; frost, tune, bloom, sweet and breeze 3 each; splash and zap 2 each. No family has a charm twice. Shirtwheel now has the ribbon `spiral` (it goes round the line) and Geraniumph the `star` (its trick has stars).
 
-**What the editor looks at first:**
+**Good to know about the sentences:**
 - Spanish goes its own way where it has the better joke: Wateringo (flamenco with a flower in its hair), Knozzle (no rumba without music), Linenoceros (sabana and sábana), Earlyberry ("A quien madruga, la siesta le ayuda": the old form of the proverb with "le", so that nobody is a boy or a girl), Firstdrop
-- Stuckite and Gnomotion are helped with a biscuit and a slice of cake. Neither has the gloomy feeling; keep it that way
+- Stuckite and Gnomotion get a biscuit and a slice of cake. Neither has the gloomy feeling; keep it that way
 - Cherishade: a swing on a branch. It is a swing that hangs there, nobody climbs
+
+**Looked at by 2026-12-30-a:** an editor who had not written them read all forty of Backyard Wilds, 11:20 UTC: twelve of the forty sentences are new in one language or in both. Before and after:
+
+| Who | Before | After |
+|---|---|---|
+| Gnomotion | Put a slice of cake beside it. Now it can stand still. | Our gnome did not move an inch. But the cake is gone. |
+| Carrotango | Two orange feet, one flat stone: that is a dance floor. | Lettuce is too slippery. A proper tango needs solid rock. |
+| Pouradox, Spanish | ¿Llueve en el picnic? ¡Pues estiramos la mantita en la sala! | El picnic se muda al sofá. ¡Ahí nunca llueve! |
+
+The others: Pebblob, Linenoceros, Patchlantic, Poolligator, Stuckite, Mudame, Zucchinini, Escargogo, Cherishade. No charm was changed. Mudame needs the sun now and not a star, because the picture of the charm is a sun. The ribbons fit: a spiral goes round the washing line, a star is the medal of Geraniumph. In each language at most two sentences begin with the same word. Checks for the globe and for Spanish, the content tests and biome are green.
 
 **Next step:** look at the page of three of them in the album (the open box), then `done`. The verify command was green at 11:10 UTC. If it is red later, first look whose creature it names: it checks all globes.
 

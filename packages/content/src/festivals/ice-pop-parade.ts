@@ -30,7 +30,7 @@ export const species = inFestival('ice-pop-parade', 349, [
     moment: 'Born from one hour of filling water balloons and one minute of throwing them.',
     mischief: 'Hides between the melons at the market. Nobody has told it that people knock on melons.',
     gift: 'Lands exactly where it is hottest: right between two people who are about to quarrel.',
-    wish: ['frost', 'Some ice on a hot quarrel: psssss! Look, they laugh.'],
+    wish: ['frost', 'Some ice... psssss! It was not a quarrel. It was only hot.'],
     askTogether: 'Would you rather splash or be splashed?',
     trick: ['splash', 'Knock, Knock, Splash'],
   }),

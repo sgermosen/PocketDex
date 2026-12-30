@@ -56,6 +56,14 @@ The last column is what is allowed: the two that the element needs anyway, its g
 Written (2026-12-30-a): forty soft spots in English and forty in Spanish, none longer than 60 letters (the limit that `content:check` holds since T-279). The charms: play 5, shine 5, cozy 5, dream 4, breeze 4, splash 3, zap 3, sweet 3, frost 3, bloom 2, tune 2, pebble 1.
 unpluggle now has the ribbon `spiral` (its cable, still curled up) instead of `zigzag`.
 
-**An editor looks here first:** inkvisible (will a child of five see why lemon and honey make a love letter?), overgran (snow on top is also the white hair of Grandma), and the three that are only talk: dialong, locketale, laterpillar.
+**Left:** the page of three of them in the album (the open box above), then `done`. The warning in `validate.ts` belongs to whoever finishes the last of the eight tasks.
 
-**Left for the editor:** the page of three of them in the album (the open box above), then `done`. The warning in `validate.ts` belongs to whoever finishes the last of the eight tasks.
+**Looked at by 2026-12-30-a:** an editor who had not written them read all forty in both languages and rewrote nine: satchling, pufftridge, packodile, inkvisible, overgran, zappyjama, outgrowl, capsoon, and danglodon only in Spanish. No charm was changed. Two of them had to go because children copy: a robot that charges under a blanket gets hot, and an egg sandwich does not keep for years on ice.
+
+| | Before | After |
+|---|---|---|
+| satchling | Five teddies make a football team. Saturday can wait. | Let us play Saturday. Teddy number three is Grandpa. |
+| zappyjama | Under a blanket, a robot charges twice as fast. Try it! | How do you switch off a robot? Tuck it in up to the chin. |
+| outgrowl | Cold water only! It has never shrunk, and it never will. | No, it has not shrunk. Somebody has been watering YOU! |
+
+All the ribbons of the later forms fit their stories; none was changed. The box about the page in the album is the only thing between this task and `done`: it is for the lead.
