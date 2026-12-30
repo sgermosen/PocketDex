@@ -5,7 +5,7 @@ import type { Match, MatchEvent, PartyMember } from '@game/core';
 import { autoAction, createMatch, DEFAULT_AVATAR, playMatch } from '@game/core';
 import { addKid, becomeFriends, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
-import { expect, test } from './support/game.ts';
+import { expect, SIZES, test } from './support/game.ts';
 import { holdTime, pass } from './support/games.ts';
 import { goToStage, makeFriends, STRONG, STRONG_TEAM } from './support/journey.ts';
 import { goOn, stopTime, takeTime } from './support/meet.ts';
@@ -479,4 +479,36 @@ test('the own friends rest, and the postman is asleep', async ({ game }) => {
   await game.picture('away', { also: ['small'] });
   await mark(game, 'coop-home').click();
   await game.at('globe');
+});
+
+test('the largest letters on the smallest phone', async ({ game }) => {
+  test.setTimeout(300_000);
+  await grownUp(game, [...THREE, 'flaplet'], { level: 9, hearts: 1 });
+  await game.page.setViewportSize(SIZES.small);
+  await game.do((g) => g.letters(2));
+  await toCoop(game);
+  await expect(mark(game, 'know-code')).toBeVisible();
+  await game.picture('large-door');
+  await mark(game, 'know-code').click();
+  await game.picture('large-pad');
+  await game.do((g) => g.nav.back());
+  await mark(game, 'lay-table').click();
+  await expect(mark(game, 'coop-ready')).toBeVisible();
+  await fourChairs(game, { emotes: false });
+  await game.picture('large-table');
+
+  const uids = await game.do((g) => Object.keys(g.state().player.creatures));
+  const me = await game.do((g) => g.state().session.playerId!);
+  const { foes } = content.realms[0]!.stages.find(({ id }) => id === 'ch-04')!.match!;
+  const match = createMatch({ seed: 7, foes, lanes: lanes(me, uids) }, content);
+  await fourChairs(game, { match, emotes: false });
+  await expect(mark(game, 'match-cheer')).toBeEnabled({ timeout: 15_000 });
+  await game.picture('large-play');
+  match.lanes[0]!.phase = 'out';
+  await fourChairs(game, { match: { ...match, log: match.log + 2 }, emotes: false });
+  await expect(mark(game, 'coop-rest')).toBeVisible();
+  await game.picture('large-rest');
+  await endsWith(game, false);
+  await expect(mark(game, 'coop-lost')).toBeVisible({ timeout: 20_000 });
+  await game.picture('large-lost');
 });

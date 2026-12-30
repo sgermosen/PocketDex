@@ -14,7 +14,7 @@ export interface Track {
   /** Does the phone measure its speed? */
   doppler?: boolean;
   every?: number;
-  /** The system keeps quiet until the position has changed by so many metres, as the app asks it to. */
+  /** The system keeps quiet until the position has changed by so many metres. */
   filterM?: number;
   /** Turns of 90 degrees every minute instead of gentle bends. */
   corners?: boolean;

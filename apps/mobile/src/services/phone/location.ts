@@ -7,11 +7,14 @@ import { permissionOnTouch } from './permission.ts';
 /** Builds with LOCATION=off carry neither the permission nor this mode. */
 const supported = (Constants.expoConfig?.extra as { location?: string } | undefined)?.location !== 'off';
 
-/** Every few steps is enough for walking and saves the battery. */
+/**
+ * Also when nobody moves. With a distance the phone says nothing to somebody who sits on a bench, exactly as if the satellites were gone, and the
+ * battery gains nothing: the receiver runs either way.
+ */
 const WATCH: Location.LocationOptions = {
   accuracy: Location.Accuracy.High,
   timeInterval: 2_000,
-  distanceInterval: 3,
+  distanceInterval: 0,
   mayShowUserSettingsDialog: true,
 };
 

@@ -19,8 +19,10 @@ const NOISE = [
   { sigma: 5, tau: 40 },
   { sigma: 8, tau: 30 },
 ];
-/** As the app asks for positions: at most every two seconds, and only after three metres. */
-const IN_THE_APP = { every: 2, filterM: 3 };
+/** As the app asks for positions: at most every two seconds. */
+const IN_THE_APP = { every: 2, filterM: 0 };
+/** A phone that keeps quiet until it has moved by three metres. */
+const QUIET = { every: 2, filterM: 3 };
 
 const at = (x: number, y: number, t: number, more: { accuracyM?: number; speed?: number } = {}) => ({
   ...unproject(center, { x, y }),
@@ -33,7 +35,7 @@ describe('GpsWalker', () => {
   it('an hour on a table counts less than 100 m, and the figure stays calm', () => {
     for (const noise of [...NOISE, { sigma: 12, tau: 60 }, { sigma: 20, tau: 90 }]) {
       for (const doppler of [true, false]) {
-        for (const phone of [{ every: 2 }, IN_THE_APP]) {
+        for (const phone of [IN_THE_APP, QUIET]) {
           const runs = many(12, { ...noise, ...phone, doppler, seconds: 3600, speed: () => 0 });
           for (const r of runs) expect(r.meters).toBeLessThan(60);
           expect(runs.reduce((n, r) => n + r.meters, 0) / runs.length).toBeLessThan(doppler ? 1 : 5);
@@ -48,7 +50,7 @@ describe('GpsWalker', () => {
   it('is not fooled by positions that hop between radio masts, however exact the phone says they are', () => {
     for (const reach of [15, 30, 80]) {
       for (const accuracyM of [6, 12, 33]) {
-        for (const filterM of [0, IN_THE_APP.filterM]) {
+        for (const { filterM } of [IN_THE_APP, QUIET]) {
           let sum = 0;
           for (let run = 0; run < 12; run++) {
             const rng = new Rng(run * 31 + 7);
@@ -76,7 +78,7 @@ describe('GpsWalker', () => {
 
   it('measures a walk as the app hears of it, and with one position every 20 seconds', () => {
     for (const noise of NOISE) {
-      for (const phone of [IN_THE_APP, { every: 20 }]) {
+      for (const phone of [IN_THE_APP, QUIET, { every: 20 }]) {
         const run = { ...noise, ...phone, seconds: 1800, speed: () => 1.1 };
         const measured = share(many(12, { ...run, doppler: true }));
         expect(measured).toBeGreaterThan(0.92);
