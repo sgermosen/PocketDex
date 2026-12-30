@@ -100,10 +100,22 @@ const PILE = {
   grownUp: 'running',
   over: 'over',
 } as const satisfies Record<Turn, keyof Tables>;
-/** The server sends the newest first, and that order stays. */
+/**
+ * The server sends the newest first, and that order stays. A "Not this time" is only told until something else has ended with the same
+ * person: whoever shows one Brumigo after the other would find a page full of them.
+ */
 export function sortTrades(trades: readonly TradeInfo[], me: string, kids = NOBODY): Tables {
   const tables: Tables = { mine: [], running: [], over: [] };
-  for (const trade of trades) tables[PILE[myTurn(trade, me, kids)]].push(trade);
+  const told = new Set<string>();
+  for (const trade of trades) {
+    const pile = PILE[myTurn(trade, me, kids)];
+    if (pile === 'over') {
+      const { playerId } = sidesOf(trade, me).other;
+      if (trade.status !== 'done' && told.has(playerId)) continue;
+      told.add(playerId);
+    }
+    tables[pile].push(trade);
+  }
   return tables;
 }
 

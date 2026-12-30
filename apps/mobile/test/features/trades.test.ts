@@ -46,16 +46,23 @@ const player = (creatures: Creature[], patch: Partial<PlayerState> = {}): Player
 const MINE = offeredCreature(creature('m1'));
 const THEIRS = offeredCreature(creature('t1', 'snoozle'));
 interface Table {
+  who?: string;
   status?: TradeInfo['status'];
   mine?: OfferedCreature | null;
   theirs?: OfferedCreature | null;
   nods?: [me: boolean, other: boolean];
 }
 /** A trade that this player has begun. */
-const begun = ({ status = 'open', mine = MINE, theirs = null, nods = [false, false] }: Table = {}): TradeInfo => ({
+const begun = ({
+  who = 'you',
+  status = 'open',
+  mine = MINE,
+  theirs = null,
+  nods = [false, false],
+}: Table = {}): TradeInfo => ({
   id: `${status}-${nods}`,
   from: { playerId: 'me', nickname: 'Brave Lantern', offer: mine!, confirmed: nods[0] },
-  to: { playerId: 'you', nickname: 'Kind Kite', offer: theirs, confirmed: nods[1] },
+  to: { playerId: who, nickname: 'Kind Kite', offer: theirs, confirmed: nods[1] },
   status,
   createdAt: 0,
   expiresAt: 0,
@@ -210,7 +217,7 @@ describe('the list of the tables', () => {
       asked(),
       begun({ status: 'waitingParent', ...both }),
       begun({ status: 'answered', ...both }),
-      begun({ status: 'expired' }),
+      begun({ status: 'expired', who: 'aunt' }),
     ];
     const { mine, running, over } = sortTrades(trades, 'me');
     expect(mine).toEqual([trades[2], trades[4]]);
@@ -218,6 +225,21 @@ describe('the list of the tables', () => {
     expect(over).toEqual([trades[0], trades[5]]);
     // a grown-up is asked by the child of the own table
     expect(sortTrades(trades, 'me', new Set(['you'])).mine).toEqual([trades[2], trades[3], trades[4]]);
+  });
+
+  it('tells a no until something else has ended with the same person, and every Brumigo that has come', () => {
+    const trades = [
+      begun(),
+      begun({ status: 'cancelled' }),
+      asked({ status: 'cancelled', ...both }),
+      begun({ status: 'cancelled', who: 'aunt' }),
+      begun({ status: 'done', ...both }),
+      asked({ status: 'done', ...both }),
+      begun({ status: 'expired' }),
+    ];
+    const { running, over } = sortTrades(trades, 'me');
+    expect(running).toEqual([trades[0]]);
+    expect(over).toEqual([trades[1], trades[3], trades[4], trades[5]]);
   });
 });
 

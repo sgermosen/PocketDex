@@ -182,30 +182,37 @@ describe('the path', () => {
       expect(y).toBeGreaterThan(height);
     }
   });
+  /** Many points of the road, one after the other. from = a corner of its line. */
+  const along = (line: string, from = 0): Array<[number, number]> => {
+    const places = placesOf(line);
+    const points: Array<[number, number]> = [];
+    for (let i = from; i + 3 < places.length; i += 3)
+      for (let share = 0; share <= 1; share += 0.05) {
+        const at = (axis: 0 | 1): number =>
+          (1 - share) ** 3 * places[i]![axis] +
+          3 * (1 - share) ** 2 * share * places[i + 1]![axis] +
+          3 * (1 - share) * share ** 2 * places[i + 2]![axis] +
+          share ** 3 * places[i + 3]![axis];
+        points.push([at(0), at(1)]);
+      }
+    return points;
+  };
+  const HALF_OF_THE_ROAD = 12.5;
+  it.each([1, 2, 3, 4, 5, 6, 7, 8])('is not cut off at a side when it turns, with %i tasks', (count) => {
+    for (const [width, size] of SHEETS)
+      for (const [x] of along(pathOf(count, { width, size }).line)) {
+        expect(x - HALF_OF_THE_ROAD, `${width}`).toBeGreaterThan(1);
+        expect(x + HALF_OF_THE_ROAD, `${width}`).toBeLessThan(width - 1);
+      }
+  });
   it.each([1, 2, 3, 4, 5, 6, 7, 8])('goes on from the last of %i tasks without running into another one', (count) => {
-    const HALF_OF_THE_ROAD = 12.5;
     for (const [width, size] of SHEETS) {
       const { stops, line } = pathOf(count, { width, size });
       const [last] = stops.slice(-1);
-      const places = placesOf(line);
-      const from = places.findIndex(([x, y]) => Math.hypot(x - last![0], y - last![1]) < 0.1);
-      for (let i = from; i + 3 < places.length; i += 3) {
-        const [a, b, c, d] = places.slice(i, i + 4) as [
-          [number, number],
-          [number, number],
-          [number, number],
-          [number, number],
-        ];
-        for (let share = 0; share <= 1; share += 0.05) {
-          const at = (axis: 0 | 1): number =>
-            (1 - share) ** 3 * a[axis] +
-            3 * (1 - share) ** 2 * share * b[axis] +
-            3 * (1 - share) * share ** 2 * c[axis] +
-            share ** 3 * d[axis];
-          for (const [x, y] of stops.slice(0, -1))
-            expect(Math.hypot(at(0) - x, at(1) - y), `${width}`).toBeGreaterThan(size / 2 + HALF_OF_THE_ROAD);
-        }
-      }
+      const from = placesOf(line).findIndex(([x, y]) => Math.hypot(x - last![0], y - last![1]) < 0.1);
+      for (const [a, b] of along(line, from))
+        for (const [x, y] of stops.slice(0, -1))
+          expect(Math.hypot(a - x, b - y), `${width}`).toBeGreaterThan(size / 2 + HALF_OF_THE_ROAD);
     }
   });
   it('is not there when a festival has no tasks', () => {

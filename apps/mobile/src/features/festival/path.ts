@@ -15,6 +15,8 @@ const BESIDE = 8;
 const BETWEEN = 22;
 /** From the last row to the end of the path: down first, then to the middle. */
 const TAIL = 48;
+/** From the side to the middle of a turn: half of the road with its outline (Trail.tsx), what the curve swings out, and a little air. */
+const TURN = 16;
 
 /** `size` = a task with its ring. */
 export function pathOf(count: number, { width, size }: { width: number; size: number }): PathPlan {
@@ -38,7 +40,7 @@ export function pathOf(count: number, { width, size }: { width: number; size: nu
       line.push(stop);
     }
     // a wide turn at the side, so that the next row is reached from outside
-    if (row < rows - 1) line.push([back ? size * 0.12 : width - size * 0.12, middle + (size + BETWEEN) / 2]);
+    if (row < rows - 1) line.push([back ? TURN : width - TURN, middle + (size + BETWEEN) / 2]);
   });
   const height = rows * size + Math.max(0, rows - 1) * BETWEEN + 2 * wave + TAIL;
   const last = stops.at(-1);
