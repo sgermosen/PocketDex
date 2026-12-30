@@ -116,6 +116,7 @@ describe('decoration', () => {
     { id: 'lantern', on: 'pavement', weight: 3, size: [2, 3] },
     { id: 'bench', on: 'pavement', weight: 1, size: [1, 1.4] },
     { id: 'signpost', on: 'pavement', weight: 1, size: [1.6, 2] },
+    { id: 'postbox', on: 'pavement', weight: 1, size: [1, 1.2] },
     { id: 'mushroom', on: 'green', weight: 2, size: [1.5, 4] },
     { id: 'boat', on: 'water', weight: 1, size: [2, 3] },
     { id: 'nest', on: 'roof', weight: 1, size: [2, 2] },
