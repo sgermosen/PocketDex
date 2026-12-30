@@ -16,24 +16,29 @@ const touch = async (game: Game, id: string): Promise<void> => {
   await expect(game.page.getByTestId('first-moments')).toHaveCount(0);
   await part(game, id).click({ force: true });
 };
-/** Waits for a line, and gives everything that was heard up to then. */
-async function until(game: Game, line: string | RegExp): Promise<string[]> {
-  const all: string[] = [];
-  await expect
-    .poll(
-      async () => {
-        all.push(...(await game.do((g) => g.ears())));
-        return all.some((one) => (typeof line === 'string' ? one === line : line.test(one)));
-      },
-      { message: `never heard: ${line}\n${all.join('\n')}` },
-    )
-    .toBe(true);
-  return all;
+/** What was heard and not asked for yet. */
+const waiting = new WeakMap<Game, string[]>();
+async function listen(game: Game): Promise<string[]> {
+  const lines = [...(waiting.get(game) ?? []), ...(await game.do((g) => g.ears()))];
+  waiting.set(game, lines);
+  return lines;
 }
-const silence = async (game: Game): Promise<string[]> => {
+/** Waits for a line, and gives everything that was heard before it, and the line itself. */
+async function until(game: Game, line: string | RegExp): Promise<string[]> {
+  const isIt = (one: string): boolean => (typeof line === 'string' ? one === line : line.test(one));
+  await expect
+    .poll(async () => (await listen(game)).find(isIt) ?? 'nobody has said it', { timeout: 40_000 })
+    .toMatch(line);
+  const lines = waiting.get(game)!;
+  return lines.splice(0, lines.findIndex(isIt) + 1);
+}
+/** Everything that was heard until it is quiet. */
+async function silence(game: Game): Promise<string[]> {
   await game.settled(1_200);
-  return game.do((g) => g.ears());
-};
+  const lines = await listen(game);
+  waiting.set(game, []);
+  return lines;
+}
 
 test('the first five minutes, from the attic to the door', async ({ game }) => {
   test.setTimeout(240_000);
@@ -73,9 +78,10 @@ test('the first five minutes, from the attic to the door', async ({ game }) => {
   await until(game, 'Wick. Draw along the light.');
   await expect(part(game, 'ribbon-glass')).toBeVisible();
   await drawRibbon(game, FRIEND.seal);
-  await until(game, 'Fortling comes with you!');
+  await until(game, `${FRIEND.name} comes with you!`);
   const page = await until(game, /^A new page in the album/);
   expect(page.at(-1)).toContain(FRIEND.moment);
+  await silence(game);
   await touch(game, 'meeting-go-on');
 
   // the three rules come before the question, and are not cut off by it
@@ -86,8 +92,7 @@ test('the first five minutes, from the attic to the door', async ({ game }) => {
 test('a question is heard as soon as it opens, and what lies below it is silent', async ({ game }) => {
   await game.open({ age: 'kid' });
   await game.do((g) => g.run({ type: 'outing.start', together: true }));
-  await game.settled();
-  await game.do((g) => g.ears());
+  await silence(game);
   await game.tap('To the campfire');
   await until(game, '> Go home now? The light comes with us.');
   // Wick on the globe behind it has something new to say in another language

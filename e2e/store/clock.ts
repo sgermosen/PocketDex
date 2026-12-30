@@ -206,7 +206,7 @@ export function filmClock({ begins, lengths }: ClockOptions): void {
     return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
   };
   Math.random = chance;
-  Crypto.prototype.getRandomValues = function <T extends ArrayBufferView | null>(view: T): T {
+  Crypto.prototype.getRandomValues = <T extends ArrayBufferView | null>(view: T): T => {
     if (view) {
       const bytes = new Uint8Array(view.buffer, view.byteOffset, view.byteLength);
       for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(chance() * 256);

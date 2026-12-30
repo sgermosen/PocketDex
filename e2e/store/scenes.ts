@@ -2,8 +2,9 @@
  * The film of docs/store/PICTURES.md 3 as data: eight scenes, how long each of them lasts and which shots they are cut from. The words are not
  * here, they stand in the boxes `both.overlays` of the listing. How a shot is played is in film.film.ts. Pure, no browser.
  */
-import { boxes } from '../../docs/store/boxes.ts';
+
 import { pauseFor } from '../../apps/mobile/src/meet/pace.ts';
+import { boxes } from '../../docs/store/boxes.ts';
 
 export const LANGUAGES = ['en', 'es'] as const;
 export type Language = (typeof LANGUAGES)[number];

@@ -233,9 +233,10 @@ describe('a grown-up who has just come in', () => {
       await strict.settled();
       return strict.mails.filter(({ to }) => to === who.email).map(({ subject, text }) => ({ subject, text }));
     };
-    // with the link of the first letter, once
+    // with the link of the first letter, and only one more, however often somebody taps
     const partner = await strict.parent({ ...(await invitedBy(stranger)), locale: 'es' });
-    for (let i = 0; i < 2; i++) await confirmAddress(strict, partner);
+    await Promise.all([1, 2, 3].map(() => confirmAddress(strict, partner)));
+    await confirmAddress(strict, partner);
     expect((await letterTo(partner)).map(({ subject }) => subject)).toEqual([
       expect.stringContaining('sí o'),
       'Ahora eres parte de una familia de Mirabrilla',

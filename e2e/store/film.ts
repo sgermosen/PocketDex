@@ -126,7 +126,8 @@ export class Camera {
       g.services.audio.unlock();
     }, time);
     await this.page.addStyleTag({
-      content: '[data-testid^="harness"]{display:none!important} *{touch-action:none!important;caret-color:transparent}',
+      content:
+        '[data-testid^="harness"]{display:none!important} *{touch-action:none!important;caret-color:transparent}',
     });
   }
 
@@ -198,11 +199,7 @@ export class Camera {
   }
 
   /** Films. */
-  async take(
-    name: string,
-    seconds: number,
-    { strokes = [] }: { strokes?: readonly Stroke[] } = {},
-  ): Promise<void> {
+  async take(name: string, seconds: number, { strokes = [] }: { strokes?: readonly Stroke[] } = {}): Promise<void> {
     const { folder, fps, scale, wanted } = this.#options;
     if (wanted && !wanted.includes(name)) return this.play(strokes, seconds);
     const pictures = join(folder, name);
