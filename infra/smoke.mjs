@@ -95,13 +95,14 @@ await check('server and database are well', async () => {
 await check('live settings', async () => `version ${expect(await call('GET', '/v1/live'), 200).live.version}`);
 // an empty key is a variable that nobody has set: it must fail, not switch the check off
 const wantsModels = options.packs !== undefined;
+let packs = [];
 let models = [];
 await check('list of models and pictures', async () => {
   const signed = expect(await call('GET', '/v1/assets/manifest'), 200);
   const problems = wantsModels ? packProblems(signed, options.packs) : [];
   if (problems.length) throw new Error(problems.join(', '));
   const { payload, signature } = signed;
-  const { packs } = JSON.parse(payload);
+  packs = JSON.parse(payload).packs;
   models = packs.flatMap((p) => p.files);
   return `${packs.length} packs, ${models.length} files${models.length && !signature ? ', NOT SIGNED' : ''}`;
 });
@@ -115,18 +116,17 @@ if (models.length) {
   });
 }
 if (models.length && wantsModels) {
-  await check('every file of the list is there', async () => {
+  // the smallest file is always a picture, the biggest one a model. All files would be a thousand requests: too many for our own limit
+  await check('every pack has its models', async () => {
     const lost = [];
-    const waiting = [...models];
-    const look = async () => {
-      for (let file = waiting.pop(); file; file = waiting.pop()) {
-        const { ok, status } = await fetch(`${server}/v1/assets/files/${file.sha256}`, { method: 'HEAD' });
-        if (!ok) lost.push(`${file.path} (${status})`);
-      }
+    const look = async ({ id, files }) => {
+      const biggest = files.reduce((a, b) => (b.bytes > a.bytes ? b : a));
+      const { ok, status } = await fetch(`${server}/v1/assets/files/${biggest.sha256}`, { method: 'HEAD' });
+      if (!ok) lost.push(`${biggest.path} of ${id} (${status})`);
     };
-    await Promise.all(Array.from({ length: 16 }, look));
-    if (lost.length) throw new Error(`${lost.length} of ${models.length} do not arrive, one is ${lost[0]}`);
-    return `${Math.round(models.reduce((sum, { bytes }) => sum + bytes, 0) / 1e6)} MB`;
+    await Promise.all(packs.filter(({ files }) => files.length).map(look));
+    if (lost.length) throw new Error(`${lost.length} of ${packs.length} packs do not arrive, for example ${lost[0]}`);
+    return packs.map(({ id }) => id).join(', ');
   });
 }
 await check('nobody gets in without a session', async () => void expect(await call('GET', '/v1/me'), 401));

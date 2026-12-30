@@ -116,23 +116,22 @@ export interface InView {
   /** The window or what lies in it has another size now: the field shall still be seen. */
   keep: () => void;
 }
-/** For what scrolls in a frame. at = how far it is scrolled now, hidden = points at the top that belong to the clock of the phone or to the HUD. */
-export function useFieldInView(at: () => number, hidden: number): InView {
+/** For what scrolls in a frame. hidden = points at the top that belong to the clock of the phone or to the HUD. */
+export function useFieldInView(hidden: number): InView {
   const { calm } = useTheme();
   const around = useTyping();
   const field = useRef<Box | null>(null);
   const frame = useRef<Box | null>(null);
   const list = useRef<ComponentRef<typeof ScrollView> | null>(null);
   const keep = useCallback((): void => {
-    const box = field.current;
-    if (!box) return;
-    frame.current?.measureInWindow((_x, top, _width, height) =>
-      box.measureInWindow((_left, y, _wide, own) => {
-        const way = scrollNeeded({ top: y, height: own }, { top: top + hidden, bottom: top + height }, AIR);
-        if (way !== 0) list.current?.scrollTo({ y: Math.max(0, at() + way), animated: !calm });
-      }),
-    );
-  }, [at, hidden, calm]);
+    // all at the same moment: the page may still be on its way to the last field
+    const own = field.current?.getBoundingClientRect();
+    const window = frame.current?.getBoundingClientRect();
+    const paper = list.current?.getInnerViewRef()?.getBoundingClientRect();
+    if (!own || !window || !paper) return;
+    const way = scrollNeeded(own, { top: window.top + hidden, bottom: window.bottom }, AIR);
+    if (way !== 0) list.current?.scrollTo({ y: Math.max(0, window.top - paper.top + way), animated: !calm });
+  }, [hidden, calm]);
   const latest = useRef(keep);
   latest.current = keep;
   const typing = useMemo(

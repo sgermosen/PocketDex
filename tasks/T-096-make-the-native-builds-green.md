@@ -68,4 +68,11 @@ All recipes can be built since 29 December (T-019), so `npm run assets` no longe
 - [ ] `npm run check` is green
 
 ## Where it stands
-Just started.
+Steps 1 to 4 are done. Runs so far:
+
+| Run | Commit | Android | iPhone |
+|---|---|---|---|
+| 52640766194 | `136fc81` | built in 10:41, stopped by the privacy check: ML Kit and the install referrer were inside. Repaired: the camera is built from source, the permission is blocked | nobody had a free machine for a quarter of an hour ("The job was not acquired by Runner") |
+
+Since then every step after the build tells its own result, so the emulator runs even if the privacy check complains. Next: read the run of the next commit with `[native]`. If Apple machines stay booked, push again at
+another time of the day; the owner can also set the repository variable `IOS_RUNNER` to `macos-26-intel`.

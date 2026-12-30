@@ -14,6 +14,7 @@
   "com.oculus.permission.EYE_TRACKING": "the AR library follows eyes in headsets",
   "android.permission.SYSTEM_ALERT_WINDOW": "only the error window of debug builds, which declare it themselves",
   "com.google.android.gms.permission.AD_ID": "no advertising",
+  "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE": "tells which advertisement led to the installation",
   "com.google.android.c2dm.permission.RECEIVE": "no push messages, reminders are written on the phone",
   "android.permission.READ_APP_BADGE": "no numbers on the icon",
   "com.sec.android.provider.badge.permission.READ": "no numbers on the icon",

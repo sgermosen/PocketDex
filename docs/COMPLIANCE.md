@@ -259,7 +259,8 @@ What is left: G5. **Look here again after every update of a library.**
 | Library | Brings along | How it is switched off |
 |---|---|---|
 | `@reactvision/react-viro` | Tells its maker the phone model and a random number each time a scene opens. Code for microphone and gallery | `telemetry: false`, honest texts. The build test refuses an app that pings |
-| `expo-camera` | Microphone. Document scanner. On Android the scanner of Google (ML Kit), which [reports to Google](https://developers.google.com/ml-kit/android-data-disclosure) | No sound, both scanners out. The code of a second phone is read by our own reader (`src/services/scanner`), still to be tried on a real Android phone. Typing works too |
+| `expo-camera` | Microphone. Document scanner. On Android the scanner of Google (ML Kit), which [reports to Google](https://developers.google.com/ml-kit/android-data-disclosure) | No sound, both scanners out. Expo delivers its libraries finished, and a finished one ignores these switches: so the camera is built from its source (`buildFromSource` in `apps/mobile/package.json`). The code of a second phone is read by our own reader (`src/services/scanner`), still to be tried on a real Android phone. Typing works too |
+| `expo-application` | Google's list of which advertisement led to the installation | Its permission is taken out of the app |
 | `expo-audio` | Microphone, playing in the background | Both off |
 | `expo-media-library` | Reading the whole gallery | Only saving. Read permissions are blocked |
 | `expo-notifications` | Google's push service and its reports | Both taken out of the app. Never add `google-services.json`. Reminders are made on the phone |

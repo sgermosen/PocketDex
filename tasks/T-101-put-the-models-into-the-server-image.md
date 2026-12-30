@@ -71,10 +71,16 @@ every check calls an empty shelf "well". A family that wakes its second globe in
 - [ ] `npm run check` is green
 
 ## Where it stands
-**Works:** nothing yet, everything was read.
+**Works:** `infra/packs.mjs`, `smoke.mjs --packs KEY` and the alarm in `check.sh`, with `tools/test/packs.test.ts` (each kind of bad list, compared with what a phone says) and `tools/test/packs-alarm.test.ts` (both scripts against a pretend server).
+Tried with two real servers and PostgreSQL, one with the 19 packs of this machine and one without.
 
-**Next step:** `infra/packs.mjs` with `tools/test/packs.test.ts`, then `smoke.mjs --packs`, then `check.sh`, the workflow, the documents.
+**Missing:** the workflow, the documents, step 6.
+
+**Next step:** `containers.yml`.
 
 **Decisions**
 - *A list with nothing but the pack `core` counts as empty.* The app brings `core` along, so such a server gives families as little as an empty one.
 - *`--packs ''` fails.* The workflow and people take the key from a variable. When the variable is missing, the check must not be left out quietly.
+- *With `--packs`, the smoke test also asks for the biggest file of every pack.* The file that it loaded until now is always a picture, so an image that has lost all models would have passed. Asking for all 983 files was tried and is too much: four runs within a minute reach
+  our own limit of 3,000 requests per network. List and files are made in one go, so only something systematic can be lost (a pattern in `.dockerignore`, a wrong folder), and 19 requests find that.
+- *`packs.test.ts` asks the app as well* (`openManifest`): whatever a phone refuses must be refused here.

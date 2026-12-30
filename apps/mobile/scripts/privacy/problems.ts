@@ -41,12 +41,16 @@ const NEVER_ASKED = new Set(['NSMicrophoneUsageDescription', 'NSPhotoLibraryUsag
 /** ML Kit reports to Google. Both switches are read by the build script of expo-camera. */
 const SCANNERS = ['expo.camera.barcode-scanner-enabled', 'expo.camera.document-scanner-enabled'];
 
-/** brought: the permissions that libraries declare in their own manifests, with the name of the library. */
+/**
+ * brought: the permissions that libraries declare in their own manifests, with the name of the library.
+ * deaf: the switches that nobody reads because their library comes finished, with the name of the library.
+ */
 export function androidProblems(
   config: NativeConfig,
   brought: Map<string, string>,
   rules: Rules['android'],
   withLocation: boolean,
+  deaf: Map<string, string> = new Map(),
 ): string[] {
   const problems: string[] = [];
   const { manifest, gradleProperties } = config._internal.modResults.android;
@@ -77,6 +81,12 @@ export function androidProblems(
   for (const key of SCANNERS) {
     if (gradleProperties.find((line) => line.key === key)?.value !== 'false')
       problems.push(`contains the code scanner of Google (${key})`);
+  }
+  for (const { key = '' } of gradleProperties) {
+    if (deaf.has(key))
+      problems.push(
+        `sets ${key}, but ${deaf.get(key)} comes finished and never reads it: name it in package.json, expo.autolinking.android.buildFromSource`,
+      );
   }
   return problems;
 }

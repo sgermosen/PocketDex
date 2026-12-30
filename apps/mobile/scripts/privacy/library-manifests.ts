@@ -53,10 +53,20 @@ function manifestsBelow(folder: string): string[] {
   return texts;
 }
 
+/** Libraries of others that only the build downloads, and what they ask for. Not complete: tools/native-privacy.mjs looks into the finished app and has taught us these. */
+const DOWNLOADED: Record<string, string[]> = {
+  'com.android.installreferrer:installreferrer': [
+    'com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE',
+  ],
+};
+
 /** Permission → library that declares it. packages: name → folder, from the root of the repository. */
 export function broughtByLibraries(root: string, packages: Map<string, string>): Map<string, string> {
   const brought = new Map<string, string>();
   for (const [name, folder] of packages) {
+    const script = buildScript(root, folder);
+    for (const [library, permissions] of Object.entries(DOWNLOADED))
+      if (script.includes(library)) for (const permission of permissions) brought.set(permission, name);
     // most libraries have one folder "android", Expo keeps some in "local-maven-repo" next to it
     for (const part of ['android', 'local-maven-repo']) {
       const path = join(root, folder, part);
@@ -66,4 +76,27 @@ export function broughtByLibraries(root: string, packages: Map<string, string>):
     }
   }
   return brought;
+}
+
+const buildScript = (root: string, folder: string): string => {
+  const path = join(root, folder, 'android/build.gradle');
+  return existsSync(path) ? readFileSync(path, 'utf8') : '';
+};
+
+export const switchesIn = (script: string): string[] =>
+  [...script.matchAll(/(?:findProperty|hasProperty)\(\s*["']([^"']+)["']/g)].map((match) => match[1] ?? '');
+
+/**
+ * Switch → library that would read it, if it were built here. Expo delivers its libraries finished, and a finished library has made up its mind: it
+ * contains everything, whatever our settings say. fromSource: `expo.autolinking.android.buildFromSource` of the app.
+ */
+export function deafSwitches(root: string, packages: Map<string, string>, fromSource: string[]): Map<string, string> {
+  const deaf = new Map<string, string>();
+  for (const [name, folder] of packages) {
+    const module = join(root, folder, 'expo-module.config.json');
+    if (!existsSync(module) || !JSON.parse(readFileSync(module, 'utf8')).android?.publication) continue;
+    if (fromSource.some((pattern) => new RegExp(`^(?:${pattern})$`).test(name))) continue;
+    for (const key of switchesIn(buildScript(root, folder))) deaf.set(key, name);
+  }
+  return deaf;
 }

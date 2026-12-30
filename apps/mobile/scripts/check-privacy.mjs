@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { tsImport } from 'tsx/esm/api';
 
 const { isTracker, packagesOf } = await tsImport('./privacy/trackers.ts', import.meta.url);
-const { broughtByLibraries } = await tsImport('./privacy/library-manifests.ts', import.meta.url);
+const { broughtByLibraries, deafSwitches } = await tsImport('./privacy/library-manifests.ts', import.meta.url);
 const { androidProblems, iosProblems, sourceProblems } = await tsImport('./privacy/problems.ts', import.meta.url);
 
 const app = fileURLToPath(new URL('..', import.meta.url));
@@ -46,10 +46,15 @@ const rules = read(join(app, 'privacy-rules.json'));
 const packages = packagesOf(read(join(root, 'package-lock.json')), 'apps/mobile');
 const problems = [...packages.keys()].filter(isTracker).map((name) => `contains the library ${name}`);
 const brought = broughtByLibraries(root, packages);
+const deaf = deafSwitches(
+  root,
+  packages,
+  read(join(app, 'package.json')).expo?.autolinking?.android?.buildFromSource ?? [],
+);
 for (const location of ['adult', 'off']) {
   const config = nativeConfig(location);
   problems.push(
-    ...androidProblems(config, brought, rules.android, location === 'adult').map((text) => `Android ${text}`),
+    ...androidProblems(config, brought, rules.android, location === 'adult', deaf).map((text) => `Android ${text}`),
     ...iosProblems(config, rules.ios).map((text) => `iOS ${text}`),
   );
 }

@@ -64,13 +64,13 @@ describe('smoke.mjs --packs', () => {
   const smoke = (port: number, ...options: string[]) =>
     run(process.execPath, [join(infra, 'smoke.mjs'), `http://127.0.0.1:${port}`, ...options]);
 
-  it('is happy when every file of a genuine list is there', async () => {
+  it('is happy with a genuine list when the models are there', async () => {
     const { port, calls } = await startServer(full);
     const { code, out } = await smoke(port, '--packs', key.publicKey);
     expect(out).toContain('ok      list of models and pictures: 1 packs, 2 files');
-    expect(out).toContain('ok      every file of the list is there');
+    expect(out).toContain('ok      every pack has its models: puddle-harbor');
     expect(code).toBe(0);
-    for (const { sha256 } of models) expect(calls).toContain(`HEAD /v1/assets/files/${sha256}`);
+    expect(calls).toContain(`HEAD /v1/assets/files/${models[1]!.sha256}`);
   });
 
   it('fails on a server without models, which is fine for staging and the rehearsal', async () => {
@@ -83,11 +83,11 @@ describe('smoke.mjs --packs', () => {
     expect(relaxed.code).toBe(0);
   });
 
-  it('fails when a file of the list is missing, although the smallest one is there', async () => {
+  it('fails when the image has only the pictures', async () => {
     const { port } = await startServer(full, models.slice(0, 1));
     const { code, out } = await smoke(port, '--packs', key.publicKey);
     expect(out).toContain(
-      `FAILED  every file of the list is there: 1 of 2 do not arrive, one is ${models[1]!.path} (404)`,
+      `FAILED  every pack has its models: 1 of 1 packs do not arrive, for example ${models[1]!.path} of puddle-harbor (404)`,
     );
     expect(code).toBe(1);
   });

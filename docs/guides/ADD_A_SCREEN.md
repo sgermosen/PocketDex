@@ -433,7 +433,7 @@ Source with comments: `apps/mobile/src/debug/controls.ts`. In the console of `np
 | Phone | `offline(on)` · `permit('steps' \| 'location' \| 'camera', permission)` · `scan(text, timeoutMs?)`* holds a code in front of the camera · `diary()` {sounds music haptics notes shared saved opened awake} · `save()`* |
 | Grown-up | `grownUp('ask' \| 'yes' \| 'no')` what the question answers · `ask(reason)`* · `question()` · `parent(open)` opens the area without a question · `pay('approve' \| 'decline' \| 'cancel' \| 'later' \| null)` · `agreeLater()`* |
 | Game | `ready()` · `guest(profile?)` · `run(command, { parent? }?)` · `give(grants)` guests only · `sandbox(on)` no caps and no quiet hours · `state()` {phase sync player time online device session world screen stageReady} |
-| Look | `nav.push(...)`, `nav.reset(...)`, `nav.back()`, `nav.current` · `scene(scene \| null)` shows a 3D scene without its screen · `cue(cue)` · `stage(timeoutMs?)`* waits for the picture · `quality(level)` · `weather(air \| null)` |
+| Look | `nav.push(...)`, `nav.reset(...)`, `nav.back()`, `nav.current` · `scene(scene \| null, covers?)` shows a 3D scene without its screen · `cue(cue)` · `stage(timeoutMs?, whole?)`* waits for the picture, `whole` also for the last file and until the camera stands still · `touchables()` what a finger can touch in the picture now and where on the screen, for `page.mouse.click(x, y)` · `touched()` what the picture has told about touches · `quality(level)` · `weather(air \| null)` |
 | The rest | `stores.game device session world party payments` · `services` |
 
 ## 17. Helpers with their own task

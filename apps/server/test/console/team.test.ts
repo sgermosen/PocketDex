@@ -1,7 +1,7 @@
 /** The team behind the console: inviting, changing, helping somebody back in, and the log that remembers all of it. */
 import type { AdminRole, AuditRow } from '@game/core';
 import { DAY, MINUTE } from '@game/core';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Answer, Phone } from '../support/phone.ts';
 import type { Colleague } from '../support/staff.ts';
 import { codeNow, colleague, invited, use } from '../support/staff.ts';
@@ -238,6 +238,38 @@ describe('changing somebody', () => {
       expect((await signIn(world.phone(), mia.email, mia.password)).status).toBe(401);
       expect((await signIn(world.phone(), mia.email, mia.password, mia.code())).status).toBe(401);
       expect((await signIn(world.phone(), mia.email, mia.password, codeNow(world, secret))).status).toBe(200);
+    }));
+});
+
+describe('somebody who has just lost the role', () => {
+  it('cannot finish what was under way: no invitation and no change', () =>
+    office(async (world) => {
+      const [ada, ben] = [await colleague(world, 'owner'), await colleague(world, 'owner')];
+      const mia = await colleague(world, 'viewer');
+      const { passwords } = world.services;
+      const hash = passwords.hash.bind(passwords);
+      for (const action of [
+        () => invite(ada, 'evil@example.com', 'owner'),
+        () => change(ada, mia.id, { newPassword: true }),
+      ]) {
+        // the guard has let her in; the other owner is quicker than the slow hash of the one-time password
+        vi.spyOn(passwords, 'hash').mockImplementationOnce(async (word) => {
+          await world.db.query("UPDATE staff SET role = 'viewer' WHERE id = $1", [ada.id]);
+          return hash(word);
+        });
+        expect(await action()).toMatchObject({ status: 403, error: 'forbidden' });
+        await world.db.query("UPDATE staff SET role = 'owner' WHERE id = $1", [ada.id]);
+      }
+      vi.restoreAllMocks();
+      expect((await ben.phone.ok('GET /admin/api/staff')).map((m) => m.role).sort()).toEqual([
+        'owner',
+        'owner',
+        'viewer',
+      ]);
+      expect(await isIn(mia)).toBe(true);
+      expect(
+        (await log(world, ben)).filter((line) => line.actor === ada.email && line.action.startsWith('staff')),
+      ).toEqual([]);
     }));
 });
 

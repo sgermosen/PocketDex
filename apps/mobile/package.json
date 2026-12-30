@@ -69,6 +69,15 @@
     "react-native-worklets": "0.13.3",
     "zustand": "5.1.1"
   },
+  "expo": {
+    "autolinking": {
+      "android": {
+        "buildFromSource": [
+          "expo-camera"
+        ]
+      }
+    }
+  },
   "devDependencies": {
     "@reactvision/viro-web-renderer": "^1.5.2",
     "@types/react": "19.3.4",

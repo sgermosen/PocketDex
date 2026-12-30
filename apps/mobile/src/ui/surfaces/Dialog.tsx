@@ -177,7 +177,7 @@ function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGon
             <View style={[styles.answers, tight && styles.beside]}>
               <Button
                 label={yes.label}
-                {...(yes.icon ? { icon: yes.icon } : {})}
+                {...(yes.icon && !tight ? { icon: yes.icon } : {})}
                 kind={yes.kind ?? 'primary'}
                 size={grownUp || tight ? 'normal' : 'big'}
                 wide
@@ -188,7 +188,7 @@ function OneDialog({ asked, open, onGone }: { asked: Asked; open: boolean; onGon
               {no ? (
                 <Button
                   label={no.label}
-                  {...(no.icon ? { icon: no.icon } : {})}
+                  {...(no.icon && !tight ? { icon: no.icon } : {})}
                   kind={no.kind ?? 'quiet'}
                   wide
                   feeling="back"

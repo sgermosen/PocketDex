@@ -170,6 +170,7 @@ export class Staff {
   async invite(by: StaffSession, person: Person): Promise<{ member: StaffMember; oneTimePassword: string }> {
     const oneTime = await this.newOneTime();
     const row = await this.p.base.db.tx(async (t) => {
+      await this.lockTeam(t, by);
       const added = await this.insert(t, person, oneTime);
       await this.p.audit.write(t, { staff: by.staffId }, 'staff.create', added.id, { role: added.role });
       return added;
@@ -202,9 +203,7 @@ export class Staff {
   async change(by: StaffSession, id: string, change: Change): Promise<RouteReply<'PATCH /admin/api/staff/:id'>> {
     const oneTime = change.newPassword ? await this.newOneTime() : null;
     const row = await this.p.base.db.tx(async (t) => {
-      const owners = await this.lockOwners(t);
-      // another owner may have taken this right away a moment ago
-      if (!owners.includes(by.staffId)) throw forbidden('Only an owner can change the team');
+      const owners = await this.lockTeam(t, by);
       const [person] = await t.query<StaffRow>(`SELECT ${STAFF_COLUMNS} FROM staff WHERE id = $1 FOR UPDATE`, [id]);
       if (!person) throw refuse('notFound');
       needOwner(owners, person, change);
@@ -227,6 +226,13 @@ export class Staff {
       "SELECT id FROM staff WHERE role = 'owner' AND NOT disabled ORDER BY id FOR UPDATE",
     );
     return rows.map((row) => row.id);
+  }
+
+  /** For whoever is signed in: another owner may have taken this right away after the guard had looked. */
+  private async lockTeam(t: Tx, by: StaffSession): Promise<string[]> {
+    const owners = await this.lockOwners(t);
+    if (!owners.includes(by.staffId)) throw forbidden('Only an owner can change the team');
+    return owners;
   }
 
   private async newOneTime(): Promise<OneTime> {

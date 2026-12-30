@@ -177,13 +177,14 @@ describe('the family account', () => {
   });
 
   it('knows after one refresh that the account is paused, and after another one that the pause is over', async () => {
-    await session.store.getState().login({ email: 'parent@example.com', password: 'a long password' });
     pendingApprovals = 1;
+    await session.store.getState().login({ email: 'parent@example.com', password: 'a long password' });
+    expect(session.store.getState().approvals).toHaveLength(1);
     more = { suspended: true };
     await session.store.getState().refresh();
     expect(session.store.getState()).toMatchObject({ status: 'signedIn', problem: 'suspended', family, approvals: [] });
     // the server would refuse to say anything about them
-    expect(phone.server.count('GET /v1/approvals')).toBe(0);
+    expect(phone.server.count('GET /v1/approvals')).toBe(1);
     more = {};
     await session.store.getState().refresh();
     expect(session.store.getState().problem).toBeNull();

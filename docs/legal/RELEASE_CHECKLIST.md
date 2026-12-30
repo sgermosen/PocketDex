@@ -18,7 +18,7 @@ Release: ________ Reviewer: ________ Date: ________
 - [ ] **1.2 No hidden collectors.** No `google-services.json` in the project. `npm ls` shows no library that is not explained in [COMPLIANCE.md, section 5](../COMPLIANCE.md#5-the-stores).
 - [ ] **1.3 The app talks to nobody else.** iPhone: switch on *Settings → Privacy & Security → App Privacy Report*, play 15 minutes with AR, look at the network activity: only our
       server and Apple. Android: read the names of the servers in your router or with a recorder: only ours and Google.
-- [ ] **1.4 Google's code scanner is out, or declared.** Search the Android app for `com.google.mlkit`.
+- [ ] **1.4 Google's code scanner is out, or declared.** `tools/native-privacy.mjs` searches the finished Android app for `com.google.mlkit`. It found it in the first one, although the settings were right.
 - [ ] **1.5 No version for programmers.** `EXPO_PUBLIC_HARNESS` was empty: no test panel, no pretend store, no pretend sensors.
 - [ ] **1.6 The build with `LOCATION=off`** asks for no location, and the game is complete.
 

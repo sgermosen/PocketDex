@@ -3,7 +3,7 @@ import type { Command, ElementId, GameEvent, PlayerState, Profile, SpawnKind } f
 import { charmEffect, DAY, ELEMENTS, execute, newPlayer, SOFT_SPOTS } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import type { Scene, Step } from '../../src/features/encounter/beats.ts';
-import { begin, canWait, helpFor, LAST_MIST, mistShown, next } from '../../src/features/encounter/beats.ts';
+import { begin, canWait, FACE_MIST, helpFor, LAST_MIST, mistShown, next } from '../../src/features/encounter/beats.ts';
 import { pauseFor } from '../../src/meet/pace.ts';
 
 const WEDNESDAY = Date.parse('2026-10-14T14:00:00Z');
@@ -106,8 +106,14 @@ describe('a meeting that goes well', () => {
 
   it('lets the Mist only ever get less, and keeps the last of it for the ribbon', () => {
     const meeting = new Meeting({ who: 'fortling', profile: { helper: 'explorer' } });
+    expect(mistShown(meeting.scene)).toBe(1);
     meeting.step({ step: 'go' }).feel('wrong').step({ step: 'found' }).step({ step: 'go' });
-    while (meeting.scene.beat === 'soothe') meeting.soothe('plain', 0.8).step({ step: 'go' });
+    // now there is a face in it, and every round takes something away
+    const seen = [meeting.mist.at(-1)!];
+    expect(seen).toEqual([FACE_MIST]);
+    while (meeting.scene.beat === 'soothe') seen.push(meeting.soothe('plain', 0.8).step({ step: 'go' }).mist.at(-1)!);
+    expect(seen.length).toBeGreaterThan(2);
+    expect(new Set(seen).size).toBe(seen.length);
     expect(meeting.scene.beat).toBe('ribbon');
     expect(meeting.mist.at(-1)).toBe(LAST_MIST);
     meeting.seal();
@@ -115,7 +121,14 @@ describe('a meeting that goes well', () => {
     meeting.step({ step: 'go' });
     expect(meeting.mist.at(-1)).toBe(0);
     expect(meeting.mist).toEqual([...meeting.mist].sort((a, b) => b - a));
-    expect(new Set(meeting.mist).size).toBeGreaterThan(5);
+  });
+
+  it('does not bring the Mist back when a round has helped less than its game has shown', () => {
+    const meeting = new Meeting({ who: 'hushabye', profile: { helper: 'explorer' } });
+    meeting.step({ step: 'go' }).feel('wrong').step({ step: 'found' }).step({ step: 'go' });
+    while (meeting.scene.beat === 'soothe') meeting.soothe('prickly', 0).step({ step: 'go' });
+    expect(meeting.scene.beat).toBe('walk');
+    expect(meeting.mist).toEqual([...meeting.mist].sort((a, b) => b - a));
   });
 });
 

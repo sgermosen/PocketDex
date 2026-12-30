@@ -67,7 +67,12 @@ describe('signing in', () => {
   });
 
   it('says the same about an unknown address as about a wrong password, and works as hard for it', async () => {
-    const { email, password } = await colleague(world, 'owner');
+    const { id, email, password } = await colleague(world, 'owner');
+    const lines = async () => {
+      await world.settled();
+      return (await world.db.query('SELECT 1 FROM audit')).length;
+    };
+    const before = await lines();
     const verify = vi.spyOn(world.services.passwords, 'verify');
     const open = vi.spyOn(world.services.base.vault, 'open');
     const look = async (who: SignIn) => {
@@ -83,13 +88,12 @@ describe('signing in', () => {
       hashes: 1,
       opened: 1,
     });
+    // people type their password into the wrong field, so nothing about it is written down
+    expect(await lines()).toBe(before);
     expect(await look({ email, password: 'something else', otp: '123456' })).toEqual(unknown);
     expect(await look({ email, password })).toEqual(unknown);
     vi.restoreAllMocks();
-    // nothing about the unknown one: people type their password into the wrong field
-    await world.settled();
-    const lines = await world.db.query("SELECT 1 FROM audit WHERE actor IS NOT NULL AND actor <> 'test'");
-    expect(lines).toEqual([]);
+    expect((await story(world, id)).slice(-2)).toEqual(['login.failed password', 'login.failed code']);
   });
 
   it('takes no code of somebody else, of another time or of another app', async () => {

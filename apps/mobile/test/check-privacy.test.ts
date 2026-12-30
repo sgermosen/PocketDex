@@ -6,7 +6,13 @@ import { LANGUAGES } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
 import english from '../plugins/texts/en.json';
 import rules from '../privacy-rules.json';
-import { fromZip, permissionsIn } from '../scripts/privacy/library-manifests.ts';
+import {
+  broughtByLibraries,
+  deafSwitches,
+  fromZip,
+  permissionsIn,
+  switchesIn,
+} from '../scripts/privacy/library-manifests.ts';
 import { androidProblems, iosProblems, type NativeConfig, sourceProblems } from '../scripts/privacy/problems.ts';
 import { isTracker, type Lock, packagesOf } from '../scripts/privacy/trackers.ts';
 
@@ -64,10 +70,11 @@ const android = (
   change: (config: NativeConfig) => void,
   brought: [string, string][] = [],
   withLocation = true,
+  deaf: [string, string][] = [],
 ): string[] => {
   const config = goodConfig();
   change(config);
-  return androidProblems(config, new Map(brought), rules.android, withLocation);
+  return androidProblems(config, new Map(brought), rules.android, withLocation, new Map(deaf));
 };
 const ios = (change: (config: NativeConfig) => void): string[] => {
   const config = goodConfig();
@@ -142,6 +149,14 @@ describe('Android settings', () => {
     expect(android((config) => (application(config).$['android:usesCleartextTraffic'] = 'true'))).toHaveLength(1);
     expect(android((config) => (config._internal.modResults.android.gradleProperties = []))).toHaveLength(2);
   });
+
+  it('refuses a switch that nobody reads', () => {
+    const switches: [string, string][] = [
+      ['expo.camera.barcode-scanner-enabled', 'expo-camera'],
+      ['expo.sqlite.useSQLCipher', 'expo-sqlite'],
+    ];
+    expect(android(() => {}, [], true, switches)).toEqual([expect.stringContaining('but expo-camera comes finished')]);
+  });
 });
 
 describe('iPhone settings', () => {
@@ -189,6 +204,25 @@ describe('manifests of libraries', () => {
     const manifest =
       '<uses-permission android:name="a.B" />\n<uses-permission\n  tools:node="merge" android:name="c.D"/><uses-permission-sdk-23 android:name="e.F"/>';
     expect(permissionsIn(manifest)).toEqual(['a.B', 'c.D', 'e.F']);
+  });
+
+  it('reads the switches of a build script', () => {
+    const script = `def a = findProperty('expo.x.a') ?: "true"\nif (rootProject.hasProperty("b")) {}\nfindProperty(name)`;
+    expect(switchesIn(script)).toEqual(['expo.x.a', 'b']);
+  });
+
+  // both stood in the first finished Android app, although our settings were right
+  it('knows which of our libraries come finished, and what the build downloads', () => {
+    const root = at('../../..');
+    const packages = new Map(['expo-camera', 'expo-application'].map((name) => [name, `node_modules/${name}`]));
+    const scanner = 'expo.camera.barcode-scanner-enabled';
+    expect(deafSwitches(root, packages, []).get(scanner)).toBe('expo-camera');
+    expect(deafSwitches(root, packages, ['expo-camera'])).toEqual(new Map());
+    expect(deafSwitches(root, packages, ['.*'])).toEqual(new Map());
+    expect(broughtByLibraries(root, packages)).toContainEqual([
+      'com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE',
+      'expo-application',
+    ]);
   });
 
   it('opens an archive', () => {

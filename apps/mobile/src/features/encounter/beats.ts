@@ -76,11 +76,13 @@ function soothed(scene: Scene, events: readonly GameEvent[], now: Encounter | nu
   const round = events.find((event) => event.type === 'encounter.round');
   if (!round) return scene;
   const slipped = events.find((event) => event.type === 'slipped');
+  const e = now ?? { ...scene.e, mist: round.mist };
   return {
     ...scene,
     beat: 'answer',
-    e: now ?? { ...scene.e, mist: round.mist },
-    played: 0,
+    e,
+    // when a round has done less than its game has shown, the Mist stays where it is. It never comes back
+    played: Math.max(0, leftOf(e) - mistShown(scene)),
     answer: { round, to: slipped ? 'walk' : now?.phase === 'ribbon' ? 'ribbon' : 'soothe' },
     trail: slipped?.trailMeters ?? 0,
   };
@@ -119,12 +121,14 @@ export const FACE_MIST = 0.62;
 /** So much stays until the ribbon is tied, otherwise there is nothing left for the big moment. */
 export const LAST_MIST = 0.35;
 
+const leftOf = ({ mist, mistMax }: Encounter): number =>
+  LAST_MIST + (FACE_MIST - LAST_MIST) * Math.min(1, Math.max(0, mist / mistMax));
+
 /** What the eye sees of the Mist, 0-1. It only ever gets less. */
 export function mistShown({ beat, e, played }: Scene): number {
   if (beat === 'meet') return 1;
   if (beat === 'card') return 0;
-  const left = Math.min(1, Math.max(0, e.mist / e.mistMax));
-  return Math.max(LAST_MIST, LAST_MIST + (FACE_MIST - LAST_MIST) * left - played);
+  return Math.max(LAST_MIST, leftOf(e) - played);
 }
 
 /** The charm on the table that is a soft spot, and the name of its sentence in common.because. */

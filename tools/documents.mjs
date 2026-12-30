@@ -155,12 +155,15 @@ export function repository(root = ROOT) {
     .split('\n')
     .filter(exists);
 
-  const scripts = {};
-  for (const file of files.filter((path) => path.endsWith('package.json'))) {
-    const { name, scripts: own = {} } = JSON.parse(read(file));
-    const folder = dirname(file);
-    for (const owner of folder === '.' ? [''] : [name, folder]) scripts[owner] = Object.keys(own);
-  }
+  const scripts = Object.fromEntries(
+    files
+      .filter((path) => path.endsWith('package.json'))
+      .flatMap((file) => {
+        const { name, scripts: own = {} } = JSON.parse(read(file));
+        const folder = dirname(file);
+        return (folder === '.' ? [''] : [name, folder]).map((owner) => [owner, Object.keys(own)]);
+      }),
+  );
 
   function ignored(paths) {
     if (!paths.length) return [];

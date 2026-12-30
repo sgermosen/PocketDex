@@ -15,8 +15,8 @@ export interface Scrolls {
   onContentSizeChange: (width: number, height: number) => void;
   scrollEventThrottle: number;
 }
-/** `scrolls` belongs to the ScrollView or the list. above and below say if something is hidden there, at() how far it is scrolled. */
-export function useEdges(): { above: boolean; below: boolean; at: () => number; scrolls: Scrolls } {
+/** `scrolls` belongs to the ScrollView or the list. above and below say if something is hidden there. */
+export function useEdges(): { above: boolean; below: boolean; scrolls: Scrolls } {
   const [edges, setEdges] = useState({ above: false, below: false });
   const now = useRef({ at: 0, room: 0, length: 0 });
   const tell = useCallback((change: Partial<{ at: number; room: number; length: number }>): void => {
@@ -33,8 +33,7 @@ export function useEdges(): { above: boolean; below: boolean; at: () => number; 
     }),
     [tell],
   );
-  const at = useCallback(() => now.current.at, []);
-  return { ...edges, at, scrolls };
+  return { ...edges, scrolls };
 }
 
 interface SoftEdgesProps {

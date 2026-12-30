@@ -45,19 +45,24 @@ jobs:
       # the package under its own processor, finds none and stops. Store builds keep the smaller default.
       - name: Build
         working-directory: apps/mobile/android
+        id: build
         run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a -Pexpo.useLegacyPackaging=true --no-daemon --build-cache --stacktrace
+      # From here on every step tells its own result: a build takes a quarter of an hour, so one run should answer every question.
       - name: Privacy check of the finished app
         run: node tools/native-privacy.mjs --apk="$(ls apps/mobile/android/app/build/outputs/apk/release/*.apk)"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: mirabrilla-android
           path: apps/mobile/android/app/build/outputs/apk/release/*.apk
       - name: Allow the emulator to use the processor
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       # The AR library contains code for ARM processors only. This emulator image translates it, slowly but correctly.
       - name: Start it once
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         # The AR library asks for an sRGB surface. The plain driver of the emulator has none, ANGLE for this one app has. ANGLE for
         # the whole system (-feature GuestAngle) was tried: the emulator never finishes starting.
@@ -97,6 +102,7 @@ jobs:
       - working-directory: apps/mobile/ios
         run: pod install
       - name: Build
+        id: build
         working-directory: apps/mobile/ios
         run: |
           set -o pipefail
@@ -107,6 +113,7 @@ jobs:
       - name: Privacy check of the finished app
         run: node tools/native-privacy.mjs --app="$(find apps/mobile/ios/build/Build/Products -maxdepth 2 -name '*.app' | head -1)"
       - name: Start it once
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: bash .github/scripts/ios-smoke.sh
       - name: Show the pictures in the log too
         if: always()

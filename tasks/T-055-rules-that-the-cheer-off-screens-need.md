@@ -92,7 +92,9 @@ The Cheer-Off engine is finished and proven, but five small rules around it are 
   the first try.
 - For T-083: `playOn(match, skill, moves?)` in `packages/core/test/support/matches.ts` plays a family match on, or to the end.
 
-**Missing:** `npm run check` as a whole. **Next step:** run it.
+**Missing:** `npm run check` in one go. Its parts were run one by one on 30 December between 00:02 and 00:22 UTC, while others were writing: lint, content, looks and backlog are fine; of 2,979 tests three
+failed in unfinished files of T-033 and T-084 (repaired since, except that nobody has run everything again), and `e2e/zz-games-look.spec.ts` of T-034 has a type error. Nothing of it touches this task.
+**Next step:** somebody who did not build it attacks it, runs `npm run check` and says `done`.
 
 **Found:** T-083 has not started, so step 4 is built here. The comment on `toughness` (step 5) is right already: the content uses 2, 2.2, 2.5 and 2.8.
 

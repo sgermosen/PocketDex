@@ -120,7 +120,8 @@ test('late in the evening nobody is asked for a walk', async ({ game }) => {
   await part(game, 'door-good-night').click();
   await atHome(game);
   const now = await player(game);
-  expect(now.album.snoozle).toMatchObject({ purified: 1, talked: false });
+  expect(now.album.snoozle).toMatchObject({ purified: 1 });
+  expect(now.album.snoozle?.talked).toBeFalsy();
   expect(now.flags).toMatchObject({ onboarded: 1 });
 });
 

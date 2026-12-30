@@ -110,4 +110,8 @@ colours and one clear shape.
 - [ ] All files are tidy, have a `memory`, and are pushed
 
 ## Where it stands
-Just started.
+- **How these recipes are built, for all three globes:** every part has its own `nu` and `nv` and the recipe has `"detail": 1`, so that the sum stays near 3,600. The advice above to leave the two out makes a thing with
+  many parts coarse: round things get corners. Soft boxes (`ball` with `sq` 5 or 6) need `nu` 16 and `nv` 8, or their corners are cut off.
+- **Echo Attic: 7 of 7 finished** (`feather-duster-tree`, `dust-sheet-chair`, `hatbox-tower`, `birdcage-lamp`, `photo-lily-pad`, `tv-aerial`, `suitcase-cliff`), all without a warning, seen from all sides, small and on their ground.
+  Decided: the lamp in the birdcage is a glowing egg in a nest, because a ball in a cage could be anything. The bird on the television aerial has the blue of the lost feather below the birdcage: it moved there. The bird has no
+  eyes (no faces). The photo shows a big and a small round shape with a balloon. Not perfect: the fallen feather of the duster looks a little like a banana from the front.

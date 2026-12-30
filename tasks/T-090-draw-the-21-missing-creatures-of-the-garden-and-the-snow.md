@@ -117,3 +117,6 @@ families cannot be seen growing up. You write one recipe (a JSON file) for each 
 Just started.
 - **knozzle, wateringo, pouradox: finished** (lane garden). Brass and water blue stay in all three. Knozzle: the warning *lips covers 15 % of the mouth* is meant, the mouth is the hole of the nozzle and the lips are
   its rim. Wateringo looks to the right (`yaw` 8), because its head sits on the left and would look out of the picture otherwise. Pouradox hides the handle of the tap behind its back, seen only from behind.
+- **snowkay, snowrious, stubberg: finished** (lane snow). What stays: twig arms, carrot or cone, stubbornness. Snowkay has exactly three handfuls of snow (face, head, shoulder) and grass where the
+  second arm belongs; the button is a thing, only the eye on the leaf lives. Snowrious keeps its ruler of a mouth even when it is grumpy (`"sad": "flat"`); the warning *carrot covers 14 % of the mouth*
+  is only the empty edge of the picture. Stubberg shrinks in its trick, but the puddle and the dandelion stay: that is the joke, so they hang on `ground`.
