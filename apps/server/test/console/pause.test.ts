@@ -200,9 +200,9 @@ describe('when somebody else got into an account', () => {
     const pairing = { code, deviceId: phone.deviceId };
     expect(await phone.call('POST /v1/auth/pair', { body: pairing as never })).not.toMatchObject({ status: 200 });
     await expect(world.parent({ familyCode: invitation })).rejects.toThrow();
-    // the others of the family play on
+    // the other grown-up plays on. The phone of the child needs a new code: pause-doors.test.ts says why
     expect((await partner.call('GET /v1/player')).status).toBe(200);
-    expect((await kid.call('GET /v1/player')).status).toBe(200);
+    expect(await kid.call('GET /v1/player')).toMatchObject({ status: 401, error: 'session' });
 
     // whoever reads the mailbox comes in, and is still paused
     await world.phone().ok('POST /v1/auth/forgot', { body: { email: parent.email } });

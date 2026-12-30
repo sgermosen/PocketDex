@@ -163,7 +163,7 @@ export class Pauses {
         [worse.map(({ id }) => id), why, whole],
       );
       const grownUps = rows.filter(({ role }) => role === 'adult').map(({ id }) => id);
-      if (isWorse(why)) await this.p.sessions.endKidsBeside(t, grownUps);
+      if (why === 'danger') await this.p.sessions.endKidsBeside(t, grownUps);
       if (why === 'takenOver') await this.lockOut(t, familyId, rows);
       // with a code a grown-up who is paused could come in once more, as somebody who is not
       else if (grownUps.length) await this.endCodes(t, familyId);

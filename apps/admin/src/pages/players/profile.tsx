@@ -186,7 +186,7 @@ const Member = ({ player }: { player: AdminPlayerRow }) => (
       </a>
       <br />
       <span>
-        {t.roles[player.role]}, {t.level.toLowerCase()} {player.level}
+        {t.roles[player.role]}, {t.level.toLowerCase()} {player.level}, {t.joined(date(player.createdAt))}
       </span>
     </span>
     {player.suspended && <Badge tone="bad">{t.suspended}</Badge>}

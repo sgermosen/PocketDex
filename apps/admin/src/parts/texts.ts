@@ -68,10 +68,10 @@ export const t = {
     },
     takenOver: {
       adult:
-        'Also logs out all phones of this player and forgets the password. Only somebody who can read the mailbox gets in again, with a new password.',
+        'Also logs out all phones of this player and those of the children, and forgets the password. Only somebody who can read the mailbox gets in again, with a new password. Look first, on the page of the player, which grown-ups have joined the family since then: whom nobody knows stays inside. Pause that one alone, and then the whole family.',
       kid: 'Also logs out the phones of this child. The grown-ups connect them again with a new code after the pause.',
       family:
-        'Also logs out every phone of the family and forgets all passwords. Only somebody who can read the mailbox gets in again, with a new password.',
+        'Also logs out every phone of the family and forgets all passwords. Only somebody who can read the mailbox gets in again, with a new password. A grown-up whom nobody knows has an own mailbox: pause that one alone first, and that pause goes on when the others play again.',
     },
     contactAlone:
       'Whoever has a second profile goes on with that one: the page of the player can pause the whole family.',

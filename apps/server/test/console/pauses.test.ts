@@ -289,8 +289,8 @@ describe('the risk queue', () => {
     const since = rows.flatMap((r) => (r.pause ? [r.pause.at] : []));
     expect(since).toEqual(since.toSorted((a, b) => a - b));
     expect(rows.slice(-2).map((r) => r.playerId)).toEqual([parent.id, other.id]);
-    await settle(other, 'clear');
     for (const phone of [parent, other]) await suspend(phone, false);
+    await settle(other, 'clear');
     expect(await rowOf(parent)).toMatchObject({ risk: 40, suspended: false });
     expect(await rowOf(other)).toBeUndefined();
   });

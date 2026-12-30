@@ -292,7 +292,7 @@ describe('a crowd that asks', () => {
 });
 
 describe('a grown-up without a confirmed address', () => {
-  it('gets no friends and gives no permission, but may always say no', async () => {
+  it('gets no friends, and decides nothing about those of a child', async () => {
     const strict = await startWorld({ env: { EMAIL_VERIFICATION: 'required' } });
     try {
       const [stranger, friend] = [await strict.parent(), await strict.parent()];
@@ -309,9 +309,19 @@ describe('a grown-up without a confirmed address', () => {
       const [question] = await partner.ok('GET /v1/approvals');
       const answer = (approve: boolean) =>
         partner.call('POST /v1/approvals/:id', { params: { id: question!.id }, body: { approve } });
-      expect(await answer(true)).toMatchObject({ status: 403, error: 'emailUnverified' });
+      const { id } = question!;
+      // a no would be the last word: the grown-up who is really there could not take it back
+      for (const approve of [true, false])
+        expect(await answer(approve)).toMatchObject({ status: 403, error: 'emailUnverified' });
       expect(await seenBy(kid, other)).toBe('waitingParent');
-      expect(await answer(false)).toMatchObject({ status: 200 });
+      expect(await end(partner, other, { player: kid.id })).toMatchObject({ status: 403, error: 'emailUnverified' });
+      await friend.ok('POST /v1/approvals/:id', { params: { id }, body: { approve: true } });
+      expect(await seenBy(kid, other)).toBe('outgoing');
+      // the own requests are nobody else's business
+      expect(await end(partner, friend)).toMatchObject({ status: 200 });
+
+      await confirmAddress(strict, partner);
+      expect(await end(partner, other, { player: kid.id })).toMatchObject({ status: 200 });
       expect(await seenBy(kid, other)).toBeNull();
     } finally {
       await strict.close();
