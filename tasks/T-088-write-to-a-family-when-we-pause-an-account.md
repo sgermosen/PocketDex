@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: L
 area: server
-status: open
+status: taken
+since: 2026-12-30 12:11
+by: 2026-12-30-a
 needs: [T-085]
 files: [packages/core/src/api.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, apps/server/src/db/migrations/022_pause.sql (new), apps/server/src/services/support.ts (new), apps/server/src/routes/console-families.ts (new), apps/server/src/services/letters.ts, apps/server/src/services/signals.ts, apps/server/src/services/sessions.ts, apps/server/src/services/export.ts, apps/server/src/routes/family.ts, apps/server/src/jobs/risk.ts (new), apps/server/src/jobs/index.ts, apps/server/test/console/pause.test.ts (new), apps/server/test/console/families.test.ts (new), apps/server/test/jobs.test.ts, apps/admin/src/parts/pause-why.tsx (new), apps/admin/src/parts/texts.ts, apps/admin/src/ui/dialog.tsx, apps/admin/src/pages/players/dialogs.tsx, apps/admin/src/pages/players/player.tsx, apps/admin/src/pages/players/texts.ts, apps/admin/src/pages/risk/risk.tsx, apps/admin/src/pages/risk/texts.ts, apps/admin/src/shell/use-counts.ts, apps/admin/src/lib/ledger.ts, apps/admin/src/lib/audit.ts, apps/admin/test/fake/handlers.ts, apps/admin/test/fake/world.ts, apps/admin/test/client.test.ts, apps/admin/test/fake-server.test.ts, apps/admin/test/words.test.ts, apps/admin/test/walk/flows-families.cjs, apps/server/README.md, docs/SECURITY.md, docs/DEPLOYMENT.md, docs/legal/SAFETY_CONCEPT.md, docs/legal/DATA_MAP.md]
 verify: npm run typecheck && npx vitest run --project server console/ jobs accounts/ && npx vitest run --project admin
@@ -84,3 +86,6 @@ At the end, a small job looks for the two signs of a robot that only show over d
 - [ ] The pictures `player-pause`, `player-paused` and the page Risk queue with both lists were looked at (`npm run walk -w @game/admin`), light and dark, on a tablet
 - [ ] Somebody whose first language is Spanish, or a second agent, has read the letters aloud
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.
