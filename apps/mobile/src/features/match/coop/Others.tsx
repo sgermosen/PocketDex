@@ -59,6 +59,6 @@ function Face({ one, size, hops }: { one: PartyMember; size: number; hops: numbe
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: SPACE.tiny + 2 },
+  row: { flexDirection: 'row', gap: SPACE.tiny },
   bubble: { position: 'absolute', left: 0 },
 });

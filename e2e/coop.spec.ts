@@ -96,8 +96,9 @@ test('whoever plays without an account sees the table and who can help', async (
   await expect(mark(game, 'coop-guest')).toBeVisible();
   await expect(mark(game, 'coop-alone')).toHaveCount(0);
   await game.picture('guest', { also: ['small', 'tablet'] });
+  // a child has to fetch somebody first
   await mark(game, 'coop-account').click();
-  await game.at('account');
+  await expect(mark(game, 'grown-up-question')).toBeVisible();
 });
 
 test('two phones find each other by four pictures, win, and each gets what belongs to it', async ({
@@ -325,6 +326,24 @@ test('four chairs with long names', async ({ game }) => {
   for (let step = 0; step < 50 && !(await mark(game, 'match-ring').count()); step++) await pass(game, 0.2);
   await pass(game, 1);
   await game.picture('four-ring', { also: ['small'] });
+});
+
+test('four friends on their rugs and cushions', async ({ game }) => {
+  test.setTimeout(300_000);
+  await grownUp(game, THREE, { level: 9, hearts: 1 });
+  await layTable(game);
+  await expect(mark(game, 'coop-ready')).toBeVisible();
+  await game.reopen({ stage: true });
+  await expect.poll(() => game.do((g) => g.stores.party.getState().code)).not.toBeNull();
+  await toCoop(game);
+  await expect(mark(game, 'coop-ready')).toBeVisible();
+  const uids = await game.do((g) => Object.keys(g.state().player.creatures));
+  const me = await game.do((g) => g.state().session.playerId!);
+  const { foes } = content.realms[0]!.stages.find(({ id }) => id === 'ch-04')!.match!;
+  await fourChairs(game, { match: createMatch({ seed: 7, foes, lanes: lanes(me, uids) }, content) });
+  await expect(mark(game, 'coop-play')).toBeVisible();
+  await game.everythingOnStage();
+  await game.picture('stage', { also: ['small'], languages: ['en'] });
 });
 
 test('the own friends rest, and the postman is asleep', async ({ game }) => {

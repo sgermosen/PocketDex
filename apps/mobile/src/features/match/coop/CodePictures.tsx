@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
     borderColor: colours.paperDeep,
   },
   code: { flexDirection: 'row', justifyContent: 'center', gap: SPACE.small },
-  speaks: { position: 'absolute', right: -14, bottom: 2 },
+  speaks: { position: 'absolute', right: SPACE.small, bottom: 2 },
   slots: { gap: SPACE.small },
   lowSlots: { padding: SPACE.small, gap: SPACE.tiny },
   four: { flexDirection: 'row', justifyContent: 'center', gap: SPACE.medium },
