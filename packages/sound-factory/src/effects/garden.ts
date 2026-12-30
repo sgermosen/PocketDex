@@ -167,7 +167,7 @@ export const gardenSounds = {
       .play(timpani, 'D3@0:1.4! D3@.96:.5 D3@1.28:1.2!', random, -5)
       .put(whoosh(1.6, 5200, 800, random, 0.06, 0.6), -9)
       .play(harp, 'D3@0:3! A3@.03:3 D4@.06:3 G4@.09:3 A4@.12:3 D5@.15:3 E5@.18:3 A5@.21:3 D6@.24:3', random, -2)
-      .play(strings, 'D3+A3+D4+G4@0:.6 A3+E4+A4+C5@.64:.6 D3+A3+D4+A4@1.28:2.2', random, -2)
+      .play(strings, 'D3+A3+D4+G4@0:.6 A3+E4+A4+D5@.64:.6 D3+A3+D4+A4@1.28:2.2', random, -2)
       .play(choirAh, 'D4+G4+D5@0:.6 E4+A4+E5@.64:.6 D4+A4+D5@1.28:2', random, -4)
       .play(flute, 'G5@0:.3 A5@.32:.3 E6@.64:.6! D6@1.28:1.9!', random, -2)
       .play(musicBox, 'G5@0:.3! A5@.32:.3! E6@.64:.6! D6@1.28:1!', random)

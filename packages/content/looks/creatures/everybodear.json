@@ -5,6 +5,7 @@
   "pal": { "a": "#d4dcf7", "b": "#d9476f", "c": "#f7c93c", "d": "#3d68ad", "s": "#c3cad6", "k": "#24456f" },
   "mat": "gel",
   "yaw": -10,
+  "detail": 0.78,
   "parts": [
     {
       "id": "body", "shape": "lathe", "smooth": true, "at": [0, 0, -0.06], "c": "a", "mat": "gel",

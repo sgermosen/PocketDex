@@ -123,17 +123,19 @@ const outlineLook = (out: string): Look => ({
           c: 'a',
           paint: [{ p: 'icons', shape: out, c: 'b', at: [[0.5, 0.5, 0.6]] }],
         }
-      : {
-          id: 'body',
-          shape: 'slab',
-          out,
-          size: [0.96, 0.96],
-          depth: 0.16,
-          bevel: 0.07,
-          puff: 0.05,
-          at: [0, 0.52, 0],
-          c: 'b',
-        },
+      : out === 'puzzle'
+        ? { id: 'body', shape: 'cutout', out, size: [0.96, 0.96], depth: 0.16, bevel: 0.03, at: [0, 0.52, 0], c: 'b' }
+        : {
+            id: 'body',
+            shape: 'slab',
+            out,
+            size: [0.96, 0.96],
+            depth: 0.16,
+            bevel: 0.07,
+            puff: 0.05,
+            at: [0, 0.52, 0],
+            c: 'b',
+          },
   ],
 });
 

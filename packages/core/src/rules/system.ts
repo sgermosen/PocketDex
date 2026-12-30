@@ -18,7 +18,7 @@ export function sysGrant(g: Engine, cmd: CommandOf<'sys.grant'>): void {
   g.grant(cmd.grants, reason, reason.startsWith('store:'));
 }
 
-/** Seeds of the day. Four are enough for the neighbouring days in every time zone. */
+/** Seeds of the day. The older ones stay for a while: a phone without network tells later whom it met. */
 export function sysSeeds(g: Engine, cmd: CommandOf<'sys.seeds'>): void {
   const seeds = Object.entries(cmd.seeds ?? {});
   if (!seeds.length || !seeds.every(([day, seed]) => isDayKey(day) && Number.isInteger(seed))) {

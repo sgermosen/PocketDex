@@ -15,6 +15,22 @@ const MIN_WINDOW_S = 6;
 /** The edge has a little width, or the message would flicker on it. */
 const EDGE_M = 6;
 
+/** So many samples in a row that are older than the last good one: somebody has set the clock of the phone back. */
+const LATE_SAMPLES = 3;
+
+/** Samples have to come in order. A late one is worthless, but the walk must go on when the clock has been changed. */
+export class Order {
+  private late = 0;
+
+  check(t: number, last: number): 'next' | 'late' | 'clock changed' {
+    this.late = t > last ? 0 : this.late + 1;
+    if (!this.late) return 'next';
+    if (this.late < LATE_SAMPLES) return 'late';
+    this.late = 0;
+    return 'clock changed';
+  }
+}
+
 /** "You are hurrying!" Looks at the speed of the last 20 seconds. */
 export class HurryWatch {
   private past: Array<{ t: number; x: number; y: number }> = [];
@@ -30,6 +46,7 @@ export class HurryWatch {
     if (seconds < MIN_WINDOW_S) return this.fast;
     const speed = kmh(hypot(x - first.x, y - first.y) / seconds);
     if (speed > VEHICLE_KMH) this.vehicleUntil = t + VEHICLE_REST_MS;
+    this.vehicleUntil = Math.min(this.vehicleUntil, t + VEHICLE_REST_MS);
     if (speed > M.hurryKmh) this.fast = true;
     else if (speed < M.calmKmh && t >= this.vehicleUntil) this.fast = false;
     return this.fast;

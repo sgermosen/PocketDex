@@ -7,20 +7,21 @@
   "yaw": -16,
   "parts": [
     {
-      "id": "body", "shape": "ball", "at": [0, 0.5, 0], "r": [0.6, 0.45, 0.5], "sq": 2.2, "nu": 46, "nv": 28,
-      "c": ["a-16", "a+4"], "deform": [["crumple", 0.075, 15, 5, 0.05], ["sit", 0.05, 0.06]]
+      "id": "body", "shape": "ball", "at": [0, 0.5, 0], "r": [0.6, 0.46, 0.5], "sq": 2.2, "nu": 70, "nv": 44,
+      "c": ["a-16", "a+4"], "valley": 0.7, "deform": [["crumple", 0.2, 90, 5]]
     },
     {
-      "id": "smooth", "shape": "ball", "sq": [2.5, 2.6], "at": [-0.05, 0.5, 0.36], "rot": [-4, -5, 2],
-      "r": [0.43, 0.325, 0.255], "c": "a+40"
+      "id": "smooth", "shape": "ball", "sq": [3, 2.6], "at": [-0.03, 0.5, 0.43], "rot": [-6, -3, 3],
+      "r": [0.4, 0.29, 0.15], "c": "a+16"
     },
     {
-      "id": "corner", "at": [0.1, 0.9, 0], "rot": [6, 26, -16], "move": ["sway", 7, 0.6],
+      "id": "corner", "at": [0.06, 0.84, -0.04], "rot": [0, 10, -12], "move": ["sway", 7, 0.6],
       "parts": [
         {
-          "shape": "slab", "out": [[-0.5, -0.5, 0.05], [0.46, -0.5, 0.05], [0.5, 0.42, 0.05], [0.3, 0.5, 0.05]],
-          "size": [0.34, 0.36], "depth": 0.035, "bevel": 0.014, "at": [0, 0.14, 0], "c": "a+10", "side": "a-16",
-          "deform": [["curl", 0.42]], "rings": 3
+          "shape": "slab",
+          "out": [[-0.5, -0.5, 0.05], [0.5, -0.5, 0.05], [0.34, 0.1, 0.12], [0.12, 0.5, 0.06], [-0.18, 0.12, 0.12]],
+          "size": [0.42, 0.46], "depth": 0.035, "bevel": 0.014, "at": [0, 0.17, 0], "c": "a+14", "side": "a-16",
+          "deform": [["bend", 105, "x", 0.38, 0.95]], "rings": 4
         }
       ]
     },
@@ -49,15 +50,19 @@
   ],
   "stickers": [
     {
-      "on": "smooth", "at": [-0.05, 0.745], "size": [0.36, 0.1],
-      "paint": [{ "p": "lines", "c": "c", "kind": "hand", "n": 2, "v": [0.25, 0.75], "w": 0.05 }]
+      "at": [0.36, 0.7], "size": [0.34, 0.2], "yaw": 32, "pitch": 24, "roll": -14,
+      "paint": [{ "p": "lines", "c": "c", "kind": "hand", "n": 3, "v": [0.2, 0.8], "w": 0.02 }]
+    },
+    {
+      "on": "smooth", "at": [-0.03, 0.725], "size": [0.26, 0.07],
+      "paint": [{ "p": "lines", "c": "c", "kind": "hand", "n": 2, "v": [0.2, 0.8], "w": 0.04 }]
     }
   ],
   "face": {
-    "on": "smooth", "x": -0.05, "y": 0.54, "gap": 0.39,
-    "eye": { "kind": "shy", "size": 0.24, "ink": "#3d2a3a", "glow": "#f0788c" }, "mouth": "wobble", "happy": "smile",
-    "sad": "wobble", "mouthY": -0.16, "mouthSize": 0.1, "blush": "#f0788c", "blushSize": 0.15, "blushX": 0.3,
-    "blushY": -0.13
+    "on": "smooth", "x": -0.03, "y": 0.525, "gap": 0.36,
+    "eye": { "kind": "shy", "size": 0.23, "ink": "#3d2a3a", "glow": "#f0788c" }, "mouth": "wobble", "happy": "smile",
+    "sad": "wobble", "mouthY": -0.15, "mouthSize": 0.095, "blush": "#f0788c", "blushSize": 0.13, "blushX": 0.27,
+    "blushY": -0.12
   },
   "pose": { "head": [4, 0, -6] },
   "life": { "speed": 1.15, "hop": 0.3 }

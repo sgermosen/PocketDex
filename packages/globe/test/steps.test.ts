@@ -34,6 +34,18 @@ describe('StepWalker', () => {
     expect(walker.push({ steps: 9, headingDeg: 0, t: 1 })).toBeNull();
   });
 
+  it('goes on when somebody sets the clock of the phone back', () => {
+    for (const total of [false, true]) {
+      const walker = new StepWalker(map, { x: 0, y: 0 }, { strideM: 1, total });
+      const push = (i: number, t: number) => walker.push({ steps: total ? i * 2 : 2, headingDeg: 0, t: t * 1000 });
+      for (let i = 0; i < 30; i++) push(i, 7200 + i);
+      const after = Array.from({ length: 40 }, (_, i) => push(30 + i, i));
+      expect(after.slice(0, 2)).toEqual([null, null]);
+      expect(after.slice(2).reduce((n, s) => n + s!.meters, 0)).toBe(74);
+      expect(after[39]!.tooFast).toBe(false);
+    }
+  });
+
   it('counts nothing for a phone that is shaken like mad', () => {
     const steps = walk(new StepWalker(map, { x: 0, y: 0 }, { ageBand: 'adult' }), 60, () => 0, 9);
     expect(steps.reduce((n, s) => n + s.meters, 0)).toBe(0);

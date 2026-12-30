@@ -19,7 +19,7 @@ export const festival: FestivalText = {
     // ------------------------------------------------------------ the friendship note
     crumplet: {
       moment: 'Nació en la papelera. Era el cuarto intento de una notita muy corta: "¿Quieres que seamos amigos?".',
-      mischief: 'Se alisa, se lee, se sonroja y... ¡zas! Otra vez hecho bolita.',
+      mischief: 'Se alisa, se lee, se sonroja y... ¡zas! Otra vez pura arruga.',
       gift: 'Te da valor para entregar la notita, con arrugas y todo.',
       askTogether: '¿Cómo se hacen los amigos?',
       trick: '¡Qué papelón!',

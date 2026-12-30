@@ -11,10 +11,10 @@ import type { FestivalText } from '../translate.ts';
 export const festival: FestivalText = {
   name: 'La Semana Amable',
   tagline: 'Haz algo bonito y sal silbando',
-  description: 'Alguien barrió la escalera, alguien dejó galletas en la puerta y nadie confiesa. Una semana de favores sin firma, tan amable que dura dos.',
+  description: 'Alguien barrió la escalera, alguien dejó galletas en la puerta y toda la calle pregunta quién fue. Una semana de favores sin firma, tan amable que dura dos.',
   quests: {
     'kw-1': { title: 'Un deseo de regalo', text: 'Visita 3 pozos de los deseos. Tú pides, y la sorpresa se la lleva otra persona.' },
-    'kw-2': { title: 'Habrá sido el viento', text: 'Ayuda a 6 Brumigos. Si preguntan quién fue, mira las nubes.' },
+    'kw-2': { title: 'Habrá sido el viento', text: 'Ayuda a 6 Brumigos. Dicen que fue el viento. ¡Qué viento tan amable!' },
     'kw-3': { title: 'Alguien lo está buscando', text: 'Sal de paseo. Si ves un guante perdido, ponlo bien alto para que lo encuentren.' },
     'kw-4': { title: 'Dos bajo el mismo paraguas', text: 'Haz 4 cosas con alguien que quieres. Cambien de lado: los hombros se mojan por turnos.' },
     'kw-5': { title: 'Llueve, pero encima de ti no', text: 'Ayuda a 5 Brumigos del festival. Después mira quién camina a tu lado.' },

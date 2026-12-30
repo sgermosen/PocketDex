@@ -211,7 +211,7 @@ export interface AudioEntry {
   variations: string[];
   /** Playback gain that puts the sound in its place in the mix. Never above 0: volume = 10 ** (gainDb / 20). */
   gainDb: number;
-  /** Music only: beats per minute and beats per bar, for things that bob in time. */
+  /** Music only, for things that bob in time. With six beats per bar bob twice per bar: the beats are eighths. */
   bpm?: number;
   beatsPerBar?: number;
 }

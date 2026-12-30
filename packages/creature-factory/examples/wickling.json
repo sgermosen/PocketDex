@@ -9,8 +9,19 @@
     { "id": "sprinkles", "gone": true },
     { "id": "wing", "gone": true },
     {
-      "id": "wrapper", "shape": "slab", "out": "flower", "petals": 7, "size": [1.05, 1.05], "depth": 0.12,
-      "bevel": 0.05, "puff": 0.03, "at": [0, 0.07, 0], "rot": [-90, 0, 0], "c": "c", "mat": "gloss", "bone": "root"
+      "id": "wrapper",
+      "shape": "slab",
+      "out": "flower",
+      "petals": 7,
+      "size": [1.05, 1.05],
+      "depth": 0.12,
+      "bevel": 0.05,
+      "puff": 0.03,
+      "at": [0, 0.07, 0],
+      "rot": [-90, 0, 0],
+      "c": "c",
+      "mat": "gloss",
+      "bone": "root"
     },
     { "id": "body", "at": [0, -0.44, 0] },
     { "id": "wax", "at": [0, -0.5, 0] },

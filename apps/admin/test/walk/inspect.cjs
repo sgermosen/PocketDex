@@ -2,6 +2,8 @@
 
 /** Runs inside the page. */
 function lookAround() {
+  // Without them, everything below would be a statement about another page.
+  if (!getComputedStyle(document.documentElement).getPropertyValue('--ink')) return ['the page has no styles'];
   const problems = [];
   const visible = (element) => element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
 

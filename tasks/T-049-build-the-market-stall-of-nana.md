@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-30 01:00
+by: 2026-12-30-a
 needs: [T-021]
 files: [apps/mobile/src/features/shop/index.ts (new), apps/mobile/src/features/shop/ShopScreen.tsx (new), apps/mobile/src/features/shop/Offer.tsx (new), apps/mobile/src/features/shop/shelves.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/ui/game/CosmeticPicture.tsx (new), apps/mobile/src/ui/icons/cosmetics.ts (new), apps/mobile/src/ui/surfaces/Shelf.tsx (new), apps/mobile/src/ui/index.ts, packages/i18n/src/en/shop.ts, packages/i18n/src/es/shop.ts, apps/mobile/test/features/shop.test.ts (new), e2e/shop.spec.ts (new)]
 verify: npx vitest run --project mobile features/shop && npm run e2e -- shop
@@ -68,3 +70,6 @@ buying anything.
 - [ ] No look for real money and no price in a currency can be found (`page.getByText(/[€$]|\d[.,]\d\d(?!\d)/)` finds nothing on any shelf)
 - [ ] Every line of steps 6 and 7 was read aloud in both languages by you: does it sound like a grandmother, not like a shop?
 - [ ] Pictures of all states were looked at on `phone`, `small` and `tablet`; `npm run check` is green
+
+## Where it stands
+Just started.

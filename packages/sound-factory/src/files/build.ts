@@ -11,10 +11,12 @@ import { fileName, groupOf, variationsOf } from './render.ts';
 import { cacheKey } from './sources.ts';
 
 const PACKAGE = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const OUTPUT = join(PACKAGE, '..', '..', 'build', 'assets', 'audio');
-/** Scratch space of this package, ignored by git: finished sounds by content, pictures, previews. */
+const BUILD = join(PACKAGE, '..', '..', 'build');
+export const OUTPUT = join(BUILD, 'assets', 'audio');
+/** Finished sounds by the hash of what they were made from. */
+const CACHE = join(BUILD, 'cache', 'sounds');
+/** Previews and pictures, ignored by git. */
 export const SCRATCH = join(PACKAGE, 'out');
-const CACHE = join(SCRATCH, 'cache');
 
 /** Music first: the long jobs must not be the last ones. */
 export const ALL_IDS: readonly AudioId[] = [...MUSIC_IDS, ...SOUND_IDS];

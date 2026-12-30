@@ -1,10 +1,17 @@
 /** One random number per family and local day decides who waits where. The phones get them a few days ahead. */
+import { BALANCE, DAY } from '@game/core';
 import type { Queryable } from '../db/index.ts';
 import { addDays } from '../lib/clock.ts';
 import { newSeed } from '../lib/ids.ts';
 
-/** Yesterday for late commands, today, and two days for a weekend without network. The rules keep four seeds. */
-export const seedDays = (today: string): string[] => [-1, 0, 1, 2].map((n) => addDays(today, n));
+/** For a weekend without network. */
+const AHEAD = 2;
+/** For commands that arrive late, perhaps from another time zone. */
+const BACK = Math.ceil(BALANCE.trust.maxAgeMs / DAY) + 1;
+
+/** The days whose seeds a player needs. The rules keep as many: BALANCE.limits.seedDays. */
+export const seedDays = (today: string): string[] =>
+  Array.from({ length: BACK + 1 + AHEAD }, (_, n) => addDays(today, n - BACK));
 
 /** Existing seeds never change: a phone may already have played with them. */
 export async function familySeeds(

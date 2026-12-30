@@ -4,12 +4,9 @@ import { rawContent, rawContentIn, translations, validateContent } from '../src/
 import { first, problemsAfter } from './support/break.ts';
 
 describe('the shipped content', () => {
-  it.each(['en', ...Object.keys(translations)])(
-    'has no errors and no forbidden words in %s',
-    (language) => {
-      expect(validateContent(rawContentIn(language), language).filter((p) => p.level === 'error')).toEqual([]);
-    },
-  );
+  it.each(['en', ...Object.keys(translations)])('has no errors and no forbidden words in %s', (language) => {
+    expect(validateContent(rawContentIn(language), language).filter((p) => p.level === 'error')).toEqual([]);
+  });
 });
 
 describe('the check warns about', () => {

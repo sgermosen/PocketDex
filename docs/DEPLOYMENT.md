@@ -51,6 +51,7 @@ docker compose -f infra/compose.test.yml down
 You need a Mac with Xcode (iPhone) or Android Studio (Android), a cable, and the server from 1.1 running. Phone and laptop are in the same Wi-Fi.
 
 ```bash
+node tools/bundle-assets.mjs                            # puts the first models and all sounds into the app
 cd apps/mobile
 export APP_VARIANT=development                          # own name and icon place, next to the app from the store
 export EXPO_PUBLIC_API_URL=http://192.168.0.10:8787     # the address of your laptop
@@ -92,7 +93,9 @@ Ports 80 or 8025 already taken? Change `HTTP_PORT` and `MAIL_PORT` in `infra/sta
 5. On the machine:
 
    ```bash
-   git clone https://github.com/OWNER/REPO.git /srv/mirabrilla && cd /srv/mirabrilla
+   git clone https://github.com/OWNER/REPO.git /srv/mirabrilla && cd /srv/mirabrilla && mkdir -p build
+   # now on your laptop: the models of the later globes, made by "npm run assets"
+   #   scp -r build/assets you@staging.example.com:/srv/mirabrilla/build/
    docker build -f infra/docker/server.Dockerfile -t mirabrilla-server .
    sh infra/setup.sh staging
    nano infra/staging.env
@@ -116,6 +119,7 @@ Ports 80 or 8025 already taken? Change `HTTP_PORT` and `MAIL_PORT` in `infra/sta
 **2.3 A test app that talks to staging**
 
 ```bash
+node tools/bundle-assets.mjs       # on the laptop that made the models of the server: an app only trusts the key of its own models
 cd apps/mobile
 export APP_VARIANT=development EXPO_PUBLIC_API_URL=https://staging.example.com EXPO_PUBLIC_STORE=sandbox
 npx expo run:ios --device --configuration Release      # or: npx expo run:android --device --variant release
@@ -199,7 +203,7 @@ Never in Git, mail or chat. One key for one purpose. When a person leaves: remov
 | 3   | **App** and its package name. Fixed for ever with the first upload                                                       | Play Console → Create app                                                                                                                                                                          | `android.package` in `brand.json`, `GOOGLE_PACKAGE_NAME`                                                                        |
 | 4   | **Upload key**                                                                                                           | You make it: 3.5                                                                                                                                                                                   | Vault, and GitHub `stores`: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` |
 | 5   | **Fingerprint of the real app**                                                                                          | After the first upload: [Protected with Play → Play Store distribution → Play app signing][play-signing]. Copy the SHA-256 of the **app signing key**, not of the upload key                       | `GOOGLE_CERT_SHA256`                                                                                                            |
-| 6   | **Google Cloud project** with three APIs switched on: _Google Play Android Developer_, _Play Integrity_, _Cloud Pub/Sub_ | [console.cloud.google.com](https://console.cloud.google.com)                                                                                                                                       | Its **number** (not the name): `EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT` when the app is built                                         |
+| 6   | **Google Cloud project** with three APIs switched on: _Google Play Android Developer_, _Play Integrity_, _Cloud Pub/Sub_ | [console.cloud.google.com](https://console.cloud.google.com)                                                                                                                                       | Its **number** (not the name): `GOOGLE_CLOUD_PROJECT` at GitHub (3.6)                                                           |
 | 7   | **Play Integrity**                                                                                                       | [Play Console → Protected with Play → Play Integrity API → Link Cloud project][play-integrity]                                                                                                     | -                                                                                                                               |
 | 8   | **Service account for the server**                                                                                       | Cloud → IAM → Service accounts → Create → Keys → JSON. Then [Play Console → Users and permissions → Invite][play-users]: only _View financial data, orders…_ and _Manage orders and subscriptions_ | File: `secrets/production/google_service_account`                                                                               |
 | 9   | **Messages about refunds**                                                                                               | Five steps in 3.4                                                                                                                                                                                  | `GOOGLE_PUBSUB_AUDIENCE`, `GOOGLE_PUBSUB_ACCOUNT`                                                                               |
@@ -332,11 +336,13 @@ android.injected.signing.key.password=...
    read -rs ASSET_SIGNING_KEY && export ASSET_SIGNING_KEY  # as in way B
    npm run assets && node tools/bundle-assets.mjs && npm run legal -- --release
    grep -v '^apps/mobile/assets/generated/' .gitignore > .easignore
-   printf '%s\n' '/infra/secrets/' '/infra/backups/' '/infra/*.env' >> .easignore
+   printf '%s\n' '/infra/secrets/' '/infra/backups/' '/infra/*.env' '!/infra/operator.env' >> .easignore
    cd apps/mobile
    eas build:inspect --platform android --stage archive --output /tmp/eas --profile production
-   ls -a /tmp/eas/infra                                    # no "secrets" and no "….env" may be here
+   ls -a /tmp/eas/infra                                    # no "secrets", and only one "….env": operator.env
    ```
+
+   `operator.env` has to travel along: Expo's machine writes the legal texts again and would show drafts without your name. What stands in it can be read in the app anyway.
 
 4. `eas build --platform all --profile production`, then `eas submit --platform ios` and `eas submit --platform android`.
 

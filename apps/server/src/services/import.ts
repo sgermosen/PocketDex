@@ -45,7 +45,7 @@ export class GuestImport {
       row.booking.replace(row.state, next, 'import');
       row.state = next;
       row.changed = true;
-      await this.players.refreshSeeds(t, row, now);
+      await this.players.refreshSeeds(t, row);
       row.liveVersion = this.live.version;
       await this.players.save(t, row);
       await t.query('UPDATE players SET imported_at = $2 WHERE id = $1', [row.id, now]);

@@ -35,7 +35,7 @@ describe('a child of eight who goes out every day and never pays', () => {
   beforeAll(() => {
     const free = (id: string, p: Pick<FamilyResult, 'state'>) => !!p.state.realms[id]?.cleared;
     const done = (p: Pick<FamilyResult, 'state'>) => content.realms.every((r) => free(r.id, p));
-    child = playFamily(content, LONG_ROADS[0], 1, 250, done)[0]!;
+    child = playFamily(content, LONG_ROADS[0], 1, 250, { until: done })[0]!;
   }, 180_000);
 
   it('frees every globe, one after the other', () => {

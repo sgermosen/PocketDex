@@ -1,3 +1,4 @@
+import { crumpledBall } from './crumple.ts';
 import { clamp, lerp, radians, randomFrom, range, smooth, vec3, wobble } from './math.ts';
 import type { Patch } from './patch.ts';
 
@@ -103,6 +104,24 @@ export const DEFORMERS = {
         if (direction > 0) valley[k / 3] = Math.max(valley[k / 3], Math.exp(-((far / softness / 1.6) ** 2)));
       }
       for (let axis = 0; axis < 3; axis++) positions[k + axis] += normals[k + axis] * height * share;
+    }
+    p.valley = valley;
+  },
+  /** flat facets with sharp folds between them, like crumpled paper: height of the folds, how many corners, seed, how much of it */
+  crinkle(p: Patch, height = 0.14, corners = 70, seed = 1, share = 1) {
+    const b = p.bounds();
+    const middle = [0, 1, 2].map((k) => (b[k] + b[k + 3]) / 2);
+    const half = [0, 1, 2].map((k) => (b[k + 3] - b[k]) / 2 || 1);
+    const ball = crumpledBall(corners, height, seed);
+    const { positions } = p;
+    const valley = p.valley ?? new Float32Array(p.count);
+    for (let k = 0; k < positions.length; k += 3) {
+      const [x, y, z] = half.map((h, axis) => (positions[k + axis] - middle[axis]) / h);
+      const size = Math.hypot(x, y, z) || 1;
+      const reach = ball([x / size, y / size, z / size]);
+      const factor = 1 + (reach - 1) * share;
+      for (let axis = 0; axis < 3; axis++) positions[k + axis] = lerp(middle[axis], positions[k + axis], factor);
+      valley[k / 3] = Math.max(valley[k / 3], clamp((1 - reach) / (height * 1.6 || 1)) * share);
     }
     p.valley = valley;
   },

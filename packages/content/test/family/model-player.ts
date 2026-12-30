@@ -41,6 +41,9 @@ export interface Diary {
   outings: OutingNote[];
   /** Number of the outing with the first Glow-Up. */
   firstGlowUp: number | null;
+  /** Number of the outing in which each stage was cleared and each quest was done for the first time. */
+  stages: Record<string, number>;
+  quests: Record<string, number>;
   /** Day on which each globe was finished. */
   globes: Record<string, number>;
   /** Tries per Cheer-Off. */
@@ -74,6 +77,8 @@ export class ModelPlayer {
   readonly diary: Diary = {
     outings: [],
     firstGlowUp: null,
+    stages: {},
+    quests: {},
     globes: {},
     tries: {},
     won: {},
@@ -130,7 +135,9 @@ export class ModelPlayer {
       if (e.amount > 0) add(d.earned, day, e.amount);
       else add(e.reason.startsWith('shop:') && this.isWish(e.reason.slice(5)) ? d.wishes : d.upkeep, day, -e.amount);
     }
-    if (e.type === 'glowup') d.firstGlowUp ??= d.outings.filter((o) => o.kind !== 'visit').length;
+    if (e.type === 'glowup') d.firstGlowUp ??= this.outingNumber();
+    if (e.type === 'stage.cleared') d.stages[e.stage] = this.outingNumber();
+    if (e.type === 'quest.done') d.quests[e.id] ??= this.outingNumber();
     if (e.type === 'realm.cleared') d.globes[e.realm] = day;
     if (e.type === 'match.result') {
       d.tries[e.stage] = (d.tries[e.stage] ?? 0) + 1;
@@ -139,6 +146,12 @@ export class ModelPlayer {
     if (e.type !== 'outing.ended') return;
     const { meters, activeMs, purified, newPages } = e.outing;
     d.outings.push({ day, meters, minutes: activeMs / MINUTE, helped: purified.length, newPages, kind: this.outside });
+  }
+
+  /** The running outing, or the one that has just ended. Short visits to somebody who waits do not count. */
+  private outingNumber(): number {
+    const ended = this.diary.outings.filter((o) => o.kind !== 'visit').length;
+    return this.state.outing && this.outside !== 'visit' ? ended + 1 : ended;
   }
 
   /** Looks and dream pots are wishes that a family saves for. Treats and helpers belong to a normal week. */

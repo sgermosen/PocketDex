@@ -435,13 +435,17 @@ describe('seeds of the day', () => {
     }
   });
 
-  it('a family gets them from the server, the newest four', () => {
+  it('a family gets them from the server, the newest ones, enough for everything that may arrive late', () => {
     const p = new Play({ guest: false });
     p.tick();
     expect(p.state.seeds).toEqual({});
-    const seeds = { '2026-10-18': 6, '2026-10-14': 2, '2026-10-13': 1, '2026-10-15': 3, '2026-10-16': 4 };
-    p.run({ type: 'sys.seeds', seeds });
-    expect(Object.keys(p.state.seeds)).toEqual(['2026-10-14', '2026-10-15', '2026-10-16', '2026-10-18']);
+    const { limits, trust } = BALANCE;
+    const day = (n: number) => dayKey({ now: p.now + n * DAY, tz: 0 });
+    const late = trust.maxAgeMs / DAY + 1;
+    const days = Array.from({ length: late + 5 }, (_, n) => day(2 - n));
+    p.run({ type: 'sys.seeds', seeds: Object.fromEntries(days.map((d, n) => [d, n])) });
+    expect(Object.keys(p.state.seeds)).toEqual(days.slice(0, limits.seedDays).reverse());
+    for (const n of [2, 0, -late]) expect(p.state.seeds).toHaveProperty([day(n)]);
     expect(p.refused({ type: 'sys.seeds', seeds: { tomorrow: 1 } })).toBe('invalid');
     expect(p.refused({ type: 'sys.seeds', seeds: { '2026-10-14': 0.5 } })).toBe('invalid');
   });
