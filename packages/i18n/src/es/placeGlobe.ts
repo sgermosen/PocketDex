@@ -59,7 +59,7 @@ export const placeGlobe = {
       other: '{distance}, unos {count} minutos hasta el borde',
     },
     own: '{name}: hasta {distance}',
-    ownText: 'Puedes cambiarlo en las reglas.',
+    rules: 'Reglas de {name}',
     place: 'Ponerlo aquí',
     leave: 'Dejarlo donde estaba',
     elsewhere: 'Ponerlo en otro lugar',

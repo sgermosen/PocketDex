@@ -149,6 +149,8 @@ export function StoryPlayer({ beats, speciesOf, onDone, onSkip, onBeat, onHeight
           key={`who-${speaker}`}
           entering={calm ? FadeIn : ZoomIn.springify().damping(15).stiffness(260)}
           style={[styles.speaker, { alignSelf: side === 'left' ? 'flex-start' : 'flex-end' }]}
+          // small children touch the face, and the picture behind it turns the page
+          pointerEvents="none"
         >
           <CharacterPortrait
             speaker={speaker}
@@ -247,7 +249,7 @@ const styles = StyleSheet.create({
   foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: SPACE.small },
   dots: { flexDirection: 'row', gap: 7 },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  // up here nobody ever has a face: small children touch the one who speaks, and the next one often stands on the other side
+  // up here nobody ever has a face: beside the bubble it would come up under the finger whenever somebody on the other side speaks
   skip: { position: 'absolute', top: 0, right: SPACE.normal },
   below: { marginTop: TOUCH + SPACE.small },
 });

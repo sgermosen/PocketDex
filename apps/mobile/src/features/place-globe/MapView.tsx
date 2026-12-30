@@ -112,7 +112,7 @@ export const MapView = memo(function MapView(props: MapViewProps) {
           style={StyleSheet.absoluteFill}
           accessible
           accessibilityRole="image"
-          accessibilityLabel={t('placeGlobe.map.picture')}
+          accessibilityLabel={own ? `${t('placeGlobe.map.picture')}. ${own.label}` : t('placeGlobe.map.picture')}
         >
           <Canvas style={StyleSheet.absoluteFill}>
             <Group transform={window}>

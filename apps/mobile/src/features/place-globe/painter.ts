@@ -27,10 +27,10 @@ const COLOURS = {
   majorEdge: '#c48d35',
 } as const;
 
-/** Fewer points per metre than this: a house is a dot, a footpath a scratch, and the edges of a thousand streets are only grey. */
-const HOUSES_FROM = 0.1;
+/** Fewer points per metre than this: a house is a dot, a footpath a scratch, and a thousand streets with their edges are only grey. */
+const HOUSES_FROM = 0.2;
 const PATHS_FROM = 0.12;
-const STREET_EDGES_FROM = 0.09;
+const WIDE_STREETS_FROM = 0.09;
 const HOUSE_EDGES_FROM = 0.3;
 /** Pixels. A tablet gets a picture that is a little softer before a phone runs out of memory. */
 const MOST_PIXELS = 8_000_000;
@@ -82,9 +82,9 @@ export function createPainter() {
   }
 
   /** Drawn in points, with y down: the same size on every map. */
-  function drawMarks(canvas: SkCanvas, marks: readonly Mark[]): void {
+  function drawMarks(canvas: SkCanvas, marks: readonly Mark[], scale: number): void {
     const [white, sign] = [fill('#ffffff'), line('#ffffff', 1.5)];
-    for (const { k, x, y } of withRoom(marks)) {
+    for (const { k, x, y } of withRoom(marks, scale)) {
       const { colour, sign: lines } = MARKS[k];
       const face = fill(colour);
       canvas.drawCircle(x, y, MARK_R + 1.5, white);
@@ -156,8 +156,8 @@ export function createPainter() {
     yield* area(({ parks }) => parks, COLOURS.park, COLOURS.parkEdge);
     yield* area(({ water }) => water, COLOURS.water, COLOURS.waterEdge);
     if (scale >= PATHS_FROM) yield* layer(({ roads }) => roads.path, line(COLOURS.path, wide(1, 2.5)), false);
-    const [street, major] = [wide(1.7, 7), wide(3.2, 12)];
-    if (scale >= STREET_EDGES_FROM)
+    const [street, major] = [wide(scale >= WIDE_STREETS_FROM ? 1.7 : 1, 7), wide(3.2, 12)];
+    if (scale >= WIDE_STREETS_FROM)
       yield* layer(({ roads }) => roads.street, line(COLOURS.streetEdge, street + 1.4 / scale), false);
     yield* layer(({ roads }) => roads.major, line(COLOURS.majorEdge, major + 1.6 / scale), false);
     yield* layer(({ roads }) => roads.street, line(COLOURS.street, street), false);
@@ -179,6 +179,7 @@ export function createPainter() {
     drawMarks(
       canvas,
       inPoints.filter(({ x, y }) => x > -APART && y > -APART && x < width + APART && y < height + APART),
+      scale,
     );
   }
 

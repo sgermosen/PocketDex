@@ -60,9 +60,10 @@ export const placeGlobe = {
       one: '{distance}, about {count} minute to the edge',
       other: '{distance}, about {count} minutes to the edge',
     },
-    /** A player whose rules end earlier than the globe. */
+    /** On the map, at the line where the rules of a player end earlier than the globe. */
     own: '{name}: up to {distance}',
-    ownText: 'You can change that in the rules.',
+    /** Button, leads to the page where that can be changed. */
+    rules: 'Rules of {name}',
     place: 'Place it here',
     leave: 'Leave it where it was',
     elsewhere: 'Put it somewhere else',

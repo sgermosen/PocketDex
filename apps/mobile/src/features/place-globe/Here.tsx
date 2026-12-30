@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { services } from '../../services/index.ts';
 import { sleep } from '../../services/shared/timing.ts';
 import { Button, Card, colours, Icon, Loading, SPACE, useText, Words } from '../../ui/index.ts';
-import { Leaf } from './parts.tsx';
+import { Leaf, useRoomFor } from './parts.tsx';
 
 /** Indoors a phone can look for minutes. Nobody waits that long for something that a list knows as well. */
 const PATIENCE_MS = 15_000;
@@ -19,6 +19,7 @@ export interface HereProps {
 
 export function Here({ onFound, onNothing, onTown }: HereProps) {
   const t = useText();
+  const { low } = useRoomFor();
   const [looking, setLooking] = useState(false);
   /** Whoever has gone back in the meantime does not want to know any more. */
   const here = useRef(true);
@@ -85,7 +86,7 @@ export function Here({ onFound, onNothing, onTown }: HereProps) {
         <Icon name="sign-lock" size={26} color={colours.navy} />
         <View style={styles.words}>
           <Words kind="strong">{t('placeGlobe.here.once')}</Words>
-          <Words color="soft">{t('placeGlobe.here.stays')}</Words>
+          {looking && low ? null : <Words color="soft">{t('placeGlobe.here.stays')}</Words>}
         </View>
       </Card>
     </Leaf>

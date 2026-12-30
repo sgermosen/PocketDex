@@ -12,13 +12,13 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Ellipse, G, Path, RadialGradient, Stop } from 'react-native-svg';
-import { colours, Icon, mix, SPRING, useTheme } from '../../ui/index.ts';
+import { colours, Icon, mix, SPRING, useTheme, Words } from '../../ui/index.ts';
 import type { Size } from './placing.ts';
 import { glassOf } from './placing.ts';
 
 export interface GlassProps extends Size {
-  /** Share of the way to the edge at which the globe ends already for a player with rules of its own. */
-  own: number | null;
+  /** Where the globe ends already for a player with rules of its own: at this share of the way to the edge. The words stand beside that line. */
+  own: { share: number; label: string } | null;
   /** 1 = a finger has the map. */
   held: SharedValue<number>;
   /** no = somebody is still looking for the place. now = it comes to stand in this moment. */
@@ -29,6 +29,8 @@ export interface GlassProps extends Size {
 const RIM = 9;
 /** Room for the shadow and for the wave when it comes to stand. */
 const AIR = 26;
+/** Height of the words at the line where it ends earlier for somebody. */
+const TAG = 20;
 const LIFT_MS = 240;
 export const LANDS_MS = LIFT_MS + 210;
 
@@ -110,7 +112,7 @@ export function Glass({ width, height, own, held, stands }: GlassProps) {
           {own === null ? null : (
             <G>
               <Path
-                d={`${circle(middle, middle, r)}${circle(middle, middle, r * own)}`}
+                d={`${circle(middle, middle, r)}${circle(middle, middle, r * own.share)}`}
                 fillRule="evenodd"
                 fill={colours.paperLight}
                 fillOpacity={0.4}
@@ -118,7 +120,7 @@ export function Glass({ width, height, own, held, stands }: GlassProps) {
               <Circle
                 cx={middle}
                 cy={middle}
-                r={r * own}
+                r={r * own.share}
                 fill="none"
                 stroke={colours.honeyDeep}
                 strokeWidth={3}
@@ -175,6 +177,13 @@ export function Glass({ width, height, own, held, stands }: GlassProps) {
             <Circle cx={middle} cy={middle} r={r - RIM / 2} fill="url(#glass-light)" />
           </Svg>
         </Animated.View>
+        {own ? (
+          <View style={[styles.tag, { top: middle + r * own.share - TAG / 2 }]}>
+            <Words kind="label" style={styles.said} testID="place-own">
+              {own.label}
+            </Words>
+          </View>
+        ) : null}
       </Animated.View>
       <Animated.View style={[styles.layer, place, ring]}>
         <Svg width={box} height={box}>
@@ -212,4 +221,15 @@ const PIN = {
 const styles = StyleSheet.create({
   untouched: { pointerEvents: 'none' },
   layer: { position: 'absolute' },
+  tag: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  said: {
+    fontSize: 12,
+    lineHeight: 16,
+    paddingHorizontal: 7,
+    borderWidth: 2,
+    borderColor: colours.honeyDeep,
+    borderRadius: 9,
+    backgroundColor: colours.paperLight,
+    overflow: 'hidden',
+  },
 });
