@@ -118,20 +118,21 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
         </>
       ) : null}
       {beat === 'soothe' ? (
-        <>
-          <CharmTable
-            key={e.round}
-            charms={e.charms}
-            chosen={scene.charm}
-            glow={help === 2 && !scene.charm ? soft?.charm : null}
-            onChoose={(id: ElementId) => step({ step: 'charm', id })}
-          />
-          <Treats
-            chosen={scene.treat}
-            closed={scene.charm !== null}
-            onTreat={(id: ItemId) => step({ step: 'treat', id })}
-          />
-        </>
+        <CharmTable
+          key={e.round}
+          charms={e.charms}
+          chosen={scene.charm}
+          glow={help === 2 && !scene.charm ? soft?.charm : null}
+          onChoose={(id: ElementId) => step({ step: 'charm', id })}
+          beside={(room) => (
+            <Treats
+              chosen={scene.treat}
+              closed={scene.charm !== null}
+              room={room}
+              onTreat={(id: ItemId) => step({ step: 'treat', id })}
+            />
+          )}
+        />
       ) : null}
       {beat === 'walk' ? <Walk onLeave={leave} onEnd={away} /> : null}
     </>

@@ -14,11 +14,14 @@ fake their GPS position. It hurts nobody, and fighting it would need the locatio
 | Accounts | Password guessing, stolen sessions | scrypt with a salt and a secret pepper, rate limits, work challenge, signed requests, session list, revoke |
 | Admin console | One stolen password | Separate accounts, mandatory one-time codes, another app only with the password, a new password or app ends every other log-in, eight hours per log-in, roles, audit log. Nobody gives away something large alone, see below |
 
-**What is large** says one function for everybody, `needsSecondPerson` in core: a pass, a creature, a meeting, a look, a seed or a pot, more than 10 items, or more
-than 500 buttons, thread, light or experience. Everything that the whole team has given to a player alone within 24 hours is added to it, so two halves are as large
-as the whole, also at the same moment. It waits until **another** colleague says yes; a no is possible for everybody, that is how somebody takes a request back. Every
-gift, every decision, every pause and every refund stands in the audit log with a reason. The support team sees no address, no name of a family and no name that a child has
-given to a creature, and only opens a few hundred players an hour, so a stolen session does not copy everybody.
+**What is large** says one function for everybody, `needsSecondPerson` in core: a pass, a creature, a meeting, a look, a seed (also one from the bag, because a creature
+comes out of it) or a pot, more than 10 items, or more than 500 buttons, thread, light or experience. Everything that the whole team has given to a player alone within
+24 hours is added to it, so two halves are as large as the whole, also at the same moment. It waits until **another** colleague says yes; a no is possible for everybody,
+that is how somebody takes a request back. Every gift, every decision, every pause and every refund stands in the audit log with a reason that a person can read. One hole
+is known: an owner of bad will can invite a second account of their own and say yes with it. Only the log shows that, so somebody else reads it from time to time.
+The support team sees no address, no name of a family and no name that a child has given to a creature, and no words that a changed app has sent. With a stolen session
+somebody can turn the pages of the list (invented names, levels, days), but opens only a few hundred players an hour, so nobody copies all games in one working day. And
+every family reads in its export on which days one of its pages was opened.
 
 ## 2. Anti-automation, in layers
 

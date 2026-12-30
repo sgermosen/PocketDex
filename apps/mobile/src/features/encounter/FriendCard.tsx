@@ -1,5 +1,6 @@
 import type { Species } from '@game/core';
 import { useEffect, useRef, useState } from 'react';
+import type { ScrollViewInstance } from 'react-native';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -51,6 +52,7 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
   const insets = useSafeAreaInsets();
   const low = height < LOW;
   const { above, below, scrolls } = useEdges();
+  const page = useRef<ScrollViewInstance>(null);
   const { isNew, duet } = friend;
   // the album remembers it at once, but the question stays until this card is closed
   const [knew] = useState(() => useGame.getState().player.album[species.id]?.talked === true);
@@ -74,6 +76,10 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
     if (now.readAloud) now.introduce();
     return () => stop.current?.();
   }, []);
+  // in large letters the page is longer than a small phone, and the answer stands at its end
+  useEffect(() => {
+    if (talked) page.current?.scrollToEnd({ animated: !calm });
+  }, [talked, calm]);
 
   return (
     <Animated.View
@@ -86,14 +92,17 @@ export function FriendCard({ species, friend, onTalk }: FriendCardProps) {
         </View>
         <View>
           <Scroller
+            ref={page}
             style={{ maxHeight: height - insets.top - insets.bottom - REST - (asks ? TALK : 0) }}
             contentContainerStyle={[styles.page, low && styles.lowPage]}
             showsVerticalScrollIndicator={false}
             {...scrolls}
           >
             <View style={styles.tags}>
-              <Tag icon={isNew ? 'tab-album' : 'emote-hi'} label={greeting} colour={colours.honey} />
-              {duet ? <Tag icon="hand-in-hand" label={t('encounter.card.together')} colour={species.tint[1]} /> : null}
+              <Tag icon={isNew ? 'tab-album' : 'emote-hi'} label={greeting} colour={colours.honey} lines={2} />
+              {duet ? (
+                <Tag icon="hand-in-hand" label={t('encounter.card.together')} colour={species.tint[1]} lines={2} />
+              ) : null}
             </View>
             <Words kind={low ? 'strong' : 'story'} align="center" onPress={read}>
               {species.moment}

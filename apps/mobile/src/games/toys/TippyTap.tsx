@@ -185,7 +185,7 @@ function Paw({ left = false, at, size, hop, strength, time, tint }: PawProps) {
   return (
     <>
       <Animated.View style={[styles.shadow, place, { borderRadius: size / 2 }, ground]} pointerEvents="none" />
-      <Animated.View style={[styles.paw, place, foot]} pointerEvents="none">
+      <Animated.View style={[styles.paw, place, foot]} pointerEvents="none" testID="paw">
         <Drawn drawing={drawing} size={size} />
       </Animated.View>
     </>

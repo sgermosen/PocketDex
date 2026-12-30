@@ -72,6 +72,32 @@ jobs:
       - run: npm run licences -- --check
         if: ${{ !cancelled() }}
 
+  # The database of the other tests has one connection. Only here two requests can really meet: a test that is red here alone has found a forgotten lock,
+  # or two that wait for each other
+  database:
+    name: Server tests on a real PostgreSQL
+    concurrency:
+      group: database-${{ github.ref }}
+      # as in `check`
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      # the same one as in production. Its version stands in the compose files and nowhere else
+      - run: docker compose -f infra/compose.test.yml up -d --wait db
+      # two files at a time: each opens more than twenty connections, and PostgreSQL allows a hundred
+      - run: npx vitest run --project server --maxWorkers=2 --reporter=verbose --reporter=github-actions
+        env:
+          TEST_DATABASE_URL: postgres://postgres:test@127.0.0.1:54319/postgres
+      - if: failure()
+        run: docker compose -f infra/compose.test.yml logs --tail 200 db
+
   e2e:
     needs: check
     if: ${{ !cancelled() && needs.check.outputs.whole }}

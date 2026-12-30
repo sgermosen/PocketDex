@@ -41,7 +41,7 @@ export function Board({ seal, glass, word, closing, children, buttons, touch, on
   });
   const pane = place ? (
     <View
-      style={{ position: 'absolute', left: place.left, top: place.top, width: place.pane, height: place.pane }}
+      style={[styles.glass, { left: place.left, top: place.top, width: place.pane, height: place.pane }]}
       collapsable={false}
       pointerEvents={closing ? 'none' : 'auto'}
       accessible
@@ -85,6 +85,8 @@ export function Board({ seal, glass, word, closing, children, buttons, touch, on
 }
 
 const styles = StyleSheet.create({
+  // the glove that shows the way hangs over the edge, and no button cuts it off
+  glass: { position: 'absolute', zIndex: 1 },
   pane: {
     ...StyleSheet.absoluteFill,
     borderRadius: EDGE + 24,

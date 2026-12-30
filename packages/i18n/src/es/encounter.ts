@@ -41,7 +41,7 @@ export const encounter = {
     nearly: 'Ya casi. Despacito, sobre la luz.',
     duet: 'Una luz para cada quien.',
     half: 'Y ahora, la otra mitad.',
-    hold: 'Mantén presionado el botón. El lazo se dibuja solo.',
+    hold: 'Mantén el dedo en el botón.',
     holdDuet: 'Un botón para cada quien.',
     glass: 'Lazo: {shape}. Dibuja sobre la luz.',
     button: {

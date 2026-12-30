@@ -100,7 +100,8 @@ describe('the database interface', () => {
 });
 
 // The embedded database has one connection, where nobody ever meets: it would wait here for ever. Rules of our own are tested on both.
-describe.runIf(process.env.TEST_DATABASE_URL)('on a real PostgreSQL', () => {
+// In the job "database" of ci.yml these run in any case: with a mistake in the name of the variable it would be green for nothing.
+describe.runIf(process.env.TEST_DATABASE_URL || process.env.GITHUB_JOB === 'database')('on a real PostgreSQL', () => {
   /** What one of them does and another one waits for. */
   const moment = () => {
     let now = (): void => {};

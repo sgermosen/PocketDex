@@ -19,11 +19,13 @@ export interface TreatsProps {
   chosen: ItemId | null;
   /** The charm is in the hand already. */
   closed: boolean;
+  /** Most points of the tray. null = a row of its own, and there it has a question as well. */
+  room: number | null;
   onTreat(id: ItemId): void;
 }
 
 /** What is in the bag and tastes good. Nobody has to give anything, and a second touch puts it back. */
-export function Treats({ chosen, closed, onTreat }: TreatsProps) {
+export function Treats({ chosen, closed, room, onTreat }: TreatsProps) {
   const t = useText();
   const { calm } = useTheme();
   const { fontScale } = useWindowDimensions();
@@ -32,10 +34,12 @@ export function Treats({ chosen, closed, onTreat }: TreatsProps) {
   const treats = content.items.filter(({ id, kind }) => kind === 'treat' && (bag[id] ?? 0) > 0);
   if (treats.length === 0) return null;
   return (
-    <View style={styles.tray} testID="encounter-treats">
-      <Words kind="label" style={{ maxWidth: QUESTION * Math.min(fontScale, 1.5) }}>
-        {t('encounter.soothe.treats')}
-      </Words>
+    <View style={[styles.tray, room !== null && { maxWidth: room }]} testID="encounter-treats">
+      {room === null ? (
+        <Words kind="label" style={[styles.question, { maxWidth: QUESTION * Math.min(fontScale, 1.5) }]}>
+          {t('encounter.soothe.treats')}
+        </Words>
+      ) : null}
       <View style={styles.window}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
           {treats.map(({ id, icon, plural }) => (
@@ -81,11 +85,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     maxWidth: '100%',
-    paddingLeft: SPACE.normal,
     borderRadius: 24,
     overflow: 'hidden',
     backgroundColor: colours.paperLight,
   },
+  question: { marginLeft: SPACE.normal },
   window: { flexShrink: 1 },
   // a full bag runs out softly on both sides
   edge: { position: 'absolute', top: 0, bottom: 0, width: SPACE.medium, pointerEvents: 'none' },
