@@ -14,9 +14,9 @@ import Animated, {
 import Svg, { Circle, Defs, Ellipse, G, Path, RadialGradient, Stop } from 'react-native-svg';
 import { colours, Icon, mix, SPRING, useTheme } from '../../ui/index.ts';
 import { Meadow } from './Meadow.tsx';
-import { OwnTag, useRoomFor } from './parts.tsx';
+import { heightOfTag, OwnTag, useRoomFor } from './parts.tsx';
 import type { Size } from './placing.ts';
-import { glassOf } from './placing.ts';
+import { glassOf, RIM, wordsAt } from './placing.ts';
 
 export interface GlassProps extends Size {
   /**
@@ -34,12 +34,10 @@ export interface GlassProps extends Size {
 
 /** What lies outside the glass is so much closer to white paper. */
 export const PALER = 0.44;
-/** Felt ring around the glass, with a seam. */
-const RIM = 9;
 /** Room for the shadow and for the wave when it comes to stand. */
 const AIR = 26;
-/** The words at the line where it ends earlier for somebody. The longest nickname fits into one line. */
-const TAG = { high: 20, wide: 150 } as const;
+/** The longest nickname fits into one line of this width. */
+const WIDEST_NAME = 150;
 const LIFT_MS = 240;
 export const LANDS_MS = LIFT_MS + 210;
 
@@ -88,6 +86,7 @@ export function Glass({ width, height, own, held, stands, meadow }: GlassProps) 
   /** The pin of a tablet is seen from further away. */
   const large = r > 170 ? 1.4 : r < 90 ? 0.85 : 1;
   const readable = Math.max(1, large);
+  const tag = { firstLine: heightOfTag(readable, 1), all: heightOfTag(readable, large > 1 ? 1 : 2) };
   const box = 2 * (r + AIR);
   const middle = box / 2;
   const place = { left: width / 2 - middle, top: height / 2 - middle, width: box, height: box };
@@ -200,8 +199,8 @@ export function Glass({ width, height, own, held, stands, meadow }: GlassProps) 
           </Svg>
         </Animated.View>
         {own && !largeLetters ? (
-          <View style={[styles.own, { top: middle + r * own.share - (TAG.high * readable) / 2 }]}>
-            <OwnTag size={readable} maxWidth={Math.max(TAG.wide, 1.5 * r)}>
+          <View style={[styles.own, { top: middle + wordsAt(2 * r, own.share, tag) }]}>
+            <OwnTag size={readable} maxWidth={Math.max(WIDEST_NAME, 1.5 * r)}>
               {large > 1 ? own.label : inTwoLines(own.label)}
             </OwnTag>
           </View>

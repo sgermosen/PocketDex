@@ -5,7 +5,7 @@ import { createTranslator } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
 import type { Scene, Step } from '../../src/features/encounter/beats.ts';
 import { begin, canWait, FACE_MIST, helpFor, LAST_MIST, mistShown, next } from '../../src/features/encounter/beats.ts';
-import { pauseOf } from '../../src/features/encounter/pace.ts';
+import { pauseOf, TOUCH_MS } from '../../src/features/encounter/pace.ts';
 import type { Listeners } from '../../src/features/encounter/wick.ts';
 import { wickSays } from '../../src/features/encounter/wick.ts';
 import { pauseFor } from '../../src/meet/pace.ts';
@@ -335,6 +335,10 @@ it('waits for somebody in every beat in which there is something to do', () => {
   expect(pauseOf({ beat: 'meet', ...idle }, 'Somebody is in there.', false)).toBe(1_600);
   expect(pauseOf({ beat: 'feel', ...idle, found: true }, 'Yes! Sleepy.', false)).toBe(900);
   expect(pauseOf({ beat: 'soothe', ...idle, charm: 'cozy' }, 'What does it need?', true)).toBe(650);
+});
+
+it('opens the picture for whoever cannot wait before the shortest answer ends by itself', () => {
+  expect(TOUCH_MS.answer).toBeLessThan(pauseFor('', false));
 });
 
 it('never cuts off a sentence that is read to somebody', () => {

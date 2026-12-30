@@ -115,7 +115,7 @@ after the games had learned to follow the finger that plays (`parts/finger.ts`).
 **The real Android app has shown all eight** (run `phone-my9ohntx` of T-261, 30 December, 05:31 to 05:46 UTC, on an emulator of GitHub, pictures and log were read). No crash. Lanterns, string, moon, cradle, stars, arrows, cushions, mat, small lights, Wick,
 letters, the night and the warm light are the same as in the browser. A message of the emulator covered the middle of every picture. Two things were different, and neither is a fault of a game:
 - **"That is enough" was 131 points high instead of 56**, as high as Wick and the button together. Phones stretch a button that is only as wide as its word. Since 06:24 UTC `src/Root.tsx` asks them to lay out like a browser (T-099). Calculated with the
-  layout engine of React Native itself (`node_modules/react-native/ReactCommon/yoga`) for exactly this place: 131 before, 56 now. No picture has shown it yet
+  layout engine of React Native itself (`node_modules/react-native/ReactCommon/yoga`) for exactly this place: 131 before, 56 now. No picture has shown it yet: in the second run (`phone-my9px4ur`) the question for a grown-up lay over all games. T-261 plays them once more
 - **Nothing that Skia paints is there:** the felt heart, the Mist of the statue, sparks and the trail of the finger. The emulator translates the app from arm64, because the AR library exists for nothing else, and its translator does not know three functions of
   the driver ANGLE (`berberis: eglGetProcAddress("glMultiDraw...ANGLE") failed`, then `GrDirectContexts::MakeGL failed`). A real phone translates nothing. The simulator of the iPhone can show them: `npm run look -- iphone -g game`
 

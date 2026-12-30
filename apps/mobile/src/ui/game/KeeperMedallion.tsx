@@ -22,6 +22,7 @@ export interface KeeperMedallionProps {
   /** Way to the next level, 0-1. */
   share?: number;
   size?: number;
+  /** For the ear. Empty = the words beside it say who that is, and a screen reader passes over it. */
   label: string;
 }
 
@@ -44,7 +45,12 @@ export const KeeperMedallion = memo(function KeeperMedallion({
   const ring = useAnimatedProps(() => ({ strokeDashoffset: AROUND * (1 - Math.min(1, Math.max(0, way.value))) }));
   const inner = size * 0.78;
   return (
-    <View style={{ width: size, height: size }} accessible accessibilityRole="image" accessibilityLabel={label}>
+    <View
+      style={{ width: size, height: size }}
+      {...(label
+        ? { accessible: true, accessibilityRole: 'image' as const, accessibilityLabel: label }
+        : { 'aria-hidden': true })}
+    >
       <View style={[styles.plate, { width: size, height: size, borderRadius: size / 2 }]}>
         <Svg width={size} height={size} viewBox="0 0 100 100" style={styles.ring} aria-hidden>
           <Circle cx={50} cy={50} r={R} fill="none" stroke={colours.paperEdge} strokeWidth={8} />

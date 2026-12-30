@@ -95,13 +95,15 @@ export function Patch({ icon, size }: { icon: IconName; size: number }) {
   );
 }
 
+const TAG = { letters: 12, line: 16, edge: 2 } as const;
+export const heightOfTag = (size: number, lines: number): number => TAG.line * size * lines + 2 * TAG.edge;
 /** Where the globe ends earlier for somebody. The frame has the colour of that line on the map. */
 export function OwnTag({ children, size, maxWidth }: { children: string; size: number; maxWidth?: number }) {
   return (
     <Words
       kind="label"
       align="center"
-      style={[styles.tag, { fontSize: 12 * size, lineHeight: 16 * size, maxWidth }]}
+      style={[styles.tag, { fontSize: TAG.letters * size, lineHeight: TAG.line * size, maxWidth }]}
       testID="place-own"
     >
       {children}
@@ -119,7 +121,7 @@ const styles = StyleSheet.create({
   tag: {
     alignSelf: 'center',
     paddingHorizontal: 7,
-    borderWidth: 2,
+    borderWidth: TAG.edge,
     borderColor: colours.honeyDeep,
     borderRadius: 9,
     backgroundColor: colours.paperLight,

@@ -1,13 +1,13 @@
 ---
 document: delete-your-account
-version: 2026-12-24
+version: 2026-12-30
 language: es
 status: BORRADOR. No lo ha aprobado ningún abogado. No publicar.
 ---
 
 # Borrar tu cuenta de Mirabrilla
 
-Versión 2026-12-24 · válida desde {{EFFECTIVE_DATE}} · [English](../en/delete-your-account.md) · [Aviso de privacidad](privacy-notice.md)
+Versión 2026-12-30 · válida desde {{EFFECTIVE_DATE}} · [English](../en/delete-your-account.md) · [Aviso de privacidad](privacy-notice.md)
 
 Esta página es del juego **Mirabrilla** de **{{OPERATOR_NAME}}**. Dirección pública de esta página: {{DELETION_URL}}
 
@@ -21,12 +21,19 @@ Esta página es del juego **Mirabrilla** de **{{OPERATOR_NAME}}**. Dirección p�
 
 **Solo un menor:** Cuenta → el menor → Borrar. Ocurre enseguida.
 
-**¿Hay dos personas adultas en la familia?** Entonces solo se borra tu parte y los demás siguen jugando. La última persona adulta se lleva a toda la familia.
+**¿Hay dos personas adultas en la familia?** Entonces solo se borra tu parte. Los demás lo conservan todo, siempre que uno de ellos haya confirmado su dirección de correo.
+La última persona adulta se lleva a toda la familia.
 
 ## Sin la aplicación
 
-Escribe a {{PRIVACY_EMAIL}} desde la dirección de correo de tu cuenta. Basta con el asunto «Borrar mi cuenta». Te enviamos un enlace para confirmarlo. No tienes que decir
-por qué.
+1. Abre {{WEBSITE}}/link/leave y escribe la dirección de correo de tu cuenta.
+2. Te enviamos un correo con un enlace. Funciona durante 24 horas.
+3. Ábrelo y elige **Borrar mi cuenta**. Verás el día en que lo borramos todo: dentro de 14 días.
+
+No tienes que decir por qué. ¿No funciona? Escribe a {{PRIVACY_EMAIL}} desde la dirección de correo de tu cuenta. Basta con el asunto «Borrar mi cuenta».
+
+**Solo un menor:** un día después de decir que sí para un menor te escribimos. El enlace de ese correo funciona durante 30 días y borra el perfil enseguida. Más tarde, o sin
+el correo: escríbenos.
 
 ## Qué pasa con tus datos
 

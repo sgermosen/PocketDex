@@ -102,14 +102,15 @@ What was decided, and why:
 - **When only some squares of a globe have no map, the streets of the others are used** (a town at the edge of a region). All refused = meadow.
 - **The map lies on a plane that does not move, and only the window travels over it.** A new picture of the map is laid down at its own place on that plane, so nothing has to jump back to zero when a finger lets go (step 6 wanted that "in the same frame").
 - **The map is painted once into a picture that is larger than its window, and only the picture is moved.** A square of a town has up to 50,000 houses with 270,000 corners; drawing those paths again for every frame is too much for a cheap phone. It is painted in slices of 8 ms, and a newer wish ends an older one.
-- **The glass takes 70 % of the shorter side and not 72 %, and less on a narrow map** (`glassOf`): the arrows need 66 points beside it, and never lie on its edge.
+- **The glass takes 70 % of the shorter side and not 72 %, and less on a narrow map** (`glassOf`): the arrows need 66 points beside it, and never lie on its edge. They are 48 points wide, as much as the thumb of a grown-up needs.
 - **The map has a fixed height, and both lines below it have their room all the time.** It never moves or changes its size when words, buttons or streets come and go, and the glass comes down exactly where it has been.
 - **Below the globe that has just been placed stands one row that says what the code is for**, and after a move why it is needed again. It replaces a button without an explanation.
 - **The way back never leads into *Here* or *No problem* again** once the phone has answered: both would answer at once and push somebody forward again.
 - **Library, museum, playground and fountain are drawn on the map** (`marks.ts`), because the squares have no names of streets. Names are [T-263](T-263-write-the-names-of-the-streets-on-the-map-of-the-globe.md). Few of them, 64 points apart, and of a
   whole town only the libraries and museums: with every playground of a town the map was a pattern and no longer a map.
 - **Where the globe ends earlier for a child is written on the map, at that line** (*"Little Biscuit: up to 400 m"*), and not in a row below it: the line and its meaning are seen together. The way to the rules is a quiet button. On phones the name
-  has a line of its own, so the box is only as wide as its words and does not cover the ring.
+  has a line of its own, so the box is only as wide as its words. **With large letters these words stand below the map**, in the same frame: on the glass they took four lines, and an arrow lay over them.
+- **The line that says who has made the map names only the squares in the window** (`credit` in `squares.ts`). It used to name all that the phone had loaded on this visit, also below a town without streets.
 - **Two fingers change the size of the globe**, because everybody tries that on a map. From 1 km on the size goes in steps of 100 m: "1.1 km" must not stand there for two sizes.
 - **"800 m, about 16 minutes to the edge"** instead of "from the middle to the edge": one line on every phone, and the picture above shows the middle.
 - **On a phone lower than 700 points the sentence lies on the map until a finger touches it.** Above the map it would take a third of the map away. With large letters it stands above the map all the same, because it would cover all of the map: then the page scrolls.

@@ -8,7 +8,7 @@ import { charmEffect, ELEMENTS } from '@game/core';
 import type { Locator } from '@playwright/test';
 import type { Game, Size } from './support/game.ts';
 import { expect, PATIENCE, test } from './support/game.ts';
-import { drawDuet, drawLine, drawRibbon, goOn, stopTime } from './support/meet.ts';
+import { drawDuet, drawLine, drawRibbon, goOn, stopTime, takeTime } from './support/meet.ts';
 import { listen } from './support/voice.ts';
 
 const known = (id: SpeciesId) => content.speciesById.get(id)!;
@@ -169,6 +169,8 @@ test('a new friend, from the Mist to the page in the album', async ({ game }) =>
   await soothe(game, 'snoozle', 'soft');
   await stopTime(game);
   await expect(part(game, 'answer-soft')).toBeVisible();
+  // fingers that still play do not tap it away before its heart has come
+  await twice(game, await middleOf(part(game, 'encounter-on')));
   await game.picture('answer', { also: ['small'] });
   await goOn(game);
 
@@ -256,6 +258,10 @@ test('a charm that makes it grumble, and the next round has others', async ({ ga
   await expect(part(game, 'answer-prickly')).toBeVisible();
   await expect(game.page.getByRole('alert')).toHaveCount(0);
   await game.picture('grumble', { also: ['small'] });
+  // whoever has seen it touches the picture, long before it ends by itself
+  await takeTime(game, 3);
+  await part(game, 'encounter-on').click();
+  await expect(part(game, 'answer-prickly')).toBeHidden({ timeout: 1_000 });
   await goOn(game);
   await expect(part(game, 'encounter-rounds')).toHaveAttribute('aria-label', /2 of 4|2 of 3/, {
     timeout: 20_000 * PATIENCE,

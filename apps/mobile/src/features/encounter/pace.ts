@@ -24,6 +24,12 @@ export function pauseOf(
   return null;
 }
 
+/**
+ * From when on a touch leads on. A game ends in the middle of its touches, and fingers go on for a while: nobody shall tap away the
+ * heart that they have just earned, nor the Mist that gets thinner for it.
+ */
+export const TOUCH_MS = { meet: 0, answer: 1_200 } as const;
+
 /** The first hint: how long somebody may think before Wick helps. null = only when somebody asks. */
 export const HELP_MS = { little: 0, classic: 6_000, explorer: null } as const;
 /** And after that the charm itself begins to shine, for a child that cannot read. */

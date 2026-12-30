@@ -17,7 +17,8 @@ import { Answer } from './Answer.tsx';
 import { canWait, helpFor, mistShown } from './beats.ts';
 import { Colours } from './Colours.tsx';
 import { FriendCard } from './FriendCard.tsx';
-import { pauseOf } from './pace.ts';
+import { Onward } from './Onward.tsx';
+import { pauseOf, TOUCH_MS } from './pace.ts';
 import { StandStill } from './StandStill.tsx';
 import { TopRow } from './TopRow.tsx';
 import { Treats } from './Treats.tsx';
@@ -159,13 +160,7 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
       >
         <Middle onRoom={setRoom} />
         {(beat === 'meet' || beat === 'answer') && !walksOn ? (
-          <Pressable
-            style={StyleSheet.absoluteFill}
-            onPress={go}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.button.next')}
-            testID="encounter-on"
-          />
+          <Onward key={beat} after={TOUCH_MS[beat]} onPress={go} />
         ) : null}
         {touchable && !walksOn ? (
           <Pressable

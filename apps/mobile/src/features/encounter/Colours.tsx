@@ -1,13 +1,14 @@
 import type { Species } from '@game/core';
 import type { MusicId } from '@game/sound-factory/ids';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import type { StageCue } from '../../contracts/stage.ts';
 import { COLOURS } from '../../meet/index.ts';
 import { services } from '../../services/index.ts';
 import { colours, RibbonTitle, SPACE, Tag, useText, useTheme } from '../../ui/index.ts';
 import type { Purified } from './beats.ts';
+import { Onward } from './Onward.tsx';
 
 export interface ColoursProps {
   species: Species;
@@ -28,7 +29,6 @@ export function Colours({ species, friend, creature, music, cue, onEnd }: Colour
   // the longest name is 13 letters
   const scale = Math.min(1.8, Math.max(1.15, width / 270));
   const [named, setNamed] = useState(false);
-  const [open, setOpen] = useState(false);
   const latest = useRef({ species, friend, creature, music, cue, onEnd });
   latest.current = { species, friend, creature, music, cue, onEnd };
 
@@ -45,7 +45,6 @@ export function Colours({ species, friend, creature, music, cue, onEnd }: Colour
         haptics.play('medium');
       }),
       at(COLOURS.burst + 900, () => audio.music(now.music, { wonder: 1 })),
-      at(COLOURS.touch, () => setOpen(true)),
       at(COLOURS.name, () => {
         setNamed(true);
         audio.play(`ribbon-${now.friend.grade}`);
@@ -64,30 +63,27 @@ export function Colours({ species, friend, creature, music, cue, onEnd }: Colour
   }, []);
 
   return (
-    <Pressable
-      style={styles.all}
-      disabled={!open}
-      onPress={onEnd}
-      accessibilityRole="button"
-      accessibilityLabel={t('common.button.next')}
-      testID="encounter-on"
-    >
-      {named ? (
-        <Animated.View
-          style={styles.name}
-          testID="encounter-name"
-          entering={calm ? FadeIn.duration(300) : ZoomIn.springify().damping(12).stiffness(190)}
-          accessibilityLiveRegion="assertive"
-        >
-          <View style={{ transform: [{ scale }] }}>
-            <RibbonTitle title={species.name} colour={species.tint[0]} />
-          </View>
-          <View>
-            <Tag label={t(`common.grade.${friend.grade}`)} icon="spark" colour={colours.honey} />
-          </View>
-        </Animated.View>
-      ) : null}
-    </Pressable>
+    <>
+      <Onward after={COLOURS.touch} onPress={onEnd} />
+      {/* beside the button and not inside of it: there a screen reader would not say the name */}
+      <View style={styles.all} pointerEvents="none">
+        {named ? (
+          <Animated.View
+            style={styles.name}
+            testID="encounter-name"
+            entering={calm ? FadeIn.duration(300) : ZoomIn.springify().damping(12).stiffness(190)}
+            accessibilityLiveRegion="assertive"
+          >
+            <View style={{ transform: [{ scale }] }}>
+              <RibbonTitle title={species.name} colour={species.tint[0]} />
+            </View>
+            <View>
+              <Tag label={t(`common.grade.${friend.grade}`)} icon="spark" colour={colours.honey} />
+            </View>
+          </Animated.View>
+        ) : null}
+      </View>
+    </>
   );
 }
 
