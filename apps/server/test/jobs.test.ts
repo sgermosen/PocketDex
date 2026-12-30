@@ -336,10 +336,13 @@ describe('cleaning up', () => {
       const later = await saved(kid);
       expect(later).toEqual({ ...first, rev: first.rev + 1, state: { ...first.state, claims: {} } });
 
-      world.clock.advance(87 * DAY);
+      // the game of the parent is as old, although this grown-up looks in every month
+      for (const days of [29, 29, 29]) {
+        world.clock.advance(days * DAY);
+        await parent.ok('GET /v1/player');
+      }
       expect(await forget()).toBe('0 saved games without their old hours');
       world.clock.advance(2 * DAY);
-      // the game of the parent is as old, although this grown-up looks in every day
       await parent.ok('GET /v1/player');
       expect((await saved(parent)).last_day).toBe(utcDay(world.clock.now()));
       expect(await forget()).toBe('2 saved games without their old hours');

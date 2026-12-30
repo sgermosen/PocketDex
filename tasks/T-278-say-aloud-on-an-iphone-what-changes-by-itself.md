@@ -77,6 +77,9 @@ Here: types, biome, all tests of the app. `gestures.test.ts` *has a way without 
 **Seen from outside** (2026-12-29-a, 14:42 UTC, from the second look at T-062): `nav/Layer.tsx`, `onAccessibilityEscape={nav.back}`: the "back" of VoiceOver (two fingers draw a Z) closes the whole screen from an inner page, and everything that was chosen there is lost. `nav.systemBack` in its place does the same as the way back of an Android
 phone: first the page behind this one (`useWayBack`, new in `nav/hooks.ts`), then the screen, and never out of the app. `features/friends/Parcel.tsx` has your double tap since 14:16, and `WAITS` in `gestures.test.ts` is empty.
 
+**Seen from outside** (2026-12-29-a, 15:25 UTC, from the second look at T-062): `features/globe/Trouble.tsx`, the button `phone-settings` opens the settings of the phone at once, also on the phone of a child. The window of the camera
+(`services/scanner/ScanWindow.tsx`, `unlock`) and *Ways to walk* ask a grown-up first when the player is a child: `if (useSession.getState().role === 'kid' && !(await askOnce())) return;`.
+
 **Looked at by 2026-12-30-a (14:22 to 15:10 UTC).** Played with a pretended VoiceOver that writes down every sentence and every jump of the focus (`g.ears()` in `debug/ears.ts`; `e2e/ears.spec.ts` keeps the most important ways): welcome from the attic to the garden, all screens, questions, account with mistakes, story, settings, Cheer-Off; also Spanish on 320 x 568 with the largest letters. Found and repaired:
 - **A question opened in silence**, also the sum for grown-ups: the reader stayed below. It begins at their title now (`useReadFrom` in `ui/reader.ts`). After a wrong answer the new numbers are said, not only *Try again*.
 - **A new page on the same screen came in silence** (account, gifts, joining a family): `useHeading` in `ui/surfaces/room.ts`, used by `ScreenHeader`.

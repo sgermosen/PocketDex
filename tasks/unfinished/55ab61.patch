@@ -1,16 +1,459 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
 
+diff --git a/apps/mobile/src/features/account/Leave.tsx b/apps/mobile/src/features/account/Leave.tsx
+index 208c849f9d5a11ac9acfd32e2b5dc05ec8a4fd2e..bbf91ea132bfa654e2e84bff24c00c2c5d6b26b5 100644
+--- a/apps/mobile/src/features/account/Leave.tsx
++++ b/apps/mobile/src/features/account/Leave.tsx
+@@ -6,13 +6,12 @@ import { services } from '../../services/index.ts';
+ import { tellAboutLetter } from '../../state/forgotten.ts';
+ import { useSession } from '../../state/index.ts';
+ import type { TextFieldHandle } from '../../ui/index.ts';
+-import { ask, Button, PasswordField, problemText, toast, useText, Words } from '../../ui/index.ts';
++import { ask, Button, PasswordField, problemText, Together, tell, toast, useText, Words } from '../../ui/index.ts';
+ import { farewellText, lastDayFrom } from './account.ts';
+-import { Leaf, Lines, Note, Paper } from './parts.tsx';
++import { Leaf, Lines, Paper } from './parts.tsx';
+ 
+-const isWrong = (error: unknown): boolean => error instanceof NetError && error.code === 'credentials';
+ const whyNot = (t: Translator, error: unknown): string =>
+-  isWrong(error) ? t('account.field.passwordWrong') : problemText(t, error);
++  error instanceof NetError && error.code === 'credentials' ? t('account.field.passwordWrong') : problemText(t, error);
+ 
+ export interface LeaveProps {
+   /** Left out: the account of whoever holds this phone. */
+@@ -30,11 +29,8 @@ export function Leave({ kid, back, forgotten, onGone }: LeaveProps) {
+   const t = useText();
+   const { family, playerId, email } = useSession();
+   const [password, setPassword] = useState('');
+-  /** The password was refused, or the letter with a new one could not go out. */
+-  const [problem, setProblem] = useState<{ at: 'field' | 'letter'; error: unknown } | null>(null);
++  const [problem, setProblem] = useState<{ error: unknown } | null>(null);
+   const [busy, setBusy] = useState<'leave' | 'letter' | null>(null);
+-  /** From the first refusal on, also while they try again: they may need another password. */
+-  const [stuck, setStuck] = useState(false);
+   const field = useRef<TextFieldHandle>(null);
+   const name = kid ? t.nickname(kid.nickname) : '';
+   const tz = services.clock.tz();
+@@ -64,8 +60,7 @@ export function Leave({ kid, back, forgotten, onGone }: LeaveProps) {
+       onGone();
+     } catch (error) {
+       setPassword('');
+-      setProblem({ at: 'field', error });
+-      if (isWrong(error)) setStuck(true);
++      setProblem({ error });
+       // brings the field with the reason into view
+       field.current?.focus();
+     } finally {
+@@ -74,8 +69,9 @@ export function Leave({ kid, back, forgotten, onGone }: LeaveProps) {
+   }
+   async function forgot(address: string): Promise<void> {
+     if (busy) return;
++    const title = t('account.leave.forgotAsk');
+     const yes = await ask({
+-      title: t('account.leave.forgotAsk'),
++      title,
+       text: t('account.leave.forgotText', { email: address }),
+       icon: 'envelope',
+       yes: { label: t('account.leave.forgotYes'), icon: 'sign-mail' },
+@@ -84,55 +80,34 @@ export function Leave({ kid, back, forgotten, onGone }: LeaveProps) {
+     });
+     if (!yes) return;
+     setBusy('letter');
+-    setProblem(null);
+     try {
+       await forgotten(address);
+-      setBusy(null);
+-      // the next one that is typed here is the new one
+-      setPassword('');
+-      await tellAboutLetter(t('account.leave.forgotSent'));
+     } catch (error) {
+-      setProblem({ at: 'letter', error });
+-      setStuck(true);
+-    } finally {
+       setBusy(null);
++      return tell({ title, text: problemText(t, error), icon: 'postman', grownUp: true });
+     }
++    setBusy(null);
++    // the next one that is typed here is the new one
++    setPassword('');
++    setProblem(null);
++    await tellAboutLetter(t('account.leave.forgotSent'));
+   }
+ 
+-  // without a connection nobody knows the address, and no letter leaves this phone
+-  const another = email ? (
+-    <Button
+-      label={t('account.login.forgot')}
+-      icon="sign-mail"
+-      kind="quiet"
+-      busy={busy === 'letter'}
+-      onPress={() => void forgot(email)}
+-      testID="account-forgot"
+-    />
+-  ) : null;
+   return (
+     <Leaf
+       title={kid ? t('account.leave.titleChild', { name }) : t('account.leave.title')}
+       back={busy ? () => undefined : back}
+       footer={
+-        <>
+-          {/* not at the field: with the password itself nothing is wrong */}
+-          {problem?.at === 'letter' ? (
+-            <Note icon="sign-careful" text={problemText(t, problem.error)} important />
+-          ) : null}
+-          {/* the page moves to the field and its reason, or a keyboard opens: below the field it would be out of sight just now */}
+-          {stuck ? another : null}
+-          <Button
+-            label={t('account.leave.button')}
+-            icon="sign-trash"
+-            kind="danger"
+-            size="big"
+-            wide
+-            busy={busy === 'leave'}
+-            onPress={() => void go()}
+-            testID="account-delete-now"
+-          />
+-        </>
++        <Button
++          label={t('account.leave.button')}
++          icon="sign-trash"
++          kind="danger"
++          size="big"
++          wide
++          busy={busy === 'leave'}
++          onPress={() => void go()}
++          testID="account-delete-now"
++        />
+       }
+     >
+       <Lines
+@@ -172,20 +147,33 @@ export function Leave({ kid, back, forgotten, onGone }: LeaveProps) {
+       />
+       <Paper>
+         <Words color="soft">{t('account.leave.type')}</Words>
+-        <PasswordField
+-          ref={field}
+-          kind="current"
+-          label={t('account.field.passwordAgain')}
+-          value={password}
+-          onChange={(text) => {
+-            setPassword(text);
+-            if (text) setProblem(null);
+-          }}
+-          problem={problem?.at === 'field' ? whyNot(t, problem.error) : undefined}
+-          onSubmit={() => void go()}
+-        />
++        {/* whoever does not know it finds the way on without closing the keyboard first */}
++        <Together>
++          <PasswordField
++            ref={field}
++            kind="current"
++            label={t('account.field.passwordAgain')}
++            value={password}
++            onChange={(text) => {
++              setPassword(text);
++              if (text) setProblem(null);
++            }}
++            problem={problem ? whyNot(t, problem.error) : undefined}
++            onSubmit={() => void go()}
++          />
++          {/* without a connection nobody knows the address, and no letter leaves this phone */}
++          {email ? (
++            <Button
++              label={t('account.login.forgot')}
++              icon="sign-mail"
++              kind="quiet"
++              busy={busy === 'letter'}
++              onPress={() => void forgot(email)}
++              testID="account-forgot"
++            />
++          ) : null}
++        </Together>
+       </Paper>
+-      {stuck ? null : another}
+     </Leaf>
+   );
+ }
+diff --git a/apps/mobile/src/features/account/Login.tsx b/apps/mobile/src/features/account/Login.tsx
+index 126432f63120dd3a3bac177da6af647861e9d788..6d5217afa82ab60a1354ea6a072ef50618767970 100644
+--- a/apps/mobile/src/features/account/Login.tsx
++++ b/apps/mobile/src/features/account/Login.tsx
+@@ -4,7 +4,18 @@ import { NetError } from '../../contracts/services.ts';
+ import { askForNewPassword, tellAboutLetter } from '../../state/forgotten.ts';
+ import { useGame, useSession } from '../../state/index.ts';
+ import type { TextFieldHandle } from '../../ui/index.ts';
+-import { Button, Card, Icon, PasswordField, problemText, SPACE, tell, useText, Words } from '../../ui/index.ts';
++import {
++  Button,
++  Card,
++  Icon,
++  PasswordField,
++  problemText,
++  SPACE,
++  Together,
++  tell,
++  useText,
++  Words,
++} from '../../ui/index.ts';
+ import { emailLooksRight } from './account.ts';
+ import { Host } from './Doors.tsx';
+ import { AddressField, Leaf, Note, Paper, useLow } from './parts.tsx';
+@@ -137,27 +148,29 @@ export function Login({ back, again, address, onRegister }: LoginProps) {
+           problem={problem?.at === 'email' && !emailLooksRight(email) ? (words ?? undefined) : undefined}
+           onSubmit={() => second.current?.focus()}
+         />
+-        <PasswordField
+-          ref={second}
+-          kind="current"
+-          value={password}
+-          onChange={(text) => {
+-            setPassword(text);
+-            forgive();
+-          }}
+-          problem={problem?.at === 'password' && !password ? (words ?? undefined) : undefined}
+-          onSubmit={() => void login()}
+-        />
++        <Together>
++          <PasswordField
++            ref={second}
++            kind="current"
++            value={password}
++            onChange={(text) => {
++              setPassword(text);
++              forgive();
++            }}
++            problem={problem?.at === 'password' && !password ? (words ?? undefined) : undefined}
++            onSubmit={() => void login()}
++          />
++          <Button
++            label={t('account.login.forgot')}
++            icon="sign-mail"
++            kind="quiet"
++            busy={busy === 'forgot'}
++            onPress={() => void forgot()}
++            testID="account-forgot"
++          />
++        </Together>
+       </Paper>
+       {again && refusedOnce ? <Note icon="sign-info" text={t('account.login.forgotten')} important /> : null}
+-      <Button
+-        label={t('account.login.forgot')}
+-        icon="sign-mail"
+-        kind="quiet"
+-        busy={busy === 'forgot'}
+-        onPress={() => void forgot()}
+-        testID="account-forgot"
+-      />
+     </Leaf>
+   );
+ }
+diff --git a/apps/mobile/src/features/bag/Chosen.tsx b/apps/mobile/src/features/bag/Chosen.tsx
+index 2cffb504664f8a8b34b40854d62599e34ac647a5..3f164c5e506433408b48513cf798381813c38bdd 100644
+--- a/apps/mobile/src/features/bag/Chosen.tsx
++++ b/apps/mobile/src/features/bag/Chosen.tsx
+@@ -39,6 +39,7 @@ const PART_OF_IT = 74;
+ 
+ const WHY: Record<Why, IconName> = {
+   walk: 'walk',
++  home: 'home',
+   full: 'lantern',
+   gate: 'lantern-key',
+   visitors: 'emote-hi',
+@@ -58,8 +59,8 @@ const COMMON = {
+   gone: 'common.error.notEnoughItems',
+   later: 'common.error.notReady',
+ } as const satisfies Partial<Record<Why, string>>;
+-/** Here a walk helps. */
+-const GO: ReadonlySet<Why> = new Set(['walk', 'visitors']);
++/** Here the globe helps, and this is what it is needed for. */
++const GO: Partial<Record<Why, IconName>> = { walk: 'walk', home: 'lantern', visitors: 'walk' };
+ 
+ export function useWhy(): (why: Why) => string {
+   const t = useText();
+diff --git a/apps/mobile/src/features/bag/use.ts b/apps/mobile/src/features/bag/use.ts
+index 45f65612695570d17ce73cab470a34e0d1b4d86e..91651fbe80dee2d37b21f090cddb8c2d1fd26945 100644
+--- a/apps/mobile/src/features/bag/use.ts
++++ b/apps/mobile/src/features/bag/use.ts
+@@ -1,10 +1,13 @@
+ /** What can be done with a thing right now. The rules are asked, nothing happens. Pure. */
+ import type { Clock, Creature, GameContent, GameErrorCode, ItemDef, PlayerState, SpeciesId } from '@game/core';
+ import { currentStage, dayKey, execute, MINUTE, peekStage, rideGuests, targetOf } from '@game/core';
++import { POCKET_OF } from './pockets.ts';
+ 
+ /** Why it stays in the bag for now. Each of them has one kind sentence. */
+ export type Why =
+   | 'walk'
++  /** Like 'walk' for whatever is made for a rainy day: the lantern has to be awake, and everybody can stay at home. */
++  | 'home'
+   | 'full'
+   | 'gate'
+   | 'visitors'
+@@ -69,7 +72,7 @@ function today(player: PlayerState, content: GameContent, clock: Clock): PlayerS
+ function whyOf(item: ItemDef, code: GameErrorCode): Why {
+   switch (code) {
+     case 'noOuting':
+-      return 'walk';
++      return POCKET_OF[item.kind] === 'rainy' ? 'home' : 'walk';
+     case 'notReady':
+       return item.kind === 'light' ? 'full' : item.kind === 'gate' ? 'gate' : 'visitors';
+     case 'busy':
+diff --git a/apps/mobile/src/features/pairing/Password.tsx b/apps/mobile/src/features/pairing/Password.tsx
+index 467afd8c508d05ae259839b3cf1605c537d77740..6a42a4bd5249e437ce588774ab78bb4754c47129 100644
+--- a/apps/mobile/src/features/pairing/Password.tsx
++++ b/apps/mobile/src/features/pairing/Password.tsx
+@@ -4,7 +4,7 @@ import { nav } from '../../nav/index.ts';
+ import { askForNewPassword, tellAboutLetter } from '../../state/forgotten.ts';
+ import { useSession } from '../../state/index.ts';
+ import type { TextFieldHandle } from '../../ui/index.ts';
+-import { Button, Card, PasswordField, problemText, useText } from '../../ui/index.ts';
++import { Button, Card, PasswordField, problemText, Together, useText } from '../../ui/index.ts';
+ import { Leaf, useRoomFor, wait } from './parts.tsx';
+ 
+ export interface PasswordProps {
+@@ -75,35 +75,37 @@ export function Password({ back, onTyped }: PasswordProps) {
+       testID="pairing-password"
+     >
+       <Card>
+-        <PasswordField
+-          ref={field}
+-          kind="current"
+-          label={t('account.field.passwordAgain')}
+-          value={password}
+-          onChange={(text) => {
+-            setPassword(text);
+-            if (text) setProblem(null);
+-          }}
+-          problem={
+-            problem
+-              ? isWrong(problem.error)
+-                ? t('account.field.passwordWrong')
+-                : problemText(t, problem.error)
+-              : undefined
+-          }
+-          onSubmit={() => void show()}
+-        />
++        <Together>
++          <PasswordField
++            ref={field}
++            kind="current"
++            label={t('account.field.passwordAgain')}
++            value={password}
++            onChange={(text) => {
++              setPassword(text);
++              if (text) setProblem(null);
++            }}
++            problem={
++              problem
++                ? isWrong(problem.error)
++                  ? t('account.field.passwordWrong')
++                  : problemText(t, problem.error)
++                : undefined
++            }
++            onSubmit={() => void show()}
++          />
++          {email ? (
++            <Button
++              label={t('account.login.forgot')}
++              icon="sign-mail"
++              kind="quiet"
++              busy={busy === 'letter'}
++              onPress={() => void forgot(email)}
++              testID="pairing-forgot"
++            />
++          ) : null}
++        </Together>
+       </Card>
+-      {email ? (
+-        <Button
+-          label={t('account.login.forgot')}
+-          icon="sign-mail"
+-          kind="quiet"
+-          busy={busy === 'letter'}
+-          onPress={() => void forgot(email)}
+-          testID="pairing-forgot"
+-        />
+-      ) : null}
+     </Leaf>
+   );
+ }
+diff --git a/apps/mobile/src/ui/index.ts b/apps/mobile/src/ui/index.ts
+index 2fc9af9fc7db605b1e7d8f2f43f35a0b7809d9c9..d65e492b6c9fe9b59938129346fcee9bca1728a1 100644
+--- a/apps/mobile/src/ui/index.ts
++++ b/apps/mobile/src/ui/index.ts
+@@ -89,6 +89,7 @@ export { Plate, Shelf } from './surfaces/Shelf.tsx';
+ export { SoftEdges, useEdges } from './surfaces/SoftEdges.tsx';
+ export { Swiper } from './surfaces/Swiper.tsx';
+ export { Tag } from './surfaces/Tag.tsx';
++export { Together } from './surfaces/Together.tsx';
+ export { Trouble } from './surfaces/Trouble.tsx';
+ export { useGuide } from './surfaces/use-guide.ts';
+ export { both, useSamePlace } from './surfaces/use-same-place.ts';
+diff --git a/packages/core/src/rules/encounters.ts b/packages/core/src/rules/encounters.ts
+index f4b96773f7421150bd9ff9737cc44cc3d559f90e..cf0f5e22959a2b3b0ef47ab97cfb1c7397e1e6af 100644
+--- a/packages/core/src/rules/encounters.ts
++++ b/packages/core/src/rules/encounters.ts
+@@ -11,9 +11,10 @@ import { fail, need } from '../errors.ts';
+ import type { ElementId, MoodId, Ring, SpeciesId, StageId } from '../ids.ts';
+ import { ELEMENTS, MOODS, WALK_MODES } from '../ids.ts';
+ import { gradeOf } from '../ribbon.ts';
+-import { isFree, MAX_SLOTS, spawnWindow, wildAt, windowEnd, windowStart } from '../spawn.ts';
++import { hash32 } from '../rng.ts';
++import { isFree, spawnWindow, wildAt, windowEnd, windowStart } from '../spawn.ts';
+ import type { Encounter, EncounterPhase, SizeClass, SpawnKind } from '../state.ts';
+-import { MINUTE } from '../time.ts';
++import { dayKey, MINUTE } from '../time.ts';
+ import { metEnoughAtHome, needOuting, ringOf, SOFA, share } from './guards.ts';
+ import { putBack } from './trails.ts';
+ 
+@@ -23,7 +24,14 @@ const GRACE = 2 * MINUTE;
+ /** Used spawns are remembered longer than anybody can meet them. */
+ const MEMORY = 5 * MINUTE;
+ /** The numbers of those who wait on the map lie far above all that are counted. */
+-const WILD_NUMBERS = 1e10;
++const WILD_NUMBERS = 1e15;
++/**
++ * Phone and server find the same number, whatever each of them has counted meanwhile. It becomes the name of a friend and
++ * stays as long as this one does, so nobody may read from it in which half hour and in which cell of the map a child was:
++ * it says nothing without the seed of that day, which is deleted. With 51 bits no two friends get the same one.
++ */
++const wildNumber = (seed: number, slot: number, window: number): number =>
++  WILD_NUMBERS + hash32(seed, 'name', slot, window) * 2 ** 19 + (hash32(seed, 'more', slot, window) >>> 13);
+ 
+ /** What the player remembers of somebody who was met on the map, so that nobody is met twice. */
+ const claimOf = ({ slot, window }: { slot: number; window: number }): [key: string, until: number] => [
+@@ -63,7 +71,8 @@ function meetWild(g: Engine, from: Extract<CommandOf<'purify.start'>['from'], {
+   need(spawn, 'notFound', 'Nobody is here');
+   g.s.claims[claim] = until;
+   const { speciesId, prismatic, size } = spawn;
+-  const number = WILD_NUMBERS + window * MAX_SLOTS + slot;
++  const seed = g.s.seeds[dayKey({ now: windowStart(window), tz: g.ctx.tz })]!;
++  const number = wildNumber(seed, slot, window);
+   return { number, speciesId, prismatic, size, ring, kind: 'wild', mistShare: 1, free: false };
+ }
+ 
 diff --git a/packages/core/test/old-times.test.ts b/packages/core/test/old-times.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..38c4fde4ba43b0f3de5ff0c2aaf03e0e6019f39e
+index 0000000000000000000000000000000000000000..9c104360f500ea0fc3d3ce8e41504e3f254a3950
 --- /dev/null
 +++ b/packages/core/test/old-times.test.ts
-@@ -0,0 +1,265 @@
+@@ -0,0 +1,318 @@
 +/** After three months a saved game says on which day something was, and not at what hour a child was playing. */
 +import { describe, expect, it } from 'vitest';
 +import type { PlayerState } from '../src/index.ts';
-+import { BALANCE, DAY, dayKey, execute, HOUR, isWaiting, MINUTE, Rng, withoutOldTimes } from '../src/index.ts';
++import {
++  BALANCE,
++  DAY,
++  dayKey,
++  execute,
++  HOUR,
++  isWaiting,
++  MINUTE,
++  Rng,
++  spawnWindow,
++  wildAt,
++  withoutOldTimes,
++} from '../src/index.ts';
 +import { Play, WEDNESDAY } from './support/play.ts';
 +import { later, likelyCommand } from './support/random-play.ts';
 +import { toy } from './support/toy-content.ts';
@@ -24,7 +467,7 @@ index 0000000000000000000000000000000000000000..38c4fde4ba43b0f3de5ff0c2aaf03e0e
 +const visitor = (bornAt: number) => ({
 +  id: 'p1',
 +  speciesId: 'comet',
-+  kind: 'gift' as const,
++  kind: 'trail' as const,
 +  ring: 0 as const,
 +  prismatic: false,
 +  size: 'normal' as const,
@@ -270,5 +713,46 @@ index 0000000000000000000000000000000000000000..38c4fde4ba43b0f3de5ff0c2aaf03e0e
 +    const { state } = p;
 +    expect(withoutOldTimes(state, { now: p.now + 2 * HOUR, tz: p.tz })).toBe(state);
 +    expect(dayKey(p)).toBe(state.day.dayKey);
++  });
++});
++
++describe('the name of a friend from the map', () => {
++  const window = spawnWindow(WEDNESDAY);
++  /** The numbers in the names of those who wait in the first cells of the map in this half hour. */
++  const numbers = (seed: number, half = window, most = 60): number[] => {
++    const p = new Play({ guest: false, now: half * 30 * MINUTE });
++    p.run({ type: 'sys.seeds', seeds: { '2026-10-13': seed, '2026-10-14': seed, '2026-10-15': seed } });
++    p.outside();
++    const lived = Array.from({ length: 400 }, (_, slot) => slot).filter((x) => wildAt(toy, p.state, 0, x, half, 0));
++    return lived.slice(0, most).map((slot) => {
++      const from = { kind: 'wild', slot, window: half, ring: 0 } as const;
++      const result = execute(p.state, { type: 'purify.start', from, mode: 'steps' }, p.ctx);
++      if (!result.ok) throw new Error(result.message);
++      return Number.parseInt(result.state.encounter!.id.slice(1), 36);
++    });
++  };
++
++  it('is the same on the phone and on the server, and belongs to nobody else', () => {
++    const phone = numbers(7);
++    expect(phone).toHaveLength(60);
++    expect(numbers(7)).toEqual(phone);
++    const all = [...phone, ...numbers(7, window + 1), ...numbers(8)];
++    expect(new Set(all).size).toBe(all.length);
++    for (const n of all) {
++      expect(n).toBeGreaterThanOrEqual(1e15);
++      // with a letter in front: anything longer would not be known again when it comes back from its trail
++      expect(n.toString(36)).toHaveLength(10);
++    }
++  });
++
++  it('does not tell in which half hour or in which cell of the map that was', () => {
++    // neighbours are no neighbours: the number goes up as often as down
++    const cells = numbers(7);
++    const up = cells.filter((n, i) => n > cells[i - 1]!).length;
++    expect(Math.abs(up - 30)).toBeLessThan(12);
++    // and the same place at the same hour has any number at all, depending on the seed of the day
++    const days = Array.from({ length: 200 }, (_, seed) => (numbers(seed, window, 1)[0]! - 1e15) / 2 ** 51);
++    for (const share of [0.25, 0.5, 0.75])
++      expect(Math.abs(days.filter((x) => x < share).length / 200 - share), `${share}`).toBeLessThan(0.12);
 +  });
 +});

@@ -29,6 +29,8 @@ export const bag = {
   /** Why it stays in the bag for now. */
   why: {
     walk: 'First we go for a walk. Then it can help.',
+    /** Things for a rainy day. */
+    home: 'First we wake the lantern. We can stay at home.',
     full: 'Your lantern is full to the brim. Keep it for later.',
     gate: 'There is no gate to open right now. Keep it for another day.',
     visitors: 'Somebody is waiting for you already. Say hello first.',

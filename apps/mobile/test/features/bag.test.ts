@@ -122,7 +122,7 @@ describe('what a thing can do now', () => {
       return next.do === 'wait' ? next.why : next.do;
     };
     expect(why(friends, 'wind-chime')).toBe('walk');
-    expect(why(friends, 'cloud-ride')).toBe('walk');
+    expect(why(friends, 'cloud-ride')).toBe('home');
     expect(why(friends, 'firefly-jar')).toBe('use');
     expect(why(states[4]![1], 'firefly-jar')).toBe('full');
     expect(why(sunset(walking), 'wind-chime')).toBe('sleepy');
@@ -142,6 +142,18 @@ describe('what a thing can do now', () => {
     state = must({ ...state, light: { ...state.light, current: 0 } }, { type: 'item.use', item: 'firefly-jar' });
     expect(why(state, 'firefly-jar')).toBe('today');
     expect(why({ ...state, bag: {} }, 'sun-bottle')).toBe('gone');
+  });
+
+  it('sends nobody outside for a thing from the pocket for rainy days: families even pay for one of them', () => {
+    const rainy = content.items.filter(({ kind }) => POCKET_OF[kind] === 'rainy');
+    expect(rainy.length).toBeGreaterThan(1);
+    for (const [name, state] of states)
+      for (const { id } of rainy) expect(step(state, id), `${name}: ${id}`).not.toEqual({ do: 'wait', why: 'walk' });
+    // and it is true: the lantern is awake, nobody has taken a step, and somebody can be greeted
+    const home = must(outside(friends), { type: 'item.use', item: 'cloud-ride' });
+    const { id, speciesId } = home.personal.at(-1)!;
+    const met = must(home, { type: 'purify.start', from: { kind: 'personal', id }, mode: 'steps' });
+    expect(met.encounter).toMatchObject({ speciesId });
   });
 
   it('sends nobody else while four are waiting at the door', () => {

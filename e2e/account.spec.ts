@@ -481,10 +481,12 @@ test('whoever has forgotten the password still deletes a child: a letter, a new 
   await write(game, 'account-password', 'one of the old ones');
   await touch(game, 'account-delete-now');
   await isSeen(game, 'That is not the password of this account.');
+  await expect(at(game, 'account-forgot')).toBeInViewport({ ratio: 1 });
   await game.picture('forgotten-refused', { also: ['small', 'tablet'] });
 
   // a phone opens its keyboard there. The way to a new password stays in sight, and so does the reason to take it
   await game.page.setViewportSize(SIZES.small);
+  await game.settled();
   await game.do((g, points) => g.keyboard(points), KEYBOARD);
   await expect.poll(() => edges(at(game, 'account-delete-now'))).toMatchObject({ within: true });
   const [field, reason, another] = await Promise.all(
@@ -513,12 +515,11 @@ test('whoever has forgotten the password still deletes a child: a letter, a new 
   await touch(game, 'account-forgot');
   await answer(game, true);
   await isSeen(game, 'The postman is asleep.');
-  await expect(at(game, 'account-forgot')).toBeInViewport({ ratio: 1 });
-  await game.picture('forgotten-offline', { also: ['small'] });
+  await game.picture('forgotten-offline', { also: ['small'], languages: ['en'] });
+  await answer(game, true);
   await game.do((g) => g.offline(false));
 
   await write(game, 'account-password', 'another old one');
-  await expect(game.text('The postman is asleep.')).toBeHidden();
   await askForLetter(game);
   await expect(at(game, 'account-password')).toHaveValue('');
   await game.picture('forgotten-sent', { also: ['small', 'tablet'], languages: ['en'] });
@@ -620,8 +621,8 @@ test('whoever has left the page meanwhile is only led to the login, and letters 
   await touch(game, 'account-delete');
   await touch(game, 'account-forgot');
   await answer(game, true);
-  await isSeen(game, /40.min/);
-  await game.picture('forgotten-enough', { also: ['small'] });
+  await isSeen(game, /^Eso fue mucho a la vez\. Espera 40.min/);
+  await game.picture('forgotten-enough', { also: ['small'], languages: ['es'] });
 });
 
 /** What the legal text calls the buttons on the way out: **Family**, **Account → Delete**, **Keep my account**. */
