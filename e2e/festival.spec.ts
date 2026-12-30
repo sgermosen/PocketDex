@@ -227,6 +227,59 @@ test('the last present opens the gate', async ({ game }) => {
   await game.at('globe');
 });
 
+test('the last midnight passes while the poster is open, and nothing that was earned is lost', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await game.do((g) => g.setTime('2027-01-07T20:00'));
+  await game.do((g) => g.run({ type: 'flag', key: 'seen:festival:home-lights', value: 2026 }));
+  await walked(game, ['full', 1]);
+  await open(game);
+  const { buttons } = (await player(game)).wallet;
+  // it passes under the finger, and up to half a minute goes by until the game looks at the clock by itself
+  await game.do((g) => {
+    const clock = g.services.clock as { now: () => number };
+    const before = clock.now.bind(clock);
+    const later = () => {
+      clock.now = () => before() + 5 * 3_600_000;
+    };
+    addEventListener('pointerdown', later, { capture: true, once: true });
+  });
+  await game.control(COLLECT).click();
+  expect((await player(game)).wallet.buttons, 'at once').toBe(buttons + 60);
+  await expect(game.page.getByRole('heading', { name: 'Lantern Friends' })).toBeVisible();
+  await expect(game.page.getByLabel('Begins on February 1')).toBeVisible();
+  await game.control(GO).click();
+  await game.at('globe');
+});
+
+test('when the operators take down every festival, nobody stands in front of an empty wall', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await game.do((g) => g.festival('home-lights'));
+  await seenBefore(game, 'home-lights');
+  await open(game);
+  await game.do((g) => {
+    g.stores.game.setState(({ content }) => ({ content: { ...content, events: [] } }));
+  });
+  await game.at('globe');
+  await expect(game.page.getByTestId('festival')).toHaveCount(0);
+  // an old note on the phone may still lead there
+  await game.do((g) => g.nav.push('festival'));
+  await game.at('globe');
+});
+
+test('for the left hand the thread that arrives lies beside the way back, and not on it', async ({ game }) => {
+  await game.open({ age: 'kid', size: 'small' });
+  await game.do((g) => g.festival('home-lights'));
+  await game.do((g) => g.stores.device.getState().change({ leftHanded: true }));
+  await seenBefore(game, 'home-lights');
+  await walked(game, ['collected', 'collected', 'full']);
+  await open(game);
+  await game.control(COLLECT).click();
+  const thread = game.page.getByTestId('hud-thread');
+  await expect(thread).toBeVisible();
+  const [pill, back] = await Promise.all([thread.boundingBox(), game.page.getByTestId('back').last().boundingBox()]);
+  expect(pill!.x).toBeGreaterThanOrEqual(back!.x + back!.width);
+});
+
 test('a note on the walk leads to the poster', async ({ game }) => {
   await game.open({ age: 'kid' });
   await game.do(async (g) => {
@@ -296,6 +349,7 @@ test('two festivals at once: the present comes first, and a touch turns to the o
   await expect(game.page.getByRole('heading', { name: 'Street Fair' })).toBeVisible();
   await expect(game.page.getByLabel('Comes back every year'), 'this one comes once').toHaveCount(0);
   await expect(game.control(GO)).toBeVisible();
+  await expect(game.control('Long Light, 1'), 'the present on the other poster is not forgotten').toBeVisible();
   await game.settled();
   expect(await mute(game)).toEqual([]);
   await game.picture('made-up', { languages: ['en'], also: ['small', 'tablet'] });

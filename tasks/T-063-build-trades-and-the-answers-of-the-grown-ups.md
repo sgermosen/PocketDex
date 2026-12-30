@@ -83,7 +83,7 @@ sees who asks for what and with whom, and says yes or no. Both are the two sides
 
 **Found by `everybody` (T-104, 30 December):** `approvals`: the arrow and the face beside each friend of a trade are pictures without a name (en, es, two of each): `aria-hidden`, the words *Moves to ...* say it already. `trades` is fine. **Repaired** 06:28, `Moves.tsx`.
 
-2026-12-30, 10:45 UTC (page 2026-12-29-a, lane "friends", after T-062). Both screens are complete.
+2026-12-30, 12:10 UTC (page 2026-12-29-a, lane "friends", after T-062). Both screens are complete, and every remark from outside is repaired.
 
 **Works:** `trades.ts` and `questions.ts` hold what can be right or wrong, without React, and are tested (28 tests). `use-trades.ts` loads the list, looks every five seconds while a table is open, and makes the four calls.
 `TradesScreen` chooses between the list, a new table (`BeginTrade`), one table (`TradeTable`) and the own friends (`ChooseFriend`). `TwoHands`, `hand-art.ts` and `table.ts` draw the felt with both hands. `ApprovalsScreen` shows one `Question` after the other. In
@@ -132,3 +132,5 @@ begun and the grown-up of a child say no; two questions at once, one yes and one
 - One more line for a friendship, not for a trade, en: *Then both families can also cheer together, live.* es: *Después las dos familias también pueden animar juntas, en vivo.* (T-052 made a yes for one child a yes for the table of both families, on purpose.)
 
 The letter (`apps/server/src/services/approval-texts.ts`) and rule 2 of the community rules get the same words from us.
+**Repaired** 11:29 (`knowFirst` and `cheer` in `approvals.ts`). First what the yes opens, then the condition: the last sentence before *Yes* and *No* is the one to act on, as in the letter. A trade keeps the short sentence, because that friend was answered for before.
+On 320 x 568 with letters of 1.3 and more a grown-up scrolls to the answers and has read everything on the way.

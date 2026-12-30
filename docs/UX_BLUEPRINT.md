@@ -127,7 +127,7 @@ and half a ribbon are still there.
   the own bag. One parcel a day for each person, and that is said before anything is packed.
 - `trades`: one table on two phones, two hands with a creature each, the own one below, both creatures equally large. Steps as four lights: show, answer, both nod, grown-up nods. No value, no "good deal" sign. A level that the new keeper cannot lead is shown as it arrives (*Level 7 with you*), and said again before the nod. A grown-up who trades with a child of the own family finds the question right there.
   One big step, and beside it *Not this time*: as large, always there, without a reason. A nod asks once more and tells the whole truth: the name stays behind, and the page in the album stays here.
-- `friends`: the own card with a code of eight characters that another phone can look at, picture of who asks, waiting for the grown-ups (a small teacup at the face). No search, no list of strangers. A grown-up sees the
+- `friends`: the own card with a code of eight characters that another phone can look at, picture of who asks, waiting for the grown-ups (a small teacup at the face). No search, no list of strangers. On the phone of a grown-up a yes first asks for the grown-up. A grown-up sees the
   friends of every child here and can end each of them.
 - `festival`: a poster on the wall, printed for exactly this festival, with its little story, the dates and a large stamp *"Comes back every year"*. Below a path of five tasks, all of them open from the first day, one card for the one
   that was touched, and a gate in which somebody waits as a shadow. It opens after the last present. Then its other creatures. It unrolls once in every year. Between two festivals the poster of the next one hangs there, and nothing is asked.

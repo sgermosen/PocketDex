@@ -34,9 +34,7 @@ export function Ticket({ icon, text, width, inks }: TicketProps) {
   const ink = { borderColor: inks.key };
   const notch = [styles.notch, above && styles.atTear, ink];
   return (
-    <View
-      style={[styles.ticket, { gap, backgroundColor: mix(inks.second, PAPER, 0.62) }, above && styles.above, ink]}
-    >
+    <View style={[styles.ticket, { gap, backgroundColor: mix(inks.second, PAPER, 0.62) }, above && styles.above, ink]}>
       <Icon name={icon} size={PICTURE} />
       <View style={[styles.tear, above ? styles.across : styles.down, ink]} />
       <Printed kind="strong" align={above ? 'center' : 'left'} color={inks.key} style={styles.words}>

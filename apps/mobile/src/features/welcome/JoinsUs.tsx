@@ -7,7 +7,6 @@ import type { StageCue } from '../../contracts/stage.ts';
 import { COLOURS, pauseFor } from '../../meet/index.ts';
 import { services } from '../../services/index.ts';
 import { RibbonTitle, SPACE, say, useText, useTheme } from '../../ui/index.ts';
-import { PACE } from './meeting.ts';
 
 export interface JoinsUsProps {
   species: Species;
@@ -48,11 +47,11 @@ export function JoinsUs({ species, creature, music, cue, onEnd }: JoinsUsProps) 
         haptics.play('success');
         if (now.readAloud) quiet = say({ text: now.joined, language: now.language });
       }),
-      at(COLOURS.name + PACE.seen, () => setOpen(true)),
       at(COLOURS.trick, () => {
         now.cue({ cue: 'trick', key: now.creature, trick: now.species.trick.id });
         audio.play('voice-happy');
       }),
+      at(COLOURS.touch, () => setOpen(true)),
       // a sentence that is read to somebody is never cut off
       at(Math.max(COLOURS.end, now.readAloud ? COLOURS.name + pauseFor(now.joined) : 0), () => latest.current.onEnd()),
     ];

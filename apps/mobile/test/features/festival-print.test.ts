@@ -141,7 +141,9 @@ describe('the prints', () => {
     for (const id of steaming) {
       const wisps = printOf(id)!.layers.filter(({ life }) => life === 'rise');
       for (let time = 0; time < 1; time += 1 / 480)
-        expect(Math.max(...wisps.map(({ after = 0 }) => stateOf('rise', time, after, 0).alpha)), id).toBeGreaterThan(0.9);
+        expect(Math.max(...wisps.map(({ after = 0 }) => stateOf('rise', time, after, 0).alpha)), id).toBeGreaterThan(
+          0.9,
+        );
     }
   });
 });
