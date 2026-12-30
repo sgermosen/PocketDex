@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 03:05
 by: 2026-12-30-a
 needs: [T-021, T-064]
-files: [apps/mobile/src/features/parents/index.ts (new), apps/mobile/src/features/parents/ParentsScreen.tsx (new), apps/mobile/src/features/parents/ReportScreen.tsx (new), apps/mobile/src/features/parents/Bars.tsx (new), apps/mobile/src/features/parents/report.ts (new), apps/mobile/src/features/parents/doors.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/nav/Screens.tsx, apps/mobile/src/nav/stack.ts, apps/mobile/test/ui/nav.test.ts, packages/i18n/src/format.ts, packages/i18n/test/translator.test.ts, packages/i18n/src/en/parents.ts, packages/i18n/src/es/parents.ts, apps/mobile/test/features/parents.test.ts (new), e2e/parents.spec.ts (new)]
+files: [apps/mobile/src/features/parents/index.ts (new), apps/mobile/src/features/parents/ParentsScreen.tsx (new), apps/mobile/src/features/parents/ReportScreen.tsx (new), apps/mobile/src/features/parents/Bars.tsx (new), apps/mobile/src/features/parents/report.ts (new), apps/mobile/src/features/parents/doors.ts (new), apps/mobile/src/features/parents/ChildCard.tsx (new), apps/mobile/src/features/parents/News.tsx (new), apps/mobile/src/features/parents/use-days.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/nav/Screens.tsx, apps/mobile/src/nav/stack.ts, apps/mobile/test/ui/nav.test.ts, packages/i18n/src/format.ts, packages/i18n/test/translator.test.ts, packages/i18n/src/en/parents.ts, packages/i18n/src/es/parents.ts, apps/mobile/test/features/parents.test.ts (new), e2e/parents.spec.ts (new)]
 verify: npx vitest run --project mobile features/parents ui/nav && npx vitest run --project i18n && npm run e2e -- parents
 parts: [screens/parents, screens/report, texts/parents]
 ---
@@ -71,4 +71,12 @@ and explain second. Nothing here praises, warns or compares. The task also close
 - [ ] `npm run check` is green.
 
 ## Where it stands
-Just started.
+**Works:** the door (`leftTheRoom` in `nav/stack.ts`, listened to in `useGrownUpDoor`), `t.weekday`, the room with news, cards, doors and *Done, give the phone back*, the report with 7 and 30 days, bars and one idea, all words in both
+languages. `docs/COMPLIANCE.md` G29, `docs/UX_BLUEPRINT.md` section 11 and point 3.1 of the release checklist (to be done by hand on a phone) say how it is now.
+
+**Where is what:** `use-days.ts` = whom the room shows and their days (one loaded list for both pages), `doors.ts` = doors and news without React, `report.ts` = numbers and their words, `News.tsx` = what waits for a grown-up and "no numbers".
+
+**Missing, and it comes by itself:** *Questions*, *Where the globe stands*, *Phones*, *Family store* and *Privacy* appear as soon as their screens exist (T-063, T-071, T-061, T-074, T-073). Until T-063 the note about a question can be read, but not
+touched.
+
+**Next:** the browser tests run on a machine of GitHub. Look at all pictures in `.shots/parents/`, then somebody else plays it.
