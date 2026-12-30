@@ -1,6 +1,6 @@
 import type { TradeInfo } from '@game/core';
 import { useMemo, useState } from 'react';
-import { nav } from '../../nav/index.ts';
+import { nav, useWayBack } from '../../nav/index.ts';
 import { useGame, useSession } from '../../state/index.ts';
 import type { Person } from '../../state/people.ts';
 import { peopleOf, useFriends } from '../../state/people.ts';
@@ -82,7 +82,9 @@ function Pages({ people, away, onBack, onBegun }: BeginTradeProps & { people: Pe
     setWho(playerId);
     setChoosing(false);
   };
-  useSaid(choosing && person ? null : t('trade.whom'));
+  const first = !(choosing && person);
+  useSaid(first ? t('trade.whom') : null);
+  useWayBack(first ? onBack : null);
 
   async function show(uid: string): Promise<string | null> {
     if (!person) return null;
@@ -126,7 +128,7 @@ function Pages({ people, away, onBack, onBegun }: BeginTradeProps & { people: Pe
           <EmptyTable other={person ?? null} />
         </Page>
       )}
-      <FirstMoments key={String(choosing && !!person)} />
+      <FirstMoments key={String(first)} />
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useWayBack } from '../../nav/index.ts';
 import { Button, feel, Page, TextField, useText } from '../../ui/index.ts';
 import { readCode } from './friends.ts';
 
@@ -15,6 +16,7 @@ export function TypeCode({ busy, note, letter, clear, onBack }: TypeCodeProps) {
   const t = useText();
   const [code, setCode] = useState('');
   const [short, setShort] = useState(false);
+  useWayBack(onBack);
   const send = (): void => {
     if (readCode(code)) return letter(code);
     feel.softNo();

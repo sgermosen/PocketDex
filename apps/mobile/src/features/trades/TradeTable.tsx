@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { NetError } from '../../contracts/services.ts';
 import { playFx } from '../../fx/index.ts';
-import { nav, useAwake } from '../../nav/index.ts';
+import { nav, useAwake, useWayBack } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useGame } from '../../state/index.ts';
 import {
@@ -63,6 +63,7 @@ export function TradeTable({ trade, me, kids, face, keeper, onChoose, onBack }: 
   const [note, setNote] = useNote(trade, me, turn);
   const [doing, setDoing] = useState<'nod' | 'leave' | null>(null);
   useAwake(turn === 'answer' || turn === 'nod' || turn === 'wait');
+  useWayBack(onBack);
 
   /** give and get = the two that are drawn in this moment. A newer answer may already know somebody whom nobody here has looked at. */
   async function nod(give: OfferedCreature, get: OfferedCreature): Promise<void> {

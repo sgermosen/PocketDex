@@ -22,6 +22,8 @@ export interface Navigator extends Nav {
   /** The way back of the phone. false = nothing to close, the phone may put the app away. */
   systemBack(): boolean;
   guard(key: number, guard: LeaveGuard): () => void;
+  /** This screen shows one of its inner pages now: the way back of the phone turns it back instead of closing everything. */
+  inside(key: number, back: () => void): () => void;
 }
 export interface NavDeps {
   table: () => ScreenTable;
@@ -42,6 +44,8 @@ export function createNav({ table, allow, missing }: NavDeps): {
 } {
   const store = createStore<NavState>(() => ({ stack: [], opaque: [], settled: null }));
   const guards = new Map<number, LeaveGuard>();
+  /** Screens that show a page behind their first one, and where the way back of the phone leads from there. */
+  const ways = new Map<number, () => void>();
   let nextKey = 1;
   let asking = false;
 
@@ -109,6 +113,11 @@ export function createNav({ table, allow, missing }: NavDeps): {
     systemBack() {
       const { stack } = store.getState();
       const top = pile.front(stack);
+      const inside = top && ways.get(top.key);
+      if (inside) {
+        inside();
+        return true;
+      }
       if (!top || (pile.alive(stack).length === 1 && ENDS.has(top.id) && !guards.has(top.key))) return false;
       nav.back();
       return true;
@@ -124,11 +133,18 @@ export function createNav({ table, allow, missing }: NavDeps): {
         if (guards.get(key) === guard) guards.delete(key);
       };
     },
+    inside(key, back) {
+      ways.set(key, back);
+      return () => {
+        if (ways.get(key) === back) ways.delete(key);
+      };
+    },
   } as Navigator;
 
   const moves: Moves = {
     gone: (key) => {
       guards.delete(key);
+      ways.delete(key);
       change((stack) => pile.gone(stack, key));
     },
     dropGrownUp: () => change(pile.dropGrownUp),

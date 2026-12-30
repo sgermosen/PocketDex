@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { create } from 'zustand';
 import { NetError } from '../../contracts/services.ts';
-import { nav } from '../../nav/index.ts';
+import { nav, useWayBack } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { sleep } from '../../services/shared/timing.ts';
 import { useGame, useSession } from '../../state/index.ts';
@@ -142,6 +142,7 @@ function Pages({
     if (onBack) onBack();
     else nav.back();
   };
+  useWayBack(sent ? null : back);
 
   async function send(): Promise<void> {
     if (!person || !emote || sending) return;
