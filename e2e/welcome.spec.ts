@@ -261,6 +261,9 @@ test('somebody who said another age goes back, and loses nothing', async ({ game
   await game.open({ as: 'new' });
   await wake(game);
   await part(game, 'age-little').click();
+  // whoever cannot read sees at once what can be changed
+  for (const tab of await game.page.getByTestId('look-picker').getByRole('tab').all())
+    await expect(tab).toBeInViewport({ ratio: 1 });
   await part(game, 'look-hair').click();
   await part(game, 'look-hair-puffs').click();
   await part(game, 'keeper-rename').click();
@@ -489,17 +492,14 @@ test('with big buttons, calm motion and the left hand, on the smallest phone', a
   await atHome(game);
 });
 
-/** In both languages. fine = smaller than a thumb, because six of them stand side by side on 320 points. */
-async function nothingIsLost(game: Game, where: string, fine = /^$/): Promise<void> {
+/** In both languages. */
+async function nothingIsLost(game: Game, where: string): Promise<void> {
   for (const locale of ['en', 'es'] as const) {
     await game.do((g, tongue) => g.stores.device.getState().change({ locale: tongue }), locale);
     await game.settled(300);
     const screen = part(game, 'screen-welcome');
     const lost = [...(await complaints(game.page, THUMB)), ...(await torn(screen)), ...(await unreachable(screen))];
-    expect(
-      lost.filter((what) => !fine.test(what)),
-      `${where}, ${locale}`,
-    ).toEqual([]);
+    expect(lost, `${where}, ${locale}`).toEqual([]);
   }
 }
 test('with letters a third larger the smallest phone still has room for the two texts of the grown-ups', async ({
@@ -519,7 +519,7 @@ test('with the largest letters on the smallest phone every answer can be reached
   await wake(game);
   await nothingIsLost(game, 'who plays');
   await part(game, 'age-kid').click();
-  await nothingIsLost(game, 'the keeper', /is only 44 x 56 points big$/);
+  await nothingIsLost(game, 'the keeper');
   await part(game, 'keeper-done').click();
   await listen(game);
   await part(game, 'friend-snoozle').click();

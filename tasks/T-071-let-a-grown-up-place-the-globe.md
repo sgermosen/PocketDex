@@ -120,6 +120,8 @@ What was decided, and why:
 - **The number from 0 to 63 is named as well.** `globe.place` sends `flavour`, and an account keeps it. *"What is sent?"* says so in one sentence, and the privacy notice behind it too: it said "we only know how big the globe is". One area shares its number with about
   300,000 others, so the title *"Never the place of your globe"* stays true.
 - **The question for a grown-up right before the globe is put down stays**, although the rooms of the grown-ups ask by themselves now as soon as their time is over: only the store decides whether they are open, and it throws when they are not.
+- **After every change of the page nothing can be touched for 0.4 seconds** (`FirstMoments` in `PlaceGlobeScreen.tsx`): on *Place it here* follows *To the globe*, and on *Here, where we are* follows *Look once*, at the same place. The second touch of a quick finger led to the globe before anybody
+  had read that it stands, and to the question of the phone before anybody had read why. The browser test touches these buttons twice.
 - **The page of the towns has the picture of the globe until towns appear, and its field corrects nothing**: a phone knows "book" better than "Nuuk".
 - **Behind *"It stays where it was"* the map shows already where that is**, and no wheel turns any more.
 - **`notFound` is final for this visit** (remark from outside, see above): the map says *"We have no map of this place yet"*, and so does the page when the globe stands there.

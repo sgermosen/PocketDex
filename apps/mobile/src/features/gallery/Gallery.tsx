@@ -14,6 +14,7 @@ import { Frame } from './pages/Frame.tsx';
 import { Games } from './pages/Games.tsx';
 import { Icons } from './pages/Icons.tsx';
 import { Pieces } from './pages/Pieces.tsx';
+import { Posters } from './pages/Posters.tsx';
 import { Room } from './pages/Room.tsx';
 import { Sheets } from './pages/Sheets.tsx';
 import { Shell } from './pages/Shell.tsx';
@@ -40,6 +41,7 @@ export const PAGES = {
   story: { title: 'Story', icon: 'story', component: Story, whole: true },
   effects: { title: 'Effects', icon: 'mist', component: Effects, whole: true },
   games: { title: 'Soothing games', icon: 'heart', component: Games, whole: true },
+  posters: { title: 'Festivals', icon: 'ribbon-star', component: Posters, whole: true },
   shell: { title: 'Shell', icon: 'tab-globe', component: Shell, whole: true },
   icons: { title: 'Icons', icon: 'spark', component: Icons },
   type: { title: 'Letters', icon: 'sign-text-size', component: Type },

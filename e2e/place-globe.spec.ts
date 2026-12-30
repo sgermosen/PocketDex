@@ -60,8 +60,16 @@ async function metresPerPoint(game: Game, radiusM: number): Promise<number> {
   const { width } = (await at(game, 'place-glass').boundingBox())!;
   return (2 * radiusM) / width;
 }
+/** A quick finger, or a hand that trembles. The second touch was meant for what was there before. */
+async function touchTwice(game: Game, id: string): Promise<void> {
+  const button = at(game, id);
+  const { x, y, width, height } = (await button.boundingBox())!;
+  await button.click();
+  await game.page.waitForTimeout(120);
+  await game.page.mouse.click(x + width / 2, y + height / 2);
+}
 async function place(game: Game): Promise<PlacedGlobe> {
-  await at(game, 'place-it').click();
+  await touchTwice(game, 'place-it');
   await expect(at(game, 'place-go')).toBeVisible();
   await expect(game.text('Your globe stands.')).toBeVisible();
   return (await globeOf(game))!;
@@ -158,7 +166,7 @@ test('the phone looks once where it is, and only the numbers of large squares le
       return watch(onFix);
     };
   });
-  await at(game, 'place-here').click();
+  await touchTwice(game, 'place-here');
   // first the reason, then the question of the phone
   await expect(game.text('This phone looks once where it is, and then not again.')).toBeVisible();
   await game.picture('here', { also: ['small', 'tablet'] });
@@ -491,7 +499,7 @@ test('after a move the other phones of the family are not forgotten, and nothing
   expect(await at(game, 'place-map').boundingBox()).toEqual(map);
 
   // back again: that is the same globe, and nothing has to be placed
-  await at(game, 'place-leave').click();
+  await touchTwice(game, 'place-leave');
   await expect(at(game, 'place-it')).toHaveCount(0);
   await at(game, 'place-east').click();
   await expect(at(game, 'place-it')).toBeVisible();
