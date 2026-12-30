@@ -12,6 +12,7 @@ import { navStore } from '../nav/nav.ts';
 import { grownUpGate } from '../services/grown-up/gate.ts';
 import type { GameControls } from './controls.ts';
 import { rooms } from './parade-rooms.ts';
+import { taken } from './taken.ts';
 
 type Step = (g: GameControls) => unknown;
 
@@ -54,6 +55,14 @@ const screen =
     await nobodyLeaves();
     (nav.push as (screen: ScreenId, params?: unknown) => void)(id, params);
     await pause(4_000);
+  };
+
+/** Its words are longer, and an accent on a capital letter stands above the line. */
+const inSpanish =
+  (step: Step): Step =>
+  (g) => {
+    g.stores.device.getState().change({ locale: 'es' });
+    return step(g);
   };
 
 function welcome({ nav }: GameControls): void {
@@ -192,6 +201,13 @@ export const PARADE: Record<string, Step> = {
   },
   'screen-globe': (g) => g.nav.reset('globe'),
   'screen-album': screen('album'),
+  'spanish-album': inSpanish(screen('album')),
+  'spanish-parents': inSpanish((g) => {
+    g.parent(true);
+    return screen('parents')(g);
+  }),
+  'spanish-quests': inSpanish(screen('quests')),
+  'spanish-settings': inSpanish(screen('settings')),
   'screen-species': screen('species', { id: 'snoozle' }),
   'screen-shop': screen('shop'),
   'screen-saga': screen('saga'),
@@ -227,12 +243,15 @@ export const PARADE: Record<string, Step> = {
     if (g.stores.device.getState().globe) await g.stores.device.getState().removeGlobe();
     g.parent(false);
   },
-  /** The product of two numbers, as a phone without a lock asks for it. Everywhere else the parade answers at once. */
+  /**
+   * The product of two numbers, as a phone without a lock asks for it. Everywhere else the parade answers at once. An iPhone would ask for its own code
+   * here, in a window that lies over every scene after it.
+   */
   'question-grown-up': async (g) => {
     g.nav.reset('globe');
     await nobodyLeaves();
     asksForReal = true;
-    void g.ask('Open the door');
+    void g.services.device.confirmGrownUp('Open the door', { question: true });
     await pause(4_000);
   },
   // the first five minutes, as far as they can be reached without a finger
@@ -309,9 +328,6 @@ async function cameraIn(g: GameControls): Promise<string | null> {
 
 const say = (words: string): void => console.log(`PARADE ${words}`);
 
-/** As long as somebody outside needs to take a picture. */
-const STILL = 7_000;
-
 export async function parade(g: GameControls, wanted: string): Promise<void> {
   // the rest of it is for nav/Backdrop.tsx
   const flat = wanted.startsWith('without 3D: ');
@@ -343,6 +359,7 @@ export async function parade(g: GameControls, wanted: string): Promise<void> {
       g.scene(null);
       g.quality('high');
       g.weather(null);
+      if (g.stores.device.getState().locale !== 'en') g.stores.device.getState().change({ locale: 'en' });
       await step(g);
       await nobodyLeaves();
       const ready = await g.stage(PATIENCE, 1);
@@ -364,7 +381,7 @@ export async function parade(g: GameControls, wanted: string): Promise<void> {
     const ground = stageRests && screen !== 'festival' ? ', on paper' : '';
     say(`photo ${name} ${Math.round((Date.now() - start) / 1000)} s${ground}`);
     await back;
-    await pause(STILL);
+    await taken(name);
   }
   say('ends');
 }

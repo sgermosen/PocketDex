@@ -64,6 +64,8 @@ export async function befriend(world: World, a: Phone, b: Phone): Promise<void> 
 export async function confirmAddress(world: World, parent: Phone): Promise<void> {
   await world.settled();
   await world.phone().ok('POST /v1/auth/verify-email', { body: { token: world.token('verify', parent.email) } });
+  // whoever came in with an invitation gets one more letter now
+  await world.settled();
 }
 
 /** A grown-up with one child, each on an own phone. */
