@@ -51,6 +51,8 @@ export function Miniature({ realm, friend, dark, held, glass }: MiniatureProps) 
   const [node, stands] = useRising('little');
   const { level } = useQuality();
   const plan = useMemo(() => miniatureOf(realm), [realm]);
+  // a new phone still waits for the files of a later globe. The egg that stands for a friend elsewhere is a flat white spot in here, so it sleeps in the house
+  const atTheDoor = useModel(friend?.speciesId ?? '') ? friend : null;
   const { theme } = realm;
   const { home } = plan;
   // the files on the phone are named after everything that they are made from
@@ -76,8 +78,8 @@ export function Miniature({ realm, friend, dark, held, glass }: MiniatureProps) 
           <Standing key={i} piece={piece} realm={realm} />
         ),
       )}
-      {friend ? (
-        <AtHome key={friend.key} friend={friend} place={plan.friend} asleep={dark} held={held} glass={glass} />
+      {atTheDoor ? (
+        <AtHome key={atTheDoor.key} friend={atTheDoor} place={plan.friend} asleep={dark} held={held} glass={glass} />
       ) : null}
       <ViroNode position={home.at} rotation={[0, home.turn, 0]} scale={[home.height, home.height, home.height]}>
         <Made name={`little-house-${paint}`} build={() => writeGlb(littleHouse(theme).document('house', SOLID))} />
@@ -91,7 +93,7 @@ export function Miniature({ realm, friend, dark, held, glass }: MiniatureProps) 
           />
         </ViroNode>
         <Smoke slow={dark} inward={Math.sign(home.turn)} />
-        {dark && !friend ? <Asleep at={ROOF_RIDGE} /> : null}
+        {dark && !atTheDoor ? <Asleep at={ROOF_RIDGE} /> : null}
       </ViroNode>
       {dark ? (
         <>

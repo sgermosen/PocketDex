@@ -127,12 +127,12 @@ export function next(scene: Scene, step: Step): Scene {
   }
 }
 
-/** The most that a running game takes away for the eye, before the rules have answered. */
-const PLAYED = 0.08;
-/** Nobody can tell the feeling of a grey cloud: the Mist parts so far that there is a face in it. */
-export const FACE_MIST = 0.62;
+/** Nobody can tell the feeling of a grey cloud: the Mist parts so far that there is a face in it. As much as in the first meeting of the welcome. */
+export const FACE_MIST = 0.5;
 /** So much stays until the ribbon is tied, otherwise there is nothing left for the big moment. */
 export const LAST_MIST = 0.35;
+/** The most that a running game takes away for the eye, before the rules have answered. */
+const PLAYED = 0.3 * (FACE_MIST - LAST_MIST);
 
 const leftOf = ({ mist, mistMax }: Encounter): number =>
   LAST_MIST + (FACE_MIST - LAST_MIST) * Math.min(1, Math.max(0, mist / mistMax));
