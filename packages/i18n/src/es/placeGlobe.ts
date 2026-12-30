@@ -14,7 +14,7 @@ export const placeGlobe = {
     copy: 'Copiar de otro teléfono',
   },
   leaves: {
-    open: '¿Qué sale de este teléfono?',
+    open: '¿Qué se envía?',
     title: 'Nunca el lugar de tu globo',
     text: 'Para dibujar las calles, este teléfono pide a nuestro servidor cuadrados grandes del mapa, de unos 5 a 10 kilómetros de lado. Eso dice qué ciudad es, no qué calle. La petición no lleva nombre ni cuenta.',
     more: 'Leer todo',

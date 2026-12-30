@@ -21,7 +21,7 @@ For a session that can start many agents at once (in Claude Code: the tool *Work
 
 ```js
 Workflow({
-  name: 'lanes',
+  scriptPath: '/path/to/this/repository/.claude/workflows/lanes.js',
   args: {
     by: '2026-12-31-a',
     lanes: [
@@ -34,6 +34,7 @@ Workflow({
 
 | Field | What it says |
 |---|---|
+| `scriptPath` | the whole path. A session that began before the file was there does not know it by its name |
 | `by` | your page in the journal |
 | `port` | the browser tests of this lane use it, so every lane needs its own |
 | `more` | only what stands neither in the task nor in the code: what has just changed, who works next door |

@@ -1,7 +1,7 @@
 /** On a real phone there are often several fingers on the glass, and only one of them plays. */
 import { describe, expect, it } from 'vitest';
 import type { Finger } from '../../src/games/fingers.ts';
-import { goesOn, takesOver } from '../../src/games/fingers.ts';
+import { goesOn, takesOver, under } from '../../src/games/fingers.ts';
 
 const pad = { at: { x: 195, y: 700 }, size: 120 };
 /** Holds the phone at its left edge. */
@@ -17,6 +17,18 @@ describe('where things are touched', () => {
   });
   it('no finger goes on by itself, so nothing is touched when one is lifted', () => {
     expect(goesOn([pointing, middle], null)).toBe(null);
+  });
+});
+
+describe('several things side by side', () => {
+  const things = [
+    { x: 100, y: 100 },
+    { x: 170, y: 100 },
+  ];
+  it('the nearest one is meant, and nothing when none is near', () => {
+    expect(under({ x: 128, y: 110 }, things, 40)).toBe(0);
+    expect(under({ x: 141, y: 110 }, things, 40)).toBe(1);
+    expect(under({ x: 135, y: 160 }, things, 40)).toBe(-1);
   });
 });
 

@@ -53,4 +53,6 @@ Decided: a look of its own instead of a step in `native.yml`, because then it ca
 - The camera of three scenes was still on its way after four minutes of the clock (`still waits for the camera`), so the look says red. The pictures are right all the same
 - 85 × `Unable to generate missing tangents for this model` in the log: the engine wants them for bumps, our models have none. Harmless
 
-**Second look** since 05:00 UTC: `globe-asleep encounter-mist encounter-clear match`. **Then:** `title-dark title-late photo showcase-creature`, then `glowup-glow glowup-after`. Differences become tasks, then `done`.
+**Second look, 05:27 UTC** (`globe-asleep encounter-mist encounter-clear match`): the creature in the Mist, the clear one and the four on their cushions are the same pictures as in the browser, with soft Mist, wool, brass and flags. `globe-asleep` was not finished after four minutes: sky, moonlight and the lamp are there, the globe itself is not yet
+(it came first and also waited for the start of the engine). It gets a second chance as the last one of a look, when the engine is warm.
+**Third look** since 05:28 UTC: `title-dark title-late photo showcase-creature`. **Then:** `glowup-glow glowup-after globe-asleep`. Differences become tasks, then `done`.

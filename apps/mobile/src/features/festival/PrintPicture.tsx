@@ -112,7 +112,7 @@ function Living({ layer, later, time, joy, width, height }: SheetProps & { later
   });
   const [x, y] = [(about[0] / SHEET.width) * 100, (about[1] / SHEET.height) * 100];
   return (
-    <Animated.View style={[styles.layer, { transformOrigin: `${x}% ${y}%` }, moves]}>
+    <Animated.View style={[styles.layer, { width, height, transformOrigin: `${x}% ${y}%` }, moves]}>
       <Marks layer={layer} width={width} />
     </Animated.View>
   );

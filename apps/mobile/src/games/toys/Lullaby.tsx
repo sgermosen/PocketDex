@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { FrameInfo } from 'react-native-reanimated';
 import Animated, { useAnimatedStyle, useFrameCallback, useSharedValue } from 'react-native-reanimated';
@@ -10,6 +10,7 @@ import { useStageApi } from '../../stage/index.ts';
 import { colours, Drawn, glide, Toy, useText, useTheme, vinyl } from '../../ui/index.ts';
 import { CRADLE, CUSHIONS, KEEL, TIPS } from '../drawings/cradle.ts';
 import { DARK_LANTERNS, LIT_LANTERNS } from '../drawings/lanterns.ts';
+import { under } from '../fingers.ts';
 import type { LullabyInput, Lullaby as State } from '../models/lullaby.ts';
 import { nursery, THICK, WIDEST } from '../nursery.ts';
 import type { ToysProps } from '../Play.tsx';
@@ -96,15 +97,23 @@ export function Lullaby({ round, room, creature }: ToysProps<State, LullabyInput
     round.touch({ cushion });
   };
 
-  const { pivot, cradle, cord } = place;
+  const { pivot, cradle, cord, cushion, cushions } = place;
   const arm = cord + cradle * 0.4;
   const middle: Spot = { x: pivot.x, y: pivot.y + arm };
   const told = useSharedValue(0);
+  /** The cushion under the finger. -1 = none, it holds the moon. */
+  const side = useSharedValue(-1);
+  const [pressed, setPressed] = useState(-1);
   const gesture = useFinger(
     room,
     {
-      down: () => {
+      down: (at) => {
         'worklet';
+        side.value = big ? under(at, cushions, cushion / 2 + THICK) : -1;
+        if (side.value >= 0) {
+          scheduleOnRN(setPressed, side.value);
+          return scheduleOnRN(push, side.value as 0 | 1);
+        }
         told.value = 0;
         manner.value = HELD;
         aim.value = angle.value;
@@ -112,6 +121,7 @@ export function Lullaby({ round, room, creature }: ToysProps<State, LullabyInput
       },
       move: (_, way) => {
         'worklet';
+        if (side.value >= 0) return;
         // to the right is a turn to the left when something hangs
         const to = aim.value - ((way.x / arm) * 180) / Math.PI;
         aim.value = Math.max(-WIDEST, Math.min(WIDEST, to));
@@ -122,12 +132,14 @@ export function Lullaby({ round, room, creature }: ToysProps<State, LullabyInput
       },
       up: () => {
         'worklet';
+        if (side.value >= 0) return scheduleOnRN(setPressed, -1);
         manner.value = calm ? CALM : FREE;
         aim.value = 0;
         scheduleOnRN(lift);
       },
     },
-    { at: middle, size: cradle },
+    // two thumbs can touch the cushions in turn
+    big ? null : { at: middle, size: cradle },
   );
 
   const rocks = useAnimatedStyle(() => ({
@@ -167,13 +179,14 @@ export function Lullaby({ round, room, creature }: ToysProps<State, LullabyInput
       />
       <Glass room={room} gesture={gesture} />
       {big
-        ? SIDES.map((side, i) => (
+        ? SIDES.map((name, i) => (
             <Cushion
-              key={side}
+              key={name}
               side={i as 0 | 1}
-              at={place.cushions[i]!}
-              size={place.cushion}
-              label={t(`games.lullaby.${side}`)}
+              at={cushions[i]!}
+              size={cushion}
+              label={t(`games.lullaby.${name}`)}
+              held={pressed === i}
               round={round}
               onPress={push}
             />
@@ -195,7 +208,7 @@ export function Lullaby({ round, room, creature }: ToysProps<State, LullabyInput
                 ms: 3600,
               }
         }
-        at={big ? place.cushions[0] : { x: middle.x - grip, y: middle.y - cradle * 0.1 }}
+        at={big ? cushions[0] : { x: middle.x - grip, y: middle.y - cradle * 0.1 }}
         small
         label={t('games.lullaby.cradle')}
       />
@@ -233,23 +246,29 @@ interface CushionProps {
   at: Spot;
   size: number;
   label: string;
+  /** A finger lies on it. */
+  held: boolean;
   round: ToysProps<State, LullabyInput>['round'];
   onPress(side: 0 | 1): void;
 }
-/** Two cushions, one after the other. The one that is next shines as soon as the cradle has arrived on the other side. */
-function Cushion({ side, at, size, label, round: { store }, onPress }: CushionProps) {
+/**
+ * Two cushions, one after the other. The one that is next shines as soon as the cradle has arrived on the other side. A finger goes
+ * through them to the glass, so `onPress` is only for screen readers and keys.
+ */
+function Cushion({ side, at, size, label, held, round: { store }, onPress }: CushionProps) {
   const next = useStore(store, ({ game }) => game.cushion === side && game.time - game.touched >= game.slow);
   const light = useShining(next ? 'calls' : 'off');
   return (
     <>
       <Shine at={at} size={size * 1.7} light={light} />
-      <View style={{ position: 'absolute', left: at.x - size / 2, top: at.y - size / 2 }}>
+      <View style={{ position: 'absolute', left: at.x - size / 2, top: at.y - size / 2 }} pointerEvents="none">
         <Toy
           label={label}
           onPress={() => onPress(side)}
           colour={PAPER}
           round={size / 2}
           thick={THICK}
+          held={held}
           feeling={null}
           style={{ width: size, height: size + THICK, minWidth: size }}
           testID={`game-${SIDES[side]}`}

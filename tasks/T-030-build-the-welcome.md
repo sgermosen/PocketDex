@@ -107,8 +107,8 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 Beat 1 `Lantern.tsx`, 2 `WhoPlays.tsx`, 3 `TheKeeper.tsx`, 4 `ShelfStory.tsx`, 5 `FriendsToChoose.tsx`, 6 `FirstMeeting.tsx`, 7 `Door.tsx`. What is decided without a picture has tests (`nav/first.ts`, `beats.ts`,
 `keeper.ts`, `meeting.ts`, `rehearsal.ts`, `ui/game/look.ts`).
 
-`e2e/welcome.spec.ts` (15 tests): a small child by day, a child in the evening, a grown-up in Spanish, closed in every beat, another age, every hand (rubbing, touching beside the lantern, a screen reader), big buttons with calm motion and the left hand on the smallest phone, the pictures of
-all beats without the 3D picture, and lantern, keeper, friend in the Mist and door with it. Every one of them has passed, the pictures were looked at in both languages and three sizes. The celebration and the page above it were looked at
+`e2e/welcome.spec.ts` (16 tests): a small child by day, a child in the evening, a grown-up in Spanish, closed in every beat, another age, every hand (rubbing, touching beside the lantern, a screen reader),
+a careful grown-up who reads the texts first and comes back to the same place, big buttons with calm motion and the left hand on the smallest phone, the pictures of all beats without the 3D picture, and lantern, keeper, friend in the Mist and door with it. Every one of them has passed, the pictures were looked at in both languages and three sizes. The celebration and the page above it were looked at
 in 3D with a scratch test: a whole meeting with the 3D picture takes three minutes on a computer without a graphics card, that is no test for every day.
 
 **Missing:** `npm run check` as a whole.
@@ -141,4 +141,6 @@ Decisions:
   where something stands. `CoachMark` got `below` for it.
 - **The keeper in 3D has the hair that was chosen** (`stage/keeper/hair.ts`, which nobody was working on): light strands were mixed with white, so black hair was grey; the ponytail hung behind the head, where nobody sees it who looks at
   their own face; the headscarf had the colour of the hair instead of the favourite colour. `test/stage/hair.test.ts` looks after it. It waves when the curtain opens and hops when it gets something new.
+- **The ways out of the welcome** (*What we remember*, *We already play*, *Before the first walk*) appeared by themselves when their screens were built, and lead back to the same place. *We already play* asks for a grown-up first, that is how T-061
+  has marked its screen. The door looks at the clock again whenever it is in front again: a long text can take until the evening.
 - Beat 7: the three pictures come before the question, also in the evening. The question waits until they were seen and the voice has finished, at most 9 seconds. Both answers are pictures of the same size (sofa, shoe), because a child decides here.

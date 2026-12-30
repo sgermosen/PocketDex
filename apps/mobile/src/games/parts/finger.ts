@@ -14,8 +14,8 @@ export interface Hand {
   down(at: Spot): void;
   /** `way` = since the last time. */
   move?(at: Spot, way: Spot): void;
-  /** It has gone, or another one plays now. */
-  up?(): void;
+  /** It has gone, or another one plays now. Not `lifted`: the phone took it away, because something else has come. */
+  up?(lifted: boolean): void;
 }
 
 /**
@@ -25,40 +25,27 @@ export interface Hand {
 export function useFinger({ top }: Room, { down, move, up }: Hand, aim: Aim | null = null): ManualGesture {
   const plays = useSharedValue<Finger | null>(null);
 
-  const letGo = (): void => {
+  const letGo = (lifted: boolean): void => {
     'worklet';
     if (!plays.value) return;
     plays.value = null;
-    up?.();
+    up?.(lifted);
   };
   // something lies over the game: whatever the finger below it does, it has let go
   const inFront = useInFront();
   const latest = useRef(letGo);
   latest.current = letGo;
   useEffect(() => {
-    if (!inFront) scheduleOnUI(latest.current);
+    if (!inFront) scheduleOnUI(latest.current, false);
   }, [inFront]);
 
-  const lifted = (gone: readonly Finger[], all: readonly Finger[]): void => {
-    'worklet';
-    const now = plays.value;
-    if (!now || !gone.some(({ id }) => id === now.id)) return;
-    const others = all.filter(({ id }) => !gone.some((one) => one.id === id));
-    const next = goesOn(
-      others.map(({ id, x, y }) => ({ id, x, y: y + top })),
-      aim,
-    );
-    if (!next) return letGo();
-    plays.value = next;
-    move?.({ x: next.x, y: next.y }, { x: 0, y: 0 });
-  };
   return useManualGesture({
     onTouchesDown: ({ changedTouches, allTouches }) => {
       'worklet';
       for (const { id, x, y } of changedTouches) {
         const finger = { id, x, y: y + top };
         if (!takesOver(plays.value, finger, allTouches, aim)) continue;
-        letGo();
+        letGo(true);
         plays.value = finger;
         down({ x: finger.x, y: finger.y });
       }
@@ -74,11 +61,18 @@ export function useFinger({ top }: Room, { down, move, up }: Hand, aim: Aim | nu
     },
     onTouchesUp: ({ changedTouches, allTouches }) => {
       'worklet';
-      lifted(changedTouches, allTouches);
+      const now = plays.value;
+      const isGone = (id: number): boolean => changedTouches.some((one) => one.id === id);
+      if (!now || !isGone(now.id)) return;
+      const others = allTouches.filter(({ id }) => !isGone(id)).map(({ id, x, y }) => ({ id, x, y: y + top }));
+      const next = goesOn(others, aim);
+      if (!next) return letGo(true);
+      plays.value = next;
+      move?.({ x: next.x, y: next.y }, { x: 0, y: 0 });
     },
-    onTouchesCancel: ({ changedTouches, allTouches }) => {
+    onTouchesCancel: () => {
       'worklet';
-      lifted(changedTouches, allTouches);
+      letGo(false);
     },
   });
 }

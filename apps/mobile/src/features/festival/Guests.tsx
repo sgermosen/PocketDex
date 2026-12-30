@@ -5,7 +5,7 @@ import Animated from 'react-native-reanimated';
 import { nav } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
 import type { Drawing } from '../../ui/icons/draw.ts';
-import { feel, SPACE, useText, Words } from '../../ui/index.ts';
+import { feel, inSentences, SPACE, useText, Words } from '../../ui/index.ts';
 import { Figure } from './Figure.tsx';
 import { Inked } from './Inked.tsx';
 import { medalOf } from './prints/medal.ts';
@@ -38,7 +38,7 @@ export function Guests({ ids, width, inks }: { ids: readonly SpeciesId[]; width:
             species={species}
             met={!!album[species.id]?.purified}
             size={size}
-            after={i / guests.length}
+            place={{ have: i + 1, need: guests.length }}
             medal={medal}
             ink={inks.key}
           />
@@ -52,18 +52,19 @@ interface GuestProps {
   species: Species;
   met: boolean;
   size: number;
-  after: number;
+  /** The second of three. */
+  place: { have: number; need: number };
   medal: Drawing;
   ink: string;
 }
-function Guest({ species, met, size, after, medal, ink }: GuestProps) {
+function Guest({ species, met, size, place, medal, ink }: GuestProps) {
   const t = useText();
-  const stands = useStanding({ glad: met, after });
+  const stands = useStanding({ glad: met, after: place.have / place.need });
   const { id, name } = species;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={met ? name : t('album.species.who')}
+      accessibilityLabel={met ? name : inSentences([t('album.species.who'), t('common.progress', place)])}
       onPress={() => {
         feel.open();
         nav.push('species', { id });

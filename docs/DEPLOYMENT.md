@@ -209,6 +209,9 @@ own computer. It holds no secret and needs none.
    ```
 
    It asks for a login? 6.2, step 2. No finished image yet? Then without the last line: `docker build -f infra/docker/server.Dockerfile -t mirabrilla-server .`
+
+   **A new connection has forgotten every line with `export`.** Before you go on after a break: `cd /srv/mirabrilla`, and type them again, this one and the one of step 2. In `tmux` (`apt install tmux`) the work
+   of a night goes on when your connection breaks.
 2. At [download.geofabrik.de](https://download.geofabrik.de) every country has an extract (`-latest.osm.pbf`) and its outline (`.poly`). **Look at the outline first**, on the small map of that page: is everybody
    inside? The Canary Islands, for example, are not a part of Spain there but an extract of their own, below Africa, and two million people live on them.
 
@@ -227,8 +230,16 @@ own computer. It holds no secret and needs none.
 
    - **It can be stopped at any time**, also by a connection that breaks. Start the same line again: what is there is kept. The country is finished when nothing "could not be made".
    - **`--edge` is only for an island**, or when the map service has read more than this outline, for example all of Europe. Otherwise leave it out: behind the border it knows nothing, and a family there would
-     get half a town. Without `--edge` that family has a meadow without streets, and the command says how many squares are missing.
+     get half a town. Without `--edge` it says how many squares are missing. Whoever lives in one of them has a meadow without streets, or only the streets of the squares beside it.
+     And when another country lies close behind the water, take an extract that has both. Otherwise its coast is empty in this folder, and in step 4 these empty squares go over the good ones of that country.
+   - **_"Is this the sea?"_ Open the three links that stand below it.** They lead to squares in which it has found nothing. Is there open sea in the middle? Then all is well. **Is it land?** Then the
+     extract is smaller than the outline, and a part of the country would have no streets, without any error. Get the right extract (step 6, then 2) and write `--older 0` at the end of the line: every square has
+     to be made again, because those at the border of the small extract are only half full.
    - _"The map service knows no streets here"_: the extract and the outline do not belong together. Nothing wrong was saved.
+   - _"… had streets before and have none now"_: the old maps stay, and nobody loses anything. Open the links. **There are streets?** Then this extract is too small or broken. Get another one, or leave it like this for
+     half a year. **Really nothing any more**, for example a village that has made room for a lake? Then the new one may take its place: delete the file and start again. The line further up,
+     _"12/1967/1338 had streets before"_, is `infra/maps/ireland/12/1967/1338.json.gz`.
+   - _"The map service is busy"_ again and again, or _"does not answer"_: `docker compose -f infra/compose.maps.yml logs --tail 50 maps` says why. Is the disk full, or the memory? What is made stays. Start again when it is well.
 4. Pack the folder. This file goes to two places: into the server, while the families play, and to the machine with the backups, because **no backup has the maps**.
 
    ```bash
@@ -247,7 +258,11 @@ own computer. It holds no secret and needs none.
 6. The next country: `docker compose -f infra/compose.maps.yml down --volumes`, then again from step 2. The squares in `infra/maps` stay.
 
 **Every half year** the same with a new extract: step 6, then 2 to 5 with `--older 150` at the end of the long line in step 3. It makes every square again that is older than 150 days. Did the notes of a version say
-that the maps have to be made again? Then `--older 0`.
+that the maps have to be made again? Then `--older 0`. **On a new machine unpack the last `.tar` first.** Only beside the old maps does the command notice a town that has lost its streets:
+
+```bash
+mkdir -p infra/maps/ireland && tar -C infra/maps/ireland -xf ireland.tar
+```
 
 **Nobody has done this with a real country yet.** The way itself is rehearsed after every push with an invented island (`infra/test-maps.sh`), but these numbers are missing. Whoever makes a country writes them down
 (`docker stats --no-stream` while it works, `docker system df -v`, `ls -lh ireland.tar`):

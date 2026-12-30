@@ -17,6 +17,7 @@ import { useStore } from 'zustand';
 import { services } from '../../services/index.ts';
 import { Drawn, glide, SPRING, useText, useTheme } from '../../ui/index.ts';
 import { DARK_LANTERNS, LANTERNS, LIT_LANTERNS } from '../drawings/lanterns.ts';
+import { under } from '../fingers.ts';
 import type { Row, RowInput } from '../models/row.ts';
 import { hint, repeated, shown } from '../models/row.ts';
 import type { ToysProps } from '../Play.tsx';
@@ -79,14 +80,7 @@ export function NightLights({ round, room }: ToysProps<Row, RowInput>) {
   const gesture = useFinger(room, {
     down: ({ x, y }) => {
       'worklet';
-      let choice = -1;
-      let least = size * 0.8;
-      for (let i = 0; i < hooks.length; i++) {
-        const far = Math.hypot(x - hooks[i]!.x, y - hooks[i]!.y - size * HEART);
-        if (far >= least) continue;
-        least = far;
-        choice = i;
-      }
+      const choice = under({ x, y: y - size * HEART }, hooks, size * 0.8);
       if (choice < 0) return;
       touched.value = { choice, count: touched.value.count + 1 };
       scheduleOnRN(choose, choice);

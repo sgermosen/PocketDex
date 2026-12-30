@@ -12,7 +12,7 @@ export const placeGlobe = {
   },
   /** Exactly what docs/legal/en/privacy-notice.md says, in fewer words. */
   leaves: {
-    open: 'What leaves this phone?',
+    open: 'What is sent?',
     title: 'Never the place of your globe',
     text: 'To draw the streets, this phone asks our server for large squares of the map, each about 5 to 10 kilometres wide. That says which town, not which street. The question carries no name and no account.',
     more: 'Read all about it',

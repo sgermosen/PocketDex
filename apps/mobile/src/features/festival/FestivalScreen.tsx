@@ -121,9 +121,9 @@ function Hung({ event, poster, several, onTurn }: HungProps) {
   const { inks } = print;
   useEffect(() => {
     if (!hangs || !first) return;
-    playFx('confetti', { tints: [inks.key, inks.second, inks.third, look.accent, look.sky[1]] });
+    if (!calm) playFx('confetti', { tints: [inks.key, inks.second, inks.third, look.accent, look.sky[1]] });
     useGame.getState().run({ type: 'flag', key, value });
-  }, [hangs, first, inks, look, key, value]);
+  }, [hangs, first, calm, inks, look, key, value]);
 
   const greeted = useRef(false);
   useEffect(() => {

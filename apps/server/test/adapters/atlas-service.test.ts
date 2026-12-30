@@ -1,4 +1,5 @@
-import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { mkdir, mkdtemp, readdir, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { AtlasPack } from '@game/core';
@@ -332,6 +333,19 @@ describe('packs on disk', () => {
     expect(await store.read('12/1/2')).toEqual(pack('12/1/2'));
     expect((await readdir(join(folder, '12', '1'))).sort()).toEqual(['2.json.gz', '3.json.gz']);
     expect(await store.read('12/1/4')).toBeNull();
+  });
+
+  // other systems do not offer it, and no server runs on them
+  it.runIf(constants.O_NOATIME)('do not say when somebody has read them: that would show where families play', async () => {
+    const store = packFolder(folder);
+    await store.write(pack('12/1/2'));
+    await mkdir(join(folder, '12', '2'), { recursive: true });
+    await writeFile(join(folder, '12', '2', '3.json'), JSON.stringify(pack('12/2/3')));
+    const files = ['1/2.json.gz', '2/3.json'].map((name) => join(folder, '12', name));
+    const copied = new Date('2026-01-01');
+    for (const file of files) await utimes(file, copied, copied);
+    for (const id of ['12/1/2', '12/2/3']) expect(await store.read(id)).toEqual(pack(id));
+    for (const file of files) expect((await stat(file)).atime).toEqual(copied);
   });
 
   it('may be plain text, and broken ones count as missing', async () => {

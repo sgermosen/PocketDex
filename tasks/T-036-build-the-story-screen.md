@@ -97,7 +97,10 @@ All ten tests of `e2e/story.spec.ts` were green here after the last change (03:5
 - *A touch on the face of the speaker turns the page* (`StoryPlayer`), and at the fire it says the line (`Speaker`). It did nothing, and small children touch the face first.
 - *The way to skip has one place, high up at the right.* It stood beside the bubble, opposite of the speaker. When somebody on the other side began to speak, as in 54 of the 72 stories with more than one bubble, it came up where the last face
   had been, and the next touch would have closed the story.
-- *Without the 3D picture a drawn fire burns behind the cards* (`Campfire.tsx`, `instead`). There was only an empty sky.
+- *Who is still in the Mist looks like it* (`misted` in `StoryPlayer`). In every globe the guardian speaks once before its last stage. "Now her own name is gone, too", says Count Hurry, and then a bright, smiling face came with her name on the tag. Now it is
+  silver-blue, has its feeling, and the tag says "Somebody in the Mist".
+- *A story of one bubble has no dots any more* (82 of the 154): a single one says nothing.
+- *Without the 3D picture a drawn fire burns behind the cards* (`outing/PaintedFire.tsx`). There was only an empty sky.
 - *A screen reader says the next bubble also on an iPhone and in calm mode* (`StoryPlayer`), where the live region is silent. Read in the sources of React Native, not heard on a phone.
 
 **Decisions**
