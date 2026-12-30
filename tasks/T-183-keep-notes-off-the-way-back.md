@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: S
 area: app
-status: open
+status: taken
+since: 2026-12-30 05:47
+by: 2026-12-30-a
 needs: [T-044]
 files: [apps/mobile/src/ui/shell/Toasts.tsx, apps/mobile/src/ui/shell/toasts.ts, apps/mobile/test/ui/notes.test.ts, e2e/shell.spec.ts, e2e/globe.spec.ts]
 verify: npx vitest run --project mobile ui/notes && npm run e2e -- shell && npm run e2e -- globe -g "evening comes"
@@ -28,3 +30,6 @@ A note at the top of the screen never lies on a button that somebody needs at th
 ## Done when
 - [ ] No picture of `shell` and of `globe -g "evening comes"` has a complaint
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.
