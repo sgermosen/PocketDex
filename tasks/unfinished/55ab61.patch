@@ -1,6 +1,37 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
 
+diff --git a/apps/admin/src/charts/chart-card.tsx b/apps/admin/src/charts/chart-card.tsx
+index 509e6d86188d975be27ac24b59d869019ff9df68..a7c4ada0f2f51c233bc06ccdcd269c3bab021904 100644
+--- a/apps/admin/src/charts/chart-card.tsx
++++ b/apps/admin/src/charts/chart-card.tsx
+@@ -115,6 +115,13 @@ export function DayChartCard({
+   figure?: ReactNode;
+   firstColumn: string;
+ }) {
++  // On the first day of the game there is nothing to sum up, and nothing for a table.
++  if (!chart.places.length)
++    return (
++      <ChartCard title={title} {...(text ? { text } : {})}>
++        <DayChart {...chart} />
++      </ChartCard>
++    );
+   return (
+     <ChartCard
+       title={title}
+diff --git a/apps/admin/src/charts/day-chart.tsx b/apps/admin/src/charts/day-chart.tsx
+index dfe88fdb2dc12808aec3c9fc690009f5f4b76c7d..d4b45f4e05ebc76501ff9c778cd49985c2f87b40 100644
+--- a/apps/admin/src/charts/day-chart.tsx
++++ b/apps/admin/src/charts/day-chart.tsx
+@@ -82,7 +82,7 @@ export function DayChart({
+     <div
+       className="chart"
+       ref={ref}
+-      style={{ height }}
++      style={count ? { height } : undefined}
+       onPointerMove={point}
+       onPointerDown={point}
+       onPointerLeave={() => setActive(null)}
 diff --git a/apps/admin/src/lib/format.ts b/apps/admin/src/lib/format.ts
 index d79a3c08568619e87eb09f168233bb8da86765f2..579591cf801960943ea6939b0bec509fd63b856a 100644
 --- a/apps/admin/src/lib/format.ts
@@ -825,7 +856,7 @@ index b874d1f82b97ad8ad715bf334c32b3865689f679..b18da9f28967eb1964460fc2e0f55f80
      expect([0, 850, 9999, 12_900, 4_200_000].map(short)).toEqual(['0', '850', '9,999', '12.9K', '4.2M']);
    });
 diff --git a/apps/admin/test/overview.test.ts b/apps/admin/test/overview.test.ts
-index e41d49aa39c44a7be716bb37f305e055d846d6ec..175b32bb3ec7caefc1c981cbfcbcae48a2352ec2 100644
+index e41d49aa39c44a7be716bb37f305e055d846d6ec..3b6687a5ced5570e9c64ff88a4e1e2c4b673b86f 100644
 --- a/apps/admin/test/overview.test.ts
 +++ b/apps/admin/test/overview.test.ts
 @@ -1,17 +1,18 @@
@@ -971,7 +1002,7 @@ index e41d49aa39c44a7be716bb37f305e055d846d6ec..175b32bb3ec7caefc1c981cbfcbcae48
      const [card] = cards(days);
      expect(words(card!)).toContain('Days with too few families are left out.');
      expect(card!.replaceAll('\u00a0', ' ')).toContain('aria-valuetext="26 Feb to 4 Mar, a day: too few families"');
-@@ -157,6 +173,70 @@ describe('the outings of each day', () => {
+@@ -157,6 +173,72 @@ describe('the outings of each day', () => {
    });
  });
  
@@ -1036,6 +1067,8 @@ index e41d49aa39c44a7be716bb37f305e055d846d6ec..175b32bb3ec7caefc1c981cbfcbcae48
 +    expect(said).toContain('Walked a day 0 km Nothing earlier to compare with');
 +    expect(said).toContain('Today so far 1 family too few to say what they did');
 +    expect(count(said, 'The first whole day is not over yet.')).toBe(10);
++    // "0 of 0 a day on average" would only be in the way
++    expect(said).not.toContain('a day on average');
 +  });
 +});
 +
@@ -1104,7 +1137,7 @@ index 6c8e9b990e8234a89f1a5ace6faef376d99abe24..c5687189e8a50cfa68badf6404264d32
    };
  }
 diff --git a/apps/mobile/src/state/game/store.ts b/apps/mobile/src/state/game/store.ts
-index dc6fc211b8a1353ab9d549d8a6cdf0e3e8867688..b4780af5e64961ebd2b4741a44be3825004df1d4 100644
+index dc6fc211b8a1353ab9d549d8a6cdf0e3e8867688..9eae033fab2b86cb2b664f33567ba75607216d03 100644
 --- a/apps/mobile/src/state/game/store.ts
 +++ b/apps/mobile/src/state/game/store.ts
 @@ -23,12 +23,14 @@ import {
@@ -1118,7 +1151,7 @@ index dc6fc211b8a1353ab9d549d8a6cdf0e3e8867688..b4780af5e64961ebd2b4741a44be3825
  import type { GameStore } from '../../contracts/state.ts';
  import { createListeners } from '../../services/shared/listeners.ts';
  import { backoff } from '../../services/shared/timing.ts';
-+import { ageOf, foreign } from './age.ts';
++import { foreign, isTooOld } from './age.ts';
  import { CommandQueue } from './queue.ts';
  import { hasAll, NO_IMPORT, playerIn, UNREADABLE } from './replies.ts';
  import { samePlayer } from './same.ts';
@@ -1168,7 +1201,7 @@ index dc6fc211b8a1353ab9d549d8a6cdf0e3e8867688..b4780af5e64961ebd2b4741a44be3825
  
    function syncState(): GameStore['sync'] {
      if (!deps.session()) return 'guest';
-+    if (ageOf(deps.app(), store.getState().content.live, refusesUs) === 'old') return 'outdated';
++    if (refusesUs || isTooOld(deps.app(), store.getState().content.live)) return 'outdated';
      if (!deps.net().online()) return 'offline';
      return queue.length || joining ? 'waiting' : 'synced';
    }

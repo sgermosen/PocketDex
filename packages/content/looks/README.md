@@ -78,7 +78,8 @@ batter has become an arm. That is the outline and the character at the same time
 ```
 
 **Minute 3: the face.** `"face": { "eye": "round", "mouth": "tongue" }` already works: the factory measures the body and finds the place. Look at it with the preview, then make it
-yours: one eye smaller (`odd`), ink in a very dark brown instead of black, laughing with the mouth wide open.
+yours: one eye smaller (`odd`), ink in a very dark brown instead of black, laughing with the mouth wide open. Has your body a bite, a hole or a slant? Then say yourself where the face goes, with
+`y`, `gap` and `eye.size`: `kneezer.json` is an example.
 
 **Minute 5: limbs from the kit.** `{ "use": "foot", "c": "a" }` stands under the body by itself. The arm exists only once (`"mirror": false`), the other one is the batter:
 a `tube` with a path, two joints (`"chain": 2`) and a movement (`dangle`).
@@ -189,7 +190,10 @@ A **lathe profile** is the outline of the right half from bottom to top: `[radiu
 - `"smooth": true` draws one flowing curve through all points: pears, drops, ghosts.
 - `sec` changes the view from above: 2 = round, 5 = soft square (tins, milk cartons, books). `stretch: [1, 0.7]` makes it flat like a cushion.
 - `flute` presses ribs into it: pumpkins, cupcake paper, curtains, jelly.
-- **Deformers** are applied after that and make it alive: `["bend", 15, "z"]`, `["lump", 0.03, 2]`, `["taper", 0.8]`, `["sit", 0.1]`.
+- **Deformers** are applied after that and make it alive: `["bend", 15, "z"]`, `["lump", 0.03, 2]`, `["taper", 0.8]`, `["sit", 0.1]`. `dent` only presses into the front half of a part (`z` above 0).
+- A `ball` with two values for `sq` looks square from the front. For a round face on a flat body take a `lathe` that lies on its back: `"rot": [90, 0, 0]`.
+- A `slab` fills every bay of its outline: a crescent becomes half a moon. Take `cutout`, or `{ "use": "moon" }`.
+- `flute` fades out towards both ends of the part. `from` below 0 and `to` above 1 bring the ribs up to the rim.
 
 A good body has a **flat place for the face** (large radius between the eyes) and it is not wider than 1.4 times its height, or it gets tiny on the card.
 
@@ -229,6 +233,7 @@ The palette gives letters to colours; everything else refers to them. That is ho
 - Nearly every body looks better with a **slight fade**, darker below: `["a-6", "a+6"]`.
 - Dark parts are deep colours (`#33202c`, `#26304f`, `#4b2b2b`), never `#000`. White parts are cream, ice or rose (`#fff4e6`), never `#fff`.
 - Colours next to each other need a clear difference in **brightness**, not only in hue. Squint: do head, hat and belly still separate?
+- A shiny front that looks a little upwards mirrors the lamp as a white spot, often in the middle of the forehead. Nod the head a few degrees, or take a calmer finish.
 - The picture on the card stands on many backgrounds: a pale creature needs a strong second colour somewhere at its outline.
 
 ## 7. Finish and paint
@@ -248,6 +253,11 @@ top (1). On flat parts `u` runs from left to right. Sizes are in units, so a dot
 
 - One pattern per creature is plenty. Large and few beats small and many: at 5 cm on a phone, fine patterns turn into dirt.
 - `bands` on the part itself (not in `paint`) gives perfectly crisp rings for free: `"bands": [[0.3, 0.36, "b"]]`.
+- **Sharp or blurred?** All painted parts share one picture. The more of them there are and the larger they are, the blurrier all of them get: `looks:check` says how sharp yours are and warns below 70 %. Leave paint away where nobody sees it, take `bands`
+  instead of painted rings, give the part with the finest pattern `"density": 1.5` and large plain ones 0.6.
+- **Light:** `glow` 0.9 is a lamp, 0.7 is seen on every colour. `ember` (0.42) is only a seventh of the light of a lamp: right for coals, invisible on cream.
+- `stripes`: `shift` moves the left edge of the first stripe. With a `slant` above 2 one end of the part stays without paint: take `bands`. `icons` have their size in units, and on a ball they get wider than high.
+  Half a ball (`"half": true`) is painted around its middle, so `v` runs from the edge to the tip and rings at a height do not show.
 - **Stickers** (`"stickers"` of the recipe) glue a picture to the skin without wrapping it around: a stamp, a plaster, a number of freckles.
 
 ## 8. Faces
@@ -269,6 +279,9 @@ The face makes 80 % of the charm. The default (leave everything out) is good; ch
 - Beaks, trunks and snouts bring their own mouth: `"mouth": false`, or put the mouth below with `mouthY`.
 - A face that runs over a muzzle needs both parts: `"on": ["body", "muzzle"]`.
 - Eyes on stalks or bumps: `{ "use": "eyestalk" }` and `"on": ["eyestalk", "body"]`. One single eye: `"eyes": 1`. Several characters in one body: `"faces": [{ "on": "loafB", ... }]`.
+- **Closed eyes** need colours too: the lids and the soft shade behind them come from the part on which the eye lies. Only where that part is painted in another colour say it with `skin`. On a dark part the lines of closed eyes, brows and thin mouths become light by themselves; `eye.chalk` chooses their
+  colour. Do not make `ink` light for it: it is the pupil, too, and the creature looks blind.
+- Brows, moustaches and glasses are parts. Whoever wears `{ "use": "brows" }` gets no painted brows when it is sad, grumpy or surprised. Brows that you built yourself need `"eye": { "shape": { "brow": false } }`, or there are two pairs.
 - Glasses, brows, moustaches, freckles come **after** the face works without them.
 
 ## 9. Movement
@@ -281,8 +294,10 @@ move in real life: `"move": ["sway", 8, 0.5]` = 8 degrees, half a swing per seco
 - A part turns around its own origin. Put the origin where a real hinge would be, or say so with `pivot`.
 - **12 joints are the limit.** Three belong to the body, a pair of arms needs two, a pair of feet two. Five are left for ears, tail and hat. The checker tells you which parts will stand still.
 - `life` is the temperament: `{ "speed": 0.8, "hop": 0.2, "breath": 1.4 }` for a heavy one, `{ "speed": 1.25, "hop": 0.45 }` for a nervous one, `"breath": 0` for stone and metal.
-  `"float": 0.2` lets it hover; it needs no feet then.
-- `pose` is how it rests: `{ "head": [3, 0, -6] }` tilts the head. Always tilt the head a little. `{ "armR": [0, 0, 40] }` lifts one arm.
+  `"float": 0.2` lets it hover; it needs no feet then. Nothing of it ever gets nearer to the ground than that, except what is on the bone `ground`: slippers that stay behind, a light on the floor.
+- `pose` is how it rests: `{ "head": [3, 0, -6] }` tilts the head. Always tilt the head a little. `{ "armR": [0, 0, 40] }` lifts one arm. A pose of the `root` does nothing: turn the parts.
+- **You need not think of the ground and of the greeting.** Whoever leans, nods or sleeps is lifted or bends its tail before something gets into the ground. The first arm greets from wherever it rests; who holds it up already only waves. The checker plays all movements and says who hides its own face with a hand.
+- `wag` doubles while the creature is happy or greets. For hands, hems and long tails take `flap` or `sway`.
 
 ## 10. Families
 
@@ -375,6 +390,7 @@ Pictures of all words: [kit 1](vocabulary/kit-1.webp) (limbs, ears, noses, tails
 | `yaw` | number | turn in the portrait, -18 = normal |
 | `portrait` | see text | another moment for the sticker of the album: {"clip": "happy", "at": 0.3, "face": "happy"} |
 | `height` | number | height in metres, when rarity and stage give the wrong one |
+| `meant` | words | warnings that you have looked at and want like that, word for word and without the advice behind them: ["beak covers 40 % of the eye"]; they come back when a number changes by more than a quarter |
 <!-- end -->
 
 **`life`**
@@ -386,7 +402,7 @@ Pictures of all words: [kit 1](vocabulary/kit-1.webp) (limbs, ears, noses, tails
 | `sway` | number | strength of swaying |
 | `hop` | number | height of the happy hop, 0.34 = normal |
 | `speed` | number | 0.8 = heavy and calm, 1.2 = nervous |
-| `float` | number | hovers this high above the ground instead of standing |
+| `float` | number | hovers instead of standing: nothing of it ever gets nearer to the ground than this, except what is on the bone "ground"; it swings by 0.4 of it |
 <!-- end -->
 
 ### Shapes
@@ -405,7 +421,7 @@ Pictures of all words: [kit 1](vocabulary/kit-1.webp) (limbs, ears, noses, tails
 `{ "shape": "lathe", "prof": [[0, 0], [0.42, 0, 0.16], [0.5, 0.5, 0.3], [0.36, 0.98, 0.3], [0, 1.02]] }`
 
 **`tube`** Follows a path: arms, tails, horns, handles, ropes, bananas, snail necks.<br>
-`path` points [x, y, z] on the way · `r` = `0.1` radius, or a list from start to end · `asp` [width, thickness] of the section: [1.6, 0.5] = a strap · `sec` squareness of the section · `caps` roundness of both ends: 1 = half ball, 0 = flat · `up` direction of the thickness [x, y, z] for flat tubes, or "out" for coils · `coils` number of turns if the path is a coil · `flute` ribs, as for lathe<br>
+`path` points [x, y, z] on the way · `r` = `0.1` radius, or a list from start to end · `asp` [width, thickness] of the section: [1.6, 0.5] = a strap · `sec` squareness of the section · `caps` roundness of both ends: 1 = half ball, 0 = flat · `up` direction of the thickness [x, y, z] for flat tubes, or "out" for coils and ribbons that curl: a flat side looks out of every curl · `coils` number of turns if the path is a coil · `flute` ribs, as for lathe<br>
 `{ "shape": "tube", "path": [[0, 0, 0], [0.2, 0.3, 0], [0.1, 0.6, 0.1]], "r": [0.12, 0.1, 0.05] }`
 
 **`ring`** Torus lying flat: collars, brims, tyres, lifebuoys, rolls of a sleeping bag.<br>
@@ -590,7 +606,7 @@ For `out` of `slab` and `loop` and for several paints. Or write your own corners
 | `relief` | number | strength of knit, cloth, wood, stone and flock, 1 = normal |
 | `valley` | number | darkness between ribs and folds, 1 = normal |
 | `ao` | number | strength of the soft contact shadows, 1 = normal |
-| `density` | number | sharpness of the paint: 1.5 = half as many pixels again, for a finely painted part |
+| `density` | number | sharpness of the paint: 1.5 = half as many pixels again for a finely painted part, 0.6 = fewer for a plain one, which leaves more to all others |
 <!-- end -->
 
 #### Finishes
@@ -826,13 +842,13 @@ For `out` of `slab` and `loop` and for several paints. Or write your own corners
 | `x` | number | middle of the face, for creatures that look to the side |
 | `y` | number | height of the eyes; measured on the head when left out |
 | `gap` | number | distance between the eyes |
-| `eyes` | number | 1 = one single eye in the middle |
+| `eyes` | number | 1 = one single eye, at "x" |
 | `wink` | number | one eye stays closed: -1 = the left one in the picture, 1 = the right one |
 | `roll` | number | turns the whole face in degrees |
 | `yaw` | number | the face is pressed on from the side, in degrees |
 | `pitch` | number | the face is pressed on from above |
 | `eye` | see text | kind of eye or {"kind", "size", "iris", ...}, see "Eyes" |
-| `skin` | colour | colour of lids, when they are not the colour of the head |
+| `skin` | colour | colour of the lids and of the shade around closed eyes; when left out, that of the part on which each eye lies |
 | `tongue` | colour | colour of the tongue, lips and sound bars |
 | `mouth` | see text | kind of mouth, false for beaks and snouts that bring their own |
 | `happy` | word | mouth while happy, "open" when left out |
@@ -860,12 +876,13 @@ For `out` of `slab` and `loop` and for several paints. Or write your own corners
 | `iris` | colour | colour of the iris, or of a button |
 | `ink` | colour | colour of the pupil; a very dark tone of the creature looks best |
 | `glow` | colour | light in the lower half of the eye |
+| `chalk` | colour | lines of closed eyes and brows on a dark painted place; a dark part gets light ones by itself |
 | `dy` | number | the right eye sits higher by this much |
 | `odd` | number | size of the right eye compared to the left one |
 | `roll` | number | turns the eyes in degrees |
 | `dome` | number | how far the eyes bulge |
 | `hug` | number | how closely they follow the skin, 0..1 |
-| `shape` | see text | changes to the kind, for example {"lid": 0.3} |
+| `shape` | see text | changes to the kind, for example {"lid": 0.3}. {"brow": false}: no painted brows in any mood, for creatures with brows that you built; the kit part "brows" does it by itself |
 <!-- end -->
 
 #### Eyes
@@ -911,7 +928,7 @@ For `out` of `slab` and `loop` and for several paints. Or write your own corners
 | `pout` | small sad bow |
 | `wobble` | trembling line, about to cry |
 | `zigzag` | stitched or drawn zigzag: puppets, scribbles |
-| `whistle` | tiny round o, pursed to one side |
+| `whistle` | tiny round o, pursed lips that whistle |
 | `kiss` | pursed lips like a small 3 |
 | `tongue` | smile with the tip of the tongue out |
 | `teeth` | proud grin with a full row of teeth |

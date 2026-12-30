@@ -20,12 +20,14 @@ export function foreign(
   return !realmById.has(state.realm) || friends.some(({ speciesId }) => !speciesById.has(speciesId));
 }
 
-/** fresh = nothing to say. newer = there is one, and nobody has to hurry. old = our server does not take anything from this one any more. */
-export type Age = 'fresh' | 'newer' | 'old';
+type Live = Pick<LiveConfig, 'apps'>;
 
-/** refused = the server has said so, or its player is foreign. */
-export function ageOf({ platform, version }: AppClient, { apps }: Pick<LiveConfig, 'apps'>, refused: boolean): Age {
-  const { newest = '', oldest = '' } = apps[platform] ?? {};
-  if (refused || isOlder(version, oldest)) return 'old';
-  return isOlder(version, newest) ? 'newer' : 'fresh';
+/** Below the oldest version that our server still understands: it takes nothing from this app any more. */
+export const isTooOld = ({ platform, version }: AppClient, { apps }: Live): boolean =>
+  isOlder(version, apps[platform]?.oldest ?? '');
+
+/** The number of a newer one in the store of this phone. null = there is none, or nobody has told us yet. */
+export function newerThan({ platform, version }: AppClient, { apps }: Live): string | null {
+  const { newest = '' } = apps[platform] ?? {};
+  return isOlder(version, newest) ? newest : null;
 }

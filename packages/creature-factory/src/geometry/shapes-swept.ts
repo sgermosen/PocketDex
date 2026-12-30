@@ -119,6 +119,7 @@ function sweepRows(points: Row[], radii: number[], s: TubeSpec): Row[] {
   const m = points.length - 1;
   const along = lengthParameters(points);
   const turns = s.up === 'out' ? turnsOf(points, s.coils ?? 3) : [];
+  const flat = Math.min(...(s.asp ?? [1])) < Math.max(...(s.asp ?? [1])) / 2;
   const rows: Row[] = [];
   let normal: Vec3 | null = null;
   for (let i = 0; i <= m; i++) {
@@ -128,8 +129,8 @@ function sweepRows(points: Row[], radii: number[], s: TubeSpec): Row[] {
     if (s.up === 'out') {
       const { side, bend } = turns[i];
       if (normal) {
-        // where the ribbon curls the other way, its other flat side is the outside: turning it round would pinch it
-        const other = dot(normal, side) < 0 ? -bend : bend;
+        // where a flat ribbon curls the other way, its other side is the outside: turning it round would pinch it
+        const other = flat && dot(normal, side) < 0 ? -bend : bend;
         reference = normalize([normal[0] + side[0] * other, normal[1] + side[1] * other, normal[2] + side[2] * other]);
       } else {
         reference = turns.find((t) => t.bend > 0.2 && Math.abs(dot(t.side, tangent)) < 0.9)?.side ?? reference;

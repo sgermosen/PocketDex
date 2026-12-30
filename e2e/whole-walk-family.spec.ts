@@ -11,12 +11,12 @@ import type { Letter } from './support/leaks.ts';
 import { commandsIn, placesIn, readLetters, squareOf } from './support/leaks.ts';
 import { urls } from './support/ports.mjs';
 import {
+  afterAllNotes,
   everythingIsTold,
   lookBack,
   meet,
   noCountdown,
   part,
-  playerOf,
   remember,
   sayHello,
   tellTheDay,
@@ -199,6 +199,8 @@ test('a family with an account: no place, no street and no direction ever leaves
   // somebody who waits at a place of this globe: the only one for whom two numbers and the part of the globe leave the phone
   for (let next = await wayToAPlace(game); next && next.metres > 5; next = await wayToAPlace(game))
     await go(next.metres, next.heading);
+  // a note that is cut off comes again: here nobody is in a hurry
+  await afterAllNotes(game);
   await sayHello(game);
   await part(game, 'encounter-later').click();
   await part(game, 'dialog-yes').click();
@@ -213,6 +215,8 @@ test('a family with an account: no place, no street and no direction ever leaves
   await lookAround();
   await game.do((g) => g.nav.reset('globe'));
 
+  await noCountdown(game);
+  await afterAllNotes(game);
   await toTheFire(game);
   await tellTheDay(game);
   await memory.reopen();
@@ -227,7 +231,6 @@ test('a family with an account: no place, no street and no direction ever leaves
 
   const all = await letters();
   const here = { globe, numbers: inside, words: await signs() };
-  console.log(here.words.length, inside.length, all.length, placed, commandsIn(all));
   expect(here.words.length, 'this town has names for its streets').toBeGreaterThan(10);
   expect(placesIn(all, here)).toEqual([]);
   expect(commandsIn(all).filter((one) => !MAY_LEAVE.includes(one))).toEqual([]);
@@ -256,5 +259,4 @@ test('a family with an account: no place, no street and no direction ever leaves
     urls.app,
   );
   expect(placesIn((await letters()).slice(all.length), here)).toHaveLength(1);
-  void [noCountdown, playerOf];
 });

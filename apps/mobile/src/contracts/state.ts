@@ -41,7 +41,7 @@ export interface GameStore {
   startGuest(profile: Partial<PlayerState['profile']>): void;
   /**
    * guest = this phone only; synced; waiting = commands not sent yet; offline; outdated = our server needs a newer app. Then the game goes on
-   * as without a network, everything waits on this phone, and useAge() of nav/index.ts knows what to say about it.
+   * as without a network, everything waits on this phone, and useNewer() of nav/index.ts knows what is to be said about it.
    */
   sync: 'guest' | 'synced' | 'waiting' | 'offline' | 'outdated';
   syncNow(): Promise<void>;

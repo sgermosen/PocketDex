@@ -345,7 +345,6 @@ export const common = {
     saved: 'Guardado',
     loading: 'Un momento...',
     problem: 'Eso no llegó. Probamos otra vez en un momento.',
-    update: 'Hay una Mirabrilla más nueva en la tienda de aplicaciones. Actualízala para seguir.',
   },
 
   error: {

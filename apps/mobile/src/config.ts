@@ -3,6 +3,8 @@
  * be written out in full here. Everything in this file is public: anybody can read it in the installed app.
  */
 
+import brand from '../../../brand.json';
+
 /** true only in the automated test harness (headless browser, emulator smoke test): sensors, store and proofs are simulated. */
 export const HARNESS = process.env.EXPO_PUBLIC_HARNESS === '1';
 
@@ -11,6 +13,8 @@ const withoutSlash = (url: string): string => url.replace(/\/+$/, '');
 
 /** Development builds talk to 'npm run dev'. An Android emulator reaches the computer at http://10.0.2.2:8787. */
 const LOCAL_SERVER = 'http://localhost:8787';
+/** The harness only writes down which page somebody wanted to open. */
+const storePage = (url: string): string => text(url, HARNESS ? 'https://example.com/the-app-store' : '');
 const apiUrl = withoutSlash(text(process.env.EXPO_PUBLIC_API_URL, LOCAL_SERVER));
 
 export const config = {
@@ -33,4 +37,9 @@ export const config = {
   /** native = App Store or Google Play. sandbox = our own question instead of a payment; no production server accepts it. */
   store:
     text(process.env.EXPO_PUBLIC_STORE, HARNESS || __DEV__ ? 'sandbox' : 'native') === 'native' ? 'native' : 'sandbox',
+  /**
+   * Where a grown-up finds the newer version, for each kind of phone. Out of brand.json. Empty = the game has no page in that store yet, and no
+   * button leads there. An app that is out keeps what was written there on the day of its release.
+   */
+  storePages: { ios: storePage(brand.ios.storeUrl), android: storePage(brand.android.storeUrl), web: storePage('') },
 } as const;

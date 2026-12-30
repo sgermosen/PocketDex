@@ -86,7 +86,9 @@ export const SHAPE_WORDS: Record<string, Word> = {
       asp: maybe.numbers('[width, thickness] of the section: [1.6, 0.5] = a strap'),
       sec: maybe.number('squareness of the section'),
       caps: maybe.numbers('roundness of both ends: 1 = half ball, 0 = flat'),
-      up: maybe.data('direction of the thickness [x, y, z] for flat tubes, or "out" for coils'),
+      up: maybe.data(
+        'direction of the thickness [x, y, z] for flat tubes, or "out" for coils and ribbons that curl: a flat side looks out of every curl',
+      ),
       coils: maybe.number('number of turns if the path is a coil'),
       flute: maybe.data('ribs, as for lathe'),
       ...detail,
@@ -225,7 +227,9 @@ export const SURFACE: Arguments = {
   relief: maybe.number('strength of knit, cloth, wood, stone and flock, 1 = normal'),
   valley: maybe.number('darkness between ribs and folds, 1 = normal'),
   ao: maybe.number('strength of the soft contact shadows, 1 = normal'),
-  density: maybe.number('sharpness of the paint: 1.5 = half as many pixels again, for a finely painted part'),
+  density: maybe.number(
+    'sharpness of the paint: 1.5 = half as many pixels again for a finely painted part, 0.6 = fewer for a plain one, which leaves more to all others',
+  ),
 };
 
 export const PLACE: Arguments = {
@@ -263,7 +267,9 @@ export const FACE: Arguments = {
   yaw: maybe.number('the face is pressed on from the side, in degrees'),
   pitch: maybe.number('the face is pressed on from above'),
   eye: maybe.data('kind of eye or {"kind", "size", "iris", ...}, see "Eyes"'),
-  skin: maybe.color('colour of lids, when they are not the colour of the head'),
+  skin: maybe.color(
+    'colour of the lids and of the shade around closed eyes; when left out, that of the part on which each eye lies',
+  ),
   tongue: maybe.color('colour of the tongue, lips and sound bars'),
   mouth: maybe.data('kind of mouth, false for beaks and snouts that bring their own'),
   happy: maybe.text('mouth while happy, "open" when left out'),
@@ -293,7 +299,9 @@ export const EYE: Arguments = {
   roll: maybe.number('turns the eyes in degrees'),
   dome: maybe.number('how far the eyes bulge'),
   hug: maybe.number('how closely they follow the skin, 0..1'),
-  shape: maybe.data('changes to the kind, for example {"lid": 0.3}'),
+  shape: maybe.data(
+    'changes to the kind, for example {"lid": 0.3}. {"brow": false}: no painted brows in any mood, for creatures with brows that you built; the kit part "brows" does it by itself',
+  ),
 };
 
 export const STICKER: Arguments = {
@@ -315,7 +323,9 @@ export const LIFE: Arguments = {
   sway: maybe.number('strength of swaying'),
   hop: maybe.number('height of the happy hop, 0.34 = normal'),
   speed: maybe.number('0.8 = heavy and calm, 1.2 = nervous'),
-  float: maybe.number('hovers this high above the ground instead of standing'),
+  float: maybe.number(
+    'hovers instead of standing: nothing of it ever gets nearer to the ground than this, except what is on the bone "ground"; it swings by 0.4 of it',
+  ),
 };
 
 export const LOOK: Arguments = {
@@ -337,7 +347,7 @@ export const LOOK: Arguments = {
   portrait: maybe.data('another moment for the sticker of the album: {"clip": "happy", "at": 0.3, "face": "happy"}'),
   height: maybe.number('height in metres, when rarity and stage give the wrong one'),
   meant: maybe.texts(
-    'warnings that you have looked at and want like that, word for word: ["beak covers 40 % of the eye"]; they come back when their numbers change by more than a quarter',
+    'warnings that you have looked at and want like that, word for word and without the advice behind them: ["beak covers 40 % of the eye"]; they come back when a number changes by more than a quarter',
   ),
 };
 

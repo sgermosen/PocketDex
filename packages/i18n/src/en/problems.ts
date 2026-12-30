@@ -16,6 +16,8 @@ export const problems = {
   guest: 'This needs a family account. A grown-up can make one.',
   session: 'This phone is not connected with the family any more. Everything on it is still here.',
   suspended: 'Our support team has paused this profile. A grown-up can write to {email}.',
+  /** This app is too old for our server. Most of the game goes on without it, and everything is kept: only this one thing does not. */
+  outdated: 'This needs a newer Mirabrilla. A grown-up can look for it in the app store.',
   /** The game of the phone is kept, see forget() in apps/mobile/src/state/game/store.ts. */
   importRefused:
     'The game on this phone could not move into the account, so the account goes on with its own. This one waits here and comes back when you sign out.',

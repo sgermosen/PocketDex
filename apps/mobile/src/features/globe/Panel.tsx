@@ -10,15 +10,18 @@ import type { IconName } from '../../ui/index.ts';
 import { Icon, IconButton, Live, Portrait, SPACE, toSay, useText, Words } from '../../ui/index.ts';
 import type { Close } from './around.ts';
 import { roughly } from './around.ts';
+import { useTight } from './tight.ts';
 
 interface LineProps {
   picture: (size: number) => React.ReactNode;
   title: string;
   text: string;
+  /** There is no room for the text: only an ear gets it. */
+  unseen?: boolean;
   /** One more thing within reach. */
   other?: React.ReactNode;
 }
-function Line({ picture, title, text, other }: LineProps) {
+function Line({ picture, title, text, unseen = false, other }: LineProps) {
   const { width, fontScale } = useWindowDimensions();
   const small = width < 360;
   /** Not everything fits beside each other. The words come first: what the picture shows can be seen above, and on the big button. */
@@ -27,12 +30,17 @@ function Line({ picture, title, text, other }: LineProps) {
     <View style={styles.line}>
       {tight && other ? null : picture(small ? 64 : 72)}
       {/* the way is told in tens of metres, so an ear hears every ten steps or so that they come closer */}
-      <Live style={styles.words} accessible says={toSay(title, text)}>
+      <Live
+        style={styles.words}
+        accessible
+        says={toSay(title, text)}
+        {...(unseen ? { accessibilityLabel: toSay(title, text) } : {})}
+      >
         {/* a name is one word and cannot go on in a second line: it gets smaller */}
         <Words kind="heading" lines={tight && title.includes(' ') ? 2 : 1}>
           {title}
         </Words>
-        <Words kind="body">{text}</Words>
+        {unseen ? null : <Words kind="body">{text}</Words>}
       </Live>
       {other}
     </View>
@@ -52,6 +60,8 @@ export function Somebody({ species, close, calm, no, other }: SomebodyProps) {
   const friend = useGame((g) => (g.player.album[species.id]?.purified ?? 0) > 0);
   const { reach, metres, item } = close;
   const waiting = reach && !calm;
+  // whoever is within reach is close enough, and this line would push the button behind the tabs
+  const unseen = useTight() && reach && !waiting && !no;
   const away =
     item.from.kind === 'personal'
       ? t('home.near.here')
@@ -75,6 +85,7 @@ export function Somebody({ species, close, calm, no, other }: SomebodyProps) {
               ? away
               : `${away}. ${t('home.near.closer')}.`
       }
+      unseen={unseen}
       // whoever still walks has one thing to do: stand still
       other={waiting ? null : other}
     />
@@ -95,6 +106,7 @@ export function WellLine({
   const away =
     item.at.kind === 'walkby' ? t('home.near.here') : t('home.near.away', { distance: t.distance(roughly(metres)) });
   const { restsUntil } = item;
+  const unseen = useTight() && reach && restsUntil === undefined && !no;
   return (
     <Line
       picture={(size) => <Icon name="stage-well" size={size} />}
@@ -108,6 +120,7 @@ export function WellLine({
               ? away
               : `${away}. ${t('home.near.closer')}.`
       }
+      unseen={unseen}
       other={other}
     />
   );

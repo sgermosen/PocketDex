@@ -15,6 +15,7 @@ import { awake } from './nav/bright.ts';
 import { Careful, Tripped } from './nav/Careful.tsx';
 import { firstScreen } from './nav/first.ts';
 import { useStageHidden } from './nav/hooks.ts';
+import { NewerNotice } from './nav/NewerNotice.tsx';
 import { connectScreens, nav, navStore } from './nav/nav.ts';
 import { Opening, SPLASH } from './nav/Opening.tsx';
 import {
@@ -145,6 +146,7 @@ function Game() {
         <Notes />
       </Behind>
       <Dialogs />
+      <NewerNotice />
     </>
   );
 }

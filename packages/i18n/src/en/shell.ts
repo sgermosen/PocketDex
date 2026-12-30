@@ -24,6 +24,15 @@ export const shell = {
   outside: {
     title: 'This phone cannot open it. Here is the address:',
   },
+  /** Our server does not understand this app any more. Wick says it at home, once. Nobody has to do anything now, and nothing gets lost. */
+  newer: {
+    title: 'There is a newer Mirabrilla!',
+    text: 'It is in the app store. You can go on playing: everything you find is kept on this phone.',
+    /** The sentence behind it, for a child. */
+    show: 'Show this to your grown-up.',
+    goOn: 'Go on playing',
+    store: 'To the app store',
+  },
   /** The camera looks for a code: an invitation, a friend, a shared globe. */
   scan: {
     why: 'To read the code this phone looks through its camera. No picture is kept, and none leaves the phone.',

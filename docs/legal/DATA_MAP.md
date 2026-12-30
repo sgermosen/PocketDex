@@ -132,8 +132,8 @@ The rules below are the promise of the notice.
 | Data | Field | Why | Basis | Kept | Sees |
 |---|---|---|---|---|---|
 | Purchases on or off, monthly limit | `families.purchases`, `cap_cents`, `next_cap_*` | Protection | C | Profile | Parents |
-| Order: product, price, times, state with a note of our server (why nothing was delivered, who has paid it back), which store and whether it was a test, who ordered, for whom | `orders` | Deliver, refund, taxes | C, L | `{{RECEIPT_YEARS}}` years: the server reads the same number. An order that was never paid goes with the family | Parents, support |
-| Until when an order may still cost money: somebody has to say yes at the store, or carry the cash to a shop | `orders.waits_until` | Such a payment counts for the monthly limit, too, and no other grown-up of the family pays for the same thing a second time | C | Counts for three days, then only a number beside the order | Parents, only that it still waits |
+| Order: product, price, times, state with a note of our server (why nothing was delivered, who has paid it back), which store and whether it was a test, who ordered, for whom | `orders` | Deliver, refund, taxes | C, L | `{{RECEIPT_YEARS}}` years: the server reads the same number. An order that was never paid goes with the family | Parents, support. Own export |
+| Until when an order may still cost money: somebody has to say yes at the store, or carry the cash to a shop | `orders.waits_until` | Such a payment counts for the monthly limit, too, and no other grown-up of the family pays for the same thing a second time | C | Counts for three days, then only a number beside the order | Parents that it still waits. Own export: until when |
 | Receipt of the store. No card, no name | `orders.receipt_enc` (encrypted) | Proof, refund | C, L | Deleted with the family, or with the grown-up who has paid | Nobody |
 | Number of the payment | `orders.transaction_id` | A receipt works only once, taxes | I, L | Like the order. Stays without a link when the family is deleted | Own export |
 
@@ -152,7 +152,7 @@ The rules below are the promise of the notice.
 
 | Data | Kept | Sees |
 |---|---|---|
-| Numbers of all players together per day (`metrics_days`), and of all families together that began in the same week, for the twelve weeks after it (`metrics_weeks`). Families are never compared | For ever | Every role in the console |
+| Numbers of all players together per day (`metrics_days`), and of all families together that began in the same week, for the twelve weeks after it (`metrics_weeks`). Families are never compared. What was done on a day is shown only when at least five families were out on it; the table itself has the other days as well | For ever | Every role in the console |
 | Public places where nobody waits, because it is dangerous there or an animal has young (`quiet_places`): the point on the map, how far around it, why, until which day. Never the place of a family, and nowhere stands who has told us | Until somebody of our team takes the line out. After its last day it does nothing | Our team, with `game quiet` |
 | What the server does by itself (`jobs`: when it ran last, how it ended, numbers), every version of the live settings (`live_config`), which changes this database has had (`schema_migrations`) | For ever | Our team |
 | Encrypted backups of all tables | 14 days | Only who has the key |

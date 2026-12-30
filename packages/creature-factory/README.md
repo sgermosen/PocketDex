@@ -33,10 +33,11 @@ node tools/bundle-assets.mjs                               # core pack and sound
 | `src/geometry` | grids of points (`Patch`): balls, lathes, tubes, slabs, sheets; deformers; ray casts; soft shadows | Node, browser |
 | `src/kit` | 126 accessories. Each one is a function from arguments to simpler parts; `Fit` measures the body for it | Node, browser |
 | `src/assemble.ts` | puts everything in its place, finds the detail that fits into the budget | Node, browser |
-| `src/check` | errors and warnings for artists, comparison of outlines | Node, browser |
+| `src/budget.ts` | **every limit of a model, in one place**: triangles, pixels, bytes | Node, browser |
+| `src/check` | errors and warnings for artists: words and names (`check`, `names`), what lies or stands wrong (`inspect`), what a face loses, at rest and in the album (`face`, `raster`), every movement as the file gets it (`moving`), how fine and how sharp it gets (`cost`), what somebody has decided about (`decided`); comparison of outlines | Node, browser |
 | `src/paint` | colours, finishes, patterns, relief, eyes, mouths, all drawn on a 2D canvas | browser |
 | `src/bake` | packs the painted parts into one skin, faces into one sheet; encodes pictures | browser |
-| `src/rig` | joints, springs, clips and tricks, sampled 24 times per second | Node, browser |
+| `src/rig` | joints, springs, clips and tricks, sampled 24 times per second. `perform.ts` is everything that a model does, exactly as its file gets it: the greeting arm (`greeting`), nobody below the ground (`ground`, `reach`) | Node, browser |
 | `src/export` | one `GlbDocument` for `@game/glb` | browser |
 | `src/page` | the program inside the browser page; the only place that uses Three.js (portraits and previews) | browser |
 | `src/node` | command line, browser pages, cache, index, packs, signature | Node |
@@ -68,7 +69,8 @@ export const pebble = definePart({
 - One unit high, feet on `y = 0`, facing `+z`. `asset.extras` and `index.json` hold the height in metres, the bounds, the lengths of the clips and the
   places for hats (`head`), things to hold (`hand`) and backpacks (`back`), each with the joint it follows.
 - Meshes: `toy` (all solid parts, one material), `clear` (glass and gel, only when used), `decals` (freckles, stamps) and one mesh per expression:
-  `face-open`, `-blink`, `-happy`, `-sad`, `-grumpy`, `-asleep`, `-wow`, `-talk`. Clips switch expressions with stepped scale channels.
+  `face-open`, `-blink`, `-happy`, `-sad`, `-grumpy`, `-asleep`, `-wow`, `-talk`, and `-wink` for who winks as a trick. Every clip says for every face at its first and its last moment
+  whether it is there. The scale of a face is 1 or 0.001, and the old value stands once more a thousandth of a second before each change, because the engine shows only the first and the last of many `STEP` keys.
 - Pictures: `color` (JPEG, soft shadows and blush painted in), `surface` (PNG: roughness and metal), `relief` (normals, only for knit, cloth, wood and
   the like), `glow` (only for lights), `face` (PNG with transparency).
 - Vertices: position, normal, texture coordinate as floats; colour, joints and weights as bytes. At most 12 joints.
@@ -77,9 +79,13 @@ export const pebble = definePart({
 
 | | Goal | Error |
 |---|---|---|
-| Triangles of a creature, prop, wearable | 9,000 / 3,600 / 2,200 | 12,000 |
+| Triangles of a creature, prop, wearable, without the faces | 7,000 / 3,600 / 2,200 | |
+| with all eight expressions (about 2,000 for one face) | 9,000 | 12,000 |
 | File | 300 KB smooth, 430 KB with knit or cloth | 500 KB |
 | Joints | 12 | the thirteenth stands still (warning) |
+
+**Over the budget everything gets coarser**, but not everything alike (`geometry/profile.ts`): small parts first (`tuneQuality`), then the rows of rounded edges and the ends of tubes (`roundings`), and the points of an outline last, because corners there are what everybody sees. The number behind every `ok` of
+`looks:check` is the share of detail that was left, below 30 % it warns and names the parts that cost most.
 
 Geometry is two thirds of a file, because the engine wants floats and reads no compression. `gzip` halves a file: a web server that sends `.glb` with
 `Content-Encoding: gzip` saves half of every download, the app gets the same bytes.
@@ -89,7 +95,7 @@ Geometry is two thirds of a file, because the engine wants floats and reads no c
 Tried with the WebAssembly build of the same C++ renderer (`@reactvision/viro-web-renderer` 1.5.2, ViroReact 3.6) and read in its sources. Not yet seen on
 phones.
 
-**Works:** skins with up to 192 joints, joints and weights as bytes, normalised colours, named clips, linear, stepped and cubic key frames, normalised 16-bit rotations, scale channels on
+**Works:** skins with up to 192 joints, joints and weights as bytes, normalised colours, named clips, linear and cubic key frames, normalised 16-bit rotations, scale channels on
 bones (squash and stretch) and on meshes (switching faces), base colour, metal and roughness, normal, occlusion and emissive textures, opaque, cut-out and blended materials,
 `doubleSided`, unlit, JPEG and PNG, transparent meshes sorted by distance, morph targets (not used here).
 
@@ -106,7 +112,8 @@ bones (squash and stretch) and on meshes (switching faces), base colour, metal a
 | No clear coat, sheen, transmission or emissive strength | finishes are made of roughness, relief and painted light |
 | Metals are nearly black without surroundings | the app sets an environment picture (HDR, 256 x 128 is enough) |
 | Clips are not blended | all clips start and end close to the same pose |
-| A joint without a channel gets a key in its bind pose | that is what we want; constant channels are left out |
+| Of many `STEP` keys only the first and the last are shown | every key is `LINEAR`, with the old value once more just before each change of a face |
+| What a clip does not mention stays where the clip before was cut off | faces and the joints that carry them are in every clip; other joints that do not move are left out |
 | Scale 0 breaks normals | hidden faces have the scale 0.001 |
 | Mirrors below a roughness of 0.06 flicker | 0.06 is the smallest |
 | Transparent meshes throw full shadows | glass is used for small parts only |

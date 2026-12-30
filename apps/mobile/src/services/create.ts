@@ -27,7 +27,9 @@ const device: Services['device'] = {
   get platform() {
     return pretendRoom.getState().phone;
   },
-  version: '0.0.0',
+  get version() {
+    return pretendRoom.getState().version;
+  },
   locales: () => [...navigator.languages],
   arSupport: async () => pretendRoom.getState().support,
   keepAwake: (on) => write('awake', on),

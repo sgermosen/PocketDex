@@ -18,6 +18,21 @@ export const parents = {
     /** Below "This phone is not connected with the family any more". For a grown-up and for the phone of a child. */
     expiredText: 'Touch here to bring it back.',
   },
+  /** The app on this phone and the one in the store. Never "you must": this one goes on, and nothing gets lost. */
+  version: {
+    inTheStore: 'Version {version} is in the app store',
+    /** Below it, as long as nothing is wrong with the one on this phone. */
+    fine: 'The one on this phone works as well.',
+    /** Below it, when our server does not understand the one on this phone any more. */
+    tooOld:
+      'The one on this phone does not reach the family account any more. You can go on playing: everything is kept here and moves into the new one.',
+    /** Somebody of the family plays with a newer one already, and we do not know yet that it is in the store of this phone. */
+    needed: 'This phone needs a newer Mirabrilla',
+    neededText:
+      'Perhaps it is not in the app store yet. You can go on playing: everything is kept here and moves into the new one.',
+    /** In the report, instead of the numbers. */
+    noNumbers: 'The numbers come with the newer Mirabrilla.',
+  },
 
   today: {
     /** "Today: 1.2 km, 34 min" */

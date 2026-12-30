@@ -24,6 +24,13 @@ export const shell = {
   outside: {
     title: 'Este teléfono no puede abrirlo. Esta es la dirección:',
   },
+  newer: {
+    title: '¡Hay una Mirabrilla más nueva!',
+    text: 'Está en la tienda de aplicaciones. Puedes seguir jugando: todo lo que encuentras se guarda en este teléfono.',
+    show: 'Muéstraselo a tu adulto.',
+    goOn: 'Seguir jugando',
+    store: 'A la tienda de aplicaciones',
+  },
   scan: {
     why: 'Para leer el código, este teléfono usa la cámara. No guarda ninguna imagen, y ninguna sale del teléfono.',
     open: 'Abrir la cámara',

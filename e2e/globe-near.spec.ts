@@ -16,6 +16,37 @@ async function onlyWhoWasCalled(game: Game): Promise<void> {
   });
 }
 
+test('large letters on the smallest phone: no line ends under the edge of the panel, and an ear still gets the way', async ({
+  game,
+}) => {
+  await game.open({ age: 'kid', size: 'small', letters: 1.3 });
+  await game.do(async (g) => {
+    g.run({ type: 'flag', key: 'tip:map', value: 1 });
+    g.run({ type: 'outing.start', together: true });
+    await g.move('steps');
+    g.call('carrydoor');
+  });
+  await onlyWhoWasCalled(game);
+  await expect(game.control(/^Say hello/)).toBeEnabled();
+  const underTheEdge = () =>
+    game.page.getByTestId('screen-globe').evaluate((screen) =>
+      [...screen.querySelectorAll<HTMLElement>('*')]
+        .filter((one) => ['auto', 'scroll'].includes(getComputedStyle(one).overflowY))
+        .filter((one) => one.scrollHeight > one.clientHeight + 1)
+        .map((one) => one.textContent),
+    );
+  for (const [locale, title, way] of [
+    ['en', 'Somebody is there', 'right beside you'],
+    ['es', 'Hay alguien ahí', 'a tu lado'],
+  ] as const) {
+    await game.do((g, tongue) => g.stores.device.getState().change({ locale: tongue }), locale);
+    await expect(game.page.getByLabel(new RegExp(`${title}.*${way}`))).toBeVisible();
+    await game.settled();
+    expect(await underTheEdge()).toEqual([]);
+  }
+  await game.picture('large-letters');
+});
+
 test('somebody beside a well: one thing while they walk, both when they stand, and every word can be read', async ({
   game,
 }) => {

@@ -15,6 +15,16 @@ export const parents = {
     endingText: 'Hasta entonces todo funciona, y puedes cambiar de idea.',
     expiredText: 'Toca aquí para conectarlo otra vez.',
   },
+  version: {
+    inTheStore: 'La versión {version} está en la tienda de aplicaciones',
+    fine: 'La de este teléfono también funciona.',
+    tooOld:
+      'La de este teléfono ya no llega a la cuenta de la familia. Se puede seguir jugando: todo queda guardado aquí y pasa a la nueva.',
+    needed: 'Este teléfono necesita una Mirabrilla más nueva',
+    neededText:
+      'Quizá todavía no está en la tienda de aplicaciones. Se puede seguir jugando: todo queda guardado aquí y pasa a la nueva.',
+    noNumbers: 'Los números llegan con la Mirabrilla más nueva.',
+  },
 
   today: {
     walk: 'Hoy: {numbers}',

@@ -343,7 +343,6 @@ export const common = {
     saved: 'Saved',
     loading: 'One moment...',
     problem: 'That did not arrive. Let’s try it again in a moment.',
-    update: 'There is a newer Mirabrilla in the app store. Please update to go on.',
   },
 
   /** One friendly sentence for every refusal of the rules (GameErrorCode). Nobody did anything wrong. */
