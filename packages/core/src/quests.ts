@@ -46,7 +46,7 @@ export function walkQuests(content: GameContent, state: PlayerState, day: string
     const today = all.filter((q) => possible(q.objective));
     const others = today.filter((q) => q.id !== old?.id);
     const choice = [others, today, all].find((list) => list.length > 0);
-    return choice ? [rng.pick(choice)] : [];
+    return choice ? [rng.choose(choice, (q) => q.id)] : [];
   });
 }
 

@@ -71,6 +71,7 @@ const BODIES: { [R in WithBody]: RouteBody<R> } = {
   'POST /v1/auth/leave': { token: 't' },
   'PATCH /v1/family': { name: 'Our family' },
   'POST /v1/family/kids': { nickname: 'Moss', ageBand: 'kid', avatar, consentVersion: '2026-01' },
+  'PATCH /v1/family/players/:id': { nickname: 'Brave Lantern', ageBand: 'tween', avatar },
   'DELETE /v1/family/players/:id': { password: 'a long password' },
   'PUT /v1/family/players/:id/safety': newPlayer(content, { id: 'x', now: 0 }).safety,
   'DELETE /v1/account': { password: 'a long password' },

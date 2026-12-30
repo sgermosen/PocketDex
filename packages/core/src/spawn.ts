@@ -50,7 +50,7 @@ export const legendOf = (content: GameContent, realm: RealmId): Species | undefi
 export function regionStars(content: GameContent, realm: RealmId, flavour: number): SpeciesId[] {
   const pool = (content.wildByRealm.get(realm) ?? []).filter((s) => !isLegend(s) && s.stage === 1);
   return new Rng(hash32('stars', realm, flavour))
-    .shuffle(pool)
+    .order(pool, (s) => s.id)
     .slice(0, BALANCE.spawn.regionStars)
     .map((s) => s.id);
 }
@@ -152,7 +152,12 @@ export function rollCreature(
   rng: Rng,
   element?: ElementId,
 ): RolledCreature | null {
-  const festival = element ? undefined : festivalPools(content, clock).find((x) => rng.chance(x.event.spawnShare));
+  // each question has its own dice, so that one more festival does not change the size and the colours of everybody
+  const seed = rng.int(0, 0xffffffff);
+  const dice = (question: string): Rng => new Rng(hash32(seed, question));
+  const festival = element
+    ? undefined
+    : festivalPools(content, clock).find(({ event }) => dice(`festival:${event.id}`).chance(event.spawnShare));
   let pool: readonly Species[] = festival?.pool ?? content.wildByRealm.get(view.realm) ?? [];
   if (element) {
     const only = pool.filter((s) => s.element === element && !isLegend(s));
@@ -160,13 +165,20 @@ export function rollCreature(
   }
   const rows = spawnTable(content, view, clock, ring, pool);
   if (!rows.length) return null;
-  const species = rng.weighted(rows.map((r) => [r.species, r.share] as const));
+  const shareOf = (rarity: Rarity): number =>
+    rows.reduce((sum, r) => sum + (r.species.rarity === rarity ? r.share : 0), 0);
+  const rarity = dice('rarity').choose(RARITIES, String, shareOf);
+  const { species } = dice('species').choose(
+    rows.filter((r) => r.species.rarity === rarity),
+    (r) => r.species.id,
+    (r) => r.share,
+  );
   const carnival = content.realmById.get(view.realm)?.rule === 'carnival' && isCarnivalHour(clock);
-  const prismatic = rng.chance(BALANCE.spawn.prismaticChance * (carnival ? BALANCE.spawn.carnivalPrismatic : 1));
+  const prismaticChance = BALANCE.spawn.prismaticChance * (carnival ? BALANCE.spawn.carnivalPrismatic : 1);
   return {
     speciesId: species.id,
-    prismatic,
-    size: rollSize(rng),
+    prismatic: dice('prismatic').chance(prismaticChance),
+    size: rollSize(dice('size')),
     ...(festival ? { eventId: festival.event.id } : {}),
   };
 }
@@ -223,15 +235,17 @@ export const forecast = (content: GameContent, view: SpawnView, clock: Clock, ri
 export function rideGuests(content: GameContent, state: PlayerState, clock: Clock, ring: Ring): SpeciesId[] {
   const day = state.day.dayKey || dayKey(clock);
   const { rideGuests: places, shortcutsPerDay } = BALANCE.limits;
-  const rng = new Rng(hash32(state.id, 'ride', day, state.realm));
-  let rows = chancesNow(content, { ...state, echoes: undefined }, clockOfDay(day), ring).filter(
+  const rows = chancesNow(content, { ...state, echoes: undefined }, clockOfDay(day), ring).filter(
     (r) => !isLegend(r.species) && r.species.stage === 1,
   );
-  const queue: SpeciesId[] = [];
-  while (rows.length && queue.length < places + shortcutsPerDay) {
-    const { id } = rng.weighted(rows.map((r) => [r.species, r.share] as const));
-    queue.push(id);
-    rows = rows.filter((r) => r.species.id !== id);
-  }
-  return queue.filter((id) => !state.day.uses[`guest:${id}`]).slice(0, places);
+  const queue = new Rng(hash32(state.id, 'ride', day, state.realm)).order(
+    rows,
+    (r) => r.species.id,
+    (r) => r.share,
+  );
+  // a festival can invite somebody who lives in this globe anyway
+  return [...new Set(queue.map((r) => r.species.id))]
+    .slice(0, places + shortcutsPerDay)
+    .filter((id) => !state.day.uses[`guest:${id}`])
+    .slice(0, places);
 }

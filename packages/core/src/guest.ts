@@ -347,3 +347,19 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
     next.stats[key] = number(old.stats[key], 1e9);
   return next;
 }
+
+/**
+ * The way back of adoptGuest: a phone goes on without the account it belonged to. Everything stays as it is, only what nobody can answer for
+ * any more ends: purchases, and the live map, which needs a confirmed address. The next tick makes the seeds of a guest.
+ */
+export function leaveAccount(state: PlayerState, id: string): PlayerState {
+  const { safety } = state;
+  const { steps, stroll } = safety.modes;
+  return {
+    ...state,
+    id,
+    guest: true,
+    seeds: {},
+    safety: { ...safety, purchases: 'off', modes: { gps: false, steps: steps || !stroll, stroll } },
+  };
+}

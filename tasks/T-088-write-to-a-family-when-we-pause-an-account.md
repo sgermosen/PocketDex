@@ -26,7 +26,7 @@ At the end, a small job looks for the two signs of a robot that only show over d
 - `accounts.account(t, playerId)` → `{ email, locale, … }` of a grown-up. `families.isVerified(t, playerId)`: was the address confirmed?
 - `sessions.revokeAll(t, playerId)` ends all sessions and tells open lines. `Passwords.verify(password, stored)` says no to a stored text that is no hash, after the same time as to a wrong one. `POST /v1/auth/forgot` → a letter to the address of the account → `accounts.reset`. Nobody can change the address of an account today
 - `session.suspended`, and `whileSuspended: true` on: `GET /v1/me`, export, delete and keep the account, first letter again, log out, `GET /v1/sessions`, `DELETE /v1/sessions/:id`. Everything else answers `suspended`
-- `player_days(player_id, day, active_ms, …)`: local days, 90 of them, still changed up to seven days later when a phone was offline. `sessions(player_id, device_id, expires_at, …)`. `ConfirmDialog` shows its `children` between the effects and the reason
+- `player_days(player_id, day, active_ms, …)`: local days, 90 of them, still changed later when a phone was without a network, usually within a week, after a long holiday later. `sessions(player_id, device_id, expires_at, …)`. `ConfirmDialog` shows its `children` between the effects and the reason
 
 ## Steps
 1. **Contract.** `api.ts`: `PAUSE_REASONS = ['robot', 'app', 'receipt', 'contact', 'takenOver', 'danger'] as const`, `PauseReason`, and `AdminPlayerRow.pause?: { at: number; why?: PauseReason }` while somebody is paused. In `routes.ts` the types ask for the reason where it is needed:
@@ -70,7 +70,7 @@ At the end, a small job looks for the two signs of a robot that only show over d
 - No field for free letters. A console that can write to every family is a gift for whoever steals a session. Answers are written in the mailbox
 - `takenOver` for a child: there is no row in `accounts`. Only the sessions of this child and the codes of the family go; the grown-ups stay logged in
 - Whoever has the password can ask for the deletion of the account. It waits for 14 days, and the letter about it goes to the owner: do not touch `delete_after` here
-- The job never sets `suspended`, and no letter ever leaves without a person. A day may still grow for a week, because phones play offline: so the job looks at eight days every time, and the day in `detail` keeps it from counting one twice
+- The job never sets `suspended`, and no letter ever leaves without a person. A day may still grow, because phones play offline: so the job looks at eight days every time, and the day in `detail` keeps it from counting one twice. A day that arrives even later is not looked at: a family that comes back from a holiday is no robot
 - The pretend server, its tests and the walk (`flows-families.cjs`) press the same buttons. If `apps/server/test/console/pretend.test.ts` (T-087) is there, its calls need `why`, too
 
 ## Done when

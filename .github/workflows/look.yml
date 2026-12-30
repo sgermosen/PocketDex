@@ -18,7 +18,7 @@ jobs:
   wishes:
     name: Wishes
     if: contains(join(github.event.commits.*.message), 'Look ')
-    runs-on: ubuntu-latest
+    runs-on: ${{ contains(join(github.event.commits.*.message), 'Look arm-') && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 5
     outputs:
       wishes: ${{ steps.read.outputs.wishes }}
@@ -37,7 +37,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix: { wish: "${{ fromJSON(needs.wishes.outputs.wishes) }}" }
-    runs-on: ubuntu-latest
+    # GitHub has two kinds of machines for everybody, each with its own queue: LOOK_ON=arm npm run look -- album
+    runs-on: ${{ startsWith(matrix.wish.name, 'arm-') && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

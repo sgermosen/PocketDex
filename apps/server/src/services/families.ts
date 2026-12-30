@@ -2,6 +2,7 @@
 import type {
   AgeBand,
   AvatarLook,
+  ChangeKidRequest,
   CreateKidRequest,
   FamilyInfo,
   FamilyReport,
@@ -205,6 +206,22 @@ export class Families {
       await this.notices.send(t, { topic: 'family', family: session.familyId });
       t.afterCommit(() => this.familyNews.look(session.familyId));
       return { playerId: row.id, role: 'kid', nickname, ageBand, avatar, level: row.state.level };
+    });
+  }
+
+  /** A grown-up corrects the name, the figure or the age group. The rules of the new age follow, and nothing gets looser by itself. */
+  async changeKid(session: PlayerSession, kidId: string, patch: ChangeKidRequest): Promise<MemberInfo> {
+    return this.base.db.tx(async (t) => {
+      await this.lock(t, session.familyId);
+      const rows = await this.players.lockFamily(t, session.familyId);
+      const kid = rows.find((r) => r.id === kidId);
+      if (!kid) throw refuse('notFound');
+      if (kid.role !== 'kid') throw refuse('invalid', 'Grown-ups change their own profile');
+      this.players.give(kid, { type: 'profile.update', patch });
+      await this.players.save(t, kid, { tell: true });
+      await this.notices.send(t, { topic: 'family', family: session.familyId });
+      const members = await this.members(t, session.familyId, session.role);
+      return members.find((m) => m.playerId === kidId)!;
     });
   }
 

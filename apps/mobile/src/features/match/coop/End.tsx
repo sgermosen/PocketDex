@@ -2,6 +2,8 @@ import type { GameContent, PartyMember, PlayerState } from '@game/core';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useStage, useStageMissing } from '../../../stage/index.ts';
 import { useGame } from '../../../state/index.ts';
 import {
   Button,
@@ -18,17 +20,25 @@ import {
   useTheme,
   Words,
 } from '../../../ui/index.ts';
+import { Duo } from '../Duo.tsx';
 import { LOW } from '../measures.ts';
 import { friendOf } from '../people.ts';
 import { whoWouldHelp } from '../solo.ts';
+import { useDuo } from '../use-duo.ts';
 import { tellListener } from '../use-ease.ts';
+import type { Smiles } from './Play.tsx';
 import type { CheerOffOf } from './room.ts';
 import { thanksOf } from './room.ts';
+
+/** With less than this above the card nobody is drawn there: they would be as small as beads. */
+const ROOM = 150;
 
 export interface EndProps {
   stage: CheerOffOf;
   /** null = it has ended while this phone was in a tunnel. What it has brought tells how. */
   won: boolean | null;
+  /** null = nobody has seen the end. */
+  smiles: Smiles | null;
   /** This player as it was before. */
   before: PlayerState;
   /** Everybody who sits here, me first. */
@@ -41,10 +51,20 @@ export interface EndProps {
 }
 
 /** Everybody together, in the order in which they sit. What it has brought comes a moment later, with the new player from the server. */
-export function End({ stage, won: seen, before, people, team, content, onDone, onAgain }: EndProps) {
+export function End({ stage, won: seen, smiles, before, people, team, content, onDone, onAgain }: EndProps) {
   const t = useText();
   const { calm, readAloud, language } = useTheme();
-  const low = useWindowDimensions().height < LOW;
+  const { height } = useWindowDimensions();
+  const low = height < LOW;
+  const insets = useSafeAreaInsets();
+  /** How much is free above the card. */
+  const [middle, setMiddle] = useState(0);
+  const [card, setCard] = useState(0);
+  const top = insets.top + SPACE.normal;
+  const bottom = top + (card ? middle - card : 0);
+  useStage(smiles?.scene ?? null, { covers: { top, bottom: height - bottom } });
+  const missing = useStageMissing();
+  const duo = useDuo();
   const player = useGame((g) => g.player);
   const album = useGame((g) => g.player.album);
   const met = useCallback((id: string): boolean => !!album[id]?.purified, [album]);
@@ -80,7 +100,7 @@ export function End({ stage, won: seen, before, people, team, content, onDone, o
         ? [{ type: 'buttons' as const, amount: thanks.buttons }]
         : [];
   const face = low ? 58 : 76;
-  return (
+  const page = (
     <Page
       testID={won === null ? 'coop-over' : won ? 'coop-won' : 'coop-lost'}
       footer={
@@ -105,8 +125,11 @@ export function End({ stage, won: seen, before, people, team, content, onDone, o
         </>
       }
     >
-      <View style={styles.middle}>
-        <Animated.View entering={calm ? FadeIn.duration(250) : FadeInDown.springify().damping(17).stiffness(190)}>
+      <View style={styles.middle} onLayout={({ nativeEvent }) => setMiddle(nativeEvent.layout.height)}>
+        <Animated.View
+          onLayout={({ nativeEvent }) => setCard(nativeEvent.layout.height)}
+          entering={calm ? FadeIn.duration(250) : FadeInDown.springify().damping(17).stiffness(190)}
+        >
           <Card style={[styles.card, low && styles.lowCard]}>
             <Words kind={low ? 'heading' : 'title'} align="center">
               {title}
@@ -149,9 +172,18 @@ export function End({ stage, won: seen, before, people, team, content, onDone, o
       </View>
     </Page>
   );
+  return (
+    <View style={styles.fill}>
+      {missing && smiles && bottom - top > ROOM ? (
+        <Duo {...smiles} moves={duo} top={top} bottom={bottom - SPACE.normal} />
+      ) : null}
+      {page}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   middle: { flexGrow: 1, justifyContent: 'flex-end' },
   card: { gap: SPACE.medium },
   lowCard: { gap: SPACE.small, padding: SPACE.medium },

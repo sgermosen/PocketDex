@@ -17,6 +17,8 @@ const familyName = z
       .regex(/^[\p{L}\p{M}\p{N}\p{Emoji_Presentation} '’.,&!-]+$/u, 'has characters that cannot be used'),
   );
 
+const kidAge = z.enum(['little', 'kid', 'tween']);
+
 export const familyRoutes: Area = ({ router, services }) => {
   const { accounts, base, families, familyNews, farewell, players } = services;
 
@@ -57,12 +59,22 @@ export const familyRoutes: Area = ({ router, services }) => {
     access: 'adult',
     body: z.strictObject({
       nickname: z.string().max(60),
-      ageBand: z.enum(['little', 'kid', 'tween']),
+      ageBand: kidAge,
       avatar: avatarSchema,
       consentVersion: z.enum(CONSENT_VERSIONS),
     }),
     limits: [{ by: 'family', max: 20, windowS: 3_600 }],
     handler: ({ session, body }) => families.addKid(session, body),
+  });
+
+  router.route('PATCH /v1/family/players/:id', {
+    access: 'adult',
+    body: z
+      .strictObject({ ageBand: kidAge, nickname: z.string().max(60), avatar: avatarSchema })
+      .partial()
+      .refine((patch) => Object.keys(patch).length > 0, 'names nothing that should change'),
+    limits: [{ by: 'family', max: 60, windowS: 3_600 }],
+    handler: ({ session, params, body }) => families.changeKid(session, params.id, body),
   });
 
   router.route('DELETE /v1/family/players/:id', {

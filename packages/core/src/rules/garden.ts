@@ -32,7 +32,8 @@ function mysterySeed(g: Engine, itemId: string): NonNullable<Pot['seed']> {
   const pool = g.c.seedPools.find((p) => p.id === effect.pool)?.species ?? [];
   if (!pool.length) fail('notFound', 'Empty seed');
   g.take(id);
-  return { speciesId: g.rng('seed').pick(pool), pool: [...pool], meters: effect.meters, walked: 0, plantedAt: g.now };
+  const speciesId = g.rng('seed').choose(pool, String);
+  return { speciesId, pool: [...pool], meters: effect.meters, walked: 0, plantedAt: g.now };
 }
 
 export function potOpen(g: Engine, cmd: CommandOf<'pot.open'>): void {

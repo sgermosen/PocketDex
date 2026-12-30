@@ -1,151 +1,100 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
 
-diff --git a/packages/content/test/released.test.ts b/packages/content/test/released.test.ts
-new file mode 100644
-index 0000000000000000000000000000000000000000..2748093ea5cc4b2b50c162815b4ff3f99a36abcb
---- /dev/null
-+++ b/packages/content/test/released.test.ts
-@@ -0,0 +1,71 @@
-+/** A friend that somebody has met is in a save on a phone, and in the backup of a family. Both know its id and nothing else. */
-+import { readFileSync } from 'node:fs';
-+import { describe, expect, it } from 'vitest';
-+import type { Ids } from '../src/index.ts';
-+import { goneIds, idsOf, rawContent } from '../src/index.ts';
-+import type { Break } from './support/break.ts';
-+import { structuredCopy } from './support/break.ts';
-+
-+const released = JSON.parse(readFileSync(new URL('../released-ids.json', import.meta.url), 'utf8')) as Ids;
-+
-+const changes = (change: Break): string[] => {
-+  const raw = structuredCopy(rawContent);
-+  change(raw);
-+  return goneIds(raw, idsOf(rawContent)).map((p) => `${p.where}: ${p.message}`);
-+};
-+
-+describe('what people have already', () => {
-+  it('is all there in this version', () => {
-+    expect(goneIds(rawContent, released)).toEqual([]);
-+  });
-+
-+  it('may get another name, and new things may come', () => {
-+    const [friend] = rawContent.species;
-+    const more = { ...friend!, id: 'somebody-new' };
-+    const quest = { ...rawContent.quests[0]!, id: 'something-new' };
-+    expect(
-+      changes((raw) => {
-+        raw.species[0]!.name = 'Newname';
-+        raw.species.push(more);
-+        raw.quests.unshift(quest);
-+      }),
-+    ).toEqual([]);
-+  });
-+
-+  it('keeps its id, whatever it is', () => {
-+    const gone = (kind: string, id: string) =>
-+      `${kind} ${id}: is gone, but people have it. A name may change, an id never does`;
-+    const { species, items, cosmetics, offers, quests, events } = rawContent;
-+    expect(
-+      changes((raw) => {
-+        raw.species[7]!.id = 'renamed';
-+        raw.items.pop();
-+        raw.cosmetics.shift();
-+        raw.offers[0]!.id = 'renamed';
-+        raw.quests.pop();
-+        raw.events[0]!.quests[1]!.id = 'renamed';
-+        raw.events[1]!.id = 'renamed';
-+      }),
-+    ).toEqual([
-+      gone('creature', species[7]!.id),
-+      gone('item', items.at(-1)!.id),
-+      gone('cosmetic', cosmetics[0]!.id),
-+      gone('offer', offers[0]!.id),
-+      gone('quest', quests.at(-1)!.id),
-+      gone('quest', events[0]!.quests[1]!.id),
-+      gone('festival', events[1]!.id),
-+    ]);
-+  });
-+
-+  it('stands on a certain stage of a globe: none may come, go or change places', () => {
-+    const [one, two, three, four] = rawContent.realms;
-+    const found = changes((raw) => {
-+      const [a, b, c, d] = raw.realms;
-+      a!.stages.splice(3, 0, { ...a!.stages[2]!, id: 'one-more' });
-+      b!.stages.splice(3, 1);
-+      c!.stages.reverse();
-+      d!.id = 'renamed';
-+    });
-+    expect(found.map((line) => line.split(':')[0])).toEqual([one, two, three, four].map((r) => `globe ${r!.id}`));
-+  });
-+});
-diff --git a/packages/core/test/calendar.test.ts b/packages/core/test/calendar.test.ts
-index 49a0ff68d5f45aceaf718f2a73e44cb4a6f6770f..16c96c974c7d222adbaecb8b1dfb6ae6c4d566a8 100644
---- a/packages/core/test/calendar.test.ts
-+++ b/packages/core/test/calendar.test.ts
-@@ -19,9 +19,10 @@ import {
-   questDone,
-   weekKey,
-   weekOf,
-+  wellAt,
- } from '../src/index.ts';
- import { only, Play, WEDNESDAY } from './support/play.ts';
--import { toy, toyWith } from './support/toy-content.ts';
-+import { toy, toyRaw, toyWith } from './support/toy-content.ts';
- 
- const at = (iso: string, tz = 0) => ({ now: Date.parse(iso), tz });
- /** Kiritimati, Kathmandu, London, Newfoundland, New York in winter, Baker Island. */
-@@ -190,6 +191,31 @@ describe('travelling', () => {
-     expect(p.state.quests.weekKey).toBe('2026-W42');
-   });
- 
-+  it('nothing sleeps or helps until a wrong date has really come, when a guest puts the clock right', () => {
-+    const real = Date.parse('2026-10-14T10:00:00Z');
-+    const p = new Play({ now: real + 200 * DAY }).has('chime').has('blanket').has('glass').outside();
-+    for (const item of ['chime', 'blanket', 'glass']) p.run({ type: 'item.use', item });
-+    const slot = Array.from({ length: 50 }, (_, i) => i).find(wellAt)!;
-+    p.run({ type: 'well.open', at: { kind: 'slot', slot } });
-+    p.walk(900);
-+    p.meet('kite');
-+    p.run({ type: 'purify.leave' });
-+    const { personal, claims } = p.state;
-+    expect(personal.length).toBeGreaterThan(3);
-+    const left = claims[`w:${slot}`]! - p.now;
-+
-+    p.now = real;
-+    p.tick();
-+    expect(p.state.personal.map((x) => x.id)).toEqual(personal.map((x) => x.id));
-+    expect(p.state.claims[`w:${slot}`]! - real).toBe(left);
-+    p.wait(40 * MINUTE).tick();
-+    // whoever was left alone waits as long as always, all others have moved on
-+    expect(p.state.personal.map((x) => x.speciesId)).toEqual(['kite']);
-+    expect(p.state).toMatchObject({ boosts: [], chime: null, finder: null, walkWell: null });
-+    p.wait(BALANCE.well.cooldownMin * MINUTE).tick();
-+    expect(p.state.claims).toEqual({});
-+  });
-+
-   it('a broken clock is refused', () => {
-     const p = new Play();
-     p.now = Number.NaN;
-@@ -400,6 +426,22 @@ describe('a month without the game', () => {
-   });
+diff --git a/packages/core/test/saves.test.ts b/packages/core/test/saves.test.ts
+index 9aec50a1a561a39e0325e40cf9b62df49814f047..f587b5be31f5469514c328da339d0a33f3454c7a 100644
+--- a/packages/core/test/saves.test.ts
++++ b/packages/core/test/saves.test.ts
+@@ -1,7 +1,18 @@
+ /** Saves from other places: a guest's phone, and older versions of the game. */
+ import { describe, expect, it } from 'vitest';
+ import type { PlayerState } from '../src/index.ts';
+-import { adoptGuest, BALANCE, DAY, execute, migrate, newPlayer, SCHEMA_VERSION, xpToNext } from '../src/index.ts';
++import {
++  adoptGuest,
++  BALANCE,
++  DAY,
++  dayKey,
++  execute,
++  leaveAccount,
++  migrate,
++  newPlayer,
++  SCHEMA_VERSION,
++  xpToNext,
++} from '../src/index.ts';
+ import { Play, WEDNESDAY } from './support/play.ts';
+ import { toy, toyRaw, toyWith } from './support/toy-content.ts';
+ import { brokenPromises } from './support/valid.ts';
+@@ -286,6 +297,72 @@ const stageGift = (speciesId: string) => ({
+   expiresAt: 1e15,
  });
  
-+describe('a look that comes with an update', () => {
-+  const hat = toy.cosmeticById.get('hat-level')!;
-+  const news = [3, 9].map((unlockLevel) => ({ ...hat, id: `hat-${unlockLevel}`, unlockLevel }));
-+  const more = toyWith({}, { cosmetics: [...toyRaw.cosmetics, ...news] });
-+  it('is there for everybody who is past its level already, once', () => {
-+    const p = new Play();
-+    p.run({ type: 'sys.grant', grants: [{ type: 'xp', amount: 2_000 }], reason: 'x' });
-+    expect(p.state.level).toBeGreaterThan(3);
-+    expect(p.state.level).toBeLessThan(9);
-+    p.content = more;
-+    expect(only(p.run({ type: 'tick', activeMs: 0 }), 'cosmetic')).toEqual([{ type: 'cosmetic', id: 'hat-3' }]);
-+    expect(p.state.wardrobe.owned).toEqual(['hat-first', 'hat-level', 'hat-3']);
-+    expect(p.run({ type: 'tick', activeMs: 0 })).toEqual([]);
++describe('a phone that goes on without its account', () => {
++  /** A child of a family, as the server knows it: with seeds until the day after tomorrow, and with what a family can have. */
++  function member(): Play {
++    const p = played();
++    p.state = adopt(p.state, p.now);
++    const day = (n: number): string => dayKey({ now: p.now + n * DAY, tz: 0 });
++    p.run({ type: 'sys.seeds', seeds: { [day(-1)]: 1, [day(0)]: 2, [day(1)]: 3, [day(2)]: 4 } });
++    p.run({ type: 'sys.grant', grants: [{ type: 'item', item: 'apple', qty: 2 }], reason: 'gift' });
++    p.set((s) => void (s.safety = { ...s.safety, purchases: 'on', radiusM: 450, trading: 'off' }));
++    return p;
++  }
++
++  it('keeps everybody and everything, and only what needs the account ends', () => {
++    const { state } = member();
++    const before = JSON.stringify(state);
++    const next = leaveAccount(state, 'phone-2');
++    const { id: _, guest: __, seeds: ___, safety, ...rest } = state;
++    expect(next).toEqual({
++      ...rest,
++      id: 'phone-2',
++      guest: true,
++      seeds: {},
++      safety: { ...safety, purchases: 'off' },
++    });
++    expect(Object.keys(next.creatures).length).toBeGreaterThan(2);
++    expect(JSON.stringify(state)).toBe(before);
++  });
++
++  it('has somebody to meet from the first moment on, and on every day after it', () => {
++    const p = member();
++    p.state = migrate(leaveAccount(p.state, 'phone-2'), toy);
++    p.tick();
++    const today = dayKey(p.ctx);
++    expect(p.state.seeds[today]).toBeDefined();
++    // not those of the family any more
++    expect(p.state.seeds[today]).not.toBe(2);
++    for (let day = 0; day < 5; day++) {
++      p.toNextDay().tick();
++      expect(p.state.seeds[dayKey(p.ctx)], dayKey(p.ctx)).toBeDefined();
++    }
++    expect(brokenPromises(p.state, toy, p.now)).toEqual([]);
++  });
++
++  it('walks by its steps when the live map was the only way that was left', () => {
++    const p = member();
++    const ways = (modes: PlayerState['safety']['modes']) =>
++      leaveAccount({ ...p.state, safety: { ...p.state.safety, modes } }, 'x').safety.modes;
++    expect(ways({ gps: true, steps: false, stroll: false })).toEqual({ gps: false, steps: true, stroll: false });
++    expect(ways({ gps: true, steps: false, stroll: true })).toEqual({ gps: false, steps: false, stroll: true });
++    expect(ways({ gps: true, steps: true, stroll: false })).toEqual({ gps: false, steps: true, stroll: false });
++  });
++
++  it('can move into an account again with all of it', () => {
++    const p = member();
++    const names = (s: PlayerState): string[] => Object.values(s.creatures).map((c) => c.speciesId);
++    p.state = leaveAccount(p.state, 'phone-2');
++    p.tick();
++    const back = adoptGuest(p.state, 'child-2', toy, p.now);
++    expect(back).toMatchObject({ id: 'child-2', guest: false, level: p.state.level, bag: p.state.bag });
++    expect(names(back)).toEqual(names(p.state));
++    expect(Object.values(back.creatures).every((c) => c.bound)).toBe(true);
++    expect(back.stats).toEqual(p.state.stats);
++    expect(brokenPromises(back, toy, p.now)).toEqual([]);
 +  });
 +});
 +
- describe('dates in the album', () => {
-   it.each(ZONES)('keep the day and forget the hour after three months (zone %i)', (tz) => {
-     const p = new Play({ now: '2026-10-14T16:41:07Z', tz });
+ describe('an older save', () => {
+   it('gets what is new and loses nothing', () => {
+     const p = played();

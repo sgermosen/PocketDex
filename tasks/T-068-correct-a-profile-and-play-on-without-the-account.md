@@ -8,7 +8,7 @@ area: app
 status: taken
 since: 2026-12-30 06:43
 by: 2026-12-30-a
-needs: [T-030, T-060, T-072, T-075]
+needs: [T-060, T-072, T-075]
 files: [packages/core/src/guest.ts, packages/core/src/api.ts, packages/core/src/routes.ts, packages/core/test/saves.test.ts, apps/server/src/services/players.ts, apps/server/src/services/families.ts, apps/server/src/routes/family.ts, apps/server/test/accounts/family.test.ts, apps/server/README.md, apps/mobile/src/contracts/state.ts, apps/mobile/src/state/game/types.ts, apps/mobile/src/state/game/store.ts, apps/mobile/src/state/session/store.ts, apps/mobile/src/features/safety/*, apps/mobile/src/features/account/*, apps/mobile/src/features/family/*, apps/mobile/src/features/globe/*, packages/i18n/src/en/*, packages/i18n/src/es/*, apps/mobile/test/session.test.ts, apps/mobile/test/game-players.test.ts, apps/mobile/test/privacy-gate.test.ts, e2e/play-on.spec.ts (new)]
 verify: npx vitest run --project core saves && npx vitest run --project server accounts/ && npx vitest run --project mobile session game-players privacy-gate && npm run e2e -- play-on
 parts: []
@@ -65,4 +65,4 @@ deleted the phone gets no new days any more, and after two days nobody appears i
 - [ ] `npm run check` is green.
 
 ## Where it stands
-Just started.
+Not begun. **Changed by the lead (30 December, 06:45 UTC):** this task waited for T-030 (the welcome) because of `LookPicker`. That has been there since the morning, and T-030 is only being looked at, so everything here can begin; nobody may change its files from here.

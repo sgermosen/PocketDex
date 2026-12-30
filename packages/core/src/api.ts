@@ -247,6 +247,12 @@ export interface CreateKidRequest {
   /** Parental consent text version that was accepted. */
   consentVersion: string;
 }
+/** What a grown-up corrects about a child. Only what has changed; name and figure come from the lists of the game. */
+export interface ChangeKidRequest {
+  ageBand?: Exclude<AgeBand, 'adult'>;
+  nickname?: string;
+  avatar?: AvatarLook;
+}
 
 export interface MeResponse {
   me: MemberInfo;

@@ -61,4 +61,8 @@ clock of the sensor counts (`test/steps.test.ts`). The emulator has such a senso
 
 4. (06:22 UTC, `finger-my9qf3rf`) Now it said why, with everything that the third try had changed: Android's eyes (`AccessibilityInteractionClient`) look for the letter box of the *main* thread, and a program of the shell has none by itself. The tools of Android make one first. `Finger.main` does the same now, and obeys in a thread of its own
 
+**Written while the fifth try stood in the queue (06:41 UTC), so it is only in the sixth one:** a touch that waits for five seconds means "not responding", and Android would take the app away for it: `am set-debug-app` lets it take its time. The day ends by itself after 34 minutes, before the machine is taken away. Two thumbs that were
+not seen stay longer the next time. A walk that counts nothing after 120 steps stops there.
+**It cannot walk yet:** the emulator gives the accelerometer only every 200 ms to an app without `HIGH_SAMPLING_RATE_SENSORS`, and then `AccelerationSteps` counts nothing (found by the review of the app, true for every phone without a step counter from Android 12 on). The two lines are asked for in T-099; they need a new native build.
+
 **Next step:** read the fifth try. If it dies again and the reason does not help: `uiautomator dump` for the eyes and `input motionevent` for one finger work everywhere, two thumbs need `InputManager.injectInputEvent` from `Finger.java` alone, without `UiAutomation`.

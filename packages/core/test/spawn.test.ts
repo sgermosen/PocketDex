@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { GameContent, Ring, SpawnView } from '../src/index.ts';
+import type { EventDef, GameContent, Ring, SpawnView } from '../src/index.ts';
 import {
   BALANCE,
   carnivalHour,
@@ -158,6 +158,47 @@ describe('a cell of the map', () => {
     expect(slots.every((s) => wildAt(toy, only15, 0, s, midnight - 1, 0) === null)).toBe(true);
   });
 
+  describe('that a phone without a network draws from an older list', () => {
+    const slots = Array.from({ length: 1_500 }, (_, i) => i);
+    const people = (c: GameContent) => slots.map((slot) => wildAt(c, view(), 0, slot, window, 0));
+    const today = { start: '10-01', end: '10-31' };
+    const guest: EventDef = { ...toyRaw.events[1]!, id: 'surprise', window: today, quests: [] };
+    const { species } = toyRaw;
+    const newcomer = { ...species.find((s) => s.id === 'pond')!, id: 'newcomer', line: 'newcomer' };
+    const stars = regionStars(toy, 'meadow', 5);
+    const one = species.find((s) => s.realm === 'meadow' && s.rarity === 'common' && !stars.includes(s.id))!.id;
+
+    it.each<[string, string, GameContent]>([
+      ['whoever rests', one, toyWith({ disabledSpecies: [one] })],
+      ['somebody new', 'newcomer', toyWith({}, { species: [newcomer, ...species] })],
+      [
+        'somebody who is rarer now',
+        one,
+        toyWith({}, { species: species.map((s) => (s.id === one ? { ...s, rarity: 'uncommon' } : s)) }),
+      ],
+      ['a festival that the console has added', 'tadpole', toyWith({ events: [guest] })],
+    ])('changes only the places of %s', (_, who, changed) => {
+      expect(regionStars(changed, 'meadow', 5)).toEqual(stars);
+      const [before, after] = [people(toy), people(changed)];
+      const others = slots.filter((i) => before[i]?.speciesId !== who && after[i]?.speciesId !== who);
+      expect(others.map((i) => after[i])).toEqual(others.map((i) => before[i]));
+      expect(others.length).toBeLessThan(slots.length);
+    });
+
+    it('keeps the stars of the neighbourhood and the guests of the ride as well', () => {
+      const p = new Play();
+      p.tick();
+      const guests = rideGuests(toy, p.state, p, 2);
+      for (const id of species.filter((s) => s.stage === 1).map((s) => s.id)) {
+        const without = toyWith({ disabledSpecies: [id] });
+        const missing = (old: string[], now: string[]) => old.filter((x) => x !== id && !now.includes(x));
+        expect(missing(stars, regionStars(without, 'meadow', 5))).toEqual([]);
+        // the odds of the others grow when somebody of their rarity rests, so one of them can overtake another one
+        expect(missing(guests, rideGuests(without, p.state, p, 2)).length).toBeLessThanOrEqual(1);
+      }
+    });
+  });
+
   it('has a well or not, for ever', () => {
     const share = Array.from({ length: 4000 }, (_, i) => i).filter(wellAt).length / 4000;
     expect(share).toBeCloseTo(BALANCE.well.activeShare, 1);
@@ -202,6 +243,24 @@ describe('the carnival', () => {
 });
 
 describe('Cloud Ride guests', () => {
+  it('are never the same one twice, also when a festival invites somebody from this globe', () => {
+    const window = { start: '10-01', end: '10-31' };
+    const party: EventDef = {
+      ...toyRaw.events[1]!,
+      id: 'party',
+      window,
+      species: ['kite'],
+      spawnShare: 0.9,
+      quests: [],
+    };
+    const p = new Play({ content: toyWith({ events: [party] }) });
+    for (let i = 0; i < 14; i++) {
+      p.toNextDay().tick();
+      const guests = rideGuests(p.content, p.state, p, 2);
+      expect(new Set(guests).size).toBe(BALANCE.limits.rideGuests);
+    }
+  });
+
   it('are three, known before, the same all day, never a legend', () => {
     const p = new Play();
     p.tick();
