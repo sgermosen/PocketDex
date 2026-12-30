@@ -124,13 +124,13 @@ what is different now. **MUST** comes first; for all others the line names the e
 - [ ] radiabuela: First of all a radiator: ribs, tap, feet, the face on the ribs; the crocheted shawl over it.
 
 **Puddle Harbor**
-- [ ] castlump: **MUST** (with Moatilda). Too close to a known pair of living sand castles. The sand still has the shape of the bucket: round ribs, a star printed on top, a small flag, the red handle still on it; rosy sand full of bits of shell; nothing stuck in the head, no lump falling off.
-- [ ] moatilda: **MUST.** The lady of the castle: round like a cake with blue roofs of mussel shells, small windows, a drawbridge; the moat is her swinging blue skirt with a paper boat; arms of water or of seaweed ribbon, never of sand; proud and friendly, no angry brows in a wall.
-- [ ] clamute: Not a blue shell with pink inside and a pearl. Another shell (amber, green, violet), its pearl is a bell without a clapper, the eyes sit on the rim and do not float.
-- [ ] chorustacean: Not a red singing crab: violet or sea green, the shell a gong of brass.
-- [ ] muchlonger: Nothing like bowels: a wind sock or hose in clear stripes of yellow, white and blue, a clean ring at the end, awake eyes.
-- [ ] armaduck: No pipe. A ring for soap bubbles or a spyglass.
-- [ ] spadoodle: The face is free: arms down, eyes with their white, the handle in a second colour.
+- [x] castlump: **MUST** (with Moatilda). Too close to a known pair of living sand castles. The sand still has the shape of the bucket: round ribs, a star printed on top, a small flag, the red handle still on it; rosy sand full of bits of shell; nothing stuck in the head, no lump falling off. **Now:** it wears the blue bucket upside down as a helmet, the handle under its chin, a red flag in its hand; the potato in its text is a bucket now.
+- [x] moatilda: **MUST.** The lady of the castle: round like a cake with blue roofs of mussel shells, small windows, a drawbridge; the moat is her swinging blue skirt with a paper boat; arms of water or of seaweed ribbon, never of sand; proud and friendly, no angry brows in a wall. **Now:** a lady: a round tower with three roofs of mussel shell, a skirt of water with foam, paper boat and drawbridge, arms of water, a proud smile.
+- [x] clamute: Not a blue shell with pink inside and a pearl. Another shell (amber, green, violet), its pearl is a bell without a clapper, the eyes sit on the rim and do not float. **Now:** amber scallop, lilac inside, a bell without a clapper hangs where the uvula is, the eyes are bumps of the rim, the bubble is solid and shows three dots.
+- [x] chorustacean: Not a red singing crab: violet or sea green, the shell a gong of brass. **Now:** sea green, a brass gong in a wooden frame on its back, a mallet in the claw, the choir of four coral shells on the beam.
+- [x] muchlonger: Nothing like bowels: a wind sock or hose in clear stripes of yellow, white and blue, a clean ring at the end, awake eyes. **Now:** yellow, white and blue in three tidy loops, a clean blue ring, no tongue, big awake eyes; the snail overtakes beside it.
+- [x] armaduck: No pipe. A ring for soap bubbles or a spyglass. **Now:** the dark bath plug is gone, it holds a brass spyglass away from its beak.
+- [x] spadoodle: The face is free: arms down, eyes with their white, the handle in a second colour. **Now:** fists on its hips, eyes with their white, the handle is yellow on both spades.
 - [ ] stayfish: It stays because it is so comfortable: it leans on its stone, face twice as large and happy, sunny orange with light spots.
 - [ ] foghankie: **MUST.** Not a covered person of whom one sees only the eyes. A handkerchief with four knotted corners as a cap, the whole face free, the horn in the hand beside the mouth, blue and white.
 - [ ] tidelia: So pale that it disappears. Strong colours from sea green to coral, a clear face.

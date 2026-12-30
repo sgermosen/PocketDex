@@ -165,7 +165,7 @@ export const globe: GlobeText = {
     // ------------------------------------------------------------ sandcastle against tide
     castlump: {
       moment: 'Nació debajo de un balde que alguien levantó muy, muy despacito. Medio castillo se quedó adentro.',
-      mischief: 'Dice que es un palacio. Todo el mundo ve una papa, pero nadie se lo dice.',
+      mischief: 'Dice que es un palacio. Todo el mundo ve un balde, pero nadie se lo dice.',
       gift: 'Se cae, se levanta y se pone de corona un regalito del mar.',
       askTogether: '¿Qué te salió muy distinto de como lo imaginabas?',
       trick: 'Derrumbito',

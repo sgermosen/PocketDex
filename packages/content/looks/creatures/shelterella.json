@@ -171,108 +171,88 @@
      "id": "beads",
      "parts": [
       {
-       "shape": "ball",
-       "r": 0.034,
+       "id": "bead0",
+       "use": "drop",
+       "size": 0.06,
        "at": [
         0.312,
         -0.2,
         0.753
        ],
-       "c": "b",
-       "mat": "gloss",
-       "nu": 10,
-       "nv": 7
+       "c": "d",
+       "mat": "jelly"
       },
       {
-       "shape": "ball",
-       "r": 0.034,
+       "id": "bead1",
+       "use": "drop",
+       "size": 0.06,
        "at": [
         0.753,
         -0.2,
         0.312
        ],
-       "c": "b",
-       "mat": "gloss",
-       "nu": 10,
-       "nv": 7
+       "c": "d",
+       "mat": "jelly"
       },
       {
-       "shape": "ball",
-       "r": 0.034,
+       "id": "bead2",
+       "use": "drop",
+       "size": 0.06,
        "at": [
         0.753,
         -0.2,
         -0.312
        ],
-       "c": "b",
-       "mat": "gloss",
-       "nu": 10,
-       "nv": 7
+       "c": "d",
+       "mat": "jelly"
       },
       {
-       "shape": "ball",
-       "r": 0.034,
+       "id": "bead3",
+       "use": "drop",
+       "size": 0.06,
        "at": [
         0.312,
         -0.2,
         -0.753
        ],
-       "c": "b",
-       "mat": "gloss",
-       "nu": 10,
-       "nv": 7
+       "c": "d",
+       "mat": "jelly"
       },
       {
-       "shape": "ball",
-       "r": 0.034,
+       "id": "bead4",
+       "use": "drop",
+       "size": 0.06,
        "at": [
         -0.312,
         -0.2,
         -0.753
        ],
-       "c": "b",
-       "mat": "gloss",
-       "nu": 10,
-       "nv": 7
+       "c": "d",
+       "mat": "jelly"
       },
       {
-       "shape": "ball",
-       "r": 0.034,
+       "id": "bead5",
+       "use": "drop",
+       "size": 0.06,
        "at": [
         -0.753,
         -0.2,
         -0.312
        ],
-       "c": "b",
-       "mat": "gloss",
-       "nu": 10,
-       "nv": 7
+       "c": "d",
+       "mat": "jelly"
       },
       {
-       "shape": "ball",
-       "r": 0.034,
-       "at": [
-        -0.753,
-        -0.2,
-        0.312
-       ],
-       "c": "b",
-       "mat": "gloss",
-       "nu": 10,
-       "nv": 7
-      },
-      {
-       "shape": "ball",
-       "r": 0.034,
+       "id": "bead7",
+       "use": "drop",
+       "size": 0.06,
        "at": [
         -0.312,
         -0.2,
         0.753
        ],
-       "c": "b",
-       "mat": "gloss",
-       "nu": 10,
-       "nv": 7
+       "c": "d",
+       "mat": "jelly"
       }
      ]
     }

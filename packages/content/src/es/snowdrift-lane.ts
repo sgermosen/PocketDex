@@ -394,8 +394,8 @@ export const globe: GlobeText = {
       trick: 'Nevada de bolsillo',
     },
     frousers: {
-      // pantalón + tieso
-      name: 'Pantatieso',
+      // pantalón + frío
+      name: 'Pantafrío',
       moment: 'Nació cuando uno de esos pantalones volvió del tendedero, tieso de frío, y se quedó de pie en la cocina, como una visita.',
       mischief: 'No se atreve a sentarse. Dice: "Qué frío, ¿no?". Una hora después dice: "Sí, qué frío".',
       gift: 'Camina delante de ti por la nieve honda y te deja huellas justo de tu tamaño.',

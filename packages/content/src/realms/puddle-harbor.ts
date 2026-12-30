@@ -42,7 +42,7 @@ export const species = inRealm('puddle-harbor', 81, [
       trick: ['spin', 'Which Way?'],
     },
     {
-      id: 'muchlonger', name: 'Muchlonger', tint: ['#b8707c', '#f0e2c6'], mood: 'gloomy', ring: 1,
+      id: 'muchlonger', name: 'Muchlonger', tint: ['#ffc93f', '#3f7fd0'], mood: 'gloomy', ring: 1,
       moment: 'Born in a traffic jam, after the last grape, the last song and the last good idea.',
       mischief: 'Answers "How much longer?" with "Yes."',
       gift: 'Knows a game for each kilometre, even for the grey ones.',
@@ -62,15 +62,15 @@ export const species = inRealm('puddle-harbor', 81, [
   // ------------------------------------------------------------ sandcastle against tide
   ...family({ element: 'pebble', mood: 'scared', seal: 'triangle', treat: 'honey-toast', ring: 1, build: 'sturdy' }, [
     {
-      id: 'castlump', name: 'Castlump', tint: ['#e6c07a', '#ff8d78'], rarity: 'uncommon',
+      id: 'castlump', name: 'Castlump', tint: ['#f1b893', '#2c6db0'], rarity: 'uncommon',
       moment: 'Born under a bucket that was lifted very, very slowly. Half of the castle stayed inside.',
-      mischief: 'Says it is a palace. Everybody is too polite to say "potato".',
+      mischief: 'Says it is a palace. Everybody is too polite to say "bucket".',
       gift: 'Falls over, gets up, and puts a seashell on top.',
       askTogether: 'What turned out quite different from your plan?',
       trick: ['shrink', 'Small Landslide'],
     },
     {
-      id: 'moatilda', name: 'Moatilda', tint: ['#b98545', '#35a3ae'], rarity: 'rare', mood: 'grumpy',
+      id: 'moatilda', name: 'Moatilda', tint: ['#e8a680', '#3a9fd8'], rarity: 'rare', mood: 'grumpy',
       moment: 'Born ten minutes before the sea arrived, when four people dug with one spade, two spoons and a flip-flop.',
       mischief: 'Shouts "Deeper! Deeper!" from the top tower and never touches the spade.',
       gift: 'Keeps the waves away until you have finished your sentence.',
@@ -106,7 +106,7 @@ export const species = inRealm('puddle-harbor', 81, [
       trick: ['dance', 'Claw Can-Can'],
     },
     {
-      id: 'chorustacean', name: 'Chorustacean', tint: ['#dd4b3e', '#e7b73f'], ring: 1,
+      id: 'chorustacean', name: 'Chorustacean', tint: ['#35a98a', '#efb93c'], ring: 1,
       moment: 'Born at a red light, windows open, when the car in the next lane joined in the chorus.',
       mischief: 'Sings four voices at once, and three of them are guessing.',
       gift: 'Has a part for everybody, even for people who only know "la la la".',
@@ -182,7 +182,7 @@ export const species = inRealm('puddle-harbor', 81, [
       trick: ['wink', 'It Is for You'],
     },
     {
-      id: 'clamute', name: 'Clamute', tint: ['#3f62a8', '#f6bccb'], mood: 'shy', ring: 1,
+      id: 'clamute', name: 'Clamute', tint: ['#f0983a', '#a88fe0'], mood: 'shy', ring: 1,
       moment: 'Born at the end of Auntie’s best story, when the whole screen shouted: "You are on mute!"',
       mischief: 'Talks for ten minutes without a sound, then asks: "And what do you think?"',
       gift: 'Hears you, even when no sound comes out.',

@@ -5,7 +5,7 @@ import type { Locator } from '@playwright/test';
 import { largeLetters } from './support/evening.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
-import { root } from './support/ports.mjs';
+import { root, urls } from './support/ports.mjs';
 
 const FOLDER = join(root, '.shots/photo');
 
@@ -173,7 +173,8 @@ test('another globe, eight stickers and every frame', async ({ game }) => {
     fine: ON_FRIENDS,
   });
 
-  // a finger drags one, a touch chooses it
+  // a finger drags one, a touch chooses it. The tablet is a phone again only after a moment
+  await game.settled();
   const heart = game.control('Heart, top left');
   const from = (await heart.boundingBox())!;
   await game.page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
@@ -404,7 +405,6 @@ test('small hands that drum on everything make one picture, and lose nothing', a
   await expect(game.text('Kept. You find it with your photos.')).toBeHidden({ timeout: 15_000 });
   await game.settled();
   const far = await apart(game, copy);
-  console.log('late heart', far);
   expect(far.worst).toBeLessThan(90);
 
   // one sticker after the other, faster than they can fly
@@ -490,7 +490,7 @@ test('a Spanish family without network, and somebody who has everything', async 
     return content.species.length;
   });
   expect(many).toBeGreaterThan(300);
-  await game.page.context().setOffline(true);
+  await game.page.context().route(`${urls.api}/**`, (route) => route.abort());
   // the last ones live on a globe whose pack is not on this phone
   await game.do((g, last) => g.nav.push('photo', { uids: ['all-0', 'all-5', `all-${last}`] }), many - 1);
   await game.at('photo');
@@ -503,7 +503,6 @@ test('a Spanish family without network, and somebody who has everything', async 
   await game.page.getByTestId('photo-take').click();
   await expect(game.page.getByTestId('photo-another')).toBeVisible({ timeout: 40_000 });
   await game.picture('has-everything-print', { languages: ['es'] });
-  await game.page.context().setOffline(false);
 });
 
 test('for the ear: everything has a name, in the order in which it is needed', async ({ game }) => {
@@ -516,9 +515,21 @@ test('for the ear: everything has a name, in the order in which it is needed', a
       .filter((one) => !one.closest('[aria-hidden=true]') && !one.closest('[data-testid^=harness]') && one.offsetParent)
       .map((one) => one.getAttribute('aria-label') ?? one.textContent ?? ''),
   );
-  console.log(names.join(' | '));
   const order = ['Snoozle. Another pose', 'Heart, top left', 'Friends', 'Heart', 'Take the picture', 'Another pose'];
   const places = order.map((name) => names.indexOf(name));
   expect(places.every((place) => place >= 0)).toBe(true);
   expect(places).toEqual([...places].sort((a, b) => a - b));
+});
+
+test('three friends and a heart: three touches with pictures on them, and nothing to read', async ({ game }) => {
+  await game.open({ age: 'little', stage: true });
+  await open(game, THREE);
+  const began = Date.now();
+  // found by their pictures and places, not by their words
+  await game.page.getByRole('tab').nth(2).click();
+  await game.page.getByTestId('photo-panel').getByRole('button').first().click();
+  await game.page.getByTestId('photo-take').click();
+  await expect(game.page.getByTestId('photo-print')).toBeVisible({ timeout: 55_000 });
+  // also here, where the 3D picture is drawn without a graphics card
+  expect(Date.now() - began).toBeLessThan(60_000);
 });

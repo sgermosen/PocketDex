@@ -340,7 +340,7 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
               setChosen(null);
             }}
           />
-          <View style={[styles.shelf, { height: plate + SPACE.small }]}>
+          <View style={[styles.shelf, { height: plate + SPACE.small }]} testID="photo-panel">
             {arrows ? (
               <View style={styles.arrows}>
                 <IconButton icon="sign-left" label={t('photo.left')} onPress={push(-1, 0)} />
