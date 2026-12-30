@@ -9,12 +9,12 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { nav } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useStage, useStageMissing } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
-import { Icon, IconButton, SPACE, StoryPlayer, useText, useTheme } from '../../ui/index.ts';
+import { Icon, READING_WIDTH, SPACE, StoryPlayer, useTheme } from '../../ui/index.ts';
 import { ShelfGlobe } from './ShelfGlobe.tsx';
+import { BackButton } from './Talk.tsx';
 
 /** Until the bubble was measured: speaker and three lines. */
 const FIRST_GUESS = 340;
@@ -23,8 +23,7 @@ const FALL_MS = 520;
 const WATCH = 76;
 
 /** Beat 4. Nana shows the first globe, and somebody who has no time runs through it. */
-export function ShelfStory({ onDone }: { onDone(): void }) {
-  const t = useText();
+export function ShelfStory({ onDone, onFoot }: { onDone(): void; onFoot(points: number): void }) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const content = useGame((g) => g.content);
@@ -44,6 +43,7 @@ export function ShelfStory({ onDone }: { onDone(): void }) {
     onDone();
   };
   const ground = height - insets.bottom - talk;
+  useEffect(() => onFoot(ground), [ground, onFoot]);
   const globe = Math.round(Math.min(480, width * 0.86, (ground - top) * 0.94));
   return (
     <View style={[styles.screen, { paddingTop: top, paddingBottom: insets.bottom }]}>
@@ -65,15 +65,9 @@ export function ShelfStory({ onDone }: { onDone(): void }) {
           onHeight={(points) => setTalk((most) => Math.max(most, points))}
         />
       </View>
-      <IconButton
-        icon="sign-back"
-        label={t('common.button.back')}
-        feeling="back"
-        size={48}
-        onPress={nav.back}
-        style={[styles.back, { top }]}
-        testID="welcome-back"
-      />
+      <View style={[styles.corner, { top }]} pointerEvents="box-none">
+        <BackButton />
+      </View>
     </View>
   );
 }
@@ -120,7 +114,14 @@ function LostWatch({ from, to, size, beside }: { from: number; to: number; size:
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   told: { flex: 1 },
-  back: { position: 'absolute', left: SPACE.normal },
+  // where it is in all other beats, also on a tablet
+  corner: {
+    position: 'absolute',
+    alignSelf: 'center',
+    width: '100%',
+    maxWidth: READING_WIDTH,
+    paddingHorizontal: SPACE.normal,
+  },
   shelf: { position: 'absolute', left: 0, right: 0, alignItems: 'center', justifyContent: 'flex-end' },
   watch: { position: 'absolute', top: 0, alignSelf: 'center' },
 });

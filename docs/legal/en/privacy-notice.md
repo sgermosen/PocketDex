@@ -61,7 +61,8 @@ cheats a child.
 
 We never receive these things, and we cannot look at them:
 
-- your position, your way, and the place of your magic globe. We only know how big the globe is, and whether you walk in its inner, middle or outer part;
+- your position, your way, and the place of your magic globe. We only know how big the globe is, whether you walk in its inner, middle or outer part, and a number
+  from 0 to 63 that says which creatures are common there. Each of these numbers stands for about 300,000 areas of the Earth;
 - the map that you downloaded;
 - single steps and the compass. We only get the metres that come out of them;
 - what the camera sees. A photo is saved only when a grown-up taps "save";

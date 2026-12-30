@@ -16,7 +16,7 @@ export const placeGlobe = {
   leaves: {
     open: '¿Qué se envía?',
     title: 'Nunca el lugar de tu globo',
-    text: 'Para dibujar las calles, este teléfono pide a nuestro servidor cuadrados grandes del mapa, de unos 5 a 10 kilómetros de lado. Eso dice qué ciudad es, no qué calle. La petición no lleva nombre ni cuenta.',
+    text: 'Para dibujar las calles, este teléfono pide a nuestro servidor cuadrados grandes del mapa, de unos 5 a 10 kilómetros de lado, sin nombre ni cuenta. Eso dice qué ciudad es, no qué calle. Una cuenta solo recibe un número del 0 al 63: dice qué criaturas son comunes ahí.',
     more: 'Leer todo',
   },
 

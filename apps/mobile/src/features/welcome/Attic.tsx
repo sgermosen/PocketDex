@@ -3,6 +3,7 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { Sparkles } from '../../fx/index.ts';
+import { useTheme } from '../../ui/index.ts';
 
 const DUST = ['#ffe9b8', '#c9d4ff'] as const;
 
@@ -11,10 +12,13 @@ export interface AtticProps {
   lit: boolean;
   /** false = the globe was taken from the edge of the table, somebody looks into it. */
   globe?: boolean;
+  /** Points from the top down to the foot of what stands in the middle, see Stands.tsx. null = nobody has measured it yet. */
+  foot?: number | null;
 }
 
 /** Nana's attic at night, painted for phones that cannot show it in 3D. Everything stands where it stands there. */
-export function Attic({ lit, globe = true }: AtticProps) {
+export function Attic({ lit, globe = true, foot = null }: AtticProps) {
+  const { calm } = useTheme();
   const { width, height } = useWindowDimensions();
   const warmth = useSharedValue(lit ? 1 : 0);
   useEffect(() => {
@@ -23,6 +27,12 @@ export function Attic({ lit, globe = true }: AtticProps) {
   const warm = useAnimatedStyle(() => ({ opacity: warmth.value }));
   const unit = Math.min(width, height * 0.62);
   const table = height * TABLE;
+  const higher = foot === null ? 0 : Math.max(0, table - (foot - unit * IN_FRONT));
+  const rise = useSharedValue(higher);
+  useEffect(() => {
+    rise.value = withTiming(higher, { duration: calm ? 0 : RISE_MS });
+  }, [higher, calm, rise]);
+  const onTable = useAnimatedStyle(() => ({ transform: [{ translateY: -rise.value }] }));
   const pane = unit * 0.34;
   const window = { x: width / 2 + unit * 0.46 - pane, y: height * 0.09 };
   // from the upper left and the lower right edge of the glass down to the table
@@ -48,21 +58,23 @@ export function Attic({ lit, globe = true }: AtticProps) {
       <View style={{ position: 'absolute', left: window.x, top: window.y }}>
         <Window size={pane} />
       </View>
-      <View style={{ position: 'absolute', left: width / 2 - unit * 0.49, top: table - unit * 0.17 }}>
-        <Books size={unit * 0.24} />
-      </View>
-      <View style={[styles.table, { top: table }]}>
-        <View style={styles.edge} />
-        {[0.24, 0.52, 0.8].map((at) => (
-          <View key={at} style={[styles.seam, { top: `${at * 100}%` }]} />
-        ))}
-      </View>
-      {globe ? (
-        <View style={{ position: 'absolute', right: width / 2 - unit * 0.48, top: table - unit * 0.13 }}>
-          <SnowGlobe size={unit * 0.23} />
+      <Animated.View style={[StyleSheet.absoluteFill, onTable]}>
+        <View style={{ position: 'absolute', left: width / 2 - unit * 0.49, top: table - unit * 0.17 }}>
+          <Books size={unit * 0.24} />
         </View>
-      ) : null}
-      <Animated.View style={[StyleSheet.absoluteFill, styles.lamp, warm]} />
+        <View style={[styles.table, { top: table, height }]}>
+          <View style={styles.edge} />
+          {[0.13, 0.28, 0.43, 0.58].map((at) => (
+            <View key={at} style={[styles.seam, { top: `${at * 100}%` }]} />
+          ))}
+        </View>
+        {globe ? (
+          <View style={{ position: 'absolute', right: width / 2 - unit * 0.48, top: table - unit * 0.13 }}>
+            <SnowGlobe size={unit * 0.23} />
+          </View>
+        ) : null}
+        <Animated.View style={[StyleSheet.absoluteFill, styles.lamp, warm]} />
+      </Animated.View>
       <Sparkles share={0.3} tints={DUST} />
     </View>
   );
@@ -70,6 +82,9 @@ export function Attic({ lit, globe = true }: AtticProps) {
 
 /** Where the wood begins, as a share of the height: everything that stands on it stands below this line. */
 const TABLE = 0.46;
+/** What stands in the middle stands this far in front of the edge, as a share of the unit. Where it is higher up, the table comes along. */
+const IN_FRONT = 0.12;
+const RISE_MS = 420;
 
 /** Beams of the roof run up to the ridge. */
 const Rafters = ({ width, height }: { width: number; height: number }) => (
@@ -139,8 +154,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: 0,
-    backgroundImage: 'linear-gradient(180deg, #5b3a45 0%, #4a2d3c 40%, #34203a 100%)',
+    backgroundImage: 'linear-gradient(180deg, #5b3a45 0%, #4a2d3c 22%, #34203a 54%)',
   },
   edge: { height: 5, backgroundColor: 'rgba(190,170,220,0.28)' },
   seam: { position: 'absolute', left: 0, right: 0, height: 2, backgroundColor: 'rgba(24,14,34,0.32)' },

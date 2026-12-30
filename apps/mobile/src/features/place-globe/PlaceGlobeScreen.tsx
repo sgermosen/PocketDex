@@ -90,13 +90,14 @@ export function PlaceGlobeScreen() {
         setWay([{ ...onMap(where, 'now', old !== null && !where.salt), id } as Stop]);
         return;
       }
+      // behind these words the map shows already where it stays
+      if (old) setWay(start());
       await tell({
         icon: 'place-globe',
         title: t('placeGlobe.enough.title'),
         text: t('placeGlobe.enough.text'),
         grownUp: true,
       });
-      if (old) setWay(start());
     } catch (error) {
       toast({ text: problemText(t, error) });
     }

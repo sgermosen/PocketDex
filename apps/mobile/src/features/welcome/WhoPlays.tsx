@@ -18,6 +18,7 @@ import {
 } from '../../ui/index.ts';
 import { DrawnLantern, lanternSize } from './DrawnLantern.tsx';
 import { readAloudFor } from './keeper.ts';
+import { Stands } from './Stands.tsx';
 import { Talk } from './Talk.tsx';
 
 /** Points. They grow like the marks on a door frame, so nobody has to read the ages. */
@@ -33,7 +34,7 @@ const COLUMNS = 2;
 const TABLET = 1_000;
 
 /** Beat 2. Whoever plays is found by size, not by a birthday. */
-export function WhoPlays({ onChosen }: { onChosen(): void }) {
+export function WhoPlays({ onChosen, onFoot }: { onChosen(): void; onFoot(points: number): void }) {
   const t = useText();
   const { calm } = useTheme();
   const { width, height } = useWindowDimensions();
@@ -42,6 +43,7 @@ export function WhoPlays({ onChosen }: { onChosen(): void }) {
   const room = Math.min(width, READING_WIDTH) - SPACE.normal * 2;
   const wide = Math.floor((room - SPACE.small * (COLUMNS - 1)) / COLUMNS);
   const scale = height >= TABLET ? 1.5 : 1;
+  const lantern = lanternSize(width, height) * 0.76;
 
   const choose = (ageBand: AgeBand): void => {
     const { phase, startGuest, run } = useGame.getState();
@@ -114,8 +116,10 @@ export function WhoPlays({ onChosen }: { onChosen(): void }) {
           </View>
         </>
       }
-      instead={<DrawnLantern size={lanternSize(width, height) * 0.76} />}
-    />
+      instead={<DrawnLantern size={lantern} />}
+    >
+      <Stands size={lantern} onFoot={onFoot} />
+    </OnStage>
   );
 }
 

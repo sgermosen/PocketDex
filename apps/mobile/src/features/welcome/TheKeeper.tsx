@@ -1,8 +1,8 @@
-import type { AvatarLook } from '@game/core';
+import type { AvatarLook, BodySize } from '@game/core';
 import { nickname } from '@game/core';
 import { useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeIn, useAnimatedStyle, useSharedValue, ZoomIn } from 'react-native-reanimated';
 import { services } from '../../services/index.ts';
 import { OnStage, useStageApi } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
@@ -11,6 +11,7 @@ import {
   Card,
   colours,
   Drawn,
+  glide,
   IconButton,
   keeperDrawing,
   LookPicker,
@@ -23,20 +24,24 @@ import {
 } from '../../ui/index.ts';
 import type { Draft } from './keeper.ts';
 import { lookOf, withLook } from './keeper.ts';
+import { Stands } from './Stands.tsx';
 import { Talk } from './Talk.tsx';
 
 /** Points of the drawing, on a tablet without the 3D picture. */
 const MOST = 460;
 const NARROW = 340;
+/** The drawing ends at the shoulders, so all of it is smaller for somebody small. */
+const TALL: Record<BodySize, number> = { small: 0.74, medium: 0.87, tall: 1 };
 
 export interface TheKeeperProps {
   draft: Draft;
   onChange(draft: Draft): void;
   onDone(): void;
+  onFoot(points: number): void;
 }
 
 /** Beat 3. The keeper stands on the table and changes with every touch. */
-export function TheKeeper({ draft, onChange, onDone }: TheKeeperProps) {
+export function TheKeeper({ draft, onChange, onDone, onFoot }: TheKeeperProps) {
   const t = useText();
   const { calm, leftHanded } = useTheme();
   const profile = useGame((g) => g.player.profile);
@@ -75,6 +80,7 @@ export function TheKeeper({ draft, onChange, onDone }: TheKeeperProps) {
   };
 
   const narrow = width < NARROW;
+  const size = Math.min(MOST, room * 0.94, width * 0.76);
   return (
     <OnStage
       scene={{ kind: 'showcase', subject: { keeper: { avatar: look, equipped: {} } } }}
@@ -119,7 +125,7 @@ export function TheKeeper({ draft, onChange, onDone }: TheKeeperProps) {
           key={rolls}
           entering={rolls && !calm ? ZoomIn.springify().damping(11).stiffness(260) : FadeIn.duration(200)}
         >
-          <Drawn drawing={keeperDrawing(look)} size={Math.min(MOST, room * 0.94, width * 0.76)} />
+          <DrawnKeeper look={look} size={size} />
         </Animated.View>
       }
     >
@@ -128,6 +134,7 @@ export function TheKeeper({ draft, onChange, onDone }: TheKeeperProps) {
         pointerEvents="box-none"
         onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout.height)}
       >
+        <Stands size={size} onFoot={onFoot} />
         <View style={[styles.column, leftHanded && styles.mirrored]} pointerEvents="box-none">
           <IconButton
             icon="dice"
@@ -144,7 +151,23 @@ export function TheKeeper({ draft, onChange, onDone }: TheKeeperProps) {
   );
 }
 
+/** The keeper of phones without the 3D picture. It grows and shrinks in front of the eyes, and always stands on the table. */
+function DrawnKeeper({ look, size }: { look: AvatarLook; size: number }) {
+  const { calm } = useTheme();
+  const tall = useSharedValue(TALL[look.body]);
+  useEffect(() => {
+    tall.value = glide(TALL[look.body], calm);
+  }, [look.body, calm, tall]);
+  const grows = useAnimatedStyle(() => ({ transform: [{ scale: tall.value }] }));
+  return (
+    <Animated.View style={[styles.grows, grows]} testID="keeper-drawn">
+      <Drawn drawing={keeperDrawing(look)} size={size} />
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
+  grows: { transformOrigin: 'bottom' },
   free: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'flex-end' },
   // on a tablet the dice stay near the keeper
   column: {

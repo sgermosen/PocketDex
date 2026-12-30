@@ -50,6 +50,8 @@ export function WelcomeScreen() {
   const guest = useGame((g) => g.player.guest);
   const tune = useGame((g) => g.content.realmById.get(g.player.realm)?.theme.music) as MusicId | undefined;
   const [now, setNow] = useState(() => beginWith(who));
+  /** For the painted attic: where the lantern, the keeper or the globe of this beat stands. */
+  const [foot, setFoot] = useState<number | null>(null);
   // somebody has said an age, a phone was paired with a child, or a player was erased
   if (now.who !== who) setNow(beginWith(who));
   const { beat, lit, draft, friend, tied } = now;
@@ -87,7 +89,7 @@ export function WelcomeScreen() {
 
   return (
     <View style={styles.all} pointerEvents="box-none">
-      {missing && beat <= LAST_IN_THE_ATTIC ? <Attic lit={lit} globe={beat !== 4} /> : null}
+      {missing && beat <= LAST_IN_THE_ATTIC ? <Attic lit={lit} globe={beat !== 4} foot={foot} /> : null}
       <Animated.View
         key={beat}
         style={styles.all}
@@ -96,13 +98,13 @@ export function WelcomeScreen() {
         testID={`beat-${beat}`}
       >
         {beat === 1 ? (
-          <Lantern lit={lit} onLight={() => change({ lit: true })} onNext={() => go(2)} />
+          <Lantern lit={lit} onLight={() => change({ lit: true })} onNext={() => go(2)} onFoot={setFoot} />
         ) : beat === 2 ? (
-          <WhoPlays onChosen={() => go(3)} />
+          <WhoPlays onChosen={() => go(3)} onFoot={setFoot} />
         ) : beat === 3 ? (
-          <TheKeeper draft={draft} onChange={(next) => change({ draft: next })} onDone={() => go(4)} />
+          <TheKeeper draft={draft} onChange={(next) => change({ draft: next })} onDone={() => go(4)} onFoot={setFoot} />
         ) : beat === 4 ? (
-          <ShelfStory onDone={() => go(5)} />
+          <ShelfStory onDone={() => go(5)} onFoot={setFoot} />
         ) : beat === 7 ? (
           <Door onLeave={leave} />
         ) : beat === 6 && species ? (
@@ -113,7 +115,12 @@ export function WelcomeScreen() {
             onDone={() => change({ beat: 7, tied: false })}
           />
         ) : (
-          <FriendsToChoose friend={friend} onTouch={(id) => change({ friend: id })} onDone={() => go(6)} />
+          <FriendsToChoose
+            friend={friend}
+            onTouch={(id) => change({ friend: id })}
+            onDone={() => go(6)}
+            onFoot={setFoot}
+          />
         )}
       </Animated.View>
       {/* where the big button was lies the page about privacy now, or the picture of somebody */}

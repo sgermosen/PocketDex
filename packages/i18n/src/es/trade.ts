@@ -25,6 +25,7 @@ export const trade = {
   choose: '¿Quién puede mudarse?',
   stay: 'Tu equipo, tu compañero, tus favoritos y tu primer Brumigo siempre se quedan.',
   show: 'Mostrar a {name}',
+  showIt: 'Mostrar',
   nobodyFree: 'Todos se quedan contigo.',
 
   light: { show: 'Mostrar', answer: 'Responder', nod: 'Dos veces sí', grownUp: 'Sí de un adulto' },

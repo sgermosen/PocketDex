@@ -62,7 +62,8 @@ seguro en el que nadie engaña a un menor.
 
 Nunca recibimos estas cosas y no podemos verlas:
 
-- tu posición, tu camino y el lugar de tu globo mágico. Solo sabemos qué tamaño tiene el globo y si caminas por su parte interior, media o exterior;
+- tu posición, tu camino y el lugar de tu globo mágico. Solo sabemos qué tamaño tiene el globo, si caminas por su parte interior, media o exterior, y un número del
+  0 al 63 que dice qué criaturas son comunes ahí. Cada uno de esos números vale para unas trescientas mil zonas de la Tierra;
 - el mapa que descargaste;
 - los pasos uno a uno y la brújula. Solo recibimos los metros que salen de ellos;
 - lo que ve la cámara. Una foto se guarda solo si una persona adulta toca «Guardar»;

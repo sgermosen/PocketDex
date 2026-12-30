@@ -14,7 +14,7 @@ export const placeGlobe = {
   leaves: {
     open: 'What is sent?',
     title: 'Never the place of your globe',
-    text: 'To draw the streets, this phone asks our server for large squares of the map, each about 5 to 10 kilometres wide. That says which town, not which street. The question carries no name and no account.',
+    text: 'To draw the streets, this phone asks our server for large squares of the map, each about 5 to 10 kilometres wide, without a name or an account. That says which town, not which street. An account only gets a number from 0 to 63: it says which creatures are common there.',
     more: 'Read all about it',
   },
 

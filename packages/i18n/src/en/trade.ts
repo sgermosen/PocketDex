@@ -28,6 +28,8 @@ export const trade = {
   choose: 'Who may move?',
   stay: 'Your team, your buddy, favourites and your first friend always stay.',
   show: 'Show it to {name}',
+  /** On a very small phone a long name would be cut, and the face on the button says the same. */
+  showIt: 'Show it',
   /** Everybody who is at home belongs to those who stay. */
   nobodyFree: 'Everybody stays with you.',
 

@@ -82,7 +82,8 @@ export function ChooseFriend({ name, face, away, onShow, onBack }: ChooseFriendP
         <>
           {note ? <Note text={note} icon="trade" /> : null}
           <Button
-            label={t('trade.show', { name })}
+            label={width / fontScale < 340 ? t('trade.showIt') : t('trade.show', { name })}
+            said={t('trade.show', { name })}
             picture={<KeeperMedallion avatar={face} size={48} label="" />}
             size="big"
             wide

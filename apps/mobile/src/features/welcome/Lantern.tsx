@@ -23,6 +23,7 @@ import { DrawnLantern, lanternSize } from './DrawnLantern.tsx';
 import { GlowingName } from './GlowingName.tsx';
 import { Languages } from './Languages.tsx';
 import { Sparks } from './Sparks.tsx';
+import { Stands } from './Stands.tsx';
 
 /** Spark, spark, flame. */
 const STRIKES = 3;
@@ -51,10 +52,11 @@ export interface LanternProps {
   lit: boolean;
   onLight(): void;
   onNext(): void;
+  onFoot(points: number): void;
 }
 
 /** Beat 1. A dark attic, a lantern that glimmers in its sleep, and two people who wake it up. */
-export function Lantern({ lit, onLight, onNext }: LanternProps) {
+export function Lantern({ lit, onLight, onNext, onFoot }: LanternProps) {
   const t = useText();
   const { calm, language } = useTheme();
   const { width, height } = useWindowDimensions();
@@ -183,6 +185,7 @@ export function Lantern({ lit, onLight, onNext }: LanternProps) {
           />
         ) : null}
       </View>
+      <Stands size={lanternSize(width, height)} onFoot={onFoot} />
       {choosing ? (
         <Languages value={languageOf(language)} onChange={(locale) => useDevice.getState().change({ locale })} />
       ) : null}

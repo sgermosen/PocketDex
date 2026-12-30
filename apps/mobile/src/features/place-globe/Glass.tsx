@@ -125,7 +125,7 @@ export function Glass({ width, height, own, held, stands, meadow }: GlassProps) 
               strokeWidth={RIM + wide}
             />
           ))}
-          <Circle cx={middle} cy={middle} r={r} fill="url(#glass-body)" />
+          <Circle cx={middle} cy={middle} r={r} fill="url(#glass-body)" testID="place-glass" />
           {own === null ? null : (
             <G>
               <Path

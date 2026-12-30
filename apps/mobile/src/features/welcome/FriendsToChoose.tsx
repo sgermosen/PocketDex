@@ -8,6 +8,7 @@ import { useGame } from '../../state/index.ts';
 import { Button, CoachMark, READING_WIDTH, SPACE, TOUCH_BIG, useText, useTheme } from '../../ui/index.ts';
 import { Cushion } from './Cushion.tsx';
 import { DrawnLantern, lanternSize } from './DrawnLantern.tsx';
+import { Stands } from './Stands.tsx';
 import { Talk } from './Talk.tsx';
 
 const CUSHIONS = ['#ffb02e', '#e4574c', '#5fb7e8'] as const;
@@ -22,10 +23,11 @@ export interface FriendsToChooseProps {
   friend: SpeciesId | null;
   onTouch(friend: SpeciesId): void;
   onDone(): void;
+  onFoot(points: number): void;
 }
 
 /** Beat 5. Three sit in the Mist on Nana's table. A touch only says hello, the big button decides. */
-export function FriendsToChoose({ friend, onTouch, onDone }: FriendsToChooseProps) {
+export function FriendsToChoose({ friend, onTouch, onDone, onFoot }: FriendsToChooseProps) {
   const t = useText();
   const { calm } = useTheme();
   const { width, height } = useWindowDimensions();
@@ -34,6 +36,7 @@ export function FriendsToChoose({ friend, onTouch, onDone }: FriendsToChooseProp
   const [known, setKnown] = useState<readonly SpeciesId[]>(friend ? [friend] : []);
   const [help, setHelp] = useState(false);
   const chosen = friend ? content.speciesById.get(friend) : undefined;
+  const lantern = lanternSize(width, height) * 0.7;
 
   const room = Math.min(width, READING_WIDTH) - SPACE.normal * 2;
   const each = Math.floor((room - SPACE.small * (content.starters.length - 1)) / content.starters.length);
@@ -108,8 +111,10 @@ export function FriendsToChoose({ friend, onTouch, onDone }: FriendsToChooseProp
           </View>
         </>
       }
-      instead={<DrawnLantern size={lanternSize(width, height) * 0.7} />}
-    />
+      instead={<DrawnLantern size={lantern} />}
+    >
+      <Stands size={lantern} onFoot={onFoot} />
+    </OnStage>
   );
 }
 
