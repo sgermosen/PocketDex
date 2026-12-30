@@ -68,7 +68,7 @@ index a46e69670b3777f74f5487eae3ea4d007a072bd9..98e49e24dfbc3815c1b140034284a3ba
      </div>
 diff --git a/apps/admin/src/pages/overview/column-card.tsx b/apps/admin/src/pages/overview/column-card.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..6961e873d5d94b4e163bec52b3cabc7c9fd81b72
+index 0000000000000000000000000000000000000000..ddfd5e4c589b3bc614160376bed5149f2078a368
 --- /dev/null
 +++ b/apps/admin/src/pages/overview/column-card.tsx
 @@ -0,0 +1,63 @@
@@ -80,7 +80,7 @@ index 0000000000000000000000000000000000000000..6961e873d5d94b4e163bec52b3cabc7c
 +import type { Period, Reading } from './numbers.ts';
 +import { average, columnsOf } from './numbers.ts';
 +import { t } from './texts.ts';
-+import { TooFew } from './too-few.tsx';
++import { TooFew, without } from './too-few.tsx';
 +
 +export type ColumnPart = Omit<Series, 'values'> & { read: Reading };
 +
@@ -113,11 +113,11 @@ index 0000000000000000000000000000000000000000..6961e873d5d94b4e163bec52b3cabc7c
 +    );
 +  const columns = parts.map(({ read, ...part }) => ({ ...part, ...columnsOf(days, read, t.weekOf) }));
 +  const { places, weekly } = columns[0]!;
-+  const hasGaps = days.some((day) => parts.some(({ read }) => read(day) === null));
++  const silent = days.filter((day) => parts.some(({ read }) => read(day) === null));
 +  return (
 +    <DayChartCard
 +      title={title}
-+      text={[text, hasGaps && t.fewDays].filter(Boolean).join(' ')}
++      text={[text, without(silent.length)].filter(Boolean).join(' ')}
 +      label={title}
 +      kind="columns"
 +      height={168}
@@ -604,8 +604,73 @@ index f203e3dc2c8a85fe62e9649029635fdc99460ffc..19334cff2455b74491e80a381d391416
 -    </section>
 -  );
 -};
+diff --git a/apps/admin/src/pages/overview/since-the-start.tsx b/apps/admin/src/pages/overview/since-the-start.tsx
+index a3f01a826dc6c3d20f62abc7a46fc7aa4e099d2d..0a3368f6a6dbd6b42fdba320e605ff97923192f5 100644
+--- a/apps/admin/src/pages/overview/since-the-start.tsx
++++ b/apps/admin/src/pages/overview/since-the-start.tsx
+@@ -8,22 +8,22 @@ import { kilometres, moneyShort, number } from '../../lib/format.ts';
+ import { RARITY_COLORS, speciesName, title } from '../../lib/names.ts';
+ import { Card } from '../../ui/card.tsx';
+ import { t } from './texts.ts';
+-import { TooFew } from './too-few.tsx';
++import { TooFew, without } from './too-few.tsx';
+ 
+ export const SinceTheStart = ({ data }: { data: AdminMetrics }) => (
+   <div className="grid columns-2">
+     <div className="top-species">
+-      <TopSpecies list={data.topSpecies} />
++      <TopSpecies list={data.topSpecies} missing={data.totals.daysLeftOut} />
+     </div>
+     <div className="stack side-by-side">
+-      <RarityCard rarity={data.rarity} />
++      <RarityCard rarity={data.rarity} missing={data.totals.daysLeftOut} />
+       <Totals totals={data.totals} />
+     </div>
+   </div>
+ );
+ 
+-const TopSpecies = ({ list }: { list: AdminMetrics['topSpecies'] }) => (
+-  <Card title={t.topTitle} text={t.topText}>
++const TopSpecies = ({ list, missing }: { list: AdminMetrics['topSpecies']; missing: number }) => (
++  <Card title={t.topTitle} text={list ? `${t.topText} ${without(missing)}` : t.topText}>
+     {list === null && <TooFew />}
+     {list?.length === 0 && <p className="muted">{t.topEmpty}</p>}
+     {list !== null && list.length > 0 && (
+@@ -40,13 +40,13 @@ const TopSpecies = ({ list }: { list: AdminMetrics['topSpecies'] }) => (
+   </Card>
+ );
+ 
+-const RarityCard = ({ rarity }: { rarity: AdminMetrics['rarity'] }) =>
++const RarityCard = ({ rarity, missing }: { rarity: AdminMetrics['rarity']; missing: number }) =>
+   rarity === null ? (
+     <Card title={t.rarityTitle} text={t.rarityText}>
+       <TooFew />
+     </Card>
+   ) : (
+-    <ChartCard title={t.rarityTitle} text={t.rarityText}>
++    <ChartCard title={t.rarityTitle} text={`${t.rarityText} ${without(missing)}`}>
+       <PartsBar
+         label={t.rarityTitle}
+         parts={RARITIES.map((r) => ({ label: title(r), value: rarity[r], color: RARITY_COLORS[r] }))}
+@@ -66,9 +66,15 @@ const Totals = ({ totals }: { totals: AdminMetrics['totals'] }) => {
+     [t.totalHelped, say(totals.purified, number)],
+     [t.totalRevenue, moneyShort(totals.revenueCents)],
+   ] as const;
++  const text = totals.kilometres === null ? '' : without(totals.daysLeftOut, t.totalsLeftOut);
+   return (
+     <section className="card totals">
+-      <h2>{t.totals}</h2>
++      <div className="card-head">
++        <div className="grow">
++          <h2>{t.totals}</h2>
++          {text && <p>{text}</p>}
++        </div>
++      </div>
+       <dl>
+         {list.map(([name, value]) => (
+           <div key={name}>
 diff --git a/apps/admin/src/pages/overview/texts.ts b/apps/admin/src/pages/overview/texts.ts
-index 128f5c49d722d46343ef6d6437221c72fede5121..4ef29d6375ca86c8218abc365b33c44d8c9c6de0 100644
+index 128f5c49d722d46343ef6d6437221c72fede5121..7daac8e986c72f835b47c479271af51c2ad926ff 100644
 --- a/apps/admin/src/pages/overview/texts.ts
 +++ b/apps/admin/src/pages/overview/texts.ts
 @@ -25,6 +25,7 @@ export const t = {
@@ -625,6 +690,15 @@ index 128f5c49d722d46343ef6d6437221c72fede5121..4ef29d6375ca86c8218abc365b33c44d
    revenue: 'Revenue',
  
    together: 'Played together',
+@@ -71,7 +72,7 @@ export const t = {
+   minutesTitle: 'Minutes on the screen',
+   minutesText: 'Good only when the way grows as well.',
+   fewThatDay: 'too few families',
+-  fewDays: 'Days with too few families are left out.',
++  leftOut: (days: string): string => `Without ${days} on which too few families were out.`,
+ 
+   activeTitle: 'Active every day',
+   activeText: 'Everybody who took at least one step in the game.',
 @@ -86,8 +87,7 @@ export const t = {
    each: 'a day on average',
    day: 'Day',
@@ -635,6 +709,13 @@ index 128f5c49d722d46343ef6d6437221c72fede5121..4ef29d6375ca86c8218abc365b33c44d
      // in a narrow table the line may only break between the two dates
      `${from.replace(' ', '\u00a0')} to ${to.replace(' ', '\u00a0')}, a\u00a0day`,
  
+@@ -103,5 +103,6 @@ export const t = {
+   totalKilometres: 'Walked',
+   totalHelped: 'Brumigos helped',
+   totalRevenue: 'Revenue',
++  totalsLeftOut: (days: string): string => `Walked and helped: without ${days} on which too few families were out.`,
+   helpedToday: 'Brumigos helped',
+ } as const;
 diff --git a/apps/admin/src/pages/overview/tiles.tsx b/apps/admin/src/pages/overview/tiles.tsx
 new file mode 100644
 index 0000000000000000000000000000000000000000..56cb749a61c7596c6d9671a348fe1c1f9e260755
@@ -738,6 +819,22 @@ index 50e8e55bd4a7375db69b81957dc0097dbab208d7..aea121fabfaac6211ea609dd9d0085b1
      ) : (
        <>
          <p className="together-value">{percent(share)}</p>
+diff --git a/apps/admin/src/pages/overview/too-few.tsx b/apps/admin/src/pages/overview/too-few.tsx
+index 901a990add1952c1bc157ae7ddb3023d7c14be53..871f1af1a3679290a851638254caf62d316bce82 100644
+--- a/apps/admin/src/pages/overview/too-few.tsx
++++ b/apps/admin/src/pages/overview/too-few.tsx
+@@ -1,4 +1,10 @@
+-/** Stands where a number would be about somebody whom we know. */
++/** Where a number would be about somebody whom we know. */
++import { plural } from '../../lib/format.ts';
+ import { t } from './texts.ts';
+ 
++/** Stands in the place of the number. */
+ export const TooFew = () => <p className="too-few">{t.tooFew}</p>;
++
++/** Stands with a number in which such days are missing. */
++export const without = (days: number, say: (days: string) => string = t.leftOut): string =>
++  days > 0 ? say(plural(days, 'day')) : '';
 diff --git a/apps/admin/test/charts.test.ts b/apps/admin/test/charts.test.ts
 index dad21737318d4ace44424b5a7bb9f1f7965cdd2c..13a7968ce3bda4f296fd71f8214b81795c650f5d 100644
 --- a/apps/admin/test/charts.test.ts
@@ -856,7 +953,7 @@ index b874d1f82b97ad8ad715bf334c32b3865689f679..b18da9f28967eb1964460fc2e0f55f80
      expect([0, 850, 9999, 12_900, 4_200_000].map(short)).toEqual(['0', '850', '9,999', '12.9K', '4.2M']);
    });
 diff --git a/apps/admin/test/overview.test.ts b/apps/admin/test/overview.test.ts
-index e41d49aa39c44a7be716bb37f305e055d846d6ec..3b6687a5ced5570e9c64ff88a4e1e2c4b673b86f 100644
+index e41d49aa39c44a7be716bb37f305e055d846d6ec..7ca01921cbeeb988a99333701de774360ac137f5 100644
 --- a/apps/admin/test/overview.test.ts
 +++ b/apps/admin/test/overview.test.ts
 @@ -1,17 +1,18 @@
@@ -983,7 +1080,20 @@ index e41d49aa39c44a7be716bb37f305e055d846d6ec..3b6687a5ced5570e9c64ff88a4e1e2c4
    const cards = (days: Day[]): string[] => {
      const period = splitDays(days, days.length, 'z');
      return renderToStaticMarkup(createElement(OutingCards, { period })).split(/(?=<section)/);
-@@ -141,11 +155,13 @@ describe('the outings of each day', () => {
+@@ -126,10 +140,10 @@ describe('the outings of each day', () => {
+   it('a day on which only a few families were out stays empty, and does not count as a quiet one', () => {
+     const all = cards([day(0), day(1, unknown), day(2)]);
+     expect(all).toHaveLength(3);
+-    for (const card of all) expect(words(card)).toContain('Days with too few families are left out.');
++    for (const card of all) expect(words(card)).toContain('Without 1 day on which too few families were out.');
+     expect(words(all[0]!)).toContain('14 of 20 a day on average');
+     expect(count(all[2]!, '<path class="chart-column"')).toBe(2);
+-    expect(words(cards([day(0), day(1)])[0]!)).not.toContain('left out');
++    expect(words(cards([day(0), day(1)])[0]!)).not.toMatch(/too few|without/i);
+   });
+ 
+   it('nobody hears anything when it was like that all the time', () => {
+@@ -141,13 +155,15 @@ describe('the outings of each day', () => {
    it('a week is what a day of it was like, and a day that nobody may talk about does not make it a quiet one', () => {
      const quiet = (i: number): boolean => i === 12 || i >= 56;
      const days = Array.from({ length: 63 }, (_, i) => day(i, quiet(i) ? unknown : { ended: i < 7 ? 30 : 20 }));
@@ -1000,9 +1110,12 @@ index e41d49aa39c44a7be716bb37f305e055d846d6ec..3b6687a5ced5570e9c64ff88a4e1e2c4
 +    expect(weekly).toBe(true);
 +    expect(values).toEqual([30, 20, 20, 20, 20, 20, 20, 20, null]);
      const [card] = cards(days);
-     expect(words(card!)).toContain('Days with too few families are left out.');
+-    expect(words(card!)).toContain('Days with too few families are left out.');
++    expect(words(card!)).toContain('Without 8 days on which too few families were out.');
      expect(card!.replaceAll('\u00a0', ' ')).toContain('aria-valuetext="26 Feb to 4 Mar, a day: too few families"');
-@@ -157,6 +173,72 @@ describe('the outings of each day', () => {
+   });
+ 
+@@ -157,6 +173,85 @@ describe('the outings of each day', () => {
    });
  });
  
@@ -1014,7 +1127,7 @@ index e41d49aa39c44a7be716bb37f305e055d846d6ec..3b6687a5ced5570e9c64ff88a4e1e2c4
 +  const month = (change: Partial<Day> = {}): Day[] => Array.from({ length: 31 }, (_, i) => day(i, change));
 +  const many: AdminMetrics = {
 +    days: month(),
-+    totals: { players: 40, families: 12, revenueCents: 15_469, kilometres: 1_240, purified: 1_240 },
++    totals: { players: 40, families: 12, revenueCents: 15_469, kilometres: 1_240, purified: 1_240, daysLeftOut: 0 },
 +    playedTogetherShare: 0.7,
 +    charter,
 +    topSpecies: [{ speciesId: 'soxolo', count: 31 }],
@@ -1030,13 +1143,26 @@ index e41d49aa39c44a7be716bb37f305e055d846d6ec..3b6687a5ced5570e9c64ff88a4e1e2c4
 +    expect(said).toContain('New families 7 Like before (7)');
 +    expect(said).toContain('Kilometres walked 50 km a day on average');
 +    expect(said).toContain('Today so far 9 families 40 km 40 Brumigos helped $4.99');
-+    expect(said).not.toContain('Too few');
++    expect(said).not.toMatch(/too few/i);
++  });
++
++  it('says how many days are missing in a number, with every number in which some are', () => {
++    const days = month().map((d, i) => (i === 25 || i === 28 ? { ...d, ...unknown, activeFamilies: 3 } : d));
++    const said = words(page({ ...many, days, totals: { ...many.totals, daysLeftOut: 1 } }));
++    // three cards about the outings, the way, who was helped, the talks and the trades. Not who is new, and not the money
++    expect(count(said, 'Without 2 days on which too few families were out.')).toBe(7);
++    expect(said).toContain('New families 7 a day on average');
++    expect(said).toContain(
++      'Since the start, all globes and festivals. Without 1 day on which too few families were out.',
++    );
++    expect(said).toContain('How the friendships so far are spread. Without 1 day on which too few families were out.');
++    expect(said).toContain('Since the start Walked and helped: without 1 day on which too few families were out.');
 +  });
 +
 +  it('says of a few families how many they are and what was paid, and nothing about what they did', () => {
 +    const quiet: AdminMetrics = {
 +      days: month({ ...unknown, activeFamilies: 4, activePlayers: 7 }),
-+      totals: { players: 9, families: 4, revenueCents: 15_469, kilometres: null, purified: null },
++      totals: { players: 9, families: 4, revenueCents: 15_469, kilometres: null, purified: null, daysLeftOut: 31 },
 +      playedTogetherShare: null,
 +      charter: noCharter,
 +      topSpecies: null,
@@ -2059,7 +2185,7 @@ index 5e4fbdb159ec39b98534189741e26e2486f38778..1be3a2d3b6d63cc60bf18e44a896b1c3
      return { session, requestHash };
    }
 diff --git a/apps/server/src/services/numbers.ts b/apps/server/src/services/numbers.ts
-index 735df94204d08f449b61740ef377afa03bacd871..c96c75ef8b104dcbddee468700bfede6613812f1 100644
+index 735df94204d08f449b61740ef377afa03bacd871..bd541655cb1c75504f62d65f2bb1d494a8f7f52f 100644
 --- a/apps/server/src/services/numbers.ts
 +++ b/apps/server/src/services/numbers.ts
 @@ -1,6 +1,7 @@
@@ -2113,7 +2239,7 @@ index 735df94204d08f449b61740ef377afa03bacd871..c96c75ef8b104dcbddee468700bfede6
  
  export class AdminNumbers {
    private readonly base: Base;
-@@ -52,22 +88,30 @@ export class AdminNumbers {
+@@ -52,22 +88,31 @@ export class AdminNumbers {
    /** `days`: so many up to today, in UTC. */
    async of(days: number): Promise<AdminMetrics> {
      const today = utcDay(this.base.clock.now());
@@ -2128,8 +2254,8 @@ index 735df94204d08f449b61740ef377afa03bacd871..c96c75ef8b104dcbddee468700bfede6
      ]);
      const rarity = Object.fromEntries(RARITIES.map((r) => [r, 0])) as Record<Rarity, number>;
      for (const { count, species } of met) rarity[species.rarity] += count;
-+    const { players, families, most, meters, purified, revenue } = since;
-+    const say = teller(most, [meters, purified, met.length]);
++    const { players, families, most, meters, purified, revenue, left_out } = since;
++    const say = teller(most, [most]);
      return {
        days: byDay,
 -      totals,
@@ -2139,6 +2265,7 @@ index 735df94204d08f449b61740ef377afa03bacd871..c96c75ef8b104dcbddee468700bfede6
 +        revenueCents: revenue,
 +        kilometres: say(kilometres(meters)),
 +        purified: say(purified),
++        daysLeftOut: left_out,
 +      },
        playedTogetherShare,
        charter,
@@ -2149,7 +2276,7 @@ index 735df94204d08f449b61740ef377afa03bacd871..c96c75ef8b104dcbddee468700bfede6
      };
    }
  
-@@ -81,21 +125,7 @@ export class AdminNumbers {
+@@ -81,21 +126,7 @@ export class AdminNumbers {
        'SELECT min(day) AS first FROM metrics_days WHERE active_players > 0 OR new_families > 0',
      );
      const start = first === null || first > today ? today : first > from ? first : from;
@@ -2172,7 +2299,7 @@ index 735df94204d08f449b61740ef377afa03bacd871..c96c75ef8b104dcbddee468700bfede6
        `SELECT day, active_players, active_families, new_families, meters, active_ms, ended, campfires, together, purified,
           talks, trades, revenue_cents
         FROM metrics_days WHERE day BETWEEN $1 AND $2`,
-@@ -104,45 +134,45 @@ export class AdminNumbers {
+@@ -104,45 +135,51 @@ export class AdminNumbers {
      const known = new Map(rows.map((row) => [row.day, row]));
      const days: Day[] = [];
      for (let day = start; day <= today; day = addDays(day, 1)) {
@@ -2215,7 +2342,10 @@ index 735df94204d08f449b61740ef377afa03bacd871..c96c75ef8b104dcbddee468700bfede6
  
 -  /** Who is here now, and what everybody has done since the start, also those who have left. */
 -  private async totals(): Promise<AdminMetrics['totals']> {
-+  /** Who is here now, and what everybody has done, also those who have left. `most` families were out on the best day. */
++  /**
++   * Who is here now, and what everybody has done, also those who have left. Days that say nothing are missing in the sums,
++   * because the next evening would tell what they hide. `most` families were out on the best day.
++   */
 +  private async sinceTheStart() {
      const [row] = await this.base.db.query<{
        players: number;
@@ -2224,14 +2354,18 @@ index 735df94204d08f449b61740ef377afa03bacd871..c96c75ef8b104dcbddee468700bfede6
        meters: number;
        purified: number;
        revenue: number;
++      left_out: number;
      }>(
        `SELECT (SELECT count(*) FROM players WHERE role = ANY($1)) AS players, (SELECT count(*) FROM families) AS families,
 -         COALESCE(sum(meters), 0) AS meters, COALESCE(sum(purified), 0) AS purified,
 -         COALESCE(sum(revenue_cents), 0) AS revenue
-+         COALESCE(max(active_families), 0) AS most, COALESCE(sum(meters), 0) AS meters,
-+         COALESCE(sum(purified), 0) AS purified, COALESCE(sum(revenue_cents), 0) AS revenue
++         COALESCE(max(active_families), 0) AS most, COALESCE(sum(revenue_cents), 0) AS revenue,
++         COALESCE(sum(meters) FILTER (WHERE active_families >= $2), 0) AS meters,
++         COALESCE(sum(purified) FILTER (WHERE active_families >= $2), 0) AS purified,
++         count(*) FILTER (WHERE active_families > 0 AND active_families < $2) AS left_out
         FROM metrics_days`,
-       [this.roles],
+-      [this.roles],
++      [this.roles, BALANCE.limits.smallGroup],
      );
 -    const { players, families, meters, purified, revenue } = row!;
 -    return { players, families, kilometres: kilometres(meters), purified, revenueCents: revenue };
@@ -2239,6 +2373,21 @@ index 735df94204d08f449b61740ef377afa03bacd871..c96c75ef8b104dcbddee468700bfede6
    }
  
    /** Of all families that played: the part in which a grown-up and a child did so on the same day. */
+@@ -217,11 +254,12 @@ export class AdminNumbers {
+     return share === null ? null : { share, families };
+   }
+ 
+-  /** The creatures that were helped so far, the most frequent ones first. An id that this version does not know is left out. */
++  /** The creatures that were helped on these days, the most frequent ones first. An id that this version does not know is left out. */
+   private async met() {
+     const rows = await this.base.db.query<{ id: string; count: number }>(
+       `SELECT s.key AS id, sum(s.value::BIGINT) AS count FROM metrics_days, jsonb_each_text(species) AS s
+-       GROUP BY s.key ORDER BY count DESC, id`,
++       WHERE active_families >= $1 GROUP BY s.key ORDER BY count DESC, id`,
++      [BALANCE.limits.smallGroup],
+     );
+     const { speciesById } = this.live.content;
+     return rows.flatMap(({ id, count }) => {
 diff --git a/apps/server/src/services/old-apps.ts b/apps/server/src/services/old-apps.ts
 index a5bf4eeb522dcb117404228a268ee015ad0411a8..f4eee57c77a29f0cbfb67a6927df955e1cb7ff07 100644
 --- a/apps/server/src/services/old-apps.ts
@@ -2350,7 +2499,7 @@ index 34e9bd727b8f747a53c72fa9d3059424c3b925aa..08c0913040db163e04c47cf3e7835c3c
  
      // the code still works, and so does the password
 diff --git a/packages/core/src/api.ts b/packages/core/src/api.ts
-index 70f25f51a2971cdc073b5107f2e7e40fff9c7864..baf34133222941bfcab21e82c870f47b8847603b 100644
+index 70f25f51a2971cdc073b5107f2e7e40fff9c7864..96900b7178948baca8f74e176325edf822773c48 100644
 --- a/packages/core/src/api.ts
 +++ b/packages/core/src/api.ts
 @@ -16,8 +16,11 @@ export interface ApiError {
@@ -2378,7 +2527,7 @@ index 70f25f51a2971cdc073b5107f2e7e40fff9c7864..baf34133222941bfcab21e82c870f47b
   */
  export interface AdminMetrics {
    days: Array<{
-@@ -608,19 +611,26 @@ export interface AdminMetrics {
+@@ -608,19 +611,31 @@ export interface AdminMetrics {
      activePlayers: number;
      activeFamilies: number;
      newFamilies: number;
@@ -2400,18 +2549,23 @@ index 70f25f51a2971cdc073b5107f2e7e40fff9c7864..baf34133222941bfcab21e82c870f47b
 +    trades: number | null;
    }>;
 -  totals: { players: number; families: number; kilometres: number; purified: number; revenueCents: number };
-+  /** Since the start. What was done is there as soon as a whole group was out on one and the same day. */
++  /**
++   * Since the start. What was done, also in `topSpecies` and `rarity`, is added up without the days that are `null` above:
++   * otherwise whoever compares two evenings would know what the only family of that day did.
++   */
 +  totals: {
 +    players: number;
 +    families: number;
 +    revenueCents: number;
 +    kilometres: number | null;
 +    purified: number | null;
++    /** So many days are missing in it. */
++    daysLeftOut: number;
 +  };
    /** Families where a grown-up and a kid were both active the same day, last 7 days. 0-1 of those that played. */
    playedTogetherShare: number | null;
    /** What docs/ENGAGEMENT.md steers by, over the last 28 full days. Shares are 0-1. */
-@@ -635,8 +645,8 @@ export interface AdminMetrics {
+@@ -635,8 +650,8 @@ export interface AdminMetrics {
      /** Metres in week 6 divided by metres in week 2, of all families that began 6 to 12 weeks ago. Who has left walks 0. */
      weekSix: { share: number; families: number } | null;
    };
@@ -2455,55 +2609,3 @@ index def20218f99522c34752a42477a62f60638d269f..97bc5e96377e356deeb60bfcca982a3c
 +    seedBox: state.seedBox.filter(exists),
 +  };
  }
-diff --git a/tools/test/safety-words.test.ts b/tools/test/safety-words.test.ts
-new file mode 100644
-index 0000000000000000000000000000000000000000..5cfc752b7cc7d105cc187e12af74a25cff573f8f
---- /dev/null
-+++ b/tools/test/safety-words.test.ts
-@@ -0,0 +1,46 @@
-+/**
-+ * The safety sentences are promises to parents, to the stores and to a lawyer. docs/legal/SAFETY_CONCEPT.md, section 6, and
-+ * docs/legal/STORE_FORMS.md, section 6, show them, and the game says them: nobody changes one of the two alone.
-+ */
-+import { readFileSync } from 'node:fs';
-+import { createTranslator, LANGUAGES, type TextKey } from '@game/i18n';
-+import { describe, expect, it } from 'vitest';
-+
-+/** The name of a language at the head of a table. A new language brings its own column. */
-+const COLUMN: Record<string, string> = { en: 'English', es: 'Spanish' };
-+
-+/** The table of one section, a line for each row: what stands at the head of the column, and what stands below it. */
-+function tableOf(file: string, section: number): Array<Record<string, string>> {
-+  const text = readFileSync(new URL(`../../docs/legal/${file}`, import.meta.url), 'utf8');
-+  const part = text.split(/^## /m).find((one) => one.startsWith(`${section}. `)) ?? '';
-+  const rows = part.split('\n').filter((line) => line.startsWith('|'));
-+  const [head = [], , ...body] = rows.map((line) =>
-+    line
-+      .split('|')
-+      .slice(1, -1)
-+      .map((cell) => cell.trim()),
-+  );
-+  return body.map((cells) => Object.fromEntries(head.map((name, at) => [name, cells[at] ?? ''])));
-+}
-+
-+describe.each(LANGUAGES.map(({ id }) => id))('what we say so that nobody gets hurt, in %s', (language) => {
-+  const t = createTranslator(language);
-+  const column = COLUMN[language]!;
-+
-+  it.each(tableOf('SAFETY_CONCEPT.md', 6))('$When', (row) => {
-+    const keys = [...(row['In the game'] ?? '').matchAll(/`([^`]+)`/g)].map(([, key]) => key as TextKey);
-+    const said = keys.map((key) => t(key));
-+    // three pictures say one sentence together, or the same sentence is said in two places
-+    const whole = said.length > 0 && said.every((one) => one === said[0]) ? said[0] : said.join(' ');
-+    expect(whole).toBe(row[column]);
-+  });
-+
-+  it('before the camera opens', () => {
-+    const [everyTime] = tableOf('STORE_FORMS.md', 6);
-+    expect(everyTime?.[column]).toBe(`**"${t('ar.safety.words')}"**`);
-+  });
-+});
-+
-+it('leaves no sentence out', () => {
-+  expect(tableOf('SAFETY_CONCEPT.md', 6)).toHaveLength(13);
-+});

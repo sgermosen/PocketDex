@@ -1,5 +1,5 @@
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { nav } from '../../nav/index.ts';
+import { nav, useNewer } from '../../nav/index.ts';
 import { useDevice, useGame, useSession } from '../../state/index.ts';
 import { Button, Icon, Page, Row, Rows, SPACE, useText, Words } from '../../ui/index.ts';
 import { ChildCard } from './ChildCard.tsx';
@@ -9,6 +9,7 @@ import { RemindTray } from './RemindTray.tsx';
 import { remindText } from './remind.ts';
 import { lastWalk, lastWalkText, questionFor } from './report.ts';
 import { choose, useFamily } from './use-days.ts';
+import { InTheStore, TooOld } from './Version.tsx';
 
 /** useGrownUpDoor (nav/Screens.tsx) hears of it and closes all pages of the grown-ups: nothing to go back to by hand. */
 const giveBack = (): void => useDevice.getState().closeParentArea();
@@ -27,6 +28,7 @@ export function ParentsScreen() {
   const isGrownUp = useGame((g) => g.player.profile.ageBand === 'adult');
   const reminder = useDevice((d) => d.settings.reminder);
   const { holder, now } = family;
+  const newer = useNewer();
 
   const news = newsOf(session);
   const walk = lastWalk(family.report, holder === 'grownUp' ? null : trail);
@@ -63,11 +65,13 @@ export function ParentsScreen() {
         </View>
       ) : null}
 
+      {/* the first of all: whoever has to sign in again cannot do that before, either */}
+      {newer?.tooOld ? <TooOld version={newer.version} /> : null}
       {news.map((one) => (
         <NewsCard key={one} news={one} />
       ))}
-      {/* whoever has to sign in again first, or is paused, has read already why there are no numbers */}
-      {family.state === 'problem' && !reasonOf(news) ? (
+      {/* whoever has to sign in again first, is paused or needs a newer app has read already why there are no numbers */}
+      {family.state === 'problem' && !reasonOf(news) && !newer?.tooOld ? (
         <NoNumbers again={family.again} old={family.report !== null} />
       ) : null}
 
@@ -117,6 +121,7 @@ export function ParentsScreen() {
           />
         </Rows>
       ) : null}
+      {newer && !newer.tooOld ? <InTheStore version={newer.version} /> : null}
       {holder === 'child' ? (
         <Words align="center" color="soft">
           {t('parents.elsewhere')}

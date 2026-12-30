@@ -244,7 +244,6 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
   gap: 14px 24px;
-  margin-top: 14px;
 }
 
 .totals dt {

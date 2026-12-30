@@ -89,7 +89,8 @@ Many expressions become visible in motion with this for the first time, so look 
 **Taken into the program on 30 December**, with its test (*one face at every moment*); `write.ts` leaves out `LINEAR`.
 
 ## Where it stands
-**16:10 UTC, 30 December: forms, faces, movement and the checker are done and tested. Next: all 117 warnings with their pictures** (repair the recipe, or write `"meant"`). On the machine of 2026-12-29-a the program and all recipes as they were at 05:30 are kept in
+**16:55 UTC, 30 December: forms, faces, movement, the checker, a better share of triangles and the guide for artists are done and tested. Next: the last 75 of 117 warnings with their pictures**, most of all the six weakest things (repair the recipe, or write `"meant"`), then
+what T-166 has to know, then all sheets again. On the machine of 2026-12-29-a the program and all recipes as they were at 05:30 are kept in
 `/tmp/claude-0/s/282883215684/scratchpad/lanes/T-233/before-repo`; `pair.mts` next to it draws every creature with the old and the new program side by side, `deep.mts` measures every clip.
 
 - **Forms, with tests:** the lost corner of `arch` (points of an outline that lie on each other count once: five more outlines of recipes profit); the closed `row` (its last leg takes the short way over the seam); the baked shadow of open shapes (an open shape is a wall one cell thick, not a filled block; 27 of 456 recipes get
@@ -110,11 +111,17 @@ Many expressions become visible in motion with this for the first time, so look 
   1. It plays every movement exactly as the file gets it (`moving.ts`) and says who gets more than 0.05 below the ground, in which clips and by how much. It also looks at the picture in the album (`look/portrait.ts` has its moment): a hand or a strawberry in front of the face is said
   2. How fine a model gets, which parts take most of its triangles, and how sharp its patterns are (`cost.ts`) stands behind every `ok`, on the sheets of the preview, and is a warning below 30 % and 70 %. All limits of a model are in one file now, `src/budget.ts`
   3. "Will hover" is only said when somebody who was drawn to stand at zero really hovers because another part reaches deeper. Boats (`on: 'water'`) may lie in the water. What touches the glass around it does not float, nor do the slippers of somebody who hovers
-  4. **`"meant": ["beak covers 40 % of the eye"]`** in a recipe repeats warnings that somebody has looked at, word for word. They come back when a number changes by more than a quarter, are named when they are not true any more, and are not inherited. Reason for the words instead of a plain `true`: a new kind of warning about the same part has to be seen
+  4. **`"meant": ["beak covers 40 % of the eye"]`** in a recipe repeats warnings that somebody has looked at, word for word and without the advice behind them. They come back when a number changes by more than a quarter, are named when they are not true any more, and are not inherited. Reason for the words instead of a plain `true`: a new kind of warning about the same part has to be seen
   5. A shape that misses what it cannot do without (`slab` without `out`) gets a sentence instead of *Cannot read properties of undefined*
+  6. `looks:check` without names prints the warnings of everybody, too: once all of them are decided, each new one is seen
 - **Automatic numbers of segments have a floor** (`geometry/profile.ts`): at a very low quality some shapes had points that are no numbers
+- **A better share of the triangles** (step 2 of T-166, done here because every model is built again now anyway, and it costs no byte): the rows of rounded edges, of cushions and of the ends of tubes never followed the quality, so a busy model had finely rounded edges on outlines with corners. Now they go first (`roundings` in
+  `geometry/profile.ts`), and ribs give up columns in pairs, so that every rib keeps its height. The coarsest models get 30 to 60 % finer for the same triangles: creatures below 30 % detail 10 → 3, below 50 % 82 → 45; things below 30 % 15 → 10
+- **A flat ribbon that curls** (`"up": "out"`) keeps its flat side where its path is straight or turns the other way. It was turned round there within a few rows and looked pinched. Only for flat sections: in the round body of `windnocent` it would move the stripes
+- **Recipes repaired after a look at their pictures:** `slicely`, `generostar`, `bootswain`, `woolcano`, `crabaret`, `mittamigo`, `ketchuproar` (its feet move again), `libroar`, `promisunday` (both had more than 12 joints, now ears and beak move), `gnomotion`, `grittle`, `vasterpiece`, `wormbulance`, `fizzper`, `snapshut`, `nopaw`, `hearthold`,
+  `mushrumour`, `nowhal`, `keepstone`, `drawlrus`, `byelong`
 
-**The plan, in this order:** outline `arch`, closed `row`, baked shadow (forms) → brows, one eye alone, wink, `whistle`, shade, white of large eyes, the faces of the clips (faces) → greeting, `float`, nobody below the ground (movement) → the check looks at movements, sharpness, quality, boats, and understands `meant` →
+**The plan was:** outline `arch`, closed `row`, baked shadow (forms) → brows, one eye alone, wink, `whistle`, shade, white of large eyes, the faces of the clips (faces) → greeting, `float`, nobody below the ground (movement) → the check looks at movements, sharpness, quality, boats, and understands `meant` →
 all warnings with pictures → both READMEs, T-166 → all sheets again.
 
 **Seen from outside** (2026-12-30-a, T-279, 10:38 UTC): 14 Brumigos of Cozy Hollow have another feeling since today, and it is built into their `misted` clip: blanketeer, cushtellan, pairadise, cocoamoose, duvetta, creakle, boogentle, stackaroo, pillowallop, sewprise, lampadour, ouchitect, bedgehog, midnibble. Your next build of all

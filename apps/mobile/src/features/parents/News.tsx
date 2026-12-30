@@ -3,7 +3,7 @@ import type { Translator } from '@game/i18n';
 import { StyleSheet, View } from 'react-native';
 import brand from '../../../../../brand.json';
 import type { SessionStore } from '../../contracts/state.ts';
-import { nav, openOutside } from '../../nav/index.ts';
+import { nav, openOutside, useNewer } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useSession } from '../../state/index.ts';
 import type { IconName } from '../../ui/index.ts';
@@ -93,13 +93,19 @@ export function NewsCard({ news }: { news: News }) {
 /** Offline or refused. Everything that is known stays where it is. old = there are numbers on this page, from before. */
 export function NoNumbers({ again, old }: { again(): void; old: boolean }) {
   const t = useText();
+  // nobody gets them by trying again: our server does not understand this app any more
+  const tooOld = useNewer()?.tooOld ?? false;
   return (
     <Card style={styles.none} testID="no-numbers">
       <View style={styles.why}>
         <Icon name="sign-offline" size={30} color={colours.navy} />
-        <Words style={styles.words}>{t(old ? 'parents.older' : 'parents.later')}</Words>
+        <Words style={styles.words}>
+          {t(tooOld ? 'parents.version.noNumbers' : old ? 'parents.older' : 'parents.later')}
+        </Words>
       </View>
-      <Button label={t('common.button.tryAgain')} icon="sign-again" kind="secondary" onPress={again} />
+      {tooOld ? null : (
+        <Button label={t('common.button.tryAgain')} icon="sign-again" kind="secondary" onPress={again} />
+      )}
     </Card>
   );
 }

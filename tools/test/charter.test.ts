@@ -410,9 +410,33 @@ describe('E9 and E10: the game never points at the family store', () => {
 });
 
 describe('E13: stand still to play', () => {
+  /** `cmd.type === 'purify.start'` or `case 'purify.start':` looks at a command that somebody else has given. Everything else gives one. */
+  const looksAt = (node: Node): unknown[] =>
+    node.type === 'BinaryExpression' && /^[!=]==?$/.test(String(node.operator))
+      ? [node.left, node.right]
+      : node.type === 'SwitchCase'
+        ? [node.test]
+        : [];
+  const giving = (files: Files, word: string): string[] =>
+    saying(files, word).filter((file) => {
+      const nodes = nodesIn(file, files[file]!);
+      const seen = new Set(nodes.flatMap(looksAt));
+      return nodes.some((node) => (node.name === word || node.value === word) && !seen.has(node));
+    });
+
+  it('whoever only looks at the command opens nothing', () => {
+    const files = {
+      'asks.ts': `const met = (cmd) => cmd.type === 'purify.start' || cmd.type !== 'purify.start';`,
+      'sorts.ts': `switch (cmd.type) { case 'purify.start': return 1; }`,
+      'opens.ts': `run({ type: 'purify.start', from, mode: 'steps' });`,
+      'hides.ts': `const type = 'purify.start'; if (cmd.type === 'purify.start') run({ type, from });`,
+    };
+    expect(giving(files, 'purify.start')).toEqual(['opens.ts', 'hides.ts']);
+  });
+
   /** It asks first whether the phone is calm, for a button as for a touch in the picture. A second way in would have to ask, too. */
   it('one place in the app opens an encounter', () => {
-    const openers = saying(filesIn(APP), 'purify.start');
+    const openers = giving(filesIn(APP), 'purify.start');
     // no family gets a build with the controls for tests
     expect(openers.filter((file) => !file.startsWith(`${APP}/debug/`))).toEqual([
       `${APP}/features/globe/GlobeScreen.tsx`,

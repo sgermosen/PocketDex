@@ -34,6 +34,7 @@ import {
 } from '../../ui/index.ts';
 import type { Spot } from './LightRun.tsx';
 import { LightRun } from './LightRun.tsx';
+import { useMost } from './use-most.ts';
 
 /** The lantern wakes up after three heartbeats of two people. */
 const BEATS = 3;
@@ -80,7 +81,9 @@ export function HandshakeScreen() {
     return no === 'busy' ? null : no;
   });
   const [, lookAgain] = useState(0);
-  const [{ height: above }, talk] = useSize();
+  const [{ height: said }, talk] = useSize();
+  // Wick says long and short sentences, and the lantern stands still: the longest one so far has made room for all of them
+  const above = useMost(said, `${width} ${height} ${fontScale}`);
   const [{ height: below }, thumbs] = useSize();
   const [bottom, setBottom] = useState(0);
   // the camera stands still while the flame wakes up, although the thumbs are gone

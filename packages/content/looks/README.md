@@ -314,17 +314,32 @@ Objects are merged, `null` removes a value, lists are replaced. Parts are matche
 
 ## 11. Limits and messages
 
-You do not count anything. The factory looks for the finest geometry that fits and tells you when something is wrong.
+You do not count anything. The factory looks for the finest geometry that fits and tells you how fine it is and when something is wrong.
 
 | Limit | Value | When you get there |
 |---|---|---|
-| Triangles, with all eight faces | 9,000 (12,000 is an error) | everything becomes coarser: use fewer small parts. `scatter` with 60 balls costs more than the body |
-| File | 300 to 430 KB (500 KB is an error) | many small parts and large painted areas cost most; leave `density` alone |
+| Triangles of the body | 7,000, a thing 3,600 | everything becomes coarser: use fewer small parts. `scatter` with 60 balls costs more than the body |
+| with all eight faces | 9,000 (12,000 is an error) | the second face costs 2,000 more |
+| File | 300 to 430 KB (500 KB is an error) | many small parts and large painted areas cost most |
 | Joints | 12 | see above |
 | Parts | 160 | copies of `scatter` and `row` count |
 
-Errors are red, nothing is built. Warnings are orange under the picture: *swallowed by other parts*, *floats 0.06 away*, *covers 30 % of the eye*, *hangs over the edge*, *moves around a point 0.4 away from it*,
-*its outline is 95 % the same as ...*. Take them seriously, nearly always the picture agrees. If it is meant (sparks, drops, a satellite), write `"loose": true`.
+`looks:check` ends with a line like `ok flaplet: 9,350 triangles at 121 % of the detail; most in body 2,010, footR 1,056, runaway 780`. **Below 60 % round things get corners, below 30 % it warns.** What helps, best first:
+
+- Take away what nobody sees: the inside of a barrel, the bottom of a pot, a ring below pebbles. A `lathe` may start and end in the air when something covers its ends.
+- Fewer and larger copies: 9 pebbles look better than 13. Every `ball`, however small, costs at least 36 triangles, a `tube` 72.
+- Every rounded corner of a `lathe` costs one to five rows around the whole part. Give a rounding of 0 to corners that are hidden.
+- Ribs cost at least two columns each: a rim with 40 of them is 80 columns. Paint fine ribs (`weave`, `stripes`) or take a finish with relief.
+- `flower`, `star` and own outlines with many corners: small ones do not need eight petals. A `bevel` below 0.015 has half the rows.
+- `nu` and `nv` (columns and rows) are written for 100 %; over the budget they shrink like all others. A thing with many parts gets finer when its small parts say `"nu": 9, "nv": 5` and the silhouette keeps its own numbers. A soft box is a `ball` with `"nu": 16, "nv": 8`.
+
+Errors are red, nothing is built. Warnings are orange under the picture: *swallowed by other parts*, *floats 0.06 away*, *covers 30 % of the eye*, *hangs over the edge*, *moves around a point 0.4 away from it*, *gets 0.08 below the ground in misted*,
+*its outline is 95 % the same as ...*. Take them seriously, nearly always the picture agrees.
+
+**Nobody leaves a warning alone.** Repair it, or say in the recipe that you want it like that. Then every new one is seen at once:
+
+- Sparks, drops, a satellite, grains of sand: `"loose": true` on the part.
+- Everything else goes word for word, without the advice behind it, into the recipe: `"meant": ["beak covers 40 % of the eye"]`. It comes back when the number changes by more than a quarter, and when it is not true any more, the checker says so.
 
 ## 12. Props and wearables
 
@@ -332,7 +347,7 @@ Errors are red, nothing is built. Warnings are orange under the picture: *swallo
 (a flame, a sign in the wind); everything else is frozen into the mesh. The front looks towards you (`+z`), the ground is `y = 0`, also for boats and things on a wall. The map scales them to their
 height, `"height": 2.4` (metres) sets it for props that have one fixed size. A globe can have its own wishing well: `well-<globe id>.json`, for example as a variation with `"extends": "wishing-well"`.
 
-**Wearables** (`avatar/`) are optional: the app draws a simple version of each of them, and a recipe with the same id replaces it. They have no face and stand still. **Hats** stand on their brim (the lowest point
+**Wearables** (`avatar/`) are optional: the app draws every one of them itself (`apps/mobile/src/stage/keeper`), and a recipe with the same id may take its place. They have no face and stand still. **Hats** stand on their brim (the lowest point
 sits on the head), **packs** touch the back with their front side, **lanterns** hang from their top. The app scales them into their place. Outfits cannot be replaced, because they bend with the figure.
 
 ## 13. Mistakes everybody makes once
@@ -353,9 +368,9 @@ sits on the head), **packs** touch the back with their front side, **lanterns** 
 - [ ] `--card`, all round: nothing hovers, nothing pokes through, the back is not empty, and you know who it is when it is small or only a shape in the Mist
 - [ ] `--card`, faces and moments: six different feelings, happy looks happy, misted shows the feeling and nobody looks hurt, nothing flies off
 - [ ] `--near`: next to its family and its neighbours in the album different outlines, different colours, one hand
-- [ ] No red, no orange that you cannot explain
+- [ ] No red and no orange: what is right like that stands in `meant` or is `loose`
 - [ ] `memory` says in one sentence what a grown-up should feel
-- [ ] `npm run looks:check -- <id>` says `ok`, and you know the reason for every warning that is left
+- [ ] `npm run looks:check -- <id>` says `ok` without a warning, with at least 30 % detail and patterns that are 70 % sharp
 - [ ] The file is tidy: one part per line (`npm run tidy -w @game/creature-factory -- <id>` does it for you)
 
 ---

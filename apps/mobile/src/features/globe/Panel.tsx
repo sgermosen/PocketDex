@@ -10,7 +10,13 @@ import type { IconName } from '../../ui/index.ts';
 import { Icon, IconButton, Live, Portrait, SPACE, toSay, useText, Words } from '../../ui/index.ts';
 import type { Close } from './around.ts';
 import { roughly } from './around.ts';
-import { useTight } from './tight.ts';
+
+const LARGE = 1.2;
+/** Large letters on a low screen. Whoever is within reach is close enough: the line with the metres would push the button behind the tabs. */
+function useShort(): boolean {
+  const { height, fontScale } = useWindowDimensions();
+  return height < 620 && fontScale > LARGE;
+}
 
 interface LineProps {
   picture: (size: number) => React.ReactNode;
@@ -25,7 +31,7 @@ function Line({ picture, title, text, unseen = false, other }: LineProps) {
   const { width, fontScale } = useWindowDimensions();
   const small = width < 360;
   /** Not everything fits beside each other. The words come first: what the picture shows can be seen above, and on the big button. */
-  const tight = small || fontScale > 1.2;
+  const tight = small || fontScale > LARGE;
   return (
     <View style={styles.line}>
       {tight && other ? null : picture(small ? 64 : 72)}
@@ -60,8 +66,7 @@ export function Somebody({ species, close, calm, no, other }: SomebodyProps) {
   const friend = useGame((g) => (g.player.album[species.id]?.purified ?? 0) > 0);
   const { reach, metres, item } = close;
   const waiting = reach && !calm;
-  // whoever is within reach is close enough, and this line would push the button behind the tabs
-  const unseen = useTight() && reach && !waiting && !no;
+  const unseen = useShort() && reach && !waiting && !no;
   const away =
     item.from.kind === 'personal'
       ? t('home.near.here')
@@ -106,7 +111,7 @@ export function WellLine({
   const away =
     item.at.kind === 'walkby' ? t('home.near.here') : t('home.near.away', { distance: t.distance(roughly(metres)) });
   const { restsUntil } = item;
-  const unseen = useTight() && reach && restsUntil === undefined && !no;
+  const unseen = useShort() && reach && restsUntil === undefined && !no;
   return (
     <Line
       picture={(size) => <Icon name="stage-well" size={size} />}

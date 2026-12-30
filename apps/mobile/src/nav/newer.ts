@@ -18,11 +18,13 @@ export interface Moment {
   asking: boolean;
   /** The globe stands on the kitchen table, and everybody bends over it. */
   onTable: boolean;
+  /** Another app is in front. */
+  inPocket: boolean;
 }
-export function isQuiet({ nav, player, asking, onTable }: Moment): boolean {
+export function isQuiet({ nav, player, asking, onTable, inPocket }: Moment): boolean {
   const top = front(nav.stack);
   const atHome = top?.id === HOME && !top.tray && hasArrived(nav, top.key);
-  return atHome && !player.outing && !player.encounter && !asking && !onTable;
+  return atHome && !player.outing && !player.encounter && !asking && !onTable && !inPocket;
 }
 
 export interface NoticeDeps {

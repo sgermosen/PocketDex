@@ -102,6 +102,7 @@ export function makeMetrics(now: number, seed = 7): FakeMetrics {
         kilometres: Math.round(sum(history, (d) => d.kilometres)),
         purified,
         revenueCents: sum(history, (d) => d.revenueCents),
+        daysLeftOut: 0,
       },
       playedTogetherShare: 0.683,
       charter: charterOf(history),

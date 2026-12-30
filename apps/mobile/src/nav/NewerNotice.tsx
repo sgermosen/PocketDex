@@ -1,11 +1,12 @@
 import { createTranslator } from '@game/i18n';
 import { useEffect, useSyncExternalStore } from 'react';
-import { useWindowDimensions } from 'react-native';
+import { AppState, useWindowDimensions } from 'react-native';
 import { config } from '../config.ts';
 import { grownUpGate } from '../services/grown-up/gate.ts';
 import { services } from '../services/index.ts';
 import { realTimers } from '../services/shared/timing.ts';
 import { roomStore } from '../stage/ar/room.ts';
+import { watchForeground } from '../state/foreground.ts';
 import { newerThan } from '../state/game/age.ts';
 import { useDevice, useGame } from '../state/index.ts';
 import { Wick } from '../ui/game/Wick.tsx';
@@ -14,18 +15,21 @@ import { useTheme } from '../ui/theme/theme.tsx';
 import { navStore, openOutside } from './nav.ts';
 import { createNotice, isQuiet } from './newer.ts';
 
-export interface Newer {
-  /** Its number, as the store shows it. null = this app is too old, and nobody has told us yet that a newer one is in the store. */
-  version: string | null;
-  /** Our server does not understand this app any more. The game goes on, and everything waits on this phone. */
-  tooOld: boolean;
-}
+/** version = its number, as the store shows it. */
+export type Newer =
+  | { tooOld: false; version: string }
+  /**
+   * Our server does not understand this app any more. The game goes on, and everything waits on this phone. null = nobody has told us yet that a
+   * newer one is in the store: perhaps somebody of the family has another kind of phone, and got it there first.
+   */
+  | { tooOld: true; version: string | null };
 
 /** What is to be said about the version of this app. null = nothing. A guest never hears that it is too old: guests do not need our server. */
 export function useNewer(): Newer | null {
   const version = useGame((g) => newerThan(services.device, g.content.live));
   const tooOld = useGame((g) => g.sync === 'outdated');
-  return version !== null || tooOld ? { version, tooOld } : null;
+  if (tooOld) return { tooOld: true, version };
+  return version === null ? null : { tooOld: false, version };
 }
 
 /** Opens the page of the game in the store, after a grown-up has agreed. null = it has none yet, so no button leads there. */
@@ -46,10 +50,11 @@ const quietNow = (): boolean =>
     player: useGame.getState().player,
     asking: isAsking() || grownUpGate.current() !== null,
     onTable: roomStore.getState().state !== 'closed',
+    inPocket: AppState.currentState === 'background',
   });
 function onChange(changed: () => void): () => void {
   const stops = [navStore, useGame, roomStore].map((store) => store.subscribe(changed));
-  stops.push(grownUpGate.onChange(changed));
+  stops.push(grownUpGate.onChange(changed), watchForeground(changed));
   return () => {
     for (const stop of stops) stop();
   };

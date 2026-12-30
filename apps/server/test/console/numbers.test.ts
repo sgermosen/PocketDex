@@ -68,7 +68,7 @@ describe('the numbers of two families, and of four who only talk', () => {
   it('are zero for one day while nobody is there', async () => {
     expect(await numbers()).toEqual({
       days: [{ ...nothing, dayKey: first, trades: 0, revenueCents: 0 }],
-      totals: { players: 0, families: 0, kilometres: 0, purified: 0, revenueCents: 0 },
+      totals: { players: 0, families: 0, kilometres: 0, purified: 0, revenueCents: 0, daysLeftOut: 0 },
       playedTogetherShare: null,
       charter: { together: null, campfire: null, metersPerMinute: null, metersPerMinuteBefore: null, weekSix: null },
       topSpecies: [],
@@ -144,8 +144,15 @@ describe('the numbers of two families, and of four who only talk', () => {
         revenueCents: 0,
       },
     ]);
-    // everything that was ever added up, also what is not in the picture yet
-    expect(totals).toEqual({ players: 8, families: 6, kilometres: 8.2, purified: 7, revenueCents: cents });
+    // tomorrow has only Bo so far, and what a single family does stands nowhere
+    expect(totals).toEqual({
+      players: 8,
+      families: 6,
+      kilometres: 7.2,
+      purified: 6,
+      revenueCents: cents,
+      daysLeftOut: 1,
+    });
   });
 
   it('are as many as somebody asks for', async () => {
@@ -160,13 +167,10 @@ describe('the numbers of two families, and of four who only talk', () => {
     const { topSpecies, rarity } = await numbers();
     expect(topSpecies).toEqual([
       { speciesId: common, count: 3 },
-      // the same number: by name, so that they do not jump
-      ...[
-        { speciesId: rare, count: 2 },
-        { speciesId: second, count: 2 },
-      ].sort((a, b) => (a.speciesId < b.speciesId ? -1 : 1)),
+      { speciesId: second, count: 2 },
+      { speciesId: rare, count: 1 },
     ]);
-    expect(rarity).toEqual({ ...Object.fromEntries(RARITIES.map((r) => [r, 0])), common: 5, rare: 2 });
+    expect(rarity).toEqual({ ...Object.fromEntries(RARITIES.map((r) => [r, 0])), common: 5, rare: 1 });
   });
 
   it('keep what a family has done when it leaves, although the job adds up the same days again', async () => {
@@ -264,7 +268,7 @@ it('say of fewer than five families how many they are and what was paid, and not
     };
     expect(await numbers()).toMatchObject({
       days: [quiet],
-      totals: { players: 4, families: 4, revenueCents: cents, kilometres: null, purified: null },
+      totals: { players: 4, families: 4, revenueCents: cents, kilometres: null, purified: null, daysLeftOut: 1 },
       topSpecies: null,
       rarity: null,
     });
@@ -278,7 +282,7 @@ it('say of fewer than five families how many they are and what was paid, and not
       quiet,
       { dayKey: day(1), activePlayers: 1, activeFamilies: 1, newFamilies: 1, revenueCents: 0, ...secret },
     ]);
-    expect(alone.totals).toMatchObject({ families: 5, kilometres: null, purified: null });
+    expect(alone.totals).toMatchObject({ families: 5, kilometres: null, purified: null, daysLeftOut: 2 });
     expect([alone.topSpecies, alone.rarity]).toEqual([null, null]);
 
     // all five on the same day. What was silent stays silent
@@ -286,9 +290,28 @@ it('say of fewer than five families how many they are and what was paid, and not
     for (const who of [...four, fifth]) await play(world, who, day(2), usual);
     const group = await numbers();
     expect(group.days).toMatchObject([quiet, { dayKey: day(1), ...secret }, { kilometres: 5, purified: 10, talks: 5 }]);
-    expect(group.totals).toMatchObject({ kilometres: 10, purified: 20 });
-    expect(group.topSpecies).toEqual([{ speciesId: soxolo!.id, count: 20 }]);
-    expect(group.rarity).toMatchObject({ [soxolo!.rarity]: 20 });
+    // and is in no other number either
+    const since = { kilometres: 5, purified: 10, daysLeftOut: 2 };
+    expect(group.totals).toMatchObject(since);
+    expect(group.topSpecies).toEqual([{ speciesId: soxolo!.id, count: 10 }]);
+    expect(group.rarity).toMatchObject({ [soxolo!.rarity]: 10 });
+
+    // the fifth family alone once more: who compares this evening with the one before learns nothing about it
+    evening(world, 3);
+    await play(world, fifth, day(3), usual);
+    const next = await numbers();
+    expect(next.totals).toEqual({ ...group.totals, daysLeftOut: 3 });
+    expect([next.topSpecies, next.rarity]).toEqual([group.topSpecies, group.rarity]);
+  }));
+
+it('put the creatures that were helped equally often in the order of their names, so that they do not jump', () =>
+  office(async (world) => {
+    const five = await parents(world, 5);
+    const ids = rawContent.species.slice(0, 5).map(({ id }) => id);
+    for (const [i, who] of five.entries()) await play(world, who, day(0), { purified: 1, species: { [ids[i]!]: 1 } });
+    await rollUpMetrics(world.services.base);
+    const { topSpecies } = await world.services.numbers.of(1);
+    expect(topSpecies).toEqual(ids.sort().map((speciesId) => ({ speciesId, count: 1 })));
   }));
 
 it('list ten creatures and no more', () =>

@@ -40,9 +40,10 @@ test('large letters on the smallest phone: no line ends under the edge of the pa
     ['es', 'Hay alguien ahí', 'a tu lado'],
   ] as const) {
     await game.do((g, tongue) => g.stores.device.getState().change({ locale: tongue }), locale);
-    await expect(game.page.getByLabel(new RegExp(`${title}.*${way}`))).toBeVisible();
+    await expect(game.text(title)).toBeVisible();
     await game.settled();
     expect(await underTheEdge()).toEqual([]);
+    await expect(game.page.getByLabel(new RegExp(`${title}.*${way}`))).toBeVisible();
   }
   await game.picture('large-letters');
 });
