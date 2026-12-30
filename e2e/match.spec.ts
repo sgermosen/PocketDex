@@ -200,7 +200,10 @@ test('the ring: a finger anywhere below, measured when it comes down, and a ques
   expect(await ringWay(game)).toBeGreaterThan(0.6);
 
   // in the middle of it somebody wants to go
+  const shield = game.page.getByTestId('first-moments');
   const leave = async (question: string | RegExp) => {
+    // what has just come up catches the first touches, and with held time it would do that for ever
+    for (let step = 0; step < 50 && (await shield.count()); step++) await pass(game, 0.2);
     await toy(game, 'leave').click();
     await until(game, game.text(question));
     await pass(game, 4);
@@ -448,6 +451,28 @@ test('a family without network, with the left hand and sixty friends, against a 
   await pass(game, 2);
   await game.picture('won-guardian', { languages: ['es'], also: ['phone', 'small'] });
   await game.page.context().setOffline(false);
+});
+
+test('a phone that is stuck for two seconds does not take the ring along', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await makeFriends(game, ['fortling', 'plumpo', 'snoozle'], { level: 5 });
+  await toTheCheerOff(game, 'ch-09');
+  await toy(game, 'start').click();
+  await expect(toy(game, 'cheer')).toBeEnabled({ timeout: 10_000 });
+  await toy(game, 'cheer').click();
+  const way = await game.page.evaluate(async () => {
+    const picture = (): Promise<number> => new Promise((drawn) => requestAnimationFrame(drawn));
+    let light = document.querySelector('[data-testid="match-light"]');
+    for (; !light; light = document.querySelector('[data-testid="match-light"]')) await picture();
+    // nothing is drawn, longer than the ring takes from its beginning to its end
+    const until = performance.now() + 2_300;
+    while (performance.now() < until);
+    await picture();
+    await picture();
+    return 1 - (new DOMMatrix(getComputedStyle(light).transform).a - 1) / 1.25;
+  });
+  expect(way, 'the ring is still on its way').toBeLessThan(0.5);
+  await expect(ring(game)).toBeVisible();
 });
 
 test('a slow phone is not punished: whoever touches what the eye sees has touched well', async ({ game }) => {

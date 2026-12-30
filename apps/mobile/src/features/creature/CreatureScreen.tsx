@@ -289,7 +289,7 @@ function Friend({ creature, species }: { creature: Creature; species: Species })
             species={species}
             clock={clock}
             carry={carry}
-            low={low && fontScale < 1.3}
+            low={low}
             reaches={(at) => {
               const middle = mouth();
               return !!middle && Math.hypot(at.x - middle.x, at.y - middle.y) <= mouthReach(width);

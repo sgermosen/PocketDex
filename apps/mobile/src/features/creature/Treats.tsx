@@ -2,7 +2,7 @@ import type { Clock, Creature, ItemDef, Species } from '@game/core';
 import { heartProgress } from '@game/core';
 import type { ComponentRef } from 'react';
 import { useMemo, useRef } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { useGame } from '../../state/index.ts';
@@ -75,6 +75,9 @@ export function Treats({ creature, species, clock, carry, low, reaches, onFeed, 
       : t(loved ? 'creature.treats.allHearts' : 'creature.treats.title');
   /** Pictures say it as well: an empty bag is filled at the well. */
   const empty = treats.length === 0 && !full;
+  // large letters need the whole width, a shelf of pictures does not
+  const { fontScale } = useWindowDimensions();
+  const flat = low && (fontScale < 1.3 || !(full || empty));
   const words = (
     <Heard text={line} onHear={full ? onFull : undefined} style={styles.words}>
       <View style={styles.said}>
@@ -106,8 +109,8 @@ export function Treats({ creature, species, clock, carry, low, reaches, onFeed, 
     </View>
   );
   // with an empty bag three empty plates would only take the room of the words
-  const plates = empty && eaten === 0 ? null : <Eaten count={eaten} upright={low} />;
-  if (low)
+  const plates = empty && eaten === 0 ? null : <Eaten count={eaten} upright={flat} />;
+  if (flat)
     return (
       <View style={[styles.row, styles.flat, { minHeight: plate + SPACE.small }]}>
         {plates}

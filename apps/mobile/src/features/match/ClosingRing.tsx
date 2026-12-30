@@ -2,6 +2,7 @@ import { BALANCE, ringTiming } from '@game/core';
 import { useCallback, useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureDetector, useTapGesture } from 'react-native-gesture-handler';
+import type { FrameInfo } from 'react-native-reanimated';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -64,15 +65,20 @@ export function ClosingRing({ size, middle, reach, tolerance, on, label, onTap, 
   latest.current = onTap;
 
   const nobody = useCallback((): void => latest.current(0), []);
-  const closing = useFrameCallback(({ timeSincePreviousFrame }) => {
-    'worklet';
-    if (!open.value) return;
-    seenMs.value += Math.min(LONGEST_PICTURE_MS, timeSincePreviousFrame ?? 0);
-    way.value = Math.min(end, Math.max(0, seenMs.value - BLINK_MS) / closeMs);
-    if (way.value < end) return;
-    open.value = false;
-    scheduleOnRN(nobody);
-  }, false);
+  // the same function as long as the ring is the same: a new one would begin to count from zero
+  const picture = useCallback(
+    ({ timeSincePreviousFrame }: FrameInfo) => {
+      'worklet';
+      if (!open.value) return;
+      seenMs.value += Math.min(LONGEST_PICTURE_MS, timeSincePreviousFrame ?? 0);
+      way.value = Math.min(end, Math.max(0, seenMs.value - BLINK_MS) / closeMs);
+      if (way.value < end) return;
+      open.value = false;
+      scheduleOnRN(nobody);
+    },
+    [open, seenMs, way, end, closeMs, nobody],
+  );
+  const closing = useFrameCallback(picture, false);
   useEffect(() => {
     if (!on) return;
     seenMs.value = 0;
