@@ -14,7 +14,7 @@ Do this on the public server, at least **two days** before you submit.
 2. [ ] Create the family in the app like every other grown-up. Confirm the e-mail. Add one child profile with an invented name.
 3. [ ] `safety`: quiet hours off (same time for start and end), minutes 0 (no limit), handshake not compulsory, **gentle on**. Otherwise the game sleeps when the
        tester opens it in the evening, and a stroll from the sofa ends after six Brumigos.
-4. [ ] Purchases on, monthly limit **30**. All seven products together cost 26.93. A higher limit takes 24 hours, so do it early.
+4. [ ] Purchases on, monthly limit **30**. All six products together cost 24.94 (the Rainy-Day Pack is [off at first](../DEPLOYMENT.md#5-products-in-the-stores)). A higher limit takes 24 hours, so do it early.
 5. [ ] Admin console, _Players_, demo family: give Light, 12 Brumigos, treats and thread, so that a Glow-Up and a Cheer-Off are ready.
 6. [ ] Sign in on another phone, in another network, with only the text of box 2 or 3. No code, no e-mail link, no expiry date.
 7. [ ] New submission in the same month? **Use a new demo family.** Test purchases count for the monthly limit too.
@@ -44,7 +44,7 @@ Use the sign-in information of this page. It is an adult account with one child 
 Quiet hours and the daily limit of 60 minutes for children are switched off for the demo family.
 
 PURCHASES
-Family tab > teacup > Family store. Only adults can open it. Purchases are on for the demo family, with a monthly limit. Seven products, no renewing subscription, nothing random, nothing that makes a player stronger.
+Family tab > teacup > Family store. Only adults can open it. Purchases are on for the demo family, with a monthly limit. Six products, no renewing subscription, nothing random, nothing that makes a player stronger.
 Looks are consumables because the same look can be bought again for another member of the family. What a family owns is stored in its account on our server and comes back on every device after signing in.
 
 PERMISSIONS: asked for when needed, all optional

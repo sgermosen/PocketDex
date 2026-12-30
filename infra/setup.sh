@@ -70,6 +70,15 @@ echo "Still to do for $stage:"
 [ -n "$(value DOMAIN)" ] || note "DOMAIN in infra/$stage.env"
 if [ "$stage" = production ]; then
   case $(value DOMAIN) in *example.com) note "DOMAIN in infra/production.env is still the example" ;; esac
+  case $(value ADMIN_NETWORKS) in '' | *0.0.0.0/0* | *::/0*)
+    note "ADMIN_NETWORKS in infra/production.env: everybody can open the sign-in page of the console. Write your own network there" ;;
+  esac
+  case $(value SERVER_IMAGE) in
+    */*) ;;
+    *) note "SERVER_IMAGE in infra/production.env: the version that GitHub has published, docs/DEPLOYMENT.md, section 6.2" ;;
+  esac
+  case $(value MAIL_FROM) in '' | *example.com*) note "MAIL_FROM in infra/production.env is still the example: no letter would arrive" ;; esac
+  [ -n "$(value CHECK_PING_URL)" ] || note "CHECK_PING_URL in infra/production.env: nobody would tell you that the server is dead. docs/DEPLOYMENT.md, section 3.6"
   [ -s "$secrets/smtp_url" ] || note "infra/$secrets/smtp_url: smtps://user:password@mail.example.com"
   # the first letter to a parent has to say who we are
   for name in OPERATOR_NAME OPERATOR_ADDRESS OPERATOR_PHONE PRIVACY_EMAIL; do

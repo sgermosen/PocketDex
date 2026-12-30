@@ -726,16 +726,27 @@ again.
 
 #### After a restored backup
 
-As long as the former database is there, `forget` brings all of this along: pauses with their reasons, passwords that we have forgotten, friendships that have ended
-([how](../infra/README.md#backups-and-restore)). Only the team of the console, new mail addresses and single phones that a grown-up has logged out are missing there today: look at the page _Staff_ first.
+**Is the former database still there?** Then the commands under [Restore in production](../infra/README.md#backups-and-restore) are all you need, with both lines `forget`. They bring along who has left, pauses with their reasons, passwords
+that we have forgotten, phones that were logged out and friendships that have ended. By hand afterwards: the page _Staff_ (switch off again whoever was switched off since the backup) and the page _Live_.
 
-Is the former database lost? Then nobody knows what happened after the backup, at most six hours. Keep the game closed with `CLOSED_PATHS=/v1/*`: the console works, and the phones wait.
-Look into the mailbox and into your notes:
+**Is it lost?** Then nobody knows what happened after the backup, at most six hours. Take your time: nobody can come in while the game is closed, and on the phones it goes on without the server.
 
-1. **Somebody could be in danger, or bothers a child:** first of all, and with the same reason as before. Without the line about a danger, the export of this family would talk about things that it must not. So set it also when that pause was over, and end it again.
-2. **A stranger was in the account:** pause the family with _Somebody else got into the account_, also when it was already playing again, and end the pause. Its old password would open the door otherwise. The family chooses a new one through its mailbox.
-3. **Any other pause:** set it again, and end those that had ended. Each confirmed grown-up gets the letter a second time, except about a danger. Say so when they ask.
-4. **Friendships that have ended** are back, and we cannot end them from here. Open the game, and ask the family that wrote to us to end it once more in the app.
+1. **Close the game.** In `infra/production.env` make the line `CLOSED_PATHS=/v1/*` out of `CLOSED_PATHS=`, then:
+
+   ```bash
+   sh infra/stack.sh production up -d --no-deps caddy
+   ```
+
+2. **Restore**, with the [same commands](../infra/README.md#backups-and-restore), but without the two lines `forget`. The console works afterwards, and the phones wait.
+3. **Do again by hand** what happened since the backup, in this order. Its time stands in the name of the file, in UTC. Look into the mailbox, into your notes and into the list of letters that your mail company has sent since then:
+   1. **The team:** page _Staff_. Switch off whoever was switched off.
+   2. **Somebody could be in danger, or bothers a child:** pause with the same reason as before. Without the line about a danger, the export of this family would talk about things that it must not. So set it also when that pause was over, and end it again.
+   3. **A stranger was in the account:** pause the family with _Somebody else got into the account_, also when it was already playing again, and end the pause. Its old password would open the door otherwise. The family chooses a new one through its mailbox.
+   4. **Any other pause:** set it again, and end those that had ended. Each confirmed grown-up gets the letter a second time, except about a danger. Say so when they ask.
+   5. **Whoever has left** or asked for it is back. Write to them: we have to ask them to delete the account once more, in the app or with a letter.
+   6. **What was switched off for everybody:** page _Live_, and [places that are not safe](../infra/README.md#a-wrong-or-dangerous-place-on-the-map).
+4. **Open the game:** make it `CLOSED_PATHS=` again, and the command of step 1 once more.
+5. **Friendships that have ended** are back, and we cannot end them from here. Ask the family that wrote to us to end it once more in the app. If somebody bothers a child, the pause of step 3 already keeps the two apart.
 
 **A leak of data?** 1. Close the hole with the table above. 2. Do not delete logs. 3. Call the lawyer **today**: in the EU the authority must hear of it
 [within 72 hours](https://eur-lex.europa.eu/eli/reg/2016/679/oj) (Art. 33 GDPR). 4. [Change the keys](../infra/README.md#keys).

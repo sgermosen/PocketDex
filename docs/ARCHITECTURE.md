@@ -68,6 +68,7 @@ apps/mobile/
   src/state/               stores: game (engine + queue), device (place, settings), session, world (walking), party, payments
   src/services/            one folder per native capability, each with an interface, a native and a harness version
   src/stage/               the one persistent 3D view and its scenes; the AR view
+  src/stage/flat/          the globe as a flat picture, for phones without the 3D view
   src/ui/                  design system: colours, type, buttons, sheets, icons
   src/fx/                  confetti, hearts, Mist, ribbons, and what answers to an event of the game by itself
   src/nav/                 tiny screen stack (typed routes)

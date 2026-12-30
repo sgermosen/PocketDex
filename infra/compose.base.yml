@@ -63,7 +63,8 @@ services:
     stop_grace_period: 30s
 
   # PostgreSQL. The builtin locale does not depend on the operating system, so the image can change without
-  # rebuilding indexes. Values of queries are never written to the log.
+  # rebuilding indexes. Values of queries are never written to the log:
+  # `terse` leaves out the row that an error is about, where a mail address or a password would stand as a hash.
   db:
     <<: *locked
     image: postgres:19.0-alpine3.25@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
@@ -77,6 +78,7 @@ services:
       - --max_connections=100
       - --log_min_duration_statement=1000
       - --log_parameter_max_length=0
+      - --log_error_verbosity=terse
       # stops the work of a process that is gone
       - --client_connection_check_interval=10s
     volumes:

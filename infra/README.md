@@ -148,23 +148,36 @@ nano infra/secrets/production/backup_private_key                           # the
 sh infra/stack.sh production run --rm restore list
 sh infra/stack.sh production run --rm restore restore mirabrilla-....dump.age mirabrilla_new
 sh infra/stack.sh production stop server-1 server-2                        # the pause begins
-sh infra/stack.sh production run --rm restore forget mirabrilla_new        # who has left or was paused since the backup?
+sh infra/stack.sh production run --rm restore forget mirabrilla_new        # what has happened since the backup? Look at the numbers
 sh infra/stack.sh production run --rm restore forget mirabrilla_new yes    # the same happens in the restored database
 sh infra/stack.sh production run --rm restore switch mirabrilla_new
 sh infra/stack.sh production up -d --wait                                  # the pause ends
 : > infra/secrets/production/backup_private_key                            # take the key away again
 ```
 
+Nothing is final before `switch`. Something goes wrong, or you are not sure? `sh infra/stack.sh production up -d --wait`, and the game goes on as before. Then begin again with another new name, `mirabrilla_new2`.
+Even after the `switch` there is a way back: stop the two servers, `run --rm restore switch mirabrilla_before_…` (`switch` has said the name), `up -d --wait`.
+
+- **`forget` has nobody to ask** because the live database is lost or empty: leave both lines with `forget` out, and close the game before you open it: [what to do by hand](../docs/DEPLOYMENT.md#after-a-restored-backup).
+- **`forget` misses a column or a table:** the backup was made before the last new version. Bring the restored database up to date, then go on with `forget`. The version before can live with it, too:
+
+  ```bash
+  sh infra/stack.sh production run --rm --no-deps -e DATABASE_URL=postgres://mirabrilla@db:5432/mirabrilla_new server-1 migrate
+  ```
+
 - `forget` asks the live database, which is still there, what has happened since the backup, and does the same in the restored one:
   - Whoever deleted the account leaves here, too: that is our promise. Whoever has confirmed the address since then stays confirmed.
   - **A pause** begins, changes or ends here as well, with its reason and its lines in the log. Nobody gets a second letter.
-  - **A password** that is new counts, and one that we have forgotten because a stranger knew it stays forgotten. All phones of this grown-up log in again. A child's phone that was logged out, or got a new code, needs a new code.
+  - **A password** that is new counts, and one that we have forgotten because a stranger knew it stays forgotten.
+  - **A phone** that was logged out stays out, also a single one that was stolen. Whoever has logged in since the backup does it once more, and a child's phone needs a new code for that.
+  - **A code for another phone, and a link in a letter,** that was used or taken back does not work a second time. Letters from after the backup have links that nobody knows any more: ask for another one.
   - **Friendships** that have ended and requests that got a no do not come back, and the presents and trades on the way between the two go with them. The support team still sees who ended what.
 - Without `yes` it only counts. Is one of the numbers far too high? Then the live database is broken: **do not say yes**, and ask the families that write to us.
-- **What `forget` does not know yet** ([T-142](../tasks/T-142-let-a-restored-backup-open-no-door-that-was-closed.md)): the team of the console, a new mail address, and a grown-up's phone that was logged out one by one while the password stayed the same.
+- **What `forget` does not know yet** ([T-142](../tasks/T-142-let-a-restored-backup-open-no-door-that-was-closed.md)): the team of the console and a new mail address.
   So after a restore open the console first, page *Staff*, and switch off again whoever was switched off since the backup.
+  What somebody has set for everybody since then is gone, too: look at the page *Live*, and at `game quiet list` for [places that are not safe](#a-wrong-or-dangerous-place-on-the-map).
 - Everything since the backup is gone, also purchases. Look into the two store consoles and give them again: console → Grants.
-- The former database is still there as `mirabrilla_before_…`. Delete it within 14 days: `DROP DATABASE "mirabrilla_before_…"`.
+- The former database is still there as `mirabrilla_before_…`. Delete it within 14 days: `sh infra/stack.sh production exec db dropdb --username=postgres --interactive mirabrilla_before_…`.
 
 ## Keys
 
