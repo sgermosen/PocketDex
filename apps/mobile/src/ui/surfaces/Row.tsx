@@ -4,10 +4,10 @@ import { feel } from '../feel.ts';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
 import { useCrowded } from '../text/crowded.ts';
-import { useFar } from '../text/far.ts';
 import { toSay } from '../text/sentences.ts';
 import { Words } from '../text/Words.tsx';
 import { colours } from '../theme/colours.ts';
+import { useTheme } from '../theme/theme.tsx';
 import { ROUND, SPACE, TOUCH } from '../theme/tokens.ts';
 
 export interface RowProps {
@@ -44,7 +44,7 @@ export function Row({
 }: RowProps) {
   const { fontScale } = useWindowDimensions();
   const crowded = useCrowded();
-  const far = useFar();
+  const { far } = useTheme();
   // room for the longest words; with large letters the right side moves below them
   const words = { flexBasis: Math.round(100 * far * Math.min(fontScale, 1.7)) };
   const height = far > 1 && { minHeight: Math.round((TOUCH + 8) * far) };

@@ -241,11 +241,14 @@ export class Camera {
     await this.#pixels(1);
     const heard = await this.page.evaluate(() => window.film!.heard);
     const shot: Shot = { begins, seconds, fps, heard, prints };
+    // a draft may have an odd width, and the colours of a photo are written down in another way than those of a film
+    const film =
+      'pad=ceil(iw/2)*2:ceil(ih/2)*2,scale=in_range=pc:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709';
     await run('ffmpeg', [
-      ...['-y', '-v', 'error', '-framerate', String(fps), '-i', join(pictures, '%04d.jpg')],
-      // a draft may have an odd width
-      ...['-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2'],
-      ...['-c:v', 'libx264', '-preset', 'fast', '-crf', '12', '-pix_fmt', 'yuv420p', join(folder, `${name}.mp4`)],
+      ...['-y', '-v', 'error', '-framerate', String(fps), '-i', join(pictures, '%04d.jpg'), '-vf', film],
+      ...['-c:v', 'libx264', '-preset', 'fast', '-crf', '12', '-pix_fmt', 'yuv420p'],
+      ...['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'],
+      join(folder, `${name}.mp4`),
     ]);
     writeFileSync(join(folder, `${name}.json`), JSON.stringify(shot));
     console.log(`  ${name}: ${count} pictures, ${prints.join(' ')}`);

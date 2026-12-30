@@ -2,7 +2,7 @@
 import type { GameContent, Grant, Objective } from '@game/core';
 import { useEffect } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -20,6 +20,7 @@ import { Words } from '../text/Words.tsx';
 import { mix } from '../theme/colour-math.ts';
 import type { Vinyl } from '../theme/colours.ts';
 import { colours, vinyl } from '../theme/colours.ts';
+import { useLetterSize } from '../theme/far.ts';
 import { glide } from '../theme/motion.ts';
 import { useTheme } from '../theme/theme.tsx';
 import { SHADOW, SPACE } from '../theme/tokens.ts';
@@ -229,7 +230,7 @@ export interface RewardsProps {
 /** What there is to get, as a row of pictures. */
 export function Rewards({ grants, content, size = 40, named = false, met = () => true, style }: RewardsProps) {
   const t = useText();
-  const letters = Math.min(useWindowDimensions().fontScale, TYPE.label.grow);
+  const letters = Math.min(useLetterSize(), TYPE.label.grow);
   return (
     <View style={[styles.rewards, style]}>
       {grants.map((grant, i) => {

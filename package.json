@@ -53,6 +53,7 @@
     "licences": "node tools/licences.mjs",
     "towns": "tsx tools/towns.mjs",
     "store:check": "tsx docs/store/check.ts",
+    "store:film": "tsx e2e/store/make-film.ts",
     "store:pictures": "playwright test -c e2e/store/playwright.config.ts --trace off",
     "privacy:check": "node apps/mobile/scripts/check-privacy.mjs",
     "check": "npm run typecheck && npm run lint && npm run test && npm run looks:check && npm run content:check && npm run tasks -- check"

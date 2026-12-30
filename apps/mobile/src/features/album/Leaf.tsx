@@ -1,6 +1,6 @@
 import type { GameContent } from '@game/core';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { PageShine } from '../../fx/index.ts';
 import { services } from '../../services/index.ts';
 import {
@@ -13,6 +13,7 @@ import {
   SHADOW,
   SPACE,
   seam,
+  useLetterSize,
   useSize,
   useText,
   Words,
@@ -96,7 +97,7 @@ export const Leaf = memo(function Leaf({
     />
   );
   const festivals = leaf?.groups.some(({ festival }) => festival) ?? false;
-  const { fontScale } = useWindowDimensions();
+  const fontScale = useLetterSize();
   const head = headFor(tight, fontScale);
   const half = (box.height - SPACE.small) / 2;
 
@@ -172,7 +173,7 @@ interface StickersProps extends Pick<LeafProps, 'open' | 'labelOf' | 'onOpen'> {
 }
 
 function Stickers({ stickers, places, width, height, news, open, labelOf, onOpen }: StickersProps) {
-  const { fontScale } = useWindowDimensions();
+  const fontScale = useLetterSize();
   const name = Math.ceil(NAME.gap + NAME.line * Math.min(fontScale, NAME_GROWS));
   const { rows, sticker: size } = useMemo(() => gridFor(width, height, name, places), [width, height, name, places]);
   const room = Math.min(width / Math.max(...rows), STICKER.most + SPACE.large);
@@ -220,7 +221,7 @@ const headFor = (tight: boolean, fontScale: number): number =>
 
 function FestivalHead({ group: { festival }, tight, height }: { group: Group; tight: boolean; height: number }) {
   const t = useText();
-  const { fontScale } = useWindowDimensions();
+  const fontScale = useLetterSize();
   const grows = tight ? NAME_GROWS : HEAD_GROWS;
   const def = festival?.def;
   const accent = def?.theme.accent ?? colours.wood;
