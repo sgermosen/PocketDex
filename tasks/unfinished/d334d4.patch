@@ -1,0 +1,16 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
+
+diff --git a/apps/mobile/src/features/encounter/Meeting.tsx b/apps/mobile/src/features/encounter/Meeting.tsx
+index d7efee3e474036c7a6100db7ae4d8a3d3821cada..48cf6b98048dd9ef4e7783225b43be5b63b0325c 100644
+--- a/apps/mobile/src/features/encounter/Meeting.tsx
++++ b/apps/mobile/src/features/encounter/Meeting.tsx
+@@ -229,6 +229,6 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
+ const styles = StyleSheet.create({
+   screen: { flex: 1 },
+   middle: { ...StyleSheet.absoluteFill, flexDirection: 'row', justifyContent: 'center' },
+-  // as wide as somebody, so that the hint beside it has its own place
+-  friend: { width: '50%', maxWidth: 300 },
++  // as wide as somebody, so that the hint beside it has its own place. Behind a high card on a low screen a finger still finds it
++  friend: { width: '50%', maxWidth: 300, minHeight: TOUCH },
+ });
