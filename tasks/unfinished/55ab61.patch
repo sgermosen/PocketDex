@@ -1,0 +1,135 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
+
+diff --git a/packages/core/src/api.ts b/packages/core/src/api.ts
+index fc3adfb909333e46801dcdd6be10797b1369b867..970e4377f6d4355273ef4a744e2c1514a36a9919 100644
+--- a/packages/core/src/api.ts
++++ b/packages/core/src/api.ts
+@@ -369,6 +369,7 @@ export interface ApprovalInfo {
+   trade?: { give: OfferedCreature; get: OfferedCreature };
+ }
+ 
++/** The jar of the whole family. It names nobody: who did how much of it is nobody's business (charter E12). */
+ export interface FamilyQuestInfo {
+   /** Week in which this quest came. It has no end and waits until the jar is full: never show it. */
+   weekKey: string;
+@@ -376,9 +377,7 @@ export interface FamilyQuestInfo {
+   text: string;
+   objective: Objective;
+   progress: number;
+-  byMember: Record<string, number>;
+   rewards: Grant[];
+-  claimedBy: string[];
+ }
+ 
+ export interface ReportDay {
+diff --git a/packages/core/src/family-quest.ts b/packages/core/src/family-quest.ts
+index 8215d1e20acd7832821db86f1285242fb6e5f972..a5a04257da0e137dcf55f42f101e7aef5b574a12 100644
+--- a/packages/core/src/family-quest.ts
++++ b/packages/core/src/family-quest.ts
+@@ -82,13 +82,10 @@ export function familyNews(members: readonly Member[], content?: GameContent): A
+ }
+ 
+ /**
+- * The quest of the family for somebody who looks at everybody at once. The members keep the order in which they come:
+- * nobody is first here, and nobody last. null: there is none, or the content does not know it any more.
++ * The quest of the family for somebody who looks at everybody at once: how full the jar is, and never who did how much
++ * of it. null: there is none, or the content does not know it any more.
+  */
+-export function familyQuestInfo(
+-  members: ReadonlyArray<Member & { id: string }>,
+-  content: GameContent,
+-): FamilyQuestInfo | null {
++export function familyQuestInfo(members: readonly Member[], content: GameContent): FamilyQuestInfo | null {
+   const ahead = furthest(members);
+   const quest = ahead?.family[0];
+   const def = quest && content.questById.get(quest.id);
+@@ -101,8 +98,6 @@ export function familyQuestInfo(
+     text: def.text,
+     objective: quest.objective,
+     progress: full ? targetOf(quest.objective) : Math.floor(fullest),
+-    byMember: Object.fromEntries(members.map(({ id }, i) => [id, Math.floor(shares[i]!)])),
+     rewards: def.rewards,
+-    claimedBy: members.filter((_, i) => quests[i]?.claimed).map(({ id }) => id),
+   };
+ }
+diff --git a/packages/core/src/guest.ts b/packages/core/src/guest.ts
+index 2b3132367b2e0047f262527b10530fd82073acdc..cee168398a03c04e8606d8978202eda3386d05d7 100644
+--- a/packages/core/src/guest.ts
++++ b/packages/core/src/guest.ts
+@@ -17,7 +17,7 @@ import { clampSafety, lightCap, newPlayer, newRealmProgress, xpToNext } from './
+ import { OWN_TIERS } from './quests.ts';
+ import { hash32 } from './rng.ts';
+ import type { AlbumEntry, Creature, PlayerState, QuestState, RealmProgress, SizeClass } from './state.ts';
+-import { DAY, weekKey } from './time.ts';
++import { DAY, dayKey, isDayKey, weekKey } from './time.ts';
+ 
+ const LIMIT = BALANCE.guestLimits;
+ 
+@@ -28,7 +28,9 @@ const entries = (v: unknown): Array<[string, Loose]> => Object.entries(dict(v)).
+ const number = (v: unknown, max: number, min = 0): number =>
+   typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : min;
+ const whole = (v: unknown, max: number, min = 0): number => Math.floor(number(v, max, min));
+-const dayOr = (v: unknown, other: string): string => (typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) ? v : other);
++/** A day that has begun somewhere on Earth. A clock that was ahead, or an invented day, brings none. */
++const begunDay = (v: unknown, now: number): string =>
++  typeof v === 'string' && isDayKey(v) && v <= dayKey({ now: now + DAY, tz: 0 }) ? v : '';
+ const weekOr = (v: unknown, other: string): string => (typeof v === 'string' && /^\d{4}-W\d\d$/.test(v) ? v : other);
+ /** A week that has begun somewhere on Earth. In a family the latest week counts, so a clock that was ahead stays behind. */
+ const begunWeek = (v: unknown, now: number): string => {
+@@ -290,11 +292,10 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent,
+     ];
+   });
+ 
+-  const today = dayOr(old.day['dayKey'], '');
+-  next.day.dayKey = today;
+-  for (const key of ['meters', 'activeMs', 'purified', 'strollPurified', 'talks', 'outings'] as const) {
+-    next.day[key] = number(old.day[key], 1e8);
+-  }
++  next.day.dayKey = begunDay(old.day['dayKey'], time);
++  for (const key of ['meters', 'activeMs'] as const) next.day[key] = number(old.day[key], 1e8);
++  for (const key of ['purified', 'strollPurified', 'talks', 'outings'] as const)
++    next.day[key] = whole(old.day[key], 1e8);
+   const round = BALANCE.walkGoals[next.profile.ageBand];
+   const reached = whole(old.walkGoal['reached'], round.length - 1);
+   next.walkGoal = {
+@@ -318,7 +319,7 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent,
+     outings,
+     weekKey: next.quests.weekKey,
+     thisWeek: whole(old.trail['thisWeek'], Math.min(50, outings)),
+-    lastDay: dayOr(old.trail['lastDay'], ''),
++    lastDay: begunDay(old.trail['lastDay'], time),
+   };
+   for (const [key, v] of Object.entries(dict(from['flags'])).slice(0, BALANCE.limits.flags)) {
+     if ((isFlagKey(key) || isRuleFlag(key, content)) && typeof v === 'number' && Number.isFinite(v))
+diff --git a/packages/core/src/rules/quest-board.ts b/packages/core/src/rules/quest-board.ts
+index e045dff09c3f3ee0a8db3b10936f9ee975b79e60..1b368fdf33b5e334d39e4717d14dc4d8930d427c 100644
+--- a/packages/core/src/rules/quest-board.ts
++++ b/packages/core/src/rules/quest-board.ts
+@@ -79,7 +79,10 @@ export function nextFamilyQuest(g: Engine, week: string): void {
+   const { family, familyNumber, familyWeek } = g.s.quests;
+   const old = family.find((q) => g.c.questById.has(q.id));
+   if (!old) return showFamilyQuest(g, familyNumber, week);
+-  if (familyWeek !== week && (old.claimed || questDone(old))) showFamilyQuest(g, familyNumber + 1, week);
++  // Somebody in the family can be where it is still last week, or bring what was played last week without a network:
++  // no reason for one more quest. A guest is alone, and may have put the clock right
++  const isNext = g.s.guest ? week !== familyWeek : week > familyWeek;
++  if (isNext && (old.claimed || questDone(old))) showFamilyQuest(g, familyNumber + 1, week);
+ }
+ 
+ /** What the server knows about the family quest: which one it is and how much the others have done. See familyNews(). */
+diff --git a/packages/core/src/time.ts b/packages/core/src/time.ts
+index 89cbecd3e3066fd2029475a7923bf1567094f63f..d202a79a181b68fdbfc2502cee6a8d19b9001fab 100644
+--- a/packages/core/src/time.ts
++++ b/packages/core/src/time.ts
+@@ -44,8 +44,9 @@ const nameOfDay = remember((day: number): string => {
+ /** 'YYYY-MM-DD' in local time. */
+ export const dayKey = (c: Clock): string => nameOfDay(Math.floor((c.now + c.tz * MINUTE) / DAY));
+ 
++/** A day that the calendar knows. Date.parse alone makes the 2nd of March out of the 30th of February. */
+ export const isDayKey = (text: string): boolean =>
+-  /^\d{4}-\d\d-\d\d$/.test(text) && !Number.isNaN(Date.parse(`${text}T00:00:00Z`));
++  /^\d{4}-\d\d-\d\d$/.test(text) && nameOfDay(Date.parse(`${text}T00:00:00Z`) / DAY) === text;
+ 
+ /** 'MM-DD' in local time. */
+ export const monthDay = (c: Clock): string => dayKey(c).slice(5);

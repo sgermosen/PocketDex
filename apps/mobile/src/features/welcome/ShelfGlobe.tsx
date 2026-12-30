@@ -35,7 +35,7 @@ export function ShelfGlobe({ size, look }: { size: number; look: AvatarLook }) {
   const edge = { x: size * ((GLASS.x - GLASS.r) / 200), y: size * ((GLASS.y - GLASS.r) / 200) };
   const hill = (share: number): string => mix(realm.ground, '#5f8f5a', share);
   return (
-    <View style={{ width: size, height: size }}>
+    <View style={{ width: size, height: size }} testID="shelf-globe">
       <Svg width={size} height={size} viewBox="0 0 200 200" style={StyleSheet.absoluteFill}>
         <Defs>
           <LinearGradient id="shelf-sky" x1="0" y1="0" x2="0" y2="1">

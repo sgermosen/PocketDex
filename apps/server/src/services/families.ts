@@ -78,13 +78,19 @@ export class Families {
   }
 
   private async load(db: Queryable, id: string, lock: 'FOR UPDATE' | ''): Promise<FamilyRow> {
+    const family = await this.find(db, id, lock);
+    if (!family) throw refuse('notFound');
+    return family;
+  }
+
+  private async find(db: Queryable, id: string, lock: 'FOR UPDATE' | ''): Promise<FamilyRow | null> {
     const [row] = await db.query<{
       purchases: boolean;
       cap_cents: number;
       next_cap_cents: number | null;
       next_cap_at: number | null;
     }>(`SELECT purchases, cap_cents, next_cap_cents, next_cap_at FROM families WHERE id = $1 ${lock}`, [id]);
-    if (!row) throw refuse('notFound');
+    if (!row) return null;
     const raise =
       row.next_cap_cents !== null && row.next_cap_at !== null
         ? { cents: row.next_cap_cents, at: row.next_cap_at }
@@ -288,14 +294,18 @@ export class Families {
     const due = await db.query<{ id: string }>('SELECT id FROM families WHERE next_cap_at <= $1 LIMIT 500', [
       clock.now(),
     ]);
+    let raised = 0;
     for (const { id } of due) {
       await db.tx(async (t) => {
-        const family = await this.lock(t, id);
+        const family = await this.find(t, id, 'FOR UPDATE');
+        // it was deleted while the others had their turn
+        if (!family) return;
         await this.saveMoney(t, family);
         await this.saveMirrored(t, await this.players.lockFamily(t, id), family);
+        raised++;
       });
     }
-    return `${due.length} limits raised`;
+    return `${raised} limits raised`;
   }
 
   private async saveMoney(t: Tx, f: FamilyRow): Promise<void> {

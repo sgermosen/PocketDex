@@ -97,6 +97,7 @@ played(
     await at(mum, 'sign').click();
     await mum.at('approvals');
     await expect(mum.page.getByTestId(/^question-/)).toHaveCount(1);
+    await expect(at(mum, 'questions')).toContainText('Brave Lantern would like to trade with\u00a0you.');
     await expect(at(mum, 'know'), 'she does know herself').toHaveCount(0);
     await mum.picture('question', ALL);
     await mum.page.getByTestId(/^yes-/).click();
@@ -247,7 +248,7 @@ played('two children ask, and each of them gets an own answer', async ({ game: m
   await expect(questions).toHaveCount(2);
   await expect(questions.nth(0)).toContainText('would like to be friends with');
   await expect(questions.nth(0).getByTestId('know')).toBeVisible();
-  await expect(questions.nth(1)).toContainText('would like to trade with');
+  await expect(questions.nth(1)).toContainText('would like to trade with\u00a0you');
   await mum.picture('two-questions', ALL);
   await questions.nth(1).getByTestId(/^yes-/).click();
   await expect(mum.page.getByTestId(/^said-yes-/)).toBeVisible();

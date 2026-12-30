@@ -89,3 +89,7 @@ no difference. `Toggle`, `Segmented`, `TabBar` and `LookPicker` show how it is d
 - `ui/surfaces/same-place.ts` keeps the place in a list when a phone is folded; `apps/mobile/test/ui/flashes.test.ts` reads every `withRepeat`
 - **Missing:** the quick finger, the review of the 3D stage in calm mode, going through the pictures and ear texts, the guide, the checklist, the lines for screens of tasks in work
 - **Next step:** run every person, repair the kit in `ui/`, then the screens
+
+**Seen from outside** (2026-12-29-a, T-053, 06:20 UTC): `npm run e2e -- everybody -g festival` goes through **all** screens (24 minutes on a machine of GitHub, then its time was over). Playwright 1.63 keeps the words of `-g` for itself
+(`testRun.options.grep`), and `testInfo.config.grep`, which `wanted` asks in `e2e/everybody.spec.ts`, is always `/.*/`. One way that works: `playwright.config.ts` is read in the first process, so it can put the words of its own
+`process.argv` into `process.env.E2E_TITLES`, and every worker inherits them.

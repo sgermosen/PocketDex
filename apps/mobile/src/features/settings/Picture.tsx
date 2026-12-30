@@ -39,6 +39,9 @@ export interface PictureProps {
   size: number;
 }
 
+/** Points. On a smaller patch nearly every name takes two lines, and then the face above it needs less room. */
+const ROOMY = 120;
+
 /** One of the eight pictures, on a round patch of felt: the thing itself, and at its edge what is special about it. */
 export function Picture({ index, label, front, size }: PictureProps) {
   const t = useText();
@@ -77,7 +80,7 @@ export function Picture({ index, label, front, size }: PictureProps) {
           <Icon name={main} size={size * 0.64} />
         ) : (
           <>
-            <KeeperMedallion avatar={avatar} size={size * (crowded ? 0.56 : 0.68)} label="" />
+            <KeeperMedallion avatar={avatar} size={size * (crowded || size < ROOMY ? 0.56 : 0.68)} label="" />
             <View style={[styles.name, { maxWidth: size }]} testID="name-badge">
               <Tag label={name} strong colour={colour} lines={2} />
             </View>

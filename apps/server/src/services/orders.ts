@@ -190,7 +190,8 @@ export class Orders {
     }
 
     // asked also about an order that has arrived long ago: the phone finishes every purchase that we call delivered, and
-    // a second payment for the same order has to stay open, so that Google gives that money back
+    // a second payment for the same order has to stay open, so that Google gives that money back. Only the store can tell
+    // the two apart, so while it is silent the phone has to wait here as well
     let verdict: StoreVerdict;
     try {
       verdict = await store.verify(receipt, {
@@ -203,12 +204,12 @@ export class Orders {
       throw refuse('receiptPending', undefined, { retryAfter: 15 });
     }
     if (!verdict.ok) {
-      if (settled) return orderInfo(order);
       await this.note(db, order.id, verdict.reason);
       if (verdict.retry) {
         log.warn({ provider: order.provider, order: order.id, reason: verdict.reason }, 'a receipt has to wait');
         throw refuse('receiptPending', undefined, { retryAfter: 30 });
       }
+      if (settled) return orderInfo(order);
       await db.query("UPDATE orders SET status = 'failed' WHERE id = $1 AND status = 'created'", [order.id]);
       // a declined payment is nobody's fault; a bill of somebody else is
       if (receipt.provider !== 'sandbox') await signal(db, session.playerId, 'receipt', verdict.reason, clock.now());
@@ -222,7 +223,11 @@ export class Orders {
     });
   }
 
+  /** A settled order keeps the note that says why its money went back. */
   private note(db: Queryable, orderId: string, text: string): Promise<unknown> {
-    return db.query('UPDATE orders SET note = $2 WHERE id = $1', [orderId, text.slice(0, 200)]);
+    return db.query("UPDATE orders SET note = $2 WHERE id = $1 AND status NOT IN ('granted', 'refunded')", [
+      orderId,
+      text.slice(0, 200),
+    ]);
   }
 }

@@ -5,10 +5,13 @@
 export const approvals = {
   friend: '{kid} would like to be friends with {other}.',
   trade: '{kid} would like to trade with {other}.',
+  /** The grown-up who is asked is the one on the other side, too. */
+  tradeWithYou: '{kid} would like to trade with\u00a0you.',
   /** A question of a newer game: only the server knows what it is about. */
   newer: 'After an update this phone can show what {kid} would like.',
   /** Beside each of the two in a trade. */
   moves: 'Moves to {name}',
+  movesToYou: 'Moves to you',
   know: 'Only say yes when you know this family.',
   yes: 'Yes',
   no: 'No',

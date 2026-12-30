@@ -48,10 +48,13 @@ export class GuestImport {
         "SELECT 1 FROM players WHERE family_id = $1 AND state #> '{quests,family,0}' IS NOT NULL LIMIT 1",
         [row.familyId],
       );
-      const next = adopt(save, row, adoptGuest(save, row.id, this.live.content, now), { joins: !!quest });
+      const { quests: before } = row.state;
+      const next = adopt(save, row, adoptGuest(save, row.id, this.live.content, now));
       row.booking.replace(row.state, next, 'import');
+      row.days.record(row.state, next, []);
       row.state = next;
       row.changed = true;
+      if (quest) this.leaveOwnJar(row, before);
       await this.players.refreshSeeds(t, row);
       row.liveVersion = this.live.version;
       await this.players.save(t, row);
@@ -62,20 +65,23 @@ export class GuestImport {
       return this.players.view(row);
     });
   }
+
+  /**
+   * The family quest belongs to the family. Whoever arrives later joins the one that is running, a moment after this
+   * (family-news.ts), and the own one stays behind: with a higher number it would push the others out of theirs. A jar
+   * that was full and that nobody has opened yet is handed over, as the rules do it for everybody who goes on.
+   */
+  private leaveOwnJar(row: PlayerRow, { family, familyNumber, familyWeek }: PlayerState['quests']): void {
+    const own = row.state.quests;
+    this.players.give(row, { type: 'sys.family', number: own.familyNumber + 1, week: own.familyWeek, others: 0 });
+    row.state = { ...row.state, quests: { ...row.state.quests, family, familyNumber, familyWeek } };
+  }
 }
 
 const hasPlayed = (s: PlayerState): boolean => s.stats.meters > 0 || Object.keys(s.creatures).length > 0;
 
-/**
- * What the account already knows better than the phone: who this is, and what the grown-up has decided.
- * `joins`: the family works on a quest already.
- */
-function adopt(
-  save: PlayerState,
-  { state: old, role }: PlayerRow,
-  taken: PlayerState,
-  { joins }: { joins: boolean },
-): PlayerState {
+/** What the account already knows better than the phone: who this is, and what the grown-up has decided. */
+function adopt(save: PlayerState, { state: old, role }: PlayerRow, taken: PlayerState): PlayerState {
   const { purchases, monthlyCapCents } = old.safety;
   // a grown-up brings the own settings along; those of a child come from the parent area of the account
   const safety = role === 'adult' ? { ...taken.safety, purchases, monthlyCapCents } : old.safety;
@@ -91,16 +97,6 @@ function adopt(
       helper: save.profile?.ageBand === old.profile.ageBand ? taken.profile.helper : old.profile.helper,
     },
     safety,
-    // The family quest belongs to the family. Whoever arrives later joins the one that is running, a moment after this
-    // (family-news.ts), and the own one stays behind: with a higher number it would push the others out of theirs
-    quests: joins
-      ? {
-          ...taken.quests,
-          family: old.quests.family,
-          familyNumber: old.quests.familyNumber,
-          familyWeek: old.quests.familyWeek,
-        }
-      : taken.quests,
     // these numbers go into the family report and the metrics, so they have to be possible
     day: {
       ...day,
