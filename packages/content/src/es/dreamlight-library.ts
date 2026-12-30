@@ -337,7 +337,7 @@ export const globe: GlobeText = {
       // papa + guiño, and nearly a papagayo
       name: 'Papaguiño',
       moment: 'Nació en el asiento de atrás: alguien venía cantando y de pronto, justo al llegar a casa, tenía demasiado sueño para caminar.',
-      mischief: 'Tiene nueve ojos. Ocho están cerrados.',
+      mischief: 'Tiene tres ojos. Dos están cerrados.',
       gift: 'Pesa cada vez más, hasta que tienes que abrazarlo con los dos brazos.',
       askTogether: '¿Cuándo fue la última vez que hiciste como que dormías?',
       trick: 'Un ojo abierto',

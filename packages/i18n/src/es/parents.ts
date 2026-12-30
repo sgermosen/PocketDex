@@ -32,7 +32,7 @@ export const parents = {
     reportToday: { title: 'Informe', text: 'El día de hoy en pocos números.' },
     rules: { title: 'Reglas', text: 'Minutos, horas de descanso, formas de caminar.' },
     rulesToRead: { title: 'Reglas', text: 'Para mirarlas. Se cambian en tu propio teléfono.' },
-    globe: { title: 'Dónde está el globo', text: 'El lugar nunca sale de este teléfono.' },
+    globe: { title: 'Dónde está el globo', text: 'Su lugar y hasta dónde llega.' },
     phones: { title: 'Teléfonos', text: 'Trae otro teléfono a la familia.' },
     store: { title: 'Tienda familiar', text: 'Precios reales y tu límite del mes.' },
     account: { title: 'Cuenta', text: 'Niños, teléfonos, exportar, cerrar sesión.' },

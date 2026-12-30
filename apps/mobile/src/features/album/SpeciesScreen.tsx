@@ -160,9 +160,7 @@ function Friend({ species, look, onOpen }: BodyProps) {
             <RibbonShape seal={seal} label={t(`common.ribbon.${seal}`)} named size={46} style={mark} />
             <Feeling mood={mood} style={mark} />
           </View>
-          {entry?.prismatic ? (
-            <Shimmer on={shimmer} onChange={setShimmer} beside={width >= WIDE} />
-          ) : null}
+          {entry?.prismatic ? <Shimmer on={shimmer} onChange={setShimmer} beside={width >= WIDE} /> : null}
         </>
       }
     >

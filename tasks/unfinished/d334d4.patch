@@ -2,40 +2,306 @@ Somebody was in the middle of this when it was saved: it did not pass the type c
 To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
 
 diff --git a/apps/mobile/src/features/index.ts b/apps/mobile/src/features/index.ts
-index 04aa304279d11c4d015907917af54232376e5cbe..0c05d811e217cb1ae2dac9c9801629e2e57bcca2 100644
+index 04aa304279d11c4d015907917af54232376e5cbe..a05fd44181d3770bce4728f26aee76c6c7ee5141 100644
 --- a/apps/mobile/src/features/index.ts
 +++ b/apps/mobile/src/features/index.ts
-@@ -18,6 +18,7 @@ import { screens as match } from './match/index.ts';
+@@ -16,8 +16,10 @@ import { screens as encounter } from './encounter/index.ts';
+ import { screens as globe } from './globe/index.ts';
+ import { screens as match } from './match/index.ts';
  import { screens as outing } from './outing/index.ts';
++import { screens as parents } from './parents/index.ts';
  import { screens as photo } from './photo/index.ts';
  import { screens as quests } from './quests/index.ts';
 +import { screens as safety } from './safety/index.ts';
  import { screens as saga } from './saga/index.ts';
  import { screens as shop } from './shop/index.ts';
  import { screens as story } from './story/index.ts';
-@@ -33,6 +34,7 @@ const FEATURES: readonly ScreenTable[] = [
+@@ -31,8 +33,10 @@ const FEATURES: readonly ScreenTable[] = [
+   globe,
+   match,
    outing,
++  parents,
    photo,
    quests,
 +  safety,
    saga,
    shop,
    story,
-diff --git a/apps/mobile/src/features/parents/index.ts b/apps/mobile/src/features/parents/index.ts
+diff --git a/apps/mobile/src/features/safety/PlayerRules.tsx b/apps/mobile/src/features/safety/PlayerRules.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..3b0943c8940d6a97509e0f79afdaf54c93d29705
+index 0000000000000000000000000000000000000000..1070a247a194e92eff561036c07941d9e72bc22d
 --- /dev/null
-+++ b/apps/mobile/src/features/parents/index.ts
-@@ -0,0 +1,9 @@
-+import type { ScreenTable } from '../../contracts/nav.ts';
-+import { ParentsScreen } from './ParentsScreen.tsx';
-+import { ReportScreen } from './ReportScreen.tsx';
++++ b/apps/mobile/src/features/safety/PlayerRules.tsx
+@@ -0,0 +1,137 @@
++import type { SafetySettings, WalkMode } from '@game/core';
++import { BALANCE } from '@game/core';
++import { StyleSheet, View } from 'react-native';
++import { services } from '../../services/index.ts';
++import { useSession } from '../../state/index.ts';
++import type { IconName } from '../../ui/index.ts';
++import {
++  ask,
++  feel,
++  problemText,
++  Rows,
++  Segmented,
++  SPACE,
++  Toggle,
++  toast,
++  useText,
++  Words,
++} from '../../ui/index.ts';
++import { QuietHours } from './QuietHours.tsx';
++import { Rule, SlidingRule } from './Rule.tsx';
++import type { Patch } from './rule-book.ts';
++import { allModes, isChild, minuteSteps, minutesOnFoot, OUTING_STEPS, placeOf, SIZE_STEPS } from './rules.ts';
++import type { Player } from './SafetyScreen.tsx';
 +
-+/** The room behind the teacup: how is my child, does somebody ask me something, where do I change a rule. */
-+export const screens = {
-+  parents: { component: ParentsScreen, presentation: 'full', grownUp: true },
-+  report: { component: ReportScreen, presentation: 'full', grownUp: true },
-+} satisfies ScreenTable;
++export interface PlayerRulesProps {
++  rules: SafetySettings;
++  player: Player;
++  /** The player on this very phone. */
++  own: boolean;
++  /** Left out: the page is only read, and every control is a plain word. */
++  change?: (patch: Patch) => void;
++}
++
++/** Everything that belongs to one player. Money is on another piece of paper. */
++export function PlayerRules({ rules, player, own, change }: PlayerRulesProps) {
++  const t = useText();
++  const name = t.nickname(player.nickname);
++  const days = minuteSteps(player.ageBand);
++
++  /** A switch for whoever may change it, the plain word for everybody else. */
++  const onOff = (id: string, label: string, value: boolean, set: (on: boolean) => void) =>
++    change
++      ? { end: <Toggle label={label} value={value} onChange={set} testID={`rule-${id}-switch`} />, testID: `rule-${id}` }
++      : { value: t(value ? 'rules.on' : 'rules.off'), testID: `rule-${id}` };
++
++  return (
++    <>
++      <Group title={t('rules.time.title')}>
++        <SlidingRule
++          icon="sun"
++          title={t('rules.time.day')}
++          steps={days}
++          now={rules.dailyMinutes}
++          place={placeOf(days, rules.dailyMinutes)}
++          format={(minutes) => (minutes ? t.minutes(minutes) : t('rules.time.dayNone'))}
++          sentence={(minutes) =>
++            minutes ? t('rules.time.dayText', { time: t.minutes(minutes) }) : t('rules.time.dayNoneText')
++          }
++          onChange={change && ((dailyMinutes) => change({ dailyMinutes }))}
++          testID="rule-day"
++        />
++        <SlidingRule
++          icon="campfire"
++          title={t('rules.time.outing')}
++          steps={OUTING_STEPS}
++          now={rules.outingMinutes}
++          place={placeOf(OUTING_STEPS, rules.outingMinutes)}
++          format={t.minutes}
++          sentence={(minutes) =>
++            t('rules.time.outingText', {
++              time: t.minutes(minutes),
++              more: t.minutes(BALANCE.limits.outingExtendMinutes),
++            })
++          }
++          onChange={change && ((outingMinutes) => change({ outingMinutes }))}
++          testID="rule-outing"
++        />
++        <QuietHours rules={rules} {...(change ? { change } : {})} />
++      </Group>
++
++      <Group title={t('rules.place.title')}>
++        <SlidingRule
++          icon="globe"
++          title={t('rules.place.size')}
++          steps={SIZE_STEPS}
++          now={rules.radiusM}
++          place={placeOf(SIZE_STEPS, rules.radiusM)}
++          format={t.distance}
++          sentence={(metres) =>
++            t('rules.place.sizeText', {
++              name,
++              distance: t.distance(metres),
++              minutes: t('common.count.minutes', { count: minutesOnFoot(metres) }),
++            })
++          }
++          onChange={change && ((radiusM) => change({ radiusM }))}
++          testID="rule-size"
++        />
++        <Rule
++          icon="handshake"
++          title={t('rules.place.two')}
++          text={t(rules.requireHandshake ? 'rules.place.twoOn' : 'rules.place.twoOff')}
++          {...onOff('two', t('rules.place.two'), rules.requireHandshake, (on) => change?.({ requireHandshake: on }))}
++        />
++        <Rule
++          icon="trade"
++          title={t('rules.place.trading')}
++          text={t(`rules.place.${TRADING_WORDS[rules.trading]}Text`)}
++          {...(change ? {} : { value: t(`rules.place.${TRADING_WORDS[rules.trading]}`) })}
++          testID="rule-trading"
++        >
++          {change ? (
++            <Segmented
++              label={t('rules.place.trading')}
++              choices={TRADING.map((id) => ({ id, label: t(`rules.place.${TRADING_WORDS[id]}`) }))}
++              value={rules.trading}
++              onChange={(trading) => change({ trading })}
++              testID="rule-trading-choice"
++            />
++          ) : null}
++        </Rule>
++      </Group>
++
++      <Group title={t('rules.ways.title')}>
++        <Way mode="steps" text={t('rules.ways.steps')} />
++        <Way mode="stroll" text={t('rules.ways.stroll')} />
++        <LiveMap />
++        <Rule
++          icon="hand-in-hand"
++          title={t('rules.ways.gentle')}
++          text={t('rules.ways.gentleText')}
++          {...onOff('gentle', t('rules.ways.gentle'), rules.gentle, (gentle) => change?.({ gentle }))}
++        />
++      </Group>
++    </>
++  );
++}
+diff --git a/apps/mobile/src/features/safety/SafetyScreen.tsx b/apps/mobile/src/features/safety/SafetyScreen.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..78fdf28936a6baa54a2ec23566983796d1131538
+--- /dev/null
++++ b/apps/mobile/src/features/safety/SafetyScreen.tsx
+@@ -0,0 +1,126 @@
++import type { AgeBand } from '@game/core';
++import { useState } from 'react';
++import { StyleSheet, View } from 'react-native';
++import type { Screens } from '../../contracts/nav.ts';
++import { nav } from '../../nav/index.ts';
++import { useGame, useSession } from '../../state/index.ts';
++import type { PersonToPick } from '../../ui/index.ts';
++import {
++  ask,
++  Button,
++  Card,
++  Loading,
++  Page,
++  PeoplePicker,
++  problemText,
++  SPACE,
++  Speaker,
++  useText,
++  useTheme,
++  Words,
++} from '../../ui/index.ts';
++import { Money } from './Money.tsx';
++import { PlayerRules } from './PlayerRules.tsx';
++import { changed, freshStart, isChild } from './rules.ts';
++import { useRules } from './useRules.ts';
++
++export interface Player extends PersonToPick {
++  ageBand: AgeBand;
++}
++
++/** Everybody with rules, the children first: most often it is about them. A guest and a child only have themselves. */
++function usePlayers(): { players: readonly Player[]; own: Player } {
++  const playerId = useSession((s) => s.playerId);
++  const members = useSession((s) => s.family?.members);
++  const alone = useSession((s) => s.role !== 'adult');
++  const { nickname, avatar, ageBand } = useGame((g) => g.player.profile);
++  const own = { playerId: playerId ?? '', nickname, avatar, ageBand };
++  if (alone || !members?.length) return { players: [own], own };
++  const kids = members.filter((one) => isChild(one.ageBand));
++  return { players: [...kids, ...members.filter((one) => !isChild(one.ageBand))], own };
++}
++
++/** One page per player with everything that a grown-up may decide. The defaults are good: most families come here once. */
++export function SafetyScreen({ params }: { params: Screens['safety'] }) {
++  const t = useText();
++  const { players, own } = usePlayers();
++  const [chosen, choose] = useState(params?.playerId ?? null);
++  const player = players.find((one) => one.playerId === chosen) ?? players[0] ?? own;
++  const { rules, state, error, askedCap, saving, change, again } = useRules(player.playerId || null);
++  // the door has asked for a grown-up. The page of a child has opened without that question, and nothing can be changed on it
++  const grownUp = useTheme().grownUp;
++  const family = useSession((s) => s.role === 'adult');
++  const mayChange = grownUp && useSession((s) => s.role !== 'kid');
++  const name = t.nickname(player.nickname);
++
++  const backToUsual = async (): Promise<void> => {
++    const yes = await ask({
++      title: t('rules.usual.ask'),
++      text: t('rules.usual.text', { name }),
++      icon: 'safety',
++      yes: { label: t('rules.usual.yes') },
++      no: true,
++      grownUp: true,
++    });
++    if (yes) change(freshStart(player.ageBand));
++  };
++
++  return (
++    <Page title={t('rules.title')} icon="safety" ground="paper" onBack={nav.back} testID="safety">
++      {mayChange ? (
++        <Words color="soft" align="center">
++          {t('rules.atOnce')}
++        </Words>
++      ) : (
++        <Speaker text={t('rules.child')} />
++      )}
++      {players.length > 1 ? (
++        <PeoplePicker
++          people={players}
++          value={player.playerId}
++          onChange={choose}
++          label={t('rules.whose')}
++          testID="rules-player"
++        />
++      ) : null}
++      {state === 'problem' ? (
++        <Card style={styles.problem} testID="rules-problem">
++          <Words align="center">{problemText(t, error)}</Words>
++          <Button label={t('common.button.tryAgain')} icon="sign-again" kind="secondary" onPress={again} />
++        </Card>
++      ) : null}
++      {rules ? (
++        <>
++          <PlayerRules
++            key={player.playerId}
++            rules={rules}
++            player={player}
++            own={player.playerId === own.playerId}
++            {...(mayChange ? { change } : {})}
++          />
++          {mayChange && changed(rules, player.ageBand).length > 0 ? (
++            <Button
++              label={t('rules.usual.button')}
++              icon="sign-again"
++              kind="quiet"
++              wide
++              disabled={saving}
++              onPress={() => void backToUsual()}
++              testID="rules-usual"
++            />
++          ) : null}
++          {mayChange && family ? <Money rules={rules} askedCap={askedCap} change={change} /> : null}
++        </>
++      ) : state === 'loading' ? (
++        <View style={styles.loading}>
++          <Loading />
++        </View>
++      ) : null}
++    </Page>
++  );
++}
++
++const styles = StyleSheet.create({
++  problem: { alignItems: 'center', gap: SPACE.medium },
++  loading: { flexGrow: 1, minHeight: 240 },
++});
 diff --git a/apps/mobile/src/features/safety/index.ts b/apps/mobile/src/features/safety/index.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..e4b91e89a555d4032c91acc3aeccf52dc861122a

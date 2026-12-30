@@ -1,0 +1,110 @@
+import { StyleSheet, View } from 'react-native';
+import { nav } from '../../nav/index.ts';
+import { useDevice, useGame, useSession } from '../../state/index.ts';
+import { Button, Icon, Page, Row, Rows, SPACE, useText, Words } from '../../ui/index.ts';
+import { ChildCard } from './ChildCard.tsx';
+import { doors, newsOf } from './doors.ts';
+import { NewsCard, NoNumbers } from './News.tsx';
+import { lastWalk, lastWalkText, questionFor } from './report.ts';
+import { choose, useFamily } from './use-days.ts';
+
+/** useGrownUpDoor (nav/Screens.tsx) hears of it and closes all pages of the grown-ups: nothing to go back to by hand. */
+const giveBack = (): void => useDevice.getState().closeParentArea();
+
+/**
+ * The room behind the teacup, for somebody who has ten seconds: how were they today, does somebody ask me something. Everything else is a door
+ * further down. It answers first and explains second, and it neither praises nor warns.
+ */
+export function ParentsScreen() {
+  const t = useText();
+  const session = useSession();
+  const family = useFamily();
+  const species = useGame((g) => g.content.species);
+  const trail = useGame((g) => g.player.trail);
+  const { holder, now } = family;
+
+  const news = newsOf(session);
+  const walk = lastWalk(family.report, holder === 'grownUp' ? null : trail);
+  const last = walk && lastWalkText(t, walk.day, now);
+  const children = family.people.filter((one) => one.role === 'kid');
+  // a guest, or a grown-up without children in the family: whoever plays here is the one to ask about
+  const shown = children.length > 0 ? children : family.people.slice(0, 1);
+
+  return (
+    <Page
+      title={t('parents.title')}
+      ground="paper"
+      onBack={nav.back}
+      testID="parents"
+      footer={
+        <Button
+          label={t('parents.giveBack')}
+          icon="sign-check"
+          size="big"
+          wide
+          feeling="close"
+          onPress={giveBack}
+          testID="parents-give-back"
+        />
+      }
+    >
+      {last ? (
+        <View style={styles.last} accessible accessibilityRole="text" accessibilityLabel={last} testID="last-walk">
+          <Icon name="steps" size={28} />
+          <Words kind="strong">{last}</Words>
+        </View>
+      ) : null}
+
+      {news.map((one) => (
+        <NewsCard key={one} news={one} />
+      ))}
+      {/* whoever has to sign in again first, or is paused, has read already why there are no numbers */}
+      {family.state === 'problem' && !session.problem ? <NoNumbers again={family.again} /> : null}
+
+      {shown.map((person) => (
+        <ChildCard
+          key={person.playerId}
+          person={person}
+          days={family.daysOf(person.playerId)}
+          loading={family.state === 'loading'}
+          question={questionFor(person.playerId, now, species)}
+          {...(holder === 'child'
+            ? {}
+            : {
+                onPress: () => {
+                  choose(person.playerId);
+                  nav.push('report');
+                },
+              })}
+        />
+      ))}
+
+      <Rows>
+        {doors(session)
+          .filter((door) => nav.has(door.screen))
+          .map((door) => (
+            <Row
+              key={door.id}
+              icon={door.icon}
+              title={t(`parents.door.${door.id}.title`)}
+              text={t(`parents.door.${door.id}.text`)}
+              onPress={() => {
+                if (door.screen === 'report') choose(null);
+                door.open(nav);
+              }}
+              testID={`door-${door.id}`}
+            />
+          ))}
+      </Rows>
+      {holder === 'child' ? (
+        <Words align="center" color="soft">
+          {t('parents.elsewhere')}
+        </Words>
+      ) : null}
+    </Page>
+  );
+}
+
+const styles = StyleSheet.create({
+  last: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.small },
+});

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
-import { colours, Drawn, feel, glide, mix, ROUND, SPACE, say, useText, useTheme, Words } from '../../ui/index.ts';
+import { colours, Drawn, feel, glide, ROUND, SPACE, say, useText, useTheme, Words } from '../../ui/index.ts';
 import type { Chapter } from './book.ts';
 import { coveredGlobe } from './little-globe.ts';
 
@@ -81,7 +81,7 @@ export function Asleep({ chapter, content, open, width, height }: AsleepProps) {
       ))}
       {drawing ? (
         <Animated.View style={move}>
-          <Drawn drawing={drawing} size={Math.round(Math.max(96, Math.min(260, width * 0.62, height * 0.44)))} />
+          <Drawn drawing={drawing} size={Math.round(Math.max(96, Math.min(300, width * 0.62, height * 0.44)))} />
         </Animated.View>
       ) : null}
       <Words kind="heading" align="center" style={styles.words}>
@@ -110,7 +110,8 @@ const styles = StyleSheet.create({
     gap: SPACE.normal,
     padding: SPACE.normal,
     borderRadius: ROUND.small,
-    backgroundImage: `linear-gradient(180deg, ${mix(colours.navy, colours.paperLight, 0.62)}, ${mix(colours.navy, colours.paperLight, 0.8)} 34%, ${mix(colours.honey, colours.paperLight, 0.82)} 78%, ${colours.paperLight})`,
+    // evening above, lamplight below
+    backgroundImage: `linear-gradient(180deg, #bfc6f2, #dcd5f3 30%, #f8e3e4 58%, #ffeecb 80%, ${colours.paperLight})`,
   },
   star: { position: 'absolute' },
   words: { maxWidth: 300 },
