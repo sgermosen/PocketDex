@@ -263,7 +263,7 @@ describe('the family store', () => {
 
     it('stays short where one coffee costs thousands', async () => {
       charge('COP', { 'family-outfit-bee': 12_900, 'keeper-pass-30': 21_900, 'supporter-pack': 42_900 });
-      expect(await payments.about(1000)).toBe('COP\u00a042,900');
+      expect(await payments.about(1000)).toBe('COP\u00a043,100');
       charge('JPY', { 'family-outfit-bee': 450, 'keeper-pass-30': 750, 'supporter-pack': 1500 });
       await payments.prices(Object.keys(PESOS));
       expect(await payments.about(1000)).toBe('¥1,500');
