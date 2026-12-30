@@ -43,6 +43,7 @@
     "content:check": "tsx tools/content-check.ts",
     "looks:check": "npm run -s check -w @game/creature-factory --",
     "simulate": "tsx tools/simulate.ts",
+    "load": "tsx tools/load.ts",
     "status": "node tools/status.mjs",
     "tasks": "node tools/tasks.mjs",
     "save": "node tools/save.mjs",

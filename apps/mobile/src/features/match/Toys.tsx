@@ -104,7 +104,7 @@ export function CheerToy({ size, waits, hops = false, onPress }: ToyOf) {
         testID="match-cheer"
       >
         <Icon name="stage-match" size={Math.round(size * 0.5)} />
-        <Words kind="button" lines={1} maxFontSizeMultiplier={1.15} style={styles.under}>
+        <Words kind="button" lines={1} maxFontSizeMultiplier={size < 100 ? 1 : 1.15} style={styles.under}>
           {word}
         </Words>
       </Toy>

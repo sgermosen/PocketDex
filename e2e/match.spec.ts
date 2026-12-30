@@ -414,13 +414,26 @@ test('a family without network, with the left hand and sixty friends, against a 
   test.setTimeout(240_000);
   await game.open({ age: 'kid', size: 'tablet' });
   await game.do((g) => g.stores.device.getState().change({ locale: 'es', leftHanded: true }));
-  const crowd = content.species.filter(({ id, eventId }) => !eventId && !STRONG_TEAM.includes(id));
-  await makeFriends(game, [...STRONG_TEAM, ...crowd.map(({ id }) => id)].slice(0, 60), { level: 12, hearts: 3 });
-  await game.page.context().setOffline(true);
+  const grown = { level: 12, hearts: 3 };
+  const [first] = await makeFriends(game, ['soxolo', 'mallowink', 'fortling'], grown);
+  // one by one each of them would say that it moves in
+  const crowd = content.species.filter(({ eventId, stage }) => !eventId && stage === 1).slice(0, 57);
+  await game.do(
+    (g, { like, kinds }) => {
+      const { player } = g.stores.game.getState();
+      const creatures = { ...player.creatures };
+      for (const [i, speciesId] of kinds.entries())
+        creatures[`crowd-${i}`] = { ...creatures[like]!, uid: `crowd-${i}`, speciesId, level: 1 + (i % 12) };
+      g.stores.game.setState({ player: { ...player, creatures } });
+    },
+    { like: first!, kinds: crowd.map(({ id }) => id) },
+  );
   await goToStage(game, 'ch-12', { ready: true });
+  await expect(game.page.getByText(/se muda a tu jardín/)).toHaveCount(0, { timeout: 40_000 });
   await game.do((g) => g.nav.push('match', { stage: 'ch-12' }));
   await expect(toy(game, 'team')).toBeVisible();
   await game.picture('sixty', { languages: ['es'], also: ['phone', 'small'] });
+  await game.page.context().setOffline(true);
   await toy(game, 'advice').click();
   await toy(game, 'start').click();
   await expect(toy(game, 'cheer')).toBeEnabled({ timeout: 10_000 });
