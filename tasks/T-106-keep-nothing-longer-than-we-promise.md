@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: M
 area: server
-status: open
+status: taken
+since: 2026-12-30 10:43
+by: 2026-12-29-a
 needs: [T-079]
 files: [apps/server/src/db/migrations/007_limits.sql (new), apps/server/src/jobs/cleaning.ts, apps/server/src/jobs/index.ts, apps/server/src/services/farewell.ts, apps/server/src/services/settlement.ts, apps/server/src/services/consents.ts (new), apps/server/src/lib/crypto.ts, apps/server/src/mail/texts.ts, apps/server/src/routes/link-texts.ts, apps/server/src/routes/links.ts, apps/server/src/config.ts, apps/server/src/cli/consent-proof.ts (new), apps/server/src/cli/index.ts, apps/server/test/jobs.test.ts, apps/server/test/db.test.ts, apps/server/test/accounts/proofs.test.ts (new), apps/server/test/shop/settlement.test.ts, .env.example, infra/compose.production.yml, docs/legal/en/privacy-notice.md, docs/legal/es/privacy-notice.md, docs/legal/en/delete-your-account.md, docs/legal/es/delete-your-account.md, docs/legal/README.md, docs/legal/DATA_MAP.md, docs/COMPLIANCE.md]
 verify: npx vitest run --project server accounts/ shop/settlement jobs db config cli && npm run legal && npx vitest run --project tools legal-texts
@@ -62,3 +64,6 @@ with the child, and nobody is asked again when the grown-up who said yes leaves 
 - [ ] A new table that is not in DATA_MAP makes a test red (try it with an empty one)
 - [ ] G17 and G18 are done in COMPLIANCE, and "True today?" says yes in every line of DATA_MAP section 6 except the logs
 - [ ] `npm run check` is green
+
+## Where it stands
+Just started.
