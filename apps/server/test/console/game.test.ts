@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import type { ContentProblem } from '@game/content';
 import { checkLive, rawContent } from '@game/content';
 import type { ApiRoutes, AssetManifest, EventDef, LiveConfig, OfferDef, SignedManifest } from '@game/core';
-import { DAY, DEFAULT_LIVE, HOUR, MINUTE } from '@game/core';
+import { BALANCE, DAY, DEFAULT_LIVE, HOUR, MINUTE } from '@game/core';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { utcDay } from '../../src/lib/clock.ts';
 import type { Answer } from '../support/phone.ts';
@@ -146,6 +146,25 @@ describe('the live settings', () => {
       offers: [{ ...from, ...patch }],
     });
     const pressure = 'of forbidden words: it puts pressure on people';
+    const { items, amount } = BALANCE.support;
+    const tooMuch = `more than one person may give alone: at most ${items} items and looks, and ${amount} each of buttons, thread, Light and experience`;
+    /** Three hundred buttons for a hundred metres. */
+    const generous = (name: string, id: string): EventDef => ({
+      ...feast,
+      id,
+      name,
+      quests: [
+        {
+          id: `${id}-1`,
+          tier: 'event',
+          eventId: id,
+          title: 'A small walk',
+          text: 'Go for a walk.',
+          objective: { kind: 'walk', meters: 100 },
+          rewards: [{ type: 'buttons', amount: 300 }],
+        },
+      ],
+    });
 
     it.each<[what: string, patch: Partial<LiveConfig>, says: string]>([
       [
@@ -217,6 +236,16 @@ describe('the live settings', () => {
         'the Keeper Pass for a few buttons',
         offer(forButtons, { grants: [{ type: 'pass', days: 30 }] }),
         `offer ${forButtons.id}: gives the Keeper Pass for buttons: for something that large, two people of the team have to agree`,
+      ],
+      [
+        'a ball of thread that nobody has to stop buying',
+        offer(forButtons, { grants: [{ type: 'thread', amount: 5 }], lifetimeCap: undefined }),
+        `offer ${forButtons.id}: can be bought so often that it gives on one day ${tooMuch}`,
+      ],
+      [
+        'two festivals on one day, each with a small present',
+        { events: [generous('Kite Day', 'kite-day'), generous('Cake Day', 'cake-day')] },
+        `festival cake-day: gives together with "Kite Day" on the same day ${tooMuch}`,
       ],
       [
         'another price than in the stores',

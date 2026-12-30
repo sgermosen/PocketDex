@@ -22,7 +22,7 @@ export const trade = {
   nodded: 'Ya dijo que sí.',
 
   whom: '¿Con quién?',
-  choose: '¿Quién puede mudarse?',
+  choose: '¿Quién se muda?',
   stay: 'Tu equipo, tu compañero, tus favoritos y tu primer Brumigo siempre se quedan.',
   show: 'Mostrar a {name}',
   showIt: 'Mostrar',
@@ -39,10 +39,10 @@ export const trade = {
   notThisTime: 'Esta vez no',
   honest: {
     title: '¿Les gusta a\u00a0los\u00a0dos?',
-    text: '{mine} se muda con {name}. {theirs} se muda contigo: sin su nombre, y te conoce desde el principio. Tu página del álbum se\u00a0queda.',
-    less: '{mine} se muda con {name}. {theirs} se muda contigo sin su nombre. Empieza en el nivel {level} y te conoce desde el principio. Tu página del álbum se\u00a0queda.',
+    text: '{mine} se muda con {name}. {theirs} se muda contigo: sin su nombre, y empieza a conocerte desde cero. Tu página del álbum se\u00a0queda.',
+    less: '{mine} se muda con {name}. {theirs} se muda contigo sin su nombre. Llega con el nivel {level} y empieza a conocerte desde cero. Tu página del álbum se\u00a0queda.',
     lessThere:
-      '{mine} se muda con {name} y allí empieza en el nivel {level}. {theirs} se muda contigo: sin su nombre, y te conoce desde el principio. Tu página del álbum se\u00a0queda.',
+      '{mine} se muda con {name} y allí empieza en el nivel {level}. {theirs} se muda contigo: sin su nombre, y empieza a conocerte desde cero. Tu página del álbum se\u00a0queda.',
     notYet: 'Todavía no',
   },
   changed: 'Mira, ahora hay alguien distinto en\u00a0la\u00a0mesa.',

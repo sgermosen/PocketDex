@@ -162,7 +162,7 @@ export const species = inRealm('crumb-kingdom', 121, [
   ...family({ element: 'frost', mood: 'scared', seal: 'drop', treat: 'mango-cube', ring: 1, build: 'bright' }, [
     {
       id: 'oopsorbet', name: 'Oopsorbet', tint: ['#ff9f3f', '#8fdcf2'],
-      moment: 'Born from the last bite of an ice lolly, the one that was almost in your mouth when it fell.',
+      moment: 'Born from the last bite of an ice pop, the one that was almost in your mouth when it fell.',
       mischief: 'Holds on to its own stick with both arms and slides off anyway.',
       gift: 'Shares its last bite with you when yours is on the pavement.',
       wish: ['dream', 'Fast asleep, and still on its stick. Do not say a word!'],
@@ -171,7 +171,7 @@ export const species = inRealm('crumb-kingdom', 121, [
     },
     {
       id: 'drippopotamus', name: 'Drippopotamus', tint: ['#a98fe6', '#7fdccb'], mood: 'silly', daypart: 'day', build: 'sturdy',
-      moment: 'Born on the hottest day, when the ice lolly reached the elbow before it reached the mouth.',
+      moment: 'Born on the hottest day, when the ice pop reached the elbow before it reached the mouth.',
       mischief: 'Dares you to lick your own elbow. Nobody can. Go on, try.',
       gift: 'Leaves a cool puddle that is big enough for everybody’s feet.',
       wish: ['splash', 'That elbow needs a garden hose, not a napkin.'],

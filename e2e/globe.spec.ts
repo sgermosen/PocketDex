@@ -330,6 +330,9 @@ test('a place that is not safe, without a network, on the smallest phone with la
     await expect(game.text('Nadie espera cerca')).toBeVisible({ timeout: 2_000 });
   }).toPass();
   await game.picture('not-here-nobody', { also: ['phone'] });
+  // the way back of an Android phone turns one page back, as the round button does
+  await game.do((g) => g.phoneBack());
+  await expect(game.control(/^Mapa en vivo/)).toBeVisible();
 
   // somebody whom the family knows has a face and a name. Chance may have sent a second one of them
   const friend = game.page.getByTestId(/^waits-p:p-test-snoozle/);

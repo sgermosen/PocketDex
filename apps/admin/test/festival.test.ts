@@ -74,16 +74,16 @@ describe('quests on the path', () => {
 
   it('may give every kind of reward that the form offers, and no other one', () => {
     const shipped = rawContent.events[0]!;
-    /** Of everything one that exists, and of the creatures one of this festival. */
-    const filled = (grant: Grant): Grant => {
+    /** Of everything one that exists, and another creature of this festival for each kind: it gives each of them once. */
+    const filled = (grant: Grant, i: number): Grant => {
       if (grant.type === 'item') return { ...grant, id: rawContent.items[0]!.id };
       if (grant.type === 'cosmetic') return { ...grant, id: rawContent.cosmetics[0]!.id };
-      return 'speciesId' in grant ? { ...grant, speciesId: shipped.species[0]! } : grant;
+      return 'speciesId' in grant ? { ...grant, speciesId: shipped.species[i % shipped.species.length]! } : grant;
     };
-    const quests = GRANT_TYPES.map(({ value }) => ({
+    const quests = GRANT_TYPES.map(({ value }, i) => ({
       ...shipped.quests[0]!,
       id: `reward-${value}`,
-      rewards: [filled(emptyGrant(value))],
+      rewards: [filled(emptyGrant(value), i)],
     }));
     const { errors } = checkDraft(liveWith({ events: [{ ...shipped, quests }] }), rawContent, NOW);
     const isRefused = (kind: string): boolean => errors.some((e) => e.where === `quest reward-${kind}`);

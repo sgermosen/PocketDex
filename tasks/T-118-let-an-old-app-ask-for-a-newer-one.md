@@ -69,3 +69,6 @@ Nobody is thrown out of a walk: a child in the park cannot install anything. Gue
 
 **Seen from outside** (2026-12-30-a, 08:08 UTC, review of the rules). An older app and a newer server meet somebody else less often since today: everybody on a list of the content has own dice (`Rng.order`, `Rng.choose`), so one resting creature changes 5 % of the meetings and no longer 43 %. What is left: with other content on the server, 26 of 32 friends of a walk
 without network arrive (a rarer creature) or 29 of 32 (a resting one). `purify.start` can carry the species that the phone showed, and the server lets it come when it could come there. And `npm run content:check -- --freeze` writes down the ids of a release (`packages/content/src/released-ids.json`), so that nobody renames one.
+
+**Seen from outside** (2026-12-29-a, 14:47 UTC, from the second look at the festival, read in the code and not played): an older app shows an offer of the operators whose thing it does not know (`packages/core/src/rules/shop.ts`, `shopBuy`, and `apps/mobile/src/features/shop/shelves.ts`). The rules refuse the purchase, no button is lost, but the child gets a no.
+Leave such an offer out of the shelf, and say nothing about it.

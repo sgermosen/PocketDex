@@ -60,7 +60,7 @@ the child gives him Smalltock back. He sits down. He stays for dinner. Hurry was
 | `chime` | wind chime | campanilla | calls Brumigos while you walk |
 
 **We write British English** (colour, neighbours, trousers, biscuit), because most texts are so and some puns need it (Covertorch, Vocabulorry, Staroplane). We leave out words that an American child does not know, unless the picture explains
-them. Kept on purpose: *Cozy* and *Backyard* (names of a globe and an element), *zucchini* (Zucchinini and Zuccolosso live from it), *Ice Pop* (the festival is called so, and the British word is a brand in some countries), *stove* (both sides
+them. Kept on purpose: *Cozy* and *Backyard* (names of a globe and an element), *zucchini* (Zucchinini and Zuccolosso live from it), *ice pop* (the festival is called so, and no child in America knows *ice lolly*), *stove* (both sides
 of the ocean say it). The store page for the USA may have other search words ([`LISTING_EN.md`](store/LISTING_EN.md)).
 
 **Never write** words of other games ("catch the monster"), of hurry ("last chance, 3 days left") or of guilt ("it misses you").
@@ -115,7 +115,7 @@ The twelve elements are what children already know from home. The chart is in
 | bloom | gardens, seeds, bugs | leaf green, pink | splash, shine | frost |
 | breeze | kites, laundry, bubbles | sky blue, white | play, bloom | pebble |
 | pebble | stones, sandcastles, pots | sand, moss | splash, bloom | tune |
-| frost | snow, freezer, ice lollies | ice blue, mint | cozy, shine | breeze |
+| frost | snow, freezer, ice pops | ice blue, mint | cozy, shine | breeze |
 | zap | batteries, toasters, robots | yellow, navy | pebble, dream | bloom |
 | tune | songs, pans, humming | violet, brass | breeze, pebble | sweet |
 | sweet | cakes, fruit, jam | pink, caramel | frost, tune | shine |
@@ -159,7 +159,7 @@ run from `(order - 1) * 40 + 1` for globes 1 to 8; 321 to 368 belong to the fest
 ### 4 · Crumb Kingdom (`crumb-kingdom`) · sweet, cozy, frost, zap
 - **Place:** the kitchen at 7 a.m. as a kingdom: bread-loaf castles, fridge tundra, toaster volcano, a river of maple syrup.
 - **Moments:** licking the spoon, burnt toast, birthday cake at midnight, the last slice nobody dares to take, grandma's "just a little
-  more", tortillas, ice lollies, secret sauces, packed lunches with a note, the drawer full of sachets, cooking disasters that became
+  more", tortillas, ice pops, secret sauces, packed lunches with a note, the drawer full of sachets, cooking disasters that became
   recipes.
 - **Rule:** none; more treats from wells. **Ribbons:** + spiral.
 - **Guardian:** *Loafenstein*, a kind giant of sourdough who rises whenever someone sits at the table.
