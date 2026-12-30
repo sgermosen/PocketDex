@@ -90,5 +90,8 @@ The journey sends children here for four kinds of goals (treats, hearts, levels,
 - [ ] `npm run check` is green
 
 ## Where it stands
-- Built: everything of steps 1 to 11 is written (`features/creature`, texts in both languages, unit tests green, `e2e/creature.spec.ts`).
-- Next: play `npm run e2e -- creature`, look at every picture, polish. Then the row for `ThumbPad` in the guide (step 12).
+- **Works:** the whole page and the Glow-Up, in both languages, on `small`, `phone` and `tablet`: treats by touch and by hand, levels and every reason why one waits, the card with every kind of Glow-Up, buddy, team and "who takes a break?",
+  name, photo, album page, sending home, a friend who is gone, the Glow-Up alone and for two (also with `bigButtons` and in the last second before five). `e2e/creature.spec.ts` plays all of it, the unit tests are in `apps/mobile/test/features/creature.test.ts`.
+- **Moved:** `ThumbPad` lives in `ui/game/` now, the handshake takes it from there.
+- **Missing:** a second pair of eyes, and one look at a real phone: the treat in the hand and two thumbs at once were only played in the browser.
+- **Look first at:** a small phone *with* the 3D picture (`stage.small.en.png`): the round button of the team lies over the edge of the podium, because `OnStage` tells the camera nothing about the buttons at the side. All three sizes keep 160 points for the friend.

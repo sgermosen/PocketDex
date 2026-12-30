@@ -5,9 +5,7 @@ phase: 3
 tier: opus
 size: M
 area: art
-status: taken
-since: 2026-12-30 02:07
-by: 2026-12-30-a
+status: done
 needs: [T-090, T-091, T-092]
 files: [tools/contact-sheet.ts, tools/test/contact-sheet.test.ts, packages/content/looks/creatures/*, packages/content/looks/briefs/*, packages/creature-factory/README.md, docs/research/01-references-and-ip.md]
 verify: npm run content:check && npx vitest run --project creature-factory && npx vitest run --project content
@@ -62,7 +60,7 @@ Many artists drew the Brumigos, each of them one globe, and nobody has ever seen
 ## Done when
 - [x] The four sheets and the 60-point sheet of the finished state were looked at, all 368 are on them
 - [x] Every row of steps 3 and 4 has a change or a reason in the journal
-- [ ] A second agent, who sees only the pictures without names, was asked "who does this remind you of?" and named no figure of a brand
+- [x] A second agent, who sees only the pictures without names, was asked "who does this remind you of?" and named no figure of a brand
 - [x] The verify command is green
 
 ## Where it stands
@@ -79,8 +77,9 @@ Begun on 30 December by [2026-12-30 a](../docs/journal/2026-12-30-a.md).
   "Second pair of eyes" where something changed; the table is in the journal under the same words. After that all 95 were looked at on sheets and all 368 once more at 60 points: no new twins. The verify command, biome and the check of the recipes are green.
 - **The last look, 30 December:** two new people saw the 56 without names. 18 creatures had remarks of weight 3 or 4, all 18 were changed, recipe and brief together; the table is in the journal under "The last look". Letgorilla has a new first tint, Winkatato a new sentence in both languages.
   The verify command, `content:check`, the check of the recipes and biome are green. The lead ran the whole `npm run check` in its parts at 03:37 UTC, before these changes, and runs it again.
-- **What is missing: the third box, honestly.** The new strangers did name figures, two of them strongly (Letgorilla, Pitooey). Both look different now, but nobody new has seen them since. **Next step:** show these two, or all 18, without names (`--nameless`) to somebody who has not seen them. If nobody names a figure for them, tick the box and `node tools/tasks.mjs done T-165`.
-- **For whoever judges:** likenesses of weight 2 were kept, with the reason in the journal. Not repaired: the mouth `whistle` looks like the letters "lo" on Wheezebra, Undercarrot, Windnocent, Gnomotion, Covertorch, Splatrick, Mushrumour and Thumblot. Take the extra stroke out of `packages/creature-factory/src/paint/mouths.ts` and build again, or write `"o"` in the recipes.
+- **The third box:** a third stranger saw these 18 without names and named no figure as a copy; nothing weighed four. The strongest remark was about a thing and no figure: a pink foot on a stick is an ice cream that shops in two countries sell. Toesicle is not pink any more: vanilla with colourful sprinkles, orange below, teal nails.
+  The six other remarks of weight 2 and 3 are repaired as well: Letgorilla, Shadoggy, Tidelia, Beaterix, Winkatato, Toldyousocket, recipe and brief together (journal, "One more stranger"). Their models are built and were looked at large and at 60 points, and the verify command is green. Nobody new has seen these seven since.
+- **For whoever judges:** likenesses of weight 2 were kept, with the reason in the journal. Not repaired here but in [T-233](T-233-repair-in-the-factory-what-no-recipe-can.md): the mouth `whistle` looks like the letters "lo" on Wheezebra, Undercarrot, Windnocent, Gnomotion, Covertorch, Splatrick, Mushrumour and Thumblot. Take the extra stroke out of `packages/creature-factory/src/paint/mouths.ts` and build again, or write `"o"` in the recipes.
 
 ### The list of the second pair of eyes
 Three people who had never seen a Brumigo looked at the sheets without names on 30 December: one for likeness, one for tone, one for "what is it?". They misread 95 of our own. Whoever redraws one ticks it here and says in a few words
@@ -119,7 +118,7 @@ what is different now. **MUST** comes first; for all others the line names the e
 - [x] samovarm: No golden butler with a moustache and a towel: blue and white or red enamel with painted flowers, steam where the moustache was. **Now:** red enamel with painted white flowers, steam from the blue teapot, the tea towel as an apron, a cup in each hand; no gold, no moustache.
 - [x] frousers: Dungarees: the face sits high up on the bib, far from the zip; frozen stiff, icicles at the hems and no claws; both hands wave in mittens. **Now:** dungarees with the face high on the bib and no zip; white with frost at the hems, feet in lumps of ice, both red mittens wave, icicles hang from the sleeves only.
 - [x] bootquet: A rubber boot in yellow or red as a vase full of flowers, the face on the leg of the boot. No brown at all. **Now:** a yellow boot with a red toe cap as a vase, the face on its leg, fresh flowers, one of them has fainted from the smell; no brown.
-- [x] toesicle: An ice lolly in the shape of a foot: two colours of fruit ice, the stick is seen, one bite is missing. Never the colour of skin or of frozen skin. **Now:** kiwi and lemon ice, a bite is missing, two wooden sticks are its legs and wear slippers; no blue, no skin. **Second pair of eyes:** raspberry and orange, small nails of icing: one sees the foot from the top, never the sole. **Last look:** no bite, three straight stripes. **Very last look:** two flavours, vanilla with sprinkles and orange, teal nails; no pink, because a pink foot on a stick is sold in shops.
+- [x] toesicle: An ice lolly in the shape of a foot: two colours of fruit ice, the stick is seen, one bite is missing. Never the colour of skin or of frozen skin. **Now:** kiwi and lemon ice, a bite is missing, two wooden sticks are its legs and wear slippers; no blue, no skin. **Second pair of eyes:** raspberry and orange, small nails of icing: one sees the foot from the top, never the sole. **Last look:** no bite, three straight stripes. **Very last look:** two flavours, vanilla with sprinkles and orange, teal nails; the foot is no longer pink, because a pink foot on a stick is sold in shops.
 - [x] angeloops: A snow child that has just got up out of its own print: rosy cheeks, wide awake, bright cap and mittens. No halo, no closed eyes. **Now:** a wide-awake snow child with coral cap, mittens and boots in front of the slab with its own print; one mitten print has spoilt it.
 - [x] mistacle: Both eyes are seen, one of them through the misted glass where somebody has wiped a heart. **Now:** both eyes are seen, one of them through a heart wiped into the fogged lens; red nose on the bridge, smile and scarf below it. **Second pair of eyes:** the nose sits directly above the smile: one face instead of two halves.
 - [x] zipsqueak: The face warm (cream or rosy) with red cheeks, the flake small; the suit stays teal. A blue face is a frozen child. **Now:** a warm rosy face with red cheeks, a tiny flake on the nose; a pointed hood with a bobble and no fur, the mittens are on the hands. **Second pair of eyes:** a mouse: two round ears on the hood, a grey-brown face with a cream muzzle, and it is glad.

@@ -2,7 +2,7 @@
 import type { Creature, PlayerState } from '@game/core';
 import { largeLetters } from './support/evening.ts';
 import type { Game, OpenOptions } from './support/game.ts';
-import { expect, test } from './support/game.ts';
+import { expect, SIZES, test } from './support/game.ts';
 import { listen } from './support/voice.ts';
 
 const NOON = '2026-05-25T15:00';
@@ -162,6 +162,7 @@ test('a level, and every reason why the next one waits', async ({ game }) => {
   await expect(game.text('30 more thread. Every Brumigo you help brings some.')).toBeVisible();
   await put(5, { thread: 900, buttons: 197 });
   await expect(game.text(/^1 more button\./)).toBeVisible();
+  await game.picture('waits-for-one-button', ALL_SIZES);
   await put(5, { thread: 0, buttons: 0 });
   await game.picture('waits-for-thread', ALL_SIZES);
   await put(30, RICH.wallet, 40);
@@ -292,15 +293,26 @@ test('the clock strikes five while somebody is still thinking', async ({ game })
   const early = await game.do(
     (g) => g.stores.game.getState().content.species.find((one) => one.glowUp?.when === 'day')!.id,
   );
-  const uid = await visit(game, { speciesId: early, creature: { love: HEARTS[2] }, player: RICH });
-  await game.page.getByTestId('glow-up').last().click();
-  await game.at('glowUp');
-  await game.do((g) => g.setTime('17:01'));
-  await game.page.getByTestId('glow-start').last().click();
-  await game.at('creature');
-  await expect(game.text('Not yet. Everything in its own time.')).toBeVisible();
-  expect((await friend(game, uid))!.speciesId).toBe(early);
-  await expect(game.page.getByTestId('glow-up')).toHaveCount(0, { timeout: 20_000 });
+  for (const [language, day, line, size] of [
+    ['en', '2026-05-25', 'Not yet. Everything in its own time.', 'phone'],
+    ['es', '2026-05-26', 'Todavía no. Cada cosa a su tiempo.', 'small'],
+  ] as const) {
+    await game.do((g, locale) => g.stores.device.getState().change({ locale }), language);
+    await game.page.setViewportSize(SIZES[size]);
+    await game.do((g, at) => g.setTime(at), `${day}T16:58`);
+    const uid = await visit(game, { speciesId: early, creature: { love: HEARTS[2] }, player: RICH });
+    await expect(game.page.getByTestId('glow-up').last()).toBeVisible({ timeout: 20_000 });
+    await game.page.getByTestId('glow-up').last().click();
+    await game.at('glowUp');
+    await game.do((g) => g.setTime('17:01'));
+    await game.page.getByTestId('glow-start').last().click();
+    await game.at('creature');
+    await expect(game.text(line)).toBeVisible();
+    await game.page.screenshot({ path: `.shots/creature/too-late.${language}.png` });
+    expect((await friend(game, uid))!.speciesId).toBe(early);
+    await expect(game.page.getByTestId('glow-up')).toHaveCount(0, { timeout: 20_000 });
+    await game.do((g) => g.nav.reset('globe'));
+  }
 });
 
 test('a name: heard, thrown with the dice, kept, and given back', async ({ game }) => {
@@ -362,7 +374,7 @@ test('sending somebody home: every reason to stay, then a kind goodbye', async (
   await expect(game.text('To the garden of memories')).toBeVisible();
   await game.control('Close to my heart').click();
   await expect(game.text('It is close to your heart, so it stays.')).toBeVisible();
-  await game.picture('stays');
+  await game.picture('stays', ALL_SIZES);
   await game.control('Close to my heart').click();
   for (const [patch, line] of [
     [{ buddy: uid }, 'Your buddy stays with you.'],
@@ -374,6 +386,7 @@ test('sending somebody home: every reason to stay, then a kind goodbye', async (
     );
     await expect(game.text(line)).toBeVisible();
     await expect(game.control(/^Send home/)).toHaveCount(0);
+    await game.picture(`stays-${patch.buddy ? 'buddy' : 'team'}`, ALL_SIZES);
   }
   await game.do((g) => g.stores.game.setState(({ player }) => ({ player: { ...player, team: [] } })));
   await game.tap(/^Send home/);
@@ -405,6 +418,7 @@ test('the last friend stays, and somebody who is gone leads to the garden', asyn
   });
   await game.page.getByTestId('more').click();
   await expect(game.text('Somebody has to stay with you.')).toBeVisible();
+  await game.picture('stays-last', ALL_SIZES);
   await game.do((g) => g.nav.reset('globe'));
   for (const screen of ['creature', 'glowUp'] as const) {
     await game.do((g, id) => g.nav.push(id, { uid: 'nobody' }), screen);
