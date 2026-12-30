@@ -9,6 +9,10 @@ import type { GlobeMap } from '../types.ts';
 export const ROAD_HALF_M: Record<RoadClass, number> = { major: 5, street: 3.4, path: 1.4 };
 /** Small children run ahead to whoever they see, so nobody waits closer to water than this. */
 export const WATER_CLEAR_M = 5;
+/** Nobody waits closer to the middle of a big road or a railway than this. */
+export const MAJOR_CLEAR_M = ROAD_HALF_M.major + 5;
+/** Room between the kerb and somebody who waits next to a street. */
+export const SIDEWALK_M = 1.8;
 
 const BUCKET_M = 32;
 const CLASSES: readonly RoadClass[] = ['major', 'street', 'path'];
@@ -108,6 +112,8 @@ export class Areas {
       const high = Math.max(y0, y1);
       for (let j = Math.max(0, Math.ceil((low + half) / BUCKET_M)); j < n; j++) {
         const y = j * BUCKET_M - half;
+        // the sum above may be rounded up to a line that the edge does not reach
+        if (y < low) continue;
         if (y >= high) break;
         hits[j]!.push(x0 + ((y - y0) / (y1 - y0)) * (x1 - x0));
       }
@@ -284,13 +290,24 @@ export class Ground {
     return !this.water.inside(x, y) || this.onRoad(x, y, 0.6, () => true);
   }
 
-  /** A creature or a well may stand here: walkable, not on a street, and a few big steps away from water. */
+  /**
+   * Everybody may be here: a park, a path, the edge of a street. Whatever the map does not call public may be the garden of
+   * somebody, a school or a farm.
+   */
+  isPublic(x: number, y: number): boolean {
+    if (this.openLand || this.parks.inside(x, y)) return true;
+    const road = this.nearestRoad(x, y, ROAD_HALF_M.street + SIDEWALK_M + 1, (c) => c !== 'major');
+    return road !== null && road.distance <= ROAD_HALF_M[road.c] + SIDEWALK_M + 0.1;
+  }
+
+  /** A creature or a well may stand here: walkable, not on a street, and a few big steps away from water and big roads. */
   standable(x: number, y: number, houseMargin = 1): boolean {
     return (
       hypot(x, y) <= this.radiusM - 4 &&
       !this.inHouse(x, y, houseMargin) &&
       !this.water.inside(x, y) &&
-      !this.onRoad(x, y, 0.8) &&
+      !this.onRoad(x, y, 0.8, (c) => c === 'street') &&
+      !this.onRoad(x, y, MAJOR_CLEAR_M - ROAD_HALF_M.major, (c) => c === 'major') &&
       this.water.borderDistance(x, y, WATER_CLEAR_M) >= WATER_CLEAR_M
     );
   }

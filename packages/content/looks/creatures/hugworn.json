@@ -55,7 +55,7 @@
   ],
   "face": {
     "x": -0.18, "eyes": 1, "y": 1.04, "gap": 0.4, "eye": { "kind": "button", "size": 0.15, "iris": "#6b4530" }, "mouth": "stitch", "happy": "stitch", "sad": "stitch",
-    "mouthX": 0.18, "mouthY": -0.17, "mouthSize": 0.09, "blush": false
+    "mouthX": 0.18, "mouthY": -0.17, "mouthSize": 0.13, "blush": false
   },
   "life": { "speed": 0.85, "hop": 0.22 },
   "pose": { "head": [4, 0, -12] }

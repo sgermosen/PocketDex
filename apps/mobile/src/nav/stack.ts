@@ -42,10 +42,14 @@ function close(stack: Stack, which: (entry: Entry) => boolean): Entry[] {
   });
 }
 
+/** Asked for without any wish while it is in front already: the jar in the HUD, touched inside of the stall. */
+const isThere = (top: Entry, entry: Entry): boolean =>
+  top.id === entry.id && !top.tray && !entry.tray && (entry.params ?? null) === null;
+
 /** A second tap on the same button must not open the same screen twice. */
 export function push(stack: Stack, entry: Entry): Stack {
   const top = front(stack);
-  if (top && same(top, entry)) return stack;
+  if (top && (same(top, entry) || isThere(top, entry))) return stack;
   const next = [...stack, entry];
   const open = alive(next);
   if (open.length <= DEEPEST) return next;

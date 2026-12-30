@@ -1,6 +1,6 @@
 import type { RealmTheme } from '@game/core';
 import { memo, useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { mix } from '../../ui/index.ts';
 
@@ -48,4 +48,29 @@ export const Landscape = memo(function Landscape({ theme, width, height, sky }: 
   );
 });
 
-const styles = StyleSheet.create({ sky: { position: 'absolute', left: 0, right: 0, top: 0 } });
+/** In front of everything, like in a puppet theatre: the hill on which the big step lies. */
+export function FrontHill({ theme, height }: { theme: RealmTheme; height: number }) {
+  const { width } = useWindowDimensions();
+  const felt = mix(theme.ground, theme.groundAlt, 0.5);
+  const crest = `M0 26C${width * 0.24} 4 ${width * 0.42} 6 ${width * 0.6} 16S${width * 0.9} 26 ${width} 12`;
+  return (
+    <View style={[styles.front, { height: height + RISE }]} pointerEvents="none" aria-hidden>
+      <Svg width={width} height={height + RISE}>
+        <Path d={crest} stroke="#4a2a12" strokeOpacity={0.16} strokeWidth={9} fill="none" />
+        <Path
+          d={`${crest}V${height + RISE}H0Z`}
+          fill={mix(felt, '#5a3418', 0.14)}
+          stroke={mix(felt, '#fff8ea', 0.35)}
+          strokeWidth={4}
+        />
+      </Svg>
+    </View>
+  );
+}
+/** Its crest reaches a little over the end of the way. */
+const RISE = 26;
+
+const styles = StyleSheet.create({
+  front: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  sky: { position: 'absolute', left: 0, right: 0, top: 0 },
+});

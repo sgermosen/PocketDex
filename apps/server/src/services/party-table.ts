@@ -33,6 +33,8 @@ export interface Table {
   game: Game | null;
   /** Whatever changes the table waits here for its turn. */
   turn: Promise<void>;
+  /** The family of somebody who is just sitting down: the database has not said yet whether everybody knows it. */
+  arriving: string | null;
   /** A friendship may have ended: ask again whether these families may meet. */
   doubt: boolean;
   /** The last look of the clock at this table is not over yet. */

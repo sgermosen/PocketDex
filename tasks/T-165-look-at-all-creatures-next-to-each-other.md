@@ -64,10 +64,13 @@ Many artists drew the Brumigos, each of them one globe, and nobody has ever seen
 - [ ] The verify command is green
 
 ## Where it stands
-Begun on 30 December by [2026-12-30 a](../docs/journal/2026-12-30-a.md), before the last five models were there (ladderador, branchive, discolander, tiptoegether, tock).
+Begun on 30 December by [2026-12-30 a](../docs/journal/2026-12-30-a.md).
 
-- Steps 1 to 3: done for 363. All were looked at in nine sheets of 192 points and in one of 60. Changed: Halfalion, Yawnder. Every other row of step 3 was looked at large and is our own.
-- Step 4: all pairs are told apart at 60 points without their names. Tiptoegether is still missing.
-- Step 6: weak on the ground of their own globe, because both have the same colour and the same brightness: **Fridgerald** and **Drawlrus** (mint on mint, Crumb Kingdom), **Boalero** (raspberry on raspberry, Hullabaloo Fair), **Shadoggy**, **Shineanigan** and **Elephands** (dark blue and violet on the
-  night of the library), **Squelchior** (teal on teal, Puddle Harbor). Look at them in the encounter itself, with its light and its shadow, before anybody changes a colour: `npx tsx tools/contact-sheet.ts own.png --ground own --size 60 --columns 23` shows only the flat colour.
-- **Next:** the last five models, step 5, step 6 in the encounter (T-033), then the second pair of eyes that sees the sheet with `--nameless`.
+- **Steps 1 to 4: done for all 368.** They were looked at in nine sheets of 192 points and in one of 60. Changed: Halfalion, Yawnder. Every other row of step 3 was looked at large and is our own. All pairs of step 4 are told apart at 60 points without their names, also the last five models
+  (ladderador, branchive, discolander, tiptoegether, tock).
+- **Step 6: looked at in the encounter itself, and no colour has to change.** On the flat colour of their own globe (`npx tsx tools/contact-sheet.ts own.png --ground own --size 60 --columns 23`) Fridgerald, Drawlrus, Boalero, Shadoggy, Shineanigan, Elephands and Squelchior seem to drown. In the
+  scene everybody stands in a warm clearing with a shadow, and the two shadow puppets have a light edge: all of them stand out at first sight, on the smallest phone too.
+- **Step 5: done.** All 368 faces were looked at in sheets of 230 points, and thirty of them large. Fourteen were changed (the list is in the journal, [2026-12-30 a](../docs/journal/2026-12-30-a.md), "Faces"). Six of them had a mouth like an ink blot, because the reference said "1 = normal" for `line`, where
+  0.14 is normal. The reference is right now, and the checker refuses such numbers (`packages/creature-factory/src/check/names.ts`).
+- **Step 7: the list stands in the journal** under "Faces" and "Likeness".
+- **Next:** the second pair of eyes that sees the sheets with `--nameless` and is asked "who does this remind you of?".

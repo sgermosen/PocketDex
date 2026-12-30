@@ -16,6 +16,8 @@ export const shop = {
     clothes: 'Try it on, dear. Looking costs nothing.',
     /** Something to wear was just bought. */
     suitsYou: 'It suits you.',
+    /** The same for what nobody wears: a lantern, a ribbon, footprints, the glass of the globe. */
+    lovely: 'Oh, how lovely.',
   },
   /** For the ear: "Sun Hat, 220 buttons". */
   plate: {

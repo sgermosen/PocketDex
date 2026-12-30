@@ -68,13 +68,17 @@ More than ten people wrote the Spanish texts, each of them one globe or one scre
 - [x] The verify command is green
 
 ## Where it stands
-**All six steps are done, a second pair of eyes is missing** (30 December).
+**All six steps are done, and a second pair of eyes has read everything** (30 December).
 
-- **Names**: 22 new ones, the pun stands beside each in its file. The three second names for the lawyer are in T-001. *asale.org* could not be reached from this machine: **nobody has looked up the new names there yet**. *Telodijenchufe* stays; the album
-  makes long names smaller, but no picture shows the page with this one yet
-- **Single places**: each line of the table has a change or a sentence in the comment of its file. The festival is *El Sol Trasnochador*, the word in the globes is *en un ratito*
-- **Interface**: *persona adulta*, *pilas*, *anteojos*, *conversar*, *aquí dentro* are gone; the same English button has the same Spanish word everywhere (compared by a script). The shelf *Comida* in the stall means *golosinas*, which are too wide there
-- **Outside**: letters, link pages, permission questions, the web pages and the store page. `number-words.ts` and `infra/pages.mjs` were read and needed nothing
-- **Left alone on purpose**: *"Para jugar, nos paramos"* and *"Primero nos paramos"* repeat the safety concept and `docs/legal`. In half of America that is "we stand up"; *nos detenemos* is clear everywhere. T-114 reads it with the legal texts and changes all places at once
-- **Still to read when their screens exist** (files are empty today): `account`, `ar`, `bag`, `family`, `friends`, `garden`, `gifts`, `match`, `parents`, `saga`, `settings`, `together`, `trade`, `wardrobe`
-- **Look at first**: read the 22 names aloud (`git log -p -- packages/content/src/es`), and look at the page of the album with *Telodijenchufe* on the small phone
+Looked at by 2026-12-30-a: all globes, festivals, items, quests and interface texts from the first to the last line, English beside Spanish, then the letters, link pages, permission questions and the store page. Changed:
+
+- **Names**: 183 more Brumigos have a name that a child who speaks only Spanish hears and can say; 298 of 368 now. The pun stands beside each in its file; 70 stay because they work in both languages. Every name has at most 14 letters and exists once
+- **Single places**: *serpiente loca* (Manguerumba), *Farol de bola de nieve*, *Semilla de sueño grande*, *Listo a las 1:05* (it is "a la 1:05"), the shelf *Comida*; in `ar.ts` *persona mayor* (elderly), *Para mayores*, *Primero nos quedamos quietos*, *conduces*, *desactivada*
+- **Tests**: `packages/content/test/translate.test.ts` (no name twice, no old name left in another text), `packages/i18n/test/texts.test.ts` (no hour behind "a las", no "persona mayor"), `e2e/spanish.spec.ts` (all 368 names of the album on the smallest phone, the longest ones on their own page, the well at one o'clock, the shelves of the stall)
+
+What the next one should know:
+
+- **Not searched**: *asale.org* cannot be reached from this machine. The new names were judged by knowledge only; T-001 and T-114 have the list and the question
+- **Left alone on purpose**: *"Para jugar, nos paramos"*, *"Primero nos paramos"* and *"Juega con una persona mayor"* stand word for word in `docs/legal`. T-114 changes text and document at once
+- **English notes on Spanish pictures** are no fault of the texts: the test changes the language while a note, a question or a card is already open
+- **Whoever fills one of the empty files** (`account`, `bag`, `family`, `friends`, `garden`, `gifts`, `match`, `parents`, `settings`, `together`, `trade`, `wardrobe`) follows the table in TRANSLATE.md. T-114 reads them

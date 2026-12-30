@@ -5,7 +5,7 @@ import { lengthOf } from '../src/geometry/lines.ts';
 import { isSimple, signedArea } from '../src/geometry/rings.ts';
 import type { GlobeMap, PlacedGlobe } from '../src/index.ts';
 import { buildGlobeMap, emptyGlobeMap, placesNear, walkable } from '../src/index.ts';
-import { groundOf, WATER_CLEAR_M } from '../src/map/ground.ts';
+import { Areas, groundOf, WATER_CLEAR_M } from '../src/map/ground.ts';
 import { cellGrid } from '../src/slots.ts';
 import { patient, timed } from './clock.ts';
 import type { Town } from './town.ts';
@@ -291,6 +291,47 @@ describe('water', () => {
     expect(map.places.filter(({ pos }) => Math.abs(pos.y) < 30)).toEqual([]);
   });
 
+  it('keeps every ditch, however large the globe is and wherever the ditch leads', () => {
+    const middles = Array.from({ length: 12 }, (_, i) => ({
+      x: 260 * (i % 4) - 390,
+      y: 260 * Math.floor(i / 4) - 260,
+      i,
+    }));
+    const ditch = ({ x, y, i }: { x: number; y: number; i: number }, length: number, width: number): number[] => {
+      const [c, s] = [Math.cos(i * 0.2618 + 0.05), Math.sin(i * 0.2618 + 0.05)];
+      const corners = [
+        [-length, -width],
+        [length, -width],
+        [length, width],
+        [-length, width],
+      ] as const;
+      return corners.flatMap(([a, b]) => [x + (a * c - b * s) / 2, y + (a * s + b * c) / 2]);
+    };
+    const streets = every(-480, 480, 80).map((y) => ({ c: 'street' as const, p: [-600, y, 600, y] }));
+    for (const radiusM of [600, 2000]) {
+      const map = mapOf({ roads: streets, water: middles.map((m) => ditch(m, 200, 3)) }, MADRID, radiusM);
+      const { water } = groundOf(map);
+      for (const m of middles) {
+        for (let t = -96; t <= 96; t += 4) {
+          const [x, y] = [m.x + Math.cos(m.i * 0.2618 + 0.05) * t, m.y + Math.sin(m.i * 0.2618 + 0.05) * t];
+          expect(water.inside(x, y) || water.borderDistance(x, y, 3) < 1.5, `${radiusM}: ditch ${m.i} at ${t}`).toBe(
+            true,
+          );
+        }
+      }
+    }
+  });
+
+  it('is not mistaken for land when a corner lies a hair beside a line of the grid', () => {
+    const half = 832;
+    for (const hair of [0, 5.7e-14, -5.7e-14, 1e-9, -1e-9]) {
+      const y = -256 + hair;
+      const lake = new Areas([[310, y, 510, y, 510, -200, 310, -200]], half);
+      for (const x of [320, 400, 500]) expect(lake.inside(x, -230)).toBe(true);
+      for (const x of [300, 520, 700]) expect(lake.inside(x, -230)).toBe(false);
+    }
+  });
+
   it('leaves a small island empty', () => {
     const roads = [
       { c: 'street' as const, p: [-500, 170, 500, 170] },
@@ -316,6 +357,30 @@ describe('water', () => {
     const map = buildGlobeMap(globeAt(corner, 400), packs);
     expect(map.places.length).toBeGreaterThan(50);
     expect(buildGlobeMap(globeAt(corner, 400), [...packs].reverse())).toEqual(map);
+  });
+});
+
+describe('a village with one street', () => {
+  // the cells of a globe of 400 m meet at 0 and at 70
+  it.each([0, 2, 5, 35, 64, 70])('has somebody along the whole street, %s m beside the middle', (y) => {
+    const village: Town = {
+      roads: [{ c: 'street', p: [-500, y, 500, y] }],
+      parks: [],
+      water: [],
+      buildings: [],
+      spots: [],
+    };
+    const map = buildGlobeMap(globeAt(MADRID, 400), packsOf(village, MADRID, 400));
+    expect(map.attribution).not.toBe('');
+    const along = map.places.map(({ pos }) => pos.x).sort((a, b) => a - b);
+    expect(along.length).toBeGreaterThanOrEqual(10);
+    for (let i = 1; i < along.length; i++) expect(along[i]! - along[i - 1]!).toBeLessThan(130);
+    const ground = groundOf(map);
+    for (const { pos } of map.places) {
+      expect(ground.standable(pos.x, pos.y)).toBe(true);
+      expect(Math.abs(pos.y - y)).toBeLessThan(6);
+      expect(distance(pos, placesNear(map, pos, 300)[1]!.pos)).toBeGreaterThanOrEqual(10);
+    }
   });
 });
 

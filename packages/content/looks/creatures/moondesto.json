@@ -452,15 +452,16 @@
    "ink": "#4a2320",
    "glow": "#ffd07a"
   },
-  "mouth": "grin",
+  "mouth": "smile",
   "happy": "laugh",
   "sad": "wobble",
-  "mouthY": -0.29,
-  "mouthSize": 0.42,
+  "mouthX": 0.2,
+  "mouthY": -0.24,
+  "mouthSize": 0.14,
   "blush": "#ff6f5e",
   "blushSize": 0.15,
   "blushX": 0.44,
-  "line": 0.5,
+  "line": 0.17,
   "blushY": -0.2
  },
  "pose": {

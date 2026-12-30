@@ -73,6 +73,8 @@ const TABLE = {
   dome: [{ ...THROUGH, cullMode: 'None' }, { fragment: shaders.domeFragment }],
   /** Nobody sees it, but a finger in the real room finds it: only its colour is clear, because the engine skips what is not there at all. */
   touch: [{ ...THROUGH, diffuseColor: '#ffffff00' }, {}],
+  /** The floor of a real room, of which only the shadows are drawn. Black, because the engine takes the light of the room off again. */
+  shade: [{ ...PBR, diffuseColor: '#000000', roughness: 1, metalness: 0, writesToDepthBuffer: false }, {}],
   sky: [
     { lightingModel: 'Constant', diffuseColor: '#ffffff', writesToDepthBuffer: false, readsFromDepthBuffer: false },
     { fragment: shaders.skyFragment },

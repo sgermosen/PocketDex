@@ -18,6 +18,7 @@ export const shop = {
     garden: 'Una maceta más es un sueño más.',
     clothes: 'Pruébatelo, mi cielo. Mirar no cuesta nada.',
     suitsYou: 'Te queda muy bien.',
+    lovely: '¡Ay, qué bonito!',
   },
   plate: {
     price: '{name}, {price}',

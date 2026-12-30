@@ -73,11 +73,19 @@ export function wayThrough(stops: readonly Stop[], width = 1): Way {
   const turn = here < 0 ? known.length - 1 : here;
   // the first one in the Mist is only drawn halfway, under the Mist
   const hidden = stops[known.length];
-  return { walked: through(known.slice(0, turn + 1)), ahead: through([...known.slice(turn), ...(hidden ? [hidden] : [])]) };
+  return {
+    walked: through(known.slice(0, turn + 1)),
+    ahead: through([...known.slice(turn), ...(hidden ? [hidden] : [])]),
+  };
 }
 
 /** Friends of this globe whom the family has helped, one beside each stop that can be seen, the first ones at the top. */
-export function friendsBeside(player: PlayerState, content: GameContent, realm: RealmDef, stops: readonly Stop[]): Species[] {
+export function friendsBeside(
+  player: PlayerState,
+  content: GameContent,
+  realm: RealmDef,
+  stops: readonly Stop[],
+): Species[] {
   const met = (content.wildByRealm.get(realm.id) ?? []).filter(({ id }) => player.album[id]?.purified);
   // between two stops, so the last one has nobody beside it
   const room = stops.filter(({ state }) => state !== 'mist').length - 1;

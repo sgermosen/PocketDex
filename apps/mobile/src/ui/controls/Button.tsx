@@ -20,8 +20,8 @@ export interface ButtonProps {
   kind?: ButtonKind;
   /** big = the next step of the screen, 72 dp high. */
   size?: 'normal' | 'big';
-  /** Already formatted: "120" with the buttons icon, or the price text of the app store. */
-  price?: { text: string; icon?: IconName };
+  /** Already formatted: "120" with the buttons icon, or the price text of the app store. said = for the ear, which sees no icon: "120 buttons". */
+  price?: { text: string; icon?: IconName; said?: string };
   /** Another toy colour, for example the element of a charm. */
   colour?: string;
   onPress?: () => void;
@@ -69,7 +69,7 @@ export function Button({
   const height = big ? TOUCH_BIG : TOUCH;
   return (
     <Toy
-      label={price ? `${label}, ${price.text}` : label}
+      label={price ? `${label}, ${price.said ?? price.text}` : label}
       hint={hint}
       onPress={onPress}
       colour={

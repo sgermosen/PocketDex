@@ -233,10 +233,10 @@ export function asleep(theme: RealmTheme, options: { near?: number; far?: number
 }
 
 export type RoomLight = 'dim' | 'normal' | 'bright';
-const ROOM_LIGHT: Record<RoomLight, { all: number; window: number }> = {
-  dim: { all: 0.34, window: 0.8 },
-  normal: { all: 0.72, window: 1.7 },
-  bright: { all: 0.98, window: 2.4 },
+const ROOM_LIGHT: Record<RoomLight, { all: number; window: number; shadow: number }> = {
+  dim: { all: 0.34, window: 0.8, shadow: 0.3 },
+  normal: { all: 0.72, window: 1.7, shadow: 0.42 },
+  bright: { all: 0.98, window: 2.4, shadow: 0.5 },
 };
 /** 1000 = a normal room. `before` holds on a little: a cloud in front of the sun must not switch the light on and off. */
 export function roomLightOf(measured: number, before: RoomLight): RoomLight {
@@ -245,10 +245,10 @@ export function roomLightOf(measured: number, before: RoomLight): RoomLight {
 }
 /** The light of a real room. No colour of a globe: the wall behind a friend has a colour of its own, and nobody knows it. */
 export function realRoom(level: RoomLight): Pick<Mood, 'name' | 'studio'> & { key: Mood['key'] } {
-  const { all, window } = ROOM_LIGHT[level];
+  const { all, window, shadow } = ROOM_LIGHT[level];
   return {
     name: `room-${level}`,
-    key: { color: '#fff4e2', intensity: 540, from: lampAt(32, 58), shadow: 0.5 },
+    key: { color: '#fff4e2', intensity: 540, from: lampAt(32, 58), shadow },
     studio: studioOf('#f6f4f1', '#ded9d3', '#a89a8c', all, { color: '#fff6e8', strength: window, azimuth: 32 }),
   };
 }

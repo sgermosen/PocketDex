@@ -5,13 +5,15 @@
  *   npm run playable -- <folder>    write it somewhere else
  * Try it: npx http-server build/playable
  */
-import { spawnSync } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 
 const at = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
+const run = promisify(execFile);
 
 /** Addresses that begin at the root of a web server become addresses beside the page, so that the files can lie in any folder. */
 export const beside = (text: string): string =>
@@ -21,13 +23,16 @@ export const beside = (text: string): string =>
 const PACKED = /\.(webp|png|glb|data)$/;
 const PACK_BYTES = 4_000_000;
 
+/** Hosts that look into every file before a page may be shared know this kind of sound, and not the one of the app. */
+const HEARD: Record<string, string> = { '.m4a': '.mp3' };
+
 /** Short names, so that people can read the list. The old ones have the sum of what is inside in them. */
 export function shorter(code: string, files: readonly string[]): { code: string; names: Map<string, string> } {
   const names = new Map<string, string>();
   for (const file of files) {
     const sum = file.match(/\.([0-9a-f]{32})\.\w+$/)?.[1];
     if (!sum) throw new Error(`${file} has no sum in its name`);
-    names.set(file, `${sum.slice(0, 8)}${extname(file)}`);
+    names.set(file, `${sum.slice(0, 8)}${HEARD[extname(file)] ?? extname(file)}`);
   }
   if (new Set(names.values()).size < names.size) throw new Error('Two files would get the same name');
   const call = (literal: string, file: string): string => {
@@ -74,7 +79,19 @@ export function page(template: string, words: Record<string, Record<string, stri
     .trimStart();
 }
 
-function build(folder: string): void {
+/** Turns sounds into the other kind, a few at the same time. */
+async function sounds(pairs: ReadonlyArray<readonly string[]>): Promise<void> {
+  const left = [...pairs];
+  const worker = async (): Promise<void> => {
+    for (let pair = left.pop(); pair; pair = left.pop()) {
+      const [from, to] = pair as [string, string];
+      await run('ffmpeg', ['-v', 'error', '-i', from, '-c:a', 'libmp3lame', '-q:a', '5', '-map_metadata', '-1', to]);
+    }
+  };
+  await Promise.all(Array.from({ length: 3 }, worker));
+}
+
+async function build(folder: string): Promise<void> {
   rmSync(folder, { recursive: true, force: true });
   const { status } = spawnSync(process.execPath, ['scripts/harness.mjs', 'export', '--output-dir', folder], {
     cwd: at('../../apps/mobile'),
@@ -105,7 +122,12 @@ function build(folder: string): void {
   ].sort((a, b) => (a.name < b.name ? -1 : 1));
   const packs = intoPacks(packed).map((text) => ({ name: `files-${sum(text)}.json`, bytes: text.length, text }));
   for (const { name, text } of packs) writeFileSync(join(folder, name), text);
-  for (const [file, name] of names) if (!PACKED.test(name)) renameSync(join(folder, file), join(folder, name));
+  const alone = [...names].filter(([, name]) => !PACKED.test(name));
+  for (const [file, name] of alone)
+    if (extname(file) === extname(name)) renameSync(join(folder, file), join(folder, name));
+  await sounds(
+    alone.filter(([file, name]) => extname(file) !== extname(name)).map((pair) => pair.map((one) => join(folder, one))),
+  );
   const game = `game-${sum(code)}.js`;
   writeFileSync(join(folder, game), code);
 
@@ -129,4 +151,5 @@ function build(folder: string): void {
   console.log(`Ready: ${folder}`);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) build(resolve(process.argv[2] ?? at('../../build/playable')));
+if (process.argv[1] === fileURLToPath(import.meta.url))
+  await build(resolve(process.argv[2] ?? at('../../build/playable')));

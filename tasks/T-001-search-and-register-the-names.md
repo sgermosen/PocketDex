@@ -26,7 +26,9 @@ Our own web search found no conflict for *Mirabrilla* and *Brumigos*, but only a
    | A real person | Holedini (Hoyudini), Compozart, Blankespeare (Shakespera), Modemoiselle (Modemisela), Escargogo |
    | Close to a toy, a shop, a program or a game | Grumpresso, Crabaret, Zucchinini and Zuccolosso, Bravelly, Sorrito, Cartonaut, Gnomotion, Rerollo, Inkvisible, Stayborg, Readish, Nobodear, Yaybell, Angeloops, Panepal, Bootquet, Zipsqueak, Traytor, Kneezer, Oopsorbet, Sandwish, Sitadel, Wishember, Snowkay, Avalaunt (Avalantía) |
 
-   Second names for the Spanish edition, ready to use: Pankenstein: **Panorme** (pan + enorme) · Shakespera: **Esperapera** (espera + pera) · Avalantía: **Nevatía** (nevada + tía). Crabaret (Cangrejazz), Nobodear (Nadiecito) and Lullawolf (Arrullobo) have a name of their own in Spanish now.
+   Second names for the Spanish edition, ready to use: Pankenstein: **Panorme** (pan + enorme) · Shakespera: **Esperapera** (espera + pera) · Avalantía: **Nevatía** (nevada + tía). Most of the others in this table have a name of their own in Spanish now (Stirlock is Cucharlupa, Stayborg is Quedatrón, Grumpresso is Gruñexpreso), so there the reason is gone.
+
+   **Nobody has searched the 298 Spanish names yet**, neither for brands nor for a word that is rude in one country (*asale.org* cannot be reached from our machines). The list: `rawContentIn('es').species` of `@game/content`.
 
    For each: keep, keep with another picture, or change. Have a second name ready for the first two rows. A new name changes the globe file, the Spanish file and the texts that say it (`git grep`), never the `id`.
 5. **Two names that a lawyer cannot judge.** *Kimcheeky*: somebody who speaks Korean reads name, texts and picture. *Halfalion*: somebody who knows the lion dance. And one question about songs: the Spanish texts quote three nursery songs (*Caballito blanco*, *¿Dónde están las llaves?*, *Un barquito chiquitito*). We believe that they are traditional; nobody has checked it legally.

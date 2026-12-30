@@ -1,7 +1,7 @@
 /**
- * Eight phones press whatever they like at the same moment, some of them in a tunnel, while a friendship comes and
- * goes. After every wave all phones have to tell the same story. `ROUNDS=300 npx vitest run --project server
- * live-line/storm` plays longer, `SEED=7` plays one storm again.
+ * Nine phones, two of them of the same player, press whatever they like at the same moment. Some are in a tunnel, a
+ * friendship comes and goes, and the database takes its time. After every wave all phones have to tell the same story.
+ * `ROUNDS=300 npx vitest run --project server live-line/storm` plays longer, `SEED=7` plays one storm again.
  */
 import type { ClientMessage, Match, PartyMember } from '@game/core';
 import { autoAction, BALANCE } from '@game/core';
@@ -9,7 +9,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 import { befriend, end as endFriendship, noticesOf } from '../friends/support.ts';
 import type { Phone } from '../support/phone.ts';
 import type { LineWorld, Talk } from './support.ts';
-import { call, gone, MINUTE, pass, prepare, SECOND, STAGE, startLineWorld } from './support.ts';
+import { call, gone, MINUTE, pass, prepare, SECOND, STAGE, secondPhone, startLineWorld } from './support.ts';
 
 const ROUNDS = Number(process.env.ROUNDS ?? 100);
 const SEED = Number(process.env.SEED ?? 1);
@@ -61,11 +61,28 @@ it(`tells everybody the same story in ${ROUNDS} waves (seed ${SEED})`, async () 
       players.push({ phone, family, uids, talk: await call(world, phone) });
     }
   }
+  // the family that sits with everybody has a tablet, too: one player, one chair, two phones
+  const { phone: owner, family, uids } = players[2]!;
+  const tablet = await secondPhone(world, owner);
+  players.push({ phone: tablet, family, uids, talk: await call(world, tablet) });
+  const allGone = async (): Promise<void> => {
+    for (const p of players) if (!players.some((q) => q.talk && q.phone.id === p.phone.id)) await gone(world, p.phone);
+  };
   const talks = players.map((p) => p.talk!);
   const [a, b, c] = parents as [Phone, Phone, Phone];
   await befriend(world, a, b);
   await befriend(world, b, c);
   let bcKnow = true;
+  // answers that overtake each other
+  const { friends, players: book } = world.services;
+  const slowly = async <T>(answer: Promise<T>): Promise<T> => {
+    const value = await answer;
+    if (random() < 0.5) await new Promise((resolve) => setTimeout(resolve, random() * 8));
+    return value;
+  };
+  const [mayMeet, read] = [friends.familiesMayMeet.bind(friends), book.read.bind(book)];
+  friends.familiesMayMeet = (one, two) => slowly(mayMeet(one, two));
+  book.read = (db, id) => slowly(read(db, id));
   const seen = { full: 0, together: 0, matches: 0, ends: 0 };
 
   for (let round = 0; round < ROUNDS; round++) {
@@ -104,7 +121,7 @@ it(`tells everybody the same story in ${ROUNDS} waves (seed ${SEED})`, async () 
       bcKnow = !bcKnow;
     }
     await Promise.all(news);
-    for (const p of players) if (!p.talk) await gone(world, p.phone);
+    await allGone();
     if (random() < 0.3) for (const p of players) if (!p.talk) talks.push((p.talk = await call(world, p.phone)));
     if (random() < 0.3) await pass(world, 20 * SECOND);
     // on a real PostgreSQL notices travel on a line of their own: wait until all of them have arrived
@@ -148,13 +165,16 @@ it(`tells everybody the same story in ${ROUNDS} waves (seed ${SEED})`, async () 
   if (process.env.ROUNDS) console.info(seen);
   // where somebody sits comes before everything else that happens there
   for (const { heard } of talks) {
-    expect(heard[0]!.t).toBe('ready');
-    expect(['party', 'party.closed']).toContain(heard[1]!.t);
+    // a ping is answered at once, wherever somebody sits
+    const [first, second] = heard.map((m) => m.t).filter((t) => t !== 'pong');
+    expect(first).toBe('ready');
+    expect(['party', 'party.closed']).toContain(second);
   }
   // a storm in which nothing happens proves nothing
   if (ROUNDS >= 100) for (const [what, count] of Object.entries(seen)) expect([what, count > 0]).toEqual([what, true]);
   for (const p of players) await p.talk?.hangUp();
-  for (const p of players) await gone(world, p.phone);
+  for (const p of players) p.talk = null;
+  await allGone();
   // when everybody is gone nothing stays in memory
   await pass(world, 3 * MINUTE);
   const { lines, parties } = world.services;

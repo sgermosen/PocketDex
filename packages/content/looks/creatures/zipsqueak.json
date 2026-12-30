@@ -2,7 +2,7 @@
   "id": "zipsqueak",
   "name": "Zipsqueak",
   "memory": "Zipped up to the chin at last. And then a small voice from inside: my nose itches.",
-  "pal": { "a": "#1fa6a0", "b": "#ffd23f", "r": "#e8413f", "d": "#123f4c", "w": "#f4faff", "e": "#fff1d8" },
+  "pal": { "a": "#1fa6a0", "b": "#ffd23f", "r": "#e8413f", "d": "#4f8fb8", "w": "#f4faff", "e": "#fff1d8" },
   "mat": "satin",
   "yaw": -14,
   "spine": [0.35, 1.1],
@@ -27,7 +27,7 @@
       "parts": [
         { "shape": "ball", "r": [0.1, 0.09, 0.09], "c": ["r-6", "r+10"], "mat": "gloss" },
         {
-          "id": "flake", "at": [0.012, 0.09, 0.05], "rot": [-28, 0, 12],
+          "id": "flake", "at": [0.012, 0.045, 0.085], "rot": [-20, 0, 12], "scale": 0.8,
           "parts": [
             { "shape": "tube", "path": [[0, -0.08, 0], [0, 0.08, 0]], "r": 0.02, "c": "w", "mat": "matte", "nu": 8 },
             { "shape": "tube", "path": [[0, -0.08, 0], [0, 0.08, 0]], "r": 0.02, "rot": [0, 0, 60], "c": "w", "mat": "matte", "nu": 8 },
@@ -89,10 +89,10 @@
     }
   ],
   "face": {
-    "on": "hole", "x": -0.125, "y": 1.29, "eyes": 1, "eye": { "kind": "wide", "size": 0.118, "iris": "#5a3420", "shape": { "look": [0.5, 0.42] } }, "mouth": false, "blush": false
+    "on": "hole", "x": -0.14, "y": 1.31, "eyes": 1, "eye": { "kind": "wide", "size": 0.118, "iris": "#5a3420", "shape": { "look": [0.5, 0.42] } }, "mouth": false, "blush": false
   },
   "faces": [
-    { "on": "hole", "x": 0.125, "y": 1.29, "eyes": 1, "eye": { "kind": "wide", "size": 0.118, "iris": "#5a3420", "shape": { "look": [-0.5, 0.42] } }, "mouth": false, "blush": false }
+    { "on": "hole", "x": 0.14, "y": 1.31, "eyes": 1, "eye": { "kind": "wide", "size": 0.118, "iris": "#5a3420", "shape": { "look": [-0.5, 0.42] } }, "mouth": false, "blush": false }
   ],
   "pose": { "head": [0, 0, 4] }
 }

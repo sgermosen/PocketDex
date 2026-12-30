@@ -19,7 +19,7 @@ explains *why* and *how they connect*. If the two disagree, the code wins and th
 | Outing | 25 min | handshake → walk → 3-8 encounters, wells, a stage → sunset → campfire |
 | Between outings | as you like | three small quests that wait until they are done, walking goals in endless rounds, creatures in the garden |
 | Week | 2-3 outings | one family quest, a new page spread, a guardian getting closer |
-| Globe | 3-4 weeks | 12 stages, 40 Brumigos, one guardian, one legendary |
+| Globe | about 4 weeks | 12 stages, 40 Brumigos, one guardian, one legendary |
 | Year | 12 festivals | 48 festival Brumigos, each back every year |
 
 ## 3. The globe: an open world of at most 2 km
@@ -239,20 +239,34 @@ skipped.
 
 Two hundred model families play for 60 days with the real rules and the real content: three outings a week, every day, weekends only,
 rainy weeks, two children, a four-year-old, gentle mode, and three kinds that pay as much as the usual monthly cap allows. They live in
-`packages/content/test/family`, are not very clever and not very lucky, and start on any day of the year. With `-- --globe <id>` or
-`-- --festival <id>` the same families look at one globe or one festival, step by step.
+`packages/content/test/family`, are not very clever and not very lucky, and start on any day of the year.
 
-| Measure | Target | Who is asked |
-|---|---|---|
-| Creatures per 25-minute outing of 1.2 km | 5-8 | A child of eight, three outings a week, the middle outing |
-| New album pages in week 1 | 14-20 | The same child, the middle family |
-| Days for globe 1, three outings a week | 18-26 | The same |
-| First Glow-Up | outing 2 or 3 | The same, at least three of four families |
-| Buttons left after a typical week | 10-25 % of income | The same, from week 2 on: what remains for clothes and pots after levels, treats and helpers |
-| Cheer-Offs won at the first try | at least 85 % | The same (section 9) |
-| Free player finishes everything that is not a costume | yes | Three children walk every day until all globes are free, and every album page must have a way without money |
-| Advantage of a paying family after 30 days: encounters | at most 10 % more | Against a free family with the same luck, days and weather |
-| Advantage of a paying family after 30 days: strength | 0 % | Against a free family with the same luck and days, in dry weather: money replaces the rain and nothing else. Up to 3 % is chance |
+[A workflow](../.github/workflows/balance.yml) runs it after every change of a rule, a number or the content, and turns red when a target is missed. **Then repair
+the number, not the target.** With `npm run simulate -- --globe=<id>` or `-- --festival=<id>` the same families look at one globe or one festival, step by step, in
+seconds: that helps while you write one, and the full run judges.
 
-A family that buys its way through weeks of rain has a team about 4 % stronger than a free one in the same rain, because it is a few
-stages further and has their gifts. It still does not get as far as a free family in dry weather.
+Measured on 30 December 2026 at commit `25bcd37` with `npm run simulate`:
+
+| Measure | Target | Measured | Who is asked |
+|---|---|---|---|
+| Creatures per 25-minute outing of 1.2 km | 5-8 | 6 | A child of eight, three outings a week, the middle outing |
+| New album pages in week 1 | 14-20 | 18 | The same child, the middle family |
+| Days for globe 1, three outings a week | 18-26 | 23 | The same |
+| First Glow-Up | outing 2 or 3 | outing 3, 80 % in time | The same, at least three of four families |
+| Buttons left after a typical week | 10-25 % of income | 18 % | The same, from week 2 on: what remains for clothes and pots after levels, treats and helpers |
+| Cheer-Offs won at the first try | at least 85 % | 99 % | The same (section 9) |
+| Gentle mode, days for globe 1 | at most a third more | 23, the same as on foot | A child who plays with the joystick, against the same child on foot. Whoever cannot walk much plays **fully** |
+| A four-year-old, Cheer-Offs won at the first try | at least 75 %, never more than three tries | 97 %, three tries | A child of four with 700 m an outing |
+| Free player finishes everything that is not a costume | yes | yes, after 93, 105 and 144 daily walks | Three children walk every day until all globes are free, and every album page must have a way without money |
+| Advantage of a paying family after 30 days: encounters | at most 10 % more | 1.7 % | Against a free family with the same luck, days and weather |
+| Advantage of a paying family after 30 days: strength | 0 % | 2.0 % | Against a free family with the same luck and days, in dry weather: money replaces the rain and nothing else. Up to 3 % is chance |
+
+**What money does move.** A family that buys its way through weeks of rain has a team about 4 % stronger than a free one in the same rain, because it is a few
+stages further and has their gifts. It is as far as a free family in dry weather then, never farther. And a Lantern Key saves a walk: families who pay and use one
+whenever it is allowed, rain or not, free globe 2 after 40 to 42 days instead of 50.
+
+**What the middle family does not show.** For the usual child, the four-year-old and gentle mode there is no outing in which nobody was helped, no outing of the
+first week without anything new, and no week without a new page in the first 40 days. The run prints that for all ten kinds.
+
+**The way through all globes** (`--globe=<id> --families=12`, a child of eight): 10, 12, 11, 12, 13, 14, 14 and 13 outings, so about four weeks each. No stage takes
+more than three outings, and at least five of six children win against each guardian at the first try. A four-year-old needs up to half as many outings again.

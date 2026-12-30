@@ -79,6 +79,16 @@ describe('the checker of recipes', () => {
       (l) => Object.assign(l.parts[0], { r: 'big' }),
       /error: body\.r: expected a number or a list of numbers, found "big"/,
     ],
+    [
+      'a mouth line as wide as the mouth',
+      (l) => Object.assign(l.face, { line: 1.2 }),
+      /error: face\.line: 1\.2 is not between 0\.04 and 0\.3/,
+    ],
+    [
+      'an eye tilted in degrees',
+      (l) => Object.assign(l.face, { eye: { kind: 'cat', shape: { tilt: -8 } } }),
+      /error: face\.eye\.shape\.tilt: -8 is not between -0\.5 and 0\.5/,
+    ],
     ['no face', (l) => delete (l as Partial<Look>).face, /error: The face is missing/],
     ['no body', (l) => Object.assign(l.parts[0], { id: 'trunk' }), /error: One part needs "id": "body"/],
     ['no palette', (l) => delete (l as Partial<Look>).pal, /error: The palette is missing/],

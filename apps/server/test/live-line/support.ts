@@ -161,6 +161,16 @@ export async function call(world: LineWorld, phone: Phone, url = world.url): Pro
   return talk;
 }
 
+/** Another phone on which the same grown-up logs in. */
+export async function secondPhone(world: World, { email, password }: Phone): Promise<Phone> {
+  const tablet = world.phone();
+  const work = await tablet.work();
+  tablet.session = await tablet.ok('POST /v1/auth/login', {
+    body: { email, password, deviceId: tablet.deviceId, work },
+  });
+  return tablet;
+}
+
 /** Everybody at the table of the first one. */
 export async function sitDown(host: Talk, ...others: Talk[]): Promise<string> {
   host.say({ t: 'party.create' });

@@ -70,6 +70,17 @@ describe('opening and closing', () => {
     expect(open()).toEqual(['globe', 'species', 'species']);
   });
 
+  it('stays where it is when the open screen is asked for once more, without a wish', () => {
+    nav.push('bag', { pocket: 'seeds' } as never);
+    nav.push('bag');
+    expect(open()).toEqual(['globe', 'bag']);
+    expect(pile.front(state().stack)?.params).toEqual({ pocket: 'seeds' });
+    // somewhere else in between: then it is a new way
+    nav.push('settings');
+    nav.push('bag');
+    expect(open()).toEqual(['globe', 'bag', 'settings', 'bag']);
+  });
+
   it('shows the last full screen and its sheets only', () => {
     nav.push('settings');
     nav.push('species', { id: 'fortling' });

@@ -1,4 +1,5 @@
 /** Everything to wear and to hold: each plate in the gallery, each glass around the globe, each ribbon in the hand. */
+import { rawContent } from '@game/content';
 import { BALANCE } from '@game/core';
 import type { Game } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
@@ -13,6 +14,12 @@ test('every plate in the gallery', async ({ game }) => {
       if (size) await game.page.setViewportSize(SIZES[size]);
       await game.page.getByText(drawer, { exact: true }).evaluate((node) => node.scrollIntoView({ block: 'start' }));
       await game.picture([drawer, size].filter(Boolean).join('-'), { languages: ['en'] });
+      // a small phone shows only half of a full drawer
+      if (size === 'small') {
+        const last = rawContent.cosmetics.findLast(({ slot }) => slot === drawer)?.name ?? '';
+        await game.page.getByText(last, { exact: true }).evaluate((node) => node.scrollIntoView({ block: 'end' }));
+        await game.picture(`${drawer}-small-end`, { languages: ['en'] });
+      }
       await game.page.setViewportSize(SIZES.phone);
     }
 });

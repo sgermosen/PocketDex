@@ -273,7 +273,7 @@ export const FACE: Arguments = {
   mouthY: maybe.number('height of the mouth, measured from the eyes'),
   mouthSize: maybe.number('half width of the mouth'),
   mouthRoll: maybe.number('degrees'),
-  line: maybe.number('thickness of the mouth line, 1 = normal'),
+  line: maybe.number('width of the mouth line, measured in half mouths; 0.14 when left out'),
   blush: maybe.data('colour of the cheeks, false for none'),
   blushX: maybe.number('distance of the cheeks from the middle'),
   blushY: maybe.number('height of the cheeks, measured from the eyes'),

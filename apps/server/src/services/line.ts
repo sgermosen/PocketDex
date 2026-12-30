@@ -27,6 +27,8 @@ export class Line {
   who: Speaker | null = null;
   /** true once the phone has heard `ready`. */
   signedIn = false;
+  /** true once it has heard where it sits. That comes before everything else. */
+  seated = false;
   /** Notices that go out later, each at its own time. */
   readonly later = new Map<Topic, number>();
   /** Messages are answered one after the other. */

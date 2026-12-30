@@ -296,6 +296,12 @@ export class NameCheck {
     this.#error(`${where}: there is no part "${id}" above this one (known are ${known.join(', ') || 'none'})`);
   }
 
+  /** A number in another measure than the one that is meant, like degrees or "1 = normal", paints blots on the face. */
+  #within(where: string, value: unknown, least: number, most: number): void {
+    if (typeof value === 'number' && (value < least || value > most))
+      this.#error(`${where}: ${value} is not between ${least} and ${most}`);
+  }
+
   #face(face: Json, where: string): void {
     this.#options(where, face, FACE);
     for (const id of [face.on ?? []].flat()) if (isText(id) && !this.#ids.has(`${id}R`)) this.#host(where, id);
@@ -308,6 +314,10 @@ export class NameCheck {
       this.#paletteColor(`${where}.blush`, face.blush);
     const kind = isObject(face.eye) ? face.eye.kind : face.eye;
     if (isObject(face.eye)) this.#options(`${where}.eye`, face.eye, EYE);
+    this.#within(`${where}.line`, face.line, 0.04, 0.3);
+    const shape = isObject(face.eye) && isObject(face.eye.shape) ? face.eye.shape : {};
+    this.#within(`${where}.eye.shape.tilt`, shape.tilt, -0.5, 0.5);
+    this.#within(`${where}.eye.shape.lid`, shape.lid, 0, 0.8);
     if (kind !== undefined && !EYES[String(kind)]) {
       this.#error(`${where}.eye: ${unknown('kind of eye', String(kind), Object.keys(EYES))}`);
     }

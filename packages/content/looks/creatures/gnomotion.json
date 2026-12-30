@@ -2,12 +2,12 @@
   "id": "gnomotion",
   "name": "Gnomotion",
   "memory": "Every morning the garden gnome stood somewhere else, always with the same innocent face.",
-  "pal": { "a": "#c93a34", "b": "#6fa0c9", "n": "#3a2230", "t": "#d98c66", "g": "#7fae4a", "m": "#dbe2ea", "c": "#ffe9cf" },
+  "pal": { "a": "#c93a34", "b": "#6fa0c9", "n": "#fff1dc", "t": "#d98c66", "g": "#7fae4a", "m": "#dbe2ea", "c": "#ffe9cf" },
   "mat": "ceramic",
   "yaw": -20,
   "life": { "breath": 0.3, "sway": 0.5 },
   "parts": [
-    { "id": "body", "shape": "lathe", "prof": [[0, 0.26], [0.36, 0.26, 0.12], [0.47, 0.44, 0.14], [0.47, 0.8, 0.05], [0, 0.82]], "c": ["n-4", "n"], "mat": "matte" },
+    { "id": "body", "shape": "lathe", "prof": [[0, 0.26], [0.36, 0.26, 0.12], [0.47, 0.44, 0.14], [0.47, 0.8, 0.05], [0, 0.82]], "c": ["n-8", "n"], "mat": "matte" },
     {
       "id": "hat", "at": [0, 0.68, 0], "joint": true, "droop": [0, 0, 0],
       "parts": [
@@ -36,7 +36,7 @@
     }
   ],
   "face": {
-    "on": ["body", "nose"], "y": 0.51, "gap": 0.52, "eye": { "kind": "wide", "size": 0.135, "iris": "#5a86c2", "ink": "#1c1626", "glow": "#ffd98a", "shape": { "look": [-0.42, -0.02] } }, "skin": "#5a3648",
+    "on": ["body", "nose"], "y": 0.51, "gap": 0.52, "eye": { "kind": "wide", "size": 0.135, "iris": "#5a86c2", "ink": "#1c1626", "glow": "#ffd98a", "shape": { "look": [-0.42, -0.02] } }, "skin": "#fff1dc",
     "mouth": "whistle", "happy": "open", "mouthY": -0.17, "mouthSize": 0.07, "blush": false
   },
   "pose": { "head": [3, 0, 3] }

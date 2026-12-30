@@ -106,6 +106,8 @@ export const StickerPlace = memo(function StickerPlace({
           {
             fontSize: letters,
             width: Math.max(room, long) + OVERLAP,
+            // otherwise a browser stops at the width of the place and puts three dots there
+            maxWidth: Math.max(room, long) + OVERLAP,
             transform: [{ scaleX: Math.min(1, room / long) }],
           },
         ]}
@@ -120,7 +122,7 @@ export const StickerPlace = memo(function StickerPlace({
 /** A long name may use the gap to the next one. */
 const OVERLAP = 12;
 /** Width of a letter of this type, as a share of its size. */
-const LETTER = 0.54;
+const LETTER = 0.52;
 
 /** A line of its own below each sticker. Larger letters only grow a little: otherwise the leaf would have to scroll. */
 export const NAME = { line: 20, gap: 2 } as const;

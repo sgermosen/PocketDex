@@ -81,4 +81,4 @@ export { colours, ELEMENT_COLOURS, MOOD_COLOURS, RARITY_COLOURS, realmColours, v
 export { glide } from './theme/motion.ts';
 export { Ink, ThemeProvider, useInk, useTheme } from './theme/theme.tsx';
 export { DURATION, READING_WIDTH, ROUND, SHADOW, SPACE, SPRING, seam, TOUCH, TOUCH_BIG } from './theme/tokens.ts';
-export { hush, say } from './voice.ts';
+export { hush, say, toSay } from './voice.ts';

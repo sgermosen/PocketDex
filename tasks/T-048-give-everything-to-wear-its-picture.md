@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 01:00
 by: 2026-12-30-a
 needs: [T-021]
-files: [apps/mobile/src/ui/game/CosmeticPicture.tsx (new), apps/mobile/src/ui/icons/cosmetics.ts (new), apps/mobile/src/ui/icons/clothes.ts, apps/mobile/src/ui/index.ts, tools/cosmetic-pictures.ts (new), tools/bundle-assets.mjs, package.json, .github/workflows/assets.yml, apps/mobile/src/stage/globe/glass.ts (new), apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/scenes/TitleScene.tsx, apps/mobile/src/fx/ribbon-look.ts (new), apps/mobile/src/fx/RibbonStroke.tsx, apps/mobile/src/fx/star.ts, apps/mobile/src/fx/index.ts, apps/mobile/src/features/gallery/Gallery.tsx, apps/mobile/src/features/gallery/pages/Cosmetics.tsx (new), apps/mobile/src/features/gallery/pages/Effects.tsx, apps/mobile/test/ui/cosmetics.test.ts (new), e2e/cosmetics.spec.ts (new), docs/ARCHITECTURE.md, docs/guides/ADD_A_SCREEN.md]
+files: [apps/mobile/src/stage/keeper/hats.ts, apps/mobile/src/stage/keeper/things.ts, apps/mobile/src/stage/keeper/clothes.ts, apps/mobile/src/stage/look/Air.tsx, tools/tsconfig.json, tools/test/bundle-assets.test.ts, docs/guides/ADD_ITEMS_AND_QUESTS.md, apps/mobile/src/ui/game/CosmeticPicture.tsx (new), apps/mobile/src/ui/icons/cosmetics.ts (new), apps/mobile/src/ui/icons/clothes.ts, apps/mobile/src/ui/index.ts, tools/cosmetic-pictures.ts (new), tools/bundle-assets.mjs, package.json, .github/workflows/assets.yml, apps/mobile/src/stage/globe/glass.ts (new), apps/mobile/src/stage/globe/Around.tsx, apps/mobile/src/stage/globe/GlobeScene.tsx, apps/mobile/src/stage/scenes/TitleScene.tsx, apps/mobile/src/fx/ribbon-look.ts (new), apps/mobile/src/fx/RibbonStroke.tsx, apps/mobile/src/fx/star.ts, apps/mobile/src/fx/index.ts, apps/mobile/src/features/gallery/Gallery.tsx, apps/mobile/src/features/gallery/pages/Cosmetics.tsx (new), apps/mobile/src/features/gallery/pages/Effects.tsx, apps/mobile/test/ui/cosmetics.test.ts (new), e2e/cosmetics.spec.ts (new), docs/ARCHITECTURE.md, docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile ui/cosmetics && npm run assets:cosmetics && npm run e2e -- cosmetics
 parts: []
 ---
@@ -76,10 +76,24 @@ The game has 71 things to wear and to hold. Today a shelf with five hats would s
 - A look that this version does not know (new content from the server) falls back to the icon of its drawer and to the clear glass, never to a crash
 
 ## Done when
-- [ ] Each of the 71 can be told apart at 60 points, looked at in the gallery on `phone` and `small`
-- [ ] The five glasses and the seven ribbons were seen in the real scene and in the hand; calm mode stands still
-- [ ] A fresh copy without `npm run assets` shows the drawn icons and no errors
-- [ ] `npm run check` is green, and `docs/ARCHITECTURE.md` names `assets:cosmetics` where it explains how models and stickers are made
+- [x] Each of the 71 can be told apart at 60 points, looked at in the gallery on `phone` and `small`
+- [ ] The five glasses and the seven ribbons were seen in the real scene and in the hand; calm mode stands still (glasses, ribbons and calm mode: seen. In the real encounter the ribbon is not wired yet: T-175)
+- [x] A fresh copy without `npm run assets` shows the drawn icons and no errors
+- [ ] `npm run check` is green, and `docs/ARCHITECTURE.md` names `assets:cosmetics` where it explains how models and stickers are made (the document does; the whole check was not run by the builder)
 
 ## Where it stands
-Just started.
+**Works:** steps 1 to 8, 10 and 11; step 9 is handed on. `CosmeticPicture` with 50 rendered pictures (0.4 MB) and 21 drawn effects, `npm run assets:cosmetics`, the gallery page `cosmetics`, the five glasses in the overview and at the edge, the ribbons in the gallery page `effects/ribbon`, unit tests and
+`e2e/cosmetics.spec.ts`.
+
+**Missing:** the encounter does not hand the ribbon on yet. T-033 was still in work on another machine, so nobody wrote in its files: [T-175](T-175-tie-the-own-ribbon-around-a-friend.md) says what to do, about eight lines.
+
+**Look first at:** `.shots/cosmetics/` after `npm run e2e -- cosmetics`. No real phone has shown the leaves, stars and snow inside the glass: they are particles below a node that shrinks with the distance (`Around.tsx`), look at their size there.
+
+### Decisions
+- **Outfits without head and hands**, and from a tall figure: on a plate the head took more room than the coat. The lantern is taken out of the picture as well
+- **Hats, backpacks and lanterns are built where they are worn and only then moved to the middle** (`cosmetic-pictures.ts`), so a pattern is the same as on the keeper
+- **The light in a lantern is darker in the picture than on the phone.** In a bright studio it was a pale spot
+- **Small repairs of the models in `stage/keeper`**, because the pictures showed them: handles of nine lanterns ended in the air, knitted brims and collars had a slit, patterns of lanterns turned around the keeper instead of the lantern (the quilt had no patches), and the leaf looked like a melon
+- **Coloured glass is much denser than step 6 said** (2.6 to 3.8 instead of 1.6): with 1.6 berry and clear could not be told apart. Its middle is still 81 % clear or more
+- **Close to our own edge the glass is only coloured, never denser, and always light** (`edgeLight`): dark blue lay over the map like dirt
+- **Leaves in the autumn glass are red and yellow** (`Air` has `colors` now): orange ones were lost over an orange globe

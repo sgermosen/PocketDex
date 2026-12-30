@@ -2,23 +2,24 @@
 import type { SpotKind, Vec2 } from '@game/core';
 import { BALANCE, distance, hash32, Rng, ringOf, wellAt } from '@game/core';
 import { Buckets } from '../geometry/buckets.ts';
+import type { Box } from '../geometry/lines.ts';
 import { cutLineToBox, hypot } from '../geometry/lines.ts';
 import { cellGrid, SlotCode } from '../slots.ts';
 import type { GlobeMap, Place } from '../types.ts';
 import type { Ground } from './ground.ts';
-import { ROAD_HALF_M } from './ground.ts';
+import { MAJOR_CLEAR_M, ROAD_HALF_M, SIDEWALK_M } from './ground.ts';
 import type { Joined } from './join.ts';
 
 /** Free border inside every cell, so that two neighbours never stand on the same square metre. */
 const CELL_MARGIN_M = 6;
-/** Room between the kerb and somebody who waits next to a street. */
-const SIDEWALK_M = 1.8;
-/** Distance to the centre line of a major road that every place keeps. */
-const MAJOR_CLEAR_M = ROAD_HALF_M.major + 5;
 const MAJOR_CALM_M = 22;
 const SPOT_REACH_M = 25;
+/** From the middle of a street to somebody who waits beside it. */
+const KERB_M = ROAD_HALF_M.street + SIDEWALK_M;
 /** How closely a piece of road is searched when none of the nice points can be used. */
 const SEARCH_M = 8;
+/** Whoever waits on the border of two cells keeps this distance to everybody else. */
+const APART_M = 12;
 /** Two wells are never closer than this. */
 const WELL_APART_M = BALANCE.well.spacingM / 2;
 
@@ -53,103 +54,127 @@ export function findPlaces(ground: Ground, spots: Joined['spots'], openLand = fa
       Math.floor((pos.y - grid.origin) / grid.sizeM) * grid.across + Math.floor((pos.x - grid.origin) / grid.sizeM);
     spotCells.set(cell, [...(spotCells.get(cell) ?? []), pos]);
   }
-  const places: Place[] = [];
+  const cells: Array<{ cell: number; box: Box; pos: Vec2 | null }> = [];
   for (let cell = 0; cell < grid.across * grid.across; cell++) {
     const x0 = grid.origin + (cell % grid.across) * grid.sizeM;
     const y0 = grid.origin + Math.floor(cell / grid.across) * grid.sizeM;
     const middle = grid.sizeM / 2;
     if (hypot(x0 + middle, y0 + middle) > radiusM + grid.sizeM * 0.71) continue;
-    const pos = bestIn(
-      ground,
-      x0,
-      y0,
-      grid.sizeM,
-      new Rng(hash32(salt, 'place', cell)),
-      spotCells.get(cell) ?? [],
-      openLand,
-    );
-    if (!pos) continue;
-    const spot = spotAt(ground, pos, spots);
-    places.push({
-      slot: code.slotOf(cell),
-      pos,
-      ring: ringOf(hypot(pos.x, pos.y), radiusM),
-      well: false,
-      ...(spot ? { spot } : {}),
-    });
+    const box = { x0, y0, x1: x0 + grid.sizeM, y1: y0 + grid.sizeM };
+    const rng = new Rng(hash32(salt, 'place', cell));
+    cells.push({ cell, box, pos: bestIn(ground, box, rng, spotCells.get(cell) ?? [], openLand) });
   }
+  const taken = cells.flatMap(({ pos }) => pos ?? []);
+  for (const one of cells) {
+    if (one.pos) continue;
+    one.pos = atBorderOf(ground, one.box, taken);
+    if (one.pos) taken.push(one.pos);
+  }
+  const places = cells.flatMap(({ cell, pos }): Place[] => {
+    if (!pos) return [];
+    const spot = spotAt(ground, pos, spots);
+    return [
+      {
+        slot: code.slotOf(cell),
+        pos,
+        ring: ringOf(hypot(pos.x, pos.y), radiusM),
+        well: false,
+        ...(spot ? { spot } : {}),
+      },
+    ];
+  });
   chooseWells(places, radiusM);
   return places;
 }
 
-/** The nicest walkable point of a cell: a public spot, then a path or park, then the side of a street. */
-function bestIn(
-  ground: Ground,
-  x0: number,
-  y0: number,
-  size: number,
-  rng: Rng,
-  spots: Vec2[],
-  openLand: boolean,
-): Vec2 | null {
-  const box = {
-    x0: x0 + CELL_MARGIN_M,
-    y0: y0 + CELL_MARGIN_M,
-    x1: x0 + size - CELL_MARGIN_M,
-    y1: y0 + size - CELL_MARGIN_M,
-  };
-  // a wished point off the centre, so that the cells do not show
-  const tx = x0 + size * rng.range(0.32, 0.68);
-  const ty = y0 + size * rng.range(0.32, 0.68);
-  const found: Candidate[] = [];
-  const add = (x: number, y: number, base: number, perMetre: number): void => {
-    if (x < box.x0 || x > box.x1 || y < box.y0 || y > box.y1) return;
-    found.push({ x, y, cost: base + hypot(x - tx, y - ty) * perMetre });
-  };
-  for (const s of spots) add(s.x, s.y, 0, 0.1);
+interface Piece {
+  isPath: boolean;
+  ax: number;
+  ay: number;
+  dx: number;
+  dy: number;
+  l: number;
+}
 
-  const p = ground.pieces;
-  const off = ROAD_HALF_M.street + SIDEWALK_M;
-  const pieces: Array<{ isPath: boolean; ax: number; ay: number; dx: number; dy: number; l: number }> = [];
-  /** A point on a path, or on both sides of a street. */
-  const addAlong = ({ isPath, ax, ay, dx, dy, l }: (typeof pieces)[number], t: number): void => {
-    const x = ax + dx * t;
-    const y = ay + dy * t;
-    if (isPath) add(x, y, 8, 0.5);
-    else for (const side of [-1, 1]) add(x - (dy / l) * off * side, y + (dx / l) * off * side, 24, 0.5);
-  };
+/** The footpaths and streets in a box. */
+function piecesIn(ground: Ground, box: Box): Piece[] {
+  const { ax, ay, bx, by, cls } = ground.pieces;
+  const pieces: Piece[] = [];
   const seen = new Set<number>();
   ground.roads.near(box.x0, box.y0, box.x1, box.y1, (i) => {
     if (seen.has(i)) return;
     seen.add(i);
-    const c = p.cls[i]!;
-    if (c === 0) return;
-    for (const [ax, ay, bx, by] of cutLineToBox([p.ax[i]!, p.ay[i]!, p.bx[i]!, p.by[i]!], box) as Array<
-      [number, number, number, number]
-    >) {
-      const dx = bx - ax;
-      const dy = by - ay;
+    if (cls[i] === 0) return;
+    for (const line of cutLineToBox([ax[i]!, ay[i]!, bx[i]!, by[i]!], box) as Array<[number, number, number, number]>) {
+      const dx = line[2] - line[0];
+      const dy = line[3] - line[1];
       const l = hypot(dx, dy);
-      if (l < 1) continue;
-      const best = Math.min(1, Math.max(0, ((tx - ax) * dx + (ty - ay) * dy) / (l * l)));
-      const piece = { isPath: c === 2, ax, ay, dx, dy, l };
-      pieces.push(piece);
-      for (const t of [best, 0.1, 0.9]) addAlong(piece, t);
+      if (l >= 1) pieces.push({ isPath: cls[i] === 2, ax: line[0], ay: line[1], dx, dy, l });
     }
   });
+  return pieces;
+}
+
+const grown = ({ x0, y0, x1, y1 }: Box, by: number): Box => ({ x0: x0 - by, y0: y0 - by, x1: x1 + by, y1: y1 + by });
+
+/** Collects points in a box. The closer to `wish`, the better. */
+function candidatesIn(box: Box, wish: Vec2) {
+  const found: Candidate[] = [];
+  const add = (x: number, y: number, base: number, perMetre: number): void => {
+    if (x < box.x0 || x > box.x1 || y < box.y0 || y > box.y1) return;
+    found.push({ x, y, cost: base + hypot(x - wish.x, y - wish.y) * perMetre });
+  };
+  /** A point on a path, or on both sides of a street. */
+  const addAlong = ({ isPath, ax, ay, dx, dy, l }: Piece, t: number): void => {
+    const x = ax + dx * t;
+    const y = ay + dy * t;
+    if (isPath) add(x, y, 8, 0.5);
+    else for (const side of [-1, 1]) add(x - (dy / l) * KERB_M * side, y + (dx / l) * KERB_M * side, 24, 0.5);
+  };
+  /** Every few metres of the whole length, without dice. */
+  const addAll = (pieces: readonly Piece[]): void => {
+    for (const piece of pieces) for (let m = SEARCH_M / 2; m < piece.l; m += SEARCH_M) addAlong(piece, m / piece.l);
+  };
+  return { found, add, addAlong, addAll };
+}
+
+/** The nicest walkable point of a cell: a public spot, then a path or park, then the side of a street. */
+function bestIn(ground: Ground, cell: Box, rng: Rng, spots: readonly Vec2[], openLand: boolean): Vec2 | null {
+  const box = grown(cell, -CELL_MARGIN_M);
+  const size = cell.x1 - cell.x0;
+  // a wished point off the centre, so that the cells do not show
+  const tx = cell.x0 + size * rng.range(0.32, 0.68);
+  const ty = cell.y0 + size * rng.range(0.32, 0.68);
+  const { found, add, addAlong } = candidatesIn(box, { x: tx, y: ty });
+  for (const s of spots) add(s.x, s.y, 0, 0.1);
+  const pieces = piecesIn(ground, box);
+  for (const piece of pieces) {
+    const { ax, ay, dx, dy, l } = piece;
+    const best = Math.min(1, Math.max(0, ((tx - ax) * dx + (ty - ay) * dy) / (l * l)));
+    for (const t of [best, 0.1, 0.9]) addAlong(piece, t);
+  }
   for (let i = 0; i < 6; i++) {
     const x = i ? rng.range(box.x0, box.x1) : tx;
     const y = i ? rng.range(box.y0, box.y1) : ty;
     if (ground.parks.inside(x, y) && ground.parks.borderDistance(x, y, 3) >= 3) add(x, y, 10, 0.4);
     else if (openLand) add(x, y, 24, 0.4);
   }
-
   const nice = cheapest(ground, found);
   if (nice) return nice;
-  // a canal, a row of houses: look at the whole length of the same roads, without dice, so that nothing else moves
-  found.length = 0;
-  for (const piece of pieces) for (let m = SEARCH_M / 2; m < piece.l; m += SEARCH_M) addAlong(piece, m / piece.l);
-  return cheapest(ground, found);
+  // a canal, a row of houses: look at the whole length of the same roads. No dice, so nothing else on the map moves
+  const second = candidatesIn(box, { x: tx, y: ty });
+  second.addAll(pieces);
+  return cheapest(ground, second.found);
+}
+
+/** The only street of a cell may run along its border. Without this a village on such a street would have nobody at all. */
+function atBorderOf(ground: Ground, cell: Box, taken: readonly Vec2[]): Vec2 | null {
+  const { found, addAll } = candidatesIn(cell, { x: (cell.x0 + cell.x1) / 2, y: (cell.y0 + cell.y1) / 2 });
+  addAll(piecesIn(ground, grown(cell, KERB_M)));
+  return cheapest(
+    ground,
+    found.filter((c) => taken.every((pos) => distance(pos, c) >= APART_M)),
+  );
 }
 
 /** The best of these points where somebody may stand. */

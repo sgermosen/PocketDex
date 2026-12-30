@@ -90,9 +90,39 @@ describe('personalPlace', () => {
     expect(bank.length).toBeGreaterThan(40);
     const all = Array.from({ length: 200 }, (_, seed) => personalPlace(map, bank[seed % bank.length]!, seed));
     expect(Math.min(...all.map(toWater))).toBeGreaterThanOrEqual(5);
-    // and they still come close
-    const near = all.filter((pos, seed) => distance(pos, bank[seed % bank.length]!) <= 28);
-    expect(near.length).toBeGreaterThan(180);
+    // and they still come close enough to say hello, although no path leads along this river
+    const near = all.filter((pos, seed) => distance(pos, bank[seed % bank.length]!) <= BALANCE.reach.interactM);
+    expect(near.length).toBeGreaterThan(160);
+  });
+
+  it('waits at the street or in the park for whoever stands in a garden, and never beside a big road', () => {
+    const from: Vec2[] = [];
+    for (let x = -550; x <= 550; x += 23)
+      for (let y = -550; y <= 550; y += 23)
+        if (walkable(map, { x, y }) && !ground.isPublic(x, y) && !ground.onRoad(x, y, 0)) from.push({ x, y });
+    expect(from.length).toBeGreaterThan(400);
+    const all = from.map((pos, seed) => personalPlace(map, pos, seed));
+    // without a street within 70 metres they come to where the family is
+    expect(all.filter(({ x, y }) => ground.isPublic(x, y)).length / all.length).toBeGreaterThan(0.97);
+    expect(all.filter(({ x, y }) => ground.nearestRoad(x, y, 9.9, (c) => c === 'major'))).toEqual([]);
+    // the first try was the front door of somebody
+    expect(all.filter((pos, i) => distance(pos, from[i]!) <= BALANCE.reach.interactM).length).toBeGreaterThan(
+      all.length * 0.9,
+    );
+  });
+
+  it('comes to a family that is far away from every street', () => {
+    const packs = packsOf(
+      { roads: [{ c: 'street', p: [-700, -300, 700, -300] }], parks: [], water: [], buildings: [], spots: [] },
+      globe.center,
+      800,
+    );
+    const field = buildGlobeMap(globe, packs);
+    expect(field.attribution).not.toBe('');
+    for (let seed = 0; seed < 20; seed++) {
+      const pos = personalPlace(field, { x: 50, y: 300 }, seed);
+      expect(distance(pos, { x: 50, y: 300 })).toBeLessThanOrEqual(28);
+    }
   });
 
   it('still finds something for a player outside the globe or in the middle of the river', () => {
@@ -201,6 +231,9 @@ describe('neighbours', () => {
       expect(d).toBeLessThanOrEqual(8);
       expect(ground.standable(pos.x, pos.y)).toBe(true);
       expect(ground.water.borderDistance(pos.x, pos.y, 5)).toBe(5);
+      // the wind blows nobody over a fence. The middle of a square is public as well, only the map does not know how far
+      const from = calm.get(slot)!;
+      if (ground.isPublic(from.x, from.y)) expect(ground.isPublic(pos.x, pos.y)).toBe(true);
     }
     const second = at(NOW + 30 * MINUTE);
     const both = [...first].filter(([slot]) => second.has(slot));
@@ -255,6 +288,7 @@ describe('wells', () => {
         if (!well) continue;
         checked++;
         expect(distance(well.pos, n.pos)).toBeGreaterThanOrEqual(4);
+        if (ground.isPublic(well.pos.x, well.pos.y)) expect(ground.isPublic(n.pos.x, n.pos.y)).toBe(true);
       }
     }
     expect(checked).toBeGreaterThan(5);

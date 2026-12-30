@@ -4,8 +4,8 @@
  *
  * - Whatever changes a table runs through `inTurn`, one after the other, because many steps ask the database in the
  *   middle. Never wait there for the turn of a second table: two tables could wait for each other.
- * - `tableOf` says where a player really sits. Who moves to another table is there at once, and the old table takes the
- *   seat away when its turn comes.
+ * - `tableOf` says where a player really sits. Who moves to another table is there at once, and the old table clears the
+ *   chair away as soon as its next turn begins. So every turn begins with people who really sit there.
  */
 import type { PartyMember, ServerMessage } from '@game/core';
 import { BALANCE } from '@game/core';
@@ -73,7 +73,10 @@ export class Parties implements Desk {
   // ---------------------------------------------------------------- turns
 
   private inTurn<T>(table: Table, work: () => T | Promise<T>): Promise<T> {
-    const mine = table.turn.then(work);
+    const mine = table.turn.then(() => {
+      this.clear(table);
+      return work();
+    });
     // somebody who stumbles must not stop the others
     table.turn = mine.then(
       () => {},
@@ -174,6 +177,7 @@ export class Parties implements Desk {
       stage: null,
       game: null,
       turn: Promise.resolve(),
+      arriving: null,
       doubt: false,
       looking: false,
     };
@@ -248,8 +252,10 @@ export class Parties implements Desk {
       this.show(table, line);
       return 'yes';
     }
-    for (const family of new Set(table.seats.map((s) => s.familyId)))
-      if (!(await this.p.mayMeet(family, seat.familyId))) return 'forbidden';
+    if (!(await this.fits(table, seat.familyId))) return 'forbidden';
+    // meanwhile somebody may have gone over to another table
+    this.clear(table);
+    if (!table.seats.length) return 'code';
     if (table.seats.length >= BALANCE.match.maxLanes) throw new HttpError(409, 'full', 'This table has no free chair');
     // hung up, or logged out, in the middle: nobody sits down
     if (!line.open) return 'yes';
@@ -258,7 +264,7 @@ export class Parties implements Desk {
     if (old) {
       // first the end of the old table, otherwise its Cheer-Off would stay on the screen
       this.tellPlayer(playerId, { t: 'party.closed' });
-      this.soon(old, () => this.remove(old, playerId));
+      this.soon(old, () => {});
     }
     this.tableOf.set(playerId, table);
     table.seats.push(seat);
@@ -268,19 +274,36 @@ export class Parties implements Desk {
     return 'yes';
   }
 
-  /** In the turn of the table. Whoever sits there longest is the host now. */
+  private async fits(table: Table, family: string): Promise<boolean> {
+    // a friendship that ends while we ask concerns this table already
+    table.arriving = family;
+    try {
+      for (const other of new Set(table.seats.map((s) => s.familyId)))
+        if (!(await this.p.mayMeet(other, family))) return false;
+      return true;
+    } finally {
+      table.arriving = null;
+    }
+  }
+
+  /** In the turn of the table: this player gets up. */
   private remove(table: Table, playerId: string): void {
-    const at = table.seats.findIndex((s) => s.member.playerId === playerId);
-    const [seat] = at < 0 ? [] : table.seats.splice(at, 1);
-    if (!seat) return;
-    if (this.tableOf.get(playerId) === table) {
-      this.tableOf.delete(playerId);
-      this.tellPlayer(playerId, { t: 'party.closed' });
+    if (this.tableOf.get(playerId) !== table) return;
+    this.tableOf.delete(playerId);
+    this.tellPlayer(playerId, { t: 'party.closed' });
+    this.clear(table);
+  }
+
+  /** Takes away the chairs of those who do not sit here any more. Whoever sits there longest is the host now. */
+  private clear(table: Table): void {
+    for (const seat of table.seats.filter((s) => this.tableOf.get(s.member.playerId) !== table)) {
+      table.seats.splice(table.seats.indexOf(seat), 1);
+      if (table.seats.length) this.tellLeft(table, seat);
+      else this.tables.delete(table.code);
     }
-    if (!table.seats.length) {
-      this.tables.delete(table.code);
-      return;
-    }
+  }
+
+  private tellLeft(table: Table, seat: Seat): void {
     this.tellTable(table, this.party(table));
     this.cheerOffs.left(table, seat);
   }
@@ -340,10 +363,11 @@ export class Parties implements Desk {
     });
   }
 
-  /** Also a table with one family: somebody else may be sitting down there in this moment. null = all tables. */
+  /** null = all tables. */
   private askAgain(families: readonly string[] | null): void {
     for (const table of this.tables.values()) {
-      if (families && !table.seats.some((s) => families.includes(s.familyId))) continue;
+      const here = [table.arriving, ...table.seats.map((s) => s.familyId)];
+      if (families && !families.some((family) => here.includes(family))) continue;
       table.doubt = true;
       this.soon(table, () => this.settleDoubt(table));
     }
