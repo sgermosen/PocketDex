@@ -1,5 +1,5 @@
 /** The two rugs on a phone without the 3D picture: our friend in front on the left, the guest at the back on the right. */
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import Animated, {
@@ -115,8 +115,12 @@ export function Duo({ team, guests, view, moves, top, bottom }: DuoProps) {
 function Waits({ friend, size, naps, glad }: { friend: Friend; size: number; naps: boolean; glad: number }) {
   const { calm } = useTheme();
   const up = useSharedValue(0);
+  // whoever comes back from the rug does not hop for something that was long ago
+  const seen = useRef(glad);
   useEffect(() => {
-    if (!glad || calm) return;
+    if (glad === seen.current) return;
+    seen.current = glad;
+    if (calm) return;
     up.value = withRepeat(
       withSequence(withTiming(size * 0.24, { duration: 140 }), withSpring(0, { damping: 11, stiffness: 300 })),
       2,

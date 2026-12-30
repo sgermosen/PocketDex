@@ -2,8 +2,22 @@ import type { GameContent, Grant, Species } from '@game/core';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
-import { Button, Card, Hearts, Portrait, Rewards, SPACE, Speaker, useText, useTheme, Words } from '../../ui/index.ts';
+import {
+  Button,
+  Card,
+  Hearts,
+  Portrait,
+  Rewards,
+  SPACE,
+  Speaker,
+  say,
+  toSay,
+  useText,
+  useTheme,
+  Words,
+} from '../../ui/index.ts';
 import type { Friend } from './people.ts';
+import { tellListener } from './use-ease.ts';
 
 export interface Outcome {
   won: boolean;
@@ -13,6 +27,8 @@ export interface Outcome {
   grants: readonly Grant[];
   /** Waits for the family on the next walk. */
   guardian: Species | null;
+  /** The one who sat down last, and is curious now: it asks what is worth talking about on the bench. null = a guardian. */
+  guest: Species | null;
   /** Would love to come along the next time. */
   helper: Friend | null;
 }
@@ -31,8 +47,18 @@ const GROWS_MS = 900;
 /** Everybody sits. When the guests are not tired yet there is a friend and another try, and nothing else. */
 export function EndCard({ outcome, content, met, low, onGoOn, onAgain }: EndCardProps) {
   const t = useText();
-  const { calm } = useTheme();
-  const { won, team, grants, guardian, helper } = outcome;
+  const { calm, readAloud, language } = useTheme();
+  const { won, team, grants, guardian, guest, helper } = outcome;
+  const title = t(won ? 'match.end.won' : 'match.end.lost');
+  const more = won ? null : helper ? t('match.end.helps', { name: helper.name }) : t('match.end.sooner');
+  const whole = toSay(title, more ?? undefined);
+  /** Two voices at once are none: the guest waits until the headline has been read. */
+  const [read, setRead] = useState(!readAloud);
+  useEffect(() => tellListener(whole), [whole]);
+  useEffect(
+    () => (readAloud ? say({ text: whole, language, onDone: () => setRead(true) }) : undefined),
+    [readAloud, whole, language],
+  );
   const [grown, setGrown] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setGrown(true), GROWS_MS);
@@ -45,8 +71,8 @@ export function EndCard({ outcome, content, met, low, onGoOn, onAgain }: EndCard
       testID={won ? 'match-won' : 'match-lost'}
     >
       <Card style={[styles.card, low && styles.lowCard]}>
-        <Words kind={low ? 'heading' : 'title'} align="center" accessibilityLiveRegion="polite">
-          {t(won ? 'match.end.won' : 'match.end.lost')}
+        <Words kind={low ? 'heading' : 'title'} align="center">
+          {title}
         </Words>
         {won ? (
           <>
@@ -79,18 +105,26 @@ export function EndCard({ outcome, content, met, low, onGoOn, onAgain }: EndCard
               </View>
             ) : null}
             {guardian ? (
-              <Speaker who="wick" face="happy" text={t('match.end.guardian', { name: guardian.name })} size={56} />
+              <Speaker
+                who="wick"
+                face="happy"
+                text={t('match.end.guardian', { name: guardian.name })}
+                size={56}
+                silent={!read}
+              />
+            ) : guest && !low ? (
+              <Speaker who={guest.id} species={guest} text={guest.askTogether} size={56} silent={!read} />
             ) : null}
           </>
         ) : helper ? (
           <View style={styles.helper} testID="match-helper">
             <Portrait species={helper.species} size={low ? 84 : 116} prismatic={helper.prismatic} element />
             <Words kind="strong" align="center">
-              {t('match.end.helps', { name: helper.name })}
+              {more}
             </Words>
           </View>
         ) : (
-          <Words align="center">{t('match.end.sooner')}</Words>
+          <Words align="center">{more}</Words>
         )}
       </Card>
       {won ? (

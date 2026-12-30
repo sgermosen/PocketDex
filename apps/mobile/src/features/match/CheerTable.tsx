@@ -25,6 +25,7 @@ import type { Friend } from './people.ts';
 import { feelsOf, SayLine } from './SayLine.tsx';
 import type { Move } from './solo.ts';
 import { CheerToy, FriendToy, SideToy, SnackToy, SpecialToy } from './Toys.tsx';
+import { useAloud } from './use-ease.ts';
 
 export interface CheerTableProps {
   /** How the table looks right now. It walks behind the rules. */
@@ -160,7 +161,9 @@ function OnTheTable(props: CheerTableProps) {
           />
         ) : null}
         {guards ? hand : null}
-        {wind.hug === null && wordsAt !== null ? <Prompt text={words} icon="emote-hug" bottom={wordsAt} /> : null}
+        {wind.hug === null && wordsAt !== null ? (
+          <Prompt text={words} icon="emote-hug" bottom={wordsAt} aloud={lane.turns <= 1} />
+        ) : null}
       </>
     );
   }
@@ -185,7 +188,7 @@ function OnTheTable(props: CheerTableProps) {
         )}
         {waits ? null : hand}
         {teaches && !waits && wordsAt !== null ? (
-          <Prompt text={t('match.play.ring')} icon="spark" bottom={wordsAt} />
+          <Prompt text={t('match.play.ring')} icon="spark" bottom={wordsAt} aloud />
         ) : null}
       </>
     );
@@ -256,14 +259,18 @@ function OnTheTable(props: CheerTableProps) {
 }
 
 /** What the ring asks for. Above everything that a closing ring covers. */
-const Prompt = ({ text, icon, bottom }: { text: string; icon: IconName; bottom: number }) => (
-  <View style={[styles.place, styles.prompt, { bottom }]} pointerEvents="none">
-    <SayLine text={text} icon={icon} />
-  </View>
-);
+function Prompt({ text, icon, bottom, aloud }: { text: string; icon: IconName; bottom: number; aloud: boolean }) {
+  useAloud(aloud ? text : null);
+  return (
+    <View style={[styles.place, styles.prompt, { bottom }]} pointerEvents="none">
+      <SayLine text={text} icon={icon} />
+    </View>
+  );
+}
 
 function Still({ place }: { place: { bottom: number; height: number } }) {
   const t = useText();
+  useAloud(t('match.play.still'));
   return (
     <Animated.View entering={FadeIn.duration(250)} style={[styles.place, styles.wide, place]} testID="match-still">
       <View style={styles.sign} aria-hidden>

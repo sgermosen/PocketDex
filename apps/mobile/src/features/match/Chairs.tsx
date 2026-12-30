@@ -8,6 +8,7 @@ import { Button, Card, Icon, SPACE, useText, Words } from '../../ui/index.ts';
 import { friendsOf } from './people.ts';
 import { byFit, fitOf, justRight, sitDown } from './solo.ts';
 import { TeamTable } from './TeamTable.tsx';
+import { useAloud } from './use-ease.ts';
 
 interface ChairsProps {
   match: MatchDef;
@@ -49,6 +50,8 @@ export function Chairs({ match, guests, chosen, walks, content, onChoose, onStar
     friend && guest
       ? t('match.team.right', { friend: friend.name, guest: guest.name })
       : advice && t('match.team.strong');
+  // what Wick says he says himself
+  useAloud(walks ? t('match.play.still') : words ? null : t('match.team.ask'));
   return (
     <TeamTable
       title={match.name}
