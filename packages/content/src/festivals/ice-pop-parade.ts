@@ -40,7 +40,7 @@ export const species = inFestival('ice-pop-parade', 349, [
     moment: 'Born the day everything in the cool box had melted, and somebody said: "Never mind. Who has a straw?"',
     mischief: 'Slurps the last drop like a trombone, and the whole park turns round.',
     gift: 'Has a straw for everybody and shows you how good "too late" can taste.',
-    wish: ['bloom', 'Flowers for the soloist! What a last drop, what a slurp!'],
+    wish: ['bloom', 'The last drop is gone. Now the glass is a flower vase!'],
     askTogether: 'What gets better when it melts?',
     trick: ['bubbles', 'Bubbles in B Flat'],
   }),

@@ -19,7 +19,7 @@ export const species = inFestival('together-days', 337, [
       moment: 'Born from the crooked photo with a thumb in the corner. It is the only one with all of us.',
       mischief: 'Hangs itself crooked again as soon as somebody has put it straight.',
       gift: 'Keeps one small frame empty, for whoever comes next.',
-      wish: ['cozy', 'Lean your head on my shoulder. See? The picture is straight.'],
+      wish: ['cozy', 'Heads together! If we all lean, the picture is straight.'],
       askTogether: 'Who belongs in our picture?',
       trick: ['confetti', 'Everybody In!'], needs: { hearts: 3, thread: 200, when: 'together' },
     },

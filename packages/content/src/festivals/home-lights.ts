@@ -28,7 +28,7 @@ export const species = inFestival('home-lights', 321, [
     moment: 'Born from the guest who always comes last, with snow on the coat and a present without a name.',
     mischief: 'Texts "Almost there!" from the other side of the sky.',
     gift: 'Arrives exactly when the party needs new energy.',
-    wish: ['frost', 'Let it snow! Then everybody comes late.'],
+    wish: ['frost', 'Snow on its coat! So it really was almost there.'],
     askTogether: 'Who is always late, and why do we love them anyway?',
     trick: ['fireworks', 'Grand Arrival'],
   }),

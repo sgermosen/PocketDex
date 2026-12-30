@@ -61,7 +61,7 @@ export const festival: FestivalText = {
       mischief: 'Sorbe la última gota como quien toca la tuba. El parque entero se queda mirando.',
       // the saying is "nunca es tarde si la dicha es buena"
       gift: 'Siempre le queda un sorbo para quien llega tarde. Nunca es tarde si la sopa es buena.',
-      wish: '¡Flores al escenario! ¡Qué solo, qué sorbo, qué última gota!',
+      wish: 'Sorbió la última gota. Ahora el vaso es un florero.',
       askTogether: '¿Qué cosa es mejor derretida?',
       // B flat is the key of a real tuba
       trick: 'Burbujas en si bemol',

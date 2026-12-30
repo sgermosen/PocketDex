@@ -29,7 +29,9 @@ for (const [globe, all] of ofGlobe) {
         g.nav.push('species', { id: species });
       }, id);
       await game.at('species');
+      // the page of the one before is still on its way out
       const spot = game.page.getByTestId('own-spot');
+      await expect(spot).toHaveCount(1);
       await expect(spot).toBeVisible();
       await spot.scrollIntoViewIfNeeded();
       await game.picture(`${globe}-${id}`, { also: ['small'] });

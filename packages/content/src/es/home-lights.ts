@@ -41,7 +41,7 @@ export const festival: FestivalText = {
       moment: 'Nació de la visita que siempre llega al final, con nieve en el abrigo y un regalo sin nombre.',
       mischief: 'Escribe "¡ya estoy llegando!" desde la otra punta del cielo.',
       gift: 'Llega justo cuando la fiesta empieza a bostezar.',
-      wish: '¡Que nieve mucho! Así llega tarde todo el mundo.',
+      wish: 'Trae nieve en el abrigo. ¡De verdad ya estaba llegando!',
       askTogether: '¿Quién llega siempre tarde, y por qué se lo perdonamos?',
       trick: 'Llegada triunfal',
     },

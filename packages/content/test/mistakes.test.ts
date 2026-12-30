@@ -214,6 +214,12 @@ describe('the check of own soft spots refuses', () => {
     (raw) =>
       plant(family(raw)[0], { softSpot: { needs, because } });
   check([
+    ['one that nobody has written', (raw) => delete somebody(raw).softSpot, 'own soft spot: is missing'],
+    [
+      'one that nobody has written for a festival',
+      (raw) => delete first(raw.species, (s) => !!s.eventId).softSpot,
+      'own soft spot: is missing',
+    ],
     ['its own element', wish('cozy'), 'is "cozy", its own element'],
     ['what its element needs anyway', wish('frost'), 'which everybody who is "cozy" needs anyway'],
     ['what makes it grumble', wish('splash'), 'is "splash", and "cozy" grumbles at that'],
@@ -307,15 +313,6 @@ describe('the check warns about', () => {
       to.element = first(globe(raw).elements, (e) => e !== from.element);
     };
     expect(warnings(changed)).toContain('changes its element');
-  });
-
-  it('own soft spots that nobody has written yet, one line for each globe', () => {
-    const forgotten: Break = (raw) => {
-      for (const s of raw.species) if (s.realm === globe(raw).id) delete s.softSpot;
-    };
-    const line = 'globe cozy-hollow: 40 of 40 creatures have no soft spot of their own yet';
-    expect(warnings(() => undefined)).not.toContain('globe cozy-hollow');
-    expect(warnings(forgotten).split(line)).toHaveLength(2);
   });
 
   it('a globe with few of a kind', () => {
