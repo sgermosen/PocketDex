@@ -84,12 +84,15 @@ with the child, and nobody is asked again when the grown-up who said yes leaves 
   is confirmed. Tests: `accounts/new-yes.test.ts`, `accounts/leaving-alone.test.ts`, `console/pause.test.ts` (whole exports after three reasons), `public.test.ts`, `adapters/mail.test.ts`. 206 tests of accounts and pauses are green in memory and on PostgreSQL. **`farewell.ts` is finished**
 
 - Step 4: `game consent-proof <email>` (`cli/consent-proof.ts`, 4 tests in `cli.test.ts`), tried by hand on a demo family: two lines for two children, *Nothing is known* for a stranger. The export of a grown-up shows every yes that has ended (`account.endedConsents`), and the last letter after a deletion says that a proof stays, when there is one
-- `e2e/letters.spec.ts` has all new states of the pages behind our letters: 11 passed at 15:58 UTC. Looked at: the new states on phone and small in both languages, all others on small, two dark ones. Repaired afterwards: a double tap marks no word of the next button, no single word stands alone in the second line of a button
+- `e2e/letters.spec.ts` has all new states of the pages behind our letters: 11 passed at 16:15 UTC, and once more those with the changed style at 16:20. Every picture was looked at (phone, small, computer, dark; both languages). Repaired: no single word stands alone in the second line of a button, and whoever taps twice marks no word in blue, which every picture
+  is asked for now. The question to a parent in the app (`pairing`, 2 passed at 16:22 UTC) and the whole privacy notice were looked at on small, phone and tablet: nothing is cut, only the Spanish title of the notice was one line too long for the smallest phone and is *Aviso de privacidad* now
 - Step 6: consent (new version 2026-12-30, four texts), privacy notice and *Delete your account* in both languages; DATA_MAP read once more against every table, every column and every field of a saved game; COMPLIANCE (G4, G17, G18, L3, L17, L25), SAFETY_CONCEPT (how to answer *I never agreed*), SECURITY, `docs/legal/README.md` (which numbers stand in a text and in the code),
   both README, point 9 below. The tests compare the texts with the letters, the numbers and the promise of the live Cheer-Off. The console has words for the signal `leaving`
 - Step 8: `db.test.ts` reads the names of all tables in DATA_MAP. Tried with an empty table: red
 
-**Next step** (16:17 UTC): the browser tests `letters` and `pairing` once more, because the pages and the consent are longer now, and every picture of them; then all tests of `accounts/`, `jobs`, `db`, `cli`, `console/pause` on PostgreSQL, and `npm run check`. The page *Leave* in the app does not name the proof yet: asked for in T-316, which has that file.
+- All tests of `accounts/`, `shop/settlement`, `jobs`, `db`, `config`, `cli`, `public`, `console/pause` and `console/danger` are green on PostgreSQL: 22 files, 469 tests, 16:26 UTC
+
+**Next step** (16:27 UTC): the texts in the app once more (`scanner`, `settings`: they are longer now), the same tests in memory, and `npm run check`. The page *Leave* in the app does not name the proof yet: asked for in T-316, which has that file.
 
 **Decided, with the reason**
 - `008`, because 007 belongs to T-272 by now and 009 is promised to T-111. On a new database it runs before 010 to 021, on an old one after them, so it only touches tables of 001 to 007.

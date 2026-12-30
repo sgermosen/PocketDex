@@ -233,16 +233,21 @@ Together, outside, and home again. The same things as in the [charter, E14](ENGA
 
 | Number                                                            | Good ◇                 | Where it comes from                                                                            |
 | ----------------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------- |
-| **Families in which a grown-up and a child play on the same day** | 60 %, later 80 %       | Admin console: `playedTogetherShare`                                                           |
+| **Families in which a grown-up and a child play on the same day** | 60 %, later 80 %       | Admin console: _Played together_. Sees only families with more than one phone                  |
+| Outings that begin with two thumbs, a big one and a small one     | 60 %                   | Admin console: _Set out as two_. Sees families with one phone as well                          |
 | Kilometres per active family and week                             | 4 or more              | Admin console: kilometres divided by active families                                           |
-| Outings that end at the campfire                                  | 70 %                   | **Missing.** The rules engine knows it (`outing.ended`), the daily numbers do not count it yet |
-| Metres per screen minute                                          | Goes up                | **Missing in the console.** The table `player_days` has both                                   |
-| Kilometres in week 6, compared with week 2                        | Half or more           | **Missing.** Needs families grouped by the week in which they started                          |
+| Outings that end at the campfire                                  | 70 %                   | Admin console: _Ended at the campfire_                                                         |
+| Metres per screen minute                                          | Goes up                | Admin console: _Metres per screen minute_, compared with the four weeks before                 |
+| Kilometres in week 6, compared with week 2                        | Half or more           | Admin console: _Week 6 against week 2_                                                         |
 | Families above their monthly limit                                | 0                      | Orders                                                                                         |
 | Letters answered within two working days                          | All                    | Mailbox                                                                                        |
 | "Which one made you laugh?"                                       | Everybody can name one | Ask it: playtest, libraries, mailbox                                                           |
 
-The three missing numbers are on the [roadmap](ROADMAP.md#5-under-the-hood), before the launch: the gates of section 6 need them.
+**How to read them.** The first row of the console, _What we steer by_, is about the last 28 full days, and it says nothing about fewer than five families.
+
+- **Week 6 takes patience.** Families that begin in one week can be seen 48 days after its Monday: those of 22 March on 9 May, six days before the launch.
+- **Many families share one phone?** Then _Played together_ is too low, and _Set out as two_ is the fairer one for the gate of 60 %.
+- **A forgotten walk ends when somebody opens the game again.** Those who never come back leave one open, so _Ended at the campfire_ is a little too good.
 
 **Never a goal:** minutes on the screen, log-ins, days in a row, money per child, number of downloads alone.
 

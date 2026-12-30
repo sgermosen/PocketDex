@@ -100,6 +100,11 @@ export function GlobeScreen() {
 
   /** Touched on the map. */
   const [chosen, setChosen] = useState<string | null>(null);
+  /** Whoever was called just now is the newest wish: what was touched before is forgotten. */
+  const visitor = player.personal.findLast(({ atHome }) => atHome)?.id;
+  useEffect(() => {
+    if (visitor) setChosen(null);
+  }, [visitor]);
   /** What a button has answered. It stays for a moment. */
   const [said, setSaid] = useState<{ no: GameErrorCode } | { found: Grant[] } | null>(null);
   useEffect(() => {

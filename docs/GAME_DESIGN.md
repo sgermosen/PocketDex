@@ -54,9 +54,9 @@ questions asked.
 
 1. **Handshake.** Two thumbs on the screen, one big, one small. Together: +6 Light. Under ten years this starts every outing, until a grown-up allows the child to go alone.
 2. **Daylight.** 25 active minutes by default (parents: 15-60). The sky of the globe moves with it. Five minutes before the end the
-   sky turns orange and Wick says it is time to walk home. A grown-up can add 15 minutes once. In the quiet hours and after the daily
-   minutes nobody is asked for them.
-3. **Sunset.** Creatures go to sleep. A running encounter can always be finished. Walking home still counts.
+   sky turns orange, and a small note says that the sun is getting low.
+3. **Sunset.** Wick says it is time to walk home, and the campfire is the big button. A grown-up can add 15 minutes once; in the quiet hours and
+   after the daily minutes nobody is asked for them. Creatures go to sleep. A running encounter can always be finished. Walking home still counts.
 4. **Campfire.** Recap with pictures, one question to talk about, the newest piece of the story if nobody has heard it yet, a small thank-you, and
    a big **Home** button. An outing that was forgotten ends by itself after three hours, campfire included.
 5. The **Family Trail** adds one stone for every outing. It never goes backwards and says nothing about days without one.
@@ -72,7 +72,7 @@ and far away from throw-a-ball games (see [`research/01`](research/01-references
 |---|---|---|---|
 | **Meet** | Stands still, sees it in 3D or in the real room (AR) | Hold the phone | Costs 1-3 Light by rarity |
 | **1 Feel** | "How does it feel?" picks one of 3 faces | Ask "how can you tell?" | Right first time: 20 Mist less. Wrong: a hint, no penalty |
-| **2 Soothe** | Picks one of 3 charms: what does it *need*? Then a 14-20 s mini game that fits its feeling | Read the hint, offer a treat | See formula |
+| **2 Soothe** | Picks one of 3 charms (explorers one of 5): what does it *need*? Then a 14-20 s mini game that fits its feeling | Read the hint, offer a treat | See formula |
 | **3 Ribbon** | Draws one shape on the glass | **Duet:** each draws one half | Never fails. If it is too wobbly it is drawn again |
 | **4 True colours** | Watches the burst, meets the creature, learns its moment | Answer the question together | Album page, rewards |
 
@@ -245,10 +245,11 @@ changes on "pay to progress" for minors (EU Digital Fairness Act proposal). Reas
 
 ## 15. First five minutes
 
-1. Picture-only: a lantern in the dark. "Blow!" (or tap): Wick wakes up. 2. Choose language, age band, look. 3. Nana Mira hands over the
-globe; choose one of three first friends (cozy, play, dream). 4. One guided encounter at home, soft spot highlighted. 5. "Shall we take a
-walk?" → handshake → first 100 m with one creature at 60 m. The parent part (safety, account) comes *after* the first smile and can be
-skipped.
+1. Picture-only: a lantern in the dark. One touch, and Wick wakes up. The game never asks for the microphone. It speaks the language of the phone, and a
+round button changes that. 2. Age band, look, a name out of two dice. 3. Nana Mira shows the globe; choose one of three first friends (cozy, play, dream).
+4. The first meeting is a rehearsal at home: the soft spot glows, every answer is fine, and no rule counts anything. 5. "Shall we go for a walk?" with the
+three rules in pictures → handshake → first 100 m with one creature at 60 m. The parent part (safety, account) comes *after* the first walk, as a letter
+that nobody has to open.
 
 ## 16. Balance targets (checked by `npm run simulate`)
 

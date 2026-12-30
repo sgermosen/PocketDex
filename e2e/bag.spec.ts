@@ -278,7 +278,7 @@ test('the visitor is the newest wish: whom the child has touched on the map befo
   const { x, y } = await somebody.evaluate((node) => node.getBoundingClientRect().toJSON() as DOMRect);
   await game.page.mouse.click(x, y);
   expect(await game.do((g) => g.touched().at(-1))).toMatchObject({ on: 'creature' });
-  await expect(game.text(/^about \d+ m away/)).toBeVisible();
+  await expect(game.text(/^about \d+\sm away/)).toBeVisible();
   await expect(game.control('Say hello')).toHaveCount(0);
 
   await open(game, 'cloud-ride');

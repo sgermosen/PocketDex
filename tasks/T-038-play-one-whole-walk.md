@@ -89,8 +89,15 @@ Small things that nobody owns, from 2026-12-30-a. Look at each of them in the ru
 6. **the bad day**, after 1 to 4: no network, no permission, 4 % battery, the phone locked for twenty minutes in a meeting, a call, the app killed while something is given, the clock a day ahead or an hour back, quiet hours in the middle of a walk, a full memory, no 3D engine, no models, two fingers on two buttons, turning back at every single
    point. The last one says `done`
 
-**charter** (30 December, begun 16:02 UTC). Read so far: the four documents, *Where it stands* of the builders, the texts of the walk in both languages, all code of the globe, the outing and the encounter. Nothing is changed yet. Very next step: a scratch test
-`e2e/zz-charter-*.spec.ts` that plays every line of `docs/ENGAGEMENT.md` and the five points of *Seen from outside*, then the documents, line by line.
+**charter** (30 December, begun 16:02 UTC). Three things that were wrong are repaired, each with a test:
+- *The clock of the phone on painted Mist and in the painted evening* (*Seen from outside*, point 5): the edge asked only the 3D picture how light it is. Now whatever lies on top says so, too: `useOverTheEdge` in `stage/look/upper-edge.ts`, used by the statue,
+  the night lights and the painted meeting. *Decided:* the dark veil of *Too fast* and the glow of the sunset do not tell, because dark letters stay readable there (calculated: about 5 to 1). Tests: `test/stage/upper-edge.test.ts`, `e2e/games.spec.ts` "the clock of the phone..."
+- *Whoever denies the live map had to ask again, and only that.* Now the large button is **Count steps**, because steps need no place (`globe/Trouble.tsx`, `e2e/globe.spec.ts` "whoever keeps their place to themselves...")
+- *The sleeping globe on the smallest phone* (point 1): Wick needed six lines, and the globe had no room left. Shorter in both languages (`home.asleep.hello`; T-114 knows it), and a test measures the room (`e2e/globe.spec.ts` "on the smallest phone Wick is brief...")
+
+*Documents:* `UX_BLUEPRINT.md` (map of the screens, welcome, globe, handshake, meeting, troubles) and `GAME_DESIGN.md` (sections 4, 5 and 15) say what the game does. Still to do: `SAFETY_CONCEPT.md` (2 and 6), `COMPLIANCE.md` (4.1, 4.2), `ENGAGEMENT.md`.
+*On its way:* three scratch tests on GitHub (`e2e/zz-charter-*.spec.ts`, answer: `npm run look -- --answer web-try-charter-claims-myabzzz2`) play every line of the charter and the points 2, 3 and 4 of *Seen from outside*; the real Android app shows the three little games
+(`npm run look -- --answer phone-myacb6h5`). **Very next step:** correct the safety concept, then judge each line of the charter with what these runs say, and delete the scratch tests.
 
 **family** (30 December, begun 16:10 UTC). Read so far: the task, the helpers of `e2e/support`, the controls of the pretend phone, everything that sends (`services/net`, `privacy-gate.ts`, ADR 003), the rules of a meeting and of a trail. Nothing is changed yet. Very next step:
 `e2e/support/leaks.ts`, the detector that reads every request and every frame of the live line, and test 5 in `e2e/whole-walk-family.spec.ts`: first with a pretend request that carries a number of the globe, so that it is red.

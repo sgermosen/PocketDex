@@ -52,7 +52,7 @@ This is the complete list. It starts when you create a family account.
 | **Signs of automatic play**, for example more playing time than has really passed. Also a note when children would be left without a grown-up who can decide for them | So that trades stay fair, and so that our support team can help. A person looks at them, never a machine alone | Legitimate interest | After 180 days |
 | **What our support team did for your family**: what, when and why, for example that we paused an account, and on which days somebody opened your page | To help you, and so that nobody of our team looks without a reason | Legitimate interest, legal duty | After 24 months |
 | **Your emails to us** | To answer you | Contract, legitimate interest | 12 months after the last one |
-| **Sums of all families for each day**, for example the metres of everybody together. No name and no number of a person is in them | To see how the game works for everybody | You: legitimate interest. Children: your consent | Never. They say nothing about a person |
+| **Sums of all families for each day and each week**, for example the metres of everybody together. No name and no number of a person is in them | To see how the game works for everybody | You: legitimate interest. Children: your consent | Never. They say nothing about a person |
 
 - **Nobody in your family plays for 12 months?** Then we delete the whole account. We write to you 30 days before.
 - **You delete something?** It is gone within 30 days, also from our encrypted safety copies. Only what has its own time in the table stays until then: receipts, the proof of

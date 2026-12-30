@@ -8,6 +8,10 @@ export type Why =
   | 'walk'
   /** Like 'walk' for whatever is made for a rainy day: the lantern has to be awake, and everybody can stay at home. */
   | 'home'
+  /** No lantern wakes up now, not even on the sofa: in the quiet hours, after a full day, while the moon covers the sun. */
+  | 'night'
+  | 'fullDay'
+  | 'eclipse'
   | 'full'
   | 'gate'
   | 'visitors'
@@ -69,10 +73,16 @@ function today(player: PlayerState, content: GameContent, clock: Clock): PlayerS
   return rolled.ok ? rolled.state : player;
 }
 
+const RESTS: Partial<Record<GameErrorCode, Why>> = { quietHours: 'night', sleepy: 'fullDay', eclipse: 'eclipse' };
+/** What has to come first. Nobody is sent to wake the lantern when the globe would only say good night. */
+function whyAsleep(player: PlayerState, content: GameContent, item: ItemDef, clock: Clock): Why {
+  const start = execute(player, { type: 'outing.start', together: true }, { ...clock, content });
+  const rests = start.ok ? undefined : RESTS[start.error];
+  return rests ?? (POCKET_OF[item.kind] === 'rainy' ? 'home' : 'walk');
+}
+
 function whyOf(item: ItemDef, code: GameErrorCode): Why {
   switch (code) {
-    case 'noOuting':
-      return POCKET_OF[item.kind] === 'rainy' ? 'home' : 'walk';
     case 'notReady':
       return item.kind === 'light' ? 'full' : item.kind === 'gate' ? 'gate' : 'visitors';
     case 'busy':
@@ -101,7 +111,10 @@ export function stepFor(player: PlayerState, content: GameContent, item: ItemDef
     return friend ? { do: 'visit', uid: friend.uid } : { do: 'wait', why: 'keepsake' };
   }
   const answer = execute(player, { type: 'item.use', item: item.id }, { ...clock, content });
-  if (!answer.ok) return { do: 'wait', why: whyOf(item, answer.error) };
+  if (!answer.ok) {
+    const { error } = answer;
+    return { do: 'wait', why: error === 'noOuting' ? whyAsleep(player, content, item, clock) : whyOf(item, error) };
+  }
   if (item.effect.type === 'ride')
     return { do: 'choose', guests: rideGuests(content, today(player, content, clock), clock, item.effect.ring) };
   if (item.kind === 'gate') return { do: 'ask', metres: openMetres(player, content) };

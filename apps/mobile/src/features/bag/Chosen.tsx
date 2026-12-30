@@ -40,6 +40,9 @@ const PART_OF_IT = 74;
 const WHY: Record<Why, IconName> = {
   walk: 'walk',
   home: 'home',
+  night: 'moon',
+  fullDay: 'moon',
+  eclipse: 'eclipse-glasses',
   full: 'lantern',
   gate: 'lantern-key',
   visitors: 'emote-hi',
@@ -52,7 +55,11 @@ const WHY: Record<Why, IconName> = {
   gone: 'bag',
   later: 'moon',
 };
+/** The same words as on the globe. */
 const COMMON = {
+  night: 'common.error.quietHours',
+  fullDay: 'home.asleep.fullDay',
+  eclipse: 'common.error.eclipse',
   today: 'common.error.dailyCap',
   sofa: 'common.error.strollCap',
   sleepy: 'common.error.sleepy',

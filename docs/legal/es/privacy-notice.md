@@ -52,7 +52,7 @@ Esta es la lista completa. Empieza cuando creas una cuenta familiar.
 | **Señales de juego automático**, por ejemplo más tiempo de juego del que pasó de verdad. También una nota cuando unos menores se quedarían sin una persona adulta que pueda decidir por ellos | Para que los intercambios sean justos y para que nuestro equipo de ayuda pueda ayudar. Las mira una persona, nunca una máquina sola | Interés legítimo | A los 180 días |
 | **Qué hizo nuestro equipo de ayuda por tu familia**: qué, cuándo y por qué, por ejemplo que pausamos una cuenta, y en qué días alguien abrió tu página | Para ayudarte, y para que nadie de nuestro equipo mire sin un motivo | Interés legítimo, obligación legal | A los 24 meses |
 | **Los correos que nos escribes** | Para contestarte | Contrato, interés legítimo | 12 meses después del último |
-| **Sumas de todas las familias por día**, por ejemplo los metros de todo el mundo. No llevan ningún nombre ni el número de ninguna persona | Para ver cómo le va al juego con todas las familias | Tú: interés legítimo. Menores: tu consentimiento | Nunca. No dicen nada sobre una persona |
+| **Sumas de todas las familias por día y por semana**, por ejemplo los metros de todo el mundo. No llevan ningún nombre ni el número de ninguna persona | Para ver cómo le va al juego con todas las familias | Tú: interés legítimo. Menores: tu consentimiento | Nunca. No dicen nada sobre una persona |
 
 - **¿Nadie de tu familia juega durante 12 meses?** Entonces borramos toda la cuenta. Te escribimos 30 días antes.
 - **¿Borras algo?** Desaparece en un máximo de 30 días, también de nuestras copias de seguridad cifradas. Solo se queda lo que tiene su propio plazo en la tabla: los

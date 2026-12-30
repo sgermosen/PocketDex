@@ -22,10 +22,10 @@ What every screen is for, what it shows and how it feels. Names in `code` are sc
 welcome ──► globe ◄──────────────► tabs: garden · album · [globe] · saga · family
               │                                              (big round globe in the middle)
               ├─ handshake ─► walking ─► encounter ─► true colours ─► globe
-              ├─ ways (sheet) · quests (sheet) · festival · bag (sheet) · story
-              └─ campfire ─► "Home" ─► good-night screen
+              ├─ ways (sheet) · quests (sheet) · festival · bag (sheet)
+              └─ campfire ─► story · "Home" ─► good-night screen ─► globe
 
-garden ─► creature ─► glowUp · photo      saga ─► stage ─► match / coop      family ─► friends · trades · gifts · parents
+garden ─► creature ─► glowUp · photo      saga ─► story · stage ─► match / coop      family ─► friends · trades · gifts · parents
 album ─► species                          garden ─► shop · wardrobe          parents ─► placeGlobe · safety · report · approvals · familyStore · account · pairPhone
 
 keeper medallion, top left ─► settings (sheet) ─► wardrobe · legal · credits · parents
@@ -35,13 +35,13 @@ keeper medallion, top left ─► settings (sheet) ─► wardrobe · legal · c
 
 | Beat | On screen | Detail |
 |---|---|---|
-| 1 | Dark attic. A lantern on a table, dust in a moonbeam. A drawn hand slides over the wick | Tap or swipe: spark, spark, flame. Wick yawns: *"Oh! Hello. Did you two wake me?"* |
-| 2 | Four picture cards: *Who is playing?* | little, kid, tween, grown-up. Decides texts, tempo and defaults. No birthday |
+| 1 | Dark attic. A lantern on a table, dust in a moonbeam. A drawn hand slides over the wick | Tap or swipe: spark, spark, flame. Wick yawns: *"Oh! Hello. Did you two wake me?"* The round button in the corner changes the language |
+| 2 | Four picture cards: *Who is playing?* | little, kid, tween, grown-up. Decides texts, tempo and defaults. No birthday. Below them two small ways: *We already play* joins the family of another phone, *What we remember* is our letter about data for children |
 | 3 | The keeper on a turntable | Body, skin, hair, hair colour, glasses/hearing aid/wheelchair, favourite colour. Dice for a surprise. The name is a **generated** nickname with a dice button, never typed |
-| 4 | Nana Mira takes a snow globe from the shelf | Three lines of story, Count Hurry rushes through the picture and loses a watch |
+| 4 | Nana Mira takes a snow globe from the shelf | Four lines of story, Count Hurry rushes through the picture and loses a watch |
 | 5 | Three misted little creatures on cushions: *Who comes with you?* | Fortling, Plumpo, Dozibel. Tap: it shows itself for a second and its moment is told |
-| 6 | First encounter, guided | The soft spot glows softly. Ends with true colours and the first sticker |
-| 7 | The door opens, light from outside: *"Shall we go for a walk?"* | Three pictures: eyes up, hand in hand at the street, stand still to play. Then `handshake`. "Not today" leads to the garden. While the globe of a child sleeps nobody is asked: in the evening one button *Good night*, before breakfast *To the garden*. While the moon covers the sun nobody says "eyes up": only the sentence about the glasses and *To the garden* |
+| 6 | The first meeting, as a rehearsal | All beats of a real one (see 6) at the pace of the smallest. The soft spot glows softly, the ribbon is half as strict as for the smallest, and no rule counts anything: every answer is fine. Ends with true colours and the first sticker |
+| 7 | The door opens, light from outside: *"Shall we go for a walk?"* | Three pictures: eyes up, hand in hand at the street, stand still to play. **Let's go!** leads to `handshake`. "Not today" leads to the garden. While the globe of a child sleeps nobody is asked: in the evening one button *Good night*, before breakfast *To the garden*. While the moon covers the sun nobody says "eyes up": only the sentence about the glasses and *To the garden* |
 
 After the first outing a small envelope for the grown-up appears: place the globe, protect the progress with a family account, daily minutes. Everything works
 without it.
@@ -51,12 +51,12 @@ without it.
 The neighbourhood as a snow globe: soft hills, toy houses with lit windows, bright paths. The keeper in the lower third, looking where the phone looks.
 
 - **Top left:** keeper medallion with level ring. **Top right:** Light (lantern that fills) and buttons. Nothing else.
-- **Right edge:** quests (scroll with a ribbon), festival (only while there is one), bag.
-- **Outing ribbon** under the top row: a little sun moves from left to right, with the metres of today's walk. No countdown digits.
+- **Edge of the thumb** (right, or left for the left hand; on a low screen in a row), from below: how we walk (only on a walk), bag, quests (scroll with a ribbon), festival (only while there is one), and after the first walk the letter for the grown-up, once.
+- **Outing ribbon** under the top row: a little sun moves from left to right, with the metres of today's walk. No countdown digits. At its end burns the campfire: the way home, at any moment.
 - **Creatures** peek out within 85 m. Nobody says yet how they feel: that is the first question of the meeting. Within reach (45 m, or anywhere for personal ones) it waves, and a big
   round **Say hello** button appears. The game asks to stand still first when the phone is moving.
 - **Wells** glow when they are awake. Touch: the bucket comes up, things fly into the bag.
-- **Modes** (small button at the keeper): walk with steps, walk with position (grown-ups), stroll from the sofa. Each with one honest sentence.
+- **How shall we walk?** (`ways`, the lowest round button, or a touch on the keeper): with steps, from the sofa, live map (only where a grown-up has allowed it, never for a child). Each with one honest sentence.
 - **Too fast?** *"We wait until you walk again. Never play while riding or driving."* The map sleeps.
 - **No outing yet:** it is evening, and the globe stands on its table. Everybody sees it from outside: under the glass is a little world made of the things of this globe, with a lit house, a path and the gate, and the friend of the
   family snores in front of the door. A finger on the glass rocks it, the light in the windows swells and flakes whirl; a finger on the friend wakes it for a moment; the gate opens `saga`. One button: **Start our walk** → `handshake`. Afterwards the
@@ -68,7 +68,7 @@ The neighbourhood as a snow globe: soft hills, toy houses with lit windows, brig
 ## 5. `handshake` and `campfire`
 
 - **Handshake:** two thumb places, one big, one small. Hold both for three heartbeats; the phone beats like a heart; light runs from both thumbs into the lantern.
-  Alone is fine: *"I walk alone today"* (hidden when the grown-up made the handshake compulsory).
+  Alone is fine: *"I walk alone today"* (hidden when the grown-up made the handshake compulsory). At the lower edge one quiet line for the grown-up, when there is something to know: about once a week the weather, before sunset and in the dark the evening, below 15 % the battery.
 - **Campfire:** night, fire, today's friends sit around it. Cards that can be swiped: our steps ("as long as 14 buses"), new friends, one question to
   talk about, a story (only when one was earned that nobody has heard yet), a small thank-you. Then one big button: **Home**. It dims the lantern:
   *"Good night, phone."* No "one more".
@@ -78,8 +78,8 @@ The neighbourhood as a snow globe: soft hills, toy houses with lit windows, brig
 Full screen, creature in the middle, everything else at the edges. Music gets its second layer.
 
 1. **Meet.** Mist rolls in, something giggles. *"Somebody is in there."* Round button in the upper corner for the real room (AR), only when possible, until the ribbon. In front of the camera the same corner closes it, in every beat until the end; no beat goes on before there is a floor.
-2. **Feel.** Three big faces with one word each. The creature acts its feeling. Wrong face: Wick gives a hint, that face lies down. Grown-up line: *"How can you tell?"*
-3. **Soothe.** Three charms as toys (a cocoa mug, a paper boat, a flower...). The hint is about *needs*: *"Hot cocoa needs..."*. A treat may be added from a small tray.
+2. **Feel.** Three big faces with one word each. The creature acts its feeling. Wrong face: Wick gives a hint, that face lies down. Only the first guess counts: when it is right, the Mist gets a little thinner. Nobody is told that a hint has cost anything. Grown-up line: *"How can you tell?"*
+3. **Soothe.** Three charms as toys (a cocoa mug, a paper boat, a flower...), five for explorers. The hint is the reason why something helps: *"Even a cocoa cow dreams of a green meadow."* The smallest hear it at once and see the right toy glow, the others after a while, and explorers when they touch the lamp. A treat may be added from a small tray.
    Then the mini game of its feeling (14 to 20 s, one gesture, one sentence, one picture of the gesture). Result: charm lights circle the creature, Mist rolls away. Its
    gauge is the Mist itself plus a small lantern row for the rounds, no numbers for children under seven.
 4. **Ribbon.** The shape glows on the glass, the finger draws light. **Duet:** two halves, two fingers. Too wobbly: *"Lovely. Once more, slowly."*
@@ -117,7 +117,7 @@ and half a ribbon are still there.
 - `match`: see [GAME_DESIGN section 10](GAME_DESIGN.md#10-cheer-offs). Own team in front left, guest at the back right. Three toys: Cheer, Special, more (swap, snack). A closing ring
   asks for the tap; a paper fan shows how much the wind was hugged. A tired guest sits down with a smile. Defeat: *"They are not tired yet. Dozibel would love to help."*
 - `coop`: a table with four chairs. Host shows a code of four pictures plus letters. The others touch the same four pictures, nobody types. Everybody picks three friends and says **Ready**. Only the host starts. In play the faces of the others stand small at the edge and hop when their friends cheer; while the own friends rest, twelve picture messages take the place of the toys. Nobody is counted, and nobody is told that others wait.
-- `story`: characters in front of the scenery, one bubble at a time, tap to go on, read aloud. Never more than six bubbles.
+- `story`: characters in front of the scenery, one bubble at a time, tap to go on, read aloud. Never more than six bubbles. A story that is one bubble long is told on the card of the campfire itself.
 
 ## 10. Together · `family`, `friends`, `trades`, `gifts`, `festival`, `quests`
 
@@ -160,7 +160,8 @@ without a lock, for the answer to a multiplication.
 | State | What we show |
 |---|---|
 | No network | Nothing: what we do in the game waits in the phone and goes out later. Only what needs an answer from the server (gift, trade, account) says so: *"The postman is asleep"*, and **Try again** |
-| No position | *"I cannot feel where we are. Shall we walk with steps?"* + one button |
+| No position (live map) | *"The map cannot see where we are."* The big button is **Count steps**, because steps need no place. Below it *Ask once more*, or the settings of the phone when it does not ask again |
+| No steps | *"I cannot feel your steps."* **Ask once more** and *From the sofa*, or **From the sofa** and the settings of the phone |
 | Creature pack missing | Silver-blue shape and a small ribbon that fills while it loads |
 | Something went wrong | Wick with a bandage: *"I tripped. Again?"* + a code for the grown-up |
 

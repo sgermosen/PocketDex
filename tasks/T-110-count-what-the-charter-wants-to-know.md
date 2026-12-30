@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 15:47
 by: 2026-12-29-a
 needs: [T-086]
-files: [packages/core/src/api.ts, packages/core/src/balance.ts, apps/server/src/db/migrations/023_charter_numbers.sql (new), apps/server/src/services/day-book.ts, apps/server/src/jobs/metrics.ts, apps/server/src/services/numbers.ts (new), apps/server/test/jobs.test.ts, apps/server/test/console/numbers.test.ts, apps/server/test/console/charter.test.ts (new), apps/server/test/console/played.ts (new), apps/admin/src/pages/overview/*, apps/admin/src/charts/*, apps/admin/src/styles/pages.css, apps/admin/src/styles/tokens.css, apps/admin/src/styles/charts.css, apps/admin/src/styles/base.css, apps/admin/test/fake/metrics.ts, apps/admin/test/charts.test.ts, apps/admin/test/overview.test.ts (new), apps/admin/test/tokens.test.ts, packages/core/src/rules/outings.ts, packages/core/src/index.ts, packages/core/test/outings.test.ts, apps/server/README.md, docs/legal/DATA_MAP.md, docs/legal/en/privacy-notice.md, docs/legal/es/privacy-notice.md, docs/MARKETING.md, docs/ENGAGEMENT.md, docs/ROADMAP.md]
+files: [packages/core/src/api.ts, packages/core/src/balance.ts, apps/server/src/db/migrations/023_charter_numbers.sql (new), apps/server/src/services/day-book.ts, apps/server/src/jobs/metrics.ts, apps/server/src/services/numbers.ts (new), apps/server/test/jobs.test.ts, apps/server/test/console/numbers.test.ts, apps/server/test/console/charter.test.ts (new), apps/server/test/console/played.ts (new), apps/admin/src/pages/overview/*, apps/admin/src/charts/*, apps/admin/src/styles/pages.css, apps/admin/src/styles/tokens.css, apps/admin/src/styles/charts.css, apps/admin/src/styles/base.css, apps/admin/test/fake/metrics.ts, apps/admin/test/charts.test.ts, apps/admin/test/overview.test.ts (new), apps/admin/test/tokens.test.ts, packages/core/src/rules/outings.ts, packages/core/src/index.ts, packages/core/test/outings.test.ts, apps/server/README.md, docs/legal/DATA_MAP.md, docs/legal/en/privacy-notice.md, docs/legal/es/privacy-notice.md, docs/legal/STORE_FORMS.md, docs/MARKETING.md, docs/ENGAGEMENT.md, docs/ROADMAP.md, docs/ARCHITECTURE.md]
 verify: npx vitest run --project server jobs console/ play/sync && npx vitest run --project admin && npm run legal && npm run typecheck
 parts: []
 ---
@@ -72,8 +72,9 @@ line of a day that the nightly job has already deleted. `metrics.ts` counts trad
 
 ## Where it stands
 **Works** (16:30 UTC, 30 December): the rule `isRealOuting` in `core`, the contract, `023_charter_numbers.sql`, the day book, both jobs, `AdminNumbers.charter`; 61 tests of the server are green on the embedded database and on PostgreSQL 16. The page: first row `overview/charter.tsx`, three cards day by day `overview/outings.tsx`, `overview/together.tsx`, 15 tests in `apps/admin/test/overview.test.ts`; looked at at 1440, 1024, 768 and 390 points, light and dark, with many, with few and with no families.
-**Missing:** documents (step 6) · letters to T-106 and T-087 · the task about the older numbers of a day (last point below) · `npm run check`.
-**Very next step:** `docs/legal/DATA_MAP.md` and both privacy notices, right before that read what T-106 has changed in them.
+The documents of step 6: DATA_MAP, both privacy notices (row "Activity", and the sums are *for each day and each week*), STORE_FORMS, MARKETING 11, ENGAGEMENT E14, ROADMAP, ARCHITECTURE, README of the server; `npm run legal` and the tests of the texts and of the charter are green (149).
+**Missing:** letters to T-106 and T-087 · a task about the older numbers of a day (last point below) · `npm run check`.
+**Very next step:** the two letters.
 
 **Decided, with the reason**
 - **`GREATEST` for the weeks, too** (families, walked, metres), as T-086 decided it for the days. A family of the Monday can leave in its week 4 while week 2 of the family of the Sunday is still open: a plain replacement would lose the metres of week 2. It stays harmless to run twice.

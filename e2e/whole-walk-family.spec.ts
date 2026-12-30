@@ -83,6 +83,8 @@ test('whoever reads the letters of a phone finds a place in every hiding place',
  * privacy of families: read that page before you write one.
  */
 const MAY_LEAVE = [
+  // yes or no: may this phone show the live map?
+  'safety.update patch.modes.gps patch.modes.steps patch.modes.stroll',
   // seen, chosen or answered on this phone
   ...['flag tip:map', 'flag tip:weather', 'flag ui:mode'],
   // one number from 0 to 63: which colours the globe has
@@ -127,7 +129,11 @@ test('a family with an account: no place, no street and no direction ever leaves
   await game.open();
   await farAway(game);
   await signUp(game);
-  await game.do((g) => g.place(400));
+  await game.do(async (g) => {
+    await g.place(400);
+    // what a grown-up allows in the room behind the teacup (safety.spec.ts)
+    g.run({ type: 'safety.update', patch: { modes: { steps: true, stroll: true, gps: true } } }, { parent: true });
+  });
   const globe = await game.do((g) => g.stores.device.getState().globe!);
   const placed = (await letters()).length;
 

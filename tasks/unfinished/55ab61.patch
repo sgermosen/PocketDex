@@ -29,35 +29,6 @@ index 0198fd9d30cede061075e8d88833411f1fcf9952..8c22b88af08b0424e635e6e269f815f7
    }
  }
  /** Routes whose answers have a name (`etag`) on our server. */
-diff --git a/apps/mobile/src/features/bag/use.ts b/apps/mobile/src/features/bag/use.ts
-index 91651fbe80dee2d37b21f090cddb8c2d1fd26945..935043bbffca7847738a8248e16812be6197730b 100644
---- a/apps/mobile/src/features/bag/use.ts
-+++ b/apps/mobile/src/features/bag/use.ts
-@@ -8,6 +8,10 @@ export type Why =
-   | 'walk'
-   /** Like 'walk' for whatever is made for a rainy day: the lantern has to be awake, and everybody can stay at home. */
-   | 'home'
-+  /** No walk begins any more, not even one on the sofa: the quiet hours, a full day, the moon in front of the sun. */
-+  | 'night'
-+  | 'fullDay'
-+  | 'eclipse'
-   | 'full'
-   | 'gate'
-   | 'visitors'
-@@ -69,6 +73,13 @@ function today(player: PlayerState, content: GameContent, clock: Clock): PlayerS
-   return rolled.ok ? rolled.state : player;
- }
- 
-+/** Why the lantern stays asleep, also when somebody goes and wakes it. The globe would say the same. */
-+function restsNow(player: PlayerState, content: GameContent, clock: Clock): Why | null {
-+  const start = execute(player, { type: 'outing.start', together: true }, { ...clock, content });
-+  if (start.ok) return null;
-+  return { quietHours: 'night', sleepy: 'fullDay', eclipse: 'eclipse' }[start.error as string] as Why | undefined ?? null;
-+}
-+
- function whyOf(item: ItemDef, code: GameErrorCode): Why {
-   switch (code) {
-     case 'noOuting':
 diff --git a/apps/mobile/src/services/net/client.ts b/apps/mobile/src/services/net/client.ts
 index 9809b91941031482f6e7554efb7dcff44a258750..c80fc9710773048ae5082b0dbc0ee88a75ad62e6 100644
 --- a/apps/mobile/src/services/net/client.ts

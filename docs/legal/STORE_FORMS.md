@@ -46,7 +46,7 @@ Ready answers for the privacy forms of Apple and Google, and for the small forms
 | Usage Data → **Product Interaction** | Days with the game, outings, hints already seen | App Functionality, Analytics |
 | Other Data → **Other Data Types** | Age group, language, time zone, rules of the parents, record of the consent | App Functionality, Product Personalization |
 
-"Analytics" means only our own sums per day (players, metres, sales) in the console. No company gets them.
+"Analytics" means only our own sums per day and per week (players, metres, outings, sales) in the console. No company gets them.
 
 ### Do not tick these
 

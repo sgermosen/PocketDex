@@ -138,7 +138,7 @@ Whoever adds a sensor or a timer that is not one of JavaScript adds a line here 
 - **Layers:** `routes/` (HTTP, validation) → `services/` (use cases, transactions) → `db/` (SQL). No ORM. SQL is written once and runs
   on PostgreSQL and PGlite.
 - **Player state** is one JSONB document per player with a revision number, plus tables that need queries or guarantees: families,
-  members, sessions, devices, orders, ledger, trades, gifts, friends, approvals, audit, metrics per day.
+  members, sessions, devices, orders, ledger, trades, gifts, friends, approvals, audit, metrics per day and week.
 - **Sync:** `POST /v1/player/sync` locks the player row, replays the commands with the server clock, writes state, ledger and metrics in
   one transaction. Command ids make retries harmless.
 - **Realtime:** `/v1/ws` for family parties, picture messages and Cheer-Offs. The match runs on the server. Tables live only in the memory of

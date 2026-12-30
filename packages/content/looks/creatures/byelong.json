@@ -120,6 +120,6 @@
   ],
   "face": {
     "on": ["body", "bill"], "x": 0.43, "y": 2.04, "gap": 0.31, "eye": { "kind": "puppy", "size": 0.15 },
-    "mouth": "wobble", "mouthY": -0.17, "mouthSize": 0.12, "blush": "#f2937c", "blushX": 0.22, "blushY": -0.1
+    "mouth": "wobble", "mouthY": -0.185, "mouthSize": 0.095, "blush": "#f2937c", "blushX": 0.22, "blushY": -0.1
   }
 }
