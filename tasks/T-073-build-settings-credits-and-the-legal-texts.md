@@ -67,16 +67,16 @@ of `docs/legal`, one of them made for children, and `credits` says thank you and
 - [ ] All pages were looked at in both languages, at 320 and 390 points, on a tablet and with letters of 200 %. `npm run check` is green.
 
 ## Where it stands
-**Seen from outside (2026-12-30-a, 07:05 UTC): the privacy page for children has a new text and an old date.** `docs/legal/en` and `es/privacy-for-children.md` say *2026-12-24*, because `apps/mobile/test/features/settings.test.ts:173` names that date. Please let the test take it from the text:
-``new RegExp(`${texts['privacy-for-children'].version} · .*\\]$`)``. Then 2026-12-30 goes into the head and the line *Version* / *Versión* of both files, and `npm run legal` makes the rest.
+**Seen from outside (2026-12-30-a, 07:05 UTC), settled at 07:48:** the privacy page for children had a new text and an old date. The test takes the date from the text now, both languages say *2026-12-30*, and the longer sixth sentence was looked at in every size, in both languages and with the largest letters: all eight cards are as high
+as the longest sentence, and the arrows still stand on the first screenful of a phone of 320 x 568.
 
 **Found by `everybody` (T-104, 30 December):** `settings`, `credits`, `legal`: nothing is cut any more with letters of 2.0 on 320 x 568 in both languages: `Row` gives its words the whole width, and `Words` lets a long word shrink before it is torn (*OpenStreetMap*, *Colaboradores*).
 
 **Built and repaired, 30 December (page 2026-12-29-a, lane "settings"). A second pair of eyes may look now.** All three screens, their words, `settings.ts` and `mishaps.ts` with their tests, `e2e/settings.spec.ts` and the documents are written, and every state was looked at in pictures.
-**Seen working:** all 14 tests of `e2e/settings.spec.ts` in their last version on this computer (06:37 to 07:28 UTC, in four parts), and 14 of 14 in one run on GitHub before the last repairs of the layout (06:07). The neighbours that lead here: welcome, globe (two), account, quests.
+**Seen working:** all 14 tests of `e2e/settings.spec.ts` in their last version on this computer (07:12 to 07:28 UTC, in parts; those four that show the texts once more at 08:05 with the texts of today), and 14 of 14 in one run on GitHub before the last repairs of the layout (06:07). The neighbours that lead here: welcome, globe (two), account, quests.
 All twelve tests of `e2e/everybody.spec.ts` for `settings`, `legal` and `credits` alone (07:42 to 07:45): letters of 200 % in both languages, calm, left hand with big buttons, ears, without colours, a quick finger, a phone that is folded.
-**In the real Android app** all three pages look as they do in the browser: `settings` (06:24), `legal` and `credits` (07:25, in the last version, with dark letters in the clock on paper).
-**Missing:** `npm run check` as a whole (this lane may only run its parts, those are green; the last box waits for it alone). The page `legal` in the iPhone app: GitHub had no Mac free from 06:16 on, `npm run look -- iphone -g "screen-legal"` shows it. A long name on its badge with the largest letters of a real phone (T-099 looks at large letters there).
+**In the real apps** the pages look as they do in the browser. Android: `settings` (06:24), `legal` and `credits` (07:25, with dark letters in the clock on paper). iPhone: `legal` and `credits` (07:10 to 07:13). Only the letters in Baloo sit too high there, see below.
+**Missing:** `npm run check` as a whole (this lane may only run its parts, those are green; the last box waits for it alone). A long name on its badge with the largest letters of a real phone: no run of the apps has large letters yet (wish in T-261).
 **The very next step:** `npm run check`, then somebody else plays it: louder, calmer and read aloud as a child that does not read, and every text of `docs/legal` from the globe.
 **In the iPhone app** (05:43) every word in Baloo sits 3 to 5 points too high, everywhere and not only here: measured, explained and handed to T-104, because `Words.tsx` belongs to it.
 
