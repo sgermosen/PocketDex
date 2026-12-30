@@ -172,7 +172,7 @@ From `../../ui/index.ts`, if nothing else is said:
 
 | You want | Write |
 |---|---|
-| A question | `if (await ask({ title, text, icon, yes: { label, icon, kind: 'danger' }, no: true })) ...` `no: true` = "Not now"; touching the background = no. `picture` takes a `<Portrait>`, `grownUp: true` = calm paper |
+| A question | `if (await ask({ title, text, icon, yes: { label, icon, kind: 'danger' }, no: true })) ...` `no: true` = "Not now"; touching the background = no. `picture` takes a `<Portrait>`, `field` a `<TextField>` for grown-ups, `grownUp: true` = calm paper |
 | Something to confirm | `await tell({ title, text, icon })` |
 | A small note | `toast({ text, icon?, species?, key?, onPress? })`: 2 to 6 seconds, the same `key` replaces the older one. Never for something that needs an answer |
 | An answer to a touch | Buttons and rows have it. Own gestures: `feel.tap()`; also `back open close tab on off step success softNo page` |
@@ -324,7 +324,7 @@ Everything from `../../ui/index.ts`. Buttons are toys, panels are paper: no own 
 | `Toy` | An own shape that goes down under the finger | `label`, `colour` = `vinyl(hex)`, `round`, `thick`, `onPress` |
 | `Segmented`, `Toggle` | 2 to 4 choices, on and off | `choices` [{id, label, icon?}] · `value onChange label` |
 | `Slider`, `Stepper` | About, exactly | `value onChange min max step label`, `onDone`, `spoken(value)` · `lessLabel moreLabel format(value)` |
-| `TextField` | For grown-ups. In a screen for children it appears only after the question for the grown-up | `label hint problem value onChangeText` and the usual ones of a `TextInput` |
+| `TextField` | For grown-ups. In a screen for children it appears only after the question for the grown-up. `Page`, sheets and `ask()` move the field, its note and the next step above the keyboard by themselves (gallery page `form`) | `label hint problem value onChangeText` and the usual ones of a `TextInput`. To the next field: `returnKeyType="next" onSubmitEditing={() => second.current?.focus()}`, and `ref={second}` there |
 | `Words`, `Countless` | Every text · a number that runs | `kind` (section 10), `color` 'ink' 'soft' 'cream' 'accent' 'good' 'careful' 'stop', `align`, `lines` · `value`, `format={t.number}` |
 | `Icon`, `Drawn` | A picture by name (`apps/mobile/src/ui/icons/names.ts`), a drawing made of data | `name size label`. A name from the content: `iconOr(item.icon)` · `drawing={keeperDrawing(avatar)} size` |
 | `Portrait`, `KeeperMedallion` | A Brumigo as a sticker · a player | `species size`, `look` 'friend' 'misted' 'shape' (not met), `prismatic named nickname element rarity bare` · `avatar level share size label` |
@@ -361,7 +361,7 @@ buttons with it), and `Painted` with `usePainted` and `Middle` for phones withou
 
 - `useTheme()` knows the wishes of the person: `calm` (nothing shakes, flies in or moves by itself), `leftHanded` (what is at the right edge goes to the left), `bigButtons` (every gesture also works with buttons),
   `readAloud` (story lines speak by themselves), `grownUp`, `language`. Effects and components of the kit follow them already; everything that you draw has to.
-- Every control has a name and is at least 56 points big, `TOUCH` (the machine complains only below 44, the smallest that both systems allow). Own ones: `accessibilityRole`, `accessibilityLabel`, `accessibilityState`. A card with picture, name and number is one `accessible` view with one sentence as its label.
+- Every control has a name and is at least 56 points big, `TOUCH` (the machine complains only below 44, the smallest that both systems allow). Own ones: `accessibilityRole`, `accessibilityLabel`, and what is on or chosen as `aria-checked`, `aria-selected` (the browser does not know `accessibilityState`, so no test would see it). A card with picture, name and number is one `accessible` view with one sentence as its label.
 - Something important changes by itself: `AccessibilityInfo.announceForAccessibility(text)` in the handler; `accessibilityLiveRegion="polite"` alone works only on Android. `toast` does it by itself.
 - Screen readers start at the title of `Page` and `OnStage`; without one give your first words `ref={useRoom().heading}`.
 - Never colour alone, never sound alone. A child who cannot read finishes every flow: picture first, then the word.
@@ -436,7 +436,7 @@ because the server refuses what is older than a week. So a real festival may be 
 
 Weeks of walking in one line, for guests, from `e2e/support/journey.ts`: `await makeFriends(game, ['fortling', 'plumpo'])`, `await goToStage(game, 'ch-04', { ready: true })` stands in front of its Cheer-Off, `await winCheerOff(game, 'ch-04')`.
 
-A ribbon on the glass, from `e2e/support/meet.ts`: `await drawRibbon(game, 'wave')`, `await drawDuet(game, 'heart')`. For pictures of a moment that ends by itself, `await takeTime(game, 10)`: from now on pauses last ten times as long.
+A ribbon on the glass, from `e2e/support/meet.ts`: `await drawRibbon(game, 'wave')`, `await drawDuet(game, 'heart')`. A moment that ends by itself: `await stopTime(game)`, the picture, `await goOn(game)`.
 
 ## 16. Everything `__game` can do
 
@@ -447,7 +447,7 @@ Source with comments: `apps/mobile/src/debug/controls.ts`. In the console of `np
 | Walk | `walk(metres, heading?, { speed?, live? }?)`* counts only after `run({ type: 'outing.start', together: true })` and `await move('steps')` · `stroll(metres, heading?)`* · `strollTo(x, y)`* · `stop()` · `turn(heading)` · `move('steps' \| 'gps' \| 'stroll')`* · `place(radiusM?)`* puts the globe into an invented town |
 | Time | `time()` · `setTime('16:30')` or `setTime('2026-10-31T17:00')`* · `passTime(ms)`* playing time · `festival(id)`* jumps to its first day |
 | Friends | `call(speciesId, details?)` puts somebody in front of the player and returns the id for `purify.start` · `befriend(speciesId, details?)` plays the whole encounter, needs a walk · `well()` a little wishing well beside the player. Guests only |
-| Phone | `offline(on)` · `permit('steps' \| 'location' \| 'camera', permission)` · `scan(text, timeoutMs?)`* holds a code in front of the camera · `diary()` {sounds music haptics notes shared saved opened awake} · `save()`* |
+| Phone | `offline(on)` · `permit('steps' \| 'location' \| 'camera', permission)` · `scan(text, timeoutMs?)`* holds a code in front of the camera · `keyboard(points)` opens a keyboard of this height, 0 closes it: touch a field first · `diary()` {sounds music haptics notes shared saved opened awake} · `save()`* |
 | Grown-up | `grownUp('ask' \| 'yes' \| 'no')` what the question answers · `ask(reason)`* · `question()` · `parent(open)` opens the area without a question · `pay('approve' \| 'decline' \| 'cancel' \| 'later' \| null)` · `agreeLater()`* |
 | Game | `ready()` · `guest(profile?)` · `run(command, { parent? }?)` · `give(grants)` guests only · `sandbox(on)` no caps and no quiet hours · `state()` {phase sync player time online device session world screen stageReady} |
 | Look | `nav.push(...)`, `nav.reset(...)`, `nav.back()`, `nav.current` · `scene(scene \| null, covers?)` shows a 3D scene without its screen · `cue(cue)` · `stage(timeoutMs?, whole?)`* waits for the picture, `whole` also for the last file and until the camera stands still · `touchables()` what a finger can touch in the picture now and where on the screen, for `page.mouse.click(x, y)` · `touched()` what the picture has told about touches · `quality(level)` · `weather(air \| null)` |
@@ -459,7 +459,6 @@ Do not build these inside a feature. If you need one that is not there yet, add 
 
 | Helper | Task |
 |---|---|
-| Fields above the keyboard | T-023 |
 | `usePack(id)`: how much of the models of a globe is there | T-040 |
 | `LegalText`, `ScanWindow` | T-069 |
 
@@ -469,7 +468,7 @@ Do not build these inside a feature. If you need one that is not there yet, add 
 - `Date.now()` instead of `services.clock.now()`: tests and quiet hours need the second one. A shown time needs a timer in an effect that is cleaned up.
 - Two big buttons on one screen, or a next step that scrolls away: use `footer`.
 - A list of hundreds of friends in a scrolling `Page` draws all of them at once: `<Page scroll={false}>` with a `LongList`, in a sheet only when it is `tall`.
-- `apps/mobile/test/features/rules.test.ts` reads the imports of your files: another feature, `@game/content`, `Sheet`, `Text`, `TextInput`, `Modal`, `Alert`, `Dimensions`, `Linking` and the clock of the phone are refused, and it says what to take.
+- `apps/mobile/test/features/rules.test.ts` reads the imports of your files: another feature, `@game/content`, `Sheet`, `Text`, `TextInput`, `Keyboard`, `Modal`, `Alert`, `Dimensions`, `Linking` and the clock of the phone are refused, and it says what to take.
 - A `kid` or `guest` in front of something that only a grown-up with an account may do: look at `status` and `role` first.
 - Real prices, or a `TextField` that no grown-up was asked for, on a page that is not `grownUp: true`. English words of `chart.ts` or of a `message` on the screen.
 

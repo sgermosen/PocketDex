@@ -2,8 +2,9 @@
  * The list of towns that is inside the app, so that a grown-up can place the globe without telling anybody where that is.
  *   npm run towns       writes apps/mobile/assets/towns.data
  *
- * Run it when a language is added to packages/i18n or when a name below is wrong, and commit the file. Nothing else runs it:
- * neither the build nor CI downloads anything. The data is GeoNames (CC BY 4.0), out of an npm package that nothing here depends on.
+ * Run it when a language is added to packages/i18n or when a name below is wrong, and commit the file. Nothing else runs
+ * it: neither the build nor CI downloads anything. The data is GeoNames (CC BY 4.0), out of an npm package that nothing
+ * here depends on.
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -24,95 +25,109 @@ const SOURCE = '# GeoNames, CC BY 4.0, https://www.geonames.org';
 const TAGS = { es: 'es-419' };
 
 /**
- * What people call their town, by country: `name at GeoNames > the one we show = other ones`. The one of GeoNames is always found as well.
- * Where people write with our letters we show their own name. Meant is the largest town of that name.
+ * What people call their town, by country: `name at GeoNames > the one we show = other ones`. The one of GeoNames is
+ * always found as well. Where people write with our letters we show their own name. Meant is the largest town of that name.
  */
 const NAMES = {
-  AR: 'Buenos Aires = Capital Federal, CABA; Santiago del Estero = Santiago',
+  AR: 'Buenos Aires = Capital Federal, CABA, Bs. As.; Santiago del Estero = Santiago',
   AT: 'Vienna > Wien = Viena; Salzburg = Salzburgo',
   BE: `Brussels > Bruxelles = Brussel, Bruselas; Antwerpen = Antwerp, Anvers, Amberes; Gent = Ghent, Gand, Gante;
     Brugge = Bruges, Brujas; Liège = Luik, Lieja`,
   BO: 'Santa Cruz de la Sierra = Santa Cruz',
+  BY: 'Октябрьский > Oktyabrskiy',
   CA: 'Québec = Quebec City',
   CH: `Genève = Geneva, Ginebra, Genf; Basel = Basle, Basilea, Bâle; Bern = Berna, Berne; Luzern = Lucerne, Lucerna;
     Lausanne = Lausana`,
   CL: 'Santiago = Santiago de Chile; Villa Presidente Frei, Ñuñoa, Santiago, Chile > Ñuñoa',
   CN: 'Beijing = Pekín, Peking',
-  CR: 'Limón = Puerto Limón; Quesada > Ciudad Quesada = San Carlos; San Isidro = San Isidro de El General, Pérez Zeledón',
   CO: 'Cartagena = Cartagena de Indias; Girardot City > Girardot; Guadalajara de Buga = Buga',
+  CR: `Limón = Puerto Limón; Quesada > Ciudad Quesada = San Carlos;
+    San Isidro = San Isidro de El General, Pérez Zeledón`,
   CU: 'Havana > La Habana; Santiago de Cuba = Santiago',
   CZ: 'Prague > Praha = Praga; Pilsen > Plzeň',
   DE: `Munich > München; Nürnberg = Nuremberg; Köln = Cologne, Colonia; Hamburg = Hamburgo; Hannover = Hanover;
     Frankfurt am Main = Frankfurt, Fráncfort`,
   DK: 'Copenhagen > København = Copenhague; Århus > Aarhus',
-  DO: `Santiago de los Caballeros = Santiago; Concepción de La Vega = La Vega; San Juan de la Maguana = San Juan; Villa Bisonó = Navarrete;
-    San Fernando de Monte Cristi = Monte Cristi, Montecristi`,
+  DO: `Santiago de los Caballeros = Santiago; Concepción de La Vega = La Vega; San Juan de la Maguana = San Juan;
+    Villa Bisonó = Navarrete; San Fernando de Monte Cristi = Monte Cristi, Montecristi`,
+  DZ: 'Sidi Senoussi سيدي سنوسي > Sidi Senoussi',
   EC: `Eloy Alfaro > Durán; Nueva Loja = Lago Agrio; Puerto Francisco de Orellana = El Coca;
     Santo Domingo de los Colorados = Santo Domingo`,
   EG: 'Cairo = El Cairo',
-  ES: `A Coruña = La Coruña; A Estrada = La Estrada; Alaquàs = Alacuás; Alcoy = Alcoi; Aldaia = Aldaya; Alicante = Alacant;
-    Almassora = Almazora; Alzira = Alcira; Barakaldo = Baracaldo; Bergara = Vergara; Bilbao = Bilbo; Burriana = Borriana;
-    Cadiz > Cádiz; Calp = Calpe; Carcaixent = Carcagente; Castelló de la Plana = Castellón, Castellón de la Plana;
-    City Center > Centro; Ciutadella = Ciudadela; Elche = Elx; Errenteria = Rentería; Ferrol = El Ferrol; Figueres = Figueras;
-    Gasteiz / Vitoria > Vitoria-Gasteiz; Gernika-Lumo = Guernica; Getxo = Guecho; Gijón = Xixón; Girona = Gerona;
-    Hondarribia = Fuenterrabía; Ibiza = Eivissa; Javea > Jávea = Xàbia; Leioa = Lejona; Las Palmas de Gran Canaria = Las Palmas; Lleida = Lérida; Llíria = Liria;
-    Maó = Mahón; Mutxamel = Muchamiel; Ontinyent = Onteniente; Ourense = Orense; Palma = Palma de Mallorca, Majorca;
-    Pamplona = Iruña; Pasaia = Pasajes; Ponteareas = Puenteareas; Puçol = Puzol; Sagunto = Sagunt; Sama = Langreo, Sama de Langreo;
-    San Vicent del Raspeig = San Vicente del Raspeig; Santa Eulària des Riu = Santa Eulalia del Río; Santurtzi = Santurce;
-    Santiago de Compostela = Santiago; Sanxenxo = Sangenjo; Sevilla = Seville; Terrassa = Tarrasa; Tui = Tuy; Vic = Vich; Vila-real = Villarreal;
-    Vilafranca del Penedès = Villafranca del Penedés; Vilagarcía de Arousa = Villagarcía de Arosa; Vilalba = Villalba;
-    Vilanova i la Geltrú = Villanueva y Geltrú; Villajoyosa = La Vila Joiosa; Vinaròs = Vinaroz; Xàtiva = Játiva;
-    Xirivella = Chirivella; Zaragoza = Saragossa`,
+  ES: `A Coruña = La Coruña; A Estrada = La Estrada; Alaquàs = Alacuás; Alcoy = Alcoi; Aldaia = Aldaya;
+    Alicante = Alacant; Almassora = Almazora; Alzira = Alcira; Barakaldo = Baracaldo; Bergara = Vergara;
+    Bilbao = Bilbo; Burriana = Borriana; Cadiz > Cádiz; Calp = Calpe; Carcaixent = Carcagente;
+    Castelló de la Plana = Castellón, Castellón de la Plana; City Center > Centro; Ciutadella = Ciudadela;
+    Elche = Elx; Errenteria = Rentería; Ferrol = El Ferrol; Figueres = Figueras; Gasteiz / Vitoria > Vitoria-Gasteiz;
+    Gernika-Lumo = Guernica; Getxo = Guecho; Gijón = Xixón; Girona = Gerona; Hondarribia = Fuenterrabía;
+    Ibiza = Eivissa; Javea > Jávea = Xàbia; Las Palmas de Gran Canaria = Las Palmas; Leioa = Lejona; Lleida = Lérida;
+    Llíria = Liria; Maó = Mahón; Mutxamel = Muchamiel; Ontinyent = Onteniente; Ourense = Orense;
+    Palma = Palma de Mallorca, Majorca; Pamplona = Iruña; Pasaia = Pasajes; Ponteareas = Puenteareas; Puçol = Puzol;
+    Sagunto = Sagunt; Sama = Langreo, Sama de Langreo; San Vicent del Raspeig = San Vicente del Raspeig;
+    Santa Eulària des Riu = Santa Eulalia del Río; Santiago de Compostela = Santiago; Santurtzi = Santurce;
+    Sanxenxo = Sangenjo; Sevilla = Seville; Terrassa = Tarrasa; Tui = Tuy; Vic = Vich; Vila-real = Villarreal;
+    Vilafranca del Penedès = Villafranca del Penedés; Vilagarcía de Arousa = Villagarcía de Arosa;
+    Vilalba = Villalba; Vilanova i la Geltrú = Villanueva y Geltrú; Villajoyosa = La Vila Joiosa; Vinaròs = Vinaroz;
+    Xàtiva = Játiva; Xeraco,Jaraco > Xeraco = Jaraco; Xirivella = Chirivella; Zaragoza = Saragossa`,
   FI: 'Helsinki = Helsingfors',
+  FM: 'Palikir - National Government Center > Palikir',
   FR: 'Bordeaux = Burdeos; Marseille = Marsella; Nice = Niza; Strasbourg = Estrasburgo; Toulouse = Tolosa',
   GB: 'Edinburgh = Edimburgo; Kingston upon Hull = Hull; London = Londres; Newcastle upon Tyne = Newcastle',
   GR: 'Athens = Athína, Atenas; Irákleion = Heraklion',
   GT: 'Guatemala City > Ciudad de Guatemala = Guatemala; Petapa > San Miguel Petapa; Quetzaltenango = Xela',
   HN: 'Coxen Hole = Roatán; Puerto Cortez > Puerto Cortés',
   IE: `An Muileann gCearr > Mullingar; An Ros > Rush; Bearna = Barna; Cill Airne > Killarney; Cluain Meala > Clonmel;
-    Droichead Nua > Newbridge; Gaillimh > Galway; Leifear > Lifford; Loch Garman > Wexford; Luimneach > Limerick; Ráth Luirc > Charleville; Trá Mhór > Tramore`,
+    Droichead Nua > Newbridge; Gaillimh > Galway; Leifear > Lifford; Loch Garman > Wexford; Luimneach > Limerick;
+    Ráth Luirc > Charleville; Trá Mhór > Tramore`,
   IL: 'Jerusalem = Jerusalén',
   IN: `Allahābād = Prayagraj; Bengaluru = Bangalore; Chennai = Madras; Cochin = Kochi; Gurgaon = Gurugram;
-    Kolkata = Calcutta, Calcuta; Mumbai = Bombay; Mysore = Mysuru; Puducherry = Pondicherry;
-    Thiruvananthapuram = Trivandrum`,
+    Kalimpong, Крукети > Kalimpong; Kolkata = Calcutta, Calcuta; Mumbai = Bombay; Mysore = Mysuru;
+    Puducherry = Pondicherry; Thiruvananthapuram = Trivandrum`,
   IT: `Bologna = Bolonia; Florence > Firenze = Florencia; Genoa > Genova; Milan > Milano; Naples > Napoli = Nápoles;
     Padova = Padua; Rome > Roma; Siracusa = Syracuse; Turin > Torino; Venice > Venezia = Venecia`,
+  JM: 'Mt Peto > Mount Peto',
   JP: 'Tokyo = Tokio',
   KR: 'Seoul = Seúl',
   KZ: 'Nur-Sultan > Astana',
   LU: 'Luxembourg = Luxemburgo',
-  MA: 'Tangier = Tánger; Marrakesh = Marrakech; Fès = Fez',
-  MK: 'Арачиново > Aračinovo; Петровец > Petrovec; Сопиште > Sopište; Чучер - Сандево > Čučer-Sandevo',
+  MA: 'Fès = Fez; Marrakesh = Marrakech; Tangier = Tánger',
+  MK: `Арачиново > Aračinovo; Булачани > Bulačani; Идризово > Idrizovo; Јурумлери > Jurumleri; Клечовце > Klečovce;
+    Петровец > Petrovec; Ранковце > Rankovce; Слупчане > Slupčane; Сопиште > Sopište;
+    Старо Нагоричане > Staro Nagoričane; Чучер - Сандево > Čučer-Sandevo`,
   MN: 'Зуунмод > Zuunmod',
-  MX: `Ciudad López Mateos = Atizapán de Zaragoza; Heróica Zitácuaro > Zitácuaro; Juárez > Ciudad Juárez; León de los Aldama = León;
-    Mexico City > Ciudad de México = México, CDMX, México DF; Oaxaca = Oaxaca de Juárez; Parral = Hidalgo del Parral;
-    San José del Cabo = Los Cabos; Tlaquepaque = San Pedro Tlaquepaque; Túxpam de Rodríguez Cano = Tuxpan;
-    Tuxtla > Tuxtla Gutiérrez; Victoria de Durango = Durango; Xalapa de Enríquez = Xalapa, Jalapa; Xico = Valle de Chalco`,
+  MX: `Ciudad López Mateos = Atizapán de Zaragoza; Heróica Zitácuaro > Zitácuaro; Juárez > Ciudad Juárez;
+    León de los Aldama = León; Mexico City > Ciudad de México = México, CDMX, México DF; Oaxaca = Oaxaca de Juárez;
+    Parral = Hidalgo del Parral; San José del Cabo = Los Cabos; Tlaquepaque = San Pedro Tlaquepaque;
+    Tuxtla > Tuxtla Gutiérrez; Túxpam de Rodríguez Cano = Tuxpan; Victoria de Durango = Durango;
+    Xalapa de Enríquez = Xalapa, Jalapa; Xico = Valle de Chalco`,
   NI: 'Puerto Cabezas = Bilwi',
   NL: 'The Hague > Den Haag = La Haya',
   NZ: 'Wanganui = Whanganui',
-  PA: 'Panamá > Ciudad de Panamá = Panama City; Santiago de Veraguas = Santiago; Dolega District > Dolega',
+  PA: 'Dolega District > Dolega; Panamá > Ciudad de Panamá = Panama City; Santiago de Veraguas = Santiago',
   PE: 'Cusco = Cuzco; El Parco District > El Parco; Marcara District > Marcará; Nazca = Nasca; Vitarte = Ate',
   PL: 'Kraków = Cracow, Cracovia; Warsaw > Warszawa = Varsovia',
   PT: 'Lisbon > Lisboa; Porto = Oporto',
   RO: 'Bucharest > București = Bucarest',
   RS: 'Belgrade > Beograd = Belgrado',
   RU: 'Moscow = Moskva, Moscú; Saint Petersburg = San Petersburgo',
+  SD: 'Najaru قرية نجرو > Najaru',
   SE: 'Göteborg = Gothenburg, Gotemburgo; Stockholm = Estocolmo',
+  SK: 'Hrochoť,Slovakia > Hrochoť',
   SV: 'Delgado = Ciudad Delgado',
   TR: 'Istanbul = Estambul',
-  UY: 'Colonia del Sacramento = Colonia',
   UA: 'Kyiv = Kiev; Бережани > Berezhany',
   US: `New Orleans = Nueva Orleans; New York City = New York, Nueva York; Philadelphia = Filadelfia;
     Washington, D.C. = Washington, Washington DC`,
+  UY: 'Colonia del Sacramento = Colonia',
   VE: 'Ciudad Guayana = Puerto Ordaz',
   VN: 'Ho Chi Minh City = Saigon',
+  YE: 'Al-Medy Village, قرية المدي > Al-Medy',
   ZA: 'Cape Town = Ciudad del Cabo; Nelspruit = Mbombela; Port Elizabeth = Gqeberha',
 };
 
 /**
- * No towns, although they are in the list, some with thousands of people: a prison, a hostel, a bank, offices, churches, ruins, homes.
- * They are the numbers of GeoNames, because some of them carry the name of a person.
+ * No towns, although they are in the list, some with thousands of people: a prison, a hostel, a bank, offices, churches,
+ * ruins, homes. They are the numbers of GeoNames, because some of them carry the name of a person.
  */
 const NOT_A_TOWN = new Set([
   3702057, 7667608, 7668874, 8468896, 8504556, 8739860, 8858133, 10277901, 10295373, 10630176, 11497201, 11609643,
@@ -229,9 +244,9 @@ function register() {
 }
 
 /** The places that somebody can choose, the largest first, with everything that they are called. */
-export function chosen(places, names = NAMES) {
+export function chosen(all, names = NAMES) {
   const count = new Map();
-  const towns = places
+  const towns = all
     .filter(({ id }) => !NOT_A_TOWN.has(id))
     .sort((a, b) => b.people - a.people)
     .filter(({ country, kind, people }) => {
@@ -258,8 +273,9 @@ const isMeant = (town, namesakes) =>
 const closest = (towns) => towns.reduce((best, town) => (town.far < best.far ? town : best), { far: Infinity }).name;
 
 /**
- * Tells apart what a country has more than once: *Zaragoza, near Teziutlán*. That is the closest town with more than 50,000 people.
- * More than 100 km away it says nothing, and neither does the same one behind two of a name: then it is the closest of any size.
+ * Tells apart what a country has more than once: *Zaragoza, near Teziutlán*. That is the closest town with more than
+ * 50,000 people. More than 100 km away it says nothing, and neither does the same one behind two of a name: then it is
+ * the closest of any size.
  */
 function hints(towns) {
   const all = register();

@@ -1,4 +1,7 @@
-/** The towns of the world, read out of the app itself. Only this file touches the list, so the search can be tested without a phone. */
+/**
+ * The towns of the world, read out of the app itself. Only this file touches the list, so the search can be tested
+ * without a phone.
+ */
 import { readBytes } from '../../stage/files/bytes';
 import { readTowns, type TownList } from './search.ts';
 

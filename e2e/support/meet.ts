@@ -3,7 +3,7 @@
  *
  *   await drawRibbon(game, 'circle');
  *   await drawDuet(game, 'heart');
- *   await takeTime(game, 10);
+ *   await stopTime(game); await game.picture('true-colours'); await goOn(game);
  */
 import type { SealId, Vec2 } from '@game/core';
 import { SEAL_PATHS, strandsOf } from '@game/core';
@@ -56,17 +56,52 @@ export async function drawDuet(game: Game, seal: SealId): Promise<void> {
   await hand.detach();
 }
 
+/** Below this a timer is not a beat: the app looks around, or something is being drawn. */
+const BEAT_MS = 500;
+
 /**
- * Beats that end by themselves last so many times longer from now on, so that there is time for a picture in both languages. What moves
- * keeps its speed. 1 = as in the game.
+ * Beats that end by themselves last so many times longer from now on, also those that have begun already. What moves keeps its speed.
+ * 1 = as in the game.
  */
 export const takeTime = (game: Game, times: number): Promise<void> =>
-  game.page.evaluate((factor) => {
-    const page = window as unknown as { longer?: number };
-    if (page.longer === undefined) {
-      const real = window.setTimeout.bind(window);
-      const longer = (then: () => void, ms = 0, ...rest: unknown[]) => real(then, ms * (page.longer ?? 1), ...rest);
-      window.setTimeout = longer as typeof window.setTimeout;
-    }
-    page.longer = factor;
-  }, times);
+  game.page.evaluate(
+    ([longer, beat]) => {
+      const page = window as unknown as { clock?: { longer: number } };
+      if (page.clock) {
+        page.clock.longer = longer;
+        return;
+      }
+      const clock = { longer };
+      page.clock = clock;
+      const start = window.setTimeout.bind(window);
+      const end = window.clearTimeout.bind(window);
+      /** A beat is a chain of short timers. The first one gives it its name, this is the one that runs now. */
+      const running = new Map<number, number>();
+      const later = (then: () => void, ms = 0, ...rest: unknown[]): number => {
+        if (ms < beat) return start(then, ms, ...rest) as unknown as number;
+        let left = ms;
+        let before = performance.now();
+        const look = (): void => {
+          const now = performance.now();
+          left -= (now - before) / clock.longer;
+          before = now;
+          if (left > 0) return void running.set(name, start(look, Math.min(50, left)) as unknown as number);
+          running.delete(name);
+          (then as (...all: unknown[]) => void)(...rest);
+        };
+        const name = start(look, 50) as unknown as number;
+        running.set(name, name);
+        return name;
+      };
+      window.setTimeout = later as unknown as typeof window.setTimeout;
+      window.clearTimeout = ((name?: number) => {
+        end(running.get(name ?? -1) ?? name);
+        running.delete(name ?? -1);
+      }) as typeof window.clearTimeout;
+    },
+    [times, BEAT_MS] as const,
+  );
+
+/** Time for pictures in both languages: no beat ends by itself until goOn(), and then each one runs on from where it was. */
+export const stopTime = (game: Game): Promise<void> => takeTime(game, Number.POSITIVE_INFINITY);
+export const goOn = (game: Game): Promise<void> => takeTime(game, 1);

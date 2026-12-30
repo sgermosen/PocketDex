@@ -60,6 +60,7 @@ function Pops({
 /** Two leaves at first, later a closed bud. The star over it is the dream. */
 function Seedling({ share, appears }: { share: number; appears: boolean }) {
   const bud = share >= 0.5;
+  const [asBud] = useState(bud);
   const star = useRef<ViroNode>(null);
   const grown = bud ? mix(0.72, 1, (share - 0.5) * 2) : mix(0.62, 1, share * 2);
   const top = POT.earth + (bud ? 0.5 : 0.36) * grown;
@@ -73,7 +74,7 @@ function Seedling({ share, appears }: { share: number; appears: boolean }) {
   );
   return (
     <>
-      <Pops key={bud ? 'bud' : 'sprout'} to={grown} at={[0, POT.earth, 0]} appears={appears}>
+      <Pops key={bud ? 'bud' : 'sprout'} to={grown} at={[0, POT.earth, 0]} appears={appears || bud !== asBud}>
         <Made
           name={`garden-seedling-${bud ? 'bud' : 'sprout'}`}
           build={() => writeGlb(seedling(bud).document('seedling'))}

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { LANGUAGES } from '@game/i18n';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fold, readTowns } from '../src/services/towns/search.ts';
 
 const { readBytes } = vi.hoisted(() => ({ readBytes: vi.fn() }));
@@ -57,6 +57,17 @@ describe('the list of towns', () => {
     expect(shown('kings lynn')).toBe("King's Lynn");
     expect(shown('mexico')).toBe('Ciudad de México');
   });
+
+  it('knows what people write shorter than they say it', () => {
+    const shown = (typed: string) => first(typed, 'es')?.name;
+    expect(shown('cd juarez')).toBe('Ciudad Juárez');
+    expect(shown('Sta. Marta')).toBe('Santa Marta');
+    expect(shown('pto vallarta')).toBe('Puerto Vallarta');
+    expect(shown('Ft. Worth')).toBe('Fort Worth');
+    expect(shown('st louis')).toBe('St. Louis');
+    // Nothing comes behind it yet, so it can still be the start of a name.
+    expect(shown('cd ')).toBe('CDMX');
+  });
 });
 
 describe('the order of what is found', () => {
@@ -110,8 +121,9 @@ describe('the order of what is found', () => {
     for (const typed of ['', ' ', 'x', 'ñ', ' s ', '...', '|', '\n', '\t', ', Santiago'])
       expect(list.search(typed, 'es-MX'), JSON.stringify(typed)).toEqual([]);
   });
-  it('does not mind a country behind a comma', () => {
+  it('does not mind a country behind a comma or in a second line', () => {
     expect(found('Santiago, Chile', 'en')).toEqual(found('santiago', 'en'));
+    expect(found('Santiago\nChile\n', 'en')).toEqual(found('santiago', 'en'));
   });
 });
 
@@ -119,8 +131,8 @@ describe('fold', () => {
   it('takes away capital letters, marks and signs', () => {
     expect(fold('  L’Hospitalet de Llobregat ')).toBe('l hospitalet de llobregat');
     expect(fold('SAINT-DENIS / (93)')).toBe('saint denis 93');
-    expect(fold('Łódź, Århus, Gießen, Đakovo, Œuilly, Ílhavo, Diyarbakır, Mellieħa, Viðareiði')).toBe(
-      'lodz arhus giessen dakovo oeuilly ilhavo diyarbakir mellieha vidareidi',
+    expect(fold('Łódź, Århus, Tromsø, Gießen, Đakovo, Œuilly, Ílhavo, Diyarbakır, Mellieħa, Viðareiði, Þingeyri')).toBe(
+      'lodz arhus tromso giessen dakovo oeuilly ilhavo diyarbakir mellieha vidareidi thingeyri',
     );
   });
   it('folds a whole list in one go, line by line', () => {
@@ -139,8 +151,8 @@ describe('the file', () => {
   });
   it('has a name in every language for every country that it uses', () => {
     const named = countries.map((line) => line.split('|'));
-    for (const [code = '', ...names] of named) {
-      expect(names, code).toHaveLength(LANGUAGES.length);
+    for (const [code, ...names] of named) {
+      expect(names, `A new language? "npm run towns" adds its name for ${code}`).toHaveLength(LANGUAGES.length);
       for (const name of names) expect(name.length, code).toBeGreaterThan(2);
     }
     expect(new Set(rows.map(([, country]) => country))).toEqual(new Set(named.map(([code]) => code)));
@@ -158,27 +170,34 @@ describe('the file', () => {
     );
     expect(wrong).toEqual([]);
   });
+  it('shows only names that somebody can read who reads our languages', () => {
+    const notLatin = /(?!\p{Script=Latin}|\p{Lm})\p{L}/u;
+    expect(rows.filter(([name = '']) => notLatin.test(name))).toEqual([]);
+  });
   it('stays small enough to be carried along', () => {
     expect(bytes.length).toBeLessThan(1_700_000);
   });
   it('is searched before the next letter is typed', () => {
-    const typed = ['sa', 'madrid', 'ciudad juarez', 'no such town', 'san jose', 'zaragoza'];
-    const times = typed.map((words) => {
-      const start = performance.now();
-      towns.search(words, 'es-MX');
-      return performance.now() - start;
-    });
-    // The machines of the tests are busy: the middle one tells how fast it is, not the slowest.
-    expect(times.sort((a, b) => a - b)[3]).toBeLessThan(20);
+    for (const typed of ['sa', 'madrid', 'ciudad juarez', 'san jose', 'no such town']) {
+      const times = Array.from({ length: 5 }, () => {
+        const start = performance.now();
+        towns.search(typed, 'es-MX');
+        return performance.now() - start;
+      });
+      // The fastest of them, because the others tell how busy this machine is.
+      expect(Math.min(...times), typed).toBeLessThan(20);
+    }
   });
 });
 
 describe('loadTowns', () => {
-  /** Like Metro: `require` of a file that belongs to the app gives back its number. */
-  createRequire(import.meta.url).extensions['.data'] = (module) => {
-    module.exports = 76;
-  };
   const load = async () => (await import('../src/services/towns/index.ts')).loadTowns();
+  beforeAll(() => {
+    // Like Metro: `require` of a file that belongs to the app gives back its number.
+    createRequire(import.meta.url).extensions['.data'] = (module) => {
+      module.exports = 76;
+    };
+  });
   beforeEach(() => {
     vi.resetModules();
     readBytes.mockReset();

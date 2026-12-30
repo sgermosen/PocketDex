@@ -93,7 +93,7 @@ Looked at by somebody who builds nothing here (30 December, 00:05 UTC). Repair i
 
 ## Where it stands
 **Works:** the whole meeting can be played from the Mist to the card, with and without the 3D picture, and the globe opens it by itself. `src/meet/` with all its pieces (the welcome uses them too), all texts in both languages,
-unit tests for `beats.ts` and `tracing.ts` with the real rules, `e2e/support/meet.ts` (`drawLine`, `drawRibbon`, `drawDuet`, `takeTime`).
+unit tests for `beats.ts` and `tracing.ts` with the real rules, `e2e/support/meet.ts` (`drawLine`, `drawRibbon`, `drawDuet`, `stopTime`, `goOn`).
 
 **Missing:** `e2e/encounter.spec.ts` is written but not every test of it has been played yet. Pictures with the 3D picture for feel, ribbon, colours and card have not been looked at. `npm run check` at the end.
 

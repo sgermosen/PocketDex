@@ -73,9 +73,11 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
     if (step === 'cloud' || step === 'feel') {
       if (found) return { text: t('encounter.feel.found', { mood }), face: 'laughing' };
       if (hint) return { text: t(`encounter.hint.${species.mood}`), face: 'calm' };
-      const [first = '', second = '', third = ''] = feelings.map((one) => t(`common.mood.${one}`).toLocaleLowerCase());
       // whoever cannot read has to hear the three words
-      const question = readAloud ? t('encounter.feel.askAloud', { first, second, third }) : t('encounter.feel.ask');
+      const [first = '', second = '', third = ''] = feelings.map((one) => t(`common.mood.${one}`));
+      const question = readAloud
+        ? t('encounter.feel.askAloud', { first, second: second.toLocaleLowerCase(), third: third.toLocaleLowerCase() })
+        : t('encounter.feel.ask');
       return { text: `${t('onboarding.meeting.mist', { name: species.name })} ${question}`, face: 'calm' };
     }
     if (step === 'need')

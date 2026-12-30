@@ -97,7 +97,7 @@ function Face({ person, chosen, size, width, onPress, testID }: FaceProps) {
       testID={testID}
       accessibilityRole="radio"
       accessibilityLabel={name}
-      accessibilityState={{ checked: chosen, selected: chosen }}
+      aria-checked={chosen}
       onPressIn={() => {
         down.value = glide(1, calm, 'press');
       }}

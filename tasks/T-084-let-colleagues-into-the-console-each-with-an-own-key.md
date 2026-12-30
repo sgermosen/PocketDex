@@ -83,7 +83,7 @@ log that you build here, so both have to be right the first time.
 - No mail, no "forgot password" link: the console promises "This console sends no mail"
 
 ## Done when
-- [ ] `npm run cli -w @game/server create-admin you@example.com`, then `npm run dev`: a first visit with a real authenticator app works at http://localhost:5173
+- [x] `npm run cli -w @game/server create-admin you@example.com`, then `npm run dev`: a first visit with a real authenticator app works at http://localhost:5173 (seen on 30 December with a program that reads the QR code from the screen and computes the codes by RFC 6238; nobody has held a phone in front of it yet)
 - [ ] `access.test.ts` and `team.test.ts` are green on both databases, and `test/cli.test.ts` without a change
 - [ ] A second agent has read the guard, the log-in and the locks, and has tried to get in without a code
 - [ ] `npm run check` is green, and the ten routes are gone from `npm run status -- --details`

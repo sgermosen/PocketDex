@@ -101,10 +101,11 @@ await check('list of models and pictures', async () => {
   const signed = expect(await call('GET', '/v1/assets/manifest'), 200);
   const problems = wantsModels ? packProblems(signed, options.packs) : [];
   if (problems.length) throw new Error(problems.join(', '));
-  const { payload, signature } = signed;
-  packs = JSON.parse(payload).packs;
+  const list = JSON.parse(signed.payload);
+  packs = list.packs;
   models = packs.flatMap((p) => p.files);
-  return `${packs.length} packs, ${models.length} files${models.length && !signature ? ', NOT SIGNED' : ''}`;
+  const seal = models.length && !signed.signature ? ', NOT SIGNED' : '';
+  return `version ${list.version}, ${packs.length} packs, ${models.length} files${seal}`;
 });
 if (models.length) {
   await check('a file arrives as it was made, also for guests', async () => {

@@ -8,6 +8,8 @@ import type { Entry } from './board.ts';
 /** Every reward has its moment, a full button card has a longer one. */
 const MOMENT_MS = { one: 1_000, full: 1_900 } as const;
 export type Moment = keyof typeof MOMENT_MS;
+/** A small or a trembling finger touches twice. The second touch belongs to the first and never takes the next quest. */
+const TWICE_MS = 400;
 
 /**
  * What a touch does on the board. Every touch asks the rules and then shows what they say: a swap may put up more than one
@@ -43,7 +45,18 @@ export function useCollecting(after: () => void) {
     }, MOMENT_MS[now]);
   }
 
+  const touched = useRef(false);
+  function isSecondTouch(): boolean {
+    if (touched.current) return true;
+    touched.current = true;
+    setTimeout(() => {
+      touched.current = false;
+    }, TWICE_MS);
+    return false;
+  }
+
   function collect({ quest }: Entry): void {
+    if (isSecondTouch()) return;
     const result = useGame.getState().run({ type: 'quest.claim', id: quest.id });
     // the board has changed under the finger, and shows it already
     if (!result.ok) return feel.softNo();
@@ -51,6 +64,7 @@ export function useCollecting(after: () => void) {
   }
 
   async function swap({ quest, state }: Entry): Promise<void> {
+    if (isSecondTouch()) return;
     if (state.progress > 0) {
       feel.tap();
       const sure = await ask({

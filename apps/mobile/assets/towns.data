@@ -248,7 +248,7 @@ ZW|Zimbabwe|Zimbabue
 
 Shanghai|CN|31.22|121.46
 Istanbul|TR|41.01|28.95||Estambul
-Buenos Aires|AR|-34.61|-58.38||Capital Federal;CABA
+Buenos Aires|AR|-34.61|-58.38||Capital Federal;CABA;Bs. As.
 Mumbai|IN|19.07|72.88||Bombay
 Ciudad de México|MX|19.43|-99.13||Mexico City;México;CDMX;México DF
 Beijing|CN|39.91|116.4||Pekín;Peking
@@ -38553,7 +38553,7 @@ Sharkawshchyna|BY|55.37|27.47
 Yarmouth|CA|43.83|-66.12
 Uetze|DE|52.47|10.2
 Garbsen-Mitte|DE|52.43|9.6
-Sidi Senoussi سيدي سنوسي|DZ|35|-1.09
+Sidi Senoussi|DZ|35|-1.09||Sidi Senoussi سيدي سنوسي
 Stornoway|GB|58.21|-6.39
 Saint George's|GD|12.05|-61.75||Saint Georges;St. George's;St. Georges
 Santa Rita Village|GU|13.39|144.67
@@ -49147,7 +49147,7 @@ Qaşr al Farāfirah|EG|27.06|27.97
 Nuwaybi‘a|EG|29.05|34.66||Nuwaybia
 Abu Simbel|EG|22.35|31.62
 Valverde|ES|27.81|-17.92
-Xeraco,Jaraco|ES|39.03|-0.22
+Xeraco|ES|39.03|-0.22||Xeraco,Jaraco;Jaraco
 Estación de Cártama|ES|36.73|-4.62
 Llançà|ES|42.36|3.15
 La Cuesta|ES|41.08|-3.96
@@ -50015,7 +50015,7 @@ Wolkersdorf im Weinviertel|AT|48.38|16.52
 Uljma|RS|45.04|21.15
 Sefophe|BW|-22.18|27.97
 Kipini|KE|-2.53|40.53
-Старо Нагоричане|MK|42.2|21.83
+Staro Nagoričane|MK|42.2|21.83||Старо Нагоричане
 Bisamberg|AT|48.33|16.35
 Bagaces|CR|10.53|-85.26
 Oussouye|SN|12.49|-16.55
@@ -50052,7 +50052,7 @@ Buena Vista|PA|9.27|-79.7
 General Artigas|PY|-26.94|-56.22
 Terchová|SK|49.26|19.03
 Radišići|BA|43.22|17.54
-Ранковце|MK|42.17|22.12
+Rankovce|MK|42.17|22.12||Ранковце
 Colonia Catuete|PY|-24.13|-54.62
 Bŭstonqal’a|TJ|37.85|68.83||Bŭstonqala
 Brus Laguna|HN|15.75|-84.48
@@ -51582,7 +51582,7 @@ Meghradzor|AM|40.61|44.65
 Arıqıran|AZ|40.54|45.61
 Newcastle|IE|53.3|-6.5
 Skrunda|LV|56.68|22.02
-Слупчане|MK|42.17|21.63
+Slupčane|MK|42.17|21.63||Слупчане
 Oshikango|NA|-17.4|15.88
 Sadovo|BG|42.13|24.94
 Kibæk|DK|56.03|8.86
@@ -52067,7 +52067,7 @@ Los Llanos|PR|18.06|-66.41
 Laçın|AZ|39.6|46.55
 Starcevica|BA|44.76|17.21
 Parychy|BY|52.8|29.42
-Октябрьский|BY|54.04|28.2
+Oktyabrskiy|BY|54.04|28.2||Октябрьский
 San Antonio|PR|18.49|-67.1|Isabela
 Muta|SI|46.61|15.17
 Mališevo|XK|42.48|20.75
@@ -52082,7 +52082,7 @@ Solak|AM|40.46|44.71
 Villa Nueva|HN|14.03|-87.13
 Antunovac|HR|45.49|18.68
 Tautira|PF|-17.75|-149.16
-Идризово|MK|41.96|21.58
+Idrizovo|MK|41.96|21.58||Идризово
 Vojnik|SI|46.29|15.3
 Bilma|NE|18.69|12.92
 Jarkovac|RS|45.27|20.76
@@ -52465,7 +52465,7 @@ Diang|CM|4.25|10.02
 Ochkhamuri|GE|41.86|41.83
 Baltinglass|IE|52.94|-6.71
 Neẖalim|IL|32.06|34.91
-Јурумлери|MK|41.97|21.56
+Jurumleri|MK|41.97|21.56||Јурумлери
 Faanui|PF|-16.49|-151.74
 Rāfāt|PS|31.87|35.19|Hebron
 Longyearbyen|SJ|78.22|15.65
@@ -52607,7 +52607,7 @@ Lavumisa|SZ|-27.31|31.89
 Pajas Blancas|UY|-34.8|-56.33
 Gllogjan|XK|42.51|20.36
 Dranoc|XK|42.52|20.29
-Al-Medy Village, قرية المدي|YE|14.4|43.79
+Al-Medy|YE|14.4|43.79||Al-Medy Village, قرية المدي
 Sunset Beach|ZA|-33.85|18.49
 Pršovce|MK|42.08|21.06
 Gorno Orizari|MK|41.69|21.73|Veles
@@ -53574,7 +53574,7 @@ Niederanven|LU|49.65|6.26
 Reka|HR|46.13|16.77
 Sutukung|GM|13.47|-15.27
 Auas|HN|15.48|-84.33
-Клечовце|MK|42.12|21.86
+Klečovce|MK|42.12|21.86||Клечовце
 Guayabal|DO|18.6|-71.64
 Moate|IE|53.55|-7.72|Longford
 Dudince|SK|48.17|18.89
@@ -53607,7 +53607,7 @@ An Nazlah ash Sharqīyah|PS|32.41|35.11
 Wed Alnkil|SA|25.43|42.83
 Ain AlBaraha|SA|24.76|43.77
 shokhaibٍ|SA|24.49|46.27
-Hrochoť,Slovakia|SK|48.66|19.31
+Hrochoť|SK|48.66|19.31||Hrochoť,Slovakia
 Goz Béïda|TD|13.95|20.55|Abéché
 Côn Sơn|VN|8.69|106.61
 Lumbardhi|XK|42.55|20.35
@@ -54361,7 +54361,7 @@ Nambare|KE|0.46|34.25
 Fitii|PF|-16.74|-151.03
 Nishor|XK|42.42|20.8
 Vahan|AM|40.58|45.4
-Najaru قرية نجرو|SD|14.47|33.25
+Najaru|SD|14.47|33.25||Najaru قرية نجرو
 Poljčane|SI|46.31|15.58
 Reyðarfjörður|IS|65.03|-14.22
 San Andrés|PA|8.6|-82.73
@@ -54625,7 +54625,7 @@ Särevere|EE|58.79|25.43
 Na'ale|IL|31.96|35.07||Naale
 Dzorastan|AM|39.27|46.36
 Korolëv Stan|BY|53.99|27.8
-Булачани|MK|42.07|21.5
+Bulačani|MK|42.07|21.5||Булачани
 Mrganush|AM|40.03|44.56
 Vinni|EE|59.3|26.43
 Caimito|PA|8.62|-80.24|Penonomé
@@ -56273,7 +56273,7 @@ Acered|ES|41.17|-1.6
 Argensola|ES|41.6|1.45
 Ahau|FJ|-12.5|177.05
 Tubou|FJ|-18.24|-178.81
-Palikir - National Government Center|FM|6.92|158.16
+Palikir|FM|6.92|158.16||Palikir - National Government Center
 Rumung|FM|9.62|138.15
 Kapingamarangi|FM|1.08|154.81
 Nukuoro|FM|3.84|154.97
@@ -56883,7 +56883,6 @@ Kāngpokpi|IN|25.15|93.97
 Chittoor|IN|13.21|79.1
 Williamnagar|IN|25.5|90.62
 Biswanath Chariali|IN|26.73|93.15
-Kalimpong, Крукети|IN|27.06|88.46
 Bishnupur|IN|24.63|93.76|Imphal
 Neemuch|IN|24.48|74.86
 Mushalpur|IN|26.58|91.43
@@ -57168,7 +57167,7 @@ Keflavík|IS|64|-22.56
 Le Hocq|JE|49.17|-2.06
 Rock Spring|JM|18.3|-77.55
 Mocho|JM|18.04|-77.33
-Mt Peto|JM|18.36|-78.04
+Mount Peto|JM|18.36|-78.04||Mt Peto
 Quickstep|JM|18.26|-77.65
 Ash Shūnah al Janūbīyah|JO|31.89|35.62
 Sammā ar Rawsān|JO|32.64|35.83

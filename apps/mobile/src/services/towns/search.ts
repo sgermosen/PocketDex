@@ -1,8 +1,9 @@
 /**
- * The list of towns that is inside the app, and the search in it. A grown-up picks a town to place the globe, and nobody has to be asked where that is.
- * What somebody types here is a hint about a home: it is not kept, not logged and not sent.
+ * The list of towns that is inside the app, and the search in it. A grown-up picks a town to place the globe, and nobody
+ * has to be asked where that is. What somebody types here is a hint about a home: it is not kept, not logged and not sent.
  *
- * The file is written by `tools/towns.mjs`: a line about its source, one line for every country, an empty line, and then the places, the largest first.
+ * `tools/towns.mjs` writes the file: a line about its source, a line for every country, an empty line, and then the
+ * places, the largest first.
  */
 import type { LatLng } from '@game/core';
 import { cleanTag, LANGUAGES, languageOf } from '@game/i18n';
@@ -33,17 +34,33 @@ const LETTERS: Record<string, string> = {
   œ: 'oe',
   ı: 'i',
   ə: 'e',
+  þ: 'th',
 };
 
-/** *Łódź* becomes *lodz*. Line breaks stay: to fold a whole list at once takes a third of the time of name by name on a phone. */
+/** Words that people write shorter than they say them. The names in the file have them in full. */
+const SHORT = new Map([
+  ['cd', 'ciudad'],
+  ['ft', 'fort'],
+  ['gral', 'general'],
+  ['mt', 'mount'],
+  ['pto', 'puerto'],
+  ['sta', 'santa'],
+  ['sto', 'santo'],
+]);
+
+/** *Łódź* becomes *lodz*. Line breaks stay: on a phone a whole list at once takes a third of the time of name by name. */
 export const fold = (text: string): string =>
   text
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[łøđðħßæœıə]/g, (letter) => LETTERS[letter] as string)
+    .replace(/[łøđðħßæœıəþ]/g, (letter) => LETTERS[letter] as string)
     .replace(/[^\p{L}\p{N}\n]+/gu, ' ')
     .replace(/^ | $/gm, '');
+
+/** *Cd. Juárez, México* becomes *ciudad juarez*: behind a comma or in a second line stands the country, if anything. */
+const wordsOf = (typed: string): string =>
+  fold(typed.replace(/[,\n].*/s, '')).replace(/\b\w+(?= )/g, (word) => SHORT.get(word) ?? word);
 
 export function readTowns(text: string): TownList {
   const [head = '', body = ''] = text.trimEnd().split('\n\n');
@@ -77,8 +94,7 @@ export function readTowns(text: string): TownList {
 
   return {
     search(typed, locale, max = 8) {
-      // Behind a comma stands the country, if anything: *Dublin, Ireland*.
-      const words = fold(typed.replace(/,.*/s, ''));
+      const words = wordsOf(typed);
       if (words.length < 2) return [];
       const home = cleanTag(locale).slice(3);
       const language = LANGUAGES.findIndex(({ id }) => id === languageOf(locale));

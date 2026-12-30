@@ -104,7 +104,8 @@ test('one touch collects one present, and every third button brings one more', a
   await game.picture('ringing', { also: ['small', 'tablet'] });
 
   const start = await wallet(game);
-  await game.tap(COLLECT);
+  // a trembling finger touches twice, and that is one touch all the same
+  await game.control(COLLECT).dblclick();
   expect(await wallet(game)).toMatchObject({ buttons: start.buttons + 45, thread: start.thread });
   expect(await board(game)).toMatchObject({ stitches: 2, walk: [{ claimed: true }, {}, { claimed: false }, {}] });
   await expect(game.page.getByLabel('2 of 3 buttons on the card')).toBeVisible();
@@ -162,7 +163,8 @@ test('something else instead: at once, or after a question when it was begun', a
     ['together-twice', 0],
   ]);
   await game.do((g) => g.nav.push('quests'));
-  await game.tap('Something else instead of Soft Voice');
+  await game.control('Something else instead of Soft Voice').dblclick();
+  expect((await game.state()).player.day.uses['quest.swap']).toBe(1);
   const [walk, purify, ...others] = await ids(game);
   expect(walk).toBe('walk-two-wells');
   expect(purify).not.toBe('clear-shy');

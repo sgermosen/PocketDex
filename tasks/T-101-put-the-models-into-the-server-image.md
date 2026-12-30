@@ -76,11 +76,13 @@ Tried with two real servers and PostgreSQL, one with the 19 packs of this machin
 
 `containers.yml` is written: `actionlint` 1.7.12 finds nothing, and the shell parts were run here with a right, a wrong and a missing key. `.dockerignore` lets all 985 files through (compared by a small script).
 
-`docs/DEPLOYMENT.md` has its new sentences (2.3, 3.5, 3.6, 6.2, 6.3, 7).
+A phone takes an older list when its version is the one that it knows (`service.ts`, two tests in `asset-packs.test.ts`), so most ways back disturb nobody.
 
-**Missing:** `service.ts` of the app (last decision below), `infra/README.md`, step 6.
+Both documents are written: `docs/DEPLOYMENT.md` 1.1, 2.3, 3.5, 3.6, ways B and C, 6.2, 6.3 and 7; `infra/README.md` "New version, and the way back", "Keys", "Alarms", "More players", "When something is wrong".
 
-**Next step:** a test in `apps/mobile/test/asset-packs.test.ts`: a phone takes an older list when its `version` is the one that it knows, and still refuses every other older list.
+**Missing:** step 6, below.
+
+**Next step:** the last proofs on this machine (`dev:server` with an empty folder), then the review by somebody else.
 
 **Decisions**
 - *A list with nothing but the pack `core` counts as empty.* The app brings `core` along, so such a server gives families as little as an empty one.
@@ -95,3 +97,10 @@ Tried with two real servers and PostgreSQL, one with the 19 packs of this machin
 - *`packProblems` also knows which names, kinds and sizes of files a phone takes* (the same patterns as `manifest.ts` of the app, compared by a test). One file of a new kind, and every phone refuses the whole list: exactly what has to be found before a version is published.
 - *A phone takes an older list when its version is the one that it knows* (`service.ts`, not in the steps). The version is made from the files, so nothing old can come back with it. Since every release has a younger list, each way back would otherwise be refused, although
   most versions do not change a single model.
+- *`smoke.mjs` shows the version of the list.* After a way back it answers the only question that counts: are these the same models as before?
+- *`docs/DEPLOYMENT.md` 1.1 has one more command, `node tools/bundle-assets.mjs`*, and the ways B and C ask for `ASSET_SIGNING_KEY`. Nobody runs the first one by itself, so an app from the old steps had no model and no key; and an app from way B or C would have
+  trusted only the key of that laptop: eggs on production until the next version from the store.
+- *"More players", step 4, said to copy `build/assets` to a CDN.* The app asks for `<address>/<sha256>` (`assemble.ts`), so the files need these names there.
+- *The registry is opened only after the trial*, and the page of the run ends with the two commands for production, with the key in them: nobody has to look for it at night.
+- *`check.sh` says nothing about models when the list does not arrive at all.* `/healthz` has complained already then, or somebody has closed the path on purpose (`CLOSED_PATHS`).
+- *`build/assets/audio` (at most 14 MB) travels along*, although the app brings its sounds itself. A filter would be one more thing that can lose files.

@@ -31,8 +31,9 @@ You need [Node](https://nodejs.org) 22.12 or newer. For 1.2 and everything after
 
 ```bash
 npm ci
-npm run assets      # 3D models and sounds; long the first time, quick afterwards
-npm run dev         # server, console and app in the browser; no account needed
+npm run assets                    # 3D models and sounds; long the first time, quick afterwards
+node tools/bundle-assets.mjs      # puts those of the first globe into the app, and the key that all others are signed with
+npm run dev                       # server, console and app in the browser; no account needed
 ```
 
 **1.2 The real server with a real database, as in the tests**
@@ -122,9 +123,9 @@ npx expo run:ios --device --configuration Release      # or: npx expo run:androi
 
 Apps that you build yourself have no proof of Apple or Google that belongs to the real app. Staging notes that and lets them in (`INTEGRITY_MODE=monitor`); production would not.
 
-**Eggs instead of creatures from the second globe on?** The server hands out their models, and the image that was built on the rented machine has none. Build image and app on the same laptop,
-after `npm run assets && node tools/bundle-assets.mjs`: every computer signs the models with a key of its own, and an app takes only those with the key that it was built with. Then bring the image over:
-`docker save mirabrilla-server | ssh you@staging.example.com docker load`.
+**Eggs instead of creatures from the second globe on?** Their models come from the server, and an image that was built on the rented machine has none. Copy yours to it, then build and start it again as in 2.2:
+`rsync -a build/assets you@staging.example.com:/srv/mirabrilla/build/`. They have to come from the computer that has built the app: each one signs its models with a key of its own, and an app trusts only the
+key that it was built with (1.1). Staging runs an image from GitHub (6.2)? Then build the app with the key of the releases, as in [way B](#way-b-your-computer).
 
 **2.4 The first account for the console**
 
@@ -291,6 +292,7 @@ The step from the test track to everybody is always made by a person in the cons
 ### Way B: your computer
 
 ```bash
+read -rs ASSET_SIGNING_KEY && export ASSET_SIGNING_KEY     # paste it from the vault (3.5): with another key the app refuses the models of your server
 npm ci && npm run assets && node tools/bundle-assets.mjs
 npm run legal -- --release                                 # privacy notice, terms ... for the app. Refuses drafts (6.4)
 cd apps/mobile
@@ -327,6 +329,7 @@ android.injected.signing.key.password=...
    your secrets would be uploaded, too** ([Expo's explanation][eas-archive]). In the root of the project:
 
    ```bash
+   read -rs ASSET_SIGNING_KEY && export ASSET_SIGNING_KEY  # as in way B
    npm run assets && node tools/bundle-assets.mjs && npm run legal -- --release
    grep -v '^apps/mobile/assets/generated/' .gitignore > .easignore
    printf '%s\n' '/infra/secrets/' '/infra/backups/' '/infra/*.env' >> .easignore
@@ -402,11 +405,12 @@ switch it off when the maps are there (2.5). Prepare the machine like in 2.2, st
 
 ### 6.2 The version
 
-Production never builds anything. It takes a finished image that GitHub has made, tested and signed. **The models of all later globes and festivals are inside**, so a version is one thing: to publish, to
-start and to take back.
+Production never builds anything. It takes a finished image that GitHub has made, tested and signed. **The models of all later globes and of the festivals are inside it**; the app itself brings only the first
+globe along.
 
-1. `git tag v1.0.0 && git push origin v1.0.0` starts the workflow _Containers_. It **waits for your "yes"**, because it signs the models with the key of the environment `stores` (3.6): open the run under
-   _Actions_ → _Review deployments_ → `stores` → _Approve and deploy_. Then it rehearses, tries the finished image together with its models and publishes `ghcr.io/OWNER/REPO/server:1.0.0`.
+1. `git tag v1.0.0 && git push origin v1.0.0` starts the workflow _Containers_. One part of it **waits for your "yes"**, because it signs the models with the key of the environment `stores` (3.6): open the
+   run under _Actions_ → _Review deployments_ → `stores` → _Approve and deploy_. When the rehearsal is green as well, it tries the finished image together with its models, and only then publishes
+   `ghcr.io/OWNER/REPO/server:1.0.0`.
    - _"… is not allowed to deploy to stores"_: the environment only knows chosen branches. Settings → Environments → `stores` → _Deployment branches and tags_ → add the tags `v*`, then start the run again.
    - _"… are not a pair"_: `ASSET_SIGNING_KEY` in `stores` and the repository variable `ASSET_PUBLIC_KEY` do not come from the same call of `keys` (3.5), or one of them is missing.
    - It publishes nothing without models, and nothing that the apps would refuse. Never go around that.
@@ -431,7 +435,8 @@ sh infra/check.sh
 node infra/smoke.mjs https://play.example.com --packs KEY      # from your laptop; looks only, creates nothing
 ```
 
-`KEY` is the repository variable `ASSET_PUBLIC_KEY`; the whole line, ready to copy, stands at the end of the run on GitHub. With it, the test also fails when the server has no models or when the apps would not take them.
+`KEY` is the repository variable `ASSET_PUBLIC_KEY`. The whole line, ready to copy, stands on the page of the run on GitHub. With `--packs` the test also fails when the server has no models, or models
+that the apps would not take.
 
 Does the server refuse to start? `sh infra/stack.sh production logs server-1` names what is missing or weak. First account of the console: [2.4](#2-staging-in-one-evening).
 
@@ -483,7 +488,7 @@ For the first launch. What has to be true for **every** version is in the [relea
 **Two weeks before**
 
 - [ ] Production runs with `APP_ENV=production`, and `sh infra/check.sh` says "All well"
-- [ ] `node infra/smoke.mjs https://play.example.com --packs KEY` (6.3) says "All well" and names every globe and every festival
+- [ ] `node infra/smoke.mjs https://play.example.com --packs KEY` (6.3) says "All well" and names every later globe and every festival
 - [ ] Bought, refunded and deleted once in each store with a build from the **test track**, not from your cable
 - [ ] `INTEGRITY_MODE=enforce`: a trade and a purchase work with that build, and are refused with a build from your cable
 - [ ] Restore drill done **by the second person**, with nothing but the vault

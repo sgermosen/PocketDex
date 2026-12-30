@@ -106,5 +106,6 @@
     "blushX": 0.33, "blushY": -0.12
   },
   "pose": { "head": [-4, 0, 3] },
-  "life": { "speed": 1.25 }
+  "life": { "speed": 1.25 },
+  "portrait": { "clip": "idle", "at": 0.3 }
 }

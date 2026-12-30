@@ -62,13 +62,28 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
   useEffect(() => {
     if (asks) return;
     const ask = (): void => setAsks(true);
-    if (readAloud) say({ text: RULES.map(({ text }) => t(text)).join(' '), who: 'nana', language, onDone: ask });
+    let seen = false;
+    let heard = !readAloud;
     const pictures = RULES.map((_, i) =>
       setTimeout(() => services.audio.play('sticker-press'), FIRST_MS + i * EACH_MS),
     );
-    const timer = setTimeout(ask, readAloud ? VOICE_MOST_MS : ASK_MS);
+    const all = setTimeout(() => {
+      seen = true;
+      if (heard) ask();
+    }, ASK_MS);
+    if (readAloud)
+      say({
+        text: RULES.map(({ text }) => t(text)).join(' '),
+        who: 'nana',
+        language,
+        onDone() {
+          heard = true;
+          if (seen) ask();
+        },
+      });
+    const late = setTimeout(ask, VOICE_MOST_MS);
     return () => {
-      for (const one of [...pictures, timer]) clearTimeout(one);
+      for (const one of [...pictures, all, late]) clearTimeout(one);
     };
   }, []);
 

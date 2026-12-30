@@ -65,7 +65,7 @@ export function Segmented<Id extends string>({ choices, value, onChange, label, 
           key={choice.id}
           accessibilityRole="tab"
           accessibilityLabel={choice.label}
-          accessibilityState={{ selected: i === chosen }}
+          aria-selected={i === chosen}
           onPress={() => {
             if (i === chosen) return;
             feel.tab();

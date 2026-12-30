@@ -140,13 +140,8 @@ describe('this repository', () => {
   it('looks the same on every machine, whatever is built there', () => {
     const { files, exists, scripts, ignored } = repository();
     expect(files).toContain('AGENTS.md');
-    expect(['.', 'docs/adr', 'tools/documents.mjs', 'node_modules', 'tools/none'].map((path) => exists(path))).toEqual([
-      true,
-      true,
-      true,
-      false,
-      false,
-    ]);
+    const known = ['.', 'docs/adr', 'tools/documents.mjs', 'tasks/unfinished'];
+    expect([...known, 'node_modules', 'tools/none'].filter((path) => exists(path))).toEqual(known);
     expect(scripts['']).toContain('check');
     expect(scripts['@game/server']).toEqual(scripts['apps/server']);
     // recognised although they are not there: otherwise only a fresh copy would find a problem

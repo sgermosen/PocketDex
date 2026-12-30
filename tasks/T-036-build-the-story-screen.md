@@ -89,7 +89,8 @@ best place for it, at the campfire, when the walk is over and somebody has earne
 - *Without the 3D engine its portrait hangs in the free middle.* It is left out when less than 64 points are free: a dot between the ribbon and the bubble helps nobody.
 - *The camera looks at what the ribbon and the highest bubble leave free*, both are measured. A longer bubble moves it once, a shorter one does not move it back.
 - *No hill stands in front of a small stage any more* (`clay/hills.ts`, `open`): on a small phone the camera is farther away than the ring of hills, and one of them hid the guardian. The same would have happened in the encounter.
-- *Very large letters scroll inside the bubble*, and the speaker's portrait is smaller on phones lower than 620 points. The arrow stays where it is.
+- *Very large letters scroll inside the bubble*, and the speaker's portrait is smaller on phones lower than 620 points. The arrow stays where it is, and a touch shows the rest of the text before it turns the page (`ui/game/use-read-on.ts`): whoever needs large
+  letters must not lose the end of a sentence.
 - *When the end of the active globe was heard, `untoldStory` gives nothing*, even if the outro of its last stage was never opened: that piece happened just before the end, it would be a step back.
 - *`markerOf` gives null for a story that does not exist and for a globe that was never reached*: the rules would refuse the command.
 - *The story of the evening is chosen in `useRecap`, after the walk has ended*: the last steps can still clear a stage. It is chosen once, so the card stays while its story is told.

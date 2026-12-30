@@ -203,5 +203,6 @@
     "mouth": "o", "happy": "laugh", "sad": "wobble", "mouthY": -0.225, "mouthSize": 0.23, "blush": false
   },
   "pose": { "head": [-3, 0, 3] },
-  "life": { "speed": 1.2 }
+  "life": { "speed": 1.2 },
+  "portrait": { "clip": "idle", "at": 0.3 }
 }

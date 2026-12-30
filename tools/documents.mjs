@@ -163,7 +163,8 @@ export function repository(root = ROOT) {
   const files = git('ls-files', '--cached', '--others', '--exclude-standard')
     .split('\n')
     .filter((path) => existsSync(join(root, path)));
-  const there = new Set(['.']);
+  // this folder is empty while nobody is in the middle of something, and git has no empty folders
+  const there = new Set(['.', 'tasks/unfinished']);
   for (const file of files) for (let path = file; path !== '.'; path = dirname(path)) there.add(path);
 
   const scripts = Object.fromEntries(

@@ -88,7 +88,7 @@ describe('smoke.mjs --packs', () => {
   it('is happy with a genuine list when the models are there', async () => {
     const { port, calls } = await startServer(full);
     const { code, out } = await smoke(port, '--packs', key.publicKey);
-    expect(out).toContain('ok      list of models and pictures: 1 packs, 2 files');
+    expect(out).toContain('ok      list of models and pictures: version v, 1 packs, 2 files');
     expect(out).toContain('ok      every pack has its models: puddle-harbor');
     expect(code).toBe(0);
     expect(calls).toContain(`HEAD /v1/assets/files/${models[1]!.sha256}`);
@@ -100,7 +100,7 @@ describe('smoke.mjs --packs', () => {
     expect(strict.out).toContain('FAILED  list of models and pictures: the server has no models');
     expect(strict.code).toBe(1);
     const relaxed = await smoke(port);
-    expect(relaxed.out).toContain('ok      list of models and pictures: 0 packs, 0 files');
+    expect(relaxed.out).toContain('ok      list of models and pictures: version none, 0 packs, 0 files');
     expect(relaxed.code).toBe(0);
   });
 

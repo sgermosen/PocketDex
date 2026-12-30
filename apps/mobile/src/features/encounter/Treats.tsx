@@ -2,7 +2,7 @@ import type { ItemId } from '@game/core';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { useGame } from '../../state/index.ts';
-import { colours, Icon, IconButton, iconOr, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
+import { alpha, colours, Icon, IconButton, iconOr, SPACE, useText, useTheme, Words } from '../../ui/index.ts';
 
 export interface TreatsProps {
   chosen: ItemId | null;
@@ -60,7 +60,7 @@ export function Treats({ chosen, closed, onTreat }: TreatsProps) {
 
 /** Two short lines beside the treats. */
 const QUESTION = 80;
-const PAPER = '255,253,246';
+const CLEAR = alpha(colours.paperLight, 0);
 
 const styles = StyleSheet.create({
   tray: {
@@ -71,13 +71,13 @@ const styles = StyleSheet.create({
     paddingLeft: SPACE.normal,
     borderRadius: 24,
     overflow: 'hidden',
-    backgroundColor: `rgba(${PAPER},0.92)`,
+    backgroundColor: colours.paperLight,
   },
   window: { flexShrink: 1 },
   // a full bag runs out softly on both sides
   edge: { position: 'absolute', top: 0, bottom: 0, width: SPACE.medium, pointerEvents: 'none' },
-  start: { left: 0, backgroundImage: `linear-gradient(to left, rgba(${PAPER},0), rgba(${PAPER},1))` },
-  end: { right: 0, backgroundImage: `linear-gradient(to right, rgba(${PAPER},0), rgba(${PAPER},1))` },
+  start: { left: 0, backgroundImage: `linear-gradient(to left, ${CLEAR}, ${colours.paperLight})` },
+  end: { right: 0, backgroundImage: `linear-gradient(to right, ${CLEAR}, ${colours.paperLight})` },
   row: { gap: SPACE.medium, paddingHorizontal: SPACE.medium, paddingTop: SPACE.small, paddingBottom: 6 },
   given: {
     position: 'absolute',

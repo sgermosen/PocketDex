@@ -162,7 +162,7 @@ function Choice({ part, look, size, label, selected, onPress, testID }: ChoicePr
     <AnimatedPressable
       accessibilityRole="radio"
       accessibilityLabel={label}
-      accessibilityState={{ selected, checked: selected }}
+      aria-checked={selected}
       onPress={() => {
         feel.tap();
         onPress();

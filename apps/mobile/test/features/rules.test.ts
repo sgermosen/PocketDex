@@ -12,6 +12,7 @@ const WORKSHOP = 'gallery';
 
 const TRAY =
   'nav.tray(Component, params) or a screen that is a sheet: a <Sheet> of your own lies below the tab bar, and "back" closes the whole screen';
+const ROOM_TO_TYPE = '<TextField> alone: <Page>, sheets and ask() make room for the keyboard by themselves';
 const INSTEAD: Record<string, Record<string, string>> = {
   'react-native': {
     Text: '<Words>, which has the letters of the game and grows with the wish of the family',
@@ -20,6 +21,8 @@ const INSTEAD: Record<string, Record<string, string>> = {
     Alert: 'ask() or tell()',
     Dimensions: 'useWindowDimensions(), which notices when the window changes',
     Linking: 'openOutside(url), which asks a grown-up first',
+    Keyboard: ROOM_TO_TYPE,
+    KeyboardAvoidingView: ROOM_TO_TYPE,
   },
   ui: { Sheet: TRAY, RoomProvider: TRAY },
 };
@@ -93,6 +96,8 @@ describe('the rules of a feature', () => {
     ['another room', `import { RoomProvider } from '../../ui/index.ts';`, 'nav.tray('],
     ['plain letters', `import { StyleSheet, Text, View } from 'react-native';`, '<Words>'],
     ['a plain field', `import { TextInput } from 'react-native';`, '<TextField>'],
+    ['a way around the keyboard', `import { KeyboardAvoidingView } from 'react-native';`, '<TextField>'],
+    ['the keyboard itself', `import { Keyboard, View } from 'react-native';`, '<TextField>'],
     ['a window of the phone', `import { Alert } from 'react-native';`, 'ask()'],
     [
       'a size that never changes',
@@ -110,7 +115,9 @@ describe('the rules of a feature', () => {
   });
 
   it('refuse everything that they forbid in a module when somebody takes all of it', () => {
-    expect(faultsOf('bag/BagScreen.tsx', `import * as Native from 'react-native';`)).toHaveLength(6);
+    expect(faultsOf('bag/BagScreen.tsx', `import * as Native from 'react-native';`)).toHaveLength(
+      Object.keys(INSTEAD['react-native']!).length,
+    );
   });
 
   it('let through what is meant to be used', () => {

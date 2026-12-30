@@ -34,7 +34,7 @@ export function Toggle({ value, onChange, label, disabled = false, testID }: Tog
       testID={testID}
       accessibilityRole="switch"
       accessibilityLabel={label}
-      accessibilityState={{ checked: value, disabled }}
+      aria-checked={value}
       disabled={disabled}
       onPress={() => {
         (value ? feel.off : feel.on)();

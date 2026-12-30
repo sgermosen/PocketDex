@@ -19,7 +19,7 @@ All commands run on the machine, in the folder of the project (`/srv/mirabrilla`
 | `stack.sh STAGE …`                                | Docker Compose with the right files                                                                    |
 | `deploy.sh [IMAGE]`                               | Another version in production, without a pause                                                         |
 | `check.sh [STAGE]`                                | Is everything well? For cron                                                                           |
-| `smoke.mjs ADDRESS`                               | Plays the first steps from outside, like a phone                                                       |
+| `smoke.mjs ADDRESS`                               | Plays the first steps from outside, like a phone. With `--packs KEY` it also wants all models          |
 | `backup/`                                         | Encrypted backups, restore, drill                                                                      |
 | `test.sh`                                         | The whole life of a server with invented data. Needs only Docker and Node                              |
 | `pages.mjs`, `store-products.ts`                  | Web pages for the stores, product table of DEPLOYMENT.md                                               |
@@ -47,8 +47,10 @@ All commands run on the machine, in the folder of the project (`/srv/mirabrilla`
    git fetch --tags && git checkout v1.2.0
    nano infra/staging.env                     # SERVER_IMAGE=ghcr.io/OWNER/REPO/server:1.2.0
    sh infra/stack.sh staging up -d --wait
-   node infra/smoke.mjs https://staging.example.com --register
+   node infra/smoke.mjs https://staging.example.com --register --packs KEY
    ```
+
+   `KEY` is the repository variable `ASSET_PUBLIC_KEY`. With it, the test also wants the models of all later globes and festivals: they are inside the image that GitHub has published.
 
 2. Production:
 
@@ -56,9 +58,16 @@ All commands run on the machine, in the folder of the project (`/srv/mirabrilla`
    git fetch --tags && git checkout v1.2.0
    sh infra/deploy.sh ghcr.io/OWNER/REPO/server:1.2.0
    sh infra/check.sh
+   node infra/smoke.mjs https://play.example.com --packs KEY
    ```
 
+   Both long lines, with the right names and the key, stand on the page of the run on GitHub.
+
 3. Way back: the same with the old number. `deploy.sh` prints the command.
+
+   **The models go back as well**, because they are inside the image. `smoke.mjs` shows the version of their list. Is it the same as before the way back? Then nobody notices. Is it another one? Then every phone that
+   has seen the newer list refuses the older one, on purpose: nobody shall bring old files back. It keeps the creatures that it has, but new globes and festivals wait as eggs. So publish the repaired version
+   **within days**: its list is the newest again, and phones look for it every six hours and whenever the app starts.
 
 `deploy.sh` makes a backup, brings the database up to date, then changes one server after the other. A wrong setting or a bad change of the database stops it before any server is touched.
 When a new server does not become healthy, it shows why and brings back the old version by itself.
@@ -152,6 +161,7 @@ One file per key in `infra/secrets/production/`. After every change: `sh infra/d
 | `db_admin_password`                                           | You and the restore open the database                  | Set a new one                                                            | `ALTER ROLE postgres …`, as below                                                                                                                       |
 | `smtp_url`, `apple_api_private_key`, `google_service_account` | The outside world                                      | Make a new one there                                                     | New one there, change the file, deploy, delete the old one there                                                                                        |
 | Upload key of Android (vault, GitHub)                         | Signs our uploads                                      | Google replaces it in about two days                                     | The same                                                                                                                                                |
+| `ASSET_SIGNING_KEY` (vault, GitHub)                           | Signs the list of models                               | New pair, then a new server and new apps. Old apps get no more globes    | The same, without hurry: phones load only from our server. How: [3.5](../docs/DEPLOYMENT.md#35-keys-that-you-make-yourself)                             |
 
 **A new key for the data**, in three steps, because two servers run at the same time. Families notice nothing.
 
@@ -201,6 +211,7 @@ the service behind that address writes to you. So you also hear about a machine 
 | `… does not answer`          | Nobody can reach us from outside                                                                   | Address at the domain seller, firewall, `logs caddy` |
 | `the certificate ends …`     | Caddy could not renew it for days                                                                  | `logs caddy`. Ports 80 and 443 must be open          |
 | `the disk is … % full`       | At 100 % the database stops                                                                        | `docker system df`, then `docker image prune -a`     |
+| `the server has no models …` | The image was built by hand, without them, or its list is damaged. Later globes stand full of eggs | `deploy.sh` with a version that GitHub has published |
 
 Look at these **once a week** in the console, page Overview:
 
@@ -224,7 +235,7 @@ Take the first line that helps. Look before and after: `docker stats`, and the s
 | 1. A bigger machine      | Processor above 60 % in the afternoon, or the database reads a lot from the disk | Rent it, [move](#moving-to-another-machine). `DB_MEMORY=4G`, `DB_SHARED_BUFFERS=1GB`                                                                                 |
 | 2. More server processes | One process is at 100 % of one processor                                         | In `compose.production.yml` copy `server-2` to `server-3` and add it to `SERVERS`. `up -d --wait`. Up to 8: each one opens 11 of the 100 connections of the database |
 | 3. A provider's database | Six lost hours are too many, or you want to sleep                                | Below                                                                                                                                                                |
-| 4. Models from elsewhere | The line is full on the day of an update                                         | Copy `build/assets` to a CDN in the EU and build the app with `EXPO_PUBLIC_ASSETS_URL`. The files are signed, so a stranger cannot change them                       |
+| 4. Models from elsewhere | The line is full on the day of an update                                         | Copy the files of `build/assets` to a CDN in the EU, each one **named like its SHA-256** (see `manifest.json`), and build the app with `EXPO_PUBLIC_ASSETS_URL`. They are signed, so a stranger cannot change them |
 
 Server processes keep nothing for themselves; they tell each other news through PostgreSQL. Only people who play together at this moment have to meet in the same process:
 Caddy sends all open lines to the first healthy one. When this one process is not enough for the open lines, a change in the server is needed.
@@ -261,6 +272,8 @@ Our own encrypted backups go on, as a copy that does not belong to the provider.
 | Everybody hears "the clock is wrong"      | The clock of the machine                          | `timedatectl`: is the time synchronised?                                                                       |
 | No mails                                  | The mail provider refuses                         | Console → Overview → job `mail`, then `logs server-1 \| grep mail`. Nothing is lost: it tries for almost a day |
 | No maps in a new town                     | The map service is off or still reading           | `sh infra/stack.sh production --profile maps up -d`, `logs maps`. Known towns go on                            |
+| Eggs instead of creatures, for everybody  | No models, or none that the apps take             | `node infra/smoke.mjs https://play.example.com --packs KEY` says which. "All well"? Then a [way back](#new-version-and-the-way-back), or an app that was built with another key |
+| Eggs instead of creatures, on one phone   | The phone is full, or was offline                 | It tries again every minute while the app is open. A globe needs 70 MB of free space                           |
 | Purchases hang                            | A store is down, or a key has expired             | Console → Orders. The server asks the stores again by itself                                                   |
 | Somebody attacks                          | -                                                 | [Emergency switches](../docs/DEPLOYMENT.md#8-emergency-switches), first `CLOSED_PATHS`                         |
 | Everything is broken                      | -                                                 | `sh infra/deploy.sh` with the last good version. Then the restore above                                        |

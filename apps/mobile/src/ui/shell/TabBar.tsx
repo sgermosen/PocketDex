@@ -141,7 +141,7 @@ function TabToy({
       testID={`tab-${tab}`}
       accessibilityRole="tab"
       accessibilityLabel={label}
-      accessibilityState={{ selected: current }}
+      aria-selected={current}
       onPressIn={() => {
         down.value = glide(1, calm, 'press');
       }}

@@ -115,3 +115,6 @@ colours and one clear shape.
 - **Echo Attic: 7 of 7 finished** (`feather-duster-tree`, `dust-sheet-chair`, `hatbox-tower`, `birdcage-lamp`, `photo-lily-pad`, `tv-aerial`, `suitcase-cliff`), all without a warning, seen from all sides, small and on their ground.
   Decided: the lamp in the birdcage is a glowing egg in a nest, because a ball in a cage could be anything. The bird on the television aerial has the blue of the lost feather below the birdcage: it moved there. The bird has no
   eyes (no faces). The photo shows a big and a small round shape with a balloon. Not perfect: the fallen feather of the duster looks a little like a banana from the front.
+- **Snowdrift Lane: 8 of 8 finished** (`mitten-tree`, `too-big-snowball`, `snow-fort`, `scarf-bollard`, `gold-lantern-post`, `puzzled-ice-duck`, `hat-chimney`, `gold-window-house`), all without a warning, one sheet with all
+  eight looked at. Decided: no string between the two mittens on the snowball, because with it they made a smiling face. The scarf of the bollard ends wide and with six tassels, because a narrow end with four looked like
+  an arm with a hand. The duck has one icicle on its beak: two were fangs. Arches of the house have their own corners, because the outline `arch` loses its corners at few segments. Weakest: the steam of the chimney is a little solid.

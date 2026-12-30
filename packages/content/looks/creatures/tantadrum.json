@@ -127,12 +127,12 @@
       ]
     },
     {
-      "id": "spoonR", "at": [0.68, 1.11, 0.09], "rot": [-4, 0, -43], "move": ["wag", 4, 1.6, 0, 2],
-      "parts": [{ "use": "tool", "kind": "spoon", "size": 0.72, "c": "w" }]
+      "id": "spoonR", "at": [0.68, 1.11, 0.09], "rot": [-4, 0, -38], "move": ["wag", 4, 1.6, 0, 2],
+      "parts": [{ "use": "tool", "kind": "spoon", "size": 0.68, "c": "w" }]
     },
     {
-      "id": "spoonL", "at": [-0.68, 1.11, 0.09], "rot": [-4, 0, 43], "move": ["wag", 4, 1.6, 0.5, 2],
-      "parts": [{ "use": "tool", "kind": "spoon", "size": 0.72, "c": "w" }]
+      "id": "spoonL", "at": [-0.68, 1.11, 0.09], "rot": [-4, 0, 38], "move": ["wag", 4, 1.6, 0.5, 2],
+      "parts": [{ "use": "tool", "kind": "spoon", "size": 0.68, "c": "w" }]
     },
     {
       "use": "leg", "r": 0.085, "x": 0.24, "z": 0.04, "yaw": 14, "c": "c-8", "footC": "b", "mat": "vinyl",
@@ -145,5 +145,6 @@
     "blushX": 0.4, "blushY": -0.15
   },
   "pose": { "head": [-5, 0, -4] },
-  "life": { "speed": 1.2 }
+  "life": { "speed": 1.2 },
+  "portrait": { "clip": "idle", "at": 0.3 }
 }

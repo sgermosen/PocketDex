@@ -94,3 +94,6 @@ and path in four real documents made it red with file and line. Another Markdown
 - *Paths count anywhere in backticks*, also behind a command (`node infra/pages.mjs --draft`), because a wrong file there costs the same hour. A line number or a heading behind a path is taken off.
 - *New documents that are not in git yet are looked at too*, so that their writer hears about a mistake first.
 - *`[text][name]` without an address below is not reported*: the pages in `docs/research` write their sources as `[42][43]`.
+- *What is there says git, not the disk.* Everything is built on a machine where somebody works. A link to a built thing would be green there and red on GitHub.
+- *`tasks/unfinished` always counts as there.* `AGENTS.md` names it, but it is empty while nobody is in the middle of something, `save` empties it at the start of every run, and git has no empty folders. Without this
+  the test was red for some minutes out of every five.
