@@ -86,6 +86,7 @@ function Post({ me, to }: { me: string; to: string | undefined }) {
     <Page title={t('gifts.title')} icon="gift" onBack={nav.back} backSign="close">
       {state === 'problem' ? (
         <EmptyState
+          large
           icon="postman"
           title={problemText(t, error)}
           action={{ label: t('common.button.tryAgain'), icon: 'sign-again', onPress: again }}

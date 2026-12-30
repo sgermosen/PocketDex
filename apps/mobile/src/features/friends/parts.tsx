@@ -25,6 +25,7 @@ export function GuestLetter() {
   const t = useText();
   return (
     <EmptyState
+      large
       icon="envelope"
       title={t('home.side.letter')}
       text={t('friends.guest')}

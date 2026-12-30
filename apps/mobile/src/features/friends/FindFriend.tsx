@@ -197,6 +197,7 @@ function Unconfirmed() {
   return (
     <Page title={t('friends.find.title')} icon="friends" onBack={nav.back} backSign="close" testID="unconfirmed">
       <EmptyState
+        large
         icon="envelope"
         title={t('problems.emailUnverified')}
         action={{

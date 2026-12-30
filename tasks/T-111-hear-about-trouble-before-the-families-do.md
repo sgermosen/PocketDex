@@ -57,3 +57,6 @@ The machine has to tell them by itself, once, in a sentence that says what to do
 - [ ] `sh infra/check.sh staging` names each trouble on a machine where you caused it on purpose; the lines stand in your page of the journal
 - [ ] Every sentence of `check.sh` and of `game health` has a row in "Alarms"
 - [ ] `npm run check` is green
+
+**Seen from outside** (2026-12-29-a, T-167): `repair()` takes every order for itself now and ends with `Paid but not delivered: 1, the log names them. …` when a delivery broke in the middle, `findRefunds()` with `Refunds not looked through: apple, the log says why. …` when a store was silent. Both sentences have a row under "When something is wrong" in `infra/README.md`.
+An order that the rules refuse still leaves the job green ("0 of 1 delivered later"), and so does a delivery that Google does not hear about. That is step 3.
