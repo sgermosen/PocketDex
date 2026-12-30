@@ -309,11 +309,12 @@ describe('one player', () => {
   });
 
   it('is not the only thing that is written down: leafing through the lists is, too, and has an end', async () => {
-    const eva = await colleague(world, 'support');
+    const strict = await startWorld({ env: { RATE_LIMIT_SCALE: '1' } });
+    const [eva, owner] = [await colleague(strict, 'support'), await colleague(strict, 'owner')];
     const { phone } = eva;
-    const parent = await world.parent();
+    const parent = await strict.parent();
     const lines = async () =>
-      (await log(world, boss))
+      (await log(strict, owner))
         .filter((l) => l.actor === eva.email && l.action.startsWith('list.'))
         .map((l) => [l.action, l.target, l.detail]);
     // our own pages ask for one player or one family, once for every line that they show
@@ -334,7 +335,7 @@ describe('one player', () => {
 
     // both lists share 150 pages an hour, however slowly somebody turns them
     for (let i = 3; i < 150; i++) {
-      if (i % 50 === 0) world.clock.advance(60_000);
+      if (i % 50 === 0) strict.clock.advance(60_000);
       await phone.ok(i % 2 ? 'GET /admin/api/players' : 'GET /admin/api/orders');
     }
     for (const route of ['GET /admin/api/players', 'GET /admin/api/orders'] as const)
@@ -342,9 +343,10 @@ describe('one player', () => {
     // whoever is helping somebody goes on
     expect((await phone.ok('GET /admin/api/players', { query: { query: parent.id } })).rows).toHaveLength(1);
     expect((await phone.call('GET /admin/api/risk')).status).toBe(200);
-    world.clock.advance(HOUR);
+    strict.clock.advance(HOUR);
     expect((await phone.call('GET /admin/api/players')).status).toBe(200);
     expect(await lines()).toHaveLength(4);
+    await strict.close();
   });
 
   it('is in the log once, also when the second look comes before the first one is written down', async () => {

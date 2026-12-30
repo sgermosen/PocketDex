@@ -122,6 +122,8 @@ describe('what a child may walk on', () => {
       [{ leisure: 'pitch' }, false, undefined],
       [{ leisure: 'pitch' }, true, 'sport'],
       [{ leisure: 'pitch', access: 'yes' }, false, 'sport'],
+      // everybody would stand in the middle of it
+      [{ leisure: 'pitch', sport: 'skateboard;bmx' }, true, undefined],
       [{ amenity: 'library' }, false, 'library'],
       [{ tourism: 'museum', fee: 'yes' }, false, 'museum'],
       [{ place: 'square' }, false, 'plaza'],
@@ -146,12 +148,21 @@ describe('what a child may walk on', () => {
       { attraction: 'animal' },
       { military: 'range' },
       { aeroway: 'helipad' },
+      { leisure: 'pitch', sport: 'soccer;archery' },
+      { leisure: 'disc_golf_course' },
+      { 'piste:type': 'sled', area: 'yes' },
+      { natural: 'scree' },
+      { hazard: 'minefield' },
+      { landuse: 'animal_keeping' },
     ];
     for (const tags of closed) expect(isClosedGround(tags), JSON.stringify(tags)).toBe(true);
     const open: Tags[] = [
       { leisure: 'park' },
       { amenity: 'library' },
       { landuse: 'residential' },
+      { leisure: 'pitch', sport: 'soccer' },
+      { sport: 'miniature_golf' },
+      { 'piste:type': 'nordic' },
       // a park may lie on top of it
       { amenity: 'parking', parking: 'underground' },
       { tourism: 'museum' },

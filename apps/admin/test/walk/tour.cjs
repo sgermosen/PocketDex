@@ -14,6 +14,17 @@ const STOPS = [
   { name: 'player-orders', first: tab('Orders') },
   { name: 'player-devices', first: tab('Devices') },
   { name: 'player-signals', first: tab('Signals') },
+  // whoever is paused with the whole family stands last in the table below the queue
+  { name: 'player-paused', hash: 'risk', first: async (page) => page.locator('tbody .row-link').last().click() },
+  {
+    name: 'player-pause',
+    hash: 'players',
+    first: async (page) => {
+      await page.locator('tbody tr').filter({ hasNotText: 'Paused' }).first().locator('.row-link').click();
+      await page.getByRole('button', { name: 'Pause this whole family' }).click();
+      await page.getByLabel('What do we write to the family?').selectOption('takenOver');
+    },
+  },
   { name: 'grants', hash: 'grants' },
   { name: 'risk', hash: 'risk', full: true },
   { name: 'orders', hash: 'orders' },

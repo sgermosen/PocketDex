@@ -106,8 +106,8 @@ Leave out while friends, gifts and trades are switched off.
 
 ## 9. Outside
 
-- [ ] **9.1 One kilometre in a real town.** Write down every place where something waits: not on a road, not within 5 m of water, not behind a fence, not at a
-      school.
+- [ ] **9.1 One kilometre in a real town.** Write down every place where something waits: not on a road, not within 5 m of water, also of a fountain, a pool and a pond that is dry today;
+      not beside a drop, not on a bridge or on steps, not behind a fence, not at a school.
 - [ ] **9.2 Stand still to play.** Tap "Say hello" while walking: the game asks to stand still. Walk on in the middle of an encounter: it waits
       with the same words, and goes on where it was.
 - [ ] **9.3 As a passenger in a car:** the live map sleeps within half a minute, and does not wake up at a red light.

@@ -40,3 +40,5 @@ Done. `stage-my9n3hbn` (30 December, 04:39 UTC) was looked at beside the picture
 - The pale squares around every light at night came from something else: an added picture also adds its alpha, which the engine then shows as a pale sheet. `colorWriteMask` in `spriteMaterial` and `THROUGH` (`stage/look/materials.ts`) keeps the alpha at 1.
 - **Not looked at with `low`:** the garden. It uses the same three materials as the campfire.
 - What the same light looks like in the real Android and iPhone app belongs to T-176.
+- **Particles, 12:41 UTC:** they had a dark ring with `low` after all, seen as soon as `g.weather('snow')` worked over a walk (before, no test could switch the weather on). Repaired for all of them at once by `stage/look/Seal.tsx`, held by `apps/mobile/test/stage/seal.test.ts`. `globe-snow` and `globe-petals` show it in the real apps
+  (`npm run look -- phone -g "globe-snow|globe-petals"`).

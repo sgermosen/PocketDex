@@ -45,6 +45,7 @@ class Tablet {
   /** What becomes of the next question: it never arrives, or its answer gets lost. */
   line: () => 'good' | 'deaf' | 'dumb' = () => 'good';
   clock!: GameClock;
+  trace: string[] = [];
   private local = new MemoryLocal();
   private game!: Game;
   private ids = 0;
@@ -106,11 +107,11 @@ class Tablet {
       ...(init.body ? { payload: init.body as string } : {}),
     });
     const date = new Date(this.time.now).toUTCString();
-    if (process.env.ONE && path.endsWith('sync')) {
+    if (path.endsWith('sync')) {
       const sent = JSON.parse(init.body as string).commands as QueuedCommand[];
       const h = (t?: number) => (t === undefined ? '' : ((t - SATURDAY) / HOUR).toFixed(3));
       const r = JSON.parse(reply.body).results ?? [];
-      writeFileSync('/tmp/claude-0/s/876553793617/scratchpad/one.txt', `--- true ${h(this.time.now)} says ${h(this.time.now + this.ahead)} game ${h(this.clock.clock.now())} ${line} ${reply.statusCode} ahead ${JSON.stringify(this.clock.aheadBy())}\n` + sent.map((c, i) => `${h(c.at)} ${h(c.shownAt)} ${c.cmd.type} ${JSON.stringify((c.cmd as any).from ?? (c.cmd as any).ms ?? '')} ${r[i]?.error ?? ''}\n`).join(''), { flag: 'a' });
+      this.trace.push(`--- true ${h(this.time.now)} says ${h(this.time.now + this.ahead)} game ${h(this.clock.clock.now())} ${line} ${reply.statusCode} ahead ${JSON.stringify(this.clock.aheadBy())}\n` + sent.map((c, i) => `${h(c.at)} ${h(c.shownAt)} ${c.cmd.type} ${JSON.stringify((c.cmd as any).from ?? (c.cmd as any).ms ?? '')} ${r[i]?.error ?? ''}\n`).join(''));
     }
     this.time.now += this.sleeps;
     this.sleeps = 0;
@@ -656,6 +657,7 @@ describe('a rainy Sunday with a tablet', () => {
     const result = await home(tablet);
     const gone = [...seen].filter((one) => !friendsOf(tablet.store.player).includes(one)).length;
     const after = tablet.store.player.wallet;
+    if (gone) writeFileSync(`/tmp/claude-0/s/876553793617/scratchpad/trace-${n}.txt`, tablet.trace.join(''));
     if (gone) writeFileSync('/tmp/claude-0/s/876553793617/scratchpad/gone.txt', [n, result, 'gone', gone, 'of', seen.size, log.join(' '), wallet, after].map((x) => JSON.stringify(x)).join(' ') + '\n', { flag: 'a' });
     expect(friendsOf(tablet.store.player).filter((one) => !seen.has(one))).toEqual([]);
     void before;

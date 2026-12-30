@@ -70,7 +70,8 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 | Language, how much help | `profile.locale`, `helper` | Texts, difficulty | C / P | Profile | Support |
 | Friend code | `players.friend_code` | A child holds it in front of the camera of a friend, a grown-up can type it. Whoever has it sees the invented name and the figure, nothing else | C / P | Profile | Own family |
 | First and last day in the game | `created_at`, `last_day` | Delete unused accounts, "last seen" for the family | C / P | Profile | Family, support |
-| Paused | `suspended` | Fair play | I | Profile | Own, the grown-ups of the family, support |
+| Paused | `suspended` | Fair play, protection of others | I | Profile | Own, the grown-ups of the family, support |
+| Since when, why (one of six words of ours) and whether with the whole family | `paused_at`, `paused_why`, `paused_with_family` | The letter to the family, a second look within 14 days | I | Until the pause ends | Support. Own export: since when and why, but not that somebody could be in danger |
 
 ### C. The saved game (`players.state`)
 
@@ -99,7 +100,7 @@ Read from the code on 24 December 2026: [`state.ts`](../../packages/core/src/sta
 | Time zone, time of the last move, when the present talk with the phone began | `players.guard` | When a new day and the quiet hours start, which day a letter to a grown-up names, and that an old move which arrives twice counts once | I | Overwritten all the time | Own export |
 | Received moves: random number, time, worked or not | `command_ids` | A lost answer does no harm | I | 8 days | Nobody |
 | **List of what came in and went out**, with the exact time | `ledger` | Fair trades, refunds, help after a mistake | C / P, I | Profile. Times too exact: G18 | Own export, support |
-| Signs of automatic play | `signals`: rule, points, short note in our own words | Fair trades. **Decides nothing alone** | I | 180 days | Support, own export |
+| Signs of automatic play, also a day with 20 hours of play and a phone with the grown-ups of four families | `signals`: rule, points, short note in our own words | Fair trades. **Decides nothing alone** | I | 180 days | Support, own export |
 | When a person has last called these signs harmless | `players.risk_cleared_at` | Older signs do not count any more | I | Profile | Nobody. The export has the decision itself: when, and why |
 | Random number of the day for the family | `family_seeds` | Who waits where. The place is unknown to us | C / P | 30 days | Nobody |
 
@@ -110,6 +111,7 @@ Friends, questions, gifts and trades are built, playing on several phones not ye
 | Data | Why | Basis | Kept | Sees |
 |---|---|---|---|---|
 | Friends: which two players, who wants it, which grown-up said yes, when (`friendships`) | Only known families meet | C / P | Until somebody ends it. A yes that waits for the others: 90 days, on each side for itself | Both families that they are friends. Who said yes and when: only the own family, in the export. A request to which the grown-ups of whoever asks have not agreed yet: nobody else, also not in the export of the other family. Support: with whom, since when and which grown-ups have said yes, because we promise to end a contact that bothers a child |
+| Friendships that have ended (`ended_friendships`): which two players, from when until when, who has ended it. No words | A parent writes to us when the contact is gone already, and we promise to find out who it was | I | 90 days after the end, at most as long as both profiles | Support. Own export: only from when until when. With whom and who has ended it would tell one family about the other (Art. 15(4) GDPR, L25), and of a family with a pause for danger the line stays out completely |
 | Questions to parents and their answer (`approvals`), day of the last mail about one (`accounts.asked_on`) | Consent for each friend and trade, at most one mail a day | C / P | 90 days after the answer. An open one goes with the request. The day: with the account | Parents. Of a question about a trade they see the day, never the time: the last nod to it may be the one of the other child |
 | Trades (`trades`): which two players, a picture of both creatures without their names, the kinds that the second one has shown before, the kind that somebody wishes for, both nods, the state, the day on which they moved | Trade safely, a few a day | C / P | 90 days after the end. What nobody finishes ends by itself after a week, and once more a week when grown-ups are asked | Both sides, parents: in the question and in the export. The other side sees the day, never the time, and nothing of what was shown before. Only the moment in which both move is in both games, because a creature knows since when it lives there |
 | Gifts: one of twelve fixed pictures, perhaps a treat, the day (`gifts`) | Joy | C / P | 90 days after it was opened. What nobody has opened waits, at most until the friendship ends | Both sides. Never at what time the other one plays |
@@ -148,7 +150,7 @@ Friends, questions, gifts and trades are built, playing on several phones not ye
 |---|---|---|---|---|
 | Staff account (`staff`): email (encrypted, and as a keyed hash to find it), role, hash of the password, secret of the authenticator app (encrypted), hashes of the recovery codes | Safe console | C, I | While somebody works with us. Whoever is switched off goes with the last line about them in the next row, so after 24 months | Owner: the email, the role and whether an app is linked |
 | Login of a colleague (`staff_sessions`) | Stay logged in for a working day | C, I | Until the logout, 8 hours at most | Nobody |
-| Who did what in the console, and why (`audit`). With the id of the colleague, never with the address. A reason with an email address in it is refused | Proof, abuse | I, L | 24 months (proposal) | Owner. Own export: what was done for or with this player, when and why, and on which days somebody of the team has opened the page of this player and what for, but never by whom ([C-579/21](https://curia.europa.eu/jcms/upload/docs/application/pdf/2023-06/cp230107en.pdf)). The console says so beside the field for the reason, and on the page of the player |
+| Who did what in the console, and why (`audit`). With the id of the colleague, never with the address. A reason with an email address in it is refused | Proof, abuse | I, L | 24 months (proposal) | Owner. Own export: what was done for or with this player, when and why, and on which days somebody of the team has opened the page of this player and what for, but never by whom, and neither the words of a pause for danger nor, for such a player, the days on which we have looked: they could tell a violent partner that somebody has asked us for help (Art. 15(4) GDPR, L25) ([C-579/21](https://curia.europa.eu/jcms/upload/docs/application/pdf/2023-06/cp230107en.pdf)). The console says so beside the field for the reason, and on the page of the player |
 | A large gift that waits for a second colleague (`pending_grants`): for which player, what, why, who has asked | Nobody gives away something large alone | C, I | Until somebody has decided, at most 90 days. Goes with the player | Support, owner. Own export, without who has asked |
 | Letters to `{{SUPPORT_EMAIL}}`, `{{PRIVACY_EMAIL}}`, `{{SAFETY_EMAIL}}` | Answer | C, I, L | 12 months after the last letter. Safety incidents: 3 years (proposal, L17) | Support, owner |
 
@@ -175,7 +177,7 @@ above the 3 km² which [Google calls "approximate"](https://developer.android.co
 | Invented name, figure, level | Own family, friends | Yes | Friends | Yes | No | Stores it |
 | Metres and minutes | Own, and how much all the others together did for the running family quest | **All children** | No | Totals and today | Only sums of everybody | Stores it |
 | Pet names | Own | Export | **No** (G23) | No, only that there is one | No | Stores it |
-| Friends in other families | Own | Yes | Only of themselves | Yes, and which grown-ups have said yes | No | Stores it |
+| Friends in other families | Own | Yes | Only of themselves | Yes, and which grown-ups have said yes. For 90 days also who is no friend any more | No | Stores it |
 | Family name | Yes | Yes | No | No | No | Encrypted |
 | Email | No | Own | No | No | No | Mail company |
 | Purchases | No | Yes | No | Yes | Sum of money | Stores it |
@@ -195,7 +197,7 @@ above the 3 km² which [Google calls "approximate"](https://developer.android.co
 | Moves: 8 days, seeds: 30 days, codes: 10 minutes, links in letters: 60 minutes to 30 days, counters: up to 7 days | `removeExpired`, `removeOld` | Yes |
 | Orders: 10 years | `settlement.forgetOld` | Yes, if the tax adviser agrees |
 | Logins of colleagues: 8 hours. What they did: 24 months, and then who has left | `removeExpired`, `AUDIT_DAYS` in `jobs/cleaning.ts` | Yes |
-| Opened gifts, trades that are over, answered questions, requests that nobody has finished: 90 days | `CONTACT_DAYS` | Yes |
+| Opened gifts, trades that are over, friendships that have ended, answered questions, requests that nobody has finished: 90 days | `CONTACT_DAYS` | Yes |
 | Large gifts about which no second colleague has decided: 90 days | `WAITING_GRANT_DAYS` in `jobs/cleaning.ts` | Yes |
 | Logs: 7 days | The weekly line in the `crontab`, [DEPLOYMENT 6.3](../DEPLOYMENT.md#63-the-first-start): fresh containers, so the old lines are gone | Only if somebody has added this line. The checklist asks for it |
 
@@ -212,7 +214,7 @@ COPPA wants a written rule like this one [inside the notice for parents](https:/
 What colleagues have done for somebody (`audit`) stays for its 24 months, with a random number that leads to nobody any more.
 
 The export (`GET /v1/account/export`) shows the same data to the grown-up, without passwords, keys and the receipts of the stores. New areas must register their data in
-`services.exporter`, or the export is not complete.
+`services.exporter`, or the export is not complete. A grown-up who is paused gets only the own part while another grown-up of the family is not. Every export says that something may be left out for the sake of others, so the sentence tells nobody that it is the case for them.
 
 ## 8. Decisions that a reviewer will ask about
 
