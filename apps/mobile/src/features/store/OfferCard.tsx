@@ -17,6 +17,8 @@ import {
 import { kindOf } from './store.ts';
 
 const PLATE = 92;
+/** Narrower than this, or with large letters: the description takes the whole card instead of a thin column beside the picture. */
+const ROOM = 360;
 
 /** The very things that somebody gets, or the sign of the offer. Nothing shines and nothing moves: this is a list, no window of a shop. */
 export function OfferPicture({ offer, size = PLATE }: { offer: OfferDef; size?: number }) {
@@ -57,19 +59,26 @@ export interface OfferCardProps {
 /** One quiet thing: what it is, what it is not, and what it costs. All cards look the same, none of them is recommended. */
 export function OfferCard({ offer, price, instead, more, busy, resting, onBuy, children }: OfferCardProps) {
   const t = useText();
-  const { fontScale } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
+  const narrow = width / fontScale < ROOM;
   // what it is not stands beside the price as long as there is room for it, and above it with large letters
   const beside = { flexBasis: Math.round(130 * Math.min(fontScale, 1.7)) };
+  const about = (
+    <>
+      <Words>{offer.description}</Words>
+      {more ? <Words kind="strong">{more}</Words> : null}
+    </>
+  );
   return (
     <Card style={styles.card} testID={`offer-${offer.id}`}>
-      <View style={styles.top}>
-        <OfferPicture offer={offer} />
+      <View style={[styles.top, narrow && styles.level]}>
+        <OfferPicture offer={offer} size={narrow ? 76 : PLATE} />
         <View style={styles.words}>
           <Words kind="heading">{offer.name}</Words>
-          <Words>{offer.description}</Words>
-          {more ? <Words kind="strong">{more}</Words> : null}
+          {narrow ? null : about}
         </View>
       </View>
+      {narrow ? <View style={styles.about}>{about}</View> : null}
       <View style={styles.bottom}>
         <Words kind="label" color="soft" style={[styles.not, beside]}>
           {t(`familyStore.not.${kindOf(offer)}`)}
@@ -112,6 +121,8 @@ const styles = StyleSheet.create({
     // the same warm felt under everything: no colour says that one of them is better
     backgroundColor: mix(colours.honey, colours.paperLight, 0.74),
   },
+  level: { alignItems: 'center' },
+  about: { gap: SPACE.tiny },
   words: { flex: 1, minWidth: 0, gap: SPACE.tiny },
   bottom: {
     flexDirection: 'row',

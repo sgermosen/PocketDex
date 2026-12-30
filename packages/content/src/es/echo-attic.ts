@@ -356,7 +356,7 @@ export const globe: GlobeText = {
       // te lo dije + enchufe. The longest name we have, 14 letters: too good to shorten
       name: 'Telodijenchufe',
       moment: 'Nació el día en que llegó "algún día". Era miércoles, y hacía falta justo ese cable.',
-      mischief: 'No dice nada. Solo te mira. Un rato muy, muy largo.',
+      mischief: 'Tiene todos sus enchufes bien tapados y no dice nada. Solo te mira. Un rato muy, muy largo.',
       gift: 'Tiene la pieza que falta y te la da sin un solo "te lo dije".',
       askTogether: '¿Cuándo tuviste razón y nadie te creyó?',
       trick: 'Encaja, por supuesto',

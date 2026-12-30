@@ -33,7 +33,7 @@
         },
         {
           "id": "flap", "at": [0.2, -0.02, 0.53], "rot": [4, 20, -14], "shape": "slab",
-          "out": [[-0.5, 0.5, 0.08], [0.5, 0.5, 0.08], [0.16, -0.5, 0.16]], "size": [0.46, 0.32], "depth": 0.06,
+          "out": [[-0.16, 0.24, 0.06], [0.5, 0.5, 0.08], [0.16, -0.5, 0.16]], "size": [0.46, 0.32], "depth": 0.06,
           "bevel": 0.026, "c": "b+14", "mat": "cloth", "deform": [["wrap", 0.55]], "nu": 30
         }
       ]
@@ -107,7 +107,7 @@
     "x": 0, "y": 0.94, "gap": 0.42, "wink": 1,
     "eye": { "kind": "round", "size": 0.18, "ink": "#3a2018", "glow": "#ffb03c" }, "mouth": "smirk", "happy": "laugh",
     "sad": "pout", "mouthX": 0.02, "mouthY": -0.15, "mouthSize": 0.1, "blush": "#f0805a", "blushX": 0.33,
-    "blushY": -0.13, "blushSize": 0.085
+    "blushY": -0.13, "blushSize": 0.085, "skin": "#f2d8aa"
   },
   "pose": { "head": [2, 0, -6] },
   "life": { "speed": 0.85, "hop": 0.26 }

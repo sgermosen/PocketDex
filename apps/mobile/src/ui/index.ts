@@ -48,7 +48,7 @@ export { Icon } from './icons/Icon.tsx';
 export { keeperDrawing } from './icons/keeper.ts';
 export type { IconName } from './icons/names.ts';
 export { iconOr } from './icons/names.ts';
-export { useKeyboard } from './keyboard.ts';
+export { useIntoView, useKeyboard } from './keyboard.ts';
 export type { FlightTarget, Reward, Spot } from './shell/flights.ts';
 export { flyRewards } from './shell/flights.ts';
 export type { Toast } from './shell/toasts.ts';

@@ -111,7 +111,7 @@ test('the first visit: one friend, one empty pot, and one kind thing to do', asy
   // a second touch on the same friend opens its page
   await id(game, `painted-${first}`).click();
   await id(game, `painted-${first}`).click();
-  await expect.poll(async () => (await game.state()).screen).not.toBe('garden');
+  await game.at('creature');
 });
 
 test('a child plants, walks, opens and visits: every step is the big button', async ({ game }) => {
@@ -188,7 +188,7 @@ test('a ready pot waits, and whoever was inside says hello', async ({ game }) =>
   await expect(id(game, 'hello')).toBeVisible();
   await expect(id(game, 'newcomer')).not.toContainText('A new page');
   await id(game, 'hello').click();
-  await expect.poll(async () => (await game.state()).screen).not.toBe('garden');
+  await game.at('creature');
   await garden(game);
   await expect(id(game, 'newcomer')).toHaveCount(0);
 });
@@ -302,6 +302,11 @@ test('forty friends: sorted three ways, and two of them go home', async ({ game 
   await expect(game.text('Say goodbye to 2 friends?')).toBeVisible();
   await game.picture('goodbye', ALL);
   await game.tap('Not now');
+  await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
+  await id(game, 'send').click();
+  await game.picture('goodbye-spanish', { ...ALL, languages: ['es'] });
+  await game.tap('Ahora no');
+  await game.do((g) => g.stores.device.getState().change({ locale: 'en' }));
   expect(Object.keys((await game.state()).player.creatures)).toHaveLength(uids.length);
   await id(game, 'send').click();
   await game.page.getByRole('button', { name: 'Send 2 home' }).last().click();
@@ -312,7 +317,7 @@ test('forty friends: sorted three ways, and two of them go home', async ({ game 
   expect(after.album).toEqual(before.album);
 
   await id(game, `friend-${pal}`).click();
-  await expect.poll(async () => (await game.state()).screen).not.toBe('garden');
+  await game.at('creature');
 });
 
 test('somebody always stays', async ({ game }) => {
