@@ -81,7 +81,8 @@ export function ReadCode({ again = false, back, byHand, onByHand, onCode, childr
     >
       {only === 'hand' ? null : <ScanWindow hint={hint} onCode={scanned} />}
       {only === 'camera' ? null : (
-        <View style={styles.type}>
+        // in a browser the keyboard makes the window itself smaller, and nobody takes away a field in which somebody types
+        <View style={styles.type} onFocus={() => onByHand(true)}>
           <TextField
             label={t(only === 'hand' ? 'pairing.join.letters' : 'pairing.join.type')}
             icon="sign-code"

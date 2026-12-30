@@ -6,7 +6,7 @@ export const friends = {
   title: 'Friends',
   /** The own code, as a picture and as eight signs. It is held out to somebody who stands beside you. */
   card: {
-    show: 'Show this to somebody you know.',
+    show: 'Show this to somebody you\u00a0know.',
     picture: 'Your picture. Its signs are {code}.',
   },
   /** While nobody is there yet. */
@@ -22,7 +22,7 @@ export const friends = {
   },
   /** The yes of a child is one half. The other half is said by its grown-up. */
   waiting: 'Your grown-up still says yes\u00a0or\u00a0no.',
-  asked: 'Your letter is on its way.',
+  asked: 'Your letter is on its\u00a0way.',
   takeBack: 'Take it back',
 
   find: {

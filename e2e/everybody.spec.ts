@@ -52,7 +52,6 @@ const beyond = async (game: Game): Promise<string[]> =>
 const WAITS: ReadonlyArray<readonly [task: string, screen: ScreenId, what: RegExp]> = [
   ['T-033', 'encounter', /there is no heading/],
   ['T-045', 'wardrobe', /is only (4\d|5[0-5]) x (4\d|5\d) points/],
-  ['T-063', 'approvals', /a picture without a name/],
 ];
 const waits = (screen: ScreenId, what: string): boolean =>
   WAITS.some(([, where, words]) => where === screen && words.test(what));

@@ -33,7 +33,8 @@ import { Talk } from './Talk.tsx';
 const MOST = 460;
 /** A smaller one says less than the row of choices below it. */
 const LEAST = 72;
-const NARROW = 340;
+/** From this width on six tabs fit into the usual column, each as wide as a thumb. */
+const WIDE = 430;
 /** The drawing ends at the shoulders, so all of it is smaller for somebody small. */
 const TALL: Record<BodySize, number> = { small: 0.74, medium: 0.87, tall: 1 };
 
@@ -84,7 +85,7 @@ export function TheKeeper({ draft, onChange, onDone, onFoot }: TheKeeperProps) {
     onDone();
   };
 
-  const narrow = width < NARROW;
+  const narrow = width < WIDE;
   const size = Math.min(MOST, room * 0.94, width * 0.76);
   const surprise = (
     <IconButton
@@ -122,7 +123,6 @@ export function TheKeeper({ draft, onChange, onDone, onFoot }: TheKeeperProps) {
               testID="keeper-rename"
             />
           </View>
-          {/* six tabs need a little more than the usual column of the smallest phones */}
           <Card stitched={false} style={[styles.card, narrow && styles.wider]}>
             <LookPicker look={look} onChange={change} />
           </Card>

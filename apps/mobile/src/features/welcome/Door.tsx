@@ -1,47 +1,36 @@
 import { daypart } from '@game/core';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { nav, useInFront } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { OnStage, useStageMissing } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
-import type { IconName } from '../../ui/index.ts';
 import {
   Button,
-  Card,
-  colours,
   GrownUpLine,
-  Icon,
   Portrait,
   SPACE,
   Speaker,
   say,
+  TOUCH,
+  useCrowded,
   useText,
   useTheme,
-  Words,
 } from '../../ui/index.ts';
 import { Meadow } from './Meadow.tsx';
 import { PictureButton } from './PictureButton.tsx';
 import type { Question } from './question.ts';
 import { questionAt } from './question.ts';
+import { comesAfter, RULES, Rules } from './Rules.tsx';
 import { Wings } from './Wings.tsx';
 
-/** Sentence 1 of the safety concept, one picture for each part. The pictures are for whoever cannot read it. */
-const RULES = [
-  { icon: 'look-up', text: 'onboarding.door.eyes' },
-  { icon: 'hand-in-hand', text: 'onboarding.door.hands' },
-  { icon: 'stand-still', text: 'onboarding.door.still' },
-] as const satisfies ReadonlyArray<{ icon: IconName; text: string }>;
-
-/** The three pictures come one after the other, then the question. */
-const FIRST_MS = 900;
-const EACH_MS = 650;
-const ASK_MS = FIRST_MS + EACH_MS * RULES.length;
 /** A phone without a voice for this language never says that it has finished. */
 const VOICE_MOST_MS = 9_000;
 /** Points that the question and its buttons will need, so that nothing jumps when they come. */
 const ANSWER = { walk: 188, late: 152, early: 152 } as const;
+/** Wick, when the line for the grown-up stands beside it. */
+const BESIDE = 56;
 /** How often the door looks whether it has become late, or morning. */
 const LOOK_MS = 30_000;
 
@@ -63,6 +52,7 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
   const inFront = useInFront();
   const [question, setQuestion] = useState(questionNow);
   const [asks, setAsks] = useState(false);
+  const crowded = useCrowded();
 
   // whoever has read the text for grown-ups comes back later than they went
   useEffect(() => {
@@ -78,13 +68,11 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
     const ask = (): void => setAsks(true);
     let seen = false;
     let heard = !readAloud;
-    const pictures = RULES.map((_, i) =>
-      setTimeout(() => services.audio.play('sticker-press'), FIRST_MS + i * EACH_MS),
-    );
+    const pictures = RULES.map((_, i) => setTimeout(() => services.audio.play('sticker-press'), comesAfter(i)));
     const all = setTimeout(() => {
       seen = true;
       if (heard) ask();
-    }, ASK_MS);
+    }, comesAfter(RULES.length));
     const late = setTimeout(ask, VOICE_MOST_MS);
     const quiet = readAloud
       ? say({
@@ -111,6 +99,17 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
   };
   const night = question === 'late';
   const picture = height < 620 ? 40 : 54;
+  const read = nav.has('legal') ? (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('onboarding.door.read')}
+      onPress={() => nav.push('legal', { text: 'before-the-first-walk' })}
+      style={styles.read}
+      testID="door-read"
+    >
+      <GrownUpLine text={t('onboarding.door.read')} />
+    </Pressable>
+  ) : null;
   return (
     <>
       {missing ? <Meadow light={night ? 'night' : 'day'} /> : null}
@@ -128,42 +127,16 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
         }
         footer={
           <>
-            <Card style={styles.rules}>
-              {RULES.map(({ icon, text }, i) => (
-                <Animated.View
-                  key={icon}
-                  style={styles.rule}
-                  entering={
-                    calm
-                      ? FadeIn.delay(i * EACH_MS).duration(300)
-                      : ZoomIn.delay(FIRST_MS + i * EACH_MS)
-                          .springify()
-                          .damping(13)
-                          .stiffness(240)
-                  }
-                >
-                  <Icon name={icon} size={picture} />
-                  <Words kind="button" style={styles.words}>
-                    {t(text)}
-                  </Words>
-                </Animated.View>
-              ))}
-            </Card>
-            {nav.has('legal') ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('onboarding.door.read')}
-                onPress={() => nav.push('legal', { text: 'before-the-first-walk' })}
-                style={styles.read}
-                testID="door-read"
-              >
-                <GrownUpLine text={t('onboarding.door.read')} />
-              </Pressable>
-            ) : null}
-            <View style={{ minHeight: ANSWER[question] }}>
+            <Rules picture={picture} />
+            {crowded ? null : read}
+            <View style={crowded ? null : { minHeight: ANSWER[question] }}>
               {asks ? (
                 <Animated.View entering={calm ? FadeIn.duration(200) : FadeInDown.duration(360)} style={styles.asks}>
-                  <Speaker face={question === 'walk' ? 'happy' : 'calm'} text={t(`onboarding.door.${question}`)} />
+                  <Speaker
+                    face={question === 'walk' ? 'happy' : 'calm'}
+                    text={t(`onboarding.door.${question}`)}
+                    {...(crowded && read ? { title: read, size: BESIDE } : {})}
+                  />
                   {question !== 'walk' ? (
                     <Button
                       label={t(night ? 'onboarding.door.goodNight' : 'home.asleep.garden')}
@@ -205,10 +178,7 @@ export function Door({ onLeave }: { onLeave(walk: boolean): void }) {
 }
 
 const styles = StyleSheet.create({
-  rules: { gap: SPACE.small, paddingVertical: SPACE.medium },
-  rule: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
-  words: { flex: 1, color: colours.ink },
-  read: { minHeight: 44, justifyContent: 'center' },
+  read: { minHeight: TOUCH, marginVertical: -SPACE.tiny, justifyContent: 'center' },
   asks: { gap: SPACE.medium },
   buttons: { flexDirection: 'row', gap: SPACE.small },
 });

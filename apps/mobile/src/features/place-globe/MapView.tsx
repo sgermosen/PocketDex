@@ -39,8 +39,8 @@ const ARROWS = [
   ['east', 'sign-right'],
   ['south', 'sign-down'],
 ] as const satisfies ReadonlyArray<readonly [Direction, IconName]>;
-/** They stand beside the glass and not on it, so they are a little smaller than the buttons of children. */
-const ARROW = 44;
+/** They stand beside the glass and not on it, so they are only as wide as the thumb of a grown-up. */
+const ARROW = 48;
 const EDGE = 4;
 
 export const MapView = memo(function MapView(props: MapViewProps) {

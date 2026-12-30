@@ -83,6 +83,8 @@ function Table() {
           label={t('friends.find.button')}
           icon="camera"
           size="big"
+          // whoever asks comes first: a page has only one next step
+          kind={first ? 'secondary' : 'primary'}
           wide
           onPress={() => nav.tray(FindFriend, undefined, { tall: true })}
           testID="find"

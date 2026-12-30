@@ -25,8 +25,8 @@ export interface LookPickerProps {
 /** Every choice has its name there, a test looks after it. */
 type LookText = Extract<TextKey, `onboarding.look.${string}`>;
 
-/** On the narrowest phone six tabs need every point. */
-const gapFor = (width: number): number => (width < 300 ? 3 : SPACE.small);
+/** Six tabs need every point of a phone. Where they are not as wide as a thumb, at least they are as high. */
+const GAP = 3;
 /** Three heights that can be told apart at a glance. */
 const BODY: Record<AvatarLook['body'], number> = { small: 0.62, medium: 0.79, tall: 0.96 };
 
@@ -39,8 +39,7 @@ export function LookPicker({ look, onChange }: LookPickerProps) {
   const { accent, bigButtons, readAloud, language } = useTheme();
   const [part, setPart] = useState<LookPart>('skin');
   const [width, setWidth] = useState(0);
-  const gaps = gapFor(width) * (LOOK_PARTS.length - 1);
-  const tab = Math.min(TOUCH, Math.floor((width - gaps) / LOOK_PARTS.length));
+  const tab = Math.min(TOUCH, Math.floor((width - GAP * (LOOK_PARTS.length - 1)) / LOOK_PARTS.length));
   const size = bigButtons ? 76 : 64;
 
   const choices: ReadonlyArray<LookChoice> = LOOK_CHOICES[part];
@@ -75,7 +74,7 @@ export function LookPicker({ look, onChange }: LookPickerProps) {
                   setPart(one);
                   speak(t(`onboarding.look.parts.${one}`));
                 }}
-                style={{ width: tab, minWidth: tab, height: tab + 5, minHeight: tab + 5 }}
+                style={{ width: tab, minWidth: tab, height: TOUCH }}
                 testID={`look-${one}`}
               >
                 <Picture part={one} look={look} size={Math.round(tab * 0.72)} />
@@ -156,7 +155,7 @@ const Face = memo(
 
 const styles = StyleSheet.create({
   // the tick of a chosen plate reaches over its edge
-  tabs: { flexDirection: 'row', justifyContent: 'space-between', minHeight: 49, marginBottom: SPACE.tiny },
+  tabs: { flexDirection: 'row', justifyContent: 'space-between', minHeight: TOUCH, marginBottom: SPACE.tiny },
   patch: { alignItems: 'center', justifyContent: 'center', backgroundColor: colours.paperLight },
   face: { flex: 1, justifyContent: 'flex-end' },
 });

@@ -5,7 +5,7 @@ import { curve } from '../../ui/icons/draw.ts';
 export interface PathPlan {
   /** Middle of every task, in the order of the path. */
   stops: Point[];
-  /** Path data from the first one to the middle of the lower edge. */
+  /** Path data from the first one to the middle of the lower edge, and a little further. */
   line: string;
   height: number;
 }
@@ -42,6 +42,14 @@ export function pathOf(count: number, { width, size }: { width: number; size: nu
   });
   const height = rows * size + Math.max(0, rows - 1) * BETWEEN + 2 * wave + TAIL;
   const last = stops.at(-1);
-  if (last) line.push([last[0] + (width / 2 - last[0]) * 0.16, last[1] + size * 0.62], [width / 2, height]);
+  if (last) {
+    const far = last[0] - width / 2;
+    // it goes on straight down, below whatever lies there
+    line.push(
+      [last[0] - far * 0.16, last[1] + size * 0.62],
+      [width / 2 + far * 0.1, height - 17],
+      [width / 2, height + 12],
+    );
+  }
   return { stops, line: count ? curve(line) : '', height: count ? height : 0 };
 }

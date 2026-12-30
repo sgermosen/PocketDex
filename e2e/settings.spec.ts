@@ -414,12 +414,13 @@ test('letters twice as large as usual: nothing is cut on the smallest phone', as
   await game.picture('large-letters-below');
   await openText(game, 'privacy-for-children');
   await game.picture('large-letters-pictures');
-  // the longest name in English, and in Spanish "Luciérnaga con Suerte": three words, and one of them the longest of all
+  // the names with the widest words of all, and one of three words: "Champiñón Viajero" and "Luciérnaga con Suerte"
   const badge = at(game, 'name-badge').locator('> *');
   const patch = badge.locator('xpath=ancestor::*[@role="img"]');
-  for (const [nickname, locale] of [
-    ['Wandering Mushroom', 'en'],
-    ['Lucky Ladybird', 'es'],
+  for (const [nickname, locale, picture] of [
+    ['Wandering Mushroom', 'en', 'widest-name'],
+    ['Wandering Mushroom', 'es', 'widest-name'],
+    ['Lucky Ladybird', 'es', 'three-words'],
   ] as const) {
     await call(nickname);
     await game.do((g, language) => g.stores.device.getState().change({ locale: language }), locale);
@@ -427,12 +428,12 @@ test('letters twice as large as usual: nothing is cut on the smallest phone', as
       await game.do((g, times) => g.letters(times), letters);
       await game.settled(300);
       const [name, felt] = [(await badge.boundingBox())!, (await patch.boundingBox())!];
-      expect(name.x, `${nickname}, ${letters}: beside it is the flame`).toBeGreaterThanOrEqual(felt.x - 0.5);
+      expect(name.x, `${picture}, ${locale}, ${letters}: beside it is the flame`).toBeGreaterThanOrEqual(felt.x - 0.5);
       expect(name.x + name.width, 'and the loudspeaker').toBeLessThanOrEqual(felt.x + felt.width + 0.5);
       expect(name.y + name.height, 'and below it the sentence').toBeLessThanOrEqual(felt.y + felt.height);
       expect(await torn(at(game, 'text-privacy-for-children'))).toEqual([]);
     }
-    await game.picture('long-name', { languages: [locale] });
+    await game.picture(picture, { languages: [locale] });
   }
   await game.do((g) => g.nav.push('credits'));
   await game.at('credits');

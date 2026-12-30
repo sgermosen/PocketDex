@@ -338,6 +338,10 @@ function lookingAround() {
       for (const id of ids) open.get(id)!.bring(packOf(id));
       await settle();
     },
+    async bringFrom(attribution: string, ...ids: string[]) {
+      for (const id of ids) open.get(id)!.bring(packOf(id, { attribution }));
+      await settle();
+    },
     async fail(...ids: string[]) {
       for (const id of ids) open.get(id)!.fail(new NetError('offline', 'no network'));
       await settle();
@@ -418,6 +422,20 @@ describe('looking for the streets', () => {
     expect(phone.state().streets).toBe('here');
     await phone.wait(100_000);
     expect(phone.asked).toHaveLength(4);
+  });
+
+  it('names who has made what is in the window, each of them once, and nobody else', async () => {
+    const phone = lookingAround();
+    phone.squares.want(['12/1/1', '12/1/2', '12/1/3']);
+    expect(phone.state().credit).toBe('');
+    await phone.bringFrom('One town', '12/1/1', '12/1/3');
+    await phone.bringFrom('Another town', '12/1/2');
+    expect(phone.state().credit).toBe('One town · Another town');
+    phone.squares.want(['12/1/2']);
+    expect(phone.state().credit).toBe('Another town');
+    // the streets of the last place are still in the phone, but nobody sees them here
+    phone.squares.want(['12/9/9']);
+    expect([phone.ids().length, phone.state().credit]).toEqual([3, '']);
   });
 
   it('never asks again for a square that nobody has made a map of', async () => {
