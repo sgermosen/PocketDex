@@ -418,6 +418,46 @@ test('a payment that nobody confirms, one that the store cannot do, and money th
   await show(mum, 'orders', 'store-orders', { also: ['small'] });
 });
 
+test('a suit that is paid twice: the second payment was not needed, and the page says how its money comes back', async ({
+  game: mum,
+}) => {
+  await mum.open();
+  await signUp(mum);
+  await openShelves(mum);
+  // the first one waits for cash, and she does not want to wait
+  await mum.do((g) => g.pay('later'));
+  await touch(mum, 'buy-family-outfit-bee');
+  await isSeen(mum, 'Somebody else has to agree first');
+  await touch(mum, 'dialog-yes');
+  await mum.do((g) => g.pay('approve'));
+  await touch(mum, 'buy-family-outfit-bee');
+  await isSeen(mum, 'If you pay again, you pay for it twice.');
+  await touch(mum, 'dialog-yes');
+  await isSeen(mum, 'It is there');
+  await touch(mum, 'dialog-yes');
+  await expect(mum.page.getByTestId('dialog')).toHaveCount(0);
+
+  // then the cash arrives all the same
+  await mum.do((g) => g.agreeLater());
+  await isSeen(mum, 'Not needed. Google sends the money back by itself after three days.');
+  await expect(at(mum, 'offer-family-outfit-bee')).toContainText('has this already.');
+  expect((await orders(mum)).map(({ status, needless }) => [status, needless]).sort()).toEqual([
+    ['granted', undefined],
+    ['paid', true],
+  ]);
+  await show(mum, 'not-needed', 'store-orders', { also: ['small'] });
+
+  // father was quicker by a second: here the server says it at once
+  const receipts = '**/v1/shop/orders/*/confirm';
+  await mum.page.route(receipts, (route) =>
+    route.fulfill({ status: 409, json: { error: 'receiptUsed', message: '' } }),
+  );
+  await touch(mum, 'buy-family-lantern-toast');
+  await isSeen(mum, 'This payment was not needed');
+  await mum.picture('paid-twice', { also: ['small'] });
+  await mum.page.unroute(receipts);
+});
+
 test('no connection, and a store that does not answer', async ({ game: mum }) => {
   await mum.open();
   await signUp(mum);

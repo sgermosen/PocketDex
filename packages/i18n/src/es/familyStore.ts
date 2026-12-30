@@ -51,6 +51,12 @@ export const familyStore = {
     title: 'Esto no funcionó',
     text: 'No cuesta nada. Si la tienda cobró de todos modos, lo que compraste llega solo.',
   },
+  needless: {
+    title: 'Este pago no hacía falta',
+    text: 'Ya está ahí, o {name} ya no está en la familia. {back}',
+    google: 'Google devuelve el dinero por sí solo a los tres días.',
+    apple: 'Pídele el dinero a Apple: reportaproblem.apple.com',
+  },
   again: {
     title: 'El primero todavía está en camino',
     text: 'A {name} le llega solo en cuanto esté pagado. Si pagas otra vez, lo pagas dos veces.',
@@ -69,6 +75,7 @@ export const familyStore = {
     something: 'Algo de antes',
     created: 'Todavía no termina',
     paid: 'Pagado y en camino',
+    needless: 'No hacía falta. {back}',
     granted: 'Ya está aquí',
     failed: 'Esto no funcionó',
     refunded: 'El dinero volvió',

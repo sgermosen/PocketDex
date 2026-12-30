@@ -271,6 +271,21 @@ describe('the family store', () => {
     expect(store.paid.size).toBe(1);
   });
 
+  it('tells a payment that was not needed from one that nobody confirms, and never closes it either', async () => {
+    phone.server.before = (route) => {
+      if (route === confirm) throw new NetError('receiptUsed', 'It is there already', 409);
+    };
+    expect(await payments.buy('keeper-pass-30', 'player-1', 'Buying')).toEqual({
+      status: 'failed',
+      paid: true,
+      needless: true,
+      message: 'It is there already',
+    });
+    // Google gives the money back only while nobody has finished the payment
+    expect(store.paid.size).toBe(1);
+    expect(await payments.onItsWay()).toEqual({});
+  });
+
   it('says that nothing was paid when the store itself could not do it', async () => {
     store.outcome = 'failed';
     expect(await payments.buy('keeper-pass-30', 'player-1', 'Buying')).toMatchObject({ status: 'failed', paid: false });

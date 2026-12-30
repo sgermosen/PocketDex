@@ -54,7 +54,7 @@ of open apps:** the phone takes it in the moment in which somebody leaves the ap
 - `useHidden(on)` in `nav/`, used by `ShowCode` alone.
 - `check-privacy.mjs` reads the manifests of our own modules too. `DETECT_SCREEN_CAPTURE` is among the unwanted permissions.
 
-**How it was tried:** the unit tests, the browser test of the code (a phone that answers late, another app in front, back again, the page closed), and the Kotlin was compiled against the sources of the installed `expo-modules-core` with Kotlin 2.2.0 and Android 15: no complaint about our file. Gradle has not seen it.
+**How it was tried:** the unit tests, the browser test of the code (a phone that answers late, another app in front, back again, the page closed), all 15 tests of `place-globe` green on GitHub at 10:05 UTC and the three with the code once more here after the last change (the height of the empty place), and the Kotlin was compiled against the sources of the installed `expo-modules-core` with Kotlin 2.2.0 and Android 15: no complaint about our file. Gradle has not seen it.
 
 **The very next step: a new native build** (a commit with `[native]` in its message, or *Native apps* by hand), because `look -- phone` puts new JavaScript into the last finished app, and that one has no such module. Then `npm run look -- phone -g "code-"`. Three pictures in `.shots/phone`:
 | Scene | Right is |
