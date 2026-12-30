@@ -82,7 +82,9 @@ it('leaves everybody with what the books and the log say after a storm of help',
     note(approve ? 'yes' : 'no', await phone.call('POST /admin/api/grants/:id', { params: { id }, body: { approve } }));
   };
   const play = async (player: Phone): Promise<void> => {
-    const { body, status } = note('player', await player.call('GET /v1/player'));
+    const answer = await player.call('GET /v1/player');
+    if (player === leaving && answer.error === 'session') return;
+    const { body, status } = note('player', answer);
     if (status !== 200) return;
     const commands = player.queue([{ type: 'shop.buy', offer: treat.id }]);
     note('play', await player.sync(body.rev, commands));
