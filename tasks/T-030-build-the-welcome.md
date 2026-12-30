@@ -129,8 +129,9 @@ Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else nee
 - **With the shy friend the way back was gone while the game was played:** the Mist of its game fills the whole screen and lay over the button (hint of the builder of the games). The game lies in the free middle of `OnStage` now, as in the encounter: the way back stays bright, and
   the toys stand exactly below the friend. The test for the way back plays the shy one
 - **While a child drew the first ribbon, the friend below it still hopped or turned away.** From the ribbon on it stands still and only breathes, as in the encounter (`still` in `FirstMeeting.tsx`, painted and in 3D)
-- **"Hot cocoa needs a marshmallo-w."** On a phone of 320 points a long word found no room between the back button and the edge. `Talk.tsx` looks at the longest word now, and a new test says every sentence of all three friends on that phone in both languages: only one friend had been
-  played there before, and most faults of the first meeting belonged to the two others
+- **"Hot cocoa needs a marshmallo-w."** On a phone of 320 points a long word found no room between the back button and the edge; and with letters a third larger a sentence of Nana on a phone of 360 x 640 was a list of single words, half as high as the screen. `beside.ts` decides by the real
+  room now: beside the face the words may take a quarter of the height, otherwise they go below it with the whole width. A new test says every sentence of all three friends on the smallest phone in both languages: only one friend had been played there before, and most faults of the first
+  meeting belonged to the two others
 - **Nobody who only hears the game knew where they were:** each of the seven scenes has a heading for screen readers now (`onboarding.scene.*`)
 - **On the day of an eclipse the door invited to a walk, and the first of its rules was "Eyes up"**, the worst sentence of all for that day (hint of the builder of T-039). `question.ts` knows a fourth answer, *covered*: no rules, no invitation, but the sentence of the
   safety concept with the picture of the glasses, and the way to the garden. When it is over, the door asks as always

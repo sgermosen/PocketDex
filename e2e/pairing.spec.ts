@@ -315,8 +315,9 @@ test('two phones find each other through a picture', async ({ game: mum, another
   await kid.at('welcome');
   await expect(at(kid, 'keeper-done')).toBeVisible();
 
-  // the first phone has noticed it by itself
+  // the first phone has noticed it by itself. Whoever listens to the screen hears the name once, and not a second time for the picture
   await isSeen(mum, `${name} sits at the table`);
+  await expect(mum.page.getByRole('img', { name })).toHaveCount(0);
   await mum.picture('here', { also: ['small', 'tablet'] });
   await touch(mum, 'done');
   await isSeen(mum, 'Has 1 phone already');
@@ -494,13 +495,14 @@ test('a finger that touches everything twice decides nothing on the next page', 
   await mum.settled(300);
   await expect(at(mum, 'pairing-age')).toBeVisible();
   await touch(mum, 'pairing-age-kid');
-  // and "Not now, play without it" where "Next" was
+  // and on a tablet "Not now, play without it" lies where "Next" was
+  await mum.page.setViewportSize(SIZES.tablet);
   await tremble(at(mum, 'next'), 'pairing-consent');
   await mum.settled(300);
   await expect(at(mum, 'pairing-consent')).toBeVisible();
 
-  // the camera: a phone asks for it twice at most, and nobody has read yet what it is for
-  const kid = await anotherPhone({ age: 'kid' });
+  // "Open the camera" lies below "A child": a phone asks for it twice at most, and nobody has read yet what it is for
+  const kid = await anotherPhone({ age: 'kid', size: 'tablet' });
   await openJoining(kid);
   await kid.do((g) => g.permit('camera', 'unasked', 'denied'));
   await tremble(at(kid, 'pairing-join-child'), 'pairing-read');

@@ -85,16 +85,16 @@ A builder works on it since 03:48 UTC (30 December), then somebody else plays it
 
 **Works:** the whole screen: wall, sheet, name, moving picture, ribbon, dates with the stamp, story by ear, path, card with its presents, gate, guests, ticket, footer, the first visit, two festivals at once, the poster between two
 festivals. The row of a festival on the board of quests leads here (T-035). `festival.test.ts` (model) and `festival-print.test.ts` (prints, names, movement, path, lines) are green, 133 tests together.
-**Played on GitHub** (08:25 UTC, code of 07:58): all 11 stories of `e2e/festival.spec.ts`, among them the twelve posters in both languages, all 15 of `quests`, and everybody's visit (large letters, calm, left hand, ears, grey, a quick finger, a folded
-phone): 38 of 38. Every picture was looked at.
+**Played on GitHub** (10:09 UTC, code of 09:07): all 12 stories of `e2e/festival.spec.ts`, among them the twelve posters in both languages and the poster laid out as a phone does it (letters 1, 1.3 and 2, also between two festivals: no difference), and
+everybody's visit (large letters, calm, left hand, ears, grey, a quick finger, a folded phone), 12 of 12. At 08:25 UTC all 15 of `quests`, among them the way from the board to the poster.
 **Seen in the real Android app** (08:42 UTC): the wall of the year with gates, guests and tickets, the board of quests with a present, the poster of an evening, the poster with a present waiting. All as they were drawn, the picture of a full task rests in
 the middle of its ring. **Seen in the real iPhone app** (08:49 UTC): the wall (`posters-1`, `posters-3`) and `screen-festival`, the same picture as in the browser. The scene with a present stopped the app in the 3D engine behind the poster: that is not a
 fault of the poster, cause and cure stand in T-099, *Seen from outside*.
 
-**Missing:** one more run of `festival` with what has changed since 08:25: ties that never make letters smaller, the second shape of the ticket, the bend of the road, arms that end at the edge of a print, and the test that lays the poster out as a phone does.
-It is out since 09:07 UTC, together with every poster twice (as it is, and with nothing cut).
+**Missing:** a look at the newest pictures (that run met its limit of 60 minutes before it could send them; they are played again since 10:11 UTC): ticket with large letters, bend of the road, arms at the edge, lines on the cards. Then the same on Android
+(`posters-4|screen-festival-present`, on its way as well) and on the iPhone, as soon as the build with the cure of T-099 is there.
 
-**Next step:** read what it says, look at its pictures, then Android once more (`posters-4|screen-festival-present`).
+**Next step:** look at these pictures.
 
 **How it is made:** `FestivalScreen.tsx` (which festival, its music) > `PosterOnWall.tsx` (way back, the list, leading the eye; `NextStep.tsx` is the footer, `use-welcome.ts` the first visit, `use-collecting.ts` one touch and one present) >
 `Wall.tsx` + `Unrolled.tsx` > `Poster.tsx` on `PosterPaper.tsx`: `Headline`, `PrintPicture`, `Announcement` (ribbon, dates, stamp), `TaskPath`, `TaskCard` with `Presents`, `Gate`, `Guests`, `Ticket`. The pictures are data in `prints/` (one
