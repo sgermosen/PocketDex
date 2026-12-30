@@ -93,7 +93,7 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
     [theme, id, daylight],
   );
 
-  const { outside, globe, table, fog } = useGlobeView(scene, map.radiusM, ground, follower);
+  const { outside, globe, fog } = useGlobeView(scene, map.radiusM, ground, follower);
   const swell = useLampLight(dark, outside);
   /** Nobody walks: the whole globe lies in the hands of somebody. */
   const held = scene.view === 'overview';
@@ -147,7 +147,7 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
           air={theme.particles}
           globe={globe}
           onTouch={held ? swell : undefined}
-          room={outside && quality.level !== 'low' ? <RoomLights theme={theme} dark={dark} yaw={table} /> : null}
+          room={outside && quality.level !== 'low' ? <RoomLights theme={theme} dark={dark} /> : null}
         >
           {outside && toys ? (
             <Miniature realm={toys} friend={buddy} dark={dark} held={held} glass={glassOf(map.radiusM)} />

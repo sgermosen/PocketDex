@@ -19,19 +19,17 @@ import { turn } from '../place.ts';
 import { useFrameSize } from '../scenes/use-shot.ts';
 import { useCalm } from '../use-quality.ts';
 import type { Way } from './flight.ts';
-import { fogIn, shotOnWay, VEIL_S, veilAt, wayBetween, worldsAt } from './flight.ts';
+import { fogIn, isThrough, shotOnWay, VEIL_S, veilAt, wayBetween, worldsAt } from './flight.ts';
 import type { Follower, Walk } from './follow.ts';
 import { cameraOfHeading, cameraTowards, createLazyTurn, headingOfYaw } from './follow.ts';
 import { mapWork } from './MapLayer.tsx';
 import { worldsNow } from './rising.ts';
-import { FOLLOW_ZOOM, followShot, glassOf, overviewShot } from './view.ts';
+import { FOLLOW_ZOOM, followShot, glassOf, overviewShot, TABLE_YAW } from './view.ts';
 
 /** The camera leaves the fingers' choice alone for this long. */
 const HANDS_OFF_S = 10;
 /** Degrees to each side in which somebody is well in the picture of an upright phone. */
 const IN_VIEW = 8;
-/** The camera looks at the table from here: the window of the room lies on the shoulder of the glass, and not in front of the house. */
-const TABLE_YAW = 70;
 /** Degrees per second that the globe turns on its table, and how long it rests after a finger has turned it. */
 const TURNS = 1.6;
 const RESTS_S = 6;
@@ -64,6 +62,8 @@ interface Flight {
   way: Way;
   /** Below 0: it waits, and everybody looks. */
   seconds: number;
+  /** Nothing but mist lies behind the camera. */
+  through: boolean;
   landed(): void;
 }
 
@@ -72,8 +72,6 @@ export interface GlobeView {
   outside: boolean;
   /** The snow globe turns on its table, and the light of the room stays where it is. */
   globe: RefObject<ViroNode | null>;
-  /** Degrees: from there the camera looks at the table. */
-  table: number;
   fog: RefObject<[number, number]>;
 }
 
@@ -91,28 +89,24 @@ export function useGlobeView(
   useEffect(() => {
     latest.current = { wide, frame, calm, radiusM, ground, lookAt };
   });
-  const [first] = useState(() => {
-    const ahead = cameraOfHeading(useWorld.getState().headingDeg);
-    const begins = !wide && !calm && justBegun();
-    // nobody has to turn on the way down into the streets
-    return { begins, ahead, table: begins ? ahead : TABLE_YAW };
-  });
-  const [outside, setOutside] = useState(wide || first.begins);
+  const [begins] = useState(() => !wide && !calm && justBegun());
+  const [outside, setOutside] = useState(wide || begins);
   const globe = useRef<ViroNode>(null);
   const fog = useRef<[number, number]>([60, 200]);
 
   useEffect(() => {
-    const lazy = createLazyTurn(first.ahead);
+    const ahead = (): number => cameraOfHeading(useWorld.getState().headingDeg);
+    const lazy = createLazyTurn(ahead());
     /** Where the front of the globe should look, and where it looks. */
-    let front = first.table;
+    let front = TABLE_YAW;
     let shown = front;
     let flight: Flight | null = null;
     /** Where the camera was sent last. */
-    let sentWide = latest.current.wide || first.begins;
+    let sentWide = latest.current.wide || begins;
 
     const outsideShot = (): Shot => {
       const { frame: area, radiusM: reach } = latest.current;
-      return overviewShot(reach, first.table, area.screen, area.margins);
+      return overviewShot(reach, area.screen, area.margins);
     };
     const feet = (): V3 => {
       const { x, z } = follower.now;
@@ -133,12 +127,13 @@ export function useGlobeView(
       sentWide = toWide;
       const from = rig.shot;
       rig.allow(toWide ? OUTSIDE : INSIDE);
-      if (!toWide) lazy.set(cameraOfHeading(useWorld.getState().headingDeg));
+      if (!toWide) lazy.set(ahead());
       const to = toWide ? outsideShot() : insideShot(lazy.yaw, 1);
       flight = {
         from,
         way: wayBetween(from.distance, to.distance, glassOf(latest.current.radiusM)),
         seconds: -look,
+        through: false,
         landed: director.loading(false, 'the way through the glass'),
       };
     };
@@ -153,8 +148,17 @@ export function useGlobeView(
         if (now.seconds >= VEIL_S) end(now);
         return veilAt(now.seconds);
       }
-      rig.aim(now.seconds <= 0 ? now.from : shotOnWay(now.from, to, now.way.distance(now.seconds)), 0.05);
-      if (now.seconds >= now.way.seconds) end(now);
+      const { from, way, seconds } = now;
+      const glass = glassOf(latest.current.radiusM);
+      const away = seconds <= 0 ? from.distance : way.distance(seconds);
+      if (!now.through && isThrough(from.distance, away, glass)) {
+        // nobody sees anything now: the camera turns to where the phone looks, or the globe shows its face again
+        now.through = true;
+        if (sentWide) front = shown = TABLE_YAW;
+        else lazy.set(ahead());
+        rig.jump(shotOnWay(from, sentWide ? to : insideShot(lazy.yaw, 1), away, glass));
+      } else rig.aim(seconds <= 0 ? from : shotOnWay(from, to, away, glass), 0.05);
+      if (seconds >= way.seconds) end(now);
       return 0;
     };
     const end = (now: Flight): void => {
@@ -171,7 +175,7 @@ export function useGlobeView(
       rig.jump(latest.current.calm ? home : { ...home, pitch: home.pitch + 16, distance: home.distance * 1.9 });
     }
     showWorlds(0);
-    if (first.begins) take(false, LOOK_S);
+    if (begins) take(false, LOOK_S);
 
     const stop = loop.onFrame(({ dt }) => {
       const { wide: wanted, calm: quiet, lookAt: friend, radiusM: reach } = latest.current;
@@ -181,8 +185,8 @@ export function useGlobeView(
       if (flight) veil = fly(flight, dt, quiet);
       else if (sentWide) {
         // fingers turn the globe instead of walking around the table
-        front -= turnBetween(first.table, rig.yaw);
-        rig.settleYaw(first.table);
+        front -= turnBetween(TABLE_YAW, rig.yaw);
+        rig.settleYaw(TABLE_YAW);
         if (!quiet && rig.untouched > RESTS_S && curtain() === 'open') front += dt * TURNS;
         rig.aim(outsideShot(), 0.3);
       } else {
@@ -217,7 +221,7 @@ export function useGlobeView(
       stop();
       flight?.landed();
     };
-  }, [follower, first]);
+  }, [follower, begins]);
 
-  return { outside, globe, table: first.table, fog };
+  return { outside, globe, fog };
 }

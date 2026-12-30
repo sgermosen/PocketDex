@@ -70,8 +70,7 @@ Without them the store pages must not open (gaps G3, G20 and G21 in `docs/COMPLI
   they should be. Now the test waits for words that stay and says so when the link was not opened
 
 ## Seen from outside
-- 30 December, 04:12, by the second pair of eyes of T-069: the English texts in `docs/legal/en` have straight quotation marks and apostrophes (`"This is an adult."`, `{nickname}'s`; `privacy-notice.md` lines 15, 41, 42, 44, 49, 67, 78, 128, 152, 153, `parental-consent.md` 16, `terms-of-use.md` 100). The game writes “ ” and ’
-  everywhere, and the title of the consent shows it. The Spanish ones are right. Either in the texts or once in `tools/legal-texts.mjs`, not in the app
+- The straight quotation marks in `docs/legal/en` (by the second pair of eyes of T-069) now stand in T-114: the letters have to change together with them
 
 ## Where it stands
 **Looked at by 2026-12-29-a** (30 December, 03:15 to 05:45, somebody else than the builder). Nothing of this task is missing.

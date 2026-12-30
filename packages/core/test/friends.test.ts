@@ -11,6 +11,7 @@ import {
   maxLove,
   offeredCreature,
   statsOf,
+  stillAsShown,
   tradesWith,
 } from '../src/index.ts';
 import { only, Play } from './support/play.ts';
@@ -336,6 +337,21 @@ describe('a trade', () => {
       (['family', 'friend'] as const).filter((relation) => tradesWith({ trading }, relation)),
     );
     expect(allowed).toEqual([[], ['family'], ['family', 'friend']]);
+  });
+
+  it('is about the one that was shown: it may learn something, but not become somebody else', () => {
+    const shown = offeredCreature(receive);
+    const now = (change: Partial<Creature>) => stillAsShown(shown, { ...receive, ...change });
+    expect(now({})).toBe(true);
+    expect(now({ level: 31, love: 5, nickname: 'Other', buddyMeters: 5000 })).toBe(true);
+    const others: Array<Partial<Creature>> = [
+      { speciesId: 'play' },
+      { prismatic: false },
+      { size: 'normal' },
+      { level: 29 },
+      { uid: 'another' },
+    ];
+    expect(others.filter(now)).toEqual([]);
   });
 });
 

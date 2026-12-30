@@ -1,7 +1,7 @@
 /**
  * Does the question for a grown-up lie over this picture of a phone? .github/scripts/*-smoke.sh ask this after they have opened an invitation in the
  * finished app. Nobody can read the words of an app from outside on both systems, but its paper can be seen.
- *   node tools/question-in-picture.mjs smoke/4-invitation.png
+ *   node tools/question-in-picture.mjs smoke/4-invitation.png     says "card", "page" or "nothing"
  */
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -78,7 +78,6 @@ export function whatLiesThere({ width, height, at }) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const found = whatLiesThere(readPng(readFileSync(process.argv[2])));
-  if (found === 'page') console.log('A page of paper is open, and nobody was asked.');
-  process.exitCode = found === 'card' ? 0 : 1;
+  // a word and no exit code: whoever hears nothing must not take that for a yes
+  console.log(whatLiesThere(readPng(readFileSync(process.argv[2]))));
 }

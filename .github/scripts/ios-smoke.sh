@@ -29,17 +29,19 @@ xcrun simctl spawn "$device" defaults write com.apple.launchservices.schemeappro
 opened=yes
 asked=yes
 invitation() {
-  local start=$SECONDS
+  local start=$SECONDS seen=
   xcrun simctl openurl "$device" "$scheme://join?code=BCDFGHJK" || opened=no
   while [ $((SECONDS - start)) -lt 480 ]; do
     sleep 10
     picture "$1" || true
-    if node tools/question-in-picture.mjs "smoke/$1.png"; then
+    seen=$(node tools/question-in-picture.mjs "smoke/$1.png" || true)
+    if [ "$seen" = card ]; then
       echo "--- $1: a grown-up was asked after $((SECONDS - start)) seconds"
       return
     fi
   done
-  echo "--- $1: nobody was asked in $((SECONDS - start)) seconds"
+  # "page" would be the worst: a page of the family is open, and nobody was asked
+  echo "--- $1: nobody was asked in $((SECONDS - start)) seconds, there is: ${seen:-no picture}"
   asked=no
 }
 invitation 4-invitation

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Shot } from '../../src/stage/camera/shots.ts';
-import { fogIn, shotOnWay, VEIL_S, veilAt, wayBetween, worldsAt } from '../../src/stage/globe/flight.ts';
+import { fogIn, isThrough, shotOnWay, VEIL_S, veilAt, wayBetween, worldsAt } from '../../src/stage/globe/flight.ts';
 import { followShot, glassOf, overviewShot } from '../../src/stage/globe/view.ts';
+import { turnBetween } from '../../src/stage/math.ts';
 
 const NONE = { top: 0, bottom: 0, left: 0, right: 0 };
 const SCREENS = [
@@ -19,7 +20,7 @@ interface Flight {
 const flights = SCREENS.flatMap(({ screen, margins }) =>
   RADII.flatMap((radiusM): Flight[] => {
     const glass = glassOf(radiusM);
-    const outside = overviewShot(radiusM, 70, screen, margins);
+    const outside = overviewShot(radiusM, screen, margins);
     const inside = followShot([radiusM * 0.6, 4, -radiusM * 0.3], -120, 1, screen, margins);
     return [
       { glass, from: outside, to: inside },
@@ -29,7 +30,9 @@ const flights = SCREENS.flatMap(({ screen, margins }) =>
 );
 const frames = ({ from, to, glass }: Flight): Shot[] => {
   const way = wayBetween(from.distance, to.distance, glass);
-  return Array.from({ length: Math.ceil(way.seconds * 60) + 1 }, (_, i) => shotOnWay(from, to, way.distance(i / 60)));
+  return Array.from({ length: Math.ceil(way.seconds * 60) + 1 }, (_, i) =>
+    shotOnWay(from, to, way.distance(i / 60), glass),
+  );
 };
 
 describe('the way through the glass', () => {
@@ -72,6 +75,29 @@ describe('the way through the glass', () => {
       expect(last.target.every((v, k) => Math.abs(v - to.target[k]!) < 0.01)).toBe(true);
       expect(Math.cos(((last.yaw - to.yaw) * Math.PI) / 180)).toBeCloseTo(1, 6);
     }
+  });
+
+  it('turns the camera only while nobody can see anything', () => {
+    for (const flight of flights) {
+      const { from, to, glass } = flight;
+      const shots = frames(flight);
+      const turns = shots.slice(1).filter((shot, i) => Math.abs(shot.yaw - shots[i]!.yaw) > 1e-6);
+      expect(turns).toHaveLength(1);
+      expect(worldsAt(turns[0]!.distance, glass).mist).toBeGreaterThan(0.99);
+      expect(isThrough(from.distance, turns[0]!.distance, glass)).toBe(true);
+      expect(isThrough(from.distance, from.distance, glass)).toBe(false);
+      expect(isThrough(from.distance, to.distance, glass)).toBe(true);
+    }
+    // somebody has changed the direction before the mist came: then it turns softly on the way
+    const { from, to, glass } = flights[0]!;
+    const early: Shot = { ...from, distance: glass * 1.4, yaw: 20 };
+    const back = Array.from({ length: 50 }, (_, i) =>
+      shotOnWay(early, from, early.distance * (from.distance / early.distance) ** (i / 49), glass),
+    );
+    for (const [i, shot] of back.slice(1).entries())
+      expect(Math.abs(turnBetween(back[i]!.yaw, shot.yaw))).toBeLessThan(3);
+    expect(back.at(-1)!.yaw).toBeCloseTo(from.yaw, 6);
+    expect(to.yaw).not.toBe(from.yaw);
   });
 
   it('begins wherever a finger has left the camera', () => {

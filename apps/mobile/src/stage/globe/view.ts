@@ -40,12 +40,15 @@ export function followShot(feet: V3, yaw: number, zoom: number, screen: Screen, 
 /** The glass goes around the hills outside of the globe. */
 export const glassOf = (radiusM: number): number => (radiusM + hillsWidth(radiusM)) * 1.05;
 
-export function overviewShot(radiusM: number, yaw: number, screen: Screen, margins: Margins): Shot {
+/** From here everybody looks at the table: the window of the room lies on the shoulder of the glass, and not in front of the house. */
+export const TABLE_YAW = 70;
+
+export function overviewShot(radiusM: number, screen: Screen, margins: Margins): Shot {
   const glass = glassOf(radiusM);
   // the foot is wider than the glass, and it reaches further down than the glass reaches up
   return {
     target: [0, glass * -0.1, 0],
-    yaw,
+    yaw: TABLE_YAW,
     pitch: 32,
     distance: fitDistance({ width: glass * 2.36, height: glass * 2.2 }, OVERVIEW_FOV, screen, margins, 0.94),
     fov: OVERVIEW_FOV,

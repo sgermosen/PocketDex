@@ -318,6 +318,7 @@ export interface TradeInfo {
   to: { playerId: string; nickname: string; offer: OfferedCreature | null; confirmed: boolean };
   wants?: SpeciesId;
   status: 'open' | 'answered' | 'waitingParent' | 'done' | 'cancelled' | 'expired';
+  /** Both are noon (UTC) of their day: at what time another child plays is nobody's business. */
   createdAt: number;
   expiresAt: number;
 }
