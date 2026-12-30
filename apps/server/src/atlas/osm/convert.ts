@@ -48,7 +48,7 @@ export async function convertOsm(
   const lakes = [...found.water.flatMap(visible), ...seaIn(tile, found)];
   const pools = found.pools.flatMap(visible);
   const water = new AreaIndex([...lakes, ...pools]);
-  const quiet = circlesAround(found.edges, tile);
+  const quiet = circlesAround(found, tile);
   const spots = spotsIn(tile, found, openPark, { roads, parks, water, closed, isSteep: insideOf(quiet) });
   lakes.push(...openPools(pools, { roads, parks: [...openPark.values()], spots }));
 

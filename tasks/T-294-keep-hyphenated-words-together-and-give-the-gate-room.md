@@ -31,3 +31,9 @@ Three small things in the kit, seen from outside while T-104 was built. Nothing 
 
 ## Where it stands
 Just started.
+
+## Where it stands
+- **Hyphens: built.** `<Words>` keeps every word with a hyphen in one line: `ui/text/hyphens.ts` finds them, `together.native.ts` writes U+2060 behind the hyphen, `together.tsx` (browser) uses a style, so tests find the text as it is written. A word that is too long gives back what large letters have added, then it may break at its hyphen (`whole.native.ts`, `shrink.ts`).
+  `unbroken()` and every U+2011 are gone; tests in `packages/i18n` and `test/ui/hyphens.test.ts` keep them out. `torn` looks at the whole word now, and *it says no* in `everybody.spec.ts` proves it.
+- **Gate: built.** Below 500 points of height for each time the letters grow, everything moves closer together. It also stays away from the clock and the buttons of the phone now (safe area), which it did not before.
+- **Header: built.** Twelve points between the button and a title with several lines, four as before beside a short one.

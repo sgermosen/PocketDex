@@ -626,7 +626,7 @@ describe('a rainy Sunday with a tablet', () => {
         while (friendsOf(tablet.store.player).length < next) {
           if (tablet.store.player.outing?.sunset) play(tablet, { type: 'outing.end' });
           if (!tablet.store.player.outing) play(tablet, { type: 'outing.start', together: true });
-          meetUntil(tablet, friendsOf(tablet.store.player).length + 1, { map: Math.abs(tablet.ahead) < 8 * DAY });
+          meetUntil(tablet, friendsOf(tablet.store.player).length + 1, { map: tablet.clock.clock.now() < tablet.time.now + 8 * DAY });
           tablet.beat();
         }
       } else if (what === 'turn') {

@@ -40,7 +40,7 @@ const game = createGame({
   net,
   now: () => services.clock.now(),
   tz: () => services.clock.tz(),
-  notBefore: (time, heard) => backstage.notBefore(time, heard),
+  notBefore: (time, atLeast) => backstage.notBefore(time, atLeast),
   aheadBy: () => backstage.aheadBy(),
   id: () => toBase64Url(backstage.random(12)),
   session: () => vault.current(),

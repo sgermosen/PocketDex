@@ -22,8 +22,8 @@ export const QUERY_TIMEOUT_S = 60;
 
 /** The same words as in the rules, so that nothing they need is forgotten here. */
 const any = (words: string): string => words.replaceAll(' ', '|');
-/** Also as one of several words: "downhill;sled". */
-const oneOf = (key: string, words: string): string => `["${key}"~"(^|;)(${any(words)})(;|$)"]`;
+/** Also as one of several words: "downhill; sled". */
+const oneOf = (key: string, words: string): string => `["${key}"~"(^|; *)(${any(words)})(;|$)"]`;
 
 const WAYS = [
   `["highway"~"^(${any([BIG_ROADS, STREETS, PATHS, PATHS_FOR_OTHERS].join(' '))})$"]`,

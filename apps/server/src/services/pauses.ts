@@ -59,8 +59,12 @@ export class Pauses {
   /** The same again changes nothing, and nobody gets a second letter. */
   begin({ staffId }: StaffSession, playerId: string, why: PauseReason, { action, words }: Entry): Promise<Told> {
     return this.p.base.db.tx(async (t) => {
-      // the account first, as whoever logs in does
-      if (why === 'takenOver') await this.holdAccounts(t, [playerId]);
+      if (why === 'takenOver') {
+        // whoever makes a code just now holds the family, so that one is there to be deleted
+        await this.holdFamily(t, (await this.p.players.read(t, playerId)).familyId);
+        // the account first, as whoever logs in does
+        await this.holdAccounts(t, [playerId]);
+      }
       const row = await this.p.players.lockOne(t, playerId);
       if (row.suspended) return NOBODY;
       await this.stop(t, [row], why, false);
@@ -106,9 +110,8 @@ export class Pauses {
     const { base, players, audit } = this.p;
     return base.db.tx(async (t) => {
       const { familyId } = await players.read(t, playerId);
-      // Nobody comes in while we count who is there: whoever adds a member or a code takes this row for itself. No stronger,
-      // because the seeds of a new day need the family while they hold a player (services/seeds.ts)
-      await t.query('SELECT 1 FROM families WHERE id = $1 FOR NO KEY UPDATE', [familyId]);
+      // nobody comes in while we count who is there
+      await this.holdFamily(t, familyId);
       if (request.suspended && request.why === 'takenOver')
         await this.holdAccounts(t, await this.membersOf(t, familyId));
       const everybody = await players.lockFamily(t, familyId);
@@ -142,6 +145,14 @@ export class Pauses {
       }
       return { letters };
     });
+  }
+
+  /**
+   * Whoever adds a member or a code takes this row for itself. No stronger than this, because the seeds of a new day need
+   * the family while they hold a player (services/seeds.ts).
+   */
+  private async holdFamily(t: Tx, familyId: string): Promise<void> {
+    await t.query('SELECT 1 FROM families WHERE id = $1 FOR NO KEY UPDATE', [familyId]);
   }
 
   private async membersOf(t: Tx, familyId: string): Promise<string[]> {

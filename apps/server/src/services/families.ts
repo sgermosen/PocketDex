@@ -182,6 +182,13 @@ export class Families {
     if (!(await this.isVerified(db, playerId))) throw refuse('emailUnverified');
   }
 
+  /** The session is as old as the request. A pause of this very moment has deleted all codes, and none may come after it. */
+  private async needAwake(t: Tx, playerId: string): Promise<void> {
+    const [row] = await t.query<{ suspended: boolean }>('SELECT suspended FROM players WHERE id = $1', [playerId]);
+    if (!row) throw refuse('session');
+    if (row.suspended) throw refuse('suspended');
+  }
+
   /** Throws when there is no free place for another member with this role. */
   async needRoom(t: Tx, familyId: string, role: MemberRole): Promise<void> {
     const [row] = await t.query<{ n: number }>('SELECT count(*) AS n FROM players WHERE family_id = $1 AND role = $2', [
@@ -242,6 +249,7 @@ export class Families {
   async pairCode(session: PlayerSession, kidId: string): Promise<PairCode> {
     return this.base.db.tx(async (t) => {
       await this.lock(t, session.familyId);
+      await this.needAwake(t, session.playerId);
       await this.needVerified(t, session.playerId);
       const [kid] = await t.query<{ role: MemberRole }>('SELECT role FROM players WHERE id = $1 AND family_id = $2', [
         kidId,
@@ -258,6 +266,7 @@ export class Families {
   async invite(session: PlayerSession): Promise<PairCode> {
     return this.base.db.tx(async (t) => {
       await this.lock(t, session.familyId);
+      await this.needAwake(t, session.playerId);
       await this.needVerified(t, session.playerId);
       await this.needRoom(t, session.familyId, 'adult');
       await t.query("DELETE FROM pair_codes WHERE family_id = $1 AND kind = 'adult'", [session.familyId]);

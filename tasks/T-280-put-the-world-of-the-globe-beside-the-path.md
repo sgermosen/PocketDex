@@ -80,13 +80,17 @@ cool, thin fog. The fourth won. In the first the hills and the ground are one ag
 fourth the way is the lightest thing, then the things beside it, then the patches.
 
 **What the lead asked for at 10:42 UTC:** the library is a page with thin pale lines and a sewn margin; the garden is a softer green, with darker trees; the stripes of the fair are straight and equally wide; trees beside the way are low (four pictures with
-somebody who waits: nobody is hidden). Evening and night were looked at for all eight, the largest letters for Cozy Hollow. There are no names on the map of the walk: all words stand on the panels. **Rain was not seen:** `g.weather('rain')` changed
-nothing in the picture of the walk, and nobody has looked for the reason.
+somebody who waits: nobody is hidden). Evening and night were looked at for all eight, the largest letters for Cozy Hollow. There are no names on the map of the walk: all words stand on the panels. **Rain was not seen:** no globe has `particles: 'rain'`, so nobody ever walks in it.
 
-**What is missing, and what the next one looks at first**
-1. The real apps. Android (code of 10:59 and 11:01 UTC, before the second row behind the way): `globe-evening` has quilt, ribbon, seams, things and hills as in the browser; `globe-walk` has the quilt, but looks across the way and shows no thing. That is what the second row is for, and nobody has seen it on Android yet. `globe-asleep` was not ready after four minutes, as in T-261. Once more, with everything: `npm run look -- phone -g "globe-walk"`
-2. The iPhone shows only the ground (look `iphone-mya0qvp0`), for the reason under *Seen from outside* above. The line it needs is in `apps/mobile/src/debug/controls.ts`, a file of T-063, T-104, T-113 and T-279. Then `npm run look -- iphone -g "globe-walk"`
-3. Two things for T-180 stand there under *Seen from outside*: `stroll` in `e2e/stage.spec.ts`, and stripes in grass and water in `globe-water` of two of three runs on GitHub, probably two versions of a square of the map on top of each other while the new one is loaded. Look at that picture first when you change the ground of a town
+**Looked at by 2026-12-30-a:** 30 December, 12:50 UTC. Played in the browser as five people (seven globes by day and in the evening, Cozy Hollow in its own scenes; small phone, tablet, Spanish without a network, largest letters with big buttons, calm and the left hand, names for a screen reader, a drumming child, 300 m in a hurry, the invented town). Changed:
+- **Evening:** snow looked like sand and the page of the library like mud, because three warm lights lay on top of each other. The sun on the ground of a walk is less golden, less so on snow and ink (`coldness` in `moods.ts`), and `SunsetWash` is half as strong (`fx/Washes.tsx`, for all globes). Test in `walk-air.test.ts`. Seen again: snow, library, harbour, quilt. The other four were not looked at again in the evening
+- **Notches beside ways and streets:** the pattern goes on below them (`floor` in `layers.ts`); square corners of boards and checks are no longer cut off (`OWN_M` in `contour.ts`). Test in `pattern.test.ts`
+- **The same thing twice side by side:** pairs closer than 14 m went from 432 to 156 over all eight globes (`bagOf` in `wayside.ts`). Test in `look.test.ts`
+- **Fewer squares drawn again while walking:** `SPARE` in `plan.ts`, for example 27 instead of 34
+
+**Real apps.** Android, code of 12:06 UTC: `globe-walk` shows quilt, armchair, floor lamp, coat stands and yarn; `globe-asleep` the quilt at night. `globe-evening` shows only the sleeping globe on the table, because 20:15 lies in the quiet hours (`debug/parade.ts:151`). iPhone, code of 11:54 UTC: quilt, way, stones and trees, **but no thing of Cozy Hollow**.
+
+**Still to be seen by others:** stripes in `globe-water` (did not come back in the last run) and `stroll` in `e2e/stage.spec.ts` stand in T-180.
 
 **Seen by the lead, 11:18 UTC**, on a photo of the real Android app with the camera of the game itself (code of 11:01, `globe-walk` of the look `phone-mya0ykbs`): quilt and stones are lovely, and the keeper stands above the card. **But whoever looks across the way sees nothing of Cozy Hollow:** eight patches, three tufts, two bushes.
 The groups stand now left, now right, every 12 to 18 metres, so there is one every 24 to 36 metres on a side, and the picture of a narrow phone is only about 8 metres wide where the keeper stands. Two ways that cost little:
@@ -96,3 +100,6 @@ The groups stand now left, now right, every 12 to 18 metres, so there is one eve
 Count it instead of looking for it: from 24 points on the ways within 80 m of home, along the way and across it, how many things of the globe lie inside the picture between 5 and 45 m? Never none, mostly two or more. That is a test of a few lines (`packages/globe/test/`), for all eight globes, with the limits of triangles as they are.
 
 And one line in `e2e/stage.spec.ts`: `stroll` puts a scene of its own over the one of the screen (`g.scene({ kind: 'globe', view: 'follow' })`), and that one does not know what the panels cover, so the keeper stands behind the card in `globe-walk.en.png`. `g.nav.reset('globe')` instead shows what a child sees, as `goForAWalk` in `debug/parade.ts` does since 11:02 UTC.
+
+**Seen by the lead, 12:45 UTC, in the real iPhone app** (code of 11:54, look `iphone-mya2vvt3`): `globe-walk` shows the quilt, the way with its stones, trees and the keeper above the card. Brown wedges between the squares are the simulator, which leaves large triangles out (T-224), and that code did not have your second row yet. It had needed six minutes for its picture and not four:
+the parade waits longer for an iPhone now. `globe-overview`, `garden`, `match` and `showcase-creature` of the same look are complete.

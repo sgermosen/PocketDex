@@ -25,7 +25,7 @@ export interface Parts extends Omit<Services, 'net' | 'realtime' | 'assets' | 'a
   /** The server knows better what time it is. */
   correctClock?(ms: number): void;
   /** See createClock(). */
-  notBefore?(time: number, heard?: number): void;
+  notBefore?(time: number, atLeast?: number): void;
   aheadBy?(): Ahead;
   fetch: Fetch;
   socket(url: string): Socket;
@@ -42,7 +42,7 @@ export interface Backstage {
   attestation: Attestation;
   random(bytes: number): Uint8Array;
   /** So late it was when something happened in the game: the clock of the phone may have lost days since. */
-  notBefore(time: number, heard?: number): void;
+  notBefore(time: number, atLeast?: number): void;
   /** So much the server has put the time back since then. */
   aheadBy(): Ahead;
   onSignedOut(listener: () => void): Unsubscribe;
@@ -114,7 +114,7 @@ export function assemble(parts: Parts): { services: Services; backstage: Backsta
       vault,
       attestation,
       random,
-      notBefore: (time, heard) => notBefore?.(time, heard),
+      notBefore: (time, atLeast) => notBefore?.(time, atLeast),
       aheadBy: () => aheadBy?.() ?? { ms: 0, isSure: true },
       onSignedOut: (listener) => net.onSignedOut(listener),
       openAssets() {

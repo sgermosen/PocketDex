@@ -98,7 +98,6 @@ All nine steps are built, and the three wishes of the lead: a pause for a whole 
 - Somebody whose first language is Spanish, or a second agent, reads the letters aloud. They differ from the table in step 4 on purpose: simple past (*pusimos*) and the quotes “ ”, as in all other letters
 - The whole `npm run check`: only its parts for the server, the console and the documents were run
 - After a restored backup, pauses and ended friendships that came later than the backup are missing. `infra/backup/forget.sql` does not know them; DEPLOYMENT 8 says to set the pauses again by hand
-- A code for a phone or an invitation that is made in the very moment of a `takenOver` for one player could survive it for its ten minutes: `families.pairCode` and `invite` trust the session that they were called with
 
 **Look at this first:** pause one player and then the family (and the other way round) in the console, and read `pauses.ts` from `lockOut` on.
 
