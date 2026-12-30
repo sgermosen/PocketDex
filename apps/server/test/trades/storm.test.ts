@@ -113,6 +113,7 @@ it('nobody is lost, doubled or changed after a storm of trades', { timeout: 600_
     if (!(await world.services.friends.related(world.db, ada.id, ben.id))) {
       // they make it up a week later, and whatever still lay on a table has run out of time by then
       world.clock.advance(BALANCE.limits.tradeDays * DAY);
+      await removeExpired(world.services.base);
       await befriend(world, ada, ben);
     }
     if (round % 5 === 4) world.clock.advance(DAY);

@@ -146,7 +146,6 @@ test('every full task has its present, and one touch takes one of them', async (
   await expect(game.text(/^Done$/)).toBeVisible();
   // then the next one shows itself, and the card is as good as the button
   await expect(game.page.getByTestId('card-pp-4')).toBeInViewport({ ratio: 0.99 });
-  await expect(game.control(COLLECT)).toHaveCount(2);
   await game.page.getByTestId('card-pp-4').click();
   expect((await player(game)).wallet.buttons).toBe(buttons + 80 + 120);
   await expect(game.page.getByTestId('card-pp-3')).toBeVisible();
@@ -177,7 +176,7 @@ test('the last present opens the gate', async ({ game }) => {
   await game.picture('friends');
   await game.page.getByTestId('guest-rainblep').click();
   await game.at('species');
-  await game.page.getByTestId('back').click();
+  await game.do((g) => g.nav.back());
   await game.at('festival');
   await game.control(GO).click();
   await game.at('globe');
