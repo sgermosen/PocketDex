@@ -212,20 +212,20 @@ test('says once that it gets dark soon, and nobody outside of the phone hears of
   await winterEvening(game, '2027-01-18T16:35');
   await game.do((g) => g.run({ type: 'outing.start', together: true }));
   await nobodyInReach(game);
-  const minute = await listen(game);
+  const minutes = await listen(game);
 
-  const quiet = await minute(MINUTE);
+  const quiet = await minutes(2 * MINUTE);
   await expect(game.text(SOON)).toBeHidden();
-  // the sun goes down a minute after five, so the light changes in this minute
-  await game.do((g) => g.setTime('2027-01-18T16:40:30'));
-  const evening = await minute(MINUTE);
+  // the sun goes down a minute after five, so the light changes in these two minutes
+  await game.do((g) => g.setTime('2027-01-18T16:40:10'));
+  const evening = await minutes(2 * MINUTE);
   await expect(game.text(SOON)).toBeVisible();
   expect(evening).toEqual(quiet);
   await game.picture('soon-dark', { also: ['small'] });
   expect((await game.state()).player.outing).toMatchObject({ sunset: false });
 
   await expect(game.text(SOON)).toBeHidden({ timeout: 20_000 });
-  expect(await minute(MINUTE)).toEqual(quiet);
+  expect(await minutes(2 * MINUTE)).toEqual(quiet);
   await expect(game.text(SOON)).toBeHidden();
 });
 

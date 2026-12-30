@@ -80,12 +80,23 @@ export function Window({ glass, onShape, hill, frame, accent, stickers, ...hands
             pointerEvents="box-none"
             testID="photo-window"
           >
-            {painted ? <Painted hill={painted} width={box.width} tall={tall} onFriend={hands.onFriend} /> : null}
+            {painted ? (
+              <Painted hill={painted} width={box.width} tall={tall} onFriend={picked ? null : hands.onFriend} />
+            ) : null}
             <View style={StyleSheet.absoluteFill} pointerEvents="none">
               <Marks marks={marks} width={box.width} tall={tall} />
             </View>
           </View>
           <View style={[styles.edge, around(box, EDGE)]} pointerEvents="none" />
+          {picked ? (
+            // the first touch beside a sticker lets go of it. Screen readers do that at the sticker itself
+            <Pressable
+              aria-hidden
+              focusable={false}
+              style={StyleSheet.absoluteFill}
+              onPress={() => hands.onChoose(null)}
+            />
+          ) : null}
           <View
             style={[styles.stickers, { left: box.x, top: box.y, width: box.width, height: box.height }]}
             pointerEvents="box-none"
@@ -148,7 +159,8 @@ function Painted({
   hill: Hill;
   width: number;
   tall: number;
-  onFriend: (key: string) => void;
+  /** null = nobody can be touched right now. */
+  onFriend: ((key: string) => void) | null;
 }) {
   const t = useText();
   const [top, low] = hill.theme.sky;
@@ -174,16 +186,16 @@ function Painted({
           />
         ),
       )}
-      {hill.friends.map(({ key, name, ...spot }) => (
+      {(onFriend ? hill.friends : []).map(({ key, name, ...spot }) => (
         <Pressable
           key={key}
           accessibilityRole="button"
           accessibilityLabel={t('photo.poseOf', { name })}
           onPress={() => {
             feel.tap();
-            onFriend(key);
+            onFriend?.(key);
           }}
-          style={square({ ...spot, size: spot.size * 0.72 }, width)}
+          style={square({ ...spot, size: Math.max(spot.size * 0.72, LEAST_TOUCH / width) }, width)}
         />
       ))}
     </View>
@@ -291,18 +303,29 @@ interface ToolsProps {
   onResize: () => void;
   onPeel: () => void;
 }
-/** Two round buttons beside the chosen sticker: below it, or above when there is no room. */
+/** Two round buttons at the chosen sticker: below it, or above when there is no room. On small phones beside the picture, there they would cover it. */
 function Tools({ sticker, box, free, onResize, onPeel }: ToolsProps) {
   const t = useText();
+  const { leftHanded } = useTheme();
   const [wide, high] = [TOUCH * 2 + SPACE.small, TOUCH + 5];
   const middle = { x: box.x + sticker.x * box.width, y: box.y + sticker.y * box.width };
   const away = Math.max(LEAST_TOUCH, sticker.size * box.width) / 2 + SPACE.small;
   const below = middle.y + away;
-  const top = below + high <= free.height ? below : middle.y - away - high;
-  const left = Math.min(Math.max(middle.x - wide / 2, SPACE.small), free.width - wide - SPACE.small);
+  const beside = box.x >= TOUCH + EDGE + SPACE.tiny;
+  const edge = (box.x - EDGE - TOUCH) / 2;
+  const at = beside
+    ? {
+        flexDirection: 'column' as const,
+        top: Math.max(0, free.height - 2 * high - SPACE.small) / 2,
+        ...(leftHanded ? { left: edge } : { right: edge }),
+      }
+    : {
+        top: below + high <= free.height ? below : middle.y - away - high,
+        left: Math.min(Math.max(middle.x - wide / 2, SPACE.small), free.width - wide - SPACE.small),
+      };
   const grows = sticker.size < SIZES[SIZES.length - 1]!;
   return (
-    <View style={[styles.tools, { left, top }]} pointerEvents="box-none">
+    <View style={[styles.tools, at]} pointerEvents="box-none">
       <IconButton
         icon={grows ? 'sign-plus' : 'sign-minus'}
         label={t(grows ? 'photo.bigger' : 'photo.smallAgain')}

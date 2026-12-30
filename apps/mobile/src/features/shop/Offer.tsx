@@ -18,7 +18,7 @@ import {
   useText,
   Words,
 } from '../../ui/index.ts';
-import type { OfferState } from './shelves.ts';
+import type { Inside, OfferState } from './shelves.ts';
 import { insideOf, lookOf, priceOf } from './shelves.ts';
 
 export function OfferPicture({ offer, size }: { offer: OfferDef; size: number }) {
@@ -55,7 +55,7 @@ export function OfferPlate({ offer, state, selected, low, onPress }: OfferPlateP
       <OfferPicture offer={offer} size={low ? 48 : 60} />
       {low ? null : (
         <View style={styles.name}>
-          <Words kind="label" align="center" lines={2}>
+          <Words kind="label" align="center" lines={3}>
             {name}
           </Words>
         </View>
@@ -83,50 +83,71 @@ export const BigPicture = ({ look, size }: { look: CosmeticDef; size: number }) 
   </View>
 );
 
-/** What somebody has touched: picture, name, what it does, what is in it. */
+/**
+ * What somebody has touched: picture, name, what it does, what is in it. On a small phone its picture is on the shelf right below, and
+ * the words of a basket only name what the small pictures show.
+ */
 export function Chosen({ offer, low }: { offer: OfferDef; low: boolean }) {
-  const t = useText();
   const { heading } = useRoom();
-  const content = useGame((g) => g.content);
-  const inside = insideOf(offer, content);
+  const inside = insideOf(
+    offer,
+    useGame((g) => g.content),
+  );
   const several = inside.length > 1;
+  if (low)
+    return (
+      <View style={styles.chosenLow} testID="chosen">
+        <Words kind="strong" ref={heading}>
+          {offer.name}
+        </Words>
+        {several ? <Pictures inside={inside} size={28} /> : <Words kind="label">{offer.description}</Words>}
+      </View>
+    );
   return (
     <View style={styles.chosen} testID="chosen">
       <View style={styles.line}>
-        <View style={[styles.tray, low && styles.trayLow]}>
-          <OfferPicture offer={offer} size={low ? 40 : 60} />
+        <View style={styles.tray}>
+          <OfferPicture offer={offer} size={56} />
         </View>
         <View style={styles.words}>
-          <Words kind={low ? 'strong' : 'heading'} {...(low ? { ref: heading } : {})}>
-            {offer.name}
-          </Words>
-          {low ? null : <Words>{offer.description}</Words>}
+          <Words kind="heading">{offer.name}</Words>
+          {several ? <Pictures inside={inside} size={34} /> : <Words>{offer.description}</Words>}
         </View>
       </View>
-      {/* the words of a basket only name what the pictures show */}
-      {low && !several ? <Words kind="label">{offer.description}</Words> : null}
-      {several ? (
-        <View style={[styles.inside, low && styles.insideLow]}>
-          {inside.map(({ icon, name, count }, i) => (
-            <View
-              key={`${icon}-${i}`}
-              accessible
-              accessibilityRole="image"
-              accessibilityLabel={count > 1 ? t('common.timesItem', { count, item: name }) : name}
-            >
-              <Icon name={icon} size={low ? 28 : 44} />
-            </View>
-          ))}
-        </View>
-      ) : null}
+      {several ? <Words kind="label">{offer.description}</Words> : null}
     </View>
   );
 }
 
-/** Instead of a button: one friendly line. */
+function Pictures({ inside, size }: { inside: readonly Inside[]; size: number }) {
+  const t = useText();
+  return (
+    <View style={styles.inside}>
+      {inside.map(({ icon, name, count }, i) => (
+        <View
+          key={`${icon}-${i}`}
+          accessible
+          accessibilityRole="image"
+          accessibilityLabel={count > 1 ? t('common.timesItem', { count, item: name }) : name}
+        >
+          <Icon name={icon} size={size} />
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Instead of a button: one friendly line. Always on honey: the colour of a globe can be red, and this is no warning. */
 export function KindLine({ icon, text, children }: { icon: IconName; text: string; children?: React.ReactNode }) {
   return (
-    <Card look="felt" stitched={false} round={ROUND.large} style={styles.kind} testID="kind-line">
+    <Card
+      look="felt"
+      colour={colours.honey}
+      stitched={false}
+      round={ROUND.large}
+      style={styles.kind}
+      testID="kind-line"
+    >
       {children}
       <View style={styles.line} accessible accessibilityLiveRegion="polite">
         <Icon name={icon} size={34} color={colours.ink} />
@@ -157,7 +178,7 @@ export function Saving({ offer, missing }: { offer: OfferDef; missing: number })
 
 const styles = StyleSheet.create({
   plate: { justifyContent: 'flex-start', paddingTop: 6, paddingBottom: 3, paddingHorizontal: 3 },
-  // two lines, so that all prices stand on one line
+  // at least two lines, and as high as the longest one: all prices stand side by side
   name: { flexGrow: 1, minHeight: 40, alignSelf: 'stretch', justifyContent: 'center' },
   price: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, minHeight: 26 },
   big: {
@@ -169,20 +190,19 @@ const styles = StyleSheet.create({
     boxShadow: SHADOW.float,
   },
   chosen: { gap: SPACE.small },
+  chosenLow: { gap: SPACE.tiny, paddingHorizontal: SPACE.tiny },
   line: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   words: { flex: 1, gap: 2 },
   tray: {
-    width: 80,
-    height: 80,
-    borderRadius: 26,
+    width: 72,
+    height: 72,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colours.paperLight,
     borderWidth: 2,
     borderColor: colours.paperEdge,
   },
-  trayLow: { width: 52, height: 52, borderRadius: 18 },
-  inside: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: SPACE.small },
-  insideLow: { gap: SPACE.tiny },
-  kind: { paddingVertical: SPACE.medium, gap: SPACE.small },
+  inside: { flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
+  kind: { paddingVertical: SPACE.small, gap: SPACE.small },
 });

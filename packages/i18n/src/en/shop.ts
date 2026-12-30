@@ -8,10 +8,10 @@ export const shop = {
     garden: 'Garden',
     clothes: 'Clothes',
   },
-  /** What Nana Mira says when a shelf is opened. Never about money, never about hurry. */
+  /** What Nana Mira says when a shelf is opened. Never about money, never about hurry. Three lines on the smallest phone: the keeper stands below. */
   nana: {
-    treats: 'Everybody has a favourite treat. Who loves popcorn?',
-    helpers: 'These help you on a walk. The thimble used to be mine.',
+    treats: 'Guess who loves popcorn!',
+    helpers: 'I never go for a walk without one of these.',
     garden: 'One more pot is one more dream.',
     clothes: 'Try it on, dear. Looking costs nothing.',
     /** Something to wear was just bought. */

@@ -23,7 +23,7 @@ Many artists drew the Brumigos, each of them one globe, and nobody has ever seen
 ## What is there already
 - Portraits of all creatures: `build/assets/creatures/<id>.webp`, transparent, 512 points, made by `npm run assets:creatures`. The finished stickers of one globe: `npm run preview -w @game/creature-factory -- --globe cozy-hollow`
 - On 24 December 222 recipes were looked at a second time. Of 82 things drawn twice that day the branch keeps the newer version. The older one is still there: `git show d9d68a7:packages/content/looks/creatures/<id>.json`
-- Loafenstein, Holedini, Wishember, Grumpresso, Grandear and Poolligator were checked for likeness on 30 December and are our own. So are the two faces of Bravigate and the one eye of Kindspector. Winkatato got a sea-green blanket, because yellow, one eye and blue belong to somebody else
+- Loafenstein, Holedini, Wishember, Grumpresso, Grandear and Poolligator were checked for likeness on 30 December and are our own. So are the two faces of Bravigate and the one eye of Kindspector. Winkatato got a sea-green blanket, because yellow, one eye and blue belong to somebody else. Vocabulorry, Gimmestar, Mushrumour, Promaybe, Grandoze, Sipphony and Lullawolf were looked at large, next to each other, and are our own; whoever sees them without names decides (last line of *Done when*)
 
 ## Steps
 1. **`tools/contact-sheet.mjs`** (a page with the pictures in Chromium and one photo of it, `playwright` is installed; no new dependency): `node tools/contact-sheet.mjs OUT.png [--globe ID | --ids a,b,c] [--size 60] [--columns 12] [--ground '#rrggbb']` puts portraits with their ids into one picture. Try it with one globe.
@@ -32,7 +32,7 @@ Many artists drew the Brumigos, each of them one globe, and nobody has ever seen
 
    | Who | What to look at |
    |---|---|
-   | **Halfalion** | had a yellow face, a red mane and a **red nose**: the clown of a fast-food chain. On 30 December the mane became raspberry and the nose teal. Look whether that is enough. It honours the lion dance: keep that respectful |
+   | Halfalion | **done on 30 December**: it had a yellow face, a red mane and a red nose, like the clown of a fast-food chain. Mane and scales are raspberry now, the nose is teal. It honours the lion dance: keep that respectful |
    | Vocabulorry | blue vehicle with a face in front, big round eyes, a grille with teeth |
    | Grandoze | blue dog with light eyebrows |
    | Cardbeep, Robstacle | boxes of cardboard as robots |

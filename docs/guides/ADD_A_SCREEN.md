@@ -282,6 +282,8 @@ One picture stays behind all screens: `import { OnStage, useStageApi } from '../
 - **Touches reach the picture only where nothing lies above it.** `OnStage` lets them through, a container of your own needs `pointerEvents="box-none"`. A `<Page>` catches all touches, also where it is empty: right for lists, wrong here.
 - **Whatever can be tapped in the picture also has a button.** Screen readers and big buttons need it, and most tests play in front of a painted sky where nothing can be tapped. `useStageMissing()` is true there.
 - A model that is not on the phone yet is an egg in the scene and a drawing in `<Portrait>`: nothing to do (T-024 loads them in time).
+  Who wants to show how much of a globe or a festival has arrived: `usePack(species.eventId ?? species.realm)` from `../../services/use-pack.ts` is 1 = there, 0 to 0.99 = on its way, -1 = missing;
+  `services.assets.ensure(id)` loads it and rejects without a network.
 - A screen with an opaque ground of its own calls `useCoversStage()`: the hidden picture rests and the phone stays cool. `<Page ground="paper">` does it by itself.
 
 | You want to | Write |
@@ -464,9 +466,7 @@ Source with comments: `apps/mobile/src/debug/controls.ts`. In the console of `np
 
 Do not build these inside a feature. If you need one that is not there yet, add its task to `needs`, or do it by hand as described above and change over later.
 
-| Helper | Task |
-|---|---|
-| `usePack(id)`: how much of the models of a globe is there | T-040 |
+At the moment nobody needs one. A new one gets a table here: the helper, and its task.
 
 ## 18. Easy to get wrong
 

@@ -20,7 +20,7 @@ test('with 36 buttons: everything can be looked at, and the way outside is shown
   await game.open({ age: 'little', at: MAY });
   await buttons(game, 36);
   await open(game);
-  await expect(game.text(/Who loves popcorn/)).toBeVisible();
+  await expect(game.text(/Guess who loves popcorn/)).toBeVisible();
   await game.picture('treats', { also: ['small', 'tablet'] });
   await game.tap(/^Treat Basket/);
   await expect(game.text('24 more buttons. A walk brings some.')).toBeVisible();
@@ -28,7 +28,7 @@ test('with 36 buttons: everything can be looked at, and the way outside is shown
   await expect(game.page.getByTestId('chosen').getByRole('img', { name: 'Popcorn' })).toBeVisible();
   await game.picture('saving', { also: ['small', 'tablet'] });
   await game.tap('Clothes');
-  await game.tap(/^Sun Hat/);
+  await game.tap(/^Big Sun Hat/);
   await game.picture('saving-near', { also: ['small'] });
   await game.tap(/^Star Pyjamas/);
   await expect(game.text('Every Brumigo you help brings some.')).toBeVisible();
@@ -85,7 +85,7 @@ test('three hats are tried on, and nothing has changed', async ({ game }) => {
   await expect(game.text(/Looking costs nothing/)).toBeVisible();
   await game.picture('clothes', { also: ['small', 'tablet'] });
   const before = await player(game);
-  for (const hat of [/^Sun Hat/, /^Party/, /^Frog/]) await game.tap(hat);
+  for (const hat of [/^Big Sun Hat/, /^Party Hat/, /^Frog Hat/]) await game.tap(hat);
   await game.picture('trying-on', { also: ['small', 'tablet'] });
   const after = await player(game);
   expect(after.wardrobe).toEqual(before.wardrobe);
@@ -101,7 +101,7 @@ test('a hat is bought and put on, also without a network', async ({ game }) => {
   await buttons(game, 3000);
   await game.do((g) => g.offline(true));
   await open(game, 'wardrobe');
-  await game.tap(/^Sun Hat/);
+  await game.tap(/^Big Sun Hat/);
   await game.tap(/^Buy, 220/);
   await expect(game.text('It suits you.')).toBeVisible();
   await game.picture('suits-you', { also: ['small', 'tablet'] });
@@ -109,10 +109,10 @@ test('a hat is bought and put on, also without a network', async ({ game }) => {
   expect((await player(game)).wardrobe.equipped.hat).toBeUndefined();
   await game.tap('Put it on');
   expect((await player(game)).wardrobe.equipped.hat).toBe('hat-sun');
-  await game.tap(/^Sun Hat\. This is yours/);
+  await game.tap(/^Big Sun Hat\. This is yours/);
   await expect(game.page.getByTestId('kind-line').getByText('This is yours')).toBeVisible();
   await game.picture('worn', { also: ['small'] });
-  await game.tap(/^Berry/);
+  await game.tap(/^Berry Glass/);
   await game.picture('glass', { also: ['small'] });
 });
 
@@ -161,8 +161,8 @@ test('the keeper on its podium wears it at once', async ({ game }) => {
   await game.open({ age: 'kid', at: MAY, stage: true });
   await buttons(game, 3000);
   await open(game, 'wardrobe');
-  await game.tap(/^Frog/);
+  await game.tap(/^Frog Hat/);
   await game.picture('podium-frog', { languages: ['en'], also: ['small'] });
-  await game.tap(/^Berry/);
+  await game.tap(/^Berry Glass/);
   await game.picture('podium-glass', { languages: ['en'], also: ['small'] });
 });

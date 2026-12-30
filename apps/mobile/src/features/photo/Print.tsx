@@ -34,7 +34,7 @@ export function Print({ uri, tall }: { uri: string; tall: number }) {
   );
 }
 const PAPER = 11;
-const ROOM = 20;
+const ROOM = 26;
 
 /** The light of the camera. It is gone at once, and only there when nobody has asked for calm. */
 function Flash() {

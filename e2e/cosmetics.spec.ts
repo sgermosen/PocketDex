@@ -1,4 +1,5 @@
 /** Everything to wear and to hold: each plate in the gallery, each glass around the globe, each ribbon in the hand. */
+import { BALANCE } from '@game/core';
 import type { Game } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
 
@@ -66,5 +67,23 @@ test('every glass around the globe', async ({ game }) => {
     await overview(game);
     await game.page.waitForTimeout(3_000);
     await game.picture(id, { languages: ['en'] });
+  }
+});
+
+test('our own edge from close by', async ({ game }) => {
+  test.setTimeout(150_000);
+  await game.open({ age: 'kid', stage: true });
+  await game.do((g) => g.give([{ type: 'cosmetic', id: 'globe-starry' }]));
+  await game.do(async (g, edge) => {
+    g.run({ type: 'outing.start', together: true });
+    await g.place(edge);
+    await g.move('stroll');
+    await g.strollTo(0, edge - 22);
+  }, BALANCE.reach.defaultGlobeM);
+  await game.do((g) => g.scene({ kind: 'globe', view: 'follow' }));
+  for (const id of ['globe-classic', 'globe-starry']) {
+    await game.do((g, id) => g.run({ type: 'wardrobe.equip', slot: 'globe', id }), id);
+    expect(await game.do((g) => g.stage(40_000, true)), 'the scene should be ready').toBe(true);
+    await game.picture(`edge-${id}`, { languages: ['en'] });
   }
 });

@@ -12,7 +12,7 @@ import type { StickerIcon } from './picture.ts';
 import { STICKERS, stickerDrawing } from './picture.ts';
 
 /** Every plate has the same size on every shelf: the picture above must not change its shape when another shelf comes. */
-export const usePlate = (): number => (useWindowDimensions().height < 620 ? 60 : 74);
+export const usePlate = (): number => (useWindowDimensions().height < 620 ? 56 : 74);
 
 export interface FriendsShelfProps {
   /** In the order in which they stood there when the screen was opened. */
