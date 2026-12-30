@@ -1,15 +1,13 @@
-import type { AvatarLook, TradeInfo } from '@game/core';
+import type { TradeInfo } from '@game/core';
 import { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 import { nav } from '../../nav/index.ts';
 import { useGame, useSession } from '../../state/index.ts';
 import type { Person } from '../../state/people.ts';
 import { peopleOf, useFriends } from '../../state/people.ts';
 import { Button, EmptyState, Loading, Page, PeoplePicker, Trouble, useSaid, useText } from '../../ui/index.ts';
 import { ChooseFriend } from './ChooseFriend.tsx';
+import { EmptyTable } from './EmptyTable.tsx';
 import { refusal } from './refusal.ts';
-import { TwoHands } from './TwoHands.tsx';
-import { LOWEST } from './table.ts';
 import { partners } from './trades.ts';
 import { trading } from './use-trades.ts';
 
@@ -114,22 +112,3 @@ function Pages({ people, away, onBack, onBegun }: BeginTradeProps & { people: Pe
     </Page>
   );
 }
-
-/** The table before anybody lies on it: the own hand is there already, and whoever is chosen holds out a hand, too. It only takes the room that is left. */
-function EmptyTable({ other }: { other: Person | null }) {
-  const t = useText();
-  const own = useGame((g) => g.player.profile.avatar);
-  const [room, setRoom] = useState(0);
-  const seat = (name: string, avatar: AvatarLook) => ({ name, avatar, offer: null, nodded: false });
-  return (
-    <View style={styles.room} onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout.height)} aria-hidden>
-      {room >= LOWEST ? (
-        <View style={StyleSheet.absoluteFill}>
-          <TwoHands mine={seat(t('family.you'), own)} other={other && seat(t.nickname(other.nickname), other.avatar)} />
-        </View>
-      ) : null}
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({ room: { flexGrow: 1 } });

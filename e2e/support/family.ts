@@ -45,6 +45,7 @@ export async function confirm(game: Game, email: string): Promise<void> {
   const browser = await game.page.context().newPage();
   const confirmed = browser.waitForResponse((reply) => reply.url().endsWith('/v1/auth/verify-email') && reply.ok());
   await browser.goto(link);
+  await browser.getByRole('button', { name: 'This is my address' }).click();
   await confirmed;
   await browser.close();
   await game.do((g) => g.stores.session.getState().refresh());
