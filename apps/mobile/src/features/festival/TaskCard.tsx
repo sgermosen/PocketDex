@@ -7,13 +7,15 @@ import type { Task } from './poster.ts';
 
 export interface TaskCardProps {
   task: Task;
+  /** The presents have room beside the words. */
+  wide: boolean;
   /** Its presents are on their way to the top. They leave their room behind, so that nothing moves under the finger. */
   leaving: boolean;
   onCollect: () => void;
 }
 
 /** The task that was chosen on the path: what there is to do, how far it is, and what it brings. A full one is collected with a touch. */
-export function TaskCard({ task, leaving, onCollect }: TaskCardProps) {
+export function TaskCard({ task, wide, leaving, onCollect }: TaskCardProps) {
   const t = useText();
   const content = useGame((g) => g.content);
   const album = useGame((g) => g.player.album);
@@ -28,17 +30,18 @@ export function TaskCard({ task, leaving, onCollect }: TaskCardProps) {
       title={quest.title}
       words={quest.text}
       ringing={status === 'full'}
-      style={styles.goal}
+      style={[styles.goal, wide && styles.beside]}
     />
   );
   const rewards = <Presents grants={quest.rewards} met={met} />;
+  const card = [styles.card, wide && styles.wide];
   if (status === 'full')
     return (
       <Card
         look="felt"
         onPress={onCollect}
         label={inSentences([quest.title, t('common.button.done'), ...presents, t('quests.collect')])}
-        style={styles.card}
+        style={card}
         testID={`card-${quest.id}`}
       >
         {goal}
@@ -55,7 +58,7 @@ export function TaskCard({ task, leaving, onCollect }: TaskCardProps) {
         done ? undefined : t.list(presents),
       ])}
     >
-      <Card style={styles.card} testID={`card-${quest.id}`}>
+      <Card style={card} testID={`card-${quest.id}`}>
         {goal}
         {leaving ? <View style={styles.gone}>{rewards}</View> : done ? null : rewards}
       </Card>
@@ -65,6 +68,8 @@ export function TaskCard({ task, leaving, onCollect }: TaskCardProps) {
 
 const styles = StyleSheet.create({
   card: { padding: 14, gap: SPACE.medium },
+  wide: { flexDirection: 'row', alignItems: 'center', gap: SPACE.normal },
   goal: { alignItems: 'flex-start' },
+  beside: { flex: 1 },
   gone: { opacity: 0 },
 });

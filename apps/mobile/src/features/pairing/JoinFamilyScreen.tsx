@@ -70,7 +70,13 @@ export function JoinFamilyScreen({ params }: { params: Screens['joinFamily'] }) 
 function WhoPlaysHere({ onAnswer }: { onAnswer(who: Answer): void }) {
   const t = useText();
   return (
-    <Leaf title={t('pairing.join.title')} back={null} heading={t('pairing.join.who')} testID="pairing-join">
+    <Leaf
+      title={t('pairing.join.title')}
+      back={null}
+      icon="phone-pair"
+      heading={t('pairing.join.who')}
+      testID="pairing-join"
+    >
       <ChildOrGrownUp
         child={{
           text: t('pairing.join.childText'),

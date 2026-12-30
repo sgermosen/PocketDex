@@ -54,6 +54,8 @@ Dependencies point downwards only: apps → globe/i18n → content → core. `co
 
 Decisions with alternatives: [`docs/adr`](adr). The web target of the app is **only a test harness**: it runs the same screens and the
 same C++ 3D engine (compiled to WebAssembly) in headless Chromium, so that every change can be checked without a phone.
+So that this is worth something, phones lay out by the rules of the browser, too (`LikeTheBrowser` in `src/Root.tsx`). By React Native's own, older ones a button that is only as
+wide as its word fills all the height there is, and a question loses its words. No browser test can see that.
 
 ## 4. The app
 

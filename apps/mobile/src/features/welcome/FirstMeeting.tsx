@@ -12,7 +12,7 @@ import { services } from '../../services/index.ts';
 import { OnStage, useStageApi, useStageMissing } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
 import type { SpeakerProps } from '../../ui/index.ts';
-import { Button, FirstMoments, GrownUpLine, useText, useTheme } from '../../ui/index.ts';
+import { Button, FirstMoments, GrownUpLine, useCrowded, useText, useTheme } from '../../ui/index.ts';
 import { FirstPage } from './FirstPage.tsx';
 import { JoinsUs } from './JoinsUs.tsx';
 import { Meadow } from './Meadow.tsx';
@@ -45,6 +45,7 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
   const t = useText();
   const { readAloud } = useTheme();
   const inFront = useInFront();
+  const crowded = useCrowded();
   const stage = useStageApi();
   const missing = useStageMissing();
   const curtain = useCurtain();
@@ -76,7 +77,9 @@ export function FirstMeeting({ species, music, onTied, onDone }: FirstMeetingPro
       const question = readAloud
         ? t('encounter.feel.askAloud', { first, second: second.toLocaleLowerCase(), third: third.toLocaleLowerCase() })
         : t('encounter.feel.ask');
-      return { text: `${t('onboarding.meeting.mist', { name: species.name })} ${question}`, face: 'calm' };
+      // with very large letters both sentences would hide the one that they talk about
+      const look = crowded ? '' : `${t('onboarding.meeting.mist', { name: species.name })} `;
+      return { text: `${look}${question}`, face: 'calm' };
     }
     if (step === 'need')
       return charm && charm !== soft

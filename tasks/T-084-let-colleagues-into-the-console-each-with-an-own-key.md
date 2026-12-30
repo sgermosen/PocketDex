@@ -84,19 +84,21 @@ log that you build here, so both have to be right the first time.
 
 ## Done when
 - [x] `npm run cli -w @game/server create-admin you@example.com`, then `npm run dev`: a first visit with a real authenticator app works at http://localhost:5173 (seen on 30 December with a program that reads the QR code from the screen and computes the codes by RFC 6238; nobody has held a phone in front of it yet)
-- [x] `access.test.ts` and `team.test.ts` are green on both databases, and `test/cli.test.ts` without a change (with `door`, `guesses`, `audit`, `attacks`, `storm` and `jobs`: 101 tests on each)
-- [x] A second agent has read the guard, the log-in and the locks, and has tried to get in without a code (30 December: nobody got in without one; what was open elsewhere is listed below)
+- [x] `access.test.ts` and `team.test.ts` are green on both databases, and `test/cli.test.ts` without a change (with `door`, `guesses`, `audit`, `attacks`, `storm` and `jobs`: 102 tests on each)
+- [x] A second agent has read the guard, the log-in and the locks, and has tried to get in without a code (30 December: there was one way in, it is closed; everything that was open is listed below)
 - [ ] `npm run check` is green, and the ten routes are gone from `npm run status -- --details`
 
 ## Where it stands
 **Works:** all steps. Looked at by 2026-12-29-a: on 30 December somebody who did not build it attacked it, repaired what was open and wrote a test for each hole.
 
-**Seen on 30 December:** the `verify` command on both databases (101 tests of `console/`, `jobs` and `cli`, 359 of the pages); the walks `team`, `firstVisit` and `anotherPhone`; and a whole visit in a real browser in front of the real server with an app that reads the QR code from the screen: `create-admin`, own password, invite, a one-time password
+**Seen on 30 December:** the `verify` command on both databases (102 tests of `console/`, `jobs` and `cli`, 360 of the pages); the walks `team`, `firstVisit` and `anotherPhone`; and a whole visit in a real browser in front of the real server with an app that reads the QR code from the screen: `create-admin`, own password, invite, a one-time password
 typed in small letters with spaces, a forgotten password, a used code, a recovery code, another phone with a wrong and then the right password. **Missing:** nobody has held a real phone in front of it yet.
 
 **Is each protection proven?** In a copy of the server 63 of them were taken away one at a time by the builder and 13 by the attack (a nonce, a lock, a condition in a statement, a limit, a rule of the database): a test notices every single one, those about locks only on PostgreSQL.
 
 **What the attack found and repaired** (tests in `test/console/attacks.test.ts`):
+- **A way in without a code.** While an owner has unlinked the app of somebody, the password alone opens the first steps. Whoever knew it could sign in then, wait quietly, and was completely inside in the moment when the person linked the new phone: the guard asks whether the person has an app, not whether this session has ever shown a code.
+  Now linking an app ends all other sessions of this person, as a new password does; the page *My account* says so
 - **A session that an owner was just ending could still finish what was under way:** save another password, link another app, invite another owner. The person was locked out, or a thief had a way back in, although all sessions had ended. Now each of these asks once more for the own session after it holds the lock of the person (`stillIn` in `staff.ts`), in
   a statement of its own, because one that has waited for a lock still sees the sessions of before
 - **A crowd in front of the console could keep all families from logging in.** `POST /admin/api/login` is the only public route that checks a password without a work challenge, and all passwords waited in one queue with two places. The console now has a queue of its own with one place (`staff.passwords`). `ADMIN_NETWORKS` is still the first door

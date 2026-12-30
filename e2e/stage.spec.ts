@@ -191,8 +191,7 @@ async function garden(game: Game, visit: Visit): Promise<void> {
 }
 /** On a slow computer one size after the other: E2E_SIZES=tablet npm run e2e -- stage -g garden */
 const LOOKS = (process.env.E2E_SIZES?.split(',') ?? ['phone', 'small', 'tablet']) as [Size, ...Size[]];
-async function look(game: Game, name: string): Promise<void> {
-  const [first, ...also] = LOOKS;
+async function look(game: Game, name: string, [first, ...also] = LOOKS): Promise<void> {
   await game.page.setViewportSize(SIZES[first]);
   await game.picture(first === 'phone' ? name : `${name}.${first}`, { also, languages: ['en'] });
 }
@@ -212,7 +211,12 @@ test.describe('garden', () => {
   test('garden from close by: a friend that somebody looks at', async ({ game }) => {
     await game.open({ age: 'kid', stage: true });
     await garden(game, { friends: FAMILY.slice(0, 7), focus: 'mallowink' });
-    await look(game, 'garden-focus');
+    for (const size of LOOKS) {
+      await game.page.setViewportSize(SIZES[size]);
+      // on every screen the camera finds another free side, and the friend needs a moment to turn its head
+      await game.everythingOnStage({ longer: 0.6 });
+      await look(game, 'garden-focus', [size]);
+    }
   });
 
   test('garden at night', async ({ game }) => {

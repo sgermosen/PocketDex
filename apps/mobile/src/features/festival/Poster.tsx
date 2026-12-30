@@ -21,8 +21,12 @@ import { Ticket } from './Ticket.tsx';
 import { useTelling } from './use-telling.ts';
 
 /** Text and cards do not get wider, so that a line can be read in one go. */
-const COLUMN = 520;
+const COLUMN = 600;
 const NARROW = 280;
+/** From here on it is a sheet that a whole family stands around: everything is larger. */
+const WIDE = 480;
+/** On a narrow one the card is pinned over the edges, so that its words need fewer lines and its presents can be seen. */
+const CARD_AIR = 6;
 
 /** Places that the eye can be led to. */
 export const CARD = 'card';
@@ -69,12 +73,11 @@ export function Poster({
   const inner = width - 2 * (EDGE + air);
   const column = Math.min(inner, COLUMN);
   const narrow = inner < NARROW;
+  const wide = inner >= WIDE;
   const { from, to, yearly } = datesOf(event);
   const icon: IconName = iconOr(event.theme.icon, 'sun');
   const [extra] = Object.keys(event.bonus ?? {}) as (keyof NonNullable<EventDef['bonus']>)[];
   const bonus = extra ? BONUS[extra] : undefined;
-  /** A number stays with the word beside it. */
-  const day = (date: string): string => t.date(date).replace(/(\d) /, '$1\u00a0').replace(/ (\d)/, '\u00a0$1');
   const guests = useMemo(() => (poster ? guestsOf(poster) : []), [poster]);
 
   return (
@@ -83,17 +86,19 @@ export function Poster({
         <Headline name={event.name} print={print} width={inner} />
         <PrintPicture print={print} width={inner} says={inSentences([event.name, event.tagline])} />
         <View style={styles.ribbon}>
-          <Ribbon text={event.tagline} inks={inks} />
+          <Ribbon text={event.tagline} inks={inks} large={wide} />
         </View>
       </View>
       <View style={[styles.column, { width: column }]}>
         <Dates
           text={
-            poster ? t('festival.dates', { from: day(from), to: day(to) }) : t('festival.begins', { date: day(from) })
+            poster
+              ? t('festival.dates', { from: t.date(from), to: t.date(to) })
+              : t('festival.begins', { date: t.date(from) })
           }
           {...(yearly ? { again: t('festival.yearly') } : {})}
           inks={inks}
-          narrow={narrow}
+          room={narrow ? 'narrow' : wide ? 'wide' : 'normal'}
         />
         <View style={styles.story}>
           <Divider width={column} inks={inks}>
@@ -104,7 +109,9 @@ export function Poster({
               testID="listen"
             />
           </Divider>
-          <Words align="center">{event.description}</Words>
+          <Words align="center" style={wide ? styles.large : undefined}>
+            {event.description}
+          </Words>
         </View>
       </View>
       {poster ? (
@@ -119,9 +126,13 @@ export function Poster({
                 inks={inks}
                 accent={accent}
               />
-              <View ref={place?.(CARD)} collapsable={false}>
+              <View
+                ref={place?.(CARD)}
+                collapsable={false}
+                style={narrow && { marginHorizontal: CARD_AIR - EDGE - air }}
+              >
                 {chosen ? (
-                  <TaskCard task={chosen} leaving={busy} onCollect={() => onCollect?.(chosen.quest.id)} />
+                  <TaskCard task={chosen} wide={wide} leaving={busy} onCollect={() => onCollect?.(chosen.quest.id)} />
                 ) : (
                   <Speaker face="happy" text={t('festival.allDone')} />
                 )}
@@ -189,6 +200,7 @@ const styles = StyleSheet.create({
   ribbon: { marginTop: -SPACE.large },
   column: { alignSelf: 'center' },
   story: { marginTop: SPACE.normal, gap: SPACE.small },
+  large: { fontSize: 20, lineHeight: 30 },
   path: { marginTop: SPACE.large },
   end: { marginTop: SPACE.large, gap: SPACE.normal },
 });

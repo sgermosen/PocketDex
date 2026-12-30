@@ -123,7 +123,7 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 | | Do this | Right is | iPhone | Good | Cheap |
 |---|---|---|---|---|---|
 | S1 | *Photo spot*, *Keep it* | iPhone: one question, only for adding pictures. Android 11 and newer: no question. Android 8 to 10: the phone lets you choose a folder. The picture is there, and after a *no* the game says that it was not kept | – | – | – |
-| S2 | The door for grown-ups: with a face or finger, and on a phone without any lock | The question of the phone, well above the page. Without a lock a multiplication | – | – | – |
+| S2 | The door for grown-ups: with a face or finger, and on a phone without any lock | The question of the phone, well above the page. Without a lock a multiplication, on a card with a title and a reason above it | – | – | – |
 | S3 | Type. B: shake, *Gallery*, *Typing*, then *Password* on the page, *In a sheet* and *In a question*. With and without the row of suggestions. After Android's back button has closed the keyboard, the same field again. After another app was in front. On an iPad with the floating keyboard | The field with its note and *Go on* stay above the keyboard, all comes back when it closes, and pulling the page puts it away. **Android once below version 15 and once from 15 on** | – | – | – |
 | S4 | A code between two phones: *A code for ...* on one, *A child* on the other. Then once more with the camera app of the phone | Read in a second or two, no wrong corners on the camera picture. From the camera app the game opens and asks for a grown-up | – | – | – |
 | S5 | Open a page in the internet, *Write to us* on a phone without a mail app, *Export* (on an iPad too) | The page opens, somebody says what is missing, and the window for sharing stands on the screen | – | – | – |
@@ -137,7 +137,7 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 
 | | Do this | Right is | iPhone | Good | Cheap |
 |---|---|---|---|---|---|
-| V1 | Welcome, globe, a meeting, garden, album, wardrobe, photo spot: look at every edge | No small holes at the edge of the picture, no grey or white sheets, nobody without colours | – | – | – |
+| V1 | Welcome, globe (also while you walk), a meeting, garden, album, wardrobe, photo spot: look at every edge | No black or pale holes at the edge of the picture or in the ground of the globe, no grey or white sheets, nobody without colours | – | – | – |
 | V2 | A minute in front of the lamps and wells of the globe | They sway without a stop, and one that was far away goes on where it was | – | – | – |
 | V3 | Leaves, stars and snow around clothes, the Mist, the glass of the wardrobe | Small and soft, in the same size as in the browser | – | – | – |
 | V4 | Album: turn pages with a finger from the edge | The page follows, and the gesture "back" of the system never gets in between | – | – | – |
@@ -167,6 +167,7 @@ Fill it in here, one column for each phone. A phone that folds gets a column of 
 | R10 | `colorWriteMask` in `src/stage/look/materials.ts` and `sprite-materials.ts` |
 | R11 | Android draws the camera into a surface that a copy of the view may leave black. The engine has its own way: `sceneNavigator.takeScreenshot(name, false)` in `src/stage/picture.native.ts`, never `true`, which would save it at once |
 | H1 | The shadow first: `shadowMap` in `src/stage/quality.ts` |
+| S2 | A card as tall as the phone, without its words: `LikeTheBrowser` in `src/Root.tsx`. The same for any button that is much too tall |
 | S3 | `src/ui/keyboard-room.ts` and `src/ui/keyboard.ts` |
-| V1 | `src/stage/look/sprite-materials.ts` for sheets. The holes were seen in the simulator of iPhones only, where a surface reaches beyond the picture ([T-096](../../tasks/T-096-make-the-native-builds-green.md)) |
+| V1 | `src/stage/look/sprite-materials.ts` for sheets. Holes: the simulator of iPhones leaves out large triangles that reach far beyond the picture, one piece of the sky or every other one of the ground of the globe ([T-224](../../tasks/T-224-see-every-scene-in-the-real-iphone-app.md)). A real graphics chip cuts them. If it does not: `SKY_RADIUS` in `src/stage/look/Weather.tsx`, the walls of the attic and the ground of the globe need smaller pieces |
 | V9 | `src/ui/surfaces/FirstMoments.tsx`: a gesture on Android looks for its goal without asking what lies above it |

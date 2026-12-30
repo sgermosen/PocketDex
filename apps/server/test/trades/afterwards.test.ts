@@ -64,28 +64,27 @@ it('what is out of time is written down in silence, and nobody is asked any more
   for (const kid of [ada, ben]) expect(await questionsOf(world, kid)).toHaveLength(1);
 });
 
-it('the job goes past a table where somebody is busy, and does not make anybody wait', async () => {
-  // the embedded database has one connection, so nobody can ever be busy there
-  if (world.db.kind === 'embedded') return;
+// the embedded database has one connection, so nobody can ever be busy there
+it.runIf(process.env['TEST_DATABASE_URL'])('the job goes past a table where somebody is busy', async () => {
   const { one, two } = await neighbours(world);
   const [busy, quiet] = [await nodded(world, one.kid, two.kid), await nodded(world, two.kid, one.kid)];
   world.clock.advance(tradeDays * DAY);
-  let said = '';
-  let done = (): void => {};
-  const jobIsDone = new Promise<void>((resolve) => {
-    done = resolve;
+  let held = (): void => {};
+  let leaves = (): void => {};
+  const isHeld = new Promise<void>((resolve) => {
+    held = resolve;
   });
-  await Promise.all([
-    world.db.tx(async (t) => {
-      await t.query('SELECT 1 FROM trades WHERE id = $1 FOR UPDATE', [busy.id]);
-      await jobIsDone;
-    }),
-    // in a turn of its own, outside of that transaction
-    new Promise((resolve) => setTimeout(resolve, 200)).then(async () => {
-      said = await everyFewMinutes();
-      done();
-    }),
-  ]);
+  const hasLeft = new Promise<void>((resolve) => {
+    leaves = resolve;
+  });
+  const somebody = world.db.tx(async (t) => {
+    await t.query('SELECT 1 FROM trades WHERE id = $1 FOR UPDATE', [busy.id]);
+    held();
+    await hasLeft;
+  });
+  await isHeld;
+  const said = await everyFewMinutes().finally(leaves);
+  await somebody;
   expect(said).toMatch(/ 1 trades out of time$/);
   const statusInTheTable = async (id: string) =>
     (await world.db.query<{ status: string }>('SELECT status FROM trades WHERE id = $1', [id]))[0]!.status;

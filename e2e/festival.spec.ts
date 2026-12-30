@@ -81,7 +81,7 @@ test('the poster unrolls once. From then on it simply hangs there', async ({ gam
     .poll(async () => (await player(game)).flags['seen:festival:home-lights'], { message: 'it hangs' })
     .toBe(2026);
   await expect(game.page.getByRole('heading', { name: 'Festival of Home Lights' })).toBeVisible();
-  await expect(game.text(/^From December.15 to January.7$/)).toBeVisible();
+  await expect(game.page.getByLabel('From December 15 to January 7')).toBeVisible();
   await expect(game.page.getByLabel('Comes back every year')).toBeVisible();
   await game.page.waitForTimeout(2_500);
   await game.picture('home-lights', { also: ['small', 'tablet'] });
@@ -203,7 +203,7 @@ test('between two festivals the poster of the next one hangs there, and nothing 
   await game.open({ at: '2026-05-25T15:00' });
   await open(game);
   await expect(game.page.getByRole('heading', { name: 'Long Light' })).toBeVisible();
-  await expect(game.text(/^Begins on June.14$/)).toBeVisible();
+  await expect(game.page.getByLabel('Begins on June 14')).toBeVisible();
   await expect(game.page.locator('[data-testid^="task-"]')).toHaveCount(0);
   await expect(game.page.getByTestId('memory')).toHaveCount(0);
   await game.picture('next', { also: ['small', 'tablet'] });

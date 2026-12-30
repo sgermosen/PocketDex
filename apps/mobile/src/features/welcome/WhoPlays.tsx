@@ -1,6 +1,7 @@
 import type { AgeBand } from '@game/core';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { nav } from '../../nav/index.ts';
 import { OnStage } from '../../stage/index.ts';
 import { useDevice, useGame } from '../../state/index.ts';
@@ -12,6 +13,7 @@ import {
   keeperDrawing,
   READING_WIDTH,
   SPACE,
+  useCrowded,
   useText,
   useTheme,
   Words,
@@ -32,12 +34,16 @@ const TALLEST = 92;
 const COLUMNS = 2;
 /** From this height on there is room for larger ones. */
 const TABLET = 1_000;
+/** What OnStage keeps free below a footer. */
+const BELOW = SPACE.small + SPACE.normal;
 
 /** Beat 2. Whoever plays is found by size, not by a birthday. */
 export function WhoPlays({ onChosen, onFoot }: { onChosen(): void; onFoot(points: number): void }) {
   const t = useText();
   const { calm } = useTheme();
   const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const crowded = useCrowded();
   // somebody came back to correct it
   const chosen = useGame((g) => (g.phase === 'playing' ? g.player.profile.ageBand : null));
   const room = Math.min(width, READING_WIDTH) - SPACE.normal * 2;
@@ -55,66 +61,81 @@ export function WhoPlays({ onChosen, onFoot }: { onChosen(): void; onFoot(points
     onChosen();
   };
 
+  const answers = (
+    <>
+      <View style={styles.players}>
+        {PLAYERS.map(({ band, tall }, i) => (
+          <Animated.View
+            key={band}
+            entering={
+              calm
+                ? FadeIn.duration(200)
+                : ZoomIn.delay(120 + i * 90)
+                    .springify()
+                    .damping(14)
+                    .stiffness(240)
+            }
+            style={{ width: wide }}
+          >
+            <Card
+              look="felt"
+              colour={FIGURES[band].colour}
+              label={t(`common.ageBand.${band}`)}
+              selected={chosen === band}
+              onPress={() => choose(band)}
+              style={styles.player}
+              testID={`age-${band}`}
+            >
+              <View style={[styles.stands, { height: TALLEST * scale }]}>
+                <Drawn drawing={keeperDrawing(FIGURES[band].look)} size={tall * scale} />
+              </View>
+              <Words kind="button" align="center" lines={2} style={styles.age}>
+                {t(`common.ageBand.${band}`)}
+              </Words>
+            </Card>
+          </Animated.View>
+        ))}
+      </View>
+      <View style={styles.others}>
+        {nav.has('joinFamily') ? (
+          <Button
+            label={t('onboarding.who.already')}
+            icon="tab-family"
+            kind="secondary"
+            onPress={() => nav.push('joinFamily')}
+            testID="welcome-join"
+          />
+        ) : null}
+        {nav.has('legal') ? (
+          <Button
+            label={t('onboarding.who.remember')}
+            icon="safety"
+            kind="secondary"
+            onPress={() => nav.push('legal', { text: 'privacy-for-children' })}
+            testID="welcome-privacy"
+          />
+        ) : null}
+      </View>
+    </>
+  );
+
   return (
     <OnStage
       scene={{ kind: 'title', lit: true }}
       under={<Talk text={t('onboarding.who.ask')} face="happy" />}
       footer={
-        <>
-          <View style={styles.players}>
-            {PLAYERS.map(({ band, tall }, i) => (
-              <Animated.View
-                key={band}
-                entering={
-                  calm
-                    ? FadeIn.duration(200)
-                    : ZoomIn.delay(120 + i * 90)
-                        .springify()
-                        .damping(14)
-                        .stiffness(240)
-                }
-                style={{ width: wide }}
-              >
-                <Card
-                  look="felt"
-                  colour={FIGURES[band].colour}
-                  label={t(`common.ageBand.${band}`)}
-                  selected={chosen === band}
-                  onPress={() => choose(band)}
-                  style={styles.player}
-                  testID={`age-${band}`}
-                >
-                  <View style={[styles.stands, { height: TALLEST * scale }]}>
-                    <Drawn drawing={keeperDrawing(FIGURES[band].look)} size={tall * scale} />
-                  </View>
-                  <Words kind="button" align="center" lines={2} style={styles.age}>
-                    {t(`common.ageBand.${band}`)}
-                  </Words>
-                </Card>
-              </Animated.View>
-            ))}
-          </View>
-          <View style={styles.others}>
-            {nav.has('joinFamily') ? (
-              <Button
-                label={t('onboarding.who.already')}
-                icon="tab-family"
-                kind="secondary"
-                onPress={() => nav.push('joinFamily')}
-                testID="welcome-join"
-              />
-            ) : null}
-            {nav.has('legal') ? (
-              <Button
-                label={t('onboarding.who.remember')}
-                icon="safety"
-                kind="secondary"
-                onPress={() => nav.push('legal', { text: 'privacy-for-children' })}
-                testID="welcome-privacy"
-              />
-            ) : null}
-          </View>
-        </>
+        crowded ? (
+          <ScrollView
+            style={[styles.window, { marginBottom: -(insets.bottom + BELOW) }]}
+            contentContainerStyle={[styles.pulled, { paddingBottom: insets.bottom + BELOW }]}
+            alwaysBounceVertical={false}
+            showsVerticalScrollIndicator={false}
+          >
+            {answers}
+          </ScrollView>
+        ) : (
+          answers
+        )
       }
       instead={<DrawnLantern size={lantern} />}
     >
@@ -129,4 +150,7 @@ const styles = StyleSheet.create({
   stands: { justifyContent: 'flex-end' },
   age: { fontSize: 17, lineHeight: 22, marginHorizontal: -SPACE.tiny },
   others: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: SPACE.small },
+  // very large letters: it runs out at the edge of the glass, so everybody sees that there is more. Shadows reach over the column
+  window: { flexShrink: 1, marginHorizontal: -SPACE.normal },
+  pulled: { gap: SPACE.small, paddingHorizontal: SPACE.normal },
 });

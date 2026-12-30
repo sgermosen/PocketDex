@@ -1,13 +1,15 @@
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { nav } from '../../nav/index.ts';
 import type { SpeakerProps } from '../../ui/index.ts';
-import { IconButton, SPACE, Speaker, useText } from '../../ui/index.ts';
+import { IconButton, SPACE, Speaker, useCrowded, useText } from '../../ui/index.ts';
 
 const FACE = 56;
 /** On a narrower phone the bubble beside a face and a button would be a column of single words. */
 const NARROW = 360;
 /** Letters. Two short lines fit beside the face everywhere. */
 const LONG = 48;
+/** Share of the screen that very large letters may take. The rest belongs to what they talk about, and a finger pulls them. */
+const MOST = 0.4;
 
 /** The way one beat back, always in the same corner. */
 export function BackButton() {
@@ -24,11 +26,32 @@ export function BackButton() {
   );
 }
 
+export interface TalkProps extends SpeakerProps {
+  back?: boolean;
+  /** A round button that finds no room in the middle any more, because the letters are so large. */
+  beside?: React.ReactNode;
+}
+
 /** Somebody talks at the upper edge, and beside it is the way back. */
-export function Talk({ back = true, ...speaker }: SpeakerProps & { back?: boolean }) {
-  const { width } = useWindowDimensions();
-  if (width < NARROW && back && speaker.text.length > LONG)
-    return <Speaker size={FACE} {...speaker} side="right" title={<BackButton />} />;
+export function Talk({ back = true, beside, ...speaker }: TalkProps) {
+  const { width, height } = useWindowDimensions();
+  const crowded = useCrowded();
+  if (crowded || (width < NARROW && back && speaker.text.length > LONG))
+    return (
+      <View style={crowded && { maxHeight: Math.round(height * MOST) }}>
+        <Speaker
+          size={FACE}
+          {...speaker}
+          side="right"
+          title={
+            <View style={styles.buttons}>
+              {back ? <BackButton /> : <View />}
+              {beside}
+            </View>
+          }
+        />
+      </View>
+    );
   return (
     <View style={styles.row}>
       {back ? <BackButton /> : null}
@@ -43,4 +66,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.small },
   back: { alignSelf: 'flex-start' },
   words: { flex: 1 },
+  buttons: { flexDirection: 'row', justifyContent: 'space-between' },
 });

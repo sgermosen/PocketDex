@@ -30,9 +30,12 @@ import type { Inks } from './prints/print.ts';
 import { Trail } from './Trail.tsx';
 import { useTelling } from './use-telling.ts';
 
-/** A task with its ring. On the smallest phones three of them have to fit side by side. */
-const SIZE = { normal: 88, small: 78 } as const;
+/** A task with its ring. On the smallest phones three of them have to fit side by side, on a tablet all of them, and as large as possible. */
+const SIZE = { small: 76, normal: 88, large: 112 } as const;
 const NARROW = 280;
+const AIR = 8;
+const sizeFor = (width: number, count: number): number =>
+  width < NARROW ? SIZE.small : Math.max(SIZE.normal, Math.min(SIZE.large, Math.floor((width + AIR) / count) - AIR));
 const RING = 9;
 
 export interface TaskPathProps {
@@ -47,7 +50,7 @@ export interface TaskPathProps {
 
 /** All tasks on their path. Every one is open from the first day on: nothing is locked, and nobody has to begin with the first. */
 export function TaskPath({ tasks, chosen, onChoose, width, inks, accent }: TaskPathProps) {
-  const size = width < NARROW ? SIZE.small : SIZE.normal;
+  const size = sizeFor(width, tasks.length);
   const plan = useMemo(() => pathOf(tasks.length, { width, size }), [tasks.length, width, size]);
   return (
     <View style={{ width, height: plan.height }}>

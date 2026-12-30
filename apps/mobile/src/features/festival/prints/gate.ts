@@ -5,11 +5,12 @@ import { mix } from '../../../ui/theme/colour-math.ts';
 import { grain, press, rays, screen } from './press.ts';
 import type { Inks } from './print.ts';
 
-export const GATE = { width: 320, height: 204 } as const;
-/** Where somebody stands in it: the middle, and how large. */
-export const DOORWAY = { x: 160, y: 131, size: 94 } as const;
+/** `top` = air above the sign, so that it does not hang from the card over it. */
+export const GATE = { width: 320, height: 216, top: -12 } as const;
+/** Where somebody stands: the middle, the ground, and how large behind the closed doors. When they open it steps out and gets larger. */
+export const DOORWAY = { x: 160, ground: 179, size: 94, outside: 118 } as const;
 /** The path comes from above, passes on the left, and ends at the doorstep. */
-export const WAY = 'M160 -4C158 26 92 26 54 56C18 84 26 134 66 158C88 171 108 177 132 183';
+export const WAY = 'M160 -16C160 22 92 24 54 56C18 84 26 134 66 158C88 171 108 177 132 183';
 /** Where the two doors hang on their posts. */
 export const HINGES = [114, 206] as const;
 

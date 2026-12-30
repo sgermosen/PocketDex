@@ -64,7 +64,10 @@ export function TwoHands({ mine, other, swapped = false, onChoose }: TwoHandsPro
       onLayout={({ nativeEvent }) => setHeight(nativeEvent.layout.height)}
     >
       <View style={styles.felt} aria-hidden>
-        <View style={seam(mix(FELT, colours.paper, 0.4), 7, ROUND.huge)} />
+        {/* large words on a low table need all of it, and a seam behind letters is hard on weak eyes */}
+        {table.tight && table.build === 'low' ? null : (
+          <View style={seam(mix(FELT, colours.paper, 0.4), 7, ROUND.huge)} />
+        )}
       </View>
       {height > 0 ? (
         <>
