@@ -1,16 +1,19 @@
-/** What kind of land is it? Parks without closed ground, the sea, and where a town is. */
+/** What kind of land is it? Parks without closed ground, pools where everybody walks, the sea, and where a town is. */
 import type { Vec2 } from '@game/core';
-import { boxOf } from '../geometry.ts';
+import { boxOf, centroid, distanceBetween, distanceToSegment } from '../geometry.ts';
 import type { Tile } from '../tile.ts';
 import { frameOf } from '../tile.ts';
-import { AreaIndex, areaOf, PointIndex } from './areas.ts';
+import { AreaIndex, areaOf, LineIndex, PointIndex } from './areas.ts';
 import { cutOut } from './cutouts.ts';
 import { seaFrom } from './rings.ts';
+import type { Road } from './roads.ts';
 import type { Found } from './sort.ts';
 import { trim } from './sort.ts';
 import type { Area } from './types.ts';
 
 const SMALLEST_PARK_M2 = 150;
+/** Whoever waits beside a street stands five metres from its middle, and water has to be five metres away from there. */
+const POOL_REACH_M = 12;
 const TOWN = { withinM: 100, houses: 12 } as const;
 const HOUSES_TO_CHECK = 400;
 
@@ -23,6 +26,29 @@ export function openParks({ greens, closed, marsh }: Found): Map<Area, Area> {
     if (areaOf(left) >= SMALLEST_PARK_M2) open.set(green, left);
   }
   return open;
+}
+
+/**
+ * The pools close to where somebody may wait: in a park, beside a street or a path, at a playground. A suburb in the south
+ * has ten thousand others. They lie behind the houses, and who has one is nobody's business.
+ */
+export function openPools(
+  pools: readonly Area[],
+  { roads, parks, spots }: { roads: readonly Road[]; parks: readonly Area[]; spots: readonly Vec2[] },
+): Area[] {
+  if (!pools.length) return [];
+  const inPark = new AreaIndex(parks);
+  const near = new LineIndex([
+    ...roads.filter((r) => r.c !== 'major').map((r) => r.line),
+    ...parks.flatMap(({ outer, holes }) => [outer, ...holes].map((ring) => [...ring, ring[0]!])),
+    ...spots.map((p) => [p, p]),
+  ]);
+  return pools.filter(({ outer }) => {
+    const middle = centroid(outer);
+    const reach = POOL_REACH_M + Math.max(...outer.map((p) => distanceBetween(p, middle)));
+    const isClose = ([a, b]: readonly [Vec2, Vec2]): boolean => distanceToSegment(middle.x, middle.y, a, b) < reach;
+    return inPark.at(middle) !== undefined || [...near.near(middle, reach)].some(isClose);
+  });
 }
 
 /** A dozen houses close by are more than a farm. */

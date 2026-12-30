@@ -36,6 +36,13 @@ export const PATHS = 'footway pedestrian path steps track';
 export const PATHS_FOR_OTHERS = 'cycleway bridleway';
 export const TRACKS = 'rail light_rail narrow_gauge subway tram funicular';
 const SIDEWALK = 'both left right yes separate';
+const NONE = 'no none';
+
+/** There are three ways to write it on the map. A sidewalk on one side is enough to walk on. */
+const hasNoSidewalk = (tags: Tags): boolean =>
+  oneOf(tags.sidewalk, NONE) ||
+  oneOf(tags['sidewalk:both'], NONE) ||
+  (oneOf(tags['sidewalk:left'], NONE) && oneOf(tags['sidewalk:right'], NONE));
 
 /** Speed limit in km/h, as far as the map knows it. */
 export function speedLimit(tags: Tags): number | undefined {
@@ -77,7 +84,7 @@ function streetClass(highway: string, tags: Tags): RoadClass | undefined {
   if (oneOf(highway, 'residential living_street service')) return 'street';
   // through roads: only with a sidewalk or a low speed, because outside of towns they have neither
   const hasSidewalk = oneOf(tags.sidewalk, SIDEWALK) || oneOf(tags['sidewalk:both'], SIDEWALK);
-  if (highway === 'unclassified' && (speed !== undefined || tags.lit === 'yes') && tags.sidewalk !== 'no')
+  if (highway === 'unclassified' && (speed !== undefined || tags.lit === 'yes') && !hasNoSidewalk(tags))
     return 'street';
   return hasSidewalk || (speed !== undefined && speed <= 30) ? 'street' : 'major';
 }
@@ -101,7 +108,7 @@ function isPath(highway: string, tags: Tags): boolean {
  */
 export const isUnclear = (tags: Tags): boolean =>
   tags.highway === 'unclassified' &&
-  tags.sidewalk !== 'no' &&
+  !hasNoSidewalk(tags) &&
   speedLimit(tags) === undefined &&
   roadClass(tags) === 'major' &&
   roadClass({ ...tags, lit: 'yes' }) === 'street';
@@ -166,10 +173,17 @@ export function isPublicGreen(tags: Tags): boolean {
   return tags.leisure === 'garden' && (isInvited(tags) || Boolean(tags.name));
 }
 
+/** Also a pond, a basin or a brook that is dry for most of the year: after a storm nobody looks at the map. */
 export const isWater = (tags: Tags): boolean =>
-  (tags.natural === 'water' || oneOf(tags.landuse, 'reservoir basin') || oneOf(tags.waterway, 'riverbank dock')) &&
-  tags.intermittent !== 'yes' &&
+  (tags.natural === 'water' ||
+    tags.amenity === 'fountain' ||
+    oneOf(tags.landuse, 'reservoir basin') ||
+    oneOf(tags.waterway, 'riverbank dock')) &&
   !isUnderground(tags);
+
+/** Water as well, but most of them belong to somebody: see openPools. */
+export const POOLS = 'swimming_pool swimming_area';
+export const isPool = (tags: Tags): boolean => oneOf(tags.leisure, POOLS) && !isUnderground(tags);
 
 /** Narrower water gets lost when a phone puts its map together, and then nobody keeps a distance to it. */
 const NARROWEST_STREAM_M = 5;
@@ -184,7 +198,7 @@ export const STREAMS = {
 
 export function streamWidth(tags: Tags): number | undefined {
   const usual = STREAMS[tags.waterway as keyof typeof STREAMS];
-  if (!usual || isUnderground(tags) || tags.intermittent === 'yes') return undefined;
+  if (!usual || isUnderground(tags)) return undefined;
   const known = Number.parseFloat(tags.width ?? '');
   return known >= 1 && known <= 300 ? Math.max(NARROWEST_STREAM_M, known) : usual;
 }

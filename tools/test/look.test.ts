@@ -79,15 +79,23 @@ describe('a look at a screen on a machine of GitHub', () => {
   it('gives a phone the largest letters when everybody who asked for it wants them', () => {
     const settings = { name: 'phone-1', files: 'phone', titles: 'large letters: settings|credits' };
     const garden = { name: 'phone-2', files: 'phone', titles: 'garden' };
-    expect(onePhone([settings])).toEqual({ titles: 'settings|credits', large: true, waits: [] });
-    expect(onePhone([garden])).toEqual({ titles: 'garden', large: false, waits: [] });
+    expect(onePhone([settings])).toEqual({ titles: 'settings|credits', way: 'large letters', waits: [] });
+    expect(onePhone([garden])).toEqual({ titles: 'garden', way: '', waits: [] });
     // one phone has one size for everybody, and whoever is left out hears about it
     expect(onePhone([settings, garden])).toEqual({
       titles: 'settings|credits|garden',
-      large: false,
+      way: '',
       waits: ['phone-1'],
     });
-    expect(onePhone([])).toEqual({ titles: '', large: false, waits: [] });
+    expect(onePhone([])).toEqual({ titles: '', way: '', waits: [] });
+  });
+
+  it('takes the 3D picture away when everybody wants to see what Skia draws', () => {
+    const map = { name: 'phone-1', files: 'phone', titles: 'without 3D: place-map' };
+    const games = { name: 'phone-2', files: 'phone', titles: 'without 3D: game' };
+    const large = { name: 'phone-3', files: 'phone', titles: 'large letters: bag' };
+    expect(onePhone([map, games])).toEqual({ titles: 'place-map|game', way: 'without 3D', waits: [] });
+    expect(onePhone([map, large])).toEqual({ titles: 'place-map|bag', way: '', waits: ['phone-1', 'phone-3'] });
   });
 });
 

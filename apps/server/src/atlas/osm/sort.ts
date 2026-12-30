@@ -14,6 +14,7 @@ import {
   isClosedGround,
   isLockedGate,
   isMarsh,
+  isPool,
   isPrivateWay,
   isPublicGreen,
   isRoundabout,
@@ -34,6 +35,8 @@ const SMALL = { m2: 400, tolerance: 1 } as const;
 const SMALLEST_HOLE_M2 = 120;
 /** Bigger circles are places of their own, with crossings and traffic lights. */
 const BIGGEST_ROUNDABOUT_M2 = 20_000;
+/** Most fountains are only a point on the map. Nobody says how big they are. */
+const FOUNTAIN_RADIUS_M = 4.5;
 
 export interface Found {
   roads: Road[];
@@ -43,6 +46,8 @@ export interface Found {
   streams: Array<{ line: Vec2[]; width: number }>;
   greens: Area[];
   water: Area[];
+  /** Where people swim, also in the gardens of others. */
+  pools: Area[];
   /** Ways end at its border, and it is no part of a park. */
   closed: Area[];
   /** Is no part of a park, but the ways through it are fine. */
@@ -70,6 +75,7 @@ export async function sortOut(elements: readonly OsmElement[], project: Projecto
     streams: [],
     greens: [],
     water: [],
+    pools: [],
     closed: [],
     marsh: [],
     gates: new Set(),
@@ -88,7 +94,11 @@ export async function sortOut(elements: readonly OsmElement[], project: Projecto
       if (!at) continue;
       if (isLockedGate(tags)) found.gates.add(keyOf(at));
       else if (isSchool(tags)) found.schools.push(at);
-      else found.places.push({ tags, at });
+      else if (isWater(tags)) {
+        const basin = basinAround(at);
+        found.water.push(basin);
+        noteUse(found, tags, basin);
+      } else found.places.push({ tags, at });
       continue;
     }
     if (element.type === 'way') {
@@ -112,6 +122,7 @@ export async function sortOut(elements: readonly OsmElement[], project: Projecto
       } else {
         for (const area of trim(whole, frame)) {
           if (isWater(tags)) found.water.push(area);
+          else if (isPool(tags)) found.pools.push(area);
           else if (isPublicGreen(tags)) found.greens.push(area);
           if (isMarsh(tags)) found.marsh.push(area);
           noteUse(found, tags, area);
@@ -124,6 +135,14 @@ export async function sortOut(elements: readonly OsmElement[], project: Projecto
     if (areaOf(island) < BIGGEST_ROUNDABOUT_M2) found.closed.push(island);
   }
   return found;
+}
+
+function basinAround({ x, y }: Vec2): Area {
+  const corner = (_: unknown, i: number): Vec2 => {
+    const turn = ((i + 0.5) / 8) * 2 * Math.PI;
+    return { x: x + Math.cos(turn) * FOUNTAIN_RADIUS_M, y: y + Math.sin(turn) * FOUNTAIN_RADIUS_M };
+  };
+  return { outer: Array.from({ length: 8 }, corner), holes: [] };
 }
 
 function noteUse(found: Found, tags: Tags, area: Area): void {

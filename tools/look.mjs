@@ -5,6 +5,7 @@
  *   npm run look -- phone -g "garden|title"       scenes and screens of the real Android app on an emulator (tools/parade.mjs), twelve minutes
  *   npm run look -- iphone -g "garden|title"      the same in the real iPhone app, in a simulator (tools/parade-iphone.mjs). A Mac is waited for longer
  *   npm run look -- phone -g "large letters: settings"    on a phone whose owner has chosen the largest letters of the system
+ *   npm run look -- phone -g "without 3D: place-map|game" what Skia draws. With the driver that the 3D picture needs, an emulator cannot show it
  *   npm run look -- finger                        touches and steps play the first day in the Android app as it is installed (tools/finger)
  *   npm run look -- --answer web-album-mb1xenn    the answer to an earlier look, whose program was stopped before the machine was ready
  *   --trailer "A: b"                              a line at the end of the message, as in tools/save.mjs
@@ -39,18 +40,19 @@ export const PHONES = {
 export const wishesIn = (message) =>
   [...message.matchAll(WISH)].map(([, name, files, titles = '']) => ({ name, files, titles }));
 
-const LARGE = /^large letters: */;
+const PHONE_WITH = /^(large letters|without 3D): */;
 /**
- * What one phone shows when several people have asked for it in one push: everything that any of them wants to see. Its letters are large only
- * when all of them want that, because a phone has one size for everybody.
+ * What one phone shows when several people have asked for it in one push: everything that any of them wants to see. Its letters are large, or its
+ * 3D picture is gone, only when all of them want that, because it is one phone for everybody.
  */
 export function onePhone(wishes) {
-  const titles = wishes.map((one) => one.titles.replace(LARGE, ''));
-  const large = wishes.filter((one) => LARGE.test(one.titles));
+  const ways = wishes.map((one) => one.titles.match(PHONE_WITH)?.[1] ?? '');
+  const titles = wishes.map((one) => one.titles.replace(PHONE_WITH, ''));
+  const way = ways.every((one) => one === ways[0]) ? (ways[0] ?? '') : '';
   return {
     titles: titles.includes('') ? '' : titles.join('|'),
-    large: large.length > 0 && large.length === wishes.length,
-    waits: large.length < wishes.length ? large.map((one) => one.name) : [],
+    way,
+    waits: wishes.filter((_, i) => ways[i] !== way).map((one) => one.name),
   };
 }
 
@@ -239,12 +241,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const all = JSON.parse(process.env.MESSAGES ?? '[]').flatMap(wishesIn);
   const asked = (kind) => all.filter(({ name }) => name.startsWith(`${kind}-`));
   const kind = args[0]?.slice(2);
-  if (args[0] === '--titles') console.log(onePhone(asked(args[1])).titles);
-  else if (args[0] === '--here') process.exitCode = Math.max(...asked('web').map(play));
+  if (args[0] === '--titles') {
+    const { titles, way } = onePhone(asked(args[1]));
+    // the app itself leaves its 3D picture out, so its bundle has to know (Backdrop.tsx)
+    console.log(way === 'without 3D' ? `${way}: ${titles}` : titles);
+  } else if (args[0] === '--here') process.exitCode = Math.max(...asked('web').map(play));
   else if (PHONES[kind]) {
-    const { large, waits } = onePhone(asked(kind));
-    process.exitCode = here('npx', ['tsx', PHONES[kind], '--play', args[1], ...(large ? ['large'] : [])]);
-    if (waits.length) console.log(`Somebody wanted the usual letters in the same push, so ask once more: ${waits}`);
+    const { way, waits } = onePhone(asked(kind));
+    process.exitCode = here('npx', ['tsx', PHONES[kind], '--play', args[1], ...(way ? [way] : [])]);
+    if (waits.length) console.log(`Somebody wanted the usual phone in the same push, so ask once more: ${waits}`);
   } else if (args[0] === '--answer' || wishesIn(wish(wanted)).length)
     process.exitCode = await (args[0] === '--answer' ? answer(args[1]) : look(wanted, after('--trailer'))).catch(
       (problem) => {

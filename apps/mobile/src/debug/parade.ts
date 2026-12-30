@@ -281,7 +281,9 @@ const say = (words: string): void => console.log(`PARADE ${words}`);
 const STILL = 7_000;
 
 export async function parade(g: GameControls, wanted: string): Promise<void> {
-  const all = Object.entries(PARADE).filter(([name]) => new RegExp(wanted).test(name));
+  // the rest of it is for nav/Backdrop.tsx
+  const names = new RegExp(wanted.replace(/^without 3D: */, ''));
+  const all = Object.entries(PARADE).filter(([name]) => names.test(name));
   // started again after the phone had closed it: tools/parade.mjs says where it stopped
   const from = (await Linking.getInitialURL())?.match(/\/\/parade\/([\w-]+)/)?.[1];
   const chosen = all.slice(

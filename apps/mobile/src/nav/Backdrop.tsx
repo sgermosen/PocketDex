@@ -8,8 +8,14 @@ import { useTheme } from '../ui/theme/theme.tsx';
 import { useStageHidden } from './hooks.ts';
 import { remember } from './stumbles.ts';
 
-/** Tests of buttons and words open the app with ?sky: much faster, and a proof that no flow needs a touch on the 3D picture. */
-const ONLY_SKY = HARNESS && new URLSearchParams(globalThis.location?.search ?? '').has('sky');
+/**
+ * Tests of buttons and words open the app with ?sky: much faster, and a proof that no flow needs a touch on the 3D picture. On an emulator it is the
+ * only way to see what Skia draws (npm run look -- phone -g "without 3D: place-map").
+ */
+const ONLY_SKY =
+  HARNESS &&
+  ((process.env.EXPO_PUBLIC_PARADE ?? '').startsWith('without 3D: ') ||
+    new URLSearchParams(globalThis.location?.search ?? '').has('sky'));
 
 /** The 3D picture is the background of everything. When a phone cannot show it, the game goes on in front of a painted sky. */
 export function Backdrop() {

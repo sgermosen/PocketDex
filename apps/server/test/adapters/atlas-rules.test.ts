@@ -37,6 +37,7 @@ describe('what a child may walk on', () => {
     [{ highway: 'tertiary', sidewalk: 'both' }, 'street'],
     [{ highway: 'tertiary', maxspeed: '30' }, 'street'],
     [{ highway: 'unclassified', maxspeed: '50' }, 'street'],
+    [{ highway: 'unclassified', maxspeed: '50', 'sidewalk:left': 'no', 'sidewalk:right': 'yes' }, 'street'],
     // drawn, but creatures keep away
     [{ highway: 'motorway' }, 'major'],
     [{ highway: 'primary', sidewalk: 'both' }, 'major'],
@@ -45,6 +46,11 @@ describe('what a child may walk on', () => {
     [{ highway: 'tertiary', maxspeed: 'DE:urban' }, 'major'],
     [{ highway: 'unclassified' }, 'major'],
     [{ highway: 'unclassified', maxspeed: '50 mph', sidewalk: 'left' }, 'major'],
+    // every way in which the map can say that there is no sidewalk
+    [{ highway: 'unclassified', maxspeed: '50', sidewalk: 'no' }, 'major'],
+    [{ highway: 'unclassified', maxspeed: '50', sidewalk: 'none' }, 'major'],
+    [{ highway: 'unclassified', maxspeed: '50', 'sidewalk:both': 'no' }, 'major'],
+    [{ highway: 'unclassified', lit: 'yes', 'sidewalk:left': 'no', 'sidewalk:right': 'no' }, 'major'],
     [{ highway: 'residential', foot: 'no' }, 'major'],
     [{ highway: 'residential', motorroad: 'yes' }, 'major'],
     [{ highway: 'residential', maxspeed: '70' }, 'major'],

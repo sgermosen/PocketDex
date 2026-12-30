@@ -7,6 +7,7 @@ import {
   GATES,
   PATHS,
   PATHS_FOR_OTHERS,
+  POOLS,
   SCHOOLS,
   STREAMS,
   STREETS,
@@ -32,7 +33,7 @@ const AREAS = [
   '["natural"~"^(water|wetland|mud)$"]',
   '["waterway"~"^(riverbank|dock)$"]',
   '["landuse"~"^(reservoir|basin|recreation_ground|village_green)$"]',
-  '["leisure"~"^(park|common|recreation_ground|garden)$"]',
+  `["leisure"~"^(park|common|recreation_ground|garden|${any(POOLS)})$"]`,
   ...Object.entries(CLOSED_GROUND).map(([key, words]) =>
     words === true ? `["${key}"]` : `["${key}"~"(^|;)(${any(words)})(;|$)"]`,
   ),
