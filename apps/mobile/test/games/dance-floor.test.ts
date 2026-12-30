@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { danceFloor, MAT } from '../../src/games/dance-floor.ts';
 import { MOVES, swiped } from '../../src/games/models/row.ts';
-import { HEAD } from '../../src/games/room.ts';
-import { ROOMS } from './rooms.ts';
+import { LARGE_LETTERS, ROOMS } from './rooms.ts';
 
 interface Area {
   left: number;
@@ -62,10 +61,11 @@ describe.each(ROOMS)('the felt below the arrows on %s', (_, room) => {
   });
 });
 
-/** Two lines of Wick. */
+/** Two lines of Wick, and the same in large letters below his face. Copycat never needs three. */
 const WORDS = 88;
+const LARGE_WORDS = 196;
 
-describe.each(ROOMS)('the arrows that dance on %s', (name, room) => {
+describe.each([...ROOMS, ...LARGE_LETTERS])('the arrows that dance on %s', (name, room) => {
   it('go in their own direction, stay on the screen and hide neither what Wick says nor behind the button below it', () => {
     const { stages, dancer } = danceFloor(5, room, false);
     const [up, right, down, left] = stages;
@@ -75,8 +75,10 @@ describe.each(ROOMS)('the arrows that dance on %s', (name, room) => {
     expect(right!.x - x).toBeGreaterThan(60);
     expect(x - left!.x).toBeGreaterThan(60);
     // a whole screen without a meeting around it is only in the gallery
-    const above = name.endsWith('in a meeting') ? HEAD : WORDS;
-    expect(up!.y - dancer / 2).toBeGreaterThanOrEqual(room.top + above);
+    if (name.endsWith('in a meeting')) expect(up!.y - dancer / 2).toBeGreaterThanOrEqual(room.head);
+    // the smallest phones have no room for large words and a whole arrow: more than half of it can be seen
+    else if (name.endsWith('in large letters')) expect(up!.y).toBeGreaterThan(room.top + LARGE_WORDS);
+    else expect(up!.y - dancer / 2).toBeGreaterThanOrEqual(room.top + WORDS);
     expect(left!.x - dancer / 2).toBeGreaterThanOrEqual(0);
     expect(right!.x + dancer / 2).toBeLessThanOrEqual(room.width);
   });

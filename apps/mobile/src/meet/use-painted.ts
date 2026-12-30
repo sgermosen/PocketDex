@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Easing, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
-import type { StageCue } from '../contracts/stage.ts';
 import { playFx } from '../fx/index.ts';
 import { useStageMissing } from '../stage/index.ts';
 import { useCue } from '../stage/scenes/use-cue.ts';
@@ -32,60 +31,55 @@ export function usePainted() {
     [],
   );
 
-  const play = useCallback(
-    (cue: StageCue): void => {
-      const later = (ms: number, then: () => void) => void timers.current.push(setTimeout(then, ms));
-      const hop = (height: number) => {
-        if (calm) return;
-        jump.value = withSequence(
-          withTiming(-height, { duration: 190, easing: Easing.out(Easing.quad) }),
-          withSpring(0, { damping: 9, stiffness: 260 }),
-        );
-      };
-      if (cue.cue === 'charm') {
-        if (cue.effect === 'soft') later(450, () => hop(46));
-        else if (cue.effect === 'plain') later(450, () => hop(18));
-        else {
-          setPuffs(true);
-          const step = { duration: calm ? 240 : 70 };
-          shiver.value = withSequence(...[-1, 1, -1, 1, 0].map((to) => withTiming(to, step)));
-        }
-      } else if (cue.cue === 'mistPuff') {
-        setPuffs(true);
-        hop(34);
-      } else if (cue.cue === 'clip') {
-        if (cue.clip === 'sleep')
-          asleep.value = withSequence(
-            withTiming(1, { duration: 420, easing: Easing.inOut(Easing.quad) }),
-            withDelay(900, withTiming(0, { duration: 300 })),
-          );
-        else if (cue.clip === 'wave' && !calm)
-          wave.value = withSequence(...[-1, 1, -1, 1, 0].map((to) => withTiming(to, { duration: 150 })));
-      } else if (cue.cue === 'trueColours') {
-        swell.value = withSequence(
-          withTiming(calm ? 1 : 0.86, { duration: BURST_MS - 120, easing: Easing.inOut(Easing.quad) }),
-          withSpring(1, { damping: 8, stiffness: 170 }),
-        );
-        later(BURST_MS, () => {
-          playFx('burst', { tints: cue.tint });
-          setFriend(true);
-          later(350, () => hop(56));
-          later(1_100, () => playFx('hearts'));
-        });
-      } else if (cue.cue === 'trick') {
-        hop(64);
-        if (!calm)
-          spin.value = withSequence(withDelay(60, withTiming(1, { duration: 620 })), withTiming(0, { duration: 0 }));
-      } else if (cue.cue === 'hearts') {
-        playFx('hearts');
-        hop(30);
-      } else if (cue.cue === 'leave')
-        away.value = withTiming(1, { duration: calm ? 900 : 1_700, easing: Easing.in(Easing.quad) });
-    },
-    [calm, jump, shiver, swell, spin, away, wave, asleep],
-  );
   useCue((cue) => {
-    if (missing) play(cue);
+    if (!missing) return;
+    const later = (ms: number, then: () => void) => void timers.current.push(setTimeout(then, ms));
+    const hop = (height: number) => {
+      if (calm) return;
+      jump.value = withSequence(
+        withTiming(-height, { duration: 190, easing: Easing.out(Easing.quad) }),
+        withSpring(0, { damping: 9, stiffness: 260 }),
+      );
+    };
+    if (cue.cue === 'charm') {
+      if (cue.effect === 'soft') later(450, () => hop(46));
+      else if (cue.effect === 'plain') later(450, () => hop(18));
+      else {
+        setPuffs(true);
+        const step = { duration: calm ? 240 : 70 };
+        shiver.value = withSequence(...[-1, 1, -1, 1, 0].map((to) => withTiming(to, step)));
+      }
+    } else if (cue.cue === 'mistPuff') {
+      setPuffs(true);
+      hop(34);
+    } else if (cue.cue === 'clip') {
+      if (cue.clip === 'sleep')
+        asleep.value = withSequence(
+          withTiming(1, { duration: 420, easing: Easing.inOut(Easing.quad) }),
+          withDelay(900, withTiming(0, { duration: 300 })),
+        );
+      else if (cue.clip === 'wave' && !calm)
+        wave.value = withSequence(...[-1, 1, -1, 1, 0].map((to) => withTiming(to, { duration: 150 })));
+    } else if (cue.cue === 'trueColours') {
+      swell.value = withSequence(
+        withTiming(calm ? 1 : 0.86, { duration: BURST_MS - 120, easing: Easing.inOut(Easing.quad) }),
+        withSpring(1, { damping: 8, stiffness: 170 }),
+      );
+      later(BURST_MS, () => {
+        playFx('burst', { tints: cue.tint });
+        setFriend(true);
+        later(350, () => hop(56));
+        later(1_100, () => playFx('hearts'));
+      });
+    } else if (cue.cue === 'trick') {
+      hop(64);
+      if (!calm)
+        spin.value = withSequence(withDelay(60, withTiming(1, { duration: 620 })), withTiming(0, { duration: 0 }));
+    } else if (cue.cue === 'hearts') {
+      playFx('hearts');
+      hop(30);
+    } else if (cue.cue === 'leave')
+      away.value = withTiming(1, { duration: calm ? 900 : 1_700, easing: Easing.in(Easing.quad) });
   });
-  return { play, friend, puffs, settled, jump, shiver, swell, spin, away, wave, asleep };
+  return { friend, puffs, settled, jump, shiver, swell, spin, away, wave, asleep };
 }

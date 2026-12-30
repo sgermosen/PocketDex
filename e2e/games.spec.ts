@@ -210,18 +210,28 @@ test('whoever has had enough can stop after a while, and keeps what was reached'
   expect(reached).toBeLessThan(0.9);
 });
 
-test('with the largest letters the way out lies beside Wick, and what is played with stays free', async ({ game }) => {
+test('with the largest letters the way out lies beside Wick, and the shy one peeks out below his words', async ({
+  game,
+}) => {
   await game.open({ age: 'kid', size: 'small', letters: 2 });
   await holdTime(game);
+  const boxOf = async (thing: Locator) => (await thing.boundingBox())!;
   await start(game, 'grumpy');
   await pass(game, 8);
-  const boxOf = async (thing: Locator) => (await thing.boundingBox())!;
   const enough = await boxOf(game.page.getByTestId('game-enough'));
   const face = await boxOf(game.page.getByRole('img', { name: 'Wick' }));
   const words = await boxOf(game.text(/let go as it shrinks/));
   expect(enough.x).toBeGreaterThanOrEqual(face.x + face.width);
   expect(enough.y + enough.height).toBeLessThanOrEqual(words.y);
   await game.picture('enough-in-large-letters');
+  await leave(game);
+
+  await start(game, 'shy');
+  const still = await boxOf(game.text(/be very still/));
+  const eyes = await boxOf(game.page.getByTestId('shy-eyes'));
+  // they are half as high as the square that they are drawn in
+  expect(eyes.y + eyes.height / 4).toBeGreaterThan(still.y + still.height);
+  await game.picture('shy-eyes-in-large-letters');
 });
 
 test('a child who rocks wildly hears every sentence of Wick to its end', async ({ game }) => {

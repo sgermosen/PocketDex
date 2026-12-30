@@ -133,10 +133,15 @@ export function Statue({ round, room, creature }: ToysProps<State, StatueInput>)
 
   const shakes = useAnimatedStyle(() => ({ transform: [{ rotate: `${wobble.value}deg` }] }));
   const print = size * 0.58;
+  const eyes = 104 * scale;
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
       <MistVeil amount={veil} style={room.screen} />
-      <Eyes at={{ x: middle.x, y: middle.y - room.height * 0.02 }} size={104 * scale} mood={mood} />
+      <Eyes
+        at={{ x: middle.x, y: Math.max(middle.y - room.height * 0.02, room.head + eyes * 0.28) }}
+        size={eyes}
+        mood={mood}
+      />
       {RINGS.map((i) => (
         <Ring key={i} turn={i} finger={finger} rest={rest} time={time} size={size} />
       ))}
@@ -195,6 +200,7 @@ function Eyes({ at, size, mood }: { at: Spot; size: number; mood: State['mood'] 
       style={[{ position: 'absolute', left: at.x - size / 2, top: at.y - size / 2 }, style]}
       pointerEvents="none"
       aria-hidden
+      testID="shy-eyes"
     >
       <Drawn drawing={mood === 'ducks' ? SHUT_EYES : SHY_EYES} size={size} />
     </Animated.View>

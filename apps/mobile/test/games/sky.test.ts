@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Bubble } from '../../src/games/models/tickle-bubbles.ts';
-import { HEAD } from '../../src/games/room.ts';
 import { bubbleAt, sky, touchedBubble } from '../../src/games/sky.ts';
-import { ROOMS } from './rooms.ts';
+import { LARGE_LETTERS, ROOMS } from './rooms.ts';
 
 const bubble = (id: number, x: number): Bubble => ({ id, born: 0, life: 3, x, cold: false });
 
-describe.each(ROOMS)('bubbles on %s', (_, room) => {
+describe.each([...ROOMS, ...LARGE_LETTERS])('bubbles on %s', (name, room) => {
   it('rise from below the edge, never fly behind what Wick says or behind the button below it, and never leave the picture at the sides', () => {
     const place = sky(21, false, room);
     for (const x of [0, 0.5, 1]) {
@@ -14,10 +13,10 @@ describe.each(ROOMS)('bubbles on %s', (_, room) => {
       const [begins, ends] = [bubbleAt(one, 0, place).y, bubbleAt(one, 3, place).y];
       expect(begins).toBeGreaterThanOrEqual(room.height);
       // there is time to laugh with it
-      expect(begins - ends).toBeGreaterThan(room.height / 2);
+      expect(begins - ends).toBeGreaterThan(name.endsWith('in large letters') ? place.size * 3 : room.height / 2);
       for (let time = 0; time <= 3; time += 0.1) {
         const at = bubbleAt(one, time, place);
-        expect(at.y - place.size / 2).toBeGreaterThanOrEqual(room.top + HEAD);
+        expect(at.y - place.size / 2).toBeGreaterThanOrEqual(room.head);
         expect(at.x - place.size / 2).toBeGreaterThanOrEqual(0);
         expect(at.x + place.size / 2).toBeLessThanOrEqual(room.width);
       }
