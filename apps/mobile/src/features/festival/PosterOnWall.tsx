@@ -41,6 +41,8 @@ import { Wall } from './Wall.tsx';
 const HEADER = TOUCH + SPACE.medium;
 /** Wide enough for a picture that can be looked at together. */
 const WIDEST = 700;
+/** So far to both sides goes the shadow of the sheet. It runs out softly together with the paper. */
+const SHADE = 20;
 const WALK = { do: 'walk' } as const;
 
 export interface PosterOnWallProps {
@@ -104,6 +106,7 @@ export function PosterOnWall({ event, poster, several, onTurn }: PosterOnWallPro
   const footer = foot || bottom + TOUCH_BIG;
   const sheet = Math.min(width - 2 * (width < 360 ? 6 : 10), WIDEST);
   const sides = (width - sheet) / 2;
+  const beside = Math.max(0, sides - SHADE);
   const skyAt = (y: number): string => mix(look.sky[0], look.sky[1], y / height);
   const paper = useMemo(() => [inks.key, inks.second, inks.third, look.accent, look.sky[1]], [inks, look]);
 
@@ -164,8 +167,8 @@ export function PosterOnWall({ event, poster, several, onTurn }: PosterOnWallPro
             </View>
           </Scroller>
           <View style={styles.edges} testID="edges">
-            <SoftEdges above={above} inset={sides} paper={skyAt(top)} />
-            <SoftEdges below={below} inset={sides} paper={skyAt(height - footer)} />
+            <SoftEdges above={above} inset={beside} paper={skyAt(top)} />
+            <SoftEdges below={below} inset={beside} paper={skyAt(height - footer)} />
           </View>
         </View>
         <View {...footView} style={[styles.footer, { paddingBottom: bottom }]}>
