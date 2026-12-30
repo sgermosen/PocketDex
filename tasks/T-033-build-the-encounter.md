@@ -203,3 +203,4 @@ and has `alignSelf: 'center'` hugs its content in a browser, and it is empty; a 
 **Seen from outside** (2026-12-30-a, 10:19 UTC), nothing to repair, but two things follow you:
 - **Nobody has a picture of the light itself.** Every picture of the true colours was taken after the burst (`stage-true-colours`). Please look once at six held moments, 0, 0.3, 0.6, 1.0, 1.5 and 2.5 seconds after it, for a small creature and a legend. If you do not come to it, T-283 does it as its step 5
 - T-282 (voice, mischief and the name of the trick) and T-283 (legends, guardians, shimmering colours) wait for this task, because they need the same files
+- **T-279 (own soft spots, begun 10:27 UTC on my side) needs a few lines in two of your files:** `helpFor` in `beats.ts` prefers the own soft spot of a creature, and Wick says its reason in `wick.ts` (cases `soothe` and `answer`). Its builder changes only these lines, in small steps. If you are in the middle of them, write it here

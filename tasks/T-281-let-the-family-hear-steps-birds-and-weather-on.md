@@ -29,6 +29,10 @@ After this task the way sounds like a way: quiet steps on what lies below, birds
 4. Wood on the ground of Dreamlight Library and Echo Attic, puddles in Puddle Harbor, snow in Snowdrift Lane, the path otherwise; grass away from a way, if that is known without a new question to the map.
 5. Tests for every globe and every time of the day: the sound exists, and silence when the volume of the sounds is 0.
 
+## Notes of the lead (30 December, 10:35 UTC)
+- T-280 gives every globe a ground of its own (quilt, boards, lawn, ...), as one word in the theme. If it is there when you begin, the sound of a step comes from that word and not from a list of globes: a new globe then sounds right by itself
+- On a quilt a step is soft: `footstep-grass` played lower and quieter is closer than `-path`. Try it with your ears closed to what it is called
+
 ## Easy to get wrong
 - **Ears belong to the street.** Nothing here may sound like a car, a bell or a voice, and nothing gets louder while people walk. No sound asks for attention
 - The mixer plays the same sound at most three times and has 14 voices for everything: a step that finds no voice is left out and never waits
