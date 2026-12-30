@@ -180,9 +180,25 @@ export const FORBIDDEN_WORDS: Record<string, Record<Why, readonly string[]>> = {
       'long[ao]s?', 'sing(a[nrs]?|ado|ando)', `bolitas?${notBefore('de arroz')}`, 'palitos?', 'chorritos?', 'chich[oó]n(es)?', 'pij[ao]s?', 'conch(a|ita)s?', 'patos?', 'pajitas?',
       'nabos?', 'polillas?', 'c[oó]g(er|e[ns]?|ido|iendo|í|imos|ieron|iste|ió)(l[aeo]s?|me|te|se|nos)?', 'coj(o|a[ns]?|amos)', 'cach(ar|a[ns]?|é|ó|ando|aron)', 'bich(o|ito)s?', 'pollas?', 'cajetas?', 'chuchas?', 'mariquitas?',
       'boll(o|ito)s?', 'cucas?', 'panochas?', 'choch[ao]s?', 'pit(o|ito)s?', 'cul(o|ito)s?', 'pinches?', 'zorras?', 'perras?',
+      'las? pis(a|an|ó|aron)',
     ],
     secrets: ['secret[ao]s?', 'secretamente', 'a escondidas'],
   },
+};
+
+/**
+ * What nobody may hear in the middle of an invented name. Two words become one, so the rude one is never a whole word: "Mojabundo"
+ * began with an insult. Only what everybody hears stands here, because harmless words hide the same letters: "zapato", "pulpito".
+ */
+export const HEARD_IN_NAMES: Record<string, readonly string[]> = {
+  en: ['spunk', 'spaz', 'fann[iy]'],
+  es: [
+    'moja[bd]', // whoever crossed a border without papers
+    'grif[ao]', // whoever smoked too much
+    'pack', // naked pictures that somebody passes on
+    'garch', 'lefa(?!nt)', 'polla', 'choch', 'verga', 'pija(?!m)', 'concha',
+    '(?<![áéíóú]\\p{L}?)culo', // "músculo" and "obstáculo" are stressed somewhere else
+  ],
 };
 
 /** One space for every gap, and one sign for every letter: a list that has to think of both gets slow, and overlooks one. */
@@ -215,4 +231,11 @@ export function forbiddenWord(text: string, language: string, whys: readonly Why
     if (found && (!first || found.index < first.at)) first = { at: found.index, word: found[0], why };
   }
   return first && { word: first.word, why: first.why };
+}
+
+/** The part of a name that people would hear, or null. Only for invented names: in a text whole words count. */
+export function heardInName(name: string, language: string): string | null {
+  const parts = HEARD_IN_NAMES[language];
+  if (!parts) throw new Error(`There is no list of forbidden words for "${language}". It belongs into packages/content/src/words.ts`);
+  return new RegExp(parts.join('|'), 'iu').exec(plain(name))?.[0] ?? null;
 }

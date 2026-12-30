@@ -26,6 +26,8 @@ export function LongList<Item>({ style, contentContainerStyle, ref, ...list }: L
   return (
     <View style={[styles.window, { marginBottom: -below }, style]}>
       <FlatList
+        // another number of columns needs a new list, and it finds its place by `same`
+        key={list.numColumns}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         {...list}

@@ -77,6 +77,7 @@ export { Sheet } from './surfaces/Sheet.tsx';
 export type { PlateProps, ShelfProps } from './surfaces/Shelf.tsx';
 export { Plate, Shelf } from './surfaces/Shelf.tsx';
 export { SoftEdges, useEdges } from './surfaces/SoftEdges.tsx';
+export { useSamePlace } from './surfaces/use-same-place.ts';
 export { Swiper } from './surfaces/Swiper.tsx';
 export { Tag } from './surfaces/Tag.tsx';
 export { Trouble } from './surfaces/Trouble.tsx';

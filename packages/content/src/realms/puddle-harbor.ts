@@ -72,7 +72,7 @@ export const species = inRealm('puddle-harbor', 81, [
     {
       id: 'moatilda', name: 'Moatilda', tint: ['#3a9fd8', '#e8a680'], rarity: 'rare', mood: 'grumpy',
       moment: 'Born ten minutes before the sea arrived, when four people dug with one spade, two spoons and a flip-flop.',
-      mischief: 'Shouts "Deeper! Deeper!" from the top tower and never touches the spade.',
+      mischief: 'Shouts "Wider! Wider!" from the top tower and never touches the spade.',
       gift: 'Keeps the waves away until you have finished your sentence.',
       askTogether: 'What is so precious that you would dig a moat around it?',
       trick: ['bubbles', 'Moat Bath'], needs: { when: 'together' },
@@ -251,9 +251,9 @@ export const species = inRealm('puddle-harbor', 81, [
     },
     {
       id: 'holedini', name: 'Holedini', tint: ['#e8c887', '#33264f'], mood: 'curious', ring: 1,
-      moment: 'Born when a grown-up said "Let me help for a minute", and two hours later only a hat was visible.',
+      moment: 'Born when a grown-up said "Let me help for a minute". Two hours later, only the grown-up was still digging.',
       mischief: 'Disappears every night and calls it magic. It is the tide.',
-      gift: 'Keeps a cool, quiet place where nobody wants anything from you.',
+      gift: 'Stops digging at your knees and lets the sea come up by itself. Ta-da!',
       askTogether: 'If we dug right through the world, who would wave at us?',
       trick: ['shrink', 'Gone by Morning'], needs: { hearts: 3, when: 'night' },
     },

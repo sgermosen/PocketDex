@@ -284,8 +284,8 @@ export const globe: GlobeText = {
       trick: '¿Y por qué? ¿Y por qué?',
     },
     whatiffin: {
-      // "¿y si...?" + grifo
-      name: 'Ysigrifo',
+      // "¿y si vuela?"
+      name: 'Ysivuela',
       moment: 'Nació en un semáforo en rojo: "¿Y si los gatos pudieran manejar? ¿Y si ya manejan?".',
       mischief: 'Le pone alas a todo, a ver qué pasa. La tostadora sigue allá arriba.',
       gift: 'Convierte un "eso nunca va a funcionar" en un "¿y si funciona?".',
@@ -383,8 +383,8 @@ export const globe: GlobeText = {
       trick: 'Paseo por la pared',
     },
     elephands: {
-      // elefante + mano
-      name: 'Elefamano',
+      // mano + elefante
+      name: 'Manofante',
       moment: 'Nació después de todo un invierno de práctica, cuando la familia por fin gritó: "¡Un elefante!".',
       mischief: 'Se acerca y se acerca a la lámpara, hasta que el cuarto entero es elefante.',
       gift: 'Te enseña lo grande que eres cuando la luz está de tu lado.',

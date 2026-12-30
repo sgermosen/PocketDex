@@ -330,8 +330,8 @@ export const globe: GlobeText = {
 
     // ------------------------------------------------------------ dandelion wishes
     wishoosh: {
-      // deseo + ¡achís!
-      name: 'Deseachís',
+      // soplido + deseo
+      name: 'Soplideseo',
       moment: 'Nació de un soplido demasiado fuerte. Todos los deseos cayeron en el café de la tía.',
       mischief: 'Se agarra el pelo con las dos manos y te pide que respires para otro lado.',
       gift: 'Lleva tu deseo a la casa de al lado, por si ahí les falta uno.',

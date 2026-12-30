@@ -118,8 +118,8 @@ export const globe: GlobeText = {
   creatures: {
     // ------------------------------------------------------------ the first ride without helper wheels
     twobble: {
-      // bamboleo + bicicleta
-      name: 'Bamboleta',
+      // bici + vacilante
+      name: 'Bicilante',
       moment: 'Nació el día en que a la bici le quitaron las dos rueditas y el mundo entero se fue de lado.',
       mischief: 'Se cae hasta cuando está quieto. Luego mira a ver quién lo vio.',
       gift: 'Se cae primero, para que veas qué fácil es levantarse.',
@@ -142,7 +142,7 @@ export const globe: GlobeText = {
       mischief: 'Les toca el timbre a los autos estacionados, a los patitos y a la gente que ya saltó a un lado.',
       gift: 'Se adelanta, mira lo que viene y vuelve para contártelo.',
       askTogether: '¿Qué crees que hay a la vuelta de la próxima esquina?',
-      trick: '¡Mira, sin manos!',
+      trick: '¡Rin, rin, a planear!',
     },
 
     // ------------------------------------------------------------ the cardboard robot
@@ -159,7 +159,7 @@ export const globe: GlobeText = {
       // robot + obstáculo
       name: 'Robostáculo',
       moment: 'Nació en la puerta de la escuela, cuando el robot quiso un abrazo de despedida y los brazos no se le doblaban.',
-      mischief: 'Se planta en el pasillo con los brazos abiertos y cobra peaje: un abrazo.',
+      mischief: 'Se planta en el pasillo con los brazos abiertos y cobra peaje: un abrazo, un saludo o una reverencia.',
       gift: 'Te abraza con todo lo que tiene: ocho esquinas.',
       askTogether: '¿Cómo abraza un robot? ¿Me enseñas?',
       trick: 'Abrazo cuadrado',
