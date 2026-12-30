@@ -154,7 +154,8 @@ function Paper({ colour, state, size }: { colour: string; state: Opening; size: 
         ? [{ translateX: 0 }, { translateY: size * 0.02 * t }, { rotate: `${8 * t}deg` }, { scale: 1 - 0.08 * t }]
         : [
             { translateX: size * 0.4 * t },
-            { translateY: size * (0.62 * t * t - 0.75 * t * (1 - t)) },
+            // on the ground beside it, never on the words below
+            { translateY: size * (0.45 * t * t - 0.75 * t * (1 - t)) },
             { rotate: `${380 * t}deg` },
             { scale: 1 - 0.28 * t },
           ],

@@ -113,9 +113,10 @@ Decisions, each with its reason:
 - *The model of whoever grows in a pot is fetched while it grows* (`fetchModel`): it may come from a globe that is not on this phone yet, and then an egg would climb out in the moment that everybody waited for. Nothing on the screen tells
   that it is on its way
 - *The empty pot waits unseen under the flower*: when the friend climbed out there was no pot for a moment, until its file was loaded, and the friend stood in the air
-- *A focus looks for the free side* (`freeView`): up to 48 degrees around the friend, or a little more from above. It tries 27 views with the real projection of the camera and takes the cheapest (`COST`): hidden parts of the friend cost most,
-  then others who fill the picture in front of it (a flower pot filled the corner of one picture, somebody's hat that of another), then every degree beside the straight view. Three of five views stay straight, nearly all others turn by 24 degrees at most: short flights, and the home is always in the background
-- *The camera stands in nobody and stays away from the edge of the lawn* (`ROOM`, `reachAside`): with more sides to choose from it once stood in the middle of a flower, and once a picket and the end of the lawn came into the picture
+- *A focus looks for the free side* (`freeView`): up to 48 degrees around the friend, or a little more from above. It tries 36 views with the real projection of the camera and takes the cheapest (`COST`): hidden parts of the friend cost most, then
+  others who fill the picture in front of it (a flower pot filled the corner of one picture, a slice of toast the lower half of another: around the buttons one sees it, so all of the visible picture counts), then every degree. Rather aside than from
+  above: the friend turns to us anyway, but from above one sees hats and lids instead of faces
+- *The camera stands in nobody, and in both lower corners of the picture there is grass* (`ROOM`, `onTheLawn`): with more sides to choose from it once stood in the middle of a flower, and once a picket and the end of the lawn came into the picture
 - *Whoever we look at follows us with its eyes* (`rig.stand`): the camera flies around it, and with the place where the camera was at the beginning the friend looked past us. It also turns to us when a finger turns the picture. All who wave look there, too
 - *Walkers take one bend around others, and never cross the way of another walker*. With straight lines two friends walked through each other every few minutes
 - *Butterflies*: also a garden with one single friend has something that moves

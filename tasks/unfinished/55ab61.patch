@@ -125,90 +125,6 @@ index 2fdbf714788bc8562042a9f31a89d9ee0d756b63..8d522766a01c54e5ffc0c3bd7a630686
            ...line(straight([282, 196], [280, 104]), 4.4),
            ...piece(flag, RED, 2.6),
            ...dark(oval(280, 103, 4)),
-diff --git a/apps/mobile/src/features/friends/parts.tsx b/apps/mobile/src/features/friends/parts.tsx
-index ed2340eeb6f8c5c1b266e2b50c0b04bba3d4ca88..564a2b3c34ae678670020abd62993cec85eca110 100644
---- a/apps/mobile/src/features/friends/parts.tsx
-+++ b/apps/mobile/src/features/friends/parts.tsx
-@@ -1,24 +1,7 @@
- /** What the pages of this feature have in common. */
--import type { AvatarLook } from '@game/core';
--import { useEffect } from 'react';
--import { StyleSheet, View } from 'react-native';
-+import { StyleSheet } from 'react-native';
- import { nav } from '../../nav/index.ts';
--import type { IconName } from '../../ui/index.ts';
--import {
--  Button,
--  Card,
--  colours,
--  EmptyState,
--  Icon,
--  KeeperMedallion,
--  problemText,
--  SHADOW,
--  SPACE,
--  say,
--  useText,
--  useTheme,
--  Words,
--} from '../../ui/index.ts';
-+import { Button, Card, colours, EmptyState, Icon, problemText, SPACE, useText, Words } from '../../ui/index.ts';
- 
- /** Friends live on the server. A guest finds one envelope for the grown-up here, and nothing that asks again. */
- export function GuestLetter() {
-@@ -57,35 +40,6 @@ export function Trouble({ error, again }: { error: unknown; again(): void }) {
-   );
- }
- 
--/** A face with a small sign at its edge: a teacup = a grown-up decides, an envelope = on its way, a tick = has said yes. */
--export function Marked({ avatar, size, sign }: { avatar: AvatarLook; size: number; sign?: IconName | null }) {
--  const corner = Math.round(size * 0.36) + 6;
--  return (
--    <View style={{ width: size, height: size }} aria-hidden>
--      <KeeperMedallion avatar={avatar} size={size} label="" />
--      {sign ? (
--        <View
--          style={[
--            styles.sign,
--            { width: corner, height: corner, borderRadius: corner / 2 },
--            sign === 'sign-check' && styles.yes,
--          ]}
--        >
--          <Icon name={sign} size={corner - 10} color={sign === 'sign-check' ? colours.cream : colours.ink} />
--        </View>
--      ) : null}
--    </View>
--  );
--}
--
--/** Whoever cannot read hears what the page asks as soon as it is there. null = nothing to say. */
--export function useSaid(text: string | null): void {
--  const { readAloud, language } = useTheme();
--  useEffect(() => {
--    if (readAloud && text) return say({ text, language });
--  }, [readAloud, language, text]);
--}
--
- const styles = StyleSheet.create({
-   trouble: {
-     flexDirection: 'row',
-@@ -95,16 +49,4 @@ const styles = StyleSheet.create({
-     gap: SPACE.medium,
-   },
-   words: { flexGrow: 1, flexShrink: 1, flexBasis: 180 },
--  sign: {
--    position: 'absolute',
--    right: -4,
--    bottom: -4,
--    alignItems: 'center',
--    justifyContent: 'center',
--    borderWidth: 2,
--    borderColor: colours.paperEdge,
--    backgroundColor: colours.paperLight,
--    boxShadow: SHADOW.low,
--  },
--  yes: { backgroundColor: colours.good, borderColor: colours.paperLight },
- });
 diff --git a/apps/mobile/src/features/trades/trades.ts b/apps/mobile/src/features/trades/trades.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..bc679df358d6857f51172a4f1a7296081ce79e91
@@ -303,27 +219,6 @@ index 0000000000000000000000000000000000000000..bc679df358d6857f51172a4f1a729608
 +  );
 +  return found?.uid ?? null;
 +}
-diff --git a/apps/mobile/src/ui/index.ts b/apps/mobile/src/ui/index.ts
-index d36f222a697368a4bdf372091d058d8d2406ba84..88ee38d5da2a10b9c3f44937930dca662ea260eb 100644
---- a/apps/mobile/src/ui/index.ts
-+++ b/apps/mobile/src/ui/index.ts
-@@ -31,6 +31,8 @@ export { KeeperMedallion } from './game/KeeperMedallion.tsx';
- export type { LookPickerProps } from './game/LookPicker.tsx';
- export { LookPicker } from './game/LookPicker.tsx';
- export { LOOK_CHOICES, LOOK_PARTS, rollLook } from './game/look.ts';
-+export type { MarkedFaceProps } from './game/MarkedFace.tsx';
-+export { MarkedFace } from './game/MarkedFace.tsx';
- export type { PeoplePickerProps, PersonToPick } from './game/PeoplePicker.tsx';
- export { PeoplePicker } from './game/PeoplePicker.tsx';
- export type { PortraitProps, PortraitSpecies } from './game/Portrait.tsx';
-@@ -79,6 +81,7 @@ export { LegalText } from './text/LegalText.tsx';
- export { boxesIn } from './text/legal.ts';
- export { problemText } from './text/problem.ts';
- export { inSentences, toSay } from './text/sentences.ts';
-+export { useSaid } from './text/useSaid.ts';
- export { useText } from './text/useText.ts';
- export { Words } from './text/Words.tsx';
- export { alpha, mix } from './theme/colour-math.ts';
 diff --git a/apps/mobile/test/features/trades.test.ts b/apps/mobile/test/features/trades.test.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..2ad66c2e659fd89a4437bc67141c953a72926b56

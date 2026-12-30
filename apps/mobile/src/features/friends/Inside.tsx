@@ -21,6 +21,7 @@ import {
   useTheme,
   Words,
 } from '../../ui/index.ts';
+import { isLow } from './friends.ts';
 
 /** First the light, then the voice of the picture, then the treat: one thing after the other. */
 const SPEAKS_MS = 480;
@@ -90,11 +91,13 @@ export function Inside({ parcel: { emote, grants }, name }: { parcel: GiftInfo; 
   );
 }
 
-const TREAT = 52;
-const SATCHEL = 64;
+/** The satchel, and the treat that looks out of it. */
+const usualSize = { satchel: 64, treat: 52 };
+const smallSize = { satchel: 52, treat: 42 };
 /** The treat hops into a small satchel and looks out of it. The bag of the screen below may be hidden. */
 function IntoBag({ treat, text }: { treat: RewardPicture; text: string }) {
   const { calm } = useTheme();
+  const { satchel: bag, treat: small } = isLow(useWindowDimensions().height) ? smallSize : usualSize;
   const way = useSharedValue(0);
   const hop = useSharedValue(1);
   useEffect(() => {
@@ -118,12 +121,12 @@ function IntoBag({ treat, text }: { treat: RewardPicture; text: string }) {
   const satchel = useAnimatedStyle(() => ({ transform: [{ scale: hop.value }] }));
   return (
     <View style={styles.bag}>
-      <View style={styles.satchel} aria-hidden>
-        <Animated.View style={[styles.treat, falling]}>
-          <Icon name={treat.icon} size={TREAT} />
+      <View style={[styles.satchel, { width: bag, height: bag + 14 }]} aria-hidden>
+        <Animated.View style={[styles.treat, { left: (bag - small) / 2 }, falling]}>
+          <Icon name={treat.icon} size={small} />
         </Animated.View>
         <Animated.View style={satchel}>
-          <Icon name="satchel" size={SATCHEL} />
+          <Icon name="satchel" size={bag} />
         </Animated.View>
       </View>
       <Words kind="strong" style={styles.into}>
@@ -149,7 +152,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACE.medium,
-    marginTop: SPACE.medium,
+    marginTop: SPACE.small,
     paddingVertical: SPACE.small,
     paddingHorizontal: SPACE.normal,
     borderRadius: 24,
@@ -160,6 +163,6 @@ const styles = StyleSheet.create({
     boxShadow: SHADOW.low,
   },
   into: { flexShrink: 1 },
-  satchel: { width: SATCHEL, height: SATCHEL + 14, justifyContent: 'flex-end' },
-  treat: { position: 'absolute', top: -8, left: (SATCHEL - TREAT) / 2 },
+  satchel: { justifyContent: 'flex-end' },
+  treat: { position: 'absolute', top: -8 },
 });

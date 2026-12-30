@@ -20,13 +20,12 @@ import {
 } from '../../ui/index.ts';
 import { treatsOf } from './gifts.ts';
 
-/** Four side by side on every phone. On a tablet they stay together. */
+/** Four side by side on every phone, and larger ones on a tablet. */
 const ACROSS = 4;
 const GAP = 8;
-const WIDEST = 480;
 function usePlace(): number {
   const { width } = useWindowDimensions();
-  const room = Math.min(WIDEST, READING_WIDTH, width - 2 * SPACE.normal);
+  const room = Math.min(READING_WIDTH, width - 2 * SPACE.normal);
   return Math.floor((room - (ACROSS - 1) * GAP) / ACROSS);
 }
 
@@ -106,7 +105,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'center',
     alignSelf: 'center',
-    maxWidth: WIDEST,
+    maxWidth: READING_WIDTH,
     gap: GAP,
   },
   plate: { flexGrow: 0 },

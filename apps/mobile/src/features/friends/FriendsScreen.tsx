@@ -14,11 +14,13 @@ import {
   KeeperMedallion,
   Loading,
   LongList,
+  MarkedFace,
   Page,
   READING_WIDTH,
   Row,
   Rows,
   SPACE,
+  useSaid,
   useText,
   useTheme,
   Words,
@@ -32,7 +34,7 @@ import { BETWEEN_SEATS, inRows, isLarge, seatsIn, sorted } from './friends.ts';
 import { LetterTray } from './LetterTray.tsx';
 import { NobodyYet } from './NobodyYet.tsx';
 import { OwnCard } from './OwnCard.tsx';
-import { GuestLetter, Marked, Trouble, useSaid } from './parts.tsx';
+import { GuestLetter, Trouble } from './parts.tsx';
 
 const GLIDE = LinearTransition.duration(DURATION.normal);
 
@@ -134,7 +136,7 @@ function Letter({ friend }: { friend: FriendInfo }) {
   const here = friend.status === 'waitingParent';
   return (
     <Row
-      picture={<Marked avatar={friend.avatar} size={64} sign={here ? 'parents' : 'envelope'} />}
+      picture={<MarkedFace avatar={friend.avatar} size={64} sign={here ? 'parents' : 'envelope'} />}
       title={t.nickname(friend.nickname)}
       text={here ? t('friends.waiting') : t('friends.asked')}
       onPress={() => nav.tray(LetterTray, { friend })}
@@ -186,7 +188,7 @@ function Children({ kids }: { kids: MemberInfo[] }) {
         {kids.map(({ playerId, nickname, avatar }) => (
           <Row
             key={playerId}
-            picture={<Marked avatar={avatar} size={52} sign="parents" />}
+            picture={<MarkedFace avatar={avatar} size={52} sign="parents" />}
             title={t('friends.child.title', { name: t.nickname(nickname) })}
             onPress={() => {
               void askOnce().then((yes) => {

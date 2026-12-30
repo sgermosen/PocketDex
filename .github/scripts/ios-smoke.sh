@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs the app on a simulator, starts it, takes pictures and fails when it stumbles, stays at its opening or is no longer running.
+# Installs the app on a simulator, starts it, takes pictures, opens an invitation and fails when it stumbles, stays at its opening or is no longer running.
 set -euo pipefail
 mkdir -p smoke
 app=$(find apps/mobile/ios/build/Build/Products -maxdepth 2 -name '*.app' | head -1)
@@ -18,6 +18,12 @@ for _ in $(seq 24); do
   if is_a_page 2-first-page; then break; fi
 done
 sleep 60 && picture 3-later
+# An invitation into a family, as the camera of the phone opens it. A question for a grown-up has to lie over the picture then. The first line answers
+# the question of the simulator whether the link may open the app, as the tools of Expo do it
+xcrun simctl spawn "$device" defaults write com.apple.launchservices.schemeapproval "com.apple.CoreSimulator.CoreSimulatorBridge-->mirabrilla" "$bundle"
+opened=yes
+xcrun simctl openurl "$device" 'mirabrilla://join?code=BCDFGHJK' || opened=no
+sleep 8 && picture 4-invitation
 echo "--- what the app said"
 tail -120 smoke/console.txt | cut -c1-400
 xcrun simctl spawn "$device" log show --last 12m --style compact --predicate 'subsystem == "com.facebook.react.log"' > smoke/game.txt 2>&1 || true
@@ -36,3 +42,4 @@ if grep "Stumble " smoke/game.txt smoke/console.txt; then echo "--- the app show
 # such a glow or shadow is a grey sheet for ever (apps/mobile/src/stage/look/heard.ts)
 if grep -q "Unknown Material Name" smoke/game.txt smoke/console.txt; then echo "--- a view asked for a material that the engine did not know yet"; exit 1; fi
 is_a_page 3-later || { echo "--- the app never got further than its opening"; exit 1; }
+[ "$opened" = yes ] || { echo "--- the app does not open its own links: scheme in apps/mobile/app.config.ts"; exit 1; }

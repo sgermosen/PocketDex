@@ -4,6 +4,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readBrowserTests } from './browser-imports.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 /** Started directly: npx looks around for half a second before it finds the very same file. */
@@ -33,7 +34,10 @@ const check = (dir) => {
     const p = spawn(process.execPath, [compiler, '--noEmit', '-p', dir], { cwd: root });
     for (const stream of [p.stdout, p.stderr]) stream.on('data', (d) => (out += d));
     p.on('error', (e) => resolve({ dir, code: 1, out: `${e.message}\n` }));
-    p.on('close', (code) => resolve({ dir, code, out }));
+    p.on('close', (code) => {
+      const wrong = dir === 'e2e' ? readBrowserTests(root).wrong : [];
+      resolve({ dir, code: code || Number(wrong.length > 0), out: [out, ...wrong].join('\n') });
+    });
   });
 };
 

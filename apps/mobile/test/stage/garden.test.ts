@@ -307,7 +307,7 @@ describe('the picture of the garden', () => {
           }
         }
     // somebody at the edge is cosy, a back that fills the corner is not
-    expect(others / views).toBeLessThan(0.16);
+    expect(others / views).toBeLessThan(0.145);
   });
 });
 

@@ -24,6 +24,7 @@ import {
   problemText,
   SHADOW,
   SPACE,
+  useSaid,
   useText,
   Words,
 } from '../../ui/index.ts';
@@ -33,7 +34,7 @@ import { giveTo, hadEnough, limitPerDay, NOTHING_GIVEN } from './gifts.ts';
 import { OpenBox } from './OpenBox.tsx';
 import { Pictures, Treats } from './Packing.tsx';
 import { parcelArt } from './parcel-art.ts';
-import { Trouble, useSaid } from './parts.tsx';
+import { Trouble } from './parts.tsx';
 import { UnderWay } from './Way.tsx';
 
 const useGiven = create<Given>(() => NOTHING_GIVEN);

@@ -1,39 +1,44 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
+import { readBrowserTests } from '../browser-imports.mjs';
+import { broken } from '../type-errors.mjs';
 
-const root = fileURLToPath(new URL('../../', import.meta.url));
-const VALUES = /^import (?!type\b)[^;]*? from '([^']+)'/gm;
-const importsOf = (file: string): string[] =>
-  [...readFileSync(file, 'utf8').matchAll(VALUES)].map((match) => match[1] ?? '');
-
-/** Everything that a file brings along, through as many files of the app as it takes: packages by their name. */
-function packagesOf(file: string, seen = new Set<string>()): string[] {
-  if (seen.has(file)) return [];
-  seen.add(file);
-  return importsOf(file).flatMap((path) =>
-    path.startsWith('.') ? packagesOf(join(dirname(file), path), seen) : [path],
-  );
+/** A repository of its own with these files. */
+function repository(files: Record<string, string>): string {
+  const root = mkdtempSync(join(tmpdir(), 'browser-tests-'));
+  for (const [name, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, name)), { recursive: true });
+    writeFileSync(join(root, name), text);
+  }
+  return root;
 }
 
-/**
- * The browser tests are modules, the files of the app are not, because Metro packs them. Newer versions of Node refuse the way from one of those
- * back into `packages/`, and then not one browser test starts. So a test takes rules from `@game/core`, and from the app only files that stay
- * among themselves.
- */
 it('takes nothing from the app that leads back into a package', () => {
-  const tests = readdirSync(join(root, 'e2e'), { recursive: true, encoding: 'utf8' })
-    .filter((name) => name.endsWith('.ts') && !name.includes('zz-') && !name.includes('node_modules'))
-    .map((name) => join(root, 'e2e', name));
-  const taken = tests.flatMap((file) =>
-    importsOf(file)
-      .filter((path) => path.includes('apps/mobile/'))
-      .map((path) => ({ by: relative(root, file), file: join(dirname(file), path) })),
-  );
-  expect(taken.length).toBeGreaterThan(0);
-  const wrong = taken.flatMap(({ by, file }) =>
-    packagesOf(file).map((name) => `${by} takes ${relative(root, file)}, which leads to ${name}`),
-  );
+  const { taken, wrong } = readBrowserTests(fileURLToPath(new URL('../../', import.meta.url)));
+  expect(taken).toBeGreaterThan(0);
   expect(wrong).toEqual([]);
+});
+
+it('names the test whose way through the app ends in a package, as the compiler would', () => {
+  const root = repository({
+    'e2e/album.spec.ts':
+      "import { test } from './support/game.ts';\nimport { titleOf } from '../apps/mobile/src/album.ts';\n",
+    'e2e/bag.spec.ts': "import { sorted } from '../apps/mobile/src/bag.ts';\nimport { DAY } from '@game/core';\n",
+    'e2e/zz-try.spec.ts': "import { titleOf } from '../apps/mobile/src/album.ts';\n",
+    'apps/mobile/src/album.ts':
+      "import type { Clock } from '@game/core';\nimport { day } from './days.ts';\nimport { all } from './bag.ts';\n",
+    'apps/mobile/src/days.ts': "import { all } from './album.ts';\nimport { DAY } from '@game/core';\n",
+    'apps/mobile/src/bag.ts': "import type { Item } from '@game/core';\n",
+  });
+  const { taken, wrong } = readBrowserTests(root);
+  expect(taken).toBe(2);
+  expect(wrong).toHaveLength(1);
+  expect(wrong[0]).toMatch(
+    /^e2e\/album\.spec\.ts\(2,1\): error: takes apps\/mobile\/src\/album\.ts, which leads to @game\/core\./,
+  );
+  // tools/save.mjs keeps back what this function finds
+  expect(broken(wrong.join('\n'))).toEqual(['e2e/album.spec.ts']);
 });

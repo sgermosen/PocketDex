@@ -1,5 +1,5 @@
-# Builds the real iOS and Android apps, starts them once and keeps a picture as proof. No accounts needed: the Android
-# package is signed with a debug key and the iOS build is for the simulator. Store builds: docs/DEPLOYMENT.md.
+# Builds the real iOS and Android apps, reads in them what the stores will read, starts them once and keeps pictures as proof.
+# No accounts needed: the Android package is signed with a debug key and the iOS build is for the simulator. Store builds: docs/DEPLOYMENT.md.
 # Runs on the default branch, by hand, or when the message of one of the pushed commits contains [native].
 name: Native apps
 on:
@@ -20,6 +20,34 @@ jobs:
     name: Models and sounds
     if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/master' || contains(join(github.event.commits.*.message), '[native]')
     uses: ./.github/workflows/assets.yml
+
+  # The way out for a store that does not want a family app to know the position (docs/legal/RELEASE_CHECKLIST.md, 1.6). It needs neither models nor a
+  # finished app: Gradle puts the manifests of all libraries into ours, and there a library would bring the question along.
+  without-position:
+    name: Android without the position
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/master' || contains(join(github.event.commits.*.message), '[native]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: { LOCATION: "off" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+        with: { cache-read-only: false }
+      - run: npm ci --no-audit --no-fund
+      - working-directory: apps/mobile
+        run: npx expo prebuild --platform android --no-install
+      - name: Put all manifests together
+        working-directory: apps/mobile/android
+        run: ./gradlew :app:processReleaseManifest --no-daemon --build-cache --stacktrace
+      - name: It asks for no position
+        run: |
+          manifests="$(find apps/mobile/android/app/build/intermediates -path '*merged_manifest*' -name AndroidManifest.xml)"
+          [ -n "$manifests" ] || { echo "::error::Gradle has left no manifest under app/build/intermediates: look where its new version puts it"; exit 1; }
+          for manifest in $manifests; do node tools/native-privacy.mjs --manifest="$manifest"; done
 
   android:
     name: Android
@@ -48,7 +76,7 @@ jobs:
         id: build
         run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a -Pexpo.useLegacyPackaging=true --no-daemon --build-cache --stacktrace
       # From here on every step tells its own result: a build takes a quarter of an hour, so one run should answer every question.
-      - name: Privacy check of the finished app
+      - name: What the finished app asks for, contains and tells the store
         working-directory: apps/mobile/android/app/build/outputs
         run: node "$GITHUB_WORKSPACE/tools/native-privacy.mjs" --apk="$(ls apk/release/*.apk)" --mapping=mapping/release/mapping.txt
       - if: ${{ !cancelled() && steps.build.outcome == 'success' }}
@@ -100,6 +128,8 @@ jobs:
         with: { name: app-assets, path: apps/mobile }
       - working-directory: apps/mobile
         run: npx expo prebuild --platform ios --no-install
+      - name: What the project asks of Apple
+        run: node tools/native-privacy.mjs --entitlements="$(ls apps/mobile/ios/*/*.entitlements)"
       # Without a signature the system refuses the keychain, and then the game cannot start. A simulator is content with one that names nobody, as long
       # as the app asks for nothing that needs an account at Apple (App Attest does, and no simulator has the chip for it).
       - working-directory: apps/mobile/ios
@@ -115,7 +145,7 @@ jobs:
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
             ONLY_ACTIVE_ARCH=YES ARCHS="$(uname -m)" -quiet build > build.log 2>&1 \
             || (grep -E "error:|ld:|Undefined" build.log | head -60; tail -80 build.log; exit 1)
-      - name: Privacy check of the finished app
+      - name: What the finished app asks for, contains and tells the store
         run: node tools/native-privacy.mjs --app="$(find apps/mobile/ios/build/Build/Products -maxdepth 2 -name '*.app' | head -1)"
       # T-224 puts another JavaScript bundle into it and photographs every scene, without building everything again
       - name: Pack the finished app

@@ -14,9 +14,8 @@ import Animated, {
 import Svg, { Path } from 'react-native-svg';
 import { playFx } from '../../fx/index.ts';
 import type { IconName } from '../../ui/index.ts';
-import { colours, glide, Icon, READING_WIDTH, SPACE, useTheme, Words } from '../../ui/index.ts';
+import { colours, glide, Icon, MarkedFace, READING_WIDTH, SPACE, useSaid, useTheme, Words } from '../../ui/index.ts';
 import { isLarge } from './friends.ts';
-import { Marked, useSaid } from './parts.tsx';
 
 export interface WayProps {
   from: AvatarLook;
@@ -126,10 +125,10 @@ function Way({ from, to, signs = [null, null], together = false, travels }: WayP
             </Svg>
           )}
           <Animated.View style={left}>
-            <Marked avatar={from} size={face} sign={signs[0]} />
+            <MarkedFace avatar={from} size={face} sign={signs[0]} />
           </Animated.View>
           <Animated.View style={right}>
-            <Marked avatar={to} size={face} sign={signs[1]} />
+            <MarkedFace avatar={to} size={face} sign={signs[1]} />
           </Animated.View>
           {together ? (
             <Animated.View style={[styles.middle, heart]}>
