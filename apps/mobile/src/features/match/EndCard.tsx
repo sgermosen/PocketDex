@@ -63,7 +63,7 @@ export function EndCard({ outcome, content, met, low, onGoOn, onAgain }: EndCard
                     />
                     <Hearts
                       value={hearts}
-                      size={low ? 15 : 17}
+                      size={low ? 13 : 17}
                       label={`${one.name}: ${t('common.count.hearts', { count: Math.floor(one.after) })}`}
                     />
                   </View>

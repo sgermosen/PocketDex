@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
-import { asText, readLog, wish, wishesIn } from '../look.mjs';
+import { asText, PHONE, readLog, wish, wishesIn } from '../look.mjs';
+import { heard, troubles } from '../parade.mjs';
 import { alone } from '../save.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -42,6 +43,48 @@ describe('a look at a screen on a machine of GitHub', () => {
     expect(said).toBe('✓  1 e2e/album.spec.ts:12:1 › new (3.2s)');
     expect([...pictures.keys()]).toEqual(['album/new.en.png']);
     expect(pictures.get('album/new.en.png')?.equals(picture)).toBe(true);
+  });
+});
+
+describe('a look at the real app on an emulator', () => {
+  it('goes to another machine than a look with the browser', () => {
+    const messages = [
+      wish({ name: 'a', files: 'album', titles: '' }),
+      wish({ name: 'b', files: PHONE, titles: 'title|garden' }),
+    ];
+    const said = execFileSync('node', ['tools/look.mjs', '--wishes'], {
+      cwd: root,
+      encoding: 'utf8',
+      env: { ...process.env, MESSAGES: JSON.stringify(messages) },
+    });
+    const [wishes, phones] = said
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line.slice(line.indexOf('=') + 1)));
+    expect(said).toMatch(/^wishes=.*\nphones=/);
+    expect(wishes.map((one: { name: string }) => one.name)).toEqual(['a']);
+    expect(phones).toEqual([{ name: 'b', files: 'phone', titles: 'title|garden' }]);
+  });
+
+  it('hears what the app says about itself, and nothing else', () => {
+    expect(heard('PARADE begins title-dark garden')).toEqual({ kind: 'begins', names: ['title-dark', 'garden'] });
+    expect(heard('PARADE photo title-dark 31')).toEqual({ kind: 'photo', name: 'title-dark', words: '31' });
+    expect(heard("'PARADE stumbles garden no pot is free'")).toEqual({
+      kind: 'stumbles',
+      name: 'garden',
+      words: 'no pot is free',
+    });
+    expect(heard('PARADE ends')).toEqual({ kind: 'ends' });
+    expect(heard("'VRTMaterialManager lookup:', 'FOUND'")).toBeNull();
+  });
+
+  it('collects complaints of the engine, each of them once', () => {
+    const line = (at: string, address: string) =>
+      `12-30 03:07:${at}.100  2931  2994 E Viro    : Unable to load texture ${address}`;
+    const log = [line('01', '0x7f12'), '12-30 03:07:02.000  2931  2994 D skia    : fine', line('09', '0x7f99')].join(
+      '\n',
+    );
+    expect(troubles(log)).toEqual(['2 × E Viro    : Unable to load texture 0x…']);
   });
 });
 

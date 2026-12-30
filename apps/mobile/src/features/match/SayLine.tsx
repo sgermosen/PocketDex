@@ -1,10 +1,11 @@
 import type { GameContent } from '@game/core';
 import type { Translator } from '@game/i18n';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 import type { IconName } from '../../ui/index.ts';
 import { colours, Icon, SHADOW, SPACE, useTheme, Words } from '../../ui/index.ts';
 import type { Say } from './beats.ts';
+import { LOW } from './measures.ts';
 import type { Friend } from './people.ts';
 
 /** What a beat says, in the language of the family and with the names that they gave. */
@@ -44,6 +45,7 @@ export function wordsOf(
 /** One short line between the guest and the friend. Always in the same place, and it takes no room of its own. */
 export function SayLine({ text, icon }: { text: string; icon: IconName }) {
   const { calm } = useTheme();
+  const low = useWindowDimensions().height < LOW;
   return (
     <Animated.View
       key={text}
@@ -53,9 +55,9 @@ export function SayLine({ text, icon }: { text: string; icon: IconName }) {
       pointerEvents="none"
       testID="match-says"
     >
-      <Icon name={icon} size={30} />
+      <Icon name={icon} size={low ? 24 : 30} />
       <View style={styles.words}>
-        <Words kind="heading" maxFontSizeMultiplier={1.2}>
+        <Words kind={low ? 'strong' : 'heading'} maxFontSizeMultiplier={1.2}>
           {text}
         </Words>
       </View>

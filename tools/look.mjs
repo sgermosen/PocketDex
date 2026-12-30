@@ -2,6 +2,7 @@
  * Runs browser tests on a machine of GitHub and brings results and pictures back, for a computer that is busy or has no browser:
  *   npm run look -- album                         all tests in e2e/album.spec.ts
  *   npm run look -- album shop -g "new|empty"     only tests with these words in their title, here in two files
+ *   npm run look -- phone -g "garden|title"       scenes and screens of the real Android app on an emulator (tools/parade.mjs), twelve minutes
  *   --trailer "A: b"                              a line at the end of the message, as in tools/save.mjs
  * GitHub sees only what is pushed, so this saves first. The message of that commit carries the wish, .github/workflows/look.yml reads it.
  * The pictures land where a run on this computer puts them: .shots/<file>/<name>.<language>.png
@@ -23,6 +24,8 @@ const MINUTES = 40;
 const WISH = /^Look ([\w-]{1,40}): ([a-z0-9][a-z0-9-]*(?: [a-z0-9][a-z0-9-]*)*)(?: \| (.{1,400}))?$/gm;
 /** The line in the message of a commit that asks for a run. */
 export const wish = ({ name, files, titles }) => `Look ${name}: ${files}${titles ? ` | ${titles}` : ''}`;
+/** Not a file of tests: this one goes to a machine with an emulator. */
+export const PHONE = 'phone';
 export const wishesIn = (message) =>
   [...message.matchAll(WISH)].map(([, name, files, titles = '']) => ({ name, files, titles }));
 
@@ -54,16 +57,9 @@ export function readLog(log) {
 }
 
 /** On the machine of GitHub: the tests, then every picture that they have made. */
-function here(files, titles) {
+function here(command, args) {
   console.log('LOOK BEGINS');
-  const { status } = spawnSync(
-    'npm',
-    ['run', '-s', 'e2e', '--', ...files.split(' '), ...(titles ? ['-g', titles] : [])],
-    {
-      cwd: ROOT,
-      stdio: 'inherit',
-    },
-  );
+  const { status } = spawnSync(command, args, { cwd: ROOT, stdio: 'inherit' });
   console.log('LOOK ENDS');
   const folder = join(ROOT, SHOTS);
   const all = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((name) => name.endsWith('.png'));
@@ -164,9 +160,20 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     files: args.slice(0, end < 0 ? undefined : end).join(' '),
     titles: after('-g')[0] ?? '',
   };
-  if (args[0] === '--wishes')
-    console.log(`wishes=${JSON.stringify(JSON.parse(process.env.MESSAGES ?? '[]').flatMap(wishesIn))}`);
-  else if (args[0] === '--here') process.exitCode = here(args[1], args[2]);
+  if (args[0] === '--wishes') {
+    const all = JSON.parse(process.env.MESSAGES ?? '[]').flatMap(wishesIn);
+    console.log(`wishes=${JSON.stringify(all.filter(({ files }) => files !== PHONE))}`);
+    console.log(`phones=${JSON.stringify(all.filter(({ files }) => files === PHONE))}`);
+  } else if (args[0] === '--here')
+    process.exitCode = here('npm', [
+      'run',
+      '-s',
+      'e2e',
+      '--',
+      ...args[1].split(' '),
+      ...(args[2] ? ['-g', args[2]] : []),
+    ]);
+  else if (args[0] === '--phone') process.exitCode = here('node', ['tools/parade.mjs', '--play', args[1]]);
   else if (wishesIn(wish(wanted)).length)
     process.exitCode = await look(wanted, after('--trailer')).catch((problem) => {
       console.error(problem.message);
@@ -174,7 +181,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       return 3;
     });
   else {
-    console.error('npm run look -- <files in e2e without .spec.ts> [-g "words in the title"]');
+    console.error('npm run look -- <files in e2e without .spec.ts, or phone> [-g "words in the title"]');
     process.exitCode = 2;
   }
 }
