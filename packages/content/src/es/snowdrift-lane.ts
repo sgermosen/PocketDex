@@ -427,7 +427,7 @@ export const globe: GlobeText = {
       // nieve + inocente
       name: 'Nievinocente',
       moment: 'Nació cuando la primera bola de nieve del invierno llegó por la espalda, y todo el mundo miró a la abuela.',
-      mischief: 'Mira al cielo, silba y esconde dos guantes muy mojados.',
+      mischief: 'Mira al cielo, silba, tiene lista otra bola y señala a la abuela.',
       gift: 'Saca a la casa entera a la calle en un minuto, pantuflas incluidas.',
       askTogether: '¿Quién de la familia pone cara de "yo no fui" y siempre fue?',
       trick: '¿Quién fue?',

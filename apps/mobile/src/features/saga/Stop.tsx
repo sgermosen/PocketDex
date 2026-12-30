@@ -38,6 +38,8 @@ import { STEP } from './path.ts';
 const PATCH = { usual: 72, last: 100 } as const;
 /** Below the face of a stop. */
 const THICK = 5;
+/** The light around the one that is on reaches so far. */
+const GLOW = 34;
 const STARS = [1, 2, 3] as const;
 
 interface Placed {
@@ -92,7 +94,7 @@ export const StopPatch = memo(function StopPatch({ stop, guardian, untold, hops,
       style={[styles.stop, { left: x * width - size / 2, top: top + y - size / 2, width: size }]}
       pointerEvents="box-none"
     >
-      {here ? <View style={styles.glow} pointerEvents="none" /> : null}
+      {here ? <View style={[styles.glow, { height: size + 2 * GLOW }]} pointerEvents="none" /> : null}
       <Animated.View style={move}>
         <Toy
           label={label}
@@ -198,7 +200,7 @@ export const Title = memo(function Title({ stop, last, width, top }: Placed & { 
   const gap = PATCH.usual / 2 + (here ? SPACE.medium : SPACE.small);
   const free = (right ? width * (1 - x) : width * x) - gap - SPACE.medium;
   const box = last
-    ? { left: SPACE.large, right: SPACE.large, top: top + y + (state === 'near' ? 62 : 82) }
+    ? { left: SPACE.medium, right: SPACE.medium, top: top + y + (state === 'near' ? 62 : 82) }
     : {
         [right ? 'left' : 'right']: (right ? width * x : width * (1 - x)) + gap,
         top: top + y - ROW / 2,
@@ -224,6 +226,7 @@ export const Title = memo(function Title({ stop, last, width, top }: Placed & { 
             color={here || last ? 'ink' : 'soft'}
             align={last ? 'center' : 'left'}
             maxFontSizeMultiplier={GROWS}
+            {...(last ? { lines: 1 } : {})}
           >
             {stage.title}
           </Words>
@@ -282,10 +285,9 @@ const styles = StyleSheet.create({
   later: { opacity: 0.62 },
   glow: {
     position: 'absolute',
-    top: -34,
-    left: -34,
-    right: -34,
-    height: 144,
+    top: -GLOW,
+    left: -GLOW,
+    right: -GLOW,
     backgroundImage:
       'radial-gradient(circle, rgba(255,236,160,0.95) 0%, rgba(255,226,130,0.6) 48%, rgba(255,226,130,0) 70%)',
   },

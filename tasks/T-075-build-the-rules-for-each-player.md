@@ -6,7 +6,7 @@ tier: sonnet
 size: M
 area: app
 status: taken
-since: 2026-12-30 03:04
+since: 2026-12-30 03:05
 by: 2026-12-30-a
 needs: [T-021, T-064]
 files: [apps/mobile/src/features/safety/index.ts (new), apps/mobile/src/features/safety/SafetyScreen.tsx (new), apps/mobile/src/features/safety/Rule.tsx (new), apps/mobile/src/features/safety/rules.ts (new), apps/mobile/src/features/safety/useRules.ts (new), apps/mobile/src/features/index.ts, packages/i18n/src/en/rules.ts (new), packages/i18n/src/es/rules.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, apps/mobile/test/features/safety.test.ts (new), e2e/safety.spec.ts (new)]

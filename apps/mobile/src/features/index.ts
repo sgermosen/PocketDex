@@ -11,6 +11,7 @@
 import type { ScreenId, ScreenTable } from '../contracts/nav.ts';
 import { screens as account } from './account/index.ts';
 import { screens as album } from './album/index.ts';
+import { screens as bag } from './bag/index.ts';
 import { screens as encounter } from './encounter/index.ts';
 import { screens as globe } from './globe/index.ts';
 import { screens as match } from './match/index.ts';
@@ -25,6 +26,7 @@ import { screens as welcome } from './welcome/index.ts';
 const FEATURES: readonly ScreenTable[] = [
   account,
   album,
+  bag,
   encounter,
   globe,
   match,

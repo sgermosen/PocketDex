@@ -42,11 +42,17 @@ test('drumming: a stop stays open, and the present is not swept away by the next
   await game.tap('Journey');
   await game.at('saga');
   await game.settled();
-  // two taps on a stop open its postcard once and do not close it again
-  await drum(game, 'stop-ch-05', 2);
-  await game.settled();
-  await game.at('stage');
-  await expect(openScreens(game)).toHaveCount(2);
+  // two taps on a stop open its postcard once and do not close it again, however fast they come
+  for (const pause of [60, 140, 240]) {
+    await drum(game, 'stop-ch-05', 2, pause);
+    await game.settled();
+    await game.at('stage');
+    await expect(openScreens(game)).toHaveCount(2);
+    if (pause === 240) break;
+    await game.page.getByTestId('back').click();
+    await expect(openScreens(game)).toHaveCount(1);
+    await game.settled();
+  }
 
   await drum(game, 'next-step', 4);
   await game.at('stage');
@@ -104,19 +110,19 @@ test('drumming on the way to another globe opens nothing there', async ({ game }
 
 test('the way goes on in front of the eyes when a stage is done while its postcard is open', async ({ game }) => {
   await game.open({ age: 'kid' });
-  await goToStage(game, 'ch-01');
+  await goToStage(game, 'ch-02');
   await game.tap('Journey');
   await big(game).click();
   await expect(next(game)).toHaveAccessibleName('Let’s go!');
   // the last metre was walked: what the rules say arrives while the card lies there
-  await goToStage(game, 'ch-01', { done: true });
+  await goToStage(game, 'ch-02', { done: true });
   await expect(next(game)).toHaveAccessibleName('Let’s go!');
   await game.settled();
   await game.picture('cleared-while-open', { languages: ['en'] });
   await game.page.getByTestId('back').click();
   await game.at('saga');
-  await expect(big(game)).toHaveAccessibleName('Go on: Two Hellos');
-  await expect(game.page.getByTestId('stop-ch-02')).toBeInViewport({ ratio: 1 });
+  await expect(big(game)).toHaveAccessibleName('Go on: The Teapot Well');
+  await expect(game.page.getByTestId('stop-ch-03')).toBeInViewport({ ratio: 1 });
   await game.picture('moved-on', { also: ['small'], languages: ['en'] });
 });
 
@@ -211,7 +217,7 @@ test('read to me: a sleeping globe, and every goal after a touch', async ({ game
   // this stage has no story: then the card says what there is to do
   expect((await spoken()).at(-1)).toMatch(/^The Teapot Well\. Visit 2 wishing wells\./);
   await game.text('Walk 600 m').click();
-  expect((await spoken()).at(-1)).toMatch(/^Walk 600 m\./);
+  expect((await spoken()).at(-1)).toMatch(/^Walk 600\sm\. 0\sm of 600\sm\.$/);
   await game.page.getByTestId('back').click();
   await game.at('saga');
   await expect.poll(async () => (await spoken()).at(-1), { message: 'a closed card is quiet' }).toBeNull();

@@ -13,7 +13,7 @@ import { createDoor } from './door.ts';
 import { codeFromLink } from './invite.ts';
 import { Layer } from './Layer.tsx';
 import { askGrownUp, grownUpsInside, moves, nav, navStore } from './nav.ts';
-import { front, isShown } from './stack.ts';
+import { front, isShown, leftTheRoom } from './stack.ts';
 
 /** All open screens of one kind. App.tsx puts HUD and tab bar between the two kinds. */
 export function Screens({ kind }: { kind: 'full' | 'sheet' }) {
@@ -60,7 +60,10 @@ export function useSignsOfLife(): void {
   }, []);
 }
 
-/** Whoever gets the phone back finds no open page of the grown-ups. */
+/**
+ * Whoever gets the phone back finds no open page of the grown-ups, and no open door either: the last one who leaves locks it. A store that is
+ * listened to, and no effect of a page: hidden pages are cleaned up as well.
+ */
 export function useGrownUpDoor(): void {
   useEffect(() => {
     const door = createDoor({
@@ -82,7 +85,11 @@ export function useGrownUpDoor(): void {
       // a question that belonged to these pages has nobody left who could answer it
       grownUpGate.cancel();
     });
+    const leaving = navStore.subscribe(({ stack }, before) => {
+      if (leftTheRoom(before.stack, stack)) useDevice.getState().closeParentArea();
+    });
     return () => {
+      leaving();
       stop();
       door.follow(0);
     };

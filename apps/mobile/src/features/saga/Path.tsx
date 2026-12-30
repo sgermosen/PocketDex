@@ -1,5 +1,4 @@
 import type { RealmDef } from '@game/core';
-import { Image } from 'expo-image';
 import type { ComponentRef } from 'react';
 import { Fragment, useEffect, useMemo, useRef } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -8,8 +7,8 @@ import { MistVeil } from '../../fx/index.ts';
 import { nav, useArrived, useInFront } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
 import { markerOf } from '../../state/stories.ts';
-import { IconButton, mix, READING_WIDTH, usePicture, useText, useTheme } from '../../ui/index.ts';
-import { Landscape } from './Landscape.tsx';
+import { IconButton, mix, READING_WIDTH, useText, useTheme } from '../../ui/index.ts';
+import { Landscape, Thing, thingsOf } from './Landscape.tsx';
 import { onlyOn } from './one-touch.ts';
 import { friendsBeside, STEP, stopsOf, untoldIn, wayThrough } from './path.ts';
 import { Beside, StopPatch, Title } from './Stop.tsx';
@@ -215,7 +214,7 @@ function Way({ width, height, top, first, walked, ahead, path, edge }: WayProps)
 function Scenery({ realm, width, top, seen }: { realm: RealmDef; width: number; top: number; seen: number }) {
   const stops = useGame((g) => g.player);
   const all = useMemo(() => stopsOf(stops, realm).slice(0, seen), [stops, realm, seen]);
-  const props = realm.props.filter(({ on }) => on !== 'water');
+  const props = thingsOf(realm);
   if (!props.length) return null;
   return all.map((stop, i) => {
     // beside an open stop there is its title, below the last one the end
@@ -224,9 +223,9 @@ function Scenery({ realm, width, top, seen }: { realm: RealmDef; width: number; 
     const size = crowded ? 74 : 100;
     const x = crowded ? (right ? -size * 0.42 : width - size * 0.58) : right ? width - size * 0.92 : -size * 0.08;
     return (
-      <Prop
+      <Thing
         key={stop.stage.id}
-        id={props[(i * 3 + realm.order) % props.length]!.id}
+        id={props[(i * 3 + realm.order) % props.length]!}
         size={size}
         x={x}
         y={top + stop.y + (crowded ? STEP * 0.46 : 0) - size * 0.62}
@@ -234,17 +233,6 @@ function Scenery({ realm, width, top, seen }: { realm: RealmDef; width: number; 
     );
   });
 }
-function Prop({ id, size, x, y }: { id: string; size: number; x: number; y: number }) {
-  const source = usePicture(id);
-  if (!source) return null;
-  return (
-    <View style={[styles.prop, { left: x, top: y, width: size, height: size }]} pointerEvents="none" aria-hidden>
-      <View style={styles.shade} />
-      <Image source={source} style={{ width: size, height: size }} contentFit="contain" contentPosition="bottom" />
-    </View>
-  );
-}
-
 /** The upper edge of the Mist: a bank of soft clouds, one row behind the other. */
 function Bank({ width }: { width: number }) {
   const row = (puff: number, y: number): string => {
@@ -264,16 +252,6 @@ function Bank({ width }: { width: number }) {
 const styles = StyleSheet.create({
   column: { alignSelf: 'center' },
   book: { position: 'absolute', width: 60, alignItems: 'center' },
-  prop: { position: 'absolute' },
-  shade: {
-    position: 'absolute',
-    left: '14%',
-    right: '14%',
-    bottom: -4,
-    height: 14,
-    borderRadius: 40,
-    backgroundColor: 'rgba(60,32,14,0.2)',
-  },
   mist: { position: 'absolute', left: 0, right: 0 },
   bank: { position: 'absolute', left: 0, top: -14 },
   thick: { position: 'absolute', left: 0, right: 0, top: 44, bottom: 0, backgroundColor: '#dce8f5' },

@@ -1,0 +1,201 @@
+/** What somebody has picked up: its picture, what it does without a word, what it does in words, and what can be done now. */
+import type { ItemDef } from '@game/core';
+import { lightCap } from '@game/core';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { nav } from '../../nav/index.ts';
+import { useGame } from '../../state/index.ts';
+import type { IconName } from '../../ui/index.ts';
+import { Button, Card, colours, Icon, Portrait, ProgressRibbon, ROUND, SPACE, useText, Words } from '../../ui/index.ts';
+import { PictureSentence } from './PictureSentence.tsx';
+import { Picture, useNameOf } from './Pockets.tsx';
+import type { Thing } from './pockets.ts';
+import type { Step, Why } from './use.ts';
+
+/** On a lower phone the words of the description are smaller, so that the pockets above can still be seen. */
+const LOW = 640;
+
+const WHY: Record<Why, IconName> = {
+  walk: 'walk',
+  full: 'lantern',
+  gate: 'lantern-key',
+  visitors: 'emote-hi',
+  running: 'wind-chime',
+  today: 'moon',
+  sofa: 'sofa',
+  sleepy: 'moon',
+  nobody: 'brumigo',
+  keepsake: 'glow-up',
+  gone: 'bag',
+  later: 'moon',
+};
+const COMMON = {
+  today: 'common.error.dailyCap',
+  sofa: 'common.error.strollCap',
+  sleepy: 'common.error.sleepy',
+  gone: 'common.error.notEnoughItems',
+  later: 'common.error.notReady',
+} as const satisfies Partial<Record<Why, string>>;
+/** Here a walk helps. */
+const GO: ReadonlySet<Why> = new Set(['walk', 'visitors']);
+
+export function useWhy(): (why: Why) => string {
+  const t = useText();
+  return (why) => (why in COMMON ? t(COMMON[why as keyof typeof COMMON]) : t(`bag.why.${why as Own}`));
+}
+type Own = Exclude<Why, keyof typeof COMMON>;
+
+export function useAbout(): (thing: Pick<Thing, 'item' | 'seed'>) => string {
+  const t = useText();
+  const content = useGame((g) => g.content);
+  return ({ item, seed }) =>
+    item?.description ?? t('bag.asleepInside', { name: content.speciesById.get(seed?.speciesId ?? '')?.name ?? '' });
+}
+
+export type Did = 'light' | 'chime' | 'boost' | 'finder' | 'gate';
+
+export interface ChosenProps {
+  thing: Pick<Thing, 'item' | 'seed'>;
+  step: Step;
+  /** It was used a moment ago. */
+  did: Did | null;
+  onUse(item: ItemDef): void;
+  onDrum(): void;
+}
+export function Chosen({ thing, step, did, onUse, onDrum }: ChosenProps) {
+  const low = useWindowDimensions().height < LOW;
+  const nameOf = useNameOf();
+  const aboutOf = useAbout();
+  return (
+    <>
+      <Card style={styles.card} testID="chosen">
+        <View style={styles.line}>
+          <View style={styles.tray}>
+            <Picture thing={thing} size={64} />
+          </View>
+          <View style={styles.words}>
+            <Words kind="heading">{nameOf(thing)}</Words>
+            <PictureSentence thing={thing} />
+          </View>
+        </View>
+        <Words kind={low ? 'label' : 'body'}>{aboutOf(thing)}</Words>
+        {thing.item?.kind === 'light' ? <Lantern /> : null}
+      </Card>
+      {did ? (
+        // who drums on the button meets this line instead, and as long as somebody drums it stays
+        <View
+          onStartShouldSetResponderCapture={() => {
+            onDrum();
+            return false;
+          }}
+        >
+          <Line icon="sign-check" did={did} />
+        </View>
+      ) : (
+        <Next thing={thing} step={step} onUse={onUse} />
+      )}
+    </>
+  );
+}
+
+/** How full the lantern is. */
+function Lantern() {
+  const t = useText();
+  const have = useGame((g) => g.player.light.current);
+  const need = useGame((g) => lightCap(g.player, g.player.updatedAt));
+  const text = t('common.progress', { have: t.number(have), need: t.number(need) });
+  return <ProgressRibbon value={have / need} text={text} label={text} icon="lantern" colour={colours.honey} />;
+}
+
+function Next({ thing, step, onUse }: Pick<ChosenProps, 'thing' | 'step' | 'onUse'>) {
+  const t = useText();
+  const { height } = useWindowDimensions();
+  const nameOf = useNameOf();
+  const why = useWhy();
+  const player = useGame((g) => g.player);
+  const content = useGame((g) => g.content);
+  const hint = nameOf(thing);
+  const big = { size: height < LOW ? 'normal' : 'big', wide: true, testID: 'do' } as const;
+  const { item } = thing;
+  switch (step.do) {
+    case 'use':
+    case 'choose':
+    case 'ask':
+      if (!item) return null;
+      return (
+        <Button
+          {...big}
+          label={t(step.do === 'use' ? 'bag.use' : step.do === 'choose' ? 'bag.whoComes' : 'bag.openGate')}
+          hint={hint}
+          picture={<Picture thing={thing} size={height < LOW ? 34 : 44} />}
+          // what happens then has a sound of its own
+          feeling={step.do === 'use' ? null : 'tap'}
+          onPress={() => onUse(item)}
+        />
+      );
+    case 'plant':
+      if (!nav.has('garden')) return null;
+      return <Button {...big} label={t('bag.plant')} hint={hint} icon="pot" onPress={() => nav.reset('garden')} />;
+    case 'feed':
+    case 'visit': {
+      const { uid } = step;
+      const friend = player.creatures[uid];
+      const species = content.speciesById.get(friend?.speciesId ?? '');
+      if (!species || !nav.has('creature')) return null;
+      const name = friend?.nickname ?? species.name;
+      return (
+        <Button
+          {...big}
+          label={t(step.do === 'feed' ? 'bag.feed' : 'bag.showTo', { name })}
+          hint={hint}
+          picture={<Portrait species={species} size={height < LOW ? 38 : 48} />}
+          onPress={() => nav.push('creature', { uid })}
+        />
+      );
+    }
+    case 'wait':
+      return (
+        <>
+          <Line icon={WHY[step.why]} text={why(step.why)} />
+          {GO.has(step.why) ? (
+            <Button {...big} label={t('common.button.letsGo')} icon="walk" onPress={() => nav.reset('globe')} />
+          ) : null}
+        </>
+      );
+  }
+}
+
+/** The friendly line that stands where the button would be. Always honey: nothing in here is a warning. */
+function Line({ icon, text, did }: { icon: IconName; text?: string; did?: Did }) {
+  const t = useText();
+  return (
+    <Card look="felt" colour={colours.honey} stitched={false} style={styles.kind} testID={did ? 'did' : 'why'}>
+      <Icon name={icon} size={34} color={did ? colours.good : colours.ink} />
+      <Words kind="strong" style={styles.words}>
+        {did ? t(`bag.did.${did}`) : text}
+      </Words>
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { gap: SPACE.small, padding: SPACE.medium },
+  line: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
+  words: { flex: 1, gap: SPACE.hair },
+  tray: {
+    width: 80,
+    height: 80,
+    borderRadius: ROUND.large,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colours.paperLight,
+    borderWidth: 2,
+    borderColor: colours.paperEdge,
+  },
+  kind: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACE.medium,
+    paddingVertical: SPACE.small,
+    minHeight: 56,
+  },
+});

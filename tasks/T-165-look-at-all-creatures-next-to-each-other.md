@@ -193,3 +193,10 @@ what is different now. **MUST** comes first; for all others the line names the e
 - [ ] cardbeep: With Robstacle: a bare brown box with a box as a head belongs to somebody. Painted cardboard (turquoise, yellow, drawn dials and buttons), a head that is no box (a colander, a round tin, a funnel), eyes like everybody else's without red.
 - [ ] robstacle: See Cardbeep. They are one family, so change both together; it sulks, it is not evil.
 - [ ] boalero: Feathers, not coils: long loose loops hung over a hook, pink with plum tips. No heap.
+
+**Remarks of the lead about the redrawn ones** (30 December, sheets of the festivals, the harbour, the kitchen and the cosy globe; for whoever finishes this task, together with what the strangers say):
+- *kneezer:* the printed pea pod between the legs reads as a big mouth with green teeth. Put it higher and smaller, or on the side of the bag.
+- *scorchibald:* four long limbs make a knot in front of the slice, and at the size of a sticker nobody finds the pose. Shorter legs, standing or sitting on the rim of a toaster; scarf and scraped lines are lovely.
+- *crumplet:* looks like a cat in bandages. *allofuss:* one thumb looks broken. *bravelly:* lumpy legs.
+- *yawnder:* the rosy ring around the mouth is thick; a thinner lip makes it a yawn. The moon in it is the right idea.
+- Everything else on these four sheets: keep. Castlump, Chorustacean, Stayfish, Boogentle, Cinnamonk, Hushabye, Nothinoodle and Insomnibat are now among the best of the album.

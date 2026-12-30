@@ -6,7 +6,7 @@ import { useGame } from '../../state/index.ts';
 import type { StoryRef } from '../../state/stories.ts';
 import { markerOf } from '../../state/stories.ts';
 import { colours, Icon, IconButton, Portrait, ROUND, SHADOW, SPACE, useText } from '../../ui/index.ts';
-import { Landscape } from './Landscape.tsx';
+import { Landscape, Thing, thingsOf } from './Landscape.tsx';
 import { wonMatch } from './next-step.ts';
 import { onlyOn } from './one-touch.ts';
 
@@ -42,6 +42,10 @@ export function Picture({ realm, def, progress }: PictureProps) {
   const height = match ? (low && crowd ? 140 : low ? 116 : 176) : low ? 116 : 164;
   // a tired guest has its colours back
   const look = wonMatch(def, progress) ? 'friend' : 'misted';
+  // every card shows another corner of the globe. Beside a crowd there is no room for it
+  const things = thingsOf(realm);
+  const place = realm.stages.indexOf(def) * 2;
+  const thing = low ? 56 : 80;
   const guests = (match?.foes ?? []).flatMap(({ speciesId }) => content.speciesById.get(speciesId) ?? []);
   const guest = Math.min(
     crowd ? (low ? 62 : 78) : low ? 74 : 100,
@@ -51,6 +55,11 @@ export function Picture({ realm, def, progress }: PictureProps) {
     <View style={[styles.paper, { height }]}>
       <View style={styles.print} onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}>
         {width ? <Landscape theme={realm.theme} width={width} height={height} sky={height * 0.62} /> : null}
+        {width && things.length > 1 && !crowd
+          ? [SPACE.medium, width - thing - SPACE.medium].map((x, i) => (
+              <Thing key={x} id={things[(place + i) % things.length]!} size={thing} x={x} y={height - thing - 40} />
+            ))
+          : null}
         {match ? (
           <View style={[styles.guests, crowd && styles.crowd]} testID="guests">
             {width
