@@ -43,6 +43,7 @@ export const ar = {
     tap: 'Toca el suelo y vendrá.',
     tapMany: 'Toca el suelo y vendrán.',
     table: 'Enséñame una mesa o un lugar libre en el suelo.',
+    noTable: 'No encuentro un buen lugar. ¿Volvemos a nuestro globo?',
     snow: 'Toca el cristal.',
   },
   broken: {

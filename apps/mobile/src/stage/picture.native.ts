@@ -3,6 +3,7 @@ import { ImageFormat, makeImageFromView } from '@shopify/react-native-skia';
 import type { RefObject } from 'react';
 import { services } from '../services/index.ts';
 import { pickUp } from '../services/phone/files.ts';
+import { ROOM_PICTURE } from '../services/phone/leftovers.ts';
 import { director } from './director.ts';
 
 export interface PictureRefs {
@@ -28,13 +29,29 @@ const keep = async (bytes: Uint8Array): Promise<string | null> => {
   return typeof source === 'number' ? null : source.uri;
 };
 
+/** The camera may close in the middle of it, and then nobody ever answers. */
+const ANSWERS_MS = 5_000;
+
 /** What the camera sees lies in a surface of its own, and a copy of the view would be black there. Only the engine can read it. */
 async function pictureOfTheRoom(): Promise<string | null> {
   const camera = refs?.navigator.current as Camera | null | undefined;
   if (!camera) return null;
   // never true: that would put it into the gallery of the phone at once, without the grown-up
-  const { success, url } = await camera.sceneNavigator.takeScreenshot('stage-room', false);
-  return success && url ? keep(await pickUp(url)) : null;
+  const answer = camera.sceneNavigator
+    .takeScreenshot(ROOM_PICTURE, false)
+    .then(({ success, url }) => (success && url ? pickUp(url) : null));
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const tooLate = new Promise<null>((done) => {
+    timer = setTimeout(done, ANSWERS_MS, null);
+  });
+  try {
+    // an answer that comes later is still picked up, so its file is gone, and nobody looks at it
+    const bytes = await Promise.race([answer, tooLate]);
+    return bytes && (await keep(bytes));
+  } finally {
+    clearTimeout(timer);
+    answer.catch(() => undefined);
+  }
 }
 
 export async function takePicture(): Promise<string | null> {

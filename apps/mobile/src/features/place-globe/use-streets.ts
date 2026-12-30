@@ -2,7 +2,7 @@
 import type { LatLng } from '@game/core';
 import type { SkImage } from '@shopify/react-native-skia';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { PixelRatio } from 'react-native';
+import { PixelRatio, useWindowDimensions } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import { useSharedValue } from 'react-native-reanimated';
 import { createPainter } from './painter.ts';
@@ -27,12 +27,15 @@ export interface Streets {
   busy: SharedValue<boolean>;
   /** What can be seen in the end: the picture that is still being painted, or else the one that is there. */
   last(): Frame | null;
+  /** How large somebody has the letters of this phone: the names of the streets grow with them. */
+  letters: number;
   /** Paints what can be seen through this window. Whoever asks later wins. */
   paint(window: Frame): Promise<void>;
 }
 
 export function useStreets(ground: LatLng, squares: Squares): Streets {
   const [painter] = useState(createPainter);
+  const letters = useWindowDimensions().fontScale;
   const [laid, setLaid] = useState<Laid | null>(null);
   const image = useRef<SkImage | null>(null);
   const latest = useRef(0);
@@ -49,9 +52,7 @@ export function useStreets(ground: LatLng, squares: Squares): Streets {
       coming.current = frame;
       // without a picture the globe can be placed all the same
       const picture = here.length
-        ? await painter
-            .paint(here, { ...frame, ground, density: PixelRatio.get(), letters: PixelRatio.getFontScale() })
-            .catch(() => null)
+        ? await painter.paint(here, { ...frame, ground, density: PixelRatio.get(), letters }).catch(() => null)
         : null;
       if (mine !== latest.current) {
         picture?.dispose();
@@ -65,7 +66,7 @@ export function useStreets(ground: LatLng, squares: Squares): Streets {
       image.current = picture;
       setLaid({ ...frame, image: picture });
     },
-    [ground, squares, painter, shown, busy],
+    [ground, squares, painter, shown, busy, letters],
   );
 
   // also while another screen lies above this one: a town takes a lot of room
@@ -83,5 +84,5 @@ export function useStreets(ground: LatLng, squares: Squares): Streets {
     [painter, shown, busy],
   );
   const last = useCallback((): Frame | null => coming.current ?? shown.value, [shown]);
-  return { laid, shown, busy, last, paint };
+  return { laid, shown, busy, last, letters, paint };
 }

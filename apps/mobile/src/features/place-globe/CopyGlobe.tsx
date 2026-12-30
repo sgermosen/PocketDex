@@ -48,8 +48,8 @@ export function ShowCode() {
       {hidden && globe ? (
         <QrCode value={encodeShare(globe)} size={side} label={t('placeGlobe.code.label')} />
       ) : shown ? (
-        // the phone draws its curtain before the window, that takes less than a blink
-        <View style={{ height: side }} />
+        // the phone draws its curtain before the window, that takes less than a blink. As high as the patch: nothing jumps
+        <View style={{ height: side + 2 * SPACE.medium }} />
       ) : (
         <View style={[styles.covered, { minHeight: side }]}>
           <Patch icon="sign-eye-off" size={low ? 76 : 100} />

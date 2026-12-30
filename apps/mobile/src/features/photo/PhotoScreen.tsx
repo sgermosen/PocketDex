@@ -60,6 +60,8 @@ const CHEESE_MS = 450;
 const PUSH = 0.08;
 /** A globe that was just chosen may still be behind its curtain. */
 const CURTAIN_MS = 6_000;
+/** On a lower screen the picture needs every point. */
+const LOW = 620;
 const METRES = { tiny: 0.8, normal: 1, big: 1.2 } as const;
 const pause = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
 
@@ -70,7 +72,7 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
   const stage = useStageApi();
   const noPicture = useStageMissing();
   const plate = usePlate();
-  const { width: screen } = useWindowDimensions();
+  const { width: screen, height } = useWindowDimensions();
 
   const creatures = useGame((g) => g.player.creatures);
   const speciesById = useGame((g) => g.content.speciesById);
@@ -240,19 +242,24 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
       void stage.forgetPicture();
     }
   }
+  async function curtain(): Promise<void> {
+    for (let waited = 0; !noPicture && !stage.ready() && waited < CURTAIN_MS; waited += 100) await pause(100);
+  }
   async function shoot(): Promise<void> {
     // two fingers at once are quicker than the next picture of the screen
     if (shooting.current) return;
     shooting.current = true;
     setBusy(true);
     setChosen(null);
-    for (let waited = 0; !noPicture && !stage.ready() && waited < CURTAIN_MS; waited += 100) await pause(100);
+    await curtain();
     services.audio.play('sticker-press');
     services.haptics.play('soft');
     // whoever was told to sleep or to wave goes on with it: that is how the child wants the picture
     for (const { key, clip } of friends) if (clip === 'idle') stage.cue({ cue: 'clip', key, clip: 'happy' });
     if (keeperOn) stage.cue({ cue: 'clip', key: KEEPER, clip: 'happy' });
     await pause(CHEESE_MS);
+    // somebody may have closed the camera in the middle of it: then it is a picture of the globe, and not of a curtain
+    await curtain();
     const uri = await look().catch(() => null);
     shooting.current = false;
     // also when another screen has come over this one: it sleeps then, and it will wake up again
@@ -355,6 +362,9 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
   };
   /** The room is chosen, and the camera waits for a finger. */
   const opens = place === 'room' && !room.open;
+  /** Two more names would cut the shelf in half there, so the corner that closes the camera leads into the room and back to the globe. */
+  const low = height < LOW;
+  const globeName = globe?.name ?? t('photo.tabs.globe');
   const arrows = !opens && chosen !== null && (bigButtons || reader);
   return (
     <OnStage
@@ -370,18 +380,25 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
             onPress={room.leave}
             testID="photo-leave-room"
           />
+        ) : low && room.can ? (
+          <IconButton
+            icon={opens ? 'globe' : 'room'}
+            label={opens ? globeName : t('ar.button.room')}
+            onPress={() => (opens ? setWish('globe') : void goIn())}
+            testID="photo-where"
+          />
         ) : null
       }
       under={
         room.open ? (
           <RoomSigns room={room} small />
-        ) : room.can ? (
+        ) : room.can && !low ? (
           <Segmented
             label={t('photo.where')}
             value={place}
             choices={[
               { id: 'room', icon: 'room', label: t('ar.button.room') },
-              { id: 'globe', icon: 'globe', label: globe?.name ?? t('photo.tabs.globe') },
+              { id: 'globe', icon: 'globe', label: globeName },
             ]}
             onChange={(next) => (next === 'room' ? void goIn() : setWish('globe'))}
             testID="photo-where"
@@ -507,8 +524,7 @@ interface ShutterProps {
 function Shutter({ label, busy, waits, onPress }: ShutterProps) {
   const { accent } = useTheme();
   const { height } = useWindowDimensions();
-  // on the smallest phones the picture needs every point
-  const size = height < 620 ? TOUCH_BIG : 84;
+  const size = height < LOW ? TOUCH_BIG : 84;
   return (
     <Toy
       label={label}
