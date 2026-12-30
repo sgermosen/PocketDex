@@ -20,7 +20,7 @@ export interface MovingOptions {
   ground: LatLng;
   radiusM: number;
   size: Size;
-  /** The globe stands: nobody moves the map any more. */
+  /** The globe stands, or is just being put down: nobody moves the map any more. */
   still: boolean;
   streets: Streets;
   /** A finger has touched the map. */
@@ -44,12 +44,22 @@ export function useMoving({ ground, radiusM, size, still, streets, onHeld, onRes
   /** Where the arrows have sent it: whoever drums on them does not wait. */
   const goal = useRef<Vec2>({ x: 0, y: 0 });
   const pinching = useRef(false);
+  /** For a finger that is still on the map while somebody puts the globe down. */
+  const fixed = useRef(still);
+  fixed.current = still;
 
   const freshen = (middle: Vec2): void => {
     const window: Frame = { middle, scale: scaleFor(radiusM, side), width, height };
     if (!shown.value || !isFresh(shown.value, window)) void paint(window);
   };
+  /** Back to the place that was meant. */
+  const home = (): void => {
+    x.value = glide(goal.current.x, calm, 'settle');
+    y.value = glide(goal.current.y, calm, 'settle');
+    freshen(goal.current);
+  };
   const rest = (middle: Vec2): void => {
+    if (fixed.current) return home();
     const center = placeAt(ground, middle);
     const at = project(ground, center);
     goal.current = at;

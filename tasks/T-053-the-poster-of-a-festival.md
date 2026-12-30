@@ -85,10 +85,11 @@ A builder works on it since 03:48 UTC (30 December), then somebody else plays it
 
 **Works:** the whole screen: wall, sheet, name, moving picture, ribbon, dates with the stamp, story by ear, path, card with its presents, gate, guests, ticket, footer, the first visit, two festivals at once, the poster between two
 festivals. The row of a festival on the board of quests leads here (T-035). `festival.test.ts` (model) and `festival-print.test.ts` (prints, names, movement, path, lines) are green. All 11 stories of `e2e/festival.spec.ts` have
-passed, among them the twelve posters in both languages, and everybody's visit, too (large letters, calm, left hand, ears, grey, a quick finger, a folded phone). The real Android app shows the poster and a present as the browser does.
+passed, among them the twelve posters in both languages, and everybody's visit, too (large letters, calm, left hand, ears, grey, a quick finger, a folded phone). In the real Android app (08:12 UTC) all twelve posters, the gates, the guests and
+the tickets look as they were drawn.
 
-**Missing:** one more complete run with the version of 07:58 (it is out, together with `quests` and everybody's visit), and a look at its pictures. The twelve posters, the gates and the guests in the real Android app and the iPhone app are out as well
-(`npm run look -- phone -g "posters|screen-festival"`).
+**Missing:** one more complete run in the browser with the version of 07:58 (it is out since 07:58 UTC, together with `quests` and everybody's visit), and a look at its pictures. Out as well: the iPhone app (`posters|screen-festival`), and Android once
+more with the newest lines and with `screen-quests-present`. There I also want to see that the picture of a full task rests in the middle of its ring: on the last Android picture it was caught in the middle of its swing (`Bell` in `Goal.tsx`).
 
 **Next step:** read what these runs say, repair, look at every picture.
 
@@ -134,3 +135,4 @@ both: a row with `alignItems: 'center'` centres what floats in it, too. Tried wi
 
 **Seen from outside** (2026-12-30-a, 08:05 UTC, builder of T-183), because `apps/mobile/src/fx/reactions.ts` is in your hands: when dusk and sunset are told in the same moment, for example after the phone was away, the note *"The sun is getting low"* lies about four seconds on Wick's words that say the same. `outing.sunset` can send away the note
 with the key `sun` before Wick speaks. Read in the code and seen in older pictures of the sunset, where the test lets both follow quickly; not tried on purpose yet.
+*Answer:* nothing left to do in `reactions.ts`. Since 08:15 UTC `useReactions.ts` takes the note back as soon as the sun has set (`eveningIsOver`, `stillNews` in `still-news.ts`), tested in `notes.test.ts`.

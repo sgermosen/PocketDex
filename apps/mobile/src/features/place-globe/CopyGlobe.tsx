@@ -1,10 +1,10 @@
 /** The same globe on two phones: one shows a code, the other one reads it. The place goes through the air of a kitchen and not through the internet. */
 import { decodeShare, encodeShare } from '@game/globe';
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, AppState, StyleSheet, View } from 'react-native';
 import { useAwake, useInFront } from '../../nav/index.ts';
+import { services } from '../../services/index.ts';
 import { ScanWindow } from '../../services/scanner/index.ts';
-import { watchForeground } from '../../state/foreground.ts';
 import { useDevice } from '../../state/index.ts';
 import { ask, Button, Card, colours, feel, Icon, QrCode, SPACE, useText, Words } from '../../ui/index.ts';
 import { Leaf, Patch, useRoomFor } from './parts.tsx';
@@ -20,13 +20,19 @@ export function ShowCode() {
   useEffect(() => {
     if (!inFront) setOpen(false);
   }, [inFront]);
-  useEffect(
-    () =>
-      watchForeground((here) => {
-        if (!here) setOpen(false);
-      }),
-    [],
-  );
+  useEffect(() => {
+    // not only in the background: an iPhone takes the picture for its list of open apps a moment after it is "inactive"
+    const watching = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') setOpen(false);
+    });
+    return () => watching.remove();
+  }, []);
+  const until = useDevice((d) => d.parentUntil);
+  useEffect(() => {
+    // now somebody is asked whether a grown-up is still here, and the phone may lie on a table
+    const timer = setTimeout(() => setOpen(false), until - services.clock.now());
+    return () => clearTimeout(timer);
+  }, [until]);
   const shown = open && inFront && globe !== null;
   useAwake(shown);
   const side = Math.min(width - 2 * SPACE.large, low ? 216 : high ? 380 : 288);

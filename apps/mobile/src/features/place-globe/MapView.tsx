@@ -23,6 +23,10 @@ export interface MapViewProps extends Pick<GlassProps, 'own' | 'stands' | 'meado
   ground: LatLng;
   radiusM: number;
   squares: Squares;
+  /** It is just being put down. */
+  busy: boolean;
+  /** Words lie on the lower edge. The arrow down there would be hidden, and whoever touches the words would send the map away. */
+  noted: boolean;
   /** Where the globe stood until now. A thin line, so that everybody sees how far it goes. */
   old: { center: LatLng; radiusM: number } | null;
   /** A finger has touched the map. */
@@ -44,14 +48,14 @@ const ARROW = 48;
 const EDGE = 4;
 
 export const MapView = memo(function MapView(props: MapViewProps) {
-  const { ground, radiusM, squares, old, own, stands, meadow, onHeld, onRest, onRadius } = props;
+  const { ground, radiusM, squares, busy, noted, old, own, stands, meadow, onHeld, onRest, onRadius } = props;
   const t = useText();
   const { bigButtons } = useTheme();
   const [size, setSize] = useState<Size>({ width: 0, height: 0 });
   const [center, setCenter] = useState(ground);
   const streets = useStreets(ground, squares);
   const { laid, paint } = streets;
-  const still = stands !== 'no';
+  const still = busy || stands !== 'no';
   const { x, y, scale, held, gesture, go } = useMoving({
     ground,
     radiusM,
@@ -147,17 +151,19 @@ export const MapView = memo(function MapView(props: MapViewProps) {
       </GestureDetector>
       {still || width <= 0
         ? null
-        : ARROWS.map(([direction, icon]) => (
-            <IconButton
-              key={direction}
-              icon={icon}
-              label={t(`placeGlobe.map.${direction}`)}
-              size={arrow}
-              onPress={() => go(direction)}
-              style={[styles.arrow, spots[direction]]}
-              testID={`place-${direction}`}
-            />
-          ))}
+        : ARROWS.map(([direction, icon]) =>
+            noted && direction === 'south' ? null : (
+              <IconButton
+                key={direction}
+                icon={icon}
+                label={t(`placeGlobe.map.${direction}`)}
+                size={arrow}
+                onPress={() => go(direction)}
+                style={[styles.arrow, spots[direction]]}
+                testID={`place-${direction}`}
+              />
+            ),
+          )}
     </View>
   );
 });

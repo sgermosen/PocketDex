@@ -111,10 +111,14 @@ function differences({ element, box, above, kind }) {
   const { left, top, width, height } = box.getComputedLayout();
   const off = { width: width - element.offsetWidth, height: height - element.offsetHeight };
   // here the longest word stands out of a box that is too narrow, a phone makes its letters smaller (apps/mobile/src/ui/text/whole.native.ts)
-  if (kind === 'Text' && off.width < 0 && element.offsetWidth <= longestWord(element) + 1) off.width = 0;
+  const standsOut =
+    kind === 'Text' && off.width < 0 && element.offsetWidth <= longestWord(element) + 1 ? -off.width : 0;
+  if (standsOut) off.width = 0;
   const around = above?.element;
   if (kind && around && element.offsetParent === around) {
     off.left = left - element.offsetLeft - around.clientLeft;
+    // on both sides when it is centred
+    if (off.left > 0 && off.left <= standsOut + 1) off.left = 0;
     off.top = top - element.offsetTop - around.clientTop;
   }
   // a browser makes a line lower when its box is too low, a phone lets it stand out above and below: both write the same

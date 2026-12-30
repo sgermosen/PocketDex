@@ -95,7 +95,7 @@ export function PlaceGlobeScreen() {
       if (old) setWay(start());
       await tell({
         icon: 'place-globe',
-        title: t('placeGlobe.enough.title'),
+        title: t(old ? 'placeGlobe.enough.title' : 'placeGlobe.enough.none'),
         text: t('placeGlobe.enough.text'),
         grownUp: true,
       });
@@ -113,7 +113,11 @@ export function PlaceGlobeScreen() {
       grownUp: true,
     });
     if (!yes) return;
-    await useDevice.getState().removeGlobe();
+    try {
+      await useDevice.getState().removeGlobe();
+    } catch (error) {
+      return toast({ text: problemText(t, error) });
+    }
     setWay([stop({ on: 'first' })]);
     await tell({
       icon: 'place-globe',

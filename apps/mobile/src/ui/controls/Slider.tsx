@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture, useSimultaneousGestures, useTapGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { feel } from '../feel.ts';
@@ -22,6 +22,7 @@ export interface SliderProps {
   label: string;
   /** What the screen reader says for a value, for example "25 minutes". */
   spoken?: (value: number) => string;
+  /** Each of them is one step for a finger that does not catch the bead. */
   less?: IconName;
   more?: IconName;
   colour?: string;
@@ -29,6 +30,9 @@ export interface SliderProps {
 }
 
 const KNOB = 38;
+const SIGN = 28;
+/** Points around a sign that belong to it. */
+const AROUND = 10;
 /** Points until a finger has decided. Up or down belongs to the page: a slider must never change because somebody scrolls over it. */
 const DECIDED = 8;
 
@@ -103,6 +107,22 @@ export function Slider({
   });
   const both = useSimultaneousGestures(pan, tap);
 
+  /** Silent for screen readers: they have the same two steps on the bead itself. */
+  const sign = (name: IconName, by: -1 | 1): React.JSX.Element => (
+    <Pressable
+      aria-hidden
+      focusable={false}
+      onPress={() => {
+        feel.step();
+        nudge(by);
+      }}
+      style={styles.sign}
+      testID={testID && `${testID}-${by < 0 ? 'less' : 'more'}`}
+    >
+      <Icon name={name} size={SIGN} />
+    </Pressable>
+  );
+
   const track = Math.max(0, width - KNOB);
   const bead = useAnimatedStyle(() => ({
     transform: [{ translateX: at.value * track }, { scale: 1 + held.value * 0.14 }],
@@ -111,7 +131,7 @@ export function Slider({
 
   return (
     <View style={styles.row}>
-      {less ? <Icon name={less} size={28} /> : null}
+      {less ? sign(less, -1) : null}
       <GestureDetector gesture={both} touchAction="pan-y">
         <View
           testID={testID}
@@ -134,13 +154,14 @@ export function Slider({
           </Animated.View>
         </View>
       </GestureDetector>
-      {more ? <Icon name={more} size={28} /> : null}
+      {more ? sign(more, 1) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: SPACE.small, alignSelf: 'stretch' },
+  sign: { height: TOUCH, justifyContent: 'center', paddingHorizontal: AROUND, marginHorizontal: -AROUND },
   touch: { flex: 1, height: TOUCH, justifyContent: 'center' },
   groove: {
     position: 'absolute',

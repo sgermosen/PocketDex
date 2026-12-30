@@ -8,7 +8,7 @@ export const placeGlobe = {
   first: {
     title: 'Un globo sobre tus calles',
     text: 'Las calles bajo el cristal se vuelven las calles del\u00a0juego.',
-    promise: 'El lugar se queda en este teléfono. Nosotros nunca lo sabremos.',
+    promise: 'El lugar se queda en este teléfono. Nosotros nunca lo\u00a0sabremos.',
     here: 'Aquí, donde estamos',
     town: 'Buscar mi ciudad',
     copy: 'Copiar de otro teléfono',
@@ -22,7 +22,7 @@ export const placeGlobe = {
 
   here: {
     title: 'Aquí, donde estamos',
-    once: 'Este teléfono mira una sola vez dónde está, y después ya no.',
+    once: 'Este teléfono mira una sola vez dónde está, y después\u00a0ya\u00a0no.',
     stays: 'Lo que averigua se queda en él. El mapa se abre ahí, y tú eliges el punto\u00a0exacto.',
     look: 'Mirar una vez',
     looking: 'Mirando…',
@@ -39,7 +39,7 @@ export const placeGlobe = {
     quiet: 'La lista está en este teléfono. Nadie se entera de lo\u00a0que\u00a0buscas.',
     near: '{country}, cerca de {town}',
     nothing: 'No está en nuestra lista',
-    nothingText: 'Elige la ciudad más grande que tengas cerca. Desde ahí puedes mover el mapa.',
+    nothingText: 'Elige la ciudad más grande que tengas cerca. Desde ahí puedes mover\u00a0el\u00a0mapa.',
   },
 
   map: {
@@ -78,6 +78,7 @@ export const placeGlobe = {
   },
   enough: {
     title: 'Se queda donde\u00a0estaba',
+    none: 'Por hoy es suficiente',
     text: 'El globo ya se movió tres veces hoy. Mañana puede moverse otra\u00a0vez.',
   },
 
@@ -96,7 +97,7 @@ export const placeGlobe = {
     where: 'El otro teléfono abre esta misma página y toca “Mostrar el código”.',
     not: 'Esto no es un globo.',
     ask: '¿Poner el mismo globo en este teléfono?',
-    askText: 'Así los dos teléfonos caminan por las mismas calles y se encuentran con los mismos Brumigos.',
+    askText: 'Así los dos teléfonos caminan por las mismas calles y se encuentran con los mismos\u00a0Brumigos.',
     yes: 'Sí, el mismo',
     without: 'Sin código',
   },
@@ -104,7 +105,7 @@ export const placeGlobe = {
   away: {
     button: 'Quitar el globo',
     ask: '¿Quitar el globo?',
-    text: 'Este teléfono olvida el lugar y tú juegas en la pradera. Todos los amigos se quedan.',
+    text: 'Este teléfono olvida el lugar y tú juegas en la pradera. Todos los amigos\u00a0se\u00a0quedan.',
     yes: 'Quitarlo',
     title: 'Ahora juegas en\u00a0la\u00a0pradera.',
     done: 'Todos los amigos se quedan.',

@@ -44,7 +44,7 @@ export interface LeafProps {
 /** One page: calm paper, a picture, one thing at a time. The way back is the one of the phone: PlaceGlobeScreen knows where it leads. */
 export function Leaf({ title, icon, picture, heading, text, footer, middle = false, testID, children }: LeafProps) {
   const { calm } = useTheme();
-  const { low } = useRoomFor();
+  const { low, high } = useRoomFor();
   const there = useSharedValue(0);
   useEffect(() => {
     there.value = glide(1, calm, 'settle');
@@ -57,7 +57,7 @@ export function Leaf({ title, icon, picture, heading, text, footer, middle = fal
   return (
     <Page title={title} ground="paper" onBack={nav.back} footer={footer} testID={testID}>
       <Animated.View style={[styles.leaf, low && styles.tight, middle && styles.middle, comes]}>
-        {picture ?? (icon ? <Patch icon={icon} size={low ? 76 : 124} /> : null)}
+        {picture ?? (icon ? <Patch icon={icon} size={low ? 76 : high ? 200 : 124} /> : null)}
         {heading ? (
           <View style={styles.words}>
             <Words kind="title" align="center">
