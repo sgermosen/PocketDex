@@ -125,6 +125,7 @@ const config: ExpoConfig = {
     './plugins/family-game.ts',
     './plugins/quiet-libraries.ts',
     './plugins/repair-engine.ts',
+    './plugins/repair-sound.ts',
     './plugins/backup-rules.ts',
     [
       'expo-build-properties',
