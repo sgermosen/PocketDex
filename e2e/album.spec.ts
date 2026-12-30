@@ -307,13 +307,11 @@ test('with the largest letters every soft spot can be read on the smallest phone
   await game.open({ age: 'adult', size: 'small', letters: 2 });
   await befriend(game, ['snoozle', 'blockle']);
   for (const id of ['blockle', 'snoozle']) {
-    await game.do((g, one) => {
-      g.nav.reset('album');
-      g.nav.push('species', { id: one });
-    }, id);
+    await album(game);
+    await expect(game.page.getByTestId('own-spot')).toHaveCount(0);
+    await game.do((g, one) => g.nav.push('species', { id: one }), id);
     await game.at('species');
-    const own = game.page.getByTestId('own-spot').filter({ visible: true });
-    await own.evaluate((card) => card.scrollIntoView({ block: 'start' }));
+    await game.page.getByTestId('own-spot').evaluate((card) => card.scrollIntoView({ block: 'start' }));
     await game.picture(`own-spot-${id}`);
   }
   // sign, reason and whose it is belong together: three sentences for three charms, the own one first

@@ -142,6 +142,8 @@ function Friend({ species, look, onOpen }: BodyProps) {
   const content = useGame((g) => g.content);
   const treat = content.itemById.get(species.treat);
   const { width, fontScale } = useWindowDimensions();
+  /** Beside its sign, a long word in the largest letters would break in the middle. */
+  const below = width < NARROW && fontScale > 1.2;
   const pairs = width < NARROW || width >= WIDE || fontScale > 1.2;
   const mark = [styles.mark, { width: pairs ? '50%' : '25%' } as const];
   const [shimmer, setShimmer] = useState(false);
@@ -182,8 +184,8 @@ function Friend({ species, look, onOpen }: BodyProps) {
         <Words kind="strong" align="center">
           {t('album.species.softSpots')}
         </Words>
-        {softSpot ? <OwnSpot species={species} {...softSpot} /> : null}
-        <View style={styles.spots}>
+        {softSpot ? <OwnSpot species={species} {...softSpot} below={below} /> : null}
+        <View style={below ? styles.group : styles.spots}>
           <SoftSpot needs={first.needs} text={t(`common.because.${element}.first`)} />
           <SoftSpot needs={second.needs} text={t(`common.because.${element}.second`)} />
         </View>
@@ -312,17 +314,28 @@ function SoftSpot({ needs, text }: { needs: ElementId; text: string }) {
 const edgeOf = (tint: string): string => readableUnder(mix(tint, colours.paperLight, 0.35), colours.paperLight, 1.6);
 
 /** The one that nobody else has for this reason. It comes before the two that everybody with its element shares. */
-function OwnSpot({ species, needs, because }: { species: Species; needs: ElementId; because: string }) {
+function OwnSpot({
+  species,
+  needs,
+  because,
+  below,
+}: {
+  species: Species;
+  needs: ElementId;
+  because: string;
+  /** The words stand below the sign and not beside it. */
+  below: boolean;
+}) {
   const t = useText();
   return (
     <View
-      style={[styles.own, { borderColor: edgeOf(species.tint[0]) }]}
+      style={[styles.own, below && styles.below, { borderColor: edgeOf(species.tint[0]) }]}
       accessible
       accessibilityLabel={`${t(`common.element.${needs}`)}. ${because} ${t('album.species.ownSpot', { name: species.name })}.`}
       testID="own-spot"
     >
       <Icon name={`element-${needs}`} size={68} />
-      <View style={styles.words}>
+      <View style={below ? null : styles.words}>
         <Words kind="strong">{t(`common.element.${needs}`)}</Words>
         <Words kind="body">{because}</Words>
         <View style={styles.only}>
@@ -439,7 +452,9 @@ const styles = StyleSheet.create({
   group: { gap: SPACE.small },
   spots: { flexDirection: 'row', gap: SPACE.medium },
   spot: {
-    flex: 1,
+    // side by side they share the row, one below the other each is as high as its words
+    flexGrow: 1,
+    flexBasis: 'auto',
     alignItems: 'center',
     gap: SPACE.tiny,
     paddingVertical: SPACE.medium,
@@ -458,6 +473,7 @@ const styles = StyleSheet.create({
     backgroundColor: colours.paperLight,
     boxShadow: SHADOW.low,
   },
+  below: { flexDirection: 'column' },
   only: { flexDirection: 'row', alignItems: 'center', gap: SPACE.tiny, marginTop: SPACE.tiny },
   clue: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   talk: { alignItems: 'center', gap: SPACE.medium },
