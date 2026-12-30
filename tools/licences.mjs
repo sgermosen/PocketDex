@@ -141,12 +141,17 @@ function generalText(licence) {
   return texts.join('\n\n');
 }
 
-/** One entry of the credits. `files` are its own notices, `standsBehind` is named when nobody else is. */
-function credit({ name, licence, owners = [], files, standsBehind = name }) {
+/** One entry of the credits. `files` are its own notices, `standsBehind` looks for somebody when they name nobody. */
+function credit({ name, licence, owners = [], files, standsBehind }) {
   const own = files.map((file) => notice(read(file)));
   const named = unique([...owners, ...own.flatMap((each) => each.owners)]);
   const text = unique(own.map((each) => each.text).filter(Boolean)).join('\n\n');
-  return { licence, name, owners: named.length ? named : [standsBehind], text: text || generalText(licence) };
+  return {
+    licence,
+    name,
+    owners: named.length ? named : [standsBehind?.() ?? name],
+    text: text || generalText(licence),
+  };
 }
 
 const nameOf = (place, info) => info.name ?? place.slice(place.lastIndexOf('node_modules/') + 13);
@@ -171,10 +176,12 @@ function noticeFiles(place, licence) {
   return (ofChoice.length ? ofChoice : files).map((file) => `${place}/${file}`);
 }
 
-/** "Felix <felix@example.com>" or { "name": "Felix" } */
+/** The author in package.json, "Felix <felix@example.com>" or { "name": "Felix" }, or the comment at the top of the code. */
 function authorOf(place) {
   const { author } = JSON.parse(read(`${place}/package.json`));
-  return (author?.name ?? author)?.replace(/\s*[<(].*/, '');
+  if (author) return (author.name ?? author).replace(/\s*[<(].*/, '');
+  const code = readdirSync(`${root}${place}`, { recursive: true }).filter((file) => file.endsWith('.js'));
+  return code.sort().flatMap((file) => notice(read(`${place}/${file}`).split('*/')[0]).owners)[0];
 }
 
 /** People know "@expo-google-fonts/baloo-2" as "Baloo 2". */
@@ -186,7 +193,7 @@ const titleOf = (name) =>
 function packageCredit(place, info) {
   const licence = chosen(licenceOf(place, info));
   const files = noticeFiles(place, licence);
-  return credit({ name: titleOf(nameOf(place, info)), licence, files, standsBehind: authorOf(place) });
+  return credit({ name: titleOf(nameOf(place, info)), licence, files, standsBehind: () => authorOf(place) });
 }
 
 const partCredit = ({ notice: file, ...part }) => credit({ ...part, files: file ? [`tools/licences/${file}`] : [] });

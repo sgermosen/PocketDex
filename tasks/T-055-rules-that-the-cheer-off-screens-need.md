@@ -103,7 +103,9 @@ failed (`apps/mobile/test/features/encounter.test.ts`, `apps/server/test/jobs.te
   a child whose place is taken away in the middle leaves nothing behind; 26 kinds of rubbish in `hearts` are `invalid`, and nothing of it gets into the log or a table.
 - A liar gains nothing: 969 lists of hearts that are not true won nothing that good taps would not have won with the true ones.
 - 868 family games in which somebody leaves at any moment; the advice and the ring written once more from the words above. All the same.
-- 47 mistakes made on purpose. One was not noticed: `leaveLane` without rounding, because the guests of the toy world happen to have numbers that need none. `match-table.test.ts` now looks in the middle of a game too.
+- 47 mistakes made on purpose, two of them not noticed. `leaveLane` without rounding: the guests of the toy world happen to have numbers that need none, so `match-table.test.ts` now looks in the middle of a game
+  too. And `leaveLane` without "at least 1": with a `laneToughness` of 0.8 nobody can get below it, so no test can tell; it stays for the day when that number changes.
+- `npm run simulate`: 99 % won at the first try, all targets met.
 
 **Found:** T-083 has not started, so step 4 is built here. The comment on `toughness` (step 5) is right already: the content uses 2, 2.2, 2.5 and 2.8.
 

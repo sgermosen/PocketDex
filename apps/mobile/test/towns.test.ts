@@ -39,7 +39,7 @@ describe('the list of towns', () => {
 
   it('says near what, when a country has a name twice', () => {
     const inMexico = towns.search('zaragoza', 'es-MX').filter(({ country }) => country === 'México');
-    expect(inMexico.map(({ near }) => near)).toEqual(['Teziutlan', 'Piedras Negras', 'Minatitlán']);
+    expect(inMexico.map(({ near }) => near)).toEqual(['Teziutlán', 'Piedras Negras', 'Minatitlán']);
     expect(first('zaragoza', 'es-ES')).toEqual({
       name: 'Zaragoza',
       country: 'España',

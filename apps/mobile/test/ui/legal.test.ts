@@ -172,6 +172,22 @@ describe('tables', () => {
     expect([320, 599, 600, 820].map((width) => shapeOf(four, width))).toEqual(['cards', 'cards', 'columns', 'columns']);
   });
 
+  it('makes cards on a tablet too when a column would hold only a word or two in each line', () => {
+    const sentence = 'a dog '.repeat(27);
+    expect(shapeOf(table([], [sentence, sentence, sentence, sentence]), 820)).toBe('cards');
+    // one long column gets the room of the others
+    expect(shapeOf(table([], ['who', 'why', 'law', sentence]), 820)).toBe('columns');
+    for (const language of ['en', 'es'] as const) {
+      const shapes = (id: LegalId) =>
+        LEGAL[language][id].blocks.flatMap((block) =>
+          block.kind === 'table' && block.rows[0]!.length > 2 ? [shapeOf(block, 820)] : [],
+        );
+      // what we store, then who else receives something
+      expect(shapes('privacy-notice')).toEqual(['cards', 'columns']);
+      expect(shapes('refunds')).toEqual(['columns']);
+    }
+  });
+
   it('gives more room to the column where more is written', () => {
     const [short, long] = sharesOf(table(['If', 'then'], ['a dog comes', 'we stand still '.repeat(9)]), 360);
     expect(long).toBeGreaterThan(short! * 1.4);

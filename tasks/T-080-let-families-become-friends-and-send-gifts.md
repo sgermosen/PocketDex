@@ -109,7 +109,7 @@ grown-ups are built here so that trades (T-081) only add a second kind. The scre
 - A full list or five open requests cost no ask of the week, otherwise three tries with a full list would lock out a real friend for a week.
 - The counter "who asked whom" holds a keyed hash of the pair, not the two ids: it has no foreign key and would outlive a deleted child by up to a week.
 - The question to the grown-up does not say whether the other one plays as a child or as a grown-up: anybody can lie about it, so it would give false safety, and the privacy notice promises that nothing more than name, figure and level is shown.
-- Emergency switch: `CLOSED_PATHS=/v1/friends /v1/friends/*` at the front door like for gifts (docs/DEPLOYMENT.md section 8), so no flag in the live configuration.
+- Emergency switch: at the front door like for gifts (docs/DEPLOYMENT.md section 8), so no flag in the live configuration. For new friends of children close `/v1/approvals`, not `/v1/friends`: with the second one nobody could end a friendship while something is wrong.
 - The list is cut at 120, and requests that nobody here can see yet are cut first (`around`): otherwise a crowd of unfinished ones hides a real friend for 90 days.
 - The day of a gift never goes back (`dayOf` in `gifts.ts`): otherwise whoever changes the time zone gets five more.
 - What nobody has opened is never cleaned up: rest must not cost anything. It goes with the friendship or the account.
@@ -118,3 +118,10 @@ grown-ups are built here so that trades (T-081) only add a second kind. The scre
 - **The family is held with `FOR KEY SHARE` (`approvals.hold`), not with `families.lock`.** The storm found circles: `players.load` holds a player and fetches the seeds of a new day, and that insert needs the row of the family, which `families.lock` keeps for itself. The foreign key of a question needs no more than `KEY SHARE`. With it 3,000 requests had no circle, before it was one every second. The cure for everybody would be `FOR NO KEY UPDATE` in `families.ts` (T-067 has that file).
 - A request to the same person only stays counted when it is new (`attempts.guess` in `ask`): otherwise a finger that taps twice at the same moment uses two of three. The first look (`attempt(false)`) may never begin a request: otherwise whoever takes back and asks at the same moment gets new ones that nobody counts. And a request of the other side that I cannot see counts like none: with one ask more than usual I could count it out.
 - Not in the list of files above, but changed by one line each: `services/export.ts` (`iso` for everybody), `docs/DEPLOYMENT.md` (switch for friends), `docs/COMPLIANCE.md` (G4).
+
+**Seen elsewhere, not repaired here:**
+- `services/families.ts`, `lock`: `FOR UPDATE` makes circles with `players.load` for everybody who uses it (above). `FOR NO KEY UPDATE` would be enough.
+- A friend code never changes, and a no is not for ever: whoever has the code of a child may ask again three times in every week. A new code (as for the family) and "never again" would be a small task of their own.
+- When a player is deleted, the phones of the friends hear nothing and see it with the next `GET /v1/friends`. After a restored backup (`infra/backup/forget.sql`) a friendship that was ended since then is back.
+- Words: `docs/legal/en/community-rules.md` and `es`, line 23, say *one small gift a day*; it is one a day **for each friend**, five in all. `docs/store/AGE_RATING.md` says that friends can be switched off: there is the yes or no to each friend and the end of a friendship, no switch.
+- For the owner: should the question to the grown-up say whether a child or a grown-up asks? Today it does not (reason above).

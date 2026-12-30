@@ -92,11 +92,12 @@ seam. The card has soft edges: when it has to scroll, its last line fades out. T
 
 ## Where it stands
 **Works:** the whole meeting can be played from the Mist to the card, with and without the 3D picture, and the globe opens it by itself. `src/meet/` with all its pieces (the welcome uses them too), all texts in both languages,
-unit tests for `beats.ts` and `tracing.ts` with the real rules, `e2e/support/meet.ts` (`drawLine`, `drawRibbon`, `drawDuet`, `stopTime`, `goOn`).
+unit tests for `beats.ts`, `tracing.ts` and `pane.ts` with the real rules, `e2e/support/meet.ts` (`drawLine`, `drawRibbon`, `drawDuet`, `stopTime`, `goOn`). In the browser were played and looked at: a new friend, a face that does not fit,
+a grumble, the little walk, Later, a shaky ribbon, two people, big buttons.
 
-**Missing:** `e2e/encounter.spec.ts` is written but not every test of it has been played yet. Pictures with the 3D picture for feel, ribbon, colours and card have not been looked at. `npm run check` at the end.
+**Missing:** the tests "goes on where it was", "little ones", "somebody who is known already" and the two with the 3D picture have not passed yet, and their pictures have not been looked at. `npm run check` at the end.
 
-**Next step:** play `e2e/encounter.spec.ts` in parts (`npm run e2e -- encounter -g "a new friend"`), look at each picture in `.shots/encounter/`, repair what is not beautiful.
+**Next step:** play those (`npm run e2e -- encounter -g "goes on where it was"`), look at each picture in `.shots/encounter/`, repair what is not beautiful.
 
 ### Decisions
 - Taken although T-047 is not marked `done` yet: its work is finished, only the review is missing
@@ -108,9 +109,9 @@ unit tests for `beats.ts` and `tracing.ts` with the real rules, `e2e/support/mee
 - **Duet on a closed shape:** both halves of `duetHalves` begin at the same point, where two fingers have no room. There the second one runs the other way round, so they chase each other. The lying eight crosses itself in the middle:
   each half is a loop, and begins at its far end
 - **Big buttons and a duet go together:** two buttons, one for each hand. A screen reader can let the ribbon draw itself
-- **The Mist that is seen never grows:** `0.35 + 0.65 x mist / mistMax`. With the plain share a friend with 5 % left would have got more Mist again in the ribbon, where 0.35 are shown
 - **The pause after a round follows its sentence** (at least 1.8 s, longer for long ones and when it is read aloud). With 1.8 s for all of them a child that cannot read would only hear the beginning
-- **The Mist is whole only in the first beat.** Then it parts to 0.62: with more of it the stage shows a grey cloud, and nobody can tell the feeling of a cloud. From there it goes down to 0.35 with every round
+- **The Mist that is seen never grows, and it is whole only in the first beat.** Then it parts to 0.62: with more of it the stage shows a grey cloud, and nobody can tell the feeling of a cloud. From there it goes down to 0.35 with
+  every round, also with a weak one. The plain share `mist / mistMax` would have brought Mist back in the ribbon, where 0.35 are shown, and after a round that helped less than its game had promised
 - **The painted friend is its true portrait below a grey one.** The picture in the Mist (`<id>.mist`) has no face. It acts its feeling with the whole sticker (`acting.ts`), with the same moves that the hints talk about.
   Before the ribbon it has what it needed, so it sits still: nobody can draw around somebody who stomps
 - **The painted pieces and the pauses of the big moment live in `src/meet/`**, because the welcome needs them as well and features never import each other
@@ -127,3 +128,7 @@ unit tests for `beats.ts` and `tracing.ts` with the real rules, `e2e/support/mee
 - **On a low phone (below 700 points) the card has smaller letters**, so that the question and its button are there at once, and five charms are smaller, so that somebody fits above them
 - **Rays in its two colours around the painted friend** (`Halo.tsx`): without the 3D picture the moment with the name was too quiet after the burst
 - **`stopTime` and `goOn` in the browser tests**: under load a beat was over before its pictures were taken
+- **The place of the friend is measured when the screen has arrived** (`useArrived`), and it appears there softly. Before, it was measured on the way and sat 20 points too low in the first beat
+- **The way as a picture in the walk** (shoe, prints, little face in the Mist): whoever cannot read sees that nobody is lost, and the globe shows the same little face afterwards
+- **The glow of a charm is honey with a white band, and lies still behind the others.** The first one was nearly the colour of the ground, and nobody saw it
+- **`game.reopen()` keeps the clock of the pretend phone** (`e2e/support/game.ts`): a new page began today, seven months after the walk of the test, and every walk was over
