@@ -154,7 +154,7 @@ export function StoryPlayer({ beats, speciesOf, misted, onDone, onSkip, onBeat, 
   return (
     <View {...scene} style={styles.scene} testID="story">
       {/* the whole picture turns the page; the arrow is the button for screen readers */}
-      <Pressable style={StyleSheet.absoluteFill} onPress={forward} accessible={false} importantForAccessibility="no" />
+      <Pressable style={StyleSheet.absoluteFill} onPress={forward} accessible={false} focusable={false} aria-hidden />
       <View {...bubble} style={styles.box} pointerEvents="box-none">
         <Animated.View
           key={`who-${speaker}`}

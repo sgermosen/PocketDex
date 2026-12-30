@@ -15,6 +15,7 @@ import {
   onItsWay,
   shown,
   spentThisMonth,
+  wayBack,
   withNews,
 } from '../../src/features/store/store.ts';
 
@@ -116,6 +117,14 @@ describe('on its way', () => {
     expect(mine(PASS, { playerId: 'leo' }, pass, NOON)).toBe(false);
     expect(onItsWay(PASS, 'leo', pass, NOON)).toBe(true);
     expect(onItsWay(PASS, 'mum', pass, NOON)).toBe(false);
+  });
+
+  it('is nothing that was paid and is not needed: that never comes, and its money goes back', () => {
+    const paid = order({ offerId: 'keeper-pass-30', status: 'paid' });
+    expect(onItsWay(PASS, 'leo', [paid], NOON)).toBe(true);
+    expect(onItsWay(PASS, 'leo', [{ ...paid, needless: true }], NOON)).toBe(false);
+    expect(wayBack('google')).toBe('familyStore.needless.google');
+    expect(wayBack('apple')).toBe('familyStore.needless.apple');
   });
 
   it('is over as soon as the server knows the end', () => {

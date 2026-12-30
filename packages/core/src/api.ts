@@ -431,6 +431,8 @@ export interface OrderInfo {
   forPlayerId: string;
   price: Price;
   status: 'created' | 'paid' | 'granted' | 'refunded' | 'failed' | 'expired';
+  /** Paid, and it can never arrive: it is there already, or the player has left. The money goes back. */
+  needless?: true;
   createdAt: number;
   provider: StoreProvider;
 }

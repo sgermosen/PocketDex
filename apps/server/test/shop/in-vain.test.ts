@@ -26,6 +26,8 @@ const fromTheStore = (...notices: StoreNotice[]) =>
       { notices },
       { headers: { authorization: 'Bearer from-the-store' } },
     );
+const listed = async (phone: Phone, id: string) =>
+  (await phone.ok('GET /v1/shop/orders')).find((order) => order.id === id)!;
 const complaints = (id: string) => world.log.filter((l) => l.includes('could not be delivered') && l.includes(id));
 
 /** Two grown-ups with a phone each, and a child. */
@@ -56,11 +58,16 @@ describe('the same look, paid by two grown-ups', () => {
     expect(world.store.finished).not.toContain(open.purchaseToken);
     expect(await orderOf(twice.body.orderId)).toMatchObject({ status: 'paid', note: expect.stringMatching(/twice/) });
     expect(complaints(twice.body.orderId)).toHaveLength(1);
+    // the drawer with the receipts does not promise that it still comes
+    expect((await listed(mum, twice.body.orderId)).needless).toBe(true);
+    expect(await listed(mum, there.body.orderId)).toMatchObject({ status: 'granted' });
+    expect(await listed(mum, there.body.orderId)).not.toHaveProperty('needless');
 
     // and that costs nobody the look
     await fromTheStore({ kind: 'refund', transactionId: world.store.transactionOf(open) });
     expect((await orderOf(twice.body.orderId)).status).toBe('refunded');
     expect((await orderOf(there.body.orderId)).status).toBe('granted');
+    expect(await listed(mum, twice.body.orderId)).not.toHaveProperty('needless');
     const state = await stateOf(kid);
     expect(state.wardrobe.owned).toContain(look);
     expect(await compareLedger(world.db, kid.id, state)).toEqual([]);
@@ -113,5 +120,6 @@ describe('a payment for a child who is not here any more', () => {
     await world.settled();
     expect(world.store.finished).not.toContain(receipt.purchaseToken);
     expect(await orderOf(body.orderId)).toMatchObject({ status: 'paid', note: 'the player does not exist any more' });
+    expect(await listed(mum, body.orderId)).toMatchObject({ status: 'paid', needless: true });
   });
 });

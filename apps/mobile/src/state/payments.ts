@@ -19,8 +19,11 @@ export type PurchaseResult =
   | { status: 'pending' }
   /** Paid, but our server could not check it yet. It arrives by itself. */
   | { status: 'checking' }
-  /** paid = the store has taken the money, and our server does not take the receipt: a person has to look at it. */
-  | { status: 'failed'; paid: boolean; message: string };
+  /**
+   * paid = the store has taken the money, and our server does not take the receipt: a person has to look at it.
+   * needless = it was there already, or the player has left: the money goes back.
+   */
+  | { status: 'failed'; paid: boolean; needless?: true; message: string };
 
 /** pending = somebody still has to agree, or to carry the money to a shop. paid = the store has it, and our server does not know yet. */
 export type OnItsWay = 'pending' | 'paid';
@@ -176,7 +179,8 @@ export function createPayments({
         console.warn('A payment could not be delivered yet', error);
         return { status: 'checking' };
       }
-      if (error.code === 'receiptRefused' || error.code === 'receiptUsed' || error.code === 'notFound')
+      if (error.code === 'receiptUsed') return { status: 'failed', paid: true, needless: true, message: error.message };
+      if (error.code === 'receiptRefused' || error.code === 'notFound')
         return { status: 'failed', paid: true, message: error.message };
       return { status: 'checking' };
     }

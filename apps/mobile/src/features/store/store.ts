@@ -5,7 +5,7 @@ import type { StorePrice } from '../../contracts/services.ts';
 import type { SessionStore } from '../../contracts/state.ts';
 import type { OnItsWay } from '../../state/payments.ts';
 
-type Order = Pick<OrderInfo, 'id' | 'offerId' | 'forPlayerId' | 'price' | 'status' | 'createdAt'> & {
+type Order = Pick<OrderInfo, 'id' | 'offerId' | 'forPlayerId' | 'price' | 'status' | 'needless' | 'createdAt'> & {
   /** Somebody still has to agree. For the server the order is over after an hour, but its price counts as long as here. */
   waits?: boolean;
 };
@@ -76,8 +76,17 @@ export const enoughToday = (offer: OfferDef, buyer: Buyer, orders: readonly Orde
 /** The same thing for the same person is not finished yet: whoever touches the price again would pay twice. */
 export const onItsWay = (offer: OfferDef, playerId: string, orders: readonly Order[], now: number): boolean =>
   orders.some(
-    (one) => one.offerId === offer.id && one.forPlayerId === playerId && (one.status === 'paid' || isWaiting(one, now)),
+    (one) =>
+      one.offerId === offer.id &&
+      one.forPlayerId === playerId &&
+      ((one.status === 'paid' && !one.needless) || isWaiting(one, now)),
   );
+
+/** How the money for something that was not needed comes back. Google does it by itself, Apple wants to be asked. */
+export const wayBack = (
+  provider: OrderInfo['provider'],
+): 'familyStore.needless.apple' | 'familyStore.needless.google' =>
+  provider === 'apple' ? 'familyStore.needless.apple' : 'familyStore.needless.google';
 
 /** What lies here: in the order of the content, without a "most popular". The one that somebody came for lies on top. */
 export const shown = (

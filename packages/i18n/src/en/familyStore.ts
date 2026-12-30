@@ -59,6 +59,13 @@ export const familyStore = {
     title: 'This did not work',
     text: 'It costs nothing. If the store took money all the same, what you bought comes by itself.',
   },
+  /** Paid, and it can never arrive: somebody else has bought the same look, or the person has left meanwhile. `back` is one of the two sentences below. */
+  needless: {
+    title: 'This payment was not needed',
+    text: 'It is there already, or {name} is not in your family any more. {back}',
+    google: 'Google sends the money back by itself after three days.',
+    apple: 'Ask Apple for the money: reportaproblem.apple.com',
+  },
   /** The same thing for the same person is not finished yet, and somebody touches the price once more. */
   again: {
     title: 'The first one is still on its way',
@@ -80,6 +87,7 @@ export const familyStore = {
     something: 'Something from before',
     created: 'Not finished yet',
     paid: 'Paid, and on its way',
+    needless: 'Not needed. {back}',
     granted: 'It is there',
     failed: 'This did not work',
     refunded: 'Money came back',

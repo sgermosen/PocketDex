@@ -7,6 +7,7 @@ import { payments, useGame } from '../../state/index.ts';
 import { Button, Icon, Rows, SPACE, toast, useText, Words } from '../../ui/index.ts';
 import { OfferPicture } from './OfferCard.tsx';
 import type { Bought } from './store.ts';
+import { wayBack } from './store.ts';
 
 /** So many are enough for most questions. The others are one touch away. */
 const FEW = 3;
@@ -61,7 +62,9 @@ export function Orders({ orders, people, look }: OrdersProps) {
                   {line}
                 </Words>
                 <Words kind="label" color={order.status === 'granted' ? 'good' : 'ink'}>
-                  {t(`familyStore.bought.${order.status}`)}
+                  {order.needless
+                    ? t('familyStore.bought.needless', { back: t(wayBack(order.provider)) })
+                    : t(`familyStore.bought.${order.status}`)}
                 </Words>
               </View>
             </View>

@@ -93,7 +93,15 @@ export class Orders {
       `SELECT ${ORDER_COLUMNS} FROM orders WHERE family_id = $1 ORDER BY created_at DESC, id LIMIT 200`,
       [session.familyId],
     );
-    return rows.map(orderInfo);
+    return Promise.all(
+      rows.map(async (row) => {
+        const order = orderInfo(row);
+        // "on its way" would never come true
+        return order.status === 'paid' && (await this.isInVain(order, row.offer))
+          ? { ...order, needless: true }
+          : order;
+      }),
+    );
   }
 
   // ---------------------------------------------------------------- step 1: the order

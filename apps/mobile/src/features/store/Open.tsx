@@ -27,7 +27,7 @@ import {
 import { Below } from './Below.tsx';
 import { OfferCard, OfferPicture } from './OfferCard.tsx';
 import type { Buyer } from './store.ts';
-import { enoughToday, fits, kindOf, mine, onItsWay, shown, spentThisMonth } from './store.ts';
+import { enoughToday, fits, kindOf, mine, onItsWay, shown, spentThisMonth, wayBack } from './store.ts';
 import type { Books, Till } from './use-till.ts';
 import { booksNow, usePrices } from './use-till.ts';
 import { Who } from './Who.tsx';
@@ -140,6 +140,10 @@ export function Open({ books, till, wanted }: { books: Books; till: Till; wanted
         return void tell({ title: t(`familyStore.${result.status}.title`), text, picture, grownUp: true });
       }
       case 'failed': {
+        if (result.needless) {
+          const text = t('familyStore.needless.text', { name, back: t(wayBack(services.store.provider)) });
+          return void tell({ title: t('familyStore.needless.title'), text, icon: 'purse', grownUp: true });
+        }
         const text = result.paid ? problemText(t, 'receiptRefused') : t('familyStore.failed.text');
         return void tell({ title: t('familyStore.failed.title'), text, icon: 'purse', grownUp: true });
       }
