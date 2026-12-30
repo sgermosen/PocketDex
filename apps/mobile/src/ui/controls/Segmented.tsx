@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
   tile: { position: 'absolute', top: 4, bottom: 4, left: 4, borderRadius: 19, borderWidth: 2 },
   choice: {
     flex: 1,
-    minHeight: TOUCH - 4,
+    minHeight: TOUCH,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SPACE.tiny,

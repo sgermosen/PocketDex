@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: S
 area: ops
-status: taken
-since: 2026-12-30 04:48
-by: 2026-12-30-a
+status: done
 needs: []
 files: [.github/workflows/assets.yml, .github/workflows/containers.yml, .github/workflows/release.yml, tools/last-release.mjs (new), tools/test/last-release.test.ts (new), packages/creature-factory/src/node/output.ts, packages/creature-factory/src/node/build.ts, packages/creature-factory/src/node/paths.ts, packages/creature-factory/src/node/report.ts, packages/creature-factory/test/output.test.ts (new), packages/creature-factory/README.md, infra/README.md]
 verify: npx vitest run --project tools last-release && npx vitest run --project creature-factory output packs
@@ -42,9 +40,6 @@ week and does not know the one of another tag, so sooner or later everything is 
 - [x] The README of the factory and `infra/README.md` say where the files come from
 
 ## Where it stands
-Just started.
-
-## Where it stands
 **Built** (30 December, 05:00 UTC), a little differently from the steps above, for two reasons:
 - **The factory decides, not a script beside it** (`keep` in `packages/creature-factory/src/node/output.ts`). Only the factory knows the `key` that a model has to have now. A script could only compare two old lists with each other, and would leave the wrong file lying when the cache knows a
   newer recipe than the version that is being repaired
@@ -53,4 +48,6 @@ Just started.
 **Rehearsed** in a second copy of the repository, with the finished files as the published version and a cache in which 916 of 1,280 files had other bytes: nothing changed gives `0 built, 456 unchanged (456 from the published version)` and the same `packs` version with a newer time, in 9
 seconds. With two changed recipes: 2 built, 454 taken over.
 **Added:** `node infra/smoke.mjs … --replaces …` says how many files are new for the phones, and how many megabytes.
-**Not possible before the first real tag:** a run on GitHub that takes over from a real image. A one-time trial with the real image, a real Docker and a registry of its own runs on GitHub (`e2e/try-published.spec.ts`, only on request): when it is green, delete the file and say done.
+**Tried with a real Docker** (30 December, 05:18 UTC, run 52683342480 on GitHub): the real image of the server was built, put into a registry of its own, thrown away here, and `fetchPublished` took the models out of it again. 1,280 files in 4 seconds, not one byte is different. A version whose image
+is missing is passed over with one line (`1.1.0: not found`), and the next older one is taken. The trial was a file for one time and is gone.
+**Only the first real tag can show** that the run on GitHub may read the image of our own repository (`packages: read` stands in `assets.yml`, `containers.yml` and `release.yml`). If it may not, the log says so as a warning, and all models are made anew, as before.
