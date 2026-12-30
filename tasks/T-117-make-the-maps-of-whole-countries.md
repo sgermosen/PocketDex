@@ -72,47 +72,34 @@ It is also better for privacy. Today the folder of the server shows in which squ
 ## Done when
 - [x] Tests: an outline with two islands and a hole, a broken one with the number of the line; the second run makes nothing; an empty answer never replaces a map; ten failures and a hundred empty squares stop it; `retryAfter: 3600` ends at once and 30 is waited for; a square that is not in the folder answers 404
 - [x] `game maps` in the image makes the squares of a small outline against a pretended map service, and a server with `ATLAS_PROVIDER=files` hands them out
-- [ ] Ireland and the second country are made, the table has its numbers, and a globe in two towns of each shows the streets on a real phone (or this is handed over, see above)
+- [x] Ireland and the second country are made, the table has its numbers, and a globe in two towns of each shows the streets on a real phone (or this is handed over, see above). **Handed over to T-213:** it needs a machine that gets through to Geofabrik, and real phones
 - [ ] `npm run check` is green
 
 ## Where it stands
-**Being looked at by 2026-12-29-a** (somebody who did not build it, begun 30 December, 05:00 UTC). Seen so far, and being repaired: an extract that knows only a part of the country leaves towns without streets in the folder for ever, and the next run with the right one keeps them; two seconds without the map service end a whole night of work;
-the folder on the server does tell which squares were asked for, by the time of the last reading of each file. Held: two commands at once, killed in the middle, a full disk.
-
-**Steps 1 to 9 are built, tested and written down (30 December 2026). Step 10, the real run, is handed over:** the files of Geofabrik cannot be reached from here.
+**Steps 1 to 9 are built, tested, written down and attacked (30 December 2026). Step 10, the real run, is [T-213](T-213-make-the-maps-of-ireland-and-spain.md):** the files of Geofabrik cannot be reached from here.
 
 **What works**
 - A and C with unit tests, B also through `npm run cli` against a pretended map service that was busy at first.
-- **Seen with real containers** on GitHub, on Intel and on ARM (run 52677653497 of _Containers_, and after every push since): the image makes the four squares of an invented island, makes nothing the second time, the `tar` goes into a running server with `ATLAS_PROVIDER=files`, and it answers 200 for a square of the island and 404 for its neighbour.
+- **Seen with real containers** on GitHub, on Intel and on ARM, after every push: the image makes the four squares of an invented island, makes nothing the second time, the `tar` goes into a running server with `ATLAS_PROVIDER=files`, and it answers 200 for a square of the island and 404 for its neighbour.
 - `check.sh` and `setup.sh` were tried with a stand-in for docker (`tools/test/maps-alarm.test.ts`), not yet on a real production machine.
-- **Nobody has seen yet:** the real map service (`wiktorn/overpass-api`) with a real extract. In the rehearsal a small program with one street in every square stands in for it. If it stops while reading, the reason is in `logs maps`.
+- **Nobody has seen yet:** the real map service (`wiktorn/overpass-api`) with a real extract. In the rehearsal a small program with one street in every square stands in for it.
 
-**The two boxes that are still empty:** the real run, see below. And `npm run check`: the last whole run on GitHub that had steps 1 to 8 in it (52678618788, 30 December, 04:24) was red in four of 276 test files and in lint, each time in files of others (`browser-tests`, `check-privacy`, `garden`, `miniature`). The verify command, the types of server and app and biome on all files of this task are green.
-
-**The very next step: step 10, by whoever has a machine without families, with Docker and this repository.** These are the lines. The addresses of Geofabrik are from memory and need one look.
-
-```bash
-docker build -f infra/docker/server.Dockerfile -t mirabrilla-server .
-curl --fail --location --create-dirs --output infra/maps/ireland.poly https://download.geofabrik.de/europe/ireland-and-northern-ireland.poly
-export MAPS_EXTRACT_URL=https://download.geofabrik.de/europe/ireland-and-northern-ireland-latest.osm.pbf
-docker compose -f infra/compose.maps.yml up -d maps
-docker compose -f infra/compose.maps.yml logs -f -t maps      # until "Overpass container ready". Note the hours since the first line
-docker compose -f infra/compose.maps.yml run --rm squares /maps/ireland.poly /maps/ireland --edge      # says the number of squares first, and how long it takes
-docker stats --no-stream; docker system df -v; du -sh infra/maps/ireland      # memory while it works, disk, size
-tar -C infra/maps/ireland -cf ireland.tar . && ls -lh ireland.tar
-docker compose -f infra/compose.maps.yml down --volumes
-```
-
-If the connection breaks, start the same line again. Then the same with `europe/spain` **without** `--edge` (it has borders on land), and with `africa/canary-islands` with it. Then:
-1. Put the numbers into the table in DEPLOYMENT 2.5, and decide there how the EU is made.
-2. Copy the `.tar` into a server (2.5, step 4) and look at two towns of each country on a real phone, one of them at the coast (_Find our town_).
-3. Keep the `.tar` files: they are what production needs on its first day.
+**Looked at by 2026-12-29-a** (somebody who did not build it, against a pretended map service that lies, falls silent, starts again and knows only a part). It held: two commands at once in one folder that were killed three times (400 squares, none broken, no leftovers), a full disk, half answers, forged numbers of squares,
+21 strange outlines. These holes were open, and each has a test now:
+- **An extract that is smaller than its outline left towns without streets for ever.** The first run said "300 without anything in them: right on the open sea only" and ended well; the next one, with the right extract, kept them and said "0". Now they are counted every time, and the command prints three of them as links to openstreetmap.org. No program can know what is
+  sea, so a person has to look. The way out is a new folder and not "make the empty ones again": the squares at the border of the small extract are half full, and nothing tells which ones.
+- **Two seconds without the map service ended the work of a night:** ten questions into the void take 24 ms. After the second one in a row it rests for 30 seconds now, so the service has four minutes to come back.
+- **A town that has lost its streets came back for ever** as "could not be made. Start again: it makes only these". It is a number of its own now, with a link and a way out. It still ends with 1.
+- When only the sea was left and the service went away, a stack of file names stood there instead of a sentence. While the service is busy (up to 12 minutes) the command says so, instead of nothing.
+- **The folder on the server did tell where families play:** Linux notes when a file was read last, and among 100 squares the two that somebody had asked for stood out. `packFolder` reads without that note.
+- An outline without a name lost a corner of the country without a word. A map that was made by a computer with a clock in the future was never "too old". `check.sh` was silent when the word `files` stood in quotes: it asks the server now.
+- In DEPLOYMENT 2.5 were missing: a new connection has forgotten the lines with `export`; the last `.tar` has to be unpacked first on a new machine; `--older 0` begins from the beginning after every break, so it is `--older 1`; what each sentence of the command wants from whoever reads it at night.
 
 **What was decided, and why**
 - **The old map wins against an empty answer for one more day, then it is asked again.** Without the day every single request for that square would ask the map service again.
 - **The command holds empty squares back until it has seen the first street.** With the wrong extract a hundred empty squares would lie in the folder, the next run with the right one would keep them, and exactly these towns would have no streets. When only the sea is left to make (a second run with `--edge`), it asks once more for a square that had streets.
 - **The command goes through a country in a random order, not from west to east.** The first hundred squares of Ireland are the Atlantic, and it would stop for no reason. The time that is left is honest that way, too.
-- **"Had streets before and has none now" counts as not made**, so the command ends with 1 and somebody looks at it.
+- **"Had streets before and has none now" ends with 1**, so that somebody looks at it.
 - **Two rings that lie on top of each other count as the edge, and an outline without its last `END` is refused.** Both could hide a missing piece of a country.
 - **The command always refuses public map servers, the service only warns on the machine of a developer, as before** (there is a test for it).
 - **The service `maps` is written down in `compose.maps.yml` now, and `compose.base.yml` extends it, not the other way round.** Compose reads the whole file that it extends, and `compose.base.yml` stops without a `DOMAIN`. For staging and production `docker compose config` says exactly the same as before.

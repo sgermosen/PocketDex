@@ -28,6 +28,8 @@ export interface GlassProps extends Size {
   meadow: boolean;
 }
 
+/** What lies outside the glass is so much closer to white paper. */
+export const PALER = 0.44;
 /** Felt ring around the glass, with a seam. */
 const RIM = 9;
 /** Room for the shadow and for the wave when it comes to stand. */
@@ -95,7 +97,7 @@ export function Glass({ width, height, own, held, stands, meadow }: GlassProps) 
           d={`M0 0H${width}V${height}H0Z${circle(width / 2, height / 2, r)}`}
           fillRule="evenodd"
           fill={colours.paperLight}
-          fillOpacity={0.44}
+          fillOpacity={PALER}
         />
       </Svg>
       <Animated.View style={[styles.layer, place, dome]}>

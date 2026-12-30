@@ -15,6 +15,7 @@ parts: []
 ## Goal
 Somebody sits down at a computer that an owner has left open. For at most eight hours this person can do what the owner may, and every step stands in the log. But two requests are enough for a way in that stays: invite somebody as an owner, or give another owner a new one-time password, unlink the app, and sign in as this person. Then one thief is
 two people, and the rule "a large gift needs a second person" (T-085) is worth nothing. Linking another app asks for the password since 30 December, for the same reason. The team needs the same.
+This is about thieves. An owner of bad will can always invite a second account of their own; only the log shows that, so somebody else should read it from time to time.
 
 ## Read first
 - `apps/server/src/services/staff.ts`: `linkApp`, `checkPassword`, `lockTeam`, `invite`, `change`. "a stolen session" in `apps/server/test/console/attacks.test.ts`

@@ -27,7 +27,7 @@ export interface Setting {
   say(text: string): void;
   /** Everything that went wrong. */
   complain(text: string): void;
-  /** For a command that rests in between, and only a test has no time for that. */
+  /** Only a test brings its own: it has no time to rest. */
   wait?(ms: number): Promise<unknown>;
 }
 

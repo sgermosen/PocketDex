@@ -12,7 +12,7 @@ import { nav, useAwake, useInFront, useMusic } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { OnStage, useStageApi, useStageMissing } from '../../stage/index.ts';
 import { useGame, useWorld } from '../../state/index.ts';
-import { Button, GrownUpLine, IconButton, Speaker, useText, useTheme } from '../../ui/index.ts';
+import { Button, FirstMoments, GrownUpLine, IconButton, Speaker, useText, useTheme } from '../../ui/index.ts';
 import { Answer } from './Answer.tsx';
 import { canWait, helpFor, mistShown } from './beats.ts';
 import { Colours } from './Colours.tsx';
@@ -203,6 +203,8 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
           <Colours species={species} friend={scene.friend} creature={e.id} music={music} cue={cue} onEnd={go} />
         ) : null}
       </OnStage>
+      {/* whoever touched the Mist twice has not named a feeling. A game begins by itself, and there a finger may lie on it already */}
+      {beat === 'game' ? null : <FirstMoments key={`${beat} ${e.round}`} />}
     </View>
   );
 }

@@ -47,7 +47,7 @@ esac
 # the server knows best what it reads: in the .env file the word may stand in quotes, or a remark behind it
 server=$(echo "$running" | sed -n 's/^\(server[^ ]*\) healthy$/\1/p' | head -n 1)
 if [ -n "$server" ]; then
-  compose exec -T "$server" sh -c '[ "$ATLAS_PROVIDER" != files ] || find "$ATLAS_FILES_DIR/12" -name "*.json*" 2>/dev/null | grep -q .' ||
+  compose exec -T "$server" sh -c '[ "$ATLAS_PROVIDER" != files ] || find "$ATLAS_FILES_DIR/12" -name "*.json*" 2>/dev/null | grep -q .' >/dev/null ||
     problem "the folder with the maps is empty (ATLAS_FILES_DIR=$(value ATLAS_FILES_DIR)): docs/DEPLOYMENT.md, section 2.5"
 fi
 

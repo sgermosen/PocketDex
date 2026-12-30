@@ -20,7 +20,7 @@ import { JustPlaced, Standing } from './Standing.tsx';
 import type { Squares } from './squares.ts';
 
 /** Points that everything above and below the map takes. The map gets the rest, and it never moves when the words around it change. */
-const AROUND = { low: 264, high: 400, wayBack: 64, rules: 68 } as const;
+const AROUND = { low: 264, high: 400, wayBack: 64, rules: 40 } as const;
 const [LEAST, MOST] = [240, 700];
 
 export interface MapPageProps extends Place, StandingProps {

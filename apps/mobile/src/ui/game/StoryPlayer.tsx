@@ -60,6 +60,9 @@ export function StoryPlayer({ beats, speciesOf, misted, onDone, onSkip, onBeat, 
   /** How often a touch has shown the next part of a very long text. */
   const [parts, setParts] = useState(0);
   const [speaking, setSpeaking] = useState(false);
+  /** Points of the whole place, and the most that a speaker and its bubble have needed of it. */
+  const [place, setPlace] = useState({ whole: 0, taken: 0 });
+  const full = place.whole > 0 && place.whole - place.taken < TOUCH + SPACE.small;
   const beat = beats[Math.min(index, beats.length - 1)];
   const text = beat?.text ?? '';
   const shown = calm ? text.length : revealed(text, letters);
@@ -140,13 +143,20 @@ export function StoryPlayer({ beats, speciesOf, misted, onDone, onSkip, onBeat, 
   };
 
   return (
-    <View style={styles.scene} testID="story">
+    <View
+      style={styles.scene}
+      onLayout={({ nativeEvent: { layout } }) => setPlace((old) => ({ ...old, whole: layout.height }))}
+      testID="story"
+    >
       {/* the whole picture turns the page; the arrow is the button for screen readers */}
       <Pressable style={StyleSheet.absoluteFill} onPress={forward} accessible={false} importantForAccessibility="no" />
       <View
-        style={[styles.box, onSkip && styles.below]}
+        style={styles.box}
         pointerEvents="box-none"
-        onLayout={({ nativeEvent }) => onHeight?.(nativeEvent.layout.height)}
+        onLayout={({ nativeEvent: { layout } }) => {
+          onHeight?.(layout.height);
+          setPlace((old) => ({ ...old, taken: Math.max(old.taken, layout.height) }));
+        }}
       >
         <Animated.View
           key={`who-${speaker}`}
@@ -198,12 +208,16 @@ export function StoryPlayer({ beats, speciesOf, misted, onDone, onSkip, onBeat, 
           </SpeechBubble>
         </Pressable>
       </View>
+      {/* never where a face can be: small children touch the faces, and whoever speaks next may stand on the other side */}
       {onSkip ? (
         <IconButton
           icon="sign-skip"
           label={t('common.button.skip')}
           onPress={leave}
-          style={styles.skip}
+          style={[
+            styles.skip,
+            full ? [styles.between, { top: place.whole - place.taken + SPACE.huge }] : styles.corner,
+          ]}
           testID="story-skip"
         />
       ) : null}
@@ -242,9 +256,9 @@ function Onward({ ready, last, onPress }: { ready: boolean; last: boolean; onPre
 const styles = StyleSheet.create({
   scene: { flex: 1, justifyContent: 'flex-end' },
   box: {
-    flexShrink: 1,
     width: '100%',
     maxWidth: 560,
+    maxHeight: '100%',
     alignSelf: 'center',
     padding: SPACE.normal,
     paddingBottom: SPACE.large,
@@ -255,7 +269,7 @@ const styles = StyleSheet.create({
   foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: SPACE.small },
   dots: { flexDirection: 'row', gap: 7 },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  // up here nobody ever has a face: beside the bubble it would come up under the finger whenever somebody on the other side speaks
-  skip: { position: 'absolute', top: 0, right: SPACE.normal },
-  below: { marginTop: TOUCH + SPACE.small },
+  skip: { position: 'absolute' },
+  corner: { top: 0, right: SPACE.normal },
+  between: { alignSelf: 'center' },
 });

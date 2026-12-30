@@ -22,6 +22,7 @@ export interface TextFieldProps
     | 'onChangeText'
     | 'autoCapitalize'
     | 'autoComplete'
+    | 'autoCorrect'
     | 'keyboardType'
     | 'secureTextEntry'
     | 'maxLength'

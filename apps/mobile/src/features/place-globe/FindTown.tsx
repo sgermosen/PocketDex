@@ -71,6 +71,8 @@ export function FindTown({ because, onChosen, onAllowed }: FindTownProps) {
         hint={t('placeGlobe.town.quiet')}
         autoCapitalize="words"
         autoComplete="off"
+        // a phone knows "book" better than "Nuuk"
+        autoCorrect={false}
         autoFocus={because === 'asked'}
         maxLength={60}
         returnKeyType="search"

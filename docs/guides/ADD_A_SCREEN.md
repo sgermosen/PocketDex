@@ -159,6 +159,7 @@ With parameters: `export function SpeciesScreen({ params }: { params: Screens['s
 
 - **What nobody can see goes to sleep:** state and scrolling stay, effects are cleaned up and run again when it wakes. So an effect can run many times. Work that must happen once belongs into a handler.
   A screen under a sheet stays awake: `useInFront()` is false then.
+- Only a part of your screen has to wait, for example a game while somebody walks on: put `<Covered on={waits}>` (`src/nav/Covered.tsx`) around it. It keeps what was done, nobody sees or touches it, and `useInFront()` is false in it.
 - **What has just come to the front takes no touch in the first 0.4 seconds after its first picture**, a page as well as a sheet or a question: children touch everything twice, and the second one would hit what nobody has seen yet. You do nothing for it. Inside of your
   own page it is your matter: a big step must not turn into another one under the same finger.
 - **A full screen glides in from 20 points below.** Whoever measures a place in the window (`measureInWindow`) before it stands still gets a wrong one: wait for `useArrived()`.

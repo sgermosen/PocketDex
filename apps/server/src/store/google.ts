@@ -80,6 +80,8 @@ export function createGoogleStore(options: GoogleStoreOptions, tools: GoogleStor
 
   /** null when Google does not know the token. */
   async function read(purchaseToken: string): Promise<Purchase | null> {
+    // half of an emoji fits into no address. Only somebody who invents tokens sends that
+    if (/\p{Surrogate}/u.test(purchaseToken)) return null;
     const url = `${app}/purchases/productsv2/tokens/${encodeURIComponent(purchaseToken)}`;
     const { status, body } = await api.call('GET', url);
     if (status === 200) return body as Purchase;

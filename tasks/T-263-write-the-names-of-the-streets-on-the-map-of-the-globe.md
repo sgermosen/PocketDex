@@ -16,7 +16,7 @@ parts: []
 A grown-up who has found the town in the list looks for the own street on a map without a single name (T-071). Parks, water, and the round signs for libraries, museums, playgrounds and fountains help, but in a town of
 right-angled blocks every street looks like the next one. With names the place is found in seconds, without giving the phone a position.
 
-**Do it before the maps of whole countries are made (T-117):** the names have to be inside the squares, and an old square has none.
+**Do it before the maps of whole countries are made (T-213):** the names have to be inside the squares, and an old square has none.
 
 ## What is there already
 - A square of the map: `AtlasPack` in `packages/core/src/api.ts`. `roads: [{ c, p }]` without a name. Every list in it is optional for an app that is older or newer: `join.ts` of the globe and `cells.ts` only read what they know.
@@ -29,7 +29,7 @@ right-angled blocks every street looks like the next one. With names the place i
 1. **Server.** `osm/names.ts`, pure: from the ways of the classes `major` and `street` with a `name` a list `names?: Array<{ t: string; x: number; y: number; a: number }>`: the text (at most 40 characters), the middle and the angle in whole degrees
    (-90 to 90, so that nothing stands on its head) of the longest straight piece, once for every 400 m of the same street. Use `name:en` or `int_name` nowhere: the sign at the corner shows `name`. In `limits.ts` the names go last of all but before the
    houses. The invented town of the test server gets a few names too.
-2. A square without the list stays valid. Raise `CACHE_VERSION`, so that no old square is taken for a complete one. Tell the task that makes the maps of the countries (T-117).
+2. A square without the list stays valid. Raise `CACHE_VERSION`, so that no old square is taken for a complete one. Tell the task that makes the maps of the countries (T-213).
 3. **App.** `cells.ts` keeps the names of a square. `names.ts`, pure: which of them are drawn at this scale: only when the piece of street is as long as the word, never over another word or a sign, big roads first. From about 0.12 points per metre on, that is a globe of
    1 km; below that only the big roads.
 4. `painter.ts` draws them last: 11 points, `colours.inkSoft`, with a paper-coloured edge of 3 points below, turned like the street. A letter that the font does not have: leave the whole name out, no little boxes.
