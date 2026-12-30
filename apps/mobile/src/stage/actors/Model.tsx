@@ -96,7 +96,8 @@ export function Model({
       {...(animation ? { animation } : {})}
       lightReceivingBitMask={lamps ? LIT : SUN}
       shadowCastingBitMask={shadow ? SUN : 0}
-      // the engine draws solid things first only when it knows that the others are not quite solid
+      // the engine draws solid things first only when it knows that the others are not quite solid. A lamp that was drawn first would shine
+      // through the roof in front of it
       opacity={comesLast(material) ? 0.98 : 1}
       ignoreEventHandling
       onLoadEnd={() => {

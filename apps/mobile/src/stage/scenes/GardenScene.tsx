@@ -67,8 +67,7 @@ function Ground({ name, ...made }: MadeProps) {
 function Around({ realm, few }: { realm: RealmDef; few: boolean }) {
   const things = useMemo(() => {
     const props = realm.props.filter(({ id }) => id !== 'coat-stand');
-    // the first one would grow right out of the wardrobe
-    return arrange({ ...realm, props }, 'garden').filter((_, i) => i > 0 && (!few || i % 2 === 1));
+    return arrange({ ...realm, props }, 'garden').filter((_, i) => !few || i % 2 === 0);
   }, [realm, few]);
   return things.map(({ key, ...thing }) => <Thing key={key} {...thing} />);
 }

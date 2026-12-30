@@ -1,4 +1,7 @@
-/** Arranges the things of a globe around a small stage: tall ones frame the picture, small ones lie at the front. Pure. */
+/**
+ * Arranges the things of a globe around a small stage: tall ones frame the picture, small ones lie at the front. Everything has its turn before
+ * something comes twice, and a thing keeps to its real size. Pure.
+ */
 import type { PropSpec, RealmDef } from '@game/core';
 import type { V3 } from '../math.ts';
 import { mix, seeded } from '../math.ts';
@@ -12,6 +15,7 @@ export interface Scenery {
   /** Metres tall. */
   height: number;
 }
+
 /** Place in the picture: compass angle (0 = towards the viewer, 90 = right), distance in metres, height range. */
 interface Spot {
   angle: number;
@@ -21,17 +25,18 @@ interface Spot {
 
 export type Layout = 'encounter' | 'garden' | 'match' | 'camp';
 const SPOTS: Record<Layout, Spot[]> = {
+  // the first six are what a phone shows, upright and narrow. Nothing stands right behind the head
   encounter: [
-    { angle: 214, away: 2.7, tall: [2, 2.7] },
-    { angle: 142, away: 3, tall: [2.2, 3] },
-    { angle: 180, away: 5.2, tall: [2.6, 3.6] },
-    { angle: 236, away: 4.4, tall: [2.2, 3.4] },
-    { angle: 122, away: 4.8, tall: [2.2, 3.4] },
-    { angle: 163, away: 6.6, tall: [3, 4.2] },
-    { angle: 200, away: 7.2, tall: [3, 4.4] },
-    { angle: 254, away: 1.75, tall: [0.45, 0.8] },
-    { angle: 104, away: 1.8, tall: [0.4, 0.7] },
-    { angle: 192, away: 2.3, tall: [0.5, 0.9] },
+    { angle: 199, away: 3.8, tall: [1.7, 2.6] },
+    { angle: 173, away: 6, tall: [2.6, 4] },
+    { angle: 212, away: 1.8, tall: [0.5, 0.95] },
+    { angle: 162, away: 4.4, tall: [1.8, 2.8] },
+    { angle: 190, away: 7.3, tall: [3, 4.4] },
+    { angle: 151, away: 2.2, tall: [0.5, 0.95] },
+    { angle: 236, away: 4.4, tall: [2, 3.4] },
+    { angle: 122, away: 4.8, tall: [2, 3.4] },
+    { angle: 152, away: 6.6, tall: [2.6, 4.2] },
+    { angle: 104, away: 1.9, tall: [0.4, 0.9] },
   ],
   match: [
     { angle: 226, away: 4.6, tall: [2.2, 3.2] },
@@ -41,8 +46,8 @@ const SPOTS: Record<Layout, Spot[]> = {
     { angle: 246, away: 6.2, tall: [2.6, 3.6] },
     { angle: 114, away: 6.4, tall: [2.6, 3.6] },
   ],
+  // nothing in the middle: it would grow right out of the wardrobe
   garden: [
-    { angle: 180, away: 7.4, tall: [2.6, 3.6] },
     { angle: 206, away: 7.8, tall: [2.8, 4] },
     { angle: 154, away: 7.8, tall: [2.8, 4] },
     { angle: 232, away: 7.6, tall: [2.4, 3.6] },
@@ -61,43 +66,83 @@ const SPOTS: Record<Layout, Spot[]> = {
   ],
 };
 
-/** Weighted lottery without putting the same thing twice in a row. */
-function choose(props: readonly PropSpec[], dice: () => number, last: string | null): PropSpec {
-  const free = props.length > 1 ? props.filter((prop) => prop.id !== last) : props;
-  let ticket = dice() * free.reduce((sum, prop) => sum + prop.weight, 0);
-  for (const prop of free) {
-    ticket -= prop.weight;
-    if (ticket <= 0) return prop;
-  }
-  return free[free.length - 1]!;
+/** A scene is a stage, so a castle may shrink. Smaller than this share of its smallest real size it would be a toy. */
+export const SMALLEST_SHARE = 0.6;
+/** The heights that suit a thing at this place, or null. */
+function heightsAt({ size }: PropSpec, { tall }: Spot): [number, number] | null {
+  const [low, high] = [Math.max(tall[0], size[0] * SMALLEST_SHARE), Math.min(tall[1], size[1])];
+  return low <= high ? [low, high] : null;
 }
 
-export function arrange(realm: RealmDef, layout: Layout, room = 1): Scenery[] {
-  const dice = seeded(`${realm.id}:${layout}`);
+function shuffled<T>(all: readonly T[], dice: () => number): T[] {
+  const out = [...all];
+  for (let i = out.length - 1; i > 0; i--) {
+    const k = Math.floor(dice() * (i + 1));
+    [out[i], out[k]] = [out[k]!, out[i]!];
+  }
+  return out;
+}
+
+/** A place for every thing, the first places first. Whoever fits nowhere else may send somebody to another place. */
+function seats(spots: readonly Spot[], bag: readonly PropSpec[]): Array<PropSpec | undefined> {
+  const taken = new Array<PropSpec | undefined>(spots.length).fill(undefined);
+  const sit = (prop: PropSpec, asked: Set<number>): boolean => {
+    const fits = spots.flatMap((spot, i) => (heightsAt(prop, spot) && !asked.has(i) ? [i] : []));
+    for (const i of [...fits.filter((k) => !taken[k]), ...fits.filter((k) => taken[k])]) {
+      if (asked.has(i)) continue;
+      asked.add(i);
+      const other = taken[i];
+      if (other && !sit(other, asked)) continue;
+      taken[i] = prop;
+      return true;
+    }
+    return false;
+  };
+  for (const prop of bag) sit(prop, new Set());
+  return taken;
+}
+
+/**
+ * `meeting` = another picture for every meeting, and the same one when the app is opened again. Without it there is one picture for each globe.
+ * `room` = how much wider than usual everything stands.
+ */
+export function arrange(realm: RealmDef, layout: Layout, room = 1, meeting = ''): Scenery[] {
+  const dice = seeded(`${realm.id}:${layout}:${meeting}`);
   const dry = realm.props.filter((prop) => prop.on !== 'water' && prop.on !== 'roof');
   if (dry.length === 0) return [];
-  const tallest = Math.max(...dry.map((prop) => prop.size[1]));
-  const big = dry.filter((prop) => prop.size[1] >= tallest * 0.45);
-  const small = dry.filter((prop) => prop.size[1] < tallest * 0.45);
-  let last: string | null = null;
-  return SPOTS[layout].map((spot, i): Scenery => {
-    const wantsBig = spot.tall[1] > 1.1;
-    const pool = wantsBig ? (big.length ? big : dry) : small.length ? small : dry;
-    const prop = choose(pool, dice, last);
-    last = prop.id;
-    const angle = ((spot.angle + (dice() - 0.5) * 8) * Math.PI) / 180;
-    const away = spot.away * room * mix(0.95, 1.08, dice());
-    // a lamp stays taller than a footstool even when both stand in a tall place
-    const own = Math.min(1, Math.max(0.6, prop.size[1] / tallest));
-    return {
-      key: `${i}-${prop.id}`,
-      id: prop.id,
-      at: [Math.sin(angle) * away, 0, Math.cos(angle) * away],
-      yaw: spot.angle - 180 + (dice() - 0.5) * 50,
-      height: mix(spot.tall[0], spot.tall[1], dice()) * (wantsBig ? own : 1),
-    };
+  const mirror = dice() < 0.5 ? 1 : -1;
+  const spots = SPOTS[layout];
+  const found = seats(spots, shuffled(dry, dice));
+  // there are more places than things: trees and lamps come again, but a sight of the globe is there only once
+  const modest = dry.filter((prop) => prop.on !== 'edge');
+  spots.forEach((spot, i) => {
+    if (found[i]) return;
+    const times = (prop: PropSpec): number => found.filter((one) => one === prop).length;
+    const fits = shuffled(modest.length ? modest : dry, dice).filter((prop) => heightsAt(prop, spot));
+    const next = (prop: PropSpec): number =>
+      Math.min(...spots.map((other, k) => (found[k] === prop ? between(spot, other) : Number.POSITIVE_INFINITY)));
+    // the one that was there least often, and of these the one whose twin stands farthest away
+    found[i] = fits.sort((a, b) => times(a) - times(b) || next(b) - next(a))[0];
+  });
+  return spots.flatMap((spot, i): Scenery[] => {
+    const prop = found[i];
+    const heights = prop && heightsAt(prop, spot);
+    const turned = 180 + (spot.angle - 180) * mirror;
+    const angle = ((turned + (dice() - 0.5) * 6) * Math.PI) / 180;
+    const away = spot.away * room * mix(0.96, 1.06, dice());
+    const yaw = turned - 180 + (dice() - 0.5) * 50;
+    const height = heights ? mix(heights[0], heights[1], dice()) : 0;
+    if (!prop || !heights) return [];
+    return [
+      { key: `${i}-${prop.id}`, id: prop.id, at: [Math.sin(angle) * away, 0, Math.cos(angle) * away], yaw, height },
+    ];
   });
 }
+
+const between = (a: Spot, b: Spot): number => {
+  const [u, v] = [(a.angle * Math.PI) / 180, (b.angle * Math.PI) / 180];
+  return Math.hypot(Math.sin(u) * a.away - Math.sin(v) * b.away, Math.cos(u) * a.away - Math.cos(v) * b.away);
+};
 
 const LATEST_MS = 1800;
 /**

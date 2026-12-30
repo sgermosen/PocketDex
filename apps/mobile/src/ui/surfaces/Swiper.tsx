@@ -8,7 +8,12 @@ import { useText } from '../text/useText.ts';
 import { colours } from '../theme/colours.ts';
 import { useTheme } from '../theme/theme.tsx';
 import { SPACE } from '../theme/tokens.ts';
+import { cardInFront } from './card-in-front.ts';
 import { Scroller } from './Scroller.tsx';
+
+type Moved = NativeSyntheticEvent<NativeScrollEvent>;
+/** So long after a change of its width the cards have been drawn anew, also on a slow phone. */
+const DRAWN_MS = 120;
 
 export interface SwiperProps {
   /** One child per card. */
@@ -38,18 +43,23 @@ export function Swiper({ children, onCard, edge = SPACE.normal }: SwiperProps) {
     feel.page();
     scroller.current?.scrollTo({ x: to * width, animated: !calm });
   };
-  const settle = (event: NativeSyntheticEvent<NativeScrollEvent>): void => {
-    // a page that fell asleep while its cards still moved has no width, and says that it stands at 0
-    if (width <= 0 || event.nativeEvent.layoutMeasurement.width <= 0) return;
-    const next = Math.min(last, Math.max(0, Math.round(event.nativeEvent.contentOffset.x / width)));
-    if (next !== index) setIndex(next);
+  const settle = ({ nativeEvent: { contentOffset, layoutMeasurement, contentSize } }: Moved): void => {
+    const row = { at: contentOffset.x, window: layoutMeasurement.width, inner: contentSize.width };
+    const next = cardInFront(row, width, cards.length);
+    if (next !== null && next !== index) setIndex(next);
   };
   const latest = useRef({ onCard, x: 0 });
   latest.current = { onCard, x: index * width };
   useEffect(() => latest.current.onCard?.(index), [index]);
   // a screen that was asleep comes back to the card that it has left. A phone that was unfolded has wider cards, and stays between two of them
   // biome-ignore lint/correctness/useExhaustiveDependencies: another width is another place of the same card
-  useEffect(() => scroller.current?.scrollTo({ x: latest.current.x, animated: false }), [width]);
+  useEffect(() => {
+    const goBack = (): void => scroller.current?.scrollTo({ x: latest.current.x, animated: false });
+    goBack();
+    // Android goes there before it gives the cards their new width, and so only as far as the old row reaches
+    const again = setTimeout(goBack, DRAWN_MS);
+    return () => clearTimeout(again);
+  }, [width]);
 
   return (
     <View style={styles.box}>

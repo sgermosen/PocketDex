@@ -83,15 +83,12 @@ export function Miniature({ realm, friend, dark, held, glass }: MiniatureProps) 
       ) : null}
       <ViroNode position={home.at} rotation={[0, home.turn, 0]} scale={[home.height, home.height, home.height]}>
         <Made name={`little-house-${paint}`} build={() => writeGlb(littleHouse(theme).document('house', SOLID))} />
-        {/* not quite solid, so painted last: a light keeps its glow when a roof is painted over it, and would shine through the roof */}
-        <ViroNode opacity={0.98}>
-          <Made
-            name={`little-windows-${paint}`}
-            build={() => writeGlb(littleHouse(theme).document('windows', ['glow']))}
-            material="lamp"
-            shadow={false}
-          />
-        </ViroNode>
+        <Made
+          name={`little-windows-${paint}`}
+          build={() => writeGlb(littleHouse(theme).document('windows', ['glow']))}
+          material="lamp"
+          shadow={false}
+        />
         <Smoke slow={dark} inward={Math.sign(home.turn)} />
         {dark && !atTheDoor ? <Asleep at={ROOF_RIDGE} /> : null}
       </ViroNode>
