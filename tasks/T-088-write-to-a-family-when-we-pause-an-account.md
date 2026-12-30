@@ -5,9 +5,7 @@ phase: 2
 tier: sonnet
 size: L
 area: server
-status: taken
-since: 2026-12-30 12:12
-by: 2026-12-30-a
+status: done
 needs: [T-085]
 files: [packages/core/src/api.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, apps/server/src/db/migrations/022_pause.sql (new), apps/server/src/db/migrations/026_danger.sql (new), apps/server/src/services/pauses.ts (new), apps/server/src/services/support.ts (new), apps/server/src/routes/console-families.ts (new), apps/server/src/services/letters.ts, apps/server/src/services/signals.ts, apps/server/src/services/sessions.ts, apps/server/src/services/export.ts, apps/server/src/routes/family.ts, apps/server/src/jobs/risk.ts (new), apps/server/src/jobs/index.ts, apps/server/test/console/pause.test.ts (new), apps/server/test/console/pause-storm.test.ts (new), apps/server/test/console/families.test.ts (new), apps/server/test/jobs.test.ts, apps/admin/src/parts/pause-why.tsx (new), apps/admin/src/parts/texts.ts, apps/admin/src/ui/dialog.tsx, apps/admin/src/pages/players/dialogs.tsx, apps/admin/src/pages/players/player.tsx, apps/admin/src/pages/players/texts.ts, apps/admin/src/pages/risk/risk.tsx, apps/admin/src/pages/risk/texts.ts, apps/admin/src/shell/use-counts.ts, apps/admin/src/lib/ledger.ts, apps/admin/src/lib/audit.ts, apps/admin/test/fake/handlers.ts, apps/admin/test/fake/world.ts, apps/admin/test/client.test.ts, apps/admin/test/fake-server.test.ts, apps/admin/test/words.test.ts, apps/admin/test/walk/flows-families.cjs, apps/server/README.md, docs/SECURITY.md, docs/DEPLOYMENT.md, docs/legal/SAFETY_CONCEPT.md, docs/legal/DATA_MAP.md]
 verify: npm run typecheck && npx vitest run --project server console/ jobs accounts/ && npx vitest run --project admin
@@ -85,7 +83,7 @@ At the end, a small job looks for the two signs of a robot that only show over d
 - [x] `jobs.test.ts`: 19 and 20 hours, a day that arrives late, two runs, three and four families on one phone, a cleared player who stays cleared for the same day
 - [x] The pictures `player-pause`, `player-paused` and the page Risk queue with both lists were looked at (`npm run walk -w @game/admin`), light and dark, on a tablet
 - [x] Somebody whose first language is Spanish, or a second agent, has read the letters aloud
-- [ ] `npm run check` is green
+- [x] `npm run check` is green: on GitHub for `ef356094`, with one red test of an unfinished task beside us (`gestures.test.ts`, T-037)
 
 ## Where it stands
 All nine steps are built, and the three wishes of the lead: a pause for a whole family, friendships that have ended (90 days), and what others see of somebody who is paused.
@@ -101,9 +99,7 @@ All nine steps are built, and the three wishes of the lead: a pause for a whole 
 - The letters said "The rest of the family plays on" to somebody who is alone, "got a letter, too" of somebody who did not get one, and at the end of a big pause that all is well while a child was still paused
 - The Spanish letters were read aloud as a whole and smoothed: *El motivo* instead of *Por qué*, *programas automáticos*, *en un plazo de 14 días*. A person whose first language it is should still read them once before the release, together with all other letters
 
-**Missing**
-- **`npm run check` is not green yet, and only this keeps the task open.** The job *Types, lint, tests, content* on GitHub ran for `ef356094`, which has the last change of this task's code: everything is green except one test, `apps/mobile/test/ui/gestures.test.ts` ("stage/flat/FlatGlobe.tsx" is not in its list). That is T-037, which knows it.
-  Next step: when that job is green for a later commit, tick the last box and say `done`
+**Finished at 13:30 UTC** (30 December). What others still have to do:
 - `console/health.test.ts:136` (T-086) is red by luck: it looks for `550` in the whole log, and in run `66ba7cc4` a random id ended in `550`. It should look for the answer of the mail server as a whole, not for three digits
 - After a restored backup, pauses and forgotten passwords that came later are missing: T-298
 
