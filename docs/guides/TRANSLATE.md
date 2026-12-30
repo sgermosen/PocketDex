@@ -76,7 +76,7 @@ Finished things in the simple past, as in Latin America: "Me tropecé", not "He 
 | lift | ascensor | elevador |
 | kite | cometa | papalote, barrilete |
 | potato | papa | patata |
-| ice lolly | helado | paleta, polo |
+| ice pop | helado | paleta, polo |
 | for the photo | "queso" | "patata", "whisky". Only the family of Días de Mesa Larga says both, that is its joke |
 
 - "Persona grande" means an elderly person in some countries: say "un adulto" or turn the sentence. "Una persona adulta" sounds like a form: only the legal

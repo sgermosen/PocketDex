@@ -1,7 +1,7 @@
 /**
  * Festival 8 in Spanish.
  *
- * - An ice lolly has another name in every country: paleta, polo, helado de agua... So it is "helado" everywhere here, and the
+ * - An ice pop has another name in every country: paleta, polo, helado de agua... So it is "helado" everywhere here, and the
  *   description makes a joke of the others. One of them, "palito", is rude in some places and stays out.
  * - The drinking straw is worse: ten names, and one of them is rude in several countries. So nobody asks for a straw here,
  *   there is rainbow soup instead, and the legend has "sorber" (to slurp) in its name.

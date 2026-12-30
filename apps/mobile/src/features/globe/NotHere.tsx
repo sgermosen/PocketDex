@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { nav } from '../../nav/index.ts';
+import { nav, useWayBack } from '../../nav/index.ts';
 import { useDevice, useGame, useWorld } from '../../state/index.ts';
 import {
   Button,
@@ -52,6 +52,7 @@ function Choose({ onBack, onDone }: { onBack: () => void; onDone: () => void }) 
   /** Almost always it is the one in front of them. */
   const [chosen, setChosen] = useState(waiting[0]);
   const [busy, setBusy] = useState(false);
+  useWayBack(onBack);
   const species = useGame((g) => g.content.speciesById);
   const album = useGame((g) => g.player.album);
 

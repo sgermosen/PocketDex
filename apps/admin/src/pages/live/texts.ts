@@ -85,7 +85,8 @@ export const t = {
   deleteTitle: (name: string): string => `Delete "${name}"?`,
   deleteEffects: {
     goes: 'The festival disappears from the calendar when you publish.',
-    rewards: 'What families have already earned stays with them.',
+    rewards:
+      'What families have collected stays with them. Presents that still wait for them are lost: switch the festival off instead, and everybody gets them.',
   },
 
   words: 'Words',

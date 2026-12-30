@@ -98,3 +98,5 @@ with the child, and nobody is asked again when the grown-up who said yes leaves 
 - `apps/server/src/config.ts` starts in production with the `MAIL_FROM` of the example (the default comes from `brand.supportEmail`), and then no letter ever arrives. The other examples are refused there already: *"MAIL_FROM is still the example: no letter would arrive"*, and a case in `config.test.ts`
 - `.env.example`, at `GOOGLE_SERVICE_ACCOUNT`: the way stands in `docs/DEPLOYMENT.md`, section 3.3, line 5. "section 3" let somebody search for a quarter of an hour
 - T-222 waits for you: it changes `farewell.ts` and `players.ts` right after this task
+
+**Seen from outside** (2026-12-29-a, 14:47 UTC, from the second look at T-061), one word in the consent that is in your list: `docs/legal/{en,es}/parental-consent.md`, lines 41 and 52, say *this phone*, but the parent reads the text on their own phone and means the phone of the child. *The phone of {nickname}* is true on both.

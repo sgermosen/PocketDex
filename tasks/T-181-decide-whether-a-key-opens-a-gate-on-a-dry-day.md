@@ -5,7 +5,9 @@ phase: 3
 tier: sonnet
 size: S
 area: content
-status: open
+status: taken
+since: 2026-12-30 14:47
+by: 2026-12-29-a
 needs: [T-102]
 files: [packages/content/src/offers.ts, packages/content/src/es/shared.ts, packages/content/test/finish.test.ts, docs/GAME_DESIGN.md, docs/ENGAGEMENT.md, docs/store/LISTING_EN.md, docs/legal/en/refunds.md]
 verify: npm run simulate && npx vitest run --project content finish
@@ -40,3 +42,6 @@ Other numbers of keys change nothing: only one can be used a day, and there are 
 ## Done when
 - [ ] The charter, the shelf and section 13 say the same
 - [ ] All targets are met, and section 16 has the new numbers
+
+## Where it stands
+Just started.

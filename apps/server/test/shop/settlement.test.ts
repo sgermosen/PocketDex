@@ -94,10 +94,8 @@ describe('a paid order', () => {
     const offer = pack(world);
     const item = offer.grants.find((g) => g.type === 'item')!;
     const { body } = await order(parent, offer.id);
-    await live.save(
-      { ...live.config, offers: [{ ...offer, grants: [{ type: 'item', id: item.id, qty: 1 }] }] },
-      'editor@example.com',
-    );
+    const grants = offer.grants.map((g) => (g === item ? { ...item, qty: item.qty + 1 } : g));
+    await live.save({ ...live.config, offers: [{ ...offer, grants }] }, 'editor@example.com');
     const { bag } = await stateOf(parent);
     await confirm(parent, body.orderId, world.store.pay(body));
     expect((await stateOf(parent)).bag[item.id]).toBe((bag[item.id] ?? 0) + item.qty);
