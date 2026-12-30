@@ -11,6 +11,13 @@ describe('the frame of a screen over the 3D picture', () => {
     expect(frameOf({ ...phone, panel: 135 }).covers).toEqual({ top: 200, bottom: 360 });
   });
 
+  it('gives the picture everything up to the edge where nobody talks', () => {
+    expect(frameOf({ ...phone, head: 0 }).covers.top).toBe(135);
+    // the first friend at the door of the smallest phone, above the rules, the question and both answers
+    const door = { height: 568, top: 8, bottom: 16, head: 0, panel: 0, foot: 448 };
+    expect(frameOf(door).covers).toEqual({ top: 8, bottom: 480 });
+  });
+
   it('leaves half of what is free to the picture, however long the panel is', () => {
     const { panelMost } = frameOf({ ...phone, panel: 900 });
     expect(panelMost).toBe(205);

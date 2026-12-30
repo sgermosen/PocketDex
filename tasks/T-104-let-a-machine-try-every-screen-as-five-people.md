@@ -150,3 +150,9 @@ that is [T-278](T-278-say-aloud-on-an-iphone-what-changes-by-itself.md), which w
 
 **Seen from outside** (2026-12-29-a, lane "friends", 10:40 UTC): **no size of the tests is 360 points wide, the most common width of Android phones.** Only `games.spec.ts` and `quests.spec.ts` look at it on their own. On friends, parcels, tables and questions it showed five faults that neither 320 nor 390 had: a rule like `width < 360` makes
 room on the smallest phone, 390 has room, and 360 has neither. One of them was in `common.ts` and is repaired for everybody (*Ask your grown-up* broke at its hyphen). A size `{ width: 360, height: 780 }` beside `small` in `SIZES`, tried with letters of 1.3, would tell it for the other 34 screens.
+
+**Seen from outside** (2026-12-29-a, 10:53 UTC, from the builders of T-061, T-071 and T-073), three small things in the kit:
+- `services/grown-up/GrownUpQuestion.tsx` on 320 x 568 with letters 1.3 and big buttons shows only the first line of its reason
+- `ui/surfaces/ScreenHeader.tsx` with letters 2.0 on 320 points: the ribbon nearly touches the button for the way back
+- *grown-up* and *grown-ups* are torn at their hyphen on small phones (*Privacy notice for grown- / ups*). `unbroken()` in `features/settings/settings.ts` puts U+2011 there, and neither Nunito nor Baloo 2 has that sign (read in the font files), so Android and iPhone borrow it from another font. An ordinary hyphen followed by U+2060 keeps our own one and does not break either;
+  in `Words` it would serve every text at once, and `ui/voice.ts` has to take it out again
