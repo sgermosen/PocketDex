@@ -4,7 +4,7 @@ import { services } from '../../services/index.ts';
 import { watchForeground } from '../../state/foreground.ts';
 import { useSession } from '../../state/index.ts';
 import { Button, feel, problemText, toast, useText } from '../../ui/index.ts';
-import { Leaf, Note } from './parts.tsx';
+import { Leaf, Note, useRoomFor } from './parts.tsx';
 
 /**
  * Nobody can say yes for a child before we know that the letters arrive. The link opens in the browser, so the app asks whenever somebody comes
@@ -13,6 +13,7 @@ import { Leaf, Note } from './parts.tsx';
 export function Letter() {
   const t = useText();
   const inFront = useInFront();
+  const { low } = useRoomFor();
   const email = useSession((s) => s.email);
   const [busy, setBusy] = useState<'look' | 'send' | null>(null);
   const [note, setNote] = useState<'sent' | 'notYet' | { error: unknown } | null>(null);
@@ -61,7 +62,8 @@ export function Letter() {
     <Leaf
       title={t('pairing.title')}
       back={null}
-      icon="envelope"
+      // a small phone has no room for the picture, a note and the way to another letter
+      icon={low && note ? undefined : 'envelope'}
       heading={t('pairing.letter.title')}
       text={email ? t('account.letter.textTo', { email }) : t('account.letter.text')}
       footer={
@@ -80,7 +82,7 @@ export function Letter() {
     >
       {note ? (
         <Note
-          icon={note === 'sent' ? 'postman' : 'sign-info'}
+          icon={note === 'sent' ? 'envelope' : 'sign-info'}
           text={typeof note === 'string' ? t(`account.letter.${note}`) : problemText(t, note.error)}
           important
         />

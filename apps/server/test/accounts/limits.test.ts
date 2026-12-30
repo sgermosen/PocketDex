@@ -182,6 +182,8 @@ describe('mails', () => {
       const strangerAsks = async (times: number): Promise<void> => {
         for (let i = 0; i < times; i++)
           expect(await world.phone().call(route, { body: { email: owner.email } })).toMatchObject({ status: 200 });
+        // the letters are counted behind the answer, and the clock must not move before that
+        await world.settled();
       };
       // without a link that works, an account ends after two weeks
       for (let day = 0; day < 14; day++) {
