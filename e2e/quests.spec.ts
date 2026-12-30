@@ -111,6 +111,9 @@ test('one touch collects one present, and every third button brings one more', a
   await expect(game.page.getByLabel('2 of 3 buttons on the card')).toBeVisible();
   await expect.poll(() => heard(game), { message: 'the button is sewn on' }).toContain('sticker-press');
   await game.picture('collected', { also: ['small', 'tablet'] });
+  await expect(game.page.getByTestId('back'), 'nothing moves while the next one is in sight').toBeInViewport({
+    ratio: 1,
+  });
 
   await game.tap(COLLECT);
   await expect(game.page.getByLabel('3 of 3 buttons on the card')).toBeVisible();

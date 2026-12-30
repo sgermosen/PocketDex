@@ -51,8 +51,7 @@ export function QuestsScreen() {
   const lead = useCallback(() => void show(eyesOn()), [show]);
   const { moment, collect, swap } = useCollecting(lead);
   const collectAndShow = (entry: Entry): void => {
-    collect(entry);
-    void show(entry.quest.id);
+    if (collect(entry)) void show(entry.quest.id);
   };
 
   /** What hangs there from the beginning comes in with the sheet. Only what is put up later turns over. */

@@ -26,8 +26,8 @@ export interface Garden {
 const luck = (...words: Array<string | number>): number => hash01('garden', ...words);
 export const away = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.z - b.z);
 
-/** `earth` = height of the earth in the pot, `rim` = height of its edge. */
-export const POT = { z: 1.95, half: 0.31, earth: 0.4, rim: 0.43 } as const;
+/** `earth` = height of the earth in the pot, `rim` = height of its edge, `foot` = half of its width on the ground. */
+export const POT = { z: 1.95, half: 0.31, earth: 0.4, rim: 0.43, foot: 0.21 } as const;
 const MOST_POTS = 4;
 
 /** The ways to other things stand behind everybody. `half` of the width. */
@@ -42,8 +42,8 @@ export const BLANKET: Pose2 = { x: -1.6, z: 0.92, yaw: 14 };
 export const BASKET: Pose2 & Thing = { x: -1.22, z: 1.14, yaw: 24, wide: 0.2 };
 export const BALL: Pose2 & Thing = { x: 1.42, z: 1.2, yaw: -20, wide: 0.17 };
 export const MUSHROOMS: ReadonlyArray<Pose2 & Thing & { size: number }> = [
-  { x: -2.05, z: 1.74, yaw: 20, wide: 0.2, size: 1 },
-  { x: 2.06, z: 1.66, yaw: 160, wide: 0.18, size: 0.9 },
+  { x: -2.16, z: 1.66, yaw: 20, wide: 0.2, size: 1 },
+  { x: 2.17, z: 1.6, yaw: 160, wide: 0.18, size: 0.9 },
   { x: -2.36, z: -1.02, yaw: 80, wide: 0.18, size: 0.9 },
   { x: 2.38, z: -1.08, yaw: 210, wide: 0.2, size: 1 },
   { x: -0.6, z: -2.72, yaw: 10, wide: 0.17, size: 0.85 },
@@ -51,8 +51,8 @@ export const MUSHROOMS: ReadonlyArray<Pose2 & Thing & { size: number }> = [
 ];
 
 type Row = readonly [z: number, xs: readonly number[]];
-/** On the blanket, and beside the ball. */
-const LOUNGE: Row = [0.9, [-1.8, 1.8]];
+/** On the blanket, and beside the ball. Four pots leave room only at the outside. */
+const lounge = (pots: number): Row => [0.9, pots === MOST_POTS ? [-2.02, 2.02] : [-1.8, 1.8]];
 /** Rows from the front to the back. Whoever stands in a row looks through the gaps of the row before it, and the first row through the gaps of the pots. */
 const ROWS: Record<'odd' | 'even', readonly Row[]> = {
   odd: [
@@ -60,14 +60,12 @@ const ROWS: Record<'odd' | 'even', readonly Row[]> = {
     [-0.55, [0, -0.92, 0.92, -1.84, 1.84]],
     [-1.3, [-0.48, 0.48, -1.42, 1.42]],
     [-2, [0, -0.97, 0.97, -1.95, 1.95]],
-    LOUNGE,
   ],
   even: [
     [0.2, [0, -0.93, 0.93]],
     [-0.55, [-0.48, 0.48, -1.42, 1.42]],
     [-1.3, [0, -0.95, 0.95, -1.88, 1.88]],
     [-2, [-0.48, 0.48, -1.4, 1.4, -2.26, 2.26]],
-    LOUNGE,
   ],
 };
 /** A meadow is no parade: everybody stands a little beside the line. */
@@ -75,8 +73,9 @@ const SLOPPY = 0.07;
 const GREETING_Z = 1;
 
 function layOut(count: number): Garden {
-  const rows = count % 2 ? ROWS.odd : ROWS.even;
-  const apart = count === MOST_POTS ? 0.86 : 0.95;
+  const rows = [...(count % 2 ? ROWS.odd : ROWS.even), lounge(count)];
+  // four in a row need a little more: on a small phone each of them has a button below it
+  const apart = count === MOST_POTS ? 1 : 0.95;
   const front: Point = { x: count % 2 ? 0.48 : 0, z: rows[0]![0] };
   const distance = (spot: Point): number =>
     spot.x === front.x && spot.z === front.z ? -1 : away(spot, { x: 0, z: front.z });

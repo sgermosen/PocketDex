@@ -55,12 +55,14 @@ export function useCollecting(after: () => void) {
     return false;
   }
 
-  function collect({ quest }: Entry): void {
-    if (isSecondTouch()) return;
+  /** True: this touch was meant for this quest. */
+  function collect({ quest }: Entry): boolean {
+    if (isSecondTouch()) return false;
     const result = useGame.getState().run({ type: 'quest.claim', id: quest.id });
+    if (result.ok) celebrate(result.events);
     // the board has changed under the finger, and shows it already
-    if (!result.ok) return feel.softNo();
-    celebrate(result.events);
+    else feel.softNo();
+    return true;
   }
 
   async function swap({ quest, state }: Entry): Promise<void> {

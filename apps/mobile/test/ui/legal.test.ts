@@ -3,7 +3,7 @@ import type { LegalBlock, LegalId, LegalWords } from '../../src/contracts/legal.
 import { LEGAL } from '../../src/generated/legal.ts';
 import { isIconName } from '../../src/ui/icons/names.ts';
 import type { LegalTable } from '../../src/ui/text/legal.ts';
-import { filled, leadsTo, plain, shapeOf, sharesOf, signpost, spoken } from '../../src/ui/text/legal.ts';
+import { boxesIn, filled, leadsTo, plain, shapeOf, sharesOf, signpost, spoken } from '../../src/ui/text/legal.ts';
 
 const words = (...texts: string[]): LegalWords => texts.map((text) => ({ text }));
 const table = (head: string[], ...rows: string[][]): LegalTable => ({
@@ -107,6 +107,11 @@ describe('filled', () => {
     expect(next[1]).toBe(blocks[1]);
     expect(next[0]).not.toBe(blocks[0]);
     expect(filled(blocks, {})).toBe(blocks);
+  });
+
+  it.each(['en', 'es'] as const)('knows how many boxes have to be ticked in %s', (language) => {
+    expect(boxesIn(LEGAL[language]['parental-consent'].blocks)).toBe(2);
+    expect(boxesIn(LEGAL[language]['privacy-notice'].blocks)).toBe(0);
   });
 
   it.each(['en', 'es'] as const)('fills the consent in %s completely', (language) => {

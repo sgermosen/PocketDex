@@ -143,6 +143,15 @@ describe('limits', () => {
       await end(impatient.kid, two.kid);
       expect(await tap()).toMatchObject({ status: 429, error: 'slowDown' });
       expect(await seenBy(impatient.kid, two.kid)).toBeNull();
+      // a child has asked, and its grown-ups have not said yes: one ask more than usual would betray it
+      const [curious, shy] = [await strict.parent(), await family(strict)];
+      await ask(shy.kid, curious);
+      expect(await seenBy(curious, shy.kid)).toBeNull();
+      for (let i = 0; i < BALANCE.limits.friendAsksPerWeek; i++) {
+        expect((await ask(curious, shy.kid)).body.status).toBe('outgoing');
+        await end(curious, shy.kid);
+      }
+      expect(await ask(curious, shy.kid)).toMatchObject({ status: 429, error: 'slowDown' });
       strict.clock.advance(7 * DAY);
       expect((await ask(one.kid, two.kid)).body.status).toBe('waitingParent');
       // who asked whom is nobody's business, also not in the counters
@@ -193,6 +202,25 @@ describe('limits', () => {
     expect((await kid.ok('GET /v1/friends')).filter((f) => f.status === 'friend' && !f.family)).toHaveLength(60);
     await kid.ok('DELETE /v1/friends/:id', { params: { id: people[0]!.id } });
     expect((await accept(kid, other)).body.status).toBe('waitingParent');
+  });
+});
+
+describe('a crowd that asks', () => {
+  it('and waits for its own grown-ups hides nobody', async () => {
+    const { kid } = await family(world);
+    const people = await crowd(world, 2 * BALANCE.limits.friendsMax);
+    await world.db.query(
+      `INSERT INTO friendships (id, a_id, b_id, a_said_at, b_said_at, created_at)
+       SELECT gen_random_uuid(), LEAST($1, o.id), GREATEST($1, o.id),
+         CASE WHEN o.id < $1 THEN 1 END, CASE WHEN o.id > $1 THEN 1 END, 1
+       FROM players o WHERE o.id = ANY($2::UUID[])`,
+      [kid.id, people.map((p) => p.id)],
+    );
+    const friend = await world.parent();
+    await ask(friend, kid);
+    expect((await kid.ok('GET /v1/friends')).filter((f) => !f.family)).toMatchObject([
+      { playerId: friend.id, status: 'incoming' },
+    ]);
   });
 });
 

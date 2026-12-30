@@ -12,7 +12,7 @@ import { director } from './director.ts';
 import { burst, Effects } from './effects/Effects.tsx';
 import { CONFETTI } from './effects/recipes.ts';
 import { GlobeScene } from './globe/GlobeScene.tsx';
-import { GlobeMapLayer } from './globe/MapLayer.tsx';
+import { GlobeMapLayer, mapWork } from './globe/MapLayer.tsx';
 import { loop } from './loop.ts';
 import { scaled } from './math.ts';
 import { place, turn } from './place.ts';
@@ -23,6 +23,7 @@ import { GlowupScene } from './scenes/GlowupScene.tsx';
 import { MatchScene } from './scenes/MatchScene.tsx';
 import { ShowcaseScene } from './scenes/ShowcaseScene.tsx';
 import { TitleScene } from './scenes/TitleScene.tsx';
+import { useMeter } from './use-quality.ts';
 
 function StageSet({ scene }: { scene: StageScene }) {
   switch (scene.kind) {
@@ -78,11 +79,17 @@ const everyFrame = ({ dt }: { dt: number }): void => {
   if (!director.store.getState().covered) loop.run(dt);
 };
 
+/** Nothing is on its way that would make the best phone stutter. */
+const undisturbed = (): boolean => director.complete() && !mapWork.busy;
+
 export function Root() {
   const scene = useStore(director.store, (state) => state.scene);
   const visit = useStore(director.store, (state) => state.visit);
   const covered = useStore(director.store, (state) => state.covered);
   const away = useStore(director.store, (state) => state.away);
+  const open = useStore(director.store, (state) => state.phase === 'open');
+  // the two sets with the most in them show what the phone can do
+  useMeter(open && !covered && !away && (scene.kind === 'globe' || scene.kind === 'garden'), undisturbed);
   const camera = useRef<ViroCamera>(null);
   const [fov, setFov] = useState(cameraNow.fov);
 

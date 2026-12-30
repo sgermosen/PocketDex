@@ -18,12 +18,12 @@ const HOW = 'Write `path/of/the.test.ts`: "name of the test", or the task that w
 const SWITCHED_OFF = /\.(skip|only|todo|fixme|fails|skipIf|runIf)\b/;
 
 type Files = Record<string, string>;
+type Read = (file: string) => string | undefined;
 type Task = { id: string; status: string };
 type Node = { type: string; [part: string]: unknown };
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const read = (file: string): string | undefined =>
-  existsSync(join(root, file)) ? readFileSync(join(root, file), 'utf8') : undefined;
+const read: Read = (file) => (existsSync(join(root, file)) ? readFileSync(join(root, file), 'utf8') : undefined);
 
 /** Everything in a program as the parser sees it: no comments, and a text stays a text. */
 function* nodesOf(part: unknown): Generator<Node> {
@@ -53,7 +53,7 @@ function testsIn(file: string, source: string): { names: unknown[]; off?: string
   };
 }
 
-function faultsOfProof(proof: string, read: (file: string) => string | undefined, tasks: readonly Task[]): string[] {
+function faultsOfProof(proof: string, read: Read, tasks: readonly Task[]): string[] {
   const words = proof.replace(PROOF, '').replace(/^[,\s]+|[,\s]+$/g, '');
   if (!proof || words) return [`${proof ? `"${words}" is no proof` : 'nothing proves it'}. ${HOW}`];
   let file = '';
@@ -75,7 +75,7 @@ function faultsOfProof(proof: string, read: (file: string) => string | undefined
 }
 
 /** What is wrong with the last column of the charter, in words that say what to do. */
-function faultsOf(charter: string, read: (file: string) => string | undefined, tasks: readonly Task[]): string[] {
+function faultsOf(charter: string, read: Read, tasks: readonly Task[]): string[] {
   const rows = [...charter.matchAll(/^\| (E\d+) \|.*\|(.*)\|$/gm)].map(([, rule, proof]) => [rule!, proof!.trim()]);
   const rules = Array.from({ length: Math.max(RULES, rows.length) }, (_, i) => `E${i + 1}`);
   return rules.flatMap((rule) => {
@@ -163,8 +163,9 @@ describe('the gate', () => {
 });
 
 /**
- * Nothing in the app shows a note yet. When a grown-up can ask for a reminder (T-027), one file does, so that its test can
- * prove who hears from us and how often. Addresses for messages from far away are refused in check-privacy.test.ts.
+ * One file of the app at most plans notes on a phone: the reminder that a grown-up asks for (T-027). Then one test can prove
+ * who hears from us, and how often. That no phone gets an address for messages from outside is proven in
+ * apps/mobile/test/check-privacy.test.ts.
  */
 describe('E6: nothing calls the child back', () => {
   const APP = 'apps/mobile/src';

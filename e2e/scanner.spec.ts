@@ -7,7 +7,8 @@ import { expect, SIZES, test } from './support/game.ts';
 import { takeTime } from './support/meet.ts';
 
 const LANGUAGES = ['en', 'es'] as const;
-const openPage = (game: Game, page: string): Promise<void> => game.do((g, id) => g.nav.push('gallery', { page: id }), page);
+const openPage = (game: Game, page: string): Promise<void> =>
+  game.do((g, id) => g.nav.push('gallery', { page: id }), page);
 
 /** The phone shows another app, for example its settings, and then the game again. */
 const lookAway = (game: Game, away: boolean): Promise<void> =>
@@ -32,7 +33,9 @@ test('the window of the scanner knows everything that can happen to a camera', a
   await expect(scanner).toBeVisible();
 
   // a while without a code, then one that stays in front of the camera
-  await expect(game.text('Hold it a hand’s width away.')).toBeVisible();
+  const tip = game.text('Hold it a hand’s width away.');
+  await expect(tip).toHaveCSS('opacity', '0');
+  await expect(tip).toHaveCSS('opacity', '1');
   await takeTime(game, 1);
   await game.picture('looks', { also: ['small', 'tablet'] });
   expect(await game.do((g) => g.scan('https://example.com/a-stranger'))).toBe(true);
@@ -88,7 +91,7 @@ async function partOfPage(game: Game, name: string, words: Record<(typeof LANGUA
 test('the consent is read, ticked, and leads to the other texts', async ({ game }) => {
   await game.open();
   await openPage(game, 'type/parental-consent');
-  await expect(game.text('May we keep Brave Lantern’s game safe?')).toBeVisible();
+  await expect(game.text(/May we keep Brave Lantern.s game safe/)).toBeVisible();
   await game.picture('consent', { also: ['small', 'tablet'] });
 
   // both boxes are empty, and each has its own switch
@@ -98,14 +101,14 @@ test('the consent is read, ticked, and leads to the other texts', async ({ game 
   await game.tap(/I am an adult/);
   await expect(boxes.first()).toBeChecked();
   await expect(boxes.last()).not.toBeChecked();
-  await partOfPage(game, 'consent-boxes', { en: 'You can change your mind', es: 'Puedes cambiar de opinión' });
+  await partOfPage(game, 'consent-boxes', { en: 'You can change your mind', es: 'Puedes cambiar de idea' });
   await game.tap(/I am an adult/);
   await expect(boxes.first()).not.toBeChecked();
 
   // from text to text, and out of the app only after a grown-up has answered
   await game.tap('Read the whole privacy notice');
   await expect(game.page.getByRole('heading', { name: 'Privacy notice for grown-ups' })).toBeVisible();
-  await partOfPage(game, 'longest-table', { en: 'What we store', es: 'Qué guardamos' });
+  await partOfPage(game, 'longest-table', { en: '2. What we store', es: '2. Qué guardamos' });
   await game.do((g) => g.grownUp('no'));
   await game.tap(/^ICO/);
   expect(await game.do((g) => g.diary().opened)).toEqual([]);
@@ -133,7 +136,8 @@ test('every legal text fits on the smallest phone, in both languages', async ({ 
       await game.do((g, locale) => g.stores.device.getState().change({ locale }), language);
       await openPage(game, `type/${id}`);
       const last = LEGAL[language][id].blocks.at(-1)!;
-      const words = last.kind === 'list' ? last.items.at(-1)! : last.kind === 'table' ? last.rows.at(-1)!.at(-1)! : last.words;
+      const words =
+        last.kind === 'list' ? last.items.at(-1)! : last.kind === 'table' ? last.rows.at(-1)!.at(-1)! : last.words;
       await expect(game.text(words[0]!.text.trim())).toBeAttached();
       expect(await complaints(game.page), `${id} in ${language}`).toEqual([]);
       await game.do((g) => g.nav.back());

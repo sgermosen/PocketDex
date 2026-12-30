@@ -4,7 +4,7 @@ import { focalLength, freeArea, poseOf, project } from '../camera/shots.ts';
 import type { V3 } from '../math.ts';
 import { clamp, mix, smooth } from '../math.ts';
 import type { Garden, Point } from './garden-places.ts';
-import { DOORS, POT } from './garden-places.ts';
+import { DOORS, gardenWith, POT } from './garden-places.ts';
 
 export const FOV = 42;
 /** Grass below the pots that stays free: the screen lays one small button there for each pot. Points of the screen. */
@@ -21,10 +21,12 @@ const box = ({ x, z }: Point, height: number, half: number): V3[] =>
     [x + aside, 0, z],
     [x + aside, height, z],
   ]);
+/** The edge of a pot that is closest to us. */
+const footOf = ({ x, z }: Point): V3 => [x, 0, z + POT.foot];
 /** Corners of everything that nobody wants to miss. */
 export const cornersOf = ({ spots, pots }: Garden): V3[] => [
   ...spots.flatMap((spot) => box(spot, FRIEND.height, FRIEND.half)),
-  ...pots.flatMap((pot) => box(pot, BLOOM.tall, POT.half)),
+  ...pots.flatMap((pot) => [...box(pot, BLOOM.tall, POT.half), footOf(pot)]),
   ...Object.values(DOORS).flatMap((door) => box(door, door.height, door.half)),
 ];
 
@@ -52,6 +54,13 @@ export function wholeGarden(garden: Garden, screen: Screen, margins: Margins): S
     };
   }
   return shot;
+}
+
+/** Middle of the lower edge of every pot on the screen: right below it lies the free grass for its button. `margins` = the covers of the screen. */
+export function potsOnScreen(count: number, screen: Screen, margins: Margins): Array<{ x: number; y: number }> {
+  const garden = gardenWith(count);
+  const pose = poseOf(wholeGarden(garden, screen, margins), screen, margins);
+  return garden.pots.map((pot) => project(footOf(pot), pose, screen)!);
 }
 
 /** Metres. */

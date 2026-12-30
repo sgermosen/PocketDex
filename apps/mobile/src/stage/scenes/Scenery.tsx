@@ -21,7 +21,7 @@ export function Thing({ id, at, yaw = 0, height }: ThingProps) {
   if (!found) return null;
   return (
     <ViroNode position={at} rotation={[0, yaw, 0]} scale={[height, height, height]}>
-      <Model source={found.source} />
+      <Model name={id} source={found.source} />
     </ViroNode>
   );
 }

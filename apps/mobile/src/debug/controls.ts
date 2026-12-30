@@ -5,6 +5,7 @@
 import type { Command, Creature, Grant, PersonalSpawn, PlayerState, Result, SpeciesId, WalkMode } from '@game/core';
 import { BALANCE, charmEffect, clockOfDay, DAY, distance, isEventActive, MINUTE } from '@game/core';
 import { newSalt } from '@game/globe';
+import { Platform } from 'react-native';
 import type { Nav } from '../contracts/nav.ts';
 import type { Permission } from '../contracts/services.ts';
 import type { StageCue, StageScene, StageTap } from '../contracts/stage.ts';
@@ -348,5 +349,7 @@ export function installControls(): void {
     if (++seconds % 30 === 0) engine.game.beat(true);
   });
   director.onTap((tap) => touched.push(tap));
+  // a browser without a graphics card would count as a slow phone, in the middle of a test
+  if (Platform.OS === 'web') measured.setState({ fixed: true });
   globalThis.__game = controls;
 }
