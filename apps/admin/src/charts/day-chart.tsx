@@ -1,6 +1,7 @@
 /** Values over time as lines or columns, with a crosshair, a tooltip and arrow keys. */
 import type { PointerEvent } from 'react';
 import { useState } from 'react';
+import { t } from '../ui/texts.ts';
 import { labelledPlaces, niceTicks } from './scale.ts';
 import { useWidth } from './use-width.ts';
 
@@ -61,6 +62,7 @@ export function DayChart({ label, kind, series, places, format, formatAxis = for
       onPointerDown={point}
       onPointerLeave={() => setActive(null)}
     >
+      {!count && <p className="muted">{t.noPlaces}</p>}
       {width > 0 && count > 0 && (
         <>
           <svg width={width} height={height} aria-hidden="true">

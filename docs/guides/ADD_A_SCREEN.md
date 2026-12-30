@@ -462,6 +462,9 @@ The real app in headless Chromium against a real server with an empty database. 
 So a box around words has a `minHeight` and no `height`. Where it has to stay small, its words grow less (`maxFontSizeMultiplier`), until the largest line is half a point lower than the room in the box: the level in `ui/game/KeeperMedallion.tsx`. On Android that limit works only in `Words` and `TextField`: React Native forgets
 it there for the height of a line, so our own `ui/text/letters.android.ts` enlarges the texts. Never write a bare `<Text>`.
 
+**And it rounds to whole pixels,** where a box begins and how high it is apart from each other. What has `bottom: 0` and a height ends one row before its parent on one phone in eight. Whatever has to cover something there goes one point further:
+`edges` in `features/festival/PosterOnWall.tsx`. Before, a bright line of paper lay above the button of every poster, only in the real app.
+
 **And an Android phone can lose the `onLayout` of a view that has just come**, when an animation moves something in the same moment. Whoever draws only after having heard a size stays empty then, and nobody can repeat it. So nobody waits for `onLayout` alone, `apps/mobile/test/ui/sizes.test.ts` reads that:
 - **`useSize()`** asks and listens: `const [{ width }, view] = useSize(); return <View {...view}>{width ? <Picture width={width} /> : null}</View>`. The size is there before the first picture. It asks each time its component draws itself, so nothing that draws in every picture may carry it. A page does not draw itself when a card deep inside of it opens: that is why everybody is asked once more after every touch (`askAgainSoon` in `nav/Layer.tsx`).
 - **`<Scroller>`** instead of a `ScrollView` wherever somebody listens to it: `{...scrolls}` of `useEdges`, `useSamePlace`, `onContentSizeChange`. `LongList` and `Shelf` have it inside; a `FlatList` of your own gets `renderScrollComponent={scroller}`.

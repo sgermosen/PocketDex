@@ -12,7 +12,7 @@ Versión 2026-12-30 · válida desde {{EFFECTIVE_DATE}} · [English](../en/commu
 Para leer en familia. Es corto.
 
 1. **La vida real va primero.** Las personas, los animales y la calle importan más que cualquier Brumigo. Ellos esperan.
-2. **Las amistades son gente conocida.** Solo añadimos a familias que hemos visto en persona. Una persona adulta dice que sí a cada amistad.
+2. **Las amistades son gente conocida.** Solo añadimos a familias que hemos visto en persona, y antes les preguntamos: ¿este nombre es de ustedes? Una persona adulta dice que sí a cada amistad.
 3. **Nuestro nombre real es un secreto.** No usamos nombres reales, calles ni escuelas para llamar a una familia o a una criatura.
 4. **Solo nombres amables.** Un nombre que haría sentir mal a alguien no es un nombre.
 5. **Un buen intercambio alegra a las dos partes.** Nadie insiste. Un no está bien. Nunca cambiamos por dinero.
@@ -20,8 +20,9 @@ Para leer en familia. Es corto.
 7. **Dejamos cada sitio como estaba.** Sin basura, sin plantas rotas, sin ruido por la noche. Los jardines privados son privados.
 8. **Lo contamos.** Si algo parece raro, se lo decimos a nuestro adulto, y nuestro adulto se lo dice al equipo del juego.
 
-En el juego no hay chat. A cada amistad le podemos mandar un paquete pequeño al día: uno de doce dibujos fijos y, si queremos, una golosina. En total, cinco paquetes al día. Y con
-las amistades podemos intercambiar criaturas. Nada más.
+En el juego no hay chat. A cada amistad le podemos mandar un paquete pequeño al día: uno de doce dibujos fijos y, si queremos, una golosina. En total, cinco paquetes al día. Con
+las amistades podemos intercambiar criaturas. Y las familias amigas también pueden animar juntas en una mesa, en vivo, con los mismos doce dibujos. El código de esa mesa hay que
+decirlo fuera del juego. Nada más.
 
 ## Cuéntanoslo
 

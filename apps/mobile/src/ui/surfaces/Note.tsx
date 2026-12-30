@@ -1,4 +1,4 @@
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
 import { Words } from '../text/Words.tsx';
@@ -6,6 +6,7 @@ import { mix } from '../theme/colour-math.ts';
 import { colours } from '../theme/colours.ts';
 import { SPACE } from '../theme/tokens.ts';
 import { TYPE } from '../theme/type.ts';
+import { useFreeWindow } from './free-window.ts';
 
 export interface NoteProps {
   text: string;
@@ -19,7 +20,7 @@ const GROWS_ON_LOW = 1.25;
 
 /** One sentence on a page: why something did not work, or what is different now. It needs no touch and goes with the next step. */
 export function Note({ text, icon = 'postman', testID = 'note' }: NoteProps) {
-  const low = useWindowDimensions().height < 640;
+  const low = useFreeWindow().height < 640;
   return (
     <View style={styles.note} accessibilityLiveRegion="polite" testID={testID}>
       <Icon name={icon} size={40} />

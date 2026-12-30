@@ -16,6 +16,8 @@ export const t = {
   next: 'Next',
   page: (n: number) => `Page ${n}`,
   noMatch: 'Nothing matches',
+  /** On the day of the launch: a chart has a place for each whole day. */
+  noPlaces: 'The first whole day is not over yet.',
   showTable: 'Show as table',
   showChart: 'Show as chart',
   reason: 'Reason',
