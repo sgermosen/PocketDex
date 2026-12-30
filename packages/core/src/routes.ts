@@ -9,6 +9,7 @@ import type {
   AdminGrantRequest,
   AdminLoginRequest,
   AdminMetrics,
+  AdminOrder,
   AdminPlayerDetail,
   AdminPlayerRow,
   AdminRole,
@@ -204,8 +205,8 @@ export interface ApiRoutes {
   'POST /admin/api/grants/:id': { body: { approve: boolean }; reply: Ok };
   'GET /admin/api/risk': { reply: RiskRow[] };
   'POST /admin/api/risk/:id': { body: { decision: 'clear' | 'suspend'; note: string }; reply: Ok };
-  'GET /admin/api/orders': { query: { status?: string; cursor?: string }; reply: Page<OrderInfo> };
-  'POST /admin/api/orders/:id/refund': { body: { reason: string }; reply: OrderInfo };
+  'GET /admin/api/orders': { query: { status?: string; cursor?: string }; reply: Page<AdminOrder> };
+  'POST /admin/api/orders/:id/refund': { body: { reason: string }; reply: AdminOrder };
   'GET /admin/api/live': { reply: LiveConfig };
   /** Refused with a list of problems when the content check fails. */
   'PUT /admin/api/live': { body: LiveConfig; reply: LiveConfig };

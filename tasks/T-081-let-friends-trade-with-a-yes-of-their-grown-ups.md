@@ -5,9 +5,7 @@ phase: 1
 tier: opus
 size: L
 area: server
-status: taken
-since: 2026-12-30 05:20
-by: 2026-12-29-a
+status: done
 needs: [T-080]
 files: [apps/server/src/db/migrations/012_trades.sql (new), apps/server/src/services/trades.ts (new), apps/server/src/services/trades-table.ts (new), apps/server/src/services/approval-texts.ts, apps/server/src/services/guard.ts, apps/server/src/services/gifts.ts, apps/server/src/services/index.ts, apps/server/src/services/live.ts, apps/server/src/routes/trades.ts (new), apps/server/src/routes/index.ts, apps/server/src/jobs/cleaning.ts, apps/server/src/jobs/metrics.ts, apps/server/src/mail/texts.ts, packages/core/src/creature.ts, packages/core/src/api.ts, packages/core/src/routes.ts, packages/core/src/balance.ts, packages/core/test/friends.test.ts, apps/mobile/test/privacy-gate.test.ts, apps/server/test/trades/* (new), apps/server/test/adapters/mail.test.ts, apps/server/test/friends/approvals.test.ts, docs/legal/DATA_MAP.md, docs/legal/SAFETY_CONCEPT.md, docs/COMPLIANCE.md, docs/SECURITY.md, docs/MASTER_PLAN.md, docs/DEPLOYMENT.md, apps/server/README.md]
 verify: npx vitest run --project server trades/ friends/ && npx vitest run --project core friends && npx vitest run --project mobile privacy-gate

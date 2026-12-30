@@ -4,10 +4,10 @@
  */
 import type {
   AdminGrantRequest,
+  AdminOrder,
   AdminPlayerDetail,
   AdminPlayerRow,
   Grant,
-  OrderInfo,
   Page,
   PendingGrant,
   RiskRow,
@@ -28,7 +28,7 @@ import type { Settlement } from './settlement.ts';
 import type { StaffSession } from './staff-door.ts';
 import { forbidden } from './staff-door.ts';
 import { addressesOf } from './staff-table.ts';
-import { findOrders, findPlayers, QUEUE, readPlayer, riskQueue } from './support-table.ts';
+import { findOrders, findPlayers, QUEUE, readOrder, readPlayer, riskQueue } from './support-table.ts';
 
 interface GrantRow {
   id: string;
@@ -215,16 +215,17 @@ export class Support {
 
   // ---------------------------------------------------------------- orders
 
-  orders(status?: string, cursor?: string): Promise<Page<OrderInfo>> {
+  orders(status?: string, cursor?: string): Promise<Page<AdminOrder>> {
     return findOrders(this.p.base, status, cursor);
   }
 
-  /** The family can read the note in its export. The reason of the colleague stays in the log. */
-  refund({ staffId }: StaffSession, orderId: string, reason: string): Promise<OrderInfo> {
-    const { settlement, audit } = this.p;
-    return settlement.refund(orderId, 'refunded by support', (t) =>
+  /** The order only notes that it was us. Why, that is in the log and in the export. */
+  async refund({ staffId }: StaffSession, orderId: string, reason: string): Promise<AdminOrder> {
+    const { base, settlement, audit } = this.p;
+    await settlement.refund(orderId, 'refunded by support', (t) =>
       audit.write(t, { staff: staffId }, 'order.refund', orderId, { reason }),
     );
+    return readOrder(base, orderId);
   }
 
   // ---------------------------------------------------------------- for the export

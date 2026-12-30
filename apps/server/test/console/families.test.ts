@@ -6,7 +6,7 @@ import { removeOld } from '../../src/jobs/cleaning.ts';
 import { GRACE_DAYS } from '../../src/services/farewell.ts';
 import { signal } from '../../src/services/signals.ts';
 import { crowd } from '../friends/support.ts';
-import { buy, buyer, order, outfit, pack, sellShortcuts } from '../shop/support.ts';
+import { buy, buyer, confirm, order, outfit, pack, sellShortcuts } from '../shop/support.ts';
 import type { Phone } from '../support/phone.ts';
 import type { Colleague } from '../support/staff.ts';
 import { colleague } from '../support/staff.ts';
@@ -319,10 +319,31 @@ describe('orders', () => {
         detail: { reason: expect.stringMatching(/^(Bought|Pressed) twice$/) },
       },
     ]);
-    // the family reads this note, and no more than that
-    expect(await world.db.query('SELECT note FROM orders WHERE id = $1', [id])).toEqual([
-      { note: 'refunded by support' },
+    // the order says that it was us, the log says why
+    expect((await look(parent.id)).body.orders).toEqual([
+      expect.objectContaining({ id, status: 'refunded', note: 'refunded by support' }),
     ]);
+  });
+
+  it('say why somebody has paid and got nothing', async () => {
+    const parent = await buyer(world);
+    const offer = outfit(world);
+    // the first sheet was closed too early, so there is a second order, and both are paid in the end
+    const [first, second] = [(await order(parent, offer.id)).body, (await order(parent, offer.id)).body];
+    expect((await confirm(parent, second.orderId, world.store.pay(second))).status).toBe(200);
+    expect((await confirm(parent, first.orderId, world.store.pay(first))).error).toBe('receiptUsed');
+
+    const inVain = { id: first.orderId, status: 'paid', note: expect.stringContaining('Paid twice') };
+    expect((await mia.phone.ok('GET /admin/api/orders', { query: { status: 'paid' } })).rows[0]).toMatchObject(inVain);
+    const { orders } = (await look(parent.id)).body;
+    expect(orders.find((o) => o.id === first.orderId)).toMatchObject(inVain);
+    expect(orders.find((o) => o.id === second.orderId)).not.toHaveProperty('note');
+    for (const mine of await parent.ok('GET /v1/shop/orders')) expect(mine).not.toHaveProperty('note');
+
+    // the money of the first one goes back, and what the second one has brought stays
+    expect((await refund(first.orderId)).body).toMatchObject({ status: 'refunded', note: 'refunded by support' });
+    const worn = (offer.grants[0] as { id: string }).id;
+    expect((await parent.ok('GET /v1/player')).state.wardrobe.owned).toContain(worn);
   });
 
   it('are taken back once when the store is as quick as the support team', async () => {

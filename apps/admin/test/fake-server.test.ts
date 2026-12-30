@@ -265,7 +265,7 @@ describe('gifts and refunds', () => {
     // Made-up players do not always still have what they have bought.
     applyCommand(player, { type: 'sys.grant', grants, reason: 'test' }, server.store.now(), server.store.live);
     const before = player.state;
-    expect(await refund(order.id)).toMatchObject({ id: order.id, status: 'refunded' });
+    expect(await refund(order.id)).toMatchObject({ id: order.id, status: 'refunded', note: 'refunded by support' });
     const after = player.state;
     expect(after).not.toEqual(before);
     expect(await refund(order.id)).toMatchObject({ id: order.id, status: 'refunded' });

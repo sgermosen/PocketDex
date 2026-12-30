@@ -384,13 +384,15 @@ test('eight pictures: a voice says one sentence for each of them, and it waits f
   await touch(game, 'card-back');
   await expect.poll(last, { message: 'whoever goes back hears it again' }).toBe(SENTENCES[6]);
 
-  // a page that lay under another one says nothing twice
+  // a page that lay under another one says nothing twice. The card comes to rest before: cards that still move lose their place (T-104)
+  await game.settled();
   const words = async () => (await spoken()).filter(Boolean).length;
   const before = await words();
   await openText(game, 'privacy-notice');
   await leave(game, 'text-privacy-notice');
   await game.settled();
   expect(await words()).toBe(before);
+  await expect(game.page.getByLabel('7 of 8'), 'and it shows the card from before').toBeVisible();
   await leave(game, 'text-privacy-for-children');
   await expect.poll(async () => (await spoken()).at(-1), { message: 'the voice goes with the page' }).toBeNull();
 });

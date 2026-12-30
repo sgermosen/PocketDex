@@ -119,10 +119,13 @@ usual letters, when the button is wide. The repair is one word, because with two
 
 **Seen from outside** (the builder of T-183, 08:04 UTC): in the bag, with letters 2 on 320 points, English, *"For the lantern"* runs over the edge of its pocket (`features/bag/`, probably `Pockets.tsx`). `complaints()` does not notice it. Picture: `.shots/shell/a-long-note-large-letters.en.png`.
 
-**Seen from outside** (2026-12-29-a, second pair of eyes for T-073, 08:55 UTC), two things:
+**Seen from outside** (2026-12-29-a, second pair of eyes for T-073, 08:55 UTC), three things:
 - `ui/game/Speaker.tsx` speaks also when its page lies below a sheet. With *Read to me* on, somebody chooses *Español* in the settings, and the globe below talks into them: *"Shhh, aquí adentro todo el mundo duerme …"* (measured in the browser). In the effect of `Speaker`, `useRoom().inFront?.()` knows it at
   that moment. Until then `settings/LanguageGroup.tsx` speaks one picture later, so that its own word is the last one.
 - *"a phone that is folded while they play"* cannot see a list without `useSamePlace`: Chromium holds the place by itself (scroll anchoring), and a phone does not. The settings had none and passed. `style.overflowAnchor = 'none'` on the list before the fold makes the browser like a phone, as in `e2e/settings.spec.ts`.
+- **Cards jump back to the first one when another page opens while they still move** (09:52 UTC; `ui/surfaces/Swiper.tsx`, T-274 has it as well). An arrow, and within 160 ms a touch on *Privacy notice*: back on *What we know about you* it is card 1 of 8 instead of 6, every time. 100 ms after the last movement the
+  browser version of `ScrollView` reports where it stands, a page that sleeps by then has no width and says 0, and `settle` believes it. Proved by a list that keeps its `scrollLeft` while it sleeps: right every time. The repair in `settle`: `if (width <= 0 || event.nativeEvent.layoutMeasurement.width <= 0) return;`. A test:
+  `card-next`, at once `nav.push('legal', { text: 'privacy-notice' })`, `settled()`, `nav.back()`, and the dots still say *2 of 8*. The campfire and the table of the Cheer-Off have the same cards. Then the `settled()` before `const before` in `e2e/settings.spec.ts` (eight pictures) can go.
 
 **Seen from outside** (2026-12-29-a, 08:58 UTC): **with a mouse nobody can begin a walk**, because one mouse cannot hold two thumbs, and *big buttons* is off by default. `ui/game/ThumbPad.tsx` is yours, so only the page for friends (`npm run playable`) is repaired, from outside, with 25 lines in `tools/playable/boot.js`: a click
 leaves the thumb there, the next click lifts it. Better in the kit: `toggles || MOUSE` with `const MOUSE = Platform.OS === 'web' && navigator.maxTouchPoints === 0`. Browser tests keep their fingers, because they play with `hasTouch: true`. Then those lines and their test in `tools/test/playable.test.ts` can go. The next place with

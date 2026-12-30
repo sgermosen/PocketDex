@@ -29,7 +29,7 @@ export const t = {
   refundTitle: (offer: string): string => `Refund "${offer}"?`,
   refundEffects: {
     takeBack: (what: string): string =>
-      `The game takes back what is still there: ${what}. Nothing ever goes below zero.`,
+      `The game takes back what is still there: ${what}. Nothing ever goes below zero, and a look that another purchase has brought as well stays.`,
     notDelivered: 'Nothing was delivered yet, so the game takes nothing back.',
     playerGone: 'The player was deleted, so the game takes nothing back.',
     mark: 'The order is marked as refunded and leaves the revenue.',

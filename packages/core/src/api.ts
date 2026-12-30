@@ -613,9 +613,14 @@ export interface AdminPlayerRow {
   /** 0-100, see the anomaly rules in docs/SECURITY.md. */
   risk: number;
 }
+/** What the support team sees of an order. */
+export interface AdminOrder extends OrderInfo {
+  /** Why it was not delivered, or who has paid it back. In the words of our server, never of a person. */
+  note?: string;
+}
 export interface AdminPlayerDetail extends AdminPlayerRow {
   state: PlayerState;
-  orders: OrderInfo[];
+  orders: AdminOrder[];
   ledger: Array<{ at: number; currency: string; delta: number; reason: string }>;
   signals: RiskSignal[];
   devices: Array<{ id: string; platform: DevicePlatform; trust: DeviceTrust; lastDay: string }>;

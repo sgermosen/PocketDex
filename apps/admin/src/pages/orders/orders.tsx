@@ -1,4 +1,4 @@
-import type { OrderInfo } from '@game/core';
+import type { AdminOrder } from '@game/core';
 import { useClient } from '../../api/context.tsx';
 import { setQuery, usePlace } from '../../hooks/use-route.ts';
 import { ORDER_NAMES } from '../../lib/names.ts';
@@ -10,7 +10,7 @@ import { Empty, LoadView } from '../../ui/states.tsx';
 import { Pager, usePaged } from '../../ui/table.tsx';
 import { t } from './texts.ts';
 
-type Status = OrderInfo['status'];
+type Status = AdminOrder['status'];
 type Filter = Status | 'all';
 const FILTERS: readonly Filter[] = ['all', 'granted', 'refunded', 'paid', 'created', 'failed', 'expired'];
 
@@ -24,7 +24,7 @@ export default function OrdersPage() {
       signal,
     }),
   );
-  const changed = (order: OrderInfo): void =>
+  const changed = (order: AdminOrder): void =>
     paged.replace((page) => ({ ...page, rows: page.rows.map((o) => (o.id === order.id ? order : o)) }));
   return (
     <>
