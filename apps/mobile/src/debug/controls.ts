@@ -6,7 +6,7 @@ import type { Command, Creature, Grant, PersonalSpawn, PlayerState, Result, Spec
 import { BALANCE, charmEffect, clockOfDay, DAY, distance, isEventActive, MINUTE } from '@game/core';
 import { newSalt } from '@game/globe';
 import { Linking, Platform } from 'react-native';
-import type { Nav } from '../contracts/nav.ts';
+import type { Nav, ScreenId } from '../contracts/nav.ts';
 import type { Permission } from '../contracts/services.ts';
 import type { StageCue, StageScene, StageTap } from '../contracts/stage.ts';
 import { grownUpGate } from '../services/grown-up/gate.ts';
@@ -318,6 +318,11 @@ export const controls = {
     if (!debugTargets.nav) throw new Error('The navigation is not there yet');
     return debugTargets.nav;
   },
+  /** Every screen of this build, and which of them ask for a grown-up at this moment. */
+  screens: (): Partial<Record<ScreenId, { grownUp: boolean }>> =>
+    Object.fromEntries(
+      Object.entries(debugTargets.screens ?? {}).map(([id, def]) => [id, { grownUp: def.grownUp === true }]),
+    ),
   /**
    * Waits until the curtain is open. Without a 3D picture there is nothing to wait for. whole = until the last file is there and the camera
    * stands still: on a slow computer the curtain opens long before that. A number = and so many seconds of the stage longer, until everybody
