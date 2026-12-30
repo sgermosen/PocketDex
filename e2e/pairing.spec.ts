@@ -1,4 +1,5 @@
 /** A second phone comes to the table. The phone of a grown-up says yes for a child and shows a code; the new phone reads it. */
+import { randomUUID } from 'node:crypto';
 import type { CreateKidRequest } from '@game/core';
 import { DEFAULT_AVATAR, FAMILY_CHAIRS, nickname, ONBOARDED_FLAG } from '@game/core';
 import type { Locator } from '@playwright/test';
@@ -11,6 +12,8 @@ import { complaints, THUMB, torn, unreachable } from './support/friendly.ts';
 import type { Game } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
 import { makeFriends } from './support/journey.ts';
+import { tremble } from './support/tremble.ts';
+import { listen as hear } from './support/voice.ts';
 
 const at = (game: Game, id: string): Locator => game.page.getByTestId(id).filter({ visible: true });
 const touch = (game: Game, id: string): Promise<void> => at(game, id).click();
@@ -68,6 +71,17 @@ async function lookAway(game: Game, ms = 0): Promise<void> {
   await show('hidden');
   if (ms > 0) await game.do((g, time) => g.passTime(time), ms);
   await show('visible');
+}
+/** Everything that the page of a new account asks for, from its first word to its last button. */
+async function fillIn(game: Game): Promise<void> {
+  await touch(game, 'account-next');
+  await at(game, 'account-year').fill('1983');
+  await touch(game, 'account-next');
+  await at(game, 'account-email').fill(`${randomUUID()}@family.test`);
+  await at(game, 'account-password').fill('three little lanterns');
+  await touch(game, 'account-next');
+  await boxes(game).first().click();
+  await touch(game, 'account-create');
 }
 /** The link opens in a browser. */
 async function openLetter(game: Game, email: string): Promise<void> {
@@ -268,12 +282,28 @@ test('two phones find each other through a picture', async ({ game: mum, another
   await kid.do((g) => g.scan('https://example.com/cereals'));
   await isSeen(kid, 'This is a different picture.');
   await kid.picture('read-different', { also: ['small'] });
+
+  // a code from yesterday. The phone still points at it when somebody asks for another one, and only a few wrong tries are free
+  let sent = 0;
+  kid.page.on('request', (request) => {
+    if (request.url().endsWith('/v1/auth/pair')) sent += 1;
+  });
+  const dead = link('BCDFGHJK');
+  await kid.do((g, text) => g.scan(text), dead);
+  await touch(kid, 'pairing-yes');
+  await isSeen(kid, 'It is older than ten minutes');
+  await touch(kid, 'pairing-other');
+  await expect(at(kid, 'code-scanner')).toBeVisible();
+  await kid.do((g, text) => g.scan(text), dead);
+  await isSeen(kid, 'This code does not fit. Let the other phone show a new one.');
+  await kid.picture('read-same', { also: ['small'] });
   await kid.do((g, text) => g.scan(text), picture);
 
   // nobody has joined yet: the last touch belongs to a person, who sees the letters of the first phone again
   await isSeen(kid, 'Is this the code on the other phone?');
   expect(await readAloud(kid)).toBe(code);
   expect((await kid.state()).session.status).toBe('guest');
+  expect(sent).toBe(1);
   await kid.picture('check', { also: ['small', 'tablet'] });
   await touch(kid, 'pairing-yes');
 
@@ -347,15 +377,33 @@ test('somebody types the code, and the game of this phone comes along', async ({
   await field.fill('BC0');
   await isSeen(kid, 'There is no 0 in our codes.');
   await kid.picture('read-stray', { also: ['small'] });
+  await field.fill('BCDF-GHJ');
+  await expect(kid.text('A code has eight letters')).toHaveCount(0);
+  await field.press('Enter');
+  await isSeen(kid, 'A code has eight letters, and here are 7.');
+  await field.fill('BCDF-GHJKM');
+  await isSeen(kid, 'A code has eight letters, and here are 9.');
   // small letters and a dash are fine. The last letter leads on, but nobody joins by that
   await field.fill('bcdf-ghjk');
   await isSeen(kid, 'Is this the code on the other phone?');
   await isSeen(kid, 'What was found here comes along.');
   await kid.picture('check-guest', { also: ['small', 'tablet'] });
+  // whoever compares the letters and sees a wrong one goes back to them
+  await touch(kid, 'pairing-other');
+  await expect(field).toHaveValue('bcdf-ghjk');
+  await touch(kid, 'next');
   await touch(kid, 'pairing-yes');
   await isSeen(kid, 'This code does not fit');
-  await kid.picture('wrong', { also: ['small'] });
+  await isSeen(kid, 'Is every letter the same on the other phone?');
+  await kid.picture('wrong', { also: ['small', 'tablet'] });
   await touch(kid, 'pairing-other');
+  // one misread letter costs one letter and not all eight, and the same code does not go to the server once more
+  await expect(field).toHaveValue('bcdf-ghjk');
+  await isSeen(kid, 'This code does not fit');
+  await expect(at(kid, 'next')).toHaveCount(0);
+  await field.press('Enter');
+  await expect(at(kid, 'pairing-read')).toBeVisible();
+  await kid.picture('read-wrong', { also: ['small'] });
   await field.fill(`${code.slice(0, 4)} ${code.slice(4)}`.toLowerCase());
   await touch(kid, 'pairing-yes');
 
@@ -418,25 +466,101 @@ test('a second grown-up needs another code, and an address of their own', async 
   await at(dad, 'pairing-typed').fill(code);
   await dad.at('account');
   await isSeen(dad, 'You take a chair in the family that gave you this code.');
-  await dad.do(
-    (g, familyCode) =>
-      g.stores.session.getState().register({
-        email: `${crypto.randomUUID()}@family.test`,
-        password: 'three little lanterns',
-        birthYear: 1983,
-        familyCode,
-      }),
-    code,
-  );
+  await fillIn(dad);
   await expect(at(mum, 'pairing-here')).toBeVisible();
   expect(await mum.do((g) => g.stores.session.getState().family?.members.length)).toBe(2);
+
+  // that page speaks of a letter. Behind it somebody says welcome, and not that this is the wrong phone
+  await expect.poll(async () => (await dad.state()).session.status).toBe('signedIn');
+  const { nickname: name } = (await dad.state()).player.profile;
+  await dad.do((g) => g.nav.back());
+  await isSeen(dad, `Hello, ${name}!`);
+  await expect(at(dad, 'pairing-at-table')).toHaveCount(0);
+  await dad.picture('seated', { also: ['small', 'tablet'] });
+  await touch(dad, 'done');
+  await dad.at('globe');
+  // whoever opens it again holds the wrong one of two phones
+  await openJoining(dad);
+  await isSeen(dad, /^This phone sits at the table of/);
 });
 
-test('a code gets old without any hurry, and a new one is one touch away', async ({ game }) => {
-  test.setTimeout(120_000);
+test('a finger that touches everything twice decides nothing on the next page', async ({ game: mum, anotherPhone }) => {
+  test.setTimeout(150_000);
+  await mum.open();
+  await signUp(mum);
+  await openPairing(mum);
+  // an age lies where "Add a child" was
+  await tremble(at(mum, 'pairing-add'), 'pairing-age');
+  await mum.settled(300);
+  await expect(at(mum, 'pairing-age')).toBeVisible();
+  await touch(mum, 'pairing-age-kid');
+  // and "Not now, play without it" where "Next" was
+  await tremble(at(mum, 'next'), 'pairing-consent');
+  await mum.settled(300);
+  await expect(at(mum, 'pairing-consent')).toBeVisible();
+
+  // the camera: a phone asks for it twice at most, and nobody has read yet what it is for
+  const kid = await anotherPhone({ age: 'kid' });
+  await openJoining(kid);
+  await kid.do((g) => g.permit('camera', 'unasked', 'denied'));
+  await tremble(at(kid, 'pairing-join-child'), 'pairing-read');
+  await kid.settled(300);
+  await isSeen(kid, 'Now look at the other phone');
+  expect(await kid.do((g) => g.services.camera.status())).toBe('unasked');
+});
+
+test('nobody asks for a grown-up while the other phone reads the code', async ({ game: mum, anotherPhone }) => {
+  test.setTimeout(150_000);
+  await mum.open();
+  await signUp(mum);
+  const { name } = await addKid(mum);
+  await openPairing(mum);
+  await touch(mum, 'pairing-child');
+  const code = await readAloud(mum);
+  // their rooms stay open for five minutes, and a code works for ten
+  await mum.do((g) => {
+    g.grownUp('ask');
+    g.stores.device.setState({ parentUntil: g.services.clock.now() + 500 });
+  });
+  const question = mum.page.getByTestId('grown-up-question');
+  const kid = await anotherPhone({ as: 'new' });
+  await expect(question).toHaveCount(0);
+  await pair(kid, { code });
+  await isSeen(mum, `${name} sits at the table`);
+  await expect(question).toHaveCount(0);
+  // whoever goes on is asked
+  await touch(mum, 'done');
+  await expect(question).toBeVisible();
+  await mum.page.getByTestId('grown-up-cancel').click();
+  await mum.at('globe');
+});
+
+test('a child who cannot read hears the question about the two faces', async ({ game: kid, anotherPhone }) => {
+  test.setTimeout(150_000);
+  const spoken = await hear(kid);
+  await kid.open({ age: 'little' });
+  await kid.do(
+    (g, avatar) => {
+      g.run({ type: 'profile.update', patch: { avatar } });
+      g.stores.device.getState().change({ readAloud: false });
+    },
+    { ...DEFAULT_AVATAR, hair: 'curly' as const },
+  );
+  const mum = await anotherPhone();
+  await signUp(mum);
+  const { code } = await addKid(mum, { ageBand: 'little' });
+  await openJoining(kid, code);
+  await touch(kid, 'pairing-join-child');
+  await touch(kid, 'pairing-yes');
+  await isSeen(kid, 'Who do you want to be?');
+  await expect.poll(async () => (await spoken()).at(-1)).toBe('Who do you want to be?');
+});
+
+test('a code gets old without any hurry, and a new one is one touch away', async ({ game, anotherPhone }) => {
+  test.setTimeout(150_000);
   await game.open();
   await signUp(game);
-  const { id } = await addKid(game);
+  const { id, name } = await addKid(game);
   await openPairing(game, { kid: id });
   const old = await readAloud(game);
   await isSeen(game, /^Works until \d/);
@@ -449,9 +573,22 @@ test('a code gets old without any hurry, and a new one is one touch away', async
   await game.do((g) => g.passTime(11 * 60_000));
   await isSeen(game, 'This code is asleep');
   await game.picture('over', { also: ['small', 'tablet'] });
+  await inRealTime(game);
   await touch(game, 'pairing-new-code');
   await expect(at(game, 'pairing-letters')).toBeVisible();
-  expect(await readAloud(game)).not.toBe(old);
+  const second = await readAloud(game);
+  expect(second).not.toBe(old);
+
+  // somebody comes in with it at the last moment, and this phone does not hear of it
+  await game.page.route('**/v1/sessions', (route) => route.abort('connectionreset'));
+  const kid = await anotherPhone({ as: 'new' });
+  await pair(kid, { code: second });
+  await game.do((g) => g.passTime(11 * 60_000));
+  await isSeen(game, 'This code is asleep');
+  await game.page.unroute('**/v1/sessions');
+  // who has come is said before there is a code for one more phone
+  await touch(game, 'pairing-new-code');
+  await isSeen(game, `${name} sits at the table`);
 });
 
 test('when an answer gets lost, no child is added twice', async ({ game }) => {
@@ -512,7 +649,8 @@ test('without a network, with a full table, and on the wrong phone everybody hea
   // the server knows better, so it is not asked while the table is full
   await game.do((g) => g.offline(true));
   await game.do(fill, names);
-  await openPairing(game);
+  // "Add a child" on the page of the account leads here as well. Nobody fills in three pages for a chair that is not there
+  await openPairing(game, { add: true });
   await isSeen(game, 'All 8 chairs for children are taken.');
   await game.at('pairPhone');
   await at(game, 'pairing-invite').scrollIntoViewIfNeeded();
@@ -628,6 +766,13 @@ test('two people with weak eyes find each other: the largest letters and big but
   await at(kid, 'pairing-typed').fill('BC0');
   await fits(kid, 'a letter that is in no code');
   await kid.picture('large-type', { languages: ['es'] });
+  await at(kid, 'pairing-typed').fill('BCDFGHJK');
+  await touch(kid, 'pairing-yes');
+  await isSeen(kid, 'This code does not fit');
+  await fits(kid, 'a code with a wrong letter');
+  await kid.picture('large-wrong', { languages: ['es'] });
+  await touch(kid, 'pairing-other');
+  await fits(kid, 'the field with the wrong letter');
   await at(kid, 'pairing-typed').fill(code);
   await fits(kid, 'the code once more');
   await touch(kid, 'pairing-yes');
