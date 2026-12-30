@@ -9,6 +9,7 @@ import { useCalm } from '../use-quality.ts';
 
 /** Metres. It does not grow with the friend: the smallest one has the greatest moment too. */
 const WIDTH = 1.15;
+const HALO = 1.8;
 
 interface GloryProps {
   /** How much of it is there, 0-1. */
@@ -51,12 +52,12 @@ export function Glory({ share, feet, height, color }: GloryProps) {
     <>
       <ViroNode ref={glow} scale={[0.0001, 0.0001, 0.0001]} transformBehaviors={['billboard']}>
         <ViroNode position={[0, 0, -height * 0.6]}>
-          <ViroQuad {...quad} width={WIDTH} height={WIDTH} opacity={0.75} materials={[around]} renderingOrder={2} />
+          <ViroQuad {...quad} width={HALO} height={HALO} opacity={0.85} materials={[around]} renderingOrder={2} />
           <ViroQuad
             {...quad}
             position={[0, 0, 0.01]}
-            width={WIDTH * 0.72}
-            height={WIDTH * 0.72}
+            width={HALO * 0.7}
+            height={HALO * 0.7}
             materials={[heart]}
             renderingOrder={3}
           />

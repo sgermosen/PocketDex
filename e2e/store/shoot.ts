@@ -198,6 +198,34 @@ async function clearMoment(game: Game, { left, right, top, bottom, below }: Clea
   await table.close();
 }
 
+/** How much black there is in the column where the keeper stands. Its eyes are the only part of that which comes and goes. */
+const black = (table: Page, picture: string): Promise<number> =>
+  table.evaluate(async (picture) => {
+    const image = Object.assign(new Image(), { src: picture });
+    await image.decode();
+    const [width, height] = [Math.round(image.naturalWidth * 0.14), Math.round(image.naturalHeight * 0.7)];
+    const canvas = Object.assign(document.createElement('canvas'), { width, height });
+    const pen = canvas.getContext('2d')!;
+    pen.drawImage(image, -image.naturalWidth * 0.43, -image.naturalHeight * 0.2);
+    const { data } = pen.getImageData(0, 0, width, height);
+    let count = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i]! + data[i + 1]! + data[i + 2]! < 170) count++;
+    return count;
+  }, picture);
+/** Whoever is photographed blinks. Of three photos the one with the open eyes counts. */
+async function eyesOpen(game: Game, table: Page, first: string): Promise<string> {
+  const photos = [first];
+  while (photos.length < 3) {
+    await game.page.bringToFront();
+    await game.page.waitForTimeout(500);
+    photos.push(await photo(game));
+  }
+  const seen: number[] = [];
+  for (const one of photos) seen.push(await black(table, one));
+  console.log(`  eyes: ${seen.join(', ')}`);
+  return photos[seen.indexOf(Math.max(...seen))]!;
+}
+
 /** The state that is on the screen, as picture `number` of the listing, in both languages. */
 export async function shoot(
   game: Game,
@@ -207,12 +235,15 @@ export async function shoot(
     still = 700,
     pose,
     clear,
+    keeper = false,
   }: {
     fingers?: Finger[];
     still?: number;
     pose?: () => Promise<unknown>;
     /** Something drifts through the picture: the photo waits until this part is seen well. */
     clear?: Clear;
+    /** The keeper looks at us in the middle of the picture. */
+    keeper?: boolean;
   } = {},
 ): Promise<void> {
   const { store, shape } = shapeNow();
@@ -225,8 +256,9 @@ export async function shoot(
     await game.settled(clear ? 0 : still);
     // "and now smile"
     await pose?.();
-    const picture = await photo(game);
+    const first = await photo(game);
     const table = await game.page.context().newPage();
+    const picture = keeper ? await eyesOpen(game, table, first) : first;
     write(
       placeOf(language, store, String(number)),
       await frame(table, picture, { line: lines[language][number - 1]!, shape, ...(fingers ? { fingers } : {}) }),

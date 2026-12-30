@@ -17,16 +17,20 @@ export interface ScrollerProps extends ScrollViewProps {
 export function Scroller({ ref, onLayout, onContentSizeChange, ...rest }: ScrollerProps) {
   const own = useRef<List | null>(null);
   const told = useRef<{ room: Size; inner: Size }>({ room: NOTHING, inner: NOTHING });
+  const roomNow = (): Size => sizeOf(own.current);
+  const innerNow = (): Size => sizeOf(own.current?.getInnerViewRef?.());
+  const tellRoom = (room: Size): void => {
+    told.current.room = room;
+    onLayout?.({ nativeEvent: { layout: { x: 0, y: 0, ...room } } } as LayoutChangeEvent);
+  };
+  const tellInner = (inner: Size): void => {
+    told.current.inner = inner;
+    onContentSizeChange?.(inner.width, inner.height);
+  };
   useAskForSizes(() => {
-    const [room, inner] = [sizeOf(own.current), sizeOf(own.current?.getInnerViewRef?.())];
-    if (isNew(room, told.current.room)) {
-      told.current.room = room;
-      onLayout?.({ nativeEvent: { layout: { x: 0, y: 0, ...room } } } as LayoutChangeEvent);
-    }
-    if (isNew(inner, told.current.inner)) {
-      told.current.inner = inner;
-      onContentSizeChange?.(inner.width, inner.height);
-    }
+    const [room, inner] = [roomNow(), innerNow()];
+    if (isNew(room, told.current.room)) tellRoom(room);
+    if (isNew(inner, told.current.inner)) tellInner(inner);
   });
   const hold = useCallback(
     (list: List | null) => {
@@ -36,17 +40,21 @@ export function Scroller({ ref, onLayout, onContentSizeChange, ...rest }: Scroll
     },
     [ref],
   );
-  // who is told has the exact number, and that one stays
+  // who is told has the exact number, and that one stays. But a report can be old when it comes, and the one after it can be lost
   return (
     <ScrollView
       {...rest}
       ref={hold}
       onLayout={(event) => {
         const { width, height } = event.nativeEvent.layout;
+        const now = roomNow();
+        if (isNew(now, { width, height })) return tellRoom(now);
         if (width || height) told.current.room = { width, height };
         onLayout?.(event);
       }}
       onContentSizeChange={(width, height) => {
+        const now = innerNow();
+        if (isNew(now, { width, height })) return tellInner(now);
         if (width || height) told.current.inner = { width, height };
         onContentSizeChange?.(width, height);
       }}

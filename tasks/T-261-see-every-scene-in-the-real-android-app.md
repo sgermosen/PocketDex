@@ -131,6 +131,7 @@ const welcome = (g: GameControls): void => {
 - **Whatever Skia paints is missing on this emulator, and that is no fault of the app:** the heart of `game-warm-heart`, the Mist of `game-statue`, every spark (`src/fx`), the map of `screen-place-globe` (grey). The log says why: the emulator translates the app
   from arm64, because the AR library exists for nothing else, its translator does not know three functions of ANGLE (`berberis: eglGetProcAddress("glMultiDraw...ANGLE") failed`), and so `GrDirectContexts::MakeGL failed`. ANGLE itself has to stay for the AR library
   (`native.yml`, `APP_DRIVER`). So these four can only be judged on the simulator of the iPhone (T-224) or on a real phone. A Skia picture that is grey or missing here needs no repair.
+  **Better since 30 December, 11:48 UTC:** `npm run look -- phone -g "without 3D: game-warm-heart|screen-place-map"` leaves the 3D picture and its driver out, and then this emulator shows everything that Skia paints.
 - **The button "That is enough" was as high as everything above it together.** That is the habit of phones that `src/Root.tsx` has switched off since 06:24 UTC (T-099). Every button without `wide` in pictures from before is too high for the same reason.
 
 **Seen from outside** (2026-12-29-a, T-099, 06:37 UTC): in `phone-my9px4ur` a question for a grown-up lies over `screen-join` and over all eleven scenes after it. `g.grownUp('yes')` is heard only by the pretended phone of the browser (`services/harness/grown-up.ts`); in a finished
