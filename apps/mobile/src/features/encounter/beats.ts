@@ -15,6 +15,8 @@ export interface Scene {
   e: Encounter;
   /** A face did not fit: now somebody says what the body does. */
   hint: boolean;
+  /** Faces that were touched, right or not. They are still in their place when the question comes back after a few steps. */
+  touched: readonly MoodId[];
   /** The right face was touched. */
   found: boolean;
   /** In the hand in this round. */
@@ -34,6 +36,7 @@ export type Step =
   | { step: 'go' }
   /** The very first touch, answered by the rules. */
   | { step: 'guessed'; now: Encounter }
+  | { step: 'touched'; face: MoodId }
   | { step: 'found' }
   /** Into the hand, or back into the bag. */
   | { step: 'treat'; id: ItemId }
@@ -52,6 +55,7 @@ export function begin(e: Encounter, mood: MoodId): Scene {
     // an update of the game may have given it another feeling since then
     e: { ...e, feelings: facesOf(e, mood) },
     hint: false,
+    touched: [],
     found: false,
     charm: null,
     treat: null,
@@ -82,6 +86,8 @@ function soothed(scene: Scene, events: readonly GameEvent[], now: Encounter | nu
     ...scene,
     beat: 'answer',
     e,
+    // somebody has given the last one away while the game was running: then nobody shall see it here
+    treat: round.byTreat > 0 ? scene.treat : null,
     // when a round has done less than its game has shown, the Mist stays where it is. It never comes back
     played: Math.max(0, leftOf(e) - mistShown(scene)),
     answer: { round, to: slipped ? 'walk' : now?.phase === 'ribbon' ? 'ribbon' : 'soothe' },
@@ -98,6 +104,10 @@ export function next(scene: Scene, step: Step): Scene {
     case 'guessed':
       return beat === 'feel'
         ? { ...scene, e: { ...step.now, feelings: e.feelings }, hint: step.now.feeling === 'helped' }
+        : scene;
+    case 'touched':
+      return beat === 'feel' && !scene.touched.includes(step.face)
+        ? { ...scene, touched: [...scene.touched, step.face] }
         : scene;
     case 'found':
       return beat === 'feel' ? { ...scene, found: true, hint: false } : scene;

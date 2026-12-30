@@ -107,7 +107,7 @@ export function ReadCode({
   // beside the window of the camera one sentence says both, so that the window has room
   const where = only === 'camera' ? 'pairing.join.whereInShort' : 'pairing.join.where';
   // whoever comes back has read that nothing was lost, and on a small phone it would push away what the camera has seen
-  const consoles = again && !last && only !== 'hand';
+  const comforts = again && !last && only !== 'hand';
   // a whole code is there. The first time it has led on by itself, and whoever comes back goes on with one touch
   const seen = only !== 'hand' && sight === 'before' ? last?.code : undefined;
   const written = only !== 'camera' && isNew ? code : undefined;
@@ -140,7 +140,7 @@ export function ReadCode({
       back={only === 'hand' ? () => onByHand(false) : back}
       top={!high && only !== 'hand'}
       heading={only === 'camera' ? undefined : t('pairing.join.look')}
-      text={t(consoles ? 'pairing.join.again' : where, way)}
+      text={t(comforts ? 'pairing.join.again' : where, way)}
       footer={
         first ? (
           <>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { nav, useLeaveGuard } from '../../nav/index.ts';
+import { nav, useInFront, useLeaveGuard } from '../../nav/index.ts';
 import type { RealRoom } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
 import { ask, useText } from '../../ui/index.ts';
@@ -15,6 +15,7 @@ export function useLater(
   camera: Pick<RealRoom, 'open' | 'leave'>,
 ): { asking: boolean; away(): void } {
   const t = useText();
+  const inFront = useInFront();
   const [asking, setAsking] = useState(false);
   const later = async (): Promise<boolean> => {
     setAsking(true);
@@ -43,7 +44,7 @@ export function useLater(
     named.current = false;
   }, []);
   useEffect(() => {
-    if (over) nav.back();
-  }, [over]);
+    if (over && inFront && !asking) nav.back();
+  }, [over, inFront, asking]);
   return { asking, away };
 }

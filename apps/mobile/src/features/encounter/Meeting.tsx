@@ -44,7 +44,7 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
 
   const moves = usePainted();
   const [room, setRoom] = useState<Room | null>(null);
-  const { scene, step, go, over, guess, found, soothe, seal, talk } = useMeeting(first, species, cue);
+  const { scene, step, go, over, guess, touched, found, soothe, seal, talk } = useMeeting(first, species, cue);
   const { beat, e } = scene;
   const mist = mistShown(scene);
 
@@ -106,7 +106,14 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
       <Speaker key="wick" {...says} />
       {beat === 'feel' ? (
         <>
-          <FeelingQuestion feelings={e.feelings} mood={species.mood} onGuess={guess} onFound={found} />
+          <FeelingQuestion
+            feelings={e.feelings}
+            mood={species.mood}
+            before={scene.touched}
+            onGuess={guess}
+            onTouch={touched}
+            onFound={found}
+          />
           <GrownUpLine text={t('encounter.feel.how')} />
         </>
       ) : null}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AGE_BANDS, BALANCE, DAY, ECLIPSES, execute, HOUR, MINUTE, sunIsCovered } from '../src/index.ts';
+import { AGE_BANDS, BALANCE, DAY, ECLIPSES, execute, HOUR, isForgotten, MINUTE, sunIsCovered } from '../src/index.ts';
 import { only, Play } from './support/play.ts';
 
 const L = BALANCE.limits;
@@ -251,7 +251,15 @@ describe('the campfire', () => {
     const p = new Play().outside();
     p.walk(300);
     p.meet('comet');
-    p.wait(3 * HOUR + MINUTE).tick();
+    p.wait(3 * HOUR);
+    expect(isForgotten(p.state.outing, p.now)).toBe(false);
+    p.wait(MINUTE);
+    // the app can ask before a command finds out: whatever is touched now is refused, and forgotten together with its refusal
+    expect(isForgotten(p.state.outing, p.now)).toBe(true);
+    expect(p.refused({ type: 'purify.leave' })).toBe('noEncounter');
+    expect(p.state.encounter).not.toBeNull();
+    p.tick();
+    expect(isForgotten(p.state.outing, p.now)).toBe(false);
     const [end] = p.events('outing.ended');
     expect(end).toMatchObject({
       forgotten: true,
