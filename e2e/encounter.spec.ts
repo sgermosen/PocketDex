@@ -88,6 +88,23 @@ async function meetAt(
   if (stopped) await stopTime(game);
   await playTo(game, until, who);
 }
+/** Like playTo(…, 'soothe'), and what only this one needs lies on the table. With three charms that is so about every second time. */
+async function playToOwn(game: Game, who: SpeciesId) {
+  const { mood, softSpot } = known(who);
+  await game.do(
+    (g, { id, mood, needs }) => {
+      for (let i = 0; i < 30; i++) {
+        g.run({ type: 'purify.start', from: { kind: 'personal', id: g.call(id, { kind: 'stage' }) }, mode: 'steps' });
+        g.run({ type: 'purify.feeling', guess: mood });
+        if (g.stores.game.getState().player.encounter?.charms.includes(needs)) return;
+        g.run({ type: 'purify.leave' });
+      }
+      throw new Error('It never lies there');
+    },
+    { id: who, mood, needs: softSpot!.needs },
+  );
+  await game.at('encounter');
+}
 const softFor = (who: SpeciesId): ElementId[] => ELEMENTS.filter((one) => effectOn(one, known(who)) === 'soft');
 
 interface Spot {
@@ -341,7 +358,6 @@ test('Wick knows what only this one needs, and says why', async ({ game }) => {
 
 test('the longest reason leaves room for the face, also above five charms', async ({ game }) => {
   await meetAt(game, 'soothe', { who: 'sockrates', helper: 'explorer' });
-  // "Una pregunta tan grande pide una buena piedra para sentarse." has the sixty letters that a reason may have
   await game.do((g) => g.stores.device.getState().change({ locale: 'es' }));
   await game.page.setViewportSize({ width: 320, height: 568 });
   await part(game, 'encounter-help').click();
@@ -350,27 +366,81 @@ test('the longest reason leaves room for the face, also above five charms', asyn
   await game.picture('long-reason', { also: ['small'] });
 });
 
+/** The sixty letters that a reason may have. */
+const LONGEST = 'Una pregunta tan grande pide una buena piedra para sentarse.';
+
+test('a little one drums on the longest reason, in Spanish on the smallest phone', async ({ game }) => {
+  await game.open({ age: 'little', size: 'small' });
+  await walk(game);
+  await game.do((g) => {
+    g.give([{ type: 'item', id: 'popcorn', qty: 2 }]);
+    g.stores.device.getState().change({ locale: 'es' });
+  });
+  await noMoreNotes(game);
+  await playToOwn(game, 'sockrates');
+  // question and reason stand in one bubble, above three charms and the treats, and the friend still has a face
+  await expect(game.text(new RegExp(LONGEST))).toBeVisible();
+  await game.settled();
+  const friend = await boxOf(part(game, 'encounter-friend'));
+  expect(friend.height).toBeGreaterThan(60);
+  const treats = await boxOf(part(game, 'encounter-treats'));
+  expect(treats.y + treats.height).toBeLessThan(568);
+  await game.picture('little-longest', { languages: ['es'] });
+  // two at once and once more: one of them is in the hand, and nobody has to begin again
+  const { charms } = (await encounter(game))!;
+  const own = known('sockrates').softSpot!.needs;
+  const [mine, other] = [part(game, `charm-${own}`), part(game, `charm-${charms.find((one) => one !== own)}`)];
+  const [here, there] = [await middleOf(mine), await middleOf(other)];
+  for (const { x, y } of [here, there, here]) await game.page.mouse.click(x, y);
+  await part(game, 'game-enough').click({ timeout: 30_000 * PATIENCE });
+  await expect(part(game, 'answer-soft')).toBeVisible();
+  await expect(game.text(LONGEST)).toBeVisible();
+  await game.picture('little-answer', { languages: ['es'] });
+  await twice(game, { x: 160, y: 200 });
+  await expect(part(game, 'answer-soft')).toBeHidden({ timeout: 20_000 * PATIENCE });
+  expect((await encounter(game))?.softHits).toBe(1);
+});
+
+test('whoever only listens hears the reason that belongs to this one', async ({ game }) => {
+  const spoken = await listen(game);
+  const last = async () => (await spoken()).at(-1);
+  await game.open({ age: 'kid' });
+  await game.do((g) => g.stores.device.getState().change({ readAloud: true }));
+  await walk(game, 'explorer');
+  await playTo(game, 'soothe', 'flaplet');
+  const { needs, because } = known('flaplet').softSpot!;
+  await game.tap('A hint');
+  await expect.poll(last).toBe(because);
+  await part(game, `charm-${needs}`).click();
+  await part(game, 'game-enough').click({ timeout: 30_000 * PATIENCE });
+  await expect(part(game, 'answer-soft')).toBeVisible();
+  await expect.poll(last).toBe(because);
+});
+
 for (const letters of [1.3, 2])
   test(`with letters of ${letters} words, charms, treats and ribbon have their places on the smallest phone`, async ({
     game,
   }) => {
-    await meetAt(game, 'soothe', { who: 'blockle', age: 'adult', size: 'small', letters });
+    await game.open({ age: 'adult', size: 'small', letters });
+    await walk(game);
     await game.do((g) => {
       g.give([{ type: 'item', id: 'popcorn', qty: 2 }]);
       g.stores.device.getState().change({ bigButtons: true, locale: 'es' });
     });
-    await part(game, 'encounter-help').click();
     await noMoreNotes(game);
+    await playToOwn(game, 'sockrates');
+    await part(game, 'encounter-help').click();
     await game.settled();
     // nothing lies over what Wick says: a finger on the first line finds the words
-    const words = game.text('Con pantuflas, hasta da gusto encontrárselo.');
+    const words = game.text(LONGEST);
     await expect(words).toBeVisible();
     const line = await boxOf(words);
     const on = await game.page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.textContent, {
       x: line.x + 40,
       y: line.y + 16 * letters,
     });
-    expect(on).toBe('Con pantuflas, hasta da gusto encontrárselo.');
+    expect(on).toBe(LONGEST);
+    expect((await boxOf(part(game, 'encounter-friend'))).height).toBeGreaterThan(48);
     const treats = await boxOf(part(game, 'encounter-treats'));
     expect(treats.y + treats.height).toBeLessThan(568);
     await game.picture(`letters-${letters * 10}-help`, { languages: ['es'] });
@@ -378,7 +448,7 @@ for (const letters of [1.3, 2])
     await game.tap('Más tarde');
     await game.tap('Ahora vuelvo');
     await game.at('globe');
-    await playTo(game, 'ribbon', 'blockle');
+    await playTo(game, 'ribbon', 'sockrates');
     await expect(part(game, 'ribbon-hold-1')).toBeVisible();
     await game.settled();
     expect((await boxOf(part(game, 'ribbon-glass'))).height).toBeGreaterThan(140);
