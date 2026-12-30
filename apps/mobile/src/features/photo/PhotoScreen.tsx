@@ -6,10 +6,11 @@ import type { Screens } from '../../contracts/nav.ts';
 import type { StageCreature } from '../../contracts/stage.ts';
 import { askOnce, nav, useAwake, useLeaveGuard } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
-import { OnStage, useStageApi, useStageMissing } from '../../stage/index.ts';
+import { OnStage, RoomSigns, useRealRoom, useStageApi, useStageMissing } from '../../stage/index.ts';
 import { useGame } from '../../state/index.ts';
 import { creatureDrawing } from '../../ui/icons/creature.ts';
 import {
+  Button,
   feel,
   Icon,
   IconButton,
@@ -112,6 +113,26 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
       }),
     [here, creatures, poses],
   );
+
+  // ---------------------------------------------------------------- where: in front of a globe, or in the own room
+
+  // the keeper stays on the other side of the camera
+  const room = useRealRoom(friends.length ? { mode: 'photo', creatures: friends } : null);
+  /** Whoever comes from the page of a friend wants to see it here. It is only chosen: the camera waits for a finger. */
+  const [wish, setWish] = useState<'room' | 'globe'>(params?.uids?.length ? 'room' : 'globe');
+  const place = room.can || room.open ? wish : 'globe';
+  const goIn = async (): Promise<void> => {
+    setWish('room');
+    if (tab === 'globe') setTab('friends');
+    // with a "no" everything is as it was, and the big button makes pictures at once
+    if (!(await room.enter())) setWish('globe');
+  };
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !room.open) setWish('globe');
+    wasOpen.current = room.open;
+  }, [room.open]);
+
   const globe = realms.find(({ id }) => id === realm) ?? realms[0];
   const accent = globe?.theme.accent ?? '#e4574c';
 
@@ -265,11 +286,12 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
   const goOn = (): void => {
     if (asked.current !== 'keep') forget();
   };
-  // the way back leads to the friends, not out of the screen
+  // the way back leads to the friends, not out of the screen, and out of the real room before that
   useLeaveGuard(
-    picture
+    picture || room.open
       ? () => {
-          goOn();
+          if (picture) goOn();
+          else room.leave();
           return false;
         }
       : null,
@@ -337,12 +359,32 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
       scene={scene}
       title={t('photo.title')}
       onBack={nav.back}
+      under={
+        room.open ? (
+          <RoomSigns room={room} />
+        ) : room.can ? (
+          <Segmented
+            label={t('photo.where')}
+            value={place}
+            choices={[
+              { id: 'room', icon: 'room', label: t('ar.button.room') },
+              { id: 'globe', icon: 'globe', label: globe?.name ?? t('photo.tabs.globe') },
+            ]}
+            onChange={(next) => (next === 'room' ? void goIn() : setWish('globe'))}
+            testID="photo-where"
+          />
+        ) : null
+      }
       panel={
         <>
           <Segmented
             label={t('photo.choose')}
             value={tab}
-            choices={TABS.map(({ id, icon }) => ({ id, icon, label: t(`photo.tabs.${id}`) }))}
+            choices={TABS.filter(({ id }) => id !== 'globe' || place === 'globe').map(({ id, icon }) => ({
+              id,
+              icon,
+              label: t(`photo.tabs.${id}`),
+            }))}
             onChange={(next) => {
               setTab(next);
               setChosen(null);
@@ -360,7 +402,7 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
               <FriendsShelf
                 uids={shelf}
                 guests={here}
-                keeper={keeperOn}
+                keeper={place === 'room' ? null : keeperOn}
                 last={last}
                 onFriend={(uid) => {
                   setGuests(invite(here, uid));
@@ -394,7 +436,24 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
               />
             ) : null}
           </View>
-          <Shutter label={t('photo.take')} busy={busy} onPress={() => void shoot()} />
+          {place === 'room' && !room.open ? (
+            <Button
+              label={t('ar.button.open')}
+              icon="camera"
+              size="big"
+              onPress={() => void goIn()}
+              style={styles.opener}
+              testID="photo-open-camera"
+            />
+          ) : (
+            // nobody takes a picture of an empty carpet
+            <Shutter
+              label={t('photo.take')}
+              busy={busy}
+              waits={room.open && !room.there}
+              onPress={() => void shoot()}
+            />
+          )}
           <View style={styles.beside}>
             <IconButton icon="emote-hi" label={t('photo.pose')} onPress={everybodyMoves} testID="photo-pose" />
           </View>
@@ -423,7 +482,14 @@ export function PhotoScreen({ params }: { params: Screens['photo'] }) {
 }
 
 /** The one big button. Not the usual one: everybody knows how a camera looks. */
-function Shutter({ label, busy, onPress }: { label: string; busy: boolean; onPress: () => void }) {
+interface ShutterProps {
+  label: string;
+  busy: boolean;
+  /** There is nobody to see yet. */
+  waits: boolean;
+  onPress: () => void;
+}
+function Shutter({ label, busy, waits, onPress }: ShutterProps) {
   const { accent } = useTheme();
   const { height } = useWindowDimensions();
   // on the smallest phones the picture needs every point
@@ -435,7 +501,7 @@ function Shutter({ label, busy, onPress }: { label: string; busy: boolean; onPre
       colour={accent}
       round={size / 2}
       thick={8}
-      disabled={busy}
+      disabled={busy || waits}
       state={{ busy }}
       feeling={null}
       style={{ width: size, height: size + 8 }}
@@ -483,4 +549,5 @@ const styles = StyleSheet.create({
   foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.large },
   mirrored: { flexDirection: 'row-reverse' },
   beside: { width: TOUCH, alignItems: 'center' },
+  opener: { flexShrink: 1 },
 });

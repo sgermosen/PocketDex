@@ -5,11 +5,14 @@ import { askOnce, nav } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
 import { Button, Speaker, useText } from '../../ui/index.ts';
 
+/** null = the family may set out now. Asked again with every change of the player and every time this comes into view. */
+export const useWhyNot = (): GameErrorCode | null =>
+  useGame(({ wouldRefuse }) => wouldRefuse({ type: 'outing.start', together: true }));
+
 /** Everybody sleeps under the glass. One button, or a good night when there is no walk any more today. */
 export function Asleep() {
   const t = useText();
-  // asked again with every change of the player and every time this comes into view
-  const no = useGame(({ wouldRefuse }) => wouldRefuse({ type: 'outing.start', together: true }));
+  const no = useWhyNot();
   return (
     <>
       <Speaker

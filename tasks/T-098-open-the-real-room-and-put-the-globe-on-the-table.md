@@ -79,5 +79,5 @@ on the kitchen table, with the real streets in it. That is the picture a child s
 - [ ] `npm run check` is green
 
 ## Where it stands
-Not begun. **Changed by the lead (30 December, 06:56 UTC):** it waited for T-033 (the meeting), but only step 5 needs that screen, and everything there is built and green; its last box is one whole `npm run check`. So steps 1 to 4 and 6 to 8 begin now, and step 5 comes last. While T-033 is still `taken` by the other page, change only the few lines
-in `features/encounter` that open and close the room, read the file again right before, and write one line about it under *Seen from outside* there.
+**In work** (page 2026-12-30-a). Written: the globe on the table (`stage/ar/TableGlobe.tsx`, `tableFor` in `floor.ts`, `SNOW`), its door on the globe (`features/globe`: `useWhyNot`, `Side`, `GlobeScreen`), the detail `room/tabletop` of the gallery.
+**The very next step:** look at its pictures (`npm run e2e -- room -g "kitchen table"`), then the door in the photo, then the one in the encounter, then the rest of step 8.

@@ -11,10 +11,12 @@ export interface SideProps {
   moment: Moment;
   /** How they walk right now. */
   way: IconName;
+  /** Opens the globe on the table of the family. Without it there is no such button, and nobody hears that something is missing. */
+  onTable?: (() => void) | undefined;
 }
 
 /** The round buttons at the edge of the thumb. The first one is the lowest. What is not built yet is not offered. */
-export function Side({ moment, way }: SideProps) {
+export function Side({ moment, way, onTable }: SideProps) {
   const t = useText();
   const player = useGame((g) => g.player);
   const { walk, family, events } = player.quests;
@@ -60,6 +62,7 @@ export function Side({ moment, way }: SideProps) {
           testID="letter"
         />
       ) : null}
+      {onTable ? <Round icon="table" label={t('ar.button.table')} onPress={onTable} testID="on-our-table" /> : null}
     </>
   );
 }

@@ -25,6 +25,7 @@ import { rig } from '../stage/camera/rig.ts';
 import type { Margins } from '../stage/camera/shots.ts';
 import { NO_MARGINS } from '../stage/camera/shots.ts';
 import { director } from '../stage/director.ts';
+import { stageApi } from '../stage/hooks.ts';
 import { loop } from '../stage/loop.ts';
 import type { QualityLevel } from '../stage/quality.ts';
 import { touchables } from '../stage/targets.ts';
@@ -352,6 +353,8 @@ export const controls = {
     before?.end();
   },
   cue: (cue: StageCue): void => director.cue(cue),
+  /** Address of the picture that a screen would get of the stage now. null = none. */
+  snapshot: (): Promise<string | null> => stageApi.snapshot(),
   /** Files that are still missing in the picture. */
   awaited: director.awaited,
   /** What can be touched on stage, and where on the screen. Friends walk about: ask again before every touch. */

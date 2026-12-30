@@ -65,5 +65,7 @@ clock of the sensor counts (`test/steps.test.ts`). The emulator has such a senso
 not seen stay longer the next time. A walk that counts nothing after 120 steps stops there.
 **It cannot walk yet:** the emulator gives the accelerometer only every 200 ms to an app without `HIGH_SAMPLING_RATE_SENSORS`, and then `AccelerationSteps` counts nothing (found by the review of the app, true for every phone without a step counter from Android 12 on). The two lines are asked for in T-099; they need a new native build.
 **Seen from outside (review of the app, 07:02 UTC): it can walk now, without a new native build.** `AccelerationSteps` counts in time and not in events any more: the legs of `legs.ts`, read every 200 ms, give 593 to 600 of 600 steps (before: 0). Real people are counted less exactly there (72 to 99 %), so the two lines of T-099 stay worth it.
+**One more thing that only this play can show (review of the app):** `services/phone/leftovers.ts` throws away the copies that the 3D engine makes of every model (about 40 for one globe). When you are `root` for the clock anyway, look at the end of the play, after `phone.close()`: `adb('shell', `ls /data/user/0/${app}/cache | grep -c "^Viro"`)` should say only those of
+the last minute, and not hundreds.
 
 **Next step:** read the fifth try. If it dies again and the reason does not help: `uiautomator dump` for the eyes and `input motionevent` for one finger work everywhere, two thumbs need `InputManager.injectInputEvent` from `Finger.java` alone, without `UiAutomation`.

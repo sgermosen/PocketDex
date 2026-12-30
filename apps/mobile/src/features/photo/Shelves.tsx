@@ -18,7 +18,8 @@ export interface FriendsShelfProps {
   /** In the order in which they stood there when the screen was opened. */
   uids: readonly string[];
   guests: readonly string[];
-  keeper: boolean;
+  /** null = the keeper cannot be on this picture. */
+  keeper: boolean | null;
   /** Whoever was touched last comes to the middle. */
   last: string | null;
   onFriend: (uid: string) => void;
@@ -31,8 +32,11 @@ export function FriendsShelf({ uids, guests, keeper, last, onFriend, onKeeper }:
   const creatures = useGame((g) => g.player.creatures);
   const speciesById = useGame((g) => g.content.speciesById);
   const everybody = useMemo(
-    () => [KEEPER, ...uids.filter((uid) => speciesById.has(creatures[uid]?.speciesId ?? ''))],
-    [uids, creatures, speciesById],
+    () => [
+      ...(keeper === null ? [] : [KEEPER]),
+      ...uids.filter((uid) => speciesById.has(creatures[uid]?.speciesId ?? '')),
+    ],
+    [keeper === null, uids, creatures, speciesById],
   );
   return (
     <Shelf
@@ -45,7 +49,7 @@ export function FriendsShelf({ uids, guests, keeper, last, onFriend, onKeeper }:
       draw={(uid) => {
         const one = creatures[uid];
         const species = one && speciesById.get(one.speciesId);
-        const on = one ? guests.includes(uid) : keeper;
+        const on = one ? guests.includes(uid) : keeper === true;
         return (
           <Plate
             label={one ? (one.nickname ?? species?.name ?? '') : t('photo.me')}

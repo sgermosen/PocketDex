@@ -472,3 +472,61 @@ test('a phone that loses sight again and again, on a tablet', async ({ game }) =
   await expect(signs(game), 'and nobody runs on behind a camera').toBeHidden({ timeout: 40_000 * PATIENCE });
   await expect(game.text('First we stand still')).toBeVisible();
 });
+
+// ---------------------------------------------------------------- the doors in the screens
+
+const onTable = (game: Game) => game.page.getByTestId('on-our-table');
+/** Whatever a screen has asked first, the safety sentences are the last thing. */
+async function allClear(game: Game, seconds = 40): Promise<void> {
+  await expect(dialog(game).getByText(SAFETY)).toBeVisible();
+  await yes(game).click();
+  await expect(signs(game)).toBeVisible();
+  await game.page.waitForTimeout(1_200);
+  expect(await game.do((g, ms) => g.stage(ms, 1), seconds * 1_000 * PATIENCE)).toBe(true);
+}
+/** The back button of an Android phone. */
+const backButton = (game: Game) => game.do((g) => g.nav.back());
+
+test('the own globe stands on the kitchen table, with the real streets in it', async ({ game }) => {
+  test.setTimeout(300_000);
+  await game.open({ age: 'kid', stage: true });
+  await game.do((g) => g.room({ support: 'full', floor: false, table: false }));
+  await game.do((g) => g.place());
+  await game.at('globe');
+  await expect(onTable(game)).toBeVisible();
+  await game.everythingOnStage({ seconds: 60 });
+  await game.picture('door-table', { also: ['small'] });
+
+  await onTable(game).click();
+  await allClear(game);
+  await says(game, 'Show me a table');
+  await game.picture('table-searching', { also: ['small'] });
+  await game.do((g) => g.room({ floor: true, table: true }));
+  await says(game, 'Tap the glass');
+  expect(await game.do((g, ms) => g.stage(ms, 3), 60_000 * PATIENCE)).toBe(true);
+  await game.picture('table-globe', { also: ['small', 'tablet'] });
+
+  // a finger on the glass: it snows, and nothing else happens
+  const before = await game.do((g) => JSON.stringify(g.state().player));
+  const { width, height } = game.page.viewportSize()!;
+  await game.page.mouse.click(width / 2, height * 0.45);
+  await expect(signs(game).getByText('Tap the glass')).toBeHidden();
+  for (const i of [1, 2, 3]) {
+    await game.page.waitForTimeout(700);
+    await game.page.screenshot({ path: `.shots/room/table-snow-${i}.png` });
+  }
+  expect(await game.do((g) => JSON.stringify(g.state().player))).toBe(before);
+  // its streets are those around the home, and a picture can leave the phone
+  expect(await game.do((g) => g.snapshot())).toBeNull();
+
+  await game.do((g) => g.room({ light: 120 }));
+  await game.page.waitForTimeout(3_000);
+  await game.picture('table-evening', { languages: ['en'] });
+
+  await backButton(game);
+  await expect(signs(game)).toBeHidden();
+  await game.at('globe');
+  await expect(onTable(game)).toBeVisible();
+  // the walk does not begin behind a closed curtain
+  expect(await game.do((g, ms) => g.stage(ms), 40_000 * PATIENCE)).toBe(true);
+});

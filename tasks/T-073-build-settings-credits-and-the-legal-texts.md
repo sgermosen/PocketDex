@@ -67,6 +67,9 @@ of `docs/legal`, one of them made for children, and `credits` says thank you and
 - [ ] All pages were looked at in both languages, at 320 and 390 points, on a tablet and with letters of 200 %. `npm run check` is green.
 
 ## Where it stands
+**Seen from outside (2026-12-30-a, 07:05 UTC): the privacy page for children has a new text and an old date.** `docs/legal/en` and `es/privacy-for-children.md` say *2026-12-24*, because `apps/mobile/test/features/settings.test.ts:173` names that date. Please let the test take it from the text:
+``new RegExp(`${texts['privacy-for-children'].version} · .*\\]$`)``. Then 2026-12-30 goes into the head and the line *Version* / *Versión* of both files, and `npm run legal` makes the rest.
+
 **Found by `everybody` (T-104, 30 December):** `settings`, `credits`, `legal`: nothing is cut any more with letters of 2.0 on 320 x 568 in both languages: `Row` gives its words the whole width, and `Words` lets a long word shrink before it is torn (*OpenStreetMap*, *Colaboradores*).
 
 **In work** since 03:24 UTC, 30 December (page 2026-12-29-a, lane "settings"). All three screens, their words, `settings.ts` and `mishaps.ts` with their tests, `e2e/settings.spec.ts` and the documents are written. Every state was looked at twice in pictures, and what was wrong there is repaired.

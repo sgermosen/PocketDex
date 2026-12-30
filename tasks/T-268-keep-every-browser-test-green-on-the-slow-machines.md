@@ -67,6 +67,11 @@ at the very end one commit with `[whole game]` in its message.
   and `creature:262` (picture `left-handed`: something is cut or covered at the end, T-041 is being played by somebody else at the moment)
 
 ## Where it stands
+**Seen from outside (07:05 UTC), two things for `e2e/support/game.ts`:**
+- After `picture(name, { also: [...] })` the helper waits 300 ms, but a list takes every movement within 500 ms after a change of the size for the phone's own and goes back (`HANDS_BUSY_MS` in `apps/mobile/src/ui/surfaces/same-place.ts`). So `offer-pass`, `offer-thanks` and `offer-rides` of `e2e/store.spec.ts` show the suits at the top of the store, and the
+  tests are green all the same. `await this.settled(also.length ? 700 : 300)` at the end of `picture()` repairs it (proven with a scratch test). Look at those three pictures afterwards
+- The line `✘ When "..." stopped` should also say the first line of the error (`testInfo.error?.message`): a run that is cut off never prints its list of errors. `stage:77` was red twice more, on both kinds of machines: *the globe should be ready*, as you have guessed. Its owner knows the one line that repairs it
+
 **From the lead: the complete run on GitHub with the code of 05:36** (run 52688011950, eight machines). All eight parts are read: 419 green, 29 red, and five parts were cut off after 45 minutes, so nobody knows about the rest (since 05:49 there are twelve parts, and they say what they know before they are stopped).
 - `reminder:226` (*fingers that drum on everything*): `dblclick()` on `remind-switch` came while the shield of the first moments still lay on the new sheet. It took the first touch, the second one counted, and the switch stayed on. Tests cannot all think of that: let `settled()` in `e2e/support/game.ts` wait until `first-moments` is gone, because *still* means that a touch counts. **Done**
 - `settings:258`: the same reason, repaired by its owner since then

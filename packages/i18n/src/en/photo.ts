@@ -8,6 +8,7 @@ export const photo = {
   me: 'Me',
   /** Above the shelf, for the ear. */
   choose: 'What is on the picture',
+  where: 'Where we take it',
   tabs: {
     friends: 'Friends',
     globe: 'Globe',

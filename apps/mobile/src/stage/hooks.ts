@@ -2,9 +2,9 @@
 import { useEffect, useRef } from 'react';
 import { useStore } from 'zustand';
 import type { StageApi, StageScene } from '../contracts/stage.ts';
+import { roomStore } from './ar/room.ts';
 import type { Margins } from './camera/shots.ts';
 import { NO_MARGINS } from './camera/shots.ts';
-import { roomStore } from './ar/room.ts';
 import { director } from './director.ts';
 import { forgetPicture, takePicture } from './picture';
 
