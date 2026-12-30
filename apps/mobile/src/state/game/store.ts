@@ -32,6 +32,8 @@ const SOON = { save: 1_000, saveWalk: 2 * 60_000, send: 2_000, sendWalk: 60_000 
 const RETRY = { first: 5_000, max: 5 * 60_000 };
 /** The step counter of a phone needs some seconds to tell what has happened in the pocket. */
 const WAKING_MS = 12_000;
+/** Somebody looks at the clock every thirty seconds at least while the app is in front (beat). Less than this the server does not mind. */
+const A_JUMP = 55_000;
 const refused = (error: Extract<Result, { ok: false }>['error'], message: string): Result => ({
   ok: false,
   error,
@@ -56,6 +58,7 @@ export function createGame(deps: GameDeps): Game {
   /** The clock was ahead when something was played that the server does not know yet. */
   let movedBack = false;
   let lastBeat = deps.now();
+  let lastLook = lastBeat;
   let wakingUntil = 0;
   let lane: Promise<unknown> = Promise.resolve();
 
@@ -141,12 +144,23 @@ export function createGame(deps: GameDeps): Game {
     });
   }
 
+  /**
+   * What time is it? A clock that jumps while the game is in front, as beside the settings of a tablet, may be wrong now: the server is
+   * greeted once more before it hears of anything, because it refuses whatever comes from the future, once and for all.
+   */
+  function look(): number {
+    const now = deps.now();
+    if (Math.abs(now - lastLook) >= A_JUMP) greeted = false;
+    lastLook = now;
+    return now;
+  }
+
   function run(cmd: Command, { parent = false }: { parent?: boolean } = {}): Result {
     const { player, content } = store.getState();
-    const now = deps.now();
+    const now = look();
     const tz = deps.tz();
     // the walk of before moves back first, as long as the clock knows by how much
-    if (deps.aheadBy?.()) putRight(now);
+    if (deps.aheadBy?.().ms) putRight(now);
     const result = judge(cmd, now, tz, parent);
     if (!result.ok) return result;
     if (cmd.type === 'tick' && !result.events.length && samePlayer(player, result.state))
@@ -169,7 +183,7 @@ export function createGame(deps: GameDeps): Game {
    * What a phone with a wrong clock has calculated differs a little: revision 0 never fits, so the server answers with its own version.
    */
   function putRight(now: number): void {
-    if (!queue.noLaterThan(now, deps.aheadBy?.() ?? 0)) return;
+    if (!queue.noLaterThan(now, deps.aheadBy?.())) return;
     rev = 0;
     movedBack = true;
   }
@@ -285,7 +299,8 @@ export function createGame(deps: GameDeps): Game {
     do {
       again = false;
       const mine = epoch;
-      if (greeted) putRight(deps.now());
+      const now = look();
+      if (greeted) putRight(now);
       const batch = greeted ? queue.take(size) : [];
       let reply: SyncResponse;
       try {
@@ -464,7 +479,7 @@ export function createGame(deps: GameDeps): Game {
       showSync();
     },
     beat(playing) {
-      const now = deps.now();
+      const now = look();
       const activeMs = playing ? Math.max(0, now - lastBeat) : 0;
       lastBeat = now;
       const { phase, player } = store.getState();

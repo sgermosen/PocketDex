@@ -203,10 +203,26 @@ export class Trades {
     });
   }
 
+  /**
+   * Somebody is paused: whatever lies on a table with one of them goes home, as after a no. Every step on a trade holds
+   * both players first, so it is enough that the caller holds these.
+   */
+  async clear(t: Tx, playerIds: string[]): Promise<void> {
+    const rows = await t.query<TradeRow>(
+      `SELECT ${TRADE_COLUMNS} FROM trades t
+       WHERE (t.from_id = ANY($1::UUID[]) OR t.to_id = ANY($1::UUID[]))
+         AND t.ended_at IS NULL AND t.expires_at > $2 ORDER BY t.id FOR UPDATE`,
+      [playerIds, this.base.clock.now()],
+    );
+    for (const row of rows) await this.cancelled(t, readTrade(row));
+  }
+
   // ---------------------------------------------------------------- what is possible, always with both players locked
 
   /** May `me` show this one to `other`? Also not on another table than `here`. Every no tells only what `me` may know. */
   private async check(t: Tx, me: PlayerRow, other: PlayerRow, uid: string, here?: string): Promise<Creature> {
+    // paused since this request began
+    if (me.suspended) throw refuse('suspended');
     const relation = await this.friends.related(t, me.id, other.id);
     if (!relation) throw refuse('notFound');
     if (!tradesWith(me.state.safety, relation))

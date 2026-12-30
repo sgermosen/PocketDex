@@ -89,3 +89,16 @@ export async function saveFriendship(t: Tx, { id, createdAt, since, a, b }: Frie
     [id, createdAt, since, ...[a, b].flatMap(({ playerId, saidAt, okAt, okBy }) => [playerId, saidAt, okAt, okBy])],
   );
 }
+
+/** So that somebody can still be found who has bothered a child and then ended the friendship. For the support team only. */
+export async function rememberEnded(
+  t: Tx,
+  { id, a, b, since, at, by }: { id: string; a: string; b: string; since: number; at: number; by: string },
+): Promise<void> {
+  await t.query(
+    // a grown-up may be deleted in this very second
+    `INSERT INTO ended_friendships (id, a_id, b_id, since, ended_at, ended_by)
+     VALUES ($1, $2, $3, $4, $5, (SELECT p.id FROM players p WHERE p.id = $6 FOR KEY SHARE))`,
+    [id, a, b, since, at, by],
+  );
+}

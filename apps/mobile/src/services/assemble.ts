@@ -19,13 +19,14 @@ import type { Socket } from './realtime/client.ts';
 import { createRealtime } from './realtime/client.ts';
 import type { SessionVault } from './session-vault.ts';
 import { createSessionVault } from './session-vault.ts';
+import type { Ahead } from './shared/clock.ts';
 
 export interface Parts extends Omit<Services, 'net' | 'realtime' | 'assets' | 'audio'> {
   /** The server knows better what time it is. */
   correctClock?(ms: number): void;
   /** See createClock(). */
   notBefore?(time: number): void;
-  aheadBy?(): number;
+  aheadBy?(): Ahead;
   fetch: Fetch;
   socket(url: string): Socket;
   random(bytes: number): Uint8Array;
@@ -43,7 +44,7 @@ export interface Backstage {
   /** So late it was when something happened in the game: the clock of the phone may have lost days since. */
   notBefore(time: number): void;
   /** So much the server has put the time back since then. */
-  aheadBy(): number;
+  aheadBy(): Ahead;
   onSignedOut(listener: () => void): Unsubscribe;
   /** Finds out which asset packs are already on the phone. */
   openAssets(): Promise<void>;
@@ -114,7 +115,7 @@ export function assemble(parts: Parts): { services: Services; backstage: Backsta
       attestation,
       random,
       notBefore: (time) => notBefore?.(time),
-      aheadBy: () => aheadBy?.() ?? 0,
+      aheadBy: () => aheadBy?.() ?? { ms: 0, isSure: true },
       onSignedOut: (listener) => net.onSignedOut(listener),
       openAssets() {
         // an app that was closed in the middle of a photo, or while the family was looking for a place for its file, has left it here

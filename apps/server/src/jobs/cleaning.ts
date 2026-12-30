@@ -10,7 +10,7 @@ const REPORT_DAYS = 90;
 const SIGNAL_DAYS = 180;
 /** Phones without a session: long enough to register again after a holiday. */
 const DEVICE_DAYS = 60;
-/** Between families: opened gifts, trades that are over, answered questions, and a yes to a friendship that waits. */
+/** Between families: opened gifts, trades that are over, answered questions, a yes to a friendship that waits, and who was friends with whom. */
 const CONTACT_DAYS = 90;
 /** A large gift that waits for a second person of our team. Whoever still misses it has written to us again by then. */
 const WAITING_GRANT_DAYS = 90;
@@ -101,6 +101,7 @@ async function forgetOldContacts(db: Base['db'], now: number): Promise<string> {
   const before = now - CONTACT_DAYS * DAY;
   const { count: gifts } = await db.query('DELETE FROM gifts WHERE opened_at < $1', [before]);
   const { count: trades } = await db.query('DELETE FROM trades WHERE ended_at < $1', [before]);
+  const { count: ended } = await db.query('DELETE FROM ended_friendships WHERE ended_at < $1', [before]);
   const { requests, questions } = await db.tx(async (t) => {
     // Every side has 90 days of its own, from its last yes. Counted from the first yes of anybody, a question would be
     // gone the night after it was asked, and the day would tell that the other one had asked long before
@@ -123,7 +124,7 @@ async function forgetOldContacts(db: Base['db'], now: number): Promise<string> {
     );
     return { requests, questions };
   });
-  return `${gifts} gifts, ${requests} requests, ${questions} questions, ${trades} trades`;
+  return `${gifts} gifts, ${requests} requests, ${questions} questions, ${trades} trades, ${ended} friendships that have ended`;
 }
 
 /** Whoever has left the team stays for as long as the log speaks of them, and goes with the last of these lines. */

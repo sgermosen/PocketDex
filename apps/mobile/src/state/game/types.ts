@@ -2,6 +2,7 @@ import type { MemberRole } from '@game/core';
 import type { StoreApi } from 'zustand/vanilla';
 import type { LocalStorage, NetService } from '../../contracts/services.ts';
 import type { GameStore } from '../../contracts/state.ts';
+import type { Ahead } from '../../services/shared/clock.ts';
 import type { Timers } from '../../services/shared/timing.ts';
 
 export interface GameDeps {
@@ -12,7 +13,7 @@ export interface GameDeps {
   /** Something has happened at this time, so now() is never earlier again, even if the clock of the phone has lost days. 0 = nobody knows. */
   notBefore?(time: number): void;
   /** The clock was ahead by so much when the last command was made, and the server has put it right since. */
-  aheadBy?(): number;
+  aheadBy?(): Ahead;
   /** A new id for a command or a guest. */
   id(): string;
   session(): { playerId: string; role: MemberRole } | null;

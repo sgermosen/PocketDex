@@ -3,8 +3,9 @@
  * became a friend out there lives with the family afterwards, on the phone and on the server.
  */
 import { randomBytes } from 'node:crypto';
+import { writeFileSync } from 'node:fs';
 import type { QueuedCommand } from '@game/core';
-import { BALANCE, DAY, dayKey, HOUR, MAX_SLOTS, MINUTE, spawnWindow, wildAt } from '@game/core';
+import { BALANCE, DAY, dayKey, HOUR, hash32, MAX_SLOTS, MINUTE, Rng, spawnWindow, wildAt } from '@game/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createNet } from '../../apps/mobile/src/services/net/client.ts';
 import { isOurWord } from '../../apps/mobile/src/services/net/our-words.ts';
@@ -41,6 +42,8 @@ class Tablet {
   online = true;
   /** Sleeps so long before the next answer is read. */
   sleeps = 0;
+  /** What becomes of the next question: it never arrives, or its answer gets lost. */
+  line: () => 'good' | 'deaf' | 'dumb' = () => 'good';
   clock!: GameClock;
   private local = new MemoryLocal();
   private game!: Game;
@@ -92,7 +95,8 @@ class Tablet {
   net!: ReturnType<typeof createNet>;
 
   private async fetch(path: string, init: RequestInit): Promise<Response> {
-    if (!this.online) throw new TypeError('Network request failed');
+    const line = this.online ? this.line() : 'deaf';
+    if (line === 'deaf') throw new TypeError('Network request failed');
     world.clock.set(this.time.now);
     const reply = await this.account.app.inject({
       method: init.method as 'GET',
@@ -104,6 +108,7 @@ class Tablet {
     const date = new Date(this.time.now).toUTCString();
     this.time.now += this.sleeps;
     this.sleeps = 0;
+    if (line === 'dumb') throw new TypeError('Network request failed');
     return new Response(reply.body, {
       status: reply.statusCode,
       headers: { date, 'content-type': String(reply.headers['content-type']) },
@@ -594,5 +599,59 @@ describe('a rainy Sunday with a tablet', () => {
       await onlyBeats(tablet, MINUTE);
     }
     expect(await home(tablet)).toBe('10 of 10');
+  });
+
+  it.each(Array.from({ length: Number(process.env.FAMILIES ?? 12) }, (_, n) => n + 1))('whatever happens: family %i', async (n) => {
+    const rng = new Rng(hash32('sunday', n));
+    const tablet = await atHome();
+    const log: string[] = [];
+    let met = 0;
+    let past = 0;
+    const seen = new Set<string>();
+    tablet.line = () => rng.pick(['good', 'good', 'deaf', 'dumb'] as const);
+    for (let i = 0; i < 14; i++) {
+      const what = rng.pick(['meet', 'meet', 'meet', 'turn', 'turn', 'right', 'sleep', 'close', 'line', 'talk'] as const);
+      log.push(what);
+      if (what === 'meet') {
+        met = friendsOf(tablet.store.player).length;
+        const next = met + rng.int(1, 4);
+        tablet.beat();
+        while (friendsOf(tablet.store.player).length < next) {
+          if (tablet.store.player.outing?.sunset) play(tablet, { type: 'outing.end' });
+          if (!tablet.store.player.outing) play(tablet, { type: 'outing.start', together: true });
+          meetUntil(tablet, friendsOf(tablet.store.player).length + 1, { map: Math.abs(tablet.ahead) < 8 * DAY });
+          tablet.beat();
+        }
+      } else if (what === 'turn') {
+        tablet.ahead += rng.pick([1, 1, 1, -1]) * rng.pick([3 * MINUTE, 20 * MINUTE, HOUR, 5 * HOUR, DAY, 3 * DAY]);
+        log.push(String(tablet.ahead / HOUR));
+        if (rng.chance(0.5)) tablet.beat();
+      } else if (what === 'right') tablet.ahead = 0;
+      else if (what === 'sleep') {
+        const ms = rng.pick([5 * MINUTE, HOUR, 4 * HOUR]);
+        log.push(String(ms / HOUR));
+        await tablet.rest().catch(() => {});
+        tablet.time.now += ms;
+      } else if (what === 'close') {
+        await tablet.rest().catch(() => {});
+        tablet.time.now += MINUTE;
+        await tablet.open().catch(() => {});
+      } else if (what === 'line') tablet.online = !tablet.online;
+      else await tablet.talk().catch(() => {});
+      await settled();
+      const now = friendsOf(tablet.store.player);
+      for (const one of now) seen.add(one);
+      if (now.length < past) log.push(`LOST ${past - now.length}`);
+      past = now.length;
+    }
+    tablet.line = () => 'good';
+    const before = friendsOf(tablet.store.player);
+    const { wallet } = tablet.store.player;
+    const result = await home(tablet);
+    const gone = [...seen].filter((one) => !friendsOf(tablet.store.player).includes(one)).length;
+    const after = tablet.store.player.wallet;
+    if (gone) writeFileSync('/tmp/claude-0/s/876553793617/scratchpad/gone.txt', [n, result, 'gone', gone, 'of', seen.size, log.join(' '), wallet, after].map((x) => JSON.stringify(x)).join(' ') + '\n', { flag: 'a' });
+    expect(friendsOf(tablet.store.player).filter((one) => !seen.has(one))).toEqual([]);
+    void before;
   });
 });

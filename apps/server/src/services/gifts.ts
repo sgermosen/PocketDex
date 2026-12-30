@@ -27,6 +27,9 @@ export interface SendGift {
 /** Unopened gifts in one reply. Whoever opens some makes room for the next. */
 const LIST_MAX = 100;
 
+/** The sender `p` of a gift `g` is paused. Inside the own family a present stays a present. */
+const AWAY = 'p.suspended AND p.family_id <> (SELECT r.family_id FROM players r WHERE r.id = g.to_id)';
+
 export class Gifts {
   private readonly base: Base;
   private readonly live: LiveStore;
@@ -59,6 +62,8 @@ export class Gifts {
       const sender = rows.get(me);
       const receiver = rows.get(to);
       if (!sender || !receiver || !(await this.friends.related(t, me, to))) throw refuse('notFound');
+      // paused since this request began
+      if (sender.suspended) throw refuse('suspended');
       if (receiver.suspended) throw refuseGame('notReady', 'This is not possible right now');
       const now = this.base.clock.now();
       const day = dayOf(sender.guard, now);
@@ -86,7 +91,7 @@ export class Gifts {
       throw refuseGame('dailyCap', 'One gift a day for each person, and a few in all');
   }
 
-  /** What waits to be opened, oldest first. */
+  /** What waits to be opened, oldest first. What somebody has sent who is paused now comes back when the pause is over. */
   async list(session: PlayerSession): Promise<GiftInfo[]> {
     const rows = await this.base.db.query<{
       id: string;
@@ -97,7 +102,7 @@ export class Gifts {
       day: string;
     }>(
       `SELECT g.id, g.from_id, p.nickname, g.emote, g.grants, g.day FROM gifts g JOIN players p ON p.id = g.from_id
-       WHERE g.to_id = $1 AND g.opened_at IS NULL ORDER BY g.created_at, g.id LIMIT $2`,
+       WHERE g.to_id = $1 AND g.opened_at IS NULL AND NOT (${AWAY}) ORDER BY g.created_at, g.id LIMIT $2`,
       [session.playerId, LIST_MAX],
     );
     return rows.map(({ id, from_id, nickname, emote, grants, day }) => ({
@@ -114,12 +119,14 @@ export class Gifts {
   async open(session: PlayerSession, id: string): Promise<void> {
     await this.base.db.tx(async (t) => {
       const me = await this.players.lockOne(t, session.playerId);
-      const [gift] = await t.query<{ grants: Grant[]; opened_at: number | null }>(
-        'SELECT grants, opened_at FROM gifts WHERE id = $1 AND to_id = $2 FOR UPDATE',
+      const [gift] = await t.query<{ grants: Grant[]; opened_at: number | null; away: boolean }>(
+        `SELECT g.grants, g.opened_at, ${AWAY} AS away FROM gifts g JOIN players p ON p.id = g.from_id
+         WHERE g.id = $1 AND g.to_id = $2 FOR UPDATE OF g`,
         [id, me.id],
       );
       if (!gift) throw refuse('notFound');
       if (gift.opened_at !== null) return;
+      if (gift.away) throw refuse('notFound');
       await t.query('UPDATE gifts SET opened_at = $2 WHERE id = $1', [id, this.base.clock.now()]);
       this.players.give(me, { type: 'sys.grant', grants: this.known(gift.grants), reason: 'gift' });
       await this.players.save(t, me, { tell: true });

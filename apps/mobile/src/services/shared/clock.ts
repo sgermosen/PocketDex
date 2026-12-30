@@ -22,14 +22,24 @@ const A_MOMENT = BALANCE.trust.toleranceMs;
 /** So long somebody looks for the clock in the settings of the phone, while the game waits. */
 const IN_THE_SETTINGS = 10 * MINUTE;
 
+export interface Ahead {
+  /** 0 = whatever has happened has a time that is over. */
+  ms: number;
+  /**
+   * False when somebody has put the clock back by hand before the server was heard: then nobody knows how long the game was closed,
+   * and the clock was ahead by this much at least.
+   */
+  isSure: boolean;
+}
+
 export interface GameClock {
   clock: ClockService;
   /** The server knows better what time it is. */
   correctClock(ms: number): void;
   /** Something has happened in the game at this time, so it cannot be earlier now. 0 = nobody knows. */
   notBefore(time: number): void;
-  /** So much the server has put the time back since something happened last. 0 = whatever has happened has a time that is over. */
-  aheadBy(): number;
+  /** So much the server has put the time back since something happened last. */
+  aheadBy(): Ahead;
 }
 
 export function createClock(
@@ -42,6 +52,7 @@ export function createClock(
   let behind = 0;
   /** The server has put the time back by so much, and nothing has happened since: what is saved may have a time that has not come yet. */
   let aheadBy = 0;
+  let isSure = true;
   let latest = 0;
   /** What the clock of the phone said when somebody looked last. */
   let said = phone.now();
@@ -51,14 +62,14 @@ export function createClock(
     secure.get(SECURE.session),
     local.get<number>(WRONG_BY),
     local.get<number>(BEHIND),
-    local.get<number>(AHEAD_BY),
+    local.get<Ahead>(AHEAD_BY),
   ])
     .then(([session, ms, fell, ahead]) => {
       // a guest never hears from the server: whoever has signed out plays by the clock of the phone again
       if (!session || heard) return;
       if (typeof ms === 'number') wrongBy = ms;
       if (typeof fell === 'number') behind = fell;
-      if (typeof ahead === 'number') aheadBy = ahead;
+      if (ahead) ({ ms: aheadBy, isSure } = ahead);
       if (latest) notBefore(latest);
     })
     .catch(() => undefined)
@@ -66,7 +77,7 @@ export function createClock(
       ready = true;
     });
 
-  const keep = (key: string, value: number): void => void local.set(key, value).catch(() => undefined);
+  const keep = (key: string, value: number | Ahead): void => void local.set(key, value).catch(() => undefined);
   function fallBehind(ms: number): void {
     if (ms === behind) return;
     behind = ms;
@@ -98,11 +109,13 @@ export function createClock(
     latest = isFromTheFuture ? 0 : time;
     if (!aheadBy || isFromTheFuture) return;
     aheadBy = 0;
-    keep(AHEAD_BY, 0);
+    isSure = true;
+    keep(AHEAD_BY, { ms: 0, isSure });
   }
   return {
     clock: { now, tz: phone.tz },
     correctClock(ms) {
+      const wasTurnedBack = behind > 0;
       wrongBy += behind + ms;
       heard = true;
       latest = 0;
@@ -112,9 +125,10 @@ export function createClock(
       const ahead = Math.max(0, aheadBy - ms);
       if (ahead === aheadBy) return;
       aheadBy = ahead;
-      keep(AHEAD_BY, ahead);
+      isSure = !ahead || (isSure && !wasTurnedBack);
+      keep(AHEAD_BY, { ms: ahead, isSure });
     },
     notBefore,
-    aheadBy: () => aheadBy,
+    aheadBy: () => ({ ms: aheadBy, isSure }),
   };
 }

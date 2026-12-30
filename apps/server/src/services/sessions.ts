@@ -153,8 +153,11 @@ export class Sessions {
     ]);
   }
 
-  /** Grown-ups see every phone of the family, children only their own. */
-  async list(session: PlayerSession): Promise<DeviceSession[]> {
+  /**
+   * Grown-ups see every phone of the family, children only their own, and so does a grown-up who is paused: when each child
+   * was here last is nothing for somebody who may have got in by force. `everybody` is for the export of a single parent.
+   */
+  async list(session: PlayerSession, everybody = seesFamily(session)): Promise<DeviceSession[]> {
     const rows = await this.base.db.query<{
       id: string;
       platform: DevicePlatform;
@@ -166,7 +169,7 @@ export class Sessions {
       `SELECT s.id, d.platform, d.trust, s.player_id, s.created_at, s.last_day
        FROM sessions s JOIN devices d ON d.id = s.device_id JOIN players p ON p.id = s.player_id
        WHERE p.family_id = $1 AND ($2 OR p.id = $3) AND s.expires_at > $4 ORDER BY s.created_at`,
-      [session.familyId, session.role === 'adult', session.playerId, this.base.clock.now()],
+      [session.familyId, everybody, session.playerId, this.base.clock.now()],
     );
     return rows.map((r) => ({
       id: r.id,
@@ -184,20 +187,23 @@ export class Sessions {
     await this.drop(t, await t.query('DELETE FROM sessions WHERE id = $1 RETURNING id', [id]));
   }
 
-  /** Grown-ups may end every session of the family, children only their own. */
+  /** Whoever sees it in the list. */
   async revoke(session: PlayerSession, id: string): Promise<void> {
     await this.base.db.tx(async (t) => {
       const gone = await t.query<{ id: string }>(
         `DELETE FROM sessions s USING players p
          WHERE s.id = $1 AND p.id = s.player_id AND p.family_id = $2 AND ($3 OR p.id = $4) RETURNING s.id`,
-        [id, session.familyId, session.role === 'adult', session.playerId],
+        [id, session.familyId, seesFamily(session), session.playerId],
       );
       if (!gone.length) throw refuse('notFound');
       await this.drop(t, gone);
     });
   }
 
-  /** After a password change. A pause leaves them: a family has to be able to look, to export and to go. */
+  /**
+   * After a password change, or when somebody else got in. Every other pause leaves them: a family has to be able to look,
+   * to export and to go.
+   */
   async revokeAll(t: Tx, playerId: string, except?: string): Promise<void> {
     await this.drop(
       t,
@@ -212,6 +218,8 @@ export class Sessions {
     for (const { id } of rows) await this.notices.send(t, { ended: { session: id } });
   }
 }
+
+const seesFamily = ({ role, suspended }: PlayerSession): boolean => role === 'adult' && !suspended;
 
 function toSession(row: Row): PlayerSession {
   return {
