@@ -163,6 +163,7 @@ Nobody has held a game in the hand on a real phone yet: whether the frames are s
 - **Tablets:** toys grow up to 1.8 times (measure: 390 x 690 points), the friend up to 300 points. Lanterns hang on two strings as soon as that makes them a quarter larger. Wick's bubble only grows as far as the UI kit has letters for it
 - **copycat on narrow phones:** the pad moves towards the thumb that plays, so "Show me again" has air on the other side. On the lowest screens the row of small squares reaches a little into the place of the friend, never under the pad
 - **copycat:** the arrow that dances up stays below two lines of Wick (`WORDS`), on the smallest phone it danced behind his bubble
+- **copycat:** the shadow of the dancing arrow is drawn (`ARROW_SHADES`). `filter: drop-shadow` was the only one in the app: the iPhone does not draw it, Android only from version 12 on, and there it costs a layer for every frame
 - **tippy-tap:** the mat lies a fifth of its width above the edge, so the golden ring can be seen as a whole before it fits and not only its upper half
 - **big-breaths:** where the room is low the word lies on the paper of the lantern instead of hanging below it, and the light flows behind the word
 - **Calm motion:** feet lift only a quarter, and what bursts lights up and fades instead of flying

@@ -170,7 +170,7 @@ function Side({ seat, table, width, up, swapped, onChoose }: SideProps) {
         testID={up ? 'mine' : 'other'}
       >
         <MarkedFace avatar={avatar} size={table.face} sign={nodded ? 'sign-check' : null} />
-        <View style={low && styles.narrow}>
+        <View style={low ? styles.narrow : styles.wide}>
           <Words kind={large ? 'strong' : 'label'} align={side} lines={little ? 1 : 2}>
             {name}
           </Words>
@@ -261,6 +261,8 @@ const styles = StyleSheet.create({
   beside: { alignItems: 'center', justifyContent: 'center', gap: SPACE.tiny, paddingHorizontal: SPACE.small },
   low: { flexDirection: 'row', gap: SPACE.small },
   narrow: { flexShrink: 1 },
+  // a line that has to fit needs to know how much room there is
+  wide: { alignSelf: 'stretch' },
   empty: {
     alignItems: 'center',
     justifyContent: 'center',

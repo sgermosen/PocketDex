@@ -38,7 +38,7 @@ export const trade = {
   notThisTime: 'Esta vez no',
   honest: {
     title: '¿Les gusta a\u00a0los\u00a0dos?',
-    text: '{mine} se muda con {name}. {theirs} se muda contigo: sin su nombre, y te conoce desde el principio. Tu página del álbum se queda.',
+    text: '{mine} se muda con {name}. {theirs} se muda contigo: sin su nombre, y te conoce desde el principio. Tu página del álbum se\u00a0queda.',
     notYet: 'Todavía no',
   },
   changed: 'Mira, ahora hay alguien distinto en la mesa.',

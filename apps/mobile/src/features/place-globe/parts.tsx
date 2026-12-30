@@ -95,6 +95,20 @@ export function Patch({ icon, size }: { icon: IconName; size: number }) {
   );
 }
 
+/** Where the globe ends earlier for somebody. The frame has the colour of that line on the map. */
+export function OwnTag({ children, size, maxWidth }: { children: string; size: number; maxWidth?: number }) {
+  return (
+    <Words
+      kind="label"
+      align="center"
+      style={[styles.tag, { fontSize: 12 * size, lineHeight: 16 * size, maxWidth }]}
+      testID="place-own"
+    >
+      {children}
+    </Words>
+  );
+}
+
 const styles = StyleSheet.create({
   leaf: { gap: SPACE.normal, paddingTop: SPACE.small },
   tight: { gap: SPACE.medium, paddingTop: 0 },
@@ -102,4 +116,13 @@ const styles = StyleSheet.create({
   words: { gap: SPACE.small },
   text: { alignSelf: 'center', maxWidth: 440 },
   patch: { alignSelf: 'center', borderWidth: 3, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
+  tag: {
+    alignSelf: 'center',
+    paddingHorizontal: 7,
+    borderWidth: 2,
+    borderColor: colours.honeyDeep,
+    borderRadius: 9,
+    backgroundColor: colours.paperLight,
+    overflow: 'hidden',
+  },
 });

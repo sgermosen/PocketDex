@@ -3,10 +3,10 @@
  * festival is and that it comes back, never how many days are left or what was missed. Same keys in src/es/festival.ts.
  */
 export const festival = {
-  dates: 'From {from} to {to}',
+  dates: 'From {from}\nto {to}',
   yearly: 'Comes back every year',
   /** On the poster of the next one, while no festival is on. */
-  begins: 'Begins on {date}',
+  begins: 'Begins on\n{date}',
   /** The small button beside the story. */
   listen: 'Read aloud',
   /** Said for a patch on the path, after its name and how far it is. */
