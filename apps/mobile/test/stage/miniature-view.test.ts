@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { createRig } from '../../src/stage/camera/rig.ts';
 import type { Margins, Screen } from '../../src/stage/camera/shots.ts';
 import { freeArea, poseOf, project } from '../../src/stage/camera/shots.ts';
-import { glassOf, overviewShot, TABLE_YAW } from '../../src/stage/globe/view.ts';
+import { worldsAt } from '../../src/stage/globe/flight.ts';
+import { atTheTable, glassOf, overviewShot, TABLE_YAW } from '../../src/stage/globe/view.ts';
 import type { V3 } from '../../src/stage/math.ts';
 
 const phone: Screen = { width: 390, height: 844 };
@@ -55,5 +57,30 @@ describe('the snow globe on the screen', () => {
       // with its foot it would be a quarter smaller
       expect(right - left).toBeGreaterThan(Math.min(free.width * 0.76, free.height * 1.05));
     }
+  });
+
+  it('stays whole when two fingers pull it as close as they can, on wide screens and on phones that fold, too', () => {
+    const wide: Array<[Screen, Margins]> = [
+      [{ width: 768, height: 1024 }, covered(80, 270)],
+      [{ width: 1024, height: 1366 }, covered(80, 270)],
+      [{ width: 840, height: 1120 }, covered(60, 250)],
+      [{ width: 840, height: 840 }, covered(60, 250)],
+      [{ width: 840, height: 840 }, covered(0, 0)],
+    ];
+    for (const [screen, margins] of [...wide, [tablet, covered(80, 270)], [phone, covered(80, 290)]] as const)
+      for (const radiusM of [200, 800, 2_000]) {
+        const rig = createRig();
+        const shot = overviewShot(radiusM, screen, margins);
+        rig.allow(atTheTable(radiusM));
+        rig.jump(shot);
+        rig.zoom(0.01);
+        rig.arrive();
+        const { little, mist } = worldsAt(rig.shot.distance, glassOf(radiusM));
+        const said = `${screen.width} x ${screen.height}, ${radiusM} m`;
+        expect(little, said).toBeCloseTo(1, 6);
+        expect(mist, said).toBeCloseTo(0, 6);
+        // and it is worth it: everything is at least twice as large
+        expect(shot.distance / rig.shot.distance, said).toBeGreaterThan(2);
+      }
   });
 });

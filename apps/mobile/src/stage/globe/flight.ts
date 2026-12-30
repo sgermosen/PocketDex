@@ -12,8 +12,8 @@ export interface Worlds {
   mist: number;
 }
 
-/** Distances of the camera, in radii of the glass. While the globe stands on its table no finger brings anybody closer than the first one. */
-const LITTLE_STANDS = 1.7;
+/** Distances of the camera, in radii of the glass. While the globe stands on its table no finger brings anybody closer than the first one (view.ts). */
+export const LITTLE_STANDS = 1.7;
 const ONLY_MIST = 0.95;
 const STREETS_STAND = 0.5;
 

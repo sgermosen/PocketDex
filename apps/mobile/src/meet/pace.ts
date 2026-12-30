@@ -16,6 +16,8 @@ export const COLOURS = {
 
 const SHORTEST = 1_800;
 
+/** A second-grader and a grandmother read aloud at this pace, and the voice of a phone is a little faster. Notes wait as long. */
+const PER_LETTER = 85;
+
 /** Time for one sentence: to read it slowly, or to hear it to the end. */
-export const pauseFor = (text: string, aloud: boolean): number =>
-  Math.max(SHORTEST, 700 + text.length * (aloud ? 85 : 50));
+export const pauseFor = (text: string): number => Math.max(SHORTEST, 700 + text.length * PER_LETTER);

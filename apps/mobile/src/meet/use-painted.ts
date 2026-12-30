@@ -1,16 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useWindowDimensions } from 'react-native';
 import { Easing, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { playFx } from '../fx/index.ts';
 import { useStageMissing } from '../stage/index.ts';
 import { useCue } from '../stage/scenes/use-cue.ts';
 import { useTheme } from '../ui/index.ts';
+import type { Room } from './Middle.tsx';
 
 /** From the cue to the second in which the Mist bursts, as on the stage. */
 const BURST_MS = 1_100;
 
-/** Moves of the painted friend. It hears whatever screens and games ask of the stage, and takes the same time for it. */
-export function usePainted() {
+/** Moves of the painted friend. It hears whatever screens and games ask of the stage, and takes the same time for it. room = where it sits. */
+export function usePainted(room: Room | null) {
   const { calm } = useTheme();
+  const { width } = useWindowDimensions();
+  /** Hearts come from the friend, wherever the words and buttons have pushed it. */
+  const from = room ? { at: { x: width / 2, y: room.middle } } : {};
   const missing = useStageMissing();
   const jump = useSharedValue(0);
   const shiver = useSharedValue(0);
@@ -66,17 +71,17 @@ export function usePainted() {
         withSpring(1, { damping: 8, stiffness: 170 }),
       );
       later(BURST_MS, () => {
-        playFx('burst', { tints: cue.tint });
+        playFx('burst', { ...from, tints: cue.tint });
         setFriend(true);
         later(350, () => hop(56));
-        later(1_100, () => playFx('hearts'));
+        later(1_100, () => playFx('hearts', from));
       });
     } else if (cue.cue === 'trick') {
       hop(64);
       if (!calm)
         spin.value = withSequence(withDelay(60, withTiming(1, { duration: 620 })), withTiming(0, { duration: 0 }));
     } else if (cue.cue === 'hearts') {
-      playFx('hearts');
+      playFx('hearts', from);
       hop(30);
     } else if (cue.cue === 'leave')
       away.value = withTiming(1, { duration: calm ? 900 : 1_700, easing: Easing.in(Easing.quad) });

@@ -276,24 +276,25 @@ function makePlayer(
   };
 }
 
-/** Children of two families who know each other. Some still wait for the grown-up on the other side. */
+/** Players of two families who know each other. Some still wait for the grown-up on the other side. */
 function addFriends(rng: Rng, players: readonly FakePlayer[], now: number): void {
-  const kids = players.filter((p) => p.role === 'kid');
   const person = ({ state }: FakePlayer) => ({ playerId: state.id, nickname: state.profile.nickname });
-  const yes = (kid: FakePlayer, at: number) => {
-    const by = players.find((p) => p.familyId === kid.familyId && p.role === 'adult')!;
+  const yes = (p: FakePlayer, at: number) => {
+    const by = p.role === 'adult' ? p : players.find((q) => q.familyId === p.familyId && q.role === 'adult')!;
     return { at, by: person(by) };
   };
-  for (const kid of kids.filter(() => rng.chance(0.4))) {
-    const other = rng.pick(kids);
-    if (other.familyId === kid.familyId || kid.friends.some((f) => f.playerId === other.state.id)) continue;
-    const start = Math.max(kid.createdAt, other.createdAt);
-    const since = Math.round(rng.range(start, now));
-    const [mine, theirs] = [yes(kid, since), rng.chance(0.8) ? yes(other, since) : undefined];
+  // the first one is whom the walk through the pages opens
+  for (const one of players.filter((p) => p === players[0] || rng.chance(0.4))) {
+    const other = rng.pick(players);
+    if (other.familyId === one.familyId || one.friends.some((f) => f.playerId === other.state.id)) continue;
+    const since = Math.round(rng.range(Math.max(one.createdAt, other.createdAt), now));
+    const [mine, theirs] = [yes(one, since), rng.chance(0.8) ? yes(other, since) : undefined];
     const status = theirs ? 'friend' : 'waiting';
-    kid.friends.push({ ...person(other), status, since, yesHere: mine, ...(theirs ? { yesThere: theirs } : {}) });
-    other.friends.push({ ...person(kid), status, since, ...(theirs ? { yesHere: theirs } : {}), yesThere: mine });
+    one.friends.push({ ...person(other), status, since, yesHere: mine, ...(theirs ? { yesThere: theirs } : {}) });
+    other.friends.push({ ...person(one), status, since, ...(theirs ? { yesHere: theirs } : {}), yesThere: mine });
   }
+  // as the real server shows them: friends before requests, and the newest first
+  for (const p of players) p.friends.sort((a, b) => a.status.localeCompare(b.status) || b.since - a.since);
 }
 
 /** The words of the real server. */

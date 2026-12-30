@@ -343,6 +343,8 @@ describe('data', () => {
         expect(at).toBeLessThanOrEqual(now);
       }
     }
+    const friendships = store.players.flatMap((p) => p.friends.map((f) => f.status));
+    expect(new Set(friendships)).toEqual(new Set(['friend', 'waiting']));
     for (const order of store.orders) {
       const { createdAt } = store.players.find((p) => p.state.id === order.forPlayerId)!;
       expect(order.createdAt).toBeGreaterThanOrEqual(createdAt);
@@ -366,7 +368,6 @@ describe('data', () => {
       yesHere: friend.yesThere,
       yesThere: friend.yesHere,
     });
-    expect(server.store.players.flatMap((p) => p.friends).some((f) => f.status === 'waiting')).toBe(true);
   });
 
   it('is the same every time, so that pictures can be compared', () => {

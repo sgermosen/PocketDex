@@ -16,11 +16,11 @@ export function pauseOf(
   aloud: boolean,
 ): number | null {
   // a sentence that is read to somebody is never cut off
-  const heard = aloud && words ? pauseFor(words, true) : 0;
+  const heard = aloud && words ? pauseFor(words) : 0;
   if (beat === 'meet') return Math.max(MEET_MS, heard);
   if (beat === 'feel' && found) return Math.max(FOUND_MS, heard);
   if (beat === 'soothe' && charm) return CHOSEN_MS;
-  if (beat === 'answer' && words) return pauseFor(words, aloud);
+  if (beat === 'answer' && words) return pauseFor(words);
   return null;
 }
 

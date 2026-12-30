@@ -8,7 +8,7 @@ import { charmEffect, ELEMENTS, effectOn } from '@game/core';
 import type { Locator } from '@playwright/test';
 import type { Game, Size } from './support/game.ts';
 import { expect, PATIENCE, test } from './support/game.ts';
-import { drawBesideThumb, drawDuet, drawLine, drawRibbon, goOn, stopTime, takeTime } from './support/meet.ts';
+import { drawBesideThumb, drawDuet, drawLine, drawRibbon, goOn, places, stopTime, takeTime } from './support/meet.ts';
 import { listen } from './support/voice.ts';
 
 const known = (id: SpeciesId) => content.speciesById.get(id)!;
@@ -478,12 +478,10 @@ test('a touch throws no half ribbon away, and the thumb that holds the phone tak
   await drawLine(game, circle(0, 0.4));
   const waits = game.text('Go on from the light.');
   await expect(waits).toBeVisible();
-  const { x, y, width } = await boxOf(part(game, 'ribbon-glass'));
-  const middle = { x: x + width / 2, y: y + width / 2 };
-  const [end] = circle(0.4, 1);
+  const place = await places(game);
   // on the friend behind the glass, and on the light itself
-  for (const spot of [middle, { x: x + 28 + end!.x * (width - 56), y: y + 28 + end!.y * (width - 56) }]) {
-    await twice(game, spot);
+  for (const spot of [{ x: 0.5, y: 0.5 }, circle(0.4, 1)[0]!]) {
+    await twice(game, place(spot));
     await game.page.waitForTimeout(500);
     await expect(waits).toBeVisible();
   }
@@ -569,7 +567,7 @@ test('somebody who is known already has a present instead of the question', asyn
   await game.picture('card-again', { also: ['small'] });
 });
 
-test('whoever only listens hears the page and the answer, and the voice leaves together with the card', async ({
+test('whoever only listens hears the name, the page and the answer, and the voice leaves together with the card', async ({
   game,
 }) => {
   const spoken = await listen(game);
@@ -579,12 +577,14 @@ test('whoever only listens hears the page and the answer, and the voice leaves t
   await walk(game);
   await playTo(game, 'ribbon', 'snoozle');
   await expect.poll(last).toBe('Draw along the light.');
-  const { seal, moment, askTogether } = known('snoozle');
+  const { name, seal, moment, askTogether } = known('snoozle');
   await drawRibbon(game, seal);
-  await expect.poll(last, { timeout: 20_000 * PATIENCE }).toBe(`${moment} ${askTogether}`);
+  await expect
+    .poll(last, { timeout: 20_000 * PATIENCE })
+    .toBe(`${name}. A new page in your album. ${moment} ${askTogether}`);
   // the second touch lies on the words that have moved there, and does not begin all over again
   await twice(game, await middleOf(game.control('We talked about it')));
-  await expect.poll(last).toBe(`${known('snoozle').name} heard every word.`);
+  await expect.poll(last).toBe(`${name} heard every word.`);
   await game.tap('On we go');
   await expect.poll(last).toBeNull();
 });

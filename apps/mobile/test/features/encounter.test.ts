@@ -9,6 +9,7 @@ import { pauseOf, TOUCH_MS } from '../../src/features/encounter/pace.ts';
 import type { Listeners } from '../../src/features/encounter/wick.ts';
 import { wickSays } from '../../src/features/encounter/wick.ts';
 import { pauseFor } from '../../src/meet/pace.ts';
+import { stayFor } from '../../src/ui/shell/toasts.ts';
 
 const WEDNESDAY = Date.parse('2026-10-14T14:00:00Z');
 type Effect = 'soft' | 'plain' | 'prickly';
@@ -390,11 +391,13 @@ it('shows the right face when an update has changed the feeling in the middle of
   expect(after.e).toMatchObject({ phase: 'soothe', feeling: 'right', feelings: scene.e.feelings });
 });
 
-it('leaves time to read, and more to listen', () => {
-  expect(pauseFor('Short.', false)).toBe(1_800);
+it('leaves as much time to read a sentence as a note of the game does', () => {
+  expect(pauseFor('Short.')).toBe(1_800);
   const long = 'Con un gorro de musgo, cualquier piedra se siente elegante.';
-  expect(pauseFor(long, false)).toBeGreaterThan(3_000);
-  expect(pauseFor(long, true)).toBeGreaterThan(pauseFor(long, false) + 1_500);
+  for (const aloud of [true, false])
+    expect(pauseOf({ beat: 'answer', found: true, charm: 'cozy' }, long, aloud)).toBe(pauseFor(long));
+  // whoever begins to read when a note has been noticed is through with it at the same time
+  expect(pauseFor(long)).toBeGreaterThan(stayFor(long, 1) - 1_200);
 });
 
 it('waits for somebody in every beat in which there is something to do', () => {
@@ -408,11 +411,11 @@ it('waits for somebody in every beat in which there is something to do', () => {
 });
 
 it('opens the picture for whoever cannot wait before the shortest answer ends by itself', () => {
-  expect(TOUCH_MS.answer).toBeLessThan(pauseFor('', false));
+  expect(TOUCH_MS.answer).toBeLessThan(pauseFor(''));
 });
 
 it('never cuts off a sentence that is read to somebody', () => {
   const words = 'Dreams come easily under a blanket.';
   for (const beat of ['meet', 'feel', 'answer'] as const)
-    expect(pauseOf({ beat, found: true, charm: null }, words, true), beat).toBe(pauseFor(words, true));
+    expect(pauseOf({ beat, found: true, charm: null }, words, true), beat).toBe(pauseFor(words));
 });
