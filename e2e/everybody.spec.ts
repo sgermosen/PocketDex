@@ -323,6 +323,123 @@ test('a phone that is folded while they play', everyScreen, async ({ game }) => 
     () => calm(game),
   );
 });
+/** Lays something bad at the end of a page, below everything that can be seen at once. It comes back when the page is opened anew. */
+const spoil = (game: Game, screen: ScreenId, bad: string): Promise<void> =>
+  game.page.evaluate(
+    ({ screen, bad }) => {
+      const world = globalThis as { __spoiled?: ReturnType<typeof setInterval> };
+      clearInterval(world.__spoiled);
+      for (const old of document.querySelectorAll('.spoiled')) old.remove();
+      const lay = (): void => {
+        const page = document.querySelector(`[data-testid="screen-${screen}"]:not([aria-hidden=true])`);
+        const rows = page?.querySelectorAll('[role=button],[role=heading]');
+        const last = rows?.[rows.length - 1];
+        if (!last || page?.querySelector('.spoiled')) return;
+        const box = document.createElement('div');
+        box.className = 'spoiled';
+        box.innerHTML = bad;
+        last.parentElement!.append(box);
+        for (const one of box.querySelectorAll<HTMLElement>('[data-does]')) {
+          const does = one.dataset.does;
+          const start = performance.now();
+          const now = () => performance.now() - start;
+          if (does === 'flicker')
+            setInterval(() => {
+              one.style.opacity = Math.floor(now() / 100) % 2 ? '1' : '0';
+            }, 25);
+          if (does === 'slide')
+            setInterval(() => {
+              one.style.transform = `translateX(${6 * Math.sin((now() / 1_000) * Math.PI)}px)`;
+            }, 25);
+          if (does === 'asks')
+            one.onclick = () => {
+              const next = one.cloneNode(true) as HTMLElement;
+              next.onclick = () => next.replaceWith('Everything is gone');
+              one.replaceWith(next);
+              box.append('Shall everything go?');
+            };
+        }
+      };
+      lay();
+      world.__spoiled = setInterval(lay, 50);
+    },
+    { screen, bad },
+  );
+/** A machine that is always green is worse than none. So everything that it has to see is done wrong here, one thing after the other. */
+test('it says no: every kind of mistake is found, also at the lower end of a page', async ({ game }) => {
+  test.setTimeout(180_000);
+  await game.open(openAs({ size: 'small' }));
+  await calm(game);
+  const block = (style: string, inside = '') => `<div style="width:60px;height:60px;${style}">${inside}</div>`;
+  const cases: Array<[what: string, bad: string, look: () => Promise<string[]>, says: RegExp]> = [
+    [
+      'a button of 30 points',
+      '<div role="button" aria-label="Tiny" style="width:30px;height:30px"></div>',
+      () => beyond(game),
+      /"Tiny" is only 30 x 30 points/,
+    ],
+    [
+      'a button without a name',
+      '<div role="button" style="width:60px;height:60px"></div>',
+      () => beyond(game),
+      /a control without a name/,
+    ],
+    [
+      'a text that is cut',
+      block('height:20px;overflow:hidden;white-space:nowrap;font-size:16px', 'Whispering Marmalade'),
+      () => beyond(game),
+      /a text is cut: "Whispering/,
+    ],
+    [
+      'letters that nobody can read',
+      block('font-size:9px', 'tiny'),
+      () => beyond(game),
+      /too small to read \(9 px\): "tiny"/,
+    ],
+    [
+      'a word that is torn apart',
+      block('overflow-wrap:anywhere;font-size:20px', 'Wardrobes'),
+      () => torn(front(game)),
+      /"Wardrobes" is torn apart/,
+    ],
+    [
+      'a button that nobody can reach',
+      '<div style="height:60px;overflow:hidden"><div role="button" aria-label="Far" style="margin-top:90px;height:60px"></div></div>',
+      () => unreachable(front(game)),
+      /"Far"/,
+    ],
+  ];
+  const quiet: string[] = [];
+  await everywhere(game, ['credits', 'trades'], async (screen) => {
+    if (screen === 'credits')
+      for (const [what, bad, look, says] of cases) {
+        await spoil(game, screen, bad);
+        await settled(game);
+        if (!says.test((await look()).join('\n'))) quiet.push(what);
+      }
+    else {
+      const still = async (): Promise<string[]> => {
+        await settled(game);
+        return whatMoves(game, await game.page.screenshot(), false);
+      };
+      await spoil(game, screen, '');
+      await atRest(game);
+      expect(await still(), 'nothing moves before it is spoiled').toEqual([]);
+      for (const does of ['flicker', 'slide']) {
+        await spoil(game, screen, block('background:#d33', '').replace('<div', `<div data-does="${does}"`));
+        if (!/something moves/.test((await still()).join())) quiet.push(does);
+      }
+      const asks = '<div role="button" aria-label="Yes" data-does="asks" style="width:60px;height:60px"></div>';
+      await spoil(game, screen, asks);
+      await settled(game);
+      const answered = (await quickFinger(game, screen, screen)).join();
+      if (!answered.includes('the second touch of "Yes" lands on "Yes"'))
+        quiet.push('a question that is answered twice');
+    }
+  });
+  expect(quiet, 'nobody has said a word about').toEqual([]);
+});
+
 /** Moves the longest list of the page to a share of its way, or on by a part of its window, and says where it is. */
 const scroll = (game: Game, to: { share?: number; by?: number; at?: number }): Promise<number> =>
   front(game).evaluate((layer, { share, by, at }) => {

@@ -52,13 +52,15 @@ const PLASTER = ['#fff0d6', '#ffdf9e', '#f9bfae', '#b9d8f2', '#cbe6b8'].map(colo
 
 /** Paint for a wall: about this light, and never lost in front of the ground, like a white house in the snow. */
 function plaster(c: Colour, light: number, land: readonly Colour[]): Colour {
-  for (let step = 0; step <= 0.14; step += 0.01) {
-    for (const wished of [light + step, light - step]) {
-      const wall = atLightness(c, wished, 1.12);
-      if (wished > 0.79 && wished < 0.975 && land.every((one) => difference(wall, one) > 0.075)) return wall;
+  for (const vivid of [1.12, 1.6, 2.1]) {
+    for (let step = 0; step <= 0.14; step += 0.01) {
+      for (const wished of [light + step, light - step]) {
+        const wall = atLightness(c, wished, vivid);
+        if (wished > 0.79 && wished < 0.975 && land.every((one) => difference(wall, one) > 0.075)) return wall;
+      }
     }
   }
-  return atLightness(c, light, 1.5);
+  return c;
 }
 
 export function paletteOf(theme: RealmTheme): Palette {
@@ -82,16 +84,17 @@ export function paletteOf(theme: RealmTheme): Palette {
   const green = apartFrom(snowy(mix(tone(LEAF, dark ? -0.12 : 0.02), ground, 0.15), 0.62), land, 0.085);
   const brightest = Math.max(...land.map(lightness));
   const wallLight = dark ? 0.84 : 0.93;
-  const kerb = apartFrom(tone(mix(path, CREAM, 0.5), 0.02), land, 0.14);
-  const street = apartFrom(dark ? mix(path, ground, 0.3) : mix(path, alt, 0.34), [...land, kerb], 0.06);
-  // lighter than anything beside it: whoever looks at the picture for one second knows where the way goes. Where the ground is as light as
-  // snow or a tablecloth, the way has the colour of honey instead
+  // The way is lighter than anything beside it: whoever looks at the picture for one second knows where it goes. Where the ground is as light
+  // as snow or a tablecloth, it has the colours of honey and gingerbread instead.
+  const honey = brightest > 0.89 ? atLightness(mix(path, HONEY, 0.6), 0.83) : null;
+  const kerb = apartFrom(honey ? tone(honey, -0.09, 1.1) : tone(mix(path, CREAM, 0.5), 0.02), land, 0.14);
+  const street = apartFrom(honey ?? (dark ? mix(path, ground, 0.3) : mix(path, alt, 0.34)), [...land, kerb], 0.06);
   const pale = mix(path, CREAM, 0.35);
-  const way =
-    brightest > 0.89
-      ? atLightness(mix(path, HONEY, 0.6), 0.83)
-      : atLightness(pale, Math.max(lightness(pale), brightest + 0.05));
-  const trail = apartFrom(way, [...land, green], 0.065);
+  const trail = apartFrom(
+    honey ?? atLightness(pale, Math.max(lightness(pale), brightest + 0.05)),
+    [...land, green],
+    0.065,
+  );
   return {
     ground,
     farGround: middle,

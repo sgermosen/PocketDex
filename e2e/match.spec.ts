@@ -200,7 +200,7 @@ test('the ring: a finger anywhere below, measured when it comes down, and a ques
   expect(await ringWay(game)).toBeGreaterThan(0.6);
 
   // in the middle of it somebody wants to go
-  const shield = game.page.getByTestId('first-moments');
+  const shield = game.page.getByTestId('first-moments').filter({ visible: true });
   const leave = async (question: string | RegExp) => {
     // what has just come up catches the first touches, and with held time it would do that for ever
     for (let step = 0; step < 50 && (await shield.count()); step++) await pass(game, 0.2);
