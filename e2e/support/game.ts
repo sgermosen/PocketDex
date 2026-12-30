@@ -141,8 +141,12 @@ export class Game {
   async tap(name: string | RegExp): Promise<void> {
     await this.control(name).first().click();
   }
-  /** Lays one finger on each of these places at the same time, and lifts all of them after a while. */
+  /**
+   * Lays one finger on each of these places at the same time, and lifts all of them after a while. A page that has just come does not
+   * hear anybody for a blink (`FirstMoments`): a tap waits for that by itself, these fingers have to be told.
+   */
   async hold(names: Array<string | RegExp>, ms: number): Promise<void> {
+    await expect(this.page.getByTestId('first-moments')).toHaveCount(0);
     const touchPoints: Array<{ x: number; y: number; id: number }> = [];
     for (const [id, name] of names.entries()) {
       const box = await this.control(name).first().boundingBox();

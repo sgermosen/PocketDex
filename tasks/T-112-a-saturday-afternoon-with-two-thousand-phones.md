@@ -60,3 +60,11 @@ All families go out when the sun shines: on Saturday between three and six. `doc
 
 ## Where it stands
 Just started.
+
+## Where it stands
+**Works** (2026-12-30, tried against one server with its small database): `npm run load -- doors|morning|walk|release|line` (`tools/load.ts`, parts in `tools/load/`), the report, `tools/test/load.test.ts`.
+`infra/load.sh`, `infra/compose.load.yml` and `.github/workflows/load.yml` are written; a small run with containers is on its way on GitHub.
+
+**Start it on GitHub:** `node tools/save.mjs --trailer "[load] families=5 minutes=3"`. Read it: `gh api repos/OWNER/REPO/actions/workflows/load.yml/runs`, then the log of the job. The first lines of `infra/load.sh` list the settings.
+
+**Missing:** the runs with 100, 500 and 1,000 families, the tables in `infra/README.md` and `docs/DEPLOYMENT.md`, repairs of what is slow.
