@@ -1,0 +1,210 @@
+import { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { nav } from '../../nav/index.ts';
+import { services } from '../../services/index.ts';
+import { watchForeground } from '../../state/foreground.ts';
+import { useDevice } from '../../state/index.ts';
+import {
+  askToRemind,
+  daysWith,
+  hoursFor,
+  mayRemind,
+  minuteFor,
+  REMINDER_STEP,
+  SUGGESTION,
+} from '../../state/reminder.ts';
+import {
+  Button,
+  Card,
+  colours,
+  feel,
+  Icon,
+  Page,
+  Plate,
+  Row,
+  Rows,
+  SPACE,
+  Stepper,
+  Toggle,
+  useText,
+  Words,
+} from '../../ui/index.ts';
+import { SCHOOL_DAYS, WEEKEND, weekdayName } from './remind.ts';
+
+/** One or two days a week and an hour. Everything counts at once, as in the rules: "Done" only closes. */
+export function RemindTray() {
+  const t = useText();
+  const { fontScale } = useWindowDimensions();
+  const reminder = useDevice((d) => d.settings.reminder);
+  const isOn = reminder !== null;
+  /** What was chosen last. Whoever takes the last day away or switches it off and on again finds the rest as it was. */
+  const wish = useRef(reminder ?? SUGGESTION);
+  /** Without a day it is off, but the days stay where they are: somebody is about to choose another one. */
+  const [open, setOpen] = useState(isOn);
+  const [quiet, setQuiet] = useState(false);
+  const asking = useRef(false);
+
+  // the phone was told to keep us quiet after the switch was on, or it lets us speak again
+  useEffect(() => {
+    let here = true;
+    const look = (): void =>
+      void mayRemind(services).then((may) => {
+        if (here) setQuiet((before) => !may && (before || useDevice.getState().settings.reminder !== null));
+      });
+    look();
+    const stop = watchForeground((back) => back && look());
+    return () => {
+      here = false;
+      stop();
+    };
+  }, []);
+
+  /** The phone asks only now, when somebody has said that they want it. */
+  async function save(days: readonly number[]): Promise<void> {
+    if (asking.current) return;
+    if (!isOn) {
+      asking.current = true;
+      const may = await askToRemind(services).finally(() => {
+        asking.current = false;
+      });
+      setQuiet(!may);
+      if (!may) {
+        feel.softNo();
+        AccessibilityInfo.announceForAccessibility(t('parents.remind.quiet'));
+        return;
+      }
+    }
+    wish.current = { ...wish.current, days: [...days] };
+    setOpen(true);
+    useDevice.getState().change({ reminder: { days: [...days], minute: minuteFor(days, wish.current.minute) } });
+  }
+  function switchOff(): void {
+    useDevice.getState().change({ reminder: null });
+  }
+  function touch(day: number): void {
+    const days = daysWith(reminder?.days ?? [], day);
+    if (days.length > 0) return void save(days);
+    switchOff();
+  }
+
+  const days = reminder?.days ?? [];
+  const { from, to } = hoursFor(days);
+  const minute = reminder?.minute ?? wish.current.minute;
+  const plate = (day: number, style: 'long' | 'short') => (
+    <Plate
+      key={day}
+      role="checkbox"
+      label={weekdayName(t, day)}
+      selected={days.includes(day)}
+      tick={days.includes(day)}
+      feeling={days.includes(day) ? 'off' : 'on'}
+      onPress={() => touch(day)}
+      style={[styles.day, { flexBasis: Math.round((style === 'long' ? 110 : 44) * Math.min(fontScale, 1.7)) }]}
+      testID={`remind-day-${day}`}
+    >
+      <Words kind="strong" lines={1} align="center">
+        {weekdayName(t, day, style)}
+      </Words>
+    </Plate>
+  );
+
+  return (
+    <Page
+      title={t('parents.remind.title')}
+      onBack={nav.back}
+      backSign="close"
+      testID="remind"
+      footer={<Button label={t('common.button.done')} icon="sign-check" wide onPress={nav.back} testID="remind-done" />}
+    >
+      <Rows>
+        <Row
+          icon="watch"
+          title={t('parents.remind.switch')}
+          text={t('parents.remind.silent')}
+          end={
+            <Toggle
+              value={isOn}
+              label={t('parents.remind.switch')}
+              onChange={(on) => {
+                if (on) return void save(wish.current.days);
+                switchOff();
+                setOpen(false);
+              }}
+              testID="remind-switch"
+            />
+          }
+        />
+      </Rows>
+
+      {quiet ? (
+        <Card look="felt" colour={colours.honey} style={styles.quiet} testID="remind-quiet">
+          <Words>{t('parents.remind.quiet')}</Words>
+          <Button
+            label={t('parents.remind.phone')}
+            icon="settings"
+            kind="secondary"
+            onPress={() => services.device.openSettings()}
+            testID="remind-phone"
+          />
+        </Card>
+      ) : null}
+
+      {isOn || open ? (
+        <>
+          <View style={styles.part}>
+            <Words kind="strong">{t('parents.remind.days')}</Words>
+            <View style={styles.days}>{WEEKEND.map((day) => plate(day, 'long'))}</View>
+            <View style={styles.days}>{SCHOOL_DAYS.map((day) => plate(day, 'short'))}</View>
+          </View>
+          <View style={styles.part}>
+            <Words kind="strong">{t('parents.remind.hour')}</Words>
+            <View style={styles.hour}>
+              <Stepper
+                value={minute}
+                min={from}
+                max={to}
+                step={REMINDER_STEP}
+                format={(value) => t.time(value)}
+                label={t('parents.remind.hour')}
+                lessLabel={t('parents.remind.earlier')}
+                moreLabel={t('parents.remind.later')}
+                onChange={(next) => {
+                  wish.current = { ...wish.current, minute: next };
+                  if (isOn) useDevice.getState().change({ reminder: { days, minute: next } });
+                }}
+                testID="remind-hour"
+              />
+            </View>
+            {from > hoursFor([]).from ? (
+              <Words kind="label" color="soft" align="center">
+                {t('parents.remind.school', { time: t.time(from) })}
+              </Words>
+            ) : null}
+          </View>
+          <View style={styles.part}>
+            <Words kind="strong">{t('parents.remind.how')}</Words>
+            <Card style={styles.note} testID="remind-note">
+              <Icon name="lantern" size={40} />
+              <View style={styles.words}>
+                <Words kind="label" color="soft">
+                  {t('common.word.game')}
+                </Words>
+                <Words>{t('parents.remind.note')}</Words>
+              </View>
+            </Card>
+          </View>
+        </>
+      ) : null}
+    </Page>
+  );
+}
+
+const styles = StyleSheet.create({
+  part: { gap: SPACE.small },
+  days: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.small },
+  day: { flexGrow: 1, flexShrink: 1 },
+  hour: { alignItems: 'center' },
+  quiet: { gap: SPACE.medium },
+  note: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
+  words: { flex: 1, gap: 2 },
+});

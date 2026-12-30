@@ -5,6 +5,8 @@ import { Button, Icon, Page, Row, Rows, SPACE, useText, Words } from '../../ui/i
 import { ChildCard } from './ChildCard.tsx';
 import { doors, newsOf, reasonOf } from './doors.ts';
 import { NewsCard, NoNumbers } from './News.tsx';
+import { RemindTray } from './RemindTray.tsx';
+import { remindText } from './remind.ts';
 import { lastWalk, lastWalkText, questionFor } from './report.ts';
 import { choose, useFamily } from './use-days.ts';
 
@@ -22,6 +24,8 @@ export function ParentsScreen() {
   const family = useFamily();
   const species = useGame((g) => g.content.species);
   const trail = useGame((g) => g.player.trail);
+  const isGrownUp = useGame((g) => g.player.profile.ageBand === 'adult');
+  const reminder = useDevice((d) => d.settings.reminder);
   const { holder, now } = family;
 
   const news = newsOf(session);
@@ -102,6 +106,17 @@ export function ParentsScreen() {
             />
           ))}
       </Rows>
+      {isGrownUp ? (
+        <Rows>
+          <Row
+            icon="watch"
+            title={t('parents.remind.title')}
+            text={remindText(t, reminder)}
+            onPress={() => nav.tray(RemindTray)}
+            testID="remind-row"
+          />
+        </Rows>
+      ) : null}
       {holder === 'child' ? (
         <Words align="center" color="soft">
           {t('parents.elsewhere')}

@@ -6,12 +6,12 @@ import type {
   HapticsService,
   LocalStorage,
   NotificationService,
-  Permission,
   SecureStorage,
 } from '../../contracts/services.ts';
 import type { PackFiles } from '../assets/packs.ts';
 import { HEART_MS } from '../shared/timing.ts';
 import { diary, write } from './diary.ts';
+import { simulation } from './simulation.ts';
 
 // ---------------------------------------------------------------- storage
 
@@ -127,13 +127,8 @@ export const haptics: HapticsService = {
   },
 };
 
-let allowed: Permission = 'unasked';
 export const notifications: NotificationService = {
-  status: async () => allowed,
-  async request() {
-    allowed = 'granted';
-    return allowed;
-  },
+  ...simulation.notes,
   async schedule(note) {
     diary.notes = [...diary.notes.filter((n) => n.id !== note.id), note];
   },
