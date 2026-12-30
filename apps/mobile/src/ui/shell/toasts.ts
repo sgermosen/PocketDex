@@ -123,28 +123,31 @@ export function noteSpot(place: NotePlace): NoteSpot {
 }
 
 /**
- * free = in the middle. small = there too, in smaller letters. tight = small, and large letters grow only a little. toLeft and toRight are small as
- * well and leave the buttons at the other edge alone.
+ * free = in the middle. small = there too, in smaller letters. tight = small, and large letters grow only a little. least = they do not grow at
+ * all. toLeft and toRight are small as well and leave the buttons at the other edge alone.
  */
-export type NoteShape = 'free' | 'small' | 'tight' | 'toLeft' | 'toRight';
+export type NoteShape = 'free' | 'small' | 'tight' | 'least' | 'toLeft' | 'toRight';
 /** So high may a note be before it touches the way back of the highest sheet that there can be. */
 const OVER_A_SHEET = 66;
 /** And so high over the HUD: right below it a walk has the button to the campfire. */
-const OVER_THE_HUD = 101;
+const OVER_THE_HUD = 84;
 /** Two lines of normal letters. */
 const TWO_LINES = 72;
 
 export function noteShape(place: NotePlace, high: Partial<Record<NoteShape, number>>): NoteShape {
   const { stage, typing, leftHanded, width } = place;
   const spot = noteSpot(place);
-  const { free = 0, small = 0 } = high;
+  const { free = 0, small = 0, tight = 0 } = high;
   if (spot === 'title') return 'toRight';
   if (width >= WIDE) return 'free';
   if (spot === 'sheet') {
     const room = typing ? OVER_A_SHEET - 16 : OVER_A_SHEET;
     return free <= room ? 'free' : small <= room ? 'small' : 'toRight';
   }
-  if (spot === 'hud') return free <= TWO_LINES ? 'free' : small <= OVER_THE_HUD ? 'small' : 'tight';
+  if (spot === 'hud') {
+    if (free <= TWO_LINES) return 'free';
+    return small <= OVER_THE_HUD ? 'small' : tight <= OVER_THE_HUD ? 'tight' : 'least';
+  }
   if (stage && isLow(place)) return leftHanded ? 'toRight' : 'toLeft';
   return free <= TWO_LINES ? 'free' : 'small';
 }

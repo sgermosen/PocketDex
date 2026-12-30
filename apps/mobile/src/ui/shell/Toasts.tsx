@@ -113,6 +113,8 @@ function Note({ note, others, rests, place, way }: NoteProps) {
   const small = shape !== 'free';
   const aside = shape === 'toLeft' || shape === 'toRight' ? shape : null;
 
+  const most = shape === 'least' ? 1 : shape === 'tight' || (aside && !place.sheet) ? TIGHT : null;
+
   const { id, text, over = false } = note;
   const leave = (): void => void sendAway(id);
 
@@ -179,7 +181,7 @@ function Note({ note, others, rests, place, way }: NoteProps) {
       >
         <View style={seam(mix(tint, colours.paper, 0.5), 5, 24)} />
         <Pressable
-          style={[styles.press, small && styles.closer]}
+          style={[styles.press, small && styles.closer, (shape === 'tight' || shape === 'least') && styles.flat]}
           accessibilityRole="button"
           accessibilityLabel={note.text}
           testID="toast"
@@ -200,7 +202,7 @@ function Note({ note, others, rests, place, way }: NoteProps) {
             <Words
               kind={small ? 'label' : 'strong'}
               lines={6}
-              {...(shape === 'tight' ? { maxFontSizeMultiplier: TIGHT } : {})}
+              {...(most ? { maxFontSizeMultiplier: most } : {})}
               style={styles.text}
             >
               {note.text}
@@ -232,6 +234,7 @@ const styles = StyleSheet.create({
     paddingLeft: 9,
     paddingRight: SPACE.large,
   },
+  flat: { paddingVertical: 4 },
   closer: { gap: SPACE.small, paddingRight: SPACE.normal },
   patch: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
   // a long word in large letters: the letters give way, not the edge of the screen

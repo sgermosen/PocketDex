@@ -79,6 +79,7 @@ it('never reaches the button to the campfire below the HUD: the letters give way
   expect(noteShape(GLOBE, { free: 69 }), 'two lines').toBe('free');
   expect(noteShape(GLOBE, { free: 93 }), 'three lines').toBe('small');
   expect(noteShape(GLOBE, { free: 144, small: 111 }), 'three large lines').toBe('tight');
+  expect(noteShape(GLOBE, { free: 192, small: 171, tight: 133 }), 'a long sentence').toBe('least');
 });
 
 it('leaves the round buttons of a low screen without a HUD alone, at the edge of either thumb', () => {

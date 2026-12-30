@@ -61,7 +61,8 @@ const situation = (game: Game): Promise<string> =>
       text(question ?? undefined),
       text([...layers].at(-1)),
       chosen,
-      JSON.stringify([player.wallet, player.bag, player.team, Object.keys(player.creatures).length]),
+      // whoever takes a break and comes back sits on the last chair
+      JSON.stringify([player.wallet, player.bag, [...player.team].sort(), Object.keys(player.creatures).length]),
     ].join('\n');
   });
 const kindOf = (key: string): string => key.replace(/\d+/g, '#').replace(/([a-z]+-)[\w-]+ #$/, '$1');
