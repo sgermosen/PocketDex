@@ -136,6 +136,7 @@ describe('goals as pictures', () => {
     );
     expect(sentenceOf({ kind: 'feeling', count: 1, mood: 'sleepy' }, content, es)).toContain('Con sueño');
     expect(pictureOf({ kind: 'ribbon', count: 2, seal: 'heart' }, content).icon).toBe('ribbon-heart');
+    expect(pictureOf({ kind: 'levelup', count: 1 }, content)).toMatchObject({ icon: 'brumigo', about: 'thread' });
     expect(pictureOf({ kind: 'feeling', count: 2, mood: 'shy' }, content).icon).toBe('mood-shy');
   });
 
