@@ -180,8 +180,12 @@ describe('the monthly limit', () => {
     const possible = Math.floor(BALANCE.limits.monthlyCapCents / offer.cents);
     expect(possible).toBeLessThan(family.length);
     // an order that forgot to lock the family would wait at this door as well, but only after it has counted the others
-    const orders = family.map(({ id }) => () => order(parent, offer.id, id));
-    const answers = await atOnce(world, 0, familyOf(parent), orders);
+    const answers = await atOnce(
+      world,
+      0,
+      familyOf(parent),
+      family.map(({ id }) => () => order(parent, offer.id, id)),
+    );
     expect(answers.filter((a) => a.status === 200)).toHaveLength(possible);
     expect(answers.flatMap((a) => a.error ?? [])).toEqual(Array(family.length - possible).fill('monthlyCap'));
   });

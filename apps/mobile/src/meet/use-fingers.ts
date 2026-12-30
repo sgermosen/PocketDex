@@ -7,40 +7,31 @@ import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 import type { RibbonPoint } from '../fx/index.ts';
 import { addPoint } from '../fx/index.ts';
 import { useInFront } from '../nav/index.ts';
+import type { Hand, Measures } from './hands.ts';
+import { lineFor, NOBODY, wayOf } from './hands.ts';
 
-/** One line that waits for a finger, or follows one. */
-interface Hand {
-  /** Id of the touch that draws it. */
-  finger: number;
-  open: boolean;
-  /** Half a ribbon lies there already, and a finger near its end goes on. */
-  waits: boolean;
-  /** Place of its light. */
-  at: RibbonPoint;
-  /** Drawn since the finger came down, and since the last tick. */
-  way: number;
-  sinceTick: number;
+const IDLE = { finger: NOBODY, sure: false, kept: 0, way: 0, sinceTick: 0 };
+/** What a finger has done that has no line. */
+interface Loose {
+  id: number;
+  path: RibbonPoint[];
 }
-const NOBODY = -1;
-const IDLE = { finger: NOBODY, way: 0, sinceTick: 0 };
 
 export interface FingersProps {
   /** Two at most: one person has one line, two people have one half each. Points of the pane. */
   lines: ReadonlyArray<{ open: boolean; waits: boolean; at: Vec2; length: number; ribbon: SharedValue<RibbonPoint[]> }>;
-  /** A finger this near to the light goes on with the ribbon that waits there. */
-  reach: number;
+  measures: Measures;
   onBegin(line: number, goesOn: boolean): void;
   /** Twelve times on a whole line. way = points since the finger came down. */
   onTick(line: number, way: number): void;
-  onLift(line: number, drawn: RibbonPoint[]): void;
+  /** kept = so many points of `drawn` lay there before the finger came. */
+  onLift(line: number, drawn: RibbonPoint[], way: number, kept: number): void;
 }
 
-/**
- * Whose finger draws which line. Everything runs on the UI thread, so that the ribbon stays under the finger. A touch belongs to the
- * nearest light that is free, until it is lifted.
- */
-export function useFingers({ lines, reach, onBegin, onTick, onLift }: FingersProps) {
+/** Fingers draw the lines, each its own. Everything runs on the UI thread, so that the ribbon stays under the finger. */
+export function useFingers({ lines, measures, onBegin, onTick, onLift }: FingersProps) {
   const hands = useSharedValue<Hand[]>([]);
+  const loose = useSharedValue<Loose[]>([]);
   const [lifts, setLifts] = useState(0);
   const latest = useRef({ onBegin, onTick, onLift });
   latest.current = { onBegin, onTick, onLift };
@@ -48,8 +39,8 @@ export function useFingers({ lines, reach, onBegin, onTick, onLift }: FingersPro
     () => ({
       begin: (line: number, goesOn: boolean) => latest.current.onBegin(line, goesOn),
       tick: (line: number, way: number) => latest.current.onTick(line, way),
-      lift: (line: number, drawn: RibbonPoint[]) => {
-        latest.current.onLift(line, drawn);
+      lift: (line: number, drawn: RibbonPoint[], way: number, kept: number) => {
+        latest.current.onLift(line, drawn, way, kept);
         setLifts((count) => count + 1);
       },
     }),
@@ -68,28 +59,36 @@ export function useFingers({ lines, reach, onBegin, onTick, onLift }: FingersPro
   const ribbons = lines.map((line) => line.ribbon);
   const ticks = lines.map((line) => line.length / 12);
 
-  const down = (id: number, p: RibbonPoint): void => {
+  /** Gives this finger a line, if it wants to draw and there is one for it. */
+  const begin = (id: number, path: RibbonPoint[]): void => {
     'worklet';
-    let line = -1;
-    let near = Number.POSITIVE_INFINITY;
-    hands.value.forEach((hand, i) => {
-      const far = Math.hypot(p.x - hand.at.x, p.y - hand.at.y);
-      if (!hand.open || hand.finger !== NOBODY || far >= near) return;
-      near = far;
-      line = i;
-    });
-    const ribbon = ribbons[line];
-    if (!ribbon) return;
-    const goesOn = hands.value[line]!.waits && near < reach;
-    ribbon.value = goesOn ? addPoint(ribbon.value, p, 5, 400) : [p];
-    hands.value = hands.value.map((hand, i) => (i === line ? { ...hand, finger: id, way: 0, sinceTick: 0 } : hand));
+    const others = loose.value.filter((one) => one.id !== id);
+    const found = lineFor(hands.value, path, measures);
+    const ribbon = found && ribbons[found.line];
+    if (!found || !ribbon) {
+      loose.value = [...others, { id, path }];
+      return;
+    }
+    const { line, sure } = found;
+    const goesOn = sure && hands.value[line]!.waits;
+    const before = goesOn ? ribbon.value : [];
+    ribbon.value = [...before, ...path];
+    const mine = { finger: id, sure, kept: before.length, way: wayOf(path), sinceTick: 0 };
+    hands.value = hands.value.map((hand, i) => (i === line ? { ...hand, ...mine } : hand));
+    // a thumb that has slipped a little while nobody was drawing starts from there again
+    loose.value = others.map((one) => ({ id: one.id, path: one.path.slice(-1) }));
     scheduleOnRN(tell.begin, line, goesOn);
   };
   const move = (id: number, p: RibbonPoint): void => {
     'worklet';
     const line = hands.value.findIndex((hand) => hand.finger === id);
     const ribbon = ribbons[line];
-    if (!ribbon) return;
+    if (!ribbon) {
+      const path = loose.value.find((one) => one.id === id)?.path;
+      const further = path && addPoint(path, p, 5, 400);
+      if (further && further !== path) begin(id, further);
+      return;
+    }
     const before = ribbon.value;
     const after = addPoint(before, p, 5, 400);
     if (after === before) return;
@@ -106,12 +105,14 @@ export function useFingers({ lines, reach, onBegin, onTick, onLift }: FingersPro
   };
   const up = (id: number): void => {
     'worklet';
+    loose.value = loose.value.filter((one) => one.id !== id);
     const line = hands.value.findIndex((hand) => hand.finger === id);
     const ribbon = ribbons[line];
     if (!ribbon) return;
+    const { way, kept } = hands.value[line]!;
     // closed until it is clear what has become of the ribbon, so that a quick finger does not mix two of them
     hands.value = hands.value.map((hand, i) => (i === line ? { ...hand, finger: NOBODY, open: false } : hand));
-    scheduleOnRN(tell.lift, line, ribbon.value);
+    scheduleOnRN(tell.lift, line, ribbon.value, way, kept);
   };
 
   // something lies over the pane, for example because somebody walks on: the finger below it has let go
@@ -124,13 +125,14 @@ export function useFingers({ lines, reach, onBegin, onTick, onLift }: FingersPro
     scheduleOnUI(() => {
       'worklet';
       for (const { finger } of hands.value) if (finger !== NOBODY) lift(finger);
+      loose.value = [];
     });
-  }, [inFront, hands]);
+  }, [inFront, hands, loose]);
 
   return useManualGesture({
     onTouchesDown: (event) => {
       'worklet';
-      for (const { id, x, y } of event.changedTouches) down(id, { x, y });
+      for (const { id, x, y } of event.changedTouches) begin(id, [{ x, y }]);
     },
     onTouchesMove: (event) => {
       'worklet';

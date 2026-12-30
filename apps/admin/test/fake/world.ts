@@ -2,6 +2,7 @@
 
 import { contentWith, content as shipped } from '@game/content';
 import type {
+  AdminFriend,
   AdminOrder,
   AdminPlayerRow,
   AgeBand,
@@ -47,6 +48,7 @@ export interface FakePlayer {
   /** A person has looked at the signals and found them harmless. */
   cleared: boolean;
   state: PlayerState;
+  friends: AdminFriend[];
   ledger: LedgerRow[];
   signals: RiskSignal[];
   devices: Array<{ id: string; platform: DevicePlatform; trust: 'verified' | 'basic'; lastDay: string }>;
@@ -260,6 +262,7 @@ function makePlayer(
     risk: 0,
     cleared: false,
     state,
+    friends: [],
     ledger: inventedLedger(rng, state, createdAt, now),
     signals: [],
     devices: [
@@ -271,6 +274,26 @@ function makePlayer(
       },
     ],
   };
+}
+
+/** Children of two families who know each other. Some still wait for the grown-up on the other side. */
+function addFriends(rng: Rng, players: readonly FakePlayer[], now: number): void {
+  const kids = players.filter((p) => p.role === 'kid');
+  const person = ({ state }: FakePlayer) => ({ playerId: state.id, nickname: state.profile.nickname });
+  const yes = (kid: FakePlayer, at: number) => {
+    const by = players.find((p) => p.familyId === kid.familyId && p.role === 'adult')!;
+    return { at, by: person(by) };
+  };
+  for (const kid of kids.filter(() => rng.chance(0.4))) {
+    const other = rng.pick(kids);
+    if (other.familyId === kid.familyId || kid.friends.some((f) => f.playerId === other.state.id)) continue;
+    const start = Math.max(kid.createdAt, other.createdAt);
+    const since = Math.round(rng.range(start, now));
+    const [mine, theirs] = [yes(kid, since), rng.chance(0.8) ? yes(other, since) : undefined];
+    const status = theirs ? 'friend' : 'waiting';
+    kid.friends.push({ ...person(other), status, since, yesHere: mine, ...(theirs ? { yesThere: theirs } : {}) });
+    other.friends.push({ ...person(kid), status, since, ...(theirs ? { yesHere: theirs } : {}), yesThere: mine });
+  }
 }
 
 /** The words of the real server. */
@@ -342,5 +365,7 @@ export function makeWorld(now: number, families = 58, seed = 20): World {
   for (const p of players) if (!p.signals.length && rng.chance(0.12)) addSignals(rng, p, 1, now);
   adults.at(-2)!.suspended = true;
   players.sort((a, b) => b.createdAt - a.createdAt);
-  return { players, orders: makeOrders(rng, players, now) };
+  const orders = makeOrders(rng, players, now);
+  addFriends(rng, players, now);
+  return { players, orders };
 }

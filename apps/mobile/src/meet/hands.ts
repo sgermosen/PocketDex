@@ -30,37 +30,41 @@ export interface Measures {
   piece: number;
 }
 
-/** A line that is held by somebody who only rests there is better than none, but it is the last choice. */
-const LAST = 1e6;
+/** Added to the distance of a line that nobody has pointed at, and once more when somebody rests there: such a line is the last choice. */
+const UNSURE = 1e6;
+
+export const wayOf = (path: readonly RibbonPoint[]): number => {
+  'worklet';
+  return path.reduce((sum, p, i) => (i ? sum + Math.hypot(p.x - path[i - 1]!.x, p.y - path[i - 1]!.y) : 0), 0);
+};
 
 /**
  * The line that a finger draws from now on. null = there is none for it, or it does not want to draw: a mere tap, or the thumb of the
- * hand that holds the phone. On a small one the glass reaches to the edges.
+ * hand that holds the phone. On a small one the glass reaches nearly to the edges.
  */
 export function lineFor(
   hands: readonly Hand[],
   path: readonly RibbonPoint[],
   { light, begins, piece }: Measures,
-): { line: number; goesOn: boolean } | null {
+): { line: number; sure: boolean } | null {
   'worklet';
   const from = path[0];
   const to = path[path.length - 1];
   if (!from || !to) return null;
   const moved = Math.hypot(to.x - from.x, to.y - from.y);
-  let line = -1;
+  let found: { line: number; sure: boolean } | null = null;
   let best = Number.POSITIVE_INFINITY;
-  let goesOn = false;
-  hands.forEach((hand, i) => {
+  hands.forEach((hand, line) => {
     const free = hand.finger === NOBODY;
+    // whoever only rests on a line gives way
     if (!hand.open || (!free && (hand.sure || hand.way >= piece))) return;
     const far = Math.hypot(from.x - hand.at.x, from.y - hand.at.y);
-    const means = far < light;
-    if (!means && moved < (hand.waits ? piece : begins)) return;
-    const cost = far + (means ? 0 : free ? LAST : LAST * 2);
+    const sure = far < light;
+    if (!sure && moved < (hand.waits ? piece : begins)) return;
+    const cost = far + (sure ? 0 : UNSURE) + (sure || free ? 0 : UNSURE);
     if (cost >= best) return;
     best = cost;
-    line = i;
-    goesOn = means && hand.waits;
+    found = { line, sure };
   });
-  return line < 0 ? null : { line, goesOn };
+  return found;
 }

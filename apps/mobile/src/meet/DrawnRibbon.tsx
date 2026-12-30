@@ -1,19 +1,19 @@
 import { strandsOf } from '@game/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GestureDetector } from 'react-native-gesture-handler';
-import type { RibbonPoint } from '../fx/index.ts';
 import { services } from '../services/index.ts';
 import type { IconName } from '../ui/index.ts';
 import { Button, useText } from '../ui/index.ts';
 import type { RibbonWord } from './Board.tsx';
 import { Board } from './Board.tsx';
 import { useGlass } from './glass.ts';
+import { wayOf } from './hands.ts';
 import { offGlass, onGlass } from './pane.ts';
 import { RibbonOnGlass, SETTLE_MS, useRibbon } from './Ribbon.tsx';
 import type { RibbonBoardProps } from './RibbonBoard.tsx';
 import { useRibbonSound } from './ribbon-sound.ts';
 import type { Strand } from './tracing.ts';
-import { anew, lifted, untouched } from './tracing.ts';
+import { anew, lifted, TAP, untouched } from './tracing.ts';
 import { useFingers } from './use-fingers.ts';
 
 export interface RibbonWayProps extends RibbonBoardProps {
@@ -26,9 +26,6 @@ export interface RibbonWayProps extends RibbonBoardProps {
 export const SIGNS: readonly IconName[] = ['heart', 'star'];
 /** What a ribbon is worth that the phone has drawn for somebody. */
 export const DRAWN_FOR_YOU = 0.9;
-
-const lengthOf = (line: readonly RibbonPoint[]): number =>
-  line.reduce((sum, p, i) => (i ? sum + Math.hypot(p.x - line[i - 1]!.x, p.y - line[i - 1]!.y) : 0), 0);
 
 /** Fingers draw on the glass. Nothing runs, nothing is counted, and the third ribbon is always good. */
 export function DrawnRibbon({ seal, tint, tolerance, duet, onHands, onDone }: RibbonWayProps) {
@@ -59,13 +56,13 @@ export function DrawnRibbon({ seal, tint, tolerance, duet, onHands, onDone }: Ri
     () =>
       strands.map(({ line, rest }) => {
         const whole = onGlass(line, size);
-        return { line: whole, rest: onGlass(rest, size), length: lengthOf(whole) };
+        return { line: whole, rest: onGlass(rest, size), length: wayOf(whole) };
       }),
     [strands, size],
   );
 
   const gesture = useFingers({
-    reach: size * 0.24,
+    measures: { light: size * 0.24, begins: 10, piece: size * TAP },
     lines: strands.map(({ quality, had }, i) => ({
       open: quality === null && size > 0,
       waits: had > 0,
@@ -80,13 +77,13 @@ export function DrawnRibbon({ seal, tint, tolerance, duet, onHands, onDone }: Ri
       if (!goesOn) change(line, anew(now.current.strands[line]!));
     },
     onTick: (line, way) => sound.grow(now.current.strands[line]!.had + way / shapes[line]!.length),
-    onLift: (line, drawn) => {
+    onLift: (line, drawn, way, kept) => {
       draws(line, false);
-      const hand = offGlass(drawn, size);
-      const { verdict, strand } = lifted(now.current.strands[line]!, hand, tolerance);
+      const { verdict, strand } = lifted(now.current.strands[line]!, offGlass(drawn, size), tolerance, way / size);
       change(line, strand);
       const ribbon = ribbons[line]!;
-      if (verdict === 'touch' && strand.had === 0) ribbon.fall();
+      if (verdict === 'touch' && kept > 0) ribbon.drawn.value = drawn.slice(0, kept);
+      else if (verdict === 'touch') ribbon.fall();
       if (verdict === 'more') setWord('more');
       if (verdict === 'again') {
         ribbon.fall();

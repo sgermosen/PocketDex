@@ -213,6 +213,7 @@ export const handlers: Handlers = {
     return {
       ...rowOf(p),
       state: p.state,
+      friends: p.friends,
       orders: store.orders.filter((o) => o.forPlayerId === params.id),
       ledger: p.ledger,
       signals: p.signals,

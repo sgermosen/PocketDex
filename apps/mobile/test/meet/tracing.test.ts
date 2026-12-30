@@ -87,6 +87,25 @@ it('does not count a touch as a ribbon, not even as the last one', () => {
   });
 });
 
+it('does not lose half a ribbon when somebody only touches it, not even with the last one', () => {
+  const line = SEAL_PATHS.circle;
+  const half = line.slice(0, Math.ceil(line.length * 0.5));
+  for (const before of [0, TRIES - 1]) {
+    const { strand } = draw(line, half);
+    const waiting = { ...strand, before };
+    const touched = [...half, { x: 0.5, y: 0.7 }];
+    expect(lifted(waiting, touched, 1, 0.02)).toEqual({ verdict: 'touch', strand: waiting });
+  }
+});
+
+it('is finished by a short piece when only that was missing', () => {
+  const line = SEAL_PATHS.circle;
+  const most = line.slice(0, Math.ceil(line.length * 0.7));
+  const { verdict, strand } = draw(line, most);
+  expect(verdict).toBe('more');
+  expect(lifted(strand, line.slice(0, Math.ceil(line.length * 0.8)), 1, 0.1).verdict).toBe('taken');
+});
+
 it('knows what is missing, whichever way the hand came', () => {
   const line = SEAL_PATHS.wave;
   const rest = restOf(line, line.slice(0, 30));

@@ -13,7 +13,7 @@ import { Empty, LoadView, Note } from '../../ui/states.tsx';
 import { Tabs } from '../../ui/tabs.tsx';
 import { CreatureList } from './creatures.tsx';
 import { GiveDialog, PauseDialog } from './dialogs.tsx';
-import { DeviceList, LedgerList, SignalList } from './lists.tsx';
+import { DeviceList, FriendList, LedgerList, SignalList } from './lists.tsx';
 import { Profile } from './profile.tsx';
 import { t } from './texts.ts';
 
@@ -52,6 +52,7 @@ function PlayerView({
   const tab = (query.tab && query.tab in t.tabs ? query.tab : 'profile') as TabName;
   const counts: Partial<Record<TabName, number>> = {
     creatures: Object.keys(player.state.creatures).length,
+    friends: player.friends.length,
     orders: player.orders.length,
     devices: player.devices.length,
     signals: player.signals.length,
@@ -111,6 +112,7 @@ function PlayerView({
         <div className={refreshing ? 'refreshing' : undefined}>
           {tab === 'profile' && <Profile player={player} />}
           {tab === 'creatures' && <CreatureList state={player.state} />}
+          {tab === 'friends' && <FriendList player={player} />}
           {tab === 'ledger' && <LedgerList player={player} />}
           {tab === 'orders' && (
             <Card flush>
