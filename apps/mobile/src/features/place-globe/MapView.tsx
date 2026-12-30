@@ -25,6 +25,8 @@ export interface MapViewProps extends Pick<GlassProps, 'own' | 'stands'> {
   squares: Squares;
   /** Where the globe stood until now. A thin line, so that everybody sees how far it goes. */
   old: { center: LatLng; radiusM: number } | null;
+  /** A finger has touched the map. */
+  onHeld(): void;
   /** The map has come to rest with this place in the middle. */
   onRest(center: LatLng): void;
   /** Two fingers have made the globe larger or smaller. */
@@ -42,7 +44,7 @@ const ARROW = 44;
 const EDGE = 4;
 
 export const MapView = memo(function MapView(props: MapViewProps) {
-  const { ground, radiusM, squares, old, own, stands, onRest, onRadius } = props;
+  const { ground, radiusM, squares, old, own, stands, onHeld, onRest, onRadius } = props;
   const t = useText();
   const { bigButtons } = useTheme();
   const [size, setSize] = useState<Size>({ width: 0, height: 0 });
@@ -56,6 +58,7 @@ export const MapView = memo(function MapView(props: MapViewProps) {
     size,
     still,
     streets,
+    onHeld,
     onRadius,
     onRest: (to) => {
       setCenter(to);

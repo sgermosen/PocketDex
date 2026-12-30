@@ -55,8 +55,8 @@ export const placeGlobe = {
     none: 'Todavía no tenemos un mapa de este lugar. El globo puede estar aquí de todas formas.',
     size: 'Tamaño del globo',
     reach: {
-      one: '{distance}, más o menos {count} minuto del centro al borde',
-      other: '{distance}, unos {count} minutos del centro al borde',
+      one: '{distance}, más o menos {count} minuto hasta el borde',
+      other: '{distance}, unos {count} minutos hasta el borde',
     },
     own: 'Para {name}, el globo termina a {distance}. Puedes cambiarlo en las reglas.',
     place: 'Ponerlo aquí',

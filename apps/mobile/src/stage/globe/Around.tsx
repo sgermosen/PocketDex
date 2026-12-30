@@ -21,6 +21,8 @@ import { glassOf } from './view.ts';
 
 /** From here on the edge begins to shimmer. */
 const SHIMMER_M = 75;
+/** Specks of the globe that float under clear glass. */
+const FLOATING = 16;
 
 /** The glass that the family has chosen in the wardrobe, on both of its materials. */
 export function useGlass(): GlassLook {
@@ -113,7 +115,7 @@ export function SnowGlobe({ radiusM, accent, look, air, globe, children }: SnowG
       ) : null}
       <ViroNode visible={far} scale={[glass, glass, glass]}>
         <Made name="globe-table" build={() => writeGlb(globeTable('#8a5a44').document('table'))} shadow={false} />
-        <Shaken glass={glass} air={inside?.kind ?? air} colors={inside?.colors}>
+        <Shaken glass={glass} air={inside?.kind ?? air} colors={inside?.colors} floating={inside ? 0 : FLOATING}>
           <ViroNode ref={globe}>
             <Made name={`globe-foot-${accent.slice(1)}`} build={() => writeGlb(globeFoot(accent).document('foot'))} />
             {children}

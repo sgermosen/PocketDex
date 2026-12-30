@@ -115,8 +115,7 @@ export function GlobeScreen() {
   };
   const goHome = async (): Promise<void> => {
     const yes = { label: t('common.button.home'), icon: 'home' } as const;
-    if (await ask({ title: t('home.walk.goHome'), icon: 'campfire', yes, no: { label: t('common.button.notNow') } }))
-      nav.push('campfire');
+    if (await ask({ title: t('home.walk.goHome'), icon: 'campfire', yes, no: true })) nav.push('campfire');
   };
 
   const touched = (tap: StageTap): void => {

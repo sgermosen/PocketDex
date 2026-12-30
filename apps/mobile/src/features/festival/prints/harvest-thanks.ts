@@ -1,7 +1,7 @@
 /** A pie that is far too large, a moon that is as round as a plate, and everything that has grown. */
 import type { Drawing } from '../../../ui/icons/draw.ts';
-import { arc, box, curve, inside, leaf, line as straight, oval, scallop } from '../../../ui/icons/draw.ts';
-import { field, grain, hatch, press, rays, ridges, screen, worn } from './press.ts';
+import { box, curve, inside, leaf, oval, scallop } from '../../../ui/icons/draw.ts';
+import { field, hatch, press, rays, ridges, screen, worn } from './press.ts';
 import type { Print } from './print.ts';
 
 const INK = '#43182f';
@@ -24,7 +24,7 @@ const PLATE = [160, 104] as const;
 const TABLE = 'M-10 204C80 196 240 196 330 204V280H-10Z';
 
 export function harvestThanks(): Print {
-  const { flat, line, piece, dark, shade, limb, smile } = press(INK);
+  const { line, piece, shade, limb, smile } = press(INK);
   /** An ear of grain that leans to one side. */
   const ear = (x: number, y: number, lean: number, long: number): Drawing => {
     const at = (t: number): [number, number] => [x + lean * t * t, y - long * t];

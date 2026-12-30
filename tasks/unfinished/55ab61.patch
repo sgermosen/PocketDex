@@ -1,118 +1,49 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
 
-diff --git a/apps/mobile/src/features/festival/prints/color-day.ts b/apps/mobile/src/features/festival/prints/color-day.ts
-index cf39df127c4a43ba787cafb72d8116c1413d260d..15bb1d76a3b8c1318f5265e9b8bdce32b0350ff7 100644
---- a/apps/mobile/src/features/festival/prints/color-day.ts
-+++ b/apps/mobile/src/features/festival/prints/color-day.ts
-@@ -36,32 +36,41 @@ const PALM = blob([
-   [120, 190],
- ]);
- 
--/** Paint that has landed: a blob with arms, and drops around it. */
--function splash(x: number, y: number, r: number, seed: number): string {
-+/** Paint that has landed: a round spot, arms with a drop at the end, and some that flew further. */
-+function splash(x: number, y: number, r: number, colour: string, seed: number): Drawing {
-   const random = seeded(seed);
--  const arms = 9;
--  const around = blob(
--    Array.from({ length: arms * 2 }, (_, i): Point => {
--      const angle = (i * Math.PI) / arms + random() * 0.24;
--      const far = i % 2 ? r * (0.55 + random() * 0.12) : r * (0.86 + random() * 0.42);
--      return [x + Math.cos(angle) * far, y + Math.sin(angle) * far];
--    }),
--    1.1,
--  );
--  const drops = Array.from({ length: 6 }, (_, i) => {
--    const angle = i * 1.05 + random();
--    const far = r * (1.45 + random() * 0.5);
--    return dot(
--      x + Math.cos(angle) * far,
--      y + Math.sin(angle) * far,
--      Math.round(r * (0.09 + random() * 0.12) * 10) / 10,
--    );
-+  const spot = (px: number, py: number, size: number): string => dot(px, py, Math.round(size * 10) / 10);
-+  const arms = Array.from({ length: 8 }, (_, i) => {
-+    const angle = (i * Math.PI) / 4 + random() * 0.5;
-+    const far = r * (0.74 + random() * 0.5);
-+    const tip: Point = [x + Math.cos(angle) * far, y + Math.sin(angle) * far];
-+    const lost = r * (1.42 + random() * 0.4);
-+    return {
-+      d: straight([x, y], tip),
-+      thick: r * (0.24 + random() * 0.14),
-+      tip,
-+      size: r * (0.17 + random() * 0.09),
-+      lost: i % 2 ? spot(x + Math.cos(angle) * lost, y + Math.sin(angle) * lost, r * (0.08 + random() * 0.1)) : '',
-+    };
-   });
--  return around + drops.join('');
-+  const paint = (more: number, ink: string): Drawing => [
-+    ...arms.map(({ d, thick }) => ({ d, stroke: ink, width: thick + more * 2 })),
-+    {
-+      d: spot(x, y, r * 0.62 + more) + arms.map(({ tip, size }) => spot(...tip, size + more)).join(''),
-+      fill: ink,
-+    },
-+  ];
-+  const lost = arms.map((arm) => arm.lost).join('');
-+  return [
-+    ...paint(2.4, INK),
-+    { d: lost, fill: colour, stroke: INK, width: 2 },
-+    ...paint(0, colour),
-+    { d: oval(x - r * 0.22, y - r * 0.26, r * 0.17, r * 0.1, -36), fill: CREAM, opacity: 0.9 },
-+  ];
- }
- 
- export function colorDay(): Print {
--  const { flat, line, piece } = press(INK);
-+  const { piece } = press(INK);
-   /** The lines of a skin: rings on the tip, creases below. They are left free of paint. */
-   const skin = ([[x, y], [tx, ty], thick]: (typeof FINGERS)[number]): Drawing => {
-     const turn = (Math.atan2(ty - y, tx - x) * 180) / Math.PI;
-@@ -85,6 +94,28 @@ export function colorDay(): Print {
-       { d: crease(0.36) + crease(0.64), stroke: CREAM, width: 1.7, opacity: 0.9 },
-     ];
-   };
-+  const splashes = [
-+    splash(44, 128, 21, PINK, 5),
-+    splash(268, 166, 24, ORANGE, 8),
-+    splash(50, 218, 22, GREEN, 13),
-+    splash(262, 236, 15, VIOLET, 21),
-+  ];
-+  const half = thick * 0.3;
-+      return straight(
-+        [mx - Math.cos(a) * half, my - Math.sin(a) * half],
-+        [mx + Math.cos(a) * half, my + Math.sin(a) * half],
-+      );
-+    };
-+    return [
-+      {
-+        d: [4, 7.4, 10.8].map((r) => arc(tx, ty, r, turn - 128, turn + 128)).join(''),
-+        stroke: CREAM,
-+        width: 1.5,
-+        opacity: 0.9,
-+      },
-+      { d: crease(0.36) + crease(0.64), stroke: CREAM, width: 1.7, opacity: 0.9 },
-+    ];
-+  };
-   const splashes: Drawing[] = [
-     [...flat(splash(40, 136, 20, 5), PINK), ...line(splash(40, 136, 20, 5), 2.4)],
-     [...flat(splash(270, 164, 24, 8), ORANGE), ...line(splash(270, 164, 24, 8), 2.4)],
-@@ -138,7 +169,7 @@ export function colorDay(): Print {
-           ...FINGERS.map(([from, to, thick, colour]) => ({ d: straight(from, to), stroke: colour, width: thick })),
-           { d: PALM, fill: VIOLET },
-           {
--            d: hatch(190, 196, 50, 70, { gap: 6.4, turn: 24, belly: 1, seed: 6 }),
-+            d: hatch(196, 200, 44, 70, { gap: 6.4, turn: 24, belly: 1, seed: 6 }),
-             fill: INK,
-             opacity: 0.55,
-             clip: PALM,
 diff --git a/apps/mobile/src/features/festival/prints/ice-pop-parade.ts b/apps/mobile/src/features/festival/prints/ice-pop-parade.ts
-index 2fdbf714788bc8562042a9f31a89d9ee0d756b63..6d544c00a4cc2c18e1c983c0c83e3d7ee56b3473 100644
+index 2fdbf714788bc8562042a9f31a89d9ee0d756b63..8d522766a01c54e5ffc0c3bd7a630686317c6c85 100644
 --- a/apps/mobile/src/features/festival/prints/ice-pop-parade.ts
 +++ b/apps/mobile/src/features/festival/prints/ice-pop-parade.ts
-@@ -39,13 +39,16 @@ export function icePopParade(): Print {
-     arms: Drawing,
-   ): Drawing => {
+@@ -1,6 +1,6 @@
+ /** Three ice lollies march through the summer, faster than they melt. */
+ import type { Drawing, Point } from '../../../ui/icons/draw.ts';
+-import { box, curve, inside, line as straight, oval, poly } from '../../../ui/icons/draw.ts';
++import { box, curve, inside, oval, poly, line as straight } from '../../../ui/icons/draw.ts';
+ import { field, grain, hatch, press, rays, ridges, screen, worn } from './press.ts';
+ import type { Print } from './print.ts';
+ 
+@@ -27,25 +27,35 @@ const ROPE: readonly Point[] = [
+   [318, 18],
+ ];
+ 
++interface Lolly {
++  /** Between its feet, on the street. */
++  x: number;
++  y: number;
++  /** How high the ice is. */
++  h: number;
++  /** One above the other. */
++  flavours: readonly [string, string];
++  /** How far it lifts its feet. */
++  step: number;
++  /** Somebody has tasted it. */
++  bitten?: boolean;
++}
++
+ export function icePopParade(): Print {
+   const { flat, line, piece, dark, shade, limb, smile } = press(INK);
+-  /** Ice on two legs: x = its middle, y = the street, h = how high the ice is. */
+-  const lolly = (
+-    x: number,
+-    y: number,
+-    h: number,
+-    [top, bottom]: readonly [string, string],
+-    step: number,
+-    arms: Drawing,
+-  ): Drawing => {
++  /** Ice on two legs. */
++  const lolly = ({ x, y, h, flavours: [above, below], step, bitten = false }: Lolly, arms: Drawing): Drawing => {
      const [w, foot] = [h * 0.62, y - 40];
 -    const ice = `M${x - w / 2} ${foot - 5}V${foot - h + w / 2}A${w / 2} ${w / 2} 0 0 1 ${x + w / 2} ${foot - h + w / 2}V${foot - 5}Q${x + w / 2} ${foot} ${x + w / 2 - 6} ${foot}H${x - w / 2 + 6}Q${x - w / 2} ${foot} ${x - w / 2} ${foot - 5}Z`;
 -    const bite = `M${x + w * 0.62} ${foot - h * 1.08}C${x + w * 0.1} ${foot - h * 1.1} ${x + w * 0.04} ${foot - h * 0.92} ${x + w * 0.17} ${foot - h * 0.9}C${x + w * 0.14} ${foot - h * 0.78} ${x + w * 0.32} ${foot - h * 0.76} ${x + w * 0.36} ${foot - h * 0.81}C${x + w * 0.42} ${foot - h * 0.7} ${x + w * 0.56} ${foot - h * 0.72} ${x + w * 0.66} ${foot - h * 0.76}Z`;
@@ -130,7 +61,7 @@ index 2fdbf714788bc8562042a9f31a89d9ee0d756b63..6d544c00a4cc2c18e1c983c0c83e3d7e
          2.4,
        );
      return [
-@@ -53,9 +56,14 @@ export function icePopParade(): Print {
+@@ -53,9 +63,14 @@ export function icePopParade(): Print {
        ...boot(x - 11 - step, y - (step > 0 ? 3 : 0)),
        ...limb(straight([x + 9, foot - 2], [x + 12 + step, y - 14 - step * 0.5]), STICK, 6),
        ...boot(x + 12 + step, y - step * 0.7),
@@ -148,7 +79,16 @@ index 2fdbf714788bc8562042a9f31a89d9ee0d756b63..6d544c00a4cc2c18e1c983c0c83e3d7e
        { d: oval(x - w * 0.27, foot - h * 0.76, w * 0.06, h * 0.13, 12), fill: CREAM },
        ...line(ice, 3),
        ...smile(x, foot - h * 0.58, h * 0.115, { cheeks: CREAM, open: true, look: 0.5 }),
-@@ -114,16 +122,24 @@ export function icePopParade(): Print {
+@@ -103,7 +118,7 @@ export function icePopParade(): Print {
+       {
+         life: 'hop',
+         after: 0,
+-        marks: lolly(62, 240, 92, [LEMON, GREEN], 5, [
++        marks: lolly({ x: 62, y: 240, h: 92, flavours: [LEMON, GREEN], step: 5 }, [
+           // the trumpet
+           ...limb('M36 158Q28 142 48 134', LEMON, 7),
+           ...limb('M86 158Q100 150 88 138', LEMON, 7),
+@@ -114,21 +129,25 @@ export function icePopParade(): Print {
        {
          life: 'hop',
          after: 0.33,
@@ -163,11 +103,7 @@ index 2fdbf714788bc8562042a9f31a89d9ee0d756b63..6d544c00a4cc2c18e1c983c0c83e3d7e
 -          ...line(straight([186, 152], [168, 172]), 4),
 -        ]),
 +        marks: lolly(
-+          156,
-+          244,
-+          104,
-+          [RED, CREAM],
-+          6,
++          { x: 156, y: 244, h: 104, flavours: [RED, CREAM], step: 6, bitten: true },
 +          [
 +            // the drum
 +            ...piece(box(130, 178, 54, 34, 4), CREAM, 2.8),
@@ -183,6 +119,96 @@ index 2fdbf714788bc8562042a9f31a89d9ee0d756b63..6d544c00a4cc2c18e1c983c0c83e3d7e
        },
        {
          life: 'hop',
+         after: 0.66,
+-        marks: lolly(252, 240, 92, [VIOLET, '#ff9fb4'], 5, [
++        marks: lolly({ x: 252, y: 240, h: 92, flavours: [VIOLET, '#ff9fb4'], step: 5 }, [
+           ...line(straight([282, 196], [280, 104]), 4.4),
+           ...piece(flag, RED, 2.6),
+           ...dark(oval(280, 103, 4)),
+diff --git a/apps/mobile/src/features/friends/parts.tsx b/apps/mobile/src/features/friends/parts.tsx
+index ed2340eeb6f8c5c1b266e2b50c0b04bba3d4ca88..564a2b3c34ae678670020abd62993cec85eca110 100644
+--- a/apps/mobile/src/features/friends/parts.tsx
++++ b/apps/mobile/src/features/friends/parts.tsx
+@@ -1,24 +1,7 @@
+ /** What the pages of this feature have in common. */
+-import type { AvatarLook } from '@game/core';
+-import { useEffect } from 'react';
+-import { StyleSheet, View } from 'react-native';
++import { StyleSheet } from 'react-native';
+ import { nav } from '../../nav/index.ts';
+-import type { IconName } from '../../ui/index.ts';
+-import {
+-  Button,
+-  Card,
+-  colours,
+-  EmptyState,
+-  Icon,
+-  KeeperMedallion,
+-  problemText,
+-  SHADOW,
+-  SPACE,
+-  say,
+-  useText,
+-  useTheme,
+-  Words,
+-} from '../../ui/index.ts';
++import { Button, Card, colours, EmptyState, Icon, problemText, SPACE, useText, Words } from '../../ui/index.ts';
+ 
+ /** Friends live on the server. A guest finds one envelope for the grown-up here, and nothing that asks again. */
+ export function GuestLetter() {
+@@ -57,35 +40,6 @@ export function Trouble({ error, again }: { error: unknown; again(): void }) {
+   );
+ }
+ 
+-/** A face with a small sign at its edge: a teacup = a grown-up decides, an envelope = on its way, a tick = has said yes. */
+-export function Marked({ avatar, size, sign }: { avatar: AvatarLook; size: number; sign?: IconName | null }) {
+-  const corner = Math.round(size * 0.36) + 6;
+-  return (
+-    <View style={{ width: size, height: size }} aria-hidden>
+-      <KeeperMedallion avatar={avatar} size={size} label="" />
+-      {sign ? (
+-        <View
+-          style={[
+-            styles.sign,
+-            { width: corner, height: corner, borderRadius: corner / 2 },
+-            sign === 'sign-check' && styles.yes,
+-          ]}
+-        >
+-          <Icon name={sign} size={corner - 10} color={sign === 'sign-check' ? colours.cream : colours.ink} />
+-        </View>
+-      ) : null}
+-    </View>
+-  );
+-}
+-
+-/** Whoever cannot read hears what the page asks as soon as it is there. null = nothing to say. */
+-export function useSaid(text: string | null): void {
+-  const { readAloud, language } = useTheme();
+-  useEffect(() => {
+-    if (readAloud && text) return say({ text, language });
+-  }, [readAloud, language, text]);
+-}
+-
+ const styles = StyleSheet.create({
+   trouble: {
+     flexDirection: 'row',
+@@ -95,16 +49,4 @@ const styles = StyleSheet.create({
+     gap: SPACE.medium,
+   },
+   words: { flexGrow: 1, flexShrink: 1, flexBasis: 180 },
+-  sign: {
+-    position: 'absolute',
+-    right: -4,
+-    bottom: -4,
+-    alignItems: 'center',
+-    justifyContent: 'center',
+-    borderWidth: 2,
+-    borderColor: colours.paperEdge,
+-    backgroundColor: colours.paperLight,
+-    boxShadow: SHADOW.low,
+-  },
+-  yes: { backgroundColor: colours.good, borderColor: colours.paperLight },
+ });
 diff --git a/apps/mobile/src/features/trades/trades.ts b/apps/mobile/src/features/trades/trades.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..bc679df358d6857f51172a4f1a7296081ce79e91
@@ -277,6 +303,27 @@ index 0000000000000000000000000000000000000000..bc679df358d6857f51172a4f1a729608
 +  );
 +  return found?.uid ?? null;
 +}
+diff --git a/apps/mobile/src/ui/index.ts b/apps/mobile/src/ui/index.ts
+index d36f222a697368a4bdf372091d058d8d2406ba84..88ee38d5da2a10b9c3f44937930dca662ea260eb 100644
+--- a/apps/mobile/src/ui/index.ts
++++ b/apps/mobile/src/ui/index.ts
+@@ -31,6 +31,8 @@ export { KeeperMedallion } from './game/KeeperMedallion.tsx';
+ export type { LookPickerProps } from './game/LookPicker.tsx';
+ export { LookPicker } from './game/LookPicker.tsx';
+ export { LOOK_CHOICES, LOOK_PARTS, rollLook } from './game/look.ts';
++export type { MarkedFaceProps } from './game/MarkedFace.tsx';
++export { MarkedFace } from './game/MarkedFace.tsx';
+ export type { PeoplePickerProps, PersonToPick } from './game/PeoplePicker.tsx';
+ export { PeoplePicker } from './game/PeoplePicker.tsx';
+ export type { PortraitProps, PortraitSpecies } from './game/Portrait.tsx';
+@@ -79,6 +81,7 @@ export { LegalText } from './text/LegalText.tsx';
+ export { boxesIn } from './text/legal.ts';
+ export { problemText } from './text/problem.ts';
+ export { inSentences, toSay } from './text/sentences.ts';
++export { useSaid } from './text/useSaid.ts';
+ export { useText } from './text/useText.ts';
+ export { Words } from './text/Words.tsx';
+ export { alpha, mix } from './theme/colour-math.ts';
 diff --git a/apps/mobile/test/features/trades.test.ts b/apps/mobile/test/features/trades.test.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..2ad66c2e659fd89a4437bc67141c953a72926b56

@@ -6,7 +6,7 @@ import { cameraNow } from '../camera/now.ts';
 import { Particles } from '../effects/Effects.tsx';
 import type { Layer } from '../effects/recipes.ts';
 import type { Drift } from '../look/Air.tsx';
-import { DRIFTS } from '../look/Air.tsx';
+import { Air, DRIFTS } from '../look/Air.tsx';
 import type { AirKind } from '../look/moods.ts';
 import { useSprites } from '../look/sprite-materials.ts';
 import { loop } from '../loop.ts';
@@ -23,10 +23,12 @@ const FOOT = 0.62;
 const SETTLES_S = 8;
 /** Degrees per second of the first push. */
 const PUSH = 42;
+/** Usual width of what floats in it. */
+const SPECK = 0.02;
 
 /** The specks of this globe, thrown up from the ground. Unit: the radius of the glass. */
 export function whirlOf(drift: Drift, colors: readonly [string, string] | undefined): Layer {
-  const width = 0.02 * drift.size;
+  const width = SPECK * drift.size;
   return {
     sprite: drift.sprite,
     colors: colors ? [...colors] : drift.colors,
@@ -51,9 +53,11 @@ interface ShakenProps {
   glass: number;
   air: AirKind;
   colors?: readonly [string, string] | undefined;
+  /** How many specks always float in it, on a good phone. */
+  floating: number;
   children: ReactNode;
 }
-export function Shaken({ glass, air, colors, children }: ShakenProps) {
+export function Shaken({ glass, air, colors, floating, children }: ShakenProps) {
   const calm = useCalm();
   const { level } = useQuality();
   const node = useRef<ViroNode>(null);
@@ -96,11 +100,15 @@ export function Shaken({ glass, air, colors, children }: ShakenProps) {
   const drift = air === 'none' ? null : DRIFTS[air];
   const files = useSprites(drift ? [drift.sprite] : []);
   const down: V3 = [0, -FOOT, 0];
+  const flakes = level !== 'low' && !calm;
   return (
     <ViroNode ref={node} position={down}>
       <ViroNode position={[0, FOOT, 0]}>
         {children}
-        {whirls && drift && files && level !== 'low' ? (
+        {flakes && floating ? (
+          <Air kind={air} room={[0.55, 0.3, 0.55]} at={[0, 0.36, 0]} size={SPECK} amount={floating} />
+        ) : null}
+        {flakes && whirls && drift && files ? (
           <Particles key={whirls} layer={whirlOf(drift, colors)} file={files[drift.sprite]!} height={1} grow={1} />
         ) : null}
       </ViroNode>

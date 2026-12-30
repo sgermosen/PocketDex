@@ -93,7 +93,7 @@ grown-ups are built here so that trades (T-081) only add a second kind. The scre
 ## Done when
 - [x] Release checklist 6.1, 6.2 and 6.4 are played by tests for friends and gifts
 - [x] The tests are green on the embedded database and on a real PostgreSQL
-- [ ] A second agent has read the locks and the order of the checks
+- [x] A second agent has read the locks and the order of the checks
 - [x] `GET /v1/me` counts open questions, and the export shows friends, gifts and questions
 - [ ] `npm run check` is green and the documents of step 10 say what the code does
 
@@ -101,8 +101,7 @@ grown-ups are built here so that trades (T-081) only add a second kind. The scre
 **Works:** all ten steps. On 30 December the 137 tests of `friends/ leaving jobs http` were green in memory and on a real PostgreSQL, there with `ROUNDS=300` for `friends/storm`: 3,000 requests at random, ten at the same moment, and no two waited for each other.
 **What the tests hold:** in a copy, 73 guards were taken away one at a time (in `friends.ts`, `friends-table.ts`, `approvals.ts`, `gifts.ts`, the routes and the cleaning). Five did not turn a test red at first, so the tests are sharper now. Without any effect is only `access: 'proof'` for gifts, because the frame demands the proof for all `PROOF_ROUTES` anyway. Not tried this way: the order of the locks, which `friends/storm` watches on a real PostgreSQL.
 **Missing:** somebody else who attacks it (box 3), and `npm run check` in one go (box 5). At a load of 30 on 4 processors types and lint were green and 4,309 of 4,311 tests; two of others reached their limit of 5 seconds (`packages/core/test/match-table.test.ts`, `apps/admin/test/check.test.ts`). Alone both are green, and so are `looks:check`, `content:check` and `tasks -- check`.
-**Next step:** the attack goes on since 30 December, 02:45 (page 2026-12-29-a). Everything is read; the locks are in the right order. Repaired so far, each with a test: see *Found by the second pair of eyes*. Still to come: everything with the clock (midnight, limits), permissions
-of all nine routes, what stays after a deletion, the documents, and then both databases and the whole server once.
+**Next step:** only the last runs are missing: the `verify` command on both databases, the whole server project, `npm run check`. Everything is read, attacked and repaired: see *Found by the second pair of eyes*.
 
 **Found by the second pair of eyes** (own attacks in `test/friends/attacks.test.ts`, and two scripts that play at random):
 - **The order of a list told a secret.** `around` sorted by `created_at`, the moment in which the *first* of the two had asked. Whoever asked C and then B, and saw B before C, knew that B had asked before, although B's grown-ups had not agreed. Lists go by `seenSince` now: since my own yes, or since the other side agrees.

@@ -180,11 +180,12 @@ export class Orders {
       session.familyId,
     ]);
     if (!order) throw refuse('notFound');
+    if (receipt.provider !== order.provider) throw refuse('receiptRefused', 'This order belongs to another store');
     const store = this.stores.get(order.provider);
-    if (!store || receipt.provider !== order.provider)
-      throw refuse('receiptRefused', 'This order belongs to another store');
     const settled = order.status === 'granted' || order.status === 'refunded';
-    if (settled && order.finished_at !== null) return orderInfo(order);
+    if (settled && (order.finished_at !== null || !store)) return orderInfo(order);
+    // somebody has taken it out of STORE_PROVIDERS for a while. The money is real, so the phone has to keep its receipt
+    if (!store) throw refuse('receiptPending', undefined, { retryAfter: 60 });
 
     let verdict: StoreVerdict;
     try {

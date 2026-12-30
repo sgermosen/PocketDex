@@ -49,12 +49,15 @@ describe('the poster of a festival', () => {
     expect(guestsOf({ event, legend })).toEqual(['thumblot', 'handprince', 'brownbow']);
   });
 
-  it.each(['little', 'adult'] as const)('shows the same path before the rules have put the tasks up (%s)', (ageBand) => {
-    // a festival that the operators have switched on a minute ago
-    const player = on('2026-03-14', content, ageBand);
-    const early = { ...player, quests: { ...player.quests, events: {} } };
-    expect(only(early)).toEqual(only(player));
-  });
+  it.each(['little', 'adult'] as const)(
+    'shows the same path before the rules have put the tasks up (%s)',
+    (ageBand) => {
+      // a festival that the operators have switched on a minute ago
+      const player = on('2026-03-14', content, ageBand);
+      const early = { ...player, quests: { ...player.quests, events: {} } };
+      expect(only(early)).toEqual(only(player));
+    },
+  );
 
   it('belongs to the year in which it has begun', () => {
     const { event, run, tasks } = only(on('2027-01-03'));

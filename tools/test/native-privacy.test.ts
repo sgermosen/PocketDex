@@ -196,6 +196,9 @@ const CLEAN = {
 const check = (change: Partial<{ [Key in keyof typeof CLEAN]: (typeof CLEAN)[Key] | null }> = {}): string[] =>
   androidProblems({ ...CLEAN, ...change }, rules, { link: 'mirabrilla' });
 
+/** What is wrong, without what to do about it. */
+const wrongIn = (problems: string[]) => problems.map((problem) => problem.split(':')[0]);
+
 describe('the check of the finished Android app', () => {
   it('accepts what was decided, and the private permission that Android adds to every app', () => {
     expect(check()).toEqual([]);
@@ -209,14 +212,14 @@ describe('the check of the finished Android app', () => {
       'android.permission.ACCESS_BACKGROUND_LOCATION',
     ];
     const problems = check({ permissions: permissions(...silent) });
-    expect(problems.map((problem) => problem.split(':')[0])).toEqual(silent.map((name) => `asks for ${name}`));
+    expect(wrongIn(problems)).toEqual(silent.map((name) => `asks for ${name}`));
   });
 
   it('finds trackers in the manifest and in the code', () => {
     const declared = check({ manifest: `${MANIFEST}\nandroid:name="com.google.firebase.analytics.Something"` });
-    expect(declared).toEqual(['declares com.google.firebase.analytics']);
-    expect(check({ classes: 'xxLcom/appsflyer/Tracker;xx' })).toEqual(['contains com.appsflyer']);
-    expect(check({ classes: 'xxLcom/google/mlkit/vision/Scanner;xx' })).toEqual(['contains com.google.mlkit']);
+    expect(wrongIn(declared)).toEqual(['declares com.google.firebase.analytics']);
+    expect(wrongIn(check({ classes: 'xxLcom/appsflyer/Tracker;xx' }))).toEqual(['contains com.appsflyer']);
+    expect(wrongIn(check({ classes: 'xxLcom/google/mlkit/vision/Scanner;xx' }))).toEqual(['contains com.google.mlkit']);
   });
 
   it('refuses the usage report of the AR library, also when nobody mentioned it', () => {
@@ -233,7 +236,7 @@ describe('the check of the finished Android app', () => {
       `A: ${ANDROID}:usesCleartextTraffic(0x010104ec)=true`,
       `A: ${ANDROID}:debuggable(0x0101000f)=true`,
     ].join('\n');
-    expect(check({ manifest })).toEqual([
+    expect(wrongIn(check({ manifest }))).toEqual([
       'lets the system copy its data to a cloud backup',
       'allows connections without encryption',
       'can be debugged',

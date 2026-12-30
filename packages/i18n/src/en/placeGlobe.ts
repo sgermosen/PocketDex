@@ -57,8 +57,8 @@ export const placeGlobe = {
     none: 'We have no map of this place yet. The globe can stand here all the same.',
     size: 'Size of the globe',
     reach: {
-      one: '{distance}, about {count} minute from the middle to the edge',
-      other: '{distance}, about {count} minutes from the middle to the edge',
+      one: '{distance}, about {count} minute to the edge',
+      other: '{distance}, about {count} minutes to the edge',
     },
     own: 'For {name} the globe ends at {distance}. You can change that in the rules.',
     place: 'Place it here',

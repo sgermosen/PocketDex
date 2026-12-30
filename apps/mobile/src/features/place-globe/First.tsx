@@ -33,13 +33,17 @@ export function First({ onHere, onTown, onCopy }: FirstProps) {
   return (
     <Leaf
       title={t('placeGlobe.title')}
-      picture={
-        <View style={styles.picture}>
-          <OverTheStreets width={low ? Math.min(width, 210) : high ? 440 : Math.min(width, 320)} />
-        </View>
-      }
-      heading={t('placeGlobe.first.title')}
-      text={t('placeGlobe.first.text')}
+      {...(low
+        ? {}
+        : {
+            picture: (
+              <View style={styles.picture}>
+                <OverTheStreets width={high ? 480 : Math.min(width, 320)} />
+              </View>
+            ),
+            heading: t('placeGlobe.first.title'),
+            text: t('placeGlobe.first.text'),
+          })}
       middle
       footer={
         <>
@@ -66,7 +70,18 @@ export function First({ onHere, onTown, onCopy }: FirstProps) {
       }
       testID="place-first"
     >
-      <Card look="felt" style={styles.promise}>
+      {low ? (
+        <>
+          <View style={styles.beside}>
+            <OverTheStreets width={126} />
+            <Words kind="heading" style={styles.grow}>
+              {t('placeGlobe.first.title')}
+            </Words>
+          </View>
+          <Words color="soft">{t('placeGlobe.first.text')}</Words>
+        </>
+      ) : null}
+      <Card look="felt" colour={colours.navy} style={styles.promise}>
         <View style={styles.said}>
           <Icon name="sign-lock" size={26} color={colours.navy} />
           <Words kind="strong" style={styles.grow}>
@@ -82,6 +97,7 @@ export function First({ onHere, onTown, onCopy }: FirstProps) {
 
 const styles = StyleSheet.create({
   picture: { alignItems: 'center' },
+  beside: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   promise: { gap: 0, paddingBottom: SPACE.tiny },
   said: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   grow: { flex: 1 },

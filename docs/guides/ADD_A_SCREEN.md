@@ -175,7 +175,7 @@ From `../../ui/index.ts`, if nothing else is said:
 
 | You want | Write |
 |---|---|
-| A question | `if (await ask({ title, text, icon, yes: { label, icon, kind: 'danger' }, no: true })) ...` `no: true` = "Not now"; touching the background = no. The same question a second time, while the first one waits, = no as well. `picture` takes a `<Portrait>`, `field` a `<TextField>` for grown-ups, `grownUp: true` = calm paper. Title and text are read aloud when the family wants it, never what grown-ups are asked |
+| A question | `if (await ask({ title, text, icon, yes: { label, icon, kind: 'danger' }, no: true })) ...` `no: true` = "Not now" with a cross; an own word needs an own `icon`; touching the background = no. The same question a second time, while the first one waits, = no as well. `picture` takes a `<Portrait>`, `field` a `<TextField>` for grown-ups, `grownUp: true` = calm paper. Title and text are read aloud when the family wants it, never what grown-ups are asked |
 | Something to confirm | `await tell({ title, text, icon })` |
 | A small note | `toast({ text, icon?, species?, key?, onPress? })`: 2 to 6 seconds, the same `key` replaces the older one. Never for something that needs an answer |
 | An answer to a touch | Buttons and rows have it. Own gestures: `feel.tap()`; also `back open close tab on off step success softNo page` |

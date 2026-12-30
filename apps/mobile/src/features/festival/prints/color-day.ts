@@ -1,6 +1,6 @@
 /** A hand that has just been in every pot of paint, on a day that is exactly as long as its night. */
 import type { Drawing, Point } from '../../../ui/icons/draw.ts';
-import { arc, blob, inside, line as straight, oval, star } from '../../../ui/icons/draw.ts';
+import { arc, blob, inside, oval, star, line as straight } from '../../../ui/icons/draw.ts';
 import { dot, field, hatch, press, rays, ridges, seeded, worn } from './press.ts';
 import type { Print } from './print.ts';
 
@@ -36,32 +36,41 @@ const PALM = blob([
   [120, 190],
 ]);
 
-/** Paint that has landed: a blob with arms, and drops around it. */
-function splash(x: number, y: number, r: number, seed: number): string {
+/** Paint that has landed: a round spot, arms with a drop at the end, and some that flew further. */
+function splash(x: number, y: number, r: number, colour: string, seed: number): Drawing {
   const random = seeded(seed);
-  const arms = 9;
-  const around = blob(
-    Array.from({ length: arms * 2 }, (_, i): Point => {
-      const angle = (i * Math.PI) / arms + random() * 0.24;
-      const far = i % 2 ? r * (0.55 + random() * 0.12) : r * (0.86 + random() * 0.42);
-      return [x + Math.cos(angle) * far, y + Math.sin(angle) * far];
-    }),
-    1.1,
-  );
-  const drops = Array.from({ length: 6 }, (_, i) => {
-    const angle = i * 1.05 + random();
-    const far = r * (1.45 + random() * 0.5);
-    return dot(
-      x + Math.cos(angle) * far,
-      y + Math.sin(angle) * far,
-      Math.round(r * (0.09 + random() * 0.12) * 10) / 10,
-    );
+  const spot = (px: number, py: number, size: number): string => dot(px, py, Math.round(size * 10) / 10);
+  const arms = Array.from({ length: 8 }, (_, i) => {
+    const angle = (i * Math.PI) / 4 + random() * 0.5;
+    const far = r * (0.74 + random() * 0.5);
+    const tip: Point = [x + Math.cos(angle) * far, y + Math.sin(angle) * far];
+    const lost = r * (1.42 + random() * 0.4);
+    return {
+      d: straight([x, y], tip),
+      thick: r * (0.24 + random() * 0.14),
+      tip,
+      size: r * (0.17 + random() * 0.09),
+      lost: i % 2 ? spot(x + Math.cos(angle) * lost, y + Math.sin(angle) * lost, r * (0.08 + random() * 0.1)) : '',
+    };
   });
-  return around + drops.join('');
+  const paint = (more: number, ink: string): Drawing => [
+    ...arms.map(({ d, thick }) => ({ d, stroke: ink, width: thick + more * 2 })),
+    {
+      d: spot(x, y, r * 0.62 + more) + arms.map(({ tip, size }) => spot(...tip, size + more)).join(''),
+      fill: ink,
+    },
+  ];
+  const lost = arms.map((arm) => arm.lost).join('');
+  return [
+    ...paint(2.4, INK),
+    { d: lost, fill: colour, stroke: INK, width: 2 },
+    ...paint(0, colour),
+    { d: oval(x - r * 0.22, y - r * 0.26, r * 0.17, r * 0.1, -36), fill: CREAM, opacity: 0.9 },
+  ];
 }
 
 export function colorDay(): Print {
-  const { flat, line, piece } = press(INK);
+  const { piece } = press(INK);
   /** The lines of a skin: rings on the tip, creases below. They are left free of paint. */
   const skin = ([[x, y], [tx, ty], thick]: (typeof FINGERS)[number]): Drawing => {
     const turn = (Math.atan2(ty - y, tx - x) * 180) / Math.PI;
@@ -85,11 +94,11 @@ export function colorDay(): Print {
       { d: crease(0.36) + crease(0.64), stroke: CREAM, width: 1.7, opacity: 0.9 },
     ];
   };
-  const splashes: Drawing[] = [
-    [...flat(splash(40, 136, 20, 5), PINK), ...line(splash(40, 136, 20, 5), 2.4)],
-    [...flat(splash(270, 164, 24, 8), ORANGE), ...line(splash(270, 164, 24, 8), 2.4)],
-    [...flat(splash(48, 222, 21, 13), GREEN), ...line(splash(48, 222, 21, 13), 2.4)],
-    [...flat(splash(262, 234, 16, 21), VIOLET), ...line(splash(262, 234, 16, 21), 2.4)],
+  const splashes = [
+    splash(44, 128, 21, PINK, 5),
+    splash(268, 166, 24, ORANGE, 8),
+    splash(50, 218, 22, GREEN, 13),
+    splash(262, 236, 15, VIOLET, 21),
   ];
   const half = 'M160 -10H330V280H160Z';
   return {
@@ -138,7 +147,7 @@ export function colorDay(): Print {
           ...FINGERS.map(([from, to, thick, colour]) => ({ d: straight(from, to), stroke: colour, width: thick })),
           { d: PALM, fill: VIOLET },
           {
-            d: hatch(190, 196, 50, 70, { gap: 6.4, turn: 24, belly: 1, seed: 6 }),
+            d: hatch(196, 200, 44, 70, { gap: 6.4, turn: 24, belly: 1, seed: 6 }),
             fill: INK,
             opacity: 0.55,
             clip: PALM,

@@ -29,6 +29,14 @@ const statusOf = async (orderId: string, where = world) =>
 const fromTheStore = (notices: StoreNotice[], authorization = 'Bearer from-the-store') =>
   world.phone().send('POST', '/v1/store/google/notifications', { notices }, { headers: { authorization } });
 
+/** Somebody takes Google Play out of STORE_PROVIDERS for as long as this lasts. */
+function withoutGoogle<T>(where: World, work: () => Promise<T>): Promise<T> {
+  const stores = where.services.stores as Map<string, StoreVerifier>;
+  const play = stores.get('google')!;
+  stores.delete('google');
+  return work().finally(() => stores.set('google', play));
+}
+
 describe('a paid order', () => {
   it('is delivered, written into the ledger and reported to the store', async () => {
     const parent = await buyer(world);
@@ -175,6 +183,24 @@ describe('a receipt', () => {
     expect(await confirm(parent, body.orderId, receipt)).toMatchObject({ status: 503, error: 'receiptPending' });
     world.store.broken = false;
     expect((await confirm(parent, body.orderId, receipt)).status).toBe(200);
+  });
+});
+
+describe('a receipt from a store that this server has switched off', () => {
+  it('has to wait, and counts when the store is back', async () => {
+    const parent = await buyer(world);
+    const { body } = await order(parent, pack(world).id);
+    const receipt = world.store.pay(body);
+    // "refused" would tell a family that has just paid to write to us
+    expect(await withoutGoogle(world, () => confirm(parent, body.orderId, receipt))).toMatchObject({
+      status: 503,
+      error: 'receiptPending',
+      body: { retryAfter: 60 },
+    });
+    expect(await confirm(parent, body.orderId, receipt)).toMatchObject({
+      status: 200,
+      body: { order: { status: 'granted' } },
+    });
   });
 });
 
@@ -418,18 +444,19 @@ describe('a purchase in Google Play whose phone never comes back', () => {
   });
 
   it('is not taken for finished while Google Play is switched off', async () => {
-    const { id, purchaseToken } = await paidInTheStore(outfit(sea));
+    const { parent, body, id, purchaseToken } = await paidInTheStore(outfit(sea));
     google.answer = deaf;
     await bought(purchaseToken);
     await sea.settled();
 
     google.answer = (call) => google.play(call);
     sea.clock.advance(3 * MINUTE);
-    const stores = sea.services.stores as Map<string, StoreVerifier>;
-    const play = stores.get('google')!;
-    stores.delete('google');
-    const done = await sea.services.settlement.repair().finally(() => stores.set('google', play));
-    expect(done).toContain(' 0 of 1 reported to the store');
+    await withoutGoogle(sea, async () => {
+      expect(await sea.services.settlement.repair()).toContain(' 0 of 1 reported to the store');
+      // the phone is told that everything has arrived: it can finish the purchase itself
+      const receipt = { provider: 'google', productId: body.productId, purchaseToken } as const;
+      expect(await confirm(parent, id, receipt)).toMatchObject({ body: { order: { status: 'granted' } } });
+    });
     expect((await billOf(id)).finished_at).toBeNull();
     expect(await sea.services.settlement.repair()).toContain(' 1 of 1 reported to the store');
     expect(google.isConsumed(purchaseToken)).toBe(true);

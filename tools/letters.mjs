@@ -22,7 +22,8 @@ const tables = Object.fromEntries(
 );
 const wideOffsets = font.readInt16BE(tables.head + 50) === 1;
 const outlineAt = (glyph) =>
-  tables.glyf + (wideOffsets ? font.readUInt32BE(tables.loca + glyph * 4) : font.readUInt16BE(tables.loca + glyph * 2) * 2);
+  tables.glyf +
+  (wideOffsets ? font.readUInt32BE(tables.loca + glyph * 4) : font.readUInt16BE(tables.loca + glyph * 2) * 2);
 const advances = font.readUInt16BE(tables.hhea + 34);
 const advanceOf = (glyph) => font.readUInt16BE(tables.hmtx + Math.min(glyph, advances - 1) * 4);
 
@@ -80,7 +81,11 @@ function linesOf(glyph) {
   const ys = axis(4, 32);
   return ends.map((end, i) => {
     const start = i ? ends[i - 1] + 1 : 0;
-    return Array.from({ length: end - start + 1 }, (_, k) => [xs[start + k], ys[start + k], (flags[start + k] & 1) === 1]);
+    return Array.from({ length: end - start + 1 }, (_, k) => [
+      xs[start + k],
+      ys[start + k],
+      (flags[start + k] & 1) === 1,
+    ]);
   });
 }
 

@@ -9,8 +9,8 @@ status: taken
 since: 2026-12-29 23:07
 by: 2026-12-29-a
 needs: [T-021, T-033]
-files: [apps/mobile/src/features/welcome/* (new), apps/mobile/src/features/index.ts, apps/mobile/src/App.tsx, apps/mobile/src/nav/first.ts (new), apps/mobile/src/ui/game/LookPicker.tsx (new), apps/mobile/src/ui/index.ts, apps/mobile/test/features/welcome.test.ts (new), apps/mobile/test/ui/first.test.ts (new), packages/i18n/src/en/onboarding.ts, packages/i18n/src/es/onboarding.ts, e2e/welcome.spec.ts (new)]
-verify: npx vitest run --project mobile features/welcome ui/first && npm run e2e -- welcome
+files: [apps/mobile/src/features/welcome/* (new), apps/mobile/src/features/index.ts, apps/mobile/src/App.tsx, apps/mobile/src/nav/first.ts (new), apps/mobile/src/ui/game/LookPicker.tsx (new), apps/mobile/src/ui/game/look.ts (new), apps/mobile/src/ui/icons/look.ts (new), apps/mobile/src/ui/game/CoachMark.tsx, apps/mobile/src/ui/index.ts, apps/mobile/src/nav/create.ts, apps/mobile/src/stage/keeper/hair.ts, apps/mobile/test/ui/look.test.ts (new), apps/mobile/test/stage/hair.test.ts (new), apps/mobile/test/features/welcome.test.ts (new), apps/mobile/test/ui/first.test.ts (new), packages/i18n/src/en/onboarding.ts, packages/i18n/src/es/onboarding.ts, e2e/welcome.spec.ts (new)]
+verify: npx vitest run --project mobile features/welcome ui/first ui/look stage/hair && npm run e2e -- welcome
 parts: [screens/welcome, texts/onboarding]
 ---
 
