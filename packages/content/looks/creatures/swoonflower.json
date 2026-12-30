@@ -14,10 +14,6 @@
  },
  "mat": "satin",
  "yaw": 10,
- "spine": [
-  0.93,
-  1.25
- ],
  "life": {
   "hop": 0.3,
   "speed": 0.8,
@@ -27,7 +23,7 @@
   {
    "id": "body",
    "shape": "lathe",
-   "bone": "body",
+   "bone": "root",
    "at": [
     0.44,
     0,
@@ -128,7 +124,7 @@
   {
    "id": "stem",
    "shape": "tube",
-   "soft": true,
+   "bone": "body",
    "path": [
     [
      0.44,
@@ -663,7 +659,7 @@
   },
   {
    "id": "wrist",
-   "soft": true,
+   "bone": "body",
    "shape": "tube",
    "path": [
     [
@@ -706,7 +702,7 @@
     7,
     0.4
    ],
-   "bone": "head",
+   "bone": "body",
    "at": [
     0.26,
     1.2,
@@ -1038,7 +1034,7 @@
      "mat": "matte"
     }
    ],
-   "bone": "body"
+   "bone": "root"
   }
  ],
  "face": {

@@ -169,7 +169,7 @@ describe('the check', () => {
       `// it's\nconst safe = /["']/g;\nexport const title = 'Hurry up';`,
     ],
     ['in data', 'words.json', '{ "en": { "type": "about", "about": ["Hurry up, only today!"] } }'],
-    ['in bold and across lines', 'docs/legal/en/terms.md', '# Terms\n\nBe quick: **Hurry\nup**, only today!'],
+    ['in bold and across lines', 'docs/legal/en/terms.md', '# Terms\n\nLook here: **Hurry\nup**, only today!'],
   ])('finds a text %s', (_, file, source) => {
     expect(faultsOf(file, source)).toEqual(pressure(file));
   });

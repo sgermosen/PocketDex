@@ -56,6 +56,7 @@ export interface CompassService {
 /**
  * Only the question whether the camera may be used. Ask before AR or <CodeScanner> opens, with a reason on the screen.
  * What the camera sees is shown by those two and never leaves the phone.
+ * 'unasked' also after a "no", as long as the phone would ask again. 'denied' = only the settings of the phone help.
  */
 export interface CameraService {
   status(): Promise<Permission>;

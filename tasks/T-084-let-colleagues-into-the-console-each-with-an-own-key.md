@@ -84,12 +84,14 @@ log that you build here, so both have to be right the first time.
 
 ## Done when
 - [x] `npm run cli -w @game/server create-admin you@example.com`, then `npm run dev`: a first visit with a real authenticator app works at http://localhost:5173 (seen on 30 December with a program that reads the QR code from the screen and computes the codes by RFC 6238; nobody has held a phone in front of it yet)
-- [ ] `access.test.ts` and `team.test.ts` are green on both databases, and `test/cli.test.ts` without a change
+- [x] `access.test.ts` and `team.test.ts` are green on both databases, and `test/cli.test.ts` without a change (also `door`, `guesses`, `audit` and `jobs`: 82 tests on each)
 - [ ] A second agent has read the guard, the log-in and the locks, and has tried to get in without a code
 - [ ] `npm run check` is green, and the ten routes are gone from `npm run status -- --details`
 
 ## Where it stands
 **Works:** all steps. Seen on 30 December: `test/console/`, `jobs`, `cli` on the database in memory and on PostgreSQL; the page tests; a whole first visit in a real browser in front of the real server (`create-admin`, own password, the QR code read from the screen, codes from an independent program, recovery codes, invite, forgotten password, a used code, a recovery code), and the pictures of it. **Missing:** somebody else who attacks it (third box below) and one visit with a real phone in the hand. **Next step:** attack `services/staff-door.ts` and the locks in `services/staff.ts`: get in without a code. Whoever marks this task `done` also takes the console out of the sentence "What of this is not built yet" in `docs/MASTER_PLAN.md` 5 (T-115 has that file now).
+
+Is each protection proven? In a copy of the server 63 of them were taken away one at a time (a nonce, a lock, a condition in a statement, a limit, a rule of the database): a test notices every single one, the lock of the owners only on PostgreSQL. Six had no test before, among them a password change that began before an owner gave out a new password, and a sealed column that is missing in `jobs/keys.ts`.
 
 What to know when you attack: with a **stolen session** somebody can link another app without the password, because the contract of `otp/confirm` does not ask for one; the log says `otp.linked`, and without the password nobody gets in later. With a **stolen password** somebody can try 20 codes in an hour from many networks, of which three are right at any moment: about one chance in 700 for each day, and each try stands in the log.
 
@@ -115,3 +117,4 @@ Decisions, each with its reason:
 - **`Phone` in the tests now really has a network of its own.** Its comment said so, but 256 phones shared one `/24`, so limits by network met the wrong ones
 - **The button "New password" is off for somebody who is switched off:** the person could not use the password, and would only read that it is wrong
 - **The first-visit page shows only the steps that are needed:** after a forgotten password that is one of three, and "only worked for this first visit" was not true any more
+- **The test about a new data key asks the database which columns are sealed** (their names end with `_enc`): before, it walked along the list in `jobs/keys.ts`, where a forgotten column cannot miss itself. The guide says so too

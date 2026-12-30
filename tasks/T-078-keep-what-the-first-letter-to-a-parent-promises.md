@@ -66,8 +66,11 @@ Without them the store pages must not open (gaps G3, G20 and G21 in `docs/COMPLI
 ## Where it stands
 **Works:** all six steps. The tests of the server pass in memory and on a real PostgreSQL, `e2e/family-phones` too. Tried by hand: `setup.sh`, `stack.sh` and `pages.mjs` in a copy with the real parser of
 `docker compose`; `main.ts` in production mode without the four settings (names each one and stops); `backup.sh run`, `restore`, `forget` with real psql and age; 24 rounds in which 16 families confirm,
-log in, leave, play and export in the very second in which three jobs erase them (PostgreSQL): nobody who was told "confirmed" was gone, no error 500.
-**Missing:** the page *letter* of T-072 does not exist yet (its task has the sentence now); the attack of somebody else. Next step: read `eraseOne` in `farewell.ts` and try to lose a confirmed family.
+log in, leave, play and export in the very second in which three jobs erase them (PostgreSQL): nobody who was told "confirmed" was gone, no error 500. Then each of 27 requests of the app while the deletion
+of its family is written, but not yet committed: one is left that answers 500, see *Missing*.
+**Missing:** the page *letter* of T-072 does not exist yet (its task has the sentence now); the attack of somebody else; one line in a file of T-082: `pairCode` in `families.ts` does not lock the family first, as
+`invite` does, so in that second the code for the phone of a child ends with an error 500 (tried out: `await this.lock(t, session.familyId);` as its first line cures it). Next step: read `eraseOne` in
+`farewell.ts` and try to lose a confirmed family.
 
 Decisions, each with its reason:
 
@@ -78,8 +81,8 @@ Decisions, each with its reason:
 - **A restored backup** would make families unconfirmed that have opened the link since, and this job would delete them within the hour. So `forget` also brings `verified_at` and `verify_sent_at` from the
   live database, and without one `restore` lets the 14 days begin again.
 - **One account that cannot be erased does not keep the others:** the job goes on, erases the rest and then ends red. A letter now needs the address, so a missing data key could have stopped all deletions.
-- **`sendVerification` changes the account first** and sends nothing when no unconfirmed account is left. A login or an export in the same second ends with `credentials` or `notFound`. All three were
-  errors 500 before.
+- **`sendVerification` changes the account first** and sends nothing when no unconfirmed account is left. A login or an export in the same second ends with `credentials` or `notFound`, and a link for a new
+  password is not written any more. All of them were errors before (500, or a false alarm in the log).
 - **`reset` clears `verify_sent_at` as well:** a new password also confirms the address.
 - **Somebody unconfirmed who has asked for the deletion belongs to `deleteDue`, not to `forgetUnconfirmed`:** the letter of the deletion names a later day and says *"until then you can change your mind"*.
   "Keep my account" then sends a new link with 14 new days, otherwise the answer would be a silent deletion within the hour.
