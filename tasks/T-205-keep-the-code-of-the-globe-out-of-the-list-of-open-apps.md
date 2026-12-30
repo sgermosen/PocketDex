@@ -37,13 +37,13 @@ of open apps:** the phone takes it in the moment in which somebody leaves the ap
 - On Android 14 and newer the phone tells the family that this app hides its page. That is right here, and wrong everywhere else.
 
 ## Done when
-- [ ] A screenshot and the list of open apps of an Android phone show no code.
-- [ ] The finished app asks for no permission more than before (`tools/native-privacy.mjs`).
-- [ ] Every other page can be photographed as before.
+- [x] A screenshot and the list of open apps of an Android phone show no code.
+- [x] The finished app asks for no permission more than before (`tools/native-privacy.mjs`).
+- [x] Every other page can be photographed as before.
 - [ ] `npm run check` is green.
 
 ## Where it stands
-**Written and tried in the browser on 30 December. No build of the real app has had it inside yet, so the first two boxes are open.**
+**Finished and seen in the real Android app on 30 December.**
 
 **What is there**
 - `apps/mobile/modules/hidden-window`: our own Expo module, 40 lines of Kotlin, no package from npm, no permission. Expo links everything in `modules/` by itself (`expo-modules-autolinking resolve --platform android` names it, `--platform apple` does not). `hide(on)` sets or clears `FLAG_SECURE` on the main thread and answers with what the window
@@ -54,7 +54,7 @@ of open apps:** the phone takes it in the moment in which somebody leaves the ap
 - `useHidden(on)` in `nav/`, used by `ShowCode` alone.
 - `check-privacy.mjs` reads the manifests of our own modules too. `DETECT_SCREEN_CAPTURE` is among the unwanted permissions.
 
-**How it was tried:** the unit tests, the browser test of the code (a phone that answers late, another app in front, back again, the page closed), all 15 tests of `place-globe` green on GitHub at 10:05 UTC and the three with the code once more here after the last change (the height of the empty place), and the Kotlin was compiled against the sources of the installed `expo-modules-core` with Kotlin 2.2.0 and Android 15: no complaint about our file. Gradle has not seen it.
+**How it was tried:** the unit tests, the browser test of the code (a phone that answers late, another app in front, back again, the page closed), all 15 tests of `place-globe` green on GitHub at 10:05 UTC and the three with the code once more here after the last change (the height of the empty place), and the Kotlin was compiled against the sources of the installed `expo-modules-core` with Kotlin 2.2.0 and Android 15: no complaint about our file. Gradle has built it since (native build of 09:41 UTC, commit `692b2707`).
 
 **Looked at by 2026-12-30-a:** the Kotlin and the order of on and off against the sources of `expo-modules-core` and React Native. Found and repaired:
 - When the JavaScript of the app starts anew, no activity is known any more in `OnDestroy`: the flag would have stayed for the rest of the game. The module now remembers the window itself.
@@ -63,11 +63,14 @@ of open apps:** the phone takes it in the moment in which somebody leaves the ap
 - Whoever opens the page and leaves in the same moment finds it covered: until now nobody was listening yet, which matters on an iPhone.
 - The warning jumped when the code was covered; now both states are equally high. A screen reader hears what has come after *Show it again*. The covered page is checked with the largest letters too.
 
-**The very next step: a new native build** (a commit with `[native]` in its message, or *Native apps* by hand), because `look -- phone` puts new JavaScript into the last finished app, and that one has no such module. Then `npm run look -- phone -g "code-"`. Three pictures in `.shots/phone`:
-| Scene | Right is |
+**Seen in the real app** (Android 15 on an emulator, 10:46 UTC, `npm run look -- phone -g "code-"`; it needs a native build from after 09:41 UTC):
+| Scene | What it shows |
 |---|---|
-| `code-hidden` | black or empty: Android refuses the picture. The code of the globe in it is a fault |
-| `code-list` | the list of open apps, taken from outside (`tools/parade.mjs` presses its button and calls the app back). An empty card |
-| `code-after` | the bag, as in every other picture |
+| `code-hidden` | a black picture: Android refuses it |
+| `code-list` | the list of open apps with a black card (`tools/parade.mjs` opens the list from outside and calls the app back) |
+| `code-after` | the bag, as in every other picture: the flag is off one second after the app is in front again |
 
-The log beside them (`.shots/phone/log.txt`) says `The window shall be hidden: true. It is: true` before the first picture and `… false. It is: false` before the third. *It is: false* behind *true* means that the app has no such module: it is an old build. `tools/native-privacy.mjs` runs in the native build by itself and answers the second box.
+The log beside them (`.shots/phone/log.txt`) says `The window shall be hidden: true. It is: true` before the first two and `… false. It is: false` before the third. The first try showed two faults of the parade, not of the app: it photographed the list a second time because of the white clock, when the app was back already, and
+it did not wait for a busy app to go. Both are repaired, with a test. `tools/native-privacy.mjs` was green in the same native build: the app asks only for what was decided.
+
+**What the next native build has to show again:** the module was changed after that build (it remembers the window and clears it when the JavaScript starts anew). It was compiled here against Android 15 with stand-ins for the classes of Expo; Gradle has not built this version yet. On a real iPhone nobody has looked at the list of open apps yet (line V10 of the sheet in `apps/mobile/README.md`, T-005).

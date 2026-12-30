@@ -7,8 +7,10 @@ import type { MemberRole, RouteBody, RouteId, RouteParams, RouteQuery, RouteRepl
 import { HEADERS, PROOF_ROUTES } from '@game/core';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
+import { deviceId } from '../routes/schemas.ts';
 import type { Devices } from '../services/devices.ts';
 import type { PlayerSession, Sessions } from '../services/sessions.ts';
+import { readBody, SMALL_BODY, USUAL_BODY } from './bodies.ts';
 import { parentOnly, refuse } from './errors.ts';
 import type { Allowance, Limiter } from './limits.ts';
 import { shortAddress } from './network.ts';
@@ -68,7 +70,7 @@ export type RouteOptions<R extends RouteId, A extends Access | AnyGuard> = BodyO
     params?: z.ZodType<RouteParams<R>>;
     /** On top of the general limits. */
     limits?: Limit[];
-    /** Bytes. Default 256 KB. */
+    /** Bytes. Default 16 KB for a public route, 256 KB with a session. */
     bodyLimit?: number;
     /** Also works for players that the support team has paused. */
     whileSuspended?: boolean;
@@ -99,6 +101,10 @@ const GENERAL = {
 const UUID_PARAMS = z.object({ id: z.uuid() }).partial().catchall(z.string().max(100));
 const proofRoutes: ReadonlySet<string> = new Set(PROOF_ROUTES);
 
+/** Without a session a phone says itself which one it is. Whatever does not look like that is refused and never kept. */
+const phoneIn = (sent: unknown): string | undefined =>
+  deviceId.safeParse((sent as { deviceId?: unknown } | undefined)?.deviceId).data;
+
 export function createRouter(app: FastifyInstance, { sessions, devices, limiter, isOurWord }: RouterParts): Router {
   const registered = new Set<RouteId>();
 
@@ -125,11 +131,14 @@ export function createRouter(app: FastifyInstance, { sessions, devices, limiter,
       for (const { by } of options.limits ?? [])
         if (!COUNTABLE[kind].includes(by)) throw new Error(`${id} has no ${by} that a limit could count`);
       registered.add(id);
+      const count = (by: Limit['by'], key: string | undefined): void => {
+        for (const limit of options.limits ?? []) if (key && limit.by === by) limiter.take(`${id}:${by}:${key}`, limit);
+      };
 
       app.route({
         method,
         url,
-        ...(options.bodyLimit ? { bodyLimit: options.bodyLimit } : {}),
+        bodyLimit: options.bodyLimit ?? (access === 'public' ? SMALL_BODY : USUAL_BODY),
         async handler(request, reply) {
           const network = shortAddress(request.ip);
           let player: Awaited<ReturnType<typeof openSession>> | null = null;
@@ -142,20 +151,17 @@ export function createRouter(app: FastifyInstance, { sessions, devices, limiter,
             session = player.session;
           }
 
-          for (const { by, ...allowance } of options.limits ?? []) {
-            const deviceId = (request.body as { deviceId?: unknown } | null | undefined)?.deviceId;
-            const key = {
-              network,
-              session: session?.id,
-              family: player?.session.familyId,
-              device: player?.session.device.id ?? (typeof deviceId === 'string' ? deviceId : undefined),
-            }[by];
-            if (key) limiter.take(`${id}:${by}:${key}`, allowance);
-          }
+          count('network', network);
+          count('session', session?.id);
+          count('family', player?.session.familyId);
+          count('device', player?.session.device.id);
+          // nobody has read the body until here
+          const sent = await readBody(request);
+          if (!session) count('device', phoneIn(sent));
 
-          refusePlaces(request.body, isOurWord);
+          refusePlaces(sent, isOurWord);
           refusePlaces(request.query, isOurWord);
-          const body = options.body?.parse(request.body ?? undefined);
+          const body = options.body?.parse(sent);
           const query = options.query?.parse(request.query);
           const params = (options.params ?? UUID_PARAMS).parse(request.params);
           // last, because a proof works only once and costs a call to Apple or Google

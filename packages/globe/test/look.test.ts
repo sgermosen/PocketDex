@@ -6,7 +6,7 @@ import type { PropPlacement } from '../src/index.ts';
 import { buildGlobeMap, buildMapModels, emptyGlobeMap, heightAt, placesNear, propPlacements } from '../src/index.ts';
 import { groundOf, ROAD_HALF_M } from '../src/map/ground.ts';
 import { colour, difference, lightness } from '../src/models/colour.ts';
-import { treesIn } from '../src/models/garden.ts';
+import { highest, treesIn } from '../src/models/garden.ts';
 import { paletteOf } from '../src/models/palette.ts';
 import type { ChunkCell } from '../src/models/plan.ts';
 import { cellsOf } from '../src/models/plan.ts';
@@ -97,6 +97,20 @@ function treesOf(land: typeof ground, cell: ChunkCell): Vec2[] {
   }
 }
 
+describe('trees', () => {
+  it('beside a way are so low that nobody who waits there is hidden', () => {
+    const land = groundOf(emptyGlobeMap());
+    for (const map of [land, ground]) {
+      for (const tree of cellsOf(map.map).flatMap((cell) => treesOf(map, cell))) {
+        const way = map.nearestRoad(tree.x, tree.y, 30);
+        const free = way ? way.distance - ROAD_HALF_M[way.c] : 30;
+        if (free < 2) expect(highest(map, tree)).toBeLessThan(3.3);
+        if (free > 13.9) expect(highest(map, tree)).toBeGreaterThan(7);
+      }
+    }
+  });
+});
+
 describe('decoration', () => {
   const specs: PropSpec[] = [
     { id: 'lantern', on: 'pavement', weight: 3, size: [2, 3] },
@@ -183,6 +197,28 @@ describe('decoration', () => {
     const trees = cellsOf(meadow).map((cell) => treesOf(land, cell).length);
     expect(trees.reduce((a, b) => a + b, 0)).toBeGreaterThan(2000);
     expect(trees.slice(0, 9).every((n) => n > 40)).toBe(true);
+  });
+
+  it('the world of the globe stands beside the way of the very first walk', () => {
+    const meadow = emptyGlobeMap();
+    const land = groundOf(meadow);
+    const trees = cellsOf(meadow).flatMap((cell) => treesOf(land, cell));
+    for (const { id, props } of rawContent.realms) {
+      const placed = propPlacements(meadow, props);
+      const within = (m: number): PropPlacement[] => placed.filter((p) => distance(p.pos, { x: 0, y: 0 }) < m);
+      expect(within(40).length, id).toBeGreaterThanOrEqual(6);
+      expect(within(80).length, id).toBeGreaterThanOrEqual(15);
+      expect(new Set(within(40).map((p) => p.id)).size, id).toBeGreaterThanOrEqual(3);
+      expect(propPlacements(emptyGlobeMap(), props)).toEqual(placed);
+      for (const p of within(200)) {
+        expect(
+          land.onRoad(p.pos.x, p.pos.y, 0.6, () => true),
+          `${id}: ${p.id} on a way`,
+        ).toBe(false);
+        expect(placesNear(meadow, p.pos, 4.4), `${id}: ${p.id} where somebody may wait`).toEqual([]);
+        expect(Math.min(...trees.map((t) => distance(t, p.pos))), `${id}: ${p.id} in a tree`).toBeGreaterThan(0.5);
+      }
+    }
   });
 
   it('every globe of the game gets some', () => {

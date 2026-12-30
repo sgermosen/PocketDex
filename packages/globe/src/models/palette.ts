@@ -10,6 +10,9 @@ export interface Palette {
   /** Between two pieces of it. */
   seam: Colour;
   thread: Colour;
+  /** The lines of a page and its margin. */
+  line: Colour;
+  margin: Colour;
   street: Colour;
   /** The average of streets with their borders, for far chunks. */
   farStreet: Colour;
@@ -60,7 +63,8 @@ function plaster(c: Colour, light: number, land: readonly Colour[]): Colour {
       }
     }
   }
-  return c;
+  // light blue paint in the snow: a warm house instead
+  return atLightness(mix(c, HONEY, 0.6), 0.87);
 }
 
 export function paletteOf(theme: RealmTheme): Palette {
@@ -81,7 +85,10 @@ export function paletteOf(theme: RealmTheme): Palette {
   const middle = floor.reduce((sum, c, i) => mix(sum, c, 1 / (i + 1)));
   // where snow falls it also lies on parks, trees, roofs and hills
   const snowy = (c: Colour, share: number): Colour => (theme.particles === 'snow' ? mix(c, SNOW, share) : c);
-  const green = apartFrom(snowy(mix(tone(LEAF, dark ? -0.12 : 0.02), ground, 0.15), 0.62), land, 0.085);
+  const leaf = snowy(mix(tone(LEAF, dark ? -0.12 : 0.02), ground, 0.15), 0.62);
+  // on a green floor parks and trees are the darker, softer green: a lighter one would glow
+  const onLawn = land.some((c) => difference(c, leaf) < 0.09);
+  const green = apartFrom(onLawn ? tone(leaf, -0.08, 0.86) : leaf, land, 0.085);
   const brightest = Math.max(...land.map(lightness));
   const wallLight = dark ? 0.84 : 0.93;
   // The way is lighter than anything beside it: whoever looks at the picture for one second knows where it goes. Where the ground is as light
@@ -100,6 +107,8 @@ export function paletteOf(theme: RealmTheme): Palette {
     farGround: middle,
     floor,
     seam: tone(middle, -0.07, 1.05),
+    line: mix(floor[0]!, CREAM, 0.3),
+    margin: mix(floor[0]!, mix(accent, LAMP, 0.5), 0.62),
     thread: tone(mix(middle, CREAM, 0.75), 0.02),
     street,
     farStreet: apartFrom(mix(street, kerb, 0.5), [middle], 0.105),

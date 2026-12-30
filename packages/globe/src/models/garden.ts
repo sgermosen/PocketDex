@@ -4,6 +4,7 @@ import type { Vec2 } from '@game/core';
 import { hash32, Rng } from '@game/core';
 import { hypot } from '../geometry/lines.ts';
 import type { Ground } from '../map/ground.ts';
+import { ROAD_HALF_M } from '../map/ground.ts';
 import { heightOn, RIM_M, STREET, TRAIL, WATER_Z, WELL_PLAZA_M } from '../map/relief.ts';
 import { mix, tone } from './colour.ts';
 import type { Layers } from './layers.ts';
@@ -20,6 +21,10 @@ import { spotsIn } from './scatter.ts';
 
 /** Share of the spots with a tree. The next ones on the roll are for props. */
 export const TREE_SHARE: Record<Site, number> = { green: 0.42, pavement: 0.32, garden: 0.44 };
+/** Trees grow this high beside a way, and higher with every metre they stand away from it: nobody who waits there is hidden behind a crown. */
+const BESIDE_WAY_M = 2.4;
+const HIGHER_PER_M = 0.4;
+const FREE_SIGHT_M = 16;
 /** Up to here a garden spot has a real tree, then a bush. */
 const GARDEN_TREES = 0.2;
 /** Triangles of a tree close to the player, and of the few right beside the player. */
@@ -69,6 +74,13 @@ export const treeCost = (trees: Spot[], plan: ChunkPlan): [least: number, most: 
   return [trees.length * each, trees.length * (plan.detail ? each : FULL_TREE)];
 };
 
+/** How high a tree may be at this place. */
+export function highest(ground: Ground, { x, y }: Vec2): number {
+  const road = ground.nearestRoad(x, y, FREE_SIGHT_M, () => true);
+  if (!road) return Number.POSITIVE_INFINITY;
+  return BESIDE_WAY_M + HIGHER_PER_M * Math.max(0, hypot(road.x - x, road.y - y) - ROAD_HALF_M[road.c]);
+}
+
 /** Trees close to the player get trunks and shadows; when there are too many of them the forest gets thinner. */
 export function* drawTrees(
   mesh: Mesh,
@@ -93,7 +105,7 @@ export function* drawTrees(
     const rng = new Rng(s.seed);
     const z = height(s.x, s.y);
     const lawn = s.site === 'green' && ground.parks.inside(s.x, s.y);
-    const size = s.site === 'green' ? rng.range(4.6, 7) : rng.range(3.6, 4.8);
+    const size = Math.min(s.site === 'green' ? rng.range(4.6, 7) : rng.range(3.6, 4.8), highest(ground, s));
     const low = s.site === 'garden' ? s.roll > GARDEN_TREES : s.site === 'green' && !lawn && rng.chance(0.3);
     const close = plan.detail === 0 && hypot(s.x - focus.x, s.y - focus.y) < FULL_WITHIN_M;
     const full = close && left >= FULL_TREE - each;
@@ -233,6 +245,15 @@ export function* drawTrifles(
   for (const s of l.pattern.sewnM ? stitchesIn(plan, l.pattern.sewnM, STITCH_EVERY_M) : []) {
     if (hypot(s.x - focus.x, s.y - focus.y) > SEWN_WITHIN_M) unsewn = true;
     else if (wild(s.x, s.y)) all.push({ ...s, rng: ONE_STITCH, draw: s.alongU ? threadU : threadV });
+  }
+  if (l.pattern.marginM) {
+    const thread = (x: number, y: number): void =>
+      dash(mesh, x, y, THREAD_Z, vx, vy, STITCH_EVERY_M * 0.72, THREAD_M, p.margin);
+    for (const s of stitchesIn(plan, l.pattern.marginM, STITCH_EVERY_M)) {
+      if (s.alongU) continue;
+      if (hypot(s.x - focus.x, s.y - focus.y) > SEWN_WITHIN_M) unsewn = true;
+      else if (wild(s.x, s.y)) all.push({ ...s, rng: ONE_STITCH, draw: thread });
+    }
   }
   if (l.pattern.sewnM) {
     // the way is a ribbon, sewn on at both sides

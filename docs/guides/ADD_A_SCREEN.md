@@ -519,8 +519,9 @@ A soothing game, from `e2e/support/games.ts`. A busy computer draws slowly, so t
 stops where a picture is worth it: `for await (const moment of play(game, { spec })) await game.picture(moment)`.
 
 **Your screen as other people.** Add its line to `WAYS` in `e2e/support/everybody.ts`: parameters, and what has to be true before it opens. Without it nothing compiles. Then `npm run e2e -- everybody -g "bag"` opens it with large letters on a small phone
-(both languages), in calm mode (the switch, and the wish of the phone), with one hand and big buttons, without colours, with a finger that touches everything twice, and on a phone that is folded meanwhile. Pictures: `.shots/everybody/<person>.bag.png`.
+(both languages), in calm mode (the switch, and the wish of the phone), with one hand and big buttons, without colours, with a finger that touches everything twice, and on a phone that is folded meanwhile. All of them look at the whole page, not only at its first picture. Pictures: `.shots/everybody/<person>.bag.png`.
 `ears-en.bag.txt` is what a screen reader says, line by line. Read it aloud: do I know where I am, what I can do, and what has just happened? `npm run e2e -- everybody -g "ears only"` shows one of these people on all screens.
+Does another page of your screen look different, for example with a field to write in? Give it a name in `more`, with the parameters that open it. The title is the first thing that is said, before any picture and any text.
 What is found in a screen that somebody else is building stands in `WAITS` of `e2e/everybody.spec.ts` with its task: whoever repairs it deletes that line. A gesture needs another way, and `apps/mobile/test/ui/gestures.test.ts` asks for it.
 
 ## 16. Everything `__game` can do

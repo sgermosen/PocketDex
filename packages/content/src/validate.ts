@@ -3,7 +3,7 @@
  * tests and by the admin console before a live change is saved.
  */
 import type { Grant, Objective, RawContent, Species } from '@game/core';
-import { CHARACTERS, charmEffect, ELEMENTS, MOODS, RARITIES, SEALS, TRICKS } from '@game/core';
+import { CHARACTERS, charmEffect, ELEMENTS, GROUND_PATTERNS, MOODS, RARITIES, SEALS, TRICKS } from '@game/core';
 import { FORBIDDEN_WORDS, forbiddenWord, heardInName, WHY_NOT } from './words.ts';
 
 export interface ContentProblem {
@@ -184,6 +184,11 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
     text(`${at} tagline`, r.tagline, 90);
     text(`${at} description`, r.description, 260);
     text(`${at} well`, r.wellName, 32);
+    const { floor } = r.theme;
+    if (!floor) error(at, 'has no ground of its own (theme.floor)');
+    else if (!(floor.pattern in GROUND_PATTERNS)) error(at, `unknown ground "${floor.pattern}". There are: ${Object.keys(GROUND_PATTERNS).join(', ')}`);
+    else if (floor.colours.length !== GROUND_PATTERNS[floor.pattern]) error(at, `the ground "${floor.pattern}" needs ${GROUND_PATTERNS[floor.pattern]} colours`);
+    else if (floor.colours.some((c) => !/^#[0-9a-f]{6}$/i.test(c))) error(at, 'the colours of the ground must be hex colours');
     if (mine.length !== 40) error(at, `has ${mine.length} creatures instead of 40`);
     if (roles('guardian') !== 1) error(at, 'needs exactly one guardian');
     if (mine.filter((s) => s.rarity === 'legendary').length !== 1) error(at, 'needs exactly one legend');
