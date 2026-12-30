@@ -1,4 +1,4 @@
-/** Family store. Only grown-ups, only with a proof of the genuine app, and never with a price from the phone. */
+/** Family store. Only grown-ups, orders and receipts only with a proof of the genuine app, never a price from the phone. */
 
 import type { IncomingHttpHeaders } from 'node:http';
 import type { ConfirmOrderRequest, StoreProvider } from '@game/core';

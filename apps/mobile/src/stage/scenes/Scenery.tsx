@@ -28,7 +28,13 @@ export function Thing({ id, at, yaw = 0, height, waits = true, children }: Thing
     <ViroNode position={at} rotation={[0, yaw, 0]}>
       {found ? (
         <ViroNode scale={[height, height, height]}>
-          <Model key={id} source={found.source} waits={waits} {...('idle' in found.clips ? { clip: 'idle' } : {})} />
+          <Model
+            key={id}
+            name={id}
+            source={found.source}
+            waits={waits}
+            {...('idle' in found.clips ? { clip: 'idle' } : {})}
+          />
         </ViroNode>
       ) : (
         children

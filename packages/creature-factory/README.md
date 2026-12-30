@@ -118,7 +118,8 @@ soft shadows. A file loads in 80 to 350 ms in the software renderer.
 - `build/assets/index.json` remembers for every model a hash of its complete recipe, its options and the program. Unchanged models are not built again. Finished work is written
   down every ten seconds, so an interrupted build goes on where it stopped. `build/cache` only holds the memory of the checker.
 - `build/assets/manifest.json` is a `SignedManifest` with the packs: `core` (first globe, starters, wearables, shared props, wells without a globe), one pack per later globe, one per
-  festival. A prop that stands in several globes is part of `core`. `createdAt` only changes with the content, because the app refuses lists that are older than the last one.
+  festival. A prop that stands in several globes is part of `core`. `createdAt` only changes with the content, because the app refuses lists that are older than the last one,
+  unless their `version` and so all their files are the same. A real release always gets a new `createdAt` (`.github/workflows/assets.yml`).
 - The list is signed with Ed25519. `ASSET_SIGNING_KEY` holds the 32 secret bytes in base64 (or a PEM text); without it a development key is made once in
   `.data/asset-signing-key.txt`. The public key is part of `index.json`, `tools/bundle-assets.mjs` builds it into the app. **An app only accepts packs that were
   signed with the key it was built with**, so releases and the server must use the same one:

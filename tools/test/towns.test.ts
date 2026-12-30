@@ -1,15 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chosen, lines, places } from '../towns.mjs';
-
-interface Place {
-  id: number;
-  name: string;
-  country: string;
-  kind: string;
-  people: number;
-  lat: number;
-  lng: number;
-}
+import { chosen, lines, type Place, places } from '../towns.mjs';
 
 const varint = (value: number): number[] =>
   value < 128 ? [value] : [(value % 128) + 128, ...varint(Math.floor(value / 128))];

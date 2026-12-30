@@ -42,6 +42,7 @@ import {
   FACE,
   FOV,
   freeView,
+  potsOnScreen,
   wholeGarden,
 } from '../../src/stage/scenes/garden-view.ts';
 import { gateFor, wayTo } from '../../src/stage/scenes/garden-ways.ts';
@@ -134,6 +135,21 @@ describe('the picture of the garden', () => {
       const fills = [(Math.max(...xs) - Math.min(...xs)) / free.width, (Math.max(...ys) - Math.min(...ys)) / 185];
       expect(Math.max(...fills), name).toBeGreaterThan(0.94);
     }
+  });
+
+  it('leaves room for a button of 56 points below every pot', () => {
+    for (const [name, screen] of Object.entries(SCREENS))
+      for (const pots of POTS) {
+        const spots = potsOnScreen(pots, screen, MARGINS);
+        expect(spots).toHaveLength(pots);
+        for (const [i, { x, y }] of spots.entries()) {
+          const where = `${name}, pot ${i} of ${pots}`;
+          expect(x, where).toBeGreaterThan(28);
+          expect(x, where).toBeLessThan(screen.width - 28);
+          expect(y + 56, where).toBeLessThan(screen.height - MARGINS.bottom);
+          if (i) expect(x - spots[i - 1]!.x, where).toBeGreaterThan(58);
+        }
+      }
   });
 
   /** Box around something that stands on the ground and looks at us, on the screen. */
@@ -422,6 +438,19 @@ describe('what they do all day', () => {
     life.watch(null);
     play(30);
     expect(life.asleep).toContain('friend-4');
+  });
+
+  it('sends nobody into the picture of a friend that we look at', () => {
+    const { life, pilots, log, play } = open({ garden: gardenWith(3), people: awake(10), buddy: 'friend-0' });
+    play(8);
+    const at = { ...pilots.get('friend-3')!.at };
+    const near = (): string[] => [...pilots].filter(([, { goal }]) => away(goal, at) < 1.4).map(([uid]) => uid);
+    const before = near();
+    life.watch('friend-3');
+    const start = log.length;
+    play(240);
+    expect(near().filter((uid) => !before.includes(uid))).toEqual([]);
+    expect(log.slice(start).filter((idea) => idea.do === 'walk').length).toBeGreaterThan(5);
   });
 
   it('lets a new friend stand in its pot for a while, and out at once when the pot is needed', () => {

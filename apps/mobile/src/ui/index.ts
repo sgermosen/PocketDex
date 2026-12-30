@@ -68,6 +68,7 @@ export { Tag } from './surfaces/Tag.tsx';
 export { Countless } from './text/Countless.tsx';
 export type { LegalTextProps } from './text/LegalText.tsx';
 export { LegalText } from './text/LegalText.tsx';
+export { boxesIn } from './text/legal.ts';
 export { problemText } from './text/problem.ts';
 export { useText } from './text/useText.ts';
 export { Words } from './text/Words.tsx';

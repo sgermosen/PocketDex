@@ -1,3 +1,3 @@
-Portions of this software are copyright © 2026 The FreeType Project (https://freetype.org). All rights reserved.
+Portions of this software are copyright © 2015 and 2026 The FreeType Project (https://freetype.org). All rights reserved.
 
 The whole FreeType Project License is at https://freetype.org/license.html

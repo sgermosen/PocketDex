@@ -12,6 +12,7 @@ import Animated, {
   ZoomIn,
 } from 'react-native-reanimated';
 import {
+  alpha,
   colours,
   ELEMENT_COLOURS,
   glide,
@@ -106,7 +107,7 @@ function Charm({ charm, turn, size, glows, chosen, waits, onPress }: CharmProps)
     }
     light.value = calm
       ? withTiming(1, { duration: 400 })
-      : withRepeat(withSequence(withTiming(1, { duration: 700 }), withTiming(0.45, { duration: 800 })), -1, true);
+      : withRepeat(withSequence(withTiming(1, { duration: 700 }), withTiming(0.6, { duration: 800 })), -1, true);
     return () => {
       light.value = 0;
     };
@@ -120,16 +121,19 @@ function Charm({ charm, turn, size, glows, chosen, waits, onPress }: CharmProps)
     transform: [
       { translateY: -6 * bob.value - 10 * lifted.value },
       { rotate: `${(turn % 2 ? -1 : 1) * (bob.value * 3.4 - 1.2)}deg` },
-      { scale: 1 + 0.06 * lifted.value + 0.04 * light.value },
+      { scale: 1 + 0.06 * lifted.value },
     ],
   }));
+  // only the light breathes, the toy stands still for the finger
   const shine = useAnimatedStyle(() => ({
     opacity: light.value,
-    transform: [{ scale: 0.94 + light.value * 0.12 }],
+    transform: [{ scale: 0.95 + light.value * 0.05 }],
   }));
   const word = t(`common.element.${charm}`);
   return (
     <Animated.View
+      // its light falls behind the others, not over them
+      style={{ zIndex: glows ? 0 : 1 }}
       entering={
         calm
           ? FadeIn.duration(200)
@@ -175,14 +179,15 @@ const styles = StyleSheet.create({
     boxShadow: SHADOW.pressedIn,
   },
   word: { alignSelf: 'stretch' },
+  // honey, a band of paper, and light: to be seen on every ground, also by weak eyes
   shine: {
     position: 'absolute',
-    top: -26,
-    right: -26,
-    bottom: -20,
-    left: -26,
-    borderRadius: 60,
-    backgroundImage:
-      'radial-gradient(circle, rgba(255,226,140,1) 0%, rgba(255,205,96,0.85) 48%, rgba(255,196,84,0) 72%)',
+    top: -5,
+    right: -5,
+    bottom: -5,
+    left: -5,
+    borderRadius: 33,
+    backgroundColor: colours.honey,
+    boxShadow: `0px 0px 0px 4px ${colours.paperLight}, 0px 0px 22px 14px ${alpha(colours.honey, 0.9)}`,
   },
 });

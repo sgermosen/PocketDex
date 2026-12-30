@@ -175,6 +175,7 @@ The notices of everything inside the app are in `apps/mobile/assets/licences.dat
 | @react-native/normalize-colors | 0.74.89, 0.88.2 | MIT |
 | @react-native/virtualized-lists | 0.88.2 | MIT |
 | @reactvision/react-viro | 3.6.0 | MIT |
+| @reactvision/viro-web-renderer | 1.5.2 | MIT |
 | @shopify/react-native-skia | 2.14.0 | MIT |
 | @sinclair/typebox | 0.27.12 | MIT |
 | @types/babel__core | 7.20.5 | MIT |
@@ -722,3 +723,5 @@ npm does not know these, so they are listed by hand in `tools/licences/by-hand.j
 | ViroCore | MIT | @reactvision/react-viro | https://github.com/ReactVision/virocore |
 | Emscripten | MIT | canvaskit-wasm | https://emscripten.org |
 | musl | MIT | canvaskit-wasm | https://musl.libc.org |
+| Roboto | Apache-2.0 | @reactvision/viro-web-renderer | https://github.com/googlefonts/roboto |
+| SDL | Zlib | @reactvision/viro-web-renderer | https://www.libsdl.org |

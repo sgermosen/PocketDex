@@ -134,6 +134,7 @@ export function Body({
         {source && !broken ? (
           <Model
             key={name}
+            name={name}
             source={source}
             node={model}
             material={skin}

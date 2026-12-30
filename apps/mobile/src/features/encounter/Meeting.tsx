@@ -24,7 +24,7 @@ import { useLater } from './use-later.ts';
 import { useMeeting } from './use-meeting.ts';
 import { useMistSound } from './use-mist-sound.ts';
 import { usePause } from './use-pause.ts';
-import { Walk } from './Walk.tsx';
+import { Walk, Way } from './Walk.tsx';
 import { wickSays } from './wick.ts';
 
 /** From the Mist to the true colours, one beat after the other. `first` is how the rules knew it when this screen was opened. */
@@ -83,6 +83,7 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
   const footer = says ? (
     <>
       {beat === 'answer' && scene.answer ? <Answer round={scene.answer.round} treat={scene.treat} /> : null}
+      {beat === 'walk' && scene.trail > 0 ? <Way species={species} /> : null}
       <Speaker key="wick" {...says} />
       {beat === 'feel' ? (
         <>

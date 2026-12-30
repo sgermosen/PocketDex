@@ -14,7 +14,7 @@ export const onboarding = {
     remember: 'Lo que recordamos',
   },
   keeper: {
-    ask: '¿Eres tú? ¡Toca y prueba!',
+    ask: '¿Eres tú? ¡Toca y verás!',
     surprise: 'Una sorpresa',
     name: 'Tu nombre en el juego: {name}',
     otherName: 'Otro nombre',

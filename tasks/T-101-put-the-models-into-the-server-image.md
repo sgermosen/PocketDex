@@ -9,7 +9,7 @@ status: taken
 since: 2026-12-30 00:08
 by: 2026-12-29-a
 needs: [T-019]
-files: [.github/workflows/containers.yml, .github/workflows/assets.yml, infra/packs.mjs (new), infra/smoke.mjs, infra/check.sh, tools/test/packs.test.ts (new), tools/test/packs-alarm.test.ts (new), apps/mobile/src/services/assets/service.ts, apps/mobile/test/asset-packs.test.ts, docs/DEPLOYMENT.md, infra/README.md]
+files: [.github/workflows/containers.yml, .github/workflows/assets.yml, infra/packs.mjs (new), infra/smoke.mjs, infra/check.sh, tools/test/packs.test.ts (new), tools/test/packs-alarm.test.ts (new), apps/mobile/src/services/assets/service.ts, apps/mobile/test/asset-packs.test.ts, packages/creature-factory/README.md, docs/DEPLOYMENT.md, infra/README.md]
 verify: npx vitest run --project tools packs && node --check infra/smoke.mjs && sh -n infra/check.sh
 parts: []
 ---
@@ -115,7 +115,7 @@ on purpose (gate, smoke test, alarm, both workflows, app) are all noticed by the
   the version between refuses it, while the server looks well. Now each release has a younger list than all before it.
 - *`packProblems` also knows which names, kinds and sizes of files a phone takes* (the same patterns as `manifest.ts` of the app, compared by a test). One file of a new kind, and every phone refuses the whole list: exactly what has to be found before a version is published.
 - *A phone takes an older list when its version is the one that it knows* (`service.ts`, not in the steps). The version is made from the files, so nothing old can come back with it. Since every release has a younger list, each way back would otherwise be refused, although
-  most versions do not change a single model.
+  most versions do not change a single model. Tried: a creature and a prop, built twice from nothing on this machine, have the same bytes (models and pictures) and the same version, only the time is another one.
 - *`smoke.mjs` shows the version of the list.* After a way back it answers the only question that counts: are these the same models as before?
 - *`docs/DEPLOYMENT.md` 1.1 has one more command, `node tools/bundle-assets.mjs`*, and the ways B and C ask for `ASSET_SIGNING_KEY`. Nobody runs the first one by itself, so an app from the old steps had no model and no key; and an app from way B or C would have
   trusted only the key of that laptop: eggs on production until the next version from the store.

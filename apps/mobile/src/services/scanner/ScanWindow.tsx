@@ -61,18 +61,18 @@ export function ScanWindow({ hint, onCode, paused = false }: ScanWindowProps) {
     });
   }, [inFront, look]);
 
-  const tip = t('shell.scan.tip');
   useEffect(() => {
     if (!open || paused) return;
-    const timer = setTimeout(() => {
-      setSlow(true);
-      AccessibilityInfo.announceForAccessibility(tip);
-    }, PATIENCE_MS);
+    const timer = setTimeout(() => setSlow(true), PATIENCE_MS);
     return () => {
       clearTimeout(timer);
       setSlow(false);
     };
-  }, [open, paused, tip]);
+  }, [open, paused]);
+  const tip = t('shell.scan.tip');
+  useEffect(() => {
+    if (slow) AccessibilityInfo.announceForAccessibility(tip);
+  }, [slow, tip]);
 
   async function again(): Promise<void> {
     setCamera(null);
@@ -84,20 +84,17 @@ export function ScanWindow({ hint, onCode, paused = false }: ScanWindowProps) {
   return (
     <View style={styles.all}>
       {open ? (
-        <View style={[styles.window, styles.dark, { width: side, height: side }]}>
-          <CodeScanner
-            style={StyleSheet.absoluteFill}
-            onCode={onCode}
-            onProblem={() => setCamera('stuck')}
-            paused={paused}
-          />
-          <Stitches colour={colours.cream} looking={!paused} />
+        <View style={[styles.window, { width: side, height: side }]}>
+          <CodeScanner style={styles.glass} onCode={onCode} onProblem={() => setCamera('stuck')} paused={paused} />
+          {/* the picture of a camera does not know round corners on every phone, so they are made of paper and lie on it */}
+          <View style={styles.frame} />
+          <Stitches colour={colours.cream} inset={FRAME + 8} looking={!paused} />
         </View>
       ) : (
         <View
           style={[styles.window, styles.shut, { width: Math.min(SIDE, width - 2 * SPACE.normal), minHeight: side }]}
         >
-          <Stitches colour={colours.stitch} />
+          <Stitches colour={colours.stitch} inset={10} />
           {camera === 'unasked' ? (
             <Shut
               text={t('shell.scan.why')}
@@ -109,10 +106,11 @@ export function ScanWindow({ hint, onCode, paused = false }: ScanWindowProps) {
             />
           ) : camera === 'denied' ? (
             <Shut
+              locked
               text={t('shell.scan.locked')}
               button={{
                 label: t('shell.scan.settings'),
-                icon: 'settings',
+                icon: 'sign-unlock',
                 onPress: () => void services.device.openSettings(),
               }}
             />
@@ -121,6 +119,8 @@ export function ScanWindow({ hint, onCode, paused = false }: ScanWindowProps) {
               text={t('shell.scan.stuck')}
               button={{ label: t('common.button.tryAgain'), icon: 'sign-again', onPress: () => void again() }}
             />
+          ) : camera ? (
+            <Lens />
           ) : null}
         </View>
       )}
@@ -137,25 +137,41 @@ export function ScanWindow({ hint, onCode, paused = false }: ScanWindowProps) {
   );
 }
 
-const Shut = ({ text, button }: { text: string; button: ButtonProps }) => (
+interface ShutProps {
+  locked?: boolean;
+  text: string;
+  button: ButtonProps;
+}
+const Shut = ({ locked = false, text, button }: ShutProps) => (
   <>
-    <Icon name="camera" size={56} />
+    <Lens locked={locked} />
     <Words align="center">{text}</Words>
     <Button {...button} />
   </>
 );
 
+const Lens = ({ locked = false }: { locked?: boolean }) => (
+  <View>
+    <Icon name="camera" size={64} />
+    {locked ? (
+      <View style={styles.lock}>
+        <Icon name="sign-lock" size={20} color={colours.ink} />
+      </View>
+    ) : null}
+  </View>
+);
+
 /** Three stitches around the upper left corner of a square of 56. */
 const CORNER = 'M4 53V42M4 31V26A22 22 0 0 1 26 4H31M42 4H53';
-const TURNS = [
-  { top: 10, left: 10 },
-  { top: 10, right: 10 },
-  { bottom: 10, right: 10 },
-  { bottom: 10, left: 10 },
+const SIDES = [
+  ['top', 'left'],
+  ['top', 'right'],
+  ['bottom', 'right'],
+  ['bottom', 'left'],
 ] as const;
 
 /** Thread in the four corners. It breathes while the window is looking. */
-function Stitches({ colour, looking = false }: { colour: string; looking?: boolean }) {
+function Stitches({ colour, inset, looking = false }: { colour: string; inset: number; looking?: boolean }) {
   const { calm } = useTheme();
   const breath = useSharedValue(0);
   const moving = looking && !calm;
@@ -166,8 +182,11 @@ function Stitches({ colour, looking = false }: { colour: string; looking?: boole
   const frame = useAnimatedStyle(() => ({ transform: [{ scale: 1 - 0.035 * breath.value }] }));
   return (
     <Animated.View style={[StyleSheet.absoluteFill, styles.silent, frame]} aria-hidden>
-      {TURNS.map((place, i) => (
-        <View key={i} style={[styles.corner, place, { transform: [{ rotate: `${i * 90}deg` }] }]}>
+      {SIDES.map(([high, wide], i) => (
+        <View
+          key={high + wide}
+          style={[styles.corner, { [high]: inset, [wide]: inset, transform: [{ rotate: `${i * 90}deg` }] }]}
+        >
           <Svg width={56} height={56} viewBox="0 0 56 56">
             {looking ? <Path d={CORNER} stroke={colours.ink} strokeOpacity={0.45} strokeWidth={8} {...THREAD} /> : null}
             <Path d={CORNER} stroke={colour} strokeWidth={5} {...THREAD} />
@@ -179,20 +198,51 @@ function Stitches({ colour, looking = false }: { colour: string; looking?: boole
 }
 const THREAD = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 
+const FRAME = 14;
+/** The glass goes under the frame a little, but not so far that its sharp corners look out on the other side. */
+const UNDER = 4;
+const EDGE = 2;
 const styles = StyleSheet.create({
   all: { alignItems: 'center', gap: SPACE.medium },
-  window: { maxWidth: '100%', borderRadius: ROUND.huge, overflow: 'hidden' },
-  dark: { backgroundColor: '#20242e', boxShadow: SHADOW.toy },
-  shut: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: SPACE.medium,
-    paddingVertical: SPACE.large,
-    paddingHorizontal: SPACE.large,
+  window: {
+    maxWidth: '100%',
+    borderRadius: ROUND.huge,
+    borderWidth: EDGE,
+    borderColor: colours.paperEdge,
     backgroundColor: colours.paperLight,
+    boxShadow: SHADOW.low,
+  },
+  glass: {
+    position: 'absolute',
+    top: FRAME - UNDER,
+    right: FRAME - UNDER,
+    bottom: FRAME - UNDER,
+    left: FRAME - UNDER,
+  },
+  frame: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    borderWidth: FRAME,
+    borderColor: colours.paperLight,
+    borderRadius: ROUND.huge - EDGE,
+    pointerEvents: 'none',
+  },
+  shut: { alignItems: 'center', justifyContent: 'center', gap: SPACE.medium, padding: SPACE.large },
+  lock: {
+    position: 'absolute',
+    right: -8,
+    bottom: -4,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     borderWidth: 2,
     borderColor: colours.paperEdge,
-    boxShadow: SHADOW.pressedIn,
+    backgroundColor: colours.paper,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   silent: { pointerEvents: 'none' },
   corner: { position: 'absolute', width: 56, height: 56 },

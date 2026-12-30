@@ -152,7 +152,10 @@ export class Friends {
     return playerId;
   }
 
-  /** Everybody whom this player can see. The limit cuts only requests of others, never somebody who is wanted here. */
+  /**
+   * Everybody whom this player can see. The limit cuts only requests of others, never somebody who is wanted here, and
+   * first of all those that nobody here can see yet: a crowd of them must not hide a friend.
+   */
   private async around(
     db: Queryable,
     playerId: string,
@@ -161,7 +164,8 @@ export class Friends {
       `SELECT ${FRIENDSHIP_COLUMNS}, o.nickname, o.avatar, o.level, o.suspended
        FROM friendships f JOIN players o ON o.id = CASE WHEN f.a_id = $1 THEN f.b_id ELSE f.a_id END
        WHERE f.a_id = $1 OR f.b_id = $1
-       ORDER BY (CASE WHEN f.a_id = $1 THEN f.a_said_at ELSE f.b_said_at END) IS NULL, f.created_at, f.id LIMIT $2`,
+       ORDER BY (CASE WHEN f.a_id = $1 THEN f.a_said_at ELSE f.b_said_at END) IS NULL,
+                (CASE WHEN f.a_id = $1 THEN f.b_ok_at ELSE f.a_ok_at END) IS NULL, f.created_at, f.id LIMIT $2`,
       [playerId, 2 * friendsMax],
     );
     return rows
@@ -188,13 +192,15 @@ export class Friends {
       if (!relative) throw refuse('code');
       return relative;
     }
-    /** null: there is nothing between the two yet, and this call must not begin it. */
+    /** null: this player sees nothing between the two yet, and this call must not begin it. */
     const attempt = (mayBegin: boolean) =>
       db.tx(async (t) => {
         const pair = await this.hold(t, session, other.id);
         if (!pair || pair[OTHER[pair.side]].suspended) throw refuse('code');
-        if (!pair.friendship && !mayBegin) return null;
-        return { isNew: !pair.friendship, view: await this.say(t, pair, { asking: true }) };
+        // a request that nobody here can see counts like none: one ask more than usual would betray it
+        const isNew = !this.seen(pair, pair.side);
+        if (isNew && !mayBegin) return null;
+        return { isNew, view: await this.say(t, pair, { asking: true }) };
       });
     let answer = await attempt(false);
     if (answer) return answer.view;

@@ -42,15 +42,17 @@ const EASY = 17.5;
 
 /**
  * Give it the time of every frame. It answers once with a better level, or null when the level fits. The slowest tenth decides,
- * because a child sees the stutter and not the average.
+ * because a child sees the stutter and not the average. undisturbed = false while models or the map arrive: every phone is slow then,
+ * so these frames do not count, and the next ones only after a new warm-up.
  */
 export function createMeter(level: QualityLevel) {
   let frames = 0;
   let sample: number[] = [];
   let done = false;
   return {
-    push(dt: number): QualityLevel | null | undefined {
-      if (done || ++frames <= WARM_UP || dt > 0.5) return undefined;
+    push(dt: number, undisturbed = true): QualityLevel | null | undefined {
+      if (!undisturbed) frames = 0;
+      if (done || !undisturbed || ++frames <= WARM_UP || dt > 0.5) return undefined;
       sample.push(dt * 1000);
       if (sample.length < SAMPLE) return undefined;
       done = true;

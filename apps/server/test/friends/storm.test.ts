@@ -28,8 +28,7 @@ it('nothing is lost, doubled or half after a storm of requests', async () => {
   const people: Array<{ phone: Phone; parent: Phone; code: string }> = [];
   for (let i = 0; i < 3; i++) {
     const parent = await world.parent();
-    for (const phone of [parent, await world.kid(parent), await world.kid(parent)])
-      people.push({ phone, parent, code: await codeOf(phone) });
+    for (const phone of [parent, await world.kid(parent)]) people.push({ phone, parent, code: await codeOf(phone) });
   }
   const treat = [...world.services.live.content.itemById.values()].find((i) => i.kind === 'treat')!.id;
   for (const { phone } of people) await hand(world, phone, [{ type: 'item', id: treat, qty: TREATS }]);
@@ -40,9 +39,9 @@ it('nothing is lost, doubled or half after a storm of requests', async () => {
   };
   const before = await bags();
   for (const [a, b] of [
-    [0, 3],
-    [1, 4],
-    [4, 7],
+    [1, 3],
+    [3, 5],
+    [0, 5],
   ] as const)
     await befriend(world, people[a]!.phone, people[b]!.phone);
 
@@ -136,7 +135,6 @@ it('nothing is lost, doubled or half after a storm of requests', async () => {
     `SELECT count(*) AS n FROM gifts g JOIN players a ON a.id = g.from_id JOIN players b ON b.id = g.to_id
      WHERE a.family_id <> b.family_id`,
   );
-  console.log('STORM', JSON.stringify({ abroad: abroad!.n, given, ...parcels!, codes: [...codes], open: open.length }));
   expect(abroad!.n).toBeGreaterThan(0);
   expect(parcels!.opened).toBeGreaterThan(0);
   expect([...codes]).toEqual(expect.arrayContaining(['invalid', 'notFound']));

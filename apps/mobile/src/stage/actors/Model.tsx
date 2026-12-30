@@ -1,7 +1,7 @@
 /** One GLB file on stage, painted with one material of the stage. The scene change waits until it is there. */
 import { Viro3DObject } from '@reactvision/react-viro';
 import type { RefObject } from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AssetSource } from '../../contracts/services.ts';
 import { director } from '../director.ts';
 import { useMade } from '../files/made.ts';
@@ -11,10 +11,16 @@ import { engineName, materialInUse, seeThrough } from '../look/materials.ts';
 
 export interface ModelProps {
   source: AssetSource;
+  /** Only for people who wonder what the stage is waiting for. */
+  name?: string;
   material?: MaterialName;
   node?: RefObject<Viro3DObject | null>;
   /** First clip. Later ones are played by command, because a new prop would start it again. */
   clip?: string;
+  /** Milliseconds until the clip begins: lamps of the same kind should not nod in time. */
+  late?: number;
+  /** true: the clip stops in the pose that it has reached, and goes on from there later. */
+  still?: boolean;
   shadow?: boolean;
   /** false: only the sun and the sky shine on it. A lamp over somebody else would only make a stain there. */
   lamps?: boolean;
@@ -23,13 +29,14 @@ export interface ModelProps {
   onReady?: () => void;
   onFail?: () => void;
 }
-const LOOP = { run: true, loop: true } as const;
-
 export function Model({
   source,
+  name = JSON.stringify(source),
   material = 'world',
   node,
   clip,
+  late = 0,
+  still = false,
   shadow = true,
   lamps = true,
   waits = true,
@@ -41,12 +48,13 @@ export function Model({
   const finished = useRef(false);
   useEffect(() => {
     // the engine remembers files: a second copy may be there before this effect runs
-    if (!finished.current) done.current = director.loading(waits);
+    if (!finished.current) done.current = director.loading(waits, name);
     return () => done.current?.();
-  }, [waits]);
+  }, [waits, name]);
   useEffect(() => (loaded ? materialInUse(material) : undefined), [loaded, material]);
-  // the engine starts a clip again when it gets a new object, even with the same content
-  const [animation] = useState(() => (clip ? { ...LOOP, name: clip } : undefined));
+  // the engine starts a clip again when it gets a new object, even with the same content. Only `run` may change: it pauses and goes on
+  const [playing] = useState(() => (clip ? { name: clip, loop: true, delay: late } : undefined));
+  const animation = useMemo(() => playing && { ...playing, run: !still }, [playing, still]);
   return (
     <Viro3DObject
       {...(node ? { ref: node } : {})}
@@ -82,5 +90,5 @@ export interface MadeProps extends Omit<ModelProps, 'source'> {
 /** Furniture that is modelled by code on the phone. */
 export function Made({ name, build, ...model }: MadeProps) {
   const source = useMade(`${name}.glb`, build);
-  return source ? <Model key={name} source={source} {...model} /> : null;
+  return source ? <Model key={name} name={name} source={source} {...model} /> : null;
 }

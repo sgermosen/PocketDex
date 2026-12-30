@@ -79,6 +79,7 @@ describe('a heading', () => {
 describe('a command', () => {
   it('needs a script of the root, or of the package that it names', () => {
     expect(inA('`npm run check`, `npm run dev:app -- --port 1`. Or npm run check, then `npm run\ncheck`.')).toEqual([]);
+    expect(inA('`{ "all": "npm run check" }` (npm run check)')).toEqual([]);
     expect(inA('`npm run cli -w @game/server -- keys`, `npm run -s --workspace=apps/server cli`')).toEqual([]);
     expect(inA('Text\n`npm run simulat && npm run check`')).toEqual(['docs/A.md:2 there is no script "simulat"']);
     expect(inA('`npm run cli`, `npm run check -w @game/server`, `npm run cli -w @game/serve`')).toEqual([
@@ -109,13 +110,12 @@ describe('a command', () => {
 
 describe('a path in backticks', () => {
   it('that begins at the root has to be there, also inside of a command', () => {
-    expect(inA('`tools/dig.mjs`, `node tools/dig.mjs --deep`, `tools/dig.mjs:12`, `tools/`, `apps/server/`')).toEqual(
-      [],
-    );
+    expect(inA('`tools/dig.mjs`, `node tools/dig.mjs --deep`, `tools/dig.mjs:12`, `docs/B.md#well`')).toEqual([]);
+    expect(inA('`tools/`, `apps/server/`, `sh -c "node tools/dig.mjs"`, `tools/dig.mjs, tools/dig.mjs.`')).toEqual([]);
     expect(inA('In `src/dig.ts` and in tools/none.mjs')).toEqual([]);
-    expect(inA('Text\n`node tools/dog.mjs --deep` and `docs/C.md`')).toEqual([
+    expect(inA('Text `node tools/dig.mjs\ntools/dog.mjs --deep` and\n`docs/C.md`')).toEqual([
       'docs/A.md:2 there is no "tools/dog.mjs"',
-      'docs/A.md:2 there is no "docs/C.md"',
+      'docs/A.md:3 there is no "docs/C.md"',
     ]);
   });
 

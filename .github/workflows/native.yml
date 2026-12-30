@@ -100,6 +100,10 @@ jobs:
         with: { name: app-assets, path: apps/mobile }
       - working-directory: apps/mobile
         run: npx expo prebuild --platform ios --no-install
+      # Without a signature the system refuses the keychain, and then the game cannot start. A simulator is content with one that names nobody, as long
+      # as the app asks for nothing that needs an account at Apple (App Attest does, and no simulator has the chip for it).
+      - working-directory: apps/mobile/ios
+        run: for file in */*.entitlements; do echo '<plist version="1.0"><dict/></plist>' > "$file"; done
       - working-directory: apps/mobile/ios
         run: pod install
       - name: Build
@@ -109,7 +113,7 @@ jobs:
           set -o pipefail
           xcodebuild -workspace *.xcworkspace -scheme "$(ls -d *.xcworkspace | sed 's/.xcworkspace//')" -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES ARCHS="$(uname -m)" -quiet build > build.log 2>&1 \
+            ONLY_ACTIVE_ARCH=YES ARCHS="$(uname -m)" -quiet build > build.log 2>&1 \
             || (grep -E "error:|ld:|Undefined" build.log | head -60; tail -80 build.log; exit 1)
       - name: Privacy check of the finished app
         run: node tools/native-privacy.mjs --app="$(find apps/mobile/ios/build/Build/Products -maxdepth 2 -name '*.app' | head -1)"

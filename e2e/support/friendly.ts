@@ -107,7 +107,8 @@ export const complaints = (page: Page): Promise<string[]> =>
       done.add(element);
       const box = seen(element);
       if (!box) continue;
-      if (/\bundefined\b|\bNaN\b|\[object |\{\w+\}|^\w+(\.\w+){2,}$/.test(text))
+      // the last one is the key of a text without its text; the name of a web page only looks like that
+      if (/\bundefined\b|\bNaN\b|\[object |\{\w+\}|^(?!.*\.(?:com|eu|gov|org|uk)$)\w+(\.\w+){2,}$/.test(text))
         found.push(`a text is not finished: "${short(text)}"`);
       const { overflow, textOverflow } = style(element);
       const cut = element.scrollWidth > element.clientWidth + 1 && element.clientWidth > 0;

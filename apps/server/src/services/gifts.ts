@@ -1,6 +1,6 @@
 /**
  * Gifts: one of twelve pictures and, if somebody likes, a treat from the own bag. Only for the family and for friends.
- * One a day for each person and five in all; the row per pair and day (db/migrations/011_gifts.sql) also makes a
+ * One a day for each person and a few in all; the row per pair and day (db/migrations/011_gifts.sql) also makes a
  * request harmless that arrives twice.
  */
 import type { EmoteId, GiftInfo, Grant } from '@game/core';
@@ -23,6 +23,7 @@ export interface SendGift {
   item?: string | undefined;
 }
 
+/** Unopened gifts in one reply. Whoever opens some makes room for the next. */
 const LIST_MAX = 100;
 
 /** The day of the sender. Whoever flies west comes back to yesterday, but not to new gifts. */
@@ -69,7 +70,7 @@ export class Gifts {
       await this.needRoom(t, me, to, day);
       const grants: Grant[] = item === undefined ? [] : [{ type: 'item', id: item, qty: 1 }];
       if (item !== undefined) {
-        if (!((sender.state.bag[item] ?? 0) >= 1)) throw refuseGame('notEnoughItems', 'This treat is not in the bag');
+        if ((sender.state.bag[item] ?? 0) < 1) throw refuseGame('notEnoughItems', 'This treat is not in the bag');
         this.players.give(sender, { type: 'sys.revoke', grants, reason: 'gift' });
         await this.players.save(t, sender, { tell: true });
       }
@@ -87,7 +88,7 @@ export class Gifts {
       [from, to, day],
     );
     if (row!.same > 0 || row!.all >= BALANCE.limits.giftsPerDay)
-      throw refuseGame('dailyCap', 'One gift a day for each person, and five in all');
+      throw refuseGame('dailyCap', 'One gift a day for each person, and a few in all');
   }
 
   /** What waits to be opened, oldest first. */
@@ -108,7 +109,7 @@ export class Gifts {
       id,
       from: { playerId: from_id, nickname },
       emote,
-      grants,
+      grants: this.known(grants),
       // noon: at what time another child plays is nobody's business
       createdAt: clockOfDay(day).now,
     }));
@@ -125,11 +126,14 @@ export class Gifts {
       if (!gift) throw refuse('notFound');
       if (gift.opened_at !== null) return;
       await t.query('UPDATE gifts SET opened_at = $2 WHERE id = $1', [id, this.base.clock.now()]);
-      // a treat that the game does not know any more must not keep the paper shut
-      const grants = gift.grants.filter((g) => g.type !== 'item' || this.live.content.itemById.has(g.id));
-      this.players.give(me, { type: 'sys.grant', grants, reason: 'gift' });
+      this.players.give(me, { type: 'sys.grant', grants: this.known(gift.grants), reason: 'gift' });
       await this.players.save(t, me, { tell: true });
     });
+  }
+
+  /** A treat that the game does not know any more must not keep the paper shut. */
+  private known(grants: Grant[]): Grant[] {
+    return grants.filter((g) => g.type !== 'item' || this.live.content.itemById.has(g.id));
   }
 
   /** For the export. When somebody else gave or opened something is not told here either, only the day. */

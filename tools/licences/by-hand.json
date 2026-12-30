@@ -581,5 +581,14 @@
       "owners": ["Copyright © 2005-2020 Rich Felker, et al."],
       "address": "https://musl.libc.org"
     }
+  ],
+  "@reactvision/viro-web-renderer": [
+    {
+      "name": "Roboto",
+      "licence": "Apache-2.0",
+      "owners": ["Copyright the Roboto Project Authors"],
+      "address": "https://github.com/googlefonts/roboto"
+    },
+    { "name": "SDL", "licence": "Zlib", "owners": ["© 1997-2024 Sam Lantinga"], "address": "https://www.libsdl.org" }
   ]
 }

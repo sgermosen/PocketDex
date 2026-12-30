@@ -28,7 +28,7 @@ export function useMade(name: string | null, build: () => Uint8Array | Promise<U
   useEffect(() => {
     if (!name) return;
     let wanted = true;
-    const done = director.loading();
+    const done = director.loading(true, name);
     made(name, build)
       .then((source) => wanted && setFound({ name, source }))
       .catch((error: unknown) => console.warn(`The stage could not make ${name}`, error))

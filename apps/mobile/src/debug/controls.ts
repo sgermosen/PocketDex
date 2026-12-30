@@ -5,6 +5,7 @@
 import type { Command, Creature, Grant, PersonalSpawn, PlayerState, Result, SpeciesId, WalkMode } from '@game/core';
 import { BALANCE, charmEffect, clockOfDay, DAY, distance, isEventActive, MINUTE } from '@game/core';
 import { newSalt } from '@game/globe';
+import { Platform } from 'react-native';
 import type { Nav } from '../contracts/nav.ts';
 import type { Permission } from '../contracts/services.ts';
 import type { StageCue, StageScene, StageTap } from '../contracts/stage.ts';
@@ -318,6 +319,8 @@ export const controls = {
     before?.end();
   },
   cue: (cue: StageCue): void => director.cue(cue),
+  /** Files that the stage is still waiting for. */
+  awaited: director.awaited,
   /** What can be touched on stage, and where on the screen. Friends walk about: ask again before every touch. */
   touchables,
   /** What the stage has told the screens about touches since the start. */
@@ -346,5 +349,7 @@ export function installControls(): void {
     if (++seconds % 30 === 0) engine.game.beat(true);
   });
   director.onTap((tap) => touched.push(tap));
+  // a browser without a graphics card would count as a slow phone, in the middle of a test
+  if (Platform.OS === 'web') measured.setState({ fixed: true });
   globalThis.__game = controls;
 }

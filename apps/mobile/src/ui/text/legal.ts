@@ -5,6 +5,7 @@ import type { IconName } from '../icons/names.ts';
 export type LegalTable = Extract<LegalBlock, { kind: 'table' }>;
 
 export const plain = (words: LegalWords): string => words.map((word) => word.text).join('');
+const sum = (numbers: readonly number[]): number => numbers.reduce((all, one) => all + one, 0);
 
 /** What has not changed stays the same object, so that the screen does not draw it again. */
 function changed<T>(list: readonly T[], change: (one: T) => T): readonly T[] {
@@ -35,6 +36,10 @@ export function filled(blocks: readonly LegalBlock[], values: Readonly<Record<st
     return words === block.words ? block : { ...block, words };
   });
 }
+
+/** How many boxes stand in a text. Whoever agrees has ticked all of them, also one that is added to the text later. */
+export const boxesIn = (blocks: readonly LegalBlock[]): number =>
+  sum(blocks.map((block) => (block.kind === 'list' && block.style === 'boxes' ? block.items.length : 0)));
 
 /** Every word of the block that leads somewhere, each goal once. */
 export function leadsTo(block: LegalBlock): LegalWord[] {
@@ -82,8 +87,6 @@ const LETTER = 8.5;
 const AIR = 24;
 /** Only addresses are longer, and they may break. */
 const LONGEST_WORD = 16;
-
-const sum = (numbers: readonly number[]): number => numbers.reduce((all, one) => all + one, 0);
 
 /** How much of the width each column gets, together 1: room for its longest word, and the rest where most is written. */
 export function sharesOf(table: LegalTable, width: number): number[] {

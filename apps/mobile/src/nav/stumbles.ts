@@ -36,21 +36,20 @@ export function codeOf(error: unknown): string {
   return code;
 }
 
-/** Keeps the last ten. Never throws: this runs when something is already broken. */
+/**
+ * Keeps the last ten. Never throws: this runs when something is already broken. The line for the console of the phone is what the first start of a
+ * finished app looks for (.github/scripts): a page that says "I tripped" kindly would look like a good start.
+ */
 export async function remember(
   local: Pick<LocalStorage, 'get' | 'set'>,
   error: unknown,
   note: { where: string; version: string; at: number },
 ): Promise<void> {
+  const stumble: Stumble = { code: codeOf(error), what: withoutDetails(textOf(error)), ...note };
+  console.error(`Stumble ${stumble.code} in ${stumble.where}: ${stumble.what}`);
   try {
     const known = (await local.get<Stumble[]>(STUMBLES)) ?? [];
-    await local.set(
-      STUMBLES,
-      [
-        { code: codeOf(error), what: withoutDetails(textOf(error)), ...note },
-        ...(Array.isArray(known) ? known : []),
-      ].slice(0, KEEP),
-    );
+    await local.set(STUMBLES, [stumble, ...(Array.isArray(known) ? known : [])].slice(0, KEEP));
   } catch {
     // the note is lost, the page with the code is shown all the same
   }

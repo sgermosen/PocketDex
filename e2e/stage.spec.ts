@@ -116,7 +116,8 @@ async function garden(game: Game, focus?: string): Promise<void> {
 async function look(game: Game, name: string): Promise<void> {
   for (const size of ['phone', 'small', 'tablet'] as const) {
     await game.page.setViewportSize(SIZES[size]);
-    expect(await game.do((g) => g.stage(80_000, true)), 'everybody should be there').toBe(true);
+    const [there, awaited] = await game.do(async (g) => [await g.stage(80_000, true), g.awaited()] as const);
+    expect(there, `everybody should be there, but these files are not: ${awaited.join()}`).toBe(true);
     await game.picture(size === 'phone' ? name : `${name}.${size}`, { languages: ['en'] });
   }
   await game.page.setViewportSize(SIZES.phone);

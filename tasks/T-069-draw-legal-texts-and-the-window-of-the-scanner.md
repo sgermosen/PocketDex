@@ -79,4 +79,19 @@ looks for a code is needed to join a family (T-061), to find a friend (T-062) an
 - [ ] `npm run check` is green.
 
 ## Where it stands
-Just started.
+**Next step:** play `npm run e2e -- scanner`, look at the pictures of `.shots/scanner/` in both languages and sizes, repair what is ugly, then the guide (sections 9, 13 and 17).
+
+Written so far: `ui/text/legal.ts` with its test (all seven texts in both languages), `LegalText` with `LegalLine`, `LegalTable` and `LegalBoxes`, `ScanWindow`, the words, both in the gallery, `e2e/scanner.spec.ts`.
+
+Decisions, each with its reason:
+- **The first fourteen blocks are drawn at once, the others right after the page has opened** (`useDeferredValue`). A `FlatList` cannot stand in a scrolling `Page`, and the notice has 42 blocks with some 250 pieces of text.
+  Blocks are `memo` and `filled` gives back the same object for a block without a gap, so a tick draws nothing but its own line.
+- **Columns are not equally wide**: every column first gets room for its longest word, the rest goes where most is written (`sharesOf`). Equal ones broke *consentimiento* in the middle at 320 points, and the table "If ... then ..."
+  was a quarter longer.
+- **`shapeOf` counts in letters**: with letters twice as large, a tablet is only half as wide.
+- **A button says whose page it opens when its word does not**: *List*, below it *edpb.europa.eu*. "list" alone tells nobody anything.
+- **A block that is nothing but a way ("Read the whole privacy notice") is only its button.** Underlined and again below it, it looked like a mistake.
+- **An underlined word can be touched as well**, for those who try it. The button remains the way for thumbs and switches.
+- **For screen readers a line of a table names its columns**: "We store: ... We never store: ...". "If ..." and "then ..." become one sentence.
+- **The camera closes as soon as another screen or a sheet lies above the window.** A hidden screen only sleeps: the camera would go on behind it.
+- **The place of the tip is kept free from the beginning**, so that nothing jumps under a finger after twenty seconds.
