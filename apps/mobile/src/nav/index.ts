@@ -10,6 +10,7 @@ export {
   useLeft,
   useMusic,
   useUndisturbed,
+  useWayBack,
 } from './hooks.ts';
 export { codeFromLink, familyCode, inviteLink } from './invite.ts';
 export { askGrownUp, askOnce, grownUpsInside, nav, openOutside } from './nav.ts';

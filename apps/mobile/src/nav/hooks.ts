@@ -48,6 +48,21 @@ export function useLeaveGuard(guard: LeaveGuard | null): void {
   }, [key, on]);
 }
 
+/**
+ * For a page that lies behind another one of the same screen: the way back of the phone does what its round button does, instead of closing
+ * everything. null = that page is drawn by somebody else now, who says it. A sheet that is pulled down closes all the same: that hand wants to be
+ * done with all of it.
+ */
+export function useWayBack(back: (() => void) | null): void {
+  const { key } = useContext(ScreenContext);
+  const latest = useRef(back);
+  latest.current = back;
+  const on = back !== null;
+  useEffect(() => {
+    if (on) return nav.inside(key, () => latest.current?.());
+  }, [key, on]);
+}
+
 /** The music of this screen, for as long as it is seen. wonder 0-1 mixes in the second layer of a globe theme. */
 export function useMusic(id: MusicId | null, wonder = 0): void {
   const wish = useRef<ReturnType<typeof jukebox.wish> | null>(null);

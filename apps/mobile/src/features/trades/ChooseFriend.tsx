@@ -2,6 +2,7 @@ import type { AvatarLook, Creature } from '@game/core';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { useWayBack } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
 import {
   Button,
@@ -51,6 +52,7 @@ export function ChooseFriend({ name, face, away, onShow, onBack }: ChooseFriendP
   const chosen = free.some((one) => one.uid === uid) ? uid : null;
   const [showing, setShowing] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  useWayBack(onBack);
   // when everybody stays at home, that page says it
   useSaid(free.length ? t('trade.choose') : null);
   useSaid(note);
