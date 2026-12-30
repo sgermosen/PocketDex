@@ -88,14 +88,13 @@ it('an outing that ended by itself in the night belongs to the next day, and tha
       { day: '2027-03-10', outings: 1, ended: 0, campfires: 0, together: 0 },
       { day: '2027-03-11', outings: 0, ended: 1, campfires: 0, together: 1 },
     ]);
-    const { days, playedTogetherShare } = await numbers(world);
+    const { days } = await numbers(world);
     expect(days.map((d) => [d.dayKey, d.activePlayers, d.activeFamilies])).toEqual([
       ['2027-03-10', 1, 1],
       ['2027-03-11', 0, 0],
     ]);
     // it was the outing of one family, so nobody hears how it ended
     expect(days[1]).toMatchObject({ ended: null, campfires: null, outingsTogether: null });
-    expect(playedTogetherShare).toBe(0);
   }));
 
 it('nothing is said about fewer than five families, neither for the month nor for a day', () =>
@@ -269,19 +268,23 @@ it('days from before anybody counted outings still open the page', () =>
 it('children can be left out of all sums with one line', () =>
   office(async (world) => {
     const { base, live } = world.services;
-    const parent = await world.parent();
-    const kid = await world.kid(parent);
-    const other = await world.parent();
-    await befriend(world, parent, other);
-    await nodded(world, parent, other);
+    const today = utcDay(world.clock.now());
+    const parents = await families(world, 5);
+    const kids: Phone[] = [];
+    for (const parent of parents) {
+      kids.push(await world.kid(parent));
+      await play(world, parent, today, { meters: 500, purified: 1, talks: 1, species: { soxolo: 1 } });
+      await play(world, kids.at(-1)!, today, { meters: 1_000, purified: 2, talks: 2, species: { soxolo: 2 } });
+    }
+    const [one, two] = parents as [Phone, Phone];
+    await befriend(world, one, two);
+    await nodded(world, one, two);
+    // the same between a child and a grown-up
     await world.db.query(
       `INSERT INTO trades
        SELECT (jsonb_populate_record(t, jsonb_build_object('id', gen_random_uuid(), 'from_id', $1::TEXT))).* FROM trades t`,
-      [kid.id],
+      [kids[2]!.id],
     );
-    const today = utcDay(world.clock.now());
-    await play(world, parent, today, { meters: 500, purified: 1, talks: 1, species: { soxolo: 1 } });
-    await play(world, kid, today, { meters: 1_000, purified: 2, talks: 2, species: { soxolo: 2 } });
     const seen = async (numbers: AdminNumbers) => {
       const { days, totals, playedTogetherShare, topSpecies } = await numbers.of(1);
       const { activePlayers, kilometres, purified, talks, trades } = days[0]!;
@@ -291,27 +294,27 @@ it('children can be left out of all sums with one line', () =>
     };
     await rollUpMetrics(base, ['adult']);
     expect(await seen(new AdminNumbers(base, live, ['adult']))).toEqual({
-      activePlayers: 1,
-      kilometres: 0.5,
-      purified: 1,
-      talks: 1,
+      activePlayers: 5,
+      kilometres: 2.5,
+      purified: 5,
+      talks: 5,
       trades: 1,
-      players: 2,
+      players: 5,
       playedTogetherShare: 0,
-      helped: 1,
-      weeks: { walked: 1, meters: 500 },
+      helped: 5,
+      weeks: { walked: 5, meters: 2_500 },
     });
     await rollUpMetrics(base);
     expect(await seen(world.services.numbers)).toEqual({
-      activePlayers: 2,
-      kilometres: 1.5,
-      purified: 3,
-      talks: 3,
+      activePlayers: 10,
+      kilometres: 7.5,
+      purified: 15,
+      talks: 15,
       trades: 2,
-      players: 3,
+      players: 10,
       playedTogetherShare: 1,
-      helped: 3,
-      weeks: { walked: 1, meters: 1_500 },
+      helped: 15,
+      weeks: { walked: 5, meters: 7_500 },
     });
   }));
 

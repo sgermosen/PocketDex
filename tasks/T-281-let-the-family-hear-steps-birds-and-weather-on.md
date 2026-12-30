@@ -50,6 +50,8 @@ After this task the way sounds like a way: quiet steps on what lies below, birds
 - [x] `npm run e2e -- globe` is green
 
 ## Where it stands
+**16:16 UTC, 30 December: the second pair of eyes has begun.** What it finds and repairs stands at the end of this page, under *The second look*. Until it says `done` there, its next step is the last line of that list.
+
 **16:10 UTC, 30 December: finished. Built, tuned by measuring, recorded from the browser and measured there again, and all browser tests of the globe are green.** The very next step is the second pair of eyes: play it, and then say `done`. Only people with a real phone can do number 9.
 1. Done: `services/shared/walk-sound.ts` (pure: tables, edge, fader, feet, and a clock for the flat globe), `stage/globe/sound.ts` (the one instance), `features/globe/use-walk-sound.ts` and its line in `GlobeScreen.tsx`, the feet in `Walkers.tsx`, 20 tests in `test/walk-sound.test.ts`
 2. Done: `mixer.ts`: a loop that was opened before the first touch starts with it, and comes back softly after a call; with the sounds switched off no loop runs (before, it went on at volume 0 and cost battery). 5 new tests
@@ -93,3 +95,7 @@ The panel goes on with "about 70 m away. A few steps closer." and has no button,
 ```
 
 Played with exactly these lines in the exported app of my own port: "right beside you", and *Say hello*. There is no lasting test for it yet. It needs somebody far away on the map, and who lives there is chosen by chance: on two of four starts nobody stood there.
+
+### The second look (from 16:16 UTC)
+- The verify command is green as it was handed over: 34 tests
+- Next: measure the ten sounds, play the seven browser tests, then attack the screen; repair the paragraph of T-181 above

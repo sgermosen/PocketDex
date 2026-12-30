@@ -33,24 +33,23 @@ export const t = {
   same: (before: string): string => `Like before (${before})`,
 
   charter: 'What we steer by',
-  charterText: 'Together, outside, and home again. The last 28 full days, whatever period is chosen above.',
+  charterText:
+    'Together, outside, and home again. The last 28 full days, whatever period is chosen above. The arrow compares with the 28 days before.',
   tooFew: 'Too few families to say',
   smallGroup: (families: number): string =>
     `A number needs at least ${families} families. With fewer it would be about somebody whom we know.`,
   reached: (goal: string): string => `Good: ${goal} or more`,
-  missed: (goal: string): string => `Below ${goal}, where good begins`,
+  missed: (goal: string): string => `Not yet: good is ${goal} or more`,
   toGoal: (name: string, value: string, goal: string): string => `${name}: ${value}. Good from ${goal}`,
   asTwo: 'Set out as two',
   asTwoText: 'Outings that began with two thumbs, a big one and a small one.',
   campfire: 'Ended at the campfire',
-  campfireText: 'The others ended by themselves, three hours after the last step.',
+  campfireText: (hours: number): string => `The others ended by themselves, ${hours} hours after the last step.`,
   pace: 'Metres per screen minute',
   paceText: 'The way for each minute with the game in front. The phone belongs in the pocket, so more is better.',
-  metres: (value: string): string => `${value} m`,
-  paceFrom: (before: string): string => `from ${before} in the 28 days before`,
   weekSix: 'Week 6 against week 2',
   weekSixText: (families: string): string =>
-    `Kilometres in the sixth week, of ${families} who began 6 to 12 weeks ago. Who has left walks none.`,
+    `Kilometres of ${families} who began 6 to 12 weeks ago. Those who left count as zero.`,
 
   activeFamilies: 'Active families a day',
   newFamilies: 'New families',
@@ -70,7 +69,7 @@ export const t = {
   begunAlone: 'alone',
   ofEach: (all: string): string => `of ${all} a day on average`,
   minutesTitle: 'Minutes on the screen',
-  minutesText: 'Not a goal: more minutes and the same way is a bad day.',
+  minutesText: 'Good only when the way grows as well.',
   fewThatDay: 'too few families',
   fewDays: 'Days with too few families stay empty.',
 

@@ -25,7 +25,8 @@ export function moving(assembly: Assembly, features: readonly Feature[], nature:
   return [...sinking(assembly, skeleton, clips), ...inTheAlbum(assembly, skeleton, clips, features)];
 }
 
-function sinking(assembly: Assembly, skeleton: Skeleton, clips: Record<string, SampledClip>): Problem[] {
+/** The movements themselves keep everybody above the ground, see `rig/ground.ts`. This says when one of them does not. */
+export function sinking(assembly: Assembly, skeleton: Skeleton, clips: Record<string, SampledClip>): Problem[] {
   const skin = skinOf(assembly, skeleton);
   const deepest = new Map<string, { deep: number; clips: Set<string> }>();
   for (const [name, { poses }] of Object.entries(clips)) {

@@ -80,6 +80,8 @@ export class Phone {
   readonly app: FastifyInstance;
   readonly now: () => number;
   readonly platform: DevicePlatform;
+  /** Of the app. An update changes nothing else. */
+  version = '1.0.0';
 
   constructor(app: FastifyInstance, now: () => number, platform: DevicePlatform = 'web') {
     this.app = app;
@@ -104,7 +106,7 @@ export class Phone {
     const text = body === undefined ? '' : JSON.stringify(body);
     const headers: Record<string, string> = {
       ...(text ? { 'content-type': 'application/json' } : {}),
-      [HEADERS.client]: `${this.platform}/1.0.0`,
+      [HEADERS.client]: `${this.platform}/${this.version}`,
     };
     const token = options.token ?? this.session?.token;
     if (token) {

@@ -75,7 +75,7 @@ export async function removeOld({ db, clock }: Base): Promise<string> {
 }
 
 /**
- * Of what came in and went out long ago only the day is kept, as in the saved game (forgetHours in calendar-roll.ts). It
+ * Of what came in and went out long ago only the day is kept, as in the saved game (rules/old-times.ts in core). It
  * is the day in UTC: nobody knows any more in which time zone somebody was. A row that an erasure holds in this moment
  * has gone a moment later, or waits until tomorrow: a job that waits while it holds others makes everybody wait.
  */

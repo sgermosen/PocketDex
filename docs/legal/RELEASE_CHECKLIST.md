@@ -132,7 +132,7 @@ Leave out while friends, gifts and trades are switched off.
 ## 10. Rights and time limits
 
 - [ ] **10.1 The export is complete.** Compare the file with [DATA_MAP.md](DATA_MAP.md), line by line.
-- [ ] **10.2 Deleting works.** A child: at once. A family: letter, 14 days, then no line left in any table except bills (`apps/server/test/accounts/leaving.test.ts`).
+- [ ] **10.2 Deleting works.** A child: at once. A family: letter, 14 days, then no line left in any table except bills and, for three years, the proof of a yes, which names nobody (`apps/server/test/accounts/leaving.test.ts`, `proofs.test.ts`).
 - [ ] **10.3 Deleting works without the app:** `e2e/letters.spec.ts`. By hand: follow the public page "Delete your account" with only an email program.
 - [ ] **10.4 Old days are gone.** No line in `player_days` is older than 90 days.
 - [ ] **10.5 Old backups are gone.** Nothing in the backup folder is older than 14 days.

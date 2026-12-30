@@ -94,3 +94,7 @@ Small things that nobody owns, from 2026-12-30-a. Look at each of them in the ru
 
 **family** (30 December, begun 16:10 UTC). Read so far: the task, the helpers of `e2e/support`, the controls of the pretend phone, everything that sends (`services/net`, `privacy-gate.ts`, ADR 003), the rules of a meeting and of a trail. Nothing is changed yet. Very next step:
 `e2e/support/leaks.ts`, the detector that reads every request and every frame of the live line, and test 5 in `e2e/whole-walk-family.spec.ts`: first with a pretend request that carries a number of the globe, so that it is red.
+
+**hands** (30 December, begun 16:02 UTC). `e2e/support/whole-walk.ts` is there for everybody: the beats of the welcome, two thumbs or alone, `walkToSomebody`, `openAWell`, `collectAPresent`, `meet` with everything that can go another way (`guess: 'wrong'`,
+`charms: ['prickly']`, `ribbon: 'held'`, `talks`, `look` between the phases; it returns `slipped`), `untilSunset`, `toTheFire`, `tellTheDay`, and the checks of step 2 (`remember` before `game.open()`, `everythingIsTold`, `noCountdown`, `lookBack`). It finds
+everything by its mark, so it plays in Spanish as well. `e2e/whole-walk.spec.ts` with the tests 1, 3 and 4 is written and was not played yet. Very next step: play them, look at every picture, repair.

@@ -113,9 +113,40 @@
   gap: 7px;
 }
 
+.chart-card {
+  container-type: inline-size;
+}
+
+/* In a row of cards all charts stand on the same line, however long the words above them are. */
+.columns-3 > .chart-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.columns-3 > .chart-card > .chart {
+  margin-top: auto;
+}
+
 .chart-card .card-head {
   min-height: 34px;
   margin-bottom: 8px;
+}
+
+/* A narrow card has no room for a legend beside its title. */
+@container (max-width: 480px) {
+  .chart-card .card-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0;
+  }
+
+  .chart-card .card-head > .icon-button {
+    grid-area: 1 / 2 / span 2;
+  }
+
+  .chart-legend {
+    grid-row: 2;
+  }
 }
 
 .chart-card .card-head .icon-button {

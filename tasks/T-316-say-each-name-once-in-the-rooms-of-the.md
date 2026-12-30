@@ -68,3 +68,7 @@ Decisions, with their reasons:
 - **`e2e/ears.spec.ts` types like a person now.** Its page about the year ignores a touch in the first half second (the second half of a double tap), and on a fast machine the test was quicker than that.
 - **The invitation of another grown-up (`Password.tsx`) leads back as well**, one line more: it had the same hole when the letter took longer than a minute.
 - **Only in memory.** After a new start of the app nobody is led: the page of the grown-ups says that the phone is not connected, as before.
+
+**Seen from outside** (2026-12-29-a, 16:15 UTC, from T-106): one thing is missing under *What stays* in `Leave.tsx` (`account.leave.stays`), both when a child goes and when a grown-up goes. Since T-106 the proof that a grown-up had said yes for a child stays for three years (`consent_proofs`), and the notice, the letter and the page in the browser say so already. One more line in both lists, for example with the picture
+of the letter or of the check mark: `account.leave.staysProof`, en *The proof that a grown-up had said yes for a child: for 3 years, without names, with a code instead of the address.*, es *La prueba de que una persona adulta había dicho que sí para un menor: durante 3 años, sin nombres, con un código en lugar de la dirección.* The number is `PROOF_YEARS` on the server; the
+table in `docs/legal/README.md`, section 4, wants a row for this place then. Too late for you? Leave it, and T-106 does it as soon as your task is done.

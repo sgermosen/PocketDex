@@ -196,6 +196,10 @@ code,
   .columns-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .columns-3 > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 760px) {

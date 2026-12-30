@@ -79,7 +79,7 @@ function floating(pieces: readonly Piece[]): Problem[] {
   });
   // the largest connected group is the toy, everything else has come off
   const size = new Map<number, number>();
-  pieces.forEach((_, i) => size.set(root(i), (size.get(root(i)) ?? 0) + samples[i].length));
+  pieces.forEach(({ loose }, i) => size.set(root(i), (size.get(root(i)) ?? 0) + (loose ? 0 : samples[i].length)));
   const main = [...size].sort((a, b) => b[1] - a[1])[0]?.[0];
   const names = new Set<string>();
   return pieces.flatMap((piece, i) => {

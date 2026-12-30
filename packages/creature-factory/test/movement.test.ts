@@ -2,14 +2,17 @@ import { MOODS } from '@game/core';
 import { describe, expect, it } from 'vitest';
 import { Assembly, assembleWithin } from '../src/assemble.ts';
 import { BUDGET } from '../src/budget.ts';
-import { applyPoint, type Vec3 } from '../src/geometry/math.ts';
+import { sinking } from '../src/check/moving.ts';
+import { applyPoint, range, type Vec3 } from '../src/geometry/math.ts';
 import type { Look, PartSpec } from '../src/look/types.ts';
 import { completeLook } from '../src/node/make.ts';
 import { findRecipe } from '../src/node/recipes.ts';
 import { tipOf } from '../src/rig/greeting.ts';
 import type { JointPose } from '../src/rig/motion.ts';
 import { type Nature, perform } from '../src/rig/perform.ts';
+import { aroundAxis, NO_TURN } from '../src/rig/quaternion.ts';
 import { carry, lowestOf, skinOf } from '../src/rig/reach.ts';
+import type { SampledClip } from '../src/rig/sample.ts';
 import { buildSkeleton, type Skeleton } from '../src/rig/skeleton.ts';
 import { TRICK_CLIPS } from '../src/rig/tricks.ts';
 
@@ -83,6 +86,50 @@ describe('nobody sinks into the ground', () => {
     const made = assembleWithin(completeLook(findRecipe(id)), BUDGET.creatures.triangles);
     for (const mood of ['curious', 'silly', 'sleepy'] as const) {
       expect(deepest(heights(made, { mood })), mood).toBeGreaterThan(-0.05);
+    }
+  });
+
+  it('and the checker says so when somebody does', () => {
+    const made = new Assembly(plate, 0.6);
+    const skeleton = buildSkeleton(made);
+    const clips = perform(made, skeleton, { alive: true, mood: 'curious' });
+    expect(sinking(made, skeleton, clips)).toEqual([]);
+    const lower = (clip: SampledClip, down: number): SampledClip => ({
+      ...clip,
+      poses: clip.poses.map((moment) =>
+        moment.map((pose, joint) =>
+          joint ? pose : { ...pose, move: [pose.move[0], pose.move[1] - down, pose.move[2]] },
+        ),
+      ),
+    });
+    const { idle, misted, sleep } = clips;
+    const said = sinking(made, skeleton, { idle, misted: lower(misted, 0.2), sleep: lower(sleep, 0.1) });
+    expect(said.map((p) => p.message)).toContainEqual(
+      expect.stringMatching(/^"\w+" gets 0\.2\d below the ground in misted, sleep$/),
+    );
+    expect(said.map((p) => p.message).join()).not.toMatch(/idle/);
+  });
+
+  it('measured with the few points of the skin that can be the lowest', () => {
+    const made = assembleWithin(completeLook(findRecipe('brownbow')), BUDGET.creatures.triangles);
+    const skeleton = buildSkeleton(made);
+    const few = skinOf(made, skeleton);
+    expect(few.reduce((sum, points) => sum + points.length / 5, 0)).toBeLessThan(1000);
+    for (let i = 0; i < 40; i++) {
+      const axis = [Math.sin(i * 2.4), Math.cos(i * 1.7), Math.sin(i * 0.9)] as Vec3;
+      const turn = aroundAxis(axis.map((v) => v / Math.hypot(...axis)) as Vec3, i * 0.37);
+      const poses = skeleton.joints.map(({ offset }, joint) => ({
+        move: offset,
+        turn: joint ? NO_TURN : turn,
+        scale: [1, 1, 1] as Vec3,
+      }));
+      const frames = carry(skeleton, poses);
+      const all = made.pieces.flatMap(({ patch: { positions } }) =>
+        range(positions.length / 3).map(
+          (k) => applyPoint(frames[0], ...(positions.subarray(k * 3, k * 3 + 3) as unknown as Vec3))[1],
+        ),
+      );
+      expect(lowestOf(few, frames) - Math.min(...all), `turn ${i}`).toBeLessThan(0.02);
     }
   });
 

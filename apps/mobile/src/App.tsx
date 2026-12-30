@@ -30,7 +30,7 @@ import { HudBar, Notes, Tabs } from './nav/ShellBars.tsx';
 import { codeOf, remember } from './nav/stumbles.ts';
 import { services } from './services/index.ts';
 import { useStageMissing } from './stage/hooks.ts';
-import { useLightEdge } from './stage/look/upper-edge.ts';
+import { upperEdge, useLightEdge } from './stage/look/upper-edge.ts';
 import { useDevice, useGame } from './state/index.ts';
 import { startStores } from './state/start.ts';
 import { connectUi } from './ui/bridge.ts';
@@ -163,8 +163,11 @@ function SystemBar() {
   const { realm } = useTheme();
   const paper = useStageHidden();
   const painted = useStageMissing();
-  const light = useLightEdge();
-  return <StatusBar style={paper || (painted ? luminance(realm.sky[0]) > 0.36 : light) ? 'dark' : 'light'} />;
+  const [sky] = realm.sky;
+  useEffect(() => {
+    if (painted) upperEdge.settle(luminance(sky));
+  }, [painted, sky]);
+  return <StatusBar style={useLightEdge() || paper ? 'dark' : 'light'} />;
 }
 
 // sheets and toys hang over the edge. A browser scrolls there even when it is hidden, as soon as something shall come into view

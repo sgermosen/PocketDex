@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { type Cost, describeCost } from '../check/cost.ts';
 import { error, type Problem } from '../check/problem.ts';
 import { portraitOf } from '../look/portrait.ts';
 import { KINDS, type Kind, type Look } from '../look/types.ts';
@@ -34,12 +35,13 @@ interface Made {
   file?: BuiltFile;
   look: Pick<Look, 'yaw' | 'portrait'>;
   problems: Problem[];
+  cost?: Cost;
 }
 
 const outFor = (name: string): string => `${REPOSITORY}build/preview/${name.replace(/^.*\/|\.json$/g, '')}.png`;
 
-const describe = ({ info, glb }: BuiltFile): string =>
-  `${info.triangles.toLocaleString('en')} triangles, ${Math.round((glb.length * 0.75) / 1024)} KB, ${info.joints} joints`;
+const describe = ({ info, glb }: BuiltFile, cost: Cost | undefined): string =>
+  `${Math.round((glb.length * 0.75) / 1024)} KB, ${info.joints} joints${cost ? `; ${describeCost(cost)}` : ''}`;
 
 const messages = (problems: readonly Problem[], level: Problem['level']): string[] =>
   problems.filter((p) => p.level === level).map((p) => p.message);
@@ -76,14 +78,14 @@ const JUMPS: ReadonlySet<string> = new Set(['happy', 'misted', 'trick']);
 
 function plan(made: readonly Made[], { angles, clips }: PreviewOptions): { cells: Cell[]; columns: number } {
   const cells: Cell[] = [];
-  for (const { id, file, look, problems } of made) {
+  for (const { id, file, look, problems, cost } of made) {
     const { yaw } = portraitOf(look);
     if (!file) {
       cells.push({ title: id, shot: {}, errors: messages(problems, 'error') });
       continue;
     }
     const common = { glb: file.glb };
-    const remarks = { note: describe(file), warnings: messages(problems, 'warning') };
+    const remarks = { note: describe(file, cost), warnings: messages(problems, 'warning') };
     if (angles) {
       ANGLES.forEach(([name, shot], i) => {
         cells.push({ ...common, title: i ? name : `${id}: ${name}`, shot, ...(i ? {} : remarks) });
@@ -116,7 +118,7 @@ async function make(name: string, pool: PagePool, world: World, examiner: Examin
     if (problems.some((p) => p.level === 'error')) return { id: recipe.id, kind: recipe.kind, look: {}, problems };
     const look = completeLook(recipe);
     const file = await pool.run('model', look, optionsFor(recipe, world));
-    return { id: recipe.id, kind: recipe.kind, file, look, problems };
+    return { id: recipe.id, kind: recipe.kind, file, look, problems, cost: examiner.costOf(recipe) };
   } catch (problem) {
     return { id: name, kind: 'creatures', look: {}, problems: [error((problem as Error).message)] };
   }
@@ -137,7 +139,7 @@ function amongOthers(ids: readonly string[], made: readonly Made[]): Cell[] {
       };
     }
     const picture = KINDS.map((kind) => finished.get(`${kind}/${id}`)?.picture?.file).find(Boolean);
-    if (!picture) return { title: id, shot: {}, note: 'not drawn yet', ground: '#cfcad2' };
+    if (!picture) return { title: id, shot: {}, note: 'not built yet', ground: '#cfcad2' };
     return { title: id, shot: {}, picture: readFileSync(OUTPUT + picture).toString('base64') };
   });
 }
@@ -168,7 +170,7 @@ export async function preview(names: readonly string[], options: PreviewOptions)
     const sheets: { out: string; cells: Cell[]; columns: number; size: number }[] = [];
     if (options.card) {
       for (const m of made) {
-        const { id, kind, file, look, problems } = m;
+        const { id, kind, file, look, problems, cost } = m;
         const cells = file
           ? card({
               id,
@@ -176,7 +178,7 @@ export async function preview(names: readonly string[], options: PreviewOptions)
               look,
               thing: kind !== 'creatures',
               ground: groundOf(id, world),
-              note: describe(file),
+              note: describe(file, cost),
               warnings: messages(problems, 'warning'),
             })
           : plan([m], options).cells;
@@ -197,8 +199,8 @@ export async function preview(names: readonly string[], options: PreviewOptions)
       sheets.push({ out: options.out ?? outFor(names[0]), ...plan(made, options), size: options.size ?? 384 });
     const written: string[] = [];
     for (const { out, ...sheet } of sheets) written.push(savePicture(out, await pool.run('sheet', sheet)));
-    for (const { id, file, problems } of made) {
-      if (file) console.log(`ok      ${id}: ${describe(file)}`);
+    for (const { id, file, problems, cost } of made) {
+      if (file) console.log(`ok      ${id}: ${describe(file, cost)}`);
       for (const { level, message } of problems)
         console.log(`${level === 'error' ? 'ERROR  ' : 'warning'} ${id}: ${message}`);
     }

@@ -146,7 +146,7 @@ export class AdminNumbers {
   }
 
   /** Of all families that played: the part in which a grown-up and a child did so on the same day. */
-  private async togetherShare(from: string, to: string): Promise<number> {
+  private async togetherShare(from: string, to: string): Promise<number | null> {
     const [row] = await this.base.db.query<{ families: number; together: number }>(
       `SELECT count(DISTINCT family_id) AS families, count(DISTINCT family_id) FILTER (WHERE together) AS together
        FROM (
@@ -157,7 +157,7 @@ export class AdminNumbers {
       [from, to, this.roles],
     );
     const { families, together } = row!;
-    return families ? together / families : 0;
+    return ratio(together, families, families);
   }
 
   /** What our charter steers by. Today is not over yet, so it does not count. */

@@ -30,6 +30,11 @@ describe('the checker of recipes', () => {
       (l) => l.parts.push({ use: 'umbrela' }),
       /error: umbrela: unknown kit part "umbrela": did you mean "umbrella"\?/i,
     ],
+    [
+      'a slab without an outline',
+      (l) => l.parts.push({ id: 'wall', shape: 'slab' }),
+      /error: wall: "slab" needs "out": name of an outline/,
+    ],
     ['a finish', (l) => Object.assign(l.parts[0], { mat: 'velvett' }), /error: body\.mat: unknown finish "velvett"/i],
     [
       'a paint',
@@ -203,6 +208,143 @@ describe('the checker of recipes', () => {
     expect(messages((l) => l.parts.push(...swinging)).join('\n')).toMatch(
       /warning: more moving parts than the 12 joints allow; these will stand still: bell/,
     );
+  });
+
+  it('says how coarse everything gets when there are very many parts, and where the triangles are', () => {
+    const pearls = (n: number) => ({
+      id: 'pearls',
+      parts: Array.from({ length: n }, (_, i) => ({
+        shape: 'ball',
+        r: 0.05,
+        at: [0.5 * Math.sin(i), 0.4 + 0.004 * i, -0.45 * Math.abs(Math.cos(i))],
+        nu: 16,
+        nv: 12,
+      })),
+    });
+    expect(messages((l) => l.parts.push(pearls(20)))).toEqual([]);
+    expect(messages((l) => l.parts.push(pearls(140)))).toEqual([
+      expect.stringMatching(
+        /^warning: so many parts that all are built at 2\d % of their detail to fit into 7000 triangles; most of them are in "pearls", "body", "foot/,
+      ),
+    ]);
+  });
+
+  it('says when patterns get blurred, and which parts take most of the paint', () => {
+    const walls = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({
+        id: `wall${'abcdef'[i]}`,
+        shape: 'slab',
+        out: 'rect',
+        size: [2.6, 2.2],
+        at: [0, 1.2, -0.5 - i * 0.05],
+        paint: [{ p: 'dots', c: 'b', nu: 3 + i }],
+        loose: true,
+      }));
+    expect(messages((l) => l.parts.push(...walls(1))).join('\n')).not.toMatch(/sharp/);
+    expect(messages((l) => l.parts.push(...walls(6))).join('\n')).toMatch(
+      /warning: so many painted parts that patterns are \d+ % sharp; the largest are "wall/,
+    );
+  });
+
+  it('leaves boats in the water, but not above it', () => {
+    const boat = (y: number) => ({ pal: { a: '#f2b14c' }, parts: [{ shape: 'ball', r: 0.4, at: [0, y, 0] }] });
+    const said = (y: number, onWater: boolean) =>
+      checkLook(boat(y), 'boat', { kind: 'props', onWater }).map((p) => p.message);
+    expect(said(0.2, true)).toEqual([]);
+    expect(said(0.5, true)[0]).toMatch(/^the model hovers 0\.10 above the water/);
+    expect(said(0.5, false)[0]).toMatch(/^the model hovers 0\.10 above the ground/);
+  });
+
+  it('knows that a letter in a bottle does not float, nor the slippers of somebody who hovers', () => {
+    const letter = { id: 'letter', shape: 'ball', r: 0.06, at: [0.9, 1.1, 0] };
+    const bottle = { id: 'bottle', shape: 'ball', r: 0.3, at: [0.72, 1, 0], mat: 'glass' };
+    expect(messages((l) => l.parts.push(letter)).join()).toMatch(/"letter" floats/);
+    expect(messages((l) => l.parts.push(bottle, letter)).join()).not.toMatch(/floats/);
+    const slipper = { id: 'slipper', bone: 'ground', shape: 'ball', r: 0.1, at: [0, 0.1, 0.9] };
+    expect(messages((l) => l.parts.push(slipper)).join()).toMatch(/"slipper" floats/);
+    const hovers: Change = (l) => {
+      l.parts.push(slipper);
+      l.life = { float: 0.3 };
+    };
+    expect(messages(hovers).join()).not.toMatch(/floats/);
+  });
+
+  it('looks at the picture in the album: nobody hides the face with what they lift', () => {
+    const sign =
+      (cheer: number): Change =>
+      (l) => {
+        l.parts.push({
+          id: 'sign',
+          at: [0, 0.35, 0.35],
+          cheer: [cheer, 0, 0],
+          parts: [
+            {
+              shape: 'tube',
+              path: [
+                [0, 0, 0],
+                [0, -0.05, 0.4],
+              ],
+              r: 0.05,
+            },
+            { shape: 'ball', r: [0.2, 0.16, 0.05], at: [0, -0.05, 0.42] },
+          ],
+        });
+      };
+    expect(messages(sign(-60)).join('\n')).toMatch(/warning: in the album "sign" covers \d+ % of the mouth/);
+    expect(messages(sign(0))).toEqual([]);
+    const still: Change = (l) => {
+      sign(-60)(l);
+      l.portrait = { clip: 'idle', at: 0 };
+    };
+    expect(messages(still)).toEqual([]);
+  });
+
+  describe('warnings that somebody has decided about', () => {
+    const fringe =
+      (meant: string[], width = 0.4): Change =>
+      (l) => {
+        l.parts.push({ id: 'fringe', shape: 'ball', r: [width, 0.14, 0.2], at: [0, 0.62, 0.42] });
+        l.meant = meant;
+      };
+    const [first] = messages(fringe([])).map((m) => m.replace('warning: ', ''));
+    const both = [...new Set(messages(fringe([])).map((m) => m.replace('warning: ', '')))];
+
+    it('are not said again, with or without the quotes', () => {
+      expect(first).toMatch(/^"fringe" covers \d+ % of the (eye|mouth)$/);
+      expect(messages(fringe(both))).toEqual([]);
+      expect(messages(fringe(both.map((m) => m.replaceAll('"', ''))))).toEqual([]);
+    });
+
+    it('come back when it gets worse', () => {
+      const once = both.map((m) => m.replace(/\d+ %/, '10 %'));
+      expect(messages(fringe(once))[0]).toMatch(
+        /^warning: "fringe" covers \d\d+ % .*\(more or less than what is "meant"\)$/,
+      );
+    });
+
+    it('are named when they are not true any more', () => {
+      expect(messages((l) => Object.assign(l, { meant: ['hat covers 20 % of the eye'] }))).toEqual([
+        'warning: "meant" is about something that is not so any more: hat covers 20 % of the eye',
+      ]);
+    });
+
+    it('are only warnings: a broken recipe stays broken', () => {
+      const broken: Change = (l) => {
+        l.parts.push({ use: 'umbrela' });
+        l.meant = messages((x) => x.parts.push({ use: 'umbrela' })).map((m) => m.replace('error: ', ''));
+      };
+      expect(messages(broken)[0]).toMatch(/^error: umbrela/);
+    });
+
+    it('belong to one recipe and not to its relatives', () => {
+      const base = structuredClone(good()) as Parameters<Change>[0];
+      fringe(both)(base);
+      const child = { id: 'pop', extends: 'pip', pal: { a: '#88c0f0' } };
+      expect(checkLook(child, 'pop', { find: () => base }).map((p) => p.message)).toEqual(
+        checkLook({ ...base, id: 'pop', meant: [] }, 'pop').map((p) => p.message),
+      );
+      expect(both.length).toBeGreaterThan(0);
+    });
   });
 
   it('compares the colours with those of the species and the outline with other recipes', () => {

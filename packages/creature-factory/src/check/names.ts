@@ -40,6 +40,17 @@ const ELSEWHERE: Record<string, string> = {
   plane: 'take "sheet"',
 };
 
+/** What a shape cannot be built without. */
+const NEEDS: Record<string, readonly string[]> = {
+  lathe: ['prof'],
+  tube: ['path'],
+  slab: ['out'],
+  cutout: ['out'],
+  loop: ['out'],
+  scatter: ['item'],
+  row: ['item', 'path'],
+};
+
 /** Finds misspelt and missing words without building anything, and reports all of them at once. */
 export class NameCheck {
   readonly problems: Problem[] = [];
@@ -235,8 +246,11 @@ export class NameCheck {
       );
     } else {
       const { use: _use, shape: _shape, ...rest } = part;
+      const args = part.shape ? SHAPE_WORDS[part.shape].args : {};
       if (kit) this.#options(where, rest, kit.args, PLACE);
-      else this.#options(where, rest, part.shape ? SHAPE_WORDS[part.shape].args : {}, SURFACE, PLACE);
+      else this.#options(where, rest, args, SURFACE, PLACE);
+      for (const name of NEEDS[part.shape ?? ''] ?? [])
+        if (part[name] === undefined) this.#error(`${where}: "${part.shape}" needs "${name}": ${args[name].about}`);
     }
     if (typeof part.out === 'string' && part.shape) this.#outline(where, part.out);
     if ((part.shape === 'slab' || part.shape === 'cutout') && part.out === 'moon')

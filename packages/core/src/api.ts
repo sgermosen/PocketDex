@@ -621,8 +621,8 @@ export interface AdminMetrics {
     revenueCents: number;
   }>;
   totals: { players: number; families: number; kilometres: number; purified: number; revenueCents: number };
-  /** Families where a grown-up and a kid were both active the same day, last 7 days. */
-  playedTogetherShare: number;
+  /** Families where a grown-up and a kid were both active the same day, last 7 days. 0-1 of those that played. */
+  playedTogetherShare: number | null;
   /** What docs/ENGAGEMENT.md steers by, over the last 28 full days. Shares are 0-1. */
   charter: {
     /** Outings that began with two thumbs. */

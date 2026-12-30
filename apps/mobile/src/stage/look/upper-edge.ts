@@ -1,5 +1,5 @@
 /** The clock and the battery of the phone lie on the upper edge of our picture. Is it light there, so that they need dark letters? */
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import type { Pose, Screen } from '../camera/shots.ts';
 import { smooth } from '../math.ts';
 import type { Mood } from './moods.ts';
@@ -23,14 +23,39 @@ export function lightAtTheEdge(mood: Mood, { rotation, fov }: Pick<Pose, 'rotati
 const LIGHT = 0.36;
 const NEARLY = 0.06;
 
+/** Something that is painted over the whole picture, up to the edge: the Mist or the night of a game. */
+export interface EdgeCover {
+  /** How light it is itself: 0 = black, 1 = white. */
+  light: number;
+  /** How much of the picture it hides: 0 = nothing, 1 = all of it. */
+  share: number;
+}
+
 let light = false;
+let picture = 0;
+const covers = new Set<EdgeCover>();
 const listeners = new Set<() => void>();
+function decide(): void {
+  const now = [...covers].reduce((below, cover) => below + (cover.light - below) * cover.share, picture);
+  const next = now > LIGHT + (light ? -NEARLY : 0);
+  if (next === light) return;
+  light = next;
+  for (const tell of listeners) tell();
+}
 export const upperEdge = {
+  /** How light the picture of the stage is there now, or the painted sky where nobody can see a stage. */
   settle(now: number): void {
-    const next = now > LIGHT + (light ? -NEARLY : 0);
-    if (next === light) return;
-    light = next;
-    for (const tell of listeners) tell();
+    picture = now;
+    decide();
+  },
+  /** Stays until the answer is called. */
+  cover(by: EdgeCover): () => void {
+    const cover = { ...by };
+    covers.add(cover);
+    decide();
+    return () => {
+      if (covers.delete(cover)) decide();
+    };
   },
   isLight: (): boolean => light,
   onChange(tell: () => void): () => void {
@@ -38,6 +63,10 @@ export const upperEdge = {
     return () => void listeners.delete(tell);
   },
 };
-/** Only true to life while there is a 3D picture. */
 export const useLightEdge = (): boolean =>
   useSyncExternalStore(upperEdge.onChange, upperEdge.isLight, upperEdge.isLight);
+
+/** For whoever paints over the whole picture. The engine knows nothing of it, and without a word nobody could read the clock any more. */
+export function useOverTheEdge({ light, share }: EdgeCover): void {
+  useEffect(() => (share > 0 ? upperEdge.cover({ light, share }) : undefined), [light, share]);
+}

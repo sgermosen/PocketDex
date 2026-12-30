@@ -11,7 +11,7 @@ import { normalEmail } from './accounts.ts';
 
 /**
  * Our proposal until a lawyer has answered L17 in docs/COMPLIANCE.md. With 0 no line is written, and all others go tonight:
- * then the sentences about it go as well, see docs/legal/README.md, section 3.
+ * then the sentences about it go as well, see docs/legal/README.md, section 4.
  */
 export const PROOF_YEARS: number = 3;
 const PROOF_DAYS = PROOF_YEARS * 365;

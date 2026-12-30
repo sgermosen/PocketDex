@@ -4,7 +4,7 @@ import { BALANCE } from '@game/core';
 import type { ReactNode } from 'react';
 import { change } from '../../charts/scale.ts';
 import { Meter } from '../../charts/small.tsx';
-import { decimal, percent, plural } from '../../lib/format.ts';
+import { percent, plural } from '../../lib/format.ts';
 import { Icon } from '../../ui/icon.tsx';
 import { t } from './texts.ts';
 
@@ -24,12 +24,13 @@ export function Charter({ charter }: { charter: AdminMetrics['charter'] }) {
       </div>
       <div className="steer">
         <Share name={t.asTwo} text={t.asTwoText} value={together} good={GOOD.together} />
-        <Share name={t.campfire} text={t.campfireText} value={campfire} good={GOOD.campfire} />
-        <Steer
-          name={t.pace}
-          text={t.paceText}
-          value={metersPerMinute === null ? null : t.metres(pace(metersPerMinute))}
-        >
+        <Share
+          name={t.campfire}
+          text={t.campfireText(BALANCE.limits.forgottenOutingHours)}
+          value={campfire}
+          good={GOOD.campfire}
+        />
+        <Steer name={t.pace} text={t.paceText} value={metersPerMinute === null ? null : metres(metersPerMinute)}>
           {metersPerMinute !== null && <Pace now={metersPerMinute} before={metersPerMinuteBefore} />}
         </Steer>
         <Share
@@ -58,7 +59,7 @@ function Steer({
   return (
     <div>
       <h3>{name}</h3>
-      {value === null ? <p className="steer-unknown">{t.tooFew}</p> : <p className="tile-value">{value}</p>}
+      {value === null ? <p className="too-few">{t.tooFew}</p> : <p className="tile-value">{value}</p>}
       {children}
       <p className="muted small">{text}</p>
     </div>
@@ -84,20 +85,21 @@ function Share({ name, text, value, good }: { name: string; text: string; value:
   );
 }
 
-const pace = (metres: number): string => (metres < 10 ? decimal(metres) : decimal(Math.round(metres)));
+/** It changes slowly, so whoever compares two of them needs the digit behind the point. */
+const metres = (value: number): string => `${value.toFixed(value < 100 ? 1 : 0)} m`;
 
 /** There is no number from which on it is good. It has to go up. */
 function Pace({ now, before }: { now: number; before: number | null }) {
   if (before === null) return <p className="tile-change">{t.noBefore}</p>;
   const rounded = Math.round((change(now, before) ?? 0) * 100);
-  if (!rounded) return <p className="tile-change">{t.same(t.metres(pace(before)))}</p>;
+  if (!rounded) return <p className="tile-change">{t.same(metres(before))}</p>;
   return (
     <p className="tile-change">
       <strong data-up={rounded > 0}>
         <Icon name={rounded > 0 ? 'arrowUp' : 'arrowDown'} size={15} weight={2.4} />
         {percent(Math.abs(rounded) / 100)} {rounded > 0 ? t.more : t.less}
       </strong>{' '}
-      {t.paceFrom(t.metres(pace(before)))}
+      {t.from(metres(before))}
     </p>
   );
 }

@@ -2,7 +2,6 @@
 import { randomUUID } from 'node:crypto';
 import type { RiskRow, RouteId } from '@game/core';
 import { DAY, HOUR } from '@game/core';
-import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { GRACE_DAYS } from '../../src/services/farewell.ts';
 import type { SignalRule } from '../../src/services/signals.ts';
@@ -12,6 +11,7 @@ import type { LineWorld } from '../live-line/support.ts';
 import { auth, call, secondPhone, startLineWorld, Talk } from '../live-line/support.ts';
 import { buyer, confirm, order, realOffer } from '../shop/support.ts';
 import type { CallOptions, Phone } from '../support/phone.ts';
+import { phoneRoutes } from '../support/routes.ts';
 import type { Colleague } from '../support/staff.ts';
 import { colleague } from '../support/staff.ts';
 import { signInAgain, statuses } from './support.ts';
@@ -45,22 +45,6 @@ const doneTo = (target: string) =>
     "SELECT staff_id, action, detail FROM audit WHERE target = $1 AND action <> 'player.view' ORDER BY id",
     [target],
   );
-
-/** Every route for phones, as the server itself prints them: a new one is tried without a new line here. */
-function phoneRoutes(app: FastifyInstance): string[] {
-  const path: string[] = [];
-  return app
-    .printRoutes({ commonPrefix: false })
-    .split('\n')
-    .flatMap((line) => {
-      const [, indent, part, methods] = /^([│ ]*)[├└]── (\S+) \(([A-Z, ]+)\)/.exec(line) ?? [];
-      if (!part) return [];
-      path.splice(indent!.length / 4, path.length, part);
-      const url = path.join('');
-      const list = methods!.split(', ').filter((method) => method !== 'HEAD');
-      return url.startsWith('/v1/') && url !== '/v1/ws' ? list.map((method) => `${method} ${url}`) : [];
-    });
-}
 
 describe('a pause', () => {
   /** What a family needs to leave with everything, used as the app does it. The last one ends the session. */
