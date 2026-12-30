@@ -97,3 +97,6 @@ expect(circles()).toBe(0);
 - [ ] A friendship that was ended after the backup stays ended after a restore
 - [ ] `sh infra/check.sh production` says no while the console is open for everybody
 - [ ] Somebody who did not build it has tried to bring a circle back
+
+**Seen from outside** (2026-12-29-a, 15:15 UTC on 30 December, from the builder of T-106): **`farewell.ts` is yours now**, T-106 has finished with it. What is new there: `eraseMember` first calls `consents.end(t, [playerId])`, and `eraseFamily` reads the ids of its members `FOR UPDATE` and calls the same with all of
+them, before anything is deleted. That writes the proof of a yes and reads `consents` and `accounts` of people whom this transaction holds already, so it takes no lock that is new. `players.ts` gets one small method more; a line here says when it is free, too.

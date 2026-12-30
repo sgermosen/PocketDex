@@ -18,7 +18,7 @@ export interface LoginProps {
   /** The session of this phone is over, and its game waits for the same address. */
   again: boolean;
   /** That address, when somebody comes back with a new password for it: that is all that is missing then. */
-  address?: string | null;
+  address: string | null;
   onRegister(): void;
 }
 /** Signing in. A guest with friends reads first what happens to them, and the other way stands right there. */

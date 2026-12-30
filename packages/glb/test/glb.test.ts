@@ -67,6 +67,20 @@ describe('glb', () => {
     expect(json.accessors![0]!.max).toEqual([1, 2, 0]);
   });
 
+  it('names the way between two keys only when it is a jump: the standard takes a straight line for granted', () => {
+    const doc = sample();
+    const [channel] = doc.animations[0]!.channels;
+    const written = (interpolation?: 'LINEAR' | 'STEP') => {
+      doc.animations[0]!.channels = [{ ...channel!, interpolation }];
+      const bytes = writeGlb(doc);
+      const { samplers } = splitGlb(bytes).json.animations![0]!;
+      return [samplers[0]!.interpolation, readGlb(bytes).animations[0]!.channels[0]!.interpolation];
+    };
+    expect(written()).toEqual([undefined, 'LINEAR']);
+    expect(written('LINEAR')).toEqual([undefined, 'LINEAR']);
+    expect(written('STEP')).toEqual(['STEP', 'STEP']);
+  });
+
   it('stores an array that is used twice only once and writes only the samplers that are used', () => {
     const doc = sample();
     const part = doc.meshes[0]!.parts[0]!;

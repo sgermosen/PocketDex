@@ -233,11 +233,12 @@ describe('an offer', () => {
     ]);
   });
 
-  it('for money never gives a key: it opens a gate on a dry day as well', () => {
-    const id = itemWith('gate');
-    expect(errors(offer(shortcut, { grants: [...shortcut.grants, { type: 'item', id, qty: 1 }] }))).toEqual([
-      `${at(shortcut)}sells "${id}" for money: ${SOLD}`,
-    ]);
+  it('for money never gives a key, whatever it calls itself', () => {
+    const key: Grant = { type: 'item', id: itemWith('gate'), qty: 1 };
+    for (const from of [shortcut, forMoney])
+      expect(errors(offer(from, { grants: [...from.grants, key] }))).toEqual([
+        `${at(from)}sells a key, which opens a gate on a dry day as well: money never replaces a walk`,
+      ]);
   });
 
   it('for money that sells progress is refused in the words of the content check, and only once', () => {
@@ -481,6 +482,13 @@ describe('festivals that share a day', () => {
     ]);
     // one that is refused already is not the fault of the others
     expect(errors({ events: [a, fair('b', b.window, amount + 1)] })).toEqual([`festival b: gives ${TOO_MUCH}`]);
+  });
+
+  it('are only compared when their days are known: nobody reads about others while the first day is still empty', () => {
+    const typing = fair('b', once('', '2027-05-10'), amount);
+    expect(errors({ events: [fair('a', once('2027-05-01', '2027-05-10'), amount), typing] })).toEqual([
+      'festival b: needs a first and a last day',
+    ]);
   });
 
   it('get the room of one that is switched off', () => {

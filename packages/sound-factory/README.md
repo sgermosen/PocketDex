@@ -37,6 +37,8 @@ import { SOUND_GROUPS, STEP_SOUND_IDS, wonderOf } from '@game/sound-factory/ids'
 - **Keys.** All music is in C, G, F or D major or their minor relatives. Whatever rings in an effect uses only D, E, G and A, which belong
   to all of these keys, so it fits over any music. The two exceptions are fanfares with full chords, `level-up` and `match-won`: lower
   the music while they play.
+- **On the way.** `footstep-*` and `weather-*` are heard for an hour every day, so they stay 17 dB and more below the music.
+  `apps/mobile/src/services/shared/walk-sound.ts` says which ground, which air and which hour has which one, and how loud.
 
 ## Where things are
 
@@ -82,6 +84,10 @@ missing. Length 45 to 90 seconds. Quote the motif somewhere (a test looks for it
 3. `npm run listen -w @game/sound-factory -- my-sound` and look at the picture, better still: listen.
 
 A loop takes its length from `loopSeconds`. Use the `random` you are given, never `Math.random`: the same source has to give the same file.
+
+Weather is there to be forgotten. Low noise that grows for seconds and goes again is a car that passes by, and whoever walks along a street has
+to hear the real ones: a test allows no `weather-*` to swell by more than 8 dB below 1000 Hz. Let two or three voices breathe, each for itself,
+and never all of them together.
 
 ## What the build listens to
 

@@ -2,7 +2,7 @@ import type { DeviceSession, FamilyInfo, MemberInfo } from '@game/core';
 import { DAY, DEFAULT_AVATAR, isNickname, nickname, PASSWORD_LENGTH } from '@game/core';
 import { createTranslator } from '@game/i18n';
 import { describe, expect, it } from 'vitest';
-import type { Trail, Who } from '../../src/features/account/account.ts';
+import type { Inside, Trail, Who } from '../../src/features/account/account.ts';
 import {
   agreement,
   asFile,
@@ -12,12 +12,14 @@ import {
   familyName,
   farewellText,
   lastDayFrom,
+  onScreen,
   onward,
   otherName,
   page,
   passwordNote,
   phonesOf,
   whatChanged,
+  whose,
   yearOk,
 } from '../../src/features/account/account.ts';
 import { boxesIn, leadsTo, plain } from '../../src/ui/text/legal.ts';
@@ -95,6 +97,60 @@ describe('which page is right', () => {
     expect(wayOut(fresh, trail)).toEqual([]);
     // opened with "manage", the letter lies behind the account and not before it
     expect(wayOut(fresh, onward(fresh, ['manage'], 'letter'))).toEqual(['manage']);
+  });
+});
+
+describe('the page that lies on the account', () => {
+  const leave = (who: string): Inside => ({ page: 'leave', who });
+  const child = member('child', 'kid');
+  const mum = { family: family(member('mum'), member('dad'), child), playerId: 'mum', deleteAfter: null };
+
+  it('is about a child of this family, or about whoever holds this phone', () => {
+    expect(whose(leave('child'), mum)).toEqual({ kid: child });
+    expect(whose({ page: 'figure', who: 'child' }, mum)).toEqual({ kid: child });
+    expect(whose(leave('mum'), mum)).toEqual({});
+    expect(whose(null, mum)).toBeNull();
+  });
+
+  it.each([
+    ['somebody else has signed in with the new password', leave('mum'), { ...mum, playerId: 'dad' }],
+    ['also somebody of another family', leave('child'), { ...mum, playerId: 'x', family: family(member('x')) }],
+    ['the child was deleted on another phone', leave('child'), { ...mum, family: family(member('mum')) }],
+    ['the 14 days run already', leave('mum'), { ...mum, deleteAfter: NOW }],
+    ['nobody deletes another grown-up', leave('dad'), mum],
+    ['this phone has left the family', leave('mum'), { family: null, playerId: null, deleteAfter: null }],
+  ])('closes: %s', (_, inside, session) => {
+    expect(whose(inside, session)).toBeNull();
+  });
+
+  const adult: Who = { status: 'signedIn', role: 'adult', problem: null, emailVerified: true, deleteAfter: null };
+  const over: Who = { ...adult, problem: 'expired' };
+  /** What stands on the screen, and what "back" shows after that. */
+  const seen = (who: Who, trail: Trail, more: Parameters<typeof onScreen>[2]): [string, string | null] => {
+    const shown = onScreen(who, trail, more);
+    const before = backward(who, shown);
+    return [page(who, shown.at(-1)), before && page(who, before.at(-1))];
+  };
+
+  it('waits behind the login, and nobody explains to somebody with a new password why this phone is signed out', () => {
+    const inside = leave('child');
+    expect(seen(over, [undefined], { inside, letter: true })).toEqual(['login', null]);
+    expect(seen(adult, [undefined], { inside, letter: true })).toEqual(['manage', null]);
+    // the way that they have come before is no way back: every touch on "back" does something
+    expect(seen(over, [undefined, 'login'], { inside, letter: true })).toEqual(['login', null]);
+    // the new password has confirmed the address, but this phone has not heard of it yet
+    expect(seen({ ...adult, emailVerified: false }, ['login'], { inside, letter: true })).toEqual(['manage', null]);
+  });
+
+  it('explains it to everybody else, and they come back to their page as well', () => {
+    const inside = leave('child');
+    expect(seen(over, [undefined], { inside, letter: false })).toEqual(['again', null]);
+    expect(seen(over, [undefined, 'login'], { inside, letter: false })).toEqual(['login', 'again']);
+    expect(seen(adult, [undefined, 'login'], { inside, letter: false })).toEqual(['manage', null]);
+  });
+
+  it('never brings a child to the login', () => {
+    expect(seen({ ...over, role: 'kid' }, [undefined], { inside: null, letter: true })).toEqual(['again', null]);
   });
 });
 

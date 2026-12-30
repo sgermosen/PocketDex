@@ -232,6 +232,16 @@ describe('the shop stays kind', () => {
       'must be marked as shortcut',
     ],
     [
+      'a key is a gift: it opens a gate on a dry day as well',
+      (raw) =>
+        first(raw.offers, (o) => !!o.shortcut).grants.push({
+          type: 'item',
+          id: first(raw.items, (i) => i.kind === 'gate').id,
+          qty: 2,
+        }),
+      'money never replaces a walk',
+    ],
+    [
       'nothing in the wardrobe is a dead end',
       (raw) => Object.assign(raw, { offers: raw.offers.filter((o) => !o.grants.some((g) => g.type === 'cosmetic')) }),
       'no offer contains it',

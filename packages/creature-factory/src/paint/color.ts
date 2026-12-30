@@ -37,6 +37,13 @@ export function shade(c: Rgb, amount: number): Rgb {
   return [one(c[0], 0.012), one(c[1], -0.004), one(c[2], 0.016)];
 }
 
+/** Darker skin swallows dark lines: nobody would see that an eye is closed, or that a mouth smiles. */
+const DARK = 0.33;
+
+/** Light colour for the lines of a face on dark skin, `undefined` wherever its ink is seen. */
+export const chalkOn = (skin: Rgb, ink: Rgb): Rgb | undefined =>
+  Math.max(luminance(skin), luminance(ink)) < DARK ? mix(skin, [1, 1, 1], 0.7) : undefined;
+
 /** Any number of shades may follow a colour ("b-12+30"): kit parts add their own to the one of the recipe. */
 const REFERENCE =
   /^(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}|[a-zA-Z_]+)(?:\*(#[0-9a-fA-F]{6}|[a-zA-Z_]+?)(\d+)?)?((?:[+-]\d+)*)$/;

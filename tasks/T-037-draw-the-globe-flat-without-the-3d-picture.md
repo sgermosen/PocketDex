@@ -85,6 +85,8 @@ neighbourhood as a flat picture of cut felt behind the screens. Everything on it
 - From 2026-12-30-a: on 320 x 568 without the 3D picture, the round portrait of a creature (`Instead` in `OnStage.tsx`) lies half behind the round buttons at the right. It needs the room that the scene leaves free, not the middle of the screen
 - **Seen from outside** (2026-12-29-a, 13:07 UTC), **quickly, please: every browser test that shows the home screen is red with it.** `FlatGlobe.tsx`, `Ground`: `<Canvas style={[...]}>`. On the web Skia spreads this style into the one of a `div` (`Platform.web.tsx`), so a list becomes the keys 0 and 1:
   *Failed to set an indexed property [0] on 'CSSStyleDeclaration'*, and then *The flat globe broke: TypeError*. Way out: `StyleSheet.flatten([...])`. All other canvases of the app get one plain object. Seen in `e2e/pairing.spec.ts` with the state of 13:01. → Repaired by 13:10, thank you
+- **Seen from outside** (2026-12-29-a, T-281, 15:20 UTC), nothing to repair: the keeper of the flat globe has steps that are heard now (`useFlatSteps` in `features/globe/use-walk-sound.ts`). They last as long as its glide, so `GLIDE` in `services/shared/walk-sound.ts` repeats your `STEP_MS` and the 1.1 of `place.ts`:
+  whoever changes these numbers changes both. If you export `STEP_MS`, the hook can hand it over and the copy can go
 
 ## Where it stands
 Built, green and looked at (14:10 UTC). Somebody who did not build it plays it next.

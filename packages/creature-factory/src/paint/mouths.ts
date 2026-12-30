@@ -154,7 +154,7 @@ export const MOUTHS: Record<string, Mouth> = {
   },
   whistle: {
     about: 'tiny round o, pursed lips that whistle',
-    draw: (c, a) => open(c, a, () => ellipse(c, 0, 0, 0.13, 0.14), 0.3),
+    draw: (c, a) => open(c, a, () => ellipse(c, 0, 0, 0.17, 0.18), 0.3),
   },
   kiss: {
     about: 'pursed lips like a small 3',

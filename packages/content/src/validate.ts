@@ -269,7 +269,9 @@ export function validateContent(raw: RawContent, language = 'en'): ContentProble
     if (real && o.grants.some((g) => g.type === 'buttons' || g.type === 'thread' || g.type === 'light' || g.type === 'xp')) error(at, 'sells progress for money');
     if (real && o.grants.some((g) => g.type === 'item' && items.get(g.id)?.kind === 'seed')) error(at, 'sells a mystery seed: random content is never sold');
     if (o.shortcut && !o.dailyCap) error(at, 'replaces walking and therefore needs a dailyCap');
-    if (real && !o.shortcut && o.grants.some((g) => g.type === 'item' && ['ride', 'gate'].includes(items.get(g.id)?.kind ?? ''))) error(at, 'must be marked as shortcut');
+    if (real && !o.shortcut && o.grants.some((g) => g.type === 'item' && items.get(g.id)?.kind === 'ride')) error(at, 'must be marked as shortcut');
+    // a ride replaces the rain. The game does not know the weather, so a key would replace the walk on a dry day as well
+    if (real && o.grants.some((g) => g.type === 'item' && items.get(g.id)?.kind === 'gate')) error(at, 'sells a key, which opens a gate on a dry day as well: money never replaces a walk');
   }
   for (const q of [...raw.quests, ...raw.events.flatMap((e) => e.quests)]) {
     const at = `quest ${q.id}`;

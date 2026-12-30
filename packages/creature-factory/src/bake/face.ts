@@ -2,9 +2,9 @@ import type { Assembly, Piece } from '../assemble.ts';
 import { add, normalize, type Vec3 } from '../geometry/math.ts';
 import type { Patch } from '../geometry/patch.ts';
 import { raycast, sticker } from '../geometry/surface.ts';
-import type { FaceSpec, Look, StickerSpec } from '../look/types.ts';
+import type { FaceSpec, Look, PartSpec, StickerSpec } from '../look/types.ts';
 import type { ColorLookup, Rgb } from '../paint/color.ts';
-import { css, luminance, mix } from '../paint/color.ts';
+import { chalkOn, css } from '../paint/color.ts';
 import { drawEye, type EyeArt, type EyeFrame, type Side, socketOf } from '../paint/eyes.ts';
 import { CHEEK, drawCheekMarks, drawMouth, type MouthArt } from '../paint/mouths.ts';
 import { paintLayers } from '../paint/patterns.ts';
@@ -54,8 +54,6 @@ const EYES_OF: Record<Expression, EyeFrame> = {
 };
 const INK = '#33202c';
 const GLOW = '#c98a5a';
-/** A skin that is darker than this swallows dark lines: nobody would see that its eyes are closed, or that it smiles. */
-const DARK = 0.33;
 const EYE_PIXELS = 148;
 const MOUTH_PIXELS = 100;
 /** A canvas without a page clips along whole pixels. Drawn this much larger and shrunk again, the white of an eye has a smooth edge. */
@@ -114,19 +112,24 @@ function eyeOf(face: FaceSpec, size: number) {
 
 const colourOf = ({ spec: { c = 'a' } }: Piece, color: ColorLookup): Rgb => color(Array.isArray(c) ? c[1] : c);
 
-/** The colour for lines on a dark part, where the ink would not be seen. */
-function chalkOn(host: Piece, ink: Rgb, color: ColorLookup): Rgb | undefined {
-  const ground = colourOf(host, color);
-  return Math.max(luminance(ground), luminance(ink)) < DARK ? mix(ground, [1, 1, 1], 0.7) : undefined;
-}
+/** Brows of wool or wood stay the only ones, also in a mood. */
+const hasBrows = (parts: readonly PartSpec[] = []): boolean =>
+  parts.some((p) => p.use === 'brows' || hasBrows(p.parts));
 
 /** One eye alone is the left or the right one of its head, or stands in the middle and is neither. Two of them with a face each are a pair. */
-function sideOfOne({ face, faces = [] }: Look, x: number, size: number, host: Piece): Side {
+export function sideOfOne({ face, faces = [] }: Look, x: number, size: number, host: Piece): Side {
   const pair = [face, ...faces].filter((f) => f?.eyes === 1).length > 1;
   const [left, , , right] = host.patch.bounds();
   const aside = x - (left + right) / 2;
   if (!pair && Math.min(Math.abs(x), Math.abs(aside)) < size / 2) return 0;
   return (pair ? x : aside) < 0 ? -1 : 1;
+}
+
+/** The picture that an eye shows. Whoever always keeps one eye shut winks with the other one, and exactly one eye is shut in a wink. */
+export function frameOf(name: Expression, side: Side, face: FaceSpec): EyeFrame {
+  const winks = face.eyes === 1 || side === (face.wink ? -face.wink : 1);
+  const shut = name === 'wink' ? winks : side === face.wink && EYES_OF[name] === 'open';
+  return shut ? 'happy' : EYES_OF[name];
 }
 
 type Pending = { patch: Patch; host: Piece; job: number; flip?: boolean; role?: 'eye' | 'mouth' };
@@ -143,8 +146,7 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
   const given = eyeOf(face, fit.face.size);
   const { size, dy = 0 } = given;
   const ink = color(given.ink ?? INK);
-  // brows of wool or wood stay the only ones, also in a mood
-  const built = main && assembly.pieces.some(({ group }) => group === 'brows');
+  const built = main && hasBrows(assembly.look.parts);
   const { x: middle, y: height, gap, mouthY, mouthSize: natural } = fit.face;
   const span = (size * 2) / 1.2; // the eye fills 60 % of its cell
   const turned = ((face.roll ?? 0) * Math.PI) / 180;
@@ -185,12 +187,10 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
       glow: color(given.glow ?? GLOW),
       iris: given.iris ? color(given.iris) : undefined,
       skin: face.skin ? color(face.skin) : colourOf(eye.host, color),
-      chalk: given.chalk ? color(given.chalk) : chalkOn(eye.host, ink, color),
+      chalk: given.chalk ? color(given.chalk) : chalkOn(colourOf(eye.host, color), ink),
     };
     return { ...eye, art, side: alone ? sideOfOne(assembly.look, middle, size, eye.host) : (place as Side) };
   });
-  // whoever always keeps one eye shut winks with the other one
-  const winking = face.wink ? -face.wink : 1;
   const mouthSize = face.mouthSize ?? natural;
   const mouth =
     face.mouth === false
@@ -205,15 +205,14 @@ function planFace(assembly: Assembly, face: FaceSpec, color: ColorLookup, sheet:
         });
   const lips: MouthArt = {
     ink,
-    chalk: mouth && chalkOn(mouth.host, ink, color),
+    chalk: mouth && chalkOn(colourOf(mouth.host, color), ink),
     tongue: color(face.tongue ?? '#f0838c'),
     line: face.line,
   };
   const faces = new Map(
     names.map((name) => {
       const parts: Pending[] = eyes.map(({ side, patch, host, art }) => {
-        const shut = name === 'wink' ? alone || side === winking : side === face.wink && EYES_OF[name] === 'open';
-        const frame = shut ? 'happy' : EYES_OF[name];
+        const frame = frameOf(name, side, face);
         // strokes without highlights are painted once and mirrored
         const shared = side !== 0 && MIRRORED.includes(frame);
         const drawn = shared ? 1 : side;

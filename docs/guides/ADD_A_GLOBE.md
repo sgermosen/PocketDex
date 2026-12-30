@@ -29,21 +29,24 @@ Fill this in first and let somebody read it. Section 6 of the [story bible](../S
   It is the largest thing in the picture, so it says first which globe this is.
   Phones without the 3D picture draw the same line flat (`packages/globe/src/models/flat.ts`): only a new pattern needs a few lines there, too. Look at it: `npm run e2e -- flat-globe -g "eight grounds"`.
 
-  | `pattern` | What it looks like | Colours |
-  |---|---|---|
-  | `quilt` | soft patches of 16 m with sewn seams, pictures on some of them | 4, no neighbours are ever the same |
-  | `mown` | up and down with the mower | 2 |
-  | `sand` | waves, and what the last one has left behind | sand, darker sand, wet sand |
-  | `check` | a tablecloth | none, one or both threads: light, middle, full |
-  | `tent` | straight, equally wide stripes | 2 |
-  | `boards` | floor boards of 36 m | 4 |
-  | `drifts` | long soft waves of snow | snow, shadow, crest |
-  | `page` | a page of an exercise book. Its lines and its margin get their colours by themselves | 1 |
+  | `pattern` | What it looks like | A step on it | Colours |
+  |---|---|---|---|
+  | `quilt` | soft patches of 16 m with sewn seams, pictures on some of them | deep and soft | 4, no neighbours are ever the same |
+  | `mown` | up and down with the mower | grass | 2 |
+  | `sand` | waves, and what the last one has left behind | a small puddle | sand, darker sand, wet sand |
+  | `check` | a tablecloth | crumbs | none, one or both threads: light, middle, full |
+  | `tent` | straight, equally wide stripes | a path | 2 |
+  | `boards` | floor boards of 36 m | wood | 4 |
+  | `drifts` | long soft waves of snow | snow | snow, shadow, crest |
+  | `page` | a page of an exercise book. Its lines and its margin get their colours by themselves | wood, quieter | 1 |
 
   It is a blanket and no wallpaper: take soft colours that belong together and differ in **lightness**, so that they can be told apart in the sun and
   without colours. Way, streets, houses and trees find a shade that stands out by themselves (`paletteOf`), and `look.test.ts` says when they cannot. On a ground as light as
   snow the way becomes honey instead of cream. A globe for which none of these fits needs a new pattern: a pure function in
-  `packages/globe/src/models/pattern.ts` and its name in `GROUND_PATTERNS` (`content-types.ts`). Tests check it by themselves.
+  `packages/globe/src/models/pattern.ts`, its name in `GROUND_PATTERNS` (`content-types.ts`), and how a foot sounds on it (`STEPS` in
+  `apps/mobile/src/services/shared/walk-sound.ts`, without it the app does not compile). Tests check the rest by themselves.
+- `realm.theme.particles`: what falls or floats in the air is heard as well. With `rain` and `snow` it is that, under `stars` crickets sing all day, and with everything else
+  there are birds by day and crickets in the evening (`soundAround` in the same file).
 - `realm.props`: the things of this globe, in the streets **and in the little world under its glass**, which is built from this list without a line of code
   (`stage/globe/miniature.ts`). Somebody who looks for one second must know which globe it is, so give every place at least one thing:
 
