@@ -25,7 +25,10 @@ export function wordsOf(
     case 'grade':
       return one.grade === 'miss'
         ? { text: t('match.say.soft'), icon: 'heart' }
-        : { text: t(`match.say.grade.${one.grade}.${TAKES[one.take]}`), icon: one.grade === 'perfect' ? 'spark' : 'star' };
+        : {
+            text: t(`match.say.grade.${one.grade}.${TAKES[one.take]}`),
+            icon: one.grade === 'perfect' ? 'spark' : 'star',
+          };
     case 'trick':
       return { text: kind(one.species)?.trick.name ?? '', icon: 'glow-up' };
     case 'hug':
