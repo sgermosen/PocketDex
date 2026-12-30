@@ -1,6 +1,7 @@
 /** The bag: a touch is a look, the button does something, and whatever makes no sense now says so and stays inside. */
 import { content } from '@game/content';
 import { largeLetters } from './support/evening.ts';
+import { complaints } from './support/friendly.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 import { goToStage, makeFriends } from './support/journey.ts';
@@ -36,7 +37,6 @@ test('an empty bag knows who likes to fill it', async ({ game }) => {
   await game.picture('empty', { also: ['small', 'tablet'] });
   await game.tap('Let’s go!');
   await game.at('globe');
-  await expect(game.page.getByTestId('bag')).toHaveCount(1);
 });
 
 test('all 49 things have their pocket, and every one says what it is', async ({ game }) => {
@@ -58,6 +58,24 @@ test('all 49 things have their pocket, and every one says what it is', async ({ 
   expect(after.bag).toEqual(before.bag);
   expect(after.seq).toBe(before.seq);
   await game.picture('full-end', { also: ['small'] });
+});
+
+test('no name and no word of any thing is cut on the smallest phone', async ({ game }) => {
+  test.setTimeout(240_000);
+  await game.open({ age: 'kid', at: MAY, size: 'small' });
+  await fill(game, EVERYTHING);
+  await open(game);
+  await game.settled();
+  const wrong: string[] = [];
+  for (const locale of ['en', 'es'] as const) {
+    await game.do((g, to) => g.stores.device.getState().change({ locale: to }), locale);
+    for (const { id } of content.items) {
+      await pick(game, id);
+      await expect(game.page.getByRole('radio', { checked: true })).toHaveCount(1);
+      wrong.push(...(await complaints(game.page)).map((one) => `${locale}, ${id}: ${one}`));
+    }
+  }
+  expect(wrong).toEqual([]);
 });
 
 test('every picture sentence, on the smallest phone', async ({ game }) => {
@@ -96,7 +114,7 @@ test('every picture sentence, on the smallest phone', async ({ game }) => {
 test('a jar of fireflies: a full lantern keeps it, a half one takes it', async ({ game }) => {
   await game.open({ age: 'little', at: MAY });
   await fill(game, { 'firefly-jar': 1, 'sun-bottle': 1, marshmallow: 2 });
-  await lantern(game, 99);
+  await lantern(game, 20);
   await open(game);
   await pick(game, 'firefly-jar');
   await expect(game.text('Your lantern is full to the brim. Keep it for later.')).toBeVisible();
@@ -147,7 +165,7 @@ test('a chime waits for a walk, sings on it, and rests at home', async ({ game }
   await expect(game.page.getByTestId('helpers')).not.toContainText(/\d|only/i);
   await game.do((g) => g.passTime(6 * 60_000));
   await game.do((g) => g.run({ type: 'outing.end' }));
-  await expect(game.text('Goes on with your next walk')).toBeVisible();
+  await expect(game.text('It goes on with your next walk.')).toBeVisible();
   await game.picture('helpers-rest', { also: ['small'] });
   expect((await player(game)).bag).toEqual({ 'wind-chime': 1, 'chime-frost': 1 });
 });

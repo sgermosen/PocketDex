@@ -64,11 +64,17 @@ Title *Rules* / *Reglas*: the legal texts send people to "Family → Grown-ups �
 - The phone of the grown-up keeps no copy of the rules of a child. Nothing about a child is written into `local`.
 
 ## Done when
-- [ ] Release checklist 4.2 can be ticked: no switch for the live map in the profile of a child, in both languages.
-- [ ] Every change is on the other phone after its next sync, and the page shows what the server answered, not what was wished.
-- [ ] Money can only be switched on together with a limit (charter E9).
+- [x] Release checklist 4.2 can be ticked: no switch for the live map in the profile of a child, in both languages.
+- [x] Every change is on the other phone after its next sync, and the page shows what the server answered, not what was wished.
+- [x] Money can only be switched on together with a limit (charter E9).
 - [ ] `npm run check` is green.
 
 ## Where it stands
-The whole page is written, with its words in both languages, and the tests without a browser are green. `rules.ts` = the steps of the controls, `rule-book.ts` = what is on its way to the server, `useRules.ts` = guest, child or grown-up,
-`PlayerRules.tsx`, `QuietHours.tsx`, `Ways.tsx`, `Money.tsx` = the page. Next: play `e2e/safety.spec.ts`, look at every picture, tick the boxes.
+**Built.** `features/safety` is green without a browser, and all eight tests of `e2e/safety.spec.ts` were green together after the last change. The pictures were looked at in both languages, on the phone, the small phone and the tablet.
+
+- `rules.ts` = the steps of the controls · `rule-book.ts` = what is on its way to the server, one letter after the other · `useRules.ts` = guest, child or grown-up · `PlayerRules.tsx`, `QuietHours.tsx`, `Ways.tsx`, `Money.tsx` = the page.
+- `Every change counts` is proved with the real server: minutes and size arrive on the phone of the child. Between the real phones of two families nobody has tried it.
+
+**Missing, and not from here:** `npm run check` as a whole. What the limit is in the money of the store: `useAbout` in `Money.tsx` asks `payments.about` as soon as T-074 has built it; until then the page says US dollars. Then take the cast there away.
+
+**The next one looks first at:** a refusal of the server itself. The browser test refuses by switching the connection off, only `safety.test.ts` lets a server say no. Then large letters and big buttons, which have no picture. The question *Up to how much a month?* gets one line longer with T-074: look at it on the small phone again.

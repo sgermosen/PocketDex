@@ -1,7 +1,7 @@
 /** The door to everything that grown-ups and children do together: coming, the first letter, managing, and leaving. */
 import { randomUUID } from 'node:crypto';
 import type { Locator } from '@playwright/test';
-import { addKid, inRealTime, joinAsGrownUp, openLetter, pair, signUp } from './support/family.ts';
+import { addKid, inRealTime, joinAsGrownUp, pair, signUp } from './support/family.ts';
 import type { Game } from './support/game.ts';
 import { expect, test } from './support/game.ts';
 import { makeFriends } from './support/journey.ts';
@@ -21,6 +21,16 @@ async function openAccount(game: Game, step?: 'register' | 'login' | 'manage'): 
     g.nav.push('account', wish ? { step: wish } : undefined);
   }, step);
   await game.at('account');
+}
+/** Opens the link of the mail in a browser. Unlike confirm(), it leaves the app to find that out. */
+async function openLetter(game: Game, email: string): Promise<void> {
+  const link = /https?:\/\/\S+#\S+/.exec(game.mail(email))?.[0];
+  if (!link) throw new Error('The mail contains no link');
+  const browser = await game.page.context().newPage();
+  const confirmed = browser.waitForResponse((reply) => reply.url().endsWith('/v1/auth/verify-email') && reply.ok());
+  await browser.goto(link);
+  await confirmed;
+  await browser.close();
 }
 interface Person {
   email: string;
@@ -83,6 +93,7 @@ test('registering asks one thing after the other and says first what is stored',
   await expect(at(game, 'account-create')).toBeDisabled();
   await game.picture('register-4-terms', { also: ['small'] });
   await game.tap('Privacy notice');
+  await game.picture('read-privacy', { also: ['small'] });
   await isSeen(game, 'Your position never leaves your phone.');
   await game.do((g) => g.nav.back());
   await box.click();
@@ -402,8 +413,14 @@ test('signing out without a network says what would be lost', async ({ game }) =
   expect((await game.state()).player.flags['ui:last']).toBe(1);
 
   // the server does not know this phone any more: everything is still here, and the same address brings it back
-  await game.do((g) => g.offline(false));
-  await game.do((g) => g.stores.session.setState({ problem: 'expired' }));
+  await game.do(async (g) => {
+    g.offline(false);
+    await g.services.net.call('POST /v1/auth/logout');
+    await g.stores.session
+      .getState()
+      .refresh()
+      .catch(() => undefined);
+  });
   await isSeen(game, 'This phone is not connected any more. Everything on it is still there.');
   await game.picture('again', { also: ['small'] });
   await touch(game, 'account-again');

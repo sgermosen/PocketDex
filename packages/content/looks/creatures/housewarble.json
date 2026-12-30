@@ -27,7 +27,7 @@
       "stretch": [1, 0.82], "c": ["b", "b+40"], "mat": "glow", "glow": 0.8, "nv": 8, "bone": "head", "sec": 5
     },
     {
-      "id": "lid", "at": [0.42, 1.05, 0], "rot": [0, 0, -15], "move": ["hopper", 0.8], "pivot": [0.2, 0, 0],
+      "id": "lid", "at": [0.42, 0.99, 0], "rot": [0, 0, -7], "move": ["hopper", 0.8], "pivot": [0.2, 0, 0],
       "cheer": [0, 0, -5], "bone": "head",
       "parts": [
         {
@@ -67,14 +67,14 @@
     },
     {
       "id": "door", "shape": "slab", "out": "arch", "size": [0.46, 0.47], "depth": 0.2, "bevel": 0.02,
-      "at": [0, 0.455, 0.475], "c": ["b-10", "d", 0, 0.55], "mat": "ember", "glow": 0.18
+      "at": [0, 0.455, 0.475], "c": ["b", "b+20"], "mat": "ember", "glow": 0.5
     },
     {
       "shape": "loop", "out": "arch", "size": [0.5, 0.5], "r": 0.042, "asp": [1, 1.2], "at": [0, 0.455, 0.575],
       "c": "c"
     },
     {
-      "id": "tongue", "shape": "sheet", "w": [0.27, 0.32], "len": 0.36, "t": 0.04, "kick": 0.5, "round": 0.1,
+      "id": "tongue", "shape": "sheet", "w": [0.27, 0.3], "len": 0.26, "t": 0.04, "kick": 0.5, "round": 0.1,
       "at": [0, 0.27, 0.56], "rot": [-26, 0, 0], "c": ["e-6", "e+8"], "mat": "flock",
       "paint": [{ "p": "border", "c": "b", "w": 0.025, "inset": 0.02 }]
     },
@@ -90,9 +90,8 @@
     { "use": "foot", "x": 0.27, "z": 0.2, "r": [0.16, 0.12, 0.2], "c": "t-6", "mat": "gloss", "yaw": 18 }
   ],
   "face": {
-    "on": ["pane", "body"], "y": 0.82, "gap": 0.505,
-    "eye": { "kind": "bean", "size": 0.135, "ink": "#4a2230", "glow": "#ffb23f" }, "mouth": false, "blush": "#ff9f86",
-    "blushX": 0.42, "blushY": -0.2, "blushSize": 0.08
+    "on": ["pane", "body"], "y": 0.82, "gap": 0.505, "eye": { "kind": "smiling", "size": 0.17, "ink": "#4a2230" },
+    "mouth": false, "blush": "#ff9f86", "blushX": 0.42, "blushY": -0.2, "blushSize": 0.08
   },
   "pose": { "head": [-3, 0, 5], "body": [0, 0, 3] }
 }

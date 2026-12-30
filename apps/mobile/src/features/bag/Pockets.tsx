@@ -1,5 +1,5 @@
 /** The inside of the bag: helpers at work, and pockets of felt with round things in them. */
-import type { ItemDef } from '@game/core';
+import type { BoostStat, ItemDef } from '@game/core';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useGame } from '../../state/index.ts';
 import type { IconName } from '../../ui/index.ts';
@@ -14,6 +14,7 @@ import {
   ProgressRibbon,
   READING_WIDTH,
   SPACE,
+  toSay,
   useText,
   Words,
 } from '../../ui/index.ts';
@@ -86,7 +87,7 @@ export function Pockets({ pockets, chosen, onChoose }: PocketsProps) {
         >
           <View style={styles.title}>
             <Icon name={icon} size={28} />
-            <Words kind="strong" lines={2} style={styles.words}>
+            <Words kind="strong" lines={half < 160 ? 2 : 1} style={styles.words}>
               {t(`bag.pocket.${id}`)}
             </Words>
           </View>
@@ -119,39 +120,44 @@ export function Pockets({ pockets, chosen, onChoose }: PocketsProps) {
   );
 }
 
-/** What each helper makes more of. */
-const HELPS: Partial<Record<ItemDef['kind'], IconName>> = { chime: 'brumigo', finder: 'brumigo' };
-const STAT: Record<string, IconName> = { hearts: 'heart', xp: 'star', thread: 'thread', light: 'light' };
+/** What a helper makes more of, and the colour of its ribbon. */
+const MORE: Record<BoostStat, { icon: IconName; colour: string }> = {
+  hearts: { icon: 'heart', colour: colours.berry },
+  xp: { icon: 'star', colour: colours.honey },
+  thread: { icon: 'thread', colour: ELEMENT_COLOURS.tune.main },
+  light: { icon: 'light', colour: colours.honey },
+};
+const moreOf = ({ effect }: ItemDef): { icon: IconName; colour: string } =>
+  effect.type === 'boost'
+    ? MORE[effect.stat]
+    : { icon: 'brumigo', colour: effect.type === 'finder' ? colours.sky : colours.teal };
 
 /** Helpers at work. Never a number and never a word about the end: what runs out was fun, not a loss. */
 export function Helpers({ running }: { running: readonly Running[] }) {
   const t = useText();
   if (running.length === 0) return null;
+  // at the campfire all of them lie down together
+  const resting = running.some((one) => one.resting);
   return (
     <Card style={styles.helpers} testID="helpers">
-      {running.map(({ key, item, share, resting }) => {
-        const helps = t('bag.running.helps', { name: item.name });
-        const rests = `${item.name}. ${t('bag.running.rests')}`;
-        const { effect } = item;
-        return (
-          <View key={key} style={styles.helper} testID={`helper-${key}`}>
-            <Icon name={iconOr(item.icon, 'gift')} size={44} style={resting && styles.resting} />
-            <View style={styles.words}>
-              <ProgressRibbon
-                value={share}
-                label={resting ? rests : helps}
-                icon={effect.type === 'boost' ? (STAT[effect.stat] ?? 'star') : (HELPS[item.kind] ?? 'star')}
-                height={20}
-              />
-              {resting ? (
-                <Words kind="label" color="soft" aria-hidden>
-                  {t('bag.running.rests')}
-                </Words>
-              ) : null}
-            </View>
+      {running.map(({ key, item, share, resting: rests }) => (
+        <View key={key} style={[styles.helper, rests && styles.resting]} testID={`helper-${key}`}>
+          <Icon name={iconOr(item.icon, 'gift')} size={38} />
+          <View style={styles.words}>
+            <ProgressRibbon
+              value={share}
+              label={rests ? toSay(item.name, t('bag.running.rests')) : t('bag.running.helps', { name: item.name })}
+              height={20}
+              {...moreOf(item)}
+            />
           </View>
-        );
-      })}
+        </View>
+      ))}
+      {resting ? (
+        <Words kind="label" color="soft" align="center" aria-hidden>
+          {t('bag.running.rests')}
+        </Words>
+      ) : null}
     </Card>
   );
 }
@@ -159,7 +165,8 @@ export function Helpers({ running }: { running: readonly Running[] }) {
 const styles = StyleSheet.create({
   inside: { position: 'absolute', right: -3, bottom: -3 },
   quilt: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
-  pocket: { flexGrow: 1, flexShrink: 1, padding: HEM, gap: 6 },
+  // the things of two pockets side by side stand on one line, also when one of the names needs two
+  pocket: { flexGrow: 1, flexShrink: 1, padding: HEM, gap: 6, justifyContent: 'space-between' },
   title: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32 },
   words: { flex: 1, gap: 2 },
   things: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
@@ -179,7 +186,7 @@ const styles = StyleSheet.create({
     borderColor: colours.paperLight,
     backgroundColor: colours.honey,
   },
-  helpers: { gap: SPACE.small, paddingVertical: SPACE.medium },
+  helpers: { gap: 6, paddingVertical: SPACE.medium },
   helper: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
-  resting: { opacity: 0.6 },
+  resting: { opacity: 0.7 },
 });

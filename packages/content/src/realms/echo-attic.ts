@@ -90,7 +90,7 @@ export const species = inRealm('echo-attic', 201, [
   // ------------------------------------------------------------ packing
   ...family({ element: 'pebble', mood: 'scared', seal: 'wave', treat: 'mango-cube', ring: 1, build: 'sturdy' }, [
     {
-      id: 'satchling', name: 'Satchling', tint: ['#d99a58', '#6db5aa'], rarity: 'uncommon', build: 'zippy',
+      id: 'satchling', name: 'Satchling', tint: ['#4fae9f', '#d99a58'], rarity: 'uncommon', build: 'zippy',
       moment: 'Born the first time somebody packed all alone for one night at Grandpa’s: five teddies, no toothbrush.',
       mischief: 'Has been ready at the door since Tuesday. The trip is on Saturday.',
       gift: 'Smells of home, wherever you sleep tonight.',

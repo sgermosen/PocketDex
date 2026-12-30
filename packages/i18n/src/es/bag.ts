@@ -15,7 +15,7 @@ export const bag = {
   },
   running: {
     helps: '{name} te está ayudando',
-    rests: 'Sigue en tu próximo paseo',
+    rests: 'Sigue en tu próximo paseo.',
   },
   use: 'Usar',
   // The things are "el", "la", "los": buttons that name the friend and not the thing are right for all of them

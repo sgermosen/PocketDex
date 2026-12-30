@@ -405,7 +405,7 @@ export const globe: GlobeText = {
       // cereza + -azo, the ending of every great shot. The English name begins with a rude word in several countries.
       name: 'Cerezazo',
       moment: 'Nació el día en que la abuela ganó el concurso de escupir semillas de cereza. La suya llegó una mesa más lejos.',
-      mischief: 'Infla una mejilla, te mira y espera a que te rías primero.',
+      mischief: 'Infla los cachetes, te mira y espera a que te rías primero.',
       gift: 'Se acuerda exactamente de dónde cayó. Ahí va a crecer algo.',
       askTogether: '¿Qué concurso de tonterías ganarías tú?',
       trick: 'Récord mundial',

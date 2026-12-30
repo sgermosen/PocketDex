@@ -4,7 +4,6 @@ import { StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useStore } from 'zustand';
 import type { ScreenDef } from '../contracts/nav.ts';
-import { services } from '../services/index.ts';
 import { useGame, useSession } from '../state/index.ts';
 import { setHudThere } from '../ui/shell/flights.ts';
 import { Hud } from '../ui/shell/Hud.tsx';
