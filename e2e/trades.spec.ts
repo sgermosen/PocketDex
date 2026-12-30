@@ -86,18 +86,23 @@ played(
     await expect(at(kid, 'table-wait')).toBeVisible();
     await expect(at(mum, 'sentence')).toHaveText('Brave Lantern has nodded.');
     await nod(mum);
-    await expect(at(mum, 'table-grownUp')).toBeVisible();
+    await expect(at(mum, 'table-sign'), 'she is the grown-up who is asked').toBeVisible();
+    await mum.picture('sign', ALL);
     await expect(at(kid, 'table-grownUp')).toBeVisible();
     await kid.picture('grown-up', ALL);
     expect(await livesWith(kid, given.uid)).toBe(true);
     expect(await livesWith(mum, taken.uid)).toBe(true);
 
-    await openQuestions(mum);
+    await mum.do((g) => g.grownUp('yes'));
+    await at(mum, 'sign').click();
+    await mum.at('approvals');
     await expect(mum.page.getByTestId(/^question-/)).toHaveCount(1);
     await expect(at(mum, 'know'), 'she does know herself').toHaveCount(0);
     await mum.picture('question', ALL);
     await mum.page.getByTestId(/^yes-/).click();
     await expect(mum.page.getByTestId(/^said-yes-/)).toBeVisible();
+    await at(mum, 'questions').getByTestId('back').click();
+    await expect(at(mum, 'look'), 'she comes back to the table, and somebody has moved in').toBeVisible();
 
     await expect(at(kid, 'look')).toBeVisible();
     await kid.picture('arrived', ALL);

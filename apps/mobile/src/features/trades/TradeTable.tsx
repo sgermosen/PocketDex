@@ -19,6 +19,8 @@ import { trading } from './use-trades.ts';
 export interface TradeTableProps {
   trade: TradeInfo;
   me: string;
+  /** For whom this player says yes or no. */
+  kids: ReadonlySet<string>;
   /** null = somebody whose face this phone does not know any more. */
   face: AvatarLook | null;
   onChoose(): void;
@@ -28,7 +30,7 @@ export interface TradeTableProps {
 const isConflict = (error: unknown): boolean => error instanceof NetError && error.code === 'conflict';
 
 /** One table on two phones: who lies there, how far the two have come, and one step. Whoever has had enough leaves at any time. */
-export function TradeTable({ trade, me, face, onChoose, onBack }: TradeTableProps) {
+export function TradeTable({ trade, me, kids, face, onChoose, onBack }: TradeTableProps) {
   const t = useText();
   const { width, height } = useWindowDimensions();
   const low = height < 640;
@@ -38,7 +40,7 @@ export function TradeTable({ trade, me, face, onChoose, onBack }: TradeTableProp
   const name = t.nickname(other.nickname);
   const theirs = useFacts(other.offer);
   const ours = useFacts(mine.offer);
-  const turn = myTurn(trade, me);
+  const turn = myTurn(trade, me, kids);
   const feast = useFeast(trade, me);
   const [note, setNote] = useNote(trade, me);
   const [doing, setDoing] = useState<'nod' | 'leave' | null>(null);
@@ -93,7 +95,7 @@ export function TradeTable({ trade, me, face, onChoose, onBack }: TradeTableProp
     ? t('trade.arrived', { species: theirs.name })
     : t(`trade.line.${lineOf(trade, me)}`, { name, species: theirs.name });
   useSaid(sentence);
-  const acts = turn === 'answer' || turn === 'nod';
+  const acts = turn === 'answer' || turn === 'nod' || turn === 'sign';
   // on a very small phone the hands and two buttons need all the room, and the big button says the same
   const quiet = acts && low;
   /** Side by side they leave more room for the hands. Where the words would be cut, both of them are lower, or they stand on each other. */
@@ -150,6 +152,15 @@ export function TradeTable({ trade, me, face, onChoose, onBack }: TradeTableProp
                   disabled={doing === 'leave' || !theirs.known || !ours.known}
                   onPress={() => mine.offer && offer && void nod(mine.offer, offer)}
                   testID="nod"
+                />
+              ) : turn === 'sign' ? (
+                <Button
+                  {...button}
+                  label={t('trade.sign')}
+                  icon="parents"
+                  disabled={doing !== null}
+                  onPress={() => nav.push('approvals')}
+                  testID="sign"
                 />
               ) : null}
             </View>

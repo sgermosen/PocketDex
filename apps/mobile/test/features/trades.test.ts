@@ -9,6 +9,7 @@ import { cardsOf, isStranger, withNew } from '../../src/features/trades/question
 import { refusal } from '../../src/features/trades/refusal.ts';
 import { hopAt, LOWEST, tableIn } from '../../src/features/trades/table.ts';
 import {
+  kidsOf,
   laid,
   lights,
   lineOf,
@@ -83,6 +84,26 @@ describe('whose turn it is', () => {
     for (const status of ['done', 'cancelled', 'expired'] as const)
       for (const trade of [begun({ status, ...both }), asked({ status, ...both })])
         expect(myTurn(trade, 'me')).toBe('over');
+  });
+
+  it('asks a grown-up at the table who signs for the child on the other side', () => {
+    const waits = [begun({ status: 'waitingParent', ...both }), asked({ status: 'waitingParent', ...both })];
+    const family = [
+      { playerId: 'me', role: 'adult' },
+      { playerId: 'dad', role: 'adult' },
+      { playerId: 'you', role: 'kid' },
+      { playerId: 'sister', role: 'kid' },
+    ] as const;
+    for (const trade of waits) expect(myTurn(trade, 'me', kidsOf(family, 'me'))).toBe('sign');
+    expect([...kidsOf(family, 'me')]).toEqual(['you', 'sister']);
+    // a friend of another family asks at home
+    const others = family.filter(({ playerId }) => playerId !== 'you');
+    for (const trade of waits) expect(myTurn(trade, 'me', kidsOf(others, 'me'))).toBe('grownUp');
+    // the child itself, and somebody without a family, sign for nobody
+    expect(kidsOf(family, 'you').size).toBe(0);
+    expect(kidsOf([], 'me').size).toBe(0);
+    // before both have nodded there is nothing to sign
+    expect(myTurn(begun(), 'me', kidsOf(family, 'me'))).toBe('wait');
   });
 
   it('knows which side is mine', () => {
@@ -195,6 +216,8 @@ describe('the list of the tables', () => {
     expect(mine).toEqual([trades[2], trades[4]]);
     expect(running).toEqual([trades[1], trades[3]]);
     expect(over).toEqual([trades[0], trades[5]]);
+    // a grown-up is asked by the child of the own table
+    expect(sortTrades(trades, 'me', new Set(['you'])).mine).toEqual([trades[2], trades[3], trades[4]]);
   });
 });
 
