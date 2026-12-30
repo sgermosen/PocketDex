@@ -37,7 +37,7 @@ import { SOUND_GROUPS, STEP_SOUND_IDS, wonderOf } from '@game/sound-factory/ids'
 - **Keys.** All music is in C, G, F or D major or their minor relatives. Whatever rings in an effect uses only D, E, G and A, which belong
   to all of these keys, so it fits over any music. The two exceptions are fanfares with full chords, `level-up` and `match-won`: lower
   the music while they play.
-- **On the way.** `footstep-*` and `weather-*` are heard for an hour every day, so they stay 17 dB and more below the music.
+- **On the way.** `footstep-*` and `weather-*` are heard for an hour every day, so over a minute they stay 20 dB and more below the music.
   `apps/mobile/src/services/shared/walk-sound.ts` says which ground, which air and which hour has which one, and how loud.
 
 ## Where things are

@@ -149,23 +149,23 @@ describe('the page that lies on the account', () => {
 
   it('waits behind the login, and nobody explains to somebody with a new password why this phone is signed out', () => {
     const inside = leave('child');
-    expect(seen(over, [undefined], { inside, letter: true })).toEqual(['login', null]);
-    expect(seen(adult, [undefined], { inside, letter: true })).toEqual(['manage', null]);
+    expect(seen(over, [undefined], { inside, asked: true })).toEqual(['login', null]);
+    expect(seen(adult, [undefined], { inside, asked: true })).toEqual(['manage', null]);
     // the way that they have come before is no way back: every touch on "back" does something
-    expect(seen(over, [undefined, 'login'], { inside, letter: true })).toEqual(['login', null]);
+    expect(seen(over, [undefined, 'login'], { inside, asked: true })).toEqual(['login', null]);
     // the new password has confirmed the address, but this phone has not heard of it yet
-    expect(seen({ ...adult, emailVerified: false }, ['login'], { inside, letter: true })).toEqual(['manage', null]);
+    expect(seen({ ...adult, emailVerified: false }, ['login'], { inside, asked: true })).toEqual(['manage', null]);
   });
 
   it('explains it to everybody else, and they come back to their page as well', () => {
     const inside = leave('child');
-    expect(seen(over, [undefined], { inside, letter: false })).toEqual(['again', null]);
-    expect(seen(over, [undefined, 'login'], { inside, letter: false })).toEqual(['login', 'again']);
-    expect(seen(adult, [undefined, 'login'], { inside, letter: false })).toEqual(['manage', null]);
+    expect(seen(over, [undefined], { inside, asked: false })).toEqual(['again', null]);
+    expect(seen(over, [undefined, 'login'], { inside, asked: false })).toEqual(['login', 'again']);
+    expect(seen(adult, [undefined, 'login'], { inside, asked: false })).toEqual(['manage', null]);
   });
 
   it('never brings a child to the login', () => {
-    expect(seen({ ...over, role: 'kid' }, [undefined], { inside: null, letter: true })).toEqual(['again', null]);
+    expect(seen({ ...over, role: 'kid' }, [undefined], { inside: null, asked: true })).toEqual(['again', null]);
   });
 });
 

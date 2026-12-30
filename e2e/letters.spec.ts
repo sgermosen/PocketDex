@@ -90,8 +90,12 @@ const WORDS = {
     mine: 'This is my address',
     old: 'This link does not work any more',
     password: ['Choose a new password', 'New password', 'Save password', 'Please use at least 10 characters.'],
+    know: 'Yes, I know them',
     fine: 'Everything is fine',
     takeBack: 'Take back my yes and delete',
+    read: 'Read what you say yes to',
+    playsOn: 'Yes, Brave Marmot plays on',
+    rather: 'No, delete the profile',
     keepProfile: 'Keep it',
     erase: 'Delete the profile',
     again: 'Try again',
@@ -103,8 +107,12 @@ const WORDS = {
     mine: 'Es mi dirección',
     old: 'Este enlace ya no funciona',
     password: ['Elige una contraseña nueva', 'Contraseña nueva', 'Guardar contraseña', 'Usa al menos 10 caracteres.'],
+    know: 'Sí, los conozco',
     fine: 'Todo está bien',
     takeBack: 'Retirar mi sí y borrar',
+    read: 'Lee a qué dices que sí',
+    playsOn: 'Sí, Brave Marmot sigue jugando',
+    rather: 'No, borrar el perfil',
     keepProfile: 'Conservarlo',
     erase: 'Borrar el perfil',
     again: 'Probar otra vez',
@@ -136,6 +144,11 @@ for (const language of LANGUAGES) {
       );
 
     const reader = await Reader.in(browser, language);
+    // whoever came with an invitation reads what confirming means
+    await reader.open(`${link}.invited`);
+    await reader.sees({ en: 'Do you know this family?', es: '¿Conoces a esta familia?' }[language]);
+    await expect(reader.button(words.know)).toBeEnabled();
+    await reader.picture('address-invited');
     await reader.open(link);
     await expect(reader.button(words.mine)).toBeEnabled();
     // a filter that opens the link before the reader has confirmed nothing, and the secret is not in the history
@@ -172,7 +185,11 @@ for (const language of LANGUAGES) {
     const reader = await Reader.in(browser, language);
     await reader.page.request.post(`${urls.api}/v1/auth/forgot`, { data: { email } });
     const [title, label, button, short] = words.password;
-    await reader.open(await linkFor(game, email, 'reset'));
+    const link = await linkFor(game, email, 'reset');
+    await reader.open(`${link}.invited`);
+    await expect(reader.page.locator('#text')).toContainText(/family that is already here|familia que ya existe/);
+    await reader.picture('password-invited');
+    await reader.open(link);
     await reader.sees(title);
     await reader.picture('password');
     const field = reader.page.getByLabel(label);
@@ -198,7 +215,7 @@ for (const language of LANGUAGES) {
     const reader = await Reader.in(browser, language);
     const { page } = reader;
     // the morning of the 11th in Auckland, while a clock in Europe still shows the evening of the 10th
-    const yes = { nickname: 'Brave Marmot', at: Date.UTC(2026, 11, 10, 20), yours: true };
+    const yes = { nickname: 'Brave Marmot', at: Date.UTC(2026, 11, 10, 20), from: 'you', version: '2026-12-24' };
     const taken: unknown[] = [];
     await page.route('**/v1/auth/consent', (route) => route.fulfill({ json: yes }));
     await page.route('**/v1/auth/consent/take-back', (route) => {
@@ -220,7 +237,9 @@ for (const language of LANGUAGES) {
     // many people tap everything twice
     await reader.open(SECOND_LETTER);
     await reader.button(words.takeBack).dblclick();
-    await reader.sees({ en: 'Take back the yes?', es: '¿Retirar el sí?' }[language]);
+    await reader.sees(
+      { en: 'Delete the profile of Brave Marmot?', es: '¿Borrar el perfil de Brave Marmot?' }[language],
+    );
     await expect(reader.button(words.erase)).toBeEnabled();
     expect(taken).toEqual([]);
     await reader.picture('yes-sure');
@@ -236,12 +255,20 @@ for (const language of LANGUAGES) {
     expect(taken).toEqual([{ token: 'a'.repeat(43) }]);
     await reader.picture('yes-deleted');
 
-    // the grown-up who said it has left, and this one decides now
-    yes.yours = false;
+    // another grown-up of the family has said it in the meantime
+    yes.from = 'somebody';
     await reader.open(SECOND_LETTER);
     await reader.sees({ en: 'The yes for Brave Marmot', es: 'El sí para Brave Marmot' }[language]);
     await expect(reader.button(words.takeBack)).toHaveCount(0);
     await reader.picture('yes-of-another');
+
+    // this one is paused, and does not read here that it is so
+    await page.route('**/v1/auth/consent', (route) => route.fulfill({ status: 403, json: { error: 'suspended' } }));
+    await reader.open(SECOND_LETTER);
+    await expect(page.locator('#text')).toContainText(/we will help you with it|te ayudamos/);
+    await expect(page.getByRole('button')).toHaveCount(0);
+    await reader.picture('yes-closed');
+    await page.unroute('**/v1/auth/consent');
 
     // on a train
     await page.route('**/v1/auth/consent', (route) => route.abort());
@@ -253,6 +280,59 @@ for (const language of LANGUAGES) {
     await reader.button(words.again).click();
     await reader.sees(words.old);
     await reader.picture('yes-old');
+  });
+
+  test(`the question to whoever stays: a new yes beside the text that it is for, a no, or nothing at all: ${language}`, async ({
+    browser,
+  }) => {
+    const reader = await Reader.in(browser, language);
+    const { page } = reader;
+    const yes = { nickname: 'Brave Marmot', at: Date.UTC(2026, 11, 10, 20), from: 'nobody', version: '2026-12-24' };
+    const said: unknown[] = [];
+    await page.route('**/v1/auth/consent', (route) => route.fulfill({ json: yes }));
+    for (const what of ['renew', 'take-back'])
+      await page.route(`**/v1/auth/consent/${what}`, (route) => {
+        said.push([what, route.request().postDataJSON()]);
+        return route.fulfill({ json: { ok: true } });
+      });
+    const token = 'a'.repeat(43);
+
+    await reader.open(SECOND_LETTER);
+    await reader.sees({ en: 'Now you decide for Brave Marmot', es: 'Ahora decides tú por Brave Marmot' }[language]);
+    await expect(page.getByRole('link', { name: words.read })).toHaveAttribute(
+      'href',
+      new RegExp(`${language === 'es' ? '/es' : '[^s]'}/consent/2026-12-24$`),
+    );
+    await expect(reader.button(words.playsOn)).toBeEnabled();
+    await reader.picture('new-yes');
+    expect(said).toEqual([]);
+    await reader.button(words.playsOn).dblclick();
+    await reader.sees(
+      { en: 'Thank you! Brave Marmot plays on.', es: '¡Gracias! Brave Marmot sigue jugando.' }[language],
+    );
+    await expect(page.getByRole('link')).toHaveCount(0);
+    expect(said).toEqual([['renew', { token, version: '2026-12-24' }]]);
+    await reader.picture('new-yes-done');
+
+    await reader.open(SECOND_LETTER);
+    await reader.button(words.rather).dblclick();
+    await expect(reader.button(words.erase)).toBeEnabled();
+    expect(said).toHaveLength(1);
+    await reader.picture('new-yes-sure');
+    await reader.button(words.keepProfile).click();
+    await reader.sees({ en: 'Everything stays as it is.', es: 'Todo se queda como está.' }[language]);
+
+    // the longest name, and a question that comes too late: somebody was quicker
+    yes.nickname = { en: 'Wandering Hedgehog', es: 'Escarabajo con Suerte' }[language];
+    await page.route('**/v1/auth/consent/take-back', (route) =>
+      route.fulfill({ status: 400, json: { error: 'token' } }),
+    );
+    await reader.open(SECOND_LETTER);
+    await expect(reader.button(words.rather)).toBeEnabled();
+    await reader.picture('new-yes-long-name');
+    await reader.button(words.rather).click();
+    await reader.button(words.erase).click();
+    await reader.sees(words.old);
   });
 
   test(`leaving without the app: a letter, a decision, and a change of mind on the phone: ${language}`, async ({
@@ -328,12 +408,16 @@ test('in the dark, with nothing but a keyboard, and with another letter in the s
   const reader = await Reader.in(browser, 'en', { colorScheme: 'dark' });
   const { page } = reader;
   await page.route('**/v1/auth/consent', (route) =>
-    route.fulfill({ json: { nickname: 'Brave Marmot', at: Date.UTC(2026, 11, 11), yours: true } }),
+    route.fulfill({
+      json: { nickname: 'Brave Marmot', at: Date.UTC(2026, 11, 11), from: 'nobody', version: '2026-12-24' },
+    }),
   );
   await reader.open(SECOND_LETTER);
-  await expect(reader.button(WORDS.en.takeBack)).toBeEnabled();
+  await expect(reader.button(WORDS.en.rather)).toBeEnabled();
   await page.keyboard.press('Tab');
-  await expect(reader.button(WORDS.en.fine)).toBeFocused();
+  await expect(page.getByRole('link', { name: WORDS.en.read })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(reader.button(WORDS.en.playsOn)).toBeFocused();
   await page.keyboard.press('Tab');
   await reader.picture('dark-yes');
   await page.keyboard.press('Enter');

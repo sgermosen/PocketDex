@@ -4,6 +4,7 @@ import type { Queryable } from '../db/index.ts';
 import { refuse } from '../http/errors.ts';
 import type { Accounts } from './accounts.ts';
 import type { Base } from './base.ts';
+import { proofsOf } from './consent-proofs.ts';
 import type { Families } from './families.ts';
 import type { Guard } from './guard.ts';
 import type { PlayerSession, Sessions } from './sessions.ts';
@@ -60,9 +61,10 @@ export class Export {
     const { db, clock } = this.base;
     const account = await this.accounts.account(db, session.playerId);
     const info = await this.families.info(db, session.familyId);
-    const hasAll =
-      (await this.families.isVerified(db, session.playerId)) &&
-      (!session.suspended || !(await this.families.hasOtherGrownUp(db, session)));
+    const isVerified = await this.families.isVerified(db, session.playerId);
+    const hasAll = isVerified && (!session.suspended || !(await this.families.hasOtherGrownUp(db, session)));
+    // they hang on the address alone: whoever has only typed it must not see what its owner once agreed to
+    const ended = isVerified ? await proofsOf(db, this.base.lookup, account.email) : [];
     const [dates] = await db.query<{ verified_at: number | null; verify_sent_at: number | null; terms_at: number }>(
       'SELECT verified_at, verify_sent_at, terms_at FROM accounts WHERE player_id = $1',
       [session.playerId],
@@ -110,6 +112,12 @@ export class Export {
         createdAt: iso(account.createdAt),
         locale: account.locale,
         deleteAfter: iso(account.deleteAfter),
+        endedConsents: ended.map(({ version, at, endedAt, own }) => ({
+          version,
+          at: iso(at),
+          endedAt: iso(endedAt),
+          givenByYou: own,
+        })),
       },
       family: {
         ...info,

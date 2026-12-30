@@ -31,6 +31,7 @@ interface Mover {
 type Moments = JointPose[][];
 /** A height, or a turn as its axis times its angle. */
 type Amount = readonly number[];
+const sizeOf = (amount: Amount): number => Math.hypot(...amount);
 
 /** Everything else hangs on these, and wheels must not be turned by the ground. */
 const isStiff = ({ bone }: Joint): boolean =>
@@ -85,7 +86,7 @@ function eased(needed: readonly Amount[], loop: boolean): Amount[] {
   const around = (list: readonly Amount[], i: number): Amount[] =>
     range(2 * EASE + 1).map((k) => list[loop ? (i + k - EASE + n) % n : clamp(i + k - EASE, 0, n - 1)]);
   const largest = needed.map((_, i) =>
-    around(needed, i).reduce((most, other) => (Math.hypot(...other) > Math.hypot(...most) ? other : most)),
+    around(needed, i).reduce((most, other) => (sizeOf(other) > sizeOf(most) ? other : most)),
   );
   return largest.map((amount, i) => {
     const near = around(largest, i);
@@ -111,7 +112,7 @@ function turned(poses: readonly JointPose[], joint: number, { rig }: Mover, turn
   const { joints } = rig.skeleton;
   let above: Quaternion = NO_TURN;
   for (let j = joints[joint].parent; j >= 0; j = joints[j].parent) above = multiply(poses[j].turn, above);
-  const world = aroundAxis(normalize(turn as Vec3), Math.hypot(...turn));
+  const world = aroundAxis(normalize(turn), sizeOf(turn));
   const pose = poses[joint];
   return { ...pose, turn: multiply(multiply(inverse(above), multiply(world, above)), pose.turn) };
 }
@@ -128,10 +129,10 @@ function bendOf(poses: readonly JointPose[], joint: number, mover: Mover): Amoun
     if (!point || point[1] >= line - 0.001) break;
     const pivot = applyPoint(frames[joint], ...rig.skeleton.joints[joint].bone.pivot);
     const limb = subtract(point, pivot);
-    const reach = Math.hypot(...limb);
+    const reach = sizeOf(limb);
     const wanted = Math.asin(clamp((line - pivot[1]) / reach, -1)) - Math.asin(clamp(limb[1] / reach, -1));
     // what hangs straight down cannot be bent out of the way
-    const angle = Math.min(BENT - Math.hypot(...bent), wanted) * smooth(0.1, 0.3, Math.hypot(limb[0], limb[2]));
+    const angle = Math.min(BENT - sizeOf(bent), wanted) * smooth(0.1, 0.3, Math.hypot(limb[0], limb[2]));
     if (angle < 0.001) break;
     const axis = normalize(cross(limb, [0, 1, 0]));
     bent = [bent[0] + axis[0] * angle, bent[1] + axis[1] * angle, bent[2] + axis[2] * angle];
@@ -150,7 +151,7 @@ export function keepAboveGround(clip: Clip, rig: RigContext, skin: Skin, ground:
   lift(moments, mover, jointsOf(mover, isStiff), loop);
   for (const joint of jointsOf(mover, (j) => !isStiff(j) && !lies(j))) {
     const needed = moments.map((poses) => bendOf(poses, joint, mover));
-    if (needed.every((turn) => !Math.hypot(...turn))) continue;
+    if (needed.every((turn) => !sizeOf(turn))) continue;
     eased(needed, loop).forEach((turn, i) => {
       moments[i][joint] = turned(moments[i], joint, mover, turn);
     });

@@ -54,7 +54,8 @@ questions asked.
 
 1. **Handshake.** Two thumbs on the screen, one big, one small. Together: +6 Light. Under ten years this starts every outing, until a grown-up allows the child to go alone.
 2. **Daylight.** 25 active minutes by default (parents: 15-60). The sky of the globe moves with it. Five minutes before the end the
-   sky turns orange and Wick says it is time to walk home. A grown-up can add 15 minutes once.
+   sky turns orange and Wick says it is time to walk home. A grown-up can add 15 minutes once. In the quiet hours and after the daily
+   minutes nobody is asked for them.
 3. **Sunset.** Creatures go to sleep. A running encounter can always be finished. Walking home still counts.
 4. **Campfire.** Recap with pictures, one question to talk about, the newest piece of the story if nobody has heard it yet, a small thank-you, and
    a big **Home** button. An outing that was forgotten ends by itself after three hours, campfire included.

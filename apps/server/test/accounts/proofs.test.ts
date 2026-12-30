@@ -151,6 +151,53 @@ describe('the proof of a yes', () => {
     expect(await allLines()).toBe(before);
   });
 
+  it("is in the export of whoever said it, also of a later account, and in nobody else's", async () => {
+    const parent = await reader();
+    const at = world.clock.now();
+    const kid = await world.kid(parent);
+    // another family has a child with the same invented name
+    const stranger = await reader();
+    await remove(stranger, await world.kid(stranger));
+    const inTheExport = async (who: Phone) =>
+      ((await who.ok('GET /v1/account/export')) as { account: { endedConsents: unknown } }).account.endedConsents;
+    expect(await inTheExport(parent)).toEqual([]);
+    world.clock.advance(HOUR);
+    await remove(parent, kid);
+    const iso = (time: number) => new Date(time).toISOString();
+    const line = { version: NEWEST, at: iso(at), endedAt: iso(at + HOUR), givenByYou: true };
+    expect(await inTheExport(parent)).toEqual([line]);
+
+    await leaves(parent);
+    // somebody types an address into a new account. Only its owner may know what was agreed to with it
+    const again = await world.parent({ email: parent.email });
+    expect(await inTheExport(again)).toEqual([]);
+    await confirmAddress(world, again);
+    expect(await inTheExport(again)).toEqual([line]);
+  });
+
+  it('is found for whoever answers a letter, together with every yes that still stands', async () => {
+    const parent = await reader();
+    const partner = await partnerOf(parent);
+    const known = (who: Phone) => world.services.consents.everyYesOf(` ${who.email.toUpperCase()}`);
+    const first = world.clock.now();
+    const kid = await world.kid(parent);
+    world.clock.advance(HOUR);
+    const second = world.clock.now();
+    await world.kid(parent, { nickname: 'Merry Kite' });
+    await remove(parent, kid);
+    expect(await known(parent)).toEqual([
+      { version: NEWEST, at: second, endedAt: null, own: true },
+      { version: NEWEST, at: first, endedAt: second, own: true },
+    ]);
+    expect(await known(partner)).toEqual([]);
+    await leaves(parent);
+    expect((await known(parent)).map(({ endedAt }) => endedAt)).toEqual([second, world.clock.now()]);
+    // the child is still there, and nobody claims that this one had said yes for it
+    expect(await known(partner)).toEqual([{ version: NEWEST, at: second, endedAt: null, own: false }]);
+    // an address that nobody has confirmed has agreed to nothing
+    expect(await known(await world.parent())).toEqual([]);
+  });
+
   it('is gone after three years, to the day', async () => {
     const parent = await reader();
     const kid = await world.kid(parent);

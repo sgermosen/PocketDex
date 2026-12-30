@@ -59,15 +59,11 @@ export function whose(
   return kid ? { kid } : null;
 }
 /**
- * What is on the screen, which is not always what was asked for last. Whoever has asked for a letter with a new password (`letter`) knows why this phone
- * is signed out by now: the page that explains it would only stand in the way of the login. And behind the login they stand where they were.
+ * What is on the screen, which is not always the last step. Whoever has asked for a letter with a new password (`asked`) knows why this phone is
+ * signed out by now: the page that explains it would only stand in the way of the login. And behind the login they stand where they were.
  */
-export function onScreen(
-  { problem }: Who,
-  trail: Trail,
-  { inside, letter }: { inside: Inside; letter: boolean },
-): Trail {
-  if (problem === 'expired') return letter ? ['login'] : trail;
+export function onScreen({ problem }: Who, trail: Trail, { inside, asked }: { inside: Inside; asked: boolean }): Trail {
+  if (problem === 'expired') return asked ? ['login'] : trail;
   return inside ? ['manage'] : trail;
 }
 
