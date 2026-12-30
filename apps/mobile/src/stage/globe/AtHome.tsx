@@ -26,6 +26,9 @@ interface AtHomeProps {
 }
 /** As large as the letters above the house where nobody lives yet. */
 const LETTERS = 0.47;
+/** The friend is so small in here that nobody would recognise its hearts. */
+const LARGE_HEARTS = 2.4;
+
 export function AtHome({ friend, place, asleep, held, glass }: AtHomeProps) {
   const actor = useRef<Actor | null>(null);
   const { speciesId } = friend;
@@ -43,7 +46,7 @@ export function AtHome({ friend, place, asleep, held, glass }: AtHomeProps) {
       if (species) services.audio.play(`voice-${species.mood}`);
       services.haptics.play('soft');
       actor.current?.once('happy');
-      burst({ recipe: HEARTS, at: feet(), height: tall * unit });
+      burst({ recipe: HEARTS, at: feet(), height: tall * unit, grow: LARGE_HEARTS });
     };
     return { at, radius: tall * 0.6 * unit, tap: { on: 'creature', key: friend.key }, onTap: answer };
   });

@@ -119,6 +119,10 @@ export function createRig() {
     get zoomed(): number {
       return hand.zoom;
     },
+    /** Fingers have changed the view: what a screen has laid on a place of the picture does not fit there now. */
+    get turned(): boolean {
+      return Math.abs(turnBetween(0, hand.yaw)) > 1 || Math.abs(hand.pitch) > 1 || Math.abs(Math.log(hand.zoom)) > 0.02;
+    },
     get shot(): Readonly<Shot> {
       return now;
     },

@@ -84,10 +84,10 @@ export const placeGlobe = {
   code: {
     title: 'Para otro teléfono',
     careful:
-      'Este código sabe dónde está tu globo. Deja que lo lean solo los teléfonos de tu familia, y no le tomes fotos.',
+      'Este código sabe dónde está tu globo. Deja que lo lean solo los teléfonos de tu familia, y no le tomes\u00a0fotos.',
     how: 'El otro teléfono abre esta misma página y toca “Copiar de otro\u00a0teléfono”.',
     label: 'Código con el lugar de tu globo',
-    covered: 'El código está tapado, para que nadie lo lea de paso.',
+    covered: 'El código está tapado, para que nadie lo lea de\u00a0paso.',
     again: 'Mostrarlo otra vez',
   },
   copy: {

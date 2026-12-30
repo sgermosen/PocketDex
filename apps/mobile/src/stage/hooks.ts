@@ -1,11 +1,13 @@
 /** How screens talk to the stage. */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import type { StageApi, StageScene } from '../contracts/stage.ts';
 import { roomStore } from './ar/room.ts';
+import { rig } from './camera/rig.ts';
 import type { Margins } from './camera/shots.ts';
 import { NO_MARGINS } from './camera/shots.ts';
 import { director } from './director.ts';
+import { loop } from './loop.ts';
 import { forgetPicture, takePicture } from './picture';
 
 export interface StageOptions {
@@ -57,3 +59,18 @@ export const useStageApi = (): StageApi => stageApi;
  * draws it then, for example with <Portrait>. Everything has to work without a touch on the picture anyway.
  */
 export const useStageMissing = (): boolean => useStore(director.store, (state) => state.absent);
+
+/** true while the picture is turned by a finger: a button that belongs to a place in it would lie beside that place. */
+export function useTurned(): boolean {
+  const [turned, setTurned] = useState(false);
+  const missing = useStageMissing();
+  useEffect(() => {
+    let last: boolean | null = null;
+    return loop.onFrame(() => {
+      if (rig.turned === last) return;
+      last = rig.turned;
+      setTurned(last);
+    });
+  }, []);
+  return turned && !missing;
+}

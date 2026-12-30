@@ -1,5 +1,7 @@
 import type { Translator } from '@game/i18n';
 import { StyleSheet, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
+import { useTurned } from '../../stage/index.ts';
 import { Icon, SPACE, Toy, toyColour, useText, useTheme, Words } from '../../ui/index.ts';
 import type { Point } from './places.ts';
 import { CHIP } from './places.ts';
@@ -8,7 +10,10 @@ import type { PotNow } from './pots.ts';
 const sentenceOf = ({ state, left }: PotNow, t: Translator): string =>
   state === 'growing' ? t('garden.pots.growing', { distance: t.distance(left) }) : t(`garden.pots.${state}`);
 
-/** One small button on the grass below every dream pot: a plus, the way that is left, or "Open". */
+/**
+ * One small button on the grass below every dream pot: a plus, the way that is left, or "Open". While a finger turns the picture they are
+ * gone: they would lie on the bare grass, and the pots themselves can be touched.
+ */
 export function PotChips({
   pots,
   places,
@@ -19,8 +24,10 @@ export function PotChips({
   onPot(pot: PotNow): void;
 }) {
   const t = useText();
-  const { accent } = useTheme();
-  return pots.map((pot, i) => {
+  const { accent, calm } = useTheme();
+  const turned = useTurned();
+  if (turned) return null;
+  const chips = pots.map((pot, i) => {
     const { id, state, left } = pot;
     const { x, y } = places[i]!;
     const words = state === 'growing' ? t.distance(left) : state === 'ready' ? t('common.button.open') : null;
@@ -55,6 +62,11 @@ export function PotChips({
       </Toy>
     );
   });
+  return (
+    <Animated.View entering={FadeIn.duration(calm ? 0 : 220)} style={StyleSheet.absoluteFill} pointerEvents="box-none">
+      {chips}
+    </Animated.View>
+  );
 }
 
 const styles = StyleSheet.create({

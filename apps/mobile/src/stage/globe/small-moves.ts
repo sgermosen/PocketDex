@@ -47,7 +47,7 @@ export function whirlOf(drift: Drift, colors: readonly [string, string] | undefi
     spin: drift.spin,
     shine: drift.shine,
   });
-  return [layer(80, 0.35, [0.2, 0.34], 0.11, 6.1), layer(110, 0.52, [0.12, 0.22], 0.08, 5.2)];
+  return [layer(100, 0.32, [0.22, 0.4], 0.125, 6.4), layer(110, 0.52, [0.12, 0.22], 0.08, 5.2)];
 }
 
 const RAD = Math.PI / 180;
