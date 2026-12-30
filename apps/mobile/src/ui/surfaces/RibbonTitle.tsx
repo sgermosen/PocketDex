@@ -1,6 +1,6 @@
 import type { ComponentRef, Ref } from 'react';
 import type { Text } from 'react-native';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/names.ts';
@@ -42,6 +42,8 @@ export function RibbonTitle({ title, icon, colour, ref }: RibbonTitleProps) {
   const { accent } = useTheme();
   const c = colour ? vinyl(colour) : accent;
   const look = titleLook(title);
+  /** One long word between two buttons, on the smallest phone: there every point belongs to the letters. */
+  const tight = useWindowDimensions().width < 360 && look.lines === 1 && title.length > 11;
   return (
     <View style={styles.ribbon}>
       <Tail side="left" colour={c.lip} fold={c.rim} />
@@ -49,6 +51,7 @@ export function RibbonTitle({ title, icon, colour, ref }: RibbonTitleProps) {
       <View
         style={[
           styles.band,
+          tight && styles.tight,
           {
             backgroundColor: c.face,
             boxShadow: `${SHADOW.low}, inset 0px 3px 0px ${c.light}, inset 0px -4px 0px ${c.shade}`,
@@ -89,6 +92,7 @@ const styles = StyleSheet.create({
     paddingVertical: SPACE.small,
     borderRadius: 7,
   },
+  tight: { paddingHorizontal: SPACE.small },
   thread: {
     position: 'absolute',
     left: 6,

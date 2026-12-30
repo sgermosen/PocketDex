@@ -14,7 +14,7 @@ import { useTheme } from '../ui/theme/theme.tsx';
 import { READING_WIDTH, SPACE, TOUCH } from '../ui/theme/tokens.ts';
 import { useStage, useStageMissing } from './hooks.ts';
 import type { Size } from './on-stage.ts';
-import { drawingOf, frameOf } from './on-stage.ts';
+import { coveredBeside, drawingOf, frameOf } from './on-stage.ts';
 
 export interface OnStageProps extends Partial<ScreenHeaderProps> {
   scene: StageScene | null;
@@ -75,14 +75,12 @@ export function OnStage({
     foot: footer ? size.foot : 0,
   });
   const { above, below, scrolls } = useEdges();
-  useStage(scene, { covers });
-  useNotesBelow(room.top + (title || under ? size.head : 0));
-
   const buttons = useRef<Box | null>(null);
   const [beside, setBeside] = useState(0);
-  const draws = missing && !!instead;
   // a button more or less changes the size of nothing that would tell us
-  useLayoutEffect(() => setBeside(draws ? reachOf(buttons.current, leftHanded) : 0));
+  useLayoutEffect(() => setBeside(reachOf(buttons.current, leftHanded)));
+  useStage(scene, { covers: { ...covers, ...coveredBeside(beside, leftHanded) } });
+  useNotesBelow(room.top + (title || under ? size.head : 0));
 
   return (
     <View style={[styles.screen, { paddingTop: top, paddingBottom: bottom }]} pointerEvents="box-none" testID={testID}>
@@ -93,7 +91,7 @@ export function OnStage({
         </View>
       ) : null}
       <View style={styles.free} pointerEvents="box-none">
-        {draws ? <Instead beside={beside}>{instead}</Instead> : null}
+        {missing && instead ? <Instead beside={beside}>{instead}</Instead> : null}
         {children}
         {side ? (
           <View ref={buttons} style={[styles.side, leftHanded ? styles.left : styles.right]} pointerEvents="box-none">

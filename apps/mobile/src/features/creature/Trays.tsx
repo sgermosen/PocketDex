@@ -11,6 +11,7 @@ import {
   Button,
   colours,
   feel,
+  Heard,
   Icon,
   IconButton,
   iconOr,
@@ -28,6 +29,8 @@ import {
   TOUCH,
   Toggle,
   toast,
+  toSay,
+  useSaid,
   useText,
   useTheme,
   Words,
@@ -90,15 +93,17 @@ export function GlowTray({ params: { uid } }: { params: { uid: string } }) {
     return (
       <Coloured species={species}>
         <Page title={t('common.word.glowUp')} icon="glow-up" onBack={nav.back} backSign="close" testID="glow-card">
-          <View style={styles.right}>
-            <Portrait species={species} prismatic={creature.prismatic} size={148} />
-            <Words kind="title" align="center">
-              {t('creature.right')}
-            </Words>
-            <Words align="center" color="soft">
-              {t('creature.glow.rightText')}
-            </Words>
-          </View>
+          <Heard text={toSay(t('creature.right'), t('creature.glow.rightText'))}>
+            <View style={styles.right}>
+              <Portrait species={species} prismatic={creature.prismatic} size={148} />
+              <Words kind="title" align="center">
+                {t('creature.right')}
+              </Words>
+              <Words align="center" color="soft">
+                {t('creature.glow.rightText')}
+              </Words>
+            </View>
+          </Heard>
         </Page>
       </Coloured>
     );
@@ -158,8 +163,8 @@ export function GlowTray({ params: { uid } }: { params: { uid: string } }) {
         </View>
         <Rows>
           {/* what is still missing stands first: a low phone shows only two of them */}
-          {[...steps.filter(({ ok }) => !ok), ...steps.filter(({ ok }) => ok)].map((step) => (
-            <Need key={step.kind} step={step} />
+          {[...steps.filter(({ ok }) => !ok), ...steps.filter(({ ok }) => ok)].map((step, i) => (
+            <Need key={step.kind} step={step} first={i === 0} />
           ))}
         </Rows>
       </Page>
@@ -167,7 +172,7 @@ export function GlowTray({ params: { uid } }: { params: { uid: string } }) {
   );
 }
 
-function Need({ step: { kind, have, need, ok, item } }: { step: GlowStep }) {
+function Need({ step: { kind, have, need, ok, item }, first }: { step: GlowStep; first: boolean }) {
   const t = useText();
   const thing = useGame((g) => (item ? g.content.itemById.get(item) : undefined));
   const title =
@@ -180,6 +185,10 @@ function Need({ step: { kind, have, need, ok, item } }: { step: GlowStep }) {
           : kind === 'walked1km'
             ? t('creature.glow.step.walked1km', { distance: t.distance(need) })
             : t(`creature.glow.step.${kind}`);
+  const how = t(`creature.glow.how.${kind}`);
+  const aloud = toSay(title, how);
+  // whoever cannot read hears the one thing that is missing, and every other line after a touch
+  useSaid(first && !ok ? aloud : null);
   const icon = kind === 'item' ? iconOr(thing?.icon, 'gift') : STEP_ICONS[kind];
   const walked = kind === 'walked1km';
   const progress = t('common.progress', {
@@ -189,27 +198,29 @@ function Need({ step: { kind, have, need, ok, item } }: { step: GlowStep }) {
   const counts = kind === 'hearts' || kind === 'thread' || kind === 'item';
   return (
     <View testID={`need-${kind}`}>
-      <Row
-        icon={icon}
-        title={title}
-        text={t(`creature.glow.how.${kind}`)}
-        end={
-          ok ? (
-            <View
-              style={styles.tick}
-              accessible
-              accessibilityRole="image"
-              accessibilityLabel={t('creature.glow.there')}
-            >
-              <Icon name="sign-check" size={20} color={colours.cream} />
-            </View>
-          ) : counts ? (
-            <Words kind="number" lines={1}>
-              {progress}
-            </Words>
-          ) : null
-        }
-      />
+      <Heard text={aloud}>
+        <Row
+          icon={icon}
+          title={title}
+          text={how}
+          end={
+            ok ? (
+              <View
+                style={styles.tick}
+                accessible
+                accessibilityRole="image"
+                accessibilityLabel={t('creature.glow.there')}
+              >
+                <Icon name="sign-check" size={20} color={colours.cream} />
+              </View>
+            ) : counts ? (
+              <Words kind="number" lines={1}>
+                {progress}
+              </Words>
+            ) : null
+          }
+        />
+      </Heard>
       {walked && !ok ? (
         <View style={styles.way}>
           <ProgressRibbon value={have / need} label={progress} text={progress} />
@@ -301,7 +312,12 @@ export function MoreTray({ params: { uid } }: { params: { uid: string } }) {
         <View style={styles.apart}>
           <Rows>
             <Row
-              picture={<Icon name="home" size={32} />}
+              picture={
+                // smaller than the others, but its words stand in line with theirs
+                <View style={styles.quiet}>
+                  <Icon name="home" size={32} />
+                </View>
+              }
               title={t('creature.more.home')}
               text={why ? t(`creature.more.stays.${why}`) : t('creature.more.homeText')}
               onPress={why ? undefined : () => void sendHome()}
@@ -422,6 +438,8 @@ export function BreakTray({ params: { uid } }: { params: { uid: string } }) {
   const creatures = useGame((g) => g.player.creatures);
   const speciesById = useGame((g) => g.content.speciesById);
   const { width } = useWindowDimensions();
+  const how = one ? t('creature.team.fullText', { name: one.name }) : '';
+  useSaid(one ? toSay(t('creature.team.full'), how) : null);
   if (!one) return null;
   const { species, creature, name } = one;
   const size = Math.min(104, Math.floor((width - 2 * SPACE.normal - 2 * SPACE.small) / 3) - 2 * SPACE.small);
@@ -433,10 +451,12 @@ export function BreakTray({ params: { uid } }: { params: { uid: string } }) {
   return (
     <Coloured species={species}>
       <Page title={t('creature.team.full')} icon="team" onBack={nav.back} backSign="close" testID="break-tray">
-        <View style={styles.comes}>
-          <Portrait species={species} prismatic={creature.prismatic} size={72} />
-          <Words style={styles.called}>{t('creature.team.fullText', { name })}</Words>
-        </View>
+        <Heard text={how}>
+          <View style={styles.comes}>
+            <Portrait species={species} prismatic={creature.prismatic} size={72} />
+            <Words style={styles.called}>{how}</Words>
+          </View>
+        </Heard>
         <View style={styles.bench}>
           {team.map((member) => {
             const friend = creatures[member];
@@ -488,6 +508,7 @@ const styles = StyleSheet.create({
   },
   way: { paddingHorizontal: SPACE.normal, paddingBottom: SPACE.medium },
   apart: { paddingTop: SPACE.normal },
+  quiet: { width: 40, alignItems: 'center' },
   naming: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   called: { flex: 1 },
   names: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.small, justifyContent: 'center' },

@@ -2,12 +2,26 @@ import type { Clock, Creature, ItemDef, Species } from '@game/core';
 import { heartProgress } from '@game/core';
 import type { ComponentRef } from 'react';
 import { useMemo, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { useGame } from '../../state/index.ts';
 import type { Spot } from '../../ui/index.ts';
-import { colours, Icon, iconOr, Plate, SHADOW, Shelf, SPACE, TOUCH, useText, useTheme, Words } from '../../ui/index.ts';
+import {
+  colours,
+  feel,
+  Heard,
+  Icon,
+  iconOr,
+  Plate,
+  SHADOW,
+  Shelf,
+  SPACE,
+  TOUCH,
+  useText,
+  useTheme,
+  Words,
+} from '../../ui/index.ts';
 import type { TreatInBag } from './care.ts';
 import { eatenToday, TREATS_A_DAY, treatsFor } from './care.ts';
 import type { Carry } from './carry.tsx';
@@ -26,10 +40,12 @@ export interface TreatsProps {
   reaches: (at: Spot) => boolean;
   /** false = it was not taken, and goes back to the shelf. */
   onFeed: (item: ItemDef, from?: Spot) => boolean;
+  /** Somebody offers one more although three were eaten. It is still nice to be asked. */
+  onFull: () => void;
 }
 
 /** What is in the bag and tastes good, and three little plates that tell how much of it was eaten today. */
-export function Treats({ creature, species, clock, carry, low, reaches, onFeed }: TreatsProps) {
+export function Treats({ creature, species, clock, carry, low, reaches, onFeed, onFull }: TreatsProps) {
   const t = useText();
   const bag = useGame((g) => g.player.bag);
   const content = useGame((g) => g.content);
@@ -44,6 +60,23 @@ export function Treats({ creature, species, clock, carry, low, reaches, onFeed }
     : treats.length === 0
       ? t('creature.treats.none')
       : t(loved ? 'creature.treats.allHearts' : 'creature.treats.title');
+  /** Pictures say it as well: an empty bag is filled at the well. */
+  const empty = treats.length === 0 && !full;
+  const words = (
+    <Heard text={line} onHear={full ? onFull : undefined} style={styles.words}>
+      <View style={styles.said}>
+        {empty ? <Icon name="stage-well" size={low ? 44 : 56} /> : null}
+        <Words
+          kind={low && empty ? 'label' : 'strong'}
+          style={styles.words}
+          accessibilityLiveRegion="polite"
+          testID="treats-line"
+        >
+          {line}
+        </Words>
+      </View>
+    </Heard>
+  );
   const shelf = (
     <View style={[styles.shelf, full && styles.resting]} aria-hidden={full} pointerEvents={full ? 'none' : 'auto'}>
       <Shelf
@@ -59,29 +92,36 @@ export function Treats({ creature, species, clock, carry, low, reaches, onFeed }
       />
     </View>
   );
-  const plates = <Eaten count={eaten} upright={low} />;
+  // with an empty bag three empty plates would only take the room of the words
+  const plates = empty && eaten === 0 ? null : <Eaten count={eaten} upright={low} />;
   if (low)
     return (
       <View style={[styles.row, styles.flat, { minHeight: plate + SPACE.small }]}>
         {plates}
-        {full || treats.length === 0 ? (
-          <Words kind={full ? 'strong' : 'label'} style={styles.words} accessibilityLiveRegion="polite">
-            {line}
-          </Words>
-        ) : (
-          shelf
-        )}
+        {full || empty ? words : shelf}
       </View>
     );
   return (
     <>
       <View style={styles.row}>
-        <Words kind="strong" style={styles.words} accessibilityLiveRegion="polite">
-          {line}
-        </Words>
+        {words}
         {plates}
       </View>
-      {treats.length ? shelf : null}
+      {treats.length === 0 ? null : full ? (
+        <Pressable
+          accessible={false}
+          focusable={false}
+          onPress={() => {
+            feel.tap();
+            onFull();
+          }}
+          testID="treats-resting"
+        >
+          {shelf}
+        </Pressable>
+      ) : (
+        shelf
+      )}
     </>
   );
 }
@@ -188,6 +228,7 @@ const styles = StyleSheet.create({
   // the friend above needs these points more than the paper does
   flat: { marginVertical: -7 },
   words: { flex: 1 },
+  said: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   shelf: { flexGrow: 1, flexShrink: 1 },
   resting: { opacity: 0.45 },
   taken: { opacity: 0.3 },

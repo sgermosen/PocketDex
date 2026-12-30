@@ -33,7 +33,8 @@ export function LevelButton({ level, onPress, size, low }: LevelButtonProps) {
       colour={big ? accent : PAPER}
       round={low ? 24 : 28}
       thick={big && !low ? 8 : 6}
-      feeling="success"
+      // a level sounds, not every tap: see grow() of the screen
+      feeling={null}
       style={[{ minHeight: height }, big && styles.wide]}
       faceStyle={[
         styles.face,
