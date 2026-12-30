@@ -33,7 +33,9 @@ describe('what a grown-up reads', () => {
       kind: 'friend',
       kid: { playerId: kid.id, nickname: 'Golden Otter' },
       title: 'Farol Valiente',
-      detail: expect.stringMatching(/^Nutria Dorada quiere hacer amistad con Farol Valiente\. .* solo si conoces/),
+      detail: expect.stringMatching(
+        /^Nutria Dorada quiere hacer amistad con Farol Valiente\. .* solo si conoces .* ¿Farol Valiente es de ustedes\?$/,
+      ),
       other: { playerId: other.id, nickname: 'Brave Lantern', avatar },
       createdAt: Date.UTC(2027, 2, 10, 12),
     });
@@ -41,8 +43,13 @@ describe('what a grown-up reads', () => {
     expect(english).toMatchObject({
       id: spanish!.id,
       title: 'Brave Lantern',
-      detail: expect.stringMatching(/^Golden Otter would like to be friends with Brave Lantern\. .* only if you know/),
+      detail: expect.stringMatching(
+        /^Golden Otter would like to be friends with Brave Lantern\. .* only if you know .* is Brave Lantern yours\?$/,
+      ),
     });
+    // a yes for one child opens the table to both families
+    expect(spanish!.detail).toContain('las dos familias también pueden animar juntas, en vivo');
+    expect(english!.detail).toContain('both families can also cheer together, live');
     expect(JSON.stringify([spanish, english])).not.toContain('Quagga');
     expect((await parent.ok('GET /v1/me')).pendingApprovals).toBe(1);
     expect((await partner.ok('GET /v1/me')).pendingApprovals).toBe(1);
