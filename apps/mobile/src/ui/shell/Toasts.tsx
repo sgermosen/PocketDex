@@ -17,13 +17,25 @@ import { glide } from '../theme/motion.ts';
 import { Ink, useTheme } from '../theme/theme.tsx';
 import { SHADOW, SPACE, seam, TOUCH } from '../theme/tokens.ts';
 import type { NotePlace, NoteShape, WaitingToast } from './toasts.ts';
-import { dropToast, noteLine, noteNow, noteShape, sendAway, stayFor, useNoteLines, useToasts } from './toasts.ts';
+import {
+  dropToast,
+  noteLine,
+  noteNow,
+  noteShape,
+  noteSpot,
+  sendAway,
+  stayFor,
+  useNoteLines,
+  useToasts,
+} from './toasts.ts';
 
 interface ToastsProps {
   /** Space that the HUD needs, for screens that do not say where their own top ends. */
   top?: number;
   /** A sheet lies in front: it begins further down, and there it has its title and its way back. */
   sheet?: boolean;
+  /** The HUD is there. */
+  hud?: boolean;
   /** A question lies over everything. */
   asking?: boolean;
   /** The screen in front tells everything by itself: news wait, answers to a touch come. */
@@ -38,16 +50,21 @@ const FROM_BELOW = 14;
 /** The buttons at one edge of the screen, and a little air. */
 const EDGE = SPACE.normal + TOUCH + SPACE.small;
 
+/** Where large letters would push a note down onto a button: still larger than the letters of everybody else. */
+const TIGHT = 1.2;
+
 /** Mounted once by App.tsx. */
-export function Toasts({ top = 0, sheet = false, asking = false, quiet = false }: ToastsProps) {
+export function Toasts({ top = 0, sheet = false, hud = false, asking = false, quiet = false }: ToastsProps) {
   const insets = useSafeAreaInsets();
   const waiting = useToasts((state) => state.waiting);
   const now = useToasts((state) => noteNow(state.waiting, state.seen, { asking, quiet }));
-  const line = useNoteLines((lines) => (sheet ? 0 : noteLine(lines, top)));
+  const own = useNoteLines((lines) => noteLine(lines, top));
   const stage = useNoteLines((lines) => Object.keys(lines).length > 0);
   const { leftHanded } = useTheme();
   const { width, height, fontScale } = useWindowDimensions();
   const typing = useKeyboard() > 0;
+  const place: NotePlace = { sheet, hud, stage, typing, leftHanded, width, height, letters: fontScale };
+  const line = noteSpot(place) === 'below' ? own : 0;
   return (
     <View style={[styles.place, { top: insets.top + line + SPACE.small }]} pointerEvents="box-none">
       {now ? (
@@ -56,7 +73,7 @@ export function Toasts({ top = 0, sheet = false, asking = false, quiet = false }
           note={now}
           others={waiting.length}
           rests={asking}
-          place={{ sheet, stage, typing, leftHanded, width, height }}
+          place={place}
           way={line > 0 ? FROM_BELOW : FROM_OUTSIDE}
         />
       ) : null}
@@ -179,7 +196,12 @@ function Note({ note, others, rests, place, way }: NoteProps) {
             )}
           </View>
           <Ink value={colours.ink}>
-            <Words kind={small ? 'label' : 'strong'} lines={aside ? 6 : 4} style={styles.text}>
+            <Words
+              kind={small ? 'label' : 'strong'}
+              lines={6}
+              {...(shape === 'tight' ? { maxFontSizeMultiplier: TIGHT } : {})}
+              style={styles.text}
+            >
               {note.text}
             </Words>
           </Ink>

@@ -115,6 +115,9 @@ export function HudBar() {
   );
 }
 
+/** At the switches nobody plays, and at the top there is the door of the grown-ups. */
+const isQuiet = (screen: ScreenId | undefined): boolean =>
+  screen === 'settings' || (screen !== undefined && UNDISTURBED.has(screen));
 const isAsking = (): boolean => grownUpGate.current() !== null;
 
 /** The small notes, where nobody needs the place. */
@@ -122,8 +125,18 @@ export function Notes() {
   useFullPhone();
   const asking = useAsking();
   const askingGrownUp = useSyncExternalStore(grownUpGate.onChange, isAsking, isAsking);
-  const quiet = useStore(navStore, (state) => UNDISTURBED.has(front(state.stack)?.id as ScreenId));
-  return <Toasts top={HUD_HEIGHT} sheet={useBehindSheet()} asking={asking || askingGrownUp} quiet={quiet} />;
+  const quiet = useStore(navStore, (state) => isQuiet(front(state.stack)?.id));
+  const def = useStore(navStore, floorOf);
+  const onTable = useOnTable();
+  return (
+    <Toasts
+      top={HUD_HEIGHT}
+      sheet={useBehindSheet()}
+      hud={showsHud(def) && !onTable}
+      asking={asking || askingGrownUp}
+      quiet={quiet}
+    />
+  );
 }
 
 /** Something waits there: a pot that has hatched, a present, a question for the grown-up. */

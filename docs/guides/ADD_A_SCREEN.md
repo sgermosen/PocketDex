@@ -180,7 +180,7 @@ From `../../ui/index.ts`, if nothing else is said:
 |---|---|
 | A question | `if (await ask({ title, text, icon, yes: { label, icon, kind: 'danger' }, no: true })) ...` `no: true` = "Not now" with a cross; an own word needs an own `icon`; touching the background = no. The same question a second time, while the first one waits, = no as well. `picture` takes a `<Portrait>`, `field` a `<TextField>` for grown-ups, `grownUp: true` = calm paper. Title and text are read aloud when the family wants it, never what grown-ups are asked |
 | Something to confirm | `await tell({ title, text, icon })` |
-| A small note | `toast({ text, icon?, species?, key?, onPress? })`: 2 to 6 seconds, the same `key` replaces the older one. Never for something that needs an answer |
+| A small note | `toast({ text, icon?, species?, key?, onPress? })`: as long as a slow reader needs, at most 12 seconds. The same `key` replaces the older one, `takeBack(key)` removes what is not true any more. While a question is open it waits. Never for something that needs an answer |
 | An answer to a touch | Buttons and rows have it. Own gestures: `feel.tap()`; also `back open close tab on off step success softNo page` |
 | A sound | `services.audio.play('sticker-press')`. Loop: `const loop = services.audio.loop('ribbon-draw'); loop.set({ rate: 1.2 }); loop.stop()`. Ids: `packages/sound-factory/src/ids.ts` |
 | A tick in the hand | `services.haptics.play('tick')`, `'soft' 'light' 'medium' 'success' 'warning'`; `const stop = services.haptics.heartbeat(onBeat?)`, a beat every 0.91 seconds |
@@ -284,8 +284,8 @@ One picture stays behind all screens: `import { OnStage, useStageApi } from '../
 
 - `OnStage` keeps the edges free for phone, HUD and tab bar, measures its parts, and the camera puts the subject into the middle of what is left. A part that is `null` takes no room. A panel never takes more
   than half of what is free, and on a phone of 320 x 568 the picture keeps 90 points under HUD, title, panel, footer and tab bar. If that is not enough for your subject, the texts are too long.
-- Small notes (`toast`) come in below the title and `under`, at the very top when both are empty. A frame of your own says where its top ends: `useNotesBelow(points)` from `apps/mobile/src/ui/shell/toasts.ts`, counted from the safe edge.
-  On a small phone a note gives way by itself: over a sheet to the way back, over the picture to the round buttons at the thumb (`noteShape`).
+- Small notes (`toast`) find their place by themselves (`noteSpot` and `noteShape` in `apps/mobile/src/ui/shell/toasts.ts`): over the HUD, because below it the buttons of the screen begin; on a high phone over the 3D picture below
+  the title and `under`; over a sheet above the way back; while somebody types over the title. A frame of your own over the picture says where its top ends: `useNotesBelow(points)`, counted from the safe edge.
   Over a sheet they always come in at the very top: its title and its way back stay free.
 - By hand only when the parts lie differently (`features/outing/Handshake.tsx`): `useStage(scene, { covers: { top, bottom } })` with the points that are hidden at the edges, and `useSafeAreaInsets()` with `useRoom()`.
 - **Touches reach the picture only where nothing lies above it.** `OnStage` lets them through, a container of your own needs `pointerEvents="box-none"`. A `<Page>` catches all touches, also where it is empty: right for lists, wrong here.

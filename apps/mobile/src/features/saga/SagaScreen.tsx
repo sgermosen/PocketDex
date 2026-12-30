@@ -25,7 +25,6 @@ import {
   useText,
   Words,
 } from '../../ui/index.ts';
-import { useNotesBelow } from '../../ui/shell/toasts.ts';
 import { AsleepNote } from './AsleepNote.tsx';
 import { GlobeShelf, shelfHeight } from './GlobeShelf.tsx';
 import { FrontHill } from './Landscape.tsx';
@@ -62,7 +61,6 @@ export function SagaScreen({ params }: { params: Screens['saga'] }) {
   const globe = height < LOW ? 66 : 84;
   const shelf = room.top + shelfHeight(globe);
   const sign = THREAD + SIGN;
-  useNotesBelow(shelf + sign);
   // a big button with a long name has two lines on narrow phones
   const [{ height: high }, bigStep] = useSize();
   const button = high || TOUCH_BIG;

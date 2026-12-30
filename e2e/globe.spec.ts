@@ -433,20 +433,26 @@ test('waits for somebody who is riding, and names the source of the map', async 
   await game.picture('too-fast', { also: ['small'] });
 });
 
-/** Watches a note picture by picture until it has gone. Gives the points that it has ever covered of the button to the campfire. */
-const wayOfTheNote = (game: Game): Promise<number> =>
+/** Watches a note picture by picture until it has gone. Gives the names of the buttons of the globe that it has ever covered, also on its way. */
+const coveredByTheNote = (game: Game): Promise<string[]> =>
   game.page.evaluate(async () => {
     const find = (id: string) => document.querySelector<HTMLElement>(`[data-testid=${id}]`);
     const picture = () => new Promise(requestAnimationFrame);
     while (!find('toast')) await picture();
-    let deepest = Number.NEGATIVE_INFINITY;
+    const covered = new Set<string>();
     for (let note = find('toast'); note; note = find('toast')) {
-      const button = find('to-campfire')!.getBoundingClientRect();
-      const { opacity } = getComputedStyle(note.parentElement!);
-      if (Number(opacity) > 0.05) deepest = Math.max(deepest, button.bottom - note.getBoundingClientRect().top);
+      const box = note.getBoundingClientRect();
+      if (Number(getComputedStyle(note.parentElement!).opacity) > 0.05)
+        for (const id of ['to-campfire', 'bag', 'quests', 'ways', 'say-hello']) {
+          const button = find(id)?.getBoundingClientRect();
+          if (!button) continue;
+          const wide = Math.min(box.right, button.right) - Math.max(box.left, button.left);
+          const high = Math.min(box.bottom, button.bottom) - Math.max(box.top, button.top);
+          if (wide > 0 && high > 0) covered.add(id);
+        }
       await picture();
     }
-    return deepest;
+    return [...covered];
   });
 
 for (const { tongue, words, leftHanded } of [
@@ -465,11 +471,11 @@ for (const { tongue, words, leftHanded } of [
       },
       { locale: tongue, leftHanded },
     );
-    const watched = wayOfTheNote(game);
+    const watched = coveredByTheNote(game);
     await game.do((g, ms) => g.passTime(ms), 22 * MINUTE);
     await expect(game.text(words)).toBeVisible();
     await game.picture('dusk-note', { languages: [tongue] });
-    expect(await watched, 'points of the button that the note has ever covered').toBeLessThanOrEqual(0);
+    expect(await watched).toEqual([]);
   });
 
 test('the evening comes, and a grown-up may give fifteen minutes more', async ({ game }) => {

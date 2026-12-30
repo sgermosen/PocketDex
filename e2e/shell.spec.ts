@@ -299,6 +299,45 @@ for (const { letters, tongue, words, who } of [
     await game.at('globe');
   });
 
+for (const { place, buttons } of [
+  { place: 'garden', buttons: ['garden-ways'] },
+  { place: 'family', buttons: ['teacup'] },
+] as const)
+  test(`somebody moves in, and every button of the ${place} still answers, with small and with large letters`, async ({
+    game,
+  }) => {
+    const { page } = game;
+    const note = page.getByTestId('toast');
+    await game.open({ age: 'kid', size: 'small' });
+    await game.do((g, id) => g.nav.reset(id), place);
+    await game.at(place);
+    for (const [letters, size] of [
+      [1, 'small'],
+      [2, 'small'],
+      [2, 'phone'],
+    ] as const) {
+      await page.setViewportSize(SIZES[size]);
+      await game.do((g, times) => g.letters(times), letters);
+      await game.settled();
+      await game.do((g) => g.give([{ type: 'creature', speciesId: 'drippopotamus' }]));
+      await expect(note).toBeVisible();
+      await page.waitForTimeout(600);
+      const lost = await page.evaluate(
+        (ids) => {
+          const { bottom } = document.querySelector('[data-testid=toast]')!.getBoundingClientRect();
+          return ids.filter(
+            (id) => document.querySelector(`[data-testid=${id}]`)!.getBoundingClientRect().top < bottom,
+          );
+        },
+        buttons as readonly string[],
+      );
+      expect(lost, `letters ${letters}, ${size}`).toEqual([]);
+      await game.picture(`a-note-${place}-${size}-${letters}`, { languages: ['en'] });
+      if (await note.count()) await note.click({ timeout: 2_000 }).catch(() => {});
+      await expect(note).toHaveCount(0);
+    }
+  });
+
 test('nobody misses a note because of a question or a meeting: it waits, and then it has its whole time', async ({
   game,
 }) => {
