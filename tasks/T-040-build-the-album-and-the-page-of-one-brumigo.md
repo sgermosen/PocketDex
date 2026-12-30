@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-30 01:00
+by: 2026-12-30-a
 needs: [T-021, T-047]
 files: [apps/mobile/src/features/album/index.ts (new), apps/mobile/src/features/album/AlbumScreen.tsx (new), apps/mobile/src/features/album/Leaf.tsx (new), apps/mobile/src/features/album/SpeciesScreen.tsx (new), apps/mobile/src/features/album/book.ts (new), apps/mobile/src/features/album/clues.ts (new), apps/mobile/src/services/use-pack.ts (new), apps/mobile/src/ui/surfaces/Shelf.tsx (new), apps/mobile/src/ui/index.ts, apps/mobile/src/features/index.ts, packages/i18n/src/en/album.ts, packages/i18n/src/es/album.ts, apps/mobile/test/features/album.test.ts (new), e2e/album.spec.ts (new), docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile features/album && npm run e2e -- album
@@ -84,3 +86,6 @@ something to talk about: it is the only place where the texts of all 368 are rea
 - [ ] A new friend presses itself in once, on the right leaf, and not again after `reopen()`
 - [ ] All 368 species can be opened in all three looks without an empty line (unit test over the content in English and Spanish)
 - [ ] Pictures in both languages, small phone and tablet included, were looked at; the look-over has no complaints; `npm run check` is green
+
+## Where it stands
+Just started.

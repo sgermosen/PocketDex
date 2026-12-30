@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-30 01:00
+by: 2026-12-30-a
 needs: [T-021]
 files: [apps/mobile/src/features/wardrobe/index.ts (new), apps/mobile/src/features/wardrobe/WardrobeScreen.tsx (new), apps/mobile/src/features/wardrobe/drawers.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/ui/game/LookPicker.tsx (new), apps/mobile/src/ui/game/CosmeticPicture.tsx (new), apps/mobile/src/ui/icons/cosmetics.ts (new), apps/mobile/src/ui/surfaces/Shelf.tsx (new), apps/mobile/src/ui/index.ts, packages/i18n/src/en/wardrobe.ts, packages/i18n/src/es/wardrobe.ts, packages/i18n/src/en/onboarding.ts, packages/i18n/src/es/onboarding.ts, apps/mobile/test/features/wardrobe.test.ts (new), e2e/wardrobe.spec.ts (new), docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile features/wardrobe && npm run e2e -- wardrobe
@@ -82,3 +84,6 @@ haircut in real life finds the same thing here, so the figure can always be the 
 - [ ] A child who cannot read finds the drawer, puts on a hat, takes it off and gives the keeper its own glasses
 - [ ] No look for real money, no price and no hint at the family store is on this screen (unit test and pictures)
 - [ ] Pictures in both languages were looked at on `phone`, `small` and `tablet`; the look-over has no complaints; `npm run check` is green
+
+## Where it stands
+Just started.

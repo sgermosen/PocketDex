@@ -5,7 +5,9 @@ phase: 1
 tier: sonnet
 size: L
 area: app
-status: open
+status: taken
+since: 2026-12-30 01:00
+by: 2026-12-30-a
 needs: [T-021]
 files: [apps/mobile/src/features/photo/index.ts (new), apps/mobile/src/features/photo/PhotoScreen.tsx (new), apps/mobile/src/features/photo/Window.tsx (new), apps/mobile/src/features/photo/Print.tsx (new), apps/mobile/src/features/photo/picture.ts (new), apps/mobile/src/features/photo/compose.ts (new), apps/mobile/src/features/index.ts, apps/mobile/src/ui/surfaces/Shelf.tsx (new), apps/mobile/src/ui/index.ts, apps/mobile/src/contracts/stage.ts, apps/mobile/src/stage/Root.tsx, apps/mobile/src/stage/scenes/PhotoScene.tsx (new), apps/mobile/src/stage/scenes/photo-group.ts (new), packages/i18n/src/en/photo.ts (new), packages/i18n/src/es/photo.ts (new), packages/i18n/src/en/index.ts, packages/i18n/src/es/index.ts, packages/i18n/src/index.ts, apps/mobile/test/features/photo.test.ts (new), e2e/photo.spec.ts (new), docs/COMPLIANCE.md, docs/guides/ADD_A_SCREEN.md]
 verify: npx vitest run --project mobile features/photo && npm run e2e -- photo
@@ -74,3 +76,6 @@ at it together, and nothing leaves the phone by accident.
 - [ ] The kept file looks like the window on the screen, in the 3D view and with the painted sky
 - [ ] Without a "yes" of a grown-up nothing leaves the screen, and after leaving it the picture is gone (test)
 - [ ] Pictures of all states in both languages were looked at; `docs/COMPLIANCE.md`, row `NSPhotoLibraryAddUsageDescription`, says what really happens when it is not allowed (*stays on the screen until it is left*); `npm run check` is green
+
+## Where it stands
+Just started.
