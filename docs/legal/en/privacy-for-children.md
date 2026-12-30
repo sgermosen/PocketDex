@@ -1,13 +1,13 @@
 ---
 document: privacy-for-children
-version: 2026-12-24
+version: 2026-12-30
 language: en
 status: DRAFT. A lawyer has not approved it. Do not publish.
 ---
 
 # What we know about you
 
-Version 2026-12-24 · valid from {{EFFECTIVE_DATE}} · [Español](../es/privacy-for-children.md) · [For grown-ups](privacy-notice.md)
+Version 2026-12-30 · valid from {{EFFECTIVE_DATE}} · [Español](../es/privacy-for-children.md) · [For grown-ups](privacy-notice.md)
 
 Eight pictures, eight sentences. Wick reads them aloud. Look at them together.
 

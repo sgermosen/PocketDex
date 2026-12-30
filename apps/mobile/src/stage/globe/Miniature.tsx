@@ -63,7 +63,12 @@ export function Miniature({ realm, friend, dark, held, glass }: MiniatureProps) 
   const before = (away: number, up: number): V3 => [home.at[0] + sin * away, home.at[1] + up, home.at[2] + cos * away];
   return (
     <ViroNode ref={node} visible={stands}>
-      <Made name={`little-land-${land}`} build={() => writeGlb(littleLand(plan, theme, realm.id).document('land'))} />
+      {/* the shadow of its hills is painted on it */}
+      <Made
+        name={`little-land-${land}`}
+        build={() => writeGlb(littleLand(plan, theme, realm.id).document('land'))}
+        shadow={false}
+      />
       {pieces.map((piece, i) =>
         piece.role === 'gate' ? (
           <LittleGate key={i} piece={piece} realm={realm} held={held} glass={glass} dark={dark} />

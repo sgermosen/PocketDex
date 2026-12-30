@@ -85,7 +85,8 @@ export function LookPicker({ look, onChange }: LookPickerProps) {
         items={choices}
         keyOf={({ id }) => id}
         chosen={chosen}
-        plate={size}
+        // five whole ones that end at the edge would look like all there is, and nobody would look for a darker skin
+        plate={{ least: size, most: size + SPACE.normal }}
         label={name}
         draw={({ id, value }) => (
           <Plate

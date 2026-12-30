@@ -115,6 +115,16 @@ describe('the words of our mails', () => {
     },
   );
 
+  it.each(['en', 'es'])(
+    'never say that a yes was the one of the reader when somebody else had said it (%s)',
+    (language) => {
+      const { subject, text } = all(language).consentOfAnother!;
+      expect(`${subject} ${text}`).not.toMatch(
+        /(your|my) yes|(tu|mi) sí|you (said|allowed|agreed)|dijiste|permitiste|aceptaste/i,
+      );
+    },
+  );
+
   it('follow the language of the family', () => {
     expect(all('es-MX').reset!.subject).toBe('Elige una contraseña nueva');
     for (const locale of [undefined, 'en-GB', 'de-DE', 'est', '']) {

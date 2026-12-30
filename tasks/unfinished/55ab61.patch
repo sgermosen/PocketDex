@@ -2,7 +2,7 @@ Somebody was in the middle of this when it was saved: it did not pass the type c
 To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
 
 diff --git a/e2e/stage.spec.ts b/e2e/stage.spec.ts
-index ce054a11a7ab725083e8d67418782df2006d978b..2db65149a15732bbf59bc3bee2cea0b3c0d2cc16 100644
+index ce054a11a7ab725083e8d67418782df2006d978b..c47f9a3b0edfa5fd5d731eacc70bd85dc93042fa 100644
 --- a/e2e/stage.spec.ts
 +++ b/e2e/stage.spec.ts
 @@ -1,6 +1,7 @@
@@ -13,7 +13,17 @@ index ce054a11a7ab725083e8d67418782df2006d978b..2db65149a15732bbf59bc3bee2cea0b3
  import type { Game, Size } from './support/game.ts';
  import { expect, PATIENCE, SIZES, test } from './support/game.ts';
  import { holdTime, pass } from './support/games.ts';
-@@ -364,13 +365,24 @@ test.describe('garden', () => {
+@@ -287,7 +288,8 @@ test.describe('garden', () => {
+       game.do(
+         async (g, [focus, ms]) => {
+           g.scene({ kind: 'garden', focus }, { top: 20, bottom: 40 });
+-          await g.stage(ms, 0.3);
++          // the last finger wide of its way takes the calm camera three seconds
++          await g.stage(ms, 3);
+         },
+         [focus, 40_000 * PATIENCE] as const,
+       );
+@@ -364,13 +366,24 @@ test.describe('garden', () => {
          [time, 60_000 * PATIENCE] as const,
        );
  

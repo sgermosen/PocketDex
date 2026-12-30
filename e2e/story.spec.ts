@@ -267,11 +267,11 @@ test('the end of a globe is told at the fire, and the fire is still there afterw
   await expect(game.control('And then?')).toBeInViewport();
   await turnCard(game);
   await expect(game.text('Thank you')).toBeInViewport();
-  await turnCard(game, 'Back');
-  await turnCard(game, 'Back');
+  await turnCard(game, 'back');
+  await turnCard(game, 'back');
   await expect(game.text(/Dozibel heard every word/)).toBeInViewport();
-  await turnCard(game, 'Back');
-  await turnCard(game, 'Back');
+  await turnCard(game, 'back');
+  await turnCard(game, 'back');
   await expect(game.text('Our steps')).toBeInViewport();
   await expect(game.text('320 m')).toBeInViewport();
   expect((await game.state()).player.trail.outings, 'the walk has ended once').toBe(1);

@@ -118,7 +118,7 @@ function differences({ element, box, above, kind }) {
 const NAMES = { width: 'wider', height: 'higher', left: 'further right', top: 'further down' };
 const LESS = { width: 'narrower', height: 'lower', left: 'further left', top: 'further up' };
 const inWords = ({ element }, off) =>
-  `${wordsOf(element)} (${authorsOf(element)}) is ${off
+  `${wordsOf(element)} (${[element.dataset.testid, authorsOf(element)].filter(Boolean).join(': ')}) is ${off
     .map(([what, by]) => `${Math.abs(Math.round(by))} points ${(by > 0 ? NAMES : LESS)[what]}`)
     .join(' and ')} on a phone than here`;
 

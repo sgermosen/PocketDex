@@ -163,14 +163,14 @@ describe.each(LANGUAGES.map((one) => one.id))('the texts of docs/legal in %s', (
   });
 
   it('keep every word around the pictures, and lead to the notice once', () => {
-    const { blocks } = texts['privacy-for-children'];
+    const { blocks, version } = texts['privacy-for-children'];
     const { hello, below } = aroundPictures(blocks);
     expect(hello.map((block) => (block.kind === 'text' ? plain(block.words) : ''))).toEqual([
       expect.stringMatching(language === 'en' ? /^Eight pictures/ : /^Ocho dibujos/),
     ]);
     expect(below.flatMap(leadsTo).filter((word) => word.document)).toHaveLength(1);
     const last = below.at(-1);
-    expect(last?.kind === 'text' ? plain(last.words) : '').toMatch(/2026-12-24 · .*\]$/);
+    expect(last?.kind === 'text' ? plain(last.words) : '').toMatch(new RegExp(`${version} · .*\\]$`));
   });
 });
 

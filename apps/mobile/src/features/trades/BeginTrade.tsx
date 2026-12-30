@@ -67,7 +67,12 @@ function Pages({ people, away, onBack, onBegun }: BeginTradeProps & { people: Pe
   const [who, setWho] = useState<string | null>(only);
   const [choosing, setChoosing] = useState(only !== null);
   const person = people.find(({ playerId }) => playerId === who);
-  useSaid(choosing ? null : t('trade.whom'));
+  /** Somebody may leave the table while a Brumigo is chosen, and the only one who is left takes the place by itself. The page stays, so that everybody sees who it is now. */
+  const choose = (playerId: string): void => {
+    setWho(playerId);
+    setChoosing(false);
+  };
+  useSaid(choosing && person ? null : t('trade.whom'));
 
   async function show(uid: string): Promise<string | null> {
     if (!person) return null;
@@ -107,7 +112,7 @@ function Pages({ people, away, onBack, onBegun }: BeginTradeProps & { people: Pe
         />
       }
     >
-      <PeoplePicker people={people} value={who} onChange={setWho} label={t('trade.whom')} testID="whom" />
+      <PeoplePicker people={people} value={who} onChange={choose} label={t('trade.whom')} testID="whom" />
       <EmptyTable other={person ?? null} />
     </Page>
   );

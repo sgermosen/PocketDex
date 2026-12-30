@@ -183,7 +183,9 @@ other four).
 - **What a screen reader needs lies below the glass, never with `pointerEvents="none"`.** Android passes nothing on to such a view, not even the finger that looks for something to be read out (`dispatchGenericMotionEvent` in
   `ReactViewGroup.kt`), so a blind child would only have found the toys by swiping through all of them
 - **`doubleTap` in the UI kit.** The iPhone tells the double tap of a screen reader as `onAccessibilityTap` and never as the action `activate` (`accessibilityActivate` in `RCTViewComponentView.mm`), so nobody could have laid the hand down
-  on the pad of the breaths or on the statue. The games, `meet/HoldButton.tsx` and `meet/Board.tsx` use it now. Read in the source of React Native, not tried with a voice
+  on the pad of the breaths or on the statue. The games, `meet/HoldButton.tsx` and `meet/Board.tsx` use it now. Read in the source of React Native, not tried with a voice.
+  Four places outside of the games still tell it to one of the two systems only, and somebody has each of these files in work: `ui/game/ThumbPad.tsx:148`, `features/friends/Parcel.tsx:99` and `features/photo/Window.tsx:305` (an iPhone hears nothing),
+  `ui/surfaces/Sheet.tsx:108` (Android hears nothing). Each is one line, `{...doubleTap(what it does)}`; `test/ui/gestures.test.ts` then has to look for that word
 - **tickle-bubbles:** a finger that slides from one bubble to the next pops what laughs, as small hands do. The one with a cold is spared then: only a finger that comes down on it means it
 - **night-lights:** a lantern that is lit flickers when it is touched once more, and then it shines on. It went dark, although it still counted
 - **lullaby:** the glove takes hold of the moon itself, not of the air beside it

@@ -288,7 +288,7 @@ const es: MailWords = {
         label: yours ? 'El texto que aceptaste' : 'El texto que se aceptó',
         address: `${website}/es/consent/${version}`,
       },
-      button: 'Verlo o retirar mi sí',
+      button: yours ? 'Verlo o retirar mi sí' : 'Verlo o retirar el sí',
       notes: operator ? [operator] : [],
     };
   },

@@ -15,9 +15,9 @@ export async function walkToTheFire(game: Game, somebody?: string): Promise<void
   await expect(game.page.getByTestId('campfire-home')).toBeVisible();
 }
 
-/** The next card slides into the middle. */
-export async function turnCard(game: Game, way: 'Next' | 'Back' = 'Next'): Promise<void> {
-  await game.tap(way);
+/** The next card slides into the middle, or the one before. */
+export async function turnCard(game: Game, way: 'next' | 'back' = 'next'): Promise<void> {
+  await game.page.getByTestId(`card-${way}`).filter({ visible: true }).click();
   await game.page.waitForTimeout(600);
 }
 

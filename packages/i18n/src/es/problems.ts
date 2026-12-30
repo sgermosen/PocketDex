@@ -25,7 +25,7 @@ export const problems = {
   notAdult: 'Solo un adulto puede abrir una cuenta familiar.',
   emailTaken: 'Esta dirección no se puede usar. Quizá ya tiene una cuenta.',
   weakPassword: 'Esa contraseña es muy fácil de adivinar. Elige una más larga, sin nada de tu dirección.',
-  emailUnverified: 'Primero confirma tu dirección de correo. El enlace está en la carta que te enviamos.',
+  emailUnverified: 'Primero confirma tu dirección de correo. El enlace está en la carta que te\u00a0enviamos.',
   token: 'Este enlace ya no funciona. Puedes pedir otro.',
 
   code: 'Este código no es correcto o es demasiado viejo. Un código funciona durante diez minutos.',

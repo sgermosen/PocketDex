@@ -2,7 +2,7 @@
 import { randomBytes, randomInt } from 'node:crypto';
 import { rawContent, validateContent } from '@game/content';
 import type { AdminRouteId, Grant, LiveConfig, Page, RouteBody, RouteParams, RouteQuery, RouteReply } from '@game/core';
-import { ADMIN_ROLES, HOUR, MINUTE, PASSWORD_LENGTH } from '@game/core';
+import { ADMIN_ROLES, HOUR, MINUTE, needsSecondPerson, PASSWORD_LENGTH } from '@game/core';
 import { DEMO_CODE } from '../../src/pages/sign-in/demo-accounts.ts';
 import { Refusal } from './guard.ts';
 import type { FakeStaff, Store } from './store.ts';
@@ -46,15 +46,6 @@ const reasonOf = (text: unknown): string => {
     throw new Refusal(400, 'invalid', 'A reason with at least 5 characters is needed.');
   return text.trim();
 };
-
-/** Money-like gifts up to this size need only one person. */
-export function isLarge(grants: readonly Grant[]): boolean {
-  return grants.some((g) => {
-    if (g.type === 'pass' || g.type === 'creature' || g.type === 'meet' || g.type === 'cosmetic') return true;
-    if (g.type === 'item') return g.qty > 10;
-    return 'amount' in g && g.amount > 500;
-  });
-}
 
 function give(store: Store, playerId: string, grants: Grant[], reason: string): void {
   const problem = applyCommand(
@@ -232,7 +223,7 @@ export const handlers: Handlers = {
     const reason = reasonOf(body.reason);
     playerOf(store, params.id);
     if (!body.grants?.length) throw new Refusal(400, 'invalid', 'Nothing to give.');
-    const status = isLarge(body.grants) ? 'pending' : 'granted';
+    const status = needsSecondPerson(body.grants) ? 'pending' : 'granted';
     if (status === 'granted') give(store, params.id, body.grants, reason);
     else
       store.pending.unshift({

@@ -70,7 +70,8 @@ not fit together, and lets the documents say what the game really does.
 
 ### Seen from outside
 Small things that nobody owns, from 2026-12-30-a. Look at each of them in the running game first, it may be repaired already.
-- On 320 x 568 the bubble of Wick covers the lower half of the sleeping globe, more so with large letters in Spanish (`GlobeScreen.tsx`, picture `.shots/cosmetics/globe-frosted.small.en.png`)
+- On 320 x 568 the bubble of Wick covers the lower half of the sleeping globe, more so with large letters in Spanish (`GlobeScreen.tsx`, picture `.shots/cosmetics/globe-frosted.small.en.png`).
+  T-180 has let the foot of the globe stand behind the panel there, so the glass is a fifth larger. The rest is the sentence (`hello` in `i18n/src/es/home.ts`): six lines beside two round buttons leave the globe 184 by 133 points, three lines would give it the double
 - On small phones the round button of the quest board lies on top of a creature that stands at the right edge of the globe
 - *"... moves into your garden"* (`ui/shell/Toasts.tsx`) covers the bookmarks of the album for a few seconds, if somebody opens it right after a friend has come along
 - The tab *Friends* was cut on the smallest phone in English. T-046 made the letters of tabs shrink (`ui/text/shrink.ts`): see whether every row of tabs uses it
