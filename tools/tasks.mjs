@@ -6,17 +6,22 @@
  *   npm run tasks -- next [tier]             the next free task with its full text: first what "Next" in the newest page of the journal
  *                                            names, then what somebody has begun and left, then phase and number
  *   npm run tasks -- show T-012              one task
- *   npm run tasks -- take T-012 --by <page>  it is yours; <page> is your page in docs/journal without .md, it is opened when it is missing
- *                                            add --now when the owner of the project says that the other one has stopped
+ *   npm run tasks -- take T-012 --by <page>  it is yours, and GitHub knows it at once, so that nobody else begins it in the same minute;
+ *                                            <page> is your page in docs/journal without .md, it is opened when it is missing
+ *                                            add --now when the owner of the project says that the other one has stopped,
+ *                                            --trailer "A: b" for a line at the end of the message, may be given several times
  *   npm run tasks -- leave T-012             you stop before it is finished; "Where it stands" says how far you came
  *   npm run tasks -- done T-012              finished
  *   npm run tasks -- stopped <page>          an account has stopped: all of its tasks are free again, with everything it wrote into them
  *   npm run tasks -- check                   validates every file (used by CI), and warns when two people change the same file
- * take, leave, done and stopped only change files. Commit and push at once: others see it on GitHub or not at all.
+ * leave, done and stopped only change files. Save at once: others see it on GitHub or not at all.
  */
-import { copyFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { alone } from './alone.mjs';
+import { catchUp } from './catch-up.mjs';
+import { claim } from './claim.mjs';
 import { gitIn } from './git.mjs';
 import { lastWord, PAGE } from './journal.mjs';
 import { measure } from './measure.mjs';
@@ -166,17 +171,57 @@ export function silentFor(task, now = Date.now(), tasks = readTasks()) {
   return { hours, text };
 }
 
-/** Whether GitHub has a newer version of this file. Two accounts may have looked at the same list a minute ago. */
-function changedOnGitHub(file) {
+/** Somebody else has it, and still works on it. */
+const refusal = (task, by) =>
+  task.status === 'taken' && task.by !== by && !mayBeTakenOver(task)
+    ? `${task.id} is taken by ${task.by}, last sign ${silentFor(task).text} ago. After ${SILENT_HOURS} silent hours it is free, ` +
+      `or with --now when the owner of the project says that the other one has stopped.`
+    : '';
+
+/** The text of a task that begins now. */
+export function taken(text, by, now = new Date()) {
+  const mine = change(text, { status: 'taken', by, since: now.toISOString().slice(0, 16).replace('T', ' ') });
+  return mine.includes(STANDS) ? mine : `${mine.trimEnd()}\n\n${STANDS}\nJust started.\n`;
+}
+
+/**
+ * Two accounts may have looked at the same list a minute ago. So the task is taken on GitHub first, in the newest version of its file, and then
+ * this folder gets the same. Without a network it is only taken here.
+ */
+async function take(task, by, { now, trailers }) {
+  const file = `tasks/${task.file}`;
+  const page = `docs/journal/${by}.md`;
+  const local = (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : null);
+  const newPage = local(page) ?? local('docs/journal/TEMPLATE.md');
+  if (local(page) === null) console.log(`${page} is your page now: write its first line.`);
   const { branch } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).config;
-  const git = gitIn(root, {}, 15_000);
-  try {
-    git('fetch', '--quiet', 'origin', branch);
-    return git('rev-list', '--count', `HEAD..origin/${branch}`, '--', file) !== '0';
-  } catch {
-    console.log('GitHub did not answer: perhaps somebody else has this task already.');
-    return false;
-  }
+  const git = gitIn(root);
+  let refused = '';
+  let told = false;
+  await alone(root, () => {
+    try {
+      const there = claim(root, branch, [`${task.id}: ${by} begins`, ...trailers], (read) => {
+        const text = read(file) ?? local(file);
+        refused = now ? '' : refusal(parse(task.file, text), by);
+        if (read(page) !== null && local(page) === null)
+          refused = `${page} is on GitHub already: take the next letter, or git pull --no-rebase when it is your own.`;
+        if (refused) throw new Error(refused);
+        return { [file]: taken(text, by), ...(read(page) === null ? { [page]: newPage } : {}) };
+      });
+      told = true;
+      // with commits that nobody else has yet, the next save puts both together
+      if (!catchUp(root, git('rev-parse', 'HEAD'), there).length) return;
+    } catch (problem) {
+      if (refused) return;
+      if (!told)
+        console.log(
+          `GitHub did not answer: perhaps somebody else has this task already. ${problem.stderr ?? problem.message}`,
+        );
+    }
+    writeFileSync(join(root, file), taken(local(file), by));
+    if (local(page) === null) writeFileSync(join(root, page), newPage);
+  });
+  return { refused, told };
 }
 
 export function problems(tasks, exists = (path) => existsSync(join(root, path))) {
@@ -263,7 +308,7 @@ function show(t) {
   );
 }
 
-function main(args) {
+async function main(args) {
   const tasks = readTasks();
   const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
   const fail = (message) => {
@@ -293,49 +338,37 @@ function main(args) {
       writeFileSync(file, change(readFileSync(file, 'utf8'), { status: 'open', by: undefined, since: undefined }));
       console.log(`${t.id} is free again · ${t.title}`);
     }
-    console.log(`Now: git add tasks && git commit -m "${id} has stopped" && git push`);
+    console.log('Now: npm run save');
     return;
   }
   if (['show', 'take', 'leave', 'done'].includes(command)) {
     const task = tasks.find((t) => t.id === id) ?? fail(`There is no task ${id}.`);
     if (command === 'show') return show(task);
-    const file = join(folder, task.file);
-    let text = readFileSync(file, 'utf8');
     if (command === 'take') {
       const by = option('--by');
       if (!PAGE.test(by ?? '')) fail('Say who you are: --by 2026-12-29-a, the name of your page in docs/journal.');
-      if (changedOnGitHub(`tasks/${task.file}`))
-        fail(`Somebody has just changed ${id}: git pull --no-rebase, then again.`);
       const waits = waitsFor(task, tasks, by);
       if (waits.length) fail(`${id} waits for ${waits.join(', ')}.`);
-      if (task.status === 'taken' && task.by !== by && !args.includes('--now') && !mayBeTakenOver(task))
-        fail(
-          `${id} is taken by ${task.by}, last sign ${silentFor(task).text} ago. After ${SILENT_HOURS} silent hours it is free, ` +
-            `or with --now when the owner of the project says that the other one has stopped.`,
-        );
+      const trailers = args.filter((_, i) => args[i - 1] === '--trailer');
+      const { refused, told } = await take(task, by, { now: args.includes('--now'), trailers });
+      if (refused) fail(refused);
       const others = clashes(task, tasks);
       if (others.length) console.log(`Careful: ${others.join(', ')} is in work and changes some of the same files.`);
-      const page = `docs/journal/${by}.md`;
-      if (!existsSync(join(root, page))) {
-        copyFileSync(join(root, 'docs/journal/TEMPLATE.md'), join(root, page));
-        console.log(`${page} is your page now: write its first line.`);
-      }
-      text = change(text, { status: 'taken', by, since: new Date().toISOString().slice(0, 16).replace('T', ' ') });
-      if (!text.includes(STANDS)) text = `${text.trimEnd()}\n\n${STANDS}\nJust started.\n`;
-    } else {
-      if (command === 'done') {
-        const after = tasks.map((t) => (t.id === id ? { ...t, status: 'done' } : t));
-        const early = gaps(after).filter((p) => p.startsWith(`${task.file}: is done, but`));
-        if (early.length) fail(early.join('\n').replaceAll('is done, but', 'is not done,'));
-        const empty = task.body.match(/^- \[ \] .*$/gm) ?? [];
-        if (empty.length) console.log(`Not ticked. Say why under "Where it stands":\n${empty.join('\n')}\n`);
-      }
-      text = change(text, { status: command === 'done' ? 'done' : 'open', by: undefined, since: undefined });
+      return console.log(
+        told ? `${id} is yours, and everybody can see it.` : `${id}: take. Before you begin: npm run save`,
+      );
     }
-    writeFileSync(file, text);
-    const mine = `tasks/${task.file}${command === 'take' ? ` docs/journal/${option('--by')}.md` : ''}`;
-    console.log(`${id}: ${command}. Now: git add ${mine} && git commit -m "${id}: ${command}" && git push`);
-    return;
+    if (command === 'done') {
+      const after = tasks.map((t) => (t.id === id ? { ...t, status: 'done' } : t));
+      const early = gaps(after).filter((p) => p.startsWith(`${task.file}: is done, but`));
+      if (early.length) fail(early.join('\n').replaceAll('is done, but', 'is not done,'));
+      const empty = task.body.match(/^- \[ \] .*$/gm) ?? [];
+      if (empty.length) console.log(`Not ticked. Say why under "Where it stands":\n${empty.join('\n')}\n`);
+    }
+    const file = join(folder, task.file);
+    const status = command === 'done' ? 'done' : 'open';
+    writeFileSync(file, change(readFileSync(file, 'utf8'), { status, by: undefined, since: undefined }));
+    return console.log(`${id}: ${command}. Now: npm run save`);
   }
 
   const highest = option('--tier');
@@ -364,4 +397,4 @@ function main(args) {
   console.log(`\n${tasks.length - done} open, ${done} done. Details: npm run tasks -- show <id>`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main(process.argv.slice(2));

@@ -1,0 +1,24 @@
+Somebody was in the middle of this when it was saved: it did not pass the type check yet.
+To go on with it: git apply --3way tasks/unfinished/55ab61.patch && rm tasks/unfinished/55ab61.patch
+
+diff --git a/e2e/place-globe.spec.ts b/e2e/place-globe.spec.ts
+index d6cc22f851f1d181ff280b7409bda2dc040d741d..5302a84940a1727c5c7e630391bb77a699eab45f 100644
+--- a/e2e/place-globe.spec.ts
++++ b/e2e/place-globe.spec.ts
+@@ -6,6 +6,7 @@ import type { LatLng } from '@game/core';
+ import { BALANCE, project } from '@game/core';
+ import type { PlacedGlobe } from '@game/globe';
+ import { encodeShare, flavourOf } from '@game/globe';
++import { scaleFor } from '../apps/mobile/src/features/place-globe/placing.ts';
+ import type { Game } from './support/game.ts';
+ import { expect, test } from './support/game.ts';
+ import { urls } from './support/ports.mjs';
+@@ -54,7 +55,7 @@ const lookAway = (game: Game, away: boolean): Promise<void> =>
+ /** How many metres a point of the map is wide. */
+ async function metresPerPoint(game: Game, radiusM: number): Promise<number> {
+   const { width, height } = (await at(game, 'place-map').boundingBox())!;
+-  return (2 * radiusM) / (Math.min(width, height) * 0.7);
++  return 1 / scaleFor(radiusM, Math.min(width, height));
+ }
+ async function place(game: Game): Promise<PlacedGlobe> {
+   await at(game, 'place-it').click();

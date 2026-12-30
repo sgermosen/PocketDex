@@ -5,9 +5,9 @@ import { writeGlb } from '@game/glb';
 import { ViroNode, ViroOmniLight, ViroQuad } from '@reactvision/react-viro';
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
+import type { StageCreature } from '../../contracts/stage.ts';
 import { services } from '../../services/index.ts';
 import { Made } from '../actors/Model.tsx';
-import { cameraNow } from '../camera/now.ts';
 import type { Modeller } from '../clay/kit.ts';
 import { SOLID } from '../clay/kit.ts';
 import { clayBush, clayTree, littleHouse, littleLand } from '../clay/little-world.ts';
@@ -19,10 +19,11 @@ import type { V3 } from '../math.ts';
 import { Thing } from '../scenes/Scenery.tsx';
 import { useTarget } from '../targets.ts';
 import { useQuality } from '../use-quality.ts';
+import { AtHome } from './AtHome.tsx';
 import { useBounce } from './Landmarks.tsx';
 import type { Piece } from './miniature.ts';
 import { heightOf, miniatureOf } from './miniature.ts';
-import { useRising, worldsNow } from './rising.ts';
+import { inTheRoom, useRising } from './rising.ts';
 import { Asleep, Smoke } from './SmallLife.tsx';
 import { useUnit } from './use-unit.ts';
 
@@ -36,13 +37,15 @@ const RAD = Math.PI / 180;
 
 interface MiniatureProps {
   realm: RealmDef;
+  /** Who walks with the family. Until then it is here. */
+  friend: StageCreature | null;
   dark: boolean;
   /** Somebody holds the globe, so its gate can be touched. */
   held: boolean;
   /** Metres from the middle of the glass to its edge. */
   glass: number;
 }
-export function Miniature({ realm, dark, held, glass }: MiniatureProps) {
+export function Miniature({ realm, friend, dark, held, glass }: MiniatureProps) {
   const [node, stands] = useRising('little');
   const { level } = useQuality();
   const plan = useMemo(() => miniatureOf(realm), [realm]);
@@ -66,6 +69,9 @@ export function Miniature({ realm, dark, held, glass }: MiniatureProps) {
           <Standing key={i} piece={piece} realm={realm} />
         ),
       )}
+      {friend ? (
+        <AtHome key={friend.key} friend={friend} place={plan.friend} asleep={dark} held={held} glass={glass} />
+      ) : null}
       <ViroNode position={home.at} rotation={[0, home.turn, 0]} scale={[home.height, home.height, home.height]}>
         <Made name={`little-house-${paint}`} build={() => writeGlb(littleHouse(theme).document('house', SOLID))} />
         <Made
@@ -93,19 +99,12 @@ export function Miniature({ realm, dark, held, glass }: MiniatureProps) {
 const lampOf = ({ at: [x, y, z], height }: Piece): V3 => [x, y + height * 0.62, z];
 
 /** The way to the next chapter, as in the streets. */
-function LittleGate({ piece, realm, held, glass, dark }: { piece: Piece } & MiniatureProps) {
+function LittleGate({ piece, realm, held, glass, dark }: { piece: Piece } & Omit<MiniatureProps, 'friend'>) {
   const { at, height } = piece;
   const { node, bounce } = useBounce();
   useTarget(() => {
-    if (!held || cameraNow.scale >= 1) return null;
-    const [sin, cos] = [Math.sin(worldsNow.turned * RAD), Math.cos(worldsNow.turned * RAD)];
-    const unit = glass * cameraNow.scale;
-    return {
-      at: [(at[0] * cos + at[2] * sin) * unit, (at[1] + height * 0.5) * unit, (at[2] * cos - at[0] * sin) * unit],
-      radius: height * 0.55 * unit,
-      tap: { on: 'gate' },
-      onTap: bounce,
-    };
+    const { at: middle, unit } = inTheRoom([at[0], at[1] + height * 0.5, at[2]], glass);
+    return held && unit ? { at: middle, radius: height * 0.55 * unit, tap: { on: 'gate' }, onTap: bounce } : null;
   });
   return (
     <ViroNode position={at}>

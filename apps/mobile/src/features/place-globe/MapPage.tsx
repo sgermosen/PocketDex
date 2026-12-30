@@ -1,6 +1,6 @@
 /** The page with the map: look for the place, choose the size, and put the globe down. Or, when it stands already, what else can be done with it. */
 import type { LatLng } from '@game/core';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { useStore } from 'zustand';
 import { nav } from '../../nav/index.ts';
@@ -73,14 +73,17 @@ export function MapPage({ squares, stands, moved, onPlace, onLeave, ...page }: M
   }, [ground, center]);
 
   const title = t(put ? 'placeGlobe.stands.title' : 'placeGlobe.title');
-  // biome-ignore lint/correctness/useExhaustiveDependencies: another language does not put the globe down once more
+  /** Once: not again for another language, or for somebody who comes back from another screen. */
+  const heard = useRef(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only the globe that comes down calls for this
   useEffect(() => {
-    if (stands !== 'now') return;
-    AccessibilityInfo.announceForAccessibility(title);
+    if (stands !== 'now' || heard.current) return;
     const timer = setTimeout(
       () => {
+        heard.current = true;
         services.audio.play('wind-chime');
         services.haptics.play('success');
+        AccessibilityInfo.announceForAccessibility(title);
       },
       calm ? 0 : LANDS_MS,
     );

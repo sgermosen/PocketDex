@@ -84,6 +84,8 @@ It is also better for privacy. Today the folder of the server shows in which squ
 - `check.sh` and `setup.sh` were tried with a stand-in for docker (`tools/test/maps-alarm.test.ts`), not yet on a real production machine.
 - **Nobody has seen yet:** the real map service (`wiktorn/overpass-api`) with a real extract. In the rehearsal a small program with one street in every square stands in for it. If it stops while reading, the reason is in `logs maps`.
 
+**The two boxes that are still empty:** the real run, see below. And `npm run check`: the last whole run on GitHub that had steps 1 to 8 in it (52678618788, 30 December, 04:24) was red in four of 276 test files and in lint, each time in files of others (`browser-tests`, `check-privacy`, `garden`, `miniature`). The verify command, the types of server and app and biome on all files of this task are green.
+
 **The very next step: step 10, by whoever has a machine without families, with Docker and this repository.** These are the lines. The addresses of Geofabrik are from memory and need one look.
 
 ```bash

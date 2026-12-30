@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
+import { alone } from '../alone.mjs';
 import { asText, readLog, wish, wishesIn } from '../look.mjs';
 import { dumped, fate, heard, troubles } from '../parade.mjs';
-import { alone } from '../save.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const TIME = '2026-12-30T02:55:12.1234567Z ';

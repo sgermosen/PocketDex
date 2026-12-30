@@ -149,7 +149,9 @@ export function GlobeScene({ scene }: { scene: Extract<StageScene, { kind: 'glob
           onTouch={held ? swell : undefined}
           room={outside && quality.level !== 'low' ? <RoomLights theme={theme} dark={dark} yaw={table} /> : null}
         >
-          {outside && toys ? <Miniature realm={toys} dark={dark} held={held} glass={glassOf(map.radiusM)} /> : null}
+          {outside && toys ? (
+            <Miniature realm={toys} friend={buddy} dark={dark} held={held} glass={glassOf(map.radiusM)} />
+          ) : null}
         </SnowGlobe>
         <ViroNode ref={streets} visible={standing}>
           {look ? <KeeperOutside look={look} follower={follower} ground={ground} /> : null}

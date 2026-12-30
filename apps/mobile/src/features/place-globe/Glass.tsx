@@ -44,7 +44,8 @@ export function Glass({ width, height, own, held, stands }: GlassProps) {
       there.value = 0;
       return;
     }
-    if (stands === 'already') return;
+    // whoever comes back from another screen does not see it come down once more
+    if (stands === 'already' || there.value === 1) return;
     there.value = withDelay(calm ? 0 : LIFT_MS, withTiming(1, { duration: 320 }));
     if (calm) return;
     lift.value = withSequence(
