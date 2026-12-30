@@ -100,7 +100,7 @@ describe('the name in wooden letters', () => {
     expect(canBeSet(name)).toBe(true);
     const { bend } = printOf(id)!;
     for (const width of [240, 295, 340, 625]) {
-      const { letters, height } = headlineOf(name, { width, room: Math.min(190, width * 0.345), bend });
+      const { letters, top, height } = headlineOf(name, { width, room: Math.min(190, width * 0.345), bend });
       const places = placesOf(letters);
       const [xs, ys] = [places.map(([x]) => x), places.map(([, y]) => y)];
       expect(Math.min(...xs)).toBeGreaterThanOrEqual(-0.5);
@@ -108,10 +108,10 @@ describe('the name in wooden letters', () => {
       // on a tablet the picture is more important, and stars fill what the letters leave free
       const least = width > 600 ? 0.8 : 0.9;
       expect(Math.max(...xs) - Math.min(...xs), 'from side to side').toBeGreaterThan(width * least);
-      // round letters reach a little over their line
-      const over = 1 + height * 0.015;
-      expect(Math.min(...ys)).toBeGreaterThanOrEqual(-over);
-      expect(Math.max(...ys)).toBeLessThanOrEqual(height + over);
+      // nothing is cut above or below
+      expect(Math.min(...ys)).toBeGreaterThanOrEqual(top - 0.1);
+      expect(Math.max(...ys)).toBeLessThanOrEqual(top + height + 0.1);
+      expect(Math.abs(top)).toBeLessThan(6);
       expect(height, `${width}`).toBeLessThan(width * 0.5);
     }
   });

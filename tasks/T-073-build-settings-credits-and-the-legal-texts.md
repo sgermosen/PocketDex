@@ -68,7 +68,9 @@ of `docs/legal`, one of them made for children, and `credits` says thank you and
 
 ## Where it stands
 **In work** since 03:24 UTC, 30 December (page 2026-12-29-a, lane "settings"). All three screens, their words, `settings.ts` and `mishaps.ts` with their tests, `e2e/settings.spec.ts` and the documents are written. Every state was looked at twice in pictures, and what was wrong there is repaired.
-**The very next step:** `e2e/settings.spec.ts` was played on GitHub at 04:20 (6 of 14 green; the others were faults of the test itself: a page on its way out was touched once more, a way inside of a text is a button and no link). It is repaired: 11 of 14 green at 05:01, the last three (again the test itself) play since 05:17. The same three pages are on their way through the real Android and iPhone app since 05:20 (`npm run look -- phone -g "settings|legal|credits"`). Then the tests of everybody who leads here: welcome, parents, globe, account, quests.
+**The very next step:** `e2e/settings.spec.ts` was green on GitHub in 13 of 14 tests at 05:29 (the last one measured before the page took touches, repaired) and plays again since 05:45, together with a scratch test that looks at the three pages as five people (large letters, left hand, quick finger, folded phone, ears).
+The neighbours that lead here are green: welcome, globe (two), account, quests. **In the real Android app** (05:34, `npm run look -- phone -g "settings|legal|credits"`) the settings and the thank you look as they do in the browser. The app closed itself between them: a closing sheet called a function of the app on the UI thread (`Sheet.tsx`, `glide`),
+repaired by somebody else at 05:25, one minute after that run was sent. The same run is on its way again, and the one with the iPhone.
 
 Decisions, each with its reason (they count from the moment they stand here, also where the code does not exist yet):
 - **`settings` is a `tall` sheet.** Another language or larger letters would change the height of a normal sheet, and the switch under the finger would move away.

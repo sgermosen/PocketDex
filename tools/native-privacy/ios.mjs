@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { CONFIGURATION, decided, leftovers, TAKE_IT_OUT } from './shared.mjs';
+import { CONFIGURATION, decided, leftovers, TAKE_IT_OUT, unread } from './shared.mjs';
 
 const SCRIPT = 'main.jsbundle';
 /** Ours lies on top, those of the libraries in their own folders. */
@@ -116,6 +116,8 @@ export function iosProblems({ plist, frameworks, code, script, manifests, texts 
   problems.push(...forbidden.map((name) => `contains ${name}: ${TAKE_IT_OUT}`));
   return [
     ...problems,
+    // this one hears the links into the app
+    ...unread(code, 'RCTLinkingManager', 'its machine code'),
     ...storeProblems(plist, rules, ours.link),
     ...manifestProblems(manifests, rules),
     ...leftovers(script, SCRIPT, all.neverInside),

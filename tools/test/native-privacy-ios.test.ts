@@ -46,8 +46,8 @@ const MANIFESTS: Record<string, object> = {
 const CLEAN = {
   plist: PLIST,
   frameworks: ['ViroKit.framework', '/System/Library/Frameworks/ARKit.framework/ARKit', 'ViroReact_privacy.bundle'],
-  code: '_OBJC_CLASS_$_RCTBridge',
-  script: 'the whole game' as string | null,
+  code: '_OBJC_CLASS_$_RCTLinkingManager',
+  script: 'the whole game, getInitialURL' as string | null,
   manifests: MANIFESTS,
   texts: { en: questions(en), es: questions(es) } as Record<string, Record<string, string>>,
 };
@@ -104,10 +104,11 @@ describe('the check of the finished iPhone app', () => {
   });
 
   it('finds trackers that were built into the program itself', () => {
-    expect(wrongIn(check({ code: '_OBJC_CLASS_$_FIRAnalytics' }))).toEqual(['contains FIRAnalytics']);
-    expect(wrongIn(check({ code: 'x ASIdentifierManager x' }))).toEqual(['contains ASIdentifierManager']);
+    const alsoWith = (name: string) => wrongIn(check({ code: `${CLEAN.code} ${name}` }));
+    expect(alsoWith('_OBJC_CLASS_$_FIRAnalytics')).toEqual(['contains FIRAnalytics']);
+    expect(alsoWith('x ASIdentifierManager x')).toEqual(['contains ASIdentifierManager']);
     // a word of Google's protobuf in the AR engine, and nothing of the company that collects crashes
-    expect(check({ code: '22SentrySerialArenaChunkEv' })).toEqual([]);
+    expect(alsoWith('22SentrySerialArenaChunkEv')).toEqual([]);
   });
 
   it('refuses a missing or foreign text in Spanish', () => {
@@ -199,6 +200,11 @@ describe('the check of the finished iPhone app', () => {
     expect(check({ script: 'xx__gamexx' }).join()).toContain('contains "__game", the switches with which our tests');
     expect(check({ script: 'sandbox.payments' }).join()).toContain('contains "sandbox.payments", the pretend shop');
     expect(check({ script: null }).join()).toContain('main.jsbundle is missing');
+  });
+
+  it('says so when it cannot read an app any more, and does not call it clean', () => {
+    expect(check({ code: 'only a door to the real program' }).join()).toContain('shows no RCTLinkingManager in its');
+    expect(check({ script: 'packed in a new way' }).join()).toContain('shows no getInitialURL in main.jsbundle');
   });
 });
 

@@ -50,7 +50,7 @@ export interface EmptyStateProps {
   icon?: IconName;
   /** Own picture instead of the icon. */
   picture?: React.ReactNode;
-  /** The page is high and has nothing else on it: the picture may take more room. */
+  /** There is nothing else on this page: the picture takes the room that is left, much on a tablet, little on a small phone. */
   large?: boolean;
   title: string;
   text?: string;
@@ -62,7 +62,7 @@ export interface EmptyStateProps {
 export function EmptyState({ icon = 'spark', picture, large = false, title, text, action }: EmptyStateProps) {
   const { realm } = useTheme();
   const { width, height } = useWindowDimensions();
-  const size = !large || height < 640 ? 132 : width > 700 ? 232 : 176;
+  const size = !large ? 132 : height < 640 ? 108 : width > 700 ? 232 : 176;
   return (
     <View style={styles.middle}>
       {picture ?? (

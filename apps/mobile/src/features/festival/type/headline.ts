@@ -8,6 +8,9 @@ import { LETTERS } from './letters.ts';
 export type Bend = 'dome' | 'wave' | 'rise' | 'hop' | 'straight';
 
 export interface Headline {
+  /** The highest point: 0 or a little above, because round letters reach over their line. */
+  top: number;
+  /** From there to the lowest point. */
   height: number;
   /** Path data of all letters. */
   letters: string;
@@ -214,6 +217,7 @@ export function headlineOf(
   const bars: string[] = [];
   const free: Headline['free'] = [];
   let top = wave;
+  let [highest, lowest] = [0, 0];
   for (const { line, high, wide, over, dome } of lines) {
     const span = width * wide;
     const left = (width - span) / 2;
@@ -225,8 +229,11 @@ export function headlineOf(
       /** -1 at the left edge, 1 at the right one. */
       const u = (px / width) * 2 - 1;
       const py = foot + y * down * (dome ? 1 + dome * (DOME_TOP - u * u) : 1);
-      if (bend === 'rise') return [px, height - (height - py) * (0.84 + 0.16 * u)];
-      return [px, py + Math.sin((u + 1) * Math.PI) * wave];
+      const bow =
+        bend === 'rise' ? height - (height - py) * (0.84 + 0.16 * u) : py + Math.sin((u + 1) * Math.PI) * wave;
+      highest = Math.min(highest, bow);
+      lowest = Math.max(lowest, bow);
+      return [px, bow];
     };
     letters.push(...line.letters.map((d) => bent(d, move)));
     bars.push(...line.bars.map((d) => bent(d, move)));
@@ -236,5 +243,11 @@ export function headlineOf(
     }
     top = foot;
   }
-  return { height: Math.ceil(top + wave), letters: letters.join(''), bars: bars.join(''), free };
+  return {
+    top: highest,
+    height: Math.ceil(lowest - highest),
+    letters: letters.join(''),
+    bars: bars.join(''),
+    free,
+  };
 }
