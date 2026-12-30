@@ -48,10 +48,12 @@ describe('what belongs to this phone', () => {
         } as Services['device'],
       },
       game: phone.game.store,
-      regions: createRegions(
-        () => phone.local,
-        () => phone.server.net,
-      ),
+      regions: createRegions({
+        local: () => phone.local,
+        net: () => phone.server.net,
+        secure: () => secure,
+        now: () => phone.time.now,
+      }),
       isKid: () => kid,
       random: (n) => new Uint8Array(n).fill(++salts),
       speak: (locale) => spoken.push(locale),

@@ -2,7 +2,7 @@
 import type { AtlasPack, LatLng } from '@game/core';
 import { project } from '@game/core';
 import type { PlacedGlobe } from '@game/globe';
-import { flavourOf, newSalt } from '@game/globe';
+import { flavourOf, newSalt, quietSpot } from '@game/globe';
 import { languageOf, pickLocale } from '@game/i18n';
 import type { StoreApi } from 'zustand/vanilla';
 import { createStore } from 'zustand/vanilla';
@@ -17,6 +17,8 @@ const SETTINGS = 'settings';
 const PARENT_MS = 5 * 60_000;
 /** Closer than this it is the same middle: the code for the other phones rounds, and so does every way there and back. */
 const SAME_PLACE_M = 1;
+/** "Not here" reaches this far around whoever was touched. */
+const NOT_HERE_M = 40;
 
 export const DEFAULT_SETTINGS: DeviceSettings = {
   locale: 'auto',
@@ -48,6 +50,11 @@ export interface Device {
   confirm(reason: string): Promise<boolean>;
   /** Region packs that are still missing, for example because the globe was placed without network. */
   loadRegions(): Promise<void>;
+  /**
+   * Once a day: has somebody repaired the map, or taken a dangerous place out? Never during a walk, because nobody disappears in front of
+   * a child: call it again when the walk is over. What has arrived meanwhile is drawn then.
+   */
+  renewRegions(): Promise<void>;
   /** The map of the placed globe can be drawn now, or there is another globe. */
   onMap(listener: (globe: PlacedGlobe | null, packs: AtlasPack[]) => void): () => void;
 }
@@ -80,14 +87,32 @@ export function createDeviceStore({ services, game, regions, isKid, random, spea
     speak(localeOf(settings));
   }
 
+  /** New squares are on the phone, but the map was not drawn again. */
+  let late = false;
+  let renewing: Promise<void> | null = null;
+  async function renewRegions(): Promise<void> {
+    const { globe, region } = store.getState();
+    const isWalking = (): boolean => game.getState().player.outing !== null;
+    if (!globe || region !== 'ready' || isWalking()) return;
+    const fresh = await regions.renew(globe);
+    if (store.getState().globe !== globe || !(fresh || late)) return;
+    late = true;
+    const packs = fresh ?? (await regions.load(globe));
+    if (store.getState().globe !== globe || isWalking()) return;
+    late = false;
+    maps.emit(globe, packs);
+  }
+
   async function loadRegions(seen?: readonly AtlasPack[]): Promise<void> {
     const { globe } = store.getState();
     if (!globe) return;
     store.setState({ region: 'loading' });
     try {
       const packs = await regions.load(globe, seen);
+      const quietPlaces = (await regions.quiet()).length;
       if (store.getState().globe !== globe) return;
-      store.setState({ region: 'ready' });
+      store.setState({ region: 'ready', quietPlaces });
+      late = false;
       maps.emit(globe, packs);
     } catch (error) {
       if (store.getState().globe === globe) store.setState({ region: 'missing' });
@@ -119,6 +144,7 @@ export function createDeviceStore({ services, game, regions, isKid, random, spea
     locale: 'en',
     globe: null,
     region: 'none',
+    quietPlaces: 0,
     parentUntil: 0,
     change(patch) {
       const settings = { ...get().settings, ...patch };
@@ -154,10 +180,20 @@ export function createDeviceStore({ services, game, regions, isKid, random, spea
     },
     lookAround: (square) => regions.look(square),
     async removeGlobe() {
-      set({ globe: null, region: 'none' });
+      set({ globe: null, region: 'none', quietPlaces: 0 });
       maps.emit(null, []);
       await services.secure.remove(SECURE.globe);
       await regions.forget();
+    },
+    async keepQuiet(pos) {
+      const { globe } = get();
+      if (!globe) return;
+      await regions.keepQuiet([...(await regions.quiet()), quietSpot(globe, pos, NOT_HERE_M)]);
+      await loadRegions();
+    },
+    async forgetQuiet() {
+      await regions.keepQuiet([]);
+      await loadRegions();
     },
     async askGrownUp(reason) {
       if (isOpen()) return true;
@@ -173,6 +209,12 @@ export function createDeviceStore({ services, game, regions, isKid, random, spea
     store,
     confirm,
     loadRegions: () => loadRegions(),
+    renewRegions() {
+      renewing ??= renewRegions().finally(() => {
+        renewing = null;
+      });
+      return renewing;
+    },
     onMap: (listener) => maps.add(listener),
     async open() {
       const saved = await services.local.get<Partial<DeviceSettings>>(SETTINGS);
@@ -186,7 +228,7 @@ export function createDeviceStore({ services, game, regions, isKid, random, spea
       } catch {
         // unreadable: the grown-up places it again
       }
-      if (isGlobe(globe)) store.setState({ globe, region: 'loading' });
+      if (isGlobe(globe)) store.setState({ globe, region: 'loading', quietPlaces: (await regions.quiet()).length });
     },
   };
 }

@@ -175,12 +175,23 @@ export class NetError extends Error {
     this.retryAfter = retryAfter;
   }
 }
+/** Routes whose answers have a name (`etag`) on our server. */
+type TaggedRoute = 'GET /v1/live' | 'GET /v1/assets/manifest' | 'GET /v1/atlas/12/:x/:y';
 /** The only door to the network. Signs requests, adds proofs, refuses bodies with coordinates. */
 export interface NetService {
   call<R extends RouteId>(
     route: R,
     ...options: {} extends CallOptions<R> ? [CallOptions<R>?] : [CallOptions<R>]
   ): Promise<RouteReply<R>>;
+  /**
+   * For something large that changes seldom and is on the phone already. `tag` names the answer that is there, null = none or unknown.
+   * Answers null when it is still the same. Otherwise like `call`: same repeats, same limits of time, rejects with a NetError.
+   */
+  renew<R extends TaggedRoute>(
+    route: R,
+    options: CallOptions<R>,
+    tag: string | null,
+  ): Promise<{ reply: RouteReply<R>; tag: string | null } | null>;
   online(): boolean;
   onOnline(listener: (online: boolean) => void): Unsubscribe;
 }

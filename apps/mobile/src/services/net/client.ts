@@ -54,6 +54,15 @@ interface Attempt {
   method: string;
   path: string;
   body: string;
+  /** The answer that is on the phone already. */
+  tag?: string | null;
+}
+interface Answer {
+  reply: unknown;
+  /** Name of exactly this answer, for the next time. */
+  tag: string | null;
+  /** Nothing has changed since `Attempt.tag`, and there is no reply. */
+  same: boolean;
 }
 
 export function createNet(deps: NetDeps): NetClient {
@@ -125,9 +134,10 @@ export function createNet(deps: NetDeps): NetClient {
     return true;
   }
 
-  async function send({ route, method, path, body }: Attempt): Promise<unknown> {
+  async function send({ route, method, path, body, tag }: Attempt): Promise<Answer> {
     const headers: Record<string, string> = { accept: 'application/json', [HEADERS.client]: deps.client };
     if (body) headers['content-type'] = 'application/json';
+    if (tag) headers['if-none-match'] = tag;
     if (!isPublic(route)) {
       const keys = deps.session();
       if (!keys) throw new NetError('session', 'Nobody is signed in on this phone', 401);
@@ -142,13 +152,14 @@ export function createNet(deps: NetDeps): NetClient {
     const reply = await exchange(deps.baseUrl + path, { method, headers, ...(body ? { body } : {}) }, timeoutOf(route));
     // public replies may come out of a cache with an old date
     const corrected = !isPublic(route) && learnClock(reply);
-    if (reply.ok) return readJson(reply);
+    if (tag && reply.status === 304) return { reply: undefined, tag, same: true };
+    if (reply.ok) return { reply: await readJson(reply), tag: reply.headers.get('etag'), same: false };
     const problem = await readProblem(reply);
     if (problem.code === 'clock' && !corrected) throw new NetError('clockWrong', problem.message, problem.status);
     throw problem;
   }
 
-  async function call(attempt: Attempt): Promise<unknown> {
+  async function call(attempt: Attempt): Promise<Answer> {
     const once = new Set<string>();
     for (let repeats = 0; ; ) {
       try {
@@ -183,7 +194,16 @@ export function createNet(deps: NetDeps): NetClient {
       // a zoom 12 tile covers 24 km2 or more and is the one place that may be asked for, without a session
       if (options?.query) refusePlaces(options.query);
       const body = options?.body === undefined ? '' : JSON.stringify(options.body);
-      return (await call({ route, method, path, body })) as RouteReply<R>;
+      return (await call({ route, method, path, body })).reply as RouteReply<R>;
+    },
+    async renew<R extends RouteId>(
+      route: R,
+      options: { params?: object },
+      known: string | null,
+    ): Promise<{ reply: RouteReply<R>; tag: string | null } | null> {
+      const [method, path] = routeUrl(route, options.params as never);
+      const { reply, tag, same } = await call({ route, method, path, body: '', tag: known });
+      return same ? null : { reply: reply as RouteReply<R>, tag };
     },
     online: () => online,
     onOnline: (listener) => changes.add(listener),
