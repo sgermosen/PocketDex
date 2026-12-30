@@ -58,7 +58,9 @@ stage with the land that throws no shadow (08:21). In the real Android app the g
 **The last look at everything together** on machines of GitHub, with the heart of the plate and the closed horizon: `stage -g globe` 7 of 7 (08:57), and the screens that share the frame with the globe 18 of 18 (09:01: encounter, wardrobe, stall, globe, `on-stage`, handshake and campfire).
 **Once more at the very end** (09:30 to 10:23 UTC): all eight globes in the evening from three sides and by day (8 tests), the globe screen on phone, small and tablet and the first page of the story in both languages (5 tests), and the globe in the real Android app with the
 frame that asks with `useSize` since 08:43 (look `phone-my9wq5h7`). Nothing left to repair in any of these pictures.
-**Still open:** the globe from outside in the real iPhone app. The first run was cancelled by GitHub, the second one is called `iphone-my9zmqzr` (10:25 UTC, `npm run look -- --answer iphone-my9zmqzr`). And the last box.
+**In the real iPhone app** (11:02 UTC, look `iphone-my9zmqzr`: `globe-overview`, `screen-globe`, `globe-walk`): the globe stands there by day and at sunset as in the browser, with house, armchair, pond, gate, glass, brass and mat. The run itself is red, because this
+simulator has no graphics card ("Apple Software Renderer") and paints a few pictures a minute: the flight of four seconds was not over after four minutes, and in `globe-walk` the large pieces of the ground are missing, as T-224 has found. No fault of the globe.
+**Still open:** only the last box, and a real phone in somebody's hand.
 **The very next step:** somebody who did not build it looks at the pictures:
 `E2E_GLOBES=cozy-hollow,backyard-wilds,puddle-harbor,crumb-kingdom,hullabaloo-fair,echo-attic,snowdrift-lane,dreamlight-library npm run e2e -- stage -g "little world"`, and `npm run look -- phone -g "^screen-globe$"`.
 Repaired on the way, because they were red on slow machines of GitHub and waited for a time instead of for what happens: `turnCard` in `e2e/support/campfire.ts`, the held ribbon in `e2e/less-motion.spec.ts`, the double touches in `e2e/story.spec.ts`.
