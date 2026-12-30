@@ -20,6 +20,7 @@ import { outing } from './outing.ts';
 import { pairing } from './pairing.ts';
 import { parents } from './parents.ts';
 import { photo } from './photo.ts';
+import { placeGlobe } from './placeGlobe.ts';
 import { problems } from './problems.ts';
 import { quests } from './quests.ts';
 import { rules } from './rules.ts';
@@ -54,6 +55,7 @@ export const en = {
   pairing,
   parents,
   photo,
+  placeGlobe,
   problems,
   quests,
   rules,

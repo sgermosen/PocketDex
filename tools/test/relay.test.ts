@@ -215,6 +215,48 @@ describe('when two accounts work at the same time', () => {
   );
 
   it(
+    'somebody in the middle of a sentence gets what others have written into the same file',
+    () => {
+      const one = account('a');
+      const lines = Array.from({ length: 20 }, (_, i) => `line ${i}`);
+      const text = (...changes: [number, string][]) => {
+        const all = [...lines];
+        for (const [i, line] of changes) all[i] = line;
+        return `${all.join('\n')}\n`;
+      };
+      one.put('src/long.ts', text());
+      one.put('src/list.ts', text());
+      one.run('save');
+      const other = account('b');
+      one.put('src/long.ts', text([1, 'from one']));
+      one.put('src/list.ts', text([1, 'from one']));
+      one.put('src/one.ts', '1\n');
+      one.run('save');
+
+      other.put('src/long.ts', text([18, 'WRONG']));
+      other.put('docs/other.md', 'done\n');
+      const saved = other.run('save');
+      expect(saved).toMatchObject({ ok: true });
+      expect(saved.says).not.toMatch(/Others have changed/);
+      expect(other.read('src/long.ts')).toBe(text([1, 'from one'], [18, 'WRONG']));
+      expect(other.read('src/list.ts')).toBe(text([1, 'from one']));
+      expect(other.read('src/one.ts')).toBe('1\n');
+      expect(git(other.folder, 'status', '--porcelain')).toMatch(/^ M src\/long\.ts$/m);
+      expect(onGitHub('src/long.ts')).toBe(text([1, 'from one']));
+
+      // the same line: nothing is touched, and it says where
+      one.put('src/long.ts', text([1, 'from one'], [18, 'also from one']));
+      one.put('src/two.ts', '2\n');
+      one.run('save');
+      other.put('docs/other.md', 'more\n');
+      expect(other.run('save').says).toMatch(/same lines in files that are open here: src\/long\.ts\./);
+      expect(other.read('src/long.ts')).toBe(text([1, 'from one'], [18, 'WRONG']));
+      expect(other.read('src/two.ts')).toBeNull();
+    },
+    SLOW,
+  );
+
+  it(
     'the same line in both hands is said loudly, and no file is spoiled',
     () => {
       const [one, other] = [account('a'), account('b')];

@@ -228,10 +228,11 @@ describe('limits', () => {
       expect((await request(0)).body.status).toBe('waitingParent');
       await kid.ok('DELETE /v1/friends/:id', { params: { id: codes[0]!.id } });
       expect((await request(5)).body.status).toBe('waitingParent');
-      // somebody who asks is no request of the own
-      const other = await strict.parent();
-      await other.ok('POST /v1/friends', { body: { code: await codeOf(kid) } });
+      // a yes to somebody who asks is no request of the own, neither in the list nor with the code
+      const [other, another] = [await strict.parent(), await strict.parent()];
+      for (const phone of [other, another]) await ask(phone, kid);
       expect((await accept(kid, other)).body.status).toBe('waitingParent');
+      expect((await ask(kid, another)).body.status).toBe('waitingParent');
     } finally {
       await strict.close();
     }

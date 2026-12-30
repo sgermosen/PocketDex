@@ -76,6 +76,8 @@ best place for it, at the campfire, when the walk is over and somebody has earne
 
 ## Seen on GitHub
 Run 52655673831 (commit `be4279d`, 30 December 01:34 UTC), where nobody else needs the machine: everything of the story is green but `e2e/story.spec.ts:177` ("read to me"), line 205: after the story the last line is still being spoken ("I remember. This patch is the first day of school..."), or somebody says it again.
+- The same code was green there in the two runs after it (52661397443, 02:16 UTC, and 52667083190, 02:58 UTC), as are all other tests of the story, both with the 3D picture included. So it was a race: *Skip* left the voice to the screen, which stops it when it has faded away, and that took longer than the 0.9 seconds of the test.
+- **Repaired (03:50 UTC):** *Skip* stops the voice in the same moment, like the arrow after the last bubble. *Home* at the fire does so too; before, a story went on talking while Wick was asleep already. The test asks right after the touch and does not wait for luck any more. Not seen on GitHub yet.
 
 ## Where it stands
 **Works:** all of it. `state/stories.ts`; the screen `features/story`; the fifth card at the campfire (`StoryCard` in `outing/Cards.tsx`), chosen once in `useRecap`; every line is spoken once and only when it is its turn. Tests: `test/features/story.test.ts`,
@@ -104,5 +106,6 @@ All unit tests of the app were green again at 03:40, after the last change. Nobo
 - *When there is not enough room, the cards at the fire give way, and never Home or the arrows.* On the smallest phone with large letters the longest story (`bw-07` in Spanish) pushed half of Home off the screen, with the largest letters all of it: nobody
   would have found the way home. Now the footer of `OnStage` can shrink, and a card of the `Swiper` scrolls inside with soft edges. `homeIsTheBiggest` in `e2e/support/campfire.ts` also asks that Home is on the screen as a whole.
 - *All cards at the fire stand on the same line*, right above the arrows. In the browser the lower ones hung at the top of their row, with a hole below them.
+- *Who leaves, hears no more.* *Skip*, the last arrow and *Home* silence the voice at once instead of waiting until the screen has faded away.
 - *A voice stops only itself.* `say()` gives back a function that stops its own line. Before, a screen that fell asleep silenced the one that had just come.
 - *No wish for music*: what played before plays on.
