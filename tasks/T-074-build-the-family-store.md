@@ -58,15 +58,23 @@ no badge, no news, no picture that a child would ask for.
 - The feature is called `store`, not `family-store`: test filters match every file that contains the word.
 
 ## Done when
-- [ ] Release checklist 7.1 to 7.4, 7.6 and 7.7 can be ticked with the pretend store.
-- [ ] A test proves that no screen without `grownUp: true` contains a price: search the drawn text of `shop`, `wardrobe`, `family` for the price texts of the store. Its name stands in the row E9 of `docs/ENGAGEMENT.md` instead of `T-074`.
-- [ ] Limit and sum are in the currency of the store in both languages.
+- [x] Release checklist 7.1 to 7.4, 7.6 and 7.7 can be ticked with the pretend store.
+- [x] A test proves that no screen without `grownUp: true` contains a price: search the drawn text of `shop`, `wardrobe`, `family` for the price texts of the store. Its name stands in the row E9 of `docs/ENGAGEMENT.md` instead of `T-074`.
+- [x] Limit and sum are in the currency of the store in both languages.
 - [ ] `npm run check` is green.
 
 ## Where it stands
-**Built, now it is played in the browser.** `payments.about` and prices with their number are in `state/payments.ts`; `useAbout` (`state/use-about.ts`) is used by the store and by `features/safety/Money.tsx`. The screen: `store.ts` = all counting, `use-till.ts` = server and store of the phone,
-`Doors.tsx` = guest, letter, child, purchases off, `Open.tsx` = the shelves and the purchase, `OfferCard.tsx`, `Orders.tsx`, `Below.tsx`, `Who.tsx`. Words: `familyStore.ts` in both languages. `e2e/store.spec.ts` is written.
-**The very next step:** `npm run e2e -- store`, look at every picture, then the row E9 of `docs/ENGAGEMENT.md`.
+**Built and played in the browser** (14 tests in `e2e/store.spec.ts`, both languages, phone, small phone and tablet). `payments.about` and prices with their number are in `state/payments.ts`; `useAbout` (`state/use-about.ts`) is used by the store and by `features/safety/Money.tsx`. The screen: `store.ts` = all counting,
+`use-till.ts` = server and store of the phone, `Doors.tsx` = guest, letter, child, purchases off, `Open.tsx` = the shelves and the purchase, `OfferCard.tsx`, `Orders.tsx`, `Below.tsx`, `Who.tsx`. Words: `familyStore.ts` in both languages.
 
-**Seen from outside** (2026-12-29-a, T-167): our server also tells Google that a purchase is delivered, and it is often faster than the phone; since T-167 Google's own message is enough for that, even before the phone has asked us. Then `paid.finish()` in `deliver()` of `state/payments.ts` is refused (`item-not-owned`). That is no `NetError`, so
-`buy()` rejects and `Open.tsx` says that something went wrong although everything is paid and delivered, and in `settle()` it keeps the next payments waiting. Please do not mind it once the order is `granted`: `await paid.finish().catch(() => undefined)`. A payment that is really still open comes back by itself through `unfinished()`. Test: `finish` rejects, the answer is still `delivered`.
+The note of T-167 is done: a payment that our server has closed at Google first is delivered all the same, and holds up nobody behind it (two tests in `payments.test.ts`).
+
+**The part 7 of the release checklist, with the pretend store:** 7.1 to 7.4 and 7.6 are played in the browser; that more than 30 is refused stands in the tests of `packages/core` and the server. 7.7 is proven link by link, never in one piece: the console saves → the server calls every open line (`live-line/processes.test.ts`)
+→ the phone loads the new list (`hear.test.ts`) → the pack is gone from the open page (`store.spec.ts`, where the test turns the switch in the app itself).
+
+**Missing:**
+- The Rainy-Day Pack was never bought in the browser: the server of the tests sells no shortcuts, so only *Not on sale right now* is played there. Its delivery is tested on the server.
+- No real store of Apple or Google was asked yet, and nobody has seen the page on a real phone.
+- `npm run check` as a whole, and the second pair of eyes.
+
+**Look at first:** two purchases one after the other for two children, and a phone that loses the network while the sheet for paying is open.

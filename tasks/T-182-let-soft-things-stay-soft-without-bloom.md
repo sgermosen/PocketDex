@@ -16,7 +16,7 @@ parts: []
 
 ## Goal
 On a slow phone and with the battery saver the stage draws without bloom (`quality.ts`). Everything that is soft and lies on top of something then gets a dark edge, because of one habit of the engine. For the Mist, the glass and the
-clouds this is repaired (T-097); for sprites and particles it is not.
+clouds this is repaired (T-097), for sprites too, but nobody has judged their pictures. Particles still have it.
 
 ## What was found out
 - Without bloom the engine lays its finished picture over black, as solid as its alpha says. A soft place that is painted with `blendMode: 'Alpha'` lowers this alpha (half and half gives 0.75), so black comes through. With bloom the alpha is
@@ -26,7 +26,7 @@ clouds this is repaired (T-097); for sprites and particles it is not.
 - To see it: `__game.quality('low')`, then any scene
 
 ## Steps
-1. `spriteMaterial(..., 'cover')` in `sprite-materials.ts` gets the same `colorWriteMask`. Look at the soft spot below a figure and at every trail of `globe/Trail.tsx` with `low` and with `normal`. A shadow that was tuned dark may be too pale now.
+1. `spriteMaterial` in `sprite-materials.ts` has the same `colorWriteMask` since T-176 (with bloom it also took away a pale sheet around the glow of the campfire). Look at the soft spot below a figure and at every trail of `globe/Trail.tsx` with `low` and with `normal`. A shadow that was tuned dark may be too pale now.
 2. Particles (`ViroParticleEmitter`) have no such property. Look at `puff`, petals and rain with `low`. If they are dirty: fewer and smaller, or `shine`. Do not touch what is lovely with bloom.
 3. Correct the two comments.
 

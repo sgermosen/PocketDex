@@ -140,7 +140,7 @@ to three friends for a photo), and everything that has to be asked before the ca
   - a *no* in the Play Store was never heard, because its question lies above us like another app and closes the room: the hook forgets `ar.google` when the camera had not looked yet
   - on 320 x 568 only two lines of the safety sentences could be read above the button, and Google's link not at all: a question on a low phone has a small picture now, with large letters none (`Dialog.tsx`, for all questions)
   - with three friends Wick said "it comes over": `ar.sign.tapMany`
-  - without bloom (slow phones, battery saver) the Mist was soot, in every encounter: `colorWriteMask` in `THROUGH`. Sprites and particles have the same illness, that is T-182
+  - without bloom (slow phones, battery saver) the Mist was soot, in every encounter: `colorWriteMask` in `THROUGH`. Particles have the same illness, that is T-182
   - Five more tests: a four-year-old who drums, another app in front, large letters with a voice, no network and a camera that is allowed later, a tablet that loses sight and somebody who runs
   - Read in the engine and found right: usage pings are off, the camera stops when the view goes, the events have the shapes that we expect, the pause of 250 ms is long enough even when the old view goes slowly
 - The doors in the screens and the globe on the table are T-098. The list of texts in `npm run status` shows `ar` as begun until this task is `done`
