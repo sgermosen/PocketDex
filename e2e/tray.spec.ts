@@ -237,6 +237,16 @@ test('a note stays with whoever changes their mind or only pulls at it, and a mo
   await game.page.mouse.move(x, y + 26, { steps: 6 });
   await game.page.mouse.up();
   await stays('it was pulled, and not touched');
+  // whoever holds it reads it, and for that they have more time than anybody needs
+  await fingers(
+    note,
+    [0, 12, 24, 36].map((down, i): Touch => [1, i ? 'move' : 'down', 0, down]),
+  );
+  await game.page.waitForTimeout(8_000);
+  await stays('a finger holds it');
+  await fingers(note, [[1, 'up', 0, 36]]);
+  await game.page.waitForTimeout(1_000);
+  await stays('its time has begun again');
   await note.click();
   await expect(note).toHaveCount(0, { timeout: 1_500 });
 });

@@ -108,7 +108,7 @@ function Note({ note, others, rests, place, way }: NoteProps) {
   const hold = (on: boolean): void => {
     setHeld(on);
     if (on) wasPulled.current = true;
-    else setTimeout(() => (wasPulled.current = false), 100);
+    else if (wasPulled.current) setTimeout(() => (wasPulled.current = false), 100);
   };
   /** How much time there was to read these words. */
   const read = useRef({ text: note.text, ms: 0 });
