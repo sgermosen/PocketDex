@@ -61,3 +61,11 @@ first moment of each screen, 38 of them. The browser tests photograph about 800 
 
 ## Where it stands
 Just started.
+
+## Where it stands
+(16:00 UTC, 30 December) `picture()` lays every picture out as a phone does and writes what differs into `.shots/<file>/unlike-on-a-phone.txt` and, as a line that begins with `≠`, into the log of every run, also of the complete one on GitHub. It is **not red yet**: that is the last step, in `#unlike` of `e2e/support/game.ts`.
+
+- `photo(name)` is new: one picture of the state as it is, for tests that turned the phone into something special. Twelve hand-made screenshots use it
+- Looked through and repaired: account, album, bag, festival, flat-globe, friends, globe, play-on, place-globe, saga, safety, shell, story, trades, gifts, family, parents, quests, outing, dialog, shop, tray, settings, reminder, scanner, spanish, keyboard
+- On their way: rest, pairing, wardrobe, photo, store, creature, garden, welcome, match, then coop, games, cosmetics, stage, encounter, room
+- `e2e/support/phone-layout/waits.ts`: the notes (`Toasts.tsx`) wait for T-314
