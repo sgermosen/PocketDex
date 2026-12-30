@@ -86,12 +86,19 @@ haircut in real life finds the same thing here, so the figure can always be the 
 - [ ] Pictures in both languages were looked at on `phone`, `small` and `tablet`; the look-over has no complaints; `npm run check` is green
 
 ## Where it stands
-Built and tried in the browser. Nobody else has played it yet: that is the next step.
+Built, and played by a second pair of eyes.
 
 - **Works:** every step. `features/wardrobe/`: `drawers.ts` (pure: what lies where, where it waits, both dice), `use-dressing.ts` (what is worn, a breath ahead of the store; sends 150 ms after the last touch and when the screen goes), `Things.tsx` (drawers, plates, the line of words),
-  `WardrobeScreen.tsx`. Words in both languages. Unit tests over the whole content in `apps/mobile/test/features/wardrobe.test.ts`, thirteen flows in `e2e/wardrobe.spec.ts`, two of them with the 3D picture. All pictures were looked at on `phone`, `small` and `tablet`.
-- **Shared parts:** `CosmeticMedallion` came out of the stall into the UI kit (`CosmeticPicture.tsx`, both screens use it, row in the guide), and there is a new sign `sign-undo`. `LookPicker`, `Shelf` and `CosmeticPicture` were there already and were not changed.
+  `WardrobeScreen.tsx`. Words in both languages. Unit tests over the whole content in `apps/mobile/test/features/wardrobe.test.ts`, fifteen flows in `e2e/wardrobe.spec.ts`, two of them with the 3D picture.
+- **Shared parts:** `CosmeticMedallion` came out of the stall into the UI kit (`CosmeticPicture.tsx`, both screens use it, row in the guide), and there is a new sign `sign-undo`.
 - **Different from the steps, on purpose** (reasons in the journal, 2026-12-30-a): the paper is the *footer* of `OnStage` and the words stand above the drawers, so nothing moves below the finger. It opens at the first drawer in which something can be done, for a new keeper *Me*. No dice while they could do
   nothing. The way back from the dice has a bent arrow, because `sign-back` is already the way out. A sleeping thing lies in the round card beside the keeper as well. In *Me* the favourite colours are those of `LookPicker`.
+- **Looked at by 2026-12-30-a:** played as a child of four, a child in a hurry, a grandmother with large letters on 320 x 568, by ear, with the left hand, and as a Spanish family without network that owns everything. Changed:
+  - A double tap put a hat on and off again, or hit the neighbour because the shelf had moved: `Shelf` is deaf while it moves (every screen with a shelf), and a fresh hat stays on
+  - *Like before* took back both dice at once, so a haircut could cost the clothes: each has its own way back now
+  - In *Me* hat and outfit hang beside the keeper, otherwise nobody sees new hair or the colour of the coat
+  - By ear: taking off, both dice, *Like before* and every choice in *Me* were silent. A screen reader began at the hat instead of the title. In a browser no round tab said that it was open (`Toy`)
+  - The dice leave a thing alone that this version does not know: *Like before* could only have refused it
+  - The words of a stage fit into two lines, all eight drawers lie side by side on a tablet, tabs and plates of `LookPicker` have air between them
 - **Missing:** one whole `npm run check` (with many people in one folder only the lead runs it), and the door from the garden, which appears by itself with T-043: whoever finishes that should open and leave it once.
-- **Look at first:** the dice several times with many clothes, then *Like before*; a finger that drums while the 3D picture is loading; the largest letters of a real phone (tested by hand-made letters at 1.3 times); a real screen reader.
+- **Not tried:** a real phone with its largest letters (only by hand-made letters at 1.3 times: with the longest sentence the keeper has about 100 points there), a real screen reader.
