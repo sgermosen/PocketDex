@@ -6,7 +6,7 @@ tier: sonnet
 size: M
 area: tools
 status: taken
-since: 2026-12-30 06:15
+since: 2026-12-30 06:16
 by: 2026-12-30-a
 needs: [T-033, T-053, T-074, T-075]
 files: [e2e/store/playwright.config.ts (new), e2e/store/eight.pictures.ts (new), e2e/store/shoot.ts (new), e2e/store/frame.ts (new), docs/store/boxes.ts (new), docs/store/check.ts, docs/store/PICTURES.md, docs/store/README.md, docs/ROADMAP.md, apps/mobile/assets/draw/store.mjs (new), .github/workflows/release.yml, tools/test/store-pictures.test.ts (new), package.json]
