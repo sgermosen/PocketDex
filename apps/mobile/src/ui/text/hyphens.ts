@@ -12,10 +12,7 @@ export const JOINER = '\u2060';
 /** Signs that belong to the word before them: a "?" alone in a line is a riddle. A full stop only where no address goes on behind it. */
 export const CLOSING = '(?:[?!…,;:)»”]|\\.(?![\\p{L}\\p{N}]))*';
 export const OPENING = '[¿¡(«“]*';
-const HYPHENATED = new RegExp(
-  `${OPENING}[\\p{L}\\p{M}\\p{N}’']+(?:-[\\p{L}\\p{M}\\p{N}’']+)+${CLOSING}`,
-  'gu',
-);
+const HYPHENATED = new RegExp(`${OPENING}[\\p{L}\\p{M}\\p{N}’']+(?:-[\\p{L}\\p{M}\\p{N}’']+)+${CLOSING}`, 'gu');
 /** Addresses are long, and may end a line where they like. */
 const BEFORE = /[/@.]$/;
 const AFTER = /^(?:[/@]|\.[\p{L}\p{N}])/u;

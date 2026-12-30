@@ -1,5 +1,6 @@
 /** A new line between two letters, between a letter and the sign that belongs to it ("caminamos" and "?"), or beside a hyphen that has to stay with both of its halves (U+2060, see hyphens.ts). */
-const TORN = /[\p{L}\p{N}]\n(?:[\p{L}\p{N}?!…,;:)»”]|\.(?:\s|$)|-\u2060)|[¿¡(«“]\n[\p{L}\p{N}]|-\n\u2060|-\u2060\n[\p{L}\p{N}]/u;
+const TORN =
+  /[\p{L}\p{N}]\n(?:[\p{L}\p{N}?!…,;:)»”]|\.(?:\s|$)|-\u2060)|[¿¡(«“]\n[\p{L}\p{N}]|-\n\u2060|-\u2060\n[\p{L}\p{N}]/u;
 /** Is a word broken in the middle, because it is longer than its line? lines = as a phone tells them, with the spaces at their ends. Pure. */
 export const isTorn = (lines: readonly string[]): boolean =>
   lines.some((line, i) => {

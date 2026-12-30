@@ -476,7 +476,7 @@ test('it says no: every kind of mistake is found, also at the lower end of a pag
     ],
     [
       'a question mark alone in its line',
-      block('width:100px;overflow-wrap:anywhere;font-size:20px', '<span id="word">caminamos</span>'),
+      block('width:9.5ch;overflow-wrap:anywhere;font:20px monospace', 'caminamos?'),
       () => torn(front(game)),
       /"caminamos\?" is torn apart/,
     ],
