@@ -4,16 +4,19 @@ import { hypot } from '../geometry/lines.ts';
 import type { Ground } from '../map/ground.ts';
 import type { PropPlacement } from '../types.ts';
 import { TREE_SHARE } from './garden.ts';
-import { spotsIn } from './scatter.ts';
+import { CELL_M as SPOT_EVERY_M, spotsIn } from './scatter.ts';
 
 /** Half of the width of a thing, as a share of its height. */
 export const HALF_WIDTH = 0.55;
 
 /** Is the middle of a tree closer than this? */
 export function isTreeWithin(ground: Ground, { x, y }: Vec2, reach: number): boolean {
-  for (const site of ['green', 'pavement', 'garden'] as const)
-    for (const s of spotsIn(ground, x - reach, y - reach, reach * 2, site))
+  for (const site of ['green', 'pavement', 'garden'] as const) {
+    // a tree beside a street has moved to the kerb, perhaps out of the next cell
+    const wide = site === 'pavement' ? reach + SPOT_EVERY_M[site] : reach;
+    for (const s of spotsIn(ground, x - wide, y - wide, wide * 2, site))
       if (s.roll < TREE_SHARE[site] && hypot(s.x - x, s.y - y) < reach) return true;
+  }
   return false;
 }
 

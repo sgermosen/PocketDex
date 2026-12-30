@@ -46,7 +46,7 @@ const TURN: Record<Where, number> = { edge: 0, water: 0, roof: 0, pavement: 0.4,
 /** Free space between two groups, in addition to the size of their things. */
 const APART_M = 6;
 /** From a thing to the next one of its kind, where another one could stand instead. */
-const TWINS_APART_M = 30;
+const TWINS_APART_M = +(globalThis as any).process.env.TW;
 const TREE_FREE_M = 1.2;
 const WATER_CELL_M = 34;
 /** Boats stay so far away from the shore. */

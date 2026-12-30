@@ -24,7 +24,7 @@ export interface Spot extends Vec2 {
 }
 
 /** One spot at most in every cell of this size. */
-const CELL_M: Record<Site, number> = { green: 10, pavement: 15, garden: 15 };
+export const CELL_M: Record<Site, number> = { green: 10, pavement: 15, garden: 15 };
 /** Creatures, wells and children need room. */
 const PLACE_FREE_M = 4.5;
 /** From the kerb to whatever stands beside a street. */
