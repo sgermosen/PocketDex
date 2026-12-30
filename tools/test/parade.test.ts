@@ -94,6 +94,7 @@ function parade(...lives: string[]) {
     status,
     said: stdout.split('\n').filter(Boolean),
     asked: readFileSync(join(phone, 'asked'), 'utf8').trim().split('\n'),
+    taken: readFileSync(join(phone, 'taken'), 'utf8').trim().split('\n').length,
     pictures: existsSync(shots) ? readdirSync(shots).filter((name) => name.endsWith('.png')) : [],
   };
 }
@@ -149,10 +150,12 @@ describe('an emulator that ends in the middle of the parade', () => {
 });
 
 it('the list of open apps is photographed from outside, and then the app is called back', () => {
-  const { status, asked, pictures } = parade(
-    says('begins code-list code-after', 'photo code-list 3 s', 'photo code-after 4 s', 'ends'),
+  const { status, asked, pictures, taken } = parade(
+    says('begins code-list code-after', 'photo code-list 3 s, on paper', 'photo code-after 4 s', 'ends'),
   );
   expect(status).toBe(0);
+  // once: a second look at the clock would photograph the app that has come back
+  expect(taken).toBe(2);
   expect(pictures.sort()).toEqual(['code-after.png', 'code-list.png']);
   expect(asked.slice(-2)).toEqual([
     'shell input keyevent KEYCODE_APP_SWITCH',

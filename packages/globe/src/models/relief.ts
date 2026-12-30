@@ -37,7 +37,7 @@ export function relief(mesh: Mesh, grid: Grid, field: Field, edges: readonly Edg
   let lower: Contour | null = null;
   edges.forEach((edge, i) => {
     const rough = contour(grid, field, edge.at, o.tolerance);
-    const here = o.exact ? refined(rough, o.exact, o.tolerance) : rough;
+    const here = o.exact ? refined(rough, o.exact, o.tolerance * 1.7) : rough;
     if (lower) band(mesh, grid, field, edges, i, lower, here, o);
     lower = here;
   });

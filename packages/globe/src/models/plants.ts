@@ -290,6 +290,32 @@ export function stone(mesh: Mesh, x: number, y: number, z: number, r: number, tu
   for (let k = 2; k < 8; k++) mesh.triangle(first, first + k - 1, first + k);
 }
 
+/** Distance of the border from the middle, 0 to 1, in every direction: 0 = up. */
+const PICTURES: ReadonlyArray<{ corners: number; at: (turn: number, k: number) => number }> = [
+  // a flower
+  { corners: 30, at: (a) => 0.72 + 0.28 * Math.abs(Math.cos(a * 2.5)) },
+  // a star
+  { corners: 10, at: (_, k) => (k % 2 ? 0.46 : 1) },
+  // the day it snowed
+  { corners: 24, at: (_, k) => [1, 0.36, 0.5, 0.36][k % 4]! },
+  // the sun
+  { corners: 32, at: (_, k) => [1, 0.7, 0.7, 0.7][k % 4]! },
+  // a heart
+  { corners: 28, at: (a) => 0.94 - 0.5 * Math.max(0, Math.cos(a)) ** 5 - 0.16 * Math.sin(a) ** 2 - 0.02 * Math.cos(a) },
+];
+
+/** A picture of felt on a patch, always the right way up for whoever comes from the south. */
+export function applique(mesh: Mesh, x: number, y: number, z: number, r: number, kind: number, c: Colour): void {
+  const { corners, at } = PICTURES[kind % PICTURES.length]!;
+  const middle = mesh.vertex(x, y, z, 0, 0, 1, tone(c, 0.02));
+  for (let k = 0; k < corners; k++) {
+    const a = (k / corners) * 2 * Math.PI;
+    const far = r * at(a, k);
+    mesh.vertex(x - Math.sin(a) * far, y + Math.cos(a) * far, z, 0, 0, 1, c);
+  }
+  for (let k = 0; k < corners; k++) mesh.triangle(middle, middle + 1 + k, middle + 1 + ((k + 1) % corners));
+}
+
 /** A painted line on the road. */
 export function dash(
   mesh: Mesh,

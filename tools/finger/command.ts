@@ -9,7 +9,7 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { dumped, fate, pack, troubles } from '../parade.mjs';
+import { dumped, fate, obituary, pack, revive, switchedOn, troubles } from '../parade.mjs';
 import { hand } from './hand.ts';
 import { legs } from './legs.ts';
 import { phone } from './phone.ts';
@@ -17,14 +17,31 @@ import { play } from './play.ts';
 import { Player } from './player.ts';
 
 const SHOTS = fileURLToPath(new URL('../../.shots/finger/', import.meta.url));
+/** So often a phone is switched on that ends by itself. */
+const LIVES = 3;
 
-async function day(apk: string): Promise<boolean> {
+/** Without a phone nobody can go on where the day was, so it begins anew. */
+async function days(apk: string): Promise<boolean> {
+  const how = switchedOn();
+  for (let life = 1; ; life++) {
+    try {
+      return await day(apk, life === 1 ? SHOTS : join(SHOTS, `life-${life}`));
+    } catch (problem) {
+      if (switchedOn()) throw problem;
+      const why = obituary();
+      console.log(`· The phone itself has ended (${(problem as Error).message.split('\n')[0]})${why && `: ${why}`}`);
+      if (life === LIVES || !revive(how)) throw problem;
+    }
+  }
+}
+
+async function day(apk: string, shots: string): Promise<boolean> {
   const there = phone(apk);
   // one stream for everything: the memory of the phone holds only some minutes
   const log: string[] = [];
   const listens = spawn('adb', ['logcat', '-v', 'threadtime', '-T', '1'], { stdio: ['ignore', 'pipe', 'inherit'] });
   createInterface({ input: listens.stdout }).on('line', (line) => log.push(line));
-  const player = new Player(there, SHOTS, await hand(), await legs());
+  const player = new Player(there, shots, await hand(), await legs());
   const well = await play(player);
   player.hand.end();
   player.legs.end();
@@ -38,7 +55,7 @@ async function day(apk: string): Promise<boolean> {
   if (complaints.length)
     console.log(`\nWhat the app and the engine complained about:\n${complaints.slice(0, 40).join('\n')}`);
   const own = log.filter((line) => /ReactNative|AndroidRuntime| E /.test(line) || ends.includes(line));
-  writeFileSync(join(SHOTS, 'log.txt'), `${own.map((line) => line.slice(0, 300)).join('\n')}\n`.slice(-1_500_000));
+  writeFileSync(join(shots, 'log.txt'), `${own.map((line) => line.slice(0, 300)).join('\n')}\n`.slice(-1_500_000));
   return well && player.mute.size === 0 && old === 0;
 }
 
@@ -48,4 +65,4 @@ if (!apk || !existsSync(apk) || !['--pack', '--play'].includes(what!)) {
   console.error('npx tsx tools/finger/command.ts --pack <app.apk>   or   --play <app.apk>');
   process.exitCode = 2;
 } else if (what === '--pack') pack(apk, {});
-else process.exit((await day(apk)) ? 0 : 1);
+else process.exit((await days(apk)) ? 0 : 1);

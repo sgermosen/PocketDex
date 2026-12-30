@@ -77,6 +77,24 @@ export function* stitchesIn(
   }
 }
 
+/** Middles of all squares of this size whose middle lies in a square of the map, each with a number of its own. */
+export function* patchesIn(
+  { x0, y0 }: { x0: number; y0: number },
+  size: number,
+): Generator<[x: number, y: number, seed: number]> {
+  const [mu, mv] = [
+    along(x0 + CHUNK_M / 2, y0 + CHUNK_M / 2) / size,
+    across(x0 + CHUNK_M / 2, y0 + CHUNK_M / 2) / size,
+  ];
+  const n = Math.ceil((CHUNK_M * Math.SQRT1_2) / size) + 1;
+  for (let i = Math.floor(mu) - n; i <= mu + n; i++) {
+    for (let j = Math.floor(mv) - n; j <= mv + n; j++) {
+      const [x, y] = offPattern((i + 0.5) * size, (j + 0.5) * size);
+      if (x >= x0 && x < x0 + CHUNK_M && y >= y0 && y < y0 + CHUNK_M) yield [x, y, dice(i, j)];
+    }
+  }
+}
+
 function quilt(): Pattern {
   const size = 16;
   return {
@@ -193,7 +211,7 @@ function stars(): Pattern {
       return star(
         u * Math.cos(t) - v * Math.sin(t),
         u * Math.sin(t) + v * Math.cos(t),
-        big * (0.6 + ((seed >> 8) % 5) / 10),
+        big * (0.6 + ((seed >>> 8) % 5) / 10),
       );
     };
   const pieces = [at(0), at(1)];

@@ -28,6 +28,8 @@ type Loose = Record<string, unknown>;
 const dict = (v: unknown): Loose => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Loose) : {});
 const list = (v: unknown): Loose[] => (Array.isArray(v) ? v.map(dict) : []);
 const entries = (v: unknown): Array<[string, Loose]> => Object.entries(dict(v)).map(([k, x]) => [k, dict(x)]);
+/** An id, or nothing. String() would throw at an object that says it is one. */
+const text = (v: unknown): string => (typeof v === 'string' ? v : '');
 const number = (v: unknown, max: number, min = 0): number =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : min;
 const whole = (v: unknown, max: number, min = 0): number => Math.floor(number(v, max, min));
@@ -67,7 +69,7 @@ function takeBag(content: GameContent, bag: unknown): PlayerState['bag'] {
 }
 
 function takeCreature(content: GameContent, c: Loose, keeperLevel: number, now: number): Creature | null {
-  const species = content.speciesById.get(String(c['speciesId']));
+  const species = content.speciesById.get(text(c['speciesId']));
   if (!species) return null;
   const name = cleanPetName(c['nickname']);
   const origins: Array<Creature['origin']> = ['wild', 'walkby', 'trail', 'called', 'stage', 'seed', 'gift', 'starter'];
@@ -81,7 +83,7 @@ function takeCreature(content: GameContent, c: Loose, keeperLevel: number, now: 
     ...(name ? { nickname: name } : {}),
     ...(c['favourite'] === true ? { favourite: true } : {}),
     metAt: whole(c['metAt'], now),
-    metRealm: content.realmById.has(String(c['metRealm'])) ? String(c['metRealm']) : content.realms[0]!.id,
+    metRealm: content.realmById.has(text(c['metRealm'])) ? text(c['metRealm']) : content.realms[0]!.id,
     origin: origins.find((o) => o === c['origin']) ?? 'gift',
     buddyMeters: number(c['buddyMeters'], 1e7),
     sinceGlowUp: number(c['sinceGlowUp'], 1e7),
@@ -151,11 +153,18 @@ function takeRealms(content: GameContent, realms: unknown, now: number): PlayerS
   return out;
 }
 
-/** Keeps what was done and claimed, so that nothing is lost and nothing is given twice. */
+/** Is there somebody among the rewards? For a family jar it is the legend, see legendTrail(). */
+const bringsSomebody = ({ tier, rewards }: QuestDef): boolean =>
+  tier === 'family' || rewards.some((r) => r.type === 'meet' || r.type === 'creature' || r.type === 'seed');
+
+/**
+ * Keeps what was done and claimed, so that nothing is lost and nothing is given twice. Whoever comes for something that
+ * was done on the phone is `bound`: otherwise a made-up full jar would bring a legend to trade.
+ */
 function takeQuests(content: GameContent, board: unknown, tiers: ReadonlyArray<QuestDef['tier']>): QuestState[] {
   const taken = new Set<string>();
   return list(board).flatMap((q) => {
-    const def = content.questById.get(String(q['id']));
+    const def = content.questById.get(text(q['id']));
     if (!def || !tiers.includes(def.tier) || taken.has(def.id)) return [];
     taken.add(def.id);
     const target = targetOf(def.objective);
@@ -165,24 +174,36 @@ function takeQuests(content: GameContent, board: unknown, tiers: ReadonlyArray<Q
     const meters = whole(asked['meters'], target * 2, target / 4);
     const fitted = def.objective.kind === 'walk' && def.tier !== 'family';
     const objective = fitted ? { ...def.objective, meters } : def.objective;
-    return [
-      { id: def.id, objective, progress: number(q['progress'], targetOf(objective)), claimed: q['claimed'] === true },
-    ];
+    const progress = number(q['progress'], targetOf(objective));
+    const claimed = q['claimed'] === true;
+    const bound = progress > 0 && !claimed && bringsSomebody(def);
+    return [{ id: def.id, objective, progress, claimed, ...(bound ? { bound: true as const } : {}) }];
   });
+}
+
+/** Whom the player was just meeting when the phone was closed. It waits right here, with the cleared Mist still gone. */
+function justMet(from: Loose): Loose[] {
+  const met = dict(from['encounter']);
+  return [{ ...met, metersLeft: 0, mistShare: number(met['mist'], 1e6) / number(met['mistMax'], 1e6, 1) }];
 }
 
 /**
  * Whoever the player is walking after, one of each kind and the nearest first. Who has come to the end of its trail and
- * already stands there counts as well.
+ * already stands there counts as well, and so does somebody in the middle of a meeting.
  * @param mayCome Asked once for each kind.
  */
 function takeTrails(from: Loose, mayCome: (speciesId: string) => boolean, now: number): Array<Omit<Trail, 'id'>> {
   const { maxTrails, trailM, legendTrailM, waitDays } = BALANCE.spawn;
-  const found = list(from['personal']).filter((p) => p['kind'] === 'trail');
+  const here: Loose[] = [
+    ...justMet(from).filter((p) => p['kind'] !== 'stage'),
+    ...list(from['personal'])
+      .filter((p) => p['kind'] === 'trail')
+      .map((p) => ({ ...p, metersLeft: 0 })),
+  ];
   const metersOf = (t: Loose): number => number(t['metersLeft'], Math.max(trailM, legendTrailM));
   const nearest = new Map<string, Loose>();
-  for (const t of [...found, ...list(from['trails'])].sort((a, b) => metersOf(a) - metersOf(b))) {
-    const speciesId = String(t['speciesId']);
+  for (const t of [...here, ...list(from['trails'])].sort((a, b) => metersOf(a) - metersOf(b))) {
+    const speciesId = text(t['speciesId']);
     if (!nearest.has(speciesId)) nearest.set(speciesId, t);
   }
   return [...nearest]
@@ -234,25 +255,25 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
     ...new Set([...next.wardrobe.owned, ...earnedLooks(content, old.wardrobe['owned'], next.level)]),
   ];
   for (const slot of COSMETIC_SLOTS) {
-    const worn = String(dict(old.wardrobe['equipped'])[slot]);
+    const worn = text(dict(old.wardrobe['equipped'])[slot]);
     if (next.wardrobe.owned.includes(worn) && content.cosmeticById.get(worn)?.slot === slot)
       next.wardrobe.equipped[slot] = worn;
   }
 
-  const oldTeam = Array.isArray(from['team']) ? from['team'].map(String) : [];
+  const oldTeam = Array.isArray(from['team']) ? from['team'].map(text) : [];
   const friends = entries(from['creatures']).flatMap(([oldUid, c]) => {
     const creature = takeCreature(content, c, next.level, time);
     return creature ? [{ oldUid, creature }] : [];
   });
   const newUids = new Map<string, string>();
-  for (const { oldUid, creature } of closest(friends, new Set([String(from['buddy']), ...oldTeam]))) {
+  for (const { oldUid, creature } of closest(friends, new Set([text(from['buddy']), ...oldTeam]))) {
     creature.uid = newUid(next);
     next.creatures[creature.uid] = creature;
     newUids.set(oldUid, creature.uid);
   }
   const team = oldTeam.flatMap((uid) => newUids.get(uid) ?? []);
   next.team = [...new Set(team)].slice(0, BALANCE.creature.teamSize);
-  next.buddy = newUids.get(String(from['buddy'])) ?? null;
+  next.buddy = newUids.get(text(from['buddy'])) ?? null;
   next.album = takeAlbum(content, from['album'], Object.values(next.creatures), time);
   const mastered = BALANCE.mastery.thresholds.at(-1)!;
   next.charms = Object.fromEntries(ELEMENTS.map((e) => [e, whole(old.charms[e], mastered)])) as Record<
@@ -261,7 +282,7 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
   >;
 
   next.realms = takeRealms(content, from['realms'], time);
-  if (next.realms[String(from['realm'])]?.unlocked) next.realm = String(from['realm']);
+  if (next.realms[text(from['realm'])]?.unlocked) next.realm = text(from['realm']);
   next.quests = {
     walk: takeQuests(content, old.quests['walk'], [...OWN_TIERS, 'together']).slice(0, OWN_TIERS.length + 1),
     page: whole(old.quests['page'], 1e9),
@@ -287,7 +308,7 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
 
   // seeds that were earned keep growing; what they contain is known to the player already
   const isSeed = (x: Loose): boolean => {
-    const s = content.speciesById.get(String(x['speciesId']));
+    const s = content.speciesById.get(text(x['speciesId']));
     return !!s && s.rarity !== 'legendary' && s.role !== 'guardian';
   };
   const longest = BALANCE.garden.meters.epic;
@@ -296,7 +317,7 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
     .map((pot, i) => {
       const seed = dict(pot['seed']);
       if (!isSeed(seed)) return { id: i + 1, seed: null };
-      const speciesId = String(seed['speciesId']);
+      const speciesId = text(seed['speciesId']);
       const meters = whole(seed['meters'], longest, BALANCE.garden.meters.common);
       const walked = number(seed['walked'], meters);
       return { id: i + 1, seed: { speciesId, pool: [speciesId], meters, walked, plantedAt: time, bound: true } };
@@ -307,7 +328,7 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
     .slice(0, LIMIT.seeds)
     .map((x) => ({
       id: `s${(next.nextUid++).toString(36)}`,
-      speciesId: String(x['speciesId']),
+      speciesId: text(x['speciesId']),
       meters: whole(x['meters'], longest, BALANCE.garden.meters.common),
       bound: true,
     }));
@@ -319,8 +340,8 @@ export function adoptGuest(save: PlayerState, id: string, content: GameContent, 
       q.rewards.flatMap((r) => (r.type === 'meet' ? [r.speciesId] : [])),
     ),
   ]);
-  next.personal = list(from['personal']).flatMap((p) => {
-    const speciesId = String(p['speciesId']);
+  next.personal = [...justMet(from), ...list(from['personal'])].flatMap((p) => {
+    const speciesId = text(p['speciesId']);
     if (p['kind'] !== 'stage' || !promised.delete(speciesId) || next.album[speciesId]?.purified) return [];
     const n = next.nextUid++;
     const stageId = content.realms.flatMap((r) => r.stages).find((s) => s.id === p['stageId'])?.id;
