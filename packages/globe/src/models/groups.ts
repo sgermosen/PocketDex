@@ -11,7 +11,7 @@ export const HALF_WIDTH = 0.55;
 
 /** Is the middle of a tree closer than this? */
 export function isTreeWithin(ground: Ground, { x, y }: Vec2, reach: number): boolean {
-  for (const site of ['green', 'pavement'] as const)
+  for (const site of ['green', 'pavement', 'garden'] as const)
     for (const s of spotsIn(ground, x - reach, y - reach, reach * 2, site))
       if (s.roll < TREE_SHARE[site] && hypot(s.x - x, s.y - y) < reach) return true;
   return false;

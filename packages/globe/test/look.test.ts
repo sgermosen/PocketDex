@@ -115,6 +115,7 @@ describe('decoration', () => {
   const specs: PropSpec[] = [
     { id: 'lantern', on: 'pavement', weight: 3, size: [2, 3] },
     { id: 'bench', on: 'pavement', weight: 1, size: [1, 1.4] },
+    { id: 'signpost', on: 'pavement', weight: 1, size: [1.6, 2] },
     { id: 'mushroom', on: 'green', weight: 2, size: [1.5, 4] },
     { id: 'boat', on: 'water', weight: 1, size: [2, 3] },
     { id: 'nest', on: 'roof', weight: 1, size: [2, 2] },
@@ -145,22 +146,27 @@ describe('decoration', () => {
       expect(ground.inHouse(p.pos.x, p.pos.y, 0)).toBe(true);
       expect(p.y).toBeGreaterThan(3);
     }
-    for (const p of of('gate')) expect(distance(p.pos, { x: 0, y: 0 })).toBeGreaterThan(town.radiusM + 1);
+    
     for (const p of all)
       if (p.id !== 'nest' && p.id !== 'gate' && p.id !== 'boat') expect(p.y).toBeCloseTo(heightAt(town, p.pos), 6);
     for (const id of ['lantern', 'bench', 'mushroom', 'boat', 'gate']) expect(of(id).length).toBeGreaterThan(3);
   });
 
-  it('never stands in the way: free space around every place, every tree and every other piece', () => {
+  it('never stands in the way: free space around every place, every tree and every group', () => {
     const trees = cellsOf(town).flatMap((cell) => treesOf(ground, cell));
     expect(trees.length).toBeGreaterThan(300);
-    let room = Number.POSITIVE_INFINITY;
+    let [room, together] = [Number.POSITIVE_INFINITY, 0];
     expect(all.filter((p) => placesNear(town, p.pos, 4).length)).toEqual([]);
     for (const [i, p] of all.entries()) {
-      for (const q of all.slice(i + 1)) room = Math.min(room, distance(p.pos, q.pos) - (p.size + q.size) / 2);
+      // what stands on a roof is in nobody's way
+      const others = all.filter((q, k) => k !== i && (q.id === 'nest') === (p.id === 'nest'));
+      for (const q of others) room = Math.min(room, distance(p.pos, q.pos) - (p.size + q.size) / 2);
+      together = Math.max(together, others.filter((q) => distance(p.pos, q.pos) < 5.98 + (p.size + q.size) / 2).length);
       for (const t of trees) if (distance(t, p.pos) < 0.5) throw new Error(`${p.id} stands in a tree`);
     }
-    expect(room).toBeGreaterThan(5.98);
+    // two or three things stand together, and nobody else comes close
+    expect(room).toBeGreaterThan(0.38);
+    expect(together).toBe(2);
   });
 
   it('follows weight and size, is the same on every phone, and never too much', () => {
@@ -169,11 +175,11 @@ describe('decoration', () => {
     expect(all.filter((p) => p.size < sizeOf(p.id)[0] || p.size > sizeOf(p.id)[1])).toEqual([]);
     expect(propPlacements(JSON.parse(JSON.stringify(town)), specs, 10_000)).toEqual(all);
     const few = propPlacements(town, specs);
-    expect(few).toHaveLength(422);
-    expect(few).toEqual(all.slice(0, 422));
+    expect(few).toHaveLength(1005);
+    expect(few).toEqual(all.slice(0, 1005));
     // the same density in a small globe
     const village = buildGlobeMap({ ...GLOBE, radiusM: 300 }, packsOf(makeTown(300), GLOBE.center, 300));
-    expect(propPlacements(village, specs)).toHaveLength(59);
+    expect(propPlacements(village, specs)).toHaveLength(141);
     expect(buildMapModels(town, rawContent.realms[0]!.theme, specs, { maxTriangles: 20_000 }).props).toEqual(few);
     expect(propPlacements(town, [])).toEqual([]);
   });

@@ -149,7 +149,7 @@ function groupAt(ground: Ground, c: Candidate, specs: readonly PropSpec[], crowd
     const spec = choose(c);
     const size = rng.range(spec.size[0], spec.size[1]);
     const [pos, z] = c.on === 'edge' ? [outwards(ground, c, size, rng), c.z] : [{ x: c.x, y: c.y }, c.z];
-    if (!isFree(pos, size)) return [];
+    if (!isFree(pos, size) || (isOnLand(c.on) && isInTree(ground, pos, size))) return [];
     put(spec, size, pos, c.on === 'roof' ? z - size * SUNK : z, c.yaw ?? facing(ground, pos, rng));
   }
   if (c.on === 'roof' || c.on === 'edge') return group;
@@ -173,10 +173,14 @@ function groupAt(ground: Ground, c: Candidate, specs: readonly PropSpec[], crowd
   return group;
 }
 
+const isOnLand = (on: Where): on is OnLand => on === 'green' || on === 'pavement';
+const isInTree = (ground: Ground, pos: Vec2, size: number): boolean =>
+  isTreeWithin(ground, pos, TREE_FREE_M + size * 0.3);
+
 /** Is the ground right for one more thing of a group? The first one stands on a spot that was looked at already. */
 function canStand(ground: Ground, pos: Vec2, on: OnLand | 'water', size: number): boolean {
   if (on === 'water') return floats(ground, pos.x, pos.y);
-  return mayStand(ground, pos.x, pos.y, on) && !isTreeWithin(ground, pos, TREE_FREE_M + size * 0.3);
+  return mayStand(ground, pos.x, pos.y, on) && !isInTree(ground, pos, size);
 }
 
 const besideStreet = (ground: Ground, { x, y }: Vec2) =>
