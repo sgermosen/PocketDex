@@ -11,7 +11,7 @@ export const friends = {
   nobody: 'Las amistades son gente conocida. Un adulto dice que sí a cada\u00a0una.',
 
   asks: {
-    question: 'Quiere hacer amistad. ¿Se\u00a0conocen?',
+    question: 'Quiere hacer amistad.\n¿Se\u00a0conocen?',
     yes: 'Sí, por favor',
     no: 'No, gracias',
     gone: 'Esta pregunta ya no está\u00a0aquí.',

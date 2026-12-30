@@ -265,7 +265,7 @@ test('whoever cannot read hears who asks, and both grown-ups of a family may hav
 
   await openFriends(mum);
   await expect(at(mum, `asks-${auntId}`)).toBeVisible();
-  await expect.poll(async () => (await said()).at(-1)).toMatch(/Would like to be friends\. Do.you know each.other\?$/);
+  await expect.poll(async () => (await said()).at(-1)).toMatch(/Would like to be friends\.\sDo you know each\sother\?$/);
   await at(mum, `yes-${auntId}`).click();
   await expect(at(mum, `friend-${auntId}`)).toBeVisible();
   // the yes of one is not the yes of the other
