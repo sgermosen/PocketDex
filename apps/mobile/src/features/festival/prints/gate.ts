@@ -81,7 +81,7 @@ export function gateOf({ inks: { key, second }, accent, sky, sign, open }: GateL
   return {
     ground: [
       open
-        ? { d: rays(160, 110, 50, 109, 26, { turn: 3 }), fill: second, opacity: 0.55 }
+        ? { d: rays(160, 110, 50, 116, 26, { turn: 3 }), fill: LIGHT, opacity: 0.7 }
         : { d: screen(160, 104, 60, 104, 8, 2.2), fill: second, opacity: 0.8 },
       ...piece(meadow, mix(second, PAPER, 0.42), 2.6),
       { d: grain(8, 182, 304, 17, 34, 3), fill: key, opacity: 0.5, clip: meadow },

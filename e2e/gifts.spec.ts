@@ -18,6 +18,8 @@ async function openGifts(game: Game): Promise<void> {
 }
 const give = (game: Game, to: string, emote: EmoteId, item?: string) =>
   game.do((g, body) => g.services.net.call('POST /v1/gifts', { body }), { to, emote, ...(item ? { item } : {}) });
+const endFriendship = (game: Game, other: string) =>
+  game.do((g, id) => g.services.net.call('DELETE /v1/friends/:id', { params: { id } }), other);
 
 /** One finger pulls it to and fro, as a child does. */
 async function shake(game: Game): Promise<void> {
@@ -155,13 +157,26 @@ test('friends of other families: whom, what, and what happens when a friendship 
   await at(mum, 'send').click();
   await expect(at(mum, 'gift-sent')).toBeVisible();
 
-  // a friendship ends while its parcel is packed: nobody is chosen any more, and no button does nothing
+  // a friendship ends while its parcel is packed. The phone hears of it when its connection comes back: no button is left that does nothing
   await at(mum, 'another').click();
   await at(mum, `whom-${dadId}`).click();
   await at(mum, 'next').click();
-  await at(mum, 'emote-hi').click();
-  await dad.do((g, id) => g.services.net.call('DELETE /v1/friends/:id', { params: { id } }), me);
+  await endFriendship(dad, me);
+  await mum.do((g) => g.offline(true));
+  await mum.do((g) => g.offline(false));
   await expect(at(mum, 'give-whom')).toBeVisible();
+  await expect(at(mum, `whom-${dadId}`)).toHaveCount(0);
+  await expect(at(mum, 'next')).toBeDisabled();
+
+  // or the server says it, and somebody else can be chosen
+  await becomeFriends(dad, mum);
+  await at(mum, `whom-${dadId}`).click();
+  await at(mum, 'next').click();
+  await at(mum, 'emote-hi').click();
+  await at(mum, 'next').click();
+  await endFriendship(dad, me);
+  await at(mum, 'send').click();
+  await expect(at(mum, 'note')).toContainText('This parcel cannot go there.');
   await expect(at(mum, `whom-${dadId}`)).toHaveCount(0);
   await expect(at(mum, 'next')).toBeDisabled();
   await becomeFriends(mum, dad);
@@ -173,7 +188,7 @@ test('friends of other families: whom, what, and what happens when a friendship 
   await openGifts(mum);
   await expect(at(mum, 'parcel')).toHaveAccessibleName(/^A parcel from /);
   await mum.picture('two-parcels', all);
-  await aunt.do((g, id) => g.services.net.call('DELETE /v1/friends/:id', { params: { id } }), me);
+  await endFriendship(aunt, me);
   // it may still stand there for a moment. Whoever touches it then finds the next one
   await expect(async () => {
     if (!(await at(mum, 'lovely').isVisible())) await at(mum, 'parcel').click({ timeout: 1000 });

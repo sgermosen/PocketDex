@@ -70,6 +70,13 @@ no difference. `Toggle`, `Segmented`, `TabBar` and `LookPicker` show how it is d
 **Seen from outside** (2026-12-29-a, T-071): `npm run e2e -- everybody -g garden` still visits **every** screen. Playwright 1.63 gives a test `config.grep = /.*/`, whatever stands on the command line, so `wanted` in `everybody.spec.ts` never leaves one out (seen with `-g placeGlobe`: the first person needed two minutes, and the wardrobe was named).
 What works, tried in a small folder: `e2e/playwright.config.ts` still knows the command line and writes the words after `-g` into `process.env.E2E_ASKED ??= …`; the programs that play the tests inherit it, and `wanted` asks there.
 
+**Seen from outside** (2026-12-29-a, whoever looked over T-028, 07:16 UTC), only in the browser: in a row a text is never narrower there than its longest word, because React Native for the web gives `min-width: 0` to `View` but not to `Text`. So with letters of 2.0 on 320 points
+*lantern* sticks out of its pocket in the bag when two pockets share a row (`.shots/shell/a-long-note-large-letters.en.png`), and `tearsIn` finds nothing torn. A phone makes the word smaller. `minWidth: 0` for the web in `Words.tsx` would make all of them alike; `Toasts.tsx`, `Tag.tsx` and the `Legal*` files each say it for themselves today.
+
+**Seen from outside** (2026-12-29-a, T-053): after a fold a list that is led by `useGuide` is pulled back, until a finger has scrolled it once. `ui/surfaces/same-place.ts` stays `folded` for as long as nobody scrolls. When something in the list gets higher minutes later (another card opens on the
+poster of a festival, a present was collected on the board of quests), `look` answers with the old place and begins its 500 ms anew, and in these 500 ms every step of `guide.show()` is taken back. Tried with `createSamePlace` alone: fold at 1 s, 40 points more at 11 s, then `look(20)`, `look(60)`, `look(120)`
+all answer 0. A change of the length alone, long after the fold (same width, more than `HANDS_BUSY_MS` since the last change), could end `folded`; or `useGuide` says that it leads.
+
 ## Easy to get wrong
 - Letters of the phone up to 200 % are normal in families with grandparents. A text that is cut is worse than a page that scrolls. Never lower `grow` to make a test green
 - "Big buttons" means **without a gesture**, not only bigger: hold, draw, swipe and rhythm have a way with single touches. In a duet both people may touch one after the other

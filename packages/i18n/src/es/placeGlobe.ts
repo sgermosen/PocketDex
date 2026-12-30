@@ -15,7 +15,7 @@ export const placeGlobe = {
   },
   leaves: {
     open: '¿Qué se envía?',
-    title: 'Nunca el lugar de tu globo',
+    title: 'Nunca el lugar de\u00a0tu\u00a0globo',
     text: 'Para dibujar las calles, este teléfono pide a nuestro servidor cuadrados grandes del mapa, de unos 5 a 10 kilómetros de lado, sin dar nombre ni cuenta. Eso dice qué ciudad es, no qué calle. Una cuenta solo recibe un número del 0 al 63: dice qué criaturas son comunes ahí.',
     more: 'Leer todo',
   },
@@ -23,7 +23,7 @@ export const placeGlobe = {
   here: {
     title: 'Aquí, donde estamos',
     once: 'Este teléfono mira una sola vez dónde está, y después ya no.',
-    stays: 'Lo que averigua se queda en él. El mapa se abre ahí, y tú eliges el punto exacto.',
+    stays: 'Lo que averigua se queda en él. El mapa se abre ahí, y tú eliges el punto\u00a0exacto.',
     look: 'Mirar una vez',
     looking: 'Mirando…',
     window: 'Va más rápido cerca de una ventana o\u00a0al\u00a0aire\u00a0libre.',

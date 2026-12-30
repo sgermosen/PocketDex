@@ -228,6 +228,16 @@ describe('the picture of the garden', () => {
       }
   });
 
+  it('cuts no small thing in half with its edge', () => {
+    for (const { name, screen, garden, pose } of framed)
+      for (const { x, z, wide } of [...garden.mushrooms, BASKET, BALL]) {
+        const { left, right } = boxOf({ x, z }, [0, 0.25], wide, pose, screen)!;
+        const where = `${name}, at ${x} ${z}`;
+        expect(left, where).toBeGreaterThan(0);
+        expect(right, where).toBeLessThan(screen.width);
+      }
+  });
+
   it('looks past somebody who is in the way, and over a whole row', () => {
     const viewWith = (...others: Array<{ x: number; z: number; height: number }>) =>
       freeView(
@@ -379,11 +389,13 @@ describe('what they do all day', () => {
     buddy?: string;
     calm?: boolean;
     seed?: string;
+    /** Where the camera stands. */
+    eyes?: () => Point | null;
   }
   /** A garden with real walking, but without a picture. */
-  function open({ garden, people, buddy, calm = false, seed = 'test' }: Play) {
+  function open({ garden, people, buddy, calm = false, seed = 'test', eyes }: Play) {
     let time = 0;
-    const life = createLife(seeded(seed), () => garden);
+    const life = createLife(seeded(seed), () => garden, eyes);
     const spots = placesFor(
       garden,
       people.map(({ uid }) => uid),
@@ -529,6 +541,39 @@ describe('what they do all day', () => {
     play(240);
     expect(near().filter((uid) => !before.includes(uid))).toEqual([]);
     expect(log.slice(start).filter((idea) => idea.do === 'walk').length).toBeGreaterThan(5);
+  });
+
+  it('lets nobody step between our eyes and a friend that we look at', THOROUGH, () => {
+    /** Metres from here to the line between two places. */
+    const beside = ({ x, z }: Point, a: Point, b: Point): number => {
+      const [dx, dz] = [b.x - a.x, b.z - a.z];
+      const share = Math.min(1, Math.max(0, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz)));
+      return Math.hypot(a.x + dx * share - x, a.z + dz * share - z);
+    };
+    let walks = 0;
+    for (let i = 0; i < 20; i++) {
+      let us: Point | null = null;
+      const people = awake(5 + (i % 3) * 4);
+      const { life, pilots, log, play } = open({ garden: gardenWith(3), people, seed: `look ${i}`, eyes: () => us });
+      play(10 + i);
+      const star = pilots.get(`friend-${i % 5}`)!;
+      const others = [...pilots].filter(([, pilot]) => pilot !== star);
+      life.watch(`friend-${i % 5}`);
+      us = { x: star.goal.x + ((i % 5) - 2) * 0.7, z: star.goal.z + 3.3 };
+      // whoever is on the way may finish it
+      play(6);
+      const eyes = us;
+      const gaps = (): number[] => others.map(([, { at }]) => beside(at, star.at, eyes));
+      const before = gaps();
+      const start = log.length;
+      play(60, () => {
+        for (const [who, gap] of gaps().entries())
+          if (gap < Math.min(0.5, before[who]! - 0.05)) throw new Error(`${i}: ${others[who]![0]} is in the picture`);
+      });
+      walks += log.slice(start).filter((idea) => idea.do === 'walk').length;
+    }
+    // life goes on around them
+    expect(walks).toBeGreaterThan(60);
   });
 
   it('lets a new friend stand in its pot for a while, and out at once when the pot is needed', () => {

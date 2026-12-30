@@ -45,6 +45,8 @@ const NAP_S = 20;
 const NEIGHBOUR = 1.35;
 /** So much room stays free around somebody that we look at: nobody walks into the picture. */
 const PICTURE = 1.45;
+/** And so much to both sides of the line from its face to our eyes. */
+const SIGHT = 0.35;
 const FAR = 2.7;
 /** Turning and setting off takes a moment. */
 const SET_OFF_S = 1.2;
@@ -55,7 +57,8 @@ const RIPPLE_EVERY_S = 45;
 const GREET_EVERY_S = 25;
 const WATCHED_EVERY_S = 5;
 
-export function createLife(dice: () => number, garden: () => Garden) {
+/** `eyes` = the place on the ground from where we look. */
+export function createLife(dice: () => number, garden: () => Garden, eyes: () => Point | null = () => null) {
   let all: Somebody[] = [];
   let buddy: string | null = null;
   let watched: string | null = null;
@@ -89,6 +92,8 @@ export function createLife(dice: () => number, garden: () => Garden) {
     const { wide } = who;
     const others = all.filter((other) => other !== who).map((other) => ({ ...other.at, wide: other.wide }));
     const legs = walkers().flatMap((other) => (other === who ? [] : other.legs));
+    const [looked, us] = [star(), eyes()];
+    if (looked && us && looked !== who) legs.push({ from: looked.at, to: us, wide: SIGHT });
     const way = wayTo({ ...who.at, wide }, to, garden(), others, legs);
     if (!way) return null;
     let long = 0;

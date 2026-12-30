@@ -3,7 +3,7 @@ import { hash01 } from '@game/core';
 import type { V3 } from '../math.ts';
 import { clamp, distance, mix, smooth } from '../math.ts';
 import type { Garden } from './garden-places.ts';
-import { BASKET, MUSHROOMS, POT } from './garden-places.ts';
+import { BASKET, POT } from './garden-places.ts';
 
 export interface Flight {
   at: V3;
@@ -22,8 +22,8 @@ const FAR = 6;
 export const sizeSeenFrom = (eye: V3, at: V3): number => clamp(distance(eye, at) / FAR, 0.01, 1);
 
 /** Mushrooms, the basket and the edges of the pots. */
-export const perchesOf = ({ pots }: Garden): V3[] => [
-  ...MUSHROOMS.map(({ x, z, size }): V3 => [x, 0.26 * size, z]),
+export const perchesOf = ({ pots, mushrooms }: Garden): V3[] => [
+  ...mushrooms.map(({ x, z, size }): V3 => [x, 0.26 * size, z]),
   [BASKET.x, 0.43, BASKET.z],
   ...pots.map(({ x, z }): V3 => [x - 0.2, POT.rim + 0.2, z + 0.2]),
 ];
