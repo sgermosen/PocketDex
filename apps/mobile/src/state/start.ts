@@ -4,6 +4,7 @@ import { languageOf } from '@game/i18n';
 import { backstage, services } from '../services/index.ts';
 import { watchForeground } from './foreground.ts';
 import { emptyVaultOfFreshInstallation } from './fresh-installation.ts';
+import { hearNotice } from './hear.ts';
 import { engine, payments, useDevice, useGame, useSession, useWorld } from './index.ts';
 import { createPackKeeper, packsFor } from './packs.ts';
 
@@ -22,21 +23,14 @@ const quietly = (job: Promise<unknown>): void => {
 
 function hear(message: ServerMessage): void {
   party.hear(message);
-  if (message.t !== 'notify') return;
-  switch (message.topic) {
-    case 'approval':
-      return quietly(session.refreshApprovals());
-    case 'live':
-      return quietly(game.refreshLive());
-    case 'family':
-      return quietly(useSession.getState().refresh());
-    case 'safety':
-      quietly(useSession.getState().refresh());
-      return game.sendSoon(0);
-    default:
-      // gift, trade, friend, state: the player may have changed
-      game.sendSoon(0);
-  }
+  quietly(
+    hearNotice(message, {
+      sync: () => game.sendSoon(0),
+      refresh: () => useSession.getState().refresh(),
+      refreshApprovals: session.refreshApprovals,
+      refreshLive: game.refreshLive,
+    }),
+  );
 }
 
 let started: Promise<void> | null = null;

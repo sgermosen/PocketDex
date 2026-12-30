@@ -31,6 +31,19 @@ export interface Neighbour {
   wide?: number;
 }
 
+/** Fringe of a curly head, in shares of its radius. */
+const CURLS: readonly Point[] = [
+  [-1, -0.1],
+  [-0.72, -0.52],
+  [-0.5, -0.36],
+  [-0.24, -0.66],
+  [0, -0.46],
+  [0.26, -0.66],
+  [0.5, -0.36],
+  [0.74, -0.52],
+  [1, -0.1],
+];
+
 /** The head alone, for people who look out of something. */
 export function head(
   { ink, piece, flat, line, smile }: Press,
@@ -56,7 +69,10 @@ export function head(
       break;
     case 'curls':
       behind.push(...piece(scallop(x, y - r * 0.28, r * 1.5, 11, r * 0.16), hair, width));
-      top.push(...flat(cap(0.5), hair), ...line(curve([[x - r * 0.92, y - r * 0.24], [x - r * 0.6, y - r * 0.62], [x - r * 0.2, y - r * 0.5], [x + r * 0.2, y - r * 0.66], [x + r * 0.6, y - r * 0.5], [x + r * 0.94, y - r * 0.22]]), width));
+      top.push(
+        ...flat(`${curve(CURLS.map(([cx, cy]): Point => [x + cx * r, y + cy * r]), false, 1.3)}Z`, hair),
+        ...line(curve(CURLS.map(([cx, cy]): Point => [x + cx * r, y + cy * r]), false, 1.3), width),
+      );
       break;
     case 'bun':
       behind.push(...piece(oval(x, y - r * 1.3, r * 0.5, r * 0.44), hair, width));

@@ -9,8 +9,8 @@ status: taken
 since: 2026-12-29 23:40
 by: 2026-12-29-a
 needs: []
-files: [apps/mobile/src/state/packs.ts (new), apps/mobile/src/state/start.ts, apps/mobile/src/services/assemble.ts, apps/mobile/test/packs.test.ts (new), apps/server/src/routes/public.ts, apps/server/test/public.test.ts, apps/server/README.md]
-verify: npx vitest run --project mobile packs && npx vitest run --project server public && npm run typecheck
+files: [apps/mobile/src/state/packs.ts (new), apps/mobile/src/state/start.ts, apps/mobile/src/services/assemble.ts, apps/mobile/test/packs.test.ts (new), apps/mobile/src/state/hear.ts (new), apps/mobile/test/hear.test.ts (new), apps/server/src/routes/public.ts, apps/server/test/public.test.ts, apps/server/README.md]
+verify: npx vitest run --project mobile packs test/hear && npx vitest run --project server public && npm run typecheck
 parts: []
 ---
 
@@ -76,11 +76,13 @@ their stories in their own scenery. The egg turns into the figure as soon as its
 **Missing:** the review. All steps of `npm run check` were run one by one on 30 December at 02:10: types, looks, content and backlog were green; lint and four unit tests were red in files that others were writing at that minute (T-050, T-078, T-103, T-109), nothing of this task.
 `infra/smoke.mjs` asks for its file as a guest now; that was not run against a server that is out in the world.
 
-**Next step:** `npx vitest run --project mobile packs && npx vitest run --project server public`, `npm run check`, then `done`.
+**Next step:** the `verify` command, `npm run check`, then `done`.
 
 **Seen from outside** (30 December, 04:12, by the second pair of eyes of T-064)
 - `hear()` in `apps/mobile/src/state/start.ts`: the topic `state` only sends what waits. But the server says `state` whenever the live line has opened again, so everything that was said on `family` and `approval` while it was closed is lost: a child who joined, a yes of a grown-up. The lists of T-064 load on `state` since
   today; the session should do the same (`refresh()` and `refreshApprovals()`, quietly). Test: `test/state/start.test.ts` or where `hear` is tested, one case for each of the two.
+- **Repaired** (04:18): what the app does with a call of the server is in `state/hear.ts` now, with a test for each of the two. `state` loads the family again, and with it the open questions: `refresh()` asks for them when there are any and
+  forgets them when there are none. A missed `live` was never lost: every answer to a sync names the version of the festivals.
 
 **Decisions**
 - *The keeper is asked with the heart-beat of the app (every 30 seconds in front) instead of watching the player* (step 6 said: when `realms`, `creatures` or the day are another object). With nothing to do it only compares a few names, so it is cheap, no change

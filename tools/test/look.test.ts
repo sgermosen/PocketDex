@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
-import { asText, PHONE, readLog, wish, wishesIn } from '../look.mjs';
+import { asText, readLog, wish, wishesIn } from '../look.mjs';
 import { fate, heard, troubles } from '../parade.mjs';
 import { alone } from '../save.mjs';
 
@@ -47,23 +47,25 @@ describe('a look at a screen on a machine of GitHub', () => {
 });
 
 describe('a look at the real app on an emulator', () => {
-  it('goes to another machine than a look with the browser', () => {
+  it('goes to another machine than a look with the browser, and an iPhone to a third one', () => {
     const messages = [
       wish({ name: 'a', files: 'album', titles: '' }),
-      wish({ name: 'b', files: PHONE, titles: 'title|garden' }),
+      wish({ name: 'b', files: 'phone', titles: 'title|garden' }),
+      wish({ name: 'c', files: 'iphone', titles: '' }),
     ];
     const said = execFileSync('node', ['tools/look.mjs', '--wishes'], {
       cwd: root,
       encoding: 'utf8',
       env: { ...process.env, MESSAGES: JSON.stringify(messages) },
     });
-    const [wishes, phones] = said
+    const [wishes, phones, iphones] = said
       .trim()
       .split('\n')
       .map((line) => JSON.parse(line.slice(line.indexOf('=') + 1)));
-    expect(said).toMatch(/^wishes=.*\nphones=/);
+    expect(said).toMatch(/^wishes=.*\nphones=.*\niphones=/);
     expect(wishes.map((one: { name: string }) => one.name)).toEqual(['a']);
     expect(phones).toEqual([{ name: 'b', files: 'phone', titles: 'title|garden' }]);
+    expect(iphones).toEqual([{ name: 'c', files: 'iphone', titles: '' }]);
   });
 
   it('leaves out what an emulator mumbles in between', () => {
