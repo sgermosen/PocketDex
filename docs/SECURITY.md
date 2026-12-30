@@ -23,6 +23,11 @@ The support team sees no address, no name of a family, no name that a child has 
 somebody can turn the pages of the list (invented names, levels, days), but opens at most 300 players and turns at most 150 pages an hour, and both leave a line in the log, never with what was typed. Every family reads
 in its export on which days somebody of the team has opened one of its players.
 
+**A change of the running game** (role _editor_: festivals, offers, news, switches) has one author and reaches everybody, so nothing large can hide in it. The server refuses an offer for
+buttons that contains a pass, a creature, anything that is left to luck, or more than one person may give alone; quests of a festival that give more than that; an offer
+for money with another price than in the stores, or with something that money must not buy; and every word of the lists that we do not write, in all languages. The page shows the same check first
+(`checkLive` in `packages/content`). Every version stays in the database with the id of the colleague, and in the audit log. What is published is public at once: never put a plan or a name there.
+
 ## 2. Anti-automation, in layers
 
 1. **Genuine app, genuine device.** iOS *App Attest* and Android *Play Integrity*, verified on the server. Every sensitive request (order,

@@ -43,6 +43,7 @@ them: `__game.nav.push('gallery', { page: 'posters' })`. `npm run look -- phone 
 
 ## Without a release
 
-Operators can also create a festival in the admin console (*Live → Festivals*) with creatures that are already in the app. It is stored as live configuration, needs a
-second person's approval and reaches the phones within minutes. Its poster gets a general print: the icon of the festival in front of rays, in its
-own colours.
+Operators can also create a festival in the admin console (*Live → Festivals*) with creatures that are already in the app. It is stored as live configuration and
+reaches the phones within a minute. One editor publishes it alone, so it cannot give away anything large: all its quests together at most what one person of the team may
+give to a player alone (`BALANCE.support`), no Keeper Pass, no dream pot, and creatures of this festival only to meet or to grow. Page and server refuse everything
+else in the same words. Its poster gets a general print: the icon of the festival in front of rays, in its own colours.

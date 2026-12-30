@@ -135,8 +135,9 @@ function festivalProblems(e: EventDef, raw: RawContent, live: LiveConfig): Conte
   const time = windowProblem(e.window);
   if (time) error(time);
   const wild = e.species.filter((id) => byId(raw.species, id)?.rarity !== 'legendary' && !live.disabledSpecies.includes(id));
-  // The engine first picks the festival, then one of its creatures. With nobody to pick, no creature could appear at all.
-  if (e.spawnShare > 0 && !wild.length) error('has no creatures that may appear, so its share of wild creatures must be 0');
+  // Families would read of guests who never come. Switched off it promises nothing: that has to work in an emergency.
+  if (e.spawnShare > 0 && !wild.length && !live.disabledEvents.includes(e.id))
+    error('has no creatures that may appear, so its share of wild creatures must be 0');
   for (const [stat, times] of Object.entries(e.bonus ?? {})) {
     if (!(times >= BONUS_LIMITS.min && times <= BONUS_LIMITS.max))
       error(`has a bonus for ${stat} outside ${BONUS_LIMITS.min} to ${BONUS_LIMITS.max}`);
