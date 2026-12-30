@@ -1,35 +1,46 @@
 Somebody was in the middle of this when it was saved: it did not pass the type check yet.
 To go on with it: git apply --3way tasks/unfinished/d334d4.patch && rm tasks/unfinished/d334d4.patch
 
-diff --git a/tools/test/look.test.ts b/tools/test/look.test.ts
-index 3a1b39406bbcea4831c515a0410c7934ad3ac916..13ba42c8a61fda5c230b91b4a585495ba77ef590 100644
---- a/tools/test/look.test.ts
-+++ b/tools/test/look.test.ts
-@@ -93,7 +93,11 @@ describe('a look at the real app on an emulator', () => {
+diff --git a/packages/content/test/words.test.ts b/packages/content/test/words.test.ts
+index 0c373364e47e709028427e8f43e934dca21e5016..5dee377687156a993ddf7cc601ca18466412f932 100644
+--- a/packages/content/test/words.test.ts
++++ b/packages/content/test/words.test.ts
+@@ -1,8 +1,8 @@
+ /** The list of words that we do not write: each entry with a sentence that it refuses and a good one that it lets through. */
+ import { describe, expect, it } from 'vitest';
+ import { FORBIDDEN_WORDS, forbiddenWord, translations, WHY_NOT, type Why } from '../src/index.ts';
+-import { pattern } from '../src/words.ts';
+-import { SENTENCES } from './support/sentences.ts';
++import { HEARD_IN_NAMES, heardInName, pattern } from '../src/words.ts';
++import { NAMES, SENTENCES } from './support/sentences.ts';
  
-   it('hears what the app says about itself, and nothing else', () => {
-     expect(heard('PARADE begins title-dark garden')).toEqual({ kind: 'begins', names: ['title-dark', 'garden'] });
--    expect(heard('PARADE photo title-dark 31')).toEqual({ kind: 'photo', name: 'title-dark', words: '31' });
-+    expect(heard('PARADE photo credits 31 s, on paper')).toEqual({
-+      kind: 'photo',
-+      name: 'credits',
-+      words: '31 s, on paper',
-+    });
-     expect(heard("'PARADE stumbles garden no pot is free'")).toEqual({
-       kind: 'stumbles',
-       name: 'garden',
-@@ -103,6 +107,14 @@ describe('a look at the real app on an emulator', () => {
-     expect(heard("'VRTMaterialManager lookup:', 'FOUND'")).toBeNull();
+ const reasons = Object.keys(WHY_NOT) as Why[];
+ const languages = Object.keys(FORBIDDEN_WORDS);
+@@ -81,3 +81,27 @@ describe('a forbidden word', () => {
+     expect(() => forbiddenWord('Olá!', 'pt')).toThrow('no list of forbidden words for "pt"');
    });
- 
-+  it('sees that nobody can read the clock of the phone on a page of paper', () => {
-+    const edge = (words: string) => `  DisplayPolicy\n    mLastStatusBarAppearanceRegions=\n      ${words}\n    mSafeMode=false`;
-+    const white = 'AppearanceRegion{ bounds=[0,0][540,1200]}';
-+    expect(whiteClock(edge(white))).toBe(white);
-+    expect(whiteClock(edge('AppearanceRegion{LIGHT_STATUS_BARS bounds=[0,0][540,1200]}'))).toBeNull();
-+    expect(whiteClock('an older Android')).toBeNull();
+ });
++
++/** Two words become one name, and the rude one hides in the middle, where nobody looks for a whole word. */
++describe.each(languages)('a name in %s', (language) => {
++  const bad = NAMES[language]!.map(([name]) => ({ name: name.replace(/[[\]]/g, ''), part: /\[(.+)\]/.exec(name)![1]! }));
++
++  it('is refused for a part that everybody hears', () => {
++    for (const { name, part } of bad) expect(heardInName(name, language), name).toBe(part);
 +  });
 +
-   it('collects complaints of the engine, each of them once', () => {
-     const line = (at: string, address: string) =>
-       `12-30 03:07:${at}.100  2931  2994 E Viro    : Unable to load texture ${address}`;
++  it('may look like a rude one', () => {
++    expect(NAMES[language]!.map(([, good]) => good).filter((good) => heardInName(good, language))).toEqual([]);
++  });
++
++  it('has an example for every part on the list', () => {
++    const parts = HEARD_IN_NAMES[language]!;
++    expect(parts.filter((part) => !bad.some(({ name }) => new RegExp(part, 'iu').test(name)))).toEqual([]);
++  });
++});
++
++it('a name is never compared with the list of the wrong language', () => {
++  expect(heardInName('Nadapack', 'en')).toBeNull();
++  expect(heardInName('Nadapack', 'es')).toBe('pack');
++  expect(() => heardInName('Olá', 'pt')).toThrow('no list of forbidden words for "pt"');
++});

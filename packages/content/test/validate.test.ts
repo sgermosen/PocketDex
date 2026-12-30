@@ -82,6 +82,11 @@ describe('the check refuses', () => {
       'sounds like another franchise',
     ],
     [
+      'a name in which one hears a rude word',
+      (raw) => Object.assign(firstOf(raw), { name: 'Spazzle' }),
+      'lets people hear "Spaz", and that is a rude word in some countries',
+    ],
+    [
       'two creatures with one name',
       (raw) => Object.assign(raw.species[1]!, { name: firstOf(raw).name.toUpperCase() }),
       'is already used by',

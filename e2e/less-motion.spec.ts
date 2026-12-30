@@ -41,8 +41,9 @@ test('a ribbon that is held draws itself slowly', async ({ game }) => {
 });
 
 test('under a page of paper the 3D picture rests, and it wakes up again', async ({ game }) => {
+  test.setTimeout(120_000 * PATIENCE);
   await game.page.emulateMedia({ reducedMotion: 'reduce' });
-  await game.open({ age: 'adult' });
+  await game.open({ age: 'adult', stage: true });
   const rests = () => game.do((g) => g.state().stageRests);
   for (const page of ['credits', 'family'] as const) {
     await game.do((g, page) => g.nav.push(page), page);
