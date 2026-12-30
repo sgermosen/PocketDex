@@ -84,7 +84,20 @@ What speaks for the picture: two tests photograph it on the screen of the first 
 seen by a camera.
 For the last box: 3.4 to 3.6 of the release checklist hold for the app, the tests are named there; `npm run check` belongs to whoever reviews.
 
-**Decisions**
+**Decisions of the second pair of eyes** (30 December, somebody who had not built it; each of them has a test)
+- **A second touch at the same place decides nothing** (`FirstMoments` in `Leaf`). Whoever touched *Add a child* twice had chosen an age without seeing the question, *Next* twice was *Not now*, and a child's touch opened the question for the camera.
+- **One misread letter costs one letter.** The field came back empty after a wrong code, and nobody said that seven or nine letters are not a code. The letters stay now, the page of a wrong code that was **typed** asks first whether every letter is
+  the same, and *Next* leads on when the whole code stands there already.
+- **A code that the server has refused is not sent again** (`refused` in `ReadCode`). The camera still points at the old picture when somebody asks for another one: it jumped back at once, and each jump was one of the five free tries.
+- **The question at the door waits while another phone reads the code** (`useUndisturbed` in `nav/`). The rooms of the grown-ups stay open for five minutes and a code works for ten, so *Is a grown-up still here?* lay on the picture that the other phone
+  was looking at. It comes as soon as somebody goes on.
+- **A grown-up who comes back from the page of the account hears *Hello*.** It said *The code is for the other phone*, as if somebody held the wrong one.
+- **Who came in with the last code is said before there is a new one** (`Arrival.remember`): "New code" forgot about them, and they counted as somebody who has always been there.
+- **A full table says so before three pages are filled in**, also behind *Add a child* on the page of the account.
+- **Four-year-olds hear *Who do you want to be?***: it is the one page of this way that belongs to the child.
+- *Go on with the other phone?* asks grown-ups only: the server calls every child's address confirmed.
+
+**Decisions of the one who built it**
 - **Both phones ask the same question.** *Who will play on the other phone?* here, *Who will play on this phone?* there. So the list of children is a row of answers and not an administration.
 - **`pairPhone { add: true }`** (new in `contracts/nav.ts`) begins with the new child: whoever touches *Add a child* somewhere else does not have to touch it a second time.
 - **The number of chairs stands in `FAMILY_CHAIRS` in `packages/core/src/api.ts`.** It lived only inside of the server (`families.ts`), and the phone has to know it to say "all chairs are taken" before somebody has filled in three pages.
