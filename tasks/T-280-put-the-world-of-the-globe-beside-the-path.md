@@ -81,3 +81,12 @@ fourth the way is the lightest thing, then the things beside it, then the patche
 
 **What the lead asked for at 10:42 UTC:** the library is a page with thin pale lines and a sewn margin; the garden is a softer green, with darker trees; the stripes of the fair are straight and equally wide; trees beside the way are low. There are no
 names on the map of the walk: all words stand on the panels.
+
+**Seen by the lead, 11:18 UTC**, on a photo of the real Android app with the camera of the game itself (code of 11:01, `globe-walk` of the look `phone-mya0ykbs`): quilt and stones are lovely, and the keeper stands above the card. **But whoever looks across the way sees nothing of Cozy Hollow:** eight patches, three tufts, two bushes.
+The groups stand now left, now right, every 12 to 18 metres, so there is one every 24 to 36 metres on a side, and the picture of a narrow phone is only about 8 metres wide where the keeper stands. Two ways that cost little:
+- up to 80 m from home a group on *both* sides of each stop
+- a second, loose row 14 to 35 m beside the way, large things only (armchair, tower of cushions, lamp tree): then something stands in the middle distance from everywhere
+
+Count it instead of looking for it: from 24 points on the ways within 80 m of home, along the way and across it, how many things of the globe lie inside the picture between 5 and 45 m? Never none, mostly two or more. That is a test of a few lines (`packages/globe/test/`), for all eight globes, with the limits of triangles as they are.
+
+And one line in `e2e/stage.spec.ts`: `stroll` puts a scene of its own over the one of the screen (`g.scene({ kind: 'globe', view: 'follow' })`), and that one does not know what the panels cover, so the keeper stands behind the card in `globe-walk.en.png`. `g.nav.reset('globe')` instead shows what a child sees, as `goForAWalk` in `debug/parade.ts` does since 11:02 UTC.
