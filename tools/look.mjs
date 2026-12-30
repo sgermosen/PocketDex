@@ -24,7 +24,7 @@ import { save } from './save.mjs';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const SHOTS = '.shots';
 /** Longer than any machine is allowed to work on it, counted from the moment when it begins. */
-const MINUTES = 105;
+const MINUTES = 160;
 /** On a bad day GitHub has no machine for a long time. */
 const QUEUE_MINUTES = 180;
 

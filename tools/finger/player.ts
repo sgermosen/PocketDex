@@ -9,8 +9,11 @@ import { canBeMet, find, listed, middle, nameless, spoken, whereabouts } from '.
 
 /** Whoever has touched something and sees nothing happen touches it again, after this part of the patience. */
 const AGAIN = 2 / 15;
-/** The machine of GitHub is taken away after 95 minutes (look.yml), and with it everything that was not written down yet. */
-const DAY_MS = 75 * 60_000;
+/**
+ * The machine of GitHub is taken away after 150 minutes (look.yml), and with it everything that was not written down yet. The same day has
+ * taken 50 minutes there and more than 80: the machines are not all equally fast, and now and then the emulator has to be switched on again.
+ */
+const DAY_MS = 125 * 60_000;
 /** For everybody who plays in this program: a phone that is switched on again does not get a longer day. */
 const BEDTIME = Date.now() + DAY_MS;
 /** A quick finger. */
