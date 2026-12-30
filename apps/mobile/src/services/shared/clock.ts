@@ -108,7 +108,6 @@ export function createClock(
     return time + behind;
   }
   function notBefore(time: number): void {
-    console.log("NB", time/60000, "latest", latest/60000, "ahead", aheadBy/60000, "now", (phone.now()+wrongBy+behind)/60000);
     const isFromTheFuture = aheadBy > 0 && time > phone.now() + wrongBy + A_MOMENT;
     if (isFromTheFuture) return;
     latest = time && Math.max(latest, time);
@@ -120,7 +119,6 @@ export function createClock(
   return {
     clock: { now, tz: phone.tz },
     correctClock(ms) {
-      console.log("CORRECT", ms/60000, "behind", behind/60000, "wrongBy", wrongBy/60000, "says", phone.now()/60000, "latest", latest/60000);
       const wasTurnedBack = behind > 0;
       wrongBy += behind + ms;
       heard = true;
