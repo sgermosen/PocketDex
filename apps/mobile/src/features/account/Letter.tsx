@@ -47,8 +47,7 @@ export function Letter({ back, onManage }: { back: (() => void) | null; onManage
       setBusy(null);
     }
   }
-  const opened = (): Promise<void> =>
-    attempt('look', async () => ((await look()) ? null : t('account.letter.notYet')));
+  const opened = (): Promise<void> => attempt('look', async () => ((await look()) ? null : t('account.letter.notYet')));
   const again = (): Promise<void> =>
     attempt('send', async () => {
       await services.net.call('POST /v1/account/verification');

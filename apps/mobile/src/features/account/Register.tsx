@@ -1,3 +1,4 @@
+import { PASSWORD_LENGTH } from '@game/core';
 import type { ComponentRef } from 'react';
 import { useMemo, useRef, useState } from 'react';
 import type { TextInput } from 'react-native';
@@ -5,12 +6,11 @@ import { NetError } from '../../contracts/services.ts';
 import { nav, openOutside } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
 import { useDevice, useSession } from '../../state/index.ts';
-import { Button, LegalText, problemText, tell, TextField, toast, useText } from '../../ui/index.ts';
-import { PASSWORD_LENGTH } from '@game/core';
+import { Button, LegalText, problemText, TextField, tell, toast, useText } from '../../ui/index.ts';
 import { agreement, emailLooksRight, passwordNote, yearOk } from './account.ts';
+import { tellRefused } from './leaving.ts';
 import { AddressField, Leaf, Lines, Note, PasswordField } from './parts.tsx';
 import { readLegal } from './ReadLegal.tsx';
-import { tellRefused } from './leaving.ts';
 
 const PAGES = 4;
 /** Something about one of these belongs under its field. Everything else is said above both. */
@@ -57,7 +57,12 @@ export function Register({ back, code }: { back: (() => void) | null; code: stri
       tellRefused();
       // the account brought a player who has not seen the welcome yet: our page with the letter is gone
       if (nav.current !== 'account')
-        void tell({ title: t('account.letter.title'), text: t('account.letter.text'), icon: 'envelope', grownUp: true });
+        void tell({
+          title: t('account.letter.title'),
+          text: t('account.letter.text'),
+          icon: 'envelope',
+          grownUp: true,
+        });
     } catch (error) {
       setPassword('');
       // the account is there, and only the way of the game into it has stumbled: that comes later by itself
@@ -163,12 +168,7 @@ export function Register({ back, code }: { back: (() => void) | null; code: stri
     const field = no && FIELD_OF[no.code];
     const right = address && missing === 0;
     return (
-      <Leaf
-        key="address"
-        {...frame}
-        heading={t('account.register.addressTitle')}
-        footer={forward(right)}
-      >
+      <Leaf key="address" {...frame} heading={t('account.register.addressTitle')} footer={forward(right)}>
         {no && !field ? <Note icon="sign-careful" text={no.text} important /> : null}
         <AddressField
           value={email}

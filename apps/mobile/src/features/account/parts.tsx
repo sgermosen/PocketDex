@@ -1,13 +1,27 @@
 /** What the pages of the account share: one frame, one kind of note, and the two fields in which a grown-up types. */
+
+import { PASSWORD_LENGTH } from '@game/core';
 import type { ComponentRef, Ref } from 'react';
 import { useState } from 'react';
 import type { TextInput } from 'react-native';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
-import { PASSWORD_LENGTH } from '@game/core';
 import { nav, useLeaveGuard } from '../../nav/index.ts';
 import type { IconName } from '../../ui/index.ts';
-import { Card, colours, feel, Icon, mix, Page, SPACE, TextField, TOUCH, useText, useTheme, Words } from '../../ui/index.ts';
+import {
+  Card,
+  colours,
+  feel,
+  Icon,
+  mix,
+  Page,
+  SPACE,
+  TextField,
+  TOUCH,
+  useText,
+  useTheme,
+  Words,
+} from '../../ui/index.ts';
 
 /** Less than this: the picture gets smaller, so that the words and the next step stand on the screen together. */
 const LOW = 700;
@@ -41,7 +55,9 @@ export function Leaf({ title, back, icon, picture, heading, text, step, footer, 
   return (
     <Page title={title} ground="paper" onBack={nav.back} footer={footer} testID="account">
       <Animated.View
-        entering={calm ? FadeIn.duration(180) : FadeInDown.duration(260).withInitialValues({ transform: [{ translateY: 14 }] })}
+        entering={
+          calm ? FadeIn.duration(180) : FadeInDown.duration(260).withInitialValues({ transform: [{ translateY: 14 }] })
+        }
         style={[styles.leaf, low && styles.tight]}
       >
         {step ? <Steps {...step} /> : null}
@@ -237,5 +253,11 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium },
   sign: { width: 34, alignItems: 'center' },
   grow: { flex: 1, minWidth: 0 },
-  eye: { width: TOUCH - 8, height: TOUCH - 8, marginRight: -SPACE.small, alignItems: 'center', justifyContent: 'center' },
+  eye: {
+    width: TOUCH - 8,
+    height: TOUCH - 8,
+    marginRight: -SPACE.small,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

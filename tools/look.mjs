@@ -142,7 +142,8 @@ async function look(file, titles, trailers) {
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, bytes);
   }
-  console.log(said || `The run did not get as far as the tests: ${html_url}`);
+  if (!said) throw new Error(`The run did not get as far as the tests: ${html_url}`);
+  console.log(said);
   if (pictures.size)
     console.log(
       `Pictures:\n${[...pictures.keys()].map((one) => relative(process.cwd(), join(ROOT, SHOTS, one))).join('\n')}`,
@@ -157,7 +158,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.log(`wishes=${JSON.stringify(JSON.parse(process.env.MESSAGES ?? '[]').flatMap(wishesIn))}`);
   else if (args[0] === '--here') process.exitCode = here(args[1], args[2]);
   else if (wishesIn(wish({ name: 'try', file: args[0] ?? '', titles: after('-g')[0] })).length)
-    process.exitCode = await look(args[0], after('-g')[0] ?? '', after('--trailer'));
+    process.exitCode = await look(args[0], after('-g')[0] ?? '', after('--trailer')).catch((problem) => {
+      console.error(problem.message);
+      // 1 says that a test is red, this one that nobody has tested anything
+      return 3;
+    });
   else {
     console.error('npm run look -- <a file in e2e without .spec.ts> [-g "words in the title"]');
     process.exitCode = 2;

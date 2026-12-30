@@ -93,7 +93,13 @@ export function Child() {
   const t = useText();
   const { nickname } = useGame((g) => g.player.profile);
   return (
-    <Leaf title={t('account.kid.title')} back={null} picture={<Me />} heading={t.nickname(nickname)} text={t('account.kid.text')}>
+    <Leaf
+      title={t('account.kid.title')}
+      back={null}
+      picture={<Me />}
+      heading={t.nickname(nickname)}
+      text={t('account.kid.text')}
+    >
       <Button
         label={t('account.kid.leave')}
         icon="phone-pair"

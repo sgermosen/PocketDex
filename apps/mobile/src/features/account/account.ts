@@ -2,6 +2,7 @@
 import type { DeviceSession, FamilyInfo, MemberInfo } from '@game/core';
 import { DAY, dayKey, PASSWORD_LENGTH } from '@game/core';
 import type { Translator } from '@game/i18n';
+import { utf8ToBytes } from '@noble/hashes/utils.js';
 import type { LegalBlock, LegalWord } from '../../contracts/legal.ts';
 import type { SessionStore } from '../../contracts/state.ts';
 
@@ -96,3 +97,10 @@ interface Clock {
 /** The day on which everything would be gone. */
 export const lastDayFrom = ({ now, tz }: Clock): string => dayKey({ now: now + DAYS_TO_THINK * DAY, tz });
 export const dayOf = (at: number, tz: number): string => dayKey({ now: at, tz });
+
+// ---------------------------------------------------------------- what we have
+
+/** One name for every export, so that the next one takes the place of the last one. */
+export const FILE = 'family.json';
+/** For people, who will open it in an editor. */
+export const asFile = (everything: object): Uint8Array => utf8ToBytes(`${JSON.stringify(everything, null, 2)}\n`);
