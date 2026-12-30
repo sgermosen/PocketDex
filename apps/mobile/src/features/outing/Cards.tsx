@@ -152,7 +152,11 @@ export function TalkCard({ recap }: { recap: Recap | null }) {
     useGame.getState().run({ type: 'talk', speciesId: friend.species.id });
   };
   return (
-    <RecapCard icon="talk" title={t('outing.campfire.talk.title')}>
+    <RecapCard
+      icon="talk"
+      // who has walked alone takes the question home
+      title={t(recap && !recap.outing.together ? 'outing.campfire.talk.atHome' : 'outing.campfire.talk.title')}
+    >
       {friend ? <Portrait species={friend.species} size={72} prismatic={friend.prismatic} /> : null}
       <Words kind="story" align="center">
         {talked && friend

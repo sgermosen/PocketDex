@@ -41,7 +41,7 @@ export function CampfireScreen() {
     <View style={styles.screen} pointerEvents="box-none">
       <OnStage
         scene={{ kind: 'campfire', friends, keeper }}
-        instead={<PaintedFire />}
+        instead={<PaintedFire keeper={avatar} friends={friends} />}
         footer={
           <>
             <View style={styles.cards}>

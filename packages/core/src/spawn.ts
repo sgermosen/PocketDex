@@ -227,6 +227,10 @@ export const forecast = (content: GameContent, view: SpawnView, clock: Clock, ri
     .sort((a, b) => b.share - a.share)
     .slice(0, count);
 
+/** The family has seen all of it today, name and colours, and has said: this one shall come. */
+export const isPicked = ({ day }: Pick<PlayerState, 'day'>, id: SpeciesId): boolean =>
+  (day.uses[`guest:${id}`] ?? 0) > 0;
+
 /**
  * The visitors that a Cloud Ride can bring today. They are known and shown before a ride is used, and the player
  * chooses one: something that can be bought never depends on luck. The list stays the same from morning to evening;
@@ -246,6 +250,6 @@ export function rideGuests(content: GameContent, state: PlayerState, clock: Cloc
   // a festival can invite somebody who lives in this globe anyway
   return [...new Set(queue.map((r) => r.species.id))]
     .slice(0, places + shortcutsPerDay)
-    .filter((id) => !state.day.uses[`guest:${id}`])
+    .filter((id) => !isPicked(state, id))
     .slice(0, places);
 }

@@ -251,13 +251,14 @@ test('on a rainy day a Cloud Ride sends nobody outside', async ({ game }) => {
   // from here on nobody takes a step
   await open(game, 'cloud-ride');
   await button(game).click();
-  await game.page
-    .getByTestId(/^guest-/)
-    .first()
-    .click();
+  const guest = game.page.getByTestId(/^guest-/).first();
+  const [name] = (await guest.getAttribute('aria-label'))!.split(',');
+  await guest.click();
   await game.page.getByTestId('invite').click();
   await game.at('globe');
   await expect(game.control('Say hello')).toBeEnabled();
+  // the Mist has come over it on the way: a small child finds the one that it has picked by its name
+  await expect(game.page.getByTestId('screen-globe').getByText(name!, { exact: true })).toBeVisible();
   await game.picture('visitor-at-home', { also: ['small'] });
   await game.tap('Say hello');
   const { encounter, outing } = await player(game);

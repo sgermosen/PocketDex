@@ -41,6 +41,7 @@
     "e2e": "playwright test -c e2e/playwright.config.ts --trace off",
     "look": "node tools/look.mjs",
     "content:check": "tsx tools/content-check.ts",
+    "old-apps": "tsx tools/old-apps.ts",
     "looks:check": "npm run -s check -w @game/creature-factory --",
     "simulate": "tsx tools/simulate.ts",
     "load": "tsx tools/load.ts",

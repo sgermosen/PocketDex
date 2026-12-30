@@ -37,6 +37,7 @@ export const outing = {
     },
     talk: {
       title: 'Para contarnos',
+      atHome: 'Para contar en casa',
       done: 'Ya lo hablamos',
       after: 'Qué buena charla. {name} lo escuchó todo.',
     },
@@ -57,7 +58,7 @@ export const outing = {
       title: 'Gracias',
       together: 'Hoy cuidaron muy bien la luz entre los dos.',
       alone: 'Hoy cuidaste muy bien la luz.',
-      trail: 'Paseo número {count} de su Sendero Familiar',
+      trail: 'Paseo número {count} del Sendero Familiar',
     },
     night: {
       title: 'Buenas noches, teléfono.',

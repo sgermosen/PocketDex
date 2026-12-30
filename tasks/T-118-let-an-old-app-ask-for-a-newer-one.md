@@ -64,9 +64,9 @@ Nobody is thrown out of a walk: a child in the park cannot install anything. Gue
 - Everything in the live settings is public. A version is no secret
 
 ## Done when
-- [ ] The five ways into "too old" (number, 426, schema, unknown friend, unknown globe) each have a test, and in none of them a move or a friend gets lost
+- [x] The five ways into "too old" (number, 426, schema, unknown friend, unknown globe) each have a test, and in none of them a move or a friend gets lost
 - [ ] e2e with `g.stores.game.setState`: notice at the title, not during an outing; the row in the grown-ups' room; a guest child sees nothing but the notice. Pictures looked at in both languages
-- [ ] Rename a field of a command by hand: the test of step 7 turns red. Undo it
+- [x] Rename a field of a command by hand: the test of step 7 turns red. Undo it
 - [ ] `npm run check` is green
 
 **Seen from outside** (2026-12-30-a, 08:08 UTC, review of the rules). An older app and a newer server meet somebody else less often since today: everybody on a list of the content has own dice (`Rng.order`, `Rng.choose`), so one resting creature changes 5 % of the meetings and no longer 43 %. What is left: with other content on the server, 26 of 32 friends of a walk
@@ -84,8 +84,9 @@ Begun 30 December, 16:00 UTC. T-086 had built `live-check.ts` and `live-schema.t
 **Payments** (`state/payments.ts`): what was paid is handed in by an app that is too old as well, and such an app sells nothing new.
 **What people see** (step 5): `nav/newer.ts` (when Wick may speak, without React) and `nav/NewerNotice.tsx`, `features/parents/Version.tsx` (the card *too old* and the quiet row), `config.storePages` out of `brand.json`, the texts in both languages, `apps/mobile/test/ui/newer.test.ts`.
 **What an old app cannot know** (both letters): `createContent` leaves out an offer with a thing that this app does not know, festivals of the operators lose tasks of an unknown kind, a goal of an unknown kind waits instead of stopping every command, and somebody with a hair colour of a later version is drawn with what is there. `packages/core/test/strange-news.test.ts` gives every example command to a player who is full of such things.
-**Missing:** `e2e/newer.spec.ts` was played twice, both times without the code (the save process kept it back because of types of somebody else), so no picture was looked at yet; the frozen requests (7; `examples()` is exported already: `packages/core/test/support/examples.ts`); the release and the documents (8, 9).
-**Next:** `apps/server/test/old-apps/` and `tools/old-apps.ts` (step 7), and as soon as `git status` no longer names `apps/mobile/src/state/game/store.ts`: `npm run look -- newer`, look at every picture in `.shots/newer/`.
+**Requests of old apps** (step 7): `apps/server/test/old-apps/today.ts` has an example of everything that the app says (routes, bodies, queries, commands, open line, proofs, a signed request), `old-apps.test.ts` asks the forms of the server about it and about every version that is kept, and turns red when a new field has no example. `npm run old-apps -- --freeze` keeps a version, `-- --frozen` is for the release (`tools/old-apps.ts`).
+**Missing:** the pictures of `e2e/newer.spec.ts` (all three tests pass at GitHub since 17:06, nobody has looked at the pictures yet); the documents and the letters about the release (8, 9); two tasks of their own (playing with an old app by the creatures it knows, answers that old apps can read).
+**Next:** look at every picture in `.shots/newer/`, then the paragraph "Old apps" in `docs/ARCHITECTURE.md`, then the letters.
 
 Decisions so far, each with its reason:
 1. `isOlder(version, limit)` is false when one of the two cannot be read. "Anything else counts as the newest" alone would make a wrong word in `oldest` lock out every phone.
@@ -118,6 +119,9 @@ Decisions so far, each with its reason:
 24. Whoever has a newer app wears here what can be drawn here (`drawable`). One unknown hair colour had broken every page on which this person stands.
 25. **The rule for everybody who changes the game later** (belongs into ARCHITECTURE): new ids, kinds of goals and presents and parts of a look are left out by an old app on its own. Everything else (an element, an age band, a way of walking, a phase of a meeting, another meaning of a field) needs a higher `SCHEMA_VERSION`, and that makes every app that is out too old on the day on which the server gets it.
     So: an optional field if possible, otherwise only when the new app has been in both stores for two weeks. And never put an older server in front of players who have the newer schema already.
-26. The frozen requests stand next to the tests of the server, because its schemas are the ones that say no. Every body twice: with everything that the app can send, and with as little as it may send. Nothing is frozen before 1.0.0: until then a renamed field hurts nobody.
+26. The frozen requests stand next to the tests of the server, because its schemas are the ones that say no. Every body with everything that the app can send, and once more with as little as it may send. Nothing is frozen before strangers get a version: until then a renamed field hurts nobody.
+27. `npm run old-apps -- --freeze` and `-- --frozen` instead of `npm run old-apps -- 1.0.0`: the number stands in `apps/mobile/package.json` and nowhere else, and the words are the ones of `npm run content:check`. A version that is kept is never written over, because people have it.
+28. **More than the task asks for:** the routes that the app calls, the messages of the open line, the proofs and the signature are kept as well. Another name of a header or another way to sign would lock out every app at once, and the usual tests would stay green, because both sides use the same function.
+29. The number of days (90) alone lets no file go: first `oldest` has to stand above that version, otherwise its app gets a "no" that it does not understand instead of the friendly one. `npm run old-apps` says so.
 
 **Seen from outside** (2026-12-29-a, 16:50 UTC, from T-106): `npm run typecheck -- tools` was red since `GameDeps.app` and `HearDeps.ask` exist. Repaired at 16:57 in `tools/load/phone.ts` and `tools/test/wrong-clock.test.ts`.

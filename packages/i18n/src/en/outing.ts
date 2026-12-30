@@ -39,6 +39,8 @@ export const outing = {
     },
     talk: {
       title: 'Tell each other',
+      /** Whoever has walked alone. */
+      atHome: 'To tell at home',
       done: 'We talked about it',
       after: 'That was a good talk. {name} heard every word.',
     },

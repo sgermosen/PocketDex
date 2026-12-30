@@ -14,6 +14,7 @@
       "!apps/mobile/public",
       "!packages/content/looks",
       "!packages/creature-factory/examples",
+      "!apps/server/test/old-apps/*.json",
       "!e2e/try-*",
       "!.claude/workflows",
       "!**/*.svg",

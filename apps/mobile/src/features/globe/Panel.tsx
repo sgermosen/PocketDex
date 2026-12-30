@@ -1,6 +1,6 @@
 /** What the panel at the lower edge says: who is there, how far, what came out of the well. */
 import type { GameErrorCode, Grant, Species } from '@game/core';
-import { isFree, minuteOfDay } from '@game/core';
+import { isFree, isPicked, minuteOfDay } from '@game/core';
 import type { Neighbour, WellPlace } from '@game/globe';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { services } from '../../services/index.ts';
@@ -64,8 +64,11 @@ export function Somebody({ species, close, calm, no, other }: SomebodyProps) {
   const friend = useGame((g) => (g.player.album[species.id]?.purified ?? 0) > 0);
   const { reach, metres, item } = close;
   const waiting = reach && !calm;
-  /** They have met before, in the Mist. */
-  const back = 'kind' in item.spawn && isFree(item.spawn.kind);
+  const visits = 'kind' in item.spawn && item.spawn.atHome === true;
+  /** Whom the family looks for: called a moment ago, or they have met before in the Mist. */
+  const back = 'kind' in item.spawn && (visits || isFree(item.spawn.kind));
+  /** A small child looks for the one that it has just picked in the bag. There it had a name. */
+  const picked = useGame((g) => isPicked(g.player, species.id)) && visits;
   const short = useShort();
   const away =
     item.from.kind === 'personal'
@@ -80,7 +83,7 @@ export function Somebody({ species, close, calm, no, other }: SomebodyProps) {
           <Portrait species={species} size={size} look={friend ? 'friend' : back ? 'misted' : 'shape'} />
         )
       }
-      title={friend ? species.name : t(back ? 'home.near.there' : 'home.near.somebody')}
+      title={friend || picked ? species.name : t(back ? 'home.near.there' : 'home.near.somebody')}
       text={
         no
           ? t(`common.error.${no}`)

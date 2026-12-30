@@ -11,4 +11,5 @@ export type { OnStageProps } from './OnStage.tsx';
 export { OnStage } from './OnStage.tsx';
 export type { StageProps } from './Stage.tsx';
 export { Stage } from './Stage.tsx';
+export { useCurtain } from './use-curtain.ts';
 export { useStandIn } from './use-stand-in.ts';

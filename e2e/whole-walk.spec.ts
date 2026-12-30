@@ -4,6 +4,7 @@
  */
 import { lowWindows } from './support/friendly.ts';
 import { expect, test } from './support/game.ts';
+import { unlikeOnAPhone } from './support/phone-layout.ts';
 import {
   afterAllNotes,
   become,
@@ -108,6 +109,7 @@ test('calm, with big buttons, for the left hand and in large letters', async ({ 
     await everythingInReach(game);
     if ((await game.state()).screen === 'globe') expect(await lowWindows(part(game, 'screen-globe'))).toEqual([]);
     await game.picture(`calm-${name}`);
+    expect(await unlikeOnAPhone(game.page), name).toEqual([]);
   };
   await look('01-asleep');
   await toTheHandshake(game);

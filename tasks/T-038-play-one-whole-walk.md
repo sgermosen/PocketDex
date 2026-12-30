@@ -130,9 +130,13 @@ Small things that nobody owns, from 2026-12-30-a. Look at each of them in the ru
 - *Decision:* a note that is cut off by a meeting or the campfire before anybody could read it comes again afterwards; that is meant (`ui/shell/toasts.ts`). Before the test enters such a screen it waits until all notes are read, otherwise `lookBack` finds one of them twice
 
 Test 5 is complete and green (16:45 UTC, with the repair of *hands* for the pictures that fade out): satellites, a meeting in a tunnel, somebody who waits at a place of the globe, *Is a place here not safe?*, the campfire, the app closed and opened, and the server knows the same metres
-and the same friend. Test 2 (the grown-up alone, in Spanish) is being written.
-*Mine to repair, found while writing it* (`features/globe/GlobeScreen.tsx` and `around.ts`, small edits): whoever has wandered off and is no friend yet stands on the card of the globe in its **true colours and with its name**, before the family has ever seen them; and when the 150 metres
-are over, somebody else who has just come along may stand nearer, so that *Say hello* belongs to a stranger and costs Light.
+and the same friend.
+Test 2 (the grown-up alone, in Spanish) is green as well (17:06 UTC). On every screen `e2e/support/tongue.ts` reads all words, for the eye and for the ear, and names what is still English: texts of the game that nobody has translated, names, and whatever is written in a component. It found nothing.
+- *Decision:* from a grown-up only somebody rare can wander off (187 of Mist in three rounds, and even three charms that are only all right take 150 of it). Rare ones come by luck, so the test invites one (`g.call`, no command to the rules) and chooses the number of the meeting so that a charm that it does not like lies on the first table
+- *Repaired:* whoever had wandered off and was no friend yet stood on the card of the globe in its **true colours and with its name**, before the family had ever seen them. Now it is the face in the Mist and *"It waits for you 150 m further on"* (`features/globe/FurtherOn.tsx`); a friend keeps its name
+- *Repaired:* when the 150 metres were over, somebody else could stand nearer, and *Say hello* belonged to a stranger and cost Light. Whoever has come for this family alone is first now: found again, left with *Later*, won in a Cheer-Off (`around.ts`, `visitorOf`; it was seen red without the repair). And the panel says *"There it is!"* instead of
+  *"Somebody is there"*
+*In work:* the painted campfire of phones without the 3D picture (`outing/PaintedFire.tsx`): only a fire in an empty sky, and on a tablet a small one. Those who sit around it in the 3D picture sit there as well. And who walked alone is told *"To tell at home"* instead of *"Tell each other"*.
 
 **hands** (30 December, begun 16:02 UTC). `e2e/support/whole-walk.ts` is there for everybody: the beats of the welcome, two thumbs or alone, `walkToSomebody`, `openAWell`, `collectAPresent`, `meet` with everything that can go another way (`guess: 'wrong'`,
 `charms: ['prickly']`, `ribbon: 'held'`, `talks`, `look` between the phases; it returns `slipped`), `untilSunset`, `toTheFire`, `tellTheDay`, and the checks of step 2 (`remember` before `game.open()`, `everythingIsTold`, `noCountdown`, `lookBack`). It finds

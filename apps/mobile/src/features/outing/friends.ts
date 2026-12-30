@@ -51,3 +51,20 @@ export function guestsOf(
   });
   return [...today, ...own].slice(0, SEATS);
 }
+
+export interface Seat {
+  x: number;
+  y: number;
+}
+/** Half a ring, counted from the fire. As wide as the narrowest phone with a face at each end. */
+const RING = { x: 122, y: 56, wide: 132 };
+/** More of them would sit on each other's laps. */
+export const MOST_SEATS = 5;
+/** So large is a face. Few of them come closer. */
+export const faceAt = (count: number): number => (count > 3 ? 60 : 74);
+/** Painted, without the 3D picture: in front of the fire, side by side from the left to the right. Points from the foot of the fire. */
+export const seatsFor = (count: number): Seat[] =>
+  Array.from({ length: count }, (_, i) => {
+    const x = count === 1 ? -RING.x : -RING.x + (2 * RING.x * i) / (count - 1);
+    return { x, y: RING.y * Math.sqrt(1 - (x / RING.wide) ** 2) };
+  });

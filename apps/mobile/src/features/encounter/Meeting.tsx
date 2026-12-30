@@ -19,7 +19,7 @@ import {
 import { Covered } from '../../nav/Covered.tsx';
 import { useAwake, useInFront, useMusic } from '../../nav/index.ts';
 import { services } from '../../services/index.ts';
-import { OnStage, RoomSigns, useRealRoom, useStageApi, useStageMissing } from '../../stage/index.ts';
+import { OnStage, RoomSigns, useCurtain, useRealRoom, useStageApi, useStageMissing } from '../../stage/index.ts';
 import { useGame, useWorld } from '../../state/index.ts';
 import {
   Button,
@@ -113,7 +113,9 @@ export function Meeting({ first, species }: { first: Encounter; species: Species
   const { help, more } = useHelp(helper, e.round, runs && beat === 'soothe' && !scene.charm);
   const says = wickSays(scene, species, { helper, helped: help > 0, aloud: readAloud }, t);
   const soft = helpFor(species, e.charms);
-  usePause(runs ? pauseOf(scene, says?.text ?? null, listens) : null, go);
+  // the Mist is thickest in the first second, and nobody can tell the feeling of somebody who has not come yet
+  const seen = useCurtain() || beat !== 'meet';
+  usePause(runs && seen ? pauseOf(scene, says?.text ?? null, listens) : null, go);
 
   useAwake();
   useMusic(music, 1);

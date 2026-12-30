@@ -4,6 +4,7 @@ import { largeLetters } from './support/evening.ts';
 import { lowWindows } from './support/friendly.ts';
 import type { Game } from './support/game.ts';
 import { expect, SIZES, test } from './support/game.ts';
+import { unlikeOnAPhone } from './support/phone-layout.ts';
 
 /** Who lives around a player is chosen by chance. Those have been met already: only the one that the test has called is there. */
 async function onlyWhoWasCalled(game: Game): Promise<void> {
@@ -79,11 +80,12 @@ test('somebody beside a well: one thing while they walk, both when they stand, a
   await game.picture('friend-large-letters', { languages: ['en'] });
 });
 
-test('large letters on the smallest phone: the first sentence of Wick ends above the tabs', async ({ game }) => {
+test('large letters on the smallest phone: the first sentence of Wick has the whole screen, and ends above the tabs of a phone, too', async ({
+  game,
+}) => {
   await game.open({ age: 'kid', size: 'small', letters: 1.3 });
   await game.do((g) => g.run({ type: 'outing.start', together: true }));
   await onlyWhoWasCalled(game);
-  const tabs = (await game.page.getByTestId('tab-globe').boundingBox())!;
   for (const [locale, sentence] of [
     ['en', /The map is a picture, not a guide/],
     ['es', /El mapa es un dibujo, no una guía/],
@@ -91,10 +93,11 @@ test('large letters on the smallest phone: the first sentence of Wick ends above
     await game.do((g, tongue) => g.stores.device.getState().change({ locale: tongue }), locale);
     await expect(game.text(sentence)).toBeVisible();
     await game.settled();
-    const { y, height } = (await game.text(sentence).last().boundingBox())!;
-    expect(tabs.y - (y + height), `points between the last line and the tabs, ${locale}`).toBeGreaterThan(0);
+    expect(await unlikeOnAPhone(game.page), locale).toEqual([]);
   }
   await game.picture('first-sentence');
+  await game.do((g) => g.walk(60, 45));
+  await expect(game.page.getByTestId('quests'), 'the round buttons are back').toBeVisible();
 });
 
 test('what was earned shows up beside the keeper, and never lies on the way to the campfire', async ({ game }) => {

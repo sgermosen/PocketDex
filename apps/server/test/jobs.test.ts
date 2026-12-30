@@ -213,6 +213,63 @@ describe('cleaning up', () => {
     expect(await days()).toBe(0);
   });
 
+  it('keeps the sums of everybody, but not what a few families did whom somebody may know', async () => {
+    const { base } = world.services;
+    const today = utcDay(world.clock.now());
+    const few = BALANCE.limits.smallGroup - 1;
+    const columns = await world.db.query<{ name: string }>(
+      `SELECT column_name AS name FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'metrics_days' AND data_type IN ('integer', 'bigint')`,
+    );
+    const names = columns.map(({ name }) => name).filter((name) => name !== 'active_families');
+    /** Everything that can be counted about a day is 7, also what somebody adds to this table tomorrow. */
+    const everything = (families: number, stays: (name: string) => boolean = () => true) => ({
+      active_families: families,
+      ...Object.fromEntries(names.map((name) => [name, stays(name) ? 7 : 0])),
+      species: stays('species') ? { fortling: 7 } : {},
+    });
+    const days = { old: addDays(today, -91), full: addDays(today, -92), late: addDays(today, -90) };
+    for (const [day, families] of [
+      [days.old, few],
+      [days.full, few + 1],
+      [days.late, few],
+    ] as const)
+      await world.db.query(
+        `INSERT INTO metrics_days (day, active_families, ${names.join(', ')}, species)
+         VALUES ($1, $2, ${names.map(() => 7).join(', ')}, '{"fortling": 7}')`,
+        [day, families],
+      );
+    const kept = async (day: string) => {
+      const [row] = await world.db.query<Record<string, unknown>>('SELECT * FROM metrics_days WHERE day = $1', [day]);
+      const { day: _, ...rest } = row!;
+      return rest;
+    };
+    // a week is over when nobody can bring anything any more for its first day
+    const weeks = [
+      { began: addDays(today, -98), week: 2, walked: few },
+      { began: addDays(today, -98), week: 1, walked: few + 1 },
+      { began: addDays(today, -97), week: 2, walked: few },
+      { began: addDays(today, -98), week: 3, walked: few },
+    ];
+    for (const { began, week, walked } of weeks)
+      await world.db.query(
+        'INSERT INTO metrics_weeks (began, week, families, walked, meters, updated_at) VALUES ($1, $2, 20, $3, 700, 7)',
+        [began, week, walked],
+      );
+
+    const said = await removeOld(base);
+    expect(said).toContain('1 days and 1 weeks of a few families');
+    const whoWasThere = ['active_players', 'new_families', 'revenue_cents', 'updated_at'];
+    expect(await kept(days.old)).toEqual(everything(few, (name) => whoWasThere.includes(name)));
+    expect(await kept(days.full)).toEqual(everything(few + 1));
+    expect(await kept(days.late)).toEqual(everything(few));
+    expect(await world.db.query('SELECT began, week, walked, meters FROM metrics_weeks')).toEqual(
+      expect.arrayContaining(weeks.map((one, i) => ({ ...one, meters: i === 0 ? 0 : 700 }))),
+    );
+    // a second night finds nothing to do
+    expect(await removeOld(base)).toContain('0 days and 0 weeks of a few families');
+  });
+
   describe('forgets after 90 days at what hour something came in or went out', () => {
     const bookings = () => world.db.query<{ at: number }>('SELECT * FROM ledger ORDER BY id');
     const atNoon = (at: number) => at % DAY === DAY / 2;
@@ -560,6 +617,8 @@ describe('the numbers of the day', () => {
       (await world.db.query("SELECT meters, revenue_cents FROM metrics_days WHERE day = '2027-03-10'"))[0];
     const { cents } = pass(world);
     expect(await day()).toEqual({ meters: 200, revenue_cents: cents });
+    // others were out as well: of one family alone we do not keep for ever what it did
+    await world.db.query('UPDATE metrics_days SET active_families = $1', [BALANCE.limits.smallGroup]);
 
     const { rev } = await parent.ok('GET /v1/player');
     const later = parent.queue([walk(100)], world.clock.now() + 5 * MINUTE);

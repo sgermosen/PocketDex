@@ -70,8 +70,30 @@ export async function removeOld({ db, clock }: Base): Promise<string> {
   // after the requests: they name the colleague who has asked
   const team = await forgetOldTeam(db, now);
   const proofs = await forgetOldProofs(db, now);
+  const small = await forgetSmallGroups(db, addDays(today, -REPORT_DAYS));
   const hours = await forgetHours(db, now);
-  return `${days} days, ${signals} signals, ${seeds} seeds, ${devices} devices, ${contacts}, ${grants} large gifts that waited, ${team.lines} lines of the audit log, ${team.people} former colleagues and ${proofs} proofs of a yes removed, ${hours} bookings without their hour`;
+  return `${days} days, ${signals} signals, ${seeds} seeds, ${devices} devices, ${contacts}, ${grants} large gifts that waited, ${team.lines} lines of the audit log, ${team.people} former colleagues and ${proofs} proofs of a yes removed, ${small}, ${hours} bookings without their hour`;
+}
+
+/**
+ * The sums of a day stay for ever, because nobody is in them. When only a few families were out, somebody may know who that
+ * was, and services/numbers.ts never shows what they did. So it goes as soon as jobs/metrics.ts asks for such a day no more.
+ * How many they were stays, and what was paid.
+ */
+async function forgetSmallGroups(db: Base['db'], before: string): Promise<string> {
+  const which = [before, BALANCE.limits.smallGroup];
+  const { count: days } = await db.query(
+    `UPDATE metrics_days SET together_families = 0, meters = 0, active_ms = 0, ended = 0, campfires = 0, together = 0,
+       purified = 0, talks = 0, trades = 0, species = '{}'
+     WHERE day < $1 AND active_families < $2
+       AND (together_families + meters + active_ms + ended + purified + talks + trades > 0 OR species <> '{}')`,
+    which,
+  );
+  const { count: weeks } = await db.query(
+    'UPDATE metrics_weeks SET meters = 0 WHERE began + 7 * week - 7 < $1 AND walked < $2 AND meters > 0',
+    which,
+  );
+  return `${days} days and ${weeks} weeks of a few families`;
 }
 
 /**

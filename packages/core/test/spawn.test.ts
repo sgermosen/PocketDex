@@ -7,6 +7,7 @@ import {
   echoIn,
   forecast,
   HOUR,
+  isPicked,
   legendOf,
   Rng,
   regionStars,
@@ -243,6 +244,17 @@ describe('the carnival', () => {
 });
 
 describe('Cloud Ride guests', () => {
+  it('are called by their name after the family has picked them, on this day', () => {
+    const p = new Play().has('ride').outside();
+    const [one, other] = rideGuests(toy, p.state, p, 2);
+    const picked = () => [one, other].map((id) => isPicked(p.state, id!));
+    expect(picked()).toEqual([false, false]);
+    p.run({ type: 'item.use', item: 'ride', guest: other! });
+    expect(picked()).toEqual([false, true]);
+    p.toNextDay().tick();
+    expect(picked()).toEqual([false, false]);
+  });
+
   it('are never the same one twice, also when a festival invites somebody from this globe', () => {
     const window = { start: '10-01', end: '10-31' };
     const party: EventDef = {

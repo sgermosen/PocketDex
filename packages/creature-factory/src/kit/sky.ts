@@ -175,8 +175,9 @@ export const steam = definePart({
         r: [r * 0.45, r, r * 1.08, r * 0.86, r * 0.6, r * 0.3],
         c,
         mat,
-        nu: 11,
-        nv: 18,
+        // thin and soft: its bends are seen, the corners around it are not
+        nu: 8,
+        nv: 26,
       };
     });
   },

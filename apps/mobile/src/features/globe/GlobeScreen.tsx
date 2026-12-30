@@ -22,6 +22,7 @@ import { duskOf, isCutOff, momentOf, troubleOf } from './now.ts';
 import { OutingRibbon } from './OutingRibbon.tsx';
 import { Found, Nobody, Other, Somebody, WellLine } from './Panel.tsx';
 import { Side, TableButton } from './Side.tsx';
+import { useShort } from './short.ts';
 import { TooFast, TroubleLine, TroubleNote, WaysOut } from './Trouble.tsx';
 import { useDuskNote } from './use-dusk-note.ts';
 import { useSensors, useWay } from './use-sensors.ts';
@@ -48,6 +49,7 @@ export function GlobeScreen() {
   const crowded = useCrowded();
   /** Large letters on a low screen: there is room for one sentence and one button. */
   const tight = crowded && low;
+  const short = useShort();
   const eclipse = useEclipse();
   const stage = useStageApi();
   const player = useGame((g) => g.player);
@@ -215,6 +217,9 @@ export function GlobeScreen() {
   const goTo = (label: string, to: () => void): React.ReactNode =>
     mode === 'stroll' ? <Button label={label} icon="walk" size="big" wide onPress={to} testID="go-there" /> : null;
 
+  /** The first sentence of the first walk is about safety, and in large letters it needs the row of the round buttons. */
+  const saysTip =
+    explains && !(tight && (saysBattery || saysDusk)) && !(focus === 'creature' && creature?.reach) && !stuck;
   let panel: React.ReactNode = null;
   let footer: React.ReactNode = null;
   if (table.open)
@@ -238,8 +243,7 @@ export function GlobeScreen() {
   else if (trouble && stuck) {
     panel = <TroubleLine trouble={trouble} mode={mode} />;
     footer = <WaysOut trouble={trouble} mode={mode} askable={askable} modes={modes} onMode={choose} />;
-  } else if (explains && !(tight && (saysBattery || saysDusk)) && !(focus === 'creature' && creature?.reach))
-    footer = <Speaker who="wick" face="happy" text={t('home.tip')} />;
+  } else if (saysTip) footer = <Speaker who="wick" face="happy" text={t('home.tip')} />;
   else if (focus === 'creature' && creature && species) {
     const { spawn } = creature.item;
     const free = 'kind' in spawn && isFree(spawn.kind);
@@ -342,7 +346,10 @@ export function GlobeScreen() {
           ) : null
         }
         side={
-          trouble === 'tooFast' || table.open || (low && (saysDusk || saysBattery || moment === 'sunset')) ? null : (
+          trouble === 'tooFast' ||
+          table.open ||
+          (short && saysTip) ||
+          (low && (saysDusk || saysBattery || moment === 'sunset')) ? null : (
             <Side moment={moment} way={WAY_ICONS[mode]} onTable={low ? undefined : onTable} />
           )
         }

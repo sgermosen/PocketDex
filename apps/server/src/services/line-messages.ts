@@ -46,7 +46,8 @@ export const messageSchema = z.discriminatedUnion('t', [
 
 /** Compile-time alarm: names a message or a move that core has and this file forgot. */
 type Forgotten =
-  Exclude<ClientMessage['t'], z.infer<typeof messageSchema>['t']> | Exclude<MatchAction['do'], z.infer<typeof move>['do']>;
+  | Exclude<ClientMessage['t'], z.infer<typeof messageSchema>['t']>
+  | Exclude<MatchAction['do'], z.infer<typeof move>['do']>;
 const nothingForgotten: [Forgotten] extends [never] ? true : Forgotten = true;
 void nothingForgotten;
 
