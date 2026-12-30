@@ -43,6 +43,13 @@ case $url in
     ;;
 esac
 
+# ---------------------------------------------------------------- maps. Without them every new family gets a meadow without streets
+server=$(echo "$running" | sed -n 's/^\(server[^ ]*\) healthy$/\1/p' | head -n 1)
+if [ "$(value ATLAS_PROVIDER)" = files ] && [ -n "$server" ]; then
+  compose exec -T "$server" sh -c 'find "$ATLAS_FILES_DIR/12" -name "*.json*" 2>/dev/null | grep -q .' ||
+    problem "there is not one map in $(value ATLAS_FILES_DIR): docs/DEPLOYMENT.md, section 2.5"
+fi
+
 # ---------------------------------------------------------------- the machine
 full=$(df -P . | awk 'NR == 2 { print $5 + 0 }')
 [ "$full" -lt 85 ] || problem "the disk is $full % full"

@@ -54,7 +54,7 @@ export function ChildFriends({ params: kid }: { params: Kid }) {
       ) : state === 'loading' ? (
         <Loading />
       ) : state === 'ready' ? (
-        <EmptyState icon="friends" title={t('friends.child.nobody', { name })} />
+        <EmptyState large icon="friends" title={t('friends.child.nobody', { name })} />
       ) : null}
     </Page>
   );

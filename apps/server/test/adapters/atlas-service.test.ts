@@ -362,6 +362,12 @@ describe('the invented town as a service', () => {
     expect(await readdir(folder)).toEqual([]);
     await expect(atlas.pack(4096, 0)).rejects.toBeInstanceOf(RangeError);
   });
+
+  it('is never what real families get: the live map would lead them along streets that are not there', () => {
+    const invented = options({ provider: 'synthetic' });
+    expect(() => createAtlasService({ ...invented, env: 'production' })).toThrow('need real maps');
+    for (const env of ['staging', 'development', 'test']) createAtlasService({ ...invented, env });
+  });
 });
 
 async function until(isDone: () => Promise<boolean>): Promise<void> {

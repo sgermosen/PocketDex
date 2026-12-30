@@ -88,3 +88,5 @@ Just started.
 
 ### Seen from outside
 - From 2026-12-30-a, 30 December 03:40 UTC: `state.passUntil` is gone (T-223). `Belongings` in `pages/players/profile.tsx` says `t.passDays(state.passDays)` now, and `texts.ts` has the words. Both lines are changed on the branch already, nothing is left to do
+- From T-167, 30 December 04:20 UTC: `settlement.ts`, `adapters.ts` and `store/google.ts` have changed. Google's message brings its `receipt` now, so a late "bought" after a refund changes nothing any more (`settlement.test.ts`: "stays refunded when a late message says again that it was bought").
+  Of the bug in step 8 only Apple's half is left: its messages have no receipt, so `again` for `REFUND_REVERSED`, and without it a refunded order stays refunded. `notice()` hands the fields on to `paid()`. `StoreNotice` also has `environment`: please let `store/apple.ts` fill it, otherwise the purchase of a tester that only a message tells us about counts as money in `jobs/metrics.ts`

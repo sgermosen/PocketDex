@@ -1,5 +1,5 @@
 /** Pages that wait and pages with nothing on them yet. */
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { ButtonProps } from '../controls/Button.tsx';
 import { Button } from '../controls/Button.tsx';
 import { ProgressRibbon } from '../game/ProgressRibbon.tsx';
@@ -11,7 +11,7 @@ import { Words } from '../text/Words.tsx';
 import { mix } from '../theme/colour-math.ts';
 import { colours } from '../theme/colours.ts';
 import { useTheme } from '../theme/theme.tsx';
-import { SPACE } from '../theme/tokens.ts';
+import { ROUND, SPACE } from '../theme/tokens.ts';
 
 export interface LoadingProps {
   /** Default: "One moment...". */
@@ -50,6 +50,8 @@ export interface EmptyStateProps {
   icon?: IconName;
   /** Own picture instead of the icon. */
   picture?: React.ReactNode;
+  /** The page is high and has nothing else on it: the picture may take more room. */
+  large?: boolean;
   title: string;
   text?: string;
   /** The way out: what to do so that something is here. */
@@ -57,8 +59,10 @@ export interface EmptyStateProps {
 }
 
 /** Nothing here yet: says why, kindly, and what to do. */
-export function EmptyState({ icon = 'spark', picture, title, text, action }: EmptyStateProps) {
+export function EmptyState({ icon = 'spark', picture, large = false, title, text, action }: EmptyStateProps) {
   const { realm } = useTheme();
+  const { width, height } = useWindowDimensions();
+  const size = !large || height < 640 ? 132 : width > 700 ? 232 : 176;
   return (
     <View style={styles.middle}>
       {picture ?? (
@@ -66,12 +70,14 @@ export function EmptyState({ icon = 'spark', picture, title, text, action }: Emp
           style={[
             styles.patch,
             {
+              width: size,
+              height: size,
               backgroundColor: mix(realm.accent, colours.paperLight, 0.8),
               borderColor: mix(realm.accent, colours.paper, 0.4),
             },
           ]}
         >
-          <Icon name={icon} size={84} />
+          <Icon name={icon} size={Math.round(size * 0.64)} />
         </View>
       )}
       <Words kind="heading" align="center">
@@ -92,9 +98,7 @@ const styles = StyleSheet.create({
   middle: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: SPACE.medium, padding: SPACE.large },
   ribbon: { width: 220 },
   patch: {
-    width: 132,
-    height: 132,
-    borderRadius: 66,
+    borderRadius: ROUND.full,
     borderWidth: 3,
     borderStyle: 'dashed',
     alignItems: 'center',

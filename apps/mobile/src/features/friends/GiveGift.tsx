@@ -69,6 +69,7 @@ export function GiveGift(props: GiveGiftProps) {
         <Trouble error={error} again={again} />
       ) : (
         <EmptyState
+          large
           icon="friends"
           title={t('gifts.nobody')}
           action={{

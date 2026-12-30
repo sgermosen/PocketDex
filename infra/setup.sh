@@ -88,8 +88,11 @@ if [ "$stage" = production ]; then
     [ -s "$secrets/google_service_account" ] || note "infra/$secrets/google_service_account: the .json file from Google Cloud" ;;
   esac
   [ -s "$secrets/backup_public_key" ] || note "infra/$secrets/backup_public_key: see docs/DEPLOYMENT.md, section 3.5"
-  # its streets are not where the real ones are
-  [ "$(value ATLAS_PROVIDER)" != synthetic ] || note "ATLAS_PROVIDER=synthetic is an invented town: dangerous together with the live map"
+  case $(value ATLAS_PROVIDER) in
+    # its streets are not where the real ones are
+    '' | synthetic) note "ATLAS_PROVIDER in infra/production.env is an invented town: dangerous together with the live map" ;;
+    files) [ -n "$(value ATLAS_FILES_DIR)" ] || note "ATLAS_FILES_DIR in infra/production.env: the folder with the maps, /data/maps" ;;
+  esac
 fi
 [ "$missing" = 1 ] || echo '  nothing, you can start it'
 echo
