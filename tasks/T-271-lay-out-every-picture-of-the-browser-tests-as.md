@@ -5,7 +5,9 @@ phase: 2
 tier: sonnet
 size: M
 area: app
-status: open
+status: taken
+since: 2026-12-30 14:12
+by: 2026-12-30-a
 needs: [T-099]
 files: [e2e/support/game.ts, e2e/support/phone-layout.ts, e2e/support/phone-layout/*, docs/guides/ADD_A_SCREEN.md]
 verify: npm run e2e -- phone-layout dialog
@@ -56,3 +58,6 @@ first moment of each screen, 38 of them. The browser tests photograph about 800 
 - [ ] Each fault that came out is repaired, or stands in the task of whoever holds the file
 - [ ] One picture was spoilt on purpose in both ways (a growing face without `Layout`, a row that does not wrap), and it was red
 - [ ] The guide says it
+
+## Where it stands
+Just started.
