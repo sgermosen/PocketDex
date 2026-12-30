@@ -30,7 +30,9 @@ export const LOWEST = 208;
 
 export function tableIn(width: number, height: number): Table {
   const row = Math.max(LOWEST, height) / 2;
-  const hand = Math.round(Math.min((row - 8) / HIGH, width * 0.5, LARGEST));
+  // a hand that lies on the seam of the felt looks cut off. Only the lowest table has no room to avoid it
+  const air = Math.min(24, 8 + (row - LOWEST / 2) / 2);
+  const hand = Math.round(Math.min((row - air) / HIGH, width * 0.5, LARGEST));
   const sticker = Math.round(hand * 0.72);
   const above = Math.round((row - hand * HIGH) / 2);
   return {

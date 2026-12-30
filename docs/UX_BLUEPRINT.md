@@ -119,9 +119,12 @@ and half a ribbon are still there.
 
 - `family`: the kitchen table with every member's keeper. In the middle the family jar: everybody's metres or helped creatures fill it together, and it waits until it is full. Buttons: gift, trade, Cheer-Off, friends.
   A guest sees the table with empty chairs and an envelope for the grown-up. On the phone of a child one quiet line says what its grown-ups can see. The teacup beside the name of the family leads to `parents`.
-- `gifts`: choose somebody, one picture message, one treat. Opening: a paper parcel that must be shaken twice.
-- `trades`: two hands with a creature each. Both see the same screen. Steps as four lights: show, answer, both nod, grown-up nods. No value, no "good deal" sign.
-- `friends`: code of eight characters, picture of who asks, waiting for the grown-ups. No search, no list of strangers.
+- `gifts`: a sheet. A paper parcel that waits must be shaken twice, or touched twice, and only then says what is in it. When none is left: choose somebody, one of twelve picture messages, perhaps a treat out of
+  the own bag. One parcel a day for each person, and that is said before anything is packed.
+- `trades`: one table on two phones, two hands with a creature each, the own one below, both creatures equally large. Steps as four lights: show, answer, both nod, grown-up nods. No value, no "good deal" sign.
+  One big step, and beside it *Not this time*: as large, always there, without a reason. A nod asks once more and tells the whole truth: the name stays behind, and the page in the album stays here.
+- `friends`: the own card with a code of eight characters that another phone can look at, picture of who asks, waiting for the grown-ups (a small teacup at the face). No search, no list of strangers. A grown-up sees the
+  friends of every child here and can end each of them.
 - `festival`: a poster with its little story, a path of five tasks, its four creatures, the dates and *"Comes back every year"*.
 - `quests`: three that wait, one for two, the button card with its three stitches, the family one. A small arrow swaps one that does not fit. Done ones ring like a small bell. No clock and no word like "today".
 
@@ -139,7 +142,7 @@ without a lock, for the answer to a multiplication.
 - `safety`: per player: minutes, quiet hours, radius, handshake, trading, ways to move, gentle mode; for the whole family: purchases and their limit. Every rule says in one sentence what it does, exactly as it is set now, and counts at once.
   The page of a child has no live map, not even a grey one. On its own phone a child reads its rules without a question at the door, and can change nothing.
 - `report`: one player, 7 or 30 days: metres, minutes on outings, Brumigos helped, talks, and a bar for every day that says its numbers when it is touched. One suggestion, never a grade, no goal and no average.
-- `approvals`: who, what, with whom, yes or no.
+- `approvals`: one card for each question: who, what, with whom, for a trade both creatures, and yes or no in the same size. No *yes to all*. What was answered stays in its place until the page is left.
 - `familyStore`: only here real prices. Cap of the month on top. Every offer says what it is **not** ("does not make anybody stronger").
 - `account`: create, sign in, phones that are signed in, export, delete.
 - `pairPhone` / `joinFamily`: both phones ask the same question with the same two pictures: *Who will play here?* A new child needs an age, a name and a face from two dice, and a real yes: two empty boxes, two answers that look the

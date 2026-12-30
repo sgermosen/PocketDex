@@ -1,6 +1,6 @@
 /** The page with the map: look for the place, choose the size, and put the globe down. Or, when it stands already, what else can be done with it. */
 import type { LatLng } from '@game/core';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { useStore } from 'zustand';
 import { nav } from '../../nav/index.ts';
@@ -48,6 +48,13 @@ export function MapPage({ squares, stands, moved, onPlace, onLeave, ...start }: 
   const name = t.nickname(useGame((g) => g.player.profile.nickname));
   const allowedM = useGame((g) => g.player.safety.radiusM);
   const endsAt = ownEdge(radiusM, allowedM);
+  const own = useMemo(
+    () =>
+      endsAt === null
+        ? null
+        : { share: endsAt / radiusM, label: t('placeGlobe.map.own', { name, distance: t.distance(endsAt) }) },
+    [endsAt, radiusM, name, t],
+  );
   const put = stands !== 'no';
   const same = globe !== null && isSameGlobe(globe, { center, radiusM });
 
@@ -141,17 +148,13 @@ export function MapPage({ squares, stands, moved, onPlace, onLeave, ...start }: 
           radiusM={radiusM}
           squares={squares}
           old={put || same ? null : globe}
-          own={
-            endsAt === null
-              ? null
-              : { share: endsAt / radiusM, label: t('placeGlobe.map.own', { name, distance: t.distance(endsAt) }) }
-          }
+          own={own}
           stands={stands}
           onRest={setCenter}
           onRadius={setRadiusM}
         />
         {put ? null : <HowFar radiusM={radiusM} onRadius={setRadiusM} />}
-        {endsAt !== null && nav.has('safety') && !put && (same || !low) ? (
+        {own && nav.has('safety') && !put && (same || !low) ? (
           <Button
             label={t('placeGlobe.map.rules', { name })}
             icon="safety"

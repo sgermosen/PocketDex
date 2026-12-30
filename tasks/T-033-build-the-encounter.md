@@ -118,8 +118,7 @@ The meeting waits while somebody walks on (`StandStill.tsx`), G24 is written int
 
 **Missing:** `npm run check` at the end.
 
-**Next step:** play the five tests again that were green before the last change of the card and of `Covered` (04:00 UTC): a new friend, a face that does not fit, the little walk, closed and opened again, somebody who is known. All others are green since
-then. Then `npm run check`.
+**Next step:** `npm run check`. All 17 tests of `e2e/encounter.spec.ts` have passed since the last change of what they play (05:19 UTC), and their pictures were looked at in both languages.
 
 **From T-048:** `RibbonStroke` now knows the ribbons of the wardrobe (`look={ribbonLook(style)}`). The board does not hand it on yet: that is [T-175](T-175-tie-the-own-ribbon-around-a-friend.md), after this task, so that nobody writes in your files.
 

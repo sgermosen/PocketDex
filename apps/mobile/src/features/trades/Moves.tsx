@@ -33,7 +33,7 @@ function Line({ move: { offer, to, text }, size }: { move: Move; size: number })
         <View style={styles.words}>
           <Words kind="strong">{name}</Words>
           <Words kind="label" color="soft">
-            {facts}
+            {narrow ? facts.replace(' · ', '\n') : facts}
           </Words>
           {narrow ? null : <Words kind="label">{text}</Words>}
         </View>

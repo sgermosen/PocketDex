@@ -109,27 +109,23 @@ async function layOn(finger: Finger, thing: Locator): Promise<Vec2> {
 /** A child holds the phone with both hands: one thumb lies at the edge of the glass all the time, and a finger beside it plays. */
 export async function besideAThumb(game: Game): Promise<Finger> {
   const glass = (await seen(game, 'game-glass').boundingBox())!;
-  const thumb = { x: glass.x + 14, y: glass.y + glass.height * 0.7, id: 0 };
-  const hands = await game.page.context().newCDPSession(game.page);
-  let at: Vec2 = { x: 0, y: 0 };
+  // whoever lifts a finger lifts all of the same hand, so each of them has its own
+  const [left, right] = [await handOf(game), await handOf(game)];
+  await left('touchStart', { x: glass.x + 14, y: glass.y + glass.height * 0.7, id: 0 });
+  let at = { x: 0, y: 0, id: 1 };
   let rests = false;
-  // what is missing in the list has been lifted
-  const tell = (type: 'touchStart' | 'touchMove') =>
-    hands.send('Input.dispatchTouchEvent', { type, touchPoints: rests ? [thumb, { ...at, id: 1 }] : [thumb] });
-  await tell('touchStart');
   const finger: Finger = {
     async move(x, y) {
-      at = { x, y };
-      if (rests) await tell('touchMove');
+      at = { ...at, x, y };
+      if (rests) await right('touchMove', at);
     },
     async down() {
       rests = true;
-      await tell('touchStart');
+      await right('touchStart', at);
     },
     async up() {
-      if (!rests) return;
+      if (rests) await right('touchEnd');
       rests = false;
-      await tell('touchMove');
     },
     async click(x, y) {
       await finger.move(x, y);
@@ -138,6 +134,11 @@ export async function besideAThumb(game: Game): Promise<Finger> {
     },
   };
   return finger;
+}
+async function handOf({ page }: Game) {
+  const hand = await page.context().newCDPSession(page);
+  return (type: 'touchStart' | 'touchMove' | 'touchEnd', ...touchPoints: Array<Vec2 & { id: number }>) =>
+    hand.send('Input.dispatchTouchEvent', { type, touchPoints });
 }
 
 /** Watches what is shown, and remembers it, until it is the child's turn. */

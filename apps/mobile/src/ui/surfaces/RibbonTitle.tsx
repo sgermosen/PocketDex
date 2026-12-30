@@ -42,8 +42,11 @@ export function RibbonTitle({ title, icon, colour, ref }: RibbonTitleProps) {
   const { accent } = useTheme();
   const c = colour ? vinyl(colour) : accent;
   const look = titleLook(title);
+  const { width, fontScale } = useWindowDimensions();
   /** One long word between two buttons, on the smallest phone: there every point belongs to the letters. */
-  const tight = useWindowDimensions().width < 360 && look.lines === 1 && title.length > 11;
+  const tight = width < 360 && look.lines === 1 && title.length > 11;
+  /** With large letters that is true for every word, and the picture gives way. */
+  const crowded = width < 360 && fontScale > 1.1;
   return (
     <View style={styles.ribbon}>
       <Tail side="left" colour={c.lip} fold={c.rim} />
@@ -61,7 +64,7 @@ export function RibbonTitle({ title, icon, colour, ref }: RibbonTitleProps) {
         <View style={[styles.thread, { top: 6, borderColor: c.on }]} />
         <View style={[styles.thread, { bottom: 7, borderColor: c.on }]} />
         <Ink value={c.on}>
-          {icon && look.icon ? <Icon name={icon} size={30} /> : null}
+          {icon && look.icon && !crowded ? <Icon name={icon} size={30} /> : null}
           <Words
             ref={ref}
             kind={look.kind}

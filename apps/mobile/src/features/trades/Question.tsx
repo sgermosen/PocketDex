@@ -32,12 +32,14 @@ export interface QuestionProps {
 /** Everything that a grown-up needs for one answer: who asks, what for, and with whom. Both answers weigh the same. */
 export function Question({ question, onSaid }: QuestionProps) {
   const t = useText();
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
   const large = width > 700;
   const family = useSession((s) => s.family);
   const { id, kind, kid, other, trade } = question;
   const child = family?.members.find(({ playerId }) => playerId === kid.playerId)?.avatar ?? DEFAULT_AVATAR;
   const names = { kid: t.nickname(kid.nickname), other: other ? t.nickname(other.nickname) : '' };
+  /** The two names are what this card is about: where there is room, none of them breaks over two lines. */
+  const whole = (name: string): string => (width / fontScale < 340 ? name : name.replaceAll(' ', '\u00a0'));
   // nobody can agree to somebody whom this phone cannot show
   const known = useGame(
     (g) => !trade || [trade.give, trade.get].every(({ speciesId }) => g.content.speciesById.has(speciesId)),
@@ -88,7 +90,9 @@ export function Question({ question, onSaid }: QuestionProps) {
         ) : null}
       </View>
       <Words kind="heading" align="center">
-        {own ? t(`approvals.${own}`, names) : t('approvals.newer', names)}
+        {own
+          ? t(`approvals.${own}`, { kid: whole(names.kid), other: whole(names.other) })
+          : t('approvals.newer', { kid: whole(names.kid) })}
       </Words>
       {own ? null : (
         <Words align="center" color="soft">

@@ -68,7 +68,6 @@ function Sentence({ told: { label, sentence }, index, front }: { told: Told; ind
             <IconButton
               icon="sign-sound"
               label={t('shell.story.readAloud')}
-              size={48}
               feeling={null}
               onPress={() => tell(sentence, 'wick')}
               testID={`hear-${index}`}

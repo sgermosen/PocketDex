@@ -94,6 +94,11 @@ All ten tests of `e2e/story.spec.ts` were green here after the last change (03:5
   sentence for a tenth of a second, and a story with one bubble was closed before anybody had read it. There is no way back to a bubble.
 - *The buttons of the bubble have the size of the house* (56 instead of 52 and 48): a finger that misses the loudspeaker turned the page.
 - *Nobody talks on in a pocket* (`ui/voice.ts`): Android said the line to its end after the phone was put away. `say({ onStopped })` closes the mouth of whoever was stopped.
+- *A touch on the face of the speaker turns the page* (`StoryPlayer`), and at the fire it says the line (`Speaker`). It did nothing, and small children touch the face first.
+- *The way to skip has one place, high up at the right.* It stood beside the bubble, opposite of the speaker. When somebody on the other side began to speak, as in 54 of the 72 stories with more than one bubble, it came up where the last face
+  had been, and the next touch would have closed the story.
+- *Without the 3D picture a drawn fire burns behind the cards* (`Campfire.tsx`, `instead`). There was only an empty sky.
+- *A screen reader says the next bubble also on an iPhone and in calm mode* (`StoryPlayer`), where the live region is silent. Read in the sources of React Native, not heard on a phone.
 
 **Decisions**
 - *Behind the story stands the guardian of its globe, not the globe seen from afar* (step 3 said the globe or the attic). Seen from afar the globe is an almost empty plate, and the attic has nothing to do with the story. The guardian is who all of these stories are

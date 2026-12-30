@@ -97,7 +97,7 @@ export function Speaker({
     />
   );
   const bubble = (
-    <Pressable style={!title && styles.bubble} onPress={read} accessible={false}>
+    <View style={!title && styles.bubble}>
       <SpeechBubble tail={title ? 'up' : 'beside'} side={side} tint={tint} style={styles.paper}>
         <Animated.View key={text} entering={FadeIn.duration(calm ? 0 : 220)}>
           <Words kind="strong" accessibilityLabel={`${name}. ${text}`} accessibilityLiveRegion="polite">
@@ -105,24 +105,25 @@ export function Speaker({
           </Words>
         </Animated.View>
       </SpeechBubble>
-    </Pressable>
+    </View>
   );
   const mirrored = side === 'right' && styles.mirrored;
+  // whoever cannot read touches the face
   if (!title)
     return (
-      <View style={[styles.row, mirrored]}>
+      <Pressable style={[styles.row, mirrored]} onPress={read} accessible={false}>
         {portrait}
         {bubble}
-      </View>
+      </Pressable>
     );
   return (
-    <View style={styles.column}>
+    <Pressable style={styles.column} onPress={read} accessible={false}>
       <View style={[styles.head, mirrored]}>
         <View style={styles.above}>{portrait}</View>
         <View style={styles.title}>{title}</View>
       </View>
       {bubble}
-    </View>
+    </Pressable>
   );
 }
 
