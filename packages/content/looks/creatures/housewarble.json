@@ -550,8 +550,8 @@
   "y": 0.82,
   "gap": 0.505,
   "eye": {
-   "kind": "round",
-   "size": 0.135,
+   "kind": "bean",
+   "size": 0.145,
    "ink": "#4a2230",
    "glow": "#ffb23f"
   },
