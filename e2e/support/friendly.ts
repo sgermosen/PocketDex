@@ -117,6 +117,9 @@ export const complaints = (page: Page, thumbs = { child: 44, grownUp: 44 }): Pro
       done.add(element);
       const box = seen(element);
       if (!box) continue;
+      // a browser writes it all the same. On a phone only <Text> can hold words
+      if (style(element).display === 'flex' && !(element instanceof SVGElement))
+        found.push(`a text lies outside of <Text>, and no phone shows it: "${short(text)}"`);
       // the last one is the key of a text without its text; the name of a web page only looks like that
       if (/\bundefined\b|\bNaN\b|\[object |\{\w+\}|^(?!.*\.(?:com|eu|gov|org|uk)$)\w+(\.\w+){2,}$/.test(text))
         found.push(`a text is not finished: "${short(text)}"`);
@@ -180,7 +183,10 @@ export const unreachable = (layer: Locator): Promise<string[]> =>
       const name = (one.getAttribute('aria-label') ?? one.textContent ?? '').slice(0, 60);
       const inside = top > -1 && left > -1 && bottom < innerHeight + 1 && right < innerWidth + 1;
       const hit = document.elementFromPoint(left + width / 2, top + height / 2);
-      if (!inside && height < innerHeight) found.push(`"${name}" stays outside of the picture, also after scrolling`);
+      // what is higher than its window can be read in parts
+      const reached = hit && one.contains(hit);
+      if (!inside && !reached && height < innerHeight)
+        found.push(`"${name}" stays outside of the picture, also after scrolling`);
       else if (hit && !one.contains(hit) && !hit.contains(one)) found.push(`something always lies over "${name}"`);
     }
     for (const [one, top] of places) one.scrollTop = top;

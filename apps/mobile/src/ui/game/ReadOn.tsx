@@ -16,8 +16,8 @@ const PART = 0.8;
 /** Points. Less than this is only the space below the last line. */
 const NOTHING = 8;
 
-/** The words in a bubble. Very large letters on a small phone need more room than it has: then the text is read in parts. */
-export function ReadOn({ ref, children }: { ref: Ref<ReadOnHandle>; children: React.ReactNode }) {
+/** The words in a bubble. ref = somebody turns the pages; otherwise a finger pulls them. Very large letters on a small phone need more room than it has: then the text is read in parts. */
+export function ReadOn({ ref, children }: { ref?: Ref<ReadOnHandle>; children: React.ReactNode }) {
   const { calm } = useTheme();
   const { above, below, scrolls } = useEdges();
   const view = useRef<ScrollViewInstance>(null);

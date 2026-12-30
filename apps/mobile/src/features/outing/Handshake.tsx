@@ -259,7 +259,6 @@ export function HandshakeScreen() {
           icon="sign-close"
           label={t('common.button.notNow')}
           feeling="back"
-          size={48}
           onPress={nav.back}
           style={[styles.close, { top: insets.top + SPACE.small }]}
           testID="handshake-close"
@@ -275,7 +274,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   lantern: { position: 'absolute' },
   top: { position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center' },
-  talk: { width: '100%', maxWidth: READING_WIDTH, paddingLeft: SPACE.normal, paddingRight: 76 },
+  talk: { width: '100%', maxWidth: READING_WIDTH, paddingLeft: SPACE.normal, paddingRight: 84 },
   talkWide: { paddingRight: SPACE.normal },
   bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, alignItems: 'center' },
   play: { width: '100%', alignItems: 'center', gap: SPACE.medium, paddingHorizontal: SPACE.normal },

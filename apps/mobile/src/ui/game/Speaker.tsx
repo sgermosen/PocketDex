@@ -14,6 +14,7 @@ import { SPACE } from '../theme/tokens.ts';
 import { say } from '../voice.ts';
 import { CharacterPortrait, isCast, sideOf } from './CharacterPortrait.tsx';
 import type { PortraitSpecies } from './Portrait.tsx';
+import { ReadOn } from './ReadOn.tsx';
 import { SpeechBubble } from './SpeechBubble.tsx';
 
 export interface SpeakerProps {
@@ -49,7 +50,8 @@ export function Speaker({
   const t = useText();
   const { calm, readAloud, language } = useTheme();
   // a column beside the picture would be too narrow for a long word in large letters
-  const below = useCrowded() || !!title;
+  const crowded = useCrowded();
+  const below = crowded || !!title;
   const [speaking, setSpeaking] = useState(false);
   const cast = isCast(who) ? who : null;
   const name = cast ? t(`common.cast.${cast}`) : (species?.name ?? '');
@@ -99,14 +101,23 @@ export function Speaker({
       label={name}
     />
   );
+  const words = (
+    <Animated.View key={text} entering={FadeIn.duration(calm ? 0 : 220)}>
+      <Words kind="strong" accessibilityLabel={`${name}. ${text}`} accessibilityLiveRegion="polite">
+        {text}
+      </Words>
+    </Animated.View>
+  );
   const bubble = (
-    <View style={!below && styles.bubble}>
-      <SpeechBubble tail={below ? 'up' : 'beside'} side={side} tint={tint} style={styles.paper}>
-        <Animated.View key={text} entering={FadeIn.duration(calm ? 0 : 220)}>
-          <Words kind="strong" accessibilityLabel={`${name}. ${text}`} accessibilityLiveRegion="polite">
-            {text}
-          </Words>
-        </Animated.View>
+    <View style={(!below || crowded) && styles.shrinks}>
+      <SpeechBubble
+        tail={below ? 'up' : 'beside'}
+        side={side}
+        tint={tint}
+        style={[styles.paper, crowded && styles.shrinks]}
+      >
+        {/* where not even that is enough, the words give way to the button below them, and a finger pulls them */}
+        {crowded ? <ReadOn>{words}</ReadOn> : words}
       </SpeechBubble>
     </View>
   );
@@ -120,7 +131,7 @@ export function Speaker({
       </Pressable>
     );
   return (
-    <Pressable style={styles.column} onPress={read} accessible={false}>
+    <Pressable style={[styles.column, crowded && styles.shrinks]} onPress={read} accessible={false}>
       <View style={[styles.head, mirrored]}>
         <View style={styles.above}>{portrait}</View>
         {title ? <View style={styles.title}>{title}</View> : null}
@@ -133,7 +144,7 @@ export function Speaker({
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.large },
   mirrored: { flexDirection: 'row-reverse' },
-  bubble: { flexShrink: 1 },
+  shrinks: { flexShrink: 1 },
   column: { alignSelf: 'stretch', gap: SPACE.medium },
   head: { flexDirection: 'row', alignItems: 'center' },
   // the tail of the bubble points at the middle of the portrait

@@ -42,15 +42,21 @@ const STANDS = '## Where it stands';
 /** Stands in a task that has a number and no text yet. Nobody can begin it. */
 const UNWRITTEN = 'Somebody is writing this task right now.';
 
-/** The small subset of YAML that task files use: strings and one-line lists. */
+/** The small subset of YAML that task files use: strings, and lists in one line. A list below its name is read as well. */
 export function parse(file, text) {
   const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(text);
   if (!match) return { file, body: text, problems: ['has no front matter'] };
   const task = { file, body: match[2].trim(), problems: [] };
+  let key = '';
   for (const line of match[1].split('\n')) {
+    const [, part] = /^\s*- +(.+)$/.exec(line) ?? [];
+    if (part && key) {
+      task[key] = [...(task[key] || []), part.trim()];
+      continue;
+    }
     const at = line.indexOf(':');
     if (at < 0) continue;
-    const key = line.slice(0, at).trim();
+    key = line.slice(0, at).trim();
     const value = line.slice(at + 1).trim();
     task[key] = value.startsWith('[')
       ? value

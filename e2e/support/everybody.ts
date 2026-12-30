@@ -63,7 +63,8 @@ const WAYS: { [S in Exclude<ScreenId, 'gallery'>]: Way<S> } = {
   stage: { home: 'guest', params: { id: 'ch-04' } },
   match: { home: 'guest', params: { stage: 'ch-04' } },
   story: { home: 'guest', params: { beats: 'intro', realm: 'cozy-hollow' } },
-  festival: { home: 'guest' },
+  // the confetti of the first visit would fall over the next screens, too
+  festival: { home: 'guest', after: () => new Promise((done) => setTimeout(done, 3_000)) },
   settings: { home: 'guest' },
   credits: { home: 'guest' },
   legal: { home: 'guest', params: { text: 'privacy-for-children' } },
@@ -297,6 +298,10 @@ export async function everywhere(
     }
     if (way.home === 'family' && home === 'guest') {
       await sitDown(game);
+      // the first quest of the family is done already, and stars come with it: everybody has read the notes before the visit goes on
+      await game.do(({ nav }) => nav.reset('globe'));
+      await expect(game.page.getByTestId('toast')).not.toHaveCount(0);
+      await notesAreGone(game);
       home = 'family';
     }
     if (way.before) await game.do(way.before);
@@ -320,8 +325,16 @@ export async function enter(game: Game, id: ScreenId): Promise<void> {
   await expect(game.page.getByTestId('first-moments')).toHaveCount(0);
   const { until } = WAYS[id as Screen];
   if (until) await expect(game.page.getByTestId(until)).toBeVisible();
-  // a star of the walk before would lie over the picture
-  await expect(game.page.getByTestId('toast')).toHaveCount(0, { timeout: 20_000 });
+  await notesAreGone(game);
+}
+/** They come one after the other, with a breath in between, and would lie over the pictures. */
+async function notesAreGone(game: Game): Promise<void> {
+  const notes = game.page.getByTestId('toast');
+  for (let quiet = 0; quiet < 3; quiet++) {
+    if (await notes.count()) quiet = 0;
+    await expect(notes).toHaveCount(0, { timeout: 20_000 });
+    await game.page.waitForTimeout(120);
+  }
 }
 /** What lies in front: the screen, or a small sheet over it. */
 export const front = (game: Game): Locator =>

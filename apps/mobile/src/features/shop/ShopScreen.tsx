@@ -209,7 +209,9 @@ export function ShopScreen({ params }: { params: Screens['shop'] }) {
   const card = thing ? <Chosen offer={thing.offer} low={low} pictured={!beside} /> : null;
   /** On a small phone the card takes the place of the title, so that the keeper can still be seen. */
   const above = low && card !== null;
-  const nana = speaks && shelf && (
+  // with large letters on a small phone the goods need the place of her small talk
+  const quiet = low && fontScale > 1.3 && !suits;
+  const nana = speaks && shelf && !quiet && (
     <Speaker
       who="nana"
       face="happy"

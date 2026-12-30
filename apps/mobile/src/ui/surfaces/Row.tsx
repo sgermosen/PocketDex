@@ -64,7 +64,7 @@ export function Row({
   );
   if (!onPress) {
     return (
-      <View testID={testID} style={[styles.row, crowded && styles.close, style]}>
+      <View testID={testID} style={[styles.row, !!end && styles.wraps, crowded && styles.close, style]}>
         {inside}
       </View>
     );
@@ -85,6 +85,7 @@ export function Row({
       style={({ pressed }) => [
         styles.row,
         styles.touch,
+        !!end && styles.wraps,
         crowded && styles.close,
         selected && styles.selected,
         pressed && styles.pressed,
@@ -116,14 +117,13 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexWrap: 'wrap',
-    // a single line stands in the middle of the touch target, not at its top
-    alignContent: 'center',
     gap: SPACE.medium,
     minHeight: TOUCH + 8,
     paddingVertical: SPACE.small,
     paddingHorizontal: SPACE.medium,
   },
+  // a button or a switch moves below the words, but never the little arrow. A single line stands in the middle of the touch target, not at its top
+  wraps: { flexWrap: 'wrap', alignContent: 'center' },
   close: { columnGap: SPACE.small },
   touch: { borderRadius: ROUND.medium },
   pressed: { backgroundColor: colours.paperDeep },

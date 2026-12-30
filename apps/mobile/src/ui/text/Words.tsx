@@ -6,9 +6,10 @@ import { colours } from '../theme/colours.ts';
 import { useInk, useTheme } from '../theme/theme.tsx';
 import type { TypeName } from '../theme/type.ts';
 import { TYPE } from '../theme/type.ts';
-// a phone has other files for these two, so the imports have no ending
+// a phone has other files for these three, so the imports have no ending
 import { useLetters } from './letters';
 import { useShrink } from './shrink';
+import { useWhole } from './whole';
 
 export interface WordsProps extends Omit<TextProps, 'style'> {
   kind?: TypeName;
@@ -39,16 +40,25 @@ export const Words = memo(function Words({ kind = 'body', color, align, lines, s
     careful: colours.careful,
     stop: colours.stop,
   };
-  const { asked, by } = useLetters(rest.maxFontSizeMultiplier ?? grow);
+  const most = rest.maxFontSizeMultiplier ?? grow;
+  const { asked, by } = useLetters(most);
+  const several = lines !== 1;
+  const whole = useWhole(rest.children, most, asked, several);
   const least = (rest.minimumFontScale ?? LEAST) / Math.max(1, asked);
   // grown-up places read like a letter, not like a toy
   const drawn = { ...type, ...(grownUp && kind === 'body' ? GROWN_UP : null), ...StyleSheet.flatten(style) };
   const fontSize = drawn.fontSize * by;
-  const text = useShrink(ref, fontSize, lines === 1 ? least : null);
+  const lineHeight = drawn.lineHeight * by;
+  // also with several lines: a long word that is torn apart is harder to read than a smaller one
+  const text = useShrink(
+    ref,
+    fontSize,
+    several ? null : least,
+    several && by > 1 ? { least: 1 / by, line: lineHeight } : null,
+  );
   return (
     <Text
       ref={text}
-      maxFontSizeMultiplier={grow}
       {...(HEADERS.has(kind) ? { accessibilityRole: 'header' as const } : {})}
       {...(lines === undefined
         ? {}
@@ -56,13 +66,15 @@ export const Words = memo(function Words({ kind = 'body', color, align, lines, s
           ? { numberOfLines: 1, adjustsFontSizeToFit: true }
           : { numberOfLines: Math.ceil(lines * Math.max(1, asked)) })}
       {...rest}
+      maxFontSizeMultiplier={whole.most}
+      {...(whole.onTextLayout ? { onTextLayout: whole.onTextLayout } : {})}
       {...(lines === 1 ? { minimumFontScale: least } : {})}
       style={[
         FLAT,
         { color: color ? (named[color] ?? color) : surface },
         align && { textAlign: align },
         drawn,
-        by !== 1 && { fontSize, lineHeight: drawn.lineHeight * by },
+        by !== 1 && { fontSize, lineHeight },
       ]}
     />
   );
