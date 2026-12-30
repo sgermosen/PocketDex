@@ -113,3 +113,6 @@ Decided:
 
 **Seen from outside** (2026-12-30-a, 08:08 UTC, review of the rules): commands that are older than seven days count now when they cannot have been played before (`services/guard.ts`, a holiday without network). So `player_days` may change later than eight days afterwards, and `metrics_days` is rewritten only for tomorrow to eight days ago.
 Let whoever writes an old day say which days have changed, or let the job look at a month once a day.
+
+**Seen from outside** (2026-12-30-a, 13:21 UTC): `apps/server/test/console/health.test.ts:136` is red by chance, twice today (last in run 52756520671). The log must not contain `550`, but every line of it has a time in milliseconds and a request number, and one of them now and then has these three digits in it (`"time":1798636550189`). `/rose|otto|example\.com|550 no|mailbox/` says the same
+about the answer of the mail server and is never red by chance.

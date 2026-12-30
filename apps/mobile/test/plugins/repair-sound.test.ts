@@ -60,6 +60,11 @@ describe('the library', () => {
     ).toHaveLength(1 + Number(places[3]));
   });
 
+  it('gives its sessions the name by which tools/finger/headphones.ts recognizes an app without the repair', () => {
+    expect(all.match(/ExpoAudioBasicMediaSession_/g)).toHaveLength(1);
+    expect(read('android/src/main/java/expo/modules/audio/AudioUtils.kt')).toContain('"ExpoAudioBasicMediaSession_$');
+  });
+
   it('comes as an archive in the folder in which the repair looks for it', () => {
     const { android } = JSON.parse(read('expo-module.config.json'));
     expect(android.publication).toMatchObject({ groupId: 'expo.modules.audio', artifactId: 'expo.modules.audio' });
