@@ -6,12 +6,17 @@
 #   sh infra/deploy.sh                                     the same version, after a change of settings or secrets
 set -eu
 cd "$(dirname "$0")"
+# A laptop falls asleep, a train drives into a tunnel: what has begun goes on alone. Then nobody hears the words any more,
+# and a word that nobody hears must not stop it either.
+trap '' HUP PIPE
+say() { echo "$@" || :; } 2>/dev/null
+exec 3>&2 # for the words after Ctrl+C: they come while the words of Docker go nowhere
 compose() { sh stack.sh production "$@"; }
 use() { sed "s|^SERVER_IMAGE=.*|SERVER_IMAGE=$1|" production.env >production.env.new && mv production.env.new production.env; }
 # One after the other: Caddy sends requests to the server that is healthy.
 restart() { # [the last one]
   for server in $servers; do
-    echo "  $server"
+    say "  $server"
     compose up --detach --no-deps --force-recreate --wait --wait-timeout 180 "$server" >/dev/null 2>&1 || {
       failed=$server
       return 1
@@ -24,12 +29,12 @@ servers=$(compose config --services | grep '^server-' | sort)
 old=$(sed -n 's/^SERVER_IMAGE=//p' production.env | tail -n 1)
 new=${1:-$old}
 
-echo "1/4 Version $new"
+say "1/4 Version $new"
 small=$(echo "${new%:*}" | tr 'A-Z' 'a-z'):${new##*:}
 case $new in
   */*:*)
     [ "$new" = "$small" ] || {
-      echo "Docker knows only small letters. Nothing has changed, $old goes on. Try: sh infra/deploy.sh $small" >&2
+      say "Docker knows only small letters. Nothing has changed, $old goes on. Try: sh infra/deploy.sh $small" >&2
       exit 1
     } ;;
 esac
@@ -37,37 +42,39 @@ esac
 # built here by accident has no models.
 case $new in */*) docker pull --quiet "$new" || pulled=no ;; esac
 if ! docker image inspect "$new" >/dev/null 2>&1; then
-  echo "There is no image $new. Nothing has changed, $old goes on. \"denied\"? docs/DEPLOYMENT.md, section 6.2, step 2" >&2
+  say "There is no image $new. Nothing has changed, $old goes on. \"denied\"? docs/DEPLOYMENT.md, section 6.2, step 2" >&2
   exit 1
 fi
-[ -z "${pulled:-}" ] || echo "The registry did not give $new. This machine has an image of that name and takes it" >&2
+[ -z "${pulled:-}" ] || say "The registry did not give $new. This machine has an image of that name and takes it" >&2
 
-echo '2/4 Backup'
+say '2/4 Backup'
 compose exec -T backup backup run || {
-  echo "No new version without a backup. Nothing has changed, $old goes on. Is the disk full? df -h" >&2
+  say "No new version without a backup. Nothing has changed, $old goes on. Is the disk full? df -h" >&2
   exit 1
 }
 
-echo '3/4 Database'
+say '3/4 Database'
+trap 'use "$old"; say "Stopped. No server was touched, $old goes on" >&3; exit 130' INT TERM
 use "$new"
 # a step of its own: a server that starts has to be healthy after two minutes, a new index may take longer
 compose --progress quiet run --rm --no-deps -T server-1 migrate || {
   use "$old"
-  echo "Nothing has changed, $old goes on" >&2
+  say "Nothing has changed, $old goes on" >&2
   exit 1
 }
 
-echo '4/4 Servers'
+say '4/4 Servers'
+trap 'say "Stopped in the middle: some servers have $new, others $old. The way on: sh infra/deploy.sh $new. The way back: sh infra/deploy.sh $old" >&3; exit 130' INT TERM
 if restart; then
   # the Caddyfile may have changed with the version; without a change nothing happens
   compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile >/dev/null 2>&1 ||
-    echo 'Caddy keeps its old settings: sh infra/stack.sh production logs --tail 20 caddy' >&2
-  echo "Done. $new is running. Way back: sh infra/deploy.sh $old"
+    say 'Caddy keeps its old settings: sh infra/stack.sh production logs --tail 20 caddy' >&2
+  say "Done. $new is running. Way back: sh infra/deploy.sh $old"
 else
-  echo 'The new version does not become healthy. Its last words:' >&2
-  compose logs --no-color --no-log-prefix --tail 20 "$failed" >&2
-  echo "Going back to $old" >&2
+  say 'The new version does not become healthy. Its last words:' >&2
+  compose logs --no-color --no-log-prefix --tail 20 "$failed" >&2 || :
+  say "Going back to $old" >&2
   use "$old"
-  restart "$failed" || echo 'The old version does not start either. See infra/README.md, "When something is wrong"' >&2
+  restart "$failed" || say 'The old version does not start either. See infra/README.md, "When something is wrong"' >&2
   exit 1
 fi

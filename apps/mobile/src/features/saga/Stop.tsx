@@ -219,6 +219,7 @@ export const Title = memo(function Title({ stop, last, width, top }: Placed & { 
           feel.open();
           open(stop);
         }}
+        style={styles.inside}
         aria-hidden
       >
         <Card round={16} stitched={false} style={[styles.sign, here && styles.hereSign]}>
@@ -314,6 +315,8 @@ const styles = StyleSheet.create({
   toRight: { alignItems: 'flex-start' },
   toLeft: { alignItems: 'flex-end' },
   centred: { alignItems: 'center' },
+  // a long name becomes smaller. In a browser it would stick out of the screen on both sides instead
+  inside: { maxWidth: '100%' },
   sign: { paddingVertical: 6, paddingHorizontal: SPACE.medium },
   hereSign: { paddingVertical: SPACE.small },
   friend: { position: 'absolute', width: FRIEND, height: FRIEND },
