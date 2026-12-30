@@ -142,7 +142,7 @@ function Door({ hinge, swing, children }: { hinge: number; swing: SharedValue<nu
     transform: [{ scaleX: 1 - swing.value * (1 - EDGE_ON) }, { scaleY: 1 + swing.value * 0.05 }],
   }));
   return (
-    <Animated.View style={[styles.sheet, { transformOrigin: [hinge, '90%', 0] }, style]}>{children}</Animated.View>
+    <Animated.View style={[styles.sheet, { transformOrigin: [hinge, '89%', 0] }, style]}>{children}</Animated.View>
   );
 }
 

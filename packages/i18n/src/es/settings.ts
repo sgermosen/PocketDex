@@ -10,7 +10,7 @@ export const settings = {
 
   help: {
     title: '¿Cuánta ayuda?',
-    ask: '¿Mucha, un poco o cuando me la pidas? A mí me gustan las tres.',
+    ask: '¿Mucha, un poco o cuando la pidas? Me gustan las tres.',
     when: 'Cuenta desde el próximo encuentro.',
     little: { name: 'Mucha', text: 'Menos Bruma, juegos más lentos, y Wick te muestra qué ayuda.' },
     classic: { name: 'Un poco', text: 'Wick te deja pensar primero, y luego te da una pista.' },
@@ -39,7 +39,7 @@ export const settings = {
     calmMotion: { title: 'Imágenes tranquilas', text: 'Menos chispas, y nada tiembla ni sale volando.' },
     bigButtons: { title: 'Botones grandes', text: 'Presionas en vez de dibujar y arrastrar.' },
     leftHanded: { title: 'Mano izquierda', text: 'Lo que más tocas pasa a la izquierda.' },
-    batterySaver: { title: 'Ahorrar batería', text: 'Se mueve menos fluido, para un paseo más largo.' },
+    batterySaver: { title: 'Ahorrar batería', text: 'Un poco menos fluido, para un paseo más largo.' },
     arEncounters: { title: 'Brumigos aquí mismo', text: 'En el paseo, la cámara puede mostrarlos donde estás.' },
   },
 

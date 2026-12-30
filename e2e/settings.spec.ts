@@ -189,6 +189,12 @@ test('Wick helps as much as somebody wants, from the next meeting on', async ({ 
   await openSettings(game);
   await touch(game, 'to-help');
   await expect(at(game, 'help')).toBeVisible();
+  await game.page.setViewportSize(SIZES.small);
+  await expect(
+    at(game, 'help-explorer').getByText('When I ask'),
+    'three answers, also on a small phone',
+  ).toBeInViewport();
+  await game.page.setViewportSize(SIZES.phone);
   for (const id of ['little', 'classic', 'explorer'] as const) {
     await touch(game, `help-${id}`);
     await expect(at(game, `help-${id}`)).toHaveAttribute('aria-checked', 'true');

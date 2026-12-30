@@ -84,6 +84,7 @@ it('unpacks everything before the game starts, and gives it models as if they la
   let started = '';
   const over = new Promise<void>((done) => {
     const window: Record<string, unknown> = {
+      addEventListener: () => undefined,
       fetch: async (url: string) => {
         if (url === 'files-1.json') return new Response(pack);
         if (url.startsWith('blob:')) throw new Error('This host does not let a page fetch blobs');
@@ -120,6 +121,58 @@ it('unpacks everything before the game starts, and gives it models as if they la
   for (const address of ['blob:0', './viro/0c5e1b2a.glb'])
     expect(Buffer.from(await (await playable.fetch(address)).arrayBuffer())).toEqual(model);
   expect(await (await playable.fetch('./other.webp')).text()).toBe("the server's ./other.webp");
+});
+
+it('lets a mouse put down two thumbs one after the other, because the lantern needs both at once', () => {
+  type Heard = { stopImmediatePropagation(): void; [key: string]: unknown };
+  const listeners: Array<[kind: string, hear: (e: Heard) => void]> = [];
+  /** The page hears everything first, then the place where the mouse is: like the gestures of the game, it only knows down and up. */
+  const send = (kind: string, target: Thumb, how: object = { isTrusted: true, pointerType: 'mouse' }): void => {
+    let stopped = false;
+    const stopImmediatePropagation = (): void => {
+      stopped = true;
+    };
+    for (const [heard, hear] of listeners)
+      if (heard === kind && !stopped) hear({ target, stopImmediatePropagation, ...how });
+    if (!stopped) target.held = kind === 'pointerdown' || (kind === 'pointermove' && target.held);
+  };
+  class Thumb {
+    held = false;
+    closest = (): Thumb => this;
+    contains = (other: Thumb): boolean => other === this;
+    dispatchEvent = ({ kind, how }: { kind: string; how: object }): void =>
+      send(kind, this, { ...how, isTrusted: false });
+  }
+  class PointerEvent {
+    readonly kind: string;
+    readonly how: object;
+    constructor(kind: string, how: object) {
+      this.kind = kind;
+      this.how = how;
+    }
+  }
+  const window = { addEventListener: (...x: (typeof listeners)[number]) => listeners.push(x) };
+  const document = { createElement: () => ({}), body: { append: () => undefined } };
+  new Function('window', 'document', 'URL', 'PointerEvent', boot(read('boot.js'), [], 'game-1.js'))(
+    window,
+    document,
+    {},
+    PointerEvent,
+  );
+  const [big, small] = [new Thumb(), new Thumb()];
+  const click = (thumb: Thumb, how?: object): void => {
+    for (const kind of ['pointerdown', 'pointerup', 'lostpointercapture', 'pointerleave']) send(kind, thumb, how);
+  };
+  click(big);
+  expect([big.held, small.held]).toEqual([true, false]);
+  click(small);
+  expect([big.held, small.held]).toEqual([true, true]);
+  click(big);
+  expect([big.held, small.held]).toEqual([false, true]);
+  // a finger on a real screen lies where it lies
+  click(small);
+  click(small, { isTrusted: true, pointerType: 'touch' });
+  expect([big.held, small.held]).toEqual([false, false]);
 });
 
 it('speaks every language of the game', () => {

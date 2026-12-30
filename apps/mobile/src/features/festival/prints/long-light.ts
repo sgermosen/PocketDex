@@ -47,7 +47,7 @@ function crown(inner: number, outer: number, count: number): { straight: string;
 
 export function longLight(): Print {
   const { flat, line, piece, shade, limb, dark } = press(INK);
-  const rays = crown(62, 112, 24);
+  const rays = crown(62, 110, 24);
   const disc = oval(...SUN, 62);
   const [x, y] = SUN;
   const marshmallow = (cx: number, cy: number, turn: number): Drawing => [
@@ -141,30 +141,32 @@ export function longLight(): Print {
       },
       {
         marks: [
-          // sticks from both sides
-          ...limb(straight([-4, 246], [112, 206]), WOOD, 3.4, 2.2),
+          // sticks and arms come in from both sides
+          ...inside(SKY, [
+            ...limb(straight([-4, 246], [112, 206]), WOOD, 3.4, 2.2),
+            ...limb(straight([324, 240], [208, 202]), WOOD, 3.4, 2.2),
+            ...limb(
+              curve([
+                [-10, 262],
+                [16, 252],
+                [34, 236],
+              ]),
+              '#2f9c94',
+              14,
+            ),
+            ...limb(
+              curve([
+                [330, 256],
+                [304, 248],
+                [288, 231],
+              ]),
+              '#d8537f',
+              14,
+            ),
+          ]),
           ...marshmallow(116, 205, -18),
-          ...limb(straight([324, 240], [208, 202]), WOOD, 3.4, 2.2),
           ...marshmallow(204, 201, 18),
-          ...limb(
-            curve([
-              [-10, 262],
-              [16, 252],
-              [34, 236],
-            ]),
-            '#2f9c94',
-            14,
-          ),
           ...piece(oval(38, 233, 9), '#8a5638', 2.6),
-          ...limb(
-            curve([
-              [330, 256],
-              [304, 248],
-              [288, 231],
-            ]),
-            '#d8537f',
-            14,
-          ),
           ...piece(oval(284, 228, 9), '#f3c9a4', 2.6),
           { d: worn(4, 4, 312, 262, 90, 83), fill: CREAM, opacity: 0.55 },
         ],

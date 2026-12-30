@@ -1,5 +1,5 @@
 import type { Profile } from '@game/core';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { nav } from '../../nav/index.ts';
 import { useGame } from '../../state/index.ts';
 import { Icon, Page, Plate, SPACE, Speaker, toSay, useText, Wick, Words } from '../../ui/index.ts';
@@ -7,12 +7,15 @@ import { useAnswer } from './voice.ts';
 
 type Helper = Profile['helper'];
 const ANSWERS: readonly Helper[] = ['little', 'classic', 'explorer'];
+/** Points. On a narrow phone the words need the room, so that the third answer can be seen without looking for it. */
+const NARROW = 360;
 
 /** Wick asks how much he may help. Whoever cannot read counts the flames, and one of them sleeps until it is needed. */
 export function HelpTray() {
   const t = useText();
   const answer = useAnswer();
   const helper = useGame((g) => g.player.profile.helper);
+  const flame = useWindowDimensions().width < NARROW ? 42 : 52;
 
   const choose = (next: Helper): void => {
     if (next !== helper) useGame.getState().run({ type: 'profile.update', patch: { helper: next } });
@@ -34,8 +37,8 @@ export function HelpTray() {
               style={styles.answer}
               testID={`help-${id}`}
             >
-              <View style={styles.flames}>
-                <HelpPicture helper={id} size={52} alight={id === helper} />
+              <View style={[styles.flames, { width: flame * 2 }]}>
+                <HelpPicture helper={id} size={flame} alight={id === helper} />
               </View>
               <View style={styles.words}>
                 <Words kind="heading" accessibilityRole="text">
@@ -79,7 +82,7 @@ const styles = StyleSheet.create({
     paddingVertical: SPACE.medium,
     paddingHorizontal: SPACE.medium,
   },
-  flames: { width: 104, alignItems: 'center' },
+  flames: { alignItems: 'center' },
   many: { flexDirection: 'row', alignItems: 'flex-end' },
   words: { flex: 1, minWidth: 0, gap: 2 },
 });

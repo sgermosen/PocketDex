@@ -6,7 +6,7 @@ import { grain, press, rays, screen } from './press.ts';
 import type { Inks } from './print.ts';
 
 /** `top` = air above the sign, so that it does not hang from the card over it. */
-export const GATE = { width: 320, height: 216, top: -12 } as const;
+export const GATE = { width: 320, height: 218, top: -12 } as const;
 /** Where somebody stands: the middle, the ground, and how large behind the closed doors. When they open it steps out and gets larger. */
 export const DOORWAY = { x: 160, ground: 179, size: 94, outside: 118 } as const;
 /** The path comes from above, passes on the left, and ends at the doorstep. */
