@@ -136,14 +136,14 @@ function Numbers({ days }: { days: readonly ReportDay[] }) {
   const { meters, minutes, purified, talks } = sums(days);
   return (
     <View style={styles.numbers}>
-      <Number icon="steps" value={t.distance(meters)} text={t('parents.report.meters')} />
-      <Number icon="lantern" value={t.minutes(minutes)} text={t('parents.report.minutes')} />
-      <Number icon="tab-album" value={t.number(purified)} text={t('parents.report.purified', { count: purified })} />
-      <Number icon="talk" value={t.number(talks)} text={t('parents.report.talks', { count: talks })} />
+      <Plain icon="steps" value={t.distance(meters)} text={t('parents.report.meters')} />
+      <Plain icon="lantern" value={t.minutes(minutes)} text={t('parents.report.minutes')} />
+      <Plain icon="tab-album" value={t.number(purified)} text={t('parents.report.purified', { count: purified })} />
+      <Plain icon="talk" value={t.number(talks)} text={t('parents.report.talks', { count: talks })} />
     </View>
   );
 }
-const Number = ({ icon, value, text }: { icon: IconName; value: string; text: string }) => (
+const Plain = ({ icon, value, text }: { icon: IconName; value: string; text: string }) => (
   <View style={styles.number} accessible accessibilityRole="text" accessibilityLabel={`${value} ${text}`}>
     <Icon name={icon} size={36} />
     <View style={styles.grow}>

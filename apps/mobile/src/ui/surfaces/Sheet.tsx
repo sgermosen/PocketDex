@@ -43,6 +43,12 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
     away.value = open ? glide(0, calm, 'settle') : glide(own.value + 40, calm, 'settle', () => scheduleOnRN(gone));
   }, [open, calm, away, own, onGone]);
 
+  /** When it began to come up. */
+  const since = useRef(0);
+  useEffect(() => {
+    if (open) since.current = Date.now();
+  }, [open]);
+
   const latest = useRef(open);
   latest.current = open;
   const close = (): void => {
@@ -80,7 +86,9 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
       <Animated.View style={[StyleSheet.absoluteFill, !clear && styles.veil, veil]}>
         <Pressable
           style={StyleSheet.absoluteFill}
-          onPress={close}
+          onPress={() => {
+            if (Date.now() - since.current > SECOND_TAP_MS) close();
+          }}
           accessibilityLabel={closeLabel}
           accessibilityRole="button"
         />
@@ -119,6 +127,9 @@ export function Sheet({ open, onClose, onGone, tall = false, clear = false, chil
     </View>
   );
 }
+
+/** Small children touch everything twice: the second touch meets the ground of the sheet that the first one has opened. */
+const SECOND_TAP_MS = 400;
 
 const styles = StyleSheet.create({
   veil: { backgroundColor: colours.veil },

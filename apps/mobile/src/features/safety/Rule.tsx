@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { IconName } from '../../ui/index.ts';
-import { Icon, SPACE, Slider, TOUCH, Words } from '../../ui/index.ts';
+import { Icon, Rows, Slider, SPACE, TOUCH, Toggle, useText, Words } from '../../ui/index.ts';
 
 export interface RuleProps {
   icon: IconName;
@@ -77,7 +77,46 @@ export function SlidingRule({ steps, place, now, format, sentence, onChange, tes
   );
 }
 
+export interface SwitchRuleProps extends Omit<RuleProps, 'value' | 'end'> {
+  on: boolean;
+  /** Left out: only to read. */
+  onChange?: ((on: boolean) => void) | undefined;
+}
+
+/** A rule that is on or off. */
+export function SwitchRule({ on, onChange, ...rule }: SwitchRuleProps) {
+  const t = useText();
+  if (!onChange) return <Rule {...rule} value={t(on ? 'rules.on' : 'rules.off')} />;
+  return (
+    <Rule
+      {...rule}
+      end={
+        <Toggle
+          label={rule.title}
+          value={on}
+          onChange={onChange}
+          {...(rule.testID ? { testID: `${rule.testID}-switch` } : {})}
+        />
+      }
+    />
+  );
+}
+
+/** Rules that belong together, on one piece of paper with a small heading. */
+export function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <View style={styles.group}>
+      <Words kind="heading" style={styles.heading}>
+        {title}
+      </Words>
+      <Rows>{children}</Rows>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  group: { gap: SPACE.small },
+  heading: { marginLeft: SPACE.tiny },
   rule: { gap: SPACE.small, paddingVertical: SPACE.medium, paddingHorizontal: SPACE.normal },
   head: { flexDirection: 'row', alignItems: 'center', gap: SPACE.medium, minHeight: TOUCH - 8 },
   title: { flex: 1, minWidth: 0 },

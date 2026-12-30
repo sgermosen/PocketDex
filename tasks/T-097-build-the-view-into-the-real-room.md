@@ -122,7 +122,7 @@ to three friends for a photo), and everything that has to be asked before the ca
 - No line of a log contains a position, no picture is kept. Do not write `case 'tabletop':` before T-098: `npm run status` would count it
 
 ## Done when
-- [ ] Both `verify` commands are green, and `npm run e2e -- stage` shows the same encounters as before
+- [x] Both `verify` commands are green, and `npm run e2e -- stage` shows the same encounters as before
 - [x] Tests prove the order of the entrance, and that nothing opens without the safety sentences, also the second time
 - [x] Looked at in both languages: searching, Mist, true colours, three friends, every sign, camera refused. Five times in and out without an error in the console, and the Mist still thins afterwards
 - [ ] `npm run status -- --details`: in `room` only `tabletop` is missing, and `ar` is no longer in the list of texts
@@ -131,8 +131,8 @@ to three friends for a photo), and everything that has to be asked before the ca
 ## Where it stands
 - **All nine steps are written and seen in the browser.** One engine at a time (`director.ts`, `clock.ts`, `Stage.tsx`), one encounter for both pictures (`EncounterCast.tsx`), entrance, floor and visit without
   React (`stage/ar/entrance.ts`, `floor.ts`, `room.ts`), the room itself (`RealRoom.tsx`, `RoomScene.tsx`), the hook with `RoomSigns`, `forgetPicture`, the pretend room, the words, the gallery page `room`
-- Tests: `stage/room` and `stage/director` green. `e2e/room.spec.ts` has nine tests, five times in and out among them. It takes six minutes on a quiet computer with four processors and more than twelve on a busy one: then with
-  `-g` in two halves
+- Tests: `stage/room` and `stage/director` green. `e2e/room.spec.ts` has nine tests, five times in and out among them, all green in one run: 11 minutes while
+  others were working on the same computer. If that is too long, `-g "carpet|three friends|Wick says|camera is"` and the rest
 - **What nobody has seen: a real phone (T-005).** Look there first at: the shadow on the floor (material `shade`), the invisible box around a friend (material `touch`: the engine of the browser draws nothing, a phone could draw a
   sheet), the 250 ms between two engines, whether the camera is on the picture of `snapshot()`, and Google's service on Android
 - The second pair of eyes: `__game.room({ support: 'full' })`, then `__game.nav.push('gallery', { page: 'room' })`. What to attack: two quick touches on the button, leaving in the middle of a question, another page above it

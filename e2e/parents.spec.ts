@@ -1,0 +1,245 @@
+/** The room behind the teacup: how is my child, does somebody ask me something, and the door that locks itself. */
+import type { ApprovalInfo, FamilyReport, ReportDay } from '@game/core';
+import type { Locator } from '@playwright/test';
+import { addKid, confirm, pair, signUp } from './support/family.ts';
+import type { Game } from './support/game.ts';
+import { expect, test } from './support/game.ts';
+
+const at = (game: Game, id: string): Locator => game.page.getByTestId(id).filter({ visible: true });
+const isSeen = (game: Game, words: string | RegExp): Promise<void> => expect(game.text(words)).toBeVisible();
+
+async function goIn(game: Game): Promise<void> {
+  await game.do((g) => {
+    g.grownUp('yes');
+    g.nav.push('parents');
+  });
+  await game.at('parents');
+}
+async function walk(game: Game, metres: number): Promise<void> {
+  await game.do(async (g, way) => {
+    g.run({ type: 'outing.start', together: true });
+    await g.move('steps');
+    await g.walk(way);
+  }, metres);
+}
+
+type Some = Partial<Omit<ReportDay, 'dayKey'>>;
+/**
+ * Weeks that nobody can walk in a test: the answer of the real server, with other numbers on the newest days. `who` stands for the place of a
+ * member in the family, and the last entry is today.
+ */
+async function pretendDays(game: Game, who: Record<number, Some[]>): Promise<void> {
+  await game.page.route('**/v1/family/report?*', async (route) => {
+    const response = await route.fetch();
+    const report = (await response.json()) as FamilyReport;
+    for (const [place, some] of Object.entries(who)) {
+      const { days } = report.members[Number(place)]!;
+      for (const [i, one] of some.entries()) Object.assign(days[days.length - some.length + i]!, one);
+    }
+    await route.fulfill({ response, json: report });
+  });
+}
+const day = (meters: number, minutes: number, purified = 0, talks = 0): Some => ({ meters, minutes, purified, talks });
+const MONTH = [
+  ...[day(640, 18, 3, 1), {}, {}, day(1450, 31, 6, 1), day(980, 22, 4), {}, day(2100, 47, 8, 2), {}, {}, {}],
+  ...[
+    day(760, 19, 4, 1),
+    day(1210, 28, 5),
+    {},
+    day(300, 9, 1),
+    {},
+    {},
+    day(1890, 41, 7, 1),
+    {},
+    day(890, 21, 3, 1),
+    {},
+  ],
+  ...[
+    day(1320, 30, 6, 1),
+    {},
+    {},
+    day(1640, 36, 7, 2),
+    {},
+    day(420, 14, 2),
+    {},
+    day(1980, 44, 9, 1),
+    {},
+    day(1240, 34, 6, 2),
+  ],
+];
+
+test('a guest finds today, a question for tonight and the ways on', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  await goIn(game);
+  await isSeen(game, 'Not outside today');
+  await expect(at(game, 'last-walk')).toBeHidden();
+  await game.do((g) => g.nav.back());
+  await walk(game, 340);
+  await goIn(game);
+  await isSeen(game, 'A question for tonight');
+  await expect(game.control(/Today: 340.m/)).toBeVisible();
+  await game.picture('guest', { also: ['small', 'tablet'] });
+
+  await game.control(/Today: 340.m/).click();
+  await game.at('report');
+  await isSeen(game, 'With a family account the last weeks are kept here.');
+  await isSeen(game, 'Nobody knows where.');
+  await expect(at(game, 'bars')).toBeHidden();
+  await game.picture('guest-report', { also: ['small'] });
+  await at(game, 'report-guest').click();
+  await game.at('account');
+});
+
+test('a grown-up reads here what the child has walked on its own phone', async ({ game: mum, anotherPhone }) => {
+  await mum.open();
+  await signUp(mum);
+  const leo = await addKid(mum, { name: 'Brave Lantern' });
+  await addKid(mum, { name: 'Sunny Pocket', ageBand: 'little' });
+  const kid = await anotherPhone({ age: 'kid' });
+  await pair(kid, leo);
+  await walk(kid, 200);
+  await kid.do((g) => g.stores.game.getState().syncNow());
+
+  await goIn(mum);
+  await isSeen(mum, 'Last walk: today');
+  await expect(mum.control(/Brave Lantern.*Today: 200.m/)).toBeVisible();
+  await expect(mum.control(/Sunny Pocket.*Not outside today/)).toBeVisible();
+
+  // the card opens the days of this child, and the faces lead to the others
+  await mum.control(/Sunny Pocket/).click();
+  await mum.at('report');
+  await expect(mum.control('Sunny Pocket')).toHaveAttribute('aria-checked', 'true');
+  await isSeen(mum, 'A quiet week. Rest counts too.');
+  await mum.picture('report-quiet');
+  await mum.tap('Brave Lantern');
+  await expect(at(mum, 'day-line')).toContainText(/Today: 200.m/);
+  await expect(at(mum, 'hint')).toContainText('An idea for next time');
+
+  // the phone of the child has the same room, and only what belongs there
+  await goIn(kid);
+  await isSeen(kid, 'Everything else is on your own phone.');
+  await expect(at(kid, 'door-account')).toBeVisible();
+  for (const door of ['report', 'questions', 'store', 'phones']) await expect(at(kid, `door-${door}`)).toBeHidden();
+  await kid.picture('child-phone', { also: ['small'] });
+});
+
+test('weeks of walks are plain numbers, bars and one idea', async ({ game }) => {
+  await game.open();
+  await signUp(game);
+  await addKid(game, { name: 'Brave Lantern' });
+  await addKid(game, { name: 'Sunny Pocket', ageBand: 'little' });
+  await pretendDays(game, { 1: MONTH, 2: [day(560, 17, 3, 0), {}, {}] });
+  await goIn(game);
+  await expect(game.control(/Brave Lantern.*Today: 1\.2.km, 34.min.*2 talks together/)).toBeVisible();
+  await game.picture('family', { also: ['small', 'tablet'] });
+
+  await game.control(/Brave Lantern/).click();
+  await game.at('report');
+  await expect(at(game, 'day-line')).toContainText(/Today: 1\.2.km, 34.min, 2 talks together/);
+  await isSeen(game, 'There were walks and there were talks.');
+  await game.picture('report-week', { also: ['small', 'tablet'] });
+
+  // a finger on the bar of the day before yesterday
+  const box = (await at(game, 'bars').boundingBox())!;
+  await game.page.mouse.click(box.x + (box.width / 7) * 4.5, box.y + 40);
+  await expect(at(game, 'day-line')).toContainText(/, .*: 2.km, 44.min, 1 talk together/);
+  await expect(game.page.getByLabel(/^Yesterday: 0.m$/)).toHaveCount(1);
+  await game.tap('Talks');
+  await expect(game.page.getByLabel('Today: 2 talks together')).toHaveCount(1);
+  await game.tap('30 days');
+  await game.tap('Minutes');
+  // the same day stays chosen
+  await expect(at(game, 'day-line')).toContainText(/: 2.km, 44.min/);
+  await game.page.mouse.click(box.x + 3, box.y + 40);
+  await expect(at(game, 'day-line')).toContainText(/: 640.m, 18.min, 1 talk together/);
+  await game.picture('report-month', { also: ['small'] });
+});
+
+test('a closed letter, a question and an account that ends stand on top', async ({ game }) => {
+  await game.open();
+  const { email, password } = await signUp(game, { confirmed: false });
+  await goIn(game);
+  await isSeen(game, 'Please open our letter');
+  await game.picture('letter', { also: ['small'] });
+  await at(game, 'news-letter').click();
+  await game.at('account');
+  await game.do((g) => g.nav.back());
+  await confirm(game, email);
+  await expect(at(game, 'news-letter')).toBeHidden();
+
+  const { id } = await addKid(game, { name: 'Sunny Pocket' });
+  await game.do(async (g, secret) => {
+    await g.services.net.call('DELETE /v1/account', { body: { password: secret } });
+    await g.stores.session.getState().refresh();
+  }, password);
+  await game.do((g, playerId) => {
+    const kid = { playerId, nickname: 'Sunny Pocket' };
+    const one: ApprovalInfo = { id: 'a1', kind: 'friend', kid, title: '', detail: '', createdAt: 0 };
+    g.stores.session.setState({ approvals: [one] });
+  }, id);
+  await isSeen(game, /This account ends on/);
+  await isSeen(game, '1 question for you');
+  await isSeen(game, 'From Sunny Pocket');
+  await game.picture('ending', { also: ['small', 'tablet'] });
+  await at(game, 'news-ending').click();
+  await game.at('account');
+  await expect(at(game, 'account-ending')).toBeVisible();
+});
+
+test('without a connection the faces stay, and the numbers come later', async ({ game }) => {
+  await game.open();
+  await signUp(game);
+  await addKid(game, { name: 'Brave Lantern' });
+  await game.do((g) => g.offline(true));
+  await goIn(game);
+  await isSeen(game, 'The numbers come when there is a connection again.');
+  await expect(game.control(/Brave Lantern.*A question for tonight/)).toBeVisible();
+  await game.picture('offline', { also: ['small'] });
+  await game.control(/Brave Lantern/).click();
+  await game.at('report');
+  await expect(at(game, 'no-numbers')).toBeVisible();
+  await game.picture('offline-report');
+  await game.do((g) => g.offline(false));
+  await isSeen(game, 'A quiet week. Rest counts too.');
+  await expect(at(game, 'no-numbers')).toBeHidden();
+});
+
+test('whoever leaves the last room locks the door', async ({ game }) => {
+  await game.open({ age: 'kid' });
+  const until = () => game.do((g) => g.stores.device.getState().parentUntil);
+  const asked = () => expect.poll(() => game.do((g) => g.question() !== null)).toBe(true);
+  const knock = () =>
+    game.do((g) => {
+      g.grownUp('ask');
+      g.nav.push('parents');
+    });
+
+  await goIn(game);
+  await at(game, 'door-reportToday').click();
+  await game.at('report');
+  await game.do((g) => g.nav.back());
+  await game.at('parents');
+  // from one room to the next nobody is asked again
+  expect(await until()).toBeGreaterThan(0);
+
+  await game.tap('Back');
+  await game.at('globe');
+  expect(await until()).toBe(0);
+  await knock();
+  await asked();
+  await game.tap('Cancel');
+  await game.at('globe');
+
+  await goIn(game);
+  await game.tap('Done, give the phone back');
+  await game.at('globe');
+  expect(await until()).toBe(0);
+  await knock();
+  await asked();
+  await game.tap('Cancel');
+
+  await goIn(game);
+  await game.do((g) => g.nav.reset('album'));
+  await game.at('album');
+  expect(await until()).toBe(0);
+});
