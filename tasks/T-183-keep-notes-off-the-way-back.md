@@ -41,7 +41,7 @@ A note at the top of the screen never lies on a button that somebody needs at th
 - without a HUD on a low phone (wardrobe, a meeting): the side of the thumb stays free, mirrored for left-handed people
 - below a bar it takes a small step up from below instead of flying over the button, and on its way out it no longer catches touches
 
-**Looked at by 2026-12-30-a:** four screens in both text sizes on 320, 360, 375 and 390 points were measured with short and long notes, then all others with a HUD. Found and repaired:
+**Looked at by 2026-12-30-a:** fourteen screens were measured with a short and a long note, in both text sizes, on 320, 360, 375 and 390 points. Found and repaired:
 - a new friend covered the four ways of the garden, the board on the globe while somebody is near, the teacup of the family, the globes of the album and the button of the journey, some of them also on 390 x 844: hence the HUD. `complaints()` sees nothing of it, because a button whose middle is covered does not count there
 - in a row of notes each had 2.6 to 3 seconds. Now two words in a second, and only the pause before it gets shorter
 - a note below a question ran out unseen. Now it waits, and one that lay there already begins its time anew

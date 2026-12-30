@@ -175,6 +175,31 @@ describe('the invented town', () => {
     }
   }, 60_000);
 
+  it('has names for its streets, on the streets and inside the square', () => {
+    for (const { tile, pack } of [London, Madrid, North]) {
+      const names = pack.names!;
+      expect(names.length / tile.areaKm2).toBeGreaterThan(20);
+      expect(new Set(names.map(({ t }) => t)).size).toBeGreaterThan(100);
+      const roads = roadGrid(pack);
+      for (const { c, t, x, y, a, l } of names) {
+        expect(t).toMatch(/^[A-Z][a-z]+ [A-Z][a-z]+$/);
+        expect([x, y, a, l].every(Number.isInteger)).toBe(true);
+        const at = { x, y };
+        const near = [...roads.near(boxOf([at], 5))].some((s) => s.c === c && distanceToSegment(x, y, s.a, s.b) < 5);
+        if (!near) expect.fail(`${t} at ${x}, ${y} has no street`);
+      }
+    }
+  });
+
+  it('calls a long street the same on both sides of a border', async () => {
+    const { pack: next, tile } = await town(2047, 1361);
+    const atBorder = (pack: AtlasPack, low: number, high: number): Set<string> =>
+      new Set(pack.names!.filter(({ c, x }) => c === 'major' && x > low && x < high).map(({ t }) => t));
+    const here = atBorder(London.pack, London.tile.width - 900, Number.POSITIVE_INFINITY);
+    const there = atBorder(next, 0, Math.min(900, tile.width));
+    expect([...here].some((name) => there.has(name))).toBe(true);
+  });
+
   it('has the tiles that the app asks for', () => {
     const center = { lat: 40.4168, lng: -3.7038 };
     const ids = atlasPacks(center, 2000);

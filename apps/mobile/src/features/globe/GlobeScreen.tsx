@@ -31,7 +31,7 @@ import { Asleep, Sunset, useEclipse, useWhyNot } from './Edges.tsx';
 import { duskOf, isCutOff, momentOf, troubleOf } from './now.ts';
 import { OutingRibbon } from './OutingRibbon.tsx';
 import { Found, Nobody, Other, Somebody, WellLine } from './Panel.tsx';
-import { Side } from './Side.tsx';
+import { Side, TableButton } from './Side.tsx';
 import { TooFast, TroubleLine, TroubleNote, WaysOut } from './Trouble.tsx';
 import { useDuskNote } from './use-dusk-note.ts';
 import { useSensors, useWay } from './use-sensors.ts';
@@ -68,6 +68,7 @@ export function GlobeScreen() {
   // the kitchen table is at home: only before a walk, and not when it is time to sleep
   const maySetOut = useWhyNot() === null;
   const table = useRealRoom(moment === 'asleep' && maySetOut ? { mode: 'tabletop' } : null);
+  const onTable = table.can ? () => void table.enter() : undefined;
   useLeaveGuard(
     table.open
       ? () => {
@@ -329,7 +330,7 @@ export function GlobeScreen() {
         }
         side={
           trouble === 'tooFast' || table.open || (low && (saysDusk || saysBattery || moment === 'sunset')) ? null : (
-            <Side moment={moment} way={WAY_ICONS[mode]} onTable={table.can ? () => void table.enter() : undefined} />
+            <Side moment={moment} way={WAY_ICONS[mode]} onTable={low ? undefined : onTable} />
           )
         }
         panel={panel}
@@ -343,6 +344,12 @@ export function GlobeScreen() {
         }
         testID="globe"
       >
+        {/* on a low screen a third button would lie on the globe and on the names of those who made the map */}
+        {low && onTable && !table.open ? (
+          <View style={[styles.table, leftHanded ? styles.tableRight : styles.tableLeft]}>
+            <TableButton onPress={onTable} />
+          </View>
+        ) : null}
         {attribution && trouble !== 'tooFast' ? (
           <Words
             kind="label"
@@ -372,6 +379,9 @@ const styles = StyleSheet.create({
     textShadowColor: 'rgba(20,14,40,0.9)',
     textShadowRadius: 4,
   },
+  table: { position: 'absolute', top: 0 },
+  tableLeft: { left: 0 },
+  tableRight: { right: 0 },
   creditLeft: { left: SPACE.small },
   creditRight: { right: SPACE.small },
 });

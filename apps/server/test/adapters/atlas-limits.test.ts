@@ -109,4 +109,26 @@ describe('a dense city', () => {
     expect(pack).toMatchObject({ roads: [], buildings: [] });
     expect([pack.water.length, pack.parks.length]).toEqual([1, 1]);
   });
+
+  it('gives up houses before the names of the streets, and no name stays where its street has gone', async () => {
+    const v = village();
+    for (let i = 0; i < 60; i++)
+      v.way(
+        { highway: 'residential', name: `Street of the ${i * 7919}` },
+        [100, 100 + 40 * i],
+        [900 + 3 * i, 100 + 40 * i],
+      );
+    v.way({ highway: 'primary', name: 'Broad Road' }, [100, 100], [100, 2460]);
+    const rng = new Rng(3);
+    for (let i = 0; i < 6_000; i++)
+      v.field({ building: 'yes' }, [2000 + rng.int(0, 3000), rng.int(0, 5000)], rng.int(5, 30), rng.int(5, 30));
+    const all = await convert(v);
+    const some = await convert(v, Math.round(bytesOf(all) / 2));
+    expect(some.buildings.length).toBeLessThan(all.buildings.length * 0.6);
+    expect(some.names).toEqual(all.names);
+    // so little room that not even the streets fit
+    const { names = [], roads } = await convert(v, 900);
+    expect(roads.length).toBeLessThan(all.roads.length);
+    expect(names.every(({ c }) => c === 'major')).toBe(true);
+  });
 });
